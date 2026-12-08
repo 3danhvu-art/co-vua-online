@@ -1,6 +1,6 @@
 # Thiết kế: WeirdChess
 
-Ngày: 2026-12-08. Trạng thái: chờ duyệt.
+Ngày: 2026-12-08. Trạng thái: đã duyệt (2026-12-09).
 
 Không đánh dấu = bạn đã quyết hoặc đã đồng ý. **(đề xuất)** = Claude điền thêm, bạn đổi được. Mọi con số đều sẽ chỉnh sau khi chơi thử.
 
