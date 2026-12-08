@@ -146,7 +146,7 @@ Mỗi chặng chơi thử được và có kế hoạch riêng.
 4. Online chế độ Weird, Elo riêng.
 5. Grimoire và gacha.
 
-Song song từ chặng 1: AI UI/UX (xem `docs/roles/ui-ux-designer.md`).
+Song song: ba AI thiết kế, pixel art toàn bộ (xem `docs/roles/README.md`).
 
 ## 10. Để người làm tự quyết
 
