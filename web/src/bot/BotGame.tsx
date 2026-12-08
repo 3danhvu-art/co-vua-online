@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { type Color, getStatus, playMove, replay, statusText } from 'shared';
+import { EngineError, EvalBar, Verdict } from '../analysis/parts';
+import Review from '../analysis/Review';
+import { useAnalysis } from '../analysis/useAnalysis';
 import GameBoard from '../GameBoard';
 import MoveList from '../MoveList';
 import { type Engine, type EngineMove, LEVELS, type Level, loadStockfish } from './engine';
@@ -66,6 +69,10 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const status = getStatus(moves);
+  const [showEval, setShowEval] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const analysis = useAnalysis(moves, showEval && !reviewing, createEngine);
+  const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !status.over && status.turn !== you;
 
   useEffect(
@@ -112,6 +119,15 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
   let undoTo = moves.length - 1;
   while (undoTo >= 0 && !mine(undoTo)) undoTo--;
 
+  if (reviewing) {
+    return (
+      <>
+        <p><button className="link" onClick={() => setReviewing(false)}>← Về ván cờ</button></p>
+        <Review moves={moves} orientation={orientation} createEngine={createEngine} />
+      </>
+    );
+  }
+
   function retry() {
     engine.current?.close();
     engine.current = null;
@@ -130,12 +146,15 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
         </p>
       )}
       <div className="layout">
-        <GameBoard
-          moves={moves}
-          orientation={you === 'w' ? 'white' : 'black'}
-          enabled={!status.over && !botTurn}
-          onMove={onChange}
-        />
+        <div className={showEval ? 'review with-bar' : 'board'}>
+          {showEval && <EvalBar value={analysis.evals[moves.length]} orientation={orientation} />}
+          <GameBoard
+            moves={moves}
+            orientation={orientation}
+            enabled={!status.over && !botTurn}
+            onMove={onChange}
+          />
+        </div>
         <aside>
           <p>Mức {LEVELS[level].label}</p>
           <div className="actions">
@@ -152,6 +171,12 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
               Ván mới
             </button>
           </div>
+          <label className="toggle">
+            <input type="checkbox" checked={showEval} onChange={(e) => setShowEval(e.target.checked)} /> Hiện đánh giá
+          </label>
+          {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
+          {showEval && undoTo >= 0 && <Verdict san={moves[undoTo]} judged={analysis.judged[undoTo]} />}
+          {status.over && <button onClick={() => setReviewing(true)}>Phân tích ván</button>}
           <MoveList moves={moves} />
           <p className="credit">
             Máy cờ: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}

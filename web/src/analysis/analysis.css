@@ -1,0 +1,20 @@
+/* Giao diện tạm cho phần đánh giá; AI 1 có thể thiết kế lại. */
+.review { width: min(100%, 580px, 72vh); }
+.with-bar { display: flex; gap: 6px; align-items: stretch; width: 100%; }
+.with-bar .board { flex: 1; width: auto; min-width: 0; }
+.eval-bar { position: relative; display: flex; width: 22px; flex: none; background: #0c0d10; border: 1px solid #55595f; }
+.eval-white { background: #e4e6ec; transition: height 0.3s; }
+.eval-bar span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); padding: 0 3px; font-size: 0.7rem; background: #2b2e34; white-space: nowrap; }
+.verdict { min-height: 1.4em; }
+.verdict.inaccuracy strong:first-child { color: #f0c94a; }
+.verdict.mistake strong:first-child { color: #ff9f43; }
+.verdict.blunder strong:first-child { color: #ff6b6b; }
+.eval-chart { width: 100%; height: 80px; background: #2b2e34; cursor: pointer; }
+.eval-chart polyline { fill: none; stroke: #e4e6ec; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.eval-chart line { vector-effect: non-scaling-stroke; }
+.eval-chart .middle { stroke: #55595f; }
+.eval-chart .cursor { stroke: #4c9f50; }
+.board > .board { width: 100%; }
+.toggle { display: block; margin: 12px 0; cursor: pointer; }
+/* Trong ván chơi, cùng một phần tử mang cả hai lớp: giữ kích thước bàn cờ bình thường. */
+.review.with-bar { width: min(100%, 580px, 80vh); }

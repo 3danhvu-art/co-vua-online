@@ -18,6 +18,7 @@ function fakeEngine() {
   const asks: ((move: EngineMove) => void)[] = [];
   const engine: Engine = {
     bestMove: () => new Promise((done) => asks.push(done)),
+    analyse: async () => ({ score: { cp: 0 }, best: null }),
     stop: vi.fn(),
     close: vi.fn(),
   };
@@ -74,6 +75,7 @@ describe('BotGame', () => {
         if (++calls === 1) throw new Error('404');
         return { from: 'e7', to: 'e5' };
       },
+      analyse: async () => ({ score: { cp: 0 }, best: null }),
       stop() {},
       close() {},
     };
@@ -94,5 +96,16 @@ describe('BotGame', () => {
     localStorage.setItem('co-vua:van-voi-may', '{"level":"x"}');
     open(create);
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeTruthy();
+  });
+});
+
+describe('đánh giá khi chơi với máy', () => {
+  it('mặc định tắt, bật lên mới có thanh đánh giá', async () => {
+    const { create } = fakeEngine();
+    open(create);
+    click('Bắt đầu');
+    expect(screen.queryByRole('meter')).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox'));
+    await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('0.0'));
   });
 });
