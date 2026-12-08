@@ -24,7 +24,10 @@ export function createGameServer(options: GameServerOptions) {
     random: options.random ?? Math.random,
     onFinished: options.onFinished ?? (() => {}),
   });
-  const httpServer = createServer();
+  // Socket.IO tự xử lý /socket.io; /health để dịch vụ hosting biết server còn sống.
+  const httpServer = createServer((request, response) => {
+    response.writeHead(request.url === '/health' ? 200 : 404).end();
+  });
   const io = new Server<ClientEvents, ServerEvents, Record<string, never>, { player: PlayerInfo }>(httpServer, {
     maxHttpBufferSize: 10_000,
     cors: options.corsOrigin ? { origin: options.corsOrigin } : undefined,

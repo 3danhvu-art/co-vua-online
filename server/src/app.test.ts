@@ -199,3 +199,10 @@ describe('rating:update', () => {
     expect(white.last().game.white.rating).not.toBe(1200);
   });
 });
+
+describe('kiểm tra sức khoẻ', () => {
+  it('GET /health trả 200, đường dẫn khác trả 404', async () => {
+    expect((await fetch(`${url}/health`)).status).toBe(200);
+    expect((await fetch(`${url}/khong-co`)).status).toBe(404);
+  });
+});

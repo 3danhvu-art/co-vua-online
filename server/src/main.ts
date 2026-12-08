@@ -16,7 +16,8 @@ if (!secretKey) console.warn('CHƯA có SUPABASE_SECRET_KEY: ván đấu sẽ kh
 const server = createGameServer({
   authenticate: createSupabaseAuthenticator(url, required('SUPABASE_PUBLISHABLE_KEY')),
   onFinished: secretKey ? createGameRecorder(supabaseRecordGame(url, secretKey)) : undefined,
-  corsOrigin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
+  // Trình duyệt gửi origin không có dấu / ở cuối.
+  corsOrigin: (process.env.WEB_ORIGIN ?? 'http://localhost:5173').replace(/\/+$/, ''),
 });
 
 server.httpServer.listen(port, () => console.log(`Server cờ vua chạy ở cổng ${port}`));

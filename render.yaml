@@ -1,0 +1,23 @@
+# Server cờ vua trên Render (Blueprint).
+services:
+  - type: web
+    name: co-vua-online-server
+    runtime: node
+    region: singapore
+    plan: free
+    branch: main
+    buildCommand: npm ci --workspace server --workspace shared --include-workspace-root
+    startCommand: npm start --workspace server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPABASE_URL
+        value: https://xvxswivvjfdcovpeuwfk.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_HTETvVXZTeymb_3eYN6fRw_1i1lqnaJ
+      # Hai giá trị sau điền trên trang Render, không ghi vào git.
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false

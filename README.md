@@ -14,3 +14,5 @@ npm run build
 ```
 
 Thiết kế và kế hoạch: `docs/superpowers/`.
+
+Đưa lên mạng: `docs/trien-khai.md`.
