@@ -16,6 +16,7 @@ const ERRORS: Record<string, string> = {
   email_not_confirmed: 'Bạn chưa xác nhận email.',
   user_already_exists: 'Email này đã được đăng ký.',
   weak_password: 'Mật khẩu quá yếu.',
+  email_address_not_authorized: 'Máy chủ email thử nghiệm không gửi được đến địa chỉ này.',
   over_email_send_rate_limit: 'Đã gửi quá nhiều email, hãy thử lại sau.',
   unexpected_failure: 'Không đăng ký được. Tên hiển thị có thể đã được dùng.',
 };
