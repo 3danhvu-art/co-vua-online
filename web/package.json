@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "predev": "node scripts/copy-stockfish.mjs",
+    "prebuild": "node scripts/copy-stockfish.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -14,7 +16,8 @@
     "react-chessboard": "^5.12.4",
     "react-dom": "^19.3.1",
     "shared": "0.0.0",
-    "socket.io-client": "^4.8.4"
+    "socket.io-client": "^4.8.4",
+    "stockfish": "19.0.1"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

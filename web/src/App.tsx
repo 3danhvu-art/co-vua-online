@@ -1,27 +1,49 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import AuthForm from './AuthForm';
+import BotGame from './bot/BotGame';
 import { loadHistory } from './history/games';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
 import LocalGame from './LocalGame';
 import OnlineArea from './online/OnlineArea';
 
+type Mode = 'home' | 'local' | 'bot';
+
+function OfflineModes({ onPlay }: { onPlay: (mode: Mode) => void }) {
+  return (
+    <>
+      <button onClick={() => onPlay('bot')}>Chơi với máy</button>
+      <button onClick={() => onPlay('local')}>Chơi 2 người chung máy</button>
+    </>
+  );
+}
+
 export default function App() {
-  const [local, setLocal] = useState(supabase === null);
+  const [mode, setMode] = useState<Mode>('home');
 
   return (
     <main>
       <h1>Cờ Vua</h1>
-      {supabase && local && (
-        <button className="link" onClick={() => setLocal(false)}>← Về trang chủ</button>
+      {mode !== 'home' && (
+        <button className="link" onClick={() => setMode('home')}>← Về trang chủ</button>
       )}
-      {local || !supabase ? <LocalGame /> : <Account client={supabase} onLocal={() => setLocal(true)} />}
+      {mode === 'local' ? (
+        <LocalGame />
+      ) : mode === 'bot' ? (
+        <BotGame />
+      ) : supabase ? (
+        <Account client={supabase} onPlay={setMode} />
+      ) : (
+        <section className="home">
+          <OfflineModes onPlay={setMode} />
+        </section>
+      )}
     </main>
   );
 }
 
-function Account({ client, onLocal }: { client: SupabaseClient; onLocal: () => void }) {
+function Account({ client, onPlay }: { client: SupabaseClient; onPlay: (mode: Mode) => void }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [profile, setProfile] = useState<{ name: string; rating: number } | null>(null);
   const userId = session?.user.id;
@@ -55,7 +77,7 @@ function Account({ client, onLocal }: { client: SupabaseClient; onLocal: () => v
     return (
       <section className="home">
         <AuthForm auth={client.auth} />
-        <button onClick={onLocal}>Chơi 2 người chung máy</button>
+        <OfflineModes onPlay={onPlay} />
       </section>
     );
   }
@@ -67,7 +89,8 @@ function Account({ client, onLocal }: { client: SupabaseClient; onLocal: () => v
       serverUrl={serverUrl}
       getToken={getToken}
       profile={profile}
-      onLocal={onLocal}
+      onLocal={() => onPlay('local')}
+      onBot={() => onPlay('bot')}
       onHistory={() => setHistory(true)}
       onRating={onRating}
       onSignOut={() => void client.auth.signOut()}
