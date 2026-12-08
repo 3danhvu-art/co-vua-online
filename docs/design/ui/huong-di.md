@@ -1,100 +1,106 @@
 # WeirdChess: hướng đi UI/UX (AI 1)
 
-Ngày: 2026-12-09. Nhánh: `design/ai1-ui-nen`. Dựa trên `docs/design/style.md` (Antique Gold, đã duyệt) và mục "Đã chốt" trong `docs/roles/README.md`.
+Ngày: 2026-12-09. Nhánh: `design/ai1-ui-nen`. Thay bản "Antique Gold một theme" trước đó theo brief của chủ dự án: **hai theme Dark / Light**, 5 trang.
 
-Xem nhanh: `npm run dev` rồi mở http://localhost:5173/src/ui/gallery.html (trang mẫu, không vào bản build). Ảnh chụp trong `shots/`.
+Xem thử: `npm run dev` rồi mở http://localhost:5173/src/ui/preview.html (không vào bản build). Các trang: `#/` trang chủ, `#/login`, `#/menu`, `#/match`, `#/settings`. Ảnh chụp trong `shots/`.
 
-## 1. Nguyên tắc
+## 1. Đã chốt với chủ dự án (2026-12-09)
 
-1. **Bàn cờ là nhân vật chính.** Mọi thứ khác là panel xám tối, viền pixel. Vàng chỉ dành cho: hành động chính, lựa chọn đang bật, ô đang chọn, đồng hồ bên đang đi, năng lượng. Giữ khoảng 10% màn hình.
-2. **Pixel thật.** Hình chỉ phóng số nguyên (`--art`: 1 trên điện thoại, 2 trên máy tính). Khung UI dùng đơn vị `--u = 2px`: viền, góc cắt, vát sáng trên-trái, tối dưới-phải (cùng hướng sáng với AI 3).
-3. **Không dùng màu làm dấu hiệu duy nhất.** Lựa chọn có `▶`, bên đang đi có `▶`, ability có hình dạng riêng + chữ, thời tiết có biểu tượng riêng + tên, lỗi có `!` và vạch trái, nút khoá có viền đứt.
-4. **Không bao giờ để quân biến mất không lý do.** Mọi hiệu ứng ghi vào nhật ký sự kiện, mới nhất ở trên, có lượt và bên.
-5. **Chuyển động ngắn và theo bước** (`steps(3)`, 120–240ms). Tắt hết khi `prefers-reduced-motion`.
-
-## 2. Font
-
-**VT323** (SIL OFL 1.1), tự host ở `web/public/ui/fonts/`, giấy phép kèm theo.
-
-Đã thử hiển thị thật chuỗi đủ dấu ("Tìm trận · Lượt Đen · Chiếu hết! ẮẰẲẴẶ ỐỒỔỖỘ ữựỳ đ") với 13 font pixel OFL:
-
-| Font | Kết quả |
+| Câu hỏi | Quyết định |
 |---|---|
-| **VT323** | Đủ dấu, dấu chồng rõ ở 16–40px. **Chọn.** |
-| Tiny5 | Có dấu nhưng dấu chữ hoa đè lên dòng trên |
-| Handjet | Đủ dấu nhưng nét mảnh, không ra chất pixel |
-| Pixelify Sans, Jersey 10, Micro 5, Bytesized, Doto | Chữ hoa có dấu (Ắ, Ỗ…) phải mượn font khác |
-| Press Start 2P, Silkscreen, Sixtyfour | Thiếu dấu, mượn font khác |
+| Tính năng trên màn đấu | Theo spec WeirdChess. Brief có HP, mana, nhiệm vụ màn: **không làm HP và nhiệm vụ** (không có trong luật). Mana → thanh **năng lượng** (3 điểm = 1 lá). Ô lửa/băng → **Dung Nham** (ô nứt) và **Đóng Băng** (quân bị đóng băng). Thẻ thông tin quân hiện **ability** thay cho HP. |
+| Cỡ sprite | Giữ **40×40**. Ô **80px** trên máy tính (×2), **40px** trên điện thoại (×1). Brief ghi 66–72px nhưng không cỡ nguyên lần nào rơi vào khoảng đó. |
+| Font | Tiêu đề, số, nhãn: **Pixelify Sans**; chữ có dấu mà Pixelify thiếu (Ắ, Ỗ, ặ, ờ…) tự lấy từ **VT323**. Nội dung: **Inter** (Dark), **Nunito** (Light). Tất cả OFL, tự host ở `web/public/ui/fonts/`. |
+| "Trang menu" | Menu chọn chế độ sau khi đăng nhập. Trang chủ là trang giới thiệu cho người chưa đăng nhập. |
 
-Cỡ chữ: 16 (phụ), 20 (thường), 28 (trạng thái, tiêu đề phụ), 40 (logo).
+## 2. Theme
 
-## 3. Màu ngoài bảng của AI 3
+Token nằm trong `web/src/ui/theme.css`, đổi bằng `<html data-theme="dark|light">`. Chưa chọn thì theo `prefers-color-scheme`. Lựa chọn lưu ở `localStorage['wc-theme']`; đổi theme có chuyển màu 200ms (`theme.ts`).
 
-| Token | Hex | Dùng |
+| | Dark "Dark Fantasy Arena" | Light "Cozy Board" |
 |---|---|---|
-| `--danger` | `#e2445c` | lỗi, chiếu (hồng đỏ, tránh trùng màu Dung Nham) |
-| `--success` | `#5fbf7a` | thắng, lưu thành công |
-| `--ice` `--lava` `--portal` | `#7fe3ff` `#ff4a1c` `#a24bff` | chỉ cho nhãn thời tiết; AI 2 quyết sắc độ hiệu ứng |
+| Nền | `#0E0A0E` + hai quầng đuốc chập chờn | `#F4EAD5` + chấm vuông `#E6D7B8` lưới 28px |
+| Panel | `#1B1419`, viền `#3A2A22` + viền trong `#5A4130`, góc vuông | `#FFF8EA`, viền 3px `#4A3426`, bo 10px, bóng cứng `0 5px 0` |
+| Ô sáng / tối / đang chọn | `#6E6573` / `#3D3542` / `#C98A2B` | `#B5DB8E` / `#86BF67` / `#FFE27A` |
+| Chấm đi được / viền bắt quân | `#FFD27A` phát sáng / 4px liền `#E0402E` | `#FFF8EA` viền `#4A3426` / 4px đứt `#E0563A` |
+| Khung bàn | gỗ `#2A1F1A`, viền `#4A372A`, `#6B4E35` | gỗ `#9A6A42`, viền `#4A3426`, bo 16px |
 
-## 4. Bàn cờ
+Chỉnh để đạt **tương phản chữ ≥ 4,5:1** (đã đo):
 
-| Màn | Ô | Bàn | Khung |
+| Chỗ | Brief | Dùng | Lý do |
 |---|---|---|---|
-| Điện thoại (mặc định) | 40px | 320px | không |
-| Rộng ≥ 760 và cao ≥ 820 | 80px | 640px | không |
-| Rộng ≥ 900 và cao ≥ 940 | 80px | 720px | có (CSS tạm, thay bằng `frame.png`) |
+| Chữ phụ Light | `#7A6452` | `#6E5948` | 4,3 → 6,2 trên card |
+| Nhấn Light (chữ trên nền nhấn) | `#C2553A` | `#B44B31` | chữ kem trên `#C2553A` chỉ 4,3 |
+| Chữ trên nút xanh Light | trắng | `#1F2C14` | trắng trên `#6BA34A` chỉ 2,9 |
+| Chữ lỗi Dark | `#E0402E` | `#F2604C` | 4,3 → 5,7 (viền bắt quân vẫn `#E0402E`) |
+| Chữ năng lượng Light | `#3E7FB8` | `#2F6595` | 4,0 → 5,8 (thanh vẫn `#3E7FB8`) |
+| Toạ độ ô | | Light `#2C4F1C`, Dark `#F1EAF3` / `#D6CDD9` | đọc được trên cả hai màu ô |
 
-Ô chọn: nền vàng + viền vàng sáng. Ô đi được: chấm vuông vàng. Ô ăn được: khung vàng quanh quân.
-
-Hiện tại tô lại màu `react-chessboard` bằng CSS (dựa vào style inline của thư viện). Khi dev ráp hình AI 3, thay bằng option của thư viện (xem `yeu-cau.md`).
-
-## 5. Luồng màn hình
-
-```
-Đăng nhập ──► Trang chủ ─┬─► Tìm trận ──► [Weird] Công bố thời tiết + chọn skill 20s ──► Ván online ──► Kết quả ─┐
-                         ├─► Chơi với máy (Cổ điển)                                                         │
-                         ├─► Chung máy ──► [Weird] Trang bị nhanh ──► Ván                                    │
-                         ├─► Grimoire (ability 10 quân, bộ 10 lá, skill)                                     │
-                         ├─► Gacha (tỉ lệ, bảo hiểm x/30, mảnh)                                              │
-                         └─► Lịch sử ──► Xem lại ◄──────────────────────────────────────────────────────────┘
-```
-
-Trang chủ cần thêm chọn chế độ **Cổ điển / Weird** (Elo riêng) trước "Tìm trận".
-
-## 6. Màn trong trận Weird
-
-Điện thoại 360px, trên xuống dưới:
+## 3. Màn đấu
 
 ```
-┌ Đối thủ: tên (Elo) · [▯▯ cầm 2 lá ▸ bộ bài] · 04:12 ┐
-├ Cảnh báo thời tiết (báo trước / còn N lượt)          ┤
-├ Bàn cờ 320px, quân có ability mang huy hiệu góc      ┤
-├ ▶ Bạn (Elo) · 05:31 (vàng khi đến lượt)              ┤
-├ Năng lượng ▮▮▮▮▮▯ 2,5/3 · Đã nhận 3/10 lá            ┤
-├ Tay bài (lá 96×128, cuộn ngang)                       ┤
-├ Nút board skill (sáng + nhấp nháy khi dùng được)      ┤
-├ Nhật ký sự kiện (cuộn, mới nhất trên)                 ┤
-└ Xin hoà · Đầu hàng                                    ┘
+┌ WeirdChess        [Weird · Xếp hạng · 10 phút]      Cầu hoà · Đầu hàng · ⚙ · ☀ ┐
+│ ┌ Đối thủ ───────┐   [▶ Lượt của bạn  Nước 9]   ┌ Thẻ phép (3 lá) ───────┐ │
+│ │ avatar tên Elo │   ┌───────────────────────┐   │ [Khiên][Đóng Băng][…]  │ │
+│ │ đồng hồ, 2 lá  │   │                       │   │ Board skill (khoá/sáng)│ │
+│ ├ Thời tiết ─────┤   │   bàn 8×8, ô 80px     │   ├ Quân đang chọn ────────┤ │
+│ │ Dung Nham: còn │   │   khung gỗ dày        │   │ sprite ×2, ability     │ │
+│ │ Kỷ Băng Hà: 17 │   │                       │   ├ Nhật ký trận ──────────┤ │
+│ ├ Bạn (viền nổi) ┤   └───────────────────────┘   │ mới nhất ở trên        │ │
+│ │ đồng hồ, năng lượng                            └────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────┘
+   280px                     ~690px                        300px
 ```
 
-Máy tính: bàn bên trái, cột phải theo thứ tự năng lượng, tay bài, skill, nhật ký, nút.
+- Thay "Nhiệm vụ màn" bằng **Thời tiết trận**: hai hiệu ứng, đang diễn ra / sắp đến / đã qua.
+- 768–1259px: bàn + cột phải, ba thẻ trái nằm thành hàng phía trên.
+- Dưới 768px: đối thủ → banner → bàn 320px (không khung) → bạn + năng lượng → thẻ phép → thời tiết → quân đang chọn → nhật ký (thu gọn) → Cầu hoà / Đầu hàng.
 
-| Phần | Cách nhận ra (không chỉ màu) |
+### Trạng thái trên bàn (`board.tsx`, `board.css`)
+
+| Trạng thái | Cách vẽ |
 |---|---|
-| Huy hiệu ability | Tầm xa = thoi "T", Chặn = khiên "C", Làm chậm = bát giác "L", Kéo theo = tam giác "K". Bên mình vàng, đối thủ trắng; bên cũng nhận ra qua hình quân. Thay bằng icon 24px của AI 3 khi có |
-| Năng lượng | 6 nấc, mỗi nấc 0,5 điểm (vì Mã/Tượng 1,5) + số |
-| Lá bài | Tên vẽ lên ô tên của hình 48×64 (x2). Đang chọn: nhấc lên + `▼`. Không phải lượt mình: xám |
-| Bài đối thủ | Số lá úp + mở danh sách bộ 10 lá (công khai theo spec) |
-| Thời tiết | Biểu tượng + tên + số lượt. Báo trước: vạch đứt, nháy 3 lần |
-| Board skill | Khoá: viền đứt, "Chưa đủ điều kiện". Sẵn sàng: vàng, nháy chậm. Đã dùng: gạch ngang |
+| Quân đang chọn | Nền ô chọn, quân nhấc 6px, bóng pixel bên dưới, nhún `steps(2)` |
+| Ô đi được | Chấm vuông giữa ô |
+| Ô bắt được | Viền 4px (Dark liền, Light đứt) |
+| Nước vừa đi | Tô ô đi và ô đến |
+| Dung Nham / Đóng Băng / Cổng | Overlay màu + hoạ tiết (vết nứt, vệt sương, vòng), chập chờn `steps(2)` |
+| Ability | Huy hiệu góc quân: hình + chữ (thoi T, khiên C, bát giác L, tam giác K) |
+| Bị chiếu | Viền đỏ quanh ô Vua + banner "Bạn đang bị chiếu" |
 
-## 7. Còn phải làm
+Hiệu ứng: quân trượt tới ô đích (`steps(6)`); bắt quân thì chớp trắng 1 frame, 10 hạt pixel văng ra, rung bàn 2–3px; chiếu thì đứng hình 60ms rồi Vua run. Tắt hết khi `prefers-reduced-motion` hoặc chọn "Giảm tối đa" trong Cài đặt. Rung màn tắt riêng được.
 
-| Việc | Trạng thái |
+Đi quân: kéo-thả hoặc bấm-bấm; bàn phím: mũi tên + Enter. Mỗi ô là `<button>` có `aria-label` (ô, quân, trạng thái).
+
+Ván mẫu trong bản xem thử: bạn cầm Trắng, máy đi ngẫu nhiên. Thử Mã f3 ăn e5: Tốt e5 có **Chặn** nên Mã bị chặn và Trắng mất lượt (luật thật do dev viết trong `shared/`, đây chỉ là mô phỏng để xem giao diện).
+
+## 4. Các trang khác
+
+| Trang | Nội dung |
 |---|---|
-| Nền CSS cho 8 màn đã có | Xong (đăng nhập, online, lịch sử: dùng chung class, chưa chụp thật vì thiếu `.env.local`) |
-| Component trong trận Weird (`web/src/ui/weird.tsx`) | Bản đầu xong: AbilityBadges, EnergyBar, CardHand, OpponentCards, WeatherAlert, BoardSkillButton, EventLog, SkillPick |
-| Grimoire (2 ability/quân, ≤10 quân, ≥4 tốt, bộ 10 lá) | Chưa |
-| Gacha (tỉ lệ 80/17/3, bảo hiểm x/30, mảnh) | Chưa |
-| Logo pixel "WeirdChess" | Chưa (đang dùng chữ VT323 vàng) |
-| Hình chính thức (quân, lá, icon) | Chờ AI 3 đưa vào `web/public/art/` |
+| Trang chủ | Tiêu đề + cảnh động 4×4: Mã nhảy vào Tốt có Chặn, bị bật lại. Ba tính năng (ability, thẻ phép, thời tiết), một luật không đổi (phép không giết Vua). |
+| Đăng nhập | Tab Đăng nhập / Tạo tài khoản, lỗi hiện dưới form (`role="alert"`), lối chơi thử không cần tài khoản. |
+| Menu | Hồ sơ + hai Elo, chọn Weird / Cổ điển, nút Tìm trận lớn (đang tìm: đếm giây + Huỷ), ô Chung máy, Chơi với máy, Grimoire (Sắp có), Lịch sử. |
+| Cài đặt | Theme (Tối / Sáng / Theo máy), chuyển động, rung màn, toạ độ, hỏi lại trước khi đầu hàng, tài khoản. Lưu `localStorage['wc-settings']`. |
+
+Các màn đang chạy thật (chung máy, chơi với máy, online, lịch sử) cũng đã theo theme qua `styles.css`.
+
+## 5. File
+
+| File | Vai trò |
+|---|---|
+| `web/src/ui/theme.css` | Font, token 2 theme, panel, nút, form, top bar |
+| `web/src/ui/theme.ts` | `useTheme()`: đọc/lưu lựa chọn, theo hệ thống, chuyển 200ms |
+| `web/src/ui/board.tsx` / `.css` | Bàn cờ pixel, trạng thái, kéo-thả, hiệu ứng |
+| `web/src/ui/match.tsx` / `.css` | Màn đấu |
+| `web/src/ui/pages.tsx` / `.css` | Trang chủ, Đăng nhập, Menu, Cài đặt |
+| `web/src/ui/components.tsx` | Icon pixel, avatar pixel, top bar, nút theme |
+| `web/src/ui/game-data.tsx` | Tên hiển thị của ability, lá, thời tiết, skill |
+| `web/src/ui/preview.*` | Bản xem thử (chỉ dev) |
+
+## 6. Rủi ro và việc còn lại
+
+- **Chữ C của Pixelify Sans** gần như khép kín, ở cỡ nhỏ dễ đọc thành O ("Chặn" → "Ohặn", logo "WeirdChess"). Nếu thấy khó đọc, đổi tiêu đề sang VT323 hoặc tăng cỡ chữ.
+- Chữ ă do VT323 bù hơi giống à ở cỡ 14–16px.
+- Màu bàn (cỏ xanh, tím xám) khác `style.md` (xám / vàng) mà AI 3 vẽ quân theo. Quân AI 3 vẫn đọc tốt trên cả hai bàn (xem ảnh), nhưng AI 3 nên kiểm tra lại.
+- Còn thiếu: Grimoire, gacha, màn chọn board skill 20 giây, hộp thoại kết thúc ván, logo pixel.

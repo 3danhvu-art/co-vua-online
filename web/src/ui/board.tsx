@@ -1,0 +1,197 @@
+/**
+ * Pixel board view: top-down 8x8, whole-number sprite scale, click-click and drag-drop.
+ * Presentational: the parent owns the rules and passes pieces, targets and the last move.
+ */
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type AbilityCode, AbilityBadges, PIECE_NAME, type PieceCode, type Side } from './game-data';
+import './board.css';
+
+export type Effect = 'lava' | 'ice' | 'portal';
+export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null };
+
+type Props = {
+  pieces: Partial<Record<string, PieceCode>>;
+  pieceSrc: (code: PieceCode) => string;
+  orientation?: Side;
+  selected?: string | null;
+  targets?: readonly string[];
+  captures?: readonly string[];
+  lastMove?: { from: string; to: string } | null;
+  effects?: Partial<Record<string, Effect>>;
+  abilities?: Partial<Record<string, readonly AbilityCode[]>>;
+  /** Squares whose piece may be picked up now. */
+  canDrag?: (square: string) => boolean;
+  onSquare?: (square: string) => void;
+  onMove?: (from: string, to: string) => void;
+  fx?: MoveFx | null;
+  showCoords?: boolean;
+  label?: string;
+};
+
+const FILES = 'abcdefgh';
+const EFFECT_NAME: Record<Effect, string> = { lava: 'dung nham', ice: 'đóng băng', portal: 'cổng' };
+
+function coords(square: string, orientation: Side) {
+  const file = FILES.indexOf(square[0]);
+  const rank = Number(square[1]) - 1;
+  return orientation === 'w' ? { col: file, row: 7 - rank } : { col: 7 - file, row: rank };
+}
+
+export default function PixelBoard({
+  pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], lastMove = null,
+  effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, showCoords = true,
+  label = 'Bàn cờ',
+}: Props) {
+  const squares = useMemo(() => {
+    const list: string[] = [];
+    for (let row = 0; row < 8; row++)
+      for (let col = 0; col < 8; col++) {
+        const file = orientation === 'w' ? col : 7 - col;
+        const rank = orientation === 'w' ? 7 - row : row;
+        list.push(`${FILES[file]}${rank + 1}`);
+      }
+    return list;
+  }, [orientation]);
+
+  const [focus, setFocus] = useState(selected ?? (orientation === 'w' ? 'e2' : 'e7'));
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const press = useRef<{ square: string; x: number; y: number; id: number } | null>(null);
+  const [drag, setDrag] = useState<{ square: string; x: number; y: number; size: number } | null>(null);
+  const dragged = useRef(false);
+
+  // Shake the board on capture; replay the effect when a new fx id arrives.
+  const [shake, setShake] = useState(0);
+  useEffect(() => {
+    if (fx?.capture) setShake(fx.id);
+  }, [fx]);
+
+  function moveFocus(square: string, event: KeyboardEvent) {
+    const { col, row } = coords(square, orientation);
+    const step: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const delta = step[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const nc = Math.min(7, Math.max(0, col + delta[0]));
+    const nr = Math.min(7, Math.max(0, row + delta[1]));
+    const next = squares[nr * 8 + nc];
+    setFocus(next);
+    refs.current[next]?.focus();
+  }
+
+  function pointerDown(event: PointerEvent<HTMLButtonElement>, square: string) {
+    if (event.button !== 0 || !canDrag(square)) return;
+    press.current = { square, x: event.clientX, y: event.clientY, id: event.pointerId };
+    dragged.current = false;
+  }
+  function pointerMove(event: PointerEvent<HTMLButtonElement>) {
+    const p = press.current;
+    if (!p || p.id !== event.pointerId) return;
+    if (!drag && Math.hypot(event.clientX - p.x, event.clientY - p.y) < 6) return;
+    if (!drag) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      if (selected !== p.square) onSquare?.(p.square);
+    }
+    dragged.current = true;
+    setDrag({ square: p.square, x: event.clientX, y: event.clientY, size: event.currentTarget.offsetWidth });
+  }
+  function pointerUp(event: PointerEvent<HTMLButtonElement>) {
+    const p = press.current;
+    press.current = null;
+    if (!p || !drag) return;
+    setDrag(null);
+    const over = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-sq]');
+    const to = over?.dataset.sq;
+    if (to && to !== p.square && (targets.includes(to) || captures.includes(to))) onMove?.(p.square, to);
+  }
+
+  return (
+    <div className="wcb-frame">
+      <div
+        className={`wcb${shake && fx?.id === shake ? ' shake' : ''}`}
+        key={shake}
+        role="grid"
+        aria-label={label}
+        onAnimationEnd={(e) => e.animationName === 'wcb-shake' && setShake(0)}
+      >
+        {squares.map((sq) => {
+          const { col, row } = coords(sq, orientation);
+          const light = (col + row) % 2 === 0;
+          const piece = pieces[sq];
+          const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
+          const isTarget = targets.includes(sq);
+          const isCapture = captures.includes(sq);
+          const effect = effects[sq];
+          const slide = fx && fx.to === sq ? (() => {
+            const from = coords(fx.from, orientation);
+            return { '--dx': from.col - col, '--dy': from.row - row } as CSSProperties;
+          })() : undefined;
+          const cls = [
+            'wcb-sq', light ? 'l' : 'd', isLast && 'last', selected === sq && 'sel',
+            isTarget && 'tgt', isCapture && 'cap', fx?.check === sq && 'check',
+            fx?.capture && fx.to === sq && 'hit', drag?.square === sq && 'lifted-away',
+          ].filter(Boolean).join(' ');
+          const name = piece ? PIECE_NAME[piece] : '';
+          return (
+            <button
+              key={sq}
+              ref={(el) => void (refs.current[sq] = el)}
+              type="button"
+              role="gridcell"
+              className={cls}
+              data-sq={sq}
+              tabIndex={sq === focus ? 0 : -1}
+              aria-label={[sq, name, effect && EFFECT_NAME[effect], isTarget && 'đi được', isCapture && 'bắt được', selected === sq && 'đang chọn'].filter(Boolean).join(', ')}
+              aria-selected={selected === sq}
+              onClick={() => {
+                if (dragged.current) return void (dragged.current = false);
+                setFocus(sq);
+                onSquare?.(sq);
+              }}
+              onKeyDown={(e) => moveFocus(sq, e)}
+              onPointerDown={(e) => pointerDown(e, sq)}
+              onPointerMove={pointerMove}
+              onPointerUp={pointerUp}
+              onPointerCancel={() => { press.current = null; setDrag(null); }}
+            >
+              {effect && <span className={`wcb-fx ${effect}`} aria-hidden />}
+              {piece && (
+                <span className={`wcb-piece${fx && fx.to === sq ? ` slide fx-${fx.id}` : ''}`} style={slide} key={fx && fx.to === sq ? fx.id : 'p'}>
+                  <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />
+                  {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} />}
+                </span>
+              )}
+              {fx?.capture && fx.to === sq && <Burst key={fx.id} />}
+              {showCoords && col === 0 && <span className="wcb-rank" aria-hidden>{sq[1]}</span>}
+              {showCoords && row === 7 && <span className="wcb-file" aria-hidden>{sq[0]}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {drag && pieces[drag.square] && (
+        <img
+          className="wcb-ghost px"
+          src={pieceSrc(pieces[drag.square]!)}
+          alt=""
+          style={{ left: drag.x - drag.size / 2, top: drag.y - drag.size * 0.6, width: drag.size, height: drag.size }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Pixel particles thrown out of a captured square. */
+function Burst() {
+  const bits = useMemo(
+    () => Array.from({ length: 10 }, (_, i) => {
+      const angle = (i / 10) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = 0.45 + Math.random() * 0.35;
+      return { '--bx': `${Math.round(Math.cos(angle) * dist * 100)}%`, '--by': `${Math.round(Math.sin(angle) * dist * 100)}%` } as CSSProperties;
+    }),
+    [],
+  );
+  return (
+    <span className="wcb-burst" aria-hidden>
+      {bits.map((style, i) => <i key={i} style={style} />)}
+    </span>
+  );
+}

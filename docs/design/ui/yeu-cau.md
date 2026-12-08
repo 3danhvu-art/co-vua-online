@@ -2,25 +2,26 @@
 
 ## Gửi Dev
 
-1. **Đổi tên hiển thị thành WeirdChess:** `<h1>Cờ Vua</h1>` trong `web/src/App.tsx` và `<title>` trong `web/index.html`.
-2. **Ráp hình AI 3 vào `react-chessboard`** khi `web/public/art/` có file:
-   - `lightSquareStyle` / `darkSquareStyle`: `backgroundImage: url(/art/board/light.png)` / `dark.png`, `backgroundSize: '100% 100%'`, `imageRendering: 'pixelated'`.
-   - `pieces`: render `<img src="/art/pieces/<mã>.png" style="image-rendering:pixelated;width:100%">`.
-   - Bàn rộng ≥ 900px: đặt `frame.png` phủ lên bàn (lỗ 320×320 ở (20,20)).
-   - Sau khi ráp, xoá các selector `[style*='rgb(240, 217, 181)']` và `rgb(181, 136, 99)` trong `styles.css`; chúng chỉ để tô tạm.
-3. **Màu ô chọn/ô đích trong `GameBoard.tsx`:** CSS đang bắt chuỗi `rgba(255, 213, 74` và `radial-gradient` để đổi kiểu. Nếu đổi các hằng `SELECTED`/`TARGET`, báo AI 1. Tốt hơn: thêm `className` cho ô (nếu thư viện cho phép) hoặc lấy màu từ biến CSS.
-4. **Ô Vua đang bị chiếu:** cần `squareStyles` cho ô Vua khi chiếu. Đề xuất `box-shadow: inset 0 0 0 4px #e2445c` kèm nhãn trạng thái "Đang bị chiếu".
-5. **Dùng component Weird** trong `web/src/ui/weird.tsx`: chỉ nhận props, không có logic. Huy hiệu ability đặt trong ô quân (ô cần `position: relative`); với `react-chessboard` dùng option render quân để thêm `<AbilityBadges>`.
-6. **Nút chính:** CSS tô vàng cho `button[type=submit]`, nút đầu tiên trong `.home` và nút ngay sau `.actions` trong `.home`. Nút chính ở chỗ khác thì thêm `className="primary"`.
-7. **Chọn chế độ Cổ điển / Weird** ở trang chủ trước "Tìm trận" (spec mục 1). AI 1 sẽ làm khung khi bạn chốt luồng.
+1. **Ráp các trang mới** từ `web/src/ui/` vào `App.tsx` (AI 1 không được sửa file này):
+   - `Landing`, `Login`, `Menu`, `SettingsPage` trong `pages.tsx`; `MatchScreen` trong `match.tsx`. Tất cả nhận dữ liệu qua props, không chứa luật.
+   - `useTheme()` trong `theme.ts`: gọi một lần ở gốc, truyền `theme` / `toggle` xuống.
+   - Thêm `<body class="wc">` và đoạn script đặt theme trước khi vẽ trong `web/index.html` (chép từ `web/src/ui/preview.html`), tránh nháy màu.
+   - Đổi `<title>` và `<h1>` thành **WeirdChess**.
+   - `Login` thay `AuthForm`: nhận `onSubmit({ mode, name, email, password })`, `error`, `busy`. Giữ bảng lỗi tiếng Việt ở `AuthForm.tsx`.
+2. **Bàn cờ:** `PixelBoard` (`board.tsx`) thay `react-chessboard` cho chế độ Weird (cần huy hiệu ability, ô hiệu ứng, hiệu ứng ăn quân). Truyền `pieces`, `targets`, `captures`, `lastMove`, `effects`, `abilities`, `fx` từ bộ luật. `fx` đổi `id` mỗi nước để chạy hiệu ứng; `fx.check` là ô Vua bị chiếu.
+   - Chế độ Cổ điển có thể giữ `react-chessboard`; CSS hiện đang tô lại nó theo theme bằng cách bắt màu inline (`rgb(240, 217, 181)`, `rgba(255, 213, 74`, `radial-gradient`). Đổi hằng `SELECTED` / `TARGET` trong `GameBoard.tsx` thì báo AI 1.
+3. **Sprite:** đang dùng hình mẫu trong `docs/design/art/samples/gold/`. Khi AI 3 đưa vào `web/public/art/pieces/<mã>.png`, truyền `pieceSrc={(c) => `/art/pieces/${c}.png`}`.
+4. **Dữ liệu màn đấu cần từ bộ luật:** năng lượng (điểm + số lá đã nhận), lá trên tay + lá nào dùng được lúc này, số lá đối thủ + bộ 10 lá công khai, lịch thời tiết (lượt báo, bắt đầu, kết thúc), trạng thái board skill (khoá / sẵn sàng / đã dùng), nhật ký sự kiện có loại (`move capture ability card weather skill`).
+5. **Cài đặt** cần lưu ở đâu? Hiện lưu `localStorage`. Nếu muốn theo tài khoản thì cần cột trong `profiles`.
 
 ## Gửi AI 3
 
-1. Icon ability (`range block slow drag`) cần đọc được ở **12px** (1x điện thoại, huy hiệu góc quân) hoặc gửi thêm bản 12×12; 24×24 dùng trong Grimoire.
-2. Biểu tượng thời tiết `ice lava portal` 16×16 cho nhãn cảnh báo (đang dùng hình CSS tạm).
-3. Logo "WeirdChess" dạng pixel nếu bạn nhận; nếu không, AI 1 làm.
+1. Chủ dự án đã thêm hai theme: bàn **Dark** `#6E6573 / #3D3542`, bàn **Light** cỏ `#B5DB8E / #86BF67`. Quân trong `samples/gold` đọc tốt trên cả hai (xem `docs/design/ui/shots/match-*.png`), nhưng nhờ bạn kiểm tra quân đen trên ô tối Dark và quân trắng trên ô sáng Light.
+2. Icon ability (`range block slow drag`) cần đọc được ở **22px** (huy hiệu góc quân ở ô 80px) và **11px** (ô 40px). Hiện là hình CSS tạm.
+3. Icon thời tiết `ice lava portal` 24×24 (đang là hình CSS tạm).
+4. Ảnh lá `teleport freeze revive` (mới có `shield`, `back`).
 
 ## Gửi AI 2
 
-- Nhãn thời tiết UI đang dùng `#7fe3ff` / `#ff4a1c` / `#a24bff`. Nếu bạn chốt sắc độ khác, báo để đồng bộ.
-- Hiệu ứng rút bài (chỉ chuyển động khung lá) do AI 1 làm; hiệu ứng phép khi dùng lá là của bạn.
+- Ô hiệu ứng trên bàn đang là overlay CSS tạm: lửa `rgba(255,110,30,.6)` / `rgba(255,120,60,.6)`, băng `rgba(110,200,255,.5)` / `rgba(140,210,250,.7)` (Dark / Light). Hiệu ứng thật của bạn nên thay phần `.wcb-fx` trong `board.css`.
+- Hiệu ứng bắt quân (chớp trắng, hạt văng, rung) và hiệu ứng rút bài do AI 1 làm; hiệu ứng phép khi dùng lá và khi thời tiết bắt đầu là của bạn.
