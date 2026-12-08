@@ -34,4 +34,6 @@ export type ServerEvents = {
   'queue:status': (waiting: boolean) => void;
   'game:state': (game: GameSnapshot, you: Color) => void;
   'session:replaced': () => void;
+  /** Gửi ngay sau khi kết nối; hasGame = false nghĩa là không còn ván nào đang chơi. */
+  'session:ready': (hasGame: boolean) => void;
 };

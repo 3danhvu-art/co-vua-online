@@ -153,3 +153,22 @@ describe('game server', () => {
     expect(b.states).toHaveLength(0);
   });
 });
+
+describe('session:ready', () => {
+  it('báo có hay không còn ván đang chơi', async () => {
+    const readies: boolean[] = [];
+    const open = async (token: string) => {
+      const socket = io(url, { auth: { token }, transports: ['websocket'], reconnection: false });
+      clients.push(socket);
+      socket.on('session:ready', (hasGame) => readies.push(hasGame));
+      await until(() => socket.connected);
+      return socket;
+    };
+    await open('dung');
+    await until(() => readies.length === 1);
+    const { white } = await pairUp();
+    await open(white.last().game.white.userId);
+    await until(() => readies.length === 2);
+    expect(readies).toEqual([false, true]);
+  });
+});

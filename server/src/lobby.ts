@@ -33,6 +33,7 @@ export class Lobby {
       previous.connection.close();
     }
     const match = this.playing.get(player.userId);
+    connection.send('session:ready', match !== undefined);
     if (!match) return;
     match.reconnect(match.colorOf(player.userId)!, this.options.now());
     if (match.result) this.finish(match);

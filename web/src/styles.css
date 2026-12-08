@@ -15,3 +15,17 @@ button.secondary { background: #55595f; }
 .overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.6); z-index: 10; }
 .dialog { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 320px; padding: 16px; border-radius: 12px; background: #2b2e34; }
 .dialog p { width: 100%; margin: 0; text-align: center; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.link { padding: 4px 0; background: none; color: #9fd0a2; text-decoration: underline; }
+.actions { flex-wrap: wrap; align-items: center; }
+.home, .auth { display: flex; flex-direction: column; gap: 12px; max-width: 340px; }
+.auth h2 { margin: 8px 0 0; font-size: 1.2rem; }
+.auth label { display: flex; flex-direction: column; gap: 4px; }
+input { font: inherit; padding: 10px; border: 1px solid #55595f; border-radius: 8px; background: #2b2e34; color: inherit; }
+[role='alert'] { margin: 0; color: #ff9a9a; }
+.notice { padding: 10px 12px; border-radius: 8px; background: #4a3f1f; }
+.board-column { width: min(100%, 560px, 72vh); }
+.board-column .board { width: 100%; }
+.player { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; }
+.player.active { background: #2f4731; }
+.player strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
