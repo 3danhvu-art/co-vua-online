@@ -1,0 +1,43 @@
+{
+  "style": "A - Antique Gold",
+  "budget": { "dark": 60, "light": 30, "accent": 10 },
+  "greys": {
+    "bg": "#101115",
+    "panel": "#1a1c21",
+    "panelRaised": "#2d3039",
+    "line": "#3a3d48",
+    "squareDark": "#2f323a",
+    "squareLight": "#838995",
+    "text": "#e4e6ec",
+    "textDim": "#979cab",
+    "outlineWhite": "#1b1d23",
+    "outlineBlack": "#040506"
+  },
+  "ramps": {
+    "whiteBody": ["#666b78", "#979cab", "#c4c8d2", "#e4e6ec", "#fbfbfd"],
+    "blackBody": ["#0c0d10", "#16171c", "#24262e", "#383b46", "#5b606f"],
+    "gold": ["#4a2f08", "#8a5a10", "#c98f1f", "#f0be3a", "#fff0a8"]
+  },
+  "ui": {
+    "accent": "#c98f1f",
+    "accentHi": "#f0be3a",
+    "accentLo": "#8a5a10",
+    "onAccent": "#1b1d23"
+  },
+  "sizes": {
+    "square": [40, 40],
+    "piece": [40, 40],
+    "frame": [360, 360],
+    "frameHole": { "x": 20, "y": 20, "w": 320, "h": 320 },
+    "card": [48, 64],
+    "cardArtWindow": { "x": 7, "y": 8, "w": 34, "h": 34 },
+    "cardTitlePlate": { "x": 7, "y": 46, "w": 34, "h": 7 },
+    "cardTextPlate": { "x": 7, "y": 56, "w": 34, "h": 4 },
+    "icon": [24, 24]
+  },
+  "reservedHues": {
+    "ice": "cyan / ice-white",
+    "lava": "red-orange, redder than gold (hue <= 25deg)",
+    "portal": "violet / magenta"
+  }
+}
