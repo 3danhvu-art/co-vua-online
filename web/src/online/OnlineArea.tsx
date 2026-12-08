@@ -7,12 +7,18 @@ type Props = {
   getToken: () => Promise<string>;
   profile: { name: string; rating: number } | null;
   onLocal: () => void;
+  onHistory: () => void;
+  onRating: (rating: number) => void;
   onSignOut: () => void;
 };
 
-export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onSignOut }: Props) {
+export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onHistory, onRating, onSignOut }: Props) {
   const online = useOnline(serverUrl, getToken);
-  const { connection, searching, game, notice } = online.state;
+  const { connection, searching, game, notice, rating } = online.state;
+
+  useEffect(() => {
+    if (rating) onRating(rating.after);
+  }, [rating, onRating]);
 
   if (connection === 'replaced') {
     return <p className="notice">Bạn đã mở game ở tab hoặc thiết bị khác. Tải lại trang để chơi tại đây.</p>;
@@ -31,7 +37,13 @@ export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onSi
     return (
       <>
         {banner}
-        <OnlineGame key={game.snapshot.id} game={game} connected={connection === 'online'} actions={online} />
+        <OnlineGame
+          key={game.snapshot.id}
+          game={game}
+          connected={connection === 'online'}
+          ratingChange={rating?.gameId === game.snapshot.id ? rating : null}
+          actions={online}
+        />
       </>
     );
   }
@@ -50,6 +62,7 @@ export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onSi
         <>
           <button disabled={connection !== 'online'} onClick={online.search}>Tìm trận</button>
           <button onClick={onLocal}>Chơi 2 người chung máy</button>
+          <button onClick={onHistory}>Lịch sử</button>
           <button className="secondary" onClick={onSignOut}>Đăng xuất</button>
         </>
       )}

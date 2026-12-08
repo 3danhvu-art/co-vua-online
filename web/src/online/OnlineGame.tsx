@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { type Color, replay } from 'shared';
+import { type Color, type RatingChange, replay } from 'shared';
 import GameBoard from '../GameBoard';
 import MoveList from '../MoveList';
 import { formatClock, type OnlineState, resultText } from './state';
@@ -8,10 +8,12 @@ import type { useOnline } from './useOnline';
 type Props = {
   game: NonNullable<OnlineState['game']>;
   connected: boolean;
+  /** Có sau khi server lưu xong ván này. */
+  ratingChange: RatingChange | null;
   actions: Pick<ReturnType<typeof useOnline>, 'move' | 'resign' | 'offerDraw' | 'declineDraw' | 'leaveGame' | 'search'>;
 };
 
-export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, actions }: Props) {
+export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, ratingChange, actions }: Props) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 250);
@@ -40,6 +42,9 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   return (
     <>
       <p className="status" role="status">{status}</p>
+      {result && ratingChange && (
+        <p>Điểm của bạn: {ratingChange.before} → <strong>{ratingChange.after}</strong></p>
+      )}
       <div className="layout">
         <div className="board-column">
           {player(you === 'w' ? 'b' : 'w')}

@@ -18,6 +18,9 @@ export type GameSnapshot = {
   result: Result | null;
 };
 
+export type RatingChange = { before: number; after: number };
+export type RatingChanges = Record<Color, RatingChange>;
+
 export type MoveRequest = { gameId: string; from: string; to: string; promotion?: Promotion };
 
 export type ClientEvents = {
@@ -34,6 +37,8 @@ export type ServerEvents = {
   'queue:status': (waiting: boolean) => void;
   'game:state': (game: GameSnapshot, you: Color) => void;
   'session:replaced': () => void;
+  /** Gửi sau khi ván đã được lưu và tính điểm. */
+  'rating:update': (gameId: string, change: RatingChange) => void;
   /** Gửi ngay sau khi kết nối; hasGame = false nghĩa là không còn ván nào đang chơi. */
   'session:ready': (hasGame: boolean) => void;
 };

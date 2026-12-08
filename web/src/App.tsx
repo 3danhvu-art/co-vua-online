@@ -1,6 +1,8 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import AuthForm from './AuthForm';
+import { loadHistory } from './history/games';
+import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
 import LocalGame from './LocalGame';
 import OnlineArea from './online/OnlineArea';
@@ -23,6 +25,9 @@ function Account({ client, onLocal }: { client: SupabaseClient; onLocal: () => v
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [profile, setProfile] = useState<{ name: string; rating: number } | null>(null);
   const userId = session?.user.id;
+  const [history, setHistory] = useState(false);
+  const load = useCallback(() => loadHistory(client, userId ?? ''), [client, userId]);
+  const onRating = useCallback((rating: number) => setProfile((old) => old && { ...old, rating }), []);
 
   useEffect(() => {
     const { data } = client.auth.onAuthStateChange((_event, next) => setSession(next));
@@ -54,6 +59,8 @@ function Account({ client, onLocal }: { client: SupabaseClient; onLocal: () => v
       </section>
     );
   }
+  // Chỉ mở được từ trang chủ (không trong ván), nên ngắt kết nối ở đây là an toàn.
+  if (history) return <History load={load} onBack={() => setHistory(false)} />;
   return (
     <OnlineArea
       key={userId}
@@ -61,6 +68,8 @@ function Account({ client, onLocal }: { client: SupabaseClient; onLocal: () => v
       getToken={getToken}
       profile={profile}
       onLocal={onLocal}
+      onHistory={() => setHistory(true)}
+      onRating={onRating}
       onSignOut={() => void client.auth.signOut()}
     />
   );

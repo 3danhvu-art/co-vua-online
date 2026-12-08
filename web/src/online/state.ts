@@ -1,4 +1,4 @@
-import type { Color, EndReason, GameSnapshot, Result } from 'shared';
+import type { Color, EndReason, GameSnapshot, RatingChange, Result } from 'shared';
 
 export type ConnectionStatus = 'connecting' | 'online' | 'replaced' | 'failed';
 
@@ -14,6 +14,8 @@ export type OnlineState = {
     optimistic: string[] | null;
   } | null;
   notice: string | null;
+  /** Điểm thay đổi của ván gần nhất đã được lưu. */
+  rating: (RatingChange & { gameId: string }) | null;
 };
 
 export type OnlineEvent =
@@ -23,9 +25,10 @@ export type OnlineEvent =
   | { type: 'cancel' }
   | { type: 'game'; game: GameSnapshot; you: Color; at: number }
   | { type: 'optimistic'; moves: string[] }
-  | { type: 'leave' };
+  | { type: 'leave' }
+  | { type: 'rating'; gameId: string; change: RatingChange };
 
-export const initialState: OnlineState = { connection: 'connecting', searching: false, game: null, notice: null };
+export const initialState: OnlineState = { connection: 'connecting', searching: false, game: null, notice: null, rating: null };
 
 export function reduce(state: OnlineState, event: OnlineEvent): OnlineState {
   switch (event.type) {
@@ -52,6 +55,8 @@ export function reduce(state: OnlineState, event: OnlineEvent): OnlineState {
       return state.game ? { ...state, game: { ...state.game, optimistic: event.moves } } : state;
     case 'leave':
       return { ...state, game: null };
+    case 'rating':
+      return { ...state, rating: { ...event.change, gameId: event.gameId } };
   }
 }
 

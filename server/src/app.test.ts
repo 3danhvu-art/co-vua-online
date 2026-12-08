@@ -172,3 +172,30 @@ describe('session:ready', () => {
     expect(readies).toEqual([false, true]);
   });
 });
+
+describe('rating:update', () => {
+  it('gửi điểm mới sau khi lưu và dùng cho ván sau', async () => {
+    await server.close();
+    server = createGameServer({
+      authenticate: async (token) => ({ userId: token, name: token, rating: 1200 }),
+      random: () => 0,
+      onFinished: async () => ({ w: { before: 1200, after: 1184 }, b: { before: 1200, after: 1216 } }),
+      tickMs: 10,
+    });
+    await new Promise<void>((done) => server.httpServer.listen(0, done));
+    url = `http://localhost:${(server.httpServer.address() as AddressInfo).port}`;
+    const { white, black, gameId } = await pairUp();
+    const updates: unknown[] = [];
+    white.socket.on('rating:update', (...args) => updates.push(args));
+    white.socket.emit('game:resign', gameId);
+    white.socket.emit('game:move', { gameId, from: 'e2', to: 'e4' });
+    await until(() => updates.length === 1);
+    expect(updates[0]).toEqual([gameId, { before: 1200, after: 1184 }]);
+    white.socket.emit('queue:join');
+    black.socket.emit('queue:join');
+    // Chênh 32 điểm vẫn trong khoảng ghép ±100.
+    await until(() => white.last().game.id !== gameId);
+    expect(white.last().game.white.rating + white.last().game.black.rating).toBe(2400);
+    expect(white.last().game.white.rating).not.toBe(1200);
+  });
+});

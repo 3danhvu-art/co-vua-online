@@ -29,6 +29,7 @@ export function useOnline(serverUrl: string, getToken: () => Promise<string>) {
       if (!hasGame && searching.current) socket.emit('queue:join');
     });
     socket.on('game:state', (game, you) => dispatch({ type: 'game', game, you, at: Date.now() }));
+    socket.on('rating:update', (gameId, change) => dispatch({ type: 'rating', gameId, change }));
     return () => {
       socket.removeAllListeners();
       socket.close();

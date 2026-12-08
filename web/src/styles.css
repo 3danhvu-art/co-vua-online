@@ -29,3 +29,11 @@ input { font: inherit; padding: 10px; border: 1px solid #55595f; border-radius: 
 .player { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; }
 .player.active { background: #2f4731; }
 .player strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.history { max-width: 560px; }
+.history ul { padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.history li button { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; background: #2b2e34; }
+.history li span { display: flex; flex-direction: column; }
+.history li span:last-child { text-align: right; }
+.history small { opacity: 0.7; }
+.replay { justify-content: center; margin-top: 8px; }
+.replay span { min-width: 7em; text-align: center; }

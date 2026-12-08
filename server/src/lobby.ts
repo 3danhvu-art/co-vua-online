@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Color, GameSnapshot, PlayerInfo, ServerEvents } from 'shared';
+import type { Color, GameSnapshot, PlayerInfo, RatingChanges, ServerEvents } from 'shared';
 import { Match } from './match';
 import { Matchmaker } from './matchmaker';
 
@@ -11,8 +11,8 @@ export type Connection = {
 export type LobbyOptions = {
   now: () => number;
   random: () => number;
-  /** Chặng 3 dùng để lưu ván và tính điểm. */
-  onFinished: (game: GameSnapshot) => void | Promise<void>;
+  /** Lưu ván; trả điểm mới nếu ván có tính điểm. */
+  onFinished: (game: GameSnapshot) => void | Promise<RatingChanges | null | void>;
 };
 
 /** Ai đang kết nối, ai đang chờ, ai đang chơi ván nào. */
@@ -87,6 +87,16 @@ export class Lobby {
     this.pair();
   }
 
+  private applyRatings(game: GameSnapshot, changes: RatingChanges): void {
+    for (const color of ['w', 'b'] as const) {
+      const { userId } = color === 'w' ? game.white : game.black;
+      const entry = this.online.get(userId);
+      if (!entry) continue;
+      entry.player = { ...entry.player, rating: changes[color].after };
+      entry.connection.send('rating:update', game.id, changes[color]);
+    }
+  }
+
   private pair(): void {
     const now = this.options.now();
     for (const pair of this.queue.pair(now)) {
@@ -117,6 +127,7 @@ export class Lobby {
     // Lỗi khi lưu không được làm sập server.
     Promise.resolve()
       .then(() => this.options.onFinished(game))
+      .then((changes) => changes && this.applyRatings(game, changes))
       .catch((error) => console.error('Không lưu được ván', game.id, error));
   }
 }
