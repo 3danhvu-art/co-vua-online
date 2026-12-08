@@ -1,0 +1,121 @@
+import { randomUUID } from 'node:crypto';
+import type { Color, GameSnapshot, PlayerInfo, ServerEvents } from 'shared';
+import { Match } from './match';
+import { Matchmaker } from './matchmaker';
+
+export type Connection = {
+  send<E extends keyof ServerEvents>(event: E, ...args: Parameters<ServerEvents[E]>): void;
+  close(): void;
+};
+
+export type LobbyOptions = {
+  now: () => number;
+  random: () => number;
+  /** Chặng 3 dùng để lưu ván và tính điểm. */
+  onFinished: (game: GameSnapshot) => void | Promise<void>;
+};
+
+/** Ai đang kết nối, ai đang chờ, ai đang chơi ván nào. */
+export class Lobby {
+  private readonly queue = new Matchmaker();
+  private readonly online = new Map<string, { player: PlayerInfo; connection: Connection }>();
+  /** userId → ván đang chơi (hai người cùng trỏ tới một ván). */
+  private readonly playing = new Map<string, Match>();
+
+  constructor(private readonly options: LobbyOptions) {}
+
+  connect(player: PlayerInfo, connection: Connection): void {
+    const previous = this.online.get(player.userId);
+    this.online.set(player.userId, { player, connection });
+    if (previous) {
+      this.queue.leave(player.userId);
+      previous.connection.send('session:replaced');
+      previous.connection.close();
+    }
+    const match = this.playing.get(player.userId);
+    if (!match) return;
+    match.reconnect(match.colorOf(player.userId)!, this.options.now());
+    if (match.result) this.finish(match);
+    else this.sendState(match, player.userId);
+  }
+
+  disconnect(userId: string, connection: Connection): void {
+    if (this.online.get(userId)?.connection !== connection) return; // kết nối đã bị thay
+    this.online.delete(userId);
+    this.queue.leave(userId);
+    const match = this.playing.get(userId);
+    if (!match) return;
+    match.disconnect(match.colorOf(userId)!, this.options.now());
+    if (match.result) this.finish(match);
+  }
+
+  joinQueue(userId: string): void {
+    const entry = this.online.get(userId);
+    if (!entry) return;
+    if (this.playing.has(userId)) return this.sendState(this.playing.get(userId)!, userId);
+    this.queue.join(entry.player, this.options.now());
+    entry.connection.send('queue:status', true);
+    this.pair();
+  }
+
+  leaveQueue(userId: string): void {
+    this.queue.leave(userId);
+    this.online.get(userId)?.connection.send('queue:status', false);
+  }
+
+  /** Thực hiện một lệnh trong ván, chỉ khi người gửi đúng là người chơi của ván đó. */
+  act(userId: string, gameId: string, action: (match: Match, color: Color, now: number) => void): void {
+    const match = this.playing.get(userId);
+    if (!match || match.id !== gameId) return;
+    const signature = () => {
+      const { moves, drawOffer, result } = match.snapshot(this.options.now());
+      return JSON.stringify([moves.length, drawOffer, result]);
+    };
+    const before = signature();
+    action(match, match.colorOf(userId)!, this.options.now());
+    if (match.result) this.finish(match);
+    else if (signature() !== before) this.broadcast(match);
+    else this.sendState(match, userId); // bị từ chối: đưa client về trạng thái của server
+  }
+
+  tick(): void {
+    const now = this.options.now();
+    for (const match of new Set(this.playing.values())) {
+      if (match.tick(now)) this.finish(match);
+    }
+    this.pair();
+  }
+
+  private pair(): void {
+    const now = this.options.now();
+    for (const pair of this.queue.pair(now)) {
+      const [white, black] = this.options.random() < 0.5 ? pair : [pair[1], pair[0]];
+      const match = new Match(randomUUID(), white, black, now);
+      this.playing.set(white.userId, match);
+      this.playing.set(black.userId, match);
+      this.broadcast(match);
+    }
+  }
+
+  private sendState(match: Match, userId: string): void {
+    this.online
+      .get(userId)
+      ?.connection.send('game:state', match.snapshot(this.options.now()), match.colorOf(userId)!);
+  }
+
+  private broadcast(match: Match): void {
+    this.sendState(match, match.white.userId);
+    this.sendState(match, match.black.userId);
+  }
+
+  private finish(match: Match): void {
+    this.broadcast(match);
+    this.playing.delete(match.white.userId);
+    this.playing.delete(match.black.userId);
+    const game = match.snapshot(this.options.now());
+    // Lỗi khi lưu không được làm sập server.
+    Promise.resolve()
+      .then(() => this.options.onFinished(game))
+      .catch((error) => console.error('Không lưu được ván', game.id, error));
+  }
+}

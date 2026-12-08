@@ -10,5 +10,10 @@
     "dev": "npm run dev -w web",
     "test": "npm test --workspaces",
     "build": "npm run build --workspaces"
+  },
+  "overrides": {
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    }
   }
 }
