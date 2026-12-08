@@ -1,10 +1,14 @@
 {
   "name": "co-vua-online",
   "private": true,
-  "workspaces": ["web"],
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
   "scripts": {
     "dev": "npm run dev -w web",
-    "test": "npm test -w web",
-    "build": "npm run build -w web"
+    "test": "npm test --workspaces",
+    "build": "npm run build --workspaces"
   }
 }

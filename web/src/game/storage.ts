@@ -1,4 +1,4 @@
-import { replay } from './game';
+import { replay } from 'shared';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 const KEY = 'co-vua:van-chung-may';

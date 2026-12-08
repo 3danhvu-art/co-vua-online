@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { getStatus, needsPromotion, playMove, replay, statusOf, statusText, targetsFrom } from './game';
+import { getStatus, needsPromotion, playMove, replay, statusOf, statusText, targetsFrom } from './rules';
 
 const sans = (text: string) => text.split(' ');
 // Tốt trắng ở b7, chờ phong cấp

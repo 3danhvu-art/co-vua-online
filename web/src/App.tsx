@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
-import { needsPromotion, playMove, type Promotion, replay, statusOf, statusText, targetsFrom } from './game/game';
+import { needsPromotion, playMove, type Promotion, replay, statusOf, statusText, targetsFrom } from 'shared';
 import { loadMoves, saveMoves } from './game/storage';
 import MoveList from './MoveList';
 import PromotionPicker from './PromotionPicker';

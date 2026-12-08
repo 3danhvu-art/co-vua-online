@@ -1,4 +1,4 @@
-import type { Promotion } from './game/game';
+import type { Promotion } from 'shared';
 
 const CHOICES: [Promotion, string][] = [['q', 'Hậu'], ['r', 'Xe'], ['b', 'Tượng'], ['n', 'Mã']];
 
