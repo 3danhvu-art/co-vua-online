@@ -1,0 +1,17 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #1d1f23; color: #eceef2; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 1.6rem; }
+.status { font-size: 1.15rem; }
+.layout { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.board { width: min(100%, 560px, 80vh); }
+aside { flex: 1; min-width: 200px; }
+.actions { display: flex; gap: 8px; }
+button { font: inherit; padding: 10px 16px; border: 0; border-radius: 8px; background: #4c7d4f; color: #fff; cursor: pointer; }
+button.secondary { background: #55595f; }
+.moves { max-height: 420px; overflow-y: auto; padding-left: 2.5em; }
+.moves li span { display: inline-block; min-width: 5em; }
+.overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.6); z-index: 10; }
+.dialog { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 320px; padding: 16px; border-radius: 12px; background: #2b2e34; }
+.dialog p { width: 100%; margin: 0; text-align: center; }
