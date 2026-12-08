@@ -1,6 +1,6 @@
 # WeirdChess Art Style Guide
 
-Owner: AI 3 (Art). Status: **palette A "Antique Gold" approved by the project owner**. Pixel size is **proposed, not yet confirmed** (see "Open decisions").
+Owner: AI 3 (Art). Status: **final**. Palette A "Antique Gold" and the 40x40 pixel grid were confirmed by the project owner (see `docs/roles/README.md`, section "Đã chốt").
 Machine-readable palette: [`docs/design/art/palette.json`](art/palette.json). Everything here is reproducible with `docs/design/art/tools/`.
 
 ## 1. Look and feel
@@ -66,11 +66,12 @@ All art is drawn at native size and **only ever scaled by whole numbers** (`imag
 | Board square (`light`, `dark`) | 40 x 40 | 1px bevel (light top/left, dark bottom/right) + sparse noise |
 | Piece (`wp`...`bk`) | 40 x 40 | same canvas as a square; art sits inside x 8-31, y 2-35; base sits at y 31-35 |
 | Frame (`frame`) | 360 x 360 | 20px border, **transparent 320 x 320 hole at (20,20)** |
-| Board total | 360 x 360 | = 20 + 8 x 40 + 20, fits a 360px phone at 1x |
+| Board, **phone** | 320 x 320 | 8 x 40, **no frame** (confirmed). Fits a 360px phone at 1x |
+| Board, **desktop** | 360 x 360 | = 20 + 8 x 40 + 20, frame drawn over the board |
 | Card (`<code>`, `back`) | 48 x 64 | see section 6 |
 | Icon (ability, skill) | 24 x 24 | 1px outline, drawn centred |
 
-Scaling: **1x** on 360px phones (square = 40px), **2x** on desktop (square = 80px, board 720px), 3x if the viewport allows. Never use 1.5x or fit-to-width scaling on art; pick the largest whole factor that fits and centre it.
+Scaling: **1x** on phones (frameless board 320px, square = 40px), **2x** on desktop (framed board 720px, square = 80px), 3x if the viewport allows. Never use 1.5x or fit-to-width scaling on art; pick the largest whole factor that fits and centre it.
 
 ## 4. Light, outline, shading
 
@@ -83,7 +84,7 @@ Scaling: **1x** on 360px phones (square = 40px), **2x** on desktop (square = 80p
 ## 5. Piece readability rules
 
 - Recognisable at **40px** (1x phone) on both square colours. Check every new piece at 40px before accepting it.
-- Silhouettes are fixed (Staunton): king has a cross, queen a five-point crown with gems, rook crenellations, bishop a mitre with a slit, knight faces **left**, pawn a round head.
+- Silhouettes are fixed (Staunton): king has a cross, queen a five-point crown with gems, rook crenellations, bishop a mitre with a slit, knight faces **left** (long muzzle, pointed ear, eye, jagged gold mane), pawn a round head.
 - **Sides differ by more than colour:** white base has a centre bead (gem), black base has two horns at the ends. Do not remove these cues.
 - Ability / buff markers (later) are drawn as small overlays by UI/VFX, **not** baked into piece PNGs, so the 12 piece PNGs stay stable.
 
@@ -102,7 +103,9 @@ Gold inner border and gold corner studs on every card. Text is never baked into 
 
 ## 7. Icons (24 x 24)
 
-Ability icons (`range block slow drag`) and board skill icons (`fur boots blizzard`): 1px dark outline, 4 tones, light from top-left, readable at 24px on `panel` (`#1a1c21`). Colour: grey body + gold for the key part; effect-themed skills (fur, boots, blizzard) may tint the key part with the matching weather hue.
+Ability icons (`range block slow drag`) and board skill icons (`fur boots blizzard`): 1px dark outline, 4 tones, light from top-left, readable at 24px on `panel` (`#1a1c21`). Colour: grey body + gold for the key part. Skill icons tint the key part with the weather hue they relate to: `fur` = ice blue coat with white fur, `boots` = lava flame, `blizzard` = ice flakes under a grey cloud. These hues exist only inside icons and card art, never in UI chrome.
+
+Meaning of each icon: `range` four arrows leaving a square (extra reach), `block` brick wall (stops a capture), `slow` hourglass, `drag` skull with gold eyes (takes neighbours down with it), plus the three skills above.
 
 ## 8. Deliverables and paths
 
@@ -114,10 +117,11 @@ web/public/art/cards/<teleport shield freeze revive>.png back.png  (48x64)
 web/public/art/icons/<range block slow drag>.png <fur boots blizzard>.png (24x24)
 ```
 
+Regenerate everything with `node docs/design/art/tools/gen-final.mjs`, check the files with `node docs/design/art/tools/verify.mjs`, preview at `docs/design/art/preview.html`.
+
 Suggested CSS for whoever integrates: `img.pixel { image-rendering: pixelated; width: calc(var(--px) * 40px); }` where `--px` is a whole number.
 
 ## 9. Open decisions
 
-1. **Pixel size** (40x40 squares) is my assumption; the owner has not confirmed it. Changing it after the full set is drawn means redrawing everything. Confirm before bulk drawing.
-2. **Pixel font** for UI text is not chosen (AI 1). It must support Vietnamese diacritics and be freely licensed; verify both before adopting one.
-3. Colour of the "king in check" and error states (AI 1), outside the 60/30/10 budget but small.
+1. **Pixel font** for UI text is not chosen (AI 1). It must support Vietnamese diacritics and be freely licensed; verify both before adopting one.
+2. Colour of the "king in check" and error states (AI 1), outside the 60/30/10 budget but small.
