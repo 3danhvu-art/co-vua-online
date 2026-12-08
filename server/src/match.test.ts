@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import { Match } from './match';
+
+const white = { userId: 'u1', name: 'An', rating: 1200 };
+const black = { userId: 'u2', name: 'Bình', rating: 1200 };
+const MINUTE = 60_000;
+const fresh = () => new Match('g1', white, black, 0);
+/** Cả hai đã đi nước đầu ở thời điểm 0, đồng hồ trắng đang chạy. */
+function started() {
+  const match = fresh();
+  match.move('w', { from: 'e2', to: 'e4' }, 0);
+  match.move('b', { from: 'e7', to: 'e5' }, 0);
+  return match;
+}
+
+describe('nước đi', () => {
+  it('nhận nước đúng lượt, từ chối sai lượt và sai luật', () => {
+    const match = fresh();
+    expect(match.move('b', { from: 'e7', to: 'e5' }, 0)).toBe(false);
+    expect(match.move('w', { from: 'e2', to: 'e5' }, 0)).toBe(false);
+    expect(match.move('w', { from: 'e2', to: 'e4' }, 0)).toBe(true);
+    expect(match.snapshot(0).moves).toEqual(['e4']);
+  });
+  it('chiếu hết thì kết thúc và không nhận thêm lệnh', () => {
+    const match = fresh();
+    match.move('w', { from: 'f2', to: 'f3' }, 0);
+    match.move('b', { from: 'e7', to: 'e5' }, 0);
+    match.move('w', { from: 'g2', to: 'g4' }, 0);
+    match.move('b', { from: 'd8', to: 'h4' }, 0);
+    expect(match.result).toEqual({ winner: 'b', reason: 'checkmate' });
+    match.resign('b', 0);
+    expect(match.result).toEqual({ winner: 'b', reason: 'checkmate' });
+  });
+});
+
+describe('đồng hồ', () => {
+  it('không chạy trước khi cả hai đi nước đầu', () => {
+    const match = fresh();
+    match.move('w', { from: 'e2', to: 'e4' }, 20_000);
+    expect(match.snapshot(40_000).clock).toEqual({ w: 10 * MINUTE, b: 10 * MINUTE });
+  });
+  it('trừ giờ bên đang đến lượt', () => {
+    const match = started();
+    expect(match.snapshot(5_000).clock.w).toBe(10 * MINUTE - 5_000);
+    match.move('w', { from: 'g1', to: 'f3' }, 7_000);
+    expect(match.snapshot(10_000).clock).toEqual({ w: 10 * MINUTE - 7_000, b: 10 * MINUTE - 3_000 });
+  });
+  it('nước đi đến sau khi hết giờ bị từ chối', () => {
+    const match = started();
+    expect(match.move('w', { from: 'g1', to: 'f3' }, 10 * MINUTE)).toBe(false);
+    expect(match.result).toEqual({ winner: 'b', reason: 'timeout' });
+    expect(match.snapshot(11 * MINUTE).clock.w).toBe(0);
+  });
+  it('hết giờ nhưng đối thủ không đủ quân thì hoà', () => {
+    const match = new Match('g1', white, black, 0, '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1');
+    match.move('w', { from: 'e2', to: 'e3' }, 0);
+    match.move('b', { from: 'e8', to: 'd7' }, 0);
+    match.tick(10 * MINUTE);
+    expect(match.result).toEqual({ winner: null, reason: 'timeout' });
+  });
+  it('huỷ ván nếu không đi nước đầu trong 30 giây', () => {
+    const match = fresh();
+    expect(match.tick(29_999)).toBe(false);
+    expect(match.tick(30_000)).toBe(true);
+    expect(match.result).toEqual({ winner: null, reason: 'aborted' });
+  });
+  it('bên đen cũng có 30 giây tính từ nước của trắng', () => {
+    const match = fresh();
+    match.move('w', { from: 'e2', to: 'e4' }, 25_000);
+    expect(match.tick(54_999)).toBe(false);
+    expect(match.tick(55_000)).toBe(true);
+  });
+});
+
+describe('đầu hàng và xin hoà', () => {
+  it('đầu hàng', () => {
+    const match = started();
+    match.resign('w', 1);
+    expect(match.result).toEqual({ winner: 'b', reason: 'resign' });
+  });
+  it('đầu hàng trước nước đầu thì huỷ ván', () => {
+    const match = fresh();
+    match.resign('w', 1);
+    expect(match.result).toEqual({ winner: null, reason: 'aborted' });
+  });
+  it('đối thủ gửi xin hoà lại là đồng ý', () => {
+    const match = started();
+    match.offerDraw('w', 1);
+    match.offerDraw('w', 1);
+    expect(match.result).toBeNull();
+    match.offerDraw('b', 2);
+    expect(match.result).toEqual({ winner: null, reason: 'agreement' });
+  });
+  it('đi tiếp hoặc từ chối thì lời xin hoà mất', () => {
+    const match = started();
+    match.offerDraw('b', 1);
+    match.move('w', { from: 'g1', to: 'f3' }, 2);
+    expect(match.snapshot(2).drawOffer).toBeNull();
+    match.offerDraw('w', 3);
+    match.declineDraw('w', 3);
+    expect(match.snapshot(3).drawOffer).toBe('w');
+    match.declineDraw('b', 3);
+    expect(match.snapshot(3).drawOffer).toBeNull();
+  });
+});
+
+describe('mất kết nối', () => {
+  it('quá 60 giây thì thua', () => {
+    const match = started();
+    match.disconnect('b', 1_000);
+    expect(match.tick(60_999)).toBe(false);
+    expect(match.tick(61_000)).toBe(true);
+    expect(match.result).toEqual({ winner: 'w', reason: 'abandon' });
+  });
+  it('quay lại kịp thì chơi tiếp', () => {
+    const match = started();
+    match.disconnect('b', 1_000);
+    match.reconnect('b', 30_000);
+    expect(match.tick(90_000)).toBe(false);
+  });
+  it('quay lại muộn vẫn thua dù server chưa kịp kiểm tra', () => {
+    const match = started();
+    match.disconnect('b', 0);
+    match.reconnect('b', 70_000);
+    expect(match.result).toEqual({ winner: 'w', reason: 'abandon' });
+  });
+  it('mốc nào đến trước thì tính mốc đó', () => {
+    const match = started();
+    match.disconnect('b', 10 * MINUTE - 1_000); // trắng hết giờ trước hạn của đen
+    match.tick(20 * MINUTE);
+    expect(match.result).toEqual({ winner: 'b', reason: 'timeout' });
+  });
+});
