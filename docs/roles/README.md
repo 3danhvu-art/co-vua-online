@@ -37,3 +37,11 @@ Phong cách toàn game: **pixel art**. Người quyết định cuối cùng là
 | Card | `teleport shield freeze revive` |
 | Thời tiết | `ice lava portal` |
 | Board skill | `fur boots blizzard` (Áo Lông, Giày Chịu Lửa, Bão Tuyết) |
+
+## Đã chốt (2026-12-09)
+
+- Phong cách **Antique Gold**, xem `docs/design/style.md`.
+- Ô cờ **40×40 pixel** gốc, chỉ phóng theo số nguyên.
+- Trên điện thoại **bỏ khung bàn cờ** (bàn rộng 320px), máy tính giữ khung.
+
+Các chỗ trong `style.md` và báo cáo ghi "chưa xác nhận kích thước pixel" đã được giải quyết bởi mục này.
