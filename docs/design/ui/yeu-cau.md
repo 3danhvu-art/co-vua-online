@@ -52,3 +52,4 @@ Bộ art cuối đã dùng hết trên UI (xem `docs/design/ui/shots/`). Còn th
 - **Hai việc nhờ AI 1:**
   1. Trên màn ≤767px `.wc-top-mid` bị ẩn; dev đã chuyển nút "← Về" sang vùng actions của `TopBar`. Nhờ xem lại cho đẹp.
   2. Màu nhãn nhận xét phân tích (các class `k-*` trong `web/src/analysis/analysis.css`, ví dụ "Tốt nhất") tương phản thấp ở theme sáng. Nhờ chỉnh lại.
+- (c) `web/src/ui/theme.ts`: khi trình duyệt chặn bộ nhớ (chặn mọi cookie), `loadThemeChoice` gọi `storage.getItem` không bọc `try/catch` trong lúc khởi tạo `useTheme`, nên cả app trắng trang; `choose` cũng gọi `setItem`/`removeItem` không bọc. Nhờ AI 1 bọc cả ba, đọc lỗi thì coi như `'system'`.
