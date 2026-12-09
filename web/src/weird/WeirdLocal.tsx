@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  type Color, type Loadout, loadoutErrors, type MoveInput, PRESETS, presetFor, RANGE_TEXT, replayWeird, statusText,
+  type Color, type Loadout, loadoutErrors, type MoveInput, PRESETS, playWeird, presetFor, replayWeird, statusText,
   weirdStatus,
 } from 'shared';
-import type { PieceCode } from '../ui/game-data';
+import { ABILITY, type PieceCode } from '../ui/game-data';
 import type { LogEntry } from '../ui/match';
 import { WeirdSetup, WeirdTable } from '../ui/weird-play';
 import { describe } from './events';
@@ -65,7 +65,6 @@ function Setup({ onStart }: { onStart: (white: string, black: string) => void })
       errors={errors}
       onStart={() => onStart(white, black)}
       pieceSrc={pieceSrc}
-      rangeText={RANGE_TEXT}
     />
   );
 }
@@ -107,19 +106,24 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
           enabled={!status.over}
           lastMove={last ?? null}
           fx={fx}
-          onMove={(move) => onChange([...saved.moves, move])}
+          onMove={(move) => {
+            const result = playWeird(state, move);
+            if (result && result !== 'forbidden') onChange([...saved.moves, move]); // cảnh báo 'forbidden': Task 10
+          }}
           onSelect={setInspect}
         />
       }
       piece={
         piece && inspect
           ? {
-            code: `${piece.color}${piece.type}` as PieceCode,
+            code: `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode,
             square: inspect,
-            abilities: piece.abilities.filter((a) => a !== 'block' || !piece.blockUsed),
+            abilities: piece.abilities.filter((a) => !piece.spent.includes(a)),
             status: [
-              ...(piece.blockUsed && piece.abilities.includes('block') ? ['Đã dùng Chặn.'] : []),
-              ...(piece.slowed > 0 ? [`Bị Làm chậm thêm ${piece.slowed} lần đi.`] : []),
+              ...(piece.type === 'z' ? ['Zombie: đi 1 ô thẳng hoặc ngang.'] : []),
+              ...piece.spent.map((a) => `Đã dùng ${ABILITY[a].name}.`),
+              ...(piece.boost > 0 ? [`Được +1 tầm trong ${piece.boost} lượt.`] : []),
+              ...(piece.fear > 0 ? [`Bị giảm tầm thêm ${piece.fear} nước.`] : []),
             ],
           }
           : null
@@ -131,7 +135,6 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
       onUndo={() => onChange(saved.moves.slice(0, -1))}
       onNew={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}
       onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
-      rangeText={RANGE_TEXT}
     />
   );
 }

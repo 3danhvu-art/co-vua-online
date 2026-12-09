@@ -4,33 +4,39 @@
  */
 import { type ReactNode, useId } from 'react';
 import { Icon, Panel, PixelDialog } from './components';
-import { ABILITY, type AbilityCode, AbilityBadges, artIcon, type PieceCode, SIDE_NAME, type Side } from './game-data';
+import { ABILITY, type AbilityCode, AbilityBadges, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode, SIDE_NAME, type Side } from './game-data';
 import { type LogEntry, LogPanel, PiecePanel, type PieceInfo } from './match';
 import './weird-play.css';
 
 export type PresetView = { id: string; name: string; white: Readonly<Partial<Record<string, readonly AbilityCode[]>>> };
 type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
 
-const ABILITIES: readonly AbilityCode[] = ['range', 'block', 'slow', 'drag'];
+const ABILITIES = (Object.keys(ABILITY) as AbilityCode[]).sort(
+  (a, b) => CATEGORY_ORDER.indexOf(ABILITY[a].category) - CATEGORY_ORDER.indexOf(ABILITY[b].category),
+);
 const BACK: readonly PieceType[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
 const FILES = 'abcdefgh';
 const KIND: Record<PieceType, string> = { p: 'Tốt', n: 'Mã', b: 'Tượng', r: 'Xe', q: 'Hậu', k: 'Vua' };
 
 /** Structural copy of shared's Weird piece, so the UI does not depend on the engine. */
-export type WeirdPieceLike = { color: Side; type: PieceType; abilities: readonly AbilityCode[]; blockUsed?: boolean; slowed: number };
+export type WeirdPieceLike = { color: Side; type: PieceType | 'z'; abilities: readonly AbilityCode[] };
 
-/** Board array (index 0 = a1, 63 = h8) -> PixelBoard props: sprites, live abilities, slowed tags. */
-export function weirdBoardView(board: readonly (WeirdPieceLike | null)[]) {
+/**
+ * Board array (index 0 = a1, 63 = h8) -> PixelBoard props: sprites, ability badges, corner tags.
+ * `badges(i)` chooses which abilities to show on square index i (the caller hides what the viewer may not see).
+ * A Zombie ('z') is drawn as its colour's pawn with the tag "Z".
+ */
+export function weirdBoardView(board: readonly (WeirdPieceLike | null)[], badges: (i: number) => readonly AbilityCode[]) {
   const pieces: Record<string, PieceCode> = {};
   const abilities: Record<string, readonly AbilityCode[]> = {};
   const tags: Record<string, { text: string; label: string }> = {};
   board.forEach((p, i) => {
     if (!p) return;
     const sq = FILES[i % 8] + (Math.floor(i / 8) + 1);
-    pieces[sq] = `${p.color}${p.type}`;
-    const live = p.abilities.filter((a) => a !== 'block' || !p.blockUsed);
-    if (live.length) abilities[sq] = live;
-    if (p.slowed > 0) tags[sq] = { text: `−${p.slowed}`, label: `bị Làm chậm thêm ${p.slowed} lần đi` };
+    pieces[sq] = `${p.color}${p.type === 'z' ? 'p' : p.type}`;
+    const shown = badges(i);
+    if (shown.length) abilities[sq] = shown;
+    if (p.type === 'z') tags[sq] = { text: 'Z', label: 'Zombie' };
   });
   return { pieces, abilities, tags };
 }
@@ -87,7 +93,7 @@ function PresetCard({ preset, side, name, checked, onPick }: {
       <span className="wcw-preset-count">
         {ABILITIES.filter((a) => s.count[a]).map((a) => (
           <span key={a} title={ABILITY[a].name}>
-            <img className="px" src={artIcon(a)} alt="" width={24} height={24} />
+            <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
             <span className="wc-sr">{ABILITY[a].name}</span>×{s.count[a]}
           </span>
         ))}
@@ -123,31 +129,31 @@ export function LoadoutPicker({ side, presets, value, onChange, pieceSrc }: {
   );
 }
 
-/** Ability legend with AI 3 icons; Tầm xa lists its move per piece type (text from shared RANGE_TEXT). */
-export function AbilityLegend({ rangeText }: { rangeText: Readonly<Record<PieceType, string>> }) {
+/** Ability legend: the 11 abilities grouped by category. */
+export function AbilityLegend() {
   return (
-    <ul className="wcw-legend">
-      {ABILITIES.map((a) => (
-        <li key={a}>
-          <img className="px" src={artIcon(a)} alt="" width={48} height={48} />
-          <span>
-            <strong>{ABILITY[a].name}</strong> <em>{ABILITY[a].group}</em>
-            <span className="wcw-legend-text">{ABILITY[a].text}</span>
-            {a === 'range' && (
-              <span className="wcw-range">
-                {(Object.keys(KIND) as PieceType[]).map((t) => (
-                  <span key={t}><b>{KIND[t]}</b> {rangeText[t].toLowerCase()}</span>
-                ))}
-              </span>
-            )}
-          </span>
-        </li>
+    <>
+      {CATEGORY_ORDER.map((cat) => (
+        <section key={cat}>
+          <h3 className="wcw-legend-group">{CATEGORY_NAME[cat]}</h3>
+          <ul className="wcw-legend">
+            {ABILITIES.filter((a) => ABILITY[a].category === cat).map((a) => (
+              <li key={a}>
+                <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
+                <span>
+                  <strong>{ABILITY[a].name}</strong>
+                  <span className="wcw-legend-text">{ABILITY[a].text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </>
   );
 }
 
-export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pieceSrc, rangeText }: {
+export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pieceSrc }: {
   presets: readonly PresetView[];
   white: string;
   black: string;
@@ -155,7 +161,6 @@ export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pie
   errors: readonly string[];
   onStart: () => void;
   pieceSrc: (c: PieceCode) => string;
-  rangeText: Readonly<Record<PieceType, string>>;
 }) {
   return (
     <div className="wc wcw wcw-setup">
@@ -177,8 +182,8 @@ export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pie
         <small>Ván được lưu trên máy này, tải lại trang vẫn chơi tiếp.</small>
       </div>
 
-      <Panel title="Ký hiệu ability" aside="4 loại" className="wcw-legend-panel">
-        <AbilityLegend rangeText={rangeText} />
+      <Panel title="Ký hiệu ability" aside="11 loại" className="wcw-legend-panel">
+        <AbilityLegend />
       </Panel>
     </div>
   );
@@ -216,7 +221,7 @@ function SideRow({ side, preset, active, over, pieceSrc }: {
 }
 
 export function WeirdTable({
-  status, over, check, turn, moveNumber, presets, board, piece, pieceSrc, log, moves, canUndo, onUndo, onNew, onFlip, rangeText,
+  status, over, check, turn, moveNumber, presets, board, piece, pieceSrc, log, moves, canUndo, onUndo, onNew, onFlip,
 }: {
   /** Status line from shared statusText(), e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -235,7 +240,6 @@ export function WeirdTable({
   onUndo: () => void;
   onNew: () => void;
   onFlip: () => void;
-  rangeText: Readonly<Record<PieceType, string>>;
 }) {
   const tone = over ? ' over' : check ? ' check' : ' mine';
   return (
@@ -266,7 +270,7 @@ export function WeirdTable({
         <MoveTable moves={moves} />
         <details className="wc-panel wcw-help">
           <summary className="wc-panel-title">Ký hiệu ability</summary>
-          <AbilityLegend rangeText={rangeText} />
+          <AbilityLegend />
         </details>
       </div>
     </div>

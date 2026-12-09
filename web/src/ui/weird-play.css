@@ -72,19 +72,14 @@
 .wcw-strip-sq img { display: block; width: 40px; height: 40px; }
 .wcw-strip-sq:not(.on) img { opacity: 0.45; }
 
-/* Letter chips (shape + letter), shared with the phone board. */
+/* Small letter chips, same as the phone board. */
 .wcw-strip .wc-badges { left: 0; bottom: 0; gap: 1px; }
 .wcw-strip .wc-badge {
   --s: 11px;
-  background: #f2c14e;
-  color: #17120f;
-  font: 700 8px / 1 var(--font-pixel);
+  border-width: 1px;
+  padding: 0 1px;
+  font-size: 8px;
 }
-.wcw-strip .wc-side-b .wc-badge { background: #fff8ec; }
-.wcw-strip .wc-ab-range { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.wcw-strip .wc-ab-block { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
-.wcw-strip .wc-ab-slow { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
-.wcw-strip .wc-ab-drag { clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 30%; }
 
 .wcw-start { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .wcw-start .wc-btn { min-width: 280px; }
@@ -106,7 +101,6 @@
 .wcw-legend-text { display: block; margin-top: 4px; font-size: 14px; color: var(--text-2); }
 .wcw-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin-top: 6px; font-size: 13px; }
 .wcw-range b { font-weight: 700; color: var(--text); }
-.wcw-legend li:first-child { grid-row: span 2; }
 
 /* ---------- Table ---------- */
 .wcw-table { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--gap); align-items: start; }
@@ -192,3 +186,7 @@
 }
 :root[data-motion='reduce'] .wcw-turn { animation: none; }
 .wcw-aside > * { order: 0; box-sizing: border-box; width: 100%; }
+
+/* Legend: category headings and chips */
+.wcw-legend-group { margin: 0 0 6px; font: 700 14px/1.2 var(--font-pixel); color: var(--text-2); }
+.wcw-legend .wc-badge { position: static; margin-top: 2px; }

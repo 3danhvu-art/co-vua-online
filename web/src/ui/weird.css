@@ -33,11 +33,7 @@
   background: var(--accent-hi);
   outline: 1px solid var(--outline);
 }
-/* Shape per ability so the marker is not colour-only */
-.wc-ab-range { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.wc-ab-block { clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
-.wc-ab-slow { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
-.wc-ab-drag { clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 25%; }
+/* Mỗi ability có ký hiệu chữ riêng nên không chỉ dựa vào màu */
 /* Opponent pieces: grey chips. Side is also shown by the piece art itself. */
 .wc-side-b .wc-badge { background: var(--text); }
 

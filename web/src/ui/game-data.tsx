@@ -1,10 +1,11 @@
 import { createElement } from 'react';
+import { ABILITY_INFO, type AbilityCategory, type AbilityCode } from 'shared';
 import './ability-badges.css';
 
 /** Display data for WeirdChess codes (docs/roles/README.md). Rules live in shared/, not here. */
 export type Side = 'w' | 'b';
 export type PieceCode = `${Side}${'p' | 'n' | 'b' | 'r' | 'q' | 'k'}`;
-export type AbilityCode = 'range' | 'block' | 'slow' | 'drag';
+export type { AbilityCode };
 export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
@@ -17,11 +18,26 @@ export const PIECE_NAME = new Proxy({} as Record<PieceCode, string>, {
 });
 export const pieceKind = (code: PieceCode) => KIND[code[1]];
 
-export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: string; text: string }> = {
-  range: { name: 'Tầm xa', mark: 'T', group: 'Buff', text: 'Có thêm một kiểu đi hoặc ăn riêng cho loại quân này.' },
-  block: { name: 'Chặn', mark: 'C', group: 'Turn control', text: 'Chặn một lần bị ăn: hai quân đứng yên, đối thủ mất lượt.' },
-  slow: { name: 'Làm chậm', mark: 'L', group: 'Debuff', text: 'Quân nào ăn nó bị giảm 2 tầm trong 4 lần đi.' },
-  drag: { name: 'Kéo theo', mark: 'K', group: 'Passive', text: 'Bị ăn thì loại luôn quân địch ở 4 ô chéo kề bên.' },
+/** Nhóm hiển thị theo category của shared; tên và mô tả lấy từ ABILITY_INFO (test giữ hai bên khớp). */
+export const CATEGORY_NAME: Record<AbilityCategory, string> = { buff: 'Buff', turn: 'Turn control', attack: 'Attack', range: 'Range' };
+export const CATEGORY_ORDER: readonly AbilityCategory[] = ['buff', 'turn', 'attack', 'range'];
+
+const entry = (code: AbilityCode, name: string, mark: string) => ({
+  name, mark, group: CATEGORY_NAME[ABILITY_INFO[code].category], category: ABILITY_INFO[code].category, text: ABILITY_INFO[code].text,
+});
+
+export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: string; category: AbilityCategory; text: string }> = {
+  shield: entry('shield', 'Shield', 'S'),
+  break: entry('break', 'Break', 'Br'),
+  jump: entry('jump', 'Jump', 'J'),
+  boom: entry('boom', 'Pawn Boom', 'B'),
+  confident: entry('confident', 'Pushing Confident', 'P'),
+  zombie: entry('zombie', 'Zombie', 'Z'),
+  castle: entry('castle', 'Force Castle', 'FC'),
+  struggle: entry('struggle', 'Struggle Round', 'SR'),
+  quick: entry('quick', 'Quick Feet', 'Q'),
+  fear: entry('fear', 'Fear Sacrifice', 'F'),
+  bash: entry('bash', 'Bash Push', 'BP'),
 };
 
 export const CARD: Record<CardCode, { name: string; text: string; glyph: string }> = {
@@ -44,7 +60,7 @@ export const SKILL: Record<SkillCode, { name: string; kind: string; when: string
 };
 
 /** AI 3 art paths (docs/design/style.md §7). */
-export const artIcon = (code: AbilityCode | SkillCode) => `/art/icons/${code}.png`;
+export const artIcon = (code: SkillCode) => `/art/icons/${code}.png`;
 
 /** Energy from captures (spec §4). 3 points = 1 card. */
 export const ENERGY: Record<string, number> = { p: 1, n: 1.5, b: 1.5, r: 6, q: 9, k: 0 };

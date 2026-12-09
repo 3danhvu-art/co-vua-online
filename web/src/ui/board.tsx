@@ -18,6 +18,8 @@ type Props = {
   selected?: string | null;
   targets?: readonly string[];
   captures?: readonly string[];
+  /** Squares reachable only through an ability (drawn with a diamond marker, also when occupied). */
+  abilityTargets?: readonly string[];
   lastMove?: { from: string; to: string } | null;
   effects?: Partial<Record<string, Effect>>;
   abilities?: Partial<Record<string, readonly AbilityCode[]>>;
@@ -43,7 +45,7 @@ function coords(square: string, orientation: Side) {
 }
 
 export default function PixelBoard({
-  pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], lastMove = null,
+  pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
   label = 'Bàn cờ',
 }: Props) {
@@ -106,7 +108,7 @@ export default function PixelBoard({
     setDrag(null);
     const over = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-sq]');
     const to = over?.dataset.sq;
-    if (to && to !== p.square && (targets.includes(to) || captures.includes(to))) onMove?.(p.square, to);
+    if (to && to !== p.square && (targets.includes(to) || captures.includes(to) || abilityTargets.includes(to))) onMove?.(p.square, to);
   }
 
   return (
@@ -125,6 +127,7 @@ export default function PixelBoard({
           const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
           const isTarget = targets.includes(sq);
           const isCapture = captures.includes(sq);
+          const isAbility = abilityTargets.includes(sq);
           const effect = effects[sq];
           const slide = fx && fx.to === sq ? (() => {
             const from = coords(fx.from, orientation);
@@ -132,7 +135,7 @@ export default function PixelBoard({
           })() : undefined;
           const cls = [
             'wcb-sq', light ? 'l' : 'd', isLast && 'last', selected === sq && 'sel',
-            isTarget && 'tgt', isCapture && 'cap', fx?.check === sq && 'check',
+            isTarget && 'tgt', isCapture && 'cap', isAbility && 'abt', fx?.check === sq && 'check',
             fx?.capture && fx.to === sq && 'hit', drag?.square === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
           const name = piece ? PIECE_NAME[piece] : '';
@@ -145,7 +148,7 @@ export default function PixelBoard({
               className={cls}
               data-sq={sq}
               tabIndex={sq === focus ? 0 : -1}
-              aria-label={[sq, name, effect && EFFECT_NAME[effect], tags[sq]?.label, isTarget && 'đi được', isCapture && 'bắt được', selected === sq && 'đang chọn'].filter(Boolean).join(', ')}
+              aria-label={[sq, name, effect && EFFECT_NAME[effect], tags[sq]?.label, isTarget && 'đi được', isCapture && 'bắt được', isAbility && 'bằng ability', selected === sq && 'đang chọn'].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
               onClick={() => {
                 if (dragged.current) return void (dragged.current = false);

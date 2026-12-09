@@ -1,41 +1,35 @@
 /*
- * Ability markers. Default: AI 3's 24x24 icons (web/public/art/icons/), whole-number scale only
- * (set --s to 24px, 48px...). On the 40px phone board an icon would cover the piece, so the
- * board falls back to a small letter in a shaped chip. Never colour alone: icon or shape + letter.
+ * Ability markers: a chip with the ability's letters, colour per category (never colour alone: the letters
+ * name it). buff = green, turn = blue, attack = red, range = gold. Chips grow with the text (S, Br, FC...).
  */
-.wc-badges { position: absolute; left: 0; bottom: 0; display: flex; gap: 0; pointer-events: none; z-index: 2; }
+.wc-badges { position: absolute; left: 0; bottom: 0; display: flex; gap: 1px; pointer-events: none; z-index: 2; }
 .wc-badge {
   --s: 24px;
-  width: var(--s);
+  --chip: #f2c14e;
+  min-width: var(--s);
   height: var(--s);
+  padding: 0 2px;
+  box-sizing: border-box;
   flex: none;
   display: inline-grid;
   place-items: center;
-  overflow: hidden;
-  color: transparent;
-  font-size: 0;
-  background: var(--icon) center / 100% 100% no-repeat;
-  image-rendering: pixelated;
+  background: var(--chip);
+  color: #17120f;
+  font: 700 12px / 1 var(--font-pixel);
+  border: 2px solid rgba(23, 18, 15, 0.8);
 }
-.wc-ab-range { --icon: url('/art/icons/range.png'); }
-.wc-ab-block { --icon: url('/art/icons/block.png'); }
-.wc-ab-slow { --icon: url('/art/icons/slow.png'); }
-.wc-ab-drag { --icon: url('/art/icons/drag.png'); }
+/* buff */
+.wc-ab-confident, .wc-ab-fear { --chip: #7fd18b; }
+/* turn */
+.wc-ab-shield, .wc-ab-castle, .wc-ab-struggle { --chip: #6db6f0; }
+/* attack */
+.wc-ab-break, .wc-ab-boom, .wc-ab-zombie, .wc-ab-bash { --chip: #ee7b72; }
+/* range */
+.wc-ab-jump, .wc-ab-quick { --chip: #f2c14e; }
 .wcb .wc-badges { left: 2px; bottom: 2px; }
 .wcb .wc-badge { filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.45)); }
 
 @media (max-width: 767px) {
   .wcb .wc-badges { left: 0; bottom: 0; gap: 1px; }
-  .wcb .wc-badge {
-    --s: 11px;
-    filter: none;
-    background: #f2c14e;
-    color: #17120f;
-    font: 700 8px / 1 var(--font-pixel);
-  }
-  .wcb .wc-side-b .wc-badge { background: #fff8ec; }
-  .wcb .wc-ab-range { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-  .wcb .wc-ab-block { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
-  .wcb .wc-ab-slow { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
-  .wcb .wc-ab-drag { clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 30%; }
+  .wcb .wc-badge { --s: 11px; filter: none; border-width: 1px; padding: 0 1px; font-size: 8px; }
 }

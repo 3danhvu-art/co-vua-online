@@ -4,17 +4,24 @@
  */
 import './weird.css';
 
-export type AbilityCode = 'range' | 'block' | 'slow' | 'drag';
+export type AbilityCode = 'shield' | 'break' | 'jump' | 'boom' | 'confident' | 'zombie' | 'castle' | 'struggle' | 'quick' | 'fear' | 'bash';
 export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
 export type Side = 'w' | 'b';
 
 export const ABILITY: Record<AbilityCode, { name: string; mark: string; hint: string }> = {
-  range: { name: 'Tầm xa', mark: 'T', hint: 'Thêm kiểu đi/ăn' },
-  block: { name: 'Chặn', mark: 'C', hint: 'Chặn một lần bị ăn' },
-  slow: { name: 'Làm chậm', mark: 'L', hint: 'Quân ăn nó bị giảm tầm' },
-  drag: { name: 'Kéo theo', mark: 'K', hint: 'Bị ăn thì loại quân địch chéo kề' },
+  shield: { name: 'Shield', mark: 'S', hint: 'Chặn một lần bị ăn' },
+  break: { name: 'Break', mark: 'Br', hint: 'Bỏ qua hiệu ứng của quân bị ăn' },
+  jump: { name: 'Jump', mark: 'J', hint: 'Trượt qua 1 quân chắn đường' },
+  boom: { name: 'Pawn Boom', mark: 'B', hint: 'Bị ăn thì loại địch chéo phía trước' },
+  confident: { name: 'Pushing Confident', mark: 'P', hint: 'Khi ăn: quân mình quanh đó +1 tầm' },
+  zombie: { name: 'Zombie', mark: 'Z', hint: 'Bị ăn thì hiện lại thành Zombie' },
+  castle: { name: 'Force Castle', mark: 'FC', hint: 'Nhập thành cưỡng chế một lần' },
+  struggle: { name: 'Struggle Round', mark: 'SR', hint: 'Lên làm Vua khi Vua bị chiếu hết' },
+  quick: { name: 'Quick Feet', mark: 'Q', hint: 'Đi sang 1 trong 8 ô quanh' },
+  fear: { name: 'Fear Sacrifice', mark: 'F', hint: 'Bị ăn thì địch quanh giảm tầm' },
+  bash: { name: 'Bash Push', mark: 'BP', hint: 'Bước lên và đẩy lùi quân địch' },
 };
 
 export const CARD: Record<CardCode, { name: string; text: string }> = {

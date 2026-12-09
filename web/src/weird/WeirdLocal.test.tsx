@@ -31,18 +31,21 @@ describe('WeirdLocal', () => {
     expect(JSON.parse(localStorage.getItem(KEY)!).moves).toEqual([{ from: 'e2', to: 'e4' }]);
   });
 
-  it('đòn ăn bị Chặn hiện trong nhật ký và dấu Chặn biến mất', () => {
+  it('Shield chặn đòn ăn: hiện trong nhật ký, quân ăn đứng yên', () => {
     render(<WeirdLocal />);
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Đen' })).getByRole('radio', { name: /Phòng thủ/ }));
     start();
-    expect(square('d7').textContent).toContain('C');
-    move('e2', 'e4');
-    move('d7', 'd5');
-    move('e4', 'd5');
-    expect(text()).toBe('Lượt Đen');
-    expect(square('e4').getAttribute('aria-label')).toContain('Tốt trắng');
-    expect(square('d5').getAttribute('aria-label')).toContain('Tốt đen');
-    expect(screen.getByText(/Tốt d7 chặn đòn ăn của Tốt e2/)).toBeTruthy();
-    expect(square('d5').textContent).not.toContain('C');
+    expect(square('c7').textContent).toContain('S');
+    move('d2', 'd3');
+    move('h7', 'h6');
+    move('c1', 'd2');
+    move('h6', 'h5');
+    move('d2', 'a5');
+    move('h5', 'h4');
+    move('a5', 'c7');
+    expect(screen.getByText('Shield của Tốt c7 chặn Tượng c1')).toBeTruthy();
+    expect(square('c7').getAttribute('aria-label')).toContain('Tốt đen');
+    expect(square('a5').getAttribute('aria-label')).toContain('Tượng trắng');
   });
 
   it('khôi phục ván đã lưu và đi lại được', () => {
@@ -74,12 +77,24 @@ describe('nhật ký sự kiện', () => {
     expect(pieceName('d8')).toBe('Hậu d8');
   });
   it('mô tả từng loại sự kiện', () => {
-    expect(describeEvent({ type: 'move', piece: 'e2', from: 'e2', to: 'e4', kind: 'normal' } as never)).toBeNull();
-    expect(describeEvent({ type: 'drag', source: 'c7', removed: ['b1', 'f1'] })).toEqual({
-      side: 'b', kind: 'ability', text: 'Tốt c7 kéo theo Mã b1, Tượng f1',
+        const text = (e: never) => describeEvent(e)?.text;
+    expect(describeEvent({ type: 'shield', piece: 'd7', by: 'e2', square: 'd5', against: 'capture' })).toEqual({
+      side: 'b', kind: 'ability', text: 'Shield của Tốt d7 chặn Tốt e2',
     });
-    expect(describeEvent({ type: 'block', piece: 'e2', target: 'd7', square: 'd5' })?.side).toBe('b');
-    expect(describeEvent({ type: 'slow', piece: 'd1', source: 'c7', turns: 4 })?.text).toBe('Hậu d1 bị Làm chậm 4 lần đi');
+    expect(text({ type: 'ignore', piece: 'e2', target: 'd7', abilities: ['shield', 'zombie'] } as never)).toBe(
+      'Break của Tốt e2 bỏ qua Shield, Zombie của Tốt d7',
+    );
+    expect(text({ type: 'boom', piece: 'c7', removed: ['b1', 'f1'] } as never)).toBe('Pawn Boom của Tốt c7 loại Mã b1, Tượng f1');
+    expect(text({ type: 'zombie', piece: 'd2', square: 'd3' } as never)).toBe('Tốt d2 hiện lại thành Zombie ở d3');
+    expect(text({ type: 'fear', piece: 'f7', affected: ['d1', 'g1'] } as never)).toBe('Fear Sacrifice của Tốt f7 làm Hậu d1, Mã g1 giảm tầm');
+    expect(text({ type: 'boost', piece: 'e2', affected: ['b1', 'd2'] } as never)).toBe(
+      'Pushing Confident của Tốt e2: Mã b1, Tốt d2 được +1 tầm',
+    );
+    expect(text({ type: 'push', piece: 'e2', target: 'd7', from: 'd6', to: 'd7' } as never)).toBe('Bash Push: Tốt e2 đẩy Tốt d7 về d7');
+    expect(text({ type: 'crown', piece: 'b1', square: 'b1' } as never)).toBe('Struggle Round: Mã b1 lên làm Vua');
+    expect(text({ type: 'pass', piece: 'a1' } as never)).toBe('Xe a1 bỏ nước đi thêm');
+    expect(text({ type: 'move', piece: 'b1', from: 'b1', to: 'd2', kind: 'jump' } as never)).toBe('Mã b1 dùng Jump');
+    expect(describeEvent({ type: 'move', piece: 'e2', from: 'e2', to: 'e4', kind: 'double' } as never)).toBeNull();
     expect(describeEvent({ type: 'promote', piece: 'a2', to: 'q' })?.text).toBe('Tốt a2 phong cấp thành Hậu');
   });
 });

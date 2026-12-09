@@ -81,10 +81,10 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <Feature title="Ability cho từng quân" art={
               <div className="wcp-art green">
                 <img className="px wcp-art-piece" src={pieceSrc('wn')} alt="" />
-                <span className="wcp-icons">{(['range', 'block', 'slow', 'drag'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />)}</span>
+                <span className="wcp-icons">{(['shield', 'break', 'jump', 'boom'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />)}</span>
               </div>
             }>
-              Tầm xa, Chặn, Làm chậm, Kéo theo. Lắp cho tối đa 10 quân, ít nhất 4 tốt. Đối thủ luôn thấy quân nào có gì.
+              Shield, Break, Jump, Pawn Boom và 7 ability nữa. Mỗi bên lắp đúng 8 ability, ít nhất 4 tốt. Đối thủ luôn thấy quân nào có gì.
             </Feature>
             <Feature title="Thẻ phép thay nước đi" art={
               <div className="wcp-art cream">
@@ -178,7 +178,7 @@ function Mode({ href, piece, title, hot, children, pieceSrc }: Art & {
   );
 }
 
-/** Hero: 6x6 corner of a game. A knight jumps at a pawn with Chặn, bounces off, the turn passes. */
+/** Hero: 6x6 corner of a game. A knight jumps at a pawn with Shield, bounces off, the turn passes. */
 const SCENE: (PieceCode | null)[][] = [
   ['br', null, null, 'bq', 'bk', null],
   ['bp', 'bp', null, null, 'bp', 'bp'],
@@ -188,11 +188,11 @@ const SCENE: (PieceCode | null)[][] = [
   ['wr', null, null, null, 'wk', null],
 ];
 const SCENE_FX: Record<string, string> = { '25': 'lava', '31': 'lava', '22': 'ice' };
-const SCENE_AB: Record<string, AbilityCode> = { '11': 'slow', '23': 'block', '44': 'range', '40': 'drag' };
+const SCENE_AB: Record<string, AbilityCode> = { '11': 'fear', '23': 'shield', '44': 'jump', '40': 'boom' };
 
 function HeroScene({ pieceSrc }: Art) {
   return (
-    <figure className="wcp-scene" aria-label="Mã trắng nhảy vào ăn Tốt đen có Chặn, bị chặn lại và mất lượt">
+    <figure className="wcp-scene" aria-label="Mã trắng nhảy vào ăn Tốt đen có Shield, bị chặn lại và mất lượt">
       <div className="wcp-scene-board">
         {SCENE.flatMap((row, r) =>
           row.map((piece, c) => {
@@ -209,13 +209,13 @@ function HeroScene({ pieceSrc }: Art) {
         <div className="wcp-anim">
           <img className="px wcp-knight" src={pieceSrc('wn')} alt="" />
           <span className="wcp-shield" aria-hidden />
-          <span className="wcp-pop" aria-hidden>Chặn!</span>
+          <span className="wcp-pop" aria-hidden>Shield!</span>
         </div>
       </div>
       <div className="wc-panel wcp-callout a">
         <span className="wc-kicker">Ability · Tốt</span>
-        <b>{ABILITY.block.name}</b>
-        <span>{ABILITY.block.text}</span>
+        <b>{ABILITY.shield.name}</b>
+        <span>{ABILITY.shield.text}</span>
       </div>
       <div className="wc-panel wcp-callout b">
         <span className="wcp-callout-icon" aria-hidden>❄</span>
