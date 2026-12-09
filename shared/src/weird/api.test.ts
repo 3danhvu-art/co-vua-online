@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRESETS, presetFor } from './loadout';
-import { playWeird, replayWeird, viewMoves, weirdOptions, weirdStatus, weirdTargets, legalMoves } from './game';
+import { playWeird, replayWeird, viewMoves, weirdNeedsPromotion, weirdOptions, weirdStatus, weirdTargets, legalMoves } from './game';
 import { nameOf } from './board';
 import { setup } from './test-utils';
 
@@ -12,10 +12,24 @@ describe('API cho giao diện', () => {
     expect(targets.find((t) => t.to === 'b1')).toEqual({ to: 'b1', ability: false });
   });
 
-  it('Jump ẩn của Đen không hiện khi đến lượt Trắng', () => {
-    const state = setup('r3k3/p7/8/8/8/8/8/R3K3 w - - 0 1', { a8: ['jump'] });
-    expect(weirdTargets(state, 'a8')).toEqual([]);
-    expect(weirdTargets(state, 'a1').every((t) => !t.ability)).toBe(true);
+  it('ability ẩn của Đen không đổi những gì Trắng thấy', () => {
+    // Đen: Xe a8 (Shield ẩn), Mã g8 (Boom ẩn), Xe h7 (Quick + Jump ẩn).
+    const fen = 'r5nk/7r/8/8/8/8/8/R3K2R w - - 0 1';
+    const hidden = setup(fen, { a8: ['shield'], g8: ['boom'], h7: ['quick', 'jump'] });
+    const plain = setup(fen);
+    for (const from of ['a1', 'e1', 'h1']) {
+      expect(weirdTargets(hidden, from)).toEqual(weirdTargets(plain, from));
+      for (const { to } of weirdTargets(hidden, from)) {
+        expect(weirdOptions(hidden, from, to)).toEqual(weirdOptions(plain, from, to));
+      }
+    }
+    expect(weirdTargets(hidden, 'a1').some((t) => t.to === 'a8')).toBe(true);
+  });
+
+  it('Tốt phong cấp: cần chọn quân, chỉ một kiểu nước', () => {
+    const state = setup('7k/P7/8/8/8/8/8/4K3 w - - 0 1');
+    expect(weirdNeedsPromotion(state, 'a7', 'a8')).toBe(true);
+    expect(weirdOptions(state, 'a7', 'a8')).toEqual(['normal']);
   });
 
   it('weirdOptions: Tốt có Bash ăn chéo cho normal và bash', () => {

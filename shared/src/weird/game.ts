@@ -105,19 +105,12 @@ export function weirdTargets(state: WeirdState, from: string): Target[] {
   return [...targets].map(([to, ability]) => ({ to, ability }));
 }
 
-/** Các kiểu nước khác nhau từ → đến theo thứ tự R3; boost/quick/jump cùng đích là một hiệu ứng. */
+/** Các kiểu nước khác nhau từ → đến; thứ tự R3 và việc bỏ nước cùng hiệu ứng do bộ sinh nước đảm nhiệm, ở đây chỉ gộp phong cấp. */
 export function weirdOptions(state: WeirdState, from: string, to: string): MoveKind[] {
   if (weirdStatus(state).over) return [];
   const kinds: MoveKind[] = [];
-  let plainReach = false;
-  for (const m of fromView(state, from).filter((m) => nameOf(m.to) === to)) {
-    if (kinds.includes(m.kind)) continue;
-    const reach = m.kind === 'normal' || m.kind === 'double' || m.kind === 'boost' || m.kind === 'quick' || m.kind === 'jump';
-    if (m.kind === 'boost' || m.kind === 'quick' || m.kind === 'jump') {
-      if (plainReach) continue;
-    }
-    if (reach) plainReach = true;
-    kinds.push(m.kind);
+  for (const m of fromView(state, from)) {
+    if (nameOf(m.to) === to && !kinds.includes(m.kind)) kinds.push(m.kind);
   }
   return kinds;
 }
