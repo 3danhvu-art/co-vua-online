@@ -3,11 +3,11 @@ import {
   type Color, type Loadout, loadoutErrors, type MoveInput, PRESETS, presetFor, RANGE_TEXT, replayWeird, statusText,
   weirdStatus,
 } from 'shared';
-import MoveList from '../MoveList';
-import { ABILITY, EventLog, type LogEvent } from '../ui/weird';
-import { describe, PIECE_NAME } from './events';
-import WeirdBoard from './WeirdBoard';
-import './weird-local.css';
+import type { PieceCode } from '../ui/game-data';
+import type { LogEntry } from '../ui/match';
+import { WeirdSetup, WeirdTable } from '../ui/weird-play';
+import { describe } from './events';
+import WeirdBoard, { pieceSrc } from './WeirdBoard';
 
 type Saved = { white: string; black: string; moves: MoveInput[] };
 const KEY = 'co-vua:weird-chung-may';
@@ -56,93 +56,84 @@ function Setup({ onStart }: { onStart: (white: string, black: string) => void })
     return [...loadoutErrors('w', loadouts.w), ...loadoutErrors('b', loadouts.b)];
   }, [white, black]);
 
-  const picker = (label: string, value: string, set: (id: string) => void) => (
-    <label>
-      {label}
-      <select value={value} onChange={(e) => set(e.target.value)}>
-        {PRESETS.map((p) => (
-          <option key={p.id} value={p.id}>{p.name}</option>
-        ))}
-      </select>
-    </label>
-  );
-
   return (
-    <section className="home wd-setup">
-      <h2>WeirdChess: chơi thử chung máy</h2>
-      <p>Chọn bộ ability mẫu cho mỗi bên. Grimoire để tự lắp sẽ có sau.</p>
-      {picker('Trắng', white, setWhite)}
-      {picker('Đen', black, setBlack)}
-      <Legend />
-      {errors.map((e) => (
-        <p key={e} role="alert">{e}</p>
-      ))}
-      <button disabled={errors.length > 0} onClick={() => onStart(white, black)}>Bắt đầu</button>
-    </section>
-  );
-}
-
-function Legend() {
-  return (
-    <ul className="wd-legend">
-      {(['range', 'block', 'slow', 'drag'] as const).map((code) => (
-        <li key={code}>
-          <b>{ABILITY[code].mark}</b> {ABILITY[code].name}: {ABILITY[code].hint}
-          {code === 'range' && (
-            <ul>
-              {(['p', 'n', 'b', 'r', 'q', 'k'] as const).map((t) => (
-                <li key={t}>{PIECE_NAME[t]}: {RANGE_TEXT[t].toLowerCase()}</li>
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
-    </ul>
+    <WeirdSetup
+      presets={PRESETS}
+      white={white}
+      black={black}
+      onPick={(side, id) => (side === 'w' ? setWhite(id) : setBlack(id))}
+      errors={errors}
+      onStart={() => onStart(white, black)}
+      pieceSrc={pieceSrc}
+      rangeText={RANGE_TEXT}
+    />
   );
 }
 
 function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
+  const [inspect, setInspect] = useState<string | null>(null);
   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);
   const status = weirdStatus(state);
-  const presetName = (id: string) => PRESETS.find((p) => p.id === id)?.name;
+  const presetName = (id: string) => PRESETS.find((p) => p.id === id)?.name ?? id;
 
-  const log: LogEvent[] = played
-    .flatMap((p, i) =>
-      p.events.flatMap((event) => {
-        const line = describe(event);
-        return line ? [{ turn: Math.floor(i / 2) + 1, ...line }] : [];
-      }),
-    )
-    .reverse();
+  const log: LogEntry[] = played.flatMap((p, i) =>
+    p.events.flatMap((event) => {
+      const line = describe(event);
+      return line ? [{ turn: Math.floor(i / 2) + 1, side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
+    }),
+  );
+
+  const last = saved.moves.at(-1);
+  const lastPlayed = played.at(-1);
+  const fx = last && lastPlayed
+    ? { id: saved.moves.length, from: last.from, to: last.to, capture: lastPlayed.events.some((e) => e.type === 'capture'), check: null }
+    : null;
+
+  const piece = inspect ? state.board[squareIndex(inspect)] : null;
 
   return (
-    <>
-      <p className="status" role="status">{statusText(status)}</p>
-      <div className="layout">
+    <WeirdTable
+      status={statusText(status)}
+      over={status.over}
+      check={!status.over && status.check}
+      turn={state.turn}
+      moveNumber={Math.floor(saved.moves.length / 2) + 1}
+      presets={{ w: presetName(saved.white), b: presetName(saved.black) }}
+      board={
         <WeirdBoard
           state={state}
           orientation={orientation}
           enabled={!status.over}
+          lastMove={last ?? null}
+          fx={fx}
           onMove={(move) => onChange([...saved.moves, move])}
+          onSelect={setInspect}
         />
-        <aside>
-          <p>Trắng: {presetName(saved.white)} · Đen: {presetName(saved.black)}</p>
-          <div className="actions">
-            <button disabled={!saved.moves.length} onClick={() => onChange(saved.moves.slice(0, -1))}>Đi lại</button>
-            <button onClick={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}>
-              Ván mới
-            </button>
-            <button onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>Xoay bàn</button>
-          </div>
-          <EventLog events={log} />
-          <MoveList moves={played.map((p) => p.notation)} />
-          <details>
-            <summary>Ký hiệu ability</summary>
-            <Legend />
-          </details>
-        </aside>
-      </div>
-    </>
+      }
+      piece={
+        piece && inspect
+          ? {
+            code: `${piece.color}${piece.type}` as PieceCode,
+            square: inspect,
+            abilities: piece.abilities.filter((a) => a !== 'block' || !piece.blockUsed),
+            status: [
+              ...(piece.blockUsed && piece.abilities.includes('block') ? ['Đã dùng Chặn.'] : []),
+              ...(piece.slowed > 0 ? [`Bị Làm chậm thêm ${piece.slowed} lần đi.`] : []),
+            ],
+          }
+          : null
+      }
+      pieceSrc={pieceSrc}
+      log={log}
+      moves={played.map((p) => p.notation)}
+      canUndo={saved.moves.length > 0}
+      onUndo={() => onChange(saved.moves.slice(0, -1))}
+      onNew={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}
+      onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
+      rangeText={RANGE_TEXT}
+    />
   );
 }
+
+const squareIndex = (sq: string) => (sq.charCodeAt(1) - 49) * 8 + sq.charCodeAt(0) - 97;

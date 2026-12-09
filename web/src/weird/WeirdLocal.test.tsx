@@ -1,29 +1,18 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import type { ChessboardOptions } from 'react-chessboard';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { describe as describeEvent, pieceName } from './events';
 import WeirdLocal from './WeirdLocal';
 
-let board: ChessboardOptions;
-vi.mock('react-chessboard', () => ({
-  Chessboard: ({ options }: { options: ChessboardOptions }) => {
-    board = options;
-    return null;
-  },
-}));
-
 const KEY = 'co-vua:weird-chung-may';
-const click = (square: string) => act(() => board.onSquareClick!({ square, piece: null }));
+const square = (sq: string) => screen.getByRole('gridcell', { name: new RegExp(`^${sq}\\b`) });
+const click = (sq: string) => fireEvent.click(square(sq));
 const move = (from: string, to: string) => {
   click(from);
   click(to);
 };
 const text = () => screen.getByRole('status').textContent;
 const start = () => fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
-const square = (sq: string) =>
-  render(<>{board.squareRenderer!({ square: sq, piece: null, children: null as ReactNode })}</>).container;
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -31,10 +20,12 @@ afterEach(cleanup);
 describe('WeirdLocal', () => {
   it('chọn bộ trang bị rồi bắt đầu ván', () => {
     render(<WeirdLocal />);
-    fireEvent.change(screen.getByLabelText('Đen'), { target: { value: 'defense' } });
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Đen' })).getByRole('radio', { name: /Phòng thủ/ }));
     start();
     expect(text()).toBe('Lượt Trắng');
-    expect(screen.getByText(/Trắng: Cân bằng · Đen: Phòng thủ/)).toBeTruthy();
+    const sides = screen.getByRole('list', { name: 'Hai bên' }).textContent;
+    expect(sides).toContain('Trắng Cân bằng');
+    expect(sides).toContain('Đen Phòng thủ');
     move('e2', 'e4');
     expect(text()).toBe('Lượt Đen');
     expect(JSON.parse(localStorage.getItem(KEY)!).moves).toEqual([{ from: 'e2', to: 'e4' }]);
@@ -48,7 +39,8 @@ describe('WeirdLocal', () => {
     move('d7', 'd5');
     move('e4', 'd5');
     expect(text()).toBe('Lượt Đen');
-    expect(board.position).toMatchObject({ e4: { pieceType: 'wP' }, d5: { pieceType: 'bP' } });
+    expect(square('e4').getAttribute('aria-label')).toContain('Tốt trắng');
+    expect(square('d5').getAttribute('aria-label')).toContain('Tốt đen');
     expect(screen.getByText(/Tốt d7 chặn đòn ăn của Tốt e2/)).toBeTruthy();
     expect(square('d5').textContent).not.toContain('C');
   });
