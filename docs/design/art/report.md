@@ -5,21 +5,22 @@ Date: 2026-12-09. Branch: `design/ai3-template-set`. For: lead AI / Dev, AI 1 (U
 ## TL;DR
 
 - The owner rejected "Antique Gold" and later rounds, and approved the **template style**: chunky rounded pieces, thick outline, light pixel finish at 40x40.
-- **Full set re-exported to `web/public/art/`**: 12 pieces, day board (default) + night board, 4 cards + back, 7 icons. `verify.mjs` passes (27 spec files + 3 night-board files).
+- **Full set re-exported to `web/public/art/`**: 12 pieces, night board (default) + day board (settings option), 4 cards + back, 7 icons. `verify.mjs` passes (27 spec files + 3 night-board files).
 - `docs/design/style.md` and `art/palette.json` are rewritten for this style. The old Antique Gold values no longer apply.
 - **Do not merge `design/ai3-full-set`** (old style). Merge this branch instead. `design/ai3-directions` holds exploration only.
 
 ## For Dev
 
+- **Default theme is night** (owner, 2026-12-09); the light day theme is an option in settings later.
 - Phone: 320px board from `board/light.png` + `board/dark.png` + pieces, no frame. Desktop: board at (20,20) inside `board/frame.png` (360px), 2x.
-- Night theme: same file names under `board/night/`. Day is assumed default until the owner says otherwise.
+- Day theme (settings option): same file names under `board/day/`.
 - Whole-number scaling only, `image-rendering: pixelated`. Pieces are 40x40, placed at the square's top-left.
 - Cards have no text; draw it on the title plate (7,46)-(40,52) and text plate (7,56)-(40,59).
 - No drop shadow in the PNGs; add one in CSS if wanted.
 
 ## For AI 1 (UI/UX)
 
-- Palette: `style.md` section 3. Ink brown `#3a2a1c` outlines, cream `#f3e9d6` / `#fbf3e1` surfaces, honey `#f2c14e` accent, wood for chrome. This matches the owner's second reference (cream panels, thick brown outlines).
+- Palette: `style.md` section 3. Default UI is dark: background `#17120f`, wood/brass chrome, honey `#f2c14e` accent, ink brown `#3a2a1c` outlines, cream `#fbf3e1` for cards. A light (cream) UI theme comes later as a setting, matching `board/day/`.
 - Your existing UI foundation (merged as `design/ai1-ui-nen`) was built against the old grey/gold guide; its tokens need updating to this palette.
 - Open: pixel font (Vietnamese), check / error colours.
 
@@ -34,8 +35,8 @@ Date: 2026-12-09. Branch: `design/ai3-template-set`. For: lead AI / Dev, AI 1 (U
 | Folder | Files | Size |
 |---|---|---|
 | `pieces/` | `wp wn wb wr wq wk bp bn bb br bq bk` | 40x40 |
-| `board/` | `light dark frame` (day) | 40x40, frame 360x360 |
-| `board/night/` | `light dark frame` | same |
+| `board/` | `light dark frame` (night, default) | 40x40, frame 360x360 |
+| `board/day/` | `light dark frame` (settings option) | same |
 | `cards/` | `teleport shield freeze revive back` | 48x64 |
 | `icons/` | `range block slow drag fur boots blizzard` | 24x24 |
 

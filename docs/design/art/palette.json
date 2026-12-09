@@ -12,8 +12,8 @@
     "cloud": ["#ffffff", "#eef2f6", "#c8d2dc"]
   },
   "themes": {
-    "day": { "background": "#f3e9d6", "squareLight": "#b9d68f", "squareDark": "#84b664", "path": "board/" },
-    "night": { "background": "#17120f", "squareLight": "#8a8692", "squareDark": "#5b5865", "path": "board/night/" }
+    "day": { "background": "#f3e9d6", "squareLight": "#b9d68f", "squareDark": "#84b664", "path": "board/day/", "default": false },
+    "night": { "background": "#17120f", "squareLight": "#8a8692", "squareDark": "#5b5865", "path": "board/", "default": true }
   },
   "cards": {
     "body": "#fbf3e1",

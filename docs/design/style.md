@@ -25,8 +25,8 @@ Sides: **ivory** white pieces and **dark grey** black pieces. The two differ str
 
 | Theme | Use | Background | Light square | Dark square | Frame |
 |---|---|---|---|---|---|
-| **Day** (default) | `board/` | cream `#f3e9d6` | `#b9d68f` | `#84b664` | warm wood |
-| **Night** (option) | `board/night/` | near-black brown `#17120f` | `#8a8692` | `#5b5865` | dark wood, brass edge |
+| **Day** (option in settings) | `board/day/` | cream `#f3e9d6` | `#b9d68f` | `#84b664` | warm wood |
+| **Night** (default) | `board/` | near-black brown `#17120f` | `#8a8692` | `#5b5865` | dark wood, brass edge |
 
 Pieces, cards and icons are the same in both themes.
 
@@ -78,14 +78,13 @@ Scale only by whole numbers with `image-rendering: pixelated`: 1x on phones (squ
 
 ```
 web/public/art/pieces/<wp wn wb wr wq wk bp bn bb br bq bk>.png   40x40
-web/public/art/board/light.png dark.png frame.png                  day theme (default)
-web/public/art/board/night/light.png dark.png frame.png            night theme
+web/public/art/board/light.png dark.png frame.png                  night theme (default)
+web/public/art/board/day/light.png dark.png frame.png              day theme (option in settings)
 web/public/art/cards/<teleport shield freeze revive back>.png      48x64
 web/public/art/icons/<range block slow drag fur boots blizzard>.png 24x24
 ```
 
 ## 8. Open decisions
 
-1. Which theme is the default in the game (day is assumed). Both are exported.
-2. Pixel font for UI text (AI 1): free licence, Vietnamese diacritics.
-3. Check / error colours (AI 1).
+1. Pixel font for UI text (AI 1): free licence, Vietnamese diacritics.
+2. Check / error colours (AI 1).
