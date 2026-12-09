@@ -1,6 +1,7 @@
-export { ABILITY_CODES, ABILITY_GROUP, RANGE_TEXT, SLOW_TURNS } from './abilities';
+export { ABILITY_CODES, ABILITY_INFO, KING_CATEGORIES } from './catalog';
+export type { AbilityCategory } from './catalog';
 export type { AbilityCode, Piece as WeirdPiece, PieceType, WeirdState } from './board';
-export { nameOf, parseSquare } from './board';
+export { live, nameOf, parseSquare, reveal, spend } from './board';
 export type { Loadout, MoveInput, Played } from './game';
 export {
   legalMoves as weirdLegalMoves,
@@ -13,6 +14,6 @@ export {
   weirdStatus,
   weirdTargets,
 } from './game';
-export { loadoutErrors, MAX_PER_PIECE, MAX_PIECES, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
+export { loadoutErrors, ABILITIES_PER_SIDE, MAX_PER_PIECE, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
 export type { Preset } from './loadout';
 export type { WeirdEvent, WeirdMove } from './moves';

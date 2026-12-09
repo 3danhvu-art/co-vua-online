@@ -1,17 +1,39 @@
 import type { Color } from '../rules';
 
-export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
-export type AbilityCode = 'range' | 'block' | 'slow' | 'drag';
+/** 'z' là Zombie: quân sinh ra từ ability Zombie, vẽ như Tốt. */
+export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k' | 'z';
+export type AbilityCode =
+  | 'shield'
+  | 'break'
+  | 'jump'
+  | 'boom'
+  | 'confident'
+  | 'zombie'
+  | 'castle'
+  | 'struggle'
+  | 'quick'
+  | 'fear'
+  | 'bash';
 
 export type Piece = {
   /** Ô xuất phát (e2, g8…): định danh cố định của quân, kể cả khi phong cấp. */
   id: string;
   color: Color;
   type: PieceType;
+  /** Ability được lắp. */
   abilities: readonly AbilityCode[];
-  blockUsed: boolean;
-  /** Số lần đi còn lại bị Làm chậm. */
-  slowed: number;
+  /** Ability đã kích hoạt (mỗi ability một lần mỗi trận). */
+  spent: readonly AbilityCode[];
+  /** Ability đã lộ cho cả hai bên. */
+  shown: readonly AbilityCode[];
+  /** Đã đi hoặc bị đẩy (Tốt chỉ đi 2 ô khi chưa). */
+  moved: boolean;
+  /** Pushing Confident: số lượt buff còn lại, 0 là không có. */
+  boost: number;
+  /** Fear: số nước còn bị giảm tầm, 0 là không có. */
+  fear: number;
+  /** Zombie: số nước của chủ phải đứng yên. */
+  wait: number;
 };
 
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };
@@ -27,7 +49,28 @@ export type WeirdState = {
   fullmove: number;
   /** Khoá thế cờ đã gặp, để xét lặp 3 lần. */
   seen: readonly string[];
+  /** Ô của Xe đang nợ một nước đi thêm sau Force Castle. */
+  extra: number | null;
 };
+
+/** Ability được lắp và chưa kích hoạt. */
+export const live = (piece: Piece, code: AbilityCode): boolean =>
+  piece.abilities.includes(code) && !piece.spent.includes(code);
+
+/** Đánh dấu đã kích hoạt (và đã lộ). */
+export function spend(piece: Piece, code: AbilityCode): Piece {
+  return {
+    ...piece,
+    spent: piece.spent.includes(code) ? piece.spent : [...piece.spent, code],
+    shown: piece.shown.includes(code) ? piece.shown : [...piece.shown, code],
+  };
+}
+
+/** Lộ ability cho cả hai bên mà không tiêu nó. */
+export function reveal(piece: Piece, codes: readonly AbilityCode[]): Piece {
+  const add = codes.filter((code) => !piece.shown.includes(code));
+  return add.length ? { ...piece, shown: [...piece.shown, ...add] } : piece;
+}
 
 export const other = (color: Color): Color => (color === 'w' ? 'b' : 'w');
 export const fileOf = (square: number) => square % 8;
@@ -46,7 +89,7 @@ export function step(square: number, df: number, dr: number): number {
 }
 
 export function makePiece(id: string, color: Color, type: PieceType, abilities: readonly AbilityCode[] = []): Piece {
-  return { id, color, type, abilities, blockUsed: false, slowed: 0 };
+  return { id, color, type, abilities, spent: [], shown: [], moved: false, boost: 0, fear: 0, wait: 0 };
 }
 
 const BACK: PieceType[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
@@ -82,7 +125,10 @@ export function boardFromFen(fen: string): Omit<WeirdState, 'seen'> {
       }
       const square = rank * 8 + file;
       const color: Color = char === char.toUpperCase() ? 'w' : 'b';
-      board[square] = makePiece(nameOf(square), color, char.toLowerCase() as PieceType);
+      const type = char.toLowerCase() as PieceType;
+      const piece = makePiece(nameOf(square), color, type);
+      // Chỉ Tốt còn ở hàng xuất phát là chưa đi.
+      board[square] = { ...piece, moved: !(type === 'p' && rank === (color === 'w' ? 1 : 6)) };
       file++;
     }
   });
@@ -93,5 +139,6 @@ export function boardFromFen(fen: string): Omit<WeirdState, 'seen'> {
     ep: ep === '-' ? null : parseSquare(ep),
     halfmove: Number(half ?? 0),
     fullmove: Number(full ?? 1),
+    extra: null,
   };
 }

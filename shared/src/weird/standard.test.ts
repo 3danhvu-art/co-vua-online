@@ -3,13 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { statusOf } from '../rules';
 import { nameOf, type WeirdState } from './board';
 import { legalMoves, newWeirdGame, playWeird, weirdFromFen, weirdStatus } from './game';
-import { applyMove, inCheck } from './moves';
+import { applyMove } from './moves';
 
 function perft(state: WeirdState, depth: number): number {
   const moves = legalMoves(state);
   if (depth === 1) return moves.length;
-  const checked = inCheck(state.board, state.turn);
-  return moves.reduce((sum, move) => sum + perft({ ...applyMove(state, move, checked).state, seen: [] }, depth - 1), 0);
+  return moves.reduce((sum, move) => sum + perft({ ...applyMove(state, move).state, seen: [] }, depth - 1), 0);
 }
 
 describe('không có ability thì giống cờ vua chuẩn', () => {

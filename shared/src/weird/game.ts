@@ -16,11 +16,15 @@ export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
 /** Khoá thế cờ để xét lặp lại; chỉ tính ô qua đường khi có tốt ăn được. */
 function positionKey(state: Omit<WeirdState, 'seen'>): string {
-  const { board, turn, castling, ep } = state;
-  const cells = board.map((p) => (p ? `${p.color}${p.type}${p.abilities.join('')}${p.blockUsed ? '!' : ''}${p.slowed || ''}` : '.'));
+  const { board, turn, castling, ep, extra } = state;
+  const cells = board.map((p) =>
+    p
+      ? `${p.color}${p.type}${p.abilities.join('')}/${p.spent.join('')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.boost}.${p.fear}.${p.wait}`
+      : '.',
+  );
   const epLive =
     ep !== null && board.some((p, i) => p?.color === turn && p.type === 'p' && attacks(board, i).includes(ep));
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-'].join(' ');
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-'].join(' ');
 }
 
 function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
@@ -39,6 +43,7 @@ export function newWeirdGame(loadouts: Partial<Record<Color, Loadout>> = {}): We
     ep: null,
     halfmove: 0,
     fullmove: 1,
+    extra: null,
   });
 }
 
@@ -47,8 +52,8 @@ export const weirdFromFen = (fen: string): WeirdState => withSeen(boardFromFen(f
 export const weirdInCheck = (state: WeirdState) => inCheck(state.board, state.turn);
 
 function insufficient({ board }: WeirdState): boolean {
+  // Bỏ qua ability; Zombie tính như Tốt.
   const pieces = board.flatMap((p, i) => (p && p.type !== 'k' ? [{ ...p, square: i }] : []));
-  if (board.some((p) => p?.abilities.includes('range'))) return false;
   if (pieces.length === 0) return true;
   if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b')) return true;
   const shade = (i: number) => (fileOf(i) + rankOf(i)) % 2;
@@ -81,17 +86,15 @@ export function weirdNeedsPromotion(state: WeirdState, from: string, to: string)
   return legalMoves(state).some((m) => matches(m, { from, to }) && m.promotion);
 }
 
-const LETTER = { p: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' } as const;
+const LETTER = { p: '', z: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' } as const;
 
 function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], after: WeirdState): string {
   const piece = before.board[move.from]!;
-  const blocked = events.some((e) => e.type === 'block');
-  const capture = blocked || events.some((e) => e.type === 'capture');
+  const capture = events.some((e) => e.type === 'capture');
   const base =
     move.kind === 'castle'
       ? move.to > move.from ? 'O-O' : 'O-O-O'
       : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
-  if (blocked) return `${base} (bị chặn)`;
   const status = weirdStatus(after);
   return base + (status.over && status.reason === 'checkmate' ? '#' : weirdInCheck(after) ? '+' : '');
 }
@@ -103,7 +106,7 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | null {
   if (weirdStatus(state).over) return null;
   const move = legalMoves(state).find((m) => matches(m, input) && (!m.promotion || m.promotion === input.promotion));
   if (!move) return null;
-  const applied = applyMove(state, move, weirdInCheck(state));
+  const applied = applyMove(state, move);
   const next = withSeen(applied.state, state.seen);
   return { state: next, events: applied.events, notation: notation(state, move, applied.events, next) };
 }
