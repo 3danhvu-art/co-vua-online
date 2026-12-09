@@ -43,6 +43,13 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   }, [client]);
 
   useEffect(() => {
+    if (location.pathname !== '/login') {
+      setError(null);
+      setNotice(null);
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
     setProfile(null);
     if (!client || !userId) return;
     void client
