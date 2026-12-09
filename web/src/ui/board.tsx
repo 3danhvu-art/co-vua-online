@@ -8,6 +8,8 @@ import './board.css';
 
 export type Effect = 'lava' | 'ice' | 'portal';
 export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null };
+/** Short text that rises out of a square ("Chặn!", "+1,5 năng lượng"). The parent removes it after ~1.2 s. */
+export type FloatText = { id: number; square: string; text: string; tone?: 'good' | 'bad' | 'info' };
 
 type Props = {
   pieces: Partial<Record<string, PieceCode>>;
@@ -24,6 +26,7 @@ type Props = {
   onSquare?: (square: string) => void;
   onMove?: (from: string, to: string) => void;
   fx?: MoveFx | null;
+  floats?: readonly FloatText[];
   showCoords?: boolean;
   label?: string;
 };
@@ -39,7 +42,7 @@ function coords(square: string, orientation: Side) {
 
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], lastMove = null,
-  effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, showCoords = true,
+  effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], showCoords = true,
   label = 'Bàn cờ',
 }: Props) {
   const squares = useMemo(() => {
@@ -160,10 +163,20 @@ export default function PixelBoard({
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} />}
                 </span>
               )}
-              {fx?.capture && fx.to === sq && <Burst key={fx.id} />}
+              {fx?.capture && fx.to === sq && <Burst key={`burst-${fx.id}`} />}
               {showCoords && col === 0 && <span className="wcb-rank" aria-hidden>{sq[1]}</span>}
               {showCoords && row === 7 && <span className="wcb-file" aria-hidden>{sq[0]}</span>}
             </button>
+          );
+        })}
+      </div>
+      <div className="wcb-floats" aria-hidden>
+        {floats.map((f) => {
+          const { col, row } = coords(f.square, orientation);
+          return (
+            <span key={f.id} className={`wcb-float ${f.tone ?? 'info'}`} style={{ '--col': col, '--row': row } as CSSProperties}>
+              {f.text}
+            </span>
           );
         })}
       </div>

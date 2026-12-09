@@ -85,22 +85,56 @@ Ván mẫu trong bản xem thử: bạn cầm Trắng, máy đi ngẫu nhiên. T
 
 Các màn đang chạy thật (chung máy, chơi với máy, online, lịch sử) cũng đã theo theme qua `styles.css`.
 
-## 5. File
+## 5. Khung pixel và chuyển động (vòng 2)
+
+**Khung pixel (chrome).** Vẽ bằng code, không dùng ảnh tải về: `docs/design/ui/tools/gen-chrome.mjs` (dùng lại `pixel.mjs` của AI 3) xuất PNG vào `web/public/ui/chrome/<dark|light>/`. Hình tham chiếu: concept SpriteCook `1ad5a888` (khung gỗ đồng, góc nẹp, đinh tán, ruy băng, đuốc). Không dùng pixel nào của concept. Chạy lại: `node docs/design/ui/tools/gen-chrome.mjs`.
+
+| PNG (cỡ gốc) | Dùng cho | 9-slice → hiển thị x2 |
+|---|---|---|
+| `panel`, `panel-active` 32×32 (Light 32×34) | `.wc-panel`, ô menu; `-active` cho người đang tới lượt, ô menu khi hover | 10 → 20px (Light đáy 12 → 24px, gồm bóng) |
+| `button`, `button-primary`, `button-danger` 16×18 | `.wc-btn` | 5/5/7 → 10/10/14px |
+| `slot` 12×12 | ô nhập, đồng hồ, công tắc | 4 → 8px |
+| `banner`, `banner-mine`, `banner-check` 48×20 | ruy băng lượt | hai đầu 18 → 36px |
+| `board-frame` 40×40 | khung bàn (desktop, tablet), cảnh trang chủ, ảnh đăng nhập | 14 → 28px |
+| `divider` 40×6 | gạch dưới tiêu đề panel | giữa |
+| `torch` 4 khung 16×32 (Dark), `sprout` 2 khung 16×24 (Light) | trang trí hai bên bàn, ≥1260px | `steps()` |
+
+CSS nằm ở `web/src/ui/chrome.css` (được `theme.css` import), mọi luật có tiền tố `.wc`, nên chỉ chạy khi `<body class="wc">`. Cột trái màn đấu tăng 280 → 300px để bù viền khung.
+
+**Chuyển động mới** (tất cả `steps()`, tắt theo `prefers-reduced-motion` hoặc Cài đặt):
+
+| Ở đâu | Hiệu ứng |
+|---|---|
+| Đổi trang | dải pixel quét từ trên xuống 240ms, panel nổi lên lần lượt 70ms một cái (`.wc-route`) |
+| Ruy băng lượt | mở từ giữa ra khi đổi lượt; bị chiếu: ruy băng đỏ + rung 3 lần |
+| Bàn cờ | chữ nổi trên ô (`floats`): "Chặn!", "+1 năng lượng", "Chiếu!", "Chiếu hết!"; chấm đích bật ra; khung sáng khi rê chuột |
+| Năng lượng | ô sáng lần lượt khi tăng, nhãn "+1,5", đủ lá thì viền vàng nháy và "Nhận 1 lá!" |
+| Lá bài | rút lá: bay từ góc lên, lật (scaleX), loé sáng; lá đang chọn nhấp nhô |
+| Đồng hồ | dưới 60 giây nháy đỏ; dấu ▶ người tới lượt nhích qua lại |
+| Hộp thoại | `PixelDialog` (dùng `<dialog>`): phóng to nảy, nền lưới chấm; thắng có confetti pixel |
+| Đăng nhập | 4 quân nhún lần lượt |
+
+**Hộp thoại mới:** xác nhận đầu hàng ("Đầu hàng?", nút an toàn "Chơi tiếp" được focus sẵn), kết thúc ván (thắng / thua / hoà, Elo mới và chênh lệch, "Về menu" / "Đấu lại"). Xem thử thắng: `preview.html?demo=win#/match`.
+
+## 6. File
 
 | File | Vai trò |
 |---|---|
 | `web/src/ui/theme.css` | Font, token 2 theme, panel, nút, form, top bar |
+| `web/src/ui/chrome.css` | Khung pixel 9-slice, hộp thoại, chuyển trang |
+| `web/public/ui/chrome/` | PNG khung pixel (sinh bằng `docs/design/ui/tools/gen-chrome.mjs`) |
 | `web/src/ui/theme.ts` | `useTheme()`: đọc/lưu lựa chọn, theo hệ thống, chuyển 200ms |
 | `web/src/ui/board.tsx` / `.css` | Bàn cờ pixel, trạng thái, kéo-thả, hiệu ứng |
 | `web/src/ui/match.tsx` / `.css` | Màn đấu |
 | `web/src/ui/pages.tsx` / `.css` | Trang chủ, Đăng nhập, Menu, Cài đặt |
-| `web/src/ui/components.tsx` | Icon pixel, avatar pixel, top bar, nút theme |
+| `web/src/ui/components.tsx` | Icon pixel, avatar pixel, top bar, nút theme, `PixelDialog` |
 | `web/src/ui/game-data.tsx` | Tên hiển thị của ability, lá, thời tiết, skill |
 | `web/src/ui/preview.*` | Bản xem thử (chỉ dev) |
 
-## 6. Rủi ro và việc còn lại
+## 7. Rủi ro và việc còn lại
 
 - **Chữ C của Pixelify Sans** gần như khép kín, ở cỡ nhỏ dễ đọc thành O ("Chặn" → "Ohặn", logo "WeirdChess"). Nếu thấy khó đọc, đổi tiêu đề sang VT323 hoặc tăng cỡ chữ.
 - Chữ ă do VT323 bù hơi giống à ở cỡ 14–16px.
 - Màu bàn (cỏ xanh, tím xám) khác `style.md` (xám / vàng) mà AI 3 vẽ quân theo. Quân AI 3 vẫn đọc tốt trên cả hai bàn (xem ảnh), nhưng AI 3 nên kiểm tra lại.
-- Còn thiếu: Grimoire, gacha, màn chọn board skill 20 giây, hộp thoại kết thúc ván, logo pixel.
+- Còn thiếu: Grimoire, gacha, màn chọn board skill 20 giây, logo pixel.
+- Khung pixel dày 20px làm panel hẹp hơn; ở 360px vẫn vừa (đã chụp), nhưng nội dung dài nên giữ ngắn.

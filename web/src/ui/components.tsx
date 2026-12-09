@@ -1,5 +1,5 @@
 /** Shared WeirdChess chrome: icons, avatar, top bar, theme toggle. */
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import type { Theme } from './theme';
 
 /* ---------- Pixel icons (16x16 grid, crisp edges) ---------- */
@@ -85,5 +85,46 @@ export function Panel({ title, aside, children, className = '', ...rest }: {
       )}
       {children}
     </section>
+  );
+}
+
+/**
+ * Modal pixel dialog on the native <dialog>: focus trap, Esc and backdrop close come from the browser.
+ * Mark the safest action with data-autofocus to focus it on open.
+ * tone: 'win' throws confetti, 'lose' and 'danger' tint the ribbon.
+ */
+export function PixelDialog({ open, title, kicker, tone = 'info', children, actions, onClose }: {
+  open: boolean; title: ReactNode; kicker?: ReactNode; tone?: 'info' | 'danger' | 'win' | 'lose';
+  children?: ReactNode; actions: ReactNode; onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      d.showModal();
+      d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      className={`wc-dialog ${tone}`}
+      aria-labelledby={`${id}-t`}
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      {open && (
+        <div className="wc-panel wc-dialog-body">
+          {tone === 'win' && <span className="wc-confetti" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</span>}
+          {kicker && <p className="wc-dialog-kicker">{kicker}</p>}
+          <h2 id={`${id}-t`} className="wc-dialog-title">{title}</h2>
+          {children && <div className="wc-dialog-text">{children}</div>}
+          <div className="wc-dialog-actions">{actions}</div>
+        </div>
+      )}
+    </dialog>
   );
 }

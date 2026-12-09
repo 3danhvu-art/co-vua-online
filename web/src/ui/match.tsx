@@ -3,7 +3,7 @@
  * Desktop: opponent / you on the left, board in the middle, cards and log on the right.
  * Phone: opponent above the board, you, cards and log below.
  */
-import { type ComponentProps, type ReactNode, useState } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
 import PixelBoard from './board';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
 import {
@@ -75,7 +75,7 @@ export default function MatchScreen(p: Props) {
         </div>
 
         <div className="wcm-center">
-          <p className={`wcm-banner${yourTurn ? ' mine' : ''}${p.check && yourTurn ? ' check' : ''}`} role="status" aria-live="polite">
+          <p key={banner} className={`wcm-banner${yourTurn ? ' mine' : ''}${p.check && yourTurn ? ' check' : ''}`} role="status" aria-live="polite">
             {banner}
             <span>Nước {p.moveNumber}</span>
           </p>
@@ -105,7 +105,7 @@ function PlayerCard({ info, side, role, tone, children, className = '' }: {
   return (
     <section className={`wc-panel wcm-player${info.active ? ' active' : ''} ${className}`} aria-label={`${role}: ${info.name}`}>
       <div className="wcm-player-row">
-        <PixelAvatar name={info.name} size={48} tone={tone} />
+        <PixelAvatar name={info.name} size={40} tone={tone} />
         <div className="wcm-player-name">
           <strong>{info.name}</strong>
           <small>{role} · {SIDE_NAME[side]} · Elo {info.rating}</small>
@@ -141,13 +141,35 @@ function OpponentHand({ count, deck, back }: { count: number; deck: readonly Car
 function EnergyBar({ points, received }: { points: number; received: number }) {
   const left = points % 3;
   const full = received >= 10;
+  // Replay a short "gain" animation whenever points go up (and say so when a card was earned).
+  const prev = useRef({ points, received });
+  const [gain, setGain] = useState<{ id: number; amount: number; card: boolean } | null>(null);
+  useEffect(() => {
+    const before = prev.current;
+    if (points > before.points) setGain((g) => ({ id: (g?.id ?? 0) + 1, amount: points - before.points, card: received > before.received }));
+    prev.current = { points, received };
+  }, [points, received]);
+  const num = (n: number) => String(n).replace('.', ',');
   return (
     <div className="wcm-energy">
       <div className="wcm-energy-head">
         <span>Năng lượng</span>
-        <b>{full ? 'Đã đủ 10 lá' : `${String(left).replace('.', ',')} / 3`}</b>
+        {gain && (
+          <span key={gain.id} className={`wcm-energy-gain${gain.card ? ' card' : ''}`} aria-hidden>
+            +{num(gain.amount)}{gain.card && ' · Nhận 1 lá!'}
+          </span>
+        )}
+        <b>{full ? 'Đã đủ 10 lá' : `${num(left)} / 3`}</b>
       </div>
-      <div className="wcm-energy-bar" role="meter" aria-label="Năng lượng đến lá bài tiếp theo" aria-valuemin={0} aria-valuemax={3} aria-valuenow={left}>
+      <div
+        key={gain?.id ?? 0}
+        className={`wcm-energy-bar${gain ? ' gain' : ''}${gain?.card ? ' card' : ''}`}
+        role="meter"
+        aria-label="Năng lượng đến lá bài tiếp theo"
+        aria-valuemin={0}
+        aria-valuemax={3}
+        aria-valuenow={left}
+      >
         {Array.from({ length: 6 }, (_, i) => <i key={i} className={i < Math.round(left * 2) ? 'on' : ''} />)}
       </div>
       <small>Ăn quân để tích năng lượng. 3 điểm đổi 1 lá. Đã nhận {received}/10 lá.</small>

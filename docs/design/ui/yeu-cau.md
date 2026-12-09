@@ -12,7 +12,11 @@
    - Chế độ Cổ điển có thể giữ `react-chessboard`; CSS hiện đang tô lại nó theo theme bằng cách bắt màu inline (`rgb(240, 217, 181)`, `rgba(255, 213, 74`, `radial-gradient`). Đổi hằng `SELECTED` / `TARGET` trong `GameBoard.tsx` thì báo AI 1.
 3. **Sprite:** đang dùng hình mẫu trong `docs/design/art/samples/gold/`. Khi AI 3 đưa vào `web/public/art/pieces/<mã>.png`, truyền `pieceSrc={(c) => `/art/pieces/${c}.png`}`.
 4. **Dữ liệu màn đấu cần từ bộ luật:** năng lượng (điểm + số lá đã nhận), lá trên tay + lá nào dùng được lúc này, số lá đối thủ + bộ 10 lá công khai, lịch thời tiết (lượt báo, bắt đầu, kết thúc), trạng thái board skill (khoá / sẵn sàng / đã dùng), nhật ký sự kiện có loại (`move capture ability card weather skill`).
-5. **Cài đặt** cần lưu ở đâu? Hiện lưu `localStorage`. Nếu muốn theo tài khoản thì cần cột trong `profiles`.
+5. **Chuyển trang và hộp thoại (vòng 2):**
+   - Bọc trang hiện tại trong `<div className="wc-route" key={route}>` để chạy hiệu ứng vào trang (xem `Preview` trong `preview.tsx`).
+   - Đầu hàng: dùng `PixelDialog` (`components.tsx`) thay `confirm()`, chỉ hỏi khi Cài đặt "Hỏi lại trước khi đầu hàng" bật. Kết thúc ván: `PixelDialog` với `tone` `win | lose | info`, cần **Elo trước/sau** từ server.
+   - `PixelBoard` có thêm `floats: { id, square, text, tone }[]`: đẩy "Chặn!", "+x năng lượng", "Chiếu!" khi bộ luật báo, xoá sau ~1,5 giây.
+6. **Cài đặt** cần lưu ở đâu? Hiện lưu `localStorage`. Nếu muốn theo tài khoản thì cần cột trong `profiles`.
 
 ## Gửi AI 3
 

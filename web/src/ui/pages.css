@@ -28,8 +28,8 @@
 .wcp-scene-badge { --px: 2px; }
 .wcp-knight {
   position: absolute;
-  left: calc(16px + var(--s));
-  top: calc(16px + var(--s) * 3);
+  left: calc(var(--scene-pad, 16px) + var(--s));
+  top: calc(var(--scene-pad, 16px) + var(--s) * 3);
   width: var(--s);
   height: var(--s);
   animation: wcp-jump 4s steps(1, end) infinite;
@@ -44,8 +44,8 @@
 @keyframes wcp-target { 0%, 20% { opacity: 0; } 21%, 54% { opacity: 1; } 55%, 100% { opacity: 0; } }
 .wcp-shield {
   position: absolute;
-  left: calc(16px + var(--s) * 2 - 8px);
-  top: calc(16px + var(--s) - 8px);
+  left: calc(var(--scene-pad, 16px) + var(--s) * 2 - 8px);
+  top: calc(var(--scene-pad, 16px) + var(--s) - 8px);
   width: calc(var(--s) + 16px);
   height: calc(var(--s) + 16px);
   border: 4px solid #fff;
@@ -55,8 +55,8 @@
 }
 .wcp-pop {
   position: absolute;
-  left: calc(16px + var(--s) * 2);
-  top: calc(16px + var(--s) * 0.2);
+  left: calc(var(--scene-pad, 16px) + var(--s) * 2);
+  top: calc(var(--scene-pad, 16px) + var(--s) * 0.2);
   padding: 4px 10px;
   font: 700 20px/1 var(--font-pixel);
   background: var(--accent);

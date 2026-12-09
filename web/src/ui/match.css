@@ -3,7 +3,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 280px auto 300px;
+  grid-template-columns: 300px auto 300px;
   justify-content: center;
   align-items: start;
   gap: 28px;
@@ -27,6 +27,10 @@
   border-radius: var(--radius);
   box-shadow: var(--panel-shadow);
 }
+.wcm-banner { animation: wcm-unfurl 280ms steps(5, end) both; }
+@keyframes wcm-unfurl { from { clip-path: inset(0 50%); transform: translateY(-6px); } }
+.wcm-banner.check { animation: wcm-unfurl 280ms steps(5, end) both, wcm-alarm 300ms steps(2, jump-none) 280ms 3; }
+@keyframes wcm-alarm { 50% { transform: translateX(3px); } }
 .wcm-banner span { font-size: 15px; font-weight: 500; opacity: 0.85; }
 .wcm-banner.mine { background: var(--confirm); color: var(--confirm-ink); }
 .wcm-banner.check { background: var(--danger); color: #fff; }
@@ -34,7 +38,7 @@
 
 /* ---------- Player cards ---------- */
 .wcm-player { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.wcm-player-row { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px; }
+.wcm-player-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; }
 .wcm-player-name { min-width: 0; display: flex; flex-direction: column; }
 .wcm-player-name strong { font: 700 17px/1.2 var(--font-pixel); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wcm-player-name small { color: var(--text-2); font-size: 13px; }
@@ -48,7 +52,12 @@
   color: var(--text-2);
 }
 .wcm-clock.low { color: var(--bad); }
-.wcm-turn-mark { font-size: 14px; margin-right: 4px; color: var(--accent); }
+.wcm-player.active .wcm-clock.low { animation: wcm-low 1s steps(2, jump-none) infinite; }
+@keyframes wcm-low { 50% { color: var(--text); } }
+.wcm-player.active .wcm-turn-mark { display: inline-block; animation: wcm-mark 0.8s steps(2, jump-none) infinite; }
+@keyframes wcm-mark { 50% { transform: translateX(3px); } }
+.wcm-clock { position: relative; }
+.wcm-turn-mark { position: absolute; left: -16px; top: 50%; margin-top: -7px; font-size: 14px; line-height: 1; color: var(--accent); }
 /* Turn: thick accent border + marker + bright clock (not colour-only) */
 .wcm-player.active { border-color: var(--accent); outline: 3px solid var(--accent); outline-offset: 2px; }
 .wcm-player.active .wcm-clock { color: var(--text); }
@@ -71,6 +80,27 @@
 .wcm-energy-bar i { background: var(--panel-2); }
 .wcm-energy-bar i:nth-child(2n):not(:last-child) { margin-right: 4px; }
 .wcm-energy-bar i.on { background: var(--energy); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35); }
+.wcm-energy-head { position: relative; align-items: baseline; }
+.wcm-energy-gain {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  font: 700 15px/1 var(--font-pixel);
+  color: var(--energy-text);
+  white-space: nowrap;
+  animation: wcm-gain 1.4s steps(7, end) both;
+}
+.wcm-energy-gain.card { color: var(--accent); }
+@keyframes wcm-gain { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; transform: translateY(-2px); } 80% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-12px); } }
+.wcm-energy-bar.gain i.on { animation: wcm-pip 360ms steps(3, end) both; }
+.wcm-energy-bar.gain i.on:nth-child(2) { animation-delay: 50ms; }
+.wcm-energy-bar.gain i.on:nth-child(3) { animation-delay: 100ms; }
+.wcm-energy-bar.gain i.on:nth-child(4) { animation-delay: 150ms; }
+.wcm-energy-bar.gain i.on:nth-child(5) { animation-delay: 200ms; }
+.wcm-energy-bar.gain i.on:nth-child(6) { animation-delay: 250ms; }
+@keyframes wcm-pip { 0% { background: #fff; transform: scaleY(1.6); } 66% { background: #fff; } }
+.wcm-energy-bar.card { animation: wcm-bar-card 500ms steps(2, jump-none) 2; }
+@keyframes wcm-bar-card { 50% { box-shadow: 0 0 0 3px var(--accent); } }
 .wcm-energy small { color: var(--text-2); font-size: 13px; line-height: 1.35; }
 
 /* ---------- Weather ---------- */
@@ -119,7 +149,15 @@
 .wcm-card.picked { transform: translateY(-8px); border-color: var(--accent); outline: 3px solid var(--accent); outline-offset: 1px; }
 .wcm-card:disabled { cursor: not-allowed; border-style: dashed; box-shadow: none; }
 .wcm-card:disabled .wcm-card-art { opacity: 0.45; }
-@keyframes wcm-draw { from { opacity: 0; transform: translateY(24px); } 60% { opacity: 1; transform: translateY(-4px); } }
+/* Draw: card flies up from the deck, flips (scaleX through 0) and lands */
+@keyframes wcm-draw {
+  0% { opacity: 0; transform: translate(40px, 60px) scaleX(0.1); }
+  30% { opacity: 1; transform: translate(10px, -14px) scaleX(0.1); }
+  60% { transform: translate(0, -10px) scaleX(1.08); filter: brightness(1.6); }
+  80% { transform: translate(0, 2px) scaleX(1); filter: none; }
+}
+.wcm-card.picked { animation: wcm-picked 0.8s steps(2, jump-none) infinite; }
+@keyframes wcm-picked { 50% { transform: translateY(-10px); } }
 
 .wcm-skill {
   margin-top: 12px;

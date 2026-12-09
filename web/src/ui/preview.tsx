@@ -8,7 +8,8 @@ import './theme.css';
 import { Chess, type Square } from 'chess.js';
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Effect, MoveFx } from './board';
+import type { Effect, FloatText, MoveFx } from './board';
+import { PixelDialog } from './components';
 import { type AbilityCode, type CardCode, ENERGY, type PieceCode, pieceKind } from './game-data';
 import MatchScreen, { type HandCard, type LogEntry } from './match';
 import { Landing, Login, Menu, type Settings, SettingsPage } from './pages';
@@ -71,9 +72,12 @@ function kingInCheck(chess: Chess) {
   for (const row of chess.board()) for (const c of row) if (c && c.type === 'k' && c.color === chess.turn()) return c.square;
   return null;
 }
+const num = (n: number) => String(n).replace('.', ',');
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-function SampleMatch({ theme, toggle, settings }: { theme: 'dark' | 'light'; toggle: () => void; settings: Settings }) {
+type Result = { tone: 'win' | 'lose' | 'info'; title: string; text: string; elo: number };
+
+function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | 'light'; toggle: () => void; settings: Settings; onRematch: () => void }) {
   const chess = useRef(new Chess(START));
   const [fen, setFen] = useState(START);
   const [selected, setSelected] = useState<string | null>('f3');
@@ -92,6 +96,15 @@ function SampleMatch({ theme, toggle, settings }: { theme: 'dark' | 'light'; tog
     { turn: 9, side: 'b', kind: 'move', text: 'Mã g8 → f6' },
   ]);
   const id = useRef(1);
+  const [floats, setFloats] = useState<FloatText[]>([]);
+  const float = (square: string, text: string, tone: FloatText['tone']) => {
+    const f = { id: id.current++, square, text, tone };
+    setFloats((l) => [...l, f]);
+    setTimeout(() => setFloats((l) => l.filter((x) => x !== f)), 1500);
+  };
+  const [confirmResign, setConfirmResign] = useState(false);
+  const [result, setResult] = useState<Result | null>(() =>
+    location.search.includes('demo=win') ? { tone: 'win', title: 'Chiến thắng!', text: 'Chiếu hết ở nước 31. Hậu c4 dùng Tầm xa.', elo: 14 } : null);
 
   const turn = chess.current.turn();
   const pieces = useMemo(() => piecesOf(chess.current), [fen]);
@@ -126,6 +139,7 @@ function SampleMatch({ theme, toggle, settings }: { theme: 'dark' | 'light'; tog
       c.load(parts.join(' '));
       setUsedBlock((u) => [...u, to]);
       setFx({ id: id.current++, from: to, to, capture: true, check: null });
+      float(to, 'Chặn!', 'info');
       push({ turn: moveNumber, side: victim.color, kind: 'ability', text: <>{pieceKind(`${victim.color}${victim.type}` as PieceCode)} {to} dùng <em>Chặn</em>: {pieceKind(`${side}${c.get(from as Square)!.type}` as PieceCode)} {from} không ăn được, bên kia mất lượt.</> });
       setSelected(null);
       setFen(c.fen());
@@ -147,9 +161,21 @@ function SampleMatch({ theme, toggle, settings }: { theme: 'dark' | 'light'; tog
         if (earned > 0 && e.received < 10) setHand((h) => [...h, DECK[(e.received * 7) % DECK.length]]);
         return { points, received: Math.min(10, e.received + Math.max(0, earned)) };
       });
+      float(to, `+${num(ENERGY[move.captured])} năng lượng`, 'good');
     }
     if (side === 'b' && frozen) setFrozen(null);
-    setFx({ id: id.current++, from, to, capture: !!move.captured, check: kingInCheck(c) });
+    const king = kingInCheck(c);
+    setFx({ id: id.current++, from, to, capture: !!move.captured, check: king });
+    if (king) setTimeout(() => float(king, c.isCheckmate() ? 'Chiếu hết!' : 'Chiếu!', 'bad'), 250);
+    if (c.isGameOver()) {
+      setTimeout(() => setResult(
+        c.isCheckmate()
+          ? side === 'w'
+            ? { tone: 'win', title: 'Chiến thắng!', text: `Chiếu hết ở nước ${c.moveNumber()}.`, elo: 14 }
+            : { tone: 'lose', title: 'Bạn thua', text: `Bị chiếu hết ở nước ${c.moveNumber()}.`, elo: -12 }
+          : { tone: 'info', title: 'Hoà', text: 'Không còn nước đi hợp lệ hoặc không đủ quân chiếu hết.', elo: 0 },
+      ), 900);
+    }
     setLast({ from, to });
     push({
       turn: moveNumber, side, kind: move.captured ? 'capture' : 'move',
@@ -190,7 +216,13 @@ function SampleMatch({ theme, toggle, settings }: { theme: 'dark' | 'light'; tog
     ? { code: pieces[selected], square: selected, abilities: abilities[selected] ?? [], status: usedBlock.includes(selected) ? ['Chặn đã dùng trong trận này'] : undefined }
     : null;
 
+  function resign() {
+    setConfirmResign(false);
+    setResult({ tone: 'lose', title: 'Bạn đã đầu hàng', text: `Trận kết thúc ở nước ${moveNumber}.`, elo: -12 });
+  }
+
   return (
+    <>
     <MatchScreen
       theme={theme}
       onToggleTheme={toggle}
@@ -212,8 +244,11 @@ function SampleMatch({ theme, toggle, settings }: { theme: 'dark' | 'light'; tog
       piece={piece}
       pieceSrc={pieceSrc}
       log={log}
-      onDraw={() => push({ turn: moveNumber, side: 'w', kind: 'move', text: 'xin hoà.' })}
-      onResign={() => (!settings.confirmResign || confirm('Bạn chắc chắn đầu hàng?')) && (location.hash = '#/menu')}
+      onDraw={() => {
+        push({ turn: moveNumber, side: 'w', kind: 'move', text: 'xin hoà.' });
+        setTimeout(() => push({ turn: moveNumber, side: 'b', kind: 'move', text: 'từ chối hoà.' }), 1200);
+      }}
+      onResign={() => (settings.confirmResign ? setConfirmResign(true) : resign())}
       board={{
         pieces,
         pieceSrc,
@@ -228,21 +263,64 @@ function SampleMatch({ theme, toggle, settings }: { theme: 'dark' | 'light'; tog
         onSquare,
         onMove: play,
         fx,
+        floats,
         showCoords: settings.coords,
         label: 'Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn.',
       }}
     />
+    <PixelDialog
+      open={confirmResign}
+      tone="danger"
+      title="Đầu hàng?"
+      onClose={() => setConfirmResign(false)}
+      actions={
+        <>
+          <button className="wc-btn" onClick={() => setConfirmResign(false)} data-autofocus>Chơi tiếp</button>
+          <button className="wc-btn danger" onClick={resign}>Đầu hàng</button>
+        </>
+      }
+    >
+      <p>Trận sẽ tính thua và bạn mất Elo. Có thể tắt hộp hỏi này trong Cài đặt.</p>
+    </PixelDialog>
+    <PixelDialog
+      open={!!result}
+      tone={result?.tone}
+      kicker="Kết thúc trận"
+      title={result?.title}
+      onClose={() => setResult(null)}
+      actions={
+        <>
+          <a className="wc-btn" href="#/menu">Về menu</a>
+          <button className="wc-btn primary" onClick={onRematch} data-autofocus>Đấu lại</button>
+        </>
+      }
+    >
+      <p>{result?.text}</p>
+      {result && (
+        <p className={`wc-elo ${result.elo > 0 ? 'up' : result.elo < 0 ? 'down' : ''}`}>
+          Elo Weird <b>{1510 + result.elo}</b> <span>{result.elo > 0 ? `+${result.elo}` : result.elo || '±0'}</span>
+        </p>
+      )}
+    </PixelDialog>
+    </>
   );
 }
 
 /* ---------- App ---------- */
+// Each route mounts fresh inside .wc-route, which plays the page-enter animation.
 function Preview() {
+  const route = useRoute();
+  return <div className="wc-route" key={route}><Pages /></div>;
+}
+
+function Pages() {
   const route = useRoute();
   const { theme, choice, choose, toggle } = useTheme();
   const [settings, setSettings] = useSettings();
   const [mode, setMode] = useState<'weird' | 'classic'>('weird');
   const [searching, setSearching] = useState<number | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [matchKey, setMatchKey] = useState(0);
 
   useEffect(() => {
     if (searching === null) return;
@@ -279,7 +357,7 @@ function Preview() {
         />
       );
     case '#/match':
-      return <SampleMatch theme={theme} toggle={toggle} settings={settings} />;
+      return <SampleMatch key={matchKey} theme={theme} toggle={toggle} settings={settings} onRematch={() => setMatchKey((k) => k + 1)} />;
     case '#/settings':
       return (
         <SettingsPage
