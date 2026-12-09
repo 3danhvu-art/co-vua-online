@@ -1,5 +1,5 @@
 import type { Color, Promotion } from '../rules';
-import { breakIgnores, type Draft, MODULES } from './abilities';
+import { breakIgnores, type Draft, MODULES, shieldAbsorbs } from './abilities';
 import {
   type AbilityCode,
   type Castling,
@@ -192,24 +192,19 @@ export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; r
 
 /** Shield chặn nước ăn: quân ăn đứng yên, bên ăn mất lượt (R7: bộ đếm do Task 4 lo). */
 function blocked(state: WeirdState, capturer: Piece, square: number): Applied {
-  const board = [...state.board];
-  const target = board[square]!;
-  board[square] = spend(target, 'shield');
-  const name = nameOf(square);
+  const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [] };
+  shieldAbsorbs(draft, square, capturer.id, 'capture');
   return {
     state: {
-      board,
+      board: draft.board,
       turn: other(state.turn),
-      castling: state.castling,
+      castling: draft.castling,
       ep: null,
       halfmove: state.halfmove + 1,
       fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
       extra: null,
     },
-    events: [
-      { type: 'ability', ability: 'shield', piece: target.id, square: name },
-      { type: 'shield', piece: target.id, by: capturer.id, square: name, against: 'capture' },
-    ],
+    events: draft.events,
     removed: [],
   };
 }
@@ -267,6 +262,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   board[move.to] = moved;
   // Thứ tự: ability, move, rồi các hiệu ứng.
   events.unshift({ type: 'move', piece: piece.id, from: nameOf(move.from), to: nameOf(move.to), kind: move.kind });
+  if (ignored.length) events.unshift({ type: 'ability', ability: 'break', piece: piece.id, square: nameOf(move.from) });
   if (used) events.unshift({ type: 'ability', ability: used, piece: piece.id, square: nameOf(move.from) });
 
   if (move.kind === 'castle') {
@@ -285,10 +281,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   if (effects && capturing) {
     const draft: Draft = { board, castling, events, mover: turn, removed };
     if (ignored.length) {
-      events.push(
-        { type: 'ability', ability: 'break', piece: piece.id, square: nameOf(move.from) },
-        { type: 'ignore', piece: piece.id, target: target!.id, abilities: ignored },
-      );
+      events.push({ type: 'ignore', piece: piece.id, target: target!.id, abilities: ignored });
     } else if (!breaking) {
       for (const module of MODULES) if (live(target!, module.code)) module.onCaptured?.(draft, target!, targetSquare);
     }

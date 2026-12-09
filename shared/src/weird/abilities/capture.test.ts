@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { nameOf } from '../board';
+import { nameOf, parseSquare } from '../board';
 import { legalMoves, playWeird, type Played, viewMoves } from '../game';
+import { applyMove } from '../moves';
 import { at, setup } from '../test-utils';
 import { weirdView } from '../view';
 
@@ -33,6 +34,21 @@ describe('Shield', () => {
     const c = play(b.state, { from: 'c3', to: 'd5' });
     expect(at(c.state, 'd5')!.id).toBe('c3');
     expect(c.events.some((e) => e.type === 'capture')).toBe(true);
+  });
+
+  it('chặn thì xoá ô qua đường', () => {
+    const s = setup('4k3/8/8/3n4/8/2N5/8/4K3 w - e6 0 1', { d5: ['shield'] });
+    expect(s.ep).not.toBeNull();
+    expect(play(s, { from: 'c3', to: 'd5' }).state.ep).toBeNull();
+  });
+
+  it('chặn nước ăn bằng Quick Feet: quick chưa bị tiêu', () => {
+    const s = setup('4k3/8/8/8/8/8/2p5/2B1K3 w - - 0 1', { c1: ['quick'], c2: ['shield'] });
+    const r = play(s, { from: 'c1', to: 'c2', via: 'quick' });
+    expect(at(r.state, 'c1')!.id).toBe('c1');
+    expect(at(r.state, 'c1')!.spent).toEqual([]);
+    expect(at(r.state, 'c1')!.shown).toEqual([]);
+    expect(at(r.state, 'c2')!.spent).toEqual(['shield']);
   });
 
   it('không chặn khi người ăn đang bị chiếu', () => {
@@ -112,6 +128,20 @@ describe('Nước ăn bị cấm', () => {
     expect(at(s, 'd5')!.shown).toEqual([]);
   });
 
+  it('không via: biến thể chọn theo góc nhìn, nước thường bị cấm thì forbidden chứ không chuyển sang bash', () => {
+    const s = setup(fen, { d5: ['boom'], e4: ['bash'] });
+    const before = JSON.parse(JSON.stringify(s));
+    const kinds = (list: ReturnType<typeof viewMoves>) =>
+      list.filter((m) => nameOf(m.from) === 'e4' && nameOf(m.to) === 'd5').map((m) => m.kind);
+    expect(kinds(viewMoves(s))).toEqual(['normal', 'bash']);
+    expect(kinds(legalMoves(s))).toEqual(['bash']);
+    expect(playWeird(s, { from: 'e4', to: 'd5' })).toBe('forbidden');
+    expect(s).toEqual(before);
+    const r = play(s, { from: 'e4', to: 'd5', via: 'bash' });
+    expect(r.events.some((e) => e.type === 'push')).toBe(true);
+    expect(at(r.state, 'c6')!.id).toBe('d5');
+  });
+
   it('nước không có trong góc nhìn vẫn là null', () => {
     const s = setup(fen, { d5: ['boom'] });
     expect(playWeird(s, { from: 'e4', to: 'e6' })).toBeNull();
@@ -122,6 +152,7 @@ describe('Nước ăn bị cấm', () => {
     const r = play(s, { from: 'e4', to: 'd5' });
     expect(at(r.state, 'c4')!.id).toBe('c4');
     expect(at(r.state, 'd5')!.spent).toEqual(['break']);
+    expect(r.events).toContainEqual({ type: 'ignore', piece: 'e4', target: 'd5', abilities: ['boom'] });
   });
 });
 
@@ -140,8 +171,23 @@ describe('Break', () => {
     const r = play(s, { from: 'c3', to: 'd5' });
     expect(at(r.state, 'd5')!.id).toBe('c3');
     expect(at(r.state, 'd5')!.spent).toEqual(['break']);
-    expect(r.events).toContainEqual({ type: 'ability', ability: 'break', piece: 'c3', square: 'c3' });
-    expect(r.events).toContainEqual({ type: 'ignore', piece: 'c3', target: 'd5', abilities: ['shield'] });
+    expect(at(r.state, 'd5')!.shown).toEqual(['break']);
+    // Sự kiện ability đứng đầu, như các nước ability.
+    expect(r.events).toEqual([
+      { type: 'ability', ability: 'break', piece: 'c3', square: 'c3' },
+      { type: 'move', piece: 'c3', from: 'c3', to: 'd5', kind: 'normal' },
+      { type: 'capture', piece: 'c3', target: 'd5', square: 'd5' },
+      { type: 'ignore', piece: 'c3', target: 'd5', abilities: ['shield'] },
+    ]);
+  });
+
+  it('ability bị bỏ qua lộ trên quân bị ăn', () => {
+    const s = setup(fen, { c3: ['break'], d5: ['shield', 'boom'] });
+    const applied = applyMove(s, { from: parseSquare('c3')!, to: parseSquare('d5')!, kind: 'normal' });
+    expect(applied.removed).toHaveLength(1);
+    expect(applied.removed[0].id).toBe('d5');
+    expect(applied.removed[0].shown).toEqual(['shield', 'boom']);
+    expect(applied.removed[0].spent).toEqual([]);
   });
 });
 

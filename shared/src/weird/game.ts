@@ -116,11 +116,15 @@ export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string
  */
 export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbidden' | null {
   if (weirdStatus(state).over) return null;
-  // R3: không via thì lấy biến thể đầu tiên.
+  // R3: không via thì lấy biến thể đầu tiên, chọn trong góc nhìn để luật ẩn không đổi biến thể.
   const wanted = (m: WeirdMove) =>
     matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via);
-  const move = legalMoves(state).find(wanted);
-  if (!move) return viewMoves(state).some(wanted) ? 'forbidden' : null;
+  const chosen = viewMoves(state).find(wanted) ?? legalMoves(state).find(wanted);
+  if (!chosen) return null;
+  const move = legalMoves(state).find(
+    (m) => m.from === chosen.from && m.to === chosen.to && m.kind === chosen.kind && m.promotion === chosen.promotion,
+  );
+  if (!move) return 'forbidden';
   const applied = applyMove(state, move);
   const next = withSeen(applied.state, state.seen);
   return { state: next, events: applied.events, notation: notation(state, move, applied.events, next) };
