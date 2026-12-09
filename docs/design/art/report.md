@@ -1,79 +1,57 @@
 # AI 3 (Art) status report
 
-Date: 2026-12-09. Branch: `design/ai3-full-set` (based on `main` at `4f6b501`). For: lead AI / Dev, AI 1 (UI/UX), AI 2 (VFX), project owner.
+Date: 2026-12-09. Branch: `design/ai3-template-set`. For: lead AI / Dev, AI 1 (UI/UX), AI 2 (VFX), project owner.
 
 ## TL;DR
 
-- **The full art set is drawn and exported to `web/public/art/`**: 27 PNG files, all names from the hand-off spec.
-- Owner decisions applied: style A "Antique Gold", **40x40 squares**, **phone board frameless (320px)**, desktop keeps the frame.
-- Knight redrawn for readability (long muzzle, pointed ear, eye, nostril, jagged gold mane).
-- `node docs/design/art/tools/verify.mjs` passes: names, native sizes, binary alpha, transparent frame hole, no piece touching its cell edge.
-- Preview of everything: `docs/design/art/preview.html` (open in a browser).
-- Nothing in `web/src/`, `shared/`, `server/` was touched. Wiring the art into the game is Dev's job.
+- The owner rejected "Antique Gold" and later rounds, and approved the **template style**: chunky rounded pieces, thick outline, light pixel finish at 40x40.
+- **Full set re-exported to `web/public/art/`**: 12 pieces, day board (default) + night board, 4 cards + back, 7 icons. `verify.mjs` passes (27 spec files + 3 night-board files).
+- `docs/design/style.md` and `art/palette.json` are rewritten for this style. The old Antique Gold values no longer apply.
+- **Do not merge `design/ai3-full-set`** (old style). Merge this branch instead. `design/ai3-directions` holds exploration only.
 
-## Files in `web/public/art/`
+## For Dev
 
-| Folder | Files | Native size |
-|---|---|---|
-| `pieces/` | `wp wn wb wr wq wk bp bn bb br bq bk` `.png` | 40 x 40 |
-| `board/` | `light`, `dark` | 40 x 40 |
-| `board/` | `frame` (transparent 320x320 hole at 20,20) | 360 x 360 |
-| `cards/` | `teleport shield freeze revive back` | 48 x 64 |
-| `icons/` | `range block slow drag` (abilities), `fur boots blizzard` (board skills) | 24 x 24 |
-
-## For Dev (integration notes)
-
-- **Phone:** draw the board at 320x320 with `light`/`dark` tiles and pieces, **do not draw `frame.png`**. **Desktop:** draw the board at (20,20) inside `frame.png` (360x360 total), scale by a whole number (2x = 720px).
-- Every image: `image-rendering: pixelated`, whole-number scale only (1x, 2x, 3x). Never fit-to-width.
-- A piece PNG is the same size as a square (40x40): place it at the square's top-left, no offset needed.
-- Piece codes match the shared names (`wp ... bk`). Knights both face left.
-- Cards have **no text**. Draw the name on the title plate (7,46)-(40,52) and text/cost on the text plate (7,56)-(40,59). The illustration area is (7,8)-(40,41).
-- Ability / buff markers, selection, last-move, check and legal-move marks are **not** in the piece art; draw them as overlays.
-- Board tiles are opaque and have a 1px bevel; there is no separate "selected" tile.
+- Phone: 320px board from `board/light.png` + `board/dark.png` + pieces, no frame. Desktop: board at (20,20) inside `board/frame.png` (360px), 2x.
+- Night theme: same file names under `board/night/`. Day is assumed default until the owner says otherwise.
+- Whole-number scaling only, `image-rendering: pixelated`. Pieces are 40x40, placed at the square's top-left.
+- Cards have no text; draw it on the title plate (7,46)-(40,52) and text plate (7,56)-(40,59).
+- No drop shadow in the PNGs; add one in CSS if wanted.
 
 ## For AI 1 (UI/UX)
 
-- Palette tokens: `style.md` section 2 and `art/palette.json`. Gold is about 10% of any screen.
-- Icons are 24x24; use 1x or 2x only (48px). They were checked on `#1a1c21`.
-- Card text goes on the two empty plates; leave room for Vietnamese diacritics.
-- Still open for you: pixel font (free licence, Vietnamese support) and check / error colours.
+- Palette: `style.md` section 3. Ink brown `#3a2a1c` outlines, cream `#f3e9d6` / `#fbf3e1` surfaces, honey `#f2c14e` accent, wood for chrome. This matches the owner's second reference (cream panels, thick brown outlines).
+- Your existing UI foundation (merged as `design/ai1-ui-nen`) was built against the old grey/gold guide; its tokens need updating to this palette.
+- Open: pixel font (Vietnamese), check / error colours.
 
 ## For AI 2 (VFX)
 
-- Gold hue (about 40-45 degrees) is UI / selection only. Weather: ice = cyan, lava = red-orange (hue <= 25 degrees), portal = violet.
-- The art already uses these hues in small amounts, so effects stay consistent: ice in the `freeze` card and `fur` / `blizzard` icons, lava in the `boots` icon. Reference ramps are in `art/tools/theme.mjs` (`RAMPS.ice`, `RAMPS.lava`, `RAMPS.violet`).
-- Effects play on 40x40 squares over `light`/`dark`; pieces occupy x 8-31 (knight muzzle to x 4), y 2-35 of their cell.
-- Same pixel rules: native size, whole-number scale, alpha 0 or 255.
+- Weather hues: ice blue, lava orange, portal violet. Honey is UI accent; violet is not used anywhere in the art, so the portal effect stays unique.
+- Ice and lava ramps used in the art are in `style.md` section 3 for consistency.
+- Pieces stay inside x 1-38, y 1-38 of their 40x40 cell (outline included); column 0 and 39 are always empty.
 
-## Decisions log
+## Files
 
-| Topic | Decision | By |
+| Folder | Files | Size |
 |---|---|---|
-| Palette | A "Antique Gold" (60 dark grey / 30 light grey / 10 gold) | Owner |
-| Grid | 40x40 squares | Owner |
-| Phone board | Frameless 320px; desktop framed 360px | Owner |
-| Side cue besides colour | White base = centre bead, black base = two horns | AI 3 |
-| Text on cards | Never in the PNG, UI draws it | AI 3 |
-| Card 48x64, icons 24x24 | Sizes fixed | AI 3 |
-| Skill icon hues | Weather hue inside icons and card art only | AI 3 |
+| `pieces/` | `wp wn wb wr wq wk bp bn bb br bq bk` | 40x40 |
+| `board/` | `light dark frame` (day) | 40x40, frame 360x360 |
+| `board/night/` | `light dark frame` | same |
+| `cards/` | `teleport shield freeze revive back` | 48x64 |
+| `icons/` | `range block slow drag fur boots blizzard` | 24x24 |
 
-## Known limits and risks
+## Tools
 
-1. **Preview, not playtest.** I checked everything in `preview.html` and at 40px, not inside the running game. Dev should look at it in the real UI on a 360px phone.
-2. **Card art is first pass.** `teleport` (pawn to target square), `shield`, `freeze` (snowflake) and `revive` (pawn with halo) are readable but simple; they can be polished once the owner has seen them in the UI.
-3. **Black pieces on dark squares** rely on a highlight rim. Do not make dark squares darker than `#2f323a`.
-4. **Knight** now extends to x=4 (with outline), outside the base width (x 8-31), by design (the muzzle).
-5. **No third-party assets.** Everything is generated by scripts in `docs/design/art/tools/`; there is nothing to attribute. No font was added.
-6. `docs/design/art/samples/` is the earlier 3-palette comparison; it is kept for reference and may differ slightly from the final knight.
+- `tools/vector.mjs`: geometry primitives + pixel renderer (outline, 3-tone light).
+- `tools/gen-final.mjs`: all final assets + `preview.html`.
+- `tools/verify.mjs`: spec check.
+- Older scripts (`gen-samples`, `gen-directions`, `gen-lowpix`, `gen-pieces20`, `gen-template` and `theme/assets/cards/icons/pieces.mjs`) only produce the exploration pages in `docs/design/art/`; they never write to `web/public/art/`.
 
-## Regenerate / verify
+## Risks
 
-```
-node docs/design/art/tools/gen-final.mjs   # writes web/public/art/** and docs/design/art/preview.html
-node docs/design/art/tools/verify.mjs      # spec check
-npm test && npm run build                  # project checks
-```
+1. Checked in the preview page, not inside the running game. Dev should look on a 360px phone.
+2. Card art is simple first-pass illustration; polish after seeing it in the UI.
+3. No third-party assets or fonts; everything is generated by scripts in this repo.
 
 ## Requests to other roles
 
-None right now (`docs/design/art/yeu-cau.md` not needed).
+None (`yeu-cau.md` not needed).
