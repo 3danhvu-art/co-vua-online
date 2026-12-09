@@ -7,14 +7,16 @@ import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
 import LocalGame from './LocalGame';
 import OnlineArea from './online/OnlineArea';
+import WeirdLocal from './weird/WeirdLocal';
 
-type Mode = 'home' | 'local' | 'bot';
+type Mode = 'home' | 'local' | 'bot' | 'weird';
 
 function OfflineModes({ onPlay }: { onPlay: (mode: Mode) => void }) {
   return (
     <>
       <button onClick={() => onPlay('bot')}>Chơi với máy</button>
       <button onClick={() => onPlay('local')}>Chơi 2 người chung máy</button>
+      <button onClick={() => onPlay('weird')}>Chơi Weird (thử)</button>
     </>
   );
 }
@@ -32,6 +34,8 @@ export default function App() {
         <LocalGame />
       ) : mode === 'bot' ? (
         <BotGame />
+      ) : mode === 'weird' ? (
+        <WeirdLocal />
       ) : supabase ? (
         <Account client={supabase} onPlay={setMode} />
       ) : (
@@ -91,6 +95,7 @@ function Account({ client, onPlay }: { client: SupabaseClient; onPlay: (mode: Mo
       profile={profile}
       onLocal={() => onPlay('local')}
       onBot={() => onPlay('bot')}
+      onWeird={() => onPlay('weird')}
       onHistory={() => setHistory(true)}
       onRating={onRating}
       onSignOut={() => void client.auth.signOut()}

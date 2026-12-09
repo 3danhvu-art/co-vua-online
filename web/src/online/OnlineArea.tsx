@@ -8,12 +8,13 @@ type Props = {
   profile: { name: string; rating: number } | null;
   onLocal: () => void;
   onBot: () => void;
+  onWeird: () => void;
   onHistory: () => void;
   onRating: (rating: number) => void;
   onSignOut: () => void;
 };
 
-export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onBot, onHistory, onRating, onSignOut }: Props) {
+export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onBot, onWeird, onHistory, onRating, onSignOut }: Props) {
   const online = useOnline(serverUrl, getToken);
   const { connection, searching, game, notice, rating } = online.state;
 
@@ -64,6 +65,7 @@ export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onBo
           <button disabled={connection !== 'online'} onClick={online.search}>Tìm trận</button>
           <button onClick={onBot}>Chơi với máy</button>
           <button onClick={onLocal}>Chơi 2 người chung máy</button>
+          <button onClick={onWeird}>Chơi Weird (thử)</button>
           <button onClick={onHistory}>Lịch sử</button>
           <button className="secondary" onClick={onSignOut}>Đăng xuất</button>
         </>
