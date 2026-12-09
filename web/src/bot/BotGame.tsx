@@ -154,10 +154,7 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
 
   if (reviewing) {
     return (
-      <>
-        <p><button className="link" onClick={() => setReviewing(false)}>← Về ván cờ</button></p>
-        <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} />
-      </>
+      <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
     );
   }
 
@@ -178,8 +175,9 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
       status={turnLabel}
       tone={status.over ? 'over' : botTurn ? 'waiting' : status.check ? 'check' : undefined}
       moves={moves}
-      evaluation={showEval ? <EvalBar value={analysis.evals[moves.length]} orientation={orientation} /> : null}
-      board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} />}
+      moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
+      evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
+      board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
       controls={
         <>
           <p>Mức <strong>{LEVELS[level].label}</strong> · Bạn cầm {you === 'w' ? 'Trắng' : 'Đen'}</p>
@@ -211,9 +209,9 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
             Hiện đánh giá
           </label>
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
-          {showEval && undoTo >= 0 && (
+          {showEval && moves.length > 0 && (
             <div className="wcc-eval-feedback">
-              <MoveCard san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} />
+              <MoveCard san={moves.at(-1)} reviewed={analysis.reviewed.at(-1)} failed={analysis.failed} />
             </div>
           )}
           {status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>Phân tích ván</button>}

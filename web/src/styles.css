@@ -286,9 +286,9 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
 }
 .moves:empty { display: none; }
 .moves li::marker { color: var(--accent); }
-.moves li span { display: inline-block; min-width: 5em; color: var(--text); }
-.moves li:last-child span:last-child:not(:empty),
-.moves li:last-child span:only-child { color: var(--accent-hi); }
+.moves li > span { display: inline-block; min-width: 5em; color: var(--text); }
+.moves li:last-child > span:last-child:not(:empty),
+.moves li:last-child > span:only-child { color: var(--accent-hi); }
 
 /* ---------- Dialogs ---------- */
 .overlay {

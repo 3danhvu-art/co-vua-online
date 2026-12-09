@@ -14,9 +14,9 @@ vi.mock('react-chessboard', () => ({
 afterEach(cleanup);
 
 it('vẽ dấu đánh giá trên ô, giữ position: relative', () => {
-  render(<GameBoard moves={[]} orientation="white" enabled={false} onMove={() => {}} marks={{ e4: { text: '??', kind: 'blunder' } }} />);
+  render(<GameBoard moves={['e4']} orientation="white" enabled={false} onMove={() => {}} lastMoveKind="blunder" />);
   const e4 = render(<>{board.squareRenderer!({ square: 'e4', children: null, piece: null })}</>);
-  expect(e4.container.querySelector('.move-mark.k-blunder')?.textContent).toBe('??');
+  expect(e4.getByRole('img', { name: 'Sai lầm nghiêm trọng' }).querySelector('[data-kind=blunder]')).toBeTruthy();
   expect((e4.container.firstChild as HTMLElement).style.position).toBe('relative');
   const e5 = render(<>{board.squareRenderer!({ square: 'e5', children: null, piece: null })}</>);
   expect(e5.container.querySelector('.move-mark')).toBeNull();

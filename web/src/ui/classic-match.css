@@ -23,7 +23,7 @@
 .wcc-status[data-tone='check'] { background: var(--panel); color: var(--danger); }
 
 .wcc-board {
-  --eval-lane: 22px;
+  --eval-lane: 42px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding: clamp(5px, 1vw, 12px);
@@ -35,7 +35,6 @@
 .wcc-board[data-evaluation] > .board { grid-column: 2; grid-row: 1; }
 .wcc-board > .board { width: 100%; padding: 0; box-shadow: none; outline: 1px solid var(--edge); }
 .wcc-board > .eval-bar { grid-column: 1; grid-row: 1; width: 100%; }
-.wcc-board .eval-bar span { color: #fff8ec; }
 .wcc-piece { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .wcc-last.light { background: var(--last-light); }
 .wcc-last.dark { background: var(--last-dark); }
@@ -61,7 +60,8 @@
 .wcc-moves summary small { float: right; margin-left: 8px; }
 .wcc-moves .moves { max-height: min(300px, 34vh); padding: 4px 4px 4px 36px; }
 .wcc-moves .moves li { padding: 2px 0; }
-.wcc-moves .moves span { min-width: 0; width: 50%; padding-inline: 6px; }
+.wcc-moves .moves li > span { min-width: 0; width: 50%; padding: 3px 6px; }
+.wcc-moves .moves li > span:has(.wcr-icon) { display: inline-flex; align-items: center; gap: 6px; }
 .wcc-moves .moves [aria-current='step'] { color: var(--text); background: var(--page-2); font-weight: 700; }
 .wcc-empty { margin: 0; color: var(--text-2); }
 
@@ -118,6 +118,6 @@
 }
 @media (max-width: 480px) {
   .wcc-match, .wcc-main, .wcc-side { gap: 12px; }
-  .wcc-board { --eval-lane: 16px; }
+  .wcc-board { --eval-lane: 34px; }
   .wc .wcc-controls, .wc .wcc-moves { padding: 12px; }
 }

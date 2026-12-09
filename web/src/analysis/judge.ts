@@ -8,17 +8,17 @@ export type MoveKind =
   | 'book' | 'brilliant' | 'great' | 'best' | 'excellent'
   | 'good' | 'inaccuracy' | 'miss' | 'mistake' | 'blunder';
 
-export const KINDS: Record<MoveKind, { label: string; mark: string }> = {
-  book: { label: 'Theo sách', mark: 'Sách' },
-  brilliant: { label: 'Thiên tài', mark: '!!' },
-  great: { label: 'Tuyệt', mark: '!' },
-  best: { label: 'Tốt nhất', mark: '★' },
-  excellent: { label: 'Xuất sắc', mark: '' },
-  good: { label: 'Tốt', mark: '' },
-  inaccuracy: { label: 'Thiếu chính xác', mark: '?!' },
-  miss: { label: 'Bỏ lỡ', mark: '✗' },
-  mistake: { label: 'Sai lầm', mark: '?' },
-  blunder: { label: 'Sai lầm nghiêm trọng', mark: '??' },
+export const KINDS: Record<MoveKind, { label: string }> = {
+  book: { label: 'Theo sách' },
+  brilliant: { label: 'Thiên tài' },
+  great: { label: 'Tuyệt' },
+  best: { label: 'Tốt nhất' },
+  excellent: { label: 'Xuất sắc' },
+  good: { label: 'Tốt' },
+  inaccuracy: { label: 'Thiếu chính xác' },
+  miss: { label: 'Bỏ lỡ' },
+  mistake: { label: 'Sai lầm' },
+  blunder: { label: 'Sai lầm nghiêm trọng' },
 };
 
 /** Thứ tự các hàng trong bảng tóm tắt. */

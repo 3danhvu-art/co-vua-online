@@ -52,10 +52,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
 
   if (result && reviewing) {
     return (
-      <>
-        <p><button className="wc-btn" onClick={() => setReviewing(false)}>← Về ván cờ</button></p>
-        <Review moves={snapshot.moves} orientation={orientation} />
-      </>
+      <Review moves={snapshot.moves} orientation={orientation} onBack={() => setReviewing(false)} />
     );
   }
 

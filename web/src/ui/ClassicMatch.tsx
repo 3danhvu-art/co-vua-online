@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
+import type { MoveKind } from '../analysis/judge';
 import MoveList from '../MoveList';
 import { Panel } from './components';
 import './classic-match.css';
 
 export default function ClassicMatch({
-  title, status, tone, moves, board, evaluation, opponent, player, controls,
+  title, status, tone, moves, moveKinds, board, evaluation, opponent, player, controls,
 }: {
   title: string;
   status: string;
   tone?: 'check' | 'waiting' | 'over';
   moves: readonly string[];
+  moveKinds?: readonly (MoveKind | undefined)[];
   board: ReactNode;
   /** Pass null to reserve the space while evaluation is turned off. */
   evaluation?: ReactNode;
@@ -37,7 +39,7 @@ export default function ClassicMatch({
         </Panel>
         <details className="wc-panel wcc-moves" open>
           <summary className="wc-panel-title">Các nước đã đi <small>{moves.length} nước</small></summary>
-          <MoveList moves={moves} />
+          <MoveList moves={moves} kinds={moveKinds} />
         </details>
       </aside>
     </section>
