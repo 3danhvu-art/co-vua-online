@@ -136,4 +136,21 @@ describe('moveFacts', () => {
     const f = moveFacts(opening.fen(), 'a2a3', ev(0, [line(0, 'z9z9')]), ev(0), false);
     expect(f.better).toBeNull();
   });
+  it('a promotion in the best line is not a captured queen', () => {
+    // Trắng đi Vua thay vì phong cấp; đường tốt nhất phong Hậu, Đen không mất quân nào.
+    const fen = '7k/P7/8/8/8/8/8/6K1 w - - 0 1';
+    const before = ev(900, [line(900, 'a7a8q', 'h8h7')]);
+    const after = ev(0, [line(0, 'h8g7')]);
+    const f = moveFacts(fen, 'g1f1', before, after, false);
+    expect(f.missedGain).toBeNull();
+    expect(f.better?.reason).toBeNull();
+  });
+  it('an opponent promotion in the line does not hide a real loss', () => {
+    // Đen phong Hậu rồi ăn Mã trắng: Trắng mất Mã thật.
+    const fen = '7k/8/8/8/8/8/p7/1N4K1 w - - 0 1';
+    const before = ev(0, [line(0, 'g1f2')]);
+    const after = ev(-900, [line(900, 'a2b1q', 'f2e3')]);
+    const f = moveFacts(fen, 'g1h2', before, after, false);
+    expect(f.lost?.piece).toBe('n');
+  });
 });

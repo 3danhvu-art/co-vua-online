@@ -37,22 +37,17 @@ const winFor = (score: Score, mover: Color): number => winChance(toWhite(score, 
 const TYPES: PieceSymbol[] = ['q', 'r', 'b', 'n', 'p'];
 const board = (fen: string) => fen.split(' ')[0];
 
-const counts = (chess: Chess): Record<Color, Record<PieceSymbol, number>> => {
-  const zero = () => ({ p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 });
-  const out = { w: zero(), b: zero() };
-  for (const row of chess.board()) for (const cell of row) if (cell) out[cell.color][cell.type]++;
-  return out;
-};
+type Captured = { color: Color; type: PieceSymbol };
 
 /**
- * Quân giá trị nhất mà `side` mất ròng từ `start` đến `end`: đổi ngang cùng loại
- * (vd. đổi Hậu) bị triệt tiêu. null nếu không mất ròng quân nào.
+ * Quân giá trị nhất mà `side` mất ròng trong danh sách quân bị ăn: đổi ngang cùng loại
+ * (vd. đổi Hậu) bị triệt tiêu. Chỉ đếm quân bị ăn thật, nên phong cấp không bị coi là
+ * ăn Hậu. null nếu không mất ròng quân nào.
  */
-const netLoss = (start: Chess, end: Chess, side: Color): PieceSymbol | null => {
+const netLoss = (captured: readonly Captured[], side: Color): PieceSymbol | null => {
+  const lost = (color: Color, t: PieceSymbol) => captured.filter((c) => c.color === color && c.type === t).length;
   const other: Color = side === 'w' ? 'b' : 'w';
-  const a = counts(start);
-  const z = counts(end);
-  return TYPES.find((t) => a[side][t] - z[side][t] - (a[other][t] - z[other][t]) > 0) ?? null;
+  return TYPES.find((t) => lost(side, t) - lost(other, t) > 0) ?? null;
 };
 
 /**
@@ -135,10 +130,13 @@ export function moveFacts(
   const bestLine = before.lines[0] ?? null;
   const bestPlay = bestLine ? playLine(fenBefore, bestLine.moves) : null;
   const bBest = bestPlay ? balance(bestPlay.chess, mover) : b0;
-  const bestWins = bestPlay ? netLoss(baseBoard, bestPlay.chess, opp) : null;
+  // Quân bị ăn kể từ thế gốc: nước ăn quân trước đó của đối thủ (nếu có), rồi từng đường.
+  const prevLost: Captured[] = prevCapture?.captured ? [{ color: mover, type: prevCapture.captured }] : [];
+  const moveLost: Captured[] = move.captured ? [{ color: opp, type: move.captured }] : [];
+  const bestWins = bestPlay ? netLoss([...prevLost, ...bestPlay.captured], opp) : null;
 
   let lost: Facts['lost'] = null;
-  const lostPiece = b0 - b1 >= 2 && b1 <= bBest - 2 ? netLoss(baseBoard, afterPlay.chess, mover) : null;
+  const lostPiece = b0 - b1 >= 2 && b1 <= bBest - 2 ? netLoss([...prevLost, ...moveLost, ...afterPlay.captured], mover) : null;
   if (lostPiece) {
     // Chạy lại đường để biết ô quân bị ăn.
     const replay = new Chess(fenAfter);
