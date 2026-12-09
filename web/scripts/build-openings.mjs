@@ -13,7 +13,7 @@ const book = {};
 for (const letter of ['a', 'b', 'c', 'd', 'e']) {
   const res = await fetch(`${BASE}${letter}.tsv`);
   if (!res.ok) throw new Error(`${letter}.tsv: ${res.status}`);
-  const [header, ...rows] = (await res.text()).split('\n').filter((line) => line.trim());
+  const [header, ...rows] = (await res.text()).split(/\r?\n/).filter((line) => line.trim());
   const cols = header.split('\t');
   const [ecoAt, nameAt, pgnAt] = ['eco', 'name', 'pgn'].map((name) => cols.indexOf(name));
   for (const row of rows) {

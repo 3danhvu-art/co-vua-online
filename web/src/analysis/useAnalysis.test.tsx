@@ -96,7 +96,7 @@ describe('useAnalysis', () => {
     expect(spy).toHaveBeenCalledTimes(3);
   });
 
-  it('máy trả nước không hợp lệ thì nước đó không có nhận xét, không văng lỗi', async () => {
+  it('máy trả nước không hợp lệ thì không văng lỗi', async () => {
     const moves = ['e4', 'e5'];
     const analyse = vi.fn<Engine['analyse']>(async () => ({
       score: { cp: 0 }, best: 'z9z9', lines: [{ score: { cp: 0 }, moves: ['z9z9'] }],
@@ -105,6 +105,16 @@ describe('useAnalysis', () => {
       useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => new Map() }));
     await waitFor(() => expect(result.current.progress.done).toBe(3));
     expect(result.current.failed).toBe(false);
-    expect(result.current.reviewed.length).toBe(2);
+    expect(result.current.reviewed).toHaveLength(2);
+  });
+
+  it('tính nhận xét một nước bị lỗi thì nước đó không có nhận xét, nước khác vẫn có', async () => {
+    vi.mocked(facts.moveFacts).mockImplementationOnce(() => { throw new Error('boom'); });
+    const moves = ['e4', 'e5'];
+    const { result } = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(flat), order: 'fromStart', loadBook: async () => new Map() }));
+    await waitFor(() => expect(result.current.progress.done).toBe(3));
+    await waitFor(() => expect(result.current.reviewed[1]).toBeDefined());
+    expect(result.current.reviewed[0]).toBeUndefined();
   });
 });
