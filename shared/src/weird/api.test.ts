@@ -26,6 +26,20 @@ describe('API cho giao diện', () => {
     expect(weirdTargets(hidden, 'a1').some((t) => t.to === 'a8')).toBe(true);
   });
 
+  it('nước bị luật thật cấm vẫn hiện như bình thường trong góc nhìn (không lộ Boom)', () => {
+    const fen = '7k/8/8/3p4/K1N1P2r/8/8/8 w - - 0 1';
+    const hidden = setup(fen, { d5: ['boom'] });
+    const plain = setup(fen);
+    const key = (m: { from: number; to: number }) => `${nameOf(m.from)}${nameOf(m.to)}`;
+    expect(viewMoves(hidden).map(key)).toContain('e4d5');
+    expect(legalMoves(hidden).map(key)).not.toContain('e4d5');
+    expect(weirdTargets(hidden, 'e4')).toContainEqual({ to: 'd5', ability: false });
+    expect(weirdTargets(hidden, 'e4')).toEqual(weirdTargets(plain, 'e4'));
+    expect(weirdOptions(hidden, 'e4', 'd5')).toEqual(['normal']);
+    expect(weirdOptions(hidden, 'e4', 'd5')).toEqual(weirdOptions(plain, 'e4', 'd5'));
+    expect(playWeird(hidden, { from: 'e4', to: 'd5' })).toBe('forbidden');
+  });
+
   it('Tốt phong cấp: cần chọn quân, chỉ một kiểu nước', () => {
     const state = setup('7k/P7/8/8/8/8/8/4K3 w - - 0 1');
     expect(weirdNeedsPromotion(state, 'a7', 'a8')).toBe(true);
