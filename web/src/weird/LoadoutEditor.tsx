@@ -17,6 +17,12 @@ function homeSquares(side: Color): { square: string; type: string }[] {
   ];
 }
 
+/** Tên ability của một bộ, xếp theo ABILITY_CODES nên không lộ ability nằm ở quân nào. */
+export function abilityNames(loadout: Loadout): string[] {
+  const used = new Set(Object.values(loadout).flat());
+  return ABILITY_CODES.filter((c) => used.has(c)).map((c) => ABILITY_INFO[c].name);
+}
+
 type Props = {
   side: Color;
   value: Loadout;

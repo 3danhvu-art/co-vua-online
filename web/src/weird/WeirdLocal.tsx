@@ -7,7 +7,7 @@ import { ABILITY, type PieceCode } from '../ui/game-data';
 import type { LogEntry } from '../ui/match';
 import { WeirdTable } from '../ui/weird-play';
 import { describe } from './events';
-import LoadoutEditor from './LoadoutEditor';
+import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeirdBoard, { pieceSrc } from './WeirdBoard';
 
 type Saved = { v: 2; white: Loadout; black: Loadout; moves: MoveInput[] };
@@ -69,7 +69,7 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void 
   const isWhite = phase === 'w';
   const value = isWhite ? white : black;
   const invalid = loadoutErrors(isWhite ? 'w' : 'b', value).length > 0;
-  const names = Object.values(white).flat().map((c) => ABILITY[c].name);
+  const names = abilityNames(white);
   return (
     <div className="wc wcw wcw-setup">
       <h2 className="wcw-title">Chuẩn bị ván Weird</h2>

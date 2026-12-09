@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PRESETS, presetFor } from 'shared';
+import { ABILITY_INFO, PRESETS, presetFor } from 'shared';
 import { describe as describeEvent, pieceName } from './events';
 import WeirdLocal from './WeirdLocal';
 
@@ -35,6 +35,7 @@ describe('WeirdLocal', () => {
     expect((screen.getByRole('button', { name: 'Xong, che lại' }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: /^Tốt e2/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Bash Push' }));
+    expect(screen.getByText('Đã lắp 7/8')).toBeTruthy(); // thiếu 1 nên không được bấm Xong
     expect((screen.getByRole('button', { name: 'Xong, che lại' }) as HTMLButtonElement).disabled).toBe(true);
     preset('Cân bằng');
     ready('Xong, che lại');
@@ -56,7 +57,7 @@ describe('WeirdLocal', () => {
     preset('Cân bằng');
     ready('Xong, che lại');
     expect(screen.getByText('Chuyền máy cho Đen')).toBeTruthy();
-    for (const name of ['Shield', 'Break', 'Jump', 'Pawn Boom', 'Zombie', 'Force Castle', 'Quick Feet', 'Bash Push']) {
+    for (const name of Object.values(presetFor('w', PRESETS[0])).flat().map((c) => ABILITY_INFO[c].name)) {
       expect(screen.queryByText(new RegExp(name))).toBeNull();
     }
     expect(screen.queryByRole('gridcell')).toBeNull();
