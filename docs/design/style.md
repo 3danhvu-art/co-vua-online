@@ -1,123 +1,90 @@
 # WeirdChess Art Style Guide
 
-Owner: AI 3 (Art). Status: **palette A "Antique Gold" approved by the project owner**. Pixel size is **proposed, not yet confirmed** (see "Open decisions").
-Machine-readable palette: [`docs/design/art/palette.json`](art/palette.json). Everything here is reproducible with `docs/design/art/tools/`.
+Owner: AI 3 (Art). Status: **final, approved by the project owner on 2026-12-09.**
+This replaces the earlier "Antique Gold" guide. Machine-readable values: [`art/palette.json`](art/palette.json).
+Generator: `node docs/design/art/tools/gen-final.mjs`, check: `node docs/design/art/tools/verify.mjs`, preview: `docs/design/art/preview.html`.
 
 ## 1. Look and feel
 
-Classic, readable chess (Staunton silhouettes) drawn as high-detail pixel art in the spirit of King God Castle: thick dark outline, 5-tone shading, small bright highlights. The game is **black/grey first**; one gold accent makes things pop.
+Chunky, rounded, friendly chess pieces with a thick dark outline, in a **light pixel** finish: drawn at 40x40 so pixels only show on curves. The piece shapes follow the owner's template:
 
-**Colour budget: 60 / 30 / 10**
+| Piece | Shape |
+|---|---|
+| King | round body split by a vertical seam (like the letter Φ), big cross on top |
+| Queen | cup crown with five round balls |
+| Rook | slightly tapered tower, three merlons |
+| Bishop | teardrop with a diagonal slot |
+| Knight | solid horse head facing left, ear and eye |
+| Pawn | round head, collar, bell body |
 
-| Share | Role | Colours |
-|---|---|---|
-| 60% | Near-black greys: page background, panels, dark squares, frame, black pieces | `#101115` `#1a1c21` `#2f323a` `#1c1e25` |
-| 30% | Light greys: light squares, white pieces, text, bevels | `#838995` `#c4c8d2` `#e4e6ec` `#979cab` |
-| 10% | Antique gold accent: trim, selection, buttons, gems, card borders | `#c98f1f` `#f0be3a` |
+All pieces share one short base. Heights differ (pawn lowest, king tallest).
 
-Rule: gold must stay about 10% of any screen. If everything is gold, nothing is.
+Sides: **ivory** white pieces and **dark grey** black pieces. The two differ strongly in lightness, so they read apart without relying on hue.
 
-## 2. Palette (final)
+## 2. Themes
 
-### Greys
-
-| Token | Hex | Use |
-|---|---|---|
-| `bg` | `#101115` | page / app background |
-| `panel` | `#1a1c21` | panels, sheets |
-| `panel-raised` | `#2d3039` | card body, buttons (resting) |
-| `line` | `#3a3d48` | borders, dividers |
-| `square-dark` | `#2f323a` | dark board square (base, see texture) |
-| `square-light` | `#838995` | light board square (base) |
-| `text` | `#e4e6ec` | main text |
-| `text-dim` | `#979cab` | secondary text |
-| `outline-w` | `#1b1d23` | outline of white pieces |
-| `outline-b` | `#040506` | outline of black pieces |
-
-### Piece ramps (index 0 = deepest shadow, 4 = highlight)
-
-| Ramp | 0 | 1 | 2 | 3 | 4 |
+| Theme | Use | Background | Light square | Dark square | Frame |
 |---|---|---|---|---|---|
-| White body | `#666b78` | `#979cab` | `#c4c8d2` | `#e4e6ec` | `#fbfbfd` |
-| Black body | `#0c0d10` | `#16171c` | `#24262e` | `#383b46` | `#5b606f` |
-| Gold | `#4a2f08` | `#8a5a10` | `#c98f1f` | `#f0be3a` | `#fff0a8` |
+| **Day** (option in settings) | `board/day/` | cream `#f3e9d6` | `#b9d68f` | `#84b664` | warm wood |
+| **Night** (default) | `board/` | near-black brown `#17120f` | `#8a8692` | `#5b5865` | dark wood, brass edge |
 
-### UI tokens (suggested for AI 1)
+Pieces, cards and icons are the same in both themes.
 
-`--accent: #c98f1f` · `--accent-hi: #f0be3a` · `--accent-lo: #8a5a10` · `--on-accent: #1b1d23`.
-AI 1 may add semantic colours (error, success, check warning) but they must be small and must not be gold.
+## 3. Palette
 
-### Reserved hues (important for AI 2)
+Outline for every illustration: `#3a2a1c` (ink brown). Pieces use their own outline: white `#35302a`, black `#141518`.
 
-Gold (hue about 40-45 degrees) belongs to the UI and selection. Weather effects use their own hues so they never read as UI:
+Every material has three tones, highlight / base / shadow:
 
-| Effect | Hue family | Hint (AI 2 decides exact values) |
+| Material | H | B | S | Used for |
+|---|---|---|---|---|
+| Ivory (white pieces) | `#fffdf6` | `#f0e6cc` | `#d2c3a0` | white pieces, skull, pawns in card art |
+| Dark grey (black pieces) | `#7a7e88` | `#4a4d55` | `#34363c` | black pieces |
+| Honey (accent) | `#ffe9a6` | `#f2c14e` | `#c8902a` | arrows, rims, studs, halos, highlights in UI |
+| Wood | `#c99a66` | `#9a6a3e` | `#6e4627` | frame, card back, hourglass caps, boot |
+| Ice | `#f2fbff` | `#a9daf2` | `#6fb4d8` | Freeze, Fur, Blizzard |
+| Lava | `#ffd27a` | `#ff8a2a` | `#e0521a` | Boots flame |
+| Stone | `#eee6d6` | `#cfc3ae` | `#a89a82` | Block wall |
+| Cloud | `#ffffff` | `#eef2f6` | `#c8d2dc` | snow, cloud, fur trim |
+
+Card colours (illustration window): teleport `#cfeccf`, shield `#ffe7a3`, freeze `#d3ebf7`, revive `#f9d8c4`. Card body `#fbf3e1`, plates `#f3e3c3`.
+
+**Reserved for weather VFX (AI 2):** ice = blue, lava = orange, portal = violet. Honey is the UI accent; keep weather effects away from it. No art uses violet, so portal stays unique.
+
+## 4. Sizes (native pixels)
+
+| Asset | Size | Notes |
 |---|---|---|
-| Ice (`ice`) | cyan / ice-white | around `#7fe3ff`, `#d9f6ff` |
-| Lava (`lava`) | red-orange, keep **redder than gold** (hue <= 25 degrees) | around `#ff4a1c`, `#ff8a2a`, dark crust `#2a0d08` |
-| Portal (`portal`) | violet / magenta | around `#a24bff`, `#e0a6ff` |
+| Square `light`, `dark` | 40 x 40 | flat colour, opaque |
+| Piece | 40 x 40 | same canvas as a square; 3px margin; 2px outline |
+| Frame | 360 x 360 | 20px border, transparent 320 x 320 hole at (20,20); desktop only |
+| Phone board | 320 x 320 | no frame |
+| Card | 48 x 64 | art window (7,8)-(40,41); title plate (7,46)-(40,52); text plate (7,56)-(40,59); plates are empty |
+| Icon | 24 x 24 | 1px outline |
 
-## 3. Pixel grid and sizes (native pixels)
+Scale only by whole numbers with `image-rendering: pixelated`: 1x on phones (square 40px), 2x on desktop (square 80px). Alpha is always 0 or 255. No drop shadows are baked in; if the UI wants one under pieces, add it in CSS (for example `filter: drop-shadow(2px 2px 0 rgba(0,0,0,.18))`).
 
-All art is drawn at native size and **only ever scaled by whole numbers** (`image-rendering: pixelated`). No anti-aliasing, no semi-transparent pixels (alpha is 0 or 255), no rotation or sub-pixel offsets.
+## 5. Light and outline
 
-| Asset | Native size | Notes |
-|---|---|---|
-| Board square (`light`, `dark`) | 40 x 40 | 1px bevel (light top/left, dark bottom/right) + sparse noise |
-| Piece (`wp`...`bk`) | 40 x 40 | same canvas as a square; art sits inside x 8-31, y 2-35; base sits at y 31-35 |
-| Frame (`frame`) | 360 x 360 | 20px border, **transparent 320 x 320 hole at (20,20)** |
-| Board total | 360 x 360 | = 20 + 8 x 40 + 20, fits a 360px phone at 1x |
-| Card (`<code>`, `back`) | 48 x 64 | see section 6 |
-| Icon (ability, skill) | 24 x 24 | 1px outline, drawn centred |
+- Light from the left: a highlight band at 14-36% of each row's width, shadow on the right 22% and on bottom edges.
+- Outline: 2px on pieces and large card shapes, 1px on icons and small details. Detail lines (king seam, rook and queen bands, knight eye) are drawn in the outline colour.
+- Shapes are geometry (circles, rounded rectangles, polygons) rasterised at pixel centres, so the same definitions can be re-rendered at another size if ever needed.
 
-Scaling: **1x** on 360px phones (square = 40px), **2x** on desktop (square = 80px, board 720px), 3x if the viewport allows. Never use 1.5x or fit-to-width scaling on art; pick the largest whole factor that fits and centre it.
+## 6. Icons
 
-## 4. Light, outline, shading
+`range` four honey arrows out of a square · `block` stone wall · `slow` hourglass with honey sand · `drag` ivory skull · `fur` ice-blue coat with white fur · `boots` wooden boot with a lava flame · `blizzard` cloud over ice flakes.
 
-- **Light direction:** top-left. Left edges and top edges catch light, right and bottom edges fall into shadow.
-- **Outline:** 1px, around the whole silhouette. White pieces use `outline-w`, black pieces `outline-b`. Never pure black on white pieces.
-- **Shading:** 5 tones per material (ramps above). Rows are shaded left (highlight) to right (deep) like a turned object; the top edge of each part gets a +1 tone rim, the bottom edge where it meets another part gets a contact shadow. Detail stays as flat tone steps, **no dithering on pieces** (dither only in card backgrounds).
-- **Black pieces** need the highlight rim so they stay readable on `square-dark`; keep it.
-- **Gold** is used for trim only: base band, crown band, cross, gems, knight mane, card borders. Same gold on both sides.
-
-## 5. Piece readability rules
-
-- Recognisable at **40px** (1x phone) on both square colours. Check every new piece at 40px before accepting it.
-- Silhouettes are fixed (Staunton): king has a cross, queen a five-point crown with gems, rook crenellations, bishop a mitre with a slit, knight faces **left**, pawn a round head.
-- **Sides differ by more than colour:** white base has a centre bead (gem), black base has two horns at the ends. Do not remove these cues.
-- Ability / buff markers (later) are drawn as small overlays by UI/VFX, **not** baked into piece PNGs, so the 12 piece PNGs stay stable.
-
-## 6. Cards (48 x 64)
-
-Fixed layout so UI can overlay text:
-
-| Region | Rect (x0,y0)-(x1,y1) inclusive | Content |
-|---|---|---|
-| Whole card | (0,0)-(47,63) | cut 1px corners, 1px outline |
-| Art window | (7,8)-(40,41) | 34 x 34 illustration on a dark vertical gradient |
-| Title plate | (7,46)-(40,52) | **empty**, UI draws the name |
-| Text plate | (7,56)-(40,59) | **empty**, UI draws text / cost |
-
-Gold inner border and gold corner studs on every card. Text is never baked into PNGs (translation, font, accessibility). Illustrations may use their own hues (ice cyan for Freeze, etc.), but the frame stays grey + gold. `back.png` uses a diamond lattice with a nested gold diamond.
-
-## 7. Icons (24 x 24)
-
-Ability icons (`range block slow drag`) and board skill icons (`fur boots blizzard`): 1px dark outline, 4 tones, light from top-left, readable at 24px on `panel` (`#1a1c21`). Colour: grey body + gold for the key part; effect-themed skills (fur, boots, blizzard) may tint the key part with the matching weather hue.
-
-## 8. Deliverables and paths
+## 7. Deliverables
 
 ```
-web/public/art/pieces/<wp wn wb wr wq wk bp bn bb br bq bk>.png   (40x40)
-web/public/art/board/light.png dark.png                            (40x40)
-web/public/art/board/frame.png                                     (360x360, hole)
-web/public/art/cards/<teleport shield freeze revive>.png back.png  (48x64)
-web/public/art/icons/<range block slow drag>.png <fur boots blizzard>.png (24x24)
+web/public/art/pieces/<wp wn wb wr wq wk bp bn bb br bq bk>.png   40x40
+web/public/art/board/light.png dark.png frame.png                  night theme (default)
+web/public/art/board/day/light.png dark.png frame.png              day theme (option in settings)
+web/public/art/cards/<teleport shield freeze revive back>.png      48x64
+web/public/art/icons/<range block slow drag fur boots blizzard>.png 24x24
 ```
 
-Suggested CSS for whoever integrates: `img.pixel { image-rendering: pixelated; width: calc(var(--px) * 40px); }` where `--px` is a whole number.
+## 8. Open decisions
 
-## 9. Open decisions
-
-1. **Pixel size** (40x40 squares) is my assumption; the owner has not confirmed it. Changing it after the full set is drawn means redrawing everything. Confirm before bulk drawing.
-2. **Pixel font** for UI text is not chosen (AI 1). It must support Vietnamese diacritics and be freely licensed; verify both before adopting one.
-3. Colour of the "king in check" and error states (AI 1), outside the 60/30/10 budget but small.
+1. Pixel font for UI text (AI 1): free licence, Vietnamese diacritics.
+2. Check / error colours (AI 1).

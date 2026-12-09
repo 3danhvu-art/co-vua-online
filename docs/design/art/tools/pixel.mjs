@@ -138,6 +138,28 @@ export class Sprite {
         if (inside) this.px(id, x, y);
       }
   }
+  // Bresenham line with a square brush of `th` pixels
+  line(id, x0, y0, x1, y1, th = 1) {
+    const dx = Math.abs(x1 - x0);
+    const dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1;
+    const sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      this.rect(id, x0, y0, x0 + th - 1, y0 + th - 1);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+  ring(id, cx, cy, r, th = 1) {
+    for (let y = 0; y < this.h; y++)
+      for (let x = 0; x < this.w; x++) {
+        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+        if (d <= r && d > r - th) this.px(id, x, y);
+      }
+  }
   at(x, y) {
     return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.g[y * this.w + x];
   }
@@ -167,7 +189,7 @@ export class Sprite {
           out.set(x, y, pal.cut);
           continue;
         }
-        const ramp = kind === 'body' ? pal.body : kind === 'trim' ? pal.trim : pal.gem;
+        const ramp = pal[kind] || pal.body;
         const [x0, x1] = ext.get(id + ':' + y);
         const wd = x1 - x0 + 1;
         const u = (x - x0 + 0.5) / wd;
@@ -188,7 +210,7 @@ export class Sprite {
         out.set(x, y, ramp[t]);
       }
     // outer outline (4-neighbour), drawn on empty pixels only
-    for (let y = 0; y < h; y++)
+    if (pal.outline) for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         if (this.at(x, y)) continue;
         if (this.at(x - 1, y) || this.at(x + 1, y) || this.at(x, y - 1) || this.at(x, y + 1)) out.set(x, y, pal.outline);
