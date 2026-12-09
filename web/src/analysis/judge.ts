@@ -45,21 +45,6 @@ export function finalEval(moves: readonly string[]): Eval | null {
   return { score, best: null, lines: [] };
 }
 
-type Judgeable = Pick<Eval, 'score' | 'best'>;
-
-export function judgeMove(before: Judgeable, after: Judgeable, mover: Color, played: string) {
-  const change = winChance(before.score) - winChance(after.score);
-  const drop = played === before.best ? 0 : Math.max(0, mover === 'w' ? change : -change);
-  const kind: MoveKind =
-    played === before.best ? 'best'
-    : drop < 2 ? 'excellent'
-    : drop < 5 ? 'good'
-    : drop < 10 ? 'inaccuracy'
-    : drop < 20 ? 'mistake'
-    : 'blunder';
-  return { kind, drop };
-}
-
 /** Độ chính xác trung bình từ phần xác suất thắng bị mất ở mỗi nước. */
 export function accuracy(drops: readonly number[]): number | null {
   if (!drops.length) return null;

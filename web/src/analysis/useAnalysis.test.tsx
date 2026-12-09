@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+import { renderHook, waitFor } from '@testing-library/react';
+import { Chess } from 'chess.js';
+import { describe, expect, it, vi } from 'vitest';
+import type { Engine } from '../bot/engine';
+import { type Book, bookKey } from './openings';
+import { useAnalysis } from './useAnalysis';
+
+const fake = (analyse: Engine['analyse']): Engine => ({
+  analyse,
+  bestMove: async () => ({ from: 'a2', to: 'a3' }),
+  stop() {},
+  close() {},
+});
+const flat = vi.fn<Engine['analyse']>(async () => ({
+  score: { cp: 0 }, best: 'a2a3', lines: [{ score: { cp: 0 }, moves: ['a2a3'] }],
+}));
+const bookOf = (...sans: string[]): Book => {
+  const chess = new Chess();
+  const book: Book = new Map();
+  for (const san of sans) {
+    chess.move(san);
+    book.set(bookKey(chess.fen()), { eco: 'C20', name: `Sau ${san}` });
+  }
+  return book;
+};
+
+describe('useAnalysis', () => {
+  it('fromStart hỏi máy từ thế 0, mỗi lần depth 12 và 2 đường', async () => {
+    const analyse = vi.fn<Engine['analyse']>(flat);
+    const moves = ['e4', 'e5', 'Nf3'];
+    const { result } = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => new Map() }));
+    await waitFor(() => expect(result.current.progress).toEqual({ done: 4, total: 4 }));
+    expect(analyse.mock.calls.map(([played]) => played.length)).toEqual([0, 1, 2, 3]);
+    expect(analyse.mock.calls.every(([, depth, pv]) => depth === 12 && pv === 2)).toBe(true);
+  });
+
+  it('nước đầu có trong sách thì là book', async () => {
+    const moves = ['e4', 'e5'];
+    const { result } = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(flat), order: 'fromStart', loadBook: async () => bookOf('e4') }));
+    await waitFor(() => expect(result.current.reviewed[0]?.kind).toBe('book'));
+    expect(result.current.opening?.name).toBe('Sau e4');
+    expect(result.current.reviewed[0]?.main).toContain('Sau e4');
+    expect(result.current.reviewed[1]?.kind).not.toBe('book');
+  });
+
+  it('không tải được sách thì không có book và không báo lỗi máy', async () => {
+    const moves = ['e4', 'e5'];
+    const { result } = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(flat), loadBook: async () => { throw new Error('404'); } }));
+    await waitFor(() => expect(result.current.reviewed[0]).toBeDefined());
+    expect(result.current.reviewed.some((r) => r?.kind === 'book')).toBe(false);
+    expect(result.current.failed).toBe(false);
+    expect(result.current.opening).toBeNull();
+  });
+
+  it('chiếu hết được giải thích', async () => {
+    const moves = 'f3 e5 g4 Qh4#'.split(' ');
+    const analyse = vi.fn<Engine['analyse']>(async (played) => ({
+      score: played.length === 3 ? { mate: 1 } : { cp: 0 }, best: 'd8h4', lines: [],
+    }));
+    const { result } = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(analyse), loadBook: async () => new Map() }));
+    await waitFor(() => expect(result.current.reviewed[3]).toBeDefined());
+    expect(result.current.reviewed[3]?.main).toBe('Chiếu hết!');
+  });
+
+  it('đường đi có phong cấp thì betterLine là SAN', async () => {
+    const moves = 'h4 g5 hxg5 h6 gxh6 Nc6 h7 Na5 a3'.split(' ');
+    const analyse = vi.fn<Engine['analyse']>(async (played) =>
+      played.length === 8
+        ? { score: { cp: 900 }, best: 'h7g8q', lines: [{ score: { cp: 900 }, moves: ['h7g8q'] }, { score: { cp: 100 }, moves: ['a2a3'] }] }
+        : { score: { cp: 0 }, best: null, lines: [] });
+    const { result } = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => new Map() }));
+    await waitFor(() => expect(result.current.reviewed[8]).toBeDefined());
+    expect(result.current.reviewed[8]?.betterLan).toBe('h7g8q');
+    expect(result.current.reviewed[8]?.betterLine[0]).toBe('hxg8=Q');
+  });
+});

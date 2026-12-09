@@ -2,20 +2,21 @@ import { useState } from 'react';
 import GameBoard from '../GameBoard';
 import type { Engine } from '../bot/engine';
 import { accuracy } from './judge';
+import type { Book } from './openings';
 import { Chart, EngineError, EvalBar, Verdict } from './parts';
 import { useAnalysis } from './useAnalysis';
 
-type Props = { moves: string[]; orientation: 'white' | 'black'; createEngine?: () => Engine };
+type Props = { moves: string[]; orientation: 'white' | 'black'; createEngine?: () => Engine; loadBook?: () => Promise<Book> };
 
 /** Xem lại một ván đã chơi, kèm đánh giá. Không dùng cho ván online đang đấu. */
-export default function Review({ moves, orientation, createEngine }: Props) {
+export default function Review({ moves, orientation, createEngine, loadBook }: Props) {
   const [step, setStep] = useState(moves.length);
-  const { evals, judged, failed, retry } = useAnalysis(moves, true, createEngine);
+  const { evals, reviewed, failed, retry } = useAnalysis(moves, true, { createEngine, loadBook, order: 'fromStart' });
   const go = (next: number) => setStep(Math.min(moves.length, Math.max(0, next)));
   const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : 'Bắt đầu';
 
   const summary = (parity: number) => {
-    const mine = judged.filter((_, i) => i % 2 === parity);
+    const mine = reviewed.filter((_, i) => i % 2 === parity);
     if (!mine.length || mine.some((j) => !j)) return '…';
     return `${accuracy(mine.map((j) => j!.drop))}%`;
   };
@@ -41,7 +42,7 @@ export default function Review({ moves, orientation, createEngine }: Props) {
         <button aria-label="Nước sau" disabled={step === moves.length} onClick={() => go(step + 1)}>▶</button>
         <button aria-label="Đến cuối" disabled={step === moves.length} onClick={() => go(moves.length)}>⏭</button>
       </div>
-      <Verdict san={moves[step - 1]} judged={judged[step - 1]} />
+      <Verdict san={moves[step - 1]} reviewed={reviewed[step - 1]} />
       <Chart evals={evals} step={step} onStep={go} />
       <p>Độ chính xác: Trắng <strong>{summary(0)}</strong> · Đen <strong>{summary(1)}</strong></p>
     </div>

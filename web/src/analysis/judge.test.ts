@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accuracy, finalEval, judgeMove, scoreLabel, toWhite, winChance } from './judge';
+import { accuracy, finalEval, scoreLabel, toWhite, winChance } from './judge';
 
 describe('winChance', () => {
   it('cân bằng là 50, chiếu hết là 0 hoặc 100', () => {
@@ -22,22 +22,6 @@ describe('finalEval', () => {
     expect(finalEval('f3 e5 g4 Qh4#'.split(' '))).toEqual({ score: { mate: -1 }, best: null, lines: [] });
     expect(finalEval('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'.split(' '))).toEqual({ score: { cp: 0 }, best: null, lines: [] });
     expect(finalEval([])).toBeNull();
-  });
-});
-
-describe('judgeMove', () => {
-  const even = { score: { cp: 0 }, best: 'e2e4' };
-  it('đúng nước máy chọn', () => {
-    expect(judgeMove(even, { score: { cp: -500 }, best: null }, 'w', 'e2e4').kind).toBe('best');
-  });
-  it('phân loại theo lợi thế bị mất của người đi', () => {
-    expect(judgeMove(even, { score: { cp: -10 }, best: null }, 'w', 'a2a3').kind).toBe('excellent');
-    expect(judgeMove(even, { score: { cp: -80 }, best: null }, 'w', 'a2a3').kind).toBe('inaccuracy');
-    expect(judgeMove(even, { score: { cp: -400 }, best: null }, 'w', 'a2a3').kind).toBe('blunder');
-  });
-  it('với đen, điểm của trắng tăng là mất', () => {
-    expect(judgeMove(even, { score: { cp: 400 }, best: null }, 'b', 'a7a6').kind).toBe('blunder');
-    expect(judgeMove(even, { score: { cp: -400 }, best: null }, 'b', 'a7a6').drop).toBe(0);
   });
 });
 

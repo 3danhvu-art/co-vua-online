@@ -71,7 +71,7 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
   const status = getStatus(moves);
   const [showEval, setShowEval] = useState(false);
   const [reviewing, setReviewing] = useState(false);
-  const analysis = useAnalysis(moves, showEval && !reviewing, createEngine);
+  const analysis = useAnalysis(moves, showEval && !reviewing, { createEngine });
   const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !status.over && status.turn !== you;
 
@@ -175,7 +175,7 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
             <input type="checkbox" checked={showEval} onChange={(e) => setShowEval(e.target.checked)} /> Hiện đánh giá
           </label>
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
-          {showEval && undoTo >= 0 && <Verdict san={moves[undoTo]} judged={analysis.judged[undoTo]} />}
+          {showEval && undoTo >= 0 && <Verdict san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} />}
           {status.over && <button onClick={() => setReviewing(true)}>Phân tích ván</button>}
           <MoveList moves={moves} />
           <p className="credit">

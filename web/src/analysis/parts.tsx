@@ -1,6 +1,6 @@
 import type { Eval } from './judge';
 import { KINDS, scoreLabel, winChance } from './judge';
-import type { Judged } from './useAnalysis';
+import type { Reviewed } from './useAnalysis';
 import './analysis.css';
 
 export function EvalBar({ value, orientation }: { value: Eval | undefined; orientation: 'white' | 'black' }) {
@@ -15,14 +15,15 @@ export function EvalBar({ value, orientation }: { value: Eval | undefined; orien
   );
 }
 
-export function Verdict({ san, judged }: { san: string | undefined; judged: Judged | undefined }) {
+export function Verdict({ san, reviewed }: { san: string | undefined; reviewed: Reviewed | undefined }) {
   if (!san) return <p className="verdict">Đầu ván</p>;
-  if (!judged) return <p className="verdict">{san}: đang phân tích…</p>;
-  const { label, mark } = KINDS[judged.kind];
+  if (!reviewed) return <p className="verdict">{san}: đang phân tích…</p>;
+  const { label, mark } = KINDS[reviewed.kind];
   return (
-    <p className={`verdict ${judged.kind}`}>
+    <p className={`verdict ${reviewed.kind}`}>
       <strong>{san}{mark}</strong> {label}
-      {judged.better && judged.kind !== 'excellent' && <> · Tốt hơn: <strong>{judged.better}</strong></>}
+      <br />{reviewed.main}
+      {reviewed.better && <><br />{reviewed.better}</>}
     </p>
   );
 }
