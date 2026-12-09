@@ -42,7 +42,7 @@ const attackerValues = (chess: Chess, square: Square, color: Color): number[] =>
  */
 export const seeLoss = (chess: Chess, square: Square): number => {
   const target = chess.get(square);
-  if (!target) return 0;
+  if (!target || target.type === 'k') return 0;
   const opp: Color = target.color === 'w' ? 'b' : 'w';
   const sides: Record<Color, number[]> = {
     w: attackerValues(chess, square, 'w'),
@@ -57,7 +57,7 @@ export const seeLoss = (chess: Chess, square: Square): number => {
     const other: Color = side === 'w' ? 'b' : 'w';
     return Math.max(0, onSquare - gain(other, mover, next));
   };
-  return gain(opp, target.type === 'k' ? KING_RISK : VALUE[target.type], { w: 0, b: 0 });
+  return gain(opp, VALUE[target.type], { w: 0, b: 0 });
 };
 
 const tryMove = (chess: Chess, uci: string) => {
@@ -89,6 +89,11 @@ export const playLine = (
     if (i >= max && !lastCapture) break;
     const m = tryMove(chess, uci[i]);
     if (!m) break;
+    // Quá `max` chỉ giữ nước nếu chính nó cũng là ăn quân.
+    if (i >= max && m.captured === undefined) {
+      chess.undo();
+      break;
+    }
     san.push(m.san);
     lastCapture = m.captured !== undefined;
     if (m.captured) captured.push({ color: m.color === 'w' ? 'b' : 'w', type: m.captured });

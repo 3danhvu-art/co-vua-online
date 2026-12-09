@@ -22,6 +22,10 @@ describe('seeLoss', () => {
     expect(seeLoss(c, 'a1')).toBe(0);
     expect(seeLoss(c, 'e4')).toBe(0);
   });
+  it('ô có Vua trả 0', () => {
+    const c = new Chess('4k3/8/8/8/8/8/4q3/4K3 w - - 0 1');
+    expect(seeLoss(c, 'e1')).toBe(0);
+  });
   it('quân bị tấn công mà không được bảo vệ mất cả giá trị', () => {
     const c = new Chess('4k3/8/3p4/4N3/8/8/8/4K3 b - - 0 1');
     expect(seeLoss(c, 'e5')).toBe(3);
@@ -38,6 +42,15 @@ describe('playLine', () => {
     const r = playLine(fen, ['f3e5', 'd8g5', 'e5f7', 'g5g2']);
     expect(r.san[0]).toBe('Nxe5');
     expect(r.captured[0]).toEqual({ color: 'b', type: 'p' });
+  });
+  it('ăn quân ở nửa nước cuối thì kéo dài khi nước tiếp theo vẫn là ăn quân', () => {
+    const r = playLine(fen, ['f3e5', 'd4c2', 'e1e2'], 1);
+    expect(r.san).toEqual(['Nxe5', 'Nxc2+']);
+  });
+  it('ăn quân ở nửa nước cuối nhưng nước tiếp theo yên lặng thì dừng ở max', () => {
+    const r = playLine(fen, ['f3e5', 'd8g5'], 1);
+    expect(r.san).toEqual(['Nxe5']);
+    expect(r.chess.get('d8')?.type).toBe('q');
   });
   it('dừng êm khi gặp nước không hợp lệ', () => {
     const r = playLine(fen, ['f3e5', 'a1a8']);
