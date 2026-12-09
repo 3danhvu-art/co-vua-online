@@ -15,9 +15,11 @@ type Props = {
   enabled: boolean;
   /** Chỉ được gọi với nước hợp lệ; next là danh sách nước đi sau đó. */
   onMove: (next: string[], from: string, to: string, promotion?: Promotion) => void;
+  /** Mũi tên gợi ý, dùng khi phân tích. */
+  arrows?: { startSquare: string; endSquare: string; color: string }[];
 };
 
-export default function GameBoard({ moves, orientation, enabled, onMove }: Props) {
+export default function GameBoard({ moves, orientation, enabled, onMove, arrows }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
 
@@ -60,6 +62,7 @@ export default function GameBoard({ moves, orientation, enabled, onMove }: Props
           position: replay(moves).fen(),
           boardOrientation: orientation,
           squareStyles,
+          arrows: arrows ?? [],
           onSquareClick,
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             targetSquare !== null && attempt(sourceSquare, targetSquare),

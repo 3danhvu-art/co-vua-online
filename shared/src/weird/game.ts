@@ -1,0 +1,124 @@
+import type { Color, Promotion, Status } from '../rules';
+import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
+import { applyMove, attacks, inCheck, legalMoves as generate, type WeirdEvent, type WeirdMove } from './moves';
+
+// Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
+const cache = new WeakMap<WeirdState, WeirdMove[]>();
+export function legalMoves(state: WeirdState): WeirdMove[] {
+  let moves = cache.get(state);
+  if (!moves) cache.set(state, (moves = generate(state)));
+  return moves;
+}
+
+export type MoveInput = { from: string; to: string; promotion?: Promotion };
+/** Bộ trang bị của một bên: ô xuất phát của quân → ability. */
+export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
+
+/** Khoá thế cờ để xét lặp lại; chỉ tính ô qua đường khi có tốt ăn được. */
+function positionKey(state: Omit<WeirdState, 'seen'>): string {
+  const { board, turn, castling, ep } = state;
+  const cells = board.map((p) => (p ? `${p.color}${p.type}${p.abilities.join('')}${p.blockUsed ? '!' : ''}${p.slowed || ''}` : '.'));
+  const epLive =
+    ep !== null && board.some((p, i) => p?.color === turn && p.type === 'p' && attacks(board, i).includes(ep));
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-'].join(' ');
+}
+
+function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
+  return { ...state, seen: [...seen, positionKey(state)] };
+}
+
+export function newWeirdGame(loadouts: Partial<Record<Color, Loadout>> = {}): WeirdState {
+  const abilities = (id: string) => {
+    const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
+    return loadouts[color]?.[id] ?? [];
+  };
+  return withSeen({
+    board: initialBoard(abilities),
+    turn: 'w',
+    castling: { wk: true, wq: true, bk: true, bq: true },
+    ep: null,
+    halfmove: 0,
+    fullmove: 1,
+  });
+}
+
+export const weirdFromFen = (fen: string): WeirdState => withSeen(boardFromFen(fen));
+
+export const weirdInCheck = (state: WeirdState) => inCheck(state.board, state.turn);
+
+function insufficient({ board }: WeirdState): boolean {
+  const pieces = board.flatMap((p, i) => (p && p.type !== 'k' ? [{ ...p, square: i }] : []));
+  if (board.some((p) => p?.abilities.includes('range'))) return false;
+  if (pieces.length === 0) return true;
+  if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b')) return true;
+  const shade = (i: number) => (fileOf(i) + rankOf(i)) % 2;
+  return pieces.every((p) => p.type === 'b') && new Set(pieces.map((p) => shade(p.square))).size === 1;
+}
+
+export function weirdStatus(state: WeirdState): Status {
+  const check = weirdInCheck(state);
+  if (legalMoves(state).length === 0) {
+    return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
+  }
+  const draw = (reason: 'insufficient' | 'threefold' | 'fifty'): Status => ({ over: true, winner: null, reason });
+  if (insufficient(state)) return draw('insufficient');
+  const key = state.seen[state.seen.length - 1];
+  if (state.seen.filter((k) => k === key).length >= 3) return draw('threefold');
+  if (state.halfmove >= 100) return draw('fifty');
+  return { over: false, turn: state.turn, check };
+}
+
+function matches(move: WeirdMove, input: MoveInput): boolean {
+  return nameOf(move.from) === input.from && nameOf(move.to) === input.to;
+}
+
+export function weirdTargets(state: WeirdState, from: string): string[] {
+  if (weirdStatus(state).over) return [];
+  return [...new Set(legalMoves(state).filter((m) => nameOf(m.from) === from).map((m) => nameOf(m.to)))];
+}
+
+export function weirdNeedsPromotion(state: WeirdState, from: string, to: string): boolean {
+  return legalMoves(state).some((m) => matches(m, { from, to }) && m.promotion);
+}
+
+const LETTER = { p: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' } as const;
+
+function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], after: WeirdState): string {
+  const piece = before.board[move.from]!;
+  const blocked = events.some((e) => e.type === 'block');
+  const capture = blocked || events.some((e) => e.type === 'capture');
+  const base =
+    move.kind === 'castle'
+      ? move.to > move.from ? 'O-O' : 'O-O-O'
+      : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
+  if (blocked) return `${base} (bị chặn)`;
+  const status = weirdStatus(after);
+  return base + (status.over && status.reason === 'checkmate' ? '#' : weirdInCheck(after) ? '+' : '');
+}
+
+export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
+
+/** Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp. */
+export function playWeird(state: WeirdState, input: MoveInput): Played | null {
+  if (weirdStatus(state).over) return null;
+  const move = legalMoves(state).find((m) => matches(m, input) && (!m.promotion || m.promotion === input.promotion));
+  if (!move) return null;
+  const applied = applyMove(state, move, weirdInCheck(state));
+  const next = withSeen(applied.state, state.seen);
+  return { state: next, events: applied.events, notation: notation(state, move, applied.events, next) };
+}
+
+/** Dựng lại ván từ bộ trang bị và danh sách nước đi; ném lỗi nếu có nước sai. */
+export function replayWeird(loadouts: Partial<Record<Color, Loadout>>, moves: readonly MoveInput[]) {
+  let state = newWeirdGame(loadouts);
+  const played: Played[] = [];
+  for (const input of moves) {
+    const result = playWeird(state, input);
+    if (!result) throw new Error(`Nước sai: ${input.from}-${input.to}`);
+    played.push(result);
+    state = result.state;
+  }
+  return { state, played };
+}
+
+export { parseSquare };

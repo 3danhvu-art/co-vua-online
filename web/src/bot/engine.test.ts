@@ -63,3 +63,27 @@ describe('createEngine', () => {
     await expect(answer).rejects.toThrow('Không tải được máy cờ');
   });
 });
+
+describe('analyse', () => {
+  it('lấy điểm ở dòng cuối cùng và nước tốt nhất', async () => {
+    const { worker, sent } = fakeWorker();
+    const answer = createEngine(worker).analyse(['e2e4'], 12);
+    worker.say('uciok');
+    await tick();
+    expect(sent.slice(-3)).toEqual(['setoption name Skill Level value 20', 'position startpos moves e2e4', 'go depth 12']);
+    worker.say('info depth 1 score cp 5 nodes 1');
+    worker.say('info depth 12 score cp -31 nodes 9');
+    worker.say('info depth 12 score cp -99 lowerbound nodes 9');
+    worker.say('bestmove e7e5');
+    expect(await answer).toEqual({ score: { cp: -31 }, best: 'e7e5' });
+  });
+  it('đọc điểm chiếu hết', async () => {
+    const { worker } = fakeWorker();
+    const answer = createEngine(worker).analyse([], 12);
+    worker.say('uciok');
+    await tick();
+    worker.say('info depth 9 score mate -2 nodes 9');
+    worker.say('bestmove a2a3');
+    expect((await answer).score).toEqual({ mate: -2 });
+  });
+});

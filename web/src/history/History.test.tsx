@@ -5,6 +5,9 @@ import { type GameRow, toPastGame } from './games';
 import History from './History';
 
 vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
+vi.mock('../bot/engine', () => ({
+  loadStockfish: () => ({ analyse: async () => ({ score: { cp: 0 }, best: null }), stop() {}, close() {} }),
+}));
 afterEach(cleanup);
 
 const row: GameRow = {
