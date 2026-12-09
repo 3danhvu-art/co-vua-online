@@ -18,7 +18,7 @@ function fakeEngine() {
   const asks: ((move: EngineMove) => void)[] = [];
   const engine: Engine = {
     bestMove: () => new Promise((done) => asks.push(done)),
-    analyse: async () => ({ score: { cp: 0 }, best: null }),
+    analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
     stop: vi.fn(),
     close: vi.fn(),
   };
@@ -75,7 +75,7 @@ describe('BotGame', () => {
         if (++calls === 1) throw new Error('404');
         return { from: 'e7', to: 'e5' };
       },
-      analyse: async () => ({ score: { cp: 0 }, best: null }),
+      analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
       stop() {},
       close() {},
     };

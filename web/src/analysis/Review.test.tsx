@@ -21,6 +21,7 @@ describe('Review', () => {
     const analyse = vi.fn<Engine['analyse']>(async (played) => ({
       score: played.length === 3 ? { mate: 1 } : { cp: 0 },
       best: 'e2e4',
+      lines: [],
     }));
     render(<Review moves={MATE} orientation="white" createEngine={() => engine(analyse)} />);
     await waitFor(() => expect(analyse).toHaveBeenCalledTimes(4));
@@ -31,12 +32,12 @@ describe('Review', () => {
     expect(screen.getByText('Sai lầm nghiêm trọng', { exact: false })).toBeTruthy();
   });
   it('ván không có nước nào', async () => {
-    render(<Review moves={[]} orientation="white" createEngine={() => engine(async () => ({ score: { cp: 20 }, best: null }))} />);
+    render(<Review moves={[]} orientation="white" createEngine={() => engine(async () => ({ score: { cp: 20 }, best: null, lines: [] }))} />);
     await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('+0.2'));
     expect(screen.getByText('Đầu ván')).toBeTruthy();
   });
   it('máy lỗi thì cho thử lại', async () => {
-    const analyse = vi.fn<Engine['analyse']>().mockRejectedValueOnce(new Error('x')).mockResolvedValue({ score: { cp: 0 }, best: null });
+    const analyse = vi.fn<Engine['analyse']>().mockRejectedValueOnce(new Error('x')).mockResolvedValue({ score: { cp: 0 }, best: null, lines: [] });
     render(<Review moves={['e4']} orientation="white" createEngine={() => engine(analyse)} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
     await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('0.0'));

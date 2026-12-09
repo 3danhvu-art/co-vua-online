@@ -20,7 +20,10 @@ export type EngineMove = { from: string; to: string; promotion?: Promotion };
 
 /** Điểm theo phía đang đến lượt: cp = 1/100 tốt, mate = số nước đến chiếu hết. */
 export type Score = { cp: number } | { mate: number };
-export type Analysis = { score: Score; best: string | null };
+/** Một đường đi máy tính ra: điểm theo phía đến lượt và các nước UCI. */
+export type Line = { score: Score; moves: string[] };
+/** `score`/`best` lấy từ đường 1; `lines` có 0-2 phần tử theo thứ tự multipv. */
+export type Analysis = { score: Score; best: string | null; lines: Line[] };
 
 export type UciWorker = {
   onmessage: ((event: { data: unknown }) => void) | null;
@@ -31,7 +34,7 @@ export type UciWorker = {
 
 export type Engine = {
   bestMove(uciMoves: readonly string[], level: LevelSettings): Promise<EngineMove>;
-  analyse(uciMoves: readonly string[], depth: number): Promise<Analysis>;
+  analyse(uciMoves: readonly string[], depth: number, multipv?: number): Promise<Analysis>;
   stop(): void;
   close(): void;
 };
@@ -66,6 +69,7 @@ export function createEngine(worker: UciWorker): Engine {
       const answer = queue.then(async () => {
         const reply = waitFor('bestmove');
         worker.postMessage(`setoption name Skill Level value ${level.skill}`);
+        worker.postMessage('setoption name MultiPV value 1');
         worker.postMessage(position(uciMoves));
         worker.postMessage(level.go);
         const move = (await reply).split(' ')[1];
@@ -78,18 +82,27 @@ export function createEngine(worker: UciWorker): Engine {
       queue = answer;
       return answer;
     },
-    analyse(uciMoves, depth) {
+    analyse(uciMoves, depth, multipv = 1) {
       const answer = queue.then(async (): Promise<Analysis> => {
-        let score: Score = { cp: 0 };
+        const found: Line[] = [];
+        let top: Score = { cp: 0 };
         const reply = waitFor('bestmove', (line) => {
-          const found = /score (cp|mate) (-?\d+)(?!\d| (lower|upper)bound)/.exec(line);
-          if (found) score = found[1] === 'cp' ? { cp: Number(found[2]) } : { mate: Number(found[2]) };
+          // Bỏ dòng chưa chắc (lowerbound/upperbound).
+          if (/ (lower|upper)bound/.test(line)) return;
+          const parsed = /score (cp|mate) (-?\d+)/.exec(line);
+          if (!parsed) return;
+          const index = Number(/ multipv (\d+)/.exec(line)?.[1] ?? 1) - 1;
+          const score: Score = parsed[1] === 'cp' ? { cp: Number(parsed[2]) } : { mate: Number(parsed[2]) };
+          if (index === 0) top = score;
+          const pv = / pv (.+)$/.exec(line);
+          if (pv) found[index] = { score, moves: pv[1].trim().split(/\s+/) };
         });
         worker.postMessage('setoption name Skill Level value 20');
+        worker.postMessage(`setoption name MultiPV value ${multipv}`);
         worker.postMessage(position(uciMoves));
         worker.postMessage(`go depth ${depth}`);
         const best = (await reply).split(' ')[1];
-        return { score, best: best === '(none)' ? null : best };
+        return { score: top, best: best === '(none)' ? null : best, lines: found.filter(Boolean) };
       });
       queue = answer;
       return answer;
