@@ -1,5 +1,5 @@
 import type { Color, Promotion } from '../rules';
-import { moduleOf } from './abilities';
+import { MODULES } from './abilities';
 import {
   type AbilityCode,
   type Castling,
@@ -174,10 +174,10 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
       if (piece.type === 'k') out.push(...castlingMoves(state, from));
     }
     // Nước nhờ ability: bỏ nước trùng đích với nước thường (R3), riêng bash luôn giữ.
-    for (const code of piece.abilities) {
-      if (!live(piece, code)) continue;
-      for (const m of moduleOf(code)?.moves?.(state, from) ?? []) {
-        const same = (o: WeirdMove) => o.from === m.from && o.to === m.to;
+    for (const module of MODULES) {
+      if (!live(piece, module.code)) continue;
+      for (const m of module.moves?.(state, from) ?? []) {
+        const same = (o: WeirdMove) => o.from === m.from && o.to === m.to && o.kind !== 'bash';
         if (m.kind !== 'bash' && out.some(same)) continue;
         out.push(...withPromotion(m, piece));
       }
@@ -190,6 +190,7 @@ export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; r
 
 /** Thực hiện một nước đã biết là đúng luật đi của quân. */
 export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): Applied {
+  // _effects được nối vào chuỗi xử lý ăn ở Task 3.
   const board = [...state.board];
   const { turn } = state;
   const piece = board[move.from]!;
@@ -217,7 +218,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): 
     // Bash Push: đẩy lùi theo hướng bước, không phải ăn.
     const back = step(move.to, fileOf(move.to) - fileOf(move.from), rankOf(move.to) - rankOf(move.from));
     board[back] = { ...target!, moved: true };
-    clearCorner(move.to);
+    // Không cần clearCorner: quân ở góc không thể bị đẩy vào trong bàn.
     events.unshift({ type: 'push', piece: piece.id, target: target!.id, from: nameOf(move.to), to: nameOf(back) });
   } else if (target) {
     board[targetSquare] = null;

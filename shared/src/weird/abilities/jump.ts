@@ -1,4 +1,5 @@
 import { step } from '../board';
+import type { WeirdMove } from '../moves';
 import type { AbilityModule } from './types';
 
 const ORTHO = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -11,7 +12,7 @@ export const jump: AbilityModule = {
     const { board } = state;
     const piece = board[from]!;
     const dirs = piece.type === 'r' ? ORTHO : piece.type === 'b' ? DIAG : piece.type === 'q' ? [...ORTHO, ...DIAG] : [];
-    const out: { from: number; to: number; kind: 'jump' }[] = [];
+    const out: WeirdMove[] = [];
     for (const [df, dr] of dirs) {
       let t = step(from, df, dr);
       while (t >= 0 && !board[t]) t = step(t, df, dr);

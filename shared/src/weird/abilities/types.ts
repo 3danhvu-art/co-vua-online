@@ -1,5 +1,4 @@
-import type { Castling, Piece, WeirdState } from '../board';
-import type { AbilityCode } from '../board';
+import type { AbilityCode, Castling, Piece, WeirdState } from '../board';
 import type { WeirdEvent, WeirdMove } from '../moves';
 import type { Color } from '../../rules';
 

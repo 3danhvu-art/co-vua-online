@@ -20,7 +20,7 @@ describe('Jump', () => {
   });
   it('không nhảy qua 2 quân, không nhảy qua Vua, không ăn Vua', () => {
     expect(kind(setup('4k3/8/8/8/3P4/3P4/8/3RK3 w - - 0 1', { d1: ['jump'] }), 'd1', 'jump')).toEqual([]);
-    expect(kind(setup('4k3/8/8/8/8/3k4/8/3RK3 w - - 0 1', { d1: ['jump'] }), 'd1', 'jump')).toEqual([]);
+    expect(kind(setup('7k/8/8/8/8/3K4/8/3R4 w - - 0 1', { d1: ['jump'] }), 'd1', 'jump')).toEqual([]);
     expect(kind(setup('8/8/8/3k4/8/8/3P4/3RK3 w - - 0 1', { d1: ['jump'] }), 'd1', 'jump')).toEqual(['d3', 'd4']);
   });
   it('Mã mang Jump không có nước jump', () => {
@@ -86,6 +86,16 @@ describe('Bash Push', () => {
     const dests = legalMoves(r.state).filter((m) => nameOf(m.from) === 'g7').map((m) => nameOf(m.to));
     expect(dests).toContain('g6');
     expect(dests).not.toContain('g5');
+  });
+});
+
+describe('R3 thứ tự biến thể', () => {
+  it('bash không chặn quick cùng đích; không via thì quick', () => {
+    const s = setup('4k3/8/8/4n3/4P3/8/8/4K3 w - - 0 1', { e4: ['bash', 'quick'] });
+    const kinds = legalMoves(s).filter((m) => nameOf(m.from) === 'e4' && nameOf(m.to) === 'e5').map((m) => m.kind);
+    expect(kinds).toEqual(['quick', 'bash']);
+    expect(playWeird(s, { from: 'e4', to: 'e5' })!.events.some((e) => e.type === 'capture')).toBe(true);
+    expect(playWeird(s, { from: 'e4', to: 'e5', via: 'bash' })!.events.some((e) => e.type === 'push')).toBe(true);
   });
 });
 

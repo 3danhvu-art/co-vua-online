@@ -1,4 +1,5 @@
 import { step } from '../board';
+import type { WeirdMove } from '../moves';
 import type { AbilityModule } from './types';
 
 /** Bước lên 1 trong 3 ô phía trước; ô có quân địch (không phải Vua) thì đẩy lùi nếu ô sau trống. */
@@ -8,7 +9,7 @@ export const bash: AbilityModule = {
     const { board } = state;
     const piece = board[from]!;
     const dr = piece.color === 'w' ? 1 : -1;
-    const out: { from: number; to: number; kind: 'bash' }[] = [];
+    const out: WeirdMove[] = [];
     for (const df of [0, -1, 1]) {
       const t = step(from, df, dr);
       if (t < 0) continue;
