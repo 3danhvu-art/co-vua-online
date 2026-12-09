@@ -1,0 +1,207 @@
+/* Pixel board. --sq is always 40px x a whole number (sprites are 40x40). */
+.wcb-frame {
+  --sq: 80px;
+  --px: calc(var(--sq) / 40);
+  width: max-content;
+}
+.wcb {
+  display: grid;
+  grid-template-columns: repeat(8, var(--sq));
+  grid-template-rows: repeat(8, var(--sq));
+  border: 3px solid var(--edge);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.wcb-sq {
+  position: relative;
+  width: var(--sq);
+  height: var(--sq);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--sq-light);
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.wcb-sq.d { background: var(--sq-dark); }
+.wcb-sq.last.l { background: var(--last-light); }
+.wcb-sq.last.d { background: var(--last-dark); }
+.wcb-sq.sel { background: var(--sq-sel); }
+.wcb-sq:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 3; }
+
+/* Piece */
+.wcb-piece { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.wcb-piece img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.wcb-sq.lifted-away .wcb-piece img { opacity: 0.3; }
+
+/* Selected: lifted 6px, pixel shadow underneath, 2-step bob */
+.wcb-sq.sel .wcb-piece::before {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: calc(var(--px) * 3);
+  height: calc(var(--px) * 3);
+  background: rgba(0, 0, 0, 0.35);
+}
+.wcb-sq.sel .wcb-piece img { transform: translateY(-6px); animation: wcb-bob 0.6s steps(2, jump-none) infinite; }
+@keyframes wcb-bob { 50% { transform: translateY(calc(-6px - var(--px))); } }
+
+/* Reachable: small square dot. Capturable: 4px ring. */
+.wcb-sq.tgt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(var(--px) * 8);
+  height: calc(var(--px) * 8);
+  background: var(--dot);
+  border: calc(var(--px)) solid var(--dot-edge);
+  box-shadow: var(--dot-glow);
+  z-index: 2;
+}
+.wcb-sq.cap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px var(--capture-style) var(--capture);
+  z-index: 2;
+}
+
+/* Square effects: overlay colour that flickers in 2 steps */
+.wcb-fx { position: absolute; inset: 0; z-index: 0; animation: wcb-flicker 0.9s steps(2, jump-none) infinite; }
+.wcb-fx.lava {
+  background:
+    linear-gradient(135deg, transparent 46%, rgba(42, 13, 8, 0.6) 46% 54%, transparent 54%) 0 0 / 50% 50%,
+    var(--fire);
+}
+.wcb-fx.ice {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 calc(var(--px) * 2), transparent 0) calc(var(--px) * 6) calc(var(--px) * 6) / calc(var(--px) * 14) calc(var(--px) * 2) no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.55) 0 calc(var(--px) * 2), transparent 0) calc(var(--px) * 30) calc(var(--px) * 28) / calc(var(--px) * 4) calc(var(--px) * 8) no-repeat,
+    var(--ice);
+  z-index: 2;
+}
+.wcb-fx.portal { background: radial-gradient(closest-side, transparent 45%, var(--portal) 46% 70%, transparent 71%), var(--portal); }
+@keyframes wcb-flicker { 50% { opacity: 0.72; } }
+
+/* Coordinates, small, in corners */
+.wcb-rank, .wcb-file {
+  position: absolute;
+  z-index: 3;
+  font: 700 calc(var(--px) * 5 + 2px) / 1 var(--font-pixel);
+  color: var(--coord-l);
+  pointer-events: none;
+}
+.wcb-sq.d .wcb-rank, .wcb-sq.d .wcb-file { color: var(--coord-d); }
+.wcb-rank { top: calc(var(--px) * 1.5); left: calc(var(--px) * 1.5); }
+.wcb-file { bottom: calc(var(--px) * 1.5); right: calc(var(--px) * 1.5); }
+
+/* Drag ghost */
+.wcb-ghost { position: fixed; z-index: 50; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35)); }
+
+/* ---------- Juice ---------- */
+/* Slide from the origin square */
+.wcb-piece.slide { animation: wcb-slide 180ms steps(6, end) both; z-index: 4; }
+@keyframes wcb-slide { from { transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); } }
+
+/* Capture: one white frame, pixel burst, board shake 2-3px */
+.wcb-sq.hit .wcb-piece img { animation: wcb-flash 70ms steps(1, end) 180ms both; }
+@keyframes wcb-flash { 0% { filter: brightness(0) invert(1); } 100% { filter: none; } }
+.wcb-burst { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.wcb-burst i {
+  position: absolute;
+  left: calc(50% - var(--px) * 2);
+  top: calc(50% - var(--px) * 2);
+  width: calc(var(--px) * 4);
+  height: calc(var(--px) * 4);
+  background: #fff;
+  opacity: 0;
+  animation: wcb-burst 380ms steps(5, end) 180ms both;
+}
+.wcb-burst i:nth-child(3n) { background: var(--accent); }
+.wcb-burst i:nth-child(3n + 1) { background: var(--capture); }
+@keyframes wcb-burst {
+  0% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(var(--bx), var(--by)); }
+}
+.wcb.shake { animation: wcb-shake 180ms steps(4, end) 180ms; }
+@keyframes wcb-shake {
+  0% { transform: translate(3px, 0); }
+  25% { transform: translate(-2px, 2px); }
+  50% { transform: translate(2px, -2px); }
+  75% { transform: translate(-3px, 0); }
+  100% { transform: none; }
+}
+
+/* Check: 60 ms hit-stop after the slide, then the king trembles; red ring stays */
+.wcb-sq.check { box-shadow: inset 0 0 0 4px var(--danger); }
+.wcb-sq.check .wcb-piece img { animation: wcb-tremble 280ms steps(4, end) 240ms 2; }
+@keyframes wcb-tremble { 25% { transform: translateX(var(--px)); } 75% { transform: translateX(calc(var(--px) * -1)); } }
+
+/* Phone: 40px squares, board 320px, no wooden frame (approved 2026-12-09) */
+@media (max-width: 767px) {
+  .wcb-frame { --sq: 40px; }
+  .wcb { border-width: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wcb-sq.sel .wcb-piece img { transform: translateY(-6px); }
+}
+:root[data-shake='off'] .wcb.shake { animation: none; }
+:root[data-coords='off'] .wcb-rank, :root[data-coords='off'] .wcb-file { display: none; }
+
+/* ---------- Floating text over a square ---------- */
+.wcb-frame { position: relative; }
+.wcb-floats { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.wcb-float {
+  position: absolute;
+  left: calc((var(--col) + 0.5) * var(--sq));
+  top: calc(var(--row) * var(--sq));
+  translate: -50% 0;
+  white-space: nowrap;
+  font: 700 calc(var(--px) * 7 + 6px) / 1 var(--font-pixel);
+  color: #fff;
+  padding: 4px 8px 6px;
+  background: #1b1007;
+  box-shadow: 0 0 0 2px #fff, 0 4px 0 2px rgba(0, 0, 0, 0.4);
+  animation: wcb-float 1100ms steps(11, end) 200ms both;
+}
+.wcb-float.good { background: var(--energy-text); color: #04121c; }
+.wcb-float.bad { background: var(--danger); }
+.wcb-float.info { background: var(--accent); color: var(--accent-ink); }
+:root[data-theme='light'] .wcb-float.good { color: #fff; }
+@keyframes wcb-float {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  10% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+  20% { transform: translateY(-8px) scale(1); }
+  75% { opacity: 1; transform: translateY(-28px); }
+  100% { opacity: 0; transform: translateY(-40px); }
+}
+
+/* Hover: thin pixel frame on the square under a mouse pointer */
+@media (hover: hover) {
+  .wcb-sq::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .wcb-sq:hover::before { box-shadow: inset 0 0 0 calc(var(--px) * 2) rgba(255, 255, 255, 0.4); }
+  .wcb-sq.tgt:hover::after { transform: scale(1.5); }
+}
+
+/* Targets pop in one after another when a piece is picked up */
+.wcb-sq.tgt::after, .wcb-sq.cap::after { animation: wcb-pop 160ms steps(3, end) both; }
+@keyframes wcb-pop { from { transform: scale(0); } 66% { transform: scale(1.3); } }
+
+/* Corner tag (e.g. "−2" moves left while slowed): text on a chip, top right. */
+.wcb-tag {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  padding: 1px 4px;
+  font: 700 13px/1 var(--font-pixel);
+  background: var(--panel);
+  color: var(--energy-text, var(--energy));
+  border: 2px solid currentColor;
+  pointer-events: none;
+}
+@media (max-width: 767px) { .wcb-tag { top: 0; right: 0; padding: 0 2px; font-size: 9px; border-width: 1px; } }

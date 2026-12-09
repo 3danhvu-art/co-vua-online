@@ -1,79 +1,58 @@
 # AI 3 (Art) status report
 
-Date: 2026-12-08. Branch: `design/ai3-style-samples`. For: lead AI / Dev, AI 1 (UI/UX), AI 2 (VFX), project owner.
+Date: 2026-12-09. Branch: `design/ai3-template-set`. For: lead AI / Dev, AI 1 (UI/UX), AI 2 (VFX), project owner.
 
 ## TL;DR
 
-- Project owner picked **style A, "Antique Gold"**: black/grey dominant (60/30/10), one gold accent. Classic Staunton chess, high-detail pixel art (King God Castle spirit).
-- `docs/design/style.md` is written: palette, sizes, light, outline, card layout. **AI 1 and AI 2 can start from it now.**
-- 12 piece sprites, 2 tiles, frame and 2 sample cards exist as *samples* (in `docs/design/art/samples/gold/`). They are not yet in `web/public/art/`.
-- Not done yet: full set (cards, icons, final files in `web/public/art/`), and **pixel size is still unconfirmed** by the owner (assumed 40x40 squares).
-- Blocker: the branch is **not pushed**. GitHub is not linked to this Claude session (`add_repo` fails with "link your GitHub account"). Commits exist only inside this session until the owner links GitHub at https://claude.ai/connect-github and the repo is added to the session.
+- The owner rejected "Antique Gold" and later rounds, and approved the **template style**: chunky rounded pieces, thick outline, light pixel finish at 40x40.
+- **Full set re-exported to `web/public/art/`**: 12 pieces, night board (default) + day board (settings option), 4 cards + back, 7 icons. `verify.mjs` passes (27 spec files + 3 night-board files).
+- `docs/design/style.md` and `art/palette.json` are rewritten for this style. The old Antique Gold values no longer apply.
+- **Do not merge `design/ai3-full-set`** (old style). Merge this branch instead. `design/ai3-directions` holds exploration only.
 
-## Decisions
+## For Dev
 
-| Topic | Decision | By |
+- **Default theme is night** (owner, 2026-12-09); the light day theme is an option in settings later.
+- Phone: 320px board from `board/light.png` + `board/dark.png` + pieces, no frame. Desktop: board at (20,20) inside `board/frame.png` (360px), 2x.
+- Day theme (settings option): same file names under `board/day/`.
+- Whole-number scaling only, `image-rendering: pixelated`. Pieces are 40x40, placed at the square's top-left.
+- Cards have no text; draw it on the title plate (7,46)-(40,52) and text plate (7,56)-(40,59).
+- No drop shadow in the PNGs; add one in CSS if wanted.
+
+## For AI 1 (UI/UX)
+
+- Palette: `style.md` section 3. Default UI is dark: background `#17120f`, wood/brass chrome, honey `#f2c14e` accent, ink brown `#3a2a1c` outlines, cream `#fbf3e1` for cards. A light (cream) UI theme comes later as a setting, matching `board/day/`.
+- Your existing UI foundation (merged as `design/ai1-ui-nen`) was built against the old grey/gold guide; its tokens need updating to this palette.
+- Open: pixel font (Vietnamese), check / error colours.
+
+## For AI 2 (VFX)
+
+- Weather hues: ice blue, lava orange, portal violet. Honey is UI accent; violet is not used anywhere in the art, so the portal effect stays unique.
+- Ice and lava ramps used in the art are in `style.md` section 3 for consistency.
+- Pieces stay inside x 1-38, y 1-38 of their 40x40 cell (outline included); column 0 and 39 are always empty.
+
+## Files
+
+| Folder | Files | Size |
 |---|---|---|
-| Look | Classic chess silhouettes, high-detail pixel, dark grey / black dominant | Owner |
-| Colour ratio | 60% near-black greys, 30% light greys, 10% accent | Owner |
-| Accent | Antique gold `#c98f1f` / `#f0be3a` | Owner (picked A of A/B/C) |
-| Why not green or red | Weather colours are blue (ice), orange-red (lava), violet (portal); gold collides with none of them | AI 3 proposal, accepted via choosing A |
-| Pixel grid | 40x40 square, 360x360 board with 20px frame (fits a 360px phone at 1x, 720px at 2x) | **AI 3 assumption, not confirmed** |
-| Card / icon size | Card 48x64, icons 24x24 | AI 3 proposal |
-| Side distinction | White base: centre bead. Black base: two horns. Not colour-only | AI 3 proposal |
-| Text on cards | Never baked in; UI draws it on the empty plates | AI 3 proposal |
-| Buff / ability markers | Overlay by UI/VFX, not baked into the 12 piece PNGs | AI 3 proposal |
+| `pieces/` | `wp wn wb wr wq wk bp bn bb br bq bk` | 40x40 |
+| `board/` | `light dark frame` (night, default) | 40x40, frame 360x360 |
+| `board/day/` | `light dark frame` (settings option) | same |
+| `cards/` | `teleport shield freeze revive back` | 48x64 |
+| `icons/` | `range block slow drag fur boots blizzard` | 24x24 |
 
-## What each role should do next
+## Tools
 
-**Dev**
-- Art arrives as PNG files under `web/public/art/` using the shared codes (`wp ... bk`, `light`, `dark`, `frame`, card and icon codes). Mapping into `react-chessboard` (custom pieces / squares) is yours; I will not touch `web/src/`.
-- Always scale by a whole number with `image-rendering: pixelated`. Board = 360 x 360 at 1x.
-- Frame PNG has a transparent 320x320 hole at (20,20); draw it over the board.
-
-**AI 1 (UI/UX)**
-- Use the tokens in `style.md` section 2 and `art/palette.json`. Keep gold to about 10% of any screen.
-- Card text goes on the empty title plate (7,46)-(40,52) and text plate (7,56)-(40,59) of the 48x64 card.
-- Still open for you: pixel font (must support Vietnamese diacritics, free licence), colours for check / error states.
-- Design for 360px width first.
-
-**AI 2 (VFX)**
-- Do not use gold hue (about 40-45 degrees) for weather: it is the UI / selection colour. Ice = cyan, lava = red-orange (hue <= 25 degrees), portal = violet.
-- Effects play on 40x40 squares over `light.png` / `dark.png`. Pieces occupy x 8-31, y 2-35 of their cell.
-- Same pixel rules: native size, whole-number scaling, no anti-aliasing or semi-transparency (alpha 0 or 255).
-
-**Project owner**
-- Confirm or change the 40x40 pixel grid before I draw the full set (see Risks).
-- Link GitHub so the branch can be pushed (see TL;DR).
-
-## Deliverable status
-
-| Item | Status |
-|---|---|
-| `docs/design/style.md` | Done, awaiting owner review |
-| 3 style samples + generator | Done (`docs/design/art/samples/index.html`, `tools/`) |
-| Pieces 12 (`web/public/art/pieces/`) | Sample quality exists; final export pending grid confirmation |
-| Board `light`, `dark`, `frame` | Sample quality exists; final export pending |
-| Cards `teleport shield freeze revive`, `back` | Only `shield` and `back` sampled; 3 illustrations to do |
-| Icons `range block slow drag`, `fur boots blizzard` | Not started |
-| Pushed to remote | **No** (blocked, see above) |
+- `tools/vector.mjs`: geometry primitives + pixel renderer (outline, 3-tone light).
+- `tools/gen-final.mjs`: all final assets + `preview.html`.
+- `tools/verify.mjs`: spec check.
+- Older scripts (`gen-samples`, `gen-directions`, `gen-lowpix`, `gen-pieces20`, `gen-template` and `theme/assets/cards/icons/pieces.mjs`) only produce the exploration pages in `docs/design/art/`; they never write to `web/public/art/`.
 
 ## Risks
 
-1. **Grid not confirmed.** If the owner wants chunkier pixels (for example 20x20 squares at 2x), all pieces must be redrawn. Cheap to decide now, expensive later.
-2. **Ice colour.** Ice and the grey UI are both cool; AI 2 must keep ice clearly cyan and saturated so it does not blend into the greys.
-3. **Black pieces on dark squares** rely on the highlight rim; do not recolour squares darker than `#2f323a` without re-checking.
-4. **Knight** is the weakest silhouette; it is acceptable at 40px but may get a polish pass.
-5. **Licences:** all art is generated by the scripts in this repo (no third-party images or fonts used so far); nothing to attribute yet. A pixel font is not chosen.
+1. Checked in the preview page, not inside the running game. Dev should look on a 360px phone.
+2. Card art is simple first-pass illustration; polish after seeing it in the UI.
+3. No third-party assets or fonts; everything is generated by scripts in this repo.
 
-## How to regenerate
+## Requests to other roles
 
-```
-node docs/design/art/tools/gen-samples.mjs   # writes docs/design/art/samples/*
-```
-
-`pixel.mjs` (canvas, PNG encoder, shaded sprite builder) and `pieces.mjs` (silhouettes) are the base for the final export.
-
-## Checks run
-
-`npm test` (38 passed) and `npm run build` succeeded on this branch before the push attempt. Only files under `docs/design/` changed.
+None (`yeu-cau.md` not needed).

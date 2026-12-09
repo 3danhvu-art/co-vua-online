@@ -1,0 +1,415 @@
+diff --git a/web/src/weird/WeirdBoard.tsx b/web/src/weird/WeirdBoard.tsx
+index fd2c4aa..fd7edfc 100644
+--- a/web/src/weird/WeirdBoard.tsx
++++ b/web/src/weird/WeirdBoard.tsx
+@@ -1,23 +1,24 @@
+-import { type CSSProperties, useEffect, useState } from 'react';
+-import { Chessboard } from 'react-chessboard';
+-import { type MoveInput, parseSquare, type Promotion, weirdNeedsPromotion, type WeirdState, weirdTargets } from 'shared';
+-import PromotionPicker from '../PromotionPicker';
+-import { AbilityBadges } from '../ui/weird';
++import { useEffect, useState } from 'react';
++import { type MoveInput, type Promotion, weirdNeedsPromotion, type WeirdState, weirdTargets } from 'shared';
++import PixelBoard, { type MoveFx } from '../ui/board';
++import type { PieceCode } from '../ui/game-data';
++import { PromotionDialog, weirdBoardView } from '../ui/weird-play';
+ 
+-const SELECTED: CSSProperties = { backgroundColor: 'rgba(255, 213, 74, 0.65)' };
+-const TARGET: CSSProperties = {
+-  backgroundImage: 'radial-gradient(circle, rgba(0, 0, 0, 0.3) 22%, transparent 24%)',
+-};
++export const pieceSrc = (code: PieceCode) => `${import.meta.env.BASE_URL}art/pieces/${code}.png`;
+ 
+ type Props = {
+   state: WeirdState;
+   orientation: 'white' | 'black';
+   enabled: boolean;
++  lastMove?: { from: string; to: string } | null;
++  fx?: MoveFx | null;
+   onMove: (move: MoveInput) => void;
++  /** Square of the piece being inspected (selected), or null. */
++  onSelect?: (square: string | null) => void;
+ };
+ 
+-/** Bàn cờ Weird: luật lấy từ bộ luật dùng chung, có dấu ability trên từng quân. */
+-export default function WeirdBoard({ state, orientation, enabled, onMove }: Props) {
++/** Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board) có dấu ability trên từng quân. */
++export default function WeirdBoard({ state, orientation, enabled, lastMove = null, fx = null, onMove, onSelect }: Props) {
+   const [selected, setSelected] = useState<string | null>(null);
+   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
+ 
+@@ -25,8 +26,10 @@ export default function WeirdBoard({ state, orientation, enabled, onMove }: Prop
+     setSelected(null);
+     setPending(null);
+   }, [state, enabled]);
++  useEffect(() => onSelect?.(selected), [selected, onSelect]);
+ 
+   const targets = (square: string) => (enabled ? weirdTargets(state, square) : []);
++  const view = weirdBoardView(state.board);
+ 
+   function attempt(from: string, to: string, promotion?: Promotion): boolean {
+     setSelected(null);
+@@ -39,57 +42,44 @@ export default function WeirdBoard({ state, orientation, enabled, onMove }: Prop
+     return true;
+   }
+ 
+-  function onSquareClick({ square }: { square: string }) {
++  function onSquare(square: string) {
+     if (selected && targets(selected).includes(square)) attempt(selected, square);
+-    else setSelected(square !== selected && targets(square).length ? square : null);
+-  }
+-
+-  const squareStyles: Record<string, CSSProperties> = {};
+-  if (selected) {
+-    squareStyles[selected] = SELECTED;
+-    for (const square of targets(selected)) squareStyles[square] = TARGET;
++    else if (square === selected) setSelected(null);
++    // Any piece can be selected to read its abilities; only the side to move gets targets.
++    else setSelected(view.pieces[square] ? square : null);
+   }
+ 
+-  const position = Object.fromEntries(
+-    state.board.flatMap((p, i) => (p ? [[squareName(i), { pieceType: p.color + p.type.toUpperCase() }]] : [])),
+-  );
++  const reach = selected ? targets(selected) : [];
++  const side = orientation === 'white' ? 'w' : 'b';
+ 
+   return (
+-    <div className="board">
+-      <Chessboard
+-        options={{
+-          position,
+-          boardOrientation: orientation,
+-          squareStyles,
+-          onSquareClick,
+-          onPieceDrop: ({ sourceSquare, targetSquare }) => targetSquare !== null && attempt(sourceSquare, targetSquare),
+-          // Thay cách vẽ ô mặc định nên phải tự áp squareStyles.
+-          squareRenderer: ({ square, children }) => {
+-            const piece = state.board[parseSquare(square)!];
+-            const abilities = piece?.abilities.filter((a) => a !== 'block' || !piece.blockUsed) ?? [];
+-            return (
+-              <div style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}>
+-                {children}
+-                {piece && <AbilityBadges abilities={abilities} side={piece.color} />}
+-                {piece && piece.slowed > 0 && (
+-                  <span className="wd-slowed" title={`Bị Làm chậm thêm ${piece.slowed} lần đi`}>⏳{piece.slowed}</span>
+-                )}
+-              </div>
+-            );
+-          },
++    <>
++      <PixelBoard
++        pieces={view.pieces}
++        abilities={view.abilities}
++        tags={view.tags}
++        pieceSrc={pieceSrc}
++        orientation={side}
++        selected={selected}
++        targets={reach.filter((sq) => !view.pieces[sq])}
++        captures={reach.filter((sq) => view.pieces[sq])}
++        lastMove={lastMove}
++        fx={fx}
++        canDrag={(sq) => targets(sq).length > 0}
++        onSquare={onSquare}
++        onMove={(from, to) => attempt(from, to)}
++        label="Bàn cờ Weird"
++      />
++      <PromotionDialog
++        open={pending !== null}
++        side={state.turn}
++        pieceSrc={pieceSrc}
++        onPick={(piece) => {
++          if (pending) attempt(pending.from, pending.to, piece);
++          setPending(null);
+         }}
++        onCancel={() => setPending(null)}
+       />
+-      {pending && (
+-        <PromotionPicker
+-          onPick={(piece) => {
+-            attempt(pending.from, pending.to, piece);
+-            setPending(null);
+-          }}
+-          onCancel={() => setPending(null)}
+-        />
+-      )}
+-    </div>
++    </>
+   );
+ }
+-
+-const squareName = (i: number) => String.fromCharCode(97 + (i % 8)) + (Math.floor(i / 8) + 1);
+diff --git a/web/src/weird/WeirdLocal.test.tsx b/web/src/weird/WeirdLocal.test.tsx
+index b39883f..edce25d 100644
+--- a/web/src/weird/WeirdLocal.test.tsx
++++ b/web/src/weird/WeirdLocal.test.tsx
+@@ -1,29 +1,18 @@
+ // @vitest-environment jsdom
+-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+-import type { ReactNode } from 'react';
+-import type { ChessboardOptions } from 'react-chessboard';
+-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+ import { describe as describeEvent, pieceName } from './events';
+ import WeirdLocal from './WeirdLocal';
+ 
+-let board: ChessboardOptions;
+-vi.mock('react-chessboard', () => ({
+-  Chessboard: ({ options }: { options: ChessboardOptions }) => {
+-    board = options;
+-    return null;
+-  },
+-}));
+-
+ const KEY = 'co-vua:weird-chung-may';
+-const click = (square: string) => act(() => board.onSquareClick!({ square, piece: null }));
++const square = (sq: string) => screen.getByRole('gridcell', { name: new RegExp(`^${sq}\\b`) });
++const click = (sq: string) => fireEvent.click(square(sq));
+ const move = (from: string, to: string) => {
+   click(from);
+   click(to);
+ };
+ const text = () => screen.getByRole('status').textContent;
+ const start = () => fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+-const square = (sq: string) =>
+-  render(<>{board.squareRenderer!({ square: sq, piece: null, children: null as ReactNode })}</>).container;
+ 
+ beforeEach(() => localStorage.clear());
+ afterEach(cleanup);
+@@ -31,10 +20,12 @@ afterEach(cleanup);
+ describe('WeirdLocal', () => {
+   it('chọn bộ trang bị rồi bắt đầu ván', () => {
+     render(<WeirdLocal />);
+-    fireEvent.change(screen.getByLabelText('Đen'), { target: { value: 'defense' } });
++    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Đen' })).getByRole('radio', { name: /Phòng thủ/ }));
+     start();
+     expect(text()).toBe('Lượt Trắng');
+-    expect(screen.getByText(/Trắng: Cân bằng · Đen: Phòng thủ/)).toBeTruthy();
++    const sides = screen.getByRole('list', { name: 'Hai bên' }).textContent;
++    expect(sides).toContain('Trắng Cân bằng');
++    expect(sides).toContain('Đen Phòng thủ');
+     move('e2', 'e4');
+     expect(text()).toBe('Lượt Đen');
+     expect(JSON.parse(localStorage.getItem(KEY)!).moves).toEqual([{ from: 'e2', to: 'e4' }]);
+@@ -48,7 +39,8 @@ describe('WeirdLocal', () => {
+     move('d7', 'd5');
+     move('e4', 'd5');
+     expect(text()).toBe('Lượt Đen');
+-    expect(board.position).toMatchObject({ e4: { pieceType: 'wP' }, d5: { pieceType: 'bP' } });
++    expect(square('e4').getAttribute('aria-label')).toContain('Tốt trắng');
++    expect(square('d5').getAttribute('aria-label')).toContain('Tốt đen');
+     expect(screen.getByText(/Tốt d7 chặn đòn ăn của Tốt e2/)).toBeTruthy();
+     expect(square('d5').textContent).not.toContain('C');
+   });
+diff --git a/web/src/weird/WeirdLocal.tsx b/web/src/weird/WeirdLocal.tsx
+index 1f11be0..e08d557 100644
+--- a/web/src/weird/WeirdLocal.tsx
++++ b/web/src/weird/WeirdLocal.tsx
+@@ -3,11 +3,11 @@ import {
+   type Color, type Loadout, loadoutErrors, type MoveInput, PRESETS, presetFor, RANGE_TEXT, replayWeird, statusText,
+   weirdStatus,
+ } from 'shared';
+-import MoveList from '../MoveList';
+-import { ABILITY, EventLog, type LogEvent } from '../ui/weird';
+-import { describe, PIECE_NAME } from './events';
+-import WeirdBoard from './WeirdBoard';
+-import './weird-local.css';
++import type { PieceCode } from '../ui/game-data';
++import type { LogEntry } from '../ui/match';
++import { WeirdSetup, WeirdTable } from '../ui/weird-play';
++import { describe } from './events';
++import WeirdBoard, { pieceSrc } from './WeirdBoard';
+ 
+ type Saved = { white: string; black: string; moves: MoveInput[] };
+ const KEY = 'co-vua:weird-chung-may';
+@@ -56,93 +56,84 @@ function Setup({ onStart }: { onStart: (white: string, black: string) => void })
+     return [...loadoutErrors('w', loadouts.w), ...loadoutErrors('b', loadouts.b)];
+   }, [white, black]);
+ 
+-  const picker = (label: string, value: string, set: (id: string) => void) => (
+-    <label>
+-      {label}
+-      <select value={value} onChange={(e) => set(e.target.value)}>
+-        {PRESETS.map((p) => (
+-          <option key={p.id} value={p.id}>{p.name}</option>
+-        ))}
+-      </select>
+-    </label>
+-  );
+-
+-  return (
+-    <section className="home wd-setup">
+-      <h2>WeirdChess: chơi thử chung máy</h2>
+-      <p>Chọn bộ ability mẫu cho mỗi bên. Grimoire để tự lắp sẽ có sau.</p>
+-      {picker('Trắng', white, setWhite)}
+-      {picker('Đen', black, setBlack)}
+-      <Legend />
+-      {errors.map((e) => (
+-        <p key={e} role="alert">{e}</p>
+-      ))}
+-      <button disabled={errors.length > 0} onClick={() => onStart(white, black)}>Bắt đầu</button>
+-    </section>
+-  );
+-}
+-
+-function Legend() {
+   return (
+-    <ul className="wd-legend">
+-      {(['range', 'block', 'slow', 'drag'] as const).map((code) => (
+-        <li key={code}>
+-          <b>{ABILITY[code].mark}</b> {ABILITY[code].name}: {ABILITY[code].hint}
+-          {code === 'range' && (
+-            <ul>
+-              {(['p', 'n', 'b', 'r', 'q', 'k'] as const).map((t) => (
+-                <li key={t}>{PIECE_NAME[t]}: {RANGE_TEXT[t].toLowerCase()}</li>
+-              ))}
+-            </ul>
+-          )}
+-        </li>
+-      ))}
+-    </ul>
++    <WeirdSetup
++      presets={PRESETS}
++      white={white}
++      black={black}
++      onPick={(side, id) => (side === 'w' ? setWhite(id) : setBlack(id))}
++      errors={errors}
++      onStart={() => onStart(white, black)}
++      pieceSrc={pieceSrc}
++      rangeText={RANGE_TEXT}
++    />
+   );
+ }
+ 
+ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
+   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
++  const [inspect, setInspect] = useState<string | null>(null);
+   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);
+   const status = weirdStatus(state);
+-  const presetName = (id: string) => PRESETS.find((p) => p.id === id)?.name;
++  const presetName = (id: string) => PRESETS.find((p) => p.id === id)?.name ?? id;
++
++  const log: LogEntry[] = played.flatMap((p, i) =>
++    p.events.flatMap((event) => {
++      const line = describe(event);
++      return line ? [{ turn: Math.floor(i / 2) + 1, side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
++    }),
++  );
+ 
+-  const log: LogEvent[] = played
+-    .flatMap((p, i) =>
+-      p.events.flatMap((event) => {
+-        const line = describe(event);
+-        return line ? [{ turn: Math.floor(i / 2) + 1, ...line }] : [];
+-      }),
+-    )
+-    .reverse();
++  const last = saved.moves.at(-1);
++  const lastPlayed = played.at(-1);
++  const fx = last && lastPlayed
++    ? { id: saved.moves.length, from: last.from, to: last.to, capture: lastPlayed.events.some((e) => e.type === 'capture'), check: null }
++    : null;
++
++  const piece = inspect ? state.board[squareIndex(inspect)] : null;
+ 
+   return (
+-    <>
+-      <p className="status" role="status">{statusText(status)}</p>
+-      <div className="layout">
++    <WeirdTable
++      status={statusText(status)}
++      over={status.over}
++      check={!status.over && status.check}
++      turn={state.turn}
++      moveNumber={Math.floor(saved.moves.length / 2) + 1}
++      presets={{ w: presetName(saved.white), b: presetName(saved.black) }}
++      board={
+         <WeirdBoard
+           state={state}
+           orientation={orientation}
+           enabled={!status.over}
++          lastMove={last ?? null}
++          fx={fx}
+           onMove={(move) => onChange([...saved.moves, move])}
++          onSelect={setInspect}
+         />
+-        <aside>
+-          <p>Trắng: {presetName(saved.white)} · Đen: {presetName(saved.black)}</p>
+-          <div className="actions">
+-            <button disabled={!saved.moves.length} onClick={() => onChange(saved.moves.slice(0, -1))}>Đi lại</button>
+-            <button onClick={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}>
+-              Ván mới
+-            </button>
+-            <button onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>Xoay bàn</button>
+-          </div>
+-          <EventLog events={log} />
+-          <MoveList moves={played.map((p) => p.notation)} />
+-          <details>
+-            <summary>Ký hiệu ability</summary>
+-            <Legend />
+-          </details>
+-        </aside>
+-      </div>
+-    </>
++      }
++      piece={
++        piece && inspect
++          ? {
++            code: `${piece.color}${piece.type}` as PieceCode,
++            square: inspect,
++            abilities: piece.abilities.filter((a) => a !== 'block' || !piece.blockUsed),
++            status: [
++              ...(piece.blockUsed && piece.abilities.includes('block') ? ['Đã dùng Chặn.'] : []),
++              ...(piece.slowed > 0 ? [`Bị Làm chậm thêm ${piece.slowed} lần đi.`] : []),
++            ],
++          }
++          : null
++      }
++      pieceSrc={pieceSrc}
++      log={log}
++      moves={played.map((p) => p.notation)}
++      canUndo={saved.moves.length > 0}
++      onUndo={() => onChange(saved.moves.slice(0, -1))}
++      onNew={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}
++      onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
++      rangeText={RANGE_TEXT}
++    />
+   );
+ }
++
++const squareIndex = (sq: string) => (sq.charCodeAt(1) - 49) * 8 + sq.charCodeAt(0) - 97;
+diff --git a/web/src/weird/weird-local.css b/web/src/weird/weird-local.css
+deleted file mode 100644
+index e39020f..0000000
+--- a/web/src/weird/weird-local.css
++++ /dev/null
+@@ -1,28 +0,0 @@
+-/* Màn chơi thử Weird (dev). Giao diện chính thức do AI 1 làm trong styles.css. */
+-.wd-setup label {
+-  display: flex;
+-  gap: 8px;
+-  align-items: center;
+-  justify-content: space-between;
+-}
+-
+-.wd-legend {
+-  margin: 0;
+-  padding-left: 18px;
+-  text-align: left;
+-  font-size: 0.9em;
+-}
+-
+-.wd-legend ul {
+-  padding-left: 16px;
+-  font-size: 0.9em;
+-}
+-
+-.wd-slowed {
+-  position: absolute;
+-  top: 1px;
+-  left: 2px;
+-  font-size: 10px;
+-  line-height: 1;
+-  pointer-events: none;
+-}

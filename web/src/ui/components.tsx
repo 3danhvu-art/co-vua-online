@@ -1,0 +1,134 @@
+/** Shared WeirdChess chrome: icons, avatar, top bar, theme toggle. */
+import { type ReactNode, useEffect, useId, useRef } from 'react';
+import type { Theme } from './theme';
+
+/* ---------- Pixel icons (16x16 grid, crisp edges) ---------- */
+const ICONS = {
+  sun: 'M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM5 4h6v1h1v6h-1v1H5v-1H4V5h1z',
+  moon: 'M6 1h5v1H8v1H7v2H6v6h1v2h1v1h3v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2z',
+  gear: 'M7 0h2v2h2v1h1V2h2v2h-1v1h1v2h2v2h-2v2h-1v1h1v2h-2v-1h-1v1H9v2H7v-2H5v-1H4v1H2v-2h1v-1H2V9H0V7h2V5h1V4H2V2h2v1h1V2h2zM7 6v1H6v2h1v1h2V9h1V7H9V6z',
+  flag: 'M2 1h2v14H2zM4 2h9v1h-1v2h1v1h1v1H4z',
+  hand: 'M3 6h2V2h2v4h1V1h2v5h1V2h2v5h1V4h2v7h-1v2h-1v2H5v-2H4v-2H3z',
+  back: 'M6 3h2v2H6v1h8v4H6v1h2v2H6v-1H5v-1H4V9H3V7h1V6h1V5h1z',
+  user: 'M5 1h6v1h1v5h-1v1H5V7H4V2h1zM3 9h10v1h1v5H2v-5h1z',
+  undo: 'M5 2h2v2h5v1h1v1h1v5h-1v1h-1v1H8v-2h3v-1h1V7h-1V6H7v2H5V7H4V6H3V5h1V4h1z',
+  flip: 'M3 1h2v1h1v1h1v2H5v9H3V5H1V3h1V2h1zM11 2h2v9h2v2h-1v1h-1v1h-2v-1h-1v-1H9v-2h2z',
+  plus: 'M6 2h4v4h4v4h-4v4H6v-4H2V6h4z',
+};
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden focusable="false">
+      <path d={ICONS[name]} fill="currentColor" fillRule="evenodd" />
+    </svg>
+  );
+}
+
+/* ---------- Avatar: 5x5 mirrored pixel pattern from the name ---------- */
+function hash(text: string) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+export function PixelAvatar({ name, size = 56, tone = 'var(--accent)' }: { name: string; size?: number; tone?: string }) {
+  const h = hash(name);
+  const cells: [number, number][] = [];
+  for (let y = 0; y < 5; y++)
+    for (let x = 0; x < 3; x++)
+      if ((h >> (y * 3 + x)) & 1) {
+        cells.push([x, y]);
+        if (x < 2) cells.push([4 - x, y]);
+      }
+  return (
+    <svg className="wc-avatar" width={size} height={size} viewBox="-1 -1 7 7" role="img" aria-label={`Ảnh đại diện ${name}`} shapeRendering="crispEdges">
+      <rect x="-1" y="-1" width="7" height="7" fill="var(--panel-2)" />
+      {cells.map(([x, y], i) => <rect key={i} x={x} y={y} width="1" height="1" fill={tone} />)}
+    </svg>
+  );
+}
+
+/* ---------- Theme toggle ---------- */
+export function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+  const next = theme === 'dark' ? 'sáng' : 'tối';
+  return (
+    <button className="wc-btn icon" onClick={onToggle} aria-label={`Chuyển sang giao diện ${next}`} title={`Giao diện ${next}`}>
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+    </button>
+  );
+}
+
+/* ---------- Top bar ---------- */
+export function TopBar({ middle, actions, chip }: { middle?: ReactNode; actions?: ReactNode; chip?: boolean }) {
+  return (
+    <header className="wc-top">
+      <a className="wc-logo" href="#/" aria-label="WeirdChess, trang chủ">
+        <img src="/art/pieces/wn.png" alt="" width={40} height={40} />
+        <span>Weird<b>Chess</b></span>
+      </a>
+      <div className={`wc-top-mid${chip ? ' chip' : ''}`}>{middle}</div>
+      <div className="wc-top-actions">{actions}</div>
+    </header>
+  );
+}
+
+export function Panel({ title, aside, children, className = '', ...rest }: {
+  title?: ReactNode;
+  aside?: ReactNode;
+  children: ReactNode;
+  className?: string;
+} & React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section className={`wc-panel ${className}`} {...rest}>
+      {title && (
+        <h2 className="wc-panel-title">
+          {title}
+          {aside && <small>{aside}</small>}
+        </h2>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Modal pixel dialog on the native <dialog>: focus trap, Esc and backdrop close come from the browser.
+ * Mark the safest action with data-autofocus to focus it on open.
+ * tone: 'win' throws confetti, 'lose' and 'danger' tint the ribbon.
+ */
+export function PixelDialog({ open, title, kicker, tone = 'info', children, actions, onClose }: {
+  open: boolean; title: ReactNode; kicker?: ReactNode; tone?: 'info' | 'danger' | 'win' | 'lose';
+  children?: ReactNode; actions: ReactNode; onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      d.showModal();
+      d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      className={`wc-dialog ${tone}`}
+      aria-labelledby={`${id}-t`}
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      {open && (
+        <div className="wc-panel wc-dialog-body">
+          {tone === 'win' && <span className="wc-confetti" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</span>}
+          {kicker && <p className="wc-dialog-kicker">{kicker}</p>}
+          <h2 id={`${id}-t`} className="wc-dialog-title">{title}</h2>
+          {children && <div className="wc-dialog-text">{children}</div>}
+          <div className="wc-dialog-actions">{actions}</div>
+        </div>
+      )}
+    </dialog>
+  );
+}

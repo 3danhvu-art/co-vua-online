@@ -1,0 +1,387 @@
+@import './chrome.css';
+/*
+ * WeirdChess themes. Switch with <html data-theme="dark|light">.
+ * Without data-theme the OS setting decides (prefers-color-scheme).
+ * Fonts: SIL OFL 1.1, licences in web/public/ui/fonts/.
+ */
+
+/* ---------- Fonts ---------- */
+/* Pixelify Sans has no Vietnamese capitals with stacked marks (Ắ, Ỗ, Ể…).
+   Those glyphs fall back to VT323, scaled to match Pixelify's x-height. */
+@font-face { font-family: 'Pixelify Sans'; font-weight: 500; font-display: swap; src: url('/ui/fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 500; font-display: swap; src: url('/ui/fonts/pixelify-sans-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 700; font-display: swap; src: url('/ui/fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 700; font-display: swap; src: url('/ui/fonts/pixelify-sans-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'WC Pixel VN'; font-display: swap; size-adjust: 128%; src: url('/ui/fonts/vt323-vietnamese-400-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+/* Body text: Be Vietnam Pro, full Vietnamese. */
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 700; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-vietnamese-700-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 700; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 700; font-display: swap; src: url('/ui/fonts/be-vietnam-pro-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+
+
+/* ---------- Tokens shared by both themes ---------- */
+:root {
+  --radius: 0px;
+  --panel-border: 3px solid var(--edge);
+  --panel-shadow: 6px 6px 0 var(--shadow);
+  --btn-shadow: 4px 4px 0 var(--shadow);
+  --title-shadow: none;
+  --font-pixel: 'Pixelify Sans', 'WC Pixel VN', 'VT323', monospace;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+/* ---------- Night (default; AI 3 board/) ---------- */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #17120f;
+  --page-art: none;
+  --page-2: #1e1814;
+  --torch: 0;
+  --panel: #221a15;
+  --panel-2: #2b221c;
+  --edge: #5c4733;
+  --shadow: #000000;
+  --text: #e8dcc4;
+  --text-2: #b8a98f;
+  --accent: #f2c14e;
+  --accent-ink: #17120f;
+  --accent-text: #f2c14e;
+  --accent-deco: #ff7a3d;
+  --confirm: #f2c14e;
+  --confirm-ink: #17120f;
+  --danger: #ff7a5c;
+  --band: #0c0907;
+  --band-ink: #e8dcc4;
+  --sq-light: #8a8692;
+  --sq-dark: #5b5865;
+  --sq-sel: #c8902a;
+  --last-light: #a59c78;
+  --last-dark: #7a7158;
+  --dot: #ffe9a6;
+  --dot-edge: #17120f;
+  --dot-glow: none;
+  --capture: #ff6a4d;
+  --capture-style: solid;
+  --coord-l: #1d1820;
+  --coord-d: #f3ede0;
+  --board-frame: url('/art/board/frame.png');
+  --ok: #7fd36a;
+  --warn: #f2c14e;
+  --bad: #ff6a4d;
+  --energy: #5bc8ff;
+  --energy-text: #5bc8ff;
+  --opp: #b48ae0;
+  --fire: rgba(255, 110, 30, 0.6);
+  --ice: rgba(110, 200, 255, 0.55);
+  --portal: rgba(162, 75, 255, 0.55);
+}
+
+/* ---------- Day (AI 3 board/day/, layout after the owner's Light mockup) ---------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page: #f3e9d6;
+  --page-art: none;
+  --page-2: #ebdec6;
+  --torch: 0;
+  --panel: #fff8ec;
+  --panel-2: #f7ecda;
+  --edge: #3a2a1c;
+  --shadow: #3a2a1c;
+  --text: #3a2a1c;
+  --text-2: #6b5642;
+  --accent: #c4452b;
+  --accent-ink: #fff8ec;
+  --accent-text: #b83c24;
+  --accent-deco: #e2553a;
+  --confirm: #c4452b;
+  --confirm-ink: #fff8ec;
+  --danger: #b83c24;
+  --band: #3a2a1c;
+  --band-ink: #f3e9d6;
+  --sq-light: #b9d68f;
+  --sq-dark: #84b664;
+  --sq-sel: #ffd970;
+  --last-light: #e3dd8f;
+  --last-dark: #c3bf63;
+  --dot: #fff8ec;
+  --dot-edge: #3a2a1c;
+  --dot-glow: none;
+  --capture: #e2553a;
+  --capture-style: dashed;
+  --coord-l: #3a2a1c;
+  --coord-d: #3a2a1c;
+  --board-frame: url('/art/board/day/frame.png');
+  --ok: #4e8a34;
+  --warn: #c8902a;
+  --bad: #c4452b;
+  --energy: #3e7fb8;
+  --energy-text: #2f6595;
+  --opp: #7a4fb0;
+  --fire: rgba(255, 120, 60, 0.6);
+  --ice: rgba(140, 210, 250, 0.75);
+  --portal: rgba(150, 90, 230, 0.5);
+}
+
+/* No explicit choice yet: follow the OS. Same values as [data-theme='light']. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --page: #f3e9d6;
+    --page-art: none;
+    --page-2: #ebdec6;
+    --torch: 0;
+    --panel: #fff8ec;
+    --panel-2: #f7ecda;
+    --edge: #3a2a1c;
+    --shadow: #3a2a1c;
+    --text: #3a2a1c;
+    --text-2: #6b5642;
+    --accent: #c4452b;
+    --accent-ink: #fff8ec;
+    --accent-text: #b83c24;
+    --accent-deco: #e2553a;
+    --confirm: #c4452b;
+    --confirm-ink: #fff8ec;
+    --danger: #b83c24;
+    --band: #3a2a1c;
+    --band-ink: #f3e9d6;
+    --sq-light: #b9d68f;
+    --sq-dark: #84b664;
+    --sq-sel: #ffd970;
+    --last-light: #e3dd8f;
+    --last-dark: #c3bf63;
+    --dot: #fff8ec;
+    --dot-edge: #3a2a1c;
+    --dot-glow: none;
+    --capture: #e2553a;
+    --capture-style: dashed;
+    --coord-l: #3a2a1c;
+    --coord-d: #3a2a1c;
+    --board-frame: url('/art/board/day/frame.png');
+    --ok: #4e8a34;
+    --warn: #c8902a;
+    --bad: #c4452b;
+    --energy: #3e7fb8;
+    --energy-text: #2f6595;
+    --opp: #7a4fb0;
+    --fire: rgba(255, 120, 60, 0.6);
+    --ice: rgba(140, 210, 250, 0.75);
+    --portal: rgba(150, 90, 230, 0.5);
+  }
+}
+
+/* Smooth 200 ms theme switch (class added by theme.ts for the duration of the swap) */
+:root.wc-theme-swap *,
+:root.wc-theme-swap *::before,
+:root.wc-theme-swap *::after {
+  transition: background-color 200ms linear, color 200ms linear, border-color 200ms linear, box-shadow 200ms linear, fill 200ms linear !important;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+body.wc {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page-art), var(--page);
+  background-attachment: fixed;
+  color: var(--text);
+  font: 400 16px/1.5 var(--font-body);
+}
+.wc-pixel { font-family: var(--font-pixel); font-weight: 500; letter-spacing: 0.02em; }
+.wc img.px, .wc .px img { image-rendering: pixelated; }
+
+.wc h1, .wc h2, .wc h3 { font-family: var(--font-pixel); font-weight: 700; margin: 0; line-height: 1.15; }
+.wc h1 { font-size: 48px; line-height: 0.98; letter-spacing: -0.02em; }
+.wc h2 { font-size: 28px; }
+.wc h3 { font-size: 20px; }
+.wc p { margin: 0; }
+.wc a { color: var(--accent-text); }
+.wc a.wc-btn { color: var(--b-ink); }
+.wc :focus-visible { outline: 3px solid var(--accent-deco); outline-offset: 3px; }
+/* Small pixel label: dark chip in Day, honey outline in Night */
+.wc-kicker { font: 500 15px/1 var(--font-pixel); color: var(--accent-text); letter-spacing: 0.04em; text-transform: uppercase; }
+.wc-chip { align-self: flex-start; display: inline-block; padding: 6px 12px; font: 500 15px/1.2 var(--font-pixel); background: var(--band); color: var(--band-ink); }
+
+/* ---------- Panel ---------- */
+.wc-panel {
+  position: relative;
+  background: var(--panel);
+  border: var(--panel-border);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+  padding: 16px;
+}
+.wc-panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  font-size: 17px;
+}
+.wc-panel-title small { font-weight: 500; color: var(--text-2); font-size: 14px; }
+
+/* ---------- Buttons: 3px ink border, hard 4px offset shadow; hover lifts, press sinks ---------- */
+.wc-btn {
+  --b-bg: var(--panel);
+  --b-ink: var(--text);
+  font: 700 15px/1.1 var(--font-body);
+  min-height: 44px;
+  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--b-bg);
+  color: var(--b-ink);
+  border: 3px solid var(--edge);
+  border-radius: 0;
+  box-shadow: var(--btn-shadow);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end);
+}
+.wc-btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); }
+.wc-btn:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow); }
+.wc-btn:disabled { cursor: not-allowed; opacity: 0.55; box-shadow: none; border-style: dashed; }
+.wc-btn.primary, .wc-btn.accent { --b-bg: var(--accent); --b-ink: var(--accent-ink); }
+.wc-btn.danger { --b-ink: var(--danger); }
+.wc-btn.ghost { border-color: transparent; box-shadow: none; background: none; }
+.wc-btn.big { font-size: 17px; min-height: 56px; padding: 14px 24px; }
+.wc-btn.icon { width: 44px; padding: 0; }
+.wc-btn svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
+
+/* ---------- Forms ---------- */
+.wc-field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.wc-field input {
+  font: 400 16px/1.4 var(--font-body);
+  min-height: 48px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--panel);
+  border: 3px solid var(--edge);
+  border-radius: 0;
+  box-shadow: inset 3px 3px 0 var(--page-2);
+}
+.wc-field input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent-deco); }
+.wc-field[data-invalid='true'] input { border-color: var(--danger); }
+.wc-hint { font-size: 14px; font-weight: 400; color: var(--text-2); }
+.wc-error { font-size: 14px; color: var(--danger); font-weight: 600; }
+.wc-error::before { content: '! '; }
+
+/* ---------- Switch ---------- */
+.wc-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; }
+.wc-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.wc-switch .track {
+  flex: none;
+  width: 60px;
+  height: 32px;
+  padding: 3px;
+  background: var(--page-2);
+  border: 3px solid var(--edge);
+  display: flex;
+}
+.wc-switch .track::after {
+  content: 'OFF';
+  width: 24px;
+  font: 700 9px/20px var(--font-pixel);
+  text-align: center;
+  color: var(--text-2);
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+  transition: transform 120ms steps(3, end);
+}
+.wc-switch input:checked + .track::after { content: 'ON'; transform: translateX(24px); background: var(--confirm); color: var(--confirm-ink); }
+.wc-switch input:focus-visible + .track { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Segmented choice (radio group) ---------- */
+.wc-seg { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.wc-seg label { position: relative; }
+.wc-seg input { position: absolute; opacity: 0; inset: 0; }
+.wc-seg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font: 700 15px/1 var(--font-body);
+  border: 3px solid var(--edge);
+  background: var(--panel);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end);
+}
+.wc-seg span:hover { color: var(--text); }
+.wc-seg input:checked + span { background: var(--accent); color: var(--accent-ink); box-shadow: 3px 3px 0 var(--shadow); transform: translate(-2px, -2px); }
+.wc-seg input:checked + span::before { content: '✓'; }
+.wc-seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Top bar ---------- */
+.wc-top {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: 20px 32px;
+}
+.wc-logo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 26px/1 var(--font-pixel);
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wc-logo img { width: 40px; height: 40px; image-rendering: pixelated; }
+.wc-logo b { color: var(--accent-text); font-weight: 700; }
+.wc-top-mid { font-family: var(--font-pixel); font-weight: 500; color: var(--text-2); text-align: center; }
+.wc-top-mid.chip {
+  padding: 6px 14px;
+  background: var(--band);
+  color: var(--band-ink);
+}
+.wc-top-actions { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.wc-nav { display: flex; gap: 10px; }
+.wc-nav a {
+  font: 500 15px/1 var(--font-body);
+  color: var(--text-2);
+  text-decoration: none;
+  padding: 14px 10px;
+}
+.wc-nav a[aria-current='page'] { color: var(--text); font-weight: 700; box-shadow: inset 0 -4px 0 var(--accent-deco); }
+.wc-nav a:hover { color: var(--text); }
+
+.wc-shell { position: relative; z-index: 1; }
+.wc-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 767px) {
+  .wc-top { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; }
+  .wc-top-actions .wc-btn { padding: 8px 12px; white-space: nowrap; }
+  .wc-top-actions .wc-btn.icon { padding: 0; }
+  .wc-top-mid { display: none; }
+  .wc-logo { font-size: 20px; gap: 6px; }
+  .wc h1 { font-size: 36px; }
+  .wc-nav a { padding: 14px 6px; font-size: 14px; }
+}
+
+/* ---------- Reduced motion (OS or in-app setting) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) * { animation: none !important; transition: none !important; }
+}
+:root[data-motion='reduce'] * { animation: none !important; transition: none !important; }

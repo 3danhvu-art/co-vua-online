@@ -1,0 +1,156 @@
+/*
+ * Site chrome after the owner's Day mockup (flat cards, 3px ink border, hard offset shadow)
+ * and AI 3's final board art (web/public/art/board/, day/ for the Day theme).
+ */
+
+/* ---------- Panels ---------- */
+.wc .wc-panel { padding: 18px; }
+.wc .wc-panel.active { box-shadow: 6px 6px 0 var(--accent-deco); outline: none; border-color: var(--edge); }
+.wc .wc-panel-title { font-size: 18px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 3px dashed var(--page-2); }
+
+/* ---------- Board frame: AI 3 frame.png, 360x360 with a 20px border, shown x2 ---------- */
+@media (min-width: 768px) {
+  .wc .wcb-frame {
+    padding: 0;
+    background: none;
+    border: 40px solid transparent;
+    border-radius: 0;
+    border-image: var(--board-frame) 20 / 40px / 0 stretch;
+    box-shadow: 10px 10px 0 var(--shadow);
+    image-rendering: pixelated;
+  }
+  .wc .wcb-frame > * { image-rendering: auto; }
+  .wc .wcb { border: 0; border-radius: 0; }
+}
+.wc .wcp-scene-board, .wc .wcp-auth-art {
+  --scene-pad: 0px;
+  padding: 0;
+  background: none;
+  border: 40px solid transparent;
+  border-radius: 0;
+  border-image: var(--board-frame) 20 / 40px / 0 stretch;
+  box-shadow: 10px 10px 0 var(--shadow);
+  image-rendering: pixelated;
+}
+.wc .wcp-auth-art { justify-self: center; }
+.wc .wcp-auth-art img { animation: wc-idle 2.4s steps(1, end) infinite; }
+.wc .wcp-auth-art img:nth-child(2) { animation-delay: -0.6s; }
+.wc .wcp-auth-art img:nth-child(3) { animation-delay: -1.2s; }
+.wc .wcp-auth-art img:nth-child(4) { animation-delay: -1.8s; }
+@keyframes wc-idle { 0%, 70% { object-position: 0 0; } 75%, 95% { object-position: 0 -6px; } }
+
+/* ---------- Turn label: flat chip with a hard shadow ---------- */
+.wc .wcm-banner {
+  border: 3px solid var(--edge);
+  box-shadow: 4px 4px 0 var(--shadow);
+  background: var(--panel);
+  color: var(--text);
+  padding: 10px 18px;
+}
+.wc .wcm-banner.mine { background: var(--accent); color: var(--accent-ink); }
+.wc .wcm-banner.check { background: var(--danger); color: #fff8ec; }
+:root[data-theme='dark'] .wc .wcm-banner.check { color: #17120f; }
+
+/* ---------- Clock plate ---------- */
+.wc .wcm-clock { border: 3px solid var(--edge); background: var(--page-2); border-radius: 0; }
+.wc .wcm-player.active .wcm-clock { background: var(--band); color: var(--band-ink); }
+
+/* ---------- Menu tiles: cards that lift on hover ---------- */
+.wc .wcp-tile { border-radius: 0; box-shadow: var(--panel-shadow); transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end); }
+.wc a.wcp-tile:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--shadow); }
+.wc a.wcp-tile:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--shadow); }
+
+/* ---------- Dialog ---------- */
+.wc .wc-dialog { padding: 0; border: 0; background: none; color: var(--text); max-width: min(440px, calc(100vw - 24px)); overflow: visible; }
+.wc .wc-dialog::backdrop {
+  background:
+    conic-gradient(at 2px 2px, transparent 75%, rgba(0, 0, 0, 0.35) 0) 0 0 / 4px 4px,
+    rgba(10, 6, 10, 0.55);
+  animation: wc-fade 160ms steps(2, end);
+}
+.wc .wc-dialog-body { position: relative; display: flex; flex-direction: column; gap: 12px; text-align: center; padding: 10px 14px 12px; animation: wc-dialog-in 260ms steps(4, end) both; }
+.wc .wc-dialog-kicker { font: 500 14px/1 var(--font-pixel); color: var(--text-2); letter-spacing: 0.06em; }
+.wc .wc-dialog-title { font-size: 32px; text-shadow: var(--title-shadow); }
+.wc .wc-dialog.win .wc-dialog-title { color: var(--accent); }
+.wc .wc-dialog.lose .wc-dialog-title, .wc .wc-dialog.danger .wc-dialog-title { color: var(--danger); }
+.wc .wc-dialog-text { color: var(--text-2); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.wc .wc-dialog-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+@keyframes wc-dialog-in { 0% { transform: scale(0.6); opacity: 0; } 50% { transform: scale(1.06); opacity: 1; } 75% { transform: scale(0.98); } }
+@keyframes wc-fade { from { opacity: 0; } }
+
+/* Confetti: square pixels falling in steps */
+.wc .wc-confetti { position: absolute; inset: -20px 0 auto; height: 0; pointer-events: none; }
+.wc .wc-confetti i {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  animation: wc-confetti 1.4s steps(10, end) both;
+}
+.wc .wc-confetti i:nth-child(3n) { background: var(--energy); }
+.wc .wc-confetti i:nth-child(3n + 1) { background: var(--confirm); }
+.wc .wc-confetti i:nth-child(4n) { width: 6px; height: 10px; }
+.wc .wc-confetti i:nth-child(1) { left: 0%; animation-delay: 0ms; --r: -80px; }
+.wc .wc-confetti i:nth-child(2) { left: 37%; animation-delay: 53ms; --r: -40px; }
+.wc .wc-confetti i:nth-child(3) { left: 74%; animation-delay: 106ms; --r: 0px; }
+.wc .wc-confetti i:nth-child(4) { left: 11%; animation-delay: 159ms; --r: 40px; }
+.wc .wc-confetti i:nth-child(5) { left: 48%; animation-delay: 212ms; --r: 80px; }
+.wc .wc-confetti i:nth-child(6) { left: 85%; animation-delay: 265ms; --r: -80px; }
+.wc .wc-confetti i:nth-child(7) { left: 22%; animation-delay: 318ms; --r: -40px; }
+.wc .wc-confetti i:nth-child(8) { left: 59%; animation-delay: 371ms; --r: 0px; }
+.wc .wc-confetti i:nth-child(9) { left: 96%; animation-delay: 24ms; --r: 40px; }
+.wc .wc-confetti i:nth-child(10) { left: 33%; animation-delay: 77ms; --r: 80px; }
+.wc .wc-confetti i:nth-child(11) { left: 70%; animation-delay: 130ms; --r: -80px; }
+.wc .wc-confetti i:nth-child(12) { left: 7%; animation-delay: 183ms; --r: -40px; }
+.wc .wc-confetti i:nth-child(13) { left: 44%; animation-delay: 236ms; --r: 0px; }
+.wc .wc-confetti i:nth-child(14) { left: 81%; animation-delay: 289ms; --r: 40px; }
+.wc .wc-confetti i:nth-child(15) { left: 18%; animation-delay: 342ms; --r: 80px; }
+.wc .wc-confetti i:nth-child(16) { left: 55%; animation-delay: 395ms; --r: -80px; }
+.wc .wc-confetti i:nth-child(17) { left: 92%; animation-delay: 48ms; --r: -40px; }
+.wc .wc-confetti i:nth-child(18) { left: 29%; animation-delay: 101ms; --r: 0px; }
+@keyframes wc-confetti { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(var(--r), 260px); opacity: 0; } }
+
+.wc .wc-elo { font: 500 18px/1 var(--font-pixel); color: var(--text); display: flex; gap: 10px; align-items: baseline; }
+.wc .wc-elo b { font-size: 26px; }
+.wc .wc-elo span { padding: 4px 6px; background: var(--panel-2); }
+.wc .wc-elo.up span { color: var(--ok); }
+.wc .wc-elo.down span { color: var(--danger); }
+.wc .wc-dialog.win .wc-elo b { animation: wc-count 600ms steps(6, end) 300ms both; }
+@keyframes wc-count { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Page enter: pixel-band wipe, then panels rise one after another ---------- */
+.wc .wc-route { animation: wc-wipe 240ms steps(6, end); }
+@keyframes wc-wipe { from { clip-path: inset(0 0 100% 0); } }
+.wc .wc-route main .wc-panel,
+.wc .wc-route .wcp-tile,
+.wc .wc-route .wcp-feature,
+.wc .wc-route .wcm-center { animation: wc-rise 320ms steps(4, end) backwards; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 70ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 140ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 210ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 280ms; }
+.wc .wc-route .wcm-right > * { animation-delay: 120ms; }
+@keyframes wc-rise { from { opacity: 0; transform: translateY(16px); } 50% { opacity: 1; } }
+
+.wc .wc-elo { font: 500 18px/1 var(--font-pixel); color: var(--text); display: flex; gap: 10px; align-items: baseline; }
+.wc .wc-elo b { font-size: 26px; }
+.wc .wc-elo span { padding: 4px 6px; background: var(--panel-2); }
+.wc .wc-elo.up span { color: var(--ok); }
+.wc .wc-elo.down span { color: var(--danger); }
+.wc .wc-dialog.win .wc-elo b { animation: wc-count 600ms steps(6, end) 300ms both; }
+@keyframes wc-count { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Page enter: pixel-band wipe, then panels rise one after another ---------- */
+.wc .wc-route { animation: wc-wipe 240ms steps(6, end); }
+@keyframes wc-wipe { from { clip-path: inset(0 0 100% 0); } }
+.wc .wc-route main .wc-panel,
+.wc .wc-route .wcp-tile,
+.wc .wc-route .wcp-feature,
+.wc .wc-route .wcm-center { animation: wc-rise 320ms steps(4, end) backwards; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 70ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 140ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 210ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 280ms; }
+.wc .wc-route .wcm-right > * { animation-delay: 120ms; }
+@keyframes wc-rise { from { opacity: 0; transform: translateY(16px); } 50% { opacity: 1; } }
