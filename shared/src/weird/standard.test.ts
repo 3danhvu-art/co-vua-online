@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { statusOf } from '../rules';
 import { nameOf, type WeirdState } from './board';
-import { legalMoves, newWeirdGame, playWeird, weirdFromFen, weirdStatus } from './game';
+import { legalMoves, newWeirdGame, type Played, playWeird, weirdFromFen, weirdStatus } from './game';
 import { applyMove } from './moves';
 
 function perft(state: WeirdState, depth: number): number {
@@ -37,7 +37,7 @@ describe('không có ability thì giống cờ vua chuẩn', () => {
         if (status.over) break;
         const move = chess.moves({ verbose: true })[Math.floor(random() * expected.length)];
         chess.move(move.san);
-        state = playWeird(state, { from: move.from, to: move.to, promotion: move.promotion as never })!.state;
+        state = (playWeird(state, { from: move.from, to: move.to, promotion: move.promotion as never }) as Played).state;
       }
     }
   }, 120_000);

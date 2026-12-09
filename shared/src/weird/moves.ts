@@ -1,5 +1,5 @@
 import type { Color, Promotion } from '../rules';
-import { MODULES } from './abilities';
+import { breakIgnores, type Draft, MODULES } from './abilities';
 import {
   type AbilityCode,
   type Castling,
@@ -7,9 +7,11 @@ import {
   live,
   nameOf,
   other,
+  parseSquare,
   type Piece,
   type PieceType,
   rankOf,
+  reveal,
   spend,
   step,
   type WeirdState,
@@ -188,9 +190,35 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
 
 export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; removed: Piece[] };
 
-/** Thực hiện một nước đã biết là đúng luật đi của quân. */
-export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): Applied {
-  // _effects được nối vào chuỗi xử lý ăn ở Task 3.
+/** Shield chặn nước ăn: quân ăn đứng yên, bên ăn mất lượt (R7: bộ đếm do Task 4 lo). */
+function blocked(state: WeirdState, capturer: Piece, square: number): Applied {
+  const board = [...state.board];
+  const target = board[square]!;
+  board[square] = spend(target, 'shield');
+  const name = nameOf(square);
+  return {
+    state: {
+      board,
+      turn: other(state.turn),
+      castling: state.castling,
+      ep: null,
+      halfmove: state.halfmove + 1,
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+    },
+    events: [
+      { type: 'ability', ability: 'shield', piece: target.id, square: name },
+      { type: 'shield', piece: target.id, by: capturer.id, square: name, against: 'capture' },
+    ],
+    removed: [],
+  };
+}
+
+/**
+ * Thực hiện một nước đã biết là đúng luật đi của quân.
+ * effects = false: ăn thường, bỏ qua Break, Shield và mọi hiệu ứng khi ăn / bị ăn.
+ */
+export function applyMove(state: WeirdState, move: WeirdMove, effects = true): Applied {
   const board = [...state.board];
   const { turn } = state;
   const piece = board[move.from]!;
@@ -198,8 +226,16 @@ export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): 
   const targetSquare = move.kind === 'enpassant' ? step(move.to, 0, -dir) : move.to;
   const target = board[targetSquare];
   const pushing = move.kind === 'bash' && !!target;
+  const capturing = !!target && !pushing;
   const castling = { ...state.castling };
   const events: WeirdEvent[] = [];
+
+  // Chuỗi ăn (mục 5): Break bỏ qua hiệu ứng, nếu không thì Shield chặn.
+  const breaking = effects && capturing && live(piece, 'break');
+  const ignored = breaking ? breakIgnores(target!) : [];
+  if (effects && capturing && !breaking && live(target!, 'shield') && !inCheck(state.board, turn)) {
+    return blocked(state, piece, targetSquare);
+  }
 
   const removed: Piece[] = [];
   const clearCorner = (square: number) => {
@@ -209,6 +245,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): 
   let moved: Piece = { ...piece, moved: true };
   const used = KIND_ABILITY[move.kind];
   if (used) moved = spend(moved, used);
+  if (ignored.length) moved = spend(moved, 'break');
   if (move.promotion) {
     moved = { ...moved, type: move.promotion };
     events.push({ type: 'promote', piece: piece.id, to: move.promotion });
@@ -222,7 +259,8 @@ export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): 
     events.unshift({ type: 'push', piece: piece.id, target: target!.id, from: nameOf(move.to), to: nameOf(back) });
   } else if (target) {
     board[targetSquare] = null;
-    removed.push(target);
+    // Break làm lộ các ability bị bỏ qua của quân bị ăn.
+    removed.push(ignored.length ? reveal(target, ignored) : target);
     clearCorner(targetSquare);
     events.unshift({ type: 'capture', piece: piece.id, target: target.id, square: nameOf(targetSquare) });
   }
@@ -244,6 +282,24 @@ export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): 
   }
   clearCorner(move.from);
 
+  if (effects && capturing) {
+    const draft: Draft = { board, castling, events, mover: turn, removed };
+    if (ignored.length) {
+      events.push(
+        { type: 'ability', ability: 'break', piece: piece.id, square: nameOf(move.from) },
+        { type: 'ignore', piece: piece.id, target: target!.id, abilities: ignored },
+      );
+    } else if (!breaking) {
+      for (const module of MODULES) if (live(target!, module.code)) module.onCaptured?.(draft, target!, targetSquare);
+    }
+    for (const module of MODULES) if (live(moved, module.code)) module.onCapture?.(draft, board[move.to]!, move.to);
+    // Hiệu ứng có thể đã loại Xe ở góc.
+    for (const [name, right] of Object.entries(CORNERS)) {
+      const square = parseSquare(name)!;
+      if (board[square]?.id !== name) castling[right] = false;
+    }
+  }
+
   const reset = piece.type === 'p' || removed.length > 0;
   return {
     state: {
@@ -260,6 +316,16 @@ export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): 
   };
 }
 
+/** Nước ăn có ability nào có thể tác động (cần chạy thêm applyMove với hiệu ứng). */
+function effectful(state: WeirdState, move: WeirdMove): boolean {
+  const piece = state.board[move.from]!;
+  const target = move.kind === 'enpassant' ? state.board[step(move.to, 0, -forward(state.turn))] : state.board[move.to];
+  if (!target || move.kind === 'bash') return false;
+  return piece.abilities.length > piece.spent.length || target.abilities.length > target.spent.length;
+}
+
+/** Hợp lệ khi Vua an toàn cả khi ăn thường lẫn khi có hiệu ứng (ghim vẫn tính dù có Shield). */
 export function legalMoves(state: WeirdState): WeirdMove[] {
-  return pseudoMoves(state).filter((move) => !inCheck(applyMove(state, move, false).state.board, state.turn));
+  const safe = (move: WeirdMove, effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn);
+  return pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
 }

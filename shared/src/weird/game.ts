@@ -1,5 +1,6 @@
 import type { Color, Promotion, Status } from '../rules';
 import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
+import { weirdView } from './view';
 import { applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
@@ -7,6 +8,14 @@ const cache = new WeakMap<WeirdState, WeirdMove[]>();
 export function legalMoves(state: WeirdState): WeirdMove[] {
   let moves = cache.get(state);
   if (!moves) cache.set(state, (moves = generate(state)));
+  return moves;
+}
+
+const viewCache = new WeakMap<WeirdState, WeirdMove[]>();
+/** Nước đi trong góc nhìn của bên đang đi (giao diện dùng để tô ô). */
+export function viewMoves(state: WeirdState): WeirdMove[] {
+  let moves = viewCache.get(state);
+  if (!moves) viewCache.set(state, (moves = generate(weirdView(state, state.turn))));
   return moves;
 }
 
@@ -101,14 +110,17 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
 
 export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
 
-/** Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp. */
-export function playWeird(state: WeirdState, input: MoveInput): Played | null {
+/**
+ * Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp.
+ * 'forbidden' nếu nước có trong góc nhìn nhưng luật thật cấm (hiệu ứng làm lộ Vua): không đổi gì, không lộ gì.
+ */
+export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbidden' | null {
   if (weirdStatus(state).over) return null;
   // R3: không via thì lấy biến thể đầu tiên.
-  const move = legalMoves(state).find(
-    (m) => matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via),
-  );
-  if (!move) return null;
+  const wanted = (m: WeirdMove) =>
+    matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via);
+  const move = legalMoves(state).find(wanted);
+  if (!move) return viewMoves(state).some(wanted) ? 'forbidden' : null;
   const applied = applyMove(state, move);
   const next = withSeen(applied.state, state.seen);
   return { state: next, events: applied.events, notation: notation(state, move, applied.events, next) };
@@ -120,7 +132,7 @@ export function replayWeird(loadouts: Partial<Record<Color, Loadout>>, moves: re
   const played: Played[] = [];
   for (const input of moves) {
     const result = playWeird(state, input);
-    if (!result) throw new Error(`Nước sai: ${input.from}-${input.to}`);
+    if (!result || result === 'forbidden') throw new Error(`Nước sai: ${input.from}-${input.to}`);
     played.push(result);
     state = result.state;
   }

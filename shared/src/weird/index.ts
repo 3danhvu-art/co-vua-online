@@ -8,6 +8,7 @@ export {
   newWeirdGame,
   playWeird,
   replayWeird,
+  viewMoves,
   weirdFromFen,
   weirdInCheck,
   weirdNeedsPromotion,
@@ -17,4 +18,5 @@ export {
 export { loadoutErrors, ABILITIES_PER_SIDE, MAX_PER_PIECE, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
 export type { Preset } from './loadout';
 export { ABILITY_KINDS } from './moves';
+export { weirdView } from './view';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';
