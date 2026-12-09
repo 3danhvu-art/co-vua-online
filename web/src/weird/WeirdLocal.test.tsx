@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PRESETS, presetFor } from 'shared';
 import { describe as describeEvent, pieceName } from './events';
 import WeirdLocal from './WeirdLocal';
 
@@ -12,29 +13,59 @@ const move = (from: string, to: string) => {
   click(to);
 };
 const text = () => screen.getByRole('status').textContent;
-const start = () => fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
+const ready = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const preset = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+function setup() {
+  preset('Cân bằng');
+  ready('Xong, che lại');
+  ready('Đen sẵn sàng');
+  preset('Cân bằng');
+  ready('Xong, che lại');
+  ready('Bắt đầu ván');
+}
+const v2 = (moves: unknown[] = []) => JSON.stringify({ v: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), moves });
+
 describe('WeirdLocal', () => {
-  it('chọn bộ trang bị rồi bắt đầu ván', () => {
+  it('lắp hai bên, chuyền máy rồi bắt đầu ván', () => {
     render(<WeirdLocal />);
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Đen' })).getByRole('radio', { name: /Phòng thủ/ }));
-    start();
+    expect((screen.getByRole('button', { name: 'Xong, che lại' }) as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: /^Tốt e2/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Bash Push' }));
+    expect((screen.getByRole('button', { name: 'Xong, che lại' }) as HTMLButtonElement).disabled).toBe(true);
+    preset('Cân bằng');
+    ready('Xong, che lại');
+    expect(screen.getByText('Chuyền máy cho Đen')).toBeTruthy();
+    ready('Đen sẵn sàng');
+    expect(screen.getByText('Đối thủ mang')).toBeTruthy();
+    preset('Cân bằng');
+    ready('Xong, che lại');
+    expect(screen.getByText('Chuyền máy cho Trắng')).toBeTruthy();
+    ready('Bắt đầu ván');
     expect(text()).toBe('Lượt Trắng');
-    const sides = screen.getByRole('list', { name: 'Hai bên' }).textContent;
-    expect(sides).toContain('Trắng Cân bằng');
-    expect(sides).toContain('Đen Phòng thủ');
     move('e2', 'e4');
     expect(text()).toBe('Lượt Đen');
     expect(JSON.parse(localStorage.getItem(KEY)!).moves).toEqual([{ from: 'e2', to: 'e4' }]);
   });
 
-  it('Shield chặn đòn ăn: hiện trong nhật ký, quân ăn đứng yên', () => {
+  it('màn chuyền máy không lộ ability hay bàn cờ của bên vừa xong', () => {
     render(<WeirdLocal />);
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Đen' })).getByRole('radio', { name: /Phòng thủ/ }));
-    start();
+    preset('Cân bằng');
+    ready('Xong, che lại');
+    expect(screen.getByText('Chuyền máy cho Đen')).toBeTruthy();
+    for (const name of ['Shield', 'Break', 'Jump', 'Pawn Boom', 'Zombie', 'Force Castle', 'Quick Feet', 'Bash Push']) {
+      expect(screen.queryByText(new RegExp(name))).toBeNull();
+    }
+    expect(screen.queryByRole('gridcell')).toBeNull();
+    expect(screen.queryAllByRole('img')).toHaveLength(0);
+  });
+
+  it('Shield chặn đòn ăn: hiện trong nhật ký, quân ăn đứng yên', () => {
+    localStorage.setItem(KEY, JSON.stringify({ v: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[2]), moves: [] }));
+    render(<WeirdLocal />);
     expect(square('c7').textContent).toContain('S');
     move('d2', 'd3');
     move('h7', 'h6');
@@ -49,22 +80,26 @@ describe('WeirdLocal', () => {
   });
 
   it('khôi phục ván đã lưu và đi lại được', () => {
-    localStorage.setItem(KEY, JSON.stringify({ white: 'attack', black: 'balanced', moves: [{ from: 'e2', to: 'e4' }] }));
+    localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e4' }]));
     render(<WeirdLocal />);
     expect(text()).toBe('Lượt Đen');
     fireEvent.click(screen.getByRole('button', { name: 'Đi lại' }));
     expect(text()).toBe('Lượt Trắng');
   });
 
-  it('dữ liệu hỏng thì quay về màn chọn', () => {
-    localStorage.setItem(KEY, JSON.stringify({ white: 'attack', black: 'balanced', moves: [{ from: 'e2', to: 'e5' }] }));
+  it('bản lưu cũ (v1) hoặc hỏng thì quay về màn lắp', () => {
+    localStorage.setItem(KEY, JSON.stringify({ white: 'balanced', black: 'balanced', moves: [] }));
+    const { unmount } = render(<WeirdLocal />);
+    expect(screen.getByRole('button', { name: 'Xong, che lại' })).toBeTruthy();
+    unmount();
+    localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e5' }]));
     render(<WeirdLocal />);
-    expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Xong, che lại' })).toBeTruthy();
   });
 
   it('nước không hợp lệ bị bỏ qua', () => {
     render(<WeirdLocal />);
-    start();
+    setup();
     move('e2', 'e5');
     expect(text()).toBe('Lượt Trắng');
   });
