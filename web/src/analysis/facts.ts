@@ -65,8 +65,18 @@ export function moveFacts(fenBefore: string, lan: string, before: Eval, after: E
     for (const row of chessAfter.board()) {
       for (const cell of row) {
         if (!cell || cell.color !== mover || cell.type === 'k' || VALUE[cell.type] < 3) continue;
-        const was = cell.square === move.to ? move.from : cell.square;
-        if (seeLoss(chessAfter, cell.square) >= 2 && seeLoss(beforeBoard, was) < 2) {
+        let was: Square = cell.square;
+        let loss = seeLoss(chessAfter, cell.square);
+        if (cell.square === move.to) {
+          was = move.from;
+          loss -= move.captured ? VALUE[move.captured] : 0;
+        } else if (cell.type === 'r' && (move.isKingsideCastle() || move.isQueensideCastle())) {
+          const rank = move.from[1];
+          if (cell.square === (move.isKingsideCastle() ? `f${rank}` : `d${rank}`)) {
+            was = (move.isKingsideCastle() ? `h${rank}` : `a${rank}`) as Square;
+          }
+        }
+        if (loss >= 2 && seeLoss(beforeBoard, was) < 2) {
           if (sacrifice === null || VALUE[cell.type] > VALUE[sacrifice]) sacrifice = cell.type;
         }
       }

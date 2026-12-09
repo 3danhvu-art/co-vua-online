@@ -1,7 +1,7 @@
 import { type Color, getStatus } from 'shared';
 import type { Line, Score } from '../bot/engine';
 
-/** Đánh giá một thế cờ, luôn theo phía TRẮNG. best là nước máy chọn (dạng e2e4). */
+/** Đánh giá một thế cờ. `score` theo phía TRẮNG; `lines[i].score` theo phía đến lượt. best là nước máy chọn (dạng e2e4). */
 export type Eval = { score: Score; best: string | null; lines: Line[] };
 
 export type MoveKind =

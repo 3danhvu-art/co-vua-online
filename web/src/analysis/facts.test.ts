@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import { moveFacts } from './facts';
+import { winChance } from './judge';
 import type { Eval } from './judge';
 import type { Line } from '../bot/engine';
 
@@ -39,9 +40,9 @@ describe('moveFacts', () => {
   });
   it('detects checkmate', () => {
     const chess = at('f3 e5 g4');
-    const before = ev(-900, [line(-900, 'd8h4')]);
+    const before = ev(-900, [line(900, 'd8h4')]);
     const after: Eval = { score: { mate: -1 }, best: null, lines: [] };
-    const f = moveFacts(chess.fen(), 'd8h4', { ...before, score: { cp: 900 } }, after, false);
+    const f = moveFacts(chess.fen(), 'd8h4', before, after, false);
     expect(f.mate).toBe(true);
     expect(f.mateFound).toBeNull();
   });
@@ -49,5 +50,49 @@ describe('moveFacts', () => {
     const f = moveFacts(opening.fen(), 'f1c4', ev(0, [line(0, 'f1c4')]), ev(0, [line(0, 'g8f6')]), false);
     expect(f.secondGap).toBeNull();
     expect(f.isBest).toBe(true);
+  });
+
+  it('an equal trade is not a sacrifice', () => {
+    const chess = at('d4 Nf6 Bg5 e6');
+    const before = ev(0, [line(0, 'g5f6')]);
+    const after = ev(0, [line(0, 'g7f6')]);
+    const f = moveFacts(chess.fen(), 'g5f6', before, after, false);
+    expect(f.sacrifice).toBeNull();
+    expect(f.evenTrade).toBe(true);
+  });
+  it('a normal castle is not a sacrifice', () => {
+    const chess = at('e4 e5 Nf3 Nc6 Bc4 Bc5');
+    const f = moveFacts(chess.fen(), 'e1g1', ev(0, [line(0, 'e1g1')]), ev(0, [line(0, 'g8f6')]), false);
+    expect(f.sacrifice).toBeNull();
+  });
+  it('computes win chances from the mover point of view for Black', () => {
+    const chess = at('e4');
+    const before = ev(100, [line(-100, 'e7e5'), line(-300, 'c7c5')]);
+    const after = ev(300, [line(300, 'g1f3')]);
+    const f = moveFacts(chess.fen(), 'a7a6', before, after, false);
+    expect(f.mover).toBe('b');
+    expect(f.beforeWin).toBeCloseTo(winChance({ cp: -100 }), 5);
+    expect(f.afterWin).toBeCloseTo(winChance({ cp: -300 }), 5);
+    expect(f.drop).toBeCloseTo(winChance({ cp: -100 }) - winChance({ cp: -300 }), 5);
+    expect(f.secondGap).toBeCloseTo(winChance({ cp: -100 }) - winChance({ cp: -300 }), 5);
+    expect(f.better?.lan).toBe('e7e5');
+    expect(f.better?.score).toEqual({ cp: 100 });
+  });
+  it('mate fields', () => {
+    const start = opening.fen();
+    const lines = [line(0, 'f1c4')];
+    expect(moveFacts(start, 'a2a3', ev(0, lines), { score: { mate: 3 }, best: null, lines: [] }, false).mateFound).toBe(3);
+    const mateBefore: Eval = { score: { mate: 2 }, best: 'f1c4', lines: [{ score: { mate: 2 }, moves: ['f1c4'] }] };
+    const missed = moveFacts(start, 'a2a3', mateBefore, ev(50), false);
+    expect(missed.mateMissed).toBe(2);
+    const allowed = moveFacts(start, 'a2a3', ev(0, lines), { score: { mate: -2 }, best: null, lines: [] }, false);
+    expect(allowed.mateAllowed).toBe(2);
+    expect(allowed.mateFound).toBeNull();
+  });
+  it('detects a won piece', () => {
+    const fen = '4k3/8/8/8/3r4/8/8/3QK3 w - - 0 1';
+    const f = moveFacts(fen, 'd1d4', ev(500, [line(500, 'd1d4')]), ev(500), false);
+    expect(f.gained).toBe('r');
+    expect(f.evenTrade).toBe(false);
   });
 });
