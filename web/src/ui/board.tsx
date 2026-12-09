@@ -27,6 +27,8 @@ type Props = {
   onMove?: (from: string, to: string) => void;
   fx?: MoveFx | null;
   floats?: readonly FloatText[];
+  /** Small corner tag on a square, e.g. how many moves a slowed piece has left. */
+  tags?: Partial<Record<string, { text: string; label: string }>>;
   showCoords?: boolean;
   label?: string;
 };
@@ -42,7 +44,7 @@ function coords(square: string, orientation: Side) {
 
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], lastMove = null,
-  effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], showCoords = true,
+  effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
   label = 'Bàn cờ',
 }: Props) {
   const squares = useMemo(() => {
@@ -143,7 +145,7 @@ export default function PixelBoard({
               className={cls}
               data-sq={sq}
               tabIndex={sq === focus ? 0 : -1}
-              aria-label={[sq, name, effect && EFFECT_NAME[effect], isTarget && 'đi được', isCapture && 'bắt được', selected === sq && 'đang chọn'].filter(Boolean).join(', ')}
+              aria-label={[sq, name, effect && EFFECT_NAME[effect], tags[sq]?.label, isTarget && 'đi được', isCapture && 'bắt được', selected === sq && 'đang chọn'].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
               onClick={() => {
                 if (dragged.current) return void (dragged.current = false);
@@ -163,6 +165,7 @@ export default function PixelBoard({
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} />}
                 </span>
               )}
+              {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}
               {fx?.capture && fx.to === sq && <Burst key={`burst-${fx.id}`} />}
               {showCoords && col === 0 && <span className="wcb-rank" aria-hidden>{sq[1]}</span>}
               {showCoords && row === 7 && <span className="wcb-file" aria-hidden>{sq[0]}</span>}

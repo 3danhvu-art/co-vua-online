@@ -85,7 +85,9 @@ Ván mẫu trong bản xem thử: bạn cầm Trắng, máy đi ngẫu nhiên. T
 | Menu | Hồ sơ + hai Elo, chọn Weird / Cổ điển, nút Tìm trận lớn (đang tìm: đếm giây + Huỷ), ô Chung máy, Chơi với máy, Grimoire (Sắp có), Lịch sử. |
 | Cài đặt | Theme (Tối / Sáng / Theo máy), chuyển động, rung màn, toạ độ, hỏi lại trước khi đầu hàng, tài khoản. Lưu `localStorage['wc-settings']`. |
 
-Các màn đang chạy thật (chung máy, chơi với máy, online, lịch sử) cũng đã theo theme qua `styles.css`.
+| Weird chung máy (vòng 4) | **Chuẩn bị ván:** mỗi bên một cột thẻ chọn bộ (radio): tên bộ, số quân có ability, số tốt, đếm từng ability bằng icon; dưới là hai hàng quân xem trước (ô 40px, chip chữ). Lỗi bộ trang bị hiện trên nút Bắt đầu (`role="alert"`). Bảng ký hiệu 4 ability, Tầm xa ghi kiểu đi theo từng quân. **Bàn chơi:** dải trạng thái + bàn pixel 80px bên trái; cột phải: hai bên (quân Vua, bên đang đi có viền cam), Đi lại / Xoay bàn / Ván mới, quân đang chọn, nhật ký, các nước, ký hiệu. ≤1100px: cột xuống dưới bàn; ≤767px: bàn 40px. Ảnh `shots/weird-*.png`. |
+
+Các màn đang chạy thật (chung máy, chơi với máy, online, lịch sử) cũng đã theo theme qua `styles.css`. Các luật nút / ô nhập / nhãn cũ trong `styles.css` bỏ qua mọi thứ nằm trong `.wc` (`:where(:not(.wc *))`), để thành phần mới không bị viền cắt góc và bóng bevel cũ đè lên.
 
 ## 5. Khung, art và chuyển động
 
@@ -121,6 +123,8 @@ Các màn đang chạy thật (chung máy, chơi với máy, online, lịch sử
 | `web/src/ui/theme.ts` | `useTheme()`: đọc/lưu lựa chọn, theo hệ thống, chuyển 200ms |
 | `web/src/ui/board.tsx` / `.css` | Bàn cờ pixel, trạng thái, kéo-thả, hiệu ứng |
 | `web/src/ui/match.tsx` / `.css` | Màn đấu |
+| `web/src/ui/weird-play.tsx` / `.css` | Weird chung máy: `WeirdSetup`, `LoadoutPicker`, `WeirdTable`, `PromotionDialog`, `weirdBoardView` |
+| `docs/design/ui/patches/weird-local.patch` | Bản vá cho `web/src/weird/` (Dev áp) |
 | `web/src/ui/pages.tsx` / `.css` | Trang chủ, Đăng nhập, Menu, Cài đặt |
 | `web/src/ui/components.tsx` | Icon pixel, avatar pixel, top bar, nút theme, `PixelDialog` |
 | `web/src/ui/game-data.tsx` | Tên hiển thị của ability, lá, thời tiết, skill |

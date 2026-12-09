@@ -11,6 +11,9 @@ const ICONS = {
   hand: 'M3 6h2V2h2v4h1V1h2v5h1V2h2v5h1V4h2v7h-1v2h-1v2H5v-2H4v-2H3z',
   back: 'M6 3h2v2H6v1h8v4H6v1h2v2H6v-1H5v-1H4V9H3V7h1V6h1V5h1z',
   user: 'M5 1h6v1h1v5h-1v1H5V7H4V2h1zM3 9h10v1h1v5H2v-5h1z',
+  undo: 'M5 2h2v2h5v1h1v1h1v5h-1v1h-1v1H8v-2h3v-1h1V7h-1V6H7v2H5V7H4V6H3V5h1V4h1z',
+  flip: 'M3 1h2v1h1v1h1v2H5v9H3V5H1V3h1V2h1zM11 2h2v9h2v2h-1v1h-1v1h-2v-1h-1v-1H9v-2h2z',
+  plus: 'M6 2h4v4h4v4h-4v4H6v-4H2V6h4z',
 };
 export type IconName = keyof typeof ICONS;
 

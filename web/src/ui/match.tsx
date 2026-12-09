@@ -242,7 +242,9 @@ function SkillButton({ code, state, onUse }: { code: SkillCode; state: 'locked' 
   );
 }
 
-function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSrc: (c: PieceCode) => string }) {
+export type PieceInfo = NonNullable<Props['piece']>;
+
+export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSrc: (c: PieceCode) => string }) {
   if (!piece) {
     return (
       <Panel title="Quân đang chọn" className="wcm-piece">
@@ -274,7 +276,7 @@ function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSrc: (c: 
 
 const MARK: Record<LogEntry['kind'], string> = { move: '·', capture: '×', ability: '✦', card: '◆', weather: '≈', skill: '+' };
 
-function LogPanel({ log }: { log: readonly LogEntry[] }) {
+export function LogPanel({ log }: { log: readonly LogEntry[] }) {
   // Collapsed by default on phones.
   const [open, setOpen] = useState(() => !window.matchMedia?.('(max-width: 767px)').matches);
   return (
