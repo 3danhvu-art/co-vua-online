@@ -335,6 +335,7 @@ function Pages() {
           onTheme={choose}
           settings={settings}
           onChange={setSettings}
+          backTo="/menu"
           name="kimngan"
           onSignOut={() => navigate('/')}
         />

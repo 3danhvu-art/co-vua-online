@@ -12,10 +12,11 @@ type Props = {
   onHistory: () => void;
   onRating: (rating: number) => void;
   onSignOut: () => void;
+  online?: typeof useOnline;
 };
 
-export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onBot, onWeird, onHistory, onRating, onSignOut }: Props) {
-  const online = useOnline(serverUrl, getToken);
+export default function OnlineArea({ serverUrl, getToken, profile, onLocal, onBot, onWeird, onHistory, onRating, onSignOut, online: useOnlineHook = useOnline }: Props) {
+  const online = useOnlineHook(serverUrl, getToken);
   const { connection, searching, game, notice, rating } = online.state;
 
   useEffect(() => {

@@ -1,0 +1,10 @@
+import type { Session } from '@supabase/supabase-js';
+import type { ReactNode } from 'react';
+import { Navigate, useLocation } from 'react-router';
+
+export default function RequireAuth({ session, children }: { session: Session | null | undefined; children: ReactNode }) {
+  const location = useLocation();
+  if (session === undefined) return <p>Đang tải…</p>;
+  if (session === null) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  return <>{children}</>;
+}

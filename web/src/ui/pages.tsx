@@ -391,22 +391,23 @@ function Tile({ href, art, title, text, soon }: { href?: string; art: string; ti
 
 export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean };
 
-export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut }: Chrome & {
+export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo }: Chrome & {
   themeChoice: ThemeChoice;
   onTheme: (c: ThemeChoice) => void;
   settings: Settings;
   onChange: (s: Settings) => void;
-  name: string;
-  onSignOut: () => void;
+  name?: string;
+  onSignOut?: () => void;
+  backTo: string;
 }) {
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value });
   return (
     <div className="wc-shell">
       <TopBar
-        middle={<Nav signedIn />}
+        middle={<Nav signedIn={name !== undefined} />}
         actions={
           <>
-            <Link className="wc-btn" to="/menu"><Icon name="back" />Quay lại</Link>
+            <Link className="wc-btn" to={backTo}><Icon name="back" />Quay lại</Link>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
         }
@@ -443,10 +444,12 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
           <p className="wc-hint">Đi quân bằng kéo-thả hoặc bấm quân rồi bấm ô đích. Bàn phím: phím mũi tên để di chuyển, Enter để chọn.</p>
         </Panel>
 
-        <Panel title="Tài khoản">
-          <p className="wcp-account"><PixelAvatar name={name} size={40} /> Đang đăng nhập: <b>{name}</b></p>
-          <button className="wc-btn danger" onClick={onSignOut}>Đăng xuất</button>
-        </Panel>
+        {name !== undefined && (
+          <Panel title="Tài khoản">
+            <p className="wcp-account"><PixelAvatar name={name} size={40} /> Đang đăng nhập: <b>{name}</b></p>
+            <button className="wc-btn danger" onClick={onSignOut}>Đăng xuất</button>
+          </Panel>
+        )}
       </main>
     </div>
   );
