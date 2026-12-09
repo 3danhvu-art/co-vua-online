@@ -45,7 +45,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, createEn
         if (!result) {
           engine.current ??= createEngine();
           const found = await engine.current.analyse(verbose.slice(0, length).map((m) => m.lan), DEPTH);
-          result = { best: found.best, score: toWhite(found.score, length % 2 === 0 ? 'w' : 'b') };
+          result = { best: found.best, lines: found.lines, score: toWhite(found.score, length % 2 === 0 ? 'w' : 'b') };
         }
         cache.current.set(id, result);
         if (current) setVersion((value) => value + 1);

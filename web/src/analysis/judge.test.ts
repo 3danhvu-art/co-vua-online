@@ -19,8 +19,8 @@ describe('toWhite', () => {
 
 describe('finalEval', () => {
   it('chiếu hết và hoà không cần hỏi máy', () => {
-    expect(finalEval('f3 e5 g4 Qh4#'.split(' '))).toEqual({ score: { mate: -1 }, best: null });
-    expect(finalEval('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'.split(' '))).toEqual({ score: { cp: 0 }, best: null });
+    expect(finalEval('f3 e5 g4 Qh4#'.split(' '))).toEqual({ score: { mate: -1 }, best: null, lines: [] });
+    expect(finalEval('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'.split(' '))).toEqual({ score: { cp: 0 }, best: null, lines: [] });
     expect(finalEval([])).toBeNull();
   });
 });

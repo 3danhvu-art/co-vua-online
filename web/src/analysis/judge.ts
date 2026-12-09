@@ -1,19 +1,30 @@
 import { type Color, getStatus } from 'shared';
-import type { Score } from '../bot/engine';
+import type { Line, Score } from '../bot/engine';
 
 /** Đánh giá một thế cờ, luôn theo phía TRẮNG. best là nước máy chọn (dạng e2e4). */
-export type Eval = { score: Score; best: string | null };
+export type Eval = { score: Score; best: string | null; lines: Line[] };
 
-export type MoveKind = 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
+export type MoveKind =
+  | 'book' | 'brilliant' | 'great' | 'best' | 'excellent'
+  | 'good' | 'inaccuracy' | 'miss' | 'mistake' | 'blunder';
 
 export const KINDS: Record<MoveKind, { label: string; mark: string }> = {
-  best: { label: 'Tốt nhất', mark: '' },
+  book: { label: 'Theo sách', mark: 'Sách' },
+  brilliant: { label: 'Thiên tài', mark: '!!' },
+  great: { label: 'Tuyệt', mark: '!' },
+  best: { label: 'Tốt nhất', mark: '★' },
   excellent: { label: 'Xuất sắc', mark: '' },
   good: { label: 'Tốt', mark: '' },
   inaccuracy: { label: 'Thiếu chính xác', mark: '?!' },
+  miss: { label: 'Bỏ lỡ', mark: '✗' },
   mistake: { label: 'Sai lầm', mark: '?' },
   blunder: { label: 'Sai lầm nghiêm trọng', mark: '??' },
 };
+
+/** Thứ tự các hàng trong bảng tóm tắt. */
+export const KIND_ORDER: MoveKind[] = [
+  'brilliant', 'great', 'book', 'best', 'excellent', 'good', 'inaccuracy', 'mistake', 'miss', 'blunder',
+];
 
 export const toWhite = (score: Score, turn: Color): Score => {
   if (turn === 'w') return score;
@@ -31,10 +42,12 @@ export function finalEval(moves: readonly string[]): Eval | null {
   const status = getStatus(moves);
   if (!status.over) return null;
   const score: Score = status.winner ? { mate: status.winner === 'w' ? 1 : -1 } : { cp: 0 };
-  return { score, best: null };
+  return { score, best: null, lines: [] };
 }
 
-export function judgeMove(before: Eval, after: Eval, mover: Color, played: string) {
+type Judgeable = Pick<Eval, 'score' | 'best'>;
+
+export function judgeMove(before: Judgeable, after: Judgeable, mover: Color, played: string) {
   const change = winChance(before.score) - winChance(after.score);
   const drop = played === before.best ? 0 : Math.max(0, mover === 'w' ? change : -change);
   const kind: MoveKind =
