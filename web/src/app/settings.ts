@@ -3,9 +3,9 @@ import type { Settings } from '../ui/pages';
 
 export const DEFAULT_SETTINGS: Settings = { motion: 'system', shake: true, coords: true, confirmResign: true };
 
-export function loadSettings(storage: Storage = localStorage): Settings {
+export function loadSettings(storage?: Storage): Settings {
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(storage.getItem('wc-settings') ?? '{}') };
+    return { ...DEFAULT_SETTINGS, ...JSON.parse((storage ?? localStorage).getItem('wc-settings') ?? '{}') };
   } catch {
     return DEFAULT_SETTINGS;
   }

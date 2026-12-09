@@ -277,7 +277,9 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
 // Each route mounts fresh inside .wc-route, which plays the page-enter animation.
 function Preview() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return <div className="wc-route" key={pathname}><Pages /></div>;
 }
 

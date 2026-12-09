@@ -15,4 +15,8 @@ describe('loadSettings', () => {
   it('returns defaults for invalid JSON', () => {
     expect(loadSettings(store('{nope'))).toEqual(DEFAULT_SETTINGS);
   });
+  it('returns defaults when storage access throws', () => {
+    const blocked = { getItem: () => { throw new Error('blocked'); } } as unknown as Storage;
+    expect(loadSettings(blocked)).toEqual(DEFAULT_SETTINGS);
+  });
 });
