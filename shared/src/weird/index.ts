@@ -16,4 +16,5 @@ export {
 } from './game';
 export { loadoutErrors, ABILITIES_PER_SIDE, MAX_PER_PIECE, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
 export type { Preset } from './loadout';
-export type { WeirdEvent, WeirdMove } from './moves';
+export { ABILITY_KINDS } from './moves';
+export type { MoveKind, WeirdEvent, WeirdMove } from './moves';

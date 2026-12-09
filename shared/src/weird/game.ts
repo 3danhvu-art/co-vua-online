@@ -1,6 +1,6 @@
 import type { Color, Promotion, Status } from '../rules';
 import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
-import { applyMove, attacks, inCheck, legalMoves as generate, type WeirdEvent, type WeirdMove } from './moves';
+import { applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -10,7 +10,7 @@ export function legalMoves(state: WeirdState): WeirdMove[] {
   return moves;
 }
 
-export type MoveInput = { from: string; to: string; promotion?: Promotion };
+export type MoveInput = { from: string; to: string; promotion?: Promotion; via?: MoveKind };
 /** Bộ trang bị của một bên: ô xuất phát của quân → ability. */
 export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
@@ -104,7 +104,10 @@ export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string
 /** Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp. */
 export function playWeird(state: WeirdState, input: MoveInput): Played | null {
   if (weirdStatus(state).over) return null;
-  const move = legalMoves(state).find((m) => matches(m, input) && (!m.promotion || m.promotion === input.promotion));
+  // R3: không via thì lấy biến thể đầu tiên.
+  const move = legalMoves(state).find(
+    (m) => matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via),
+  );
   if (!move) return null;
   const applied = applyMove(state, move);
   const next = withSeen(applied.state, state.seen);

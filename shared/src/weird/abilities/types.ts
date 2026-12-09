@@ -1,0 +1,23 @@
+import type { Castling, Piece, WeirdState } from '../board';
+import type { AbilityCode } from '../board';
+import type { WeirdEvent, WeirdMove } from '../moves';
+import type { Color } from '../../rules';
+
+/** Bản nháp của nước đang thực hiện, để ability sửa bàn cờ. */
+export type Draft = {
+  board: (Piece | null)[];
+  castling: Castling;
+  events: WeirdEvent[];
+  mover: Color;
+  removed: Piece[];
+};
+
+export type AbilityModule = {
+  code: AbilityCode;
+  /** Nước chỉ có nhờ ability còn chưa dùng của quân ở from. */
+  moves?: (state: WeirdState, from: number) => WeirdMove[];
+  /** Hiệu ứng của quân bị ăn. */
+  onCaptured?: (draft: Draft, victim: Piece, square: number) => void;
+  /** Hiệu ứng của quân ăn. */
+  onCapture?: (draft: Draft, capturer: Piece, square: number) => void;
+};

@@ -1,13 +1,58 @@
 import type { Color, Promotion } from '../rules';
-import { type Castling, nameOf, other, type Piece, type PieceType, rankOf, step, type WeirdState } from './board';
+import { moduleOf } from './abilities';
+import {
+  type AbilityCode,
+  type Castling,
+  fileOf,
+  live,
+  nameOf,
+  other,
+  type Piece,
+  type PieceType,
+  rankOf,
+  spend,
+  step,
+  type WeirdState,
+} from './board';
 
-export type MoveKind = 'normal' | 'double' | 'castle' | 'enpassant';
+export type MoveKind =
+  | 'normal'
+  | 'double'
+  | 'castle'
+  | 'enpassant'
+  | 'boost'
+  | 'quick'
+  | 'jump'
+  | 'bash'
+  | 'forceCastle'
+  | 'pass';
+/** Các kiểu nước chỉ có nhờ ability (tiêu một ability). */
+export const ABILITY_KINDS: readonly MoveKind[] = ['boost', 'quick', 'jump', 'bash', 'forceCastle'];
 export type WeirdMove = { from: number; to: number; kind: MoveKind; promotion?: Promotion };
 
 export type WeirdEvent =
   | { type: 'move'; piece: string; from: string; to: string; kind: MoveKind }
   | { type: 'capture'; piece: string; target: string; square: string }
-  | { type: 'promote'; piece: string; to: PieceType };
+  | { type: 'promote'; piece: string; to: PieceType }
+  | { type: 'ability'; ability: AbilityCode; piece: string; square: string } // kích hoạt = lộ
+  | { type: 'shield'; piece: string; by: string; square: string; against: 'capture' | 'boom' | 'fear' }
+  | { type: 'ignore'; piece: string; target: string; abilities: AbilityCode[] }
+  | { type: 'boom'; piece: string; removed: string[] }
+  | { type: 'zombie'; piece: string; square: string }
+  | { type: 'fear'; piece: string; affected: string[] }
+  | { type: 'boost'; piece: string; affected: string[] }
+  | { type: 'push'; piece: string; target: string; from: string; to: string }
+  | { type: 'crown'; piece: string; square: string }
+  | { type: 'pass'; piece: string };
+
+/** Ability bị tiêu bởi mỗi kiểu nước. */
+const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
+  boost: 'confident',
+  quick: 'quick',
+  jump: 'jump',
+  bash: 'bash',
+  forceCastle: 'castle',
+};
 
 type Board = readonly (Piece | null)[];
 
@@ -122,12 +167,21 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
         const two = step(from, 0, 2 * dir);
         if (!piece.moved && !board[two]) add(two, 'double');
       }
-      return;
+    } else {
+      for (const t of reach) {
+        if (!board[t] || enemy(t)) add(t, 'normal');
+      }
+      if (piece.type === 'k') out.push(...castlingMoves(state, from));
     }
-    for (const t of reach) {
-      if (!board[t] || enemy(t)) add(t, 'normal');
+    // Nước nhờ ability: bỏ nước trùng đích với nước thường (R3), riêng bash luôn giữ.
+    for (const code of piece.abilities) {
+      if (!live(piece, code)) continue;
+      for (const m of moduleOf(code)?.moves?.(state, from) ?? []) {
+        const same = (o: WeirdMove) => o.from === m.from && o.to === m.to;
+        if (m.kind !== 'bash' && out.some(same)) continue;
+        out.push(...withPromotion(m, piece));
+      }
     }
-    if (piece.type === 'k') out.push(...castlingMoves(state, from));
   });
   return out;
 }
@@ -135,13 +189,14 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
 export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; removed: Piece[] };
 
 /** Thực hiện một nước đã biết là đúng luật đi của quân. */
-export function applyMove(state: WeirdState, move: WeirdMove): Applied {
+export function applyMove(state: WeirdState, move: WeirdMove, _effects = true): Applied {
   const board = [...state.board];
   const { turn } = state;
   const piece = board[move.from]!;
   const dir = forward(turn);
   const targetSquare = move.kind === 'enpassant' ? step(move.to, 0, -dir) : move.to;
   const target = board[targetSquare];
+  const pushing = move.kind === 'bash' && !!target;
   const castling = { ...state.castling };
   const events: WeirdEvent[] = [];
 
@@ -151,19 +206,29 @@ export function applyMove(state: WeirdState, move: WeirdMove): Applied {
     if (right) castling[right] = false;
   };
   let moved: Piece = { ...piece, moved: true };
+  const used = KIND_ABILITY[move.kind];
+  if (used) moved = spend(moved, used);
   if (move.promotion) {
     moved = { ...moved, type: move.promotion };
     events.push({ type: 'promote', piece: piece.id, to: move.promotion });
   }
   board[move.from] = null;
-  if (target) {
+  if (pushing) {
+    // Bash Push: đẩy lùi theo hướng bước, không phải ăn.
+    const back = step(move.to, fileOf(move.to) - fileOf(move.from), rankOf(move.to) - rankOf(move.from));
+    board[back] = { ...target!, moved: true };
+    clearCorner(move.to);
+    events.unshift({ type: 'push', piece: piece.id, target: target!.id, from: nameOf(move.to), to: nameOf(back) });
+  } else if (target) {
     board[targetSquare] = null;
     removed.push(target);
     clearCorner(targetSquare);
     events.unshift({ type: 'capture', piece: piece.id, target: target.id, square: nameOf(targetSquare) });
   }
   board[move.to] = moved;
+  // Thứ tự: ability, move, rồi các hiệu ứng.
   events.unshift({ type: 'move', piece: piece.id, from: nameOf(move.from), to: nameOf(move.to), kind: move.kind });
+  if (used) events.unshift({ type: 'ability', ability: used, piece: piece.id, square: nameOf(move.from) });
 
   if (move.kind === 'castle') {
     const kingSide = move.to > move.from;
@@ -195,5 +260,5 @@ export function applyMove(state: WeirdState, move: WeirdMove): Applied {
 }
 
 export function legalMoves(state: WeirdState): WeirdMove[] {
-  return pseudoMoves(state).filter((move) => !inCheck(applyMove(state, move).state.board, state.turn));
+  return pseudoMoves(state).filter((move) => !inCheck(applyMove(state, move, false).state.board, state.turn));
 }
