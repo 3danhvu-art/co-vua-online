@@ -229,9 +229,10 @@ function HeroScene({ pieceSrc }: Art) {
 
 export type AuthSubmit = { mode: 'signin' | 'signup'; name: string; email: string; password: string };
 
-export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, busy }: Chrome & Art & {
+export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice, busy }: Chrome & Art & {
   onSubmit: (data: AuthSubmit) => void;
   error?: string | null;
+  notice?: string | null;
   busy?: boolean;
 }) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -279,6 +280,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, busy }:
               {signup && <span className="wc-hint">Ít nhất 8 ký tự.</span>}
             </label>
             {message && <p className="wc-error" role="alert">{message}</p>}
+            {notice && <p className="wc-hint" role="status">{notice}</p>}
             <button className="wc-btn primary big" type="submit" disabled={busy}>
               {busy ? 'Đang gửi…' : signup ? 'Tạo tài khoản' : 'Đăng nhập'}
             </button>

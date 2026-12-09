@@ -1,25 +1,5 @@
 import { type FormEvent, useState } from 'react';
-
-type AuthResult = { data: { session: unknown }; error: { message: string; code?: string } | null };
-
-export type Auth = {
-  signInWithPassword(input: { email: string; password: string }): Promise<AuthResult>;
-  signUp(input: {
-    email: string;
-    password: string;
-    options: { data: { display_name: string }; emailRedirectTo: string };
-  }): Promise<AuthResult>;
-};
-
-const ERRORS: Record<string, string> = {
-  invalid_credentials: 'Email hoặc mật khẩu không đúng.',
-  email_not_confirmed: 'Bạn chưa xác nhận email.',
-  user_already_exists: 'Email này đã được đăng ký.',
-  weak_password: 'Mật khẩu quá yếu.',
-  email_address_not_authorized: 'Máy chủ email thử nghiệm không gửi được đến địa chỉ này.',
-  over_email_send_rate_limit: 'Đã gửi quá nhiều email, hãy thử lại sau.',
-  unexpected_failure: 'Không đăng ký được. Tên hiển thị có thể đã được dùng.',
-};
+import { type Auth, submitAuth } from './app/auth';
 
 export default function AuthForm({ auth }: { auth: Auth }) {
   const [registering, setRegistering] = useState(false);
@@ -40,21 +20,15 @@ export default function AuthForm({ auth }: { auth: Auth }) {
       return;
     }
     setBusy(true);
-    try {
-      const { data, error } = registering
-        ? await auth.signUp({
-            email,
-            password,
-            options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin },
-          })
-        : await auth.signInWithPassword({ email, password });
-      if (error) setError(ERRORS[error.code ?? ''] ?? error.message);
-      else if (!data.session) setMessage('Mở email và bấm liên kết xác nhận, sau đó đăng nhập.');
-    } catch {
-      setError('Không kết nối được. Hãy thử lại.');
-    } finally {
-      setBusy(false);
-    }
+    const result = await submitAuth(auth, {
+      mode: registering ? 'signup' : 'signin',
+      name: displayName,
+      email,
+      password,
+    });
+    setError(result.error);
+    setMessage(result.notice);
+    setBusy(false);
   }
 
   return (
