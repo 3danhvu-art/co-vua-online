@@ -1,0 +1,2 @@
+Opening names and ECO codes: lichess-org/chess-openings (https://raw.githubusercontent.com/lichess-org/chess-openings/master/), released under CC0 1.0.
+Downloaded: 2026-12-09
