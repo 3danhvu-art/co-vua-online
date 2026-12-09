@@ -3,7 +3,7 @@ import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, pa
 import { weirdView } from './view';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
-import { applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { ABILITY_KINDS, applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -42,10 +42,10 @@ function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = [])
   return { ...state, seen: [...seen, positionKey(state)] };
 }
 
-export function newWeirdGame(loadouts: Partial<Record<Color, Loadout>> = {}): WeirdState {
+export function newWeirdGame(loadouts: Record<Color, Loadout>): WeirdState {
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
-    return loadouts[color]?.[id] ?? [];
+    return loadouts[color][id] ?? [];
   };
   return withSeen({
     board: initialBoard(abilities),
@@ -88,13 +88,42 @@ function matches(move: WeirdMove, input: MoveInput): boolean {
   return nameOf(move.from) === input.from && nameOf(move.to) === input.to;
 }
 
-export function weirdTargets(state: WeirdState, from: string): string[] {
+export type Target = { to: string; ability: boolean }; // ability = chỉ đến được bằng kiểu nước của ability
+
+/** Các nước từ ô `from` trong góc nhìn của bên đang đi (không tính pass). */
+const fromView = (state: WeirdState, from: string) =>
+  viewMoves(state).filter((m) => m.kind !== 'pass' && nameOf(m.from) === from);
+
+/** Ô đích của quân ở `from`; ability: true khi mọi biến thể đến ô đó đều là kiểu ability. */
+export function weirdTargets(state: WeirdState, from: string): Target[] {
   if (weirdStatus(state).over) return [];
-  return [...new Set(legalMoves(state).filter((m) => nameOf(m.from) === from).map((m) => nameOf(m.to)))];
+  const targets = new Map<string, boolean>();
+  for (const m of fromView(state, from)) {
+    const to = nameOf(m.to);
+    targets.set(to, (targets.get(to) ?? true) && ABILITY_KINDS.includes(m.kind));
+  }
+  return [...targets].map(([to, ability]) => ({ to, ability }));
+}
+
+/** Các kiểu nước khác nhau từ → đến theo thứ tự R3; boost/quick/jump cùng đích là một hiệu ứng. */
+export function weirdOptions(state: WeirdState, from: string, to: string): MoveKind[] {
+  if (weirdStatus(state).over) return [];
+  const kinds: MoveKind[] = [];
+  let plainReach = false;
+  for (const m of fromView(state, from).filter((m) => nameOf(m.to) === to)) {
+    if (kinds.includes(m.kind)) continue;
+    const reach = m.kind === 'normal' || m.kind === 'double' || m.kind === 'boost' || m.kind === 'quick' || m.kind === 'jump';
+    if (m.kind === 'boost' || m.kind === 'quick' || m.kind === 'jump') {
+      if (plainReach) continue;
+    }
+    if (reach) plainReach = true;
+    kinds.push(m.kind);
+  }
+  return kinds;
 }
 
 export function weirdNeedsPromotion(state: WeirdState, from: string, to: string): boolean {
-  return legalMoves(state).some((m) => matches(m, { from, to }) && m.promotion);
+  return viewMoves(state).some((m) => matches(m, { from, to }) && m.promotion);
 }
 
 const LETTER = { p: '', z: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' } as const;
@@ -166,7 +195,7 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
 }
 
 /** Dựng lại ván từ bộ trang bị và danh sách nước đi; ném lỗi nếu có nước sai. */
-export function replayWeird(loadouts: Partial<Record<Color, Loadout>>, moves: readonly MoveInput[]) {
+export function replayWeird(loadouts: Record<Color, Loadout>, moves: readonly MoveInput[]) {
   let state = newWeirdGame(loadouts);
   const played: Played[] = [];
   for (const input of moves) {

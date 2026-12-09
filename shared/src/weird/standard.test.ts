@@ -27,7 +27,7 @@ describe('không có ability thì giống cờ vua chuẩn', () => {
     const random = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
     for (let game = 0; game < 40; game++) {
       const chess = new Chess();
-      let state = newWeirdGame();
+      let state = newWeirdGame({ w: {}, b: {} });
       for (let ply = 0; ply < 200; ply++) {
         const expected = chess.moves({ verbose: true }).map((m) => m.lan).sort();
         const actual = legalMoves(state).map((m) => nameOf(m.from) + nameOf(m.to) + (m.promotion ?? '')).sort();
