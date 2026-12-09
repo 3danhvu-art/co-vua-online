@@ -8,6 +8,7 @@ export {
   newWeirdGame,
   playWeird,
   replayWeird,
+  weirdCanPass,
   viewMoves,
   weirdFromFen,
   weirdInCheck,

@@ -1,5 +1,6 @@
 import type { Color, Promotion } from '../rules';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs } from './abilities';
+import { forceCastleMoves } from './abilities/castle';
 import {
   type AbilityCode,
   type Castling,
@@ -52,7 +53,6 @@ const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
   quick: 'quick',
   jump: 'jump',
   bash: 'bash',
-  forceCastle: 'castle',
 };
 
 type Board = readonly (Piece | null)[];
@@ -229,6 +229,8 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
     for (const module of MODULES) {
       if (live(piece, module.code)) module.moves?.(state, from).forEach(extra);
     }
+    // Force Castle luôn cuối (R3) và luôn khác castle thường.
+    if (piece.type === 'k') out.push(...forceCastleMoves(state, from));
   });
   return out;
 }
@@ -272,6 +274,7 @@ function blocked(state: WeirdState, capturer: Piece, square: number): Applied {
  * effects = false: ăn thường, bỏ qua Break, Shield và mọi hiệu ứng khi ăn / bị ăn.
  */
 export function applyMove(state: WeirdState, move: WeirdMove, effects = true): Applied {
+  if (state.extra !== null) return applyExtra(state, move);
   const board = [...state.board];
   const { turn } = state;
   const piece = board[move.from]!;
@@ -300,6 +303,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   const used = KIND_ABILITY[move.kind];
   if (used) moved = spend(moved, used);
   if (ignored.length) moved = spend(moved, 'break');
+  const forced = move.kind === 'forceCastle';
   if (move.promotion) {
     moved = { ...moved, type: move.promotion };
     events.push({ type: 'promote', piece: piece.id, to: move.promotion });
@@ -324,12 +328,19 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   if (ignored.length) events.unshift({ type: 'ability', ability: 'break', piece: piece.id, square: nameOf(move.from) });
   if (used) events.unshift({ type: 'ability', ability: used, piece: piece.id, square: nameOf(move.from) });
 
-  if (move.kind === 'castle') {
+  let extra: number | null = null;
+  if (move.kind === 'castle' || forced) {
     const kingSide = move.to > move.from;
     const rookFrom = kingSide ? move.from + 3 : move.from - 4;
     const rookTo = kingSide ? move.from + 1 : move.from - 1;
-    board[rookTo] = { ...board[rookFrom]!, moved: true };
+    const rook = board[rookFrom]!;
+    // Force Castle tiêu ability của Xe, và Xe được đi thêm 1 nước (turn chưa đổi).
+    board[rookTo] = forced ? { ...spend(rook, 'castle'), moved: true } : { ...rook, moved: true };
     board[rookFrom] = null;
+    if (forced) {
+      extra = rookTo;
+      events.unshift({ type: 'ability', ability: 'castle', piece: rook.id, square: nameOf(rookFrom) });
+    }
   }
   if (piece.type === 'k') {
     castling[`${turn}k`] = false;
@@ -357,15 +368,43 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   return {
     state: {
       board,
-      turn: other(turn),
+      turn: extra === null ? other(turn) : turn,
       castling,
       ep: move.kind === 'double' ? step(move.from, 0, dir) : null,
       halfmove: reset ? 0 : state.halfmove + 1,
-      fullmove: state.fullmove + (turn === 'b' ? 1 : 0),
-      extra: null,
+      fullmove: state.fullmove + (turn === 'b' && extra === null ? 1 : 0),
+      extra,
     },
     events,
     removed,
+  };
+}
+
+/** Nước thêm của Xe sau Force Castle: Xe đi không ăn, hoặc bỏ qua (pass). Đây là nước thứ hai của lượt: không chạy bộ đếm. */
+function applyExtra(state: WeirdState, move: WeirdMove): Applied {
+  const board = [...state.board];
+  const rook = board[move.from]!;
+  const events: WeirdEvent[] = [];
+  if (move.kind === 'pass') {
+    events.push({ type: 'pass', piece: rook.id });
+  } else {
+    // Xe bị Fear: nước thêm tính là một nước của chính nó (không phải pass).
+    board[move.from] = null;
+    board[move.to] = { ...rook, fear: Math.max(0, rook.fear - 1) };
+    events.push({ type: 'move', piece: rook.id, from: nameOf(move.from), to: nameOf(move.to), kind: 'normal' });
+  }
+  return {
+    state: {
+      board,
+      turn: other(state.turn),
+      castling: state.castling,
+      ep: null,
+      halfmove: state.halfmove + (move.kind === 'pass' ? 0 : 1),
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+    },
+    events,
+    removed: [],
   };
 }
 
@@ -377,8 +416,23 @@ function effectful(state: WeirdState, move: WeirdMove): boolean {
   return piece.abilities.length > piece.spent.length || target.abilities.length > target.spent.length;
 }
 
+/** Đang trong nước thêm: Xe đi không ăn, không để hai Vua bị chiếu (kể cả chiếu mở), hoặc pass. */
+function extraMoves(state: WeirdState): WeirdMove[] {
+  const from = state.extra!;
+  const rook = state.board[from]!;
+  const moves: WeirdMove[] = attacks(state.board, from)
+    .filter((to) => !state.board[to])
+    .map((to) => ({ from, to, kind: 'normal' as const }))
+    .filter((move) => {
+      const { board } = applyExtra(state, move).state;
+      return !inCheck(board, rook.color) && !inCheck(board, other(rook.color));
+    });
+  return [...moves, { from, to: from, kind: 'pass' }];
+}
+
 /** Hợp lệ khi Vua an toàn cả khi ăn thường lẫn khi có hiệu ứng (ghim vẫn tính dù có Shield). */
 export function legalMoves(state: WeirdState): WeirdMove[] {
+  if (state.extra !== null) return extraMoves(state);
   const safe = (move: WeirdMove, effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn);
   return pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
 }

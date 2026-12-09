@@ -101,12 +101,18 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
   const piece = before.board[move.from]!;
   const capture = events.some((e) => e.type === 'capture');
   const base =
-    move.kind === 'castle'
-      ? move.to > move.from ? 'O-O' : 'O-O-O'
-      : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
+    move.kind === 'pass'
+      ? `${nameOf(move.from)} pass`
+      : move.kind === 'castle' || move.kind === 'forceCastle'
+        ? move.to > move.from ? 'O-O' : 'O-O-O'
+        : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
   const status = weirdStatus(after);
   return base + (status.over && status.reason === 'checkmate' ? '#' : weirdInCheck(after) ? '+' : '');
 }
+
+/** Đang trong nước thêm của Xe (sau Force Castle): người đi được bỏ qua bằng pass. */
+export const weirdCanPass = (state: WeirdState): boolean =>
+  state.extra !== null && legalMoves(state).some((m) => m.kind === 'pass');
 
 export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
 
