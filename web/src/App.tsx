@@ -71,6 +71,12 @@ function Account({ client, onPlay }: { client: SupabaseClient; onPlay: (mode: Mo
       .then(({ data }) => data && setProfile({ name: data.display_name, rating: data.rating }));
   }, [client, userId]);
 
+  const nameTaken = useCallback(async (name: string) => {
+    const { data, error } = await client.rpc('display_name_taken', { name });
+    if (error) throw error;
+    return data === true;
+  }, [client]);
+
   const getToken = useCallback(
     async () => (await client.auth.getSession()).data.session?.access_token ?? '',
     [client],
@@ -80,7 +86,7 @@ function Account({ client, onPlay }: { client: SupabaseClient; onPlay: (mode: Mo
   if (!session) {
     return (
       <section className="home">
-        <AuthForm auth={client.auth} />
+        <AuthForm auth={client.auth} nameTaken={nameTaken} />
         <OfflineModes onPlay={onPlay} />
       </section>
     );

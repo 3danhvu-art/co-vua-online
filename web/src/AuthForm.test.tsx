@@ -63,4 +63,23 @@ describe('AuthForm', () => {
     submit('Đăng nhập');
     expect((await screen.findByRole('alert')).textContent).toBe('Email hoặc mật khẩu không đúng.');
   });
+  it('tên đã có người dùng thì báo ngay, không gửi đăng ký', async () => {
+    const auth = fake();
+    const nameTaken = vi.fn(async () => true);
+    render(<AuthForm auth={auth} nameTaken={nameTaken} />);
+    fill('anhvu');
+    submit('Đăng ký');
+    expect((await screen.findByRole('alert')).textContent).toBe('Tên hiển thị này đã có người dùng, hãy chọn tên khác.');
+    expect(nameTaken).toHaveBeenCalledWith('anhvu');
+    expect(auth.signUp).not.toHaveBeenCalled();
+  });
+  it('không kiểm tra được tên thì vẫn đăng ký, lỗi chung của Supabase được dịch', async () => {
+    const auth = fake({
+      signUp: vi.fn(async () => ({ data: { session: null }, error: { message: 'Database error saving new user' } })),
+    });
+    render(<AuthForm auth={auth} nameTaken={async () => Promise.reject(new Error('offline'))} />);
+    fill('anhvu');
+    submit('Đăng ký');
+    expect((await screen.findByRole('alert')).textContent).toBe('Không đăng ký được. Tên hiển thị có thể đã được dùng.');
+  });
 });

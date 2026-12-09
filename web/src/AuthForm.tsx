@@ -20,8 +20,19 @@ const ERRORS: Record<string, string> = {
   over_email_send_rate_limit: 'Đã gửi quá nhiều email, hãy thử lại sau.',
   unexpected_failure: 'Không đăng ký được. Tên hiển thị có thể đã được dùng.',
 };
+const NAME_TAKEN = 'Tên hiển thị này đã có người dùng, hãy chọn tên khác.';
 
-export default function AuthForm({ auth }: { auth: Auth }) {
+// Supabase Auth gói lỗi trigger tạo hồ sơ (thường là tên trùng) thành câu chung này.
+const messageOf = (error: { message: string; code?: string }) =>
+  ERRORS[error.code ?? ''] ?? (error.message === 'Database error saving new user' ? ERRORS.unexpected_failure : error.message);
+
+type Props = {
+  auth: Auth;
+  /** Hỏi trước tên hiển thị đã có người dùng chưa; lỗi mạng thì cứ thử đăng ký. */
+  nameTaken?: (name: string) => Promise<boolean>;
+};
+
+export default function AuthForm({ auth, nameTaken }: Props) {
   const [registering, setRegistering] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -41,6 +52,10 @@ export default function AuthForm({ auth }: { auth: Auth }) {
     }
     setBusy(true);
     try {
+      if (registering && nameTaken && (await nameTaken(displayName).catch(() => false))) {
+        setError(NAME_TAKEN);
+        return;
+      }
       const { data, error } = registering
         ? await auth.signUp({
             email,
@@ -48,7 +63,7 @@ export default function AuthForm({ auth }: { auth: Auth }) {
             options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin },
           })
         : await auth.signInWithPassword({ email, password });
-      if (error) setError(ERRORS[error.code ?? ''] ?? error.message);
+      if (error) setError(messageOf(error));
       else if (!data.session) setMessage('Mở email và bấm liên kết xác nhận, sau đó đăng nhập.');
     } catch {
       setError('Không kết nối được. Hãy thử lại.');
