@@ -47,9 +47,8 @@ export type WeirdEvent =
   | { type: 'crown'; piece: string; square: string }
   | { type: 'pass'; piece: string };
 
-/** Ability bị tiêu bởi mỗi kiểu nước. */
+/** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
 const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
-  boost: 'confident',
   quick: 'quick',
   jump: 'jump',
   bash: 'bash',
@@ -78,11 +77,17 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
   return out;
 }
 
-/** Các ô quân ở square có thể ăn (đứng ở ô nào cũng tính, kể cả ô trống). */
+/**
+ * Các ô quân ở square có thể ăn (đứng ở ô nào cũng tính, kể cả ô trống).
+ * Tầm với thường, gồm cả giới hạn của Fear: quân trượt tối đa 5 ô, Mã chỉ 2 ô chéo trước, Tốt không có.
+ */
 export function attacks(board: Board, square: number): number[] {
   const piece = board[square]!;
+  const feared = piece.fear > 0;
+  const range = feared ? 5 : 7;
   switch (piece.type) {
     case 'p': {
+      if (feared) return [];
       const dir = forward(piece.color);
       return [step(square, -1, dir), step(square, 1, dir)].filter((t) => t >= 0);
     }
@@ -90,14 +95,16 @@ export function attacks(board: Board, square: number): number[] {
       const dir = forward(piece.color);
       return [step(square, 0, dir), step(square, -1, 0), step(square, 1, 0)].filter((t) => t >= 0);
     }
-    case 'n':
-      return jumps(square, KNIGHT);
+    case 'n': {
+      const dir = forward(piece.color);
+      return feared ? [step(square, -1, dir), step(square, 1, dir)].filter((t) => t >= 0) : jumps(square, KNIGHT);
+    }
     case 'b':
-      return slide(board, square, DIAG, 7);
+      return slide(board, square, DIAG, range);
     case 'r':
-      return slide(board, square, ORTHO, 7);
+      return slide(board, square, ORTHO, range);
     case 'q':
-      return slide(board, square, [...ORTHO, ...DIAG], 7);
+      return slide(board, square, [...ORTHO, ...DIAG], range);
     case 'k':
       return jumps(square, [...ORTHO, ...DIAG]);
   }
@@ -142,6 +149,41 @@ function castlingMoves(state: WeirdState, square: number): WeirdMove[] {
   return out;
 }
 
+const BOOST_KNIGHT = [[1, 3], [3, 1], [3, -1], [1, -3], [-1, -3], [-3, -1], [-3, 1], [-1, 3]] as const;
+
+/**
+ * Nước nâng cao của Pushing Confident (quân có boost > 0), không bao giờ ăn Vua và không tạo chiếu.
+ * Tốt: thẳng 2 ô (2 ô trống) hoặc ăn chéo xa 2 ô (ô giữa trống). Mã: nhảy (1,3).
+ * Vua: 2 ô theo 8 hướng, ô giữa trống và không bị khống chế, Vua không đang bị chiếu.
+ */
+function boostMoves(state: WeirdState, from: number): WeirdMove[] {
+  const { board } = state;
+  const piece = board[from]!;
+  const open = (t: number) => t >= 0 && (!board[t] || (board[t]!.color !== piece.color && board[t]!.type !== 'k'));
+  const out: WeirdMove[] = [];
+  const add = (to: number) => out.push({ from, to, kind: 'boost' });
+  if (piece.type === 'p') {
+    const dir = forward(piece.color);
+    const one = step(from, 0, dir);
+    const two = step(from, 0, 2 * dir);
+    if (one >= 0 && two >= 0 && !board[one] && !board[two]) add(two);
+    for (const df of [-1, 1]) {
+      const mid = step(from, df, dir);
+      const t = step(from, 2 * df, 2 * dir);
+      if (mid >= 0 && t >= 0 && !board[mid] && board[t] && open(t)) add(t);
+    }
+  } else if (piece.type === 'n') {
+    for (const t of jumps(from, BOOST_KNIGHT)) if (open(t)) add(t);
+  } else if (piece.type === 'k' && !inCheck(board, piece.color)) {
+    for (const [df, dr] of [...ORTHO, ...DIAG]) {
+      const mid = step(from, df, dr);
+      const t = step(from, 2 * df, 2 * dr);
+      if (mid >= 0 && t >= 0 && !board[mid] && open(t) && !isAttacked(board, mid, other(piece.color))) add(t);
+    }
+  }
+  return out;
+}
+
 function withPromotion(move: WeirdMove, piece: Piece): WeirdMove[] {
   const last = piece.color === 'w' ? 7 : 0;
   if (piece.type !== 'p' || rankOf(move.to) !== last) return [move];
@@ -154,6 +196,8 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
   const out: WeirdMove[] = [];
   board.forEach((piece, from) => {
     if (piece?.color !== turn) return;
+    // Zombie đang chờ và Tốt bị Fear không đi được.
+    if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0)) return;
     const add = (to: number, kind: MoveKind) => out.push(...withPromotion({ from, to, kind }, piece));
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
     const reach = attacks(board, from);
@@ -175,14 +219,15 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
       }
       if (piece.type === 'k') out.push(...castlingMoves(state, from));
     }
-    // Nước nhờ ability: bỏ nước trùng đích với nước thường (R3), riêng bash luôn giữ.
+    // Nước nhờ ability (boost rồi quick, jump, bash): bỏ nước trùng đích với biến thể trước (R3), riêng bash luôn giữ.
+    const extra = (m: WeirdMove) => {
+      const same = (o: WeirdMove) => o.from === m.from && o.to === m.to && o.kind !== 'bash';
+      if (m.kind !== 'bash' && out.some(same)) return;
+      out.push(...withPromotion(m, piece));
+    };
+    if (piece.boost > 0) boostMoves(state, from).forEach(extra);
     for (const module of MODULES) {
-      if (!live(piece, module.code)) continue;
-      for (const m of module.moves?.(state, from) ?? []) {
-        const same = (o: WeirdMove) => o.from === m.from && o.to === m.to && o.kind !== 'bash';
-        if (m.kind !== 'bash' && out.some(same)) continue;
-        out.push(...withPromotion(m, piece));
-      }
+      if (live(piece, module.code)) module.moves?.(state, from).forEach(extra);
     }
   });
   return out;
@@ -190,10 +235,23 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
 
 export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; removed: Piece[] };
 
-/** Shield chặn nước ăn: quân ăn đứng yên, bên ăn mất lượt (R7: bộ đếm do Task 4 lo). */
+/**
+ * Bộ đếm cuối nước của bên color: boost và wait giảm 1; Fear giảm cho quân vừa đi (moved)
+ * và cho mọi Tốt bị Fear (R1). Gọi trước hiệu ứng nên buff / Fear vừa nhận trong nước này không giảm.
+ */
+function upkeep(board: (Piece | null)[], color: Color, moved: number | null) {
+  board.forEach((p, i) => {
+    if (p?.color !== color || !(p.boost || p.wait || p.fear)) return;
+    const fear = p.fear > 0 && (i === moved || p.type === 'p') ? p.fear - 1 : p.fear;
+    board[i] = { ...p, boost: Math.max(0, p.boost - 1), wait: Math.max(0, p.wait - 1), fear };
+  });
+}
+
+/** Shield chặn nước ăn: quân ăn đứng yên, bên ăn mất lượt; bộ đếm vẫn chạy (R7). */
 function blocked(state: WeirdState, capturer: Piece, square: number): Applied {
   const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [] };
   shieldAbsorbs(draft, square, capturer.id, 'capture');
+  upkeep(draft.board, state.turn, null);
   return {
     state: {
       board: draft.board,
@@ -237,7 +295,8 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     const right = CORNERS[nameOf(square)];
     if (right) castling[right] = false;
   };
-  let moved: Piece = { ...piece, moved: true };
+  // Dùng buff thì về 0.
+  let moved: Piece = { ...piece, moved: true, boost: move.kind === 'boost' ? 0 : piece.boost };
   const used = KIND_ABILITY[move.kind];
   if (used) moved = spend(moved, used);
   if (ignored.length) moved = spend(moved, 'break');
@@ -277,6 +336,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     castling[`${turn}q`] = false;
   }
   clearCorner(move.from);
+  upkeep(board, turn, move.to);
 
   if (effects && capturing) {
     const draft: Draft = { board, castling, events, mover: turn, removed };
