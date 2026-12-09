@@ -288,7 +288,6 @@ function Pages() {
   const navigate = useNavigate();
   const { theme, choice, choose, toggle } = useTheme();
   const [settings, setSettings] = useSettings();
-  const [mode, setMode] = useState<'weird' | 'classic'>('weird');
   const [searching, setSearching] = useState<number | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [matchKey, setMatchKey] = useState(0);
@@ -318,9 +317,8 @@ function Pages() {
       return (
         <Menu
           {...chrome}
-          profile={{ name: 'kimngan', ratingWeird: 1510, ratingClassic: 1388 }}
-          mode={mode}
-          onMode={setMode}
+          profile={{ name: 'kimngan', ratingWeird: 1450, ratingClassic: 1388 }}
+          weirdRanked
           searching={searching}
           onSearch={() => setSearching(0)}
           onCancel={() => setSearching(null)}

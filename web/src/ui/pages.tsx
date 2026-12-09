@@ -295,17 +295,19 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
 /* ================= Main menu ================= */
 
 export type MenuProps = Chrome & {
-  profile: { name: string; ratingWeird: number; ratingClassic: number };
-  mode: 'weird' | 'classic';
-  onMode: (mode: 'weird' | 'classic') => void;
+  profile: { name: string; ratingWeird: number | null; ratingClassic: number };
+  weirdRanked?: boolean;
   searching: number | null;
   onSearch: () => void;
   onCancel: () => void;
   connected: boolean;
+  onRetry?: () => void;
+  notice?: string | null;
 };
 
-export function Menu({ theme, onToggleTheme, profile, mode, onMode, searching, onSearch, onCancel, connected }: MenuProps) {
-  const weird = mode === 'weird';
+export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice }: MenuProps) {
+  const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
+  const weird = weirdRanked && picked === 'weird';
   return (
     <div className="wc-shell">
       <TopBar
@@ -323,7 +325,7 @@ export function Menu({ theme, onToggleTheme, profile, mode, onMode, searching, o
           <div>
             <h1 className="wcp-hello">{profile.name}</h1>
             <p className="wcp-ratings">
-              <span>Weird <b>{profile.ratingWeird}</b></span>
+              <span>Weird <b>{profile.ratingWeird ?? '—'}</b></span>
               <span>Cổ điển <b>{profile.ratingClassic}</b></span>
             </p>
           </div>
@@ -331,9 +333,13 @@ export function Menu({ theme, onToggleTheme, profile, mode, onMode, searching, o
 
         <section className="wc-panel wcp-play" aria-labelledby="play-title">
           <h2 id="play-title">Trận xếp hạng</h2>
+          {notice && <p className="wc-hint" role="status">{notice}</p>}
           <fieldset className="wc-seg" aria-label="Chế độ">
-            <label><input type="radio" name="mode" checked={weird} onChange={() => onMode('weird')} /><span>Weird</span></label>
-            <label><input type="radio" name="mode" checked={!weird} onChange={() => onMode('classic')} /><span>Cổ điển</span></label>
+            <label>
+              <input type="radio" name="mode" checked={weird} disabled={!weirdRanked} onChange={() => setPicked('weird')} />
+              <span>Weird{!weirdRanked && ' · Sắp có'}</span>
+            </label>
+            <label><input type="radio" name="mode" checked={!weird} onChange={() => setPicked('classic')} /><span>Cổ điển</span></label>
           </fieldset>
           <p className="wcp-mode-note">
             {weird ? 'Ability, thẻ phép và thời tiết. Mang bộ trang bị đang lắp trong Grimoire.' : 'Cờ vua chuẩn, không phép.'}
@@ -349,11 +355,17 @@ export function Menu({ theme, onToggleTheme, profile, mode, onMode, searching, o
               <button className="wc-btn" onClick={onCancel}>Huỷ tìm</button>
             </div>
           )}
-          {!connected && <p className="wc-error" role="alert">Chưa kết nối được máy chủ. Đang thử lại…</p>}
+          {!connected && (
+            <p className="wc-error" role="alert">
+              {onRetry ? 'Không kết nối được máy chủ.' : 'Chưa kết nối được máy chủ. Đang thử lại…'}
+              {onRetry && <> <button className="wc-btn" onClick={onRetry}>Thử lại</button></>}
+            </p>
+          )}
         </section>
 
         <nav className="wcp-tiles" aria-label="Chế độ khác">
-          <Tile href="/local" art="/art/pieces/wp.png" title="Chơi chung máy" text="Hai người, một màn hình. Có cả Weird." />
+          <Tile href="/local" art="/art/pieces/wp.png" title="Cờ thường chung máy" text="Hai người, một màn hình, luật cờ chuẩn." />
+          <Tile href="/weird" art="/art/pieces/wk.png" title="Weird chung máy" text="Hai người, một màn hình, có ability và thẻ phép." />
           <Tile href="/bot" art="/art/pieces/wb.png" title="Chơi với máy" text="Luyện với Stockfish, chế độ Cổ điển." />
           <Tile art="/art/cards/back.png" title="Grimoire" text="Lắp ability, chọn bộ 10 lá và board skill." soon />
           <Tile href="/history" art="/art/icons/slow.png" title="Lịch sử" text="Xem lại các ván online đã chơi." />
