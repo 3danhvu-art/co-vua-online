@@ -7,7 +7,7 @@ import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from
 import PixelBoard from './board';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
 import {
-  ABILITY, type AbilityCode, CARD, type CardCode, type PieceCode, pieceKind, SIDE_NAME, type Side, SKILL, type SkillCode,
+  ABILITY, type AbilityCode, artIcon, CARD, type CardCode, type PieceCode, pieceKind, SIDE_NAME, type Side, SKILL, type SkillCode,
   WEATHER, type WeatherCode,
 } from './game-data';
 import type { Theme } from './theme';
@@ -234,6 +234,7 @@ function SkillButton({ code, state, onUse }: { code: SkillCode; state: 'locked' 
   const s = SKILL[code];
   return (
     <button className={`wcm-skill ${state}`} disabled={state !== 'ready'} onClick={onUse}>
+      <img className="px wcm-skill-icon" src={artIcon(code)} alt="" width={48} height={48} />
       <span className="wcm-skill-tag">Board skill</span>
       <strong>{s.name}</strong>
       <small>{state === 'ready' ? `Dùng ngay, không mất lượt. ${s.text}` : state === 'used' ? 'Đã dùng trong trận này' : `Mở khi: ${s.when.toLowerCase()}`}</small>

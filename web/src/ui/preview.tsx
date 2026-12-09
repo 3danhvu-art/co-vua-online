@@ -1,7 +1,6 @@
 /**
  * Dev-only preview of the WeirdChess site: http://localhost:5173/src/ui/preview.html
  * Routes: #/ (landing), #/login, #/menu, #/match, #/settings.
- * Uses AI 3's sample sprites from docs/design/art/samples/gold until final art is in web/public/art.
  * The match is a playable sample: chess.js for legal moves, a random reply, and one scripted Weird rule (Chặn).
  */
 import './theme.css';
@@ -15,9 +14,9 @@ import MatchScreen, { type HandCard, type LogEntry } from './match';
 import { Landing, Login, Menu, type Settings, SettingsPage } from './pages';
 import { useTheme } from './theme';
 
-const art = import.meta.glob('../../../docs/design/art/samples/gold/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const img = (name: string) => art[`../../../docs/design/art/samples/gold/${name}.png`];
-const pieceSrc = (code: PieceCode) => img(code);
+// AI 3's final art (web/public/art, approved 2026-12-09).
+const pieceSrc = (code: PieceCode) => `/art/pieces/${code}.png`;
+const cardArt = Object.fromEntries(['teleport', 'shield', 'freeze', 'revive', 'back'].map((c) => [c, `/art/cards/${c}.png`]));
 
 function useRoute() {
   const [route, setRoute] = useState(() => location.hash || '#/');
@@ -237,7 +236,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
       hand={handCards}
       selectedCard={card}
       onCard={(i) => setCard(card === i ? null : i)}
-      cardArt={{ shield: img('card-shield'), back: img('card-back') }}
+      cardArt={cardArt}
       skill={{ code: 'boots', state: 'locked' }}
       onSkill={() => {}}
       weather={{ turn: moveNumber, slots: [{ code: 'lava', warn: 8, from: 9, to: 11 }, { code: 'ice', warn: 16, from: 17, to: 19 }] }}

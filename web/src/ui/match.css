@@ -116,7 +116,7 @@
 .w-lava { --w: #ff6e1e; }
 .w-portal { --w: #a24bff; }
 .wcm-w-icon { width: 24px; height: 24px; margin-top: 2px; background: var(--w); }
-.w-ice .wcm-w-icon { clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%); }
+.w-ice .wcm-w-icon { background: url('/art/icons/blizzard.png') center / 24px 24px no-repeat; image-rendering: pixelated; }
 .w-lava .wcm-w-icon { clip-path: polygon(50% 0, 70% 30%, 85% 20%, 100% 100%, 0 100%, 15% 35%, 30% 45%); }
 .w-portal .wcm-w-icon { clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%, 25% 25%, 25% 75%, 75% 75%, 75% 25%, 25% 25%, 0 25%); }
 @keyframes wcm-soon { 50% { border-color: transparent; } }
@@ -174,6 +174,10 @@
   border: 2px dashed var(--edge);
   border-radius: calc(var(--radius) * 0.6);
 }
+.wcm-skill { grid-template-columns: 48px 1fr; column-gap: 12px; align-items: center; }
+.wcm-skill > :not(.wcm-skill-icon) { grid-column: 2; }
+.wcm-skill-icon { grid-row: 1 / span 3; width: 48px; height: 48px; }
+.wcm-skill.locked .wcm-skill-icon { filter: grayscale(1); opacity: 0.6; }
 .wcm-skill strong { font: 700 16px/1.2 var(--font-pixel); color: var(--text); }
 .wcm-skill small { font-size: 13px; line-height: 1.35; }
 .wcm-skill-tag { font: 500 12px/1 var(--font-pixel); }
@@ -189,8 +193,8 @@
 .wcm-piece-head small { color: var(--text-2); font-size: 13px; }
 .wcm-status { margin-top: 10px !important; padding: 6px 10px; font-size: 14px; background: var(--page); border-left: 4px solid var(--energy); }
 .wcm-abilities { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.wcm-abilities li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 14px; line-height: 1.4; }
-.wcm-abilities .wc-badge { --s: 22px; margin-top: 2px; }
+.wcm-abilities li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 14px; line-height: 1.4; }
+.wcm-abilities .wc-badge { --s: 24px; margin-top: 2px; }
 .wcm-abilities strong { font-family: var(--font-pixel); }
 .wcm-abilities em { font-style: normal; font-size: 12px; color: var(--text-2); }
 

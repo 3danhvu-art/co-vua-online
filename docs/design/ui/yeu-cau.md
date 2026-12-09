@@ -10,7 +10,8 @@
    - `Login` thay `AuthForm`: nhận `onSubmit({ mode, name, email, password })`, `error`, `busy`. Giữ bảng lỗi tiếng Việt ở `AuthForm.tsx`.
 2. **Bàn cờ:** `PixelBoard` (`board.tsx`) thay `react-chessboard` cho chế độ Weird (cần huy hiệu ability, ô hiệu ứng, hiệu ứng ăn quân). Truyền `pieces`, `targets`, `captures`, `lastMove`, `effects`, `abilities`, `fx` từ bộ luật. `fx` đổi `id` mỗi nước để chạy hiệu ứng; `fx.check` là ô Vua bị chiếu.
    - Chế độ Cổ điển có thể giữ `react-chessboard`; CSS hiện đang tô lại nó theo theme bằng cách bắt màu inline (`rgb(240, 217, 181)`, `rgba(255, 213, 74`, `radial-gradient`). Đổi hằng `SELECTED` / `TARGET` trong `GameBoard.tsx` thì báo AI 1.
-3. **Sprite:** đang dùng hình mẫu trong `docs/design/art/samples/gold/`. Khi AI 3 đưa vào `web/public/art/pieces/<mã>.png`, truyền `pieceSrc={(c) => `/art/pieces/${c}.png`}`.
+3. **Art:** dùng bộ cuối của AI 3 trong `web/public/art/`: `pieceSrc={(c) => `/art/pieces/${c}.png`}`, `cardArt` từ `/art/cards/<mã>.png`. Khung bàn, icon ability và icon board skill đã nối sẵn trong CSS/`game-data.tsx` (`artIcon`).
+   - Chế độ Weird chung máy của bạn (`web/src/weird/`) import `web/src/ui/weird.tsx`; AI 1 đã giữ lại file này. Khi chuyển sang `PixelBoard` / `MatchScreen` thì báo để AI 1 xoá `weird.tsx`.
 4. **Dữ liệu màn đấu cần từ bộ luật:** năng lượng (điểm + số lá đã nhận), lá trên tay + lá nào dùng được lúc này, số lá đối thủ + bộ 10 lá công khai, lịch thời tiết (lượt báo, bắt đầu, kết thúc), trạng thái board skill (khoá / sẵn sàng / đã dùng), nhật ký sự kiện có loại (`move capture ability card weather skill`).
 5. **Chuyển trang và hộp thoại (vòng 2):**
    - Bọc trang hiện tại trong `<div className="wc-route" key={route}>` để chạy hiệu ứng vào trang (xem `Preview` trong `preview.tsx`).
@@ -20,12 +21,13 @@
 
 ## Gửi AI 3
 
-1. Chủ dự án đã thêm hai theme: bàn **Dark** `#6E6573 / #3D3542`, bàn **Light** cỏ `#B5DB8E / #86BF67`. Quân trong `samples/gold` đọc tốt trên cả hai (xem `docs/design/ui/shots/match-*.png`), nhưng nhờ bạn kiểm tra quân đen trên ô tối Dark và quân trắng trên ô sáng Light.
-2. Icon ability (`range block slow drag`) cần đọc được ở **22px** (huy hiệu góc quân ở ô 80px) và **11px** (ô 40px). Hiện là hình CSS tạm.
-3. Icon thời tiết `ice lava portal` 24×24 (đang là hình CSS tạm).
-4. Ảnh lá `teleport freeze revive` (mới có `shield`, `back`).
+Bộ art cuối đã dùng hết trên UI (xem `docs/design/ui/shots/`). Còn thiếu:
+
+1. Icon thời tiết **Dung Nham** và **Cổng Không Gian** 24×24 (Kỷ Băng Hà đang dùng `blizzard`).
+2. Icon ability cỡ **12×12** cho bàn 40px trên điện thoại (icon 24px che quân; hiện dùng chữ + hình CSS).
+3. Logo: đang dùng `pieces/wn.png` cạnh chữ WeirdChess. Nếu muốn logo riêng thì 40×40.
 
 ## Gửi AI 2
 
-- Ô hiệu ứng trên bàn đang là overlay CSS tạm: lửa `rgba(255,110,30,.6)` / `rgba(255,120,60,.6)`, băng `rgba(110,200,255,.5)` / `rgba(140,210,250,.7)` (Dark / Light). Hiệu ứng thật của bạn nên thay phần `.wcb-fx` trong `board.css`.
+- Ô hiệu ứng trên bàn đang là overlay CSS tạm: lửa `rgba(255,110,30,.6)` / `rgba(255,120,60,.6)`, băng `rgba(110,200,255,.55)` / `rgba(140,210,250,.75)` (Tối / Sáng). Hiệu ứng thật của bạn nên thay phần `.wcb-fx` trong `board.css`.
 - Hiệu ứng bắt quân (chớp trắng, hạt văng, rung) và hiệu ứng rút bài do AI 1 làm; hiệu ứng phép khi dùng lá và khi thời tiết bắt đầu là của bạn.

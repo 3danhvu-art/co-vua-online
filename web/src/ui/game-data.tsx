@@ -43,6 +43,9 @@ export const SKILL: Record<SkillCode, { name: string; kind: string; when: string
   blizzard: { name: 'Bão Tuyết', kind: 'Tăng cường', when: 'Khi đang Băng và bạn đã ăn ≥ 3 quân', text: 'Quân trượt địch đi tối đa 2 ô.' },
 };
 
+/** AI 3 art paths (docs/design/style.md §7). */
+export const artIcon = (code: AbilityCode | SkillCode) => `/art/icons/${code}.png`;
+
 /** Energy from captures (spec §4). 3 points = 1 card. */
 export const ENERGY: Record<string, number> = { p: 1, n: 1.5, b: 1.5, r: 6, q: 9, k: 0 };
 

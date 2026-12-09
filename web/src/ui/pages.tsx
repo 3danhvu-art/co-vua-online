@@ -1,8 +1,9 @@
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
-import { ABILITY, type PieceCode } from './game-data';
+import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
+import './board.css';
 import './pages.css';
 
 type Chrome = { theme: Theme; onToggleTheme: () => void };
@@ -22,20 +23,41 @@ function Nav({ current, signedIn }: { current: string; signedIn: boolean }) {
 }
 
 /* ================= Landing (trang chủ) ================= */
+/* Layout after the owner's Day mockup (hero + framed board, ticker, numbered sections,
+   theme band, call-to-action band). Copy and features follow the WeirdChess spec. */
+
+const TICKER = ['Ability cho từng quân', 'Thẻ phép thay nước đi', 'Thời tiết đổi bàn cờ', 'Phép không giết được Vua'];
 
 export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
+  const pick = (t: Theme) => t !== theme && onToggleTheme();
   return (
-    <div className="wc-shell">
-      <TopBar middle={<Nav current="#/" signedIn={false} />} actions={<ThemeToggle theme={theme} onToggle={onToggleTheme} />} />
-      <main className="wcp-landing">
+    <div className="wc-shell wcp-home">
+      <TopBar
+        middle={
+          <nav className="wc-nav" aria-label="Trang chủ">
+            <a href="#khac">Có gì khác</a>
+            <a href="#che-do">Chế độ chơi</a>
+            <a href="#giao-dien">Giao diện</a>
+          </nav>
+        }
+        actions={
+          <>
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <a className="wc-btn ghost wcp-hide-s" href="#/login">Đăng nhập</a>
+            <a className="wc-btn primary" href="#/login">Chơi ngay</a>
+          </>
+        }
+      />
+      <main>
         <section className="wcp-hero">
           <div className="wcp-hero-copy">
-            <h1>Cờ vua, nhưng quân nào cũng có chiêu.</h1>
+            <span className="wc-chip">♟ cờ vua · nhưng có chiêu</span>
+            <h1>Cờ vua,<br /><span className="wcp-hl">nhưng quân nào</span><br />cũng có chiêu.</h1>
             <p className="wcp-lead">
               Luật cờ giữ nguyên. Mỗi quân mang tối đa hai ability, bạn cầm thêm thẻ phép, và cứ vài lượt bàn cờ lại đổi thời tiết.
             </p>
             <div className="wcp-cta">
-              <a className="wc-btn primary big" href="#/login">Chơi online</a>
+              <a className="wc-btn primary big" href="#/login">▶ Chơi online</a>
               <a className="wc-btn big" href="#/match">Chơi thử, không cần tài khoản</a>
             </div>
             <p className="wcp-small">Thích cờ thường? Chế độ Cổ điển vẫn có, với Elo riêng.</p>
@@ -43,25 +65,90 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
           <HeroScene pieceSrc={pieceSrc} />
         </section>
 
-        <section className="wcp-features" aria-label="Có gì khác">
-          <Feature title="Ability cho từng quân" art={<span className="wcp-badges">{(['range', 'block', 'slow', 'drag'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`}>{ABILITY[a].mark}</span>)}</span>}>
-            Tầm xa, Chặn, Làm chậm, Kéo theo. Lắp cho tối đa 10 quân, ít nhất 4 tốt. Đối thủ luôn thấy quân nào có gì.
-          </Feature>
-          <Feature title="Thẻ phép thay nước đi" art={<span className="wcp-mini-cards"><i>◆</i><i>✱</i><i>⇄</i></span>}>
-            Mang bộ 10 lá vào trận. Ăn quân để tích năng lượng, 3 điểm đổi 1 lá. Dùng lá là hết lượt.
-          </Feature>
-          <Feature title="Thời tiết đổi bàn cờ" art={<span className="wcp-weathers"><i className="w-ice" /><i className="w-lava" /><i className="w-portal" /></span>}>
-            Kỷ Băng Hà, Dung Nham, Cổng Không Gian. Báo trước một lượt, chạy ba lượt. Chọn board skill để kháng hoặc tận dụng.
-          </Feature>
+        <div className="wcp-ticker" aria-hidden>
+          <div>
+            {[...TICKER, ...TICKER, ...TICKER].map((t, i) => <span key={i}>✦ {t}</span>)}
+          </div>
+        </div>
+
+        <section className="wcp-section" id="khac" aria-labelledby="khac-t">
+          <header className="wcp-section-head">
+            <span className="wc-kicker">01 · Có gì khác</span>
+            <h2 id="khac-t">Vẫn là cờ vua. Chỉ thêm vài chiêu.</h2>
+          </header>
+          <div className="wcp-features">
+            <Feature title="Ability cho từng quân" art={
+              <div className="wcp-art green">
+                <img className="px wcp-art-piece" src={pieceSrc('wn')} alt="" />
+                <span className="wcp-icons">{(['range', 'block', 'slow', 'drag'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />)}</span>
+              </div>
+            }>
+              Tầm xa, Chặn, Làm chậm, Kéo theo. Lắp cho tối đa 10 quân, ít nhất 4 tốt. Đối thủ luôn thấy quân nào có gì.
+            </Feature>
+            <Feature title="Thẻ phép thay nước đi" art={
+              <div className="wcp-art cream">
+                {(['shield', 'freeze', 'teleport'] as const).map((c) => <img key={c} className="px wcp-art-card" src={`/art/cards/${c}.png`} alt="" />)}
+              </div>
+            }>
+              Mang bộ 10 lá vào trận. Ăn quân để tích năng lượng, 3 điểm đổi 1 lá. Dùng lá là hết lượt.
+            </Feature>
+            <Feature title="Thời tiết đổi bàn cờ" art={
+              <div className="wcp-art tiles">
+                {Array.from({ length: 9 }, (_, i) => <i key={i} className={{ 1: 'lava', 5: 'ice', 6: 'portal' }[i] ?? ''} />)}
+              </div>
+            }>
+              Kỷ Băng Hà, Dung Nham, Cổng Không Gian. Báo trước một lượt, chạy ba lượt. Chọn board skill để kháng hoặc tận dụng.
+            </Feature>
+          </div>
         </section>
 
-        <section className="wcp-rule wc-panel">
-          <h2>Một luật không đổi</h2>
-          <p>Phép không bao giờ giết được Vua. Ván chỉ kết thúc bằng chiếu hết, đầu hàng hoặc hết giờ, như cờ vua thật.</p>
+        <section className="wcp-section" id="che-do" aria-labelledby="che-do-t">
+          <header className="wcp-section-head">
+            <span className="wc-kicker">02 · Chế độ chơi</span>
+            <h2 id="che-do-t">Chọn cách bạn muốn đấu.</h2>
+          </header>
+          <div className="wcp-modes">
+            <Mode href="#/login" piece="wk" title="Xếp hạng Weird" hot pieceSrc={pieceSrc}>Ability, thẻ phép và thời tiết. Elo Weird riêng.</Mode>
+            <Mode href="#/login" piece="wr" title="Xếp hạng Cổ điển" pieceSrc={pieceSrc}>Cờ vua thường, ghép đối thủ cùng trình.</Mode>
+            <Mode href="#/match" piece="wp" title="Chơi chung máy" pieceSrc={pieceSrc}>Hai người, một màn hình. Có cả Weird.</Mode>
+            <Mode href="#/login" piece="wb" title="Chơi với máy" pieceSrc={pieceSrc}>Luyện với Stockfish, chế độ Cổ điển.</Mode>
+          </div>
+        </section>
+
+        <section className="wcp-section" id="giao-dien" aria-labelledby="giao-dien-t">
+          <div className="wcp-band">
+            <div>
+              <span className="wc-kicker">03 · Sáng hay tối?</span>
+              <h2 id="giao-dien-t">Hai giao diện, một bộ quân.</h2>
+              <p>Bàn cỏ cho ban ngày, bàn đá tím cho ván đêm khuya. Đổi bằng nút trên thanh menu, hoặc bấm thử bên cạnh.</p>
+            </div>
+            <div className="wcp-minis">
+              {(['light', 'dark'] as const).map((t) => (
+                <button key={t} className={`wcp-mini t-${t}`} aria-pressed={theme === t} onClick={() => pick(t)}>
+                  <span className="wcp-mini-board" aria-hidden>
+                    {Array.from({ length: 8 }, (_, i) => (
+                      <i key={i}>{i === 1 && <img className="px" src={pieceSrc('bp')} alt="" />}{i === 6 && <img className="px" src={pieceSrc('wn')} alt="" />}</i>
+                    ))}
+                  </span>
+                  <span>{t === 'light' ? 'Sáng · Bàn cỏ' : 'Tối · Bàn đá'}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="wcp-final">
+          <div className="wcp-final-pieces" aria-hidden>
+            <img className="px" src={pieceSrc('bk')} alt="" />
+            <img className="px wcp-lift" src={pieceSrc('wk')} alt="" />
+          </div>
+          <h2>Sẵn sàng cho một ván có chiêu?</h2>
+          <a className="wc-btn big" href="#/login">▶ Chơi ngay, miễn phí</a>
+          <p>Một luật không đổi: phép không bao giờ giết được Vua. Ván chỉ kết thúc bằng chiếu hết, đầu hàng hoặc hết giờ, như cờ vua thật.</p>
         </section>
       </main>
       <footer className="wcp-foot">
-        <span>WeirdChess</span>
+        <span className="wcp-foot-logo">WeirdChess</span>
         <span>Chơi với máy dùng Stockfish.js (GPLv3)</span>
       </footer>
     </div>
@@ -70,42 +157,69 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
 
 function Feature({ title, art, children }: { title: string; art: ReactNode; children: ReactNode }) {
   return (
-    <article className="wcp-feature">
-      <div className="wcp-feature-art" aria-hidden>{art}</div>
+    <article className="wc-panel wcp-feature">
+      <div aria-hidden>{art}</div>
       <h3>{title}</h3>
       <p>{children}</p>
     </article>
   );
 }
 
-/** Looping 4x3 vignette: a knight jumps at a pawn with Chặn, bounces off, the turn passes. */
+function Mode({ href, piece, title, hot, children, pieceSrc }: Art & {
+  href: string; piece: PieceCode; title: string; hot?: boolean; children: ReactNode;
+}) {
+  return (
+    <a className={`wcp-mode${hot ? ' hot' : ''}`} href={href}>
+      <img className="px" src={pieceSrc(piece)} alt="" width={80} height={80} />
+      <b>{title}</b>
+      <span>{children}</span>
+    </a>
+  );
+}
+
+/** Hero: 6x6 corner of a game. A knight jumps at a pawn with Chặn, bounces off, the turn passes. */
+const SCENE: (PieceCode | null)[][] = [
+  ['br', null, null, 'bq', 'bk', null],
+  ['bp', 'bp', null, null, 'bp', 'bp'],
+  [null, null, 'bn', 'bp', null, null],
+  [null, null, null, 'wp', null, null],
+  ['wp', null, null, null, 'wb', null],
+  ['wr', null, null, null, 'wk', null],
+];
+const SCENE_FX: Record<string, string> = { '25': 'lava', '31': 'lava', '22': 'ice' };
+const SCENE_AB: Record<string, AbilityCode> = { '11': 'slow', '23': 'block', '44': 'range', '40': 'drag' };
+
 function HeroScene({ pieceSrc }: Art) {
-  const layout: (PieceCode | null)[][] = [
-    [null, 'bk', null, null],
-    [null, null, 'bp', null],
-    [null, null, null, null],
-    [null, 'wn', null, 'wk'],
-  ];
   return (
     <figure className="wcp-scene" aria-label="Mã trắng nhảy vào ăn Tốt đen có Chặn, bị chặn lại và mất lượt">
       <div className="wcp-scene-board">
-        {layout.flatMap((row, r) =>
+        {SCENE.flatMap((row, r) =>
           row.map((piece, c) => {
-            const light = (r + c) % 2 === 0;
             const sq = `${r}${c}`;
             return (
-              <div key={sq} className={`wcp-sq ${light ? 'l' : 'd'}${sq === '12' ? ' target' : ''}`}>
-                {piece && piece !== 'wn' && <img className="px" src={pieceSrc(piece)} alt="" />}
-                {sq === '12' && <span className="wc-badges wc-side-b wcp-scene-badge"><span className="wc-badge wc-ab-block">C</span></span>}
+              <div key={sq} className={`wcp-sq ${(r + c) % 2 === 0 ? 'l' : 'd'}${sq === '23' ? ' target' : ''}`}>
+                {SCENE_FX[sq] && <span className={`wcb-fx ${SCENE_FX[sq]}`} />}
+                {piece && <img className="px" src={pieceSrc(piece)} alt="" />}
+                {SCENE_AB[sq] && <span className="wc-badges"><span className={`wc-badge wc-ab-${SCENE_AB[sq]}`} /></span>}
               </div>
             );
           }),
         )}
-        <img className="px wcp-knight" src={pieceSrc('wn')} alt="" />
-        <span className="wcp-shield" aria-hidden />
-        <span className="wcp-pop" aria-hidden>Chặn!</span>
+        <div className="wcp-anim">
+          <img className="px wcp-knight" src={pieceSrc('wn')} alt="" />
+          <span className="wcp-shield" aria-hidden />
+          <span className="wcp-pop" aria-hidden>Chặn!</span>
+        </div>
       </div>
-      <figcaption>Tốt có <b>Chặn</b>: Mã bật lại, Trắng mất lượt.</figcaption>
+      <div className="wc-panel wcp-callout a">
+        <span className="wc-kicker">Ability · Tốt</span>
+        <b>{ABILITY.block.name}</b>
+        <span>{ABILITY.block.text}</span>
+      </div>
+      <div className="wc-panel wcp-callout b">
+        <span className="wcp-callout-icon" aria-hidden>❄</span>
+        <span><b>Mã đen bị Đóng Băng</b><span>Không đi được lượt kế</span></span>
+      </div>
     </figure>
   );
 }
@@ -236,19 +350,20 @@ export function Menu({ theme, onToggleTheme, profile, mode, onMode, searching, o
         </section>
 
         <nav className="wcp-tiles" aria-label="Chế độ khác">
-          <Tile href="#/match" title="Chơi chung máy" text="Hai người, một màn hình. Có cả Weird." />
-          <Tile href="#/menu" title="Chơi với máy" text="Luyện với Stockfish, chế độ Cổ điển." />
-          <Tile title="Grimoire" text="Lắp ability, chọn bộ 10 lá và board skill." soon />
-          <Tile href="#/menu" title="Lịch sử" text="Xem lại các ván online đã chơi." />
+          <Tile href="#/match" art="/art/pieces/wp.png" title="Chơi chung máy" text="Hai người, một màn hình. Có cả Weird." />
+          <Tile href="#/menu" art="/art/pieces/wb.png" title="Chơi với máy" text="Luyện với Stockfish, chế độ Cổ điển." />
+          <Tile art="/art/cards/back.png" title="Grimoire" text="Lắp ability, chọn bộ 10 lá và board skill." soon />
+          <Tile href="#/menu" art="/art/icons/slow.png" title="Lịch sử" text="Xem lại các ván online đã chơi." />
         </nav>
       </main>
     </div>
   );
 }
 
-function Tile({ href, title, text, soon }: { href?: string; title: string; text: string; soon?: boolean }) {
+function Tile({ href, art, title, text, soon }: { href?: string; art: string; title: string; text: string; soon?: boolean }) {
   const body = (
     <>
+      <img className="px wcp-tile-art" src={art} alt="" />
       <strong>{title}</strong>
       <span>{text}</span>
       {soon && <em>Sắp có</em>}
@@ -286,7 +401,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
         <Panel title="Giao diện">
           <fieldset className="wcp-themes">
             <legend className="wc-hint">Chủ đề màu. Lưu trên máy này.</legend>
-            {([['dark', 'Tối', 'Đấu trường dưới ánh đuốc'], ['light', 'Sáng', 'Bàn cỏ ấm áp'], ['system', 'Theo máy', 'Đổi theo cài đặt hệ thống']] as const).map(([value, label, note]) => (
+            {([['dark', 'Tối', 'Bàn đá tím cho ván đêm khuya'], ['light', 'Sáng', 'Bàn cỏ ấm áp ban ngày'], ['system', 'Theo máy', 'Đổi theo cài đặt hệ thống']] as const).map(([value, label, note]) => (
               <label key={value} className={`wcp-theme-opt t-${value}`}>
                 <input type="radio" name="theme" checked={themeChoice === value} onChange={() => onTheme(value)} />
                 <span className="wcp-swatch" aria-hidden><i /><i /><i /><i /></span>

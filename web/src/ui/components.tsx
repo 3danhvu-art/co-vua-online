@@ -61,7 +61,8 @@ export function TopBar({ middle, actions, chip }: { middle?: ReactNode; actions?
   return (
     <header className="wc-top">
       <a className="wc-logo" href="#/" aria-label="WeirdChess, trang chủ">
-        Weird<b>Chess</b>
+        <img src="/art/pieces/wn.png" alt="" width={40} height={40} />
+        <span>Weird<b>Chess</b></span>
       </a>
       <div className={`wc-top-mid${chip ? ' chip' : ''}`}>{middle}</div>
       <div className="wc-top-actions">{actions}</div>

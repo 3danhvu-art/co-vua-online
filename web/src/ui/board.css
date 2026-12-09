@@ -3,22 +3,12 @@
   --sq: 80px;
   --px: calc(var(--sq) / 40);
   width: max-content;
-  padding: calc(var(--px) * 10);
-  background: var(--frame-wood);
-  border: 4px solid var(--frame-edge);
-  border-radius: var(--frame-radius);
-  box-shadow:
-    inset 0 0 0 3px var(--frame-edge-2),
-    inset 0 5px 0 3px var(--frame-hi),
-    inset 0 -5px 0 3px var(--frame-lo),
-    0 6px 0 var(--frame-lo);
 }
 .wcb {
   display: grid;
   grid-template-columns: repeat(8, var(--sq));
   grid-template-rows: repeat(8, var(--sq));
-  border: 3px solid var(--frame-edge);
-  border-radius: calc(var(--frame-radius) / 3);
+  border: 3px solid var(--edge);
   overflow: hidden;
   touch-action: none;
 }
@@ -153,8 +143,8 @@
 
 /* Phone: 40px squares, board 320px, no wooden frame (approved 2026-12-09) */
 @media (max-width: 767px) {
-  .wcb-frame { --sq: 40px; padding: 0; border-width: 0; box-shadow: none; background: none; }
-  .wcb { border-width: 2px; border-radius: 0; }
+  .wcb-frame { --sq: 40px; }
+  .wcb { border-width: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wcb-sq.sel .wcb-piece img { transform: translateY(-6px); }

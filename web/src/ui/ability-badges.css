@@ -1,19 +1,41 @@
-.wc-badges { position: absolute; left: 0; bottom: 0; display: flex; gap: 1px; pointer-events: none; z-index: 2; }
+/*
+ * Ability markers. Default: AI 3's 24x24 icons (web/public/art/icons/), whole-number scale only
+ * (set --s to 24px, 48px...). On the 40px phone board an icon would cover the piece, so the
+ * board falls back to a small letter in a shaped chip. Never colour alone: icon or shape + letter.
+ */
+.wc-badges { position: absolute; left: 0; bottom: 0; display: flex; gap: 0; pointer-events: none; z-index: 2; }
 .wc-badge {
-  --s: calc(var(--px, 1px) * 11);
+  --s: 24px;
   width: var(--s);
   height: var(--s);
   flex: none;
-  overflow: hidden;
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  font: 700 calc(var(--s) * 0.72) / 1 var(--font-pixel);
-  color: #1b1007;
-  background: #e8b04a;
+  overflow: hidden;
+  color: transparent;
+  font-size: 0;
+  background: var(--icon) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }
-.wc-side-b .wc-badge { background: #ede3d6; }
-/* Shape per ability, so the marker is never colour-only */
-.wc-ab-range { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.wc-ab-block { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); padding-bottom: 12%; }
-.wc-ab-slow { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
-.wc-ab-drag { clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 30%; }
+.wc-ab-range { --icon: url('/art/icons/range.png'); }
+.wc-ab-block { --icon: url('/art/icons/block.png'); }
+.wc-ab-slow { --icon: url('/art/icons/slow.png'); }
+.wc-ab-drag { --icon: url('/art/icons/drag.png'); }
+.wcb .wc-badges { left: 2px; bottom: 2px; }
+.wcb .wc-badge { filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.45)); }
+
+@media (max-width: 767px) {
+  .wcb .wc-badges { left: 0; bottom: 0; gap: 1px; }
+  .wcb .wc-badge {
+    --s: 11px;
+    filter: none;
+    background: #f2c14e;
+    color: #17120f;
+    font: 700 8px / 1 var(--font-pixel);
+  }
+  .wcb .wc-side-b .wc-badge { background: #fff8ec; }
+  .wcb .wc-ab-range { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .wcb .wc-ab-block { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
+  .wcb .wc-ab-slow { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+  .wcb .wc-ab-drag { clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 30%; }
+}
