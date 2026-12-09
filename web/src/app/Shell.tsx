@@ -13,9 +13,9 @@ export default function Shell({ theme, onToggleTheme, back, children }: {
   return (
     <div className="wc-shell">
       <TopBar
-        middle={back && <Link className="wc-btn" to={back}>← Về</Link>}
         actions={
           <>
+            {back && <Link className="wc-btn" to={back}>← Về</Link>}
             <Link className="wc-btn" to="/settings" aria-label="Cài đặt"><Icon name="gear" /></Link>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
