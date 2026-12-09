@@ -380,6 +380,10 @@ body.wc {
   .wc-nav a { padding: 14px 6px; font-size: 14px; }
 }
 
+@media (max-width: 360px) {
+  .wc-logo span { display: none; }
+}
+
 /* ---------- Reduced motion (OS or in-app setting) ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) * { animation: none !important; transition: none !important; }

@@ -1,0 +1,123 @@
+.wcc-match {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) minmax(260px, 330px);
+  align-items: start;
+  justify-content: center;
+  gap: clamp(20px, 3vw, 44px);
+  margin: 0 auto 28px;
+}
+
+.wcc-main, .wcc-side { display: grid; min-width: 0; gap: 16px; align-content: start; }
+.wcc-side { grid-template-columns: minmax(0, 1fr); }
+.wcc-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.wcc-heading h1, .wcc-setup h1 { margin: 0; font: 700 clamp(24px, 3vw, 36px)/1.15 var(--font-pixel); }
+.wcc-status {
+  margin: 0;
+  padding: 6px 10px;
+  border: 2px solid var(--edge);
+  background: var(--band);
+  color: var(--band-ink);
+  font-weight: 700;
+}
+.wcc-status[data-tone='waiting'], .wcc-status[data-tone='over'] { background: var(--panel); color: var(--text); }
+.wcc-status[data-tone='check'] { background: var(--panel); color: var(--danger); }
+
+.wcc-board {
+  --eval-lane: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(5px, 1vw, 12px);
+  border: 3px solid var(--edge);
+  background: var(--panel-2);
+  box-shadow: 5px 5px 0 var(--shadow);
+}
+.wcc-board[data-evaluation] { grid-template-columns: var(--eval-lane) minmax(0, 1fr); gap: 6px; }
+.wcc-board[data-evaluation] > .board { grid-column: 2; grid-row: 1; }
+.wcc-board > .board { width: 100%; padding: 0; box-shadow: none; outline: 1px solid var(--edge); }
+.wcc-board > .eval-bar { grid-column: 1; grid-row: 1; width: 100%; }
+.wcc-board .eval-bar span { color: #fff8ec; }
+.wcc-piece { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.wcc-last.light { background: var(--last-light); }
+.wcc-last.dark { background: var(--last-dark); }
+
+.wcc-controls { display: grid; gap: 12px; }
+.wcc-controls > :is(p, .wc-panel-title), .wcc-moves .moves { margin: 0; }
+.wcc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.wcc-actions .wc-btn { flex: 1 1 auto; justify-content: center; }
+.wcc-eval {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.wcc-eval input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.wcc-eval-feedback > :first-child { margin-top: 0; }
+.wcc-eval-feedback > :last-child { margin-bottom: 0; }
+.wcc-controls .notice { margin: 0; }
+.wcc-controls .notice button { margin-left: 0; }
+.wcc-moves summary { cursor: pointer; }
+.wc .wcc-moves:not([open]) summary { border: 0; padding: 0; margin: 0; }
+.wcc-moves summary small { float: right; margin-left: 8px; }
+.wcc-moves .moves { max-height: min(300px, 34vh); padding: 4px 4px 4px 36px; }
+.wcc-moves .moves li { padding: 2px 0; }
+.wcc-moves .moves span { min-width: 0; width: 50%; padding-inline: 6px; }
+.wcc-moves .moves [aria-current='step'] { color: var(--text); background: var(--page-2); font-weight: 700; }
+.wcc-empty { margin: 0; color: var(--text-2); }
+
+.wcc-player {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px solid var(--edge);
+  background: var(--panel);
+}
+.wcc-player > span { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.wcc-player strong { font-variant-numeric: tabular-nums; }
+.wcc-player.active strong { padding-inline: 6px; background: var(--band); color: var(--band-ink); }
+
+.wcc-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+  width: min(100%, 1020px);
+  margin: 0 auto 28px;
+}
+.wc .wcc-setup-options { padding: clamp(20px, 3vw, 32px); }
+.wcc-setup-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.wcc-setup-header img { flex: none; }
+.wcc-setup form { display: grid; gap: 16px; }
+.wcc-setup fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wcc-setup legend { font-weight: 700; margin-bottom: 6px; }
+.wcc-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.wcc-options .wc-btn { flex: 1; justify-content: center; padding-inline: 8px; }
+.wcc-setup .wc-btn.big { justify-content: center; }
+.wcc-setup-preview { min-width: 0; margin: 0; }
+.wcc-setup-preview figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+.wcc-setup-preview figcaption span { color: var(--text-2); }
+
+@media (min-width: 821px) {
+  /* Leave room for both players and a turn header that may wrap. */
+  .wcc-match:has(.wcc-main > .wcc-player) {
+    grid-template-columns: minmax(0, clamp(320px, calc(100svh - 355px), 680px)) minmax(260px, 330px);
+  }
+}
+@media (max-width: 820px) {
+  .wcc-match { grid-template-columns: minmax(0, 620px); }
+  .wcc-setup { grid-template-columns: minmax(0, 1fr); width: min(100%, 560px); }
+  .wcc-setup-preview { display: none; }
+}
+@media (max-width: 480px) {
+  .wcc-match, .wcc-main, .wcc-side { gap: 12px; }
+  .wcc-board { --eval-lane: 16px; }
+  .wc .wcc-controls, .wc .wcc-moves { padding: 12px; }
+}

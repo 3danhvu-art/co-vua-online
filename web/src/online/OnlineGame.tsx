@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { type Color, type RatingChange, replay } from 'shared';
 import GameBoard from '../GameBoard';
-import MoveList from '../MoveList';
+import Review from '../analysis/Review';
+import ClassicMatch from '../ui/ClassicMatch';
 import { PixelDialog } from '../ui/components';
 import { formatClock, type OnlineState, resultText } from './state';
 import type { useOnline } from './useOnline';
@@ -9,6 +10,7 @@ import type { useOnline } from './useOnline';
 type Props = {
   game: NonNullable<OnlineState['game']>;
   connected: boolean;
+  onReconnect?: () => void;
   /** Có sau khi server lưu xong ván này. */
   ratingChange: RatingChange | null;
   actions: Pick<ReturnType<typeof useOnline>, 'move' | 'resign' | 'offerDraw' | 'declineDraw' | 'leaveGame' | 'search'>;
@@ -16,9 +18,10 @@ type Props = {
   confirmResign: boolean;
 };
 
-export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, ratingChange, actions, confirmResign }: Props) {
+export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, onReconnect, ratingChange, actions, confirmResign }: Props) {
   const [now, setNow] = useState(Date.now);
   const [asking, setAsking] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(timer);
@@ -34,61 +37,73 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
     const info = color === 'w' ? snapshot.white : snapshot.black;
     const left = snapshot.clock[color] - (running && turn === color ? Math.max(0, now - at) : 0);
     return (
-      <div className={`player${!result && turn === color ? ' active' : ''}`}>
-        <span>{info.name} ({info.rating})</span>
+      <div className={`wcc-player${!result && turn === color ? ' active' : ''}`}>
+        <span><img className="px" src={`/art/pieces/${color}k.png`} alt="" width={32} height={32} /> <b>{info.name}</b> ({info.rating})</span>
         <strong>{formatClock(left)}</strong>
       </div>
     );
   };
 
-  const status = result ? resultText(result, you) : turn === you ? 'Đến lượt bạn' : 'Đợi đối thủ';
+  const orientation = you === 'w' ? 'white' : 'black';
+  const status = result ? resultText(result, you)
+    : !connected ? (onReconnect ? 'Mất kết nối' : 'Mất kết nối · Đang kết nối lại…')
+      : optimistic ? 'Đang gửi nước đi…'
+        : turn === you ? 'Đến lượt bạn' : 'Đợi đối thủ';
+
+  if (result && reviewing) {
+    return (
+      <>
+        <p><button className="wc-btn" onClick={() => setReviewing(false)}>← Về ván cờ</button></p>
+        <Review moves={snapshot.moves} orientation={orientation} />
+      </>
+    );
+  }
 
   return (
     <>
-      <p className="status" role="status">{status}</p>
-      {result && ratingChange && (
-        <p>Điểm của bạn: {ratingChange.before} → <strong>{ratingChange.after}</strong></p>
-      )}
-      <div className="layout">
-        <div className="board-column">
-          {player(you === 'w' ? 'b' : 'w')}
-          <GameBoard
-            moves={moves}
-            orientation={you === 'w' ? 'white' : 'black'}
-            enabled={myTurn && connected}
-            onMove={actions.move}
-          />
-          {player(you)}
-        </div>
-        <aside>
-          {result ? (
-            <div className="actions">
-              <button onClick={actions.search}>Tìm trận mới</button>
-              <button className="secondary" onClick={actions.leaveGame}>Về menu</button>
-            </div>
-          ) : drawOffer && drawOffer !== you ? (
-            <div className="actions">
-              <span>Đối thủ xin hoà</span>
-              <button onClick={actions.offerDraw}>Đồng ý</button>
-              <button className="secondary" onClick={actions.declineDraw}>Từ chối</button>
-            </div>
-          ) : (
-            <div className="actions">
-              <button disabled={!connected || drawOffer === you} onClick={actions.offerDraw}>
-                {drawOffer === you ? 'Đã xin hoà' : 'Xin hoà'}
-              </button>
-              <button
-                className="secondary"
-                disabled={!connected}
-                onClick={() => (confirmResign ? setAsking(true) : actions.resign())}
-              >
-                Đầu hàng
-              </button>
-            </div>
-          )}
-          <MoveList moves={moves} />
-        </aside>
-      </div>
+      <ClassicMatch
+        title="Cổ điển online"
+        status={status}
+        tone={result ? 'over' : !connected || !myTurn ? 'waiting' : undefined}
+        moves={moves}
+        opponent={player(you === 'w' ? 'b' : 'w')}
+        player={player(you)}
+        board={<GameBoard moves={moves} orientation={orientation} enabled={myTurn && connected} onMove={actions.move} />}
+        controls={
+          <>
+            {!connected && onReconnect && <button className="wc-btn" onClick={onReconnect}>Kết nối lại</button>}
+            {result ? (
+              <>
+                {ratingChange && <p>Điểm của bạn: {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
+                {snapshot.moves.length > 0 && (
+                  <button className="wc-btn primary" onClick={() => setReviewing(true)}>Xem lại ván</button>
+                )}
+                <div className="wcc-actions">
+                  <button className="wc-btn" disabled={!connected} onClick={actions.search}>Tìm trận mới</button>
+                  <button className="wc-btn" onClick={actions.leaveGame}>Về menu</button>
+                </div>
+              </>
+            ) : drawOffer && drawOffer !== you ? (
+              <>
+                <p>Đối thủ xin hoà</p>
+                <div className="wcc-actions">
+                  <button className="wc-btn primary" disabled={!connected} onClick={actions.offerDraw}>Đồng ý</button>
+                  <button className="wc-btn" disabled={!connected} onClick={actions.declineDraw}>Từ chối</button>
+                </div>
+              </>
+            ) : (
+              <div className="wcc-actions">
+                <button className="wc-btn" disabled={!connected || drawOffer === you} onClick={actions.offerDraw}>
+                  {drawOffer === you ? 'Đã xin hoà' : 'Xin hoà'}
+                </button>
+                <button className="wc-btn danger" disabled={!connected} onClick={() => (confirmResign ? setAsking(true) : actions.resign())}>
+                  Đầu hàng
+                </button>
+              </div>
+            )}
+          </>
+        }
+      />
       <PixelDialog
         open={asking && !result}
         title="Đầu hàng?"

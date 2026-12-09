@@ -105,6 +105,7 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
           key={game.snapshot.id}
           game={game}
           connected={connected}
+          onReconnect={connection === 'failed' ? online.reconnect : undefined}
           ratingChange={rating?.gameId === game.snapshot.id ? rating : null}
           actions={online}
           confirmResign={confirmResign}

@@ -9,7 +9,8 @@ import { useAnalysis } from './analysis/useAnalysis';
 import type { Engine } from './bot/engine';
 import GameBoard from './GameBoard';
 import { loadMoves, saveMoves } from './game/storage';
-import MoveList from './MoveList';
+import ClassicMatch from './ui/ClassicMatch';
+import { Icon } from './ui/components';
 
 type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book> };
 
@@ -39,19 +40,22 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
   }
 
   return (
-    <>
-      <p className="status" role="status">{statusText(status)}</p>
-      <div className="layout">
-        <div className={showEval ? 'review with-bar' : 'board'}>
-          {showEval && <EvalBar value={analysis.evals[moves.length]} orientation={orientation} />}
-          <GameBoard moves={moves} orientation={orientation} enabled={!status.over} onMove={setMoves} />
-        </div>
-        <aside>
-          <div className="actions">
-            <button onClick={newGame}>Ván mới</button>
-            <button onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>Xoay bàn</button>
+    <ClassicMatch
+      title="Cờ thường chung máy"
+      status={statusText(status)}
+      tone={status.over ? 'over' : status.check ? 'check' : undefined}
+      moves={moves}
+      evaluation={showEval ? <EvalBar value={analysis.evals[moves.length]} orientation={orientation} /> : null}
+      board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over} onMove={setMoves} />}
+      controls={
+        <>
+          <div className="wcc-actions">
+            <button className="wc-btn" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>
+              <Icon name="flip" />Xoay bàn
+            </button>
+            <button className="wc-btn" onClick={newGame}><Icon name="plus" />Ván mới</button>
           </div>
-          <label className="toggle">
+          <label className="wcc-eval">
             <input
               type="checkbox"
               checked={showEval}
@@ -59,17 +63,18 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
                 setShowEval(e.target.checked);
                 saveShowEval(localStorage, e.target.checked);
               }}
-            />{' '}
+            />
             Hiện đánh giá
           </label>
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
           {showEval && moves.length > 0 && (
-            <MoveCard san={moves[moves.length - 1]} reviewed={analysis.reviewed[moves.length - 1]} />
+            <div className="wcc-eval-feedback">
+              <MoveCard san={moves[moves.length - 1]} reviewed={analysis.reviewed[moves.length - 1]} />
+            </div>
           )}
-          {status.over && <button onClick={() => setReviewing(true)}>Phân tích ván</button>}
-          <MoveList moves={moves} />
-        </aside>
-      </div>
-    </>
+          {status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>Phân tích ván</button>}
+        </>
+      }
+    />
   );
 }

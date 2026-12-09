@@ -126,6 +126,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
       }
       pieceSrc={pieceSrc}
       log={log}
+      blocked={lastPlayed?.events.some((event) => event.type === 'block')}
       moves={played.map((p) => p.notation)}
       canUndo={saved.moves.length > 0}
       onUndo={() => onChange(saved.moves.slice(0, -1))}

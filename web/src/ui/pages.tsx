@@ -1,7 +1,7 @@
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
-import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
+import { ABILITY, artIcon, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
 import { Link, NavLink } from 'react-router';
 import './board.css';
@@ -310,81 +310,78 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
   const weird = weirdRanked && picked === 'weird';
   return (
     <div className="wc-shell">
-      <TopBar
-        middle={<Nav signedIn />}
-        actions={
-          <>
-            <Link className="wc-btn icon" to="/settings" aria-label="Cài đặt"><Icon name="gear" /></Link>
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-          </>
-        }
-      />
+      <TopBar actions={<ThemeToggle theme={theme} onToggle={onToggleTheme} />} />
       <main className="wcp-menu">
-        <section className="wc-panel wcp-profile">
-          <PixelAvatar name={profile.name} size={64} />
-          <div>
-            <h1 className="wcp-hello">{profile.name}</h1>
-            <p className="wcp-ratings">
-              <span>Weird <b>{profile.ratingWeird ?? '—'}</b></span>
-              <span>Cổ điển <b>{profile.ratingClassic}</b></span>
+        <div className="wcp-ranked">
+          <section className="wc-panel wcp-profile">
+            <PixelAvatar name={profile.name} size={64} />
+            <div>
+              <h1 className="wcp-hello">{profile.name}</h1>
+              <p className="wcp-ratings">
+                <span>Weird <b>{profile.ratingWeird ?? '—'}</b></span>
+                <span>Cổ điển <b>{profile.ratingClassic}</b></span>
+              </p>
+            </div>
+          </section>
+
+          <section className="wc-panel wcp-play" aria-labelledby="play-title">
+            <h2 id="play-title">Trận xếp hạng</h2>
+            {notice && <p className="wc-hint" role="status">{notice}</p>}
+            <fieldset className="wc-seg" aria-label="Chế độ">
+              <label>
+                <input type="radio" name="mode" checked={weird} disabled={!weirdRanked} onChange={() => setPicked('weird')} />
+                <span>Weird{!weirdRanked && ' · Sắp có'}</span>
+              </label>
+              <label><input type="radio" name="mode" checked={!weird} onChange={() => setPicked('classic')} /><span>Cổ điển</span></label>
+            </fieldset>
+            <p className="wcp-mode-note">
+              {weird ? 'Ability, thẻ phép và thời tiết. Mang bộ trang bị đang lắp trong Grimoire.' : 'Cờ vua chuẩn, không phép.'}
             </p>
+            {searching === null ? (
+              <button className="wc-btn primary big wcp-search" onClick={onSearch} disabled={!connected}>
+                Tìm trận {weird ? 'Weird' : 'Cổ điển'}
+              </button>
+            ) : (
+              <div className="wcp-searching" role="status">
+                <span className="wcp-dots" aria-hidden><i /><i /><i /></span>
+                <span>Đang tìm đối thủ… {searching} giây</span>
+                <button className="wc-btn" onClick={onCancel}>Huỷ tìm</button>
+              </div>
+            )}
+            {!connected && (
+              <p className="wc-error" role="alert">
+                {onRetry ? 'Không kết nối được máy chủ.' : 'Chưa kết nối được máy chủ. Đang thử lại…'}
+                {onRetry && <> <button className="wc-btn" onClick={onRetry}>Thử lại</button></>}
+              </p>
+            )}
+          </section>
+        </div>
+
+        <nav className="wc-panel wcp-lobby-nav" aria-labelledby="lobby-navigation">
+          <h2 className="wc-panel-title" id="lobby-navigation">Điều hướng</h2>
+          <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />Sảnh xếp hạng</NavLink>
+          <Link to="/local"><img src="/art/pieces/wp.png" alt="" />Cờ thường chung máy</Link>
+          <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />Chơi với máy</Link>
+          <Link to="/history"><img src={artIcon('slow')} alt="" />Lịch sử</Link>
+          <Link to="/settings"><Icon name="gear" />Cài đặt</Link>
+        </nav>
+
+        <section className="wc-panel wcp-lobby-weird" aria-labelledby="lobby-weird">
+          <h2 className="wc-panel-title" id="lobby-weird">Kỹ năng Weird</h2>
+          <ul className="wcp-lobby-abilities">
+            {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
+              <li key={code}><img src={artIcon(code)} alt="" />{ABILITY[code].name}</li>
+            ))}
+          </ul>
+          <Link className="wc-btn" to="/weird">Thử bộ kỹ năng</Link>
+          <div className="wcp-lobby-grimoire">
+            <h3>Grimoire <small>Sắp có</small></h3>
+            <p>Tự lắp kỹ năng, chọn bộ thẻ phép và kỹ năng bàn cờ.</p>
           </div>
         </section>
-
-        <section className="wc-panel wcp-play" aria-labelledby="play-title">
-          <h2 id="play-title">Trận xếp hạng</h2>
-          {notice && <p className="wc-hint" role="status">{notice}</p>}
-          <fieldset className="wc-seg" aria-label="Chế độ">
-            <label>
-              <input type="radio" name="mode" checked={weird} disabled={!weirdRanked} onChange={() => setPicked('weird')} />
-              <span>Weird{!weirdRanked && ' · Sắp có'}</span>
-            </label>
-            <label><input type="radio" name="mode" checked={!weird} onChange={() => setPicked('classic')} /><span>Cổ điển</span></label>
-          </fieldset>
-          <p className="wcp-mode-note">
-            {weird ? 'Ability, thẻ phép và thời tiết. Mang bộ trang bị đang lắp trong Grimoire.' : 'Cờ vua chuẩn, không phép.'}
-          </p>
-          {searching === null ? (
-            <button className="wc-btn primary big wcp-search" onClick={onSearch} disabled={!connected}>
-              Tìm trận {weird ? 'Weird' : 'Cổ điển'}
-            </button>
-          ) : (
-            <div className="wcp-searching" role="status">
-              <span className="wcp-dots" aria-hidden><i /><i /><i /></span>
-              <span>Đang tìm đối thủ… {searching} giây</span>
-              <button className="wc-btn" onClick={onCancel}>Huỷ tìm</button>
-            </div>
-          )}
-          {!connected && (
-            <p className="wc-error" role="alert">
-              {onRetry ? 'Không kết nối được máy chủ.' : 'Chưa kết nối được máy chủ. Đang thử lại…'}
-              {onRetry && <> <button className="wc-btn" onClick={onRetry}>Thử lại</button></>}
-            </p>
-          )}
-        </section>
-
-        <nav className="wcp-tiles" aria-label="Chế độ khác">
-          <Tile href="/local" art="/art/pieces/wp.png" title="Cờ thường chung máy" text="Hai người, một màn hình, luật cờ chuẩn." />
-          <Tile href="/weird" art="/art/pieces/wk.png" title="Weird chung máy" text="Hai người, một màn hình, có ability và thẻ phép." />
-          <Tile href="/bot" art="/art/pieces/wb.png" title="Chơi với máy" text="Luyện với Stockfish, chế độ Cổ điển." />
-          <Tile art="/art/cards/back.png" title="Grimoire" text="Lắp ability, chọn bộ 10 lá và board skill." soon />
-          <Tile href="/history" art="/art/icons/slow.png" title="Lịch sử" text="Xem lại các ván online đã chơi." />
-        </nav>
       </main>
     </div>
   );
-}
-
-function Tile({ href, art, title, text, soon }: { href?: string; art: string; title: string; text: string; soon?: boolean }) {
-  const body = (
-    <>
-      <img className="px wcp-tile-art" src={art} alt="" />
-      <strong>{title}</strong>
-      <span>{text}</span>
-      {soon && <em>Sắp có</em>}
-    </>
-  );
-  return soon ? <div className="wcp-tile soon" aria-disabled="true">{body}</div> : <Link className="wcp-tile" to={href!}>{body}</Link>;
 }
 
 /* ================= Settings ================= */
@@ -441,13 +438,13 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
         <Panel title="Bàn cờ">
           <Switch label="Hiện toạ độ a–h, 1–8" checked={settings.coords} onChange={(v) => set('coords', v)} />
           <Switch label="Hỏi lại trước khi đầu hàng" checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
-          <p className="wc-hint">Đi quân bằng kéo-thả hoặc bấm quân rồi bấm ô đích. Bàn phím: phím mũi tên để di chuyển, Enter để chọn.</p>
+          <p className="wc-hint">Đi quân bằng kéo-thả hoặc bấm quân rồi bấm ô đích. Trong bàn Weird, dùng phím mũi tên để di chuyển và Enter để chọn.</p>
         </Panel>
 
         {name !== undefined && (
           <Panel title="Tài khoản">
             <p className="wcp-account"><PixelAvatar name={name} size={40} /> Đang đăng nhập: <b>{name}</b></p>
-            <button className="wc-btn danger" onClick={onSignOut}>Đăng xuất</button>
+            {onSignOut && <button className="wc-btn danger" onClick={onSignOut}>Đăng xuất</button>}
           </Panel>
         )}
       </main>

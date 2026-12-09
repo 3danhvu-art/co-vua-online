@@ -20,6 +20,7 @@ afterEach(cleanup);
 describe('WeirdLocal', () => {
   it('chọn bộ trang bị rồi bắt đầu ván', () => {
     render(<WeirdLocal />);
+    fireEvent.click(screen.getByText('Tùy chọn bộ quân'));
     fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Đen' })).getByRole('radio', { name: /Phòng thủ/ }));
     start();
     expect(text()).toBe('Lượt Trắng');
@@ -41,6 +42,7 @@ describe('WeirdLocal', () => {
     expect(text()).toBe('Lượt Đen');
     expect(square('e4').getAttribute('aria-label')).toContain('Tốt trắng');
     expect(square('d5').getAttribute('aria-label')).toContain('Tốt đen');
+    expect(screen.getByText('Bị Chặn · Mất lượt.')).toBeTruthy();
     expect(screen.getByText(/Tốt d7 chặn đòn ăn của Tốt e2/)).toBeTruthy();
     expect(square('d5').textContent).not.toContain('C');
   });

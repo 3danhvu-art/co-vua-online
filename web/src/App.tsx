@@ -111,8 +111,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
               onTheme={choose}
               settings={settings}
               onChange={setSettings}
-              backTo={back}
-              name={signed && !signed.unfinished ? (profile?.name ?? '') : undefined}
+              backTo={signed?.unfinished ? '/play' : back}
+              name={signed ? (profile?.name ?? '') : undefined}
               onSignOut={signed && !signed.unfinished ? () => void onSignOut() : undefined}
             />
             </>,

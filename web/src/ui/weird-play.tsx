@@ -160,22 +160,25 @@ export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pie
   return (
     <div className="wc wcw wcw-setup">
       <header className="wcw-hero">
-        <span className="wc-chip">♟ chơi thử · hai người chung máy</span>
-        <h2 className="wcw-title">Chuẩn bị ván Weird</h2>
-        <p className="wcw-lead">Mỗi bên chọn một bộ ability mẫu. Grimoire để tự lắp sẽ có sau.</p>
+        <h1 className="wcw-title">Chuẩn bị ván Weird</h1>
+        <p className="wcw-lead">Hai người chung máy. Chọn bộ kỹ năng hoặc bắt đầu ngay với bộ Cân bằng.</p>
       </header>
-
-      <div className="wcw-sides">
-        <LoadoutPicker side="w" presets={presets} value={white} onChange={(id) => onPick('w', id)} pieceSrc={pieceSrc} />
-        <span className="wcw-vs" aria-hidden>VS</span>
-        <LoadoutPicker side="b" presets={presets} value={black} onChange={(id) => onPick('b', id)} pieceSrc={pieceSrc} />
-      </div>
 
       <div className="wcw-start">
         {errors.map((e) => <p key={e} className="wcw-error" role="alert"><b aria-hidden>!</b> {e}</p>)}
-        <button className="wc-btn primary big" disabled={errors.length > 0} onClick={onStart}>Bắt đầu</button>
-        <small>Ván được lưu trên máy này, tải lại trang vẫn chơi tiếp.</small>
+        <button id="weird-start" className="wc-btn primary big" disabled={errors.length > 0} onClick={onStart}>Bắt đầu</button>
+        <small>Trắng: {presets.find((preset) => preset.id === white)?.name} · Đen: {presets.find((preset) => preset.id === black)?.name}</small>
       </div>
+
+      <details className="wc-panel wcw-customize">
+        <summary className="wc-panel-title">Tùy chọn bộ quân</summary>
+        <div className="wcw-sides">
+          <LoadoutPicker side="w" presets={presets} value={white} onChange={(id) => onPick('w', id)} pieceSrc={pieceSrc} />
+          <span className="wcw-vs" aria-hidden>VS</span>
+          <LoadoutPicker side="b" presets={presets} value={black} onChange={(id) => onPick('b', id)} pieceSrc={pieceSrc} />
+        </div>
+        <a href="#weird-start" className="wcw-back-to-start">Lên nút Bắt đầu ↑</a>
+      </details>
 
       <Panel title="Ký hiệu ability" aside="4 loại" className="wcw-legend-panel">
         <AbilityLegend rangeText={rangeText} />
@@ -216,7 +219,7 @@ function SideRow({ side, preset, active, over, pieceSrc }: {
 }
 
 export function WeirdTable({
-  status, over, check, turn, moveNumber, presets, board, piece, pieceSrc, log, moves, canUndo, onUndo, onNew, onFlip, rangeText,
+  status, over, check, turn, moveNumber, presets, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, rangeText,
 }: {
   /** Status line from shared statusText(), e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -230,6 +233,7 @@ export function WeirdTable({
   piece: PieceInfo | null;
   pieceSrc: (c: PieceCode) => string;
   log: readonly LogEntry[];
+  blocked?: boolean;
   moves: readonly string[];
   canUndo: boolean;
   onUndo: () => void;
@@ -247,6 +251,10 @@ export function WeirdTable({
           <span className="wcw-banner-n">Nước {moveNumber}</span>
         </div>
         {board}
+        <div className="wcw-feedback">
+          {blocked && <p className="wcw-blocked" aria-live="polite"><strong>Bị Chặn · Mất lượt.</strong> Hai quân vẫn ở nguyên ô.</p>}
+          {piece && <PiecePanel piece={piece} pieceSrc={pieceSrc} />}
+        </div>
       </div>
 
       <div className="wcw-aside">
@@ -261,7 +269,6 @@ export function WeirdTable({
             <button className={`wc-btn${over ? ' primary' : ''}`} onClick={onNew}><Icon name="plus" />Ván mới</button>
           </div>
         </Panel>
-        <PiecePanel piece={piece} pieceSrc={pieceSrc} />
         <LogPanel log={log} />
         <MoveTable moves={moves} />
         <details className="wc-panel wcw-help">

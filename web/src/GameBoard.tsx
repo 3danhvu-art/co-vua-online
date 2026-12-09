@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useState } from 'react';
-import { Chessboard } from 'react-chessboard';
+import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { needsPromotion, playMove, type Promotion, replay, targetsFrom } from 'shared';
 import type { MoveKind } from './analysis/judge';
 import PromotionPicker from './PromotionPicker';
@@ -8,6 +8,13 @@ const SELECTED: CSSProperties = { backgroundColor: 'rgba(255, 213, 74, 0.65)' };
 const TARGET: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, rgba(0, 0, 0, 0.3) 22%, transparent 24%)',
 };
+
+const PIECES: ChessboardOptions['pieces'] = Object.fromEntries(
+  ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => [
+    side + type.toUpperCase(),
+    () => <img className="wcc-piece" src={`${import.meta.env.BASE_URL}art/pieces/${side}${type}.png`} alt="" draggable={false} />,
+  ])),
+);
 
 type Props = {
   moves: readonly string[];
@@ -58,22 +65,33 @@ export default function GameBoard({ moves, orientation, enabled, onMove, arrows,
     for (const square of targets(selected)) squareStyles[square] = TARGET;
   }
 
+  const chess = replay(moves);
+  const lastMove = chess.history({ verbose: true }).at(-1);
+
   return (
     <div className="board">
       <Chessboard
         options={{
-          position: replay(moves).fen(),
+          position: chess.fen(),
+          pieces: PIECES,
           boardOrientation: orientation,
           squareStyles,
           arrows: arrows ?? [],
           onSquareClick,
           // Thay cách vẽ ô mặc định nên phải tự áp squareStyles.
-          squareRenderer: ({ square, children }) => (
-            <div style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}>
-              {children}
-              {marks?.[square] && <span className={`move-mark k-${marks[square].kind}`}>{marks[square].text}</span>}
-            </div>
-          ),
+          squareRenderer: ({ square, children }) => {
+            const isLast = square === lastMove?.from || square === lastMove?.to;
+            const isLight = (square.charCodeAt(0) + square.charCodeAt(1)) % 2 !== 0;
+            return (
+              <div
+                className={isLast ? `wcc-last ${isLight ? 'light' : 'dark'}` : undefined}
+                style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}
+              >
+                {children}
+                {marks?.[square] && <span className={`move-mark k-${marks[square].kind}`}>{marks[square].text}</span>}
+              </div>
+            );
+          },
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             targetSquare !== null && attempt(sourceSquare, targetSquare),
         }}

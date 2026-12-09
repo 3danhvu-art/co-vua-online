@@ -284,10 +284,37 @@ describe('App routes (signed in)', () => {
     expect(screen.queryByRole('heading', { name: 'Trận xếp hạng' })).toBeNull();
   });
 
+  it('shows connection loss at the board and offers a manual retry after failure', async () => {
+    const online = openSignedIn('/play', fakeOnline({ game: fakeGame }));
+    expect(await screen.findByText('Đến lượt bạn')).toBeTruthy();
+    online.set({ connection: 'connecting' });
+    expect(screen.getByText('Mất kết nối · Đang kết nối lại…')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Đầu hàng' }) as HTMLButtonElement).disabled).toBe(true);
+    online.set({ connection: 'failed' });
+    fireEvent.click(screen.getByRole('button', { name: 'Kết nối lại' }));
+    expect(online.calls.reconnect).toHaveBeenCalled();
+  });
+
+  it('opens a finished online game for review and returns to the result', async () => {
+    const finished: NonNullable<FakeState['game']> = {
+      ...fakeGame,
+      snapshot: { ...fakeGame.snapshot, moves: ['e4', 'e5'], result: { winner: 'w', reason: 'resign' } },
+    };
+    openSignedIn('/play', fakeOnline({ game: finished }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem lại ván' }));
+    fireEvent.click(screen.getByRole('button', { name: '← Về ván cờ' }));
+    expect(screen.getByText('Bạn thắng: đầu hàng')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Xem lại ván' })).toBeTruthy();
+  });
+
   it('settings stays reachable during a game and its back link returns to /play', async () => {
     openSignedIn('/settings', fakeOnline({ game: fakeGame }));
     await screen.findByRole('heading', { name: 'Cài đặt' });
-    fireEvent.click(screen.getByRole('link', { name: /Quay lại/ }));
+    expect(screen.queryByRole('link', { name: 'Đăng nhập' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Đăng xuất' })).toBeNull();
+    const back = screen.getByRole('link', { name: /Quay lại/ });
+    expect(back.getAttribute('href')).toBe('/play');
+    fireEvent.click(back);
     expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
   });
 
