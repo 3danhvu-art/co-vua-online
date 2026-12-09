@@ -3,7 +3,7 @@ import { nameOf, parseSquare } from '../board';
 import { legalMoves, type Played, playWeird, weirdCanPass, weirdInCheck } from '../game';
 import { at, setup } from '../test-utils';
 
-// Trắng nhập thành cánh Vua; Xe đen e... a f1 bị Xe đen ở f8 khống chế.
+// Trắng nhập thành cánh Vua; ô f1 bị Xe đen ở f8 khống chế.
 const FEN = '4kr2/8/8/8/8/8/8/4K2R w K - 0 1';
 const targets = (s: ReturnType<typeof setup>, from: string) =>
   legalMoves(s).filter((m) => nameOf(m.from) === from).map((m) => `${nameOf(m.to)}:${m.kind}`).sort();
@@ -87,16 +87,44 @@ describe('Force Castle', () => {
     expect(f.state.turn).toBe('w');
     expect(f.state.extra).toBe(5);
   });
-  it('bộ đếm chạy một lần; fullmove và halfmove đúng', () => {
-    const s = setup('4k3/8/8/8/8/8/8/4K2R b K - 3 7', { h1: ['castle'] });
-    expect(s.fullmove).toBe(7);
-    const w = setup(FEN, { h1: ['castle'] }, { e1: {}, h1: { boost: 0 } });
-    const a = playWeird(w, { from: 'e1', to: 'g1' }) as Played;
+  it('bộ đếm chạy đúng một lần cho cả lượt (nước thêm và pass)', () => {
+    const s = setup('4kr2/8/8/8/8/8/P7/4K2R w K - 0 1', { h1: ['castle'] }, { a2: { boost: 3 } });
+    const a = playWeird(s, { from: 'e1', to: 'g1' }) as Played;
+    expect(at(a.state, 'a2')!.boost).toBe(2);
     expect(a.state.halfmove).toBe(1);
     expect(a.state.fullmove).toBe(1);
     const b = playWeird(a.state, { from: 'f1', to: 'f2' }) as Played;
+    expect(at(b.state, 'a2')!.boost).toBe(2);
     expect(b.state.halfmove).toBe(2);
     expect(b.state.fullmove).toBe(1);
+    const c = playWeird(a.state, { from: 'f1', to: 'f1' }) as Played;
+    expect(at(c.state, 'a2')!.boost).toBe(2);
+    expect(c.state.halfmove).toBe(1);
+  });
+  it('Đen Force Castle: bộ đếm một lần, fullmove 7 sang 8 đúng một lần', () => {
+    const s = setup('4k2r/p7/8/8/8/8/8/4KR2 b k - 3 7', { h8: ['castle'] }, { a7: { boost: 3 } });
+    const a = playWeird(s, { from: 'e8', to: 'g8' }) as Played;
+    expect(a.state.turn).toBe('b');
+    expect(a.state.extra).toBe(61);
+    expect(a.state.fullmove).toBe(7);
+    expect(at(a.state, 'a7')!.boost).toBe(2);
+    const b = playWeird(a.state, { from: 'f8', to: 'f7' }) as Played;
+    expect(b.state.turn).toBe('w');
+    expect(b.state.fullmove).toBe(8);
+    expect(b.state.halfmove).toBe(5);
+    expect(at(b.state, 'a7')!.boost).toBe(2);
+    const c = playWeird(a.state, { from: 'f8', to: 'f8' }) as Played;
+    expect(c.state.fullmove).toBe(8);
+    expect(c.state.halfmove).toBe(4);
+  });
+  it('cánh Hậu: Force Castle khi d1 bị khống chế', () => {
+    const s = setup('3rk3/8/8/8/8/8/8/R3K3 w Q - 0 1', { a1: ['castle'] });
+    expect(targets(s, 'e1')).not.toContain('c1:castle');
+    const a = playWeird(s, { from: 'e1', to: 'c1' }) as Played;
+    expect(a.state.extra).toBe(3);
+    expect(at(a.state, 'c1')!.type).toBe('k');
+    expect(at(a.state, 'd1')!.spent).toContain('castle');
+    expect(a.events[0]).toEqual({ type: 'ability', ability: 'castle', piece: 'a1', square: 'a1' });
   });
   it('Xe bị Fear: nước thêm tính là nước của nó, pass thì không', () => {
     const s = setup(FEN, { h1: ['castle'] }, { h1: { fear: 2 } });
