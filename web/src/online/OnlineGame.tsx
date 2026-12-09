@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { type Color, type RatingChange, replay } from 'shared';
 import GameBoard from '../GameBoard';
 import MoveList from '../MoveList';
+import { PixelDialog } from '../ui/components';
 import { formatClock, type OnlineState, resultText } from './state';
 import type { useOnline } from './useOnline';
 
@@ -11,10 +12,13 @@ type Props = {
   /** Có sau khi server lưu xong ván này. */
   ratingChange: RatingChange | null;
   actions: Pick<ReturnType<typeof useOnline>, 'move' | 'resign' | 'offerDraw' | 'declineDraw' | 'leaveGame' | 'search'>;
+  /** Bật thì hỏi lại trước khi đầu hàng. */
+  confirmResign: boolean;
 };
 
-export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, ratingChange, actions }: Props) {
+export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, ratingChange, actions, confirmResign }: Props) {
   const [now, setNow] = useState(Date.now);
+  const [asking, setAsking] = useState(false);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(timer);
@@ -60,7 +64,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
           {result ? (
             <div className="actions">
               <button onClick={actions.search}>Tìm trận mới</button>
-              <button className="secondary" onClick={actions.leaveGame}>Về trang chủ</button>
+              <button className="secondary" onClick={actions.leaveGame}>Về menu</button>
             </div>
           ) : drawOffer && drawOffer !== you ? (
             <div className="actions">
@@ -76,7 +80,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
               <button
                 className="secondary"
                 disabled={!connected}
-                onClick={() => window.confirm('Bạn chắc chắn đầu hàng?') && actions.resign()}
+                onClick={() => (confirmResign ? setAsking(true) : actions.resign())}
               >
                 Đầu hàng
               </button>
@@ -85,6 +89,26 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
           <MoveList moves={moves} />
         </aside>
       </div>
+      <PixelDialog
+        open={asking && !result}
+        title="Đầu hàng?"
+        tone="danger"
+        onClose={() => setAsking(false)}
+        actions={
+          <>
+            <button className="wc-btn" onClick={() => setAsking(false)} data-autofocus>Chơi tiếp</button>
+            <button
+              className="wc-btn danger"
+              onClick={() => {
+                setAsking(false);
+                actions.resign();
+              }}
+            >
+              Đầu hàng
+            </button>
+          </>
+        }
+      />
     </>
   );
 }

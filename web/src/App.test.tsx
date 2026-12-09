@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MemoryRouter } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import type { useOnline } from './online/useOnline';
+
+vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
 
 afterEach(cleanup);
 
@@ -107,5 +111,172 @@ describe('App routes (signed out)', () => {
     fireEvent.click(screen.getAllByRole('link', { name: 'Đăng nhập' })[0]);
     await screen.findByRole('tab', { name: 'Đăng nhập' });
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+});
+
+type FakeState = ReturnType<typeof useOnline>['state'];
+
+function signedInClient() {
+  const session = { user: { id: 'u1' }, access_token: 'tok' };
+  const query = {
+    select: () => query,
+    eq: () => query,
+    order: () => query,
+    limit: () => Promise.resolve({ data: [], error: null }),
+    maybeSingle: () => Promise.resolve({ data: { display_name: 'An', rating: 1234 }, error: null }),
+  };
+  let emit: (event: string, session: unknown) => void = () => {};
+  return {
+    auth: {
+      onAuthStateChange: (cb: (event: string, session: unknown) => void) => {
+        emit = cb;
+        queueMicrotask(() => cb('INITIAL_SESSION', session));
+        return { data: { subscription: { unsubscribe() {} } } };
+      },
+      getSession: async () => ({ data: { session } }),
+      signOut: vi.fn(async () => {
+        emit('SIGNED_OUT', null);
+        return { error: null };
+      }),
+    },
+    from: () => query,
+  } as unknown as SupabaseClient;
+}
+
+/** useOnline giả: test đổi state qua `set`. */
+function fakeOnline(initial: Partial<FakeState> = {}) {
+  let push: (patch: Partial<FakeState>) => void = () => {};
+  const calls = { search: vi.fn(), cancel: vi.fn(), reconnect: vi.fn(), leaveGame: vi.fn() };
+  const hook = (() => {
+    const [state, setState] = useState<FakeState>({
+      connection: 'online', searching: false, game: null, notice: null, rating: null, ...initial,
+    });
+    push = (patch) => setState((old) => ({ ...old, ...patch }));
+    return {
+      state,
+      ...calls,
+      move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(),
+    };
+  }) as unknown as typeof useOnline;
+  return { hook, calls, set: (patch: Partial<FakeState>) => act(() => push(patch)) };
+}
+
+const fakeGame: NonNullable<FakeState['game']> = {
+  snapshot: {
+    id: 'g1',
+    white: { userId: 'u1', name: 'An', rating: 1234 },
+    black: { userId: 'u2', name: 'Bình', rating: 1200 },
+    moves: [],
+    clock: { w: 300000, b: 300000 },
+    drawOffer: null,
+    result: null,
+  },
+  you: 'w',
+  at: Date.now(),
+  optimistic: null,
+};
+
+function openSignedIn(entry: string | { pathname: string; state: unknown }, online = fakeOnline()) {
+  render(
+    <MemoryRouter initialEntries={[entry]}>
+      <App client={signedInClient()} online={online.hook} />
+    </MemoryRouter>,
+  );
+  return online;
+}
+
+const menuShown = () => screen.findByRole('heading', { name: 'Trận xếp hạng' });
+
+describe('App routes (signed in)', () => {
+  it('/ goes to the menu', async () => {
+    openSignedIn('/');
+    expect(await menuShown()).toBeTruthy();
+  });
+
+  it('/login goes to the menu', async () => {
+    openSignedIn('/login');
+    expect(await menuShown()).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'An' })).toBeTruthy();
+  });
+
+  it('/login with state.from goes back there', async () => {
+    openSignedIn({ pathname: '/login', state: { from: '/history' } });
+    expect(await screen.findByRole('heading', { name: 'Lịch sử' })).toBeTruthy();
+  });
+
+  it('menu has no back link and Weird ranked is coming soon', async () => {
+    openSignedIn('/menu');
+    await menuShown();
+    expect(screen.queryByRole('link', { name: /← Về/ })).toBeNull();
+    const weird = screen.getByRole('radio', { name: /Weird/ }) as HTMLInputElement;
+    expect(weird.disabled).toBe(true);
+    expect(screen.getByText(/Weird · Sắp có/)).toBeTruthy();
+    expect(screen.getByText('1234')).toBeTruthy();
+  });
+
+  it('counts seconds while searching', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const online = openSignedIn('/menu');
+      await menuShown();
+      online.set({ searching: true });
+      expect(screen.getByText('Đang tìm đối thủ… 0 giây')).toBeTruthy();
+      act(() => void vi.advanceTimersByTime(2000));
+      expect(screen.getByText('Đang tìm đối thủ… 2 giây')).toBeTruthy();
+      online.set({ searching: false });
+      expect(screen.queryByText(/Đang tìm đối thủ/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a match found while on /settings moves to /play', async () => {
+    const online = openSignedIn('/settings');
+    await screen.findByRole('heading', { name: 'Cài đặt' });
+    online.set({ game: fakeGame });
+    expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
+  });
+
+  it('a match found while on /history moves to /play', async () => {
+    const online = openSignedIn('/history');
+    await screen.findByRole('heading', { name: 'Lịch sử' });
+    online.set({ game: fakeGame });
+    expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
+  });
+
+  it('/play with no game goes to the menu', async () => {
+    openSignedIn('/play');
+    expect(await menuShown()).toBeTruthy();
+  });
+
+  it('leaving a finished game goes back to the menu', async () => {
+    const online = openSignedIn('/menu', fakeOnline({ game: { ...fakeGame, snapshot: { ...fakeGame.snapshot, result: { winner: 'w', reason: 'resign' } } } }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Về menu' }));
+    expect(online.calls.leaveGame).toHaveBeenCalled();
+    online.set({ game: null });
+    expect(await menuShown()).toBeTruthy();
+  });
+
+  it('shows the replaced message on signed-in pages', async () => {
+    openSignedIn('/menu', fakeOnline({ connection: 'replaced' }));
+    expect(await screen.findByText(/Bạn đã mở game ở tab hoặc thiết bị khác/)).toBeTruthy();
+  });
+
+  it('failed connection offers a retry', async () => {
+    const online = openSignedIn('/menu', fakeOnline({ connection: 'failed' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
+    expect(online.calls.reconnect).toHaveBeenCalled();
+  });
+
+  it('settings signs out and goes home', async () => {
+    const client = signedInClient();
+    render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <App client={client} online={fakeOnline().hook} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /Đăng xuất/ }));
+    expect(client.auth.signOut).toHaveBeenCalled();
+    expect(await screen.findByRole('link', { name: 'Chơi thử, không cần tài khoản' })).toBeTruthy();
   });
 });

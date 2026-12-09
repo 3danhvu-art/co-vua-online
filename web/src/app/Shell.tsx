@@ -6,13 +6,14 @@ import type { Theme } from '../ui/theme';
 export default function Shell({ theme, onToggleTheme, back, children }: {
   theme: Theme;
   onToggleTheme: () => void;
-  back: string;
+  /** Bỏ trống thì không có nút về. */
+  back?: string;
   children: ReactNode;
 }) {
   return (
     <div className="wc-shell">
       <TopBar
-        middle={<Link className="wc-btn" to={back}>← Về</Link>}
+        middle={back && <Link className="wc-btn" to={back}>← Về</Link>}
         actions={
           <>
             <Link className="wc-btn" to="/settings" aria-label="Cài đặt"><Icon name="gear" /></Link>
