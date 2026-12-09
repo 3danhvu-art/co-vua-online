@@ -1,6 +1,5 @@
 import type { Eval } from './judge';
-import { KINDS, scoreLabel, winChance } from './judge';
-import type { Reviewed } from './useAnalysis';
+import { scoreLabel, winChance } from './judge';
 import './analysis.css';
 
 export function EvalBar({ value, orientation }: { value: Eval | undefined; orientation: 'white' | 'black' }) {
@@ -12,19 +11,6 @@ export function EvalBar({ value, orientation }: { value: Eval | undefined; orien
       <div className="eval-white" style={{ height: `${white}%` }} />
       <span>{label}</span>
     </div>
-  );
-}
-
-export function Verdict({ san, reviewed }: { san: string | undefined; reviewed: Reviewed | undefined }) {
-  if (!san) return <p className="verdict">Đầu ván</p>;
-  if (!reviewed) return <p className="verdict">{san}: đang phân tích…</p>;
-  const { label, mark } = KINDS[reviewed.kind];
-  return (
-    <p className={`verdict ${reviewed.kind}`}>
-      <strong>{san}{mark}</strong> {label}
-      <br />{reviewed.main}
-      {reviewed.better && <><br />{reviewed.better}</>}
-    </p>
   );
 }
 

@@ -6,9 +6,7 @@
 .eval-white { background: #e4e6ec; transition: height 0.3s; }
 .eval-bar span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); padding: 0 3px; font-size: 0.7rem; background: #2b2e34; white-space: nowrap; }
 .verdict { min-height: 1.4em; }
-.verdict.inaccuracy strong:first-child { color: #f0c94a; }
-.verdict.mistake strong:first-child { color: #ff9f43; }
-.verdict.blunder strong:first-child { color: #ff6b6b; }
+
 .eval-chart { width: 100%; height: 80px; background: #2b2e34; cursor: pointer; }
 .eval-chart polyline { fill: none; stroke: #e4e6ec; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .eval-chart line { vector-effect: non-scaling-stroke; }
@@ -18,3 +16,17 @@
 .toggle { display: block; margin: 12px 0; cursor: pointer; }
 /* Trong ván chơi, cùng một phần tử mang cả hai lớp: giữ kích thước bàn cờ bình thường. */
 .review.with-bar { width: min(100%, 580px, 80vh); }
+/* Màu tạm cho các loại nước đi, đọc được trên nền tối. */
+.k-book { --k: #b08968; } .k-brilliant { --k: #26c9c3; } .k-great { --k: #5b8def; } .k-best { --k: #7bd36b; }
+.k-excellent { --k: #96bc4b; } .k-good { --k: #b5c99a; } .k-inaccuracy { --k: #f0c94a; } .k-miss { --k: #e68a8a; }
+.k-mistake { --k: #ff9f43; } .k-blunder { --k: #ff6b6b; }
+.verdict strong, .kind-table th, .move-list button[class^='k-'] span, .move-list button[class*=' k-'] span { color: var(--k, inherit); }
+.kind-table { border-collapse: collapse; margin: 8px 0; }
+.kind-table th { text-align: left; padding: 2px 12px 2px 0; font-weight: normal; }
+.kind-table td { text-align: center; min-width: 3em; }
+[role='progressbar'] { padding: 4px 8px; background: #2b2e34; margin: 6px 0; }
+.move-mark { position: absolute; top: 0; right: 0; z-index: 5; padding: 0 3px; font-size: 0.7rem; font-weight: bold; line-height: 1.3; border-radius: 0 0 0 4px; background: #14161a; color: var(--k, #fff); }
+.move-list { display: flex; flex-wrap: wrap; gap: 2px 4px; list-style: none; padding: 0; margin: 8px 0; }
+.move-list button { padding: 1px 6px; }
+.move-list button.current { outline: 2px solid #e4e6ec; }
+.credit { font-size: 0.75rem; opacity: 0.7; }

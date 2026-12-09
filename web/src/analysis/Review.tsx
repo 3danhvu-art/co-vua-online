@@ -1,38 +1,85 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { replay } from 'shared';
 import GameBoard from '../GameBoard';
 import type { Engine } from '../bot/engine';
-import { accuracy } from './judge';
+import { KINDS } from './judge';
+import MoveCard from './MoveCard';
 import type { Book } from './openings';
-import { Chart, EngineError, EvalBar, Verdict } from './parts';
+import { Chart, EngineError, EvalBar } from './parts';
+import ReviewSummary from './ReviewSummary';
 import { useAnalysis } from './useAnalysis';
 
 type Props = { moves: string[]; orientation: 'white' | 'black'; createEngine?: () => Engine; loadBook?: () => Promise<Book> };
 
+const STEP_MS = 600;
+const Credit = () => <p className="credit">Sách khai cuộc: lichess-org/chess-openings (CC0)</p>;
+
 /** Xem lại một ván đã chơi, kèm đánh giá. Không dùng cho ván online đang đấu. */
 export default function Review({ moves, orientation, createEngine, loadBook }: Props) {
-  const [step, setStep] = useState(moves.length);
-  const { evals, reviewed, failed, retry } = useAnalysis(moves, true, { createEngine, loadBook, order: 'fromStart' });
-  const go = (next: number) => setStep(Math.min(moves.length, Math.max(0, next)));
-  const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : 'Bắt đầu';
-
-  const summary = (parity: number) => {
-    const mine = reviewed.filter((_, i) => i % 2 === parity);
-    if (!mine.length || mine.some((j) => !j)) return '…';
-    return `${accuracy(mine.map((j) => j!.drop))}%`;
+  // null: màn tóm tắt; số: đang xem nước thứ `step`.
+  const [step, setStep] = useState<number | null>(null);
+  // Số nước của đường tốt hơn đã hiện; null: không phát.
+  const [played, setPlayed] = useState<number | null>(null);
+  const { evals, reviewed, opening, progress, failed, retry } = useAnalysis(moves, true, { createEngine, loadBook, order: 'fromStart' });
+  const go = (next: number) => {
+    setPlayed(null);
+    setStep(Math.min(moves.length, Math.max(0, next)));
   };
-  const best = step < moves.length ? evals[step]?.best : null;
+
+  const line = step !== null && step > 0 ? reviewed[step - 1]?.betterLine ?? [] : [];
+  useEffect(() => {
+    if (played === null || played >= line.length) return;
+    const timer = setTimeout(() => setPlayed(played + 1), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [played, line.length]);
+
+  const viewing = step !== null;
+  useEffect(() => {
+    if (!viewing) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (event.key === 'ArrowLeft') setStep((s) => (s === null ? s : Math.max(0, s - 1)));
+      else if (event.key === 'ArrowRight') setStep((s) => (s === null ? s : Math.min(moves.length, s + 1)));
+      else return;
+      setPlayed(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [viewing, moves.length]);
+
+  if (step === null) {
+    return (
+      <div className="review">
+        {failed && <EngineError onRetry={retry} />}
+        <ReviewSummary reviewed={reviewed} opening={opening} progress={progress} onOpen={go} />
+        <Credit />
+      </div>
+    );
+  }
+
+  const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : 'Bắt đầu';
+  const current = step > 0 ? reviewed[step - 1] : undefined;
+  const playing = played !== null;
+  const shown = playing ? [...moves.slice(0, step - 1), ...line.slice(0, played)] : moves.slice(0, step);
+  const target = step > 0 ? replay(moves.slice(0, step)).history({ verbose: true })[step - 1]?.to : undefined;
+  const mark = current ? KINDS[current.kind].mark : '';
+  const marks = !playing && current && target && mark ? { [target]: { text: mark, kind: current.kind } } : undefined;
+  const arrow = !playing && current?.better && current.betterLan ? current.betterLan : null;
 
   return (
     <div className="review">
       {failed && <EngineError onRetry={retry} />}
+      <p><button className="link" onClick={() => { setPlayed(null); setStep(null); }}>← Tóm tắt</button></p>
       <div className="with-bar">
         <EvalBar value={evals[step]} orientation={orientation} />
         <GameBoard
-          moves={moves.slice(0, step)}
+          moves={shown}
           orientation={orientation}
           enabled={false}
           onMove={() => {}}
-          arrows={best ? [{ startSquare: best.slice(0, 2), endSquare: best.slice(2, 4), color: '#4c9f50' }] : []}
+          arrows={arrow ? [{ startSquare: arrow.slice(0, 2), endSquare: arrow.slice(2, 4), color: '#4c9f50' }] : []}
+          marks={marks}
         />
       </div>
       <div className="actions replay">
@@ -42,9 +89,24 @@ export default function Review({ moves, orientation, createEngine, loadBook }: P
         <button aria-label="Nước sau" disabled={step === moves.length} onClick={() => go(step + 1)}>▶</button>
         <button aria-label="Đến cuối" disabled={step === moves.length} onClick={() => go(moves.length)}>⏭</button>
       </div>
-      <Verdict san={moves[step - 1]} reviewed={reviewed[step - 1]} />
+      <MoveCard san={moves[step - 1]} reviewed={current} />
+      {line.length > 0 && (
+        <button onClick={() => setPlayed(playing ? null : 0)}>{playing ? 'Dừng' : 'Xem đường đi'}</button>
+      )}
+      <ol className="move-list">
+        {moves.map((san, i) => {
+          const r = reviewed[i];
+          return (
+            <li key={i}>
+              <button className={`${r ? `k-${r.kind} ` : ''}${i + 1 === step ? 'current' : ''}`} aria-current={i + 1 === step} onClick={() => go(i + 1)}>
+                {san}<span>{r ? KINDS[r.kind].mark : ''}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
       <Chart evals={evals} step={step} onStep={go} />
-      <p>Độ chính xác: Trắng <strong>{summary(0)}</strong> · Đen <strong>{summary(1)}</strong></p>
+      <Credit />
     </div>
   );
 }

@@ -1,11 +1,22 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ChessboardOptions } from 'react-chessboard';
 import type { Engine } from '../bot/engine';
 import Review from './Review';
 
-vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
-afterEach(cleanup);
+let board: ChessboardOptions;
+vi.mock('react-chessboard', () => ({
+  Chessboard: ({ options }: { options: ChessboardOptions }) => {
+    board = options;
+    return null;
+  },
+}));
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const engine = (analyse: Engine['analyse']): Engine => ({
   analyse,
@@ -14,32 +25,95 @@ const engine = (analyse: Engine['analyse']): Engine => ({
   close() {},
 });
 const MATE = 'f3 e5 g4 Qh4#'.split(' ');
+const fen = (moves: string[]) => {
+  const chess = new Chess();
+  for (const san of moves) chess.move(san);
+  return chess.fen();
+};
+const loadBook = async () => new Map();
+// Sau f3 e5, trắng có e4 tốt hơn g4; sau g4 đen chiếu hết được.
+const mateAnalyse = () =>
+  vi.fn<Engine['analyse']>(async (played) => {
+    if (played.length === 3) return { score: { mate: 1 }, best: 'd8h4', lines: [] };
+    if (played.length === 2)
+      return { score: { cp: 0 }, best: 'e2e4', lines: [{ score: { cp: 0 }, moves: ['e2e4', 'd7d5'] }] };
+    return { score: { cp: 0 }, best: null, lines: [] };
+  });
+const renderMate = () =>
+  render(<Review moves={MATE} orientation="white" createEngine={() => engine(mateAnalyse())} loadBook={loadBook} />);
+const openBlunder = async () => {
+  renderMate();
+  fireEvent.click(await screen.findByRole('button', { name: 'Sai lầm nghiêm trọng của Trắng: 1' }));
+};
+const status = () => screen.getByRole('status').textContent;
 
 describe('Review', () => {
-  it('chấm nước đi, không hỏi máy cho thế chiếu hết', async () => {
-    // Sau 3 nước, đen (đang đến lượt) chiếu hết được trong 1 nước.
-    const analyse = vi.fn<Engine['analyse']>(async (played) => ({
-      score: played.length === 3 ? { mate: 1 } : { cp: 0 },
-      best: 'e2e4',
-      lines: [],
-    }));
-    render(<Review moves={MATE} orientation="white" createEngine={() => engine(analyse)} />);
-    await waitFor(() => expect(analyse).toHaveBeenCalledTimes(4));
-    expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('-M1');
-    // g4 làm trắng mất từ cân bằng xuống bị chiếu hết.
-    fireEvent.click(screen.getByRole('button', { name: 'Nước trước' }));
-    await waitFor(() => expect(screen.getByText('g4??')).toBeTruthy());
-    expect(screen.getByText('Sai lầm nghiêm trọng', { exact: false })).toBeTruthy();
+  it('mở ra là màn tóm tắt; bấm ô đếm thì nhảy tới nước đó', async () => {
+    renderMate();
+    expect(screen.getByRole('progressbar').textContent).toContain('Đang phân tích');
+    const cell = await screen.findByRole('button', { name: 'Sai lầm nghiêm trọng của Trắng: 1' });
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+    expect((screen.getByRole('button', { name: 'Sai lầm của Đen: 0' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Sách khai cuộc: lichess-org/chess-openings (CC0)')).toBeTruthy();
+    fireEvent.click(cell);
+    expect(status()).toBe('2. g4');
+    expect(screen.getByText('g4??')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '← Tóm tắt' }));
+    expect(screen.getByRole('button', { name: 'Xem lại' })).toBeTruthy();
   });
-  it('ván không có nước nào', async () => {
-    render(<Review moves={[]} orientation="white" createEngine={() => engine(async () => ({ score: { cp: 20 }, best: null, lines: [] }))} />);
-    await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('+0.2'));
-    expect(screen.getByText('Đầu ván')).toBeTruthy();
+  it('mũi tên xanh chỉ nước tốt hơn, dấu nằm trên ô đích', async () => {
+    await openBlunder();
+    expect(board.arrows).toEqual([{ startSquare: 'e2', endSquare: 'e4', color: '#4c9f50' }]);
+    const mark = render(<>{board.squareRenderer!({ square: 'g4', children: null, piece: null })}</>);
+    expect(mark.container.querySelector('.move-mark.k-blunder')?.textContent).toBe('??');
+  });
+  it('Xem đường đi chạy từng nước rồi trả về khi dừng hoặc chuyển nước', async () => {
+    await openBlunder();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Xem đường đi' })).toBeTruthy());
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem đường đi' }));
+    expect(board.position).toBe(fen(['f3', 'e5']));
+    act(() => void vi.advanceTimersByTime(600));
+    expect(board.position).toBe(fen(['f3', 'e5', 'e4']));
+    fireEvent.click(screen.getByRole('button', { name: 'Nước sau' }));
+    expect(board.position).toBe(fen(MATE));
+    act(() => void vi.advanceTimersByTime(2000));
+    expect(board.position).toBe(fen(MATE));
+    expect(screen.queryByRole('button', { name: 'Dừng' })).toBeNull();
+  });
+  it('Dừng trả bàn cờ về nước đang xem (sau nước 3)', async () => {
+    await openBlunder();
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem đường đi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dừng' }));
+    expect(board.position).toBe(fen(MATE.slice(0, 3)));
+  });
+  it('chưa phân tích xong thì nước đó đang phân tích và chưa có đường đi', () => {
+    render(<Review moves={MATE} orientation="white" createEngine={() => engine(() => new Promise(() => {}))} loadBook={loadBook} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lại' }));
+    expect(screen.getByText('f3: đang phân tích…')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Xem đường đi' })).toBeNull();
+  });
+  it('phím mũi tên lùi/tiến, bỏ qua khi đang gõ chữ', async () => {
+    await openBlunder();
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(status()).toBe('1… e5');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(status()).toBe('2. g4');
+    const input = document.body.appendChild(document.createElement('input'));
+    fireEvent.keyDown(input, { key: 'ArrowLeft' });
+    expect(status()).toBe('2. g4');
+    input.remove();
+  });
+  it('danh sách nước: bấm để nhảy tới', async () => {
+    await openBlunder();
+    fireEvent.click(screen.getByRole('button', { name: /^f3/ }));
+    expect(status()).toBe('1. f3');
   });
   it('máy lỗi thì cho thử lại', async () => {
     const analyse = vi.fn<Engine['analyse']>().mockRejectedValueOnce(new Error('x')).mockResolvedValue({ score: { cp: 0 }, best: null, lines: [] });
-    render(<Review moves={['e4']} orientation="white" createEngine={() => engine(analyse)} />);
+    render(<Review moves={['e4']} orientation="white" createEngine={() => engine(analyse)} loadBook={loadBook} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
-    await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('0.0'));
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
   });
 });

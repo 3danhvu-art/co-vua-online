@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { needsPromotion, playMove, type Promotion, replay, targetsFrom } from 'shared';
+import type { MoveKind } from './analysis/judge';
 import PromotionPicker from './PromotionPicker';
 
 const SELECTED: CSSProperties = { backgroundColor: 'rgba(255, 213, 74, 0.65)' };
@@ -17,9 +18,11 @@ type Props = {
   onMove: (next: string[], from: string, to: string, promotion?: Promotion) => void;
   /** Mũi tên gợi ý, dùng khi phân tích. */
   arrows?: { startSquare: string; endSquare: string; color: string }[];
+  /** Dấu đánh giá nước đi trên từng ô. */
+  marks?: Record<string, { text: string; kind: MoveKind }>;
 };
 
-export default function GameBoard({ moves, orientation, enabled, onMove, arrows }: Props) {
+export default function GameBoard({ moves, orientation, enabled, onMove, arrows, marks }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
 
@@ -64,6 +67,13 @@ export default function GameBoard({ moves, orientation, enabled, onMove, arrows 
           squareStyles,
           arrows: arrows ?? [],
           onSquareClick,
+          // Thay cách vẽ ô mặc định nên phải tự áp squareStyles.
+          squareRenderer: ({ square, children }) => (
+            <div style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}>
+              {children}
+              {marks?.[square] && <span className={`move-mark k-${marks[square].kind}`}>{marks[square].text}</span>}
+            </div>
+          ),
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             targetSquare !== null && attempt(sourceSquare, targetSquare),
         }}

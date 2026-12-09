@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type Color, getStatus, playMove, replay, statusText } from 'shared';
-import { EngineError, EvalBar, Verdict } from '../analysis/parts';
+import MoveCard from '../analysis/MoveCard';
+import { EngineError, EvalBar } from '../analysis/parts';
 import Review from '../analysis/Review';
 import { useAnalysis } from '../analysis/useAnalysis';
 import GameBoard from '../GameBoard';
@@ -175,7 +176,7 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
             <input type="checkbox" checked={showEval} onChange={(e) => setShowEval(e.target.checked)} /> Hiện đánh giá
           </label>
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
-          {showEval && undoTo >= 0 && <Verdict san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} />}
+          {showEval && undoTo >= 0 && <MoveCard san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} />}
           {status.over && <button onClick={() => setReviewing(true)}>Phân tích ván</button>}
           <MoveList moves={moves} />
           <p className="credit">

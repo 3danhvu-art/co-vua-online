@@ -23,6 +23,8 @@ describe('lịch sử', () => {
   it('mở một ván và lùi từng nước', async () => {
     render(<History load={async () => [toPastGame(row, 'me')]} onBack={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: /Người chơi đã xoá/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lại' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đến cuối' }));
     expect(screen.getByRole('status').textContent).toBe('2. Nf3');
     fireEvent.click(screen.getByRole('button', { name: 'Nước trước' }));
     expect(screen.getByRole('status').textContent).toBe('1… e5');
