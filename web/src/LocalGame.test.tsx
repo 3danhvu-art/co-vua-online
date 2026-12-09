@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Engine } from './bot/engine';
+import { clearAnalysisCache } from './analysis/useAnalysis';
 import LocalGame from './LocalGame';
 
 let board: ChessboardOptions;
@@ -18,7 +19,10 @@ const drop = (sourceSquare: string, targetSquare: string | null) =>
   act(() => void board.onPieceDrop!({ sourceSquare, targetSquare, piece: {} as never }));
 const text = () => screen.getByRole('status').textContent;
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  clearAnalysisCache();
+});
 afterEach(cleanup);
 
 describe('LocalGame', () => {

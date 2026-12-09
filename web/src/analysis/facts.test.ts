@@ -95,4 +95,45 @@ describe('moveFacts', () => {
     expect(f.gained).toBe('r');
     expect(f.evenTrade).toBe(false);
   });
+
+  it('a queen trade then a lost knight reports the knight', () => {
+    const fen = '3q2k1/1b6/8/8/4N3/8/P3K3/3Q4 w - - 0 1';
+    const before = ev(0, [line(0, 'e4c3')]);
+    const after = ev(-300, [line(-300, 'd8d1', 'e2d1', 'b7e4')]);
+    const f = moveFacts(fen, 'a2a3', before, after, false);
+    expect(f.lost?.piece).toBe('n');
+  });
+  it('a queen trade then a won knight reports the knight as missed', () => {
+    const fen = '3q4/p3k3/8/4n3/8/8/1B6/3Q2K1 w - - 0 1';
+    const before = ev(300, [line(300, 'd1d8', 'e7d8', 'b2e5')]);
+    const after = ev(0, [line(0, 'a7a6')]);
+    const f = moveFacts(fen, 'g1h1', before, after, false);
+    expect(f.missedGain).toBe('n');
+    expect(f.better?.reason).toEqual({ gain: 'n' });
+  });
+  it('no lost piece when the best line loses the same material', () => {
+    const fen = '3q2k1/1b6/8/8/4N3/8/P3K3/3Q4 w - - 0 1';
+    const before = ev(-300, [line(-300, 'a2a4', 'd8d1', 'e2d1', 'b7e4')]);
+    const after = ev(-300, [line(-300, 'd8d1', 'e2d1', 'b7e4')]);
+    expect(moveFacts(fen, 'a2a3', before, after, false).lost).toBeNull();
+  });
+  it('a recapture is an even trade, not a free piece', () => {
+    const prev = at('d4 Nf6 Bg5 e6');
+    const chess = at('d4 Nf6 Bg5 e6 Bxf6');
+    const before = ev(0, [line(0, 'd8f6')]);
+    const after = ev(0, [line(0, 'g1f3')]);
+    const f = moveFacts(chess.fen(), 'd8f6', before, after, false, prev.fen());
+    expect(f.gained).toBeNull();
+    expect(f.evenTrade).toBe(true);
+  });
+  it('a piece the opponent cannot legally take is not a sacrifice', () => {
+    // Nc5 gives discovered check; dxc5 is illegal.
+    const fen = '4k3/8/3p4/8/4N3/8/8/4R1K1 w - - 0 1';
+    const f = moveFacts(fen, 'e4c5', ev(0, [line(0, 'e4c5')]), ev(0, [line(0, 'e8d8')]), false);
+    expect(f.sacrifice).toBeNull();
+  });
+  it('an engine move that cannot be converted gives no better move', () => {
+    const f = moveFacts(opening.fen(), 'a2a3', ev(0, [line(0, 'z9z9')]), ev(0), false);
+    expect(f.better).toBeNull();
+  });
 });

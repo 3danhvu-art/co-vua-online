@@ -38,6 +38,7 @@ export default function Review({ moves, orientation, createEngine, loadBook }: P
     if (!viewing) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
       if (event.key === 'ArrowLeft') setStep((s) => (s === null ? s : Math.max(0, s - 1)));
       else if (event.key === 'ArrowRight') setStep((s) => (s === null ? s : Math.min(moves.length, s + 1)));
@@ -90,7 +91,7 @@ export default function Review({ moves, orientation, createEngine, loadBook }: P
         <button aria-label="Đến cuối" disabled={step === moves.length} onClick={() => go(moves.length)}>⏭</button>
       </div>
       <MoveCard san={moves[step - 1]} reviewed={current} />
-      {line.length > 0 && (
+      {current?.better && line.length > 0 && (
         <button onClick={() => setPlayed(playing ? null : 0)}>{playing ? 'Dừng' : 'Xem đường đi'}</button>
       )}
       <ol className="move-list">

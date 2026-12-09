@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook, waitFor } from '@testing-library/react';
 import { Chess } from 'chess.js';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as facts from './facts';
 import type { Engine } from '../bot/engine';
 import { type Book, bookKey } from './openings';
@@ -9,7 +9,9 @@ vi.mock('./facts', async (original) => {
   const actual = await original<typeof import('./facts')>();
   return { ...actual, moveFacts: vi.fn(actual.moveFacts) };
 });
-import { useAnalysis } from './useAnalysis';
+import { clearAnalysisCache, useAnalysis } from './useAnalysis';
+
+beforeEach(() => clearAnalysisCache());
 
 const fake = (analyse: Engine['analyse']): Engine => ({
   analyse,
@@ -116,5 +118,45 @@ describe('useAnalysis', () => {
     await waitFor(() => expect(result.current.progress.done).toBe(3));
     await waitFor(() => expect(result.current.reviewed[1]).toBeDefined());
     expect(result.current.reviewed[0]).toBeUndefined();
+  });
+
+  it('hook thứ hai trên cùng ván không hỏi lại máy', async () => {
+    const moves = ['e4', 'e5', 'Nf3'];
+    const flatImpl: Engine['analyse'] = async () => ({
+      score: { cp: 0 }, best: 'a2a3', lines: [{ score: { cp: 0 }, moves: ['a2a3'] }],
+    });
+    const first = vi.fn(flatImpl);
+    const one = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(first), order: 'fromStart', loadBook: async () => new Map() }));
+    await waitFor(() => expect(one.result.current.progress.done).toBe(4));
+    one.unmount();
+    const second = vi.fn(flatImpl);
+    const create = vi.fn(() => fake(second));
+    const two = renderHook(() =>
+      useAnalysis([...moves, 'Nc6'], true, { createEngine: create, order: 'fromStart', loadBook: async () => new Map() }));
+    await waitFor(() => expect(two.result.current.progress.done).toBe(5));
+    expect(second.mock.calls.map(([played]) => played.length)).toEqual([4]);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('tắt enabled thì đóng máy', async () => {
+    const close = vi.fn();
+    const engine = { ...fake(flat), close };
+    const { result, rerender } = renderHook(({ on }) =>
+      useAnalysis(['e4'], on, { createEngine: () => engine, loadBook: async () => new Map() }), { initialProps: { on: true } });
+    await waitFor(() => expect(result.current.progress.done).toBe(2));
+    expect(close).not.toHaveBeenCalled();
+    rerender({ on: false });
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('đóng máy khi unmount', async () => {
+    const close = vi.fn();
+    const engine = { ...fake(flat), close };
+    const { result, unmount } = renderHook(() =>
+      useAnalysis(['d4'], true, { createEngine: () => engine, loadBook: async () => new Map() }));
+    await waitFor(() => expect(result.current.progress.done).toBe(2));
+    unmount();
+    expect(close).toHaveBeenCalledTimes(1);
   });
 });

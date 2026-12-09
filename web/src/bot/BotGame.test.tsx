@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ChessboardOptions } from 'react-chessboard';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearAnalysisCache } from '../analysis/useAnalysis';
 import BotGame from './BotGame';
 import type { Engine, EngineMove } from './engine';
 
@@ -31,7 +32,10 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 const status = () => screen.getByRole('status').textContent;
 const open = (create: () => Engine) => render(<BotGame createEngine={create} random={() => 0.9} thinkMs={0} />);
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  clearAnalysisCache();
+});
 afterEach(cleanup);
 
 describe('BotGame', () => {

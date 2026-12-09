@@ -34,10 +34,34 @@ export type Facts = {
 /** Xác suất thắng (0-100) của phía `mover`, từ điểm theo phía trắng. */
 const winFor = (score: Score, mover: Color): number => winChance(toWhite(score, mover));
 
-const biggest = (types: PieceSymbol[]): PieceSymbol | null =>
-  types.reduce<PieceSymbol | null>((best, t) => (best === null || VALUE[t] > VALUE[best] ? t : best), null);
+const TYPES: PieceSymbol[] = ['q', 'r', 'b', 'n', 'p'];
+const board = (fen: string) => fen.split(' ')[0];
 
-export function moveFacts(fenBefore: string, lan: string, before: Eval, after: Eval, book: boolean): Facts {
+const counts = (chess: Chess): Record<Color, Record<PieceSymbol, number>> => {
+  const zero = () => ({ p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 });
+  const out = { w: zero(), b: zero() };
+  for (const row of chess.board()) for (const cell of row) if (cell) out[cell.color][cell.type]++;
+  return out;
+};
+
+/**
+ * Quân giá trị nhất mà `side` mất ròng từ `start` đến `end`: đổi ngang cùng loại
+ * (vd. đổi Hậu) bị triệt tiêu. null nếu không mất ròng quân nào.
+ */
+const netLoss = (start: Chess, end: Chess, side: Color): PieceSymbol | null => {
+  const other: Color = side === 'w' ? 'b' : 'w';
+  const a = counts(start);
+  const z = counts(end);
+  return TYPES.find((t) => a[side][t] - z[side][t] - (a[other][t] - z[other][t]) > 0) ?? null;
+};
+
+/**
+ * `fenPrev`: thế trước nước vừa rồi của đối thủ. Nếu nước đó là ăn quân thì vật chất
+ * được tính từ trước nó, để nước ăn lại là đổi quân ngang giá.
+ */
+export function moveFacts(
+  fenBefore: string, lan: string, before: Eval, after: Eval, book: boolean, fenPrev?: string,
+): Facts {
   const chessBefore = new Chess(fenBefore);
   const mover = chessBefore.turn();
   const opp: Color = mover === 'w' ? 'b' : 'w';
@@ -76,7 +100,9 @@ export function moveFacts(fenBefore: string, lan: string, before: Eval, after: E
             was = (move.isKingsideCastle() ? `h${rank}` : `a${rank}`) as Square;
           }
         }
-        if (loss >= 2 && seeLoss(beforeBoard, was) < 2) {
+        // attackers() bỏ qua ghim và chiếu: đối thủ phải ăn được thật.
+        const takeable = () => chessAfter.moves({ verbose: true }).some((m) => m.to === cell.square && m.captured);
+        if (loss >= 2 && seeLoss(beforeBoard, was) < 2 && takeable()) {
           if (sacrifice === null || VALUE[cell.type] > VALUE[sacrifice]) sacrifice = cell.type;
         }
       }
@@ -95,43 +121,52 @@ export function moveFacts(fenBefore: string, lan: string, before: Eval, after: E
   const mateAllowed = 'mate' in afterMover && afterMover.mate < 0 ? -afterMover.mate : null;
 
   // Vật chất
-  const b0 = balance(beforeBoard, mover);
+  // Nước vừa rồi của đối thủ, nếu là ăn quân.
+  const prevCapture = fenPrev
+    ? new Chess(fenPrev).moves({ verbose: true }).find((m) => m.captured && board(m.after) === board(fenBefore)) ?? null
+    : null;
+  const baseBoard = prevCapture ? new Chess(fenPrev) : beforeBoard;
+  const b0 = balance(baseBoard, mover);
   const afterLine = after.lines[0]?.moves ?? [];
   const afterPlay = playLine(fenAfter, afterLine);
   const b1 = balance(afterPlay.chess, mover);
-
-  let lost: Facts['lost'] = null;
-  if (b0 - b1 >= 2) {
-    // Chạy lại đường để biết ô quân bị ăn.
-    const replay = new Chess(fenAfter);
-    let top: { piece: PieceSymbol; square: Square } | null = null;
-    for (const san of afterPlay.san) {
-      const m = replay.move(san);
-      if (m.captured && m.color === opp && (top === null || VALUE[m.captured] > VALUE[top.piece])) {
-        top = { piece: m.captured, square: m.to };
-      }
-    }
-    if (top) {
-      const now = chessAfter.get(top.square);
-      const undefended =
-        !!now && now.color === mover && now.type === top.piece &&
-        seeLoss(chessAfter, top.square) > 0 &&
-        chessAfter.attackers(top.square, mover).length === 0;
-      lost = { ...top, undefended };
-    }
-  }
-  const gained = move.captured && b1 - b0 >= 2 ? move.captured : null;
-  const evenTrade = !!move.captured && b1 === b0;
 
   // Đường tốt nhất
   const bestLine = before.lines[0] ?? null;
   const bestPlay = bestLine ? playLine(fenBefore, bestLine.moves) : null;
   const bBest = bestPlay ? balance(bestPlay.chess, mover) : b0;
-  const bestWins = bestPlay ? biggest(bestPlay.captured.filter((c) => c.color === opp).map((c) => c.type)) : null;
+  const bestWins = bestPlay ? netLoss(baseBoard, bestPlay.chess, opp) : null;
+
+  let lost: Facts['lost'] = null;
+  const lostPiece = b0 - b1 >= 2 && b1 <= bBest - 2 ? netLoss(baseBoard, afterPlay.chess, mover) : null;
+  if (lostPiece) {
+    // Chạy lại đường để biết ô quân bị ăn.
+    const replay = new Chess(fenAfter);
+    let square: Square | null = null;
+    for (const san of afterPlay.san) {
+      const m = replay.move(san);
+      if (m.color === opp && m.captured === lostPiece) {
+        square = m.to;
+        break;
+      }
+    }
+    if (!square && prevCapture?.captured === lostPiece) square = prevCapture.to;
+    if (square) {
+      const now = chessAfter.get(square);
+      const undefended =
+        !!now && now.color === mover && now.type === lostPiece &&
+        seeLoss(chessAfter, square) > 0 &&
+        chessAfter.attackers(square, mover).length === 0;
+      lost = { piece: lostPiece, square, undefended };
+    }
+  }
+  const gained = move.captured && b1 - b0 >= 2 ? move.captured : null;
+  const evenTrade = !!move.captured && b1 === b0;
   const missedGain = !isBest && bBest - b0 >= 3 && b1 < bBest - 2 ? bestWins : null;
 
   let better: Facts['better'] = null;
-  if (!isBest && bestLine && bestPlay && bestLine.moves.length) {
+  const firstSan = bestLine?.moves.length ? uciToSan(fenBefore, bestLine.moves[0]) : null;
+  if (!isBest && bestLine && firstSan) {
     const first = bestLine.moves[0];
     const reason: NonNullable<Facts['better']>['reason'] =
       'mate' in bestLine.score && bestLine.score.mate > 0
@@ -140,7 +175,7 @@ export function moveFacts(fenBefore: string, lan: string, before: Eval, after: E
           ? { gain: bestWins }
           : null;
     better = {
-      san: uciToSan(fenBefore, first) ?? first,
+      san: firstSan,
       lan: first,
       score: toWhite(bestLine.score, mover),
       line: playLine(fenBefore, bestLine.moves, 5).san.slice(0, 5),

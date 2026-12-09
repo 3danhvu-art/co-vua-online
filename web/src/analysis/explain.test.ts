@@ -19,7 +19,12 @@ describe('explain main sentence', () => {
     expect(main({ mateFound: 3 }, 'best')).toBe('Tìm ra đòn chiếu hết trong 3 nước.');
     expect(main({ mateFound: 2 }, 'brilliant')).toBe('Tìm ra đòn chiếu hết trong 2 nước.');
   });
-  it('3 mate missed', () => expect(main({ mateMissed: 2 }, 'mistake')).toBe('Bỏ lỡ đòn chiếu hết trong 2 nước.'));
+  it('3 mate missed (bad moves only)', () => {
+    for (const k of ['inaccuracy', 'miss', 'mistake', 'blunder'] as const)
+      expect(main({ mateMissed: 2 }, k)).toBe('Bỏ lỡ đòn chiếu hết trong 2 nước.');
+    expect(main({ mateMissed: 2 }, 'good')).toBe('Giữ thế cờ tốt.');
+    expect(main({ mateMissed: 2 }, 'excellent')).toBe('Giữ thế cờ tốt.');
+  });
   it('4 mate allowed (bad moves only)', () => {
     expect(main({ mateAllowed: 4 }, 'blunder')).toBe('Cho đối thủ cơ hội chiếu hết trong 4 nước.');
     expect(main({ mateAllowed: 4 }, 'good')).toBe('Giữ thế cờ tốt.');
@@ -31,7 +36,10 @@ describe('explain main sentence', () => {
   it('6 brilliant', () => expect(main({ sacrifice: 'n' }, 'brilliant')).toBe('Hy sinh Mã để giành thế mạnh.'));
   it('7 great', () => {
     expect(main({ afterWin: 70 }, 'great')).toBe('Nước duy nhất giữ được thế ưu thế.');
+    expect(main({ afterWin: 60 }, 'great')).toBe('Nước duy nhất giữ được thế ưu thế.');
     expect(main({ afterWin: 55 }, 'great')).toBe('Nước duy nhất giữ được thế cân bằng.');
+    expect(main({ afterWin: 40 }, 'great')).toBe('Nước duy nhất giữ được thế cân bằng.');
+    expect(main({ afterWin: 25 }, 'great')).toBe('Nước duy nhất giữ được thế cờ.');
   });
   it('8 lost', () => {
     expect(main({ lost: { piece: 'n', square: 'a6', undefended: true } }, 'mistake')).toBe('Mã ở a6 không được bảo vệ.');

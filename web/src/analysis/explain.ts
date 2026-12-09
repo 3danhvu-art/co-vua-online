@@ -20,11 +20,14 @@ function mainSentence(
 ): string {
   if (f.mate) return 'Chiếu hết!';
   if (f.mateFound !== null && GOOD_FIND.includes(kind)) return `Tìm ra đòn chiếu hết trong ${f.mateFound} nước.`;
-  if (f.mateMissed !== null) return `Bỏ lỡ đòn chiếu hết trong ${f.mateMissed} nước.`;
+  if (poor && f.mateMissed !== null) return `Bỏ lỡ đòn chiếu hết trong ${f.mateMissed} nước.`;
   if (poor && f.mateAllowed !== null) return `Cho đối thủ cơ hội chiếu hết trong ${f.mateAllowed} nước.`;
   if (kind === 'book') return opening ? `Nước theo sách khai cuộc: ${opening}.` : 'Nước theo sách khai cuộc.';
   if (kind === 'brilliant' && f.sacrifice) return `Hy sinh ${PIECE_NAME[f.sacrifice]} để giành thế mạnh.`;
-  if (kind === 'great') return `Nước duy nhất giữ được thế ${f.afterWin >= 60 ? 'ưu thế' : 'cân bằng'}.`;
+  if (kind === 'great') {
+    const state = f.afterWin >= 60 ? 'ưu thế' : f.afterWin >= 40 ? 'cân bằng' : 'cờ';
+    return `Nước duy nhất giữ được thế ${state}.`;
+  }
   if (poor && f.lost) {
     const name = PIECE_NAME[f.lost.piece];
     return f.lost.undefended ? `${name} ở ${f.lost.square} không được bảo vệ.` : `Để mất ${name}.`;

@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Chess } from 'chess.js';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Engine } from '../bot/engine';
+import { bookKey } from './openings';
 import Review from './Review';
+import { clearAnalysisCache } from './useAnalysis';
+
+beforeEach(() => clearAnalysisCache());
 
 let board: ChessboardOptions;
 vi.mock('react-chessboard', () => ({
@@ -115,5 +119,37 @@ describe('Review', () => {
     render(<Review moves={['e4']} orientation="white" createEngine={() => engine(analyse)} loadBook={loadBook} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
     await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+  });
+
+  it('bảng tóm tắt có tiêu đề cột Trắng và Đen', () => {
+    renderMate();
+    expect(screen.getByRole('columnheader', { name: 'Trắng' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Đen' })).toBeTruthy();
+  });
+  it('nước không có câu "Tốt hơn" thì không có nút Xem đường đi', async () => {
+    const book = new Map([[bookKey(fen(['e4'])), { eco: 'B00', name: 'Sau e4' }]]);
+    const analyse = vi.fn<Engine['analyse']>(async (played) =>
+      played.length === 0
+        ? { score: { cp: 0 }, best: 'd2d4', lines: [{ score: { cp: 0 }, moves: ['d2d4', 'd7d5'] }] }
+        : { score: { cp: 0 }, best: null, lines: [] });
+    render(<Review moves={['e4', 'e5']} orientation="white" createEngine={() => engine(analyse)} loadBook={async () => book} />);
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lại' }));
+    await waitFor(() => expect(screen.getByText(/Nước theo sách khai cuộc/)).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Xem đường đi' })).toBeNull();
+    expect(board.arrows).toEqual([]);
+  });
+  it('phím mũi tên kèm Ctrl/Alt/Meta thì bỏ qua', async () => {
+    await openBlunder();
+    for (const mod of ['ctrlKey', 'altKey', 'metaKey']) {
+      fireEvent.keyDown(window, { key: 'ArrowLeft', [mod]: true });
+      expect(status()).toBe('2. g4');
+    }
+  });
+  it('danh sách nước giữ chữ hoa/thường của SAN', async () => {
+    // Vitest bỏ nội dung CSS khi import; đọc file trực tiếp (chạy từ thư mục web).
+    const { readFileSync } = await import(/* @vite-ignore */ 'node:fs' as string);
+    const css: string = readFileSync('src/analysis/analysis.css', 'utf8');
+    expect(css).toMatch(/\.move-list button\s*\{[^}]*text-transform:\s*none/);
   });
 });

@@ -9,7 +9,7 @@ const BASE = 'https://raw.githubusercontent.com/lichess-org/chess-openings/maste
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const key = (fen) => fen.split(' ').slice(0, 4).join(' ');
 
-const book = {};
+const lines = [];
 for (const letter of ['a', 'b', 'c', 'd', 'e']) {
   const res = await fetch(`${BASE}${letter}.tsv`);
   if (!res.ok) throw new Error(`${letter}.tsv: ${res.status}`);
@@ -24,8 +24,21 @@ for (const letter of ['a', 'b', 'c', 'd', 'e']) {
     } catch {
       continue;
     }
+    lines.push({ eco: cells[ecoAt], name: cells[nameAt], sans: chess.history() });
+  }
+}
+
+// Ghi cả các thế trung gian của mỗi đường. Xử lý đường ngắn trước (sort ổn định) nên
+// "ai trước được trước" cho mỗi thế tên của đường ngắn nhất đi qua nó; thế là điểm cuối
+// của một đường luôn được ghi trước mọi đường dài hơn đi qua nó.
+lines.sort((x, y) => x.sans.length - y.sans.length);
+const book = {};
+for (const { eco, name, sans } of lines) {
+  const chess = new Chess();
+  for (const san of sans) {
+    chess.move(san);
     const k = key(chess.fen());
-    if (!(k in book)) book[k] = [cells[ecoAt], cells[nameAt]];
+    if (!(k in book)) book[k] = [eco, name];
   }
 }
 

@@ -29,6 +29,12 @@ export default function ReviewSummary({ reviewed, opening, progress, onOpen }: P
       )}
       <p>Độ chính xác: Trắng <strong>{acc(0)}</strong> · Đen <strong>{acc(1)}</strong></p>
       <table className="kind-table">
+        <thead>
+          <tr>
+            <td />
+            {SIDES.map((name) => <th key={name} scope="col">{name}</th>)}
+          </tr>
+        </thead>
         <tbody>
           {KIND_ORDER.map((kind) => (
             <tr key={kind} className={`k-${kind}`}>

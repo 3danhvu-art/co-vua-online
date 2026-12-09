@@ -31,14 +31,23 @@ type Options = {
 const EMPTY: Book = new Map();
 
 /**
+ * Đánh giá theo thế, dùng chung cho mọi hook (chỉ trong bộ nhớ). Khoá là cả chuỗi nước
+ * đi nên không bao giờ dùng nhầm sau khi đi lại; cùng depth/MultiPV thì kết quả như nhau.
+ */
+const evalCache = new Map<string, Eval>();
+
+/** Chỉ dùng trong test: xoá bộ nhớ đánh giá dùng chung. */
+export function clearAnalysisCache() {
+  evalCache.clear();
+}
+
+/**
  * Đánh giá mọi thế trong ván, lần lượt từng thế.
  * evals[i] là thế sau i nước; reviewed[i] là nhận xét cho nước thứ i (đếm từ 0).
  */
 export function useAnalysis(moves: readonly string[], enabled: boolean, options: Options = {}) {
   const { createEngine = loadStockfish, order = 'latest', loadBook = defaultLoadBook } = options;
   const engine = useRef<Engine | null>(null);
-  // Khoá theo cả chuỗi nước đi nên kết quả không bao giờ bị dùng nhầm sau khi đi lại.
-  const cache = useRef(new Map<string, Eval>());
   const reviewedCache = useRef(new Map<string, Reviewed | null>());
   const [version, setVersion] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -47,13 +56,14 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
   const [book, setBook] = useState<Book | null>(null);
   const key = moves.join(' ');
 
-  useEffect(
-    () => () => {
+  // Đóng máy khi tắt phân tích (vd. đang xem lại ván) và khi unmount.
+  useEffect(() => {
+    if (!enabled) return;
+    return () => {
       engine.current?.close();
       engine.current = null;
-    },
-    [],
-  );
+    };
+  }, [enabled]);
 
   useEffect(() => {
     if (!enabled || book) return;
@@ -78,14 +88,14 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
         if (!current) break;
         const prefix = moves.slice(0, length);
         const id = prefix.join(' ');
-        if (cache.current.has(id)) continue;
+        if (evalCache.has(id)) continue;
         let result = finalEval(prefix);
         if (!result) {
           engine.current ??= createEngine();
           const found = await engine.current.analyse(verbose.slice(0, length).map((m) => m.lan), DEPTH, LINES);
           result = { best: found.best, lines: found.lines, score: toWhite(found.score, length % 2 === 0 ? 'w' : 'b') };
         }
-        cache.current.set(id, result);
+        evalCache.set(id, result);
         if (current) setVersion((value) => value + 1);
       }
     })().catch(() => current && setFailed(true));
@@ -94,7 +104,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
 
   const { evals, reviewed, opening } = useMemo(() => {
     const verbose = replay(moves).history({ verbose: true });
-    const evals = Array.from({ length: moves.length + 1 }, (_, i) => cache.current.get(moves.slice(0, i).join(' ')));
+    const evals = Array.from({ length: moves.length + 1 }, (_, i) => evalCache.get(moves.slice(0, i).join(' ')));
     const { plies, opening } = bookInfo(book ?? EMPTY, moves);
     const reviewed = verbose.map((move, i): Reviewed | undefined => {
       const before = evals[i];
@@ -105,7 +115,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
       if (value === undefined) {
         try {
           const inBook = i < plies;
-          const facts = moveFacts(move.before, move.lan, before, after, inBook);
+          const facts = moveFacts(move.before, move.lan, before, after, inBook, verbose[i - 1]?.before);
           const kind = classify(facts);
           const name = inBook ? book.get(bookKey(move.after))?.name ?? opening?.name ?? null : null;
           const text = explain(facts, kind, name, before.score, after.score);
