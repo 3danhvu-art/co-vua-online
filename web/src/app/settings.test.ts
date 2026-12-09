@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, loadSettings } from './settings';
+
+function store(value?: string): Storage {
+  return { getItem: () => value ?? null } as unknown as Storage;
+}
+
+describe('loadSettings', () => {
+  it('returns defaults for empty storage', () => {
+    expect(loadSettings(store())).toEqual(DEFAULT_SETTINGS);
+  });
+  it('merges a partial saved object over defaults', () => {
+    expect(loadSettings(store('{"shake":false}'))).toEqual({ ...DEFAULT_SETTINGS, shake: false });
+  });
+  it('returns defaults for invalid JSON', () => {
+    expect(loadSettings(store('{nope'))).toEqual(DEFAULT_SETTINGS);
+  });
+});

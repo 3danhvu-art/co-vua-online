@@ -7,6 +7,8 @@ import './theme.css';
 import { Chess, type Square } from 'chess.js';
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { HashRouter, Link, useLocation, useNavigate } from 'react-router';
+import { useSettings } from '../app/settings';
 import type { Effect, FloatText, MoveFx } from './board';
 import { PixelDialog } from './components';
 import { type AbilityCode, type CardCode, ENERGY, type PieceCode, pieceKind } from './game-data';
@@ -17,40 +19,6 @@ import { useTheme } from './theme';
 // AI 3's final art (web/public/art, approved 2026-12-09).
 const pieceSrc = (code: PieceCode) => `/art/pieces/${code}.png`;
 const cardArt = Object.fromEntries(['teleport', 'shield', 'freeze', 'revive', 'back'].map((c) => [c, `/art/cards/${c}.png`]));
-
-function useRoute() {
-  const [route, setRoute] = useState(() => location.hash || '#/');
-  useEffect(() => {
-    const on = () => {
-      setRoute(location.hash || '#/');
-      window.scrollTo(0, 0);
-    };
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
-  }, []);
-  return route;
-}
-
-/* ---------- Settings persisted on this device ---------- */
-const DEFAULT_SETTINGS: Settings = { motion: 'system', shake: true, coords: true, confirmResign: true };
-function useSettings() {
-  const [settings, setSettings] = useState<Settings>(() => {
-    try {
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('wc-settings') ?? '{}') };
-    } catch {
-      return DEFAULT_SETTINGS;
-    }
-  });
-  useEffect(() => {
-    localStorage.setItem('wc-settings', JSON.stringify(settings));
-    const root = document.documentElement;
-    if (settings.motion === 'system') delete root.dataset.motion;
-    else root.dataset.motion = settings.motion;
-    root.dataset.shake = settings.shake ? 'on' : 'off';
-    root.dataset.coords = settings.coords ? 'on' : 'off';
-  }, [settings]);
-  return [settings, setSettings] as const;
-}
 
 /* ---------- Sample match ---------- */
 const START = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 9';
@@ -289,7 +257,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
       onClose={() => setResult(null)}
       actions={
         <>
-          <a className="wc-btn" href="#/menu">Về menu</a>
+          <Link className="wc-btn" to="/menu">Về menu</Link>
           <button className="wc-btn primary" onClick={onRematch} data-autofocus>Đấu lại</button>
         </>
       }
@@ -308,12 +276,14 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
 /* ---------- App ---------- */
 // Each route mounts fresh inside .wc-route, which plays the page-enter animation.
 function Preview() {
-  const route = useRoute();
-  return <div className="wc-route" key={route}><Pages /></div>;
+  const { pathname } = useLocation();
+  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  return <div className="wc-route" key={pathname}><Pages /></div>;
 }
 
 function Pages() {
-  const route = useRoute();
+  const route = useLocation().pathname;
+  const navigate = useNavigate();
   const { theme, choice, choose, toggle } = useTheme();
   const [settings, setSettings] = useSettings();
   const [mode, setMode] = useState<'weird' | 'classic'>('weird');
@@ -323,13 +293,13 @@ function Pages() {
 
   useEffect(() => {
     if (searching === null) return;
-    const t = setTimeout(() => (searching >= 4 ? (setSearching(null), (location.hash = '#/match')) : setSearching(searching + 1)), 1000);
+    const t = setTimeout(() => (searching >= 4 ? (setSearching(null), navigate('/match')) : setSearching(searching + 1)), 1000);
     return () => clearTimeout(t);
   }, [searching]);
 
   const chrome = { theme, onToggleTheme: toggle };
   switch (route) {
-    case '#/login':
+    case '/login':
       return (
         <Login
           {...chrome}
@@ -338,11 +308,11 @@ function Pages() {
           onSubmit={({ password }) => {
             if (password.length < 8) return setAuthError('Email hoặc mật khẩu không đúng.');
             setAuthError(null);
-            location.hash = '#/menu';
+            navigate('/menu');
           }}
         />
       );
-    case '#/menu':
+    case '/menu':
       return (
         <Menu
           {...chrome}
@@ -355,9 +325,9 @@ function Pages() {
           connected
         />
       );
-    case '#/match':
+    case '/match':
       return <SampleMatch key={matchKey} theme={theme} toggle={toggle} settings={settings} onRematch={() => setMatchKey((k) => k + 1)} />;
-    case '#/settings':
+    case '/settings':
       return (
         <SettingsPage
           {...chrome}
@@ -366,7 +336,7 @@ function Pages() {
           settings={settings}
           onChange={setSettings}
           name="kimngan"
-          onSignOut={() => (location.hash = '#/')}
+          onSignOut={() => navigate('/')}
         />
       );
     default:
@@ -376,6 +346,8 @@ function Pages() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Preview />
+    <HashRouter>
+      <Preview />
+    </HashRouter>
   </StrictMode>,
 );

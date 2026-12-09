@@ -1,5 +1,6 @@
 /** Shared WeirdChess chrome: icons, avatar, top bar, theme toggle. */
 import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { Link } from 'react-router';
 import type { Theme } from './theme';
 
 /* ---------- Pixel icons (16x16 grid, crisp edges) ---------- */
@@ -63,10 +64,10 @@ export function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () =>
 export function TopBar({ middle, actions, chip }: { middle?: ReactNode; actions?: ReactNode; chip?: boolean }) {
   return (
     <header className="wc-top">
-      <a className="wc-logo" href="#/" aria-label="WeirdChess, trang chủ">
+      <Link className="wc-logo" to="/" aria-label="WeirdChess, trang chủ">
         <img src="/art/pieces/wn.png" alt="" width={40} height={40} />
         <span>Weird<b>Chess</b></span>
-      </a>
+      </Link>
       <div className={`wc-top-mid${chip ? ' chip' : ''}`}>{middle}</div>
       <div className="wc-top-actions">{actions}</div>
     </header>

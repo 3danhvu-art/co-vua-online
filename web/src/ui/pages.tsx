@@ -3,20 +3,21 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
 import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
+import { Link, NavLink } from 'react-router';
 import './board.css';
 import './pages.css';
 
 type Chrome = { theme: Theme; onToggleTheme: () => void };
 type Art = { pieceSrc: (code: PieceCode) => string };
 
-function Nav({ current, signedIn }: { current: string; signedIn: boolean }) {
+function Nav({ signedIn }: { signedIn: boolean }) {
   const links: [string, string][] = signedIn
-    ? [['#/menu', 'Chơi'], ['#/settings', 'Cài đặt']]
-    : [['#/', 'Trang chủ'], ['#/login', 'Đăng nhập']];
+    ? [['/menu', 'Chơi'], ['/settings', 'Cài đặt']]
+    : [['/', 'Trang chủ'], ['/login', 'Đăng nhập']];
   return (
     <nav className="wc-nav" aria-label="Chính">
-      {links.map(([href, text]) => (
-        <a key={href} href={href} aria-current={href === current ? 'page' : undefined}>{text}</a>
+      {links.map(([to, text]) => (
+        <NavLink key={to} to={to} end>{text}</NavLink>
       ))}
     </nav>
   );
@@ -43,8 +44,8 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
         actions={
           <>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            <a className="wc-btn ghost wcp-hide-s" href="#/login">Đăng nhập</a>
-            <a className="wc-btn primary" href="#/login">Chơi ngay</a>
+            <Link className="wc-btn ghost wcp-hide-s" to="/login">Đăng nhập</Link>
+            <Link className="wc-btn primary" to="/login">Chơi ngay</Link>
           </>
         }
       />
@@ -57,8 +58,8 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
               Luật cờ giữ nguyên. Mỗi quân mang tối đa hai ability, bạn cầm thêm thẻ phép, và cứ vài lượt bàn cờ lại đổi thời tiết.
             </p>
             <div className="wcp-cta">
-              <a className="wc-btn primary big" href="#/login">▶ Chơi online</a>
-              <a className="wc-btn big" href="#/match">Chơi thử, không cần tài khoản</a>
+              <Link className="wc-btn primary big" to="/login">▶ Chơi online</Link>
+              <Link className="wc-btn big" to="/weird">Chơi thử, không cần tài khoản</Link>
             </div>
             <p className="wcp-small">Thích cờ thường? Chế độ Cổ điển vẫn có, với Elo riêng.</p>
           </div>
@@ -108,10 +109,10 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <h2 id="che-do-t">Chọn cách bạn muốn đấu.</h2>
           </header>
           <div className="wcp-modes">
-            <Mode href="#/login" piece="wk" title="Xếp hạng Weird" hot pieceSrc={pieceSrc}>Ability, thẻ phép và thời tiết. Elo Weird riêng.</Mode>
-            <Mode href="#/login" piece="wr" title="Xếp hạng Cổ điển" pieceSrc={pieceSrc}>Cờ vua thường, ghép đối thủ cùng trình.</Mode>
-            <Mode href="#/match" piece="wp" title="Chơi chung máy" pieceSrc={pieceSrc}>Hai người, một màn hình. Có cả Weird.</Mode>
-            <Mode href="#/login" piece="wb" title="Chơi với máy" pieceSrc={pieceSrc}>Luyện với Stockfish, chế độ Cổ điển.</Mode>
+            <Mode href="/login" piece="wk" title="Xếp hạng Weird" hot pieceSrc={pieceSrc}>Ability, thẻ phép và thời tiết. Elo Weird riêng.</Mode>
+            <Mode href="/login" piece="wr" title="Xếp hạng Cổ điển" pieceSrc={pieceSrc}>Cờ vua thường, ghép đối thủ cùng trình.</Mode>
+            <Mode href="/local" piece="wp" title="Chơi chung máy" pieceSrc={pieceSrc}>Hai người, một màn hình. Có cả Weird.</Mode>
+            <Mode href="/bot" piece="wb" title="Chơi với máy" pieceSrc={pieceSrc}>Luyện với Stockfish, chế độ Cổ điển.</Mode>
           </div>
         </section>
 
@@ -143,7 +144,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <img className="px wcp-lift" src={pieceSrc('wk')} alt="" />
           </div>
           <h2>Sẵn sàng cho một ván có chiêu?</h2>
-          <a className="wc-btn big" href="#/login">▶ Chơi ngay, miễn phí</a>
+          <Link className="wc-btn big" to="/login">▶ Chơi ngay, miễn phí</Link>
           <p>Một luật không đổi: phép không bao giờ giết được Vua. Ván chỉ kết thúc bằng chiếu hết, đầu hàng hoặc hết giờ, như cờ vua thật.</p>
         </section>
       </main>
@@ -169,11 +170,11 @@ function Mode({ href, piece, title, hot, children, pieceSrc }: Art & {
   href: string; piece: PieceCode; title: string; hot?: boolean; children: ReactNode;
 }) {
   return (
-    <a className={`wcp-mode${hot ? ' hot' : ''}`} href={href}>
+    <Link className={`wcp-mode${hot ? ' hot' : ''}`} to={href}>
       <img className="px" src={pieceSrc(piece)} alt="" width={80} height={80} />
       <b>{title}</b>
       <span>{children}</span>
-    </a>
+    </Link>
   );
 }
 
@@ -250,7 +251,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, busy }:
 
   return (
     <div className="wc-shell">
-      <TopBar middle={<Nav current="#/login" signedIn={false} />} actions={<ThemeToggle theme={theme} onToggle={onToggleTheme} />} />
+      <TopBar middle={<Nav signedIn={false} />} actions={<ThemeToggle theme={theme} onToggle={onToggleTheme} />} />
       <main className="wcp-auth">
         <div className="wcp-auth-art" aria-hidden>
           {(['wk', 'bq', 'wn', 'bp'] as PieceCode[]).map((p) => <img key={p} className="px" src={pieceSrc(p)} alt="" />)}
@@ -282,7 +283,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, busy }:
               {busy ? 'Đang gửi…' : signup ? 'Tạo tài khoản' : 'Đăng nhập'}
             </button>
           </form>
-          <p className="wcp-auth-alt">Chỉ muốn thử? <a href="#/match">Chơi chung máy, không cần tài khoản</a></p>
+          <p className="wcp-auth-alt">Chỉ muốn thử? <Link to="/local">Chơi chung máy, không cần tài khoản</Link></p>
         </section>
       </main>
     </div>
@@ -306,10 +307,10 @@ export function Menu({ theme, onToggleTheme, profile, mode, onMode, searching, o
   return (
     <div className="wc-shell">
       <TopBar
-        middle={<Nav current="#/menu" signedIn />}
+        middle={<Nav signedIn />}
         actions={
           <>
-            <a className="wc-btn icon" href="#/settings" aria-label="Cài đặt"><Icon name="gear" /></a>
+            <Link className="wc-btn icon" to="/settings" aria-label="Cài đặt"><Icon name="gear" /></Link>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
         }
@@ -350,10 +351,10 @@ export function Menu({ theme, onToggleTheme, profile, mode, onMode, searching, o
         </section>
 
         <nav className="wcp-tiles" aria-label="Chế độ khác">
-          <Tile href="#/match" art="/art/pieces/wp.png" title="Chơi chung máy" text="Hai người, một màn hình. Có cả Weird." />
-          <Tile href="#/menu" art="/art/pieces/wb.png" title="Chơi với máy" text="Luyện với Stockfish, chế độ Cổ điển." />
+          <Tile href="/local" art="/art/pieces/wp.png" title="Chơi chung máy" text="Hai người, một màn hình. Có cả Weird." />
+          <Tile href="/bot" art="/art/pieces/wb.png" title="Chơi với máy" text="Luyện với Stockfish, chế độ Cổ điển." />
           <Tile art="/art/cards/back.png" title="Grimoire" text="Lắp ability, chọn bộ 10 lá và board skill." soon />
-          <Tile href="#/menu" art="/art/icons/slow.png" title="Lịch sử" text="Xem lại các ván online đã chơi." />
+          <Tile href="/history" art="/art/icons/slow.png" title="Lịch sử" text="Xem lại các ván online đã chơi." />
         </nav>
       </main>
     </div>
@@ -369,7 +370,7 @@ function Tile({ href, art, title, text, soon }: { href?: string; art: string; ti
       {soon && <em>Sắp có</em>}
     </>
   );
-  return soon ? <div className="wcp-tile soon" aria-disabled="true">{body}</div> : <a className="wcp-tile" href={href}>{body}</a>;
+  return soon ? <div className="wcp-tile soon" aria-disabled="true">{body}</div> : <Link className="wcp-tile" to={href!}>{body}</Link>;
 }
 
 /* ================= Settings ================= */
@@ -388,10 +389,10 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
   return (
     <div className="wc-shell">
       <TopBar
-        middle={<Nav current="#/settings" signedIn />}
+        middle={<Nav signedIn />}
         actions={
           <>
-            <a className="wc-btn" href="#/menu"><Icon name="back" />Quay lại</a>
+            <Link className="wc-btn" to="/menu"><Icon name="back" />Quay lại</Link>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
         }
