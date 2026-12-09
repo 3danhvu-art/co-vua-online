@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import {
-  type Color, type Loadout, loadoutErrors, type MoveInput, PRESETS, playWeird, presetFor, replayWeird, statusText,
-  weirdStatus,
+  ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
+  PRESETS, playWeird, presetFor, replayWeird, statusText, weirdCanPass, weirdStatus,
 } from 'shared';
+import { PixelDialog } from '../ui/components';
 import { ABILITY, type PieceCode } from '../ui/game-data';
 import type { LogEntry } from '../ui/match';
 import { WeirdTable } from '../ui/weird-play';
-import { describe } from './events';
+import { describe, sideOf } from './events';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeirdBoard, { pieceSrc } from './WeirdBoard';
 
@@ -87,72 +88,158 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void 
   );
 }
 
+const WARNING = 'Không thể ăn: hiệu ứng của quân này sẽ làm lộ Vua của bạn.';
+
+/** Ability đã lộ của mỗi bên, lấy từ sự kiện (quân đã bị ăn không còn trên bàn nhưng ability vẫn đã lộ). */
+function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> {
+  const out: Record<Color, Set<AbilityCode>> = { w: new Set(), b: new Set() };
+  for (const { events } of played) {
+    for (const e of events) {
+      if (e.type === 'ability') out[sideOf(e.piece)].add(e.ability);
+      if (e.type === 'ignore') e.abilities.forEach((a) => out[sideOf(e.target)].add(a));
+    }
+  }
+  return out;
+}
+
 function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
+  const [reveal, setReveal] = useState(false);
+  const [forbidden, setForbidden] = useState(false);
   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);
   const status = weirdStatus(state);
 
+  // Đổi lượt thì thôi xem bộ đồ (người kia sắp cầm máy).
+  useEffect(() => setReveal(false), [state.turn]);
+
+  // Số nước theo fullmove của thế cờ trước nước đó (nước thêm của Xe không làm lệch).
+  const turnOf = (i: number) => (i === 0 ? 1 : played[i - 1].state.fullmove);
   const log: LogEntry[] = played.flatMap((p, i) =>
     p.events.flatMap((event) => {
       const line = describe(event);
-      return line ? [{ turn: Math.floor(i / 2) + 1, side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
+      return line ? [{ turn: turnOf(i), side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
     }),
   );
+  // Nước thêm (hoặc bỏ) của Xe sau Force Castle ghi chung với nước nhập thành.
+  const moves = played.reduce<string[]>((list, p, i) => {
+    const extra = i > 0 && played[i - 1].state.extra !== null;
+    return extra && list.length ? [...list.slice(0, -1), `${list.at(-1)} ${p.notation}`] : [...list, p.notation];
+  }, []);
+
+  const revealed = revealedOf(played);
+  const names = (side: Color) =>
+    abilityNames(side === 'w' ? saved.white : saved.black).map((name) => {
+      const code = ABILITY_CODES.find((c) => ABILITY_INFO[c].name === name)!;
+      return revealed[side].has(code) ? `${name} (đã lộ)` : name;
+    });
 
   const last = saved.moves.at(-1);
   const lastPlayed = played.at(-1);
+  // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
+  const moved = lastPlayed?.events.some((e) => e.type === 'move') ?? false;
   const fx = last && lastPlayed
-    ? { id: saved.moves.length, from: last.from, to: last.to, capture: lastPlayed.events.some((e) => e.type === 'capture'), check: null }
+    ? {
+      id: saved.moves.length,
+      from: moved ? last.from : last.to,
+      to: last.to,
+      capture: lastPlayed.events.some((e) => e.type === 'capture'),
+      check: null,
+    }
     : null;
 
   const piece = inspect ? state.board[squareIndex(inspect)] : null;
+  const canPass = !status.over && weirdCanPass(state);
+
+  function play(move: MoveInput) {
+    const result = playWeird(state, move);
+    if (result === 'forbidden') setForbidden(true);
+    else if (result) onChange([...saved.moves, move]);
+  }
+
+  const holdKey = (e: KeyboardEvent, on: boolean) => {
+    if (e.key !== ' ') return;
+    e.preventDefault();
+    setReveal(on);
+  };
 
   return (
-    <WeirdTable
-      status={statusText(status)}
-      over={status.over}
-      check={!status.over && status.check}
-      turn={state.turn}
-      moveNumber={Math.floor(saved.moves.length / 2) + 1}
-      presets={{ w: 'Bộ đồ đã lắp', b: 'Bộ đồ đã lắp' }}
-      board={
-        <WeirdBoard
-          state={state}
-          orientation={orientation}
-          enabled={!status.over}
-          lastMove={last ?? null}
-          fx={fx}
-          onMove={(move) => {
-            const result = playWeird(state, move);
-            if (result && result !== 'forbidden') onChange([...saved.moves, move]); // cảnh báo 'forbidden': Task 10
-          }}
-          onSelect={setInspect}
-        />
-      }
-      piece={
-        piece && inspect
-          ? {
-            code: `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode,
-            square: inspect,
-            abilities: piece.abilities.filter((a) => !piece.spent.includes(a)),
-            status: [
-              ...(piece.type === 'z' ? ['Zombie: đi 1 ô thẳng hoặc ngang.'] : []),
-              ...piece.spent.map((a) => `Đã dùng ${ABILITY[a].name}.`),
-              ...(piece.boost > 0 ? [`Được +1 tầm trong ${piece.boost} lượt.`] : []),
-              ...(piece.fear > 0 ? [`Bị giảm tầm thêm ${piece.fear} nước.`] : []),
-            ],
-          }
-          : null
-      }
-      pieceSrc={pieceSrc}
-      log={log}
-      moves={played.map((p) => p.notation)}
-      canUndo={saved.moves.length > 0}
-      onUndo={() => onChange(saved.moves.slice(0, -1))}
-      onNew={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}
-      onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
-    />
+    <>
+      <WeirdTable
+        status={statusText(status)}
+        over={status.over}
+        check={!status.over && status.check}
+        turn={state.turn}
+        moveNumber={state.fullmove}
+        names={{ w: names('w'), b: names('b') }}
+        board={
+          <WeirdBoard
+            state={state}
+            orientation={orientation}
+            enabled={!status.over}
+            reveal={reveal}
+            lastMove={last ?? null}
+            fx={fx}
+            onMove={play}
+            onSelect={setInspect}
+          />
+        }
+        piece={
+          piece && inspect
+            ? {
+              code: `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode,
+              square: inspect,
+              abilities: piece.shown,
+              status: [
+                ...(piece.type === 'z' ? [`Zombie: đi 1 ô thẳng hoặc ngang.${piece.wait > 0 ? ' Đang chờ 1 lượt.' : ''}`] : []),
+                ...piece.spent.filter((a) => piece.shown.includes(a)).map((a) => `Đã dùng ${ABILITY[a].name}.`),
+                ...(piece.boost > 0 ? [`Được +1 tầm trong ${piece.boost} lượt.`] : []),
+                ...(piece.fear > 0 ? [`Bị giảm tầm thêm ${piece.fear} nước.`] : []),
+              ],
+            }
+            : null
+        }
+        pieceSrc={pieceSrc}
+        log={log}
+        moves={moves}
+        canUndo={saved.moves.length > 0}
+        onUndo={() => onChange(saved.moves.slice(0, -1))}
+        onNew={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}
+        onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
+      >
+        <div className="wcw-actions">
+          <button
+            className="wc-btn"
+            aria-pressed={reveal}
+            disabled={status.over}
+            onPointerDown={() => setReveal(true)}
+            onPointerUp={() => setReveal(false)}
+            onPointerLeave={() => setReveal(false)}
+            onPointerCancel={() => setReveal(false)}
+            onKeyDown={(e) => holdKey(e, true)}
+            onKeyUp={(e) => holdKey(e, false)}
+            onBlur={() => setReveal(false)}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            Bộ đồ của tôi
+          </button>
+          {canPass && (
+            <button className="wc-btn" onClick={() => state.extra !== null && play({ from: nameOf(state.extra), to: nameOf(state.extra) })}>
+              Bỏ nước đi thêm
+            </button>
+          )}
+        </div>
+      </WeirdTable>
+      <PixelDialog
+        open={forbidden}
+        tone="danger"
+        title="Không thể ăn"
+        onClose={() => setForbidden(false)}
+        actions={<button className="wc-btn primary" data-autofocus onClick={() => setForbidden(false)}>Đã hiểu</button>}
+      >
+        <p>{WARNING}</p>
+      </PixelDialog>
+    </>
   );
 }
 

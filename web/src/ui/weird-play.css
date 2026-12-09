@@ -126,6 +126,7 @@
 }
 .wcw-row b { font: 700 16px/1 var(--font-pixel); }
 .wcw-row small { color: var(--text-2); font-size: 13px; }
+.wcw-names { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .wcw-row.active { border-color: var(--edge); background: var(--panel-2); box-shadow: 4px 4px 0 var(--accent-deco); }
 .wcw-turn { font: 500 13px/1 var(--font-pixel); color: var(--accent-text); animation: wcw-blink 1s steps(2, jump-none) infinite; }
 @keyframes wcw-blink { 50% { opacity: 0.4; } }

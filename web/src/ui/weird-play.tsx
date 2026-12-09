@@ -208,20 +208,26 @@ function MoveTable({ moves }: { moves: readonly string[] }) {
   );
 }
 
-function SideRow({ side, preset, active, over, pieceSrc }: {
-  side: Side; preset: string; active: boolean; over: boolean; pieceSrc: (c: PieceCode) => string;
+function SideRow({ side, names, active, over, pieceSrc }: {
+  side: Side; names: readonly string[]; active: boolean; over: boolean; pieceSrc: (c: PieceCode) => string;
 }) {
   return (
     <li className={`wcw-row${active && !over ? ' active' : ''}`}>
       <img className="px" src={pieceSrc(`${side}k`)} alt="" width={40} height={40} />
-      <span><b>{SIDE_NAME[side]}</b> <small>{preset}</small></span>
+      <span>
+        <b>{SIDE_NAME[side]}</b>
+        {/* 8 tên ability của bên này, không kèm vị trí; chỗ duy nhất được nêu tên ability chưa lộ. */}
+        <ul className="wcw-names" aria-label={`Ability của ${SIDE_NAME[side]}`} data-ability-names>
+          {names.map((n) => <li key={n}><small>{n}</small></li>)}
+        </ul>
+      </span>
       {active && !over && <span className="wcw-turn">▶ Đang đi</span>}
     </li>
   );
 }
 
 export function WeirdTable({
-  status, over, check, turn, moveNumber, presets, board, piece, pieceSrc, log, moves, canUndo, onUndo, onNew, onFlip,
+  status, over, check, turn, moveNumber, names, board, piece, pieceSrc, log, moves, canUndo, onUndo, onNew, onFlip, children,
 }: {
   /** Status line from shared statusText(), e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -229,7 +235,8 @@ export function WeirdTable({
   check?: boolean;
   turn: Side;
   moveNumber: number;
-  presets: Record<Side, string>;
+  /** Each side's 8 ability names (no positions), revealed ones already marked by the caller. */
+  names: Record<Side, readonly string[]>;
   /** The board, usually <PixelBoard> wired by the parent. */
   board: ReactNode;
   piece: PieceInfo | null;
@@ -240,6 +247,8 @@ export function WeirdTable({
   onUndo: () => void;
   onNew: () => void;
   onFlip: () => void;
+  /** Extra controls shown at the top of the aside (e.g. hold-to-view, pass). */
+  children?: ReactNode;
 }) {
   const tone = over ? ' over' : check ? ' check' : ' mine';
   return (
@@ -254,10 +263,11 @@ export function WeirdTable({
       </div>
 
       <div className="wcw-aside">
+        {children}
         <Panel title="Ván chung máy" aside="2 người · 1 máy" className="wcw-match">
           <ul className="wcw-rows" aria-label="Hai bên">
-            <SideRow side="b" preset={presets.b} active={turn === 'b'} over={over} pieceSrc={pieceSrc} />
-            <SideRow side="w" preset={presets.w} active={turn === 'w'} over={over} pieceSrc={pieceSrc} />
+            <SideRow side="b" names={names.b} active={turn === 'b'} over={over} pieceSrc={pieceSrc} />
+            <SideRow side="w" names={names.w} active={turn === 'w'} over={over} pieceSrc={pieceSrc} />
           </ul>
           <div className="wcw-actions">
             <button className="wc-btn" disabled={!canUndo} onClick={onUndo}><Icon name="undo" />Đi lại</button>
@@ -268,10 +278,6 @@ export function WeirdTable({
         <PiecePanel piece={piece} pieceSrc={pieceSrc} />
         <LogPanel log={log} />
         <MoveTable moves={moves} />
-        <details className="wc-panel wcw-help">
-          <summary className="wc-panel-title">Ký hiệu ability</summary>
-          <AbilityLegend />
-        </details>
       </div>
     </div>
   );
