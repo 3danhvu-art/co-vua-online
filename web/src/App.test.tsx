@@ -116,14 +116,16 @@ describe('App routes (signed out)', () => {
 
 type FakeState = ReturnType<typeof useOnline>['state'];
 
-function signedInClient() {
+const PROFILE = { data: { display_name: 'An', rating: 1234 }, error: null };
+
+function signedInClient(profile: () => unknown = () => PROFILE) {
   const session = { user: { id: 'u1' }, access_token: 'tok' };
   const query = {
     select: () => query,
     eq: () => query,
     order: () => query,
     limit: () => Promise.resolve({ data: [], error: null }),
-    maybeSingle: () => Promise.resolve({ data: { display_name: 'An', rating: 1234 }, error: null }),
+    maybeSingle: () => Promise.resolve(profile()),
   };
   let emit: (event: string, session: unknown) => void = () => {};
   return {
@@ -176,10 +178,10 @@ const fakeGame: NonNullable<FakeState['game']> = {
   optimistic: null,
 };
 
-function openSignedIn(entry: string | { pathname: string; state: unknown }, online = fakeOnline()) {
+function openSignedIn(entry: string | { pathname: string; state: unknown }, online = fakeOnline(), client = signedInClient()) {
   render(
     <MemoryRouter initialEntries={[entry]}>
-      <App client={signedInClient()} online={online.hook} />
+      <App client={client} online={online.hook} />
     </MemoryRouter>,
   );
   return online;
@@ -266,6 +268,37 @@ describe('App routes (signed in)', () => {
     const online = openSignedIn('/menu', fakeOnline({ connection: 'failed' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
     expect(online.calls.reconnect).toHaveBeenCalled();
+  });
+
+  it('an unfinished game keeps the player on /play', async () => {
+    openSignedIn('/menu', fakeOnline({ game: fakeGame }));
+    expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /← Về/ })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Trận xếp hạng' })).toBeNull();
+  });
+
+  it('settings stays reachable during a game and its back link returns to /play', async () => {
+    openSignedIn('/settings', fakeOnline({ game: fakeGame }));
+    await screen.findByRole('heading', { name: 'Cài đặt' });
+    fireEvent.click(screen.getByRole('link', { name: /Quay lại/ }));
+    expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
+  });
+
+  it('a finished game lets the player reach the menu and /play shows a back link', async () => {
+    const finished = { ...fakeGame, snapshot: { ...fakeGame.snapshot, result: { winner: 'w' as const, reason: 'resign' as const } } };
+    openSignedIn('/play', fakeOnline({ game: finished }));
+    fireEvent.click(await screen.findByRole('link', { name: /← Về/ }));
+    expect(await menuShown()).toBeTruthy();
+  });
+
+  it('a missing profile shows an error with retry', async () => {
+    let result: unknown = { data: null, error: null };
+    openSignedIn('/menu', fakeOnline(), signedInClient(() => result));
+    expect(await screen.findByText(/Không tải được hồ sơ\./)).toBeTruthy();
+    result = PROFILE;
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await menuShown()).toBeTruthy();
+    expect(screen.queryByText(/Không tải được hồ sơ/)).toBeNull();
   });
 
   it('settings signs out and goes home', async () => {

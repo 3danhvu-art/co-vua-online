@@ -133,6 +133,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
       serverUrl={serverUrl}
       getToken={account.getToken}
       profile={profile}
+      profileFailed={account.profileFailed}
+      onRetryProfile={account.retryProfile}
       onRating={account.setRating}
       {...chrome}
       confirmResign={settings.confirmResign}

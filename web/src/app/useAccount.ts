@@ -8,6 +8,9 @@ export type Profile = { name: string; rating: number };
 export function useAccount(client: SupabaseClient | null) {
   const [session, setSession] = useState<Session | null | undefined>(client ? undefined : null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  /** true khi tải hồ sơ lỗi hoặc không có hàng nào. */
+  const [profileFailed, setProfileFailed] = useState(false);
+  const [profileAttempt, setProfileAttempt] = useState(0);
   const userId = session?.user.id;
 
   useEffect(() => {
@@ -21,16 +24,21 @@ export function useAccount(client: SupabaseClient | null) {
 
   useEffect(() => {
     setProfile(null);
+    setProfileFailed(false);
     if (!client || !userId) return;
     let current = true;
-    void client
-      .from('profiles')
-      .select('display_name, rating')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data }) => current && data && setProfile({ name: data.display_name, rating: data.rating }));
+    const fail = () => current && setProfileFailed(true);
+    void Promise.resolve(
+      client.from('profiles').select('display_name, rating').eq('id', userId).maybeSingle(),
+    ).then(({ data, error }) => {
+      if (!current) return;
+      if (error || !data) fail();
+      else setProfile({ name: data.display_name, rating: data.rating });
+    }, fail);
     return () => void (current = false);
-  }, [client, userId]);
+  }, [client, userId, profileAttempt]);
+
+  const retryProfile = useCallback(() => setProfileAttempt((n) => n + 1), []);
 
   const setRating = useCallback((rating: number) => setProfile((old) => old && { ...old, rating }), []);
   const getToken = useCallback(
@@ -46,5 +54,5 @@ export function useAccount(client: SupabaseClient | null) {
     [client, userId],
   );
 
-  return { session, profile, setRating, getToken, signOut, loadHistory };
+  return { session, profile, profileFailed, retryProfile, setRating, getToken, signOut, loadHistory };
 }

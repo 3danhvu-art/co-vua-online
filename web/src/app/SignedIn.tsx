@@ -22,6 +22,8 @@ type Props = {
   serverUrl: string;
   getToken: () => Promise<string>;
   profile: Profile | null;
+  profileFailed: boolean;
+  onRetryProfile: () => void;
   onRating: (rating: number) => void;
   theme: Theme;
   onToggleTheme: () => void;
@@ -30,7 +32,7 @@ type Props = {
 };
 
 /** Render với key = userId để mỗi tài khoản có một kết nối riêng. */
-export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, onRating, theme, onToggleTheme, confirmResign, children }: Props) {
+export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, children }: Props) {
   const online = useOnlineHook(serverUrl, getToken);
   const { connection, searching, game, notice, rating } = online.state;
   const navigate = useNavigate();
@@ -38,8 +40,7 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
   const path = useRef(pathname);
   path.current = pathname;
 
-  // Mỗi lần bấm tìm trận thì đếm lại từ 0.
-  const [searchRun, setSearchRun] = useState(0);
+  // Mỗi lần bắt đầu tìm trận thì đếm lại từ 0.
   const [seconds, setSeconds] = useState<number | null>(null);
   useEffect(() => {
     if (!searching) {
@@ -49,40 +50,51 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
     setSeconds(0);
     const timer = setInterval(() => setSeconds((value) => (value ?? 0) + 1), 1000);
     return () => clearInterval(timer);
-  }, [searching, searchRun]);
+  }, [searching]);
 
   useEffect(() => {
     if (rating) onRating(rating.after);
   }, [rating, onRating]);
 
   const gameId = game?.snapshot.id;
+  // Chỉ chuyển khi có ván mới; navigate đổi mỗi lần đổi trang nên không dựa vào deps.
+  const seenGame = useRef<string | undefined>(undefined);
   useEffect(() => {
+    if (gameId === seenGame.current) return;
+    seenGame.current = gameId;
     if (gameId && path.current !== '/play') navigate('/play');
   }, [gameId, navigate]);
 
   const chrome = { theme, onToggleTheme };
   const connected = connection === 'online';
+  // Ván chưa xong: giữ người chơi ở /play, không cho về menu (bấm tìm trận ở menu sẽ bỏ ván đang chạy).
+  const unfinished = !!game && !game.snapshot.result;
 
   const view: SignedInView = {
-    menu: profile ? (
+    menu: unfinished ? (
+      <Navigate to="/play" replace />
+    ) : profile ? (
       <Menu
         {...chrome}
         profile={{ name: profile.name, ratingWeird: null, ratingClassic: profile.rating }}
-        searching={seconds}
-        onSearch={() => {
-          setSearchRun((n) => n + 1);
-          online.search();
-        }}
+        searching={searching ? (seconds ?? 0) : null}
+        onSearch={online.search}
         onCancel={online.cancel}
         connected={connected}
         onRetry={connection === 'failed' ? online.reconnect : undefined}
         notice={notice}
       />
+    ) : profileFailed ? (
+      <Shell {...chrome}>
+        <p className="wc-error" role="alert">
+          Không tải được hồ sơ. <button className="wc-btn" onClick={onRetryProfile}>Thử lại</button>
+        </p>
+      </Shell>
     ) : (
       <Shell {...chrome}><p role="status">Đang tải hồ sơ…</p></Shell>
     ),
     play: game ? (
-      <Shell {...chrome} back="/menu">
+      <Shell {...chrome} back={unfinished ? undefined : '/menu'}>
         <OnlineGame
           key={game.snapshot.id}
           game={game}
