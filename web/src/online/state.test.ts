@@ -61,3 +61,12 @@ describe('hiển thị', () => {
     expect(resultText({ winner: null, reason: 'aborted' }, 'b')).toBe('Ván bị huỷ, không tính điểm');
   });
 });
+
+describe('ready flag', () => {
+  it('is false until session:ready and reset when the connection drops', () => {
+    expect(initialState.ready).toBe(false);
+    const ready = run({ type: 'connection', status: 'online' }, { type: 'ready', hasGame: false });
+    expect(ready.ready).toBe(true);
+    expect(reduce(ready, { type: 'connection', status: 'connecting' }).ready).toBe(false);
+  });
+});

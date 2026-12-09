@@ -13,6 +13,8 @@ const REPLACED = 'Bạn đã mở game ở tab hoặc thiết bị khác. Tải 
 export type SignedInView = {
   menu: ReactNode;
   play: ReactNode;
+  /** Đang có ván chưa xong: không được đăng xuất. */
+  unfinished: boolean;
   /** Bọc trang cần đăng nhập: hiện thông báo khi phiên bị tab khác thay. */
   page: (element: ReactNode) => ReactNode;
 };
@@ -34,7 +36,7 @@ type Props = {
 /** Render với key = userId để mỗi tài khoản có một kết nối riêng. */
 export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, children }: Props) {
   const online = useOnlineHook(serverUrl, getToken);
-  const { connection, searching, game, notice, rating } = online.state;
+  const { connection, ready, searching, game, notice, rating } = online.state;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const path = useRef(pathname);
@@ -70,7 +72,11 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
   // Ván chưa xong: giữ người chơi ở /play, không cho về menu (bấm tìm trận ở menu sẽ bỏ ván đang chạy).
   const unfinished = !!game && !game.snapshot.result;
 
+  // Chưa biết có ván đang chạy hay không (vừa tải lại trang): chờ thay vì đẩy về menu.
+  const waiting = !game && !ready && connection !== 'failed' && connection !== 'replaced';
+
   const view: SignedInView = {
+    unfinished,
     menu: unfinished ? (
       <Navigate to="/play" replace />
     ) : profile ? (
@@ -104,6 +110,8 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
           confirmResign={confirmResign}
         />
       </Shell>
+    ) : waiting ? (
+      <Shell {...chrome}><p role="status">Đang kết nối…</p></Shell>
     ) : (
       <Navigate to="/menu" replace />
     ),

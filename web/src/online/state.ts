@@ -4,6 +4,8 @@ export type ConnectionStatus = 'connecting' | 'online' | 'replaced' | 'failed';
 
 export type OnlineState = {
   connection: ConnectionStatus;
+  /** Đã nhận session:ready trên kết nối hiện tại, tức là đã biết có ván đang chạy hay không. */
+  ready: boolean;
   searching: boolean;
   game: {
     snapshot: GameSnapshot;
@@ -28,17 +30,17 @@ export type OnlineEvent =
   | { type: 'leave' }
   | { type: 'rating'; gameId: string; change: RatingChange };
 
-export const initialState: OnlineState = { connection: 'connecting', searching: false, game: null, notice: null, rating: null };
+export const initialState: OnlineState = { connection: 'connecting', ready: false, searching: false, game: null, notice: null, rating: null };
 
 export function reduce(state: OnlineState, event: OnlineEvent): OnlineState {
   switch (event.type) {
     case 'connection':
       // Server ngắt kết nối cũ ngay sau khi báo "replaced"; giữ nguyên thông báo đó.
       if (state.connection === 'replaced') return state;
-      return { ...state, connection: event.status };
+      return { ...state, connection: event.status, ready: event.status === 'online' ? state.ready : false };
     case 'ready': {
       const lost = !event.hasGame && state.game !== null && !state.game.snapshot.result;
-      return lost ? { ...state, game: null, notice: 'Ván đã kết thúc trong lúc bạn mất kết nối.' } : state;
+      return lost ? { ...state, ready: true, game: null, notice: 'Ván đã kết thúc trong lúc bạn mất kết nối.' } : { ...state, ready: true };
     }
     case 'search':
       return { ...state, searching: true, game: null, notice: null };

@@ -47,7 +47,8 @@ export function useAccount(client: SupabaseClient | null) {
   );
   /** Xong khi Supabase đã báo đăng xuất, để trang chuyển đi sau đó không bị đẩy về /menu. */
   const signOut = useCallback(async () => {
-    await client?.auth.signOut();
+    const result = await client?.auth.signOut();
+    return { error: result?.error ?? null };
   }, [client]);
   const loadHistory = useCallback(
     (): Promise<PastGame[]> => (client && userId ? fetchHistory(client, userId) : Promise.resolve([])),

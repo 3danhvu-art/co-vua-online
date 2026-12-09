@@ -99,6 +99,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
             <button className="wc-btn" onClick={() => setAsking(false)} data-autofocus>Chơi tiếp</button>
             <button
               className="wc-btn danger"
+              disabled={!connected}
               onClick={() => {
                 setAsking(false);
                 actions.resign();

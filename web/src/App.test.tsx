@@ -118,7 +118,7 @@ type FakeState = ReturnType<typeof useOnline>['state'];
 
 const PROFILE = { data: { display_name: 'An', rating: 1234 }, error: null };
 
-function signedInClient(profile: () => unknown = () => PROFILE) {
+function signedInClient(profile: () => unknown = () => PROFILE, signOutResult: { error: unknown } | null = null) {
   const session = { user: { id: 'u1' }, access_token: 'tok' };
   const query = {
     select: () => query,
@@ -137,6 +137,7 @@ function signedInClient(profile: () => unknown = () => PROFILE) {
       },
       getSession: async () => ({ data: { session } }),
       signOut: vi.fn(async () => {
+        if (signOutResult) return signOutResult;
         emit('SIGNED_OUT', null);
         return { error: null };
       }),
@@ -151,7 +152,7 @@ function fakeOnline(initial: Partial<FakeState> = {}) {
   const calls = { search: vi.fn(), cancel: vi.fn(), reconnect: vi.fn(), leaveGame: vi.fn() };
   const hook = (() => {
     const [state, setState] = useState<FakeState>({
-      connection: 'online', searching: false, game: null, notice: null, rating: null, ...initial,
+      connection: 'online', ready: true, searching: false, game: null, notice: null, rating: null, ...initial,
     });
     push = (patch) => setState((old) => ({ ...old, ...patch }));
     return {
@@ -251,6 +252,12 @@ describe('App routes (signed in)', () => {
     expect(await menuShown()).toBeTruthy();
   });
 
+  it('/play while still connecting shows a waiting message, not the menu', async () => {
+    openSignedIn('/play', fakeOnline({ connection: 'connecting', ready: false }));
+    expect(await screen.findByText('Đang kết nối…')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Trận xếp hạng' })).toBeNull();
+  });
+
   it('leaving a finished game goes back to the menu', async () => {
     const online = openSignedIn('/menu', fakeOnline({ game: { ...fakeGame, snapshot: { ...fakeGame.snapshot, result: { winner: 'w', reason: 'resign' } } } }));
     fireEvent.click(await screen.findByRole('button', { name: 'Về menu' }));
@@ -311,5 +318,24 @@ describe('App routes (signed in)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Đăng xuất/ }));
     expect(client.auth.signOut).toHaveBeenCalled();
     expect(await screen.findByRole('link', { name: 'Chơi thử, không cần tài khoản' })).toBeTruthy();
+  });
+
+  it('hides sign-out while a game is unfinished', async () => {
+    openSignedIn('/settings', fakeOnline({ game: fakeGame }));
+    await screen.findByRole('heading', { name: 'Cài đặt' });
+    expect(screen.getByText(/Đang có ván chưa xong/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Đăng xuất/ })).toBeNull();
+  });
+
+  it('a failed sign-out stays on settings and shows an error', async () => {
+    const client = signedInClient(() => PROFILE, { error: { message: 'x' } });
+    render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <App client={client} online={fakeOnline().hook} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /Đăng xuất/ }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Không đăng xuất được. Hãy thử lại.');
+    expect(screen.getByRole('heading', { name: 'Cài đặt' })).toBeTruthy();
   });
 });

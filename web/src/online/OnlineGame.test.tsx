@@ -66,3 +66,15 @@ describe('OnlineGame resign', () => {
     expect(actions.leaveGame).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('OnlineGame resign dialog offline', () => {
+  it('disables the dialog resign button when disconnected', () => {
+    const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+    const view = (connected: boolean) => <OnlineGame game={game} connected={connected} ratingChange={null} actions={actions} confirmResign />;
+    const { rerender } = render(view(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Đầu hàng' }));
+    rerender(view(false));
+    const dialog = screen.getByRole('dialog', { name: 'Đầu hàng?' });
+    expect((within(dialog).getByRole('button', { name: 'Đầu hàng' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});

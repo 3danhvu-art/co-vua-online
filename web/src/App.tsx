@@ -31,12 +31,14 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
 
   useEffect(() => {
     if (location.pathname !== '/login') {
       setError(null);
       setNotice(null);
     }
+    setSignOutError(null);
   }, [location.pathname]);
 
   async function onSubmit(data: AuthSubmit) {
@@ -55,6 +57,13 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   const route = (element: ReactNode) => (
     <div className="wc-route" key={location.pathname}>{element}</div>
   );
+
+  async function onSignOut() {
+    setSignOutError(null);
+    const { error: failed } = await account.signOut();
+    if (failed) setSignOutError('Không đăng xuất được. Hãy thử lại.');
+    else navigate('/');
+  }
 
   /** signed = null khi chưa đăng nhập (hoặc chưa biết). */
   const routes = (signed: SignedInView | null) => {
@@ -91,6 +100,11 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route
           path="/settings"
           element={route(
+            <>
+              {signed?.unfinished && (
+                <p className="wc-hint" role="status">Đang có ván chưa xong, hãy kết thúc ván trước khi đăng xuất.</p>
+              )}
+              {signOutError && <p className="wc-error" role="alert">{signOutError}</p>}
             <SettingsPage
               {...chrome}
               themeChoice={choice}
@@ -98,13 +112,10 @@ export default function App({ client = supabase, online = useOnline }: Props) {
               settings={settings}
               onChange={setSettings}
               backTo={back}
-              name={signed ? (profile?.name ?? '') : undefined}
-              onSignOut={
-                signed
-                  ? () => void account.signOut().then(() => navigate('/'))
-                  : undefined
-              }
-            />,
+              name={signed && !signed.unfinished ? (profile?.name ?? '') : undefined}
+              onSignOut={signed && !signed.unfinished ? () => void onSignOut() : undefined}
+            />
+            </>,
           )}
         />
         <Route path="/local" element={offline(<LocalGame />)} />
