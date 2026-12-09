@@ -53,3 +53,24 @@ Bộ art cuối đã dùng hết trên UI (xem `docs/design/ui/shots/`). Còn th
   1. Trên màn ≤767px `.wc-top-mid` bị ẩn; dev đã chuyển nút "← Về" sang vùng actions của `TopBar`. Nhờ xem lại cho đẹp.
   2. Màu nhãn nhận xét phân tích (các class `k-*` trong `web/src/analysis/analysis.css`, ví dụ "Tốt nhất") tương phản thấp ở theme sáng. Nhờ chỉnh lại.
 - (c) `web/src/ui/theme.ts`: khi trình duyệt chặn bộ nhớ (chặn mọi cookie), `loadThemeChoice` gọi `storage.getItem` không bọc `try/catch` trong lúc khởi tạo `useTheme`, nên cả app trắng trang; `choose` cũng gọi `setItem`/`removeItem` không bọc. Nhờ AI 1 bọc cả ba, đọc lỗi thì coi như `'system'`.
+
+## Gửi AI 1: màn Weird ability v2 (2026-12-10)
+
+Dev đã nối luật ability v2 (ability ẩn, chung máy có chuyền máy). Các phần dưới đang dùng HTML/CSS tạm, nhờ AI 1 vẽ lại theo phong cách pixel:
+
+1. **Màn lắp đồ** (`web/src/weird/LoadoutEditor.tsx`): lưới 16 quân xuất phát, danh sách ô chọn ability, bộ mẫu, đếm "Đã lắp N/8", lỗi, khối "Đối thủ mang". Hiện dùng style inline.
+2. **Màn chuyền máy** (`Setup` trong `web/src/weird/WeirdLocal.tsx`): "Chuyền máy cho Đen/Trắng", không được lộ bàn cờ hay ability của bên vừa lắp.
+3. **Nút "Bộ đồ của tôi"**: giữ để xem (nhấn giữ chuột/ngón tay hoặc giữ Space), thả thì ẩn; `aria-pressed` theo trạng thái. Nằm đầu cột phải cùng nút "Bỏ nước đi thêm" (sau Force Castle).
+4. **Dấu ô chỉ đến được bằng ability** (`abilityTargets` của `PixelBoard`, class `abt`): hiện là hình thoi tạm.
+5. **Hộp chọn cách đi** "Chọn cách đi" (`WeirdBoard.tsx`): các nút "Đi thường"/"Ăn", "Nhập thành thường", "Force Castle (Xe đi thêm 1 nước)", "Bash Push (đẩy lùi)", "Đi nâng cao".
+6. **Cảnh báo** `PixelDialog` tiêu đề "Không thể ăn", nội dung đúng câu: *Không thể ăn: hiệu ứng của quân này sẽ làm lộ Vua của bạn.* Không được thêm gì nêu tên ability.
+7. **11 huy hiệu ability**: hiện là chip chữ (`S`, `Br`, `J`, `B`, `P`, `Z`, `FC`, `SR`, `Q`, `F`, `BP`). Nhờ làm icon cho 11 mã `shield, break, jump, boom, confident, zombie, castle, struggle, quick, fear, bash`. Huy hiệu chỉ hiện khi ability đã lộ (cả hai bên thấy), hoặc khi bên đang đi giữ "Bộ đồ của tôi". Ability đã dùng vẫn hiện (có thể làm mờ nếu muốn).
+
+Thêm:
+
+- **Nhãn góc ô** (`tags`): `+1` (buff Pushing Confident), `−N` (bị Fear giảm tầm), `Z` (Zombie, quân vẽ bằng sprite Tốt). Nhiều nhãn trên một ô đang nối bằng dấu cách.
+- **Hàng hai bên** (`SideRow` trong `web/src/ui/weird-play.tsx`): thay tên bộ bằng danh sách 8 tên ability của mỗi bên (`ul.wcw-names`, thuộc tính `data-ability-names`); ability đã lộ có hậu tố "(đã lộ)". Đây là chỗ duy nhất được nêu tên ability chưa lộ.
+- **Bảng "Ký hiệu ability"** đã bỏ khỏi màn chơi vì nó liệt kê đủ 11 tên và huy hiệu (bài test chống lộ quét toàn trang). Nếu muốn giữ chú giải thì đặt ở chỗ không nằm trong màn chơi.
+- **Bảng "Quân đang chọn"** (`PiecePanel`): với Weird chỉ liệt kê ability đã lộ, nên quân còn ability ẩn vẫn ghi "Không có ability". Nhờ cân nhắc đổi chữ cho chế độ này (ví dụ "Chưa lộ ability"), miễn giống nhau cho mọi quân.
+- **`WeirdSetup` và `LoadoutPicker`** trong `web/src/ui/weird-play.tsx` không còn được dùng (màn lắp mới là `LoadoutEditor`). AI 1 quyết bỏ hay dùng lại.
+- **Thay đổi giao diện `WeirdTable`:** `presets` đổi thành `names: Record<Side, string[]>`; thêm `children` hiện ở đầu cột phải.
