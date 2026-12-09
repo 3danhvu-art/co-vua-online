@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
+import type { Engine } from './bot/engine';
 import LocalGame from './LocalGame';
 
 let board: ChessboardOptions;
@@ -64,5 +65,39 @@ describe('LocalGame', () => {
     confirm.mockReturnValue(true);
     fireEvent.click(screen.getByRole('button', { name: 'Ván mới' }));
     expect(text()).toBe('Lượt Trắng');
+  });
+});
+
+const engine = (): Engine => ({
+  bestMove: async () => ({ from: 'e7', to: 'e5' }),
+  analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
+  stop() {},
+  close() {},
+});
+const loadBook = async () => new Map();
+const openEval = () => render(<LocalGame createEngine={engine} loadBook={loadBook} />);
+
+describe('đánh giá khi chơi chung máy', () => {
+  it('mặc định tắt; bật lên có thanh đánh giá và nhớ qua lần mở sau', async () => {
+    const first = openEval();
+    expect(screen.queryByRole('meter')).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Hiện đánh giá' }));
+    await waitFor(() => expect(screen.getByRole('meter')).toBeTruthy());
+    first.unmount();
+    openEval();
+    expect((screen.getByRole('checkbox', { name: 'Hiện đánh giá' }) as HTMLInputElement).checked).toBe(true);
+    await waitFor(() => expect(screen.getByRole('meter')).toBeTruthy());
+  });
+  it('ván kết thúc có Phân tích ván, mở tóm tắt rồi quay lại', async () => {
+    localStorage.setItem('co-vua:van-chung-may', JSON.stringify('f3 e5 g4 Qh4#'.split(' ')));
+    openEval();
+    fireEvent.click(screen.getByRole('button', { name: 'Phân tích ván' }));
+    expect(screen.getByRole('progressbar').textContent).toContain('Đang phân tích');
+    fireEvent.click(screen.getByRole('button', { name: '← Về ván cờ' }));
+    expect(screen.getByRole('button', { name: 'Phân tích ván' })).toBeTruthy();
+  });
+  it('ván đang chơi thì không có Phân tích ván', () => {
+    openEval();
+    expect(screen.queryByRole('button', { name: 'Phân tích ván' })).toBeNull();
   });
 });

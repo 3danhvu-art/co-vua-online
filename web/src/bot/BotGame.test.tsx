@@ -108,4 +108,13 @@ describe('đánh giá khi chơi với máy', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('0.0'));
   });
+  it('công tắc được nhớ qua lần mở sau', async () => {
+    const { create } = fakeEngine();
+    const first = open(create);
+    click('Bắt đầu');
+    fireEvent.click(screen.getByRole('checkbox'));
+    first.unmount();
+    open(create);
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
+  });
 });

@@ -3,6 +3,8 @@ import { type Color, getStatus, playMove, replay, statusText } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
 import Review from '../analysis/Review';
+import type { Book } from '../analysis/openings';
+import { loadShowEval, saveShowEval } from '../analysis/settings';
 import { useAnalysis } from '../analysis/useAnalysis';
 import GameBoard from '../GameBoard';
 import MoveList from '../MoveList';
@@ -12,9 +14,9 @@ import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 /** Máy trả lời quá nhanh thì khó theo dõi. */
 const MIN_THINK_MS = 400;
 
-type Props = { createEngine?: () => Engine; random?: () => number; thinkMs?: number };
+type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; random?: () => number; thinkMs?: number };
 
-export default function BotGame({ createEngine = loadStockfish, random = Math.random, thinkMs = MIN_THINK_MS }: Props) {
+export default function BotGame({ createEngine = loadStockfish, loadBook, random = Math.random, thinkMs = MIN_THINK_MS }: Props) {
   const [match, setMatch] = useState<BotMatch | null>(() => loadBotMatch(localStorage));
   useEffect(() => saveBotMatch(localStorage, match), [match]);
 
@@ -23,6 +25,7 @@ export default function BotGame({ createEngine = loadStockfish, random = Math.ra
     <Playing
       match={match}
       createEngine={createEngine}
+      loadBook={loadBook}
       random={random}
       thinkMs={thinkMs}
       onChange={(moves) => setMatch({ ...match, moves })}
@@ -59,20 +62,21 @@ function Setup({ random, onStart }: { random: () => number; onStart: (match: Bot
   );
 }
 
-type PlayingProps = Required<Props> & {
+type PlayingProps = Required<Omit<Props, 'loadBook'>> & {
+  loadBook?: () => Promise<Book>;
   match: BotMatch;
   onChange: (moves: string[]) => void;
   onNew: () => void;
 };
 
-function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, onChange, onNew }: PlayingProps) {
+function Playing({ match: { level, you, moves }, createEngine, loadBook, random, thinkMs, onChange, onNew }: PlayingProps) {
   const engine = useRef<Engine | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const status = getStatus(moves);
-  const [showEval, setShowEval] = useState(false);
+  const [showEval, setShowEval] = useState(() => loadShowEval(localStorage));
   const [reviewing, setReviewing] = useState(false);
-  const analysis = useAnalysis(moves, showEval && !reviewing, { createEngine });
+  const analysis = useAnalysis(moves, showEval && !reviewing, { createEngine, loadBook });
   const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !status.over && status.turn !== you;
 
@@ -124,7 +128,7 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
     return (
       <>
         <p><button className="link" onClick={() => setReviewing(false)}>← Về ván cờ</button></p>
-        <Review moves={moves} orientation={orientation} createEngine={createEngine} />
+        <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} />
       </>
     );
   }
@@ -173,7 +177,10 @@ function Playing({ match: { level, you, moves }, createEngine, random, thinkMs, 
             </button>
           </div>
           <label className="toggle">
-            <input type="checkbox" checked={showEval} onChange={(e) => setShowEval(e.target.checked)} /> Hiện đánh giá
+            <input type="checkbox" checked={showEval} onChange={(e) => {
+                setShowEval(e.target.checked);
+                saveShowEval(localStorage, e.target.checked);
+              }} /> Hiện đánh giá
           </label>
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
           {showEval && undoTo >= 0 && <MoveCard san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} />}
