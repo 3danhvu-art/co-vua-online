@@ -1,5 +1,4 @@
-import { Chess } from 'chess.js';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { replay } from 'shared';
 import { type Engine, loadStockfish } from '../bot/engine';
 import { classify } from './classify';
@@ -40,7 +39,8 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
   const engine = useRef<Engine | null>(null);
   // Khoá theo cả chuỗi nước đi nên kết quả không bao giờ bị dùng nhầm sau khi đi lại.
   const cache = useRef(new Map<string, Eval>());
-  const [, setVersion] = useState(0);
+  const reviewedCache = useRef(new Map<string, Reviewed | null>());
+  const [version, setVersion] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   // null: chưa biết; Map rỗng: không tải được sách.
@@ -92,28 +92,40 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
     return () => void (current = false);
   }, [key, enabled, attempt, order]);
 
-  const verbose = replay(moves).history({ verbose: true });
-  const evals = Array.from({ length: moves.length + 1 }, (_, i) => cache.current.get(moves.slice(0, i).join(' ')));
-  const { plies, opening } = bookInfo(book ?? EMPTY, moves);
-
-  const reviewed = verbose.map((move, i): Reviewed | undefined => {
-    const before = evals[i];
-    const after = evals[i + 1];
-    if (!before || !after || !book) return undefined;
-    const inBook = i < plies;
-    const facts = moveFacts(move.before, move.lan, before, after, inBook);
-    const kind = classify(facts);
-    const name = inBook ? book.get(bookKey(move.after))?.name ?? opening?.name ?? null : null;
-    const text = explain(facts, kind, name, before.score, after.score);
-    return {
-      kind,
-      drop: facts.drop,
-      main: text.main,
-      better: text.better,
-      betterLan: facts.better?.lan ?? null,
-      betterLine: facts.better?.line ?? [],
-    };
-  });
+  const { evals, reviewed, opening } = useMemo(() => {
+    const verbose = replay(moves).history({ verbose: true });
+    const evals = Array.from({ length: moves.length + 1 }, (_, i) => cache.current.get(moves.slice(0, i).join(' ')));
+    const { plies, opening } = bookInfo(book ?? EMPTY, moves);
+    const reviewed = verbose.map((move, i): Reviewed | undefined => {
+      const before = evals[i];
+      const after = evals[i + 1];
+      if (!before || !after || !book) return undefined;
+      const id = moves.slice(0, i + 1).join(' ');
+      let value = reviewedCache.current.get(id);
+      if (value === undefined) {
+        try {
+          const inBook = i < plies;
+          const facts = moveFacts(move.before, move.lan, before, after, inBook);
+          const kind = classify(facts);
+          const name = inBook ? book.get(bookKey(move.after))?.name ?? opening?.name ?? null : null;
+          const text = explain(facts, kind, name, before.score, after.score);
+          value = {
+            kind,
+            drop: facts.drop,
+            main: text.main,
+            better: text.better,
+            betterLan: facts.better?.lan ?? null,
+            betterLine: facts.better?.line ?? [],
+          };
+        } catch {
+          value = null; // máy trả nước không hợp lệ: bỏ qua nhận xét thay vì làm hỏng trang
+        }
+        reviewedCache.current.set(id, value);
+      }
+      return value ?? undefined;
+    });
+    return { evals, reviewed, opening };
+  }, [key, version, book]);
 
   return {
     evals,

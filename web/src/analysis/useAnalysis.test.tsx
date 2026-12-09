@@ -2,8 +2,13 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { Chess } from 'chess.js';
 import { describe, expect, it, vi } from 'vitest';
+import * as facts from './facts';
 import type { Engine } from '../bot/engine';
 import { type Book, bookKey } from './openings';
+vi.mock('./facts', async (original) => {
+  const actual = await original<typeof import('./facts')>();
+  return { ...actual, moveFacts: vi.fn(actual.moveFacts) };
+});
 import { useAnalysis } from './useAnalysis';
 
 const fake = (analyse: Engine['analyse']): Engine => ({
@@ -78,5 +83,28 @@ describe('useAnalysis', () => {
     await waitFor(() => expect(result.current.reviewed[8]).toBeDefined());
     expect(result.current.reviewed[8]?.betterLan).toBe('h7g8q');
     expect(result.current.reviewed[8]?.betterLine[0]).toBe('hxg8=Q');
+  });
+
+  it('mỗi nước chỉ tính một lần dù render lại nhiều lần', async () => {
+    const spy = vi.mocked(facts.moveFacts);
+    spy.mockClear();
+    const moves = ['e4', 'e5', 'Nf3'];
+    const { result, rerender } = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(flat), order: 'fromStart', loadBook: async () => new Map() }));
+    await waitFor(() => expect(result.current.reviewed.every(Boolean)).toBe(true));
+    for (let i = 0; i < 5; i++) rerender();
+    expect(spy).toHaveBeenCalledTimes(3);
+  });
+
+  it('máy trả nước không hợp lệ thì nước đó không có nhận xét, không văng lỗi', async () => {
+    const moves = ['e4', 'e5'];
+    const analyse = vi.fn<Engine['analyse']>(async () => ({
+      score: { cp: 0 }, best: 'z9z9', lines: [{ score: { cp: 0 }, moves: ['z9z9'] }],
+    }));
+    const { result } = renderHook(() =>
+      useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => new Map() }));
+    await waitFor(() => expect(result.current.progress.done).toBe(3));
+    expect(result.current.failed).toBe(false);
+    expect(result.current.reviewed.length).toBe(2);
   });
 });
