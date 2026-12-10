@@ -1,9 +1,10 @@
-export type CourseStageId = 'fide' | 'tactics' | 'openings' | 'endgames';
+export type CourseStageId = 'fide' | 'tactics' | 'openings' | 'defenses' | 'endgames';
 
 export type Lesson = {
   id: string;
   stage: CourseStageId;
   title: string;
+  eco?: string;
   summary: string;
   theory: readonly string[];
   fen: string;
@@ -11,6 +12,8 @@ export type Lesson = {
   solution: readonly string[];
   /** Nếu true, bất kỳ nước chiếu hết hợp lệ nào cũng được tính là hoàn thành bài. */
   acceptAnyMate?: boolean;
+  /** Nếu true, kích hoạt tra cứu sách khai cuộc (openings.json) trong lúc thực hành. */
+  openingBook?: boolean;
   hint: string;
   successText: string;
 };
@@ -38,19 +41,25 @@ export const COURSE_STAGES: readonly CourseStage[] = [
   {
     id: 'openings',
     number: '03',
-    title: 'Khai cuộc thực chiến',
-    description: 'Kiểm soát trung tâm, phát triển quân nhanh với các hệ thống khai cuộc kinh điển.',
+    title: 'Khai cuộc (Cầm Trắng)',
+    description: 'Kiểm soát trung tâm và phát triển quân với 5 hệ thống khai cuộc phổ biến nhất.',
+  },
+  {
+    id: 'defenses',
+    number: '04',
+    title: 'Phòng thủ (Cầm Đen)',
+    description: 'Cách đáp trả chắc chắn và phản công sắc bén trước 1. e4 và 1. d4.',
   },
   {
     id: 'endgames',
-    number: '04',
+    number: '05',
     title: 'Kỹ thuật tàn cuộc căn bản',
-    description: 'Kết thúc ván đấu chính xác khi còn Vua + Hậu hoặc Vua + Xe.',
+    description: 'Kết thúc ván đấu chính xác với Hậu, Xe và kỹ thuật Đối vua (Opposition).',
   },
 ];
 
 export const LESSONS: readonly Lesson[] = [
-  // Chặng 1: Luật FIDE
+  // ================= Chặng 1: Luật FIDE =================
   {
     id: 'fide-castling',
     stage: 'fide',
@@ -97,7 +106,7 @@ export const LESSONS: readonly Lesson[] = [
     successText: 'Chính xác! Tốt đã phong thành Hậu, Trắng thắng chắc tàn cuộc.',
   },
 
-  // Chặng 2: Chiến thuật
+  // ================= Chặng 2: Chiến thuật =================
   {
     id: 'tac-fork',
     stage: 'tactics',
@@ -129,11 +138,13 @@ export const LESSONS: readonly Lesson[] = [
     successText: 'Chuẩn xác! Hậu Đen bị ghìm chặt vào Vua và buộc phải mất Hậu.',
   },
 
-  // Chặng 3: Khai cuộc
+  // ================= Chặng 3: Khai cuộc (Cầm Trắng) =================
   {
     id: 'open-italian',
     stage: 'openings',
-    title: 'Khai cuộc Ý (Italian Game · C50)',
+    eco: 'C50',
+    openingBook: true,
+    title: 'Khai cuộc Ý (Italian Game)',
     summary: 'Kiểm soát trung tâm và nhắm trực diện vào điểm yếu f7.',
     theory: [
       'Nguyên tắc khai cuộc: 1) Chiếm trung tâm (e4/d4), 2) Phát triển Mã và Tượng, 3) Nhập thành sớm.',
@@ -146,9 +157,45 @@ export const LESSONS: readonly Lesson[] = [
     successText: 'Tuyệt vời! Bạn đã thiết lập chuẩn thế trận Khai cuộc Ý (C50).',
   },
   {
+    id: 'open-ruy-lopez',
+    stage: 'openings',
+    eco: 'C60',
+    openingBook: true,
+    title: 'Khai cuộc Tây Ban Nha (Ruy Lopez)',
+    summary: 'Gây áp lực gián tiếp lên trung tâm e5 qua Mã c6.',
+    theory: [
+      'Ruy Lopez là một trong những khai cuộc được các Đại kiện tướng ưa chuộng nhất lịch sử.',
+      'Nước 3. Bb5 tấn công Mã c6 — quân đang bảo vệ tốt e5 của Đen, tạo ưu thế không gian lâu dài.',
+      'Thực hành: Thiết lập 1. e4 e5 2. Nf3 Nc6 3. Bb5.',
+    ],
+    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    solution: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5'],
+    hint: 'Đi e4, phát triển Mã f3, sau đó đưa Tượng f1 lên b5.',
+    successText: 'Chính xác! Bạn đã hoàn thành thế cờ mở màn của Ruy Lopez (C60).',
+  },
+  {
+    id: 'open-scotch',
+    stage: 'openings',
+    eco: 'C44',
+    openingBook: true,
+    title: 'Khai cuộc Scotland (Scotch Game)',
+    summary: 'Mở trung tâm ngay lập tức ở nước thứ 3 để tạo thế trận thoáng.',
+    theory: [
+      'Thay vì đưa Tượng lên c4 hay b5, Trắng đẩy ngay 3. d4 để phá vỡ trung tâm e5 của Đen.',
+      'Rất phù hợp cho người chơi thích thế trận mở, dễ phát triển quân và ít lý thuyết rườm rà.',
+      'Thực hành: Thiết lập 1. e4 e5 2. Nf3 Nc6 3. d4.',
+    ],
+    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    solution: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'd2d4'],
+    hint: 'Sau 1. e4 e5 2. Nf3 Nc6, đẩy tốt d2 lên d4.',
+    successText: 'Chuẩn xác! Khai cuộc Scotland (C44) mở ra không gian rất thoáng cho Trắng.',
+  },
+  {
     id: 'open-queens-gambit',
     stage: 'openings',
-    title: 'Gambit Hậu (Queen’s Gambit · D06)',
+    eco: 'D06',
+    openingBook: true,
+    title: 'Gambit Hậu (Queen’s Gambit)',
     summary: 'Thí tạm tốt cánh để giành quyền kiểm soát trung tâm.',
     theory: [
       'Sau 1. d4 d5, Trắng đi 2. c4 nhằm thách thức tốt trung tâm d5 của Đen.',
@@ -158,10 +205,114 @@ export const LESSONS: readonly Lesson[] = [
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     solution: ['d2d4', 'd7d5', 'c2c4'],
     hint: 'Đẩy tốt d2 lên d4, sau khi Đen đáp d5 thì đẩy tốt c2 lên c4.',
-    successText: 'Chính xác! Gambit Hậu là một trong những khai cuộc vững chắc nhất lịch sử.',
+    successText: 'Chính xác! Gambit Hậu (D06) là một trong những khai cuộc vững chắc nhất lịch sử.',
+  },
+  {
+    id: 'open-london',
+    stage: 'openings',
+    eco: 'D02',
+    openingBook: true,
+    title: 'Hệ thống London (London System)',
+    summary: 'Bố cục hình kim tự tháp chắc chắn, dễ áp dụng trước mọi đối thủ.',
+    theory: [
+      'Trắng đưa Tượng ô đen ra ngoài chuỗi tốt (Bf4) trước khi đóng khung bằng e3, c3, Nf3.',
+      'Ưu điểm lớn nhất là bạn có thể áp dụng cấu trúc tương tự trước hầu hết các cách phòng thủ của Đen.',
+      'Thực hành: Thiết lập 1. d4 d5 2. Bf4 Nf6 3. e3.',
+    ],
+    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    solution: ['d2d4', 'd7d5', 'c1f4', 'g8f6', 'e2e3'],
+    hint: 'Đi d4, đưa Tượng c1 lên f4, rồi củng cố bằng tốt e3.',
+    successText: 'Tuyệt vời! Bạn đã nắm được bộ khung cốt lõi của Hệ thống London (D02).',
   },
 
-  // Chặng 4: Tàn cuộc
+  // ================= Chặng 4: Phòng thủ (Cầm Đen) =================
+  {
+    id: 'def-sicilian',
+    stage: 'defenses',
+    eco: 'B20',
+    openingBook: true,
+    title: 'Phòng thủ Sicilia (Sicilian Defense)',
+    summary: 'Vũ khí phản công sắc bén nhất của Đen trước 1. e4.',
+    theory: [
+      'Bằng 1... c5, Đen tạo thế trận bất đối xứng, đổi tốt cánh c lấy tốt trung tâm d của Trắng.',
+      'Sau 2. Nf3, nước 2... d6 kiểm soát ô e5 và mở đường cho Tượng c8.',
+      'Thực hành (Cầm Đen): Đáp trả 1. e4 bằng 1... c5 và 2... d6.',
+    ],
+    fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+    solution: ['c7c5', 'g1f3', 'd7d6'],
+    hint: 'Đẩy tốt c7 lên c5, sau khi Trắng đi Nf3 thì đẩy tốt d7 lên d6.',
+    successText: 'Chính xác! Phòng thủ Sicilia (B20) mang lại cơ hội phản công cực mạnh cho Đen.',
+  },
+  {
+    id: 'def-french',
+    stage: 'defenses',
+    eco: 'C00',
+    openingBook: true,
+    title: 'Phòng thủ Pháp (French Defense)',
+    summary: 'Xây dựng bức tường tốt vững chắc để thách thức trung tâm e4.',
+    theory: [
+      'Đen đi 1... e6 để chuẩn bị đẩy ngay 2... d5 ở nước tiếp theo, tấn công tốt e4 của Trắng.',
+      'Rất chắc chắn, ít bị dính các đòn đánh nhanh vào ô f7.',
+      'Thực hành (Cầm Đen): Thiết lập 1... e6 và 2... d5.',
+    ],
+    fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+    solution: ['e7e6', 'd2d4', 'd7d5'],
+    hint: 'Đẩy tốt e7 lên e6, sau đó đẩy d7 lên d5.',
+    successText: 'Tuyệt vời! Phòng thủ Pháp (C00) giúp Đen phản công bền bỉ vào trung tâm.',
+  },
+  {
+    id: 'def-caro-kann',
+    stage: 'defenses',
+    eco: 'B10',
+    openingBook: true,
+    title: 'Phòng thủ Caro-Kann',
+    summary: 'Vững chắc như Phòng thủ Pháp nhưng không bị tắc Tượng ô trắng.',
+    theory: [
+      'Đen chuẩn bị nước 2... d5 bằng 1... c6, giữ đường chéo cho Tượng c8 tự do phát triển.',
+      'Cấu trúc tốt của Caro-Kann cực kỳ khỏe khi bước vào tàn cuộc.',
+      'Thực hành (Cầm Đen): Thiết lập 1... c6 và 2... d5.',
+    ],
+    fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+    solution: ['c7c6', 'd2d4', 'd7d5'],
+    hint: 'Đẩy tốt c7 lên c6, sau đó đẩy d7 lên d5.',
+    successText: 'Chuẩn xác! Caro-Kann (B10) là lựa chọn hàng đầu cho lối đánh chắc chắn.',
+  },
+  {
+    id: 'def-qgd',
+    stage: 'defenses',
+    eco: 'D30',
+    openingBook: true,
+    title: 'Từ chối Gambit Hậu (QGD)',
+    summary: 'Giữ vững tốt trung tâm d5 thay vì ham ăn tốt c4.',
+    theory: [
+      'Trước 1. d4 d5 2. c4, Đen đi 2... e6 để bảo vệ tốt d5 và mở đường cho Tượng f8.',
+      'Sau 3. Nc3, Đen phát triển 3... Nf6 để kiểm soát trung tâm và sẵn sàng nhập thành.',
+      'Thực hành (Cầm Đen): Đi 2... e6 và 3... Nf6.',
+    ],
+    fen: 'rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2',
+    solution: ['e7e6', 'b1c3', 'g8f6'],
+    hint: 'Đẩy tốt e7 lên e6 bảo vệ d5, rồi phát triển Mã g8 lên f6.',
+    successText: 'Chính xác! QGD (D30) là nền tảng phòng thủ kinh điển chống lại 1. d4.',
+  },
+  {
+    id: 'def-kid',
+    stage: 'defenses',
+    eco: 'E60',
+    openingBook: true,
+    title: 'Phòng thủ Ấn Độ Cánh Vua (KID)',
+    summary: 'Nhường trung tâm tạm thời để phát triển Tượng fianchetto và phản công cánh Vua.',
+    theory: [
+      'Đen phát triển nhanh cánh Vua (Nf6, g6, Bg7, O-O), tạo pháo đài cực kỳ an toàn.',
+      'Tượng g7 bắn dọc đường chéo dài h8–a1 tạo áp lực lớn lên trung tâm của Trắng.',
+      'Thực hành (Cầm Đen): Thiết lập 1... Nf6, 2... g6 và 3... Bg7.',
+    ],
+    fen: 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1',
+    solution: ['g8f6', 'c2c4', 'g7g6', 'b1c3', 'f8g7'],
+    hint: 'Lần lượt đi Mã f6, đẩy tốt g6, rồi đưa Tượng f8 lên g7.',
+    successText: 'Hoàn hảo! Thế trận Ấn Độ Cánh Vua (E60) sẵn sàng cho màn phản công bùng nổ.',
+  },
+
+  // ================= Chặng 5: Tàn cuộc =================
   {
     id: 'end-queen-mate',
     stage: 'endgames',
@@ -193,5 +344,20 @@ export const LESSONS: readonly Lesson[] = [
     acceptAnyMate: true,
     hint: 'Đẩy Xe từ h1 thẳng lên h8.',
     successText: 'Chiếu hết! Bạn đã nắm vững kỹ thuật kết liễu bằng Xe + Vua.',
+  },
+  {
+    id: 'end-opposition',
+    stage: 'endgames',
+    title: 'Giành thế Đối Vua (Opposition)',
+    summary: 'Đặt Vua đối diện Vua địch cách 1 ô để ép đối phương nhường đường.',
+    theory: [
+      'Trong tàn cuộc Tốt, bên nào đặt Vua đối diện Vua địch (cách 1 ô) khi đến lượt đối thủ đi là bên giành được thế Đối Vua.',
+      'Khi đó Vua địch buộc phải lùi sang một bên, mở đường cho Vua bạn tiến lên hộ tống Tốt phong cấp.',
+      'Thực hành: Đưa Vua Trắng từ e4 lên e5 để giành thế Đối Vua trực tiếp.',
+    ],
+    fen: '8/4k3/8/8/4K3/4P3/8/8 w - - 0 1',
+    solution: ['e4e5'],
+    hint: 'Di chuyển Vua Trắng thẳng lên ô e5, đối diện Vua Đen ở e7.',
+    successText: 'Chính xác! Trắng giành thế Đối Vua và mở đường cho Tốt tiến tới phong cấp.',
   },
 ];

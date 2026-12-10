@@ -114,7 +114,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <Mode href="/local" piece="wp" title="Chơi chung máy" pieceSrc={pieceSrc}>Hai người, một màn hình. Có cả Weird.</Mode>
             <Mode href="/bot" piece="wb" title="Chơi với máy" pieceSrc={pieceSrc}>Luyện với Stockfish, chế độ Cổ điển.</Mode>
             <Mode href="/puzzles" piece="wn" title="Bài tập chiến thuật" pieceSrc={pieceSrc}>Giải đòn chiến thuật và chiếu hết theo độ khó.</Mode>
-            <Mode href="/courses" piece="wq" title="Khóa học cơ bản" pieceSrc={pieceSrc}>4 chặng tương tác từ luật FIDE đến tàn cuộc.</Mode>
+            <Mode href="/courses" piece="wq" title="Khóa học cơ bản" pieceSrc={pieceSrc}>5 chặng tương tác từ luật FIDE, khai cuộc, phòng thủ đến tàn cuộc.</Mode>
           </div>
         </section>
 

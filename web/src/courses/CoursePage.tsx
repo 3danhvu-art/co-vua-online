@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getStatus, playMove, type Promotion, replay } from 'shared';
+import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from '../analysis/openings';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
@@ -9,13 +10,30 @@ import './courses.css';
 
 const REPLY_DELAY_MS = 380;
 
-export default function CoursePage() {
+type Props = {
+  loadBook?: () => Promise<Book>;
+};
+
+export default function CoursePage({ loadBook = defaultLoadBook }: Props) {
   const [progress, setProgress] = useState(() => loadCourseProgress(localStorage));
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [book, setBook] = useState<Book | null>(null);
 
   useEffect(() => saveCourseProgress(localStorage, progress), [progress]);
 
   const activeLesson = activeId ? LESSONS.find((l) => l.id === activeId) ?? null : null;
+
+  useEffect(() => {
+    if (!activeLesson?.openingBook || book) return;
+    let alive = true;
+    loadBook().then(
+      (loaded) => alive && setBook(loaded),
+      () => alive && setBook(new Map()),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [activeLesson?.openingBook, book, loadBook]);
 
   function markCompleted(lessonId: string) {
     setProgress((prev) =>
@@ -31,6 +49,7 @@ export default function CoursePage() {
     return (
       <LessonRunner
         lesson={activeLesson}
+        book={book}
         completed={progress.completedIds.includes(activeLesson.id)}
         onComplete={() => markCompleted(activeLesson.id)}
         onBack={() => setActiveId(null)}
@@ -45,7 +64,7 @@ export default function CoursePage() {
       <header className="wccr-head">
         <div>
           <h1 id="courses-title">Khóa học Cờ Vua Cơ Bản</h1>
-          <p className="wc-hint">Lộ trình 4 chặng tương tác trực tiếp trên bàn cờ theo chuẩn FIDE.</p>
+          <p className="wc-hint">Lộ trình 5 chặng tương tác từ luật FIDE, khai cuộc, phòng thủ đến tàn cuộc.</p>
         </div>
         <div className="wccr-progress-pill" role="status">
           Hoàn thành: <strong>{doneCount}/{LESSONS.length}</strong> bài
@@ -72,7 +91,10 @@ export default function CoursePage() {
                       >
                         <span className="wccr-check" aria-hidden>{done ? '✓' : '▶'}</span>
                         <span>
-                          <strong>{lesson.title}</strong>
+                          <strong>
+                            {lesson.title}
+                            {lesson.eco ? ` (${lesson.eco})` : ''}
+                          </strong>
                           <small>{lesson.summary}</small>
                         </span>
                       </button>
@@ -90,12 +112,14 @@ export default function CoursePage() {
 
 function LessonRunner({
   lesson,
+  book,
   completed,
   onComplete,
   onBack,
   onNext,
 }: {
   lesson: Lesson;
+  book: Book | null;
   completed: boolean;
   onComplete: () => void;
   onBack: () => void;
@@ -114,7 +138,6 @@ function LessonRunner({
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    setReplying(false);
   }
 
   function reset() {
@@ -122,6 +145,7 @@ function LessonRunner({
     setMoves([]);
     setStep(0);
     setState('playing');
+    setReplying(false);
     setFeedback(null);
     setShowHint(false);
   }
@@ -134,6 +158,12 @@ function LessonRunner({
   const sideToMove = replay([], lesson.fen).turn();
   const orientation = sideToMove === 'w' ? 'white' : 'black';
 
+  // Tra cứu tên khai cuộc hiện tại từ openings.json nếu có
+  const currentOpening: Opening | null =
+    lesson.openingBook && book
+      ? book.get(bookKey(replay(moves, lesson.fen).fen())) ?? null
+      : null;
+
   function handleMove(nextMoves: string[], from: string, to: string, promotion?: Promotion) {
     if (state !== 'playing' || replying) return;
     const playedUci = `${from}${to}${promotion ?? ''}`;
@@ -145,7 +175,17 @@ function LessonRunner({
 
     if (playedUci !== expected && !mateOk) {
       setState('wrong');
-      setFeedback('Chưa đúng ý bài học. Hãy bấm "Thử lại" hoặc xem gợi ý nhé!');
+      const altBook =
+        lesson.openingBook && book
+          ? book.get(bookKey(replay(nextMoves, lesson.fen).fen())) ?? null
+          : null;
+      if (altBook) {
+        setFeedback(
+          `Nước này thuộc biến khác trong sách (${altBook.name} · ${altBook.eco}), nhưng bài này đang luyện ${lesson.title}. Hãy bấm "Thử lại"!`,
+        );
+      } else {
+        setFeedback('Chưa đúng ý bài học. Hãy bấm "Thử lại" hoặc xem gợi ý nhé!');
+      }
       return;
     }
 
@@ -158,20 +198,20 @@ function LessonRunner({
       return;
     }
 
+    setReplying(true);
     setFeedback('Chính xác! Tiếp tục nước kế tiếp…');
     const rFrom = replyUci.slice(0, 2);
     const rTo = replyUci.slice(2, 4);
     const rPromo = (replyUci[4] as Promotion | undefined) || undefined;
     clearTimer();
-    setReplying(true);
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
-      setReplying(false);
       const afterReply = playMove(nextMoves, rFrom, rTo, rPromo, lesson.fen);
       if (afterReply) {
         setMoves(afterReply);
         setStep((s) => s + 2);
       }
+      setReplying(false);
     }, REPLY_DELAY_MS);
   }
 
@@ -186,13 +226,15 @@ function LessonRunner({
       ? 'Hoàn thành bài học!'
       : state === 'wrong'
         ? 'Chưa chính xác'
-        : 'Thực hành trên bàn cờ';
+        : replying
+          ? 'Đối thủ đang đáp lại…'
+          : `Thực hành (${sideToMove === 'w' ? 'Cầm Trắng' : 'Cầm Đen'})`;
 
   return (
     <ClassicMatch
-      title={lesson.title}
+      title={lesson.eco ? `${lesson.title} (${lesson.eco})` : lesson.title}
       status={statusLabel}
-      tone={state === 'done' ? 'over' : state === 'wrong' ? 'check' : undefined}
+      tone={state === 'done' ? 'over' : state === 'wrong' ? 'check' : replying ? 'waiting' : undefined}
       moves={moves}
       board={
         <GameBoard
@@ -209,6 +251,12 @@ function LessonRunner({
           <button type="button" className="wc-btn" onClick={onBack}>
             <Icon name="back" />Danh sách bài học
           </button>
+
+          {currentOpening && (
+            <p className="wc-hint" role="status">
+              📖 Sách khai cuộc: <strong>{currentOpening.name}</strong> ({currentOpening.eco})
+            </p>
+          )}
 
           <ul className="wccr-theory">
             {lesson.theory.map((line, i) => (
@@ -238,7 +286,7 @@ function LessonRunner({
                 <Icon name="undo" />Thử lại
               </button>
             )}
-            {state === 'playing' && (
+            {state === 'playing' && !replying && (
               <button type="button" className="wc-btn" onClick={() => setShowHint(true)}>
                 Gợi ý
               </button>

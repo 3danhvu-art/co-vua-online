@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { getStatus, playMove, type Promotion } from 'shared';
+import { getStatus, playMove, type Promotion, replay } from 'shared';
 import { COURSE_STAGES, LESSONS } from './data';
 import { loadCourseProgress, saveCourseProgress } from './storage';
 
 describe('LESSONS dataset integrity', () => {
-  it('mọi chặng đều có ít nhất 1 bài học và mọi bài đều có FEN + solution hợp lệ', () => {
+  it('mọi chặng đều có bài học và mọi bài đều có FEN + solution hợp lệ', () => {
+    expect(COURSE_STAGES).toHaveLength(5);
     for (const stage of COURSE_STAGES) {
       expect(LESSONS.some((l) => l.stage === stage.id)).toBe(true);
     }
 
     for (const lesson of LESSONS) {
+      if (lesson.stage === 'defenses') {
+        expect(replay([], lesson.fen).turn(), `${lesson.id} phải là lượt Đen`).toBe('b');
+      }
       let moves: string[] = [];
       for (const uci of lesson.solution) {
         const from = uci.slice(0, 2);
@@ -38,7 +42,7 @@ describe('course storage', () => {
       setItem: (k: string, v: string) => void mem.set(k, v),
     };
     expect(loadCourseProgress(store)).toEqual({ completedIds: [] });
-    saveCourseProgress(store, { completedIds: ['fide-castling', 'tac-fork'] });
-    expect(loadCourseProgress(store)).toEqual({ completedIds: ['fide-castling', 'tac-fork'] });
+    saveCourseProgress(store, { completedIds: ['fide-castling', 'def-sicilian'] });
+    expect(loadCourseProgress(store)).toEqual({ completedIds: ['fide-castling', 'def-sicilian'] });
   });
 });
