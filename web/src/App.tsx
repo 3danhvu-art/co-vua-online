@@ -13,6 +13,7 @@ import CoursePage from './courses/CoursePage';
 import BoardEditor from './editor/BoardEditor';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
+import { syncLearningProgressOnLogin } from './lib/supabaseProgress';
 import LocalGame from './LocalGame';
 import { useOnline } from './online/useOnline';
 import PuzzleGame from './puzzles/PuzzleGame';
@@ -42,6 +43,14 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   const [settings, setSettings] = useSettings();
   const account = useAccount(client);
   const { session, profile } = account;
+  const userId = session?.user.id ?? null;
+
+  useEffect(() => {
+    if (!client || !userId) return;
+    void syncLearningProgressOnLogin(userId, { client }).catch(() => {
+      // Chưa áp dụng migration hoặc ngoại tuyến: vẫn giữ tiến độ ở localStorage.
+    });
+  }, [client, userId]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -136,8 +145,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/weird" element={offline(<WeirdLocal />)} />
         <Route path="/bot" element={offline(<BotRoute />)} />
         <Route path="/coach" element={offline(<BotRoute initialCoach="full" />)} />
-        <Route path="/puzzles" element={offline(<PuzzleGame />)} />
-        <Route path="/courses" element={offline(<CoursePage />)} />
+        <Route path="/puzzles" element={offline(<PuzzleGame userId={userId} client={client} />)} />
+        <Route path="/courses" element={offline(<CoursePage userId={userId} client={client} />)} />
         <Route path="/analysis" element={offline(<AnalysisRoute />)} />
         <Route path="/editor" element={offline(<BoardEditor />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />

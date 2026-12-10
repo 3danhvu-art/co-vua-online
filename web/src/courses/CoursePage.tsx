@@ -1,7 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getStatus, playMove, type Promotion, replay } from 'shared';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from '../analysis/openings';
 import GameBoard from '../GameBoard';
+import { createDebouncedSync, type LearningProgressSnapshot, type SyncClient } from '../lib/progressSync';
+import { supabase } from '../lib/supabase';
+import {
+  createSupabaseSyncClient,
+  loadProgressUpdatedAt,
+  onProgressMerged,
+  touchProgressUpdatedAt,
+} from '../lib/supabaseProgress';
+import { loadPuzzleProgress } from '../puzzles/storage';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
 import { COURSE_STAGES, LESSONS, type Lesson } from './data';
@@ -14,15 +24,52 @@ const REPLY_DELAY_MS = 380;
 
 type Props = {
   loadBook?: () => Promise<Book>;
+  userId?: string | null;
+  client?: SupabaseClient | null;
+  syncClient?: SyncClient | null;
+  syncDelayMs?: number;
 };
 
-export default function CoursePage({ loadBook = defaultLoadBook }: Props) {
+export default function CoursePage({
+  loadBook = defaultLoadBook,
+  userId = null,
+  client = supabase,
+  syncClient,
+  syncDelayMs = 1500,
+}: Props) {
   const [progress, setProgress] = useState(() => loadCourseProgress(localStorage));
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeDrillId, setActiveDrillId] = useState<string | null>(null);
   const [book, setBook] = useState<Book | null>(null);
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [syncRev, setSyncRev] = useState(0);
+
+  const activeSyncClient = useMemo(
+    () => (syncClient !== undefined ? syncClient : createSupabaseSyncClient(client)),
+    [syncClient, client],
+  );
+  const debouncedSync = useMemo(
+    () => (activeSyncClient ? createDebouncedSync(activeSyncClient, syncDelayMs) : null),
+    [activeSyncClient, syncDelayMs],
+  );
 
   useEffect(() => saveCourseProgress(localStorage, progress), [progress]);
+  useEffect(() => onProgressMerged(() => setProgress(loadCourseProgress(localStorage))), []);
+  useEffect(() => () => debouncedSync?.cancel(), [debouncedSync]);
+  useEffect(() => {
+    if (syncRev === 0 || !userId || !debouncedSync) return;
+    const p = loadPuzzleProgress(localStorage);
+    const snap: LearningProgressSnapshot = {
+      puzzleRating: p.rating,
+      puzzleStreak: p.streak,
+      puzzleBestStreak: p.bestStreak,
+      solvedPuzzleIds: p.solvedIds,
+      failedPuzzleIds: p.failedIds,
+      completedLessonIds: progress.completedIds,
+      updatedAt: loadProgressUpdatedAt(localStorage) ?? new Date().toISOString(),
+    };
+    debouncedSync.schedule(userId, snap, setSyncStatus);
+  }, [syncRev, userId, debouncedSync]);
 
   const activeLesson = activeId ? LESSONS.find((l) => l.id === activeId) ?? null : null;
   const activeDrill = activeDrillId ? ENDGAME_DRILLS.find((d) => d.id === activeDrillId) ?? null : null;
@@ -40,12 +87,25 @@ export default function CoursePage({ loadBook = defaultLoadBook }: Props) {
   }, [activeLesson?.openingBook, book, loadBook]);
 
   function markCompleted(lessonId: string) {
+    if (progress.completedIds.includes(lessonId)) return;
     setProgress((prev) =>
       prev.completedIds.includes(lessonId)
         ? prev
         : { completedIds: [...prev.completedIds, lessonId] },
     );
+    touchProgressUpdatedAt(localStorage);
+    setSyncRev((r) => r + 1);
   }
+
+  const syncBadge = userId ? (
+    <span className="wccr-sync" role="status" data-status={activeSyncClient ? syncStatus : 'offline'}>
+      {!activeSyncClient || syncStatus === 'error'
+        ? 'Lưu cục bộ (ngoại tuyến)'
+        : syncStatus === 'saving'
+          ? 'Đang lưu…'
+          : 'Đã đồng bộ ✓'}
+    </span>
+  ) : null;
 
   if (activeDrill) {
     return <EndgameDrill drill={activeDrill} onBack={() => setActiveDrillId(null)} />;
@@ -74,8 +134,11 @@ export default function CoursePage({ loadBook = defaultLoadBook }: Props) {
           <h1 id="courses-title">Khóa học Cờ Vua Cơ Bản</h1>
           <p className="wc-hint">Lộ trình 5 chặng tương tác từ luật FIDE, khai cuộc, phòng thủ đến tàn cuộc.</p>
         </div>
-        <div className="wccr-progress-pill" role="status">
-          Hoàn thành: <strong>{doneCount}/{LESSONS.length}</strong> bài
+        <div className="wccr-head-meta">
+          <div className="wccr-progress-pill" role="status">
+            Hoàn thành: <strong>{doneCount}/{LESSONS.length}</strong> bài
+          </div>
+          {syncBadge}
         </div>
       </header>
 

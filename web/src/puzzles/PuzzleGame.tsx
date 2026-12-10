@@ -1,7 +1,17 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playMove, type Promotion, replay } from 'shared';
 import { type Engine, loadStockfish } from '../bot/engine';
+import { loadCourseProgress } from '../courses/storage';
 import GameBoard from '../GameBoard';
+import { createDebouncedSync, type LearningProgressSnapshot, type SyncClient } from '../lib/progressSync';
+import { supabase } from '../lib/supabase';
+import {
+  createSupabaseSyncClient,
+  loadProgressUpdatedAt,
+  onProgressMerged,
+  touchProgressUpdatedAt,
+} from '../lib/supabaseProgress';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
 import {
@@ -14,7 +24,7 @@ import {
   TIER_LABEL,
 } from './data';
 import { checkPuzzleMove, updatePuzzleRating } from './solver';
-import { loadPuzzleProgress, savePuzzleProgress } from './storage';
+import { loadPuzzleProgress, type PuzzleProgress, savePuzzleProgress } from './storage';
 import './puzzles.css';
 
 const REPLY_DELAY_MS = 380;
@@ -24,14 +34,35 @@ type PuzzleMode = 'practice' | 'streak' | 'review';
 type Props = {
   createEngine?: () => Engine;
   puzzles?: readonly Puzzle[];
+  userId?: string | null;
+  client?: SupabaseClient | null;
+  syncClient?: SyncClient | null;
+  syncDelayMs?: number;
 };
 
-export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZZLES }: Props) {
+export default function PuzzleGame({
+  createEngine = loadStockfish,
+  puzzles = PUZZLES,
+  userId = null,
+  client = supabase,
+  syncClient,
+  syncDelayMs = 1500,
+}: Props) {
   const engine = useRef<Engine | null>(null);
   const replyTimer = useRef<number | null>(null);
   const moveToken = useRef(0);
 
   const [progress, setProgress] = useState(() => loadPuzzleProgress(localStorage));
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [syncRev, setSyncRev] = useState(0);
+  const activeSyncClient = useMemo(
+    () => (syncClient !== undefined ? syncClient : createSupabaseSyncClient(client)),
+    [syncClient, client],
+  );
+  const debouncedSync = useMemo(
+    () => (activeSyncClient ? createDebouncedSync(activeSyncClient, syncDelayMs) : null),
+    [activeSyncClient, syncDelayMs],
+  );
   const [mode, setMode] = useState<PuzzleMode>('practice');
   const [theme, setTheme] = useState<PuzzleTheme | 'all'>('all');
   const [tier, setTier] = useState<DifficultyTier>('all');
@@ -74,6 +105,27 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
   const puzzle = filtered[index % filtered.length] ?? puzzles[0];
 
   useEffect(() => savePuzzleProgress(localStorage, progress), [progress]);
+  useEffect(() => onProgressMerged(() => setProgress(loadPuzzleProgress(localStorage))), []);
+  useEffect(() => () => debouncedSync?.cancel(), [debouncedSync]);
+  useEffect(() => {
+    if (syncRev === 0 || !userId || !debouncedSync) return;
+    const snap: LearningProgressSnapshot = {
+      puzzleRating: progress.rating,
+      puzzleStreak: progress.streak,
+      puzzleBestStreak: progress.bestStreak,
+      solvedPuzzleIds: progress.solvedIds,
+      failedPuzzleIds: progress.failedIds,
+      completedLessonIds: loadCourseProgress(localStorage).completedIds,
+      updatedAt: loadProgressUpdatedAt(localStorage) ?? new Date().toISOString(),
+    };
+    debouncedSync.schedule(userId, snap, setSyncStatus);
+  }, [syncRev, userId, debouncedSync]);
+
+  function commitProgress(updater: (prev: PuzzleProgress) => PuzzleProgress) {
+    setProgress(updater);
+    touchProgressUpdatedAt(localStorage);
+    setSyncRev((r) => r + 1);
+  }
   useEffect(
     () => () => {
       if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
@@ -162,7 +214,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
       if (mode === 'streak') {
         setStreakOver(true);
         setFeedback(`Sai mất rồi! Chuỗi của bạn dừng ở ${streakRun} bài. ${puzzle.explanation}`);
-        setProgress((prev) => ({
+        commitProgress((prev) => ({
           ...prev,
           rating: updatePuzzleRating(prev.rating, puzzle.rating, false),
           streak: 0,
@@ -172,7 +224,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
         setFeedback(verdict.reason);
         if (!hadMistake) {
           setHadMistake(true);
-          setProgress((prev) => ({
+          commitProgress((prev) => ({
             ...prev,
             rating: updatePuzzleRating(prev.rating, puzzle.rating, false),
             streak: 0,
@@ -190,7 +242,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
       if (mode === 'streak') {
         const nextRun = streakRun + 1;
         setStreakRun(nextRun);
-        setProgress((prev) => {
+        commitProgress((prev) => {
           const solvedIds = prev.solvedIds.includes(puzzle.id) ? prev.solvedIds : [...prev.solvedIds, puzzle.id];
           return {
             ...prev,
@@ -201,7 +253,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
           };
         });
       } else if (!hadMistake) {
-        setProgress((prev) => {
+        commitProgress((prev) => {
           const nextStreak = prev.streak + 1;
           const solvedIds = prev.solvedIds.includes(puzzle.id) ? prev.solvedIds : [...prev.solvedIds, puzzle.id];
           const failedIds =
@@ -347,6 +399,16 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
             <span>{mode === 'streak' ? 'Chuỗi hiện tại' : 'Chuỗi'}: <strong>{mode === 'streak' ? streakRun : progress.streak}</strong></span>
             <span>Kỷ lục: <strong>{progress.bestStreak}</strong></span>
           </div>
+
+          {userId && (
+            <div className="wcpz-sync" role="status" data-status={activeSyncClient ? syncStatus : 'offline'}>
+              {!activeSyncClient || syncStatus === 'error'
+                ? 'Lưu cục bộ (ngoại tuyến)'
+                : syncStatus === 'saving'
+                  ? 'Đang lưu…'
+                  : 'Đã đồng bộ ✓'}
+            </div>
+          )}
 
           {mode === 'practice' && (
             <div className="wcpz-filters">

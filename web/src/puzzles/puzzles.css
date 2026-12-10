@@ -80,3 +80,17 @@
   flex-direction: column;
   gap: 0.45rem;
 }
+
+.wcpz-sync {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+  align-self: flex-start;
+}
+
+.wcpz-sync[data-status='saved'],
+.wcpz-sync[data-status='idle'] {
+  color: var(--ok);
+}

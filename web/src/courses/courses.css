@@ -15,6 +15,27 @@
   gap: 0.75rem;
 }
 
+.wccr-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wccr-sync {
+  font-size: 0.82rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius, 6px);
+  border: 1px solid var(--edge, rgba(255, 255, 255, 0.15));
+  background: var(--panel-2, rgba(255, 255, 255, 0.05));
+  color: var(--text-2, inherit);
+}
+
+.wccr-sync[data-status='saved'],
+.wccr-sync[data-status='idle'] {
+  color: var(--ok, #4c9f50);
+}
+
 .wccr-progress-pill {
   padding: 0.45rem 0.85rem;
   border-radius: var(--radius, 6px);
