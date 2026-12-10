@@ -175,7 +175,7 @@ export default function BoardEditor() {
             ))}
           </div>
 
-          <div className="wce-actions-grid">
+          <div className="wce-actions-grid wce-presets">
             <button type="button" className="wc-btn" onClick={() => applyPreset(START_FEN)}>
               {t('boardEditor.startingPosition')}
             </button>
@@ -191,50 +191,52 @@ export default function BoardEditor() {
             </button>
           </div>
 
-          <fieldset className="wce-rules wc-seg">
-            <legend>{t('boardEditor.sideToMove')}</legend>
-            <label>
-              <input
-                type="radio"
-                name="editor-turn"
-                checked={turn === 'w'}
-                onChange={() => syncFromState(pieces, 'w', castling)}
-              />
-              <span>{t('white')}</span>
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="editor-turn"
-                checked={turn === 'b'}
-                onChange={() => syncFromState(pieces, 'b', castling)}
-              />
-              <span>{t('black')}</span>
-            </label>
-          </fieldset>
+          <div className="wce-rule-grid">
+            <fieldset className="wce-rules wc-seg">
+              <legend>{t('boardEditor.sideToMove')}</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="editor-turn"
+                  checked={turn === 'w'}
+                  onChange={() => syncFromState(pieces, 'w', castling)}
+                />
+                <span>{t('white')}</span>
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="editor-turn"
+                  checked={turn === 'b'}
+                  onChange={() => syncFromState(pieces, 'b', castling)}
+                />
+                <span>{t('black')}</span>
+              </label>
+            </fieldset>
 
-          <fieldset className="wce-rules">
-            <legend>{t('boardEditor.castlingRights')}</legend>
-            <div className="wce-castling">
-              {(
-                [
-                  ['K', t('boardEditor.whiteOO')],
-                  ['Q', t('boardEditor.whiteOOO')],
-                  ['k', t('boardEditor.blackOO')],
-                  ['q', t('boardEditor.blackOOO')],
-                ] as const
-              ).map(([flag, label]) => (
-                <label key={flag}>
-                  <input
-                    type="checkbox"
-                    checked={castling[flag]}
-                    onChange={(e) => syncFromState(pieces, turn, { ...castling, [flag]: e.target.checked })}
-                  />
-                  {label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+            <fieldset className="wce-rules">
+              <legend>{t('boardEditor.castlingRights')}</legend>
+              <div className="wce-castling">
+                {(
+                  [
+                    ['K', t('boardEditor.whiteOO')],
+                    ['Q', t('boardEditor.whiteOOO')],
+                    ['k', t('boardEditor.blackOO')],
+                    ['q', t('boardEditor.blackOOO')],
+                  ] as const
+                ).map(([flag, label]) => (
+                  <label key={flag}>
+                    <input
+                      type="checkbox"
+                      checked={castling[flag]}
+                      onChange={(e) => syncFromState(pieces, turn, { ...castling, [flag]: e.target.checked })}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
 
           <div className="wce-fen-field">
             <label htmlFor="editor-fen-input">

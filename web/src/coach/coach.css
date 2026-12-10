@@ -1,4 +1,4 @@
-.wccoach-under-board {
+.wccoach-sidebar {
   display: grid;
   gap: 10px;
 }
@@ -45,7 +45,7 @@
 
 .wccoach-avatar {
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--warn) 16%, var(--panel));
   padding: 2px;
 }
@@ -173,8 +173,5 @@
 }
 
 @media (max-width: 480px) {
-  .wc .wccoach-under-board { padding: 10px; }
   .wccoach-report-head { flex-wrap: wrap; }
-  .wccoach-phases { grid-template-columns: 1fr; }
-  .wccoach-phase { flex-direction: row; justify-content: space-between; }
 }

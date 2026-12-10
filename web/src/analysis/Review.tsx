@@ -4,7 +4,7 @@ import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
 import type { Engine } from '../bot/engine';
 import GameIcon from '../ui/GameIcon';
-import { Panel } from '../ui/components';
+import BoardSidebar from '../ui/BoardSidebar';
 import { KINDS } from './judge';
 import MoveCard from './MoveCard';
 import MoveIcon from './MoveIcon';
@@ -72,12 +72,21 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
 
   useEffect(() => {
     const list = moveList.current;
-    const active = list?.querySelector('[aria-current="step"]');
-    if (!list || !active) return;
-    const bounds = list.getBoundingClientRect();
-    const row = active.getBoundingClientRect();
-    if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
-    else if (row.top < bounds.top) list.scrollTop += row.top - bounds.top;
+    const panel = list?.closest<HTMLElement>('[role="tabpanel"]');
+    if (!list || !panel) return;
+    function scrollToCurrent() {
+      const active = list?.querySelector('[aria-current="step"]');
+      if (!active || !panel || panel.hidden) return;
+      const bounds = panel.getBoundingClientRect();
+      const row = active.getBoundingClientRect();
+      if (row.bottom > bounds.bottom) panel.scrollTop += row.bottom - bounds.bottom;
+      else if (row.top < bounds.top) panel.scrollTop += row.top - bounds.top;
+    }
+    scrollToCurrent();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(scrollToCurrent);
+    observer.observe(list);
+    return () => observer.disconnect();
   }, [step]);
 
   const toolbar = (
@@ -110,57 +119,72 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
       {toolbar}
       {failed && <EngineError onRetry={retry} />}
       <div className="wcr-review-grid">
-        <div className="wcr-board-area">
-          <div className="wcc-board" data-evaluation>
-            <EvalBar evals={evals} step={step} orientation={orientation} variation={playing} failed={failed} />
-            <GameBoard
-              moves={shown}
-              orientation={orientation}
-              enabled={false}
-              showCheckmate
-              onMove={() => {}}
-              arrows={arrow ? [{ startSquare: arrow.slice(0, 2), endSquare: arrow.slice(2, 4), color: '#4c9f50' }] : []}
-              lastMoveKind={playing ? undefined : current?.kind}
-            />
-          </div>
-          <div className="wcr-nav" aria-label={t('moveNavigation')}>
-            <button className="wc-btn icon" aria-label={t('firstPosition')} disabled={step === 0} onClick={() => go(0)}><span className="wcr-step-back"><GameIcon name="end" /></span></button>
-            <button className="wc-btn icon" aria-label={t('previousMove')} disabled={step === 0} onClick={() => go(step - 1)}><span className="wcr-step-back"><GameIcon name="next" /></span></button>
-            <span role="status">{last}</span>
-            <button className="wc-btn icon" aria-label={t('nextMove')} disabled={step === moves.length} onClick={() => go(step + 1)}><GameIcon name="next" /></button>
-            <button className="wc-btn icon" aria-label={t('finalPosition')} disabled={step === moves.length} onClick={() => go(moves.length)}><GameIcon name="end" /></button>
-          </div>
+        <div className="wcc-board wcr-board-frame" data-evaluation>
+          <EvalBar evals={evals} step={step} orientation={orientation} variation={playing} failed={failed} />
+          <GameBoard
+            moves={shown}
+            orientation={orientation}
+            enabled={false}
+            showCheckmate
+            onMove={() => {}}
+            arrows={arrow ? [{ startSquare: arrow.slice(0, 2), endSquare: arrow.slice(2, 4), color: '#4c9f50' }] : []}
+            lastMoveKind={playing ? undefined : current?.kind}
+          />
         </div>
-        <div className="wcr-insight">
-          <Panel title={t('moveEvaluation')} className="wcr-move-panel">
-            <MoveCard san={moves[step - 1]} reviewed={current} failed={failed} />
-            {current?.better && line.length > 0 && (
-              <button className="wc-btn" onClick={() => setPlayed(playing ? null : 0)}>{playing ? t('stop') : t('showLine')}</button>
-            )}
-          </Panel>
-          <Panel title={t('moveList')}>
-            <ol ref={moveList} className="move-list" aria-label={t('moveList')}>
-              {turns.map((turn, turnIndex) => (
-                <li key={turnIndex}>
-                  <span aria-hidden="true">{turnIndex + 1}.</span>
-                  {turn.map((san, parity) => {
-                    const i = turnIndex * 2 + parity;
-                    const kind = reviewed[i]?.kind;
-                    return (
-                      <button key={i} aria-label={kind ? `${san}, ${t(KINDS[kind].label)}` : san}
-                        aria-current={i + 1 === step ? 'step' : undefined} onClick={() => go(i + 1)}>
-                        {san}{kind && <MoveIcon kind={kind} />}
-                      </button>
-                    );
-                  })}
-                </li>
-              ))}
-            </ol>
-          </Panel>
-          <Panel title={t('advantageChart')}>
-            <Chart evals={evals} step={step} onStep={go} />
-          </Panel>
+        <div className="wcr-nav" aria-label={t('moveNavigation')}>
+          <button className="wc-btn icon" aria-label={t('firstPosition')} disabled={step === 0} onClick={() => go(0)}><span className="wcr-step-back"><GameIcon name="end" /></span></button>
+          <button className="wc-btn icon" aria-label={t('previousMove')} disabled={step === 0} onClick={() => go(step - 1)}><span className="wcr-step-back"><GameIcon name="next" /></span></button>
+          <span role="status">{last}</span>
+          <button className="wc-btn icon" aria-label={t('nextMove')} disabled={step === moves.length} onClick={() => go(step + 1)}><GameIcon name="next" /></button>
+          <button className="wc-btn icon" aria-label={t('finalPosition')} disabled={step === moves.length} onClick={() => go(moves.length)}><GameIcon name="end" /></button>
         </div>
+        <BoardSidebar className="wcr-insight" tabs={[
+          {
+            id: 'verdict',
+            label: t('moveEvaluation'),
+            shortLabel: t('evaluationTab'),
+            className: 'wcr-move-panel',
+            content: (
+              <>
+                <h2 className="wc-panel-title">{t('moveEvaluation')}</h2>
+                <MoveCard san={moves[step - 1]} reviewed={current} failed={failed} />
+                {current?.better && line.length > 0 && (
+                  <button className="wc-btn" onClick={() => setPlayed(playing ? null : 0)}>{playing ? t('stop') : t('showLine')}</button>
+                )}
+              </>
+            ),
+          },
+          {
+            id: 'moves',
+            label: t('moveList'),
+            shortLabel: t('movesTab'),
+            content: (
+              <ol ref={moveList} className="move-list" aria-label={t('moveList')}>
+                {turns.map((turn, turnIndex) => (
+                  <li key={turnIndex}>
+                    <span aria-hidden="true">{turnIndex + 1}.</span>
+                    {turn.map((san, parity) => {
+                      const i = turnIndex * 2 + parity;
+                      const kind = reviewed[i]?.kind;
+                      return (
+                        <button key={i} aria-label={kind ? `${san}, ${t(KINDS[kind].label)}` : san}
+                          aria-current={i + 1 === step ? 'step' : undefined} onClick={() => go(i + 1)}>
+                          {san}{kind && <MoveIcon kind={kind} />}
+                        </button>
+                      );
+                    })}
+                  </li>
+                ))}
+              </ol>
+            ),
+          },
+          {
+            id: 'chart',
+            label: t('advantageChart'),
+            shortLabel: t('chartTab'),
+            content: <Chart evals={evals} step={step} onStep={go} />,
+          },
+        ]} />
       </div>
       <Credit />
     </section>

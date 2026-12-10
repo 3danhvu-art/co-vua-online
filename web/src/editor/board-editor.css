@@ -1,9 +1,10 @@
 .wce-heading { display: grid; justify-content: start; gap: 10px; margin-bottom: 22px; }
 .wce-layout {
   display: grid;
-  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 520px) minmax(0, 520px);
   gap: clamp(20px, 3vw, 36px);
   align-items: start;
+  justify-content: center;
 }
 
 @media (max-width: 860px) {
@@ -132,4 +133,19 @@
 
 @media (max-width: 359px) {
   .wce-tool:not(.wce-tool-action) { grid-column: span 2; }
+}
+
+.wce-rule-grid { display: grid; align-items: start; gap: 12px; }
+@media (min-width: 861px) {
+  .wce-panel {
+    align-content: start;
+    align-self: stretch;
+    contain: size;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .wce-rule-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+}
+@media (min-width: 1080px) {
+  .wce-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

@@ -115,6 +115,7 @@ describe('Review', () => {
   });
   it('danh sách nước: bấm để nhảy tới', async () => {
     await openBlunder();
+    fireEvent.click(screen.getByRole('tab', { name: 'Các nước đã đi' }));
     fireEvent.click(screen.getByRole('button', { name: /^f3/ }));
     expect(status()).toBe('1. f3');
   });

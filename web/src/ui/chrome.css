@@ -126,3 +126,11 @@
 .wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 75ms; }
 .wc .wc-route .wcm-right > * { animation-delay: 35ms; }
 @keyframes wc-rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* A board and its sidebar enter together so their edges stay aligned. */
+.wc .wc-route main :is(.wcc-match, .wcc-setup, .wcr-review-grid, .wce-layout) {
+  animation: wc-rise 160ms cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.wc .wc-route main :is(.wc-board-sidebar, .wcc-setup-options, .wce-panel) {
+  animation: none;
+}

@@ -53,7 +53,7 @@ export default function AnalysisBoard({
   loadBook = defaultLoadBook,
   initialFen,
 }: Props) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [baseFen, setBaseFen] = useState<string | undefined>(() => parseValidFen(initialFen));
   const [moves, setMoves] = useState<string[]>([]);
   const [step, setStep] = useState(0);
@@ -150,7 +150,6 @@ export default function AnalysisBoard({
 
   return (
     <ClassicMatch
-      alignBoard
       controlsTitle={t('analysisBoard.positionAnalysis')}
       title={t('analysisBoard.freeAnalysisBoard')}
       status={chessStatus(status, t)}
@@ -195,6 +194,25 @@ export default function AnalysisBoard({
           celebrateLastMove={reviewed?.kind === 'brilliant' && playedMove === shownMoves.join(' ')}
         />
       }
+      extraTabs={autoAnalyze ? [{
+        id: 'feedback',
+        label: t('moveEvaluation'),
+        shortLabel: t('evaluationTab'),
+        content: (
+          <div className="wca-panel">
+            <section className="wca-card" aria-label={t('moveEvaluation')}>
+              <h3>{t('moveEvaluation')}</h3>
+              <MoveCard san={shownMoves.at(-1)} reviewed={reviewed} failed={analysis.failed} showDialogue={false} />
+            </section>
+            <section className="wca-card wca-voice" aria-label={t('analysisVoice')} aria-live="polite">
+              <h3>{t('analysisVoice')}</h3>
+              <p>{reviewed
+                ? (locale === 'vi' ? MOVE_VOICE[reviewed.kind] : reviewed.dialogue)
+                : t('analysisVoiceEmpty')}</p>
+            </section>
+          </div>
+        ),
+      }] : []}
       controls={
         <div className="wca-panel">
           <div className="wcc-actions">
@@ -247,34 +265,22 @@ export default function AnalysisBoard({
 
           {analysis.failed && (autoAnalyze || showBar) && <EngineError onRetry={analysis.retry} />}
           {autoAnalyze && (
-            <>
-              <div className="wca-lines" aria-live="polite">
-                <h3>{t('analysisBoard.optionsForTheNextTurn')}</h3>
-                {!currentEval && !analysis.failed && <p className="wc-hint">{t('analysisBoard.calculatingTheThreeBestLines')}</p>}
-                {status.over && <p className="wc-hint">{t('analysisBoard.thePositionIsFinished')}</p>}
-                {suggestions.length > 0 && (
-                  <ol className="wca-pv-list">
-                    {suggestions.map(({ lan, kind, score, san }) => (
-                      <li key={lan} className="wca-pv-item">
-                        <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
-                        <span className="wca-pv-score">{scoreLabel(score)}</span>
-                        <span className="wca-pv-moves">{san}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-              <section className="wca-card" aria-label={t('moveEvaluation')}>
-                <h3>{t('moveEvaluation')}</h3>
-                <MoveCard san={shownMoves.at(-1)} reviewed={reviewed} failed={analysis.failed} showDialogue={false} />
-              </section>
-              <section className="wca-card wca-voice" aria-label={t('analysisVoice')} aria-live="polite">
-                <h3>{t('analysisVoice')}</h3>
-                <p>{reviewed
-                  ? (reviewed.dialogue || t(MOVE_VOICE[reviewed.kind]))
-                  : t('analysisVoiceEmpty')}</p>
-              </section>
-            </>
+            <div className="wca-lines" aria-live="polite">
+              <h3>{t('analysisBoard.optionsForTheNextTurn')}</h3>
+              {!currentEval && !analysis.failed && <p className="wc-hint">{t('analysisBoard.calculatingTheThreeBestLines')}</p>}
+              {status.over && <p className="wc-hint">{t('analysisBoard.thePositionIsFinished')}</p>}
+              {suggestions.length > 0 && (
+                <ol className="wca-pv-list">
+                  {suggestions.map(({ lan, kind, score, san }) => (
+                    <li key={lan} className="wca-pv-item">
+                      <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
+                      <span className="wca-pv-score">{scoreLabel(score)}</span>
+                      <span className="wca-pv-moves">{san}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
           )}
 
           <div className="wca-fen-out">

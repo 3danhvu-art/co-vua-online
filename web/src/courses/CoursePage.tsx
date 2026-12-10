@@ -399,6 +399,7 @@ function LessonRunner({
 
   return (
     <ClassicMatch
+      controlsTitle={t('lessonTab')}
       title={lesson.eco ? `${t(lesson.title)} (${lesson.eco})` : t(lesson.title)}
       status={statusLabel}
       tone={state === 'done' ? 'over' : state === 'wrong' ? 'check' : replying ? 'waiting' : undefined}

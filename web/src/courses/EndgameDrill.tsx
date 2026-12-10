@@ -114,6 +114,7 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
 
   return (
     <ClassicMatch
+      controlsTitle={t('lessonTab')}
       title={t('endgameDrill.practice0', t(drill.title))}
       status={statusLabel}
       tone={wonDrill ? 'over' : lostDrill ? 'check' : botTurn ? 'waiting' : undefined}

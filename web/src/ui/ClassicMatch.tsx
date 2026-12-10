@@ -2,12 +2,12 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { ReactNode } from 'react';
 import type { MoveKind } from '../analysis/judge';
 import MoveList from '../MoveList';
-import { Panel } from './components';
+import BoardSidebar, { type BoardSidebarTab } from './BoardSidebar';
 import './classic-match.css';
 
 export default function ClassicMatch({
-  title, status, statusIcon, tone, moves, moveKinds, board, evaluation, opponent, player, controls, headerAction, belowBoard,
-  alignBoard = false, controlsTitle,
+  title, status, statusIcon, tone, moves, moveKinds, board, evaluation, opponent, player,
+  controls, headerAction, controlsTitle, extraTabs = [], defaultTab,
 }: {
   title: string;
   status: string;
@@ -22,36 +22,41 @@ export default function ClassicMatch({
   player?: ReactNode;
   controls: ReactNode;
   headerAction?: ReactNode;
-  belowBoard?: ReactNode;
-  alignBoard?: boolean;
   controlsTitle?: string;
+  extraTabs?: readonly BoardSidebarTab[];
+  defaultTab?: string;
 }) {
   const { t } = useLocale();
   return (
-    <section className="wcc-match" data-align-board={alignBoard || undefined}>
+    <section className="wcc-match">
       <header className="wcc-heading">
         <h1>{title}</h1>
         <p className="wcc-status" data-tone={tone} role="status">{statusIcon}{status}</p>
         {headerAction}
       </header>
-      <div className="wcc-main">
-        {opponent}
-        <div className="wcc-board" data-evaluation={evaluation !== undefined || undefined}>
-          {evaluation}
-          {board}
-        </div>
-        {player}
-        {belowBoard}
+      {opponent && <div className="wcc-opponent-slot">{opponent}</div>}
+      <div className="wcc-board" data-evaluation={evaluation !== undefined || undefined}>
+        {evaluation}
+        {board}
       </div>
-      <aside className="wcc-side">
-        <Panel title={controlsTitle ?? (tone === 'over' ? t('afterTheGame') : t('duringTheGame'))} className="wcc-controls">
-          {controls}
-        </Panel>
-        <details className="wc-panel wcc-moves" open>
-          <summary className="wc-panel-title">{t('moveList')} <small>{t('movesCount', moves.length)}</small></summary>
-          <MoveList moves={moves} kinds={moveKinds} />
-        </details>
-      </aside>
+      {player && <div className="wcc-player-slot">{player}</div>}
+      <BoardSidebar className="wcc-side" defaultTab={defaultTab} tabs={[
+        {
+          id: 'controls',
+          label: controlsTitle ?? (tone === 'over' ? t('afterTheGame') : t('duringTheGame')),
+          className: 'wcc-controls',
+          content: controls,
+        },
+        ...extraTabs,
+        {
+          id: 'moves',
+          label: t('moveList'),
+          shortLabel: t('movesTab'),
+          meta: t('movesCount', moves.length),
+          className: 'wcc-moves',
+          content: <MoveList moves={moves} kinds={moveKinds} />,
+        },
+      ]} />
     </section>
   );
 }

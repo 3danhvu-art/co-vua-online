@@ -420,7 +420,6 @@ export default function PuzzleGame({
 
   return (
     <ClassicMatch
-      alignBoard
       controlsTitle={t('puzzleGame.tacticsTraining')}
       title={
         mode === 'streak'

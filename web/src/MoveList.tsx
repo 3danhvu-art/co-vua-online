@@ -10,7 +10,16 @@ export default function MoveList({ moves, kinds }: {
   const { t } = useLocale();
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+    const movesList = list.current;
+    if (!movesList) return;
+    const panel = movesList.closest<HTMLElement>('[role="tabpanel"]');
+    if (!panel) return;
+    const showLatest = () => { panel.scrollTop = panel.scrollHeight; };
+    showLatest();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(showLatest);
+    observer.observe(movesList);
+    return () => observer.disconnect();
   }, [moves.length]);
 
   if (!moves.length) return <p className="wcc-empty">{t('noMovesYet')}</p>;

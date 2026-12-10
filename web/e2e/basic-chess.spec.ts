@@ -248,4 +248,50 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.getByRole('heading', { name: 'Khóa học Cờ Vua Cơ Bản' })).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('Sidebar bám theo khung bàn cờ và HLV được mở sẵn ở /coach', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/coach');
+    await expect(page.getByRole('heading', { name: 'Đấu cùng HLV' })).toBeVisible();
+    const options = await page.locator('.wcc-setup-options').boundingBox();
+    const preview = await page.locator('.wcc-setup-preview').boundingBox();
+    expect(options).not.toBeNull();
+    expect(preview).not.toBeNull();
+    expect(Math.abs(options!.y - preview!.y)).toBeLessThan(2);
+    expect(Math.abs(options!.height - preview!.height)).toBeLessThan(2);
+    await expect(page.getByRole('button', { name: 'Cờ nhanh · 10+0' })).toBeInViewport();
+
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    const sidebar = page.locator('.wcc-side');
+    const board = page.locator('.wcc-match > .wcc-board');
+    const coach = sidebar.getByRole('tab', { name: 'Huấn luyện viên' });
+    const moves = sidebar.getByRole('tab', { name: 'Các nước đã đi' });
+    await expect(coach).toHaveAttribute('aria-selected', 'true');
+    await expect(sidebar.getByRole('combobox', { name: 'Chế độ HLV' })).toBeVisible();
+
+    const expectAligned = async () => {
+      await expect.poll(async () => {
+        const [frame, panel] = await Promise.all([board.boundingBox(), sidebar.boundingBox()]);
+        if (!frame || !panel) return false;
+        return panel.x > frame.x && Math.abs(frame.y - panel.y) < 2 && Math.abs(frame.height - panel.height) < 2;
+      }).toBe(true);
+    };
+
+    await expectAligned();
+    await coach.press('ArrowRight');
+    await expect(moves).toBeFocused();
+    await expect(moves).toHaveAttribute('aria-selected', 'true');
+    await expectAligned();
+
+    // A wrapped lesson title previously moved the board down, leaving the sidebar behind.
+    await page.goto('/courses');
+    await page.getByRole('button', { name: /Nhập thành cánh Vua/i }).click();
+    await expectAligned();
+    await expect(sidebar.getByRole('tab', { name: 'Bài học' })).toHaveAttribute('aria-selected', 'true');
+    await expect(sidebar.getByRole('button', { name: 'Gợi ý' })).toBeVisible();
+    await page.setViewportSize({ width: 360, height: 740 });
+    const [mobileBoard, mobileSidebar] = await Promise.all([board.boundingBox(), sidebar.boundingBox()]);
+    expect(mobileSidebar!.y).toBeGreaterThanOrEqual(mobileBoard!.y + mobileBoard!.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
 });
