@@ -5,6 +5,8 @@ type Args = {
   p_id: string; p_white: string; p_black: string;
   p_moves: string[]; p_winner: 'w' | 'b' | null; p_reason: string;
   p_rated: boolean; p_integrity_reason: 'repeated_pair' | 'forfeit_streak' | null;
+  p_engine_status: 'pending' | 'reviewed' | 'insufficient' | 'failed' | 'not_configured';
+  p_engine_positions: number; p_engine_match_rate: number; p_engine_avg_cp_loss: number; p_engine_suspicious: boolean;
 };
 type Row = { white_before: number; white_after: number; black_before: number; black_after: number };
 
@@ -13,11 +15,11 @@ export type RecordGame = (args: Args) => Promise<Row>;
 const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000, 16_000];
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** Lưu ván và tính điểm; thử lại khi lỗi (hàm trong database không cộng điểm hai lần). */
 export function createGameRecorder(record: RecordGame, wait = sleep) {
   return async (game: GameSnapshot): Promise<RatingChanges | null> => {
     const { result } = game;
     if (!result || result.reason === 'aborted') return null;
+    const review = game.engineReview;
     const args: Args = {
       p_id: game.id,
       p_white: game.white.userId,
@@ -27,6 +29,11 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
       p_reason: result.reason,
       p_rated: game.rated !== false,
       p_integrity_reason: game.integrityReason ?? null,
+      p_engine_status: review?.status ?? 'not_configured',
+      p_engine_positions: review?.positions ?? 0,
+      p_engine_match_rate: review?.topMoveMatchRate ?? 0,
+      p_engine_avg_cp_loss: Number.isFinite(review?.avgCpLoss) ? (review?.avgCpLoss ?? 0) : -1,
+      p_engine_suspicious: review?.suspicious ?? false,
     };
     for (let attempt = 0; ; attempt++) {
       try {
