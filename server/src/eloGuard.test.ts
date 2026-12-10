@@ -20,6 +20,14 @@ describe('EloGuard', () => {
     expect(guard.markPair('u1', 'u2', 2_000)).toEqual({ rated: false, reason: 'repeated_pair' });
   });
 
+  it('evaluate dùng đúng số trận đã ghép, không cộng đôi', () => {
+    const guard = new EloGuard();
+    guard.markPair('u1', 'u2', 0);
+    guard.markPair('u1', 'u2', 1_000);
+    guard.markPair('u1', 'u2', 2_000);
+    expect(guard.evaluate(game({ winner: 'w', reason: 'resign' }), 2_000)).toEqual({ rated: false, reason: 'repeated_pair' });
+  });
+
   it('không tính Elo khi cùng người bỏ cuộc 3 lần trong 10 phút', () => {
     const guard = new EloGuard();
     expect(guard.evaluate(game({ winner: 'w', reason: 'resign' }), 0).rated).toBe(true);
