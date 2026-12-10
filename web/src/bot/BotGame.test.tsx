@@ -117,6 +117,21 @@ describe('BotGame', () => {
     expect(timers[0].textContent).toBe('1:00');
     expect(timers[1].textContent).toBe('1:00');
   });
+
+  it('màn Setup hiển thị đủ 4 mức siêu cấp (2500–3600) và bắt đầu được ván Tối thượng · 3600', () => {
+    const { create } = fakeEngine();
+    open(create);
+    expect(screen.getByRole('button', { name: 'Kiện tướng · 2500' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Đại kiện tướng · 2800' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Siêu máy tính · 3200' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tối thượng · 3600' })).toBeTruthy();
+
+    click('Tối thượng · 3600');
+    expect(screen.getByText(/Chế độ Engine toàn lực/i)).toBeTruthy();
+    click('Bắt đầu');
+
+    expect(screen.getByText(/Tối thượng \(3600 Elo\)/)).toBeTruthy();
+  });
 });
 
 describe('đánh giá khi chơi với máy', () => {

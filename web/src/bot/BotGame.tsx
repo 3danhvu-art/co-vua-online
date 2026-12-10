@@ -82,6 +82,12 @@ export default function BotGame({
   );
 }
 
+const ELO_GROUPS: readonly { title: string; keys: readonly Level[] }[] = [
+  { title: 'Nhập môn & Phong trào', keys: ['elo400', 'elo600', 'elo800', 'elo1000'] },
+  { title: 'Câu lạc bộ & Kiện tướng', keys: ['elo1200', 'elo1500', 'elo1800', 'elo2200'] },
+  { title: 'Siêu Kiện tướng & Engine', keys: ['elo2500', 'elo2800', 'elo3200', 'elo3600'] },
+];
+
 function Setup({
   random,
   initialFen,
@@ -127,12 +133,24 @@ function Setup({
         }}>
           <fieldset>
             <legend>Mức độ (Elo)</legend>
-            <div className="wcc-options">
-              {(Object.keys(LEVELS) as Level[]).map((key) =>
-                option(key, level, `${LEVELS[key].label} · ${LEVELS[key].elo}`, setLevel),
-              )}
+            <div className="wcc-elo-groups">
+              {ELO_GROUPS.map((group) => (
+                <div className="wcc-elo-group" key={group.title}>
+                  <span className="wcc-elo-group-title">{group.title}</span>
+                  <div className="wcc-options">
+                    {group.keys.map((key) =>
+                      option(key, level, `${LEVELS[key].label} · ${LEVELS[key].elo}`, setLevel),
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
             <p className="wc-hint">{currentLevel.label} ({currentLevel.elo} Elo): {currentLevel.tagline}</p>
+            {(level === 'elo3200' || level === 'elo3600') && (
+              <p className="wcc-full-engine-note">
+                Chế độ Engine toàn lực: Stockfish sẽ tính sâu tối đa trong giới hạn an toàn của trình duyệt.
+              </p>
+            )}
           </fieldset>
           <fieldset>
             <legend>Màu quân</legend>
@@ -301,7 +319,8 @@ function Playing({
       engine.current ??= createEngine();
       return engine.current.bestMove(uciMoves, settings, fen, random, goOverride);
     };
-    const pause = new Promise((done) => setTimeout(done, thinkMs));
+    const effectiveThinkMs = thinkMs === MIN_THINK_MS ? (settings.thinkMs ?? thinkMs) : thinkMs;
+    const pause = new Promise((done) => setTimeout(done, effectiveThinkMs));
     Promise.all([think(), pause]).then(
       ([move]) => {
         if (!current) return;

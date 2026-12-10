@@ -35,15 +35,33 @@ describe('createEngine', () => {
     expect(await answer).toEqual({ from: 'e7', to: 'e5', promotion: undefined });
   });
 
-  it('bật UCI_LimitStrength và UCI_Elo cho mức 1500+', async () => {
+  it('bật UCI_LimitStrength và UCI_Elo cho mức 1500/2800 và tắt ở mức 3600 toàn lực', async () => {
     const { worker, sent } = fakeWorker();
-    const answer = createEngine(worker).bestMove([], LEVELS.elo1500);
+    const engine = createEngine(worker);
+    const answer1500 = engine.bestMove([], LEVELS.elo1500);
     worker.say('uciok');
     await tick();
     expect(sent).toContain('setoption name UCI_LimitStrength value true');
     expect(sent).toContain('setoption name UCI_Elo value 1500');
     worker.say('bestmove d2d4');
-    expect(await answer).toEqual({ from: 'd2', to: 'd4', promotion: undefined });
+    expect(await answer1500).toEqual({ from: 'd2', to: 'd4', promotion: undefined });
+
+    sent.length = 0;
+    const answer2800 = engine.bestMove([], LEVELS.elo2800);
+    await tick();
+    expect(sent).toContain('setoption name UCI_LimitStrength value true');
+    expect(sent).toContain('setoption name UCI_Elo value 2800');
+    worker.say('bestmove c2c4');
+    expect(await answer2800).toEqual({ from: 'c2', to: 'c4', promotion: undefined });
+
+    sent.length = 0;
+    const answer3600 = engine.bestMove([], LEVELS.elo3600);
+    await tick();
+    expect(sent).toContain('setoption name UCI_LimitStrength value false');
+    expect(sent.some((line) => line.startsWith('setoption name UCI_Elo'))).toBe(false);
+    expect(sent).toContain('go movetime 2200');
+    worker.say('bestmove e2e4');
+    expect(await answer3600).toEqual({ from: 'e2', to: 'e4', promotion: undefined });
   });
 
   it('mức Elo thấp chọn nước phụ hợp lý theo MultiPV và trọng số', async () => {

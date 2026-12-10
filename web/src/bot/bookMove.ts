@@ -6,7 +6,7 @@ import type { EngineMove, LevelSettings } from './engine';
  * Tìm một nước đi hợp lệ có trong sách khai cuộc `book` cho thế cờ hiện tại.
  * Chỉ áp dụng khi:
  * - Bot có Elo >= 1000 (các mức dưới 1000 tự đánh theo depth thấp để giữ sai số tự nhiên)
- * - Ván đang ở 6 nửa nước đầu tiên (moves.length < 6)
+ * - Ván đang ở trong số nửa nước sách khai cuộc của mức (`level.bookPlies`, mặc định 6)
  * - Đang xuất phát từ bàn cờ tiêu chuẩn (không dùng FEN tùy chỉnh)
  */
 export function pickBookMove(
@@ -15,7 +15,8 @@ export function pickBookMove(
   level: LevelSettings,
   random: () => number = Math.random,
 ): EngineMove | null {
-  if (!book || book.size === 0 || level.elo < 1000 || moves.length >= 6) return null;
+  const maxBookPlies = level.bookPlies ?? 6;
+  if (!book || book.size === 0 || level.elo < 1000 || moves.length >= maxBookPlies) return null;
 
   const chess = new Chess();
   for (const san of moves) chess.move(san);

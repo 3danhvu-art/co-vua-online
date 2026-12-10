@@ -77,9 +77,9 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.locator('.wca-pv-item').first()).toBeVisible({ timeout: 15_000 });
   });
 
-  test('6. Mobile 360x740: không tràn ngang trên /puzzles, /courses, /analysis và /editor', async ({ page }) => {
+  test('6. Mobile 360x740: không tràn ngang trên /bot, /puzzles, /courses, /analysis và /editor', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    for (const path of ['/puzzles', '/courses', '/analysis', '/editor']) {
+    for (const path of ['/bot', '/puzzles', '/courses', '/analysis', '/editor']) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 2,
@@ -97,5 +97,17 @@ test.describe('Basic Chess End-to-End Suite', () => {
 
     await expect(page).toHaveURL(/\/analysis\?fen=/);
     await expect(page.locator('.wca-fen-out code')).toHaveText('4k3/8/8/8/8/8/8/4K3 w - - 0 1');
+  });
+
+  test('8. /bot: chọn mức Tối thượng · 3600 và nhận nước đáp trả từ Stockfish toàn lực', async ({ page }) => {
+    await page.goto('/bot');
+    await page.getByRole('button', { name: /Tối thượng · 3600/i }).click();
+    await expect(page.getByText(/Chế độ Engine toàn lực/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
   });
 });

@@ -8,7 +8,11 @@ export type Level =
   | 'elo1200'
   | 'elo1500'
   | 'elo1800'
-  | 'elo2200';
+  | 'elo2200'
+  | 'elo2500'
+  | 'elo2800'
+  | 'elo3200'
+  | 'elo3600';
 
 export type LevelSettings = {
   label: string;
@@ -23,6 +27,10 @@ export type LevelSettings = {
   maxCpLoss: number;
   /** Trọng số xác suất chọn PV1, PV2, PV3, PV4. */
   pvWeights: readonly number[];
+  /** Số nửa nước tối đa sử dụng sách khai cuộc (mặc định 6 cho Elo >= 1000). */
+  bookPlies?: number;
+  /** Độ trễ tối thiểu khi hiển thị nước máy đi (ms). */
+  thinkMs?: number;
 };
 
 export const LEVELS: Record<Level, LevelSettings> = {
@@ -108,13 +116,67 @@ export const LEVELS: Record<Level, LevelSettings> = {
   elo2200: {
     label: 'Đại kiện tướng',
     elo: 2200,
-    tagline: 'Sức mạnh tối đa của Stockfish trên trình duyệt',
+    tagline: 'Sức mạnh tối đa của Stockfish ở nhịp độ chuẩn',
     skill: 20,
     limitStrength: false,
     go: 'go movetime 1000',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
+  },
+  elo2500: {
+    label: 'Kiện tướng',
+    elo: 2500,
+    tagline: 'Chuẩn Kiện tướng FIDE, tính toán sắc bén và ít sót chiến thuật',
+    skill: 20,
+    limitStrength: true,
+    uciElo: 2500,
+    go: 'go movetime 900',
+    multipv: 1,
+    maxCpLoss: 0,
+    pvWeights: [1],
+    thinkMs: 320,
+    bookPlies: 8,
+  },
+  elo2800: {
+    label: 'Đại kiện tướng',
+    elo: 2800,
+    tagline: 'Cấp độ Siêu Đại kiện tướng, phòng thủ chặt và ép thế sâu',
+    skill: 20,
+    limitStrength: true,
+    uciElo: 2800,
+    go: 'go movetime 1200',
+    multipv: 1,
+    maxCpLoss: 0,
+    pvWeights: [1],
+    thinkMs: 280,
+    bookPlies: 10,
+  },
+  elo3200: {
+    label: 'Siêu máy tính',
+    elo: 3200,
+    tagline: 'Chế độ Engine toàn lực, độ chính xác cực cao ở mọi giai đoạn',
+    skill: 20,
+    limitStrength: false,
+    go: 'go movetime 1500',
+    multipv: 1,
+    maxCpLoss: 0,
+    pvWeights: [1],
+    thinkMs: 240,
+    bookPlies: 10,
+  },
+  elo3600: {
+    label: 'Tối thượng',
+    elo: 3600,
+    tagline: 'Ngưỡng tối đa trên trình duyệt — Stockfish toàn lực sâu nhất',
+    skill: 20,
+    limitStrength: false,
+    go: 'go movetime 2200',
+    multipv: 1,
+    maxCpLoss: 0,
+    pvWeights: [1],
+    thinkMs: 200,
+    bookPlies: 12,
   },
 };
 
@@ -225,8 +287,8 @@ export function createEngine(worker: UciWorker): Engine {
         });
 
         worker.postMessage(`setoption name UCI_LimitStrength value ${level.limitStrength}`);
-        if (level.limitStrength && level.uciElo) {
-          worker.postMessage(`setoption name UCI_Elo value ${level.uciElo}`);
+        if (level.limitStrength) {
+          worker.postMessage(`setoption name UCI_Elo value ${Math.min(level.uciElo ?? level.elo, 2850)}`);
         }
         worker.postMessage(`setoption name Skill Level value ${level.skill}`);
         worker.postMessage(`setoption name MultiPV value ${level.multipv}`);

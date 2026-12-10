@@ -95,7 +95,13 @@
 .wcc-setup fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .wcc-setup legend { font-weight: 700; margin-bottom: 6px; }
 .wcc-options { display: flex; flex-wrap: wrap; gap: 8px; }
-.wcc-options .wc-btn { flex: 1; justify-content: center; padding-inline: 8px; }
+.wcc-options .wc-btn { flex: 1; justify-content: center; padding-inline: 8px; white-space: normal; text-align: center; line-height: 1.25; }
+.wcc-elo-groups { display: grid; gap: 10px; }
+.wcc-elo-group { display: grid; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--edge); }
+.wcc-elo-group:first-child { padding-top: 0; border-top: 0; }
+.wcc-elo-group-title { font-size: 13px; font-weight: 700; color: var(--text-2); }
+.wcc-elo-group .wcc-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wcc-full-engine-note { margin: 4px 0 0; font-size: 13px; color: var(--text-2); }
 .wcc-setup .wc-btn.big { justify-content: center; }
 .wcc-setup-preview { min-width: 0; margin: 0; }
 .wcc-setup-preview figcaption {
@@ -122,4 +128,5 @@
   .wcc-match, .wcc-main, .wcc-side { gap: 12px; }
   .wcc-board { --eval-lane: 34px; }
   .wc .wcc-controls, .wc .wcc-moves { padding: 12px; }
+  .wcc-options .wc-btn { font-size: 13px; padding: 8px 6px; gap: 6px; }
 }

@@ -3,8 +3,14 @@ import { Chess } from 'chess.js';
 import { type Book, bookKey } from '../analysis/openings';
 import { pickBookMove } from './bookMove';
 import { LEVELS, type Level } from './engine';
+import { loadBotMatch, saveBotMatch } from './storage';
 
-describe('8-tier Bot Elo calibration invariants', () => {
+const movetimeOf = (go: string) => {
+  const m = /^go movetime (\d+)$/.exec(go);
+  return m ? Number(m[1]) : 0;
+};
+
+describe('12-tier Bot Elo calibration invariants', () => {
   const orderedKeys: Level[] = [
     'elo400',
     'elo600',
@@ -14,18 +20,26 @@ describe('8-tier Bot Elo calibration invariants', () => {
     'elo1500',
     'elo1800',
     'elo2200',
+    'elo2500',
+    'elo2800',
+    'elo3200',
+    'elo3600',
   ];
 
-  it('8 mức Elo có chỉ số Elo và Skill Level tăng dần đơn điệu', () => {
+  it('có đủ 12 mức Elo từ 400 đến 3600 với chỉ số Elo tăng dần nghiêm ngặt', () => {
+    expect(Object.keys(LEVELS)).toEqual(orderedKeys);
     for (let i = 1; i < orderedKeys.length; i++) {
       const prev = LEVELS[orderedKeys[i - 1]];
       const curr = LEVELS[orderedKeys[i]];
       expect(curr.elo).toBeGreaterThan(prev.elo);
-      expect(curr.skill).toBeGreaterThan(prev.skill);
+      expect(curr.skill).toBeGreaterThanOrEqual(prev.skill);
+    }
+    for (let i = 1; i <= 7; i++) {
+      expect(LEVELS[orderedKeys[i]].skill).toBeGreaterThan(LEVELS[orderedKeys[i - 1]].skill);
     }
   });
 
-  it('các mức < 1350 dùng MultiPV + giới hạn sai số cpLoss; mức 1500/1800 bật UCI_LimitStrength', () => {
+  it('phân tách đúng chiến lược MultiPV, UCI_LimitStrength và Engine toàn lực cho 12 mức', () => {
     for (const key of ['elo400', 'elo600', 'elo800', 'elo1000', 'elo1200'] as Level[]) {
       const cfg = LEVELS[key];
       expect(cfg.limitStrength).toBe(false);
@@ -35,12 +49,36 @@ describe('8-tier Bot Elo calibration invariants', () => {
       expect(weightSum).toBeCloseTo(1, 5);
     }
 
-    expect(LEVELS.elo1500.limitStrength).toBe(true);
-    expect(LEVELS.elo1500.uciElo).toBe(1500);
-    expect(LEVELS.elo1800.limitStrength).toBe(true);
-    expect(LEVELS.elo1800.uciElo).toBe(1800);
-    expect(LEVELS.elo2200.limitStrength).toBe(false);
-    expect(LEVELS.elo2200.skill).toBe(20);
+    for (const [key, elo] of [
+      ['elo1500', 1500],
+      ['elo1800', 1800],
+      ['elo2500', 2500],
+      ['elo2800', 2800],
+    ] as const) {
+      expect(LEVELS[key].limitStrength).toBe(true);
+      expect(LEVELS[key].uciElo).toBe(elo);
+    }
+
+    for (const key of ['elo2200', 'elo3200', 'elo3600'] as const) {
+      expect(LEVELS[key].limitStrength).toBe(false);
+      expect(LEVELS[key].skill).toBe(20);
+    }
+    expect(movetimeOf(LEVELS.elo3600.go)).toBeGreaterThan(movetimeOf(LEVELS.elo3200.go));
+    expect(movetimeOf(LEVELS.elo3200.go)).toBeGreaterThan(movetimeOf(LEVELS.elo2800.go));
+    expect(movetimeOf(LEVELS.elo2800.go)).toBeGreaterThan(movetimeOf(LEVELS.elo2500.go));
+  });
+
+  it('loadBotMatch khôi phục được cả 4 mức siêu cấp mới (2500..3600)', () => {
+    const map = new Map<string, string>();
+    const store = {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+      removeItem: (k: string) => void map.delete(k),
+    };
+    for (const level of ['elo2500', 'elo2800', 'elo3200', 'elo3600'] as const) {
+      saveBotMatch(store, { level, you: 'w', moves: ['e4'] });
+      expect(loadBotMatch(store)).toMatchObject({ level, you: 'w', moves: ['e4'] });
+    }
   });
 });
 
