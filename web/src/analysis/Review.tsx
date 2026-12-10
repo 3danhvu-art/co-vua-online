@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
 import type { Engine } from '../bot/engine';
+import GameIcon from '../ui/GameIcon';
 import { Panel } from '../ui/components';
 import { KINDS } from './judge';
 import MoveCard from './MoveCard';
@@ -116,17 +117,18 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
               moves={shown}
               orientation={orientation}
               enabled={false}
+              showCheckmate
               onMove={() => {}}
               arrows={arrow ? [{ startSquare: arrow.slice(0, 2), endSquare: arrow.slice(2, 4), color: '#4c9f50' }] : []}
               lastMoveKind={playing ? undefined : current?.kind}
             />
           </div>
           <div className="wcr-nav" aria-label={t('moveNavigation')}>
-            <button className="wc-btn icon" aria-label={t('firstPosition')} disabled={step === 0} onClick={() => go(0)}><i className="wcr-step-glyph prev edge" /></button>
-            <button className="wc-btn icon" aria-label={t('previousMove')} disabled={step === 0} onClick={() => go(step - 1)}><i className="wcr-step-glyph prev" /></button>
+            <button className="wc-btn icon" aria-label={t('firstPosition')} disabled={step === 0} onClick={() => go(0)}><span className="wcr-step-back"><GameIcon name="end" /></span></button>
+            <button className="wc-btn icon" aria-label={t('previousMove')} disabled={step === 0} onClick={() => go(step - 1)}><span className="wcr-step-back"><GameIcon name="next" /></span></button>
             <span role="status">{last}</span>
-            <button className="wc-btn icon" aria-label={t('nextMove')} disabled={step === moves.length} onClick={() => go(step + 1)}><i className="wcr-step-glyph" /></button>
-            <button className="wc-btn icon" aria-label={t('finalPosition')} disabled={step === moves.length} onClick={() => go(moves.length)}><i className="wcr-step-glyph edge" /></button>
+            <button className="wc-btn icon" aria-label={t('nextMove')} disabled={step === moves.length} onClick={() => go(step + 1)}><GameIcon name="next" /></button>
+            <button className="wc-btn icon" aria-label={t('finalPosition')} disabled={step === moves.length} onClick={() => go(moves.length)}><GameIcon name="end" /></button>
           </div>
         </div>
         <div className="wcr-insight">

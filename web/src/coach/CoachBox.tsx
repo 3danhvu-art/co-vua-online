@@ -1,4 +1,4 @@
-import { Icon } from '../ui/components';
+import GameIcon from '../ui/GameIcon';
 import type { CoachAdvice } from './coach';
 import type { ThreatAlert } from './radar';
 import './coach.css';
@@ -70,7 +70,7 @@ export default function CoachBox({
       <div className="wccoach-actions">
         {advice?.canRetry && canUndo && (
           <button type="button" className="wc-btn primary" onClick={onRetryMove}>
-            <Icon name="undo" />Thử nước khác
+            <GameIcon name="retry" />Thử nước khác
           </button>
         )}
         {canHint && (

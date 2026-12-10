@@ -61,7 +61,7 @@
 .wcc-moves .moves { max-height: min(300px, 34vh); padding: 4px 4px 4px 36px; }
 .wcc-moves .moves li { padding: 2px 0; }
 .wcc-moves .moves li > span { min-width: 0; width: 50%; padding: 3px 6px; }
-.wcc-moves .moves li > span:has(.wcr-icon) { display: inline-flex; align-items: center; gap: 6px; }
+.wcc-moves .moves li > span:has(.wc-game-icon) { display: inline-flex; align-items: center; gap: 6px; }
 .wcc-moves .moves [aria-current='step'] { color: var(--text); background: var(--page-2); font-weight: 700; }
 .wcc-empty { margin: 0; color: var(--text-2); }
 

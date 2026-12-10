@@ -4,6 +4,7 @@ import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { needsPromotion, playMove, type Promotion, replay, targetsFrom } from 'shared';
 import { KINDS, type MoveKind } from './analysis/judge';
 import MoveIcon from './analysis/MoveIcon';
+import GameIcon from './ui/GameIcon';
 import PromotionPicker from './PromotionPicker';
 import { coloredPiece, type PieceCode, pieceSrc } from './ui/game-data';
 import { playSfx } from './audio/soundManager';
@@ -33,9 +34,11 @@ type Props = {
   arrows?: { startSquare: string; endSquare: string; color: string }[];
   /** Dấu đánh giá trên ô đích của nước vừa đi. */
   lastMoveKind?: MoveKind;
+  /** Dấu chiếu hết trên nước kết thúc trong màn phân tích. */
+  showCheckmate?: boolean;
 };
 
-export default function GameBoard({ moves, fen, orientation, enabled, onMove, arrows, lastMoveKind }: Props) {
+export default function GameBoard({ moves, fen, orientation, enabled, onMove, arrows, lastMoveKind, showCheckmate }: Props) {
   const { t } = useLocale();
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
@@ -74,6 +77,7 @@ export default function GameBoard({ moves, fen, orientation, enabled, onMove, ar
 
   const chess = replay(moves, fen);
   const lastMove = chess.history({ verbose: true }).at(-1);
+  const markMate = showCheckmate && lastMove?.san.endsWith('#');
 
   return (
     <div className="board" role="group" aria-label={t('chessboard')}>
@@ -97,11 +101,15 @@ export default function GameBoard({ moves, fen, orientation, enabled, onMove, ar
                 style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}
               >
                 {children}
-                {lastMoveKind && square === lastMove?.to && (
+                {square === lastMove?.to && (markMate ? (
+                  <span className="move-mark" role="img" aria-label={t('checkmate')}>
+                    <GameIcon name="mate-red" />
+                  </span>
+                ) : lastMoveKind && (
                   <span className="move-mark" role="img" aria-label={t(KINDS[lastMoveKind].label)}>
                     <MoveIcon kind={lastMoveKind} />
                   </span>
-                )}
+                ))}
               </div>
             );
           },

@@ -6,10 +6,11 @@ import { Panel } from './components';
 import './classic-match.css';
 
 export default function ClassicMatch({
-  title, status, tone, moves, moveKinds, board, evaluation, opponent, player, controls,
+  title, status, statusIcon, tone, moves, moveKinds, board, evaluation, opponent, player, controls,
 }: {
   title: string;
   status: string;
+  statusIcon?: ReactNode;
   tone?: 'check' | 'waiting' | 'over';
   moves: readonly string[];
   moveKinds?: readonly (MoveKind | undefined)[];
@@ -26,7 +27,7 @@ export default function ClassicMatch({
       <div className="wcc-main">
         <header className="wcc-heading">
           <h1>{title}</h1>
-          <p className="wcc-status" data-tone={tone} role="status">{status}</p>
+          <p className="wcc-status" data-tone={tone} role="status">{statusIcon}{status}</p>
         </header>
         {opponent}
         <div className="wcc-board" data-evaluation={evaluation !== undefined || undefined}>

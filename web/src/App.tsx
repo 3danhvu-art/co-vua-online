@@ -20,6 +20,7 @@ import { syncLearningProgressOnLogin } from './lib/supabaseProgress';
 import LocalGame from './LocalGame';
 import { useOnline } from './online/useOnline';
 import PuzzleGame from './puzzles/PuzzleGame';
+import { IconStyleContext } from './ui/GameIcon';
 import { pieceSrc } from './ui/game-data';
 import { Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
@@ -169,21 +170,24 @@ export default function App({ client = supabase, online = useOnline }: Props) {
     );
   };
 
-  if (!session) return routes(null);
   return (
-    <SignedIn
-      key={session.user.id}
-      online={online}
-      serverUrl={serverUrl}
-      getToken={account.getToken}
-      profile={profile}
-      profileFailed={account.profileFailed}
-      onRetryProfile={account.retryProfile}
-      onRating={account.setRating}
-      {...chrome}
-      confirmResign={settings.confirmResign}
-    >
-      {routes}
-    </SignedIn>
+    <IconStyleContext.Provider value={settings.iconStyle}>
+      {session ? (
+        <SignedIn
+          key={session.user.id}
+          online={online}
+          serverUrl={serverUrl}
+          getToken={account.getToken}
+          profile={profile}
+          profileFailed={account.profileFailed}
+          onRetryProfile={account.retryProfile}
+          onRating={account.setRating}
+          {...chrome}
+          confirmResign={settings.confirmResign}
+        >
+          {routes}
+        </SignedIn>
+      ) : routes(null)}
+    </IconStyleContext.Provider>
   );
 }

@@ -223,6 +223,7 @@ export default function AnalysisBoard({
       moves={shownMoves}
       board={
         <GameBoard
+          showCheckmate
           fen={baseFen}
           moves={shownMoves}
           orientation={orientation}

@@ -1,6 +1,8 @@
 import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useState } from 'react';
+import IconStylePicker from './IconStylePicker';
+import type { IconStyle } from './GameIcon';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
 import { ABILITY, artIcon, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
@@ -399,7 +401,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
 /* ================= Settings ================= */
 
-export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean };
+export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean; iconStyle: IconStyle };
 
 export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo }: Chrome & {
   themeChoice: ThemeChoice;
@@ -437,6 +439,10 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
               </label>
             ))}
           </fieldset>
+        </Panel>
+
+        <Panel title={t('iconStyleTitle')}>
+          <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
         </Panel>
 
         <Panel title={t('motion')}>

@@ -1,11 +1,12 @@
 import { useLayoutEffect, useState } from 'react';
 import type { Settings } from '../ui/pages';
 
-export const DEFAULT_SETTINGS: Settings = { motion: 'system', shake: true, coords: true, confirmResign: true };
+export const DEFAULT_SETTINGS: Settings = { motion: 'system', shake: true, coords: true, confirmResign: true, iconStyle: 'pixel' };
 
 export function loadSettings(storage?: Storage): Settings {
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse((storage ?? localStorage).getItem('wc-settings') ?? '{}') };
+    const saved = JSON.parse((storage ?? localStorage).getItem('wc-settings') ?? '{}');
+    return { ...DEFAULT_SETTINGS, ...saved, iconStyle: saved?.iconStyle === 'default' ? 'default' : 'pixel' };
   } catch {
     return DEFAULT_SETTINGS;
   }

@@ -1,5 +1,6 @@
 import { useLocale } from '../i18n/LocaleProvider';
 import type { CSSProperties } from 'react';
+import GameIcon from '../ui/GameIcon';
 import { type Eval, scoreLabel, winChance } from './judge';
 import './analysis.css';
 
@@ -48,7 +49,7 @@ export function EngineError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="wcr-engine-error">
       <p role="alert">{t('analysisFailed')}</p>
-      <button className="wc-btn" onClick={onRetry}>{t('tryAgain')}</button>
+      <button className="wc-btn" onClick={onRetry}><GameIcon name="retry" />{t('tryAgain')}</button>
     </div>
   );
 }

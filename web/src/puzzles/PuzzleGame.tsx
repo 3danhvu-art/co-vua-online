@@ -15,7 +15,7 @@ import {
   touchProgressUpdatedAt,
 } from '../lib/supabaseProgress';
 import ClassicMatch from '../ui/ClassicMatch';
-import { Icon } from '../ui/components';
+import GameIcon from '../ui/GameIcon';
 import {
   type DifficultyTier,
   matchesTier,
@@ -82,6 +82,7 @@ export default function PuzzleGame({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [hadMistake, setHadMistake] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   const streakOrder = useMemo(
     () => [...puzzles].sort((a, b) => a.rating - b.rating),
@@ -154,6 +155,7 @@ export default function PuzzleGame({
     setFeedback(null);
     setHintLevel(0);
     setHadMistake(false);
+    setRevealed(false);
   }
 
   useEffect(() => {
@@ -318,6 +320,7 @@ export default function PuzzleGame({
       cur = next;
     }
     setMoves(cur);
+    setRevealed(true);
     setState('solved');
     setHadMistake(true);
     setFeedback(`Lời giải: ${puzzle.explanation}`);
@@ -341,7 +344,7 @@ export default function PuzzleGame({
   const statusLabel = streakOver
     ? `Kết thúc chuỗi: ${streakRun} bài`
     : state === 'solved'
-      ? 'Đã giải xong!'
+      ? (revealed ? 'Đã xem lời giải' : 'Đã giải xong!')
       : state === 'wrong'
         ? 'Chưa chính xác'
         : replying
@@ -358,6 +361,7 @@ export default function PuzzleGame({
             : 'Bài tập chiến thuật (Puzzle)'
       }
       status={statusLabel}
+      statusIcon={state === 'solved' && !revealed && <GameIcon name="correct" />}
       tone={state === 'solved' ? 'over' : state === 'wrong' ? 'check' : replying ? 'waiting' : undefined}
       moves={moves}
       board={
@@ -492,7 +496,7 @@ export default function PuzzleGame({
               <>
                 {state === 'wrong' && (
                   <button type="button" className="wc-btn primary" onClick={retryMove}>
-                    <Icon name="undo" />Thử lại
+                    <GameIcon name="retry" />Thử lại
                   </button>
                 )}
                 {state === 'playing' && !replying && (

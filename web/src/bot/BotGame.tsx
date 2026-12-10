@@ -26,6 +26,7 @@ import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
+import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { Icon, Panel } from '../ui/components';
 import { pickBookMove } from './bookMove';
 import { type Engine, LEVELS, type Level, loadStockfish } from './engine';
@@ -439,10 +440,11 @@ function Playing({
     onChange(nextMoves, nextClock);
   }
 
+  const result = status.over ? status : timeoutOutcome;
   const renderPlayerBar = (color: Color) => {
-    if (!displayClock) return undefined;
+    if (!displayClock && !result) return undefined;
     const isYou = color === you;
-    const ms = color === 'w' ? displayClock.whiteMs : displayClock.blackMs;
+    const ms = (color === 'w' ? displayClock?.whiteMs : displayClock?.blackMs) ?? 0;
     const active = !isOver && activeTurn === color;
     const low = ms > 0 && ms <= 15_000;
     const label = isYou ? t('you') : `${LEVELS[level].label} (${LEVELS[level].elo})`;
@@ -451,14 +453,15 @@ function Playing({
         <span>
           <img className="px" src={`/art/pieces/${color}k.png`} alt="" width={32} height={32} />
           <b>{label}</b>
+          <PlayerResultIcons color={color} result={result} />
         </span>
-        <strong
+        {displayClock && <strong
           role="timer"
           aria-label={t('clock0', isYou ? 'của bạn' : 'máy')}
           className={low ? 'wcc-clock-low' : undefined}
         >
           {formatClockMs(ms)}
-        </strong>
+        </strong>}
       </div>
     );
   };

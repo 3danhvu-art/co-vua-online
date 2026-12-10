@@ -48,6 +48,9 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await page.locator('[data-square="h6"]').click();
     await page.locator('[data-square="g7"]').click();
     await expect(page.getByText('Đã giải xong!')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Đã giải xong!' }).locator('[data-icon="correct"] img'))
+      .toHaveAttribute('src', '/art/icons/pixel/correct.png');
+
 
     // Sang tab Chuỗi bất bại và thử đi sai
     await page.getByRole('tab', { name: /Chuỗi bất bại/i }).click();
@@ -151,5 +154,44 @@ test.describe('Basic Chess End-to-End Suite', () => {
     expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/ui-click.wav'))).toBe(true);
     expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/game-start.wav'))).toBe(true);
     expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/move.wav'))).toBe(true);
+  });
+
+  test('/settings: so sánh đủ biểu tượng, nhớ kiểu đã chọn và dùng trong Xem lại', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/settings');
+    const pixel = page.getByRole('radio', { name: 'Pixel', exact: true });
+    const defaultStyle = page.getByRole('radio', { name: 'Default', exact: true });
+    await expect(pixel).toBeChecked();
+    await page.getByText('So sánh đủ 24 biểu tượng').click();
+
+    const images = page.getByRole('table').locator('img');
+    await expect(images).toHaveCount(48);
+    await expect.poll(() => images.evaluateAll((elements) =>
+      elements.every((element) => (element as HTMLImageElement).naturalWidth > 0)
+    )).toBe(true);
+
+    for (const name of ['Sáng', 'Tối']) {
+      await page.locator('.wcp-themes').getByText(name, { exact: true }).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+
+    await defaultStyle.check();
+    await page.reload();
+    await expect(defaultStyle).toBeChecked();
+    await page.evaluate(() => localStorage.setItem('co-vua:van-chung-may', JSON.stringify(['f3', 'e5', 'g4', 'Qh4#'])));
+    await page.goto('/local');
+    await page.getByRole('button', { name: 'Phân tích ván' }).click();
+    await expect(page.locator('[data-icon="brilliant"] img')).toHaveAttribute('src', '/art/icons/default/brilliant.png');
+    await page.getByRole('button', { name: 'Xem lại', exact: true }).click();
+    const end = page.getByRole('button', { name: 'Đến cuối' });
+    await expect(end.locator('img')).toHaveAttribute('src', '/art/icons/default/end.png');
+    await end.click();
+    await expect(page.getByRole('img', { name: 'Chiếu hết!' }).locator('img'))
+      .toHaveAttribute('src', '/art/icons/default/mate-red.png');
+
+    await page.goto('/settings');
+    await pixel.check();
+    await page.reload();
+    await expect(pixel).toBeChecked();
   });
 });

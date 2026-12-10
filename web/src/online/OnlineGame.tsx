@@ -6,6 +6,7 @@ import { playSfx } from '../audio/soundManager';
 import GameBoard from '../GameBoard';
 import Review from '../analysis/Review';
 import ClassicMatch from '../ui/ClassicMatch';
+import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { PixelDialog } from '../ui/components';
 import { formatClock, type OnlineState, resultText } from './state';
 import type { useOnline } from './useOnline';
@@ -55,7 +56,11 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
     const left = snapshot.clock[color] - (running && turn === color ? Math.max(0, now - at) : 0);
     return (
       <div className={`wcc-player${!result && turn === color ? ' active' : ''}`}>
-        <span><img className="px" src={`/art/pieces/${color}k.png`} alt="" width={32} height={32} /> <b>{info.name}</b> ({info.rating})</span>
+        <span>
+          <img className="px" src={`/art/pieces/${color}k.png`} alt="" width={32} height={32} />
+          <b>{info.name}</b> ({info.rating})
+          <PlayerResultIcons color={color} result={result} />
+        </span>
         <strong>{formatClock(left)}</strong>
       </div>
     );

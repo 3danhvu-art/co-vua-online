@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { IconStyleContext } from '../ui/GameIcon';
 import OnlineGame from './OnlineGame';
 
 vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
@@ -58,10 +59,20 @@ describe('OnlineGame resign', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('labels the leave button "Về menu" after the game', () => {
+  it('shows the winner and resignation beside the correct players after the game', () => {
     const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
     const done = { ...game, snapshot: { ...game.snapshot, result: { winner: 'b' as const, reason: 'resign' as const } } };
-    render(<OnlineGame game={done} connected ratingChange={null} actions={actions} confirmResign />);
+    render(
+      <IconStyleContext.Provider value="default">
+        <OnlineGame game={done} connected ratingChange={null} actions={actions} confirmResign />
+      </IconStyleContext.Provider>,
+    );
+    const white = screen.getByText('An').closest('.wcc-player') as HTMLElement;
+    const black = screen.getByText('Bình').closest('.wcc-player') as HTMLElement;
+    expect(within(white).getByRole('img', { name: 'Đầu hàng' }).querySelector('img')?.getAttribute('src'))
+      .toBe('/art/icons/default/resign-white.png');
+    expect(within(black).getByRole('img', { name: 'Người chiến thắng' }).querySelector('img')?.getAttribute('src'))
+      .toBe('/art/icons/default/winner.png');
     fireEvent.click(screen.getByRole('button', { name: 'Về menu' }));
     expect(actions.leaveGame).toHaveBeenCalledTimes(1);
   });
