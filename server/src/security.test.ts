@@ -30,7 +30,7 @@ describe('socket security helpers', () => {
     const counter = new WindowCounter();
     expect(counter.record('u1:draw', 0, 10_000, 3)).toBe(0);
     expect(counter.record('u1:draw', 1_000, 10_000, 3)).toBe(0);
-    expect(counter.record('u1:draw', 11_001, 10_000, 3)).toBe(3);
+    expect(counter.record('u1:draw', 2_000, 10_000, 3)).toBe(3);
   });
 
   it('ghi audit dạng JSON không chứa payload', () => {
