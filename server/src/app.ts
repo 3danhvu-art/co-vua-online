@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import type { ClientEvents, MoveRequest, PlayerInfo, ServerEvents } from 'shared';
 import { Server } from 'socket.io';
 import { Lobby, type LobbyOptions } from './lobby';
+import { audit, hasOnlyKeys, isObjectPayload, RateLimiter, validGameId, validSquare } from './security';
 
 export type GameServerOptions = Partial<LobbyOptions> & {
   /** Trả về người chơi nếu token hợp lệ, ngược lại null. */
@@ -11,12 +12,21 @@ export type GameServerOptions = Partial<LobbyOptions> & {
 };
 
 function parseMove(data: unknown): MoveRequest | null {
-  if (typeof data !== 'object' || data === null) return null;
-  const { gameId, from, to, promotion } = data as Record<string, unknown>;
-  if (typeof gameId !== 'string' || typeof from !== 'string' || typeof to !== 'string') return null;
-  if (promotion !== undefined && !['q', 'r', 'b', 'n'].includes(promotion as string)) return null;
+  if (!isObjectPayload(data) || !hasOnlyKeys(data, ['gameId', 'from', 'to', 'promotion'])) return null;
+  const { gameId, from, to, promotion } = data;
+  if (!validGameId(gameId) || !validSquare(from) || !validSquare(to)) return null;
+  if (promotion !== undefined && (typeof promotion !== 'string' || !['q', 'r', 'b', 'n'].includes(promotion))) return null;
   return { gameId, from, to, promotion: promotion as MoveRequest['promotion'] };
 }
+
+function parseGameId(data: unknown): string | null {
+  return typeof data === 'string' && validGameId(data) ? data : null;
+}
+
+const GAME_ACTION_LIMIT = 20;
+const GAME_ACTION_WINDOW_MS = 1_000;
+const QUEUE_ACTION_LIMIT = 10;
+const QUEUE_ACTION_WINDOW_MS = 1_000;
 
 export function createGameServer(options: GameServerOptions) {
   const lobby = new Lobby({
@@ -36,27 +46,63 @@ export function createGameServer(options: GameServerOptions) {
   io.use(async (socket, next) => {
     const token: unknown = socket.handshake.auth.token;
     const player = typeof token === 'string' ? await options.authenticate(token).catch(() => null) : null;
-    if (!player) return next(new Error('unauthorized'));
+    if (!player) {
+      audit({ event: 'auth_rejected', socketId: socket.id });
+      return next(new Error('unauthorized'));
+    }
     socket.data.player = player;
     next();
   });
 
+  const limiter = new RateLimiter();
+
   io.on('connection', (socket) => {
     const { userId } = socket.data.player;
+    const now = () => options.now?.() ?? Date.now();
+    const allowGameAction = () => limiter.allow(`${userId}:game`, now(), GAME_ACTION_LIMIT, GAME_ACTION_WINDOW_MS);
+    const allowQueueAction = () => limiter.allow(`${userId}:queue`, now(), QUEUE_ACTION_LIMIT, QUEUE_ACTION_WINDOW_MS);
+    const rejectPayload = (message: string) =>
+      audit({ event: 'payload_rejected', socketId: socket.id, userId, message });
+    const rejectRate = (bucket: string) =>
+      audit({ event: 'rate_limited', socketId: socket.id, userId, bucket });
+
     const connection = {
       send: <E extends keyof ServerEvents>(event: E, ...args: Parameters<ServerEvents[E]>) =>
         void socket.emit(event, ...(args as never)),
       close: () => void socket.disconnect(true),
     };
-    socket.on('queue:join', () => lobby.joinQueue(userId));
-    socket.on('queue:leave', () => lobby.leaveQueue(userId));
-    socket.on('game:move', (data) => {
-      const move = parseMove(data);
-      if (move) lobby.act(userId, move.gameId, (match, color, now) => match.move(color, move, now));
+    socket.on('queue:join', () => {
+      if (!allowQueueAction()) return rejectRate('queue');
+      lobby.joinQueue(userId);
     });
-    socket.on('game:resign', (id) => lobby.act(userId, id, (m, color, now) => m.resign(color, now)));
-    socket.on('game:draw-offer', (id) => lobby.act(userId, id, (m, color, now) => m.offerDraw(color, now)));
-    socket.on('game:draw-decline', (id) => lobby.act(userId, id, (m, color, now) => m.declineDraw(color, now)));
+    socket.on('queue:leave', () => {
+      if (!allowQueueAction()) return rejectRate('queue');
+      lobby.leaveQueue(userId);
+    });
+    socket.on('game:move', (data) => {
+      if (!allowGameAction()) return rejectRate('game');
+      const move = parseMove(data);
+      if (!move) return rejectPayload('invalid move payload');
+      lobby.act(userId, move.gameId, (match, color, at) => match.move(color, move, at));
+    });
+    socket.on('game:resign', (data) => {
+      if (!allowGameAction()) return rejectRate('game');
+      const id = parseGameId(data);
+      if (!id) return rejectPayload('invalid resign payload');
+      lobby.act(userId, id, (m, color, at) => m.resign(color, at));
+    });
+    socket.on('game:draw-offer', (data) => {
+      if (!allowGameAction()) return rejectRate('game');
+      const id = parseGameId(data);
+      if (!id) return rejectPayload('invalid draw-offer payload');
+      lobby.act(userId, id, (m, color, at) => m.offerDraw(color, at));
+    });
+    socket.on('game:draw-decline', (data) => {
+      if (!allowGameAction()) return rejectRate('game');
+      const id = parseGameId(data);
+      if (!id) return rejectPayload('invalid draw-decline payload');
+      lobby.act(userId, id, (m, color, at) => m.declineDraw(color, at));
+    });
     socket.on('disconnect', () => lobby.disconnect(userId, connection));
     lobby.connect(socket.data.player, connection);
   });
