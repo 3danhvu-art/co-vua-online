@@ -4,6 +4,7 @@ import type { GameSnapshot, RatingChanges } from 'shared';
 type Args = {
   p_id: string; p_white: string; p_black: string;
   p_moves: string[]; p_winner: 'w' | 'b' | null; p_reason: string;
+  p_rated: boolean; p_integrity_reason: 'repeated_pair' | 'forfeit_streak' | null;
 };
 type Row = { white_before: number; white_after: number; black_before: number; black_after: number };
 
@@ -24,6 +25,8 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
       p_moves: game.moves,
       p_winner: result.winner,
       p_reason: result.reason,
+      p_rated: game.rated !== false,
+      p_integrity_reason: game.integrityReason ?? null,
     };
     for (let attempt = 0; ; attempt++) {
       try {
@@ -41,7 +44,7 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
 }
 
 export function supabaseRecordGame(url: string, secretKey: string): RecordGame {
-  const client = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const client = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshSession: false } });
   return async (args) => {
     const { data, error } = await client.rpc('record_game', args).single();
     if (error) throw new Error(error.message);
