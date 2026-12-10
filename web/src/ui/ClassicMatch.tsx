@@ -5,7 +5,7 @@ import { Panel } from './components';
 import './classic-match.css';
 
 export default function ClassicMatch({
-  title, status, tone, moves, moveKinds, board, evaluation, opponent, player, controls,
+  title, status, tone, moves, moveKinds, board, evaluation, opponent, player, controls, headerAction, belowBoard,
 }: {
   title: string;
   status: string;
@@ -18,6 +18,8 @@ export default function ClassicMatch({
   opponent?: ReactNode;
   player?: ReactNode;
   controls: ReactNode;
+  headerAction?: ReactNode;
+  belowBoard?: ReactNode;
 }) {
   return (
     <section className="wcc-match">
@@ -25,6 +27,7 @@ export default function ClassicMatch({
         <header className="wcc-heading">
           <h1>{title}</h1>
           <p className="wcc-status" data-tone={tone} role="status">{status}</p>
+          {headerAction}
         </header>
         {opponent}
         <div className="wcc-board" data-evaluation={evaluation !== undefined || undefined}>
@@ -32,6 +35,7 @@ export default function ClassicMatch({
           {board}
         </div>
         {player}
+        {belowBoard}
       </div>
       <aside className="wcc-side">
         <Panel title={tone === 'over' ? 'Sau ván đấu' : 'Trong ván'} className="wcc-controls">

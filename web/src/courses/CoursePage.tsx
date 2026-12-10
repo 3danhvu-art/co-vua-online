@@ -134,11 +134,11 @@ export default function CoursePage({
       <header className="wccr-head">
         <div>
           <h1 id="courses-title">Khóa học Cờ Vua Cơ Bản</h1>
-          <p className="wc-hint">Lộ trình 5 chặng tương tác từ luật FIDE, khai cuộc, phòng thủ đến tàn cuộc.</p>
+          <p className="wc-hint">Lộ trình 5 chặng học tương tác, kèm các thế tàn cuộc để luyện với Stockfish.</p>
         </div>
         <div className="wccr-head-meta">
           <div className="wccr-progress-pill" role="status">
-            Hoàn thành: <strong>{doneCount}/{LESSONS.length}</strong> bài
+            Hoàn thành: <strong>{doneCount}/{LESSONS.length}</strong> bài trong lộ trình
           </div>
           {syncBadge}
         </div>
@@ -180,7 +180,7 @@ export default function CoursePage({
         })}
       </div>
 
-      <Panel title="06 · Tàn cuộc Thực chiến (Đấu với Stockfish)" className="wccr-stage-card">
+      <Panel title="06 · Tàn cuộc Thực chiến (Đấu với Stockfish)" className="wccr-stage-card wccr-drills">
         <p className="wc-hint">Đánh tự do trực tiếp với Stockfish (2200 Elo) trên 6 thế tàn cuộc kinh điển.</p>
         <ul className="wccr-lesson-list">
           {ENDGAME_DRILLS.map((drill) => (

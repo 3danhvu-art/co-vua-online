@@ -14,7 +14,7 @@ import './analysis-board.css';
 
 const DEPTH = 14;
 const MULTIPV = 3;
-const ARROW_COLORS = ['#4c9f50', '#6fb4d8', '#f2c14e'];
+const ARROW_COLORS = ['var(--ok)', 'var(--energy-text)', 'var(--warn)'];
 
 type Props = {
   createEngine?: () => Engine;
@@ -209,7 +209,7 @@ export default function AnalysisBoard({
           .map((l, idx) => ({
             startSquare: l.moves[0].slice(0, 2),
             endSquare: l.moves[0].slice(2, 4),
-            color: ARROW_COLORS[idx] ?? '#4c9f50',
+            color: ARROW_COLORS[idx] ?? 'var(--ok)',
           }))
       : [];
 
@@ -221,6 +221,7 @@ export default function AnalysisBoard({
       status={status.over ? statusText(status) : `Lượt ${turn === 'w' ? 'Trắng' : 'Đen'}`}
       tone={status.over ? 'over' : status.check ? 'check' : undefined}
       moves={shownMoves}
+      headerAction={<a className="wc-btn" href="#wca-fen-pgn">Nhập FEN/PGN</a>}
       board={
         <GameBoard
           fen={baseFen}

@@ -107,7 +107,7 @@ export default function BoardEditor() {
     <section className="wce-page" aria-labelledby="editor-title">
       <header className="wcc-heading">
         <h1 id="editor-title">Xếp bàn cờ tự do</h1>
-        <p className="wc-hint">Chọn quân bên phải rồi bấm lên bàn cờ để đặt, hoặc kéo thả quân trực tiếp.</p>
+        <p className="wc-hint">Chọn quân trong bảng công cụ rồi bấm ô để đặt, hoặc kéo thả quân trực tiếp.</p>
       </header>
 
       <div className="wce-layout">
@@ -123,11 +123,11 @@ export default function BoardEditor() {
           />
         </div>
 
-        <Panel title="Bảng công cụ xếp quân">
+        <Panel title="Bảng công cụ xếp quân" className="wce-panel">
           <div className="wce-palette" role="toolbar" aria-label="Chọn quân cờ">
             <button
               type="button"
-              className="wce-tool"
+              className="wce-tool wce-tool-action"
               aria-label="Kéo thả di chuyển quân"
               aria-pressed={tool === 'move'}
               onClick={() => setTool('move')}
@@ -135,23 +135,9 @@ export default function BoardEditor() {
             >
               ✋
             </button>
-            {PIECE_CODES.slice(0, 6).map((code) => (
-              <button
-                key={code}
-                type="button"
-                className="wce-tool"
-                aria-label={PIECE_LABELS[code]}
-                aria-pressed={tool === code}
-                onClick={() => setTool(code)}
-                title={PIECE_LABELS[code]}
-              >
-                <img src={`${import.meta.env.BASE_URL}art/pieces/${code.toLowerCase()}.png`} alt="" />
-              </button>
-            ))}
-
             <button
               type="button"
-              className="wce-tool"
+              className="wce-tool wce-tool-action"
               aria-label="Xóa quân trên ô"
               aria-pressed={tool === 'erase'}
               onClick={() => setTool('erase')}
@@ -159,7 +145,7 @@ export default function BoardEditor() {
             >
               🗑️
             </button>
-            {PIECE_CODES.slice(6).map((code) => (
+            {PIECE_CODES.map((code) => (
               <button
                 key={code}
                 type="button"
@@ -235,11 +221,11 @@ export default function BoardEditor() {
             </div>
           </div>
 
-          <div style={{ marginTop: '0.6rem' }}>
-            <label htmlFor="editor-fen-input" style={{ display: 'block', marginBottom: '0.3rem', fontWeight: 600 }}>
+          <div className="wce-fen-field">
+            <label htmlFor="editor-fen-input">
               Chuỗi FEN:
             </label>
-            <div style={{ display: 'flex', gap: '0.4rem' }}>
+            <div className="wce-fen-row">
               <input
                 id="editor-fen-input"
                 className="wce-fen-box"
@@ -258,7 +244,7 @@ export default function BoardEditor() {
             </p>
           )}
 
-          <div className="wce-actions-grid" style={{ marginTop: '1rem' }}>
+          <div className="wce-actions-grid">
             <button
               type="button"
               className="wc-btn primary"

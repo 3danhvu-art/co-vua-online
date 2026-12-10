@@ -361,16 +361,25 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
         <nav className="wc-panel wcp-lobby-nav" aria-labelledby="lobby-navigation">
           <h2 className="wc-panel-title" id="lobby-navigation">Điều hướng</h2>
-          <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />Sảnh xếp hạng</NavLink>
-          <Link to="/local"><img src="/art/pieces/wp.png" alt="" />Cờ thường chung máy</Link>
-          <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />Chơi với máy</Link>
-          <Link to="/coach"><img src="/art/pieces/wk.png" alt="" />Đấu cùng HLV</Link>
-          <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />Bài tập (Puzzle)</Link>
-          <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />Khóa học</Link>
-          <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />Bàn phân tích</Link>
-          <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />Xếp bàn cờ</Link>
-          <Link to="/history"><img src={artIcon('slow')} alt="" />Lịch sử</Link>
-          <Link to="/settings"><Icon name="gear" />Cài đặt</Link>
+          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-play">
+            <h3 id="lobby-play">Thi đấu</h3>
+            <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />Sảnh xếp hạng</NavLink>
+            <Link to="/local"><img src="/art/pieces/wp.png" alt="" />Cờ thường chung máy</Link>
+          </div>
+          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-practice">
+            <h3 id="lobby-practice">Học &amp; luyện tập</h3>
+            <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />Chơi với máy</Link>
+            <Link to="/coach"><img src="/art/pieces/wk.png" alt="" />Đấu cùng HLV</Link>
+            <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />Bài tập (Puzzle)</Link>
+            <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />Khóa học</Link>
+          </div>
+          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-tools">
+            <h3 id="lobby-tools">Công cụ &amp; cài đặt</h3>
+            <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />Bàn phân tích</Link>
+            <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />Xếp bàn cờ</Link>
+            <Link to="/history"><img src={artIcon('slow')} alt="" />Lịch sử</Link>
+            <Link to="/settings"><Icon name="gear" />Cài đặt</Link>
+          </div>
         </nav>
 
         <section className="wc-panel wcp-lobby-weird" aria-labelledby="lobby-weird">

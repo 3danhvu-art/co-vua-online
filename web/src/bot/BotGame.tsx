@@ -102,7 +102,7 @@ function Setup({
   const [level, setLevel] = useState<Level>('elo800');
   const [side, setSide] = useState<Color | 'random'>('w');
   const [timeControl, setTimeControl] = useState<TimeControlId>('unlimited');
-  const option = <T extends string>(value: T, current: T, label: string, set: (next: T) => void) => (
+  const option = <T extends string>(value: T, current: T, label: string, set: (next: T) => void, detail?: number) => (
     <button
       type="button"
       key={value}
@@ -110,7 +110,8 @@ function Setup({
       aria-pressed={value === current}
       onClick={() => set(value)}
     >
-      {label}{value === current && <span aria-hidden>✓</span>}
+      <span>{label}{detail !== undefined && <><span className="wc-sr"> · </span><small className="wcc-option-elo">{detail}</small></>}</span>
+      {value === current && <span aria-hidden>✓</span>}
     </button>
   );
   const currentLevel = LEVELS[level];
@@ -140,9 +141,9 @@ function Setup({
               {ELO_GROUPS.map((group) => (
                 <div className="wcc-elo-group" key={group.title}>
                   <span className="wcc-elo-group-title">{group.title}</span>
-                  <div className="wcc-options">
+                  <div className="wcc-options wcc-options-elo">
                     {group.keys.map((key) =>
-                      option(key, level, `${LEVELS[key].label} · ${LEVELS[key].elo}`, setLevel),
+                      option(key, level, LEVELS[key].label, setLevel, LEVELS[key].elo),
                     )}
                   </div>
                 </div>
@@ -165,7 +166,7 @@ function Setup({
           </fieldset>
           <fieldset>
             <legend>Nhịp độ (Đồng hồ)</legend>
-            <div className="wcc-options">
+            <div className="wcc-options wcc-options-clock">
               {(Object.keys(TIME_CONTROLS) as TimeControlId[]).map((id) =>
                 option(id, timeControl, TIME_CONTROLS[id].label, setTimeControl),
               )}
@@ -175,7 +176,7 @@ function Setup({
           <button type="submit" className="wc-btn primary big" data-sfx="game-start">Bắt đầu</button>
         </form>
       </Panel>
-      <figure className="wcc-setup-preview">
+      <figure className="wcc-setup-preview" data-custom={!!initialFen || undefined}>
         <figcaption>
           <strong>{initialFen ? 'Thế cờ tùy chỉnh' : 'Bàn cờ xuất phát'}</strong>
           <span>{side === 'random' ? 'Màu quân được chọn khi bắt đầu' : `Bạn cầm quân ${side === 'w' ? 'Trắng' : 'Đen'}`}</span>
@@ -468,6 +469,43 @@ function Playing({
       player={renderPlayerBar(you)}
       evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
       board={<GameBoard moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn} onMove={handlePlayerMove} arrows={hintArrows} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
+      belowBoard={
+        <section className="wc-panel wccoach-under-board" aria-label="Tùy chọn huấn luyện">
+          <label className="wccoach-mode-row">
+            Huấn luyện viên
+            <select
+              value={coachMode}
+              onChange={(e) => {
+                const next = e.target.value as CoachMode;
+                setCoachMode(next);
+                saveCoachMode(localStorage, next);
+              }}
+            >
+              {(Object.keys(COACH_MODES) as CoachMode[]).map((m) => (
+                <option key={m} value={m}>{COACH_MODES[m].label}</option>
+              ))}
+            </select>
+          </label>
+          {coachMode !== 'off' && (
+            <CoachBox
+              advice={coachAdvice}
+              threat={threat}
+              principleTip={principleTip}
+              hintText={hintText}
+              hintLevel={hintLevel}
+              canHint={!isOver && !botTurn && !!bestForPlayer}
+              canUndo={undoTo >= 0 && timeoutOutcome === null}
+              thinking={analysis.progress.done < analysis.progress.total && !analysis.failed}
+              onHint={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
+              onRetryMove={() => {
+                setFailed(false);
+                lastTickRef.current = Date.now();
+                onChange(moves.slice(0, undoTo), clockRef.current);
+              }}
+            />
+          )}
+        </section>
+      }
       controls={
         <>
           <p>
@@ -502,39 +540,6 @@ function Playing({
             }} />
             Hiện đánh giá
           </label>
-          <label className="wccoach-mode-row">
-            Huấn luyện viên
-            <select
-              value={coachMode}
-              onChange={(e) => {
-                const next = e.target.value as CoachMode;
-                setCoachMode(next);
-                saveCoachMode(localStorage, next);
-              }}
-            >
-              {(Object.keys(COACH_MODES) as CoachMode[]).map((m) => (
-                <option key={m} value={m}>{COACH_MODES[m].label}</option>
-              ))}
-            </select>
-          </label>
-          {coachMode !== 'off' && (
-            <CoachBox
-              advice={coachAdvice}
-              threat={threat}
-              principleTip={principleTip}
-              hintText={hintText}
-              hintLevel={hintLevel}
-              canHint={!isOver && !botTurn && !!bestForPlayer}
-              canUndo={undoTo >= 0 && timeoutOutcome === null}
-              thinking={analysis.progress.done < analysis.progress.total && !analysis.failed}
-              onHint={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
-              onRetryMove={() => {
-                setFailed(false);
-                lastTickRef.current = Date.now();
-                onChange(moves.slice(0, undoTo), clockRef.current);
-              }}
-            />
-          )}
           {coachReport && (
             <CoachReport
               report={coachReport}

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playMove, type Promotion, replay } from 'shared';
 import { classifyChessMoveSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
@@ -31,7 +31,8 @@ import './puzzles.css';
 
 const REPLY_DELAY_MS = 380;
 
-type PuzzleMode = 'practice' | 'streak' | 'review';
+const PUZZLE_MODES = ['practice', 'streak', 'review'] as const;
+type PuzzleMode = (typeof PUZZLE_MODES)[number];
 
 type Props = {
   createEngine?: () => Engine;
@@ -53,6 +54,7 @@ export default function PuzzleGame({
   const engine = useRef<Engine | null>(null);
   const replyTimer = useRef<number | null>(null);
   const moveToken = useRef(0);
+  const tabsId = useId();
 
   const [progress, setProgress] = useState(() => loadPuzzleProgress(localStorage));
   const [syncStatus, setSyncStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -161,6 +163,7 @@ export default function PuzzleGame({
   }, [puzzle.id, mode]);
 
   function switchMode(nextMode: PuzzleMode) {
+    if (nextMode === mode) return;
     setMode(nextMode);
     setIndex(0);
     setStreakRun(0);
@@ -335,10 +338,10 @@ export default function PuzzleGame({
   const expectedUci = puzzle.solution[step];
   const arrows =
     mode !== 'streak' && hintLevel === 2 && state === 'playing' && expectedUci
-      ? [{ startSquare: expectedUci.slice(0, 2), endSquare: expectedUci.slice(2, 4), color: '#4c9f50' }]
+      ? [{ startSquare: expectedUci.slice(0, 2), endSquare: expectedUci.slice(2, 4), color: 'var(--ok)' }]
       : [];
 
-  const statusLabel = streakOver
+  const statusLabel = reviewEmpty ? 'Chưa có bài sai' : streakOver
     ? `Kết thúc chuỗi: ${streakRun} bài`
     : state === 'solved'
       ? 'Đã giải xong!'
@@ -347,6 +350,12 @@ export default function PuzzleGame({
         : replying
           ? 'Đối thủ đang đáp lại…'
           : `Tìm nước tốt nhất cho ${sideToMove === 'w' ? 'Trắng' : 'Đen'}`;
+
+  const tabLabels: Record<PuzzleMode, string> = {
+    practice: 'Luyện tập',
+    streak: '🔥 Chuỗi bất bại',
+    review: `🔁 Ôn bài sai (${progress.failedIds.length})`,
+  };
 
   return (
     <ClassicMatch
@@ -360,7 +369,7 @@ export default function PuzzleGame({
       status={statusLabel}
       tone={state === 'solved' ? 'over' : state === 'wrong' ? 'check' : replying ? 'waiting' : undefined}
       moves={moves}
-      board={
+      board={reviewEmpty ? <p className="wcpz-empty-board">Những bài bạn làm sai sẽ xuất hiện trong mục này.</p> :
         <GameBoard
           fen={puzzle.fen}
           moves={moves}
@@ -372,144 +381,153 @@ export default function PuzzleGame({
       }
       controls={
         <div className="wcpz-panel">
-          <div className="wcpz-modes" role="tablist" aria-label="Chế độ Puzzle">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'practice'}
-              className={mode === 'practice' ? 'wc-btn primary' : 'wc-btn'}
-              onClick={() => switchMode('practice')}
-            >
-              Luyện tập
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'streak'}
-              className={mode === 'streak' ? 'wc-btn primary' : 'wc-btn'}
-              onClick={() => switchMode('streak')}
-            >
-              🔥 Chuỗi bất bại
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'review'}
-              className={mode === 'review' ? 'wc-btn primary' : 'wc-btn'}
-              onClick={() => switchMode('review')}
-            >
-              🔁 Ôn bài sai ({progress.failedIds.length})
-            </button>
+          <div className="wcpz-modes" role="tablist" aria-label="Chế độ Puzzle" onKeyDown={(event) => {
+            const last = PUZZLE_MODES.length - 1;
+            const current = PUZZLE_MODES.indexOf(mode);
+            const indexes: Record<string, number> = {
+              ArrowRight: (current + 1) % PUZZLE_MODES.length,
+              ArrowLeft: (current + last) % PUZZLE_MODES.length,
+              Home: 0,
+              End: last,
+            };
+            const next = PUZZLE_MODES[indexes[event.key]];
+            if (!next) return;
+            event.preventDefault();
+            switchMode(next);
+            document.getElementById(`${tabsId}-${next}`)?.focus();
+          }}>
+            {PUZZLE_MODES.map((item) => (
+              <button
+                key={item}
+                id={`${tabsId}-${item}`}
+                type="button"
+                role="tab"
+                aria-selected={mode === item}
+                aria-controls={`${tabsId}-panel`}
+                tabIndex={mode === item ? 0 : -1}
+                className={mode === item ? 'wc-btn primary' : 'wc-btn'}
+                onClick={() => switchMode(item)}
+              >
+                {tabLabels[item]}
+              </button>
+            ))}
           </div>
 
-          <div className="wcpz-stats">
-            <span>Elo: <strong>{progress.rating}</strong></span>
-            <span>{mode === 'streak' ? 'Chuỗi hiện tại' : 'Chuỗi'}: <strong>{mode === 'streak' ? streakRun : progress.streak}</strong></span>
-            <span>Kỷ lục: <strong>{progress.bestStreak}</strong></span>
-          </div>
-
-          {userId && (
-            <div className="wcpz-sync" role="status" data-status={activeSyncClient ? syncStatus : 'offline'}>
-              {!activeSyncClient || syncStatus === 'error'
-                ? 'Lưu cục bộ (ngoại tuyến)'
-                : syncStatus === 'saving'
-                  ? 'Đang lưu…'
-                  : 'Đã đồng bộ ✓'}
+          <div className="wcpz-tab-content" id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${mode}`}>
+            <div className="wcpz-stats">
+              <span>Elo: <strong>{progress.rating}</strong></span>
+              <span>{mode === 'streak' ? 'Chuỗi hiện tại' : 'Chuỗi'}: <strong>{mode === 'streak' ? streakRun : progress.streak}</strong></span>
+              <span>Kỷ lục: <strong>{progress.bestStreak}</strong></span>
             </div>
-          )}
 
-          {mode === 'practice' && (
-            <div className="wcpz-filters">
-              <label className="wcpz-filter">
-                Chủ đề
-                <select
-                  value={theme}
-                  onChange={(e) => {
-                    setTheme(e.target.value as PuzzleTheme | 'all');
-                    setIndex(0);
-                  }}
-                >
-                  <option value="all">Tất cả ({puzzles.length})</option>
-                  {(Object.keys(THEME_LABEL) as PuzzleTheme[]).map((t) => (
-                    <option key={t} value={t}>{THEME_LABEL[t]}</option>
-                  ))}
-                </select>
-              </label>
+            {userId && (
+              <div className="wcpz-sync" role="status" data-status={activeSyncClient ? syncStatus : 'offline'}>
+                {!activeSyncClient || syncStatus === 'error'
+                  ? 'Lưu cục bộ (ngoại tuyến)'
+                  : syncStatus === 'saving'
+                    ? 'Đang lưu…'
+                    : 'Đã đồng bộ ✓'}
+              </div>
+            )}
 
-              <label className="wcpz-filter">
-                Độ khó
-                <select
-                  value={tier}
-                  onChange={(e) => {
-                    setTier(e.target.value as DifficultyTier);
-                    setIndex(0);
-                  }}
-                >
-                  {(Object.keys(TIER_LABEL) as DifficultyTier[]).map((k) => (
-                    <option key={k} value={k}>{TIER_LABEL[k]}</option>
-                  ))}
-                </select>
-              </label>
-              {filterEmpty && (
-                <p className="wc-hint" role="status">Không có bài khớp cả hai bộ lọc — đang hiện toàn bộ bài.</p>
-              )}
-            </div>
-          )}
+            {mode === 'practice' && (
+              <div className="wcpz-filters">
+                <label className="wcpz-filter">
+                  Chủ đề
+                  <select
+                    value={theme}
+                    onChange={(e) => {
+                      setTheme(e.target.value as PuzzleTheme | 'all');
+                      setIndex(0);
+                    }}
+                  >
+                    <option value="all">Tất cả ({puzzles.length})</option>
+                    {(Object.keys(THEME_LABEL) as PuzzleTheme[]).map((t) => (
+                      <option key={t} value={t}>{THEME_LABEL[t]}</option>
+                    ))}
+                  </select>
+                </label>
 
-          {mode === 'review' && reviewEmpty && (
-            <p className="wc-hint" role="status">Bạn chưa có bài làm sai nào — đang hiển thị bộ bài luyện tập.</p>
-          )}
+                <label className="wcpz-filter">
+                  Độ khó
+                  <select
+                    value={tier}
+                    onChange={(e) => {
+                      setTier(e.target.value as DifficultyTier);
+                      setIndex(0);
+                    }}
+                  >
+                    {(Object.keys(TIER_LABEL) as DifficultyTier[]).map((k) => (
+                      <option key={k} value={k}>{TIER_LABEL[k]}</option>
+                    ))}
+                  </select>
+                </label>
+                {filterEmpty && (
+                  <p className="wc-hint" role="status">Không có bài khớp cả hai bộ lọc — đang hiện toàn bộ bài.</p>
+                )}
+              </div>
+            )}
 
-          <div className="wcpz-meta">
-            <strong>{puzzle.title}</strong>
-            <span className="wc-hint">
-              Độ khó: {puzzle.rating} Elo · {puzzle.themes.map((t) => THEME_LABEL[t]).join(', ')}
-            </span>
-          </div>
-
-          {mode !== 'streak' && hintLevel >= 1 && state === 'playing' && (
-            <p className="wcpz-hint-box" role="status">💡 {puzzle.hint}</p>
-          )}
-
-          {feedback && (
-            <p className={`wcpz-feedback ${state}`} role="status">{feedback}</p>
-          )}
-
-          <div className="wcc-actions">
-            {mode === 'streak' ? (
-              streakOver ? (
-                <button type="button" className="wc-btn primary" onClick={restartStreak}>
-                  Chơi lại chuỗi mới
-                </button>
-              ) : (
-                state === 'solved' && (
-                  <button type="button" className="wc-btn primary" onClick={nextPuzzle}>
-                    Bài tiếp theo →
-                  </button>
-                )
-              )
+            {reviewEmpty ? (
+              <button type="button" className="wc-btn primary" onClick={() => {
+                switchMode('practice');
+                document.getElementById(`${tabsId}-practice`)?.focus();
+              }}>Về Luyện tập</button>
             ) : (
               <>
-                {state === 'wrong' && (
-                  <button type="button" className="wc-btn primary" onClick={retryMove}>
-                    <Icon name="undo" />Thử lại
-                  </button>
+                <div className="wcpz-meta">
+                  <strong>{puzzle.title}</strong>
+                  <span className="wc-hint">
+                    Độ khó: {puzzle.rating} Elo · {puzzle.themes.map((t) => THEME_LABEL[t]).join(', ')}
+                  </span>
+                </div>
+
+                {mode !== 'streak' && hintLevel >= 1 && state === 'playing' && (
+                  <p className="wcpz-hint-box" role="status">💡 {puzzle.hint}</p>
                 )}
-                {state === 'playing' && !replying && (
-                  <button
-                    type="button"
-                    className="wc-btn"
-                    onClick={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
-                  >
-                    {hintLevel === 0 ? 'Gợi ý' : 'Chỉ mũi tên'}
-                  </button>
+
+                {feedback && (
+                  <p className={`wcpz-feedback ${state}`} role="status">{feedback}</p>
                 )}
-                {state !== 'solved' && (
-                  <button type="button" className="wc-btn" onClick={showSolution}>Xem lời giải</button>
-                )}
-                <button type="button" className="wc-btn primary" onClick={nextPuzzle}>
-                  {state === 'solved' ? 'Bài tiếp theo →' : 'Bỏ qua'}
-                </button>
+
+                <div className="wcc-actions">
+                  {mode === 'streak' ? (
+                    streakOver ? (
+                      <button type="button" className="wc-btn primary" onClick={restartStreak}>
+                        Chơi lại chuỗi mới
+                      </button>
+                    ) : (
+                      state === 'solved' && (
+                        <button type="button" className="wc-btn primary" onClick={nextPuzzle}>
+                          Bài tiếp theo →
+                        </button>
+                      )
+                    )
+                  ) : (
+                    <>
+                      {state === 'wrong' && (
+                        <button type="button" className="wc-btn primary" onClick={retryMove}>
+                          <Icon name="undo" />Thử lại
+                        </button>
+                      )}
+                      {state === 'playing' && !replying && (
+                        <button
+                          type="button"
+                          className="wc-btn"
+                          onClick={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
+                        >
+                          {hintLevel === 0 ? 'Gợi ý' : 'Chỉ mũi tên'}
+                        </button>
+                      )}
+                      {state !== 'solved' && (
+                        <button type="button" className="wc-btn" onClick={showSolution}>Xem lời giải</button>
+                      )}
+                      <button type="button" className="wc-btn primary" onClick={nextPuzzle}>
+                        {state === 'solved' ? 'Bài tiếp theo →' : 'Bỏ qua'}
+                      </button>
+                    </>
+                  )}
+                </div>
               </>
             )}
           </div>

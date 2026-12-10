@@ -24,9 +24,9 @@
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.4rem 0.55rem;
-  border-radius: var(--radius, 6px);
-  border: 1px solid var(--edge, rgba(255, 255, 255, 0.12));
-  background: var(--panel-2, rgba(255, 255, 255, 0.04));
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
   font-size: 0.84rem;
 }
 
@@ -35,7 +35,7 @@
   min-width: 3.1rem;
   text-align: center;
   font-weight: 700;
-  border-left: 3px solid #4c9f50;
+  border-left: 3px solid var(--ok);
   padding-left: 0.35rem;
 }
 
@@ -52,12 +52,14 @@
 
 .wca-import textarea {
   width: 100%;
+  min-height: 44px;
+  scroll-margin-block-start: 12px;
   resize: vertical;
   padding: 0.45rem;
-  border-radius: var(--radius, 6px);
-  border: 1px solid var(--edge, rgba(255, 255, 255, 0.15));
-  background: var(--panel-2, rgba(255, 255, 255, 0.04));
-  color: var(--text, inherit);
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
   font-family: monospace;
   font-size: 0.8rem;
 }
@@ -71,8 +73,8 @@
 .wca-fen-out code {
   display: block;
   padding: 0.35rem 0.5rem;
-  border-radius: 4px;
-  background: var(--panel-2, rgba(255, 255, 255, 0.04));
+  border-radius: var(--radius);
+  background: var(--panel-2);
   font-size: 0.75rem;
   word-break: break-all;
 }
