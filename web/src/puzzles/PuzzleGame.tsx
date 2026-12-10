@@ -196,6 +196,11 @@ export default function PuzzleGame({
       step === 0 &&
       playedUci !== puzzle.solution[step] &&
       puzzle.themes.includes('mateIn2');
+    if (needsEngine) {
+      // Phát ngay tiếng đi quân để không bị cảm giác khựng khi Stockfish kiểm tra lời giải thay thế.
+      const instantSfx = classifyChessMoveSfx(nextMoves, { fen: puzzle.fen, pieceOnly: true });
+      if (instantSfx) playSfx(instantSfx);
+    }
     let engineForCheck: Engine | null = null;
     if (needsEngine) {
       try {

@@ -1,7 +1,10 @@
-import { isSoundPackId, type SfxName, type SoundPackId } from './themes';
+import { isSoundPackId, SFX_NAMES, type SfxName, type SoundPackId } from './themes';
 
 export const AUDIO_SETTINGS_KEY = 'co-vua:audio-settings';
 const DEDUP_WINDOW_MS = 35;
+const DEFAULT_FETCH_TIMEOUT_MS = 4000;
+const DEFAULT_RESUME_CUTOFF_MS = 250;
+const PRELOAD_CONCURRENCY = 4;
 
 export interface AudioSettings {
   soundPack: SoundPackId;
@@ -25,7 +28,34 @@ export interface AudioLike {
   volume: number;
   currentTime: number;
   preload?: string;
+  readonly error?: unknown;
+  readonly networkState?: number;
+  readonly readyState?: number;
+  addEventListener?: (type: string, listener: () => void, options?: { once?: boolean }) => void;
   play: () => Promise<void> | void;
+}
+
+export interface AudioBufferLike {
+  readonly duration?: number;
+}
+
+export interface AudioContextLike {
+  readonly state: string;
+  readonly destination: unknown;
+  resume: () => Promise<void>;
+  decodeAudioData: (audioData: ArrayBuffer) => Promise<AudioBufferLike>;
+  createGain: () => {
+    gain: { value: number };
+    connect: (destination: unknown) => unknown;
+  };
+  createBufferSource: () => {
+    buffer: AudioBufferLike | null;
+    connect: (destination: unknown) => unknown;
+    start: (when?: number) => void;
+    onended: (() => void) | null;
+    disconnect?: () => void;
+  };
+  close?: () => Promise<void>;
 }
 
 export type AudioFactory = (url: string) => AudioLike | null;
@@ -33,8 +63,12 @@ export type AudioFactory = (url: string) => AudioLike | null;
 type ManagerOptions = {
   storage?: Storage | null;
   createAudio?: AudioFactory;
+  createAudioContext?: () => AudioContextLike | null;
+  fetchBuffer?: (url: string, signal: AbortSignal) => Promise<ArrayBuffer>;
   baseUrl?: string;
   now?: () => number;
+  fetchTimeoutMs?: number;
+  resumeCutoffMs?: number;
 };
 
 function clamp01(value: unknown, fallback: number): number {
@@ -56,16 +90,53 @@ function safeBrowserStorage(): Storage | null {
   }
 }
 
+function isJsdomEnv(): boolean {
+  return typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+}
+
 function defaultAudioFactory(): AudioFactory {
   return (url: string) => {
-    const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
-    if (typeof window === 'undefined' || typeof Audio === 'undefined' || isJsdom) {
+    if (typeof window === 'undefined' || typeof Audio === 'undefined' || isJsdomEnv()) {
       return null;
     }
     const audio = new Audio(url);
     audio.preload = 'auto';
     return audio;
   };
+}
+
+function defaultAudioContextFactory(): () => AudioContextLike | null {
+  return () => {
+    if (typeof window === 'undefined' || isJsdomEnv()) return null;
+    const win = window as unknown as {
+      AudioContext?: new () => AudioContextLike;
+      webkitAudioContext?: new () => AudioContextLike;
+    };
+    const Ctor = win.AudioContext ?? win.webkitAudioContext;
+    if (!Ctor) return null;
+    try {
+      return new Ctor();
+    } catch {
+      return null;
+    }
+  };
+}
+
+function defaultFetchBuffer(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
+  if (typeof fetch !== 'function') {
+    return Promise.reject(new Error('fetch unavailable'));
+  }
+  return fetch(url, { signal, cache: 'default' }).then((res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.arrayBuffer();
+  });
+}
+
+function isFallbackHealthy(audio: AudioLike): boolean {
+  if (audio.error != null) return false;
+  // HTMLMediaElement.NETWORK_NO_SOURCE === 3
+  if (audio.networkState === 3) return false;
+  return true;
 }
 
 export function sfxUrl(
@@ -122,11 +193,168 @@ export function saveAudioSettings(
 export function createSoundManager(options: ManagerOptions = {}) {
   const storage = options.storage !== undefined ? options.storage : safeBrowserStorage();
   const createAudio = options.createAudio ?? defaultAudioFactory();
+  // Nếu caller truyền createAudio giả lập riêng trong test mà không truyền createAudioContext, tắt Web Audio mặc định để test fallback gọn.
+  const createAudioContext =
+    options.createAudioContext ?? (options.createAudio ? () => null : defaultAudioContextFactory());
+  const fetchBuffer = options.fetchBuffer ?? defaultFetchBuffer;
   const now = options.now ?? (() => Date.now());
-  const cache = new Map<string, AudioLike>();
+  const fetchTimeoutMs = options.fetchTimeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS;
+  const resumeCutoffMs = options.resumeCutoffMs ?? DEFAULT_RESUME_CUTOFF_MS;
+
+  const bufferCache = new Map<string, AudioBufferLike>();
+  const inFlight = new Map<string, Promise<AudioBufferLike | null>>();
+  const preloadedPacks = new Map<SoundPackId, number>();
+  const fallbackCache = new Map<string, AudioLike>();
   const lastPlayed = new Map<SfxName, number>();
 
   let settings = loadAudioSettings(storage);
+  let audioCtx: AudioContextLike | null = null;
+  let webAudioDisabled = false;
+
+  function ensureContext(): AudioContextLike | null {
+    if (webAudioDisabled) return null;
+    if (audioCtx && audioCtx.state !== 'closed') return audioCtx;
+    audioCtx = createAudioContext();
+    if (!audioCtx) {
+      webAudioDisabled = true;
+      return null;
+    }
+    return audioCtx;
+  }
+
+  function loadBuffer(name: SfxName, pack: SoundPackId): Promise<AudioBufferLike | null> {
+    const key = `${pack}:${name}`;
+    const cached = bufferCache.get(key);
+    if (cached) return Promise.resolve(cached);
+
+    const existing = inFlight.get(key);
+    if (existing) return existing;
+
+    const ctx = ensureContext();
+    if (!ctx) return Promise.resolve(null);
+
+    const url = sfxUrl(name, pack, options.baseUrl);
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer =
+      controller && typeof setTimeout === 'function'
+        ? setTimeout(() => controller.abort(), fetchTimeoutMs)
+        : null;
+
+    const task = fetchBuffer(url, controller ? controller.signal : ({} as AbortSignal))
+      .then((ab) => {
+        const activeCtx = ensureContext();
+        if (!activeCtx) return null;
+        // slice(0) tránh lỗi detached ArrayBuffer ở một số trình duyệt.
+        return activeCtx.decodeAudioData(ab.slice(0));
+      })
+      .then((decoded) => {
+        if (decoded) bufferCache.set(key, decoded);
+        return decoded;
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (timer !== null && typeof clearTimeout === 'function') clearTimeout(timer);
+        // Luôn xóa inFlight kể cả khi lỗi/timeout để lần sau tự động tải lại thay vì kẹt vĩnh viễn.
+        inFlight.delete(key);
+      });
+
+    inFlight.set(key, task);
+    return task;
+  }
+
+  async function preloadPack(pack: SoundPackId = settings.soundPack): Promise<void> {
+    const targetPack = normalizeSoundPack(pack);
+    if (!ensureContext()) return;
+    const prevAttempt = preloadedPacks.get(targetPack);
+    if (prevAttempt !== undefined) {
+      const missing = SFX_NAMES.filter((name) => !bufferCache.has(`${targetPack}:${name}`));
+      if (missing.length === 0) return;
+      // Chỉ thử nạp lại toàn gói khi đã qua 3s kể từ lần thử trước để tránh spam mạng khi ngoại tuyến.
+      if (now() - prevAttempt < 3000) return;
+      preloadedPacks.set(targetPack, now());
+      await Promise.all(missing.map((name) => loadBuffer(name, targetPack)));
+      return;
+    }
+    preloadedPacks.set(targetPack, now());
+    for (let i = 0; i < SFX_NAMES.length; i += PRELOAD_CONCURRENCY) {
+      const batch = SFX_NAMES.slice(i, i + PRELOAD_CONCURRENCY);
+      await Promise.all(batch.map((name) => loadBuffer(name, targetPack)));
+    }
+  }
+
+  function unlock(): void {
+    const ctx = ensureContext();
+    if (ctx && ctx.state !== 'running') {
+      ctx.resume().catch(() => {});
+    }
+    if (settings.sfxEnabled) {
+      void preloadPack(settings.soundPack);
+    }
+  }
+
+  function playDecodedBuffer(ctx: AudioContextLike, buffer: AudioBufferLike, volume: number): boolean {
+    try {
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      gain.gain.value = volume;
+      source.buffer = buffer;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.onended = () => {
+        try {
+          source.disconnect?.();
+          (gain as { disconnect?: () => void }).disconnect?.();
+        } catch {
+          // ignore
+        }
+      };
+      source.start(0);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function playViaFallback(name: SfxName, pack: SoundPackId): boolean {
+    const key = `${pack}:${name}`;
+    let audio = fallbackCache.get(key) ?? null;
+    if (audio && !isFallbackHealthy(audio)) {
+      fallbackCache.delete(key);
+      audio = null;
+    }
+    if (!audio) {
+      audio = createAudio(sfxUrl(name, pack, options.baseUrl));
+      if (!audio) return false;
+      fallbackCache.set(key, audio);
+      const evict = () => {
+        if (fallbackCache.get(key) === audio) fallbackCache.delete(key);
+      };
+      audio.addEventListener?.('error', evict, { once: true });
+      audio.addEventListener?.('abort', evict, { once: true });
+      audio.addEventListener?.('stalled', evict, { once: true });
+    }
+
+    try {
+      audio.volume = settings.sfxVolume;
+      if (typeof audio.readyState !== 'number' || audio.readyState >= 1) {
+        audio.currentTime = 0;
+      }
+      const result = audio.play();
+      if (result && typeof result.catch === 'function') {
+        result.catch((err: unknown) => {
+          const errName = (err as { name?: string } | null)?.name;
+          // Lỗi do hỏng nguồn/hủy tải khi lag: xóa cache để lần sau tự động tải lại.
+          if ((errName === 'NotSupportedError' || errName === 'AbortError') && fallbackCache.get(key) === audio) {
+            fallbackCache.delete(key);
+          }
+        });
+      }
+      return true;
+    } catch {
+      fallbackCache.delete(key);
+      return false;
+    }
+  }
 
   function getSettings(): AudioSettings {
     return { ...settings };
@@ -134,6 +362,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
 
   function updateSettings(patch: Partial<AudioSettings>): AudioSettings {
     settings = saveAudioSettings({ ...settings, ...patch }, storage);
+    if (settings.sfxEnabled) void preloadPack(settings.soundPack);
     return getSettings();
   }
 
@@ -151,28 +380,41 @@ export function createSoundManager(options: ManagerOptions = {}) {
 
     const pack = normalizeSoundPack(packOverride ?? settings.soundPack);
     const key = `${pack}:${name}`;
-    let audio = cache.get(key) ?? null;
-    if (!audio) {
-      audio = createAudio(sfxUrl(name, pack, options.baseUrl));
-      if (!audio) return false;
-      cache.set(key, audio);
+    const ctx = ensureContext();
+
+    if (ctx) {
+      // Nền: bảo đảm gói hiện tại đang được nạp sẵn vào RAM.
+      void preloadPack(pack);
+      const buffer = bufferCache.get(key);
+      if (buffer) {
+        if (ctx.state === 'running') {
+          if (playDecodedBuffer(ctx, buffer, settings.sfxVolume)) return true;
+        } else {
+          const requestedAt = now();
+          ctx
+            .resume()
+            .then(() => {
+              // Bỏ qua nếu trình duyệt/CPU treo quá lâu trước khi mở lại AudioContext (tránh dội âm thanh trễ).
+              if (now() - requestedAt <= resumeCutoffMs && audioCtx?.state === 'running') {
+                playDecodedBuffer(audioCtx, buffer, settings.sfxVolume);
+              }
+            })
+            .catch(() => {});
+          return true;
+        }
+      } else {
+        void loadBuffer(name, pack);
+      }
     }
 
-    try {
-      audio.volume = settings.sfxVolume;
-      audio.currentTime = 0;
-      const result = audio.play();
-      if (result && typeof result.catch === 'function') {
-        result.catch(() => {});
-      }
-      return true;
-    } catch {
-      return false;
-    }
+    return playViaFallback(name, pack);
   }
 
   function clearCache() {
-    cache.clear();
+    bufferCache.clear();
+    inFlight.clear();
+    preloadedPacks.clear();
+    fallbackCache.clear();
     lastPlayed.clear();
   }
 
@@ -180,6 +422,8 @@ export function createSoundManager(options: ManagerOptions = {}) {
     getSettings,
     updateSettings,
     reloadSettings,
+    preloadPack,
+    unlock,
     playSfx,
     clearCache,
   };
@@ -193,13 +437,22 @@ export function playSfx(name: SfxName, packOverride?: SoundPackId): boolean {
   return soundManager.playSfx(name, packOverride);
 }
 
-/** Gắn âm thanh click toàn cục cho nút UI (bỏ qua ô bàn cờ và nút có data-sfx="none"). */
+/** Gắn âm thanh click toàn cục cho nút UI (bỏ qua ô bàn cờ và nút có data-sfx) và mở khóa AudioContext sớm. */
 export function installUiClickSfx(
   doc: Document | null = typeof document !== 'undefined' ? document : null,
-  manager: Pick<SoundManager, 'playSfx'> = soundManager,
+  manager: Pick<SoundManager, 'playSfx'> & Partial<Pick<SoundManager, 'unlock' | 'preloadPack'>> = soundManager,
 ): () => void {
   if (!doc) return () => {};
+
+  // Tự động tải trước gói SFX mặc định (chỉ chạy trong trình duyệt có Web Audio; an toàn trong JSDOM).
+  void manager.preloadPack?.();
+
+  const onUnlock = () => {
+    manager.unlock?.();
+  };
+
   const onClick = (event: Event) => {
+    manager.unlock?.();
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     if (target.closest('[data-sfx], [data-square], [data-sq], .board, .wcb, .wcb-frame')) return;
@@ -208,6 +461,13 @@ export function installUiClickSfx(
     if (control.matches(':disabled') || control.getAttribute('aria-disabled') === 'true') return;
     manager.playSfx('ui-click');
   };
+
+  doc.addEventListener('pointerdown', onUnlock, { capture: true, passive: true });
+  doc.addEventListener('keydown', onUnlock, { capture: true, passive: true });
   doc.addEventListener('click', onClick, { capture: true });
-  return () => doc.removeEventListener('click', onClick, { capture: true });
+  return () => {
+    doc.removeEventListener('pointerdown', onUnlock, { capture: true });
+    doc.removeEventListener('keydown', onUnlock, { capture: true });
+    doc.removeEventListener('click', onClick, { capture: true });
+  };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { type Color, replay, statusOf } from 'shared';
 import { playSfx } from './soundManager';
 import type { SfxName } from './themes';
@@ -51,7 +51,7 @@ export function useMoveSfx(moves: readonly string[], options: UseMoveSfxOptions 
   const { fen, perspectiveColor, skipOutcome, pieceOnly, enabled = true } = options;
   const prevRef = useRef({ len: moves.length, fen });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (fen !== prevRef.current.fen) {
       prevRef.current = { len: moves.length, fen };
       return;
@@ -77,7 +77,7 @@ export function useOutcomeSfx(
 ): void {
   const prevRef = useRef<GameEndLike | null | undefined>(outcome);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const becameOver = !prevRef.current && Boolean(outcome);
     prevRef.current = outcome;
     if (!becameOver || !outcome) return;
@@ -106,7 +106,7 @@ export function useClockLowSfx(
   const warnedRef = useRef(false);
   const prevMsRef = useRef<number | null>(remainingMs ?? null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ms = remainingMs ?? null;
     if (ms === null || ms > thresholdMs) {
       warnedRef.current = false;
