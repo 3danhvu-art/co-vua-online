@@ -114,6 +114,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <Mode href="/local" piece="wp" title="Chơi chung máy" pieceSrc={pieceSrc}>Hai người, một màn hình. Có cả Weird.</Mode>
             <Mode href="/bot" piece="wb" title="Chơi với máy" pieceSrc={pieceSrc}>Luyện với Stockfish, chế độ Cổ điển.</Mode>
             <Mode href="/puzzles" piece="wn" title="Bài tập chiến thuật" pieceSrc={pieceSrc}>Giải đòn chiến thuật và chiếu hết theo độ khó.</Mode>
+            <Mode href="/courses" piece="wq" title="Khóa học cơ bản" pieceSrc={pieceSrc}>4 chặng tương tác từ luật FIDE đến tàn cuộc.</Mode>
           </div>
         </section>
 
@@ -364,6 +365,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
           <Link to="/local"><img src="/art/pieces/wp.png" alt="" />Cờ thường chung máy</Link>
           <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />Chơi với máy</Link>
           <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />Bài tập (Puzzle)</Link>
+          <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />Khóa học</Link>
           <Link to="/history"><img src={artIcon('slow')} alt="" />Lịch sử</Link>
           <Link to="/settings"><Icon name="gear" />Cài đặt</Link>
         </nav>

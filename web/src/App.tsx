@@ -8,6 +8,7 @@ import Shell from './app/Shell';
 import SignedIn, { type SignedInView } from './app/SignedIn';
 import { useAccount } from './app/useAccount';
 import BotGame from './bot/BotGame';
+import CoursePage from './courses/CoursePage';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
 import LocalGame from './LocalGame';
@@ -123,6 +124,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/weird" element={offline(<WeirdLocal />)} />
         <Route path="/bot" element={offline(<BotGame />)} />
         <Route path="/puzzles" element={offline(<PuzzleGame />)} />
+        <Route path="/courses" element={offline(<CoursePage />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route
