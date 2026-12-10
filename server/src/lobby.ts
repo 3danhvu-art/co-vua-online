@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Color, GameSnapshot, PlayerInfo, RatingChanges, ServerEvents } from 'shared';
 import { EloGuard } from './eloGuard';
+import { NO_ENGINE_REVIEW, reviewGame, type AnalyzePosition } from './engineReview';
 import { Match } from './match';
 import { Matchmaker } from './matchmaker';
 import { audit, WindowCounter } from './security';
@@ -14,6 +15,7 @@ export type LobbyOptions = {
   now: () => number;
   random: () => number;
   onFinished: (game: GameSnapshot) => void | Promise<RatingChanges | null | void>;
+  analyzeGame?: AnalyzePosition;
 };
 
 export class Lobby {
@@ -128,10 +130,17 @@ export class Lobby {
     const now = this.options.now();
     const snapshot = match.snapshot(now);
     const policy = this.eloGuard.evaluate(snapshot, now);
-    const game = { ...snapshot, rated: policy.rated, integrityReason: policy.reason };
+    const baseGame = { ...snapshot, rated: policy.rated, integrityReason: policy.reason };
+
     Promise.resolve()
-      .then(() => this.options.onFinished(game))
-      .then((changes) => changes && this.applyRatings(game, changes))
-      .catch((error) => console.error('Không lưu được ván', game.id, error));
+      .then(async () => {
+        const engineReview = this.options.analyzeGame
+          ? await reviewGame(baseGame.moves, this.options.analyzeGame)
+          : NO_ENGINE_REVIEW;
+        return { ...baseGame, engineReview };
+      })
+      .then((game) => this.options.onFinished(game))
+      .then((changes) => changes && this.applyRatings(baseGame, changes))
+      .catch((error) => console.error('Không lưu hoặc phân tích được ván', baseGame.id, error));
   }
 }
