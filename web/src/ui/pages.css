@@ -136,7 +136,7 @@
   background: var(--panel);
   border: var(--panel-border);
   box-shadow: var(--panel-shadow);
-  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end);
+  transition: transform 110ms cubic-bezier(.2, .8, .2, 1), box-shadow 110ms ease-out;
 }
 .wc .wcp-mode { color: var(--text); }
 .wcp-mode img { image-rendering: pixelated; }
@@ -155,7 +155,7 @@
 .wcp-band p { color: #b8a98f; font-size: 15px; line-height: 1.6; }
 .wcp-minis { display: flex; gap: 20px; flex-wrap: wrap; }
 .wcp-mini { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 0; background: none; border: 0; color: #e8dcc4; font: 500 14px/1.2 var(--font-body); cursor: pointer; }
-.wcp-mini-board { display: grid; grid-template-columns: repeat(4, 40px); grid-auto-rows: 40px; border: 3px solid #f3e9d6; transition: transform 80ms steps(2, end); }
+.wcp-mini-board { display: grid; grid-template-columns: repeat(4, 40px); grid-auto-rows: 40px; border: 3px solid #f3e9d6; transition: transform 110ms cubic-bezier(.2, .8, .2, 1), box-shadow 110ms ease-out; }
 .wcp-mini-board i { position: relative; }
 .wcp-mini-board img { position: absolute; inset: 0; width: 40px; height: 40px; image-rendering: pixelated; }
 .t-light .wcp-mini-board i { background: #b9d68f; } .t-light .wcp-mini-board i:nth-child(4n + 2), .t-light .wcp-mini-board i:nth-child(4n + 4) { background: #84b664; }

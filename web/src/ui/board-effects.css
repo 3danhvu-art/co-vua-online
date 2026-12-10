@@ -8,9 +8,10 @@
 
 .wcc-board-motion { position: relative; }
 .board:has(> .wcc-board-motion[data-turning]) { overflow: clip; }
-.wcc-board-motion[data-turning] { animation: wcc-board-rotate 420ms cubic-bezier(.35, .04, .25, 1) both; }
+.wcc-board-motion[data-turning] { will-change: transform; animation: wcc-board-rotate 260ms cubic-bezier(.22, .8, .3, 1) both; }
 .wcc-board-motion[data-turning] :is(.wcc-piece, .move-mark, [data-square] > span) {
-  animation: wcc-board-upright 420ms cubic-bezier(.35, .04, .25, 1) both;
+  will-change: transform;
+  animation: wcc-board-upright 260ms cubic-bezier(.22, .8, .3, 1) both;
 }
 @keyframes wcc-board-rotate {
   0% { transform: rotate(0) scale(1); }

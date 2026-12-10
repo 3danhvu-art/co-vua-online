@@ -66,7 +66,7 @@ export default function GameBoard({
       setVisibleSide(orientation);
       return;
     }
-    const fallback = window.setTimeout(() => setVisibleSide(orientation), 460);
+    const fallback = window.setTimeout(() => setVisibleSide(orientation), 300);
     return () => window.clearTimeout(fallback);
   }, [turning, orientation]);
 

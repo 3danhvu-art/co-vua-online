@@ -61,9 +61,9 @@
   background:
     conic-gradient(at 2px 2px, transparent 75%, rgba(0, 0, 0, 0.35) 0) 0 0 / 4px 4px,
     rgba(10, 6, 10, 0.55);
-  animation: wc-fade 160ms steps(2, end);
+  animation: wc-fade 120ms ease-out;
 }
-.wc .wc-dialog-body { position: relative; display: flex; flex-direction: column; gap: 12px; text-align: center; padding: 10px 14px 12px; animation: wc-dialog-in 260ms steps(4, end) both; }
+.wc .wc-dialog-body { position: relative; display: flex; flex-direction: column; gap: 12px; text-align: center; padding: 10px 14px 12px; animation: wc-dialog-in 160ms cubic-bezier(.2, .8, .2, 1) both; }
 .wc .wc-dialog-kicker { font: 500 14px/1 var(--font-pixel); color: var(--text-2); letter-spacing: 0.06em; }
 .wc .wc-dialog-title { font-size: 32px; text-shadow: var(--title-shadow); }
 .wc .wc-dialog.win .wc-dialog-title { color: var(--accent); }
@@ -114,36 +114,15 @@
 .wc .wc-dialog.win .wc-elo b { animation: wc-count 600ms steps(6, end) 300ms both; }
 @keyframes wc-count { from { opacity: 0; transform: translateY(10px); } }
 
-/* ---------- Page enter: pixel-band wipe, then panels rise one after another ---------- */
-.wc .wc-route { animation: wc-wipe 240ms steps(6, end); }
-@keyframes wc-wipe { from { clip-path: inset(0 0 100% 0); } }
+/* ---------- Page enter: GPU opacity + crisp panel rise without clip-path/long cascade delays ---------- */
+.wc .wc-route { animation: wc-wipe 140ms ease-out both; }
+@keyframes wc-wipe { from { opacity: 0; transform: translateY(4px); } }
 .wc .wc-route main .wc-panel,
 .wc .wc-route .wcp-feature,
-.wc .wc-route .wcm-center { animation: wc-rise 320ms steps(4, end) backwards; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 70ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 140ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 210ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 280ms; }
-.wc .wc-route .wcm-right > * { animation-delay: 120ms; }
-@keyframes wc-rise { from { opacity: 0; transform: translateY(16px); } 50% { opacity: 1; } }
-
-.wc .wc-elo { font: 500 18px/1 var(--font-pixel); color: var(--text); display: flex; gap: 10px; align-items: baseline; }
-.wc .wc-elo b { font-size: 26px; }
-.wc .wc-elo span { padding: 4px 6px; background: var(--panel-2); }
-.wc .wc-elo.up span { color: var(--ok); }
-.wc .wc-elo.down span { color: var(--danger); }
-.wc .wc-dialog.win .wc-elo b { animation: wc-count 600ms steps(6, end) 300ms both; }
-@keyframes wc-count { from { opacity: 0; transform: translateY(10px); } }
-
-/* ---------- Page enter: pixel-band wipe, then panels rise one after another ---------- */
-.wc .wc-route { animation: wc-wipe 240ms steps(6, end); }
-@keyframes wc-wipe { from { clip-path: inset(0 0 100% 0); } }
-.wc .wc-route main .wc-panel,
-.wc .wc-route .wcp-feature,
-.wc .wc-route .wcm-center { animation: wc-rise 320ms steps(4, end) backwards; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 70ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 140ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 210ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 280ms; }
-.wc .wc-route .wcm-right > * { animation-delay: 120ms; }
-@keyframes wc-rise { from { opacity: 0; transform: translateY(16px); } 50% { opacity: 1; } }
+.wc .wc-route .wcm-center { animation: wc-rise 160ms cubic-bezier(.2, .8, .2, 1) backwards; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 20ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 40ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 60ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 75ms; }
+.wc .wc-route .wcm-right > * { animation-delay: 35ms; }
+@keyframes wc-rise { from { opacity: 0; transform: translateY(10px); } }
