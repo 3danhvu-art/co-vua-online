@@ -364,6 +364,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
           <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />Sảnh xếp hạng</NavLink>
           <Link to="/local"><img src="/art/pieces/wp.png" alt="" />Cờ thường chung máy</Link>
           <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />Chơi với máy</Link>
+          <Link to="/coach"><img src="/art/pieces/wk.png" alt="" />Đấu cùng HLV</Link>
           <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />Bài tập (Puzzle)</Link>
           <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />Khóa học</Link>
           <Link to="/history"><img src={artIcon('slow')} alt="" />Lịch sử</Link>

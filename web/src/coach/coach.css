@@ -1,0 +1,88 @@
+.wccoach-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--radius, 6px);
+  border: 1px solid var(--edge, rgba(255, 255, 255, 0.14));
+  background: var(--panel-2, rgba(255, 255, 255, 0.05));
+  border-left: 4px solid #6fb4d8;
+}
+
+.wccoach-box.mood-praise {
+  border-left-color: #4c9f50;
+}
+
+.wccoach-box.mood-warn {
+  border-left-color: #f2c14e;
+}
+
+.wccoach-box.mood-blunder {
+  border-left-color: #e0521a;
+}
+
+.wccoach-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.wccoach-head strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.wccoach-head small {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.wccoach-avatar {
+  flex: none;
+  border-radius: 50%;
+  background: rgba(242, 193, 78, 0.16);
+  padding: 2px;
+}
+
+.wccoach-msg,
+.wccoach-sub,
+.wccoach-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.wccoach-sub {
+  opacity: 0.85;
+  font-style: italic;
+}
+
+.wccoach-hint {
+  padding: 0.45rem 0.6rem;
+  border-radius: 4px;
+  background: rgba(242, 193, 78, 0.15);
+}
+
+.wccoach-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.wccoach-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.wccoach-mode-row select {
+  padding: 0.28rem 0.45rem;
+  border-radius: var(--radius, 4px);
+  border: 2px solid var(--edge, rgba(128, 128, 128, 0.35));
+  background: var(--panel-2, transparent);
+  color: var(--text, inherit);
+}

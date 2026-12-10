@@ -123,6 +123,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/local" element={offline(<LocalGame />)} />
         <Route path="/weird" element={offline(<WeirdLocal />)} />
         <Route path="/bot" element={offline(<BotGame />)} />
+        <Route path="/coach" element={offline(<BotGame initialCoach="full" />)} />
         <Route path="/puzzles" element={offline(<PuzzleGame />)} />
         <Route path="/courses" element={offline(<CoursePage />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />

@@ -6,6 +6,15 @@ import Review from '../analysis/Review';
 import type { Book } from '../analysis/openings';
 import { loadShowEval, saveShowEval } from '../analysis/settings';
 import { useAnalysis } from '../analysis/useAnalysis';
+import CoachBox from '../coach/CoachBox';
+import {
+  buildCoachAdvice,
+  buildHintText,
+  COACH_MODES,
+  type CoachMode,
+  loadCoachMode,
+  saveCoachMode,
+} from '../coach/coach';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
@@ -15,9 +24,21 @@ import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 /** Máy trả lời quá nhanh thì khó theo dõi. */
 const MIN_THINK_MS = 400;
 
-type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; random?: () => number; thinkMs?: number };
+type Props = {
+  createEngine?: () => Engine;
+  loadBook?: () => Promise<Book>;
+  random?: () => number;
+  thinkMs?: number;
+  initialCoach?: CoachMode;
+};
 
-export default function BotGame({ createEngine = loadStockfish, loadBook, random = Math.random, thinkMs = MIN_THINK_MS }: Props) {
+export default function BotGame({
+  createEngine = loadStockfish,
+  loadBook,
+  random = Math.random,
+  thinkMs = MIN_THINK_MS,
+  initialCoach,
+}: Props) {
   const [match, setMatch] = useState<BotMatch | null>(() => loadBotMatch(localStorage));
   useEffect(() => saveBotMatch(localStorage, match), [match]);
 
@@ -29,6 +50,7 @@ export default function BotGame({ createEngine = loadStockfish, loadBook, random
       loadBook={loadBook}
       random={random}
       thinkMs={thinkMs}
+      initialCoach={initialCoach}
       onChange={(moves) => setMatch({ ...match, moves })}
       onNew={() => setMatch(null)}
     />
@@ -95,23 +117,31 @@ function Setup({ random, onStart }: { random: () => number; onStart: (match: Bot
   );
 }
 
-type PlayingProps = Required<Omit<Props, 'loadBook'>> & {
+type PlayingProps = Required<Omit<Props, 'loadBook' | 'initialCoach'>> & {
   loadBook?: () => Promise<Book>;
+  initialCoach?: CoachMode;
   match: BotMatch;
   onChange: (moves: string[]) => void;
   onNew: () => void;
 };
 
-function Playing({ match: { level, you, moves }, createEngine, loadBook, random, thinkMs, onChange, onNew }: PlayingProps) {
+function Playing({ match: { level, you, moves }, createEngine, loadBook, random, thinkMs, initialCoach, onChange, onNew }: PlayingProps) {
   const engine = useRef<Engine | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const status = getStatus(moves);
   const [showEval, setShowEval] = useState(() => loadShowEval(localStorage));
+  const [coachMode, setCoachMode] = useState<CoachMode>(() => initialCoach ?? loadCoachMode(localStorage));
+  const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
-  const analysis = useAnalysis(moves, showEval && !reviewing, { createEngine, loadBook });
+  const analysisEnabled = (showEval || coachMode !== 'off') && !reviewing;
+  const analysis = useAnalysis(moves, analysisEnabled, { createEngine, loadBook });
   const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !status.over && status.turn !== you;
+
+  useEffect(() => {
+    setHintLevel(0);
+  }, [moves.length]);
 
   useEffect(
     () => () => {
@@ -165,6 +195,30 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
     setAttempt(attempt + 1);
   }
 
+  const lastIndex = moves.length - 1;
+  const lastWasPlayer = lastIndex >= 0 && mine(lastIndex);
+  const primaryAdvice =
+    coachMode !== 'off' && lastIndex >= 0
+      ? buildCoachAdvice(moves[lastIndex], analysis.reviewed[lastIndex], lastWasPlayer, coachMode)
+      : null;
+  const coachAdvice =
+    primaryAdvice ??
+    (coachMode !== 'off' && !lastWasPlayer && undoTo >= 0
+      ? buildCoachAdvice(moves[undoTo], analysis.reviewed[undoTo], true, coachMode)
+      : null);
+
+  const currentEval = analysis.evals[moves.length];
+  const bestForPlayer = !status.over && !botTurn ? currentEval?.best ?? null : null;
+  const currentFen = replay(moves).fen();
+  const hintText =
+    hintLevel > 0 && bestForPlayer
+      ? buildHintText(currentFen, bestForPlayer, hintLevel as 1 | 2)
+      : null;
+  const hintArrows =
+    hintLevel === 2 && bestForPlayer
+      ? [{ startSquare: bestForPlayer.slice(0, 2), endSquare: bestForPlayer.slice(2, 4), color: '#4c9f50' }]
+      : [];
+
   const turnLabel = status.over ? statusText(status)
     : botTurn ? (failed ? 'Máy cờ gặp lỗi' : 'Máy đang nghĩ…')
       : status.check ? 'Bạn đang bị chiếu' : 'Đến lượt bạn';
@@ -177,7 +231,7 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
       moves={moves}
       moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
       evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
-      board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
+      board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} arrows={hintArrows} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
       controls={
         <>
           <p>Mức <strong>{LEVELS[level].label} ({LEVELS[level].elo} Elo)</strong> · Bạn cầm {you === 'w' ? 'Trắng' : 'Đen'}</p>
@@ -208,7 +262,37 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
             }} />
             Hiện đánh giá
           </label>
-          {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
+          <label className="wccoach-mode-row">
+            Huấn luyện viên
+            <select
+              value={coachMode}
+              onChange={(e) => {
+                const next = e.target.value as CoachMode;
+                setCoachMode(next);
+                saveCoachMode(localStorage, next);
+              }}
+            >
+              {(Object.keys(COACH_MODES) as CoachMode[]).map((m) => (
+                <option key={m} value={m}>{COACH_MODES[m].label}</option>
+              ))}
+            </select>
+          </label>
+          {coachMode !== 'off' && (
+            <CoachBox
+              advice={coachAdvice}
+              hintText={hintText}
+              hintLevel={hintLevel}
+              canHint={!status.over && !botTurn && !!bestForPlayer}
+              canUndo={undoTo >= 0}
+              thinking={analysis.progress.done < analysis.progress.total && !analysis.failed}
+              onHint={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
+              onRetryMove={() => {
+                setFailed(false);
+                onChange(moves.slice(0, undoTo));
+              }}
+            />
+          )}
+          {analysisEnabled && analysis.failed && <EngineError onRetry={analysis.retry} />}
           {showEval && moves.length > 0 && (
             <div className="wcc-eval-feedback">
               <MoveCard san={moves.at(-1)} reviewed={analysis.reviewed.at(-1)} failed={analysis.failed} />

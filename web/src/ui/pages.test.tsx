@@ -70,6 +70,7 @@ describe('Menu', () => {
     expect(href('Sảnh xếp hạng')).toBe('/menu');
     expect(href('Cờ thường chung máy')).toBe('/local');
     expect(href('Chơi với máy')).toBe('/bot');
+    expect(href('Đấu cùng HLV')).toBe('/coach');
     expect(href('Bài tập (Puzzle)')).toBe('/puzzles');
     expect(href('Khóa học')).toBe('/courses');
     expect(href('Lịch sử')).toBe('/history');
