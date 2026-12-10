@@ -34,17 +34,26 @@ export async function reviewGame(
   let compared = 0;
 
   for (let i = 0; i < moves.length; i++) {
-    const prefix = moves.slice(0, i);
-    const chess = replay(prefix);
+    let chess;
+    try {
+      chess = replay(moves.slice(0, i));
+    } catch {
+      return { ...NO_ENGINE_REVIEW, status: 'failed' };
+    }
     if (chess.isGameOver()) break;
 
     try {
-      const result = await analyze(prefix);
+      const chessBeforeMove = replay(moves.slice(0, i));
+      const chessAfterMove = replay(moves.slice(0, i + 1));
+      const actualLan = chessAfterMove.history({ verbose: true }).at(-1)?.lan;
+      if (!actualLan) continue;
+      const result = await analyze(moves.slice(0, i));
       compared++;
-      if (result.bestLan && result.bestLan === result.actualLan) matches++;
+      if (result.bestLan && result.bestLan === actualLan) matches++;
       if (result.bestCp !== null && result.actualCp !== null) {
         scores.push(Math.max(0, result.bestCp - result.actualCp));
       }
+      void chessBeforeMove;
     } catch {
       return { ...NO_ENGINE_REVIEW, status: 'failed' };
     }
