@@ -1,5 +1,7 @@
+import { chessStatus } from './i18n/chessStatus';
+import { useLocale } from './i18n/LocaleProvider';
 import { useEffect, useState } from 'react';
-import { getStatus, statusText } from 'shared';
+import { getStatus } from 'shared';
 import MoveCard from './analysis/MoveCard';
 import type { Book } from './analysis/openings';
 import { EngineError, EvalBar } from './analysis/parts';
@@ -17,6 +19,7 @@ import { Icon } from './ui/components';
 type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book> };
 
 export default function LocalGame({ createEngine, loadBook }: Props) {
+  const { t } = useLocale();
   const [moves, setMoves] = useState(() => loadMoves(localStorage));
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [showEval, setShowEval] = useState(() => loadShowEval(localStorage));
@@ -29,7 +32,7 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
   useMoveSfx(moves);
 
   function newGame() {
-    if (moves.length && !status.over && !window.confirm('Bỏ ván đang chơi?')) return;
+    if (moves.length && !status.over && !window.confirm(t('abandonTheCurrentGame'))) return;
     playSfx('game-start');
     setMoves([]);
   }
@@ -42,8 +45,8 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
 
   return (
     <ClassicMatch
-      title="Cờ thường chung máy"
-      status={statusText(status)}
+      title={t('localClassicChess')}
+      status={chessStatus(status, t)}
       tone={status.over ? 'over' : status.check ? 'check' : undefined}
       moves={moves}
       moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
@@ -53,9 +56,9 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
         <>
           <div className="wcc-actions">
             <button className="wc-btn" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>
-              <Icon name="flip" />Xoay bàn
+              <Icon name="flip" />{t('flipBoard')}
             </button>
-            <button className="wc-btn" data-sfx={!moves.length || status.over ? 'game-start' : undefined} onClick={newGame}><Icon name="plus" />Ván mới</button>
+            <button className="wc-btn" data-sfx={!moves.length || status.over ? 'game-start' : undefined} onClick={newGame}><Icon name="plus" />{t('newGame')}</button>
           </div>
           <label className="wcc-eval">
             <input
@@ -66,7 +69,7 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
                 saveShowEval(localStorage, e.target.checked);
               }}
             />
-            Hiện đánh giá
+            {t('showEvaluation')}
           </label>
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
           {showEval && moves.length > 0 && (
@@ -74,7 +77,7 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
               <MoveCard san={moves.at(-1)} reviewed={analysis.reviewed.at(-1)} failed={analysis.failed} />
             </div>
           )}
-          {status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>Phân tích ván</button>}
+          {status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
         </>
       }
     />

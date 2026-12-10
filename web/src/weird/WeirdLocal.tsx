@@ -1,6 +1,9 @@
+import { type Translate } from '../i18n/locale';
+import { chessStatus } from '../i18n/chessStatus';
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type Color, type Loadout, loadoutErrors, type MoveInput, PRESETS, presetFor, RANGE_TEXT, replayWeird, statusText,
+  type Color, type Loadout, loadoutIssues, type MoveInput, PRESETS, presetFor, replayWeird,
   weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
@@ -11,6 +14,16 @@ import { describe } from './events';
 import WeirdBoard from './WeirdBoard';
 
 type Saved = { white: string; black: string; moves: MoveInput[] };
+const PRESET_NAMES = { balanced: 'balanced', attack: 'attack', defense: 'defense' } as const;
+
+function presetName(id: string, t: Translate) {
+  return Object.hasOwn(PRESET_NAMES, id) ? t(PRESET_NAMES[id as keyof typeof PRESET_NAMES]) : id;
+}
+
+function rangeText(t: Translate) {
+  return { p: t('rangePawn'), n: t('rangeStep'), b: t('rangeStep'), r: t('rangeRook'), q: t('rangeQueen'), k: t('rangeKing') };
+}
+
 const KEY = 'co-vua:weird-chung-may';
 
 function load(): Saved | null {
@@ -59,37 +72,38 @@ export default function WeirdLocal() {
 }
 
 function Setup({ onStart }: { onStart: (white: string, black: string) => void }) {
+  const { t } = useLocale();
   const [white, setWhite] = useState(PRESETS[0].id);
   const [black, setBlack] = useState(PRESETS[0].id);
   const errors = useMemo(() => {
     const loadouts = loadoutsOf({ white, black });
-    return [...loadoutErrors('w', loadouts.w), ...loadoutErrors('b', loadouts.b)];
-  }, [white, black]);
+    return [...loadoutIssues('w', loadouts.w), ...loadoutIssues('b', loadouts.b)].map(([key, ...args]) => t(key, ...args));
+  }, [white, black, t]);
 
   return (
     <WeirdSetup
-      presets={PRESETS}
+      presets={PRESETS.map((preset) => ({ ...preset, name: presetName(preset.id, t) }))}
       white={white}
       black={black}
       onPick={(side, id) => (side === 'w' ? setWhite(id) : setBlack(id))}
       errors={errors}
       onStart={() => onStart(white, black)}
       pieceSrc={pieceSrc}
-      rangeText={RANGE_TEXT}
+      rangeText={rangeText(t)}
     />
   );
 }
 
 function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
+  const { t } = useLocale();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);
   const status = weirdStatus(state);
-  const presetName = (id: string) => PRESETS.find((p) => p.id === id)?.name ?? id;
 
   const log: LogEntry[] = played.flatMap((p, i) =>
     p.events.flatMap((event) => {
-      const line = describe(event);
+      const line = describe(event, t);
       return line ? [{ turn: Math.floor(i / 2) + 1, side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
     }),
   );
@@ -128,12 +142,12 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
 
   return (
     <WeirdTable
-      status={statusText(status)}
+      status={chessStatus(status, t)}
       over={status.over}
       check={!status.over && status.check}
       turn={state.turn}
       moveNumber={Math.floor(saved.moves.length / 2) + 1}
-      presets={{ w: presetName(saved.white), b: presetName(saved.black) }}
+      presets={{ w: presetName(saved.white, t), b: presetName(saved.black, t) }}
       board={
         <WeirdBoard
           state={state}
@@ -152,8 +166,8 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
             square: inspect,
             abilities: piece.abilities.filter((a) => a !== 'block' || !piece.blockUsed),
             status: [
-              ...(piece.blockUsed && piece.abilities.includes('block') ? ['Đã dùng Chặn.'] : []),
-              ...(piece.slowed > 0 ? [`Bị Làm chậm thêm ${piece.slowed} lần đi.`] : []),
+              ...(piece.blockUsed && piece.abilities.includes('block') ? [t('blockHasBeenUsed')] : []),
+              ...(piece.slowed > 0 ? [t('weirdLocal.slowedFor0MoreMoves', piece.slowed)] : []),
             ],
           }
           : null
@@ -164,9 +178,9 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
       moves={played.map((p) => p.notation)}
       canUndo={saved.moves.length > 0}
       onUndo={() => onChange(saved.moves.slice(0, -1))}
-      onNew={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}
+      onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
       onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
-      rangeText={RANGE_TEXT}
+      rangeText={rangeText(t)}
     />
   );
 }

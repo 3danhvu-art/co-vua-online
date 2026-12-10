@@ -1,10 +1,11 @@
+import { playSfx } from '../audio/soundManager';
+import { useLocale } from '../i18n/LocaleProvider';
 /**
  * Pixel board view: top-down 8x8, whole-number sprite scale, click-click and drag-drop.
  * Presentational: the parent owns the rules and passes pieces, targets and the last move.
  */
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { playSfx } from '../audio/soundManager';
-import { type AbilityCode, AbilityBadges, PIECE_NAME, type PieceCode, type Side } from './game-data';
+import { type AbilityCode, AbilityBadges, coloredPiece, type PieceCode, type Side } from './game-data';
 import './board.css';
 
 export type Effect = 'lava' | 'ice' | 'portal';
@@ -35,7 +36,7 @@ type Props = {
 };
 
 const FILES = 'abcdefgh';
-const EFFECT_NAME: Record<Effect, string> = { lava: 'dung nham', ice: 'đóng băng', portal: 'cổng' };
+const EFFECT_NAME = { lava: 'lavaEffect', ice: 'frozen', portal: 'portal' } as const;
 
 function coords(square: string, orientation: Side) {
   const file = FILES.indexOf(square[0]);
@@ -46,8 +47,9 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], lastMove = null,
   effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label = 'Bàn cờ',
+  label,
 }: Props) {
+  const { t } = useLocale();
   const squares = useMemo(() => {
     const list: string[] = [];
     for (let row = 0; row < 8; row++)
@@ -119,7 +121,7 @@ export default function PixelBoard({
         className={`wcb${shake && fx?.id === shake ? ' shake' : ''}`}
         key={shake}
         role="grid"
-        aria-label={label}
+        aria-label={label ?? t('chessboard')}
         onAnimationEnd={(e) => e.animationName === 'wcb-shake' && setShake(0)}
       >
         {squares.map((sq) => {
@@ -139,7 +141,7 @@ export default function PixelBoard({
             isTarget && 'tgt', isCapture && 'cap', fx?.check === sq && 'check',
             fx?.capture && fx.to === sq && 'hit', drag?.square === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
-          const name = piece ? PIECE_NAME[piece] : '';
+          const name = piece ? coloredPiece(piece, t) : '';
           return (
             <button
               key={sq}
@@ -149,7 +151,7 @@ export default function PixelBoard({
               className={cls}
               data-sq={sq}
               tabIndex={sq === focus ? 0 : -1}
-              aria-label={[sq, name, effect && EFFECT_NAME[effect], tags[sq]?.label, isTarget && 'đi được', isCapture && 'bắt được', selected === sq && 'đang chọn'].filter(Boolean).join(', ')}
+              aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), selected === sq && t('selected')].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
               onClick={() => {
                 if (dragged.current) return void (dragged.current = false);

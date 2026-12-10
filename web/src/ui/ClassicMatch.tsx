@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import type { ReactNode } from 'react';
 import type { MoveKind } from '../analysis/judge';
 import MoveList from '../MoveList';
@@ -19,6 +20,7 @@ export default function ClassicMatch({
   player?: ReactNode;
   controls: ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <section className="wcc-match">
       <div className="wcc-main">
@@ -34,11 +36,11 @@ export default function ClassicMatch({
         {player}
       </div>
       <aside className="wcc-side">
-        <Panel title={tone === 'over' ? 'Sau ván đấu' : 'Trong ván'} className="wcc-controls">
+        <Panel title={tone === 'over' ? t('afterTheGame') : t('duringTheGame')} className="wcc-controls">
           {controls}
         </Panel>
         <details className="wc-panel wcc-moves" open>
-          <summary className="wc-panel-title">Các nước đã đi <small>{moves.length} nước</small></summary>
+          <summary className="wc-panel-title">{t('moveList')} <small>{t('movesCount', moves.length)}</small></summary>
           <MoveList moves={moves} kinds={moveKinds} />
         </details>
       </aside>

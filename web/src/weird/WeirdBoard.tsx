@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useState } from 'react';
 import { type MoveInput, type Promotion, weirdNeedsPromotion, type WeirdState, weirdTargets } from 'shared';
 import PromotionPicker from '../PromotionPicker';
@@ -18,6 +19,7 @@ type Props = {
 
 /** Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board) có dấu ability trên từng quân. */
 export default function WeirdBoard({ state, orientation, enabled, lastMove = null, fx = null, onMove, onSelect }: Props) {
+  const { t } = useLocale();
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
 
@@ -28,7 +30,7 @@ export default function WeirdBoard({ state, orientation, enabled, lastMove = nul
   useEffect(() => onSelect?.(selected), [selected, onSelect]);
 
   const targets = (square: string) => (enabled ? weirdTargets(state, square) : []);
-  const view = weirdBoardView(state.board);
+  const view = weirdBoardView(state.board, t);
 
   function attempt(from: string, to: string, promotion?: Promotion): boolean {
     setSelected(null);
@@ -67,7 +69,7 @@ export default function WeirdBoard({ state, orientation, enabled, lastMove = nul
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
         onMove={(from, to) => attempt(from, to)}
-        label="Bàn cờ Weird"
+        label={t('weirdChessboard')}
       />
       <PromotionPicker
         side={state.turn}

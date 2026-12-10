@@ -1,16 +1,16 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { replay } from 'shared';
 import { endReasonText } from '../online/state';
-import { pieceSrc, SIDE_NAME } from '../ui/game-data';
+import { pieceSrc } from '../ui/game-data';
 import { type PastGame, signed } from './games';
 import Replay from './Replay';
 import './history.css';
 
 type Props = { load: () => Promise<PastGame[]>; onBack: () => void };
 
-const RESULTS = { win: 'Thắng', draw: 'Hòa', loss: 'Thua', cancelled: 'Đã hủy' };
-const FILTERS = { all: 'Tất cả', win: 'Thắng', draw: 'Hòa', loss: 'Thua' } as const;
-const DATE = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+const RESULTS = { win: 'gameWon', draw: 'gameDrawn', loss: 'gameLost', cancelled: 'gameCancelled' } as const;
+const FILTERS = { all: 'allGames', win: 'gameWon', draw: 'gameDrawn', loss: 'gameLost' } as const;
 
 function outcome({ result, you }: PastGame): keyof typeof RESULTS {
   if (result.reason === 'aborted') return 'cancelled';
@@ -37,35 +37,38 @@ function FinalPosition({ moves, you }: Pick<PastGame, 'moves' | 'you'>) {
 }
 
 function GameCard({ game, onOpen }: { game: PastGame; onOpen: () => void }) {
+  const { t, locale } = useLocale();
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' });
   const result = outcome(game);
   return (
     <button type="button" className="wch-card" id={`wch-game-${game.id}`} onClick={onOpen}>
       <FinalPosition moves={game.moves} you={game.you} />
       <span className="wch-card-player">
         <span className="wch-opponent">
-          <strong>{game.opponent}</strong>
+          <strong>{game.opponent ?? t('deletedPlayer')}</strong>
           <small>{game.opponentRating} Elo</small>
         </span>
         <span className="wch-card-info">
-          <span className="wch-side" data-side={game.you}>Cầm {SIDE_NAME[game.you].toLowerCase()}</span>
-          <span>{game.moves.length} nước</span>
+          <span className="wch-side" data-side={game.you}>{t('playedSide', t(game.you === 'w' ? 'whiteColor' : 'blackColor'))}</span>
+          <span>{t('movesCount', game.moves.length)}</span>
         </span>
-        <time dateTime={game.finishedAt}>{DATE.format(new Date(game.finishedAt))}</time>
+        <time dateTime={game.finishedAt}>{date.format(new Date(game.finishedAt))}</time>
       </span>
       <span className="wch-card-result">
-        <span className="wch-result" data-result={result}>{RESULTS[result]}</span>
-        <span>{endReasonText(game.result.reason)}</span>
+        <span className="wch-result" data-result={result}>{t(RESULTS[result])}</span>
+        <span>{endReasonText(game.result.reason, t)}</span>
       </span>
       <span className="wch-card-elo">
         <span className="wch-elo-change" data-direction={Math.sign(game.delta)}>{signed(game.delta)} Elo</span>
         <span>{game.rating - game.delta} → {game.rating}</span>
       </span>
-      <span className="wch-card-action">Xem ván <span aria-hidden>›</span></span>
+      <span className="wch-card-action">{t('viewGame')} <span aria-hidden>›</span></span>
     </button>
   );
 }
 
 export default function History({ load, onBack }: Props) {
+  const { t } = useLocale();
   const [games, setGames] = useState<PastGame[] | 'error' | null>(null);
   const [open, setOpen] = useState<PastGame | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -100,41 +103,41 @@ export default function History({ load, onBack }: Props) {
     <section className="wch-history" aria-labelledby="wch-title">
       <header className="wch-header wc-panel">
         <div>
-          <h1 id="wch-title">Lịch sử đấu</h1>
-          <p>Xếp hạng Cổ điển · Tối đa 50 ván gần nhất</p>
+          <h1 id="wch-title">{t('matchHistory')}</h1>
+          <p>{t('historyCaption')}</p>
         </div>
         <img className="wch-header-piece" src={pieceSrc('wn')} alt="" width={80} height={80} />
       </header>
       {games === null ? (
-        <p className="wc-panel wch-state" role="status">Đang tải lịch sử đấu…</p>
+        <p className="wc-panel wch-state" role="status">{t('loading')}</p>
       ) : games === 'error' ? (
         <div className="wc-panel wch-state">
-          <p role="alert">Không tải được lịch sử đấu.</p>
-          <button type="button" className="wc-btn" onClick={() => setAttempt((count) => count + 1)}>Thử lại</button>
+          <p role="alert">{t('couldNotLoadGameHistory')}</p>
+          <button type="button" className="wc-btn" onClick={() => setAttempt((count) => count + 1)}>{t('tryAgain')}</button>
         </div>
       ) : games.length === 0 ? (
         <div className="wc-panel wch-state">
-          <p>Bạn chưa có ván online nào.</p>
-          <button type="button" className="wc-btn primary" onClick={onBack}>Tới sảnh xếp hạng</button>
+          <p>{t('youHaveNotPlayedAny')}</p>
+          <button type="button" className="wc-btn primary" onClick={onBack}>{t('goToRankedLobby')}</button>
         </div>
       ) : (
         <>
-          <dl className="wch-totals" aria-label="Thống kê các ván gần nhất">
-            <div><dt>Số ván</dt><dd>{games.length}</dd></div>
-            <div data-result="win"><dt>Thắng</dt><dd>{totals.win}</dd></div>
-            <div data-result="draw"><dt>Hòa</dt><dd>{totals.draw}</dd></div>
+          <dl className="wch-totals" aria-label={t('recentGameStats')}>
+            <div><dt>{t('gameCount')}</dt><dd>{games.length}</dd></div>
+            <div data-result="win"><dt>{t('gameWon')}</dt><dd>{totals.win}</dd></div>
+            <div data-result="draw"><dt>{t('draw')}</dt><dd>{totals.draw}</dd></div>
             <div data-result="loss"><dt>Thua</dt><dd>{totals.loss}</dd></div>
           </dl>
           <div className="wch-toolbar">
-            <h2>Ván gần đây</h2>
-            <div className="wch-filters" role="group" aria-label="Lọc theo kết quả">
+            <h2>{t('recentGames')}</h2>
+            <div className="wch-filters" role="group" aria-label={t('resultFilter')}>
               {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((key) => (
-                <button key={key} type="button" aria-pressed={key === filter} onClick={() => setFilter(key)}>{FILTERS[key]}</button>
+                <button key={key} type="button" aria-pressed={key === filter} onClick={() => setFilter(key)}>{t(FILTERS[key])}</button>
               ))}
             </div>
           </div>
           {visible.length === 0 ? (
-            <p className="wc-panel wch-state" role="status">Không có ván nào khớp bộ lọc.</p>
+            <p className="wc-panel wch-state" role="status">{t('noMatchingGames')}</p>
           ) : (
             <ul className="wch-list">
               {visible.map((game) => (

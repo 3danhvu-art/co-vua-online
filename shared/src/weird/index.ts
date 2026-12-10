@@ -13,6 +13,6 @@ export {
   weirdStatus,
   weirdTargets,
 } from './game';
-export { loadoutErrors, MAX_PER_PIECE, MAX_PIECES, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
+export { loadoutErrors, loadoutIssues, MAX_PER_PIECE, MAX_PIECES, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
 export type { Preset } from './loadout';
 export type { WeirdEvent, WeirdMove } from './moves';

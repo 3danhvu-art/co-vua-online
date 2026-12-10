@@ -42,7 +42,7 @@ describe('WeirdLocal', () => {
     expect(text()).toBe('Lượt Đen');
     expect(square('e4').getAttribute('aria-label')).toContain('Tốt trắng');
     expect(square('d5').getAttribute('aria-label')).toContain('Tốt đen');
-    expect(screen.getByText('Bị Chặn · Mất lượt.')).toBeTruthy();
+    expect(screen.getByText('Bên tấn công bị Chặn và mất lượt.')).toBeTruthy();
     expect(screen.getByText(/Tốt d7 chặn đòn ăn của Tốt e2/)).toBeTruthy();
     expect(square('d5').textContent).not.toContain('C');
   });

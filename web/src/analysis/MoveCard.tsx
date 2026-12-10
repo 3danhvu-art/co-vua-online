@@ -1,15 +1,18 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import { KINDS } from './judge';
 import MoveIcon from './MoveIcon';
 import type { Reviewed } from './useAnalysis';
 
-export default function MoveCard({ san, reviewed, failed = false }: {
+export default function MoveCard({ san, reviewed, failed = false, summaryOnly = false }: {
   san: string | undefined;
   reviewed: Reviewed | undefined;
   failed?: boolean;
+  summaryOnly?: boolean;
 }) {
-  if (!san) return <p className="wcr-verdict wcr-muted">Đầu ván</p>;
+  const { t } = useLocale();
+  if (!san) return <p className="wcr-verdict wcr-muted">{t('startOfTheGame')}</p>;
   if (!reviewed) {
-    return <p className="wcr-verdict wcr-muted">{san}: {failed ? 'chưa có đánh giá' : 'đang phân tích…'}</p>;
+    return <p className="wcr-verdict wcr-muted">{san}{failed ? ': ' + t('noEvaluation') : t('moveAnalyzing')}</p>;
   }
 
   return (
@@ -17,10 +20,15 @@ export default function MoveCard({ san, reviewed, failed = false }: {
       <div className="wcr-verdict-head">
         <MoveIcon kind={reviewed.kind} />
         <strong className="wcr-san">{san}</strong>
-        <span>{KINDS[reviewed.kind].label}</span>
+        <span>{t(KINDS[reviewed.kind].label)}</span>
       </div>
-      <p>{reviewed.main}</p>
-      {reviewed.better && <p className="wcr-better">{reviewed.better}</p>}
+      {!summaryOnly && (
+        <>
+          <p>{reviewed.main}</p>
+          {reviewed.better && <p className="wcr-better">{reviewed.better}</p>}
+          <p className="review-dialogue">{reviewed.dialogue}</p>
+        </>
+      )}
     </div>
   );
 }

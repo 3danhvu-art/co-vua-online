@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { LocaleProvider } from './i18n/LocaleProvider';
+import { localeStorageKey } from './i18n/locale';
 import type { useOnline } from './online/useOnline';
 
 vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
@@ -365,4 +367,27 @@ describe('App routes (signed in)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Không đăng xuất được. Hãy thử lại.');
     expect(screen.getByRole('heading', { name: 'Cài đặt' })).toBeTruthy();
   });
+});
+
+it('switches language without remounting an active online game', async () => {
+  localStorage.setItem(localeStorageKey, 'en-US');
+  try {
+    const online = fakeOnline();
+    render(
+      <MemoryRouter initialEntries={['/play']}>
+        <LocaleProvider>
+          <App client={signedInClient()} online={online.hook} />
+        </LocaleProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { name: 'Ranked match' });
+    online.set({ game: { ...fakeGame, snapshot: { ...fakeGame.snapshot, moves: ['e4'] } } });
+    await screen.findByRole('heading', { name: 'Classic online' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'zh-TW' } });
+    expect(screen.getByRole('heading', { name: '在線經典對弈' })).toBeTruthy();
+    expect(screen.getByText('e4')).toBeTruthy();
+  } finally {
+    localStorage.removeItem(localeStorageKey);
+    document.documentElement.removeAttribute('lang');
+  }
 });

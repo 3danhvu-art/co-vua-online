@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useRef, useState } from 'react';
 import { type Color, type RatingChange, replay } from 'shared';
 import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, onReconnect, ratingChange, actions, confirmResign }: Props) {
+  const { t } = useLocale();
   const [now, setNow] = useState(Date.now);
   const [asking, setAsking] = useState(false);
   const [reviewing, setReviewing] = useState(false);
@@ -60,10 +62,10 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   };
 
   const orientation = you === 'w' ? 'white' : 'black';
-  const status = result ? resultText(result, you)
-    : !connected ? (onReconnect ? 'Mất kết nối' : 'Mất kết nối · Đang kết nối lại…')
-      : optimistic ? 'Đang gửi nước đi…'
-        : turn === you ? 'Đến lượt bạn' : 'Đợi đối thủ';
+  const status = result ? resultText(result, you, t)
+    : !connected ? (onReconnect ? t('disconnected') : t('disconnectedReconnecting'))
+      : optimistic ? t('sendingMove')
+        : turn === you ? t('yourTurn') : t('waitingForOpponent');
 
   if (result && reviewing) {
     return (
@@ -74,7 +76,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   return (
     <>
       <ClassicMatch
-        title="Cổ điển online"
+        title={t('classicOnline')}
         status={status}
         tone={result ? 'over' : !connected || !myTurn ? 'waiting' : undefined}
         moves={moves}
@@ -83,33 +85,33 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
         board={<GameBoard moves={moves} orientation={orientation} enabled={myTurn && connected} onMove={actions.move} />}
         controls={
           <>
-            {!connected && onReconnect && <button className="wc-btn" onClick={onReconnect}>Kết nối lại</button>}
+            {!connected && onReconnect && <button className="wc-btn" onClick={onReconnect}>{t('reconnect')}</button>}
             {result ? (
               <>
-                {ratingChange && <p>Điểm của bạn: {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
+                {ratingChange && <p>{t('yourRating')} {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
                 {snapshot.moves.length > 0 && (
-                  <button className="wc-btn primary" onClick={() => setReviewing(true)}>Xem lại ván</button>
+                  <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('reviewGame')}</button>
                 )}
                 <div className="wcc-actions">
-                  <button className="wc-btn" disabled={!connected} onClick={actions.search}>Tìm trận mới</button>
-                  <button className="wc-btn" onClick={actions.leaveGame}>Về menu</button>
+                  <button className="wc-btn" disabled={!connected} onClick={actions.search}>{t('findANewMatch')}</button>
+                  <button className="wc-btn" onClick={actions.leaveGame}>{t('backToMenu')}</button>
                 </div>
               </>
             ) : drawOffer && drawOffer !== you ? (
               <>
-                <p>Đối thủ xin hoà</p>
+                <p>{t('yourOpponentOffersADraw')}</p>
                 <div className="wcc-actions">
-                  <button className="wc-btn primary" disabled={!connected} onClick={actions.offerDraw}>Đồng ý</button>
-                  <button className="wc-btn" disabled={!connected} onClick={actions.declineDraw}>Từ chối</button>
+                  <button className="wc-btn primary" disabled={!connected} onClick={actions.offerDraw}>{t('accept')}</button>
+                  <button className="wc-btn" disabled={!connected} onClick={actions.declineDraw}>{t('decline')}</button>
                 </div>
               </>
             ) : (
               <div className="wcc-actions">
                 <button className="wc-btn" disabled={!connected || drawOffer === you} onClick={actions.offerDraw}>
-                  {drawOffer === you ? 'Đã xin hoà' : 'Xin hoà'}
+                  {drawOffer === you ? t('drawOffered') : t('offerDraw')}
                 </button>
                 <button className="wc-btn danger" disabled={!connected} onClick={() => (confirmResign ? setAsking(true) : actions.resign())}>
-                  Đầu hàng
+                  {t('resign')}
                 </button>
               </div>
             )}
@@ -118,12 +120,12 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
       />
       <PixelDialog
         open={asking && !result}
-        title="Đầu hàng?"
+        title={t('onlineGame.resign')}
         tone="danger"
         onClose={() => setAsking(false)}
         actions={
           <>
-            <button className="wc-btn" onClick={() => setAsking(false)} data-autofocus>Chơi tiếp</button>
+            <button className="wc-btn" onClick={() => setAsking(false)} data-autofocus>{t('keepPlaying')}</button>
             <button
               className="wc-btn danger"
               disabled={!connected}
@@ -132,7 +134,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
                 actions.resign();
               }}
             >
-              Đầu hàng
+              {t('resign')}
             </button>
           </>
         }

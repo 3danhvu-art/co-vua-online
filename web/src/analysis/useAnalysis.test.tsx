@@ -3,6 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { Chess } from 'chess.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as facts from './facts';
+import viDialogue from '../i18n/dialogue/vi';
 import type { Engine } from '../bot/engine';
 import { type Book, bookKey } from './openings';
 vi.mock('./facts', async (original) => {
@@ -159,4 +160,28 @@ describe('useAnalysis', () => {
     unmount();
     expect(close).toHaveBeenCalledTimes(1);
   });
+});
+
+it('keeps a quiet remark stable and resets the streak when a stronger move interrupts it', async () => {
+  const moves = 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d6 O-O'.split(' ');
+  const { result, rerender } = renderHook(() => useAnalysis(moves, true, {
+    createEngine: () => fake(async (played) => ({
+      score: { cp: 20 },
+      best: played.length === 4 ? 'f1c4' : null,
+      lines: [],
+    })),
+    order: 'fromStart',
+    loadBook: async () => new Map(),
+  }));
+  await waitFor(() => expect(result.current.reviewed.every(Boolean)).toBe(true));
+  const notes = result.current.reviewed.map((entry) => entry?.dialogue);
+  expect(result.current.reviewed.map((entry) => entry?.kind)).toEqual([
+    'good', 'good', 'good', 'good', 'best', 'good', 'good', 'good', 'good',
+  ]);
+  expect(notes[2]).toBeDefined();
+  expect(viDialogue.quiet).toContain(notes[3]);
+  expect(viDialogue.good).toContain(notes[5]);
+  expect(viDialogue.quiet).toContain(notes[8]);
+  rerender();
+  expect(result.current.reviewed.map((entry) => entry?.dialogue)).toEqual(notes);
 });

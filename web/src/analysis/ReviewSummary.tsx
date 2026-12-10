@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import { Panel } from '../ui/components';
 import { accuracy, type Eval, KIND_ORDER, KINDS } from './judge';
 import MoveIcon from './MoveIcon';
@@ -16,11 +17,12 @@ type Props = {
 };
 
 const SIDES = [
-  { name: 'Trắng', king: 'wk' },
-  { name: 'Đen', king: 'bk' },
+  { name: 'white', king: 'wk' },
+  { name: 'black', king: 'bk' },
 ] as const;
 
 export default function ReviewSummary({ evals, reviewed, opening, progress, failed, onOpen }: Props) {
+  const { t } = useLocale();
   const bySide = SIDES.map((_, parity) => reviewed.flatMap((move, i) => i % 2 === parity ? [{ move, i }] : []));
   const points = (parity: number) => {
     const mine = bySide[parity];
@@ -31,48 +33,48 @@ export default function ReviewSummary({ evals, reviewed, opening, progress, fail
   return (
     <div className="wcr-summary">
       <div className="wcr-overview">
-        <Panel title="Độ chính xác">
+        <Panel title={t('accuracy')}>
           <div className="wcr-accuracy">
             {SIDES.map(({ name, king }, parity) => (
               <div className="wcr-accuracy-side" key={name}>
                 <img src={`${import.meta.env.BASE_URL}art/pieces/${king}.png`} alt="" width={48} height={48} />
-                <div><span>{name}</span><strong>{points(parity)}</strong></div>
+                <div><span>{t(name)}</span><strong>{points(parity)}</strong></div>
               </div>
             ))}
           </div>
           {!failed && progress.done < progress.total && (
             <div className="wcr-progress"
-              role="progressbar" aria-label="Tiến độ phân tích"
+              role="progressbar" aria-label={t('analysisProgress')}
               aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
-              <span>Đang phân tích {progress.done}/{progress.total}</span>
+              <span>{t('analysisInProgress')} {progress.done}/{progress.total}</span>
               <span className="wcr-progress-track" aria-hidden="true">
                 <span style={{ width: `${100 * progress.done / progress.total}%` }} />
               </span>
             </div>
           )}
           {opening && (
-            <p className="wcr-opening"><strong>Khai cuộc</strong> {opening.name} <small>{opening.eco}</small></p>
+            <p className="wcr-opening"><strong>{t('openingName')}</strong> {opening.name} <small>{opening.eco}</small></p>
           )}
-          <button className="wc-btn primary" onClick={() => onOpen(1)}>Xem lại</button>
+          <button className="wc-btn primary" onClick={() => onOpen(1)}>{t('review')}</button>
         </Panel>
-        <Panel title="Diễn biến lợi thế">
+        <Panel title={t('advantageChart')}>
           <Chart evals={evals} step={null} onStep={onOpen} />
         </Panel>
       </div>
 
-      <Panel title="Phân loại nước đi" className="wcr-breakdown">
+      <Panel title={t('moveBreakdown')} className="wcr-breakdown">
         <table className="kind-table">
           <thead>
             <tr>
-              <th scope="col">Loại nước</th>
-              {SIDES.map(({ name }) => <th key={name} scope="col">{name}</th>)}
+              <th scope="col">{t('moveType')}</th>
+              {SIDES.map(({ name }) => <th key={name} scope="col">{t(name)}</th>)}
             </tr>
           </thead>
           <tbody>
             {KIND_ORDER.map((kind) => (
               <tr key={kind}>
                 <th scope="row">
-                  <span className="wcr-kind"><MoveIcon kind={kind} />{KINDS[kind].label}</span>
+                  <span className="wcr-kind"><MoveIcon kind={kind} />{t(KINDS[kind].label)}</span>
                 </th>
                 {SIDES.map(({ name }, parity) => {
                   const mine = bySide[parity].filter(({ move }) => move?.kind === kind);
@@ -80,7 +82,7 @@ export default function ReviewSummary({ evals, reviewed, opening, progress, fail
                     <td key={name}>
                       <button
                         className="wcr-count"
-                        aria-label={`${KINDS[kind].label} của ${name}: ${mine.length}`}
+                        aria-label={t('moveKindCount', t(KINDS[kind].label), t(name), mine.length)}
                         disabled={mine.length === 0}
                         onClick={() => onOpen(mine[0].i + 1)}
                       >

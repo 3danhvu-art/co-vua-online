@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test';
 test.describe('Basic Chess End-to-End Suite', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await page.evaluate(() => localStorage.clear());
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('wc-locale', 'vi');
+    });
   });
 
   test('1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish', async ({ page }) => {

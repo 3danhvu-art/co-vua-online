@@ -1,3 +1,5 @@
+import type { MessageKey } from './i18n/messages/vi';
+import { useLocale } from './i18n/LocaleProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -23,7 +25,6 @@ import { Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
 
-const NO_SERVER = 'Chưa cấu hình máy chủ, chỉ chơi được chung máy và với máy.';
 
 function BotRoute({ initialCoach }: { initialCoach?: 'off' | 'mistakes' | 'full' }) {
   const [params] = useSearchParams();
@@ -38,6 +39,7 @@ function AnalysisRoute() {
 type Props = { client?: SupabaseClient | null; online?: typeof useOnline };
 
 export default function App({ client = supabase, online = useOnline }: Props) {
+  const { t } = useLocale();
   const location = useLocation();
   const navigate = useNavigate();
   const { choice, theme, choose, toggle } = useTheme();
@@ -55,9 +57,9 @@ export default function App({ client = supabase, online = useOnline }: Props) {
     });
   }, [client, userId]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [notice, setNotice] = useState<MessageKey | null>(null);
+  const [signOutError, setSignOutError] = useState<MessageKey | null>(null);
 
   useEffect(() => {
     if (location.pathname !== '/login') {
@@ -87,7 +89,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   async function onSignOut() {
     setSignOutError(null);
     const { error: failed } = await account.signOut();
-    if (failed) setSignOutError('Không đăng xuất được. Hãy thử lại.');
+    if (failed) setSignOutError("signOutFailed");
     else navigate('/');
   }
 
@@ -115,8 +117,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
                   {...chrome}
                   pieceSrc={pieceSrc}
                   onSubmit={(data) => void onSubmit(data)}
-                  error={client ? error : NO_SERVER}
-                  notice={notice}
+                  error={client ? (error && t(error)) : t('serverUnavailable')}
+                  notice={notice && t(notice)}
                   busy={busy}
                 />,
               )
@@ -128,9 +130,9 @@ export default function App({ client = supabase, online = useOnline }: Props) {
           element={route(
             <>
               {signed?.unfinished && (
-                <p className="wc-hint" role="status">Đang có ván chưa xong, hãy kết thúc ván trước khi đăng xuất.</p>
+                <p className="wc-hint" role="status">{t('finishGameBeforeSignOut')}</p>
               )}
-              {signOutError && <p className="wc-error" role="alert">{signOutError}</p>}
+              {signOutError && <p className="wc-error" role="alert">{t(signOutError)}</p>}
             <SettingsPage
               {...chrome}
               themeChoice={choice}

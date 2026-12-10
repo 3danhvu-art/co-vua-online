@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import type { CSSProperties } from 'react';
 import { type Eval, scoreLabel, winChance } from './judge';
 import './analysis.css';
@@ -9,6 +10,7 @@ export function EvalBar({ evals, step, orientation, variation = false, failed = 
   variation?: boolean;
   failed?: boolean;
 }) {
+  const { t } = useLocale();
   const value = variation ? undefined : evals[step];
   // Keep the previous position's split while Stockfish computes the new score.
   let previous = step;
@@ -17,13 +19,13 @@ export function EvalBar({ evals, step, orientation, variation = false, failed = 
   const white = displayed ? winChance(displayed.score) : 50;
   const split = orientation === 'white' ? 100 - white : white;
   const label = value ? scoreLabel(value.score) : '…';
-  const description = value ? label : variation ? 'Đang xem biến thể' : failed ? 'Chưa có đánh giá' : 'Đang tính điểm';
+  const description = value ? label : variation ? t('viewingVariation') : failed ? t('noEvaluation') : t('calculatingScore');
   return (
     <div
       className="eval-bar"
       data-orientation={orientation}
       role="meter"
-      aria-label="Đánh giá thế cờ"
+      aria-label={t('positionEvaluation')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value ? Math.round(white) : undefined}
@@ -42,16 +44,18 @@ export function EvalBar({ evals, step, orientation, variation = false, failed = 
 }
 
 export function EngineError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useLocale();
   return (
     <div className="wcr-engine-error">
-      <p role="alert">Không phân tích được.</p>
-      <button className="wc-btn" onClick={onRetry}>Thử lại</button>
+      <p role="alert">{t('analysisFailed')}</p>
+      <button className="wc-btn" onClick={onRetry}>{t('tryAgain')}</button>
     </div>
   );
 }
 
 /** Đường lợi thế của trắng qua từng nước; bấm vào để nhảy tới. */
 export function Chart({ evals, step, onStep }: { evals: readonly (Eval | undefined)[]; step: number | null; onStep: (step: number) => void }) {
+  const { t } = useLocale();
   const last = Math.max(1, evals.length - 1);
   const x = (i: number) => (i / last) * 100;
   const paths: string[] = [];
@@ -67,8 +71,8 @@ export function Chart({ evals, step, onStep }: { evals: readonly (Eval | undefin
 
   return (
     <figure className="wcr-chart">
-      <figcaption>↑ Trắng <span>↓ Đen</span></figcaption>
-      <svg className="eval-chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Biểu đồ lợi thế của Trắng"
+      <figcaption>↑ {t('white')} <span>↓ {t('black')}</span></figcaption>
+      <svg className="eval-chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={t('advantageChart')}
         onClick={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
           onStep(Math.round(((event.clientX - box.left) / box.width) * (evals.length - 1)));

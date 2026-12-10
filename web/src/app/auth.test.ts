@@ -24,9 +24,9 @@ describe('submitAuth', () => {
       password: SECRET,
       options: { data: { display_name: 'Danh' }, emailRedirectTo: window.location.origin },
     });
-    expect(result).toEqual({ error: null, notice: 'Mở email và bấm liên kết xác nhận, sau đó đăng nhập.' });
+    expect(result).toEqual({ error: null, notice: 'verifyEmailNotice' });
   });
-  it('báo lỗi bằng tiếng Việt', async () => {
+  it('trả về khóa bản dịch khi thông tin đăng nhập sai', async () => {
     const auth = fake({
       signInWithPassword: vi.fn(async () => ({
         data: { session: null },
@@ -34,11 +34,11 @@ describe('submitAuth', () => {
       })),
     });
     const result = await submitAuth(auth, { mode: 'signin', name: '', email: 'a@example.test', password: SECRET });
-    expect(result).toEqual({ error: 'Email hoặc mật khẩu không đúng.', notice: null });
+    expect(result).toEqual({ error: 'incorrectEmailOrPassword', notice: null });
   });
   it('mất kết nối thì báo lỗi kết nối', async () => {
     const auth = fake({ signInWithPassword: vi.fn(async () => { throw new Error('network'); }) });
     const result = await submitAuth(auth, { mode: 'signin', name: '', email: 'a@example.test', password: SECRET });
-    expect(result).toEqual({ error: 'Không kết nối được. Hãy thử lại.', notice: null });
+    expect(result).toEqual({ error: 'connectionFailed', notice: null });
   });
 });

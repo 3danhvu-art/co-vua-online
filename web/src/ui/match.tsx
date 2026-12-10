@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 /**
  * Match screen (Weird mode). Presentational: every value comes from props.
  * Desktop: opponent / you on the left, board in the middle, cards and log on the right.
@@ -45,8 +46,9 @@ type Props = {
 };
 
 export default function MatchScreen(p: Props) {
+  const { t } = useLocale();
   const yourTurn = p.turn === p.you;
-  const banner = p.check && yourTurn ? 'Bạn đang bị chiếu' : yourTurn ? 'Lượt của bạn' : 'Đối thủ đang nghĩ';
+  const banner = p.check && yourTurn ? t('youAreInCheck') : yourTurn ? t('match.yourTurn') : t('opponentIsThinking');
 
   return (
     <div className="wc-shell wcm">
@@ -55,9 +57,9 @@ export default function MatchScreen(p: Props) {
         middle={p.mode}
         actions={
           <>
-            <button className="wc-btn wcm-hide-s" onClick={p.onDraw}><Icon name="hand" />Cầu hoà</button>
-            <button className="wc-btn danger wcm-hide-s" onClick={p.onResign}><Icon name="flag" />Đầu hàng</button>
-            <a className="wc-btn icon" href="#/settings" aria-label="Cài đặt"><Icon name="gear" /></a>
+            <button className="wc-btn wcm-hide-s" onClick={p.onDraw}><Icon name="hand" />{t('match.offerDraw')}</button>
+            <button className="wc-btn danger wcm-hide-s" onClick={p.onResign}><Icon name="flag" />{t('resign')}</button>
+            <a className="wc-btn icon" href="#/settings" aria-label={t('settings')}><Icon name="gear" /></a>
             <ThemeToggle theme={p.theme} onToggle={p.onToggleTheme} />
           </>
         }
@@ -65,11 +67,11 @@ export default function MatchScreen(p: Props) {
 
       <main className="wcm-grid">
         <div className="wcm-left">
-          <PlayerCard info={p.opponent} side={p.you === 'w' ? 'b' : 'w'} role="Đối thủ" tone="var(--opp)">
+          <PlayerCard info={p.opponent} side={p.you === 'w' ? 'b' : 'w'} role={t('opponent')} tone="var(--opp)">
             <OpponentHand count={p.opponent.hand} deck={p.opponent.deck} back={p.cardArt?.back} />
           </PlayerCard>
           <WeatherPanel {...p.weather} />
-          <PlayerCard info={p.player} side={p.you} role="Bạn" tone="var(--accent)" className="wcm-you">
+          <PlayerCard info={p.player} side={p.you} role={t('you')} tone="var(--accent)" className="wcm-you">
             <EnergyBar {...p.energy} />
           </PlayerCard>
         </div>
@@ -77,21 +79,21 @@ export default function MatchScreen(p: Props) {
         <div className="wcm-center">
           <p key={banner} className={`wcm-banner${yourTurn ? ' mine' : ''}${p.check && yourTurn ? ' check' : ''}`} role="status" aria-live="polite">
             {banner}
-            <span>Nước {p.moveNumber}</span>
+            <span>{t('move')} {p.moveNumber}</span>
           </p>
           <PixelBoard {...p.board} />
         </div>
 
         <div className="wcm-right">
-          <Panel title="Thẻ phép" aside={`${p.hand.length} lá trên tay`} className="wcm-cards">
+          <Panel title={t('spellCards')} aside={t('cardsInHand0', p.hand.length)} className="wcm-cards">
             <CardRow hand={p.hand} selected={p.selectedCard} onCard={p.onCard} art={p.cardArt} yourTurn={yourTurn} check={p.check} />
             {p.skill && <SkillButton {...p.skill} onUse={p.onSkill} />}
           </Panel>
           <PiecePanel piece={p.piece} pieceSrc={p.pieceSrc} />
           <LogPanel log={p.log} />
           <div className="wcm-mobile-actions">
-            <button className="wc-btn" onClick={p.onDraw}><Icon name="hand" />Cầu hoà</button>
-            <button className="wc-btn danger" onClick={p.onResign}><Icon name="flag" />Đầu hàng</button>
+            <button className="wc-btn" onClick={p.onDraw}><Icon name="hand" />{t('match.offerDraw')}</button>
+            <button className="wc-btn danger" onClick={p.onResign}><Icon name="flag" />{t('resign')}</button>
           </div>
         </div>
       </main>
@@ -102,15 +104,16 @@ export default function MatchScreen(p: Props) {
 function PlayerCard({ info, side, role, tone, children, className = '' }: {
   info: PlayerInfo; side: Side; role: string; tone: string; children?: ReactNode; className?: string;
 }) {
+  const { t } = useLocale();
   return (
     <section className={`wc-panel wcm-player${info.active ? ' active' : ''} ${className}`} aria-label={`${role}: ${info.name}`}>
       <div className="wcm-player-row">
         <PixelAvatar name={info.name} size={40} tone={tone} />
         <div className="wcm-player-name">
           <strong>{info.name}</strong>
-          <small>{role} · {SIDE_NAME[side]} · Elo {info.rating}</small>
+          <small>{role} · {t(SIDE_NAME[side])} · Elo {info.rating}</small>
         </div>
-        <time className={`wcm-clock${info.lowTime ? ' low' : ''}`} aria-label={`Đồng hồ ${info.clock}`}>
+        <time className={`wcm-clock${info.lowTime ? ' low' : ''}`} aria-label={t('clock0', info.clock)}>
           {info.active && <span className="wcm-turn-mark" aria-hidden>▶</span>}
           {info.clock}
         </time>
@@ -121,6 +124,7 @@ function PlayerCard({ info, side, role, tone, children, className = '' }: {
 }
 
 function OpponentHand({ count, deck, back }: { count: number; deck: readonly CardCode[]; back?: string }) {
+  const { t } = useLocale();
   const kinds = [...new Set(deck)];
   return (
     <details className="wcm-opp-hand">
@@ -128,17 +132,18 @@ function OpponentHand({ count, deck, back }: { count: number; deck: readonly Car
         <span className="wcm-backs" aria-hidden>
           {Array.from({ length: count }, (_, i) => (back ? <img key={i} className="px" src={back} alt="" /> : <i key={i} />))}
         </span>
-        Đang cầm {count} lá
-        <span className="wcm-more">Xem bộ bài</span>
+        {t('cardsHeld', count)}
+        <span className="wcm-more">{t('viewDeck')}</span>
       </summary>
       <ul>
-        {kinds.map((k) => <li key={k}>{CARD[k].name} <b>×{deck.filter((d) => d === k).length}</b></li>)}
+        {kinds.map((k) => <li key={k}>{t(CARD[k].name)} <b>{t('symbol')}{deck.filter((d) => d === k).length}</b></li>)}
       </ul>
     </details>
   );
 }
 
 function EnergyBar({ points, received }: { points: number; received: number }) {
+  const { t } = useLocale();
   const left = points % 3;
   const full = received >= 10;
   // Replay a short "gain" animation whenever points go up (and say so when a card was earned).
@@ -149,48 +154,50 @@ function EnergyBar({ points, received }: { points: number; received: number }) {
     if (points > before.points) setGain((g) => ({ id: (g?.id ?? 0) + 1, amount: points - before.points, card: received > before.received }));
     prev.current = { points, received };
   }, [points, received]);
-  const num = (n: number) => String(n).replace('.', ',');
+  const { locale } = useLocale();
+  const num = new Intl.NumberFormat(locale).format;
   return (
     <div className="wcm-energy">
       <div className="wcm-energy-head">
-        <span>Năng lượng</span>
+        <span>{t('energy')}</span>
         {gain && (
           <span key={gain.id} className={`wcm-energy-gain${gain.card ? ' card' : ''}`} aria-hidden>
-            +{num(gain.amount)}{gain.card && ' · Nhận 1 lá!'}
+            +{num(gain.amount)}{gain.card && t('drewACard')}
           </span>
         )}
-        <b>{full ? 'Đã đủ 10 lá' : `${num(left)} / 3`}</b>
+        <b>{full ? t('all10CardsDrawn') : `${num(left)} / 3`}</b>
       </div>
       <div
         key={gain?.id ?? 0}
         className={`wcm-energy-bar${gain ? ' gain' : ''}${gain?.card ? ' card' : ''}`}
         role="meter"
-        aria-label="Năng lượng đến lá bài tiếp theo"
+        aria-label={t('energyUntilTheNextCard')}
         aria-valuemin={0}
         aria-valuemax={3}
         aria-valuenow={left}
       >
         {Array.from({ length: 6 }, (_, i) => <i key={i} className={i < Math.round(left * 2) ? 'on' : ''} />)}
       </div>
-      <small>Ăn quân để tích năng lượng. 3 điểm đổi 1 lá. Đã nhận {received}/10 lá.</small>
+      <small>{t('energyInstructions', received)}</small>
     </div>
   );
 }
 
 function WeatherPanel({ slots, turn }: { slots: readonly WeatherSlot[]; turn: number }) {
+  const { t } = useLocale();
   return (
-    <Panel title="Thời tiết trận" aside={`Lượt ${turn}`} className="wcm-weather">
+    <Panel title={t('gameWeather')} aside={t('turn0', turn)} className="wcm-weather">
       <ol>
         {slots.map((s) => {
           const state = turn >= s.from && turn <= s.to ? 'now' : turn >= s.warn && turn < s.from ? 'soon' : turn > s.to ? 'done' : 'later';
-          const note = { now: `Đang diễn ra, còn ${s.to - turn + 1} lượt`, soon: `Bắt đầu lượt ${s.from}`, done: 'Đã qua đợt này', later: `Lượt ${s.from}–${s.to}` }[state];
+          const note = { now: t('activeTurnsLeft0', s.to - turn + 1), soon: t('startsOnTurn0', s.from), done: t('ended'), later: t('turns01', s.from, s.to) }[state];
           return (
             <li key={s.code} className={`w-${s.code} ${state}`}>
               <span className="wcm-w-icon" aria-hidden />
               <span>
-                <strong>{WEATHER[s.code].name}</strong>
+                <strong>{t(WEATHER[s.code].name)}</strong>
                 <small>{note}</small>
-                {(state === 'now' || state === 'soon') && <small className="wcm-w-rule">{WEATHER[s.code].text}</small>}
+                {(state === 'now' || state === 'soon') && <small className="wcm-w-rule">{t(WEATHER[s.code].text)}</small>}
               </span>
             </li>
           );
@@ -204,11 +211,12 @@ function CardRow({ hand, selected, onCard, art, yourTurn, check }: {
   hand: readonly HandCard[]; selected: number | null; onCard: (i: number) => void;
   art?: Partial<Record<CardCode | 'back', string>>; yourTurn: boolean; check: boolean;
 }) {
-  if (!hand.length) return <p className="wcm-empty">Chưa có lá nào. Ăn quân để tích năng lượng.</p>;
+  const { t } = useLocale();
+  if (!hand.length) return <p className="wcm-empty">{t('noCardsYetCapturePieces')}</p>;
   return (
     <div className="wcm-hand">
       {hand.map((c, i) => {
-        const why = !yourTurn ? 'Chờ đến lượt bạn' : !c.playable ? (check ? 'Không giải được chiếu' : 'Chưa dùng được') : 'Dùng thay nước đi';
+        const why = !yourTurn ? t('waitForYourTurn') : !c.playable ? (check ? t('doesNotResolveCheck') : t('unavailable')) : t('useInsteadOfMoving');
         return (
           <button
             key={i}
@@ -221,7 +229,7 @@ function CardRow({ hand, selected, onCard, art, yourTurn, check }: {
             <span className="wcm-card-art">
               {art?.[c.code] ? <img className="px" src={art[c.code]} alt="" /> : <span className="wcm-card-glyph" aria-hidden>{CARD[c.code].glyph}</span>}
             </span>
-            <strong>{CARD[c.code].name}</strong>
+            <strong>{t(CARD[c.code].name)}</strong>
             <small>{why}</small>
           </button>
         );
@@ -231,13 +239,14 @@ function CardRow({ hand, selected, onCard, art, yourTurn, check }: {
 }
 
 function SkillButton({ code, state, onUse }: { code: SkillCode; state: 'locked' | 'ready' | 'used'; onUse: () => void }) {
+  const { t } = useLocale();
   const s = SKILL[code];
   return (
     <button className={`wcm-skill ${state}`} disabled={state !== 'ready'} onClick={onUse}>
       <img className="px wcm-skill-icon" src={artIcon(code)} alt="" width={48} height={48} />
-      <span className="wcm-skill-tag">Board skill</span>
-      <strong>{s.name}</strong>
-      <small>{state === 'ready' ? `Dùng ngay, không mất lượt. ${s.text}` : state === 'used' ? 'Đã dùng trong trận này' : `Mở khi: ${s.when.toLowerCase()}`}</small>
+      <span className="wcm-skill-tag">{t('boardSkill')}</span>
+      <strong>{t(s.name)}</strong>
+      <small>{state === 'ready' ? t('useNowWithoutSpendingA', t(s.text)) : state === 'used' ? t('alreadyUsedThisGame') : t('unlocksWhen0', t(s.when))}</small>
     </button>
   );
 }
@@ -245,20 +254,21 @@ function SkillButton({ code, state, onUse }: { code: SkillCode; state: 'locked' 
 export type PieceInfo = NonNullable<Props['piece']>;
 
 export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSrc: (c: PieceCode) => string }) {
+  const { t } = useLocale();
   if (!piece) {
     return (
-      <Panel title="Quân đang chọn" className="wcm-piece">
-        <p className="wcm-empty">Chọn một quân để xem ability của nó.</p>
+      <Panel title={t('selectedPiece')} className="wcm-piece">
+        <p className="wcm-empty">{t('selectAPieceToSee')}</p>
       </Panel>
     );
   }
   return (
-    <Panel className="wcm-piece" aria-label="Quân đang chọn">
+    <Panel className="wcm-piece" aria-label={t('selectedPiece')}>
       <div className="wcm-piece-head">
         <img className="px wcm-piece-sprite" src={pieceSrc(piece.code)} alt="" width={80} height={80} />
         <div>
-          <h2 className="wcm-piece-name">{pieceKind(piece.code)} {piece.square}</h2>
-          <small>{SIDE_NAME[piece.code[0] as Side]} · {piece.abilities.length ? `${piece.abilities.length}/2 ability` : 'Không có ability'}</small>
+          <h2 className="wcm-piece-name">{pieceKind(piece.code, t)} {piece.square}</h2>
+          <small>{t(SIDE_NAME[piece.code[0] as Side])} · {piece.abilities.length ? t('abilityCount', piece.abilities.length) : t('noAbilities')}</small>
         </div>
       </div>
       {piece.status?.map((s) => <p key={s} className="wcm-status">{s}</p>)}
@@ -266,7 +276,7 @@ export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSr
         {piece.abilities.map((a) => (
           <li key={a}>
             <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
-            <span><strong>{ABILITY[a].name}</strong> <em>{ABILITY[a].group}</em><br />{ABILITY[a].text}</span>
+            <span><strong>{t(ABILITY[a].name)}</strong> <em>{t(ABILITY[a].group)}</em><br />{t(ABILITY[a].text)}</span>
           </li>
         ))}
       </ul>
@@ -277,17 +287,18 @@ export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSr
 const MARK: Record<LogEntry['kind'], string> = { move: '·', capture: '×', ability: '✦', card: '◆', weather: '≈', skill: '+' };
 
 export function LogPanel({ log }: { log: readonly LogEntry[] }) {
+  const { t } = useLocale();
   // Collapsed by default on phones.
   const [open, setOpen] = useState(() => !window.matchMedia?.('(max-width: 767px)').matches);
   return (
     <details className="wc-panel wcm-log" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary className="wc-panel-title">Nhật ký trận <small>{log.length} sự kiện</small></summary>
+      <summary className="wc-panel-title">{t('gameLog')} <small>{t('eventsCount', log.length)}</small></summary>
       <ol aria-live="polite">
         {[...log].reverse().map((e, i) => (
           <li key={log.length - i} className={`k-${e.kind}`}>
             <span className="wcm-log-mark" aria-hidden>{MARK[e.kind]}</span>
             <span className="wcm-log-turn">{e.turn}</span>
-            <span><b>{SIDE_NAME[e.side]}</b> {e.text}</span>
+            <span><b>{t(SIDE_NAME[e.side])}</b> {e.text}</span>
           </li>
         ))}
       </ol>

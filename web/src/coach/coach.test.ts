@@ -6,6 +6,7 @@ const sampleReviewed = (kind: Reviewed['kind'], overrides: Partial<Reviewed> = {
   kind,
   drop: kind === 'blunder' ? 30 : 0,
   main: 'Nhận xét mẫu.',
+  dialogue: '',
   better: kind === 'blunder' ? 'Tốt hơn: Nf3 (+1.2).' : null,
   betterLan: kind === 'blunder' ? 'g1f3' : null,
   betterLine: [],

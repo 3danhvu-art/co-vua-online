@@ -3,6 +3,8 @@ import type { Score } from '../bot/engine';
 import { type Eval, toWhite, winChance } from './judge';
 import { VALUE, balance, playLine, seeLoss, uciToSan } from './material';
 
+export type CheckKind = 'direct' | 'discovered' | 'double' | 'mate';
+
 export type Facts = {
   mover: Color;
   lan: string;
@@ -15,6 +17,7 @@ export type Facts = {
   book: boolean;
   sacrifice: PieceSymbol | null;
   mate: boolean;
+  check: CheckKind | null;
   mateFound: number | null;
   mateMissed: number | null;
   mateAllowed: number | null;
@@ -106,6 +109,15 @@ export function moveFacts(
 
   // Chiếu hết
   const mate = chessAfter.isCheckmate();
+  let check: CheckKind | null = null;
+  if (mate) check = 'mate';
+  else if (chessAfter.inCheck()) {
+    const king = chessAfter.findPiece({ type: 'k', color: opp })[0];
+    const checkers = chessAfter.attackers(king, mover);
+    const rookAfterCastle = move.isKingsideCastle() ? `f${move.to[1]}` : move.isQueensideCastle() ? `d${move.to[1]}` : null;
+    if (checkers.length > 1) check = 'double';
+    else check = checkers[0] === move.to || checkers[0] === rookAfterCastle ? 'direct' : 'discovered';
+  }
   const beforeMover = toWhite(before.score, mover);
   const afterMover = toWhite(after.score, mover);
   const mateFound = !mate && 'mate' in afterMover && afterMover.mate > 0 ? afterMover.mate : null;
@@ -183,7 +195,7 @@ export function moveFacts(
 
   return {
     mover, lan, san: move.san, isBest, drop, beforeWin, afterWin,
-    secondGap, book, sacrifice, mate, mateFound, mateMissed, mateAllowed,
+    secondGap, book, sacrifice, mate, check, mateFound, mateMissed, mateAllowed,
     lost, gained, missedGain, evenTrade, better,
   };
 }

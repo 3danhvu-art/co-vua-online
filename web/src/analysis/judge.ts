@@ -1,3 +1,4 @@
+import type { MessageKey } from '../i18n/messages/vi';
 import { type Color, getStatus } from 'shared';
 import type { Line, Score } from '../bot/engine';
 
@@ -8,17 +9,17 @@ export type MoveKind =
   | 'book' | 'brilliant' | 'great' | 'best' | 'excellent'
   | 'good' | 'inaccuracy' | 'miss' | 'mistake' | 'blunder';
 
-export const KINDS: Record<MoveKind, { label: string }> = {
-  book: { label: 'Theo sách' },
-  brilliant: { label: 'Thiên tài' },
-  great: { label: 'Tuyệt' },
-  best: { label: 'Tốt nhất' },
-  excellent: { label: 'Xuất sắc' },
-  good: { label: 'Tốt' },
-  inaccuracy: { label: 'Thiếu chính xác' },
-  miss: { label: 'Bỏ lỡ' },
-  mistake: { label: 'Sai lầm' },
-  blunder: { label: 'Sai lầm nghiêm trọng' },
+export const KINDS: Record<MoveKind, { label: MessageKey }> = {
+  book: { label: 'bookMoveLabel' },
+  brilliant: { label: 'brilliant' },
+  great: { label: 'great' },
+  best: { label: 'best' },
+  excellent: { label: 'excellent' },
+  good: { label: 'good' },
+  inaccuracy: { label: 'inaccuracy' },
+  miss: { label: 'miss' },
+  mistake: { label: 'mistake' },
+  blunder: { label: 'blunder' },
 };
 
 /** Thứ tự các hàng trong bảng tóm tắt. */

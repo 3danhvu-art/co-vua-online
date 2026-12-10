@@ -1,10 +1,11 @@
+import { useLocale } from './i18n/LocaleProvider';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { needsPromotion, playMove, type Promotion, replay, targetsFrom } from 'shared';
 import { KINDS, type MoveKind } from './analysis/judge';
 import MoveIcon from './analysis/MoveIcon';
 import PromotionPicker from './PromotionPicker';
-import { type PieceCode, pieceSrc } from './ui/game-data';
+import { coloredPiece, type PieceCode, pieceSrc } from './ui/game-data';
 import { playSfx } from './audio/soundManager';
 
 const SELECTED: CSSProperties = { backgroundColor: 'rgba(255, 213, 74, 0.65)' };
@@ -35,6 +36,7 @@ type Props = {
 };
 
 export default function GameBoard({ moves, fen, orientation, enabled, onMove, arrows, lastMoveKind }: Props) {
+  const { t } = useLocale();
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
 
@@ -74,7 +76,7 @@ export default function GameBoard({ moves, fen, orientation, enabled, onMove, ar
   const lastMove = chess.history({ verbose: true }).at(-1);
 
   return (
-    <div className="board">
+    <div className="board" role="group" aria-label={t('chessboard')}>
       <Chessboard
         options={{
           position: chess.fen(),
@@ -84,16 +86,19 @@ export default function GameBoard({ moves, fen, orientation, enabled, onMove, ar
           arrows: arrows ?? [],
           onSquareClick,
           squareRenderer: ({ square, children }) => {
+            const piece = chess.get(square as Parameters<typeof chess.get>[0]);
+            const label = piece ? coloredPiece((piece.color + piece.type) as PieceCode, t) : undefined;
             const isLast = square === lastMove?.from || square === lastMove?.to;
             const isLight = (square.charCodeAt(0) + square.charCodeAt(1)) % 2 !== 0;
             return (
               <div
+                aria-label={[t('classicSquare', square), label, square === selected ? t('selected') : undefined].filter(Boolean).join(', ')}
                 className={isLast ? `wcc-last ${isLight ? 'light' : 'dark'}` : undefined}
                 style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}
               >
                 {children}
                 {lastMoveKind && square === lastMove?.to && (
-                  <span className="move-mark" role="img" aria-label={KINDS[lastMoveKind].label}>
+                  <span className="move-mark" role="img" aria-label={t(KINDS[lastMoveKind].label)}>
                     <MoveIcon kind={lastMoveKind} />
                   </span>
                 )}

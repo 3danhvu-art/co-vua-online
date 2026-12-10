@@ -136,7 +136,7 @@
 .wcw-turn { font: 500 13px/1 var(--font-pixel); color: var(--accent-text); animation: wcw-blink 1s steps(2, jump-none) infinite; }
 @keyframes wcw-blink { 50% { opacity: 0.4; } }
 .wcw-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.wcw-actions .wc-btn { padding-inline: 10px; justify-content: center; white-space: nowrap; }
+.wcw-actions .wc-btn { padding-inline: 10px; justify-content: center; white-space: normal; overflow-wrap: anywhere; }
 .wcw-actions .wc-btn:last-child { grid-column: 1 / -1; }
 
 .wcw-moves summary, .wcw-help summary { cursor: pointer; list-style: none; margin-bottom: 0; }

@@ -1,3 +1,4 @@
+import { LanguagePicker, useLocale } from '../i18n/LocaleProvider';
 /** Shared WeirdChess chrome: icons, avatar, top bar, theme toggle. */
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router';
@@ -34,6 +35,7 @@ function hash(text: string) {
 }
 
 export function PixelAvatar({ name, size = 56, tone = 'var(--accent)' }: { name: string; size?: number; tone?: string }) {
+  const { t } = useLocale();
   const h = hash(name);
   const cells: [number, number][] = [];
   for (let y = 0; y < 5; y++)
@@ -43,7 +45,7 @@ export function PixelAvatar({ name, size = 56, tone = 'var(--accent)' }: { name:
         if (x < 2) cells.push([4 - x, y]);
       }
   return (
-    <svg className="wc-avatar" width={size} height={size} viewBox="-1 -1 7 7" role="img" aria-label={`Ảnh đại diện ${name}`} shapeRendering="crispEdges">
+    <svg className="wc-avatar" width={size} height={size} viewBox="-1 -1 7 7" role="img" aria-label={t('avatarFor0', name)} shapeRendering="crispEdges">
       <rect x="-1" y="-1" width="7" height="7" fill="var(--panel-2)" />
       {cells.map(([x, y], i) => <rect key={i} x={x} y={y} width="1" height="1" fill={tone} />)}
     </svg>
@@ -52,9 +54,10 @@ export function PixelAvatar({ name, size = 56, tone = 'var(--accent)' }: { name:
 
 /* ---------- Theme toggle ---------- */
 export function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
-  const next = theme === 'dark' ? 'sáng' : 'tối';
+  const { t } = useLocale();
+  const next = theme === 'dark' ? t('light') : t('dark');
   return (
-    <button className="wc-btn icon" onClick={onToggle} aria-label={`Chuyển sang giao diện ${next}`} title={`Giao diện ${next}`}>
+    <button className="wc-btn icon" onClick={onToggle} aria-label={t('switchTo0Theme', next)} title={t('components.0Theme', next)}>
       <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
     </button>
   );
@@ -62,14 +65,15 @@ export function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () =>
 
 /* ---------- Top bar ---------- */
 export function TopBar({ middle, actions, chip }: { middle?: ReactNode; actions?: ReactNode; chip?: boolean }) {
+  const { t } = useLocale();
   return (
     <header className="wc-top">
-      <Link className="wc-logo" to="/" aria-label="WeirdChess, trang chủ">
+      <Link className="wc-logo" to="/" aria-label={t('weirdchessHome')}>
         <img src="/art/pieces/wn.png" alt="" width={40} height={40} />
         <span>Weird<b>Chess</b></span>
       </Link>
       <div className={`wc-top-mid${chip ? ' chip' : ''}`}>{middle}</div>
-      <div className="wc-top-actions">{actions}</div>
+      <div className="wc-top-actions">{actions}<LanguagePicker /></div>
     </header>
   );
 }

@@ -8,6 +8,7 @@ const rev = (kind: Reviewed['kind'], drop: number): Reviewed => ({
   kind,
   drop,
   main: '',
+  dialogue: '',
   better: null,
   betterLan: null,
   betterLine: [],

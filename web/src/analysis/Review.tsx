@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useRef, useState } from 'react';
 import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
@@ -21,10 +22,14 @@ type Props = {
 };
 
 const STEP_MS = 600;
-const Credit = () => <p className="credit">Sách khai cuộc: lichess-org/chess-openings (CC0)</p>;
+function Credit() {
+  const { t } = useLocale();
+  return <p className="credit">{t('openingBookCredit')}</p>;
+}
 
 /** Xem lại một ván đã chơi, kèm đánh giá. Không dùng cho ván online đang đấu. */
-export default function Review({ moves, orientation, createEngine, loadBook, onBack, backLabel = '← Về ván cờ' }: Props) {
+export default function Review({ moves, orientation, createEngine, loadBook, onBack, backLabel }: Props) {
+  const { t } = useLocale();
   // null: màn tóm tắt; số: đang xem nước thứ `step`.
   const [step, setStep] = useState<number | null>(null);
   // Số nước của đường tốt hơn đã hiện; null: không phát.
@@ -53,7 +58,7 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
       if (event.key === 'ArrowLeft') setStep((s) => (s === null ? s : Math.max(0, s - 1)));
       else if (event.key === 'ArrowRight') setStep((s) => (s === null ? s : Math.min(moves.length, s + 1)));
       else return;
@@ -76,10 +81,10 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
 
   const toolbar = (
     <header className="wcr-header">
-      <h1>Phân tích ván</h1>
+      <h1>{t('analyzeGame')}</h1>
       <div className="wcr-header-actions">
-        {step !== null && <button className="wc-btn" onClick={() => { setPlayed(null); setStep(null); }}>← Tóm tắt</button>}
-        {onBack && <button className="wc-btn" onClick={onBack}>{backLabel}</button>}
+        {step !== null && <button className="wc-btn" onClick={() => { setPlayed(null); setStep(null); }}>{t('summary')}</button>}
+        {onBack && <button className="wc-btn" onClick={onBack}>{backLabel ?? t('backToTheGame')}</button>}
       </div>
     </header>
   );
@@ -95,7 +100,7 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
     );
   }
 
-  const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : 'Bắt đầu';
+  const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : t('start');
   const arrow = !playing && current?.better && current.betterLan ? current.betterLan : null;
   const turns = Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => moves.slice(i * 2, i * 2 + 2));
 
@@ -116,23 +121,23 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
               lastMoveKind={playing ? undefined : current?.kind}
             />
           </div>
-          <div className="wcr-nav" aria-label="Điều hướng nước đi">
-            <button className="wc-btn icon" aria-label="Về đầu" disabled={step === 0} onClick={() => go(0)}><i className="wcr-step-glyph prev edge" /></button>
-            <button className="wc-btn icon" aria-label="Nước trước" disabled={step === 0} onClick={() => go(step - 1)}><i className="wcr-step-glyph prev" /></button>
+          <div className="wcr-nav" aria-label={t('moveNavigation')}>
+            <button className="wc-btn icon" aria-label={t('firstPosition')} disabled={step === 0} onClick={() => go(0)}><i className="wcr-step-glyph prev edge" /></button>
+            <button className="wc-btn icon" aria-label={t('previousMove')} disabled={step === 0} onClick={() => go(step - 1)}><i className="wcr-step-glyph prev" /></button>
             <span role="status">{last}</span>
-            <button className="wc-btn icon" aria-label="Nước sau" disabled={step === moves.length} onClick={() => go(step + 1)}><i className="wcr-step-glyph" /></button>
-            <button className="wc-btn icon" aria-label="Đến cuối" disabled={step === moves.length} onClick={() => go(moves.length)}><i className="wcr-step-glyph edge" /></button>
+            <button className="wc-btn icon" aria-label={t('nextMove')} disabled={step === moves.length} onClick={() => go(step + 1)}><i className="wcr-step-glyph" /></button>
+            <button className="wc-btn icon" aria-label={t('finalPosition')} disabled={step === moves.length} onClick={() => go(moves.length)}><i className="wcr-step-glyph edge" /></button>
           </div>
         </div>
         <div className="wcr-insight">
-          <Panel title="Đánh giá nước đi" className="wcr-move-panel">
+          <Panel title={t('moveEvaluation')} className="wcr-move-panel">
             <MoveCard san={moves[step - 1]} reviewed={current} failed={failed} />
             {current?.better && line.length > 0 && (
-              <button className="wc-btn" onClick={() => setPlayed(playing ? null : 0)}>{playing ? 'Dừng' : 'Xem đường đi'}</button>
+              <button className="wc-btn" onClick={() => setPlayed(playing ? null : 0)}>{playing ? t('stop') : t('showLine')}</button>
             )}
           </Panel>
-          <Panel title="Các nước đã đi">
-            <ol ref={moveList} className="move-list" aria-label="Các nước đã đi">
+          <Panel title={t('moveList')}>
+            <ol ref={moveList} className="move-list" aria-label={t('moveList')}>
               {turns.map((turn, turnIndex) => (
                 <li key={turnIndex}>
                   <span aria-hidden="true">{turnIndex + 1}.</span>
@@ -140,7 +145,7 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
                     const i = turnIndex * 2 + parity;
                     const kind = reviewed[i]?.kind;
                     return (
-                      <button key={i} aria-label={kind ? `${san}, ${KINDS[kind].label}` : san}
+                      <button key={i} aria-label={kind ? `${san}, ${t(KINDS[kind].label)}` : san}
                         aria-current={i + 1 === step ? 'step' : undefined} onClick={() => go(i + 1)}>
                         {san}{kind && <MoveIcon kind={kind} />}
                       </button>
@@ -150,7 +155,7 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
               ))}
             </ol>
           </Panel>
-          <Panel title="Diễn biến lợi thế">
+          <Panel title={t('advantageChart')}>
             <Chart evals={evals} step={step} onStep={go} />
           </Panel>
         </div>

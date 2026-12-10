@@ -182,3 +182,5 @@
   .kind-table :is(th, td) { padding-inline: 3px; }
   .wcr-kind { gap: 5px; }
 }
+
+.review-dialogue { margin-top: 6px; color: var(--text-2); overflow-wrap: anywhere; }

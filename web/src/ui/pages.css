@@ -340,3 +340,16 @@
 }
 
 @keyframes wcp-bob { 50% { transform: translateY(-4px); } }
+
+.wc .wcp-home h1,
+.wc .wcp-home h2 {
+  overflow-wrap: anywhere;
+}
+
+.wc .wcp-final h2 {
+  max-width: min(100%, 18em);
+}
+
+.wc:lang(zh) .wcp-hero h1 {
+  line-height: 1.15;
+}

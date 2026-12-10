@@ -1,5 +1,7 @@
+import { chessStatus } from '../i18n/chessStatus';
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useRef, useState } from 'react';
-import { type Color, getStatus, playMove, replay, statusText } from 'shared';
+import { type Color, getStatus, playMove, replay } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
 import Review from '../analysis/Review';
@@ -99,6 +101,7 @@ function Setup({
   initialFen?: string;
   onStart: (match: BotMatch) => void;
 }) {
+  const { t } = useLocale();
   const [level, setLevel] = useState<Level>('elo800');
   const [side, setSide] = useState<Color | 'random'>('w');
   const [timeControl, setTimeControl] = useState<TimeControlId>('unlimited');
@@ -120,7 +123,7 @@ function Setup({
       <Panel className="wcc-setup-options">
         <header className="wcc-setup-header">
           <img className="px" src="/art/pieces/bn.png" alt="" width={48} height={48} />
-          <h1 id="bot-setup-title">Chơi với máy</h1>
+          <h1 id="bot-setup-title">{t('playTheComputer')}</h1>
         </header>
         <form onSubmit={(event) => {
           event.preventDefault();
@@ -135,7 +138,7 @@ function Setup({
           });
         }}>
           <fieldset>
-            <legend>Mức độ (Elo)</legend>
+            <legend>{t('difficultyElo')}</legend>
             <div className="wcc-elo-groups">
               {ELO_GROUPS.map((group) => (
                 <div className="wcc-elo-group" key={group.title}>
@@ -156,15 +159,15 @@ function Setup({
             )}
           </fieldset>
           <fieldset>
-            <legend>Màu quân</legend>
+            <legend>{t('side')}</legend>
             <div className="wcc-options">
-              {option('w', side, 'Trắng', setSide)}
-              {option('b', side, 'Đen', setSide)}
-              {option('random', side, 'Ngẫu nhiên', setSide)}
+              {option('w', side, t('white'), setSide)}
+              {option('b', side, t('black'), setSide)}
+              {option('random', side, t('random'), setSide)}
             </div>
           </fieldset>
           <fieldset>
-            <legend>Nhịp độ (Đồng hồ)</legend>
+            <legend>{t('timeControl')}</legend>
             <div className="wcc-options">
               {(Object.keys(TIME_CONTROLS) as TimeControlId[]).map((id) =>
                 option(id, timeControl, TIME_CONTROLS[id].label, setTimeControl),
@@ -172,13 +175,13 @@ function Setup({
             </div>
             <p className="wc-hint">{TIME_CONTROLS[timeControl].tagline}</p>
           </fieldset>
-          <button type="submit" className="wc-btn primary big" data-sfx="game-start">Bắt đầu</button>
+          <button type="submit" className="wc-btn primary big" data-sfx="game-start">{t('start')}</button>
         </form>
       </Panel>
       <figure className="wcc-setup-preview">
         <figcaption>
-          <strong>{initialFen ? 'Thế cờ tùy chỉnh' : 'Bàn cờ xuất phát'}</strong>
-          <span>{side === 'random' ? 'Màu quân được chọn khi bắt đầu' : `Bạn cầm quân ${side === 'w' ? 'Trắng' : 'Đen'}`}</span>
+          <strong>{initialFen ? t('customPosition') : t('startingPosition')}</strong>
+          <span>{side === 'random' ? t('yourSideIsChosenWhen') : t('youPlay0', side === 'w' ? t('white') : t('black'))}</span>
         </figcaption>
         <div className="wcc-board" inert>
           <GameBoard moves={[]} fen={initialFen} enabled={false} orientation={side === 'b' ? 'black' : 'white'} onMove={() => {}} />
@@ -207,6 +210,7 @@ function Playing({
   onClockSync,
   onNew,
 }: PlayingProps) {
+  const { t } = useLocale();
   const engine = useRef<Engine | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -375,6 +379,8 @@ function Playing({
   }
 
   const lastIndex = moves.length - 1;
+  const summaryOnly = coachMode === 'off' && !isOver;
+  const feedbackIndex = summaryOnly ? undoTo : lastIndex;
   const lastWasPlayer = lastIndex >= 0 && mine(lastIndex);
   const primaryAdvice =
     coachMode !== 'off' && lastIndex >= 0
@@ -402,27 +408,27 @@ function Playing({
       ? buildCoachReport(moves, analysis.reviewed, you)
       : null;
   const hintText =
-    hintLevel > 0 && bestForPlayer
+    coachMode !== 'off' && hintLevel > 0 && bestForPlayer
       ? buildHintText(currentFen, bestForPlayer, hintLevel as 1 | 2)
       : null;
   const hintArrows =
-    hintLevel === 2 && bestForPlayer
+    coachMode !== 'off' && hintLevel === 2 && bestForPlayer
       ? [{ startSquare: bestForPlayer.slice(0, 2), endSquare: bestForPlayer.slice(2, 4), color: '#4c9f50' }]
       : [];
 
   const timeoutLabel = timeoutOutcome
     ? timeoutOutcome.reason === 'insufficient'
-      ? 'Hết giờ · Hòa do thiếu quân chiếu hết'
+      ? t('botTimedDraw')
       : timeoutOutcome.winner === you
-        ? 'Máy hết giờ · Bạn thắng!'
-        : 'Hết giờ · Máy thắng!'
+        ? t('botTimedWin')
+        : t('botTimedLoss')
     : null;
 
   const turnLabel = timeoutLabel
     ? timeoutLabel
-    : status.over ? statusText(status)
-      : botTurn ? (failed ? 'Máy cờ gặp lỗi' : 'Máy đang nghĩ…')
-        : status.check ? 'Bạn đang bị chiếu' : 'Đến lượt bạn';
+    : status.over ? chessStatus(status, t)
+      : botTurn ? (failed ? t('engineError') : t('computerIsThinking'))
+        : status.check ? t('youAreInCheck') : t('yourTurn');
 
   function handlePlayerMove(nextMoves: string[]) {
     const nextClock = applyMoveClock(you, moves.length > 0);
@@ -439,7 +445,7 @@ function Playing({
     const ms = color === 'w' ? displayClock.whiteMs : displayClock.blackMs;
     const active = !isOver && activeTurn === color;
     const low = ms > 0 && ms <= 15_000;
-    const label = isYou ? 'Bạn' : `${LEVELS[level].label} (${LEVELS[level].elo})`;
+    const label = isYou ? t('you') : `${LEVELS[level].label} (${LEVELS[level].elo})`;
     return (
       <div className={`wcc-player${active ? ' active' : ''}`}>
         <span>
@@ -448,7 +454,7 @@ function Playing({
         </span>
         <strong
           role="timer"
-          aria-label={`Đồng hồ ${isYou ? 'của bạn' : 'máy'}`}
+          aria-label={t('clock0', isYou ? 'của bạn' : 'máy')}
           className={low ? 'wcc-clock-low' : undefined}
         >
           {formatClockMs(ms)}
@@ -459,7 +465,7 @@ function Playing({
 
   return (
     <ClassicMatch
-      title="Chơi với máy"
+      title={t('playTheComputer')}
       status={turnLabel}
       tone={isOver ? 'over' : botTurn ? 'waiting' : status.check ? 'check' : undefined}
       moves={moves}
@@ -471,12 +477,12 @@ function Playing({
       controls={
         <>
           <p>
-            Mức <strong>{LEVELS[level].label} ({LEVELS[level].elo} Elo)</strong> · Bạn cầm {you === 'w' ? 'Trắng' : 'Đen'}
+            {t('level')} <strong>{LEVELS[level].label} ({LEVELS[level].elo} Elo)</strong> {t('youPlay')} {you === 'w' ? t('white') : t('black')}
             {timeControl !== 'unlimited' && ` · ${timeCfg.shortLabel}`}
           </p>
           {failed && (
             <p className="notice" role="alert">
-              Không tải được máy cờ. <button className="wc-btn" onClick={retry}>Thử lại</button>
+              {t('couldNotLoadTheChess')} <button className="wc-btn" onClick={retry}>{t('tryAgain')}</button>
             </p>
           )}
           <div className="wcc-actions">
@@ -489,10 +495,10 @@ function Playing({
                 onChange(moves.slice(0, undoTo), clockRef.current);
               }}
             >
-              <Icon name="undo" />Đi lại
+              <Icon name="undo" />{t('undo')}
             </button>
-            <button className="wc-btn" onClick={() => (!moves.length || isOver || window.confirm('Bỏ ván đang chơi?')) && onNew()}>
-              <Icon name="plus" />Ván mới
+            <button className="wc-btn" onClick={() => (!moves.length || isOver || window.confirm(t('abandonTheCurrentGame'))) && onNew()}>
+              <Icon name="plus" />{t('newGame')}
             </button>
           </div>
           <label className="wcc-eval">
@@ -500,10 +506,10 @@ function Playing({
               setShowEval(e.target.checked);
               saveShowEval(localStorage, e.target.checked);
             }} />
-            Hiện đánh giá
+            {t('showEvaluation')}
           </label>
           <label className="wccoach-mode-row">
-            Huấn luyện viên
+            {t('coach')}
             <select
               value={coachMode}
               onChange={(e) => {
@@ -542,14 +548,19 @@ function Playing({
             />
           )}
           {analysisEnabled && analysis.failed && <EngineError onRetry={analysis.retry} />}
-          {showEval && moves.length > 0 && (
+          {showEval && feedbackIndex >= 0 && (
             <div className="wcc-eval-feedback">
-              <MoveCard san={moves.at(-1)} reviewed={analysis.reviewed.at(-1)} failed={analysis.failed} />
+              <MoveCard
+                san={moves[feedbackIndex]}
+                reviewed={analysis.reviewed[feedbackIndex]}
+                failed={analysis.failed}
+                summaryOnly={summaryOnly}
+              />
             </div>
           )}
-          {isOver && !fen && <button className="wc-btn primary" onClick={() => setReviewing(true)}>Phân tích ván</button>}
+          {isOver && !fen && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
           <p className="credit">
-            Máy cờ: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}
+            {t('chessEngine')} <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}
             <a href={`${import.meta.env.BASE_URL}stockfish/Copying.txt`} target="_blank" rel="noreferrer">GPLv3</a>
           </p>
         </>

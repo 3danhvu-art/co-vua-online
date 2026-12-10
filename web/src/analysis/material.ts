@@ -3,15 +3,6 @@ import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js';
 /** Giá trị quân theo điểm (Vua không tính). */
 export const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
-export const PIECE_NAME: Record<PieceSymbol, string> = {
-  p: 'Tốt',
-  n: 'Mã',
-  b: 'Tượng',
-  r: 'Xe',
-  q: 'Hậu',
-  k: 'Vua',
-};
-
 /** Tổng giá trị quân của `color` trừ quân đối thủ. */
 export const balance = (chess: Chess, color: Color): number => {
   let sum = 0;
@@ -104,3 +95,11 @@ export const playLine = (
 /** Đổi nước dạng e2e4 sang SAN tại thế `fen`; null nếu không hợp lệ. */
 export const uciToSan = (fen: string, uci: string): string | null =>
   tryMove(new Chess(fen), uci)?.san ?? null;
+export const PIECE_NAME: Record<PieceSymbol, string> = {
+  p: 'Tốt',
+  n: 'Mã',
+  b: 'Tượng',
+  r: 'Xe',
+  q: 'Hậu',
+  k: 'Vua',
+};
