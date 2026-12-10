@@ -7,6 +7,7 @@ import type { Book } from '../analysis/openings';
 import { loadShowEval, saveShowEval } from '../analysis/settings';
 import { useAnalysis } from '../analysis/useAnalysis';
 import CoachBox from '../coach/CoachBox';
+import CoachReport from '../coach/CoachReport';
 import {
   buildCoachAdvice,
   buildHintText,
@@ -15,6 +16,9 @@ import {
   loadCoachMode,
   saveCoachMode,
 } from '../coach/coach';
+import { checkOpeningPrinciples } from '../coach/principles';
+import { detectThreats } from '../coach/radar';
+import { buildCoachReport } from '../coach/report';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
@@ -210,6 +214,18 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
   const currentEval = analysis.evals[moves.length];
   const bestForPlayer = !status.over && !botTurn ? currentEval?.best ?? null : null;
   const currentFen = replay(moves).fen();
+  const threat =
+    coachMode !== 'off' && !status.over && !botTurn
+      ? detectThreats(currentFen, you)
+      : null;
+  const principleTip =
+    coachMode === 'full' && !status.over && !botTurn
+      ? checkOpeningPrinciples(moves, you)
+      : null;
+  const coachReport =
+    coachMode !== 'off' && status.over && moves.length > 0
+      ? buildCoachReport(moves, analysis.reviewed, you)
+      : null;
   const hintText =
     hintLevel > 0 && bestForPlayer
       ? buildHintText(currentFen, bestForPlayer, hintLevel as 1 | 2)
@@ -280,6 +296,8 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
           {coachMode !== 'off' && (
             <CoachBox
               advice={coachAdvice}
+              threat={threat}
+              principleTip={principleTip}
               hintText={hintText}
               hintLevel={hintLevel}
               canHint={!status.over && !botTurn && !!bestForPlayer}
@@ -290,6 +308,12 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
                 setFailed(false);
                 onChange(moves.slice(0, undoTo));
               }}
+            />
+          )}
+          {coachReport && (
+            <CoachReport
+              report={coachReport}
+              analyzing={analysis.progress.done < analysis.progress.total && !analysis.failed}
             />
           )}
           {analysisEnabled && analysis.failed && <EngineError onRetry={analysis.retry} />}

@@ -1,9 +1,12 @@
 import { Icon } from '../ui/components';
 import type { CoachAdvice } from './coach';
+import type { ThreatAlert } from './radar';
 import './coach.css';
 
 type Props = {
   advice: CoachAdvice | null;
+  threat?: ThreatAlert | null;
+  principleTip?: string | null;
   hintText: string | null;
   hintLevel: 0 | 1 | 2;
   canHint: boolean;
@@ -15,6 +18,8 @@ type Props = {
 
 export default function CoachBox({
   advice,
+  threat = null,
+  principleTip = null,
   hintText,
   hintLevel,
   canHint,
@@ -23,7 +28,7 @@ export default function CoachBox({
   onHint,
   onRetryMove,
 }: Props) {
-  const mood = advice?.mood ?? 'info';
+  const mood = advice?.mood ?? (threat?.severity === 'high' ? 'blunder' : threat ? 'warn' : 'info');
 
   return (
     <section className={`wccoach-box mood-${mood}`} aria-label="Huấn luyện viên">
@@ -46,6 +51,20 @@ export default function CoachBox({
       </p>
 
       {advice?.suggestion && <p className="wccoach-sub">{advice.suggestion}</p>}
+
+      {threat && (
+        <div className={`wccoach-threat sev-${threat.severity}`} role="alert">
+          <strong>⚠ {threat.title}</strong>
+          <span>{threat.message}</span>
+        </div>
+      )}
+
+      {principleTip && (
+        <p className="wccoach-principle" role="status">
+          📘 {principleTip}
+        </p>
+      )}
+
       {hintText && <p className="wccoach-hint" role="status">💡 {hintText}</p>}
 
       <div className="wccoach-actions">
