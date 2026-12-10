@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NO_ENGINE_REVIEW, reviewGame } from './engineReview';
 
-const moves = Array.from({ length: 16 }, (_, i) => i % 2 === 0 ? 'e4' : 'e5');
+const moves = ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8'];
 
 describe('reviewGame', () => {
   it('báo insufficient khi ván quá ngắn', async () => {
