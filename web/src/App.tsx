@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
+import AnalysisBoard from './analysis/AnalysisBoard';
 import RequireAuth from './app/RequireAuth';
 import { submitAuth } from './app/auth';
 import { useSettings } from './app/settings';
@@ -126,6 +127,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/coach" element={offline(<BotGame initialCoach="full" />)} />
         <Route path="/puzzles" element={offline(<PuzzleGame />)} />
         <Route path="/courses" element={offline(<CoursePage />)} />
+        <Route path="/analysis" element={offline(<AnalysisBoard />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route

@@ -5,6 +5,8 @@ import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
 import { COURSE_STAGES, LESSONS, type Lesson } from './data';
+import EndgameDrill from './EndgameDrill';
+import { ENDGAME_DRILLS } from './endgameDrills';
 import { loadCourseProgress, saveCourseProgress } from './storage';
 import './courses.css';
 
@@ -17,11 +19,13 @@ type Props = {
 export default function CoursePage({ loadBook = defaultLoadBook }: Props) {
   const [progress, setProgress] = useState(() => loadCourseProgress(localStorage));
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeDrillId, setActiveDrillId] = useState<string | null>(null);
   const [book, setBook] = useState<Book | null>(null);
 
   useEffect(() => saveCourseProgress(localStorage, progress), [progress]);
 
   const activeLesson = activeId ? LESSONS.find((l) => l.id === activeId) ?? null : null;
+  const activeDrill = activeDrillId ? ENDGAME_DRILLS.find((d) => d.id === activeDrillId) ?? null : null;
 
   useEffect(() => {
     if (!activeLesson?.openingBook || book) return;
@@ -41,6 +45,10 @@ export default function CoursePage({ loadBook = defaultLoadBook }: Props) {
         ? prev
         : { completedIds: [...prev.completedIds, lessonId] },
     );
+  }
+
+  if (activeDrill) {
+    return <EndgameDrill drill={activeDrill} onBack={() => setActiveDrillId(null)} />;
   }
 
   if (activeLesson) {
@@ -106,6 +114,23 @@ export default function CoursePage({ loadBook = defaultLoadBook }: Props) {
           );
         })}
       </div>
+
+      <Panel title="06 · Tàn cuộc Thực chiến (Đấu với Stockfish)" className="wccr-stage-card">
+        <p className="wc-hint">Đánh tự do trực tiếp với Stockfish (2200 Elo) trên 6 thế tàn cuộc kinh điển.</p>
+        <ul className="wccr-lesson-list">
+          {ENDGAME_DRILLS.map((drill) => (
+            <li key={drill.id}>
+              <button type="button" className="wccr-lesson-btn" onClick={() => setActiveDrillId(drill.id)}>
+                <span className="wccr-check" aria-hidden>⚔</span>
+                <span>
+                  <strong>{drill.title} ({drill.goal === 'win' ? 'Thắng' : 'Thủ hòa'})</strong>
+                  <small>{drill.summary}</small>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Panel>
     </section>
   );
 }
