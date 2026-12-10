@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { audit, hasOnlyKeys, isObjectPayload, RateLimiter, validGameId, validSquare } from './security';
+import { audit, hasOnlyKeys, isObjectPayload, RateLimiter, validGameId, validSquare, WindowCounter } from './security';
 
 describe('socket security helpers', () => {
   it('chỉ chấp nhận object payload và các key cho phép', () => {
@@ -26,12 +26,21 @@ describe('socket security helpers', () => {
     expect(limiter.allow('u1:game', 1_000, 2, 1_000)).toBe(true);
   });
 
+  it('đếm activity theo cửa sổ và bỏ sự kiện cũ', () => {
+    const counter = new WindowCounter();
+    expect(counter.record('u1:draw', 0, 10_000, 3)).toBe(0);
+    expect(counter.record('u1:draw', 1_000, 10_000, 3)).toBe(0);
+    expect(counter.record('u1:draw', 11_000, 10_000, 3)).toBe(1);
+  });
+
   it('ghi audit dạng JSON không chứa payload', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     audit({ event: 'payload_rejected', socketId: 'socket-1', userId: 'u1', message: 'invalid move payload' });
-    const entry = JSON.parse(String(warn.mock.calls[0][0])) as Record<string, unknown>;
-    expect(entry).toMatchObject({ security: true, event: 'payload_rejected', userId: 'u1' });
-    expect(JSON.stringify(entry)).not.toContain('password');
+    audit({ event: 'suspicious_activity', socketId: 'socket-1', userId: 'u1', category: 'draw_offer_spam', count: 5 });
+    const entries = warn.mock.calls.map(([value]) => JSON.parse(String(value)) as Record<string, unknown>);
+    expect(entries[0]).toMatchObject({ security: true, event: 'payload_rejected', userId: 'u1' });
+    expect(entries[1]).toMatchObject({ security: true, event: 'suspicious_activity', category: 'draw_offer_spam', count: 5 });
+    expect(JSON.stringify(entries)).not.toContain('password');
     warn.mockRestore();
   });
 });
