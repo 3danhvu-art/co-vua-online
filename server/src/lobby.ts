@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Color, GameSnapshot, PlayerInfo, RatingChanges, ServerEvents } from 'shared';
+import { EloGuard } from './eloGuard';
 import { Match } from './match';
 import { Matchmaker } from './matchmaker';
 
@@ -18,6 +19,7 @@ export type LobbyOptions = {
 /** Ai đang kết nối, ai đang chờ, ai đang chơi ván nào. */
 export class Lobby {
   private readonly queue = new Matchmaker();
+  private readonly eloGuard = new EloGuard();
   private readonly online = new Map<string, { player: PlayerInfo; connection: Connection }>();
   /** userId → ván đang chơi (hai người cùng trỏ tới một ván). */
   private readonly playing = new Map<string, Match>();
@@ -41,7 +43,7 @@ export class Lobby {
   }
 
   disconnect(userId: string, connection: Connection): void {
-    if (this.online.get(userId)?.connection !== connection) return; // kết nối đã bị thay
+    if (this.online.get(userId)?.connection !== connection) return;
     this.online.delete(userId);
     this.queue.leave(userId);
     const match = this.playing.get(userId);
@@ -64,7 +66,6 @@ export class Lobby {
     this.online.get(userId)?.connection.send('queue:status', false);
   }
 
-  /** Thực hiện một lệnh trong ván, chỉ khi người gửi đúng là người chơi của ván đó. */
   act(userId: string, gameId: string, action: (match: Match, color: Color, now: number) => void): void {
     const match = this.playing.get(userId);
     if (!match || match.id !== gameId) return;
@@ -76,7 +77,7 @@ export class Lobby {
     action(match, match.colorOf(userId)!, this.options.now());
     if (match.result) this.finish(match);
     else if (signature() !== before) this.broadcast(match);
-    else this.sendState(match, userId); // bị từ chối: đưa client về trạng thái của server
+    else this.sendState(match, userId);
   }
 
   tick(): void {
@@ -101,6 +102,7 @@ export class Lobby {
     const now = this.options.now();
     for (const pair of this.queue.pair(now)) {
       const [white, black] = this.options.random() < 0.5 ? pair : [pair[1], pair[0]];
+      this.eloGuard.markPair(white.userId, black.userId, now);
       const match = new Match(randomUUID(), white, black, now);
       this.playing.set(white.userId, match);
       this.playing.set(black.userId, match);
@@ -123,8 +125,10 @@ export class Lobby {
     this.broadcast(match);
     this.playing.delete(match.white.userId);
     this.playing.delete(match.black.userId);
-    const game = match.snapshot(this.options.now());
-    // Lỗi khi lưu không được làm sập server.
+    const now = this.options.now();
+    const snapshot = match.snapshot(now);
+    const policy = this.eloGuard.evaluate(snapshot, now);
+    const game = { ...snapshot, rated: policy.rated, integrityReason: policy.reason };
     Promise.resolve()
       .then(() => this.options.onFinished(game))
       .then((changes) => changes && this.applyRatings(game, changes))
