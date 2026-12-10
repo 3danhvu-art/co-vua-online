@@ -26,6 +26,15 @@ import { Icon, Panel } from '../ui/components';
 import { pickBookMove } from './bookMove';
 import { type Engine, LEVELS, type Level, loadStockfish } from './engine';
 import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
+import {
+  capBotGoCommand,
+  type ClockState,
+  createInitialClock,
+  formatClockMs,
+  resolveTimeout,
+  TIME_CONTROLS,
+  type TimeControlId,
+} from './timeControl';
 
 /** Máy trả lời quá nhanh thì khó theo dõi. */
 const MIN_THINK_MS = 400;
@@ -64,7 +73,10 @@ export default function BotGame({
       random={random}
       thinkMs={thinkMs}
       initialCoach={initialCoach}
-      onChange={(moves) => setMatch({ ...match, moves })}
+      onChange={(moves, clock) =>
+        setMatch((prev) => (prev ? { ...prev, moves, ...(clock !== undefined ? { clock } : {}) } : prev))
+      }
+      onClockSync={(clock) => setMatch((prev) => (prev ? { ...prev, clock } : prev))}
       onNew={() => setMatch(null)}
     />
   );
@@ -81,6 +93,7 @@ function Setup({
 }) {
   const [level, setLevel] = useState<Level>('elo800');
   const [side, setSide] = useState<Color | 'random'>('w');
+  const [timeControl, setTimeControl] = useState<TimeControlId>('unlimited');
   const option = <T extends string>(value: T, current: T, label: string, set: (next: T) => void) => (
     <button
       type="button"
@@ -108,6 +121,8 @@ function Setup({
             you: side === 'random' ? (random() < 0.5 ? 'w' : 'b') : side,
             moves: [],
             fen: initialFen,
+            timeControl,
+            clock: createInitialClock(timeControl),
           });
         }}>
           <fieldset>
@@ -126,6 +141,15 @@ function Setup({
               {option('b', side, 'Đen', setSide)}
               {option('random', side, 'Ngẫu nhiên', setSide)}
             </div>
+          </fieldset>
+          <fieldset>
+            <legend>Nhịp độ (Đồng hồ)</legend>
+            <div className="wcc-options">
+              {(Object.keys(TIME_CONTROLS) as TimeControlId[]).map((id) =>
+                option(id, timeControl, TIME_CONTROLS[id].label, setTimeControl),
+              )}
+            </div>
+            <p className="wc-hint">{TIME_CONTROLS[timeControl].tagline}</p>
           </fieldset>
           <button type="submit" className="wc-btn primary big">Bắt đầu</button>
         </form>
@@ -146,15 +170,41 @@ function Setup({
 type PlayingProps = Required<Omit<Props, 'initialCoach' | 'initialFen'>> & {
   initialCoach?: CoachMode;
   match: BotMatch;
-  onChange: (moves: string[]) => void;
+  onChange: (moves: string[], clock?: ClockState | null) => void;
+  onClockSync: (clock: ClockState) => void;
   onNew: () => void;
 };
 
-function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, random, thinkMs, initialCoach, onChange, onNew }: PlayingProps) {
+function Playing({
+  match: { level, you, moves, fen, timeControl = 'unlimited', clock: initialClock = null },
+  createEngine,
+  loadBook,
+  random,
+  thinkMs,
+  initialCoach,
+  onChange,
+  onClockSync,
+  onNew,
+}: PlayingProps) {
   const engine = useRef<Engine | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const status = getStatus(moves, fen);
+  const [displayClock, setDisplayClock] = useState<ClockState | null>(() => initialClock);
+  const clockRef = useRef<ClockState | null>(displayClock);
+  const lastTickRef = useRef<number>(Date.now());
+  const lastSavedRef = useRef<number>(Date.now());
+  const timeCfg = TIME_CONTROLS[timeControl];
+  const timedOutSide: Color | null = displayClock
+    ? displayClock.whiteMs <= 0
+      ? 'w'
+      : displayClock.blackMs <= 0
+        ? 'b'
+        : null
+    : null;
+  const timeoutOutcome = timedOutSide ? resolveTimeout(replay(moves, fen), timedOutSide) : null;
+  const isOver = status.over || timeoutOutcome !== null;
+  const activeTurn: Color | null = status.over ? null : status.turn;
   const [showEval, setShowEval] = useState(() => loadShowEval(localStorage));
   const [coachMode, setCoachMode] = useState<CoachMode>(() => initialCoach ?? loadCoachMode(localStorage));
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
@@ -163,7 +213,47 @@ function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, ra
   const analysisEnabled = !fen && (showEval || coachMode !== 'off') && !reviewing;
   const analysis = useAnalysis(moves, analysisEnabled, { createEngine, loadBook });
   const orientation = you === 'w' ? 'white' : 'black';
-  const botTurn = !status.over && status.turn !== you;
+  const botTurn = !isOver && activeTurn !== null && activeTurn !== you;
+  const clockActive = Boolean(displayClock) && !isOver && activeTurn !== null && moves.length > 0 && !reviewing && !failed;
+
+  function applyMoveClock(mover: Color, hadElapsed: boolean): ClockState | null {
+    const current = clockRef.current;
+    if (!current) return null;
+    const now = Date.now();
+    const elapsed = hadElapsed ? Math.max(0, now - lastTickRef.current) : 0;
+    lastTickRef.current = now;
+    const key = mover === 'w' ? 'whiteMs' : 'blackMs';
+    const remaining = Math.max(0, current[key] - elapsed);
+    const next: ClockState = remaining === 0
+      ? { ...current, [key]: 0 }
+      : { ...current, [key]: remaining + timeCfg.incrementMs };
+    clockRef.current = next;
+    setDisplayClock(next);
+    return next;
+  }
+
+  useEffect(() => {
+    if (!clockActive || !activeTurn) return;
+    lastTickRef.current = Date.now();
+    const id = window.setInterval(() => {
+      const prev = clockRef.current;
+      if (!prev) return;
+      const now = Date.now();
+      const elapsed = Math.max(0, now - lastTickRef.current);
+      lastTickRef.current = now;
+      const next: ClockState = {
+        whiteMs: activeTurn === 'w' ? Math.max(0, prev.whiteMs - elapsed) : prev.whiteMs,
+        blackMs: activeTurn === 'b' ? Math.max(0, prev.blackMs - elapsed) : prev.blackMs,
+      };
+      clockRef.current = next;
+      setDisplayClock(next);
+      if (next.whiteMs === 0 || next.blackMs === 0 || now - lastSavedRef.current >= 1000) {
+        lastSavedRef.current = now;
+        onClockSync(next);
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [clockActive, activeTurn, onClockSync]);
 
   useEffect(() => {
     if (fen || LEVELS[level].elo < 1000 || botBook) return;
@@ -199,18 +289,29 @@ function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, ra
     let current = true;
     const uciMoves = replay(moves, fen).history({ verbose: true }).map((m) => m.lan);
     const settings = LEVELS[level];
+    const botColor: Color = you === 'w' ? 'b' : 'w';
+    const botRemainingMs = clockRef.current
+      ? (botColor === 'w' ? clockRef.current.whiteMs : clockRef.current.blackMs)
+      : null;
+    const goOverride = capBotGoCommand(settings.go, botRemainingMs);
+    const hadElapsed = moves.length > 0;
     const think = async () => {
       const fromBook = fen ? null : pickBookMove(moves, botBook, settings, random);
       if (fromBook) return fromBook;
       engine.current ??= createEngine();
-      return engine.current.bestMove(uciMoves, settings, fen, random);
+      return engine.current.bestMove(uciMoves, settings, fen, random, goOverride);
     };
     const pause = new Promise((done) => setTimeout(done, thinkMs));
     Promise.all([think(), pause]).then(
       ([move]) => {
         if (!current) return;
+        const nextClock = applyMoveClock(botColor, hadElapsed);
+        if (nextClock && (botColor === 'w' ? nextClock.whiteMs : nextClock.blackMs) <= 0) {
+          onChange(moves, nextClock);
+          return;
+        }
         const next = playMove(moves, move.from, move.to, move.promotion, fen);
-        if (next) onChange(next);
+        if (next) onChange(next, nextClock);
         else setFailed(true);
       },
       () => current && setFailed(true),
@@ -252,18 +353,18 @@ function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, ra
       : null);
 
   const currentEval = analysis.evals[moves.length];
-  const bestForPlayer = !status.over && !botTurn ? currentEval?.best ?? null : null;
+  const bestForPlayer = !isOver && !botTurn ? currentEval?.best ?? null : null;
   const currentFen = replay(moves, fen).fen();
   const threat =
-    coachMode !== 'off' && !status.over && !botTurn
+    coachMode !== 'off' && !isOver && !botTurn
       ? detectThreats(currentFen, you)
       : null;
   const principleTip =
-    !fen && coachMode === 'full' && !status.over && !botTurn
+    !fen && coachMode === 'full' && !isOver && !botTurn
       ? checkOpeningPrinciples(moves, you)
       : null;
   const coachReport =
-    !fen && coachMode !== 'off' && status.over && moves.length > 0
+    !fen && coachMode !== 'off' && isOver && moves.length > 0
       ? buildCoachReport(moves, analysis.reviewed, you)
       : null;
   const hintText =
@@ -275,22 +376,70 @@ function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, ra
       ? [{ startSquare: bestForPlayer.slice(0, 2), endSquare: bestForPlayer.slice(2, 4), color: '#4c9f50' }]
       : [];
 
-  const turnLabel = status.over ? statusText(status)
-    : botTurn ? (failed ? 'Máy cờ gặp lỗi' : 'Máy đang nghĩ…')
-      : status.check ? 'Bạn đang bị chiếu' : 'Đến lượt bạn';
+  const timeoutLabel = timeoutOutcome
+    ? timeoutOutcome.reason === 'insufficient'
+      ? 'Hết giờ · Hòa do thiếu quân chiếu hết'
+      : timeoutOutcome.winner === you
+        ? 'Máy hết giờ · Bạn thắng!'
+        : 'Hết giờ · Máy thắng!'
+    : null;
+
+  const turnLabel = timeoutLabel
+    ? timeoutLabel
+    : status.over ? statusText(status)
+      : botTurn ? (failed ? 'Máy cờ gặp lỗi' : 'Máy đang nghĩ…')
+        : status.check ? 'Bạn đang bị chiếu' : 'Đến lượt bạn';
+
+  function handlePlayerMove(nextMoves: string[]) {
+    const nextClock = applyMoveClock(you, moves.length > 0);
+    if (nextClock && (you === 'w' ? nextClock.whiteMs : nextClock.blackMs) <= 0) {
+      onChange(moves, nextClock);
+      return;
+    }
+    onChange(nextMoves, nextClock);
+  }
+
+  const renderPlayerBar = (color: Color) => {
+    if (!displayClock) return undefined;
+    const isYou = color === you;
+    const ms = color === 'w' ? displayClock.whiteMs : displayClock.blackMs;
+    const active = !isOver && activeTurn === color;
+    const low = ms > 0 && ms <= 15_000;
+    const label = isYou ? 'Bạn' : `${LEVELS[level].label} (${LEVELS[level].elo})`;
+    return (
+      <div className={`wcc-player${active ? ' active' : ''}`}>
+        <span>
+          <img className="px" src={`/art/pieces/${color}k.png`} alt="" width={32} height={32} />
+          <b>{label}</b>
+        </span>
+        <strong
+          role="timer"
+          aria-label={`Đồng hồ ${isYou ? 'của bạn' : 'máy'}`}
+          className={low ? 'wcc-clock-low' : undefined}
+        >
+          {formatClockMs(ms)}
+        </strong>
+      </div>
+    );
+  };
 
   return (
     <ClassicMatch
       title="Chơi với máy"
       status={turnLabel}
-      tone={status.over ? 'over' : botTurn ? 'waiting' : status.check ? 'check' : undefined}
+      tone={isOver ? 'over' : botTurn ? 'waiting' : status.check ? 'check' : undefined}
       moves={moves}
       moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
+      opponent={renderPlayerBar(you === 'w' ? 'b' : 'w')}
+      player={renderPlayerBar(you)}
       evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
-      board={<GameBoard moves={moves} fen={fen} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} arrows={hintArrows} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
+      board={<GameBoard moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn} onMove={handlePlayerMove} arrows={hintArrows} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
       controls={
         <>
-          <p>Mức <strong>{LEVELS[level].label} ({LEVELS[level].elo} Elo)</strong> · Bạn cầm {you === 'w' ? 'Trắng' : 'Đen'}</p>
+          <p>
+            Mức <strong>{LEVELS[level].label} ({LEVELS[level].elo} Elo)</strong> · Bạn cầm {you === 'w' ? 'Trắng' : 'Đen'}
+            {timeControl !== 'unlimited' && ` · ${timeCfg.shortLabel}`}
+          </p>
           {failed && (
             <p className="notice" role="alert">
               Không tải được máy cờ. <button className="wc-btn" onClick={retry}>Thử lại</button>
@@ -299,15 +448,16 @@ function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, ra
           <div className="wcc-actions">
             <button
               className="wc-btn"
-              disabled={undoTo < 0}
+              disabled={undoTo < 0 || timeoutOutcome !== null}
               onClick={() => {
                 setFailed(false);
-                onChange(moves.slice(0, undoTo));
+                lastTickRef.current = Date.now();
+                onChange(moves.slice(0, undoTo), clockRef.current);
               }}
             >
               <Icon name="undo" />Đi lại
             </button>
-            <button className="wc-btn" onClick={() => (!moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}>
+            <button className="wc-btn" onClick={() => (!moves.length || isOver || window.confirm('Bỏ ván đang chơi?')) && onNew()}>
               <Icon name="plus" />Ván mới
             </button>
           </div>
@@ -340,13 +490,14 @@ function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, ra
               principleTip={principleTip}
               hintText={hintText}
               hintLevel={hintLevel}
-              canHint={!status.over && !botTurn && !!bestForPlayer}
-              canUndo={undoTo >= 0}
+              canHint={!isOver && !botTurn && !!bestForPlayer}
+              canUndo={undoTo >= 0 && timeoutOutcome === null}
               thinking={analysis.progress.done < analysis.progress.total && !analysis.failed}
               onHint={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
               onRetryMove={() => {
                 setFailed(false);
-                onChange(moves.slice(0, undoTo));
+                lastTickRef.current = Date.now();
+                onChange(moves.slice(0, undoTo), clockRef.current);
               }}
             />
           )}
@@ -362,7 +513,7 @@ function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, ra
               <MoveCard san={moves.at(-1)} reviewed={analysis.reviewed.at(-1)} failed={analysis.failed} />
             </div>
           )}
-          {status.over && !fen && <button className="wc-btn primary" onClick={() => setReviewing(true)}>Phân tích ván</button>}
+          {isOver && !fen && <button className="wc-btn primary" onClick={() => setReviewing(true)}>Phân tích ván</button>}
           <p className="credit">
             Máy cờ: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}
             <a href={`${import.meta.env.BASE_URL}stockfish/Copying.txt`} target="_blank" rel="noreferrer">GPLv3</a>

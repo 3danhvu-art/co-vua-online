@@ -6,10 +6,15 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await page.evaluate(() => localStorage.clear());
   });
 
-  test('1. /bot: chọn mức Elo, đi quân và nhận phản hồi từ Stockfish', async ({ page }) => {
+  test('1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish', async ({ page }) => {
     await page.goto('/bot');
     await page.getByRole('button', { name: /Tập sự · 400/i }).click();
+    await page.getByRole('button', { name: /Chớp · 3\+2/i }).click();
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
+
+    await expect(page.getByRole('timer')).toHaveCount(2);
+    await expect(page.getByRole('timer').first()).toBeVisible();
+    await expect(page.getByRole('timer').nth(1)).toBeVisible();
 
     await page.locator('[data-square="e2"]').click();
     await page.locator('[data-square="e4"]').click();

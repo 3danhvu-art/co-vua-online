@@ -76,7 +76,9 @@
 }
 .wcc-player > span { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
 .wcc-player strong { font-variant-numeric: tabular-nums; }
+.wcc-player strong.wcc-clock-low { color: var(--danger); }
 .wcc-player.active strong { padding-inline: 6px; background: var(--band); color: var(--band-ink); }
+.wcc-player.active strong.wcc-clock-low { background: var(--danger); color: #fff; }
 
 .wcc-setup {
   display: grid;

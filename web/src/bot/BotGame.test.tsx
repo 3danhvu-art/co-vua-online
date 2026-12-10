@@ -101,6 +101,22 @@ describe('BotGame', () => {
     open(create);
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeTruthy();
   });
+
+  it('màn Setup hiển thị các lựa chọn đồng hồ và khởi tạo 2 đồng hồ role="timer" khi bắt đầu', async () => {
+    const { create } = fakeEngine();
+    open(create);
+    expect(screen.getByRole('button', { name: 'Không giới hạn' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Chớp · 3+2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cờ nhanh · 10+0' })).toBeTruthy();
+
+    click('Siêu chớp · 1+0');
+    click('Bắt đầu');
+
+    const timers = screen.getAllByRole('timer');
+    expect(timers).toHaveLength(2);
+    expect(timers[0].textContent).toBe('1:00');
+    expect(timers[1].textContent).toBe('1:00');
+  });
 });
 
 describe('đánh giá khi chơi với máy', () => {

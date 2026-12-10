@@ -147,6 +147,7 @@ export type Engine = {
     level: LevelSettings,
     fen?: string,
     random?: () => number,
+    goOverride?: string,
   ): Promise<EngineMove>;
   analyse(uciMoves: readonly string[], depth: number, multipv?: number, fen?: string): Promise<Analysis>;
   stop(): void;
@@ -210,7 +211,7 @@ export function createEngine(worker: UciWorker): Engine {
   worker.postMessage('uci');
 
   return {
-    bestMove(uciMoves, level, fen, random = Math.random) {
+    bestMove(uciMoves, level, fen, random = Math.random, goOverride) {
       const answer = queue.then(async () => {
         const found: Line[] = [];
         const reply = waitFor('bestmove', (line) => {
@@ -230,7 +231,7 @@ export function createEngine(worker: UciWorker): Engine {
         worker.postMessage(`setoption name Skill Level value ${level.skill}`);
         worker.postMessage(`setoption name MultiPV value ${level.multipv}`);
         worker.postMessage(position(uciMoves, fen));
-        worker.postMessage(level.go);
+        worker.postMessage(goOverride ?? level.go);
 
         const rawBest = (await reply).split(' ')[1];
         const move = pickWeightedMove(found.filter(Boolean), rawBest, level, random);
