@@ -1,13 +1,26 @@
 .wca-panel {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 16px;
 }
+
+.wca-import-toggle { padding: 6px 8px; border: 2px solid var(--edge); background: var(--panel); }
+.wca-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+}
+.wca-voice { border-inline-start-color: var(--accent); }
+.wca-voice p { color: var(--text-2); font-size: 14px; }
+.wca-card .wcr-verdict { margin: 0; padding: 0; border: 0; background: none; }
+.wca-card h3, .wca-lines h3 { font-size: 18px; }
 
 .wca-lines {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 8px;
 }
 
 .wca-pv-list {
@@ -20,44 +33,49 @@
 }
 
 .wca-pv-item {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.4rem 0.55rem;
-  border-radius: var(--radius, 6px);
-  border: 1px solid var(--edge, rgba(255, 255, 255, 0.12));
-  background: var(--panel-2, rgba(255, 255, 255, 0.04));
+  display: grid;
+  grid-template-columns: auto minmax(2.8em, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
   font-size: 0.84rem;
 }
 
 .wca-pv-score {
-  flex: none;
-  min-width: 3.1rem;
   text-align: center;
   font-weight: 700;
-  border-left: 3px solid #4c9f50;
-  padding-left: 0.35rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .wca-pv-moves {
-  font-family: monospace;
-  word-break: break-word;
+  font-family: var(--font-pixel);
+  overflow-wrap: anywhere;
 }
 
 .wca-import {
+  flex-basis: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--edge);
 }
+.wca-import[hidden] { display: none; }
 
 .wca-import textarea {
   width: 100%;
+  min-height: 44px;
+  scroll-margin-block-start: 12px;
   resize: vertical;
   padding: 0.45rem;
-  border-radius: var(--radius, 6px);
-  border: 1px solid var(--edge, rgba(255, 255, 255, 0.15));
-  background: var(--panel-2, rgba(255, 255, 255, 0.04));
-  color: var(--text, inherit);
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
   font-family: monospace;
   font-size: 0.8rem;
 }
@@ -71,8 +89,8 @@
 .wca-fen-out code {
   display: block;
   padding: 0.35rem 0.5rem;
-  border-radius: 4px;
-  background: var(--panel-2, rgba(255, 255, 255, 0.04));
+  border-radius: var(--radius);
+  background: var(--panel-2);
   font-size: 0.75rem;
   word-break: break-all;
 }

@@ -3,11 +3,12 @@ import { KINDS } from './judge';
 import MoveIcon from './MoveIcon';
 import type { Reviewed } from './useAnalysis';
 
-export default function MoveCard({ san, reviewed, failed = false, summaryOnly = false }: {
+export default function MoveCard({ san, reviewed, failed = false, summaryOnly = false, showDialogue = true }: {
   san: string | undefined;
   reviewed: Reviewed | undefined;
   failed?: boolean;
   summaryOnly?: boolean;
+  showDialogue?: boolean;
 }) {
   const { t } = useLocale();
   if (!san) return <p className="wcr-verdict wcr-muted">{t('startOfTheGame')}</p>;
@@ -26,7 +27,7 @@ export default function MoveCard({ san, reviewed, failed = false, summaryOnly = 
         <>
           <p>{reviewed.main}</p>
           {reviewed.better && <p className="wcr-better">{reviewed.better}</p>}
-          <p className="review-dialogue">{reviewed.dialogue}</p>
+          {showDialogue && <p className="review-dialogue">{reviewed.dialogue}</p>}
         </>
       )}
     </div>

@@ -369,16 +369,25 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
         <nav className="wc-panel wcp-lobby-nav" aria-labelledby="lobby-navigation">
           <h2 className="wc-panel-title" id="lobby-navigation">{t('navigation')}</h2>
-          <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
-          <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('localClassicChess')}</Link>
-          <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('playTheComputer')}</Link>
-          <Link to="/coach"><img src="/art/pieces/wk.png" alt="" />{t('playWithCoach')}</Link>
-          <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />{t('puzzleMenu')}</Link>
-          <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />{t('courses')}</Link>
-          <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />{t('analysisBoard')}</Link>
-          <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
-          <Link to="/history"><img src={artIcon('slow')} alt="" />{t('gameHistory')}</Link>
-          <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
+          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-play">
+            <h3 id="lobby-play">{t('lobbyPlay')}</h3>
+            <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
+            <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('localClassicChess')}</Link>
+          </div>
+          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-practice">
+            <h3 id="lobby-practice">{t('lobbyPractice')}</h3>
+            <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('playTheComputer')}</Link>
+            <Link to="/coach"><img src="/art/pieces/wk.png" alt="" />{t('playWithCoach')}</Link>
+            <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />{t('puzzleMenu')}</Link>
+            <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />{t('courses')}</Link>
+          </div>
+          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-tools">
+            <h3 id="lobby-tools">{t('lobbyTools')}</h3>
+            <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />{t('analysisBoard')}</Link>
+            <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
+            <Link to="/history"><img src={artIcon('slow')} alt="" />{t('gameHistory')}</Link>
+            <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
+          </div>
         </nav>
 
         <section className="wc-panel wcp-lobby-weird" aria-labelledby="lobby-weird">
@@ -401,7 +410,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
 /* ================= Settings ================= */
 
-export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean; iconStyle: IconStyle };
+export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
 
 export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo }: Chrome & {
   themeChoice: ThemeChoice;
@@ -453,6 +462,8 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
             ))}
           </fieldset>
           <Switch label={t('shakeScreenOnCapture')} checked={settings.shake} onChange={(v) => set('shake', v)} />
+          <Switch label={t('moveEffects')} checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />
+          <p className="wc-hint">{t('moveEffectsHint')}</p>
         </Panel>
 
         <Panel title={t('chessboard')}>

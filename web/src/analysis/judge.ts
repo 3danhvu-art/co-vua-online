@@ -39,8 +39,8 @@ export function winChance(score: Score): number {
 }
 
 /** Thế đã kết thúc thì biết ngay điểm, không cần hỏi máy. */
-export function finalEval(moves: readonly string[]): Eval | null {
-  const status = getStatus(moves);
+export function finalEval(moves: readonly string[], fen?: string): Eval | null {
+  const status = getStatus(moves, fen);
   if (!status.over) return null;
   const score: Score = status.winner ? { mate: status.winner === 'w' ? 1 : -1 } : { cp: 0 };
   return { score, best: null, lines: [] };

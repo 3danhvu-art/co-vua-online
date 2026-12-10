@@ -26,8 +26,8 @@ export function loadBook(): Promise<Book> {
 }
 
 /** `plies`: số nước liên tiếp từ đầu ván mà thế vẫn có trong sách; `opening`: mục của nước cuối trong số đó. */
-export function bookInfo(book: Book, moves: readonly string[]): { plies: number; opening: Opening | null } {
-  const chess = new Chess();
+export function bookInfo(book: Book, moves: readonly string[], fen?: string): { plies: number; opening: Opening | null } {
+  const chess = new Chess(fen);
   let plies = 0;
   let opening: Opening | null = null;
   for (const san of moves) {

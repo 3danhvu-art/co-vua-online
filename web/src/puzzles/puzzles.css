@@ -1,7 +1,7 @@
-.wcpz-panel {
+.wcpz-panel, .wcpz-tab-content {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .wcpz-stats {
@@ -10,24 +10,19 @@
   gap: 0.5rem;
   font-size: 0.9rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--edge, rgba(128, 128, 128, 0.25));
+  border-bottom: 1px solid var(--edge);
 }
 
 .wcpz-filter {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 2fr);
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   font-size: 0.9rem;
 }
 
-.wcpz-filter select {
-  padding: 0.3rem 0.5rem;
-  border-radius: var(--radius, 4px);
-  border: 2px solid var(--edge, rgba(128, 128, 128, 0.35));
-  background: var(--panel-2, transparent);
-  color: var(--text, inherit);
-}
+.wcpz-filter .wc-select { width: 100%; }
 
 .wcpz-meta {
   display: flex;
@@ -39,35 +34,35 @@
 .wcpz-feedback {
   margin: 0;
   padding: 0.6rem 0.75rem;
-  border-radius: 6px;
+  border-radius: var(--radius);
   font-size: 0.9rem;
   line-height: 1.4;
 }
 
 .wcpz-hint-box {
-  background: rgba(242, 193, 78, 0.14);
-  border-left: 3px solid #f2c14e;
+  background: color-mix(in srgb, var(--warn) 14%, var(--panel));
+  border-left: 3px solid var(--warn);
 }
 
 .wcpz-feedback.solved {
-  background: rgba(76, 159, 80, 0.18);
-  border-left: 3px solid #4c9f50;
+  background: color-mix(in srgb, var(--ok) 18%, var(--panel));
+  border-left: 3px solid var(--ok);
 }
 
 .wcpz-feedback.wrong {
-  background: rgba(224, 82, 26, 0.18);
-  border-left: 3px solid #e0521a;
+  background: color-mix(in srgb, var(--danger) 18%, var(--panel));
+  border-left: 3px solid var(--danger);
 }
 
 .wcpz-feedback.playing {
-  background: rgba(169, 218, 242, 0.14);
-  border-left: 3px solid #6fb4d8;
+  background: color-mix(in srgb, var(--energy-text) 14%, var(--panel));
+  border-left: 3px solid var(--energy-text);
 }
 
 .wcpz-modes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.65rem;
 }
 
 .wcpz-modes .wc-btn {
@@ -93,4 +88,19 @@
 .wcpz-sync[data-status='saved'],
 .wcpz-sync[data-status='idle'] {
   color: var(--ok);
+}
+
+.wcpz-empty-board {
+  padding: 18px;
+  color: var(--text-2);
+}
+
+@media (max-width: 480px) {
+  .wcpz-modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wcpz-modes .wc-btn { padding-inline: 8px; text-align: center; }
+  .wcpz-modes .wc-btn:last-child { grid-column: 1 / -1; }
+  .wcpz-stats { flex-wrap: wrap; }
 }

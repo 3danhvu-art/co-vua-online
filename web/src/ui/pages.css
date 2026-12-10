@@ -125,7 +125,7 @@
 .wcp-art.tiles i.portal { background: radial-gradient(closest-side, transparent 45%, var(--portal) 46% 70%, transparent 71%), linear-gradient(var(--portal), var(--portal)), var(--sq-light); animation: wcb-flicker 1.2s steps(2, jump-none) infinite; }
 
 /* Mode cards */
-.wcp-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.wcp-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .wcp-mode {
   display: flex;
   flex-direction: column;
@@ -213,7 +213,16 @@
   padding: 16px 24px 48px;
 }
 .wcp-ranked { grid-area: ranked; min-width: 0; display: grid; gap: 20px; }
-.wcp-lobby-nav { grid-area: nav; min-width: 0; display: grid; gap: 6px; }
+.wcp-lobby-nav { grid-area: nav; min-width: 0; display: grid; gap: 10px; }
+.wcp-nav-group { display: grid; min-width: 0; }
+.wc .wcp-nav-group h3 {
+  grid-column: 1 / -1;
+  padding-block: 6px;
+  border-block-start: 1px solid var(--edge);
+  color: var(--text-2);
+  font: 700 13px/1.25 var(--font-body);
+  letter-spacing: normal;
+}
 .wc .wcp-lobby-nav a {
   display: flex;
   align-items: center;
@@ -337,6 +346,11 @@
 }
 @media (max-width: 559px) {
   .wcp-menu { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'ranked' 'nav' 'weird'; }
+}
+@media (min-width: 360px) and (max-width: 559px) {
+  .wcp-nav-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
+  .wc .wcp-nav-group a { gap: 6px; padding-inline: 3px; font-size: 14px; }
+  .wcp-nav-group :is(img, svg) { width: 20px; height: 20px; }
 }
 
 @keyframes wcp-bob { 50% { transform: translateY(-4px); } }

@@ -51,6 +51,7 @@ type Props = {
   thinkMs?: number;
   initialCoach?: CoachMode;
   initialFen?: string;
+  moveEffects?: boolean;
 };
 
 export default function BotGame({
@@ -60,6 +61,7 @@ export default function BotGame({
   thinkMs = MIN_THINK_MS,
   initialCoach,
   initialFen,
+  moveEffects = false,
 }: Props) {
   const checkedFen = initialFen ? sanitizeAndValidateFen(initialFen) : null;
   const customFen = checkedFen?.valid ? checkedFen.normalizedFen : undefined;
@@ -78,6 +80,7 @@ export default function BotGame({
       random={random}
       thinkMs={thinkMs}
       initialCoach={initialCoach}
+      moveEffects={moveEffects}
       onChange={(moves, clock) =>
         setMatch((prev) => (prev ? { ...prev, moves, ...(clock !== undefined ? { clock } : {}) } : prev))
       }
@@ -106,15 +109,17 @@ function Setup({
   const [level, setLevel] = useState<Level>('elo800');
   const [side, setSide] = useState<Color | 'random'>('w');
   const [timeControl, setTimeControl] = useState<TimeControlId>('unlimited');
-  const option = <T extends string>(value: T, current: T, label: string, set: (next: T) => void) => (
+  const option = <T extends string>(value: T, current: T, label: string, set: (next: T) => void, detail?: number) => (
     <button
       type="button"
       key={value}
-      className={value === current ? 'wc-btn primary' : 'wc-btn'}
+      className={value === current ? 'wc-btn wc-choice primary' : 'wc-btn wc-choice'}
       aria-pressed={value === current}
+      aria-label={detail !== undefined ? `${label} · ${detail}` : undefined}
       onClick={() => set(value)}
     >
-      {label}{value === current && <span aria-hidden>✓</span>}
+      <span>{label}{detail !== undefined && <small className="wcc-option-elo">{detail}</small>}</span>
+      {value === current && <span aria-hidden>✓</span>}
     </button>
   );
   const currentLevel = LEVELS[level];
@@ -144,9 +149,9 @@ function Setup({
               {ELO_GROUPS.map((group) => (
                 <div className="wcc-elo-group" key={group.title}>
                   <span className="wcc-elo-group-title">{group.title}</span>
-                  <div className="wcc-options">
+                  <div className="wcc-options wcc-options-elo">
                     {group.keys.map((key) =>
-                      option(key, level, `${LEVELS[key].label} · ${LEVELS[key].elo}`, setLevel),
+                      option(key, level, LEVELS[key].label, setLevel, LEVELS[key].elo),
                     )}
                   </div>
                 </div>
@@ -169,7 +174,7 @@ function Setup({
           </fieldset>
           <fieldset>
             <legend>{t('timeControl')}</legend>
-            <div className="wcc-options">
+            <div className="wcc-options wcc-options-clock">
               {(Object.keys(TIME_CONTROLS) as TimeControlId[]).map((id) =>
                 option(id, timeControl, TIME_CONTROLS[id].label, setTimeControl),
               )}
@@ -179,7 +184,7 @@ function Setup({
           <button type="submit" className="wc-btn primary big" data-sfx="game-start">{t('start')}</button>
         </form>
       </Panel>
-      <figure className="wcc-setup-preview">
+      <figure className="wcc-setup-preview" data-custom={!!initialFen || undefined}>
         <figcaption>
           <strong>{initialFen ? t('customPosition') : t('startingPosition')}</strong>
           <span>{side === 'random' ? t('yourSideIsChosenWhen') : t('youPlay0', side === 'w' ? t('white') : t('black'))}</span>
@@ -207,6 +212,7 @@ function Playing({
   random,
   thinkMs,
   initialCoach,
+  moveEffects,
   onChange,
   onClockSync,
   onNew,
@@ -236,8 +242,10 @@ function Playing({
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
   const [botBook, setBotBook] = useState<Book | null>(null);
-  const analysisEnabled = !fen && (showEval || coachMode !== 'off') && !reviewing;
-  const analysis = useAnalysis(moves, analysisEnabled, { createEngine, loadBook });
+  const analysisEnabled = (showEval || coachMode !== 'off') && !reviewing;
+  const analysis = useAnalysis(moves, analysisEnabled || (moveEffects && moves.length > 0 && !reviewing), {
+    createEngine, loadBook, fen, latestOnly: !analysisEnabled,
+  });
   const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !isOver && activeTurn !== null && activeTurn !== you;
   const clockActive = Boolean(displayClock) && !isOver && activeTurn !== null && moves.length > 0 && !reviewing && !failed;
@@ -362,7 +370,8 @@ function Playing({
   }, [moves.join(' '), botTurn, level, attempt, fen]);
 
   // Lùi về trước nước gần nhất của người chơi.
-  const mine = (index: number) => (index % 2 === 0) === (you === 'w');
+  const startsWith = fen?.split(' ')[1] === 'b' ? 'b' : 'w';
+  const mine = (index: number) => (index % 2 === 0) === (you === startsWith);
   let undoTo = moves.length - 1;
   while (undoTo >= 0 && !mine(undoTo)) undoTo--;
 
@@ -476,7 +485,51 @@ function Playing({
       opponent={renderPlayerBar(you === 'w' ? 'b' : 'w')}
       player={renderPlayerBar(you)}
       evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
-      board={<GameBoard moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn} onMove={handlePlayerMove} arrows={hintArrows} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
+      board={
+        <GameBoard
+          moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn}
+          onMove={handlePlayerMove} arrows={hintArrows}
+          lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined}
+          celebrateLastMove={moveEffects && lastWasPlayer && analysis.reviewed.at(-1)?.kind === 'brilliant'}
+        />
+      }
+      belowBoard={
+        <section className="wc-panel wccoach-under-board" aria-label={t('coach')}>
+          <label className="wccoach-mode-row">
+            {t('coach')}
+            <select className="wc-select"
+              value={coachMode}
+              onChange={(e) => {
+                const next = e.target.value as CoachMode;
+                setCoachMode(next);
+                saveCoachMode(localStorage, next);
+              }}
+            >
+              {(Object.keys(COACH_MODES) as CoachMode[]).map((m) => (
+                <option key={m} value={m}>{COACH_MODES[m].label}</option>
+              ))}
+            </select>
+          </label>
+          {coachMode !== 'off' && (
+            <CoachBox
+              advice={coachAdvice}
+              threat={threat}
+              principleTip={principleTip}
+              hintText={hintText}
+              hintLevel={hintLevel}
+              canHint={!isOver && !botTurn && !!bestForPlayer}
+              canUndo={undoTo >= 0 && timeoutOutcome === null}
+              thinking={analysis.progress.done < analysis.progress.total && !analysis.failed}
+              onHint={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
+              onRetryMove={() => {
+                setFailed(false);
+                lastTickRef.current = Date.now();
+                onChange(moves.slice(0, undoTo), clockRef.current);
+              }}
+            />
+          )}
+        </section>
+      }
       controls={
         <>
           <p>
@@ -511,39 +564,6 @@ function Playing({
             }} />
             {t('showEvaluation')}
           </label>
-          <label className="wccoach-mode-row">
-            {t('coach')}
-            <select
-              value={coachMode}
-              onChange={(e) => {
-                const next = e.target.value as CoachMode;
-                setCoachMode(next);
-                saveCoachMode(localStorage, next);
-              }}
-            >
-              {(Object.keys(COACH_MODES) as CoachMode[]).map((m) => (
-                <option key={m} value={m}>{COACH_MODES[m].label}</option>
-              ))}
-            </select>
-          </label>
-          {coachMode !== 'off' && (
-            <CoachBox
-              advice={coachAdvice}
-              threat={threat}
-              principleTip={principleTip}
-              hintText={hintText}
-              hintLevel={hintLevel}
-              canHint={!isOver && !botTurn && !!bestForPlayer}
-              canUndo={undoTo >= 0 && timeoutOutcome === null}
-              thinking={analysis.progress.done < analysis.progress.total && !analysis.failed}
-              onHint={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
-              onRetryMove={() => {
-                setFailed(false);
-                lastTickRef.current = Date.now();
-                onChange(moves.slice(0, undoTo), clockRef.current);
-              }}
-            />
-          )}
           {coachReport && (
             <CoachReport
               report={coachReport}

@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getStatus, playMove, type Promotion, replay } from 'shared';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from '../analysis/openings';
+import { playLine } from '../analysis/material';
 import { classifyChessMoveSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
 import GameBoard from '../GameBoard';
@@ -16,6 +17,7 @@ import {
 import { loadPuzzleProgress } from '../puzzles/storage';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
+import { pieceSrc } from '../ui/game-data';
 import { COURSE_STAGES, LESSONS, type Lesson } from './data';
 import EndgameDrill from './EndgameDrill';
 import { ENDGAME_DRILLS } from './endgameDrills';
@@ -110,21 +112,23 @@ export default function CoursePage({
   ) : null;
 
   if (activeDrill) {
-    return <EndgameDrill drill={activeDrill} onBack={() => setActiveDrillId(null)} />;
+    return <div className="wccr-study"><EndgameDrill drill={activeDrill} onBack={() => setActiveDrillId(null)} /></div>;
   }
 
   if (activeLesson) {
     const idx = LESSONS.findIndex((l) => l.id === activeLesson.id);
     const nextLesson = LESSONS[idx + 1] ?? null;
     return (
-      <LessonRunner
-        lesson={activeLesson}
-        book={book}
-        completed={progress.completedIds.includes(activeLesson.id)}
-        onComplete={() => markCompleted(activeLesson.id)}
-        onBack={() => setActiveId(null)}
-        onNext={nextLesson ? () => setActiveId(nextLesson.id) : undefined}
-      />
+      <div className="wccr-study">
+        <LessonRunner
+          lesson={activeLesson}
+          book={book}
+          completed={progress.completedIds.includes(activeLesson.id)}
+          onComplete={() => markCompleted(activeLesson.id)}
+          onBack={() => setActiveId(null)}
+          onNext={nextLesson ? () => setActiveId(nextLesson.id) : undefined}
+        />
+      </div>
     );
   }
 
@@ -134,11 +138,11 @@ export default function CoursePage({
       <header className="wccr-head">
         <div>
           <h1 id="courses-title">Khóa học Cờ Vua Cơ Bản</h1>
-          <p className="wc-hint">Lộ trình 5 chặng tương tác từ luật FIDE, khai cuộc, phòng thủ đến tàn cuộc.</p>
+          <p className="wc-hint">Lộ trình 5 chặng học tương tác, kèm các thế tàn cuộc để luyện với Stockfish.</p>
         </div>
         <div className="wccr-head-meta">
           <div className="wccr-progress-pill" role="status">
-            Hoàn thành: <strong>{doneCount}/{LESSONS.length}</strong> bài
+            Hoàn thành: <strong>{doneCount}/{LESSONS.length}</strong> bài trong lộ trình
           </div>
           {syncBadge}
         </div>
@@ -163,13 +167,14 @@ export default function CoursePage({
                         onClick={() => setActiveId(lesson.id)}
                       >
                         <span className="wccr-check" aria-hidden>{done ? '✓' : '▶'}</span>
-                        <span>
+                        <span className="wccr-lesson-copy">
                           <strong>
                             {lesson.title}
                             {lesson.eco ? ` (${lesson.eco})` : ''}
                           </strong>
                           <small>{lesson.summary}</small>
                         </span>
+                        <LessonArt fen={lesson.fen} line={lesson.openingBook ? lesson.solution.slice(0, 4) : undefined} />
                       </button>
                     </li>
                   );
@@ -180,7 +185,7 @@ export default function CoursePage({
         })}
       </div>
 
-      <Panel title="06 · Tàn cuộc Thực chiến (Đấu với Stockfish)" className="wccr-stage-card">
+      <Panel title="06 · Tàn cuộc Thực chiến (Đấu với Stockfish)" className="wccr-stage-card wccr-drills">
         <p className="wc-hint">Đánh tự do trực tiếp với Stockfish (2200 Elo) trên 6 thế tàn cuộc kinh điển.</p>
         <ul className="wccr-lesson-list">
           {ENDGAME_DRILLS.map((drill) => (
@@ -195,16 +200,30 @@ export default function CoursePage({
                 }}
               >
                 <span className="wccr-check" aria-hidden>⚔</span>
-                <span>
+                <span className="wccr-lesson-copy">
                   <strong>{drill.title} ({drill.goal === 'win' ? 'Thắng' : 'Thủ hòa'})</strong>
                   <small>{drill.summary}</small>
                 </span>
+                <LessonArt fen={drill.fen} />
               </button>
             </li>
           ))}
         </ul>
       </Panel>
     </section>
+  );
+}
+
+function LessonArt({ fen, line = [] }: { fen: string; line?: readonly string[] }) {
+  const board = playLine(fen, line).chess.board().flat();
+  return (
+    <span className="wccr-art" aria-hidden>
+      {board.map((piece, i) => (
+        <span key={i} data-dark={(Math.floor(i / 8) + i) % 2 === 1 || undefined}>
+          {piece && <img src={pieceSrc(`${piece.color}${piece.type}`)} alt="" loading="lazy" />}
+        </span>
+      ))}
+    </span>
   );
 }
 

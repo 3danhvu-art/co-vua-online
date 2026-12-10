@@ -5,6 +5,7 @@ import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
 import GameBoard from '../GameBoard';
 import Review from '../analysis/Review';
+import { useAnalysis } from '../analysis/useAnalysis';
 import ClassicMatch from '../ui/ClassicMatch';
 import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { PixelDialog } from '../ui/components';
@@ -20,9 +21,10 @@ type Props = {
   actions: Pick<ReturnType<typeof useOnline>, 'move' | 'resign' | 'offerDraw' | 'declineDraw' | 'leaveGame' | 'search'>;
   /** Bật thì hỏi lại trước khi đầu hàng. */
   confirmResign: boolean;
+  moveEffects?: boolean;
 };
 
-export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, onReconnect, ratingChange, actions, confirmResign }: Props) {
+export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, onReconnect, ratingChange, actions, confirmResign, moveEffects = false }: Props) {
   const { t } = useLocale();
   const [now, setNow] = useState(Date.now);
   const [asking, setAsking] = useState(false);
@@ -35,6 +37,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   const moves = optimistic ?? snapshot.moves;
   const turn = replay(snapshot.moves).turn();
   const { result, drawOffer } = snapshot;
+  const finishedAnalysis = useAnalysis(snapshot.moves, moveEffects && !!result && snapshot.moves.length > 0 && !reviewing, { latestOnly: true });
   const running = !result && snapshot.moves.length >= 2;
   const myTurn = !result && !optimistic && turn === you;
   const myClockMs = snapshot.clock[you] - (running && turn === you ? Math.max(0, now - at) : 0);
@@ -87,7 +90,15 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
         moves={moves}
         opponent={player(you === 'w' ? 'b' : 'w')}
         player={player(you)}
-        board={<GameBoard moves={moves} orientation={orientation} enabled={myTurn && connected} onMove={actions.move} />}
+        board={
+          <GameBoard
+            moves={result ? snapshot.moves : moves}
+            orientation={orientation}
+            enabled={myTurn && connected}
+            onMove={actions.move}
+            celebrateLastMove={!!result && moveEffects && finishedAnalysis.reviewed.at(-1)?.kind === 'brilliant'}
+          />
+        }
         controls={
           <>
             {!connected && onReconnect && <button className="wc-btn" onClick={onReconnect}>{t('reconnect')}</button>}

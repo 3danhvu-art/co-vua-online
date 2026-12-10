@@ -6,7 +6,8 @@ import { Panel } from './components';
 import './classic-match.css';
 
 export default function ClassicMatch({
-  title, status, statusIcon, tone, moves, moveKinds, board, evaluation, opponent, player, controls,
+  title, status, statusIcon, tone, moves, moveKinds, board, evaluation, opponent, player, controls, headerAction, belowBoard,
+  alignBoard = false, controlsTitle,
 }: {
   title: string;
   status: string;
@@ -20,24 +21,30 @@ export default function ClassicMatch({
   opponent?: ReactNode;
   player?: ReactNode;
   controls: ReactNode;
+  headerAction?: ReactNode;
+  belowBoard?: ReactNode;
+  alignBoard?: boolean;
+  controlsTitle?: string;
 }) {
   const { t } = useLocale();
   return (
-    <section className="wcc-match">
+    <section className="wcc-match" data-align-board={alignBoard || undefined}>
+      <header className="wcc-heading">
+        <h1>{title}</h1>
+        <p className="wcc-status" data-tone={tone} role="status">{statusIcon}{status}</p>
+        {headerAction}
+      </header>
       <div className="wcc-main">
-        <header className="wcc-heading">
-          <h1>{title}</h1>
-          <p className="wcc-status" data-tone={tone} role="status">{statusIcon}{status}</p>
-        </header>
         {opponent}
         <div className="wcc-board" data-evaluation={evaluation !== undefined || undefined}>
           {evaluation}
           {board}
         </div>
         {player}
+        {belowBoard}
       </div>
       <aside className="wcc-side">
-        <Panel title={tone === 'over' ? t('afterTheGame') : t('duringTheGame')} className="wcc-controls">
+        <Panel title={controlsTitle ?? (tone === 'over' ? t('afterTheGame') : t('duringTheGame'))} className="wcc-controls">
           {controls}
         </Panel>
         <details className="wc-panel wcc-moves" open>

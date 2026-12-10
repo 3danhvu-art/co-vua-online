@@ -27,9 +27,9 @@ import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
 
 
-function BotRoute({ initialCoach }: { initialCoach?: 'off' | 'mistakes' | 'full' }) {
+function BotRoute({ initialCoach, moveEffects }: { initialCoach?: 'off' | 'mistakes' | 'full'; moveEffects: boolean }) {
   const [params] = useSearchParams();
-  return <BotGame initialCoach={initialCoach} initialFen={params.get('fen') ?? undefined} />;
+  return <BotGame initialCoach={initialCoach} initialFen={params.get('fen') ?? undefined} moveEffects={moveEffects} />;
 }
 
 function AnalysisRoute() {
@@ -147,10 +147,10 @@ export default function App({ client = supabase, online = useOnline }: Props) {
             </>,
           )}
         />
-        <Route path="/local" element={offline(<LocalGame />)} />
+        <Route path="/local" element={offline(<LocalGame moveEffects={settings.moveEffects} />)} />
         <Route path="/weird" element={offline(<WeirdLocal />)} />
-        <Route path="/bot" element={offline(<BotRoute />)} />
-        <Route path="/coach" element={offline(<BotRoute initialCoach="full" />)} />
+        <Route path="/bot" element={offline(<BotRoute moveEffects={settings.moveEffects} />)} />
+        <Route path="/coach" element={offline(<BotRoute initialCoach="full" moveEffects={settings.moveEffects} />)} />
         <Route path="/puzzles" element={offline(<PuzzleGame userId={userId} client={client} />)} />
         <Route path="/courses" element={offline(<CoursePage userId={userId} client={client} />)} />
         <Route path="/analysis" element={offline(<AnalysisRoute />)} />
@@ -184,6 +184,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
           onRating={account.setRating}
           {...chrome}
           confirmResign={settings.confirmResign}
+          moveEffects={settings.moveEffects}
         >
           {routes}
         </SignedIn>

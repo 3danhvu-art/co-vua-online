@@ -76,11 +76,24 @@ test.describe('Basic Chess End-to-End Suite', () => {
   test('5. /analysis: nạp FEN, nhận diện khai cuộc và chạy Stockfish MultiPV 3', async ({ page }) => {
     await page.goto('/analysis');
     const customFen = '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1';
-    await page.getByLabel(/Nạp FEN hoặc PGN/i).fill(customFen);
+    const fenField = page.getByLabel(/Nạp FEN hoặc PGN/i);
+    const importSwitch = page.getByRole('switch', { name: 'Nhập FEN/PGN' });
+    await expect(fenField).toBeHidden();
+    await importSwitch.press('Space');
+    await fenField.fill(customFen);
     await page.getByRole('button', { name: 'Nạp thế cờ' }).click();
 
     await expect(page.locator('.wca-fen-out code')).toHaveText(customFen);
     await expect(page.locator('.wca-pv-item').first()).toBeVisible({ timeout: 15_000 });
+    await importSwitch.press('Space');
+    await expect(fenField).toBeHidden();
+
+    const bar = page.getByRole('meter', { name: 'Đánh giá thế cờ' });
+    await expect(bar).toBeVisible();
+    await page.getByRole('switch', { name: 'Hiện thanh đánh giá' }).uncheck();
+    await expect(bar).toHaveCount(0);
+    await page.getByRole('button', { name: 'Xoay bàn' }).click();
+    await expect(page.locator('.wcc-board-motion')).toHaveAttribute('data-orientation', 'black');
   });
 
   test('6. Mobile 360x740: không tràn ngang trên /bot, /puzzles, /courses, /analysis và /editor', async ({ page }) => {
@@ -162,6 +175,9 @@ test.describe('Basic Chess End-to-End Suite', () => {
     const pixel = page.getByRole('radio', { name: 'Pixel', exact: true });
     const defaultStyle = page.getByRole('radio', { name: 'Default', exact: true });
     await expect(pixel).toBeChecked();
+    const moveEffects = page.getByRole('switch', { name: 'Hiệu ứng đánh giá nước đi' });
+    await expect(moveEffects).toBeChecked();
+    await moveEffects.uncheck();
     await page.getByText('So sánh đủ 24 biểu tượng').click();
 
     const images = page.getByRole('table').locator('img');
@@ -178,6 +194,8 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await defaultStyle.check();
     await page.reload();
     await expect(defaultStyle).toBeChecked();
+    await expect(moveEffects).not.toBeChecked();
+    await expect(page.locator('html')).toHaveAttribute('data-move-effects', 'off');
     await page.evaluate(() => localStorage.setItem('co-vua:van-chung-may', JSON.stringify(['f3', 'e5', 'g4', 'Qh4#'])));
     await page.goto('/local');
     await page.getByRole('button', { name: 'Phân tích ván' }).click();

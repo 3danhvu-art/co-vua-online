@@ -1,20 +1,35 @@
 import { Chess } from 'chess.js';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getStatus, replay, statusText } from 'shared';
-import { type Analysis, type Engine, loadStockfish } from '../bot/engine';
+import { useLocale } from '../i18n/LocaleProvider';
+import { type Engine, loadStockfish } from '../bot/engine';
 import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
-import { scoreLabel, toWhite } from './judge';
-import { playLine } from './material';
+import { KINDS, scoreLabel } from './judge';
+import { MOVE_VOICE, suggestedMoves } from './guide';
+import MoveCard from './MoveCard';
+import MoveIcon from './MoveIcon';
+import { EngineError, EvalBar } from './parts';
+import { useAnalysis } from './useAnalysis';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from './openings';
-import { loadShowEval, saveShowEval } from './settings';
 import './analysis-board.css';
 
 const DEPTH = 14;
 const MULTIPV = 3;
-const ARROW_COLORS = ['#4c9f50', '#6fb4d8', '#f2c14e'];
+function loadDisplay(key: string): boolean {
+  try { return localStorage.getItem(key) !== '0'; }
+  catch { return true; }
+}
+
+function saveDisplay(key: string, value: boolean) {
+  try { localStorage.setItem(key, value ? '1' : '0'); }
+  catch { /* Preferences still apply to this session. */ }
+}
+
+const AUTO_KEY = 'co-vua:auto-analyze';
+const BAR_KEY = 'co-vua:analysis-bar';
 
 type Props = {
   createEngine?: () => Engine;
@@ -36,26 +51,15 @@ export default function AnalysisBoard({
   loadBook = defaultLoadBook,
   initialFen,
 }: Props) {
-  const engine = useRef<Engine | null>(null);
-  const reqIdRef = useRef(0);
+  const { locale, t } = useLocale();
   const [baseFen, setBaseFen] = useState<string | undefined>(() => parseValidFen(initialFen));
   const [moves, setMoves] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
-  const [autoAnalyze, setAutoAnalyze] = useState<boolean>(() => {
-    try {
-      const raw = localStorage.getItem('co-vua:auto-analyze');
-      if (raw === '0') return false;
-      if (raw === '1') return true;
-      return loadShowEval(localStorage) || true;
-    } catch {
-      return true;
-    }
-  });
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
-  const [analyzing, setAnalyzing] = useState(false);
-  const [engineError, setEngineError] = useState(false);
-  const [book, setBook] = useState<Book | null>(null);
+  const [autoAnalyze, setAutoAnalyze] = useState(() => loadDisplay(AUTO_KEY));
+  const [showBar, setShowBar] = useState(() => loadDisplay(BAR_KEY));
+  const [importOpen, setImportOpen] = useState(false);
+  const [playedMove, setPlayedMove] = useState<string | null>(null);
 
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(() =>
@@ -70,7 +74,9 @@ export default function AnalysisBoard({
       setMoves([]);
       setStep(0);
       setImportError(null);
+      setPlayedMove(null);
     } else {
+      setImportOpen(true);
       setImportError('Chuỗi FEN từ liên kết không hợp lệ.');
     }
   }, [initialFen]);
@@ -82,90 +88,27 @@ export default function AnalysisBoard({
 
   useMoveSfx(shownMoves, { fen: baseFen, pieceOnly: true });
 
-  useEffect(() => {
-    let alive = true;
-    loadBook().then(
-      (b) => alive && setBook(b),
-      () => alive && setBook(new Map()),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [loadBook]);
-
-  useEffect(
-    () => () => {
-      engine.current?.close();
-      engine.current = null;
-    },
-    [],
-  );
-
-  // Tự động chạy Stockfish MultiPV = 3 mỗi khi thế cờ thay đổi hoặc bật công tắc Tự động phân tích
-  useEffect(() => {
-    const reqId = ++reqIdRef.current;
-    if (!autoAnalyze || status.over) {
-      engine.current?.stop();
-      setAnalyzing(false);
-      if (!autoAnalyze) setAnalysis(null);
-      return;
-    }
-
-    setAnalyzing(true);
-    setEngineError(false);
-
-    const timer = window.setTimeout(() => {
-      const uciMoves = chess.history({ verbose: true }).map((m) => m.lan);
-      try {
-        engine.current ??= createEngine();
-      } catch {
-        if (reqId === reqIdRef.current) {
-          setEngineError(true);
-          setAnalyzing(false);
-        }
-        return;
-      }
-      engine.current
-        .analyse(uciMoves, DEPTH, MULTIPV, baseFen)
-        .then((res) => {
-          if (reqId !== reqIdRef.current) return;
-          setAnalysis(res);
-          setAnalyzing(false);
-        })
-        .catch(() => {
-          if (reqId !== reqIdRef.current) return;
-          setEngineError(true);
-          setAnalyzing(false);
-        });
-    }, 240);
-
-    return () => {
-      window.clearTimeout(timer);
-      engine.current?.stop();
-    };
-  }, [currentFen, autoAnalyze, status.over, baseFen]);
-
-  function toggleAutoAnalyze(next: boolean) {
-    setAutoAnalyze(next);
-    saveShowEval(localStorage, next);
-    try {
-      localStorage.setItem('co-vua:auto-analyze', next ? '1' : '0');
-    } catch {
-      // ignore
-    }
-  }
-
-  const opening: Opening | null = book ? book.get(bookKey(currentFen)) ?? null : null;
+  const analysis = useAnalysis(shownMoves, autoAnalyze || showBar, {
+    fen: baseFen, createEngine, loadBook, depth: DEPTH, lines: MULTIPV, latestOnly: true, delayMs: 180,
+  });
+  const currentEval = analysis.evals[step];
+  const reviewed = autoAnalyze ? analysis.reviewed.at(-1) : undefined;
+  const opening: Opening | null = analysis.book?.get(bookKey(currentFen)) ?? null;
+  const suggestions = useMemo(() => autoAnalyze && currentEval && analysis.book && !status.over
+    ? suggestedMoves(currentFen, currentEval, analysis.book)
+    : [], [autoAnalyze, currentFen, currentEval, analysis.book, status.over]);
 
   function handleMove(nextMoves: string[]) {
     setMoves(nextMoves);
     setStep(nextMoves.length);
+    setPlayedMove(nextMoves.join(' '));
   }
 
   function handleImport() {
     const raw = importText.trim();
     if (!raw) return;
     setImportError(null);
+    setPlayedMove(null);
 
     // 1. Thử nạp như FEN
     try {
@@ -199,28 +142,44 @@ export default function AnalysisBoard({
     setMoves([]);
     setStep(0);
     setImportError(null);
+    setPlayedMove(null);
   }
-
-  const arrows =
-    autoAnalyze && analysis
-      ? analysis.lines
-          .slice(0, MULTIPV)
-          .filter((l) => l.moves[0]?.length >= 4)
-          .map((l, idx) => ({
-            startSquare: l.moves[0].slice(0, 2),
-            endSquare: l.moves[0].slice(2, 4),
-            color: ARROW_COLORS[idx] ?? '#4c9f50',
-          }))
-      : [];
 
   const turn = chess.turn();
 
   return (
     <ClassicMatch
+      alignBoard
+      controlsTitle="Phân tích thế cờ"
       title="Bàn cờ Phân tích Tự do"
       status={status.over ? statusText(status) : `Lượt ${turn === 'w' ? 'Trắng' : 'Đen'}`}
       tone={status.over ? 'over' : status.check ? 'check' : undefined}
       moves={shownMoves}
+      moveKinds={autoAnalyze ? analysis.reviewed.map((move) => move?.kind) : undefined}
+      evaluation={showBar ? <EvalBar evals={analysis.evals} step={step} orientation={orientation} failed={analysis.failed} /> : undefined}
+      headerAction={
+        <>
+          <label className="wc-switch wca-import-toggle">
+            <span>Nhập FEN/PGN</span>
+            <input type="checkbox" role="switch" checked={importOpen} aria-controls="wca-import" onChange={(e) => setImportOpen(e.target.checked)} />
+            <span className="track" aria-hidden />
+          </label>
+          <div className="wca-import" id="wca-import" hidden={!importOpen}>
+            <label className="wc-hint" htmlFor="wca-fen-pgn">Nạp FEN hoặc PGN:</label>
+            <textarea
+              id="wca-fen-pgn"
+              rows={2}
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder="Dán chuỗi FEN hoặc PGN vào đây…"
+            />
+            {importError && <p className="wc-error" role="alert">{importError}</p>}
+            <button type="button" className="wc-btn primary" onClick={handleImport}>
+              Nạp thế cờ
+            </button>
+          </div>
+        </>
+      }
       board={
         <GameBoard
           showCheckmate
@@ -229,7 +188,10 @@ export default function AnalysisBoard({
           orientation={orientation}
           enabled={!status.over}
           onMove={handleMove}
-          arrows={arrows}
+          arrows={suggestions.flatMap(({ arrow }) => arrow ? [arrow] : [])}
+          animateOrientation
+          lastMoveKind={reviewed?.kind}
+          celebrateLastMove={reviewed?.kind === 'brilliant' && playedMove === shownMoves.join(' ')}
         />
       }
       controls={
@@ -259,58 +221,60 @@ export default function AnalysisBoard({
               type="checkbox"
               role="switch"
               checked={autoAnalyze}
-              onChange={(e) => toggleAutoAnalyze(e.target.checked)}
+              onChange={(e) => {
+                setAutoAnalyze(e.target.checked);
+                saveDisplay(AUTO_KEY, e.target.checked);
+              }}
             />
+            <span className="track" aria-hidden />
+          </label>
+
+          <label className="wc-switch">
+            <span>Hiện thanh đánh giá</span>
+            <input type="checkbox" role="switch" checked={showBar} onChange={(e) => {
+              setShowBar(e.target.checked);
+              saveDisplay(BAR_KEY, e.target.checked);
+            }} />
             <span className="track" aria-hidden />
           </label>
 
           {opening && (
             <p className="wc-hint" role="status">
-              📖 <strong>{opening.name}</strong> ({opening.eco})
+              <MoveIcon kind="book" /> <strong>{opening.name}</strong> ({opening.eco})
             </p>
           )}
 
-          {!autoAnalyze && (
-            <p className="wc-hint">Đang tắt tự động phân tích. Bật công tắc phía trên để Stockfish tính toán mỗi khi đi quân.</p>
-          )}
-
+          {analysis.failed && (autoAnalyze || showBar) && <EngineError onRetry={analysis.retry} />}
           {autoAnalyze && (
-            <div className="wca-lines" aria-live="polite">
-              {engineError && <p className="wc-error">Không tải được máy phân tích Stockfish.</p>}
-              {analyzing && <p className="wc-hint">Đang tính toán 3 nhánh tốt nhất…</p>}
-              {!analyzing && analysis && analysis.lines.length > 0 && (
-                <ol className="wca-pv-list">
-                  {analysis.lines.slice(0, MULTIPV).map((line, i) => {
-                    const whiteScore = toWhite(line.score, turn);
-                    const sanLine = playLine(currentFen, line.moves, 6).san.join(' ');
-                    return (
-                      <li key={i} className="wca-pv-item">
-                        <span className="wca-pv-score" style={{ borderColor: ARROW_COLORS[i] }}>
-                          {scoreLabel(whiteScore)}
-                        </span>
-                        <span className="wca-pv-moves">{sanLine || line.moves.slice(0, 6).join(' ')}</span>
+            <>
+              <div className="wca-lines" aria-live="polite">
+                <h3>Gợi ý cho lượt tới</h3>
+                {!currentEval && !analysis.failed && <p className="wc-hint">Đang tính toán 3 nhánh tốt nhất…</p>}
+                {status.over && <p className="wc-hint">Thế cờ đã kết thúc.</p>}
+                {suggestions.length > 0 && (
+                  <ol className="wca-pv-list">
+                    {suggestions.map(({ lan, kind, score, san }) => (
+                      <li key={lan} className="wca-pv-item">
+                        <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
+                        <span className="wca-pv-score">{scoreLabel(score)}</span>
+                        <span className="wca-pv-moves">{san}</span>
                       </li>
-                    );
-                  })}
-                </ol>
-              )}
-            </div>
+                    ))}
+                  </ol>
+                )}
+              </div>
+              <section className="wca-card" aria-label="Đánh giá nước đi">
+                <h3>Đánh giá nước đi</h3>
+                <MoveCard san={shownMoves.at(-1)} reviewed={reviewed} failed={analysis.failed} showDialogue={false} />
+              </section>
+              <section className="wca-card wca-voice" aria-label={t('analysisVoice')} aria-live="polite">
+                <h3>{t('analysisVoice')}</h3>
+                <p>{reviewed
+                  ? (locale === 'vi' ? MOVE_VOICE[reviewed.kind] : reviewed.dialogue)
+                  : t('analysisVoiceEmpty')}</p>
+              </section>
+            </>
           )}
-
-          <div className="wca-import">
-            <label className="wc-hint" htmlFor="wca-fen-pgn">Nạp FEN hoặc PGN:</label>
-            <textarea
-              id="wca-fen-pgn"
-              rows={2}
-              value={importText}
-              onChange={(e) => setImportText(e.target.value)}
-              placeholder="Dán chuỗi FEN hoặc PGN vào đây…"
-            />
-            {importError && <p className="wc-error" role="alert">{importError}</p>}
-            <button type="button" className="wc-btn primary" onClick={handleImport}>
-              Nạp thế cờ
-            </button>
-          </div>
 
           <div className="wca-fen-out">
             <span className="wc-hint">FEN hiện tại:</span>

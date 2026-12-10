@@ -29,11 +29,12 @@ type Props = {
   theme: Theme;
   onToggleTheme: () => void;
   confirmResign: boolean;
+  moveEffects?: boolean;
   children: (view: SignedInView) => ReactNode;
 };
 
 /** Render với key = userId để mỗi tài khoản có một kết nối riêng. */
-export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, children }: Props) {
+export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
   const { t } = useLocale();
   const online = useOnlineHook(serverUrl, getToken);
   const { connection, ready, searching, game, notice, rating } = online.state;
@@ -109,6 +110,7 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
           ratingChange={rating?.gameId === game.snapshot.id ? rating : null}
           actions={online}
           confirmResign={confirmResign}
+          moveEffects={moveEffects}
         />
       </Shell>
     ) : waiting ? (

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import type { Settings } from '../ui/pages';
 
-export const DEFAULT_SETTINGS: Settings = { motion: 'system', shake: true, coords: true, confirmResign: true, iconStyle: 'pixel' };
+export const DEFAULT_SETTINGS: Settings = { motion: 'system', shake: true, coords: true, confirmResign: true, iconStyle: 'pixel', moveEffects: true };
 
 export function loadSettings(storage?: Storage): Settings {
   try {
@@ -26,6 +26,7 @@ export function useSettings() {
     else root.dataset.motion = settings.motion;
     root.dataset.shake = settings.shake ? 'on' : 'off';
     root.dataset.coords = settings.coords ? 'on' : 'off';
+    root.dataset.moveEffects = settings.moveEffects ? 'on' : 'off';
   }, [settings]);
   return [settings, setSettings] as const;
 }
