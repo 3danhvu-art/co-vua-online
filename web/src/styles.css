@@ -223,6 +223,7 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
   box-shadow: inset 0 0 0 4px var(--capture);
 }
 /* Coordinates */
+:root[data-coords='off'] .board [data-square] > span { display: none; }
 .board [data-square] > span > span {
   font-family: var(--font);
   font-size: calc(12px * var(--art)) !important;

@@ -1,9 +1,10 @@
+import type { MessageKey } from '../i18n/messages/vi';
 import type { Promotion } from 'shared';
 
 export type Level = 'easy' | 'medium' | 'hard';
 
 export type LevelSettings = {
-  label: string;
+  label: MessageKey;
   skill: number;
   go: string;
   /** Xác suất đi một nước ngẫu nhiên thay vì hỏi máy. */
@@ -11,9 +12,9 @@ export type LevelSettings = {
 };
 
 export const LEVELS: Record<Level, LevelSettings> = {
-  easy: { label: 'Dễ', skill: 0, go: 'go depth 1', randomness: 0.35 },
-  medium: { label: 'Vừa', skill: 5, go: 'go depth 5', randomness: 0 },
-  hard: { label: 'Khó', skill: 20, go: 'go movetime 1000', randomness: 0 },
+  easy: { label: 'easy', skill: 0, go: 'go depth 1', randomness: 0.35 },
+  medium: { label: 'medium', skill: 5, go: 'go depth 5', randomness: 0 },
+  hard: { label: 'hard', skill: 20, go: 'go movetime 1000', randomness: 0 },
 };
 
 export type EngineMove = { from: string; to: string; promotion?: Promotion };

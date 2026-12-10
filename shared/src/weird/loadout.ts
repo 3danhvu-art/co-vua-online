@@ -9,29 +9,49 @@ export const MIN_PAWNS = 4;
 
 const START = initialBoard();
 
-/** Lỗi của bộ trang bị, viết cho người chơi đọc; mảng rỗng là hợp lệ. */
-export function loadoutErrors(color: Color, loadout: Loadout): string[] {
-  const errors: string[] = [];
+export type LoadoutIssue =
+  | [code: 'loadoutSquare' | 'unsupportedAbility' | 'loadoutDuplicate', square: string]
+  | [code: 'loadoutTooManyAbilities', square: string, max: number]
+  | [code: 'loadoutKing']
+  | [code: 'loadoutPieceLimit' | 'loadoutPawnMinimum', limit: number, count: number];
+
+/** Mảng rỗng là hợp lệ. */
+export function loadoutIssues(color: Color, loadout: Loadout): LoadoutIssue[] {
+  const errors: LoadoutIssue[] = [];
   let pawns = 0;
   const entries = Object.entries(loadout).filter(([, codes]) => codes.length > 0);
   for (const [square, codes] of entries) {
     const index = parseSquare(square);
     const piece = index === null ? null : START[index];
     if (!piece || piece.color !== color) {
-      errors.push(`Ô ${square} không có quân của bạn lúc đầu ván.`);
+      errors.push(['loadoutSquare', square]);
       continue;
     }
-    if (codes.some((code) => !ABILITY_CODES.includes(code))) errors.push(`Quân ở ${square} có ability không tồn tại.`);
-    if (codes.length > MAX_PER_PIECE) errors.push(`Quân ở ${square} có quá ${MAX_PER_PIECE} ability.`);
-    if (new Set(codes).size !== codes.length) errors.push(`Quân ở ${square} lắp trùng ability.`);
+    if (codes.some((code) => !ABILITY_CODES.includes(code))) errors.push(['unsupportedAbility', square]);
+    if (codes.length > MAX_PER_PIECE) errors.push(['loadoutTooManyAbilities', square, MAX_PER_PIECE]);
+    if (new Set(codes).size !== codes.length) errors.push(['loadoutDuplicate', square]);
     if (piece.type === 'k' && codes.some((code) => ABILITY_GROUP[code] !== 'buff')) {
-      errors.push('Vua chỉ lắp được ability nhóm Buff.');
+      errors.push(['loadoutKing']);
     }
     if (piece.type === 'p') pawns++;
   }
-  if (entries.length > MAX_PIECES) errors.push(`Tối đa ${MAX_PIECES} quân có ability (đang có ${entries.length}).`);
-  if (pawns < MIN_PAWNS) errors.push(`Cần ít nhất ${MIN_PAWNS} tốt có ability (đang có ${pawns}).`);
+  if (entries.length > MAX_PIECES) errors.push(['loadoutPieceLimit', MAX_PIECES, entries.length]);
+  if (pawns < MIN_PAWNS) errors.push(['loadoutPawnMinimum', MIN_PAWNS, pawns]);
   return errors;
+}
+
+export function loadoutErrors(color: Color, loadout: Loadout): string[] {
+  return loadoutIssues(color, loadout).map((issue) => {
+    switch (issue[0]) {
+      case 'loadoutSquare': return `Ô ${issue[1]} không có quân của bạn lúc đầu ván.`;
+      case 'unsupportedAbility': return `Quân ở ${issue[1]} có ability không tồn tại.`;
+      case 'loadoutTooManyAbilities': return `Quân ở ${issue[1]} có quá ${issue[2]} ability.`;
+      case 'loadoutDuplicate': return `Quân ở ${issue[1]} lắp trùng ability.`;
+      case 'loadoutKing': return 'Vua chỉ lắp được ability nhóm Buff.';
+      case 'loadoutPieceLimit': return `Tối đa ${issue[1]} quân có ability (đang có ${issue[2]}).`;
+      case 'loadoutPawnMinimum': return `Cần ít nhất ${issue[1]} tốt có ability (đang có ${issue[2]}).`;
+    }
+  });
 }
 
 /** Đổi bộ trang bị của Trắng thành của Đen (hàng 1 → 8, 2 → 7). */

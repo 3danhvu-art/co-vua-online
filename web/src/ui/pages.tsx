@@ -1,7 +1,8 @@
+import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
-import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
+import { ABILITY, artIcon, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
 import { Link, NavLink } from 'react-router';
 import './board.css';
@@ -11,11 +12,12 @@ type Chrome = { theme: Theme; onToggleTheme: () => void };
 type Art = { pieceSrc: (code: PieceCode) => string };
 
 function Nav({ signedIn }: { signedIn: boolean }) {
+  const { t } = useLocale();
   const links: [string, string][] = signedIn
-    ? [['/menu', 'Chơi'], ['/settings', 'Cài đặt']]
-    : [['/', 'Trang chủ'], ['/login', 'Đăng nhập']];
+    ? [['/menu', t('play')], ['/settings', t('settings')]]
+    : [['/', t('pages.home')], ['/login', t('signIn')]];
   return (
-    <nav className="wc-nav" aria-label="Chính">
+    <nav className="wc-nav" aria-label={t('mainNavigation')}>
       {links.map(([to, text]) => (
         <NavLink key={to} to={to} end>{text}</NavLink>
       ))}
@@ -27,111 +29,112 @@ function Nav({ signedIn }: { signedIn: boolean }) {
 /* Layout after the owner's Day mockup (hero + framed board, ticker, numbered sections,
    theme band, call-to-action band). Copy and features follow the WeirdChess spec. */
 
-const TICKER = ['Ability cho từng quân', 'Thẻ phép thay nước đi', 'Thời tiết đổi bàn cờ', 'Phép không giết được Vua'];
+const TICKER = ['abilitiesForEachPiece', 'spellCardsReplaceMoves', 'weatherChangesTheBoard', 'spellsCannotTakeKings'] as const;
 
 export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
+  const { t } = useLocale();
   const pick = (t: Theme) => t !== theme && onToggleTheme();
   return (
     <div className="wc-shell wcp-home">
       <TopBar
         middle={
-          <nav className="wc-nav" aria-label="Trang chủ">
-            <a href="#khac">Có gì khác</a>
-            <a href="#che-do">Chế độ chơi</a>
-            <a href="#giao-dien">Giao diện</a>
+          <nav className="wc-nav" aria-label={t('pages.home')}>
+            <a href="#khac">{t('whatSDifferent')}</a>
+            <a href="#che-do">{t('gameModes')}</a>
+            <a href="#giao-dien">{t('appearance')}</a>
           </nav>
         }
         actions={
           <>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            <Link className="wc-btn ghost wcp-hide-s" to="/login">Đăng nhập</Link>
-            <Link className="wc-btn primary" to="/login">Chơi ngay</Link>
+            <Link className="wc-btn ghost wcp-hide-s" to="/login">{t('signIn')}</Link>
+            <Link className="wc-btn primary" to="/login">{t('playNow')}</Link>
           </>
         }
       />
       <main>
         <section className="wcp-hero">
           <div className="wcp-hero-copy">
-            <span className="wc-chip">♟ cờ vua · nhưng có chiêu</span>
-            <h1>Cờ vua,<br /><span className="wcp-hl">nhưng quân nào</span><br />cũng có chiêu.</h1>
+            <span className="wc-chip">{t('chessWithSpecialAbilities')}</span>
+            <h1>{t('chess')}<br /><span className="wcp-hl">{t('whereEveryPiece')}</span><br />{t('canHaveATrick')}</h1>
             <p className="wcp-lead">
-              Luật cờ giữ nguyên. Mỗi quân mang tối đa hai ability, bạn cầm thêm thẻ phép, và cứ vài lượt bàn cờ lại đổi thời tiết.
+              {t('landingIntro')}
             </p>
             <div className="wcp-cta">
-              <Link className="wc-btn primary big" to="/login">▶ Chơi online</Link>
-              <Link className="wc-btn big" to="/weird">Chơi thử, không cần tài khoản</Link>
+              <Link className="wc-btn primary big" to="/login">{t('playOnline')}</Link>
+              <Link className="wc-btn big" to="/weird">{t('tryItWithoutAnAccount')}</Link>
             </div>
-            <p className="wcp-small">Thích cờ thường? Chế độ Cổ điển vẫn có, với Elo riêng.</p>
+            <p className="wcp-small">{t('preferRegularChessClassicMode')}</p>
           </div>
           <HeroScene pieceSrc={pieceSrc} />
         </section>
 
         <div className="wcp-ticker" aria-hidden>
           <div>
-            {[...TICKER, ...TICKER, ...TICKER].map((t, i) => <span key={i}>✦ {t}</span>)}
+            {[...TICKER, ...TICKER, ...TICKER].map((key, i) => <span key={i}>✦ {t(key)}</span>)}
           </div>
         </div>
 
         <section className="wcp-section" id="khac" aria-labelledby="khac-t">
           <header className="wcp-section-head">
-            <span className="wc-kicker">01 · Có gì khác</span>
-            <h2 id="khac-t">Vẫn là cờ vua. Chỉ thêm vài chiêu.</h2>
+            <span className="wc-kicker">{t('landingFeaturesSection')}</span>
+            <h2 id="khac-t">{t('itSStillChessWith')}</h2>
           </header>
           <div className="wcp-features">
-            <Feature title="Ability cho từng quân" art={
+            <Feature title={t('abilitiesForEachPiece')} art={
               <div className="wcp-art green">
                 <img className="px wcp-art-piece" src={pieceSrc('wn')} alt="" />
-                <span className="wcp-icons">{(['range', 'block', 'slow', 'drag'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />)}</span>
+                <span className="wcp-icons">{(['range', 'block', 'slow', 'drag'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={t(ABILITY[a].name)} />)}</span>
               </div>
             }>
-              Tầm xa, Chặn, Làm chậm, Kéo theo. Lắp cho tối đa 10 quân, ít nhất 4 tốt. Đối thủ luôn thấy quân nào có gì.
+              {t('landingAbilitiesDescription')}
             </Feature>
-            <Feature title="Thẻ phép thay nước đi" art={
+            <Feature title={t('spellCardsReplaceMoves')} art={
               <div className="wcp-art cream">
                 {(['shield', 'freeze', 'teleport'] as const).map((c) => <img key={c} className="px wcp-art-card" src={`/art/cards/${c}.png`} alt="" />)}
               </div>
             }>
-              Mang bộ 10 lá vào trận. Ăn quân để tích năng lượng, 3 điểm đổi 1 lá. Dùng lá là hết lượt.
+              {t('landingCardsDescription')}
             </Feature>
-            <Feature title="Thời tiết đổi bàn cờ" art={
+            <Feature title={t('weatherChangesTheBoard')} art={
               <div className="wcp-art tiles">
                 {Array.from({ length: 9 }, (_, i) => <i key={i} className={{ 1: 'lava', 5: 'ice', 6: 'portal' }[i] ?? ''} />)}
               </div>
             }>
-              Kỷ Băng Hà, Dung Nham, Cổng Không Gian. Báo trước một lượt, chạy ba lượt. Chọn board skill để kháng hoặc tận dụng.
+              {t('landingWeatherDescription')}
             </Feature>
           </div>
         </section>
 
         <section className="wcp-section" id="che-do" aria-labelledby="che-do-t">
           <header className="wcp-section-head">
-            <span className="wc-kicker">02 · Chế độ chơi</span>
-            <h2 id="che-do-t">Chọn cách bạn muốn đấu.</h2>
+            <span className="wc-kicker">{t('landingModesSection')}</span>
+            <h2 id="che-do-t">{t('chooseHowYouWantTo')}</h2>
           </header>
           <div className="wcp-modes">
-            <Mode href="/login" piece="wk" title="Xếp hạng Weird" hot pieceSrc={pieceSrc}>Ability, thẻ phép và thời tiết. Elo Weird riêng.</Mode>
-            <Mode href="/login" piece="wr" title="Xếp hạng Cổ điển" pieceSrc={pieceSrc}>Cờ vua thường, ghép đối thủ cùng trình.</Mode>
-            <Mode href="/local" piece="wp" title="Chơi chung máy" pieceSrc={pieceSrc}>Hai người, một màn hình. Có cả Weird.</Mode>
-            <Mode href="/bot" piece="wb" title="Chơi với máy" pieceSrc={pieceSrc}>Luyện với Stockfish, chế độ Cổ điển.</Mode>
+            <Mode href="/login" piece="wk" title={t('weirdRanked')} hot pieceSrc={pieceSrc}>{t('abilitiesSpellCardsAndWeather')}</Mode>
+            <Mode href="/login" piece="wr" title={t('classicRanked')} pieceSrc={pieceSrc}>{t('regularChessAgainstOpponentsOf')}</Mode>
+            <Mode href="/local" piece="wp" title={t('playOnOneDevice')} pieceSrc={pieceSrc}>{t('landingLocalDescription')}</Mode>
+            <Mode href="/bot" piece="wb" title={t('playTheComputer')} pieceSrc={pieceSrc}>{t('practiceAgainstStockfishInClassic')}</Mode>
           </div>
         </section>
 
         <section className="wcp-section" id="giao-dien" aria-labelledby="giao-dien-t">
           <div className="wcp-band">
             <div>
-              <span className="wc-kicker">03 · Sáng hay tối?</span>
-              <h2 id="giao-dien-t">Hai giao diện, một bộ quân.</h2>
-              <p>Bàn cỏ cho ban ngày, bàn đá tím cho ván đêm khuya. Đổi bằng nút trên thanh menu, hoặc bấm thử bên cạnh.</p>
+              <span className="wc-kicker">{t('landingThemesSection')}</span>
+              <h2 id="giao-dien-t">{t('twoThemesOneSetOf')}</h2>
+              <p>{t('landingThemesDescription')}</p>
             </div>
             <div className="wcp-minis">
-              {(['light', 'dark'] as const).map((t) => (
-                <button key={t} className={`wcp-mini t-${t}`} aria-pressed={theme === t} onClick={() => pick(t)}>
+              {(['light', 'dark'] as const).map((themeOption) => (
+                <button key={themeOption} className={`wcp-mini t-${themeOption}`} aria-pressed={theme === themeOption} onClick={() => pick(themeOption)}>
                   <span className="wcp-mini-board" aria-hidden>
                     {Array.from({ length: 8 }, (_, i) => (
                       <i key={i}>{i === 1 && <img className="px" src={pieceSrc('bp')} alt="" />}{i === 6 && <img className="px" src={pieceSrc('wn')} alt="" />}</i>
                     ))}
                   </span>
-                  <span>{t === 'light' ? 'Sáng · Bàn cỏ' : 'Tối · Bàn đá'}</span>
+                  <span>{themeOption === 'light' ? t('lightGrassBoard') : t('darkStoneBoard')}</span>
                 </button>
               ))}
             </div>
@@ -143,14 +146,14 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <img className="px" src={pieceSrc('bk')} alt="" />
             <img className="px wcp-lift" src={pieceSrc('wk')} alt="" />
           </div>
-          <h2>Sẵn sàng cho một ván có chiêu?</h2>
-          <Link className="wc-btn big" to="/login">▶ Chơi ngay, miễn phí</Link>
-          <p>Một luật không đổi: phép không bao giờ giết được Vua. Ván chỉ kết thúc bằng chiếu hết, đầu hàng hoặc hết giờ, như cờ vua thật.</p>
+          <h2>{t('landingCallToAction')}</h2>
+          <Link className="wc-btn big" to="/login">{t('playNowForFree')}</Link>
+          <p>{t('landingEndConditions')}</p>
         </section>
       </main>
       <footer className="wcp-foot">
         <span className="wcp-foot-logo">WeirdChess</span>
-        <span>Chơi với máy dùng Stockfish.js (GPLv3)</span>
+        <span>{t('computerPlayUsesStockfishJs')}</span>
       </footer>
     </div>
   );
@@ -191,8 +194,9 @@ const SCENE_FX: Record<string, string> = { '25': 'lava', '31': 'lava', '22': 'ic
 const SCENE_AB: Record<string, AbilityCode> = { '11': 'slow', '23': 'block', '44': 'range', '40': 'drag' };
 
 function HeroScene({ pieceSrc }: Art) {
+  const { t } = useLocale();
   return (
-    <figure className="wcp-scene" aria-label="Mã trắng nhảy vào ăn Tốt đen có Chặn, bị chặn lại và mất lượt">
+    <figure className="wcp-scene" aria-label={t('landingBlockExample')}>
       <div className="wcp-scene-board">
         {SCENE.flatMap((row, r) =>
           row.map((piece, c) => {
@@ -209,17 +213,17 @@ function HeroScene({ pieceSrc }: Art) {
         <div className="wcp-anim">
           <img className="px wcp-knight" src={pieceSrc('wn')} alt="" />
           <span className="wcp-shield" aria-hidden />
-          <span className="wcp-pop" aria-hidden>Chặn!</span>
+          <span className="wcp-pop" aria-hidden>{t('blocked')}</span>
         </div>
       </div>
       <div className="wc-panel wcp-callout a">
-        <span className="wc-kicker">Ability · Tốt</span>
-        <b>{ABILITY.block.name}</b>
-        <span>{ABILITY.block.text}</span>
+        <span className="wc-kicker">{t('pawnAbility')}</span>
+        <b>{t(ABILITY.block.name)}</b>
+        <span>{t(ABILITY.block.text)}</span>
       </div>
       <div className="wc-panel wcp-callout b">
         <span className="wcp-callout-icon" aria-hidden>❄</span>
-        <span><b>Mã đen bị Đóng Băng</b><span>Không đi được lượt kế</span></span>
+        <span><b>{t('blackKnightFrozen')}</b><span>{t('cannotMoveNextTurn')}</span></span>
       </div>
     </figure>
   );
@@ -235,6 +239,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
   notice?: string | null;
   busy?: boolean;
 }) {
+  const { t } = useLocale();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -244,7 +249,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (signup && (name.trim().length < 3 || name.trim().length > 20)) return setLocal('Tên hiển thị cần 3 đến 20 ký tự.');
+    if (signup && (name.trim().length < 3 || name.trim().length > 20)) return setLocal(t('yourDisplayNameMustBe'));
     setLocal(null);
     onSubmit({ mode, name: name.trim(), email, password });
   }
@@ -258,34 +263,34 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
           {(['wk', 'bq', 'wn', 'bp'] as PieceCode[]).map((p) => <img key={p} className="px" src={pieceSrc(p)} alt="" />)}
         </div>
         <section className="wc-panel wcp-auth-card">
-          <div className="wcp-tabs" role="tablist" aria-label="Tài khoản">
-            <button role="tab" aria-selected={!signup} onClick={() => setMode('signin')}>Đăng nhập</button>
-            <button role="tab" aria-selected={signup} onClick={() => setMode('signup')}>Tạo tài khoản</button>
+          <div className="wcp-tabs" role="tablist" aria-label={t('account')}>
+            <button role="tab" aria-selected={!signup} onClick={() => setMode('signin')}>{t('signIn')}</button>
+            <button role="tab" aria-selected={signup} onClick={() => setMode('signup')}>{t('createAccount')}</button>
           </div>
           <form onSubmit={submit} className="wcp-form" noValidate>
             {signup && (
               <label className="wc-field">
-                Tên hiển thị
+                {t('displayName')}
                 <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" required />
-                <span className="wc-hint">3–20 ký tự, người khác sẽ thấy tên này.</span>
+                <span className="wc-hint">{t('displayNameHint')}</span>
               </label>
             )}
             <label className="wc-field" data-invalid={!!message && !signup}>
-              Email
+              {t('email')}
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
             </label>
             <label className="wc-field">
-              Mật khẩu
+              {t('password')}
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} minLength={signup ? 8 : undefined} required />
-              {signup && <span className="wc-hint">Ít nhất 8 ký tự.</span>}
+              {signup && <span className="wc-hint">{t('atLeast8Characters')}</span>}
             </label>
             {message && <p className="wc-error" role="alert">{message}</p>}
             {notice && <p className="wc-hint" role="status">{notice}</p>}
             <button className="wc-btn primary big" type="submit" disabled={busy}>
-              {busy ? 'Đang gửi…' : signup ? 'Tạo tài khoản' : 'Đăng nhập'}
+              {busy ? t('submitting') : signup ? t('createAccount') : t('signIn')}
             </button>
           </form>
-          <p className="wcp-auth-alt">Chỉ muốn thử? <Link to="/local">Chơi chung máy, không cần tài khoản</Link></p>
+          <p className="wcp-auth-alt">{t('justWantToTryIt')} <Link to="/local">{t('playOnOneDeviceWithout')}</Link></p>
         </section>
       </main>
     </div>
@@ -306,85 +311,83 @@ export type MenuProps = Chrome & {
 };
 
 export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice }: MenuProps) {
+  const { t } = useLocale();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
   const weird = weirdRanked && picked === 'weird';
   return (
     <div className="wc-shell">
-      <TopBar
-        middle={<Nav signedIn />}
-        actions={
-          <>
-            <Link className="wc-btn icon" to="/settings" aria-label="Cài đặt"><Icon name="gear" /></Link>
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-          </>
-        }
-      />
+      <TopBar actions={<ThemeToggle theme={theme} onToggle={onToggleTheme} />} />
       <main className="wcp-menu">
-        <section className="wc-panel wcp-profile">
-          <PixelAvatar name={profile.name} size={64} />
-          <div>
-            <h1 className="wcp-hello">{profile.name}</h1>
-            <p className="wcp-ratings">
-              <span>Weird <b>{profile.ratingWeird ?? '—'}</b></span>
-              <span>Cổ điển <b>{profile.ratingClassic}</b></span>
+        <div className="wcp-ranked">
+          <section className="wc-panel wcp-profile">
+            <PixelAvatar name={profile.name} size={64} />
+            <div>
+              <h1 className="wcp-hello">{profile.name}</h1>
+              <p className="wcp-ratings">
+                <span>Weird <b>{profile.ratingWeird ?? '—'}</b></span>
+                <span>{t('classic')} <b>{profile.ratingClassic}</b></span>
+              </p>
+            </div>
+          </section>
+
+          <section className="wc-panel wcp-play" aria-labelledby="play-title">
+            <h2 id="play-title">{t('rankedMatch')}</h2>
+            {notice && <p className="wc-hint" role="status">{notice}</p>}
+            <fieldset className="wc-seg" aria-label={t('mode')}>
+              <label>
+                <input type="radio" name="mode" checked={weird} disabled={!weirdRanked} onChange={() => setPicked('weird')} />
+                <span>Weird{!weirdRanked && <> {t('comingSoon')}</>}</span>
+              </label>
+              <label><input type="radio" name="mode" checked={!weird} onChange={() => setPicked('classic')} /><span>{t('classic')}</span></label>
+            </fieldset>
+            <p className="wcp-mode-note">
+              {weird ? t('pages.abilitiesSpellCardsAndWeather') : t('standardChessWithoutSpells')}
             </p>
+            {searching === null ? (
+              <button className="wc-btn primary big wcp-search" onClick={onSearch} disabled={!connected}>
+                {t('findAMatch')} {weird ? 'Weird' : t('classic')}
+              </button>
+            ) : (
+              <div className="wcp-searching" role="status">
+                <span className="wcp-dots" aria-hidden><i /><i /><i /></span>
+                <span>{t('searchingForAnOpponent')} {t('searchElapsed', searching)}</span>
+                <button className="wc-btn" onClick={onCancel}>{t('cancelSearch')}</button>
+              </div>
+            )}
+            {!connected && (
+              <p className="wc-error" role="alert">
+                {onRetry ? t('couldNotConnectToThe') : t('serverNotConnectedRetrying')}
+                {onRetry && <> <button className="wc-btn" onClick={onRetry}>{t('tryAgain')}</button></>}
+              </p>
+            )}
+          </section>
+        </div>
+
+        <nav className="wc-panel wcp-lobby-nav" aria-labelledby="lobby-navigation">
+          <h2 className="wc-panel-title" id="lobby-navigation">{t('navigation')}</h2>
+          <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
+          <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('localClassicChess')}</Link>
+          <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('playTheComputer')}</Link>
+          <Link to="/history"><img src={artIcon('slow')} alt="" />{t('gameHistory')}</Link>
+          <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
+        </nav>
+
+        <section className="wc-panel wcp-lobby-weird" aria-labelledby="lobby-weird">
+          <h2 className="wc-panel-title" id="lobby-weird">{t('weirdAbilities')}</h2>
+          <ul className="wcp-lobby-abilities">
+            {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
+              <li key={code}><img src={artIcon(code)} alt="" />{t(ABILITY[code].name)}</li>
+            ))}
+          </ul>
+          <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
+          <div className="wcp-lobby-grimoire">
+            <h3>{t('grimoire')} <small>{t('pages.comingSoon')}</small></h3>
+            <p>{t('equipAbilitiesBuildASpell')}</p>
           </div>
         </section>
-
-        <section className="wc-panel wcp-play" aria-labelledby="play-title">
-          <h2 id="play-title">Trận xếp hạng</h2>
-          {notice && <p className="wc-hint" role="status">{notice}</p>}
-          <fieldset className="wc-seg" aria-label="Chế độ">
-            <label>
-              <input type="radio" name="mode" checked={weird} disabled={!weirdRanked} onChange={() => setPicked('weird')} />
-              <span>Weird{!weirdRanked && ' · Sắp có'}</span>
-            </label>
-            <label><input type="radio" name="mode" checked={!weird} onChange={() => setPicked('classic')} /><span>Cổ điển</span></label>
-          </fieldset>
-          <p className="wcp-mode-note">
-            {weird ? 'Ability, thẻ phép và thời tiết. Mang bộ trang bị đang lắp trong Grimoire.' : 'Cờ vua chuẩn, không phép.'}
-          </p>
-          {searching === null ? (
-            <button className="wc-btn primary big wcp-search" onClick={onSearch} disabled={!connected}>
-              Tìm trận {weird ? 'Weird' : 'Cổ điển'}
-            </button>
-          ) : (
-            <div className="wcp-searching" role="status">
-              <span className="wcp-dots" aria-hidden><i /><i /><i /></span>
-              <span>Đang tìm đối thủ… {searching} giây</span>
-              <button className="wc-btn" onClick={onCancel}>Huỷ tìm</button>
-            </div>
-          )}
-          {!connected && (
-            <p className="wc-error" role="alert">
-              {onRetry ? 'Không kết nối được máy chủ.' : 'Chưa kết nối được máy chủ. Đang thử lại…'}
-              {onRetry && <> <button className="wc-btn" onClick={onRetry}>Thử lại</button></>}
-            </p>
-          )}
-        </section>
-
-        <nav className="wcp-tiles" aria-label="Chế độ khác">
-          <Tile href="/local" art="/art/pieces/wp.png" title="Cờ thường chung máy" text="Hai người, một màn hình, luật cờ chuẩn." />
-          <Tile href="/weird" art="/art/pieces/wk.png" title="Weird chung máy" text="Hai người, một màn hình, có ability và thẻ phép." />
-          <Tile href="/bot" art="/art/pieces/wb.png" title="Chơi với máy" text="Luyện với Stockfish, chế độ Cổ điển." />
-          <Tile art="/art/cards/back.png" title="Grimoire" text="Lắp ability, chọn bộ 10 lá và board skill." soon />
-          <Tile href="/history" art="/art/icons/slow.png" title="Lịch sử" text="Xem lại các ván online đã chơi." />
-        </nav>
       </main>
     </div>
   );
-}
-
-function Tile({ href, art, title, text, soon }: { href?: string; art: string; title: string; text: string; soon?: boolean }) {
-  const body = (
-    <>
-      <img className="px wcp-tile-art" src={art} alt="" />
-      <strong>{title}</strong>
-      <span>{text}</span>
-      {soon && <em>Sắp có</em>}
-    </>
-  );
-  return soon ? <div className="wcp-tile soon" aria-disabled="true">{body}</div> : <Link className="wcp-tile" to={href!}>{body}</Link>;
 }
 
 /* ================= Settings ================= */
@@ -400,6 +403,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
   onSignOut?: () => void;
   backTo: string;
 }) {
+  const { t } = useLocale();
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value });
   return (
     <div className="wc-shell">
@@ -407,17 +411,17 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
         middle={<Nav signedIn={name !== undefined} />}
         actions={
           <>
-            <Link className="wc-btn" to={backTo}><Icon name="back" />Quay lại</Link>
+            <Link className="wc-btn" to={backTo}><Icon name="back" />{t('pages.back')}</Link>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
         }
       />
       <main className="wcp-settings">
-        <h1>Cài đặt</h1>
-        <Panel title="Giao diện">
+        <h1>{t('settings')}</h1>
+        <Panel title={t('appearance')}>
           <fieldset className="wcp-themes">
-            <legend className="wc-hint">Chủ đề màu. Lưu trên máy này.</legend>
-            {([['dark', 'Tối', 'Bàn đá tím cho ván đêm khuya'], ['light', 'Sáng', 'Bàn cỏ ấm áp ban ngày'], ['system', 'Theo máy', 'Đổi theo cài đặt hệ thống']] as const).map(([value, label, note]) => (
+            <legend className="wc-hint">{t('themePreferenceHint')}</legend>
+            {([['dark', t('pages.dark'), t('purpleStoneBoardForLate')], ['light', t('pages.light'), t('warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
               <label key={value} className={`wcp-theme-opt t-${value}`}>
                 <input type="radio" name="theme" checked={themeChoice === value} onChange={() => onTheme(value)} />
                 <span className="wcp-swatch" aria-hidden><i /><i /><i /><i /></span>
@@ -428,26 +432,26 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
           </fieldset>
         </Panel>
 
-        <Panel title="Chuyển động">
+        <Panel title={t('motion')}>
           <fieldset className="wc-seg">
-            <legend className="wc-hint wcp-legend">Hiệu ứng trên bàn cờ và khi chuyển màn.</legend>
-            {([['system', 'Theo máy'], ['full', 'Đầy đủ'], ['reduce', 'Giảm tối đa']] as const).map(([v, l]) => (
+            <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
+            {([['system', t('system')], ['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
               <label key={v}><input type="radio" name="motion" checked={settings.motion === v} onChange={() => set('motion', v)} /><span>{l}</span></label>
             ))}
           </fieldset>
-          <Switch label="Rung màn khi ăn quân" checked={settings.shake} onChange={(v) => set('shake', v)} />
+          <Switch label={t('shakeScreenOnCapture')} checked={settings.shake} onChange={(v) => set('shake', v)} />
         </Panel>
 
-        <Panel title="Bàn cờ">
-          <Switch label="Hiện toạ độ a–h, 1–8" checked={settings.coords} onChange={(v) => set('coords', v)} />
-          <Switch label="Hỏi lại trước khi đầu hàng" checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
-          <p className="wc-hint">Đi quân bằng kéo-thả hoặc bấm quân rồi bấm ô đích. Bàn phím: phím mũi tên để di chuyển, Enter để chọn.</p>
+        <Panel title={t('chessboard')}>
+          <Switch label={t('showCoordinatesAH1')} checked={settings.coords} onChange={(v) => set('coords', v)} />
+          <Switch label={t('confirmBeforeResigning')} checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
+          <p className="wc-hint">{t('dragAPieceOrClick')}</p>
         </Panel>
 
         {name !== undefined && (
-          <Panel title="Tài khoản">
-            <p className="wcp-account"><PixelAvatar name={name} size={40} /> Đang đăng nhập: <b>{name}</b></p>
-            <button className="wc-btn danger" onClick={onSignOut}>Đăng xuất</button>
+          <Panel title={t('account')}>
+            <p className="wcp-account"><PixelAvatar name={name} size={40} /> {t('signedInAs')} <b>{name}</b></p>
+            {onSignOut && <button className="wc-btn danger" onClick={onSignOut}>{t('signOut')}</button>}
           </Panel>
         )}
       </main>

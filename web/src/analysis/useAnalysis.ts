@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { replay } from 'shared';
 import { type Engine, loadStockfish } from '../bot/engine';
@@ -46,9 +47,14 @@ export function clearAnalysisCache() {
  * evals[i] là thế sau i nước; reviewed[i] là nhận xét cho nước thứ i (đếm từ 0).
  */
 export function useAnalysis(moves: readonly string[], enabled: boolean, options: Options = {}) {
+  const { t } = useLocale();
   const { createEngine = loadStockfish, order = 'latest', loadBook = defaultLoadBook } = options;
   const engine = useRef<Engine | null>(null);
-  const reviewedCache = useRef(new Map<string, Reviewed | null>());
+  const reviewedCache = useRef(new Map<string, {
+    kind: MoveKind;
+    facts: ReturnType<typeof moveFacts>;
+    openingName: string | null;
+  } | null>());
   const [version, setVersion] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -117,25 +123,27 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
           const inBook = i < plies;
           const facts = moveFacts(move.before, move.lan, before, after, inBook, verbose[i - 1]?.before);
           const kind = classify(facts);
-          const name = inBook ? book.get(bookKey(move.after))?.name ?? opening?.name ?? null : null;
-          const text = explain(facts, kind, name, before.score, after.score);
-          value = {
-            kind,
-            drop: facts.drop,
-            main: text.main,
-            better: text.better,
-            betterLan: facts.better?.lan ?? null,
-            betterLine: facts.better?.line ?? [],
-          };
+          const openingName = inBook ? book.get(bookKey(move.after))?.name ?? opening?.name ?? null : null;
+          value = { kind, facts, openingName };
         } catch {
           value = null; // máy trả nước không hợp lệ: bỏ qua nhận xét thay vì làm hỏng trang
         }
         reviewedCache.current.set(id, value);
       }
-      return value ?? undefined;
+      if (!value) return undefined;
+      const { facts, kind, openingName } = value;
+      const text = explain(facts, kind, openingName, before.score, after.score, t);
+      return {
+        kind,
+        drop: facts.drop,
+        main: text.main,
+        better: text.better,
+        betterLan: facts.better?.lan ?? null,
+        betterLine: facts.better?.line ?? [],
+      };
     });
     return { evals, reviewed, opening };
-  }, [key, version, book]);
+  }, [key, version, book, t]);
 
   return {
     evals,

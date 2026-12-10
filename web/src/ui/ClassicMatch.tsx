@@ -1,0 +1,47 @@
+import { useLocale } from '../i18n/LocaleProvider';
+import type { ReactNode } from 'react';
+import MoveList from '../MoveList';
+import { Panel } from './components';
+import './classic-match.css';
+
+export default function ClassicMatch({
+  title, status, tone, moves, board, evaluation, opponent, player, controls,
+}: {
+  title: string;
+  status: string;
+  tone?: 'check' | 'waiting' | 'over';
+  moves: readonly string[];
+  board: ReactNode;
+  /** Pass null to reserve the space while evaluation is turned off. */
+  evaluation?: ReactNode;
+  opponent?: ReactNode;
+  player?: ReactNode;
+  controls: ReactNode;
+}) {
+  const { t } = useLocale();
+  return (
+    <section className="wcc-match">
+      <div className="wcc-main">
+        <header className="wcc-heading">
+          <h1>{title}</h1>
+          <p className="wcc-status" data-tone={tone} role="status">{status}</p>
+        </header>
+        {opponent}
+        <div className="wcc-board" data-evaluation={evaluation !== undefined || undefined}>
+          {evaluation}
+          {board}
+        </div>
+        {player}
+      </div>
+      <aside className="wcc-side">
+        <Panel title={tone === 'over' ? t('afterTheGame') : t('duringTheGame')} className="wcc-controls">
+          {controls}
+        </Panel>
+        <details className="wc-panel wcc-moves" open>
+          <summary className="wc-panel-title">{t('moveList')} <small>{t('movesCount', moves.length)}</small></summary>
+          <MoveList moves={moves} />
+        </details>
+      </aside>
+    </section>
+  );
+}

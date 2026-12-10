@@ -1,5 +1,7 @@
+import { chessStatus } from '../i18n/chessStatus';
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useRef, useState } from 'react';
-import { type Color, getStatus, playMove, replay, statusText } from 'shared';
+import { type Color, getStatus, playMove, replay } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
 import Review from '../analysis/Review';
@@ -7,7 +9,8 @@ import type { Book } from '../analysis/openings';
 import { loadShowEval, saveShowEval } from '../analysis/settings';
 import { useAnalysis } from '../analysis/useAnalysis';
 import GameBoard from '../GameBoard';
-import MoveList from '../MoveList';
+import ClassicMatch from '../ui/ClassicMatch';
+import { Icon, Panel } from '../ui/components';
 import { type Engine, type EngineMove, LEVELS, type Level, loadStockfish } from './engine';
 import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 
@@ -35,29 +38,57 @@ export default function BotGame({ createEngine = loadStockfish, loadBook, random
 }
 
 function Setup({ random, onStart }: { random: () => number; onStart: (match: BotMatch) => void }) {
+  const { t } = useLocale();
   const [level, setLevel] = useState<Level>('easy');
   const [side, setSide] = useState<Color | 'random'>('w');
   const option = <T extends string>(value: T, current: T, label: string, set: (next: T) => void) => (
-    <button key={value} className={value === current ? '' : 'secondary'} aria-pressed={value === current} onClick={() => set(value)}>
-      {label}
+    <button
+      type="button"
+      key={value}
+      className={value === current ? 'wc-btn primary' : 'wc-btn'}
+      aria-pressed={value === current}
+      onClick={() => set(value)}
+    >
+      {label}{value === current && <span aria-hidden>✓</span>}
     </button>
   );
   return (
-    <section className="home">
-      <h2>Chơi với máy</h2>
-      <p>Mức độ</p>
-      <div className="actions">
-        {(Object.keys(LEVELS) as Level[]).map((key) => option<Level>(key, level, LEVELS[key].label, setLevel))}
-      </div>
-      <p>Bạn cầm quân</p>
-      <div className="actions">
-        {option<Color | 'random'>('w', side, 'Trắng', setSide)}
-        {option<Color | 'random'>('b', side, 'Đen', setSide)}
-        {option<Color | 'random'>('random', side, 'Ngẫu nhiên', setSide)}
-      </div>
-      <button onClick={() => onStart({ level, you: side === 'random' ? (random() < 0.5 ? 'w' : 'b') : side, moves: [] })}>
-        Bắt đầu
-      </button>
+    <section className="wcc-setup" aria-labelledby="bot-setup-title">
+      <Panel className="wcc-setup-options">
+        <header className="wcc-setup-header">
+          <img className="px" src="/art/pieces/bn.png" alt="" width={48} height={48} />
+          <h1 id="bot-setup-title">{t('playTheComputer')}</h1>
+        </header>
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          onStart({ level, you: side === 'random' ? (random() < 0.5 ? 'w' : 'b') : side, moves: [] });
+        }}>
+          <fieldset>
+            <legend>{t('difficulty')}</legend>
+            <div className="wcc-options">
+              {(Object.keys(LEVELS) as Level[]).map((key) => option(key, level, t(LEVELS[key].label), setLevel))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{t('side')}</legend>
+            <div className="wcc-options">
+              {option('w', side, t('white'), setSide)}
+              {option('b', side, t('black'), setSide)}
+              {option('random', side, t('random'), setSide)}
+            </div>
+          </fieldset>
+          <button type="submit" className="wc-btn primary big">{t('start')}</button>
+        </form>
+      </Panel>
+      <figure className="wcc-setup-preview">
+        <figcaption>
+          <strong>{t('startingPosition')}</strong>
+          <span>{side === 'random' ? t('yourSideIsChosenWhen') : t('youPlay0', side === 'w' ? t('white') : t('black'))}</span>
+        </figcaption>
+        <div className="wcc-board" inert>
+          <GameBoard moves={[]} enabled={false} orientation={side === 'b' ? 'black' : 'white'} onMove={() => {}} />
+        </div>
+      </figure>
     </section>
   );
 }
@@ -70,6 +101,7 @@ type PlayingProps = Required<Omit<Props, 'loadBook'>> & {
 };
 
 function Playing({ match: { level, you, moves }, createEngine, loadBook, random, thinkMs, onChange, onNew }: PlayingProps) {
+  const { t } = useLocale();
   const engine = useRef<Engine | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -127,7 +159,7 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
   if (reviewing) {
     return (
       <>
-        <p><button className="link" onClick={() => setReviewing(false)}>← Về ván cờ</button></p>
+        <p><button className="link" onClick={() => setReviewing(false)}>{t('backToTheGame')}</button></p>
         <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} />
       </>
     );
@@ -140,58 +172,61 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
     setAttempt(attempt + 1);
   }
 
+  const turnLabel = status.over ? chessStatus(status, t)
+    : botTurn ? (failed ? t('engineError') : t('computerIsThinking'))
+      : status.check ? t('youAreInCheck') : t('yourTurn');
+
   return (
-    <>
-      <p className="status" role="status">
-        {status.over ? statusText(status) : botTurn ? 'Máy đang nghĩ…' : status.check ? 'Bạn đang bị chiếu' : 'Đến lượt bạn'}
-      </p>
-      {failed && (
-        <p className="notice">
-          Không tải được máy cờ. <button onClick={retry}>Thử lại</button>
-        </p>
-      )}
-      <div className="layout">
-        <div className={showEval ? 'review with-bar' : 'board'}>
-          {showEval && <EvalBar value={analysis.evals[moves.length]} orientation={orientation} />}
-          <GameBoard
-            moves={moves}
-            orientation={orientation}
-            enabled={!status.over && !botTurn}
-            onMove={onChange}
-          />
-        </div>
-        <aside>
-          <p>Mức {LEVELS[level].label}</p>
-          <div className="actions">
+    <ClassicMatch
+      title={t('playTheComputer')}
+      status={turnLabel}
+      tone={status.over ? 'over' : botTurn ? 'waiting' : status.check ? 'check' : undefined}
+      moves={moves}
+      evaluation={showEval ? <EvalBar value={analysis.evals[moves.length]} orientation={orientation} /> : null}
+      board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} />}
+      controls={
+        <>
+          <p>{t('level')} <strong>{t(LEVELS[level].label)}</strong> {t('youPlay')} {you === 'w' ? t('white') : t('black')}</p>
+          {failed && (
+            <p className="notice" role="alert">
+              {t('couldNotLoadTheChess')} <button className="wc-btn" onClick={retry}>{t('tryAgain')}</button>
+            </p>
+          )}
+          <div className="wcc-actions">
             <button
+              className="wc-btn"
               disabled={undoTo < 0}
               onClick={() => {
                 setFailed(false);
                 onChange(moves.slice(0, undoTo));
               }}
             >
-              Đi lại
+              <Icon name="undo" />{t('undo')}
             </button>
-            <button onClick={() => (!moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}>
-              Ván mới
+            <button className="wc-btn" onClick={() => (!moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}>
+              <Icon name="plus" />{t('newGame')}
             </button>
           </div>
-          <label className="toggle">
+          <label className="wcc-eval">
             <input type="checkbox" checked={showEval} onChange={(e) => {
-                setShowEval(e.target.checked);
-                saveShowEval(localStorage, e.target.checked);
-              }} /> Hiện đánh giá
+              setShowEval(e.target.checked);
+              saveShowEval(localStorage, e.target.checked);
+            }} />
+            {t('showEvaluation')}
           </label>
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
-          {showEval && undoTo >= 0 && <MoveCard san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} />}
-          {status.over && <button onClick={() => setReviewing(true)}>Phân tích ván</button>}
-          <MoveList moves={moves} />
+          {showEval && undoTo >= 0 && (
+            <div className="wcc-eval-feedback">
+              <MoveCard san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} />
+            </div>
+          )}
+          {status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
           <p className="credit">
-            Máy cờ: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}
+            {t('chessEngine')} <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}
             <a href={`${import.meta.env.BASE_URL}stockfish/Copying.txt`} target="_blank" rel="noreferrer">GPLv3</a>
           </p>
-        </aside>
-      </div>
-    </>
+        </>
+      }
+    />
   );
 }

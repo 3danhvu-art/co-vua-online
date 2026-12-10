@@ -1,3 +1,4 @@
+import type { MessageKey } from '../i18n/messages/vi';
 import { type Color, getStatus } from 'shared';
 import type { Line, Score } from '../bot/engine';
 
@@ -8,17 +9,17 @@ export type MoveKind =
   | 'book' | 'brilliant' | 'great' | 'best' | 'excellent'
   | 'good' | 'inaccuracy' | 'miss' | 'mistake' | 'blunder';
 
-export const KINDS: Record<MoveKind, { label: string; mark: string }> = {
-  book: { label: 'Theo sách', mark: 'Sách' },
-  brilliant: { label: 'Thiên tài', mark: '!!' },
-  great: { label: 'Tuyệt', mark: '!' },
-  best: { label: 'Tốt nhất', mark: '★' },
-  excellent: { label: 'Xuất sắc', mark: '' },
-  good: { label: 'Tốt', mark: '' },
-  inaccuracy: { label: 'Thiếu chính xác', mark: '?!' },
-  miss: { label: 'Bỏ lỡ', mark: '✗' },
-  mistake: { label: 'Sai lầm', mark: '?' },
-  blunder: { label: 'Sai lầm nghiêm trọng', mark: '??' },
+export const KINDS: Record<MoveKind, { label: MessageKey; mark: string }> = {
+  book: { label: 'bookMoveLabel', mark: 'book' },
+  brilliant: { label: 'brilliant', mark: '!!' },
+  great: { label: 'great', mark: '!' },
+  best: { label: 'best', mark: '★' },
+  excellent: { label: 'excellent', mark: '' },
+  good: { label: 'good', mark: '' },
+  inaccuracy: { label: 'inaccuracy', mark: '?!' },
+  miss: { label: 'miss', mark: '✗' },
+  mistake: { label: 'mistake', mark: '?' },
+  blunder: { label: 'blunder', mark: '??' },
 };
 
 /** Thứ tự các hàng trong bảng tóm tắt. */

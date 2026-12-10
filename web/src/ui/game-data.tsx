@@ -1,3 +1,5 @@
+import type { MessageKey } from '../i18n/messages/vi';
+import { type Translate, vietnamese } from '../i18n/locale';
 import { createElement } from 'react';
 import './ability-badges.css';
 
@@ -9,38 +11,44 @@ export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
 
-export const SIDE_NAME: Record<Side, string> = { w: 'Trắng', b: 'Đen' };
+export const SIDE_NAME = { w: 'white', b: 'black' } as const;
 
-const KIND: Record<string, string> = { p: 'Tốt', n: 'Mã', b: 'Tượng', r: 'Xe', q: 'Hậu', k: 'Vua' };
-export const PIECE_NAME = new Proxy({} as Record<PieceCode, string>, {
-  get: (_, code: string) => `${KIND[code[1]]} ${code[0] === 'w' ? 'trắng' : 'đen'}`,
-});
-export const pieceKind = (code: PieceCode) => KIND[code[1]];
+export const PIECE_KIND = {
+  p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king',
+} as const;
 
-export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: string; text: string }> = {
-  range: { name: 'Tầm xa', mark: 'T', group: 'Buff', text: 'Có thêm một kiểu đi hoặc ăn riêng cho loại quân này.' },
-  block: { name: 'Chặn', mark: 'C', group: 'Turn control', text: 'Chặn một lần bị ăn: hai quân đứng yên, đối thủ mất lượt.' },
-  slow: { name: 'Làm chậm', mark: 'L', group: 'Debuff', text: 'Quân nào ăn nó bị giảm 2 tầm trong 4 lần đi.' },
-  drag: { name: 'Kéo theo', mark: 'K', group: 'Passive', text: 'Bị ăn thì loại luôn quân địch ở 4 ô chéo kề bên.' },
+export function pieceKind(code: PieceCode, t: Translate = vietnamese) {
+  return t(PIECE_KIND[code[1] as keyof typeof PIECE_KIND]);
+}
+
+export function coloredPiece(code: PieceCode, t: Translate) {
+  return t('coloredPiece', pieceKind(code, t), t(code[0] === 'w' ? 'whiteColor' : 'blackColor'));
+}
+
+export const ABILITY: Record<AbilityCode, { name: MessageKey; mark: string; group: MessageKey; text: MessageKey }> = {
+  range: { name: 'extendedRange', mark: 'T', group: 'buff', text: 'addsAMoveOrCapture' },
+  block: { name: 'block', mark: 'C', group: 'turnControl', text: 'blocksOneCaptureBothPieces' },
+  slow: { name: 'slow', mark: 'L', group: 'debuff', text: 'thePieceThatCapturesIt' },
+  drag: { name: 'takeDown', mark: 'K', group: 'passive', text: 'whenCapturedRemovesEnemyPieces' },
 };
 
-export const CARD: Record<CardCode, { name: string; text: string; glyph: string }> = {
-  teleport: { name: 'Dịch Chuyển', text: 'Đưa 1 quân mình (trừ Vua) đến ô trống bên nửa bàn mình.', glyph: '⇄' },
-  shield: { name: 'Khiên', text: '1 quân mình không bị ăn trong lượt kế của đối thủ.', glyph: '◆' },
-  freeze: { name: 'Đóng Băng', text: '1 quân địch (trừ Vua) không đi được lượt kế.', glyph: '✱' },
-  revive: { name: 'Hồi Sinh', text: 'Đưa 1 tốt đã mất về ô trống ở hàng 2 của mình.', glyph: '✚' },
+export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph: string }> = {
+  teleport: { name: 'teleport', text: 'moveOneOfYourPieces', glyph: '⇄' },
+  shield: { name: 'shield', text: 'protectsOneOfYourPieces', glyph: '◆' },
+  freeze: { name: 'freeze', text: 'oneOpposingPieceExceptThe', glyph: '✱' },
+  revive: { name: 'revive', text: 'returnACapturedPawnTo', glyph: '✚' },
 };
 
-export const WEATHER: Record<WeatherCode, { name: string; text: string }> = {
-  ice: { name: 'Kỷ Băng Hà', text: 'Xe, Tượng, Hậu đi tối đa 3 ô.' },
-  lava: { name: 'Dung Nham', text: 'Hai ô nứt ra; quân còn đứng đó khi hết đợt bị thiêu (trừ Vua).' },
-  portal: { name: 'Cổng Không Gian', text: 'Dừng ở cổng này thì hiện ra ở cổng kia nếu trống.' },
+export const WEATHER: Record<WeatherCode, { name: MessageKey; text: MessageKey }> = {
+  ice: { name: 'iceAge', text: 'rooksBishopsAndQueensCan' },
+  lava: { name: 'lava', text: 'twoSquaresCrackPiecesStill' },
+  portal: { name: 'gameData.portal', text: 'stopOnOnePortalTo' },
 };
 
-export const SKILL: Record<SkillCode, { name: string; kind: string; when: string; text: string }> = {
-  fur: { name: 'Áo Lông', kind: 'Giảm', when: 'Khi đang Băng', text: 'Quân trượt của bạn đi được 5 ô.' },
-  boots: { name: 'Giày Chịu Lửa', kind: 'Kháng', when: 'Khi Dung Nham và bạn đã mất ≥ 2 quân', text: 'Quân bạn không bị thiêu.' },
-  blizzard: { name: 'Bão Tuyết', kind: 'Tăng cường', when: 'Khi đang Băng và bạn đã ăn ≥ 3 quân', text: 'Quân trượt địch đi tối đa 2 ô.' },
+export const SKILL: Record<SkillCode, { name: MessageKey; kind: MessageKey; when: MessageKey; text: MessageKey }> = {
+  fur: { name: 'furCoat', kind: 'mitigation', when: 'duringIceAge', text: 'yourSlidingPiecesCanMove' },
+  boots: { name: 'fireproofBoots', kind: 'resistance', when: 'duringLavaAfterLosingAt', text: 'yourPiecesCannotBurn' },
+  blizzard: { name: 'blizzard', kind: 'boost', when: 'duringIceAgeAfterCapturing', text: 'opposingSlidingPiecesCanMove' },
 };
 
 /** AI 3 art paths (docs/design/style.md §7). */

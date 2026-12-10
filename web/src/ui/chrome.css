@@ -55,11 +55,6 @@
 .wc .wcm-clock { border: 3px solid var(--edge); background: var(--page-2); border-radius: 0; }
 .wc .wcm-player.active .wcm-clock { background: var(--band); color: var(--band-ink); }
 
-/* ---------- Menu tiles: cards that lift on hover ---------- */
-.wc .wcp-tile { border-radius: 0; box-shadow: var(--panel-shadow); transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end); }
-.wc a.wcp-tile:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--shadow); }
-.wc a.wcp-tile:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--shadow); }
-
 /* ---------- Dialog ---------- */
 .wc .wc-dialog { padding: 0; border: 0; background: none; color: var(--text); max-width: min(440px, calc(100vw - 24px)); overflow: visible; }
 .wc .wc-dialog::backdrop {
@@ -123,13 +118,12 @@
 .wc .wc-route { animation: wc-wipe 240ms steps(6, end); }
 @keyframes wc-wipe { from { clip-path: inset(0 0 100% 0); } }
 .wc .wc-route main .wc-panel,
-.wc .wc-route .wcp-tile,
 .wc .wc-route .wcp-feature,
 .wc .wc-route .wcm-center { animation: wc-rise 320ms steps(4, end) backwards; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 70ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 140ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 210ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 280ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 70ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 140ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 210ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 280ms; }
 .wc .wc-route .wcm-right > * { animation-delay: 120ms; }
 @keyframes wc-rise { from { opacity: 0; transform: translateY(16px); } 50% { opacity: 1; } }
 
@@ -145,12 +139,11 @@
 .wc .wc-route { animation: wc-wipe 240ms steps(6, end); }
 @keyframes wc-wipe { from { clip-path: inset(0 0 100% 0); } }
 .wc .wc-route main .wc-panel,
-.wc .wc-route .wcp-tile,
 .wc .wc-route .wcp-feature,
 .wc .wc-route .wcm-center { animation: wc-rise 320ms steps(4, end) backwards; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 70ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 140ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 210ms; }
-.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-tiles, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 280ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(2) { animation-delay: 70ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(3) { animation-delay: 140ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(4) { animation-delay: 210ms; }
+.wc .wc-route :is(.wcm-left, .wcm-right, .wcp-features, .wcp-menu, .wcp-settings) > :nth-child(n + 5) { animation-delay: 280ms; }
 .wc .wc-route .wcm-right > * { animation-delay: 120ms; }
 @keyframes wc-rise { from { opacity: 0; transform: translateY(16px); } 50% { opacity: 1; } }

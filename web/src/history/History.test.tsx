@@ -18,7 +18,7 @@ const row: GameRow = {
 
 describe('lịch sử', () => {
   it('tính theo phía người xem, kể cả khi đối thủ đã xoá', () => {
-    expect(toPastGame(row, 'me')).toMatchObject({ you: 'w', opponent: 'Người chơi đã xoá', delta: 16, rating: 1216 });
+    expect(toPastGame(row, 'me')).toMatchObject({ you: 'w', opponent: null, delta: 16, rating: 1216 });
   });
   it('mở một ván và lùi từng nước', async () => {
     render(<History load={async () => [toPastGame(row, 'me')]} onBack={() => {}} />);

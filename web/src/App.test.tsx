@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { LocaleProvider } from './i18n/LocaleProvider';
+import { localeStorageKey } from './i18n/locale';
 import type { useOnline } from './online/useOnline';
 
 vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
@@ -284,10 +286,37 @@ describe('App routes (signed in)', () => {
     expect(screen.queryByRole('heading', { name: 'Trận xếp hạng' })).toBeNull();
   });
 
+  it('shows connection loss at the board and offers a manual retry after failure', async () => {
+    const online = openSignedIn('/play', fakeOnline({ game: fakeGame }));
+    expect(await screen.findByText('Đến lượt bạn')).toBeTruthy();
+    online.set({ connection: 'connecting' });
+    expect(screen.getByText('Mất kết nối · Đang kết nối lại…')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Đầu hàng' }) as HTMLButtonElement).disabled).toBe(true);
+    online.set({ connection: 'failed' });
+    fireEvent.click(screen.getByRole('button', { name: 'Kết nối lại' }));
+    expect(online.calls.reconnect).toHaveBeenCalled();
+  });
+
+  it('opens a finished online game for review and returns to the result', async () => {
+    const finished: NonNullable<FakeState['game']> = {
+      ...fakeGame,
+      snapshot: { ...fakeGame.snapshot, moves: ['e4', 'e5'], result: { winner: 'w', reason: 'resign' } },
+    };
+    openSignedIn('/play', fakeOnline({ game: finished }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem lại ván' }));
+    fireEvent.click(screen.getByRole('button', { name: '← Về ván cờ' }));
+    expect(screen.getByText('Bạn thắng: đầu hàng')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Xem lại ván' })).toBeTruthy();
+  });
+
   it('settings stays reachable during a game and its back link returns to /play', async () => {
     openSignedIn('/settings', fakeOnline({ game: fakeGame }));
     await screen.findByRole('heading', { name: 'Cài đặt' });
-    fireEvent.click(screen.getByRole('link', { name: /Quay lại/ }));
+    expect(screen.queryByRole('link', { name: 'Đăng nhập' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Đăng xuất' })).toBeNull();
+    const back = screen.getByRole('link', { name: /Quay lại/ });
+    expect(back.getAttribute('href')).toBe('/play');
+    fireEvent.click(back);
     expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
   });
 
@@ -338,4 +367,27 @@ describe('App routes (signed in)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Không đăng xuất được. Hãy thử lại.');
     expect(screen.getByRole('heading', { name: 'Cài đặt' })).toBeTruthy();
   });
+});
+
+it('switches language without remounting an active online game', async () => {
+  localStorage.setItem(localeStorageKey, 'en-US');
+  try {
+    const online = fakeOnline();
+    render(
+      <MemoryRouter initialEntries={['/play']}>
+        <LocaleProvider>
+          <App client={signedInClient()} online={online.hook} />
+        </LocaleProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { name: 'Ranked match' });
+    online.set({ game: { ...fakeGame, snapshot: { ...fakeGame.snapshot, moves: ['e4'] } } });
+    await screen.findByRole('heading', { name: 'Classic online' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'zh-TW' } });
+    expect(screen.getByRole('heading', { name: '在線經典對弈' })).toBeTruthy();
+    expect(screen.getByText('e4')).toBeTruthy();
+  } finally {
+    localStorage.removeItem(localeStorageKey);
+    document.documentElement.removeAttribute('lang');
+  }
 });
