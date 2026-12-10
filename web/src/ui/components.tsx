@@ -102,9 +102,9 @@ export function Panel({ title, aside, children, className = '', ...rest }: {
  * Mark the safest action with data-autofocus to focus it on open.
  * tone: 'win' throws confetti, 'lose' and 'danger' tint the ribbon.
  */
-export function PixelDialog({ open, title, kicker, tone = 'info', children, actions, onClose, className = '' }: {
+export function PixelDialog({ open, title, kicker, tone = 'info', children, illustration, actions, onClose, className = '' }: {
   open: boolean; title: ReactNode; kicker?: ReactNode; tone?: 'info' | 'danger' | 'win' | 'lose';
-  children?: ReactNode; actions: ReactNode; onClose: () => void; className?: string;
+  children?: ReactNode; illustration?: ReactNode; actions: ReactNode; onClose: () => void; className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -131,6 +131,7 @@ export function PixelDialog({ open, title, kicker, tone = 'info', children, acti
           {kicker && <p className="wc-dialog-kicker">{kicker}</p>}
           <h2 id={`${id}-t`} className="wc-dialog-title">{title}</h2>
           {children && <div className="wc-dialog-text">{children}</div>}
+          {illustration && <div className="wc-dialog-illustration" aria-hidden="true">{illustration}</div>}
           <div className="wc-dialog-actions">{actions}</div>
         </div>
       )}
