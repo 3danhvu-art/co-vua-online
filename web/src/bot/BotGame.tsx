@@ -9,7 +9,7 @@ import { useAnalysis } from '../analysis/useAnalysis';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
-import { type Engine, type EngineMove, LEVELS, type Level, loadStockfish } from './engine';
+import { type Engine, LEVELS, type Level, loadStockfish } from './engine';
 import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 
 /** Máy trả lời quá nhanh thì khó theo dõi. */
@@ -36,7 +36,7 @@ export default function BotGame({ createEngine = loadStockfish, loadBook, random
 }
 
 function Setup({ random, onStart }: { random: () => number; onStart: (match: BotMatch) => void }) {
-  const [level, setLevel] = useState<Level>('easy');
+  const [level, setLevel] = useState<Level>('elo800');
   const [side, setSide] = useState<Color | 'random'>('w');
   const option = <T extends string>(value: T, current: T, label: string, set: (next: T) => void) => (
     <button
@@ -49,6 +49,8 @@ function Setup({ random, onStart }: { random: () => number; onStart: (match: Bot
       {label}{value === current && <span aria-hidden>✓</span>}
     </button>
   );
+  const currentLevel = LEVELS[level];
+
   return (
     <section className="wcc-setup" aria-labelledby="bot-setup-title">
       <Panel className="wcc-setup-options">
@@ -61,10 +63,13 @@ function Setup({ random, onStart }: { random: () => number; onStart: (match: Bot
           onStart({ level, you: side === 'random' ? (random() < 0.5 ? 'w' : 'b') : side, moves: [] });
         }}>
           <fieldset>
-            <legend>Mức độ</legend>
+            <legend>Mức độ (Elo)</legend>
             <div className="wcc-options">
-              {(Object.keys(LEVELS) as Level[]).map((key) => option(key, level, LEVELS[key].label, setLevel))}
+              {(Object.keys(LEVELS) as Level[]).map((key) =>
+                option(key, level, `${LEVELS[key].label} · ${LEVELS[key].elo}`, setLevel),
+              )}
             </div>
+            <p className="wc-hint">{currentLevel.label} ({currentLevel.elo} Elo): {currentLevel.tagline}</p>
           </fieldset>
           <fieldset>
             <legend>Màu quân</legend>
@@ -120,15 +125,11 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
     if (!botTurn) return;
     // Đi lại hoặc ván mới trong lúc máy nghĩ: bỏ câu trả lời cũ.
     let current = true;
-    const chess = replay(moves);
+    const uciMoves = replay(moves).history({ verbose: true }).map((m) => m.lan);
     const settings = LEVELS[level];
-    const think = async (): Promise<EngineMove> => {
-      if (random() < settings.randomness) {
-        const legal = chess.moves({ verbose: true });
-        return legal[Math.floor(random() * legal.length)] as EngineMove;
-      }
+    const think = async () => {
       engine.current ??= createEngine();
-      return engine.current.bestMove(replay(moves).history({ verbose: true }).map((m) => m.lan), settings);
+      return engine.current.bestMove(uciMoves, settings, undefined, random);
     };
     const pause = new Promise((done) => setTimeout(done, thinkMs));
     Promise.all([think(), pause]).then(
@@ -144,7 +145,6 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
       current = false;
       engine.current?.stop();
     };
-    // onChange/createEngine/random đổi mỗi lần vẽ lại; chỉ chạy lại khi ván đổi.
   }, [moves.join(' '), botTurn, level, attempt]);
 
   // Lùi về trước nước gần nhất của người chơi.
@@ -180,7 +180,7 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
       board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
       controls={
         <>
-          <p>Mức <strong>{LEVELS[level].label}</strong> · Bạn cầm {you === 'w' ? 'Trắng' : 'Đen'}</p>
+          <p>Mức <strong>{LEVELS[level].label} ({LEVELS[level].elo} Elo)</strong> · Bạn cầm {you === 'w' ? 'Trắng' : 'Đen'}</p>
           {failed && (
             <p className="notice" role="alert">
               Không tải được máy cờ. <button className="wc-btn" onClick={retry}>Thử lại</button>

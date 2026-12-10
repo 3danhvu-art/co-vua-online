@@ -19,38 +19,40 @@ const PIECES: ChessboardOptions['pieces'] = Object.fromEntries(
 
 type Props = {
   moves: readonly string[];
+  /** Thế cờ xuất phát dạng FEN; bỏ trống thì dùng thế cờ tiêu chuẩn. */
+  fen?: string;
   orientation: 'white' | 'black';
   /** false khi chưa đến lượt hoặc ván đã xong. */
   enabled: boolean;
   /** Chỉ được gọi với nước hợp lệ; next là danh sách nước đi sau đó. */
   onMove: (next: string[], from: string, to: string, promotion?: Promotion) => void;
-  /** Mũi tên gợi ý, dùng khi phân tích. */
+  /** Mũi tên gợi ý, dùng khi phân tích hoặc giải puzzle. */
   arrows?: { startSquare: string; endSquare: string; color: string }[];
   /** Dấu đánh giá trên ô đích của nước vừa đi. */
   lastMoveKind?: MoveKind;
 };
 
-export default function GameBoard({ moves, orientation, enabled, onMove, arrows, lastMoveKind }: Props) {
+export default function GameBoard({ moves, fen, orientation, enabled, onMove, arrows, lastMoveKind }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
 
-  // Bàn cờ đổi (đối thủ đi, ván mới, hết ván) thì bỏ lựa chọn dở dang.
+  // Bàn cờ đổi (đối thủ đi, ván mới, đổi bài tập, hết ván) thì bỏ lựa chọn dở dang.
   useEffect(() => {
     setSelected(null);
     setPending(null);
-  }, [moves.length, enabled]);
+  }, [moves.length, fen, enabled]);
 
-  const targets = (square: string) => (enabled ? targetsFrom(moves, square) : []);
+  const targets = (square: string) => (enabled ? targetsFrom(moves, square, fen) : []);
 
   /** Thử đi một nước; trả về true nếu nước đi được chấp nhận. */
   function attempt(from: string, to: string, promotion?: Promotion): boolean {
     setSelected(null);
     if (!enabled) return false;
-    if (!promotion && needsPromotion(moves, from, to)) {
+    if (!promotion && needsPromotion(moves, from, to, fen)) {
       setPending({ from, to });
       return false;
     }
-    const next = playMove(moves, from, to, promotion);
+    const next = playMove(moves, from, to, promotion, fen);
     if (next) onMove(next, from, to, promotion);
     return next !== null;
   }
@@ -66,7 +68,7 @@ export default function GameBoard({ moves, orientation, enabled, onMove, arrows,
     for (const square of targets(selected)) squareStyles[square] = TARGET;
   }
 
-  const chess = replay(moves);
+  const chess = replay(moves, fen);
   const lastMove = chess.history({ verbose: true }).at(-1);
 
   return (
@@ -79,7 +81,6 @@ export default function GameBoard({ moves, orientation, enabled, onMove, arrows,
           squareStyles,
           arrows: arrows ?? [],
           onSquareClick,
-          // Thay cách vẽ ô mặc định nên phải tự áp squareStyles.
           squareRenderer: ({ square, children }) => {
             const isLast = square === lastMove?.from || square === lastMove?.to;
             const isLight = (square.charCodeAt(0) + square.charCodeAt(1)) % 2 !== 0;
