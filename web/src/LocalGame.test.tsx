@@ -32,6 +32,28 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('LocalGame', () => {
+  it('hiện hiệu ứng Thiên tài trên bàn chung máy khi thanh đánh giá đang tắt', async () => {
+    localStorage.setItem('co-vua:van-chung-may', JSON.stringify(['e4', 'e5', 'Nf3', 'Nc6']));
+    render(<LocalGame
+      moveEffects
+      loadBook={async () => new Map()}
+      createEngine={() => ({
+        ...engine(),
+        analyse: async (moves) => {
+          const best = moves.length === 4 ? 'f3d4' : 'e5d4';
+          return { score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
+        },
+      })}
+    />);
+    drop('f3', 'd4');
+    const square = render(null);
+    await waitFor(() => {
+      square.rerender(<>{board.squareRenderer!({ square: 'd4', piece: null })}</>);
+      expect(square.container.querySelector('.wcc-brilliant-land')).toBeTruthy();
+    });
+    expect(screen.queryByRole('meter')).toBeNull();
+  });
+
   it('đi bằng cách bấm hai ô', () => {
     render(<LocalGame />);
     click('e2');

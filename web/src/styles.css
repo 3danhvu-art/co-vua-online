@@ -47,7 +47,7 @@ body {
 }
 
 
-main { max-width: 1120px; margin: 0 auto; padding: 12px 12px 32px; }
+main { max-width: 1120px; margin: 0 auto; padding: clamp(16px, 2vw, 24px) clamp(12px, 2vw, 24px) 44px; }
 main > * { animation: screen-in 240ms var(--step) both; }
 
 h1, h2, h3 { font-weight: 400; margin: 0; letter-spacing: 1px; }

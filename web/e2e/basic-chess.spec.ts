@@ -70,6 +70,8 @@ test.describe('Basic Chess End-to-End Suite', () => {
   test('5. /analysis: nạp FEN, nhận diện khai cuộc và chạy Stockfish MultiPV 3', async ({ page }) => {
     await page.goto('/analysis');
     const customFen = '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1';
+    await expect(page.getByLabel(/Nạp FEN hoặc PGN/i)).toBeHidden();
+    await page.getByRole('switch', { name: 'Nhập FEN/PGN' }).press('Space');
     await page.getByLabel(/Nạp FEN hoặc PGN/i).fill(customFen);
     await page.getByRole('button', { name: 'Nạp thế cờ' }).click();
 

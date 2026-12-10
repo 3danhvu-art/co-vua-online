@@ -359,6 +359,8 @@ export default function PuzzleGame({
 
   return (
     <ClassicMatch
+      alignBoard
+      controlsTitle="Luyện chiến thuật"
       title={
         mode === 'streak'
           ? 'Chuỗi bất bại (Puzzle Streak)'
@@ -405,7 +407,7 @@ export default function PuzzleGame({
                 aria-selected={mode === item}
                 aria-controls={`${tabsId}-panel`}
                 tabIndex={mode === item ? 0 : -1}
-                className={mode === item ? 'wc-btn primary' : 'wc-btn'}
+                className={mode === item ? 'wc-btn wc-choice primary' : 'wc-btn wc-choice'}
                 onClick={() => switchMode(item)}
               >
                 {tabLabels[item]}
@@ -434,7 +436,7 @@ export default function PuzzleGame({
               <div className="wcpz-filters">
                 <label className="wcpz-filter">
                   Chủ đề
-                  <select
+                  <select className="wc-select"
                     value={theme}
                     onChange={(e) => {
                       setTheme(e.target.value as PuzzleTheme | 'all');
@@ -450,7 +452,7 @@ export default function PuzzleGame({
 
                 <label className="wcpz-filter">
                   Độ khó
-                  <select
+                  <select className="wc-select"
                     value={tier}
                     onChange={(e) => {
                       setTier(e.target.value as DifficultyTier);

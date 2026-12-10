@@ -1,7 +1,8 @@
+.wce-heading { display: grid; justify-content: start; gap: 10px; margin-bottom: 22px; }
 .wce-layout {
   display: grid;
   grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: clamp(20px, 3vw, 36px);
   align-items: start;
 }
 
@@ -11,14 +12,15 @@
   }
 }
 
-.wce-layout > .board { justify-self: center; }
-.wce-panel { min-width: 0; }
+.wce-board { width: 100%; max-width: 560px; justify-self: center; }
+.wce-panel { display: grid; gap: 16px; min-width: 0; }
+.wce-active-tool { color: var(--text-2); }
+.wce-active-tool strong { color: var(--accent-text); }
 
 .wce-palette {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.35rem;
-  margin-bottom: 0.75rem;
 }
 
 .wce-tool {
@@ -40,20 +42,22 @@
   box-shadow: inset 0 -3px var(--accent);
 }
 
-.wce-tool-action { grid-column: span 3; }
+.wce-tool-action { grid-column: span 3; gap: 8px; font: 700 14px/1.2 var(--font-body); }
+.wce-tool-action svg { width: 16px; height: 16px; fill: currentColor; }
+.wce-erase { font-size: 20px; line-height: 1; }
 .wce-tool img {
   width: 32px;
   height: 32px;
   image-rendering: pixelated;
 }
 
-.wce-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  margin: 0.65rem 0;
+.wce-rules {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
+.wce-rules legend { margin-bottom: 6px; font-weight: 700; }
 
 .wce-castling {
   display: grid;
@@ -62,14 +66,19 @@
   margin: 0.5rem 0;
 }
 
-.wce-castling label, .wce-meta-row label {
+.wce-castling label {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   min-width: 40px;
   min-height: 40px;
+  padding-inline: 8px;
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
   font-size: 0.9rem;
 }
+.wce-castling label:has(:checked) { border-color: var(--accent-text); }
+.wce-castling input { accent-color: var(--accent); }
 
 .wce-fen-field { display: grid; gap: 6px; margin-top: 10px; }
 .wce-fen-field label { font-weight: 600; }

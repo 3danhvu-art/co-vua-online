@@ -402,7 +402,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
 /* ================= Settings ================= */
 
-export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean };
+export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean; moveEffects: boolean };
 
 export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo }: Chrome & {
   themeChoice: ThemeChoice;
@@ -449,6 +449,8 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
             ))}
           </fieldset>
           <Switch label="Rung màn khi ăn quân" checked={settings.shake} onChange={(v) => set('shake', v)} />
+          <Switch label="Hiệu ứng đánh giá nước đi" checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />
+          <p className="wc-hint">Áp dụng cho hiệu ứng mũi tên và tia sáng khi đi nước Thiên tài.</p>
         </Panel>
 
         <Panel title="Bàn cờ">

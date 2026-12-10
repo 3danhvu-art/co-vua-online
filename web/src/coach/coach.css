@@ -84,17 +84,6 @@
   font-size: 0.9rem;
 }
 
-.wccoach-mode-row select {
-  min-height: 40px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0.28rem 0.45rem;
-  border-radius: var(--radius);
-  border: 2px solid var(--edge);
-  background: var(--panel-2);
-  color: var(--text);
-}
-
 .wccoach-threat {
   display: flex;
   flex-direction: column;

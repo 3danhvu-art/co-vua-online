@@ -48,6 +48,7 @@ type Props = {
   thinkMs?: number;
   initialCoach?: CoachMode;
   initialFen?: string;
+  moveEffects?: boolean;
 };
 
 export default function BotGame({
@@ -57,6 +58,7 @@ export default function BotGame({
   thinkMs = MIN_THINK_MS,
   initialCoach,
   initialFen,
+  moveEffects = false,
 }: Props) {
   const checkedFen = initialFen ? sanitizeAndValidateFen(initialFen) : null;
   const customFen = checkedFen?.valid ? checkedFen.normalizedFen : undefined;
@@ -75,6 +77,7 @@ export default function BotGame({
       random={random}
       thinkMs={thinkMs}
       initialCoach={initialCoach}
+      moveEffects={moveEffects}
       onChange={(moves, clock) =>
         setMatch((prev) => (prev ? { ...prev, moves, ...(clock !== undefined ? { clock } : {}) } : prev))
       }
@@ -106,11 +109,12 @@ function Setup({
     <button
       type="button"
       key={value}
-      className={value === current ? 'wc-btn primary' : 'wc-btn'}
+      className={value === current ? 'wc-btn wc-choice primary' : 'wc-btn wc-choice'}
       aria-pressed={value === current}
+      aria-label={detail !== undefined ? `${label} · ${detail}` : undefined}
       onClick={() => set(value)}
     >
-      <span>{label}{detail !== undefined && <><span className="wc-sr"> · </span><small className="wcc-option-elo">{detail}</small></>}</span>
+      <span>{label}{detail !== undefined && <small className="wcc-option-elo">{detail}</small>}</span>
       {value === current && <span aria-hidden>✓</span>}
     </button>
   );
@@ -204,6 +208,7 @@ function Playing({
   random,
   thinkMs,
   initialCoach,
+  moveEffects,
   onChange,
   onClockSync,
   onNew,
@@ -232,8 +237,10 @@ function Playing({
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
   const [botBook, setBotBook] = useState<Book | null>(null);
-  const analysisEnabled = !fen && (showEval || coachMode !== 'off') && !reviewing;
-  const analysis = useAnalysis(moves, analysisEnabled, { createEngine, loadBook });
+  const analysisEnabled = (showEval || coachMode !== 'off') && !reviewing;
+  const analysis = useAnalysis(moves, analysisEnabled || (moveEffects && moves.length > 0 && !reviewing), {
+    createEngine, loadBook, fen, latestOnly: !analysisEnabled,
+  });
   const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !isOver && activeTurn !== null && activeTurn !== you;
   const clockActive = Boolean(displayClock) && !isOver && activeTurn !== null && moves.length > 0 && !reviewing && !failed;
@@ -358,7 +365,8 @@ function Playing({
   }, [moves.join(' '), botTurn, level, attempt, fen]);
 
   // Lùi về trước nước gần nhất của người chơi.
-  const mine = (index: number) => (index % 2 === 0) === (you === 'w');
+  const startsWith = fen?.split(' ')[1] === 'b' ? 'b' : 'w';
+  const mine = (index: number) => (index % 2 === 0) === (you === startsWith);
   let undoTo = moves.length - 1;
   while (undoTo >= 0 && !mine(undoTo)) undoTo--;
 
@@ -468,12 +476,19 @@ function Playing({
       opponent={renderPlayerBar(you === 'w' ? 'b' : 'w')}
       player={renderPlayerBar(you)}
       evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
-      board={<GameBoard moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn} onMove={handlePlayerMove} arrows={hintArrows} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
+      board={
+        <GameBoard
+          moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn}
+          onMove={handlePlayerMove} arrows={hintArrows}
+          lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined}
+          celebrateLastMove={moveEffects && lastWasPlayer && analysis.reviewed.at(-1)?.kind === 'brilliant'}
+        />
+      }
       belowBoard={
         <section className="wc-panel wccoach-under-board" aria-label="Tùy chọn huấn luyện">
           <label className="wccoach-mode-row">
             Huấn luyện viên
-            <select
+            <select className="wc-select"
               value={coachMode}
               onChange={(e) => {
                 const next = e.target.value as CoachMode;

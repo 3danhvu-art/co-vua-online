@@ -14,14 +14,15 @@ import { loadMoves, saveMoves } from './game/storage';
 import ClassicMatch from './ui/ClassicMatch';
 import { Icon } from './ui/components';
 
-type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book> };
+type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; moveEffects?: boolean };
 
-export default function LocalGame({ createEngine, loadBook }: Props) {
+export default function LocalGame({ createEngine, loadBook, moveEffects = false }: Props) {
   const [moves, setMoves] = useState(() => loadMoves(localStorage));
+  const [played, setPlayed] = useState(false);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [showEval, setShowEval] = useState(() => loadShowEval(localStorage));
   const [reviewing, setReviewing] = useState(false);
-  const analysis = useAnalysis(moves, showEval && !reviewing, { createEngine, loadBook });
+  const analysis = useAnalysis(moves, (showEval || (moveEffects && played)) && !reviewing, { createEngine, loadBook, latestOnly: !showEval });
 
   useEffect(() => saveMoves(localStorage, moves), [moves]);
 
@@ -32,6 +33,7 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
     if (moves.length && !status.over && !window.confirm('Bỏ ván đang chơi?')) return;
     playSfx('game-start');
     setMoves([]);
+    setPlayed(false);
   }
 
   if (reviewing) {
@@ -48,7 +50,16 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
       moves={moves}
       moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
       evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
-      board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over} onMove={setMoves} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
+      board={
+        <GameBoard
+          moves={moves}
+          orientation={orientation}
+          enabled={!status.over}
+          onMove={(next) => { setPlayed(true); setMoves(next); }}
+          lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined}
+          celebrateLastMove={moveEffects && played && analysis.reviewed.at(-1)?.kind === 'brilliant'}
+        />
+      }
       controls={
         <>
           <div className="wcc-actions">

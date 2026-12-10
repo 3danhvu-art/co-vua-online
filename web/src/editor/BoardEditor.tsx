@@ -105,14 +105,15 @@ export default function BoardEditor() {
 
   return (
     <section className="wce-page" aria-labelledby="editor-title">
-      <header className="wcc-heading">
+      <header className="wcc-heading wce-heading">
         <h1 id="editor-title">Xếp bàn cờ tự do</h1>
         <p className="wc-hint">Chọn quân trong bảng công cụ rồi bấm ô để đặt, hoặc kéo thả quân trực tiếp.</p>
       </header>
 
       <div className="wce-layout">
-        <div className="board">
-          <Chessboard
+        <div className="wcc-board wce-board">
+          <div className="board">
+            <Chessboard
             options={{
               position: currentFen,
               pieces: PIECES,
@@ -120,10 +121,14 @@ export default function BoardEditor() {
               onSquareClick,
               onPieceDrop,
             }}
-          />
+            />
+          </div>
         </div>
 
         <Panel title="Bảng công cụ xếp quân" className="wce-panel">
+          <p className="wce-active-tool" role="status">
+            Đang chọn <strong>{tool === 'move' ? 'Di chuyển quân' : tool === 'erase' ? 'Xóa quân' : PIECE_LABELS[tool]}</strong>
+          </p>
           <div className="wce-palette" role="toolbar" aria-label="Chọn quân cờ">
             <button
               type="button"
@@ -133,7 +138,7 @@ export default function BoardEditor() {
               onClick={() => setTool('move')}
               title="Di chuyển quân"
             >
-              ✋
+              <Icon name="hand" />Di chuyển
             </button>
             <button
               type="button"
@@ -143,7 +148,7 @@ export default function BoardEditor() {
               onClick={() => setTool('erase')}
               title="Xóa quân"
             >
-              🗑️
+              <span className="wce-erase" aria-hidden>×</span>Xóa quân
             </button>
             {PIECE_CODES.map((code) => (
               <button
@@ -176,16 +181,16 @@ export default function BoardEditor() {
             </button>
           </div>
 
-          <div className="wce-meta-row">
-            <strong>Lượt đi:</strong>
+          <fieldset className="wce-rules wc-seg">
+            <legend>Lượt đi</legend>
             <label>
               <input
                 type="radio"
                 name="editor-turn"
                 checked={turn === 'w'}
                 onChange={() => syncFromState(pieces, 'w', castling)}
-              />{' '}
-              Trắng
+              />
+              <span>Trắng</span>
             </label>
             <label>
               <input
@@ -193,13 +198,13 @@ export default function BoardEditor() {
                 name="editor-turn"
                 checked={turn === 'b'}
                 onChange={() => syncFromState(pieces, 'b', castling)}
-              />{' '}
-              Đen
+              />
+              <span>Đen</span>
             </label>
-          </div>
+          </fieldset>
 
-          <div>
-            <strong>Quyền nhập thành:</strong>
+          <fieldset className="wce-rules">
+            <legend>Quyền nhập thành</legend>
             <div className="wce-castling">
               {(
                 [
@@ -219,7 +224,7 @@ export default function BoardEditor() {
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           <div className="wce-fen-field">
             <label htmlFor="editor-fen-input">
