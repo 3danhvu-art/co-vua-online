@@ -204,7 +204,7 @@ describe('App routes (signed in)', () => {
 
   it('/login with state.from goes back there', async () => {
     openSignedIn({ pathname: '/login', state: { from: '/history' } });
-    expect(await screen.findByRole('heading', { name: 'Lịch sử' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Lịch sử đấu' })).toBeTruthy();
   });
 
   it('menu has no back link and Weird ranked is coming soon', async () => {
@@ -242,7 +242,7 @@ describe('App routes (signed in)', () => {
 
   it('a match found while on /history moves to /play', async () => {
     const online = openSignedIn('/history');
-    await screen.findByRole('heading', { name: 'Lịch sử' });
+    await screen.findByRole('heading', { name: 'Lịch sử đấu' });
     online.set({ game: fakeGame });
     expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
   });

@@ -3,11 +3,11 @@ import {
   type Color, type Loadout, loadoutErrors, type MoveInput, PRESETS, presetFor, RANGE_TEXT, replayWeird, statusText,
   weirdStatus,
 } from 'shared';
-import type { PieceCode } from '../ui/game-data';
+import { type PieceCode, pieceSrc } from '../ui/game-data';
 import type { LogEntry } from '../ui/match';
 import { WeirdSetup, WeirdTable } from '../ui/weird-play';
 import { describe } from './events';
-import WeirdBoard, { pieceSrc } from './WeirdBoard';
+import WeirdBoard from './WeirdBoard';
 
 type Saved = { white: string; black: string; moves: MoveInput[] };
 const KEY = 'co-vua:weird-chung-may';

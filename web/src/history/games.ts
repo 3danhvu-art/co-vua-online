@@ -21,6 +21,7 @@ export type PastGame = {
   id: string;
   you: Color;
   opponent: string;
+  opponentRating: number;
   moves: string[];
   result: Result;
   rating: number;
@@ -35,6 +36,7 @@ export function toPastGame(row: GameRow, userId: string): PastGame {
     id: row.id,
     you,
     opponent: (you === 'w' ? row.black : row.white)?.display_name ?? 'Người chơi đã xoá',
+    opponentRating: you === 'w' ? row.black_before : row.white_before,
     moves: row.moves,
     result: { winner: row.winner, reason: row.reason },
     rating: after,

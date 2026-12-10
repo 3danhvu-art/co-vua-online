@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Engine } from './bot/engine';
 import { clearAnalysisCache } from './analysis/useAnalysis';
@@ -18,6 +18,12 @@ const click = (square: string) => act(() => board.onSquareClick!({ square, piece
 const drop = (sourceSquare: string, targetSquare: string | null) =>
   act(() => void board.onPieceDrop!({ sourceSquare, targetSquare, piece: {} as never }));
 const text = () => screen.getByRole('status').textContent;
+
+beforeAll(() => {
+  // jsdom chưa có showModal/close cho <dialog>.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
+});
 
 beforeEach(() => {
   localStorage.clear();
@@ -42,7 +48,7 @@ describe('LocalGame', () => {
     render(<LocalGame />);
     const before = board.position;
     drop('b7', 'a8');
-    fireEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }));
     expect(board.position).toBe(before);
     expect(screen.queryByRole('dialog')).toBeNull();
   });

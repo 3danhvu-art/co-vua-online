@@ -3,7 +3,7 @@
  * Presentational: Dev's web/src/weird/WeirdLocal.tsx owns the state and the rules from shared/.
  */
 import { type ReactNode, useId } from 'react';
-import { Icon, Panel, PixelDialog } from './components';
+import { Icon, Panel } from './components';
 import { ABILITY, type AbilityCode, AbilityBadges, artIcon, type PieceCode, SIDE_NAME, type Side } from './game-data';
 import { type LogEntry, LogPanel, PiecePanel, type PieceInfo } from './match';
 import './weird-play.css';
@@ -277,31 +277,5 @@ export function WeirdTable({
         </details>
       </div>
     </div>
-  );
-}
-
-const PROMO: readonly ('q' | 'r' | 'b' | 'n')[] = ['q', 'r', 'b', 'n'];
-
-/** Promotion choice on the pixel dialog. Esc or the backdrop cancels. */
-export function PromotionDialog({ open, side, pieceSrc, onPick, onCancel }: {
-  open: boolean; side: Side; pieceSrc: (c: PieceCode) => string; onPick: (p: 'q' | 'r' | 'b' | 'n') => void; onCancel: () => void;
-}) {
-  return (
-    <PixelDialog
-      open={open}
-      kicker="Tốt về đích"
-      title="Phong cấp thành"
-      onClose={onCancel}
-      actions={<button className="wc-btn ghost" onClick={onCancel}>Huỷ</button>}
-    >
-      <div className="wcw-promo">
-        {PROMO.map((t, i) => (
-          <button key={t} className="wc-btn" onClick={() => onPick(t)} {...(i === 0 ? { 'data-autofocus': true } : {})}>
-            <img className="px" src={pieceSrc(`${side}${t}`)} alt="" width={80} height={80} />
-            {KIND[t]}
-          </button>
-        ))}
-      </div>
-    </PixelDialog>
   );
 }

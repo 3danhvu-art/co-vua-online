@@ -67,7 +67,6 @@ img, canvas { image-rendering: pixelated; }
 .notice,
 .player,
 .moves,
-.history li button,
 input:where(:not(.wc *)),
 button:not(.link):where(:not(.wc *)) {
   border: var(--u) solid var(--outline);
@@ -319,26 +318,6 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
 }
 .dialog p { width: 100%; text-align: center; font-size: var(--fs-l); margin-bottom: 4px; }
 
-/* ---------- History and replay ---------- */
-.history { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 8px; }
-.history ul { padding: 0; margin: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.history li button {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-  text-transform: none;
-  background: var(--panel);
-  color: var(--text);
-  box-shadow: inset var(--u) var(--u) 0 var(--bevel-hi);
-}
-.history li span { display: flex; flex-direction: column; }
-.history li span:last-child { text-align: right; }
-.history small { color: var(--text-dim); }
-.replay { justify-content: center; }
-.replay span { min-width: 7em; text-align: center; }
-
 /* ---------- Motion ---------- */
 @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade-in { from { opacity: 0; } }
@@ -353,4 +332,4 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
 }
 
 /* Pixel face for headings, buttons and numbers (after the button reset above) */
-h1, h2, h3, button, .status, .player strong, .moves, .replay span { font-family: var(--font-pixel); }
+h1, h2, h3, button, .status, .player strong, .moves { font-family: var(--font-pixel); }

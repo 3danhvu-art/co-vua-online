@@ -4,6 +4,7 @@ import { needsPromotion, playMove, type Promotion, replay, targetsFrom } from 's
 import { KINDS, type MoveKind } from './analysis/judge';
 import MoveIcon from './analysis/MoveIcon';
 import PromotionPicker from './PromotionPicker';
+import { type PieceCode, pieceSrc } from './ui/game-data';
 
 const SELECTED: CSSProperties = { backgroundColor: 'rgba(255, 213, 74, 0.65)' };
 const TARGET: CSSProperties = {
@@ -13,7 +14,7 @@ const TARGET: CSSProperties = {
 const PIECES: ChessboardOptions['pieces'] = Object.fromEntries(
   ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => [
     side + type.toUpperCase(),
-    () => <img className="wcc-piece" src={`${import.meta.env.BASE_URL}art/pieces/${side}${type}.png`} alt="" draggable={false} />,
+    () => <img className="wcc-piece" src={pieceSrc(`${side}${type}` as PieceCode)} alt="" draggable={false} />,
   ])),
 );
 
@@ -102,15 +103,15 @@ export default function GameBoard({ moves, fen, orientation, enabled, onMove, ar
             targetSquare !== null && attempt(sourceSquare, targetSquare),
         }}
       />
-      {pending && (
-        <PromotionPicker
-          onPick={(piece) => {
-            attempt(pending.from, pending.to, piece);
-            setPending(null);
-          }}
-          onCancel={() => setPending(null)}
-        />
-      )}
+      <PromotionPicker
+        side={chess.turn()}
+        to={pending?.to}
+        onPick={(piece) => {
+          if (pending) attempt(pending.from, pending.to, piece);
+          setPending(null);
+        }}
+        onCancel={() => setPending(null)}
+      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
 import GameBoard from './GameBoard';
 
@@ -13,6 +13,12 @@ vi.mock('react-chessboard', () => ({
 }));
 afterEach(cleanup);
 
+beforeAll(() => {
+  // jsdom chưa có showModal/close cho <dialog>.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
+});
+
 it('vẽ dấu đánh giá trên ô, giữ position: relative', () => {
   render(<GameBoard moves={['e4']} orientation="white" enabled={false} onMove={() => {}} lastMoveKind="blunder" />);
   const e4 = render(<>{board.squareRenderer!({ square: 'e4', children: null, piece: null })}</>);
@@ -20,4 +26,25 @@ it('vẽ dấu đánh giá trên ô, giữ position: relative', () => {
   expect((e4.container.firstChild as HTMLElement).style.position).toBe('relative');
   const e5 = render(<>{board.squareRenderer!({ square: 'e5', children: null, piece: null })}</>);
   expect(e5.container.querySelector('.move-mark')).toBeNull();
+});
+
+it('cho hủy phong cấp và chọn quân theo màu đang đi khi bàn cờ nhìn từ phía Trắng', () => {
+  const moves = ['a4', 'h5', 'a5', 'h4', 'a6', 'h3', 'axb7', 'hxg2', 'bxa8=N'];
+  const onMove = vi.fn();
+  render(<GameBoard moves={moves} orientation="white" enabled onMove={onMove} />);
+
+  const promote = () => act(() => {
+    board.onPieceDrop!({ sourceSquare: 'g2', targetSquare: 'h1', piece: { position: 'g2', pieceType: 'bP', isSparePiece: false } });
+  });
+  promote();
+  expect(screen.getByText(/tốt đen tới ô/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Hậu' }).querySelector('img')?.getAttribute('src')).toBe('/art/pieces/bq.png');
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Hậu' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Hủy' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(onMove).not.toHaveBeenCalled();
+
+  promote();
+  fireEvent.click(screen.getByRole('button', { name: 'Mã' }));
+  expect(onMove).toHaveBeenCalledWith([...moves, 'gxh1=N'], 'g2', 'h1', 'n');
 });

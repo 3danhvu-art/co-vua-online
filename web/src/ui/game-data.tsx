@@ -4,6 +4,7 @@ import './ability-badges.css';
 /** Display data for WeirdChess codes (docs/roles/README.md). Rules live in shared/, not here. */
 export type Side = 'w' | 'b';
 export type PieceCode = `${Side}${'p' | 'n' | 'b' | 'r' | 'q' | 'k'}`;
+export const pieceSrc = (code: PieceCode) => `${import.meta.env.BASE_URL}art/pieces/${code}.png`;
 export type AbilityCode = 'range' | 'block' | 'slow' | 'drag';
 export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
 export type WeatherCode = 'ice' | 'lava' | 'portal';

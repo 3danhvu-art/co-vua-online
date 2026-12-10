@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { type MoveInput, type Promotion, weirdNeedsPromotion, type WeirdState, weirdTargets } from 'shared';
+import PromotionPicker from '../PromotionPicker';
 import PixelBoard, { type MoveFx } from '../ui/board';
-import type { PieceCode } from '../ui/game-data';
-import { PromotionDialog, weirdBoardView } from '../ui/weird-play';
-
-export const pieceSrc = (code: PieceCode) => `${import.meta.env.BASE_URL}art/pieces/${code}.png`;
+import { pieceSrc } from '../ui/game-data';
+import { weirdBoardView } from '../ui/weird-play';
 
 type Props = {
   state: WeirdState;
@@ -70,10 +69,9 @@ export default function WeirdBoard({ state, orientation, enabled, lastMove = nul
         onMove={(from, to) => attempt(from, to)}
         label="Bàn cờ Weird"
       />
-      <PromotionDialog
-        open={pending !== null}
+      <PromotionPicker
         side={state.turn}
-        pieceSrc={pieceSrc}
+        to={pending?.to}
         onPick={(piece) => {
           if (pending) attempt(pending.from, pending.to, piece);
           setPending(null);

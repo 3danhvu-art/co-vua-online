@@ -82,5 +82,9 @@ const REASONS: Record<Exclude<EndReason, 'aborted'>, string> = {
 export function resultText(result: Result, you: Color): string {
   if (result.reason === 'aborted') return 'Ván bị huỷ, không tính điểm';
   const outcome = result.winner === null ? 'Hoà' : result.winner === you ? 'Bạn thắng' : 'Bạn thua';
-  return `${outcome}: ${REASONS[result.reason]}`;
+  return `${outcome}: ${endReasonText(result.reason)}`;
+}
+
+export function endReasonText(reason: EndReason): string {
+  return reason === 'aborted' ? 'không tính điểm' : REASONS[reason];
 }

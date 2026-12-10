@@ -156,10 +156,6 @@
 .wcw-help .wcw-legend { grid-template-columns: 1fr; }
 .wcw-help .wcw-legend li:first-child { grid-row: auto; }
 
-.wcw-promo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.wcw-promo .wc-btn { flex-direction: column; height: auto; padding: 8px; gap: 4px; }
-.wcw-promo img { width: 80px; height: 80px; }
-
 /* ---------- Tablet: board on top, panels below ---------- */
 @media (max-width: 1100px) {
   .wcw-table { grid-template-columns: minmax(0, 1fr); }
@@ -181,7 +177,6 @@
   .wcw-start .wc-btn { min-width: 0; width: 100%; }
   .wcw-side { padding-inline: 12px; }
   .wcw-range { grid-template-columns: minmax(0, 1fr); }
-  .wcw-promo img { width: 40px; height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

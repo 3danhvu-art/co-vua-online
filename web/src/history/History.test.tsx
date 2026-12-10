@@ -18,7 +18,7 @@ const row: GameRow = {
 
 describe('lịch sử', () => {
   it('tính theo phía người xem, kể cả khi đối thủ đã xoá', () => {
-    expect(toPastGame(row, 'me')).toMatchObject({ you: 'w', opponent: 'Người chơi đã xoá', delta: 16, rating: 1216 });
+    expect(toPastGame(row, 'me')).toMatchObject({ you: 'w', opponent: 'Người chơi đã xoá', opponentRating: 1200, delta: 16, rating: 1216 });
   });
   it('mở một ván và lùi từng nước', async () => {
     render(<History load={async () => [toPastGame(row, 'me')]} onBack={() => {}} />);
@@ -40,5 +40,22 @@ describe('lịch sử', () => {
     render(<History load={load} onBack={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
     expect(await screen.findByText('Bạn chưa có ván online nào.')).toBeTruthy();
+  });
+  it('hiển thị đúng bên cầm quân, điểm và số nước, lọc kết quả và giữ lựa chọn khi xem lại', async () => {
+    const loss: GameRow = {
+      ...row, id: 'g2', white_id: 'other', black_id: 'me', white: { display_name: 'Đối thủ' },
+      white_before: 1260, white_after: 1274, black_before: 1216, black_after: 1202,
+    };
+    render(<History load={async () => [toPastGame(loss, 'me'), toPastGame(row, 'me')]} onBack={() => {}} />);
+    const game = await screen.findByRole('button', { name: /Đối thủ.*1260 Elo.*Cầm đen.*3 nước.*Thua.*đầu hàng.*-14 Elo.*1216 → 1202/ });
+    expect(game.querySelector('.wch-board > span:first-child img')?.getAttribute('src')).toBe('/art/pieces/wr.png');
+    fireEvent.click(screen.getByRole('button', { name: 'Hòa' }));
+    expect(screen.getByRole('status').textContent).toBe('Không có ván nào khớp bộ lọc.');
+    fireEvent.click(screen.getByRole('button', { name: 'Thua' }));
+    expect(screen.queryByRole('button', { name: /Người chơi đã xoá/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Đối thủ/ }));
+    fireEvent.click(screen.getByRole('button', { name: '← Danh sách ván' }));
+    expect(screen.getByRole('button', { name: 'Thua' }).getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Đối thủ/ }));
   });
 });

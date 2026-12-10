@@ -14,10 +14,10 @@ import { serverUrl, supabase } from './lib/supabase';
 import LocalGame from './LocalGame';
 import { useOnline } from './online/useOnline';
 import PuzzleGame from './puzzles/PuzzleGame';
+import { pieceSrc } from './ui/game-data';
 import { Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
-import { pieceSrc } from './weird/WeirdBoard';
 
 const NO_SERVER = 'Chưa cấu hình máy chủ, chỉ chơi được chung máy và với máy.';
 
