@@ -16,6 +16,9 @@ export type GameSnapshot = {
   clock: Record<Color, number>;
   drawOffer: Color | null;
   result: Result | null;
+  /** Thông tin server-only cho recorder; không dùng để đổi Elo ở client. */
+  rated?: boolean;
+  integrityReason?: 'repeated_pair' | 'forfeit_streak' | null;
 };
 
 export type RatingChange = { before: number; after: number };
