@@ -44,7 +44,7 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
 }
 
 export function supabaseRecordGame(url: string, secretKey: string): RecordGame {
-  const client = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshSession: false } });
+  const client = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   return async (args) => {
     const { data, error } = await client.rpc('record_game', args).single();
     if (error) throw new Error(error.message);
