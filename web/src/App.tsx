@@ -22,14 +22,14 @@ import { useOnline } from './online/useOnline';
 import PuzzleGame from './puzzles/PuzzleGame';
 import { IconStyleContext } from './ui/GameIcon';
 import { pieceSrc } from './ui/game-data';
-import { Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
+import { GuestLobby, Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
 
 
-function BotRoute({ initialCoach, moveEffects }: { initialCoach?: 'off' | 'mistakes' | 'full'; moveEffects: boolean }) {
+function BotRoute({ initialCoach, moveEffects, guest = false }: { initialCoach?: 'off' | 'mistakes' | 'full'; moveEffects: boolean; guest?: boolean }) {
   const [params] = useSearchParams();
-  return <BotGame initialCoach={initialCoach} initialFen={params.get('fen') ?? undefined} moveEffects={moveEffects} />;
+  return <BotGame initialCoach={initialCoach} initialFen={params.get('fen') ?? undefined} moveEffects={moveEffects} guest={guest} />;
 }
 
 function AnalysisRoute() {
@@ -103,9 +103,14 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   /** signed = null khi chưa đăng nhập (hoặc chưa biết). */
   const routes = (signed: SignedInView | null) => {
     const back = signed ? '/menu' : '/';
-    const offline = (element: ReactNode) => route(<Shell {...chrome} back={back}>{element}</Shell>);
     const guarded = (element: (view: SignedInView) => ReactNode) =>
       signed ? route(signed.page(element(signed))) : <RequireAuth session={session}>{null}</RequireAuth>;
+    const accountPage = (element: ReactNode) => guarded(() => <Shell {...chrome} back="/menu">{element}</Shell>);
+    const classic = (element: ReactNode) => route(
+      <Shell {...chrome} back={signed ? '/menu' : '/guest'}>
+        {session === undefined ? <p className="wc-hint" role="status">{t('loading')}</p> : element}
+      </Shell>,
+    );
 
     return (
       <Routes location={location}>
@@ -126,6 +131,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
                   onSubmit={(data) => void onSubmit(data)}
                   error={client ? (error && t(error)) : t('serverUnavailable')}
                   notice={notice && t(notice)}
+                  accessHint={from === '/weird' ? t('guest.weirdAccountOnly') : undefined}
                   busy={busy}
                 />,
               )
@@ -153,14 +159,17 @@ export default function App({ client = supabase, online = useOnline }: Props) {
             </>,
           )}
         />
-        <Route path="/local" element={offline(<LocalGame moveEffects={settings.moveEffects} />)} />
-        <Route path="/weird" element={offline(<WeirdLocal />)} />
-        <Route path="/bot" element={offline(<BotRoute moveEffects={settings.moveEffects} />)} />
-        <Route path="/coach" element={offline(<BotRoute initialCoach="full" moveEffects={settings.moveEffects} />)} />
-        <Route path="/puzzles" element={offline(<PuzzleGame userId={userId} client={client} />)} />
-        <Route path="/courses" element={offline(<CoursePage userId={userId} client={client} />)} />
-        <Route path="/analysis" element={offline(<AnalysisRoute />)} />
-        <Route path="/editor" element={offline(<BoardEditor />)} />
+        <Route path="/guest" element={signed ? <Navigate to="/menu" replace /> : route(
+          <Shell {...chrome} back="/"><GuestLobby pieceSrc={pieceSrc} /></Shell>,
+        )} />
+        <Route path="/local" element={classic(<LocalGame moveEffects={settings.moveEffects} guest={!signed} />)} />
+        <Route path="/bot" element={classic(<BotRoute moveEffects={settings.moveEffects} guest={!signed} />)} />
+        <Route path="/weird" element={accountPage(<WeirdLocal />)} />
+        <Route path="/coach" element={accountPage(<BotRoute initialCoach="full" moveEffects={settings.moveEffects} />)} />
+        <Route path="/puzzles" element={accountPage(<PuzzleGame userId={userId} client={client} />)} />
+        <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />)} />
+        <Route path="/analysis" element={accountPage(<AnalysisRoute />)} />
+        <Route path="/editor" element={accountPage(<BoardEditor />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route

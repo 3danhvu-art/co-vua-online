@@ -1,6 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useState } from 'react';
+import { GUEST_ELO_LIMIT } from '../bot/engine';
 import IconStylePicker from './IconStylePicker';
 import type { IconStyle } from './GameIcon';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
@@ -64,7 +65,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             </p>
             <div className="wcp-cta">
               <Link className="wc-btn primary big" to="/login">{t('playOnline')}</Link>
-              <Link className="wc-btn big" to="/weird">{t('tryItWithoutAnAccount')}</Link>
+              <Link className="wc-btn big" to="/guest">{t('tryItWithoutAnAccount')}</Link>
             </div>
             <p className="wcp-small">{t('preferRegularChessClassicMode')}</p>
           </div>
@@ -185,6 +186,30 @@ function Mode({ href, piece, title, hot, children, pieceSrc }: Art & {
   );
 }
 
+export function GuestLobby({ pieceSrc }: Art) {
+  const { t } = useLocale();
+  return (
+    <section className="wcp-guest" aria-labelledby="guest-title">
+      <header>
+        <h1 id="guest-title">{t('guest.title')}</h1>
+        <p>{t('guest.temporaryMatch')}</p>
+      </header>
+      <div className="wcp-modes">
+        <Mode href="/bot" piece="bn" title={t('playTheComputer')} pieceSrc={pieceSrc}>
+          {t('guest.botLimit', GUEST_ELO_LIMIT)}
+        </Mode>
+        <Mode href="/local" piece="wk" title={t('playOnOneDevice')} pieceSrc={pieceSrc}>
+          {t('landingLocalDescription')}
+        </Mode>
+      </div>
+      <footer>
+        <p>{t('guest.weirdAccountOnly')}</p>
+        <Link className="wc-btn" to="/login" state={{ from: '/weird' }}>{t('signIn')}</Link>
+      </footer>
+    </section>
+  );
+}
+
 /** Hero: 6x6 corner of a game. A knight jumps at a pawn with Chặn, bounces off, the turn passes. */
 const SCENE: (PieceCode | null)[][] = [
   ['br', null, null, 'bq', 'bk', null],
@@ -244,11 +269,12 @@ function isValidEmail(email: string): boolean {
   return EMAIL_PATTERN.test(email) && !/\.con$/i.test(email);
 }
 
-export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice, busy }: Chrome & Art & {
+export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice, busy, accessHint }: Chrome & Art & {
   onSubmit: (data: AuthSubmit) => void;
   error?: string | null;
   notice?: string | null;
   busy?: boolean;
+  accessHint?: string;
 }) {
   const { t } = useLocale();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -284,6 +310,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
           {(['wk', 'bq', 'wn', 'bp'] as PieceCode[]).map((p) => <img key={p} className="px" src={pieceSrc(p)} alt="" />)}
         </div>
         <section className="wc-panel wcp-auth-card">
+          {accessHint && <p className="wc-hint">{accessHint}</p>}
           <div className="wcp-tabs" role="tablist" aria-label={t('account')}>
             <button role="tab" aria-selected={!signup} onClick={() => switchMode('signin')}>{t('signIn')}</button>
             <button role="tab" aria-selected={signup} onClick={() => switchMode('signup')}>{t('createAccount')}</button>
@@ -311,7 +338,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
               {busy ? t('submitting') : signup ? t('createAccount') : t('signIn')}
             </button>
           </form>
-          <p className="wcp-auth-alt">{t('justWantToTryIt')} <Link to="/local">{t('playOnOneDeviceWithout')}</Link></p>
+          <div className="wcp-auth-alt"><Link className="wc-btn" to="/guest">{t('guest.title')}</Link></div>
         </section>
       </main>
     </div>

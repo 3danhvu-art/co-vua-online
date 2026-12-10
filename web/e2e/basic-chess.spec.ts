@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { signInTestProfile } from './auth';
 
 test.describe('Basic Chess End-to-End Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -7,6 +8,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
       localStorage.clear();
       localStorage.setItem('wc-locale', 'vi');
     });
+    await signInTestProfile(page);
   });
 
   test('1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish', async ({ page }) => {

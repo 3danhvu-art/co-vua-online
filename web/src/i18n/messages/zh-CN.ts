@@ -3,6 +3,12 @@ import type { Messages } from './vi';
 
 export default {
   ...learning,
+  "guest.title": "以访客身份下棋",
+  "guest.temporaryMatch": "此标签页只保留一局棋。刷新后可继续，关闭标签页即清除对局。",
+  "guest.botLimit": "与电脑下经典国际象棋，最高 {0} Elo。",
+  "guest.weirdAccountOnly": "登录后即可玩 Weird 模式。",
+  "botLevel.elo1400.label": "俱乐部入门",
+  "botLevel.elo1400.tagline": "善于协调棋子，能发现短程战术。",
   "serverUnavailable": "服务器尚未配置。你可以在同一设备上对弈或与电脑对弈。",
   "signOutFailed": "退出登录失败，请重试。",
   "finishGameBeforeSignOut": "请先结束当前对局，再退出登录。",
@@ -267,7 +273,7 @@ export default {
   "classicRanked": "经典排位",
   "regularChessAgainstOpponentsOf": "标准国际象棋，对手水平与你相近。",
   "playOnOneDevice": "同设备对弈",
-  "landingLocalDescription": "双人共用一个屏幕，也可玩 Weird 模式。",
+  "landingLocalDescription": "两位玩家在同一设备上轮流走棋。",
   "practiceAgainstStockfishInClassic": "在经典模式中与 Stockfish 练习。",
   "landingThemesSection": "03 · 浅色还是深色？",
   "twoThemesOneSetOf": "两种主题，一套棋子。",

@@ -1,6 +1,12 @@
 import learning from './learning/vi';
 const messages = {
   ...learning,
+  "guest.title": "Chơi với tư cách khách",
+  "guest.temporaryMatch": "Chỉ giữ một ván trong tab này. Tải lại trang vẫn chơi tiếp được. Đóng tab sẽ mất ván.",
+  "guest.botLimit": "Cờ vua cổ điển với máy, tối đa {0} Elo.",
+  "guest.weirdAccountOnly": "Đăng nhập để chơi chế độ Weird.",
+  "botLevel.elo1400.label": "Câu lạc bộ cơ bản",
+  "botLevel.elo1400.tagline": "Biết phối hợp quân và khai thác các đòn chiến thuật ngắn.",
   "serverUnavailable": "Chưa cấu hình máy chủ, chỉ chơi được chung máy và với máy.",
   "signOutFailed": "Không đăng xuất được. Hãy thử lại.",
   "finishGameBeforeSignOut": "Đang có ván chưa xong, hãy kết thúc ván trước khi đăng xuất.",
@@ -265,7 +271,7 @@ const messages = {
   "classicRanked": "Xếp hạng Cổ điển",
   "regularChessAgainstOpponentsOf": "Cờ vua thường, ghép đối thủ cùng trình.",
   "playOnOneDevice": "Chơi chung máy",
-  "landingLocalDescription": "Hai người, một màn hình. Có cả Weird.",
+  "landingLocalDescription": "Hai người thay phiên đi quân trên cùng một thiết bị.",
   "practiceAgainstStockfishInClassic": "Luyện với Stockfish, chế độ Cổ điển.",
   "landingThemesSection": "03 · Sáng hay tối?",
   "twoThemesOneSetOf": "Hai giao diện, một bộ quân.",

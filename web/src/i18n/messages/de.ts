@@ -3,6 +3,12 @@ import type { Messages } from './vi';
 
 export default {
   ...learning,
+  "guest.title": "Als Gast spielen",
+  "guest.temporaryMatch": "In diesem Tab bleibt eine Partie erhalten. Beim Neuladen kannst du weiterspielen. Beim Schließen des Tabs geht die Partie verloren.",
+  "guest.botLimit": "Klassisches Schach gegen den Computer, bis {0} Elo.",
+  "guest.weirdAccountOnly": "Melde dich an, um den Weird-Modus zu spielen.",
+  "botLevel.elo1400.label": "Vereinseinstieg",
+  "botLevel.elo1400.tagline": "Koordiniert Figuren und erkennt kurze taktische Folgen.",
   "serverUnavailable": "Der Server ist noch nicht eingerichtet. Du kannst lokal oder gegen den Computer spielen.",
   "signOutFailed": "Die Abmeldung ist fehlgeschlagen. Versuche es erneut.",
   "finishGameBeforeSignOut": "Beende deine laufende Partie, bevor du dich abmeldest.",
@@ -267,7 +273,7 @@ export default {
   "classicRanked": "Klassisch mit Wertung",
   "regularChessAgainstOpponentsOf": "Normales Schach gegen ähnlich starke Gegner.",
   "playOnOneDevice": "Am selben Gerät spielen",
-  "landingLocalDescription": "Zwei Spieler an einem Bildschirm. Auch im Weird-Modus.",
+  "landingLocalDescription": "Zwei Personen ziehen abwechselnd am selben Gerät.",
   "practiceAgainstStockfishInClassic": "Übe im klassischen Modus gegen Stockfish.",
   "landingThemesSection": "03 · Hell oder dunkel?",
   "twoThemesOneSetOf": "Zwei Designs, ein Figurensatz.",

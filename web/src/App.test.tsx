@@ -59,10 +59,10 @@ describe('App routes (signed out)', () => {
     expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
   });
 
-  it('/weird renders without login', async () => {
-    open('/weird');
-    expect(await screen.findByRole('link', { name: /Về/ })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
+  it.each(['/weird', '/coach', '/puzzles', '/courses', '/analysis', '/editor'])('%s requires an account', async (path) => {
+    open(path);
+    expect(await screen.findByRole('tab', { name: 'Đăng nhập' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Chơi với tư cách khách' }).getAttribute('href')).toBe('/guest');
   });
 
   it('unknown path goes to landing', async () => {
@@ -88,13 +88,14 @@ describe('App routes (signed out)', () => {
   });
 
   it('offline routes work without Supabase', async () => {
-    open('/local', null);
-    expect(await screen.findByRole('link', { name: /Về/ })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
+    open('/guest', null);
+    expect(await screen.findByRole('heading', { name: 'Chơi với tư cách khách' })).toBeTruthy();
+    const links = [...screen.getByRole('region', { name: 'Chơi với tư cách khách' }).querySelectorAll('.wcp-mode')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/bot', '/local']);
     cleanup();
-    open('/weird', null);
-    expect(await screen.findByRole('link', { name: /Về/ })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
+    open('/bot', null);
+    expect(await screen.findByRole('button', { name: /· 1400$/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /· (1500|3600)$/ })).toBeNull();
   });
 
   it('clears a stale login error after leaving /login', async () => {
@@ -230,6 +231,17 @@ describe('App routes (signed in)', () => {
   it('/login with state.from goes back there', async () => {
     openSignedIn({ pathname: '/login', state: { from: '/history' } });
     expect(await screen.findByRole('heading', { name: 'Lịch sử đấu' })).toBeTruthy();
+  });
+
+  it('the Bot route waits for auth and keeps the full Elo selection for an account', async () => {
+    openSignedIn('/bot');
+    expect(screen.getByRole('status').textContent).toBe('Đang tải…');
+    expect(await screen.findByRole('button', { name: /· 3600$/ })).toBeTruthy();
+  });
+
+  it('an account can open Weird', async () => {
+    openSignedIn('/weird');
+    expect(await screen.findByRole('button', { name: 'Bắt đầu' })).toBeTruthy();
   });
 
   it('menu has no back link and Weird ranked is coming soon', async () => {

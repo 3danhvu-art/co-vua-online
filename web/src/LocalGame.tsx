@@ -12,22 +12,27 @@ import type { Engine } from './bot/engine';
 import { useMoveSfx } from './audio/chessSfx';
 import { playSfx } from './audio/soundManager';
 import GameBoard from './GameBoard';
-import { loadMoves, saveMoves } from './game/storage';
+import { guestLocalStore } from './game/guestStorage';
+import { clearMoves, loadMoves, saveMoves } from './game/storage';
 import ClassicMatch from './ui/ClassicMatch';
 import { Icon } from './ui/components';
 
-type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; moveEffects?: boolean };
+type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; moveEffects?: boolean; guest?: boolean };
 
-export default function LocalGame({ createEngine, loadBook, moveEffects = false }: Props) {
+export default function LocalGame({ createEngine, loadBook, moveEffects = false, guest = false }: Props) {
   const { t } = useLocale();
-  const [moves, setMoves] = useState(() => loadMoves(localStorage));
+  const [moves, setMoves] = useState(() => loadMoves(guest ? guestLocalStore : localStorage));
   const [played, setPlayed] = useState(false);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
-  const [showEval, setShowEval] = useState(() => loadShowEval(localStorage));
+  const [showEval, setShowEval] = useState(() => !guest && loadShowEval(localStorage));
   const [reviewing, setReviewing] = useState(false);
   const analysis = useAnalysis(moves, (showEval || (moveEffects && played)) && !reviewing, { createEngine, loadBook, latestOnly: !showEval });
 
-  useEffect(() => saveMoves(localStorage, moves), [moves]);
+  useEffect(() => {
+    if (!guest) saveMoves(localStorage, moves);
+    else if (moves.length) saveMoves(guestLocalStore, moves);
+    else clearMoves(guestLocalStore);
+  }, [guest, moves]);
 
   const status = getStatus(moves);
   useMoveSfx(moves);
@@ -77,7 +82,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false 
               checked={showEval}
               onChange={(e) => {
                 setShowEval(e.target.checked);
-                saveShowEval(localStorage, e.target.checked);
+                if (!guest) saveShowEval(localStorage, e.target.checked);
               }}
             />
             {t('showEvaluation')}

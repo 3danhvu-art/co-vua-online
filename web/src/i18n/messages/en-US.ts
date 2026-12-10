@@ -3,6 +3,12 @@ import type { Messages } from './vi';
 
 export default {
   ...learning,
+  "guest.title": "Play as a guest",
+  "guest.temporaryMatch": "This tab keeps one game. Reload to continue where you left off. Closing the tab ends the session.",
+  "guest.botLimit": "Classic chess against the computer, up to {0} Elo.",
+  "guest.weirdAccountOnly": "Sign in to play Weird mode.",
+  "botLevel.elo1400.label": "Club beginner",
+  "botLevel.elo1400.tagline": "Coordinates pieces and spots short tactics.",
   "serverUnavailable": "The server is not configured. You can play locally or against the computer.",
   "signOutFailed": "Could not sign out. Try again.",
   "finishGameBeforeSignOut": "Finish your current game before signing out.",
@@ -267,7 +273,7 @@ export default {
   "classicRanked": "Classic ranked",
   "regularChessAgainstOpponentsOf": "Regular chess against opponents of a similar skill level.",
   "playOnOneDevice": "Play on one device",
-  "landingLocalDescription": "Two players, one screen. Includes Weird mode.",
+  "landingLocalDescription": "Two players take turns on the same device.",
   "practiceAgainstStockfishInClassic": "Practice against Stockfish in Classic mode.",
   "landingThemesSection": "03 · Light or dark?",
   "twoThemesOneSetOf": "Two themes, one set of pieces.",

@@ -10,13 +10,14 @@ const movetimeOf = (go: string) => {
   return m ? Number(m[1]) : 0;
 };
 
-describe('12-tier Bot Elo calibration invariants', () => {
+describe('Bot Elo calibration invariants', () => {
   const orderedKeys: Level[] = [
     'elo400',
     'elo600',
     'elo800',
     'elo1000',
     'elo1200',
+    'elo1400',
     'elo1500',
     'elo1800',
     'elo2200',
@@ -26,7 +27,7 @@ describe('12-tier Bot Elo calibration invariants', () => {
     'elo3600',
   ];
 
-  it('có đủ 12 mức Elo từ 400 đến 3600 với chỉ số Elo tăng dần nghiêm ngặt', () => {
+  it('có đủ các mức Elo từ 400 đến 3600 với chỉ số Elo tăng dần nghiêm ngặt', () => {
     expect(Object.keys(LEVELS)).toEqual(orderedKeys);
     for (let i = 1; i < orderedKeys.length; i++) {
       const prev = LEVELS[orderedKeys[i - 1]];
@@ -34,13 +35,13 @@ describe('12-tier Bot Elo calibration invariants', () => {
       expect(curr.elo).toBeGreaterThan(prev.elo);
       expect(curr.skill).toBeGreaterThanOrEqual(prev.skill);
     }
-    for (let i = 1; i <= 7; i++) {
+    for (let i = 1; i <= orderedKeys.indexOf('elo2200'); i++) {
       expect(LEVELS[orderedKeys[i]].skill).toBeGreaterThan(LEVELS[orderedKeys[i - 1]].skill);
     }
   });
 
-  it('phân tách đúng chiến lược MultiPV, UCI_LimitStrength và Engine toàn lực cho 12 mức', () => {
-    for (const key of ['elo400', 'elo600', 'elo800', 'elo1000', 'elo1200'] as Level[]) {
+  it('phân tách đúng chiến lược MultiPV, UCI_LimitStrength và Engine toàn lực', () => {
+    for (const key of ['elo400', 'elo600', 'elo800', 'elo1000', 'elo1200', 'elo1400'] as const) {
       const cfg = LEVELS[key];
       expect(cfg.limitStrength).toBe(false);
       expect(cfg.multipv).toBeGreaterThanOrEqual(2);

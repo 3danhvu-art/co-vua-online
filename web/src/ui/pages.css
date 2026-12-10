@@ -148,6 +148,24 @@
 .wcp-mode:hover img { animation: wcp-bob 0.6s steps(2, jump-none) infinite; }
 .wcp-mode:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--shadow); }
 
+.wcp-guest {
+  display: grid;
+  gap: clamp(20px, 4vw, 36px);
+  max-width: 780px;
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 72px) 16px 40px;
+}
+.wcp-guest header { display: grid; gap: 12px; }
+.wcp-guest h1 { font-size: clamp(30px, 5vw, 52px); color: var(--accent-text); overflow-wrap: anywhere; }
+.wcp-guest p { color: var(--text-2); }
+.wcp-guest .wcp-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wcp-guest footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.wcp-guest footer .wc-btn, .wcp-auth-alt .wc-btn { min-height: 44px; }
+
+@media (max-width: 559px) {
+  .wcp-guest .wcp-modes { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Theme band */
 .wcp-band { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; padding: 40px; background: #17120f; color: #e8dcc4; border: 3px solid var(--edge); box-shadow: 8px 8px 0 var(--accent-deco); }
 .wcp-band > div:first-child { flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px; }

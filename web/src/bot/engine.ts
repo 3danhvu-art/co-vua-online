@@ -7,6 +7,7 @@ export type Level =
   | 'elo800'
   | 'elo1000'
   | 'elo1200'
+  | 'elo1400'
   | 'elo1500'
   | 'elo1800'
   | 'elo2200'
@@ -33,6 +34,8 @@ export type LevelSettings = {
   /** Độ trễ tối thiểu khi hiển thị nước máy đi (ms). */
   thinkMs?: number;
 };
+
+export const GUEST_ELO_LIMIT = 1400;
 
 export const LEVELS: Record<Level, LevelSettings> = {
   elo400: {
@@ -89,6 +92,17 @@ export const LEVELS: Record<Level, LevelSettings> = {
     multipv: 2,
     maxCpLoss: 65,
     pvWeights: [0.82, 0.18],
+  },
+  elo1400: {
+    label: 'botLevel.elo1400.label',
+    elo: GUEST_ELO_LIMIT,
+    tagline: 'botLevel.elo1400.tagline',
+    skill: 10,
+    limitStrength: false,
+    go: 'go depth 7',
+    multipv: 2,
+    maxCpLoss: 35,
+    pvWeights: [0.9, 0.1],
   },
   elo1500: {
     label: "botLevel.elo1500.label",

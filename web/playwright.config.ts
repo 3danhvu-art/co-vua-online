@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { authOrigin } from './e2e/auth';
 
 export default defineConfig({
   testDir: './e2e',
@@ -8,10 +9,13 @@ export default defineConfig({
   retries: 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://localhost:5187',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     viewport: { width: 1280, height: 800 },
+    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
+      : undefined,
   },
   projects: [
     {
@@ -20,9 +24,14 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
+    command: 'npm run dev -- --port 5187 --strictPort',
+    url: 'http://localhost:5187',
+    env: {
+      VITE_SUPABASE_URL: authOrigin,
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'e2e-publishable-key',
+      VITE_SERVER_URL: 'http://localhost:5187',
+    },
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });

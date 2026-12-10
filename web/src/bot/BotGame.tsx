@@ -25,11 +25,12 @@ import { sanitizeAndValidateFen } from '../editor/validateFen';
 import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
 import GameBoard from '../GameBoard';
+import { guestBotStore } from '../game/guestStorage';
 import ClassicMatch from '../ui/ClassicMatch';
 import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { Icon, Panel } from '../ui/components';
 import { pickBookMove } from './bookMove';
-import { type Engine, LEVELS, type Level, loadStockfish } from './engine';
+import { type Engine, GUEST_ELO_LIMIT, LEVELS, type Level, loadStockfish } from './engine';
 import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 import {
   capBotGoCommand,
@@ -52,6 +53,7 @@ type Props = {
   initialCoach?: CoachMode;
   initialFen?: string;
   moveEffects?: boolean;
+  guest?: boolean;
 };
 
 export default function BotGame({
@@ -62,18 +64,21 @@ export default function BotGame({
   initialCoach,
   initialFen,
   moveEffects = false,
+  guest = false,
 }: Props) {
-  const checkedFen = initialFen ? sanitizeAndValidateFen(initialFen) : null;
+  const checkedFen = !guest && initialFen ? sanitizeAndValidateFen(initialFen) : null;
   const customFen = checkedFen?.valid ? checkedFen.normalizedFen : undefined;
+  const [match, setMatch] = useState<BotMatch | null>(() => {
+    if (customFen) return null;
+    const saved = loadBotMatch(guest ? guestBotStore : localStorage);
+    if (guest && saved && (saved.fen || LEVELS[saved.level].elo > GUEST_ELO_LIMIT)) return null;
+    return saved;
+  });
+  useEffect(() => saveBotMatch(guest ? guestBotStore : localStorage, match), [guest, match]);
 
-  const [match, setMatch] = useState<BotMatch | null>(() =>
-    customFen ? null : loadBotMatch(localStorage),
-  );
-  useEffect(() => saveBotMatch(localStorage, match), [match]);
+  const coachSession = !guest && initialCoach !== undefined && initialCoach !== 'off';
 
-  const coachSession = initialCoach !== undefined && initialCoach !== 'off';
-
-  if (!match) return <Setup random={random} initialFen={customFen} coachSession={coachSession} onStart={setMatch} />;
+  if (!match) return <Setup random={random} initialFen={customFen} coachSession={coachSession} guest={guest} onStart={setMatch} />;
   return (
     <Playing
       match={match}
@@ -83,6 +88,7 @@ export default function BotGame({
       thinkMs={thinkMs}
       initialCoach={initialCoach}
       coachSession={coachSession}
+      guest={guest}
       moveEffects={moveEffects}
       onChange={(moves, clock) =>
         setMatch((prev) => (prev ? { ...prev, moves, ...(clock !== undefined ? { clock } : {}) } : prev))
@@ -99,15 +105,22 @@ const ELO_GROUPS: readonly { title: 'botGame.beginnerGroup' | 'botGame.clubGroup
   { title: 'botGame.engineGroup', keys: ['elo2500', 'elo2800', 'elo3200', 'elo3600'] },
 ];
 
+const GUEST_ELO_GROUPS = [
+  ELO_GROUPS[0],
+  { title: 'botGame.clubGroup', keys: ['elo1200', 'elo1400'] },
+] as const;
+
 function Setup({
   random,
   initialFen,
   coachSession,
+  guest,
   onStart,
 }: {
   random: () => number;
   initialFen?: string;
   coachSession: boolean;
+  guest: boolean;
   onStart: (match: BotMatch) => void;
 }) {
   const { t } = useLocale();
@@ -153,7 +166,7 @@ function Setup({
             <fieldset>
               <legend>{t('difficultyElo')}</legend>
               <div className="wcc-elo-groups">
-                {ELO_GROUPS.map((group) => (
+                {(guest ? GUEST_ELO_GROUPS : ELO_GROUPS).map((group) => (
                   <div className="wcc-elo-group" key={group.title}>
                     <span className="wcc-elo-group-title">{t(group.title)}</span>
                     <div className="wcc-options wcc-options-elo">
@@ -222,6 +235,7 @@ function Playing({
   thinkMs,
   initialCoach,
   coachSession,
+  guest,
   moveEffects,
   onChange,
   onClockSync,
@@ -247,8 +261,8 @@ function Playing({
   const timeoutOutcome = timedOutSide ? resolveTimeout(replay(moves, fen), timedOutSide) : null;
   const isOver = status.over || timeoutOutcome !== null;
   const activeTurn: Color | null = status.over ? null : status.turn;
-  const [showEval, setShowEval] = useState(() => loadShowEval(localStorage));
-  const [coachMode, setCoachMode] = useState<CoachMode>(() => initialCoach ?? loadCoachMode(localStorage));
+  const [showEval, setShowEval] = useState(() => !guest && loadShowEval(localStorage));
+  const [coachMode, setCoachMode] = useState<CoachMode>(() => guest ? 'off' : (initialCoach ?? loadCoachMode(localStorage)));
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
   const [botBook, setBotBook] = useState<Book | null>(null);
@@ -504,7 +518,7 @@ function Playing({
         />
       }
       defaultTab={coachSession ? 'coach' : 'controls'}
-      extraTabs={[{
+      extraTabs={guest ? undefined : [{
         id: 'coach',
         label: t('coach'),
         shortLabel: t('coachTab'),
@@ -582,7 +596,7 @@ function Playing({
           <label className="wcc-eval">
             <input type="checkbox" checked={showEval} onChange={(e) => {
               setShowEval(e.target.checked);
-              saveShowEval(localStorage, e.target.checked);
+              if (!guest) saveShowEval(localStorage, e.target.checked);
             }} />
             {t('showEvaluation')}
           </label>
