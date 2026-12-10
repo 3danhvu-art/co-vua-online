@@ -12,6 +12,7 @@ import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
 import LocalGame from './LocalGame';
 import { useOnline } from './online/useOnline';
+import PuzzleGame from './puzzles/PuzzleGame';
 import { Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
@@ -121,6 +122,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/local" element={offline(<LocalGame />)} />
         <Route path="/weird" element={offline(<WeirdLocal />)} />
         <Route path="/bot" element={offline(<BotGame />)} />
+        <Route path="/puzzles" element={offline(<PuzzleGame />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route

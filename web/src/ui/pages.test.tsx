@@ -70,6 +70,7 @@ describe('Menu', () => {
     expect(href('Sảnh xếp hạng')).toBe('/menu');
     expect(href('Cờ thường chung máy')).toBe('/local');
     expect(href('Chơi với máy')).toBe('/bot');
+    expect(href('Bài tập (Puzzle)')).toBe('/puzzles');
     expect(href('Lịch sử')).toBe('/history');
     expect(href('Cài đặt')).toBe('/settings');
     const weird = within(screen.getByRole('region', { name: 'Kỹ năng Weird' }));

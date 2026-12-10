@@ -1,0 +1,65 @@
+.wcpz-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wcpz-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--edge, rgba(128, 128, 128, 0.25));
+}
+
+.wcpz-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.wcpz-filter select {
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius, 4px);
+  border: 2px solid var(--edge, rgba(128, 128, 128, 0.35));
+  background: var(--panel-2, transparent);
+  color: var(--text, inherit);
+}
+
+.wcpz-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.wcpz-hint-box,
+.wcpz-feedback {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.wcpz-hint-box {
+  background: rgba(242, 193, 78, 0.14);
+  border-left: 3px solid #f2c14e;
+}
+
+.wcpz-feedback.solved {
+  background: rgba(76, 159, 80, 0.18);
+  border-left: 3px solid #4c9f50;
+}
+
+.wcpz-feedback.wrong {
+  background: rgba(224, 82, 26, 0.18);
+  border-left: 3px solid #e0521a;
+}
+
+.wcpz-feedback.playing {
+  background: rgba(169, 218, 242, 0.14);
+  border-left: 3px solid #6fb4d8;
+}
