@@ -15,6 +15,7 @@ import GameBoard from './GameBoard';
 import { guestLocalStore } from './game/guestStorage';
 import { clearMoves, loadMoves, saveMoves } from './game/storage';
 import ClassicMatch from './ui/ClassicMatch';
+import GuestResultDialog from './ui/GuestResultDialog';
 import { Icon } from './ui/components';
 
 type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; moveEffects?: boolean; guest?: boolean };
@@ -24,9 +25,11 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
   const [moves, setMoves] = useState(() => loadMoves(guest ? guestLocalStore : localStorage));
   const [played, setPlayed] = useState(false);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
-  const [showEval, setShowEval] = useState(() => !guest && loadShowEval(localStorage));
+  const [evalPreference, setShowEval] = useState(() => !guest && loadShowEval(localStorage));
   const [reviewing, setReviewing] = useState(false);
-  const analysis = useAnalysis(moves, (showEval || (moveEffects && played)) && !reviewing, { createEngine, loadBook, latestOnly: !showEval });
+  const showEval = !guest && evalPreference;
+  const showMoveEffects = !guest && moveEffects;
+  const analysis = useAnalysis(moves, (showEval || (showMoveEffects && played)) && !reviewing, { createEngine, loadBook, latestOnly: !showEval });
 
   useEffect(() => {
     if (!guest) saveMoves(localStorage, moves);
@@ -35,6 +38,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
   }, [guest, moves]);
 
   const status = getStatus(moves);
+  const statusLabel = chessStatus(status, t);
   useMoveSfx(moves);
 
   function newGame() {
@@ -44,20 +48,22 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
     setPlayed(false);
   }
 
-  if (reviewing) {
+  if (!guest && reviewing) {
     return (
       <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
     );
   }
 
-  return (
+  const matchView = (
     <ClassicMatch
       title={t('localClassicChess')}
-      status={chessStatus(status, t)}
+      status={statusLabel}
       tone={status.over ? 'over' : status.check ? 'check' : undefined}
       moves={moves}
       moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
-      evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
+      evaluation={guest ? undefined : showEval ? (
+        <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} />
+      ) : null}
       board={
         <GameBoard
           moves={moves}
@@ -65,7 +71,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
           enabled={!status.over}
           onMove={(next) => { setPlayed(true); setMoves(next); }}
           lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined}
-          celebrateLastMove={moveEffects && played && analysis.reviewed.at(-1)?.kind === 'brilliant'}
+          celebrateLastMove={showMoveEffects && played && analysis.reviewed.at(-1)?.kind === 'brilliant'}
         />
       }
       controls={
@@ -76,26 +82,35 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
             </button>
             <button className="wc-btn" data-sfx={!moves.length || status.over ? 'game-start' : undefined} onClick={newGame}><Icon name="plus" />{t('newGame')}</button>
           </div>
-          <label className="wcc-eval">
-            <input
-              type="checkbox"
-              checked={showEval}
-              onChange={(e) => {
-                setShowEval(e.target.checked);
-                if (!guest) saveShowEval(localStorage, e.target.checked);
-              }}
-            />
-            {t('showEvaluation')}
-          </label>
+          {!guest && (
+            <label className="wcc-eval">
+              <input
+                type="checkbox"
+                checked={showEval}
+                onChange={(e) => {
+                  setShowEval(e.target.checked);
+                  saveShowEval(localStorage, e.target.checked);
+                }}
+              />
+              {t('showEvaluation')}
+            </label>
+          )}
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
           {showEval && moves.length > 0 && (
             <div className="wcc-eval-feedback">
               <MoveCard san={moves.at(-1)} reviewed={analysis.reviewed.at(-1)} failed={analysis.failed} />
             </div>
           )}
-          {status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
+          {!guest && status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
         </>
       }
     />
+  );
+
+  return (
+    <>
+      {matchView}
+      {guest && status.over && <GuestResultDialog mode="local" result={statusLabel} />}
+    </>
   );
 }

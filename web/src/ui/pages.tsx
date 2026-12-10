@@ -269,15 +269,16 @@ function isValidEmail(email: string): boolean {
   return EMAIL_PATTERN.test(email) && !/\.con$/i.test(email);
 }
 
-export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice, busy, accessHint }: Chrome & Art & {
+export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice, busy, accessHint, initialMode = 'signin' }: Chrome & Art & {
   onSubmit: (data: AuthSubmit) => void;
   error?: string | null;
   notice?: string | null;
   busy?: boolean;
   accessHint?: string;
+  initialMode?: AuthSubmit['mode'];
 }) {
   const { t } = useLocale();
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -506,8 +507,12 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
             ))}
           </fieldset>
           <Switch label={t('shakeScreenOnCapture')} checked={settings.shake} onChange={(v) => set('shake', v)} />
-          <Switch label={t('moveEffects')} checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />
-          <p className="wc-hint">{t('moveEffectsHint')}</p>
+          {name !== undefined && (
+            <>
+              <Switch label={t('moveEffects')} checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />
+              <p className="wc-hint">{t('moveEffectsHint')}</p>
+            </>
+          )}
         </Panel>
 
         <Panel title={t('chessboard')}>

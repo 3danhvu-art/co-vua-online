@@ -89,6 +89,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
 
   const chrome = { theme, onToggleTheme: toggle };
   const from = (location.state as { from?: string } | null)?.from ?? '/menu';
+  const authMode = new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'signin';
   const route = (element: ReactNode) => (
     <div className="wc-route" key={location.pathname}>{element}</div>
   );
@@ -126,8 +127,10 @@ export default function App({ client = supabase, online = useOnline }: Props) {
             ) : (
               route(
                 <Login
+                  key={authMode}
                   {...chrome}
                   pieceSrc={pieceSrc}
+                  initialMode={authMode}
                   onSubmit={(data) => void onSubmit(data)}
                   error={client ? (error && t(error)) : t('serverUnavailable')}
                   notice={notice && t(notice)}

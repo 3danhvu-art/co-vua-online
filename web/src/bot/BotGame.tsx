@@ -27,6 +27,7 @@ import { playSfx } from '../audio/soundManager';
 import GameBoard from '../GameBoard';
 import { guestBotStore } from '../game/guestStorage';
 import ClassicMatch from '../ui/ClassicMatch';
+import GuestResultDialog from '../ui/GuestResultDialog';
 import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { Icon, Panel } from '../ui/components';
 import { pickBookMove } from './bookMove';
@@ -261,13 +262,15 @@ function Playing({
   const timeoutOutcome = timedOutSide ? resolveTimeout(replay(moves, fen), timedOutSide) : null;
   const isOver = status.over || timeoutOutcome !== null;
   const activeTurn: Color | null = status.over ? null : status.turn;
-  const [showEval, setShowEval] = useState(() => !guest && loadShowEval(localStorage));
+  const [evalPreference, setShowEval] = useState(() => !guest && loadShowEval(localStorage));
   const [coachMode, setCoachMode] = useState<CoachMode>(() => guest ? 'off' : (initialCoach ?? loadCoachMode(localStorage)));
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
   const [botBook, setBotBook] = useState<Book | null>(null);
-  const analysisEnabled = (showEval || coachMode !== 'off') && !reviewing;
-  const analysis = useAnalysis(moves, analysisEnabled || (moveEffects && moves.length > 0 && !reviewing), {
+  const showEval = !guest && evalPreference;
+  const showMoveEffects = !guest && moveEffects;
+  const analysisEnabled = !guest && (showEval || coachMode !== 'off') && !reviewing;
+  const analysis = useAnalysis(moves, analysisEnabled || (showMoveEffects && moves.length > 0 && !reviewing), {
     createEngine, loadBook, fen, latestOnly: !analysisEnabled,
   });
   const orientation = you === 'w' ? 'white' : 'black';
@@ -399,7 +402,7 @@ function Playing({
   let undoTo = moves.length - 1;
   while (undoTo >= 0 && !mine(undoTo)) undoTo--;
 
-  if (reviewing) {
+  if (!guest && reviewing) {
     return (
       <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
     );
@@ -499,7 +502,7 @@ function Playing({
     );
   };
 
-  return (
+  const matchView = (
     <ClassicMatch
       title={t(coachSession ? 'playWithCoach' : 'playTheComputer')}
       status={turnLabel}
@@ -508,13 +511,15 @@ function Playing({
       moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
       opponent={renderPlayerBar(you === 'w' ? 'b' : 'w')}
       player={renderPlayerBar(you)}
-      evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
+      evaluation={guest ? undefined : showEval ? (
+        <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} />
+      ) : null}
       board={
         <GameBoard
           moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn}
           onMove={handlePlayerMove} arrows={hintArrows}
           lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined}
-          celebrateLastMove={moveEffects && lastWasPlayer && analysis.reviewed.at(-1)?.kind === 'brilliant'}
+          celebrateLastMove={showMoveEffects && lastWasPlayer && analysis.reviewed.at(-1)?.kind === 'brilliant'}
         />
       }
       defaultTab={coachSession ? 'coach' : 'controls'}
@@ -593,13 +598,15 @@ function Playing({
               <Icon name="plus" />{t('newGame')}
             </button>
           </div>
-          <label className="wcc-eval">
-            <input type="checkbox" checked={showEval} onChange={(e) => {
-              setShowEval(e.target.checked);
-              if (!guest) saveShowEval(localStorage, e.target.checked);
-            }} />
-            {t('showEvaluation')}
-          </label>
+          {!guest && (
+            <label className="wcc-eval">
+              <input type="checkbox" checked={showEval} onChange={(e) => {
+                setShowEval(e.target.checked);
+                saveShowEval(localStorage, e.target.checked);
+              }} />
+              {t('showEvaluation')}
+            </label>
+          )}
           {analysisEnabled && analysis.failed && <EngineError onRetry={analysis.retry} />}
           {showEval && feedbackIndex >= 0 && (
             <div className="wcc-eval-feedback">
@@ -611,7 +618,7 @@ function Playing({
               />
             </div>
           )}
-          {isOver && !fen && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
+          {!guest && isOver && !fen && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
           <p className="credit">
             {t('chessEngine')} <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}
             <a href={`${import.meta.env.BASE_URL}stockfish/Copying.txt`} target="_blank" rel="noreferrer">GPLv3</a>
@@ -619,5 +626,12 @@ function Playing({
         </>
       }
     />
+  );
+
+  return (
+    <>
+      {matchView}
+      {guest && isOver && <GuestResultDialog mode="bot" result={turnLabel} />}
+    </>
   );
 }
