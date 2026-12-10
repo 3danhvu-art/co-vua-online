@@ -3,6 +3,7 @@ import type { Color, GameSnapshot, PlayerInfo, RatingChanges, ServerEvents } fro
 import { EloGuard } from './eloGuard';
 import { Match } from './match';
 import { Matchmaker } from './matchmaker';
+import { audit, WindowCounter } from './security';
 
 export type Connection = {
   send<E extends keyof ServerEvents>(event: E, ...args: Parameters<ServerEvents[E]>): void;
@@ -12,16 +13,14 @@ export type Connection = {
 export type LobbyOptions = {
   now: () => number;
   random: () => number;
-  /** Lưu ván; trả điểm mới nếu ván có tính điểm. */
   onFinished: (game: GameSnapshot) => void | Promise<RatingChanges | null | void>;
 };
 
-/** Ai đang kết nối, ai đang chờ, ai đang chơi ván nào. */
 export class Lobby {
   private readonly queue = new Matchmaker();
   private readonly eloGuard = new EloGuard();
+  private readonly replacements = new WindowCounter();
   private readonly online = new Map<string, { player: PlayerInfo; connection: Connection }>();
-  /** userId → ván đang chơi (hai người cùng trỏ tới một ván). */
   private readonly playing = new Map<string, Match>();
 
   constructor(private readonly options: LobbyOptions) {}
@@ -30,6 +29,9 @@ export class Lobby {
     const previous = this.online.get(player.userId);
     this.online.set(player.userId, { player, connection });
     if (previous) {
+      const now = this.options.now();
+      const count = this.replacements.record(player.userId, now, 10 * 60_000, 3);
+      if (count) audit({ event: 'suspicious_activity', socketId: 'lobby', userId: player.userId, category: 'reconnect_scan', count });
       this.queue.leave(player.userId);
       previous.connection.send('session:replaced');
       previous.connection.close();
@@ -111,9 +113,7 @@ export class Lobby {
   }
 
   private sendState(match: Match, userId: string): void {
-    this.online
-      .get(userId)
-      ?.connection.send('game:state', match.snapshot(this.options.now()), match.colorOf(userId)!);
+    this.online.get(userId)?.connection.send('game:state', match.snapshot(this.options.now()), match.colorOf(userId)!);
   }
 
   private broadcast(match: Match): void {
