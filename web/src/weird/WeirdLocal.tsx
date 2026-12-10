@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   type Color, type Loadout, loadoutErrors, type MoveInput, PRESETS, presetFor, RANGE_TEXT, replayWeird, statusText,
   weirdStatus,
 } from 'shared';
+import { playSfx } from '../audio/soundManager';
 import { type PieceCode, pieceSrc } from '../ui/game-data';
 import type { LogEntry } from '../ui/match';
 import { WeirdSetup, WeirdTable } from '../ui/weird-play';
@@ -44,7 +45,16 @@ export default function WeirdLocal() {
     }
   }, [saved]);
 
-  if (!saved) return <Setup onStart={(white, black) => setSaved({ white, black, moves: [] })} />;
+  if (!saved) {
+    return (
+      <Setup
+        onStart={(white, black) => {
+          playSfx('game-start');
+          setSaved({ white, black, moves: [] });
+        }}
+      />
+    );
+  }
   return <Playing saved={saved} onChange={(moves) => setSaved({ ...saved, moves })} onNew={() => setSaved(null)} />;
 }
 
@@ -86,6 +96,30 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
 
   const last = saved.moves.at(-1);
   const lastPlayed = played.at(-1);
+  const prevLenRef = useRef(saved.moves.length);
+
+  useEffect(() => {
+    const steppedOne = saved.moves.length === prevLenRef.current + 1;
+    prevLenRef.current = saved.moves.length;
+    if (!steppedOne) return;
+    if (status.over) {
+      playSfx(status.reason === 'checkmate' ? 'game-win' : 'game-draw');
+      return;
+    }
+    if (status.check) {
+      playSfx('check');
+      return;
+    }
+    if (lastPlayed?.events.some((e) => e.type === 'promote')) {
+      playSfx('promote');
+      return;
+    }
+    if (lastPlayed?.events.some((e) => e.type === 'capture')) {
+      playSfx('capture');
+      return;
+    }
+    playSfx('move');
+  }, [saved.moves.length]);
   const fx = last && lastPlayed
     ? { id: saved.moves.length, from: last.from, to: last.to, capture: lastPlayed.events.some((e) => e.type === 'capture'), check: null }
     : null;

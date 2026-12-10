@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playMove, type Promotion, replay } from 'shared';
+import { classifyChessMoveSfx } from '../audio/chessSfx';
+import { playSfx } from '../audio/soundManager';
 import { type Engine, loadStockfish } from '../bot/engine';
 import { loadCourseProgress } from '../courses/storage';
 import GameBoard from '../GameBoard';
@@ -209,6 +211,7 @@ export default function PuzzleGame({
     if (token !== moveToken.current) return;
 
     if (!verdict.ok) {
+      playSfx('illegal');
       setState('wrong');
       const addFailed = (list: string[]) => (list.includes(puzzle.id) ? list : [...list, puzzle.id]);
       if (mode === 'streak') {
@@ -237,6 +240,7 @@ export default function PuzzleGame({
 
     setHintLevel(0);
     if (verdict.solved) {
+      playSfx('puzzle-correct');
       setState('solved');
       setFeedback(verdict.alternative ? `Chính xác! (Lời giải thay thế) ${puzzle.explanation}` : puzzle.explanation);
       if (mode === 'streak') {
@@ -271,6 +275,8 @@ export default function PuzzleGame({
     }
 
     if (verdict.replyUci) {
+      const moveSfx = classifyChessMoveSfx(nextMoves, { fen: puzzle.fen, pieceOnly: true });
+      if (moveSfx) playSfx(moveSfx);
       setReplying(true);
       const rFrom = verdict.replyUci.slice(0, 2);
       const rTo = verdict.replyUci.slice(2, 4);
@@ -280,6 +286,8 @@ export default function PuzzleGame({
         if (token !== moveToken.current) return;
         const afterReply = playMove(nextMoves, rFrom, rTo, rPromo, puzzle.fen);
         if (afterReply) {
+          const replySfx = classifyChessMoveSfx(afterReply, { fen: puzzle.fen, pieceOnly: true });
+          if (replySfx) playSfx(replySfx);
           setMoves(afterReply);
           setStep((s) => s + 2);
           setFeedback('Chính xác! Hãy tìm nước đi tiếp theo.');

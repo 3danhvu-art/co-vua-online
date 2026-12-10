@@ -166,7 +166,7 @@ export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pie
 
       <div className="wcw-start">
         {errors.map((e) => <p key={e} className="wcw-error" role="alert"><b aria-hidden>!</b> {e}</p>)}
-        <button id="weird-start" className="wc-btn primary big" disabled={errors.length > 0} onClick={onStart}>Bắt đầu</button>
+        <button id="weird-start" className="wc-btn primary big" data-sfx="game-start" disabled={errors.length > 0} onClick={onStart}>Bắt đầu</button>
         <small>Trắng: {presets.find((preset) => preset.id === white)?.name} · Đen: {presets.find((preset) => preset.id === black)?.name}</small>
       </div>
 

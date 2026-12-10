@@ -20,6 +20,8 @@ import { checkOpeningPrinciples } from '../coach/principles';
 import { detectThreats } from '../coach/radar';
 import { buildCoachReport } from '../coach/report';
 import { sanitizeAndValidateFen } from '../editor/validateFen';
+import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
+import { playSfx } from '../audio/soundManager';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
@@ -122,6 +124,7 @@ function Setup({
         </header>
         <form onSubmit={(event) => {
           event.preventDefault();
+          playSfx('game-start');
           onStart({
             level,
             you: side === 'random' ? (random() < 0.5 ? 'w' : 'b') : side,
@@ -169,7 +172,7 @@ function Setup({
             </div>
             <p className="wc-hint">{TIME_CONTROLS[timeControl].tagline}</p>
           </fieldset>
-          <button type="submit" className="wc-btn primary big">Bắt đầu</button>
+          <button type="submit" className="wc-btn primary big" data-sfx="game-start">Bắt đầu</button>
         </form>
       </Panel>
       <figure className="wcc-setup-preview">
@@ -233,6 +236,18 @@ function Playing({
   const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !isOver && activeTurn !== null && activeTurn !== you;
   const clockActive = Boolean(displayClock) && !isOver && activeTurn !== null && moves.length > 0 && !reviewing && !failed;
+  const myClockMs = displayClock ? (you === 'w' ? displayClock.whiteMs : displayClock.blackMs) : null;
+  const timeoutSfx = timeoutOutcome
+    ? timeoutOutcome.reason === 'insufficient'
+      ? 'game-draw'
+      : timeoutOutcome.winner === you
+        ? 'game-win'
+        : 'game-lose'
+    : undefined;
+
+  useMoveSfx(moves, { fen, perspectiveColor: you });
+  useOutcomeSfx(timeoutOutcome, you, timeoutSfx);
+  useClockLowSfx(myClockMs, clockActive && activeTurn === you);
 
   function applyMoveClock(mover: Color, hadElapsed: boolean): ClockState | null {
     const current = clockRef.current;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getStatus, playMove, replay, statusText } from 'shared';
 import { type Engine, LEVELS, loadStockfish } from '../bot/engine';
+import { useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
@@ -68,6 +69,16 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
       (drill.goal === 'draw' && status.winner === null));
 
   const lostDrill = status.over && !wonDrill;
+  const drillOutcomeSfx = status.over
+    ? wonDrill
+      ? 'game-win'
+      : status.winner === null
+        ? 'game-draw'
+        : 'game-lose'
+    : undefined;
+
+  useMoveSfx(moves, { fen: drill.fen, perspectiveColor: playerSide, enabled: !status.over });
+  useOutcomeSfx(status.over ? { winner: status.winner } : null, playerSide, drillOutcomeSfx);
 
   const statusLabel = wonDrill
     ? `Hoàn thành mục tiêu sau ${playerMovesCount} nước!`

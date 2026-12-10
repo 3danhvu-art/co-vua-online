@@ -3,6 +3,7 @@
  * Presentational: the parent owns the rules and passes pieces, targets and the last move.
  */
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { playSfx } from '../audio/soundManager';
 import { type AbilityCode, AbilityBadges, PIECE_NAME, type PieceCode, type Side } from './game-data';
 import './board.css';
 
@@ -106,7 +107,10 @@ export default function PixelBoard({
     setDrag(null);
     const over = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-sq]');
     const to = over?.dataset.sq;
-    if (to && to !== p.square && (targets.includes(to) || captures.includes(to))) onMove?.(p.square, to);
+    if (to && to !== p.square) {
+      if (targets.includes(to) || captures.includes(to)) onMove?.(p.square, to);
+      else playSfx('illegal');
+    }
   }
 
   return (

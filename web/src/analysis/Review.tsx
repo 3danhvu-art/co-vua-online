@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
 import type { Engine } from '../bot/engine';
 import { Panel } from '../ui/components';
@@ -37,6 +38,9 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
 
   const current = step !== null && step > 0 ? reviewed[step - 1] : undefined;
   const line = current?.betterLine ?? [];
+  const playing = played !== null;
+  const shown = step === null ? [] : playing ? [...moves.slice(0, step - 1), ...line.slice(0, played)] : moves.slice(0, step);
+  useMoveSfx(shown, { pieceOnly: true, enabled: step !== null });
   useEffect(() => {
     if (played === null || played >= line.length) return;
     const timer = setTimeout(() => setPlayed(played + 1), STEP_MS);
@@ -92,8 +96,6 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
   }
 
   const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : 'Bắt đầu';
-  const playing = played !== null;
-  const shown = playing ? [...moves.slice(0, step - 1), ...line.slice(0, played)] : moves.slice(0, step);
   const arrow = !playing && current?.better && current.betterLan ? current.betterLan : null;
   const turns = Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => moves.slice(i * 2, i * 2 + 2));
 

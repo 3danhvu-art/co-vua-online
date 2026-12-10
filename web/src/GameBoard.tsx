@@ -5,6 +5,7 @@ import { KINDS, type MoveKind } from './analysis/judge';
 import MoveIcon from './analysis/MoveIcon';
 import PromotionPicker from './PromotionPicker';
 import { type PieceCode, pieceSrc } from './ui/game-data';
+import { playSfx } from './audio/soundManager';
 
 const SELECTED: CSSProperties = { backgroundColor: 'rgba(255, 213, 74, 0.65)' };
 const TARGET: CSSProperties = {
@@ -99,8 +100,19 @@ export default function GameBoard({ moves, fen, orientation, enabled, onMove, ar
               </div>
             );
           },
-          onPieceDrop: ({ sourceSquare, targetSquare }) =>
-            targetSquare !== null && attempt(sourceSquare, targetSquare),
+          onPieceDrop: ({ sourceSquare, targetSquare }) => {
+            if (targetSquare === null) return false;
+            const moved = attempt(sourceSquare, targetSquare);
+            if (
+              !moved &&
+              enabled &&
+              sourceSquare !== targetSquare &&
+              !needsPromotion(moves, sourceSquare, targetSquare, fen)
+            ) {
+              playSfx('illegal');
+            }
+            return moved;
+          },
         }}
       />
       <PromotionPicker

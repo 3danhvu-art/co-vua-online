@@ -2,6 +2,7 @@ import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getStatus, replay, statusText } from 'shared';
 import { type Analysis, type Engine, loadStockfish } from '../bot/engine';
+import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
@@ -78,6 +79,8 @@ export default function AnalysisBoard({
   const chess = useMemo(() => replay(shownMoves, baseFen), [shownMoves, baseFen]);
   const currentFen = chess.fen();
   const status = getStatus(shownMoves, baseFen);
+
+  useMoveSfx(shownMoves, { fen: baseFen, pieceOnly: true });
 
   useEffect(() => {
     let alive = true;

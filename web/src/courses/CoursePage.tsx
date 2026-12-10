@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getStatus, playMove, type Promotion, replay } from 'shared';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from '../analysis/openings';
+import { classifyChessMoveSfx } from '../audio/chessSfx';
+import { playSfx } from '../audio/soundManager';
 import GameBoard from '../GameBoard';
 import { createDebouncedSync, type LearningProgressSnapshot, type SyncClient } from '../lib/progressSync';
 import { supabase } from '../lib/supabase';
@@ -183,7 +185,15 @@ export default function CoursePage({
         <ul className="wccr-lesson-list">
           {ENDGAME_DRILLS.map((drill) => (
             <li key={drill.id}>
-              <button type="button" className="wccr-lesson-btn" onClick={() => setActiveDrillId(drill.id)}>
+              <button
+                type="button"
+                className="wccr-lesson-btn"
+                data-sfx="game-start"
+                onClick={() => {
+                  playSfx('game-start');
+                  setActiveDrillId(drill.id);
+                }}
+              >
                 <span className="wccr-check" aria-hidden>⚔</span>
                 <span>
                   <strong>{drill.title} ({drill.goal === 'win' ? 'Thắng' : 'Thủ hòa'})</strong>
@@ -262,6 +272,7 @@ function LessonRunner({
     const mateOk = lesson.acceptAnyMate && status.over && status.reason === 'checkmate';
 
     if (playedUci !== expected && !mateOk) {
+      playSfx('illegal');
       setState('wrong');
       const altBook =
         lesson.openingBook && book
@@ -280,12 +291,15 @@ function LessonRunner({
     setShowHint(false);
     const replyUci = mateOk ? undefined : lesson.solution[step + 1];
     if (!replyUci) {
+      playSfx('puzzle-correct');
       setState('done');
       setFeedback(lesson.successText);
       onComplete();
       return;
     }
 
+    const moveSfx = classifyChessMoveSfx(nextMoves, { fen: lesson.fen, pieceOnly: true });
+    if (moveSfx) playSfx(moveSfx);
     setReplying(true);
     setFeedback('Chính xác! Tiếp tục nước kế tiếp…');
     const rFrom = replyUci.slice(0, 2);
@@ -296,6 +310,8 @@ function LessonRunner({
       timerRef.current = null;
       const afterReply = playMove(nextMoves, rFrom, rTo, rPromo, lesson.fen);
       if (afterReply) {
+        const replySfx = classifyChessMoveSfx(afterReply, { fen: lesson.fen, pieceOnly: true });
+        if (replySfx) playSfx(replySfx);
         setMoves(afterReply);
         setStep((s) => s + 2);
       }

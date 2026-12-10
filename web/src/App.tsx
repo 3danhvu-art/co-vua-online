@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } fr
 import AnalysisBoard from './analysis/AnalysisBoard';
 import RequireAuth from './app/RequireAuth';
 import { submitAuth } from './app/auth';
+import { installUiClickSfx } from './audio/soundManager';
 import { useSettings } from './app/settings';
 import Shell from './app/Shell';
 import SignedIn, { type SignedInView } from './app/SignedIn';
@@ -44,6 +45,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   const account = useAccount(client);
   const { session, profile } = account;
   const userId = session?.user.id ?? null;
+
+  useEffect(() => installUiClickSfx(), []);
 
   useEffect(() => {
     if (!client || !userId) return;

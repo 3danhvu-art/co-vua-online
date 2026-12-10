@@ -7,6 +7,8 @@ import Review from './analysis/Review';
 import { loadShowEval, saveShowEval } from './analysis/settings';
 import { useAnalysis } from './analysis/useAnalysis';
 import type { Engine } from './bot/engine';
+import { useMoveSfx } from './audio/chessSfx';
+import { playSfx } from './audio/soundManager';
 import GameBoard from './GameBoard';
 import { loadMoves, saveMoves } from './game/storage';
 import ClassicMatch from './ui/ClassicMatch';
@@ -24,9 +26,11 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
   useEffect(() => saveMoves(localStorage, moves), [moves]);
 
   const status = getStatus(moves);
+  useMoveSfx(moves);
 
   function newGame() {
     if (moves.length && !status.over && !window.confirm('Bỏ ván đang chơi?')) return;
+    playSfx('game-start');
     setMoves([]);
   }
 
@@ -51,7 +55,7 @@ export default function LocalGame({ createEngine, loadBook }: Props) {
             <button className="wc-btn" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>
               <Icon name="flip" />Xoay bàn
             </button>
-            <button className="wc-btn" onClick={newGame}><Icon name="plus" />Ván mới</button>
+            <button className="wc-btn" data-sfx={!moves.length || status.over ? 'game-start' : undefined} onClick={newGame}><Icon name="plus" />Ván mới</button>
           </div>
           <label className="wcc-eval">
             <input

@@ -110,4 +110,43 @@ test.describe('Basic Chess End-to-End Suite', () => {
 
     await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
   });
+
+  test('9. /audio/sfx: đủ 78 file WAV hợp lệ và tải phát đúng âm thanh trong /bot', async ({ page }) => {
+    const packs = ['chess-default', 'pixel-default', 'classic-dark', 'meadow-light', 'sakura-blossom', 'royal-crimson'];
+    const names = [
+      'move', 'capture', 'castle', 'check', 'promote', 'illegal',
+      'game-start', 'game-win', 'game-lose', 'game-draw', 'puzzle-correct', 'clock-low', 'ui-click',
+    ];
+    for (const pack of packs) {
+      for (const name of names) {
+        const res = await page.request.get(`/audio/sfx/${pack}/${name}.wav`);
+        expect(res.status(), `HTTP lỗi cho ${pack}/${name}.wav`).toBe(200);
+        const body = await res.body();
+        expect(body.subarray(0, 4).toString('ascii')).toBe('RIFF');
+        expect(body.subarray(8, 12).toString('ascii')).toBe('WAVE');
+      }
+    }
+
+    const sfxUrls: string[] = [];
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('response', (res) => {
+      if (res.url().includes('/audio/sfx/')) {
+        expect(res.status(), `Lỗi tải audio: ${res.url()}`).toBeLessThan(400);
+        sfxUrls.push(res.url());
+      }
+    });
+
+    await page.goto('/bot');
+    await page.getByRole('button', { name: /Tập sự · 400/i }).click();
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
+
+    expect(errors).toEqual([]);
+    expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/ui-click.wav'))).toBe(true);
+    expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/game-start.wav'))).toBe(true);
+    expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/move.wav'))).toBe(true);
+  });
 });
