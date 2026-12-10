@@ -23,6 +23,7 @@ const enGB = {
   'analysisInProgress': 'Analysing',
   moveAnalyzing: ': analysing…',
   abortedGame: 'Game cancelled, ratings unchanged',
+  undefendedPiece: 'Leaves a gap in the defence and risks losing material.',
   themePreferenceHint: 'Colour theme. Saved on this device.',
   removesDiagonalNeighborsWhenCaptured: 'Removes diagonal neighbours when captured',
 } satisfies Messages;

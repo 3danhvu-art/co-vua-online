@@ -2,11 +2,12 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { replay } from 'shared';
 import { type Engine, loadStockfish } from '../bot/engine';
+import { dialogueLine } from './dialogue';
 import { classify } from './classify';
 import { explain } from './explain';
 import { moveFacts } from './facts';
 import { type Eval, type MoveKind, finalEval, toWhite } from './judge';
-import { type Book, type Opening, bookInfo, bookKey, loadBook as defaultLoadBook } from './openings';
+import { type Book, type Opening, bookInfo, bookKey, loadBook as defaultLoadBook, openingNarrationName } from './openings';
 
 const DEPTH = 12;
 const LINES = 2;
@@ -16,6 +17,7 @@ export type Reviewed = {
   /** Phần xác suất thắng bị mất (0-100). */
   drop: number;
   main: string;
+  dialogue: string;
   better: string | null;
   betterLan: string | null;
   /** Đường tốt hơn, dạng SAN. */
@@ -47,7 +49,8 @@ export function clearAnalysisCache() {
  * evals[i] là thế sau i nước; reviewed[i] là nhận xét cho nước thứ i (đếm từ 0).
  */
 export function useAnalysis(moves: readonly string[], enabled: boolean, options: Options = {}) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const [dialogueSeed] = useState(() => Math.floor(Math.random() * 30));
   const { createEngine = loadStockfish, order = 'latest', loadBook = defaultLoadBook } = options;
   const engine = useRef<Engine | null>(null);
   const reviewedCache = useRef(new Map<string, {
@@ -112,10 +115,14 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
     const verbose = replay(moves).history({ verbose: true });
     const evals = Array.from({ length: moves.length + 1 }, (_, i) => evalCache.get(moves.slice(0, i).join(' ')));
     const { plies, opening } = bookInfo(book ?? EMPTY, moves);
+    let quietStreak = 0;
     const reviewed = verbose.map((move, i): Reviewed | undefined => {
       const before = evals[i];
       const after = evals[i + 1];
-      if (!before || !after || !book) return undefined;
+      if (!before || !after || !book) {
+        quietStreak = 0;
+        return undefined;
+      }
       const id = moves.slice(0, i + 1).join(' ');
       let value = reviewedCache.current.get(id);
       if (value === undefined) {
@@ -123,27 +130,34 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
           const inBook = i < plies;
           const facts = moveFacts(move.before, move.lan, before, after, inBook, verbose[i - 1]?.before);
           const kind = classify(facts);
-          const openingName = inBook ? book.get(bookKey(move.after))?.name ?? opening?.name ?? null : null;
+          const bookName = inBook ? book.get(bookKey(move.after))?.name ?? opening?.name : undefined;
+          const openingName = bookName ? openingNarrationName(bookName) : null;
           value = { kind, facts, openingName };
         } catch {
           value = null; // máy trả nước không hợp lệ: bỏ qua nhận xét thay vì làm hỏng trang
         }
         reviewedCache.current.set(id, value);
       }
-      if (!value) return undefined;
+      if (!value) {
+        quietStreak = 0;
+        return undefined;
+      }
       const { facts, kind, openingName } = value;
+      const ordinary = kind === 'good' && !facts.check && !facts.gained && !facts.lost && !facts.evenTrade;
+      quietStreak = ordinary ? quietStreak + 1 : 0;
       const text = explain(facts, kind, openingName, before.score, after.score, t);
       return {
         kind,
         drop: facts.drop,
         main: text.main,
+        dialogue: dialogueLine(locale, { kind, opening: openingName, check: facts.check, quietStreak, variation: dialogueSeed + i }),
         better: text.better,
         betterLan: facts.better?.lan ?? null,
         betterLine: facts.better?.line ?? [],
       };
     });
     return { evals, reviewed, opening };
-  }, [key, version, book, t]);
+  }, [key, version, book, t, locale, dialogueSeed]);
 
   return {
     evals,

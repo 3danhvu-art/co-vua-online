@@ -122,3 +122,19 @@ describe('đánh giá khi chơi với máy', () => {
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
   });
 });
+
+it('shows only the move rating during regular bot play even when a stronger line exists', async () => {
+  localStorage.setItem('co-vua:hien-danh-gia', '1');
+  localStorage.setItem('co-vua:van-voi-may', JSON.stringify({ level: 'hard', you: 'w', moves: ['e4', 'e5'] }));
+  const { engine } = fakeEngine();
+  engine.analyse = async (played) => ({
+    score: { cp: 0 },
+    best: played.length ? null : 'd2d4',
+    lines: played.length ? [] : [{ score: { cp: 0 }, moves: ['d2d4'] }],
+  });
+  const { container } = render(<BotGame createEngine={() => engine} loadBook={async () => new Map()} />);
+  await waitFor(() => expect(container.querySelector('.verdict.k-excellent')?.textContent).toBe('e4 Xuất sắc'));
+  expect(container.querySelector('.review-dialogue')).toBeNull();
+  expect(screen.queryByText(/phương án tốt hơn/)).toBeNull();
+  expect(screen.getByRole('meter')).toBeTruthy();
+});

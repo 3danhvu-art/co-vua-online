@@ -217,7 +217,7 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
           {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
           {showEval && undoTo >= 0 && (
             <div className="wcc-eval-feedback">
-              <MoveCard san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} />
+              <MoveCard san={moves[undoTo]} reviewed={analysis.reviewed[undoTo]} summaryOnly={!status.over} />
             </div>
           )}
           {status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}

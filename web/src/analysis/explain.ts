@@ -2,7 +2,6 @@ import { type Translate, vietnamese } from '../i18n/locale';
 import type { Score } from '../bot/engine';
 import type { Facts } from './facts';
 import { type MoveKind, scoreLabel } from './judge';
-import { PIECE_KIND } from '../ui/game-data';
 
 const POOR: MoveKind[] = ['inaccuracy', 'miss', 'mistake', 'blunder'];
 const GOOD_FIND: MoveKind[] = ['best', 'great', 'brilliant', 'excellent'];
@@ -24,25 +23,25 @@ function mainSentence(
   if (poor && f.mateMissed !== null) return t('mateMissed', f.mateMissed);
   if (poor && f.mateAllowed !== null) return t('mateAllowed', f.mateAllowed);
   if (kind === 'book') return opening ? t('namedBookMove', opening) : t('bookMove');
-  if (kind === 'brilliant' && f.sacrifice) return t('sacrificeForAdvantage', t(PIECE_KIND[f.sacrifice]));
+  if (kind === 'brilliant' && f.sacrifice) return t('sacrificeForAdvantage');
   if (kind === 'great') {
-    const state = f.afterWin >= 60 ? t('advantage') : f.afterWin >= 40 ? t('balance') : t('position');
-    return t('onlyMoveMaintains', state);
+    if (f.afterWin >= 60) return t('greatKeepsAdvantage');
+    if (f.afterWin >= 40) return t('greatKeepsBalance');
+    return t('greatResistsPressure');
   }
-  if (poor && f.lost) {
-    const name = t(PIECE_KIND[f.lost.piece]);
-    return f.lost.undefended ? t('undefendedPiece', name, f.lost.square) : t('losesPiece', name);
-  }
-  if (f.gained) return t('winsPiece', t(PIECE_KIND[f.gained]));
-  if (f.missedGain) return t('missedCapture', t(PIECE_KIND[f.missedGain]));
+  if (poor && f.lost) return t(f.lost.undefended ? 'undefendedPiece' : 'losesPiece');
+  if (f.gained) return t('winsPiece');
+  if (f.missedGain) return t('missedCapture');
   if (f.evenTrade) return t('tradesPiecesOfEqualValue');
-  return poor ? t('positionWorsens', scoreLabel(before), scoreLabel(after)) : t('maintainsAGoodPosition');
+  if (poor) return t('positionWorsens', scoreLabel(before), scoreLabel(after));
+  if (kind === 'best') return t('bestEngineChoice');
+  if (kind === 'excellent') return t('excellentNearBest');
+  return t('maintainsAGoodPosition');
 }
 
 function betterSentence(f: Facts, kind: MoveKind, t: Translate): string | null {
   if (!f.better || NO_BETTER.includes(kind)) return null;
-  const head = t('betterMove', f.better.san, scoreLabel(f.better.score));
-  const r = f.better.reason;
-  if (!r) return `${head}.`;
-  return 'mate' in r ? t('betterMoveMate', head, r.mate) : t('betterMoveCapture', head, t(PIECE_KIND[r.gain]));
+  const reason = f.better.reason;
+  if (!reason) return t('betterMove');
+  return t('mate' in reason ? 'betterMoveMate' : 'betterMoveCapture');
 }

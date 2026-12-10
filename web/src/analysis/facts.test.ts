@@ -154,3 +154,16 @@ describe('moveFacts', () => {
     expect(f.lost?.piece).toBe('n');
   });
 });
+
+describe('check types', () => {
+  it.each([
+    ['direct', '4k3/8/8/8/8/8/8/R6K w - - 0 1', 'a1e1'],
+    ['discovered', '4k3/8/8/8/8/8/4B3/4R2K w - - 0 1', 'e2d3'],
+    ['double', '4k3/8/8/8/8/8/4B3/4R2K w - - 0 1', 'e2b5'],
+    ['direct', '5k2/8/8/8/8/8/8/4K2R w K - 0 1', 'e1g1'],
+    ['mate', at('f3 e5 g4').fen(), 'd8h4'],
+    [null, new Chess().fen(), 'e2e4'],
+  ])('recognizes %s for %s after %s', (kind, fen, lan) => {
+    expect(moveFacts(fen, lan, ev(0), ev(0), false).check).toBe(kind);
+  });
+});

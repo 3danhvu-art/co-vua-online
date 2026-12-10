@@ -6,6 +6,7 @@
 .eval-white { background: #e4e6ec; transition: height 0.3s; }
 .eval-bar span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); padding: 0 3px; font-size: 0.7rem; background: #2b2e34; white-space: nowrap; }
 .verdict { min-height: 1.4em; }
+.review-dialogue { display: block; margin-top: 6px; color: var(--text-2, inherit); overflow-wrap: anywhere; }
 
 .eval-chart { width: 100%; height: 80px; background: #2b2e34; cursor: pointer; }
 .eval-chart polyline { fill: none; stroke: #e4e6ec; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
