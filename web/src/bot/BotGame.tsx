@@ -19,6 +19,7 @@ import {
 import { checkOpeningPrinciples } from '../coach/principles';
 import { detectThreats } from '../coach/radar';
 import { buildCoachReport } from '../coach/report';
+import { sanitizeAndValidateFen } from '../editor/validateFen';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
@@ -35,6 +36,7 @@ type Props = {
   random?: () => number;
   thinkMs?: number;
   initialCoach?: CoachMode;
+  initialFen?: string;
 };
 
 export default function BotGame({
@@ -43,11 +45,17 @@ export default function BotGame({
   random = Math.random,
   thinkMs = MIN_THINK_MS,
   initialCoach,
+  initialFen,
 }: Props) {
-  const [match, setMatch] = useState<BotMatch | null>(() => loadBotMatch(localStorage));
+  const checkedFen = initialFen ? sanitizeAndValidateFen(initialFen) : null;
+  const customFen = checkedFen?.valid ? checkedFen.normalizedFen : undefined;
+
+  const [match, setMatch] = useState<BotMatch | null>(() =>
+    customFen ? null : loadBotMatch(localStorage),
+  );
   useEffect(() => saveBotMatch(localStorage, match), [match]);
 
-  if (!match) return <Setup random={random} onStart={setMatch} />;
+  if (!match) return <Setup random={random} initialFen={customFen} onStart={setMatch} />;
   return (
     <Playing
       match={match}
@@ -62,7 +70,15 @@ export default function BotGame({
   );
 }
 
-function Setup({ random, onStart }: { random: () => number; onStart: (match: BotMatch) => void }) {
+function Setup({
+  random,
+  initialFen,
+  onStart,
+}: {
+  random: () => number;
+  initialFen?: string;
+  onStart: (match: BotMatch) => void;
+}) {
   const [level, setLevel] = useState<Level>('elo800');
   const [side, setSide] = useState<Color | 'random'>('w');
   const option = <T extends string>(value: T, current: T, label: string, set: (next: T) => void) => (
@@ -87,7 +103,12 @@ function Setup({ random, onStart }: { random: () => number; onStart: (match: Bot
         </header>
         <form onSubmit={(event) => {
           event.preventDefault();
-          onStart({ level, you: side === 'random' ? (random() < 0.5 ? 'w' : 'b') : side, moves: [] });
+          onStart({
+            level,
+            you: side === 'random' ? (random() < 0.5 ? 'w' : 'b') : side,
+            moves: [],
+            fen: initialFen,
+          });
         }}>
           <fieldset>
             <legend>Mức độ (Elo)</legend>
@@ -111,41 +132,41 @@ function Setup({ random, onStart }: { random: () => number; onStart: (match: Bot
       </Panel>
       <figure className="wcc-setup-preview">
         <figcaption>
-          <strong>Bàn cờ xuất phát</strong>
+          <strong>{initialFen ? 'Thế cờ tùy chỉnh' : 'Bàn cờ xuất phát'}</strong>
           <span>{side === 'random' ? 'Màu quân được chọn khi bắt đầu' : `Bạn cầm quân ${side === 'w' ? 'Trắng' : 'Đen'}`}</span>
         </figcaption>
         <div className="wcc-board" inert>
-          <GameBoard moves={[]} enabled={false} orientation={side === 'b' ? 'black' : 'white'} onMove={() => {}} />
+          <GameBoard moves={[]} fen={initialFen} enabled={false} orientation={side === 'b' ? 'black' : 'white'} onMove={() => {}} />
         </div>
       </figure>
     </section>
   );
 }
 
-type PlayingProps = Required<Omit<Props, 'initialCoach'>> & {
+type PlayingProps = Required<Omit<Props, 'initialCoach' | 'initialFen'>> & {
   initialCoach?: CoachMode;
   match: BotMatch;
   onChange: (moves: string[]) => void;
   onNew: () => void;
 };
 
-function Playing({ match: { level, you, moves }, createEngine, loadBook, random, thinkMs, initialCoach, onChange, onNew }: PlayingProps) {
+function Playing({ match: { level, you, moves, fen }, createEngine, loadBook, random, thinkMs, initialCoach, onChange, onNew }: PlayingProps) {
   const engine = useRef<Engine | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const status = getStatus(moves);
+  const status = getStatus(moves, fen);
   const [showEval, setShowEval] = useState(() => loadShowEval(localStorage));
   const [coachMode, setCoachMode] = useState<CoachMode>(() => initialCoach ?? loadCoachMode(localStorage));
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
   const [botBook, setBotBook] = useState<Book | null>(null);
-  const analysisEnabled = (showEval || coachMode !== 'off') && !reviewing;
+  const analysisEnabled = !fen && (showEval || coachMode !== 'off') && !reviewing;
   const analysis = useAnalysis(moves, analysisEnabled, { createEngine, loadBook });
   const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !status.over && status.turn !== you;
 
   useEffect(() => {
-    if (LEVELS[level].elo < 1000 || botBook) return;
+    if (fen || LEVELS[level].elo < 1000 || botBook) return;
     let alive = true;
     try {
       loadBook().then(
@@ -176,19 +197,19 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
     if (!botTurn) return;
     // Đi lại hoặc ván mới trong lúc máy nghĩ: bỏ câu trả lời cũ.
     let current = true;
-    const uciMoves = replay(moves).history({ verbose: true }).map((m) => m.lan);
+    const uciMoves = replay(moves, fen).history({ verbose: true }).map((m) => m.lan);
     const settings = LEVELS[level];
     const think = async () => {
-      const fromBook = pickBookMove(moves, botBook, settings, random);
+      const fromBook = fen ? null : pickBookMove(moves, botBook, settings, random);
       if (fromBook) return fromBook;
       engine.current ??= createEngine();
-      return engine.current.bestMove(uciMoves, settings, undefined, random);
+      return engine.current.bestMove(uciMoves, settings, fen, random);
     };
     const pause = new Promise((done) => setTimeout(done, thinkMs));
     Promise.all([think(), pause]).then(
       ([move]) => {
         if (!current) return;
-        const next = playMove(moves, move.from, move.to, move.promotion);
+        const next = playMove(moves, move.from, move.to, move.promotion, fen);
         if (next) onChange(next);
         else setFailed(true);
       },
@@ -198,7 +219,7 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
       current = false;
       engine.current?.stop();
     };
-  }, [moves.join(' '), botTurn, level, attempt]);
+  }, [moves.join(' '), botTurn, level, attempt, fen]);
 
   // Lùi về trước nước gần nhất của người chơi.
   const mine = (index: number) => (index % 2 === 0) === (you === 'w');
@@ -232,17 +253,17 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
 
   const currentEval = analysis.evals[moves.length];
   const bestForPlayer = !status.over && !botTurn ? currentEval?.best ?? null : null;
-  const currentFen = replay(moves).fen();
+  const currentFen = replay(moves, fen).fen();
   const threat =
     coachMode !== 'off' && !status.over && !botTurn
       ? detectThreats(currentFen, you)
       : null;
   const principleTip =
-    coachMode === 'full' && !status.over && !botTurn
+    !fen && coachMode === 'full' && !status.over && !botTurn
       ? checkOpeningPrinciples(moves, you)
       : null;
   const coachReport =
-    coachMode !== 'off' && status.over && moves.length > 0
+    !fen && coachMode !== 'off' && status.over && moves.length > 0
       ? buildCoachReport(moves, analysis.reviewed, you)
       : null;
   const hintText =
@@ -266,7 +287,7 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
       moves={moves}
       moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
       evaluation={showEval ? <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} /> : null}
-      board={<GameBoard moves={moves} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} arrows={hintArrows} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
+      board={<GameBoard moves={moves} fen={fen} orientation={orientation} enabled={!status.over && !botTurn} onMove={onChange} arrows={hintArrows} lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined} />}
       controls={
         <>
           <p>Mức <strong>{LEVELS[level].label} ({LEVELS[level].elo} Elo)</strong> · Bạn cầm {you === 'w' ? 'Trắng' : 'Đen'}</p>
@@ -341,7 +362,7 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
               <MoveCard san={moves.at(-1)} reviewed={analysis.reviewed.at(-1)} failed={analysis.failed} />
             </div>
           )}
-          {status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>Phân tích ván</button>}
+          {status.over && !fen && <button className="wc-btn primary" onClick={() => setReviewing(true)}>Phân tích ván</button>}
           <p className="credit">
             Máy cờ: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}
             <a href={`${import.meta.env.BASE_URL}stockfish/Copying.txt`} target="_blank" rel="noreferrer">GPLv3</a>

@@ -8,6 +8,7 @@ import { Icon } from '../ui/components';
 import { scoreLabel, toWhite } from './judge';
 import { playLine } from './material';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from './openings';
+import { loadShowEval, saveShowEval } from './settings';
 import './analysis-board.css';
 
 const DEPTH = 14;
@@ -17,25 +18,61 @@ const ARROW_COLORS = ['#4c9f50', '#6fb4d8', '#f2c14e'];
 type Props = {
   createEngine?: () => Engine;
   loadBook?: () => Promise<Book>;
+  initialFen?: string;
 };
+
+function parseValidFen(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  try {
+    return new Chess(raw).fen();
+  } catch {
+    return undefined;
+  }
+}
 
 export default function AnalysisBoard({
   createEngine = loadStockfish,
   loadBook = defaultLoadBook,
+  initialFen,
 }: Props) {
   const engine = useRef<Engine | null>(null);
-  const [baseFen, setBaseFen] = useState<string | undefined>(undefined);
+  const reqIdRef = useRef(0);
+  const [baseFen, setBaseFen] = useState<string | undefined>(() => parseValidFen(initialFen));
   const [moves, setMoves] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
-  const [engineOn, setEngineOn] = useState(true);
+  const [autoAnalyze, setAutoAnalyze] = useState<boolean>(() => {
+    try {
+      const raw = localStorage.getItem('co-vua:auto-analyze');
+      if (raw === '0') return false;
+      if (raw === '1') return true;
+      return loadShowEval(localStorage) || true;
+    } catch {
+      return true;
+    }
+  });
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [engineError, setEngineError] = useState(false);
   const [book, setBook] = useState<Book | null>(null);
 
   const [importText, setImportText] = useState('');
-  const [importError, setImportError] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(() =>
+    initialFen && !parseValidFen(initialFen) ? 'Chuỗi FEN từ liên kết không hợp lệ.' : null,
+  );
+
+  useEffect(() => {
+    if (!initialFen) return;
+    const valid = parseValidFen(initialFen);
+    if (valid) {
+      setBaseFen(valid);
+      setMoves([]);
+      setStep(0);
+      setImportError(null);
+    } else {
+      setImportError('Chuỗi FEN từ liên kết không hợp lệ.');
+    }
+  }, [initialFen]);
 
   const shownMoves = useMemo(() => moves.slice(0, step), [moves, step]);
   const chess = useMemo(() => replay(shownMoves, baseFen), [shownMoves, baseFen]);
@@ -61,43 +98,59 @@ export default function AnalysisBoard({
     [],
   );
 
-  // Chạy Stockfish MultiPV = 3 mỗi khi thế cờ thay đổi
+  // Tự động chạy Stockfish MultiPV = 3 mỗi khi thế cờ thay đổi hoặc bật công tắc Tự động phân tích
   useEffect(() => {
-    if (!engineOn || status.over) {
-      setAnalysis(null);
+    const reqId = ++reqIdRef.current;
+    if (!autoAnalyze || status.over) {
+      engine.current?.stop();
       setAnalyzing(false);
+      if (!autoAnalyze) setAnalysis(null);
       return;
     }
-    let alive = true;
+
     setAnalyzing(true);
     setEngineError(false);
 
-    const uciMoves = chess.history({ verbose: true }).map((m) => m.lan);
-    try {
-      engine.current ??= createEngine();
-    } catch {
-      setEngineError(true);
-      setAnalyzing(false);
-      return;
-    }
-    engine.current
-      .analyse(uciMoves, DEPTH, MULTIPV, baseFen)
-      .then((res) => {
-        if (!alive) return;
-        setAnalysis(res);
-        setAnalyzing(false);
-      })
-      .catch(() => {
-        if (!alive) return;
-        setEngineError(true);
-        setAnalyzing(false);
-      });
+    const timer = window.setTimeout(() => {
+      const uciMoves = chess.history({ verbose: true }).map((m) => m.lan);
+      try {
+        engine.current ??= createEngine();
+      } catch {
+        if (reqId === reqIdRef.current) {
+          setEngineError(true);
+          setAnalyzing(false);
+        }
+        return;
+      }
+      engine.current
+        .analyse(uciMoves, DEPTH, MULTIPV, baseFen)
+        .then((res) => {
+          if (reqId !== reqIdRef.current) return;
+          setAnalysis(res);
+          setAnalyzing(false);
+        })
+        .catch(() => {
+          if (reqId !== reqIdRef.current) return;
+          setEngineError(true);
+          setAnalyzing(false);
+        });
+    }, 240);
 
     return () => {
-      alive = false;
+      window.clearTimeout(timer);
       engine.current?.stop();
     };
-  }, [currentFen, engineOn, status.over, baseFen]);
+  }, [currentFen, autoAnalyze, status.over, baseFen]);
+
+  function toggleAutoAnalyze(next: boolean) {
+    setAutoAnalyze(next);
+    saveShowEval(localStorage, next);
+    try {
+      localStorage.setItem('co-vua:auto-analyze', next ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }
 
   const opening: Opening | null = book ? book.get(bookKey(currentFen)) ?? null : null;
 
@@ -146,7 +199,7 @@ export default function AnalysisBoard({
   }
 
   const arrows =
-    engineOn && analysis
+    autoAnalyze && analysis
       ? analysis.lines
           .slice(0, MULTIPV)
           .filter((l) => l.moves[0]?.length >= 4)
@@ -196,9 +249,15 @@ export default function AnalysisBoard({
             </button>
           </div>
 
-          <label className="wcc-eval">
-            <input type="checkbox" checked={engineOn} onChange={(e) => setEngineOn(e.target.checked)} />
-            Phân tích Stockfish (3 nhánh · Depth {DEPTH})
+          <label className="wc-switch">
+            <span>Tự động phân tích (3 nhánh · Depth {DEPTH})</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={autoAnalyze}
+              onChange={(e) => toggleAutoAnalyze(e.target.checked)}
+            />
+            <span className="track" aria-hidden />
           </label>
 
           {opening && (
@@ -207,7 +266,11 @@ export default function AnalysisBoard({
             </p>
           )}
 
-          {engineOn && (
+          {!autoAnalyze && (
+            <p className="wc-hint">Đang tắt tự động phân tích. Bật công tắc phía trên để Stockfish tính toán mỗi khi đi quân.</p>
+          )}
+
+          {autoAnalyze && (
             <div className="wca-lines" aria-live="polite">
               {engineError && <p className="wc-error">Không tải được máy phân tích Stockfish.</p>}
               {analyzing && <p className="wc-hint">Đang tính toán 3 nhánh tốt nhất…</p>}

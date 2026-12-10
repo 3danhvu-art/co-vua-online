@@ -72,14 +72,25 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.locator('.wca-pv-item').first()).toBeVisible({ timeout: 15_000 });
   });
 
-  test('6. Mobile 360x740: không tràn ngang trên /puzzles, /courses và /analysis', async ({ page }) => {
+  test('6. Mobile 360x740: không tràn ngang trên /puzzles, /courses, /analysis và /editor', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    for (const path of ['/puzzles', '/courses', '/analysis']) {
+    for (const path of ['/puzzles', '/courses', '/analysis', '/editor']) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 2,
       );
       expect(overflow, `Trang ${path} bị tràn ngang ở màn hình 360px`).toBe(false);
     }
+  });
+
+  test('7. /editor: xếp bàn cờ giữ 2 Vua và mở thẳng sang /analysis?fen=...', async ({ page }) => {
+    await page.goto('/editor');
+    await expect(page.getByRole('heading', { name: 'Xếp bàn cờ tự do' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Xóa trống (giữ 2 Vua)' }).click();
+    await page.getByRole('button', { name: 'Mở trong Bàn phân tích' }).click();
+
+    await expect(page).toHaveURL(/\/analysis\?fen=/);
+    await expect(page.locator('.wca-fen-out code')).toHaveText('4k3/8/8/8/8/8/8/4K3 w - - 0 1');
   });
 });

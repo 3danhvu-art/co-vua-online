@@ -368,6 +368,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
           <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />Bài tập (Puzzle)</Link>
           <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />Khóa học</Link>
           <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />Bàn phân tích</Link>
+          <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />Xếp bàn cờ</Link>
           <Link to="/history"><img src={artIcon('slow')} alt="" />Lịch sử</Link>
           <Link to="/settings"><Icon name="gear" />Cài đặt</Link>
         </nav>

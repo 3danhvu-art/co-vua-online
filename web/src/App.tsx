@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router';
 import AnalysisBoard from './analysis/AnalysisBoard';
 import RequireAuth from './app/RequireAuth';
 import { submitAuth } from './app/auth';
@@ -10,6 +10,7 @@ import SignedIn, { type SignedInView } from './app/SignedIn';
 import { useAccount } from './app/useAccount';
 import BotGame from './bot/BotGame';
 import CoursePage from './courses/CoursePage';
+import BoardEditor from './editor/BoardEditor';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
 import LocalGame from './LocalGame';
@@ -21,6 +22,16 @@ import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
 
 const NO_SERVER = 'Chưa cấu hình máy chủ, chỉ chơi được chung máy và với máy.';
+
+function BotRoute({ initialCoach }: { initialCoach?: 'off' | 'mistakes' | 'full' }) {
+  const [params] = useSearchParams();
+  return <BotGame initialCoach={initialCoach} initialFen={params.get('fen') ?? undefined} />;
+}
+
+function AnalysisRoute() {
+  const [params] = useSearchParams();
+  return <AnalysisBoard initialFen={params.get('fen') ?? undefined} />;
+}
 
 type Props = { client?: SupabaseClient | null; online?: typeof useOnline };
 
@@ -123,11 +134,12 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         />
         <Route path="/local" element={offline(<LocalGame />)} />
         <Route path="/weird" element={offline(<WeirdLocal />)} />
-        <Route path="/bot" element={offline(<BotGame />)} />
-        <Route path="/coach" element={offline(<BotGame initialCoach="full" />)} />
+        <Route path="/bot" element={offline(<BotRoute />)} />
+        <Route path="/coach" element={offline(<BotRoute initialCoach="full" />)} />
         <Route path="/puzzles" element={offline(<PuzzleGame />)} />
         <Route path="/courses" element={offline(<CoursePage />)} />
-        <Route path="/analysis" element={offline(<AnalysisBoard />)} />
+        <Route path="/analysis" element={offline(<AnalysisRoute />)} />
+        <Route path="/editor" element={offline(<BoardEditor />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route

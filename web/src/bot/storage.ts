@@ -2,7 +2,7 @@ import type { Color } from 'shared';
 import { replay } from 'shared';
 import { LEGACY_LEVELS, LEVELS, type Level } from './engine';
 
-export type BotMatch = { level: Level; you: Color; moves: string[] };
+export type BotMatch = { level: Level; you: Color; moves: string[]; fen?: string };
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const KEY = 'co-vua:van-voi-may';
@@ -26,8 +26,9 @@ export function loadBotMatch(store: Store): BotMatch | null {
         ? LEGACY_LEVELS[raw.level]
         : undefined;
     if (!mapped) return null;
-    replay(raw.moves); // ném lỗi nếu danh sách nước bị hỏng
-    return { level: mapped, you: raw.you, moves: raw.moves };
+    const fen = typeof raw.fen === 'string' && raw.fen ? raw.fen : undefined;
+    replay(raw.moves, fen); // ném lỗi nếu danh sách nước bị hỏng
+    return { level: mapped, you: raw.you, moves: raw.moves, fen };
   } catch {
     return null;
   }
