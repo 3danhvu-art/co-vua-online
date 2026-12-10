@@ -25,7 +25,12 @@ export class EloGuard {
   evaluate(game: GameSnapshot, now: number): EloPolicy {
     if (!game.result || game.result.reason === 'aborted') return { rated: false, reason: null };
 
-    const pairPolicy = this.markPair(game.white.userId, game.black.userId, now);
+    const pairKey = [game.white.userId, game.black.userId].sort().join(':');
+    const pairRecent = (this.pairs.get(pairKey) ?? []).filter((at) => now - at <= PAIR_WINDOW_MS);
+    const pairPolicy: EloPolicy = {
+      rated: pairRecent.length < PAIR_THRESHOLD,
+      reason: pairRecent.length >= PAIR_THRESHOLD ? 'repeated_pair' : null,
+    };
 
     if (game.result.reason === 'resign' || game.result.reason === 'abandon' || game.result.reason === 'timeout') {
       const loser = game.result.winner === null
