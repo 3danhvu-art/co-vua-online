@@ -237,6 +237,13 @@ function HeroScene({ pieceSrc }: Art) {
 
 export type AuthSubmit = { mode: 'signin' | 'signup'; name: string; email: string; password: string };
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(email: string): boolean {
+  // Chặn sớm email sai định dạng hoặc gõ nhầm đuôi .con để tránh tốn lượt gửi email trên Supabase.
+  return EMAIL_PATTERN.test(email) && !/\.con$/i.test(email);
+}
+
 export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice, busy }: Chrome & Art & {
   onSubmit: (data: AuthSubmit) => void;
   error?: string | null;
@@ -251,11 +258,21 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
   const [local, setLocal] = useState<string | null>(null);
   const signup = mode === 'signup';
 
+  function switchMode(next: 'signin' | 'signup') {
+    setMode(next);
+    setLocal(null);
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (signup && (name.trim().length < 3 || name.trim().length > 20)) return setLocal(t('yourDisplayNameMustBe'));
+    if (busy) return;
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    if (signup && (cleanName.length < 3 || cleanName.length > 20)) return setLocal(t('yourDisplayNameMustBe'));
+    if (!isValidEmail(cleanEmail)) return setLocal(t('invalidEmailAddress'));
+    if (signup && password.length < 8) return setLocal(t('atLeast8Characters'));
     setLocal(null);
-    onSubmit({ mode, name: name.trim(), email, password });
+    onSubmit({ mode, name: cleanName, email: cleanEmail, password });
   }
   const message = local ?? error;
 
@@ -268,8 +285,8 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
         </div>
         <section className="wc-panel wcp-auth-card">
           <div className="wcp-tabs" role="tablist" aria-label={t('account')}>
-            <button role="tab" aria-selected={!signup} onClick={() => setMode('signin')}>{t('signIn')}</button>
-            <button role="tab" aria-selected={signup} onClick={() => setMode('signup')}>{t('createAccount')}</button>
+            <button role="tab" aria-selected={!signup} onClick={() => switchMode('signin')}>{t('signIn')}</button>
+            <button role="tab" aria-selected={signup} onClick={() => switchMode('signup')}>{t('createAccount')}</button>
           </div>
           <form onSubmit={submit} className="wcp-form" noValidate>
             {signup && (

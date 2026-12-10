@@ -484,6 +484,8 @@ export default {
   "abilityCount": "{0}/2 abilities",
   "abilityList": "Abilities: {0}",
   "authError": "Could not authenticate. Try again.",
+  "invalidEmailAddress": "Invalid email address. Please check and try again.",
+  "tooManyRequestsTryLater": "Too many requests. Please wait a moment and try again.",
   "classicSquare": "Square {0}",
   "cardsHeld": "Cards held: {0}",
   "eventsCount": "Events: {0}",

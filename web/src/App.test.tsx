@@ -114,6 +114,29 @@ describe('App routes (signed out)', () => {
     await screen.findByRole('tab', { name: 'Đăng nhập' });
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
+
+  it('ignores concurrent duplicate auth submits while a request is in flight', async () => {
+    const client = fakeClient();
+    let resolveSignUp!: (value: unknown) => void;
+    const signUp = vi.fn(() => new Promise((resolve) => { resolveSignUp = resolve; }));
+    (client.auth as unknown as Record<string, unknown>).signUp = signUp;
+
+    open('/login', client);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tạo tài khoản' }));
+    fireEvent.change(screen.getByLabelText(/Tên hiển thị/), { target: { value: 'Danh' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'danh@example.com' } });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: 'password1' } });
+
+    const form = screen.getByRole('button', { name: 'Tạo tài khoản' }).closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(signUp).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveSignUp({ data: { session: null }, error: null });
+    });
+    expect(await screen.findByRole('status')).toBeTruthy();
+  });
 });
 
 type FakeState = ReturnType<typeof useOnline>['state'];

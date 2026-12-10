@@ -484,6 +484,8 @@ export default {
   "abilityCount": "{0}/2 项技能",
   "abilityList": "技能：{0}",
   "authError": "身份验证失败，请重试。",
+  "invalidEmailAddress": "邮箱地址无效，请检查后重试。",
+  "tooManyRequestsTryLater": "请求过于频繁，请稍候再试。",
   "classicSquare": "格子 {0}",
   "cardsHeld": "手持 {0} 张牌",
   "eventsCount": "{0} 条事件",

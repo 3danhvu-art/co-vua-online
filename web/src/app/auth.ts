@@ -18,7 +18,9 @@ export const ERRORS: Partial<Record<string, MessageKey>> = {
   user_already_exists: 'thisEmailIsAlreadyRegistered',
   weak_password: 'thePasswordIsTooWeak',
   email_address_not_authorized: 'theTestMailServerCannot',
+  email_address_invalid: 'invalidEmailAddress',
   over_email_send_rate_limit: 'tooManyEmailsSentTry',
+  over_request_rate_limit: 'tooManyRequestsTryLater',
   unexpected_failure: 'couldNotCreateAnAccount',
 };
 

@@ -2,11 +2,11 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Login, Menu, type MenuProps } from './pages';
+import { type AuthSubmit, Login, Menu, type MenuProps } from './pages';
 
 afterEach(cleanup);
 
-function renderLogin(extra: { notice?: string | null; error?: string | null }) {
+function renderLogin(extra: { notice?: string | null; error?: string | null; busy?: boolean; onSubmit?: (data: AuthSubmit) => void }) {
   render(
     <MemoryRouter>
       <Login theme="dark" onToggleTheme={() => {}} pieceSrc={() => 'p.png'} onSubmit={() => {}} {...extra} />
@@ -24,6 +24,35 @@ describe('Login', () => {
   it('hiện lỗi dưới dạng alert', () => {
     renderLogin({ error: 'Email hoặc mật khẩu không đúng.' });
     expect(screen.getByRole('alert').textContent).toBe('Email hoặc mật khẩu không đúng.');
+  });
+  it('chặn email gõ nhầm đuôi .con và mật khẩu ngắn trước khi gửi lên máy chủ', () => {
+    const onSubmit = vi.fn();
+    renderLogin({ onSubmit });
+    fireEvent.click(screen.getByRole('tab', { name: 'Tạo tài khoản' }));
+    fireEvent.change(screen.getByLabelText(/Tên hiển thị/), { target: { value: 'Danh' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'tran@gmail.con' } });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: '12345678' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Tạo tài khoản' }).closest('form')!);
+    expect(screen.getByRole('alert').textContent).toBe('Email không hợp lệ. Hãy kiểm tra lại.');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: '  tran@gmail.com  ' } });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: '1234567' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Tạo tài khoản' }).closest('form')!);
+    expect(screen.getByRole('alert').textContent).toBe('Ít nhất 8 ký tự.');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: '12345678' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Tạo tài khoản' }).closest('form')!);
+    expect(onSubmit).toHaveBeenCalledWith({ mode: 'signup', name: 'Danh', email: 'tran@gmail.com', password: '12345678' });
+  });
+  it('chặn gửi trùng khi đang ở trạng thái busy', () => {
+    const onSubmit = vi.fn();
+    renderLogin({ busy: true, onSubmit });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@example.com' } });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: '12345678' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Đang gửi…' }).closest('form')!);
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
 

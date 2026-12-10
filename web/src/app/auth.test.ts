@@ -41,4 +41,17 @@ describe('submitAuth', () => {
     const result = await submitAuth(auth, { mode: 'signin', name: '', email: 'a@example.test', password: SECRET });
     expect(result).toEqual({ error: 'connectionFailed', notice: null });
   });
+  it('ánh xạ mã lỗi email không hợp lệ và giới hạn gửi email / tần suất', async () => {
+    for (const [code, expected] of [
+      ['email_address_invalid', 'invalidEmailAddress'],
+      ['over_email_send_rate_limit', 'tooManyEmailsSentTry'],
+      ['over_request_rate_limit', 'tooManyRequestsTryLater'],
+    ] as const) {
+      const auth = fake({
+        signUp: vi.fn(async () => ({ data: { session: null }, error: { message: code, code } })),
+      });
+      const result = await submitAuth(auth, { mode: 'signup', name: 'Danh', email: 'a@example.test', password: SECRET });
+      expect(result).toEqual({ error: expected, notice: null });
+    }
+  });
 });

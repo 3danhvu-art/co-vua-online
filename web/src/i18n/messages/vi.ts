@@ -482,6 +482,8 @@ const messages = {
   "abilityCount": "{0}/2 kỹ năng",
   "abilityList": "Kỹ năng: {0}",
   "authError": "Không xác thực được. Hãy thử lại.",
+  "invalidEmailAddress": "Email không hợp lệ. Hãy kiểm tra lại.",
+  "tooManyRequestsTryLater": "Bạn thao tác quá nhanh. Hãy đợi một lát rồi thử lại.",
   "classicSquare": "Ô {0}",
   "cardsHeld": "Đang cầm {0} lá",
   "eventsCount": "{0} sự kiện",

@@ -1,7 +1,7 @@
 import type { MessageKey } from './i18n/messages/vi';
 import { useLocale } from './i18n/LocaleProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router';
 import AnalysisBoard from './analysis/AnalysisBoard';
 import RequireAuth from './app/RequireAuth';
@@ -58,6 +58,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
     });
   }, [client, userId]);
   const [busy, setBusy] = useState(false);
+  const authPendingRef = useRef(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const [notice, setNotice] = useState<MessageKey | null>(null);
   const [signOutError, setSignOutError] = useState<MessageKey | null>(null);
@@ -71,14 +72,19 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   }, [location.pathname]);
 
   async function onSubmit(data: AuthSubmit) {
-    if (!client) return;
+    if (!client || authPendingRef.current) return;
+    authPendingRef.current = true;
     setError(null);
     setNotice(null);
     setBusy(true);
-    const result = await submitAuth(client.auth, data);
-    setError(result.error);
-    setNotice(result.notice);
-    setBusy(false);
+    try {
+      const result = await submitAuth(client.auth, data);
+      setError(result.error);
+      setNotice(result.notice);
+    } finally {
+      authPendingRef.current = false;
+      setBusy(false);
+    }
   }
 
   const chrome = { theme, onToggleTheme: toggle };

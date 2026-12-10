@@ -484,6 +484,8 @@ export default {
   "abilityCount": "{0}/2 Fähigkeiten",
   "abilityList": "Fähigkeiten: {0}",
   "authError": "Die Anmeldung konnte nicht bestätigt werden. Versuche es erneut.",
+  "invalidEmailAddress": "Ungültige E-Mail-Adresse. Bitte überprüfe sie.",
+  "tooManyRequestsTryLater": "Zu viele Anfragen. Bitte warte einen Moment und versuche es erneut.",
   "classicSquare": "Feld {0}",
   "cardsHeld": "Handkarten: {0}",
   "eventsCount": "Ereignisse: {0}",
