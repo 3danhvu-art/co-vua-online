@@ -3,7 +3,7 @@ import { type Color, getStatus, playMove, replay, statusText } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
 import Review from '../analysis/Review';
-import type { Book } from '../analysis/openings';
+import { type Book, loadBook as defaultLoadBook } from '../analysis/openings';
 import { loadShowEval, saveShowEval } from '../analysis/settings';
 import { useAnalysis } from '../analysis/useAnalysis';
 import CoachBox from '../coach/CoachBox';
@@ -22,6 +22,7 @@ import { buildCoachReport } from '../coach/report';
 import GameBoard from '../GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon, Panel } from '../ui/components';
+import { pickBookMove } from './bookMove';
 import { type Engine, LEVELS, type Level, loadStockfish } from './engine';
 import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 
@@ -38,7 +39,7 @@ type Props = {
 
 export default function BotGame({
   createEngine = loadStockfish,
-  loadBook,
+  loadBook = defaultLoadBook,
   random = Math.random,
   thinkMs = MIN_THINK_MS,
   initialCoach,
@@ -121,8 +122,7 @@ function Setup({ random, onStart }: { random: () => number; onStart: (match: Bot
   );
 }
 
-type PlayingProps = Required<Omit<Props, 'loadBook' | 'initialCoach'>> & {
-  loadBook?: () => Promise<Book>;
+type PlayingProps = Required<Omit<Props, 'initialCoach'>> & {
   initialCoach?: CoachMode;
   match: BotMatch;
   onChange: (moves: string[]) => void;
@@ -138,10 +138,27 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
   const [coachMode, setCoachMode] = useState<CoachMode>(() => initialCoach ?? loadCoachMode(localStorage));
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
+  const [botBook, setBotBook] = useState<Book | null>(null);
   const analysisEnabled = (showEval || coachMode !== 'off') && !reviewing;
   const analysis = useAnalysis(moves, analysisEnabled, { createEngine, loadBook });
   const orientation = you === 'w' ? 'white' : 'black';
   const botTurn = !status.over && status.turn !== you;
+
+  useEffect(() => {
+    if (LEVELS[level].elo < 1000 || botBook) return;
+    let alive = true;
+    try {
+      loadBook().then(
+        (b) => alive && setBotBook(b),
+        () => alive && setBotBook(new Map()),
+      );
+    } catch {
+      setBotBook(new Map());
+    }
+    return () => {
+      alive = false;
+    };
+  }, [level, botBook, loadBook]);
 
   useEffect(() => {
     setHintLevel(0);
@@ -162,6 +179,8 @@ function Playing({ match: { level, you, moves }, createEngine, loadBook, random,
     const uciMoves = replay(moves).history({ verbose: true }).map((m) => m.lan);
     const settings = LEVELS[level];
     const think = async () => {
+      const fromBook = pickBookMove(moves, botBook, settings, random);
+      if (fromBook) return fromBook;
       engine.current ??= createEngine();
       return engine.current.bestMove(uciMoves, settings, undefined, random);
     };

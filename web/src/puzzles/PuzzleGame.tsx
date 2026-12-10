@@ -19,7 +19,7 @@ import './puzzles.css';
 
 const REPLY_DELAY_MS = 380;
 
-type PuzzleMode = 'practice' | 'streak';
+type PuzzleMode = 'practice' | 'streak' | 'review';
 
 type Props = {
   createEngine?: () => Engine;
@@ -37,9 +37,10 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
   const [tier, setTier] = useState<DifficultyTier>('all');
   const [index, setIndex] = useState(0);
 
-  // Trạng thái riêng cho chế độ Puzzle Streak
+  // Trạng thái riêng cho chế độ Puzzle Streak & Ôn bài sai
   const [streakRun, setStreakRun] = useState(0);
   const [streakOver, setStreakOver] = useState(false);
+  const [reviewSnapshot, setReviewSnapshot] = useState<string[]>([]);
 
   const [moves, setMoves] = useState<string[]>([]);
   const [step, setStep] = useState(0);
@@ -54,13 +55,21 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
     [puzzles],
   );
 
-  const { filtered, filterEmpty } = useMemo(() => {
-    if (mode === 'streak') return { filtered: streakOrder, filterEmpty: false };
+  const { filtered, filterEmpty, reviewEmpty } = useMemo(() => {
+    if (mode === 'streak') return { filtered: streakOrder, filterEmpty: false, reviewEmpty: false };
+    if (mode === 'review') {
+      const failedList = puzzles.filter((p) => reviewSnapshot.includes(p.id));
+      return failedList.length
+        ? { filtered: failedList, filterEmpty: false, reviewEmpty: false }
+        : { filtered: puzzles, filterEmpty: false, reviewEmpty: true };
+    }
     const list = puzzles.filter(
       (p) => (theme === 'all' || p.themes.includes(theme)) && matchesTier(p.rating, tier),
     );
-    return list.length ? { filtered: list, filterEmpty: false } : { filtered: puzzles, filterEmpty: true };
-  }, [mode, puzzles, streakOrder, theme, tier]);
+    return list.length
+      ? { filtered: list, filterEmpty: false, reviewEmpty: false }
+      : { filtered: puzzles, filterEmpty: true, reviewEmpty: false };
+  }, [mode, puzzles, reviewSnapshot, streakOrder, theme, tier]);
 
   const puzzle = filtered[index % filtered.length] ?? puzzles[0];
 
@@ -102,6 +111,9 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
     setIndex(0);
     setStreakRun(0);
     setStreakOver(false);
+    if (nextMode === 'review') {
+      setReviewSnapshot(progress.failedIds);
+    }
   }
 
   function restartStreak() {
@@ -146,6 +158,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
 
     if (!verdict.ok) {
       setState('wrong');
+      const addFailed = (list: string[]) => (list.includes(puzzle.id) ? list : [...list, puzzle.id]);
       if (mode === 'streak') {
         setStreakOver(true);
         setFeedback(`Sai mất rồi! Chuỗi của bạn dừng ở ${streakRun} bài. ${puzzle.explanation}`);
@@ -153,6 +166,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
           ...prev,
           rating: updatePuzzleRating(prev.rating, puzzle.rating, false),
           streak: 0,
+          failedIds: addFailed(prev.failedIds),
         }));
       } else {
         setFeedback(verdict.reason);
@@ -162,6 +176,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
             ...prev,
             rating: updatePuzzleRating(prev.rating, puzzle.rating, false),
             streak: 0,
+            failedIds: addFailed(prev.failedIds),
           }));
         }
       }
@@ -178,6 +193,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
         setProgress((prev) => {
           const solvedIds = prev.solvedIds.includes(puzzle.id) ? prev.solvedIds : [...prev.solvedIds, puzzle.id];
           return {
+            ...prev,
             rating: updatePuzzleRating(prev.rating, puzzle.rating, true),
             streak: nextRun,
             bestStreak: Math.max(prev.bestStreak, nextRun),
@@ -188,11 +204,14 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
         setProgress((prev) => {
           const nextStreak = prev.streak + 1;
           const solvedIds = prev.solvedIds.includes(puzzle.id) ? prev.solvedIds : [...prev.solvedIds, puzzle.id];
+          const failedIds =
+            mode === 'review' ? prev.failedIds.filter((id) => id !== puzzle.id) : prev.failedIds;
           return {
             rating: updatePuzzleRating(prev.rating, puzzle.rating, true),
             streak: nextStreak,
             bestStreak: Math.max(prev.bestStreak, nextStreak),
             solvedIds,
+            failedIds,
           };
         });
       }
@@ -245,12 +264,17 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
   }
 
   function nextPuzzle() {
+    if (mode === 'review') {
+      setReviewSnapshot(progress.failedIds);
+      setIndex(0);
+      return;
+    }
     setIndex((i) => (i + 1) % filtered.length);
   }
 
   const expectedUci = puzzle.solution[step];
   const arrows =
-    mode === 'practice' && hintLevel === 2 && state === 'playing' && expectedUci
+    mode !== 'streak' && hintLevel === 2 && state === 'playing' && expectedUci
       ? [{ startSquare: expectedUci.slice(0, 2), endSquare: expectedUci.slice(2, 4), color: '#4c9f50' }]
       : [];
 
@@ -266,7 +290,13 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
 
   return (
     <ClassicMatch
-      title={mode === 'streak' ? 'Chuỗi bất bại (Puzzle Streak)' : 'Bài tập chiến thuật (Puzzle)'}
+      title={
+        mode === 'streak'
+          ? 'Chuỗi bất bại (Puzzle Streak)'
+          : mode === 'review'
+            ? 'Ôn lại bài sai'
+            : 'Bài tập chiến thuật (Puzzle)'
+      }
       status={statusLabel}
       tone={state === 'solved' ? 'over' : state === 'wrong' ? 'check' : replying ? 'waiting' : undefined}
       moves={moves}
@@ -300,6 +330,15 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
               onClick={() => switchMode('streak')}
             >
               🔥 Chuỗi bất bại
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'review'}
+              className={mode === 'review' ? 'wc-btn primary' : 'wc-btn'}
+              onClick={() => switchMode('review')}
+            >
+              🔁 Ôn bài sai ({progress.failedIds.length})
             </button>
           </div>
 
@@ -347,6 +386,10 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
             </div>
           )}
 
+          {mode === 'review' && reviewEmpty && (
+            <p className="wc-hint" role="status">Bạn chưa có bài làm sai nào — đang hiển thị bộ bài luyện tập.</p>
+          )}
+
           <div className="wcpz-meta">
             <strong>{puzzle.title}</strong>
             <span className="wc-hint">
@@ -354,7 +397,7 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
             </span>
           </div>
 
-          {mode === 'practice' && hintLevel >= 1 && state === 'playing' && (
+          {mode !== 'streak' && hintLevel >= 1 && state === 'playing' && (
             <p className="wcpz-hint-box" role="status">💡 {puzzle.hint}</p>
           )}
 

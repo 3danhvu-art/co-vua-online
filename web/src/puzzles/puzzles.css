@@ -65,9 +65,14 @@
 }
 
 .wcpz-modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
+}
+
+.wcpz-modes .wc-btn {
+  flex: 1 1 auto;
+  justify-content: center;
 }
 
 .wcpz-filters {

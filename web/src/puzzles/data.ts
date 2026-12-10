@@ -1,6 +1,7 @@
 export type PuzzleTheme =
   | 'mateIn1'
   | 'mateIn2'
+  | 'mateIn3'
   | 'backRank'
   | 'fork'
   | 'pin'
@@ -10,11 +11,13 @@ export type PuzzleTheme =
   | 'doubleAttack'
   | 'discovered'
   | 'deflection'
+  | 'overload'
   | 'sacrifice';
 
 export const THEME_LABEL: Record<PuzzleTheme, string> = {
   mateIn1: 'Chiếu hết 1 nước',
   mateIn2: 'Chiếu hết 2 nước',
+  mateIn3: 'Chiếu hết 3 nước',
   backRank: 'Hàng cuối',
   fork: 'Bắt đôi',
   pin: 'Đòn ghìm',
@@ -24,6 +27,7 @@ export const THEME_LABEL: Record<PuzzleTheme, string> = {
   doubleAttack: 'Tấn công đôi',
   discovered: 'Chiếu mở',
   deflection: 'Đánh lạc hướng',
+  overload: 'Quá tải',
   sacrifice: 'Hy sinh',
 };
 
@@ -240,5 +244,87 @@ export const PUZZLES: readonly Puzzle[] = [
     themes: ['mateIn2', 'deflection', 'sacrifice'],
     hint: 'Hy sinh Hậu chiếu ở b8 để kéo Mã d7 rời khỏi vị trí phòng thủ ô d8.',
     explanation: 'Qb8+! buộc Nxb8, mở toang cột d cho Rd8# được Tượng g5 bảo vệ.',
+  },
+
+  // ================= Mở rộng & Nâng cao (Part 10) =================
+  {
+    id: 'pz-19',
+    title: 'Tàn cuộc Tốt: Phá vây phong cấp',
+    fen: '8/8/8/8/1k6/8/1P1K4/8 w - - 0 1',
+    solution: ['d2c2', 'b4c4', 'b2b3'],
+    rating: 1150,
+    themes: ['endgame'],
+    hint: 'Đưa Vua sang cột c để che chắn cho Tốt b2 tiến lên.',
+    explanation: 'Kc2 giữ thế đối Vua chéo và mở đường an toàn cho Tốt b3 tiến tới phong cấp.',
+  },
+  {
+    id: 'pz-20',
+    title: 'Đánh lạc hướng Hậu phòng thủ',
+    fen: '3r2k1/5ppp/8/8/8/2Q5/5PPP/3R2K1 w - - 0 1',
+    solution: ['d1d8'],
+    rating: 750,
+    themes: ['backRank', 'mateIn1'],
+    hint: 'Hàng cuối của Đen không có quân nào bảo vệ ô d8.',
+    explanation: 'Rxd8# chiếu hết hàng cuối ngay lập tức.',
+  },
+  {
+    id: 'pz-21',
+    title: 'Phá hủy quân phòng thủ hàng cuối',
+    fen: '2r3k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1',
+    solution: ['d2d8', 'c8d8', 'd1d8'],
+    rating: 1300,
+    themes: ['backRank', 'deflection', 'mateIn2'],
+    hint: 'Hai Xe Trắng chồng trên cột d có thể xuyên thủng Xe c8 phòng thủ của Đen.',
+    explanation: 'Rd8+ buộc Rxd8, sau đó Rxd8# chiếu hết hàng cuối.',
+  },
+  {
+    id: 'pz-22',
+    title: 'Tấn công đôi bằng Hậu và Tượng',
+    fen: '6k1/5p1p/6p1/8/2B5/5Q2/5PPP/6K1 w - - 0 1',
+    solution: ['f3f7', 'g8h8', 'f7g8'],
+    rating: 1450,
+    themes: ['doubleAttack', 'mateIn2'],
+    hint: 'Dùng Hậu ăn Tốt f7 chiếu Vua để ép Vua Đen vào góc h8, rồi kết liễu ở g8 với Tượng c4 bảo vệ.',
+    explanation: '1. Qxf7+ Kh8 2. Qg8# chiếu hết với Tượng c4 bảo vệ từ xa.',
+  },
+  {
+    id: 'pz-23',
+    title: 'Hậu Đen quá tải ở hàng 7',
+    fen: '3r2k1/pp2qpp1/7p/8/1b6/8/P1P2PPP/1R1R2K1 w - - 0 1',
+    solution: ['d1d8', 'e7d8', 'b1b4'],
+    rating: 1500,
+    themes: ['overload'],
+    hint: 'Hậu Đen e7 đang phải gánh nhiệm vụ bảo vệ cả Xe d8 lẫn Tượng b4.',
+    explanation: '1. Rxd8+ Qxd8 2. Rxb4 giúp Trắng ăn trọn Tượng b4 do Hậu Đen bị quá tải.',
+  },
+  {
+    id: 'pz-24',
+    title: 'Chiếu mở bắt Hậu (Cầm Đen)',
+    fen: '3r2k1/5ppp/8/8/3b4/8/5PPP/3Q2K1 b - - 0 1',
+    solution: ['d4f2', 'g1f2', 'd8d1'],
+    rating: 1600,
+    themes: ['discovered', 'doubleAttack'],
+    hint: 'Tượng d4 ăn f2 chiếu Vua để mở toang cột d cho Xe d8 bắt Hậu d1.',
+    explanation: '1... Bxf2+! 2. Kxf2 Rxd1 giúp Đen thắng gọn Hậu Trắng bằng đòn chiếu mở.',
+  },
+  {
+    id: 'pz-25',
+    title: 'Thí Xe kéo Hậu chiếu hết 2 nước',
+    fen: '4r1k1/5ppp/8/8/q7/8/4RPPP/4R1K1 w - - 0 1',
+    solution: ['e2e8', 'a4e8', 'e1e8'],
+    rating: 1650,
+    themes: ['sacrifice', 'deflection', 'mateIn2'],
+    hint: 'Thí Xe e2 ăn Xe e8 để kéo Hậu a4 rời vị trí, rồi Xe e1 chiếu hết.',
+    explanation: '1. Rxe8+ Qxe8 2. Rxe8# hoàn tất đòn kéo quân phòng thủ và chiếu hết hàng cuối.',
+  },
+  {
+    id: 'pz-26',
+    title: 'Đòn chiếu hết Thang máy (Ladder Mate)',
+    fen: '4k3/8/8/8/8/8/R7/1R4K1 w - - 0 1',
+    solution: ['b1b7', 'e8d8', 'a2a8'],
+    rating: 1850,
+    themes: ['mateIn2', 'endgame'],
+    hint: 'Dùng một Xe cắt ngang hàng 7 để khóa Vua Đen trên hàng 8, rồi Xe kia chiếu hết.',
+    explanation: 'Rb7 cắt đứt đường thoát xuống hàng 7, sau đó Ra8# hoàn tất đòn chiếu hết hai Xe.',
   },
 ];

@@ -7,7 +7,7 @@ import { loadPuzzleProgress, savePuzzleProgress } from './storage';
 
 describe('PUZZLES dataset integrity', () => {
   it('mọi bài tập đều có ID duy nhất, FEN và chuỗi nước giải hợp lệ theo luật FIDE', () => {
-    expect(PUZZLES.length).toBeGreaterThanOrEqual(18);
+    expect(PUZZLES.length).toBeGreaterThanOrEqual(26);
     const ids = new Set(PUZZLES.map((p) => p.id));
     expect(ids.size).toBe(PUZZLES.length);
 
@@ -102,7 +102,7 @@ describe('updatePuzzleRating & storage', () => {
       getItem: (k: string) => mem.get(k) ?? null,
       setItem: (k: string, v: string) => void mem.set(k, v),
     };
-    savePuzzleProgress(store, { rating: 950, streak: 3, bestStreak: 5, solvedIds: ['pz-01'] });
-    expect(loadPuzzleProgress(store)).toEqual({ rating: 950, streak: 3, bestStreak: 5, solvedIds: ['pz-01'] });
+    savePuzzleProgress(store, { rating: 950, streak: 3, bestStreak: 5, solvedIds: ['pz-01'], failedIds: ['pz-09'] });
+    expect(loadPuzzleProgress(store)).toEqual({ rating: 950, streak: 3, bestStreak: 5, solvedIds: ['pz-01'], failedIds: ['pz-09'] });
   });
 });
