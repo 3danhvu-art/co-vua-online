@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe('web locale', () => {
-  it('starts in Simplified Chinese, updates the document language and remembers the choice', () => {
+  it('starts in US English, updates the document language and remembers the choice', () => {
     localStorage.setItem(localeStorageKey, 'invalid-locale');
     function Page() {
       const { t } = useLocale();
@@ -20,10 +20,10 @@ describe('web locale', () => {
     }
     const mount = () => render(<LocaleProvider><Page /></LocaleProvider>);
     const first = mount();
-    expect(document.documentElement.lang).toBe('zh-CN');
-    expect(screen.getByRole('heading', { name: '设置' })).toBeTruthy();
+    expect(document.documentElement.lang).toBe('en-US');
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeTruthy();
 
-    fireEvent.change(screen.getByRole('combobox', { name: '语言' }), { target: { value: 'de' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'de' } });
     expect(document.documentElement.lang).toBe('de');
     expect(localStorage.getItem(localeStorageKey)).toBe('de');
     expect(screen.getByRole('heading', { name: 'Einstellungen' })).toBeTruthy();

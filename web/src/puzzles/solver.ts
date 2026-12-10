@@ -1,10 +1,11 @@
+import type { MessageKey } from '../i18n/messages/vi';
 import { getStatus, replay } from 'shared';
 import type { Engine } from '../bot/engine';
 import type { Puzzle } from './data';
 
 export type MoveVerdict =
   | { ok: true; solved: boolean; replyUci?: string; alternative?: boolean }
-  | { ok: false; reason: string };
+  | { ok: false; reason: MessageKey };
 
 /**
  * Kiểm tra nước đi của người chơi tại bước `step` (0, 2, 4...) trong Puzzle.
@@ -44,7 +45,7 @@ export async function checkPuzzleMove(
     }
   }
 
-  return { ok: false, reason: 'Chưa phải nước đi tối ưu. Hãy thử lại hoặc xem gợi ý!' };
+  return { ok: false, reason: "solver.thatMoveMissesTheSolution" };
 }
 
 /** Cập nhật điểm Elo Puzzle theo công thức Elo chuẩn (K = 24). */

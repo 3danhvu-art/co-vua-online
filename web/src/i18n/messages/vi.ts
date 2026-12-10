@@ -1,4 +1,6 @@
+import learning from './learning/vi';
 const messages = {
+  ...learning,
   "serverUnavailable": "Chưa cấu hình máy chủ, chỉ chơi được chung máy và với máy.",
   "signOutFailed": "Không đăng xuất được. Hãy thử lại.",
   "finishGameBeforeSignOut": "Đang có ván chưa xong, hãy kết thúc ván trước khi đăng xuất.",

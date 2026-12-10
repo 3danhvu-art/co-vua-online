@@ -148,3 +148,5 @@
   .wcc-options-clock .wc-btn { padding-inline: 4px; font-size: 14px; }
   .wcc-setup .wc-btn.big { min-height: 48px; padding-block: 8px; }
 }
+
+.wcc-heading h1 { overflow-wrap: anywhere; }

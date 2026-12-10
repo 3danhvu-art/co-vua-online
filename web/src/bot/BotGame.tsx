@@ -90,10 +90,10 @@ export default function BotGame({
   );
 }
 
-const ELO_GROUPS: readonly { title: string; keys: readonly Level[] }[] = [
-  { title: 'Nhập môn & Phong trào', keys: ['elo400', 'elo600', 'elo800', 'elo1000'] },
-  { title: 'Câu lạc bộ & Kiện tướng', keys: ['elo1200', 'elo1500', 'elo1800', 'elo2200'] },
-  { title: 'Siêu Kiện tướng & Engine', keys: ['elo2500', 'elo2800', 'elo3200', 'elo3600'] },
+const ELO_GROUPS: readonly { title: 'botGame.beginnerGroup' | 'botGame.clubGroup' | 'botGame.engineGroup'; keys: readonly Level[] }[] = [
+  { title: 'botGame.beginnerGroup', keys: ['elo400', 'elo600', 'elo800', 'elo1000'] },
+  { title: 'botGame.clubGroup', keys: ['elo1200', 'elo1500', 'elo1800', 'elo2200'] },
+  { title: 'botGame.engineGroup', keys: ['elo2500', 'elo2800', 'elo3200', 'elo3600'] },
 ];
 
 function Setup({
@@ -148,19 +148,19 @@ function Setup({
             <div className="wcc-elo-groups">
               {ELO_GROUPS.map((group) => (
                 <div className="wcc-elo-group" key={group.title}>
-                  <span className="wcc-elo-group-title">{group.title}</span>
+                  <span className="wcc-elo-group-title">{t(group.title)}</span>
                   <div className="wcc-options wcc-options-elo">
                     {group.keys.map((key) =>
-                      option(key, level, LEVELS[key].label, setLevel, LEVELS[key].elo),
+                      option(key, level, t(LEVELS[key].label), setLevel, LEVELS[key].elo),
                     )}
                   </div>
                 </div>
               ))}
             </div>
-            <p className="wc-hint">{currentLevel.label} ({currentLevel.elo} Elo): {currentLevel.tagline}</p>
+            <p className="wc-hint">{t(currentLevel.label)} ({currentLevel.elo} Elo): {t(currentLevel.tagline)}</p>
             {(level === 'elo3200' || level === 'elo3600') && (
               <p className="wcc-full-engine-note">
-                Chế độ Engine toàn lực: Stockfish sẽ tính sâu tối đa trong giới hạn an toàn của trình duyệt.
+                {t('botGame.fullEngineModeStockfishSearches')}
               </p>
             )}
           </fieldset>
@@ -176,10 +176,10 @@ function Setup({
             <legend>{t('timeControl')}</legend>
             <div className="wcc-options wcc-options-clock">
               {(Object.keys(TIME_CONTROLS) as TimeControlId[]).map((id) =>
-                option(id, timeControl, TIME_CONTROLS[id].label, setTimeControl),
+                option(id, timeControl, t(TIME_CONTROLS[id].label), setTimeControl),
               )}
             </div>
-            <p className="wc-hint">{TIME_CONTROLS[timeControl].tagline}</p>
+            <p className="wc-hint">{t(TIME_CONTROLS[timeControl].tagline)}</p>
           </fieldset>
           <button type="submit" className="wc-btn primary big" data-sfx="game-start">{t('start')}</button>
         </form>
@@ -394,12 +394,12 @@ function Playing({
   const lastWasPlayer = lastIndex >= 0 && mine(lastIndex);
   const primaryAdvice =
     coachMode !== 'off' && lastIndex >= 0
-      ? buildCoachAdvice(moves[lastIndex], analysis.reviewed[lastIndex], lastWasPlayer, coachMode)
+      ? buildCoachAdvice(analysis.reviewed[lastIndex], lastWasPlayer, coachMode, t)
       : null;
   const coachAdvice =
     primaryAdvice ??
     (coachMode !== 'off' && !lastWasPlayer && undoTo >= 0
-      ? buildCoachAdvice(moves[undoTo], analysis.reviewed[undoTo], true, coachMode)
+      ? buildCoachAdvice(analysis.reviewed[undoTo], true, coachMode, t)
       : null);
 
   const currentEval = analysis.evals[moves.length];
@@ -407,19 +407,19 @@ function Playing({
   const currentFen = replay(moves, fen).fen();
   const threat =
     coachMode !== 'off' && !isOver && !botTurn
-      ? detectThreats(currentFen, you)
+      ? detectThreats(currentFen, you, t)
       : null;
   const principleTip =
     !fen && coachMode === 'full' && !isOver && !botTurn
-      ? checkOpeningPrinciples(moves, you)
+      ? checkOpeningPrinciples(moves, you, t)
       : null;
   const coachReport =
     !fen && coachMode !== 'off' && isOver && moves.length > 0
-      ? buildCoachReport(moves, analysis.reviewed, you)
+      ? buildCoachReport(moves, analysis.reviewed, you, t)
       : null;
   const hintText =
     coachMode !== 'off' && hintLevel > 0 && bestForPlayer
-      ? buildHintText(currentFen, bestForPlayer, hintLevel as 1 | 2)
+      ? buildHintText(currentFen, bestForPlayer, hintLevel as 1 | 2, t)
       : null;
   const hintArrows =
     coachMode !== 'off' && hintLevel === 2 && bestForPlayer
@@ -456,7 +456,7 @@ function Playing({
     const ms = (color === 'w' ? displayClock?.whiteMs : displayClock?.blackMs) ?? 0;
     const active = !isOver && activeTurn === color;
     const low = ms > 0 && ms <= 15_000;
-    const label = isYou ? t('you') : `${LEVELS[level].label} (${LEVELS[level].elo})`;
+    const label = isYou ? t('you') : `${t(LEVELS[level].label)} (${LEVELS[level].elo})`;
     return (
       <div className={`wcc-player${active ? ' active' : ''}`}>
         <span>
@@ -466,7 +466,7 @@ function Playing({
         </span>
         {displayClock && <strong
           role="timer"
-          aria-label={t('clock0', isYou ? 'của bạn' : 'máy')}
+          aria-label={t(isYou ? 'yourClock' : 'computerClock')}
           className={low ? 'wcc-clock-low' : undefined}
         >
           {formatClockMs(ms)}
@@ -506,7 +506,7 @@ function Playing({
               }}
             >
               {(Object.keys(COACH_MODES) as CoachMode[]).map((m) => (
-                <option key={m} value={m}>{COACH_MODES[m].label}</option>
+                <option key={m} value={m}>{t(COACH_MODES[m].label)}</option>
               ))}
             </select>
           </label>
@@ -533,7 +533,7 @@ function Playing({
       controls={
         <>
           <p>
-            {t('level')} <strong>{LEVELS[level].label} ({LEVELS[level].elo} Elo)</strong> {t('youPlay')} {you === 'w' ? t('white') : t('black')}
+            {t('level')} <strong>{t(LEVELS[level].label)} ({LEVELS[level].elo} Elo)</strong> {t('youPlay')} {you === 'w' ? t('white') : t('black')}
             {timeControl !== 'unlimited' && ` · ${timeCfg.shortLabel}`}
           </p>
           {failed && (

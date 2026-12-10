@@ -1,3 +1,4 @@
+import { type Translate, vietnamese } from '../i18n/locale';
 import { type Color } from 'shared';
 import { accuracy } from '../analysis/judge';
 import type { Reviewed } from '../analysis/useAnalysis';
@@ -36,6 +37,7 @@ export function buildCoachReport(
   moves: readonly string[],
   reviewed: readonly (Reviewed | undefined)[],
   playerColor: Color,
+  t: Translate = vietnamese,
 ): CoachGameReport {
   const isMine = (ply: number) => (ply % 2 === 0) === (playerColor === 'w');
 
@@ -72,40 +74,40 @@ export function buildCoachReport(
   let recommendation: CoachRecommendation;
   if (openingAcc !== null && openingAcc < 70) {
     recommendation = {
-      title: 'Củng cố giai đoạn Khai cuộc',
-      reason: `Độ chính xác khai cuộc của bạn đạt ${openingAcc}%. Luyện lại các thế khai cuộc và phòng thủ chuẩn sẽ giúp bạn vào trung cuộc vững hơn.`,
+      title: t('report.strengthenYourOpeningPlay'),
+      reason: t('report.yourOpeningAccuracyWas0', openingAcc),
       to: '/courses',
-      ctaLabel: 'Mở Khóa học Khai cuộc & Phòng thủ',
+      ctaLabel: t('report.openTheOpeningAndDefense'),
     };
   } else if (blunders + mistakes + misses >= 2) {
     recommendation = {
-      title: 'Rèn phản xạ chiến thuật',
-      reason: `Ván này bạn có ${blunders} sai lầm nghiêm trọng, ${mistakes} sai lầm và ${misses} lần bỏ lỡ cơ hội. Giải thêm Puzzle sẽ giúp giảm nhanh lỗi treo quân.`,
+      title: t('report.sharpenYourTactics'),
+      reason: t('report.youHad0Blunders1', blunders, mistakes, misses),
       to: '/puzzles',
-      ctaLabel: 'Luyện Bài tập Chiến thuật (Puzzle)',
+      ctaLabel: t('report.practiceTacticsPuzzles'),
     };
   } else if (endgameAcc !== null && endgameAcc < 75) {
     recommendation = {
-      title: 'Nâng cao kỹ thuật Tàn cuộc',
-      reason: `Độ chính xác tàn cuộc đạt ${endgameAcc}%. Hãy ôn lại kỹ thuật chiếu hết bằng Xe/Hậu và Đối Vua trong Khóa học.`,
+      title: t('report.improveYourEndgameTechnique'),
+      reason: t('report.yourEndgameAccuracyWas0', endgameAcc),
       to: '/courses',
-      ctaLabel: 'Ôn Chặng Tàn cuộc',
+      ctaLabel: t('report.reviewEndgameLessons'),
     };
   } else {
     recommendation = {
-      title: 'Phong độ rất ổn định!',
-      reason: 'Bạn kiểm soát thế trận khá tốt. Hãy thử thách bản thân với chế độ Chuỗi bất bại (Puzzle Streak) hoặc tăng mức Elo của Bot nhé!',
+      title: t('report.consistentPlay'),
+      reason: t('report.youKeptThePositionUnder'),
       to: '/puzzles',
-      ctaLabel: 'Thử sức Chuỗi bất bại',
+      ctaLabel: t('report.tryAPuzzleStreak'),
     };
   }
 
   return {
     overallAccuracy: accuracy(allDrops),
     phases: {
-      opening: { label: 'Khai cuộc', accuracy: openingAcc, movesCount: openingDrops.length },
-      middlegame: { label: 'Trung cuộc', accuracy: middleAcc, movesCount: middleDrops.length },
-      endgame: { label: 'Tàn cuộc', accuracy: endgameAcc, movesCount: endgameDrops.length },
+      opening: { label: t('openingName'), accuracy: openingAcc, movesCount: openingDrops.length },
+      middlegame: { label: t('report.middlegame'), accuracy: middleAcc, movesCount: middleDrops.length },
+      endgame: { label: t('theme.endgame'), accuracy: endgameAcc, movesCount: endgameDrops.length },
     },
     blunders,
     mistakes,

@@ -1,3 +1,4 @@
+import type { MessageKey } from '../i18n/messages/vi';
 export type VisualThemeId = 'classic-dark' | 'meadow-light' | 'sakura-blossom' | 'royal-crimson';
 export type SoundPackId = 'chess-default' | 'pixel-default' | VisualThemeId;
 
@@ -41,30 +42,30 @@ export const SFX_NAMES: readonly SfxName[] = [
   'ui-click',
 ];
 
-export const SOUND_PACK_LABELS: Record<SoundPackId, string> = {
-  'chess-default': 'Mặc định Cờ vua (Gỗ chuẩn chess.com)',
-  'pixel-default': 'Mặc định Pixel (Retro sắc nét)',
-  'classic-dark': 'Tối cổ điển (Gỗ ấm · Sắc nét)',
-  'meadow-light': 'Sáng tự nhiên (Nhẹ dịu · Kalimba/Gỗ mềm)',
-  'sakura-blossom': 'Anh đào (Êm ái · Chuông gió mượt)',
-  'royal-crimson': 'Hoàng gia Kỵ sĩ (Giáp sắt · Kiếm & Kèn đồng)',
+export const SOUND_PACK_LABELS: Record<SoundPackId, MessageKey> = {
+  'chess-default': "soundPack.chess-default",
+  'pixel-default': "soundPack.pixel-default",
+  'classic-dark': "soundPack.classic-dark",
+  'meadow-light': "soundPack.meadow-light",
+  'sakura-blossom': "soundPack.sakura-blossom",
+  'royal-crimson': "soundPack.royal-crimson",
 };
 
-export const VISUAL_THEME_MUSIC: Record<VisualThemeId, { label: string; musicPath: string }> = {
+export const VISUAL_THEME_MUSIC: Record<VisualThemeId, { label: MessageKey; musicPath: string }> = {
   'classic-dark': {
-    label: 'Tối cam · Nâu thẫm cổ điển',
+    label: "visualTheme.classic-dark.label",
     musicPath: 'audio/music/classic-dark.wav',
   },
   'meadow-light': {
-    label: 'Sáng ngà · Xanh nhẹ tự nhiên',
+    label: "visualTheme.meadow-light.label",
     musicPath: 'audio/music/meadow-light.wav',
   },
   'sakura-blossom': {
-    label: 'Trắng hồng · Anh đào thơ mộng',
+    label: "visualTheme.sakura-blossom.label",
     musicPath: 'audio/music/sakura-blossom.wav',
   },
   'royal-crimson': {
-    label: 'Đỏ vàng · Đen hoàng gia quý phái',
+    label: "visualTheme.royal-crimson.label",
     musicPath: 'audio/music/royal-crimson.wav',
   },
 };

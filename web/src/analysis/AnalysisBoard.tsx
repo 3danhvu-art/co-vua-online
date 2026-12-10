@@ -1,6 +1,8 @@
+import type { MessageKey } from '../i18n/messages/vi';
+import { chessStatus } from '../i18n/chessStatus';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useState } from 'react';
-import { getStatus, replay, statusText } from 'shared';
+import { getStatus, replay } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import { type Engine, loadStockfish } from '../bot/engine';
 import { useMoveSfx } from '../audio/chessSfx';
@@ -51,7 +53,7 @@ export default function AnalysisBoard({
   loadBook = defaultLoadBook,
   initialFen,
 }: Props) {
-  const { locale, t } = useLocale();
+  const { t } = useLocale();
   const [baseFen, setBaseFen] = useState<string | undefined>(() => parseValidFen(initialFen));
   const [moves, setMoves] = useState<string[]>([]);
   const [step, setStep] = useState(0);
@@ -62,8 +64,8 @@ export default function AnalysisBoard({
   const [playedMove, setPlayedMove] = useState<string | null>(null);
 
   const [importText, setImportText] = useState('');
-  const [importError, setImportError] = useState<string | null>(() =>
-    initialFen && !parseValidFen(initialFen) ? 'Chuỗi FEN từ liên kết không hợp lệ.' : null,
+  const [importError, setImportError] = useState<MessageKey | null>(() =>
+    initialFen && !parseValidFen(initialFen) ? 'analysisBoard.theFenInTheLink' : null,
   );
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function AnalysisBoard({
       setPlayedMove(null);
     } else {
       setImportOpen(true);
-      setImportError('Chuỗi FEN từ liên kết không hợp lệ.');
+      setImportError('analysisBoard.theFenInTheLink');
     }
   }, [initialFen]);
 
@@ -133,7 +135,7 @@ export default function AnalysisBoard({
       setStep(history.length);
       setImportText('');
     } catch {
-      setImportError('Chuỗi FEN hoặc PGN không hợp lệ. Vui lòng kiểm tra lại.');
+      setImportError('analysisBoard.invalidFenOrPgnCheck');
     }
   }
 
@@ -145,14 +147,13 @@ export default function AnalysisBoard({
     setPlayedMove(null);
   }
 
-  const turn = chess.turn();
 
   return (
     <ClassicMatch
       alignBoard
-      controlsTitle="Phân tích thế cờ"
-      title="Bàn cờ Phân tích Tự do"
-      status={status.over ? statusText(status) : `Lượt ${turn === 'w' ? 'Trắng' : 'Đen'}`}
+      controlsTitle={t('analysisBoard.positionAnalysis')}
+      title={t('analysisBoard.freeAnalysisBoard')}
+      status={chessStatus(status, t)}
       tone={status.over ? 'over' : status.check ? 'check' : undefined}
       moves={shownMoves}
       moveKinds={autoAnalyze ? analysis.reviewed.map((move) => move?.kind) : undefined}
@@ -160,22 +161,22 @@ export default function AnalysisBoard({
       headerAction={
         <>
           <label className="wc-switch wca-import-toggle">
-            <span>Nhập FEN/PGN</span>
+            <span>{t('analysisBoard.importFenPgn')}</span>
             <input type="checkbox" role="switch" checked={importOpen} aria-controls="wca-import" onChange={(e) => setImportOpen(e.target.checked)} />
             <span className="track" aria-hidden />
           </label>
           <div className="wca-import" id="wca-import" hidden={!importOpen}>
-            <label className="wc-hint" htmlFor="wca-fen-pgn">Nạp FEN hoặc PGN:</label>
+            <label className="wc-hint" htmlFor="wca-fen-pgn">{t('analysisBoard.loadFenOrPgn')}</label>
             <textarea
               id="wca-fen-pgn"
               rows={2}
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder="Dán chuỗi FEN hoặc PGN vào đây…"
+              placeholder={t('analysisBoard.pasteFenOrPgnHere')}
             />
-            {importError && <p className="wc-error" role="alert">{importError}</p>}
+            {importError && <p className="wc-error" role="alert">{t(importError)}</p>}
             <button type="button" className="wc-btn primary" onClick={handleImport}>
-              Nạp thế cờ
+              {t('analysisBoard.loadPosition')}
             </button>
           </div>
         </>
@@ -202,21 +203,21 @@ export default function AnalysisBoard({
               className="wc-btn"
               onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
             >
-              <Icon name="flip" />Xoay bàn
+              <Icon name="flip" />{t('flipBoard')}
             </button>
             <button type="button" className="wc-btn" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
-              ← Lùi
+              {t('analysisBoard.previous')}
             </button>
             <button type="button" className="wc-btn" disabled={step >= moves.length} onClick={() => setStep((s) => Math.min(moves.length, s + 1))}>
-              Tiến →
+              {t('analysisBoard.next')}
             </button>
             <button type="button" className="wc-btn" onClick={resetAll}>
-              <Icon name="plus" />Mới
+              <Icon name="plus" />{t('analysisBoard.new')}
             </button>
           </div>
 
           <label className="wc-switch">
-            <span>Tự động phân tích (3 nhánh · Depth {DEPTH})</span>
+            <span>{t('analysisBoard.autoAnalyzeSettings', MULTIPV, DEPTH)}</span>
             <input
               type="checkbox"
               role="switch"
@@ -230,7 +231,7 @@ export default function AnalysisBoard({
           </label>
 
           <label className="wc-switch">
-            <span>Hiện thanh đánh giá</span>
+            <span>{t('analysisBoard.showEvaluationBar')}</span>
             <input type="checkbox" role="switch" checked={showBar} onChange={(e) => {
               setShowBar(e.target.checked);
               saveDisplay(BAR_KEY, e.target.checked);
@@ -248,9 +249,9 @@ export default function AnalysisBoard({
           {autoAnalyze && (
             <>
               <div className="wca-lines" aria-live="polite">
-                <h3>Gợi ý cho lượt tới</h3>
-                {!currentEval && !analysis.failed && <p className="wc-hint">Đang tính toán 3 nhánh tốt nhất…</p>}
-                {status.over && <p className="wc-hint">Thế cờ đã kết thúc.</p>}
+                <h3>{t('analysisBoard.optionsForTheNextTurn')}</h3>
+                {!currentEval && !analysis.failed && <p className="wc-hint">{t('analysisBoard.calculatingTheThreeBestLines')}</p>}
+                {status.over && <p className="wc-hint">{t('analysisBoard.thePositionIsFinished')}</p>}
                 {suggestions.length > 0 && (
                   <ol className="wca-pv-list">
                     {suggestions.map(({ lan, kind, score, san }) => (
@@ -263,21 +264,21 @@ export default function AnalysisBoard({
                   </ol>
                 )}
               </div>
-              <section className="wca-card" aria-label="Đánh giá nước đi">
-                <h3>Đánh giá nước đi</h3>
+              <section className="wca-card" aria-label={t('moveEvaluation')}>
+                <h3>{t('moveEvaluation')}</h3>
                 <MoveCard san={shownMoves.at(-1)} reviewed={reviewed} failed={analysis.failed} showDialogue={false} />
               </section>
               <section className="wca-card wca-voice" aria-label={t('analysisVoice')} aria-live="polite">
                 <h3>{t('analysisVoice')}</h3>
                 <p>{reviewed
-                  ? (locale === 'vi' ? MOVE_VOICE[reviewed.kind] : reviewed.dialogue)
+                  ? (reviewed.dialogue || t(MOVE_VOICE[reviewed.kind]))
                   : t('analysisVoiceEmpty')}</p>
               </section>
             </>
           )}
 
           <div className="wca-fen-out">
-            <span className="wc-hint">FEN hiện tại:</span>
+            <span className="wc-hint">{t('analysisBoard.currentFen')}</span>
             <code>{currentFen}</code>
           </div>
         </div>

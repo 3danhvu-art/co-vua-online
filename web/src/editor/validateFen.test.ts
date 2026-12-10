@@ -18,7 +18,7 @@ describe('validateFen & board editor helpers', () => {
     expect(sanitizeAndValidateFen('8/8/8/8/8/8/8/4K3 w - - 0 1').valid).toBe(false);
     expect(sanitizeAndValidateFen('4k1P1/8/8/8/8/8/8/4K3 w - - 0 1')).toEqual({
       valid: false,
-      reason: 'Tốt không được đứng ở hàng 1 hoặc hàng 8.',
+      reason: 'validateFen.pawnOnBackRank',
     });
   });
 

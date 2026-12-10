@@ -1,14 +1,17 @@
+import type { MessageKey } from '../i18n/messages/vi';
+import { type Translate, vietnamese } from '../i18n/locale';
 import { Chess, type Square } from 'chess.js';
 import type { MoveKind } from '../analysis/judge';
-import { PIECE_NAME, uciToSan } from '../analysis/material';
+import { uciToSan } from '../analysis/material';
+import { PIECE_KIND } from '../ui/game-data';
 import type { Reviewed } from '../analysis/useAnalysis';
 
 export type CoachMode = 'off' | 'mistakes' | 'full';
 
-export const COACH_MODES: Record<CoachMode, { label: string; desc: string }> = {
-  off: { label: 'Tắt', desc: 'Tự đánh không có nhận xét.' },
-  mistakes: { label: 'Khi sai lớn', desc: 'Chỉ nhắc khi bạn mắc sai lầm hoặc bỏ lỡ.' },
-  full: { label: 'Toàn trận', desc: 'Đồng hành, khen nước hay và cảnh báo từng lượt.' },
+export const COACH_MODES: Record<CoachMode, { label: MessageKey; desc: MessageKey }> = {
+  off: { label: "coachMode.off.label", desc: "coachMode.off.desc" },
+  mistakes: { label: "coachMode.mistakes.label", desc: "coachMode.mistakes.desc" },
+  full: { label: "coachMode.full.label", desc: "coachMode.full.desc" },
 };
 
 export type CoachMood = 'praise' | 'info' | 'warn' | 'blunder';
@@ -28,10 +31,10 @@ const MISTAKE_KINDS: readonly MoveKind[] = ['miss', 'mistake', 'blunder'];
  * Trả về null nếu chế độ hiện tại không cần lên tiếng.
  */
 export function buildCoachAdvice(
-  san: string,
   reviewed: Reviewed | undefined,
   isPlayerMove: boolean,
   mode: CoachMode,
+  t: Translate = vietnamese,
 ): CoachAdvice | null {
   if (mode === 'off' || !reviewed) return null;
 
@@ -41,8 +44,8 @@ export function buildCoachAdvice(
     if (MISTAKE_KINDS.includes(reviewed.kind)) {
       return {
         mood: 'info',
-        title: 'Cơ hội phản công!',
-        message: `Đối thủ vừa đi ${san} chưa chuẩn xác. Hãy quan sát kỹ để tận dụng sơ hở này nhé!`,
+        title: t('coach.aChanceToCounterattack'),
+        message: t('coach.opponentMistake'),
         canRetry: false,
       };
     }
@@ -56,7 +59,7 @@ export function buildCoachAdvice(
   if (reviewed.kind === 'brilliant') {
     return {
       mood: 'praise',
-      title: `Nước thiên tài! (${san})`,
+      title: t('coach.brilliantMove'),
       message: reviewed.main,
       canRetry: false,
     };
@@ -64,7 +67,7 @@ export function buildCoachAdvice(
   if (reviewed.kind === 'great' || reviewed.kind === 'best') {
     return {
       mood: 'praise',
-      title: reviewed.kind === 'great' ? `Nước đi tuyệt vời! (${san})` : `Nước tốt nhất! (${san})`,
+      title: reviewed.kind === 'great' ? t('coach.greatMove') : t('coach.bestMove'),
       message: reviewed.main,
       canRetry: false,
     };
@@ -72,7 +75,7 @@ export function buildCoachAdvice(
   if (reviewed.kind === 'book') {
     return {
       mood: 'praise',
-      title: `Chuẩn sách khai cuộc (${san})`,
+      title: t('coach.bookMove'),
       message: reviewed.main,
       canRetry: false,
     };
@@ -80,7 +83,7 @@ export function buildCoachAdvice(
   if (reviewed.kind === 'excellent' || reviewed.kind === 'good') {
     return {
       mood: 'info',
-      title: reviewed.kind === 'excellent' ? `Rất tốt (${san})` : `Nước ổn định (${san})`,
+      title: reviewed.kind === 'excellent' ? t('coach.excellentMove') : t('coach.solidMove'),
       message: reviewed.main,
       suggestion: reviewed.better ?? undefined,
       canRetry: false,
@@ -89,7 +92,7 @@ export function buildCoachAdvice(
   if (reviewed.kind === 'inaccuracy') {
     return {
       mood: 'warn',
-      title: `Hơi thiếu chính xác (${san})`,
+      title: t('coach.aSlightInaccuracy'),
       message: reviewed.main,
       suggestion: reviewed.better ?? undefined,
       canRetry: true,
@@ -98,9 +101,9 @@ export function buildCoachAdvice(
 
   // miss, mistake, blunder
   const titleMap: Record<'miss' | 'mistake' | 'blunder', string> = {
-    miss: `Tiếc quá, bạn bỏ lỡ cơ hội! (${san})`,
-    mistake: `Cẩn thận, nước này hơi mạo hiểm (${san})`,
-    blunder: `Khoan đã! Sai lầm nghiêm trọng (${san})`,
+    miss: t('coach.aMissedOpportunity'),
+    mistake: t('coach.aRiskyChoice'),
+    blunder: t('coach.aSeriousMistake'),
   };
   return {
     mood: 'blunder',
@@ -116,7 +119,7 @@ export function buildCoachAdvice(
  * Nấc 1: Chỉ ra quân cờ và ô xuất phát.
  * Nấc 2: Đọc rõ nước đi chuẩn SAN (kết hợp mũi tên trên GameBoard).
  */
-export function buildHintText(fen: string, bestLan: string | null | undefined, level: 1 | 2): string | null {
+export function buildHintText(fen: string, bestLan: string | null | undefined, level: 1 | 2, t: Translate = vietnamese): string | null {
   if (!bestLan || bestLan.length < 4) return null;
   const from = bestLan.slice(0, 2) as Square;
   const chess = new Chess(fen);
@@ -124,12 +127,12 @@ export function buildHintText(fen: string, bestLan: string | null | undefined, l
   if (!piece) return null;
 
   if (level === 1) {
-    return `Gợi ý: Hãy chú ý quân ${PIECE_NAME[piece.type]} đang đứng ở ô ${from}.`;
+    return t('coach.pieceHint', t(PIECE_KIND[piece.type]), from);
   }
   const san = uciToSan(fen, bestLan);
   return san
-    ? `Nước tối ưu nhất lúc này là ${san} (xem mũi tên xanh trên bàn cờ).`
-    : `Hãy di chuyển quân ${PIECE_NAME[piece.type]} từ ${from} đến ${bestLan.slice(2, 4)}.`;
+    ? t('coach.moveHint', san)
+    : t('coach.squareHint', t(PIECE_KIND[piece.type]), from, bestLan.slice(2, 4));
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;

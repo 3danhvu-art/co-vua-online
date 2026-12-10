@@ -128,7 +128,7 @@ export function LoadoutPicker({ side, presets, value, onChange, pieceSrc }: {
   );
 }
 
-/** Ability legend with AI 3 icons; Tầm xa lists its move per piece type (text from shared RANGE_TEXT). */
+/** Ability legend with AI 3 icons; Tầm xa lists its move per piece type (text from the locale catalog). */
 export function AbilityLegend({ rangeText }: { rangeText: Readonly<Record<PieceType, string>> }) {
   const { t } = useLocale();
   return (
@@ -230,7 +230,7 @@ function SideRow({ side, preset, active, over, pieceSrc }: {
 export function WeirdTable({
   status, over, check, turn, moveNumber, presets, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, rangeText,
 }: {
-  /** Status line from shared statusText(), e.g. "Lượt Trắng". Kept alone in the role="status" element. */
+  /** Status line from the localized game status, e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
   over: boolean;
   check?: boolean;

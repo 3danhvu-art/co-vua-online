@@ -1,3 +1,5 @@
+import { type LocalizedText, localize } from '../i18n/locale';
+import { useLocale } from '../i18n/LocaleProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getStatus, playMove, type Promotion, replay } from 'shared';
@@ -41,6 +43,7 @@ export default function CoursePage({
   syncClient,
   syncDelayMs = 1500,
 }: Props) {
+  const { t } = useLocale();
   const [progress, setProgress] = useState(() => loadCourseProgress(localStorage));
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeDrillId, setActiveDrillId] = useState<string | null>(null);
@@ -104,10 +107,10 @@ export default function CoursePage({
   const syncBadge = userId ? (
     <span className="wccr-sync" role="status" data-status={activeSyncClient ? syncStatus : 'offline'}>
       {!activeSyncClient || syncStatus === 'error'
-        ? 'Lưu cục bộ (ngoại tuyến)'
+        ? t('puzzleGame.savedLocallyOffline')
         : syncStatus === 'saving'
-          ? 'Đang lưu…'
-          : 'Đã đồng bộ ✓'}
+          ? t('puzzleGame.saving')
+          : t('puzzleGame.synced')}
     </span>
   ) : null;
 
@@ -142,12 +145,12 @@ export default function CoursePage({
     <section className="wccr-overview" aria-labelledby="courses-title">
       <header className="wccr-head">
         <div>
-          <h1 id="courses-title">Khóa học Cờ Vua Cơ Bản</h1>
-          <p className="wc-hint">Lộ trình 5 chặng học tương tác, kèm các thế tàn cuộc để luyện với Stockfish.</p>
+          <h1 id="courses-title">{t('coursePage.beginnerChessCourse')}</h1>
+          <p className="wc-hint">{t('coursePage.fiveInteractiveStagesPlusEndgame')}</p>
         </div>
         <div className="wccr-head-meta">
           <div className="wccr-progress-pill" role="status">
-            Hoàn thành: <strong>{doneCount}/{LESSONS.length}</strong> bài trong lộ trình
+            {t('coursePage.completedCount', doneCount, LESSONS.length)}
           </div>
           {syncBadge}
         </div>
@@ -158,9 +161,9 @@ export default function CoursePage({
           const items = LESSONS.filter((l) => l.stage === stage.id);
           const stageDone = items.filter((l) => progress.completedIds.includes(l.id)).length;
           return (
-            <Panel key={stage.id} title={`${stage.number} · ${stage.title}`} className="wccr-stage-card">
-              <p className="wc-hint">{stage.description}</p>
-              <p className="wccr-stage-count">{stageDone}/{items.length} bài đã xong</p>
+            <Panel key={stage.id} title={`${stage.number} · ${t(stage.title)}`} className="wccr-stage-card">
+              <p className="wc-hint">{t(stage.description)}</p>
+              <p className="wccr-stage-count">{t('coursePage.stageCount', stageDone, items.length)}</p>
               <ul className="wccr-lesson-list">
                 {items.map((lesson) => {
                   const done = progress.completedIds.includes(lesson.id);
@@ -174,10 +177,10 @@ export default function CoursePage({
                         <span className="wccr-check" aria-hidden>{done ? '✓' : '▶'}</span>
                         <span className="wccr-lesson-copy">
                           <strong>
-                            {lesson.title}
+                            {t(lesson.title)}
                             {lesson.eco ? ` (${lesson.eco})` : ''}
                           </strong>
-                          <small>{lesson.summary}</small>
+                          <small>{t(lesson.summary)}</small>
                         </span>
                         <LessonArt fen={lesson.fen} line={lesson.openingBook ? lesson.solution.slice(0, 4) : undefined} />
                       </button>
@@ -190,8 +193,8 @@ export default function CoursePage({
         })}
       </div>
 
-      <Panel title="06 · Tàn cuộc Thực chiến (Đấu với Stockfish)" className="wccr-stage-card wccr-drills">
-        <p className="wc-hint">Đánh tự do trực tiếp với Stockfish (2200 Elo) trên 6 thế tàn cuộc kinh điển.</p>
+      <Panel title={t('coursePage.label06EndgamePracticeVsStockfish')} className="wccr-stage-card wccr-drills">
+        <p className="wc-hint">{t('coursePage.playSixClassicEndgamePositions')}</p>
         <ul className="wccr-lesson-list">
           {ENDGAME_DRILLS.map((drill) => (
             <li key={drill.id}>
@@ -206,8 +209,8 @@ export default function CoursePage({
               >
                 <span className="wccr-check" aria-hidden>⚔</span>
                 <span className="wccr-lesson-copy">
-                  <strong>{drill.title} ({drill.goal === 'win' ? 'Thắng' : 'Thủ hòa'})</strong>
-                  <small>{drill.summary}</small>
+                  <strong>{t(drill.title)} ({drill.goal === 'win' ? t('gameWon') : t('coursePage.holdADraw')})</strong>
+                  <small>{t(drill.summary)}</small>
                 </span>
                 <LessonArt fen={drill.fen} />
               </button>
@@ -247,13 +250,14 @@ function LessonRunner({
   onBack: () => void;
   onNext?: () => void;
 }) {
+  const { t } = useLocale();
   type LessonSession = {
     ownerId: string;
     moves: string[];
     step: number;
     state: 'playing' | 'wrong' | 'done';
     replying: boolean;
-    feedback: string | null;
+    feedback: LocalizedText | null;
     showHint: boolean;
   };
   const freshLesson = (ownerId: string): LessonSession => ({
@@ -325,8 +329,8 @@ function LessonRunner({
         moves: nextMoves,
         state: 'wrong',
         feedback: altBook
-          ? `Nước này thuộc biến khác trong sách (${altBook.name} · ${altBook.eco}), nhưng bài này đang luyện ${lesson.title}. Hãy bấm "Thử lại"!`
-          : 'Chưa đúng ý bài học. Hãy bấm "Thử lại" hoặc xem gợi ý nhé!',
+          ? ['coursePage.alternativeBookLine', altBook.name, altBook.eco, [lesson.title]]
+          : 'coursePage.offLessonLine',
       }));
       return;
     }
@@ -352,7 +356,7 @@ function LessonRunner({
       moves: nextMoves,
       showHint: false,
       replying: true,
-      feedback: 'Chính xác! Tiếp tục nước kế tiếp…',
+      feedback: 'coursePage.correctContinue',
     }));
     const rFrom = replyUci.slice(0, 2);
     const rTo = replyUci.slice(2, 4);
@@ -386,16 +390,16 @@ function LessonRunner({
 
   const statusLabel =
     state === 'done'
-      ? 'Hoàn thành bài học!'
+      ? t('coursePage.lessonComplete')
       : state === 'wrong'
-        ? 'Chưa chính xác'
+        ? t('puzzleGame.notQuite')
         : replying
-          ? 'Đối thủ đang đáp lại…'
-          : `Thực hành (${sideToMove === 'w' ? 'Cầm Trắng' : 'Cầm Đen'})`;
+          ? t('puzzleGame.waitingForTheReply')
+          : t('coursePage.practice0', sideToMove === 'w' ? t('coursePage.playingWhite') : t('coursePage.playingBlack'));
 
   return (
     <ClassicMatch
-      title={lesson.eco ? `${lesson.title} (${lesson.eco})` : lesson.title}
+      title={lesson.eco ? `${t(lesson.title)} (${lesson.eco})` : t(lesson.title)}
       status={statusLabel}
       tone={state === 'done' ? 'over' : state === 'wrong' ? 'check' : replying ? 'waiting' : undefined}
       moves={moves}
@@ -413,27 +417,27 @@ function LessonRunner({
       controls={
         <div className="wccr-lesson-panel">
           <button type="button" className="wc-btn" onClick={onBack}>
-            <Icon name="back" />Danh sách bài học
+            <Icon name="back" />{t('coursePage.lessonList')}
           </button>
 
           {currentOpening && (
             <p className="wc-hint" role="status">
-              📖 Sách khai cuộc: <strong>{currentOpening.name}</strong> ({currentOpening.eco})
+              {t('coursePage.openingBook')} <strong>{currentOpening.name}</strong> ({currentOpening.eco})
             </p>
           )}
 
           <ul className="wccr-theory">
             {lesson.theory.map((line, i) => (
-              <li key={i}>{line}</li>
+              <li key={i}>{t(line)}</li>
             ))}
           </ul>
 
           {showHint && state === 'playing' && (
-            <p className="wccr-box hint" role="status">💡 {lesson.hint}</p>
+            <p className="wccr-box hint" role="status">💡 {t(lesson.hint)}</p>
           )}
 
           {feedback && (
-            <p className={`wccr-box ${state}`} role="status">{feedback}</p>
+            <p className={`wccr-box ${state}`} role="status">{localize(t, feedback)}</p>
           )}
 
           <div className="wcc-actions">
@@ -450,24 +454,24 @@ function LessonRunner({
                   }))
                 }
               >
-                <Icon name="undo" />Thử lại
+                <Icon name="undo" />{t('tryAgain')}
               </button>
             )}
             {state === 'playing' && !replying && (
               <button type="button" className="wc-btn" onClick={() => patchSession((prev) => ({ ...prev, showHint: true }))}>
-                Gợi ý
+                {t('puzzleGame.hint')}
               </button>
             )}
             <button type="button" className="wc-btn" onClick={reset}>
-              Làm lại từ đầu
+              {t('coursePage.restart')}
             </button>
             {state === 'done' && onNext && (
               <button type="button" className="wc-btn primary" onClick={onNext}>
-                Bài tiếp theo →
+                {t('puzzleGame.nextPuzzle')}
               </button>
             )}
           </div>
-          {completed && <p className="wc-hint">✓ Đã lưu hoàn thành bài này.</p>}
+          {completed && <p className="wc-hint">{t('coursePage.lessonCompletionSaved')}</p>}
         </div>
       }
     />

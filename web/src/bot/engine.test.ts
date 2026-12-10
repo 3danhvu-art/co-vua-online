@@ -117,7 +117,7 @@ describe('createEngine', () => {
     const { worker } = fakeWorker();
     const answer = createEngine(worker).bestMove([], LEVELS.elo600);
     worker.onerror?.(new Error('404'));
-    await expect(answer).rejects.toThrow('Không tải được máy cờ');
+    await expect(answer).rejects.toThrow('Could not load the Stockfish worker');
   });
 });
 

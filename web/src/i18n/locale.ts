@@ -1,5 +1,6 @@
 import vi, { type MessageKey, type Messages } from './messages/vi';
 import enUS from './messages/en-US';
+import learningEnGB from './messages/learning/en-GB';
 import zhCN from './messages/zh-CN';
 import zhTW from './messages/zh-TW';
 import de from './messages/de';
@@ -14,11 +15,12 @@ export const languages = {
 } as const;
 
 export type Locale = keyof typeof languages;
-export const defaultLocale: Locale = 'zh-CN';
+export const defaultLocale: Locale = 'en-US';
 export const localeStorageKey = 'wc-locale';
 
 const enGB = {
   ...enUS,
+  ...learningEnGB,
   analyzeGame: 'Analyse game',
   'analysisInProgress': 'Analysing',
   moveAnalyzing: ': analysing…',
@@ -66,3 +68,11 @@ export function translator(locale: Locale): Translate {
 }
 
 export const vietnamese = translator('vi');
+
+export type LocalizedText = MessageKey | readonly [MessageKey, ...(string | number | LocalizedText)[]];
+
+export function localize(t: Translate, text: LocalizedText): string {
+  if (typeof text === 'string') return t(text);
+  const [key, ...args] = text;
+  return t(key, ...args.map((arg) => typeof arg === 'object' ? localize(t, arg) : arg));
+}

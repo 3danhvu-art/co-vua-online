@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { LanguagePicker, LocaleProvider } from '../i18n/LocaleProvider';
+import { localeStorageKey, vietnamese } from '../i18n/locale';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ChessboardOptions } from 'react-chessboard';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -48,15 +50,15 @@ describe('Puzzle & Course next-step transitions (anti blank-screen regression)',
     const singlePuzzle = [
       {
         id: 'pz-single',
-        title: 'Chiếu hết 1 nước',
+        title: 'theme.mateIn1',
         rating: 500,
         themes: ['mateIn1' as const],
         fen: '6k1/5ppp/7Q/8/8/8/8/6K1 w - - 0 1',
         solution: ['h6g7'],
-        hint: 'Hậu ăn Tốt',
-        explanation: 'Chiếu hết.',
+        hint: 'puzzle.pz-09.hint',
+        explanation: 'puzzle.pz-09.explanation',
       },
-    ];
+    ] as const;
     render(<PuzzleGame puzzles={singlePuzzle} />);
 
     playDrop('h6', 'g7');
@@ -69,8 +71,8 @@ describe('Puzzle & Course next-step transitions (anti blank-screen regression)',
   it('CoursePage không crash khi hoàn thành bài học và ấn Bài tiếp theo sang bài kế tiếp', async () => {
     render(<CoursePage loadBook={async () => new Map()} />);
 
-    const firstTitle = LESSONS[0].title;
-    const secondTitle = LESSONS[1].title;
+    const firstTitle = vietnamese(LESSONS[0].title);
+    const secondTitle = vietnamese(LESSONS[1].title);
     fireEvent.click(screen.getByText(firstTitle).closest('button')!);
 
     const uci = LESSONS[0].solution[0];
@@ -96,6 +98,7 @@ describe('Puzzle & Course next-step transitions (anti blank-screen regression)',
   });
 
   it('ErrorBoundary bắt lỗi render và cho phép Thử lại khôi phục giao diện', () => {
+    localStorage.setItem(localeStorageKey, 'vi');
     let shouldThrow = true;
     function Bomb() {
       if (shouldThrow) throw new Error('Simulated render crash');
@@ -103,16 +106,31 @@ describe('Puzzle & Course next-step transitions (anti blank-screen regression)',
     }
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(
-      <ErrorBoundary>
-        <Bomb />
-      </ErrorBoundary>,
+      <LocaleProvider>
+        <ErrorBoundary><Bomb /></ErrorBoundary>
+      </LocaleProvider>,
     );
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByText('Đã xảy ra sự cố hiển thị')).toBeTruthy();
 
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ngôn ngữ' }), { target: { value: 'en-US' } });
+    expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeTruthy();
     shouldThrow = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(screen.getByText('Đã khôi phục')).toBeTruthy();
     errSpy.mockRestore();
   });
+});
+
+it('translates feedback and the same puzzle position immediately when the locale changes', async () => {
+  render(<LocaleProvider><LanguagePicker /><PuzzleGame /></LocaleProvider>);
+  expect(screen.getByText('Queen and pawn checkmate')).toBeTruthy();
+  playDrop('h6', 'g7');
+  await screen.findByText('Qg7# is checkmate because the pawn on f6 protects the queen.');
+  const position = screen.getByTestId('mock-chessboard').getAttribute('data-fen');
+
+  fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'de' } });
+  expect(screen.getByText('Matt mit Dame und Bauer')).toBeTruthy();
+  expect(screen.getByText('Qg7# setzt matt, weil der Bauer auf f6 die Dame deckt.')).toBeTruthy();
+  expect(screen.getByTestId('mock-chessboard').getAttribute('data-fen')).toBe(position);
 });

@@ -1,3 +1,4 @@
+import type { MessageKey } from '../i18n/messages/vi';
 import { classify } from './classify';
 import { moveFacts } from './facts';
 import { type Eval, type MoveKind, toWhite } from './judge';
@@ -33,15 +34,15 @@ export function suggestedMoves(fen: string, evaluation: Eval, book: Book | null)
   });
 }
 
-export const MOVE_VOICE: Record<MoveKind, string> = {
-  book: 'Một bước quen thuộc. Hãy xem quân nào cần được phát triển tiếp.',
-  good: 'Nước đi này giữ được thế cờ. Bạn có thể tiếp tục với kế hoạch đang xây dựng.',
-  excellent: 'Bạn đã tìm được một phương án rất chắc. Hãy nhìn phản ứng mạnh nhất của bên kia.',
-  best: 'Đúng thời điểm. Đây là cách tận dụng thế cờ hiệu quả nhất.',
-  great: 'Một lựa chọn quan trọng. Các phương án khác khó giữ được cùng lợi thế.',
-  brilliant: 'Một cú hi sinh có tính toán. Hãy xem thế cờ thay đổi ra sao nếu đối thủ nhận quân.',
-  inaccuracy: 'Thế cờ vẫn chơi được. Thử so với phương án được gợi ý để xem mình đã nhường gì.',
-  mistake: 'Nước này làm thế cờ khó hơn. Quay lại một bước và xem đối thủ có thể đáp thế nào.',
-  blunder: 'Lợi thế vừa đổi đáng kể. Hãy kiểm tra các nước chiếu và bắt quân trước khi thử lại.',
-  miss: 'Có một cơ hội mạnh hơn ở thế vừa rồi. Lùi một bước để tìm đòn đó.',
+export const MOVE_VOICE: Record<MoveKind, MessageKey> = {
+  book: "moveVoice.book",
+  good: "moveVoice.good",
+  excellent: "moveVoice.excellent",
+  best: "moveVoice.best",
+  great: "moveVoice.great",
+  brilliant: "moveVoice.brilliant",
+  inaccuracy: "moveVoice.inaccuracy",
+  mistake: "moveVoice.mistake",
+  blunder: "moveVoice.blunder",
+  miss: "moveVoice.miss",
 };

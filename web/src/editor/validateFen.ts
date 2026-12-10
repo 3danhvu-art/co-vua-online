@@ -1,8 +1,9 @@
+import type { LocalizedText } from '../i18n/locale';
 import { Chess, validateFen as chessValidateFen } from 'chess.js';
 
 export type FenValidation =
   | { valid: true; normalizedFen: string }
-  | { valid: false; reason: string };
+  | { valid: false; reason: LocalizedText };
 
 const FILES = 'abcdefgh';
 
@@ -14,17 +15,17 @@ const FILES = 'abcdefgh';
 export function sanitizeAndValidateFen(rawFen: string): FenValidation {
   const parts = rawFen.trim().split(/\s+/);
   if (parts.length < 4) {
-    return { valid: false, reason: 'Chuỗi FEN thiếu thông tin lượt đi hoặc quyền nhập thành.' };
+    return { valid: false, reason: "validateFen.missingFields" };
   }
 
   const [placement, turn, rawCastling, ep = '-', halfmove = '0', fullmove = '1'] = parts;
   if (turn !== 'w' && turn !== 'b') {
-    return { valid: false, reason: 'Lượt đi phải là Trắng (w) hoặc Đen (b).' };
+    return { valid: false, reason: "validateFen.theSideToMoveMust" };
   }
 
   const rows = placement.split('/');
   if (rows.length !== 8) {
-    return { valid: false, reason: 'Bàn cờ phải có đủ 8 hàng.' };
+    return { valid: false, reason: "validateFen.rankCount" };
   }
 
   // Kiểm tra Tốt ở hàng 1 hoặc hàng 8 và đếm số Vua
@@ -39,28 +40,28 @@ export function sanitizeAndValidateFen(rawFen: string): FenValidation {
       if (ch >= '1' && ch <= '8') {
         fileIdx += Number(ch);
       } else if ('pnbrqkPNBRQK'.includes(ch)) {
-        if (fileIdx >= 8) return { valid: false, reason: `Hàng ${rankNum} vượt quá 8 cột.` };
+        if (fileIdx >= 8) return { valid: false, reason: ["validateFen.rankTooLong", rankNum] };
         if ((ch === 'P' || ch === 'p') && (rankNum === 1 || rankNum === 8)) {
-          return { valid: false, reason: 'Tốt không được đứng ở hàng 1 hoặc hàng 8.' };
+          return { valid: false, reason: "validateFen.pawnOnBackRank" };
         }
         if (ch === 'K') whiteKings++;
         if (ch === 'k') blackKings++;
         boardMap[`${FILES[fileIdx]}${rankNum}`] = ch;
         fileIdx++;
       } else {
-        return { valid: false, reason: `Ký tự quân cờ không hợp lệ: "${ch}".` };
+        return { valid: false, reason: ["validateFen.invalidPiece", ch] };
       }
     }
     if (fileIdx !== 8) {
-      return { valid: false, reason: `Hàng ${rankNum} không đủ 8 ô.` };
+      return { valid: false, reason: ["validateFen.rankWrongLength", rankNum] };
     }
   }
 
   if (whiteKings !== 1) {
-    return { valid: false, reason: whiteKings === 0 ? 'Thiếu Vua Trắng trên bàn cờ.' : 'Chỉ được có đúng 1 Vua Trắng.' };
+    return { valid: false, reason: whiteKings === 0 ? "validateFen.theWhiteKingIsMissing" : "validateFen.thereMustBeExactlyOne" };
   }
   if (blackKings !== 1) {
-    return { valid: false, reason: blackKings === 0 ? 'Thiếu Vua Đen trên bàn cờ.' : 'Chỉ được có đúng 1 Vua Đen.' };
+    return { valid: false, reason: blackKings === 0 ? "validateFen.theBlackKingIsMissing" : "validateFen.thereMustBeExactlyOne2" };
   }
 
   // Tự động lọc quyền nhập thành khớp với vị trí Vua/Xe thực tế
@@ -74,7 +75,7 @@ export function sanitizeAndValidateFen(rawFen: string): FenValidation {
   const normalizedFen = `${placement} ${turn} ${castling} ${ep} ${halfmove} ${fullmove}`;
   const libCheck = chessValidateFen(normalizedFen);
   if (!libCheck.ok) {
-    return { valid: false, reason: `Thế cờ không hợp lệ: ${libCheck.error}` };
+    return { valid: false, reason: "validateFen.invalidPosition" };
   }
 
   try {
@@ -87,12 +88,12 @@ export function sanitizeAndValidateFen(rawFen: string): FenValidation {
     if (probeChess.inCheck()) {
       return {
         valid: false,
-        reason: `Vua ${turn === 'w' ? 'Đen' : 'Trắng'} đang bị chiếu sẵn dù không phải lượt của bên đối phương.`,
+        reason: ["validateFen.inactiveKingInCheck", [turn === 'w' ? "black" : "white"]],
       };
     }
     void chess;
   } catch {
-    return { valid: false, reason: 'Không thể khởi tạo thế cờ hợp lệ từ vị trí này.' };
+    return { valid: false, reason: "validateFen.couldNotLoadPosition" };
   }
 
   return { valid: true, normalizedFen };

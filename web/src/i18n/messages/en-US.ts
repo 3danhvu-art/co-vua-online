@@ -1,6 +1,8 @@
+import learning from './learning/en-US';
 import type { Messages } from './vi';
 
 export default {
+  ...learning,
   "serverUnavailable": "The server is not configured. You can play locally or against the computer.",
   "signOutFailed": "Could not sign out. Try again.",
   "finishGameBeforeSignOut": "Finish your current game before signing out.",

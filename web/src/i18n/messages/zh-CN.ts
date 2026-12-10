@@ -1,6 +1,8 @@
+import learning from './learning/zh-CN';
 import type { Messages } from './vi';
 
 export default {
+  ...learning,
   "serverUnavailable": "服务器尚未配置。你可以在同一设备上对弈或与电脑对弈。",
   "signOutFailed": "退出登录失败，请重试。",
   "finishGameBeforeSignOut": "请先结束当前对局，再退出登录。",

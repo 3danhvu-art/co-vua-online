@@ -1,6 +1,8 @@
+import learning from './learning/de';
 import type { Messages } from './vi';
 
 export default {
+  ...learning,
   "serverUnavailable": "Der Server ist noch nicht eingerichtet. Du kannst lokal oder gegen den Computer spielen.",
   "signOutFailed": "Die Abmeldung ist fehlgeschlagen. Versuche es erneut.",
   "finishGameBeforeSignOut": "Beende deine laufende Partie, bevor du dich abmeldest.",

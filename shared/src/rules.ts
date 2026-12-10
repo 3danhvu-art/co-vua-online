@@ -29,24 +29,6 @@ export function statusOf(chess: Chess): Status {
 export const getStatus = (moves: readonly string[], fen?: string): Status =>
   statusOf(replay(moves, fen));
 
-const DRAW_TEXT: Record<DrawReason, string> = {
-  stalemate: 'hết nước đi',
-  threefold: 'lặp lại 3 lần',
-  fifty: 'luật 50 nước',
-  insufficient: 'không đủ quân chiếu hết',
-};
-
-export function statusText(status: Status): string {
-  if (!status.over) {
-    const side = status.turn === 'w' ? 'Trắng' : 'Đen';
-    return status.check ? `${side} đang bị chiếu` : `Lượt ${side}`;
-  }
-  if (status.reason === 'checkmate') {
-    return `Chiếu hết. ${status.winner === 'w' ? 'Trắng' : 'Đen'} thắng!`;
-  }
-  return `Hoà: ${DRAW_TEXT[status.reason]}`;
-}
-
 function legalFrom(chess: Chess, square: string) {
   return statusOf(chess).over ? [] : chess.moves({ square: square as Square, verbose: true });
 }

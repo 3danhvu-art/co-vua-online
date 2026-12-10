@@ -1,3 +1,4 @@
+import type { MessageKey } from '../i18n/messages/vi';
 import { Chess } from 'chess.js';
 import type { Color } from 'shared';
 
@@ -5,9 +6,9 @@ export type TimeControlId = 'unlimited' | 'bullet-1' | 'blitz-3-2' | 'blitz-5' |
 
 export type TimeControlConfig = {
   id: TimeControlId;
-  label: string;
+  label: MessageKey;
   shortLabel: string;
-  tagline: string;
+  tagline: MessageKey;
   initialMs: number;
   incrementMs: number;
 };
@@ -15,41 +16,41 @@ export type TimeControlConfig = {
 export const TIME_CONTROLS: Record<TimeControlId, TimeControlConfig> = {
   unlimited: {
     id: 'unlimited',
-    label: 'Không giới hạn',
+    label: "clockPreset.unlimited.label",
     shortLabel: '∞',
-    tagline: 'Thoải mái suy nghĩ, không tính giờ',
+    tagline: "clockPreset.unlimited.tagline",
     initialMs: 0,
     incrementMs: 0,
   },
   'bullet-1': {
     id: 'bullet-1',
-    label: 'Siêu chớp · 1+0',
+    label: "clockPreset.bullet-1.label",
     shortLabel: '1+0',
-    tagline: '1 phút mỗi bên, phản xạ cực nhanh',
+    tagline: "clockPreset.bullet-1.tagline",
     initialMs: 60_000,
     incrementMs: 0,
   },
   'blitz-3-2': {
     id: 'blitz-3-2',
-    label: 'Chớp · 3+2',
+    label: "clockPreset.blitz-3-2.label",
     shortLabel: '3+2',
-    tagline: '3 phút + 2 giây mỗi nước đi',
+    tagline: "clockPreset.blitz-3-2.tagline",
     initialMs: 180_000,
     incrementMs: 2_000,
   },
   'blitz-5': {
     id: 'blitz-5',
-    label: 'Chớp · 5+0',
+    label: "clockPreset.blitz-5.label",
     shortLabel: '5+0',
-    tagline: '5 phút mỗi bên, chuẩn cờ chớp',
+    tagline: "clockPreset.blitz-5.tagline",
     initialMs: 300_000,
     incrementMs: 0,
   },
   'rapid-10': {
     id: 'rapid-10',
-    label: 'Cờ nhanh · 10+0',
+    label: "clockPreset.rapid-10.label",
     shortLabel: '10+0',
-    tagline: '10 phút mỗi bên, đồng bộ Xếp hạng Online',
+    tagline: "clockPreset.rapid-10.tagline",
     initialMs: 600_000,
     incrementMs: 0,
   },

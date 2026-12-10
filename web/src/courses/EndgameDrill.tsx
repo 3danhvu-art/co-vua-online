@@ -1,5 +1,7 @@
+import { useLocale } from '../i18n/LocaleProvider';
+import { chessStatus } from '../i18n/chessStatus';
 import { useEffect, useRef, useState } from 'react';
-import { getStatus, playMove, replay, statusText } from 'shared';
+import { getStatus, playMove, replay } from 'shared';
 import { type Engine, LEVELS, loadStockfish } from '../bot/engine';
 import { useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
@@ -16,6 +18,7 @@ type Props = {
 };
 
 export default function EndgameDrill({ drill, createEngine = loadStockfish, onBack }: Props) {
+  const { t } = useLocale();
   const engine = useRef<Engine | null>(null);
   const [drillState, setDrillState] = useState<{ ownerId: string; moves: string[]; failed: boolean }>(() => ({
     ownerId: drill.id,
@@ -96,14 +99,14 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
   useOutcomeSfx(status.over ? { winner: status.winner } : null, playerSide, drillOutcomeSfx);
 
   const statusLabel = wonDrill
-    ? `Hoàn thành mục tiêu sau ${playerMovesCount} nước!`
+    ? t('endgameDrill.goalReachedIn0Moves', playerMovesCount)
     : lostDrill
       ? status.reason === 'stalemate'
-        ? 'Hòa hết nước đi (Stalemate)! Hãy thử lại.'
-        : `Chưa đạt mục tiêu (${statusText(status)})`
+        ? t('endgameDrill.stalemateTryAgain')
+        : t('endgameDrill.goalMissed0', chessStatus(status, t))
       : botTurn
-        ? 'Stockfish đang phòng thủ…'
-        : `Lượt của bạn (${playerSide === 'w' ? 'Trắng' : 'Đen'})`;
+        ? t('endgameDrill.stockfishIsDefending')
+        : t('endgameDrill.yourTurn0', playerSide === 'w' ? t('white') : t('black'));
 
   const mine = (index: number) => (index % 2 === 0) === (playerSide === 'w');
   let undoTo = moves.length - 1;
@@ -111,7 +114,7 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
 
   return (
     <ClassicMatch
-      title={`Thực chiến: ${drill.title}`}
+      title={t('endgameDrill.practice0', t(drill.title))}
       status={statusLabel}
       tone={wonDrill ? 'over' : lostDrill ? 'check' : botTurn ? 'waiting' : undefined}
       moves={moves}
@@ -128,20 +131,19 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
       controls={
         <div className="wccr-lesson-panel">
           <button type="button" className="wc-btn" onClick={onBack}>
-            <Icon name="back" />Quay lại Khóa học
+            <Icon name="back" />{t('endgameDrill.backToCourses')}
           </button>
 
           <p className="wc-hint">
-            Mục tiêu: <strong>{drill.goal === 'win' ? 'Chiếu hết Stockfish' : 'Thủ hòa thành công'}</strong> ·
-            Số nước: <strong>{playerMovesCount}</strong> (chuẩn ≤ {drill.targetMoves})
+            {t('endgameDrill.goal')} <strong>{drill.goal === 'win' ? t('endgameDrill.checkmateStockfish') : t('endgameDrill.holdADraw')}</strong> {t('endgameDrill.moves')} <strong>{playerMovesCount}</strong> {t('endgameDrill.targetCount', drill.targetMoves)}
           </p>
 
-          <p className="wccr-box playing">{drill.summary}</p>
-          <p className="wccr-box hint">💡 {drill.tip}</p>
+          <p className="wccr-box playing">{t(drill.summary)}</p>
+          <p className="wccr-box hint">💡 {t(drill.tip)}</p>
 
           {failed && (
             <p className="wccr-box wrong" role="alert">
-              Không tải được Stockfish. Hãy bấm "Làm lại từ đầu".
+              {t('endgameDrill.stockfishCouldNotLoadSelect')}
             </p>
           )}
 
@@ -155,7 +157,7 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
                 setMoves(moves.slice(0, undoTo));
               }}
             >
-              <Icon name="undo" />Đi lại
+              <Icon name="undo" />{t('undo')}
             </button>
             <button
               type="button"
@@ -165,7 +167,7 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
                 setMoves([]);
               }}
             >
-              Làm lại từ đầu
+              {t('coursePage.restart')}
             </button>
           </div>
         </div>

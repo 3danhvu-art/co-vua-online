@@ -41,15 +41,15 @@ describe('UI đồng bộ tiến độ học tập (Puzzle & Course)', () => {
     const onePuzzle = [
       {
         id: 'pz-sync-test',
-        title: 'Chiếu hết thử nghiệm',
+        title: 'theme.mateIn1',
         rating: 800,
         themes: ['mateIn1' as const],
         fen: '6k1/5Q2/6K1/8/8/8/8/8 w - - 0 1',
         solution: ['f7g7'],
-        hint: 'Đưa Hậu vào g7',
-        explanation: 'Chiếu hết ở g7.',
+        hint: 'puzzle.pz-09.hint',
+        explanation: 'puzzle.pz-09.explanation',
       },
-    ];
+    ] as const;
 
     render(<PuzzleGame puzzles={onePuzzle} userId="user-1" syncClient={syncClient} syncDelayMs={200} />);
     expect(screen.getByText('Đã đồng bộ ✓')).toBeTruthy();

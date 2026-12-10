@@ -8,12 +8,12 @@ import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ErrorBoundary>
-      <BrowserRouter>
-        <LocaleProvider>
+    <LocaleProvider>
+      <ErrorBoundary>
+        <BrowserRouter>
           <App />
-        </LocaleProvider>
-      </BrowserRouter>
-    </ErrorBoundary>
+        </BrowserRouter>
+      </ErrorBoundary>
+    </LocaleProvider>
   </StrictMode>,
 );

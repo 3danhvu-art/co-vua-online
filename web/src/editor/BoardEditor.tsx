@@ -1,3 +1,6 @@
+import { coloredPiece, type PieceCode } from '../ui/game-data';
+import { type LocalizedText, localize } from '../i18n/locale';
+import { useLocale } from '../i18n/LocaleProvider';
 import { useState } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { useNavigate } from 'react-router';
@@ -11,11 +14,6 @@ const KINGS_ONLY_FEN = '4k3/8/8/8/8/8/8/4K3 w - - 0 1';
 const PIECE_CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'] as const;
 type EditorPiece = (typeof PIECE_CODES)[number];
 type Tool = EditorPiece | 'erase' | 'move';
-
-const PIECE_LABELS: Record<EditorPiece, string> = {
-  wK: 'Vua Trắng', wQ: 'Hậu Trắng', wR: 'Xe Trắng', wB: 'Tượng Trắng', wN: 'Mã Trắng', wP: 'Tốt Trắng',
-  bK: 'Vua Đen', bQ: 'Hậu Đen', bR: 'Xe Đen', bB: 'Tượng Đen', bN: 'Mã Đen', bP: 'Tốt Đen',
-};
 
 const PIECES: ChessboardOptions['pieces'] = Object.fromEntries(
   ['w', 'b'].flatMap((side) =>
@@ -34,6 +32,7 @@ const PIECES: ChessboardOptions['pieces'] = Object.fromEntries(
 );
 
 export default function BoardEditor() {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const initial = fenToPlacement(START_FEN);
   const [pieces, setPieces] = useState<PiecePlacement>(initial.pieces);
@@ -42,7 +41,8 @@ export default function BoardEditor() {
   const [tool, setTool] = useState<Tool>('move');
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [fenInput, setFenInput] = useState(START_FEN);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<'boardEditor.fenCopied' | 'boardEditor.copyFailed' | null>(null);
+  const [loadError, setLoadError] = useState<LocalizedText | null>(null);
 
   const currentFen = placementToFen(pieces, turn, castling);
   const validation = sanitizeAndValidateFen(currentFen);
@@ -53,6 +53,7 @@ export default function BoardEditor() {
     setCastling(nextCastle);
     setFenInput(placementToFen(nextPieces, nextTurn, nextCastle));
     setLoadError(null);
+    setCopyStatus(null);
   }
 
   function applyPreset(fen: string) {
@@ -93,6 +94,15 @@ export default function BoardEditor() {
     applyPreset(check.normalizedFen);
   }
 
+  async function copyFen() {
+    try {
+      await navigator.clipboard.writeText(fenInput);
+      setCopyStatus('boardEditor.fenCopied');
+    } catch {
+      setCopyStatus('boardEditor.copyFailed');
+    }
+  }
+
   function openInAnalysis() {
     if (!validation.valid) return;
     navigate(`/analysis?fen=${encodeURIComponent(validation.normalizedFen)}`);
@@ -106,8 +116,8 @@ export default function BoardEditor() {
   return (
     <section className="wce-page" aria-labelledby="editor-title">
       <header className="wcc-heading wce-heading">
-        <h1 id="editor-title">Xếp bàn cờ tự do</h1>
-        <p className="wc-hint">Chọn quân trong bảng công cụ rồi bấm ô để đặt, hoặc kéo thả quân trực tiếp.</p>
+        <h1 id="editor-title">{t('boardEditor.boardEditor')}</h1>
+        <p className="wc-hint">{t('boardEditor.pickAPieceFromThe')}</p>
       </header>
 
       <div className="wce-layout">
@@ -125,40 +135,40 @@ export default function BoardEditor() {
           </div>
         </div>
 
-        <Panel title="Bảng công cụ xếp quân" className="wce-panel">
+        <Panel title={t('boardEditor.piecePlacementToolbar')} className="wce-panel">
           <p className="wce-active-tool" role="status">
-            Đang chọn <strong>{tool === 'move' ? 'Di chuyển quân' : tool === 'erase' ? 'Xóa quân' : PIECE_LABELS[tool]}</strong>
+            {t('boardEditor.selected')} <strong>{tool === 'move' ? t('boardEditor.movePieces') : tool === 'erase' ? t('boardEditor.removePiece') : coloredPiece(tool.toLowerCase() as PieceCode, t)}</strong>
           </p>
-          <div className="wce-palette" role="toolbar" aria-label="Chọn quân cờ">
+          <div className="wce-palette" role="toolbar" aria-label={t('boardEditor.chooseAPiece')}>
             <button
               type="button"
               className="wce-tool wce-tool-action"
-              aria-label="Kéo thả di chuyển quân"
+              aria-label={t('boardEditor.dragToMovePieces')}
               aria-pressed={tool === 'move'}
               onClick={() => setTool('move')}
-              title="Di chuyển quân"
+              title={t('boardEditor.movePieces')}
             >
-              <Icon name="hand" />Di chuyển
+              <Icon name="hand" />{t('boardEditor.move')}
             </button>
             <button
               type="button"
               className="wce-tool wce-tool-action"
-              aria-label="Xóa quân trên ô"
+              aria-label={t('boardEditor.removeAPieceFromA')}
               aria-pressed={tool === 'erase'}
               onClick={() => setTool('erase')}
-              title="Xóa quân"
+              title={t('boardEditor.removePiece')}
             >
-              <span className="wce-erase" aria-hidden>×</span>Xóa quân
+              <span className="wce-erase" aria-hidden>{t('symbol')}</span>{t('boardEditor.removePiece')}
             </button>
             {PIECE_CODES.map((code) => (
               <button
                 key={code}
                 type="button"
                 className="wce-tool"
-                aria-label={PIECE_LABELS[code]}
+                aria-label={coloredPiece(code.toLowerCase() as PieceCode, t)}
                 aria-pressed={tool === code}
                 onClick={() => setTool(code)}
-                title={PIECE_LABELS[code]}
+                title={coloredPiece(code.toLowerCase() as PieceCode, t)}
               >
                 <img src={`${import.meta.env.BASE_URL}art/pieces/${code.toLowerCase()}.png`} alt="" />
               </button>
@@ -167,22 +177,22 @@ export default function BoardEditor() {
 
           <div className="wce-actions-grid">
             <button type="button" className="wc-btn" onClick={() => applyPreset(START_FEN)}>
-              Bàn cờ chuẩn
+              {t('boardEditor.startingPosition')}
             </button>
             <button type="button" className="wc-btn" onClick={() => applyPreset(KINGS_ONLY_FEN)}>
-              Xóa trống (giữ 2 Vua)
+              {t('boardEditor.clearBoardKeepBothKings')}
             </button>
             <button
               type="button"
               className="wc-btn"
               onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
             >
-              <Icon name="flip" />Xoay bàn
+              <Icon name="flip" />{t('flipBoard')}
             </button>
           </div>
 
           <fieldset className="wce-rules wc-seg">
-            <legend>Lượt đi</legend>
+            <legend>{t('boardEditor.sideToMove')}</legend>
             <label>
               <input
                 type="radio"
@@ -190,7 +200,7 @@ export default function BoardEditor() {
                 checked={turn === 'w'}
                 onChange={() => syncFromState(pieces, 'w', castling)}
               />
-              <span>Trắng</span>
+              <span>{t('white')}</span>
             </label>
             <label>
               <input
@@ -199,19 +209,19 @@ export default function BoardEditor() {
                 checked={turn === 'b'}
                 onChange={() => syncFromState(pieces, 'b', castling)}
               />
-              <span>Đen</span>
+              <span>{t('black')}</span>
             </label>
           </fieldset>
 
           <fieldset className="wce-rules">
-            <legend>Quyền nhập thành</legend>
+            <legend>{t('boardEditor.castlingRights')}</legend>
             <div className="wce-castling">
               {(
                 [
-                  ['K', 'Trắng O-O'],
-                  ['Q', 'Trắng O-O-O'],
-                  ['k', 'Đen O-O'],
-                  ['q', 'Đen O-O-O'],
+                  ['K', t('boardEditor.whiteOO')],
+                  ['Q', t('boardEditor.whiteOOO')],
+                  ['k', t('boardEditor.blackOO')],
+                  ['q', t('boardEditor.blackOOO')],
                 ] as const
               ).map(([flag, label]) => (
                 <label key={flag}>
@@ -228,24 +238,29 @@ export default function BoardEditor() {
 
           <div className="wce-fen-field">
             <label htmlFor="editor-fen-input">
-              Chuỗi FEN:
+              {t('boardEditor.fen')}
             </label>
             <div className="wce-fen-row">
               <input
                 id="editor-fen-input"
                 className="wce-fen-box"
                 value={fenInput}
-                onChange={(e) => setFenInput(e.target.value)}
+                onChange={(e) => { setFenInput(e.target.value); setCopyStatus(null); }}
               />
               <button type="button" className="wc-btn" onClick={handleLoadFenText}>
-                Nạp
+                {t('boardEditor.load')}
+              </button>
+              <button type="button" className="wc-btn" onClick={() => void copyFen()}>
+                {t('boardEditor.copyFen')}
               </button>
             </div>
           </div>
 
+          {copyStatus && <p className="wc-hint" role="status">{t(copyStatus)}</p>}
+
           {(loadError || !validation.valid) && (
             <p className="wce-validation-err" role="alert">
-              {loadError ?? (!validation.valid ? validation.reason : '')}
+              {loadError ? localize(t, loadError) : !validation.valid && localize(t, validation.reason)}
             </p>
           )}
 
@@ -256,7 +271,7 @@ export default function BoardEditor() {
               disabled={!validation.valid}
               onClick={openInAnalysis}
             >
-              Mở trong Bàn phân tích
+              {t('boardEditor.openInAnalysisBoard')}
             </button>
             <button
               type="button"
@@ -264,7 +279,7 @@ export default function BoardEditor() {
               disabled={!validation.valid}
               onClick={playAgainstBot}
             >
-              Đấu tiếp với Bot
+              {t('boardEditor.playAgainstTheComputer')}
             </button>
           </div>
         </Panel>

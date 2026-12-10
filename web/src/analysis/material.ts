@@ -95,11 +95,3 @@ export const playLine = (
 /** Đổi nước dạng e2e4 sang SAN tại thế `fen`; null nếu không hợp lệ. */
 export const uciToSan = (fen: string, uci: string): string | null =>
   tryMove(new Chess(fen), uci)?.san ?? null;
-export const PIECE_NAME: Record<PieceSymbol, string> = {
-  p: 'Tốt',
-  n: 'Mã',
-  b: 'Tượng',
-  r: 'Xe',
-  q: 'Hậu',
-  k: 'Vua',
-};

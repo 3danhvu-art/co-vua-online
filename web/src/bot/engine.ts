@@ -1,3 +1,4 @@
+import type { MessageKey } from '../i18n/messages/vi';
 import type { Promotion } from 'shared';
 
 export type Level =
@@ -15,9 +16,9 @@ export type Level =
   | 'elo3600';
 
 export type LevelSettings = {
-  label: string;
+  label: MessageKey;
   elo: number;
-  tagline: string;
+  tagline: MessageKey;
   skill: number;
   limitStrength: boolean;
   uciElo?: number;
@@ -35,9 +36,9 @@ export type LevelSettings = {
 
 export const LEVELS: Record<Level, LevelSettings> = {
   elo400: {
-    label: 'Tập sự',
+    label: "botLevel.elo400.label",
     elo: 400,
-    tagline: 'Mới làm quen luật cờ, hay bỏ sót quân treo',
+    tagline: "botLevel.elo400.tagline",
     skill: 0,
     limitStrength: false,
     go: 'go depth 1',
@@ -46,9 +47,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     pvWeights: [0.30, 0.30, 0.25, 0.15],
   },
   elo600: {
-    label: 'Nhập môn',
+    label: "botLevel.elo600.label",
     elo: 600,
-    tagline: 'Biết ăn quân treo, dễ dính đòn chiến thuật cơ bản',
+    tagline: "botLevel.elo600.tagline",
     skill: 1,
     limitStrength: false,
     go: 'go depth 2',
@@ -57,9 +58,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     pvWeights: [0.42, 0.28, 0.20, 0.10],
   },
   elo800: {
-    label: 'Sơ cấp',
+    label: "botLevel.elo800.label",
     elo: 800,
-    tagline: 'Biết phát triển quân và nhập thành sớm',
+    tagline: "botLevel.elo800.tagline",
     skill: 3,
     limitStrength: false,
     go: 'go depth 3',
@@ -68,9 +69,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     pvWeights: [0.55, 0.30, 0.15],
   },
   elo1000: {
-    label: 'Nghiệp dư',
+    label: "botLevel.elo1000.label",
     elo: 1000,
-    tagline: 'Nhận ra đòn bắt đôi, ghìm 1–2 nước',
+    tagline: "botLevel.elo1000.tagline",
     skill: 5,
     limitStrength: false,
     go: 'go depth 4',
@@ -79,9 +80,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     pvWeights: [0.68, 0.22, 0.10],
   },
   elo1200: {
-    label: 'Phong trào',
+    label: "botLevel.elo1200.label",
     elo: 1200,
-    tagline: 'Chơi chắc trung cuộc, ít mắc sai lầm lớn',
+    tagline: "botLevel.elo1200.tagline",
     skill: 8,
     limitStrength: false,
     go: 'go depth 6',
@@ -90,9 +91,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     pvWeights: [0.82, 0.18],
   },
   elo1500: {
-    label: 'Câu lạc bộ',
+    label: "botLevel.elo1500.label",
     elo: 1500,
-    tagline: 'Tính toán phối hợp 3–4 nước ổn định',
+    tagline: "botLevel.elo1500.tagline",
     skill: 12,
     limitStrength: true,
     uciElo: 1500,
@@ -102,9 +103,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     pvWeights: [1],
   },
   elo1800: {
-    label: 'Kiện tướng trẻ',
+    label: "botLevel.elo1800.label",
     elo: 1800,
-    tagline: 'Khai cuộc bài bản, xử lý tàn cuộc sắc bén',
+    tagline: "botLevel.elo1800.tagline",
     skill: 16,
     limitStrength: true,
     uciElo: 1800,
@@ -114,9 +115,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     pvWeights: [1],
   },
   elo2200: {
-    label: 'Đại kiện tướng',
+    label: "botLevel.elo2200.label",
     elo: 2200,
-    tagline: 'Sức mạnh tối đa của Stockfish ở nhịp độ chuẩn',
+    tagline: "botLevel.elo2200.tagline",
     skill: 20,
     limitStrength: false,
     go: 'go movetime 1000',
@@ -125,9 +126,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     pvWeights: [1],
   },
   elo2500: {
-    label: 'Kiện tướng',
+    label: "botLevel.elo2500.label",
     elo: 2500,
-    tagline: 'Chuẩn Kiện tướng FIDE, tính toán sắc bén và ít sót chiến thuật',
+    tagline: "botLevel.elo2500.tagline",
     skill: 20,
     limitStrength: true,
     uciElo: 2500,
@@ -139,9 +140,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     bookPlies: 8,
   },
   elo2800: {
-    label: 'Đại kiện tướng',
+    label: "botLevel.elo2800.label",
     elo: 2800,
-    tagline: 'Cấp độ Siêu Đại kiện tướng, phòng thủ chặt và ép thế sâu',
+    tagline: "botLevel.elo2800.tagline",
     skill: 20,
     limitStrength: true,
     uciElo: 2800,
@@ -153,9 +154,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     bookPlies: 10,
   },
   elo3200: {
-    label: 'Siêu máy tính',
+    label: "botLevel.elo3200.label",
     elo: 3200,
-    tagline: 'Chế độ Engine toàn lực, độ chính xác cực cao ở mọi giai đoạn',
+    tagline: "botLevel.elo3200.tagline",
     skill: 20,
     limitStrength: false,
     go: 'go movetime 1500',
@@ -166,9 +167,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     bookPlies: 10,
   },
   elo3600: {
-    label: 'Tối thượng',
+    label: "botLevel.elo3600.label",
     elo: 3600,
-    tagline: 'Ngưỡng tối đa trên trình duyệt — Stockfish toàn lực sâu nhất',
+    tagline: "botLevel.elo3600.tagline",
     skill: 20,
     limitStrength: false,
     go: 'go movetime 2200',
@@ -268,7 +269,7 @@ export function createEngine(worker: UciWorker): Engine {
   };
 
   worker.onmessage = (event) => onLine(String(event.data));
-  worker.onerror = () => fail(new Error('Không tải được máy cờ'));
+  worker.onerror = () => fail(new Error('Could not load the Stockfish worker'));
   let queue: Promise<unknown> = waitFor('uciok');
   worker.postMessage('uci');
 

@@ -1,3 +1,5 @@
+import { type LocalizedText, localize } from '../i18n/locale';
+import { useLocale } from '../i18n/LocaleProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playMove, type Promotion, replay } from 'shared';
@@ -51,6 +53,7 @@ export default function PuzzleGame({
   syncClient,
   syncDelayMs = 1500,
 }: Props) {
+  const { t } = useLocale();
   const engine = useRef<Engine | null>(null);
   const replyTimer = useRef<number | null>(null);
   const moveToken = useRef(0);
@@ -108,7 +111,7 @@ export default function PuzzleGame({
     step: number;
     state: 'playing' | 'wrong' | 'solved';
     replying: boolean;
-    feedback: string | null;
+    feedback: LocalizedText | null;
     hintLevel: 0 | 1 | 2;
     hadMistake: boolean;
     revealed: boolean;
@@ -253,7 +256,7 @@ export default function PuzzleGame({
         patchBoard((prev) => ({
           ...prev,
           state: 'wrong',
-          feedback: `Sai mất rồi! Chuỗi của bạn dừng ở ${streakRun} bài. ${puzzle.explanation}`,
+          feedback: ['puzzleGame.streakEndedFeedback', streakRun, [puzzle.explanation]],
         }));
         commitProgress((prev) => ({
           ...prev,
@@ -286,7 +289,7 @@ export default function PuzzleGame({
         ...prev,
         hintLevel: 0,
         state: 'solved',
-        feedback: verdict.alternative ? `Chính xác! (Lời giải thay thế) ${puzzle.explanation}` : puzzle.explanation,
+        feedback: verdict.alternative ? ['puzzleGame.alternativeSolved', [puzzle.explanation]] : puzzle.explanation,
       }));
       if (mode === 'streak') {
         const nextRun = streakRun + 1;
@@ -337,7 +340,7 @@ export default function PuzzleGame({
             ...prev,
             moves: afterReply,
             step: prev.step + 2,
-            feedback: 'Chính xác! Hãy tìm nước đi tiếp theo.',
+            feedback: 'puzzleGame.correctContinue',
             replying: false,
           }));
         } else {
@@ -376,7 +379,7 @@ export default function PuzzleGame({
       revealed: true,
       state: 'solved',
       hadMistake: true,
-      feedback: `Lời giải: ${puzzle.explanation}`,
+      feedback: ['puzzleGame.solutionDetails', [puzzle.explanation]],
     }));
   }
 
@@ -399,38 +402,38 @@ export default function PuzzleGame({
       ? [{ startSquare: expectedUci.slice(0, 2), endSquare: expectedUci.slice(2, 4), color: 'var(--ok)' }]
       : [];
 
-  const statusLabel = reviewEmpty ? 'Chưa có bài sai' : streakOver
-    ? `Kết thúc chuỗi: ${streakRun} bài`
+  const statusLabel = reviewEmpty ? t('puzzleGame.noMissedPuzzlesYet') : streakOver
+    ? t('puzzleGame.streakEnded', streakRun)
     : state === 'solved'
-      ? (revealed ? 'Đã xem lời giải' : 'Đã giải xong!')
+      ? (revealed ? t('puzzleGame.solutionRevealed') : t('puzzleGame.puzzleSolved'))
       : state === 'wrong'
-        ? 'Chưa chính xác'
+        ? t('puzzleGame.notQuite')
         : replying
-          ? 'Đối thủ đang đáp lại…'
-          : `Tìm nước tốt nhất cho ${sideToMove === 'w' ? 'Trắng' : 'Đen'}`;
+          ? t('puzzleGame.waitingForTheReply')
+          : t('puzzleGame.findTheBestMoveFor', sideToMove === 'w' ? t('white') : t('black'));
 
   const tabLabels: Record<PuzzleMode, string> = {
-    practice: 'Luyện tập',
-    streak: '🔥 Chuỗi bất bại',
-    review: `🔁 Ôn bài sai (${progress.failedIds.length})`,
+    practice: t('puzzleGame.practice'),
+    streak: t('puzzleGame.puzzleStreak'),
+    review: t('puzzleGame.reviewMisses0', progress.failedIds.length),
   };
 
   return (
     <ClassicMatch
       alignBoard
-      controlsTitle="Luyện chiến thuật"
+      controlsTitle={t('puzzleGame.tacticsTraining')}
       title={
         mode === 'streak'
-          ? 'Chuỗi bất bại (Puzzle Streak)'
+          ? t('puzzleGame.puzzleStreak2')
           : mode === 'review'
-            ? 'Ôn lại bài sai'
-            : 'Bài tập chiến thuật (Puzzle)'
+            ? t('puzzleGame.reviewMissedPuzzles')
+            : t('puzzleGame.chessTacticsPuzzles')
       }
       status={statusLabel}
       statusIcon={!reviewEmpty && state === 'solved' && !revealed && <GameIcon name="correct" />}
       tone={state === 'solved' ? 'over' : state === 'wrong' ? 'check' : replying ? 'waiting' : undefined}
       moves={moves}
-      board={reviewEmpty ? <p className="wcpz-empty-board">Những bài bạn làm sai sẽ xuất hiện trong mục này.</p> :
+      board={reviewEmpty ? <p className="wcpz-empty-board">{t('puzzleGame.puzzlesYouMissWillAppear')}</p> :
         <GameBoard
           key={puzzleKey}
           fen={puzzle.fen}
@@ -443,7 +446,7 @@ export default function PuzzleGame({
       }
       controls={
         <div className="wcpz-panel">
-          <div className="wcpz-modes" role="tablist" aria-label="Chế độ Puzzle" onKeyDown={(event) => {
+          <div className="wcpz-modes" role="tablist" aria-label={t('puzzleGame.puzzleMode')} onKeyDown={(event) => {
             const last = PUZZLE_MODES.length - 1;
             const current = PUZZLE_MODES.indexOf(mode);
             const indexes: Record<string, number> = {
@@ -478,24 +481,24 @@ export default function PuzzleGame({
           <div className="wcpz-tab-content" id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${mode}`}>
             <div className="wcpz-stats">
               <span>Elo: <strong>{progress.rating}</strong></span>
-              <span>{mode === 'streak' ? 'Chuỗi hiện tại' : 'Chuỗi'}: <strong>{mode === 'streak' ? streakRun : progress.streak}</strong></span>
-              <span>Kỷ lục: <strong>{progress.bestStreak}</strong></span>
+              <span>{mode === 'streak' ? t('puzzleGame.currentStreak') : t('puzzleGame.streak')}: <strong>{mode === 'streak' ? streakRun : progress.streak}</strong></span>
+              <span>{t('puzzleGame.bestStreak')} <strong>{progress.bestStreak}</strong></span>
             </div>
 
             {userId && (
               <div className="wcpz-sync" role="status" data-status={activeSyncClient ? syncStatus : 'offline'}>
                 {!activeSyncClient || syncStatus === 'error'
-                  ? 'Lưu cục bộ (ngoại tuyến)'
+                  ? t('puzzleGame.savedLocallyOffline')
                   : syncStatus === 'saving'
-                    ? 'Đang lưu…'
-                    : 'Đã đồng bộ ✓'}
+                    ? t('puzzleGame.saving')
+                    : t('puzzleGame.synced')}
               </div>
             )}
 
             {mode === 'practice' && (
               <div className="wcpz-filters">
                 <label className="wcpz-filter">
-                  Chủ đề
+                  {t('puzzleGame.theme')}
                   <select className="wc-select"
                     value={theme}
                     onChange={(e) => {
@@ -505,15 +508,15 @@ export default function PuzzleGame({
                       setRunId((n) => n + 1);
                     }}
                   >
-                    <option value="all">Tất cả ({puzzles.length})</option>
-                    {(Object.keys(THEME_LABEL) as PuzzleTheme[]).map((t) => (
-                      <option key={t} value={t}>{THEME_LABEL[t]}</option>
+                    <option value="all">{t('puzzleGame.themeAllCount', puzzles.length)}</option>
+                    {(Object.keys(THEME_LABEL) as PuzzleTheme[]).map((themeKey) => (
+                      <option key={themeKey} value={themeKey}>{t(THEME_LABEL[themeKey])}</option>
                     ))}
                   </select>
                 </label>
 
                 <label className="wcpz-filter">
-                  Độ khó
+                  {t('puzzleGame.difficulty')}
                   <select className="wc-select"
                     value={tier}
                     onChange={(e) => {
@@ -524,12 +527,12 @@ export default function PuzzleGame({
                     }}
                   >
                     {(Object.keys(TIER_LABEL) as DifficultyTier[]).map((k) => (
-                      <option key={k} value={k}>{TIER_LABEL[k]}</option>
+                      <option key={k} value={k}>{t(TIER_LABEL[k])}</option>
                     ))}
                   </select>
                 </label>
                 {filterEmpty && (
-                  <p className="wc-hint" role="status">Không có bài khớp cả hai bộ lọc — đang hiện toàn bộ bài.</p>
+                  <p className="wc-hint" role="status">{t('puzzleGame.noPuzzlesMatchBothFilters')}</p>
                 )}
               </div>
             )}
@@ -538,34 +541,34 @@ export default function PuzzleGame({
               <button type="button" className="wc-btn primary" onClick={() => {
                 switchMode('practice');
                 document.getElementById(`${tabsId}-practice`)?.focus();
-              }}>Về Luyện tập</button>
+              }}>{t('puzzleGame.backToPractice')}</button>
             ) : (
               <>
                 <div className="wcpz-meta">
-                  <strong>{puzzle.title}</strong>
+                  <strong>{t(puzzle.title)}</strong>
                   <span className="wc-hint">
-                    Độ khó: {puzzle.rating} Elo · {puzzle.themes.map((t) => THEME_LABEL[t]).join(', ')}
+                    {t('puzzleGame.difficulty2')} {puzzle.rating} Elo · {puzzle.themes.map((themeKey) => t(THEME_LABEL[themeKey])).join(', ')}
                   </span>
                 </div>
 
                 {mode !== 'streak' && hintLevel >= 1 && state === 'playing' && (
-                  <p className="wcpz-hint-box" role="status">💡 {puzzle.hint}</p>
+                  <p className="wcpz-hint-box" role="status">💡 {t(puzzle.hint)}</p>
                 )}
 
                 {feedback && (
-                  <p className={`wcpz-feedback ${state}`} role="status">{feedback}</p>
+                  <p className={`wcpz-feedback ${state}`} role="status">{localize(t, feedback)}</p>
                 )}
 
                 <div className="wcc-actions">
                   {mode === 'streak' ? (
                     streakOver ? (
                       <button type="button" className="wc-btn primary" onClick={restartStreak}>
-                        Chơi lại chuỗi mới
+                        {t('puzzleGame.startANewStreak')}
                       </button>
                     ) : (
                       state === 'solved' && (
                         <button type="button" className="wc-btn primary" onClick={nextPuzzle}>
-                          Bài tiếp theo →
+                          {t('puzzleGame.nextPuzzle')}
                         </button>
                       )
                     )
@@ -573,7 +576,7 @@ export default function PuzzleGame({
                     <>
                       {state === 'wrong' && (
                         <button type="button" className="wc-btn primary" onClick={retryMove}>
-                          <GameIcon name="retry" />Thử lại
+                          <GameIcon name="retry" />{t('tryAgain')}
                         </button>
                       )}
                       {state === 'playing' && !replying && (
@@ -587,14 +590,14 @@ export default function PuzzleGame({
                             }))
                           }
                         >
-                          {hintLevel === 0 ? 'Gợi ý' : 'Chỉ mũi tên'}
+                          {hintLevel === 0 ? t('puzzleGame.hint') : t('puzzleGame.showArrow')}
                         </button>
                       )}
                       {state !== 'solved' && (
-                        <button type="button" className="wc-btn" onClick={showSolution}>Xem lời giải</button>
+                        <button type="button" className="wc-btn" onClick={showSolution}>{t('puzzleGame.showSolution')}</button>
                       )}
                       <button type="button" className="wc-btn primary" onClick={nextPuzzle}>
-                        {state === 'solved' ? 'Bài tiếp theo →' : 'Bỏ qua'}
+                        {state === 'solved' ? t('puzzleGame.nextPuzzle') : t('puzzleGame.skip')}
                       </button>
                     </>
                   )}

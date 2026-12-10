@@ -40,20 +40,6 @@ export function loadoutIssues(color: Color, loadout: Loadout): LoadoutIssue[] {
   return errors;
 }
 
-export function loadoutErrors(color: Color, loadout: Loadout): string[] {
-  return loadoutIssues(color, loadout).map((issue) => {
-    switch (issue[0]) {
-      case 'loadoutSquare': return `Ô ${issue[1]} không có quân của bạn lúc đầu ván.`;
-      case 'unsupportedAbility': return `Quân ở ${issue[1]} có ability không tồn tại.`;
-      case 'loadoutTooManyAbilities': return `Quân ở ${issue[1]} có quá ${issue[2]} ability.`;
-      case 'loadoutDuplicate': return `Quân ở ${issue[1]} lắp trùng ability.`;
-      case 'loadoutKing': return 'Vua chỉ lắp được ability nhóm Buff.';
-      case 'loadoutPieceLimit': return `Tối đa ${issue[1]} quân có ability (đang có ${issue[2]}).`;
-      case 'loadoutPawnMinimum': return `Cần ít nhất ${issue[1]} tốt có ability (đang có ${issue[2]}).`;
-    }
-  });
-}
-
 /** Đổi bộ trang bị của Trắng thành của Đen (hàng 1 → 8, 2 → 7). */
 export function mirrorLoadout(loadout: Loadout): Loadout {
   const flip: Record<string, string> = { '1': '8', '2': '7' };

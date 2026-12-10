@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import GameIcon from '../ui/GameIcon';
 import type { CoachAdvice } from './coach';
 import type { ThreatAlert } from './radar';
@@ -28,10 +29,11 @@ export default function CoachBox({
   onHint,
   onRetryMove,
 }: Props) {
+  const { t } = useLocale();
   const mood = advice?.mood ?? (threat?.severity === 'high' ? 'blunder' : threat ? 'warn' : 'info');
 
   return (
-    <section className={`wccoach-box mood-${mood}`} aria-label="Huấn luyện viên">
+    <section className={`wccoach-box mood-${mood}`} aria-label={t('coach')}>
       <header className="wccoach-head">
         <img
           className="px wccoach-avatar"
@@ -41,13 +43,13 @@ export default function CoachBox({
           height={32}
         />
         <div>
-          <strong>{advice ? advice.title : 'Huấn luyện viên'}</strong>
-          <small>{thinking ? 'Đang phân tích thế cờ…' : 'Sẵn sàng hỗ trợ'}</small>
+          <strong>{advice ? advice.title : t('coach')}</strong>
+          <small>{thinking ? t('coachBox.analyzingThePosition') : t('coachBox.readyToHelp')}</small>
         </div>
       </header>
 
       <p className="wccoach-msg">
-        {advice ? advice.message : 'Hãy đi nước đầu tiên hoặc bấm Gợi ý nếu bạn đang phân vân nhé!'}
+        {advice ? advice.message : t('coachBox.makeYourFirstMoveOr')}
       </p>
 
       {advice?.suggestion && <p className="wccoach-sub">{advice.suggestion}</p>}
@@ -70,12 +72,12 @@ export default function CoachBox({
       <div className="wccoach-actions">
         {advice?.canRetry && canUndo && (
           <button type="button" className="wc-btn primary" onClick={onRetryMove}>
-            <GameIcon name="retry" />Thử nước khác
+            <GameIcon name="retry" />{t('coachBox.tryAnotherMove')}
           </button>
         )}
         {canHint && (
           <button type="button" className="wc-btn" onClick={onHint} disabled={hintLevel >= 2}>
-            {hintLevel === 0 ? 'Gợi ý quân đi' : hintLevel === 1 ? 'Chỉ mũi tên' : 'Đã hiện gợi ý'}
+            {hintLevel === 0 ? t('coachBox.showPieceHint') : hintLevel === 1 ? t('puzzleGame.showArrow') : t('coachBox.hintShown')}
           </button>
         )}
       </div>

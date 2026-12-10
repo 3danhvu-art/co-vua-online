@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { getStatus, needsPromotion, playMove, replay, statusOf, statusText, targetsFrom } from './rules';
+import { getStatus, needsPromotion, playMove, replay, statusOf, targetsFrom } from './rules';
 
 const sans = (text: string) => text.split(' ');
 // Tốt trắng ở b7, chờ phong cấp
@@ -53,7 +53,6 @@ describe('getStatus', () => {
   it('chiếu hết', () => {
     const status = getStatus(sans('f3 e5 g4 Qh4#'));
     expect(status).toEqual({ over: true, winner: 'b', reason: 'checkmate' });
-    expect(statusText(status)).toBe('Chiếu hết. Đen thắng!');
   });
   it('lặp 3 lần', () => {
     expect(getStatus(sans('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'))).toMatchObject({ reason: 'threefold' });

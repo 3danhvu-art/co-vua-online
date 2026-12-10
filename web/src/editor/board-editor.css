@@ -82,7 +82,8 @@
 
 .wce-fen-field { display: grid; gap: 6px; margin-top: 10px; }
 .wce-fen-field label { font-weight: 600; }
-.wce-fen-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.wce-fen-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wce-fen-row .wce-fen-box { grid-column: 1 / -1; }
 .wce-fen-box {
   width: 100%;
   min-height: 44px;

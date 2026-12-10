@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AbilityCode, WeirdState } from './board';
 import { parseSquare } from './board';
 import { playWeird, weirdFromFen, weirdStatus, weirdTargets } from './game';
-import { loadoutErrors, mirrorLoadout, PRESETS, presetFor } from './loadout';
+import { loadoutIssues, mirrorLoadout, PRESETS, presetFor } from './loadout';
 
 /** Thế cờ từ FEN, gắn ability cho các quân theo ô đang đứng. */
 function setup(fen: string, abilities: Record<string, AbilityCode[]>): WeirdState {
@@ -128,19 +128,19 @@ describe('Kéo theo', () => {
 describe('Luật trang bị', () => {
   it('ba bộ mẫu hợp lệ cho cả hai bên', () => {
     for (const preset of PRESETS) {
-      expect(loadoutErrors('w', presetFor('w', preset))).toEqual([]);
-      expect(loadoutErrors('b', presetFor('b', preset))).toEqual([]);
+      expect(loadoutIssues('w', presetFor('w', preset))).toEqual([]);
+      expect(loadoutIssues('b', presetFor('b', preset))).toEqual([]);
     }
     expect(mirrorLoadout({ e2: ['block'], g1: ['range'] })).toEqual({ e7: ['block'], g8: ['range'] });
   });
   it('báo lỗi khi sai luật', () => {
-    expect(loadoutErrors('w', { e2: ['block'] })).toContain('Cần ít nhất 4 tốt có ability (đang có 1).');
-    expect(loadoutErrors('w', { e1: ['block'], a2: ['range'], b2: ['range'], c2: ['range'], d2: ['range'] })).toContain(
-      'Vua chỉ lắp được ability nhóm Buff.',
+    expect(loadoutIssues('w', { e2: ['block'] })).toContainEqual(['loadoutPawnMinimum', 4, 1]);
+    expect(loadoutIssues('w', { e1: ['block'], a2: ['range'], b2: ['range'], c2: ['range'], d2: ['range'] })).toContainEqual(
+      ['loadoutKing'],
     );
-    expect(loadoutErrors('w', { a2: ['range', 'block', 'slow'], b2: ['range'], c2: ['range'], d2: ['range'] })).toContain(
-      'Quân ở a2 có quá 2 ability.',
+    expect(loadoutIssues('w', { a2: ['range', 'block', 'slow'], b2: ['range'], c2: ['range'], d2: ['range'] })).toContainEqual(
+      ['loadoutTooManyAbilities', 'a2', 2],
     );
-    expect(loadoutErrors('w', { e7: ['range'] })[0]).toBe('Ô e7 không có quân của bạn lúc đầu ván.');
+    expect(loadoutIssues('w', { e7: ['range'] })[0]).toEqual(['loadoutSquare', 'e7']);
   });
 });
