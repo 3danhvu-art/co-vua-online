@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { getStatus, playMove, type Promotion } from 'shared';
-import { PUZZLES } from './data';
+import { matchesTier, PUZZLES } from './data';
 import { checkPuzzleMove, updatePuzzleRating } from './solver';
 import { loadPuzzleProgress, savePuzzleProgress } from './storage';
 
 describe('PUZZLES dataset integrity', () => {
-  it('mọi bài tập đều có FEN và chuỗi nước giải hợp lệ theo luật FIDE', () => {
+  it('mọi bài tập đều có ID duy nhất, FEN và chuỗi nước giải hợp lệ theo luật FIDE', () => {
+    expect(PUZZLES.length).toBeGreaterThanOrEqual(18);
+    const ids = new Set(PUZZLES.map((p) => p.id));
+    expect(ids.size).toBe(PUZZLES.length);
+
     for (const puzzle of PUZZLES) {
       let moves: string[] = [];
       for (const uci of puzzle.solution) {
@@ -16,19 +20,28 @@ describe('PUZZLES dataset integrity', () => {
         expect(next, `Nước ${uci} không hợp lệ trong ${puzzle.id}`).not.toBeNull();
         moves = next!;
       }
-      if (puzzle.themes.includes('mateIn1') || puzzle.themes.includes('mateIn2')) {
-        expect(getStatus(moves, puzzle.fen), `${puzzle.id} phải kết thúc bằng chiếu hết`).toMatchObject({
+      if (puzzle.themes.some((t) => t === 'mateIn1' || t === 'mateIn2')) {
+        const status = getStatus(moves, puzzle.fen);
+        expect(status, `${puzzle.id} phải kết thúc bằng checkmate`).toMatchObject({
           over: true,
           reason: 'checkmate',
         });
       }
     }
   });
+
+  it('phân loại độ khó (matchesTier) chính xác', () => {
+    expect(matchesTier(500, 'beginner')).toBe(true);
+    expect(matchesTier(950, 'beginner')).toBe(false);
+    expect(matchesTier(950, 'intermediate')).toBe(true);
+    expect(matchesTier(1550, 'advanced')).toBe(true);
+    expect(matchesTier(1550, 'all')).toBe(true);
+  });
 });
 
 describe('checkPuzzleMove', () => {
-  const mate1 = PUZZLES[0]; // pz-01: e1e8#
-  const fork = PUZZLES[2];  // pz-03: b5c7, e8d7, c7a8
+  const mate1 = PUZZLES.find((p) => p.id === 'pz-01')!;
+  const fork = PUZZLES.find((p) => p.id === 'pz-03')!;
 
   it('nhận diện nước giải đúng 1 nước', async () => {
     const next = playMove([], 'e1', 'e8', undefined, mate1.fen)!;

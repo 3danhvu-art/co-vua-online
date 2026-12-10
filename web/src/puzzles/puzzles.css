@@ -63,3 +63,15 @@
   background: rgba(169, 218, 242, 0.14);
   border-left: 3px solid #6fb4d8;
 }
+
+.wcpz-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.wcpz-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
