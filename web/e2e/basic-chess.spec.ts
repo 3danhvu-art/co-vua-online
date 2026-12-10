@@ -212,4 +212,40 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await page.reload();
     await expect(pixel).toBeChecked();
   });
+
+  test('11. /puzzles & /courses: hoàn thành rồi ấn Bài tiếp theo, chuyển tiếp và F5 reload không bị trắng trang', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    // Puzzles: giải bài -> Bài tiếp theo -> đổi chủ đề -> chuyển Chuỗi bất bại -> F5 -> Bỏ qua
+    await page.goto('/puzzles');
+    await page.locator('[data-square="h6"]').click();
+    await page.locator('[data-square="g7"]').click();
+    await expect(page.getByText('Đã giải xong!')).toBeVisible();
+    await page.getByRole('button', { name: /Bài tiếp theo/i }).click();
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+
+    await page.getByLabel('Chủ đề').selectOption('fork');
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+
+    await page.getByRole('tab', { name: /Chuỗi bất bại/i }).click();
+    await page.reload();
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Bỏ qua' }).click();
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+
+    // Courses: hoàn thành bài 1 (Nhập thành: e1 -> g1) -> Bài tiếp theo -> Danh sách -> F5
+    await page.goto('/courses');
+    await page.locator('.wccr-lesson-btn').first().click();
+    await page.locator('[data-square="e1"]').click();
+    await page.locator('[data-square="g1"]').click();
+    await expect(page.getByText('Hoàn thành bài học!')).toBeVisible();
+    await page.getByRole('button', { name: /Bài tiếp theo/i }).click();
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Danh sách bài học/i })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Khóa học Cờ Vua Cơ Bản' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

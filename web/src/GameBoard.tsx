@@ -76,17 +76,31 @@ export default function GameBoard({
     setPending(null);
   }, [moves.length, fen, enabled, orientation]);
 
-  const targets = (square: string) => (enabled ? targetsFrom(moves, square, fen) : []);
+  let safeMoves = moves;
+  let chess: ReturnType<typeof replay>;
+  try {
+    chess = replay(moves, fen);
+  } catch {
+    // Nếu component cha đổi FEN khi chưa kịp reset moves trong cùng render, giữ an toàn thay vì làm trắng trang.
+    safeMoves = [];
+    try {
+      chess = replay([], fen);
+    } catch {
+      chess = replay([]);
+    }
+  }
+
+  const targets = (square: string) => (enabled ? targetsFrom(safeMoves, square, fen) : []);
 
   /** Thử đi một nước; trả về true nếu nước đi được chấp nhận. */
   function attempt(from: string, to: string, promotion?: Promotion): boolean {
     setSelected(null);
     if (!enabled || turning) return false;
-    if (!promotion && needsPromotion(moves, from, to, fen)) {
+    if (!promotion && needsPromotion(safeMoves, from, to, fen)) {
       setPending({ from, to });
       return false;
     }
-    const next = playMove(moves, from, to, promotion, fen);
+    const next = playMove(safeMoves, from, to, promotion, fen);
     if (next) onMove(next, from, to, promotion);
     return next !== null;
   }
@@ -102,7 +116,6 @@ export default function GameBoard({
     for (const square of targets(selected)) squareStyles[square] = TARGET;
   }
 
-  const chess = replay(moves, fen);
   const lastMove = chess.history({ verbose: true }).at(-1);
   const markMate = showCheckmate && lastMove?.san.endsWith('#');
   const celebrate = celebrateLastMove ?? lastMoveKind === 'brilliant';
@@ -163,7 +176,7 @@ export default function GameBoard({
                 !moved &&
                 enabled &&
                 sourceSquare !== targetSquare &&
-                !needsPromotion(moves, sourceSquare, targetSquare, fen)
+                !needsPromotion(safeMoves, sourceSquare, targetSquare, fen)
               ) {
                 playSfx('illegal');
               }

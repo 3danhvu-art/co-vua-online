@@ -71,20 +71,12 @@ export default function PuzzleGame({
   const [theme, setTheme] = useState<PuzzleTheme | 'all'>('all');
   const [tier, setTier] = useState<DifficultyTier>('all');
   const [index, setIndex] = useState(0);
+  const [runId, setRunId] = useState(0);
 
   // Trạng thái riêng cho chế độ Puzzle Streak & Ôn bài sai
   const [streakRun, setStreakRun] = useState(0);
   const [streakOver, setStreakOver] = useState(false);
   const [reviewSnapshot, setReviewSnapshot] = useState<string[]>([]);
-
-  const [moves, setMoves] = useState<string[]>([]);
-  const [step, setStep] = useState(0);
-  const [state, setState] = useState<'playing' | 'wrong' | 'solved'>('playing');
-  const [replying, setReplying] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
-  const [hadMistake, setHadMistake] = useState(false);
-  const [revealed, setRevealed] = useState(false);
 
   const streakOrder = useMemo(
     () => [...puzzles].sort((a, b) => a.rating - b.rating),
@@ -108,6 +100,42 @@ export default function PuzzleGame({
   }, [mode, puzzles, reviewSnapshot, streakOrder, theme, tier]);
 
   const puzzle = filtered[index % filtered.length] ?? puzzles[0];
+  const puzzleKey = `${mode}:${puzzle.id}:${runId}`;
+
+  type BoardSession = {
+    ownerKey: string;
+    moves: string[];
+    step: number;
+    state: 'playing' | 'wrong' | 'solved';
+    replying: boolean;
+    feedback: string | null;
+    hintLevel: 0 | 1 | 2;
+    hadMistake: boolean;
+    revealed: boolean;
+  };
+  const freshBoard = (ownerKey: string): BoardSession => ({
+    ownerKey,
+    moves: [],
+    step: 0,
+    state: 'playing',
+    replying: false,
+    feedback: null,
+    hintLevel: 0,
+    hadMistake: false,
+    revealed: false,
+  });
+
+  const [boardSession, setBoardSession] = useState<BoardSession>(() => freshBoard(puzzleKey));
+  // Luôn đồng bộ tức thời ngay trong lúc render nếu puzzle.id / mode / runId vừa đổi (tránh lệch moves vs FEN).
+  const activeBoard = boardSession.ownerKey === puzzleKey ? boardSession : freshBoard(puzzleKey);
+  const { moves, step, state, replying, feedback, hintLevel, hadMistake, revealed } = activeBoard;
+
+  function patchBoard(updater: (prev: BoardSession) => BoardSession) {
+    setBoardSession((prev) => {
+      const base = prev.ownerKey === puzzleKey ? prev : freshBoard(puzzleKey);
+      return updater(base);
+    });
+  }
 
   useEffect(() => savePuzzleProgress(localStorage, progress), [progress]);
   useEffect(() => onProgressMerged(() => setProgress(loadPuzzleProgress(localStorage))), []);
@@ -146,28 +174,24 @@ export default function PuzzleGame({
       window.clearTimeout(replyTimer.current);
       replyTimer.current = null;
     }
-    setReplying(false);
+    setBoardSession((prev) => (prev.replying ? { ...prev, replying: false } : prev));
   }
 
   function resetBoard() {
     clearAsync();
-    setMoves([]);
-    setStep(0);
-    setState('playing');
-    setFeedback(null);
-    setHintLevel(0);
-    setHadMistake(false);
-    setRevealed(false);
+    setBoardSession(freshBoard(puzzleKey));
   }
 
   useEffect(() => {
     resetBoard();
-  }, [puzzle.id, mode]);
+  }, [puzzleKey]);
 
   function switchMode(nextMode: PuzzleMode) {
     if (nextMode === mode) return;
+    clearAsync();
     setMode(nextMode);
     setIndex(0);
+    setRunId((n) => n + 1);
     setStreakRun(0);
     setStreakOver(false);
     if (nextMode === 'review') {
@@ -176,10 +200,11 @@ export default function PuzzleGame({
   }
 
   function restartStreak() {
+    clearAsync();
     setIndex(0);
+    setRunId((n) => n + 1);
     setStreakRun(0);
     setStreakOver(false);
-    resetBoard();
   }
 
   const sideToMove = replay([], puzzle.fen).turn();
@@ -189,7 +214,7 @@ export default function PuzzleGame({
     if (state !== 'playing' || replying || streakOver) return;
     const token = ++moveToken.current;
     const playedUci = `${from}${to}${promotion ?? ''}`;
-    setMoves(nextMoves);
+    patchBoard((prev) => ({ ...prev, moves: nextMoves }));
 
     // Khởi tạo Stockfish lười: chỉ tạo khi người chơi đi khác đáp án ở nước 1 của bài mateIn2
     const needsEngine =
@@ -222,11 +247,14 @@ export default function PuzzleGame({
 
     if (!verdict.ok) {
       playSfx('illegal');
-      setState('wrong');
       const addFailed = (list: string[]) => (list.includes(puzzle.id) ? list : [...list, puzzle.id]);
       if (mode === 'streak') {
         setStreakOver(true);
-        setFeedback(`Sai mất rồi! Chuỗi của bạn dừng ở ${streakRun} bài. ${puzzle.explanation}`);
+        patchBoard((prev) => ({
+          ...prev,
+          state: 'wrong',
+          feedback: `Sai mất rồi! Chuỗi của bạn dừng ở ${streakRun} bài. ${puzzle.explanation}`,
+        }));
         commitProgress((prev) => ({
           ...prev,
           rating: updatePuzzleRating(prev.rating, puzzle.rating, false),
@@ -234,9 +262,13 @@ export default function PuzzleGame({
           failedIds: addFailed(prev.failedIds),
         }));
       } else {
-        setFeedback(verdict.reason);
+        patchBoard((prev) => ({
+          ...prev,
+          state: 'wrong',
+          feedback: verdict.reason,
+          hadMistake: true,
+        }));
         if (!hadMistake) {
-          setHadMistake(true);
           commitProgress((prev) => ({
             ...prev,
             rating: updatePuzzleRating(prev.rating, puzzle.rating, false),
@@ -248,11 +280,14 @@ export default function PuzzleGame({
       return;
     }
 
-    setHintLevel(0);
     if (verdict.solved) {
       playSfx('puzzle-correct');
-      setState('solved');
-      setFeedback(verdict.alternative ? `Chính xác! (Lời giải thay thế) ${puzzle.explanation}` : puzzle.explanation);
+      patchBoard((prev) => ({
+        ...prev,
+        hintLevel: 0,
+        state: 'solved',
+        feedback: verdict.alternative ? `Chính xác! (Lời giải thay thế) ${puzzle.explanation}` : puzzle.explanation,
+      }));
       if (mode === 'streak') {
         const nextRun = streakRun + 1;
         setStreakRun(nextRun);
@@ -287,7 +322,7 @@ export default function PuzzleGame({
     if (verdict.replyUci) {
       const moveSfx = classifyChessMoveSfx(nextMoves, { fen: puzzle.fen, pieceOnly: true });
       if (moveSfx) playSfx(moveSfx);
-      setReplying(true);
+      patchBoard((prev) => ({ ...prev, hintLevel: 0, replying: true }));
       const rFrom = verdict.replyUci.slice(0, 2);
       const rTo = verdict.replyUci.slice(2, 4);
       const rPromo = (verdict.replyUci[4] as Promotion | undefined) || undefined;
@@ -298,19 +333,27 @@ export default function PuzzleGame({
         if (afterReply) {
           const replySfx = classifyChessMoveSfx(afterReply, { fen: puzzle.fen, pieceOnly: true });
           if (replySfx) playSfx(replySfx);
-          setMoves(afterReply);
-          setStep((s) => s + 2);
-          setFeedback('Chính xác! Hãy tìm nước đi tiếp theo.');
+          patchBoard((prev) => ({
+            ...prev,
+            moves: afterReply,
+            step: prev.step + 2,
+            feedback: 'Chính xác! Hãy tìm nước đi tiếp theo.',
+            replying: false,
+          }));
+        } else {
+          patchBoard((prev) => ({ ...prev, replying: false }));
         }
-        setReplying(false);
       }, REPLY_DELAY_MS);
     }
   }
 
   function retryMove() {
-    setMoves((prev) => prev.slice(0, -1));
-    setState('playing');
-    setFeedback(null);
+    patchBoard((prev) => ({
+      ...prev,
+      moves: prev.moves.slice(0, -1),
+      state: 'playing',
+      feedback: null,
+    }));
   }
 
   function showSolution() {
@@ -327,17 +370,24 @@ export default function PuzzleGame({
       if (!next) break;
       cur = next;
     }
-    setMoves(cur);
-    setRevealed(true);
-    setState('solved');
-    setHadMistake(true);
-    setFeedback(`Lời giải: ${puzzle.explanation}`);
+    patchBoard((prev) => ({
+      ...prev,
+      moves: cur,
+      revealed: true,
+      state: 'solved',
+      hadMistake: true,
+      feedback: `Lời giải: ${puzzle.explanation}`,
+    }));
   }
 
   function nextPuzzle() {
+    clearAsync();
+    setRunId((n) => n + 1);
     if (mode === 'review') {
+      const remaining = puzzles.filter((p) => progress.failedIds.includes(p.id));
       setReviewSnapshot(progress.failedIds);
-      setIndex(0);
+      const currentIdx = remaining.findIndex((p) => p.id === puzzle.id);
+      setIndex(currentIdx >= 0 && remaining.length > 0 ? (currentIdx + 1) % remaining.length : 0);
       return;
     }
     setIndex((i) => (i + 1) % filtered.length);
@@ -382,6 +432,7 @@ export default function PuzzleGame({
       moves={moves}
       board={reviewEmpty ? <p className="wcpz-empty-board">Những bài bạn làm sai sẽ xuất hiện trong mục này.</p> :
         <GameBoard
+          key={puzzleKey}
           fen={puzzle.fen}
           moves={moves}
           orientation={orientation}
@@ -448,8 +499,10 @@ export default function PuzzleGame({
                   <select className="wc-select"
                     value={theme}
                     onChange={(e) => {
+                      clearAsync();
                       setTheme(e.target.value as PuzzleTheme | 'all');
                       setIndex(0);
+                      setRunId((n) => n + 1);
                     }}
                   >
                     <option value="all">Tất cả ({puzzles.length})</option>
@@ -464,8 +517,10 @@ export default function PuzzleGame({
                   <select className="wc-select"
                     value={tier}
                     onChange={(e) => {
+                      clearAsync();
                       setTier(e.target.value as DifficultyTier);
                       setIndex(0);
+                      setRunId((n) => n + 1);
                     }}
                   >
                     {(Object.keys(TIER_LABEL) as DifficultyTier[]).map((k) => (
@@ -525,7 +580,12 @@ export default function PuzzleGame({
                         <button
                           type="button"
                           className="wc-btn"
-                          onClick={() => setHintLevel((h) => (h < 2 ? ((h + 1) as 1 | 2) : 2))}
+                          onClick={() =>
+                            patchBoard((prev) => ({
+                              ...prev,
+                              hintLevel: prev.hintLevel < 2 ? ((prev.hintLevel + 1) as 1 | 2) : 2,
+                            }))
+                          }
                         >
                           {hintLevel === 0 ? 'Gợi ý' : 'Chỉ mũi tên'}
                         </button>

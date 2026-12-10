@@ -112,7 +112,11 @@ export default function CoursePage({
   ) : null;
 
   if (activeDrill) {
-    return <div className="wccr-study"><EndgameDrill drill={activeDrill} onBack={() => setActiveDrillId(null)} /></div>;
+    return (
+      <div className="wccr-study">
+        <EndgameDrill key={activeDrill.id} drill={activeDrill} onBack={() => setActiveDrillId(null)} />
+      </div>
+    );
   }
 
   if (activeLesson) {
@@ -121,6 +125,7 @@ export default function CoursePage({
     return (
       <div className="wccr-study">
         <LessonRunner
+          key={activeLesson.id}
           lesson={activeLesson}
           book={book}
           completed={progress.completedIds.includes(activeLesson.id)}
@@ -242,15 +247,40 @@ function LessonRunner({
   onBack: () => void;
   onNext?: () => void;
 }) {
-  const [moves, setMoves] = useState<string[]>([]);
-  const [step, setStep] = useState(0);
-  const [state, setState] = useState<'playing' | 'wrong' | 'done'>('playing');
-  const [replying, setReplying] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
+  type LessonSession = {
+    ownerId: string;
+    moves: string[];
+    step: number;
+    state: 'playing' | 'wrong' | 'done';
+    replying: boolean;
+    feedback: string | null;
+    showHint: boolean;
+  };
+  const freshLesson = (ownerId: string): LessonSession => ({
+    ownerId,
+    moves: [],
+    step: 0,
+    state: 'playing',
+    replying: false,
+    feedback: null,
+    showHint: false,
+  });
+
+  const [session, setSession] = useState<LessonSession>(() => freshLesson(lesson.id));
+  const activeSession = session.ownerId === lesson.id ? session : freshLesson(lesson.id);
+  const { moves, step, state, replying, feedback, showHint } = activeSession;
   const timerRef = useRef<number | null>(null);
+  const lessonTokenRef = useRef(0);
+
+  function patchSession(updater: (prev: LessonSession) => LessonSession) {
+    setSession((prev) => {
+      const base = prev.ownerId === lesson.id ? prev : freshLesson(lesson.id);
+      return updater(base);
+    });
+  }
 
   function clearTimer() {
+    lessonTokenRef.current += 1;
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -259,12 +289,7 @@ function LessonRunner({
 
   function reset() {
     clearTimer();
-    setMoves([]);
-    setStep(0);
-    setState('playing');
-    setReplying(false);
-    setFeedback(null);
-    setShowHint(false);
+    setSession(freshLesson(lesson.id));
   }
 
   useEffect(() => {
@@ -285,56 +310,71 @@ function LessonRunner({
     if (state !== 'playing' || replying) return;
     const playedUci = `${from}${to}${promotion ?? ''}`;
     const expected = lesson.solution[step];
-    setMoves(nextMoves);
 
     const status = getStatus(nextMoves, lesson.fen);
     const mateOk = lesson.acceptAnyMate && status.over && status.reason === 'checkmate';
 
     if (playedUci !== expected && !mateOk) {
       playSfx('illegal');
-      setState('wrong');
       const altBook =
         lesson.openingBook && book
           ? book.get(bookKey(replay(nextMoves, lesson.fen).fen())) ?? null
           : null;
-      if (altBook) {
-        setFeedback(
-          `Nước này thuộc biến khác trong sách (${altBook.name} · ${altBook.eco}), nhưng bài này đang luyện ${lesson.title}. Hãy bấm "Thử lại"!`,
-        );
-      } else {
-        setFeedback('Chưa đúng ý bài học. Hãy bấm "Thử lại" hoặc xem gợi ý nhé!');
-      }
+      patchSession((prev) => ({
+        ...prev,
+        moves: nextMoves,
+        state: 'wrong',
+        feedback: altBook
+          ? `Nước này thuộc biến khác trong sách (${altBook.name} · ${altBook.eco}), nhưng bài này đang luyện ${lesson.title}. Hãy bấm "Thử lại"!`
+          : 'Chưa đúng ý bài học. Hãy bấm "Thử lại" hoặc xem gợi ý nhé!',
+      }));
       return;
     }
 
-    setShowHint(false);
     const replyUci = mateOk ? undefined : lesson.solution[step + 1];
     if (!replyUci) {
       playSfx('puzzle-correct');
-      setState('done');
-      setFeedback(lesson.successText);
+      patchSession((prev) => ({
+        ...prev,
+        moves: nextMoves,
+        showHint: false,
+        state: 'done',
+        feedback: lesson.successText,
+      }));
       onComplete();
       return;
     }
 
     const moveSfx = classifyChessMoveSfx(nextMoves, { fen: lesson.fen, pieceOnly: true });
     if (moveSfx) playSfx(moveSfx);
-    setReplying(true);
-    setFeedback('Chính xác! Tiếp tục nước kế tiếp…');
+    patchSession((prev) => ({
+      ...prev,
+      moves: nextMoves,
+      showHint: false,
+      replying: true,
+      feedback: 'Chính xác! Tiếp tục nước kế tiếp…',
+    }));
     const rFrom = replyUci.slice(0, 2);
     const rTo = replyUci.slice(2, 4);
     const rPromo = (replyUci[4] as Promotion | undefined) || undefined;
     clearTimer();
+    const token = lessonTokenRef.current;
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
+      if (token !== lessonTokenRef.current) return;
       const afterReply = playMove(nextMoves, rFrom, rTo, rPromo, lesson.fen);
       if (afterReply) {
         const replySfx = classifyChessMoveSfx(afterReply, { fen: lesson.fen, pieceOnly: true });
         if (replySfx) playSfx(replySfx);
-        setMoves(afterReply);
-        setStep((s) => s + 2);
+        patchSession((prev) => ({
+          ...prev,
+          moves: afterReply,
+          step: prev.step + 2,
+          replying: false,
+        }));
+      } else {
+        patchSession((prev) => ({ ...prev, replying: false }));
       }
-      setReplying(false);
     }, REPLY_DELAY_MS);
   }
 
@@ -361,6 +401,7 @@ function LessonRunner({
       moves={moves}
       board={
         <GameBoard
+          key={lesson.id}
           fen={lesson.fen}
           moves={moves}
           orientation={orientation}
@@ -400,17 +441,20 @@ function LessonRunner({
               <button
                 type="button"
                 className="wc-btn primary"
-                onClick={() => {
-                  setMoves((prev) => prev.slice(0, -1));
-                  setState('playing');
-                  setFeedback(null);
-                }}
+                onClick={() =>
+                  patchSession((prev) => ({
+                    ...prev,
+                    moves: prev.moves.slice(0, -1),
+                    state: 'playing',
+                    feedback: null,
+                  }))
+                }
               >
                 <Icon name="undo" />Thử lại
               </button>
             )}
             {state === 'playing' && !replying && (
-              <button type="button" className="wc-btn" onClick={() => setShowHint(true)}>
+              <button type="button" className="wc-btn" onClick={() => patchSession((prev) => ({ ...prev, showHint: true }))}>
                 Gợi ý
               </button>
             )}

@@ -17,12 +17,27 @@ type Props = {
 
 export default function EndgameDrill({ drill, createEngine = loadStockfish, onBack }: Props) {
   const engine = useRef<Engine | null>(null);
-  const [moves, setMoves] = useState<string[]>([]);
-  const [failed, setFailed] = useState(false);
+  const [drillState, setDrillState] = useState<{ ownerId: string; moves: string[]; failed: boolean }>(() => ({
+    ownerId: drill.id,
+    moves: [],
+    failed: false,
+  }));
+  const active =
+    drillState.ownerId === drill.id
+      ? drillState
+      : { ownerId: drill.id, moves: [] as string[], failed: false };
+  const { moves, failed } = active;
+  const setMoves = (nextMoves: string[]) =>
+    setDrillState({ ownerId: drill.id, moves: nextMoves, failed: false });
+  const setFailed = (nextFailed: boolean) =>
+    setDrillState((prev) => ({
+      ownerId: drill.id,
+      moves: prev.ownerId === drill.id ? prev.moves : [],
+      failed: nextFailed,
+    }));
 
   useEffect(() => {
-    setMoves([]);
-    setFailed(false);
+    setDrillState({ ownerId: drill.id, moves: [], failed: false });
   }, [drill.id]);
 
   useEffect(
@@ -102,6 +117,7 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
       moves={moves}
       board={
         <GameBoard
+          key={drill.id}
           fen={drill.fen}
           moves={moves}
           orientation={orientation}
