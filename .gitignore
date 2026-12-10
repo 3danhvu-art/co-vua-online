@@ -6,3 +6,5 @@ dist/
 !.env.example
 .claude/settings.local.json
 web/public/stockfish/
+playwright-report/
+test-results/

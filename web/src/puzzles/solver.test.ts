@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getStatus, playMove, type Promotion } from 'shared';
+import type { Engine } from '../bot/engine';
 import { matchesTier, PUZZLES } from './data';
 import { checkPuzzleMove, updatePuzzleRating } from './solver';
 import { loadPuzzleProgress, savePuzzleProgress } from './storage';
@@ -59,6 +60,33 @@ describe('checkPuzzleMove', () => {
     const next = playMove([], 'g1', 'f1', undefined, mate1.fen)!;
     const res = await checkPuzzleMove(mate1, next, 'g1f1', 0, null);
     expect(res.ok).toBe(false);
+  });
+
+  it('không công nhận nước câu giờ mate-in-2 cho bài mateIn1', async () => {
+    const pz09 = PUZZLES.find((p) => p.id === 'pz-09')!;
+    const slowEngine = {
+      analyse: async () => ({ score: { mate: -2 }, best: null, lines: [] }),
+    } as unknown as Engine;
+    const next = playMove([], 'g1', 'f1', undefined, pz09.fen)!;
+    const res = await checkPuzzleMove(pz09, next, 'g1f1', 0, slowEngine);
+    expect(res.ok).toBe(false);
+  });
+
+  it('công nhận mateIn2 thay thế khi đối thủ bị chiếu hết ở nước kế (mate: -1)', async () => {
+    const mate2 = PUZZLES.find((p) => p.id === 'pz-08')!;
+    const fastEngine = {
+      analyse: async () => ({ score: { mate: -1 }, best: null, lines: [] }),
+    } as unknown as Engine;
+    const slowerEngine = {
+      analyse: async () => ({ score: { mate: -2 }, best: null, lines: [] }),
+    } as unknown as Engine;
+    const next = playMove([], 'g1', 'f1', undefined, mate2.fen)!;
+    expect(await checkPuzzleMove(mate2, next, 'g1f1', 0, fastEngine)).toEqual({
+      ok: true,
+      solved: true,
+      alternative: true,
+    });
+    expect((await checkPuzzleMove(mate2, next, 'g1f1', 0, slowerEngine)).ok).toBe(false);
   });
 });
 

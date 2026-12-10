@@ -30,13 +30,13 @@ export async function checkPuzzleMove(
     return { ok: true, solved: true, alternative: true };
   }
 
-  // Kiểm tra bằng Stockfish xem nước đi có tạo ra đòn chiếu hết tương đương không
-  if (engine && puzzle.themes.some((t) => t === 'mateIn1' || t === 'mateIn2')) {
+  // Kiểm tra bằng Stockfish cho bài chiếu hết 2 nước (tại nước 1):
+  // sau nước của người chơi là lượt đối thủ, nên mate === -1 nghĩa là đối thủ bị chiếu hết ở nước kế tiếp (tổng 2 nước).
+  if (engine && step === 0 && puzzle.themes.includes('mateIn2')) {
     try {
       const uciHistory = replay(movesAfter, puzzle.fen).history({ verbose: true }).map((m) => m.lan);
       const analysis = await engine.analyse(uciHistory, 10, 1, puzzle.fen);
-      // Sau nước của người chơi là lượt đối thủ: mate < 0 nghĩa là đối thủ bị chiếu hết
-      if ('mate' in analysis.score && analysis.score.mate < 0 && Math.abs(analysis.score.mate) <= 2) {
+      if ('mate' in analysis.score && analysis.score.mate === -1) {
         return { ok: true, solved: true, alternative: true };
       }
     } catch {

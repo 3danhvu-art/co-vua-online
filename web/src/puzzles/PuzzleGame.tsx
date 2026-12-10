@@ -120,10 +120,11 @@ export default function PuzzleGame({ createEngine = loadStockfish, puzzles = PUZ
     const playedUci = `${from}${to}${promotion ?? ''}`;
     setMoves(nextMoves);
 
-    // Khởi tạo Stockfish lười: chỉ tạo khi người chơi đi khác đáp án ở bài chiếu hết
+    // Khởi tạo Stockfish lười: chỉ tạo khi người chơi đi khác đáp án ở nước 1 của bài mateIn2
     const needsEngine =
+      step === 0 &&
       playedUci !== puzzle.solution[step] &&
-      puzzle.themes.some((t) => t === 'mateIn1' || t === 'mateIn2');
+      puzzle.themes.includes('mateIn2');
     let engineForCheck: Engine | null = null;
     if (needsEngine) {
       try {
