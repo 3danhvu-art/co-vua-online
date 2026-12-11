@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "source": "WeirdChess – Luật thời tiết bàn cờ, 2026-12-11, và quy tắc bổ sung đã chốt",
+  "status": "specified-not-replayed",
+  "selection": {
+    "weatherPerGame": 1,
+    "excludeOccupiedKingSquaresAtActivation": true,
+    "uniqueSquaresWithinEffect": true,
+    "differentEffectsMayOverlap": true,
+    "tilesVisibleOnActivation": true
+  },
+  "schedule": {
+    "firstWaveAfter": [14, 21],
+    "warningBefore": 8,
+    "secondEffectAfter": [1, 4],
+    "nextWaveAfterEnd": [14, 21],
+    "waveEndsWhen": ["no-active-tiles", "no-pending-effect"],
+    "turnSteps": ["increment-ply", "fall-into-existing-pits", "expire-tiles", "activate-due-effects", "end-wave-if-ready", "apply-burn-and-quake-to-next-side", "reset-fifty-if-weather-killed-piece"],
+    "stopImmediately": "king-dies",
+    "forceCastleFirstActionRunsTurnSteps": false
+  },
+  "effects": [
+    {"id":"ice-wall","weather":"ice-age","initialTiles":3,"durationPlies":6,"scale":{"counter":"game-ply","thresholds":[40,90,140],"maximumTiles":6}},
+    {"id":"cold","weather":"ice-age","initialTiles":3,"durationPlies":6,"scale":{"counter":"game-ply","thresholds":[40,90,140],"maximumTiles":6}},
+    {"id":"fire-carpet","weather":"lava","initialTiles":3,"durationPlies":6,"scale":{"counter":"burn-deaths","step":2,"maximumTiles":6}},
+    {"id":"lava-rock","weather":"lava","initialTiles":2,"durationPlies":0,"scale":{"counter":"burn-deaths","step":2,"maximumTiles":5}},
+    {"id":"earthquake","weather":"disaster","initialTiles":2,"durationPlies":4,"scale":{"counter":"game-ply","thresholds":[40,70,100],"maximumTiles":5}},
+    {"id":"collapse","weather":"disaster","initialTiles":2,"durationPlies":6,"scale":{"counter":"pit-deaths","step":2,"maximumTiles":4}}
+  ],
+  "cases": [
+    {"id":"wall-blocks-ray","effects":["ice-wall"],"given":{"wall":["d4"],"attacker":"d1","king":"d8"},"expect":{"rayBlocked":true,"mayLandOnWall":false}},
+    {"id":"wall-freezes-piece","effects":["ice-wall"],"given":{"wall":["d4"],"piece":"d4"},"expect":{"canMove":false,"givesCheck":false,"canBeCaptured":false,"ignoresOtherEffects":true}},
+    {"id":"cold-knight","effects":["cold"],"ability":["confident"],"given":{"cold":["d4"],"knight":"d4","boost":1},"expect":{"allowedTargets":["e6"],"forbiddenTargets":["e7"]}},
+    {"id":"fire-lethal","effects":["fire-carpet"],"given":{"nextSide":"w","fire":["e4"],"king":"e4","burn":4},"expect":{"burn":5,"removed":"e4","winner":"b","stopImmediately":true}},
+    {"id":"burn-decays-away","effects":["fire-carpet"],"given":{"pieceOutsideFire":true,"burn":3,"beforeOwnersTurn":true},"expect":{"burn":2}},
+    {"id":"rock-instant","effects":["lava-rock"],"given":{"hit":"c4","burn":1,"pending":false,"activeTiles":[]},"expect":{"burn":3,"stunnedOwnerTurns":2,"waveEnded":true}},
+    {"id":"quake-reapplies","effects":["earthquake"],"given":{"pieceOnQuake":true,"beforeOwnersTurn":true,"previouslyStunned":true},"expect":{"stunnedThisTurn":true,"weakenedNextOwnerTurn":true,"stacked":false}},
+    {"id":"pit-before-expiry","effects":["collapse"],"given":{"pit":["e4"],"expiresAtPly":22,"pieceEndsOn":"e4","completedPly":22},"expect":{"removed":"e4","pitAfterTurn":false,"fifty":0}},
+    {"id":"pit-allows-passage","effects":["collapse"],"given":{"pit":["d4"],"rook":"d1","target":"d7"},"expect":{"canPass":true,"rayBlocked":false}},
+    {"id":"bash-into-pit","effects":["collapse"],"ability":["bash"],"given":{"pit":["e6"],"touchedPiece":"e5","pushTo":"e6"},"expect":{"removed":"e6","countsAsCapture":false,"fifty":0}},
+    {"id":"shield-no-burn-transfer","effects":["fire-carpet"],"ability":["shield"],"given":{"shieldBlocks":true,"targetBurn":4,"attackerBurn":2},"expect":{"attackerBurnAfterCaptureResolution":2}},
+    {"id":"burn-transfer-last","effects":["fire-carpet"],"ability":["break","shield","confident"],"given":{"breakIgnoresShield":true,"targetBurn":4,"attackerBurn":3},"expect":{"confidentBeforeTransfer":true,"transfer":2,"attackerRemoved":true}},
+    {"id":"boom-removes-attacker","effects":["fire-carpet"],"ability":["boom"],"given":{"attackerRemovedByBoom":true,"targetBurn":4},"expect":{"burnTransferred":false}},
+    {"id":"king-self-burn","effects":["fire-carpet"],"given":{"attacker":"king","attackerBurn":4,"targetBurn":1},"expect":{"legal":true,"immediateLoss":true}},
+    {"id":"self-burn-exposes-king","effects":["fire-carpet"],"given":{"attacker":"rook","attackerBurn":4,"targetBurn":1,"removingAttackerExposesOwnKing":true},"expect":{"legal":false}},
+    {"id":"castle-extra-clock","effects":[],"ability":["castle"],"given":{"firstAction":"forceCastle","secondAction":{"from":"f1","to":"f1"}},"expect":{"firstPlyAdvance":0,"secondPlyAdvance":1,"skipKind":"rook-extra"}},
+    {"id":"weather-skip-clock","effects":["earthquake"],"given":{"king":"e1","underCheck":false,"legalMoveCount":0,"pieceStunned":true},"expect":{"move":{"from":"e1","to":"e1"},"label":"Bỏ lượt (bị khống chế)","plyAdvance":1}},
+    {"id":"replay-seed-and-visibility","effects":[],"given":{"sameLoadouts":true,"sameSeed":true,"sameActions":true},"expect":{"identicalPublicTimeline":true,"futureTilesInLiveHint":false}}
+  ]
+}
