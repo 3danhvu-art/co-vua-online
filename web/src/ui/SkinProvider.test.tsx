@@ -79,3 +79,12 @@ it('trang Cài đặt bỏ lựa chọn Ngày/Đêm ở skin cố định', () =
   const free = renderSettings();
   expect(free.container.querySelectorAll('input[name="theme"]')).toHaveLength(3);
 });
+
+it('về skin default thì trả lại Ngày/Đêm người chơi đã chọn', () => {
+  localStorage.setItem('wc-theme', 'light');
+  localStorage.setItem('wc-skin', 'night');
+  render(<SkinProvider registry={reg}><Probe /></SkinProvider>);
+  expect(document.documentElement.dataset.theme).toBe('dark');
+  act(() => setSkin('default'));
+  expect(document.documentElement.dataset.theme).toBe('light');
+});
