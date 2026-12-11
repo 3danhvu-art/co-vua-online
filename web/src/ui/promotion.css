@@ -6,7 +6,7 @@
   box-shadow: 6px 6px 0 var(--shadow);
 }
 
-.wc .wc-dialog.wcp-promote::backdrop { background: rgb(15 11 10 / 72%); }
+.wc .wc-dialog.wcp-promote::backdrop { background: var(--backdrop); }
 .wc .wcp-promote .wc-dialog-body {
   gap: 12px;
   padding: clamp(14px, 4vw, 24px);
@@ -67,7 +67,7 @@
   place-items: center;
   width: min(100%, 76px);
   aspect-ratio: 1;
-  background: conic-gradient(#cbbb9e 25%, #e0d1b5 0 50%, #cbbb9e 0 75%, #e0d1b5 0);
+  background: conic-gradient(var(--promote-sq-a) 25%, var(--promote-sq-b) 0 50%, var(--promote-sq-a) 0 75%, var(--promote-sq-b) 0);
   border: 1px solid var(--edge);
 }
 .wcp-promote-tile img { display: block; width: 88%; height: auto; }

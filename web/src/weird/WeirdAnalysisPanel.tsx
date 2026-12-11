@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ABILITY_INFO, type AbilityCode, type MoveInput, type MoveKind, type WeirdAnalysis, weirdView } from 'shared';
+import { ABILITY_INFO, type AbilityCode, type MoveInput, type MoveKind, type WeirdAnalysis, type WeirdState, weirdHintSnapshot } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Panel } from '../ui/components';
 import type { WeirdAnalysisRequest } from './analysis.worker';
@@ -8,7 +8,7 @@ const MOVE_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
   boost: 'confident', quick: 'quick', jump: 'jump', bash: 'bash', forceCastle: 'castle',
 };
 
-export default function WeirdAnalysisPanel({ state, mode }: WeirdAnalysisRequest) {
+export default function WeirdAnalysisPanel({ state, mode }: { state: WeirdState; mode: WeirdAnalysisRequest['mode'] }) {
   const { t } = useLocale();
   const [result, setResult] = useState<WeirdAnalysis | 'error'>();
   useEffect(() => {
@@ -24,8 +24,10 @@ export default function WeirdAnalysisPanel({ state, mode }: WeirdAnalysisRequest
         if (active) setResult('error');
         worker?.terminate();
       };
-      const position = mode === 'hint' ? { ...weirdView(state, state.turn), seen: [] } : state;
-      worker.postMessage({ state: position, mode } satisfies WeirdAnalysisRequest);
+      const request: WeirdAnalysisRequest = mode === 'hint'
+        ? { state: weirdHintSnapshot(state), mode }
+        : { state, mode };
+      worker.postMessage(request);
     } catch {
       setResult('error');
     }

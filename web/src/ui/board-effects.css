@@ -1,10 +1,3 @@
-:root {
-  --guide-good: #a7d894;
-  --guide-excellent: #348853;
-  --guide-best: #efbc3b;
-  --guide-great: #418feb;
-  --guide-brilliant: #2bdddf;
-}
 
 .wcc-board-motion { position: relative; }
 .wcc-board-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
@@ -84,4 +77,13 @@
 :root[data-motion='reduce'] :is(.wcc-guide-flair, .wcc-brilliant-land) { display: none; }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) :is(.wcc-guide-flair, .wcc-brilliant-land) { display: none; }
+}
+
+/* Skin VFX hooks (see docs/design/skin-checklist.md). Layers draw nothing until a skin styles them:
+   .wc-fx[data-skin='<id>'][data-fx='move'] { ... }  Squares also list their effects in data-fx. */
+.wc-fx { position: absolute; inset: 0; pointer-events: none; }
+:root[data-move-effects='off'] .wc-fx:is([data-fx='idle'], [data-fx='ambient']),
+:root[data-motion='reduce'] .wc-fx:is([data-fx='idle'], [data-fx='ambient']) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx:is([data-fx='idle'], [data-fx='ambient']) { display: none; }
 }

@@ -1,0 +1,65 @@
+import { nameOf, type Piece } from '../board';
+import type { WeirdEvent } from '../moves';
+import { pickSquares } from './rng';
+import type { SkillCode, Weather, WeatherKind } from './types';
+
+const byPly = (ply: number, steps: readonly [number, number][]) => steps.find(([at]) => ply >= at)?.[1] ?? 0;
+const half = (n: number) => Math.min(3, Math.floor(n / 2));
+
+export const SKILL_INFO: Record<SkillCode, { weather: WeatherKind; duration: number; count: (w: Weather) => number }> = {
+  wall: { weather: 'ice', duration: 6, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
+  chill: { weather: 'ice', duration: 6, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
+  carpet: { weather: 'lava', duration: 6, count: (w) => 3 + half(w.burned) },
+  rock: { weather: 'lava', duration: 0, count: (w) => 2 + half(w.burned) },
+  quake: { weather: 'disaster', duration: 4, count: (w) => 2 + byPly(w.ply, [[100, 3], [70, 2], [40, 1]]) },
+  collapse: { weather: 'disaster', duration: 6, count: (w) => Math.min(4, 2 + Math.floor(w.fallen / 2)) },
+};
+
+/** Bản nháp nhịp thời tiết (sửa tại chỗ). */
+export type Tick = { board: (Piece | null)[]; weather: Weather; events: WeirdEvent[]; died: boolean; hit?: Set<number> };
+
+/** Ô đang đóng băng (có tile Tường Băng). */
+export const frozen = (weather: Weather): Set<number> =>
+  new Set(weather.tiles.filter((t) => t.skill === 'wall').flatMap((t) => t.squares));
+
+/** Quân chết vì thời tiết: không hiệu ứng ability; Vua chết → bên đó thua. */
+export function kill(tick: Tick, square: number, reason: 'burned' | 'fell') {
+  const piece = tick.board[square]!;
+  tick.board[square] = null;
+  tick.died = true;
+  tick.events.push({ type: reason, piece: piece.id, square: nameOf(square) });
+  const w = tick.weather;
+  tick.weather = {
+    ...w,
+    burned: w.burned + (reason === 'burned' ? 1 : 0),
+    fallen: w.fallen + (reason === 'fell' ? 1 : 0),
+    lost: piece.type === 'k' && !w.lost ? { color: piece.color, reason } : w.lost,
+  };
+}
+
+/** Phát động một kỹ năng: bốc ô (trừ ô hai Vua), thêm tile, áp hiệu ứng tức thời. */
+export function fireSkill(tick: Tick, skill: SkillCode) {
+  const info = SKILL_INFO[skill];
+  const kings = new Set<number>();
+  tick.board.forEach((p, i) => p?.type === 'k' && kings.add(i));
+  const ice = frozen(tick.weather);
+  const [squares, rng] = pickSquares(tick.weather.rng, info.count(tick.weather), kings);
+  tick.weather = { ...tick.weather, rng };
+  tick.events.push({ type: 'skill', skill, squares: squares.map(nameOf) });
+  if (skill !== 'rock') {
+    tick.weather = { ...tick.weather, tiles: [...tick.weather.tiles, { skill, squares, left: info.duration }] };
+  }
+  for (const s of squares) {
+    const piece = tick.board[s];
+    if (!piece || ice.has(s)) continue;
+    if (skill === 'collapse' && piece.type !== 'k') kill(tick, s, 'fell');
+    if (skill === 'rock') {
+      const hit = { ...piece, stun: Math.max(piece.stun, 2), burn: piece.burn + 2 };
+      tick.board[s] = hit;
+      (tick.hit ??= new Set()).add(s);
+      tick.events.push({ type: 'stunned', piece: piece.id, turns: hit.stun });
+      tick.events.push({ type: 'burn', piece: piece.id, stacks: hit.burn });
+      if (hit.burn >= 5) kill(tick, s, 'burned');
+    }
+  }
+}

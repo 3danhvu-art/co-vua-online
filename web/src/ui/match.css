@@ -33,7 +33,7 @@
 @keyframes wcm-alarm { 50% { transform: translateX(3px); } }
 .wcm-banner span { font-size: 15px; font-weight: 500; opacity: 0.85; }
 .wcm-banner.mine { background: var(--confirm); color: var(--confirm-ink); }
-.wcm-banner.check { background: var(--danger); color: #fff; }
+.wcm-banner.check { background: var(--danger); color: var(--ink-white); }
 .wcm-banner.mine::before { content: '▶'; font-size: 14px; }
 
 /* ---------- Player cards ---------- */
@@ -98,7 +98,7 @@
 .wcm-energy-bar.gain i.on:nth-child(4) { animation-delay: 150ms; }
 .wcm-energy-bar.gain i.on:nth-child(5) { animation-delay: 200ms; }
 .wcm-energy-bar.gain i.on:nth-child(6) { animation-delay: 250ms; }
-@keyframes wcm-pip { 0% { background: #fff; transform: scaleY(1.6); } 66% { background: #fff; } }
+@keyframes wcm-pip { 0% { background: var(--pip-flash); transform: scaleY(1.6); } 66% { background: var(--pip-flash); } }
 .wcm-energy-bar.card { animation: wcm-bar-card 500ms steps(2, jump-none) 2; }
 @keyframes wcm-bar-card { 50% { box-shadow: 0 0 0 3px var(--accent); } }
 .wcm-energy small { color: var(--text-2); font-size: 13px; line-height: 1.35; }
@@ -112,9 +112,9 @@
 .wcm-weather li.now { background: var(--page); border-color: var(--w); }
 .wcm-weather li.soon { border-color: var(--w); border-style: dashed; animation: wcm-soon 1s steps(2, jump-none) 4; }
 .wcm-weather li.done { opacity: 0.55; }
-.w-ice { --w: #6ec8ff; }
-.w-lava { --w: #ff6e1e; }
-.w-portal { --w: #a24bff; }
+.w-ice { --w: var(--weather-ice); }
+.w-lava { --w: var(--weather-lava); }
+.w-portal { --w: var(--weather-portal); }
 .wcm-w-icon { width: 24px; height: 24px; margin-top: 2px; background: var(--w); }
 .w-ice .wcm-w-icon { background: url('/art/icons/blizzard.png') center / 24px 24px no-repeat; image-rendering: pixelated; }
 .w-lava .wcm-w-icon { clip-path: polygon(50% 0, 70% 30%, 85% 20%, 100% 100%, 0 100%, 15% 35%, 30% 45%); }
@@ -212,7 +212,7 @@
 .wcm-log .k-capture .wcm-log-mark { color: var(--bad); }
 .wcm-log .k-ability .wcm-log-mark, .wcm-log .k-skill .wcm-log-mark { color: var(--accent); }
 .wcm-log .k-card .wcm-log-mark { color: var(--energy-text); }
-.wcm-log .k-weather .wcm-log-mark { color: #ff6e1e; }
+.wcm-log .k-weather .wcm-log-mark { color: var(--weather-lava); }
 .wcm-log em { font-style: normal; font-weight: 700; color: var(--accent); }
 @keyframes wcm-log-in { from { opacity: 0; transform: translateX(-8px); } }
 

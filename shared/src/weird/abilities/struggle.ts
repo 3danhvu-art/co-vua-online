@@ -1,6 +1,7 @@
 import { live, nameOf, other, spend, type WeirdState } from '../board';
 import { ABILITY_INFO, KING_CATEGORIES } from '../catalog';
 import { inCheck, isAttacked, type WeirdEvent } from '../moves';
+import { envOf } from '../weather/env';
 
 /**
  * Struggle Round: bên đến lượt bị chiếu hết. Quân mang struggle chưa dùng và không bị tấn công
@@ -9,8 +10,9 @@ import { inCheck, isAttacked, type WeirdEvent } from '../moves';
  */
 export function crown(state: WeirdState): { state: WeirdState; events: WeirdEvent[] } | null {
   const { board: before, turn } = state;
+  const env = envOf(state);
   const square = before.findIndex(
-    (p, i) => p?.color === turn && p.type !== 'k' && live(p, 'struggle') && !isAttacked(before, i, other(turn)),
+    (p, i) => p?.color === turn && p.type !== 'k' && live(p, 'struggle') && !isAttacked(before, i, other(turn), env),
   );
   if (square < 0) return null;
   const board = before.map((p) => (p?.color === turn && p.type === 'k' ? null : p));
@@ -24,7 +26,7 @@ export function crown(state: WeirdState): { state: WeirdState; events: WeirdEven
     spent: piece.spent.filter((code) => keep.includes(code)),
     shown: piece.shown.filter((code) => keep.includes(code)),
   };
-  if (inCheck(board, turn)) return null;
+  if (inCheck(board, turn, env)) return null;
   const events: WeirdEvent[] = [
     { type: 'ability', ability: 'struggle', piece: piece.id, square: nameOf(square) },
     { type: 'crown', piece: piece.id, square: nameOf(square) },

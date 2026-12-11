@@ -19,12 +19,18 @@ export function pieceName(id: string, t: Translate = vietnamese): string {
 /** Phe của quân theo ô xuất phát. */
 export const sideOf = (id: string): Color => (id[1] <= '2' ? 'w' : 'b');
 
-/** Dòng nhật ký, ghi theo phe của quân gây ra hiệu ứng (Shield: phe người giữ Shield); null nếu là nước đi thường. */
-export function describe(event: WeirdEvent, t: Translate = vietnamese): Omit<LogEvent, 'turn'> | null {
-  const line = describeText(event, t);
+/**
+ * Dòng nhật ký, ghi theo phe của quân gây ra hiệu ứng (Shield: phe người giữ Shield); null nếu là nước đi thường.
+ * Sự kiện thời tiết không có quân (đợt, kỹ năng) ghi theo `turn`: bên đến lượt sau nước đó.
+ * `extra`: thế cờ trước nước đó đang chờ nước thêm của Xe (pass là bỏ nước thêm); ngược lại pass là bị thời tiết khống chế.
+ */
+export function describe(event: WeirdEvent, t: Translate = vietnamese, turn?: Color, extra = false): Omit<LogEvent, 'turn'> | null {
+  const line = describeText(event, t, extra);
   if (!line) return null;
-  return { side: sideOf(event.piece), ...line };
+  if ('piece' in event) return { side: sideOf(event.piece), ...line };
+  return turn ? { side: turn, ...line } : null;
 }
+
 
 /** Nước dùng ability: ghi đúng quân giữ ability (Force Castle là Xe, không phải Vua đi). */
 function moveText(event: Extract<WeirdEvent, { type: 'move' }>, t: Translate): { text: string; kind: LogEvent['kind'] } | null {
@@ -38,7 +44,7 @@ function moveText(event: Extract<WeirdEvent, { type: 'move' }>, t: Translate): {
   return { text: t('events.0Uses1', pieceName(event.piece, t), KIND_NAME[event.kind] ?? event.kind), kind: 'ability' };
 }
 
-function describeText(event: WeirdEvent, t: Translate): { text: string; kind: LogEvent['kind'] } | null {
+function describeText(event: WeirdEvent, t: Translate, extra: boolean): { text: string; kind: LogEvent['kind'] } | null {
   const name = (id: string) => pieceName(id, t);
   const list = (ids: readonly string[]) => ids.map(name).join(', ');
   switch (event.type) {
@@ -75,6 +81,20 @@ function describeText(event: WeirdEvent, t: Translate): { text: string; kind: Lo
     case 'crown':
       return { text: t('events.struggle0Crowned', name(event.piece)), kind: 'ability' };
     case 'pass':
-      return { text: t('events.0SkipsExtraMove', name(event.piece)), kind: 'ability' };
+      return extra
+        ? { text: t('events.0SkipsExtraMove', name(event.piece)), kind: 'ability' }
+        : { text: t('events.0PassStunned', name(event.piece)), kind: 'ability' };
+    case 'wave':
+      return { text: t(event.phase === 'start' ? 'events.waveStart' : 'events.waveEnd', t(`weather.${event.kind}` as const)), kind: 'ability' };
+    case 'skill':
+      return { text: t('events.skill', t(`weather.skill.${event.skill}` as const), event.squares.join(', ')), kind: 'ability' };
+    case 'burn':
+      return { text: t('events.0Burn1', name(event.piece), event.stacks), kind: 'ability' };
+    case 'burned':
+      return { text: t('events.0BurnedAt1', name(event.piece), event.square), kind: 'capture' };
+    case 'fell':
+      return { text: t('events.0FellAt1', name(event.piece), event.square), kind: 'capture' };
+    case 'stunned':
+      return { text: t('events.0Stunned1', name(event.piece), event.turns), kind: 'ability' };
   }
 }

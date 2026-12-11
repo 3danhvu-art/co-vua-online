@@ -17,6 +17,8 @@ import {
   step,
   type WeirdState,
 } from './board';
+import { between, distance, envOf, limitOf } from './weather/env';
+import { type Env, NO_ENV, type SkillCode, type WeatherKind } from './weather/types';
 
 export type MoveKind =
   | 'normal'
@@ -46,7 +48,13 @@ export type WeirdEvent =
   | { type: 'boost'; piece: string; affected: string[] }
   | { type: 'push'; piece: string; target: string; from: string; to: string }
   | { type: 'crown'; piece: string; square: string }
-  | { type: 'pass'; piece: string };
+  | { type: 'pass'; piece: string }
+  | { type: 'wave'; phase: 'start' | 'end'; kind: WeatherKind }
+  | { type: 'skill'; skill: SkillCode; squares: string[] }
+  | { type: 'burn'; piece: string; stacks: number }
+  | { type: 'burned'; piece: string; square: string }
+  | { type: 'fell'; piece: string; square: string }
+  | { type: 'stunned'; piece: string; turns: number };
 
 /** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
 const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
@@ -66,10 +74,12 @@ function jumps(square: number, offsets: readonly (readonly [number, number])[]):
   return offsets.map(([df, dr]) => step(square, df, dr)).filter((t) => t >= 0);
 }
 
-function slide(board: Board, square: number, dirs: readonly (readonly [number, number])[], max: number): number[] {
+function slide(board: Board, square: number, dirs: readonly (readonly [number, number])[], max: number, env: Env = NO_ENV): number[] {
   const out: number[] = [];
   for (const [df, dr] of dirs) {
     for (let d = 1, t = step(square, df, dr); d <= max && t >= 0; d++, t = step(t, df, dr)) {
+      // Trượt dừng trước ô tường.
+      if (env.walls.has(t)) break;
       out.push(t);
       if (board[t]) break;
     }
@@ -81,10 +91,18 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
  * Các ô quân ở square có thể ăn (đứng ở ô nào cũng tính, kể cả ô trống).
  * Tầm với thường, gồm cả giới hạn của Fear: quân trượt tối đa 5 ô, Mã chỉ 2 ô chéo trước, Tốt không có.
  */
-export function attacks(board: Board, square: number): number[] {
+export function attacks(board: Board, square: number, env: Env = NO_ENV): number[] {
   const piece = board[square]!;
+  // Quân đóng băng không với tới đâu; Mã suy yếu không có nước.
+  if (env.walls.has(square) || (piece.type === 'n' && piece.weak > 0)) return [];
+  const range = limitOf(piece, square, env);
+  const reach = reachOf(board, square, piece, range, env);
+  if (env === NO_ENV && piece.weak === 0) return reach;
+  return reach.filter((t) => !env.walls.has(t) && distance(square, t) <= range);
+}
+
+function reachOf(board: Board, square: number, piece: Piece, range: number, env: Env): number[] {
   const feared = piece.fear > 0;
-  const range = feared ? 5 : 7;
   switch (piece.type) {
     case 'p': {
       if (feared) return [];
@@ -100,11 +118,11 @@ export function attacks(board: Board, square: number): number[] {
       return feared ? [step(square, -1, dir), step(square, 1, dir)].filter((t) => t >= 0) : jumps(square, KNIGHT);
     }
     case 'b':
-      return slide(board, square, DIAG, range);
+      return slide(board, square, DIAG, range, env);
     case 'r':
-      return slide(board, square, ORTHO, range);
+      return slide(board, square, ORTHO, range, env);
     case 'q':
-      return slide(board, square, [...ORTHO, ...DIAG], range);
+      return slide(board, square, [...ORTHO, ...DIAG], range, env);
     case 'k':
       return jumps(square, [...ORTHO, ...DIAG]);
   }
@@ -114,27 +132,28 @@ export function attacks(board: Board, square: number): number[] {
  * Ô square có bị bên by ăn tới không. Chỉ những quân có thể với tới mới cần xét:
  * quân đầu tiên trên 8 tia, ô nhảy Mã, và 8 ô kề (Tốt, Vua, các ô thêm của Range).
  */
-export function isAttacked(board: Board, square: number, by: Color): boolean {
+export function isAttacked(board: Board, square: number, by: Color, env: Env = NO_ENV): boolean {
   const candidates = new Set<number>([...jumps(square, KNIGHT), ...jumps(square, [...ORTHO, ...DIAG])]);
-  for (const t of slide(board, square, [...ORTHO, ...DIAG], 7)) if (board[t]) candidates.add(t);
+  for (const t of slide(board, square, [...ORTHO, ...DIAG], 7, env)) if (board[t]) candidates.add(t);
   for (const from of candidates) {
-    if (board[from]?.color === by && attacks(board, from).includes(square)) return true;
+    if (env.walls.has(from)) continue;
+    if (board[from]?.color === by && attacks(board, from, env).includes(square)) return true;
   }
   return false;
 }
 
-export function inCheck(board: Board, color: Color): boolean {
+export function inCheck(board: Board, color: Color, env: Env = NO_ENV): boolean {
   const king = board.findIndex((piece) => piece?.color === color && piece.type === 'k');
-  return king >= 0 && isAttacked(board, king, other(color));
+  return king >= 0 && isAttacked(board, king, other(color), env);
 }
 
 const CORNERS: Record<string, keyof Castling> = { h1: 'wk', a1: 'wq', h8: 'bk', a8: 'bq' };
 
-function castlingMoves(state: WeirdState, square: number): WeirdMove[] {
+function castlingMoves(state: WeirdState, square: number, env: Env): WeirdMove[] {
   const { board, turn, castling } = state;
   const king = board[square]!;
   const home = turn === 'w' ? 4 : 60;
-  if (inCheck(board, turn) || square !== home || king.id !== nameOf(home)) return [];
+  if (inCheck(board, turn, env) || square !== home || king.id !== nameOf(home)) return [];
   const out: WeirdMove[] = [];
   for (const [side, rookSquare, path, through] of [
     ['k', home + 3, [home + 1, home + 2], [home + 1, home + 2]],
@@ -142,8 +161,9 @@ function castlingMoves(state: WeirdState, square: number): WeirdMove[] {
   ] as const) {
     const right = castling[`${turn}${side}` as keyof Castling];
     if (!right || board[rookSquare]?.id !== nameOf(rookSquare)) continue;
-    if (path.some((t) => board[t])) continue;
-    if (through.some((t) => isAttacked(board, t, other(turn)))) continue;
+    if (path.some((t) => board[t] || env.walls.has(t))) continue;
+    if (board[rookSquare]!.stun > 0 || env.walls.has(rookSquare)) continue;
+    if (through.some((t) => isAttacked(board, t, other(turn), env))) continue;
     out.push({ from: square, to: side === 'k' ? home + 2 : home - 2, kind: 'castle' });
   }
   return out;
@@ -156,7 +176,7 @@ const BOOST_KNIGHT = [[1, 3], [3, 1], [3, -1], [1, -3], [-1, -3], [-3, -1], [-3,
  * Tốt: thẳng 2 ô (2 ô trống) hoặc ăn chéo xa 2 ô (ô giữa trống). Mã: nhảy (1,3).
  * Vua: 2 ô theo 8 hướng, ô giữa trống và không bị khống chế, Vua không đang bị chiếu.
  */
-function boostMoves(state: WeirdState, from: number): WeirdMove[] {
+function boostMoves(state: WeirdState, from: number, env: Env): WeirdMove[] {
   const { board } = state;
   const piece = board[from]!;
   const open = (t: number) => t >= 0 && (!board[t] || (board[t]!.color !== piece.color && board[t]!.type !== 'k'));
@@ -174,11 +194,11 @@ function boostMoves(state: WeirdState, from: number): WeirdMove[] {
     }
   } else if (piece.type === 'n') {
     for (const t of jumps(from, BOOST_KNIGHT)) if (open(t)) add(t);
-  } else if (piece.type === 'k' && !inCheck(board, piece.color)) {
+  } else if (piece.type === 'k' && !inCheck(board, piece.color, env)) {
     for (const [df, dr] of [...ORTHO, ...DIAG]) {
       const mid = step(from, df, dr);
       const t = step(from, 2 * df, 2 * dr);
-      if (mid >= 0 && t >= 0 && !board[mid] && open(t) && !isAttacked(board, mid, other(piece.color))) add(t);
+      if (mid >= 0 && t >= 0 && !board[mid] && open(t) && !isAttacked(board, mid, other(piece.color), env)) add(t);
     }
   }
   return out;
@@ -190,17 +210,40 @@ function withPromotion(move: WeirdMove, piece: Piece): WeirdMove[] {
   return (['q', 'r', 'b', 'n'] as const).map((promotion) => ({ ...move, promotion }));
 }
 
+/**
+ * Giới hạn thời tiết cho mọi nước (kể cả ability, boost, nhập thành, Tốt đi 2): đích không phải tường,
+ * khoảng cách vua ≤ limitOf, đường thẳng không qua tường (trừ jump), Bash không đẩy vào tường.
+ */
+function allowed(board: Board, move: WeirdMove, piece: Piece, env: Env): boolean {
+  const { from, to, kind } = move;
+  if (env.walls.has(to) || distance(from, to) > limitOf(piece, from, env)) return false;
+  if (kind === 'castle' || kind === 'forceCastle') {
+    const rook = to > from ? from + 3 : from - 4;
+    return !between(from, rook)!.some((t) => env.walls.has(t));
+  }
+  if (kind !== 'jump' && between(from, to)?.some((t) => env.walls.has(t))) return false;
+  if (kind === 'bash' && board[to]) {
+    const back = step(to, fileOf(to) - fileOf(from), rankOf(to) - rankOf(from));
+    if (env.walls.has(back)) return false;
+  }
+  return true;
+}
+
 /** Nước đi chưa xét Vua có bị chiếu sau đó không. */
 function pseudoMoves(state: WeirdState): WeirdMove[] {
   const { board, turn } = state;
-  const out: WeirdMove[] = [];
+  const env = envOf(state);
+  const all: WeirdMove[] = [];
   board.forEach((piece, from) => {
     if (piece?.color !== turn) return;
     // Zombie đang chờ và Tốt bị Fear không đi được.
     if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0)) return;
+    // Quân bị choáng hoặc đóng băng không đi.
+    if (piece.stun > 0 || env.walls.has(from)) return;
+    const out: WeirdMove[] = [];
     const add = (to: number, kind: MoveKind) => out.push(...withPromotion({ from, to, kind }, piece));
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
-    const reach = attacks(board, from);
+    const reach = attacks(board, from, env);
     if (piece.type === 'p') {
       const dir = forward(piece.color);
       for (const t of reach) {
@@ -217,7 +260,7 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
       for (const t of reach) {
         if (!board[t] || enemy(t)) add(t, 'normal');
       }
-      if (piece.type === 'k') out.push(...castlingMoves(state, from));
+      if (piece.type === 'k') out.push(...castlingMoves(state, from, env));
     }
     // Nước nhờ ability (boost rồi quick, jump, bash): bỏ nước trùng đích với biến thể trước (R3), riêng bash luôn giữ.
     const extra = (m: WeirdMove) => {
@@ -225,14 +268,15 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
       if (m.kind !== 'bash' && out.some(same)) return;
       out.push(...withPromotion(m, piece));
     };
-    if (piece.boost > 0) boostMoves(state, from).forEach(extra);
+    if (piece.boost > 0) boostMoves(state, from, env).forEach(extra);
     for (const module of MODULES) {
       if (live(piece, module.code)) module.moves?.(state, from).forEach(extra);
     }
     // Force Castle luôn cuối (R3) và luôn khác castle thường.
-    if (piece.type === 'k') out.push(...forceCastleMoves(state, from));
+    if (piece.type === 'k') out.push(...forceCastleMoves(state, from, env));
+    all.push(...(env === NO_ENV && piece.weak === 0 ? out : out.filter((m) => allowed(board, m, piece, env))));
   });
-  return out;
+  return all;
 }
 
 export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; removed: Piece[] };
@@ -251,7 +295,7 @@ function upkeep(board: (Piece | null)[], color: Color, moved: number | null) {
 
 /** Shield chặn nước ăn: quân ăn đứng yên, bên ăn mất lượt; bộ đếm vẫn chạy (R7). */
 function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number): Applied {
-  const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [] };
+  const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls };
   // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
   const used = KIND_ABILITY[move.kind];
   if (used) {
@@ -269,6 +313,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
       halfmove: state.halfmove + 1,
       fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
       extra: null,
+      weather: state.weather,
     },
     events: draft.events,
     removed: [],
@@ -281,8 +326,10 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
  */
 export function applyMove(state: WeirdState, move: WeirdMove, effects = true): Applied {
   if (state.extra !== null) return applyExtra(state, move);
+  if (move.kind === 'pass') return applyPass(state);
   const board = [...state.board];
   const { turn } = state;
+  const env = envOf(state);
   const piece = board[move.from]!;
   const dir = forward(turn);
   const targetSquare = move.kind === 'enpassant' ? step(move.to, 0, -dir) : move.to;
@@ -294,8 +341,8 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
 
   // Chuỗi ăn (mục 5): Break bỏ qua hiệu ứng, nếu không thì Shield chặn.
   const breaking = effects && capturing && live(piece, 'break');
-  const ignored = breaking ? breakIgnores(target!, inCheck(state.board, turn)) : [];
-  if (effects && capturing && !breaking && live(target!, 'shield') && !inCheck(state.board, turn)) {
+  const ignored = breaking ? breakIgnores(target!, inCheck(state.board, turn, env)) : [];
+  if (effects && capturing && !breaking && live(target!, 'shield') && !inCheck(state.board, turn, env)) {
     return blocked(state, move, piece, targetSquare);
   }
 
@@ -356,7 +403,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   upkeep(board, turn, move.to);
 
   if (effects && capturing) {
-    const draft: Draft = { board, castling, events, mover: turn, removed };
+    const draft: Draft = { board, castling, events, mover: turn, removed, walls: env.walls };
     if (ignored.length) {
       events.push({ type: 'ignore', piece: piece.id, target: target!.id, abilities: ignored });
     } else if (!breaking) {
@@ -370,6 +417,21 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     }
   }
 
+  // Chuyển cháy bỏng: sau mọi hiệu ứng, chỉ khi quân ăn còn trên bàn.
+  let weather = state.weather;
+  if (capturing && target!.burn >= 1 && weather && board[move.to]?.id === piece.id) {
+    const burnt = board[move.to]!;
+    const stacks = burnt.burn + Math.max(target!.burn - 2, 1);
+    events.push({ type: 'burn', piece: burnt.id, stacks });
+    if (stacks >= 5) {
+      board[move.to] = null;
+      events.push({ type: 'burned', piece: burnt.id, square: nameOf(move.to) });
+      weather = { ...weather, burned: weather.burned + 1, lost: burnt.type === 'k' && !weather.lost ? { color: turn, reason: 'burned' } : weather.lost };
+    } else {
+      board[move.to] = { ...burnt, burn: stacks };
+    }
+  }
+
   const reset = piece.type === 'p' || removed.length > 0;
   return {
     state: {
@@ -380,9 +442,31 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
       halfmove: reset ? 0 : state.halfmove + 1,
       fullmove: state.fullmove + (turn === 'b' && extra === null ? 1 : 0),
       extra,
+      weather,
     },
     events,
     removed,
+  };
+}
+
+/** Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt. */
+function applyPass(state: WeirdState): Applied {
+  const board = [...state.board];
+  const king = board.find((p) => p?.color === state.turn && p.type === 'k');
+  upkeep(board, state.turn, null);
+  return {
+    state: {
+      board,
+      turn: other(state.turn),
+      castling: state.castling,
+      ep: null,
+      halfmove: state.halfmove + 1,
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+      weather: state.weather,
+    },
+    events: [{ type: 'pass', piece: king?.id ?? '' }],
+    removed: [],
   };
 }
 
@@ -408,6 +492,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
       halfmove: state.halfmove + (move.kind === 'pass' ? 0 : 1),
       fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
       extra: null,
+      weather: state.weather,
     },
     events,
     removed: [],
@@ -426,12 +511,13 @@ function effectful(state: WeirdState, move: WeirdMove): boolean {
 function extraMoves(state: WeirdState): WeirdMove[] {
   const from = state.extra!;
   const rook = state.board[from]!;
-  const moves: WeirdMove[] = attacks(state.board, from)
+  const env = envOf(state);
+  const moves: WeirdMove[] = attacks(state.board, from, env)
     .filter((to) => !state.board[to])
     .map((to) => ({ from, to, kind: 'normal' as const }))
     .filter((move) => {
       const { board } = applyExtra(state, move).state;
-      return !inCheck(board, rook.color) && !inCheck(board, other(rook.color));
+      return !inCheck(board, rook.color, env) && !inCheck(board, other(rook.color), env);
     });
   return [...moves, { from, to: from, kind: 'pass' }];
 }
@@ -439,6 +525,12 @@ function extraMoves(state: WeirdState): WeirdMove[] {
 /** Hợp lệ khi Vua an toàn cả khi ăn thường lẫn khi có hiệu ứng (ghim vẫn tính dù có Shield). */
 export function legalMoves(state: WeirdState): WeirdMove[] {
   if (state.extra !== null) return extraMoves(state);
-  const safe = (move: WeirdMove, effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn);
-  return pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
+  const env = envOf(state);
+  const safe = (move: WeirdMove, effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn, env);
+  const moves = pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
+  if (moves.length || !state.weather || inCheck(state.board, state.turn, env)) return moves;
+  // Bị thời tiết khống chế hết mà không bị chiếu: bỏ lượt.
+  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || env.walls.has(i)));
+  const king = state.board.findIndex((p) => p?.color === state.turn && p.type === 'k');
+  return held && king >= 0 ? [{ from: king, to: king, kind: 'pass' }] : moves;
 }

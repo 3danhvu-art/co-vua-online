@@ -1,5 +1,7 @@
 # AI 1: UI/UX
 
+> Từ 2026-12-11 AI 1 hết lượt dùng. Dev (Claude, code) kiêm việc thiết kế và chỉnh giao diện web, kể cả token màu của skin và trang shop. File này giữ lại làm hướng dẫn cho phần giao diện.
+
 Đọc `README.md` trong thư mục này trước. Chờ `docs/design/style.md` được duyệt rồi mới vẽ; trong lúc chờ có thể làm luồng màn hình và khung bố cục.
 
 ## Việc

@@ -1,5 +1,6 @@
 import { type AbilityCode, parseSquare, type Piece, nameOf, type WeirdState } from './board';
-import { weirdFromFen } from './game';
+import { weirdFromFen, withSeen } from './game';
+import type { Weather, WeatherKind } from './weather/types';
 
 /**
  * Dựng thế cờ test từ FEN. abilities: tên ô → ability; patch: tên ô → trường ghi đè.
@@ -24,3 +25,10 @@ export function at(state: WeirdState, square: string | number): Piece | null {
 }
 
 export const names = (squares: number[]): string[] => squares.map(nameOf).sort();
+
+/** Gắn thời tiết vào thế cờ test (điền mặc định) rồi tính lại khoá thế cờ. */
+export function withWeather(state: WeirdState, patch: Partial<Weather> & { kind: WeatherKind }): WeirdState {
+  const weather: Weather = { rng: 1, ply: 0, next: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null, ...patch };
+  const { seen: _seen, ...rest } = state;
+  return withSeen({ ...rest, weather });
+}

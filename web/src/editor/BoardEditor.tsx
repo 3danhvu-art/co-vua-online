@@ -1,10 +1,11 @@
 import { coloredPiece, type PieceCode } from '../ui/game-data';
 import { type LocalizedText, localize } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { useNavigate } from 'react-router';
 import { Icon, Panel } from '../ui/components';
+import { useSkin } from '../ui/SkinProvider';
 import { fenToPlacement, getPositionEndReason, type PiecePlacement, placementToFen, sanitizeAndValidateFen } from './validateFen';
 import './board-editor.css';
 
@@ -15,24 +16,19 @@ const PIECE_CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB',
 type EditorPiece = (typeof PIECE_CODES)[number];
 type Tool = EditorPiece | 'erase' | 'move';
 
-const PIECES: ChessboardOptions['pieces'] = Object.fromEntries(
+const boardPieces = (pieceSrc: (code: PieceCode) => string): ChessboardOptions['pieces'] => Object.fromEntries(
   ['w', 'b'].flatMap((side) =>
     ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => [
       side + type.toUpperCase(),
-      () => (
-        <img
-          className="wcc-piece"
-          src={`${import.meta.env.BASE_URL}art/pieces/${side}${type}.png`}
-          alt=""
-          draggable={false}
-        />
-      ),
+      () => <img className="wcc-piece" src={pieceSrc(`${side}${type}` as PieceCode)} alt="" draggable={false} />,
     ]),
   ),
 );
 
 export default function BoardEditor() {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
+  const pieceArt = useMemo(() => boardPieces(pieceSrc), [pieceSrc]);
   const navigate = useNavigate();
   const initial = fenToPlacement(START_FEN);
   const [pieces, setPieces] = useState<PiecePlacement>(initial.pieces);
@@ -134,7 +130,7 @@ export default function BoardEditor() {
             <Chessboard
             options={{
               position: currentFen,
-              pieces: PIECES,
+              pieces: pieceArt,
               boardOrientation: orientation,
               onSquareClick,
               onPieceDrop,
@@ -178,7 +174,7 @@ export default function BoardEditor() {
                 onClick={() => setTool(code)}
                 title={coloredPiece(code.toLowerCase() as PieceCode, t)}
               >
-                <img src={`${import.meta.env.BASE_URL}art/pieces/${code.toLowerCase()}.png`} alt="" />
+                <img src={pieceSrc(code.toLowerCase() as PieceCode)} alt="" />
               </button>
             ))}
           </div>

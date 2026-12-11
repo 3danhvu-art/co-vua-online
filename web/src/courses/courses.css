@@ -45,7 +45,7 @@
 
 .wccr-sync[data-status='saved'],
 .wccr-sync[data-status='idle'] {
-  color: var(--ok, #4c9f50);
+  color: var(--ok);
 }
 
 .wccr-progress-pill {

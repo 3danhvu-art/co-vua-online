@@ -14,7 +14,7 @@ export const boom: AbilityModule = {
     for (const df of [-1, 1]) {
       const t = step(square, df, dr);
       const hit = t >= 0 ? draft.board[t] : null;
-      if (!hit || hit.color !== draft.mover || hit.type === 'k') continue;
+      if (!hit || draft.walls.has(t) || hit.color !== draft.mover || hit.type === 'k') continue;
       if (shieldAbsorbs(draft, t, victim.id, 'boom')) continue;
       // Quân bị loại không kích hoạt và không lộ ability.
       draft.board[t] = null;

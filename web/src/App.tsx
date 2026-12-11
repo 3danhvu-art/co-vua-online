@@ -20,8 +20,11 @@ import { syncLearningProgressOnLogin } from './lib/supabaseProgress';
 import LocalGame from './LocalGame';
 import { useOnline } from './online/useOnline';
 import PuzzleGame from './puzzles/PuzzleGame';
+import ShopPage from './shop/ShopPage';
+import SkinPicker from './shop/SkinPicker';
+import { WalletProvider } from './shop/WalletContext';
 import { IconStyleContext } from './ui/GameIcon';
-import { pieceSrc } from './ui/game-data';
+import { useSkin } from './ui/SkinProvider';
 import { GuestLobby, Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
@@ -44,12 +47,18 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
   const { choice, theme, choose, toggle } = useTheme();
+  const { pieceSrc, setSkin } = useSkin();
   const [settings, setSettings] = useSettings();
   const account = useAccount(client);
   const { session, profile } = account;
   const userId = session?.user.id ?? null;
 
   useEffect(() => installUiClickSfx(), []);
+
+  // Khách luôn dùng bàn mặc định; skin là của tài khoản.
+  useEffect(() => {
+    if (session === null) setSkin('default');
+  }, [session, setSkin]);
 
   useEffect(() => {
     if (!client || !userId) return;
@@ -160,6 +169,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
               backTo={signed?.unfinished ? '/play' : back}
               name={signed ? (profile?.name ?? '') : undefined}
               onSignOut={signed && !signed.unfinished ? () => void onSignOut() : undefined}
+              skinPicker={signed ? <SkinPicker /> : undefined}
             />
             </>,
           )}
@@ -175,6 +185,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />)} />
         <Route path="/analysis" element={accountPage(<AnalysisRoute />)} />
         <Route path="/editor" element={accountPage(<BoardEditor />)} />
+        <Route path="/shop" element={accountPage(<ShopPage />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route
@@ -192,6 +203,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
 
   return (
     <IconStyleContext.Provider value={settings.iconStyle}>
+      <WalletProvider client={client} userId={userId}>
       {session ? (
         <SignedIn
           key={session.user.id}
@@ -209,6 +221,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
           {routes}
         </SignedIn>
       ) : routes(null)}
+      </WalletProvider>
     </IconStyleContext.Provider>
   );
 }

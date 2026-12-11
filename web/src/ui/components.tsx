@@ -3,6 +3,7 @@ import { LanguagePicker, useLocale } from '../i18n/LocaleProvider';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router';
 import type { Theme } from './theme';
+import { useSkin } from './SkinProvider';
 
 /* ---------- Pixel icons (16x16 grid, crisp edges) ---------- */
 const ICONS = {
@@ -55,6 +56,8 @@ export function PixelAvatar({ name, size = 56, tone = 'var(--accent)' }: { name:
 /* ---------- Theme toggle ---------- */
 export function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
   const { t } = useLocale();
+  const { skin } = useSkin();
+  if (skin.baseTheme !== null) return null;
   const next = theme === 'dark' ? t('light') : t('dark');
   return (
     <button className="wc-btn icon" onClick={onToggle} aria-label={t('switchTo0Theme', next)} title={t('components.0Theme', next)}>

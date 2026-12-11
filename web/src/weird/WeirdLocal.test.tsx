@@ -294,7 +294,7 @@ describe('nhật ký sự kiện', () => {
     );
     expect(text({ type: 'push', piece: 'e2', target: 'd7', from: 'd6', to: 'd7' } as never)).toBe('Bash Push: Tốt e2 đẩy Tốt d7 về d7');
     expect(text({ type: 'crown', piece: 'b1', square: 'b1' } as never)).toBe('Struggle Round: Mã b1 lên làm Vua');
-    expect(text({ type: 'pass', piece: 'a1' } as never)).toBe('Xe a1 bỏ nước đi thêm');
+    expect(describeEvent({ type: 'pass', piece: 'a1' }, undefined, undefined, true)?.text).toBe('Xe a1 bỏ nước đi thêm');
     expect(text({ type: 'move', piece: 'b1', from: 'b1', to: 'd2', kind: 'jump' } as never)).toBe('Mã b1 dùng Jump');
     expect(text({ type: 'move', piece: 'e1', from: 'e1', to: 'g1', kind: 'forceCastle' } as never)).toBe('Xe h1 dùng Force Castle');
     expect(text({ type: 'move', piece: 'e8', from: 'e8', to: 'c8', kind: 'forceCastle' } as never)).toBe('Xe a8 dùng Force Castle');
@@ -302,5 +302,37 @@ describe('nhật ký sự kiện', () => {
     expect(text({ type: 'boom', piece: 'c7', removed: [] } as never)).toBe('Pawn Boom của Tốt c7 nổ nhưng không loại được quân nào');
     expect(describeEvent({ type: 'move', piece: 'e2', from: 'e2', to: 'e4', kind: 'double' } as never)).toBeNull();
     expect(describeEvent({ type: 'promote', piece: 'a2', to: 'q' })?.text).toBe('Tốt a2 phong cấp thành Hậu');
+  });
+  it('hết ván thì ô vua của bên ở dưới có điểm móc kết quả cho skin', () => {
+    const fool = [{ from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' }, { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' }];
+    localStorage.setItem(KEY, v2(fool));
+    render(<WeirdLocal />);
+    expect(square('e1').dataset.fx).toContain('result-lose');
+  });
+});
+
+describe('WeirdLocal thời tiết', () => {
+  it('ván mới lưu v3 có seed và hiện bảng thời tiết', () => {
+    render(<WeirdLocal />);
+    setup();
+    expect(saved().v).toBe(3);
+    expect(typeof saved().seed).toBe('number');
+    expect(screen.getByText(/^(Kỷ Băng Hà|Dung Nham|Thảm Hoạ)$/)).toBeTruthy();
+  });
+
+  it('bản lưu v2 vẫn mở và không có bảng thời tiết', () => {
+    localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e4' }]));
+    render(<WeirdLocal />);
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.queryByText(/^(Kỷ Băng Hà|Dung Nham|Thảm Hoạ)$/)).toBeNull();
+  });
+
+  it('ghi nhật ký thời tiết theo bên đến lượt', () => {
+    expect(describeEvent({ type: 'wave', phase: 'start', kind: 'lava' }, undefined, 'b')).toEqual({ side: 'b', text: 'Bắt đầu đợt Dung Nham', kind: 'ability' });
+    expect(describeEvent({ type: 'skill', skill: 'rock', squares: ['a3', 'b4'] }, undefined, 'w')?.text).toBe('Đá Lửa: a3, b4');
+    expect(describeEvent({ type: 'fell', piece: 'e1', square: 'e3' })?.side).toBe('w');
+    // Vua phong qua Struggle Round mang id Mã b1: pass không có nước thêm của Xe là bỏ lượt vì thời tiết.
+    expect(describeEvent({ type: 'pass', piece: 'b1' })?.text).toBe('Mã b1 bỏ lượt (bị khống chế)');
+    expect(describeEvent({ type: 'pass', piece: 'e1' })?.text).toBe('Vua e1 bỏ lượt (bị khống chế)');
   });
 });

@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
-  type AbilityCode, type MoveInput, type MoveKind, type Promotion, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets,
+  type AbilityCode, type MoveInput, type MoveKind, type Promotion, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import PromotionPicker from '../PromotionPicker';
-import PixelBoard, { type MoveFx } from '../ui/board';
+import PixelBoard, { type Effect, type MoveFx } from '../ui/board';
+import type { Outcome } from '../ui/board-fx';
 import { PixelDialog } from '../ui/components';
-import { pieceSrc } from '../ui/game-data';
+import { useSkin } from '../ui/SkinProvider';
 import { weirdBoardView } from '../ui/weird-play';
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   reveal?: boolean;
   lastMove?: { from: string; to: string } | null;
   fx?: MoveFx | null;
+  /** Game result for the side at the bottom of the board. */
+  result?: Outcome;
   onMove: (move: MoveInput) => void;
   /** Square of the piece being inspected (selected), or null. */
   onSelect?: (square: string | null) => void;
@@ -36,17 +39,43 @@ const KIND_LABEL: Partial<Record<MoveKind, MessageKey>> = {
 /** Kiểu nước mang tên ability: giữ nguyên tên riêng. */
 const KIND_NAME: Partial<Record<MoveKind, string>> = { quick: 'Quick Feet', jump: 'Jump' };
 
-/** Nhãn góc ô: buff, giảm tầm, Zombie (đều là thông tin đã lộ). */
+const squareName = (i: number) => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
+
+/** Kiểu ô theo kỹ năng (Đá Lửa không để lại tile); số nhỏ hơn được ưu tiên khi một ô có nhiều tile. */
+const TILE_EFFECT: Record<SkillCode, [Effect, number] | null> = {
+  wall: ['wall', 0], collapse: ['hole', 1], quake: ['quake', 2], carpet: ['carpet', 3], chill: ['chill', 4], rock: null,
+};
+
+/** Ô thời tiết: mỗi ô một kiểu (tường thắng băng lạnh). */
+function effectsOf(state: WeirdState): Record<string, Effect> {
+  const best: Record<string, [Effect, number]> = {};
+  for (const tile of state.weather?.tiles ?? []) {
+    const fx = TILE_EFFECT[tile.skill];
+    if (!fx) continue;
+    for (const i of tile.squares) {
+      const sq = squareName(i);
+      if (!best[sq] || fx[1] < best[sq][1]) best[sq] = fx;
+    }
+  }
+  return Object.fromEntries(Object.entries(best).map(([sq, [fx]]) => [sq, fx]));
+}
+
+/** Nhãn góc ô: buff, giảm tầm, Zombie, trạng thái thời tiết (đều là thông tin công khai). */
 function tagsOf(state: WeirdState, t: Translate) {
   const tags: Record<string, { text: string; label: string }> = {};
+  const frozen = new Set((state.weather?.tiles ?? []).filter((tile) => tile.skill === 'wall').flatMap((tile) => tile.squares));
   state.board.forEach((p, i) => {
     if (!p) return;
     const parts: { text: string; label: string }[] = [];
     if (p.type === 'z') parts.push({ text: 'Z', label: p.wait > 0 ? t('weirdBoard.zombieWaiting') : 'Zombie' });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
+    if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
+    if (p.stun > 0) parts.push({ text: '⚡', label: t('weather.tag.stun', p.stun) });
+    if (p.weak > 0) parts.push({ text: '↓', label: t('weather.tag.weak', p.weak) });
+    if (frozen.has(i)) parts.push({ text: '❄', label: t('weather.tag.frozen') });
     if (parts.length) {
-      tags['abcdefgh'[i % 8] + (Math.floor(i / 8) + 1)] = {
+      tags[squareName(i)] = {
         text: parts.map((part) => part.text).join(' '),
         label: parts.map((part) => part.label).join(', '),
       };
@@ -59,8 +88,9 @@ function tagsOf(state: WeirdState, t: Translate) {
  * Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board).
  * Chỉ hiện ability đã lộ; ability chưa lộ của bên đang đi chỉ hiện khi `reveal`.
  */
-export default function WeirdBoard({ state, orientation, enabled, reveal = false, lastMove = null, fx = null, onMove, onSelect }: Props) {
+export default function WeirdBoard({ state, orientation, enabled, reveal = false, lastMove = null, fx = null, result, onMove, onSelect }: Props) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string; via?: MoveKind } | null>(null);
   const [choice, setChoice] = useState<{ from: string; to: string; kinds: MoveKind[] } | null>(null);
@@ -120,6 +150,7 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
         pieces={view.pieces}
         abilities={view.abilities}
         tags={tagsOf(state, t)}
+        effects={effectsOf(state)}
         pieceSrc={pieceSrc}
         orientation={side}
         selected={selected}
@@ -128,6 +159,7 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
         abilityTargets={reach.filter((target) => target.ability).map((target) => target.to)}
         lastMove={lastMove}
         fx={fx}
+        result={result}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
         onMove={(from, to) => attempt(from, to)}

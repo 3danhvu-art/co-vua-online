@@ -51,7 +51,8 @@ export function analyseWeird(
   state: WeirdState,
   options: { mode?: 'hint' | 'review'; maxDepth?: number; maxNodes?: number; evaluate?: WeirdEvaluator } = {},
 ): WeirdAnalysis {
-  const root = options.mode === 'review' ? state : weirdHintPosition(state);
+  const isHint = options.mode !== 'review';
+  const root = isHint ? weirdHintPosition(state) : state;
   const side = root.turn;
   const evaluate = options.evaluate ?? evaluateWeirdBaseline;
   const maxDepth = Number.isSafeInteger(options.maxDepth) ? Math.min(MAX_DEPTH, Math.max(1, options.maxDepth!)) : 3;
@@ -72,7 +73,7 @@ export function analyseWeird(
     const moves = [...legalMoves(position)].sort((a, b) => orderValue(position, b) - orderValue(position, a));
     let best: Line | undefined;
     for (const move of moves) {
-      const reply = search(advanceWeird(position, move).state, depth - 1, ply + 1, alpha, beta);
+      const reply = search(advanceWeird(position, move, isHint).state, depth - 1, ply + 1, alpha, beta);
       if (!reply) return null;
       if (!best || (maximize ? reply.score > best.score : reply.score < best.score)) {
         best = { score: reply.score, moves: [move, ...reply.moves] };

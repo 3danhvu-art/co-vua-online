@@ -14,7 +14,7 @@ export const fear: AbilityModule = {
       for (let df = -1; df <= 1; df++) {
         const t = step(square, df, dr);
         const hit = t >= 0 ? draft.board[t] : null;
-        if (!hit || hit.color !== draft.mover || hit.type === 'k' || hit.type === 'z') continue;
+        if (!hit || draft.walls.has(t) || hit.color !== draft.mover || hit.type === 'k' || hit.type === 'z') continue;
         if (shieldAbsorbs(draft, t, victim.id, 'fear')) continue;
         draft.board[t] = { ...draft.board[t]!, fear: 2 };
         affected.push(hit.id);

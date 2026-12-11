@@ -4,10 +4,10 @@ Phong cách toàn game: **pixel art**. Người quyết định cuối cùng là
 
 | Vai | Phụ trách | Bản giao việc |
 |---|---|---|
-| Dev | Gameplay, luật, server, database, tính năng, ráp mọi thứ vào game | |
-| AI 1 | UI/UX | `ai1-ui-ux.md` |
-| AI 2 | VFX cho ability, card, skill, thời tiết | `ai2-vfx.md` |
-| AI 3 | Quân cờ, bàn cờ, thẻ bài, biểu tượng | `ai3-art.md` |
+| Dev | Gameplay, luật, server, database, tính năng, ráp mọi thứ vào game; từ 2026-12-11 kiêm thiết kế giao diện web và token màu của skin | |
+| AI 1 | UI/UX (hết lượt dùng từ 2026-12-11; Dev kiêm phần này) | `ai1-ui-ux.md` |
+| AI 2 | VFX cho ability, card, skill, thời tiết (dùng chung mọi skin) | `ai2-vfx.md` |
+| AI 3 | Quân cờ, bàn cờ, thẻ bài, biểu tượng, skin bàn cờ kèm VFX của skin | `ai3-art.md` |
 
 ## Thứ tự
 

@@ -13,6 +13,7 @@ import type { Book } from './openings';
 import { Chart, EngineError, EvalBar } from './parts';
 import ReviewSummary from './ReviewSummary';
 import { useAnalysis } from './useAnalysis';
+import { tokenColor } from '../ui/token';
 
 type Props = {
   moves: string[];
@@ -135,7 +136,7 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
             enabled={false}
             showCheckmate
             onMove={() => {}}
-            arrows={arrow ? [{ startSquare: arrow.slice(0, 2), endSquare: arrow.slice(2, 4), color: '#4c9f50' }] : []}
+            arrows={arrow ? [{ startSquare: arrow.slice(0, 2), endSquare: arrow.slice(2, 4), color: tokenColor('--hint-arrow', '#4c9f50') }] : []}
             lastMoveKind={playing ? undefined : current?.kind}
           />
         </div>

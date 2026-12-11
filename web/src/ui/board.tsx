@@ -5,11 +5,15 @@ import { useLocale } from '../i18n/LocaleProvider';
  * Presentational: the parent owns the rules and passes pieces, targets and the last move.
  */
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import type { MoveKind } from '../analysis/judge';
+import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, coloredPiece, type PieceCode, type Side } from './game-data';
+import { useSkin } from './SkinProvider';
 import './board.css';
+import './board-effects.css';
 
-export type Effect = 'lava' | 'ice' | 'portal';
-export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null };
+export type Effect = 'lava' | 'ice' | 'portal' | 'wall' | 'chill' | 'carpet' | 'quake' | 'hole';
+export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null; promote?: boolean };
 /** Short text that rises out of a square ("Chặn!", "+1,5 năng lượng"). The parent removes it after ~1.2 s. */
 export type FloatText = { id: number; square: string; text: string; tone?: 'good' | 'bad' | 'info' };
 
@@ -35,10 +39,21 @@ type Props = {
   tags?: Partial<Record<string, { text: string; label: string }>>;
   showCoords?: boolean;
   label?: string;
+  /** Skin per side when the opponent's skin is shown; a missing side uses your own skin. */
+  sideSkins?: SideSkins;
+  /** Move judgement on the board, only while it is shown to the player. */
+  judgement?: { square: string; kind: MoveKind } | null;
+  /** Game result for the side at the bottom of the board. */
+  result?: Outcome | null;
 };
 
 const FILES = 'abcdefgh';
-const EFFECT_NAME = { lava: 'lavaEffect', ice: 'frozen', portal: 'portal' } as const;
+const EFFECT_NAME = {
+  lava: 'lavaEffect', ice: 'frozen', portal: 'portal',
+  wall: 'weather.fx.wall', chill: 'weather.fx.chill', carpet: 'weather.fx.carpet', quake: 'weather.fx.quake', hole: 'weather.fx.hole',
+} as const;
+/** Ký tự trên ô thời tiết, để không chỉ dựa vào màu. */
+const EFFECT_MARK: Partial<Record<Effect, string>> = { wall: 'W', chill: 'C', carpet: 'F', quake: 'Q', hole: 'H' };
 
 function coords(square: string, orientation: Side) {
   const file = FILES.indexOf(square[0]);
@@ -49,9 +64,23 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label,
+  label, sideSkins, judgement = null, result = null,
 }: Props) {
   const { t } = useLocale();
+  const own = useSkin().skin.id;
+  const landing = useOneShot(fx?.id);
+  const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
+  const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
+  const checkedKing = fx?.check ? pieces[fx.check] : undefined;
+  const resultSquare = result ? kingOf(orientation) : undefined;
+  const fxBySquare = boardFx({
+    own,
+    sideSkins,
+    landed: landing && fx && mover ? { to: fx.to, side: mover, capture: fx.capture, promote: !!fx.promote } : null,
+    check: fx?.check && checkedKing ? { square: fx.check, by: checkedKing[0] === 'w' ? 'b' : 'w' } : null,
+    judgement,
+    result: result && resultSquare ? { square: resultSquare, outcome: result } : null,
+  });
   const squares = useMemo(() => {
     const list: string[] = [];
     for (let row = 0; row < 8; row++)
@@ -153,6 +182,7 @@ export default function PixelBoard({
               role="gridcell"
               className={cls}
               data-sq={sq}
+              data-fx={fxAttr(fxBySquare[sq])}
               tabIndex={sq === focus ? 0 : -1}
               aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
@@ -167,7 +197,9 @@ export default function PixelBoard({
               onPointerUp={pointerUp}
               onPointerCancel={() => { press.current = null; setDrag(null); }}
             >
-              {effect && <span className={`wcb-fx ${effect}`} aria-hidden />}
+              {effect && <span className={`wcb-fx ${effect}`} aria-hidden>{EFFECT_MARK[effect]}</span>}
+              <FxLayers effects={fxBySquare[sq]} />
+              {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
                 <span className={`wcb-piece${fx && fx.to === sq ? ` slide fx-${fx.id}` : ''}`} style={slide} key={fx && fx.to === sq ? fx.id : 'p'}>
                   <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />
@@ -182,6 +214,7 @@ export default function PixelBoard({
           );
         })}
       </div>
+      <AmbientLayer skin={own} />
       <div className="wcb-floats" aria-hidden>
         {floats.map((f) => {
           const { col, row } = coords(f.square, orientation);

@@ -2,7 +2,7 @@ export { ABILITY_CODES, ABILITY_INFO, KING_CATEGORIES } from './catalog';
 export type { AbilityCategory } from './catalog';
 export type { AbilityCode, Piece as WeirdPiece, PieceType, WeirdState } from './board';
 export { live, nameOf, parseSquare, reveal, spend } from './board';
-export type { Loadout, MoveInput, Played, Target } from './game';
+export type { Loadout, MoveInput, Played, Target, WeirdStatus } from './game';
 export {
   legalMoves as weirdLegalMoves,
   newWeirdGame,
@@ -20,6 +20,11 @@ export {
 export { loadoutErrors, ABILITIES_PER_SIDE, MAX_PER_PIECE, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
 export type { Preset } from './loadout';
 export { ABILITY_KINDS } from './moves';
-export { weirdView } from './view';
+export { stateFromHintSnapshot, weirdHintSnapshot, weirdView, type WeirdHintSnapshot } from './view';
+export type { Env, SkillCode, Tile, Weather, WeatherKind } from './weather/types';
+export { SKILLS_OF } from './weather/types';
+export { initWeather } from './weather';
+export { envOf } from './weather/env';
+export { SKILL_INFO } from './weather/skills';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';
 export { analyseWeird, type WeirdAnalysis } from './engine';

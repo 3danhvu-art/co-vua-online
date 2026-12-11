@@ -3,10 +3,13 @@ import { type Translate, vietnamese } from '../i18n/locale';
 import { createElement } from 'react';
 import { ABILITY_INFO, type AbilityCategory, type AbilityCode } from 'shared';
 import './ability-badges.css';
+import type { SkinDef } from './skin';
 
 /** Display data for WeirdChess codes (docs/roles/README.md). Rules live in shared/, not here. */
 export type Side = 'w' | 'b';
 export type PieceCode = `${Side}${'p' | 'n' | 'b' | 'r' | 'q' | 'k'}`;
+export const pieceSrcFor = (skin: SkinDef) => (code: PieceCode) =>
+  `${import.meta.env.BASE_URL}${skin.pieces ? `art/skins/${skin.id}/pieces` : 'art/pieces'}/${code}.png`;
 export const pieceSrc = (code: PieceCode) => `${import.meta.env.BASE_URL}art/pieces/${code}.png`;
 export type { AbilityCode };
 export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';

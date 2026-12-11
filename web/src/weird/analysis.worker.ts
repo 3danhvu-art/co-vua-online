@@ -1,7 +1,10 @@
-import { analyseWeird, type WeirdState } from 'shared';
+import { analyseWeird, stateFromHintSnapshot, type WeirdHintSnapshot, type WeirdState } from 'shared';
 
-export type WeirdAnalysisRequest = { state: WeirdState; mode: 'hint' | 'review' };
+export type WeirdAnalysisRequest =
+  | { state: WeirdHintSnapshot; mode: 'hint' }
+  | { state: WeirdState; mode: 'review' };
 
 self.onmessage = ({ data }: MessageEvent<WeirdAnalysisRequest>) => {
-  self.postMessage(analyseWeird(data.state, { mode: data.mode }));
+  const state = data.mode === 'hint' ? stateFromHintSnapshot(data.state) : data.state;
+  self.postMessage(analyseWeird(state, { mode: data.mode }));
 };

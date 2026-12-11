@@ -1,11 +1,5 @@
 /* WeirdChess in-match UI. Uses tokens from styles.css. Weather hues are AI 2's families (style.md §2). */
 :root {
-  --ice: #7fe3ff;
-  --ice-bg: #0f2a33;
-  --lava: #ff4a1c;
-  --lava-bg: #2a0d08;
-  --portal: #a24bff;
-  --portal-bg: #1f1033;
   --card-scale: 2;
 }
 
