@@ -54,6 +54,13 @@ describe('Zombie', () => {
     expect(zombies(r.state)).toEqual(['e4']);
     expect(inCheck(r.state.board, 'w')).toBe(false);
   });
+  it('bị ăn en passant thì hiện lại quanh ô của Tốt bị ăn (d5), không phải ô đích (d6)', () => {
+    const s = setup('7k/3p4/8/4P3/8/8/8/7K b - - 0 1', { d7: ['zombie'] });
+    const a = play(s, { from: 'd7', to: 'd5' });
+    const r = play(a.state, { from: 'e5', to: 'd6' });
+    expect(at(r.state, 'd5')).toBeNull();
+    expect(zombies(r.state)).toEqual(['d4']);
+  });
   it('không còn ô trống thì không có Zombie', () => {
     const s = setup('7k/8/3ppp2/3PpP2/3PPP2/3N4/8/7K w - - 0 1', { e5: ['zombie'] });
     const r = play(s, { from: 'd3', to: 'e5' });
@@ -212,5 +219,12 @@ describe('Bộ đếm khi mất lượt vì Shield (R7)', () => {
     expect(at(r.state, 'c4')!.boost).toBe(2);
     expect(at(r.state, 'b2')!.fear).toBe(1);
     expect(at(r.state, 'h1')!.fear).toBe(2);
+  });
+
+  it('wait của Zombie giảm khi mất lượt vì Shield', () => {
+    const s = setup('4k3/8/8/3n4/8/2N5/P7/4K3 w - - 0 1', { d5: ['shield'] }, { a2: { type: 'z', wait: 1 } });
+    const r = play(s, { from: 'c3', to: 'd5' });
+    expect(at(r.state, 'c3')!.id).toBe('c3');
+    expect(at(r.state, 'a2')!.wait).toBe(0);
   });
 });

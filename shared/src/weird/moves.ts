@@ -250,8 +250,14 @@ function upkeep(board: (Piece | null)[], color: Color, moved: number | null) {
 }
 
 /** Shield chặn nước ăn: quân ăn đứng yên, bên ăn mất lượt; bộ đếm vẫn chạy (R7). */
-function blocked(state: WeirdState, capturer: Piece, square: number): Applied {
+function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number): Applied {
   const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [] };
+  // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
+  const used = KIND_ABILITY[move.kind];
+  if (used) {
+    draft.board[move.from] = spend(capturer, used);
+    draft.events.push({ type: 'ability', ability: used, piece: capturer.id, square: nameOf(move.from) });
+  }
   shieldAbsorbs(draft, square, capturer.id, 'capture');
   upkeep(draft.board, state.turn, null);
   return {
@@ -288,9 +294,9 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
 
   // Chuỗi ăn (mục 5): Break bỏ qua hiệu ứng, nếu không thì Shield chặn.
   const breaking = effects && capturing && live(piece, 'break');
-  const ignored = breaking ? breakIgnores(target!) : [];
+  const ignored = breaking ? breakIgnores(target!, inCheck(state.board, turn)) : [];
   if (effects && capturing && !breaking && live(target!, 'shield') && !inCheck(state.board, turn)) {
-    return blocked(state, piece, targetSquare);
+    return blocked(state, move, piece, targetSquare);
   }
 
   const removed: Piece[] = [];

@@ -42,13 +42,19 @@ describe('Shield', () => {
     expect(play(s, { from: 'c3', to: 'd5' }).state.ep).toBeNull();
   });
 
-  it('chặn nước ăn bằng Quick Feet: quick chưa bị tiêu', () => {
+  it('chặn nước ăn bằng Quick Feet: quick bị tiêu và lộ, quân ăn đứng yên', () => {
     const s = setup('4k3/8/8/8/8/8/2p5/2B1K3 w - - 0 1', { c1: ['quick'], c2: ['shield'] });
     const r = play(s, { from: 'c1', to: 'c2', via: 'quick' });
     expect(at(r.state, 'c1')!.id).toBe('c1');
-    expect(at(r.state, 'c1')!.spent).toEqual([]);
-    expect(at(r.state, 'c1')!.shown).toEqual([]);
+    expect(at(r.state, 'c1')!.spent).toEqual(['quick']);
+    expect(at(r.state, 'c1')!.shown).toEqual(['quick']);
     expect(at(r.state, 'c2')!.spent).toEqual(['shield']);
+    expect(r.events).toEqual([
+      { type: 'ability', ability: 'quick', piece: 'c1', square: 'c1' },
+      { type: 'ability', ability: 'shield', piece: 'c2', square: 'c2' },
+      { type: 'shield', piece: 'c2', by: 'c1', square: 'c2', against: 'capture' },
+    ]);
+    expect(r.notation).toBe('Bc1xc2 (bị chặn) [Quick Feet]');
   });
 
   it('không chặn khi người ăn đang bị chiếu', () => {
@@ -179,6 +185,15 @@ describe('Break', () => {
       { type: 'capture', piece: 'c3', target: 'd5', square: 'd5' },
       { type: 'ignore', piece: 'c3', target: 'd5', abilities: ['shield'] },
     ]);
+  });
+
+  it('đang bị chiếu thì Shield không áp dụng nên Break không bị tiêu', () => {
+    const s = setup('4k3/8/8/8/1N6/3n4/8/4K3 w - - 0 1', { b4: ['break'], d3: ['shield'] });
+    const r = play(s, { from: 'b4', to: 'd3' });
+    expect(at(r.state, 'd3')!.id).toBe('b4');
+    expect(at(r.state, 'd3')!.spent).toEqual([]);
+    expect(at(r.state, 'd3')!.shown).toEqual([]);
+    expect(r.events.some((e) => e.type === 'ability' || e.type === 'ignore')).toBe(false);
   });
 
   it('ability bị bỏ qua lộ trên quân bị ăn', () => {

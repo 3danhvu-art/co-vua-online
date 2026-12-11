@@ -152,9 +152,9 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
     const status = weirdStatus(after);
     mark = status.over && status.reason === 'checkmate' && !crowned ? '#' : weirdInCheck(after) ? '+' : '';
   }
-  // Nước bị chặn không tiêu ability nên không ghi tên (không lộ).
+  // Nước bị chặn bằng ability vẫn kích hoạt (đã lộ) nên vẫn ghi tên.
   const tag = TAG[move.kind];
-  return base + mark + (blocked ? ' (bị chặn)' : tag ? ` [${ABILITY_INFO[tag].name}]` : '');
+  return base + mark + (blocked ? ' (bị chặn)' : '') + (tag ? ` [${ABILITY_INFO[tag].name}]` : '');
 }
 
 /** Đang trong nước thêm của Xe (sau Force Castle): người đi được bỏ qua bằng pass. */
