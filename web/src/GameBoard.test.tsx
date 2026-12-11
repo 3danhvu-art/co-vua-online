@@ -81,3 +81,40 @@ it('tokenColor đọc biến CSS, rỗng thì dùng màu dự phòng', async () 
   expect(tokenColor('--hint-arrow', '#4c9f50')).toBe('#123456');
   document.documentElement.style.removeProperty('--hint-arrow');
 });
+
+const fxOf = (square: string) => {
+  const view = render(<>{board.squareRenderer!({ square, children: null, piece: null })}</>);
+  const root = view.container.firstChild as HTMLElement;
+  const layer = (name: string) => root.querySelector<HTMLElement>(`.wc-fx[data-fx='${name}']`);
+  return { fx: root.dataset.fx, layer };
+};
+
+it('gắn data-fx cho nước vừa đi, theo skin của bên đi, rồi gỡ đi', () => {
+  vi.useFakeTimers();
+  try {
+    const view = render(<GameBoard moves={['e4']} orientation="white" enabled={false} onMove={() => {}} sideSkins={{ b: 'royal-crimson' }} />);
+    expect(fxOf('e4').fx).toBeUndefined();
+    view.rerender(<GameBoard moves={['e4', 'd5']} orientation="white" enabled={false} onMove={() => {}} sideSkins={{ b: 'royal-crimson' }} />);
+    expect(fxOf('d5').fx).toBe('move');
+    expect(fxOf('d5').layer('move')?.dataset.skin).toBe('royal-crimson');
+    expect(fxOf('d5').layer('idle')?.dataset.skin).toBe('royal-crimson');
+    expect(fxOf('e4').layer('idle')?.dataset.skin).toBe('default');
+    view.rerender(<GameBoard moves={['e4', 'd5', 'exd5']} orientation="white" enabled={false} onMove={() => {}} />);
+    expect(fxOf('d5').fx).toBe('capture');
+    act(() => void vi.advanceTimersByTime(1300));
+    expect(fxOf('d5').fx).toBeUndefined();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('đánh dấu chiếu, đánh giá nước đi và kết quả ván', () => {
+  const mate = ['f3', 'e5', 'g4', 'Qh4#'];
+  render(<GameBoard moves={mate} orientation="white" enabled={false} onMove={() => {}} />);
+  expect(fxOf('e1').fx).toBe('check result-lose');
+  expect(fxOf('e1').layer('result-lose')?.dataset.skin).toBe('default');
+
+  render(<GameBoard moves={['e4']} orientation="black" enabled={false} onMove={() => {}} lastMoveKind="great" result="draw" />);
+  expect(fxOf('e4').layer('eval-great')).toBeTruthy();
+  expect(fxOf('e8').fx).toBe('result-draw');
+});

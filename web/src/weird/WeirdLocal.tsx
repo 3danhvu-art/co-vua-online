@@ -4,6 +4,7 @@ import {
   PRESETS, playWeird, presetFor, replayWeird, viewMoves, weirdCanPass, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
+import { outcomeFor } from '../ui/board-fx';
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
 import { PixelDialog } from '../ui/components';
@@ -159,6 +160,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
       to: last.to,
       capture: lastPlayed.events.some((e) => e.type === 'capture'),
       check: null,
+      promote: lastPlayed.events.some((e) => e.type === 'promote'),
     }
     : null;
 
@@ -221,6 +223,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
             reveal={reveal}
             lastMove={last ?? null}
             fx={fx}
+            result={status.over ? outcomeFor(status, orientation === 'white' ? 'w' : 'b') : undefined}
             onMove={play}
             onSelect={setInspect}
           />
