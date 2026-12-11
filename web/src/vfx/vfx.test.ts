@@ -7,19 +7,29 @@ import { type Cell, CELL } from './pixels';
 
 const board = { squareSize: 80, orientation: 'white' } as const;
 const ALL = { ...ONE_SHOT, ...AMBIENT };
-const cellsFor = (name: string): Cell[] => (name === 'ability.bash' ? [{ x: 160, y: 120 }, { x: 160, y: 80 }] : [{ x: 80, y: 200 }, { x: 240, y: 40 }]);
+const cellsFor = (name: string): Cell[] => (name === 'ability.bash' ? [{ x: 160, y: 120 }, { x: 160, y: 80 }] : [{ x: 80, y: 200 }, { x: 240, y: 160 }]);
+
+const SPRITE = {
+  pixels: Array.from({ length: 20 }, (_, i) => ({ x: 12 + (i % 5), y: 10 + Math.floor(i / 5) * 6, color: '#123456', lum: i / 20 })),
+};
+type Call = [number, number, number, number, string];
+function record(name: string, frame: number) {
+  const under: Call[] = [];
+  const over: Call[] = [];
+  ALL[name].draw({ frame, cells: cellsFor(name), sprite: SPRITE, under: (...a) => under.push(a), over: (...a) => over.push(a) });
+  return { under, over };
+}
 
 describe('pixel rules', () => {
   for (const [name, effect] of Object.entries(ALL)) {
     it(`${name}: integer coordinates, solid palette colours, every frame`, () => {
       for (let frame = 0; frame < effect.frames; frame++) {
-        const calls: [number, number, number, number, string][] = [];
-        effect.draw({ frame, cells: cellsFor(name), paint: (...a) => calls.push(a) });
-        for (const [x, y, w, h, color] of calls) {
+        const { under, over } = record(name, frame);
+        for (const [x, y, w, h, color] of [...under, ...over]) {
           expect([x, y, w, h].every(Number.isInteger)).toBe(true);
           expect(w).toBeGreaterThan(0);
           expect(h).toBeGreaterThan(0);
-          expect(ALLOWED.has(color)).toBe(true);
+          expect(ALLOWED.has(color) || color === '#123456').toBe(true);
         }
       }
     });
@@ -37,22 +47,33 @@ describe('pixel rules', () => {
   it('loops run at 8 fps', () => {
     for (const e of Object.values(AMBIENT)) expect(e.fps).toBe(8);
   });
-  it('loops keep the centre of the square (x 8-31, y 8-31) almost clear', () => {
-    // Only the Ice Wall glint and sparkle may enter; Fire Carpet must stay fully clear.
-    const covered = (name: string) => {
-      const grid = new Set<string>();
-      for (let frame = 0; frame < AMBIENT[name].frames; frame++) {
-        AMBIENT[name].draw({
-          frame, cells: [{ x: 0, y: 0 }],
-          paint: (x, y, w, h) => {
-            for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) if (i >= 8 && i < 32 && j >= 8 && j < 32) grid.add(`${i},${j}`);
-          },
-        });
+  it('loops stay inside their own square, on both layers', () => {
+    for (const [name, e] of Object.entries(AMBIENT)) {
+      for (let frame = 0; frame < e.frames; frame++) {
+        const { under, over } = record(name, frame);
+        const cells = cellsFor(name);
+        for (const [x, y, w, h] of [...under, ...over]) {
+          const inOne = cells.some((c) => x >= c.x && y >= c.y && x + w <= c.x + CELL && y + h <= c.y + CELL);
+          expect(inOne, `${name} frame ${frame} paints outside its square at ${x},${y}`).toBe(true);
+        }
       }
-      return grid.size;
-    };
-    expect(covered('weather.carpet')).toBe(0);
-    expect(covered('weather.wall')).toBeLessThan(0.6 * 24 * 24);
+    }
+  });
+  it('fire carpet: the square is under the piece; only small foot flames are over it', () => {
+    for (let frame = 0; frame < AMBIENT['weather.carpet'].frames; frame++) {
+      const { under, over } = record('weather.carpet', frame);
+      expect(under.length).toBeGreaterThan(0);
+      for (const [x, y, , h] of over) {
+        const c = cellsFor('weather.carpet').find((k) => x >= k.x && x < k.x + CELL && y >= k.y && y < k.y + CELL)!;
+        expect(y - c.y).toBeGreaterThanOrEqual(30);
+        expect(y - c.y + h).toBeLessThanOrEqual(CELL);
+      }
+    }
+  });
+  it('fire rock starts at least three squares away from its target', () => {
+    const { over } = record('weather.rock', 0);
+    const minY = Math.min(...over.map(([, y]) => y));
+    expect(cellsFor('weather.rock')[0].y + 20 - minY).toBeGreaterThanOrEqual(3 * CELL);
   });
 });
 
@@ -142,6 +163,15 @@ describe('stage', () => {
     ctx.clearRect.mockClear();
     await vi.advanceTimersByTimeAsync(1500);
     expect(ctx.clearRect).toHaveBeenCalled();
+  });
+
+  it('two canvases: under-layer goes to the under canvas', async () => {
+    const top = fakeCanvas();
+    const bottom = fakeCanvas();
+    void playEffect({ under: bottom.canvas, over: top.canvas }, 'weather.rock', ['d4'], board);
+    await vi.advanceTimersByTimeAsync(700);
+    expect(bottom.fill).toHaveBeenCalled();
+    expect(top.fill).toHaveBeenCalled();
   });
 
   it('name lists match the effect tables', () => {

@@ -19,6 +19,9 @@ const SCENES: Scene[] = [
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $('stage');
 const canvas = document.createElement('canvas');
+const underCanvas = document.createElement('canvas');
+const target = { under: underCanvas, over: canvas };
+const pieceImgs = new Map<string, HTMLImageElement>();
 const stops = new Map<string, () => void>();
 
 function board(): Board {
@@ -39,6 +42,9 @@ function draw() {
       stage.append(sq);
     }
   }
+  underCanvas.style.cssText = `position:absolute;left:0;top:0;width:${k * 8}px;height:${k * 8}px;pointer-events:none`;
+  stage.append(underCanvas);
+  pieceImgs.clear();
   for (const [sq, code] of PIECES) {
     const file = FILES.indexOf(sq[0]);
     const rank = Number(sq[1]) - 1;
@@ -48,6 +54,7 @@ function draw() {
     img.src = PIECE_SRC[code];
     img.style.cssText = `position:absolute;left:${col * k}px;top:${row * k}px;width:${k}px;height:${k}px;image-rendering:pixelated`;
     stage.append(img);
+    pieceImgs.set(sq, img);
   }
   canvas.style.cssText = `position:absolute;left:0;top:0;width:${k * 8}px;height:${k * 8}px;pointer-events:none`;
   stage.append(canvas);
@@ -58,7 +65,7 @@ function restartLoops() {
   stops.clear();
   document.querySelectorAll<HTMLInputElement>('input[data-loop]:checked').forEach((box) => {
     const scene = SCENES[Number(box.dataset.loop)];
-    stops.set(scene.name, startAmbient(canvas, scene.name, scene.squares, board()));
+    stops.set(scene.name, startAmbient(target, scene.name, scene.squares, board()));
   });
 }
 
@@ -68,7 +75,14 @@ SCENES.forEach((scene, i) => {
   if (scene.kind === 'once') {
     const b = document.createElement('button');
     b.textContent = `▶ ${scene.label}`;
-    b.onclick = () => void playEffect(canvas, scene.name, scene.squares, board(), { delayMs: 0 });
+    b.onclick = () => {
+      // Burned: the game removes the piece and the effect redraws it, so hide it while it plays.
+      const img = scene.name === 'death.burned' ? pieceImgs.get(scene.squares[0]) : undefined;
+      if (img) img.style.visibility = 'hidden';
+      void playEffect(target, scene.name, scene.squares, board(), { delayMs: 0, sprite: img }).then(() => {
+        setTimeout(() => img && (img.style.visibility = ''), 600);
+      });
+    };
     row.append(b);
   } else {
     const label = document.createElement('label');

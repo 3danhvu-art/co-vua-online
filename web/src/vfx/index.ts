@@ -1,10 +1,21 @@
 import { AMBIENT, ONE_SHOT } from './effects';
-import { BOARD, type Cell, CELL, type Effect } from './pixels';
+import { BOARD, type Cell, CELL, type Effect, type Paint, type Sprite } from './pixels';
 
 export type Board = { squareSize: number; orientation: 'white' | 'black' };
+/**
+ * Where effects are drawn. Pass one canvas over the pieces, or two canvases:
+ * `under` between the squares and the pieces (and under the skin's board and piece effects),
+ * `over` above the pieces. With one canvas, the under layer is drawn on it first.
+ */
+export type Target = HTMLCanvasElement | { under: HTMLCanvasElement; over: HTMLCanvasElement };
 export type PlayOptions = {
   /** Wait before playing (ms). The game passes 180 so effects start after the piece slide ends. */
   delayMs?: number;
+  /**
+   * Sprite of the piece the effect is about (40 x 40 native, opaque pixels only), for effects that
+   * redraw the piece, such as 'death.burned'. The caller removes the piece when the effect starts.
+   */
+  sprite?: CanvasImageSource;
 };
 
 export const ONE_SHOT_NAMES: readonly string[] = Object.keys(ONE_SHOT);
@@ -12,7 +23,10 @@ export const AMBIENT_NAMES: readonly string[] = Object.keys(AMBIENT);
 
 const STILL_MS = 300;
 
-type Layer = { effect: Effect; cells: Cell[]; start: number; delay: number; once: boolean; still: boolean; done?: () => void };
+type Layer = {
+  effect: Effect; cells: Cell[]; start: number; delay: number; once: boolean; still: boolean;
+  sprite?: Sprite; done?: () => void;
+};
 
 /** Square like "e4" to native board pixels; null if invalid. */
 export function cellOf(square: string, orientation: Board['orientation']): Cell | null {
@@ -33,12 +47,37 @@ function reducedMotion(): boolean {
 }
 const effectsOff = () => typeof document !== 'undefined' && document.documentElement.dataset.moveEffects === 'off';
 
-/** One stage per canvas: all effect layers share it, so loops and one-shots never erase each other. */
+const hex = (n: number) => n.toString(16).padStart(2, '0');
+
+/** Reads the opaque pixels of a piece image at native 40 x 40. Null when pixels cannot be read. */
+export function readSprite(image: CanvasImageSource): Sprite | null {
+  if (typeof document === 'undefined') return null;
+  const cv = document.createElement('canvas');
+  cv.width = CELL;
+  cv.height = CELL;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  if (!g) return null;
+  try {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(image, 0, 0, CELL, CELL);
+    const d = g.getImageData(0, 0, CELL, CELL).data;
+    const pixels: Sprite['pixels'][number][] = [];
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) continue;
+      const [r, gr, b] = [d[i], d[i + 1], d[i + 2]];
+      pixels.push({ x: (i / 4) % CELL, y: Math.floor(i / 4 / CELL), color: `#${hex(r)}${hex(gr)}${hex(b)}`, lum: (0.299 * r + 0.587 * gr + 0.114 * b) / 255 });
+    }
+    return pixels.length ? { pixels } : null;
+  } catch {
+    return null; // tainted canvas (cross-origin image)
+  }
+}
+
+/** One stage per target: all effect layers share it, so loops and one-shots never erase each other. */
 class Stage {
   private layers = new Set<Layer>();
   private raf = 0;
-  private scale = 1;
-  constructor(private canvas: HTMLCanvasElement, private size: number) {}
+  constructor(private under: HTMLCanvasElement | null, private over: HTMLCanvasElement, private size: number) {}
 
   add(layer: Layer): () => void {
     this.layers.add(layer);
@@ -50,36 +89,50 @@ class Stage {
     };
   }
 
+  private animated() {
+    return [...this.layers].some((l) => !l.still || l.once);
+  }
+
   private kick() {
     if (this.raf) return;
-    const animated = [...this.layers].some((l) => !l.still || l.once);
-    if (!animated) return this.render(performance.now());
+    if (!this.animated()) return this.render(performance.now());
     const tick = (now: number) => {
       this.raf = 0;
       this.render(now);
-      if ([...this.layers].some((l) => !l.still || l.once)) this.raf = requestAnimationFrame(tick);
+      if (this.animated()) this.raf = requestAnimationFrame(tick);
     };
     this.raf = requestAnimationFrame(tick);
   }
 
-  private render(now: number) {
-    const cv = this.canvas;
-    this.scale = Math.max(1, Math.floor(this.size / CELL));
-    const px = BOARD * this.scale;
+  private prepare(cv: HTMLCanvasElement, px: number) {
     if (cv.width !== px || cv.height !== px) {
       cv.width = px;
       cv.height = px;
     }
     cv.style.imageRendering = 'pixelated';
     const ctx = cv.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return null;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, px, px);
-    const k = this.scale;
+    return ctx;
+  }
+
+  private render(now: number) {
+    const k = Math.max(1, Math.floor(this.size / CELL));
+    const px = BOARD * k;
+    const top = this.prepare(this.over, px);
+    if (!top) return;
+    const bottom = this.under ? this.prepare(this.under, px) : top;
+    if (!bottom) return;
+    const painter = (ctx: CanvasRenderingContext2D): Paint => (x, y, w, h, color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(x * k, y * k, w * k, h * k);
+    };
+    const none: Paint = () => {};
+    const live: { layer: Layer; frame: number }[] = [];
     for (const layer of [...this.layers]) {
       const { effect } = layer;
       const t = now - layer.start - layer.delay;
-      let frame: number;
       if (layer.once) {
         const life = layer.still ? STILL_MS : (effect.frames * 1000) / effect.fps;
         if (t >= life) {
@@ -88,26 +141,24 @@ class Stage {
           continue;
         }
         if (t < 0) continue;
-        frame = layer.still ? effect.still : Math.floor((t * effect.fps) / 1000);
+        live.push({ layer, frame: layer.still ? effect.still : Math.floor((t * effect.fps) / 1000) });
       } else {
-        frame = layer.still ? effect.still : Math.floor((Math.max(0, t) * effect.fps) / 1000) % effect.frames;
+        live.push({ layer, frame: layer.still ? effect.still : Math.floor((Math.max(0, t) * effect.fps) / 1000) % effect.frames });
       }
-      effect.draw({
-        cells: layer.cells,
-        frame,
-        paint: (x, y, w, h, color) => {
-          ctx.fillStyle = color;
-          ctx.fillRect(x * k, y * k, w * k, h * k);
-        },
-      });
     }
+    // Every under layer first, then every over layer, so one canvas still stacks correctly.
+    for (const { layer, frame } of live) layer.effect.draw({ cells: layer.cells, frame, sprite: layer.sprite, under: painter(bottom), over: none });
+    for (const { layer, frame } of live) layer.effect.draw({ cells: layer.cells, frame, sprite: layer.sprite, under: none, over: painter(top) });
   }
 }
 
 const stages = new WeakMap<HTMLCanvasElement, Stage>();
-function stageOf(canvas: HTMLCanvasElement, board: Board): Stage {
-  let s = stages.get(canvas);
-  if (!s) stages.set(canvas, (s = new Stage(canvas, board.squareSize)));
+function stageOf(target: Target, board: Board): Stage | null {
+  const over = target instanceof HTMLCanvasElement ? target : target.over;
+  const under = target instanceof HTMLCanvasElement ? null : target.under;
+  if (!over.getContext('2d') || (under && !under.getContext('2d'))) return null;
+  let s = stages.get(over);
+  if (!s) stages.set(over, (s = new Stage(under, over, board.squareSize)));
   return s;
 }
 
@@ -116,32 +167,27 @@ function cellsOf(squares: string[], board: Board): Cell[] {
 }
 
 /** One-shot effect, e.g. 'ability.bash', 'weather.rock'. Unknown names are ignored. Resolves when it ends. */
-export function playEffect(
-  canvas: HTMLCanvasElement,
-  name: string,
-  squares: string[],
-  board: Board,
-  options: PlayOptions = {},
-): Promise<void> {
+export function playEffect(target: Target, name: string, squares: string[], board: Board, options: PlayOptions = {}): Promise<void> {
   const effect = ONE_SHOT[name];
-  if (!effect || effectsOff() || !canvas.getContext('2d')) return Promise.resolve();
+  if (!effect || effectsOff()) return Promise.resolve();
   const cells = cellsOf(squares, board);
-  if (cells.length === 0) return Promise.resolve();
+  const stage = cells.length ? stageOf(target, board) : null;
+  if (!stage) return Promise.resolve();
+  const sprite = options.sprite ? readSprite(options.sprite) ?? undefined : undefined;
   return new Promise<void>((resolve) => {
-    stageOf(canvas, board).add({
-      effect, cells, once: true, still: reducedMotion(),
+    stage.add({
+      effect, cells, sprite, once: true, still: reducedMotion(),
       start: performance.now(), delay: options.delayMs ?? 0, done: resolve,
     });
   });
 }
 
 /** Looping effect, e.g. 'weather.carpet'. Returns a stop function. Reduced motion shows one still frame. */
-export function startAmbient(canvas: HTMLCanvasElement, name: string, squares: string[], board: Board): () => void {
+export function startAmbient(target: Target, name: string, squares: string[], board: Board): () => void {
   const effect = AMBIENT[name];
-  if (!effect || effectsOff() || !canvas.getContext('2d')) return () => {};
+  if (!effect || effectsOff()) return () => {};
   const cells = cellsOf(squares, board);
-  if (cells.length === 0) return () => {};
-  return stageOf(canvas, board).add({
-    effect, cells, once: false, still: reducedMotion(), start: performance.now(), delay: 0,
-  });
+  const stage = cells.length ? stageOf(target, board) : null;
+  if (!stage) return () => {};
+  return stage.add({ effect, cells, once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
 }
