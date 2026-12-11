@@ -74,7 +74,7 @@
 .wcb-fx { position: absolute; inset: 0; z-index: 0; animation: wcb-flicker 0.9s steps(2, jump-none) infinite; }
 .wcb-fx.lava {
   background:
-    linear-gradient(135deg, transparent 46%, rgba(42, 13, 8, 0.6) 46% 54%, transparent 54%) 0 0 / 50% 50%,
+    linear-gradient(135deg, transparent 46%, var(--crack) 46% 54%, transparent 54%) 0 0 / 50% 50%,
     var(--fire);
 }
 .wcb-fx.ice {
@@ -117,7 +117,7 @@
   top: calc(50% - var(--px) * 2);
   width: calc(var(--px) * 4);
   height: calc(var(--px) * 4);
-  background: #fff;
+  background: var(--ink-white);
   opacity: 0;
   animation: wcb-burst 380ms steps(5, end) 180ms both;
 }
@@ -162,16 +162,15 @@
   translate: -50% 0;
   white-space: nowrap;
   font: 700 calc(var(--px) * 7 + 6px) / 1 var(--font-pixel);
-  color: #fff;
+  color: var(--float-ink);
   padding: 4px 8px 6px;
-  background: #1b1007;
-  box-shadow: 0 0 0 2px #fff, 0 4px 0 2px rgba(0, 0, 0, 0.4);
+  background: var(--float-bg);
+  box-shadow: 0 0 0 2px var(--float-ring), 0 4px 0 2px rgba(0, 0, 0, 0.4);
   animation: wcb-float 1100ms steps(11, end) 200ms both;
 }
-.wcb-float.good { background: var(--energy-text); color: #04121c; }
+.wcb-float.good { background: var(--energy-text); color: var(--float-good-ink); }
 .wcb-float.bad { background: var(--danger); }
 .wcb-float.info { background: var(--accent); color: var(--accent-ink); }
-:root[data-theme='light'] .wcb-float.good { color: #fff; }
 @keyframes wcb-float {
   0% { opacity: 0; transform: translateY(8px) scale(0.6); }
   10% { opacity: 1; transform: translateY(-4px) scale(1.1); }

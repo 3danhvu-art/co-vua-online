@@ -29,11 +29,11 @@
   .wcb .wc-badge {
     --s: 11px;
     filter: none;
-    background: #f2c14e;
-    color: #17120f;
+    background: var(--badge-w-bg);
+    color: var(--badge-w-ink);
     font: 700 8px / 1 var(--font-pixel);
   }
-  .wcb .wc-side-b .wc-badge { background: #fff8ec; }
+  .wcb .wc-side-b .wc-badge { background: var(--badge-b-bg); }
   .wcb .wc-ab-range { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   .wcb .wc-ab-block { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
   .wcb .wc-ab-slow { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }

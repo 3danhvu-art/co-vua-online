@@ -293,8 +293,8 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
   place-items: center;
   padding: 16px;
   background:
-    conic-gradient(from 90deg at 2px 2px, transparent 25%, rgba(4, 5, 6, 0.6) 0) 0 0 / 4px 4px,
-    rgba(4, 5, 6, 0.55);
+    conic-gradient(from 90deg at 2px 2px, transparent 25%, var(--scrim-dots) 0) 0 0 / 4px 4px,
+    var(--scrim);
   z-index: 10;
   animation: fade-in 120ms var(--step) both;
 }

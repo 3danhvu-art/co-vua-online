@@ -76,11 +76,11 @@
 .wcw-strip .wc-badges { left: 0; bottom: 0; gap: 1px; }
 .wcw-strip .wc-badge {
   --s: 11px;
-  background: #f2c14e;
-  color: #17120f;
+  background: var(--badge-w-bg);
+  color: var(--badge-w-ink);
   font: 700 8px / 1 var(--font-pixel);
 }
-.wcw-strip .wc-side-b .wc-badge { background: #fff8ec; }
+.wcw-strip .wc-side-b .wc-badge { background: var(--badge-b-bg); }
 .wcw-strip .wc-ab-range { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .wcw-strip .wc-ab-block { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
 .wcw-strip .wc-ab-slow { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
