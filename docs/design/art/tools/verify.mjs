@@ -36,7 +36,11 @@ const spec = {
   pieces: { codes: ['wp', 'wn', 'wb', 'wr', 'wq', 'wk', 'bp', 'bn', 'bb', 'br', 'bq', 'bk'], size: [40, 40] },
   board: { codes: ['light', 'dark', 'frame'], size: [40, 40], override: { frame: [360, 360] } },
   cards: { codes: ['teleport', 'shield', 'freeze', 'revive', 'back'], size: [48, 64] },
-  icons: { codes: ['range', 'block', 'slow', 'drag', 'fur', 'boots', 'blizzard'], size: [24, 24] },
+  icons: {
+    codes: ['range', 'block', 'slow', 'drag', 'fur', 'boots', 'blizzard', 'shield', 'break', 'jump', 'boom', 'confident', 'zombie', 'castle', 'struggle', 'quick', 'fear', 'bash', 'ice', 'lava', 'portal'],
+    size: [24, 24],
+  },
+  'icons/small': { codes: ['shield', 'break', 'jump', 'boom', 'confident', 'zombie', 'castle', 'struggle', 'quick', 'fear', 'bash'], size: [12, 12] },
 };
 
 let bad = 0;
@@ -70,7 +74,7 @@ for (const [dir, { codes, size, override }] of Object.entries(spec)) {
     if (dir === 'pieces' && (a(0, 0) !== 0 || a(w - 1, h - 1) !== 0 || opaque < 200)) fail(`${code} should be transparent at corners and non-empty`);
     if (code === 'frame' && (a(180, 180) !== 0 || a(20, 20) !== 0 || a(339, 339) !== 0 || a(0, 0) === 0)) fail('frame hole must be transparent (20..339)');
     if (dir === 'board' && code !== 'frame' && opaque !== w * h) fail(`${code} tile must be fully opaque`);
-    if (dir === 'icons' && opaque < 60) fail(`${code} icon looks empty`);
+    if (dir.startsWith('icons') && opaque < (dir === 'icons' ? 60 : 30)) fail(`${code} icon looks empty`);
     // pieces must stay inside the cell with a margin so highlight/outline never clip
     if (dir === 'pieces') for (let y = 0; y < h; y++) for (const x of [0, w - 1]) if (a(x, y) !== 0) fail(`${code} touches the cell edge at (${x},${y})`);
   }
