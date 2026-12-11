@@ -16,12 +16,14 @@
 - Tìm kiếm dùng `advanceWeird(state, move, true)` (mô phỏng thời tiết không bốc mới); luật thật dùng `playWeird`.
 - Giữ nguyên hành vi `analyseWeird` cho gợi ý/phân tích (MAX_DEPTH 4, MAX_NODES 4096) — bot dùng hàm mới, không nới trần của hàm cũ.
 - Mức: Dễ 300 ms, độ sâu ≤ 2; Vừa 1000 ms, độ sâu ≤ 4; Khó 2500 ms, không giới hạn độ sâu.
-- Ngẫu nhiên: Dễ chọn trong ứng viên kém nước tốt nhất ≤ 150 điểm, và 25% lần chọn một ứng viên kém 150–400 điểm (nếu có); Vừa ≤ 40 điểm; Khó luôn nước tốt nhất. Không bao giờ chọn ứng viên có điểm thua ngay (≤ −MATE/2) khi còn ứng viên khác.
+- Ngẫu nhiên: Dễ chọn trong ứng viên kém nước tốt nhất ≤ 150 điểm, và 25% lần chọn một ứng viên kém 150–400 điểm (nếu có); Vừa ≤ 40 điểm; Khó luôn nước tốt nhất. Không bao giờ chọn ứng viên có điểm thua ngay (≤ −MATE/2), kể cả tự thiêu/rơi hố theo hiệu ứng công khai, khi còn ứng viên khác.
 - Không tính điểm, không Wpoint, không gửi gì lên server.
 - Chữ giao diện có ở 5 ngôn ngữ (vi, en-US, de, zh-CN, zh-TW); en-GB dùng en-US như hiện tại.
 - Commit kết thúc bằng `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
+
+(Bản 2: thêm 4 điểm từ rà soát nhanh của AI training — dự phòng tránh tự mất Vua, ranh giới lượt khi đi lùi, cờ chính xác/cận trong bảng chuyển vị, kết quả khi hết giờ trước độ sâu 1.)
 
 1. Máy đến lượt mà mọi ứng viên đều bị luật thật cấm (`'forbidden'`) → không treo: rơi về nước hợp lệ đầu tiên của `legalMoves` trạng thái thật theo góc nhìn máy, hoặc bỏ lượt nếu `weirdCanPass`. Test ở Task 3.
 2. Force Castle của máy (nửa nước thêm) → máy đi tiếp ngay trong cùng lượt, không trả lượt cho người. Test ở Task 3.
@@ -45,7 +47,7 @@
   - `type BotSearch = { candidates: Candidate[]; depth: number; nodes: number }` — `candidates` sắp giảm dần theo điểm, đủ mọi nước gốc.
   - `searchWeirdBot(state: WeirdState, opts: { maxDepth?: number; maxNodes?: number; deadline?: number; now?: () => number; evaluate?: WeirdEvaluator }): BotSearch`
 
-Thuật toán: đào sâu dần từ 1; mỗi vòng duyệt mọi nước gốc (alpha–beta bên dưới) để có điểm từng ứng viên; dừng khi hết `deadline` (so với `now()`, mặc định `Date.now`) hoặc `maxNodes`; giữ kết quả vòng hoàn tất cuối. Dấu điểm theo `position.turn === rootSide` (Force Castle giữ bên). Tìm tĩnh ở depth 0: nếu bị chiếu thì duyệt mọi nước; ngoài ra duyệt nước ăn quân, nước `extra` (nửa nước thêm của Xe) và bỏ lượt thời tiết; stand-pat bằng `evaluate`. Bảng chuyển vị: `Map` khoá = khoá thế (bàn, lượt, castling, ep, extra, ô thời tiết, `weather.next`, `halfmove`) — không lưu điểm của nút gặp lặp thế. Xếp nước: nước TT tốt nhất trước, rồi MVV-LVA như `orderValue`.
+Thuật toán: đào sâu dần từ 1; mỗi vòng duyệt mọi nước gốc (alpha–beta bên dưới) để có điểm từng ứng viên; dừng khi hết `deadline` (so với `now()`, mặc định `Date.now`) hoặc `maxNodes`; giữ kết quả vòng hoàn tất cuối. Trước vòng 1, dựng sẵn danh sách dự phòng: mọi nước gốc theo thứ tự xếp ổn định, điểm = `evaluate` sau đúng 1 nước (không tìm thêm); nếu hết ngân sách giữa vòng 1 thì trả danh sách này với `depth: 0`. Dấu điểm theo `position.turn === rootSide` (Force Castle giữ bên). Tìm tĩnh ở depth 0: nếu bị chiếu thì duyệt mọi nước; ngoài ra duyệt nước ăn quân, nước `extra` (nửa nước thêm của Xe) và bỏ lượt thời tiết; stand-pat bằng `evaluate`. Bảng chuyển vị: `Map` khoá = khoá thế (bàn, lượt, castling, ep, extra, ô thời tiết, `weather.next`, `halfmove`). Mỗi mục ghi `depth`, `score` và `flag: 'exact' | 'lower' | 'upper'`; chỉ dùng điểm khi `depth` đủ và cờ cho phép với cửa sổ hiện tại (exact luôn; lower khi ≥ beta; upper khi ≤ alpha), ngoài ra chỉ dùng nước tốt nhất để xếp. Nút có thế đã gặp trong đường đi hiện tại hoặc trong `seen` công khai được chấm hòa (0) và **không** ghi vào bảng. Nước gốc luôn tìm với cửa sổ đầy (−∞, +∞) để điểm mọi ứng viên là chính xác — mức Dễ/Vừa dựa vào chênh lệch điểm. Xếp nước: nước TT tốt nhất trước, rồi MVV-LVA như `orderValue`.
 
 - [ ] **Step 1: Viết test hỏng**
   - `search: bắt quân Hậu treo` — thế FEN có Hậu đen treo cho Mã trắng; `candidates[0].move` là nước ăn Hậu với `maxDepth: 2`.
@@ -53,6 +55,9 @@ Thuật toán: đào sâu dần từ 1; mỗi vòng duyệt mọi nước gốc 
   - `search: đủ ứng viên, sắp giảm dần` — `candidates.length === legalMoves(state).length` và điểm không tăng.
   - `search: Force Castle giữ bên` — thế có Force Castle; nước gốc `forceCastle` được tính với bên đi tiếp là cùng bên (so điểm với tìm kiếm tay 1 nước: không bị đảo dấu).
   - `search: tôn trọng deadline` — `now` giả tăng 100 mỗi lần gọi, `deadline = 500` → trả về với `depth ≥ 1`, không ném.
+  - `search: hết giờ giữa vòng 1` — `now` giả vượt deadline ngay sau nút gốc đầu tiên → trả đủ ứng viên, `depth === 0`, nước ăn Hậu treo vẫn đứng đầu.
+  - `search: lặp thế chấm hòa, không làm bẩn bảng` — cùng thế ở hai nhánh, một nhánh lặp ba lần: nhánh kia không nhận điểm 0.
+  - `search: điểm ứng viên gốc chính xác` — so `candidates` với minimax thuần trên thế nhỏ, `maxDepth: 2`: điểm bằng nhau.
   - `search: thế đã kết thúc` → `candidates` rỗng.
 - [ ] **Step 2:** `npm test -w shared -- src/weird/bot/search.test.ts` → FAIL (không có module).
 - [ ] **Step 3:** Viết `searchWeirdBot` theo mô tả trên.
@@ -96,12 +101,14 @@ Phần thời tiết (theo quân, cộng cho bên mình, trừ cho đối thủ)
 - Consumes: `chooseBotMove`, `BotLevel`, `Candidate` (Task 2); `weirdHintSnapshot`, `playWeird`, `weirdStatus`, `weirdCanPass`, `legalMoves`.
 - Produces:
   - Worker message in `{ id: number; snapshot: WeirdHintSnapshot; level: BotLevel }`, out `{ id: number; candidates: Candidate[] }`.
-  - `applyBotTurn(state: WeirdState, candidates: Candidate[]): { played: Played[] } | null` — thuần: thử ứng viên lần lượt bằng `playWeird`, bỏ qua `null`/`'forbidden'`; nếu hết, dùng bỏ lượt (nếu `weirdCanPass`) hoặc nước hợp lệ đầu tiên theo góc nhìn; trả một `Played`.
+  - `applyBotTurn(state: WeirdState, candidates: Candidate[]): Played` — thuần: thử ứng viên lần lượt bằng `playWeird`, bỏ qua `null`/`'forbidden'`. Nếu hết: duyệt `legalMoves` theo góc nhìn máy (dựng từ `weirdHintSnapshot`), chấm từng nước bằng `advanceWeird(view, move, true)` (mô phỏng, không bốc), loại nước làm Vua máy tự thiêu/rơi hố theo hiệu ứng đã công khai, thử theo thứ tự điểm. Nếu mọi nước đều mất Vua: vẫn đi nước điểm cao nhất (hoặc bỏ lượt nếu `weirdCanPass`) để kết thúc lượt. Trạng thái thật (hạt giống) chỉ dùng trong `playWeird`, không bao giờ để chọn nước. Luôn trả một `Played` khi ván chưa xong.
   - `useWeirdBot({ state, botSide, level, onPlayed }): { thinking: boolean }` — khi `state.turn === botSide` và ván chưa xong: gửi snapshot với id mới; nhận kết quả chỉ khi id khớp id mới nhất và `state` chưa đổi; gọi `onPlayed(played)`. Sau Force Castle (`extra !== null`, vẫn lượt máy) hook tự gửi tiếp. Huỷ Worker khi unmount. Worker được truyền qua tham số `createWorker` để test thay bằng giả.
 
 - [ ] **Step 1: Test hỏng**
   - `applyBotTurn: bỏ qua ứng viên bị cấm` (dựng thế Pawn Boom ẩn làm lộ Vua như test có sẵn trong `shared` → ứng viên đầu `'forbidden'`, kết quả là ứng viên thứ hai; kỹ năng không bị lộ).
   - `applyBotTurn: mọi ứng viên sai → vẫn đi được`.
+  - `applyBotTurn: dự phòng tránh tự rơi hố` — Vua máy ở h1, hố ở g1, h2 an toàn, ứng viên rỗng → đi Kh2, không đi Kg1.
+  - `applyBotTurn: mọi nước đều mất Vua → vẫn đi một nước`.
   - `useWeirdBot: chỉ gửi snapshot` — worker giả ghi lại thông điệp; khoá của `snapshot` ⊆ khoá `WeirdHintSnapshot` và không có `seen`.
   - `useWeirdBot: phản hồi cũ bị bỏ` — đổi `state` trước khi worker giả trả lời → `onPlayed` không được gọi.
   - `useWeirdBot: Force Castle gửi tiếp cùng lượt`.
@@ -121,7 +128,7 @@ Phần thời tiết (theo quân, cộng cho bên mình, trừ cho đối thủ)
 - Consumes: `useWeirdBot`, `applyBotTurn` (Task 3); `LoadoutEditor`, `WeirdBoard`, `WeatherBox`, phần nhật ký/bỏ lượt như `WeirdLocal.tsx`; `PRESETS`, `presetFor`, `replayWeird`, `newWeirdGame`.
 - Produces: component mặc định `WeirdBot`; key localStorage `co-vua:weird-may`; định dạng lưu `{ v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; moves: MoveInput[] }`.
 
-Màn cài đặt: chọn mức (Dễ/Vừa/Khó), màu (Trắng/Đen/Ngẫu nhiên), bộ kỹ năng của mình bằng `LoadoutEditor`; máy lấy `presetFor(botColor, PRESETS[random])`. Trong ván: tái dùng khung của `WeirdLocal` (bàn, bảng thời tiết, nhật ký, nút bỏ lượt, "Ván mới"); người không đi được khi `thinking` (hiện "Máy đang nghĩ…"). Đi lùi: cắt `moves` về chỉ số ngay trước nước gần nhất mà bên đi là người (duyệt bằng `replayWeird` để biết bên đi từng nước), không trừ cứng 2. Lưu sau mỗi nước; tải lại dùng `replayWeird` như `WeirdLocal.load`. Không có nút gợi ý/phân tích.
+Màn cài đặt: chọn mức (Dễ/Vừa/Khó), màu (Trắng/Đen/Ngẫu nhiên), bộ kỹ năng của mình bằng `LoadoutEditor`; máy lấy `presetFor(botColor, PRESETS[random])`. Trong ván: tái dùng khung của `WeirdLocal` (bàn, bảng thời tiết, nhật ký, nút bỏ lượt, "Ván mới"); người không đi được khi `thinking` (hiện "Máy đang nghĩ…"). Đi lùi: dựng lịch sử bằng `replayWeird` để có trạng thái trước mỗi hành động. Chỉ số i là **đầu một lượt của người** khi trạng thái trước hành động i có `turn === human` và `extra === null` (không đứng giữa Force Castle). Ranh giới lượt không suy từ việc `turn` đổi, vì Force Castle và Struggle Round (sự kiện `crown`) có thể giữ nguyên `turn`. Đi lùi cắt `moves` về đầu lượt người gần nhất có ít nhất một hành động của người sau nó; nếu người đang dở Force Castle thì về đầu lượt hiện tại. Không trừ cứng 2. Lưu sau mỗi nước; tải lại dùng `replayWeird` như `WeirdLocal.load`. Không có nút gợi ý/phân tích.
 
 Chữ mới (vi / en-US): `weirdBot.title` "Weird với máy" / "Weird vs computer"; `weirdBot.level` "Mức" / "Level"; `weirdBot.easy` "Dễ"/"Easy"; `weirdBot.medium` "Vừa"/"Medium"; `weirdBot.hard` "Khó"/"Hard"; `weirdBot.color` "Bạn cầm" / "You play"; `weirdBot.random` "Ngẫu nhiên"/"Random"; `weirdBot.start` "Bắt đầu"/"Start"; `weirdBot.thinking` "Máy đang nghĩ…" / "Computer is thinking…"; `weirdBot.undo` "Đi lại" / "Take back". de/zh-CN/zh-TW dịch tương ứng.
 
@@ -129,6 +136,8 @@ Chữ mới (vi / en-US): `weirdBot.title` "Weird với máy" / "Weird vs comput
   - `WeirdBot: cầm Đen thì máy đi trước`.
   - `WeirdBot: không cho đi khi máy đang nghĩ`.
   - `WeirdBot: đi lại về lượt người gần nhất` (kể cả khi máy vừa Force Castle: lùi qua cả 2 nửa nước).
+  - `WeirdBot: người vừa xong Force Castle → đi lại về trước nửa nước đầu`, không dừng ở nước thêm của Xe.
+  - `WeirdBot: Struggle Round giữ turn → ranh giới lượt vẫn đúng`.
   - `WeirdBot: tải lại khi tới lượt máy thì máy đi tiếp`.
   - `WeirdBot: bản lưu hỏng → về màn cài đặt`.
 - [ ] **Step 2:** chạy → FAIL.
