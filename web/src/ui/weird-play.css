@@ -81,6 +81,7 @@
   font-size: 8px;
 }
 
+.wcw-choice { display: flex; flex-wrap: wrap; gap: 8px; }
 .wcw-start { display: flex; flex-direction: column; align-items: start; gap: 10px; }
 .wcw-start .wc-btn { min-width: 280px; }
 .wcw-start small { color: var(--text-2); }

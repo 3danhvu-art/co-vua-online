@@ -24,6 +24,7 @@ vi.mock('shared', async (original) => {
   return { ...actual, advanceWeird: vi.fn(actual.advanceWeird) };
 });
 import type { BotRequest, BotResponse } from './bot.worker';
+import { fakeWorkers } from './fakeBotWorker';
 import { applyBotTurn, type BotWorker, useWeirdBot } from './useWeirdBot';
 
 /** Thế cờ từ FEN; abilities: ô → ability của quân đứng ở ô đó. */
@@ -60,6 +61,7 @@ describe('applyBotTurn', () => {
     expect(at(played.state, 'e4')?.type).toBe('p');
     expect(at(played.state, 'd5')?.shown).toEqual([]);
     expect(played.state.turn).toBe('b');
+    expect(played.move).toEqual({ from: 'a4', to: 'a5' });
   });
 
   it('mọi ứng viên sai → vẫn đi được', () => {
@@ -77,6 +79,8 @@ describe('applyBotTurn', () => {
     const state = holes(setup('k7/8/8/8/8/6r1/6P1/7K w - - 0 1'), ['g1']);
     const played = applyBotTurn(state, []);
     expect(at(played.state, 'h2')?.type).toBe('k');
+    expect(played.move).toEqual({ from: 'h1', to: 'h2', via: 'normal' });
+    expect(playWeird(state, played.move)).toMatchObject({ state: played.state });
     expect(at(played.state, 'g1')).toBeNull();
     expect(weirdStatus(played.state).over).toBe(false);
   });
@@ -117,32 +121,6 @@ function fakeWorker() {
   const reply = (response: BotResponse) =>
     act(() => worker.onmessage?.({ data: response } as MessageEvent<BotResponse>));
   return { worker, sent, reply };
-}
-
-type FakeWorker = BotWorker & { terminated: boolean; sent: BotRequest[] };
-
-/** Mỗi lần createWorker tạo một worker giả mới. */
-function fakeWorkers() {
-  const workers: FakeWorker[] = [];
-  const create = (): BotWorker => {
-    const worker: FakeWorker = {
-      onmessage: null,
-      onerror: null,
-      terminated: false,
-      sent: [],
-      postMessage(request) {
-        this.sent.push(request);
-      },
-      terminate() {
-        this.terminated = true;
-      },
-    };
-    workers.push(worker);
-    return worker;
-  };
-  const reply = (worker: FakeWorker, response: BotResponse) =>
-    act(() => worker.onmessage?.({ data: response } as MessageEvent<BotResponse>));
-  return { create, workers, reply };
 }
 
 const KINGS = setup('7k/7p/8/8/8/8/8/K7 w - - 0 1');

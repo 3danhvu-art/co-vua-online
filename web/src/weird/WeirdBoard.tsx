@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  type AbilityCode, type MoveInput, type MoveKind, type Promotion, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets,
+  type AbilityCode, type Color, type MoveInput, type MoveKind, type Promotion, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -18,6 +18,8 @@ type Props = {
   enabled: boolean;
   /** Đang giữ "Bộ đồ của tôi": hiện thêm ability chưa dùng của bên đang đi. */
   reveal?: boolean;
+  /** Bên được `reveal` hiện ability chưa dùng; mặc định là bên đang đi. */
+  revealSide?: Color;
   lastMove?: { from: string; to: string } | null;
   fx?: MoveFx | null;
   /** Game result for the side at the bottom of the board. */
@@ -88,7 +90,7 @@ function tagsOf(state: WeirdState, t: Translate) {
  * Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board).
  * Chỉ hiện ability đã lộ; ability chưa lộ của bên đang đi chỉ hiện khi `reveal`.
  */
-export default function WeirdBoard({ state, orientation, enabled, reveal = false, lastMove = null, fx = null, result, onMove, onSelect }: Props) {
+export default function WeirdBoard({ state, orientation, enabled, reveal = false, revealSide, lastMove = null, fx = null, result, onMove, onSelect }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
@@ -106,7 +108,7 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
   const view = weirdBoardView(state.board, (i): readonly AbilityCode[] => {
     const p = state.board[i];
     if (!p) return [];
-    if (!reveal || p.color !== state.turn) return p.shown;
+    if (!reveal || p.color !== (revealSide ?? state.turn)) return p.shown;
     return [...p.shown, ...p.abilities.filter((a) => !p.spent.includes(a) && !p.shown.includes(a))];
   });
 

@@ -31,15 +31,18 @@ const createBotWorker = (): BotWorker =>
 const toInput = ({ from, to, kind, promotion }: WeirdMove): MoveInput =>
   ({ from: nameOf(from), to: nameOf(to), via: kind, ...(promotion ? { promotion } : {}) });
 
+/** Nước máy đã đi, kèm nước đó để lưu như nước của người. */
+export type BotPlayed = Played & { move: MoveInput };
+
 /**
  * Đi nước của máy trên trạng thái thật. Thử ứng viên lần lượt (bỏ qua nước sai / bị luật ẩn cấm);
  * hết thì tự chấm nước trong góc nhìn công khai của máy. Trạng thái thật chỉ đi qua playWeird.
  * Ván phải chưa xong.
  */
-export function applyBotTurn(state: WeirdState, candidates: Candidate[]): Played {
-  const attempt = (input: MoveInput) => {
+export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPlayed {
+  const attempt = (input: MoveInput): BotPlayed | null => {
     const result = playWeird(state, input);
-    return result && result !== 'forbidden' ? result : null;
+    return result && result !== 'forbidden' ? { ...result, move: input } : null;
   };
   for (const { move } of candidates) {
     const result = attempt(move);
@@ -71,7 +74,7 @@ type Options = {
   state: WeirdState;
   botSide: Color;
   level: BotLevel;
-  onPlayed: (played: Played) => void;
+  onPlayed: (played: BotPlayed) => void;
   createWorker?: () => BotWorker;
 };
 
