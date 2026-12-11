@@ -18,7 +18,7 @@ export const zombie: AbilityModule = {
         const p = s >= 0 ? draft.board[s] : null;
         return p?.color === draft.mover && p.type === 'k';
       });
-    const spot = order.map(([df, r]) => step(square, df, r)).find((t) => t >= 0 && !draft.board[t] && !hitsKing(t));
+    const spot = order.map(([df, r]) => step(square, df, r)).find((t) => t >= 0 && !draft.walls.has(t) && !draft.board[t] && !hitsKing(t));
     if (spot === undefined) return;
     const index = draft.removed.findIndex((p) => p.id === victim.id);
     if (index >= 0) draft.removed[index] = spend(draft.removed[index], 'zombie');

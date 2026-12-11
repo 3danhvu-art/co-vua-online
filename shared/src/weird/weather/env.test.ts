@@ -66,4 +66,21 @@ describe('giới hạn thời tiết', () => {
     const s = withWeather(setup('7k/8/8/8/3p4/3P4/8/R6K w - - 0 1', { d3: ['bash'], a1: ['jump'] }), { kind: 'ice', tiles: [{ skill: 'wall', squares: [sq('d5'), sq('c1')], left: 6 }] });
     expect(targets(s, 'd3')).not.toContain('d4');
   });
+  it('Jump vượt qua tường nhưng không đáp xuống tường', () => {
+    const s = withWeather(setup('7k/8/8/8/8/P7/8/R6K w - - 0 1', { a1: ['jump'] }), { kind: 'ice', tiles: [{ skill: 'wall', squares: [sq('a5')], left: 6 }] });
+    expect(targets(s, 'a1')).toContain('a6');
+    expect(targets(s, 'a1')).not.toContain('a5');
+  });
+  it('Confident không buff quân đóng băng', () => {
+    const s = withWeather(setup('7k/8/8/3p4/2P1P3/8/8/3Q3K w - - 0 1', { d1: ['confident'] }), { kind: 'ice', tiles: [{ skill: 'wall', squares: [sq('c4')], left: 6 }] });
+    const r = playWeird(s, { from: 'd1', to: 'd5' }) as Played;
+    expect(at(r.state, 'e4')!.boost).toBe(3);
+    expect(at(r.state, 'c4')!.boost).toBe(0);
+  });
+  it('Zombie không hiện lại trên ô tường', () => {
+    const s = withWeather(setup('7k/8/8/3p4/8/8/Q7/7K w - - 0 1', { d5: ['zombie'] }), { kind: 'ice', tiles: [{ skill: 'wall', squares: [sq('d4')], left: 6 }] });
+    const r = playWeird(s, { from: 'a2', to: 'd5' }) as Played;
+    expect(at(r.state, 'd4')).toBeNull();
+    expect(r.state.board.some((p) => p?.type === 'z')).toBe(true);
+  });
 });

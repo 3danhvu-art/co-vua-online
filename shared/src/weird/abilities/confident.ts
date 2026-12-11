@@ -12,7 +12,7 @@ export const confident: AbilityModule = {
       for (let df = -1; df <= 1; df++) {
         const t = step(square, df, dr);
         const own = t >= 0 && t !== square ? draft.board[t] : null;
-        if (!own || own.color !== capturer.color || !['p', 'n', 'k'].includes(own.type)) continue;
+        if (!own || draft.walls.has(t) || own.color !== capturer.color || !['p', 'n', 'k'].includes(own.type)) continue;
         draft.board[t] = { ...own, boost: 3 };
         affected.push(own.id);
       }
