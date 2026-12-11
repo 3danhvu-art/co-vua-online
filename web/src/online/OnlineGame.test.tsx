@@ -104,3 +104,19 @@ describe('OnlineGame resign dialog offline', () => {
     expect((e1.container.firstChild as HTMLElement).dataset.fx).toBe('result-lose');
   });
 });
+
+describe('OnlineGame Wpoint', () => {
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const done = { ...game, snapshot: { ...game.snapshot, result: { winner: 'w' as const, reason: 'resign' as const } } };
+  const rating = { gameId: 'g1', before: 1200, after: 1216 };
+
+  it('shows the Wpoint this game earned', () => {
+    render(<OnlineGame game={done} connected ratingChange={rating} wpoint={{ kind: 'award', amount: 65 }} actions={actions} confirmResign />);
+    expect(screen.getByText('+65 Wpoint từ ván này')).toBeTruthy();
+  });
+
+  it('says when the daily limit is reached', () => {
+    render(<OnlineGame game={done} connected ratingChange={rating} wpoint={{ kind: 'cap', games: 20 }} actions={actions} confirmResign />);
+    expect(screen.getByText('Hôm nay bạn đã nhận đủ Wpoint từ 20 ván rank.')).toBeTruthy();
+  });
+});

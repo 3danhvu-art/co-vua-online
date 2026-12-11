@@ -8,6 +8,7 @@ import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
 import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
 import { useSkin } from './SkinProvider';
+import { WpointChip } from '../shop/WalletContext';
 import { Link, NavLink } from 'react-router';
 import './board.css';
 import './pages.css';
@@ -366,7 +367,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
   const weird = weirdRanked && picked === 'weird';
   return (
     <div className="wc-shell">
-      <TopBar actions={<ThemeToggle theme={theme} onToggle={onToggleTheme} />} />
+      <TopBar actions={<><WpointChip /><ThemeToggle theme={theme} onToggle={onToggleTheme} /></>} />
       <main className="wcp-menu">
         <div className="wcp-ranked">
           <section className="wc-panel wcp-profile">
@@ -432,6 +433,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />{t('analysisBoard')}</Link>
             <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
             <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
+            <Link to="/shop"><img src="/art/pieces/wq.png" alt="" />{t('shop.title')}</Link>
             <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
           </div>
         </nav>
@@ -458,7 +460,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
 export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
 
-export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo }: Chrome & {
+export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker }: Chrome & {
   themeChoice: ThemeChoice;
   onTheme: (c: ThemeChoice) => void;
   settings: Settings;
@@ -466,6 +468,8 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
   name?: string;
   onSignOut?: () => void;
   backTo: string;
+  /** Chọn skin đã có; chỉ khi đã đăng nhập. */
+  skinPicker?: ReactNode;
 }) {
   const { t } = useLocale();
   const { skin } = useSkin();
@@ -496,6 +500,8 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
             ))}
           </fieldset>}
         </Panel>
+
+        {skinPicker && <Panel title={t('settings.skin')}>{skinPicker}</Panel>}
 
         <Panel title={t('iconStyleTitle')}>
           <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
