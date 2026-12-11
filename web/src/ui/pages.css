@@ -21,9 +21,13 @@
 }
 
 .wcp-home main { position: relative; z-index: 1; }
+/* The shared `main` cap (1120px in styles.css) left too little room for the copy
+   plus the 560px framed board, so the hero wrapped to one column on 1440px laptops.
+   Let the home page use its own 1280px content width (+ main's 24px padding). */
+.wc .wcp-home main { max-width: 1328px; }
 .wcp-hero, .wcp-section, .wcp-foot > * { max-width: 1280px; margin: 0 auto; }
 .wcp-hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding: 40px 32px 72px; }
-.wcp-hero-copy { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.wcp-hero-copy { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .wc .wcp-hero h1 { font-size: clamp(40px, 5vw, 72px); line-height: 0.98; }
 .wcp-hl { color: var(--accent-deco); }
 .wcp-lead { max-width: 30em; font-size: 18px; line-height: 1.65; color: var(--text-2); }
@@ -170,6 +174,8 @@
 .wcp-band { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; padding: 40px; background: #17120f; color: #e8dcc4; border: 3px solid var(--edge); box-shadow: 8px 8px 0 var(--accent-deco); }
 .wcp-band > div:first-child { flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px; }
 .wcp-band .wc-kicker { color: #ff7a3d; }
+/* The band keeps a dark background in both themes, so its heading must not take the theme text colour. */
+.wcp-band h2 { color: #e8dcc4; }
 .wcp-band p { color: #b8a98f; font-size: 15px; line-height: 1.6; }
 .wcp-minis { display: flex; gap: 20px; flex-wrap: wrap; }
 .wcp-mini { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 0; background: none; border: 0; color: #e8dcc4; font: 500 14px/1.2 var(--font-body); cursor: pointer; }
