@@ -151,12 +151,17 @@ describe('useWeirdBot', () => {
     expect(sent).toHaveLength(1);
     const { snapshot, level } = sent[0];
     expect(level).toBe('easy');
-    const allowed = Object.keys(weirdHintSnapshot(state));
-    expect(Object.keys(snapshot).every((key) => allowed.includes(key))).toBe(true);
-    expect(snapshot).not.toHaveProperty('seen');
-    expect(snapshot.weather).not.toHaveProperty('rng');
-    expect(snapshot.weather).not.toHaveProperty('pending');
+    // Danh sách trường cho phép ghi cứng theo WeirdHintSnapshot (shared/src/weird/view.ts), không suy từ chính hàm tạo snapshot.
+    expect(Object.keys(snapshot).sort()).toEqual(['board', 'castling', 'ep', 'extra', 'fullmove', 'halfmove', 'turn', 'weather']);
+    expect(Object.keys(snapshot.weather!).sort()).toEqual(['burned', 'fallen', 'kind', 'lost', 'next', 'ply', 'tiles']);
     expect(snapshot).toEqual(weirdHintSnapshot(state));
+    // Ability chưa lộ của người (Đen) không có trong snapshot; của máy (Trắng) thì có.
+    expect(state.board[sq('a8')]?.abilities).toEqual(['castle']);
+    expect(snapshot.board[sq('a8')]?.abilities).toEqual([]);
+    for (const piece of snapshot.board) {
+      if (piece?.color === 'b') expect(piece.abilities.every((code) => piece.shown.includes(code))).toBe(true);
+    }
+    expect(snapshot.board[sq('a1')]?.abilities).toEqual(['castle']);
   });
 
   it('đến lượt người thì không gửi', () => {
