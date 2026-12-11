@@ -77,6 +77,17 @@ describe('Weird engine', () => {
     expect(analyseWeird(hidden, { mode: 'review', maxDepth: 1 }).score).toBeLessThan(hint.score);
   });
 
+  it('giữ luật kết thúc và giới hạn thông tin khi thử bộ đánh giá huấn luyện', () => {
+    const hidden = setup(capture, { d5: ['shield'] });
+    const plain = setup(capture);
+    const evaluate = (state: WeirdState) => state.board.some((piece) => piece?.abilities.includes('shield')) ? 100 : 0;
+    expect(analyseWeird(hidden, { evaluate, maxDepth: 1 })).toEqual(analyseWeird(plain, { evaluate, maxDepth: 1 }));
+    const mate = setup('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1');
+    const result = analyseWeird(mate, { mode: 'review', maxDepth: 1, evaluate: () => 0 });
+    expect(result.best).toMatchObject({ from: 'a1', to: 'a8' });
+    expect(result.score).toBeGreaterThan(0);
+  });
+
   it('trả đường hợp lệ, giữ nguyên trạng thái gốc và dừng theo giới hạn node', () => {
     const state = newWeirdGame({ w: presetFor('w', PRESETS[1]), b: presetFor('b', PRESETS[2]) });
     const original = JSON.stringify(state);

@@ -18,7 +18,7 @@ export type WeirdAnalysis = {
   nodes: number;
 };
 
-function material(state: WeirdState, side: Color): number {
+export function evaluateWeirdBaseline(state: WeirdState, side: Color): number {
   let score = 0;
   for (const [square, piece] of state.board.entries()) {
     if (!piece) continue;
@@ -44,13 +44,16 @@ function input(move: WeirdMove): MoveInput {
 
 type Line = { score: number; moves: WeirdMove[] };
 
+export type WeirdEvaluator = (state: WeirdState, side: Color) => number;
+
 /** Deterministic search of Weird actions. Extra rook actions keep the same maximizing side. */
 export function analyseWeird(
   state: WeirdState,
-  options: { mode?: 'hint' | 'review'; maxDepth?: number; maxNodes?: number } = {},
+  options: { mode?: 'hint' | 'review'; maxDepth?: number; maxNodes?: number; evaluate?: WeirdEvaluator } = {},
 ): WeirdAnalysis {
   const root = options.mode === 'review' ? state : weirdHintPosition(state);
   const side = root.turn;
+  const evaluate = options.evaluate ?? evaluateWeirdBaseline;
   const maxDepth = Number.isSafeInteger(options.maxDepth) ? Math.min(MAX_DEPTH, Math.max(1, options.maxDepth!)) : 3;
   const maxNodes = Number.isSafeInteger(options.maxNodes) ? Math.min(MAX_NODES, Math.max(1, options.maxNodes!)) : DEFAULT_NODES;
   let nodes = 0;
@@ -63,7 +66,7 @@ export function analyseWeird(
       score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply,
       moves: [],
     };
-    if (depth === 0) return { score: material(position, side), moves: [] };
+    if (depth === 0) return { score: evaluate(position, side), moves: [] };
 
     const maximize = position.turn === side;
     const moves = [...legalMoves(position)].sort((a, b) => orderValue(position, b) - orderValue(position, a));
@@ -85,7 +88,7 @@ export function analyseWeird(
   if (status.over) return {
     best: null, line: [], score: status.winner ? (status.winner === side ? MATE : -MATE) : 0, depth: 0, nodes: 1,
   };
-  let line: Line = { score: material(root, side), moves: [] };
+  let line: Line = { score: evaluate(root, side), moves: [] };
   let depth = 0;
   for (let attempt = 1; attempt <= maxDepth; attempt++) {
     const completed = search(root, attempt, 0, -Infinity, Infinity);
