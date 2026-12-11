@@ -165,13 +165,15 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
 
   const undoAt = undoPoint(startingState, played, human);
   const canUndo = undoAt !== null && !thinking;
+  // Chỉ người đi quân của mình; lượt máy (kể cả khi máy hỏng, thôi nghĩ) thì bàn khoá.
+  const myTurn = !status.over && !thinking && state.turn === human;
   const piece = inspect ? state.board[squareIndex(inspect)] : null;
   const canPass = !status.over && state.turn === human && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích.
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
   function play(move: MoveInput) {
-    if (thinking) return;
+    if (!myTurn) return;
     const result = playWeird(state, move);
     if (result === 'forbidden') setForbidden(true);
     else if (result) onMoves((moves) => [...moves, move]);
@@ -195,7 +197,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
           <WeirdBoard
             state={state}
             orientation={orientation}
-            enabled={!status.over && !thinking}
+            enabled={myTurn}
             // Không ai khác nhìn màn hình: luôn hiện bộ đồ của người, không bao giờ của máy.
             reveal
             revealSide={human}

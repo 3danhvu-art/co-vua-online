@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   advanceWeird,
   type BotLevel,
   type Candidate,
   type Color,
   evaluateWeirdBot,
+  LEVELS,
   type MoveInput,
   type Played,
   playWeird,
@@ -55,10 +56,13 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
     })
     .sort((a, b) => b.score - a.score);
   const safe = scored.filter(({ loses }) => !loses);
-  // Mọi nước đều mất Vua: bỏ lượt nếu được, không thì nước điểm cao nhất, để lượt vẫn kết thúc.
-  const order = safe.length > 0
-    ? safe
-    : [...scored.filter(({ move }) => move.kind === 'pass'), ...scored.filter(({ move }) => move.kind !== 'pass')];
+  const unsafe = scored.filter(({ loses }) => loses);
+  // Nước an toàn trước; hết (hoặc bị luật ẩn cấm hết) thì bỏ lượt nếu được, rồi nước điểm cao nhất, để lượt vẫn kết thúc.
+  const order = [
+    ...safe,
+    ...unsafe.filter(({ move }) => move.kind === 'pass'),
+    ...unsafe.filter(({ move }) => move.kind !== 'pass'),
+  ];
   for (const { move } of order) {
     const result = attempt(toMoveInput(move));
     if (result) return result;
@@ -74,6 +78,9 @@ type Options = {
   createWorker?: () => BotWorker;
 };
 
+/** Worker không trả lời sau thời gian của mức cộng chừng này (ms) thì bỏ nó và đi nước dự phòng. */
+export const WATCHDOG_SLACK = 5000;
+
 /** Khi đến lượt máy: gửi snapshot công khai cho Worker, áp dụng kết quả nếu vẫn còn mới. */
 export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = createBotWorker }: Options): { thinking: boolean } {
   const active = state.turn === botSide && !weirdStatus(state).over;
@@ -83,23 +90,43 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
   const stateRef = useRef(state);
   /** Yêu cầu mới nhất: id và trạng thái đã gửi (null khi đã xử lý). */
   const request = useRef<{ id: number; sent: WeirdState | null }>({ id: 0, sent: null });
+  const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Thế mà máy không đi được (applyBotTurn ném lỗi): thôi nghĩ cho tới khi thế đổi. */
+  const [failed, setFailed] = useState<WeirdState | null>(null);
 
   useLayoutEffect(() => {
     stateRef.current = state;
     onPlayedRef.current = onPlayed;
   });
 
-  const respond = useRef((id: number, candidates: Candidate[]) => {
-    const { id: latest, sent } = request.current;
-    if (id !== latest || !sent || sent !== stateRef.current) return;
-    request.current = { id, sent: null };
-    onPlayedRef.current(applyBotTurn(sent, candidates));
-  }).current;
-
   /** Bỏ Worker hiện tại (đang tìm cho yêu cầu cũ, hoặc đã hỏng); lần gửi sau tạo cái mới. */
   const dropWorker = useRef(() => {
     workerRef.current?.terminate();
     workerRef.current = null;
+  }).current;
+
+  /** Yêu cầu đang chờ đã xong (trả lời, lỗi, cũ, unmount): không chờ nữa, bỏ hẹn giờ. */
+  const settle = useRef(() => {
+    request.current = { id: request.current.id, sent: null };
+    if (watchdog.current !== null) clearTimeout(watchdog.current);
+    watchdog.current = null;
+  }).current;
+
+  const respond = useRef((id: number, candidates: Candidate[]) => {
+    const { id: latest, sent } = request.current;
+    if (id !== latest || !sent || sent !== stateRef.current) return;
+    settle();
+    let played: BotPlayed;
+    try {
+      played = applyBotTurn(sent, candidates);
+    } catch (error) {
+      // Không để lượt máy treo ở "đang nghĩ"; trạng thái ván giữ nguyên.
+      console.error(error);
+      dropWorker();
+      setFailed(sent);
+      return;
+    }
+    onPlayedRef.current(played);
   }).current;
 
   /** Worker hiện tại, tạo mới nếu chưa có; null nếu không tạo được. */
@@ -128,24 +155,33 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
   useEffect(
     () => () => {
       dropWorker();
-      request.current = { id: request.current.id, sent: null };
+      settle();
     },
-    [dropWorker],
+    [dropWorker, settle],
   );
 
   useEffect(() => {
     // Còn yêu cầu chưa trả lời: nó đã cũ, dừng tìm kiếm thay vì chờ nó xong.
     if (request.current.sent) {
       dropWorker();
-      request.current = { id: request.current.id, sent: null };
+      settle();
     }
-    if (!active) return;
+    if (!active || failed === state) return;
     const id = request.current.id + 1;
     request.current = { id, sent: state };
     const worker = ensureWorker();
-    if (worker) worker.postMessage({ id, snapshot: weirdHintSnapshot(state), level });
-    else queueMicrotask(() => respond(id, []));
-  }, [active, state, level, respond, dropWorker, ensureWorker]);
+    if (!worker) {
+      queueMicrotask(() => respond(id, []));
+      return;
+    }
+    worker.postMessage({ id, snapshot: weirdHintSnapshot(state), level });
+    watchdog.current = setTimeout(() => {
+      watchdog.current = null;
+      if (request.current.id !== id || !request.current.sent) return;
+      dropWorker();
+      respond(id, []);
+    }, LEVELS[level].ms + WATCHDOG_SLACK);
+  }, [active, state, level, failed, respond, dropWorker, settle, ensureWorker]);
 
-  return { thinking: active };
+  return { thinking: active && failed !== state };
 }

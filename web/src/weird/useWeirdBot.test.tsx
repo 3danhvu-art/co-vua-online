@@ -4,6 +4,7 @@ import {
   type AbilityCode,
   advanceWeird,
   type Candidate,
+  LEVELS,
   type MoveInput,
   nameOf,
   newWeirdGame,
@@ -18,10 +19,10 @@ import {
   type WeirdState,
   weirdStatus,
 } from 'shared';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('shared', async (original) => {
   const actual = await original<typeof import('shared')>();
-  return { ...actual, advanceWeird: vi.fn(actual.advanceWeird) };
+  return { ...actual, advanceWeird: vi.fn(actual.advanceWeird), playWeird: vi.fn(actual.playWeird) };
 });
 import type { BotRequest, BotResponse } from './bot.worker';
 import { fakeWorkers } from './fakeBotWorker.test-utils';
@@ -97,6 +98,21 @@ describe('applyBotTurn', () => {
       expect(project).toBe(true);
       expect(simulated.weather).toMatchObject({ rng: 0, pending: null });
       expect(simulated.board[sq('a8')]?.abilities).toEqual([]);
+    }
+  });
+
+  it('nước an toàn đều bị luật thật cấm → vẫn đi nước mất Vua thay vì ném lỗi', () => {
+    // Vua h1: Kh2 an toàn theo góc nhìn công khai, Kg1 rơi hố. Giả lập luật ẩn cấm Kh2.
+    const state = holes(setup('k7/8/8/8/8/6r1/6P1/7K w - - 0 1'), ['g1']);
+    const real = vi.mocked(playWeird).getMockImplementation()!;
+    vi.mocked(playWeird).mockImplementation((position, move) =>
+      move.from === 'h1' && move.to === 'h2' ? 'forbidden' : real(position, move));
+    try {
+      const played = applyBotTurn(state, []);
+      expect(played.move).toEqual({ from: 'h1', to: 'g1', via: 'normal' });
+      expect(weirdStatus(played.state)).toEqual({ over: true, winner: 'b', reason: 'fell' });
+    } finally {
+      vi.mocked(playWeird).mockImplementation(real);
     }
   });
 
@@ -311,6 +327,97 @@ describe('useWeirdBot', () => {
     const latest = live[0].sent.at(-1)!;
     reply(live[0], { id: latest.id, candidates: [candidate({ from: 'a1', to: 'b1' })] });
     expect(onPlayed).toHaveBeenCalledTimes(1);
+  });
+
+  it('applyBotTurn ném lỗi → bỏ worker, thôi nghĩ, không gọi onPlayed; thế mới thì nghĩ lại', () => {
+    const { create, workers, reply } = fakeWorkers();
+    const onPlayed = vi.fn();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const real = vi.mocked(playWeird).getMockImplementation()!;
+    vi.mocked(playWeird).mockReturnValue(null);
+    const { result, rerender } = renderHook(({ state }) =>
+      useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: create }), { initialProps: { state: KINGS } });
+    try {
+      expect(() => reply(workers[0], { id: workers[0].sent[0].id, candidates: [] })).not.toThrow();
+    } finally {
+      vi.mocked(playWeird).mockImplementation(real);
+    }
+    expect(onPlayed).not.toHaveBeenCalled();
+    expect(workers[0].terminated).toBe(true);
+    expect(result.current.thinking).toBe(false);
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+    // Không tự gửi lại cho cùng thế; thế mới (ví dụ sau Đi lại) thì gửi cho worker mới.
+    expect(workers).toHaveLength(1);
+    rerender({ state: setup('7k/7p/8/8/8/8/8/1K6 w - - 0 1') });
+    expect(result.current.thinking).toBe(true);
+    expect(workers).toHaveLength(2);
+    reply(workers[1], { id: workers[1].sent[0].id, candidates: [candidate({ from: 'b1', to: 'c1' })] });
+    expect(onPlayed).toHaveBeenCalledTimes(1);
+  });
+
+  describe('hẹn giờ canh worker', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('không có phản hồi trong ms + 5000 → bỏ worker, đi nước dự phòng', () => {
+      vi.useFakeTimers();
+      const { create, workers, reply } = fakeWorkers();
+      const onPlayed = vi.fn<(played: Played) => void>();
+      renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'medium', onPlayed, createWorker: create }));
+      act(() => vi.advanceTimersByTime(LEVELS.medium.ms + 4999));
+      expect(onPlayed).not.toHaveBeenCalled();
+      expect(workers[0].terminated).toBe(false);
+      act(() => vi.advanceTimersByTime(1));
+      expect(workers[0].terminated).toBe(true);
+      expect(onPlayed).toHaveBeenCalledTimes(1);
+      expect(onPlayed.mock.calls[0][0].state.turn).toBe('b');
+      // Phản hồi muộn của worker đã bỏ không được áp dụng.
+      reply(workers[0], { id: workers[0].sent[0].id, candidates: [candidate({ from: 'a1', to: 'b1' })] });
+      expect(onPlayed).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('xoá hẹn giờ khi có phản hồi', () => {
+      vi.useFakeTimers();
+      const { create, workers, reply } = fakeWorkers();
+      const onPlayed = vi.fn();
+      renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'easy', onPlayed, createWorker: create }));
+      expect(vi.getTimerCount()).toBe(1);
+      reply(workers[0], { id: workers[0].sent[0].id, candidates: [candidate({ from: 'a1', to: 'b1' })] });
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => vi.advanceTimersByTime(60_000));
+      expect(onPlayed).toHaveBeenCalledTimes(1);
+      expect(workers[0].terminated).toBe(false);
+    });
+
+    it('xoá hẹn giờ khi worker lỗi', () => {
+      vi.useFakeTimers();
+      const { create, workers } = fakeWorkers();
+      const onPlayed = vi.fn();
+      renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'easy', onPlayed, createWorker: create }));
+      act(() => workers[0].onerror?.(new ErrorEvent('error')));
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => vi.advanceTimersByTime(60_000));
+      expect(onPlayed).toHaveBeenCalledTimes(1);
+    });
+
+    it('xoá hẹn giờ khi yêu cầu cũ (tới lượt người) và khi unmount', () => {
+      vi.useFakeTimers();
+      const { create } = fakeWorkers();
+      const onPlayed = vi.fn();
+      const { rerender, unmount } = renderHook(({ state }) =>
+        useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: create }), { initialProps: { state: KINGS } });
+      rerender({ state: { ...KINGS, turn: 'b' } });
+      expect(vi.getTimerCount()).toBe(0);
+      rerender({ state: KINGS });
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => vi.advanceTimersByTime(60_000));
+      expect(onPlayed).not.toHaveBeenCalled();
+    });
   });
 
   it('huỷ worker khi unmount', () => {
