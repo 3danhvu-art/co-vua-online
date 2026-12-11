@@ -164,7 +164,8 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   });
 
   const undoAt = undoPoint(startingState, played, human);
-  const canUndo = undoAt !== null && !thinking;
+  // Đi lại được cả khi máy đang nghĩ: thế đổi thì yêu cầu cũ bị bỏ (useWeirdBot).
+  const canUndo = undoAt !== null;
   // Chỉ người đi quân của mình; lượt máy (kể cả khi máy hỏng, thôi nghĩ) thì bàn khoá.
   const myTurn = !status.over && !thinking && state.turn === human;
   const piece = inspect ? state.board[squareIndex(inspect)] : null;

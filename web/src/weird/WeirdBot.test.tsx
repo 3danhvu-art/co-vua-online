@@ -91,8 +91,31 @@ describe('WeirdBot', () => {
     move('e7', 'e5');
     move('d2', 'd4');
     expect(saved().moves).toEqual([{ from: 'e2', to: 'e4' }]);
-    expect(button('Đi lại').disabled).toBe(true);
     expect(screen.queryByRole('button', { name: /^Bỏ/ })).toBeNull();
+  });
+
+  it('WeirdBot: đi lại khi máy đang nghĩ → lùi ngay, phản hồi cũ bị bỏ', () => {
+    store(game('w', [{ from: 'e2', to: 'e4' }]));
+    const { create, workers, reply } = fakeWorkers();
+    render(<WeirdBot createWorker={create} />);
+    expect(screen.getByText(THINKING)).toBeTruthy();
+    const old = workers[0].sent[0];
+    expect(button('Đi lại').disabled).toBe(false);
+    press('Đi lại');
+    expect(saved().moves).toEqual([]);
+    expect(text()).toBe('Lượt Trắng');
+    expect(screen.queryByText(THINKING)).toBeNull();
+    expect(workers[0].terminated).toBe(true);
+    // Phản hồi muộn của yêu cầu cũ không được áp vào ván.
+    reply(workers[0], { id: old.id, candidates: candidates({ from: 'e7', to: 'e5' }) });
+    expect(saved().moves).toEqual([]);
+    // Người đi lại nước khác, máy nghĩ bằng worker mới và đáp bình thường.
+    move('d2', 'd4');
+    expect(workers).toHaveLength(2);
+    const fresh = workers[1].sent[0];
+    expect(fresh.id).toBeGreaterThan(old.id);
+    reply(workers[1], { id: fresh.id, candidates: candidates({ from: 'd7', to: 'd5' }) });
+    expect(saved().moves).toEqual([{ from: 'd2', to: 'd4' }, { from: 'd7', to: 'd5' }]);
   });
 
   it('WeirdBot: đi lại về lượt người gần nhất', () => {
