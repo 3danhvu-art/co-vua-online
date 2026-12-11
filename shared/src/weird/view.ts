@@ -7,5 +7,5 @@ export function weirdView(state: WeirdState, side: Color): WeirdState {
   const board = state.board.map((piece) =>
     piece?.color === enemy ? { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) } : piece,
   );
-  return { ...state, board };
+  return { ...state, board, weather: state.weather ? { ...state.weather, rng: 0 } : null };
 }

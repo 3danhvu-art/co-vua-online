@@ -1,4 +1,5 @@
 import type { Color } from '../rules';
+import type { Weather } from './weather/types';
 
 /** 'z' là Zombie: quân sinh ra từ ability Zombie, vẽ như Tốt. */
 export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k' | 'z';
@@ -34,6 +35,12 @@ export type Piece = {
   fear: number;
   /** Zombie: số nước của chủ phải đứng yên. */
   wait: number;
+  /** Lava: số nước đã cháy. */
+  burn: number;
+  /** Số nước bị choáng. */
+  stun: number;
+  /** Số nước bị yếu. */
+  weak: number;
 };
 
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };
@@ -51,6 +58,8 @@ export type WeirdState = {
   seen: readonly string[];
   /** Ô của Xe đang nợ một nước đi thêm sau Force Castle. */
   extra: number | null;
+  /** Thời tiết bàn cờ; null khi không có. */
+  weather: Weather | null;
 };
 
 /** Ability được lắp và chưa kích hoạt. */
@@ -89,7 +98,7 @@ export function step(square: number, df: number, dr: number): number {
 }
 
 export function makePiece(id: string, color: Color, type: PieceType, abilities: readonly AbilityCode[] = []): Piece {
-  return { id, color, type, abilities, spent: [], shown: [], moved: false, boost: 0, fear: 0, wait: 0 };
+  return { id, color, type, abilities, spent: [], shown: [], moved: false, boost: 0, fear: 0, wait: 0, burn: 0, stun: 0, weak: 0 };
 }
 
 const BACK: PieceType[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
@@ -140,5 +149,6 @@ export function boardFromFen(fen: string): Omit<WeirdState, 'seen'> {
     halfmove: Number(half ?? 0),
     fullmove: Number(full ?? 1),
     extra: null,
+    weather: null,
   };
 }

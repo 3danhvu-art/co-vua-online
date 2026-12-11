@@ -21,4 +21,7 @@ export { loadoutErrors, ABILITIES_PER_SIDE, MAX_PER_PIECE, MIN_PAWNS, mirrorLoad
 export type { Preset } from './loadout';
 export { ABILITY_KINDS } from './moves';
 export { weirdView } from './view';
+export type { Env, SkillCode, Tile, Weather, WeatherKind } from './weather/types';
+export { SKILLS_OF } from './weather/types';
+export { initWeather } from './weather';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';

@@ -1,6 +1,7 @@
 import type { Color, Promotion, Status } from '../rules';
 import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
 import { weirdView } from './view';
+import { initWeather } from './weather';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
 import { ABILITY_KINDS, applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
@@ -27,22 +28,25 @@ export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
 /** Khoá thế cờ theo luật thật (cả ability đã dùng / đã lộ, bộ đếm, nước thêm); ô qua đường chỉ tính khi có tốt ăn được. */
 function positionKey(state: Omit<WeirdState, 'seen'>): string {
-  const { board, turn, castling, ep, extra } = state;
+  const { board, turn, castling, ep, extra, weather } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.boost}.${p.fear}.${p.wait}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}`
       : '.',
   );
   const epLive =
     ep !== null && board.some((p, i) => p?.color === turn && p.type === 'p' && attacks(board, i).includes(ep));
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-'].join(' ');
+  const wx = weather
+    ? [weather.kind, weather.tiles.map((t) => `${t.skill}:${t.squares.join('.')}:${t.left}`).join(';'), weather.lost ? `${weather.lost.color}${weather.lost.reason}` : '-'].join('|')
+    : '-';
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx].join(' ');
 }
 
-function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
+export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
   return { ...state, seen: [...seen, positionKey(state)] };
 }
 
-export function newWeirdGame(loadouts: Record<Color, Loadout>): WeirdState {
+export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number } = {}): WeirdState {
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
     return loadouts[color][id] ?? [];
@@ -55,6 +59,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>): WeirdState {
     halfmove: 0,
     fullmove: 1,
     extra: null,
+    weather: options.seed === undefined ? null : initWeather(options.seed),
   });
 }
 
