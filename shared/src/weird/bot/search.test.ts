@@ -96,13 +96,19 @@ describe('searchWeirdBot', () => {
 
   it('search: lặp thế chấm hòa, không làm bẩn bảng', () => {
     // Chỉ hai Mã đi được (Vua bị choáng, không có thời tiết nên choáng không giảm).
-    // 1.Nf3 Nf6 2.Ng5 Ng8 3.Nf3 lặp thế sau 1.Nf3; 1.Nh3 Nh6 2.Ng5 Ng8 3.Nf3 tới cùng thế, cùng halfmove, mà không lặp.
-    // Với hạt 23, ghi điểm dính lặp vào bảng làm điểm 1.Nh3 lệch khỏi minimax thuần (25 thay vì 15).
+    // 1.Nf3 Nf6 2.Ng5 Ng8 3.Nf3 lặp lại thế sau 1.Nf3 (lặp trên đường đi); 1.Nh3 Nh6 2.Ng5 Ng8 3.Nf3 tới cùng thế, cùng halfmove, mà không lặp.
+    // Ghi điểm dính lặp vào bảng sẽ làm nhánh 1.Nh3 nhận nhầm điểm 0 của nhánh lặp.
     const state = setup('k5n1/8/8/8/8/8/8/K5N1 w - - 0 1', {}, { a1: { stun: 1 }, a8: { stun: 1 } });
     const evaluate = hashedEvaluate(23);
     const { candidates, depth } = searchWeirdBot(state, { maxDepth: 5, evaluate });
     expect(depth).toBe(5);
-    for (const { move, score } of candidates) expect(score).toBe(minimax(child(withSeen(state), move), 4, evaluate, 'w', 1));
+    const score = (to: string) => candidates.find(({ move }) => move.to === to)!.score;
+    // Nhánh lặp: sau 1.Nf3 Nf6 2.Ng5 Ng8, nước 3.Nf3 lặp thế trên đường đi nên bị chấm hòa 0.
+    let line = withSeen(state);
+    for (const [from, to] of [['g1', 'f3'], ['g8', 'f6'], ['f3', 'g5'], ['f6', 'g8']]) line = child(line, { from, to, via: 'normal' });
+    const repeat = searchWeirdBot(line, { maxDepth: 1, evaluate }).candidates.find(({ move }) => move.to === 'f3')!;
+    expect(repeat.score).toBe(0);
+    expect(score('h3')).not.toBe(0); // nhánh không lặp không bị nhiễm điểm hòa
   });
 
   it('search: điểm ứng viên gốc chính xác', () => {

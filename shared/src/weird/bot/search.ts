@@ -13,7 +13,7 @@ const MAX_PLY = 64;
 /** Trần nút khi không có deadline lẫn maxNodes, để lời gọi không ngân sách vẫn dừng. */
 const DEFAULT_NODES = 100_000;
 /** Số nút giữa hai lần hỏi giờ trong cây (ngoài lần hỏi trước mỗi nước gốc). */
-const CLOCK_EVERY = 256;
+const CLOCK_EVERY = 64;
 
 type Flag = 'exact' | 'lower' | 'upper';
 type Entry = { depth: number; score: number; flag: Flag; best: WeirdMove | null };
