@@ -1,6 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
+import type { Color } from 'shared';
 import { Panel } from '../ui/components';
-import { accuracy, type Eval, KIND_ORDER, KINDS } from './judge';
+import { type Eval, gameAccuracy, KIND_ORDER, KINDS } from './judge';
 import MoveIcon from './MoveIcon';
 import type { Opening } from './openings';
 import { Chart } from './parts';
@@ -12,33 +13,30 @@ type Props = {
   opening: Opening | null;
   progress: { done: number; total: number };
   failed: boolean;
+  startColor: Color;
   /** step bắt đầu từ 1 (nước đầu tiên). */
   onOpen: (step: number) => void;
 };
 
 const SIDES = [
-  { name: 'white', king: 'wk' },
-  { name: 'black', king: 'bk' },
+  { name: 'white', color: 'w', king: 'wk' },
+  { name: 'black', color: 'b', king: 'bk' },
 ] as const;
 
-export default function ReviewSummary({ evals, reviewed, opening, progress, failed, onOpen }: Props) {
+export default function ReviewSummary({ evals, reviewed, opening, progress, failed, startColor, onOpen }: Props) {
   const { t } = useLocale();
-  const bySide = SIDES.map((_, parity) => reviewed.flatMap((move, i) => i % 2 === parity ? [{ move, i }] : []));
-  const points = (parity: number) => {
-    const mine = bySide[parity];
-    if (!mine.length || mine.some(({ move }) => !move)) return '—';
-    return `${accuracy(mine.map(({ move }) => move!.drop))}%`;
-  };
+  const bySide = SIDES.map(({ color }) => reviewed.flatMap((move, i) => (i % 2 === 0) === (color === startColor) ? [{ move, i }] : []));
+  const points = progress.done === progress.total ? gameAccuracy(evals, startColor) : { w: null, b: null };
 
   return (
     <div className="wcr-summary">
       <div className="wcr-overview">
         <Panel title={t('accuracy')}>
           <div className="wcr-accuracy">
-            {SIDES.map(({ name, king }, parity) => (
+            {SIDES.map(({ name, color, king }) => (
               <div className="wcr-accuracy-side" key={name}>
                 <img src={`${import.meta.env.BASE_URL}art/pieces/${king}.png`} alt="" width={48} height={48} />
-                <div><span>{t(name)}</span><strong>{points(parity)}</strong></div>
+                <div><span>{t(name)}</span><strong>{points[color] === null ? '—' : `${points[color]}%`}</strong></div>
               </div>
             ))}
           </div>

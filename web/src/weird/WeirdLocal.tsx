@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
-  PRESETS, playWeird, presetFor, replayWeird, viewMoves, weirdCanPass, weirdStatus, type WeirdStatus,
+  newWeirdGame, PRESETS, playWeird, presetFor, replayWeird, viewMoves, weirdCanPass, weirdStatus, type WeirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { outcomeFor } from '../ui/board-fx';
@@ -18,11 +18,12 @@ import { describe, sideOf } from './events';
 import LoadoutEditor, { abilityEntries, abilityNames } from './LoadoutEditor';
 import WeatherBox from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
+import WeirdAnalysisPanel from './WeirdAnalysisPanel';
 
 /** v2: ván cũ không thời tiết; v3: có hạt giống thời tiết. */
 type Saved =
-  | { v: 2; white: Loadout; black: Loadout; moves: MoveInput[] }
-  | { v: 3; white: Loadout; black: Loadout; seed: number; moves: MoveInput[] };
+  | { v: 2; white: Loadout; black: Loadout; moves: MoveInput[]; reviewUnlocked?: true }
+  | { v: 3; white: Loadout; black: Loadout; seed: number; moves: MoveInput[]; reviewUnlocked?: true };
 const KEY = 'co-vua:weird-chung-may';
 
 const loadoutsOf = ({ white, black }: Pick<Saved, 'white' | 'black'>): Record<Color, Loadout> => ({ w: white, b: black });
@@ -66,7 +67,14 @@ export default function WeirdLocal() {
       />
     );
   }
-  return <Playing saved={saved} onChange={(moves) => setSaved({ ...saved, moves })} onNew={() => setSaved(null)} />;
+  return (
+    <Playing
+      saved={saved}
+      onChange={(moves) => setSaved({ ...saved, moves })}
+      onReview={() => setSaved({ ...saved, reviewUnlocked: true })}
+      onNew={() => setSaved(null)}
+    />
+  );
 }
 
 type Phase = 'w' | 'pass-b' | 'b' | 'pass-w';
@@ -124,7 +132,9 @@ function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> 
   return out;
 }
 
-function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
+function Playing({ saved, onChange, onReview, onNew }: {
+  saved: Saved; onChange: (moves: MoveInput[]) => void; onReview: () => void; onNew: () => void;
+}) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
@@ -132,8 +142,16 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
   // Danh sách nước lúc bấm giữ "Bộ đồ của tôi"; nước đi hay Đi lại đều đổi danh sách nên tự hết hiệu lực (người kia sắp cầm máy).
   const [revealMoves, setRevealMoves] = useState<readonly MoveInput[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
+  const [hintMoves, setHintMoves] = useState<readonly MoveInput[] | null>(null);
+  const [reviewStep, setReviewStep] = useState<number | null>(null);
   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves, seedOf(saved)), [saved]);
+  const seed = seedOf(saved);
+  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed }), [saved.white, saved.black, seed]);
   const status = weirdStatus(state);
+  const step = status.over ? reviewStep : null;
+  const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
+  const boardStatus = step === null ? status : weirdStatus(boardState);
+  const showHint = !status.over && hintMoves === saved.moves;
   const reveal = revealMoves === saved.moves;
   const setReveal = (on: boolean) => setRevealMoves(on ? saved.moves : null);
 
@@ -198,7 +216,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
     playSfx('move');
   }, [saved.moves.length]);
 
-  const piece = inspect ? state.board[squareIndex(inspect)] : null;
+  const piece = inspect ? boardState.board[squareIndex(inspect)] : null;
   const canPass = !status.over && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
@@ -224,21 +242,21 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
   return (
     <>
       <WeirdTable
-        status={statusText(status, t)}
-        over={status.over}
-        check={!status.over && status.check}
-        turn={state.turn}
-        moveNumber={state.fullmove}
+        status={statusText(boardStatus, t)}
+        over={boardStatus.over}
+        check={!boardStatus.over && boardStatus.check}
+        turn={boardState.turn}
+        moveNumber={boardState.fullmove}
         names={{ w: names('w'), b: names('b') }}
         board={
           <WeirdBoard
-            state={state}
+            state={boardState}
             orientation={orientation}
             enabled={!status.over}
             reveal={reveal}
-            lastMove={last ?? null}
-            fx={fx}
-            result={status.over ? outcomeFor(status, orientation === 'white' ? 'w' : 'b') : undefined}
+            lastMove={(step === null ? last : saved.moves[step - 1]) ?? null}
+            fx={step === null ? fx : null}
+            result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
             onMove={play}
             onSelect={setInspect}
           />
@@ -260,16 +278,33 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
         }
         pieceSrc={pieceSrc}
         log={log}
-        blocked={shielded}
+        blocked={step === null && shielded}
         moves={moves}
-        canUndo={saved.moves.length > 0}
+        canUndo={saved.moves.length > 0 && !saved.reviewUnlocked}
         onUndo={() => onChange(saved.moves.slice(0, -1))}
         onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
         onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
       >
-        {state.weather && <WeatherBox weather={state.weather} />}
-        {onlyForbidden && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
-        <div className="wcw-actions">
+        {boardState.weather && <WeatherBox weather={boardState.weather} />}
+        {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+        {status.over ? (
+          step === null ? (
+            <>
+              {!saved.reviewUnlocked && <p className="wcw-note">{t('weirdEngine.reviewNotice')}</p>}
+              <button className="wc-btn" onClick={() => { onReview(); setReviewStep(0); }}>{t('reviewGame')}</button>
+            </>
+          ) : (
+            <>
+              <button className="wc-btn" onClick={() => setReviewStep(null)}>{t('backToTheGame')}</button>
+              <div className="wcw-analysis-controls">
+                <button className="wc-btn" disabled={step === 0} onClick={() => setReviewStep(step - 1)}>{t('previousMove')}</button>
+                <span aria-live="polite">{step} / {played.length}</span>
+                <button className="wc-btn" disabled={step === played.length} onClick={() => setReviewStep(step + 1)}>{t('nextMove')}</button>
+              </div>
+              <WeirdAnalysisPanel key={step} state={boardState} mode="review" />
+            </>
+          )
+        ) : <div className="wcw-actions">
           <button
             className="wc-btn"
             aria-pressed={reveal}
@@ -290,7 +325,11 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
               {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
             </button>
           )}
-        </div>
+          <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
+            {t('puzzleGame.hint')}
+          </button>
+        </div>}
+        {showHint && <WeirdAnalysisPanel key={saved.moves.length} state={state} mode="hint" />}
       </WeirdTable>
       <PixelDialog
         open={forbidden}

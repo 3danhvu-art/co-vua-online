@@ -5,7 +5,7 @@ import { type MoveKind, scoreLabel } from './judge';
 
 const POOR: MoveKind[] = ['inaccuracy', 'miss', 'mistake', 'blunder'];
 const GOOD_FIND: MoveKind[] = ['best', 'great', 'brilliant', 'excellent'];
-const NO_BETTER: MoveKind[] = ['book', 'best', 'great', 'brilliant'];
+const NO_BETTER: MoveKind[] = ['book', 'best', 'great', 'brilliant', 'excellent'];
 
 /** Câu giải thích theo mẫu. `before`/`after` là điểm theo phía trắng. */
 export function explain(
@@ -31,7 +31,7 @@ function mainSentence(
   }
   if (poor && f.lost) return t(f.lost.undefended ? 'undefendedPiece' : 'losesPiece');
   if (f.gained) return t('winsPiece');
-  if (f.missedGain) return t('missedCapture');
+  if (poor && f.missedGain) return t('missedCapture');
   if (f.evenTrade) return t('tradesPiecesOfEqualValue');
   if (poor) return t('positionWorsens', scoreLabel(before), scoreLabel(after));
   if (kind === 'best') return t('bestEngineChoice');

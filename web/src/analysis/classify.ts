@@ -3,14 +3,26 @@ import { VALUE } from './material';
 import type { MoveKind } from './judge';
 
 export function classify(f: Facts): MoveKind {
+  if (f.mate) return 'best';
   if (f.book) return 'book';
-  if ((f.isBest || f.drop < 2) && f.sacrifice && f.afterWin >= 50 && f.beforeWin < 90) return 'brilliant';
-  if (f.isBest && f.secondGap !== null && f.secondGap >= 10 && f.beforeWin > 10 && f.beforeWin < 90) return 'great';
+  if (f.legalMoves <= 1) return 'best';
+  const soundSacrifice = f.afterWin >= 50 || (f.beforeWin < 32 && f.afterWin >= 46);
+  if (!f.trivialRecapture && (f.isBest || f.drop < 2) && f.sacrifice && soundSacrifice && f.beforeWin < 90) return 'brilliant';
+  if (f.isBest && !f.trivialRecapture && f.secondGap !== null && f.secondGap >= 15 &&
+      f.beforeWin > 10 && f.beforeWin < 90 && f.afterWin >= 45) return 'great';
   if (f.isBest) return 'best';
+
+  if (f.mateAllowed !== null && f.beforeWin >= 20) return 'blunder';
+  if (f.mateMissed !== null) {
+    if (f.afterWin < 50) return 'blunder';
+    return f.afterWin < 85 ? 'miss' : 'inaccuracy';
+  }
+  if (f.beforeWin <= 6 && f.afterWin <= 6) return f.drop < 2 ? 'good' : 'inaccuracy';
+
   if (f.drop < 2) return 'excellent';
   if (f.drop < 5) return 'good';
   if (f.drop < 10) return 'inaccuracy';
-  if ((f.mateMissed !== null || (f.missedGain !== null && VALUE[f.missedGain] >= 3)) && f.lost === null) return 'miss';
+  if (f.missedGain !== null && VALUE[f.missedGain] >= 3 && f.lost === null) return 'miss';
   if (f.drop < 20) return 'mistake';
   return 'blunder';
 }

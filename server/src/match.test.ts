@@ -31,6 +31,20 @@ describe('nước đi', () => {
     match.resign('b', 0);
     expect(match.result).toEqual({ winner: 'b', reason: 'checkmate' });
   });
+  it('xử hòa lần lặp thứ ba dù lần đầu Tốt bị ghim khi bắt qua đường', () => {
+    const match = new Match('g1', white, black, 0, '4r1k1/3p4/8/4P3/8/8/8/4K3 b - - 0 1');
+    expect(match.move('b', { from: 'd7', to: 'd5' }, 0)).toBe(true);
+    expect(match.move('w', { from: 'e5', to: 'd6' }, 0)).toBe(false);
+    for (let i = 0; i < 2; i++) {
+      expect(match.result).toBeNull();
+      expect(match.move('w', { from: 'e1', to: 'f1' }, 0)).toBe(true);
+      expect(match.move('b', { from: 'g8', to: 'h7' }, 0)).toBe(true);
+      expect(match.move('w', { from: 'f1', to: 'e1' }, 0)).toBe(true);
+      expect(match.move('b', { from: 'h7', to: 'g8' }, 0)).toBe(true);
+    }
+    expect(match.result).toEqual({ winner: null, reason: 'threefold' });
+    expect(match.move('w', { from: 'e1', to: 'f1' }, 0)).toBe(false);
+  });
 });
 
 describe('đồng hồ', () => {
@@ -56,7 +70,31 @@ describe('đồng hồ', () => {
     match.move('w', { from: 'e2', to: 'e3' }, 0);
     match.move('b', { from: 'e8', to: 'd7' }, 0);
     match.tick(10 * MINUTE);
-    expect(match.result).toEqual({ winner: null, reason: 'timeout' });
+    expect(match.result).toEqual({ winner: null, reason: 'insufficient' });
+  });
+  it('hết giờ khi các nhánh hợp lệ đều mất quân chiếu hết thì hoà', () => {
+    const match = new Match('g1', white, black, 0, '6r1/8/8/8/8/5kB1/7P/7K w - - 0 1');
+    expect(match.move('w', { from: 'g3', to: 'f2' }, 0)).toBe(true);
+    expect(match.move('b', { from: 'g8', to: 'g1' }, 0)).toBe(true);
+    expect(match.tick(10 * MINUTE)).toBe(true);
+    expect(match.result).toEqual({ winner: null, reason: 'insufficient' });
+    expect(match.snapshot(10 * MINUTE).clock.w).toBe(0);
+  });
+  it('thắng hết giờ bằng Mã nếu quân bên hết giờ có thể tạo thế tự nhốt', () => {
+    const match = new Match('g1', white, black, 0, '8/8/8/8/8/7n/P5KP/4k3 w - - 0 1');
+    expect(match.move('w', { from: 'g2', to: 'h1' }, 0)).toBe(true);
+    expect(match.move('b', { from: 'e1', to: 'f1' }, 0)).toBe(true);
+    expect(match.tick(10 * MINUTE)).toBe(true);
+    expect(match.result).toEqual({ winner: 'b', reason: 'timeout' });
+  });
+  it('xử hòa khi Đen hết giờ và hai Tượng đứng hai bên hàng Tốt khóa kín', () => {
+    const match = new Match('g1', white, black, 0, '1b5k/8/8/p1p1p1p1/P1P1P1P1/8/8/KB6 b - - 0 1');
+    expect(match.move('b', { from: 'b8', to: 'c7' }, 0)).toBe(true);
+    expect(match.move('w', { from: 'b1', to: 'a2' }, 0)).toBe(true);
+    expect(match.tick(10 * MINUTE - 1)).toBe(false);
+    expect(match.move('b', { from: 'h8', to: 'h7' }, 10 * MINUTE)).toBe(false);
+    expect(match.result).toEqual({ winner: null, reason: 'insufficient' });
+    expect(match.snapshot(10 * MINUTE).clock.b).toBe(0);
   });
   it('huỷ ván nếu không đi nước đầu trong 30 giây', () => {
     const match = fresh();

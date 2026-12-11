@@ -1,5 +1,6 @@
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { replay } from 'shared';
 import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
 import type { Engine } from '../bot/engine';
@@ -16,6 +17,7 @@ import { tokenColor } from '../ui/token';
 
 type Props = {
   moves: string[];
+  fen?: string;
   orientation: 'white' | 'black';
   createEngine?: () => Engine;
   loadBook?: () => Promise<Book>;
@@ -30,14 +32,18 @@ function Credit() {
 }
 
 /** Xem lại một ván đã chơi, kèm đánh giá. Không dùng cho ván online đang đấu. */
-export default function Review({ moves, orientation, createEngine, loadBook, onBack, backLabel }: Props) {
+export default function Review({ moves, fen, orientation, createEngine, loadBook, onBack, backLabel }: Props) {
   const { t } = useLocale();
   // null: màn tóm tắt; số: đang xem nước thứ `step`.
   const [step, setStep] = useState<number | null>(null);
   // Số nước của đường tốt hơn đã hiện; null: không phát.
   const [played, setPlayed] = useState<number | null>(null);
   const moveList = useRef<HTMLOListElement>(null);
-  const { evals, reviewed, opening, progress, failed, retry } = useAnalysis(moves, true, { createEngine, loadBook, order: 'fromStart' });
+  const start = useMemo(() => replay([], fen), [fen]);
+  const startColor = start.turn();
+  const startTurn = start.moveNumber();
+  const turnOffset = startColor === 'b' ? 1 : 0;
+  const { evals, reviewed, opening, progress, failed, retry } = useAnalysis(moves, true, { createEngine, loadBook, order: 'fromStart', fen });
   const go = (next: number) => {
     setPlayed(null);
     setStep(Math.min(moves.length, Math.max(0, next)));
@@ -47,7 +53,7 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
   const line = current?.betterLine ?? [];
   const playing = played !== null;
   const shown = step === null ? [] : playing ? [...moves.slice(0, step - 1), ...line.slice(0, played)] : moves.slice(0, step);
-  useMoveSfx(shown, { pieceOnly: true, enabled: step !== null });
+  useMoveSfx(shown, { fen, pieceOnly: true, enabled: step !== null });
   useEffect(() => {
     if (played === null || played >= line.length) return;
     const timer = setTimeout(() => setPlayed(played + 1), STEP_MS);
@@ -105,15 +111,16 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
       <section className="wcr-review">
         {toolbar}
         {failed && <EngineError onRetry={retry} />}
-        <ReviewSummary evals={evals} reviewed={reviewed} opening={opening} progress={progress} failed={failed} onOpen={go} />
+        <ReviewSummary evals={evals} reviewed={reviewed} opening={opening} progress={progress} failed={failed} startColor={startColor} onOpen={go} />
         <Credit />
       </section>
     );
   }
 
-  const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : t('start');
+  const lastPly = turnOffset + step - 1;
+  const last = step > 0 ? `${startTurn + Math.floor(lastPly / 2)}${lastPly % 2 ? '…' : '.'} ${moves[step - 1]}` : t('start');
   const arrow = !playing && current?.better && current.betterLan ? current.betterLan : null;
-  const turns = Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => moves.slice(i * 2, i * 2 + 2));
+  const turns = Array.from({ length: moves.length ? Math.ceil((moves.length + turnOffset) / 2) : 0 }, (_, row) => row * 2 - turnOffset);
 
   return (
     <section className="wcr-review">
@@ -124,6 +131,7 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
           <EvalBar evals={evals} step={step} orientation={orientation} variation={playing} failed={failed} />
           <GameBoard
             moves={shown}
+            fen={fen}
             orientation={orientation}
             enabled={false}
             showCheckmate
@@ -161,11 +169,12 @@ export default function Review({ moves, orientation, createEngine, loadBook, onB
             shortLabel: t('movesTab'),
             content: (
               <ol ref={moveList} className="move-list" aria-label={t('moveList')}>
-                {turns.map((turn, turnIndex) => (
-                  <li key={turnIndex}>
-                    <span aria-hidden="true">{turnIndex + 1}.</span>
-                    {turn.map((san, parity) => {
-                      const i = turnIndex * 2 + parity;
+                {turns.map((whiteIndex, turnIndex) => (
+                  <li key={whiteIndex}>
+                    <span aria-hidden="true">{startTurn + turnIndex}.</span>
+                    {[whiteIndex, whiteIndex + 1].map((i) => {
+                      const san = moves[i];
+                      if (!san) return <span key={i} aria-hidden="true" />;
                       const kind = reviewed[i]?.kind;
                       return (
                         <button key={i} aria-label={kind ? `${san}, ${t(KINDS[kind].label)}` : san}

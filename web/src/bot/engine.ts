@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import type { MessageKey } from '../i18n/messages/vi';
 import type { Promotion } from 'shared';
 
@@ -27,7 +28,7 @@ export type LevelSettings = {
   multipv: number;
   /** Độ mất điểm centipawn tối đa chấp nhận khi chọn nước phụ ở Elo thấp. */
   maxCpLoss: number;
-  /** Trọng số xác suất chọn PV1, PV2, PV3, PV4. */
+  /** Trọng số xác suất theo thứ hạng MultiPV. */
   pvWeights: readonly number[];
   /** Số nửa nước tối đa sử dụng sách khai cuộc (mặc định 6 cho Elo >= 1000). */
   bookPlies?: number;
@@ -36,6 +37,10 @@ export type LevelSettings = {
 };
 
 export const GUEST_ELO_LIMIT = 1400;
+export const STOCKFISH_MIN_ELO = 1320;
+export const STOCKFISH_MAX_ELO = 3190;
+
+const equalWeights = (choices: number): readonly number[] => Array.from({ length: choices }, () => 1 / choices);
 
 export const LEVELS: Record<Level, LevelSettings> = {
   elo400: {
@@ -45,9 +50,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 0,
     limitStrength: false,
     go: 'go depth 1',
-    multipv: 4,
-    maxCpLoss: 350,
-    pvWeights: [0.30, 0.30, 0.25, 0.15],
+    multipv: 18,
+    maxCpLoss: 650,
+    pvWeights: equalWeights(18),
   },
   elo600: {
     label: "botLevel.elo600.label",
@@ -56,9 +61,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 1,
     limitStrength: false,
     go: 'go depth 2',
-    multipv: 4,
-    maxCpLoss: 240,
-    pvWeights: [0.42, 0.28, 0.20, 0.10],
+    multipv: 15,
+    maxCpLoss: 500,
+    pvWeights: equalWeights(15),
   },
   elo800: {
     label: "botLevel.elo800.label",
@@ -67,9 +72,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 3,
     limitStrength: false,
     go: 'go depth 3',
-    multipv: 3,
-    maxCpLoss: 170,
-    pvWeights: [0.55, 0.30, 0.15],
+    multipv: 12,
+    maxCpLoss: 420,
+    pvWeights: equalWeights(12),
   },
   elo1000: {
     label: "botLevel.elo1000.label",
@@ -78,31 +83,33 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 5,
     limitStrength: false,
     go: 'go depth 4',
-    multipv: 3,
-    maxCpLoss: 110,
-    pvWeights: [0.68, 0.22, 0.10],
+    multipv: 9,
+    maxCpLoss: 350,
+    pvWeights: equalWeights(9),
   },
   elo1200: {
     label: "botLevel.elo1200.label",
     elo: 1200,
     tagline: "botLevel.elo1200.tagline",
     skill: 8,
-    limitStrength: false,
-    go: 'go depth 6',
-    multipv: 2,
-    maxCpLoss: 65,
-    pvWeights: [0.82, 0.18],
+    limitStrength: true,
+    uciElo: STOCKFISH_MIN_ELO,
+    go: 'go movetime 250',
+    multipv: 1,
+    maxCpLoss: 0,
+    pvWeights: [1],
   },
   elo1400: {
     label: 'botLevel.elo1400.label',
     elo: GUEST_ELO_LIMIT,
     tagline: 'botLevel.elo1400.tagline',
     skill: 10,
-    limitStrength: false,
-    go: 'go depth 7',
-    multipv: 2,
-    maxCpLoss: 35,
-    pvWeights: [0.9, 0.1],
+    limitStrength: true,
+    uciElo: 1400,
+    go: 'go movetime 300',
+    multipv: 1,
+    maxCpLoss: 0,
+    pvWeights: [1],
   },
   elo1500: {
     label: "botLevel.elo1500.label",
@@ -133,11 +140,14 @@ export const LEVELS: Record<Level, LevelSettings> = {
     elo: 2200,
     tagline: "botLevel.elo2200.tagline",
     skill: 20,
-    limitStrength: false,
-    go: 'go movetime 1000',
+    limitStrength: true,
+    uciElo: 2200,
+    go: 'go movetime 800',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
+    thinkMs: 340,
+    bookPlies: 8,
   },
   elo2500: {
     label: "botLevel.elo2500.label",
@@ -206,10 +216,18 @@ export type EngineMove = { from: string; to: string; promotion?: Promotion };
 
 /** Điểm theo phía đang đến lượt: cp = 1/100 tốt, mate = số nước đến chiếu hết. */
 export type Score = { cp: number } | { mate: number };
+export type Wdl = readonly [win: number, draw: number, loss: number];
 /** Một đường đi máy tính ra: điểm theo phía đến lượt và các nước UCI. */
-export type Line = { score: Score; moves: string[] };
+export type Line = { score: Score; moves: string[]; wdl?: Wdl };
 /** `score`/`best` lấy từ đường 1; `lines` theo thứ tự multipv. */
-export type Analysis = { score: Score; best: string | null; lines: Line[] };
+export type Analysis = { score: Score; best: string | null; lines: Line[]; depth?: number; wdl?: Wdl };
+
+export type AnalyseOptions = {
+  onProgress?: (partial: Analysis) => void;
+  signal?: AbortSignal;
+  nodes?: number;
+  movetime?: number;
+};
 
 export type UciWorker = {
   onmessage: ((event: { data: unknown }) => void) | null;
@@ -226,7 +244,10 @@ export type Engine = {
     random?: () => number,
     goOverride?: string,
   ): Promise<EngineMove>;
-  analyse(uciMoves: readonly string[], depth: number, multipv?: number, fen?: string): Promise<Analysis>;
+  analyse(
+    uciMoves: readonly string[], depth: number, multipv?: number, fen?: string, options?: AnalyseOptions,
+  ): Promise<Analysis>;
+  newGame?(): Promise<void>;
   stop(): void;
   close(): void;
 };
@@ -259,99 +280,220 @@ function pickWeightedMove(
   return valid[0].move;
 }
 
-/** Nói chuyện với Stockfish bằng giao thức UCI. */
-export function createEngine(worker: UciWorker): Engine {
-  let onLine: (line: string) => void = () => {};
-  let fail: (error: Error) => void;
-  const broken = new Promise<never>((_, reject) => (fail = reject));
-  broken.catch(() => {});
+function parseInfo(message: string) {
+  if (!message.startsWith('info ') || / (?:lower|upper)bound\b/.test(message)) return null;
+  const scoreFields = / score (cp|mate) (-?\d+)/.exec(message);
+  if (!scoreFields) return null;
+  const value = Number(scoreFields[2]);
+  const score: Score = scoreFields[1] === 'cp' ? { cp: value } : { mate: value };
+  const probabilities = / wdl (\d+) (\d+) (\d+)/.exec(message);
+  const pv = / pv (.+)$/.exec(message);
+  const line: Line = { score, moves: pv?.[1].trim().split(/\s+/) ?? [] };
+  if (probabilities) line.wdl = [Number(probabilities[1]), Number(probabilities[2]), Number(probabilities[3])];
+  const index = Number(/ multipv (\d+)/.exec(message)?.[1] ?? 1) - 1;
+  const depth = Number(/ depth (\d+)/.exec(message)?.[1] ?? 0);
+  return { index, depth, line };
+}
 
-  const waitFor = (prefix: string, each?: (line: string) => void) =>
-    Promise.race([
-      broken,
-      new Promise<string>((done) => {
-        onLine = (line) => {
-          each?.(line);
-          if (line.startsWith(prefix)) done(line);
-        };
-      }),
-    ]);
+function lineCount(uciMoves: readonly string[], fen: string | undefined, multipv: number): number {
+  if (multipv === 1) return 1;
+  const chess = new Chess(fen);
+  for (const move of uciMoves) chess.move(move);
+  return Math.min(multipv, chess.moves().length);
+}
 
-  const position = (uciMoves: readonly string[], fen?: string) => {
-    const base = fen ? `position fen ${fen}` : 'position startpos';
-    return `${base}${uciMoves.length ? ` moves ${uciMoves.join(' ')}` : ''}`;
+/** Keep complete same-depth snapshots when a node or time limit interrupts the next depth. */
+function collectAnalysis(expected: number, onProgress?: (partial: Analysis) => void) {
+  const byDepth = new Map<number, Line[]>();
+  let complete: Analysis | undefined;
+  let partial: Analysis | undefined;
+  let top: ReturnType<typeof parseInfo> = null;
+
+  return {
+    read(message: string) {
+      const parsed = parseInfo(message);
+      if (!parsed) return;
+      const { index, depth, line } = parsed;
+      if (index === 0 && (!top || depth >= top.depth)) top = parsed;
+      if (!line.moves.length) return;
+
+      const atDepth = byDepth.get(depth) ?? [];
+      byDepth.set(depth, atDepth);
+      atDepth[index] = line;
+      const first = atDepth[0];
+      if (!first) return;
+      const lines: Line[] = [];
+      for (const pv of atDepth) {
+        if (!pv) break;
+        lines.push(pv);
+      }
+      const result: Analysis = { best: first.moves[0], score: first.score, lines, depth };
+      if (first.wdl) result.wdl = first.wdl;
+      if (depth >= (partial?.depth ?? -1)) partial = result;
+      if (lines.length >= expected && depth >= (complete?.depth ?? -1)) {
+        const previousDepth = complete?.depth ?? -1;
+        complete = result;
+        if (depth >= 6 && depth > previousDepth) onProgress?.(result);
+      }
+    },
+    result(best: string | null): Analysis {
+      const snapshot = complete ?? partial;
+      if (snapshot) return snapshot;
+      return top
+        ? { best, lines: [], score: top.line.score, depth: top.depth, ...(top.line.wdl && { wdl: top.line.wdl }) }
+        : { best, lines: [], score: { cp: 0 } };
+    },
   };
+}
 
-  worker.onmessage = (event) => onLine(String(event.data));
+function position(uciMoves: readonly string[], fen?: string): string {
+  const base = fen ? `position fen ${fen}` : 'position startpos';
+  return uciMoves.length ? `${base} moves ${uciMoves.join(' ')}` : base;
+}
+
+const positiveInteger = (value: number | undefined) => value !== undefined && Number.isSafeInteger(value) && value > 0;
+
+/** Serializes searches and drains their bestmove before reusing the UCI worker. */
+export function createEngine(worker: UciWorker): Engine {
+  let pending: { read(line: string): void; reject(error: Error): void } | undefined;
+  let failure: Error | undefined;
+  let stopSearch: (() => void) | undefined;
+
+  const fail = (error: Error) => {
+    failure ??= error;
+    pending?.reject(error);
+  };
+  worker.onmessage = ({ data }) => {
+    for (const line of String(data).split(/\r?\n/)) pending?.read(line);
+  };
   worker.onerror = () => fail(new Error('Could not load the Stockfish worker'));
-  let queue: Promise<unknown> = waitFor('uciok');
-  worker.postMessage('uci');
+
+  function request(command: string, reply: string, onLine?: (line: string) => void): Promise<string> {
+    if (failure) return Promise.reject(failure);
+    return new Promise((resolve, reject) => {
+      // Search duration is controlled by UCI; only handshake commands have a response deadline.
+      const deadline = reply === 'bestmove'
+        ? undefined
+        : setTimeout(() => fail(new Error(`Stockfish did not reply with ${reply}`)), 30_000);
+      const clear = () => {
+        clearTimeout(deadline);
+        pending = undefined;
+      };
+      pending = {
+        read(line) {
+          if (line === reply || line.startsWith(reply + ' ')) {
+            clear();
+            resolve(line);
+          } else {
+            onLine?.(line);
+          }
+        },
+        reject(error) {
+          clear();
+          reject(error);
+        },
+      };
+      try {
+        worker.postMessage(command);
+      } catch (error) {
+        fail(error instanceof Error ? error : new Error(String(error)));
+      }
+    });
+  }
+
+  const ready = () => request('isready', 'readyok');
+  async function reset() {
+    worker.postMessage('ucinewgame');
+    await ready();
+  }
+
+  let supportsWdl = false;
+  const initialized = request('uci', 'uciok', (line) => {
+    if (line.startsWith('option name UCI_ShowWDL ')) supportsWdl = true;
+  }).then(async () => {
+    if (supportsWdl) worker.postMessage('setoption name UCI_ShowWDL value true');
+    await reset();
+  });
+  let queue: Promise<unknown> = initialized.catch(fail);
+
+  function enqueue<T>(run: () => Promise<T>): Promise<T> {
+    const result = queue.then(() => {
+      if (failure) throw failure;
+      return run();
+    });
+    queue = result.catch(() => {});
+    return result;
+  }
+
+  async function search(
+    go: string, board: string, onLine: (line: string) => void, signal?: AbortSignal,
+  ): Promise<string | null> {
+    signal?.throwIfAborted();
+    worker.postMessage(board);
+    let stopped = false;
+    const stop = () => {
+      if (!stopped) {
+        stopped = true;
+        worker.postMessage('stop');
+      }
+    };
+    stopSearch = stop;
+    signal?.addEventListener('abort', stop);
+    // Stop requests still wait for Stockfish's old bestmove before starting another search.
+    try {
+      const reply = await request(go, 'bestmove', (line) => {
+        if (!signal?.aborted) onLine(line);
+      });
+      signal?.throwIfAborted();
+      const move = reply.trim().split(/\s+/)[1];
+      return /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move) ? move : null;
+    } finally {
+      signal?.removeEventListener('abort', stop);
+      stopSearch = undefined;
+    }
+  }
 
   return {
     bestMove(uciMoves, level, fen, random = Math.random, goOverride) {
-      const answer = queue.then(async () => {
-        const found: Line[] = [];
-        const reply = waitFor('bestmove', (line) => {
-          if (/ (lower|upper)bound/.test(line)) return;
-          const parsed = /score (cp|mate) (-?\d+)/.exec(line);
-          const pv = / pv (.+)$/.exec(line);
-          if (!parsed || !pv) return;
-          const index = Number(/ multipv (\d+)/.exec(line)?.[1] ?? 1) - 1;
-          const score: Score = parsed[1] === 'cp' ? { cp: Number(parsed[2]) } : { mate: Number(parsed[2]) };
-          found[index] = { score, moves: pv[1].trim().split(/\s+/) };
-        });
-
+      return enqueue(async () => {
         worker.postMessage(`setoption name UCI_LimitStrength value ${level.limitStrength}`);
         if (level.limitStrength) {
-          worker.postMessage(`setoption name UCI_Elo value ${Math.min(level.uciElo ?? level.elo, 2850)}`);
+          const elo = Math.round(level.uciElo ?? level.elo);
+          const bounded = Math.max(STOCKFISH_MIN_ELO, Math.min(STOCKFISH_MAX_ELO, elo));
+          worker.postMessage(`setoption name UCI_Elo value ${bounded}`);
         }
         worker.postMessage(`setoption name Skill Level value ${level.skill}`);
         worker.postMessage(`setoption name MultiPV value ${level.multipv}`);
-        worker.postMessage(position(uciMoves, fen));
-        worker.postMessage(goOverride ?? level.go);
-
-        const rawBest = (await reply).split(' ')[1];
-        const move = pickWeightedMove(found.filter(Boolean), rawBest, level, random);
-        return {
-          from: move.slice(0, 2),
-          to: move.slice(2, 4),
-          promotion: (move[4] as Promotion | undefined) || undefined,
-        };
+        await ready();
+        const report = collectAnalysis(lineCount(uciMoves, fen, level.multipv));
+        const best = await search(goOverride ?? level.go, position(uciMoves, fen), report.read);
+        if (!best) throw new Error('Stockfish did not return a legal move');
+        const move = pickWeightedMove(report.result(best).lines, best, level, random);
+        return { from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] as Promotion | undefined };
       });
-      queue = answer;
-      return answer;
     },
-
-    analyse(uciMoves, depth, multipv = 1, fen) {
-      const answer = queue.then(async (): Promise<Analysis> => {
-        const found: Line[] = [];
-        let top: Score = { cp: 0 };
-        const reply = waitFor('bestmove', (line) => {
-          if (/ (lower|upper)bound/.test(line)) return;
-          const parsed = /score (cp|mate) (-?\d+)/.exec(line);
-          if (!parsed) return;
-          const index = Number(/ multipv (\d+)/.exec(line)?.[1] ?? 1) - 1;
-          const score: Score = parsed[1] === 'cp' ? { cp: Number(parsed[2]) } : { mate: Number(parsed[2]) };
-          if (index === 0) top = score;
-          const pv = / pv (.+)$/.exec(line);
-          if (pv) found[index] = { score, moves: pv[1].trim().split(/\s+/) };
-        });
-
+    analyse(uciMoves, depth, multipv = 1, fen, options) {
+      return enqueue(async () => {
+        const { signal, nodes, movetime, onProgress } = options ?? {};
+        signal?.throwIfAborted();
+        const report = collectAnalysis(lineCount(uciMoves, fen, multipv), onProgress);
         worker.postMessage('setoption name UCI_LimitStrength value false');
         worker.postMessage('setoption name Skill Level value 20');
         worker.postMessage(`setoption name MultiPV value ${multipv}`);
-        worker.postMessage(position(uciMoves, fen));
-        worker.postMessage(`go depth ${depth}`);
-
-        const best = (await reply).split(' ')[1];
-        return { score: top, best: best === '(none)' ? null : best, lines: found.filter(Boolean) };
+        await ready();
+        const go = positiveInteger(nodes) ? `go nodes ${nodes}`
+          : positiveInteger(movetime) ? `go movetime ${movetime}`
+            : `go depth ${depth}`;
+        const best = await search(go, position(uciMoves, fen), report.read, signal);
+        return report.result(best);
       });
-      queue = answer;
-      return answer;
     },
-
-    stop: () => worker.postMessage('stop'),
-    close: () => worker.terminate(),
+    newGame: () => enqueue(reset),
+    stop: () => stopSearch?.(),
+    close() {
+      fail(new Error('Stockfish worker closed'));
+      worker.terminate();
+    },
   };
 }
 

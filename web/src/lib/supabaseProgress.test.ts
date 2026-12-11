@@ -93,6 +93,35 @@ describe('supabaseProgress', () => {
     expect(merged.puzzleRating).toBe(1180);
     expect(merged.puzzleStreak).toBe(5);
     expect(buildLocalSnapshot(store).puzzleRating).toBe(1180);
+    expect(syncClient.upsertProgress).not.toHaveBeenCalled();
+  });
+
+  it('giữ tiến độ tạo trong lúc đang chờ fetch', async () => {
+    const store = makeStore();
+    const syncClient: SyncClient = {
+      fetchProgress: vi.fn(async () => {
+        saveCourseProgress(store, { completedIds: ['lesson-just-completed'] });
+        return null;
+      }),
+      upsertProgress: vi.fn(async () => {}),
+    };
+    const merged = await syncLearningProgressOnLogin('user-race', { syncClient, store });
+    expect(merged.completedLessonIds).toEqual(['lesson-just-completed']);
+  });
+
+  it('bỏ lần đồng bộ của tài khoản đã đăng xuất trong lúc chờ cloud', async () => {
+    const store = makeStore();
+    const session = new AbortController();
+    const syncClient: SyncClient = {
+      fetchProgress: vi.fn(async () => {
+        session.abort();
+        return { ...buildLocalSnapshot(store), completedLessonIds: ['other-session'] };
+      }),
+      upsertProgress: vi.fn(async () => {}),
+    };
+    await syncLearningProgressOnLogin('old-user', { syncClient, store, signal: session.signal });
+    expect(loadCourseProgress(store).completedIds).toEqual([]);
+    expect(syncClient.upsertProgress).not.toHaveBeenCalled();
   });
 
   it('createDebouncedSync gom thao tác liên tiếp và báo trạng thái saving -> saved / error', async () => {

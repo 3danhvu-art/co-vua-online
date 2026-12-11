@@ -42,6 +42,15 @@ describe('createGameRecorder', () => {
     }));
   });
 
+  it('giữ CP loss bằng 0 khi engine đã chấm', async () => {
+    const record = vi.fn<RecordGame>(async () => row);
+    await createGameRecorder(record, noWait)({
+      ...game({ winner: 'w', reason: 'checkmate' }),
+      engineReview: { status: 'reviewed', positions: 12, topMoveMatchRate: 1, avgCpLoss: 0, suspicious: true },
+    });
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ p_engine_avg_cp_loss: 0 }));
+  });
+
   it('không lưu ván bị huỷ', async () => {
     const record = vi.fn<RecordGame>(async () => row);
     expect(await createGameRecorder(record, noWait)(game({ winner: null, reason: 'aborted' }))).toBeNull();

@@ -34,15 +34,25 @@
 
 .wca-pv-item {
   display: grid;
-  grid-template-columns: auto minmax(2.8em, auto) minmax(0, 1fr);
+  grid-template-columns: 8px auto minmax(2.8em, auto) minmax(0, 1fr);
   align-items: center;
   gap: 8px;
+  width: 100%;
+  min-height: 40px;
   padding: 8px;
   border-radius: var(--radius);
   border: 1px solid var(--edge);
   background: var(--panel-2);
+  color: var(--text);
+  font-family: inherit;
   font-size: 0.84rem;
+  text-align: start;
 }
+
+button.wca-pv-item { cursor: pointer; }
+.wca-pv-item[data-active] { border-color: var(--accent); background: var(--page-2); }
+.wca-pv-dot { width: 8px; aspect-ratio: 1; border-radius: 50%; }
+.wca-depth { font-variant-numeric: tabular-nums; }
 
 .wca-pv-score {
   text-align: center;
