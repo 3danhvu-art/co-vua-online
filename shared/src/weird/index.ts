@@ -2,7 +2,7 @@ export { ABILITY_CODES, ABILITY_INFO, KING_CATEGORIES } from './catalog';
 export type { AbilityCategory } from './catalog';
 export type { AbilityCode, Piece as WeirdPiece, PieceType, WeirdState } from './board';
 export { live, nameOf, parseSquare, reveal, spend } from './board';
-export type { Loadout, MoveInput, Played, Target } from './game';
+export type { Loadout, MoveInput, Played, Target, WeirdStatus } from './game';
 export {
   legalMoves as weirdLegalMoves,
   newWeirdGame,
@@ -24,4 +24,6 @@ export { weirdView } from './view';
 export type { Env, SkillCode, Tile, Weather, WeatherKind } from './weather/types';
 export { SKILLS_OF } from './weather/types';
 export { initWeather } from './weather';
+export { advanceWeather } from './weather/advance';
+export { SKILL_INFO } from './weather/skills';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';

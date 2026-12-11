@@ -3,6 +3,7 @@ import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, pa
 import { weirdView } from './view';
 import { initWeather } from './weather';
 import { envOf } from './weather/env';
+import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
 import { ABILITY_KINDS, applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
@@ -77,7 +78,11 @@ function insufficient({ board }: WeirdState): boolean {
   return pieces.every((p) => p.type === 'b') && new Set(pieces.map((p) => shade(p.square))).size === 1;
 }
 
-export function weirdStatus(state: WeirdState): Status {
+export type WeirdStatus = Status | { over: true; winner: Color; reason: 'burned' | 'fell' };
+
+export function weirdStatus(state: WeirdState): WeirdStatus {
+  const lost = state.weather?.lost;
+  if (lost) return { over: true, winner: other(lost.color), reason: lost.reason };
   const check = weirdInCheck(state);
   if (legalMoves(state).length === 0) {
     return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
@@ -163,9 +168,9 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
   return base + mark + (blocked ? ' (bị chặn)' : '') + (tag ? ` [${ABILITY_INFO[tag].name}]` : '');
 }
 
-/** Đang trong nước thêm của Xe (sau Force Castle): người đi được bỏ qua bằng pass. */
+/** Được bỏ lượt: nước thêm của Xe (sau Force Castle), hoặc bị thời tiết khống chế hết (nước duy nhất là pass). */
 export const weirdCanPass = (state: WeirdState): boolean =>
-  state.extra !== null && legalMoves(state).some((m) => m.kind === 'pass');
+  !weirdStatus(state).over && legalMoves(state).some((m) => m.kind === 'pass');
 
 export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
 
@@ -185,12 +190,18 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
   );
   if (!move) return 'forbidden';
   const applied = applyMove(state, move);
-  const next = withSeen(applied.state, state.seen);
+  // Lượt vừa đổi bên: chạy nhịp thời tiết (nước thêm của Xe chưa phải nước).
+  const ticked = applied.state.extra === null && applied.state.weather ? advanceWeather(applied.state) : { state: applied.state, events: [] };
+  const events = [...applied.events, ...ticked.events];
+  const next = withSeen(ticked.state, state.seen);
   // Bên đến lượt bị chiếu hết theo luật thật: xét Struggle Round trước khi xử thua (nước thêm luôn có pass).
-  const crowned = next.extra === null && weirdInCheck(next) && legalMoves(next).length === 0 ? crown(next) : null;
-  const text = notation(state, move, applied.events, next, crowned !== null);
-  if (!crowned) return { state: next, events: applied.events, notation: text };
-  return { state: withSeen(crowned.state, next.seen), events: [...applied.events, ...crowned.events], notation: text };
+  const crowned =
+    next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 ? crown(next) : null;
+  const text = notation(state, move, events, next, crowned !== null);
+  if (!crowned) return { state: next, events, notation: text };
+  // Struggle Round cũng là một nước.
+  const after = crowned.state.weather ? advanceWeather(crowned.state) : { state: crowned.state, events: [] };
+  return { state: withSeen(after.state, next.seen), events: [...events, ...crowned.events, ...after.events], notation: text };
 }
 
 /** Dựng lại ván từ bộ trang bị và danh sách nước đi; ném lỗi nếu có nước sai. */

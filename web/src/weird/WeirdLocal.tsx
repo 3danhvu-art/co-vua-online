@@ -5,6 +5,7 @@ import {
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
+import type { Status } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, type PieceCode, pieceSrc } from '../ui/game-data';
@@ -205,7 +206,8 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
   return (
     <>
       <WeirdTable
-        status={chessStatus(status, t)}
+        // Thua vì thời tiết: tạm hiện như chiếu hết cho tới khi giao diện thời tiết có chữ riêng.
+        status={chessStatus(status.over && (status.reason === 'burned' || status.reason === 'fell') ? { over: true, winner: status.winner, reason: 'checkmate' } : (status as Status), t)}
         over={status.over}
         check={!status.over && status.check}
         turn={state.turn}

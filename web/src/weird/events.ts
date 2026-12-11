@@ -22,7 +22,7 @@ export const sideOf = (id: string): Color => (id[1] <= '2' ? 'w' : 'b');
 /** Dòng nhật ký, ghi theo phe của quân gây ra hiệu ứng (Shield: phe người giữ Shield); null nếu là nước đi thường. */
 export function describe(event: WeirdEvent, t: Translate = vietnamese): Omit<LogEvent, 'turn'> | null {
   const line = describeText(event, t);
-  if (!line) return null;
+  if (!line || !('piece' in event)) return null;
   return { side: sideOf(event.piece), ...line };
 }
 
@@ -76,5 +76,7 @@ function describeText(event: WeirdEvent, t: Translate): { text: string; kind: Lo
       return { text: t('events.struggle0Crowned', name(event.piece)), kind: 'ability' };
     case 'pass':
       return { text: t('events.0SkipsExtraMove', name(event.piece)), kind: 'ability' };
+    default:
+      return null; // sự kiện thời tiết: nhật ký thêm ở task giao diện
   }
 }

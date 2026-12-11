@@ -18,7 +18,7 @@ import {
   type WeirdState,
 } from './board';
 import { between, distance, envOf, limitOf } from './weather/env';
-import { type Env, NO_ENV } from './weather/types';
+import { type Env, NO_ENV, type SkillCode, type WeatherKind } from './weather/types';
 
 export type MoveKind =
   | 'normal'
@@ -48,7 +48,13 @@ export type WeirdEvent =
   | { type: 'boost'; piece: string; affected: string[] }
   | { type: 'push'; piece: string; target: string; from: string; to: string }
   | { type: 'crown'; piece: string; square: string }
-  | { type: 'pass'; piece: string };
+  | { type: 'pass'; piece: string }
+  | { type: 'wave'; phase: 'start' | 'end'; kind: WeatherKind }
+  | { type: 'skill'; skill: SkillCode; squares: string[] }
+  | { type: 'burn'; piece: string; stacks: number }
+  | { type: 'burned'; piece: string; square: string }
+  | { type: 'fell'; piece: string; square: string }
+  | { type: 'stunned'; piece: string; turns: number };
 
 /** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
 const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
@@ -320,6 +326,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
  */
 export function applyMove(state: WeirdState, move: WeirdMove, effects = true): Applied {
   if (state.extra !== null) return applyExtra(state, move);
+  if (move.kind === 'pass') return applyPass(state);
   const board = [...state.board];
   const { turn } = state;
   const env = envOf(state);
@@ -410,6 +417,21 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     }
   }
 
+  // Chuyển cháy bỏng: sau mọi hiệu ứng, chỉ khi quân ăn còn trên bàn.
+  let weather = state.weather;
+  if (capturing && target!.burn >= 1 && weather && board[move.to]?.id === piece.id) {
+    const burnt = board[move.to]!;
+    const stacks = burnt.burn + Math.max(target!.burn - 2, 1);
+    events.push({ type: 'burn', piece: burnt.id, stacks });
+    if (stacks >= 5) {
+      board[move.to] = null;
+      events.push({ type: 'burned', piece: burnt.id, square: nameOf(move.to) });
+      weather = { ...weather, burned: weather.burned + 1, lost: burnt.type === 'k' && !weather.lost ? { color: turn, reason: 'burned' } : weather.lost };
+    } else {
+      board[move.to] = { ...burnt, burn: stacks };
+    }
+  }
+
   const reset = piece.type === 'p' || removed.length > 0;
   return {
     state: {
@@ -420,10 +442,31 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
       halfmove: reset ? 0 : state.halfmove + 1,
       fullmove: state.fullmove + (turn === 'b' && extra === null ? 1 : 0),
       extra,
-      weather: state.weather,
+      weather,
     },
     events,
     removed,
+  };
+}
+
+/** Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt. */
+function applyPass(state: WeirdState): Applied {
+  const board = [...state.board];
+  const king = board.find((p) => p?.color === state.turn && p.type === 'k');
+  upkeep(board, state.turn, null);
+  return {
+    state: {
+      board,
+      turn: other(state.turn),
+      castling: state.castling,
+      ep: null,
+      halfmove: state.halfmove + 1,
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+      weather: state.weather,
+    },
+    events: [{ type: 'pass', piece: king?.id ?? '' }],
+    removed: [],
   };
 }
 
@@ -484,5 +527,10 @@ export function legalMoves(state: WeirdState): WeirdMove[] {
   if (state.extra !== null) return extraMoves(state);
   const env = envOf(state);
   const safe = (move: WeirdMove, effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn, env);
-  return pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
+  const moves = pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
+  if (moves.length || !state.weather || inCheck(state.board, state.turn, env)) return moves;
+  // Bị thời tiết khống chế hết mà không bị chiếu: bỏ lượt.
+  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || env.walls.has(i)));
+  const king = state.board.findIndex((p) => p?.color === state.turn && p.type === 'k');
+  return held && king >= 0 ? [{ from: king, to: king, kind: 'pass' }] : moves;
 }
