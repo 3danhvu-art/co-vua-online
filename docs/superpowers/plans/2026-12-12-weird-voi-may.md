@@ -15,7 +15,7 @@
 - Worker chỉ nhận `WeirdHintSnapshot` (từ `weirdHintSnapshot(state)` khi tới lượt máy); không bao giờ gửi `WeirdState` thật, `seen`, `rng`, `pending`.
 - Tìm kiếm dùng `advanceWeird(state, move, true)` (mô phỏng thời tiết không bốc mới); luật thật dùng `playWeird`.
 - Giữ nguyên hành vi `analyseWeird` cho gợi ý/phân tích (MAX_DEPTH 4, MAX_NODES 4096) — bot dùng hàm mới, không nới trần của hàm cũ.
-- Mức: Dễ 300 ms, độ sâu ≤ 2; Vừa 1000 ms, độ sâu ≤ 4; Khó 2500 ms, không giới hạn độ sâu.
+- Mức: Dễ 300 ms, độ sâu ≤ 1; Vừa 1000 ms, độ sâu ≤ 2; Khó 2500 ms, không giới hạn độ sâu (hiệu chỉnh sau đo ~3–4k nút/s ở vòng soát cuối; ban đầu 2/4).
 - Ngẫu nhiên: Dễ chọn trong ứng viên kém nước tốt nhất ≤ 150 điểm, và 25% lần chọn một ứng viên kém 150–400 điểm (nếu có); Vừa ≤ 40 điểm; Khó luôn nước tốt nhất. Không bao giờ chọn ứng viên có điểm thua ngay (≤ −MATE/2), kể cả tự thiêu/rơi hố theo hiệu ứng công khai, khi còn ứng viên khác.
 - Không tính điểm, không Wpoint, không gửi gì lên server.
 - Chữ giao diện có ở 5 ngôn ngữ (vi, en-US, de, zh-CN, zh-TW); en-GB dùng en-US như hiện tại.
