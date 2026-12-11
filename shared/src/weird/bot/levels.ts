@@ -6,8 +6,8 @@ import { searchWeirdBot, type Candidate } from './search';
 export type BotLevel = 'easy' | 'medium' | 'hard';
 
 export const LEVELS: Record<BotLevel, { ms: number; maxDepth?: number; window: number }> = {
-  easy: { ms: 300, maxDepth: 2, window: 150 },
-  medium: { ms: 1000, maxDepth: 4, window: 40 },
+  easy: { ms: 300, maxDepth: 1, window: 150 },
+  medium: { ms: 1000, maxDepth: 2, window: 40 },
   hard: { ms: 2500, window: 0 },
 };
 
@@ -51,6 +51,8 @@ export function chooseBotMove(
     deadline: now() + ms,
     now,
     evaluate: evaluateWeirdBot,
+    // Khó chỉ theo giờ: phần vòng dở đã tìm xong vẫn có ích.
+    keepPartial: level === 'hard',
   });
   return pickCandidate(candidates, level, random);
 }

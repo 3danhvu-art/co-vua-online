@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Color } from '../../rules';
-import { nameOf, type WeirdState } from '../board';
+import { nameOf, parseSquare, type WeirdState } from '../board';
 import { evaluateWeirdBaseline, MATE, type WeirdEvaluator } from '../engine';
 import { advanceWeird, legalMoves, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
 import type { WeirdMove } from '../moves';
@@ -92,6 +92,49 @@ describe('searchWeirdBot', () => {
     expect(result.candidates).toHaveLength(roots);
     expect(result.candidates[0].move).toEqual({ from: 'c3', to: 'd5', via: 'normal' });
     expect(result.candidates[0].score).toBe(evaluateWeirdBaseline(child(state, result.candidates[0].move), 'w'));
+  });
+
+  it('search: keepPartial giữ nước gốc đã tìm xong của vòng dở', () => {
+    // Thế yên (không có nước ăn, không chiếu): lá vòng 1 là thế Đen đi, lá vòng 2 là thế Trắng đi.
+    const state = setup('4k3/p7/8/8/8/8/7P/4K3 w - - 0 1');
+    const oneDeep = searchWeirdBot(state, { maxDepth: 1 }).candidates;
+    const [first, second] = oneDeep.map(({ move }) => move);
+    const replies = (move: MoveInput) => legalMoves(child(withSeen(state), move)).length;
+    /** Lá 2 nửa nước theo nước gốc: first → atFirst, second → atSecond; lá 1 nửa nước dùng bộ chấm gốc. */
+    const run = (atFirst: number, atSecond: number, roots: number, keepPartial?: boolean) => {
+      let deep = 0;
+      const evaluate: WeirdEvaluator = (position, side) => {
+        if (position.turn === 'b') return evaluateWeirdBaseline(position, side);
+        deep++;
+        // Ô đến của nước gốc chỉ có quân Trắng khi chính nước đó đã đi.
+        const played = (move: MoveInput) => position.board[parseSquare(move.to)!]?.color === 'w';
+        return played(first) ? atFirst : played(second) ? atSecond : 0;
+      };
+      // Hết giờ ngay khi đã chấm đủ lá vòng 2 của `roots` nước gốc đầu.
+      const budget = [first, second].slice(0, roots).reduce((sum, move) => sum + replies(move), 0);
+      const now = () => (deep >= budget ? 1_000 : 0);
+      return searchWeirdBot(state, { maxDepth: 3, deadline: 500, now, evaluate, keepPartial });
+    };
+    const best = oneDeep[0].score;
+
+    // Mặc định: vòng dở bị bỏ.
+    const dropped = run(best + 300, 0, 1);
+    expect(dropped.depth).toBe(1);
+    expect(dropped.candidates).toEqual(oneDeep);
+
+    // Nước đầu (nước tốt nhất cũ) tìm xong ở độ sâu 2 với điểm cao hơn: giữ điểm mới.
+    const kept = run(best + 300, 0, 1, true);
+    expect(kept.depth).toBe(1);
+    expect(kept.candidates[0]).toEqual({ move: first, score: best + 300 });
+    expect(kept.candidates.slice(1)).toEqual(oneDeep.slice(1));
+
+    // Điểm mới thấp hơn điểm cũ: giữ nguyên danh sách vòng trước.
+    expect(run(best - 300, 0, 1, true).candidates).toEqual(oneDeep);
+
+    // Nước thứ hai tìm xong và vượt nước tốt nhất cũ: lên đầu; nước đầu giữ điểm cũ.
+    const promoted = run(best - 300, best + 300, 2, true);
+    expect(promoted.candidates[0]).toEqual({ move: second, score: best + 300 });
+    expect(promoted.candidates.slice(1)).toEqual(oneDeep.filter(({ move }) => move !== second));
   });
 
   it('search: lặp thế chấm hòa, không làm bẩn bảng', () => {

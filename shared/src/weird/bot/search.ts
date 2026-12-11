@@ -46,7 +46,15 @@ const fromTable = (score: number, ply: number) => (score > MATE / 2 ? score - pl
  */
 export function searchWeirdBot(
   state: WeirdState,
-  opts: { maxDepth?: number; maxNodes?: number; deadline?: number; now?: () => number; evaluate?: WeirdEvaluator } = {},
+  opts: {
+    maxDepth?: number;
+    maxNodes?: number;
+    deadline?: number;
+    now?: () => number;
+    evaluate?: WeirdEvaluator;
+    /** Hết giờ giữa vòng: nước gốc đã tìm xong mà vượt nước tốt nhất vòng trước thì lên đầu (điểm mới). */
+    keepPartial?: boolean;
+  } = {},
 ): BotSearch {
   if (weirdStatus(state).over) return { candidates: [], depth: 0, nodes: 0 };
   const evaluate = opts.evaluate ?? evaluateWeirdBaseline;
@@ -174,6 +182,13 @@ export function searchWeirdBot(
       }
     } catch (error) {
       if (error !== ABORT) throw error;
+      // Nước gốc tìm xong có điểm chính xác ở độ sâu này; nước tốt nhất cũ được tìm trước nên so được với nó.
+      if (opts.keepPartial && depth > 0 && round.length > 0) {
+        const top = round.reduce((a, b) => (b.score > a.score ? b : a));
+        if (top.score > Math.max(...last.map(({ score }) => score))) {
+          last = [top, ...last.filter(({ move }) => move !== top.move)];
+        }
+      }
       break;
     }
     last = round;

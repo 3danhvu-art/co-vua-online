@@ -14,8 +14,8 @@ const LIST = [cand(100, 'b1'), cand(90, 'b2'), cand(60, 'b3'), cand(-100, 'b4'),
 describe('levels', () => {
   it('levels: hằng số mức', () => {
     expect(LEVELS).toEqual({
-      easy: { ms: 300, maxDepth: 2, window: 150 },
-      medium: { ms: 1000, maxDepth: 4, window: 40 },
+      easy: { ms: 300, maxDepth: 1, window: 150 },
+      medium: { ms: 1000, maxDepth: 2, window: 40 },
       hard: { ms: 2500, window: 0 },
     });
   });

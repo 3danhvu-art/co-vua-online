@@ -52,11 +52,11 @@ Việc còn lại là **mở rộng** engine này, không viết engine mới: b
 
 | Mức | Thời gian / nước | Độ sâu tối đa | Ngẫu nhiên |
 |---|---|---|---|
-| Dễ | 0,3 s | 2 | chọn ngẫu nhiên trong các nước kém nước tốt nhất ≤ 150 điểm, 25% lúc chọn hẳn nước kém |
-| Vừa | 1 s | 4 | trong khoảng ≤ 40 điểm |
-| Khó | 2,5 s | không giới hạn (theo giờ) | không |
+| Dễ | 0,3 s | 1 | chọn ngẫu nhiên trong các nước kém nước tốt nhất ≤ 150 điểm, 25% lúc chọn hẳn nước kém |
+| Vừa | 1 s | 2 | trong khoảng ≤ 40 điểm |
+| Khó | 2,5 s | không giới hạn (theo giờ); hết giờ giữa vòng thì giữ nước gốc đã tìm xong nếu vượt nước tốt nhất vòng trước | không |
 
-Các con số là điểm khởi đầu; chỉnh sau khi chơi thử.
+Đo thực tế (rà soát cuối nhánh): khoảng 3–4 nghìn nút/giây, `legalMoves` Weird ≈ 310 µs; độ sâu cũ (2 / 4 / theo giờ) chỉ đạt 1–3 nên đã hạ xuống như bảng trên. Đây là giá trị khởi đầu sau khi đo; chỉnh tiếp sau khi chơi thử.
 
 ### 4.3 Chạy trong trình duyệt
 - Một Web Worker (`web/src/weird/ai.worker.ts`) gọi `chooseMove`; trang gửi thế đã che, nhận nước. Máy "nghĩ" có hiệu ứng chờ; người chơi không đi được trong lúc đó.
