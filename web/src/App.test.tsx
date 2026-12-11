@@ -59,7 +59,7 @@ describe('App routes (signed out)', () => {
     expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
   });
 
-  it.each(['/weird', '/coach', '/puzzles', '/courses', '/analysis', '/editor'])('%s requires an account', async (path) => {
+  it.each(['/weird', '/coach', '/puzzles', '/courses', '/analysis', '/editor', '/shop'])('%s requires an account', async (path) => {
     open(path);
     expect(await screen.findByRole('tab', { name: 'Đăng nhập' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Chơi với tư cách khách' }).getAttribute('href')).toBe('/guest');
@@ -217,6 +217,18 @@ function openSignedIn(entry: string | { pathname: string; state: unknown }, onli
 const menuShown = () => screen.findByRole('heading', { name: 'Trận xếp hạng' });
 
 describe('App routes (signed in)', () => {
+  it('/shop opens the skin shop inside the account shell', async () => {
+    openSignedIn('/shop');
+    expect(await screen.findByRole('heading', { name: 'Shop skin' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '← Về' }).getAttribute('href')).toBe('/menu');
+  });
+
+  it('the menu links to the shop', async () => {
+    openSignedIn('/menu');
+    await menuShown();
+    expect(screen.getByRole('link', { name: 'Shop skin' }).getAttribute('href')).toBe('/shop');
+  });
+
   it('/ goes to the menu', async () => {
     openSignedIn('/');
     expect(await menuShown()).toBeTruthy();
@@ -360,6 +372,32 @@ describe('App routes (signed in)', () => {
     openSignedIn('/play', fakeOnline({ game: finished }));
     fireEvent.click(await screen.findByRole('link', { name: /← Về/ }));
     expect(await menuShown()).toBeTruthy();
+  });
+
+  it('after a rated game the balance reloads and the game shows its Wpoint', async () => {
+    const base = signedInClient();
+    let balance = 120;
+    const table = (name: string) => {
+      const row = name === 'wallets' ? () => ({ data: { balance }, error: null })
+        : name === 'wpoint_ledger' ? () => ({ data: { delta: 65 }, error: null })
+        : () => PROFILE;
+      const query = {
+        select: () => query, eq: () => query, gte: () => query, order: () => query,
+        limit: () => Promise.resolve({ data: [], error: null }),
+        maybeSingle: () => Promise.resolve(row()),
+      };
+      return query;
+    };
+    const client = { ...base, from: table } as unknown as SupabaseClient;
+    const finished = { ...fakeGame, snapshot: { ...fakeGame.snapshot, result: { winner: 'w' as const, reason: 'resign' as const } } };
+    const online = openSignedIn('/play', fakeOnline({ game: finished }), client);
+    expect((await screen.findByRole('link', { name: 'Số dư Wpoint: 120' })).getAttribute('href')).toBe('/shop');
+    expect(screen.queryByText('+65 Wpoint từ ván này')).toBeNull();
+
+    balance = 185;
+    online.set({ rating: { gameId: 'g1', before: 1234, after: 1242 } });
+    expect(await screen.findByText('+65 Wpoint từ ván này')).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Số dư Wpoint: 185' })).toBeTruthy();
   });
 
   it('a missing profile shows an error with retry', async () => {

@@ -10,6 +10,8 @@ import ClassicMatch from '../ui/ClassicMatch';
 import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { outcomeFor } from '../ui/board-fx';
 import { PixelDialog } from '../ui/components';
+import type { GameWpoint } from '../shop/wpoint';
+import '../shop/shop.css';
 import { formatClock, type OnlineState, resultText } from './state';
 import type { useOnline } from './useOnline';
 
@@ -19,13 +21,15 @@ type Props = {
   onReconnect?: () => void;
   /** Có sau khi server lưu xong ván này. */
   ratingChange: RatingChange | null;
+  /** Wpoint điểm kết quả của ván này, đọc từ sổ sau khi có ratingChange. */
+  wpoint?: GameWpoint;
   actions: Pick<ReturnType<typeof useOnline>, 'move' | 'resign' | 'offerDraw' | 'declineDraw' | 'leaveGame' | 'search'>;
   /** Bật thì hỏi lại trước khi đầu hàng. */
   confirmResign: boolean;
   moveEffects?: boolean;
 };
 
-export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, onReconnect, ratingChange, actions, confirmResign, moveEffects = false }: Props) {
+export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, onReconnect, ratingChange, wpoint = null, actions, confirmResign, moveEffects = false }: Props) {
   const { t } = useLocale();
   const [now, setNow] = useState(Date.now);
   const [asking, setAsking] = useState(false);
@@ -107,6 +111,11 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
             {result ? (
               <>
                 {ratingChange && <p>{t('yourRating')} {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
+                {wpoint && (
+                  <p className="wcc-wpoint" data-kind={wpoint.kind}>
+                    {wpoint.kind === 'award' ? t('wpoint.gameAward', wpoint.amount) : t('wpoint.dailyCap', wpoint.games)}
+                  </p>
+                )}
                 {snapshot.moves.length > 0 && (
                   <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('reviewGame')}</button>
                 )}

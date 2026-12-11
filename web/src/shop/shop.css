@@ -1,0 +1,174 @@
+/* Shop skin và Wpoint. Chỉ dùng token để skin ghi đè được. */
+
+.wc-wpoint {
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.wc-wpoint-coin {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1;
+  box-shadow: inset 0 -2px 0 var(--shadow);
+}
+
+.wcs-shop {
+  display: grid;
+  gap: 20px;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.wcs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.wcs-head h1 { margin: 0 0 4px; }
+
+.wcs-balance {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 8px;
+  margin: 0;
+  padding: 10px 16px;
+}
+.wcs-balance span { grid-column: 1 / -1; color: var(--text-2); font-size: 0.85rem; }
+.wcs-balance b {
+  font-family: var(--font-pixel);
+  font-size: 1.6rem;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.wcs-balance small { color: var(--text-2); }
+
+.wcs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.wcs-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.wcs-card[data-state='equipped'] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcs-card h3 { margin: 0; font-size: 1rem; }
+.wcs-card > .wc-btn { justify-self: stretch; }
+
+.wcs-card-preview {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: var(--radius);
+}
+.wcs-card-preview:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wcs-card-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wcs-card-state {
+  margin: 0;
+  padding: 8px 0;
+  text-align: center;
+  color: var(--text-2);
+  font-weight: 600;
+}
+.wcs-card[data-state='equipped'] .wcs-card-state { color: var(--accent-text); }
+
+.wcs-rarity {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  color: var(--text-2);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.wcs-rarity[data-rarity='rare'] { color: var(--ice); border-color: var(--ice); }
+.wcs-rarity[data-rarity='epic'] { color: var(--portal); border-color: var(--portal); }
+.wcs-rarity[data-rarity='legendary'] { color: var(--torch); border-color: var(--torch); }
+
+/* Xem trước: một góc 4×4 của bàn, màu lấy từ token của chính skin đó. */
+.wcs-preview {
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--page-2);
+}
+.wcs-preview-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  aspect-ratio: 1;
+  border: 4px solid var(--edge);
+  image-rendering: pixelated;
+}
+.wcs-preview-board > span {
+  display: grid;
+  place-items: center;
+  background: var(--sq-light);
+}
+.wcs-preview-board > span.dark { background: var(--sq-dark); }
+.wcs-preview-board img { width: 70%; height: auto; }
+.wcs-preview.large { width: min(320px, 70vw); margin: 0 auto; }
+
+.wcs-history .wc-panel-title { margin-bottom: 8px; }
+.wcs-ledger {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wcs-ledger li {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) 1fr auto auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--edge);
+}
+.wcs-ledger li:first-child { border-top: 0; }
+.wcs-ledger time, .wcs-ledger small { color: var(--text-2); font-size: 0.85rem; }
+.wcs-ledger b { font-variant-numeric: tabular-nums; }
+.wcs-ledger b[data-direction='1'] { color: var(--ok); }
+.wcs-ledger b[data-direction='-1'] { color: var(--danger); }
+
+@media (max-width: 560px) {
+  .wcs-ledger li { grid-template-columns: 1fr auto; }
+  .wcs-ledger time { grid-column: 1 / -1; }
+}
+
+.wcc-wpoint { margin: 0; font-weight: 600; color: var(--accent-text); }
+.wcc-wpoint[data-kind='cap'] { color: var(--text-2); font-weight: 400; }
+
+.wcs-picker { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+.wcs-picker > .wc-btn { justify-self: start; }
+.wcs-picker-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.wcs-picker-opt {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--edge);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.wcs-picker-opt:has(input:checked) { border-color: var(--accent); }
+.wcs-picker-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.wcs-picker-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcs-picker-opt strong { font-size: 0.9rem; text-align: center; }
