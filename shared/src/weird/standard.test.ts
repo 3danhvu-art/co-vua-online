@@ -2,14 +2,13 @@ import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { statusOf } from '../rules';
 import { nameOf, type WeirdState } from './board';
-import { legalMoves, newWeirdGame, playWeird, weirdFromFen, weirdStatus } from './game';
-import { applyMove, inCheck } from './moves';
+import { legalMoves, newWeirdGame, type Played, playWeird, weirdFromFen, weirdStatus } from './game';
+import { applyMove } from './moves';
 
 function perft(state: WeirdState, depth: number): number {
   const moves = legalMoves(state);
   if (depth === 1) return moves.length;
-  const checked = inCheck(state.board, state.turn);
-  return moves.reduce((sum, move) => sum + perft({ ...applyMove(state, move, checked).state, seen: [] }, depth - 1), 0);
+  return moves.reduce((sum, move) => sum + perft({ ...applyMove(state, move).state, seen: [] }, depth - 1), 0);
 }
 
 describe('không có ability thì giống cờ vua chuẩn', () => {
@@ -28,7 +27,7 @@ describe('không có ability thì giống cờ vua chuẩn', () => {
     const random = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
     for (let game = 0; game < 40; game++) {
       const chess = new Chess();
-      let state = newWeirdGame();
+      let state = newWeirdGame({ w: {}, b: {} });
       for (let ply = 0; ply < 200; ply++) {
         const expected = chess.moves({ verbose: true }).map((m) => m.lan).sort();
         const actual = legalMoves(state).map((m) => nameOf(m.from) + nameOf(m.to) + (m.promotion ?? '')).sort();
@@ -38,7 +37,7 @@ describe('không có ability thì giống cờ vua chuẩn', () => {
         if (status.over) break;
         const move = chess.moves({ verbose: true })[Math.floor(random() * expected.length)];
         chess.move(move.san);
-        state = playWeird(state, { from: move.from, to: move.to, promotion: move.promotion as never })!.state;
+        state = (playWeird(state, { from: move.from, to: move.to, promotion: move.promotion as never }) as Played).state;
       }
     }
   }, 120_000);

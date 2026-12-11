@@ -1,18 +1,24 @@
-export { ABILITY_CODES, ABILITY_GROUP, SLOW_TURNS } from './abilities';
+export { ABILITY_CODES, ABILITY_INFO, KING_CATEGORIES } from './catalog';
+export type { AbilityCategory } from './catalog';
 export type { AbilityCode, Piece as WeirdPiece, PieceType, WeirdState } from './board';
-export { nameOf, parseSquare } from './board';
-export type { Loadout, MoveInput, Played } from './game';
+export { live, nameOf, parseSquare, reveal, spend } from './board';
+export type { Loadout, MoveInput, Played, Target } from './game';
 export {
   legalMoves as weirdLegalMoves,
   newWeirdGame,
   playWeird,
   replayWeird,
+  weirdCanPass,
+  viewMoves,
   weirdFromFen,
   weirdInCheck,
   weirdNeedsPromotion,
+  weirdOptions,
   weirdStatus,
   weirdTargets,
 } from './game';
-export { loadoutIssues, MAX_PER_PIECE, MAX_PIECES, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
+export { loadoutErrors, ABILITIES_PER_SIDE, MAX_PER_PIECE, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
 export type { Preset } from './loadout';
-export type { WeirdEvent, WeirdMove } from './moves';
+export { ABILITY_KINDS } from './moves';
+export { weirdView } from './view';
+export type { MoveKind, WeirdEvent, WeirdMove } from './moves';

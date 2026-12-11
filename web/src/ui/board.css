@@ -70,6 +70,21 @@
   z-index: 2;
 }
 
+/* Ability-only reach: a rotated diamond ring, distinct from the dot and the capture ring. */
+.wcb-sq.abt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 38%;
+  height: 38%;
+  transform: rotate(45deg);
+  border: 4px solid var(--accent-hi);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
+  z-index: 3;
+  pointer-events: none;
+}
+
 /* Square effects: overlay colour that flickers in 2 steps */
 .wcb-fx { position: absolute; inset: 0; z-index: 0; animation: wcb-flicker 0.9s steps(2, jump-none) infinite; }
 .wcb-fx.lava {

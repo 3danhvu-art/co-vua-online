@@ -72,19 +72,14 @@
 .wcw-strip-sq img { display: block; width: 100%; height: 100%; }
 .wcw-strip-sq:not(.on) img { opacity: 0.45; }
 
-/* Letter chips (shape + letter), shared with the phone board. */
+/* Small letter chips, same as the phone board. */
 .wcw-strip .wc-badges { left: 0; bottom: 0; gap: 1px; }
 .wcw-strip .wc-badge {
   --s: 11px;
-  background: var(--badge-w-bg);
-  color: var(--badge-w-ink);
-  font: 700 8px / 1 var(--font-pixel);
+  border-width: 1px;
+  padding: 0 1px;
+  font-size: 8px;
 }
-.wcw-strip .wc-side-b .wc-badge { background: var(--badge-b-bg); }
-.wcw-strip .wc-ab-range { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.wcw-strip .wc-ab-block { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
-.wcw-strip .wc-ab-slow { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
-.wcw-strip .wc-ab-drag { clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 30%; }
 
 .wcw-start { display: flex; flex-direction: column; align-items: start; gap: 10px; }
 .wcw-start .wc-btn { min-width: 280px; }
@@ -106,7 +101,6 @@
 .wcw-legend-text { display: block; margin-top: 4px; font-size: 14px; color: var(--text-2); }
 .wcw-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin-top: 6px; font-size: 13px; }
 .wcw-range b { font-weight: 700; color: var(--text); }
-.wcw-legend li:first-child { grid-row: span 2; }
 
 /* ---------- Table ---------- */
 .wcw-table { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--gap); align-items: start; }
@@ -132,12 +126,14 @@
 }
 .wcw-row b { font: 700 16px/1 var(--font-pixel); }
 .wcw-row small { color: var(--text-2); font-size: 13px; }
+.wcw-names { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .wcw-row.active { border-color: var(--edge); background: var(--panel-2); box-shadow: 4px 4px 0 var(--accent-deco); }
 .wcw-turn { font: 500 13px/1 var(--font-pixel); color: var(--accent-text); animation: wcw-blink 1s steps(2, jump-none) infinite; }
 @keyframes wcw-blink { 50% { opacity: 0.4; } }
 .wcw-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .wcw-actions .wc-btn { padding-inline: 10px; justify-content: center; white-space: normal; overflow-wrap: anywhere; }
 .wcw-actions .wc-btn:last-child { grid-column: 1 / -1; }
+.wcw-note { margin: 0; font-size: 13px; line-height: 1.4; }
 
 .wcw-moves summary, .wcw-help summary { cursor: pointer; list-style: none; margin-bottom: 0; }
 .wcw-moves summary::-webkit-details-marker, .wcw-help summary::-webkit-details-marker { display: none; }
@@ -186,6 +182,9 @@
 :root[data-motion='reduce'] .wcw-turn { animation: none; }
 .wcw-aside > * { order: 0; box-sizing: border-box; width: 100%; }
 
+/* Legend: category headings and chips */
+.wcw-legend-group { margin: 0 0 6px; font: 700 14px/1.2 var(--font-pixel); color: var(--text-2); }
+.wcw-legend .wc-badge { position: static; margin-top: 2px; }
 .wcw-customize > summary { cursor: pointer; }
 .wc .wcw-customize:not([open]) > summary { border: 0; padding: 0; margin: 0; }
 .wcw-back-to-start { display: inline-block; margin-top: 16px; color: var(--accent-text); }

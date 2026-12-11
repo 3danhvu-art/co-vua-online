@@ -53,9 +53,12 @@
   --guide-best: #efbc3b;
   --guide-great: #418feb;
   --guide-brilliant: #2bdddf;
-  --badge-w-bg: #f2c14e;
-  --badge-w-ink: #17120f;
-  --badge-b-bg: #fff8ec;
+  --chip-range: #f2c14e;
+  --chip-buff: #7fd18b;
+  --chip-turn: #6db6f0;
+  --chip-attack: #ee7b72;
+  --chip-ink: #17120f;
+  --chip-edge: rgba(23, 18, 15, 0.8);
   --float-bg: #1b1007;
   --float-ink: #fff;
   --float-ring: #fff;

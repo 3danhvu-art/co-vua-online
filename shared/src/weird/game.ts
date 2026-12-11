@@ -1,6 +1,9 @@
 import type { Color, Promotion, Status } from '../rules';
 import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
-import { applyMove, attacks, inCheck, legalMoves as generate, type WeirdEvent, type WeirdMove } from './moves';
+import { weirdView } from './view';
+import { crown } from './abilities/struggle';
+import { ABILITY_INFO } from './catalog';
+import { ABILITY_KINDS, applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -10,27 +13,39 @@ export function legalMoves(state: WeirdState): WeirdMove[] {
   return moves;
 }
 
-export type MoveInput = { from: string; to: string; promotion?: Promotion };
+const viewCache = new WeakMap<WeirdState, WeirdMove[]>();
+/** Nước đi trong góc nhìn của bên đang đi (giao diện dùng để tô ô). */
+export function viewMoves(state: WeirdState): WeirdMove[] {
+  let moves = viewCache.get(state);
+  if (!moves) viewCache.set(state, (moves = generate(weirdView(state, state.turn))));
+  return moves;
+}
+
+export type MoveInput = { from: string; to: string; promotion?: Promotion; via?: MoveKind };
 /** Bộ trang bị của một bên: ô xuất phát của quân → ability. */
 export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
-/** Khoá thế cờ để xét lặp lại; chỉ tính ô qua đường khi có tốt ăn được. */
+/** Khoá thế cờ theo luật thật (cả ability đã dùng / đã lộ, bộ đếm, nước thêm); ô qua đường chỉ tính khi có tốt ăn được. */
 function positionKey(state: Omit<WeirdState, 'seen'>): string {
-  const { board, turn, castling, ep } = state;
-  const cells = board.map((p) => (p ? `${p.color}${p.type}${p.abilities.join('')}${p.blockUsed ? '!' : ''}${p.slowed || ''}` : '.'));
+  const { board, turn, castling, ep, extra } = state;
+  const cells = board.map((p) =>
+    p
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.boost}.${p.fear}.${p.wait}`
+      : '.',
+  );
   const epLive =
     ep !== null && board.some((p, i) => p?.color === turn && p.type === 'p' && attacks(board, i).includes(ep));
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-'].join(' ');
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-'].join(' ');
 }
 
 function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
   return { ...state, seen: [...seen, positionKey(state)] };
 }
 
-export function newWeirdGame(loadouts: Partial<Record<Color, Loadout>> = {}): WeirdState {
+export function newWeirdGame(loadouts: Record<Color, Loadout>): WeirdState {
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
-    return loadouts[color]?.[id] ?? [];
+    return loadouts[color][id] ?? [];
   };
   return withSeen({
     board: initialBoard(abilities),
@@ -39,6 +54,7 @@ export function newWeirdGame(loadouts: Partial<Record<Color, Loadout>> = {}): We
     ep: null,
     halfmove: 0,
     fullmove: 1,
+    extra: null,
   });
 }
 
@@ -47,8 +63,8 @@ export const weirdFromFen = (fen: string): WeirdState => withSeen(boardFromFen(f
 export const weirdInCheck = (state: WeirdState) => inCheck(state.board, state.turn);
 
 function insufficient({ board }: WeirdState): boolean {
+  // Bỏ qua ability; Zombie tính như Tốt.
   const pieces = board.flatMap((p, i) => (p && p.type !== 'k' ? [{ ...p, square: i }] : []));
-  if (board.some((p) => p?.abilities.includes('range'))) return false;
   if (pieces.length === 0) return true;
   if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b')) return true;
   const shade = (i: number) => (fileOf(i) + rankOf(i)) % 2;
@@ -72,49 +88,112 @@ function matches(move: WeirdMove, input: MoveInput): boolean {
   return nameOf(move.from) === input.from && nameOf(move.to) === input.to;
 }
 
-export function weirdTargets(state: WeirdState, from: string): string[] {
+export type Target = { to: string; ability: boolean }; // ability = chỉ đến được bằng kiểu nước của ability
+
+/** Các nước từ ô `from` trong góc nhìn của bên đang đi (không tính pass). */
+const fromView = (state: WeirdState, from: string) =>
+  viewMoves(state).filter((m) => m.kind !== 'pass' && nameOf(m.from) === from);
+
+/** Ô đích của quân ở `from`; ability: true khi mọi biến thể đến ô đó đều là kiểu ability. */
+export function weirdTargets(state: WeirdState, from: string): Target[] {
   if (weirdStatus(state).over) return [];
-  return [...new Set(legalMoves(state).filter((m) => nameOf(m.from) === from).map((m) => nameOf(m.to)))];
+  const targets = new Map<string, boolean>();
+  for (const m of fromView(state, from)) {
+    const to = nameOf(m.to);
+    targets.set(to, (targets.get(to) ?? true) && ABILITY_KINDS.includes(m.kind));
+  }
+  return [...targets].map(([to, ability]) => ({ to, ability }));
+}
+
+/** Các kiểu nước khác nhau từ → đến; thứ tự R3 và việc bỏ nước cùng hiệu ứng do bộ sinh nước đảm nhiệm, ở đây chỉ gộp phong cấp. */
+export function weirdOptions(state: WeirdState, from: string, to: string): MoveKind[] {
+  if (weirdStatus(state).over) return [];
+  const kinds: MoveKind[] = [];
+  for (const m of fromView(state, from)) {
+    if (nameOf(m.to) === to && !kinds.includes(m.kind)) kinds.push(m.kind);
+  }
+  return kinds;
 }
 
 export function weirdNeedsPromotion(state: WeirdState, from: string, to: string): boolean {
-  return legalMoves(state).some((m) => matches(m, { from, to }) && m.promotion);
+  return viewMoves(state).some((m) => matches(m, { from, to }) && m.promotion);
 }
 
-const LETTER = { p: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' } as const;
+const LETTER = { p: '', z: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' } as const;
+/** Ability của các kiểu nước chỉ có nhờ ability, ghi sau nước đi. */
+const TAG: Partial<Record<MoveKind, AbilityCode>> = {
+  boost: 'confident',
+  quick: 'quick',
+  jump: 'jump',
+  bash: 'bash',
+  forceCastle: 'castle',
+};
 
-function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], after: WeirdState): string {
+/**
+ * Ký hiệu kiểu v1 + dấu chiếu, rồi [Ability] hoặc (bị chặn); pass là "…".
+ * crowned: bên bị chiếu hết đã lên ngôi Vua mới nên chỉ là chiếu.
+ */
+function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], after: WeirdState, crowned: boolean): string {
   const piece = before.board[move.from]!;
-  const blocked = events.some((e) => e.type === 'block');
+  // Shield chặn: không có sự kiện move, quân ăn đứng yên.
+  const blocked = move.kind !== 'pass' && !events.some((e) => e.type === 'move');
   const capture = blocked || events.some((e) => e.type === 'capture');
   const base =
-    move.kind === 'castle'
-      ? move.to > move.from ? 'O-O' : 'O-O-O'
-      : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
-  if (blocked) return `${base} (bị chặn)`;
-  const status = weirdStatus(after);
-  return base + (status.over && status.reason === 'checkmate' ? '#' : weirdInCheck(after) ? '+' : '');
+    move.kind === 'pass'
+      ? '…'
+      : move.kind === 'castle' || move.kind === 'forceCastle'
+        ? move.to > move.from ? 'O-O' : 'O-O-O'
+        : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
+  let mark: string;
+  if (after.extra !== null) {
+    // Còn nước thêm của Xe: lượt chưa đổi, xét Vua đối thủ.
+    mark = inCheck(after.board, other(after.turn)) ? '+' : '';
+  } else {
+    const status = weirdStatus(after);
+    mark = status.over && status.reason === 'checkmate' && !crowned ? '#' : weirdInCheck(after) ? '+' : '';
+  }
+  // Nước bị chặn bằng ability vẫn kích hoạt (đã lộ) nên vẫn ghi tên.
+  const tag = TAG[move.kind];
+  return base + mark + (blocked ? ' (bị chặn)' : '') + (tag ? ` [${ABILITY_INFO[tag].name}]` : '');
 }
+
+/** Đang trong nước thêm của Xe (sau Force Castle): người đi được bỏ qua bằng pass. */
+export const weirdCanPass = (state: WeirdState): boolean =>
+  state.extra !== null && legalMoves(state).some((m) => m.kind === 'pass');
 
 export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
 
-/** Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp. */
-export function playWeird(state: WeirdState, input: MoveInput): Played | null {
+/**
+ * Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp.
+ * 'forbidden' nếu nước có trong góc nhìn nhưng luật thật cấm (hiệu ứng làm lộ Vua): không đổi gì, không lộ gì.
+ */
+export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbidden' | null {
   if (weirdStatus(state).over) return null;
-  const move = legalMoves(state).find((m) => matches(m, input) && (!m.promotion || m.promotion === input.promotion));
-  if (!move) return null;
-  const applied = applyMove(state, move, weirdInCheck(state));
+  // R3: không via thì lấy biến thể đầu tiên, chọn trong góc nhìn để luật ẩn không đổi biến thể.
+  const wanted = (m: WeirdMove) =>
+    matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via);
+  const chosen = viewMoves(state).find(wanted) ?? legalMoves(state).find(wanted);
+  if (!chosen) return null;
+  const move = legalMoves(state).find(
+    (m) => m.from === chosen.from && m.to === chosen.to && m.kind === chosen.kind && m.promotion === chosen.promotion,
+  );
+  if (!move) return 'forbidden';
+  const applied = applyMove(state, move);
   const next = withSeen(applied.state, state.seen);
-  return { state: next, events: applied.events, notation: notation(state, move, applied.events, next) };
+  // Bên đến lượt bị chiếu hết theo luật thật: xét Struggle Round trước khi xử thua (nước thêm luôn có pass).
+  const crowned = next.extra === null && weirdInCheck(next) && legalMoves(next).length === 0 ? crown(next) : null;
+  const text = notation(state, move, applied.events, next, crowned !== null);
+  if (!crowned) return { state: next, events: applied.events, notation: text };
+  return { state: withSeen(crowned.state, next.seen), events: [...applied.events, ...crowned.events], notation: text };
 }
 
 /** Dựng lại ván từ bộ trang bị và danh sách nước đi; ném lỗi nếu có nước sai. */
-export function replayWeird(loadouts: Partial<Record<Color, Loadout>>, moves: readonly MoveInput[]) {
+export function replayWeird(loadouts: Record<Color, Loadout>, moves: readonly MoveInput[]) {
   let state = newWeirdGame(loadouts);
   const played: Played[] = [];
   for (const input of moves) {
     const result = playWeird(state, input);
-    if (!result) throw new Error(`Nước sai: ${input.from}-${input.to}`);
+    if (!result || result === 'forbidden') throw new Error(`Nước sai: ${input.from}-${input.to}`);
     played.push(result);
     state = result.state;
   }

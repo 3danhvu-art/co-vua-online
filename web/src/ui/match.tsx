@@ -253,7 +253,10 @@ function SkillButton({ code, state, onUse }: { code: SkillCode; state: 'locked' 
 
 export type PieceInfo = NonNullable<Props['piece']>;
 
-export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSrc: (c: PieceCode) => string }) {
+/** `emptyText`: chữ khi quân không có ability để liệt kê (Weird: "Chưa lộ ability", vì ability ẩn không được hiện). */
+export function PiecePanel({ piece, pieceSrc, emptyText }: {
+  piece: Props['piece']; pieceSrc: (c: PieceCode) => string; emptyText?: string;
+}) {
   const { t } = useLocale();
   if (!piece) {
     return (
@@ -268,7 +271,7 @@ export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSr
         <img className="px wcm-piece-sprite" src={pieceSrc(piece.code)} alt="" width={80} height={80} />
         <div>
           <h2 className="wcm-piece-name">{pieceKind(piece.code, t)} {piece.square}</h2>
-          <small>{t(SIDE_NAME[piece.code[0] as Side])} · {piece.abilities.length ? t('abilityCount', piece.abilities.length) : t('noAbilities')}</small>
+          <small>{t(SIDE_NAME[piece.code[0] as Side])} · {piece.abilities.length ? t('abilityCount', piece.abilities.length) : (emptyText ?? t('noAbilities'))}</small>
         </div>
       </div>
       {piece.status?.map((s) => <p key={s} className="wcm-status">{s}</p>)}
@@ -276,7 +279,7 @@ export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSr
         {piece.abilities.map((a) => (
           <li key={a}>
             <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
-            <span><strong>{t(ABILITY[a].name)}</strong> <em>{t(ABILITY[a].group)}</em><br />{t(ABILITY[a].text)}</span>
+            <span><strong>{ABILITY[a].name}</strong> <em>{ABILITY[a].group}</em><br />{ABILITY[a].text}</span>
           </li>
         ))}
       </ul>
