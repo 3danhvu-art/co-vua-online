@@ -97,34 +97,56 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
     onPlayedRef.current(applyBotTurn(sent, candidates));
   }).current;
 
-  useEffect(() => {
-    let worker: BotWorker | null;
+  /** Bỏ Worker hiện tại (đang tìm cho yêu cầu cũ, hoặc đã hỏng); lần gửi sau tạo cái mới. */
+  const dropWorker = useRef(() => {
+    workerRef.current?.terminate();
+    workerRef.current = null;
+  }).current;
+
+  /** Worker hiện tại, tạo mới nếu chưa có; null nếu không tạo được. */
+  const ensureWorker = useRef((): BotWorker | null => {
+    if (workerRef.current) return workerRef.current;
+    let worker: BotWorker;
     try {
       worker = createRef.current();
     } catch {
-      worker = null;
+      return null;
     }
-    if (worker) {
-      worker.onmessage = ({ data }) => respond(data.id, data.candidates);
-      // Worker hỏng: vẫn đi nước dự phòng cho yêu cầu mới nhất.
-      worker.onerror = () => respond(request.current.id, []);
-    }
-    workerRef.current = worker;
-    return () => {
-      worker?.terminate();
-      workerRef.current = null;
-      request.current = { id: request.current.id, sent: null };
+    // Worker đã bị bỏ thì mọi tin nhắn / lỗi của nó đều thuộc yêu cầu cũ.
+    worker.onmessage = ({ data }) => {
+      if (workerRef.current === worker) respond(data.id, data.candidates);
     };
-  }, [respond]);
+    worker.onerror = () => {
+      if (workerRef.current !== worker) return;
+      // Worker hiện tại chỉ giữ yêu cầu mới nhất: bỏ nó và đi nước dự phòng.
+      dropWorker();
+      respond(request.current.id, []);
+    };
+    workerRef.current = worker;
+    return worker;
+  }).current;
+
+  useEffect(
+    () => () => {
+      dropWorker();
+      request.current = { id: request.current.id, sent: null };
+    },
+    [dropWorker],
+  );
 
   useEffect(() => {
+    // Còn yêu cầu chưa trả lời: nó đã cũ, dừng tìm kiếm thay vì chờ nó xong.
+    if (request.current.sent) {
+      dropWorker();
+      request.current = { id: request.current.id, sent: null };
+    }
     if (!active) return;
     const id = request.current.id + 1;
     request.current = { id, sent: state };
-    const worker = workerRef.current;
+    const worker = ensureWorker();
     if (worker) worker.postMessage({ id, snapshot: weirdHintSnapshot(state), level });
     else queueMicrotask(() => respond(id, []));
-  }, [active, state, level, respond]);
+  }, [active, state, level, respond, dropWorker, ensureWorker]);
 
   return { thinking: active };
 }
