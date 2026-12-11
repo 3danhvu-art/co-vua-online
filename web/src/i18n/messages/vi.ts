@@ -548,6 +548,8 @@ const messages = {
   "weirdBot.start": "Bắt đầu",
   "weirdBot.thinking": "Máy đang nghĩ…",
   "weirdBot.undo": "Đi lại",
+  "weirdBot.you": "Bạn",
+  "weirdBot.computer": "Máy",
   "loadoutEditor.title": "Lắp ability cho {0}",
   "loadoutEditor.presets": "Bộ mẫu",
   "loadoutEditor.yourPieces": "Quân của bạn",

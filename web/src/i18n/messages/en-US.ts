@@ -550,6 +550,8 @@ export default {
   "weirdBot.start": "Start",
   "weirdBot.thinking": "Computer is thinking…",
   "weirdBot.undo": "Take back",
+  "weirdBot.you": "You",
+  "weirdBot.computer": "Computer",
   "loadoutEditor.title": "Equip abilities for {0}",
   "loadoutEditor.presets": "Sample loadouts",
   "loadoutEditor.yourPieces": "Your pieces",

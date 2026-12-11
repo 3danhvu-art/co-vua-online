@@ -43,8 +43,10 @@ type Props = {
   sideSkins?: SideSkins;
   /** Move judgement on the board, only while it is shown to the player. */
   judgement?: { square: string; kind: MoveKind } | null;
-  /** Game result for the side at the bottom of the board. */
+  /** Game result for `resultSide`, drawn on that side's King. */
   result?: Outcome | null;
+  /** Side the result belongs to; defaults to the side at the bottom of the board. */
+  resultSide?: Side;
 };
 
 const FILES = 'abcdefgh';
@@ -64,7 +66,7 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, sideSkins, judgement = null, result = null,
+  label, sideSkins, judgement = null, result = null, resultSide = orientation,
 }: Props) {
   const { t } = useLocale();
   const own = useSkin().skin.id;
@@ -72,7 +74,7 @@ export default function PixelBoard({
   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
-  const resultSquare = result ? kingOf(orientation) : undefined;
+  const resultSquare = result ? kingOf(resultSide) : undefined;
   const fxBySquare = boardFx({
     own,
     sideSkins,

@@ -22,8 +22,9 @@ type Props = {
   revealSide?: Color;
   lastMove?: { from: string; to: string } | null;
   fx?: MoveFx | null;
-  /** Game result for the side at the bottom of the board. */
+  /** Game result for `resultSide` (default: the side at the bottom of the board). */
   result?: Outcome;
+  resultSide?: Color;
   onMove: (move: MoveInput) => void;
   /** Square of the piece being inspected (selected), or null. */
   onSelect?: (square: string | null) => void;
@@ -90,7 +91,7 @@ function tagsOf(state: WeirdState, t: Translate) {
  * Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board).
  * Chỉ hiện ability đã lộ; ability chưa lộ của bên đang đi chỉ hiện khi `reveal`.
  */
-export default function WeirdBoard({ state, orientation, enabled, reveal = false, revealSide, lastMove = null, fx = null, result, onMove, onSelect }: Props) {
+export default function WeirdBoard({ state, orientation, enabled, reveal = false, revealSide, lastMove = null, fx = null, result, resultSide, onMove, onSelect }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
@@ -162,6 +163,7 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
         lastMove={lastMove}
         fx={fx}
         result={result}
+        resultSide={resultSide}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
         onMove={(from, to) => attempt(from, to)}

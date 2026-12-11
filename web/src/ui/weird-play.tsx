@@ -217,15 +217,15 @@ function MoveTable({ moves }: { moves: readonly string[] }) {
   );
 }
 
-function SideRow({ side, names, active, over, pieceSrc }: {
-  side: Side; names: readonly string[]; active: boolean; over: boolean; pieceSrc: (c: PieceCode) => string;
+function SideRow({ side, label, names, active, over, pieceSrc }: {
+  side: Side; label?: string; names: readonly string[]; active: boolean; over: boolean; pieceSrc: (c: PieceCode) => string;
 }) {
   const { t } = useLocale();
   return (
     <li className={`wcw-row${active && !over ? ' active' : ''}`}>
       <img className="px" src={pieceSrc(`${side}k`)} alt="" width={40} height={40} />
       <span>
-        <b>{t(SIDE_NAME[side])}</b>
+        <b>{label ?? t(SIDE_NAME[side])}</b>
         {/* 8 tên ability của bên này, không kèm vị trí; chỗ duy nhất được nêu tên ability chưa lộ. */}
         <ul className="wcw-names" aria-label={t('weirdPlay.abilitiesOf', t(SIDE_NAME[side]))} data-ability-names>
           {names.map((n) => <li key={n}><small>{n}</small></li>)}
@@ -238,7 +238,7 @@ function SideRow({ side, names, active, over, pieceSrc }: {
 
 export function WeirdTable({
   status, over, check, turn, moveNumber, names, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, children,
-  title, subtitle, undoLabel,
+  title, subtitle, undoLabel, sideLabels,
 }: {
   /** Status line from the localized game status, e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -267,6 +267,8 @@ export function WeirdTable({
   subtitle?: string;
   /** Undo button text; defaults to the generic "Undo". */
   undoLabel?: string;
+  /** Who plays each side (e.g. "You" / "Computer"); defaults to the colour names. */
+  sideLabels?: Record<Side, string>;
 }) {
   const { t } = useLocale();
   const tone = over ? ' over' : check ? ' check' : ' mine';
@@ -289,8 +291,8 @@ export function WeirdTable({
         {children}
         <Panel title={title ?? t('localGame')} aside={subtitle ?? t('localWeirdPlayerCount')} className="wcw-match">
           <ul className="wcw-rows" aria-label={t('bothSides')}>
-            <SideRow side="b" names={names.b} active={turn === 'b'} over={over} pieceSrc={pieceSrc} />
-            <SideRow side="w" names={names.w} active={turn === 'w'} over={over} pieceSrc={pieceSrc} />
+            <SideRow side="b" label={sideLabels?.b} names={names.b} active={turn === 'b'} over={over} pieceSrc={pieceSrc} />
+            <SideRow side="w" label={sideLabels?.w} names={names.w} active={turn === 'w'} over={over} pieceSrc={pieceSrc} />
           </ul>
           <div className="wcw-actions">
             <button className="wc-btn" disabled={!canUndo} onClick={onUndo}><Icon name="undo" />{undoLabel ?? t('undo')}</button>

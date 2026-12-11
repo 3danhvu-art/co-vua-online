@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { type MoveInput, PRESETS, presetFor } from 'shared';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { fakeWorkers } from './fakeBotWorker';
+import { fakeWorkers } from './fakeBotWorker.test-utils';
 import WeirdBot from './WeirdBot';
 
 const KEY = 'co-vua:weird-may';
@@ -190,6 +190,27 @@ describe('WeirdBot', () => {
       expect(screen.queryByRole('grid')).toBeNull();
       unmount();
     }
+  });
+
+  it('WeirdBot: kết quả luôn của người, kể cả khi lật bàn', () => {
+    // Người cầm Đen chiếu hết bằng Fool's mate.
+    const fool: MoveInput[] = [{ from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' }, { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' }];
+    store(game('b', fool));
+    render(<WeirdBot createWorker={fakeWorkers().create} />);
+    const result = (sq: string) => square(sq).dataset.fx ?? '';
+    expect(result('e8')).toContain('result-win');
+    expect(result('e1')).not.toContain('result-');
+    press('Xoay bàn');
+    expect(result('e8')).toContain('result-win');
+    expect(result('e1')).not.toContain('result-');
+  });
+
+  it('WeirdBot: bảng ván ghi mức và hai bên là Bạn / Máy', () => {
+    store(game('b', [], { level: 'hard' }));
+    render(<WeirdBot createWorker={fakeWorkers().create} />);
+    expect(screen.getByText('Mức: Khó')).toBeTruthy();
+    const rows = within(screen.getByRole('list', { name: 'Hai bên' })).getAllByRole('listitem').filter((li) => li.classList.contains('wcw-row'));
+    expect(rows.map((row) => row.querySelector('b')?.textContent)).toEqual(['Bạn', 'Máy']);
   });
 
   it('WeirdBot: Ván mới về màn cài đặt và xoá bản lưu', () => {

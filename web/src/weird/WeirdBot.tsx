@@ -201,7 +201,8 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             revealSide={human}
             lastMove={last}
             fx={fx}
-            result={status.over ? outcomeFor(status, orientation === 'white' ? 'w' : 'b') : undefined}
+            result={status.over ? outcomeFor(status, human) : undefined}
+            resultSide={human}
             onMove={play}
             onSelect={setInspect}
           />
@@ -216,8 +217,11 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
         onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
         onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
         title={t('weirdBot.title')}
-        subtitle={t(LEVEL_NAME[level])}
+        subtitle={`${t('weirdBot.level')}: ${t(LEVEL_NAME[level])}`}
         undoLabel={t('weirdBot.undo')}
+        sideLabels={human === 'w'
+          ? { w: t('weirdBot.you'), b: t('weirdBot.computer') }
+          : { w: t('weirdBot.computer'), b: t('weirdBot.you') }}
       >
         {state.weather && <WeatherBox weather={state.weather} />}
         {thinking && <p className="wcw-note" aria-live="polite">{t('weirdBot.thinking')}</p>}

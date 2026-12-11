@@ -24,7 +24,7 @@ vi.mock('shared', async (original) => {
   return { ...actual, advanceWeird: vi.fn(actual.advanceWeird) };
 });
 import type { BotRequest, BotResponse } from './bot.worker';
-import { fakeWorkers } from './fakeBotWorker';
+import { fakeWorkers } from './fakeBotWorker.test-utils';
 import { applyBotTurn, type BotWorker, useWeirdBot } from './useWeirdBot';
 
 /** Thế cờ từ FEN; abilities: ô → ability của quân đứng ở ô đó. */
