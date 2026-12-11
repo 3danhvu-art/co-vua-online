@@ -33,3 +33,47 @@
   .wcb .wc-badges { left: 0; bottom: 0; gap: 1px; }
   .wcb .wc-badge { --s: 11px; filter: none; border-width: 1px; padding: 0 1px; font-size: 8px; }
 }
+
+/*
+ * Sticker icons by AI 3 (art/icons/<code>.png 24px, small/<code>.png 12px for phone-sized chips).
+ * The icon replaces the letters; the ability name stays in title/aria-label where the markup has it.
+ */
+.wc-badge[class*='wc-ab-'] {
+  min-width: 0;
+  width: var(--s);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: var(--icon) center / contain no-repeat;
+  image-rendering: pixelated;
+  color: transparent;
+  font-size: 0;
+}
+.wc-side-b .wc-badge[class*='wc-ab-'] { background: var(--icon) center / contain no-repeat; }
+.wcb .wc-badge[class*='wc-ab-'] { filter: none; }
+.wc-ab-shield { --icon: url('/art/icons/shield.png'); }
+.wc-ab-break { --icon: url('/art/icons/break.png'); }
+.wc-ab-jump { --icon: url('/art/icons/jump.png'); }
+.wc-ab-boom { --icon: url('/art/icons/boom.png'); }
+.wc-ab-confident { --icon: url('/art/icons/confident.png'); }
+.wc-ab-zombie { --icon: url('/art/icons/zombie.png'); }
+.wc-ab-castle { --icon: url('/art/icons/castle.png'); }
+.wc-ab-struggle { --icon: url('/art/icons/struggle.png'); }
+.wc-ab-quick { --icon: url('/art/icons/quick.png'); }
+.wc-ab-fear { --icon: url('/art/icons/fear.png'); }
+.wc-ab-bash { --icon: url('/art/icons/bash.png'); }
+@media (max-width: 767px) {
+  .wcb .wc-ab-shield { --icon: url('/art/icons/small/shield.png'); }
+  .wcb .wc-ab-break { --icon: url('/art/icons/small/break.png'); }
+  .wcb .wc-ab-jump { --icon: url('/art/icons/small/jump.png'); }
+  .wcb .wc-ab-boom { --icon: url('/art/icons/small/boom.png'); }
+  .wcb .wc-ab-confident { --icon: url('/art/icons/small/confident.png'); }
+  .wcb .wc-ab-zombie { --icon: url('/art/icons/small/zombie.png'); }
+  .wcb .wc-ab-castle { --icon: url('/art/icons/small/castle.png'); }
+  .wcb .wc-ab-struggle { --icon: url('/art/icons/small/struggle.png'); }
+  .wcb .wc-ab-quick { --icon: url('/art/icons/small/quick.png'); }
+  .wcb .wc-ab-fear { --icon: url('/art/icons/small/fear.png'); }
+  .wcb .wc-ab-bash { --icon: url('/art/icons/small/bash.png'); }
+  .wcb .wc-badge[class*='wc-ab-'] { --s: 12px; }
+}
+.wcw-strip .wc-badge[class*='wc-ab-'] { --s: 12px; }
