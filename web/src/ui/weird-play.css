@@ -134,6 +134,8 @@
 .wcw-actions .wc-btn { padding-inline: 10px; justify-content: center; white-space: normal; overflow-wrap: anywhere; }
 .wcw-actions .wc-btn:last-child { grid-column: 1 / -1; }
 .wcw-note { margin: 0; font-size: 13px; line-height: 1.4; }
+.wcw-analysis-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.wcw-analysis-line { margin: 0; padding-inline-start: 1.5em; overflow-wrap: anywhere; }
 
 .wcw-moves summary, .wcw-help summary { cursor: pointer; list-style: none; margin-bottom: 0; }
 .wcw-moves summary::-webkit-details-marker, .wcw-help summary::-webkit-details-marker { display: none; }

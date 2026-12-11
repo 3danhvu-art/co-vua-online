@@ -43,6 +43,9 @@ function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = [])
   return next;
 }
 
+/** Khởi đầu tìm kiếm với thông tin bên đang đi được phép biết. */
+export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(weirdView(state, state.turn));
+
 export function newWeirdGame(loadouts: Record<Color, Loadout>): WeirdState {
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
@@ -146,12 +149,13 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
         ? move.to > move.from ? 'O-O' : 'O-O-O'
         : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
   let mark: string;
-  if (after.extra !== null) {
+  if (crowned) mark = '+';
+  else if (after.extra !== null) {
     // Còn nước thêm của Xe: lượt chưa đổi, xét Vua đối thủ.
     mark = inCheck(after.board, other(after.turn)) ? '+' : '';
   } else {
     const status = weirdStatus(after);
-    mark = status.over && status.reason === 'checkmate' && !crowned ? '#' : weirdInCheck(after) ? '+' : '';
+    mark = status.over && status.reason === 'checkmate' ? '#' : weirdInCheck(after) ? '+' : '';
   }
   // Nước bị chặn bằng ability vẫn kích hoạt (đã lộ) nên vẫn ghi tên.
   const tag = TAG[move.kind];
@@ -163,6 +167,16 @@ export const weirdCanPass = (state: WeirdState): boolean =>
   state.extra !== null && legalMoves(state).some((m) => m.kind === 'pass');
 
 export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
+
+/** Áp dụng một hành động đã lấy từ danh sách nước hợp lệ. */
+export function advanceWeird(state: WeirdState, move: WeirdMove) {
+  const applied = applyMove(state, move);
+  const next = withSeen(applied.state, state.seen);
+  const crowned = next.extra === null && weirdInCheck(next) && legalMoves(next).length === 0 ? crown(next) : null;
+  return crowned
+    ? { state: withSeen(crowned.state, next.seen), events: [...applied.events, ...crowned.events], crowned: true }
+    : { state: next, events: applied.events, crowned: false };
+}
 
 /**
  * Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp.
@@ -179,13 +193,8 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
     (m) => m.from === chosen.from && m.to === chosen.to && m.kind === chosen.kind && m.promotion === chosen.promotion,
   );
   if (!move) return 'forbidden';
-  const applied = applyMove(state, move);
-  const next = withSeen(applied.state, state.seen);
-  // Bên đến lượt bị chiếu hết theo luật thật: xét Struggle Round trước khi xử thua (nước thêm luôn có pass).
-  const crowned = next.extra === null && weirdInCheck(next) && legalMoves(next).length === 0 ? crown(next) : null;
-  const text = notation(state, move, applied.events, next, crowned !== null);
-  if (!crowned) return { state: next, events: applied.events, notation: text };
-  return { state: withSeen(crowned.state, next.seen), events: [...applied.events, ...crowned.events], notation: text };
+  const next = advanceWeird(state, move);
+  return { state: next.state, events: next.events, notation: notation(state, move, next.events, next.state, next.crowned) };
 }
 
 /** Dựng lại ván từ bộ trang bị và danh sách nước đi; ném lỗi nếu có nước sai. */

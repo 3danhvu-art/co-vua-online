@@ -1,0 +1,98 @@
+import type { Color } from '../rules';
+import { fileOf, live, nameOf, rankOf, type PieceType, type WeirdState } from './board';
+import { advanceWeird, legalMoves, weirdHintPosition, weirdStatus, type MoveInput } from './game';
+import type { WeirdMove } from './moves';
+
+const VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
+const MATE = 100_000;
+const DEFAULT_NODES = 512;
+const MAX_NODES = 4_096;
+const MAX_DEPTH = 4;
+
+export type WeirdAnalysis = {
+  best: MoveInput | null;
+  line: MoveInput[];
+  /** Evaluation points from the perspective of the side that requested analysis. */
+  score: number;
+  depth: number;
+  nodes: number;
+};
+
+function material(state: WeirdState, side: Color): number {
+  let score = 0;
+  for (const [square, piece] of state.board.entries()) {
+    if (!piece) continue;
+    const development = piece.type === 'p' ? 5 * (piece.color === 'w' ? rankOf(square) : 7 - rankOf(square))
+      : piece.type === 'k' ? 0 : 2 * (7 - Math.abs(3.5 - rankOf(square)) - Math.abs(3.5 - fileOf(square)));
+    const abilities = piece.abilities.filter((code) => live(piece, code)).length * 13;
+    const value = VALUE[piece.type] + development + abilities + piece.boost * 5 - piece.fear * 10 - piece.wait * 12;
+    score += piece.color === side ? value : -value;
+  }
+  return score;
+}
+
+function orderValue(state: WeirdState, move: WeirdMove): number {
+  const victim = move.kind === 'enpassant' ? 100 : VALUE[state.board[move.to]?.type ?? 'k'];
+  const capture = move.kind === 'bash' || move.kind === 'pass' ? 0 : victim;
+  const promotion = move.promotion ? VALUE[move.promotion] - VALUE.p : 0;
+  return capture + promotion + (move.kind === 'castle' || move.kind === 'forceCastle' ? 20 : 0);
+}
+
+function input(move: WeirdMove): MoveInput {
+  return { from: nameOf(move.from), to: nameOf(move.to), via: move.kind, ...(move.promotion && { promotion: move.promotion }) };
+}
+
+type Line = { score: number; moves: WeirdMove[] };
+
+/** Deterministic search of Weird actions. Extra rook actions keep the same maximizing side. */
+export function analyseWeird(
+  state: WeirdState,
+  options: { mode?: 'hint' | 'review'; maxDepth?: number; maxNodes?: number } = {},
+): WeirdAnalysis {
+  const root = options.mode === 'review' ? state : weirdHintPosition(state);
+  const side = root.turn;
+  const maxDepth = Number.isSafeInteger(options.maxDepth) ? Math.min(MAX_DEPTH, Math.max(1, options.maxDepth!)) : 3;
+  const maxNodes = Number.isSafeInteger(options.maxNodes) ? Math.min(MAX_NODES, Math.max(1, options.maxNodes!)) : DEFAULT_NODES;
+  let nodes = 0;
+
+  function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number): Line | null {
+    if (nodes >= maxNodes) return null;
+    nodes++;
+    const status = weirdStatus(position);
+    if (status.over) return {
+      score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply,
+      moves: [],
+    };
+    if (depth === 0) return { score: material(position, side), moves: [] };
+
+    const maximize = position.turn === side;
+    const moves = [...legalMoves(position)].sort((a, b) => orderValue(position, b) - orderValue(position, a));
+    let best: Line | undefined;
+    for (const move of moves) {
+      const reply = search(advanceWeird(position, move).state, depth - 1, ply + 1, alpha, beta);
+      if (!reply) return null;
+      if (!best || (maximize ? reply.score > best.score : reply.score < best.score)) {
+        best = { score: reply.score, moves: [move, ...reply.moves] };
+      }
+      if (maximize) alpha = Math.max(alpha, best.score);
+      else beta = Math.min(beta, best.score);
+      if (alpha >= beta) break;
+    }
+    return best ?? null;
+  }
+
+  const status = weirdStatus(root);
+  if (status.over) return {
+    best: null, line: [], score: status.winner ? (status.winner === side ? MATE : -MATE) : 0, depth: 0, nodes: 1,
+  };
+  let line: Line = { score: material(root, side), moves: [] };
+  let depth = 0;
+  for (let attempt = 1; attempt <= maxDepth; attempt++) {
+    const completed = search(root, attempt, 0, -Infinity, Infinity);
+    if (!completed) break;
+    depth = attempt;
+    line = completed;
+  }
+  const actions = line.moves.map(input);
+  return { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
+}

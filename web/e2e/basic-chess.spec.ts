@@ -75,6 +75,44 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.getByText('9 nước', { exact: true })).toBeVisible();
   });
 
+  test('/weird: gợi ý trong ván và xem lại bằng engine riêng sau khi kết thúc', async ({ page }) => {
+    const seed = async (finished: boolean) => page.evaluate((over) => {
+      const white = {
+        c2: ['boom'], d2: ['zombie'], e2: ['bash'], f2: ['break'],
+        e1: ['quick'], d1: ['shield'], a1: ['castle'], b1: ['jump'],
+      };
+      const black = Object.fromEntries(Object.entries(white).map(([square, skills]) => [
+        square[0] + (square[1] === '1' ? '8' : '7'), skills,
+      ]));
+      const moves = over ? [
+        { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' },
+        { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
+      ] : [];
+      localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 2, white, black, moves }));
+    }, finished);
+
+    await seed(false);
+    await page.goto('/weird');
+    await expect(page.getByRole('button', { name: 'Xem lại ván' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Gợi ý', exact: true }).click();
+    await expect(page.getByText(/^[a-h][1-8] → [a-h][1-8]/)).toBeVisible();
+    await page.getByRole('gridcell', { name: /^f2\b/ }).click();
+    await page.getByRole('gridcell', { name: /^f3\b/ }).click();
+    await expect(page.getByText(/^[a-h][1-8] → [a-h][1-8]/)).toHaveCount(0);
+
+    await seed(true);
+    await page.reload();
+    await page.getByRole('button', { name: 'Xem lại ván' }).click();
+    await expect(page.getByRole('button', { name: 'Nước trước' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Nước sau' }).click();
+    await expect(page.getByText('1 / 4')).toBeVisible();
+    await expect(page.getByText(/^[a-h][1-8] → [a-h][1-8]/).first()).toBeVisible();
+    await page.getByRole('button', { name: /Về ván cờ/ }).click();
+    await expect(page.getByRole('button', { name: 'Đi lại' })).toBeDisabled();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Đi lại' })).toBeDisabled();
+  });
+
   test('2. /coach: Huấn luyện viên phân tích, Threat Radar & gợi ý 2 nấc', async ({ page }) => {
     await page.goto('/coach');
     await page.getByRole('button', { name: 'Bắt đầu' }).click();

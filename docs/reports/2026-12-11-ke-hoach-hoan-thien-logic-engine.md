@@ -171,3 +171,17 @@ node --import tsx web/scripts/bench-bot.ts --latency
 node --import tsx web/scripts/bench-bot.ts --grading
 node --import tsx web/scripts/bench-bot.ts --review
 ```
+
+## Phần 5 · Engine dành cho WeirdChess
+
+Nhánh làm phần 5 tích hợp phần 1–4 và bản sửa test máy chủ với luật Ability V2 từ `main`. Trên cây mã tích hợp, đã chạy lại 7 ca chấm nước, 3 ván đối chứng server và cặp Bot 1400–1500. Luật lặp thế ở Weird V2 tiếp tục xét quyền bắt Tốt qua đường hợp lệ, kể cả khi cho phép hoặc cấm nước bắt phụ thuộc hiệu ứng kỹ năng.
+
+Engine Weird dùng bộ sinh nước hợp lệ, thao tác chuyển trạng thái và kết quả ván của chính biến thể. Mỗi hành động giữ ô đi, ô đến, kiểu nước, quân phong cấp và quyền bỏ nước thêm. Bộ tìm kiếm chọn bên tối đa hóa theo người còn quyền đi, để cả Force Castle và nước thêm của Xe vẫn thuộc cùng một bên. Struggle Round xét lên ngôi trước khi đánh giá chiếu hết.
+
+- Gợi ý giữa ván dựa vào trang bị của bên đang đi và kỹ năng đối thủ đã lộ. Web chỉ gửi trạng thái đã lọc cho worker. Nhánh gợi ý bắt đầu lịch sử lặp thế từ vị trí hiện tại để tránh đưa khóa chứa trang bị ẩn vào phép tìm kiếm.
+- Xem lại trên `/weird` đi qua từng hành động, gồm nước thêm hoặc bỏ nước thêm, và dùng cả hai bộ trang bị cùng lịch sử ván thật. Khi chọn mở xem lại, ván đã kết thúc khóa Đi lại để giữ công bằng nếu người chơi đã xem kết quả phân tích bằng dữ liệu đầy đủ.
+- Tìm kiếm alpha–beta tăng độ sâu, mặc định tối đa 512 nút và ba hành động. Nếu hết ngân sách giữa một độ sâu, dùng kết quả của độ sâu đã hoàn tất. Điểm nội bộ dựa vào vật chất, khả năng tiến quân, kỹ năng còn dùng và các bộ đếm. Đây là phép tìm kiếm ngắn cho Weird chơi chung máy. Chưa hiệu chuẩn Elo, dự đoán trang bị ẩn hay gắn nhãn chất lượng từng nước cho Weird.
+
+Bộ test chuyển trạng thái kiểm tra đủ 11 kỹ năng, đồng thời kiểm tra chiếu hết, phong cấp, nước thêm, tính hợp lệ của đường gợi ý và việc giữ kín kỹ năng. Trên Cloud, chín cặp preset ở vị trí ban đầu hoàn thành độ sâu 2 trong ngân sách 512 nút, mất khoảng 40–237 ms trong lượt đo Node. Web dùng worker riêng để bàn cờ vẫn phản hồi trong lúc chờ.
+
+Lượt kiểm tra phần 4 trên bản tích hợp đạt 7/7 ca chấm nước và 3/3 ván đối chứng server. Sau bốn ván ngắn chạy theo ngân sách nút, mức 1500 đạt 59,6 trên thang đánh giá trung bình khi gặp 1400. Build đạt, unit test Shared 149/149, Server 70/70 và Web 361/361. Chromium Playwright đạt 21/21, gồm gợi ý đang chơi, đặt lại gợi ý sau khi đi, duyệt ván đã kết thúc và giữ khóa Đi lại sau khi tải lại trang.

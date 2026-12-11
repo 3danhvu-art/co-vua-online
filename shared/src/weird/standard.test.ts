@@ -32,8 +32,8 @@ describe('không có ability thì giống cờ vua chuẩn', () => {
     const play = (san: string) => {
       const { from, to } = chess.move(san);
       const result = playWeird(state, { from, to });
-      expect(result).not.toBeNull();
-      state = result!.state;
+      if (!result || result === 'forbidden') throw new Error(`Nước đối chứng không hợp lệ: ${san}`);
+      state = result.state;
     };
     play('d5');
     expect(chess.moves({ verbose: true }).filter((move) => move.isEnPassant()).map((move) => move.from)).toEqual(legalCapturers);

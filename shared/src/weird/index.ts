@@ -22,3 +22,4 @@ export type { Preset } from './loadout';
 export { ABILITY_KINDS } from './moves';
 export { weirdView } from './view';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';
+export { analyseWeird, type WeirdAnalysis } from './engine';
