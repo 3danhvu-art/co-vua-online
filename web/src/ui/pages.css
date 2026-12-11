@@ -283,6 +283,9 @@
 .wc .wcp-hello { font-size: 30px; text-shadow: none; overflow-wrap: anywhere; }
 .wcp-ratings { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--text-2); font-size: 15px; }
 .wcp-ratings b { font-family: var(--font-pixel); color: var(--text); font-size: 18px; }
+.wcp-casual { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 24px; }
+.wcp-casual-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.wcp-casual-actions .wc-btn { flex: 1 1 180px; text-align: center; }
 .wcp-play { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px 24px; }
 .wcp-mode-note { color: var(--text-2); font-size: 15px; }
 .wcp-search { width: 100%; font-size: 24px; min-height: 64px; }
