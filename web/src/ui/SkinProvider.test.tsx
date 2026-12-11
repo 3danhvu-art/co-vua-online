@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { SKINS, type SkinDef } from './skin';
+import { SkinProvider, useSkin } from './SkinProvider';
+import { ThemeToggle } from './components';
+import { SettingsPage, type Settings } from './pages';
+
+const reg: Record<string, SkinDef> = {
+  ...SKINS,
+  night: { id: 'night', baseTheme: 'dark', pieces: true },
+  plain: { id: 'plain', baseTheme: 'light', pieces: false },
+};
+
+let setSkin: (id: string) => void = () => {};
+function Probe() {
+  const skin = useSkin();
+  setSkin = skin.setSkin;
+  return <img alt="queen" src={skin.pieceSrc('wq')} />;
+}
+
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  cleanup();
+  delete document.documentElement.dataset.skin;
+  delete document.documentElement.dataset.theme;
+});
+
+it('đổi hình quân và data-skin khi đổi skin', () => {
+  render(<SkinProvider registry={reg}><Probe /></SkinProvider>);
+  expect(screen.getByAltText('queen').getAttribute('src')).toBe('/art/pieces/wq.png');
+  expect(document.documentElement.dataset.skin).toBe('default');
+  act(() => setSkin('night'));
+  expect(screen.getByAltText('queen').getAttribute('src')).toBe('/art/skins/night/pieces/wq.png');
+  expect(document.documentElement.dataset.skin).toBe('night');
+  expect(localStorage.getItem('wc-skin')).toBe('night');
+});
+
+it('skin không có bộ quân riêng dùng quân mặc định', () => {
+  localStorage.setItem('wc-skin', 'plain');
+  render(<SkinProvider registry={reg}><Probe /></SkinProvider>);
+  expect(screen.getByAltText('queen').getAttribute('src')).toBe('/art/pieces/wq.png');
+  expect(document.documentElement.dataset.skin).toBe('plain');
+});
+
+it('ngoài provider dùng skin default', () => {
+  render(<Probe />);
+  expect(screen.getByAltText('queen').getAttribute('src')).toBe('/art/pieces/wq.png');
+});
+
+it('ẩn nút Ngày/Đêm ở skin có giao diện cố định', () => {
+  localStorage.setItem('wc-skin', 'night');
+  const fixed = render(<SkinProvider registry={reg}><ThemeToggle theme="dark" onToggle={() => {}} /></SkinProvider>);
+  expect(fixed.container.innerHTML).toBe('');
+  fixed.unmount();
+  localStorage.clear();
+  const free = render(<SkinProvider registry={reg}><ThemeToggle theme="dark" onToggle={() => {}} /></SkinProvider>);
+  expect(free.getByRole('button')).toBeTruthy();
+});
+
+const settings: Settings = { motion: 'system', shake: true, coords: true, confirmResign: true, iconStyle: 'pixel', moveEffects: true };
+function renderSettings() {
+  return render(
+    <MemoryRouter>
+      <SkinProvider registry={reg}>
+        <SettingsPage theme="dark" onToggleTheme={() => {}} themeChoice="dark" onTheme={() => {}} settings={settings} onChange={() => {}} backTo="/" />
+      </SkinProvider>
+    </MemoryRouter>,
+  );
+}
+
+it('trang Cài đặt bỏ lựa chọn Ngày/Đêm ở skin cố định', () => {
+  localStorage.setItem('wc-skin', 'night');
+  const fixed = renderSettings();
+  expect(fixed.container.querySelectorAll('input[name="theme"]')).toHaveLength(0);
+  fixed.unmount();
+  localStorage.clear();
+  const free = renderSettings();
+  expect(free.container.querySelectorAll('input[name="theme"]')).toHaveLength(3);
+});

@@ -48,3 +48,19 @@ it('cho hủy phong cấp và chọn quân theo màu đang đi khi bàn cờ nh�
   fireEvent.click(screen.getByRole('button', { name: 'Mã' }));
   expect(onMove).toHaveBeenCalledWith([...moves, 'gxh1=N'], 'g2', 'h1', 'n');
 });
+
+it('vẽ quân theo skin đang dùng', async () => {
+  const { SkinProvider, useSkin } = await import('./ui/SkinProvider');
+  const { SKINS } = await import('./ui/skin');
+  const reg = { ...SKINS, night: { id: 'night', baseTheme: 'dark' as const, pieces: true } };
+  let setSkin: (id: string) => void = () => {};
+  function Grab() { setSkin = useSkin().setSkin; return null; }
+  localStorage.clear();
+  render(<SkinProvider registry={reg}><Grab /><GameBoard moves={[]} orientation="white" enabled={false} onMove={() => {}} /></SkinProvider>);
+  act(() => setSkin('night'));
+  const queen = render(<>{board.pieces!.wQ!()}</>);
+  expect(queen.container.querySelector('img')?.getAttribute('src')).toBe('/art/skins/night/pieces/wq.png');
+  localStorage.clear();
+  delete document.documentElement.dataset.skin;
+  delete document.documentElement.dataset.theme;
+});

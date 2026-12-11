@@ -1,7 +1,8 @@
 import { useLocale } from './i18n/LocaleProvider';
 import type { Color, Promotion } from 'shared';
 import { PixelDialog } from './ui/components';
-import { pieceKind, pieceSrc } from './ui/game-data';
+import { pieceKind } from './ui/game-data';
+import { useSkin } from './ui/SkinProvider';
 import './ui/promotion.css';
 
 const CHOICES: readonly Promotion[] = ['q', 'r', 'b', 'n'];
@@ -10,6 +11,7 @@ type Props = { side: Color; to: string | undefined; onPick: (piece: Promotion) =
 
 export default function PromotionPicker({ side, to, onPick, onCancel }: Props) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
   return (
     <PixelDialog
       open={to !== undefined}

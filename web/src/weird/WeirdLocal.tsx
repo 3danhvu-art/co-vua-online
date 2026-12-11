@@ -7,7 +7,8 @@ import {
   weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
-import { type PieceCode, pieceSrc } from '../ui/game-data';
+import { type PieceCode } from '../ui/game-data';
+import { useSkin } from '../ui/SkinProvider';
 import type { LogEntry } from '../ui/match';
 import { WeirdSetup, WeirdTable } from '../ui/weird-play';
 import { describe } from './events';
@@ -73,6 +74,7 @@ export default function WeirdLocal() {
 
 function Setup({ onStart }: { onStart: (white: string, black: string) => void }) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
   const [white, setWhite] = useState(PRESETS[0].id);
   const [black, setBlack] = useState(PRESETS[0].id);
   const errors = useMemo(() => {
@@ -96,6 +98,7 @@ function Setup({ onStart }: { onStart: (white: string, black: string) => void })
 
 function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);

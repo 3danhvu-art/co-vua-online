@@ -7,6 +7,7 @@ import type { IconStyle } from './GameIcon';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
 import { ABILITY, artIcon, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
+import { useSkin } from './SkinProvider';
 import { Link, NavLink } from 'react-router';
 import './board.css';
 import './pages.css';
@@ -467,6 +468,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
   backTo: string;
 }) {
   const { t } = useLocale();
+  const { skin } = useSkin();
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value });
   return (
     <div className="wc-shell">
@@ -482,7 +484,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
       <main className="wcp-settings">
         <h1>{t('settings')}</h1>
         <Panel title={t('appearance')}>
-          <fieldset className="wcp-themes">
+          {skin.baseTheme === null && <fieldset className="wcp-themes">
             <legend className="wc-hint">{t('themePreferenceHint')}</legend>
             {([['dark', t('pages.dark'), t('purpleStoneBoardForLate')], ['light', t('pages.light'), t('warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
               <label key={value} className={`wcp-theme-opt t-${value}`}>
@@ -492,7 +494,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
                 <small>{note}</small>
               </label>
             ))}
-          </fieldset>
+          </fieldset>}
         </Panel>
 
         <Panel title={t('iconStyleTitle')}>

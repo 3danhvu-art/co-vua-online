@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { type MoveInput, type Promotion, weirdNeedsPromotion, type WeirdState, weirdTargets } from 'shared';
 import PromotionPicker from '../PromotionPicker';
 import PixelBoard, { type MoveFx } from '../ui/board';
-import { pieceSrc } from '../ui/game-data';
+import { useSkin } from '../ui/SkinProvider';
 import { weirdBoardView } from '../ui/weird-play';
 
 type Props = {
@@ -20,6 +20,7 @@ type Props = {
 /** Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board) có dấu ability trên từng quân. */
 export default function WeirdBoard({ state, orientation, enabled, lastMove = null, fx = null, onMove, onSelect }: Props) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
 

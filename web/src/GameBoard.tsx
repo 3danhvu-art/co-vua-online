@@ -1,5 +1,5 @@
 import { useLocale } from './i18n/LocaleProvider';
-import { type CSSProperties, useEffect, useLayoutEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { needsPromotion, playMove, type Promotion, replay, targetsFrom } from 'shared';
 import { KINDS, type MoveKind } from './analysis/judge';
@@ -7,7 +7,8 @@ import type { BoardArrow } from './analysis/guide';
 import MoveIcon from './analysis/MoveIcon';
 import GameIcon from './ui/GameIcon';
 import PromotionPicker from './PromotionPicker';
-import { coloredPiece, type PieceCode, pieceSrc } from './ui/game-data';
+import { coloredPiece, type PieceCode } from './ui/game-data';
+import { useSkin } from './ui/SkinProvider';
 import { playSfx } from './audio/soundManager';
 import './ui/board-effects.css';
 
@@ -16,7 +17,7 @@ const TARGET: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, rgba(0, 0, 0, 0.3) 22%, transparent 24%)',
 };
 
-const PIECES: ChessboardOptions['pieces'] = Object.fromEntries(
+const boardPieces = (pieceSrc: (code: PieceCode) => string): ChessboardOptions['pieces'] => Object.fromEntries(
   ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => [
     side + type.toUpperCase(),
     () => <img className="wcc-piece" src={pieceSrc(`${side}${type}` as PieceCode)} alt="" draggable={false} />,
@@ -53,6 +54,8 @@ export default function GameBoard({
   moves, fen, orientation, enabled, onMove, arrows, lastMoveKind, showCheckmate, celebrateLastMove, animateOrientation,
 }: Props) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
+  const pieces = useMemo(() => boardPieces(pieceSrc), [pieceSrc]);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [visibleSide, setVisibleSide] = useState(orientation);
@@ -135,7 +138,7 @@ export default function GameBoard({
         <Chessboard
           options={{
             position: chess.fen(),
-            pieces: PIECES,
+            pieces,
             boardOrientation: side,
             squareStyles,
             arrows: arrows ?? [],
