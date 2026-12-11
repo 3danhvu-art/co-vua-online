@@ -1,0 +1,38 @@
+import { Chess } from 'chess.js';
+import { expect, it } from 'vitest';
+import { suggestedMoves } from './guide';
+import type { Eval } from './judge';
+import { bookKey } from './openings';
+
+it('uses move quality for arrows and skips known openings and weak alternatives', () => {
+  const chess = new Chess();
+  const fen = chess.fen();
+  const afterBook = chess.move('e4').after;
+  const evaluation: Eval = {
+    score: { cp: 0 }, best: 'e2e4',
+    lines: [
+      { score: { cp: 0 }, moves: ['e2e4'] },
+      { score: { cp: -15 }, moves: ['d2d4'] },
+      { score: { cp: -35 }, moves: ['g1f3'] },
+      { score: { cp: -300 }, moves: ['f2f3'] },
+    ],
+  };
+  const book = new Map([[bookKey(afterBook), { eco: 'B00', name: 'King’s Pawn' }]]);
+  const suggestions = suggestedMoves(fen, evaluation, book);
+  expect(suggestions.map(({ kind }) => kind)).toEqual(['book', 'excellent', 'good', 'blunder']);
+  expect(suggestions.flatMap(({ arrow }) => arrow ? [arrow.kind] : [])).toEqual(['excellent', 'good']);
+});
+
+it('marks a sound sacrifice as brilliant and reports black moves in white points', () => {
+  const chess = new Chess();
+  for (const san of ['e4', 'e5', 'Nf3', 'Nc6']) chess.move(san);
+  const [sacrifice] = suggestedMoves(chess.fen(), {
+    score: { cp: 0 }, best: 'f3d4', lines: [{ score: { cp: 12 }, moves: ['f3d4', 'e5d4'] }],
+  }, null);
+  expect(sacrifice.arrow?.kind).toBe('brilliant');
+  chess.move('Bb5');
+  const [black] = suggestedMoves(chess.fen(), {
+    score: { cp: -60 }, best: 'a7a6', lines: [{ score: { cp: 60 }, moves: ['a7a6'] }],
+  }, null);
+  expect(black.score).toEqual({ cp: -60 });
+});

@@ -6,6 +6,11 @@ export type Book = Map<string, Opening>;
 
 export const bookKey = (fen: string): string => fen.split(' ').slice(0, 4).join(' ');
 
+/** Some book entries append move notation to the opening name. Omit it in narration. */
+export function openingNarrationName(name: string): string {
+  return name.replace(/[:,]\s*(?:(?:with|early)\s+(?:\.+\s*)?|(?:\d+\s*)?\.+\s*)[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8].*$/i, '');
+}
+
 let cached: Promise<Book> | null = null;
 
 /** Tải sách khai cuộc một lần cho cả phiên; lỗi (kể cả 404) thì từ chối và lần sau thử lại. */
@@ -21,8 +26,8 @@ export function loadBook(): Promise<Book> {
 }
 
 /** `plies`: số nước liên tiếp từ đầu ván mà thế vẫn có trong sách; `opening`: mục của nước cuối trong số đó. */
-export function bookInfo(book: Book, moves: readonly string[]): { plies: number; opening: Opening | null } {
-  const chess = new Chess();
+export function bookInfo(book: Book, moves: readonly string[], fen?: string): { plies: number; opening: Opening | null } {
+  const chess = new Chess(fen);
   let plies = 0;
   let opening: Opening | null = null;
   for (const san of moves) {

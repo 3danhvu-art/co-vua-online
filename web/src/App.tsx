@@ -1,37 +1,67 @@
+import type { MessageKey } from './i18n/messages/vi';
+import { useLocale } from './i18n/LocaleProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { type ReactNode, useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router';
+import AnalysisBoard from './analysis/AnalysisBoard';
 import RequireAuth from './app/RequireAuth';
 import { submitAuth } from './app/auth';
+import { installUiClickSfx } from './audio/soundManager';
 import { useSettings } from './app/settings';
 import Shell from './app/Shell';
 import SignedIn, { type SignedInView } from './app/SignedIn';
 import { useAccount } from './app/useAccount';
 import BotGame from './bot/BotGame';
+import CoursePage from './courses/CoursePage';
+import BoardEditor from './editor/BoardEditor';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
+import { syncLearningProgressOnLogin } from './lib/supabaseProgress';
 import LocalGame from './LocalGame';
 import { useOnline } from './online/useOnline';
-import { Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
+import PuzzleGame from './puzzles/PuzzleGame';
+import { IconStyleContext } from './ui/GameIcon';
+import { pieceSrc } from './ui/game-data';
+import { GuestLobby, Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
-import { pieceSrc } from './weird/WeirdBoard';
 
-const NO_SERVER = 'Chưa cấu hình máy chủ, chỉ chơi được chung máy và với máy.';
+
+function BotRoute({ initialCoach, moveEffects, guest = false }: { initialCoach?: 'off' | 'mistakes' | 'full'; moveEffects: boolean; guest?: boolean }) {
+  const [params] = useSearchParams();
+  return <BotGame initialCoach={initialCoach} initialFen={params.get('fen') ?? undefined} moveEffects={moveEffects} guest={guest} />;
+}
+
+function AnalysisRoute() {
+  const [params] = useSearchParams();
+  return <AnalysisBoard initialFen={params.get('fen') ?? undefined} />;
+}
 
 type Props = { client?: SupabaseClient | null; online?: typeof useOnline };
 
 export default function App({ client = supabase, online = useOnline }: Props) {
+  const { t } = useLocale();
   const location = useLocation();
   const navigate = useNavigate();
   const { choice, theme, choose, toggle } = useTheme();
   const [settings, setSettings] = useSettings();
   const account = useAccount(client);
   const { session, profile } = account;
+  const userId = session?.user.id ?? null;
+
+  useEffect(() => installUiClickSfx(), []);
+
+  useEffect(() => {
+    if (!client || !userId) return;
+    void syncLearningProgressOnLogin(userId, { client }).catch(() => {
+      // Chưa áp dụng migration hoặc ngoại tuyến: vẫn giữ tiến độ ở localStorage.
+    });
+  }, [client, userId]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const authPendingRef = useRef(false);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [notice, setNotice] = useState<MessageKey | null>(null);
+  const [signOutError, setSignOutError] = useState<MessageKey | null>(null);
 
   useEffect(() => {
     if (location.pathname !== '/login') {
@@ -42,18 +72,24 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   }, [location.pathname]);
 
   async function onSubmit(data: AuthSubmit) {
-    if (!client) return;
+    if (!client || authPendingRef.current) return;
+    authPendingRef.current = true;
     setError(null);
     setNotice(null);
     setBusy(true);
-    const result = await submitAuth(client.auth, data);
-    setError(result.error);
-    setNotice(result.notice);
-    setBusy(false);
+    try {
+      const result = await submitAuth(client.auth, data);
+      setError(result.error);
+      setNotice(result.notice);
+    } finally {
+      authPendingRef.current = false;
+      setBusy(false);
+    }
   }
 
   const chrome = { theme, onToggleTheme: toggle };
   const from = (location.state as { from?: string } | null)?.from ?? '/menu';
+  const authMode = new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'signin';
   const route = (element: ReactNode) => (
     <div className="wc-route" key={location.pathname}>{element}</div>
   );
@@ -61,16 +97,21 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   async function onSignOut() {
     setSignOutError(null);
     const { error: failed } = await account.signOut();
-    if (failed) setSignOutError('Không đăng xuất được. Hãy thử lại.');
+    if (failed) setSignOutError("signOutFailed");
     else navigate('/');
   }
 
   /** signed = null khi chưa đăng nhập (hoặc chưa biết). */
   const routes = (signed: SignedInView | null) => {
     const back = signed ? '/menu' : '/';
-    const offline = (element: ReactNode) => route(<Shell {...chrome} back={back}>{element}</Shell>);
     const guarded = (element: (view: SignedInView) => ReactNode) =>
       signed ? route(signed.page(element(signed))) : <RequireAuth session={session}>{null}</RequireAuth>;
+    const accountPage = (element: ReactNode) => guarded(() => <Shell {...chrome} back="/menu">{element}</Shell>);
+    const classic = (element: ReactNode) => route(
+      <Shell {...chrome} back={signed ? '/menu' : '/guest'}>
+        {session === undefined ? <p className="wc-hint" role="status">{t('loading')}</p> : element}
+      </Shell>,
+    );
 
     return (
       <Routes location={location}>
@@ -86,11 +127,14 @@ export default function App({ client = supabase, online = useOnline }: Props) {
             ) : (
               route(
                 <Login
+                  key={authMode}
                   {...chrome}
                   pieceSrc={pieceSrc}
+                  initialMode={authMode}
                   onSubmit={(data) => void onSubmit(data)}
-                  error={client ? error : NO_SERVER}
-                  notice={notice}
+                  error={client ? (error && t(error)) : t('serverUnavailable')}
+                  notice={notice && t(notice)}
+                  accessHint={from === '/weird' ? t('guest.weirdAccountOnly') : undefined}
                   busy={busy}
                 />,
               )
@@ -102,25 +146,33 @@ export default function App({ client = supabase, online = useOnline }: Props) {
           element={route(
             <>
               {signed?.unfinished && (
-                <p className="wc-hint" role="status">Đang có ván chưa xong, hãy kết thúc ván trước khi đăng xuất.</p>
+                <p className="wc-hint" role="status">{t('finishGameBeforeSignOut')}</p>
               )}
-              {signOutError && <p className="wc-error" role="alert">{signOutError}</p>}
+              {signOutError && <p className="wc-error" role="alert">{t(signOutError)}</p>}
             <SettingsPage
               {...chrome}
               themeChoice={choice}
               onTheme={choose}
               settings={settings}
               onChange={setSettings}
-              backTo={back}
-              name={signed && !signed.unfinished ? (profile?.name ?? '') : undefined}
+              backTo={signed?.unfinished ? '/play' : back}
+              name={signed ? (profile?.name ?? '') : undefined}
               onSignOut={signed && !signed.unfinished ? () => void onSignOut() : undefined}
             />
             </>,
           )}
         />
-        <Route path="/local" element={offline(<LocalGame />)} />
-        <Route path="/weird" element={offline(<WeirdLocal />)} />
-        <Route path="/bot" element={offline(<BotGame />)} />
+        <Route path="/guest" element={signed ? <Navigate to="/menu" replace /> : route(
+          <Shell {...chrome} back="/"><GuestLobby pieceSrc={pieceSrc} /></Shell>,
+        )} />
+        <Route path="/local" element={classic(<LocalGame moveEffects={settings.moveEffects} guest={!signed} />)} />
+        <Route path="/bot" element={classic(<BotRoute moveEffects={settings.moveEffects} guest={!signed} />)} />
+        <Route path="/weird" element={accountPage(<WeirdLocal />)} />
+        <Route path="/coach" element={accountPage(<BotRoute initialCoach="full" moveEffects={settings.moveEffects} />)} />
+        <Route path="/puzzles" element={accountPage(<PuzzleGame userId={userId} client={client} />)} />
+        <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />)} />
+        <Route path="/analysis" element={accountPage(<AnalysisRoute />)} />
+        <Route path="/editor" element={accountPage(<BoardEditor />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route
@@ -136,21 +188,25 @@ export default function App({ client = supabase, online = useOnline }: Props) {
     );
   };
 
-  if (!session) return routes(null);
   return (
-    <SignedIn
-      key={session.user.id}
-      online={online}
-      serverUrl={serverUrl}
-      getToken={account.getToken}
-      profile={profile}
-      profileFailed={account.profileFailed}
-      onRetryProfile={account.retryProfile}
-      onRating={account.setRating}
-      {...chrome}
-      confirmResign={settings.confirmResign}
-    >
-      {routes}
-    </SignedIn>
+    <IconStyleContext.Provider value={settings.iconStyle}>
+      {session ? (
+        <SignedIn
+          key={session.user.id}
+          online={online}
+          serverUrl={serverUrl}
+          getToken={account.getToken}
+          profile={profile}
+          profileFailed={account.profileFailed}
+          onRetryProfile={account.retryProfile}
+          onRating={account.setRating}
+          {...chrome}
+          confirmResign={settings.confirmResign}
+          moveEffects={settings.moveEffects}
+        >
+          {routes}
+        </SignedIn>
+      ) : routes(null)}
+    </IconStyleContext.Provider>
   );
 }

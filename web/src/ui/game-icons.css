@@ -1,0 +1,18 @@
+.wc-game-icon {
+  --icon-size: 24px;
+  display: inline-grid;
+  place-items: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex: none;
+}
+.wc-game-icon img { display: block; width: 100%; height: 100%; }
+.wc-game-icon[data-icon-style='pixel'] img { image-rendering: pixelated; }
+.wc-game-icon[data-kind] { --icon-size: 28px; }
+
+.wcc-status:has(.wc-game-icon),
+.wc-result-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

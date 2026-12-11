@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, KING_CATEGORIES, type Loadout, loadoutErrors, PRESETS, presetFor } from 'shared';
-import { SIDE_NAME, type PieceCode } from '../ui/game-data';
+import { useLocale } from '../i18n/LocaleProvider';
+import type { MessageKey } from '../i18n/messages/vi';
+import { type PieceCode, pieceSrc, SIDE_NAME } from '../ui/game-data';
 import { pieceName } from './events';
-import { pieceSrc } from './WeirdBoard';
 
 const BACK = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'] as const;
 const FILES = 'abcdefgh';
+const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'balanced', attack: 'attack', defense: 'defense' };
 
 /** 16 ô xuất phát của một bên: hàng tốt trước, hàng quân sau, như trên bàn. */
 function homeSquares(side: Color): { square: string; type: string }[] {
@@ -36,6 +38,7 @@ type Props = {
 
 /** Màn tự lắp 8 ability cho một bên. */
 export default function LoadoutEditor({ side, value, onChange, opponentNames }: Props) {
+  const { t } = useLocale();
   const [selected, setSelected] = useState<string | null>(null);
   const errors = loadoutErrors(side, value);
   const total = Object.values(value).reduce((n, codes) => n + codes.length, 0);
@@ -53,18 +56,18 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
 
   return (
     <div className="wcw-editor">
-      <h3>Lắp ability cho {SIDE_NAME[side]}</h3>
+      <h3>{t('loadoutEditor.title', t(SIDE_NAME[side]))}</h3>
 
-      <div role="group" aria-label="Bộ mẫu" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div role="group" aria-label={t('loadoutEditor.presets')} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {PRESETS.map((p) => (
-          <button key={p.id} type="button" className="wc-btn" onClick={() => onChange(presetFor(side, p))}>{p.name}</button>
+          <button key={p.id} type="button" className="wc-btn" onClick={() => onChange(presetFor(side, p))}>{PRESET_NAMES[p.id] ? t(PRESET_NAMES[p.id]) : p.name}</button>
         ))}
       </div>
 
-      <div role="group" aria-label="Quân của bạn" style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 4, margin: '12px 0' }}>
+      <div role="group" aria-label={t('loadoutEditor.yourPieces')} style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 4, margin: '12px 0' }}>
         {homeSquares(side).map(({ square, type }) => {
           const codes = codesAt(square);
-          const name = pieceName(square);
+          const name = pieceName(square, t);
           return (
             <button
               key={square}
@@ -84,7 +87,7 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
 
       {selected && (
         <fieldset>
-          <legend>Ability của {pieceName(selected)}</legend>
+          <legend>{t('weirdPlay.abilitiesOf', pieceName(selected, t))}</legend>
           {ABILITY_CODES.map((code) => {
             const checked = codesAt(selected).includes(code);
             const kingBlocked = selectedType === 'k' && !KING_CATEGORIES.includes(ABILITY_INFO[code].category);
@@ -99,12 +102,12 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
         </fieldset>
       )}
 
-      <p>Đã lắp {total}/8</p>
+      <p>{t('loadoutEditor.equipped', total)}</p>
       {errors.map((e) => <p key={e} className="wcw-error" role="alert"><b aria-hidden>!</b> {e}</p>)}
 
       {opponentNames && (
-        <section aria-label="Đối thủ mang">
-          <h4>Đối thủ mang</h4>
+        <section aria-label={t('loadoutEditor.opponentCarries')}>
+          <h4>{t('loadoutEditor.opponentCarries')}</h4>
           <ul>{opponentNames.map((n) => <li key={n}>{n}</li>)}</ul>
         </section>
       )}

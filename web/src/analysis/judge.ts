@@ -1,3 +1,4 @@
+import type { MessageKey } from '../i18n/messages/vi';
 import { type Color, getStatus } from 'shared';
 import type { Line, Score } from '../bot/engine';
 
@@ -8,17 +9,17 @@ export type MoveKind =
   | 'book' | 'brilliant' | 'great' | 'best' | 'excellent'
   | 'good' | 'inaccuracy' | 'miss' | 'mistake' | 'blunder';
 
-export const KINDS: Record<MoveKind, { label: string; mark: string }> = {
-  book: { label: 'Theo sách', mark: 'Sách' },
-  brilliant: { label: 'Thiên tài', mark: '!!' },
-  great: { label: 'Tuyệt', mark: '!' },
-  best: { label: 'Tốt nhất', mark: '★' },
-  excellent: { label: 'Xuất sắc', mark: '' },
-  good: { label: 'Tốt', mark: '' },
-  inaccuracy: { label: 'Thiếu chính xác', mark: '?!' },
-  miss: { label: 'Bỏ lỡ', mark: '✗' },
-  mistake: { label: 'Sai lầm', mark: '?' },
-  blunder: { label: 'Sai lầm nghiêm trọng', mark: '??' },
+export const KINDS: Record<MoveKind, { label: MessageKey }> = {
+  book: { label: 'bookMoveLabel' },
+  brilliant: { label: 'brilliant' },
+  great: { label: 'great' },
+  best: { label: 'best' },
+  excellent: { label: 'excellent' },
+  good: { label: 'good' },
+  inaccuracy: { label: 'inaccuracy' },
+  miss: { label: 'miss' },
+  mistake: { label: 'mistake' },
+  blunder: { label: 'blunder' },
 };
 
 /** Thứ tự các hàng trong bảng tóm tắt. */
@@ -38,8 +39,8 @@ export function winChance(score: Score): number {
 }
 
 /** Thế đã kết thúc thì biết ngay điểm, không cần hỏi máy. */
-export function finalEval(moves: readonly string[]): Eval | null {
-  const status = getStatus(moves);
+export function finalEval(moves: readonly string[], fen?: string): Eval | null {
+  const status = getStatus(moves, fen);
   if (!status.over) return null;
   const score: Score = status.winner ? { mate: status.winner === 'w' ? 1 : -1 } : { cp: 0 };
   return { score, best: null, lines: [] };

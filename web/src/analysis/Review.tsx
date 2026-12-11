@@ -1,32 +1,52 @@
-import { useEffect, useState } from 'react';
-import { replay } from 'shared';
+import { useLocale } from '../i18n/LocaleProvider';
+import { useEffect, useRef, useState } from 'react';
+import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../GameBoard';
 import type { Engine } from '../bot/engine';
+import GameIcon from '../ui/GameIcon';
+import BoardSidebar from '../ui/BoardSidebar';
 import { KINDS } from './judge';
 import MoveCard from './MoveCard';
+import MoveIcon from './MoveIcon';
 import type { Book } from './openings';
 import { Chart, EngineError, EvalBar } from './parts';
 import ReviewSummary from './ReviewSummary';
 import { useAnalysis } from './useAnalysis';
 
-type Props = { moves: string[]; orientation: 'white' | 'black'; createEngine?: () => Engine; loadBook?: () => Promise<Book> };
+type Props = {
+  moves: string[];
+  orientation: 'white' | 'black';
+  createEngine?: () => Engine;
+  loadBook?: () => Promise<Book>;
+  onBack?: () => void;
+  backLabel?: string;
+};
 
 const STEP_MS = 600;
-const Credit = () => <p className="credit">Sách khai cuộc: lichess-org/chess-openings (CC0)</p>;
+function Credit() {
+  const { t } = useLocale();
+  return <p className="credit">{t('openingBookCredit')}</p>;
+}
 
 /** Xem lại một ván đã chơi, kèm đánh giá. Không dùng cho ván online đang đấu. */
-export default function Review({ moves, orientation, createEngine, loadBook }: Props) {
+export default function Review({ moves, orientation, createEngine, loadBook, onBack, backLabel }: Props) {
+  const { t } = useLocale();
   // null: màn tóm tắt; số: đang xem nước thứ `step`.
   const [step, setStep] = useState<number | null>(null);
   // Số nước của đường tốt hơn đã hiện; null: không phát.
   const [played, setPlayed] = useState<number | null>(null);
+  const moveList = useRef<HTMLOListElement>(null);
   const { evals, reviewed, opening, progress, failed, retry } = useAnalysis(moves, true, { createEngine, loadBook, order: 'fromStart' });
   const go = (next: number) => {
     setPlayed(null);
     setStep(Math.min(moves.length, Math.max(0, next)));
   };
 
-  const line = step !== null && step > 0 ? reviewed[step - 1]?.betterLine ?? [] : [];
+  const current = step !== null && step > 0 ? reviewed[step - 1] : undefined;
+  const line = current?.betterLine ?? [];
+  const playing = played !== null;
+  const shown = step === null ? [] : playing ? [...moves.slice(0, step - 1), ...line.slice(0, played)] : moves.slice(0, step);
+  useMoveSfx(shown, { pieceOnly: true, enabled: step !== null });
   useEffect(() => {
     if (played === null || played >= line.length) return;
     const timer = setTimeout(() => setPlayed(played + 1), STEP_MS);
@@ -38,76 +58,135 @@ export default function Review({ moves, orientation, createEngine, loadBook }: P
     if (!viewing) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (event.ctrlKey || event.altKey || event.metaKey) return;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
       if (event.key === 'ArrowLeft') setStep((s) => (s === null ? s : Math.max(0, s - 1)));
       else if (event.key === 'ArrowRight') setStep((s) => (s === null ? s : Math.min(moves.length, s + 1)));
       else return;
+      event.preventDefault();
       setPlayed(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [viewing, moves.length]);
 
+  useEffect(() => {
+    const list = moveList.current;
+    const panel = list?.closest<HTMLElement>('[role="tabpanel"]');
+    if (!list || !panel) return;
+    function scrollToCurrent() {
+      const active = list?.querySelector('[aria-current="step"]');
+      if (!active || !panel || panel.hidden) return;
+      const bounds = panel.getBoundingClientRect();
+      const row = active.getBoundingClientRect();
+      if (row.bottom > bounds.bottom) panel.scrollTop += row.bottom - bounds.bottom;
+      else if (row.top < bounds.top) panel.scrollTop += row.top - bounds.top;
+    }
+    scrollToCurrent();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(scrollToCurrent);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [step]);
+
+  const toolbar = (
+    <header className="wcr-header">
+      <h1>{t('analyzeGame')}</h1>
+      <div className="wcr-header-actions">
+        {step !== null && <button className="wc-btn" onClick={() => { setPlayed(null); setStep(null); }}>{t('summary')}</button>}
+        {onBack && <button className="wc-btn" onClick={onBack}>{backLabel ?? t('backToTheGame')}</button>}
+      </div>
+    </header>
+  );
+
   if (step === null) {
     return (
-      <div className="review">
+      <section className="wcr-review">
+        {toolbar}
         {failed && <EngineError onRetry={retry} />}
-        <ReviewSummary reviewed={reviewed} opening={opening} progress={progress} onOpen={go} />
+        <ReviewSummary evals={evals} reviewed={reviewed} opening={opening} progress={progress} failed={failed} onOpen={go} />
         <Credit />
-      </div>
+      </section>
     );
   }
 
-  const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : 'Bắt đầu';
-  const current = step > 0 ? reviewed[step - 1] : undefined;
-  const playing = played !== null;
-  const shown = playing ? [...moves.slice(0, step - 1), ...line.slice(0, played)] : moves.slice(0, step);
-  const target = step > 0 ? replay(moves.slice(0, step)).history({ verbose: true })[step - 1]?.to : undefined;
-  const mark = current ? KINDS[current.kind].mark : '';
-  const marks = !playing && current && target && mark ? { [target]: { text: mark, kind: current.kind } } : undefined;
+  const last = step > 0 ? `${Math.ceil(step / 2)}${step % 2 ? '.' : '…'} ${moves[step - 1]}` : t('start');
   const arrow = !playing && current?.better && current.betterLan ? current.betterLan : null;
+  const turns = Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => moves.slice(i * 2, i * 2 + 2));
 
   return (
-    <div className="review">
+    <section className="wcr-review">
+      {toolbar}
       {failed && <EngineError onRetry={retry} />}
-      <p><button className="link" onClick={() => { setPlayed(null); setStep(null); }}>← Tóm tắt</button></p>
-      <div className="with-bar">
-        <EvalBar value={evals[step]} orientation={orientation} />
-        <GameBoard
-          moves={shown}
-          orientation={orientation}
-          enabled={false}
-          onMove={() => {}}
-          arrows={arrow ? [{ startSquare: arrow.slice(0, 2), endSquare: arrow.slice(2, 4), color: '#4c9f50' }] : []}
-          marks={marks}
-        />
+      <div className="wcr-review-grid">
+        <div className="wcc-board wcr-board-frame" data-evaluation>
+          <EvalBar evals={evals} step={step} orientation={orientation} variation={playing} failed={failed} />
+          <GameBoard
+            moves={shown}
+            orientation={orientation}
+            enabled={false}
+            showCheckmate
+            onMove={() => {}}
+            arrows={arrow ? [{ startSquare: arrow.slice(0, 2), endSquare: arrow.slice(2, 4), color: '#4c9f50' }] : []}
+            lastMoveKind={playing ? undefined : current?.kind}
+          />
+        </div>
+        <div className="wcr-nav" aria-label={t('moveNavigation')}>
+          <button className="wc-btn icon" aria-label={t('firstPosition')} disabled={step === 0} onClick={() => go(0)}><span className="wcr-step-back"><GameIcon name="end" /></span></button>
+          <button className="wc-btn icon" aria-label={t('previousMove')} disabled={step === 0} onClick={() => go(step - 1)}><span className="wcr-step-back"><GameIcon name="next" /></span></button>
+          <span role="status">{last}</span>
+          <button className="wc-btn icon" aria-label={t('nextMove')} disabled={step === moves.length} onClick={() => go(step + 1)}><GameIcon name="next" /></button>
+          <button className="wc-btn icon" aria-label={t('finalPosition')} disabled={step === moves.length} onClick={() => go(moves.length)}><GameIcon name="end" /></button>
+        </div>
+        <BoardSidebar className="wcr-insight" tabs={[
+          {
+            id: 'verdict',
+            label: t('moveEvaluation'),
+            shortLabel: t('evaluationTab'),
+            className: 'wcr-move-panel',
+            content: (
+              <>
+                <h2 className="wc-panel-title">{t('moveEvaluation')}</h2>
+                <MoveCard san={moves[step - 1]} reviewed={current} failed={failed} />
+                {current?.better && line.length > 0 && (
+                  <button className="wc-btn" onClick={() => setPlayed(playing ? null : 0)}>{playing ? t('stop') : t('showLine')}</button>
+                )}
+              </>
+            ),
+          },
+          {
+            id: 'moves',
+            label: t('moveList'),
+            shortLabel: t('movesTab'),
+            content: (
+              <ol ref={moveList} className="move-list" aria-label={t('moveList')}>
+                {turns.map((turn, turnIndex) => (
+                  <li key={turnIndex}>
+                    <span aria-hidden="true">{turnIndex + 1}.</span>
+                    {turn.map((san, parity) => {
+                      const i = turnIndex * 2 + parity;
+                      const kind = reviewed[i]?.kind;
+                      return (
+                        <button key={i} aria-label={kind ? `${san}, ${t(KINDS[kind].label)}` : san}
+                          aria-current={i + 1 === step ? 'step' : undefined} onClick={() => go(i + 1)}>
+                          {san}{kind && <MoveIcon kind={kind} />}
+                        </button>
+                      );
+                    })}
+                  </li>
+                ))}
+              </ol>
+            ),
+          },
+          {
+            id: 'chart',
+            label: t('advantageChart'),
+            shortLabel: t('chartTab'),
+            content: <Chart evals={evals} step={step} onStep={go} />,
+          },
+        ]} />
       </div>
-      <div className="actions replay">
-        <button aria-label="Về đầu" disabled={step === 0} onClick={() => go(0)}>⏮</button>
-        <button aria-label="Nước trước" disabled={step === 0} onClick={() => go(step - 1)}>◀</button>
-        <span role="status">{last}</span>
-        <button aria-label="Nước sau" disabled={step === moves.length} onClick={() => go(step + 1)}>▶</button>
-        <button aria-label="Đến cuối" disabled={step === moves.length} onClick={() => go(moves.length)}>⏭</button>
-      </div>
-      <MoveCard san={moves[step - 1]} reviewed={current} />
-      {current?.better && line.length > 0 && (
-        <button onClick={() => setPlayed(playing ? null : 0)}>{playing ? 'Dừng' : 'Xem đường đi'}</button>
-      )}
-      <ol className="move-list">
-        {moves.map((san, i) => {
-          const r = reviewed[i];
-          return (
-            <li key={i}>
-              <button className={`${r ? `k-${r.kind} ` : ''}${i + 1 === step ? 'current' : ''}`} aria-current={i + 1 === step} onClick={() => go(i + 1)}>
-                {san}<span>{r ? KINDS[r.kind].mark : ''}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-      <Chart evals={evals} step={step} onStep={go} />
       <Credit />
-    </div>
+    </section>
   );
 }

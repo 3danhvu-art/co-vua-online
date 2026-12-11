@@ -2,11 +2,11 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Landing, Login, Menu, type MenuProps } from './pages';
+import { type AuthSubmit, Landing, Login, Menu, type MenuProps } from './pages';
 
 afterEach(cleanup);
 
-function renderLogin(extra: { notice?: string | null; error?: string | null }) {
+function renderLogin(extra: { notice?: string | null; error?: string | null; busy?: boolean; onSubmit?: (data: AuthSubmit) => void }) {
   render(
     <MemoryRouter>
       <Login theme="dark" onToggleTheme={() => {}} pieceSrc={() => 'p.png'} onSubmit={() => {}} {...extra} />
@@ -24,6 +24,35 @@ describe('Login', () => {
   it('hiện lỗi dưới dạng alert', () => {
     renderLogin({ error: 'Email hoặc mật khẩu không đúng.' });
     expect(screen.getByRole('alert').textContent).toBe('Email hoặc mật khẩu không đúng.');
+  });
+  it('chặn email gõ nhầm đuôi .con và mật khẩu ngắn trước khi gửi lên máy chủ', () => {
+    const onSubmit = vi.fn();
+    renderLogin({ onSubmit });
+    fireEvent.click(screen.getByRole('tab', { name: 'Tạo tài khoản' }));
+    fireEvent.change(screen.getByLabelText(/Tên hiển thị/), { target: { value: 'Danh' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'tran@gmail.con' } });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: '12345678' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Tạo tài khoản' }).closest('form')!);
+    expect(screen.getByRole('alert').textContent).toBe('Email không hợp lệ. Hãy kiểm tra lại.');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: '  tran@gmail.com  ' } });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: '1234567' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Tạo tài khoản' }).closest('form')!);
+    expect(screen.getByRole('alert').textContent).toBe('Ít nhất 8 ký tự.');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: '12345678' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Tạo tài khoản' }).closest('form')!);
+    expect(onSubmit).toHaveBeenCalledWith({ mode: 'signup', name: 'Danh', email: 'tran@gmail.com', password: '12345678' });
+  });
+  it('chặn gửi trùng khi đang ở trạng thái busy', () => {
+    const onSubmit = vi.fn();
+    renderLogin({ busy: true, onSubmit });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@example.com' } });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: '12345678' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Đang gửi…' }).closest('form')!);
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
 
@@ -69,14 +98,24 @@ describe('Menu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tìm trận Cổ điển' }));
     expect(onSearch).toHaveBeenCalledOnce();
   });
-  it('các ô dẫn đúng đường dẫn, Grimoire không có link', () => {
+  it('điều hướng và Khung kỹ năng Weird dẫn đúng đường dẫn', () => {
     renderMenu();
-    const href = (name: string) => screen.getByRole('link', { name: new RegExp(name) }).getAttribute('href');
+    const navigation = within(screen.getByRole('navigation', { name: 'Điều hướng' }));
+    const href = (name: string) => navigation.getByRole('link', { name }).getAttribute('href');
+    expect(href('Sảnh xếp hạng')).toBe('/menu');
     expect(href('Cờ thường chung máy')).toBe('/local');
-    expect(href('Weird chung máy')).toBe('/weird');
     expect(href('Chơi với máy')).toBe('/bot');
+    expect(href('Đấu cùng HLV')).toBe('/coach');
+    expect(href('Bài tập (Puzzle)')).toBe('/puzzles');
+    expect(href('Khóa học')).toBe('/courses');
+    expect(href('Bàn phân tích')).toBe('/analysis');
+    expect(href('Xếp bàn cờ')).toBe('/editor');
     expect(href('Lịch sử')).toBe('/history');
-    expect(screen.queryByRole('link', { name: /Grimoire/ })).toBeNull();
+    expect(href('Cài đặt')).toBe('/settings');
+    const weird = within(screen.getByRole('region', { name: 'Kỹ năng Weird' }));
+    expect(weird.getByRole('link', { name: 'Thử bộ kỹ năng' }).getAttribute('href')).toBe('/weird');
+    expect(weird.getByRole('heading', { name: 'Grimoire Sắp có' })).toBeTruthy();
+    expect(weird.queryByRole('link', { name: /Grimoire/ })).toBeNull();
   });
   it('mất kết nối có onRetry: hiện nút Thử lại', () => {
     const onRetry = vi.fn();

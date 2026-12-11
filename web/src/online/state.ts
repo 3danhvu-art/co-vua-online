@@ -1,3 +1,5 @@
+import { type Translate, vietnamese } from '../i18n/locale';
+import type { MessageKey } from '../i18n/messages/vi';
 import type { Color, EndReason, GameSnapshot, RatingChange, Result } from 'shared';
 
 export type ConnectionStatus = 'connecting' | 'online' | 'replaced' | 'failed';
@@ -15,7 +17,7 @@ export type OnlineState = {
     /** Nước vừa đi, hiện trước khi server xác nhận. */
     optimistic: string[] | null;
   } | null;
-  notice: string | null;
+  notice: MessageKey | null;
   /** Điểm thay đổi của ván gần nhất đã được lưu. */
   rating: (RatingChange & { gameId: string }) | null;
 };
@@ -40,7 +42,7 @@ export function reduce(state: OnlineState, event: OnlineEvent): OnlineState {
       return { ...state, connection: event.status, ready: event.status === 'online' ? state.ready : false };
     case 'ready': {
       const lost = !event.hasGame && state.game !== null && !state.game.snapshot.result;
-      return lost ? { ...state, ready: true, game: null, notice: 'Ván đã kết thúc trong lúc bạn mất kết nối.' } : { ...state, ready: true };
+      return lost ? { ...state, ready: true, game: null, notice: 'gameEndedWhileDisconnected' } : { ...state, ready: true };
     }
     case 'search':
       return { ...state, searching: true, game: null, notice: null };
@@ -67,20 +69,24 @@ export function formatClock(ms: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-const REASONS: Record<Exclude<EndReason, 'aborted'>, string> = {
-  checkmate: 'chiếu hết',
-  stalemate: 'hết nước đi',
-  threefold: 'lặp lại 3 lần',
-  fifty: 'luật 50 nước',
-  insufficient: 'không đủ quân chiếu hết',
-  timeout: 'hết giờ',
-  resign: 'đầu hàng',
-  agreement: 'hai bên đồng ý',
-  abandon: 'bỏ trận',
+export const REASONS: Record<Exclude<EndReason, 'aborted'>, MessageKey> = {
+  checkmate: 'state.checkmate',
+  stalemate: 'stalemate',
+  threefold: 'threefoldRepetition',
+  fifty: 'fiftyMoveRule',
+  insufficient: 'insufficientMaterial',
+  timeout: 'timeRanOut',
+  resign: 'resignation',
+  agreement: 'mutualAgreement',
+  abandon: 'abandonment',
 };
 
-export function resultText(result: Result, you: Color): string {
-  if (result.reason === 'aborted') return 'Ván bị huỷ, không tính điểm';
-  const outcome = result.winner === null ? 'Hoà' : result.winner === you ? 'Bạn thắng' : 'Bạn thua';
-  return `${outcome}: ${REASONS[result.reason]}`;
+export function resultText(result: Result, you: Color, t: Translate = vietnamese): string {
+  if (result.reason === 'aborted') return t('abortedGame');
+  const outcome = result.winner === null ? 'draw' : result.winner === you ? 'youWin' : 'youLose';
+  return t('resultWithReason', t(outcome), t(REASONS[result.reason]));
+}
+
+export function endReasonText(reason: EndReason, t: Translate = vietnamese): string {
+  return reason === 'aborted' ? t('abortedGame') : t(REASONS[reason]);
 }

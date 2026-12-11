@@ -1,0 +1,189 @@
+.wccr-overview {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3vw, 36px);
+}
+
+.wc .wccr-overview :is(h1, h2, button),
+.wc .wccr-study :is(h1, h2, h3, button, summary),
+.wccr-overview { font-family: var(--font-body); }
+.wc .wccr-overview h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.15;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+.wc .wccr-overview h2 { font-size: clamp(20px, 2.3vw, 27px); line-height: 1.25; letter-spacing: normal; }
+.wc .wccr-head p { margin-top: 8px; }
+
+.wccr-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wccr-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wccr-sync {
+  font-size: 0.82rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius, 6px);
+  border: 1px solid var(--edge, rgba(255, 255, 255, 0.15));
+  background: var(--panel-2, rgba(255, 255, 255, 0.05));
+  color: var(--text-2, inherit);
+}
+
+.wccr-sync[data-status='saved'],
+.wccr-sync[data-status='idle'] {
+  color: var(--ok, #4c9f50);
+}
+
+.wccr-progress-pill {
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+  font-size: 0.95rem;
+}
+
+.wccr-stages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(22px, 3vw, 36px);
+}
+.wccr-stage-card { padding: clamp(16px, 3vw, 30px); border-block-start-color: var(--accent); }
+
+.wc .wccr-stage-count {
+  margin: 8px 0 16px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.wccr-lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wccr-lesson-btn {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 2vw, 24px);
+  padding: clamp(10px, 2vw, 18px);
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.wccr-lesson-copy { min-width: 0; overflow-wrap: anywhere; }
+.wccr-art {
+  display: grid;
+  grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  width: clamp(56px, 12vw, 104px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--edge);
+  background: var(--sq-light);
+}
+.wccr-art > span { min-width: 0; min-height: 0; }
+.wccr-art > [data-dark] { background: var(--sq-dark); }
+.wccr-art img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+.wccr-lesson-btn:hover {
+  border-color: var(--accent);
+}
+
+.wccr-lesson-btn strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.wccr-lesson-btn small {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  margin-top: 5px;
+}
+
+.wccr-check {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  background: color-mix(in srgb, var(--warn) 20%, var(--panel));
+  color: var(--text);
+}
+
+.wccr-lesson-btn.done .wccr-check {
+  background: color-mix(in srgb, var(--ok) 25%, var(--panel));
+  color: var(--text);
+}
+
+.wccr-lesson-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wccr-theory {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.wccr-box {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.wccr-box.hint {
+  background: color-mix(in srgb, var(--warn) 15%, var(--panel));
+  border-left: 3px solid var(--warn);
+}
+
+.wccr-box.done {
+  background: color-mix(in srgb, var(--ok) 18%, var(--panel));
+  border-left: 3px solid var(--ok);
+}
+
+.wccr-box.wrong {
+  background: color-mix(in srgb, var(--danger) 18%, var(--panel));
+  border-left: 3px solid var(--danger);
+}
+
+.wccr-box.playing {
+  background: color-mix(in srgb, var(--energy-text) 14%, var(--panel));
+  border-left: 3px solid var(--energy-text);
+}
+
+.wccr-drills .wccr-lesson-list {
+  margin-top: 16px;
+}

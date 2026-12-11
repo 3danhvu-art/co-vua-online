@@ -100,6 +100,7 @@ describe('WeirdLocal', () => {
     move('h5', 'h4');
     move('a5', 'c7');
     expect(screen.getByText('Shield của Tốt c7 chặn Tượng c1')).toBeTruthy();
+    expect(screen.getByText('Shield chặn đòn ăn, bên tấn công mất lượt.')).toBeTruthy();
     expect(square('c7').getAttribute('aria-label')).toContain('Tốt đen');
     expect(square('a5').getAttribute('aria-label')).toContain('Tượng trắng');
     expect(badges('c7')).toBe(1); // Shield đã lộ cho cả hai bên

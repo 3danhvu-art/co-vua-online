@@ -1,0 +1,65 @@
+.wc .wc-panel.wc-board-sidebar {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+.wc-board-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 5px 5px 0;
+  gap: 4px;
+  border-bottom: 2px solid var(--edge);
+  background: var(--panel-2);
+}
+
+.wc-board-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-bottom-width: 3px;
+  background: transparent;
+  color: var(--text);
+  font: 700 14px/1.25 var(--font-body);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.wc-board-tabs button:hover { background: var(--page-2); }
+.wc-board-tabs button[aria-selected='true'] {
+  background: var(--panel);
+  border-color: var(--edge);
+  border-bottom-color: var(--accent);
+}
+.wc-board-tabs button:focus-visible { outline-offset: -4px; }
+.wc-board-tabs small { color: var(--text-2); font-size: 12px; }
+
+.wc-board-tabpanel {
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(12px, 1.5vw, 20px);
+  overflow-wrap: anywhere;
+}
+
+.wc .wc-board-tabpanel[hidden] { display: none; }
+
+@media (min-width: 821px) {
+  /* The square board establishes the row height, even for a long tab. */
+  .wc-board-sidebar {
+    contain: size;
+    align-self: stretch;
+  }
+
+  .wc-board-tabpanel {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}

@@ -14,6 +14,7 @@ const facts = (patch: Partial<Facts> = {}): Facts => ({
   book: false,
   sacrifice: null,
   mate: false,
+  check: null,
   mateFound: null,
   mateMissed: null,
   mateAllowed: null,

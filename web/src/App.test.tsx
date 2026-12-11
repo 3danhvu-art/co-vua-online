@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { LocaleProvider } from './i18n/LocaleProvider';
+import { localeStorageKey } from './i18n/locale';
 import type { useOnline } from './online/useOnline';
 
 vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
@@ -57,10 +59,10 @@ describe('App routes (signed out)', () => {
     expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
   });
 
-  it('/weird renders without login', async () => {
-    open('/weird');
-    expect(await screen.findByRole('link', { name: /Về/ })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
+  it.each(['/weird', '/coach', '/puzzles', '/courses', '/analysis', '/editor'])('%s requires an account', async (path) => {
+    open(path);
+    expect(await screen.findByRole('tab', { name: 'Đăng nhập' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Chơi với tư cách khách' }).getAttribute('href')).toBe('/guest');
   });
 
   it('unknown path goes to landing', async () => {
@@ -86,13 +88,14 @@ describe('App routes (signed out)', () => {
   });
 
   it('offline routes work without Supabase', async () => {
-    open('/local', null);
-    expect(await screen.findByRole('link', { name: /Về/ })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
+    open('/guest', null);
+    expect(await screen.findByRole('heading', { name: 'Chơi với tư cách khách' })).toBeTruthy();
+    const links = [...screen.getByRole('region', { name: 'Chơi với tư cách khách' }).querySelectorAll('.wcp-mode')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/bot', '/local']);
     cleanup();
-    open('/weird', null);
-    expect(await screen.findByRole('link', { name: /Về/ })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
+    open('/bot', null);
+    expect(await screen.findByRole('button', { name: /· 1400$/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /· (1500|3600)$/ })).toBeNull();
   });
 
   it('clears a stale login error after leaving /login', async () => {
@@ -111,6 +114,29 @@ describe('App routes (signed out)', () => {
     fireEvent.click(screen.getAllByRole('link', { name: 'Đăng nhập' })[0]);
     await screen.findByRole('tab', { name: 'Đăng nhập' });
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('ignores concurrent duplicate auth submits while a request is in flight', async () => {
+    const client = fakeClient();
+    let resolveSignUp!: (value: unknown) => void;
+    const signUp = vi.fn(() => new Promise((resolve) => { resolveSignUp = resolve; }));
+    (client.auth as unknown as Record<string, unknown>).signUp = signUp;
+
+    open('/login', client);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tạo tài khoản' }));
+    fireEvent.change(screen.getByLabelText(/Tên hiển thị/), { target: { value: 'Danh' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'danh@example.com' } });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/), { target: { value: 'password1' } });
+
+    const form = screen.getByRole('button', { name: 'Tạo tài khoản' }).closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(signUp).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveSignUp({ data: { session: null }, error: null });
+    });
+    expect(await screen.findByRole('status')).toBeTruthy();
   });
 });
 
@@ -204,7 +230,18 @@ describe('App routes (signed in)', () => {
 
   it('/login with state.from goes back there', async () => {
     openSignedIn({ pathname: '/login', state: { from: '/history' } });
-    expect(await screen.findByRole('heading', { name: 'Lịch sử' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Lịch sử đấu' })).toBeTruthy();
+  });
+
+  it('the Bot route waits for auth and keeps the full Elo selection for an account', async () => {
+    openSignedIn('/bot');
+    expect(screen.getByRole('status').textContent).toBe('Đang tải…');
+    expect(await screen.findByRole('button', { name: /· 3600$/ })).toBeTruthy();
+  });
+
+  it('an account can open Weird', async () => {
+    openSignedIn('/weird');
+    expect(await screen.findByRole('button', { name: 'Xong, che lại' })).toBeTruthy();
   });
 
   it('menu has no back link and Weird ranked is coming soon', async () => {
@@ -242,7 +279,7 @@ describe('App routes (signed in)', () => {
 
   it('a match found while on /history moves to /play', async () => {
     const online = openSignedIn('/history');
-    await screen.findByRole('heading', { name: 'Lịch sử' });
+    await screen.findByRole('heading', { name: 'Lịch sử đấu' });
     online.set({ game: fakeGame });
     expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
   });
@@ -284,10 +321,37 @@ describe('App routes (signed in)', () => {
     expect(screen.queryByRole('heading', { name: 'Trận xếp hạng' })).toBeNull();
   });
 
+  it('shows connection loss at the board and offers a manual retry after failure', async () => {
+    const online = openSignedIn('/play', fakeOnline({ game: fakeGame }));
+    expect(await screen.findByText('Đến lượt bạn')).toBeTruthy();
+    online.set({ connection: 'connecting' });
+    expect(screen.getByText('Mất kết nối · Đang kết nối lại…')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Đầu hàng' }) as HTMLButtonElement).disabled).toBe(true);
+    online.set({ connection: 'failed' });
+    fireEvent.click(screen.getByRole('button', { name: 'Kết nối lại' }));
+    expect(online.calls.reconnect).toHaveBeenCalled();
+  });
+
+  it('opens a finished online game for review and returns to the result', async () => {
+    const finished: NonNullable<FakeState['game']> = {
+      ...fakeGame,
+      snapshot: { ...fakeGame.snapshot, moves: ['e4', 'e5'], result: { winner: 'w', reason: 'resign' } },
+    };
+    openSignedIn('/play', fakeOnline({ game: finished }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem lại ván' }));
+    fireEvent.click(screen.getByRole('button', { name: '← Về ván cờ' }));
+    expect(screen.getByText('Bạn thắng: đầu hàng')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Xem lại ván' })).toBeTruthy();
+  });
+
   it('settings stays reachable during a game and its back link returns to /play', async () => {
     openSignedIn('/settings', fakeOnline({ game: fakeGame }));
     await screen.findByRole('heading', { name: 'Cài đặt' });
-    fireEvent.click(screen.getByRole('link', { name: /Quay lại/ }));
+    expect(screen.queryByRole('link', { name: 'Đăng nhập' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Đăng xuất' })).toBeNull();
+    const back = screen.getByRole('link', { name: /Quay lại/ });
+    expect(back.getAttribute('href')).toBe('/play');
+    fireEvent.click(back);
     expect(await screen.findByRole('button', { name: 'Đầu hàng' })).toBeTruthy();
   });
 
@@ -338,4 +402,27 @@ describe('App routes (signed in)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Không đăng xuất được. Hãy thử lại.');
     expect(screen.getByRole('heading', { name: 'Cài đặt' })).toBeTruthy();
   });
+});
+
+it('switches language without remounting an active online game', async () => {
+  localStorage.setItem(localeStorageKey, 'en-US');
+  try {
+    const online = fakeOnline();
+    render(
+      <MemoryRouter initialEntries={['/play']}>
+        <LocaleProvider>
+          <App client={signedInClient()} online={online.hook} />
+        </LocaleProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { name: 'Ranked match' });
+    online.set({ game: { ...fakeGame, snapshot: { ...fakeGame.snapshot, moves: ['e4'] } } });
+    await screen.findByRole('heading', { name: 'Classic online' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'zh-TW' } });
+    expect(screen.getByRole('heading', { name: '在線經典對弈' })).toBeTruthy();
+    expect(screen.getByText('e4')).toBeTruthy();
+  } finally {
+    localStorage.removeItem(localeStorageKey);
+    document.documentElement.removeAttribute('lang');
+  }
 });

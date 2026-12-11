@@ -1,3 +1,6 @@
+import { type LocalizedText, type Translate, localize } from '../i18n/locale';
+import type { MessageKey } from '../i18n/messages/vi';
+import { LocaleProvider, useLocale } from '../i18n/LocaleProvider';
 /**
  * Dev-only preview of the WeirdChess site: http://localhost:5173/src/ui/preview.html
  * Routes: #/ (landing), #/login, #/menu, #/match, #/settings.
@@ -42,9 +45,11 @@ function kingInCheck(chess: Chess) {
 const num = (n: number) => String(n).replace('.', ',');
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-type Result = { tone: 'win' | 'lose' | 'info'; title: string; text: string; elo: number };
+type Result = { tone: 'win' | 'lose' | 'info'; title: MessageKey; text: LocalizedText; elo: number };
+type DemoLogEntry = Omit<LogEntry, 'text'> & { text: (t: Translate) => LogEntry['text'] };
 
 function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | 'light'; toggle: () => void; settings: Settings; onRematch: () => void }) {
+  const { t } = useLocale();
   const chess = useRef(new Chess(START));
   const [fen, setFen] = useState(START);
   const [selected, setSelected] = useState<string | null>('f3');
@@ -57,10 +62,10 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
   const [hand, setHand] = useState<CardCode[]>(['shield', 'freeze', 'teleport']);
   const [card, setCard] = useState<number | null>(null);
   const [clocks, setClocks] = useState({ w: 331, b: 252 });
-  const [log, setLog] = useState<LogEntry[]>([
-    { turn: 8, side: 'w', kind: 'card', text: <>dùng <em>Đóng Băng</em> lên Mã c6: Mã không đi được lượt kế.</> },
-    { turn: 8, side: 'w', kind: 'weather', text: <>Sắp đến <em>Dung Nham</em>: ô b3 và g6 sẽ nứt.</> },
-    { turn: 9, side: 'b', kind: 'move', text: 'Mã g8 → f6' },
+  const [log, setLog] = useState<DemoLogEntry[]>([
+    { turn: 8, side: 'w', kind: 'card', text: (t) => <>{t('preview.uses')} <em>{t('freeze')}</em> {t('preview.onTheKnightAtC6')}</> },
+    { turn: 8, side: 'w', kind: 'weather', text: (t) => <>{t('preview.comingUp')} <em>{t('lava')}</em>{t('preview.b3AndG6WillCrack')}</> },
+    { turn: 9, side: 'b', kind: 'move', text: (t) => t('preview.knightG8F6') },
   ]);
   const id = useRef(1);
   const [floats, setFloats] = useState<FloatText[]>([]);
@@ -71,7 +76,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
   };
   const [confirmResign, setConfirmResign] = useState(false);
   const [result, setResult] = useState<Result | null>(() =>
-    location.search.includes('demo=win') ? { tone: 'win', title: 'Chiến thắng!', text: 'Chiếu hết ở nước 31. Hậu c4 dùng Quick Feet.', elo: 14 } : null);
+    location.search.includes('demo=win') ? { tone: 'win', title: 'preview.victory', text: 'preview.checkmateOnMove31The', elo: 14 } : null);
 
   const turn = chess.current.turn();
   const pieces = useMemo(() => piecesOf(chess.current), [fen]);
@@ -91,11 +96,13 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
   const targets: string[] = sel.filter((m) => !m.captured).map((m) => m.to);
   const captures: string[] = sel.filter((m) => m.captured).map((m) => m.to);
 
-  const push = (e: LogEntry) => setLog((l) => [...l, e]);
+  const push = (e: DemoLogEntry) => setLog((l) => [...l, e]);
 
   const play = useCallback((from: string, to: string) => {
     const c = chess.current;
     const side = c.turn();
+    const attacker = c.get(from as Square);
+    if (!attacker) return;
     const victim = c.get(to as Square);
     // Weird demo: Shield cancels the capture once and passes the turn.
     if (victim && abilities[to]?.includes('shield') && !usedBlock.includes(to)) {
@@ -107,7 +114,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
       setUsedBlock((u) => [...u, to]);
       setFx({ id: id.current++, from: to, to, capture: true, check: null });
       float(to, 'Shield!', 'info');
-      push({ turn: moveNumber, side: victim.color, kind: 'ability', text: <>{pieceKind(`${victim.color}${victim.type}` as PieceCode)} {to} dùng <em>Shield</em>: {pieceKind(`${side}${c.get(from as Square)!.type}` as PieceCode)} {from} không ăn được, bên kia mất lượt.</> });
+      push({ turn: moveNumber, side: victim.color, kind: 'ability', text: (t) => <>{pieceKind(`${victim.color}${victim.type}` as PieceCode, t)} {to} {t('preview.uses')} <em>Shield</em>: {pieceKind(`${side}${attacker.type}` as PieceCode, t)} {from} {t('preview.cannotCaptureTheAttackerLoses')}</> });
       setSelected(null);
       setFen(c.fen());
       return;
@@ -128,32 +135,33 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
         if (earned > 0 && e.received < 10) setHand((h) => [...h, DECK[(e.received * 7) % DECK.length]]);
         return { points, received: Math.min(10, e.received + Math.max(0, earned)) };
       });
-      float(to, `+${num(ENERGY[move.captured])} năng lượng`, 'good');
+      float(to, t('preview.energyGain', num(ENERGY[move.captured])), 'good');
     }
     if (side === 'b' && frozen) setFrozen(null);
     const king = kingInCheck(c);
     setFx({ id: id.current++, from, to, capture: !!move.captured, check: king });
-    if (king) setTimeout(() => float(king, c.isCheckmate() ? 'Chiếu hết!' : 'Chiếu!', 'bad'), 250);
+    if (king) setTimeout(() => float(king, c.isCheckmate() ? t('checkmate') : t('preview.check'), 'bad'), 250);
     if (c.isGameOver()) {
       setTimeout(() => setResult(
         c.isCheckmate()
           ? side === 'w'
-            ? { tone: 'win', title: 'Chiến thắng!', text: `Chiếu hết ở nước ${c.moveNumber()}.`, elo: 14 }
-            : { tone: 'lose', title: 'Bạn thua', text: `Bị chiếu hết ở nước ${c.moveNumber()}.`, elo: -12 }
-          : { tone: 'info', title: 'Hoà', text: 'Không còn nước đi hợp lệ hoặc không đủ quân chiếu hết.', elo: 0 },
+            ? { tone: 'win', title: 'preview.victory', text: ['preview.checkmateOnMove0', c.moveNumber()], elo: 14 }
+            : { tone: 'lose', title: 'youLose', text: ['preview.checkmatedOnMove0', c.moveNumber()], elo: -12 }
+          : { tone: 'info', title: 'draw', text: 'preview.thereAreNoLegalMoves', elo: 0 },
       ), 900);
     }
     setLast({ from, to });
+    const givesCheck = c.inCheck();
     push({
       turn: moveNumber, side, kind: move.captured ? 'capture' : 'move',
-      text: move.captured
-        ? `${pieceKind(`${side}${move.piece}` as PieceCode)} ${from} ăn ${pieceKind(`${side === 'w' ? 'b' : 'w'}${move.captured}` as PieceCode)} ${to}${c.inCheck() ? ', chiếu!' : ''}`
-        : `${pieceKind(`${side}${move.piece}` as PieceCode)} ${from} → ${to}${c.inCheck() ? ', chiếu!' : ''}`,
+      text: (t) => move.captured
+        ? t('preview.capture', pieceKind(`${side}${move.piece}` as PieceCode, t), from, pieceKind(`${side === 'w' ? 'b' : 'w'}${move.captured}` as PieceCode, t), to, givesCheck ? t('preview.check2') : '')
+        : `${pieceKind(`${side}${move.piece}` as PieceCode, t)} ${from} → ${to}${givesCheck ? t('preview.check2') : ''}`,
     });
     setSelected(null);
     setCard(null);
     setFen(c.fen());
-  }, [abilities, usedBlock, moveNumber, frozen]);
+  }, [abilities, usedBlock, moveNumber, frozen, t]);
 
   // Opponent: random legal move after a short think (captures preferred).
   useEffect(() => {
@@ -167,7 +175,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
       play(pick.from, pick.to);
     }, 900);
     return () => clearTimeout(t);
-  }, [turn, fen]);
+  }, [turn, fen, play, frozen]);
 
   function onSquare(sq: string) {
     if (turn !== 'w') return;
@@ -180,12 +188,12 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
   if (frozen && pieces[frozen]) effects[frozen] = 'ice';
   const handCards: HandCard[] = hand.map((code) => ({ code, playable: !check || code === 'shield' }));
   const piece = selected && pieces[selected]
-    ? { code: pieces[selected], square: selected, abilities: abilities[selected] ?? [], status: usedBlock.includes(selected) ? ['Shield đã dùng trong trận này'] : undefined }
+    ? { code: pieces[selected], square: selected, abilities: abilities[selected] ?? [], status: usedBlock.includes(selected) ? [t('preview.blockHasBeenUsedThis')] : undefined }
     : null;
 
   function resign() {
     setConfirmResign(false);
-    setResult({ tone: 'lose', title: 'Bạn đã đầu hàng', text: `Trận kết thúc ở nước ${moveNumber}.`, elo: -12 });
+    setResult({ tone: 'lose', title: 'preview.youResigned', text: ['preview.theGameEndedOnMove', moveNumber], elo: -12 });
   }
 
   return (
@@ -193,13 +201,13 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
     <MatchScreen
       theme={theme}
       onToggleTheme={toggle}
-      mode="Weird · Xếp hạng · 10 phút"
+      mode={t('preview.weirdRanked10Minutes')}
       moveNumber={moveNumber}
       turn={turn}
       you="w"
       check={check}
-      opponent={{ name: 'Hắc Vương', rating: 1482, clock: clock(clocks.b), active: turn === 'b', hand: 2, deck: DECK }}
-      player={{ name: 'Bạn', rating: 1510, clock: clock(clocks.w), active: turn === 'w', lowTime: clocks.w < 60 }}
+      opponent={{ name: t('preview.blackKing'), rating: 1482, clock: clock(clocks.b), active: turn === 'b', hand: 2, deck: DECK }}
+      player={{ name: t('you'), rating: 1510, clock: clock(clocks.w), active: turn === 'w', lowTime: clocks.w < 60 }}
       energy={energy}
       hand={handCards}
       selectedCard={card}
@@ -210,10 +218,10 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
       weather={{ turn: moveNumber, slots: [{ code: 'lava', warn: 8, from: 9, to: 11 }, { code: 'ice', warn: 16, from: 17, to: 19 }] }}
       piece={piece}
       pieceSrc={pieceSrc}
-      log={log}
+      log={log.map((entry) => ({ ...entry, text: entry.text(t) }))}
       onDraw={() => {
-        push({ turn: moveNumber, side: 'w', kind: 'move', text: 'xin hoà.' });
-        setTimeout(() => push({ turn: moveNumber, side: 'b', kind: 'move', text: 'từ chối hoà.' }), 1200);
+        push({ turn: moveNumber, side: 'w', kind: 'move', text: (t) => t('preview.offersADraw') });
+        setTimeout(() => push({ turn: moveNumber, side: 'b', kind: 'move', text: (t) => t('preview.declinesTheDraw') }), 1200);
       }}
       onResign={() => (settings.confirmResign ? setConfirmResign(true) : resign())}
       board={{
@@ -232,37 +240,37 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
         fx,
         floats,
         showCoords: settings.coords,
-        label: 'Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn.',
+        label: t('preview.chessboardUseTheArrowKeys'),
       }}
     />
     <PixelDialog
       open={confirmResign}
       tone="danger"
-      title="Đầu hàng?"
+      title={t('onlineGame.resign')}
       onClose={() => setConfirmResign(false)}
       actions={
         <>
-          <button className="wc-btn" onClick={() => setConfirmResign(false)} data-autofocus>Chơi tiếp</button>
-          <button className="wc-btn danger" onClick={resign}>Đầu hàng</button>
+          <button className="wc-btn" onClick={() => setConfirmResign(false)} data-autofocus>{t('keepPlaying')}</button>
+          <button className="wc-btn danger" onClick={resign}>{t('resign')}</button>
         </>
       }
     >
-      <p>Trận sẽ tính thua và bạn mất Elo. Có thể tắt hộp hỏi này trong Cài đặt.</p>
+      <p>{t('preview.resigningCountsAsALoss')}</p>
     </PixelDialog>
     <PixelDialog
       open={!!result}
       tone={result?.tone}
-      kicker="Kết thúc trận"
-      title={result?.title}
+      kicker={t('preview.gameOver')}
+      title={result ? t(result.title) : undefined}
       onClose={() => setResult(null)}
       actions={
         <>
-          <Link className="wc-btn" to="/menu">Về menu</Link>
-          <button className="wc-btn primary" onClick={onRematch} data-autofocus>Đấu lại</button>
+          <Link className="wc-btn" to="/menu">{t('backToMenu')}</Link>
+          <button className="wc-btn primary" onClick={onRematch} data-autofocus>{t('preview.rematch')}</button>
         </>
       }
     >
-      <p>{result?.text}</p>
+      <p>{result && localize(t, result.text)}</p>
       {result && (
         <p className={`wc-elo ${result.elo > 0 ? 'up' : result.elo < 0 ? 'down' : ''}`}>
           Elo Weird <b>{1510 + result.elo}</b> <span>{result.elo > 0 ? `+${result.elo}` : result.elo || '±0'}</span>
@@ -284,12 +292,13 @@ function Preview() {
 }
 
 function Pages() {
+  const { t } = useLocale();
   const route = useLocation().pathname;
   const navigate = useNavigate();
   const { theme, choice, choose, toggle } = useTheme();
   const [settings, setSettings] = useSettings();
   const [searching, setSearching] = useState<number | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<'incorrectEmailOrPassword' | null>(null);
   const [matchKey, setMatchKey] = useState(0);
 
   useEffect(() => {
@@ -305,9 +314,9 @@ function Pages() {
         <Login
           {...chrome}
           pieceSrc={pieceSrc}
-          error={authError}
+          error={authError && t(authError)}
           onSubmit={({ password }) => {
-            if (password.length < 8) return setAuthError('Email hoặc mật khẩu không đúng.');
+            if (password.length < 8) return setAuthError('incorrectEmailOrPassword');
             setAuthError(null);
             navigate('/menu');
           }}
@@ -348,7 +357,7 @@ function Pages() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
-      <Preview />
+      <LocaleProvider><Preview /></LocaleProvider>
     </HashRouter>
   </StrictMode>,
 );

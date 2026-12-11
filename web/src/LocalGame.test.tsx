@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Engine } from './bot/engine';
 import { clearAnalysisCache } from './analysis/useAnalysis';
@@ -19,6 +19,12 @@ const drop = (sourceSquare: string, targetSquare: string | null) =>
   act(() => void board.onPieceDrop!({ sourceSquare, targetSquare, piece: {} as never }));
 const text = () => screen.getByRole('status').textContent;
 
+beforeAll(() => {
+  // jsdom chưa có showModal/close cho <dialog>.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
+});
+
 beforeEach(() => {
   localStorage.clear();
   clearAnalysisCache();
@@ -26,6 +32,28 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('LocalGame', () => {
+  it('hiện hiệu ứng Thiên tài trên bàn chung máy khi thanh đánh giá đang tắt', async () => {
+    localStorage.setItem('co-vua:van-chung-may', JSON.stringify(['e4', 'e5', 'Nf3', 'Nc6']));
+    render(<LocalGame
+      moveEffects
+      loadBook={async () => new Map()}
+      createEngine={() => ({
+        ...engine(),
+        analyse: async (moves) => {
+          const best = moves.length === 4 ? 'f3d4' : 'e5d4';
+          return { score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
+        },
+      })}
+    />);
+    drop('f3', 'd4');
+    const square = render(null);
+    await waitFor(() => {
+      square.rerender(<>{board.squareRenderer!({ square: 'd4', piece: null })}</>);
+      expect(square.container.querySelector('.wcc-brilliant-land')).toBeTruthy();
+    });
+    expect(screen.queryByRole('meter')).toBeNull();
+  });
+
   it('đi bằng cách bấm hai ô', () => {
     render(<LocalGame />);
     click('e2');
@@ -42,7 +70,7 @@ describe('LocalGame', () => {
     render(<LocalGame />);
     const before = board.position;
     drop('b7', 'a8');
-    fireEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }));
     expect(board.position).toBe(before);
     expect(screen.queryByRole('dialog')).toBeNull();
   });

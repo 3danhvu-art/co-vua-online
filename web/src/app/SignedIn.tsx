@@ -1,3 +1,4 @@
+import { useLocale } from '../i18n/LocaleProvider';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import OnlineGame from '../online/OnlineGame';
@@ -6,8 +7,6 @@ import { Menu } from '../ui/pages';
 import type { Theme } from '../ui/theme';
 import Shell from './Shell';
 import type { Profile } from './useAccount';
-
-const REPLACED = 'Bạn đã mở game ở tab hoặc thiết bị khác. Tải lại trang để chơi tại đây.';
 
 /** Những gì cây route cần khi đã đăng nhập. */
 export type SignedInView = {
@@ -30,11 +29,13 @@ type Props = {
   theme: Theme;
   onToggleTheme: () => void;
   confirmResign: boolean;
+  moveEffects?: boolean;
   children: (view: SignedInView) => ReactNode;
 };
 
 /** Render với key = userId để mỗi tài khoản có một kết nối riêng. */
-export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, children }: Props) {
+export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
+  const { t } = useLocale();
   const online = useOnlineHook(serverUrl, getToken);
   const { connection, ready, searching, game, notice, rating } = online.state;
   const navigate = useNavigate();
@@ -88,16 +89,16 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
         onCancel={online.cancel}
         connected={connected}
         onRetry={connection === 'failed' ? online.reconnect : undefined}
-        notice={notice}
+        notice={notice && t(notice)}
       />
     ) : profileFailed ? (
       <Shell {...chrome}>
         <p className="wc-error" role="alert">
-          Không tải được hồ sơ. <button className="wc-btn" onClick={onRetryProfile}>Thử lại</button>
+          {t('couldNotLoadYourProfile')} <button className="wc-btn" onClick={onRetryProfile}>{t('tryAgain')}</button>
         </p>
       </Shell>
     ) : (
-      <Shell {...chrome}><p role="status">Đang tải hồ sơ…</p></Shell>
+      <Shell {...chrome}><p role="status">{t('loadingProfile')}</p></Shell>
     ),
     play: game ? (
       <Shell {...chrome} back={unfinished ? undefined : '/menu'}>
@@ -105,19 +106,21 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
           key={game.snapshot.id}
           game={game}
           connected={connected}
+          onReconnect={connection === 'failed' ? online.reconnect : undefined}
           ratingChange={rating?.gameId === game.snapshot.id ? rating : null}
           actions={online}
           confirmResign={confirmResign}
+          moveEffects={moveEffects}
         />
       </Shell>
     ) : waiting ? (
-      <Shell {...chrome}><p role="status">Đang kết nối…</p></Shell>
+      <Shell {...chrome}><p role="status">{t('connecting')}</p></Shell>
     ) : (
       <Navigate to="/menu" replace />
     ),
     page: (element) =>
       connection === 'replaced' ? (
-        <Shell {...chrome}><p className="notice" role="alert">{REPLACED}</p></Shell>
+        <Shell {...chrome}><p className="notice" role="alert">{t('sessionReplaced')}</p></Shell>
       ) : (
         element
       ),

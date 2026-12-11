@@ -32,7 +32,7 @@ describe('reduce', () => {
   it('kết nối lại mà không còn ván thì báo ván đã kết thúc', () => {
     const state = run(playing, { type: 'ready', hasGame: false });
     expect(state.game).toBeNull();
-    expect(state.notice).toBe('Ván đã kết thúc trong lúc bạn mất kết nối.');
+    expect(state.notice).toBe('gameEndedWhileDisconnected');
   });
   it('ván đã có kết quả thì giữ nguyên khi kết nối lại', () => {
     const done: OnlineEvent = { type: 'game', game: game({ result: { winner: 'w', reason: 'resign' } }), you: 'w', at: 0 };

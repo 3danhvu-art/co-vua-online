@@ -14,12 +14,23 @@ export function loadThemeChoice(storage: Storage = localStorage): ThemeChoice {
   return saved === 'dark' || saved === 'light' ? saved : 'system';
 }
 
-/** Applies a choice to <html>. Pass animate to cross-fade colours for 200 ms. */
+let swapTimer: number | undefined;
+
+function reducedMotion(root: HTMLElement): boolean {
+  if (root.dataset.motion === 'reduce') return true;
+  if (root.dataset.motion === 'full') return false;
+  return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
+/** Applies a choice to <html>. Pass animate to cross-fade colours smoothly over 120 ms. */
 export function applyTheme(choice: ThemeChoice, animate = false) {
   const root = document.documentElement;
-  if (animate) {
+  window.clearTimeout(swapTimer);
+  if (animate && !reducedMotion(root)) {
     root.classList.add('wc-theme-swap');
-    window.setTimeout(() => root.classList.remove('wc-theme-swap'), 220);
+    swapTimer = window.setTimeout(() => root.classList.remove('wc-theme-swap'), 150);
+  } else {
+    root.classList.remove('wc-theme-swap');
   }
   root.dataset.theme = choice === 'system' ? systemTheme() : choice;
 }

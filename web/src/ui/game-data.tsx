@@ -1,3 +1,5 @@
+import type { MessageKey } from '../i18n/messages/vi';
+import { type Translate, vietnamese } from '../i18n/locale';
 import { createElement } from 'react';
 import { ABILITY_INFO, type AbilityCategory, type AbilityCode } from 'shared';
 import './ability-badges.css';
@@ -5,18 +7,25 @@ import './ability-badges.css';
 /** Display data for WeirdChess codes (docs/roles/README.md). Rules live in shared/, not here. */
 export type Side = 'w' | 'b';
 export type PieceCode = `${Side}${'p' | 'n' | 'b' | 'r' | 'q' | 'k'}`;
+export const pieceSrc = (code: PieceCode) => `${import.meta.env.BASE_URL}art/pieces/${code}.png`;
 export type { AbilityCode };
 export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
 
-export const SIDE_NAME: Record<Side, string> = { w: 'Trắng', b: 'Đen' };
+export const SIDE_NAME = { w: 'white', b: 'black' } as const;
 
-const KIND: Record<string, string> = { p: 'Tốt', n: 'Mã', b: 'Tượng', r: 'Xe', q: 'Hậu', k: 'Vua' };
-export const PIECE_NAME = new Proxy({} as Record<PieceCode, string>, {
-  get: (_, code: string) => `${KIND[code[1]]} ${code[0] === 'w' ? 'trắng' : 'đen'}`,
-});
-export const pieceKind = (code: PieceCode) => KIND[code[1]];
+export const PIECE_KIND = {
+  p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king',
+} as const;
+
+export function pieceKind(code: PieceCode, t: Translate = vietnamese) {
+  return t(PIECE_KIND[code[1] as keyof typeof PIECE_KIND]);
+}
+
+export function coloredPiece(code: PieceCode, t: Translate) {
+  return t('coloredPiece', pieceKind(code, t), t(code[0] === 'w' ? 'whiteColor' : 'blackColor'));
+}
 
 /** Nhóm hiển thị theo category của shared; tên và mô tả lấy từ ABILITY_INFO (test giữ hai bên khớp). */
 export const CATEGORY_NAME: Record<AbilityCategory, string> = { buff: 'Buff', turn: 'Turn control', attack: 'Attack', range: 'Range' };
@@ -40,23 +49,23 @@ export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: s
   bash: entry('bash', 'Bash Push', 'BP'),
 };
 
-export const CARD: Record<CardCode, { name: string; text: string; glyph: string }> = {
-  teleport: { name: 'Dịch Chuyển', text: 'Đưa 1 quân mình (trừ Vua) đến ô trống bên nửa bàn mình.', glyph: '⇄' },
-  shield: { name: 'Khiên', text: '1 quân mình không bị ăn trong lượt kế của đối thủ.', glyph: '◆' },
-  freeze: { name: 'Đóng Băng', text: '1 quân địch (trừ Vua) không đi được lượt kế.', glyph: '✱' },
-  revive: { name: 'Hồi Sinh', text: 'Đưa 1 tốt đã mất về ô trống ở hàng 2 của mình.', glyph: '✚' },
+export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph: string }> = {
+  teleport: { name: 'teleport', text: 'moveOneOfYourPieces', glyph: '⇄' },
+  shield: { name: 'shield', text: 'protectsOneOfYourPieces', glyph: '◆' },
+  freeze: { name: 'freeze', text: 'oneOpposingPieceExceptThe', glyph: '✱' },
+  revive: { name: 'revive', text: 'returnACapturedPawnTo', glyph: '✚' },
 };
 
-export const WEATHER: Record<WeatherCode, { name: string; text: string }> = {
-  ice: { name: 'Kỷ Băng Hà', text: 'Xe, Tượng, Hậu đi tối đa 3 ô.' },
-  lava: { name: 'Dung Nham', text: 'Hai ô nứt ra; quân còn đứng đó khi hết đợt bị thiêu (trừ Vua).' },
-  portal: { name: 'Cổng Không Gian', text: 'Dừng ở cổng này thì hiện ra ở cổng kia nếu trống.' },
+export const WEATHER: Record<WeatherCode, { name: MessageKey; text: MessageKey }> = {
+  ice: { name: 'iceAge', text: 'rooksBishopsAndQueensCan' },
+  lava: { name: 'lava', text: 'twoSquaresCrackPiecesStill' },
+  portal: { name: 'gameData.portal', text: 'stopOnOnePortalTo' },
 };
 
-export const SKILL: Record<SkillCode, { name: string; kind: string; when: string; text: string }> = {
-  fur: { name: 'Áo Lông', kind: 'Giảm', when: 'Khi đang Băng', text: 'Quân trượt của bạn đi được 5 ô.' },
-  boots: { name: 'Giày Chịu Lửa', kind: 'Kháng', when: 'Khi Dung Nham và bạn đã mất ≥ 2 quân', text: 'Quân bạn không bị thiêu.' },
-  blizzard: { name: 'Bão Tuyết', kind: 'Tăng cường', when: 'Khi đang Băng và bạn đã ăn ≥ 3 quân', text: 'Quân trượt địch đi tối đa 2 ô.' },
+export const SKILL: Record<SkillCode, { name: MessageKey; kind: MessageKey; when: MessageKey; text: MessageKey }> = {
+  fur: { name: 'furCoat', kind: 'mitigation', when: 'duringIceAge', text: 'yourSlidingPiecesCanMove' },
+  boots: { name: 'fireproofBoots', kind: 'resistance', when: 'duringLavaAfterLosingAt', text: 'yourPiecesCannotBurn' },
+  blizzard: { name: 'blizzard', kind: 'boost', when: 'duringIceAgeAfterCapturing', text: 'opposingSlidingPiecesCanMove' },
 };
 
 /** AI 3 art paths (docs/design/style.md §7). */

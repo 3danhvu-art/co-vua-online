@@ -101,6 +101,37 @@ describe('BotGame', () => {
     open(create);
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeTruthy();
   });
+
+  it('màn Setup hiển thị các lựa chọn đồng hồ và khởi tạo 2 đồng hồ role="timer" khi bắt đầu', async () => {
+    const { create } = fakeEngine();
+    open(create);
+    expect(screen.getByRole('button', { name: 'Không giới hạn' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Chớp · 3+2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cờ nhanh · 10+0' })).toBeTruthy();
+
+    click('Siêu chớp · 1+0');
+    click('Bắt đầu');
+
+    const timers = screen.getAllByRole('timer');
+    expect(timers).toHaveLength(2);
+    expect(timers[0].textContent).toBe('1:00');
+    expect(timers[1].textContent).toBe('1:00');
+  });
+
+  it('màn Setup hiển thị đủ 4 mức siêu cấp (2500–3600) và bắt đầu được ván Tối thượng · 3600', () => {
+    const { create } = fakeEngine();
+    open(create);
+    expect(screen.getByRole('button', { name: 'Kiện tướng · 2500' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Đại kiện tướng · 2800' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Siêu máy tính · 3200' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tối thượng · 3600' })).toBeTruthy();
+
+    click('Tối thượng · 3600');
+    expect(screen.getByText(/Chế độ Engine toàn lực/i)).toBeTruthy();
+    click('Bắt đầu');
+
+    expect(screen.getByText(/Tối thượng \(3600 Elo\)/)).toBeTruthy();
+  });
 });
 
 describe('đánh giá khi chơi với máy', () => {
@@ -121,4 +152,20 @@ describe('đánh giá khi chơi với máy', () => {
     open(create);
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
   });
+});
+
+it('shows only the move rating during regular bot play even when a stronger line exists', async () => {
+  localStorage.setItem('co-vua:hien-danh-gia', '1');
+  localStorage.setItem('co-vua:van-voi-may', JSON.stringify({ level: 'hard', you: 'w', moves: ['e4', 'e5'] }));
+  const { engine } = fakeEngine();
+  engine.analyse = async (played) => ({
+    score: { cp: 0 },
+    best: played.length ? null : 'd2d4',
+    lines: played.length ? [] : [{ score: { cp: 0 }, moves: ['d2d4'] }],
+  });
+  const { container } = render(<BotGame createEngine={() => engine} loadBook={async () => new Map()} />);
+  await waitFor(() => expect(container.querySelector('.wcr-verdict')?.textContent).toContain('Xuất sắc'));
+  expect(container.querySelector('.review-dialogue')).toBeNull();
+  expect(screen.queryByText(/phương án tốt hơn/)).toBeNull();
+  expect(screen.getByRole('meter')).toBeTruthy();
 });

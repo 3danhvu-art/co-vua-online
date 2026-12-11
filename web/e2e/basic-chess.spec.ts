@@ -1,0 +1,299 @@
+import { expect, test } from '@playwright/test';
+import { signInTestProfile } from './auth';
+
+test.describe('Basic Chess End-to-End Suite', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('wc-locale', 'vi');
+    });
+    await signInTestProfile(page);
+  });
+
+  test('1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish', async ({ page }) => {
+    await page.goto('/bot');
+    await page.getByRole('button', { name: /Tập sự · 400/i }).click();
+    await page.getByRole('button', { name: /Chớp · 3\+2/i }).click();
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+
+    await expect(page.getByRole('timer')).toHaveCount(2);
+    await expect(page.getByRole('timer').first()).toBeVisible();
+    await expect(page.getByRole('timer').nth(1)).toBeVisible();
+
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('2. /coach: Huấn luyện viên phân tích, Threat Radar & gợi ý 2 nấc', async ({ page }) => {
+    await page.goto('/coach');
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
+
+    const hintBtn = page.getByRole('button', { name: 'Gợi ý quân đi' });
+    await expect(hintBtn).toBeEnabled({ timeout: 15_000 });
+    await hintBtn.click();
+    await expect(page.getByText(/Gợi ý: Hãy chú ý quân/i)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Chỉ mũi tên' }).click();
+    await expect(page.getByText(/Nước tối ưu nhất lúc này/i)).toBeVisible();
+  });
+
+  test('3. /puzzles: giải bài, Chuỗi bất bại và tab Ôn bài sai', async ({ page }) => {
+    await page.goto('/puzzles');
+    // Bài đầu tiên pz-09 (450 Elo): h6g7#
+    await page.locator('[data-square="h6"]').click();
+    await page.locator('[data-square="g7"]').click();
+    await expect(page.getByText('Đã giải xong!')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Đã giải xong!' }).locator('[data-icon="correct"] img'))
+      .toHaveAttribute('src', '/art/icons/pixel/correct.png');
+
+
+    // Sang tab Chuỗi bất bại và thử đi sai
+    await page.getByRole('tab', { name: /Chuỗi bất bại/i }).click();
+    await page.locator('[data-square="g1"]').click();
+    await page.locator('[data-square="f1"]').click();
+    await expect(page.getByText(/Kết thúc chuỗi: 0 bài/i)).toBeVisible();
+
+    // Kiểm tra tab Ôn bài sai đã ghi nhận 1 bài
+    await expect(page.getByRole('tab', { name: /Ôn bài sai \(1\)/i })).toBeVisible();
+  });
+
+  test('4. /courses: kiểm tra 5 chặng, Khai cuộc Ý (C50) và Tàn cuộc thực chiến', async ({ page }) => {
+    await page.goto('/courses');
+    await expect(page.getByText('03 · Khai cuộc (Cầm Trắng)')).toBeVisible();
+    await expect(page.getByText('04 · Phòng thủ (Cầm Đen)')).toBeVisible();
+
+    await page.getByRole('button', { name: /Khai cuộc Ý/i }).click();
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 5_000 });
+  });
+
+  test('5. /analysis: nạp FEN, nhận diện khai cuộc và chạy Stockfish MultiPV 3', async ({ page }) => {
+    await page.goto('/analysis');
+    const customFen = '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1';
+    const fenField = page.getByLabel(/Nạp FEN hoặc PGN/i);
+    const importSwitch = page.getByRole('switch', { name: 'Nhập FEN/PGN' });
+    await expect(fenField).toBeHidden();
+    await importSwitch.press('Space');
+    await fenField.fill(customFen);
+    await page.getByRole('button', { name: 'Nạp thế cờ' }).click();
+
+    await expect(page.locator('.wca-fen-out code')).toHaveText(customFen);
+    await expect(page.locator('.wca-pv-item').first()).toBeVisible({ timeout: 15_000 });
+    await importSwitch.press('Space');
+    await expect(fenField).toBeHidden();
+
+    const bar = page.getByRole('meter', { name: 'Đánh giá thế cờ' });
+    await expect(bar).toBeVisible();
+    await page.getByRole('switch', { name: 'Hiện thanh đánh giá' }).uncheck();
+    await expect(bar).toHaveCount(0);
+    await page.getByRole('button', { name: 'Xoay bàn' }).click();
+    await expect(page.locator('.wcc-board-motion')).toHaveAttribute('data-orientation', 'black');
+  });
+
+  test('6. Mobile 360x740: không tràn ngang trên /bot, /puzzles, /courses, /analysis và /editor', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const path of ['/bot', '/puzzles', '/courses', '/analysis', '/editor']) {
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 2,
+      );
+      expect(overflow, `Trang ${path} bị tràn ngang ở màn hình 360px`).toBe(false);
+    }
+  });
+
+  test('7. /editor: xếp bàn cờ giữ 2 Vua và mở thẳng sang /analysis?fen=...', async ({ page }) => {
+    await page.goto('/editor');
+    await expect(page.getByRole('heading', { name: 'Xếp bàn cờ tự do' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Xóa trống (giữ 2 Vua)' }).click();
+    await page.getByRole('button', { name: 'Mở trong Bàn phân tích' }).click();
+
+    await expect(page).toHaveURL(/\/analysis\?fen=/);
+    await expect(page.locator('.wca-fen-out code')).toHaveText('4k3/8/8/8/8/8/8/4K3 w - - 0 1');
+  });
+
+  test('8. /bot: chọn mức Tối thượng · 3600 và nhận nước đáp trả từ Stockfish toàn lực', async ({ page }) => {
+    await page.goto('/bot');
+    await page.getByRole('button', { name: /Tối thượng · 3600/i }).click();
+    await expect(page.getByText(/Chế độ Engine toàn lực/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('9. /audio/sfx: đủ 78 file WAV hợp lệ và tải phát đúng âm thanh trong /bot', async ({ page }) => {
+    const packs = ['chess-default', 'pixel-default', 'classic-dark', 'meadow-light', 'sakura-blossom', 'royal-crimson'];
+    const names = [
+      'move', 'capture', 'castle', 'check', 'promote', 'illegal',
+      'game-start', 'game-win', 'game-lose', 'game-draw', 'puzzle-correct', 'clock-low', 'ui-click',
+    ];
+    for (const pack of packs) {
+      for (const name of names) {
+        const res = await page.request.get(`/audio/sfx/${pack}/${name}.wav`);
+        expect(res.status(), `HTTP lỗi cho ${pack}/${name}.wav`).toBe(200);
+        const body = await res.body();
+        expect(body.subarray(0, 4).toString('ascii')).toBe('RIFF');
+        expect(body.subarray(8, 12).toString('ascii')).toBe('WAVE');
+      }
+    }
+
+    const sfxUrls: string[] = [];
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('response', (res) => {
+      if (res.url().includes('/audio/sfx/')) {
+        expect(res.status(), `Lỗi tải audio: ${res.url()}`).toBeLessThan(400);
+        sfxUrls.push(res.url());
+      }
+    });
+
+    await page.goto('/bot');
+    await page.getByRole('button', { name: /Tập sự · 400/i }).click();
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
+
+    expect(errors).toEqual([]);
+    expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/ui-click.wav'))).toBe(true);
+    expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/game-start.wav'))).toBe(true);
+    expect(sfxUrls.some((u) => u.endsWith('/audio/sfx/chess-default/move.wav'))).toBe(true);
+  });
+
+  test('/settings: so sánh đủ biểu tượng, nhớ kiểu đã chọn và dùng trong Xem lại', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/settings');
+    const pixel = page.getByRole('radio', { name: 'Pixel', exact: true });
+    const defaultStyle = page.getByRole('radio', { name: 'Default', exact: true });
+    await expect(pixel).toBeChecked();
+    const moveEffects = page.getByRole('switch', { name: 'Hiệu ứng đánh giá nước đi' });
+    await expect(moveEffects).toBeChecked();
+    await moveEffects.uncheck();
+    await page.getByText('So sánh đủ 24 biểu tượng').click();
+
+    const images = page.getByRole('table').locator('img');
+    await expect(images).toHaveCount(48);
+    await expect.poll(() => images.evaluateAll((elements) =>
+      elements.every((element) => (element as HTMLImageElement).naturalWidth > 0)
+    )).toBe(true);
+
+    for (const name of ['Sáng', 'Tối']) {
+      await page.locator('.wcp-themes').getByText(name, { exact: true }).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+
+    await defaultStyle.check();
+    await page.reload();
+    await expect(defaultStyle).toBeChecked();
+    await expect(moveEffects).not.toBeChecked();
+    await expect(page.locator('html')).toHaveAttribute('data-move-effects', 'off');
+    await page.evaluate(() => localStorage.setItem('co-vua:van-chung-may', JSON.stringify(['f3', 'e5', 'g4', 'Qh4#'])));
+    await page.goto('/local');
+    await page.getByRole('button', { name: 'Phân tích ván' }).click();
+    await expect(page.locator('[data-icon="brilliant"] img')).toHaveAttribute('src', '/art/icons/default/brilliant.png');
+    await page.getByRole('button', { name: 'Xem lại', exact: true }).click();
+    const end = page.getByRole('button', { name: 'Đến cuối' });
+    await expect(end.locator('img')).toHaveAttribute('src', '/art/icons/default/end.png');
+    await end.click();
+    await expect(page.getByRole('img', { name: 'Chiếu hết!' }).locator('img'))
+      .toHaveAttribute('src', '/art/icons/default/mate-red.png');
+
+    await page.goto('/settings');
+    await pixel.check();
+    await page.reload();
+    await expect(pixel).toBeChecked();
+  });
+
+  test('11. /puzzles & /courses: hoàn thành rồi ấn Bài tiếp theo, chuyển tiếp và F5 reload không bị trắng trang', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    // Puzzles: giải bài -> Bài tiếp theo -> đổi chủ đề -> chuyển Chuỗi bất bại -> F5 -> Bỏ qua
+    await page.goto('/puzzles');
+    await page.locator('[data-square="h6"]').click();
+    await page.locator('[data-square="g7"]').click();
+    await expect(page.getByText('Đã giải xong!')).toBeVisible();
+    await page.getByRole('button', { name: /Bài tiếp theo/i }).click();
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+
+    await page.getByLabel('Chủ đề').selectOption('fork');
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+
+    await page.getByRole('tab', { name: /Chuỗi bất bại/i }).click();
+    await page.reload();
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Bỏ qua' }).click();
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+
+    // Courses: hoàn thành bài 1 (Nhập thành: e1 -> g1) -> Bài tiếp theo -> Danh sách -> F5
+    await page.goto('/courses');
+    await page.locator('.wccr-lesson-btn').first().click();
+    await page.locator('[data-square="e1"]').click();
+    await page.locator('[data-square="g1"]').click();
+    await expect(page.getByText('Hoàn thành bài học!')).toBeVisible();
+    await page.getByRole('button', { name: /Bài tiếp theo/i }).click();
+    await expect(page.locator('[data-square="a1"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Danh sách bài học/i })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Khóa học Cờ Vua Cơ Bản' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Sidebar bám theo khung bàn cờ và HLV được mở sẵn ở /coach', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/coach');
+    await expect(page.getByRole('heading', { name: 'Đấu cùng HLV' })).toBeVisible();
+    const options = await page.locator('.wcc-setup-options').boundingBox();
+    const preview = await page.locator('.wcc-setup-preview').boundingBox();
+    expect(options).not.toBeNull();
+    expect(preview).not.toBeNull();
+    expect(Math.abs(options!.y - preview!.y)).toBeLessThan(2);
+    expect(Math.abs(options!.height - preview!.height)).toBeLessThan(2);
+    await expect(page.getByRole('button', { name: 'Cờ nhanh · 10+0' })).toBeInViewport();
+
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    const sidebar = page.locator('.wcc-side');
+    const board = page.locator('.wcc-match > .wcc-board');
+    const coach = sidebar.getByRole('tab', { name: 'Huấn luyện viên' });
+    const moves = sidebar.getByRole('tab', { name: 'Các nước đã đi' });
+    await expect(coach).toHaveAttribute('aria-selected', 'true');
+    await expect(sidebar.getByRole('combobox', { name: 'Chế độ HLV' })).toBeVisible();
+
+    const expectAligned = async () => {
+      await expect.poll(async () => {
+        const [frame, panel] = await Promise.all([board.boundingBox(), sidebar.boundingBox()]);
+        if (!frame || !panel) return false;
+        return panel.x > frame.x && Math.abs(frame.y - panel.y) < 2 && Math.abs(frame.height - panel.height) < 2;
+      }).toBe(true);
+    };
+
+    await expectAligned();
+    await coach.press('ArrowRight');
+    await expect(moves).toBeFocused();
+    await expect(moves).toHaveAttribute('aria-selected', 'true');
+    await expectAligned();
+
+    // A wrapped lesson title previously moved the board down, leaving the sidebar behind.
+    await page.goto('/courses');
+    await page.getByRole('button', { name: /Nhập thành cánh Vua/i }).click();
+    await expectAligned();
+    await expect(sidebar.getByRole('tab', { name: 'Bài học' })).toHaveAttribute('aria-selected', 'true');
+    await expect(sidebar.getByRole('button', { name: 'Gợi ý' })).toBeVisible();
+    await page.setViewportSize({ width: 360, height: 740 });
+    const [mobileBoard, mobileSidebar] = await Promise.all([board.boundingBox(), sidebar.boundingBox()]);
+    expect(mobileSidebar!.y).toBeGreaterThanOrEqual(mobileBoard!.y + mobileBoard!.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+});

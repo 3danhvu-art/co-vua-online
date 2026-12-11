@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Chess } from 'chess.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Engine } from '../bot/engine';
 import { bookKey } from './openings';
 import Review from './Review';
+import { EvalBar } from './parts';
 import { clearAnalysisCache } from './useAnalysis';
 
 beforeEach(() => clearAnalysisCache());
@@ -61,7 +62,9 @@ describe('Review', () => {
     expect(screen.getByText('Sách khai cuộc: lichess-org/chess-openings (CC0)')).toBeTruthy();
     fireEvent.click(cell);
     expect(status()).toBe('2. g4');
-    expect(screen.getByText('g4??')).toBeTruthy();
+    const verdict = within(screen.getByRole('heading', { name: 'Đánh giá nước đi' }).parentElement!);
+    expect(verdict.getByText('g4')).toBeTruthy();
+    expect(verdict.getByText('Sai lầm nghiêm trọng')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '← Tóm tắt' }));
     expect(screen.getByRole('button', { name: 'Xem lại' })).toBeTruthy();
   });
@@ -69,7 +72,8 @@ describe('Review', () => {
     await openBlunder();
     expect(board.arrows).toEqual([{ startSquare: 'e2', endSquare: 'e4', color: '#4c9f50' }]);
     const mark = render(<>{board.squareRenderer!({ square: 'g4', children: null, piece: null })}</>);
-    expect(mark.container.querySelector('.move-mark.k-blunder')?.textContent).toBe('??');
+    const badge = mark.getByRole('img', { name: 'Sai lầm nghiêm trọng' });
+    expect(badge.querySelector('[data-kind=blunder] img')?.getAttribute('src')).toBe('/art/analysis/blunder.png');
   });
   it('Xem đường đi chạy từng nước rồi trả về khi dừng hoặc chuyển nước', async () => {
     await openBlunder();
@@ -111,6 +115,7 @@ describe('Review', () => {
   });
   it('danh sách nước: bấm để nhảy tới', async () => {
     await openBlunder();
+    fireEvent.click(screen.getByRole('tab', { name: 'Các nước đã đi' }));
     fireEvent.click(screen.getByRole('button', { name: /^f3/ }));
     expect(status()).toBe('1. f3');
   });
@@ -152,4 +157,22 @@ describe('Review', () => {
     const css: string = readFileSync('src/analysis/analysis.css', 'utf8');
     expect(css).toMatch(/\.move-list button\s*\{[^}]*text-transform:\s*none/);
   });
+});
+
+
+it('giữ tỷ lệ gần nhất khi engine đang tính và đảo hướng theo màu nhìn bàn', () => {
+  const before = { score: { cp: 200 }, best: null, lines: [] };
+  const after = { score: { cp: -100 }, best: null, lines: [] };
+  const { rerender } = render(<EvalBar evals={[before]} step={0} orientation="white" />);
+  const meter = screen.getByRole('meter');
+  const previousSplit = meter.style.getPropertyValue('--split');
+  expect(meter.getAttribute('aria-valuetext')).toBe('+2.0');
+
+  rerender(<EvalBar evals={[before, undefined]} step={1} orientation="white" />);
+  expect(meter.style.getPropertyValue('--split')).toBe(previousSplit);
+  expect(meter.getAttribute('aria-valuetext')).toBe('Đang tính điểm');
+
+  rerender(<EvalBar evals={[before, after]} step={1} orientation="black" />);
+  expect(meter.getAttribute('aria-valuetext')).toBe('-1.0');
+  expect(meter.style.getPropertyValue('--split')).toBe(meter.style.getPropertyValue('--white-share'));
 });

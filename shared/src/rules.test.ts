@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { getStatus, needsPromotion, playMove, replay, statusOf, statusText, targetsFrom } from './rules';
+import { getStatus, needsPromotion, playMove, replay, statusOf, targetsFrom } from './rules';
 
 const sans = (text: string) => text.split(' ');
 // Tốt trắng ở b7, chờ phong cấp
@@ -53,7 +53,6 @@ describe('getStatus', () => {
   it('chiếu hết', () => {
     const status = getStatus(sans('f3 e5 g4 Qh4#'));
     expect(status).toEqual({ over: true, winner: 'b', reason: 'checkmate' });
-    expect(statusText(status)).toBe('Chiếu hết. Đen thắng!');
   });
   it('lặp 3 lần', () => {
     expect(getStatus(sans('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'))).toMatchObject({ reason: 'threefold' });
@@ -71,5 +70,16 @@ describe('statusOf', () => {
   });
   it('luật 50 nước', () => {
     expect(statusOf(new Chess('8/8/8/4k3/8/8/8/R3K3 w - - 100 80'))).toMatchObject({ reason: 'fifty' });
+  });
+});
+
+describe('khởi tạo từ FEN', () => {
+  const MATE_IN_1 = '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1';
+
+  it('tìm nước hợp lệ và chiếu hết từ thế FEN', () => {
+    expect(targetsFrom([], 'e1', MATE_IN_1)).toContain('e8');
+    const moves = playMove([], 'e1', 'e8', undefined, MATE_IN_1);
+    expect(moves).toEqual(['Re8#']);
+    expect(getStatus(moves!, MATE_IN_1)).toEqual({ over: true, winner: 'w', reason: 'checkmate' });
   });
 });
