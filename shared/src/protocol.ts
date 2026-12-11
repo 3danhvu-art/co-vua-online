@@ -4,12 +4,21 @@ export type PlayerInfo = { userId: string; name: string; rating: number };
 
 export type EndReason = 'checkmate' | DrawReason | 'timeout' | 'resign' | 'agreement' | 'abandon' | 'aborted';
 export type EngineReviewStatus = 'pending' | 'reviewed' | 'insufficient' | 'failed' | 'not_configured';
+export type PlayerEngineReview = {
+  positions: number;
+  topMoveMatchRate: number;
+  avgCpLoss: number | null;
+  accuracy: number | null;
+  suspicious: boolean;
+};
 export type EngineReview = {
   status: EngineReviewStatus;
   positions: number;
   topMoveMatchRate: number;
   avgCpLoss: number;
   suspicious: boolean;
+  accuracy?: number;
+  players?: Record<Color, PlayerEngineReview>;
 };
 
 /** winner = null là hoà; riêng 'aborted' là ván bị huỷ, không tính điểm. */

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { Chess } from 'chess.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as facts from './facts';
 import viDialogue from '../i18n/dialogue/vi';
-import type { Engine } from '../bot/engine';
+import type { AnalyseOptions, Analysis, Engine } from '../bot/engine';
 import { type Book, bookKey } from './openings';
 vi.mock('./facts', async (original) => {
   const actual = await original<typeof import('./facts')>();
@@ -159,6 +159,53 @@ describe('useAnalysis', () => {
     await waitFor(() => expect(result.current.progress.done).toBe(2));
     unmount();
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('hiện điểm đang chạy nhưng chấm nước đi từ kết quả cuối', async () => {
+    const initial: Analysis = { score: { cp: 0 }, best: 'e2e4', lines: [], depth: 14 };
+    let pending: { onProgress: NonNullable<AnalyseOptions['onProgress']>; resolve: (value: Analysis) => void } | undefined;
+    const engine = fake(async (played, _depth, _count, _fen, options) => {
+      if (!played.length) return initial;
+      return new Promise((resolve) => { pending = { onProgress: options!.onProgress!, resolve }; });
+    });
+    const { result } = renderHook(() => useAnalysis(['a3'], true, {
+      createEngine: () => engine, latestOnly: true, order: 'fromStart', loadBook: async () => new Map(),
+    }));
+    await waitFor(() => expect(result.current.progress.done).toBe(1));
+    await act(async () => {
+      pending!.onProgress({ score: { cp: 0 }, best: 'e7e5', lines: [], depth: 6, wdl: [20, 970, 10] });
+    });
+    expect(result.current.evals[1]).toMatchObject({ depth: 6, wdl: [10, 970, 20] });
+    expect(result.current.reviewed[0]).toBeUndefined();
+    expect(result.current.progress.done).toBe(1);
+    await act(async () => {
+      pending!.resolve({ score: { cp: 400 }, best: 'e7e5', lines: [], depth: 14 });
+    });
+    expect(result.current.evals[1]).toMatchObject({ score: { cp: -400 }, depth: 14 });
+    expect(result.current.reviewed[0]?.kind).toBe('blunder');
+    expect(result.current.progress.done).toBe(2);
+  });
+
+  it('huỷ tìm kiếm cũ và bỏ qua kết quả về trễ khi chuyển nước đi', async () => {
+    const initial: Analysis = { score: { cp: 0 }, best: 'e2e4', lines: [] };
+    let obsolete: { options: AnalyseOptions; resolve: (value: Analysis) => void } | undefined;
+    const engine = fake(async (played, _depth, _count, _fen, options) => {
+      if (played.at(-1) !== 'a2a3') return initial;
+      return new Promise((resolve) => { obsolete = { options: options!, resolve }; });
+    });
+    const { result, rerender } = renderHook(({ moves }) => useAnalysis(moves, true, {
+      createEngine: () => engine, latestOnly: true, loadBook: async () => new Map(),
+    }), { initialProps: { moves: ['a3'] } });
+    await waitFor(() => expect(obsolete).toBeDefined());
+    rerender({ moves: ['e4'] });
+    expect(obsolete!.options.signal?.aborted).toBe(true);
+    await act(async () => {
+      obsolete!.options.onProgress?.({ ...initial, depth: 6, score: { cp: 130 } });
+      obsolete!.resolve({ ...initial, score: { cp: 200 } });
+    });
+    await waitFor(() => expect(result.current.progress.done).toBe(2));
+    expect(result.current.evals[1]?.score).toEqual({ cp: 0 });
+    expect(result.current.failed).toBe(false);
   });
 });
 

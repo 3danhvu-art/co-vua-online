@@ -15,6 +15,17 @@ export type RecordGame = (args: Args) => Promise<Row>;
 const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000, 16_000];
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
+async function withRecordRetry<T>(operation: () => Promise<T>, wait = sleep): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (attempt >= RETRY_DELAYS_MS.length) throw error;
+      await wait(RETRY_DELAYS_MS[attempt]);
+    }
+  }
+}
+
 export function createGameRecorder(record: RecordGame, wait = sleep) {
   return async (game: GameSnapshot): Promise<RatingChanges | null> => {
     const { result } = game;
@@ -32,21 +43,14 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
       p_engine_status: review?.status ?? 'not_configured',
       p_engine_positions: review?.positions ?? 0,
       p_engine_match_rate: review?.topMoveMatchRate ?? 0,
-      p_engine_avg_cp_loss: Number.isFinite(review?.avgCpLoss) ? (review?.avgCpLoss ?? 0) : -1,
+      p_engine_avg_cp_loss: review && Number.isFinite(review.avgCpLoss) ? review.avgCpLoss : -1,
       p_engine_suspicious: review?.suspicious ?? false,
     };
-    for (let attempt = 0; ; attempt++) {
-      try {
-        const row = await record(args);
-        return {
-          w: { before: row.white_before, after: row.white_after },
-          b: { before: row.black_before, after: row.black_after },
-        };
-      } catch (error) {
-        if (attempt >= RETRY_DELAYS_MS.length) throw error;
-        await wait(RETRY_DELAYS_MS[attempt]);
-      }
-    }
+    const row = await withRecordRetry(() => record(args), wait);
+    return {
+      w: { before: row.white_before, after: row.white_after },
+      b: { before: row.black_before, after: row.black_after },
+    };
   };
 }
 

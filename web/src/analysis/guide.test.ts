@@ -20,7 +20,10 @@ it('uses move quality for arrows and skips known openings and weak alternatives'
   const book = new Map([[bookKey(afterBook), { eco: 'B00', name: 'King’s Pawn' }]]);
   const suggestions = suggestedMoves(fen, evaluation, book);
   expect(suggestions.map(({ kind }) => kind)).toEqual(['book', 'excellent', 'good', 'blunder']);
-  expect(suggestions.flatMap(({ arrow }) => arrow ? [arrow.kind] : [])).toEqual(['excellent', 'good']);
+  expect(suggestions.flatMap(({ arrow }) => arrow ? [[arrow.kind, arrow.color, arrow.rank]] : [])).toEqual([
+    ['excellent', 'var(--guide-excellent)', 2],
+    ['good', 'var(--guide-good)', 3],
+  ]);
 });
 
 it('marks a sound sacrifice as brilliant and reports black moves in white points', () => {

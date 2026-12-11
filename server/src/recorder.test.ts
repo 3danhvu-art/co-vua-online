@@ -22,7 +22,7 @@ describe('createGameRecorder', () => {
       p_id: 'g1', p_white: 'u1', p_black: 'u2', p_moves: ['e4', 'e5'], p_winner: 'w', p_reason: 'resign',
       p_rated: true, p_integrity_reason: null,
       p_engine_status: 'not_configured', p_engine_positions: 0, p_engine_match_rate: 0,
-      p_engine_avg_cp_loss: 0, p_engine_suspicious: false,
+      p_engine_avg_cp_loss: -1, p_engine_suspicious: false,
     }));
     expect(changes).toEqual({ w: { before: 1200, after: 1216 }, b: { before: 1200, after: 1184 } });
   });

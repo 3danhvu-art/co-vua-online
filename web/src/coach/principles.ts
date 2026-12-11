@@ -8,7 +8,8 @@ import { type Color, replay } from 'shared';
 export function checkOpeningPrinciples(moves: readonly string[], playerColor: Color, t: Translate = vietnamese): string | null {
   if (moves.length === 0 || moves.length > 20) return null;
 
-  const history = replay(moves).history({ verbose: true });
+  const board = replay(moves);
+  const history = board.history({ verbose: true });
   const myMoves = history.filter((m) => m.color === playerColor);
   if (myMoves.length < 2) return null;
 
@@ -29,9 +30,9 @@ export function checkOpeningPrinciples(moves: readonly string[], playerColor: Co
     }
   }
 
-  // 3. Quên nhập thành sau nước thứ 8
-  const hasCastled = myMoves.some((m) => m.san === 'O-O' || m.san === 'O-O-O');
-  if (myMoves.length >= 8 && !hasCastled) {
+  // 3. Nhắc nhập thành khi đến nước thứ 8 và vẫn còn Hậu trên bàn.
+  const hasCastled = myMoves.some((m) => m.isKingsideCastle() || m.isQueensideCastle());
+  if (myMoves.length >= 8 && !hasCastled && board.board().some((rank) => rank.some((piece) => piece?.type === 'q'))) {
     return t('principles.openingPrincipleItSPast');
   }
 

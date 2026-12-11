@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { statusOf } from '../rules';
+import { getStatus, statusOf } from '../rules';
 import { nameOf, type WeirdState } from './board';
 import { legalMoves, newWeirdGame, playWeird, weirdFromFen, weirdStatus } from './game';
 import { applyMove, inCheck } from './moves';
@@ -21,6 +21,41 @@ describe('không có ability thì giống cờ vua chuẩn', () => {
     ['rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8', 2, 1486],
   ])('perft %s', (fen, depth, expected) => {
     expect(perft(weirdFromFen(fen), depth)).toBe(expected);
+  });
+
+  it.each([
+    ['Tốt e5 bị ghim', '4r1k1/3p4/8/4P3/8/8/8/4K3 b - - 0 1', []],
+    ['Tốt e5 có thể bắt', 'r5k1/3p4/8/4P3/8/8/8/4K3 b - - 0 1', ['e5']],
+    ['Tốt e5 bị ghim nhưng Tốt c5 có thể bắt', '4r1k1/3p4/8/2P1P3/8/8/8/4K3 b - - 0 1', ['c5']],
+  ] as const)('xét lặp thế với quyền bắt qua đường khi %s', (_, fen, legalCapturers) => {
+    const chess = new Chess(fen);
+    let state = weirdFromFen(fen);
+    const play = (san: string) => {
+      const { from, to } = chess.move(san);
+      const result = playWeird(state, { from, to });
+      expect(result).not.toBeNull();
+      state = result!.state;
+    };
+    play('d5');
+    expect(chess.moves({ verbose: true }).filter((move) => move.isEnPassant()).map((move) => move.from)).toEqual(legalCapturers);
+    expect(legalMoves(state).filter((move) => move.kind === 'enpassant').map((move) => nameOf(move.from))).toEqual(legalCapturers);
+
+    const cycle = ['Kf1', 'Kh7', 'Ke1', 'Kg8'];
+    const draw = { over: true, winner: null, reason: 'threefold' };
+    for (const san of cycle) play(san);
+    expect(statusOf(chess).over).toBe(false);
+    expect(weirdStatus(state).over).toBe(false);
+
+    for (const san of cycle) play(san);
+    if (legalCapturers.length) {
+      expect(statusOf(chess).over).toBe(false);
+      expect(weirdStatus(state).over).toBe(false);
+      // Kf1 appeared after the en passant right expired during each cycle.
+      play('Kf1');
+    }
+    expect(statusOf(chess)).toEqual(draw);
+    expect(getStatus(chess.history(), fen)).toEqual(draw);
+    expect(weirdStatus(state)).toEqual(draw);
   });
 
   it('40 ván ngẫu nhiên khớp chess.js từng nước', () => {

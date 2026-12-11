@@ -27,6 +27,54 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
   });
 
+  test('/bot: hết giờ trong thế tốt khoá kín được xử hoà', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('co-vua:van-voi-may', JSON.stringify({
+        level: 'elo800',
+        you: 'w',
+        fen: '7k/8/8/p1p1p1p1/P1P1P1P1/8/8/K7 w - - 0 1',
+        moves: ['Ka2', 'Kh7'],
+        timeControl: 'bullet-1',
+        clock: { whiteMs: 500, blackMs: 60_000 },
+      }));
+    });
+    await page.goto('/bot');
+    await expect(page.getByText('Hết giờ · Hòa vì đối thủ không thể chiếu hết')).toBeVisible();
+  });
+
+  test('/bot: hai Tượng nằm hai bên hàng Tốt khoá kín vẫn được xử hoà khi hết giờ', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('co-vua:van-voi-may', JSON.stringify({
+        level: 'elo800',
+        you: 'w',
+        fen: '1b5k/8/8/p1p1p1p1/P1P1P1P1/8/8/KB6 w - - 0 1',
+        moves: ['Ba2', 'Bc7'],
+        timeControl: 'bullet-1',
+        clock: { whiteMs: 500, blackMs: 60_000 },
+      }));
+    });
+    await page.goto('/bot');
+    await expect(page.getByText('Hết giờ · Hòa vì đối thủ không thể chiếu hết')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('Hết giờ · Hòa vì đối thủ không thể chiếu hết')).toBeVisible();
+  });
+
+  test('/bot: hòa lần lặp thứ ba dù Tốt bị ghim khi bắt qua đường', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('co-vua:van-voi-may', JSON.stringify({
+        level: 'elo800',
+        you: 'w',
+        fen: '4r1k1/3p4/8/4P3/8/8/8/4K3 b - - 0 1',
+        moves: ['d5', 'Kf1', 'Kh7', 'Ke1', 'Kg8', 'Kf1', 'Kh7', 'Ke1', 'Kg8'],
+      }));
+    });
+    await page.goto('/bot');
+    await expect(page.getByText('Hoà: lặp lại 3 lần', { exact: true })).toBeVisible();
+    await page.locator('[data-square="e1"]').click();
+    await page.locator('[data-square="f1"]').click();
+    await expect(page.getByText('9 nước', { exact: true })).toBeVisible();
+  });
+
   test('2. /coach: Huấn luyện viên phân tích, Threat Radar & gợi ý 2 nấc', async ({ page }) => {
     await page.goto('/coach');
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
@@ -87,6 +135,13 @@ test.describe('Basic Chess End-to-End Suite', () => {
 
     await expect(page.locator('.wca-fen-out code')).toHaveText(customFen);
     await expect(page.locator('.wca-pv-item').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.wca-depth')).toHaveText(/Độ sâu \d+\/14/);
+    const firstVariation = page.locator('button.wca-pv-item').first();
+    await firstVariation.hover();
+    const bestArrow = page.locator('.wcc-board-arrows [data-rank="1"]');
+    await expect(bestArrow).toHaveAttribute('opacity', '0.96');
+    await firstVariation.press('Space');
+    await expect(firstVariation).toHaveAttribute('aria-pressed', 'true');
     await importSwitch.press('Space');
     await expect(fenField).toBeHidden();
 

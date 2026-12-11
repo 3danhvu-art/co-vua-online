@@ -4,7 +4,8 @@ import { explain } from './explain';
 
 const base: Facts = {
   mover: 'w', lan: 'e2e4', san: 'e4', isBest: false, drop: 0, beforeWin: 50, afterWin: 50,
-  secondGap: null, book: false, sacrifice: null, mate: false, check: null, mateFound: null, mateMissed: null,
+  secondGap: null, legalMoves: 20, trivialRecapture: false, book: false, sacrifice: null, mate: false, check: null,
+  mateFound: null, mateMissed: null,
   mateAllowed: null, lost: null, gained: null, missedGain: null, evenTrade: false, better: null,
 };
 const facts = (over: Partial<Facts>): Facts => ({ ...base, ...over });
@@ -63,7 +64,7 @@ describe('explain better sentence', () => {
   const sub = (f: Partial<Facts>, kind: Parameters<typeof explain>[1]) => explain(facts(f), kind, null, b, a).better;
   it('null for null better or good kinds', () => {
     expect(sub({}, 'blunder')).toBeNull();
-    for (const k of ['book', 'best', 'great', 'brilliant'] as const) expect(sub({ better: better(null) }, k)).toBeNull();
+    for (const k of ['book', 'best', 'great', 'brilliant', 'excellent'] as const) expect(sub({ better: better(null) }, k)).toBeNull();
   });
   it('variants', () => {
     expect(sub({ better: better({ gain: 'n' }) }, 'mistake')).toBe('Có phương án khác giúp giành thêm vật chất.');

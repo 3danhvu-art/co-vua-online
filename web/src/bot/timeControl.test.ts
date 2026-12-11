@@ -33,6 +33,24 @@ describe('bot timeControl', () => {
     expect(resolveTimeout(hasPawn, 'w')).toEqual({ winner: 'b', reason: 'timeout' });
   });
 
+  it('chỉ tính Tượng cùng màu khi đối phương có thể tạo thế tự nhốt', () => {
+    const sameColor = new Chess('7k/8/8/8/8/8/2B1B3/4K3 b - - 0 1');
+    const oppositeColor = new Chess('7k/8/8/8/8/8/2BB4/4K3 b - - 0 1');
+    const knightMate = new Chess('8/8/8/8/8/7n/7P/5k1K b - - 0 1');
+    expect(resolveTimeout(sameColor, 'b')).toEqual({ winner: null, reason: 'insufficient' });
+    expect(resolveTimeout(oppositeColor, 'b')).toEqual({ winner: 'w', reason: 'timeout' });
+    expect(knightMate.moves()).toContain('Nf2#');
+    expect(hasMatingMaterial(knightMate, 'b')).toBe(true);
+  });
+
+  it('xử hòa nếu nước hợp lệ duy nhất loại bỏ quân chiếu hết', () => {
+    const fen = '8/8/8/8/8/6k1/8/6rK w - - 0 1';
+    const forced = new Chess(fen);
+    expect(forced.moves()).toEqual(['Kxg1']);
+    expect(resolveTimeout(forced, 'w')).toEqual({ winner: null, reason: 'insufficient' });
+    expect(forced.fen()).toBe(fen);
+  });
+
   it('rút ngắn lệnh go của Stockfish khi bot sắp cạn giờ', () => {
     expect(capBotGoCommand('go movetime 1000', null)).toBe('go movetime 1000');
     expect(capBotGoCommand('go movetime 1000', 5_000)).toBe('go movetime 120');

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { useNavigate } from 'react-router';
 import { Icon, Panel } from '../ui/components';
-import { fenToPlacement, type PiecePlacement, placementToFen, sanitizeAndValidateFen } from './validateFen';
+import { fenToPlacement, getPositionEndReason, type PiecePlacement, placementToFen, sanitizeAndValidateFen } from './validateFen';
 import './board-editor.css';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -38,27 +38,35 @@ export default function BoardEditor() {
   const [pieces, setPieces] = useState<PiecePlacement>(initial.pieces);
   const [turn, setTurn] = useState<'w' | 'b'>(initial.turn);
   const [castling, setCastling] = useState(initial.castling);
+  const [moveState, setMoveState] = useState<ReturnType<typeof fenToPlacement>['moveState'] | undefined>(initial.moveState);
   const [tool, setTool] = useState<Tool>('move');
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [fenInput, setFenInput] = useState(START_FEN);
   const [copyStatus, setCopyStatus] = useState<'boardEditor.fenCopied' | 'boardEditor.copyFailed' | null>(null);
   const [loadError, setLoadError] = useState<LocalizedText | null>(null);
 
-  const currentFen = placementToFen(pieces, turn, castling);
+  const currentFen = placementToFen(pieces, turn, castling, moveState);
   const validation = sanitizeAndValidateFen(currentFen);
+  const endReason = validation.valid ? getPositionEndReason(validation.normalizedFen) : null;
 
-  function syncFromState(nextPieces: PiecePlacement, nextTurn = turn, nextCastle = castling) {
+  function syncFromState(
+    nextPieces: PiecePlacement,
+    nextTurn = turn,
+    nextCastle = castling,
+    nextMoveState?: ReturnType<typeof fenToPlacement>['moveState'],
+  ) {
     setPieces(nextPieces);
     setTurn(nextTurn);
     setCastling(nextCastle);
-    setFenInput(placementToFen(nextPieces, nextTurn, nextCastle));
+    setMoveState(nextMoveState);
+    setFenInput(placementToFen(nextPieces, nextTurn, nextCastle, nextMoveState));
     setLoadError(null);
     setCopyStatus(null);
   }
 
   function applyPreset(fen: string) {
     const parsed = fenToPlacement(fen);
-    syncFromState(parsed.pieces, parsed.turn, parsed.castling);
+    syncFromState(parsed.pieces, parsed.turn, parsed.castling, parsed.moveState);
   }
 
   function onSquareClick({ square }: { square: string }) {
@@ -109,7 +117,7 @@ export default function BoardEditor() {
   }
 
   function playAgainstBot() {
-    if (!validation.valid) return;
+    if (!validation.valid || endReason) return;
     navigate(`/bot?fen=${encodeURIComponent(validation.normalizedFen)}`);
   }
 
@@ -265,6 +273,9 @@ export default function BoardEditor() {
               {loadError ? localize(t, loadError) : !validation.valid && localize(t, validation.reason)}
             </p>
           )}
+          {endReason && (
+            <p className="wc-hint" role="status">{t('boardEditor.positionAlreadyOver', localize(t, endReason))}</p>
+          )}
 
           <div className="wce-actions-grid">
             <button
@@ -278,7 +289,7 @@ export default function BoardEditor() {
             <button
               type="button"
               className="wc-btn"
-              disabled={!validation.valid}
+              disabled={!validation.valid || !!endReason}
               onClick={playAgainstBot}
             >
               {t('boardEditor.playAgainstTheComputer')}

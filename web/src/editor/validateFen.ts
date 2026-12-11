@@ -1,5 +1,6 @@
 import type { LocalizedText } from '../i18n/locale';
 import { Chess, validateFen as chessValidateFen } from 'chess.js';
+import { statusOf } from 'shared';
 
 export type FenValidation =
   | { valid: true; normalizedFen: string }
@@ -18,7 +19,7 @@ export function sanitizeAndValidateFen(rawFen: string): FenValidation {
     return { valid: false, reason: "validateFen.missingFields" };
   }
 
-  const [placement, turn, rawCastling, ep = '-', halfmove = '0', fullmove = '1'] = parts;
+  const [placement, turn, rawCastling, rawEp, halfmove = '0', fullmove = '1'] = parts;
   if (turn !== 'w' && turn !== 'b') {
     return { valid: false, reason: "validateFen.theSideToMoveMust" };
   }
@@ -72,6 +73,16 @@ export function sanitizeAndValidateFen(rawFen: string): FenValidation {
   if (rawCastling.includes('q') && boardMap['e8'] === 'k' && boardMap['a8'] === 'r') castling += 'q';
   if (!castling) castling = '-';
 
+  const epRank = turn === 'w' ? '6' : '3';
+  const [epFile, rank] = rawEp;
+  const pawnRank = turn === 'w' ? '5' : '4';
+  const originRank = turn === 'w' ? '7' : '2';
+  const opponentPawn = turn === 'w' ? 'p' : 'P';
+  const ep = rawEp.length === 2 && FILES.includes(epFile) && rank === epRank
+    && !boardMap[rawEp] && boardMap[`${epFile}${pawnRank}`] === opponentPawn
+    && !boardMap[`${epFile}${originRank}`] && Number(halfmove) === 0
+    ? rawEp : '-';
+
   const normalizedFen = `${placement} ${turn} ${castling} ${ep} ${halfmove} ${fullmove}`;
   const libCheck = chessValidateFen(normalizedFen);
   if (!libCheck.ok) {
@@ -100,11 +111,33 @@ export function sanitizeAndValidateFen(rawFen: string): FenValidation {
 }
 
 export type PiecePlacement = Record<string, string>; // vd: { e1: 'wK', e8: 'bK' }
+type FenMoveState = { enPassant: string; halfmove: string; fullmove: string };
+
+const freshMoveState: FenMoveState = { enPassant: '-', halfmove: '0', fullmove: '1' };
+
+const END_REASON = {
+  checkmate: 'state.checkmate',
+  stalemate: 'stalemate',
+  threefold: 'threefoldRepetition',
+  fifty: 'fiftyMoveRule',
+  insufficient: 'insufficientMaterial',
+} as const;
+
+/** Return the same terminal condition as the game launched from this position. */
+export function getPositionEndReason(normalizedFen: string): LocalizedText | null {
+  try {
+    const status = statusOf(new Chess(normalizedFen));
+    return status.over ? END_REASON[status.reason] : null;
+  } catch {
+    return null;
+  }
+}
 
 export function placementToFen(
   pieces: PiecePlacement,
   turn: 'w' | 'b',
   castling: { K: boolean; Q: boolean; k: boolean; q: boolean },
+  moveState: FenMoveState = freshMoveState,
 ): string {
   const rows: string[] = [];
   for (let rank = 8; rank >= 1; rank--) {
@@ -135,13 +168,14 @@ export function placementToFen(
   if (castling.q && pieces['e8'] === 'bK' && pieces['a8'] === 'bR') castleStr += 'q';
   if (!castleStr) castleStr = '-';
 
-  return `${rows.join('/')} ${turn} ${castleStr} - 0 1`;
+  return `${rows.join('/')} ${turn} ${castleStr} ${moveState.enPassant} ${moveState.halfmove} ${moveState.fullmove}`;
 }
 
 export function fenToPlacement(fen: string): {
   pieces: PiecePlacement;
   turn: 'w' | 'b';
   castling: { K: boolean; Q: boolean; k: boolean; q: boolean };
+  moveState: FenMoveState;
 } {
   const parts = fen.trim().split(/\s+/);
   const placement = parts[0] ?? '8/8/8/8/8/8/8/8';
@@ -172,6 +206,11 @@ export function fenToPlacement(fen: string): {
       Q: castlePart.includes('Q'),
       k: castlePart.includes('k'),
       q: castlePart.includes('q'),
+    },
+    moveState: {
+      enPassant: parts[3] ?? freshMoveState.enPassant,
+      halfmove: parts[4] ?? freshMoveState.halfmove,
+      fullmove: parts[5] ?? freshMoveState.fullmove,
     },
   };
 }

@@ -11,6 +11,8 @@ const facts = (patch: Partial<Facts> = {}): Facts => ({
   beforeWin: 50,
   afterWin: 50,
   secondGap: null,
+  legalMoves: 20,
+  trivialRecapture: false,
   book: false,
   sacrifice: null,
   mate: false,
@@ -37,9 +39,10 @@ describe('classify', () => {
     expect(classify(facts({ ...f, afterWin: 80, beforeWin: 90 }))).toBe('best');
   });
   it('great needs a big gap in a non-decided position', () => {
-    expect(classify(facts({ isBest: true, secondGap: 10, beforeWin: 50 }))).toBe('great');
+    expect(classify(facts({ isBest: true, secondGap: 15, beforeWin: 50 }))).toBe('great');
+    expect(classify(facts({ isBest: true, secondGap: 10, beforeWin: 50 }))).toBe('best');
     expect(classify(facts({ isBest: true, secondGap: null, beforeWin: 50 }))).toBe('best');
-    expect(classify(facts({ isBest: true, secondGap: 10, beforeWin: 95 }))).toBe('best');
+    expect(classify(facts({ isBest: true, secondGap: 15, beforeWin: 95 }))).toBe('best');
   });
   it('drop thresholds', () => {
     expect(classify(facts({ drop: 1.9 }))).toBe('excellent');
@@ -51,9 +54,21 @@ describe('classify', () => {
   });
   it('miss replaces mistake, but not when a piece was lost', () => {
     expect(classify(facts({ drop: 15, missedGain: 'r' }))).toBe('miss');
-    expect(classify(facts({ drop: 15, mateMissed: 3 }))).toBe('miss');
+    expect(classify(facts({ drop: 40, beforeWin: 100, afterWin: 60, mateMissed: 3 }))).toBe('miss');
     expect(classify(facts({ drop: 30, missedGain: 'r' }))).toBe('miss');
     expect(classify(facts({ drop: 15, missedGain: 'p' }))).toBe('mistake');
     expect(classify(facts({ drop: 30, missedGain: 'r', lost: { piece: 'n', square: 'c3', undefended: true } }))).toBe('blunder');
+  });
+
+  it('loại nước bắt buộc hoặc nước ăn lại khỏi Great và Brilliant', () => {
+    const claim = { isBest: true, secondGap: 20, sacrifice: 'r' as const };
+    expect(classify(facts({ ...claim, legalMoves: 1 }))).toBe('best');
+    expect(classify(facts({ ...claim, trivialRecapture: true }))).toBe('best');
+  });
+
+  it('phân biệt bỏ lỡ mate, đi vào mate và thế đã thua sâu', () => {
+    expect(classify(facts({ beforeWin: 100, afterWin: 91, drop: 9, mateMissed: 2 }))).toBe('inaccuracy');
+    expect(classify(facts({ beforeWin: 50, afterWin: 0, drop: 0, mateAllowed: 1 }))).toBe('blunder');
+    expect(classify(facts({ beforeWin: 5, afterWin: 2, drop: 3 }))).toBe('inaccuracy');
   });
 });

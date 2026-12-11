@@ -1,7 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
 import type { CSSProperties } from 'react';
 import GameIcon from '../ui/GameIcon';
-import { type Eval, scoreLabel, winChance } from './judge';
+import { type Eval, evalBarPercent, scoreLabel, winChance } from './judge';
 import './analysis.css';
 
 export function EvalBar({ evals, step, orientation, variation = false, failed = false }: {
@@ -17,7 +17,7 @@ export function EvalBar({ evals, step, orientation, variation = false, failed = 
   let previous = step;
   while (!variation && previous > 0 && !evals[previous]) previous--;
   const displayed = variation ? undefined : evals[previous];
-  const white = displayed ? winChance(displayed.score) : 50;
+  const white = displayed ? evalBarPercent(displayed.score) : 50;
   const split = orientation === 'white' ? 100 - white : white;
   const label = value ? scoreLabel(value.score) : '…';
   const description = value ? label : variation ? t('viewingVariation') : failed ? t('noEvaluation') : t('calculatingScore');

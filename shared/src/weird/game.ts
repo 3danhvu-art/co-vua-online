@@ -1,6 +1,6 @@
 import type { Color, Promotion, Status } from '../rules';
 import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
-import { applyMove, attacks, inCheck, legalMoves as generate, type WeirdEvent, type WeirdMove } from './moves';
+import { applyMove, inCheck, legalMoves as generate, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -14,17 +14,18 @@ export type MoveInput = { from: string; to: string; promotion?: Promotion };
 /** Bộ trang bị của một bên: ô xuất phát của quân → ability. */
 export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
-/** Khoá thế cờ để xét lặp lại; chỉ tính ô qua đường khi có tốt ăn được. */
-function positionKey(state: Omit<WeirdState, 'seen'>): string {
+/** Khoá thế cờ để xét lặp lại; chỉ tính ô qua đường khi có nước bắt hợp lệ. */
+function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep } = state;
   const cells = board.map((p) => (p ? `${p.color}${p.type}${p.abilities.join('')}${p.blockUsed ? '!' : ''}${p.slowed || ''}` : '.'));
-  const epLive =
-    ep !== null && board.some((p, i) => p?.color === turn && p.type === 'p' && attacks(board, i).includes(ep));
+  const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
   return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-'].join(' ');
 }
 
 function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
-  return { ...state, seen: [...seen, positionKey(state)] };
+  const next = { ...state, seen };
+  next.seen = [...seen, positionKey(next)];
+  return next;
 }
 
 export function newWeirdGame(loadouts: Partial<Record<Color, Loadout>> = {}): WeirdState {
