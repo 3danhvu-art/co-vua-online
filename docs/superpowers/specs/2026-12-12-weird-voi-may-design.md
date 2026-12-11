@@ -1,6 +1,6 @@
 # Weird với máy (chơi thường) — Thiết kế
 
-Ngày: 2026-12-12. Trạng thái: chờ chủ dự án duyệt.
+Ngày: 2026-12-12. Trạng thái: chờ chủ dự án duyệt. Bản 2: thêm 5 sửa đổi từ rà soát của AI training (mục 4.6).
 
 ## 1. Mục đích
 
@@ -64,9 +64,18 @@ Các con số là điểm khởi đầu; chỉnh sau khi chơi thử.
 - Khung **Chơi thường** đặt trên **Trận xếp hạng**: nút *Weird với máy* → `/weird-bot`; ô *Weird online · Sắp có* (bị khoá).
 - Chữ cho 5 ngôn ngữ như các phần trước.
 
+### 4.6 Sửa đổi sau rà soát (bắt buộc)
+1. **Ảnh chụp công khai riêng cho Worker** (`publicSnapshot(state, side)`, không dùng thẳng `weirdView`): bỏ `seen` và `rng`; kỹ năng ẩn của đối thủ bị xoá; bộ đếm đợt chỉ gửi khi đã vào cửa sổ cảnh báo 8 nước; kỹ năng chờ chỉ gửi khi giao diện đã hiện tên; lịch sử lặp thế dựng từ các thế công khai. Test so trực tiếp thông điệp gửi Worker với danh sách trường cho phép.
+2. **Mô phỏng thời tiết không bốc ngẫu nhiên:** engine luật có tùy chọn `simulate` tiếp tục đếm thời hạn ô, hố, cháy, choáng nhưng bỏ mọi bước bốc mới (không phát động đợt, không chọn ô). Luật thật vẫn chạy theo hạt giống sau khi máy đi.
+3. **Ứng viên bị luật thật cấm:** Worker trả danh sách ứng viên đã xếp hạng. Bộ điều phối ván thử lần lượt trên trạng thái thật; nước bị cấm (ví dụ Pawn Boom ẩn làm lộ Vua) bị bỏ qua mà không đổi lượt, không lộ kỹ năng. Hành động truyền nguyên vẹn (`via`, phong cấp, bỏ lượt). Nước tự thiêu / tự rơi hố của Vua bị chấm là thua ngay và có test riêng.
+4. **Khoá bảng chuyển vị và tìm tĩnh:** khoá gồm `positionKey` cộng bộ đếm đợt công khai, kỹ năng chờ công khai và đồng hồ 50 nước; điểm có dính lặp thế không lưu lại. Khi bị chiếu, tìm tĩnh duyệt mọi nước giải chiếu (chắn, dời Vua). Nửa nước thêm của Force Castle và nước bỏ lượt thời tiết không bị coi là "thế yên".
+5. **Đi lùi và đo mức:** đi lùi về đầu lượt người chơi gần nhất theo danh sách hành động đã lưu (không trừ cứng 2 bản ghi, vì Force Castle và Struggle Round đổi nhịp). Mỗi yêu cầu Worker có mã; phản hồi cũ bị bỏ khi đi lùi, ván mới hoặc rời trang. Test chất lượng dùng ngân sách nút và hạt giống chọn nước cố định; thời gian đợi đo riêng. Đấu đổi màu trên bộ hạt giống giữ riêng, báo cả số ván chưa kết thúc. Mức Dễ: "nước kém" = ứng viên kém nước tốt nhất 150–400 điểm, không bao giờ chọn nước làm Vua thua ngay.
+
+Nhánh nghiên cứu engine của AI training (`5890e96`, có alpha–beta, đào sâu dần, Force Castle, `Evaluator`) chưa có trên GitHub. Khi họ đẩy lên, dùng lõi đó làm gốc và ghép bộ luật thời tiết hiện hành thay vì viết lại.
+
 ## 5. Kiểm tra
 - Máy luôn trả nước hợp lệ: tự đấu nhiều ván với nhiều hạt giống, mọi mức, không treo.
-- Chống nhìn trộm: hai trạng thái chỉ khác hạt giống hoặc kỹ năng ẩn của người chơi → máy chọn cùng nước.
+- Chống nhìn trộm: thông điệp gửi Worker chỉ chứa các trường cho phép (mục 4.6.1).
 - Bài thế cố định: bắt được quân treo, tránh nước để mất Vua vào hố / thảm lửa, dùng đúng Force Castle.
 - Mức Khó thắng mức Dễ trong đa số ván tự đấu.
 - Nước máy trên máy tính bàn tầm trung không vượt ngân sách thời gian của mức.
