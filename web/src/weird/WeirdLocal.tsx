@@ -138,7 +138,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
   const turnOf = (i: number) => (i === 0 ? 1 : played[i - 1].state.fullmove);
   const log: LogEntry[] = played.flatMap((p, i) =>
     p.events.flatMap((event) => {
-      const line = describe(event, t, p.state.turn);
+      const line = describe(event, t, p.state.turn, i > 0 && played[i - 1].state.extra !== null);
       return line ? [{ turn: turnOf(i), side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
     }),
   );

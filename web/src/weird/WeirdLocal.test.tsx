@@ -294,7 +294,7 @@ describe('nhật ký sự kiện', () => {
     );
     expect(text({ type: 'push', piece: 'e2', target: 'd7', from: 'd6', to: 'd7' } as never)).toBe('Bash Push: Tốt e2 đẩy Tốt d7 về d7');
     expect(text({ type: 'crown', piece: 'b1', square: 'b1' } as never)).toBe('Struggle Round: Mã b1 lên làm Vua');
-    expect(text({ type: 'pass', piece: 'a1' } as never)).toBe('Xe a1 bỏ nước đi thêm');
+    expect(describeEvent({ type: 'pass', piece: 'a1' }, undefined, undefined, true)?.text).toBe('Xe a1 bỏ nước đi thêm');
     expect(text({ type: 'move', piece: 'b1', from: 'b1', to: 'd2', kind: 'jump' } as never)).toBe('Mã b1 dùng Jump');
     expect(text({ type: 'move', piece: 'e1', from: 'e1', to: 'g1', kind: 'forceCastle' } as never)).toBe('Xe h1 dùng Force Castle');
     expect(text({ type: 'move', piece: 'e8', from: 'e8', to: 'c8', kind: 'forceCastle' } as never)).toBe('Xe a8 dùng Force Castle');
@@ -325,5 +325,8 @@ describe('WeirdLocal thời tiết', () => {
     expect(describeEvent({ type: 'wave', phase: 'start', kind: 'lava' }, undefined, 'b')).toEqual({ side: 'b', text: 'Bắt đầu đợt Dung Nham', kind: 'ability' });
     expect(describeEvent({ type: 'skill', skill: 'rock', squares: ['a3', 'b4'] }, undefined, 'w')?.text).toBe('Đá Lửa: a3, b4');
     expect(describeEvent({ type: 'fell', piece: 'e1', square: 'e3' })?.side).toBe('w');
+    // Vua phong qua Struggle Round mang id Mã b1: pass không có nước thêm của Xe là bỏ lượt vì thời tiết.
+    expect(describeEvent({ type: 'pass', piece: 'b1' })?.text).toBe('Mã b1 bỏ lượt (bị khống chế)');
+    expect(describeEvent({ type: 'pass', piece: 'e1' })?.text).toBe('Vua e1 bỏ lượt (bị khống chế)');
   });
 });
