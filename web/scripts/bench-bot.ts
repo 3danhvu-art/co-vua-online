@@ -1,16 +1,13 @@
-import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { join, dirname } from 'node:path';
-import { createInterface } from 'node:readline';
 import { Chess } from 'chess.js';
 import { winChance, statusOf } from 'shared';
 import { createStockfishGameReviewer } from '../../server/src/stockfishReview';
 import { classify } from '../src/analysis/classify';
 import { moveFacts } from '../src/analysis/facts';
 import { finalEval, toWhite, type Eval } from '../src/analysis/judge';
-import { createEngine, LEVELS, type Level, type LevelSettings, type UciWorker } from '../src/bot/engine';
+import { createEngine, LEVELS, type Level, type LevelSettings } from '../src/bot/engine';
 
-const stockfish = join(dirname(createRequire(import.meta.url).resolve('stockfish/package.json')), 'bin', 'stockfish-19-lite-single.js');
+import { stockfish, stockfishWorker } from './stockfish-worker';
+
 const openings = [
   ['Italian', 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6'],
   ['Queen’s Gambit Declined', 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7 Rc1 c6'],
@@ -23,23 +20,6 @@ const duelOpenings = process.argv.includes('--holdout') ? holdout : openings;
 const levels = Object.keys(LEVELS) as Level[];
 const pairings: [Level, Level][] = levels.slice(1).map((stronger, index) => [levels[index], stronger]);
 pairings.push(['elo400', 'elo1400'], ['elo1500', 'elo2200'], ['elo2200', 'elo2800']);
-
-function worker(): UciWorker {
-  const child = spawn(process.execPath, [stockfish], { stdio: ['pipe', 'pipe', 'inherit'] });
-  const lines = createInterface({ input: child.stdout });
-  let closed = false;
-  const adapter: UciWorker = {
-    onmessage: null,
-    onerror: null,
-    postMessage: (line) => child.stdin.write(line + '\n'),
-    terminate: () => { closed = true; lines.close(); child.kill(); },
-  };
-  lines.on('line', (data) => adapter.onmessage?.({ data }));
-  child.on('error', (error) => adapter.onerror?.(error));
-  child.stdin.on('error', (error) => { if (!closed) adapter.onerror?.(error); });
-  child.on('exit', (code) => { if (!closed) adapter.onerror?.(code); });
-  return adapter;
-}
 
 function seed(value: number) {
   return () => {
@@ -60,8 +40,8 @@ function nodeBudget(level: LevelSettings) {
 }
 
 async function duel([lower, higher]: [Level, Level]) {
-  const bots = { [lower]: createEngine(worker()), [higher]: createEngine(worker()) };
-  const reference = createEngine(worker());
+  const bots = { [lower]: createEngine(stockfishWorker()), [higher]: createEngine(stockfishWorker()) };
+  const reference = createEngine(stockfishWorker());
   const games = [];
   try {
     for (const [index, [opening, moves]] of duelOpenings.entries()) {
@@ -97,7 +77,7 @@ async function duel([lower, higher]: [Level, Level]) {
 }
 
 async function latency() {
-  const engine = createEngine(worker());
+  const engine = createEngine(stockfishWorker());
   try {
     await engine.newGame?.(); // Measure warm searches, excluding WASM initialization and UI delay.
     for (const level of levels) {
@@ -131,7 +111,7 @@ async function grading() {
     { label: 'missed material with small loss', position: new Chess('3q4/p3k3/8/4n3/8/8/1B6/3Q2K1 w - - 0 1'), move: 'Qc1', expected: ['good', 'excellent'] },
     { label: 'hung queen', position: new Chess('3q4/p3k3/8/4n3/8/8/1B6/3Q2K1 w - - 0 1'), move: 'Kh1', expected: ['blunder'] },
   ];
-  const engine = createEngine(worker());
+  const engine = createEngine(stockfishWorker());
   try {
     for (const { label, position, move, expected } of cases) {
       await engine.newGame?.();
@@ -172,7 +152,7 @@ async function reviewCorpus() {
     if (summary.status !== 'reviewed' || summary.suspicious) process.exitCode = 1;
   }
 
-  const engine = createEngine(worker());
+  const engine = createEngine(stockfishWorker());
   const botGame = gameFrom('e4 e5 Nf3 Nc6 Bb5 a6');
   try {
     await engine.newGame?.();

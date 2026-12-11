@@ -185,3 +185,38 @@ Engine Weird dùng bộ sinh nước hợp lệ, thao tác chuyển trạng thá
 Bộ test chuyển trạng thái kiểm tra đủ 11 kỹ năng, đồng thời kiểm tra chiếu hết, phong cấp, nước thêm, tính hợp lệ của đường gợi ý và việc giữ kín kỹ năng. Trên Cloud, chín cặp preset ở vị trí ban đầu hoàn thành độ sâu 2 trong ngân sách 512 nút, mất khoảng 40–237 ms trong lượt đo Node. Web dùng worker riêng để bàn cờ vẫn phản hồi trong lúc chờ.
 
 Lượt kiểm tra phần 4 trên bản tích hợp đạt 7/7 ca chấm nước và 3/3 ván đối chứng server. Sau bốn ván ngắn chạy theo ngân sách nút, mức 1500 đạt 59,6 trên thang đánh giá trung bình khi gặp 1400. Build đạt, unit test Shared 149/149, Server 70/70 và Web 361/361. Chromium Playwright đạt 21/21, gồm gợi ý đang chơi, đặt lại gợi ý sau khi đi, duyệt ván đã kết thúc và giữ khóa Đi lại sau khi tải lại trang.
+
+### Kiểm nghiệm mở rộng với ván cờ 2800+ và thế kinh điển
+
+Bộ đối chứng cờ tiêu chuẩn gồm 24 ván. Trong đó, 20 ván có **cả hai kỳ thủ từ 2800 Elo tại giải** theo tiêu đề PGN. Bộ mẫu gồm 12 ván tiêu chuẩn tại giải vô địch thế giới 2018 (Carlsen 2835, Caruana 2832); 6 ván Sinquefield 2014 (Carlsen 2877, Caruana 2801, Aronian 2805); 2 ván tiêu chuẩn Norway 2024 (Carlsen 2830, Caruana 2805). Tiebreak nhanh và Armageddon đứng ngoài bộ 2800+. Bốn ván đối chứng lịch sử là ván 6 Carlsen–Nepomniachtchi năm 2021, Kasparov–Topalov năm 1999, Opera Game và Immortal Game. [World Championship 2018](https://www.pgnmentor.com/events/WorldChamp2018.pgn) · [Sinquefield 2014](https://www.pgnmentor.com/events/SaintLouis2014.pgn) · [Norway 2024](https://www.pgnmentor.com/events/Stavanger2024.pgn) · [World Championship 2021](https://www.pgnmentor.com/events/WorldChamp2021.pgn) · [Wijk aan Zee 1999](https://www.pgnmentor.com/events/WijkaanZee1999.pgn) · [Opera Game](https://en.wikipedia.org/wiki/Opera_Game_(chess)) · [Immortal Game](https://en.wikipedia.org/wiki/Immortal_Game)
+
+Engine Weird chạy với trang bị rỗng. Cả 2.497 nửa nước trong 24 ván đều được dựng lại. Ở mỗi vị trí, danh sách nước hợp lệ khớp chess.js. Bộ đo hiệu năng lấy sáu thế theo khoảng cách đều trên mỗi ván, bắt đầu ở ply 14, và thêm sáu thế kinh điển. Sau đó so nước gợi ý mặc định 512 nút với Stockfish 19 Lite, 200.000 nút mỗi lượt phân tích. Điểm Accuracy lấy từ mức giảm Win% do Stockfish ước lượng ở cùng góc nhìn, rồi áp dụng công thức đang dùng trong dự án. Khi nước cần đo nằm ngoài MultiPV, Stockfish chấm lại sau nước đó. Đây là điểm trên **các thế được lấy mẫu**, có sai số do độ sâu khác nhau, và không thể dùng để suy ra Elo của Weird hay độ chính xác chính thức của kỳ thủ.
+
+| Bộ mẫu | Số thế | Trùng Top 1 | Nằm trong Top 3 | Accuracy Weird | Accuracy nước kỳ thủ |
+|---|---:|---:|---:|---:|---:|
+| Ván cả hai bên 2800+ | 120 | 23 | 55 | 80,6% | 98,5% |
+| Ván lịch sử ngoài nhóm 2800+ | 24 | 7 | 14 | 67,8% | 94,9% |
+
+Đối chứng sâu ở các thế kinh điển dùng Weird 4.096 nút và Stockfish 19 Full 1,2 triệu nút. Giá trị centipawn và số nước chiếu hết ở bảng dưới thuộc Stockfish, theo bên đến lượt.
+
+| Thế | Weird 512 nút | Weird 4.096 nút | Đối chứng sâu |
+|---|---|---|---|
+| Opera, 16.Qb8+ | Qxe6+ | Qb8+ | Qb8+ chiếu hết trong 2 nước |
+| Immortal, 22.Qf6+ | Qxf7 | Qf6+ | Qf6+ chiếu hết trong 2 nước. Qxf7 cũng giữ đòn chiếu hết, nhưng chậm hơn theo Stockfish Lite. |
+| Kasparov–Topalov, 24.Rxd4 | Qxd6 | Nc6+ | Stockfish ưu tiên Rxd4, chấm khoảng −0,38 khi tìm kiếm ở ngân sách này |
+| Réti | c7 | c7 | Kg7 giữ hòa theo Stockfish. c7 giảm xuống khoảng −49,67 |
+| Lucena | Rd1+ | Rd1+ | Rd1+ giữ ưu thế khoảng +3,94 |
+| Philidor | Rd2+ | Ra5+ | Stockfish đánh giá Ra5+ gần hòa (−0,01), dù chọn Kf7 ở lượt tìm kiếm này |
+
+Trên 20 thế 2800+ được đối chiếu thêm với cùng cấu hình Stockfish Lite, nâng Weird từ 512 lên 4.096 nút tăng số nước vào Top 3 từ 6 lên 9, nhưng Accuracy trung bình từ 73,4% xuống 72,1%. Hai lượt chạy trên Cloud ghi thời gian tìm kiếm trung vị lần lượt khoảng 86 và 427 ms. Kết quả hỗn hợp, nên chưa đổi cấu hình dùng trên web.
+
+Với Ability V2 bật, 18 ván mô phỏng theo seed dùng đủ chín cặp preset, tổng cộng 1.394 hành động. Có 6 ván kết thúc bằng chiếu hết và 12 ván chạm giới hạn 84 hành động. Đã kiểm tra 236 lượt phân tích, đường đi trả về, việc tái dựng lại trạng thái cuối và tính nhất quán giữa gợi ý từ dữ liệu thật với gợi ý từ bản đã che kỹ năng đối thủ. Thêm hai chuỗi dựng từ thế xuất phát để kích hoạt Jump, Quick Feet và Struggle Round. Mô phỏng và các chuỗi đối chứng bao phủ đủ 11 kỹ năng. Stockfish chỉ làm chuẩn cho ván cờ tiêu chuẩn khi trang bị rỗng.
+
+```bash
+BENCH_JOBS=4 node --import tsx web/scripts/bench-weird.ts
+BENCH_JOBS=4 node --import tsx web/scripts/bench-weird.ts --elite-deep
+BENCH_JOBS=2 node --import tsx web/scripts/bench-weird.ts --landmarks-deep
+node --import tsx web/scripts/bench-weird.ts --variant
+```
+
+Kiểm tra kiểu cho ba script benchmark đạt. Chạy lại được 7 ca chấm nước và 3 ván đối chứng server của phần 4. Bộ Shared và Server đạt 219/219 test.
