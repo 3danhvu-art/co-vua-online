@@ -34,7 +34,16 @@ Owner asked for the 11 ability v2 badges and the weather icons, in the "sticker"
 - **For Dev / AI 1:** replace the letter chips (`.wc-badge`) with `<img>`: desktop `/art/icons/<code>.png` shown at **24px (1x)**, phone `/art/icons/small/<code>.png` at **12px (1x)**, `image-rendering: pixelated`, keep the ability name in `title`/`aria-label`. Weather panel can use `/art/icons/<ice|lava|portal>.png` at 24px (Ice Age may stop borrowing `blizzard`). The old v1 icons `range block slow drag` are no longer used by the rules and stay only until Dev removes them.
 - Not done: a separate logo (AI 1 marked it optional).
 
-## Sakura direction C chosen (2026-12-11): painted board, two scene options
+## Sakura direction C, round 2 (2026-12-11): textured squares + relief frame
+
+The painted board was **rejected** by the owner (files under `skins/sakura/board/` are kept only as reference, not for release). New direction: textured squares and a frame where cherry branches and blossoms twine around the rail with a raised feel.
+
+- Frame (`frame.png`, 360x360, hole transparent, checked in the generator): two branches (thick and thin) twine around the whole rail and cross over and under each other, five-petal blossoms, leaves and buds with drop shadows, light from the top-left, big blossoms on the four corners.
+- Squares: smooth textures with no motif, so repetition is not noticeable; a 1px raised bevel on every tile. Option one: washi paper + linen, plum wood frame. Option two: pearl + rose quartz, ivory wood frame. Light/dark squares differ by 21 / 28 L* (need 12).
+- Preview: `docs/design/art/skins/sakura/texture/index.html`; files per option in `texture/<one|two>/` (`light.png`, `dark.png`, `frame.png`, `preview.png`). Generator: `tools/gen-sakura-texture.mjs`.
+- Phone: textures only (no frame). No code change needed: this uses the existing tile and frame slots.
+
+## Sakura direction C chosen (2026-12-11): painted board, two scene options (REJECTED, reference only)
 
 Owner chose direction C (redrawn pieces) and asked for the board to be **one miniature painting**, not a repeated tile pattern, under a soft wash so the squares still read.
 
