@@ -2,6 +2,7 @@ import type { Color, Promotion, Status } from '../rules';
 import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
 import { weirdView } from './view';
 import { initWeather } from './weather';
+import { envOf } from './weather/env';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
 import { ABILITY_KINDS, applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
@@ -35,7 +36,7 @@ function positionKey(state: Omit<WeirdState, 'seen'>): string {
       : '.',
   );
   const epLive =
-    ep !== null && board.some((p, i) => p?.color === turn && p.type === 'p' && attacks(board, i).includes(ep));
+    ep !== null && board.some((p, i) => p?.color === turn && p.type === 'p' && attacks(board, i, envOf(state)).includes(ep));
   const wx = weather
     ? [weather.kind, weather.tiles.map((t) => `${t.skill}:${t.squares.join('.')}:${t.left}`).join(';'), weather.lost ? `${weather.lost.color}${weather.lost.reason}` : '-'].join('|')
     : '-';
@@ -65,7 +66,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
 
 export const weirdFromFen = (fen: string): WeirdState => withSeen(boardFromFen(fen));
 
-export const weirdInCheck = (state: WeirdState) => inCheck(state.board, state.turn);
+export const weirdInCheck = (state: WeirdState) => inCheck(state.board, state.turn, envOf(state));
 
 function insufficient({ board }: WeirdState): boolean {
   // Bỏ qua ability; Zombie tính như Tốt.
@@ -152,7 +153,7 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
   let mark: string;
   if (after.extra !== null) {
     // Còn nước thêm của Xe: lượt chưa đổi, xét Vua đối thủ.
-    mark = inCheck(after.board, other(after.turn)) ? '+' : '';
+    mark = inCheck(after.board, other(after.turn), envOf(after)) ? '+' : '';
   } else {
     const status = weirdStatus(after);
     mark = status.over && status.reason === 'checkmate' && !crowned ? '#' : weirdInCheck(after) ? '+' : '';
