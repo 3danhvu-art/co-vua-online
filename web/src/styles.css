@@ -205,10 +205,7 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
 .board-column .board { width: 100%; }
 .board { position: relative; outline: var(--u) solid var(--outline); }
 
-.board [data-square][style*='rgb(240, 217, 181)'] { background-color: var(--square-light) !important; }
-.board [data-square][style*='rgb(181, 136, 99)'] { background-color: var(--square-dark) !important; }
-/* Selected square, move targets and captures: same look as the WeirdChess board (ui/board.css) */
-.board [data-square] > div[style*='rgba(255, 213, 74'] { background-color: var(--sq-sel) !important; }
+/* Move targets and captures: same look as the WeirdChess board (ui/board.css) */
 .board [data-square] > div[style*='radial-gradient'] {
   background-image: linear-gradient(var(--dot), var(--dot)) !important;
   background-size: calc(8px * var(--art)) calc(8px * var(--art)) !important;
@@ -227,8 +224,8 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
   font-size: calc(12px * var(--art)) !important;
   line-height: 1;
 }
-.board [data-square][style*='rgb(240, 217, 181)'] > span { color: var(--coord-l) !important; }
-.board [data-square][style*='rgb(181, 136, 99)'] > span { color: var(--coord-d) !important; }
+.board [data-square][style*='--sq-light'] > span { color: var(--coord-l) !important; }
+.board [data-square][style*='--sq-dark'] > span { color: var(--coord-d) !important; }
 
 /* Desktop with room: 2x art, gold-trimmed frame (placeholder until frame.png lands) */
 @media (min-width: 760px) and (min-height: 820px) {

@@ -13,8 +13,8 @@ import { playSfx } from './audio/soundManager';
 import './ui/board-effects.css';
 
 const SELECTED: CSSProperties = { backgroundColor: 'var(--sq-sel)' };
-const LIGHT_SQUARE: CSSProperties = { backgroundColor: 'var(--cb-light)' };
-const DARK_SQUARE: CSSProperties = { backgroundColor: 'var(--cb-dark)' };
+const LIGHT_SQUARE: CSSProperties = { backgroundColor: 'var(--sq-light)' };
+const DARK_SQUARE: CSSProperties = { backgroundColor: 'var(--sq-dark)' };
 const TARGET: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, var(--target-dot) 22%, transparent 24%)',
 };
