@@ -34,6 +34,50 @@ Owner asked for the 11 ability v2 badges and the weather icons, in the "sticker"
 - **For Dev / AI 1:** replace the letter chips (`.wc-badge`) with `<img>`: desktop `/art/icons/<code>.png` shown at **24px (1x)**, phone `/art/icons/small/<code>.png` at **12px (1x)**, `image-rendering: pixelated`, keep the ability name in `title`/`aria-label`. Weather panel can use `/art/icons/<ice|lava|portal>.png` at 24px (Ice Age may stop borrowing `blizzard`). The old v1 icons `range block slow drag` are no longer used by the rules and stay only until Dev removes them.
 - Not done: a separate logo (AI 1 marked it optional).
 
+## Sakura Blossom: final art set (2026-12-11), ready for hand-off
+
+Owner's final pick: pieces = direction C (redrawn), squares = texture option one (washi paper + linen), frame = relief frame with twining cherry branches, **soft deep-plum** palette (owner round 3: the soft layout of demo frame two, in the deep colours of demo frame one). Branches and flowers now stay inside the wood, clear of the outer margin: the centre line moved inward, the swing and shadow offset shrank, the outer edge is mid plum with a mauve margin so dark ink no longer merges with it, shadows are a soft plum instead of near-black.
+
+- Files: `web/public/art/skins/sakura-blossom/` = `pieces/<12>.png` (40x40), `light.png`, `dark.png` (40x40 textured tiles), `frame.png` (360x360), `preview.png` (180x180 for the shop card), `skin.json`. Generator `tools/gen-sakura-final.mjs`; check `node docs/design/art/tools/verify-skin.mjs sakura-blossom` passes (17 files).
+- Checks printed by the script: white/black pieces differ by 30-41 L* per pair (rendered, outline included; base body tones differ by 64), light/dark squares differ by 21 L*, frame hole transparent, alpha binary, pieces keep column 0 and 39 clear.
+- Changes since the demo: the king got a gold crown rim so it no longer reads like the queen; petal colours were widened between the two sides (white petals lighter, black petals darker) for the contrast above.
+- `skin.json`: id `sakura-blossom`, rarity `common`, `baseTheme` `light`, `pieces: true`, `tiles: true` (use `light.png`/`dark.png` as the square background; the `--sq-*` tokens are their flat averages for places that need a colour), highlight tokens `--sq-sel` `#8fd4a8` (leaf green: gold would vanish on pink), `--last-light` `#fff0a8`, `--last-dark` `#e9c46a`. No VFX (common tier).
+- **For Claude (code):** add `sakura-blossom` to `SKINS` (`baseTheme: 'light'`, `pieces: true`) and the tile images to the board CSS (the skin needs `light.png`/`dark.png` as square backgrounds, not only colours: please confirm the boards can take a tile background per colour; if not, say so and I will bake an average colour instead). Name and description strings are yours. Keep the skin inactive until sound and UI tokens exist.
+- **For AI design:** your tokens for `[data-skin='sakura-blossom']` should come from the same palette: plum `#5a2a3e` / `#1f0e1d`, petal pink `#ffbcd0`, cream `#fff0f5`, leaf green `#8fd4a8`, honey `#ffd56f` for gold details. Light base theme.
+- **For AI sound:** mood is dreamy and healing, a calm contrast to the battle feel of the game: soft bells, kalimba or koto-like plucks, light wind; avoid hard impacts.
+- Reference files (not for release): demo directions in `docs/design/art/skins/sakura/`, painted board in `.../board/`, texture options in `.../texture/`.
+
+## Sakura direction C, round 2 (2026-12-11): textured squares + relief frame
+
+The painted board was **rejected** by the owner (files under `skins/sakura/board/` are kept only as reference, not for release). New direction: textured squares and a frame where cherry branches and blossoms twine around the rail with a raised feel.
+
+- Frame (`frame.png`, 360x360, hole transparent, checked in the generator): two branches (thick and thin) twine around the whole rail and cross over and under each other, five-petal blossoms, leaves and buds with drop shadows, light from the top-left, big blossoms on the four corners.
+- Squares: smooth textures with no motif, so repetition is not noticeable; a 1px raised bevel on every tile. Option one: washi paper + linen, plum wood frame. Option two: pearl + rose quartz, ivory wood frame. Light/dark squares differ by 21 / 28 L* (need 12).
+- Preview: `docs/design/art/skins/sakura/texture/index.html`; files per option in `texture/<one|two>/` (`light.png`, `dark.png`, `frame.png`, `preview.png`). Generator: `tools/gen-sakura-texture.mjs`.
+- Phone: textures only (no frame). No code change needed: this uses the existing tile and frame slots.
+
+## Sakura direction C chosen (2026-12-11): painted board, two scene options (REJECTED, reference only)
+
+Owner chose direction C (redrawn pieces) and asked for the board to be **one miniature painting**, not a repeated tile pattern, under a soft wash so the squares still read.
+
+- Scene 1 `lake`: spring lake at dusk (mountain, sun, pagoda island echoing the rook, torii, big cherry tree on the left).
+- Scene 2 `pond`: koi pond seen from above like a map (pond, koi, lilies, stepping stones, cherry canopies over two corners).
+- Preview: `docs/design/art/skins/sakura/board/index.html`. Files per scene in `board/<lake|pond>/`: `board.png` (320x320, painting + wash + **checker baked in**, opaque), `scene.png` (painting + wash only), `frame.png` (plum frame with blossom corners), `preview.png` (framed board with the C pieces). Generator: `tools/gen-sakura-board.mjs` (shared code in `tools/sakura-lib.mjs`).
+- Readability: mean L* of light vs dark squares differs by 25 (need 12); hues of the painting are kept (light squares are lifted toward white, dark squares dimmed with a violet tint).
+- Phone: the same 320x320 painting, no frame. Desktop: 2x.
+
+**Needs code (see `yeu-cau.md`)**: a painted board is a new kind of skin asset. The board needs a background image behind transparent squares.
+
+## Sakura skin: three demo directions (2026-12-11, no effects yet)
+
+Mood: dreamy and healing, a calm contrast to the battle and survival feel of the game. Light base theme, pink on plum, reference: the pixel cherry tree the owner sent.
+
+- **A. Blossom pieces:** pieces carry the detail (pink blossoms, petal collar, flowered crown balls); board plain pink on plum wood.
+- **B. Blossom board:** petals on every square, a flowering branch around the frame, blossom corners; pieces only recoloured, with a pink collar and one petal dot.
+- **C. Redrawn pieces:** flower pawn, pagoda rook, bud bishop, horse with a blossom mane, bloom queen, cherry-tree king; plain board.
+
+Preview: `docs/design/art/skins/sakura/index.html` (files per direction in `a/ b/ c/`). Generator: `tools/gen-sakura.mjs` (writes only under `docs/design/art/skins/sakura/`, nothing goes to `web/public/art` until the owner picks). Piece silhouettes moved to `tools/shapes.mjs` (shared with `gen-final.mjs`, output unchanged). Contrast: white/black piece bodies differ by 64 L* (need 35); light/dark squares by 17 / 20 / 23 L* (need 12).
+
 ## Plan for skins (art)
 
 1. Owner briefs a skin; AI 3 makes 2-3 colour directions; owner picks one.
