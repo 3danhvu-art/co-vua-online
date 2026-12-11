@@ -26,7 +26,7 @@ for (const side of ['w', 'b']) for (const t of PIECE_ORDER) pieces[side + t] = p
 for (const [k, c] of Object.entries(pieces)) save(`pieces/${k}.png`, c);
 const light = washi();
 const dark = linen();
-const frame = relief(FRAMES.plum);
+const frame = relief(FRAMES.soft);
 if (!holeClear(frame)) throw new Error('frame hole is not transparent');
 save('light.png', light);
 save('dark.png', dark);

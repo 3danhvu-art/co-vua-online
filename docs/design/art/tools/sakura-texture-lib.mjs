@@ -189,17 +189,17 @@ export function loop(m, rc) {
 }
 export function relief(p) {
   const c = rail(p);
-  const { pts, length } = loop(9, 10);
+  const { pts, length } = loop(11, 10);
   const waves = Math.round(length / 76);
   const lam = length / waves;
-  const A = 3.6;
+  const A = 2.8;
   const off = (pt, sign, phase = 0) => {
     const o = sign * A * Math.sin((2 * Math.PI * pt.s) / lam + phase);
     return [pt.x + pt.nx * o, pt.y + pt.ny * o];
   };
   const strand = (sign, r, tones, from = 0, to = pts.length) => {
     const q = pts.slice(from, to).map((pt) => off(pt, sign));
-    for (const [x, y] of q) disc(c, x + 2, y + 2, r + 1, p.shadow);
+    for (const [x, y] of q) disc(c, x + 1.5, y + 1.5, r + 1, p.shadow);
     for (const [x, y] of q) disc(c, x, y, r + 1, p.ink);
     for (const [x, y] of q) disc(c, x, y, r, tones.shade);
     for (const [x, y] of q) disc(c, x - 0.4, y - 0.4, r - 0.7, tones.base);
@@ -207,16 +207,16 @@ export function relief(p) {
   };
   const A1 = { base: p.trunk.base, hi: p.trunk.hi, shade: p.trunk.shade };
   const B1 = { base: p.twig.base, hi: p.twig.hi, shade: p.twig.shade };
-  strand(1, 2.4, A1);
-  strand(-1, 1.8, B1);
+  strand(1, 2.2, A1);
+  strand(-1, 1.7, B1);
   // twining: at each crossing the strand that is "in front" is drawn again, so they weave over and under
   const per = pts.length;
   for (let k = 0; k < waves * 2; k++) {
     const sCross = (k * lam) / 2;
     const i0 = Math.max(0, Math.round((sCross - 5) / 0.5));
     const i1 = Math.min(per, Math.round((sCross + 5) / 0.5));
-    if (k % 2 === 0) strand(1, 2.4, A1, i0, i1);
-    else strand(-1, 1.8, B1, i0, i1);
+    if (k % 2 === 0) strand(1, 2.2, A1, i0, i1);
+    else strand(-1, 1.7, B1, i0, i1);
   }
   // leaves, flowers (with a soft drop shadow), buds
   const leaf = (x, y, tx, ty) => {
@@ -244,7 +244,7 @@ export function relief(p) {
     const [x, y] = [fx, fy];
     const big = k % 4 < 2;
     leaf(x + pt.tx * 5, y + pt.ty * 5, pt.tx * 0.9 + pt.nx * sign * 0.4, pt.ty * 0.9 + pt.ny * sign * 0.4);
-    flower(x, y, big ? 13 : 11);
+    flower(x, y, big ? 12 : 10);
     const pb = at(sMid + lam / 4 + 6);
     const [bx, by] = off(pb, -sign);
     bud(bx, by);
@@ -265,6 +265,13 @@ export function relief(p) {
   return c;
 }
 export const FRAMES = {
+  // soft and deep: the deep plum of `plum` with the soft layout of `ivory` (light outer margin, mid-plum edges, gentle shadow)
+  soft: {
+    edge: '#3a1a2c', bevel: '#c98aa4', wood: '#6a3550', grain: '#5a2c44', inner: '#9a5878', lip: '#4a2036',
+    shadow: '#4a2238', ink: '#2a1020',
+    trunk: { base: '#a8684c', hi: '#e0a07a', shade: '#6e3c36' },
+    twig: { base: '#8a5a50', hi: '#c48a78', shade: '#523038' },
+  },
   plum: {
     edge: '#241020', bevel: '#c98aa4', wood: '#6a3550', grain: '#5a2c44', inner: '#3e1c30', lip: '#241020',
     shadow: '#2a1226', ink: '#1e0a14',

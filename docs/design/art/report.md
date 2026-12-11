@@ -36,7 +36,7 @@ Owner asked for the 11 ability v2 badges and the weather icons, in the "sticker"
 
 ## Sakura Blossom: final art set (2026-12-11), ready for hand-off
 
-Owner's final pick: pieces = direction C (redrawn), squares = texture option one (washi paper + linen), frame = relief frame with twining cherry branches in the plum-wood palette (the two demo frames differed only in colour, so this is the dark one).
+Owner's final pick: pieces = direction C (redrawn), squares = texture option one (washi paper + linen), frame = relief frame with twining cherry branches, **soft deep-plum** palette (owner round 3: the soft layout of demo frame two, in the deep colours of demo frame one). Branches and flowers now stay inside the wood, clear of the outer margin: the centre line moved inward, the swing and shadow offset shrank, the outer edge is mid plum with a mauve margin so dark ink no longer merges with it, shadows are a soft plum instead of near-black.
 
 - Files: `web/public/art/skins/sakura-blossom/` = `pieces/<12>.png` (40x40), `light.png`, `dark.png` (40x40 textured tiles), `frame.png` (360x360), `preview.png` (180x180 for the shop card), `skin.json`. Generator `tools/gen-sakura-final.mjs`; check `node docs/design/art/tools/verify-skin.mjs sakura-blossom` passes (17 files).
 - Checks printed by the script: white/black pieces differ by 30-41 L* per pair (rendered, outline included; base body tones differ by 64), light/dark squares differ by 21 L*, frame hole transparent, alpha binary, pieces keep column 0 and 39 clear.
