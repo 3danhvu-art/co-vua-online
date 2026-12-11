@@ -64,3 +64,20 @@ it('vẽ quân theo skin đang dùng', async () => {
   delete document.documentElement.dataset.skin;
   delete document.documentElement.dataset.theme;
 });
+
+it('ô bàn react-chessboard lấy màu từ token', () => {
+  render(<GameBoard moves={[]} orientation="white" enabled onMove={() => {}} />);
+  expect(board.lightSquareStyle).toMatchObject({ backgroundColor: 'var(--cb-light)' });
+  expect(board.darkSquareStyle).toMatchObject({ backgroundColor: 'var(--cb-dark)' });
+  act(() => board.onSquareClick!({ square: 'e2', piece: { pieceType: 'wP' } } as never));
+  expect(board.squareStyles!.e2).toMatchObject({ backgroundColor: 'var(--sq-sel)' });
+  expect(String(board.squareStyles!.e4!.backgroundImage)).toContain('var(--target-dot)');
+});
+
+it('tokenColor đọc biến CSS, rỗng thì dùng màu dự phòng', async () => {
+  const { tokenColor } = await import('./ui/token');
+  expect(tokenColor('--hint-arrow', '#4c9f50')).toBe('#4c9f50');
+  document.documentElement.style.setProperty('--hint-arrow', '#123456');
+  expect(tokenColor('--hint-arrow', '#4c9f50')).toBe('#123456');
+  document.documentElement.style.removeProperty('--hint-arrow');
+});

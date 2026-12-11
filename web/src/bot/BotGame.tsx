@@ -33,6 +33,7 @@ import { Icon, Panel } from '../ui/components';
 import { pickBookMove } from './bookMove';
 import { type Engine, GUEST_ELO_LIMIT, LEVELS, type Level, loadStockfish } from './engine';
 import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
+import { tokenColor } from '../ui/token';
 import {
   capBotGoCommand,
   type ClockState,
@@ -450,7 +451,7 @@ function Playing({
       : null;
   const hintArrows =
     coachMode !== 'off' && hintLevel === 2 && bestForPlayer
-      ? [{ startSquare: bestForPlayer.slice(0, 2), endSquare: bestForPlayer.slice(2, 4), color: '#4c9f50' }]
+      ? [{ startSquare: bestForPlayer.slice(0, 2), endSquare: bestForPlayer.slice(2, 4), color: tokenColor('--hint-arrow', '#4c9f50') }]
       : [];
 
   const timeoutLabel = timeoutOutcome

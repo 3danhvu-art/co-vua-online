@@ -12,9 +12,11 @@ import { useSkin } from './ui/SkinProvider';
 import { playSfx } from './audio/soundManager';
 import './ui/board-effects.css';
 
-const SELECTED: CSSProperties = { backgroundColor: 'rgba(255, 213, 74, 0.65)' };
+const SELECTED: CSSProperties = { backgroundColor: 'var(--sq-sel)' };
+const LIGHT_SQUARE: CSSProperties = { backgroundColor: 'var(--cb-light)' };
+const DARK_SQUARE: CSSProperties = { backgroundColor: 'var(--cb-dark)' };
 const TARGET: CSSProperties = {
-  backgroundImage: 'radial-gradient(circle, rgba(0, 0, 0, 0.3) 22%, transparent 24%)',
+  backgroundImage: 'radial-gradient(circle, var(--target-dot) 22%, transparent 24%)',
 };
 
 const boardPieces = (pieceSrc: (code: PieceCode) => string): ChessboardOptions['pieces'] => Object.fromEntries(
@@ -141,6 +143,8 @@ export default function GameBoard({
             pieces,
             boardOrientation: side,
             squareStyles,
+            lightSquareStyle: LIGHT_SQUARE,
+            darkSquareStyle: DARK_SQUARE,
             arrows: arrows ?? [],
             onSquareClick,
             squareRenderer: ({ square, children }) => {

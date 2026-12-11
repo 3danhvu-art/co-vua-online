@@ -13,6 +13,7 @@ export function SkinProvider({ children, registry = SKINS }: { children: ReactNo
   useLayoutEffect(() => applySkin(skin.id, document.documentElement, registry), [skin.id, registry]);
   const setSkin = useCallback((next: string) => {
     saveSkinId(next, localStorage, registry);
+    applySkin(next, document.documentElement, registry);
     setId(getSkin(next, registry).id);
   }, [registry]);
   const value = useMemo(() => ({ skin, setSkin, pieceSrc: pieceSrcFor(skin) }), [skin, setSkin]);
