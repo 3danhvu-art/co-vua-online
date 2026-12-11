@@ -1,0 +1,183 @@
+import type { Color } from '../../rules';
+import { other, type WeirdState } from '../board';
+import { evaluateWeirdBaseline, MATE, orderValue, toMoveInput, type WeirdEvaluator } from '../engine';
+import { advanceWeird, legalMoves, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
+import type { WeirdMove } from '../moves';
+
+/** Điểm theo góc nhìn bên đang đi ở gốc. */
+export type Candidate = { move: MoveInput; score: number };
+/** candidates: mọi nước gốc, điểm giảm dần; depth: vòng hoàn tất cuối (0 = danh sách dự phòng). */
+export type BotSearch = { candidates: Candidate[]; depth: number; nodes: number };
+
+const MAX_PLY = 64;
+/** Trần nút khi không có deadline lẫn maxNodes, để lời gọi không ngân sách vẫn dừng. */
+const DEFAULT_NODES = 100_000;
+/** Số nút giữa hai lần hỏi giờ trong cây (ngoài lần hỏi trước mỗi nước gốc). */
+const CLOCK_EVERY = 256;
+
+type Flag = 'exact' | 'lower' | 'upper';
+type Entry = { depth: number; score: number; flag: Flag; best: WeirdMove | null };
+/** clean = false: điểm có dính lặp thế (phụ thuộc đường đi) nên không ghi vào bảng. */
+type Result = { score: number; clean: boolean };
+
+const ABORT = Symbol('abort');
+
+/** Khoá bảng: khoá thế theo luật cộng đồng hồ 50 nước và lịch thời tiết công khai. */
+function tableKey(state: WeirdState, key: string): string {
+  const w = state.weather;
+  const weather = w ? `${w.ply}:${w.next}:${w.pending ? `${w.pending.skill}@${w.pending.at}` : '-'}` : '-';
+  return `${key}|${state.halfmove}|${weather}`;
+}
+
+const sameMove = (a: WeirdMove, b: WeirdMove | null) =>
+  b !== null && a.from === b.from && a.to === b.to && a.kind === b.kind && a.promotion === b.promotion;
+
+const isCapture = (state: WeirdState, move: WeirdMove) =>
+  move.kind === 'enpassant' || (move.kind !== 'bash' && move.kind !== 'pass' && state.board[move.to]?.color === other(state.turn));
+
+/** Điểm chiếu hết lưu theo khoảng cách từ nút (không phụ thuộc độ sâu nút trong cây). */
+const toTable = (score: number, ply: number) => (score > MATE / 2 ? score + ply : score < -MATE / 2 ? score - ply : score);
+const fromTable = (score: number, ply: number) => (score > MATE / 2 ? score - ply : score < -MATE / 2 ? score + ply : score);
+
+/**
+ * Tìm kiếm cho bot: đào sâu dần, alpha–beta, tìm tĩnh, bảng chuyển vị.
+ * Mọi nước gốc được tìm với cửa sổ đầy nên điểm từng ứng viên là chính xác ở độ sâu đã hoàn tất.
+ * Thời tiết chỉ mô phỏng phần đã công bố (advanceWeird với projectWeather).
+ */
+export function searchWeirdBot(
+  state: WeirdState,
+  opts: { maxDepth?: number; maxNodes?: number; deadline?: number; now?: () => number; evaluate?: WeirdEvaluator } = {},
+): BotSearch {
+  if (weirdStatus(state).over) return { candidates: [], depth: 0, nodes: 0 };
+  const evaluate = opts.evaluate ?? evaluateWeirdBaseline;
+  const now = opts.now ?? Date.now;
+  const { deadline } = opts;
+  const maxDepth = Number.isSafeInteger(opts.maxDepth) ? Math.min(MAX_PLY, Math.max(1, opts.maxDepth!)) : MAX_PLY;
+  const maxNodes = opts.maxNodes !== undefined && opts.maxNodes >= 0 ? opts.maxNodes
+    : deadline === undefined ? DEFAULT_NODES : Infinity;
+
+  // Khoá thế gốc luôn nằm cuối seen để mọi nút con thấy nó khi xét lặp.
+  const rootKey = withSeen(state).seen[0];
+  const root: WeirdState = state.seen[state.seen.length - 1] === rootKey ? state : withSeen(state, state.seen);
+  const side: Color = root.turn;
+  const table = new Map<string, Entry>();
+  let nodes = 0;
+
+  const expired = () => deadline !== undefined && now() >= deadline;
+  function visit() {
+    if (nodes >= maxNodes || (nodes > 0 && nodes % CLOCK_EVERY === 0 && expired())) throw ABORT;
+    nodes++;
+  }
+
+  /** Nút lá hoặc lặp thế; null nếu phải tìm tiếp. */
+  function settled(position: WeirdState, ply: number): Result | null {
+    const status = weirdStatus(position);
+    if (status.over) {
+      if (status.winner === null) return { score: 0, clean: status.reason !== 'threefold' };
+      return { score: status.winner === side ? MATE - ply : -MATE + ply, clean: true };
+    }
+    const key = position.seen[position.seen.length - 1];
+    if (ply > 0 && position.seen.indexOf(key) < position.seen.length - 1) return { score: 0, clean: false };
+    return null;
+  }
+
+  /** Nước tốt nhất từ bảng trước, rồi theo giá trị quân bị ăn / phong cấp; sort ổn định giữ thứ tự sinh nước. */
+  const ordered = (position: WeirdState, list: readonly WeirdMove[], first: WeirdMove | null = null) =>
+    [...list].sort((a, b) =>
+      Number(sameMove(b, first)) - Number(sameMove(a, first)) || orderValue(position, b) - orderValue(position, a));
+
+  function quiesce(position: WeirdState, ply: number, alpha: number, beta: number): Result {
+    visit();
+    const done = settled(position, ply);
+    if (done) return done;
+    if (ply >= MAX_PLY) return { score: evaluate(position, side), clean: true };
+    const maximize = position.turn === side;
+    const all = legalMoves(position);
+    const forced = weirdInCheck(position) || all.every((move) => move.kind === 'pass');
+    let best = forced ? (maximize ? -Infinity : Infinity) : evaluate(position, side);
+    let clean = true;
+    if (maximize) alpha = Math.max(alpha, best);
+    else beta = Math.min(beta, best);
+    if (alpha >= beta) return { score: best, clean };
+    // Nửa nước thêm của Xe và bỏ lượt thời tiết không phải "thế yên".
+    const moves = forced || position.extra !== null
+      ? all
+      : all.filter((move) => move.kind === 'pass' || isCapture(position, move));
+    for (const move of ordered(position, moves)) {
+      const reply = quiesce(advanceWeird(position, move, true).state, ply + 1, alpha, beta);
+      clean &&= reply.clean;
+      if (maximize ? reply.score > best : reply.score < best) best = reply.score;
+      if (maximize) alpha = Math.max(alpha, best);
+      else beta = Math.min(beta, best);
+      if (alpha >= beta) break;
+    }
+    return { score: best, clean };
+  }
+
+  function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number): Result {
+    if (depth <= 0) return quiesce(position, ply, alpha, beta);
+    visit();
+    const done = settled(position, ply);
+    if (done) return done;
+
+    const key = tableKey(position, position.seen[position.seen.length - 1]);
+    const entry = table.get(key);
+    if (entry && entry.depth >= depth) {
+      const score = fromTable(entry.score, ply);
+      if (entry.flag === 'exact' || (entry.flag === 'lower' && score >= beta) || (entry.flag === 'upper' && score <= alpha)) {
+        return { score, clean: true };
+      }
+    }
+
+    const maximize = position.turn === side;
+    const [alpha0, beta0] = [alpha, beta];
+    let best = maximize ? -Infinity : Infinity;
+    let bestMove: WeirdMove | null = null;
+    let clean = true;
+    for (const move of ordered(position, legalMoves(position), entry?.best)) {
+      const reply = search(advanceWeird(position, move, true).state, depth - 1, ply + 1, alpha, beta);
+      clean &&= reply.clean;
+      if (bestMove === null || (maximize ? reply.score > best : reply.score < best)) {
+        best = reply.score;
+        bestMove = move;
+      }
+      if (maximize) alpha = Math.max(alpha, best);
+      else beta = Math.min(beta, best);
+      if (alpha >= beta) break;
+    }
+    if (clean) {
+      const flag: Flag = best <= alpha0 ? 'upper' : best >= beta0 ? 'lower' : 'exact';
+      table.set(key, { depth, score: toTable(best, ply), flag, best: bestMove });
+    }
+    return { score: best, clean };
+  }
+
+  // Dự phòng: chấm sau đúng một nước, theo thứ tự xếp ổn định.
+  const moves = ordered(root, legalMoves(root));
+  const scored = (list: { move: WeirdMove; score: number }[]): Candidate[] =>
+    [...list].sort((a, b) => b.score - a.score).map(({ move, score }) => ({ move: toMoveInput(move), score }));
+  let last = moves.map((move) => {
+    const next = advanceWeird(root, move, true).state;
+    return { move, score: settled(next, 1)?.score ?? evaluate(next, side) };
+  });
+  let depth = 0;
+
+  for (let attempt = 1; attempt <= maxDepth; attempt++) {
+    // Nước tốt nhất của vòng trước đi đầu (sort ổn định giữ thứ tự xếp khi bằng điểm).
+    const order = depth === 0 ? moves : [...last].sort((a, b) => b.score - a.score).map(({ move }) => move);
+    const round: { move: WeirdMove; score: number }[] = [];
+    try {
+      for (const move of order) {
+        if (expired()) throw ABORT;
+        const reply = search(advanceWeird(root, move, true).state, attempt - 1, 1, -Infinity, Infinity);
+        round.push({ move, score: reply.score });
+      }
+    } catch (error) {
+      if (error !== ABORT) throw error;
+      break;
+    }
+    last = round;
+    depth = attempt;
+  }
+  return { candidates: scored(last), depth, nodes };
+}
