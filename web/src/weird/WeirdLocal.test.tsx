@@ -182,6 +182,18 @@ describe('WeirdLocal', () => {
     expect(badges('c7')).toBe(0);
   });
 
+  it('hold-to-view không tự bật lại khi đi rồi Đi lại', () => {
+    localStorage.setItem(KEY, v2());
+    render(<WeirdLocal />);
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Bộ đồ của tôi' }));
+    expect(badges('c2')).toBe(1);
+    move('e2', 'e4');
+    fireEvent.click(screen.getByRole('button', { name: 'Đi lại' }));
+    expect(text()).toBe('Lượt Trắng');
+    expect(screen.getByRole('button', { name: 'Bộ đồ của tôi' }).getAttribute('aria-pressed')).toBe('false');
+    expect(badges('c2')).toBe(0);
+  });
+
   it('nước ăn bị cấm: hiện cảnh báo, không đổi danh sách nước', () => {
     const moves = [
       { from: 'a2', to: 'a3' }, { from: 'e7', to: 'e5' },
@@ -283,6 +295,10 @@ describe('nhật ký sự kiện', () => {
     expect(text({ type: 'crown', piece: 'b1', square: 'b1' } as never)).toBe('Struggle Round: Mã b1 lên làm Vua');
     expect(text({ type: 'pass', piece: 'a1' } as never)).toBe('Xe a1 bỏ nước đi thêm');
     expect(text({ type: 'move', piece: 'b1', from: 'b1', to: 'd2', kind: 'jump' } as never)).toBe('Mã b1 dùng Jump');
+    expect(text({ type: 'move', piece: 'e1', from: 'e1', to: 'g1', kind: 'forceCastle' } as never)).toBe('Xe h1 dùng Force Castle');
+    expect(text({ type: 'move', piece: 'e8', from: 'e8', to: 'c8', kind: 'forceCastle' } as never)).toBe('Xe a8 dùng Force Castle');
+    expect(text({ type: 'move', piece: 'e2', from: 'e2', to: 'e5', kind: 'boost' } as never)).toBe('Tốt e2 đi nâng cao (Pushing Confident)');
+    expect(text({ type: 'boom', piece: 'c7', removed: [] } as never)).toBe('Pawn Boom của Tốt c7 nổ nhưng không loại được quân nào');
     expect(describeEvent({ type: 'move', piece: 'e2', from: 'e2', to: 'e4', kind: 'double' } as never)).toBeNull();
     expect(describeEvent({ type: 'promote', piece: 'a2', to: 'q' })?.text).toBe('Tốt a2 phong cấp thành Hậu');
   });

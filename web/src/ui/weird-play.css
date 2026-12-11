@@ -133,6 +133,7 @@
 .wcw-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .wcw-actions .wc-btn { padding-inline: 10px; justify-content: center; white-space: nowrap; }
 .wcw-actions .wc-btn:last-child { grid-column: 1 / -1; }
+.wcw-note { margin: 0; font-size: 13px; line-height: 1.4; }
 
 .wcw-moves summary, .wcw-help summary { cursor: pointer; list-style: none; margin-bottom: 0; }
 .wcw-moves summary::-webkit-details-marker, .wcw-help summary::-webkit-details-marker { display: none; }

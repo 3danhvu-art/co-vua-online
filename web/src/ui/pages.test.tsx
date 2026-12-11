@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Login, Menu, type MenuProps } from './pages';
+import { Landing, Login, Menu, type MenuProps } from './pages';
 
 afterEach(cleanup);
 
@@ -53,6 +53,12 @@ describe('Menu', () => {
     expect(within(weird.closest('label')!).getByText(/Sắp có/)).toBeTruthy();
     expect((screen.getByRole('radio', { name: 'Cổ điển' }) as HTMLInputElement).checked).toBe(true);
   });
+  it('mô tả ability Weird đúng luật v2: biết bộ ability, không biết quân nào giữ', () => {
+    render(<MemoryRouter><Landing theme="dark" onToggleTheme={() => {}} pieceSrc={() => 'p.png'} /></MemoryRouter>);
+    expect(document.body.textContent).toContain('biết bạn mang ability nào nhưng không biết quân nào giữ');
+    expect(document.body.textContent).not.toContain('luôn thấy quân nào có gì');
+  });
+
   it('Elo Weird hiện "—" khi chưa có', () => {
     renderMenu();
     expect(document.querySelector('.wcp-ratings')!.textContent).toBe('Weird —Cổ điển 1388');

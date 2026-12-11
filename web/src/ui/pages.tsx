@@ -84,7 +84,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
                 <span className="wcp-icons">{(['shield', 'break', 'jump', 'boom'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />)}</span>
               </div>
             }>
-              Shield, Break, Jump, Pawn Boom và 7 ability nữa. Mỗi bên lắp đúng 8 ability, ít nhất 4 tốt. Đối thủ luôn thấy quân nào có gì.
+              Shield, Break, Jump, Pawn Boom và 7 ability nữa. Mỗi bên lắp đúng 8 ability, ít nhất 4 tốt. Đối thủ biết bạn mang ability nào nhưng không biết quân nào giữ; ability chỉ lộ khi được kích hoạt.
             </Feature>
             <Feature title="Thẻ phép thay nước đi" art={
               <div className="wcp-art cream">

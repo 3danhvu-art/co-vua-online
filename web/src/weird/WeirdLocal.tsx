@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import {
   type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
-  PRESETS, playWeird, presetFor, replayWeird, statusText, weirdCanPass, weirdStatus,
+  PRESETS, playWeird, presetFor, replayWeird, statusText, viewMoves, weirdCanPass, weirdStatus,
 } from 'shared';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, type PieceCode } from '../ui/game-data';
@@ -88,6 +88,7 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void 
   );
 }
 
+const OVER_NOTE = 'Các nước ăn còn lại đều bị cấm vì hiệu ứng của quân bị ăn sẽ làm lộ Vua.';
 const WARNING = 'Không thể ăn: hiệu ứng của quân này sẽ làm lộ Vua của bạn.';
 
 /** Ability đã lộ của mỗi bên, lấy từ sự kiện (quân đã bị ăn không còn trên bàn nhưng ability vẫn đã lộ). */
@@ -105,13 +106,13 @@ function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> 
 function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
-  // Bên đang giữ "Bộ đồ của tôi"; đổi lượt thì tự hết hiệu lực (người kia sắp cầm máy).
-  const [revealTurn, setRevealTurn] = useState<Color | null>(null);
+  // Danh sách nước lúc bấm giữ "Bộ đồ của tôi"; nước đi hay Đi lại đều đổi danh sách nên tự hết hiệu lực (người kia sắp cầm máy).
+  const [revealMoves, setRevealMoves] = useState<readonly MoveInput[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);
   const status = weirdStatus(state);
-  const reveal = revealTurn === state.turn;
-  const setReveal = (on: boolean) => setRevealTurn(on ? state.turn : null);
+  const reveal = revealMoves === saved.moves;
+  const setReveal = (on: boolean) => setRevealMoves(on ? saved.moves : null);
 
   // Số nước theo fullmove của thế cờ trước nước đó (nước thêm của Xe không làm lệch).
   const turnOf = (i: number) => (i === 0 ? 1 : played[i - 1].state.fullmove);
@@ -149,6 +150,8 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
 
   const piece = inspect ? state.board[squareIndex(inspect)] : null;
   const canPass = !status.over && weirdCanPass(state);
+  // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
+  const onlyForbidden = status.over && viewMoves(state).length > 0;
 
   function play(move: MoveInput) {
     const result = playWeird(state, move);
@@ -206,6 +209,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
         onNew={() => (!saved.moves.length || status.over || window.confirm('Bỏ ván đang chơi?')) && onNew()}
         onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
       >
+        {onlyForbidden && <p className="wcw-note">{OVER_NOTE}</p>}
         <div className="wcw-actions">
           <button
             className="wc-btn"

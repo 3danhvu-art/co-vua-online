@@ -27,10 +27,22 @@ export function describe(event: WeirdEvent): Omit<LogEvent, 'turn'> | null {
   return { side: sideOf(event.piece), ...line };
 }
 
+/** Nước dùng ability: ghi đúng quân giữ ability (Force Castle là Xe, không phải Vua đi). */
+function moveText(event: Extract<WeirdEvent, { type: 'move' }>): { text: string; kind: LogEvent['kind'] } | null {
+  if (!ABILITY_KINDS.includes(event.kind)) return null;
+  if (event.kind === 'forceCastle') {
+    // Vua sang cột g thì Xe ở h, sang cột c thì Xe ở a, cùng hàng.
+    const rook = `${event.to[0] === 'g' ? 'h' : 'a'}${event.to[1]}`;
+    return { text: `${pieceName(rook)} dùng Force Castle`, kind: 'ability' };
+  }
+  if (event.kind === 'boost') return { text: `${pieceName(event.piece)} đi nâng cao (Pushing Confident)`, kind: 'ability' };
+  return { text: `${pieceName(event.piece)} dùng ${KIND_NAME[event.kind]}`, kind: 'ability' };
+}
+
 function describeText(event: WeirdEvent): { text: string; kind: LogEvent['kind'] } | null {
   switch (event.type) {
     case 'move':
-      return ABILITY_KINDS.includes(event.kind) ? { text: `${pieceName(event.piece)} dùng ${KIND_NAME[event.kind]}`, kind: 'ability' } : null;
+      return moveText(event);
     case 'capture':
       return { text: `${pieceName(event.piece)} ăn ${pieceName(event.target)}`, kind: 'capture' };
     case 'promote':
@@ -45,7 +57,12 @@ function describeText(event: WeirdEvent): { text: string; kind: LogEvent['kind']
         kind: 'ability',
       };
     case 'boom':
-      return { text: `Pawn Boom của ${pieceName(event.piece)} loại ${list(event.removed)}`, kind: 'ability' };
+      return {
+        text: event.removed.length
+          ? `Pawn Boom của ${pieceName(event.piece)} loại ${list(event.removed)}`
+          : `Pawn Boom của ${pieceName(event.piece)} nổ nhưng không loại được quân nào`,
+        kind: 'ability',
+      };
     case 'zombie':
       return { text: `${pieceName(event.piece)} hiện lại thành Zombie ở ${event.square}`, kind: 'ability' };
     case 'fear':
