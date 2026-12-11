@@ -151,7 +151,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
   const piece = inspect ? state.board[squareIndex(inspect)] : null;
   const canPass = !status.over && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
-  const onlyForbidden = status.over && viewMoves(state).length > 0;
+  const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
   function play(move: MoveInput) {
     const result = playWeird(state, move);
