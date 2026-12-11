@@ -56,6 +56,35 @@ describe('reviewGame', () => {
     expect(result).toMatchObject({ status: 'insufficient', positions: 0, suspicious: false });
   });
 
+  it('không cộng lượt trùng nước nếu engine báo nước đi nhưng thiếu điểm', async () => {
+    const result = await reviewGame(moves, async (_, lan) => ({
+      bestLan: lan, actualLan: lan, bestCp: 0, actualCp: null,
+    }));
+    expect(result).toMatchObject({ status: 'insufficient', positions: 0, suspicious: false });
+  });
+
+  it('vẫn báo độ chính xác nhưng không gắn cờ khi chỉ có thế đã thắng hoặc thua sâu', async () => {
+    const result = await reviewGame(moves, async (prefix, lan) => ({
+      bestLan: lan, actualLan: lan,
+      bestCp: prefix.length % 2 === 0 ? 900 : -900,
+      actualCp: prefix.length % 2 === 0 ? 900 : -900,
+    }));
+    expect(result).toMatchObject({ status: 'reviewed', accuracy: 100, topMoveMatchRate: 1, suspicious: false });
+  });
+
+  it('không dùng CP loss thấp để ghi đè ngưỡng accuracy trong thế cân bằng', async () => {
+    const samples = { w: 0, b: 0 };
+    const result = await reviewGame(moves, async (prefix, lan) => {
+      const side = prefix.length % 2 === 0 ? 'w' : 'b';
+      const matches = ++samples[side] % 4 !== 0;
+      return { bestLan: matches ? lan : 'a1a2', actualLan: lan, bestCp: 0, actualCp: matches ? 0 : -80 };
+    });
+    expect(result.avgCpLoss).toBeLessThanOrEqual(20);
+    expect(result.topMoveMatchRate).toBeGreaterThan(0.72);
+    expect(result.accuracy).toBeLessThan(96);
+    expect(result.suspicious).toBe(false);
+  });
+
   it('failed khi ván có SAN sai hoặc analyzer lỗi', async () => {
     expect((await reviewGame(['bad'], vi.fn())).status).toBe('failed');
     const result = await reviewGame(moves, async () => { throw new Error('stockfish'); });

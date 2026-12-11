@@ -26,8 +26,10 @@ export const FAILED_ENGINE_REVIEW: ReviewOutcome = { ...NO_ENGINE_REVIEW, status
 
 const SKIP_OPENING_PLIES = 6;
 const MIN_POSITIONS = 12;
+const MIN_MATCH_RATE = 0.72;
+const MIN_ACCURACY = 96;
 
-type Sample = { matches: boolean; cpLoss: number | null; accuracy: number | null };
+type Sample = { matches: boolean; cpLoss: number | null; accuracy: number; competitive: boolean };
 
 function score(cp: number | null, mate?: number): EvaluationScore | null {
   if (mate !== undefined && Number.isFinite(mate)) return { mate };
@@ -40,14 +42,15 @@ function average(values: number[]): number | null {
 
 function summarize(samples: Sample[]): PlayerEngineReview {
   const cpLosses = samples.flatMap((sample) => sample.cpLoss ?? []);
-  const accuracies = samples.flatMap((sample) => sample.accuracy ?? []);
   const topMoveMatchRate = samples.length ? samples.filter((sample) => sample.matches).length / samples.length : 0;
   const avgCpLoss = average(cpLosses);
-  const accuracy = average(accuracies);
-  const suspicious = topMoveMatchRate >= 0.72 && (
-    (accuracies.length >= MIN_POSITIONS && accuracy !== null && accuracy >= 96) ||
-    (cpLosses.length >= MIN_POSITIONS && avgCpLoss !== null && avgCpLoss <= 20)
-  );
+  const accuracy = average(samples.map((sample) => sample.accuracy));
+  // Saturated winning chances inflate accuracy in already decided positions.
+  // Use the same complete, competitive samples for both screening signals.
+  const competitive = samples.filter((sample) => sample.competitive);
+  const suspicious = competitive.length >= MIN_POSITIONS
+    && competitive.filter((sample) => sample.matches).length / competitive.length >= MIN_MATCH_RATE
+    && (average(competitive.map((sample) => sample.accuracy)) ?? 0) >= MIN_ACCURACY;
   return { positions: samples.length, topMoveMatchRate, avgCpLoss, accuracy, suspicious };
 }
 
@@ -81,12 +84,14 @@ export async function reviewGame(
       if (result.actualLan !== lan || !result.bestLan) continue;
       const best = score(result.bestCp, result.bestMate);
       const actual = score(result.actualCp, result.actualMate);
+      if (!best || !actual) continue;
       const matches = result.bestLan === lan;
-      const cpLoss = best && 'cp' in best && actual && 'cp' in actual
+      const cpLoss = 'cp' in best && 'cp' in actual
         ? Math.max(0, best.cp - actual.cp)
         : null;
-      const accuracy = best && actual ? moveAccuracy(matches ? 0 : Math.max(0, winChance(best) - winChance(actual))) : null;
-      samples[color].push({ matches, cpLoss, accuracy });
+      const beforeWin = winChance(best);
+      const accuracy = moveAccuracy(matches ? 0 : beforeWin - winChance(actual));
+      samples[color].push({ matches, cpLoss, accuracy, competitive: beforeWin > 10 && beforeWin < 90 });
     }
   } catch {
     return FAILED_ENGINE_REVIEW;

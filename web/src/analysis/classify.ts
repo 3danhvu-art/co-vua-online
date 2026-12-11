@@ -3,6 +3,7 @@ import { VALUE } from './material';
 import type { MoveKind } from './judge';
 
 export function classify(f: Facts): MoveKind {
+  if (f.mate) return 'best';
   if (f.book) return 'book';
   if (f.legalMoves <= 1) return 'best';
   const soundSacrifice = f.afterWin >= 50 || (f.beforeWin < 32 && f.afterWin >= 46);

@@ -47,6 +47,15 @@ describe('moveFacts', () => {
     expect(f.mate).toBe(true);
     expect(f.mateFound).toBeNull();
   });
+  it('rates a real checkmate as best even when the engine listed another mate', () => {
+    const fen = '7k/5K2/6Q1/8/8/8/8/8 w - - 0 1';
+    const before: Eval = { score: { mate: 1 }, best: 'g6g7', lines: [{ score: { mate: 1 }, moves: ['g6g7'] }] };
+    const after: Eval = { score: { mate: 1 }, best: null, lines: [] };
+    const facts = moveFacts(fen, 'g6g8', before, after, false);
+    expect(facts.isBest).toBe(false);
+    expect(facts.mate).toBe(true);
+    expect(classify(facts)).toBe('best');
+  });
   it('one legal line gives no secondGap', () => {
     const f = moveFacts(opening.fen(), 'f1c4', ev(0, [line(0, 'f1c4')]), ev(0, [line(0, 'g8f6')]), false);
     expect(f.secondGap).toBeNull();

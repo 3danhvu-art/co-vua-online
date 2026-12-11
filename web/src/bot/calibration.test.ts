@@ -41,16 +41,19 @@ describe('Bot Elo calibration invariants', () => {
   });
 
   it('phân tách đúng chiến lược MultiPV, UCI_LimitStrength và Engine toàn lực', () => {
-    for (const key of ['elo400', 'elo600', 'elo800', 'elo1000', 'elo1200', 'elo1400'] as const) {
+    for (const key of ['elo400', 'elo600', 'elo800', 'elo1000'] as const) {
       const cfg = LEVELS[key];
       expect(cfg.limitStrength).toBe(false);
       expect(cfg.multipv).toBeGreaterThanOrEqual(2);
       expect(cfg.maxCpLoss).toBeGreaterThan(0);
+      expect(cfg.pvWeights).toHaveLength(cfg.multipv);
       const weightSum = cfg.pvWeights.reduce((a, b) => a + b, 0);
       expect(weightSum).toBeCloseTo(1, 5);
     }
 
     for (const [key, elo] of [
+      ['elo1200', 1320],
+      ['elo1400', 1400],
       ['elo1500', 1500],
       ['elo1800', 1800],
       ['elo2200', 2200],
@@ -59,6 +62,7 @@ describe('Bot Elo calibration invariants', () => {
     ] as const) {
       expect(LEVELS[key].limitStrength).toBe(true);
       expect(LEVELS[key].uciElo).toBe(elo);
+      expect(LEVELS[key].multipv).toBe(1);
     }
 
     for (const key of ['elo3200', 'elo3600'] as const) {

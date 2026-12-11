@@ -28,7 +28,7 @@ export type LevelSettings = {
   multipv: number;
   /** Độ mất điểm centipawn tối đa chấp nhận khi chọn nước phụ ở Elo thấp. */
   maxCpLoss: number;
-  /** Trọng số xác suất chọn PV1, PV2, PV3, PV4. */
+  /** Trọng số xác suất theo thứ hạng MultiPV. */
   pvWeights: readonly number[];
   /** Số nửa nước tối đa sử dụng sách khai cuộc (mặc định 6 cho Elo >= 1000). */
   bookPlies?: number;
@@ -40,6 +40,8 @@ export const GUEST_ELO_LIMIT = 1400;
 export const STOCKFISH_MIN_ELO = 1320;
 export const STOCKFISH_MAX_ELO = 3190;
 
+const equalWeights = (choices: number): readonly number[] => Array.from({ length: choices }, () => 1 / choices);
+
 export const LEVELS: Record<Level, LevelSettings> = {
   elo400: {
     label: "botLevel.elo400.label",
@@ -48,9 +50,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 0,
     limitStrength: false,
     go: 'go depth 1',
-    multipv: 4,
-    maxCpLoss: 350,
-    pvWeights: [0.30, 0.30, 0.25, 0.15],
+    multipv: 18,
+    maxCpLoss: 650,
+    pvWeights: equalWeights(18),
   },
   elo600: {
     label: "botLevel.elo600.label",
@@ -59,9 +61,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 1,
     limitStrength: false,
     go: 'go depth 2',
-    multipv: 4,
-    maxCpLoss: 240,
-    pvWeights: [0.42, 0.28, 0.20, 0.10],
+    multipv: 15,
+    maxCpLoss: 500,
+    pvWeights: equalWeights(15),
   },
   elo800: {
     label: "botLevel.elo800.label",
@@ -70,9 +72,9 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 3,
     limitStrength: false,
     go: 'go depth 3',
-    multipv: 3,
-    maxCpLoss: 170,
-    pvWeights: [0.55, 0.30, 0.15],
+    multipv: 12,
+    maxCpLoss: 420,
+    pvWeights: equalWeights(12),
   },
   elo1000: {
     label: "botLevel.elo1000.label",
@@ -81,31 +83,33 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 5,
     limitStrength: false,
     go: 'go depth 4',
-    multipv: 3,
-    maxCpLoss: 110,
-    pvWeights: [0.68, 0.22, 0.10],
+    multipv: 9,
+    maxCpLoss: 350,
+    pvWeights: equalWeights(9),
   },
   elo1200: {
     label: "botLevel.elo1200.label",
     elo: 1200,
     tagline: "botLevel.elo1200.tagline",
     skill: 8,
-    limitStrength: false,
-    go: 'go depth 6',
-    multipv: 2,
-    maxCpLoss: 65,
-    pvWeights: [0.82, 0.18],
+    limitStrength: true,
+    uciElo: STOCKFISH_MIN_ELO,
+    go: 'go movetime 250',
+    multipv: 1,
+    maxCpLoss: 0,
+    pvWeights: [1],
   },
   elo1400: {
     label: 'botLevel.elo1400.label',
     elo: GUEST_ELO_LIMIT,
     tagline: 'botLevel.elo1400.tagline',
     skill: 10,
-    limitStrength: false,
-    go: 'go depth 7',
-    multipv: 2,
-    maxCpLoss: 35,
-    pvWeights: [0.9, 0.1],
+    limitStrength: true,
+    uciElo: 1400,
+    go: 'go movetime 300',
+    multipv: 1,
+    maxCpLoss: 0,
+    pvWeights: [1],
   },
   elo1500: {
     label: "botLevel.elo1500.label",

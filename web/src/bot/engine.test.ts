@@ -84,10 +84,10 @@ describe('createEngine', () => {
     const answer = createEngine(worker).bestMove([], LEVELS.elo400, undefined, () => 0.8);
     worker.say('uciok');
     await tick();
-    expect(sent).toContain('setoption name MultiPV value 4');
+    expect(sent).toContain(`setoption name MultiPV value ${LEVELS.elo400.multipv}`);
     worker.say('info depth 1 multipv 1 score cp 40 pv e2e4');
     worker.say('info depth 1 multipv 2 score cp -10 pv d2d4');
-    worker.say('info depth 1 multipv 3 score cp -500 pv f2f3');
+    worker.say(`info depth 1 multipv 3 score cp ${39 - LEVELS.elo400.maxCpLoss} pv f2f3`);
     worker.say('bestmove e2e4');
     expect(await answer).toEqual({ from: 'd2', to: 'd4', promotion: undefined });
   });

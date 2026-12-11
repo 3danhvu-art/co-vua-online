@@ -124,3 +124,50 @@ Tái hiện từ `4r1k1/3p4/8/4P3/8/8/8/4K3 b - - 0 1` với `...d5` rồi hai v
 Các ca đối chứng gồm một Tốt thực sự được bắt qua đường, hai Tốt trong đó chỉ một Tốt bị ghim, và thế có cùng vị trí quân nhưng khác quyền nhập thành. Luật sản phẩm vẫn tự xử hòa ở lần lặp thứ ba. Server kiểm tra việc chặn nước tiếp theo sau hòa. Kiểm thử Chromium nạp lại ván Bot ở thế lặp rồi thử đi thêm để xác nhận ván đã khóa.
 
 Build toàn repo đạt. Lượt chạy đầy đủ đạt 455/455 unit test, ca quyền nhập thành bổ sung cũng đạt khi chạy riêng, và Chromium Playwright đạt 20/20.
+
+## Phần 4 · Hiệu chuẩn Bot và chấm nước
+
+Benchmark chạy Stockfish 19 Lite single-thread, cùng gói WASM của web. Mỗi cặp chơi bốn ván trên hai khai cuộc dựng sẵn và đổi bên ở từng khai cuộc. Mỗi ván chạy tối đa thêm 24 ply, dùng ngân sách node cho các mức chạy theo thời gian. Một worker toàn lực với ngân sách 80.000 node đánh giá các ván chưa kết thúc. Chỉ số phần trăm dưới đây là trung bình của thang đánh giá thế sau giới hạn, nhìn từ mức Bot cao hơn. 50 là cân bằng. Stockfish tự chọn một phần các nước ở mức giới hạn sức mạnh, nên dùng cùng seed phía ứng dụng vẫn có thể tái tạo khác biệt nhỏ. Cấu hình cũ cho 1500 chỉ đạt trung bình 9,8 trên bốn ván đối chứng 1400–1500 chạy theo thời gian thật.
+
+Các mức 400–1000 lấy mẫu từ nhiều phương án hợp lệ hơn, với độ sâu, số phương án và giới hạn mất điểm theo mức. Mức 1200 dùng giá trị UCI thấp nhất Stockfish hỗ trợ là 1320, còn 1400, 1500, 1800, 2200, 2500 và 2800 dùng giới hạn UCI tương ứng. Hai mức 3200 và 3600 dùng engine toàn lực với hai ngân sách thời gian khác nhau.
+
+Kết quả sau sửa gồm 120 ván ngắn, chia đều giữa bộ khai cuộc Ý/Gambit Hậu Từ chối và bộ đối chứng Najdorf/Pháp Tiến Tốt. Các ván chạm giới hạn 24 ply so sánh bằng đánh giá thế, không tính là thắng hoặc hòa thực tế.
+
+| Cặp mức | Thang Win% cho mức cao hơn, bộ chính | Bộ đối chứng |
+|---|---:|---:|
+| 400–600 | 73,4 | 38,8 |
+| 600–800 | 67,4 | 58,1 |
+| 800–1000 | 75,4 | 69,5 |
+| 1000–1200 | 78,8 | 50,6 |
+| 1200–1400 | 51,9 | 73,1 |
+| 1400–1500 | 60,5 | 60,9 |
+| 1500–1800 | 55,0 | 58,1 |
+| 1800–2200 | 54,5 | 44,2 |
+| 2200–2500 | 57,3 | 65,9 |
+| 2500–2800 | 53,4 | 60,8 |
+| 2800–3200 | 55,2 | 57,3 |
+| 3200–3600 | 50,2 | 54,7 |
+| 400–1400 | 99,5 | 99,2 |
+| 1500–2200 | 68,8 | 85,2 |
+| 2200–2800 | 58,3 | 76,2 |
+
+Lượt dùng thời gian thật sau sửa đạt 51,8 cho 1500 khi gặp 1400, so với 9,8 của cấu hình cũ, và 83,2 cho 1200 khi gặp 1000. Các cặp 400–600 và 1800–2200 đổi chiều theo bộ khai cuộc. Cặp 3200–3600 cho chênh lệch nhỏ. Những kết quả này đo tương quan trên bộ mẫu, chưa xác lập Elo thi đấu hay thứ tự tuyệt đối giữa mọi mức.
+
+Đo sáu lần cho mỗi mức, sau khi khởi tạo WASM và tách khỏi độ trễ UI. Trung vị ở 400–1000 là 5,5–7,5 ms trên Cloud. Trung vị ở 1200, 1400 và 1500 lần lượt là 251, 301 và 351 ms. Nhóm 1800–3600 lần lượt là 652, 801, 903, 1.201, 1.501 và 2.201 ms. Chưa đo độ trễ trên thiết bị người dùng.
+
+Web xếp nước chiếu hết thật là “Tốt nhất” kể cả khi Stockfish liệt kê một nước chiếu hết khác. Bộ mẫu engine kiểm tra nước bắt buộc, ăn lại, chiếu hết, bỏ lỡ chiếu hết, cho đối thủ chiếu hết, bỏ lỡ vật chất mà thế giảm ít và treo Hậu. Trong ca chỉ bỏ lỡ vật chất nhưng chất lượng thế giảm ít, nhãn “Tốt” giữ đúng mức độ mất lợi thế.
+
+Server chỉ cộng mẫu có đủ cả hai điểm. Cờ rà soát dùng cùng tập ít nhất 12 vị trí còn tranh chấp cho mỗi bên (Win% trước nước đi nằm giữa 10 và 90), tỷ lệ trùng nước từ 72% và Accuracy từ 96%. Các thế áp đảo vẫn hiện trong thống kê tổng quát. Avg CP loss vẫn được báo cáo. Hai ván lịch sử Paris Opera 1858 và Immortal Game 1851 được chấm lần lượt 26 và 38 vị trí, đều không gắn cờ. Ván đối chứng Stockfish đấu Stockfish ở depth 8 có 36 vị trí, trùng nước 100% và được gắn cờ như dự kiến. Mẫu này kiểm tra hồi quy kỹ thuật. Muốn ước lượng tỷ lệ cảnh báo nhầm trên người chơi thật cần tập ván lớn hơn đã gắn nhãn độc lập.
+
+Build đạt. Unit test đạt Shared 52/52, Server 69/69 và Web 339/339. Chromium Playwright đạt 20/20. Bộ benchmark qua kiểm tra kiểu, 7/7 ca chấm nước và 3/3 ván đối chứng server. Chưa đẩy hoặc triển khai phần 4.
+
+Chạy lại từ thư mục gốc repo sau khi cài dependencies.
+
+```bash
+BENCH_JOBS=3 node --import tsx web/scripts/bench-bot.ts
+BENCH_JOBS=3 node --import tsx web/scripts/bench-bot.ts --holdout
+node --import tsx web/scripts/bench-bot.ts --pair elo1400 elo1500 --wall-clock
+node --import tsx web/scripts/bench-bot.ts --latency
+node --import tsx web/scripts/bench-bot.ts --grading
+node --import tsx web/scripts/bench-bot.ts --review
+```
