@@ -1,6 +1,6 @@
 # Weird với máy (chơi thường) — Thiết kế
 
-Ngày: 2026-12-12. Trạng thái: chờ chủ dự án duyệt. Bản 2: thêm 5 sửa đổi từ rà soát của AI training (mục 4.6).
+Ngày: 2026-12-12. Trạng thái: chờ chủ dự án duyệt. Bản 3: xây tiếp trên engine của nhánh nghiên cứu (mục 4.0), đã gộp vào `main` ở 91691f5.
 
 ## 1. Mục đích
 
@@ -33,8 +33,16 @@ Chủ dự án chọn: **cách 1**, **3 mức độ khó**.
 
 ## 4. Thiết kế
 
-### 4.1 Engine (`shared/src/weird/ai/`)
-- `chooseMove(view, options) → move`: nhận **thế cờ đã che** từ `weirdView` (rng = 0, kỹ năng chưa lộ của đối phương bị ẩn), trả một nước trong danh sách nước hợp lệ của engine luật.
+### 4.0 Nền có sẵn (từ `research/weird-engine-training`)
+- `analyseWeird(state, {maxDepth, maxNodes, evaluate})` trong `shared/src/weird/engine.ts`: đào sâu dần, alpha–beta, đúng bên đi sau Force Castle, `WeirdEvaluator` thay được, `evaluateWeirdBaseline`.
+- `weirdHintSnapshot` / `stateFromHintSnapshot` / `weirdHintPosition` (view.ts): ảnh chụp công khai — đã đáp ứng 4.6.1.
+- `advanceWeird(state, move, projectWeather)` và `advanceWeather(…, project)`: mô phỏng không bốc mới — đã đáp ứng 4.6.2.
+- `web/src/weird/analysis.worker.ts`: Worker gợi ý đang dùng `analyseWeird`.
+
+Việc còn lại là **mở rộng** engine này, không viết engine mới: bỏ trần cứng `MAX_DEPTH = 4` / `MAX_NODES = 4096` cho chế độ máy (giữ mặc định cho gợi ý), thêm ngân sách thời gian, tìm tĩnh, bảng chuyển vị, trả danh sách ứng viên có điểm, và bộ chấm thêm phần thời tiết. Engine bot nằm cùng thư mục (`shared/src/weird/engine.ts` hoặc tách `engine/`), không tạo `ai/` riêng.
+
+### 4.1 Engine
+- `chooseMove(snapshot, level) → ứng viên đã xếp hạng`: nhận `WeirdHintSnapshot`, dựng thế bằng `stateFromHintSnapshot`, gọi `analyseWeird` mở rộng.
 - **Kỹ năng ẩn của người chơi:** máy coi quân chưa lộ là quân thường. Thời tiết tương lai: máy chỉ biết ô và hiệu ứng đang công bố cùng bộ đếm đợt; không mô phỏng phần ngẫu nhiên tương lai (trong cây, các bước bốc ngẫu nhiên coi như không xảy ra).
 - **Tìm kiếm:** đào sâu dần trong ngân sách thời gian; negamax alpha–beta; xếp nước (ăn quân giá trị cao bằng quân thấp, chiếu, nước kỹ năng); bảng chuyển vị theo `positionKey`; tìm tĩnh ở mép cây với nước ăn quân và giải chiếu. Giữ kết quả của độ sâu hoàn tất cuối cùng.
 - **Bên đi:** dấu của điểm lấy theo bên thực sự đang có quyền đi (sau Force Castle cùng bên đi tiếp), không đảo bên mặc định mỗi nút.
