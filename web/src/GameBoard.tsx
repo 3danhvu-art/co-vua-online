@@ -5,6 +5,7 @@ import { needsPromotion, playMove, type Promotion, replay, targetsFrom } from 's
 import { KINDS, type MoveKind } from './analysis/judge';
 import type { BoardArrow } from './analysis/guide';
 import MoveIcon from './analysis/MoveIcon';
+import BoardArrows from './ui/BoardArrows';
 import GameIcon from './ui/GameIcon';
 import PromotionPicker from './PromotionPicker';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type Outcome, type SideSkins, useOneShot } from './ui/board-fx';
@@ -37,7 +38,8 @@ type Props = {
   /** Chỉ được gọi với nước hợp lệ; next là danh sách nước đi sau đó. */
   onMove: (next: string[], from: string, to: string, promotion?: Promotion) => void;
   /** Mũi tên gợi ý, dùng khi phân tích hoặc giải puzzle. */
-  arrows?: BoardArrow[];
+  arrows?: readonly BoardArrow[];
+  activeArrow?: string;
   /** Dấu đánh giá trên ô đích của nước vừa đi. */
   lastMoveKind?: MoveKind;
   showCheckmate?: boolean;
@@ -58,7 +60,7 @@ function squarePosition(square: string, orientation: Props['orientation']): CSSP
 }
 
 export default function GameBoard({
-  moves, fen, orientation, enabled, onMove, arrows, lastMoveKind, showCheckmate, celebrateLastMove, animateOrientation,
+  moves, fen, orientation, enabled, onMove, arrows, activeArrow, lastMoveKind, showCheckmate, celebrateLastMove, animateOrientation,
   sideSkins, result,
 }: Props) {
   const { t } = useLocale();
@@ -154,7 +156,13 @@ export default function GameBoard({
     judgement: lastMove && lastMoveKind && !markMate ? { square: lastMove.to, kind: lastMoveKind } : null,
     result: outcome && resultSquare ? { square: resultSquare, outcome } : null,
   });
-  const flashyArrows = arrows?.filter((arrow) => arrow.kind && arrow.kind !== 'good') ?? [];
+  const flashyArrows = new Map<string, BoardArrow>();
+  for (const arrow of arrows ?? []) {
+    if (!arrow.kind || arrow.kind === 'good') continue;
+    if (!flashyArrows.has(arrow.endSquare) || (activeArrow && arrow.id === activeArrow)) {
+      flashyArrows.set(arrow.endSquare, arrow);
+    }
+  }
 
   return (
     <div className="board" role="group" aria-label={t('chessboard')}>
@@ -175,7 +183,6 @@ export default function GameBoard({
             squareStyles,
             lightSquareStyle: LIGHT_SQUARE,
             darkSquareStyle: DARK_SQUARE,
-            arrows: arrows ?? [],
             onSquareClick,
             squareRenderer: ({ square, children }) => {
               const piece = chess.get(square as Parameters<typeof chess.get>[0]);
@@ -224,11 +231,13 @@ export default function GameBoard({
             },
           }}
         />
-        {flashyArrows.map((arrow) => (
+        {arrows && <BoardArrows arrows={arrows} orientation={side} activeArrow={activeArrow} />}
+        {[...flashyArrows.values()].map((arrow) => (
           <span
             key={`${arrow.startSquare}-${arrow.endSquare}-${arrow.kind}`}
             className="wcc-guide-flair"
             data-kind={arrow.kind}
+            data-dimmed={!!activeArrow && activeArrow !== arrow.id || undefined}
             style={{ ...squarePosition(arrow.endSquare, side), color: arrow.color }}
             aria-hidden
           ><i /><i /><i /></span>

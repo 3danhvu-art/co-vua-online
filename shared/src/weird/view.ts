@@ -9,3 +9,26 @@ export function weirdView(state: WeirdState, side: Color): WeirdState {
   );
   return { ...state, board, weather: state.weather ? { ...state.weather, rng: 0 } : null };
 }
+
+type HintWeather = Omit<NonNullable<WeirdState['weather']>, 'rng' | 'pending'>;
+export type WeirdHintSnapshot = Omit<WeirdState, 'seen' | 'weather'> & { weather: HintWeather | null };
+
+/** Dữ liệu chuyển cho worker gợi ý trong ván. */
+export function weirdHintSnapshot(state: WeirdState): WeirdHintSnapshot {
+  const { seen: _seen, weather, ...visible } = weirdView(state, state.turn);
+  if (!weather) return { ...visible, weather: null };
+
+  const { rng: _rng, pending: _pending, next, ...publicWeather } = weather;
+  return {
+    ...visible,
+    weather: { ...publicWeather, next: next !== null && next - weather.ply <= 8 ? next : null },
+  };
+}
+
+export function stateFromHintSnapshot(snapshot: WeirdHintSnapshot): WeirdState {
+  return {
+    ...snapshot,
+    seen: [],
+    weather: snapshot.weather ? { ...snapshot.weather, rng: 0, pending: null } : null,
+  };
+}

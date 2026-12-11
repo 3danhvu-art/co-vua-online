@@ -62,9 +62,11 @@ export default function App({ client = supabase, online = useOnline }: Props) {
 
   useEffect(() => {
     if (!client || !userId) return;
-    void syncLearningProgressOnLogin(userId, { client }).catch(() => {
+    const sync = new AbortController();
+    void syncLearningProgressOnLogin(userId, { client, signal: sync.signal }).catch(() => {
       // Chưa áp dụng migration hoặc ngoại tuyến: vẫn giữ tiến độ ở localStorage.
     });
+    return () => sync.abort();
   }, [client, userId]);
   const [busy, setBusy] = useState(false);
   const authPendingRef = useRef(false);

@@ -14,7 +14,6 @@ import {
   createSupabaseSyncClient,
   loadProgressUpdatedAt,
   onProgressMerged,
-  touchProgressUpdatedAt,
 } from '../lib/supabaseProgress';
 import { loadPuzzleProgress } from '../puzzles/storage';
 import ClassicMatch from '../ui/ClassicMatch';
@@ -74,7 +73,7 @@ export default function CoursePage({
       solvedPuzzleIds: p.solvedIds,
       failedPuzzleIds: p.failedIds,
       completedLessonIds: progress.completedIds,
-      updatedAt: loadProgressUpdatedAt(localStorage) ?? new Date().toISOString(),
+      updatedAt: loadProgressUpdatedAt(localStorage) ?? new Date(0).toISOString(),
     };
     debouncedSync.schedule(userId, snap, setSyncStatus);
   }, [syncRev, userId, debouncedSync]);
@@ -101,7 +100,6 @@ export default function CoursePage({
         ? prev
         : { completedIds: [...prev.completedIds, lessonId] },
     );
-    touchProgressUpdatedAt(localStorage);
     setSyncRev((r) => r + 1);
   }
 

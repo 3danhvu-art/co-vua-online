@@ -1,12 +1,12 @@
 import type { Color, Promotion, Status } from '../rules';
 import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
-import { weirdView } from './view';
+import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from './view';
 import { initWeather } from './weather';
 import { envOf } from './weather/env';
 import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
-import { ABILITY_KINDS, applyMove, attacks, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { ABILITY_KINDS, applyMove, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -29,15 +29,14 @@ export type MoveInput = { from: string; to: string; promotion?: Promotion; via?:
 export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
 /** Khoá thế cờ theo luật thật (cả ability đã dùng / đã lộ, bộ đếm, nước thêm); ô qua đường chỉ tính khi có tốt ăn được. */
-function positionKey(state: Omit<WeirdState, 'seen'>): string {
+function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather } = state;
   const cells = board.map((p) =>
     p
       ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}`
       : '.',
   );
-  const epLive =
-    ep !== null && board.some((p, i) => p?.color === turn && p.type === 'p' && attacks(board, i, envOf(state)).includes(ep));
+  const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
   const wx = weather
     ? [weather.kind, weather.tiles.map((t) => `${t.skill}:${t.squares.join('.')}:${t.left}`).join(';'), weather.lost ? `${weather.lost.color}${weather.lost.reason}` : '-'].join('|')
     : '-';
@@ -45,8 +44,13 @@ function positionKey(state: Omit<WeirdState, 'seen'>): string {
 }
 
 export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
-  return { ...state, seen: [...seen, positionKey(state)] };
+  const next = { ...state, seen };
+  next.seen = [...seen, positionKey(next)];
+  return next;
 }
+
+/** Khởi đầu tìm kiếm với thông tin bên đang đi được phép biết. */
+export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
 export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number } = {}): WeirdState {
   const abilities = (id: string) => {
@@ -156,12 +160,13 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
         ? move.to > move.from ? 'O-O' : 'O-O-O'
         : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
   let mark: string;
-  if (after.extra !== null) {
+  if (crowned) mark = '+';
+  else if (after.extra !== null) {
     // Còn nước thêm của Xe: lượt chưa đổi, xét Vua đối thủ.
     mark = inCheck(after.board, other(after.turn), envOf(after)) ? '+' : '';
   } else {
     const status = weirdStatus(after);
-    mark = status.over && status.reason === 'checkmate' && !crowned ? '#' : weirdInCheck(after) ? '+' : '';
+    mark = status.over && status.reason === 'checkmate' ? '#' : weirdInCheck(after) ? '+' : '';
   }
   // Nước bị chặn bằng ability vẫn kích hoạt (đã lộ) nên vẫn ghi tên.
   const tag = TAG[move.kind];
@@ -173,6 +178,27 @@ export const weirdCanPass = (state: WeirdState): boolean =>
   !weirdStatus(state).over && legalMoves(state).some((m) => m.kind === 'pass');
 
 export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
+
+/** Áp dụng một hành động đã lấy từ danh sách nước hợp lệ. */
+export function advanceWeird(state: WeirdState, move: WeirdMove, projectWeather = false) {
+  const applied = applyMove(state, move);
+  // Nước thêm của Xe chưa đổi lượt, nên chưa chạy nhịp thời tiết.
+  const ticked = applied.state.extra === null && applied.state.weather
+    ? advanceWeather(applied.state, projectWeather)
+    : { state: applied.state, events: [] };
+  const events = [...applied.events, ...ticked.events];
+  const next = withSeen(ticked.state, state.seen);
+  const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0
+    ? crown(next)
+    : null;
+  if (!crowned) return { state: next, events, crowned: false };
+
+  // Struggle Round cũng là một nước.
+  const after = crowned.state.weather
+    ? advanceWeather(crowned.state, projectWeather)
+    : { state: crowned.state, events: [] };
+  return { state: withSeen(after.state, next.seen), events: [...events, ...crowned.events, ...after.events], crowned: true };
+}
 
 /**
  * Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp.
@@ -189,19 +215,8 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
     (m) => m.from === chosen.from && m.to === chosen.to && m.kind === chosen.kind && m.promotion === chosen.promotion,
   );
   if (!move) return 'forbidden';
-  const applied = applyMove(state, move);
-  // Lượt vừa đổi bên: chạy nhịp thời tiết (nước thêm của Xe chưa phải nước).
-  const ticked = applied.state.extra === null && applied.state.weather ? advanceWeather(applied.state) : { state: applied.state, events: [] };
-  const events = [...applied.events, ...ticked.events];
-  const next = withSeen(ticked.state, state.seen);
-  // Bên đến lượt bị chiếu hết theo luật thật: xét Struggle Round trước khi xử thua (nước thêm luôn có pass).
-  const crowned =
-    next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 ? crown(next) : null;
-  const text = notation(state, move, events, next, crowned !== null);
-  if (!crowned) return { state: next, events, notation: text };
-  // Struggle Round cũng là một nước.
-  const after = crowned.state.weather ? advanceWeather(crowned.state) : { state: crowned.state, events: [] };
-  return { state: withSeen(after.state, next.seen), events: [...events, ...crowned.events, ...after.events], notation: text };
+  const next = advanceWeird(state, move);
+  return { state: next.state, events: next.events, notation: notation(state, move, next.events, next.state, next.crowned) };
 }
 
 /** Dựng lại ván từ bộ trang bị và danh sách nước đi; ném lỗi nếu có nước sai. */

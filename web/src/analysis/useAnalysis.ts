@@ -1,7 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { replay } from 'shared';
-import { type Engine, loadStockfish } from '../bot/engine';
+import { type Color, replay } from 'shared';
+import { type Analysis, type Engine, loadStockfish } from '../bot/engine';
 import { dialogueLine } from './dialogue';
 import { classify } from './classify';
 import { explain } from './explain';
@@ -16,6 +16,7 @@ export type Reviewed = {
   kind: MoveKind;
   /** Phần xác suất thắng bị mất (0-100). */
   drop: number;
+  beforeWin?: number;
   main: string;
   dialogue: string;
   better: string | null;
@@ -44,6 +45,14 @@ const EMPTY: Book = new Map();
  */
 const evalCache = new Map<string, Eval>();
 
+function evaluatedPosition(result: Analysis, turn: Color): Eval {
+  const { score, best, lines, depth, wdl } = result;
+  return {
+    score: toWhite(score, turn), best, lines, depth,
+    wdl: wdl && turn === 'b' ? [wdl[2], wdl[1], wdl[0]] : wdl,
+  };
+}
+
 /** Chỉ dùng trong test: xoá bộ nhớ đánh giá dùng chung. */
 export function clearAnalysisCache() {
   evalCache.clear();
@@ -66,6 +75,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
     facts: ReturnType<typeof moveFacts>;
     openingName: string | null;
   } | null>());
+  const [liveEval, setLiveEval] = useState<{ id: string; value: Eval } | null>(null);
   const [version, setVersion] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -97,7 +107,9 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
 
   useEffect(() => {
     if (!enabled) return;
-    let current = true;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLiveEval(null);
     async function run() {
       const chess = replay(moves, fen);
       const verbose = chess.history({ verbose: true });
@@ -105,30 +117,39 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
       const lengths = Array.from({ length: moves.length + 1 - start }, (_, i) => start + i);
       if (order === 'latest') lengths.reverse();
       for (const length of lengths) {
-        if (!current) break;
+        if (signal.aborted) return;
         const prefix = moves.slice(0, length);
         const id = scope + prefix.join(' ');
         if (evalCache.has(id)) continue;
         let result = finalEval(prefix, fen);
         if (!result) {
           engine.current ??= createEngine();
-          const found = await engine.current.analyse(verbose.slice(0, length).map((m) => m.lan), depth, lines, fen);
-          result = { best: found.best, lines: found.lines, score: toWhite(found.score, verbose[length]?.color ?? chess.turn()) };
+          const turn = verbose[length]?.color ?? chess.turn();
+          const onProgress = latestOnly && length === moves.length
+            ? (partial: Analysis) => {
+                if (!signal.aborted) setLiveEval({ id, value: evaluatedPosition(partial, turn) });
+              }
+            : undefined;
+          const found = await engine.current.analyse(
+            verbose.slice(0, length).map((m) => m.lan), depth, lines, fen, { signal, onProgress },
+          );
+          result = evaluatedPosition(found, turn);
         }
-        evalCache.set(id, result);
-        if (current) setVersion((value) => value + 1);
+        if (signal.aborted) return;
+        if (!evalCache.has(id)) evalCache.set(id, result);
+        setVersion((value) => value + 1);
       }
     }
-    const start = () => { void run().catch(() => current && setFailed(true)); };
+    const start = () => { void run().catch(() => !signal.aborted && setFailed(true)); };
     const timer = delayMs ? window.setTimeout(start, delayMs) : undefined;
     if (!delayMs) start();
     return () => {
-      current = false;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [key, scope, enabled, attempt, order, latestOnly, delayMs]);
 
-  const { evals, reviewed, opening } = useMemo(() => {
+  const { finalEvals, reviewed, opening } = useMemo(() => {
     const verbose = replay(moves, fen).history({ verbose: true });
     const evals = Array.from({ length: moves.length + 1 }, (_, i) => evalCache.get(scope + moves.slice(0, i).join(' ')));
     const { plies, opening } = bookInfo(book ?? EMPTY, moves, fen);
@@ -166,6 +187,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
       return {
         kind,
         drop: facts.drop,
+        beforeWin: facts.beforeWin,
         main: text.main,
         dialogue: dialogueLine(locale, { kind, opening: openingName, check: facts.check, quietStreak, variation: dialogueSeed + i }),
         better: text.better,
@@ -173,15 +195,20 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
         betterLine: facts.better?.line ?? [],
       };
     });
-    return { evals, reviewed, opening };
+    return { finalEvals: evals, reviewed, opening };
   }, [key, scope, version, book, t, locale, dialogueSeed]);
+
+  // Show provisional lines on the active board only. Move grades and shared caches use final evals.
+  const evals = enabled && latestOnly && liveEval?.id === scope + key && !finalEvals[moves.length]
+    ? [...finalEvals.slice(0, -1), liveEval.value]
+    : finalEvals;
 
   return {
     evals,
     reviewed,
     opening: opening as Opening | null,
     book,
-    progress: { done: evals.filter(Boolean).length, total: moves.length + 1 },
+    progress: { done: finalEvals.filter(Boolean).length, total: moves.length + 1 },
     failed,
     retry() {
       engine.current?.close();

@@ -14,4 +14,19 @@ describe('ENDGAME_DRILLS dataset integrity', () => {
       expect(getStatus([], drill.fen).over, `${drill.id} không được kết thúc sẵn`).toBe(false);
     }
   });
+
+  it('xây cầu sau khi Vua Đen tránh và bắt Xe khi Đen chắn đường chiếu', () => {
+    const lucena = ENDGAME_DRILLS.find((drill) => drill.id === 'drill-lucena')!;
+    expect(replay(['Rd1+', 'Ke7', 'Rd4'], lucena.fen).get('d4')).toMatchObject({ type: 'r', color: 'w' });
+    expect(replay(['Rd1+', 'Rd2', 'Rxd2+'], lucena.fen).get('d2')).toMatchObject({ type: 'r', color: 'w' });
+  });
+
+  it('giữ Xe để chiếu sau 2.e6 và tránh nước Ra1 làm mất Xe', () => {
+    const philidor = ENDGAME_DRILLS.find((drill) => drill.id === 'drill-philidor')!;
+    expect(replay(['Ra6', 'e6', 'Ra5+'], philidor.fen).isCheck()).toBe(true);
+    expect(replay(['Ra6', 'e6', 'Ra1', 'Rxa1'], philidor.fen).get('a1')).toMatchObject({
+      type: 'r',
+      color: 'w',
+    });
+  });
 });

@@ -1,48 +1,64 @@
 import type { MessageKey } from '../i18n/messages/vi';
-import { getStatus, replay } from 'shared';
-import type { Engine } from '../bot/engine';
+import { replay } from 'shared';
 import type { Puzzle } from './data';
 
 export type MoveVerdict =
   | { ok: true; solved: boolean; replyUci?: string; alternative?: boolean }
   | { ok: false; reason: MessageKey };
 
-/**
- * Kiểm tra nước đi của người chơi tại bước `step` (0, 2, 4...) trong Puzzle.
- * Nếu nước đi khác đáp án nhưng vẫn chiếu hết ngay (hoặc dẫn tới chiếu hết qua Stockfish),
- * hệ thống vẫn công nhận là lời giải thay thế hợp lệ.
- */
-export async function checkPuzzleMove(
+export function getPuzzleSolution(puzzle: Puzzle, moves: readonly string[]): readonly string[] | undefined {
+  if (!puzzle.alternativeSolutions) return puzzle.solution;
+  const played = replay(moves, puzzle.fen).history({ verbose: true });
+  return [puzzle.solution, ...puzzle.alternativeSolutions].find((line) =>
+    played.every((move, index) => move.lan === line[index]),
+  );
+}
+
+const MATE_PLIES = {
+  mateIn1: 1,
+  mateIn2: 3,
+  mateIn3: 5,
+} as const;
+
+function forcesMate(
+  board: ReturnType<typeof replay>,
+  attacker: 'w' | 'b',
+  pliesLeft: number,
+): boolean {
+  const attacking = board.turn() === attacker;
+  if (!attacking && board.isCheckmate()) return true;
+  if (pliesLeft < 1) return false;
+  const moves = board.moves({ verbose: true });
+  if (pliesLeft === 1) return attacking && moves.some((move) => move.san.endsWith('#'));
+  if (!moves.length) return false;
+  const leadsToMate = (move: (typeof moves)[number]) => {
+    board.move(move);
+    const mates = forcesMate(board, attacker, pliesLeft - 1);
+    board.undo();
+    return mates;
+  };
+  // Every legal reply must allow mate within the remaining move budget.
+  return attacking ? moves.some(leadsToMate) : moves.every(leadsToMate);
+}
+
+export function checkPuzzleMove(
   puzzle: Puzzle,
   movesAfter: readonly string[],
   playedUci: string,
   step: number,
-  engine?: Engine | null,
-): Promise<MoveVerdict> {
-  const expected = puzzle.solution[step];
-  if (playedUci === expected) {
-    const replyUci = puzzle.solution[step + 1];
+): MoveVerdict {
+  const solution = getPuzzleSolution(puzzle, movesAfter);
+  if (playedUci === solution?.[step]) {
+    const replyUci = solution[step + 1];
     return { ok: true, solved: !replyUci, replyUci };
   }
 
-  // Trường hợp nước đi khác đáp án nhưng chiếu hết ngay lập tức
-  const status = getStatus(movesAfter, puzzle.fen);
-  if (status.over && status.reason === 'checkmate') {
+  const board = replay(movesAfter, puzzle.fen);
+  const attacker = board.turn() === 'w' ? 'b' : 'w';
+  const mateTheme = puzzle.themes.find((theme): theme is keyof typeof MATE_PLIES => theme in MATE_PLIES);
+  const pliesLeft = mateTheme ? MATE_PLIES[mateTheme] - step - 1 : 0;
+  if (forcesMate(board, attacker, pliesLeft)) {
     return { ok: true, solved: true, alternative: true };
-  }
-
-  // Kiểm tra bằng Stockfish cho bài chiếu hết 2 nước (tại nước 1):
-  // sau nước của người chơi là lượt đối thủ, nên mate === -1 nghĩa là đối thủ bị chiếu hết ở nước kế tiếp (tổng 2 nước).
-  if (engine && step === 0 && puzzle.themes.includes('mateIn2')) {
-    try {
-      const uciHistory = replay(movesAfter, puzzle.fen).history({ verbose: true }).map((m) => m.lan);
-      const analysis = await engine.analyse(uciHistory, 10, 1, puzzle.fen);
-      if ('mate' in analysis.score && analysis.score.mate === -1) {
-        return { ok: true, solved: true, alternative: true };
-      }
-    } catch {
-      // Nếu engine chưa sẵn sàng thì rơi về báo sai tiêu chuẩn
-    }
   }
 
   return { ok: false, reason: "solver.thatMoveMissesTheSolution" };

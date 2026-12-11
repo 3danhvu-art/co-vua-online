@@ -7,7 +7,7 @@ import { SKILLS_OF } from './types';
 type State = Omit<WeirdState, 'seen'>;
 
 /** Nhịp thời tiết giữa hai nước (gọi khi lượt vừa đổi bên và có thời tiết). */
-export function advanceWeather(state: State): { state: State; events: WeirdEvent[] } {
+export function advanceWeather(state: State, project = false): { state: State; events: WeirdEvent[] } {
   const side = state.turn;
   const mover = other(side);
   const tick: Tick = { board: [...state.board], weather: { ...state.weather!, ply: state.weather!.ply + 1 }, events: [], died: false };
@@ -34,11 +34,11 @@ export function advanceWeather(state: State): { state: State; events: WeirdEvent
   };
   // 4. Phát động.
   const w = tick.weather;
-  if (w.pending && w.pending.at === w.ply) {
+  if (!project && w.pending && w.pending.at === w.ply) {
     const skill = w.pending.skill;
     tick.weather = { ...w, pending: null };
     fireSkill(tick, skill);
-  } else if (w.next === w.ply) {
+  } else if (!project && w.next === w.ply) {
     tick.events.push({ type: 'wave', phase: 'start', kind: w.kind });
     const [pick, rng] = nextInt(w.rng, 0, 1);
     const [delay, rng2] = nextInt(rng, 1, 4);
@@ -49,7 +49,7 @@ export function advanceWeather(state: State): { state: State; events: WeirdEvent
   if (tick.weather.lost) return done();
   // 5. Kết thúc đợt.
   const v = tick.weather;
-  if (v.next === null && v.pending === null && v.tiles.length === 0) {
+  if (!project && v.next === null && v.pending === null && v.tiles.length === 0) {
     const [gap, rng] = nextInt(v.rng, 14, 21);
     tick.weather = { ...v, rng, next: v.ply + gap };
     tick.events.push({ type: 'wave', phase: 'end', kind: v.kind });

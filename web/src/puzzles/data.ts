@@ -54,6 +54,7 @@ export type Puzzle = {
   fen: string;
   /** Chuỗi nước đi UCI xen kẽ: [Người chơi 1, Máy đáp 1, Người chơi 2, ...] */
   solution: readonly string[];
+  alternativeSolutions?: readonly (readonly string[])[];
   rating: number;
   themes: readonly PuzzleTheme[];
   hint: MessageKey;
@@ -105,7 +106,7 @@ export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'pz-11',
     title: "puzzle.pz-11.title",
-    fen: '4k3/8/8/3p4/8/2N1B3/8/4K3 b - - 0 1',
+    fen: '4k3/8/8/3pp3/8/2N1B3/8/4K3 b - - 0 1',
     solution: ['d5d4', 'c3e4', 'd4e3'],
     rating: 650,
     themes: ['fork'],
@@ -207,7 +208,7 @@ export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'pz-08',
     title: "puzzle.pz-08.title",
-    fen: '3r2k1/4Qppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',
+    fen: '3r2k1/4Qppp/8/b7/8/8/5PPP/4R1K1 w - - 0 1',
     solution: ['e7e8', 'd8e8', 'e1e8'],
     rating: 1200,
     themes: ['mateIn2', 'backRank', 'sacrifice'],
@@ -217,7 +218,7 @@ export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'pz-16',
     title: "puzzle.pz-16.title",
-    fen: '7k/4N1pp/8/7Q/8/3R4/8/6K1 w - - 0 1',
+    fen: '5r1k/4N1pp/8/7Q/8/3R4/8/6K1 w - - 0 1',
     solution: ['h5h7', 'h8h7', 'd3h3'],
     rating: 1350,
     themes: ['mateIn2', 'sacrifice'],
@@ -251,8 +252,17 @@ export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'pz-19',
     title: "puzzle.pz-19.title",
-    fen: '8/8/8/8/1k6/8/1P1K4/8 w - - 0 1',
-    solution: ['d2c2', 'b4c4', 'b2b3'],
+    fen: '8/4k3/8/8/4K3/4P3/8/8 w - - 0 1',
+    solution: ['e4e5', 'e7d7', 'e5f6'],
+    alternativeSolutions: [
+      ['e4e5', 'e7d7', 'e5d5'],
+      ['e4e5', 'e7d7', 'e5f5'],
+      ['e4e5', 'e7d7', 'e5f4'],
+      ['e4d5', 'e7d7', 'e3e4'],
+      ['e4d5', 'e7d7', 'd5e5'],
+      ['e4f5', 'e7f7', 'e3e4'],
+      ['e4f5', 'e7f7', 'f5e5'],
+    ],
     rating: 1150,
     themes: ['endgame'],
     hint: "puzzle.pz-19.hint",
@@ -291,7 +301,7 @@ export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'pz-23',
     title: "puzzle.pz-23.title",
-    fen: '3r2k1/pp2qpp1/7p/8/1b6/8/P1P2PPP/1R1R2K1 w - - 0 1',
+    fen: '3r2k1/pp2qpp1/5n1p/8/1b6/6QP/P1P2PP1/1R1R2K1 w - - 0 1',
     solution: ['d1d8', 'e7d8', 'b1b4'],
     rating: 1500,
     themes: ['overload'],
@@ -304,7 +314,7 @@ export const PUZZLES: readonly Puzzle[] = [
     fen: '3r2k1/5ppp/8/8/3b4/8/5PPP/3Q2K1 b - - 0 1',
     solution: ['d4f2', 'g1f2', 'd8d1'],
     rating: 1600,
-    themes: ['discovered', 'doubleAttack'],
+    themes: ['doubleAttack'],
     hint: "puzzle.pz-24.hint",
     explanation: "puzzle.pz-24.explanation",
   },
@@ -321,10 +331,10 @@ export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'pz-26',
     title: "puzzle.pz-26.title",
-    fen: '4k3/8/8/8/8/8/R7/1R4K1 w - - 0 1',
-    solution: ['b1b7', 'e8d8', 'a2a8'],
+    fen: '5rk1/4qpp1/6P1/8/8/8/5PP1/3Q2KR w - - 0 1',
+    solution: ['h1h8', 'g8h8', 'd1h5', 'h8g8', 'h5h7'],
     rating: 1850,
-    themes: ['mateIn2', 'endgame'],
+    themes: ['mateIn3', 'sacrifice'],
     hint: "puzzle.pz-26.hint",
     explanation: "puzzle.pz-26.explanation",
   },

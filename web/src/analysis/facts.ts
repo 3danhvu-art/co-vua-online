@@ -1,7 +1,9 @@
 import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js';
 import type { Score } from '../bot/engine';
+import { type EvalModeAdapter, STANDARD_CHESS_ADAPTER } from './adapter';
 import { type Eval, toWhite, winChance } from './judge';
 import { VALUE, balance, playLine, seeLoss, uciToSan } from './material';
+import { reconcileMoveDrop } from './reconcileEval';
 
 export type CheckKind = 'direct' | 'discovered' | 'double' | 'mate';
 
@@ -14,6 +16,8 @@ export type Facts = {
   beforeWin: number;
   afterWin: number;
   secondGap: number | null;
+  legalMoves: number;
+  trivialRecapture: boolean;
   book: boolean;
   sacrifice: PieceSymbol | null;
   mate: boolean;
@@ -33,9 +37,6 @@ export type Facts = {
     reason: { mate: number } | { gain: PieceSymbol } | null;
   } | null;
 };
-
-/** Xác suất thắng (0-100) của phía `mover`, từ điểm theo phía trắng. */
-const winFor = (score: Score, mover: Color): number => winChance(toWhite(score, mover));
 
 const TYPES: PieceSymbol[] = ['q', 'r', 'b', 'n', 'p'];
 const board = (fen: string) => fen.split(' ')[0];
@@ -59,6 +60,7 @@ const netLoss = (captured: readonly Captured[], side: Color): PieceSymbol | null
  */
 export function moveFacts(
   fenBefore: string, lan: string, before: Eval, after: Eval, book: boolean, fenPrev?: string,
+  adapter: EvalModeAdapter = STANDARD_CHESS_ADAPTER,
 ): Facts {
   const chessBefore = new Chess(fenBefore);
   const mover = chessBefore.turn();
@@ -72,40 +74,18 @@ export function moveFacts(
   const fenAfter = chessAfter.fen();
   const beforeBoard = new Chess(fenBefore);
 
-  const isBest = lan === before.best;
-  const beforeWin = winFor(before.score, mover);
-  const afterWin = winFor(after.score, mover);
-  const drop = isBest ? 0 : Math.max(0, beforeWin - afterWin);
+  const beforeMover = toWhite(before.score, mover);
+  const afterMover = toWhite(after.score, mover);
+  const beforeWin = winChance(beforeMover);
+  const afterWin = winChance(afterMover);
+  const { isBest, drop } = reconcileMoveDrop(lan, before.best, before.lines, beforeMover, afterMover);
   const secondGap =
     before.lines.length >= 2
       ? winChance(before.lines[0].score) - winChance(before.lines[1].score)
       : null;
 
-  // Hy sinh
-  let sacrifice: PieceSymbol | null = null;
-  if (!move.promotion && !(move.captured && VALUE[move.captured] > VALUE[move.piece])) {
-    for (const row of chessAfter.board()) {
-      for (const cell of row) {
-        if (!cell || cell.color !== mover || cell.type === 'k' || VALUE[cell.type] < 3) continue;
-        let was: Square = cell.square;
-        let loss = seeLoss(chessAfter, cell.square);
-        if (cell.square === move.to) {
-          was = move.from;
-          loss -= move.captured ? VALUE[move.captured] : 0;
-        } else if (cell.type === 'r' && (move.isKingsideCastle() || move.isQueensideCastle())) {
-          const rank = move.from[1];
-          if (cell.square === (move.isKingsideCastle() ? `f${rank}` : `d${rank}`)) {
-            was = (move.isKingsideCastle() ? `h${rank}` : `a${rank}`) as Square;
-          }
-        }
-        // attackers() bỏ qua ghim và chiếu: đối thủ phải ăn được thật.
-        const takeable = () => chessAfter.moves({ verbose: true }).some((m) => m.to === cell.square && m.captured);
-        if (loss >= 2 && seeLoss(beforeBoard, was) < 2 && takeable()) {
-          if (sacrifice === null || VALUE[cell.type] > VALUE[sacrifice]) sacrifice = cell.type;
-        }
-      }
-    }
-  }
+  const legalMoves = adapter.countLegalMoves(beforeBoard);
+  const sacrifice = adapter.detectSacrifice(beforeBoard, chessAfter, move);
 
   // Chiếu hết
   const mate = chessAfter.isCheckmate();
@@ -118,8 +98,6 @@ export function moveFacts(
     if (checkers.length > 1) check = 'double';
     else check = checkers[0] === move.to || checkers[0] === rookAfterCastle ? 'direct' : 'discovered';
   }
-  const beforeMover = toWhite(before.score, mover);
-  const afterMover = toWhite(after.score, mover);
   const mateFound = !mate && 'mate' in afterMover && afterMover.mate > 0 ? afterMover.mate : null;
   const mateMissed =
     'mate' in beforeMover && beforeMover.mate > 0 && !('mate' in afterMover && afterMover.mate > 0)
@@ -132,6 +110,10 @@ export function moveFacts(
   const prevCapture = fenPrev
     ? new Chess(fenPrev).moves({ verbose: true }).find((m) => m.captured && board(m.after) === board(fenBefore)) ?? null
     : null;
+  const trivialRecapture = Boolean(
+    prevCapture?.captured && move.captured && !move.promotion && move.to === prevCapture.to &&
+    VALUE[move.captured] - seeLoss(chessAfter, move.to) >= VALUE[prevCapture.captured],
+  );
   const baseBoard = prevCapture ? new Chess(fenPrev) : beforeBoard;
   const b0 = balance(baseBoard, mover);
   const afterLine = after.lines[0]?.moves ?? [];
@@ -195,7 +177,7 @@ export function moveFacts(
 
   return {
     mover, lan, san: move.san, isBest, drop, beforeWin, afterWin,
-    secondGap, book, sacrifice, mate, check, mateFound, mateMissed, mateAllowed,
+    secondGap, legalMoves, trivialRecapture, book, sacrifice, mate, check, mateFound, mateMissed, mateAllowed,
     lost, gained, missedGain, evenTrade, better,
   };
 }

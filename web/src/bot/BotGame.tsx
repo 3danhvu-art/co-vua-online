@@ -1,6 +1,6 @@
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, getStatus, playMove, replay } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
@@ -261,7 +261,10 @@ function Playing({
         ? 'b'
         : null
     : null;
-  const timeoutOutcome = timedOutSide ? resolveTimeout(replay(moves, fen), timedOutSide) : null;
+  const timeoutOutcome = useMemo(
+    () => !status.over && timedOutSide ? resolveTimeout(replay(moves, fen), timedOutSide) : null,
+    [status.over, timedOutSide, moves, fen],
+  );
   const isOver = status.over || timeoutOutcome !== null;
   const activeTurn: Color | null = status.over ? null : status.turn;
   const [evalPreference, setShowEval] = useState(() => !guest && loadShowEval(localStorage));
@@ -406,7 +409,7 @@ function Playing({
 
   if (!guest && reviewing) {
     return (
-      <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
+      <Review moves={moves} fen={fen} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
     );
   }
 
@@ -444,7 +447,7 @@ function Playing({
       : null;
   const coachReport =
     !fen && coachMode !== 'off' && isOver && moves.length > 0
-      ? buildCoachReport(moves, analysis.reviewed, you, t)
+      ? buildCoachReport(moves, analysis.reviewed, you, t, { fen, evals: analysis.evals })
       : null;
   const hintText =
     coachMode !== 'off' && hintLevel > 0 && bestForPlayer
@@ -620,7 +623,7 @@ function Playing({
               />
             </div>
           )}
-          {!guest && isOver && !fen && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
+          {!guest && isOver && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
           <p className="credit">
             {t('chessEngine')} <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a>,{' '}
             <a href={`${import.meta.env.BASE_URL}stockfish/Copying.txt`} target="_blank" rel="noreferrer">GPLv3</a>

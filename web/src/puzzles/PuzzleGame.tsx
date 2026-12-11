@@ -5,7 +5,6 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playMove, type Promotion, replay } from 'shared';
 import { classifyChessMoveSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
-import { type Engine, loadStockfish } from '../bot/engine';
 import { loadCourseProgress } from '../courses/storage';
 import GameBoard from '../GameBoard';
 import { createDebouncedSync, type LearningProgressSnapshot, type SyncClient } from '../lib/progressSync';
@@ -27,7 +26,7 @@ import {
   THEME_LABEL,
   TIER_LABEL,
 } from './data';
-import { checkPuzzleMove, updatePuzzleRating } from './solver';
+import { checkPuzzleMove, getPuzzleSolution, updatePuzzleRating } from './solver';
 import { loadPuzzleProgress, type PuzzleProgress, savePuzzleProgress } from './storage';
 import './puzzles.css';
 
@@ -37,7 +36,6 @@ const PUZZLE_MODES = ['practice', 'streak', 'review'] as const;
 type PuzzleMode = (typeof PUZZLE_MODES)[number];
 
 type Props = {
-  createEngine?: () => Engine;
   puzzles?: readonly Puzzle[];
   userId?: string | null;
   client?: SupabaseClient | null;
@@ -46,7 +44,6 @@ type Props = {
 };
 
 export default function PuzzleGame({
-  createEngine = loadStockfish,
   puzzles = PUZZLES,
   userId = null,
   client = supabase,
@@ -54,7 +51,6 @@ export default function PuzzleGame({
   syncDelayMs = 1500,
 }: Props) {
   const { t } = useLocale();
-  const engine = useRef<Engine | null>(null);
   const replyTimer = useRef<number | null>(null);
   const moveToken = useRef(0);
   const tabsId = useId();
@@ -165,8 +161,6 @@ export default function PuzzleGame({
   useEffect(
     () => () => {
       if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
-      engine.current?.close();
-      engine.current = null;
     },
     [],
   );
@@ -213,40 +207,13 @@ export default function PuzzleGame({
   const sideToMove = replay([], puzzle.fen).turn();
   const orientation = sideToMove === 'w' ? 'white' : 'black';
 
-  async function handleMove(nextMoves: string[], from: string, to: string, promotion?: Promotion) {
+  function handleMove(nextMoves: string[], from: string, to: string, promotion?: Promotion) {
     if (state !== 'playing' || replying || streakOver) return;
     const token = ++moveToken.current;
     const playedUci = `${from}${to}${promotion ?? ''}`;
     patchBoard((prev) => ({ ...prev, moves: nextMoves }));
 
-    // Khởi tạo Stockfish lười: chỉ tạo khi người chơi đi khác đáp án ở nước 1 của bài mateIn2
-    const needsEngine =
-      step === 0 &&
-      playedUci !== puzzle.solution[step] &&
-      puzzle.themes.includes('mateIn2');
-    if (needsEngine) {
-      // Phát ngay tiếng đi quân để không bị cảm giác khựng khi Stockfish kiểm tra lời giải thay thế.
-      const instantSfx = classifyChessMoveSfx(nextMoves, { fen: puzzle.fen, pieceOnly: true });
-      if (instantSfx) playSfx(instantSfx);
-    }
-    let engineForCheck: Engine | null = null;
-    if (needsEngine) {
-      try {
-        engine.current ??= createEngine();
-        engineForCheck = engine.current;
-      } catch {
-        engineForCheck = null;
-      }
-    }
-
-    const verdict = await checkPuzzleMove(
-      puzzle,
-      nextMoves,
-      playedUci,
-      step,
-      engineForCheck,
-    );
-    if (token !== moveToken.current) return;
+    const verdict = checkPuzzleMove(puzzle, nextMoves, playedUci, step);
 
     if (!verdict.ok) {
       playSfx('illegal');
@@ -362,7 +329,7 @@ export default function PuzzleGame({
   function showSolution() {
     clearAsync();
     let cur: string[] = [];
-    for (const uci of puzzle.solution) {
+    for (const uci of getPuzzleSolution(puzzle, moves.slice(0, step)) ?? puzzle.solution) {
       const next = playMove(
         cur,
         uci.slice(0, 2),
@@ -396,7 +363,7 @@ export default function PuzzleGame({
     setIndex((i) => (i + 1) % filtered.length);
   }
 
-  const expectedUci = puzzle.solution[step];
+  const expectedUci = getPuzzleSolution(puzzle, moves)?.[step];
   const arrows =
     mode !== 'streak' && hintLevel === 2 && state === 'playing' && expectedUci
       ? [{ startSquare: expectedUci.slice(0, 2), endSquare: expectedUci.slice(2, 4), color: 'var(--ok)' }]
@@ -439,7 +406,7 @@ export default function PuzzleGame({
           moves={moves}
           orientation={orientation}
           enabled={state === 'playing' && !replying && !streakOver}
-          onMove={(next, from, to, promo) => void handleMove(next, from, to, promo)}
+          onMove={handleMove}
           arrows={arrows}
         />
       }

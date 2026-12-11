@@ -62,6 +62,9 @@ export default function AnalysisBoard({
   const [showBar, setShowBar] = useState(() => loadDisplay(BAR_KEY));
   const [importOpen, setImportOpen] = useState(false);
   const [playedMove, setPlayedMove] = useState<string | null>(null);
+  const [hoveredArrow, setHoveredArrow] = useState<string>();
+  const [focusedArrow, setFocusedArrow] = useState<string>();
+  const [pinnedArrow, setPinnedArrow] = useState<string>();
 
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<MessageKey | null>(() =>
@@ -88,6 +91,12 @@ export default function AnalysisBoard({
   const currentFen = chess.fen();
   const status = getStatus(shownMoves, baseFen);
 
+  useEffect(() => {
+    setHoveredArrow(undefined);
+    setFocusedArrow(undefined);
+    setPinnedArrow(undefined);
+  }, [currentFen, autoAnalyze]);
+
   useMoveSfx(shownMoves, { fen: baseFen, pieceOnly: true });
 
   const analysis = useAnalysis(shownMoves, autoAnalyze || showBar, {
@@ -99,6 +108,8 @@ export default function AnalysisBoard({
   const suggestions = useMemo(() => autoAnalyze && currentEval && analysis.book && !status.over
     ? suggestedMoves(currentFen, currentEval, analysis.book)
     : [], [autoAnalyze, currentFen, currentEval, analysis.book, status.over]);
+  const arrows = suggestions.flatMap(({ arrow }) => arrow ? [arrow] : []);
+  const activeArrow = [hoveredArrow, focusedArrow, pinnedArrow].find((id) => id !== undefined && arrows.some((arrow) => arrow.id === id));
 
   function handleMove(nextMoves: string[]) {
     setMoves(nextMoves);
@@ -188,7 +199,8 @@ export default function AnalysisBoard({
           orientation={orientation}
           enabled={!status.over}
           onMove={handleMove}
-          arrows={suggestions.flatMap(({ arrow }) => arrow ? [arrow] : [])}
+          arrows={arrows}
+          activeArrow={activeArrow}
           animateOrientation
           lastMoveKind={reviewed?.kind}
           celebrateLastMove={reviewed?.kind === 'brilliant' && playedMove === shownMoves.join(' ')}
@@ -267,17 +279,42 @@ export default function AnalysisBoard({
           {autoAnalyze && (
             <div className="wca-lines" aria-live="polite">
               <h3>{t('analysisBoard.optionsForTheNextTurn')}</h3>
+              {!status.over && currentEval?.depth !== undefined && (
+                <p className="wc-hint wca-depth" aria-live="off">{t('analysisBoard.searchDepth', currentEval.depth, DEPTH)}</p>
+              )}
               {!currentEval && !analysis.failed && <p className="wc-hint">{t('analysisBoard.calculatingTheThreeBestLines')}</p>}
               {status.over && <p className="wc-hint">{t('analysisBoard.thePositionIsFinished')}</p>}
               {suggestions.length > 0 && (
                 <ol className="wca-pv-list">
-                  {suggestions.map(({ lan, kind, score, san }) => (
-                    <li key={lan} className="wca-pv-item">
-                      <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
-                      <span className="wca-pv-score">{scoreLabel(score)}</span>
-                      <span className="wca-pv-moves">{san}</span>
-                    </li>
-                  ))}
+                  {suggestions.map(({ lan, kind, score, san, arrow }) => {
+                    const content = (
+                      <>
+                        <span className="wca-pv-dot" style={arrow ? { backgroundColor: arrow.color } : undefined} aria-hidden="true" />
+                        <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
+                        <span className="wca-pv-score">{scoreLabel(score)}</span>
+                        <span className="wca-pv-moves">{san}</span>
+                      </>
+                    );
+                    return (
+                      <li key={lan}>
+                        {arrow ? (
+                          <button
+                            type="button"
+                            className="wca-pv-item"
+                            data-active={activeArrow === lan || undefined}
+                            aria-pressed={pinnedArrow === lan}
+                            onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHoveredArrow(lan); }}
+                            onPointerLeave={() => setHoveredArrow(undefined)}
+                            onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setFocusedArrow(lan); }}
+                            onBlur={() => setFocusedArrow(undefined)}
+                            onClick={() => setPinnedArrow((current) => current === lan ? undefined : lan)}
+                          >
+                            {content}
+                          </button>
+                        ) : <div className="wca-pv-item">{content}</div>}
+                      </li>
+                    );
+                  })}
                 </ol>
               )}
             </div>

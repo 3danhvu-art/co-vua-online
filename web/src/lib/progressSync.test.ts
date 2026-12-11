@@ -41,6 +41,7 @@ describe('progressSync — mergeLearningProgress', () => {
     // cloud mới hơn (11:00 > 10:00) nên ưu tiên rating/streak của cloud
     expect(merged.puzzleRating).toBe(1050);
     expect(merged.puzzleStreak).toBe(2);
+    expect(merged.updatedAt).toBe(cloud.updatedAt);
   });
 
   it('chuyển đổi hai chiều giữa snapshot và Supabase row an toàn', () => {
@@ -49,5 +50,16 @@ describe('progressSync — mergeLearningProgress', () => {
     const snap = rowToSnapshot(row);
     expect(snap.puzzleRating).toBe(3500);
     expect(snap.solvedPuzzleIds).toEqual(['pz-01', 'pz-02']);
+  });
+
+  it('giữ lịch sử local và luôn gửi ID mới khi đã đủ giới hạn cloud', () => {
+    const history = Array.from({ length: 1000 }, (_, index) => `pz-old-${index}`);
+    const cloud = { ...baseLocal, solvedPuzzleIds: history };
+    const local = { ...baseLocal, solvedPuzzleIds: ['pz-new'] };
+    const merged = mergeLearningProgress(local, cloud);
+    expect(merged.solvedPuzzleIds).toHaveLength(1001);
+    const row = snapshotToRow('user-123', merged);
+    expect(row.solved_puzzle_ids).toHaveLength(1000);
+    expect(row.solved_puzzle_ids.at(-1)).toBe('pz-new');
   });
 });

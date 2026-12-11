@@ -108,9 +108,8 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
         ? t('endgameDrill.stockfishIsDefending')
         : t('endgameDrill.yourTurn0', playerSide === 'w' ? t('white') : t('black'));
 
-  const mine = (index: number) => (index % 2 === 0) === (playerSide === 'w');
-  let undoTo = moves.length - 1;
-  while (undoTo >= 0 && !mine(undoTo)) undoTo--;
+  // The user's move starts each pair, even in drills where Black moves first.
+  const undoTo = moves.length - (moves.length % 2 === 0 ? 2 : 1);
 
   return (
     <ClassicMatch

@@ -1,6 +1,5 @@
 import type { MessageKey } from '../i18n/messages/vi';
-import { Chess } from 'chess.js';
-import type { Color } from 'shared';
+export { canPossiblyMate as hasMatingMaterial, resolveTimeout, type TimeoutOutcome } from 'shared';
 
 export type TimeControlId = 'unlimited' | 'bullet-1' | 'blitz-3-2' | 'blitz-5' | 'rapid-10';
 
@@ -77,37 +76,6 @@ export function formatClockMs(ms: number): string {
     return `${mins}:${String(secs).padStart(2, '0')}.${tenths}`;
   }
   return `${mins}:${String(secs).padStart(2, '0')}`;
-}
-
-/**
- * Luật FIDE Điều 6.9: Khi `timedOutSide` hết giờ, nếu đối thủ (`opponent`)
- * không đủ lực lượng để chiếu hết bằng bất kỳ chuỗi nước hợp lệ nào thì xử HÒA.
- */
-export function hasMatingMaterial(chess: Chess, side: Color): boolean {
-  const pieces: string[] = [];
-  for (const row of chess.board()) {
-    for (const cell of row) {
-      if (cell && cell.color === side && cell.type !== 'k') {
-        pieces.push(cell.type);
-      }
-    }
-  }
-  if (pieces.length === 0) return false;
-  if (pieces.some((p) => p === 'q' || p === 'r' || p === 'p')) return true;
-  if (pieces.length >= 2) return true; // 2 Tượng, Tượng + Mã, hoặc 2 Mã (vẫn có thế tự nhốt chiếu hết)
-  return false; // Chỉ còn 1 Mã hoặc 1 Tượng đơn độc
-}
-
-export type TimeoutOutcome =
-  | { winner: Color; reason: 'timeout' }
-  | { winner: null; reason: 'insufficient' };
-
-export function resolveTimeout(chess: Chess, timedOutSide: Color): TimeoutOutcome {
-  const opponent: Color = timedOutSide === 'w' ? 'b' : 'w';
-  if (!hasMatingMaterial(chess, opponent)) {
-    return { winner: null, reason: 'insufficient' };
-  }
-  return { winner: opponent, reason: 'timeout' };
 }
 
 /**

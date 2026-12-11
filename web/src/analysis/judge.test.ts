@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accuracy, finalEval, scoreLabel, toWhite, winChance } from './judge';
+import { accuracy, type Eval, evalBarPercent, finalEval, gameAccuracy, moveAccuracy, scoreLabel, toWhite, winChance } from './judge';
 
 describe('winChance', () => {
   it('cân bằng là 50, chiếu hết là 0 hoặc 100', () => {
@@ -35,5 +35,28 @@ describe('accuracy và nhãn', () => {
     expect(scoreLabel({ cp: 132 })).toBe('+1.3');
     expect(scoreLabel({ cp: -50 })).toBe('-0.5');
     expect(scoreLabel({ mate: -3 })).toBe('-M3');
+  });
+
+  it('chừa biên trên thanh đánh giá cho điểm CP và dành 0 hoặc 100 cho chiếu hết', () => {
+    expect(evalBarPercent({ cp: 2500 })).toBe(97);
+    expect(evalBarPercent({ cp: -2500 })).toBe(3);
+    expect(evalBarPercent({ mate: 2 })).toBe(100);
+    expect(evalBarPercent({ mate: -3 })).toBe(0);
+  });
+
+  const position = (score: Eval['score']): Eval => ({ score, best: null, lines: [] });
+
+  it('gán độ chính xác theo bên đi đầu và kẹp điểm cực trị giống như chiếu hết', () => {
+    const evals = [position({ cp: 0 }), position({ cp: 3200 }), position({ mate: 2 })];
+    const loss = Math.round(moveAccuracy(winChance({ cp: 1000 }) - 50));
+    expect(gameAccuracy(evals, 'b')).toEqual({ b: loss, w: 100 });
+    expect(gameAccuracy(evals, 'w')).toEqual({ w: 100, b: 100 });
+    expect(gameAccuracy([evals[0], evals[1]])).toEqual({ w: 100, b: null });
+  });
+
+  it('tổng hợp với trọng số biến động từng nửa nước và xử lý độ chính xác 0%', () => {
+    const evals = [1000, -1000, 0, 0, 0].map((cp) => position({ cp }));
+    expect(gameAccuracy(evals)).toEqual({ w: 3, b: 17 });
+    expect(gameAccuracy([evals[0], undefined, evals[2], evals[3]])).toEqual({ w: 100, b: null });
   });
 });

@@ -53,6 +53,29 @@ const openBlunder = async () => {
 const status = () => screen.getByRole('status').textContent;
 
 describe('Review', () => {
+  it('retains a custom starting position, Black move numbers and per-side accuracy', async () => {
+    const start = 'r3k3/8/8/8/8/8/8/4K2R b - - 0 27';
+    const analyse = vi.fn<Engine['analyse']>(async (played) => played.length
+      ? { score: { cp: 0 }, best: null, lines: [] }
+      : { score: { cp: 0 }, best: 'a8a7', lines: [{ score: { cp: 0 }, moves: ['a8a7'] }] });
+    const { container } = render(<Review fen={start} moves={['Ra7']} orientation="white" createEngine={() => engine(analyse)} loadBook={loadBook} />);
+
+    const blackBest = await screen.findByRole('button', { name: 'Tốt nhất của Đen: 1' });
+    expect(screen.getByRole('button', { name: 'Tốt nhất của Trắng: 0' })).toBeTruthy();
+    const sides = [...container.querySelectorAll('.wcr-accuracy-side')].map((side) => side.textContent);
+    expect(sides).toEqual(['Trắng—', 'Đen100%']);
+    fireEvent.click(blackBest);
+    expect(analyse.mock.calls.every((args) => args[3] === start)).toBe(true);
+    expect(status()).toBe('27… Ra7');
+    const chess = new Chess(start);
+    chess.move('Ra7');
+    expect(board.position).toBe(chess.fen());
+    const list = screen.getByRole('tab', { name: /Các nước đã đi/ });
+    fireEvent.click(list);
+    expect(container.querySelector('.move-list li')?.children.item(1)?.textContent).toBe('');
+    expect(container.querySelector('.move-list li')?.children.item(2)?.textContent).toBe('Ra7');
+  });
+
   it('mở ra là màn tóm tắt; bấm ô đếm thì nhảy tới nước đó', async () => {
     renderMate();
     expect(screen.getByRole('progressbar').textContent).toContain('Đang phân tích');
@@ -70,7 +93,7 @@ describe('Review', () => {
   });
   it('mũi tên xanh chỉ nước tốt hơn, dấu nằm trên ô đích', async () => {
     await openBlunder();
-    expect(board.arrows).toEqual([{ startSquare: 'e2', endSquare: 'e4', color: '#4c9f50' }]);
+    expect(document.querySelector('[data-arrow="e2-e4"] line')?.getAttribute('stroke')).toBe('#4c9f50');
     const mark = render(<>{board.squareRenderer!({ square: 'g4', children: null, piece: null })}</>);
     const badge = mark.getByRole('img', { name: 'Sai lầm nghiêm trọng' });
     expect(badge.querySelector('[data-kind=blunder] img')?.getAttribute('src')).toBe('/art/analysis/blunder.png');
@@ -142,7 +165,7 @@ describe('Review', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xem lại' }));
     await waitFor(() => expect(screen.getByText(/Nước theo sách khai cuộc/)).toBeTruthy());
     expect(screen.queryByRole('button', { name: 'Xem đường đi' })).toBeNull();
-    expect(board.arrows).toEqual([]);
+    expect(document.querySelector('.wcc-board-arrows')).toBeNull();
   });
   it('phím mũi tên kèm Ctrl/Alt/Meta thì bỏ qua', async () => {
     await openBlunder();
