@@ -244,7 +244,10 @@ function SkillButton({ code, state, onUse }: { code: SkillCode; state: 'locked' 
 
 export type PieceInfo = NonNullable<Props['piece']>;
 
-export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSrc: (c: PieceCode) => string }) {
+/** `emptyText`: chữ khi quân không có ability để liệt kê (Weird: "Chưa lộ ability", vì ability ẩn không được hiện). */
+export function PiecePanel({ piece, pieceSrc, emptyText = 'Không có ability' }: {
+  piece: Props['piece']; pieceSrc: (c: PieceCode) => string; emptyText?: string;
+}) {
   if (!piece) {
     return (
       <Panel title="Quân đang chọn" className="wcm-piece">
@@ -258,7 +261,7 @@ export function PiecePanel({ piece, pieceSrc }: { piece: Props['piece']; pieceSr
         <img className="px wcm-piece-sprite" src={pieceSrc(piece.code)} alt="" width={80} height={80} />
         <div>
           <h2 className="wcm-piece-name">{pieceKind(piece.code)} {piece.square}</h2>
-          <small>{SIDE_NAME[piece.code[0] as Side]} · {piece.abilities.length ? `${piece.abilities.length}/2 ability` : 'Không có ability'}</small>
+          <small>{SIDE_NAME[piece.code[0] as Side]} · {piece.abilities.length ? `${piece.abilities.length}/2 ability` : emptyText}</small>
         </div>
       </div>
       {piece.status?.map((s) => <p key={s} className="wcm-status">{s}</p>)}

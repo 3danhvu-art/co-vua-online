@@ -40,10 +40,10 @@ const saved = () => JSON.parse(localStorage.getItem(KEY)!);
 const badges = (sq: string) => square(sq).querySelectorAll('.wc-badge').length;
 const NAMES = ABILITY_CODES.map((c) => ABILITY_INFO[c].name);
 
-/** Tên ability xuất hiện ở đâu đó trên trang (chữ, aria-label, title), trừ hai danh sách tên ở hàng hai bên. */
+/** Tên ability xuất hiện ở đâu đó trên trang (chữ, aria-label, title), trừ hai danh sách tên và bảng ký hiệu 11 ability. */
 function leaks(): string[] {
   const body = document.body.cloneNode(true) as HTMLElement;
-  body.querySelectorAll('[data-ability-names]').forEach((el) => el.remove());
+  body.querySelectorAll('[data-ability-names], [data-ability-legend]').forEach((el) => el.remove());
   const texts = [body.textContent ?? ''];
   body.querySelectorAll('[aria-label], [title]').forEach((el) => {
     texts.push(el.getAttribute('aria-label') ?? '', el.getAttribute('title') ?? '');
@@ -117,9 +117,36 @@ describe('WeirdLocal', () => {
     expect(screen.getByRole('list', { name: 'Ability của Trắng' }).querySelectorAll('li')).toHaveLength(8);
     expect(screen.getByRole('list', { name: 'Ability của Đen' }).querySelectorAll('li')).toHaveLength(8);
     click('c7'); // Tốt mang Shield của Đen
-    expect(screen.getByText(/Không có ability/)).toBeTruthy();
+    expect(screen.getByText(/Chưa lộ ability/)).toBeTruthy();
+    expect(screen.queryByText(/Không có ability/)).toBeNull();
     expect(leaks()).toEqual([]);
     click('e2'); // quân của chính bên đi cũng không hiện khi chưa giữ nút
+    expect(screen.getByText(/Chưa lộ ability/)).toBeTruthy();
+    expect(leaks()).toEqual([]);
+  });
+
+  it('bảng ký hiệu 11 ability vẫn có trên màn chơi (thu gọn)', () => {
+    localStorage.setItem(KEY, v2());
+    render(<WeirdLocal />);
+    const legend = document.querySelector('[data-ability-legend]')!;
+    expect(legend.tagName).toBe('DETAILS');
+    expect(legend.hasAttribute('open')).toBe(false);
+    for (const name of NAMES) expect(legend.textContent).toContain(name);
+  });
+
+  it('bên đang đi thấy ô chỉ đến được bằng ability của chính quân mình, không thấy gì của đối thủ', () => {
+    // Trắng: Jump ở Xe a1 (bộ Cân bằng, đổi Force Castle sang Xe h1, bỏ Jump của Mã b1).
+    const { b1: _b1, ...rest } = presetFor('w', PRESETS[0]);
+    const white = { ...rest, a1: ['jump'], h1: ['castle'] };
+    localStorage.setItem(KEY, JSON.stringify({ v: 2, white, black: presetFor('b', PRESETS[2]), moves: [] }));
+    render(<WeirdLocal />);
+    click('a1');
+    for (const sq of ['a3', 'a4', 'a5', 'a6', 'a7']) expect(square(sq).className).toContain('abt');
+    expect(badges('a1')).toBe(0); // dấu ô không làm hiện huy hiệu
+    expect(leaks()).toEqual([]);
+    click('c7'); // quân Đen mang Shield ẩn: không có ô đi, không dấu ability
+    const marked = screen.getAllByRole('gridcell').filter((c) => /\b(tgt|cap|abt)\b/.test(c.className));
+    expect(marked).toHaveLength(0);
     expect(leaks()).toEqual([]);
   });
 
@@ -140,6 +167,19 @@ describe('WeirdLocal', () => {
     expect(badges('c2')).toBe(1);
     fireEvent.keyUp(hold, { key: ' ' });
     expect(badges('c2')).toBe(0);
+  });
+
+  it('đổi lượt thì tự thôi hiện bộ đồ, kể cả khi chưa thả nút', () => {
+    localStorage.setItem(KEY, v2());
+    render(<WeirdLocal />);
+    const hold = screen.getByRole('button', { name: 'Bộ đồ của tôi' });
+    fireEvent.pointerDown(hold);
+    expect(badges('c2')).toBe(1);
+    move('e2', 'e4');
+    expect(text()).toBe('Lượt Đen');
+    expect(screen.getByRole('button', { name: 'Bộ đồ của tôi' }).getAttribute('aria-pressed')).toBe('false');
+    expect(badges('c2')).toBe(0);
+    expect(badges('c7')).toBe(0);
   });
 
   it('nước ăn bị cấm: hiện cảnh báo, không đổi danh sách nước', () => {

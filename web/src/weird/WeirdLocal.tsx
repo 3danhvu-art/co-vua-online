@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import {
-  ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
+  type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
   PRESETS, playWeird, presetFor, replayWeird, statusText, weirdCanPass, weirdStatus,
 } from 'shared';
 import { PixelDialog } from '../ui/components';
@@ -8,7 +8,7 @@ import { ABILITY, type PieceCode } from '../ui/game-data';
 import type { LogEntry } from '../ui/match';
 import { WeirdTable } from '../ui/weird-play';
 import { describe, sideOf } from './events';
-import LoadoutEditor, { abilityNames } from './LoadoutEditor';
+import LoadoutEditor, { abilityEntries, abilityNames } from './LoadoutEditor';
 import WeirdBoard, { pieceSrc } from './WeirdBoard';
 
 type Saved = { v: 2; white: Loadout; black: Loadout; moves: MoveInput[] };
@@ -105,13 +105,13 @@ function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> 
 function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
-  const [reveal, setReveal] = useState(false);
+  // Bên đang giữ "Bộ đồ của tôi"; đổi lượt thì tự hết hiệu lực (người kia sắp cầm máy).
+  const [revealTurn, setRevealTurn] = useState<Color | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);
   const status = weirdStatus(state);
-
-  // Đổi lượt thì thôi xem bộ đồ (người kia sắp cầm máy).
-  useEffect(() => setReveal(false), [state.turn]);
+  const reveal = revealTurn === state.turn;
+  const setReveal = (on: boolean) => setRevealTurn(on ? state.turn : null);
 
   // Số nước theo fullmove của thế cờ trước nước đó (nước thêm của Xe không làm lệch).
   const turnOf = (i: number) => (i === 0 ? 1 : played[i - 1].state.fullmove);
@@ -129,10 +129,9 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
 
   const revealed = revealedOf(played);
   const names = (side: Color) =>
-    abilityNames(side === 'w' ? saved.white : saved.black).map((name) => {
-      const code = ABILITY_CODES.find((c) => ABILITY_INFO[c].name === name)!;
-      return revealed[side].has(code) ? `${name} (đã lộ)` : name;
-    });
+    abilityEntries(side === 'w' ? saved.white : saved.black).map(({ code, name }) =>
+      revealed[side].has(code) ? `${name} (đã lộ)` : name,
+    );
 
   const last = saved.moves.at(-1);
   const lastPlayed = played.at(-1);

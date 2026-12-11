@@ -275,9 +275,14 @@ export function WeirdTable({
             <button className={`wc-btn${over ? ' primary' : ''}`} onClick={onNew}><Icon name="plus" />Ván mới</button>
           </div>
         </Panel>
-        <PiecePanel piece={piece} pieceSrc={pieceSrc} />
+        <PiecePanel piece={piece} pieceSrc={pieceSrc} emptyText="Chưa lộ ability" />
         <LogPanel log={log} />
         <MoveTable moves={moves} />
+        {/* Danh mục 11 ability là thông tin công khai, không nói quân nào mang gì. */}
+        <details className="wc-panel wcw-help" data-ability-legend>
+          <summary className="wc-panel-title">Ký hiệu ability</summary>
+          <AbilityLegend />
+        </details>
       </div>
     </div>
   );

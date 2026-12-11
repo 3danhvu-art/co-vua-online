@@ -70,7 +70,7 @@ Thêm:
 
 - **Nhãn góc ô** (`tags`): `+1` (buff Pushing Confident), `−N` (bị Fear giảm tầm), `Z` (Zombie, quân vẽ bằng sprite Tốt). Nhiều nhãn trên một ô đang nối bằng dấu cách.
 - **Hàng hai bên** (`SideRow` trong `web/src/ui/weird-play.tsx`): thay tên bộ bằng danh sách 8 tên ability của mỗi bên (`ul.wcw-names`, thuộc tính `data-ability-names`); ability đã lộ có hậu tố "(đã lộ)". Đây là chỗ duy nhất được nêu tên ability chưa lộ.
-- **Bảng "Ký hiệu ability"** đã bỏ khỏi màn chơi vì nó liệt kê đủ 11 tên và huy hiệu (bài test chống lộ quét toàn trang). Nếu muốn giữ chú giải thì đặt ở chỗ không nằm trong màn chơi.
-- **Bảng "Quân đang chọn"** (`PiecePanel`): với Weird chỉ liệt kê ability đã lộ, nên quân còn ability ẩn vẫn ghi "Không có ability". Nhờ cân nhắc đổi chữ cho chế độ này (ví dụ "Chưa lộ ability"), miễn giống nhau cho mọi quân.
+- **Bảng "Ký hiệu ability"** vẫn ở màn chơi (thu gọn, `details[data-ability-legend]`): danh mục 11 ability là thông tin công khai. Bài test chống lộ bỏ qua khối này và khối tên, nên đừng đưa thông tin quân nào mang gì vào đây.
+- **Bảng "Quân đang chọn"** (`PiecePanel`, prop mới `emptyText`): với Weird chỉ liệt kê ability đã lộ; quân chưa lộ gì ghi "Chưa lộ ability", giống nhau cho mọi quân.
 - **`WeirdSetup` và `LoadoutPicker`** trong `web/src/ui/weird-play.tsx` không còn được dùng (màn lắp mới là `LoadoutEditor`). AI 1 quyết bỏ hay dùng lại.
 - **Thay đổi giao diện `WeirdTable`:** `presets` đổi thành `names: Record<Side, string[]>`; thêm `children` hiện ở đầu cột phải.

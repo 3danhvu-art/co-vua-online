@@ -17,11 +17,14 @@ function homeSquares(side: Color): { square: string; type: string }[] {
   ];
 }
 
-/** Tên ability của một bộ, xếp theo ABILITY_CODES nên không lộ ability nằm ở quân nào. */
-export function abilityNames(loadout: Loadout): string[] {
+/** Ability của một bộ kèm tên, xếp theo ABILITY_CODES nên không lộ ability nằm ở quân nào. */
+export function abilityEntries(loadout: Loadout): { code: AbilityCode; name: string }[] {
   const used = new Set(Object.values(loadout).flat());
-  return ABILITY_CODES.filter((c) => used.has(c)).map((c) => ABILITY_INFO[c].name);
+  return ABILITY_CODES.filter((c) => used.has(c)).map((code) => ({ code, name: ABILITY_INFO[code].name }));
 }
+
+/** Tên ability của một bộ (thứ tự như abilityEntries). */
+export const abilityNames = (loadout: Loadout): string[] => abilityEntries(loadout).map((e) => e.name);
 
 type Props = {
   side: Color;
