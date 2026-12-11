@@ -1,10 +1,17 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { ChessboardOptions } from 'react-chessboard';
 import { IconStyleContext } from '../ui/GameIcon';
 import OnlineGame from './OnlineGame';
 
-vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
+let board: ChessboardOptions;
+vi.mock('react-chessboard', () => ({
+  Chessboard: ({ options }: { options: ChessboardOptions }) => {
+    board = options;
+    return null;
+  },
+}));
 afterEach(cleanup);
 
 beforeAll(() => {
@@ -87,5 +94,29 @@ describe('OnlineGame resign dialog offline', () => {
     rerender(view(false));
     const dialog = screen.getByRole('dialog', { name: 'Đầu hàng?' });
     expect((within(dialog).getByRole('button', { name: 'Đầu hàng' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('marks your king for the skin result effect when the game ends by resignation', () => {
+    const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+    const done = { ...game, snapshot: { ...game.snapshot, result: { winner: 'b' as const, reason: 'resign' as const } } };
+    render(<OnlineGame game={done} connected ratingChange={null} actions={actions} confirmResign />);
+    const e1 = render(<>{board.squareRenderer!({ square: 'e1', children: null, piece: null })}</>);
+    expect((e1.container.firstChild as HTMLElement).dataset.fx).toBe('result-lose');
+  });
+});
+
+describe('OnlineGame Wpoint', () => {
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const done = { ...game, snapshot: { ...game.snapshot, result: { winner: 'w' as const, reason: 'resign' as const } } };
+  const rating = { gameId: 'g1', before: 1200, after: 1216 };
+
+  it('shows the Wpoint this game earned', () => {
+    render(<OnlineGame game={done} connected ratingChange={rating} wpoint={{ kind: 'award', amount: 65 }} actions={actions} confirmResign />);
+    expect(screen.getByText('+65 Wpoint từ ván này')).toBeTruthy();
+  });
+
+  it('says when the daily limit is reached', () => {
+    render(<OnlineGame game={done} connected ratingChange={rating} wpoint={{ kind: 'cap', games: 20 }} actions={actions} confirmResign />);
+    expect(screen.getByText('Hôm nay bạn đã nhận đủ Wpoint từ 20 ván rank.')).toBeTruthy();
   });
 });

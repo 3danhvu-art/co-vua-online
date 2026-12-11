@@ -303,6 +303,12 @@ describe('nhật ký sự kiện', () => {
     expect(describeEvent({ type: 'move', piece: 'e2', from: 'e2', to: 'e4', kind: 'double' } as never)).toBeNull();
     expect(describeEvent({ type: 'promote', piece: 'a2', to: 'q' })?.text).toBe('Tốt a2 phong cấp thành Hậu');
   });
+  it('hết ván thì ô vua của bên ở dưới có điểm móc kết quả cho skin', () => {
+    const fool = [{ from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' }, { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' }];
+    localStorage.setItem(KEY, v2(fool));
+    render(<WeirdLocal />);
+    expect(square('e1').dataset.fx).toContain('result-lose');
+  });
 });
 
 describe('WeirdLocal thời tiết', () => {

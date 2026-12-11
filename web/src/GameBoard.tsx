@@ -1,5 +1,5 @@
 import { useLocale } from './i18n/LocaleProvider';
-import { type CSSProperties, useEffect, useLayoutEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { needsPromotion, playMove, type Promotion, replay, targetsFrom } from 'shared';
 import { KINDS, type MoveKind } from './analysis/judge';
@@ -7,16 +7,20 @@ import type { BoardArrow } from './analysis/guide';
 import MoveIcon from './analysis/MoveIcon';
 import GameIcon from './ui/GameIcon';
 import PromotionPicker from './PromotionPicker';
-import { coloredPiece, type PieceCode, pieceSrc } from './ui/game-data';
+import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type Outcome, type SideSkins, useOneShot } from './ui/board-fx';
+import { coloredPiece, type PieceCode } from './ui/game-data';
+import { useSkin } from './ui/SkinProvider';
 import { playSfx } from './audio/soundManager';
 import './ui/board-effects.css';
 
-const SELECTED: CSSProperties = { backgroundColor: 'rgba(255, 213, 74, 0.65)' };
+const SELECTED: CSSProperties = { backgroundColor: 'var(--sq-sel)' };
+const LIGHT_SQUARE: CSSProperties = { backgroundColor: 'var(--sq-light)' };
+const DARK_SQUARE: CSSProperties = { backgroundColor: 'var(--sq-dark)' };
 const TARGET: CSSProperties = {
-  backgroundImage: 'radial-gradient(circle, rgba(0, 0, 0, 0.3) 22%, transparent 24%)',
+  backgroundImage: 'radial-gradient(circle, var(--target-dot) 22%, transparent 24%)',
 };
 
-const PIECES: ChessboardOptions['pieces'] = Object.fromEntries(
+const boardPieces = (pieceSrc: (code: PieceCode) => string): ChessboardOptions['pieces'] => Object.fromEntries(
   ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => [
     side + type.toUpperCase(),
     () => <img className="wcc-piece" src={pieceSrc(`${side}${type}` as PieceCode)} alt="" draggable={false} />,
@@ -39,6 +43,10 @@ type Props = {
   showCheckmate?: boolean;
   celebrateLastMove?: boolean;
   animateOrientation?: boolean;
+  /** Skin per side when the opponent's skin is shown; a missing side uses your own skin. */
+  sideSkins?: SideSkins;
+  /** Result for the side at the bottom; without it, checkmate and draws are read from the position. */
+  result?: Outcome;
 };
 
 function squarePosition(square: string, orientation: Props['orientation']): CSSProperties {
@@ -51,8 +59,11 @@ function squarePosition(square: string, orientation: Props['orientation']): CSSP
 
 export default function GameBoard({
   moves, fen, orientation, enabled, onMove, arrows, lastMoveKind, showCheckmate, celebrateLastMove, animateOrientation,
+  sideSkins, result,
 }: Props) {
   const { t } = useLocale();
+  const { pieceSrc, skin } = useSkin();
+  const pieces = useMemo(() => boardPieces(pieceSrc), [pieceSrc]);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [visibleSide, setVisibleSide] = useState(orientation);
@@ -75,6 +86,15 @@ export default function GameBoard({
     setSelected(null);
     setPending(null);
   }, [moves.length, fen, enabled, orientation]);
+
+  // A move effect plays only when one move is added, not when a game loads or a review steps back.
+  const seenLength = useRef(moves.length);
+  const [moveToken, setMoveToken] = useState<number | null>(null);
+  useEffect(() => {
+    if (moves.length === seenLength.current + 1) setMoveToken((token) => (token ?? 0) + 1);
+    seenLength.current = moves.length;
+  }, [moves.length]);
+  const landing = useOneShot(moveToken);
 
   let safeMoves = moves;
   let chess: ReturnType<typeof replay>;
@@ -119,6 +139,21 @@ export default function GameBoard({
   const lastMove = chess.history({ verbose: true }).at(-1);
   const markMate = showCheckmate && lastMove?.san.endsWith('#');
   const celebrate = celebrateLastMove ?? lastMoveKind === 'brilliant';
+  const you: FxSide = side === 'white' ? 'w' : 'b';
+  const kingOf = (color: FxSide) => chess.board().flat().find((p) => p?.type === 'k' && p.color === color)?.square;
+  const outcome = result ?? (chess.isCheckmate() ? (chess.turn() === you ? 'lose' : 'win') : chess.isGameOver() ? 'draw' : undefined);
+  const resultSquare = outcome ? kingOf(you) : undefined;
+  const checkedKing = chess.inCheck() ? kingOf(chess.turn()) : undefined;
+  const fxBySquare = boardFx({
+    own: skin.id,
+    sideSkins,
+    landed: landing && lastMove
+      ? { to: lastMove.to, side: lastMove.color, capture: !!lastMove.captured, promote: !!lastMove.promotion }
+      : null,
+    check: checkedKing ? { square: checkedKing, by: chess.turn() === 'w' ? 'b' : 'w' } : null,
+    judgement: lastMove && lastMoveKind && !markMate ? { square: lastMove.to, kind: lastMoveKind } : null,
+    result: outcome && resultSquare ? { square: resultSquare, outcome } : null,
+  });
   const flashyArrows = arrows?.filter((arrow) => arrow.kind && arrow.kind !== 'good') ?? [];
 
   return (
@@ -135,9 +170,11 @@ export default function GameBoard({
         <Chessboard
           options={{
             position: chess.fen(),
-            pieces: PIECES,
+            pieces,
             boardOrientation: side,
             squareStyles,
+            lightSquareStyle: LIGHT_SQUARE,
+            darkSquareStyle: DARK_SQUARE,
             arrows: arrows ?? [],
             onSquareClick,
             squareRenderer: ({ square, children }) => {
@@ -149,8 +186,11 @@ export default function GameBoard({
                 <div
                   aria-label={[t('classicSquare', square), label, square === selected ? t('selected') : undefined].filter(Boolean).join(', ')}
                   className={isLast ? `wcc-last ${isLight ? 'light' : 'dark'}` : undefined}
+                  data-fx={fxAttr(fxBySquare[square])}
                   style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}
                 >
+                  <FxLayers effects={fxBySquare[square]} />
+                  {piece && <IdleLayer skin={sideSkins?.[piece.color] ?? skin.id} />}
                   {children}
                   {square === lastMove?.to && (markMate ? (
                     <span className="move-mark" role="img" aria-label={t('checkmate')}>
@@ -193,6 +233,7 @@ export default function GameBoard({
             aria-hidden
           ><i /><i /><i /></span>
         ))}
+        <AmbientLayer skin={skin.id} />
       </div>
       <PromotionPicker
         side={chess.turn()}

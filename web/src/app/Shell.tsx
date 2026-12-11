@@ -1,6 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { WpointChip } from '../shop/WalletContext';
 import { Icon, ThemeToggle, TopBar } from '../ui/components';
 import type { Theme } from '../ui/theme';
 
@@ -17,6 +18,7 @@ export default function Shell({ theme, onToggleTheme, back, children }: {
       <TopBar
         actions={
           <>
+            <WpointChip />
             {back && <Link className="wc-btn" to={back}>{t('back')}</Link>}
             <Link className="wc-btn" to="/settings" aria-label={t('settings')}><Icon name="gear" /></Link>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />

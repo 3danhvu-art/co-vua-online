@@ -3,6 +3,8 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import OnlineGame from '../online/OnlineGame';
 import type { useOnline } from '../online/useOnline';
+import { useWallet } from '../shop/WalletContext';
+import type { GameWpoint } from '../shop/wpoint';
 import { Menu } from '../ui/pages';
 import type { Theme } from '../ui/theme';
 import Shell from './Shell';
@@ -59,6 +61,20 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
     if (rating) onRating(rating.after);
   }, [rating, onRating]);
 
+  // Ván rank xong: server đã cộng Wpoint cùng lúc ghi ván, nên tải lại số dư và xem ván này được bao nhiêu.
+  const wallet = useWallet();
+  const [wpoint, setWpoint] = useState<{ gameId: string; value: GameWpoint } | null>(null);
+  const ratedGame = rating?.gameId;
+  const refreshWallet = wallet?.refresh;
+  const gameWpoint = wallet?.gameWpoint;
+  useEffect(() => {
+    if (!ratedGame || !refreshWallet || !gameWpoint) return;
+    let current = true;
+    refreshWallet();
+    void gameWpoint(ratedGame).then((value) => current && setWpoint({ gameId: ratedGame, value }), () => {});
+    return () => void (current = false);
+  }, [ratedGame, refreshWallet, gameWpoint]);
+
   const gameId = game?.snapshot.id;
   // Chỉ chuyển khi có ván mới; navigate đổi mỗi lần đổi trang nên không dựa vào deps.
   const seenGame = useRef<string | undefined>(undefined);
@@ -108,6 +124,7 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
           connected={connected}
           onReconnect={connection === 'failed' ? online.reconnect : undefined}
           ratingChange={rating?.gameId === game.snapshot.id ? rating : null}
+          wpoint={wpoint?.gameId === game.snapshot.id ? wpoint.value : null}
           actions={online}
           confirmResign={confirmResign}
           moveEffects={moveEffects}

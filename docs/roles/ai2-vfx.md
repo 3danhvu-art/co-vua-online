@@ -4,11 +4,14 @@
 
 ## Hiệu ứng cần có
 
-- Đi quân, ăn quân.
+Phạm vi của bạn là hiệu ứng **dùng chung cho mọi skin**:
+
 - Ability: `range block slow drag`.
 - Card: `teleport shield freeze revive`.
 - Thời tiết (lặp, kèm cảnh báo trước 1 lượt): `ice lava portal`.
 - Board skill: `fur boots blizzard`.
+
+Từ 2026-12-11 (chủ dự án chia lại): hiệu ứng theo từng skin bàn cờ (quân đứng yên `idle`, đi quân, ăn quân, chiếu, phong cấp, hiệu ứng khung, hiệu ứng đánh giá nước đi, thắng/thua/hòa) thuộc **AI 3 (Art)**, xem `ai3-art.md` và `docs/design/skin-checklist.md`. Bạn giữ sân khấu phát hiệu ứng (`web/src/vfx/`) để hiệu ứng của bạn chạy trên mọi skin.
 
 ## Cách bàn giao
 

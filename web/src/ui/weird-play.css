@@ -200,13 +200,13 @@
 /* ---------- Board weather tiles (tạm; nhờ AI 1 làm đẹp) ---------- */
 .wcb-fx:is(.wall, .chill, .carpet, .quake, .hole) {
   display: flex; align-items: flex-start; justify-content: flex-start; padding: 2px 3px;
-  font: 700 10px/1 monospace; color: #fff; text-shadow: 0 0 2px #000; animation: none;
+  font: 700 10px/1 monospace; color: var(--weather-mark); text-shadow: 0 0 2px var(--weather-hole); animation: none;
 }
-.wcb-fx.wall { background: rgba(170, 225, 255, 0.75); }
-.wcb-fx.chill { background: rgba(90, 170, 255, 0.4); }
-.wcb-fx.carpet { background: rgba(255, 100, 20, 0.5); }
-.wcb-fx.quake { background: repeating-linear-gradient(45deg, rgba(150, 100, 40, 0.55) 0 4px, transparent 4px 8px); }
-.wcb-fx.hole { background: radial-gradient(closest-side, #000 60%, rgba(0, 0, 0, 0.5) 100%); }
+.wcb-fx.wall { background: var(--weather-wall); }
+.wcb-fx.chill { background: var(--weather-chill); }
+.wcb-fx.carpet { background: var(--weather-carpet); }
+.wcb-fx.quake { background: repeating-linear-gradient(45deg, var(--weather-quake) 0 4px, transparent 4px 8px); }
+.wcb-fx.hole { background: radial-gradient(closest-side, var(--weather-hole) 60%, rgba(0, 0, 0, 0.5) 100%); }
 .wcw-weather { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
 .wcw-weather h3, .wcw-weather p, .wcw-weather ul { margin: 0; }
 .wcw-weather ul { padding-left: 16px; }

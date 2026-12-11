@@ -4,12 +4,14 @@ import {
   PRESETS, playWeird, presetFor, replayWeird, viewMoves, weirdCanPass, weirdStatus, type WeirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
+import { outcomeFor } from '../ui/board-fx';
 import { chessStatus } from '../i18n/chessStatus';
 import type { Status } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
-import { ABILITY, type PieceCode, pieceSrc } from '../ui/game-data';
+import { ABILITY, type PieceCode } from '../ui/game-data';
+import { useSkin } from '../ui/SkinProvider';
 import type { LogEntry } from '../ui/match';
 import { WeirdTable } from '../ui/weird-play';
 import { describe, sideOf } from './events';
@@ -124,6 +126,7 @@ function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> 
 
 function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
   // Danh sách nước lúc bấm giữ "Bộ đồ của tôi"; nước đi hay Đi lại đều đổi danh sách nên tự hết hiệu lực (người kia sắp cầm máy).
@@ -166,6 +169,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
       to: last.to,
       capture: lastPlayed.events.some((e) => e.type === 'capture'),
       check: null,
+      promote: lastPlayed.events.some((e) => e.type === 'promote'),
     }
     : null;
 
@@ -234,6 +238,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
             reveal={reveal}
             lastMove={last ?? null}
             fx={fx}
+            result={status.over ? outcomeFor(status, orientation === 'white' ? 'w' : 'b') : undefined}
             onMove={play}
             onSelect={setInspect}
           />
