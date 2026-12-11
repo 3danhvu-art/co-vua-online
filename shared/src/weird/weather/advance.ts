@@ -62,7 +62,8 @@ export function advanceWeather(state: State): { state: State; events: WeirdEvent
   for (let i = 0; i < 64; i++) {
     const p = tick.board[i];
     if (p?.color !== side || ice.has(i)) continue;
-    const burn = carpet.has(i) ? p.burn + 1 : Math.max(0, p.burn - 1);
+    // Quân vừa trúng Đá Lửa trong nhịp này giữ đủ +2 (không giảm).
+    const burn = carpet.has(i) ? p.burn + 1 : tick.hit?.has(i) ? p.burn : Math.max(0, p.burn - 1);
     tick.board[i] = { ...p, burn };
     if (burn >= 5) {
       kill(tick, i, 'burned');

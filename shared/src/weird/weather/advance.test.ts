@@ -138,8 +138,8 @@ describe('khống chế', () => {
     expect(first.events).toContainEqual({ type: 'burn', piece: 'a2', stacks: 2 });
     let s = first.state;
     const r0 = (x: WeirdState) => at(x, 'a2')!.burn;
-    // +2 khi trúng, rồi −1 ở bước 6 cùng nhịp (không đứng trên thảm).
-    expect(r0(s)).toBe(1);
+    // Quân Đen (bên sắp đi) trúng đá: giữ đủ +2, bước 6 không giảm trong cùng nhịp.
+    expect(r0(s)).toBe(2);
     expect(at(s, 'a2')!.stun).toBe(2);
     const blackRook = () => legalMoves(s).some((m) => m.from === sq('a2'));
     expect(blackRook()).toBe(false);
@@ -149,6 +149,30 @@ describe('khống chế', () => {
     s = play(s, 'b8', 'a8').state;
     s = play(s, 'h1', 'g1').state;
     expect(blackRook()).toBe(true);
+  });
+  it('Đá Lửa trúng quân bên vừa đi: +2, không bị giảm trong nhịp', () => {
+    const base = setup('k7/8/8/8/8/8/R7/7K b - - 0 1');
+    const mk = (rng: number) => withWeather(base, { kind: 'lava', rng, pending: { skill: 'rock', at: 1 } });
+    let seed = 1;
+    while (!tick(mk(seed)).events.some((e) => e.type === 'skill' && e.squares.includes('a2'))) seed++;
+    expect(at(tick(mk(seed)).state as WeirdState, 'a2')).toMatchObject({ burn: 2, stun: 2 });
+  });
+  it('quân đóng băng miễn Đá Lửa, Động Đất và nhịp cháy', () => {
+    const wall = { skill: 'wall' as const, squares: [sq('a2')], left: 6 };
+    const base = setup('k7/8/8/8/8/8/r7/7K w - - 0 1', {}, { a2: { burn: 3 } });
+    // Đá Lửa: tìm hạt giống trúng a2.
+    const mk = (rng: number) => withWeather(base, { kind: 'lava', rng, pending: { skill: 'rock', at: 1 }, tiles: [wall] });
+    let seed = 1;
+    while (!tick(mk(seed)).events.some((e) => e.type === 'skill' && e.squares.includes('a2'))) seed++;
+    const rocked = tick(mk(seed));
+    expect(at(rocked.state as WeirdState, 'a2')).toMatchObject({ burn: 3, stun: 0 });
+    expect(rocked.events.some((e) => e.type === 'stunned' || e.type === 'burn')).toBe(false);
+    // Động Đất và nhịp cháy trước lượt Đen.
+    const blackTurn = setup('k7/8/8/8/8/8/r7/7K b - - 0 1', {}, { a2: { burn: 3 } });
+    const quake = withWeather(blackTurn, { kind: 'disaster', next: 99, tiles: [wall, { skill: 'quake', squares: [sq('a2')], left: 4 }] });
+    expect(at(tick(quake).state as WeirdState, 'a2')).toMatchObject({ burn: 3, stun: 0, weak: 0 });
+    const carpet = withWeather(blackTurn, { kind: 'lava', next: 99, tiles: [wall, { skill: 'carpet', squares: [sq('a2')], left: 6 }] });
+    expect(at(tick(carpet).state as WeirdState, 'a2')!.burn).toBe(3);
   });
   it('Động Đất: choáng lượt này, suy yếu lượt sau', () => {
     const s = withWeather(setup('k7/8/8/8/8/8/8/R6K w - - 0 1'), { kind: 'disaster', next: 99, tiles: [{ skill: 'quake', squares: [sq('a1')], left: 4 }] });

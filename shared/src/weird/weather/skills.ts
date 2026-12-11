@@ -16,7 +16,7 @@ export const SKILL_INFO: Record<SkillCode, { weather: WeatherKind; duration: num
 };
 
 /** Bản nháp nhịp thời tiết (sửa tại chỗ). */
-export type Tick = { board: (Piece | null)[]; weather: Weather; events: WeirdEvent[]; died: boolean };
+export type Tick = { board: (Piece | null)[]; weather: Weather; events: WeirdEvent[]; died: boolean; hit?: Set<number> };
 
 /** Ô đang đóng băng (có tile Tường Băng). */
 export const frozen = (weather: Weather): Set<number> =>
@@ -56,6 +56,7 @@ export function fireSkill(tick: Tick, skill: SkillCode) {
     if (skill === 'rock') {
       const hit = { ...piece, stun: Math.max(piece.stun, 2), burn: piece.burn + 2 };
       tick.board[s] = hit;
+      (tick.hit ??= new Set()).add(s);
       tick.events.push({ type: 'stunned', piece: piece.id, turns: hit.stun });
       tick.events.push({ type: 'burn', piece: piece.id, stacks: hit.burn });
       if (hit.burn >= 5) kill(tick, s, 'burned');
