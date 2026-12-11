@@ -24,6 +24,6 @@ export { weirdView } from './view';
 export type { Env, SkillCode, Tile, Weather, WeatherKind } from './weather/types';
 export { SKILLS_OF } from './weather/types';
 export { initWeather } from './weather';
-export { advanceWeather } from './weather/advance';
+export { envOf } from './weather/env';
 export { SKILL_INFO } from './weather/skills';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';

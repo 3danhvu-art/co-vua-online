@@ -205,8 +205,8 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
 }
 
 /** Dựng lại ván từ bộ trang bị và danh sách nước đi; ném lỗi nếu có nước sai. */
-export function replayWeird(loadouts: Record<Color, Loadout>, moves: readonly MoveInput[]) {
-  let state = newWeirdGame(loadouts);
+export function replayWeird(loadouts: Record<Color, Loadout>, moves: readonly MoveInput[], seed?: number) {
+  let state = newWeirdGame(loadouts, { seed });
   const played: Played[] = [];
   for (const input of moves) {
     const result = playWeird(state, input);
