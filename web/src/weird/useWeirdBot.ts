@@ -6,13 +6,12 @@ import {
   type Color,
   evaluateWeirdBot,
   type MoveInput,
-  nameOf,
   type Played,
   playWeird,
   stateFromHintSnapshot,
+  toMoveInput,
   weirdHintSnapshot,
   weirdLegalMoves,
-  type WeirdMove,
   type WeirdState,
   weirdStatus,
 } from 'shared';
@@ -27,9 +26,6 @@ export interface BotWorker {
 
 const createBotWorker = (): BotWorker =>
   new Worker(new URL('./bot.worker.ts', import.meta.url), { type: 'module' });
-
-const toInput = ({ from, to, kind, promotion }: WeirdMove): MoveInput =>
-  ({ from: nameOf(from), to: nameOf(to), via: kind, ...(promotion ? { promotion } : {}) });
 
 /** Nước máy đã đi, kèm nước đó để lưu như nước của người. */
 export type BotPlayed = Played & { move: MoveInput };
@@ -64,7 +60,7 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
     ? safe
     : [...scored.filter(({ move }) => move.kind === 'pass'), ...scored.filter(({ move }) => move.kind !== 'pass')];
   for (const { move } of order) {
-    const result = attempt(toInput(move));
+    const result = attempt(toMoveInput(move));
     if (result) return result;
   }
   throw new Error('Weird bot: không có nước đi được (ván đã xong?)');
