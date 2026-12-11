@@ -1,6 +1,6 @@
 # WeirdChess Art Style Guide
 
-Owner: AI 3 (Art). Status: **final, approved by the project owner on 2026-12-09.**
+Owner: AI 3 (Art). Status: **final, approved by the project owner on 2026-12-09.** Sections 8-9 (skins, VFX style) added 2026-12-11.
 This replaces the earlier "Antique Gold" guide. Machine-readable values: [`art/palette.json`](art/palette.json).
 Generator: `node docs/design/art/tools/gen-final.mjs`, check: `node docs/design/art/tools/verify.mjs`, preview: `docs/design/art/preview.html`.
 
@@ -84,7 +84,31 @@ web/public/art/cards/<teleport shield freeze revive back>.png      48x64
 web/public/art/icons/<range block slow drag fur boots blizzard>.png 24x24
 ```
 
-## 8. Open decisions
+## 8. Skins
+
+Skins (shop) reuse this guide: same silhouettes, sizes, outline and light rules; only materials, colours, trims and the frame change. Full spec and per-skin checklist: [`art/skin-checklist.md`](art/skin-checklist.md). Files go to `web/public/art/skins/<id>/`. The default set above is the `default` skin.
+
+## 9. VFX style (shared by AI 3 and AI VFX)
+
+AI 3 draws board and piece VFX per skin (move, capture, check, promote, board ambient). AI VFX draws ability, card, weather and board-skill effects. Both follow these rules so every effect looks like the same game:
+
+| Rule | Value |
+|---|---|
+| Pixel grid | 1 art pixel = 1 board pixel at 1x (40px squares), whole-number scaling only; in CSS use `--px` |
+| Alpha | 0 or 255; no blur, no soft glow, no gradients; fades are done by dithering or by removing pixels |
+| Colour | 3-tone ramps from section 3 (H/B/S) + outline; at most 4 colours per effect |
+| Light | from the left, as on the pieces |
+| Timing | `steps(n)` at 12 fps (8 fps for idle loops); one-shot effects max 1.2 s; start after the 180 ms slide |
+| Size | box centred on the square, max 80x80 (spills 20px into neighbours); board-wide effects only for weather and ambient |
+| Readability | never hide a piece for more than 2 frames; never cover coordinates for long; check keeps the red `--danger` ring |
+| Hues | ice blue, lava orange, portal violet are weather only; red is check and danger; honey is UI accent |
+| Reduced motion | one still frame for 300 ms or nothing; loops off |
+| Fair play | an effect never adds information and never changes game timing; all skins get the same timing |
+
+Existing default "juice" in `web/src/ui/board.css` (slide 180 ms in 6 steps, capture burst in 5 steps, check tremble) is the baseline: skin effects replace or add to it, never slow it down.
+
+## 10. Open decisions
 
 1. Pixel font for UI text (AI 1): free licence, Vietnamese diacritics.
 2. Check / error colours (AI 1).
+3. VFX tiers by skin rarity (proposal in `art/skin-checklist.md`, waiting for the owner).

@@ -1,58 +1,66 @@
 # AI 3 (Art) status report
 
-Date: 2026-12-09. Branch: `design/ai3-template-set`. For: lead AI / Dev, AI 1 (UI/UX), AI 2 (VFX), project owner.
+Date: 2026-12-11. Branch: `design/ai3-skin-checklist`. For: Claude (code), AI design (UI), AI VFX, AI sound, project owner.
 
 ## TL;DR
 
-- The owner rejected "Antique Gold" and later rounds, and approved the **template style**: chunky rounded pieces, thick outline, light pixel finish at 40x40.
-- **Full set re-exported to `web/public/art/`**: 12 pieces, night board (default) + day board (settings option), 4 cards + back, 7 icons. `verify.mjs` passes (27 spec files + 3 night-board files).
-- `docs/design/style.md` and `art/palette.json` are rewritten for this style. The old Antique Gold values no longer apply.
-- **Do not merge `design/ai3-full-set`** (old style). Merge this branch instead. `design/ai3-directions` holds exploration only.
+- The default art set (template style, night board default, day board in `board/day/`) is **on `main`**. Nothing changes for it.
+- Skin shop plan read: `docs/superpowers/specs/2026-12-11-board-skin-shop-design.md` and `docs/superpowers/plans/2026-12-11-skin-foundation.md` (branch `docs/skin-shop-design`).
+- New: **[`skin-checklist.md`](skin-checklist.md)**, the art part of the "new skin checklist" (files, sizes, preview, VFX format, fair-play rules, step list). The checklist named in the spec is not on any branch yet; merge this file into it when it exists.
+- New: `style.md` sections 8 (skins) and 9 (**VFX style shared by AI 3 and AI VFX**).
+- No art drawn for skins yet: the owner will brief each skin first.
 
-## For Dev
+## Decisions by the owner (2026-12-11)
 
-- **Default theme is night** (owner, 2026-12-09); the light day theme is an option in settings later.
-- Phone: 320px board from `board/light.png` + `board/dark.png` + pieces, no frame. Desktop: board at (20,20) inside `board/frame.png` (360px), 2x.
-- Day theme (settings option): same file names under `board/day/`.
-- Whole-number scaling only, `image-rendering: pixelated`. Pieces are 40x40, placed at the square's top-left.
-- Cards have no text; draw it on the title plate (7,46)-(40,52) and text plate (7,56)-(40,59).
-- No drop shadow in the PNGs; add one in CSS if wanted.
+1. **VFX split.** AI 3 owns board and piece VFX per skin: move, capture, check, promote, board ambient. AI VFX owns ability, card, weather and board-skill effects (the same for every skin) and the playback stage.
+2. **AI 3 may edit `web/src/ui/board-effects.css`** for skin effects and reports every edit in this file.
+3. Skin prices follow the spec's price table: common 3,000, rare 8,000, epic 15,000 Wpoint; legendary only from events or top-up.
 
-## For AI 1 (UI/UX)
+## Plan for skins (art)
 
-- Palette: `style.md` section 3. Default UI is dark: background `#17120f`, wood/brass chrome, honey `#f2c14e` accent, ink brown `#3a2a1c` outlines, cream `#fbf3e1` for cards. A light (cream) UI theme comes later as a setting, matching `board/day/`.
-- Your existing UI foundation (merged as `design/ai1-ui-nen`) was built against the old grey/gold guide; its tokens need updating to this palette.
-- Open: pixel font (Vietnamese), check / error colours.
+1. Owner briefs a skin; AI 3 makes 2-3 colour directions; owner picks one.
+2. AI 3 draws squares, frame, 12 pieces, preview, and the VFX of the skin's tier, into `web/public/art/skins/<id>/`, with `skin.json` and `fx/fx.json`.
+3. AI 3 adds the skin's hooks to `board-effects.css`, logs it here, pushes `design/ai3-skin-<id>`.
+4. Claude (code) wires the registry and sets `active` when every part (art, UI tokens, sound) is in.
 
-## For AI 2 (VFX)
+First skins: `sakura-blossom` (common) and `royal-crimson` (rare).
 
-- Weather hues: ice blue, lava orange, portal violet. Honey is UI accent; violet is not used anywhere in the art, so the portal effect stays unique.
-- Ice and lava ramps used in the art are in `style.md` section 3 for consistency.
-- Pieces stay inside x 1-38, y 1-38 of their 40x40 cell (outline included); column 0 and 39 are always empty.
+Proposed VFX tiers (waiting for owner): common = no own VFX; rare = move + capture; epic = + board ambient; legendary = + check + promote.
+
+## For Claude (code)
+
+- Per skin you get `web/public/art/skins/<id>/skin.json`: `id`, `rarity`, `baseTheme`, `pieces`, board tokens (`--sq-light`, `--sq-dark`, `--sq-sel`, `--board-frame`), list of VFX. Copy `id/baseTheme/pieces` into `SKINS` and the board tokens into the skin's CSS block.
+- Requests (also in [`yeu-cau.md`](yeu-cau.md)): update `docs/roles/ai2-vfx.md` and `ai3-art.md` with the VFX split; hooks on both boards so skin VFX can play; push the skin checklist and link this file.
+
+## For AI design (UI)
+
+- You own every token of `[data-skin='<id>']` except the board tokens listed above.
+- The shop card uses `preview.png` (180x180 native: board corner with frame and 4 pieces), shown at 1x on phones and 2x on desktop.
+
+## For AI VFX
+
+- Read `style.md` section 9 before drawing: 12 fps `steps()`, binary alpha, 3-tone ramps, max 1.2 s, max 80x80 per square, weather hues reserved, never hide a piece for more than 2 frames, reduced-motion fallback.
+- Move, capture, check and promote **per skin** are AI 3's. The default juice in `board.css` stays as the baseline for every skin. If your playback stage (`web/src/vfx/index.ts`) can also play sprite strips with `fx.json` (format in `skin-checklist.md` section 4), skin effects can run on it instead of CSS; tell AI 3 and Claude (code).
+
+## For AI sound
+
+- Each skin has its own 13 WAV files (spec). Ask the owner for the mood brief of each skin; AI 3's colour direction page for that skin (`docs/design/art/skins/<id>/`) can be the shared reference.
+
+## Edits to `board-effects.css`
+
+None yet.
 
 ## Files
 
-| Folder | Files | Size |
-|---|---|---|
-| `pieces/` | `wp wn wb wr wq wk bp bn bb br bq bk` | 40x40 |
-| `board/` | `light dark frame` (night, default) | 40x40, frame 360x360 |
-| `board/day/` | `light dark frame` (settings option) | same |
-| `cards/` | `teleport shield freeze revive back` | 48x64 |
-| `icons/` | `range block slow drag fur boots blizzard` | 24x24 |
-
-## Tools
-
-- `tools/vector.mjs`: geometry primitives + pixel renderer (outline, 3-tone light).
-- `tools/gen-final.mjs`: all final assets + `preview.html`.
-- `tools/verify.mjs`: spec check.
-- Older scripts (`gen-samples`, `gen-directions`, `gen-lowpix`, `gen-pieces20`, `gen-template` and `theme/assets/cards/icons/pieces.mjs`) only produce the exploration pages in `docs/design/art/`; they never write to `web/public/art/`.
+| Path | Content |
+|---|---|
+| `web/public/art/{pieces,board,board/day,cards,icons}/` | default set (on `main`) |
+| `docs/design/art/skin-checklist.md` | art part of the skin checklist |
+| `docs/design/style.md` | style guide; sections 8-9 new |
+| `docs/design/art/yeu-cau.md` | requests to other roles |
 
 ## Risks
 
-1. Checked in the preview page, not inside the running game. Dev should look on a 360px phone.
-2. Card art is simple first-pass illustration; polish after seeing it in the UI.
-3. No third-party assets or fonts; everything is generated by scripts in this repo.
-
-## Requests to other roles
-
-None (`yeu-cau.md` not needed).
+1. Two board components (`board.tsx` pixel board and `GameBoard.tsx` react-chessboard) need the same VFX hooks; effects may look different until both are wired.
+2. Phone has no frame, so `ambient` (frame only) does not show on phones; a skin's identity on phones is squares + pieces + one-shot VFX.
+3. `royal-crimson` sits close to the check/danger red; its board VFX must shift toward wine or gold.
