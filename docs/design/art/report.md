@@ -34,6 +34,18 @@ Owner asked for the 11 ability v2 badges and the weather icons, in the "sticker"
 - **For Dev / AI 1:** replace the letter chips (`.wc-badge`) with `<img>`: desktop `/art/icons/<code>.png` shown at **24px (1x)**, phone `/art/icons/small/<code>.png` at **12px (1x)**, `image-rendering: pixelated`, keep the ability name in `title`/`aria-label`. Weather panel can use `/art/icons/<ice|lava|portal>.png` at 24px (Ice Age may stop borrowing `blizzard`). The old v1 icons `range block slow drag` are no longer used by the rules and stay only until Dev removes them.
 - Not done: a separate logo (AI 1 marked it optional).
 
+## Sakura direction C chosen (2026-12-11): painted board, two scene options
+
+Owner chose direction C (redrawn pieces) and asked for the board to be **one miniature painting**, not a repeated tile pattern, under a soft wash so the squares still read.
+
+- Scene 1 `lake`: spring lake at dusk (mountain, sun, pagoda island echoing the rook, torii, big cherry tree on the left).
+- Scene 2 `pond`: koi pond seen from above like a map (pond, koi, lilies, stepping stones, cherry canopies over two corners).
+- Preview: `docs/design/art/skins/sakura/board/index.html`. Files per scene in `board/<lake|pond>/`: `board.png` (320x320, painting + wash + **checker baked in**, opaque), `scene.png` (painting + wash only), `frame.png` (plum frame with blossom corners), `preview.png` (framed board with the C pieces). Generator: `tools/gen-sakura-board.mjs` (shared code in `tools/sakura-lib.mjs`).
+- Readability: mean L* of light vs dark squares differs by 25 (need 12); hues of the painting are kept (light squares are lifted toward white, dark squares dimmed with a violet tint).
+- Phone: the same 320x320 painting, no frame. Desktop: 2x.
+
+**Needs code (see `yeu-cau.md`)**: a painted board is a new kind of skin asset. The board needs a background image behind transparent squares.
+
 ## Sakura skin: three demo directions (2026-12-11, no effects yet)
 
 Mood: dreamy and healing, a calm contrast to the battle and survival feel of the game. Light base theme, pink on plum, reference: the pixel cherry tree the owner sent.

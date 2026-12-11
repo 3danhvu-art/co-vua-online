@@ -26,6 +26,7 @@ Folder: `web/public/art/skins/<id>/`. `<id>` is the shop id, for example `sakura
 | `light.png`, `dark.png` | 40x40 | no | only if the squares have a pattern; plain squares are tokens |
 | `preview.png` | 180x180 | yes | shop card art, see section 3 |
 | `fx/<name>.png` + `fx/fx.json` | see section 4 | by rarity | board and piece VFX |
+| `board.png` | 320x320 | no | **painted board**: one painting for the whole board with the checker baked in (opaque); replaces `light/dark`. Needs the board-image support asked in `yeu-cau.md` item 5 |
 | `skin.json` | - | yes | manifest, see section 5 |
 
 Generator: one script per skin in `docs/design/art/tools/skins/<id>.mjs`, using `vector.mjs`, writing only into that skin's folder. `verify.mjs` gets a skin mode that checks every file above.
