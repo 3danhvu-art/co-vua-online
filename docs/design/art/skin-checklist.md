@@ -23,7 +23,7 @@ Folder: `web/public/art/skins/<id>/`. `<id>` is the shop id, for example `sakura
 |---|---|---|---|
 | `pieces/<wp wn wb wr wq wk bp bn bb br bq bk>.png` | 40x40 | yes | same template silhouettes as the default set (see below) |
 | `frame.png` | 360x360 | yes | 20px border, transparent 320x320 hole at (20,20); used as `border-image` slice 20 |
-| `light.png`, `dark.png` | 40x40 | no | only if the squares have a pattern; plain squares are tokens |
+| `light.png`, `dark.png` | 40x40 | no | textured square tiles (set `"tiles": true` in `skin.json`); plain squares are tokens only |
 | `preview.png` | 180x180 | yes | shop card art, see section 3 |
 | `fx/<name>.png` + `fx/fx.json` | see section 4 | by rarity | board and piece VFX |
 | `board.png` | 320x320 | no | **painted board**: one painting for the whole board with the checker baked in (opaque); replaces `light/dark`. Needs the board-image support asked in `yeu-cau.md` item 5 |

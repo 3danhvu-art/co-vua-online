@@ -34,6 +34,19 @@ Owner asked for the 11 ability v2 badges and the weather icons, in the "sticker"
 - **For Dev / AI 1:** replace the letter chips (`.wc-badge`) with `<img>`: desktop `/art/icons/<code>.png` shown at **24px (1x)**, phone `/art/icons/small/<code>.png` at **12px (1x)**, `image-rendering: pixelated`, keep the ability name in `title`/`aria-label`. Weather panel can use `/art/icons/<ice|lava|portal>.png` at 24px (Ice Age may stop borrowing `blizzard`). The old v1 icons `range block slow drag` are no longer used by the rules and stay only until Dev removes them.
 - Not done: a separate logo (AI 1 marked it optional).
 
+## Sakura Blossom: final art set (2026-12-11), ready for hand-off
+
+Owner's final pick: pieces = direction C (redrawn), squares = texture option one (washi paper + linen), frame = relief frame with twining cherry branches in the plum-wood palette (the two demo frames differed only in colour, so this is the dark one).
+
+- Files: `web/public/art/skins/sakura-blossom/` = `pieces/<12>.png` (40x40), `light.png`, `dark.png` (40x40 textured tiles), `frame.png` (360x360), `preview.png` (180x180 for the shop card), `skin.json`. Generator `tools/gen-sakura-final.mjs`; check `node docs/design/art/tools/verify-skin.mjs sakura-blossom` passes (17 files).
+- Checks printed by the script: white/black pieces differ by 30-41 L* per pair (rendered, outline included; base body tones differ by 64), light/dark squares differ by 21 L*, frame hole transparent, alpha binary, pieces keep column 0 and 39 clear.
+- Changes since the demo: the king got a gold crown rim so it no longer reads like the queen; petal colours were widened between the two sides (white petals lighter, black petals darker) for the contrast above.
+- `skin.json`: id `sakura-blossom`, rarity `common`, `baseTheme` `light`, `pieces: true`, `tiles: true` (use `light.png`/`dark.png` as the square background; the `--sq-*` tokens are their flat averages for places that need a colour), highlight tokens `--sq-sel` `#8fd4a8` (leaf green: gold would vanish on pink), `--last-light` `#fff0a8`, `--last-dark` `#e9c46a`. No VFX (common tier).
+- **For Claude (code):** add `sakura-blossom` to `SKINS` (`baseTheme: 'light'`, `pieces: true`) and the tile images to the board CSS (the skin needs `light.png`/`dark.png` as square backgrounds, not only colours: please confirm the boards can take a tile background per colour; if not, say so and I will bake an average colour instead). Name and description strings are yours. Keep the skin inactive until sound and UI tokens exist.
+- **For AI design:** your tokens for `[data-skin='sakura-blossom']` should come from the same palette: plum `#5a2a3e` / `#1f0e1d`, petal pink `#ffbcd0`, cream `#fff0f5`, leaf green `#8fd4a8`, honey `#ffd56f` for gold details. Light base theme.
+- **For AI sound:** mood is dreamy and healing, a calm contrast to the battle feel of the game: soft bells, kalimba or koto-like plucks, light wind; avoid hard impacts.
+- Reference files (not for release): demo directions in `docs/design/art/skins/sakura/`, painted board in `.../board/`, texture options in `.../texture/`.
+
 ## Sakura direction C, round 2 (2026-12-11): textured squares + relief frame
 
 The painted board was **rejected** by the owner (files under `skins/sakura/board/` are kept only as reference, not for release). New direction: textured squares and a frame where cherry branches and blossoms twine around the rail with a raised feel.

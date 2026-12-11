@@ -9,7 +9,7 @@ export { PIECE_ORDER };
 export const T = (H, B, S) => ({ H, B, S });
 export const PAL = {
   body: { w: T('#fffaf6', '#fbe3e1', '#e0b4bd'), b: T('#8a5f86', '#5e3556', '#3e2038') },
-  petal: { w: T('#ffe3ec', '#ffa8c4', '#e0609a'), b: T('#e58ab0', '#c2487f', '#8a2a5e') },
+  petal: { w: T('#fff0f5', '#ffbcd0', '#e87aa6'), b: T('#c9649a', '#9c3a6e', '#6e2050') },
   accent: { w: T('#ffd0de', '#ff9bbb', '#e0609a'), b: T('#ffb3cc', '#ff7fa6', '#d4508a') }, // pink details on a body
   leaf: { w: T('#d6f0b8', '#a5d68e', '#72b078'), b: T('#7aa072', '#4f7a5a', '#35563f') },
   wood: { w: T('#b8805a', '#8a5a40', '#5e3a2c'), b: T('#7a4a52', '#533039', '#38202a') },
@@ -115,6 +115,7 @@ export const C = {
     { kind: 'wood', add: [poly([[43, 60], [57, 60], [62, 76], [38, 76]])] },
     { kind: 'petal', add: [circle(27, 46, 15), circle(50, 38, 19), circle(73, 46, 15), circle(50, 56, 14)] },
     { kind: 'gold', add: [rect(46, 0, 54, 24, 1.5), rect(38, 7, 62, 15, 1.5)], outline: 1 },
+    { kind: 'gold', add: [rect(30, 60, 70, 67, 2)], outline: 1 },
   ],
 };
 export function pieceC(type, side) {
