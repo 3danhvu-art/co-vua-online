@@ -34,6 +34,16 @@ Owner asked for the 11 ability v2 badges and the weather icons, in the "sticker"
 - **For Dev / AI 1:** replace the letter chips (`.wc-badge`) with `<img>`: desktop `/art/icons/<code>.png` shown at **24px (1x)**, phone `/art/icons/small/<code>.png` at **12px (1x)**, `image-rendering: pixelated`, keep the ability name in `title`/`aria-label`. Weather panel can use `/art/icons/<ice|lava|portal>.png` at 24px (Ice Age may stop borrowing `blizzard`). The old v1 icons `range block slow drag` are no longer used by the rules and stay only until Dev removes them.
 - Not done: a separate logo (AI 1 marked it optional).
 
+## Sakura skin: three demo directions (2026-12-11, no effects yet)
+
+Mood: dreamy and healing, a calm contrast to the battle and survival feel of the game. Light base theme, pink on plum, reference: the pixel cherry tree the owner sent.
+
+- **A. Blossom pieces:** pieces carry the detail (pink blossoms, petal collar, flowered crown balls); board plain pink on plum wood.
+- **B. Blossom board:** petals on every square, a flowering branch around the frame, blossom corners; pieces only recoloured, with a pink collar and one petal dot.
+- **C. Redrawn pieces:** flower pawn, pagoda rook, bud bishop, horse with a blossom mane, bloom queen, cherry-tree king; plain board.
+
+Preview: `docs/design/art/skins/sakura/index.html` (files per direction in `a/ b/ c/`). Generator: `tools/gen-sakura.mjs` (writes only under `docs/design/art/skins/sakura/`, nothing goes to `web/public/art` until the owner picks). Piece silhouettes moved to `tools/shapes.mjs` (shared with `gen-final.mjs`, output unchanged). Contrast: white/black piece bodies differ by 64 L* (need 35); light/dark squares by 17 / 20 / 23 L* (need 12).
+
 ## Plan for skins (art)
 
 1. Owner briefs a skin; AI 3 makes 2-3 colour directions; owner picks one.
