@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fenToPlacement, placementToFen, sanitizeAndValidateFen } from './validateFen';
+import { fenToPlacement, getPositionEndReason, placementToFen, sanitizeAndValidateFen } from './validateFen';
 
 describe('validateFen & board editor helpers', () => {
   it('chấp nhận thế cờ xuất phát hợp lệ', () => {
@@ -31,5 +31,27 @@ describe('validateFen & board editor helpers', () => {
     expect(back.turn).toBe('w');
     expect(back.castling.K).toBe(true);
     expect(back.castling.Q).toBe(false);
+  });
+
+  it('giữ ô en passant đúng và bộ đếm nước khi nạp FEN', () => {
+    const fen = '4k3/8/8/3Pp3/8/8/8/4K3 w - e6 0 10';
+    expect(sanitizeAndValidateFen(fen)).toEqual({ valid: true, normalizedFen: fen });
+    const { pieces, turn, castling, moveState } = fenToPlacement(fen);
+    expect(placementToFen(pieces, turn, castling, moveState)).toBe(fen);
+  });
+
+  it('gỡ ô en passant khi ô xuất phát bị chặn hoặc bộ đếm không khớp', () => {
+    expect(sanitizeAndValidateFen('4k3/4r3/8/3Pp3/8/8/8/4K3 w - e6 0 10')).toEqual({
+      valid: true, normalizedFen: '4k3/4r3/8/3Pp3/8/8/8/4K3 w - - 0 10',
+    });
+    expect(sanitizeAndValidateFen('4k3/8/8/3Pp3/8/8/8/4K3 w - e6 7 10')).toEqual({
+      valid: true, normalizedFen: '4k3/8/8/3Pp3/8/8/8/4K3 w - - 7 10',
+    });
+  });
+
+  it('phát hiện các thế đã kết thúc theo cùng luật với ván Bot', () => {
+    expect(getPositionEndReason('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')).toBe('stalemate');
+    expect(getPositionEndReason('4k3/8/8/8/8/8/8/R3K3 w - - 100 80')).toBe('fiftyMoveRule');
+    expect(getPositionEndReason('4k3/8/8/8/8/8/8/R3K3 w - - 98 80')).toBeNull();
   });
 });

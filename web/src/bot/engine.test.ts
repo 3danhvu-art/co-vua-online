@@ -1,13 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createEngine, LEVELS, type UciWorker } from './engine';
 
-function fakeWorker() {
+function fakeWorker(autoReady = true) {
   const sent: string[] = [];
   const worker: UciWorker & { say: (line: string) => void; closed: boolean } = {
     onmessage: null,
     onerror: null,
     closed: false,
-    postMessage: (line: string) => void sent.push(line),
+    postMessage(line: string) {
+      sent.push(line);
+      if (line === 'isready' && autoReady) queueMicrotask(() => this.say('readyok'));
+    },
     terminate() { this.closed = true; },
     say(line: string) { this.onmessage?.({ data: line }); },
   };
@@ -16,19 +19,31 @@ function fakeWorker() {
 const tick = () => new Promise((done) => setTimeout(done, 0));
 
 describe('createEngine', () => {
-  it('gửi thế cờ, mức cao nhất và trả nước máy chọn', async () => {
-    const { worker, sent } = fakeWorker();
+  it('đợi Stockfish sẵn sàng ở cả hai bước trước khi tìm nước ở mức 2200', async () => {
+    const { worker, sent } = fakeWorker(false);
     const answer = createEngine(worker).bestMove(['e2e4'], LEVELS.elo2200);
     await tick();
-    worker.say('uciok');
+    worker.say('option name UCI_ShowWDL type check default false\nuciok');
+    await tick();
+    expect(sent).toEqual(['uci', 'setoption name UCI_ShowWDL value true', 'ucinewgame', 'isready']);
+    worker.say('readyok');
+    await tick();
+    expect(sent.at(-1)).toBe('isready');
+    expect(sent.some((line) => line.startsWith('position '))).toBe(false);
+    worker.say('readyok');
     await tick();
     expect(sent).toEqual([
       'uci',
-      'setoption name UCI_LimitStrength value false',
+      'setoption name UCI_ShowWDL value true',
+      'ucinewgame',
+      'isready',
+      'setoption name UCI_LimitStrength value true',
+      'setoption name UCI_Elo value 2200',
       'setoption name Skill Level value 20',
       'setoption name MultiPV value 1',
+      'isready',
       'position startpos moves e2e4',
-      'go movetime 1000',
+      'go movetime 800',
     ]);
     worker.say('info depth 1');
     worker.say('bestmove e7e5 ponder g1f3');
@@ -119,6 +134,19 @@ describe('createEngine', () => {
     worker.onerror?.(new Error('404'));
     await expect(answer).rejects.toThrow('Could not load the Stockfish worker');
   });
+
+  it('giới hạn UCI_Elo theo giá trị Stockfish 19 hỗ trợ và chờ reset trước ván mới', async () => {
+    const { worker, sent } = fakeWorker();
+    const engine = createEngine(worker);
+    worker.say('uciok');
+    await engine.newGame?.();
+    const answer = engine.bestMove([], { ...LEVELS.elo2200, uciElo: 3500 });
+    await tick();
+    expect(sent.filter((command) => command === 'ucinewgame')).toHaveLength(2);
+    expect(sent).toContain('setoption name UCI_Elo value 3190');
+    worker.say('bestmove e2e4');
+    await answer;
+  });
 });
 
 describe('analyse', () => {
@@ -127,10 +155,11 @@ describe('analyse', () => {
     const answer = createEngine(worker).analyse(['e2e4'], 12);
     worker.say('uciok');
     await tick();
-    expect(sent.slice(-5)).toEqual([
+    expect(sent.slice(-6)).toEqual([
       'setoption name UCI_LimitStrength value false',
       'setoption name Skill Level value 20',
       'setoption name MultiPV value 1',
+      'isready',
       'position startpos moves e2e4',
       'go depth 12',
     ]);
@@ -138,7 +167,7 @@ describe('analyse', () => {
     worker.say('info depth 12 score cp -31 nodes 9');
     worker.say('info depth 12 score cp -99 lowerbound nodes 9');
     worker.say('bestmove e7e5');
-    expect(await answer).toEqual({ score: { cp: -31 }, best: 'e7e5', lines: [] });
+    expect(await answer).toEqual({ score: { cp: -31 }, best: 'e7e5', lines: [], depth: 12 });
   });
 
   it('phân tích được thế cờ FEN với multipv 2', async () => {
@@ -154,10 +183,70 @@ describe('analyse', () => {
     expect(await answer).toEqual({
       score: { mate: 1 },
       best: 'e1e8',
+      depth: 12,
       lines: [
         { score: { mate: 1 }, moves: ['e1e8'] },
         { score: { cp: 300 }, moves: ['g1f1'] },
       ],
     });
+  });
+
+  it('giữ trọn lớp MultiPV gần nhất khi dừng giữa một lớp sâu hơn', async () => {
+    const { worker, sent } = fakeWorker();
+    const onProgress = vi.fn();
+    const answer = createEngine(worker).analyse([], 12, 2, undefined, { nodes: 8000, onProgress });
+    worker.say('uciok');
+    await tick();
+    expect(sent.at(-1)).toBe('go nodes 8000');
+    worker.say('info depth 6 multipv 1 score cp 12 wdl 30 950 20 pv e2e4');
+    expect(onProgress).not.toHaveBeenCalled();
+    worker.say('info depth 6 multipv 2 score cp 10 pv d2d4');
+    worker.say('info depth 7 multipv 1 score cp 31 pv d2d4');
+    worker.say('bestmove d2d4');
+    const complete = await answer;
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(onProgress).toHaveBeenCalledWith(complete);
+    expect(complete).toMatchObject({ depth: 6, best: 'e2e4', score: { cp: 12 }, wdl: [30, 950, 20] });
+    expect(complete.lines.map(({ moves }) => moves[0])).toEqual(['e2e4', 'd2d4']);
+  });
+
+  it('vẫn phát tiến độ khi số nước hợp lệ ít hơn MultiPV được yêu cầu', async () => {
+    const { worker, sent } = fakeWorker();
+    const onProgress = vi.fn();
+    const fen = '8/8/8/8/8/6k1/8/6rK w - - 0 1';
+    const answer = createEngine(worker).analyse([], 12, 3, fen, { movetime: 100, onProgress });
+    worker.say('uciok');
+    await tick();
+    expect(sent.at(-1)).toBe('go movetime 100');
+    worker.say('info depth 6 multipv 1 score cp 0 pv h1g1');
+    expect(onProgress).toHaveBeenCalledWith(expect.objectContaining({ depth: 6, best: 'h1g1' }));
+    worker.say('bestmove h1g1');
+    expect((await answer).lines).toHaveLength(1);
+  });
+
+  it('chờ bestmove cũ sau khi hủy và chỉ gửi stop cho yêu cầu đang chạy', async () => {
+    const { worker, sent } = fakeWorker();
+    const engine = createEngine(worker);
+    const active = new AbortController();
+    const queued = new AbortController();
+    const first = engine.analyse([], 12, 1, undefined, { signal: active.signal });
+    const skipped = engine.analyse(['e2e4'], 12, 1, undefined, { signal: queued.signal });
+    const next = engine.analyse(['d2d4'], 6);
+    const stopped = expect(first).rejects.toMatchObject({ name: 'AbortError' });
+    const cancelled = expect(skipped).rejects.toMatchObject({ name: 'AbortError' });
+    worker.say('uciok');
+    await tick();
+    active.abort();
+    queued.abort();
+    await tick();
+    expect(sent.filter((line) => line === 'stop')).toHaveLength(1);
+    expect(sent.filter((line) => line.startsWith('go '))).toEqual(['go depth 12']);
+    worker.say('bestmove e2e4');
+    await stopped;
+    await cancelled;
+    await tick();
+    expect(sent.filter((line) => line.startsWith('position '))).toEqual(['position startpos', 'position startpos moves d2d4']);
+    worker.say('bestmove d7d5');
+    expect((await next).best).toBe('d7d5');
   });
 });

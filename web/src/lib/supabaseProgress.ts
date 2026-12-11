@@ -110,17 +110,37 @@ export async function syncLearningProgressOnLogin(
     client?: SupabaseClient | null;
     syncClient?: SyncClient | null;
     store?: ProgressStore;
+    signal?: AbortSignal;
   },
 ): Promise<LearningProgressSnapshot> {
   const store = opts?.store ?? localStorage;
-  const local = buildLocalSnapshot(store);
   const syncClient = opts?.syncClient !== undefined ? opts.syncClient : createSupabaseSyncClient(opts?.client);
-  if (!syncClient || !userId) return local;
+  if (!syncClient || !userId || opts?.signal?.aborted) return buildLocalSnapshot(store);
 
   const cloud = await syncClient.fetchProgress(userId);
+  const local = buildLocalSnapshot(store);
+  if (opts?.signal?.aborted) return local;
   const merged = mergeLearningProgress(local, cloud);
   applySnapshotToLocal(merged, store);
   for (const listener of mergeListeners) listener(merged);
-  await syncClient.upsertProgress(userId, merged);
+  if (!cloud || !progressMatches(merged, cloud)) {
+    await syncClient.upsertProgress(userId, merged);
+  }
   return merged;
+}
+
+function progressMatches(left: LearningProgressSnapshot, right: LearningProgressSnapshot): boolean {
+  const sameIds = (keys: readonly string[], other: readonly string[]): boolean => {
+    const ids = new Set(keys);
+    const otherIds = new Set(other);
+    return ids.size === otherIds.size && other.every((id) => ids.has(id));
+  };
+  const row = snapshotToRow('', left);
+  return row.puzzle_rating === right.puzzleRating
+    && row.puzzle_streak === right.puzzleStreak
+    && row.puzzle_best_streak === right.puzzleBestStreak
+    && Date.parse(left.updatedAt) === Date.parse(right.updatedAt)
+    && sameIds(row.solved_puzzle_ids, right.solvedPuzzleIds)
+    && sameIds(row.failed_puzzle_ids, right.failedPuzzleIds)
+    && sameIds(row.completed_lesson_ids, right.completedLessonIds);
 }

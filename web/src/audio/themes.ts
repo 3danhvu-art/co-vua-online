@@ -51,22 +51,25 @@ export const SOUND_PACK_LABELS: Record<SoundPackId, MessageKey> = {
   'royal-crimson': "soundPack.royal-crimson",
 };
 
-export const VISUAL_THEME_MUSIC: Record<VisualThemeId, { label: MessageKey; musicPath: string }> = {
+// Enable only after all four tracks are included in public/audio/music.
+export const MUSIC_ASSETS_AVAILABLE = false;
+
+export const VISUAL_THEME_MUSIC: Record<VisualThemeId, { label: MessageKey; musicPath: string | null }> = {
   'classic-dark': {
     label: "visualTheme.classic-dark.label",
-    musicPath: 'audio/music/classic-dark.wav',
+    musicPath: MUSIC_ASSETS_AVAILABLE ? 'audio/music/classic-dark.ogg' : null,
   },
   'meadow-light': {
     label: "visualTheme.meadow-light.label",
-    musicPath: 'audio/music/meadow-light.wav',
+    musicPath: MUSIC_ASSETS_AVAILABLE ? 'audio/music/meadow-light.ogg' : null,
   },
   'sakura-blossom': {
     label: "visualTheme.sakura-blossom.label",
-    musicPath: 'audio/music/sakura-blossom.wav',
+    musicPath: MUSIC_ASSETS_AVAILABLE ? 'audio/music/sakura-blossom.ogg' : null,
   },
   'royal-crimson': {
     label: "visualTheme.royal-crimson.label",
-    musicPath: 'audio/music/royal-crimson.wav',
+    musicPath: MUSIC_ASSETS_AVAILABLE ? 'audio/music/royal-crimson.ogg' : null,
   },
 };
 

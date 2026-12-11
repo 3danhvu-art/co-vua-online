@@ -53,6 +53,7 @@ describe('Bot Elo calibration invariants', () => {
     for (const [key, elo] of [
       ['elo1500', 1500],
       ['elo1800', 1800],
+      ['elo2200', 2200],
       ['elo2500', 2500],
       ['elo2800', 2800],
     ] as const) {
@@ -60,7 +61,7 @@ describe('Bot Elo calibration invariants', () => {
       expect(LEVELS[key].uciElo).toBe(elo);
     }
 
-    for (const key of ['elo2200', 'elo3200', 'elo3600'] as const) {
+    for (const key of ['elo3200', 'elo3600'] as const) {
       expect(LEVELS[key].limitStrength).toBe(false);
       expect(LEVELS[key].skill).toBe(20);
     }

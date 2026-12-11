@@ -32,6 +32,7 @@ export function createGameServer(options: GameServerOptions) {
     now: options.now ?? Date.now,
     random: options.random ?? Math.random,
     onFinished: options.onFinished ?? (() => {}),
+    queueEngineReviews: options.queueEngineReviews,
   });
   const httpServer = createServer((request, response) => {
     response.writeHead(request.url === '/health' ? 200 : 404).end();

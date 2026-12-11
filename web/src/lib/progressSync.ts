@@ -19,6 +19,9 @@ export type LearningProgressRow = {
   updated_at: string;
 };
 
+const MAX_SYNC_IDS = 1000;
+const syncIds = (ids: readonly string[]) => Array.from(new Set(ids)).slice(-MAX_SYNC_IDS);
+
 export function rowToSnapshot(row: LearningProgressRow): LearningProgressSnapshot {
   return {
     puzzleRating: row.puzzle_rating,
@@ -37,9 +40,9 @@ export function snapshotToRow(userId: string, snap: LearningProgressSnapshot): L
     puzzle_rating: Math.max(100, Math.min(3500, Math.round(snap.puzzleRating))),
     puzzle_streak: Math.max(0, Math.round(snap.puzzleStreak)),
     puzzle_best_streak: Math.max(0, Math.round(snap.puzzleBestStreak)),
-    solved_puzzle_ids: Array.from(new Set(snap.solvedPuzzleIds)),
-    failed_puzzle_ids: Array.from(new Set(snap.failedPuzzleIds)),
-    completed_lesson_ids: Array.from(new Set(snap.completedLessonIds)),
+    solved_puzzle_ids: syncIds(snap.solvedPuzzleIds),
+    failed_puzzle_ids: syncIds(snap.failedPuzzleIds),
+    completed_lesson_ids: syncIds(snap.completedLessonIds),
     updated_at: snap.updatedAt || new Date().toISOString(),
   };
 }
@@ -57,18 +60,21 @@ export function mergeLearningProgress(
 ): LearningProgressSnapshot {
   if (!cloud) return { ...local };
 
+  const parsedLocalTime = Date.parse(local.updatedAt);
+  const parsedCloudTime = Date.parse(cloud.updatedAt);
+  const localTime = Number.isFinite(parsedLocalTime) ? parsedLocalTime : -Infinity;
+  const cloudTime = Number.isFinite(parsedCloudTime) ? parsedCloudTime : -Infinity;
+  const preferLocal = localTime > cloudTime
+    || (localTime === cloudTime && local.solvedPuzzleIds.length > cloud.solvedPuzzleIds.length);
+  const latestTime = Math.max(localTime, cloudTime);
+
+  // Keep the full history in local storage. Only the outgoing row has an ID limit.
   const solvedSet = new Set<string>([...cloud.solvedPuzzleIds, ...local.solvedPuzzleIds]);
   const completedSet = new Set<string>([...cloud.completedLessonIds, ...local.completedLessonIds]);
   const failedSet = new Set<string>([...cloud.failedPuzzleIds, ...local.failedPuzzleIds]);
   for (const id of solvedSet) {
     failedSet.delete(id);
   }
-
-  const localTime = Date.parse(local.updatedAt) || 0;
-  const cloudTime = Date.parse(cloud.updatedAt) || 0;
-  const preferLocal =
-    localTime > cloudTime ||
-    (localTime === cloudTime && local.solvedPuzzleIds.length > cloud.solvedPuzzleIds.length);
 
   const puzzleBestStreak = Math.max(local.puzzleBestStreak, cloud.puzzleBestStreak);
   const puzzleStreak = preferLocal ? local.puzzleStreak : cloud.puzzleStreak;
@@ -81,7 +87,7 @@ export function mergeLearningProgress(
     solvedPuzzleIds: Array.from(solvedSet),
     failedPuzzleIds: Array.from(failedSet),
     completedLessonIds: Array.from(completedSet),
-    updatedAt: new Date(Math.max(localTime, cloudTime, Date.now())).toISOString(),
+    updatedAt: new Date(Number.isFinite(latestTime) ? latestTime : Date.now()).toISOString(),
   };
 }
 

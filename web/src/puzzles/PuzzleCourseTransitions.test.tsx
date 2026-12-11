@@ -5,10 +5,14 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ChessboardOptions } from 'react-chessboard';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ErrorBoundary from '../app/ErrorBoundary';
+import type { Engine } from '../bot/engine';
 import CoursePage from '../courses/CoursePage';
+import EndgameDrill from '../courses/EndgameDrill';
 import { LESSONS } from '../courses/data';
+import { ENDGAME_DRILLS } from '../courses/endgameDrills';
 import GameBoard from '../GameBoard';
 import PuzzleGame from './PuzzleGame';
+import { PUZZLES } from './data';
 
 let board: ChessboardOptions;
 vi.mock('react-chessboard', () => ({
@@ -66,6 +70,38 @@ describe('Puzzle & Course next-step transitions (anti blank-screen regression)',
     fireEvent.click(screen.getByRole('button', { name: /Bài tiếp theo/i }));
 
     expect(screen.getByText(/Tìm nước tốt nhất cho Trắng/i)).toBeTruthy();
+  });
+
+  it('đi tiếp và hoàn thành biến tàn cuộc khác lời giải chính', async () => {
+    const puzzle = PUZZLES.find((item) => item.id === 'pz-19')!;
+    render(<PuzzleGame puzzles={[puzzle]} />);
+
+    playDrop('e4', 'f5');
+    await screen.findByText('Chính xác! Hãy tìm nước đi tiếp theo.');
+    expect(screen.getByTestId('mock-chessboard').getAttribute('data-fen')).toContain('8/5k2/8/5K2');
+
+    playDrop('e3', 'e4');
+    await screen.findByText('Đã giải xong!');
+  });
+
+  it('cho phép Đen đi lại nước đầu trong thế Philidor', () => {
+    const drill = ENDGAME_DRILLS.find((item) => item.id === 'drill-philidor')!;
+    const createEngine = () => ({
+      bestMove: () => new Promise(() => {}),
+      stop: vi.fn(),
+      close: vi.fn(),
+    }) as unknown as Engine;
+    render(<EndgameDrill drill={drill} createEngine={createEngine} onBack={() => {}} />);
+
+    const undo = screen.getByRole('button', { name: 'Đi lại' });
+    const initialPlacement = drill.fen.split(' ')[0];
+    expect((undo as HTMLButtonElement).disabled).toBe(true);
+
+    playDrop('a2', 'a6');
+    expect((undo as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(undo);
+    expect(screen.getByTestId('mock-chessboard').getAttribute('data-fen')).toContain(initialPlacement);
+    expect((undo as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('CoursePage không crash khi hoàn thành bài học và ấn Bài tiếp theo sang bài kế tiếp', async () => {

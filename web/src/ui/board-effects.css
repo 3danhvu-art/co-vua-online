@@ -7,6 +7,12 @@
 }
 
 .wcc-board-motion { position: relative; }
+.wcc-board-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.wcc-board-arrows g { transition: opacity 140ms ease; }
+:root[data-motion='reduce'] .wcc-board-arrows g { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wcc-board-arrows g { transition: none; }
+}
 .board:has(> .wcc-board-motion[data-turning]) { overflow: clip; }
 .wcc-board-motion[data-turning] { will-change: transform; animation: wcc-board-rotate 260ms cubic-bezier(.22, .8, .3, 1) both; }
 .wcc-board-motion[data-turning] :is(.wcc-piece, .move-mark, [data-square] > span) {
@@ -32,6 +38,7 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
+.wcc-guide-flair[data-dimmed] { opacity: .16; }
 .wcc-guide-flair i, .wcc-brilliant-land i {
   position: absolute;
   width: 12%;

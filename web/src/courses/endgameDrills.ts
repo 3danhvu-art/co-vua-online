@@ -52,7 +52,7 @@ export const ENDGAME_DRILLS: readonly EndgameDrillItem[] = [
     id: 'drill-philidor',
     title: "drill.drill-philidor.title",
     goal: 'draw',
-    fen: '4k3/8/4P3/4K3/8/r7/8/7R b - - 0 1',
+    fen: '4k3/8/8/3KP3/8/8/r7/7R b - - 0 1',
     targetMoves: 15,
     summary: "drill.drill-philidor.summary",
     tip: "drill.drill-philidor.tip",

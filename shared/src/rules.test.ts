@@ -54,8 +54,14 @@ describe('getStatus', () => {
     const status = getStatus(sans('f3 e5 g4 Qh4#'));
     expect(status).toEqual({ over: true, winner: 'b', reason: 'checkmate' });
   });
-  it('lặp 3 lần', () => {
-    expect(getStatus(sans('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'))).toMatchObject({ reason: 'threefold' });
+  it('tính thế xuất phát và nhận diện lặp 3 lần qua hai chuỗi nước khác nhau', () => {
+    const moves = sans('Nf3 Nf6 Ng1 Ng8 Nc3 Nc6 Nb1 Nb8');
+    expect(getStatus(moves.slice(0, -1)).over).toBe(false);
+    expect(getStatus(moves)).toEqual({ over: true, winner: null, reason: 'threefold' });
+  });
+  it('phân biệt hai thế có cùng vị trí quân nhưng khác quyền nhập thành', () => {
+    const moves = sans('Rg1+ Kh7 Rh1+ Kg8 Rg1+ Kh7 Rh1+ Kg8');
+    expect(getStatus(moves, 'r5k1/8/8/8/8/8/8/4K2R w K - 0 1').over).toBe(false);
   });
   it('hết nước đi', () => {
     // Ván hoà hết nước ngắn nhất (Sam Loyd)

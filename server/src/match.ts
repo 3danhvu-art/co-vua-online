@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { type Color, type GameSnapshot, type PlayerInfo, type Promotion, type Result, statusOf } from 'shared';
+import { type Color, type GameSnapshot, type PlayerInfo, type Promotion, type Result, resolveTimeout, statusOf } from 'shared';
 
 export const CLOCK_MS = 10 * 60_000;
 export const FIRST_MOVE_MS = 30_000;
@@ -43,7 +43,7 @@ export class Match {
     const turn = this.chess.turn();
     const events: [number, () => Result][] = [
       this.started
-        ? [this.turnStart + this.clock[turn], () => this.timeoutResult(turn)]
+        ? [this.turnStart + this.clock[turn], () => resolveTimeout(this.chess, turn)]
         : [this.turnStart + FIRST_MOVE_MS, () => ({ winner: null, reason: 'aborted' })],
     ];
     for (const color of ['w', 'b'] as const) {
@@ -116,13 +116,6 @@ export class Match {
 
   private forfeit(loser: Color, reason: 'resign' | 'abandon'): Result {
     return this.started ? { winner: other(loser), reason } : { winner: null, reason: 'aborted' };
-  }
-
-  private timeoutResult(loser: Color): Result {
-    // Đối thủ chỉ còn vua, hoặc vua và một mã/tượng: không đủ quân để thắng.
-    const pieces = this.chess.board().flat().filter((p) => p && p.color !== loser && p.type !== 'k');
-    const canWin = pieces.length > 1 || pieces.some((p) => p!.type !== 'n' && p!.type !== 'b');
-    return { winner: canWin ? other(loser) : null, reason: 'timeout' };
   }
 
   private finish(result: Result, at: number): void {

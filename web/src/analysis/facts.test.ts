@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
+import { classify } from './classify';
 import { moveFacts } from './facts';
 import { winChance } from './judge';
 import type { Eval } from './judge';
@@ -78,6 +79,20 @@ describe('moveFacts', () => {
     expect(f.better?.lan).toBe('e7e5');
     expect(f.better?.score).toEqual({ cp: 100 });
   });
+  it('khóa mức tụt điểm của PV2/PV3 cùng độ sâu nhưng giữ Win% sau nước thực', () => {
+    const fen = at('e4').fen();
+    const before = ev(100, [line(-100, 'e7e5'), line(-101, 'c7c5'), line(-140, 'e7e6')]);
+    const after = ev(400);
+    const second = moveFacts(fen, 'c7c5', before, after, false);
+    const third = moveFacts(fen, 'e7e6', before, after, false);
+    expect(second.isBest).toBe(false);
+    expect(second.drop).toBeLessThan(0.1);
+    expect(third.drop).toBeCloseTo(winChance({ cp: -100 }) - winChance({ cp: -140 }));
+    expect(third.afterWin).toBeCloseTo(winChance({ cp: -400 }));
+    const intoMate = moveFacts(fen, 'c7c5', before, { score: { mate: 2 }, best: null, lines: [] }, false);
+    expect(classify(intoMate)).toBe('blunder');
+    expect(intoMate.drop).toBeCloseTo(winChance({ cp: -100 }));
+  });
   it('mate fields', () => {
     const start = opening.fen();
     const lines = [line(0, 'f1c4')];
@@ -120,11 +135,13 @@ describe('moveFacts', () => {
   it('a recapture is an even trade, not a free piece', () => {
     const prev = at('d4 Nf6 Bg5 e6');
     const chess = at('d4 Nf6 Bg5 e6 Bxf6');
-    const before = ev(0, [line(0, 'd8f6')]);
+    const before = ev(0, [line(0, 'd8f6'), line(-300, 'a7a6')]);
     const after = ev(0, [line(0, 'g1f3')]);
     const f = moveFacts(chess.fen(), 'd8f6', before, after, false, prev.fen());
     expect(f.gained).toBeNull();
     expect(f.evenTrade).toBe(true);
+    expect(f.trivialRecapture).toBe(true);
+    expect(classify(f)).toBe('best');
   });
   it('a piece the opponent cannot legally take is not a sacrifice', () => {
     // Nc5 gives discovered check; dxc5 is illegal.

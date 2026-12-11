@@ -34,6 +34,11 @@ describe('detectThreats', () => {
     const startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
     expect(detectThreats(startFen, 'w')).toBeNull();
   });
+
+  it('không cộng đòn bắt của Mã bị ghim vào chuỗi đổi quân', () => {
+    const fen = '4k3/4nq2/8/5R2/6P1/8/8/K3R3 w - - 0 1';
+    expect(detectThreats(fen, 'w')?.squares ?? []).not.toContain('f5');
+  });
 });
 
 describe('checkOpeningPrinciples', () => {
@@ -49,6 +54,11 @@ describe('checkOpeningPrinciples', () => {
 
   it('trả về null khi phát triển quân chuẩn mực', () => {
     expect(checkOpeningPrinciples(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'], 'w')).toBeNull();
+  });
+
+  it('không nhắc nhập thành khi Hậu hai bên đã đổi', () => {
+    const moves = ['d4', 'd5', 'c4', 'dxc4', 'e3', 'e5', 'dxe5', 'Qxd1+', 'Kxd1', 'Nc6', 'Nf3', 'Bg4', 'h3', 'Bxf3+', 'gxf3'];
+    expect(checkOpeningPrinciples(moves, 'w')).toBeNull();
   });
 });
 
@@ -68,5 +78,13 @@ describe('buildCoachReport', () => {
     const report = buildCoachReport(moves, reviewed, 'w');
     expect(report.blunders).toBe(2);
     expect(report.recommendation.to).toBe('/puzzles');
+  });
+
+  it('tính phía đi trước và giai đoạn từ FEN', () => {
+    const fen = '4k2r/8/8/8/8/8/8/R3K3 b - - 0 1';
+    const report = buildCoachReport(['Rh7'], [rev('blunder', 40)], 'b', undefined, { fen });
+    expect(report.blunders).toBe(1);
+    expect(report.phases.opening.movesCount).toBe(0);
+    expect(report.phases.endgame.movesCount).toBe(1);
   });
 });

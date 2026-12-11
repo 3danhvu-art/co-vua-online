@@ -206,3 +206,29 @@ describe('kiểm tra sức khoẻ', () => {
     expect((await fetch(`${url}/khong-co`)).status).toBe(404);
   });
 });
+
+describe('engine review sau khi lưu ván', () => {
+  it('lưu trạng thái pending cùng ván và phát Elo trước bước chấm', async () => {
+    await server.close();
+    server = createGameServer({
+      authenticate: async (token) => ({ userId: token, name: token, rating: 1200 }),
+      random: () => 0,
+      onFinished: async (game) => {
+        finished.push(game);
+        return { w: { before: 1200, after: 1184 }, b: { before: 1200, after: 1216 } };
+      },
+      queueEngineReviews: true,
+    });
+    await new Promise<void>((done) => server.httpServer.listen(0, done));
+    url = `http://localhost:${(server.httpServer.address() as AddressInfo).port}`;
+    const { white, black, gameId } = await pairUp();
+    white.socket.emit('game:move', { gameId, from: 'e2', to: 'e4' });
+    await until(() => black.last().game.moves.length === 1);
+    black.socket.emit('game:move', { gameId, from: 'e7', to: 'e5' });
+    await until(() => white.last().game.moves.length === 2);
+    white.socket.emit('game:resign', gameId);
+    await until(() => white.events.includes('rating:update'));
+    expect(finished).toHaveLength(1);
+    expect(finished[0].engineReview?.status).toBe('pending');
+  });
+});
