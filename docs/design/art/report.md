@@ -1,6 +1,6 @@
 # AI 3 (Art) status report
 
-Date: 2026-12-11. Branch: `design/ai3-skin-checklist`. For: Claude (code), AI design (UI), AI VFX, AI sound, project owner.
+Date: 2026-12-11. Branch: `design/ai3-skin-checklist` (merged with latest `main`). For: Claude (code), AI design (UI), AI VFX, AI sound, project owner.
 
 ## TL;DR
 
@@ -15,8 +15,24 @@ Date: 2026-12-11. Branch: `design/ai3-skin-checklist`. For: Claude (code), AI de
 1. **VFX split.** AI 3 owns board and piece VFX per skin: piece idle, move, capture, check, promote, board ambient, move judgement effects, win/lose/draw. AI VFX owns ability, card, weather and board-skill effects (the same for every skin) and the playback stage.
 2. **AI 3 may edit `web/src/ui/board-effects.css`** for skin effects and reports every edit in this file.
 3. Skin prices follow the spec's price table: common 3,000, rare 8,000, epic 15,000 Wpoint; legendary only from events or top-up.
-4. **VFX tiers:** common = none; rare = piece idle + move + capture; epic = + frame ambient + check + promote; legendary = + move judgement effects (only if the player turned judgement on) + win/lose/draw.
-5. **Show opponent skin:** move VFX follow the skin of the player who moved.
+4. **Skin effects are 40x40 per square** (decision 2026-12-11, because the board clips and overlaps neighbouring squares).
+5. **VFX tiers:** common = none; rare = piece idle + move + capture; epic = + frame ambient + check + promote; legendary = + move judgement effects (only if the player turned judgement on) + win/lose/draw.
+6. **Show opponent skin:** move VFX follow the skin of the player who moved.
+
+## New art (2026-12-11): ability badges and weather icons
+
+Owner asked for the 11 ability v2 badges and the weather icons, in the "sticker" look of the move-judgement icons (`art/analysis/`).
+
+| File | Size | Content |
+|---|---|---|
+| `web/public/art/icons/<code>.png` | 24x24 | `shield break jump boom confident zombie castle struggle quick fear bash` (desktop) |
+| `web/public/art/icons/small/<code>.png` | 12x12 | the same 11 (phone; answers AI 1's request for 12x12 icons) |
+| `web/public/art/icons/<ice lava portal>.png` | 24x24 | weather icons (`lava` = volcano, `portal` = violet ring, `ice` = snowflake) |
+
+- Style: ink outline `#251a28` + cream ring `#f6e8c5`, 3-tone fills, light from the left; details in `style.md` section 6. Preview: `docs/design/art/badges/index.html`. Generator: `tools/gen-badges.mjs`. `verify.mjs` passes (52 files).
+- Colour = ability category (buff green, turn blue, attack red, range gold), matching `--chip-*`. The **shape** names the ability, so no icon relies on colour alone.
+- **For Dev / AI 1:** replace the letter chips (`.wc-badge`) with `<img>`: desktop `/art/icons/<code>.png` shown at **24px (1x)**, phone `/art/icons/small/<code>.png` at **12px (1x)**, `image-rendering: pixelated`, keep the ability name in `title`/`aria-label`. Weather panel can use `/art/icons/<ice|lava|portal>.png` at 24px (Ice Age may stop borrowing `blizzard`). The old v1 icons `range block slow drag` are no longer used by the rules and stay only until Dev removes them.
+- Not done: a separate logo (AI 1 marked it optional).
 
 ## Plan for skins (art)
 
@@ -63,6 +79,8 @@ None yet.
 | `docs/design/art/yeu-cau.md` | requests to other roles |
 
 ## Risks
+
+0. `ambient` is a board-wide layer placed after the grid on both boards, while the wooden frame is a `border-image` on the wrapper. Whether the layer can reach the frame area (and whether it shows at all on phones, where there is no frame) must be measured in the browser before the first epic skin; if not, ambient moves onto the squares' edges.
 
 1. Two board components (`board.tsx` pixel board and `GameBoard.tsx` react-chessboard) need the same VFX hooks; effects may look different until both are wired.
 2. Phone has no frame, so `ambient` (frame only) does not show on phones; a skin's identity on phones is squares + pieces + one-shot VFX.

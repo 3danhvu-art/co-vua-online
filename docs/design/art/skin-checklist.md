@@ -57,7 +57,7 @@ Generator: one script per skin in `docs/design/art/tools/skins/<id>.mjs`, using 
 | `check` | king in check | king square | max 8 at 12 fps, plays twice | under the piece |
 | `promote` | pawn promotes | promotion square | max 12 at 12 fps (1.0 s) | over the piece |
 | `eval-<kind>` | move judgement shown (only if the player turned it on) | the judged move's square | max 12 at 12 fps | over the piece, beside the default icon |
-| `result-win`, `result-lose`, `result-draw` | game over | centred on the player's king | max 24 at 12 fps (2.0 s), 160x160 | over the board, under the result dialog |
+| `result-win`, `result-lose`, `result-draw` | game over | the player's king square | max 24 at 12 fps (2.0 s) | over the piece, under the result dialog |
 
 `<kind>` is one of the judge levels in `web/src/analysis/judge.ts`: `book brilliant great best excellent good inaccuracy miss mistake blunder`.
 
@@ -78,7 +78,7 @@ Generator: one script per skin in `docs/design/art/tools/skins/<id>.mjs`, using 
 
 ### Sprite format
 
-- Horizontal strip, one row. Frame size **80x80** native (a 2x2-square box centred on the target square, so an effect may spill 20px into neighbours). Exceptions: `idle` is **40x40** (the piece's cell), `ambient` uses **8x8** particle frames placed by code, `result-*` is **160x160**.
+- Horizontal strip, one row. **Every frame is 40x40 native, the size of one square** (owner decision 2026-12-11): the hook layer `.wc-fx` fills exactly one square and the board clips and overlaps neighbours, so nothing may spill outside the cell. `ambient` uses small particle frames of **8x8** placed by code in the board-wide layer.
 - Same pixel grid as the art: 1 art pixel = 1 board pixel at 1x (phones), 2x on desktop. Never scale by fractions.
 - Alpha 0 or 255. No blur, no soft glow; light uses the 3-tone ramps of `style.md`.
 - At most 4 colours from the skin palette plus the outline colour.
@@ -87,7 +87,7 @@ Generator: one script per skin in `docs/design/art/tools/skins/<id>.mjs`, using 
 ### Fair play and readability
 
 - Effects never delay a move, never change timing between skins, and never show information the default skin does not show.
-- Layer `over` frames keep the centre 20x20 of the target cell transparent from frame 3 on, so the piece is never hidden for more than 2 frames.
+- Layer `over` frames keep the centre 20x20 of the cell transparent from frame 3 on, so the piece is never hidden for more than 2 frames.
 - `check` adds to the core red ring (`--danger`); it never replaces or hides it.
 - Opponent skins (owner-approved): the opponent's pieces and squares show only when "Show opponent skin" is on. With it on, the VFX of a move (`move`, `capture`, `check`, `promote`) and the `idle` of the opponent's pieces follow the skin of the player who moved or owns the piece; with it off, everything uses your own skin. `ambient`, `eval-*` and `result-*` always use your own skin.
 - Reduced motion (`prefers-reduced-motion` or `data-motion='reduce'`) and `data-move-effects='off'`: one-shot effects show their `still` frame for 300 ms or nothing; `idle` and `ambient` are off.
@@ -96,11 +96,11 @@ Generator: one script per skin in `docs/design/art/tools/skins/<id>.mjs`, using 
 
 ```json
 {
-  "move":    { "file": "move.png",    "frame": 80, "frames": 6,  "fps": 12, "layer": "under", "still": 2 },
-  "capture": { "file": "capture.png", "frame": 80, "frames": 8,  "fps": 12, "layer": "over",  "still": 1 },
+  "move":    { "file": "move.png",    "frame": 40, "frames": 6,  "fps": 12, "layer": "under", "still": 2 },
+  "capture": { "file": "capture.png", "frame": 40, "frames": 8,  "fps": 12, "layer": "over",  "still": 1 },
   "idle":    { "file": "idle.png",    "frame": 40, "frames": 8,  "fps": 6,  "layer": "over",  "loop": true },
   "ambient": { "file": "ambient.png", "frame": 8,  "frames": 12, "fps": 8,  "layer": "frame", "max": 6 },
-  "result-win": { "file": "result-win.png", "frame": 160, "frames": 24, "fps": 12, "layer": "over", "still": 12 }
+  "result-win": { "file": "result-win.png", "frame": 40, "frames": 24, "fps": 12, "layer": "over", "still": 12 }
 }
 ```
 
