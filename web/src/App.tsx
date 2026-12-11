@@ -21,7 +21,7 @@ import LocalGame from './LocalGame';
 import { useOnline } from './online/useOnline';
 import PuzzleGame from './puzzles/PuzzleGame';
 import { IconStyleContext } from './ui/GameIcon';
-import { pieceSrc } from './ui/game-data';
+import { useSkin } from './ui/SkinProvider';
 import { GuestLobby, Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
 import WeirdLocal from './weird/WeirdLocal';
@@ -44,6 +44,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
   const { choice, theme, choose, toggle } = useTheme();
+  const { pieceSrc } = useSkin();
   const [settings, setSettings] = useSettings();
   const account = useAccount(client);
   const { session, profile } = account;

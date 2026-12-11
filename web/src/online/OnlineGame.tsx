@@ -8,6 +8,7 @@ import Review from '../analysis/Review';
 import { useAnalysis } from '../analysis/useAnalysis';
 import ClassicMatch from '../ui/ClassicMatch';
 import PlayerResultIcons from '../ui/PlayerResultIcons';
+import { outcomeFor } from '../ui/board-fx';
 import { PixelDialog } from '../ui/components';
 import { formatClock, type OnlineState, resultText } from './state';
 import type { useOnline } from './useOnline';
@@ -96,6 +97,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
             orientation={orientation}
             enabled={myTurn && connected}
             onMove={actions.move}
+            result={outcomeFor(result, you)}
             celebrateLastMove={!!result && moveEffects && finishedAnalysis.reviewed.at(-1)?.kind === 'brilliant'}
           />
         }

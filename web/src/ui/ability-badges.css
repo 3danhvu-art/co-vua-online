@@ -5,7 +5,7 @@
 .wc-badges { position: absolute; left: 0; bottom: 0; display: flex; gap: 1px; pointer-events: none; z-index: 2; }
 .wc-badge {
   --s: 24px;
-  --chip: #f2c14e;
+  --chip: var(--chip-range);
   min-width: var(--s);
   height: var(--s);
   padding: 0 2px;
@@ -14,18 +14,18 @@
   display: inline-grid;
   place-items: center;
   background: var(--chip);
-  color: #17120f;
+  color: var(--chip-ink);
   font: 700 12px / 1 var(--font-pixel);
-  border: 2px solid rgba(23, 18, 15, 0.8);
+  border: 2px solid var(--chip-edge);
 }
 /* buff */
-.wc-ab-confident, .wc-ab-fear { --chip: #7fd18b; }
+.wc-ab-confident, .wc-ab-fear { --chip: var(--chip-buff); }
 /* turn */
-.wc-ab-shield, .wc-ab-castle, .wc-ab-struggle { --chip: #6db6f0; }
+.wc-ab-shield, .wc-ab-castle, .wc-ab-struggle { --chip: var(--chip-turn); }
 /* attack */
-.wc-ab-break, .wc-ab-boom, .wc-ab-zombie, .wc-ab-bash { --chip: #ee7b72; }
+.wc-ab-break, .wc-ab-boom, .wc-ab-zombie, .wc-ab-bash { --chip: var(--chip-attack); }
 /* range */
-.wc-ab-jump, .wc-ab-quick { --chip: #f2c14e; }
+.wc-ab-jump, .wc-ab-quick { --chip: var(--chip-range); }
 .wcb .wc-badges { left: 2px; bottom: 2px; }
 .wcb .wc-badge { filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.45)); }
 

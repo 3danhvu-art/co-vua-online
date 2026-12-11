@@ -119,10 +119,10 @@
   content: '';
   width: 10px;
   height: 10px;
-  background: #fff4df;
-  border: 1px solid #665242;
+  background: var(--side-w-fill);
+  border: 1px solid var(--side-w-edge);
 }
-.wch-side[data-side='b']::before { background: #26252c; border-color: #8e8176; }
+.wch-side[data-side='b']::before { background: var(--side-b-fill); border-color: var(--side-b-edge); }
 .wch-result {
   padding: 2px 7px;
   background: color-mix(in srgb, var(--wch-tone, var(--edge)) 13%, var(--panel));

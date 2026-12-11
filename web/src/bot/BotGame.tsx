@@ -29,10 +29,12 @@ import { guestBotStore } from '../game/guestStorage';
 import ClassicMatch from '../ui/ClassicMatch';
 import GuestResultDialog from '../ui/GuestResultDialog';
 import PlayerResultIcons from '../ui/PlayerResultIcons';
+import { outcomeFor } from '../ui/board-fx';
 import { Icon, Panel } from '../ui/components';
 import { pickBookMove } from './bookMove';
 import { type Engine, GUEST_ELO_LIMIT, LEVELS, type Level, loadStockfish } from './engine';
 import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
+import { tokenColor } from '../ui/token';
 import {
   capBotGoCommand,
   type ClockState,
@@ -450,7 +452,7 @@ function Playing({
       : null;
   const hintArrows =
     coachMode !== 'off' && hintLevel === 2 && bestForPlayer
-      ? [{ startSquare: bestForPlayer.slice(0, 2), endSquare: bestForPlayer.slice(2, 4), color: '#4c9f50' }]
+      ? [{ startSquare: bestForPlayer.slice(0, 2), endSquare: bestForPlayer.slice(2, 4), color: tokenColor('--hint-arrow', '#4c9f50') }]
       : [];
 
   const timeoutLabel = timeoutOutcome
@@ -517,7 +519,7 @@ function Playing({
       board={
         <GameBoard
           moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn}
-          onMove={handlePlayerMove} arrows={hintArrows}
+          onMove={handlePlayerMove} arrows={hintArrows} result={outcomeFor(result, you)}
           lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined}
           celebrateLastMove={showMoveEffects && lastWasPlayer && analysis.reviewed.at(-1)?.kind === 'brilliant'}
         />

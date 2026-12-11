@@ -7,8 +7,9 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import PromotionPicker from '../PromotionPicker';
 import PixelBoard, { type MoveFx } from '../ui/board';
+import type { Outcome } from '../ui/board-fx';
 import { PixelDialog } from '../ui/components';
-import { pieceSrc } from '../ui/game-data';
+import { useSkin } from '../ui/SkinProvider';
 import { weirdBoardView } from '../ui/weird-play';
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   reveal?: boolean;
   lastMove?: { from: string; to: string } | null;
   fx?: MoveFx | null;
+  /** Game result for the side at the bottom of the board. */
+  result?: Outcome;
   onMove: (move: MoveInput) => void;
   /** Square of the piece being inspected (selected), or null. */
   onSelect?: (square: string | null) => void;
@@ -59,8 +62,9 @@ function tagsOf(state: WeirdState, t: Translate) {
  * Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board).
  * Chỉ hiện ability đã lộ; ability chưa lộ của bên đang đi chỉ hiện khi `reveal`.
  */
-export default function WeirdBoard({ state, orientation, enabled, reveal = false, lastMove = null, fx = null, onMove, onSelect }: Props) {
+export default function WeirdBoard({ state, orientation, enabled, reveal = false, lastMove = null, fx = null, result, onMove, onSelect }: Props) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string; via?: MoveKind } | null>(null);
   const [choice, setChoice] = useState<{ from: string; to: string; kinds: MoveKind[] } | null>(null);
@@ -128,6 +132,7 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
         abilityTargets={reach.filter((target) => target.ability).map((target) => target.to)}
         lastMove={lastMove}
         fx={fx}
+        result={result}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
         onMove={(from, to) => attempt(from, to)}
