@@ -22,7 +22,7 @@ describe('createGameRecorder', () => {
       p_id: 'g1', p_white: 'u1', p_black: 'u2', p_moves: ['e4', 'e5'], p_winner: 'w', p_reason: 'resign',
       p_rated: true, p_integrity_reason: null,
       p_engine_status: 'not_configured', p_engine_positions: 0, p_engine_match_rate: 0,
-      p_engine_avg_cp_loss: 0, p_engine_suspicious: false,
+      p_engine_avg_cp_loss: -1, p_engine_suspicious: false,
     }));
     expect(changes).toEqual({ w: { before: 1200, after: 1216 }, b: { before: 1200, after: 1184 } });
   });
@@ -40,6 +40,15 @@ describe('createGameRecorder', () => {
       p_id: 'g1', p_engine_status: 'reviewed', p_engine_positions: 30,
       p_engine_match_rate: 0.8, p_engine_avg_cp_loss: 12, p_engine_suspicious: true,
     }));
+  });
+
+  it('giữ CP loss bằng 0 khi engine đã chấm', async () => {
+    const record = vi.fn<RecordGame>(async () => row);
+    await createGameRecorder(record, noWait)({
+      ...game({ winner: 'w', reason: 'checkmate' }),
+      engineReview: { status: 'reviewed', positions: 12, topMoveMatchRate: 1, avgCpLoss: 0, suspicious: true },
+    });
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ p_engine_avg_cp_loss: 0 }));
   });
 
   it('không lưu ván bị huỷ', async () => {
