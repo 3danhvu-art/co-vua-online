@@ -19,12 +19,19 @@ export function pieceName(id: string, t: Translate = vietnamese): string {
 /** Phe của quân theo ô xuất phát. */
 export const sideOf = (id: string): Color => (id[1] <= '2' ? 'w' : 'b');
 
-/** Dòng nhật ký, ghi theo phe của quân gây ra hiệu ứng (Shield: phe người giữ Shield); null nếu là nước đi thường. */
-export function describe(event: WeirdEvent, t: Translate = vietnamese): Omit<LogEvent, 'turn'> | null {
+/**
+ * Dòng nhật ký, ghi theo phe của quân gây ra hiệu ứng (Shield: phe người giữ Shield); null nếu là nước đi thường.
+ * Sự kiện thời tiết không có quân (đợt, kỹ năng) ghi theo `turn`: bên đến lượt sau nước đó.
+ */
+export function describe(event: WeirdEvent, t: Translate = vietnamese, turn?: Color): Omit<LogEvent, 'turn'> | null {
   const line = describeText(event, t);
-  if (!line || !('piece' in event)) return null;
-  return { side: sideOf(event.piece), ...line };
+  if (!line) return null;
+  if ('piece' in event) return { side: sideOf(event.piece), ...line };
+  return turn ? { side: turn, ...line } : null;
 }
+
+/** Ô xuất phát của Vua: pass của Vua là bỏ lượt vì bị thời tiết khống chế (pass của Xe là bỏ nước thêm). */
+const KING_HOME = new Set(['e1', 'e8']);
 
 /** Nước dùng ability: ghi đúng quân giữ ability (Force Castle là Xe, không phải Vua đi). */
 function moveText(event: Extract<WeirdEvent, { type: 'move' }>, t: Translate): { text: string; kind: LogEvent['kind'] } | null {
@@ -75,8 +82,20 @@ function describeText(event: WeirdEvent, t: Translate): { text: string; kind: Lo
     case 'crown':
       return { text: t('events.struggle0Crowned', name(event.piece)), kind: 'ability' };
     case 'pass':
-      return { text: t('events.0SkipsExtraMove', name(event.piece)), kind: 'ability' };
-    default:
-      return null; // sự kiện thời tiết: nhật ký thêm ở task giao diện
+      return KING_HOME.has(event.piece)
+        ? { text: t('events.0PassStunned', name(event.piece)), kind: 'ability' }
+        : { text: t('events.0SkipsExtraMove', name(event.piece)), kind: 'ability' };
+    case 'wave':
+      return { text: t(event.phase === 'start' ? 'events.waveStart' : 'events.waveEnd', t(`weather.${event.kind}` as const)), kind: 'ability' };
+    case 'skill':
+      return { text: t('events.skill', t(`weather.skill.${event.skill}` as const), event.squares.join(', ')), kind: 'ability' };
+    case 'burn':
+      return { text: t('events.0Burn1', name(event.piece), event.stacks), kind: 'ability' };
+    case 'burned':
+      return { text: t('events.0BurnedAt1', name(event.piece), event.square), kind: 'capture' };
+    case 'fell':
+      return { text: t('events.0FellAt1', name(event.piece), event.square), kind: 'capture' };
+    case 'stunned':
+      return { text: t('events.0Stunned1', name(event.piece), event.turns), kind: 'ability' };
   }
 }

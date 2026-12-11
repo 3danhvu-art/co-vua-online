@@ -8,7 +8,7 @@ import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, u
 import { type AbilityCode, AbilityBadges, coloredPiece, type PieceCode, type Side } from './game-data';
 import './board.css';
 
-export type Effect = 'lava' | 'ice' | 'portal';
+export type Effect = 'lava' | 'ice' | 'portal' | 'wall' | 'chill' | 'carpet' | 'quake' | 'hole';
 export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null };
 /** Short text that rises out of a square ("Chặn!", "+1,5 năng lượng"). The parent removes it after ~1.2 s. */
 export type FloatText = { id: number; square: string; text: string; tone?: 'good' | 'bad' | 'info' };
@@ -38,7 +38,12 @@ type Props = {
 };
 
 const FILES = 'abcdefgh';
-const EFFECT_NAME = { lava: 'lavaEffect', ice: 'frozen', portal: 'portal' } as const;
+const EFFECT_NAME = {
+  lava: 'lavaEffect', ice: 'frozen', portal: 'portal',
+  wall: 'weather.fx.wall', chill: 'weather.fx.chill', carpet: 'weather.fx.carpet', quake: 'weather.fx.quake', hole: 'weather.fx.hole',
+} as const;
+/** Ký tự trên ô thời tiết, để không chỉ dựa vào màu. */
+const EFFECT_MARK: Partial<Record<Effect, string>> = { wall: 'W', chill: 'C', carpet: 'F', quake: 'Q', hole: 'H' };
 
 function coords(square: string, orientation: Side) {
   const file = FILES.indexOf(square[0]);
@@ -167,7 +172,7 @@ export default function PixelBoard({
               onPointerUp={pointerUp}
               onPointerCancel={() => { press.current = null; setDrag(null); }}
             >
-              {effect && <span className={`wcb-fx ${effect}`} aria-hidden />}
+              {effect && <span className={`wcb-fx ${effect}`} aria-hidden>{EFFECT_MARK[effect]}</span>}
               {piece && (
                 <span className={`wcb-piece${fx && fx.to === sq ? ` slide fx-${fx.id}` : ''}`} style={slide} key={fx && fx.to === sq ? fx.id : 'p'}>
                   <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />

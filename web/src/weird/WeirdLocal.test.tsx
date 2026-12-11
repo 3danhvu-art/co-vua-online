@@ -304,3 +304,26 @@ describe('nhật ký sự kiện', () => {
     expect(describeEvent({ type: 'promote', piece: 'a2', to: 'q' })?.text).toBe('Tốt a2 phong cấp thành Hậu');
   });
 });
+
+describe('WeirdLocal thời tiết', () => {
+  it('ván mới lưu v3 có seed và hiện bảng thời tiết', () => {
+    render(<WeirdLocal />);
+    setup();
+    expect(saved().v).toBe(3);
+    expect(typeof saved().seed).toBe('number');
+    expect(screen.getByText(/^(Kỷ Băng Hà|Dung Nham|Thảm Hoạ)$/)).toBeTruthy();
+  });
+
+  it('bản lưu v2 vẫn mở và không có bảng thời tiết', () => {
+    localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e4' }]));
+    render(<WeirdLocal />);
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.queryByText(/^(Kỷ Băng Hà|Dung Nham|Thảm Hoạ)$/)).toBeNull();
+  });
+
+  it('ghi nhật ký thời tiết theo bên đến lượt', () => {
+    expect(describeEvent({ type: 'wave', phase: 'start', kind: 'lava' }, undefined, 'b')).toEqual({ side: 'b', text: 'Bắt đầu đợt Dung Nham', kind: 'ability' });
+    expect(describeEvent({ type: 'skill', skill: 'rock', squares: ['a3', 'b4'] }, undefined, 'w')?.text).toBe('Đá Lửa: a3, b4');
+    expect(describeEvent({ type: 'fell', piece: 'e1', square: 'e3' })?.side).toBe('w');
+  });
+});

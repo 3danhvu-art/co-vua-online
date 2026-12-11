@@ -1,32 +1,40 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
-  PRESETS, playWeird, presetFor, replayWeird, viewMoves, weirdCanPass, weirdStatus,
+  PRESETS, playWeird, presetFor, replayWeird, viewMoves, weirdCanPass, weirdStatus, type WeirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
 import type { Status } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
+import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, type PieceCode, pieceSrc } from '../ui/game-data';
 import type { LogEntry } from '../ui/match';
 import { WeirdTable } from '../ui/weird-play';
 import { describe, sideOf } from './events';
 import LoadoutEditor, { abilityEntries, abilityNames } from './LoadoutEditor';
+import WeatherBox from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 
-type Saved = { v: 2; white: Loadout; black: Loadout; moves: MoveInput[] };
+/** v2: ván cũ không thời tiết; v3: có hạt giống thời tiết. */
+type Saved =
+  | { v: 2; white: Loadout; black: Loadout; moves: MoveInput[] }
+  | { v: 3; white: Loadout; black: Loadout; seed: number; moves: MoveInput[] };
 const KEY = 'co-vua:weird-chung-may';
 
 const loadoutsOf = ({ white, black }: Pick<Saved, 'white' | 'black'>): Record<Color, Loadout> => ({ w: white, b: black });
+const seedOf = (saved: Saved) => (saved.v === 3 ? saved.seed : undefined);
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-/** Chỉ nhận bản lưu v2 hợp lệ; bản cũ hoặc hỏng thì về màn lắp. */
+/** Chỉ nhận bản lưu v2/v3 hợp lệ; bản cũ hoặc hỏng thì về màn lắp. */
 function load(): Saved | null {
   try {
     const data = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
-    if (!data || data.v !== 2 || !Array.isArray(data.moves) || !data.white || !data.black) return null;
+    if (!data || (data.v !== 2 && data.v !== 3) || !Array.isArray(data.moves) || !data.white || !data.black) return null;
+    if (data.v === 3 && !Number.isInteger(data.seed)) return null;
     if (loadoutErrors('w', data.white).length || loadoutErrors('b', data.black).length) return null;
-    replayWeird(loadoutsOf(data), data.moves); // ném lỗi nếu hỏng
+    replayWeird(loadoutsOf(data), data.moves, seedOf(data)); // ném lỗi nếu hỏng
     return data;
   } catch {
     return null;
@@ -51,7 +59,7 @@ export default function WeirdLocal() {
       <Setup
         onStart={(white, black) => {
           playSfx('game-start');
-          setSaved({ v: 2, white, black, moves: [] });
+          setSaved({ v: 3, white, black, seed: newSeed(), moves: [] });
         }}
       />
     );
@@ -121,7 +129,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
   // Danh sách nước lúc bấm giữ "Bộ đồ của tôi"; nước đi hay Đi lại đều đổi danh sách nên tự hết hiệu lực (người kia sắp cầm máy).
   const [revealMoves, setRevealMoves] = useState<readonly MoveInput[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
-  const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);
+  const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves, seedOf(saved)), [saved]);
   const status = weirdStatus(state);
   const reveal = revealMoves === saved.moves;
   const setReveal = (on: boolean) => setRevealMoves(on ? saved.moves : null);
@@ -130,7 +138,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
   const turnOf = (i: number) => (i === 0 ? 1 : played[i - 1].state.fullmove);
   const log: LogEntry[] = played.flatMap((p, i) =>
     p.events.flatMap((event) => {
-      const line = describe(event, t);
+      const line = describe(event, t, p.state.turn);
       return line ? [{ turn: turnOf(i), side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
     }),
   );
@@ -168,7 +176,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
     prevLenRef.current = saved.moves.length;
     if (!steppedOne) return;
     if (status.over) {
-      playSfx(status.reason === 'checkmate' ? 'game-win' : 'game-draw');
+      playSfx(status.winner ? 'game-win' : 'game-draw');
       return;
     }
     if (status.check) {
@@ -197,6 +205,12 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
     else if (result) onChange([...saved.moves, move]);
   }
 
+  /** Bỏ lượt: nước thêm của Xe gửi ô Xe; bị thời tiết khống chế gửi ô Vua. */
+  function pass() {
+    const at = state.extra ?? state.board.findIndex((p) => p?.type === 'k' && p.color === state.turn);
+    if (at >= 0) play({ from: nameOf(at), to: nameOf(at) });
+  }
+
   const holdKey = (e: KeyboardEvent, on: boolean) => {
     if (e.key !== ' ') return;
     e.preventDefault();
@@ -206,8 +220,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
   return (
     <>
       <WeirdTable
-        // Thua vì thời tiết: tạm hiện như chiếu hết cho tới khi giao diện thời tiết có chữ riêng.
-        status={chessStatus(status.over && (status.reason === 'burned' || status.reason === 'fell') ? { over: true, winner: status.winner, reason: 'checkmate' } : (status as Status), t)}
+        status={statusText(status, t)}
         over={status.over}
         check={!status.over && status.check}
         turn={state.turn}
@@ -249,6 +262,7 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
         onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
         onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
       >
+        {state.weather && <WeatherBox weather={state.weather} />}
         {onlyForbidden && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
         <div className="wcw-actions">
           <button
@@ -267,8 +281,8 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
             {t('weirdLocal.myLoadout')}
           </button>
           {canPass && (
-            <button className="wc-btn" onClick={() => state.extra !== null && play({ from: nameOf(state.extra), to: nameOf(state.extra) })}>
-              {t('weirdLocal.skipExtraMove')}
+            <button className="wc-btn" onClick={pass}>
+              {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
             </button>
           )}
         </div>
@@ -284,6 +298,15 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
       </PixelDialog>
     </>
   );
+}
+
+/** Dòng trạng thái; thua vì thời tiết có chữ riêng. */
+function statusText(status: WeirdStatus, t: Translate): string {
+  if (status.over && (status.reason === 'burned' || status.reason === 'fell')) {
+    const side = (c: Color) => t(c === 'w' ? 'white' : 'black');
+    return t(status.reason === 'burned' ? 'weather.kingBurned' : 'weather.kingFell', side(status.winner === 'w' ? 'b' : 'w'), side(status.winner));
+  }
+  return chessStatus(status as Status, t);
 }
 
 const squareIndex = (sq: string) => (sq.charCodeAt(1) - 49) * 8 + sq.charCodeAt(0) - 97;

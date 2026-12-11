@@ -74,3 +74,28 @@ Thêm:
 - **Bảng "Quân đang chọn"** (`PiecePanel`, prop mới `emptyText`): với Weird chỉ liệt kê ability đã lộ; quân chưa lộ gì ghi "Chưa lộ ability", giống nhau cho mọi quân.
 - **`WeirdSetup` và `LoadoutPicker`** trong `web/src/ui/weird-play.tsx` không còn được dùng (màn lắp mới là `LoadoutEditor`). AI 1 quyết bỏ hay dùng lại.
 - **Thay đổi giao diện `WeirdTable`:** `presets` đổi thành `names: Record<Side, string[]>`; thêm `children` hiện ở đầu cột phải.
+
+## Thời tiết trên bàn cờ, chơi chung máy (2026-12-11)
+
+Dev đã nối thời tiết vào Weird chung máy (`/weird`, ván mới lưu v3 có hạt giống; bản lưu v2 vẫn chơi tiếp, không thời tiết). Phần giao diện dưới đây đang là bản tạm.
+
+### Gửi AI 1 (làm đẹp)
+
+1. **Ô thời tiết** trên `PixelBoard`: `Effect` thêm `wall` (Tường Băng), `chill` (Băng Lạnh), `carpet` (Thảm Lửa), `quake` (ô rung Động Đất), `hole` (hố Sụp Đổ). Hiện là lớp màu phẳng + một ký tự `W C F Q H` ở góc (CSS tạm ở cuối `web/src/ui/weird-play.css`). Giữ một dấu không phải màu (ký tự hoặc hoạ tiết) cho người mù màu. Ô có cả tường và băng lạnh chỉ hiện tường. Đá Lửa không để lại ô.
+2. **Nhãn góc quân** (`tags`): cháy bỏng `🔥N`, choáng `⚡`, suy yếu `↓`, đóng băng `❄`, nối với nhãn cũ bằng dấu cách. Nhờ làm gọn khi một quân có nhiều nhãn.
+3. **Bảng thời tiết** (`web/src/weird/WeatherBox.tsx`, đặt trong `children` của `WeirdTable`, class `wcw-weather`): tên thời tiết, mô tả 2 kỹ năng, "Đợt thời tiết sau N nước" (khi còn ≤ 8), kỹ năng đang chạy và số nước còn lại, kỹ năng chờ ("sắp tới"), bộ đếm "Chết vì cháy: X · Rơi hố: Y".
+4. **Nút "Bỏ lượt (bị khống chế)"**: cùng chỗ nút "Bỏ nước đi thêm", hiện khi bên đi không còn nước nào vì thời tiết.
+5. **Dòng kết thúc**: "Vua {bên} bị thiêu — {bên kia} thắng" và "Vua {bên} rơi xuống hố — {bên kia} thắng".
+
+### Gửi AI 2 (hiệu ứng)
+
+- Hiệu ứng cho 6 kỹ năng lúc phát động (sự kiện `skill` có danh sách ô): Tường Băng, Băng Lạnh, Thảm Lửa, Đá Lửa (đá rơi trúng ô), Động Đất (ô rung), Sụp Đổ (ô sụp thành hố).
+- Hiệu ứng bắt đầu/hết đợt (sự kiện `wave`, `phase: 'start' | 'end'`).
+- Quân chết vì cháy (sự kiện `burned`) và quân rơi hố (sự kiện `fell`), kể cả Vua (hết ván).
+- Trạng thái trên quân: cháy bỏng tăng (`burn`), bị choáng (`stunned`).
+
+### Gửi AI 3 (icon)
+
+- 3 icon thời tiết: `ice` Kỷ Băng Hà, `lava` Dung Nham, `disaster` Thảm Hoạ.
+- 6 icon kỹ năng: `wall` Tường Băng, `chill` Băng Lạnh, `carpet` Thảm Lửa, `rock` Đá Lửa, `quake` Động Đất, `collapse` Sụp Đổ.
+- 4 icon trạng thái: cháy bỏng, choáng, suy yếu, đóng băng (thay cho `🔥 ⚡ ↓ ❄` đang dùng tạm).
