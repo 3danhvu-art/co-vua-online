@@ -187,7 +187,7 @@ Ví dụ: thắng ở Elo 1500, độ chính xác 82%, 1 Thiên tài, 2 Tuyệt,
 ## Skin đầu tiên (quyết định của Claude, chủ dự án sửa được)
 
 - Màu Đêm hiện tại gần với classic-dark, màu Ngày hiện tại gần với meadow-light. Hai chủ đề này gộp vào skin `default` miễn phí (vẫn có Ngày/Đêm).
-- Skin bán đầu tiên: `sakura-blossom` (thường, 300 Wpoint) và `royal-crimson` (hiếm, 800 Wpoint).
+- Skin bán đầu tiên: `sakura-blossom` (thường, 3.000 Wpoint) và `royal-crimson` (hiếm, 8.000 Wpoint).
 - Hiện chưa có hình riêng cho skin nào: chỉ có bộ quân mặc định, hình bàn Ngày/Đêm và khung. Nhạc nền mà `audio/themes.ts` trỏ tới (`audio/music/*.wav`) chưa có file. Mỗi skin cần thêm khung bàn (dùng làm `border-image`), ô bàn, 12 quân và ảnh xem trước.
 
 ## Hình cho skin (chủ dự án đã chốt)
