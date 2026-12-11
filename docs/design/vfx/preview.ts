@@ -1,6 +1,8 @@
 import { AMBIENT_NAMES, type Board, ONE_SHOT_NAMES, playEffect, startAmbient } from '../../../web/src/vfx/index';
 
 const FILES = 'abcdefgh';
+/** Piece images are inlined at build time so the page works when opened as a single file. */
+declare const PIECE_SRC: Record<string, string>;
 /** Sample position: [square, piece]. e5/e6 is the Bash Push scene: the white pawn just hit, the black pawn was pushed to e6. */
 const PIECES: [string, string][] = [
   ['e5', 'wp'], ['e6', 'bp'], ['c3', 'wr'], ['f6', 'bb'], ['a1', 'wr'], ['e1', 'wk'], ['e8', 'bk'], ['d4', 'wn'], ['g7', 'bq'],
@@ -43,7 +45,7 @@ function draw() {
     const col = b.orientation === 'white' ? file : 7 - file;
     const row = b.orientation === 'white' ? 7 - rank : rank;
     const img = document.createElement('img');
-    img.src = `../../../web/public/art/pieces/${code}.png`;
+    img.src = PIECE_SRC[code];
     img.style.cssText = `position:absolute;left:${col * k}px;top:${row * k}px;width:${k}px;height:${k}px;image-rendering:pixelated`;
     stage.append(img);
   }

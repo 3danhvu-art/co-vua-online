@@ -12,7 +12,7 @@ Branch: `design/ai2-vfx`. Scope of this demo: the playback stage plus 5 effects,
 | `weather.carpet` | loop | every Fire Carpet square | cracked red border, corner flames, rising embers |
 | `weather.wall` | loop | every Ice Wall square | thick ice frame with crest spikes and a glint |
 
-Preview: serve the repo root (for example `python3 -m http.server`) and open `docs/design/vfx/index.html`. Rebuild the bundle with `node docs/design/vfx/build.mjs`.
+Preview: open `docs/design/vfx/index.html` directly (single self-contained file, works from `file://`). Animated GIFs of every effect are in `docs/design/vfx/gif/`. Edit `page.html` / `preview.ts`, then rebuild with `node docs/design/vfx/build.mjs`.
 
 ## API (`web/src/vfx/index.ts`)
 
