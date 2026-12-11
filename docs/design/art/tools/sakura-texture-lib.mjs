@@ -267,8 +267,8 @@ export function relief(p) {
 export const FRAMES = {
   // soft and deep: the deep plum of `plum` with the soft layout of `ivory` (light outer margin, mid-plum edges, gentle shadow)
   soft: {
-    edge: '#3a1a2c', bevel: '#c98aa4', wood: '#6a3550', grain: '#5a2c44', inner: '#9a5878', lip: '#4a2036',
-    shadow: '#4a2238', ink: '#2a1020',
+    edge: '#3a1a2c', bevel: '#c98aa4', wood: '#552846', grain: '#47203a', inner: '#7a4466', lip: '#4a2036',
+    shadow: '#361629', ink: '#1c0a14',
     trunk: { base: '#a8684c', hi: '#e0a07a', shade: '#6e3c36' },
     twig: { base: '#8a5a50', hi: '#c48a78', shade: '#523038' },
   },
