@@ -2,7 +2,8 @@ import { replay } from 'shared';
 import { describe, expect, it } from 'vitest';
 import { NO_ENGINE_REVIEW, reviewGame } from './engineReview';
 
-const moves = ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8'];
+// 16 nước không lặp thế cờ: lặp 3 lần là hòa, reviewGame dừng ở đó.
+const moves = ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4', 'Nf6', 'O-O', 'Be7', 'Re1', 'b5', 'Bb3', 'd6', 'c3', 'O-O'];
 
 const actualLan = (prefix: readonly string[]) => {
   const next = [...prefix, moves[prefix.length]];
