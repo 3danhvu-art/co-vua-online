@@ -90,7 +90,7 @@ Skins (shop) reuse this guide: same silhouettes, sizes, outline and light rules;
 
 ## 9. VFX style (shared by AI 3 and AI VFX)
 
-AI 3 draws board and piece VFX per skin (move, capture, check, promote, board ambient). AI VFX draws ability, card, weather and board-skill effects. Both follow these rules so every effect looks like the same game:
+AI 3 draws board and piece VFX per skin (piece idle, move, capture, check, promote, board ambient, move judgement, win/lose/draw). AI VFX draws ability, card, weather and board-skill effects. Both follow these rules so every effect looks like the same game:
 
 | Rule | Value |
 |---|---|
@@ -98,7 +98,7 @@ AI 3 draws board and piece VFX per skin (move, capture, check, promote, board am
 | Alpha | 0 or 255; no blur, no soft glow, no gradients; fades are done by dithering or by removing pixels |
 | Colour | 3-tone ramps from section 3 (H/B/S) + outline; at most 4 colours per effect |
 | Light | from the left, as on the pieces |
-| Timing | `steps(n)` at 12 fps (8 fps for idle loops); one-shot effects max 1.2 s; start after the 180 ms slide |
+| Timing | `steps(n)` at 12 fps (6-8 fps for idle loops); one-shot effects max 1.2 s (game result max 2.0 s); start after the 180 ms slide |
 | Size | box centred on the square, max 80x80 (spills 20px into neighbours); board-wide effects only for weather and ambient |
 | Readability | never hide a piece for more than 2 frames; never cover coordinates for long; check keeps the red `--danger` ring |
 | Hues | ice blue, lava orange, portal violet are weather only; red is check and danger; honey is UI accent |
@@ -111,4 +111,3 @@ Existing default "juice" in `web/src/ui/board.css` (slide 180 ms in 6 steps, cap
 
 1. Pixel font for UI text (AI 1): free licence, Vietnamese diacritics.
 2. Check / error colours (AI 1).
-3. VFX tiers by skin rarity (proposal in `art/skin-checklist.md`, waiting for the owner).

@@ -48,26 +48,37 @@ Generator: one script per skin in `docs/design/art/tools/skins/<id>.mjs`, using 
 
 ### Effects
 
-| Name | When | Where | Max frames at 12 fps | Layer |
+| Name | When | Where | Frames | Layer |
 |---|---|---|---|---|
-| `move` | a piece lands | destination square | 6 (0.5 s) | under the piece |
-| `capture` | a piece is taken | destination square | 8 (0.67 s) | over the piece |
-| `check` | king in check | king square | 8, plays twice | under the piece |
-| `promote` | pawn promotes | promotion square | 12 (1.0 s) | over the piece |
-| `ambient` | always, idle | frame only (desktop) | loop, 8-16 frames | frame layer |
+| `idle` | always, on every piece of the skin | the piece's own 40x40 cell | loop, 8 frames at 6 fps, desynced per piece | over the piece, outside its silhouette |
+| `move` | a piece lands | destination square | max 6 at 12 fps (0.5 s) | under the piece |
+| `capture` | a piece is taken | destination square | max 8 at 12 fps (0.67 s) | over the piece |
+| `ambient` | always, idle | frame only (desktop) | loop, 8-16 frames at 8 fps | frame layer |
+| `check` | king in check | king square | max 8 at 12 fps, plays twice | under the piece |
+| `promote` | pawn promotes | promotion square | max 12 at 12 fps (1.0 s) | over the piece |
+| `eval-<kind>` | move judgement shown (only if the player turned it on) | the judged move's square | max 12 at 12 fps | over the piece, beside the default icon |
+| `result-win`, `result-lose`, `result-draw` | game over | centred on the player's king | max 24 at 12 fps (2.0 s), 160x160 | over the board, under the result dialog |
 
-### Proposed tiers by rarity (waiting for owner sign-off)
+`<kind>` is one of the judge levels in `web/src/analysis/judge.ts`: `book brilliant great best excellent good inaccuracy miss mistake blunder`.
 
-| Rarity | Board and pieces | VFX |
+### Tiers by rarity (owner-approved 2026-12-11)
+
+| Rarity | Board and pieces | VFX added |
 |---|---|---|
 | common | own squares, frame, pieces | none (uses the default juice) |
-| rare | as common | + `move`, `capture` |
-| epic | as rare | + `ambient` |
-| legendary | as epic | + `check`, `promote` |
+| rare | as common | `idle`, `move`, `capture` |
+| epic | as rare | `ambient`, `check`, `promote` |
+| legendary | as epic | `eval-<kind>` (all 10), `result-win`, `result-lose`, `result-draw` |
+
+### Extra rules for the new effects
+
+- `idle`: only pixels outside the piece silhouette or on its highlight band change; at most 6 pixels change per frame; the silhouette and outline never move. Pieces start at different frames so the board does not pulse in sync. Off in reduced motion.
+- `eval-<kind>`: each level keeps its default colour (`--guide-*` tokens) and its default icon; the skin only changes the motion and the decoration. It plays only where and when the default judgement shows, so it adds no information.
+- `result-*`: plays once after the game ends, so it is the one exception to the 1.2 s limit (max 2.0 s). The result dialog (AI design) stays on top and is never delayed by it. Reduced motion: one still frame.
 
 ### Sprite format
 
-- Horizontal strip, one row. Frame size **80x80** native (a 2x2-square box centred on the target square, so an effect may spill 20px into neighbours). `ambient` uses small particle frames of **8x8** placed by code.
+- Horizontal strip, one row. Frame size **80x80** native (a 2x2-square box centred on the target square, so an effect may spill 20px into neighbours). Exceptions: `idle` is **40x40** (the piece's cell), `ambient` uses **8x8** particle frames placed by code, `result-*` is **160x160**.
 - Same pixel grid as the art: 1 art pixel = 1 board pixel at 1x (phones), 2x on desktop. Never scale by fractions.
 - Alpha 0 or 255. No blur, no soft glow; light uses the 3-tone ramps of `style.md`.
 - At most 4 colours from the skin palette plus the outline colour.
@@ -78,8 +89,8 @@ Generator: one script per skin in `docs/design/art/tools/skins/<id>.mjs`, using 
 - Effects never delay a move, never change timing between skins, and never show information the default skin does not show.
 - Layer `over` frames keep the centre 20x20 of the target cell transparent from frame 3 on, so the piece is never hidden for more than 2 frames.
 - `check` adds to the core red ring (`--danger`); it never replaces or hides it.
-- Opponent skins: the opponent's pieces and squares show only when "Show opponent skin" is on. Proposal: with that setting on, the VFX of a move follow the skin of the player who moved; with it off, your own skin.
-- Reduced motion (`prefers-reduced-motion` or `data-motion='reduce'`) and `data-move-effects='off'`: one-shot effects show their `still` frame for 300 ms or nothing; `ambient` is off.
+- Opponent skins (owner-approved): the opponent's pieces and squares show only when "Show opponent skin" is on. With it on, the VFX of a move (`move`, `capture`, `check`, `promote`) and the `idle` of the opponent's pieces follow the skin of the player who moved or owns the piece; with it off, everything uses your own skin. `ambient`, `eval-*` and `result-*` always use your own skin.
+- Reduced motion (`prefers-reduced-motion` or `data-motion='reduce'`) and `data-move-effects='off'`: one-shot effects show their `still` frame for 300 ms or nothing; `idle` and `ambient` are off.
 
 ### `fx/fx.json`
 
@@ -87,7 +98,9 @@ Generator: one script per skin in `docs/design/art/tools/skins/<id>.mjs`, using 
 {
   "move":    { "file": "move.png",    "frame": 80, "frames": 6,  "fps": 12, "layer": "under", "still": 2 },
   "capture": { "file": "capture.png", "frame": 80, "frames": 8,  "fps": 12, "layer": "over",  "still": 1 },
-  "ambient": { "file": "ambient.png", "frame": 8,  "frames": 12, "fps": 8,  "layer": "frame", "max": 6 }
+  "idle":    { "file": "idle.png",    "frame": 40, "frames": 8,  "fps": 6,  "layer": "over",  "loop": true },
+  "ambient": { "file": "ambient.png", "frame": 8,  "frames": 12, "fps": 8,  "layer": "frame", "max": 6 },
+  "result-win": { "file": "result-win.png", "frame": 160, "frames": 24, "fps": 12, "layer": "over", "still": 12 }
 }
 ```
 

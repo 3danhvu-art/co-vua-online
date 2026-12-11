@@ -12,9 +12,11 @@ Date: 2026-12-11. Branch: `design/ai3-skin-checklist`. For: Claude (code), AI de
 
 ## Decisions by the owner (2026-12-11)
 
-1. **VFX split.** AI 3 owns board and piece VFX per skin: move, capture, check, promote, board ambient. AI VFX owns ability, card, weather and board-skill effects (the same for every skin) and the playback stage.
+1. **VFX split.** AI 3 owns board and piece VFX per skin: piece idle, move, capture, check, promote, board ambient, move judgement effects, win/lose/draw. AI VFX owns ability, card, weather and board-skill effects (the same for every skin) and the playback stage.
 2. **AI 3 may edit `web/src/ui/board-effects.css`** for skin effects and reports every edit in this file.
 3. Skin prices follow the spec's price table: common 3,000, rare 8,000, epic 15,000 Wpoint; legendary only from events or top-up.
+4. **VFX tiers:** common = none; rare = piece idle + move + capture; epic = + frame ambient + check + promote; legendary = + move judgement effects (only if the player turned judgement on) + win/lose/draw.
+5. **Show opponent skin:** move VFX follow the skin of the player who moved.
 
 ## Plan for skins (art)
 
@@ -25,14 +27,15 @@ Date: 2026-12-11. Branch: `design/ai3-skin-checklist`. For: Claude (code), AI de
 
 First skins: `sakura-blossom` (common) and `royal-crimson` (rare).
 
-Proposed VFX tiers (waiting for owner): common = no own VFX; rare = move + capture; epic = + board ambient; legendary = + check + promote.
-
 ## For Claude (code)
 
 - Per skin you get `web/public/art/skins/<id>/skin.json`: `id`, `rarity`, `baseTheme`, `pieces`, board tokens (`--sq-light`, `--sq-dark`, `--sq-sel`, `--board-frame`), list of VFX. Copy `id/baseTheme/pieces` into `SKINS` and the board tokens into the skin's CSS block.
-- Requests (also in [`yeu-cau.md`](yeu-cau.md)): update `docs/roles/ai2-vfx.md` and `ai3-art.md` with the VFX split; hooks on both boards so skin VFX can play; push the skin checklist and link this file.
+- Requests (also in [`yeu-cau.md`](yeu-cau.md)): update `docs/roles/ai2-vfx.md` and `ai3-art.md` with the VFX split; hooks on both boards so skin VFX can play (idle, move, capture, check, promote, judgement, result); push the skin checklist and link this file.
 
 ## For AI design (UI)
+
+- Legendary skins play `result-win/lose/draw` (max 2 s, centred on the player's king) when a game ends. Your result dialog stays on top and must not wait for it.
+- Move judgement effects keep your `--guide-*` colours and the default icons.
 
 - You own every token of `[data-skin='<id>']` except the board tokens listed above.
 - The shop card uses `preview.png` (180x180 native: board corner with frame and 4 pieces), shown at 1x on phones and 2x on desktop.
