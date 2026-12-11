@@ -8,8 +8,7 @@ Người chơi mua skin bàn cờ bằng Wpoint. Một skin đổi cả bàn c�
 
 ## Chia việc (chủ dự án chốt)
 
-- Claude (code): viết code và quản lý cả tính năng shop lẫn bàn cờ, nhận đồ từ các AI khác, đưa vào repo và kiểm tra.
-- AI design: thiết kế giao diện web, gồm bộ token màu của mỗi skin và các trang mới của shop.
+- Claude (code): viết code và quản lý cả tính năng shop lẫn bàn cờ, nhận đồ từ các AI khác, đưa vào repo và kiểm tra. Từ 2026-12-11 kiêm luôn thiết kế giao diện web: bộ token màu của mỗi skin, các trang mới của shop và mọi chỉnh sửa giao diện web (AI design hết lượt dùng).
 - AI art: vẽ bàn cờ, bộ quân và hiệu ứng riêng của bàn cờ.
 - AI âm thanh: làm bộ âm thanh riêng của mỗi skin (13 file WAV, PCM 16 bit, mono, 44,1 kHz, tên như bộ hiện có).
 - Bảng ai giao gì cho ai nằm trong checklist làm skin mới.

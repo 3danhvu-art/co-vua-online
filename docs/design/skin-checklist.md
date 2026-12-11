@@ -6,17 +6,17 @@ Một skin gồm bàn cờ, bộ quân, giao diện web, âm thanh và VFX của
 
 ## Ai làm phần nào
 
-Claude (code) viết code và quản lý cả shop lẫn bàn cờ, nhận đồ từ các AI khác, đưa vào repo và kiểm tra.
+Claude (code) viết code và quản lý cả shop lẫn bàn cờ, nhận đồ từ các AI khác, đưa vào repo và kiểm tra. Từ 2026-12-11 Claude (code) kiêm luôn thiết kế giao diện web, vì AI design (AI 1) đã hết lượt dùng.
 
 | Phần | Ai làm | Giao cho Claude (code) |
 |---|---|---|
 | 0. Nền móng | Claude (code) | Không có |
 | 1. Hồ sơ skin | Claude (code); giá và độ hiếm do chủ dự án chốt | Không có |
-| 2. Token giao diện web | AI design (AI 1) | Giá trị cho mọi token ở phần 2 ngoài token bàn cờ, kèm ảnh mẫu |
+| 2. Token giao diện web | Claude (code) | Không có; token bàn cờ lấy từ `skin.json` của AI art |
 | 3. Hình ảnh bàn và quân | AI art (AI 3) | PNG theo phần art, `skin.json` (có token bàn cờ) |
 | 4. Âm thanh | AI âm thanh | 13 file WAV, PCM 16 bit, mono, 44,1 kHz, đúng tên ở phần 4 |
 | 5. VFX của skin | AI art (AI 3) viết CSS trong `web/src/ui/board-effects.css`; Claude (code) giữ điểm móc | Sprite, `fx/fx.json`, ghi lại mỗi lần sửa CSS trong `docs/design/art/report.md` |
-| 6. Trang shop và giao diện | AI design thiết kế; Claude (code) dựng | Thiết kế từng trang và trạng thái (Mua được, Không đủ Wpoint, Đã có, Đang dùng, Chỉ từ sự kiện) |
+| 6. Trang shop và giao diện | Claude (code) thiết kế và dựng | Không có; trạng thái cần có: Mua được, Không đủ Wpoint, Đã có, Đang dùng, Chỉ từ sự kiện |
 | 7. Kiểm tra | Claude (code) | Lỗi tìm được gửi lại cho AI làm phần đó |
 
 Hiệu ứng ability, card, thời tiết và board skill dùng chung mọi skin, vẫn là việc của AI VFX (AI 2).
