@@ -138,3 +138,23 @@ Các màn đang chạy thật (chung máy, chơi với máy, online, lịch sử
 - Còn thiếu: Grimoire, gacha, màn chọn board skill 20 giây, logo pixel.
 - Cột trái màn đấu 300px (brief 280px).
 - `web/public/art/` đến từ nhánh `design/ai3-template-set` đã gộp vào nhánh này; nên merge PR của AI 3 trước hoặc cùng lúc.
+
+## 8. Tình trạng web ngày 2026-12-11 (ghi nhớ cho các vòng sau)
+
+Nhánh `design/ai1-ui-nen` (tới `c8e7be6`) đã gộp vào `main` (`4d711ed`). Sau đó `main` thêm 110 commit; nhánh này được dựng lại từ `main` (`1ed4755`).
+
+**Thay đổi lớn cần nhớ khi sửa UI**
+- **Router** (React Router 7), route thật: `/`, `/login`, `/guest`, `/menu`, `/settings`, `/local`, `/bot`, `/weird`, `/coach`, `/puzzles`, `/courses`, `/analysis`, `/editor`, `/history`, `/play`. Trừ `/`, `/login`, `/guest`, `/settings`, `/local`, `/bot`, các route khác cần đăng nhập (máy không có khoá Supabase thì bị chuyển về `/login`).
+- **6 ngôn ngữ** (`web/src/i18n/`): `vi`, `en-US` (mặc định), `en-GB`, `zh-CN`, `zh-TW`, `de`; chọn trên top bar, lưu `localStorage['wc-locale']`. Mọi chữ mới trên UI phải qua `t('khoá')` của `useLocale()` và thêm khoá vào **mọi** file trong `i18n/messages/` (en-GB chỉ ghi đè chỗ khác en-US). Font phải hiện được tiếng Trung và tiếng Đức, không chỉ tiếng Việt.
+- **Chế độ Weird chung máy** đã dùng `WeirdSetup` / `WeirdTable` / `PixelBoard` (bản vá của AI 1 đã được áp, `weird-local.css` đã xoá).
+- **Test khoá giao diện:** ngoài vitest còn Playwright E2E (`web/e2e/*.spec.ts`). Không đổi `role`, `aria-*`, nhãn nút mà test bám vào.
+- Âm thanh (`web/src/audio/`), đồng hồ ván với máy, 12 mức Elo bot, Puzzles, Courses, Coach, Analysis, Editor, xem lại ván, sảnh khách, hộp thoại kết quả cho khách (`GuestResultDialog`), chọn kiểu icon (`IconStylePicker`).
+- Kiểm tra 2026-12-11: vitest web 304/304, build qua; `server` có 2 test hỏng (`engineReview`, `recorder`, phần Dev). Không lỗi console, không tràn ngang ở 360px trên các route mở được.
+
+**Việc tồn đọng của AI 1** (nguồn: `yeu-cau.md` mục "Dev đã nối", `xem-lai-van.md`, `docs/reports/2026-12-10-ui-handoff-basic-chess.md`)
+1. `theme.ts`: bọc `getItem` / `setItem` / `removeItem` trong `try/catch`; đọc lỗi thì coi như `'system'` (hiện trình duyệt chặn bộ nhớ là trắng trang). **Ưu tiên cao.**
+2. Nút "← Về" trên top bar ở ≤767px (`.wc-top-mid` bị ẩn).
+3. Màn xem lại ván (`analysis/*`, CSS tạm `analysis.css`): vẽ lại theo pixel; chữ ký hiệu nước giữ hoa/thường (`Qh4#` không thành `QH4#`); thêm cột Trắng / Đen; nhãn `k-*` tương phản thấp ở theme Sáng; 10 icon loại nước 16 hoặc 20px (nhờ AI 3).
+4. Trang mới còn CSS tạm: `/puzzles`, `/courses`, `/coach`, `/analysis`, `/editor`.
+5. Trang chủ mục Chế độ chơi tăng lên 6 thẻ; menu 9–10 link nên gom nhóm (Thi đấu / Học & Luyện tập / Công cụ); màn thiết lập Chơi với máy 12 mức Elo + 5 nhịp độ cần lưới gọn ở 360px.
+6. Bàn cờ thường (`react-chessboard`, `/local`, `/bot`): số toạ độ to và đè lên quân, cần chỉnh.
