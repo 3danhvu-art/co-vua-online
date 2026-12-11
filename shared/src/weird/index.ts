@@ -4,6 +4,7 @@ export type { AbilityCode, Piece as WeirdPiece, PieceType, WeirdState } from './
 export { live, nameOf, parseSquare, reveal, spend } from './board';
 export type { Loadout, MoveInput, Played, Target, WeirdStatus } from './game';
 export {
+  advanceWeird,
   legalMoves as weirdLegalMoves,
   newWeirdGame,
   playWeird,

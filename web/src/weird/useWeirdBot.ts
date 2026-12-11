@@ -1,0 +1,130 @@
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import {
+  advanceWeird,
+  type BotLevel,
+  type Candidate,
+  type Color,
+  evaluateWeirdBot,
+  type MoveInput,
+  nameOf,
+  type Played,
+  playWeird,
+  stateFromHintSnapshot,
+  weirdHintSnapshot,
+  weirdLegalMoves,
+  type WeirdMove,
+  type WeirdState,
+  weirdStatus,
+} from 'shared';
+import type { BotRequest, BotResponse } from './bot.worker';
+
+export interface BotWorker {
+  onmessage: ((event: MessageEvent<BotResponse>) => void) | null;
+  onerror: ((event: ErrorEvent) => void) | null;
+  postMessage(request: BotRequest): void;
+  terminate(): void;
+}
+
+const createBotWorker = (): BotWorker =>
+  new Worker(new URL('./bot.worker.ts', import.meta.url), { type: 'module' });
+
+const toInput = ({ from, to, kind, promotion }: WeirdMove): MoveInput =>
+  ({ from: nameOf(from), to: nameOf(to), via: kind, ...(promotion ? { promotion } : {}) });
+
+/**
+ * Đi nước của máy trên trạng thái thật. Thử ứng viên lần lượt (bỏ qua nước sai / bị luật ẩn cấm);
+ * hết thì tự chấm nước trong góc nhìn công khai của máy. Trạng thái thật chỉ đi qua playWeird.
+ * Ván phải chưa xong.
+ */
+export function applyBotTurn(state: WeirdState, candidates: Candidate[]): Played {
+  const attempt = (input: MoveInput) => {
+    const result = playWeird(state, input);
+    return result && result !== 'forbidden' ? result : null;
+  };
+  for (const { move } of candidates) {
+    const result = attempt(move);
+    if (result) return result;
+  }
+
+  // Dự phòng: mô phỏng thời tiết đã công khai (không bốc), bỏ nước làm Vua máy cháy / rơi hố.
+  const side: Color = state.turn;
+  const view = stateFromHintSnapshot(weirdHintSnapshot(state));
+  const scored = weirdLegalMoves(view)
+    .map((move) => {
+      const next = advanceWeird(view, move, true).state;
+      return { move, score: evaluateWeirdBot(next, side), loses: next.weather?.lost?.color === side };
+    })
+    .sort((a, b) => b.score - a.score);
+  const safe = scored.filter(({ loses }) => !loses);
+  // Mọi nước đều mất Vua: bỏ lượt nếu được, không thì nước điểm cao nhất, để lượt vẫn kết thúc.
+  const order = safe.length > 0
+    ? safe
+    : [...scored.filter(({ move }) => move.kind === 'pass'), ...scored.filter(({ move }) => move.kind !== 'pass')];
+  for (const { move } of order) {
+    const result = attempt(toInput(move));
+    if (result) return result;
+  }
+  throw new Error('Weird bot: không có nước đi được (ván đã xong?)');
+}
+
+type Options = {
+  state: WeirdState;
+  botSide: Color;
+  level: BotLevel;
+  onPlayed: (played: Played) => void;
+  createWorker?: () => BotWorker;
+};
+
+/** Khi đến lượt máy: gửi snapshot công khai cho Worker, áp dụng kết quả nếu vẫn còn mới. */
+export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = createBotWorker }: Options): { thinking: boolean } {
+  const active = state.turn === botSide && !weirdStatus(state).over;
+  const workerRef = useRef<BotWorker | null>(null);
+  const createRef = useRef(createWorker);
+  const onPlayedRef = useRef(onPlayed);
+  const stateRef = useRef(state);
+  /** Yêu cầu mới nhất: id và trạng thái đã gửi (null khi đã xử lý). */
+  const request = useRef<{ id: number; sent: WeirdState | null }>({ id: 0, sent: null });
+
+  useLayoutEffect(() => {
+    stateRef.current = state;
+    onPlayedRef.current = onPlayed;
+  });
+
+  const respond = useRef((id: number, candidates: Candidate[]) => {
+    const { id: latest, sent } = request.current;
+    if (id !== latest || !sent || sent !== stateRef.current) return;
+    request.current = { id, sent: null };
+    onPlayedRef.current(applyBotTurn(sent, candidates));
+  }).current;
+
+  useEffect(() => {
+    let worker: BotWorker | null;
+    try {
+      worker = createRef.current();
+    } catch {
+      worker = null;
+    }
+    if (worker) {
+      worker.onmessage = ({ data }) => respond(data.id, data.candidates);
+      // Worker hỏng: vẫn đi nước dự phòng cho yêu cầu mới nhất.
+      worker.onerror = () => respond(request.current.id, []);
+    }
+    workerRef.current = worker;
+    return () => {
+      worker?.terminate();
+      workerRef.current = null;
+      request.current = { id: request.current.id, sent: null };
+    };
+  }, [respond]);
+
+  useEffect(() => {
+    if (!active) return;
+    const id = request.current.id + 1;
+    request.current = { id, sent: state };
+    const worker = workerRef.current;
+    if (worker) worker.postMessage({ id, snapshot: weirdHintSnapshot(state), level });
+    else queueMicrotask(() => respond(id, []));
+  }, [active, state, level, respond]);
+
+  return { thinking: active };
+}
