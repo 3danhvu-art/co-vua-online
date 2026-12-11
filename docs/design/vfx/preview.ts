@@ -1,0 +1,90 @@
+import { AMBIENT_NAMES, type Board, ONE_SHOT_NAMES, playEffect, startAmbient } from '../../../web/src/vfx/index';
+
+const FILES = 'abcdefgh';
+/** Sample position: [square, piece]. e5/e6 is the Bash Push scene: the white pawn just hit, the black pawn was pushed to e6. */
+const PIECES: [string, string][] = [
+  ['e5', 'wp'], ['e6', 'bp'], ['c3', 'wr'], ['f6', 'bb'], ['a1', 'wr'], ['e1', 'wk'], ['e8', 'bk'], ['d4', 'wn'], ['g7', 'bq'],
+];
+type Scene = { label: string; name: string; squares: string[]; kind: 'once' | 'loop' };
+const SCENES: Scene[] = [
+  { label: 'Fire Rock, 2 squares (c3, f6)', name: 'weather.rock', squares: ['c3', 'f6'], kind: 'once' },
+  { label: 'Piece burned to ash, d4', name: 'death.burned', squares: ['d4'], kind: 'once' },
+  { label: 'Bash Push: e5 slams the target up to e6', name: 'ability.bash', squares: ['e5', 'e6'], kind: 'once' },
+  { label: 'Fire Carpet (loop), a1 d4 g7', name: 'weather.carpet', squares: ['a1', 'd4', 'g7'], kind: 'loop' },
+  { label: 'Ice Wall (loop), c3 e5 f6', name: 'weather.wall', squares: ['c3', 'e5', 'f6'], kind: 'loop' },
+];
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const stage = $('stage');
+const canvas = document.createElement('canvas');
+const stops = new Map<string, () => void>();
+
+function board(): Board {
+  const scale = Number($<HTMLSelectElement>('scale').value);
+  return { squareSize: 40 * scale, orientation: $<HTMLSelectElement>('orient').value as Board['orientation'] };
+}
+
+function draw() {
+  const b = board();
+  const k = b.squareSize;
+  stage.style.cssText = `position:relative;width:${k * 8}px;height:${k * 8}px;`;
+  stage.innerHTML = '';
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const sq = document.createElement('div');
+      const light = (row + col) % 2 === 0;
+      sq.style.cssText = `position:absolute;left:${col * k}px;top:${row * k}px;width:${k}px;height:${k}px;background:${light ? '#8a8692' : '#5b5865'}`;
+      stage.append(sq);
+    }
+  }
+  for (const [sq, code] of PIECES) {
+    const file = FILES.indexOf(sq[0]);
+    const rank = Number(sq[1]) - 1;
+    const col = b.orientation === 'white' ? file : 7 - file;
+    const row = b.orientation === 'white' ? 7 - rank : rank;
+    const img = document.createElement('img');
+    img.src = `../../../web/public/art/pieces/${code}.png`;
+    img.style.cssText = `position:absolute;left:${col * k}px;top:${row * k}px;width:${k}px;height:${k}px;image-rendering:pixelated`;
+    stage.append(img);
+  }
+  canvas.style.cssText = `position:absolute;left:0;top:0;width:${k * 8}px;height:${k * 8}px;pointer-events:none`;
+  stage.append(canvas);
+}
+
+function restartLoops() {
+  for (const stop of stops.values()) stop();
+  stops.clear();
+  document.querySelectorAll<HTMLInputElement>('input[data-loop]:checked').forEach((box) => {
+    const scene = SCENES[Number(box.dataset.loop)];
+    stops.set(scene.name, startAmbient(canvas, scene.name, scene.squares, board()));
+  });
+}
+
+const buttons = $('buttons');
+SCENES.forEach((scene, i) => {
+  const row = document.createElement('div');
+  if (scene.kind === 'once') {
+    const b = document.createElement('button');
+    b.textContent = `▶ ${scene.label}`;
+    b.onclick = () => void playEffect(canvas, scene.name, scene.squares, board(), { delayMs: 0 });
+    row.append(b);
+  } else {
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="checkbox" data-loop="${i}"> ${scene.label}`;
+    label.querySelector('input')!.onchange = restartLoops;
+    row.append(label);
+  }
+  buttons.append(row);
+});
+
+$('motion').onchange = (e) => {
+  const reduce = (e.target as HTMLInputElement).checked;
+  document.documentElement.dataset.motion = reduce ? 'reduce' : 'full';
+  restartLoops();
+};
+$('scale').onchange = $('orient').onchange = () => {
+  draw();
+  restartLoops();
+};
+$('names').textContent = `One-shot: ${ONE_SHOT_NAMES.join(', ')} · Loop: ${AMBIENT_NAMES.join(', ')}`;
+draw();

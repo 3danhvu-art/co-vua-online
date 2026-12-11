@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeirdChess VFX preview</title>
+<style>
+  body { margin: 0; padding: 16px; background: #17120f; color: #f0e6cc; font: 14px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  main { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  #buttons div { margin: 6px 0; }
+  button { font: inherit; padding: 6px 10px; background: #2a2018; color: #f0e6cc; border: 2px solid #f2c14e; cursor: pointer; }
+  label { cursor: pointer; }
+  select { font: inherit; }
+  .meta { color: #a89a82; margin: 4px 0 12px; }
+  #stage img, #stage canvas { image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<h1>WeirdChess VFX: demo</h1>
+<p class="meta" id="names"></p>
+<main>
+  <div id="stage"></div>
+  <div>
+    <div>
+      <label>Scale <select id="scale"><option value="1">1x (phone, 40px squares)</option><option value="2" selected>2x (desktop, 80px squares)</option></select></label>
+      <label>Side <select id="orient"><option value="white">White at bottom</option><option value="black">Black at bottom</option></select></label>
+    </div>
+    <div id="buttons"></div>
+    <label><input type="checkbox" id="motion"> Reduced motion (one still frame for 300 ms, loops frozen)</label>
+  </div>
+</main>
+<script type="module" src="./vfx.js"></script>
+</body>
+</html>
