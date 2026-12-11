@@ -6,17 +6,24 @@ import { useLocale } from '../i18n/LocaleProvider';
  */
 import './weird.css';
 
-export type AbilityCode = 'range' | 'block' | 'slow' | 'drag';
+export type AbilityCode = 'shield' | 'break' | 'jump' | 'boom' | 'confident' | 'zombie' | 'castle' | 'struggle' | 'quick' | 'fear' | 'bash';
 export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
 export type Side = 'w' | 'b';
 
-export const ABILITY: Record<AbilityCode, { name: MessageKey; mark: string; hint: MessageKey }> = {
-  range: { name: 'extendedRange', mark: 'T', hint: 'weird.addsAMoveOrCapture' },
-  block: { name: 'block', mark: 'C', hint: 'blocksOneCapture' },
-  slow: { name: 'slow', mark: 'L', hint: 'reducesTheCapturingPieceS' },
-  drag: { name: 'takeDown', mark: 'K', hint: 'removesDiagonalNeighborsWhenCaptured' },
+export const ABILITY: Record<AbilityCode, { name: string; mark: string; hint: MessageKey }> = {
+  shield: { name: 'Shield', mark: 'S', hint: 'abilityHint.shield' },
+  break: { name: 'Break', mark: 'Br', hint: 'abilityHint.break' },
+  jump: { name: 'Jump', mark: 'J', hint: 'abilityHint.jump' },
+  boom: { name: 'Pawn Boom', mark: 'B', hint: 'abilityHint.boom' },
+  confident: { name: 'Pushing Confident', mark: 'P', hint: 'abilityHint.confident' },
+  zombie: { name: 'Zombie', mark: 'Z', hint: 'abilityHint.zombie' },
+  castle: { name: 'Force Castle', mark: 'FC', hint: 'abilityHint.castle' },
+  struggle: { name: 'Struggle Round', mark: 'SR', hint: 'abilityHint.struggle' },
+  quick: { name: 'Quick Feet', mark: 'Q', hint: 'abilityHint.quick' },
+  fear: { name: 'Fear Sacrifice', mark: 'F', hint: 'abilityHint.fear' },
+  bash: { name: 'Bash Push', mark: 'BP', hint: 'abilityHint.bash' },
 };
 
 export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey }> = {
@@ -45,9 +52,9 @@ export function AbilityBadges({ abilities, side }: { abilities: readonly Ability
   const { t } = useLocale();
   if (!abilities.length) return null;
   return (
-    <span className={`wc-badges wc-side-${side}`} aria-label={t('abilityList', abilities.map((a) => t(ABILITY[a].name)).join(', '))}>
+    <span className={`wc-badges wc-side-${side}`} aria-label={t('abilityList', abilities.map((a) => ABILITY[a].name).join(', '))}>
       {abilities.map((a) => (
-        <span key={a} className={`wc-badge wc-ab-${a}`} title={`${t(ABILITY[a].name)}: ${t(ABILITY[a].hint)}`}>
+        <span key={a} className={`wc-badge wc-ab-${a}`} title={`${ABILITY[a].name}: ${t(ABILITY[a].hint)}`}>
           {ABILITY[a].mark}
         </span>
       ))}

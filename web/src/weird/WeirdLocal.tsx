@@ -1,48 +1,37 @@
-import { type Translate } from '../i18n/locale';
-import { chessStatus } from '../i18n/chessStatus';
-import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type Color, type Loadout, loadoutIssues, type MoveInput, PRESETS, presetFor, replayWeird,
-  weirdStatus,
+  type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
+  PRESETS, playWeird, presetFor, replayWeird, viewMoves, weirdCanPass, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
-import { type PieceCode, pieceSrc } from '../ui/game-data';
+import { outcomeFor } from '../ui/board-fx';
+import { chessStatus } from '../i18n/chessStatus';
+import { useLocale } from '../i18n/LocaleProvider';
+import { PixelDialog } from '../ui/components';
+import { ABILITY, type PieceCode } from '../ui/game-data';
+import { useSkin } from '../ui/SkinProvider';
 import type { LogEntry } from '../ui/match';
-import { WeirdSetup, WeirdTable } from '../ui/weird-play';
-import { describe } from './events';
+import { WeirdTable } from '../ui/weird-play';
+import { describe, sideOf } from './events';
+import LoadoutEditor, { abilityEntries, abilityNames } from './LoadoutEditor';
 import WeirdBoard from './WeirdBoard';
 
-type Saved = { white: string; black: string; moves: MoveInput[] };
-const PRESET_NAMES = { balanced: 'balanced', attack: 'attack', defense: 'defense' } as const;
-
-function presetName(id: string, t: Translate) {
-  return Object.hasOwn(PRESET_NAMES, id) ? t(PRESET_NAMES[id as keyof typeof PRESET_NAMES]) : id;
-}
-
-function rangeText(t: Translate) {
-  return { p: t('rangePawn'), n: t('rangeStep'), b: t('rangeStep'), r: t('rangeRook'), q: t('rangeQueen'), k: t('rangeKing') };
-}
-
+type Saved = { v: 2; white: Loadout; black: Loadout; moves: MoveInput[] };
 const KEY = 'co-vua:weird-chung-may';
 
+const loadoutsOf = ({ white, black }: Pick<Saved, 'white' | 'black'>): Record<Color, Loadout> => ({ w: white, b: black });
+
+/** Chỉ nhận bản lưu v2 hợp lệ; bản cũ hoặc hỏng thì về màn lắp. */
 function load(): Saved | null {
   try {
     const data = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
-    if (!data || !Array.isArray(data.moves)) return null;
+    if (!data || data.v !== 2 || !Array.isArray(data.moves) || !data.white || !data.black) return null;
+    if (loadoutErrors('w', data.white).length || loadoutErrors('b', data.black).length) return null;
     replayWeird(loadoutsOf(data), data.moves); // ném lỗi nếu hỏng
     return data;
   } catch {
     return null;
   }
-}
-
-function loadoutsOf({ white, black }: Pick<Saved, 'white' | 'black'>): Record<Color, Loadout> {
-  const find = (id: string) => PRESETS.find((p) => p.id === id);
-  const w = find(white);
-  const b = find(black);
-  if (!w || !b) throw new Error('Bộ trang bị không tồn tại');
-  return { w: presetFor('w', w), b: presetFor('b', b) };
 }
 
 /** Chơi thử chế độ Weird hai người chung máy. */
@@ -63,7 +52,7 @@ export default function WeirdLocal() {
       <Setup
         onStart={(white, black) => {
           playSfx('game-start');
-          setSaved({ white, black, moves: [] });
+          setSaved({ v: 2, white, black, moves: [] });
         }}
       />
     );
@@ -71,47 +60,112 @@ export default function WeirdLocal() {
   return <Playing saved={saved} onChange={(moves) => setSaved({ ...saved, moves })} onNew={() => setSaved(null)} />;
 }
 
-function Setup({ onStart }: { onStart: (white: string, black: string) => void }) {
-  const { t } = useLocale();
-  const [white, setWhite] = useState(PRESETS[0].id);
-  const [black, setBlack] = useState(PRESETS[0].id);
-  const errors = useMemo(() => {
-    const loadouts = loadoutsOf({ white, black });
-    return [...loadoutIssues('w', loadouts.w), ...loadoutIssues('b', loadouts.b)].map(([key, ...args]) => t(key, ...args));
-  }, [white, black, t]);
+type Phase = 'w' | 'pass-b' | 'b' | 'pass-w';
 
+/** Lắp lần lượt hai bên; màn chuyền máy không hiện bàn cờ hay ability. */
+function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void }) {
+  const { t } = useLocale();
+  const [phase, setPhase] = useState<Phase>('w');
+  const [white, setWhite] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
+  const [black, setBlack] = useState<Loadout>(() => presetFor('b', PRESETS[0]));
+
+  if (phase === 'pass-b' || phase === 'pass-w') {
+    const toBlack = phase === 'pass-b';
+    return (
+      <div className="wc wcw wcw-setup" style={{ textAlign: 'center', padding: 24 }}>
+        <h2 className="wcw-title">{t('weirdLocal.passDeviceTo', t(toBlack ? 'black' : 'white'))}</h2>
+        <p>{t('weirdLocal.dontLook')}</p>
+        <button className="wc-btn primary big" onClick={() => (toBlack ? setPhase('b') : onStart(white, black))}>
+          {t(toBlack ? 'weirdLocal.blackReady' : 'weirdLocal.startGame')}
+        </button>
+      </div>
+    );
+  }
+
+  const isWhite = phase === 'w';
+  const value = isWhite ? white : black;
+  const invalid = loadoutErrors(isWhite ? 'w' : 'b', value).length > 0;
+  const names = abilityNames(white);
   return (
-    <WeirdSetup
-      presets={PRESETS.map((preset) => ({ ...preset, name: presetName(preset.id, t) }))}
-      white={white}
-      black={black}
-      onPick={(side, id) => (side === 'w' ? setWhite(id) : setBlack(id))}
-      errors={errors}
-      onStart={() => onStart(white, black)}
-      pieceSrc={pieceSrc}
-      rangeText={rangeText(t)}
-    />
+    <div className="wc wcw wcw-setup">
+      <h2 className="wcw-title">{t('setUpAWeirdGame')}</h2>
+      <LoadoutEditor
+        key={phase}
+        side={isWhite ? 'w' : 'b'}
+        value={value}
+        onChange={isWhite ? setWhite : setBlack}
+        opponentNames={isWhite ? undefined : names}
+      />
+      <button className="wc-btn primary big" disabled={invalid} onClick={() => setPhase(isWhite ? 'pass-b' : 'pass-w')}>
+        {t('weirdLocal.doneHide')}
+      </button>
+    </div>
   );
+}
+
+/** Ability đã lộ của mỗi bên, lấy từ sự kiện (quân đã bị ăn không còn trên bàn nhưng ability vẫn đã lộ). */
+function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> {
+  const out: Record<Color, Set<AbilityCode>> = { w: new Set(), b: new Set() };
+  for (const { events } of played) {
+    for (const e of events) {
+      if (e.type === 'ability') out[sideOf(e.piece)].add(e.ability);
+      if (e.type === 'ignore') e.abilities.forEach((a) => out[sideOf(e.target)].add(a));
+    }
+  }
+  return out;
 }
 
 function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: MoveInput[]) => void; onNew: () => void }) {
   const { t } = useLocale();
+  const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
+  // Danh sách nước lúc bấm giữ "Bộ đồ của tôi"; nước đi hay Đi lại đều đổi danh sách nên tự hết hiệu lực (người kia sắp cầm máy).
+  const [revealMoves, setRevealMoves] = useState<readonly MoveInput[] | null>(null);
+  const [forbidden, setForbidden] = useState(false);
   const { state, played } = useMemo(() => replayWeird(loadoutsOf(saved), saved.moves), [saved]);
   const status = weirdStatus(state);
+  const reveal = revealMoves === saved.moves;
+  const setReveal = (on: boolean) => setRevealMoves(on ? saved.moves : null);
 
+  // Số nước theo fullmove của thế cờ trước nước đó (nước thêm của Xe không làm lệch).
+  const turnOf = (i: number) => (i === 0 ? 1 : played[i - 1].state.fullmove);
   const log: LogEntry[] = played.flatMap((p, i) =>
     p.events.flatMap((event) => {
       const line = describe(event, t);
-      return line ? [{ turn: Math.floor(i / 2) + 1, side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
+      return line ? [{ turn: turnOf(i), side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
     }),
   );
+  // Nước thêm (hoặc bỏ) của Xe sau Force Castle ghi chung với nước nhập thành.
+  const moves = played.reduce<string[]>((list, p, i) => {
+    const extra = i > 0 && played[i - 1].state.extra !== null;
+    return extra && list.length ? [...list.slice(0, -1), `${list.at(-1)} ${p.notation}`] : [...list, p.notation];
+  }, []);
+
+  const revealed = revealedOf(played);
+  const names = (side: Color) =>
+    abilityEntries(side === 'w' ? saved.white : saved.black).map(({ code, name }) =>
+      revealed[side].has(code) ? t('weirdLocal.revealedName', name) : name,
+    );
 
   const last = saved.moves.at(-1);
   const lastPlayed = played.at(-1);
-  const prevLenRef = useRef(saved.moves.length);
+  // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
+  const moved = lastPlayed?.events.some((e) => e.type === 'move') ?? false;
+  const shielded = lastPlayed?.events.some((e) => e.type === 'shield') ?? false;
+  const fx = last && lastPlayed
+    ? {
+      id: saved.moves.length,
+      from: moved ? last.from : last.to,
+      to: last.to,
+      capture: lastPlayed.events.some((e) => e.type === 'capture'),
+      check: null,
+      promote: lastPlayed.events.some((e) => e.type === 'promote'),
+    }
+    : null;
 
+  // Âm thanh cho nước vừa đi (không kêu khi Đi lại hay tải lại trang).
+  const prevLenRef = useRef(saved.moves.length);
   useEffect(() => {
     const steppedOne = saved.moves.length === prevLenRef.current + 1;
     prevLenRef.current = saved.moves.length;
@@ -134,54 +188,104 @@ function Playing({ saved, onChange, onNew }: { saved: Saved; onChange: (moves: M
     }
     playSfx('move');
   }, [saved.moves.length]);
-  const fx = last && lastPlayed
-    ? { id: saved.moves.length, from: last.from, to: last.to, capture: lastPlayed.events.some((e) => e.type === 'capture'), check: null }
-    : null;
 
   const piece = inspect ? state.board[squareIndex(inspect)] : null;
+  const canPass = !status.over && weirdCanPass(state);
+  // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
+  const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
+
+  function play(move: MoveInput) {
+    const result = playWeird(state, move);
+    if (result === 'forbidden') setForbidden(true);
+    else if (result) onChange([...saved.moves, move]);
+  }
+
+  const holdKey = (e: KeyboardEvent, on: boolean) => {
+    if (e.key !== ' ') return;
+    e.preventDefault();
+    setReveal(on);
+  };
 
   return (
-    <WeirdTable
-      status={chessStatus(status, t)}
-      over={status.over}
-      check={!status.over && status.check}
-      turn={state.turn}
-      moveNumber={Math.floor(saved.moves.length / 2) + 1}
-      presets={{ w: presetName(saved.white, t), b: presetName(saved.black, t) }}
-      board={
-        <WeirdBoard
-          state={state}
-          orientation={orientation}
-          enabled={!status.over}
-          lastMove={last ?? null}
-          fx={fx}
-          onMove={(move) => onChange([...saved.moves, move])}
-          onSelect={setInspect}
-        />
-      }
-      piece={
-        piece && inspect
-          ? {
-            code: `${piece.color}${piece.type}` as PieceCode,
-            square: inspect,
-            abilities: piece.abilities.filter((a) => a !== 'block' || !piece.blockUsed),
-            status: [
-              ...(piece.blockUsed && piece.abilities.includes('block') ? [t('blockHasBeenUsed')] : []),
-              ...(piece.slowed > 0 ? [t('weirdLocal.slowedFor0MoreMoves', piece.slowed)] : []),
-            ],
-          }
-          : null
-      }
-      pieceSrc={pieceSrc}
-      log={log}
-      blocked={lastPlayed?.events.some((event) => event.type === 'block')}
-      moves={played.map((p) => p.notation)}
-      canUndo={saved.moves.length > 0}
-      onUndo={() => onChange(saved.moves.slice(0, -1))}
-      onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
-      onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
-      rangeText={rangeText(t)}
-    />
+    <>
+      <WeirdTable
+        status={chessStatus(status, t)}
+        over={status.over}
+        check={!status.over && status.check}
+        turn={state.turn}
+        moveNumber={state.fullmove}
+        names={{ w: names('w'), b: names('b') }}
+        board={
+          <WeirdBoard
+            state={state}
+            orientation={orientation}
+            enabled={!status.over}
+            reveal={reveal}
+            lastMove={last ?? null}
+            fx={fx}
+            result={status.over ? outcomeFor(status, orientation === 'white' ? 'w' : 'b') : undefined}
+            onMove={play}
+            onSelect={setInspect}
+          />
+        }
+        piece={
+          piece && inspect
+            ? {
+              code: `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode,
+              square: inspect,
+              abilities: piece.shown,
+              status: [
+                ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
+                ...piece.spent.filter((a) => piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
+                ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
+                ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
+              ],
+            }
+            : null
+        }
+        pieceSrc={pieceSrc}
+        log={log}
+        blocked={shielded}
+        moves={moves}
+        canUndo={saved.moves.length > 0}
+        onUndo={() => onChange(saved.moves.slice(0, -1))}
+        onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
+        onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
+      >
+        {onlyForbidden && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+        <div className="wcw-actions">
+          <button
+            className="wc-btn"
+            aria-pressed={reveal}
+            disabled={status.over}
+            onPointerDown={() => setReveal(true)}
+            onPointerUp={() => setReveal(false)}
+            onPointerLeave={() => setReveal(false)}
+            onPointerCancel={() => setReveal(false)}
+            onKeyDown={(e) => holdKey(e, true)}
+            onKeyUp={(e) => holdKey(e, false)}
+            onBlur={() => setReveal(false)}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {t('weirdLocal.myLoadout')}
+          </button>
+          {canPass && (
+            <button className="wc-btn" onClick={() => state.extra !== null && play({ from: nameOf(state.extra), to: nameOf(state.extra) })}>
+              {t('weirdLocal.skipExtraMove')}
+            </button>
+          )}
+        </div>
+      </WeirdTable>
+      <PixelDialog
+        open={forbidden}
+        tone="danger"
+        title={t('weirdLocal.cannotCapture')}
+        onClose={() => setForbidden(false)}
+        actions={<button className="wc-btn primary" data-autofocus onClick={() => setForbidden(false)}>{t('weirdLocal.understood')}</button>}
+      >
+        <p>{t('weirdLocal.forbiddenWarning')}</p>
+      </PixelDialog>
+    </>
   );
 }
 

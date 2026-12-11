@@ -1,38 +1,42 @@
-import { type Translate, vietnamese } from '../i18n/locale';
-import { useLocale } from '../i18n/LocaleProvider';
 /**
  * Weird local (two players, one screen): loadout setup and the play table.
  * Presentational: Dev's web/src/weird/WeirdLocal.tsx owns the state and the rules from shared/.
  */
 import { type ReactNode, useId } from 'react';
+import { useLocale } from '../i18n/LocaleProvider';
 import { Icon, Panel } from './components';
-import { ABILITY, type AbilityCode, AbilityBadges, artIcon, PIECE_KIND, type PieceCode, SIDE_NAME, type Side } from './game-data';
+import { ABILITY, type AbilityCode, AbilityBadges, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode, SIDE_NAME, type Side } from './game-data';
 import { type LogEntry, LogPanel, PiecePanel, type PieceInfo } from './match';
 import './weird-play.css';
 
 export type PresetView = { id: string; name: string; white: Readonly<Partial<Record<string, readonly AbilityCode[]>>> };
 type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
 
-const ABILITIES: readonly AbilityCode[] = ['range', 'block', 'slow', 'drag'];
+const ABILITIES = (Object.keys(ABILITY) as AbilityCode[]).sort(
+  (a, b) => CATEGORY_ORDER.indexOf(ABILITY[a].category) - CATEGORY_ORDER.indexOf(ABILITY[b].category),
+);
 const BACK: readonly PieceType[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
 const FILES = 'abcdefgh';
 
-
 /** Structural copy of shared's Weird piece, so the UI does not depend on the engine. */
-export type WeirdPieceLike = { color: Side; type: PieceType; abilities: readonly AbilityCode[]; blockUsed?: boolean; slowed: number };
+export type WeirdPieceLike = { color: Side; type: PieceType | 'z'; abilities: readonly AbilityCode[] };
 
-/** Board array (index 0 = a1, 63 = h8) -> PixelBoard props: sprites, live abilities, slowed tags. */
-export function weirdBoardView(board: readonly (WeirdPieceLike | null)[], t: Translate = vietnamese) {
+/**
+ * Board array (index 0 = a1, 63 = h8) -> PixelBoard props: sprites, ability badges, corner tags.
+ * `badges(i)` chooses which abilities to show on square index i (the caller hides what the viewer may not see).
+ * A Zombie ('z') is drawn as its colour's pawn with the tag "Z".
+ */
+export function weirdBoardView(board: readonly (WeirdPieceLike | null)[], badges: (i: number) => readonly AbilityCode[]) {
   const pieces: Record<string, PieceCode> = {};
   const abilities: Record<string, readonly AbilityCode[]> = {};
   const tags: Record<string, { text: string; label: string }> = {};
   board.forEach((p, i) => {
     if (!p) return;
     const sq = FILES[i % 8] + (Math.floor(i / 8) + 1);
-    pieces[sq] = `${p.color}${p.type}`;
-    const live = p.abilities.filter((a) => a !== 'block' || !p.blockUsed);
-    if (live.length) abilities[sq] = live;
-    if (p.slowed > 0) tags[sq] = { text: `−${p.slowed}`, label: t('slowedFor0MoreMoves', p.slowed) };
+    pieces[sq] = `${p.color}${p.type === 'z' ? 'p' : p.type}`;
+    const shown = badges(i);
+    if (shown.length) abilities[sq] = shown;
+    if (p.type === 'z') tags[sq] = { text: 'Z', label: 'Zombie' };
   });
   return { pieces, abilities, tags };
 }
@@ -90,9 +94,9 @@ function PresetCard({ preset, side, name, checked, onPick }: {
       <span className="wcw-preset-meta">{t('setupSummary', s.pieces, s.pawns)}</span>
       <span className="wcw-preset-count">
         {ABILITIES.filter((a) => s.count[a]).map((a) => (
-          <span key={a} title={t(ABILITY[a].name)}>
-            <img className="px" src={artIcon(a)} alt="" width={24} height={24} />
-            <span className="wc-sr">{t(ABILITY[a].name)}</span>{t('symbol')}{s.count[a]}
+          <span key={a} title={ABILITY[a].name}>
+            <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
+            <span className="wc-sr">{ABILITY[a].name}</span>{t('symbol')}{s.count[a]}
           </span>
         ))}
       </span>
@@ -128,32 +132,32 @@ export function LoadoutPicker({ side, presets, value, onChange, pieceSrc }: {
   );
 }
 
-/** Ability legend with AI 3 icons; Tầm xa lists its move per piece type (text from the locale catalog). */
-export function AbilityLegend({ rangeText }: { rangeText: Readonly<Record<PieceType, string>> }) {
-  const { t } = useLocale();
+/** Ability legend: the 11 abilities grouped by category. */
+export function AbilityLegend() {
   return (
-    <ul className="wcw-legend">
-      {ABILITIES.map((a) => (
-        <li key={a}>
-          <img className="px" src={artIcon(a)} alt="" width={48} height={48} />
-          <span>
-            <strong>{t(ABILITY[a].name)}</strong> <em>{t(ABILITY[a].group)}</em>
-            <span className="wcw-legend-text">{t(ABILITY[a].text)}</span>
-            {a === 'range' && (
-              <span className="wcw-range">
-                {(Object.keys(PIECE_KIND) as PieceType[]).map((piece) => (
-                  <span key={piece}><b>{t(PIECE_KIND[piece])}</b> {rangeText[piece]}</span>
-                ))}
-              </span>
-            )}
-          </span>
-        </li>
+    <>
+      {CATEGORY_ORDER.map((cat) => (
+        <section key={cat}>
+          <h3 className="wcw-legend-group">{CATEGORY_NAME[cat]}</h3>
+          <ul className="wcw-legend">
+            {ABILITIES.filter((a) => ABILITY[a].category === cat).map((a) => (
+              <li key={a}>
+                <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
+                <span>
+                  <strong>{ABILITY[a].name}</strong>
+                  <span className="wcw-legend-text">{ABILITY[a].text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </>
   );
 }
 
-export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pieceSrc, rangeText }: {
+/** Preset-only setup (both sides pick a sample loadout). The local game uses LoadoutEditor + hand-off instead. */
+export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pieceSrc }: {
   presets: readonly PresetView[];
   white: string;
   black: string;
@@ -161,7 +165,6 @@ export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pie
   errors: readonly string[];
   onStart: () => void;
   pieceSrc: (c: PieceCode) => string;
-  rangeText: Readonly<Record<PieceType, string>>;
 }) {
   const { t } = useLocale();
   return (
@@ -188,7 +191,7 @@ export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pie
       </details>
 
       <Panel title={t('abilitySymbols')} aside={t('abilityTypeCount')} className="wcw-legend-panel">
-        <AbilityLegend rangeText={rangeText} />
+        <AbilityLegend />
       </Panel>
     </div>
   );
@@ -214,21 +217,27 @@ function MoveTable({ moves }: { moves: readonly string[] }) {
   );
 }
 
-function SideRow({ side, preset, active, over, pieceSrc }: {
-  side: Side; preset: string; active: boolean; over: boolean; pieceSrc: (c: PieceCode) => string;
+function SideRow({ side, names, active, over, pieceSrc }: {
+  side: Side; names: readonly string[]; active: boolean; over: boolean; pieceSrc: (c: PieceCode) => string;
 }) {
   const { t } = useLocale();
   return (
     <li className={`wcw-row${active && !over ? ' active' : ''}`}>
       <img className="px" src={pieceSrc(`${side}k`)} alt="" width={40} height={40} />
-      <span><b>{t(SIDE_NAME[side])}</b> <small>{preset}</small></span>
+      <span>
+        <b>{t(SIDE_NAME[side])}</b>
+        {/* 8 tên ability của bên này, không kèm vị trí; chỗ duy nhất được nêu tên ability chưa lộ. */}
+        <ul className="wcw-names" aria-label={t('weirdPlay.abilitiesOf', t(SIDE_NAME[side]))} data-ability-names>
+          {names.map((n) => <li key={n}><small>{n}</small></li>)}
+        </ul>
+      </span>
       {active && !over && <span className="wcw-turn">{t('toMove')}</span>}
     </li>
   );
 }
 
 export function WeirdTable({
-  status, over, check, turn, moveNumber, presets, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, rangeText,
+  status, over, check, turn, moveNumber, names, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, children,
 }: {
   /** Status line from the localized game status, e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -236,19 +245,22 @@ export function WeirdTable({
   check?: boolean;
   turn: Side;
   moveNumber: number;
-  presets: Record<Side, string>;
+  /** Each side's 8 ability names (no positions), revealed ones already marked by the caller. */
+  names: Record<Side, readonly string[]>;
   /** The board, usually <PixelBoard> wired by the parent. */
   board: ReactNode;
   piece: PieceInfo | null;
   pieceSrc: (c: PieceCode) => string;
   log: readonly LogEntry[];
+  /** The last move was stopped by Shield (already revealed by that event). */
   blocked?: boolean;
   moves: readonly string[];
   canUndo: boolean;
   onUndo: () => void;
   onNew: () => void;
   onFlip: () => void;
-  rangeText: Readonly<Record<PieceType, string>>;
+  /** Extra controls shown at the top of the aside (e.g. hold-to-view, pass). */
+  children?: ReactNode;
 }) {
   const { t } = useLocale();
   const tone = over ? ' over' : check ? ' check' : ' mine';
@@ -263,15 +275,16 @@ export function WeirdTable({
         {board}
         <div className="wcw-feedback">
           {blocked && <p className="wcw-blocked" aria-live="polite"><strong>{t('blockedTurnLost')}</strong> {t('bothPiecesStayWhereThey')}</p>}
-          {piece && <PiecePanel piece={piece} pieceSrc={pieceSrc} />}
+          {piece && <PiecePanel piece={piece} pieceSrc={pieceSrc} emptyText={t('weirdPlay.noRevealedAbility')} />}
         </div>
       </div>
 
       <div className="wcw-aside">
+        {children}
         <Panel title={t('localGame')} aside={t('localWeirdPlayerCount')} className="wcw-match">
           <ul className="wcw-rows" aria-label={t('bothSides')}>
-            <SideRow side="b" preset={presets.b} active={turn === 'b'} over={over} pieceSrc={pieceSrc} />
-            <SideRow side="w" preset={presets.w} active={turn === 'w'} over={over} pieceSrc={pieceSrc} />
+            <SideRow side="b" names={names.b} active={turn === 'b'} over={over} pieceSrc={pieceSrc} />
+            <SideRow side="w" names={names.w} active={turn === 'w'} over={over} pieceSrc={pieceSrc} />
           </ul>
           <div className="wcw-actions">
             <button className="wc-btn" disabled={!canUndo} onClick={onUndo}><Icon name="undo" />{t('undo')}</button>
@@ -281,9 +294,10 @@ export function WeirdTable({
         </Panel>
         <LogPanel log={log} />
         <MoveTable moves={moves} />
-        <details className="wc-panel wcw-help">
+        {/* Danh mục 11 ability là thông tin công khai, không nói quân nào mang gì. */}
+        <details className="wc-panel wcw-help" data-ability-legend>
           <summary className="wc-panel-title">{t('abilitySymbols')}</summary>
-          <AbilityLegend rangeText={rangeText} />
+          <AbilityLegend />
         </details>
       </div>
     </div>

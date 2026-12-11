@@ -241,7 +241,7 @@ describe('App routes (signed in)', () => {
 
   it('an account can open Weird', async () => {
     openSignedIn('/weird');
-    expect(await screen.findByRole('button', { name: 'Bắt đầu' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Xong, che lại' })).toBeTruthy();
   });
 
   it('menu has no back link and Weird ranked is coming soon', async () => {

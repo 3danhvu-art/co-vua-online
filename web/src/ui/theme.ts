@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { skinTheme } from './skin';
 
 export type Theme = 'dark' | 'light';
 export type ThemeChoice = Theme | 'system';
@@ -32,7 +33,7 @@ export function applyTheme(choice: ThemeChoice, animate = false) {
   } else {
     root.classList.remove('wc-theme-swap');
   }
-  root.dataset.theme = choice === 'system' ? systemTheme() : choice;
+  root.dataset.theme = skinTheme(root) ?? (choice === 'system' ? systemTheme() : choice);
 }
 
 /** Theme state: saved choice first, otherwise prefers-color-scheme (and follows OS changes). */

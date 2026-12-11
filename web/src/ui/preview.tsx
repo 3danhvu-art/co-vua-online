@@ -4,7 +4,7 @@ import { LocaleProvider, useLocale } from '../i18n/LocaleProvider';
 /**
  * Dev-only preview of the WeirdChess site: http://localhost:5173/src/ui/preview.html
  * Routes: #/ (landing), #/login, #/menu, #/match, #/settings.
- * The match is a playable sample: chess.js for legal moves, a random reply, and one scripted Weird rule (Chặn).
+ * The match is a playable sample: chess.js for legal moves, a random reply, and one scripted Weird rule (Shield).
  */
 import './theme.css';
 import { Chess, type Square } from 'chess.js';
@@ -26,8 +26,8 @@ const cardArt = Object.fromEntries(['teleport', 'shield', 'freeze', 'revive', 'b
 /* ---------- Sample match ---------- */
 const START = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 9';
 const START_ABILITIES: Record<string, AbilityCode[]> = {
-  e5: ['block'], f3: ['range', 'block'], a2: ['slow'], b2: ['drag'], c4: ['range'], h2: ['slow'],
-  d7: ['range', 'drag'], h7: ['slow'], f6: ['block'], a7: ['drag'],
+  e5: ['shield'], f3: ['jump', 'shield'], a2: ['fear'], b2: ['boom'], c4: ['jump'], h2: ['fear'],
+  d7: ['jump', 'boom'], h7: ['fear'], f6: ['shield'], a7: ['boom'],
 };
 const LAVA = ['b3', 'g6'];
 const DECK: CardCode[] = ['teleport', 'teleport', 'shield', 'shield', 'shield', 'freeze', 'freeze', 'revive', 'revive', 'revive'];
@@ -104,8 +104,8 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
     const attacker = c.get(from as Square);
     if (!attacker) return;
     const victim = c.get(to as Square);
-    // Weird demo: Chặn (block) cancels the capture once and passes the turn.
-    if (victim && abilities[to]?.includes('block') && !usedBlock.includes(to)) {
+    // Weird demo: Shield cancels the capture once and passes the turn.
+    if (victim && abilities[to]?.includes('shield') && !usedBlock.includes(to)) {
       const parts = c.fen().split(' ');
       parts[1] = side === 'w' ? 'b' : 'w';
       parts[3] = '-';
@@ -113,8 +113,8 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
       c.load(parts.join(' '));
       setUsedBlock((u) => [...u, to]);
       setFx({ id: id.current++, from: to, to, capture: true, check: null });
-      float(to, t('blocked'), 'info');
-      push({ turn: moveNumber, side: victim.color, kind: 'ability', text: (t) => <>{pieceKind(`${victim.color}${victim.type}` as PieceCode, t)} {to} {t('preview.uses')} <em>{t('block')}</em>: {pieceKind(`${side}${attacker.type}` as PieceCode, t)} {from} {t('preview.cannotCaptureTheAttackerLoses')}</> });
+      float(to, 'Shield!', 'info');
+      push({ turn: moveNumber, side: victim.color, kind: 'ability', text: (t) => <>{pieceKind(`${victim.color}${victim.type}` as PieceCode, t)} {to} {t('preview.uses')} <em>Shield</em>: {pieceKind(`${side}${attacker.type}` as PieceCode, t)} {from} {t('preview.cannotCaptureTheAttackerLoses')}</> });
       setSelected(null);
       setFen(c.fen());
       return;

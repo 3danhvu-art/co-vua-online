@@ -1,13 +1,17 @@
 import type { MessageKey } from '../i18n/messages/vi';
 import { type Translate, vietnamese } from '../i18n/locale';
 import { createElement } from 'react';
+import { ABILITY_INFO, type AbilityCategory, type AbilityCode } from 'shared';
 import './ability-badges.css';
+import type { SkinDef } from './skin';
 
 /** Display data for WeirdChess codes (docs/roles/README.md). Rules live in shared/, not here. */
 export type Side = 'w' | 'b';
 export type PieceCode = `${Side}${'p' | 'n' | 'b' | 'r' | 'q' | 'k'}`;
+export const pieceSrcFor = (skin: SkinDef) => (code: PieceCode) =>
+  `${import.meta.env.BASE_URL}${skin.pieces ? `art/skins/${skin.id}/pieces` : 'art/pieces'}/${code}.png`;
 export const pieceSrc = (code: PieceCode) => `${import.meta.env.BASE_URL}art/pieces/${code}.png`;
-export type AbilityCode = 'range' | 'block' | 'slow' | 'drag';
+export type { AbilityCode };
 export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
@@ -26,11 +30,26 @@ export function coloredPiece(code: PieceCode, t: Translate) {
   return t('coloredPiece', pieceKind(code, t), t(code[0] === 'w' ? 'whiteColor' : 'blackColor'));
 }
 
-export const ABILITY: Record<AbilityCode, { name: MessageKey; mark: string; group: MessageKey; text: MessageKey }> = {
-  range: { name: 'extendedRange', mark: 'T', group: 'buff', text: 'addsAMoveOrCapture' },
-  block: { name: 'block', mark: 'C', group: 'turnControl', text: 'blocksOneCaptureBothPieces' },
-  slow: { name: 'slow', mark: 'L', group: 'debuff', text: 'thePieceThatCapturesIt' },
-  drag: { name: 'takeDown', mark: 'K', group: 'passive', text: 'whenCapturedRemovesEnemyPieces' },
+/** Nhóm hiển thị theo category của shared; tên và mô tả lấy từ ABILITY_INFO (test giữ hai bên khớp). */
+export const CATEGORY_NAME: Record<AbilityCategory, string> = { buff: 'Buff', turn: 'Turn control', attack: 'Attack', range: 'Range' };
+export const CATEGORY_ORDER: readonly AbilityCategory[] = ['buff', 'turn', 'attack', 'range'];
+
+const entry = (code: AbilityCode, name: string, mark: string) => ({
+  name, mark, group: CATEGORY_NAME[ABILITY_INFO[code].category], category: ABILITY_INFO[code].category, text: ABILITY_INFO[code].text,
+});
+
+export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: string; category: AbilityCategory; text: string }> = {
+  shield: entry('shield', 'Shield', 'S'),
+  break: entry('break', 'Break', 'Br'),
+  jump: entry('jump', 'Jump', 'J'),
+  boom: entry('boom', 'Pawn Boom', 'B'),
+  confident: entry('confident', 'Pushing Confident', 'P'),
+  zombie: entry('zombie', 'Zombie', 'Z'),
+  castle: entry('castle', 'Force Castle', 'FC'),
+  struggle: entry('struggle', 'Struggle Round', 'SR'),
+  quick: entry('quick', 'Quick Feet', 'Q'),
+  fear: entry('fear', 'Fear Sacrifice', 'F'),
+  bash: entry('bash', 'Bash Push', 'BP'),
 };
 
 export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph: string }> = {
@@ -53,7 +72,7 @@ export const SKILL: Record<SkillCode, { name: MessageKey; kind: MessageKey; when
 };
 
 /** AI 3 art paths (docs/design/style.md §7). */
-export const artIcon = (code: AbilityCode | SkillCode) => `/art/icons/${code}.png`;
+export const artIcon = (code: SkillCode) => `/art/icons/${code}.png`;
 
 /** Energy from captures (spec §4). 3 points = 1 card. */
 export const ENERGY: Record<string, number> = { p: 1, n: 1.5, b: 1.5, r: 6, q: 9, k: 0 };

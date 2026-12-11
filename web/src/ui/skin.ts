@@ -1,0 +1,52 @@
+/**
+ * Skin bàn cờ: đổi bàn, bộ quân và màu giao diện. Mỗi skin ghi đè token của theme.css
+ * trong khối [data-skin='<id>']. Skin default theo Ngày/Đêm; skin khác có giao diện cố định.
+ */
+export type SkinDef = {
+  id: string;
+  /** Giao diện cố định của skin; null = theo nút Ngày/Đêm (chỉ skin default). */
+  baseTheme: 'dark' | 'light' | null;
+  /** Có bộ quân riêng ở /art/skins/<id>/pieces/ không. */
+  pieces: boolean;
+};
+
+export const SKINS: Record<string, SkinDef> = {
+  default: { id: 'default', baseTheme: null, pieces: false },
+};
+
+const KEY = 'wc-skin';
+const THEME_KEY = 'wc-skin-theme';
+
+export function getSkin(id: string | undefined, registry: Record<string, SkinDef> = SKINS): SkinDef {
+  return (id && Object.hasOwn(registry, id) ? registry[id] : undefined) ?? registry.default ?? SKINS.default;
+}
+
+export function loadSkinId(storage: Storage = localStorage, registry: Record<string, SkinDef> = SKINS): string {
+  try {
+    return getSkin(storage.getItem(KEY) ?? undefined, registry).id;
+  } catch {
+    return 'default';
+  }
+}
+
+export function saveSkinId(id: string, storage: Storage = localStorage, registry: Record<string, SkinDef> = SKINS): void {
+  const skin = getSkin(id, registry);
+  try {
+    storage.setItem(KEY, skin.id);
+    if (skin.baseTheme) storage.setItem(THEME_KEY, skin.baseTheme);
+    else storage.removeItem(THEME_KEY);
+  } catch {
+    // localStorage bị chặn: skin vẫn áp trong phiên này.
+  }
+}
+
+export function applySkin(id: string, root: HTMLElement = document.documentElement, registry: Record<string, SkinDef> = SKINS): void {
+  const skin = getSkin(id, registry);
+  root.dataset.skin = skin.id;
+  if (skin.baseTheme) root.dataset.theme = skin.baseTheme;
+}
+
+/** Giao diện cố định của skin đang gắn trên root, hoặc null nếu theo Ngày/Đêm. */
+export function skinTheme(root: HTMLElement = document.documentElement, registry: Record<string, SkinDef> = SKINS): 'dark' | 'light' | null {
+  return getSkin(root.dataset.skin, registry).baseTheme;
+}

@@ -1,8 +1,12 @@
+import { ABILITY_INFO, ABILITY_KINDS, type Color, type MoveKind, type WeirdEvent } from 'shared';
 import { type Translate, vietnamese } from '../i18n/locale';
-import type { Color, WeirdEvent } from 'shared';
+import { PIECE_KIND } from '../ui/game-data';
 import type { LogEvent } from '../ui/weird';
 
-import { PIECE_KIND } from '../ui/game-data';
+/** Tên ability theo kiểu nước (chỉ các kiểu tiêu ability). */
+const KIND_NAME: Partial<Record<MoveKind, string>> = {
+  boost: 'Pushing Confident', quick: 'Quick Feet', jump: 'Jump', bash: 'Bash Push', forceCastle: 'Force Castle',
+};
 const BACK = 'rnbqkbnr';
 
 /** Tên quân theo ô xuất phát, ví dụ "Mã b1". */
@@ -15,27 +19,62 @@ export function pieceName(id: string, t: Translate = vietnamese): string {
 /** Phe của quân theo ô xuất phát. */
 export const sideOf = (id: string): Color => (id[1] <= '2' ? 'w' : 'b');
 
-/** Dòng nhật ký, ghi theo phe của quân gây ra hiệu ứng; null nếu là nước đi thường. */
+/** Dòng nhật ký, ghi theo phe của quân gây ra hiệu ứng (Shield: phe người giữ Shield); null nếu là nước đi thường. */
 export function describe(event: WeirdEvent, t: Translate = vietnamese): Omit<LogEvent, 'turn'> | null {
   const line = describeText(event, t);
   if (!line) return null;
-  const subject = event.type === 'block' ? event.target : event.type === 'drag' ? event.source : event.piece;
-  return { side: sideOf(subject), ...line };
+  return { side: sideOf(event.piece), ...line };
+}
+
+/** Nước dùng ability: ghi đúng quân giữ ability (Force Castle là Xe, không phải Vua đi). */
+function moveText(event: Extract<WeirdEvent, { type: 'move' }>, t: Translate): { text: string; kind: LogEvent['kind'] } | null {
+  if (!ABILITY_KINDS.includes(event.kind)) return null;
+  if (event.kind === 'forceCastle') {
+    // Vua sang cột g thì Xe ở h, sang cột c thì Xe ở a, cùng hàng.
+    const rook = `${event.to[0] === 'g' ? 'h' : 'a'}${event.to[1]}`;
+    return { text: t('events.0Uses1', pieceName(rook, t), 'Force Castle'), kind: 'ability' };
+  }
+  if (event.kind === 'boost') return { text: t('events.0BoostMove', pieceName(event.piece, t)), kind: 'ability' };
+  return { text: t('events.0Uses1', pieceName(event.piece, t), KIND_NAME[event.kind] ?? event.kind), kind: 'ability' };
 }
 
 function describeText(event: WeirdEvent, t: Translate): { text: string; kind: LogEvent['kind'] } | null {
+  const name = (id: string) => pieceName(id, t);
+  const list = (ids: readonly string[]) => ids.map(name).join(', ');
   switch (event.type) {
     case 'move':
-      return null;
+      return moveText(event, t);
     case 'capture':
-      return { text: t('events.0Captures1', pieceName(event.piece, t), pieceName(event.target, t)), kind: 'capture' };
-    case 'block':
-      return { text: t('events.0BlocksACaptureBy', pieceName(event.target, t), pieceName(event.piece, t)), kind: 'ability' };
-    case 'slow':
-      return { text: t('events.0IsSlowedFor1', pieceName(event.piece, t), event.turns), kind: 'ability' };
-    case 'drag':
-      return { text: t('events.0TakesDown1', pieceName(event.source, t), event.removed.map((id) => pieceName(id, t)).join(', ')), kind: 'ability' };
+      return { text: t('events.0Captures1', name(event.piece), name(event.target)), kind: 'capture' };
     case 'promote':
-      return { text: t('events.0PromotesTo1', pieceName(event.piece, t), t(PIECE_KIND[event.to])), kind: 'ability' };
+      return { text: t('events.0PromotesTo1', name(event.piece), t(PIECE_KIND[event.to as keyof typeof PIECE_KIND])), kind: 'ability' };
+    case 'ability':
+      return null; // kích hoạt đã có dòng riêng (move/boom/...), chỉ dùng để lộ ability
+    case 'shield':
+      return { text: t('events.shieldOf0Blocks1', name(event.piece), name(event.by)), kind: 'ability' };
+    case 'ignore':
+      return {
+        text: t('events.breakOf0Ignores1Of2', name(event.piece), event.abilities.map((a) => ABILITY_INFO[a].name).join(', '), name(event.target)),
+        kind: 'ability',
+      };
+    case 'boom':
+      return {
+        text: event.removed.length
+          ? t('events.boomOf0Removes1', name(event.piece), list(event.removed))
+          : t('events.boomOf0RemovesNothing', name(event.piece)),
+        kind: 'ability',
+      };
+    case 'zombie':
+      return { text: t('events.0ReturnsAsZombieAt1', name(event.piece), event.square), kind: 'ability' };
+    case 'fear':
+      return { text: t('events.fearOf0Slows1', name(event.piece), list(event.affected)), kind: 'ability' };
+    case 'boost':
+      return { text: t('events.boostOf0Gives1', name(event.piece), list(event.affected)), kind: 'ability' };
+    case 'push':
+      return { text: t('events.bash0Pushes1To2', name(event.piece), name(event.target), event.to), kind: 'ability' };
+    case 'crown':
+      return { text: t('events.struggle0Crowned', name(event.piece)), kind: 'ability' };
+    case 'pass':
+      return { text: t('events.0SkipsExtraMove', name(event.piece)), kind: 'ability' };
   }
 }

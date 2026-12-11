@@ -25,6 +25,7 @@ import EndgameDrill from './EndgameDrill';
 import { ENDGAME_DRILLS } from './endgameDrills';
 import { loadCourseProgress, saveCourseProgress } from './storage';
 import './courses.css';
+import { tokenColor } from '../ui/token';
 
 const REPLY_DELAY_MS = 380;
 
@@ -385,7 +386,7 @@ function LessonRunner({
   const expectedUci = lesson.solution[step];
   const arrows =
     showHint && state === 'playing' && expectedUci
-      ? [{ startSquare: expectedUci.slice(0, 2), endSquare: expectedUci.slice(2, 4), color: '#4c9f50' }]
+      ? [{ startSquare: expectedUci.slice(0, 2), endSquare: expectedUci.slice(2, 4), color: tokenColor('--hint-arrow', '#4c9f50') }]
       : [];
 
   const statusLabel =

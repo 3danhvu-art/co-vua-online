@@ -1,17 +1,59 @@
 import type { Color, Promotion } from '../rules';
-import { SLOW_SLIDE, SLOW_TURNS } from './abilities';
-import { type Castling, nameOf, other, type Piece, type PieceType, rankOf, step, type WeirdState } from './board';
+import { breakIgnores, type Draft, MODULES, shieldAbsorbs } from './abilities';
+import { forceCastleMoves } from './abilities/castle';
+import {
+  type AbilityCode,
+  type Castling,
+  fileOf,
+  live,
+  nameOf,
+  other,
+  parseSquare,
+  type Piece,
+  type PieceType,
+  rankOf,
+  reveal,
+  spend,
+  step,
+  type WeirdState,
+} from './board';
 
-export type MoveKind = 'normal' | 'double' | 'castle' | 'enpassant' | 'range';
+export type MoveKind =
+  | 'normal'
+  | 'double'
+  | 'castle'
+  | 'enpassant'
+  | 'boost'
+  | 'quick'
+  | 'jump'
+  | 'bash'
+  | 'forceCastle'
+  | 'pass';
+/** Các kiểu nước chỉ có nhờ ability (tiêu một ability). */
+export const ABILITY_KINDS: readonly MoveKind[] = ['boost', 'quick', 'jump', 'bash', 'forceCastle'];
 export type WeirdMove = { from: number; to: number; kind: MoveKind; promotion?: Promotion };
 
 export type WeirdEvent =
   | { type: 'move'; piece: string; from: string; to: string; kind: MoveKind }
   | { type: 'capture'; piece: string; target: string; square: string }
-  | { type: 'block'; piece: string; target: string; square: string }
-  | { type: 'slow'; piece: string; source: string; turns: number }
-  | { type: 'drag'; source: string; removed: string[] }
-  | { type: 'promote'; piece: string; to: PieceType };
+  | { type: 'promote'; piece: string; to: PieceType }
+  | { type: 'ability'; ability: AbilityCode; piece: string; square: string } // kích hoạt = lộ
+  | { type: 'shield'; piece: string; by: string; square: string; against: 'capture' | 'boom' | 'fear' }
+  | { type: 'ignore'; piece: string; target: string; abilities: AbilityCode[] }
+  | { type: 'boom'; piece: string; removed: string[] }
+  | { type: 'zombie'; piece: string; square: string }
+  | { type: 'fear'; piece: string; affected: string[] }
+  | { type: 'boost'; piece: string; affected: string[] }
+  | { type: 'push'; piece: string; target: string; from: string; to: string }
+  | { type: 'crown'; piece: string; square: string }
+  | { type: 'pass'; piece: string };
+
+/** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
+const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
+  quick: 'quick',
+  jump: 'jump',
+  bash: 'bash',
+};
 
 type Board = readonly (Piece | null)[];
 
@@ -19,10 +61,9 @@ const ORTHO = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 const DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
 const KNIGHT = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]] as const;
 const forward = (color: Color) => (color === 'w' ? 1 : -1);
-const has = (piece: Piece, code: Piece['abilities'][number]) => piece.abilities.includes(code);
 
-function jumps(square: number, offsets: readonly (readonly [number, number])[], keep = (_dr: number) => true): number[] {
-  return offsets.filter(([, dr]) => keep(dr)).map(([df, dr]) => step(square, df, dr)).filter((t) => t >= 0);
+function jumps(square: number, offsets: readonly (readonly [number, number])[]): number[] {
+  return offsets.map(([df, dr]) => step(square, df, dr)).filter((t) => t >= 0);
 }
 
 function slide(board: Board, square: number, dirs: readonly (readonly [number, number])[], max: number): number[] {
@@ -36,29 +77,34 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
   return out;
 }
 
-/** Các ô quân ở square có thể ăn (đứng ở ô nào cũng tính, kể cả ô trống). */
+/**
+ * Các ô quân ở square có thể ăn (đứng ở ô nào cũng tính, kể cả ô trống).
+ * Tầm với thường, gồm cả giới hạn của Fear: quân trượt tối đa 5 ô, Mã chỉ 2 ô chéo trước, Tốt không có.
+ */
 export function attacks(board: Board, square: number): number[] {
   const piece = board[square]!;
-  const range = has(piece, 'range');
-  const slow = piece.slowed > 0;
-  const max = slow ? SLOW_SLIDE : 7;
+  const feared = piece.fear > 0;
+  const range = feared ? 5 : 7;
   switch (piece.type) {
     case 'p': {
+      if (feared) return [];
       const dir = forward(piece.color);
-      return [step(square, -1, dir), step(square, 1, dir), range ? step(square, 0, dir) : -1].filter((t) => t >= 0);
+      return [step(square, -1, dir), step(square, 1, dir)].filter((t) => t >= 0);
     }
-    case 'n':
-      // Bị chậm thì Mã không nhảy lùi.
-      return [
-        ...jumps(square, KNIGHT, (dr) => !slow || dr * forward(piece.color) > 0),
-        ...(range ? jumps(square, ORTHO) : []),
-      ];
+    case 'z': {
+      const dir = forward(piece.color);
+      return [step(square, 0, dir), step(square, -1, 0), step(square, 1, 0)].filter((t) => t >= 0);
+    }
+    case 'n': {
+      const dir = forward(piece.color);
+      return feared ? [step(square, -1, dir), step(square, 1, dir)].filter((t) => t >= 0) : jumps(square, KNIGHT);
+    }
     case 'b':
-      return [...slide(board, square, DIAG, max), ...(range ? jumps(square, ORTHO) : [])];
+      return slide(board, square, DIAG, range);
     case 'r':
-      return [...slide(board, square, ORTHO, max), ...(range ? jumps(square, DIAG) : [])];
+      return slide(board, square, ORTHO, range);
     case 'q':
-      return slide(board, square, [...ORTHO, ...DIAG], max);
+      return slide(board, square, [...ORTHO, ...DIAG], range);
     case 'k':
       return jumps(square, [...ORTHO, ...DIAG]);
   }
@@ -84,11 +130,11 @@ export function inCheck(board: Board, color: Color): boolean {
 
 const CORNERS: Record<string, keyof Castling> = { h1: 'wk', a1: 'wq', h8: 'bk', a8: 'bq' };
 
-function castlingMoves(state: WeirdState, square: number, checked: boolean): WeirdMove[] {
+function castlingMoves(state: WeirdState, square: number): WeirdMove[] {
   const { board, turn, castling } = state;
   const king = board[square]!;
   const home = turn === 'w' ? 4 : 60;
-  if (checked || square !== home || king.id !== nameOf(home)) return [];
+  if (inCheck(board, turn) || square !== home || king.id !== nameOf(home)) return [];
   const out: WeirdMove[] = [];
   for (const [side, rookSquare, path, through] of [
     ['k', home + 3, [home + 1, home + 2], [home + 1, home + 2]],
@@ -103,6 +149,41 @@ function castlingMoves(state: WeirdState, square: number, checked: boolean): Wei
   return out;
 }
 
+const BOOST_KNIGHT = [[1, 3], [3, 1], [3, -1], [1, -3], [-1, -3], [-3, -1], [-3, 1], [-1, 3]] as const;
+
+/**
+ * Nước nâng cao của Pushing Confident (quân có boost > 0), không bao giờ ăn Vua và không tạo chiếu.
+ * Tốt: thẳng 2 ô (2 ô trống) hoặc ăn chéo xa 2 ô (ô giữa trống). Mã: nhảy (1,3).
+ * Vua: 2 ô theo 8 hướng, ô giữa trống và không bị khống chế, Vua không đang bị chiếu.
+ */
+function boostMoves(state: WeirdState, from: number): WeirdMove[] {
+  const { board } = state;
+  const piece = board[from]!;
+  const open = (t: number) => t >= 0 && (!board[t] || (board[t]!.color !== piece.color && board[t]!.type !== 'k'));
+  const out: WeirdMove[] = [];
+  const add = (to: number) => out.push({ from, to, kind: 'boost' });
+  if (piece.type === 'p') {
+    const dir = forward(piece.color);
+    const one = step(from, 0, dir);
+    const two = step(from, 0, 2 * dir);
+    if (one >= 0 && two >= 0 && !board[one] && !board[two]) add(two);
+    for (const df of [-1, 1]) {
+      const mid = step(from, df, dir);
+      const t = step(from, 2 * df, 2 * dir);
+      if (mid >= 0 && t >= 0 && !board[mid] && board[t] && open(t)) add(t);
+    }
+  } else if (piece.type === 'n') {
+    for (const t of jumps(from, BOOST_KNIGHT)) if (open(t)) add(t);
+  } else if (piece.type === 'k' && !inCheck(board, piece.color)) {
+    for (const [df, dr] of [...ORTHO, ...DIAG]) {
+      const mid = step(from, df, dr);
+      const t = step(from, 2 * df, 2 * dr);
+      if (mid >= 0 && t >= 0 && !board[mid] && open(t) && !isAttacked(board, mid, other(piece.color))) add(t);
+    }
+  }
+  return out;
+}
+
 function withPromotion(move: WeirdMove, piece: Piece): WeirdMove[] {
   const last = piece.color === 'w' ? 7 : 0;
   if (piece.type !== 'p' || rankOf(move.to) !== last) return [move];
@@ -110,84 +191,112 @@ function withPromotion(move: WeirdMove, piece: Piece): WeirdMove[] {
 }
 
 /** Nước đi chưa xét Vua có bị chiếu sau đó không. */
-function pseudoMoves(state: WeirdState, checked: boolean): WeirdMove[] {
+function pseudoMoves(state: WeirdState): WeirdMove[] {
   const { board, turn } = state;
   const out: WeirdMove[] = [];
   board.forEach((piece, from) => {
     if (piece?.color !== turn) return;
+    // Zombie đang chờ và Tốt bị Fear không đi được.
+    if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0)) return;
     const add = (to: number, kind: MoveKind) => out.push(...withPromotion({ from, to, kind }, piece));
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
     const reach = attacks(board, from);
     if (piece.type === 'p') {
       const dir = forward(piece.color);
       for (const t of reach) {
-        if (enemy(t)) add(t, t === step(from, 0, dir) ? 'range' : 'normal');
-        else if (t === state.ep && t !== step(from, 0, dir)) add(t, 'enpassant');
+        if (enemy(t)) add(t, 'normal');
+        else if (t === state.ep) add(t, 'enpassant');
       }
       const one = step(from, 0, dir);
       if (one >= 0 && !board[one]) {
         add(one, 'normal');
         const two = step(from, 0, 2 * dir);
-        const start = rankOf(from) === (turn === 'w' ? 1 : 6);
-        if (start && piece.slowed === 0 && !board[two]) add(two, 'double');
+        if (!piece.moved && !board[two]) add(two, 'double');
       }
-      return;
-    }
-    const extra = new Set(
-      piece.abilities.includes('range')
-        ? piece.type === 'n' ? jumps(from, ORTHO) : piece.type === 'b' ? jumps(from, ORTHO) : piece.type === 'r' ? jumps(from, DIAG) : []
-        : [],
-    );
-    for (const t of reach) {
-      if (!board[t] || enemy(t)) add(t, extra.has(t) ? 'range' : 'normal');
-    }
-    if (piece.type === 'q' && has(piece, 'range')) {
-      for (const t of jumps(from, KNIGHT)) if (!board[t]) add(t, 'range');
-    }
-    if (piece.type === 'k') {
-      const castles = castlingMoves(state, from, checked);
-      out.push(...castles);
-      if (has(piece, 'range') && !checked) {
-        for (const [df, dr] of ORTHO) {
-          const middle = step(from, df, dr);
-          const to = step(from, 2 * df, 2 * dr);
-          if (to < 0 || board[middle] || board[to] || castles.some((c) => c.to === to)) continue;
-          if (isAttacked(board, middle, other(turn))) continue;
-          add(to, 'range');
-        }
+    } else {
+      for (const t of reach) {
+        if (!board[t] || enemy(t)) add(t, 'normal');
       }
+      if (piece.type === 'k') out.push(...castlingMoves(state, from));
     }
+    // Nước nhờ ability (boost rồi quick, jump, bash): bỏ nước trùng đích với biến thể trước (R3), riêng bash luôn giữ.
+    const extra = (m: WeirdMove) => {
+      const same = (o: WeirdMove) => o.from === m.from && o.to === m.to && o.kind !== 'bash';
+      if (m.kind !== 'bash' && out.some(same)) return;
+      out.push(...withPromotion(m, piece));
+    };
+    if (piece.boost > 0) boostMoves(state, from).forEach(extra);
+    for (const module of MODULES) {
+      if (live(piece, module.code)) module.moves?.(state, from).forEach(extra);
+    }
+    // Force Castle luôn cuối (R3) và luôn khác castle thường.
+    if (piece.type === 'k') out.push(...forceCastleMoves(state, from));
   });
   return out;
 }
 
 export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; removed: Piece[] };
 
-/** Thực hiện một nước đã biết là đúng luật đi của quân, gồm mọi hiệu ứng ability. */
-export function applyMove(state: WeirdState, move: WeirdMove, checked: boolean): Applied {
+/**
+ * Bộ đếm cuối nước của bên color: boost và wait giảm 1; Fear giảm cho quân vừa đi (moved)
+ * và cho mọi Tốt bị Fear (R1). Gọi trước hiệu ứng nên buff / Fear vừa nhận trong nước này không giảm.
+ */
+function upkeep(board: (Piece | null)[], color: Color, moved: number | null) {
+  board.forEach((p, i) => {
+    if (p?.color !== color || !(p.boost || p.wait || p.fear)) return;
+    const fear = p.fear > 0 && (i === moved || p.type === 'p') ? p.fear - 1 : p.fear;
+    board[i] = { ...p, boost: Math.max(0, p.boost - 1), wait: Math.max(0, p.wait - 1), fear };
+  });
+}
+
+/** Shield chặn nước ăn: quân ăn đứng yên, bên ăn mất lượt; bộ đếm vẫn chạy (R7). */
+function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number): Applied {
+  const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [] };
+  // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
+  const used = KIND_ABILITY[move.kind];
+  if (used) {
+    draft.board[move.from] = spend(capturer, used);
+    draft.events.push({ type: 'ability', ability: used, piece: capturer.id, square: nameOf(move.from) });
+  }
+  shieldAbsorbs(draft, square, capturer.id, 'capture');
+  upkeep(draft.board, state.turn, null);
+  return {
+    state: {
+      board: draft.board,
+      turn: other(state.turn),
+      castling: draft.castling,
+      ep: null,
+      halfmove: state.halfmove + 1,
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+    },
+    events: draft.events,
+    removed: [],
+  };
+}
+
+/**
+ * Thực hiện một nước đã biết là đúng luật đi của quân.
+ * effects = false: ăn thường, bỏ qua Break, Shield và mọi hiệu ứng khi ăn / bị ăn.
+ */
+export function applyMove(state: WeirdState, move: WeirdMove, effects = true): Applied {
+  if (state.extra !== null) return applyExtra(state, move);
   const board = [...state.board];
   const { turn } = state;
   const piece = board[move.from]!;
   const dir = forward(turn);
   const targetSquare = move.kind === 'enpassant' ? step(move.to, 0, -dir) : move.to;
   const target = board[targetSquare];
+  const pushing = move.kind === 'bash' && !!target;
+  const capturing = !!target && !pushing;
   const castling = { ...state.castling };
   const events: WeirdEvent[] = [];
-  const next = (patch: Partial<Applied['state']>): Applied['state'] => ({
-    board,
-    turn: other(turn),
-    castling,
-    ep: null,
-    halfmove: state.halfmove + 1,
-    fullmove: state.fullmove + (turn === 'b' ? 1 : 0),
-    ...patch,
-  });
 
-  // Block: chặn một lần bị ăn; không có tác dụng khi người ăn đang giải chiếu.
-  if (target && has(target, 'block') && !target.blockUsed && !checked) {
-    board[targetSquare] = { ...target, blockUsed: true };
-    events.push({ type: 'block', piece: piece.id, target: target.id, square: nameOf(targetSquare) });
-    return { state: next({}), events, removed: [] };
+  // Chuỗi ăn (mục 5): Break bỏ qua hiệu ứng, nếu không thì Shield chặn.
+  const breaking = effects && capturing && live(piece, 'break');
+  const ignored = breaking ? breakIgnores(target!, inCheck(state.board, turn)) : [];
+  if (effects && capturing && !breaking && live(target!, 'shield') && !inCheck(state.board, turn)) {
+    return blocked(state, move, piece, targetSquare);
   }
 
   const removed: Piece[] = [];
@@ -195,66 +304,141 @@ export function applyMove(state: WeirdState, move: WeirdMove, checked: boolean):
     const right = CORNERS[nameOf(square)];
     if (right) castling[right] = false;
   };
-  let moved: Piece = { ...piece, slowed: Math.max(0, piece.slowed - 1) };
+  // Dùng buff thì về 0.
+  let moved: Piece = { ...piece, moved: true, boost: move.kind === 'boost' ? 0 : piece.boost };
+  const used = KIND_ABILITY[move.kind];
+  if (used) moved = spend(moved, used);
+  if (ignored.length) moved = spend(moved, 'break');
+  const forced = move.kind === 'forceCastle';
   if (move.promotion) {
     moved = { ...moved, type: move.promotion };
     events.push({ type: 'promote', piece: piece.id, to: move.promotion });
   }
   board[move.from] = null;
-  if (target) {
+  if (pushing) {
+    // Bash Push: đẩy lùi theo hướng bước, không phải ăn.
+    const back = step(move.to, fileOf(move.to) - fileOf(move.from), rankOf(move.to) - rankOf(move.from));
+    board[back] = { ...target!, moved: true };
+    // Không cần clearCorner: quân ở góc không thể bị đẩy vào trong bàn.
+    events.unshift({ type: 'push', piece: piece.id, target: target!.id, from: nameOf(move.to), to: nameOf(back) });
+  } else if (target) {
     board[targetSquare] = null;
-    removed.push(target);
+    // Break làm lộ các ability bị bỏ qua của quân bị ăn.
+    removed.push(ignored.length ? reveal(target, ignored) : target);
     clearCorner(targetSquare);
     events.unshift({ type: 'capture', piece: piece.id, target: target.id, square: nameOf(targetSquare) });
-    if (has(target, 'slow') && moved.type !== 'k') {
-      moved = { ...moved, slowed: SLOW_TURNS };
-      events.push({ type: 'slow', piece: piece.id, source: target.id, turns: SLOW_TURNS });
-    }
   }
   board[move.to] = moved;
+  // Thứ tự: ability, move, rồi các hiệu ứng.
   events.unshift({ type: 'move', piece: piece.id, from: nameOf(move.from), to: nameOf(move.to), kind: move.kind });
+  if (ignored.length) events.unshift({ type: 'ability', ability: 'break', piece: piece.id, square: nameOf(move.from) });
+  if (used) events.unshift({ type: 'ability', ability: used, piece: piece.id, square: nameOf(move.from) });
 
-  if (move.kind === 'castle') {
+  let extra: number | null = null;
+  if (move.kind === 'castle' || forced) {
     const kingSide = move.to > move.from;
     const rookFrom = kingSide ? move.from + 3 : move.from - 4;
-    board[kingSide ? move.from + 1 : move.from - 1] = board[rookFrom];
+    const rookTo = kingSide ? move.from + 1 : move.from - 1;
+    const rook = board[rookFrom]!;
+    // Force Castle tiêu ability của Xe, và Xe được đi thêm 1 nước (turn chưa đổi).
+    board[rookTo] = forced ? { ...spend(rook, 'castle'), moved: true } : { ...rook, moved: true };
     board[rookFrom] = null;
+    if (forced) {
+      extra = rookTo;
+      events.unshift({ type: 'ability', ability: 'castle', piece: rook.id, square: nameOf(rookFrom) });
+    }
   }
   if (piece.type === 'k') {
     castling[`${turn}k`] = false;
     castling[`${turn}q`] = false;
   }
   clearCorner(move.from);
+  upkeep(board, turn, move.to);
 
-  // Kéo theo: loại quân của người ăn ở 4 ô chéo kề, không bao giờ là Vua.
-  if (target && has(target, 'drag')) {
-    const dragged: string[] = [];
-    for (const [df, dr] of DIAG) {
-      const t = step(targetSquare, df, dr);
-      const victim = t >= 0 ? board[t] : null;
-      if (!victim || victim.color !== turn || victim.type === 'k') continue;
-      board[t] = null;
-      removed.push(victim);
-      dragged.push(victim.id);
-      clearCorner(t);
+  if (effects && capturing) {
+    const draft: Draft = { board, castling, events, mover: turn, removed };
+    if (ignored.length) {
+      events.push({ type: 'ignore', piece: piece.id, target: target!.id, abilities: ignored });
+    } else if (!breaking) {
+      for (const module of MODULES) if (live(target!, module.code)) module.onCaptured?.(draft, target!, targetSquare);
     }
-    if (dragged.length) events.push({ type: 'drag', source: target.id, removed: dragged });
+    for (const module of MODULES) if (live(moved, module.code)) module.onCapture?.(draft, board[move.to]!, move.to);
+    // Hiệu ứng có thể đã loại Xe ở góc.
+    for (const [name, right] of Object.entries(CORNERS)) {
+      const square = parseSquare(name)!;
+      if (board[square]?.id !== name) castling[right] = false;
+    }
   }
 
   const reset = piece.type === 'p' || removed.length > 0;
   return {
-    state: next({
+    state: {
+      board,
+      turn: extra === null ? other(turn) : turn,
+      castling,
       ep: move.kind === 'double' ? step(move.from, 0, dir) : null,
       halfmove: reset ? 0 : state.halfmove + 1,
-    }),
+      fullmove: state.fullmove + (turn === 'b' && extra === null ? 1 : 0),
+      extra,
+    },
     events,
     removed,
   };
 }
 
+/** Nước thêm của Xe sau Force Castle: Xe đi không ăn, hoặc bỏ qua (pass). Đây là nước thứ hai của lượt: không chạy bộ đếm. */
+function applyExtra(state: WeirdState, move: WeirdMove): Applied {
+  const board = [...state.board];
+  const rook = board[move.from]!;
+  const events: WeirdEvent[] = [];
+  if (move.kind === 'pass') {
+    events.push({ type: 'pass', piece: rook.id });
+  } else {
+    // Xe bị Fear: nước thêm tính là một nước của chính nó (không phải pass).
+    board[move.from] = null;
+    board[move.to] = { ...rook, fear: Math.max(0, rook.fear - 1) };
+    events.push({ type: 'move', piece: rook.id, from: nameOf(move.from), to: nameOf(move.to), kind: 'normal' });
+  }
+  return {
+    state: {
+      board,
+      turn: other(state.turn),
+      castling: state.castling,
+      ep: null,
+      halfmove: state.halfmove + (move.kind === 'pass' ? 0 : 1),
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+    },
+    events,
+    removed: [],
+  };
+}
+
+/** Nước ăn có ability nào có thể tác động (cần chạy thêm applyMove với hiệu ứng). */
+function effectful(state: WeirdState, move: WeirdMove): boolean {
+  const piece = state.board[move.from]!;
+  const target = move.kind === 'enpassant' ? state.board[step(move.to, 0, -forward(state.turn))] : state.board[move.to];
+  if (!target || move.kind === 'bash') return false;
+  return piece.abilities.length > piece.spent.length || target.abilities.length > target.spent.length;
+}
+
+/** Đang trong nước thêm: Xe đi không ăn, không để hai Vua bị chiếu (kể cả chiếu mở), hoặc pass. */
+function extraMoves(state: WeirdState): WeirdMove[] {
+  const from = state.extra!;
+  const rook = state.board[from]!;
+  const moves: WeirdMove[] = attacks(state.board, from)
+    .filter((to) => !state.board[to])
+    .map((to) => ({ from, to, kind: 'normal' as const }))
+    .filter((move) => {
+      const { board } = applyExtra(state, move).state;
+      return !inCheck(board, rook.color) && !inCheck(board, other(rook.color));
+    });
+  return [...moves, { from, to: from, kind: 'pass' }];
+}
+
+/** Hợp lệ khi Vua an toàn cả khi ăn thường lẫn khi có hiệu ứng (ghim vẫn tính dù có Shield). */
 export function legalMoves(state: WeirdState): WeirdMove[] {
-  const checked = inCheck(state.board, state.turn);
-  return pseudoMoves(state, checked).filter(
-    (move) => !inCheck(applyMove(state, move, checked).state.board, state.turn),
-  );
+  if (state.extra !== null) return extraMoves(state);
+  const safe = (move: WeirdMove, effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn);
+  return pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
 }

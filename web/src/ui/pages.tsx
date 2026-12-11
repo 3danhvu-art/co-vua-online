@@ -5,8 +5,9 @@ import { GUEST_ELO_LIMIT } from '../bot/engine';
 import IconStylePicker from './IconStylePicker';
 import type { IconStyle } from './GameIcon';
 import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
-import { ABILITY, artIcon, type AbilityCode, type PieceCode } from './game-data';
+import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
+import { useSkin } from './SkinProvider';
 import { Link, NavLink } from 'react-router';
 import './board.css';
 import './pages.css';
@@ -87,7 +88,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <Feature title={t('abilitiesForEachPiece')} art={
               <div className="wcp-art green">
                 <img className="px wcp-art-piece" src={pieceSrc('wn')} alt="" />
-                <span className="wcp-icons">{(['range', 'block', 'slow', 'drag'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={t(ABILITY[a].name)} />)}</span>
+                <span className="wcp-icons">{(['shield', 'break', 'jump', 'boom'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />)}</span>
               </div>
             }>
               {t('landingAbilitiesDescription')}
@@ -210,7 +211,7 @@ export function GuestLobby({ pieceSrc }: Art) {
   );
 }
 
-/** Hero: 6x6 corner of a game. A knight jumps at a pawn with Chặn, bounces off, the turn passes. */
+/** Hero: 6x6 corner of a game. A knight jumps at a pawn with Shield, bounces off, the turn passes. */
 const SCENE: (PieceCode | null)[][] = [
   ['br', null, null, 'bq', 'bk', null],
   ['bp', 'bp', null, null, 'bp', 'bp'],
@@ -220,7 +221,7 @@ const SCENE: (PieceCode | null)[][] = [
   ['wr', null, null, null, 'wk', null],
 ];
 const SCENE_FX: Record<string, string> = { '25': 'lava', '31': 'lava', '22': 'ice' };
-const SCENE_AB: Record<string, AbilityCode> = { '11': 'slow', '23': 'block', '44': 'range', '40': 'drag' };
+const SCENE_AB: Record<string, AbilityCode> = { '11': 'fear', '23': 'shield', '44': 'jump', '40': 'boom' };
 
 function HeroScene({ pieceSrc }: Art) {
   const { t } = useLocale();
@@ -242,13 +243,13 @@ function HeroScene({ pieceSrc }: Art) {
         <div className="wcp-anim">
           <img className="px wcp-knight" src={pieceSrc('wn')} alt="" />
           <span className="wcp-shield" aria-hidden />
-          <span className="wcp-pop" aria-hidden>{t('blocked')}</span>
+          <span className="wcp-pop" aria-hidden>Shield!</span>
         </div>
       </div>
       <div className="wc-panel wcp-callout a">
         <span className="wc-kicker">{t('pawnAbility')}</span>
-        <b>{t(ABILITY.block.name)}</b>
-        <span>{t(ABILITY.block.text)}</span>
+        <b>{ABILITY.shield.name}</b>
+        <span>{ABILITY.shield.text}</span>
       </div>
       <div className="wc-panel wcp-callout b">
         <span className="wcp-callout-icon" aria-hidden>❄</span>
@@ -430,7 +431,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <h3 id="lobby-tools">{t('lobbyTools')}</h3>
             <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />{t('analysisBoard')}</Link>
             <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
-            <Link to="/history"><img src={artIcon('slow')} alt="" />{t('gameHistory')}</Link>
+            <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
             <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
           </div>
         </nav>
@@ -439,7 +440,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
           <h2 className="wc-panel-title" id="lobby-weird">{t('weirdAbilities')}</h2>
           <ul className="wcp-lobby-abilities">
             {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
-              <li key={code}><img src={artIcon(code)} alt="" />{t(ABILITY[code].name)}</li>
+              <li key={code}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
             ))}
           </ul>
           <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
@@ -467,6 +468,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
   backTo: string;
 }) {
   const { t } = useLocale();
+  const { skin } = useSkin();
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value });
   return (
     <div className="wc-shell">
@@ -482,7 +484,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
       <main className="wcp-settings">
         <h1>{t('settings')}</h1>
         <Panel title={t('appearance')}>
-          <fieldset className="wcp-themes">
+          {skin.baseTheme === null && <fieldset className="wcp-themes">
             <legend className="wc-hint">{t('themePreferenceHint')}</legend>
             {([['dark', t('pages.dark'), t('purpleStoneBoardForLate')], ['light', t('pages.light'), t('warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
               <label key={value} className={`wcp-theme-opt t-${value}`}>
@@ -492,7 +494,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
                 <small>{note}</small>
               </label>
             ))}
-          </fieldset>
+          </fieldset>}
         </Panel>
 
         <Panel title={t('iconStyleTitle')}>
