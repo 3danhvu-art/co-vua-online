@@ -9,11 +9,16 @@ import './ambience.css';
  * - Anh đào: thỉnh thoảng có cơn gió, cánh hoa và bông hoa đung đưa rơi xuống thảm cỏ, ngọn cỏ ngả theo gió.
  * - Royal Crimson: tia lấp lánh trên vương miện, rương, góc vàng, cờ và dải ốp; thỉnh thoảng quân vua
  *   hoặc hậu (có khi cả hai) nhảy lon ton ngang qua dải ốp dưới đáy.
- * Tắt hẳn khi bật giảm chuyển động (cài đặt trong game hoặc của máy) và không mở màn mới khi tab bị ẩn.
+ * - Pet Board: thú cưng có thân đầy đủ ngồi ở chỗ quen (mèo trắng trên tháp, shiba trên nệm, mèo xám cạnh tháp,
+ *   hamster cạnh giỏ đồ chơi) và vẫy đuôi. Thỉnh thoảng một con đi dạo ra giữa sàn, ngồi nghỉ rồi về chỗ; hoặc ếch vua,
+ *   thỏ hậu (có khi cả hai) nhảy ngang qua sàn.
+ * Tắt hẳn khi bật giảm chuyển động (cài đặt trong game hoặc của máy) và không mở màn mới khi tab bị ẩn. Riêng thú cưng
+ * Pet Board là một phần của căn phòng nên vẫn ngồi yên ở chỗ của chúng, chỉ không cử động.
  */
 
 export const GUST = { first: 4000, every: [14000, 26000] as const, length: 10000 };
 export const WALK = { first: 9000, every: [28000, 50000] as const, length: 17000 };
+export const STROLL = { first: 6000, every: [16000, 30000] as const, length: 18000 };
 
 type Random = () => number;
 
@@ -144,6 +149,57 @@ function CrimsonSparkle({ random }: { random: Random }) {
   );
 }
 
+const PET_HOMES = ['cat-white', 'cat-grey', 'shiba', 'hamster'] as const;
+type PetAct = 'cat-grey' | 'shiba' | 'hamster' | 'visit';
+
+function pickAct(r: Random): { act: PetAct; visitors: string[]; dir: 'ltr' | 'rtl' } {
+  const roll = r();
+  const act: PetAct = roll < 0.3 ? 'cat-grey' : roll < 0.5 ? 'shiba' : roll < 0.72 ? 'hamster' : 'visit';
+  const v = r();
+  const visitors = v < 0.4 ? ['frog'] : v < 0.8 ? ['bunny'] : ['frog', 'bunny'];
+  return { act, visitors, dir: r() < 0.5 ? 'ltr' : 'rtl' };
+}
+
+/** Một con thú cưng: hình ngồi và hình đi (cùng một tấm ảnh nhiều khung), lớp lật hướng nằm giữa. */
+function Pet({ name, acting }: { name: string; acting: boolean }) {
+  return (
+    <i className={`wcp wcp-${name}`} data-act={acting ? '' : undefined}>
+      <span className="wcp-face">
+        <b className="wcp-sit" />
+        <b className="wcp-walk" />
+      </span>
+    </i>
+  );
+}
+
+function PetRoom({ random }: { random: Random }) {
+  const stroll = useBursts(STROLL.first, STROLL.every, STROLL.length, random);
+  const pick = stroll ? pickAct(seeded(stroll.seed)) : null;
+  return (
+    <div className="wca wca-pet" aria-hidden="true">
+      {PET_HOMES.map((name) => <Pet key={name} name={name} acting={pick?.act === name} />)}
+      {pick?.act === 'visit' && (
+        <div className="wcp-visit" data-dir={pick.dir} key={stroll!.n}>
+          {pick.visitors.map((v, i) => (
+            <i key={v} className={`wcp-${v}`} style={vars({ '--gap': `${i * 130}px` })}>
+              <span className="wcp-face"><b className="wcp-hop" /></span>
+            </i>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Giảm chuyển động: thú cưng vẫn ngồi đúng chỗ trong phòng, không cử động, không đi dạo. */
+function PetRoomStill() {
+  return (
+    <div className="wca wca-pet" data-still="" aria-hidden="true">
+      {PET_HOMES.map((name) => <Pet key={name} name={name} acting={false} />)}
+    </div>
+  );
+}
+
 function useStill() {
   const [still, setStill] = useState(() => reducedMotion());
   useEffect(() => {
@@ -160,6 +216,7 @@ function useStill() {
 export default function PageAmbience({ random = Math.random }: { random?: Random }) {
   const { skin } = useSkin();
   const still = useStill();
+  if (skin.id === 'pet-board') return createPortal(still ? <PetRoomStill /> : <PetRoom random={random} />, document.body);
   if (still) return null;
   if (skin.id === 'sakura-blossom') return createPortal(<SakuraWind random={random} />, document.body);
   if (skin.id === 'royal-crimson') return createPortal(<CrimsonSparkle random={random} />, document.body);

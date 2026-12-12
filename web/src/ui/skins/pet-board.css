@@ -7,9 +7,9 @@
   color-scheme: light;
 
   /* Nền: giấy dán tường sọc đào có dấu chân, xương, cá; dưới là ván gỗ ốp tường, sàn gỗ và thảm tròn.
-   * Trái: tranh ếch vua và thỏ hậu, tháp mèo (mèo trắng trên đỉnh, mèo xám trong hốc). Phải: cửa sổ rèm hồng có
-   * chim trên bậu, chuột hamster, giỏ đồ chơi và shiba nằm nệm. Thú cưng là bộ quân của skin (AI 3).
-   * Ảnh vẽ bằng web/scripts/skin-decor/pet.py, 4px mỗi điểm ảnh gốc (điện thoại 2px). */
+   * Trái: tranh ếch vua và thỏ hậu, tháp mèo. Phải: cửa sổ rèm hồng có chim trên bậu, giỏ đồ chơi và nệm.
+   * Mèo trắng, mèo xám, hamster và shiba không vẽ sẵn trong nền: lớp hoạt ảnh (web/src/ui/ambience) đặt chúng vào chỗ
+   * và cho đi dạo. Ảnh vẽ bằng web/scripts/skin-decor/pet.py, 4px mỗi điểm ảnh gốc (điện thoại 2px). */
   --page-art: url('/art/skins/pet-board/bg-wallpaper.png') 0 0 / 192px 192px;
   --page-decor:
     url('/art/skins/pet-board/bg-playcorner.png') right max(8px, calc(50vw - 940px)) bottom 20px / 384px 136px no-repeat fixed,
