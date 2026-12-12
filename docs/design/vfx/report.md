@@ -87,12 +87,12 @@ Sprite strips per skin in `web/public/art/skins/<id>/fx/` (format: `docs/design/
 | `sakura-blossom` (rare) | `move` | 6 (0.5 s) | under | a ring of pollen dust, eight cherry petals burst from the foot and whirl half a turn round the piece's sides, shrinking away |
 | `sakura-blossom` (rare) | `capture` | 8 (0.67 s) | over | a blossoming branch whips across the square corner to corner with a white streak and a flash ring, snaps away, the taken piece breaks into a storm of petals that flutter down to the edges; the middle 20x20 is clear from frame 3 |
 
-| `royal-crimson` (rare) | `move` | 6 (0.5 s) | under | a gold royal seal stamps under the foot, four damask diamonds fly out, four-point glints pop at the sides; **pawns**: a plain wine carpet with gold hems rolls out and frays |
-| `royal-crimson` (rare) | `capture` | 8 (0.67 s) | over | by the capturing piece (read from its image with `:has()`): queen and king a gold sword slash then gold coins; rook a shield ram; bishop gold lightning from above; knight hoof prints and clods; pawn a spear thrust, silver for white and black iron for black |
-| `royal-crimson` | `idle` | 8 loop (6 fps) | over | rook, knight, bishop, queen: a small gold glint walks the upper outline, outside the silhouette, at most 6 px a frame; king: its crown gems twinkle in turn and a gold mote circles the crown; pawns none. Squares start at different frames |
-| `royal-crimson` | `promote` | 12 (1 s) | over | gold beams rise up both edges, a ring at the foot, a laurel of glints closes over the head, glints rain down |
-| `royal-crimson` | `mate` | 12 (1 s) | over | a gold crown pops off the king, spins as it arcs aside and clatters at the edge. Plays once the board has a `mate` hook (request in `yeu-cau.md` section 5) |
-| `royal-crimson` | `result-win` / `result-lose` / `result-draw` | 24 (2 s) | over | gold fireworks and confetti / wine drapes fall from the top corners and lift / a silver and a gold sword cross over the head, then stand at the edges |
+| `royal-crimson` (epic) | `move` | 6 (0.5 s) | under | a gold royal seal stamps under the foot, four damask diamonds fly out, four-point glints pop at the sides; **pawns**: a plain wine carpet with gold hems rolls out and frays |
+| `royal-crimson` (epic) | `capture` | 8 (0.67 s) | over | by the capturing piece (read from its image with `:has()`): queen and king a gold sword slash then gold coins; rook a shield ram; bishop gold lightning from above; knight hoof prints and clods; pawn a spear thrust, silver for white and black iron for black |
+| `royal-crimson` (epic) | `idle` | 8 loop (6 fps) | over | rook, knight, bishop, queen: a small gold glint walks the upper outline, outside the silhouette, at most 6 px a frame; king: its crown gems twinkle in turn and a gold mote circles the crown; pawns none. Squares start at different frames |
+| `royal-crimson` (epic) | `promote` | 12 (1 s) | over | gold beams rise up both edges, a ring at the foot, a laurel of glints closes over the head, glints rain down |
+| `royal-crimson` (epic) | `mate` | 12 (1 s) | over | a gold crown pops off the king, spins as it arcs aside and clatters at the edge. On the checkmated king's square (hook added in PR #21) |
+| `royal-crimson` (epic) | `result-win` / `result-lose` / `result-draw` | 24 (2 s) | over | gold fireworks and confetti / wine drapes fall from the top corners and lift / a silver and a gold sword cross over the head, then stand at the edges |
 
 Log of `board-effects.css` edits:
 - 2026-12-12: sakura-blossom `move` and `capture` rules (owner-approved draft).

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  ABILITY_KINDS, type AbilityCode, type Color, type MoveInput, type MoveKind, type Promotion, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets,
+  ABILITY_KINDS, type AbilityCode, type Color, type MoveInput, type MoveKind, type Promotion, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -121,6 +121,8 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
 
   const targets = (square: string) => (enabled ? weirdTargets(state, square) : []);
   const own = ownSide ?? state.turn;
+  const status = weirdStatus(state);
+  const mated = status.over && status.reason === 'checkmate' ? state.turn : null;
   const view = weirdBoardView(
     state.board,
     (i): readonly AbilityCode[] => {
@@ -199,6 +201,7 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
         fx={fx}
         result={result}
         resultSide={resultSide}
+        mated={mated}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
         onAltSquare={(sq) => onSquare(sq, true)}

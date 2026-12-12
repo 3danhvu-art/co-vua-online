@@ -68,3 +68,13 @@ it('đổi kết quả ván thành thắng, thua hoặc hòa theo phía của ng
   expect(outcomeFor({ winner: null }, 'b')).toBe('draw');
   expect(outcomeFor(null, 'w')).toBeUndefined();
 });
+
+it('gắn mate lên ô vua bị chiếu hết theo skin của bên bị chiếu hết, cả hai phía', () => {
+  render(<PixelBoard pieces={pieces} pieceSrc={src} sideSkins={{ b: 'royal-crimson' }} mated="b" />);
+  expect(square('e8').dataset.fx).toBe('mate');
+  expect(layer('e8', 'mate')?.dataset.skin).toBe('royal-crimson');
+  cleanup();
+  render(<PixelBoard pieces={pieces} pieceSrc={src} sideSkins={{ b: 'royal-crimson' }} mated="w" result="lose" orientation="w" />);
+  expect(square('e1').dataset.fx).toBe('mate result-lose');
+  expect(layer('e1', 'mate')?.dataset.skin).toBe('default');
+});

@@ -15,11 +15,11 @@ Claude (code) viết code và quản lý cả shop lẫn bàn cờ, nhận đồ
 | 2. Token giao diện web | Claude (code) | Không có; token bàn cờ lấy từ `skin.json` của AI art |
 | 3. Hình ảnh bàn và quân | AI art (AI 3) | PNG theo phần art, `skin.json` (có token bàn cờ) |
 | 4. Âm thanh | AI âm thanh | 13 file WAV, PCM 16 bit, mono, 44,1 kHz, đúng tên ở phần 4 |
-| 5. VFX của skin | AI art (AI 3) viết CSS trong `web/src/ui/board-effects.css`; Claude (code) giữ điểm móc | Sprite, `fx/fx.json`, ghi lại mỗi lần sửa CSS trong `docs/design/art/report.md` |
+| 5. VFX của skin | AI VFX (AI 2) viết sprite và CSS trong `web/src/ui/board-effects.css` (từ 2026-12-12); Claude (code) giữ điểm móc | Sprite, `fx/fx.json`, ghi lại mỗi lần sửa CSS trong `docs/design/vfx/report.md` |
 | 6. Trang shop và giao diện | Claude (code) thiết kế và dựng | Không có; trạng thái cần có: Mua được, Không đủ Wpoint, Đã có, Đang dùng, Chỉ từ sự kiện |
 | 7. Kiểm tra | Claude (code) | Lỗi tìm được gửi lại cho AI làm phần đó |
 
-Hiệu ứng ability, card, thời tiết và board skill dùng chung mọi skin, vẫn là việc của AI VFX (AI 2).
+Toàn bộ VFX, gồm hiệu ứng ability, card, thời tiết, board skill và VFX của từng skin, là việc của AI VFX (AI 2) từ 2026-12-12.
 
 ## 0. Nền móng (đã làm ở PR số 4)
 
@@ -90,6 +90,7 @@ Viết CSS theo lớp, không theo `<html>`, vì `<html data-skin>` luôn là sk
 |---|---|---|---|
 | `move` hoặc `capture`, thêm `promote` nếu phong cấp | ô đích | 1,2 giây sau khi có một nước mới, rồi gỡ | bên vừa đi |
 | `check` | ô vua bị chiếu | suốt lúc bị chiếu | bên chiếu |
+| `mate` | ô vua bị chiếu hết (vua của mình hoặc của đối thủ) | khi ván kết thúc bằng chiếu hết, cả cờ thường lẫn Weird | bên bị chiếu hết |
 | `idle` | mỗi ô có quân (chỉ là lớp, không ghi vào `data-fx` của ô) | luôn có | chủ quân |
 | `ambient` | lớp phủ cả bàn | luôn có | của bạn |
 | `eval-<loại>` | ô đích của nước được đánh giá | suốt lúc dấu đánh giá hiện (chỉ khi người chơi bật) | của bạn |
