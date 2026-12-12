@@ -90,6 +90,8 @@ Thêm lớp thẻ bài vào chế độ Weird: lá bài **chỉnh hiệu ứng**
 - Quân mới không mang ability; định danh riêng (không trùng ô xuất phát). Tốt đặt ở hàng 2 vẫn có quyền đi 2 ô. **(Claude)**
 - Không đặt vào ô thời tiết đang hoạt động hoặc ô đang báo trước. **(Claude)**
 - Đặt quân không bao giờ tạo chiếu (quân đang chờ không chiếu).
+- Đặt vào ô trông trống nhưng thật ra là vị trí thật của quân Lượt Ma: không đặt được, lá vẫn tính là đã đánh (như va chạm). **(Claude, khi làm)**
+- Đối thủ thấy quân giả dạng là Tốt **đang chờ** (không phải Tốt đi được), số lượt chờ luôn hiện là 1. **(Claude, khi làm)**
 
 ### 3.2 Lượt Ma **(chủ dự án, chi tiết là Claude)**
 - Đánh lá = phe mình **mất 3 lượt thật** (lượt đánh lá là lượt thứ nhất). Trong 3 lượt đó quân thật không đi; thay vào đó người chơi đi **nước giả**, mỗi lượt một nước. **(chủ dự án)**
@@ -99,6 +101,9 @@ Thêm lớp thẻ bài vào chế độ Weird: lá bài **chỉnh hiệu ứng**
 - Đối thủ đi vào ô có quân giả: **ăn hụt** — quân đối thủ đứng vào ô đó như nước thường, bóng giả tan, quân thật an toàn. **(chủ dự án)**
 - Đối thủ đi vào **vị trí thật** của quân: theo luật va chạm 3.4 (ăn trúng thì mất quân thật). **(chủ dự án)**
 - Lượt mất vẫn chạy mọi bộ đếm như lượt bỏ: buff, choáng, thời tiết, cháy… (quân thật vẫn đứng trên ô thật, chịu thời tiết ô thật). **(Claude)**
+- Vua không đi nước giả được (Vua giả làm hỏng phép xét chiếu trong góc nhìn). **(Claude, khi làm)**
+- Hết hạn khi nào: sau nước giả thứ 3, đối thủ thấy cả 3 nước giả; bóng trượt về **lúc bắt đầu lượt kế của chủ**. **(Claude, khi làm)**
+- Đối thủ đi vào ô quân giả (mọi nước hợp lệ trong góc nhìn của họ kết thúc ở đó) luôn là ăn hụt, không bao giờ bị cấm. Nếu ô giả sau đó thật sự có quân đứng thì bóng giả bị bỏ, để không quân thật nào bị bóng che. **(Claude, khi làm)**
 - Đang bị chiếu thì không đánh được Lượt Ma (nó không giải chiếu). Nếu trong 3 lượt đó Vua mình bị chiếu, Lượt Ma **kết thúc ngay**, bóng giả trượt về và người chơi đi thật để giải chiếu. **(Claude: không thể ép người chơi bỏ lượt khi đang bị chiếu)**
 
 ### 3.3 Sương Mù **(chủ dự án, chi tiết là Claude)**
@@ -108,6 +113,7 @@ Thêm lớp thẻ bài vào chế độ Weird: lá bài **chỉnh hiệu ứng**
 - **Chiếu luôn hiện:** quân trong sương đang chiếu Vua đối thủ thì hiện ra (chỉ quân đó) chừng nào còn chiếu. **(Claude: luật cờ bắt giải chiếu, nên người bị chiếu phải biết bị chiếu bởi gì)**
 - Ô thời tiết trong vùng sương vẫn hiện (thông tin thời tiết là công khai). **(Claude)**
 - Đánh lần nữa khi sương còn: thời hạn đặt lại thành 6 nước. **(Claude)**
+- Nước đánh lá tính là nước thứ nhất trong 6: đối thủ đi được 3 lượt dưới sương (còn lại 5 sau lá). **(Claude, khi làm)**
 
 ### 3.4 Luật va chạm với quân ẩn **(Claude)**
 Áp dụng khi nước đi hợp lệ trong góc nhìn của người đi đụng phải quân thật mà họ không thấy (Sương Mù, vị trí thật của quân Lượt Ma):
@@ -139,6 +145,8 @@ Thêm lớp thẻ bài vào chế độ Weird: lá bài **chỉnh hiệu ứng**
 - **Đấu máy:** người luôn thấy góc nhìn của mình; máy chỉ được dữ liệu góc nhìn của máy (như gợi ý hiện tại).
 - Nhật ký: ghi lá đã đánh cho cả hai bên (đánh bài là công khai), nhưng không ghi chi tiết bị ẩn (Trợ Quân ghi "đặt 1 quân ở c3" với đối thủ, ghi đủ loại với chủ; nước giả và nước trong sương không hiện với đối thủ).
 - Xem lại sau ván: hiện mọi thứ thật.
+- **Hiệu ứng ẩn kết thúc sớm** (Sương Mù và Lượt Ma như nhau): xét ở đầu lượt, nếu góc nhìn không còn nước mà luật thật còn thì hiệu ứng tan ngay. **(Claude, khi làm)**
+- **Hai người một máy trong ván có bài:** vì tay bài là bí mật, màn chuyền máy hiện **mỗi lần đổi lượt**, không chỉ khi có lá ẩn chạy (thay cho câu "chỉ khi" ở trên). Ván không bài giữ như cũ. **(Claude, khi làm)**
 
 ## 5. Máy (bot)
 

@@ -64,6 +64,8 @@ Bị ăn thì loại luôn quân địch ở 4 ô chéo kề ô đó. Không bao
 
 ## 4. Magic Card
 
+> Luật thẻ bài đã được thiết kế lại đầy đủ (12 lá, bộ 20 lá, tay bài, ba hiệu ứng ẩn): xem `2026-12-12-the-bai-design.md`. Mục dưới đây chỉ là ý ban đầu, nếu khác thì spec mới thắng.
+
 - Chỉ dùng trong lượt mình; dùng bài **thay cho nước đi**.
 - Bộ bài 10 lá chọn trước trận; tối đa 3 bản mỗi loại **(đề xuất)**.
 - Vào trận được phát 2 lá. Ăn quân tích năng lượng chung, **3 điểm = 1 lá**, điểm thừa giữ lại: Tốt 1, Mã 1,5, Tượng 1,5, Xe 6, Hậu 9.
