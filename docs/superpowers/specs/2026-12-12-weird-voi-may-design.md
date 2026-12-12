@@ -44,7 +44,7 @@ Việc còn lại là **mở rộng** engine này, không viết engine mới: b
 ### 4.1 Engine
 - `chooseMove(snapshot, level) → ứng viên đã xếp hạng`: nhận `WeirdHintSnapshot`, dựng thế bằng `stateFromHintSnapshot`, gọi `analyseWeird` mở rộng.
 - **Kỹ năng ẩn của người chơi:** máy coi quân chưa lộ là quân thường. Thời tiết tương lai: máy chỉ biết ô và hiệu ứng đang công bố cùng bộ đếm đợt; không mô phỏng phần ngẫu nhiên tương lai (trong cây, các bước bốc ngẫu nhiên coi như không xảy ra).
-- **Tìm kiếm:** đào sâu dần trong ngân sách thời gian; negamax alpha–beta; xếp nước (ăn quân giá trị cao bằng quân thấp, chiếu, nước kỹ năng); bảng chuyển vị theo `positionKey`; tìm tĩnh ở mép cây với nước ăn quân và giải chiếu. Giữ kết quả của độ sâu hoàn tất cuối cùng.
+- **Tìm kiếm:** đào sâu dần trong ngân sách thời gian; negamax alpha–beta; xếp nước (ăn quân giá trị cao bằng quân thấp, chiếu, nước kỹ năng); bảng chuyển vị theo `positionKey`; tìm tĩnh ở mép cây với nước ăn quân và giải chiếu. Giữ kết quả của độ sâu hoàn tất cuối cùng (mức Khó còn giữ các nước gốc đã tính xong ở vòng dở dang nếu tốt hơn — xem 4.2).
 - **Bên đi:** dấu của điểm lấy theo bên thực sự đang có quyền đi (sau Force Castle cùng bên đi tiếp), không đảo bên mặc định mỗi nút.
 - **Bộ chấm (`Evaluator`, thay được):** vật chất; tầm hoạt động (số nước hợp lệ ước lượng); an toàn Vua; Tốt thông; giá trị kỹ năng đang mang; phạt cháy bỏng theo mức (gần 5 phạt nặng), choáng, suy yếu, đóng băng, quân đứng cạnh hố hoặc trên ô thảm lửa. Thắng/thua do bộ luật quyết (chiếu hết, Vua bị thiêu, rơi hố).
 
