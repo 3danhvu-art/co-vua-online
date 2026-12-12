@@ -24,11 +24,11 @@ Thêm một lớp bất ngờ chung cho cả hai bên: bàn cờ tự "đổi th
 ## 3. Lịch
 
 - Đầu ván bốc 1 trong 3 thời tiết: **Kỷ Băng Hà**, **Dung Nham**, **Thảm Hoạ**. Hai bên thấy ngay.
-- Đợt đầu bắt đầu sau ngẫu nhiên **14–21 nước** từ đầu ván. Từ **8 nước** trước đó hiện cảnh báo "đợt thời tiết sau N nước".
-- Đúng lúc còn **8 nước** tới đợt sau: bốc 1 trong 2 kỹ năng làm kỹ năng đầu và **chọn sẵn ô** cho nó (số ô tính lúc chọn). Khi đợt bắt đầu, kỹ năng đầu phát động trên các ô đó; kỹ năng còn lại được chọn ô ngay lúc ấy và phát động sau **1–4 nước** (đếm cả hai bên).
-- Đợt kết thúc khi kỹ năng cuối cùng hết hạn. Đợt sau bắt đầu sau ngẫu nhiên **14–21 nước** tính từ lúc kết thúc. Lặp đến hết ván.
-- Thời lượng: Tường Băng, Băng Lạnh, Thảm Lửa, Sụp Đổ giữ 6 nước; Động Đất 4 nước; Đá Lửa tức thời (coi như hết hạn ngay lúc rơi, hiệu ứng trên quân vẫn chạy tiếp).
-- **Cảnh báo theo ô** (chủ dự án duyệt 2026-12-12, đổi luật cũ "cảnh báo không lộ ô"): từ 8 nước trước khi phát động, các ô sắp dính hiện khung cảnh báo riêng theo kỹ năng (VFX của AI 2) kèm ký hiệu chữ, và bảng thời tiết ghi tên kỹ năng, số nước, các ô. Kỹ năng sắp tới và ô của nó là thông tin công khai của cả hai bên.
+- Đợt đầu bắt đầu sau ngẫu nhiên **14–21 nước** từ đầu ván. Từ **8–10 nước** (ngẫu nhiên mỗi đợt, đổi 2026-12-12) trước đó hiện cảnh báo "đợt thời tiết sau N nước".
+- Đúng lúc còn **8–10 nước** (số đã bốc của đợt đó) tới đợt sau: bốc 1 trong 2 kỹ năng làm kỹ năng đầu và **chọn sẵn ô** cho nó (số ô tính lúc chọn). Khi đợt bắt đầu, kỹ năng đầu phát động trên các ô đó; kỹ năng còn lại được chọn ô ngay lúc ấy và phát động sau **1–4 nước** (đếm cả hai bên).
+- Đợt kết thúc khi kỹ năng cuối cùng hết hạn. Đợt sau bắt đầu sau ngẫu nhiên **14–21 nước** tính từ lúc kết thúc; **từ nước thứ 60 trở đi là 10–16 nước** (đổi 2026-12-12). Lặp đến hết ván.
+- Thời lượng (đổi 2026-12-12): Tường Băng 8, Băng Lạnh 10, Thảm Lửa 8, Sụp Đổ 6, Động Đất 5 nước; Đá Lửa tức thời (coi như hết hạn ngay lúc rơi, hiệu ứng trên quân vẫn chạy tiếp).
+- **Cảnh báo theo ô** (chủ dự án duyệt 2026-12-12, đổi luật cũ "cảnh báo không lộ ô"): từ 8–10 nước trước khi phát động, các ô sắp dính hiện khung cảnh báo riêng theo kỹ năng (VFX của AI 2) kèm ký hiệu chữ, và bảng thời tiết ghi tên kỹ năng, số nước, các ô. Kỹ năng sắp tới và ô của nó là thông tin công khai của cả hai bên.
 - Lúc phát động, ô chọn sẵn nào đang có Vua (bên nào cũng vậy) thì **bỏ ô đó, bốc ô khác** theo luật chọn ô (không phải ô Vua, không trùng ô khác trong lần này); kỹ năng vẫn phát động đủ số ô.
 
 ## 4. Luật chung
@@ -37,7 +37,7 @@ Thêm một lớp bất ngờ chung cho cả hai bên: bàn cờ tự "đổi th
 - **Vua**: mọi hiệu ứng tác dụng lên Vua (choáng, suy yếu, cháy bỏng, Băng Lạnh…). Quân cờ **không bao giờ ăn được Vua**. Nhưng **hiệu ứng bàn cờ giết được Vua**: Vua bị thiêu hoặc rơi hố thì bên đó **thua ngay**.
 - **Chiếu sai lượt**: nếu thời tiết làm Vua của bên vừa đi bị chiếu trong khi bên kia đang đến lượt, bên đang đi vẫn đi bình thường nhưng không được ăn Vua; bên bị chiếu phải thoát chiếu ở nước của mình. (Không còn luật lùi nửa lượt.)
 - **Vua bị khống chế vẫn bị chiếu được**. Vua choáng mà bị chiếu thì phải cản hoặc ăn quân chiếu; không được thì chiếu hết.
-- **Chết vì thời tiết không phải "bị ăn"**: Shield không chặn, Zombie không sống lại, Boom không nổ.
+- **Chết vì thời tiết không phải "bị ăn"**: Zombie không sống lại, Boom không nổ. **Shield đỡ được** (đổi 2026-12-12): quân cháy hết hoặc rơi hố mà còn Shield thì sống, Shield tiêu và lộ, bộ đếm cháy về 0 / hố ở ô đó được lấp, quân đứng yên ở lượt kế. Shield **không** đỡ khống chế/giảm tầm (choáng, suy yếu, băng).
 - **Bỏ lượt**: bên đến lượt không có nước hợp lệ, **không bị chiếu**, và có ít nhất một quân đang bị choáng/đóng băng/suy yếu → tự bỏ lượt (không hoà). Ngoài trường hợp đó giữ luật cũ (hết nước mà không bị chiếu = hoà; bị chiếu = thua).
 - **Giới hạn tầm cộng dồn theo kiểu lấy nhỏ nhất**: Băng Lạnh (2), Suy yếu (1), Fear… áp lên mọi nước đi của quân, kể cả nước đi bằng ability, và áp lên cả đường chiếu.
 - **Lặp 3 lần**: khoá thế cờ tính cả ô thời tiết và trạng thái trên quân.
@@ -55,17 +55,17 @@ Thêm một lớp bất ngờ chung cho cả hai bên: bàn cờ tự "đổi th
 
 ## 6. Kỷ Băng Hà
 
-**Tường Băng** — 3 ô, giữ 6 nước.
+**Tường Băng** — 3 ô, giữ 8 nước.
 - Ô đóng băng là tường: không đi vào, đi qua, ăn qua; đường chiếu bị chặn. Mã và ability nhảy (Jump) nhảy qua được nhưng không đáp xuống ô đó. Nhập thành không đi qua tường được.
 - Quân đứng sẵn trên ô bị đóng băng (xem bảng mục 5). Không quân nào bị đẩy vào ô tường.
 - Số ô theo tổng số nước lúc phát động: <40 → 3; ≥40 → 4; ≥90 → 5; ≥140 → 6.
 
-**Băng Lạnh** — 3 ô, giữ 6 nước, cùng mốc tăng như Tường Băng.
+**Băng Lạnh** — 3 ô, giữ 10 nước, cùng mốc tăng như Tường Băng.
 - Quân đang đứng trên ô Băng Lạnh đi và chiếu tối đa 2 ô. Rời ô thì bình thường.
 
 ## 7. Dung Nham
 
-**Thảm Lửa** — 3 ô, giữ 6 nước.
+**Thảm Lửa** — 3 ô, giữ 8 nước.
 - Trước mỗi lượt của phe sở hữu: quân đứng trên thảm lửa +1 cháy bỏng; quân không đứng trên thảm mà còn cháy bỏng −1 (kể cả khi thảm đã hết).
 - Cháy bỏng đạt 5 (đứng quá 4 lượt) → bị thiêu. Vua bị thiêu → thua.
 - Ăn một quân đang có N ≥ 1 cháy bỏng → quân ăn nhận thêm max(N − 2, 1). Nếu vì thế đạt 5 thì quân ăn bị thiêu ngay (nước đi vẫn hợp lệ).
@@ -78,7 +78,7 @@ Thêm một lớp bất ngờ chung cho cả hai bên: bàn cờ tự "đổi th
 
 ## 8. Thảm Hoạ
 
-**Động Đất** — 2 ô, giữ 4 nước.
+**Động Đất** — 2 ô, giữ 5 nước.
 - Trước mỗi lượt của phe sở hữu, quân đứng trên ô rung bị choáng lượt này, rồi suy yếu ở lượt kế tiếp của nó. Trúng lại thì làm mới, không cộng dồn.
 - Số ô theo tổng số nước lúc phát động: <40 → 2; ≥40 → 3; ≥70 → 4; ≥100 → 5.
 
@@ -130,3 +130,12 @@ Những điểm dưới đây người viết tự chốt; chủ dự án sửa 
 ## 12. Để người làm tự quyết
 
 Tên hàm, cấu trúc dữ liệu, thuật toán sinh số (miễn tất định từ hạt giống), thứ tự xử lý nội bộ miễn đúng mục 4–8.
+
+## Thay đổi 2026-12-12 (chủ dự án duyệt)
+
+- Cảnh báo/chọn ô trước 8–10 nước (bốc ngẫu nhiên mỗi đợt, lưu ở `weather.warn`).
+- Sau 60 nước, khoảng giữa hai đợt là 10–16 nước.
+- Thời lượng: Tường Băng 8, Băng Lạnh 10, Thảm Lửa 8, Sụp Đổ 6, Động Đất 5.
+- Shield đỡ chết vì thời tiết (cháy, rơi hố), không đỡ khống chế/giảm tầm.
+- Một quân mang được nhiều hiệu ứng khác nhau cùng lúc (ví dụ cháy + choáng + băng); cùng một hiệu ứng thì không cộng dồn (lấy giá trị lớn hơn / làm mới; riêng bộ đếm cháy vẫn tăng theo lượt như luật gốc).
+- Bỏ nước khi mọi quân còn lại đều đang đứng yên (Shield, Zombie chờ) được phép ở mọi ván.

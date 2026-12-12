@@ -77,11 +77,20 @@ export const artIcon = (code: SkillCode) => `/art/icons/${code}.png`;
 /** Energy from captures (spec §4). 3 points = 1 card. */
 export const ENERGY: Record<string, number> = { p: 1, n: 1.5, b: 1.5, r: 6, q: 9, k: 0 };
 
+/** Own-side badge state (luật 2026-12-12): not yet revealed = dim, spent = dim + struck through; revealed = normal. */
+export type BadgeState = 'hidden' | 'spent';
+
 /** Ability markers on a piece: shape + letter, never colour alone. */
-export function AbilityBadges({ abilities, side }: { abilities: readonly AbilityCode[]; side: Side }) {
+export function AbilityBadges({ abilities, side, states }: {
+  abilities: readonly AbilityCode[]; side: Side; states?: Partial<Record<AbilityCode, BadgeState>>;
+}) {
   return createElement(
     'span',
     { className: `wc-badges wc-side-${side}`, 'aria-hidden': true },
-    abilities.map((a) => createElement('span', { key: a, className: `wc-badge wc-ab-${a}` }, ABILITY[a].mark)),
+    abilities.map((a) => createElement(
+      'span',
+      { key: a, className: `wc-badge wc-ab-${a}${states?.[a] ? ` is-${states[a]}` : ''}` },
+      ABILITY[a].mark,
+    )),
   );
 }

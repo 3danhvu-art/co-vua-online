@@ -40,7 +40,7 @@ export type WeirdEvent =
   | { type: 'capture'; piece: string; target: string; square: string }
   | { type: 'promote'; piece: string; to: PieceType }
   | { type: 'ability'; ability: AbilityCode; piece: string; square: string } // kích hoạt = lộ
-  | { type: 'shield'; piece: string; by: string; square: string; against: 'capture' | 'boom' | 'fear' }
+  | { type: 'shield'; piece: string; by: string; square: string; against: 'capture' | 'boom' | 'fear' | 'weather' }
   | { type: 'ignore'; piece: string; target: string; abilities: AbilityCode[] }
   | { type: 'boom'; piece: string; removed: string[] }
   | { type: 'zombie'; piece: string; square: string }
@@ -293,7 +293,7 @@ function upkeep(board: (Piece | null)[], color: Color, moved: number | null) {
   });
 }
 
-/** Shield chặn nước ăn: quân ăn đứng yên, bên ăn mất lượt; bộ đếm vẫn chạy (R7). */
+/** Shield chặn nước ăn: quân ăn đứng yên, lượt sang bên bị ăn (quân mang Shield đứng yên lượt đó); bộ đếm vẫn chạy (R7). */
 function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number): Applied {
   const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls };
   // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
@@ -423,7 +423,14 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     const burnt = board[move.to]!;
     const stacks = burnt.burn + Math.max(target!.burn - 2, 1);
     events.push({ type: 'burn', piece: burnt.id, stacks });
-    if (stacks >= 5) {
+    if (stacks >= 5 && live(burnt, 'shield')) {
+      // Shield đỡ cái chết vì cháy: tiêu Shield, hết cháy bỏng, quân đứng yên lượt kế.
+      board[move.to] = { ...spend(burnt, 'shield'), burn: 0, wait: Math.max(burnt.wait, 1) };
+      events.push(
+        { type: 'ability', ability: 'shield', piece: burnt.id, square: nameOf(move.to) },
+        { type: 'shield', piece: burnt.id, by: burnt.id, square: nameOf(move.to), against: 'weather' },
+      );
+    } else if (stacks >= 5) {
       board[move.to] = null;
       events.push({ type: 'burned', piece: burnt.id, square: nameOf(move.to) });
       weather = { ...weather, burned: weather.burned + 1, lost: burnt.type === 'k' && !weather.lost ? { color: turn, reason: 'burned' } : weather.lost };
@@ -528,9 +535,9 @@ export function legalMoves(state: WeirdState): WeirdMove[] {
   const env = envOf(state);
   const safe = (move: WeirdMove, effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn, env);
   const moves = pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
-  if (moves.length || !state.weather || inCheck(state.board, state.turn, env)) return moves;
-  // Bị thời tiết khống chế hết mà không bị chiếu: bỏ lượt.
-  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || env.walls.has(i)));
+  if (moves.length || inCheck(state.board, state.turn, env)) return moves;
+  // Bị khống chế hết (thời tiết, hoặc quân phải đứng yên vì Shield / Zombie chờ) mà không bị chiếu: bỏ lượt.
+  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || p.wait > 0 || env.walls.has(i)));
   const king = state.board.findIndex((p) => p?.color === state.turn && p.type === 'k');
   return held && king >= 0 ? [{ from: king, to: king, kind: 'pass' }] : moves;
 }

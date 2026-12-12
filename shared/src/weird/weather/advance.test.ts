@@ -209,9 +209,35 @@ describe('khống chế', () => {
     expect(moves.length).toBeGreaterThan(0);
     expect(moves.some((m) => m.to === sq('h1'))).toBe(false);
   });
-  it('chết vì thời tiết không kích hoạt Zombie/Boom/Shield và không lộ ability', () => {
+  it('Shield đỡ cái chết vì cháy: tiêu Shield, về 0 cháy bỏng, quân đứng yên lượt kế', () => {
     const s = withWeather(
-      setup('k7/8/8/8/8/8/8/1N5K w - - 0 1', { b1: ['zombie', 'boom', 'shield'] }, { b1: { burn: 4 } }),
+      setup('k7/8/8/8/8/8/8/1N5K w - - 0 1', { b1: ['zombie', 'shield'] }, { b1: { burn: 4 } }),
+      { kind: 'lava', next: 99, tiles: [{ skill: 'carpet', squares: [sq('b1')], left: 6 }] },
+    );
+    const r = tick(s);
+    expect(at(r.state as WeirdState, 'b1')).toMatchObject({ burn: 0, wait: 1, spent: ['shield'], shown: ['shield'] });
+    expect(r.events).toContainEqual({ type: 'shield', piece: 'b1', by: 'b1', square: 'b1', against: 'weather' });
+  });
+
+  it('Shield đỡ rơi hố: hố ở ô đó được lấp', () => {
+    const s = withWeather(setup('k7/8/8/8/8/8/8/1N5K b - - 0 1', { b1: ['shield'] }), {
+      kind: 'disaster', next: 99, tiles: [{ skill: 'collapse', squares: [sq('b1'), sq('d4')], left: 4 }],
+    });
+    const r = tick(s);
+    expect(at(r.state as WeirdState, 'b1')).toMatchObject({ wait: 1, spent: ['shield'] });
+    expect(r.state.weather!.tiles).toEqual([{ skill: 'collapse', squares: [sq('d4')], left: 3 }]);
+  });
+
+  it('Shield không đỡ khống chế: Động Đất vẫn làm choáng', () => {
+    const s = withWeather(setup('k7/8/8/8/8/8/8/1N5K w - - 0 1', { b1: ['shield'] }), {
+      kind: 'disaster', next: 99, tiles: [{ skill: 'quake', squares: [sq('b1')], left: 4 }],
+    });
+    expect(at(tick(s).state as WeirdState, 'b1')).toMatchObject({ stun: 1, spent: [] });
+  });
+
+  it('chết vì thời tiết không kích hoạt Zombie/Boom và không lộ ability', () => {
+    const s = withWeather(
+      setup('k7/8/8/8/8/8/8/1N5K w - - 0 1', { b1: ['zombie', 'boom'] }, { b1: { burn: 4 } }),
       { kind: 'lava', next: 99, tiles: [{ skill: 'carpet', squares: [sq('b1')], left: 6 }] },
     );
     const r = tick(s);
@@ -260,5 +286,21 @@ describe('advanceWeather: cảnh báo theo ô (luật 2026-12-12)', () => {
     expect(squares).not.toContain('a8');
     expect(squares).not.toContain('h1');
     expect(new Set(squares).size).toBe(3);
+  });
+});
+
+describe('advanceWeather: cân bằng 2026-12-12', () => {
+  it('sau 60 nước, đợt sau cách 10–16 nước; báo trước 8–10 nước', () => {
+    const base = setup('k7/8/8/8/8/8/8/7K w - - 0 1');
+    for (const [ply, lo, hi] of [[30, 14, 21], [70, 10, 16]] as const) {
+      for (let rng = 1; rng < 40; rng++) {
+        const r = tick(withWeather(base, { kind: 'ice', rng, ply }));
+        const w = r.state.weather!;
+        expect(w.next! - w.ply).toBeGreaterThanOrEqual(lo);
+        expect(w.next! - w.ply).toBeLessThanOrEqual(hi);
+        expect(w.warn).toBeGreaterThanOrEqual(8);
+        expect(w.warn).toBeLessThanOrEqual(10);
+      }
+    }
   });
 });

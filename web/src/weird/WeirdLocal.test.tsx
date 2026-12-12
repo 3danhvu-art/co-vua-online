@@ -40,7 +40,10 @@ const saved = () => JSON.parse(localStorage.getItem(KEY)!);
 const badges = (sq: string) => square(sq).querySelectorAll('.wc-badge').length;
 const NAMES = ABILITY_CODES.map((c) => ABILITY_INFO[c].name);
 
-/** Tên ability xuất hiện ở đâu đó trên trang (chữ, aria-label, title), trừ hai danh sách tên và bảng ký hiệu 11 ability. */
+/**
+ * Tên ability xuất hiện ở đâu đó trên trang (chữ, aria-label, title), trừ hai danh sách tên và bảng ký hiệu 11 ability;
+ * cộng huy hiệu trên quân đối thủ của bên đang đi (huy hiệu phe mình luôn hiện, luật 2026-12-12).
+ */
 function leaks(): string[] {
   const body = document.body.cloneNode(true) as HTMLElement;
   body.querySelectorAll('[data-ability-names], [data-ability-legend]').forEach((el) => el.remove());
@@ -49,7 +52,8 @@ function leaks(): string[] {
     texts.push(el.getAttribute('aria-label') ?? '', el.getAttribute('title') ?? '');
   });
   const found = NAMES.filter((name) => texts.some((t) => t.includes(name)));
-  if (body.querySelector('.wc-badge')) found.push('.wc-badge');
+  const opp = /Trắng/.test(screen.getByRole('status').textContent ?? '') ? 'b' : 'w';
+  if (body.querySelector(`.wc-side-${opp} .wc-badge`)) found.push('.wc-badge');
   return found;
 }
 
@@ -143,7 +147,7 @@ describe('WeirdLocal', () => {
     render(<WeirdLocal />);
     click('a1');
     for (const sq of ['a3', 'a4', 'a5', 'a6', 'a7']) expect(square(sq).className).toContain('abt');
-    expect(badges('a1')).toBe(0); // dấu ô không làm hiện huy hiệu
+    expect(badges('a1')).toBe(1); // huy hiệu Jump của mình, mờ vì chưa lộ
     expect(leaks()).toEqual([]);
     click('c7'); // quân Đen mang Shield ẩn: không có ô đi, không dấu ability
     const marked = screen.getAllByRole('gridcell').filter((c) => /\b(tgt|cap|abt)\b/.test(c.className));
@@ -151,48 +155,18 @@ describe('WeirdLocal', () => {
     expect(leaks()).toEqual([]);
   });
 
-  it('giữ "Bộ đồ của tôi" mới hiện ability của bên đang đi', () => {
+  it('luật 2026-12-12: bên đang đi luôn thấy ability của mình (mờ khi chưa lộ), không thấy của đối thủ', () => {
     localStorage.setItem(KEY, v2());
     render(<WeirdLocal />);
-    const hold = screen.getByRole('button', { name: 'Bộ đồ của tôi' });
-    expect(hold.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.pointerDown(hold);
-    expect(hold.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Bộ đồ của tôi' })).toBeNull();
     expect(badges('c2')).toBe(1);
     expect(badges('a1')).toBe(1);
+    expect(square('c2').querySelector('.wc-badge')!.className).toContain('is-hidden');
     expect(badges('c7')).toBe(0); // của Đen vẫn ẩn
-    fireEvent.pointerUp(hold);
-    expect(hold.getAttribute('aria-pressed')).toBe('false');
-    expect(badges('c2')).toBe(0);
-    fireEvent.keyDown(hold, { key: ' ' });
-    expect(badges('c2')).toBe(1);
-    fireEvent.keyUp(hold, { key: ' ' });
-    expect(badges('c2')).toBe(0);
-  });
-
-  it('đổi lượt thì tự thôi hiện bộ đồ, kể cả khi chưa thả nút', () => {
-    localStorage.setItem(KEY, v2());
-    render(<WeirdLocal />);
-    const hold = screen.getByRole('button', { name: 'Bộ đồ của tôi' });
-    fireEvent.pointerDown(hold);
-    expect(badges('c2')).toBe(1);
     move('e2', 'e4');
     expect(text()).toBe('Lượt Đen');
-    expect(screen.getByRole('button', { name: 'Bộ đồ của tôi' }).getAttribute('aria-pressed')).toBe('false');
-    expect(badges('c2')).toBe(0);
-    expect(badges('c7')).toBe(0);
-  });
-
-  it('hold-to-view không tự bật lại khi đi rồi Đi lại', () => {
-    localStorage.setItem(KEY, v2());
-    render(<WeirdLocal />);
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Bộ đồ của tôi' }));
-    expect(badges('c2')).toBe(1);
-    move('e2', 'e4');
-    fireEvent.click(screen.getByRole('button', { name: 'Đi lại' }));
-    expect(text()).toBe('Lượt Trắng');
-    expect(screen.getByRole('button', { name: 'Bộ đồ của tôi' }).getAttribute('aria-pressed')).toBe('false');
-    expect(badges('c2')).toBe(0);
+    expect(badges('c2')).toBe(0); // đổi lượt: Trắng thành đối thủ
+    expect(badges('c7')).toBe(1);
   });
 
   it('nước ăn bị cấm: hiện cảnh báo, không đổi danh sách nước', () => {
@@ -221,10 +195,8 @@ describe('WeirdLocal', () => {
     ]));
     render(<WeirdLocal />);
     expect(screen.queryByRole('button', { name: 'Bỏ nước đi thêm' })).toBeNull();
-    move('e1', 'c1');
-    const dialog = screen.getByRole('dialog', { name: 'Chọn cách đi' });
-    expect(within(dialog).getByRole('button', { name: 'Nhập thành thường' })).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Force Castle (Xe đi thêm 1 nước)' }));
+    click('e1');
+    fireEvent.contextMenu(square('c1')); // chuột phải = Force Castle
     expect(saved().moves.at(-1)).toEqual({ from: 'e1', to: 'c1', via: 'forceCastle' });
     expect(text()).toBe('Lượt Trắng');
     fireEvent.click(screen.getByRole('button', { name: 'Bỏ nước đi thêm' }));
@@ -234,13 +206,21 @@ describe('WeirdLocal', () => {
     expect(within(screen.getByRole('list', { name: 'Ability của Trắng' })).getByText('Force Castle (đã lộ)')).toBeTruthy();
   });
 
-  it('ô vừa ăn vừa Bash Push được: hỏi cách đi', () => {
+  it('ô vừa ăn vừa Bash Push được: chuột trái là ăn thường', () => {
     localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e4' }, { from: 'd7', to: 'd5' }]));
     render(<WeirdLocal />);
     move('e4', 'd5');
-    const dialog = screen.getByRole('dialog', { name: 'Chọn cách đi' });
-    expect(within(dialog).getByRole('button', { name: 'Ăn' })).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Bash Push (đẩy lùi)' }));
+    expect(screen.queryByRole('dialog', { name: 'Chọn cách đi' })).toBeNull();
+    expect(saved().moves.at(-1)).toEqual({ from: 'e4', to: 'd5', via: 'normal' });
+    expect(square('d5').getAttribute('aria-label')).toContain('Tốt trắng');
+  });
+
+  it('chuột phải vào ô đích là dùng ability (Bash Push), không hỏi', () => {
+    localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e4' }, { from: 'd7', to: 'd5' }]));
+    render(<WeirdLocal />);
+    click('e4');
+    fireEvent.contextMenu(square('d5'));
+    expect(screen.queryByRole('dialog', { name: 'Chọn cách đi' })).toBeNull();
     expect(saved().moves.at(-1)).toEqual({ from: 'e4', to: 'd5', via: 'bash' });
     expect(square('c6').getAttribute('aria-label')).toContain('Tốt đen'); // đẩy theo hướng bước chéo
     expect(text()).toBe('Lượt Đen');

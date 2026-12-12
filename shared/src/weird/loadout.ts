@@ -36,7 +36,7 @@ export function loadoutErrors(color: Color, loadout: Loadout): string[] {
       owner.set(code, square);
     }
     if (piece.type === 'k') {
-      if (codes.length !== 1) errors.push('Vua phải mang đúng 1 ability.');
+      if (codes.length > 1) errors.push('Vua mang tối đa 1 ability.');
       if (codes.some((code) => !KING_CATEGORIES.includes(ABILITY_INFO[code].category))) {
         errors.push('Vua chỉ lắp được ability nhóm Buff và Range.');
       }
@@ -44,9 +44,6 @@ export function loadoutErrors(color: Color, loadout: Loadout): string[] {
     if (piece.type === 'p') pawns++;
   }
   for (const code of repeated) errors.push(`${ABILITY_INFO[code].name} đang lắp cho nhiều quân.`);
-  if (!Object.entries(loadout).some(([square, codes]) => codes.length > 0 && START[parseSquare(square) ?? -1]?.type === 'k')) {
-    errors.push('Vua phải mang đúng 1 ability.');
-  }
   if (total !== ABILITIES_PER_SIDE) errors.push(`Cần đúng ${ABILITIES_PER_SIDE} ability khác nhau (đang có ${total}).`);
   if (pawns < MIN_PAWNS) errors.push(`Cần ít nhất ${MIN_PAWNS} tốt có ability (đang có ${pawns}).`);
   return errors;

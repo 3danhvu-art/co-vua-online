@@ -157,6 +157,7 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate): Piec
     status: [
       ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
       ...piece.spent.filter((a) => piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
+      ...(piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
     ],

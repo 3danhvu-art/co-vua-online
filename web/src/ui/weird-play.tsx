@@ -5,7 +5,7 @@
 import { type ReactNode, useId } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon, Panel } from './components';
-import { ABILITY, type AbilityCode, AbilityBadges, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode, SIDE_NAME, type Side } from './game-data';
+import { ABILITY, type AbilityCode, AbilityBadges, type BadgeState, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode, SIDE_NAME, type Side } from './game-data';
 import { type LogEntry, LogPanel, PiecePanel, type PieceInfo } from './match';
 import './weird-play.css';
 
@@ -26,9 +26,14 @@ export type WeirdPieceLike = { color: Side; type: PieceType | 'z'; abilities: re
  * `badges(i)` chooses which abilities to show on square index i (the caller hides what the viewer may not see).
  * A Zombie ('z') is drawn as its colour's pawn with the tag "Z".
  */
-export function weirdBoardView(board: readonly (WeirdPieceLike | null)[], badges: (i: number) => readonly AbilityCode[]) {
+export function weirdBoardView(
+  board: readonly (WeirdPieceLike | null)[],
+  badges: (i: number) => readonly AbilityCode[],
+  states?: (i: number) => Partial<Record<AbilityCode, BadgeState>> | undefined,
+) {
   const pieces: Record<string, PieceCode> = {};
   const abilities: Record<string, readonly AbilityCode[]> = {};
+  const badgeStates: Record<string, Partial<Record<AbilityCode, BadgeState>>> = {};
   const tags: Record<string, { text: string; label: string }> = {};
   board.forEach((p, i) => {
     if (!p) return;
@@ -36,9 +41,11 @@ export function weirdBoardView(board: readonly (WeirdPieceLike | null)[], badges
     pieces[sq] = `${p.color}${p.type === 'z' ? 'p' : p.type}`;
     const shown = badges(i);
     if (shown.length) abilities[sq] = shown;
+    const st = states?.(i);
+    if (st && Object.keys(st).length) badgeStates[sq] = st;
     if (p.type === 'z') tags[sq] = { text: 'Z', label: 'Zombie' };
   });
-  return { pieces, abilities, tags };
+  return { pieces, abilities, badgeStates, tags };
 }
 
 /** White's loadout as the given side sees it (rank 1 -> 8, 2 -> 7). */

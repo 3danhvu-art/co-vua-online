@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   type Loadout, loadoutErrors, type MoveInput, newWeirdGame, PRESETS, playWeird, presetFor, viewMoves, weirdCanPass, weirdStatus,
 } from 'shared';
@@ -109,8 +109,6 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
-  // Danh sách nước lúc bấm giữ "Bộ đồ của tôi"; nước đi hay Đi lại đều đổi danh sách nên tự hết hiệu lực (người kia sắp cầm máy).
-  const [revealMoves, setRevealMoves] = useState<readonly MoveInput[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [hintMoves, setHintMoves] = useState<readonly MoveInput[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);
@@ -121,8 +119,6 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
   const showHint = !status.over && hintMoves === saved.moves;
-  const reveal = revealMoves === saved.moves;
-  const setReveal = (on: boolean) => setRevealMoves(on ? saved.moves : null);
 
   const piece = inspect ? boardState.board[squareIndex(inspect)] : null;
   const canPass = !status.over && weirdCanPass(state);
@@ -140,12 +136,6 @@ function Playing({ saved, onChange, onReview, onNew }: {
     if (move) play(move);
   }
 
-  const holdKey = (e: KeyboardEvent, on: boolean) => {
-    if (e.key !== ' ') return;
-    e.preventDefault();
-    setReveal(on);
-  };
-
   return (
     <>
       <WeirdTable
@@ -160,7 +150,6 @@ function Playing({ saved, onChange, onReview, onNew }: {
             state={boardState}
             orientation={orientation}
             enabled={!status.over}
-            reveal={reveal}
             lastMove={(step === null ? last : saved.moves[step - 1]) ?? null}
             fx={step === null ? fx : null}
             vfx={step === null ? vfx : null}
@@ -201,21 +190,6 @@ function Playing({ saved, onChange, onReview, onNew }: {
             </>
           )
         ) : <div className="wcw-actions">
-          <button
-            className="wc-btn"
-            aria-pressed={reveal}
-            disabled={status.over}
-            onPointerDown={() => setReveal(true)}
-            onPointerUp={() => setReveal(false)}
-            onPointerLeave={() => setReveal(false)}
-            onPointerCancel={() => setReveal(false)}
-            onKeyDown={(e) => holdKey(e, true)}
-            onKeyUp={(e) => holdKey(e, false)}
-            onBlur={() => setReveal(false)}
-            onContextMenu={(e) => e.preventDefault()}
-          >
-            {t('weirdLocal.myLoadout')}
-          </button>
           {canPass && (
             <button className="wc-btn" onClick={pass}>
               {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
@@ -225,6 +199,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
             {t('puzzleGame.hint')}
           </button>
         </div>}
+        {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
         {showHint && <WeirdAnalysisPanel key={saved.moves.length} state={state} mode="hint" />}
       </WeirdTable>
       <ForbiddenDialog open={forbidden} onClose={() => setForbidden(false)} />

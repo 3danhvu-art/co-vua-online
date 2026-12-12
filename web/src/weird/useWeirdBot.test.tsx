@@ -41,7 +41,7 @@ const sq = (name: string) => parseSquare(name)!;
 const holes = (state: WeirdState, squares: string[], patch: Partial<Weather> = {}): WeirdState => ({
   ...state,
   weather: {
-    kind: 'disaster', rng: 1, ply: 0, next: 99, plan: null, pending: null, burned: 0, fallen: 0, lost: null,
+    kind: 'disaster', rng: 1, ply: 0, next: 99, warn: 8, plan: null, pending: null, burned: 0, fallen: 0, lost: null,
     tiles: [{ skill: 'collapse', squares: squares.map(sq), left: 6 }],
     ...patch,
   },
@@ -165,7 +165,7 @@ describe('useWeirdBot', () => {
     expect(level).toBe('easy');
     // Danh sách trường cho phép ghi cứng theo WeirdHintSnapshot (shared/src/weird/view.ts), không suy từ chính hàm tạo snapshot.
     expect(Object.keys(snapshot).sort()).toEqual(['board', 'castling', 'ep', 'extra', 'fullmove', 'halfmove', 'turn', 'weather']);
-    expect(Object.keys(snapshot.weather!).sort()).toEqual(['burned', 'fallen', 'kind', 'lost', 'next', 'pending', 'plan', 'ply', 'tiles']);
+    expect(Object.keys(snapshot.weather!).sort()).toEqual(['burned', 'fallen', 'kind', 'lost', 'next', 'pending', 'plan', 'ply', 'tiles', 'warn']);
     expect(snapshot).toEqual(weirdHintSnapshot(state));
     // Ability chưa lộ của người (Đen) không có trong snapshot; của máy (Trắng) thì có.
     expect(state.board[sq('a8')]?.abilities).toEqual(['castle']);

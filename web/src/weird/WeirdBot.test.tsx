@@ -139,8 +139,8 @@ describe('WeirdBot', () => {
     const { create, workers, reply } = fakeWorkers();
     render(<WeirdBot createWorker={create} />);
     const forceCastle = () => {
-      move('e1', 'c1');
-      fireEvent.click(within(screen.getByRole('dialog', { name: 'Chọn cách đi' })).getByRole('button', { name: 'Force Castle (Xe đi thêm 1 nước)' }));
+      click('e1');
+      fireEvent.contextMenu(document.querySelector('[data-sq="c1"]')!); // chuột phải = Force Castle
     };
     // Đang dở Force Castle: về đầu lượt hiện tại.
     forceCastle();

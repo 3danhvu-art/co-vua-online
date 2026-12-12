@@ -4,7 +4,7 @@ import { setup, withWeather } from '../test-utils';
 import { fireSkill, SKILL_INFO, type Tick } from './skills';
 import type { SkillCode, Weather } from './types';
 
-const w: Weather = { kind: 'ice', rng: 1, ply: 0, next: null, plan: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
+const w: Weather = { kind: 'ice', rng: 1, ply: 0, next: null, warn: 8, plan: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
 
 describe('SKILL_INFO', () => {
   it('số ô theo công thức', () => {
@@ -18,8 +18,8 @@ describe('SKILL_INFO', () => {
     expect(SKILL_INFO.collapse.count({ ...w, fallen: 9 })).toBe(4);
   });
   it('thời lượng', () => {
-    expect([SKILL_INFO.wall, SKILL_INFO.chill, SKILL_INFO.carpet, SKILL_INFO.collapse].map((i) => i.duration)).toEqual([6, 6, 6, 6]);
-    expect(SKILL_INFO.quake.duration).toBe(4);
+    expect([SKILL_INFO.wall, SKILL_INFO.chill, SKILL_INFO.carpet, SKILL_INFO.collapse].map((i) => i.duration)).toEqual([8, 10, 8, 6]);
+    expect(SKILL_INFO.quake.duration).toBe(5);
     expect(SKILL_INFO.rock.duration).toBe(0);
   });
   it('ô không bao giờ là ô Vua, các ô khác nhau', () => {

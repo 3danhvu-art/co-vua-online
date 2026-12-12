@@ -200,8 +200,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             orientation={orientation}
             enabled={myTurn}
             // Không ai khác nhìn màn hình: luôn hiện bộ đồ của người, không bao giờ của máy.
-            reveal
-            revealSide={human}
+            ownSide={human}
             lastMove={last}
             fx={fx}
             vfx={vfx}
@@ -230,6 +229,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
         {state.weather && <WeatherBox weather={state.weather} />}
         {thinking && <p className="wcw-note" aria-live="polite">{t('weirdBot.thinking')}</p>}
         {onlyForbidden && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+        {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
         {canPass && (
           <div className="wcw-actions">
             <button className="wc-btn" disabled={thinking} onClick={pass}>

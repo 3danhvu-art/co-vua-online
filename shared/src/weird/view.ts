@@ -22,7 +22,7 @@ export function weirdHintSnapshot(state: WeirdState): WeirdHintSnapshot {
   const { rng: _rng, next, ...publicWeather } = weather;
   return {
     ...visible,
-    weather: { ...publicWeather, next: next !== null && next - weather.ply <= 8 ? next : null },
+    weather: { ...publicWeather, next: next !== null && next - weather.ply <= weather.warn ? next : null },
   };
 }
 

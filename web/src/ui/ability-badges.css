@@ -77,3 +77,16 @@
   .wcb .wc-badge[class*='wc-ab-'] { --s: 12px; }
 }
 .wcw-strip .wc-badge[class*='wc-ab-'] { --s: 12px; }
+
+/*
+ * Own side (luật 2026-12-12): not yet revealed = dim; spent = dim + a red strike line. Revealed = full colour.
+ * The opponent only ever sees revealed ones (spent ones struck too).
+ */
+.wc-badge.is-hidden, .wcb .wc-badge.is-hidden[class*='wc-ab-'] { opacity: 0.5; filter: grayscale(0.5); }
+.wc-badge.is-spent, .wcb .wc-badge.is-spent[class*='wc-ab-'] { position: relative; opacity: 0.45; filter: grayscale(1); }
+.wc-badge.is-spent::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top right, transparent 42%, var(--chip-attack) 42%, var(--chip-attack) 58%, transparent 58%);
+}
