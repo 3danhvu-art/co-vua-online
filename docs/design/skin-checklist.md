@@ -1,6 +1,6 @@
 # Checklist khi làm một skin bàn cờ mới
 
-Ngày 2026-12-11. Bản chung cho mọi vai. Phần art chi tiết (kích thước file, quy tắc vẽ, VFX theo độ hiếm) nằm ở `docs/design/art/skin-checklist.md`, do AI 3 giữ, hiện ở nhánh `design/ai3-skin-checklist`. Thiết kế tổng: `docs/superpowers/specs/2026-12-11-board-skin-shop-design.md`.
+Ngày 2026-12-11. Bản chung cho mọi vai. Phần art chi tiết (kích thước file, quy tắc vẽ, VFX theo độ hiếm) nằm ở `docs/design/art/skin-checklist.md`, do AI 3 giữ (đã có trên `main`). Thiết kế tổng: `docs/superpowers/specs/2026-12-11-board-skin-shop-design.md`.
 
 Một skin gồm bàn cờ, bộ quân, giao diện web, âm thanh và VFX của bàn. Mỗi skin có một giao diện cố định; nút Ngày/Đêm chỉ còn ở skin mặc định.
 
@@ -26,7 +26,7 @@ Hiệu ứng ability, card, thời tiết và board skill dùng chung mọi skin
 - [x] `data-skin` trên `<html>`, cạnh `data-theme`. Mỗi skin là một khối `[data-skin='<id>']` ghi đè token trong `web/src/ui/theme.css`.
 - [x] Mã màu viết cứng trong CSS đã đổi sang token; test `no-hardcoded-colors` chặn việc thêm lại.
 - [x] Quân cờ đọc theo skin (`useSkin().pieceSrc`) trên cả hai bàn.
-- [x] Hai bàn đọc token của skin: bàn pixel `web/src/ui/board.tsx` (Weird, trang chủ) và bàn react-chessboard `web/src/GameBoard.tsx` (bot, 2 người, online, câu đố, khóa học, phân tích).
+- [x] Hai bàn đọc token của skin: bàn pixel `web/src/ui/board.tsx` (Weird, trang chủ) và bàn react-chessboard `web/src/game/GameBoard.tsx` (bot, 2 người, online, câu đố, khóa học, phân tích).
 - [x] Điểm móc VFX `data-fx` và `data-skin` trên cả hai bàn (xem phần 5).
 
 ## 1. Hồ sơ skin

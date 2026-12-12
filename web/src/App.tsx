@@ -17,7 +17,7 @@ import BoardEditor from './editor/BoardEditor';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
 import { syncLearningProgressOnLogin } from './lib/supabaseProgress';
-import LocalGame from './LocalGame';
+import LocalGame from './game/LocalGame';
 import { useOnline } from './online/useOnline';
 import PuzzleGame from './puzzles/PuzzleGame';
 import ShopPage from './shop/ShopPage';

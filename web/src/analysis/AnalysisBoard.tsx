@@ -6,7 +6,7 @@ import { getStatus, replay } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import { type Engine, loadStockfish } from '../bot/engine';
 import { useMoveSfx } from '../audio/chessSfx';
-import GameBoard from '../GameBoard';
+import GameBoard from '../game/GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
 import { KINDS, scoreLabel } from './judge';

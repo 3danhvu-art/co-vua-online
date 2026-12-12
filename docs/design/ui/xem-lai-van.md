@@ -11,7 +11,7 @@ Phần logic đã xong và có test. Giao diện hiện là **bản tạm**: CSS
 | Màn tóm tắt | `web/src/analysis/ReviewSummary.tsx` (`.review-summary`, `.kind-table`) | Dòng khai cuộc, độ chính xác, bảng 10 loại × 2 bên (ô là nút, bấm thì nhảy tới nước đó), thanh tiến độ `role="progressbar"`, nút **Xem lại**. |
 | Màn từng nước | `web/src/analysis/Review.tsx` (`.review`, `.with-bar`, `.actions.replay`) | Thanh đánh giá + bàn cờ, nút ⏮ ◀ ▶ ⏭, thẻ nhận xét, nút **Xem đường đi / Dừng**, danh sách nước, biểu đồ, dòng ghi công. Có phím ← →. |
 | Thẻ nhận xét | `web/src/analysis/MoveCard.tsx` (`.verdict`) | `{SAN}{ký hiệu} {tên loại}`, câu chính, câu "Tốt hơn: …". Cũng dùng trong ván với máy và ván chung máy khi bật "Hiện đánh giá". |
-| Dấu trên ô | `web/src/GameBoard.tsx` (`.move-mark.k-{loại}`) | Góc trên phải của ô đích nước vừa đi. |
+| Dấu trên ô | `web/src/game/GameBoard.tsx` (`.move-mark.k-{loại}`) | Góc trên phải của ô đích nước vừa đi. |
 | Thanh đánh giá | `web/src/analysis/parts.tsx` `EvalBar` (`.eval-bar`) | Dọc, cạnh trái bàn cờ, có điểm `+1.2` / `M3`. |
 | Biểu đồ | `parts.tsx` `Chart` (`.eval-chart`) | Bấm vào để nhảy tới nước. |
 | Danh sách nước | `Review.tsx` (`.move-list`, nút có lớp `k-{loại}`, nước đang xem có `.current`) | |

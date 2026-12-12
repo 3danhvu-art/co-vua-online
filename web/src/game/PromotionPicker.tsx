@@ -1,9 +1,9 @@
-import { useLocale } from './i18n/LocaleProvider';
+import { useLocale } from '../i18n/LocaleProvider';
 import type { Color, Promotion } from 'shared';
-import { PixelDialog } from './ui/components';
-import { pieceKind } from './ui/game-data';
-import { useSkin } from './ui/SkinProvider';
-import './ui/promotion.css';
+import { PixelDialog } from '../ui/components';
+import { pieceKind } from '../ui/game-data';
+import { useSkin } from '../ui/SkinProvider';
+import '../ui/promotion.css';
 
 const CHOICES: readonly Promotion[] = ['q', 'r', 'b', 'n'];
 

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type Color, type RatingChange, replay } from 'shared';
 import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
-import GameBoard from '../GameBoard';
+import GameBoard from '../game/GameBoard';
 import Review from '../analysis/Review';
 import { useAnalysis } from '../analysis/useAnalysis';
 import ClassicMatch from '../ui/ClassicMatch';

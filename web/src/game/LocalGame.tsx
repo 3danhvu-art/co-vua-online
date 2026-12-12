@@ -1,22 +1,22 @@
-import { chessStatus } from './i18n/chessStatus';
-import { useLocale } from './i18n/LocaleProvider';
+import { chessStatus } from '../i18n/chessStatus';
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useState } from 'react';
 import { getStatus } from 'shared';
-import MoveCard from './analysis/MoveCard';
-import type { Book } from './analysis/openings';
-import { EngineError, EvalBar } from './analysis/parts';
-import Review from './analysis/Review';
-import { loadShowEval, saveShowEval } from './analysis/settings';
-import { useAnalysis } from './analysis/useAnalysis';
-import type { Engine } from './bot/engine';
-import { useMoveSfx } from './audio/chessSfx';
-import { playSfx } from './audio/soundManager';
+import MoveCard from '../analysis/MoveCard';
+import type { Book } from '../analysis/openings';
+import { EngineError, EvalBar } from '../analysis/parts';
+import Review from '../analysis/Review';
+import { loadShowEval, saveShowEval } from '../analysis/settings';
+import { useAnalysis } from '../analysis/useAnalysis';
+import type { Engine } from '../bot/engine';
+import { useMoveSfx } from '../audio/chessSfx';
+import { playSfx } from '../audio/soundManager';
 import GameBoard from './GameBoard';
-import { guestLocalStore } from './game/guestStorage';
-import { clearMoves, loadMoves, saveMoves } from './game/storage';
-import ClassicMatch from './ui/ClassicMatch';
-import GuestResultDialog from './ui/GuestResultDialog';
-import { Icon } from './ui/components';
+import { guestLocalStore } from './guestStorage';
+import { clearMoves, loadMoves, saveMoves } from './storage';
+import ClassicMatch from '../ui/ClassicMatch';
+import GuestResultDialog from '../ui/GuestResultDialog';
+import { Icon } from '../ui/components';
 
 type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; moveEffects?: boolean; guest?: boolean };
 

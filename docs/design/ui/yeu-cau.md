@@ -17,7 +17,7 @@
    - Bọc trang hiện tại trong `<div className="wc-route" key={route}>` để chạy hiệu ứng vào trang (xem `Preview` trong `preview.tsx`).
    - Đầu hàng: dùng `PixelDialog` (`components.tsx`) thay `confirm()`, chỉ hỏi khi Cài đặt "Hỏi lại trước khi đầu hàng" bật. Kết thúc ván: `PixelDialog` với `tone` `win | lose | info`, cần **Elo trước/sau** từ server.
    - `PixelBoard` có thêm `floats: { id, square, text, tone }[]`: đẩy "Chặn!", "+x năng lượng", "Chiếu!" khi bộ luật báo, xoá sau ~1,5 giây.
-6. **Weird chung máy, giao diện mới (vòng 4).** Bản vá sẵn: `docs/design/ui/patches/weird-local.patch` (áp bằng `git apply`). Đã chạy thử: `npm test` và `npm run build` qua, không lỗi console, không tràn ngang ở 360px. Ảnh: `shots/weird-*.png`.
+6. **Weird chung máy, giao diện mới (vòng 4).** Bản vá đã áp vào code (file vá gỡ khỏi repo 2026-12-12). Đã chạy thử: `npm test` và `npm run build` qua, không lỗi console, không tràn ngang ở 360px. Ảnh: `shots/weird-*.png`.
    - `WeirdLocal.tsx`: màn chọn dùng `WeirdSetup` (thẻ chọn bộ cho từng bên + xem trước hai hàng quân), màn chơi dùng `WeirdTable` (bàn + cột phải: hai bên, Đi lại / Xoay bàn / Ván mới, quân đang chọn, nhật ký, các nước, ký hiệu). Luật, lưu `localStorage` và `statusText` giữ nguyên.
    - `WeirdBoard.tsx`: đổi `react-chessboard` sang `PixelBoard`; thêm prop `lastMove`, `fx`, `onSelect`; phong cấp dùng `PromotionDialog` (trên `PixelDialog`). Bấm quân nào cũng xem được ability, chỉ bên tới lượt mới có ô đi.
    - `WeirdLocal.test.tsx`: bấm ô qua `role="gridcell"` thay mock `react-chessboard`; chọn bộ bằng radio trong nhóm "Trắng"/"Đen"; tên bộ hai bên đọc trong danh sách "Hai bên".

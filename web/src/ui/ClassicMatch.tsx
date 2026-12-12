@@ -1,7 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
 import type { ReactNode } from 'react';
 import type { MoveKind } from '../analysis/judge';
-import MoveList from '../MoveList';
+import MoveList from '../game/MoveList';
 import BoardSidebar, { type BoardSidebarTab } from './BoardSidebar';
 import './classic-match.css';
 

@@ -1,7 +1,7 @@
-import { useLocale } from './i18n/LocaleProvider';
+import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useRef } from 'react';
-import { KINDS, type MoveKind } from './analysis/judge';
-import MoveIcon from './analysis/MoveIcon';
+import { KINDS, type MoveKind } from '../analysis/judge';
+import MoveIcon from '../analysis/MoveIcon';
 
 export default function MoveList({ moves, kinds }: {
   moves: readonly string[];

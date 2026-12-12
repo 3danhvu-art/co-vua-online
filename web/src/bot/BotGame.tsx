@@ -24,7 +24,7 @@ import { buildCoachReport } from '../coach/report';
 import { sanitizeAndValidateFen } from '../editor/validateFen';
 import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
-import GameBoard from '../GameBoard';
+import GameBoard from '../game/GameBoard';
 import { guestBotStore } from '../game/guestStorage';
 import ClassicMatch from '../ui/ClassicMatch';
 import GuestResultDialog from '../ui/GuestResultDialog';

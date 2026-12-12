@@ -1,6 +1,6 @@
 // Tiny pixel-art toolkit: RGBA canvas, PNG encoder, and a part-based sprite
 // builder with automatic outline + 5-tone lathe shading (light from top-left).
-// No dependencies. Used by gen-samples.mjs (and later by the full-set generator).
+// No dependencies. Shared pixel helpers for the generators in this folder.
 import zlib from 'node:zlib';
 
 export const hex = (s) => {

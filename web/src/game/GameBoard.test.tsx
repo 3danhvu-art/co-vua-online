@@ -50,8 +50,8 @@ it('cho hủy phong cấp và chọn quân theo màu đang đi khi bàn cờ nh�
 });
 
 it('vẽ quân theo skin đang dùng', async () => {
-  const { SkinProvider, useSkin } = await import('./ui/SkinProvider');
-  const { SKINS } = await import('./ui/skin');
+  const { SkinProvider, useSkin } = await import('../ui/SkinProvider');
+  const { SKINS } = await import('../ui/skin');
   const reg = { ...SKINS, night: { id: 'night', baseTheme: 'dark' as const, pieces: true } };
   let setSkin: (id: string) => void = () => {};
   function Grab() { setSkin = useSkin().setSkin; return null; }
@@ -75,7 +75,7 @@ it('ô bàn react-chessboard lấy màu từ token', () => {
 });
 
 it('tokenColor đọc biến CSS, rỗng thì dùng màu dự phòng', async () => {
-  const { tokenColor } = await import('./ui/token');
+  const { tokenColor } = await import('../ui/token');
   expect(tokenColor('--hint-arrow', '#4c9f50')).toBe('#4c9f50');
   document.documentElement.style.setProperty('--hint-arrow', '#123456');
   expect(tokenColor('--hint-arrow', '#4c9f50')).toBe('#123456');

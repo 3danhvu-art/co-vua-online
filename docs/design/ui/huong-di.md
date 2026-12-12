@@ -124,7 +124,7 @@ Các màn đang chạy thật (chung máy, chơi với máy, online, lịch sử
 | `web/src/ui/board.tsx` / `.css` | Bàn cờ pixel, trạng thái, kéo-thả, hiệu ứng |
 | `web/src/ui/match.tsx` / `.css` | Màn đấu |
 | `web/src/ui/weird-play.tsx` / `.css` | Weird chung máy: `WeirdSetup`, `LoadoutPicker`, `WeirdTable`, `PromotionDialog`, `weirdBoardView` |
-| `docs/design/ui/patches/weird-local.patch` | Bản vá cho `web/src/weird/` (Dev áp) |
+| (đã xoá) `docs/design/ui/patches/weird-local.patch` | Bản vá cho `web/src/weird/`, đã áp vào code, gỡ khỏi repo 2026-12-12 |
 | `web/src/ui/pages.tsx` / `.css` | Trang chủ, Đăng nhập, Menu, Cài đặt |
 | `web/src/ui/components.tsx` | Icon pixel, avatar pixel, top bar, nút theme, `PixelDialog` |
 | `web/src/ui/game-data.tsx` | Tên hiển thị của ability, lá, thời tiết, skill |

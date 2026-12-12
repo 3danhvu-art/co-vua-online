@@ -10,7 +10,7 @@ import CoursePage from '../courses/CoursePage';
 import EndgameDrill from '../courses/EndgameDrill';
 import { LESSONS } from '../courses/data';
 import { ENDGAME_DRILLS } from '../courses/endgameDrills';
-import GameBoard from '../GameBoard';
+import GameBoard from '../game/GameBoard';
 import PuzzleGame from './PuzzleGame';
 import { PUZZLES } from './data';
 

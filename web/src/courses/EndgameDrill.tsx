@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getStatus, playMove, replay } from 'shared';
 import { type Engine, LEVELS, loadStockfish } from '../bot/engine';
 import { useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
-import GameBoard from '../GameBoard';
+import GameBoard from '../game/GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
 import type { EndgameDrillItem } from './endgameDrills';

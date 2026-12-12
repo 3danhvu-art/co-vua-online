@@ -5,7 +5,7 @@ import {
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
-import PromotionPicker from '../PromotionPicker';
+import PromotionPicker from '../game/PromotionPicker';
 import PixelBoard, { type Effect, type MoveFx } from '../ui/board';
 import type { Outcome } from '../ui/board-fx';
 import { PixelDialog } from '../ui/components';

@@ -2,8 +2,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
-import type { Engine } from './bot/engine';
-import { clearAnalysisCache } from './analysis/useAnalysis';
+import type { Engine } from '../bot/engine';
+import { clearAnalysisCache } from '../analysis/useAnalysis';
 import LocalGame from './LocalGame';
 
 let board: ChessboardOptions;

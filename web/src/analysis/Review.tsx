@@ -2,7 +2,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { replay } from 'shared';
 import { useMoveSfx } from '../audio/chessSfx';
-import GameBoard from '../GameBoard';
+import GameBoard from '../game/GameBoard';
 import type { Engine } from '../bot/engine';
 import GameIcon from '../ui/GameIcon';
 import BoardSidebar from '../ui/BoardSidebar';

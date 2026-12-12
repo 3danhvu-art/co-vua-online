@@ -7,7 +7,7 @@ import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from '.
 import { playLine } from '../analysis/material';
 import { classifyChessMoveSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
-import GameBoard from '../GameBoard';
+import GameBoard from '../game/GameBoard';
 import { createDebouncedSync, type LearningProgressSnapshot, type SyncClient } from '../lib/progressSync';
 import { supabase } from '../lib/supabase';
 import {
