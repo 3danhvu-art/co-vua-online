@@ -157,3 +157,14 @@ Critique of round 2 (logo-design skill, critique pass): rook = generic, no "weir
 - `r3-hops/`: the W of the name as five landing squares joined by four knight hops (the pixel version of vector concept A).
 
 Owner decision (2026-12-12): the **wizard rook** (`logo/r3-wizard/`) is kept on file as a candidate; the current logo stays unchanged for now. Nothing here is wired into `web/`.
+
+## Royal Crimson: base art set (2026-12-12, rare)
+
+Owner brief: royal court, crimson velvet + gold. `node docs/design/art/tools/gen-royal.mjs`, check with `verify-skin.mjs royal-crimson` (OK, 17 files).
+
+- Pieces: default silhouettes with gold trim and crimson gems; white = ivory, black = onyx (so black reads on the crimson squares). White/black differ by 29+ L* per pair.
+- Squares: cream marble (light), crimson velvet with a woven pile (dark), 52 L* apart.
+- Frame: dark mahogany rail, gold bead chain, four corner rosettes, four mid-side gems. Desktop only, as the other frames.
+- Manifest: `rarity: rare`, `baseTheme: dark`, `fx: []`. **Rare tier still needs its VFX (idle, move, capture); not drawn yet.**
+- Colour note: board VFX must avoid check/danger red; use gold and wine.
+- Same open points as sakura: Claude (code) registers the skin in `SKINS` and confirms tile-image support.

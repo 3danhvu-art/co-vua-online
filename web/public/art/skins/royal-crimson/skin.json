@@ -1,0 +1,17 @@
+{
+  "id": "royal-crimson",
+  "rarity": "rare",
+  "baseTheme": "dark",
+  "pieces": true,
+  "tiles": true,
+  "board": {
+    "--sq-light": "#e5d7c7",
+    "--sq-dark": "#922947",
+    "--sq-sel": "#e0b040",
+    "--last-light": "#f4dc8a",
+    "--last-dark": "#c8902a",
+    "--board-frame": "url('/art/skins/royal-crimson/frame.png')"
+  },
+  "fx": [],
+  "preview": "preview.png"
+}
