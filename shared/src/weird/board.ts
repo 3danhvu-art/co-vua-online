@@ -44,6 +44,8 @@ export type Piece = {
   weak: number;
   /** Quân Trợ Quân chưa hiện (đang chờ `wait` lượt): đối thủ thấy là Tốt, không chiếu. */
   masked?: true;
+  /** Quân giả dạng đã bị Lộ Diện: đối thủ thấy loại thật và số chờ (vẫn đứng chờ). */
+  known?: true;
 };
 
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };

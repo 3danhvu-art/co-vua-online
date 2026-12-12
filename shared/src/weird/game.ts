@@ -10,8 +10,10 @@ import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
 import { cardBlock, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
 import { applySwap, bonusDraw, gainEnergy, initCards, refillFromQueue } from './cards/state';
 import type { CardBlock, CardCode, CardInput, Cards, Deck, GhostInput, SwapInput } from './cards/types';
-import { resolveMove } from './cards/hidden';
+import { decoyAt, dropDecoy, resolveMove } from './cards/hidden';
+import { endGhost, ghostMoves } from './cards/effects/ghost';
 import { ABILITY_KINDS, type Applied, applyBump, applyMove, applyPass, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import type { Resolved } from './cards/hidden';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -44,7 +46,7 @@ function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather, cards } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
@@ -229,6 +231,45 @@ function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
   return bonusDraw({ ...state, cards: { ...state.cards, turnCard: false, fog: left } });
 }
 
+/** Còn nước thật khác bỏ lượt (hoặc chỉ còn bỏ lượt) mà góc nhìn của bên đang đi không có. */
+function viewStuck(state: WeirdState): boolean {
+  if (cardsCanAct(state)) return false;
+  const real = generate(state);
+  const seen = generate(weirdView(state, state.turn));
+  const moving = (moves: WeirdMove[]) => moves.some((m) => m.kind !== 'pass');
+  return moving(real) ? !moving(seen) : real.length > 0 && seen.length === 0;
+}
+
+/**
+ * Đầu lượt (sau turnChanged): bỏ bóng giả của quân đã mất; rồi hiệu ứng ẩn lớn kết thúc ngay khi
+ * Vua của chủ Lượt Ma bị chiếu lúc tới lượt chủ (spec 3.2), hoặc góc nhìn của bên đang đi hết nước mà luật thật còn (spec 4):
+ * Lượt Ma → ghostEnd (bóng giả trượt về), Sương Mù → tan.
+ */
+function hiddenCheck<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; events: WeirdEvent[] } {
+  const cards = state.cards;
+  if (!cards || (!cards.ghost && !cards.fog) || state.weather?.lost) return { state, events: [] };
+  let next = state;
+  if (cards.ghost) {
+    const alive = new Set(state.board.flatMap((p) => (p ? [p.id] : [])));
+    const at = Object.fromEntries(Object.entries(cards.ghost.at).filter(([id]) => alive.has(id)));
+    next = { ...state, cards: { ...cards, ghost: { ...cards.ghost, at } } };
+  }
+  const full: WeirdState = { ...next, seen: [] };
+  const ghost = next.cards!.ghost;
+  const ownerChecked = ghost?.color === next.turn && inCheck(next.board, next.turn, envOf(next));
+  if (!ownerChecked && !viewStuck(full)) return { state: next, events: [] };
+  if (ghost) {
+    const ended = endGhost(next);
+    return { state: ended.state, events: [ended.event] };
+  }
+  return { state: { ...next, cards: { ...next.cards!, fog: null } }, events: [] };
+}
+
+/** Lượt mới bắt đầu: turnChanged rồi xét kết thúc sớm hiệu ứng ẩn. */
+function turnStarted<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; events: WeirdEvent[] } {
+  return hiddenCheck(turnChanged(state));
+}
+
 /** Áp dụng một hành động đã lấy từ danh sách nước hợp lệ. */
 export function advanceWeird(state: WeirdState, move: WeirdMove, projectWeather = false) {
   return finishTurn(state, energize(applyMove(state, move), state.turn), projectWeather);
@@ -240,8 +281,9 @@ function finishTurn(state: WeirdState, applied: Applied, projectWeather: boolean
   const ticked = applied.state.extra === null && applied.state.weather
     ? advanceWeather(applied.state, projectWeather)
     : { state: applied.state, events: [] };
-  const events = [...applied.events, ...ticked.events];
-  const next = withSeen(ticked.state.extra === null ? turnChanged(ticked.state) : ticked.state, state.seen);
+  const started = ticked.state.extra === null ? turnStarted(ticked.state) : { state: ticked.state, events: [] };
+  const events = [...applied.events, ...ticked.events, ...started.events];
+  const next = withSeen(started.state, state.seen);
   const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 && !cardsCanAct(next)
     ? crown(next)
     : null;
@@ -251,7 +293,12 @@ function finishTurn(state: WeirdState, applied: Applied, projectWeather: boolean
   const after = crowned.state.weather
     ? advanceWeather(crowned.state, projectWeather)
     : { state: crowned.state, events: [] };
-  return { state: withSeen(turnChanged(after.state), next.seen), events: [...events, ...crowned.events, ...after.events], crowned: true };
+  const restarted = turnStarted(after.state);
+  return {
+    state: withSeen(restarted.state, next.seen),
+    events: [...events, ...crowned.events, ...after.events, ...restarted.events],
+    crowned: true,
+  };
 }
 
 /** Ký hiệu nước va chạm quân ẩn: quân dời tới ô dừng (hoặc đứng yên) + dấu chiếu. */
@@ -269,19 +316,51 @@ function bumpNotation(before: WeirdState, from: number, stopAt: number, after: W
  */
 export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbidden' | null {
   if (weirdStatus(state).over) return null;
+  // Trong Lượt Ma của mình quân thật không đi.
+  if (state.cards?.ghost?.color === state.turn) return null;
   // R3: không via thì lấy biến thể đầu tiên, chọn trong góc nhìn để luật ẩn không đổi biến thể.
   const wanted = (m: WeirdMove) =>
     matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via);
   const chosen = viewMoves(state).find(wanted) ?? legalMoves(state).find(wanted);
   if (!chosen) return null;
-  const resolved = resolveMove(state, chosen, legalMoves(state));
+  const decoy = decoyAt(state, chosen.to);
+  const resolved = decoy ? onDecoy(state, chosen) : resolveMove(state, chosen, legalMoves(state));
   if (resolved.kind === 'forbidden') return 'forbidden';
   if (resolved.kind === 'bump') {
     const next = finishTurn(state, applyBump(state, chosen.from, resolved.stopAt, resolved.revealed), false);
     return { state: next.state, events: next.events, notation: bumpNotation(state, chosen.from, resolved.stopAt, next.state) };
   }
-  const next = advanceWeird(state, resolved.move);
+  if (!decoy) {
+    const next = advanceWeird(state, resolved.move);
+    return { state: next.state, events: next.events, notation: notation(state, resolved.move, next.events, next.state, next.crowned) };
+  }
+  // Ăn hụt bóng giả: quân đứng vào ô như nước thường, bóng tan (quân thật hiện lại ở ô thật).
+  const applied = energize(applyMove(state, resolved.move), state.turn);
+  const hit: Applied = {
+    ...applied,
+    state: dropDecoy(applied.state, decoy),
+    events: [...applied.events, { type: 'ghostHit', piece: decoy, square: nameOf(chosen.to) }],
+  };
+  const next = finishTurn(state, hit, false);
   return { state: next.state, events: next.events, notation: notation(state, resolved.move, next.events, next.state, next.crowned) };
+}
+
+/**
+ * Nước (trong góc nhìn) vào ô có bóng giả: thật ra ô đó trống (hoặc là vị trí thật của quân ẩn khác).
+ * Theo luật thật cùng kiểu nước, nếu không có thì nước thường tới ô đó (Tốt ăn chéo vào ô trống: đi chéo như nước thường,
+ * miễn Vua an toàn); trên đường có quân ẩn thì va chạm như thường.
+ */
+function onDecoy(state: WeirdState, chosen: WeirdMove): Resolved {
+  const legal = legalMoves(state);
+  const resolved = resolveMove(state, chosen, legal);
+  if (resolved.kind !== 'forbidden') return resolved;
+  const plain = legal.find((m) => m.from === chosen.from && m.to === chosen.to && m.kind === 'normal' && m.promotion === chosen.promotion);
+  if (plain) return { kind: 'real', move: plain };
+  const piece = state.board[chosen.from]!;
+  const diagonal = piece.type === 'p' && fileOf(chosen.from) !== fileOf(chosen.to) && !state.board[chosen.to];
+  if (!diagonal || chosen.kind !== 'normal') return resolved;
+  const move: WeirdMove = { from: chosen.from, to: chosen.to, kind: 'normal', ...(chosen.promotion ? { promotion: chosen.promotion } : {}) };
+  return inCheck(applyMove(state, move, false).state.board, state.turn, envOf(state)) ? resolved : { kind: 'real', move };
 }
 
 /** Lý do lá không đánh được lúc này (null = đánh được); ván đã hết hoặc không có bài → 'notYourTurn'. */
@@ -315,7 +394,8 @@ function playCard(state: WeirdState, input: CardInput): Played | null {
   const result = effect.apply(before, { ...input, targets });
   const events: WeirdEvent[] = [{ type: 'card', card: input.card, color, targets }, ...result.events];
   const notation = `[${input.card}${targets.length ? ` ${targets.join(' ')}` : ''}]`;
-  if (!effect.costsMove) return { state: sameTurn(state, result.state), events, notation };
+  // Lá không tính nước, hoặc tính nước mà lượt kết thúc sau (Lượt Ma): chưa đổi lượt.
+  if (!effect.costsMove || effect.keepsTurn) return { state: sameTurn(state, result.state), events, notation };
 
   // Lá "tính nước" kết thúc lượt như bỏ lượt: bộ đếm của bên đi, đổi lượt, rồi như sau một nước.
   // Bỏ sự kiện pass (không phải bỏ lượt thật), giữ sự kiện của bộ đếm (quân Trợ Quân hiện).
@@ -338,8 +418,43 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
     return { state: sameTurn(state, { ...state, cards }), events: [{ type: 'swap', color: state.turn }], notation: '[swap]' };
   }
   if (isCardAction(action)) return playCard(state, action);
-  // Nước giả Lượt Ma: Task 8.
+  if (isGhostAction(action)) return playGhost(state, action);
   return null;
+}
+
+/**
+ * Nước giả kết thúc một lượt Lượt Ma của bên đang đi (null = không đi nước giả):
+ * ghi ô giả của quân, rồi kết thúc lượt như lượt bỏ (bộ đếm, thời tiết); hết lượt thứ GHOST_TURNS thì ghostEnd.
+ */
+function playGhost(state: WeirdState, input: GhostInput): Played | null {
+  const cards = state.cards!;
+  const ghost = cards.ghost;
+  if (!ghost || ghost.color !== state.turn) return null;
+  let at = ghost.at;
+  if (input.ghost) {
+    const { from, to } = input.ghost;
+    if (!ghostMoves(state).some((m) => m.from === from && m.to === to)) return null;
+    // Quân ở from trong góc nhìn đối thủ (vị trí giả nếu đã đi giả).
+    const id = weirdView(state, other(ghost.color)).board[parseSquare(from)!]!.id;
+    const target = parseSquare(to)!;
+    const { [id]: _old, ...rest } = at;
+    // Đi giả về đúng ô thật thì không còn là bóng giả.
+    at = state.board[target]?.id === id ? rest : { ...rest, [id]: target };
+  }
+  const turns = ghost.turns - 1;
+  let marked: WeirdState = { ...state, cards: { ...cards, ghost: { ...ghost, turns, at } } };
+  const events: WeirdEvent[] = [];
+  if (turns === 0) {
+    const ended = endGhost(marked);
+    marked = ended.state;
+    events.push(ended.event);
+  }
+  // Như lá tính nước: bộ đếm của bên đi, đổi lượt; bỏ sự kiện pass (không phải bỏ lượt thật).
+  const passed = applyPass(marked);
+  const upkept = passed.events.filter((e) => e.type !== 'pass');
+  const next = finishTurn(state, { state: passed.state, events: [...events, ...upkept], removed: [] }, false);
+  const notation = input.ghost ? `[ghost ${input.ghost.from}-${input.ghost.to}]` : '[ghost]';
+  return { state: next.state, events: next.events, notation };
 }
 
 /** Dựng lại ván từ bộ trang bị và danh sách hành động; ném lỗi nếu có hành động sai. */

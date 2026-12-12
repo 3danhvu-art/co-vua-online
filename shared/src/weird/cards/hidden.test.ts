@@ -154,3 +154,18 @@ describe('chồng hiệu ứng ẩn', () => {
     expect(cardBlocked(ghosted, 'fog')).toBe('hiddenActive');
   });
 });
+
+describe('hiệu ứng ẩn làm góc nhìn hết nước', () => {
+  it('góc nhìn của Đen hết nước (Tượng a3 trông bị ghim) mà luật thật còn nước: sương tan ngay', () => {
+    // Tốt Trắng a2 (trong sương) chặn Xe a8 nên Tượng a3 thật không bị ghim; Đen không có lá.
+    const s = withHand(fogged(setup('RR6/8/4B2K/8/8/b1N5/P7/k7 w - - 0 1'), 'w', 6), 'b', []);
+    const r = ok(s, { from: 'h6', to: 'h5' });
+    expect(r.state.turn).toBe('b');
+    expect(r.state.cards!.fog).toBeNull();
+    expect(at(weirdView(r.state, 'b'), 'a2')).toMatchObject({ type: 'p', color: 'w' });
+    expect(ok(r.state, { from: 'a3', to: 'b4' }).state.turn).toBe('w');
+    // Còn nước trong góc nhìn thì sương vẫn chạy.
+    const free = withHand(fogged(setup('1R6/8/4B2K/8/8/b1N5/P7/k7 w - - 0 1'), 'w', 6), 'b', []);
+    expect(ok(free, { from: 'h6', to: 'h5' }).state.cards!.fog).toEqual({ color: 'w', left: 5 });
+  });
+});

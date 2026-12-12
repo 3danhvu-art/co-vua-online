@@ -1,6 +1,6 @@
 import type { Color } from '../rules';
 import { other, type Piece, rankOf, type WeirdState } from './board';
-import { hiddenFrom } from './cards/hidden';
+import { ghostPieces, hiddenFrom } from './cards/hidden';
 import type { CardCode, Cards, CardSide } from './cards/types';
 
 /**
@@ -16,26 +16,34 @@ const PLACEHOLDER: CardCode = 'supply';
 const masked = (cards: readonly CardCode[]) => cards.map(() => PLACEHOLDER);
 const unseenSide = (side: CardSide): CardSide => ({ ...side, hand: masked(side.hand), queue: masked(side.queue), deck: masked(side.deck) });
 
-/** Phần bài side được biết: danh sách 20 lá gốc và sương là công khai; RNG bài ẩn. */
+/**
+ * Phần bài side được biết: danh sách 20 lá gốc, sương, Lượt Ma (bên, số lượt) là công khai;
+ * RNG bài ẩn; quân nào đang là bóng giả của đối thủ thì không biết (at rỗng).
+ */
 function cardsView(cards: Cards, side: Color): Cards {
   const enemy = other(side);
-  return { ...cards, [enemy]: unseenSide(cards[enemy]), rng: 0 };
+  const ghost = cards.ghost && cards.ghost.color === enemy ? { ...cards.ghost, at: {} } : cards.ghost;
+  return { ...cards, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost };
 }
 
 /**
- * Góc nhìn của side: ability chưa lộ của đối thủ coi như không có; quân Trợ Quân giả dạng của đối thủ là Tốt;
- * quân ẩn với side (hiddenFrom: trong sương…) bỏ khỏi bàn; bài của đối thủ chỉ còn số lượng.
+ * Góc nhìn của side: ability chưa lộ của đối thủ coi như không có; quân Trợ Quân giả dạng của đối thủ là Tốt
+ * (trừ khi đã bị Lộ Diện); quân ẩn với side (hiddenFrom: trong sương, vị trí thật của quân Lượt Ma) bỏ khỏi bàn;
+ * quân Lượt Ma đã đi giả hiện ở ô giả như quân thật; bài của đối thủ chỉ còn số lượng.
  * Ô thời tiết luôn hiện. Các bộ đếm khác giữ nguyên.
  */
 export function weirdView(state: WeirdState, side: Color): WeirdState {
   const enemy = other(side);
   const hidden = hiddenFrom(state, side);
+  const seenAs = (piece: Piece, square: number): Piece => {
+    const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+    return seen.masked && !seen.known ? disguised(seen, square) : seen;
+  };
   const board = state.board.map((piece, square) => {
     if (piece?.color !== enemy) return piece;
-    if (hidden.has(square)) return null;
-    const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
-    return seen.masked ? disguised(seen, square) : seen;
+    return hidden.has(square) ? null : seenAs(piece, square);
   });
+  for (const { piece, fake } of ghostPieces(state, side)) board[fake] = seenAs(piece, fake);
   // Tốt vừa đi 2 ô đang bị ẩn: không lộ ô qua đường.
   const ep = state.ep !== null && hidden.has(state.ep + (enemy === 'w' ? 8 : -8)) ? null : state.ep;
   return {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nameOf, parseSquare, type WeirdState } from '../../board';
-import { legalMoves, playAction, type Played, viewMoves, type WeirdAction, weirdInCheck } from '../../game';
+import { legalMoves, playAction, type Played, viewMoves, type WeirdAction, weirdInCheck, withSeen } from '../../game';
 import { at, setup, withWeather } from '../../test-utils';
 import { weirdView } from '../../view';
 import { cardTargets } from '../play';
@@ -124,5 +124,27 @@ describe('Trợ Quân', () => {
     expect(revealed.events).toContainEqual({ type: 'reveal', piece: 'Rw1', square: 'c2', as: 'p' });
     const after = ok(revealed.state, { from: 'b8', to: 'a8' }).state;
     expect(legalMoves(after)).toContainEqual({ from: sq('c2'), to: sq('c4'), kind: 'double' });
+  });
+
+  it('Lộ Diện trúng quân giả dạng: cả hai bên thấy loại thật và số chờ; vẫn chờ', () => {
+    const s = withHand(setup(FEN), 'w', ['reinforce']);
+    const placed = ok(s, { card: 'reinforce', hand: 0, targets: ['d3'], piece: 'q' }).state;
+    const r = ok(withHand(placed, 'b', ['expose']), { card: 'expose', hand: 0, targets: ['e1', 'd3'] });
+    expect(at(r.state, 'd3')).toMatchObject({ type: 'q', masked: true, known: true, wait: 5 });
+    expect(at(weirdView(r.state, 'b'), 'd3')).toMatchObject({ type: 'q', wait: 5, masked: true });
+    // known nằm trong khoá thế cờ.
+    const { seen: _seen, ...rest } = r.state;
+    const unknown = withSeen({ ...rest, board: rest.board.map((p) => (p?.known ? { ...p, known: undefined } : p)) });
+    expect(unknown.seen.at(-1)).not.toBe(r.state.seen.at(-1));
+    // Vẫn đứng yên: không đi, không chiếu.
+    expect(legalMoves({ ...r.state, turn: 'w' }).some((m) => nameOf(m.from) === 'd3')).toBe(false);
+  });
+
+  it('Choáng trúng quân giả dạng: choáng thật', () => {
+    const s = withHand(setup(FEN), 'w', ['reinforce']);
+    const placed = ok(s, { card: 'reinforce', hand: 0, targets: ['d3'], piece: 'q' }).state;
+    const r = ok(withHand(placed, 'b', ['stun']), { card: 'stun', hand: 0, targets: ['d3'] });
+    expect(r.events).toContainEqual({ type: 'stunned', piece: 'Rw1', turns: 1 });
+    expect(at(r.state, 'd3')).toMatchObject({ id: 'Rw1', stun: 1 });
   });
 });

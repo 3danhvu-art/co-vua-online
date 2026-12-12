@@ -37,6 +37,8 @@ export const reinforce: CardEffect = {
   apply(state, input) {
     const color = state.turn;
     const square = parseSquare(input.targets![0])!;
+    // Ô trông trống nhưng có quân ẩn (vị trí thật của quân Lượt Ma): không đặt được, lá vẫn tính (spec 3.5).
+    if (state.board[square]) return { state, events: [] };
     // Lọc mục tiêu (cardTargets) gọi không có loại: quân chờ không chiếu nên loại không đổi kết quả.
     const type = input.piece ?? 'q';
     // Định danh theo số thứ tự lá đã đánh của bên đó (tăng dần): duy nhất trong ván, không trùng ô xuất phát.

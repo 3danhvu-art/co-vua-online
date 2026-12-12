@@ -1,5 +1,5 @@
 import type { Color } from '../../rules';
-import { fileOf, type WeirdState } from '../board';
+import { fileOf, type Piece, type WeirdState } from '../board';
 import { attacks, inCheck, legalMoves, type WeirdMove } from '../moves';
 import { between, envOf } from '../weather/env';
 
@@ -20,9 +20,31 @@ function fogHidden(state: WeirdState, viewer: Color): number[] {
   );
 }
 
-/** Ô có quân thật mà viewer không thấy. Thêm nguồn ẩn mới (Lượt Ma: vị trí thật) bằng một dòng ở đây. */
+/** Quân của chủ Lượt Ma đã đi giả và còn trên bàn: ô thật, ô giả. viewer là chủ thì không có gì. */
+export function ghostPieces(state: Pick<WeirdState, 'board' | 'cards'>, viewer: Color): { piece: Piece; real: number; fake: number }[] {
+  const ghost = state.cards?.ghost;
+  if (!ghost || ghost.color === viewer) return [];
+  return state.board.flatMap((piece, real) => {
+    const fake = piece?.color === ghost.color ? ghost.at[piece.id] : undefined;
+    return piece && fake !== undefined ? [{ piece, real, fake }] : [];
+  });
+}
+
+/** Ô có quân thật mà viewer không thấy: quân trong sương, vị trí thật của quân Lượt Ma đã đi giả. */
 export function hiddenFrom(state: WeirdState, viewer: Color): ReadonlySet<number> {
-  return new Set([...fogHidden(state, viewer)]);
+  return new Set([...fogHidden(state, viewer), ...ghostPieces(state, viewer).map((g) => g.real)]);
+}
+
+/** Định danh quân có bóng giả ở square mà bên đang đi thấy (Lượt Ma của bên kia); null nếu không có. */
+export function decoyAt(state: WeirdState, square: number): string | null {
+  return ghostPieces(state, state.turn).find((g) => g.fake === square)?.piece.id ?? null;
+}
+
+/** Bóng giả của quân id tan (bị đụng): quân thật hiện lại ở ô thật cho đối thủ. */
+export function dropDecoy<S extends Pick<WeirdState, 'cards'>>(state: S, id: string): S {
+  const ghost = state.cards!.ghost!;
+  const { [id]: _gone, ...at } = ghost.at;
+  return { ...state, cards: { ...state.cards!, ghost: { ...ghost, at } } };
 }
 
 export type Resolved =

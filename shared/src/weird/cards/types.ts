@@ -33,7 +33,10 @@ export type CardSide = {
   energy: number;
 };
 
-/** Lượt Ma (chi tiết ở task sau): bên dùng, số lượt còn lại, vị trí thật của quân. */
+/**
+ * Lượt Ma: bên dùng; số lượt mất còn lại, kể cả lượt đang chơi (3 khi vừa đánh);
+ * at: định danh quân đã đi giả → ô giả (đối thủ thấy quân ở đó, ô thật trông trống).
+ */
 export type Ghost = { color: Color; turns: number; at: Readonly<Record<string, number>> };
 
 export type Cards = {

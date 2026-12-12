@@ -14,12 +14,15 @@ import { expose } from './effects/expose';
 import { weaken } from './effects/weaken';
 import { supply } from './effects/supply';
 import { reinforce } from './effects/reinforce';
-import { fog, hiddenActive } from './effects/fog';
+import { fog } from './effects/fog';
+import { ghost } from './effects/ghost';
 import type { CardBlock, CardCode, CardInput } from './types';
 
 /** Mô-đun của một lá. state luôn là trạng thái thật, trừ targets: nhận góc nhìn của người đánh. */
 export type CardEffect = {
   costsMove: boolean;
+  /** Lá tính nước nhưng chưa kết thúc lượt khi đánh (Lượt Ma: lượt kết thúc bằng nước giả). */
+  keepsTurn?: true;
   /** Lý do riêng của lá (ví dụ bộ hết lá), xét sau các điều kiện chung. */
   blocked?: (state: WeirdState, color: Color) => CardBlock | null;
   /** Mọi bộ mục tiêu theo góc nhìn `state` của color, chưa lọc luật chiếu. */
@@ -29,15 +32,6 @@ export type CardEffect = {
   /** Hiệu ứng của lá (lá đã rời tay); không đổi lượt. */
   apply(state: WeirdState, input: CardInput): { state: WeirdState; events: WeirdEvent[] };
 };
-
-/** Lá chưa làm (Task 4–8): không có mục tiêu nên không đánh được, apply ném lỗi. */
-const todo = (code: CardCode): CardEffect => ({
-  costsMove: CARD_INFO[code].costsMove,
-  targets: () => [],
-  apply() {
-    throw new Error('chưa làm');
-  },
-});
 
 export const EFFECTS: Record<CardCode, CardEffect> = {
   cool,
@@ -50,8 +44,7 @@ export const EFFECTS: Record<CardCode, CardEffect> = {
   expose,
   supply,
   reinforce,
-  // Lượt Ma (Task 8): tạm chỉ có luật chồng hiệu ứng ẩn.
-  ghost: { ...todo('ghost'), blocked: (state, color) => hiddenActive(state, color, false) },
+  ghost,
   fog,
 };
 
@@ -84,6 +77,8 @@ export function cardBlock(state: WeirdState, card: CardCode): CardBlock | null {
   if (cards.turnCard) return 'turnCardUsed';
   if (cards[state.turn].played >= MAX_PLAYED) return 'maxPlayed';
   if (state.extra !== null) return 'extraMove';
+  // Trong Lượt Ma của mình chỉ đánh được lá không tính nước (spec 3.6).
+  if (cards.ghost?.color === state.turn && CARD_INFO[card].costsMove) return 'hiddenActive';
   const own = EFFECTS[card].blocked?.(state, state.turn);
   if (own) return own;
   return cardTargets(state, card).length === 0 ? 'noTarget' : null;

@@ -61,7 +61,9 @@ export type WeirdEvent =
   | { type: 'swap'; color: Color }
   | { type: 'expose'; piece: string; square: string; abilities: readonly AbilityCode[] }
   | { type: 'reveal'; piece: string; square: string; as: PieceType } // quân Trợ Quân hết chờ, hiện loại thật
-  | { type: 'bump'; piece: string; at: string; by: string }; // va chạm quân ẩn: quân dừng ở `at`, `by` là ô quân ẩn (lộ cho người đi)
+  | { type: 'bump'; piece: string; at: string; by: string } // va chạm quân ẩn: quân dừng ở `at`, `by` là ô quân ẩn (lộ cho người đi)
+  | { type: 'ghostEnd'; color: Color; pieces: readonly { id: string; from: string; to: string }[] } // Lượt Ma hết: bóng giả trượt từ ô giả về ô thật
+  | { type: 'ghostHit'; piece: string; square: string }; // bóng giả Lượt Ma bị đụng (ăn hụt, Choáng, Lộ Diện): tan, quân thật hiện lại
 
 /** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
 const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
@@ -300,6 +302,7 @@ function upkeep(board: (Piece | null)[], color: Color, moved: number | null, eve
     const next: Piece = { ...p, boost: Math.max(0, p.boost - 1), wait: Math.max(0, p.wait - 1), fear };
     if (next.masked && next.wait === 0) {
       delete next.masked;
+      delete next.known;
       events.push({ type: 'reveal', piece: p.id, square: nameOf(i), as: p.type });
     }
     board[i] = next;

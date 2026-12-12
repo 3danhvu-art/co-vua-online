@@ -102,6 +102,8 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean): { text: 
     case 'expose':
     case 'reveal':
     case 'bump':
+    case 'ghostEnd':
+    case 'ghostHit':
       return null; // nhật ký bài (có ẩn thông tin theo bên xem) làm ở task giao diện
   }
 }
