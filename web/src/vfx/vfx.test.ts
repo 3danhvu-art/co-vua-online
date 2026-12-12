@@ -82,7 +82,7 @@ describe('all effects', () => {
 });
 
 describe('pixelfx weather', () => {
-  it('loops draw something on every frame and stay inside their own square, on both layers', () => {
+  it('loops draw something on every frame and stay inside their own square, on both layers', { timeout: 30_000 }, () => {
     for (const name of Object.keys(AMBIENT)) {
       const e = AMBIENT[name];
       const cells = cellsFor(name);

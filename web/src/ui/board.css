@@ -219,3 +219,8 @@
   pointer-events: none;
 }
 @media (max-width: 767px) { .wcb-tag { top: 0; right: 0; padding: 0 2px; font-size: 9px; border-width: 1px; } }
+
+/* Lớp VFX của Weird (web/src/weird/WeirdVfx.tsx): phủ đúng 8x8 ô. Lớp dưới nằm giữa ô và quân, lớp trên trên quân. */
+.wcb-vfx canvas { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.wcb-vfx .wcb-vfx-under { z-index: 0; }
+.wcb-vfx .wcb-vfx-over { z-index: 4; }

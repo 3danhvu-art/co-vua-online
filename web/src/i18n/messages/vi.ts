@@ -577,6 +577,8 @@ const messages = {
   "weather.nextWave": "Đợt thời tiết sau {0} nước",
   "weather.active": "{0}: còn {1} nước",
   "weather.pending": "{0}: sắp tới",
+  "weather.upcoming": "{0}: sau {1} nước, ô {2}",
+  "weather.tag.warn": "sắp dính {0} sau {1} nước",
   "weather.deaths": "Chết vì cháy: {0} · Rơi hố: {1}",
   "weather.fx.wall": "Tường Băng",
   "weather.fx.chill": "Băng Lạnh",

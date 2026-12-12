@@ -115,7 +115,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const [hintMoves, setHintMoves] = useState<readonly MoveInput[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);
   const seed = seedOf(saved);
-  const { state, played, status, log, notation, names, last, fx, shielded } = useWeirdGame({ ...saved, seed });
+  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed });
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed }), [saved.white, saved.black, seed]);
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
@@ -163,6 +163,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
             reveal={reveal}
             lastMove={(step === null ? last : saved.moves[step - 1]) ?? null}
             fx={step === null ? fx : null}
+            vfx={step === null ? vfx : null}
             result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
             onMove={play}
             onSelect={setInspect}

@@ -103,10 +103,10 @@ describe('Sụp Đổ', () => {
     const base = setup('k7/8/8/8/8/8/R7/7K b - - 0 1');
     let seed = 1;
     for (; seed < 5000; seed++) {
-      const s = withWeather(base, { kind: 'disaster', rng: seed, pending: { skill: 'collapse', at: 1 } });
+      const s = withWeather(base, { kind: 'disaster', rng: seed, pending: { skill: 'collapse', at: 1, squares: [] } });
       if (tick(s).events.some((e) => e.type === 'skill' && e.squares.includes('a2'))) break;
     }
-    const s = withWeather(base, { kind: 'disaster', rng: seed, pending: { skill: 'collapse', at: 1 } });
+    const s = withWeather(base, { kind: 'disaster', rng: seed, pending: { skill: 'collapse', at: 1, squares: [] } });
     const r = tick(s);
     expect(at(r.state as WeirdState, 'a2')).toBeNull();
     expect(r.events).toContainEqual({ type: 'fell', piece: 'a2', square: 'a2' });
@@ -152,7 +152,7 @@ describe('khống chế', () => {
   });
   it('Đá Lửa trúng quân bên vừa đi: +2, không bị giảm trong nhịp', () => {
     const base = setup('k7/8/8/8/8/8/R7/7K b - - 0 1');
-    const mk = (rng: number) => withWeather(base, { kind: 'lava', rng, pending: { skill: 'rock', at: 1 } });
+    const mk = (rng: number) => withWeather(base, { kind: 'lava', rng, pending: { skill: 'rock', at: 1, squares: [] } });
     let seed = 1;
     while (!tick(mk(seed)).events.some((e) => e.type === 'skill' && e.squares.includes('a2'))) seed++;
     expect(at(tick(mk(seed)).state as WeirdState, 'a2')).toMatchObject({ burn: 2, stun: 2 });
@@ -161,7 +161,7 @@ describe('khống chế', () => {
     const wall = { skill: 'wall' as const, squares: [sq('a2')], left: 6 };
     const base = setup('k7/8/8/8/8/8/r7/7K w - - 0 1', {}, { a2: { burn: 3 } });
     // Đá Lửa: tìm hạt giống trúng a2.
-    const mk = (rng: number) => withWeather(base, { kind: 'lava', rng, pending: { skill: 'rock', at: 1 }, tiles: [wall] });
+    const mk = (rng: number) => withWeather(base, { kind: 'lava', rng, pending: { skill: 'rock', at: 1, squares: [] }, tiles: [wall] });
     let seed = 1;
     while (!tick(mk(seed)).events.some((e) => e.type === 'skill' && e.squares.includes('a2'))) seed++;
     const rocked = tick(mk(seed));
@@ -218,5 +218,47 @@ describe('khống chế', () => {
     expect(at(r.state as WeirdState, 'b1')).toBeNull();
     expect(r.events.map((e) => e.type)).toEqual(['burned']);
     expect((r.state as WeirdState).board.filter(Boolean)).toHaveLength(2);
+  });
+});
+
+describe('advanceWeather: cảnh báo theo ô (luật 2026-12-12)', () => {
+  const base = () => setup('k7/8/8/p7/P7/8/8/7K w - - 0 1');
+
+  it('từ 8 nước trước đợt: chọn sẵn kỹ năng đầu và ô, phát động đúng các ô đó', () => {
+    const s = withWeather(base(), { kind: 'disaster', next: 9, rng: 11 });
+    const r = play(s, 'h1', 'h2');
+    const plan = r.state.weather!.plan!;
+    expect(plan.at).toBe(9);
+    expect(['quake', 'collapse']).toContain(plan.skill);
+    expect(plan.squares.length).toBeGreaterThan(0);
+    expect(new Set(plan.squares).size).toBe(plan.squares.length);
+    // Tới đúng ply đợt bắt đầu: kỹ năng phát động trên đúng các ô đã báo (không có Vua trên đó).
+    let w = r.state.weather!;
+    let state: WeirdState = { ...r.state, weather: { ...w, ply: 8 } };
+    state = { ...state, board: state.board.map((p, i) => (p?.type === 'k' || !plan.squares.includes(i) ? p : null)) };
+    const fired = tick(state);
+    expect(fired.events).toContainEqual({ type: 'skill', skill: plan.skill, squares: plan.squares.map(nameOf) });
+    w = fired.state.weather!;
+    expect(w.plan).toBeNull();
+    expect(w.pending!.skill).not.toBe(plan.skill);
+    expect(w.pending!.squares.length).toBeGreaterThan(0);
+  });
+
+  it('chưa tới 8 nước trước đợt thì chưa chọn', () => {
+    const r = play(withWeather(base(), { kind: 'ice', next: 12, rng: 3 }), 'h1', 'h2');
+    expect(r.state.weather!.plan).toBeNull();
+  });
+
+  it('ô chọn sẵn có Vua lúc phát động: bốc ô khác, vẫn đủ số ô, không trùng, không phải ô Vua', () => {
+    const s = setup('k7/8/8/8/8/8/8/7K b - - 0 1');
+    const plan = { skill: 'quake' as const, at: 1, squares: [sq('a8'), sq('d4'), sq('h1')] };
+    const r = tick(withWeather(s, { kind: 'disaster', next: 1, rng: 5, plan }));
+    const skill = r.events.find((e) => e.type === 'skill');
+    expect(skill?.type === 'skill' && skill.squares).toHaveLength(3);
+    const squares = skill?.type === 'skill' ? skill.squares : [];
+    expect(squares).toContain('d4');
+    expect(squares).not.toContain('a8');
+    expect(squares).not.toContain('h1');
+    expect(new Set(squares).size).toBe(3);
   });
 });

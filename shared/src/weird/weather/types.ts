@@ -2,13 +2,17 @@ import type { Color } from '../../rules';
 
 export type WeatherKind = 'ice' | 'lava' | 'disaster';
 export type SkillCode = 'wall' | 'chill' | 'carpet' | 'rock' | 'quake' | 'collapse';
+/** Kỹ năng sắp phát động: ô đã chọn sẵn (ô có Vua lúc phát động được bốc lại). */
+export type Planned = { skill: SkillCode; at: number; squares: readonly number[] };
 export type Tile = { skill: SkillCode; squares: readonly number[]; left: number }; // left = số nước còn lại
 export type Weather = {
   kind: WeatherKind;
   rng: number; // trạng thái uint32 của bộ sinh số
   ply: number; // tổng số nước đã đi
   next: number | null; // ply bắt đầu đợt sau; null khi đang trong đợt
-  pending: { skill: SkillCode; at: number } | null; // kỹ năng thứ hai và ply phát động
+  /** Kỹ năng đầu của đợt sau, chọn sẵn từ 8 nước trước khi đợt bắt đầu (at = next); ô công khai để cảnh báo. */
+  plan: Planned | null;
+  pending: Planned | null; // kỹ năng thứ hai, ô chọn lúc đợt bắt đầu, phát động ở ply `at`
   tiles: readonly Tile[];
   burned: number; // quân chết vì cháy (cả hai bên)
   fallen: number; // quân rơi hố (cả hai bên)

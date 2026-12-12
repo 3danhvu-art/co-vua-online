@@ -41,7 +41,7 @@ const sq = (name: string) => parseSquare(name)!;
 const holes = (state: WeirdState, squares: string[], patch: Partial<Weather> = {}): WeirdState => ({
   ...state,
   weather: {
-    kind: 'disaster', rng: 1, ply: 0, next: 99, pending: null, burned: 0, fallen: 0, lost: null,
+    kind: 'disaster', rng: 1, ply: 0, next: 99, plan: null, pending: null, burned: 0, fallen: 0, lost: null,
     tiles: [{ skill: 'collapse', squares: squares.map(sq), left: 6 }],
     ...patch,
   },
@@ -101,14 +101,14 @@ describe('applyBotTurn', () => {
   it('dự phòng chỉ mô phỏng trên góc nhìn công khai (không hạt giống, không ability ẩn)', () => {
     // Xe a8 của Đen có Shield ẩn; thời tiết thật có hạt giống và kỹ năng chờ.
     const base = setup('r6k/8/8/8/8/8/8/R6K w - - 0 1', { a8: ['shield'] });
-    const state = holes(base, ['a4'], { rng: 987654321, pending: { skill: 'collapse', at: 1 } });
+    const state = holes(base, ['a4'], { rng: 987654321, pending: { skill: 'collapse', at: 1, squares: [] } });
     const simulate = vi.mocked(advanceWeird);
     simulate.mockClear();
     applyBotTurn(state, []);
     expect(simulate).toHaveBeenCalled();
     for (const [simulated, , project] of simulate.mock.calls) {
       expect(project).toBe(true);
-      expect(simulated.weather).toMatchObject({ rng: 0, pending: null });
+      expect(simulated.weather).toMatchObject({ rng: 0 });
       expect(simulated.board[sq('a8')]?.abilities).toEqual([]);
     }
   });
@@ -165,7 +165,7 @@ describe('useWeirdBot', () => {
     expect(level).toBe('easy');
     // Danh sách trường cho phép ghi cứng theo WeirdHintSnapshot (shared/src/weird/view.ts), không suy từ chính hàm tạo snapshot.
     expect(Object.keys(snapshot).sort()).toEqual(['board', 'castling', 'ep', 'extra', 'fullmove', 'halfmove', 'turn', 'weather']);
-    expect(Object.keys(snapshot.weather!).sort()).toEqual(['burned', 'fallen', 'kind', 'lost', 'next', 'ply', 'tiles']);
+    expect(Object.keys(snapshot.weather!).sort()).toEqual(['burned', 'fallen', 'kind', 'lost', 'next', 'pending', 'plan', 'ply', 'tiles']);
     expect(snapshot).toEqual(weirdHintSnapshot(state));
     // Ability chưa lộ của người (Đen) không có trong snapshot; của máy (Trắng) thì có.
     expect(state.board[sq('a8')]?.abilities).toEqual(['castle']);

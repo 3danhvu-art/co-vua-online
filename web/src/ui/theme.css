@@ -30,10 +30,6 @@
 :root {
   /* Board weather tiles (tạm; AI 1 làm đẹp) */
   --weather-mark: #fff;
-  --weather-wall: rgba(170, 225, 255, 0.75);
-  --weather-chill: rgba(90, 170, 255, 0.4);
-  --weather-carpet: rgba(255, 100, 20, 0.5);
-  --weather-quake: rgba(150, 100, 40, 0.55);
   --weather-hole: #000;
   --radius: 0px;
   --panel-border: 3px solid var(--edge);

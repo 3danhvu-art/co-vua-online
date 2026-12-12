@@ -579,6 +579,8 @@ export default {
   "weather.nextWave": "Next weather wave in {0} moves",
   "weather.active": "{0}: {1} moves left",
   "weather.pending": "{0}: coming",
+  "weather.upcoming": "{0}: in {1} Zügen, Felder {2}",
+  "weather.tag.warn": "{0} trifft in {1} Zügen",
   "weather.deaths": "Burned: {0} · Fell: {1}",
   "weather.fx.wall": "Ice Wall",
   "weather.fx.chill": "Chill",

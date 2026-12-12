@@ -7,7 +7,7 @@ import WeirdBoard from './WeirdBoard';
 
 afterEach(cleanup);
 
-const base: Weather = { kind: 'ice', rng: 1, ply: 10, next: 18, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
+const base: Weather = { kind: 'ice', rng: 1, ply: 10, next: 18, plan: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
 
 describe('WeatherBox', () => {
   it('báo trước khi còn ≤ 8 nước, ẩn khi còn 9', () => {
@@ -21,11 +21,11 @@ describe('WeatherBox', () => {
   it('hiện kỹ năng đang chạy và bộ đếm chết', () => {
     render(
       <WeatherBox
-        weather={{ ...base, next: null, tiles: [{ skill: 'wall', squares: [27], left: 3 }], pending: { skill: 'chill', at: 12 }, burned: 2, fallen: 1 }}
+        weather={{ ...base, next: null, tiles: [{ skill: 'wall', squares: [27], left: 3 }], pending: { skill: 'chill', at: 12, squares: [27, 36] }, burned: 2, fallen: 1 }}
       />,
     );
     expect(screen.getByText('Tường Băng: còn 3 nước')).toBeTruthy();
-    expect(screen.getByText('Băng Lạnh: sắp tới')).toBeTruthy();
+    expect(screen.getByText('Băng Lạnh: sau 2 nước, ô d4, e5')).toBeTruthy();
     expect(screen.getByText('Chết vì cháy: 2 · Rơi hố: 1')).toBeTruthy();
   });
 });

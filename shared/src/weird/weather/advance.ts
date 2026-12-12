@@ -1,7 +1,7 @@
 import { other, type WeirdState } from '../board';
 import type { WeirdEvent } from '../moves';
 import { nextInt } from './rng';
-import { fireSkill, frozen, kill, type Tick } from './skills';
+import { fireSkill, frozen, kill, planSkill, type Tick } from './skills';
 import { SKILLS_OF } from './types';
 
 type State = Omit<WeirdState, 'seen'>;
@@ -32,19 +32,29 @@ export function advanceWeather(state: State, project = false): { state: State; e
     ...tick.weather,
     tiles: tick.weather.tiles.map((t) => ({ ...t, left: t.left - 1 })).filter((t) => t.left > 0),
   };
-  // 4. Phát động.
+  // 4. Phát động (ô đã chọn sẵn; ô có Vua được bốc lại).
   const w = tick.weather;
   if (!project && w.pending && w.pending.at === w.ply) {
-    const skill = w.pending.skill;
+    const { skill, squares } = w.pending;
     tick.weather = { ...w, pending: null };
-    fireSkill(tick, skill);
+    fireSkill(tick, skill, squares);
   } else if (!project && w.next === w.ply) {
     tick.events.push({ type: 'wave', phase: 'start', kind: w.kind });
-    const [pick, rng] = nextInt(w.rng, 0, 1);
-    const [delay, rng2] = nextInt(rng, 1, 4);
-    const pair = SKILLS_OF[w.kind];
-    tick.weather = { ...w, rng: rng2, next: null, pending: { skill: pair[1 - pick], at: w.ply + delay } };
-    fireSkill(tick, pair[pick]);
+    // Thường đã chọn sẵn ở bước 5b; thế cờ dựng tay (không có plan) thì chọn ngay.
+    let plan = w.plan;
+    if (!plan) {
+      const [pick, rng] = nextInt(w.rng, 0, 1);
+      tick.weather = { ...tick.weather, rng };
+      plan = planSkill(tick, w.ply, SKILLS_OF[w.kind][pick]);
+    }
+    tick.weather = { ...tick.weather, next: null, plan: null };
+    fireSkill(tick, plan.skill, plan.squares);
+    if (!tick.weather.lost) {
+      const [delay, rng] = nextInt(tick.weather.rng, 1, 4);
+      tick.weather = { ...tick.weather, rng };
+      const second = SKILLS_OF[w.kind].find((s) => s !== plan.skill)!;
+      tick.weather = { ...tick.weather, pending: planSkill(tick, w.ply + delay, second) };
+    }
   }
   if (tick.weather.lost) return done();
   // 5. Kết thúc đợt.
@@ -53,6 +63,13 @@ export function advanceWeather(state: State, project = false): { state: State; e
     const [gap, rng] = nextInt(v.rng, 14, 21);
     tick.weather = { ...v, rng, next: v.ply + gap };
     tick.events.push({ type: 'wave', phase: 'end', kind: v.kind });
+  }
+  // 5b. Từ 8 nước trước đợt sau: chọn sẵn kỹ năng đầu và ô của nó (công khai để cảnh báo theo ô).
+  const u = tick.weather;
+  if (!project && u.next !== null && u.plan === null && u.next - u.ply <= 8) {
+    const [pick, rng] = nextInt(u.rng, 0, 1);
+    tick.weather = { ...u, rng };
+    tick.weather = { ...tick.weather, plan: planSkill(tick, u.next, SKILLS_OF[u.kind][pick]) };
   }
   // 6. Trước lượt của side.
   ice = frozen(tick.weather);

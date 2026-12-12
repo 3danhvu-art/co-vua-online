@@ -11,6 +11,8 @@ import type { Outcome } from '../ui/board-fx';
 import { PixelDialog } from '../ui/components';
 import { useSkin } from '../ui/SkinProvider';
 import { weirdBoardView } from '../ui/weird-play';
+import { type Warning, warningsOf } from './vfxPlan';
+import WeirdVfx, { type VfxShots } from './WeirdVfx';
 
 type Props = {
   state: WeirdState;
@@ -22,6 +24,8 @@ type Props = {
   revealSide?: Color;
   lastMove?: { from: string; to: string } | null;
   fx?: MoveFx | null;
+  /** VFX một lần của nước cuối (AI 2); null khi đang xem lại nước cũ. */
+  vfx?: VfxShots | null;
   /** Game result for `resultSide` (default: the side at the bottom of the board). */
   result?: Outcome;
   resultSide?: Color;
@@ -43,6 +47,7 @@ const KIND_LABEL: Partial<Record<MoveKind, MessageKey>> = {
 const KIND_NAME: Partial<Record<MoveKind, string>> = { quick: 'Quick Feet', jump: 'Jump' };
 
 const squareName = (i: number) => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
+const squareIndex = (sq: string) => (sq.charCodeAt(1) - 49) * 8 + sq.charCodeAt(0) - 97;
 
 /** Kiểu ô theo kỹ năng (Đá Lửa không để lại tile); số nhỏ hơn được ưu tiên khi một ô có nhiều tile. */
 const TILE_EFFECT: Record<SkillCode, [Effect, number] | null> = {
@@ -67,9 +72,16 @@ function effectsOf(state: WeirdState): Record<string, Effect> {
 function tagsOf(state: WeirdState, t: Translate) {
   const tags: Record<string, { text: string; label: string }> = {};
   const frozen = new Set((state.weather?.tiles ?? []).filter((tile) => tile.skill === 'wall').flatMap((tile) => tile.squares));
+  // Ô sắp dính kỹ năng (luật 2026-12-12): ghi chữ, không chỉ dựa vào khung màu của VFX; ô trống cũng có.
+  const warned = new Map<number, Warning[]>();
+  for (const w of warningsOf(state)) for (const sq of w.squares) warned.set(squareIndex(sq), [...(warned.get(squareIndex(sq)) ?? []), w]);
   state.board.forEach((p, i) => {
-    if (!p) return;
     const parts: { text: string; label: string }[] = [];
+    if (!p) {
+      for (const w of warned.get(i) ?? []) parts.push({ text: '!', label: t('weather.tag.warn', t(`weather.skill.${w.skill}` as const), w.movesLeft) });
+      if (parts.length) tags[squareName(i)] = { text: '!', label: parts.map((part) => part.label).join(', ') };
+      return;
+    }
     if (p.type === 'z') parts.push({ text: 'Z', label: p.wait > 0 ? t('weirdBoard.zombieWaiting') : 'Zombie' });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
@@ -77,6 +89,7 @@ function tagsOf(state: WeirdState, t: Translate) {
     if (p.stun > 0) parts.push({ text: '⚡', label: t('weather.tag.stun', p.stun) });
     if (p.weak > 0) parts.push({ text: '↓', label: t('weather.tag.weak', p.weak) });
     if (frozen.has(i)) parts.push({ text: '❄', label: t('weather.tag.frozen') });
+    for (const w of warned.get(i) ?? []) parts.push({ text: '!', label: t('weather.tag.warn', t(`weather.skill.${w.skill}` as const), w.movesLeft) });
     if (parts.length) {
       tags[squareName(i)] = {
         text: parts.map((part) => part.text).join(' '),
@@ -91,7 +104,7 @@ function tagsOf(state: WeirdState, t: Translate) {
  * Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board).
  * Chỉ hiện ability đã lộ; ability chưa lộ của bên đang đi chỉ hiện khi `reveal`.
  */
-export default function WeirdBoard({ state, orientation, enabled, reveal = false, revealSide, lastMove = null, fx = null, result, resultSide, onMove, onSelect }: Props) {
+export default function WeirdBoard({ state, orientation, enabled, reveal = false, revealSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
@@ -168,6 +181,7 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
         onSquare={onSquare}
         onMove={(from, to) => attempt(from, to)}
         label={t('weirdChessboard')}
+        overlay={<WeirdVfx state={state} shots={vfx} orientation={orientation} pieceSrc={pieceSrc} />}
       />
       <PixelDialog
         open={choice !== null}

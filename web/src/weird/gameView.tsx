@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
-  replayWeird, type Status, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus,
+  newWeirdGame, replayWeird, type Status, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
@@ -13,6 +13,8 @@ import { ABILITY, type PieceCode } from '../ui/game-data';
 import type { LogEntry, PieceInfo } from '../ui/match';
 import { describe, sideOf } from './events';
 import { abilityEntries } from './LoadoutEditor';
+import { shotsOf } from './vfxPlan';
+import type { VfxShots } from './WeirdVfx';
 
 /** Phần bản lưu đủ để dựng lại ván. */
 export type GameRecord = { white: Loadout; black: Loadout; seed?: number; moves: readonly MoveInput[] };
@@ -106,6 +108,13 @@ export function useWeirdGame(record: GameRecord) {
     }
     : null;
 
+  // VFX một lần của nước cuối (WeirdVfx chỉ chạy khi id tăng đúng 1).
+  const vfx: VfxShots | null = useMemo(() => {
+    if (!last || !lastPlayed) return null;
+    const before = played.at(-2)?.state ?? newWeirdGame({ w: white, b: black }, { seed });
+    return { id: moves.length, shots: shotsOf(before, lastPlayed.state, last, lastPlayed.events) };
+  }, [played]);
+
   const prevLenRef = useRef(moves.length);
   useEffect(() => {
     const steppedOne = moves.length === prevLenRef.current + 1;
@@ -130,7 +139,7 @@ export function useWeirdGame(record: GameRecord) {
     playSfx('move');
   }, [moves.length]);
 
-  return { state, played, status, log, notation, names: { w: names('w'), b: names('b') }, last, fx, shielded };
+  return { state, played, status, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
 }
 
 /** Nước bỏ lượt: nước thêm của Xe gửi ô Xe; bị thời tiết khống chế gửi ô Vua. */

@@ -24,11 +24,12 @@ Thêm một lớp bất ngờ chung cho cả hai bên: bàn cờ tự "đổi th
 ## 3. Lịch
 
 - Đầu ván bốc 1 trong 3 thời tiết: **Kỷ Băng Hà**, **Dung Nham**, **Thảm Hoạ**. Hai bên thấy ngay.
-- Đợt đầu bắt đầu sau ngẫu nhiên **14–21 nước** từ đầu ván. Từ **8 nước** trước đó hiện cảnh báo "đợt thời tiết sau N nước". Cảnh báo không lộ ô.
-- Khi đợt bắt đầu: bốc 1 trong 2 kỹ năng phát động ngay; kỹ năng còn lại phát động sau **1–4 nước** (đếm cả hai bên).
+- Đợt đầu bắt đầu sau ngẫu nhiên **14–21 nước** từ đầu ván. Từ **8 nước** trước đó hiện cảnh báo "đợt thời tiết sau N nước".
+- Đúng lúc còn **8 nước** tới đợt sau: bốc 1 trong 2 kỹ năng làm kỹ năng đầu và **chọn sẵn ô** cho nó (số ô tính lúc chọn). Khi đợt bắt đầu, kỹ năng đầu phát động trên các ô đó; kỹ năng còn lại được chọn ô ngay lúc ấy và phát động sau **1–4 nước** (đếm cả hai bên).
 - Đợt kết thúc khi kỹ năng cuối cùng hết hạn. Đợt sau bắt đầu sau ngẫu nhiên **14–21 nước** tính từ lúc kết thúc. Lặp đến hết ván.
 - Thời lượng: Tường Băng, Băng Lạnh, Thảm Lửa, Sụp Đổ giữ 6 nước; Động Đất 4 nước; Đá Lửa tức thời (coi như hết hạn ngay lúc rơi, hiệu ứng trên quân vẫn chạy tiếp).
-- Ô bị chọn chỉ hiện lúc kỹ năng phát động.
+- **Cảnh báo theo ô** (chủ dự án duyệt 2026-12-12, đổi luật cũ "cảnh báo không lộ ô"): từ 8 nước trước khi phát động, các ô sắp dính hiện khung cảnh báo riêng theo kỹ năng (VFX của AI 2) kèm ký hiệu chữ, và bảng thời tiết ghi tên kỹ năng, số nước, các ô. Kỹ năng sắp tới và ô của nó là thông tin công khai của cả hai bên.
+- Lúc phát động, ô chọn sẵn nào đang có Vua (bên nào cũng vậy) thì **bỏ ô đó, bốc ô khác** theo luật chọn ô (không phải ô Vua, không trùng ô khác trong lần này); kỹ năng vẫn phát động đủ số ô.
 
 ## 4. Luật chung
 

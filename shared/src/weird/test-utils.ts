@@ -28,7 +28,7 @@ export const names = (squares: number[]): string[] => squares.map(nameOf).sort()
 
 /** Gắn thời tiết vào thế cờ test (điền mặc định) rồi tính lại khoá thế cờ. */
 export function withWeather(state: WeirdState, patch: Partial<Weather> & { kind: WeatherKind }): WeirdState {
-  const weather: Weather = { rng: 1, ply: 0, next: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null, ...patch };
+  const weather: Weather = { rng: 1, ply: 0, next: null, plan: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null, ...patch };
   const { seen: _seen, ...rest } = state;
   return withSeen({ ...rest, weather });
 }

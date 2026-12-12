@@ -153,7 +153,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   const [orientation, setOrientation] = useState<'white' | 'black'>(human === 'w' ? 'white' : 'black');
   const [inspect, setInspect] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
-  const { state, played, status, log, notation, names, last, fx, shielded } = useWeirdGame(saved);
+  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved);
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed: saved.seed }), [saved.white, saved.black, saved.seed]);
   const { thinking } = useWeirdBot({
     state,
@@ -204,6 +204,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             revealSide={human}
             lastMove={last}
             fx={fx}
+            vfx={vfx}
             result={status.over ? outcomeFor(status, human) : undefined}
             resultSide={human}
             onMove={play}

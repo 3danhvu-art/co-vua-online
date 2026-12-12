@@ -1,7 +1,7 @@
 import { nameOf, type Piece } from '../board';
 import type { WeirdEvent } from '../moves';
 import { pickSquares } from './rng';
-import type { SkillCode, Weather, WeatherKind } from './types';
+import type { Planned, SkillCode, Weather, WeatherKind } from './types';
 
 const byPly = (ply: number, steps: readonly [number, number][]) => steps.find(([at]) => ply >= at)?.[1] ?? 0;
 const half = (n: number) => Math.min(3, Math.floor(n / 2));
@@ -37,13 +37,33 @@ export function kill(tick: Tick, square: number, reason: 'burned' | 'fell') {
   };
 }
 
-/** Phát động một kỹ năng: bốc ô (trừ ô hai Vua), thêm tile, áp hiệu ứng tức thời. */
-export function fireSkill(tick: Tick, skill: SkillCode) {
-  const info = SKILL_INFO[skill];
+const kingSquares = (board: readonly (Piece | null)[]) => {
   const kings = new Set<number>();
-  tick.board.forEach((p, i) => p?.type === 'k' && kings.add(i));
+  board.forEach((p, i) => p?.type === 'k' && kings.add(i));
+  return kings;
+};
+
+/** Chọn sẵn ô cho một kỹ năng sẽ phát động ở ply `at` (trừ ô hai Vua lúc chọn); số ô tính lúc chọn. */
+export function planSkill(tick: Tick, at: number, skill: SkillCode): Planned {
+  const [squares, rng] = pickSquares(tick.weather.rng, SKILL_INFO[skill].count(tick.weather), kingSquares(tick.board));
+  tick.weather = { ...tick.weather, rng };
+  return { skill, at, squares };
+}
+
+/**
+ * Phát động một kỹ năng trên các ô đã chọn sẵn, thêm tile, áp hiệu ứng tức thời. Ô đang có Vua (bên nào cũng vậy)
+ * được thay bằng ô ngẫu nhiên khác (không phải ô Vua, không trùng ô khác của lần này). Không có ô chọn sẵn thì bốc mới.
+ */
+export function fireSkill(tick: Tick, skill: SkillCode, preset: readonly number[] = []) {
+  const info = SKILL_INFO[skill];
+  const kings = kingSquares(tick.board);
   const ice = frozen(tick.weather);
-  const [squares, rng] = pickSquares(tick.weather.rng, info.count(tick.weather), kings);
+  const kept = preset.filter((s) => !kings.has(s));
+  const want = preset.length ? preset.length - kept.length : info.count(tick.weather);
+  const [extra, rng] = pickSquares(tick.weather.rng, want, new Set([...kings, ...kept]));
+  // Giữ thứ tự: ô thay thế đứng đúng chỗ ô Vua bị bỏ.
+  let k = 0;
+  const squares = preset.length ? preset.map((s) => (kings.has(s) ? extra[k++] : s)).filter((s) => s !== undefined) : extra;
   tick.weather = { ...tick.weather, rng };
   tick.events.push({ type: 'skill', skill, squares: squares.map(nameOf) });
   if (skill !== 'rock') {

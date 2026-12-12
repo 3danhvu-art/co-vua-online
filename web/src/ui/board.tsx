@@ -4,7 +4,7 @@ import { useLocale } from '../i18n/LocaleProvider';
  * Pixel board view: top-down 8x8, whole-number sprite scale, click-click and drag-drop.
  * Presentational: the parent owns the rules and passes pieces, targets and the last move.
  */
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, coloredPiece, type PieceCode, type Side } from './game-data';
@@ -47,6 +47,8 @@ type Props = {
   result?: Outcome | null;
   /** Side the result belongs to; defaults to the side at the bottom of the board. */
   resultSide?: Side;
+  /** Lớp vẽ thêm trong khung bàn, sau lưới ô (VFX của Weird). */
+  overlay?: ReactNode;
 };
 
 const FILES = 'abcdefgh';
@@ -66,7 +68,7 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, sideSkins, judgement = null, result = null, resultSide = orientation,
+  label, sideSkins, judgement = null, result = null, resultSide = orientation, overlay,
 }: Props) {
   const { t } = useLocale();
   const own = useSkin().skin.id;
@@ -216,6 +218,7 @@ export default function PixelBoard({
           );
         })}
       </div>
+      {overlay}
       <AmbientLayer skin={own} />
       <div className="wcb-floats" aria-hidden>
         {floats.map((f) => {

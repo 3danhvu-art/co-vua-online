@@ -4,7 +4,7 @@ import { setup, withWeather } from '../test-utils';
 import { fireSkill, SKILL_INFO, type Tick } from './skills';
 import type { SkillCode, Weather } from './types';
 
-const w: Weather = { kind: 'ice', rng: 1, ply: 0, next: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
+const w: Weather = { kind: 'ice', rng: 1, ply: 0, next: null, plan: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
 
 describe('SKILL_INFO', () => {
   it('số ô theo công thức', () => {

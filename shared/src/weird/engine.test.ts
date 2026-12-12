@@ -64,14 +64,15 @@ describe('Weird engine', () => {
     expect(analyseWeird(hidden, { mode: 'review', maxDepth: 1 }).score).toBeLessThan(hint.score);
   });
 
-  it('chỉ gửi lịch thời tiết đã công bố và bỏ lịch nội bộ khỏi payload', () => {
+  it('chỉ gửi lịch thời tiết đã công bố, bỏ hạt giống khỏi payload', () => {
     const state = withWeather(setup(capture, { d5: ['shield'] }), {
-      kind: 'lava', rng: 4321, ply: 10, next: 19, pending: { skill: 'rock', at: 12 },
+      kind: 'lava', rng: 4321, ply: 10, next: 19, pending: { skill: 'rock', at: 12, squares: [] },
     });
     const snapshot = weirdHintSnapshot(state);
     expect(snapshot).not.toHaveProperty('seen');
     expect(snapshot.weather).not.toHaveProperty('rng');
-    expect(snapshot.weather).not.toHaveProperty('pending');
+    // Kỹ năng sắp tới và ô của nó là công khai (cảnh báo theo ô).
+    expect(snapshot.weather?.pending).toEqual({ skill: 'rock', at: 12, squares: [] });
     expect(snapshot.weather?.next).toBeNull();
     expect(snapshot.board[parseSquare('d5')!]?.abilities).toEqual([]);
     expect(weirdHintSnapshot({ ...state, weather: { ...state.weather!, next: 18 } }).weather?.next).toBe(18);

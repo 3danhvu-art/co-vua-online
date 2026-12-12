@@ -8,5 +8,5 @@ export function initWeather(seed: number): Weather {
   const [k, r1] = nextInt(rng, 0, 2);
   const [next, r2] = nextInt(r1, 14, 21);
   rng = r2;
-  return { kind: KINDS[k], rng, ply: 0, next, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
+  return { kind: KINDS[k], rng, ply: 0, next, plan: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
 }
