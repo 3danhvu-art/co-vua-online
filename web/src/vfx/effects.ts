@@ -2,7 +2,7 @@ import * as chillFloor from './pixelfx/fx/weird/chill-floor.js';
 import * as fireRock from './pixelfx/fx/weird/fire-rock.js';
 import * as iceBlock from './pixelfx/fx/weird/ice-block.js';
 import * as lavaFloor from './pixelfx/fx/weird/lava-floor.js';
-import * as warnFrame from './pixelfx/fx/weird/warn-frame.js';
+import * as warnTile from './pixelfx/fx/weird/warn-tile.js';
 import * as pit from './pixelfx/fx/weird/pit.js';
 import * as pitFall from './pixelfx/fx/weird/pit-fall.js';
 import * as quakeFloor from './pixelfx/fx/weird/quake-floor.js';
@@ -236,19 +236,19 @@ export const AMBIENT: Record<string, Effect> = {
   'weather.collapse': collapse,
 };
 
-/* ---------- Weather warning frames (pixelfx, whole board, under the pieces) ---------- */
-// A frame round the board that warns which weather skill is coming, without pointing at a square. It creeps in
-// from the corners as the wave nears: level 1 (8 to 6 moves left), 2 (5 to 3), 3 (2 to 1, pulsing).
+/* ---------- Weather warnings on the squares about to be hit (pixelfx, under the pieces) ---------- */
+// A frame round each square a weather skill is about to hit, one look per skill. It grows as the skill nears:
+// level 1 corner brackets (8 to 6 moves left), 2 long brackets (5 to 3), 3 a full frame that pulses (2 to 1).
+// It sits in the square's margin, which pieces leave free, so the piece never hides it.
 export const WARN_SKILLS = ['wall', 'chill', 'carpet', 'rock', 'quake', 'collapse'] as const;
 export type WarnSkill = (typeof WARN_SKILLS)[number];
 export const warnLevel = (movesLeft: number): 1 | 2 | 3 => (movesLeft >= 6 ? 1 : movesLeft >= 3 ? 2 : 3);
-/** Warning frames by `warn.<skill>.<level>`. */
+/** Warning tiles by `warn.<skill>.<level>`. */
 export const WARN: Record<string, Effect> = Object.fromEntries(
   WARN_SKILLS.flatMap((skill) =>
     ([1, 2, 3] as const).map((level) => [
       `warn.${skill}.${level}`,
-      pixelfx(`warn.${skill}.${level}`, warnFrame, { fps: 8, frames: 16, still: 2, seeds: [1], board: true, options: { skill, level } }),
+      pixelfx(`warn.${skill}.${level}`, warnTile, { fps: 8, frames: 16, still: 2, seeds: [1, 2], clip: true, options: { skill, level } }),
     ]),
   ),
 );
-

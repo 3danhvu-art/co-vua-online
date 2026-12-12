@@ -110,9 +110,9 @@ $('scale').onchange = $('orient').onchange = () => {
   draw();
   restartLoops();
 };
-// Weather warning frame: pick a skill and the moves left to the wave.
+// Weather warning on the squares about to be hit: pick a skill and the moves left.
 const warnRow = document.createElement('div');
-warnRow.innerHTML = `Warning frame: <select id="wskill"><option value="">off</option>${['wall', 'chill', 'carpet', 'rock', 'quake', 'collapse'].map((k) => `<option>${k}</option>`).join('')}</select>
+warnRow.innerHTML = `Warning on c3 d4 e5 f6: <select id="wskill"><option value="">off</option>${['wall', 'chill', 'carpet', 'rock', 'quake', 'collapse'].map((k) => `<option>${k}</option>`).join('')}</select>
   moves left <input id="wleft" type="range" min="1" max="8" value="8"> <b id="wn">8</b> <span id="wicon"></span>`;
 buttons.append(warnRow);
 let stopWarn = () => {};
@@ -125,7 +125,7 @@ const restartWarn = () => {
   if (!skill) return (stopWarn = () => {});
   const icon = warningIcon(skill, 2);
   if (icon) $('wicon').append(icon);
-  stopWarn = startWarning(target, skill, left, board());
+  stopWarn = startWarning(target, skill, ['c3', 'd4', 'e5', 'f6'], left, board());
 };
 $('wskill').onchange = $('wleft').oninput = restartWarn;
 $('names').textContent = `One-shot: ${ONE_SHOT_NAMES.join(', ')} · Loop: ${AMBIENT_NAMES.join(', ')}`;

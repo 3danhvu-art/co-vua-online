@@ -220,17 +220,18 @@ export function startAmbient(target: Target, name: string, squares: string[], bo
 }
 
 /**
- * Weather warning frame round the board for the skill that is coming ('wall', 'chill', 'carpet', 'rock',
- * 'quake' or 'collapse'), `movesLeft` moves before the wave (8 down to 1). It points at no square. Call it again
- * after every move with the new count (stop the old one first); it grows from the corners and pulses at 2 and 1.
- * Unknown skills are ignored. Returns a stop function.
+ * Weather warning on the squares a skill is about to hit ('wall', 'chill', 'carpet', 'rock', 'quake' or
+ * 'collapse'), `movesLeft` moves before it fires (8 down to 1): a frame round each square in the skill's look,
+ * growing from corner brackets to a full pulsing frame at 2 and 1. Call it again after every move with the new
+ * count (stop the old one first). Unknown skills and invalid squares are ignored. Returns a stop function.
  */
-export function startWarning(target: Target, skill: string, movesLeft: number, board: Board): () => void {
+export function startWarning(target: Target, skill: string, squares: string[], movesLeft: number, board: Board): () => void {
   if (!(WARN_SKILLS as readonly string[]).includes(skill) || !(movesLeft >= 1) || effectsOff()) return () => {};
   const effect = WARN[`warn.${skill}.${warnLevel(movesLeft)}`];
-  const stage = stageOf(target, board);
+  const cells = cellsOf(squares, board);
+  const stage = cells.length ? stageOf(target, board) : null;
   if (!effect || !stage) return () => {};
-  return stage.add({ effect, cells: [{ x: 0, y: 0 }], once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
+  return stage.add({ effect, cells, once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
 }
 
 /**

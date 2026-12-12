@@ -32,9 +32,9 @@ startAmbient(canvas, name, squares, board, { sprite? }): () => void   // returns
 - Pass `delayMs: 180` for effects that follow a piece slide.
 - Reduced motion (`data-motion='reduce'` or the OS setting, unless `data-motion='full'`): one still frame for 300 ms, loops show one still frame. `data-move-effects='off'`: nothing is drawn.
 
-## Weather warning frames
+## Weather warnings on squares
 
-`startWarning(target, skill, movesLeft, board)` draws a frame round the whole board (under the pieces, never on a single square) for the skill that is coming: `wall` ice bricks, `chill` frost feathers and snow, `carpet` a lava seam with embers, `rock` a dark rim with glowing nuggets and fireballs streaking across, `quake` an earth rim with a jolting crack and dust, `collapse` the edge crumbling into black notches. It creeps in from the corners: level 1 at 8 to 6 moves left, level 2 at 5 to 3, full and pulsing at 2 and 1. Each corner carries the skill's emblem (under the corner pieces). `warningIcon(skill, scale)` gives the same emblem as a canvas for the weather panel. Call `startWarning` again after every move (stop the old one). The game must know the skill 8 moves early: see `yeu-cau.md`.
+`startWarning(target, skill, squares, movesLeft, board)` frames each square a weather skill is about to hit, in that skill's look: `wall` ice bricks with a running glint, `chill` a rime edge with frost barbs, `carpet` a lava seam with embers, `rock` a dark rim with glowing nuggets and the rock's shadow growing in the middle, `quake` an earth rim with a crack that jolts with dust, `collapse` a dark rim crumbling into black notches. It grows as the skill nears: corner brackets at 8 to 6 moves left, long brackets at 5 to 3, a full frame that pulses with a faint tint at 2 and 1. It sits in the square's 4 px margin, under the piece, which never covers it. Call it again after every move (stop the old one). `warningIcon(skill, scale)` gives the skill's emblem as a canvas for the weather panel. The game must pick the squares when the warning starts: see `yeu-cau.md`.
 
 ## pixelfx effects
 

@@ -126,34 +126,37 @@ describe('pixelfx weather', () => {
   });
 });
 
-describe('weather warning frames', () => {
-  it('one frame per skill and level, 8 fps loops', () => {
+describe('weather warnings on squares', () => {
+  it('one look per skill and level, 8 fps loops', () => {
     expect(Object.keys(WARN)).toHaveLength(18);
     for (const e of Object.values(WARN)) expect(e.fps).toBe(8);
     expect([8, 7, 6, 5, 4, 3, 2, 1].map(warnLevel)).toEqual([1, 1, 1, 2, 2, 2, 3, 3]);
   });
-  it('stays on the board edge, under the pieces, and grows with the level', () => {
+  it('stays in its square, under the pieces, framing it, and grows with the level', () => {
+    const cells = [{ x: 80, y: 200 }, { x: 240, y: 160 }];
     for (const skill of ['wall', 'chill', 'carpet', 'rock', 'quake', 'collapse']) {
       const count: number[] = [];
-      for (const level of [1, 3]) {
-        const underPx: [number, number][] = [];
+      for (const level of [1, 2, 3]) {
+        const px: [number, number][] = [];
         let over = 0;
         WARN[`warn.${skill}.${level}`].draw({
-          frame: 3, cells: [], under: () => {}, over: () => {},
+          frame: 3, cells, under: () => {}, over: () => {},
           underImage: (img, x, y) => {
-            for (let i = 0; i < img.w * img.h; i++) if (img.data[i * 4 + 3] > 0) underPx.push([x + (i % img.w), y + Math.floor(i / img.w)]);
+            for (let i = 0; i < img.w * img.h; i++) if (img.data[i * 4 + 3] > 0) px.push([x + (i % img.w), y + Math.floor(i / img.w)]);
           },
           overImage: () => over++,
         });
         expect(over).toBe(0);
-        expect(underPx.length).toBeGreaterThan(0);
-        for (const [x, y] of underPx) {
-          expect(x >= 0 && y >= 0 && x < 320 && y < 320).toBe(true);
-          expect(Math.min(x, y, 319 - x, 319 - y), `${skill} draws inside the board at ${x},${y}`).toBeLessThan(34);
+        for (const c of cells) {
+          const mine = px.filter(([x, y]) => x >= c.x && y >= c.y && x < c.x + CELL && y < c.y + CELL);
+          // all four corners of each square are marked
+          for (const [cx, cy] of [[0, 0], [39, 0], [0, 39], [39, 39]]) expect(mine.some(([x, y]) => x === c.x + cx && y === c.y + cy), `${skill} ${level}`).toBe(true);
         }
-        count.push(underPx.length);
+        expect(px.every(([x, y]) => cells.some((c) => x >= c.x && y >= c.y && x < c.x + CELL && y < c.y + CELL))).toBe(true);
+        count.push(px.length);
       }
       expect(count[1], skill).toBeGreaterThan(count[0]);
+      expect(count[2], skill).toBeGreaterThan(count[1]);
     }
   });
 });
@@ -269,13 +272,14 @@ describe('stage', () => {
     expect(top.blit).toHaveBeenCalled();
   });
 
-  it('startWarning: unknown skill ignored; a known one draws on the board', async () => {
+  it('startWarning: unknown skill or square ignored; a known one draws on its squares', async () => {
     const { canvas, blit } = fakeCanvas();
-    expect(() => startWarning(canvas, 'nope', 5, board)()).not.toThrow();
-    expect(() => startWarning(canvas, 'wall', 0, board)()).not.toThrow();
+    expect(() => startWarning(canvas, 'nope', ['e4'], 5, board)()).not.toThrow();
+    expect(() => startWarning(canvas, 'wall', ['e4'], 0, board)()).not.toThrow();
+    expect(() => startWarning(canvas, 'wall', ['zz'], 4, board)()).not.toThrow();
     expect(warningIcon('nope')).toBeNull();
     expect(warningIcon('rock', 2)?.width).toBe(52);
-    const stop = startWarning(canvas, 'quake', 2, board);
+    const stop = startWarning(canvas, 'quake', ['d4', 'e5'], 2, board);
     await vi.advanceTimersByTimeAsync(300);
     expect(blit).toHaveBeenCalled();
     stop();

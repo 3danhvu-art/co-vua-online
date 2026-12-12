@@ -18,10 +18,8 @@ type Spec = {
   clip?: boolean;
   /** Extra options for the effect (e.g. the warning frame's skill and level). */
   options?: Record<string, unknown>;
-  /** A whole-board effect: drawn once at the board's top left, whatever the cells. */
-  board?: boolean;
 };
-// Baked frames are kept until they pass this many bytes (a whole-board loop is about 6.5 MB).
+// Baked frames are kept until they pass this many bytes .
 const MAX_BYTES = 48 * 1024 * 1024;
 let bytes = 0;
 
@@ -87,7 +85,7 @@ export function pixelfx(name: string, mod: FxModule, spec: Spec): Effect {
         sid = spriteIds.get(s) ?? nextSpriteId++;
         spriteIds.set(s, sid);
       }
-      for (const c of spec.board ? [{ x: 0, y: 0 }] : cells) {
+      for (const c of cells) {
         const seeds = spec.seeds ?? [1];
         const seed = seeds[(c.x / CELL + c.y / CELL) % seeds.length];
         const key = `${name}:${seed}:${sid}`;
@@ -99,8 +97,8 @@ export function pixelfx(name: string, mod: FxModule, spec: Spec): Effect {
           }
           bakes.set(key, (b = bake(mod, spec, seed, s)));
         }
-        const x = spec.board ? -b.ox : c.x + CELL / 2 - b.ox;
-        const y = spec.board ? -b.oy : c.y + CELL - b.oy;
+        const x = c.x + CELL / 2 - b.ox;
+        const y = c.y + CELL - b.oy;
         const u = b.under[frame];
         const o = b.over[frame];
         if (u && underImage) underImage(u, x, y);
