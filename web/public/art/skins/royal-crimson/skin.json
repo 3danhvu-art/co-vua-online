@@ -5,12 +5,21 @@
   "pieces": true,
   "tiles": true,
   "board": {
-    "--sq-light": "#e5d7c7",
-    "--sq-dark": "#922947",
+    "--sq-light": "#e8d8bd",
+    "--sq-dark": "#902643",
     "--sq-sel": "#e0b040",
     "--last-light": "#f4dc8a",
     "--last-dark": "#c8902a",
     "--board-frame": "url('/art/skins/royal-crimson/frame.png')"
+  },
+  "boardImage": "board.png",
+  "boardImageTokens": {
+    "--sq-light": "transparent",
+    "--sq-dark": "transparent",
+    "--sq-sel": "rgba(224, 176, 64, 0.55)",
+    "--last-light": "rgba(244, 220, 138, 0.5)",
+    "--last-dark": "rgba(200, 144, 42, 0.5)",
+    "--target-dot": "rgba(40, 10, 20, 0.45)"
   },
   "fx": [],
   "preview": "preview.png"

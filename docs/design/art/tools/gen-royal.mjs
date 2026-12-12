@@ -111,33 +111,59 @@ export function piece(type, side) {
   return c;
 }
 
-// ---------------- squares ----------------
-export const marbleTile = () => {
-  const n1 = tnoise(11, 3), n2 = tnoise(12, 7);
-  return gridTile(
-    (x, y) => {
-      const v = n1(x, y) * 0.65 + n2(x, y) * 0.35;
-      const c = mix(rgb('#e9dccb'), v < 0.5 ? rgb('#d6c6b3') : rgb('#f6ede0'), Math.abs(v - 0.5) * 1.6);
-      return plus(c, grain(x, y, 5));
-    },
-    (g) => {
-      // two faint veins
-      for (let i = 0; i < 14; i++) { g[(6 + i) % 40][(3 + Math.round(i * 1.7)) % 40] = rgb('#cdbba4'); g[(25 + i) % 40][(30 - Math.round(i * 1.2) + 40) % 40] = rgb('#d4c3ad'); }
-    },
-  );
+// ---------------- squares: royal carpet ----------------
+// woven ground + a diamond lattice (period 20, seamless at 40) + a rosette on the square centre.
+// kind: 'light' | 'dark'; runner: the richer runner carpet laid down the d and e files (board.png only)
+const CARPET = {
+  light: { base: '#eadcc2', weave: 3, lat: '#d6c09c', mot: '#c9a35a', core: '#b02a4c', size: 3 },
+  dark: { base: '#8c2242', weave: 4, lat: '#a8344f', mot: '#d8a838', core: '#5e1028', size: 3 },
+  runLight: { base: '#f2e2bc', weave: 3, lat: '#d8b47a', mot: '#c03050', core: '#e0b040', size: 6, ring: '#a82a4a' },
+  runDark: { base: '#6a1230', weave: 4, lat: '#9a6a2a', mot: '#e0b040', core: '#b02a4c', size: 6, ring: '#f0d070' },
 };
-export const velvetTile = () => {
-  const n1 = tnoise(21, 3), n2 = tnoise(22, 6);
-  return gridTile(
-    (x, y) => {
-      const v = n1(x, y) * 0.6 + n2(x, y) * 0.4;
-      let c = mix(rgb('#8c2240'), v < 0.5 ? rgb('#74182f') : rgb('#a23052'), Math.abs(v - 0.5) * 1.5);
-      if ((x + y) % 4 === 0) c = plus(c, 7); // woven pile
-      return plus(c, grain(x, y, 5));
-    },
-    () => {},
-  );
-};
+export function carpetTile(key) {
+  const k = CARPET[key];
+  const base = rgb(k.base);
+  const c = new Canvas(40, 40);
+  for (let y = 0; y < 40; y++)
+    for (let x = 0; x < 40; x++) {
+      let col = plus(base, ((x + y) % 2 ? k.weave : -k.weave) + grain(x, y, 4));
+      if ((x + y) % 20 === 0 || (((x - y) % 20) + 20) % 20 === 0) col = rgb(k.lat);
+      const d = Math.abs(x - 20) + Math.abs(y - 20);
+      if (d <= k.size) col = rgb(d <= 1 ? k.core : k.mot);
+      if (k.ring && d === k.size + 2) col = rgb(k.ring);
+      // small corner motifs on the lattice crossings
+      const dc = Math.min(Math.abs(x - 0) + Math.abs(y - 0), Math.abs(x - 40) + Math.abs(y - 0), Math.abs(x - 0) + Math.abs(y - 40), Math.abs(x - 40) + Math.abs(y - 40));
+      if (dc <= 1) col = rgb(k.mot);
+      c.set(x, y, '#' + col.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''));
+    }
+  return c;
+}
+export const marbleTile = () => carpetTile('light');
+export const velvetTile = () => carpetTile('dark');
+// the whole board: carpet squares, and a runner carpet down the d and e files (from the black king and queen
+// to the white ones) with gold braid edges and fringed ends. Symmetric under a 180 degree turn, so it works
+// from both sides of the board.
+export function carpetBoard() {
+  const c = new Canvas(320, 320);
+  const T = { light: carpetTile('light'), dark: carpetTile('dark'), runLight: carpetTile('runLight'), runDark: carpetTile('runDark') };
+  for (let r = 0; r < 8; r++)
+    for (let f = 0; f < 8; f++) {
+      const light = (r + f) % 2 === 0;
+      const run = f === 3 || f === 4;
+      c.blit(T[run ? (light ? 'runLight' : 'runDark') : light ? 'light' : 'dark'], f * 40, r * 40);
+    }
+  for (let y = 0; y < 320; y++) {
+    const braid = y % 3 === 0 ? '#a8741c' : y % 3 === 1 ? '#e0b040' : '#fff0a0';
+    for (const x of [120, 121, 198, 199]) c.set(x, y, braid);
+    c.set(122, y, '#3a0a18'); c.set(197, y, '#3a0a18');
+  }
+  for (let x = 123; x <= 196; x++) {
+    const strand = x % 2 ? '#e0b040' : '#8a5a16';
+    for (const y of [0, 1, 318, 319]) c.set(x, y, strand);
+    c.set(x, 2, '#3a0a18'); c.set(x, 317, '#3a0a18');
+  }
+  return c;
+}
 
 // ---------------- frame: mahogany rail, gold beads, rosettes, gems ----------------
 const FRAME = { edge: '#1c0810', bevel: '#d8a838', wood: '#4c1622', grain: '#3c0e1a', inner: '#8a6a24', lip: '#2a0a12' };
@@ -257,9 +283,12 @@ if (!holeClear(frame)) throw new Error('frame hole is not transparent');
 save('light.png', light);
 save('dark.png', dark);
 save('frame.png', frame);
+const boardImg = carpetBoard();
+save('board.png', boardImg);
 
 const preview = new Canvas(180, 180);
-for (let r = 0; r < 4; r++) for (let f = 0; f < 4; f++) preview.blit((r + f) % 2 === 0 ? light : dark, 20 + f * 40, 20 + r * 40);
+// shop preview: the top-left 4x4 of the carpet board (includes the runner on the d file)
+for (let y = 0; y < 160; y++) for (let x = 0; x < 160; x++) preview.set(20 + x, 20 + y, boardImg.get(x, y));
 for (const [k, f, r] of [['bk', 0, 0], ['bq', 1, 1], ['wn', 2, 1], ['wp', 1, 2], ['wk', 3, 3]]) preview.blit(pieces[k], 20 + f * 40, 20 + r * 40);
 for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) if (frame.get(x, y)[3] > 0) preview.set(x, y, frame.get(x, y));
 save('preview.png', preview);
@@ -282,6 +311,15 @@ const manifest = {
     '--last-light': '#f4dc8a',
     '--last-dark': '#c8902a',
     '--board-frame': `url('/art/skins/${ID}/frame.png')`,
+  },
+  boardImage: 'board.png',
+  boardImageTokens: {
+    '--sq-light': 'transparent',
+    '--sq-dark': 'transparent',
+    '--sq-sel': 'rgba(224, 176, 64, 0.55)',
+    '--last-light': 'rgba(244, 220, 138, 0.5)',
+    '--last-dark': 'rgba(200, 144, 42, 0.5)',
+    '--target-dot': 'rgba(40, 10, 20, 0.45)',
   },
   fx: [],
   preview: 'preview.png',
