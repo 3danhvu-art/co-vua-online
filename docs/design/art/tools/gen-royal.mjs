@@ -115,11 +115,12 @@ export function piece(type, side) {
 // woven ground + a diamond lattice (period 20, seamless at 40) + a rosette on the square centre.
 // kind: 'light' | 'dark'; runner: the richer runner carpet laid down the d and e files (board.png only)
 const CARPET = {
-  light: { base: '#eadcc2', weave: 3, lat: '#d6c09c', mot: '#c9a35a', core: '#b02a4c', size: 3 },
-  dark: { base: '#8c2242', weave: 4, lat: '#a8344f', mot: '#d8a838', core: '#5e1028', size: 3 },
-  runLight: { base: '#f2e2bc', weave: 3, lat: '#d8b47a', mot: '#c03050', core: '#e0b040', size: 6, ring: '#a82a4a' },
-  runDark: { base: '#6a1230', weave: 4, lat: '#9a6a2a', mot: '#e0b040', core: '#b02a4c', size: 6, ring: '#f0d070' },
+  light: { base: '#eadcc2', weave: 3, lat: '#d6c09c' },
+  dark: { base: '#8c2242', weave: 4, lat: '#a8344f' },
+  runLight: { base: '#f2e2bc', weave: 3 },
+  runDark: { base: '#6a1230', weave: 4 },
 };
+const hex6 = (col) => '#' + col.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 export function carpetTile(key) {
   const k = CARPET[key];
   const base = rgb(k.base);
@@ -127,31 +128,45 @@ export function carpetTile(key) {
   for (let y = 0; y < 40; y++)
     for (let x = 0; x < 40; x++) {
       let col = plus(base, ((x + y) % 2 ? k.weave : -k.weave) + grain(x, y, 4));
-      if ((x + y) % 20 === 0 || (((x - y) % 20) + 20) % 20 === 0) col = rgb(k.lat);
-      const d = Math.abs(x - 20) + Math.abs(y - 20);
-      if (d <= k.size) col = rgb(d <= 1 ? k.core : k.mot);
-      if (k.ring && d === k.size + 2) col = rgb(k.ring);
-      // small corner motifs on the lattice crossings
-      const dc = Math.min(Math.abs(x - 0) + Math.abs(y - 0), Math.abs(x - 40) + Math.abs(y - 0), Math.abs(x - 0) + Math.abs(y - 40), Math.abs(x - 40) + Math.abs(y - 40));
-      if (dc <= 1) col = rgb(k.mot);
-      c.set(x, y, '#' + col.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''));
+      if (k.lat && ((x + y) % 20 === 0 || (((x - y) % 20) + 20) % 20 === 0)) col = rgb(k.lat);
+      c.set(x, y, hex6(col));
     }
   return c;
 }
 export const marbleTile = () => carpetTile('light');
 export const velvetTile = () => carpetTile('dark');
 // the whole board: carpet squares, and a runner carpet down the d and e files (from the black king and queen
-// to the white ones) with gold braid edges and fringed ends. Symmetric under a 180 degree turn, so it works
-// from both sides of the board.
+// to the white ones): plain woven squares, gold braid edges, inner gold borders, and one continuous chain of
+// diamonds down its centre (crimson over the light squares, gold over the dark ones), fringed ends.
+// Symmetric under a 180 degree turn, so it works from both sides of the board.
 export function carpetBoard() {
   const c = new Canvas(320, 320);
   const T = { light: carpetTile('light'), dark: carpetTile('dark'), runLight: carpetTile('runLight'), runDark: carpetTile('runDark') };
+  const lightAt = (x, y) => (Math.floor(x / 40) + Math.floor(y / 40)) % 2 === 0;
   for (let r = 0; r < 8; r++)
     for (let f = 0; f < 8; f++) {
       const light = (r + f) % 2 === 0;
       const run = f === 3 || f === 4;
       c.blit(T[run ? (light ? 'runLight' : 'runDark') : light ? 'light' : 'dark'], f * 40, r * 40);
     }
+  const ink = (x, y) => (lightAt(x, y) ? '#a82a4a' : '#e0b040');
+  const soft = (x, y) => (lightAt(x, y) ? '#d8a8a0' : '#9a4a3a');
+  for (let y = 3; y <= 316; y++) {
+    // inner borders: a gold line and a dotted line on each side
+    c.set(125, y, ink(125, y)); c.set(194, y, ink(194, y));
+    if (y % 4 === 0) { c.set(128, y, ink(128, y)); c.set(191, y, ink(191, y)); }
+    // centre diamond chain, 2px outline, one per rank, centred between the d and e files (x 159.5)
+    // one diamond per rank, widest on the square centres, tips meeting on the rank lines
+    const dc = Math.abs((y % 40) - 19.5);
+    const half = Math.round(15 * (1 - dc / 20));
+    for (const dx of [half, half - 1]) {
+      if (dx < 0) continue;
+      for (const x of [159 - dx, 160 + dx]) c.set(x, y, ink(x, y));
+    }
+    // a softer inner diamond
+    const h2 = half - 5;
+    if (h2 >= 0) for (const x of [159 - h2, 160 + h2]) c.set(x, y, soft(x, y));
+  }
   for (let y = 0; y < 320; y++) {
     const braid = y % 3 === 0 ? '#a8741c' : y % 3 === 1 ? '#e0b040' : '#fff0a0';
     for (const x of [120, 121, 198, 199]) c.set(x, y, braid);

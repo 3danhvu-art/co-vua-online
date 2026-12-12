@@ -5,8 +5,8 @@
   "pieces": true,
   "tiles": true,
   "board": {
-    "--sq-light": "#e8d8bd",
-    "--sq-dark": "#902643",
+    "--sq-light": "#e8dabf",
+    "--sq-dark": "#8f2444",
     "--sq-sel": "#e0b040",
     "--last-light": "#f4dc8a",
     "--last-dark": "#c8902a",
