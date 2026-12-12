@@ -12,6 +12,7 @@ import { circle, ellipse, rect, poly, capsule, drawLayer } from './vector.mjs';
 import { PIECE_ORDER } from './shapes.mjs';
 import { royalChar } from './royal-chars.mjs';
 import { royalArmor } from './royal-armor.mjs';
+import { royalV5 } from './royal-v5.mjs';
 import { rgb, mix, plus, grain, tnoise, gridTile, disc, rail, loop, holeClear, S } from './sakura-texture-lib.mjs';
 
 const ID = 'royal-crimson';
@@ -184,7 +185,7 @@ export function royalFrame() {
 
 // ---------------- write ----------------
 const pieces = {};
-for (const side of ['w', 'b']) for (const t of PIECE_ORDER) pieces[side + t] = royalArmor(t, side);
+for (const side of ['w', 'b']) for (const t of PIECE_ORDER) pieces[side + t] = royalV5(t, side);
 for (const [k, c] of Object.entries(pieces)) save(`pieces/${k}.png`, c);
 const light = marbleTile();
 const dark = velvetTile();
