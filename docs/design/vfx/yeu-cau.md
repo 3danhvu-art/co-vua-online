@@ -21,3 +21,30 @@ stop = startWarning({ under, over }, skill, squares, movesLeft, board);
 // biểu tượng kỹ năng cho bảng thời tiết
 panel.append(warningIcon(skill, 2)!);
 ```
+
+## 2. Bàn giao cho Claude (code): ráp VFX vào game (2026-12-12)
+
+Đã được chủ dự án duyệt: thời tiết, cảnh báo theo ô, 10 hiệu ứng ability, 6 trạng thái quân (gồm thanh bỏng và `status.burnout`). Chi tiết từng hiệu ứng và thứ tự ô ở `docs/design/vfx/report.md`; xem thử `docs/design/vfx/index.html`, GIF ở `docs/design/vfx/gif/`.
+
+Gợi ý nối sự kiện (`shared/src/weird/moves.ts`) với tên VFX, gọi `playEffect(target, name, squares, board)`:
+
+| Sự kiện | VFX | Ô truyền vào |
+|---|---|---|
+| `shield` | `ability.shield` | `[ô quân được che, ô quân tấn công]` |
+| `ignore` (Break) | `ability.break` | `[ô mục tiêu, ô quân ăn]` |
+| `ability` khi `ability === 'jump'` | `ability.jump` | `[ô đi, ô đến, ô bị nhảy qua]` |
+| `ability` khi `ability === 'quick'` | `ability.quick` | `[ô đi, ô đến]` |
+| `boom` | `ability.boom` | `[ô Tốt, ...ô của các quân trong removed]` |
+| `boost` | `ability.confident` | `[ô quân ăn, ...ô của affected]` |
+| `zombie` | `ability.zombie` | `[square]`; hiện quân sống lại từ khoảng 0,3 s |
+| Force Castle | `ability.castle` | `[ô Xe đi, ô Xe đến, ô Vua đến]` |
+| `crown` | `ability.struggle` | `[square]` |
+| `fear` | `ability.fear` | `[ô quân bị ăn, ...ô của affected]` |
+| `push` | `ability.bash` | `[from, to]` |
+| `burned` | `death.burned` + `status.burnout` | `[square]`, cùng lúc |
+| `fell` | `death.fell` | `[square]` |
+| `skill` | `weather.rock` (rock) hoặc bật loop `weather.*` | `squares` |
+
+Trạng thái quân: sau mỗi nước, với mỗi quân gọi `statusEffects(piece)` rồi `startAmbient(target, name, [ô], board)` cho từng tên; dừng loop cũ khi quân đi hoặc số đếm đổi.
+
+Chưa làm (chờ cơ chế): VFX card, board skill, hiệu ứng xuất hiện/biến mất của thời tiết.
