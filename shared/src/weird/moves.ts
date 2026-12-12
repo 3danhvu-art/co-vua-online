@@ -58,7 +58,8 @@ export type WeirdEvent =
   | { type: 'stunned'; piece: string; turns: number }
   | { type: 'card'; card: CardCode; color: Color; targets: readonly string[] }
   | { type: 'draw'; color: Color; count: number }
-  | { type: 'swap'; color: Color };
+  | { type: 'swap'; color: Color }
+  | { type: 'expose'; piece: string; square: string; abilities: readonly AbilityCode[] };
 
 /** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
 const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {

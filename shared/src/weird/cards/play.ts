@@ -10,6 +10,8 @@ import { cool } from './effects/cool';
 import { shiftTile } from './effects/shiftTile';
 import { shorten } from './effects/shorten';
 import { stun } from './effects/stun';
+import { expose } from './effects/expose';
+import { weaken } from './effects/weaken';
 import { supply } from './effects/supply';
 import type { CardBlock, CardCode, CardInput } from './types';
 
@@ -36,12 +38,12 @@ const todo = (code: CardCode): CardEffect => ({
 export const EFFECTS: Record<CardCode, CardEffect> = {
   cool,
   shorten,
-  weaken: todo('weaken'),
+  weaken,
   cleanse,
   breakTile,
   shiftTile,
   stun,
-  expose: todo('expose'),
+  expose,
   supply,
   reinforce: todo('reinforce'),
   ghost: todo('ghost'),
