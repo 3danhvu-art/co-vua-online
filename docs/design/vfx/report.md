@@ -87,5 +87,9 @@ Sprite strips per skin in `web/public/art/skins/<id>/fx/` (format: `docs/design/
 | `sakura-blossom` (rare) | `move` | 6 (0.5 s) | under | a ring of pollen dust, eight cherry petals burst from the foot and whirl half a turn round the piece's sides, shrinking away |
 | `sakura-blossom` (rare) | `capture` | 8 (0.67 s) | over | a blossoming branch whips across the square corner to corner with a white streak and a flash ring, snaps away, the taken piece breaks into a storm of petals that flutter down to the edges; the middle 20x20 is clear from frame 3 |
 
+| `royal-crimson` (rare) | `move` | 6 (0.5 s) | under | a gold royal seal stamps under the foot, four damask diamonds fly out, four-point glints pop at the sides; **pawns**: a plain wine carpet with gold hems rolls out and frays |
+| `royal-crimson` (rare) | `capture` | 8 (0.67 s) | over | by the capturing piece (read from its image with `:has()`): queen and king a gold sword slash then gold coins; rook a shield ram; bishop gold lightning from above; knight hoof prints and clods; pawn a spear thrust, silver for white and black iron for black |
+
 Log of `board-effects.css` edits:
 - 2026-12-12: sakura-blossom `move` and `capture` rules (owner-approved draft).
+- 2026-12-12: royal-crimson `move` and `capture` rules, capture chosen per piece with `:has(img[src$='/<code>.png'])` (owner-approved draft); shared `wc-fx-strip` keyframes.

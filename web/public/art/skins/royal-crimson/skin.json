@@ -21,6 +21,9 @@
     "--last-dark": "rgba(200, 144, 42, 0.5)",
     "--target-dot": "rgba(40, 10, 20, 0.45)"
   },
-  "fx": [],
+  "fx": [
+    "move",
+    "capture"
+  ],
   "preview": "preview.png"
 }

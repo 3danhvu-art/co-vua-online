@@ -1,0 +1,99 @@
+{
+  "move": {
+    "file": "move.png",
+    "frame": 40,
+    "frames": 6,
+    "fps": 12,
+    "layer": "under",
+    "still": 2,
+    "blankEnd": true,
+    "byPiece": {
+      "p": "move-pawn"
+    }
+  },
+  "capture": {
+    "file": "capture-royal.png",
+    "frame": 40,
+    "frames": 8,
+    "fps": 12,
+    "layer": "over",
+    "still": 4,
+    "blankEnd": true,
+    "byPiece": {
+      "p": {
+        "w": "capture-pawn-w",
+        "b": "capture-pawn-b"
+      },
+      "r": "capture-rook",
+      "b": "capture-bishop",
+      "n": "capture-knight",
+      "q": "capture-royal",
+      "k": "capture-royal"
+    }
+  },
+  "variants": {
+    "move-pawn": {
+      "file": "move-pawn.png",
+      "frame": 40,
+      "frames": 6,
+      "fps": 12,
+      "layer": "under",
+      "still": 2,
+      "blankEnd": true
+    },
+    "capture-royal": {
+      "file": "capture-royal.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 12,
+      "layer": "over",
+      "still": 4,
+      "blankEnd": true
+    },
+    "capture-rook": {
+      "file": "capture-rook.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 12,
+      "layer": "over",
+      "still": 4,
+      "blankEnd": true
+    },
+    "capture-bishop": {
+      "file": "capture-bishop.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 12,
+      "layer": "over",
+      "still": 4,
+      "blankEnd": true
+    },
+    "capture-knight": {
+      "file": "capture-knight.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 12,
+      "layer": "over",
+      "still": 4,
+      "blankEnd": true
+    },
+    "capture-pawn-w": {
+      "file": "capture-pawn-w.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 12,
+      "layer": "over",
+      "still": 4,
+      "blankEnd": true
+    },
+    "capture-pawn-b": {
+      "file": "capture-pawn-b.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 12,
+      "layer": "over",
+      "still": 4,
+      "blankEnd": true
+    }
+  }
+}

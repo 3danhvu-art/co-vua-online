@@ -119,3 +119,25 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wc-fx[data-skin='sakura-blossom'] { display: none; }
 }
+
+/* ---------- Skin VFX: royal-crimson (move, capture by piece). Sprites in /art/skins/royal-crimson/fx/ ----------
+   The capture strip follows the piece now on the square (the capturer), read from its image with :has().
+   Pawns get a plain carpet on move; the others a royal seal. Strips end on a blank frame. */
+.wc-fx[data-skin='royal-crimson'][data-fx='move'], .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { opacity: 0; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.wc-fx[data-skin='royal-crimson'][data-fx='move'] { z-index: 0; background-image: url('/art/skins/royal-crimson/fx/move.png'); background-size: 700% 100%; animation: wc-fx-strip 500ms steps(7, jump-none) 180ms forwards; }
+:has(img[src$='/wp.png'], img[src$='/bp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='move'] { background-image: url('/art/skins/royal-crimson/fx/move-pawn.png'); }
+.wc-fx[data-skin='royal-crimson'][data-fx='capture'] { z-index: 5; background-image: url('/art/skins/royal-crimson/fx/capture-royal.png'); background-size: 900% 100%; animation: wc-fx-strip 667ms steps(9, jump-none) 180ms forwards; }
+:has(img[src$='/wp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-pawn-w.png'); }
+:has(img[src$='/bp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-pawn-b.png'); }
+:has(img[src$='/wr.png'], img[src$='/br.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-rook.png'); }
+:has(img[src$='/wb.png'], img[src$='/bb.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-bishop.png'); }
+:has(img[src$='/wn.png'], img[src$='/bn.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-knight.png'); }
+@keyframes wc-fx-strip {
+  from { opacity: 1; background-position: 0 0; }
+  to { opacity: 1; background-position: 100% 0; }
+}
+:root[data-move-effects='off'] .wc-fx[data-skin='royal-crimson']:is([data-fx='move'], [data-fx='capture']),
+:root[data-motion='reduce'] .wc-fx[data-skin='royal-crimson']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='royal-crimson']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+}
