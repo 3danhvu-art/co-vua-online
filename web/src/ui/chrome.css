@@ -133,3 +133,35 @@
 .wc .wc-route main :is(.wc-board-sidebar, .wcc-setup-options, .wce-panel) {
   animation: none;
 }
+
+/* ---------- Thanh cuộn pixel cho mọi vùng cuộn khác (trang, danh sách nước đi...) ----------
+ * Cùng token --sb-* với PixelScroll.tsx. Chrome, Edge, Opera, Safari vẽ theo ::-webkit-scrollbar;
+ * Firefox không có các phần tử giả này nên chỉ nhận màu qua scrollbar-color.
+ * Không đặt scrollbar-color ở nơi khác: Chrome bỏ qua ::-webkit-scrollbar khi phần tử có scrollbar-color. */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track {
+    background:
+      linear-gradient(to bottom, var(--sb-dot) 0 2px, transparent 2px 6px) center top / 2px 6px repeat-y,
+      var(--sb-track);
+    box-shadow: inset 2px 0 0 var(--sb-edge);
+  }
+  ::-webkit-scrollbar-track:horizontal {
+    background:
+      linear-gradient(to right, var(--sb-dot) 0 2px, transparent 2px 6px) left center / 6px 2px repeat-x,
+      var(--sb-track);
+    box-shadow: inset 0 2px 0 var(--sb-edge);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb);
+    border: 2px solid var(--sb-edge);
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 var(--sb-hi), inset -2px -2px 0 var(--sb-lo);
+  }
+  ::-webkit-scrollbar-thumb:hover { box-shadow: inset 2px 2px 0 var(--sb-hi), inset -2px -2px 0 var(--sb-lo), inset 0 0 0 4px var(--sb-hi); }
+  ::-webkit-scrollbar-corner { background: var(--sb-track); }
+  ::-webkit-scrollbar-button { display: none; }
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root { scrollbar-color: var(--sb-thumb) var(--sb-track); }
+}
