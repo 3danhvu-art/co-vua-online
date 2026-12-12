@@ -1,9 +1,12 @@
 import type { Color } from '../rules';
 import { other, type Piece, rankOf, type WeirdState } from './board';
 
-/** Quân Trợ Quân đang giả dạng của đối thủ: thấy là Tốt không chờ, quyền đi 2 ô theo hàng như Tốt thường. */
-function disguised({ masked: _masked, ...piece }: Piece, square: number): Piece {
-  return { ...piece, type: 'p', wait: 0, moved: rankOf(square) !== (piece.color === 'w' ? 1 : 6) };
+/**
+ * Quân Trợ Quân đang giả dạng của đối thủ: thấy là Tốt đang chờ (giữ masked nên không chiếu, không đi),
+ * số chờ cố định 1 để không lộ số thật; quyền đi 2 ô theo hàng như Tốt thường.
+ */
+function disguised(piece: Piece, square: number): Piece {
+  return { ...piece, type: 'p', wait: 1, moved: rankOf(square) !== (piece.color === 'w' ? 1 : 6) };
 }
 
 /**

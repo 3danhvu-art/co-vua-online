@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nameOf, parseSquare, type WeirdState } from '../../board';
-import { legalMoves, playAction, type Played, type WeirdAction, weirdInCheck } from '../../game';
+import { legalMoves, playAction, type Played, viewMoves, type WeirdAction, weirdInCheck } from '../../game';
 import { at, setup, withWeather } from '../../test-utils';
 import { weirdView } from '../../view';
 import { cardTargets } from '../play';
@@ -29,9 +29,8 @@ describe('Trợ Quân', () => {
     const r = ok(s, { card: 'reinforce', hand: 0, targets: ['d3'], piece: 'q' });
     expect(r.state.turn).toBe('b');
     expect(at(r.state, 'd3')).toMatchObject({ id: 'Rw1', color: 'w', type: 'q', masked: true, wait: 5, abilities: [], moved: true });
-    const enemy = at(weirdView(r.state, 'b'), 'd3')!;
-    expect(enemy).toMatchObject({ id: 'Rw1', type: 'p', wait: 0 });
-    expect(enemy.masked).toBeUndefined();
+    // Đối thủ thấy Tốt đang chờ, số chờ cố định 1 (thật là 5).
+    expect(at(weirdView(r.state, 'b'), 'd3')).toMatchObject({ id: 'Rw1', type: 'p', wait: 1, masked: true });
     expect(at(weirdView(r.state, 'w'), 'd3')).toMatchObject({ type: 'q', wait: 5, masked: true });
   });
 
@@ -40,6 +39,19 @@ describe('Trợ Quân', () => {
     expect(targetsOf(s)).toContain('d3');
     const r = ok(s, { card: 'reinforce', hand: 0, targets: ['d3'], piece: 'q' });
     expect(weirdInCheck(r.state)).toBe(false);
+  });
+
+  it('góc nhìn đối thủ: quân giả dạng không chiếu, Vua đi được vào ô chéo trước nó', () => {
+    // Đen đặt Hậu ở e6; Vua Trắng d4 lên d5 (ô chéo trước "Tốt" e6) theo góc nhìn của Trắng.
+    const s = withHand(setup('k7/p7/8/8/3K4/8/7P/8 b - - 0 1'), 'b', ['reinforce']);
+    const placed = ok(s, { card: 'reinforce', hand: 0, targets: ['e6'], piece: 'q' }).state;
+    expect(placed.turn).toBe('w');
+    expect(at(weirdView(placed, 'w'), 'e6')).toMatchObject({ type: 'p', wait: 1, masked: true });
+    expect(viewMoves(placed).some((m) => nameOf(m.from) === 'd4' && nameOf(m.to) === 'd5')).toBe(true);
+    const moved = ok(placed, { from: 'd4', to: 'd5' }).state;
+    // Vua Trắng ở d5, chéo trước "Tốt" e6: đặt lượt về Trắng để xét chiếu trong góc nhìn của Trắng.
+    const whiteTurn = { ...moved, turn: 'w' as const };
+    expect(weirdInCheck(weirdView(whiteTurn, 'w'))).toBe(false);
   });
 
   it('sau 5 lượt của chủ: hiện Hậu cho cả hai bên, có sự kiện reveal, đi được', () => {
