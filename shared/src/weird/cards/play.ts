@@ -14,6 +14,7 @@ import { expose } from './effects/expose';
 import { weaken } from './effects/weaken';
 import { supply } from './effects/supply';
 import { reinforce } from './effects/reinforce';
+import { fog, hiddenActive } from './effects/fog';
 import type { CardBlock, CardCode, CardInput } from './types';
 
 /** Mô-đun của một lá. state luôn là trạng thái thật, trừ targets: nhận góc nhìn của người đánh. */
@@ -49,8 +50,9 @@ export const EFFECTS: Record<CardCode, CardEffect> = {
   expose,
   supply,
   reinforce,
-  ghost: todo('ghost'),
-  fog: todo('fog'),
+  // Lượt Ma (Task 8): tạm chỉ có luật chồng hiệu ứng ẩn.
+  ghost: { ...todo('ghost'), blocked: (state, color) => hiddenActive(state, color, false) },
+  fog,
 };
 
 /**

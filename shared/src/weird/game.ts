@@ -10,7 +10,8 @@ import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
 import { cardBlock, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
 import { applySwap, bonusDraw, gainEnergy, initCards, refillFromQueue } from './cards/state';
 import type { CardBlock, CardCode, CardInput, Cards, Deck, GhostInput, SwapInput } from './cards/types';
-import { ABILITY_KINDS, type Applied, applyMove, applyPass, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { resolveMove } from './cards/hidden';
+import { ABILITY_KINDS, type Applied, applyBump, applyMove, applyPass, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -220,10 +221,12 @@ function energize(applied: Applied, mover: Color): Applied {
   return next === cards ? applied : { ...applied, state: { ...applied.state, cards: next } };
 }
 
-/** Lượt vừa đổi: bên mới chưa đánh lá nào, rồi xét mốc thêm bài. */
+/** Lượt vừa đổi (một nước): bên mới chưa đánh lá nào, sương bớt 1 nước (về 0 thì tan), rồi xét mốc thêm bài. */
 function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
   if (!state.cards) return state;
-  return bonusDraw({ ...state, cards: { ...state.cards, turnCard: false } });
+  const { fog } = state.cards;
+  const left = fog && fog.left > 1 ? { ...fog, left: fog.left - 1 } : null;
+  return bonusDraw({ ...state, cards: { ...state.cards, turnCard: false, fog: left } });
 }
 
 /** Áp dụng một hành động đã lấy từ danh sách nước hợp lệ. */
@@ -251,9 +254,18 @@ function finishTurn(state: WeirdState, applied: Applied, projectWeather: boolean
   return { state: withSeen(turnChanged(after.state), next.seen), events: [...events, ...crowned.events, ...after.events], crowned: true };
 }
 
+/** Ký hiệu nước va chạm quân ẩn: quân dời tới ô dừng (hoặc đứng yên) + dấu chiếu. */
+function bumpNotation(before: WeirdState, from: number, stopAt: number, after: WeirdState): string {
+  const status = weirdStatus(after);
+  const mark = status.over && status.reason === 'checkmate' ? '#' : weirdInCheck(after) ? '+' : '';
+  return `${LETTER[before.board[from]!.type]}${nameOf(from)}-${nameOf(stopAt)}${mark} (bị chặn bởi quân ẩn)`;
+}
+
 /**
  * Đi một nước; null nếu sai luật, ván đã kết thúc, hoặc thiếu quân phong cấp.
- * 'forbidden' nếu nước có trong góc nhìn nhưng luật thật cấm (hiệu ứng làm lộ Vua): không đổi gì, không lộ gì.
+ * Nước chọn trong góc nhìn mà luật thật không có thì xử theo luật va chạm (resolveMove):
+ * 'forbidden' nếu luật thật cấm (hiệu ứng làm lộ Vua, ô bị quân ẩn khống chế, ghim): không đổi gì, không lộ gì;
+ * va chạm quân ẩn là một nước (dừng trước quân ẩn hoặc đứng yên, mất lượt).
  */
 export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbidden' | null {
   if (weirdStatus(state).over) return null;
@@ -262,12 +274,14 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
     matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via);
   const chosen = viewMoves(state).find(wanted) ?? legalMoves(state).find(wanted);
   if (!chosen) return null;
-  const move = legalMoves(state).find(
-    (m) => m.from === chosen.from && m.to === chosen.to && m.kind === chosen.kind && m.promotion === chosen.promotion,
-  );
-  if (!move) return 'forbidden';
-  const next = advanceWeird(state, move);
-  return { state: next.state, events: next.events, notation: notation(state, move, next.events, next.state, next.crowned) };
+  const resolved = resolveMove(state, chosen, legalMoves(state));
+  if (resolved.kind === 'forbidden') return 'forbidden';
+  if (resolved.kind === 'bump') {
+    const next = finishTurn(state, applyBump(state, chosen.from, resolved.stopAt, resolved.revealed), false);
+    return { state: next.state, events: next.events, notation: bumpNotation(state, chosen.from, resolved.stopAt, next.state) };
+  }
+  const next = advanceWeird(state, resolved.move);
+  return { state: next.state, events: next.events, notation: notation(state, resolved.move, next.events, next.state, next.crowned) };
 }
 
 /** Lý do lá không đánh được lúc này (null = đánh được); ván đã hết hoặc không có bài → 'notYourTurn'. */

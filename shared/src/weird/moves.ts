@@ -60,7 +60,8 @@ export type WeirdEvent =
   | { type: 'draw'; color: Color; count: number }
   | { type: 'swap'; color: Color }
   | { type: 'expose'; piece: string; square: string; abilities: readonly AbilityCode[] }
-  | { type: 'reveal'; piece: string; square: string; as: PieceType }; // quân Trợ Quân hết chờ, hiện loại thật
+  | { type: 'reveal'; piece: string; square: string; as: PieceType } // quân Trợ Quân hết chờ, hiện loại thật
+  | { type: 'bump'; piece: string; at: string; by: string }; // va chạm quân ẩn: quân dừng ở `at`, `by` là ô quân ẩn (lộ cho người đi)
 
 /** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
 const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
@@ -490,6 +491,46 @@ export function applyPass(state: WeirdState): Applied {
       board,
       turn: other(state.turn),
       castling: state.castling,
+      ep: null,
+      halfmove: state.halfmove + 1,
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+      weather: state.weather,
+      cards: state.cards,
+    },
+    events,
+    removed: [],
+  };
+}
+
+/**
+ * Va chạm quân ẩn (spec 3.4): quân ở from dời tới stopAt (hoặc đứng yên nếu bằng from), không ăn;
+ * là một nước bình thường cho mọi bộ đếm (đổi lượt, halfmove +1). by: ô quân ẩn đã chặn.
+ */
+export function applyBump(state: WeirdState, from: number, stopAt: number, by: number): Applied {
+  const board = [...state.board];
+  const castling = { ...state.castling };
+  const piece = board[from]!;
+  const events: WeirdEvent[] = [];
+  const moves = stopAt !== from;
+  if (moves) {
+    board[from] = null;
+    board[stopAt] = { ...piece, moved: true };
+    const right = CORNERS[nameOf(from)];
+    if (right) castling[right] = false;
+    if (piece.type === 'k') {
+      castling[`${state.turn}k`] = false;
+      castling[`${state.turn}q`] = false;
+    }
+    events.push({ type: 'move', piece: piece.id, from: nameOf(from), to: nameOf(stopAt), kind: 'normal' });
+  }
+  events.push({ type: 'bump', piece: piece.id, at: nameOf(stopAt), by: nameOf(by) });
+  upkeep(board, state.turn, moves ? stopAt : null, events);
+  return {
+    state: {
+      board,
+      turn: other(state.turn),
+      castling,
       ep: null,
       halfmove: state.halfmove + 1,
       fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),

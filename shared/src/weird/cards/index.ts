@@ -6,3 +6,4 @@ export {
 } from './catalog';
 export { deckErrors } from './deck';
 export { applySwap, bonusDraw, drawInto, gainEnergy, initCards, plyOf, refillFromQueue } from './state';
+export { hiddenFrom, inFogZone, resolveMove, type Resolved } from './hidden';
