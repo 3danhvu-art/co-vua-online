@@ -35,7 +35,10 @@ export function ghostMoves(state: WeirdState): { from: string; to: string }[] {
   const owner = ghostOf.color;
   const enemy = other(owner);
   const view = weirdView(state, enemy);
-  const board = view.board.map((p) => (p?.color === owner ? { ...p, abilities: [], boost: 0 } : p));
+  // Quân đã đi giả coi như đã đi (Tốt không đi 2 ô từ vị trí giả).
+  const board = view.board.map((p) =>
+    p?.color === owner ? { ...p, abilities: [], boost: 0, moved: p.moved || ghostOf.at[p.id] !== undefined } : p,
+  );
   const plain: WeirdState = {
     ...view,
     board,

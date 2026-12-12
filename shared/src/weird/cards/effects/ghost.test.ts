@@ -70,23 +70,75 @@ describe('Lượt Ma', () => {
     expect(playAction(ended.state, { ghost: null })).toBeNull();
   });
 
-  it('hết lượt thứ 3: ghostEnd liệt kê f3 → g1, ghost = null', () => {
+  it('hết lượt thứ 3: bóng giả còn suốt lượt đối thủ; đầu lượt kế của chủ ghostEnd liệt kê f3 → g1, ghost = null', () => {
     const s = hands('k7/7p/8/8/8/8/7P/4K1N1 w - - 0 1', ['ghost']);
     let r = ghosted(s, 'g1', 'f3');
     r = ok(r.state, { from: 'a8', to: 'b8' });
     r = ok(r.state, { ghost: null });
-    expect(r.events.some((e) => e.type === 'ghostEnd')).toBe(false);
     r = ok(r.state, { from: 'b8', to: 'a8' });
     r = ok(r.state, { ghost: null });
+    // Nước giả thứ 3 xong: Đen vẫn thấy bóng giả trong lượt của mình.
+    expect(r.events.some((e) => e.type === 'ghostEnd')).toBe(false);
+    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 0, at: { g1: sq('f3') } });
+    expect(r.state.turn).toBe('b');
+    expect(at(weirdView(r.state, 'b'), 'f3')).toMatchObject({ id: 'g1' });
+    expect(playAction(r.state, { ghost: null })).toBeNull();
+    // Tới lượt Trắng: bóng giả trượt về.
+    r = ok(r.state, { from: 'a8', to: 'b8' });
     expect(r.events).toContainEqual({ type: 'ghostEnd', color: 'w', pieces: [{ id: 'g1', from: 'f3', to: 'g1' }] });
     expect(r.state.cards!.ghost).toBeNull();
-    expect(r.state.turn).toBe('b');
+    expect(r.state.turn).toBe('w');
     const black = weirdView(r.state, 'b');
     expect(at(black, 'g1')).toMatchObject({ id: 'g1' });
     expect(at(black, 'f3')).toBeNull();
-    // Lượt sau của chủ đi thật.
-    r = ok(r.state, { from: 'a8', to: 'b8' });
+    // Chủ đi thật.
+    expect(playAction(r.state, { ghost: null })).toBeNull();
     expect(ok(r.state, { from: 'g1', to: 'f3' }).state.turn).toBe('b');
+  });
+
+  it('Tốt đã đi giả không đi 2 ô từ vị trí giả', () => {
+    const s = hands('k7/7p/8/8/8/8/4P3/4K3 w - - 0 1', ['ghost']);
+    const first = ghosted(s, 'e2', 'e3');
+    const turn2 = ok(first.state, { from: 'h7', to: 'h6' }).state;
+    const moves = ghostMoves(turn2);
+    expect(moves).toContainEqual({ from: 'e3', to: 'e4' });
+    expect(moves).not.toContainEqual({ from: 'e3', to: 'e5' });
+  });
+
+  it('Xe đối thủ trượt qua vị trí thật g1: bị chặn, bóng giả f3 tan', () => {
+    const s = hands('k7/7p/8/8/8/8/4K2P/6Nr w - - 0 1', ['ghost']);
+    const r = ok(ghosted(s, 'g1', 'f3').state, { from: 'h1', to: 'c1' });
+    expect(r.events).toContainEqual({ type: 'bump', piece: 'h1', at: 'h1', by: 'g1' });
+    expect(r.events).toContainEqual({ type: 'ghostHit', piece: 'g1', square: 'f3' });
+    expect(r.state.cards!.ghost!.at).toEqual({});
+    const black = weirdView(r.state, 'b');
+    expect(at(black, 'f3')).toBeNull();
+    expect(at(black, 'g1')).toMatchObject({ id: 'g1', type: 'n' });
+  });
+
+  it('nước ability vào ô bóng giả (Jump qua bóng giả khác): ăn hụt, không bao giờ forbidden', () => {
+    const s = withHand(withHand(setup('k7/7p/8/8/8/r7/7P/1N2K1N1 w - - 0 1', { a3: ['jump'] }), 'w', ['ghost']), 'b', []);
+    let r = ghosted(s, 'b1', 'c3');
+    r = ok(r.state, { from: 'h7', to: 'h6' });
+    r = ok(r.state, { ghost: { from: 'g1', to: 'f3' } });
+    const hit = playAction(r.state, { from: 'a3', to: 'f3', via: 'jump' });
+    if (!hit || hit === 'forbidden') throw new Error(`jump: ${hit}`);
+    expect(at(hit.state, 'f3')).toMatchObject({ id: 'a3', type: 'r', spent: ['jump'] });
+    expect(at(hit.state, 'g1')).toMatchObject({ id: 'g1', type: 'n' });
+    expect(hit.events).toContainEqual({ type: 'ghostHit', piece: 'g1', square: 'f3' });
+    expect(hit.state.cards!.ghost!.at).toEqual({ b1: sq('c3') });
+    expect(hit.state.turn).toBe('w');
+  });
+
+  it('ô giả có quân thật tới (Bash đẩy vào): bóng giả tan, không che quân thật', () => {
+    const s = withHand(withHand(setup('k7/7p/8/5p2/5P2/8/7P/4K1N1 w - - 0 1', { f5: ['bash'] }), 'w', ['ghost']), 'b', []);
+    const r = ok(ghosted(s, 'g1', 'f3').state, { from: 'f5', to: 'f4', via: 'bash' });
+    expect(at(r.state, 'f3')).toMatchObject({ id: 'f4', type: 'p', color: 'w' });
+    expect(r.events).toContainEqual({ type: 'ghostHit', piece: 'g1', square: 'f3' });
+    expect(r.state.cards!.ghost!.at).toEqual({});
+    const black = weirdView(r.state, 'b');
+    expect(at(black, 'f3')).toMatchObject({ id: 'f4' });
+    expect(at(black, 'g1')).toMatchObject({ id: 'g1' });
   });
 
   it('nước giả không được ăn, không được đứng chỗ chiếu Vua đối thủ', () => {

@@ -34,7 +34,7 @@ export type CardSide = {
 };
 
 /**
- * Lượt Ma: bên dùng; số lượt mất còn lại, kể cả lượt đang chơi (3 khi vừa đánh);
+ * Lượt Ma: bên dùng; số lượt mất còn lại, kể cả lượt đang chơi (3 khi vừa đánh; 0 = đã đi đủ, bóng giả còn tới đầu lượt kế của chủ);
  * at: định danh quân đã đi giả → ô giả (đối thủ thấy quân ở đó, ô thật trông trống).
  */
 export type Ghost = { color: Color; turns: number; at: Readonly<Record<string, number>> };

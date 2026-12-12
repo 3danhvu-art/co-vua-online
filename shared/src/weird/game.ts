@@ -2,7 +2,7 @@ import type { Color, Promotion, Status } from '../rules';
 import { type AbilityCode, boardFromFen, fileOf, initialBoard, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
 import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from './view';
 import { initWeather } from './weather';
-import { envOf } from './weather/env';
+import { between, envOf } from './weather/env';
 import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
@@ -10,10 +10,9 @@ import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
 import { cardBlock, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
 import { applySwap, bonusDraw, gainEnergy, initCards, refillFromQueue } from './cards/state';
 import type { CardBlock, CardCode, CardInput, Cards, Deck, GhostInput, SwapInput } from './cards/types';
-import { decoyAt, dropDecoy, resolveMove } from './cards/hidden';
+import { decoyAt, dropDecoy, ghostPieces, hiddenFrom, resolveMove, type Resolved } from './cards/hidden';
 import { endGhost, ghostMoves } from './cards/effects/ghost';
 import { ABILITY_KINDS, type Applied, applyBump, applyMove, applyPass, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
-import type { Resolved } from './cards/hidden';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -249,20 +248,33 @@ function hiddenCheck<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; 
   const cards = state.cards;
   if (!cards || (!cards.ghost && !cards.fog) || state.weather?.lost) return { state, events: [] };
   let next = state;
+  const events: WeirdEvent[] = [];
   if (cards.ghost) {
+    // Bóng giả không bao giờ che quân thật: ô giả có quân thật tới (bị đẩy, đi vào…) thì bóng tan (ghostHit).
+    // Ô giả là vị trí thật của quân Lượt Ma khác thì quân đó vốn đã ẩn: giữ.
+    const owner = cards.ghost.color;
+    const moved = new Set(ghostPieces(state, other(owner)).map((g) => g.real));
     const alive = new Set(state.board.flatMap((p) => (p ? [p.id] : [])));
-    const at = Object.fromEntries(Object.entries(cards.ghost.at).filter(([id]) => alive.has(id)));
+    const at: Record<string, number> = {};
+    for (const [id, fake] of Object.entries(cards.ghost.at)) {
+      if (!alive.has(id)) continue;
+      if (state.board[fake] && !moved.has(fake)) events.push({ type: 'ghostHit', piece: id, square: nameOf(fake) });
+      else at[id] = fake;
+    }
     next = { ...state, cards: { ...cards, ghost: { ...cards.ghost, at } } };
   }
   const full: WeirdState = { ...next, seen: [] };
   const ghost = next.cards!.ghost;
-  const ownerChecked = ghost?.color === next.turn && inCheck(next.board, next.turn, envOf(next));
-  if (!ownerChecked && !viewStuck(full)) return { state: next, events: [] };
+  const ownerTurn = ghost?.color === next.turn;
+  // Hết lượt thứ GHOST_TURNS: bóng giả trượt về khi tới lượt kế của chủ (spec 3.2).
+  const over = ownerTurn && ghost!.turns === 0;
+  const ownerChecked = ownerTurn && inCheck(next.board, next.turn, envOf(next));
+  if (!over && !ownerChecked && !viewStuck(full)) return { state: next, events };
   if (ghost) {
     const ended = endGhost(next);
-    return { state: ended.state, events: [ended.event] };
+    return { state: ended.state, events: [...events, ended.event] };
   }
-  return { state: { ...next, cards: { ...next.cards!, fog: null } }, events: [] };
+  return { state: { ...next, cards: { ...next.cards!, fog: null } }, events };
 }
 
 /** Lượt mới bắt đầu: turnChanged rồi xét kết thúc sớm hiệu ứng ẩn. */
@@ -327,7 +339,17 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
   const resolved = decoy ? onDecoy(state, chosen) : resolveMove(state, chosen, legalMoves(state));
   if (resolved.kind === 'forbidden') return 'forbidden';
   if (resolved.kind === 'bump') {
-    const next = finishTurn(state, applyBump(state, chosen.from, resolved.stopAt, resolved.revealed), false);
+    let bumped = applyBump(state, chosen.from, resolved.stopAt, resolved.revealed);
+    // Đụng vị trí thật của quân Lượt Ma: quân đó lộ, bóng giả của nó tan.
+    const ghostHit = ghostPieces(state, state.turn).find((g) => g.real === resolved.revealed);
+    if (ghostHit) {
+      bumped = {
+        ...bumped,
+        state: dropDecoy(bumped.state, ghostHit.piece.id),
+        events: [...bumped.events, { type: 'ghostHit', piece: ghostHit.piece.id, square: nameOf(ghostHit.fake) }],
+      };
+    }
+    const next = finishTurn(state, bumped, false);
     return { state: next.state, events: next.events, notation: bumpNotation(state, chosen.from, resolved.stopAt, next.state) };
   }
   if (!decoy) {
@@ -347,20 +369,17 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
 
 /**
  * Nước (trong góc nhìn) vào ô có bóng giả: thật ra ô đó trống (hoặc là vị trí thật của quân ẩn khác).
- * Theo luật thật cùng kiểu nước, nếu không có thì nước thường tới ô đó (Tốt ăn chéo vào ô trống: đi chéo như nước thường,
- * miễn Vua an toàn); trên đường có quân ẩn thì va chạm như thường.
+ * Theo luật va chạm trước (nước thật, va quân ẩn trên đường); còn lại mọi nước hợp lệ trong góc nhìn
+ * (kể cả nước ability: jump, bash, quick; Tốt ăn chéo) là đi tới ô đó — ăn hụt, không bao giờ 'forbidden' —
+ * trừ khi luật thật cấm vì Vua (spec 3.4 mục 1, 5).
  */
 function onDecoy(state: WeirdState, chosen: WeirdMove): Resolved {
-  const legal = legalMoves(state);
-  const resolved = resolveMove(state, chosen, legal);
+  const resolved = resolveMove(state, chosen, legalMoves(state));
   if (resolved.kind !== 'forbidden') return resolved;
-  const plain = legal.find((m) => m.from === chosen.from && m.to === chosen.to && m.kind === 'normal' && m.promotion === chosen.promotion);
-  if (plain) return { kind: 'real', move: plain };
-  const piece = state.board[chosen.from]!;
-  const diagonal = piece.type === 'p' && fileOf(chosen.from) !== fileOf(chosen.to) && !state.board[chosen.to];
-  if (!diagonal || chosen.kind !== 'normal') return resolved;
-  const move: WeirdMove = { from: chosen.from, to: chosen.to, kind: 'normal', ...(chosen.promotion ? { promotion: chosen.promotion } : {}) };
-  return inCheck(applyMove(state, move, false).state.board, state.turn, envOf(state)) ? resolved : { kind: 'real', move };
+  const hidden = hiddenFrom(state, state.turn);
+  const path = chosen.kind === 'jump' ? [] : (between(chosen.from, chosen.to) ?? []);
+  if (path.some((sq) => hidden.has(sq))) return resolved;
+  return inCheck(applyMove(state, chosen, false).state.board, state.turn, envOf(state)) ? resolved : { kind: 'real', move: chosen };
 }
 
 /** Lý do lá không đánh được lúc này (null = đánh được); ván đã hết hoặc không có bài → 'notYourTurn'. */
@@ -424,12 +443,13 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
 
 /**
  * Nước giả kết thúc một lượt Lượt Ma của bên đang đi (null = không đi nước giả):
- * ghi ô giả của quân, rồi kết thúc lượt như lượt bỏ (bộ đếm, thời tiết); hết lượt thứ GHOST_TURNS thì ghostEnd.
+ * ghi ô giả của quân, rồi kết thúc lượt như lượt bỏ (bộ đếm, thời tiết), turns − 1.
+ * Sau lượt thứ GHOST_TURNS (turns = 0) bóng giả còn nguyên suốt lượt đối thủ; ghostEnd ở đầu lượt kế của chủ (hiddenCheck).
  */
 function playGhost(state: WeirdState, input: GhostInput): Played | null {
   const cards = state.cards!;
   const ghost = cards.ghost;
-  if (!ghost || ghost.color !== state.turn) return null;
+  if (!ghost || ghost.color !== state.turn || ghost.turns <= 0) return null;
   let at = ghost.at;
   if (input.ghost) {
     const { from, to } = input.ghost;
@@ -441,18 +461,11 @@ function playGhost(state: WeirdState, input: GhostInput): Played | null {
     // Đi giả về đúng ô thật thì không còn là bóng giả.
     at = state.board[target]?.id === id ? rest : { ...rest, [id]: target };
   }
-  const turns = ghost.turns - 1;
-  let marked: WeirdState = { ...state, cards: { ...cards, ghost: { ...ghost, turns, at } } };
-  const events: WeirdEvent[] = [];
-  if (turns === 0) {
-    const ended = endGhost(marked);
-    marked = ended.state;
-    events.push(ended.event);
-  }
+  const marked: WeirdState = { ...state, cards: { ...cards, ghost: { ...ghost, turns: ghost.turns - 1, at } } };
   // Như lá tính nước: bộ đếm của bên đi, đổi lượt; bỏ sự kiện pass (không phải bỏ lượt thật).
   const passed = applyPass(marked);
   const upkept = passed.events.filter((e) => e.type !== 'pass');
-  const next = finishTurn(state, { state: passed.state, events: [...events, ...upkept], removed: [] }, false);
+  const next = finishTurn(state, { state: passed.state, events: upkept, removed: [] }, false);
   const notation = input.ghost ? `[ghost ${input.ghost.from}-${input.ghost.to}]` : '[ghost]';
   return { state: next.state, events: next.events, notation };
 }
