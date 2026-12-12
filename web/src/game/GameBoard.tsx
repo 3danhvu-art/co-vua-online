@@ -148,6 +148,7 @@ export default function GameBoard({
   const outcome = result ?? (chess.isCheckmate() ? (chess.turn() === you ? 'lose' : 'win') : chess.isGameOver() ? 'draw' : undefined);
   const resultSquare = outcome ? kingOf(you) : undefined;
   const checkedKing = chess.inCheck() ? kingOf(chess.turn()) : undefined;
+  const matedKing = chess.isCheckmate() ? checkedKing : undefined;
   const fxBySquare = boardFx({
     own: skin.id,
     sideSkins,
@@ -155,6 +156,7 @@ export default function GameBoard({
       ? { to: lastMove.to, side: lastMove.color, capture: !!lastMove.captured, promote: !!lastMove.promotion }
       : null,
     check: checkedKing ? { square: checkedKing, by: chess.turn() === 'w' ? 'b' : 'w' } : null,
+    mate: matedKing ? { square: matedKing, side: chess.turn() } : null,
     judgement: lastMove && lastMoveKind && !markMate ? { square: lastMove.to, kind: lastMoveKind } : null,
     result: outcome && resultSquare ? { square: resultSquare, outcome } : null,
   });

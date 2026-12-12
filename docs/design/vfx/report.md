@@ -77,3 +77,19 @@ Checked by `web/src/vfx/vfx.test.ts`: for the painter effects (burn, bash), inte
 - Mount two canvases (under and over the pieces) on `PixelBoard` and `GameBoard` and call the two functions from the `WeirdEvent` stream (`skill`, `burned`, `push`) and the weather tiles. For `burned` and a piece lost in a hole (`fell`), pass the piece image as `sprite` and remove the piece at once. For Ice Wall and Chill, start one loop per square with that square's piece (restart it when the piece changes). Nothing here touches game logic.
 - Needed for later effects: events for freeze, weakened and stun ending, or permission to read `piece.stun`, `piece.weak`, `piece.burn` directly for status effects.
 - The old CSS weather marks (`.wcb-fx.wall` and friends, gradients and flicker) break the alpha and no-gradient rule; they can be replaced by these effects once wired.
+
+## Board skin VFX
+
+Sprite strips per skin in `web/public/art/skins/<id>/fx/` (format: `docs/design/art/skin-checklist.md` section 4: 40x40 frames, alpha 0/255, at most 4 colours plus outline, 12 fps), played by CSS on the `.wc-fx` hooks in `web/src/ui/board-effects.css`. Each strip ends with one blank frame so the layer ends empty; the layer is invisible during the 180 ms slide. Hidden in reduced motion and with move effects off. Sources (pixelfx) and previews in `docs/design/vfx/skins/<id>/`.
+
+| Skin | Effect | Frames | Layer | Look |
+|---|---|---|---|---|
+| `sakura-blossom` (rare) | `move` | 6 (0.5 s) | under | a ring of pollen dust, eight cherry petals burst from the foot and whirl half a turn round the piece's sides, shrinking away |
+| `sakura-blossom` (rare) | `capture` | 8 (0.67 s) | over | a blossoming branch whips across the square corner to corner with a white streak and a flash ring, snaps away, the taken piece breaks into a storm of petals that flutter down to the edges; the middle 20x20 is clear from frame 3 |
+
+| `royal-crimson` (rare) | `move` | 6 (0.5 s) | under | a gold royal seal stamps under the foot, four damask diamonds fly out, four-point glints pop at the sides; **pawns**: a plain wine carpet with gold hems rolls out and frays |
+| `royal-crimson` (rare) | `capture` | 8 (0.67 s) | over | by the capturing piece (read from its image with `:has()`): queen and king a gold sword slash then gold coins; rook a shield ram; bishop gold lightning from above; knight hoof prints and clods; pawn a spear thrust, silver for white and black iron for black |
+
+Log of `board-effects.css` edits:
+- 2026-12-12: sakura-blossom `move` and `capture` rules (owner-approved draft).
+- 2026-12-12: royal-crimson `move` and `capture` rules, capture chosen per piece with `:has(img[src$='/<code>.png'])` (owner-approved draft); shared `wc-fx-strip` keyframes.

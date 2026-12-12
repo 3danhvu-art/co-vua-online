@@ -111,7 +111,8 @@ it('gắn data-fx cho nước vừa đi, theo skin của bên đi, rồi gỡ đ
 it('đánh dấu chiếu, đánh giá nước đi và kết quả ván', () => {
   const mate = ['f3', 'e5', 'g4', 'Qh4#'];
   render(<GameBoard moves={mate} orientation="white" enabled={false} onMove={() => {}} />);
-  expect(fxOf('e1').fx).toBe('check result-lose');
+  expect(fxOf('e1').fx).toBe('check mate result-lose');
+  expect(fxOf('e1').layer('mate')?.dataset.skin).toBe('default');
   expect(fxOf('e1').layer('result-lose')?.dataset.skin).toBe('default');
 
   render(<GameBoard moves={['e4']} orientation="black" enabled={false} onMove={() => {}} lastMoveKind="great" result="draw" />);

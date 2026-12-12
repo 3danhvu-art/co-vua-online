@@ -1,6 +1,6 @@
 {
   "id": "sakura-blossom",
-  "rarity": "common",
+  "rarity": "rare",
   "baseTheme": "light",
   "pieces": true,
   "tiles": true,
@@ -12,6 +12,9 @@
     "--last-dark": "#e9c46a",
     "--board-frame": "url('/art/skins/sakura-blossom/frame.png')"
   },
-  "fx": [],
+  "fx": [
+    "move",
+    "capture"
+  ],
   "preview": "preview.png"
 }

@@ -51,6 +51,8 @@ type Props = {
   result?: Outcome | null;
   /** Side the result belongs to; defaults to the side at the bottom of the board. */
   resultSide?: Side;
+  /** Side that is checkmated; its King gets the `mate` effect in that side's skin. */
+  mated?: Side | null;
   /** Lớp vẽ thêm trong khung bàn, sau lưới ô (VFX của Weird). */
   overlay?: ReactNode;
 };
@@ -72,7 +74,7 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, sideSkins, judgement = null, result = null, resultSide = orientation, overlay,
+  label, sideSkins, judgement = null, result = null, resultSide = orientation, mated = null, overlay,
 }: Props) {
   const { t } = useLocale();
   const own = useSkin().skin.id;
@@ -81,11 +83,13 @@ export default function PixelBoard({
   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
   const resultSquare = result ? kingOf(resultSide) : undefined;
+  const matedSquare = mated ? kingOf(mated) : undefined;
   const fxBySquare = boardFx({
     own,
     sideSkins,
     landed: landing && fx && mover ? { to: fx.to, side: mover, capture: fx.capture, promote: !!fx.promote } : null,
     check: fx?.check && checkedKing ? { square: fx.check, by: checkedKing[0] === 'w' ? 'b' : 'w' } : null,
+    mate: mated && matedSquare ? { square: matedSquare, side: mated } : null,
     judgement,
     result: result && resultSquare ? { square: resultSquare, outcome: result } : null,
   });

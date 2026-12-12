@@ -47,3 +47,13 @@ describe('WeirdLocal hết ván vì nước ăn bị cấm', () => {
     expect(screen.queryByText(NOTE)).toBeNull();
   });
 });
+
+describe('WeirdLocal chiếu hết', () => {
+  it('gắn hiệu ứng mate lên vua của bên bị chiếu hết', () => {
+    mocks.reason = 'checkmate';
+    const { container } = render(<WeirdLocal />);
+    const king = container.querySelector<HTMLElement>("[data-sq='e1']");
+    expect(king?.dataset.fx?.split(' ')).toContain('mate');
+    expect(container.querySelector("[data-sq='e8'] .wc-fx[data-fx='mate']")).toBeNull();
+  });
+});
