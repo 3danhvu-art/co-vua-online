@@ -1,0 +1,64 @@
+# Yêu cầu của AI 2 (VFX) gửi các vai khác
+
+## 1. Chọn sẵn kỹ năng và ô ngay lúc bắt đầu cảnh báo (gửi Claude code và AI 1 UI; thay đổi luật đã được chủ dự án DUYỆT 2026-12-12)
+
+Chủ dự án đã chốt (2026-12-12): từ 8 nước trước khi kỹ năng thời tiết phát động, **mỗi ô sắp dính hiệu ứng hiện khung cảnh báo riêng theo kỹ năng**.
+
+Điều này khác spec hiện tại (`docs/superpowers/specs/2026-12-11-thoi-tiet-design.md`, mục 3: "Cảnh báo không lộ ô", "Ô bị chọn chỉ hiện lúc kỹ năng phát động"). Hiện `shared/src/weird/weather/advance.ts` chỉ bốc kỹ năng lúc đợt bắt đầu và chọn ô lúc phát động, nên client chưa biết ô để cảnh báo.
+
+Đề nghị:
+- Khi đặt lịch đợt (`next`), bốc luôn kỹ năng đầu và chọn sẵn ô cho nó, lưu vào trạng thái thời tiết. Kỹ năng thứ hai: chọn ô lúc đợt bắt đầu (cảnh báo 1–4 nước).
+- **Đã chốt:** nếu lúc phát động một ô đã chọn sẵn đang có Vua (của bên nào cũng vậy), **bỏ ô đó và chọn ngẫu nhiên một ô khác** theo luật chọn ô thường (không phải ô Vua, không trùng ô khác trong cùng lần phát động); kỹ năng **vẫn phát động** đủ số ô.
+- Cần sửa spec `docs/superpowers/specs/2026-12-11-thoi-tiet-design.md` mục 3: bỏ "Cảnh báo không lộ ô" và "Ô bị chọn chỉ hiện lúc kỹ năng phát động"; thay bằng "Từ 8 nước trước khi phát động, các ô sẽ dính hiện khung cảnh báo riêng theo kỹ năng".
+- AI 1 (UI): bảng thời tiết nên ghi tên kỹ năng sắp tới cùng số nước, kèm `warningIcon(skill)`; ô cảnh báo vẫn có ký hiệu chữ theo spec mục 107 (không chỉ dựa vào màu).
+- Đưa kỹ năng, ô và số nước còn lại vào sự kiện/giao diện để client gọi VFX.
+
+Phía client gọi (đã có trong `web/src/vfx/index.ts`):
+
+```ts
+// sau mỗi nước, khi còn 8..1 nước tới lúc phát động: dừng khung cũ rồi gọi lại với số nước mới
+stop = startWarning({ under, over }, skill, squares, movesLeft, board);
+// biểu tượng kỹ năng cho bảng thời tiết
+panel.append(warningIcon(skill, 2)!);
+```
+
+## 2. Bàn giao cho Claude (code): ráp VFX vào game (2026-12-12)
+
+Đã được chủ dự án duyệt: thời tiết, cảnh báo theo ô, 10 hiệu ứng ability, 6 trạng thái quân (gồm thanh bỏng và `status.burnout`). Chi tiết từng hiệu ứng và thứ tự ô ở `docs/design/vfx/report.md`; xem thử `docs/design/vfx/index.html`, GIF ở `docs/design/vfx/gif/`.
+
+Gợi ý nối sự kiện (`shared/src/weird/moves.ts`) với tên VFX, gọi `playEffect(target, name, squares, board)`:
+
+| Sự kiện | VFX | Ô truyền vào |
+|---|---|---|
+| `shield` | `ability.shield` | `[ô quân được che, ô quân tấn công]` |
+| `ignore` (Break) | `ability.break` | `[ô mục tiêu, ô quân ăn]` |
+| `ability` khi `ability === 'jump'` | `ability.jump` | `[ô đi, ô đến, ô bị nhảy qua]` |
+| `ability` khi `ability === 'quick'` | `ability.quick` | `[ô đi, ô đến]` |
+| `boom` | `ability.boom` | `[ô Tốt, ...ô của các quân trong removed]` |
+| `boost` | `ability.confident` | `[ô quân ăn, ...ô của affected]` |
+| `zombie` | `ability.zombie` | `[square]`; hiện quân sống lại từ khoảng 0,3 s |
+| Force Castle | `ability.castle` | `[ô Xe đi, ô Xe đến, ô Vua đến]` |
+| `crown` | `ability.struggle` | `[square]` |
+| `fear` | `ability.fear` | `[ô quân bị ăn, ...ô của affected]` |
+| `push` | `ability.bash` | `[from, to]` |
+| `burned` | `death.burned` + `status.burnout` | `[square]`, cùng lúc |
+| `fell` | `death.fell` | `[square]` |
+| `skill` | `weather.rock` (rock) hoặc bật loop `weather.*` | `squares` |
+
+Trạng thái quân: sau mỗi nước, với mỗi quân gọi `statusEffects(piece)` rồi `startAmbient(target, name, [ô], board)` cho từng tên; dừng loop cũ khi quân đi hoặc số đếm đổi.
+
+Chưa làm (chờ cơ chế): VFX card, board skill, hiệu ứng xuất hiện/biến mất của thời tiết.
+
+## 3. Chia lại vai: AI 2 phụ trách toàn bộ VFX (chủ dự án quyết 2026-12-12; gửi Dev, AI 3)
+
+Chủ dự án quyết: VFX của skin mặc định và của từng skin (`idle move capture check promote ambient eval-* result-*`) chuyển từ AI 3 sang AI 2. AI 3 giữ ô, khung, quân, ảnh xem trước của skin.
+
+Nhờ Dev cập nhật tài liệu vai (ngoài thư mục của AI 2):
+- `docs/roles/README.md`: dòng AI 2 thành "Toàn bộ VFX: ability, card, skill, thời tiết, và VFX của skin mặc định và từng skin"; dòng AI 3 bỏ "kèm VFX của skin".
+- `docs/roles/ai2-vfx.md`: thay đoạn "Từ 2026-12-11 ..." bằng quyết định mới; thêm vào thư mục của AI 2: `web/src/ui/board-effects.css` và `web/public/art/skins/<id>/fx/`.
+- `docs/roles/ai3-art.md`: bỏ VFX của skin và `web/src/ui/board-effects.css` khỏi phần của AI 3.
+- `docs/design/skin-checklist.md` mục "5. VFX của skin": người làm là AI 2.
+
+AI 3: phần 4 của `docs/design/art/skin-checklist.md` (nhánh `design/ai3-skin-checklist`) ghi "(AI 2)" thay cho "(AI 3)"; định dạng sprite và `fx.json` giữ nguyên. Với mỗi skin mới, ghi bảng màu và ý tưởng trong `docs/design/art/report.md` để AI 2 làm VFX khớp.
+
+Cho tới khi tài liệu vai được sửa, AI 2 chỉ làm trong thư mục hiện có (`web/src/vfx/`, `web/public/vfx/`, `docs/design/vfx/`): bản nháp VFX skin mặc định và trang xem thử để duyệt trước, chưa sửa `board-effects.css`.
