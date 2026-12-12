@@ -12,6 +12,7 @@ import * as chillFloor from './pixelfx/fx/weird/chill-floor.js';
 import * as fireRock from './pixelfx/fx/weird/fire-rock.js';
 import * as iceBlock from './pixelfx/fx/weird/ice-block.js';
 import * as lavaFloor from './pixelfx/fx/weird/lava-floor.js';
+import * as statusFx from './pixelfx/fx/weird/status.js';
 import * as warnTile from './pixelfx/fx/weird/warn-tile.js';
 import * as pit from './pixelfx/fx/weird/pit.js';
 import * as pitFall from './pixelfx/fx/weird/pit-fall.js';
@@ -252,6 +253,20 @@ const bash: Effect = {
   },
 };
 
+/* ---------- Piece status markers (loops on the piece's square, kept to the margin, foot and over the head) ---------- */
+// status.stun, status.weak, status.fear, status.boost, status.wait (zombie waiting), status.burn.1 .. status.burn.4
+// (one flame pip per stack). Start one with startAmbient on the piece's square; stop it when the count reaches 0.
+const status = (kind: string, level = 1) =>
+  pixelfx(`status.${kind}`, statusFx, { fps: 8, frames: 16, still: 3, seeds: [1, 4], clip: true, options: { kind, level } });
+export const STATUS: Record<string, Effect> = {
+  'status.stun': status('stun'),
+  'status.weak': status('weak'),
+  'status.fear': status('fear'),
+  'status.boost': status('boost'),
+  'status.wait': status('wait'),
+  ...Object.fromEntries([1, 2, 3, 4].map((n) => [`status.burn.${n}`, status('burn', n)])),
+};
+
 /** One-shot effects by name. */
 export const ONE_SHOT: Record<string, Effect> = {
   'weather.rock': rock,
@@ -276,6 +291,7 @@ export const AMBIENT: Record<string, Effect> = {
   'weather.chill': chill,
   'weather.quake': quake,
   'weather.collapse': collapse,
+  ...STATUS,
 };
 
 /* ---------- Weather warnings on the squares about to be hit (pixelfx, under the pieces) ---------- */

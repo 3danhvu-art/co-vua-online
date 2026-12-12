@@ -27,6 +27,13 @@ const SCENES: Scene[] = [
   { label: 'Chill (loop), a1 e1 b5', name: 'weather.chill', squares: ['a1', 'e1', 'b5'], kind: 'loop' },
   { label: 'Quake (loop), d4 g7 h3', name: 'weather.quake', squares: ['d4', 'g7', 'h3'], kind: 'loop' },
   { label: 'Collapse hole (loop), c5 f3 e8', name: 'weather.collapse', squares: ['c5', 'f3', 'e8'], kind: 'loop' },
+  { label: 'Status: stunned (loop), d4', name: 'status.stun', squares: ['d4'], kind: 'loop' },
+  { label: 'Status: weak (loop), e5', name: 'status.weak', squares: ['e5'], kind: 'loop' },
+  { label: 'Status: fear (loop), c3 f6', name: 'status.fear', squares: ['c3', 'f6'], kind: 'loop' },
+  { label: 'Status: boosted (loop), d5', name: 'status.boost', squares: ['d5'], kind: 'loop' },
+  { label: 'Status: zombie waiting (loop), f5', name: 'status.wait', squares: ['f5'], kind: 'loop' },
+  { label: 'Status: burn 2 stacks (loop), e4', name: 'status.burn.2', squares: ['e4'], kind: 'loop' },
+  { label: 'Status: burn 4 stacks (loop), e4', name: 'status.burn.4', squares: ['e4'], kind: 'loop' },
   { label: 'Piece falls into a hole, e8', name: 'death.fell', squares: ['e8'], kind: 'once' },
 ];
 

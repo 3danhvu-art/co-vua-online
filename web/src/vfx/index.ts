@@ -254,3 +254,18 @@ export function warningIcon(skill: string, scale = 1, glow = false): HTMLCanvasE
   return cv;
 }
 
+
+/** Counts a piece carries (the `Piece` fields of the same names); any missing field counts as 0. */
+export type StatusCounts = Partial<Record<'stun' | 'weak' | 'fear' | 'boost' | 'wait' | 'burn', number>>;
+
+/**
+ * The status loops a piece should show, in drawing order: start each with startAmbient on the piece's square and
+ * restart when the list changes. Burn shows one flame pip per stack (1 to 4).
+ */
+export function statusEffects(counts: StatusCounts): string[] {
+  const out: string[] = [];
+  const burn = Math.min(4, Math.max(0, Math.floor(counts.burn ?? 0)));
+  if (burn > 0) out.push(`status.burn.${burn}`);
+  for (const k of ['wait', 'boost', 'weak', 'fear', 'stun'] as const) if ((counts[k] ?? 0) > 0) out.push(`status.${k}`);
+  return out;
+}

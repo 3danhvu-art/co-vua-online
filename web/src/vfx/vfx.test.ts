@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AMBIENT, ONE_SHOT, WARN, warnLevel } from './effects';
-import { AMBIENT_NAMES, cellOf, ONE_SHOT_NAMES, playEffect, startAmbient, startWarning, warningIcon } from './index';
+import { AMBIENT, ONE_SHOT, STATUS, WARN, warnLevel } from './effects';
+import { AMBIENT_NAMES, cellOf, ONE_SHOT_NAMES, playEffect, startAmbient, startWarning, statusEffects, warningIcon } from './index';
 import { ALLOWED } from './palette';
 import { type Cell, CELL, type Img } from './pixels';
 
@@ -27,7 +27,7 @@ const SPRITE = {
 };
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
-const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear'];
+const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', ...Object.keys(STATUS)];
 const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n));
 
 function record(name: string, frame: number) {
@@ -128,6 +128,28 @@ describe('pixelfx weather', () => {
         if (name === 'weather.quake') for (const [x, y] of pts) expect(y - c.y >= 30 || x - c.x <= 4 || x - c.x >= 35, `${x},${y}`).toBe(true);
       }
     }
+  });
+  it('status markers stay in their square and off the middle of the piece', () => {
+    for (const name of Object.keys(STATUS)) {
+      const cells = cellsFor(name);
+      const home = ([x, y]: Pix) => cells.find((k) => x >= k.x && x < k.x + CELL && y >= k.y && y < k.y + CELL);
+      let any = 0;
+      for (let f = 0; f < 16; f++) {
+        const { underPx, overPx } = record(name, f);
+        any += underPx.length + overPx.length;
+        for (const q of [...underPx, ...overPx]) expect(home(q), `${name} ${q}`).toBeDefined();
+        // the piece's body (x 10..30, y 9..29 of the square) is left clear in the over layer
+        const body = overPx.filter((q) => { const c = home(q)!; return q[0] - c.x > 9 && q[0] - c.x < 31 && q[1] - c.y > 8 && q[1] - c.y < 30; });
+        expect(body.length, `${name} frame ${f} covers the piece`).toBeLessThan(6);
+      }
+      expect(any, name).toBeGreaterThan(0);
+    }
+  });
+  it('statusEffects lists the loops for a piece', () => {
+    expect(statusEffects({})).toEqual([]);
+    expect(statusEffects({ burn: 2, stun: 1, weak: 2 })).toEqual(['status.burn.2', 'status.weak', 'status.stun']);
+    expect(statusEffects({ burn: 9, boost: 1, fear: 2, wait: 1 })).toEqual(['status.burn.4', 'status.wait', 'status.boost', 'status.fear']);
+    for (const n of statusEffects({ burn: 3, stun: 1, weak: 1, fear: 1, boost: 1, wait: 1 })) expect(AMBIENT[n], n).toBeDefined();
   });
   it('abilities across squares reach every square they name, and end empty', () => {
     for (const name of PIXELFX.filter((n) => n.startsWith('ability.'))) {

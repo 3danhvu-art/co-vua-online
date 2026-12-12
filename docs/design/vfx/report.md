@@ -46,6 +46,21 @@ startAmbient(canvas, name, squares, board, { sprite? }): () => void   // returns
 
 `startWarning(target, skill, squares, movesLeft, board)` frames each square a weather skill is about to hit, in that skill's look: `wall` ice bricks with a running glint, `chill` a rime edge with frost barbs, `carpet` a lava seam with embers, `rock` a dark rim with glowing nuggets and the rock's shadow growing in the middle, `quake` an earth rim with a crack that jolts with dust, `collapse` a dark rim crumbling into black notches. It grows as the skill nears: corner brackets at 8 to 6 moves left, long brackets at 5 to 3, a full frame that pulses with a faint tint at 2 and 1. It sits in the square's 4 px margin, under the piece, which never covers it. Call it again after every move (stop the old one). `warningIcon(skill, scale)` gives the skill's emblem as a canvas for the weather panel. The game must pick the squares when the warning starts: see `yeu-cau.md`.
 
+## Piece status markers
+
+Loops on a piece's square while it carries a count from `Piece` (`shared/src/weird/board.ts`). `statusEffects({ stun, weak, fear, boost, wait, burn })` returns the names to show; start each with `startAmbient(target, name, [square], board)`, and restart them when the piece moves or a count changes. They keep to the square's margin, the foot and the top few pixels over the head, so the piece stays readable (a test checks the body stays clear).
+
+| Name | Shown while | Look |
+|---|---|---|
+| `status.stun` | `stun > 0` | pale blue stars circling the head, the back half behind the piece |
+| `status.weak` | `weak > 0` | a dull slate shadow at the foot, down chevrons sinking at the right edge, a drop of sweat sliding at the left |
+| `status.fear` | `fear > 0` | a dark shadow at the foot, a small dark cloud over the head with a little drizzle, shiver marks at both sides |
+| `status.boost` | `boost > 0` | a rose ring pulsing out at the foot, up chevrons rising at the left edge, sparkles at the sides |
+| `status.wait` | `wait > 0` (zombie waiting) | sickly green mist curling at the foot, green motes drifting up the sides |
+| `status.burn.1` .. `status.burn.4` | `burn` = 1 .. 4 | a row of flame pips in the bottom left corner, one per stack, embers rising off the foot, more with more stacks |
+
+GIF: `gif/status.gif` (top: stun, weak, fear, boost; bottom: wait, burn 1, burn 2, burn 4).
+
 ## pixelfx effects
 
 Every weather effect (Fire Rock, Fire Carpet, Ice Wall, Chill, Quake, Collapse) and `death.fell` are made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, Patch and Hugo Duprez), vendored in `web/src/vfx/pixelfx/` with its licence and a README of what was taken. `web/src/vfx/bridge.ts` bakes each effect once per seed and piece into RGBA frames (12 fps one-shots, 8 fps loops) and the stage draws them as images: pixelfx "back" on the under canvas, "front" on the over canvas. Loops are clipped to their own square.
