@@ -12,12 +12,15 @@ export type SkinDef = {
   preview?: boolean;
 };
 
+export const HORRORFIC = 'horrorfic-chess';
+
 export const SKINS: Record<string, SkinDef> = {
   default: { id: 'default', baseTheme: null, pieces: false },
   // AI 3: web/public/art/skins/<id>/ (bộ quân, khung, ô lát hoặc ảnh cả bàn, ảnh shop); màu ở ui/skins/<id>.css.
   'sakura-blossom': { id: 'sakura-blossom', baseTheme: 'light', pieces: true, preview: true },
   'royal-crimson': { id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true },
   'pet-board': { id: 'pet-board', baseTheme: 'light', pieces: true, preview: true },
+  [HORRORFIC]: { id: HORRORFIC, baseTheme: 'dark', pieces: true, preview: true },
 };
 
 const KEY = 'wc-skin';

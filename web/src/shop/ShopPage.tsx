@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import type { MessageKey } from '../i18n/messages/vi';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Panel, PixelDialog } from '../ui/components';
 import { pieceSrcFor, type PieceCode } from '../ui/game-data';
-import { getSkin, SKINS, type SkinDef } from '../ui/skin';
+import { getSkin, HORRORFIC, SKINS, type SkinDef } from '../ui/skin';
+import { useSkin } from '../ui/SkinProvider';
 import { chosenTheme } from '../ui/theme';
 import SkinShowcase from './SkinShowcase';
 import { useWallet } from './WalletContext';
@@ -15,6 +17,7 @@ const SKIN_NAMES: Record<string, MessageKey> = {
   'sakura-blossom': 'skin.name.sakura-blossom',
   'royal-crimson': 'skin.name.royal-crimson',
   'pet-board': 'skin.name.pet-board',
+  [HORRORFIC]: 'skin.name.horrorfic-chess',
 };
 
 export function useSkinName() {
@@ -27,7 +30,11 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
   'sakura-blossom': 'skin.desc.sakura-blossom',
   'royal-crimson': 'skin.desc.royal-crimson',
   'pet-board': 'skin.desc.pet-board',
+  [HORRORFIC]: 'skin.desc.horrorfic-chess',
 };
+
+/** A shop preview stays independent of the paid Wpoint catalogue until a paid release is configured. */
+const HORRORFIC_TRIAL: CatalogSkin = { id: HORRORFIC, baseTheme: 'dark', price: null, source: 'shop', rarity: 'legendary', sort: 40 };
 
 const ERRORS: Record<ShopError, MessageKey> = {
   notEnough: 'shop.error.notEnough',
@@ -62,10 +69,14 @@ function SkinAction({ skin, state, busy, onBuy, onEquip }: {
   skin: CatalogSkin; state: CardState; busy: boolean; onBuy: () => void; onEquip: () => void;
 }) {
   const { t, locale } = useLocale();
+  const { tryOn } = useSkin();
   const price = skin.price === null ? '' : new Intl.NumberFormat(locale).format(skin.price);
   if (state === 'equipped') return null;
   if (state === 'owned') return <button type="button" className="wc-btn primary" onClick={onEquip} disabled={busy}>{t('shop.equip')}</button>;
   if (state === 'eventOnly') return <p className="wcs-card-state">{t('shop.eventOnly')}</p>;
+  if (state === 'preview') return (
+    <Link className="wc-btn primary" to="/local" onClick={() => tryOn(skin.id)}>{t('shop.playTrial')}</Link>
+  );
   if (state === 'buy') return <button type="button" className="wc-btn primary" onClick={onBuy} disabled={busy}>{t('shop.buy', price)}</button>;
   return <button type="button" className="wc-btn" disabled>{t('shop.notEnough', price)}</button>;
 }
@@ -177,9 +188,11 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
     else setMessage({ kind: 'alert', text: t('shop.error.failed') });
   }
 
-  const forSale = shop && shop !== 'error' ? shop.skins.filter((skin) => skin.id !== 'default') : [];
+  const catalog = shop && shop !== 'error' ? shop.skins : [];
+  const preview = Object.hasOwn(registry, HORRORFIC) && !catalog.some((skin) => skin.id === HORRORFIC) ? HORRORFIC_TRIAL : null;
+  const cards = preview ? [...catalog, preview] : catalog;
   const stateOf = (skin: CatalogSkin, ready: ShopState) => cardState(skin, { owned: ready.owned, equipped: ready.equipped, balance });
-  const shown = showing && shop && shop !== 'error' ? shop.skins.find((skin) => skin.id === showing) : undefined;
+  const shown = showing ? cards.find((skin) => skin.id === showing) : undefined;
 
   return (
     <div className="wcs-shop">
@@ -205,27 +218,26 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
         <p className="wc-error" role="alert">
           {t('shop.loadFailed')} <button type="button" className="wc-btn" onClick={() => setAttempt((n) => n + 1)}>{t('tryAgain')}</button>
         </p>
-      ) : (
-        <>
-          <div className="wcs-grid">
-            {shop.skins.map((skin) => (
-              <SkinCard
-                key={skin.id}
-                skin={skin}
-                def={getSkin(skin.id, registry)}
-                state={stateOf(skin, shop)}
-                busy={busy}
-                onBuy={() => setConfirm(skin)}
-                onEquip={() => void equip(skin)}
-                onTry={() => setShowing(skin.id)}
-              />
-            ))}
-          </div>
-          {forSale.length === 0 && <p className="wc-hint">{t('shop.empty')}</p>}
-        </>
+      ) : null}
+      {cards.length > 0 && (
+        <div className="wcs-grid">
+          {cards.map((skin) => (
+            <SkinCard
+              key={skin.id}
+              skin={skin}
+              def={getSkin(skin.id, registry)}
+              state={shop && shop !== 'error' ? stateOf(skin, shop) : 'preview'}
+              busy={busy}
+              onBuy={() => setConfirm(skin)}
+              onEquip={() => void equip(skin)}
+              onTry={() => setShowing(skin.id)}
+            />
+          ))}
+        </div>
       )}
+      {shop && shop !== 'error' && !cards.some((skin) => skin.id !== 'default') && <p className="wc-hint">{t('shop.empty')}</p>}
 
-      {shown && shop && shop !== 'error' && (
+      {shown && (
         <SkinShowcase
           key={shown.id}
           skin={getSkin(shown.id, registry)}
@@ -236,7 +248,7 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
           actions={
             <SkinAction
               skin={shown}
-              state={stateOf(shown, shop)}
+              state={shop && shop !== 'error' ? stateOf(shown, shop) : 'preview'}
               busy={busy}
               onBuy={() => { setShowing(null); setConfirm(shown); }}
               onEquip={() => void equip(shown)}

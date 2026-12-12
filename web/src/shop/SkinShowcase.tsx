@@ -126,6 +126,7 @@ export default function SkinShowcase({ skin, name, rarity, description, actions,
             lastMove={board.lastMove}
             showCoords={false}
             sideSkins={{ w: skin.id, b: skin.id }}
+            showcaseSkin={skin.id}
           />
         </div>
 
