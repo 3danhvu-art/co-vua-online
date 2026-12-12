@@ -160,3 +160,18 @@ it('họa tiết nền cố định chỉ vẽ trên body, không lọt vào sâ
   expect(readFileSync('src/ui/theme.css', 'utf8')).toContain('background: var(--page-decor), var(--page-art), var(--page);');
   expect(readFileSync('src/shop/shop.css', 'utf8')).not.toContain('--page-decor');
 });
+
+it('nút chính và viền bảng đổi theo skin qua token, mỗi khối Ngày/Đêm đặt lại để thẻ skin khác không bị lây', async () => {
+  const { readFileSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as { readFileSync: (p: string, e: 'utf8') => string };
+  const theme = readFileSync('src/ui/theme.css', 'utf8');
+  expect(theme).toContain('.wc-btn.primary, .wc-btn.accent { --b-bg: var(--btn-fill, var(--accent)); --b-ink: var(--btn-ink, var(--accent-ink)); }');
+  expect(theme).toContain('content: var(--panel-collar);');
+  expect(theme).toContain('content: var(--panel-stitch);');
+  // Ngày, Đêm và khối theo máy đều đặt lại về mặc định.
+  expect(theme.match(/--panel-collar: none;/g)?.length).toBe(3);
+  expect(theme.match(/--btn-fill: var\(--accent\);/g)?.length).toBe(3);
+  const pet = readFileSync('src/ui/skins/pet-board.css', 'utf8');
+  expect(pet).toContain("--panel-collar: '';");
+  expect(pet).toContain("--panel-stitch: '';");
+  expect(pet).toContain('--btn-fill: #efbc63;');
+});

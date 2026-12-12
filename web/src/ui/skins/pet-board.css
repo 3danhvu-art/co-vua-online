@@ -1,31 +1,47 @@
-/* Skin Pet Board: sân vườn nhà thú cưng. Gỗ mật ong, ô xanh xô thơm, mực tím than của viền quân. Giao diện cố định: Ngày.
+/* Skin Pet Board: phòng chơi của thú cưng. Giấy dán tường sọc đào, gỗ mật ong, xô thơm, mực tím than của viền quân.
+ * Giao diện cố định: Ngày.
  * Màu bàn cờ, bộ quân và khung từ AI 3 (web/public/art/skins/pet-board/skin.json); phần còn lại do Claude (code)
  * thiết kế từ chính bảng màu đó: gỗ #d6a775 / #65412f, xô thơm #83aa96 / #4e6656, viền quân #282433, má hồng #e87582.
  * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho thẻ và ảnh xem trước trong shop. */
 :is(:root, *)[data-skin='pet-board'][data-theme] {
   color-scheme: light;
 
-  /* Nền: giấy kem có hai vệt dấu chân (chó và mèo) đi chéo nhau, xương và cá nhỏ. Dưới đáy là hàng rào gỗ và
-   * thảm cỏ; bên trái chuồng chó có bé shiba gối đầu ở cửa, bên phải bé mèo xám ngủ trên nệm cạnh cuộn len.
-   * Ảnh vẽ bằng web/scripts/skin-decor/pet.py (hàng rào 3px mỗi điểm ảnh gốc, chuồng và nệm 4px). */
-  --page-art: url('/art/skins/pet-board/bg-paws.png') 0 0 / 240px 240px;
+  /* Nền: giấy dán tường sọc đào có dấu chân, xương, cá; dưới là ván gỗ ốp tường, sàn gỗ và thảm tròn.
+   * Trái: tranh ếch vua và thỏ hậu, tháp mèo (mèo trắng trên đỉnh, mèo xám trong hốc). Phải: cửa sổ rèm hồng có
+   * chim trên bậu, chuột hamster, giỏ đồ chơi và shiba nằm nệm. Thú cưng là bộ quân của skin (AI 3).
+   * Ảnh vẽ bằng web/scripts/skin-decor/pet.py, 4px mỗi điểm ảnh gốc (điện thoại 2px). */
+  --page-art: url('/art/skins/pet-board/bg-wallpaper.png') 0 0 / 192px 192px;
   --page-decor:
-    url('/art/skins/pet-board/bg-doghouse.png') left max(8px, calc(50vw - 900px)) bottom 20px / 240px 224px no-repeat fixed,
-    url('/art/skins/pet-board/bg-catbed.png') right max(8px, calc(50vw - 900px)) bottom 16px / 216px 152px no-repeat fixed,
-    url('/art/skins/pet-board/bg-fence.png') left bottom / 240px 102px repeat-x fixed;
-  --page: #f4eddd;
-  --page-2: #e9dcc0;
-  --panel: #fff8e8;
-  --panel-2: #f3e7cf;
+    url('/art/skins/pet-board/bg-playcorner.png') right max(8px, calc(50vw - 940px)) bottom 20px / 384px 136px no-repeat fixed,
+    url('/art/skins/pet-board/bg-cattower.png') left max(8px, calc(50vw - 920px)) bottom 16px / 208px 472px no-repeat fixed,
+    url('/art/skins/pet-board/bg-rug.png') center bottom 2px / 600px 56px no-repeat fixed,
+    url('/art/skins/pet-board/bg-portraits.png') left max(8px, calc(50vw - 930px)) top 104px / 264px 216px no-repeat fixed,
+    url('/art/skins/pet-board/bg-window.png') right max(8px, calc(50vw - 940px)) top 104px / 224px 248px no-repeat fixed,
+    url('/art/skins/pet-board/bg-wainscot.png') left bottom / 192px 184px repeat-x fixed;
+  --page: #f6e3cf;
+  --page-2: #ecd0b6;
+  --panel: #fffaf2;
+  --panel-2: #f7ead9;
   --edge: #65412f;
-  --shadow: #65412f;
+  --shadow: #8f603e;
   --text: #302820;
-  --text-2: #5d5444;
+  --text-2: #6a5544;
 
-  /* Nhấn: xanh xô thơm đậm cho nút, gỗ mật ong cho viền trang trí, hồng má cho điểm vui. */
-  --accent: #366456;
+  /* Bảng như nệm thú cưng: dải vòng cổ xô thơm có thẻ tên mật ong ở trên, đường chỉ khâu gỗ bên trong. */
+  --panel-collar: '';
+  --panel-stitch: '';
+  --panel-collar-bg:
+    url('/art/skins/pet-board/ui-tag.png') left 14px top 0 / 18px 18px no-repeat,
+    linear-gradient(#4e6656 0 0) 0 10px / 100% 2px no-repeat,
+    linear-gradient(#83aa96 0 0) 0 0 / 100% 10px no-repeat;
+  --stitch: #d6a775;
+
+  /* Nhấn: nút chính mật ong chữ mực; màu nhấn dùng làm chữ là đỏ quả mọng của rèm cửa (đủ tương phản trên nền kem). */
+  --btn-fill: #efbc63;
+  --btn-ink: #302820;
+  --accent: #a8364a;
   --accent-ink: #fff8e8;
-  --accent-text: #2e5c4d;
+  --accent-text: #a8364a;
   --accent-deco: #c89560;
   --confirm: #2f7a52;
   --confirm-ink: #ffffff;
@@ -98,13 +114,14 @@
   --promo-final-ink: #fff8e8;
 }
 
-/* Màn hẹp: chuồng và nệm nhỏ lại (2px mỗi điểm ảnh gốc), hàng rào thấp hơn để không che nút. */
+/* Màn hẹp: chỉ giữ ván gỗ, tháp mèo và góc chơi (2px mỗi điểm ảnh gốc); tranh, cửa sổ và thảm bỏ đi cho gọn. */
 @media (max-width: 767px) {
   :is(:root, *)[data-skin='pet-board'][data-theme] {
+    --page-art: url('/art/skins/pet-board/bg-wallpaper.png') 0 0 / 96px 96px;
     --page-decor:
-      url('/art/skins/pet-board/bg-doghouse.png') left 4px bottom 10px / 120px 112px no-repeat fixed,
-      url('/art/skins/pet-board/bg-catbed.png') right 4px bottom 8px / 108px 76px no-repeat fixed,
-      url('/art/skins/pet-board/bg-fence.png') left bottom / 160px 68px repeat-x fixed;
+      url('/art/skins/pet-board/bg-playcorner.png') right 4px bottom 10px / 192px 68px no-repeat fixed,
+      url('/art/skins/pet-board/bg-cattower.png') left 4px bottom 8px / 104px 236px no-repeat fixed,
+      url('/art/skins/pet-board/bg-wainscot.png') left bottom / 96px 92px repeat-x fixed;
   }
 }
 

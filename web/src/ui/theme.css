@@ -124,6 +124,12 @@
   --text-2: #b8a98f;
   --accent: #f2c14e;
   --accent-ink: #17120f;
+
+  /* Nút chính và viền trang trí của bảng; skin đổi được (Pet Board: nút mật ong, dải vòng cổ và đường chỉ). */
+  --btn-fill: var(--accent);
+  --btn-ink: var(--accent-ink);
+  --panel-collar: none;
+  --panel-stitch: none;
   --accent-text: #f2c14e;
   --accent-deco: #ff7a3d;
   --confirm: #f2c14e;
@@ -179,6 +185,12 @@
   --text-2: #6b5642;
   --accent: #c4452b;
   --accent-ink: #fff8ec;
+
+  /* Nút chính và viền trang trí của bảng; skin đổi được (Pet Board: nút mật ong, dải vòng cổ và đường chỉ). */
+  --btn-fill: var(--accent);
+  --btn-ink: var(--accent-ink);
+  --panel-collar: none;
+  --panel-stitch: none;
   --accent-text: #b83c24;
   --accent-deco: #e2553a;
   --confirm: #c4452b;
@@ -235,6 +247,12 @@
     --text-2: #6b5642;
     --accent: #c4452b;
     --accent-ink: #fff8ec;
+
+    /* Nút chính và viền trang trí của bảng; skin đổi được (Pet Board: nút mật ong, dải vòng cổ và đường chỉ). */
+    --btn-fill: var(--accent);
+    --btn-ink: var(--accent-ink);
+    --panel-collar: none;
+    --panel-stitch: none;
     --accent-text: #b83c24;
     --accent-deco: #e2553a;
     --confirm: #c4452b;
@@ -312,6 +330,24 @@ body.wc {
   box-shadow: var(--panel-shadow);
   padding: 16px;
 }
+/* Viền trang trí theo skin: ::before là dải trên cùng (vòng cổ có thẻ tên ở Pet Board), ::after là đường chỉ
+   khâu bên trong. Mặc định content: none nên không vẽ gì; skin bật bằng --panel-collar, --panel-stitch: ''. */
+.wc-panel::before {
+  content: var(--panel-collar);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18px;
+  background: var(--panel-collar-bg, none);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.wc-panel::after {
+  content: var(--panel-stitch);
+  position: absolute;
+  inset: 18px 6px 6px;
+  border: 2px dashed var(--stitch, transparent);
+  pointer-events: none;
+}
 .wc-panel-title {
   display: flex;
   justify-content: space-between;
@@ -347,7 +383,7 @@ body.wc {
 .wc-btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); }
 .wc-btn:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow); }
 .wc-btn:disabled { cursor: not-allowed; opacity: 0.55; box-shadow: none; border-style: dashed; }
-.wc-btn.primary, .wc-btn.accent { --b-bg: var(--accent); --b-ink: var(--accent-ink); }
+.wc-btn.primary, .wc-btn.accent { --b-bg: var(--btn-fill, var(--accent)); --b-ink: var(--btn-ink, var(--accent-ink)); }
 .wc-btn.danger { --b-ink: var(--danger); }
 .wc-btn.ghost { border-color: transparent; box-shadow: none; background: none; }
 .wc-btn.big { font-size: 17px; min-height: 56px; padding: 14px 24px; }
