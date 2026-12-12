@@ -98,3 +98,4 @@ Log of `board-effects.css` edits:
 - 2026-12-12: sakura-blossom `move` and `capture` rules (owner-approved draft).
 - 2026-12-12: royal-crimson `move` and `capture` rules, capture chosen per piece with `:has(img[src$='/<code>.png'])` (owner-approved draft); shared `wc-fx-strip` keyframes.
 - 2026-12-12: royal-crimson `idle` (per piece via `:has()`, phase by `:nth-child(5n+k)`), `promote`, `mate`, `result-*`; shared `wc-fx-loop8` keyframes.
+- 2026-12-12 (Claude code, owner reported the skin VFX could not be seen): sakura-blossom and royal-crimson `move` layer moved over the piece (z-index 3; under the piece only 1 to 4 percent of the square stayed visible on the pixel board), and all four strips slowed to 8 fps (move 0.75 s, capture 1 s, still inside the 1.2 s hook). AI 2 may redraw the move strips larger instead.

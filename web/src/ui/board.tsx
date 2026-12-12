@@ -9,6 +9,8 @@ import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
 import { useSkin } from './SkinProvider';
+import { HORRORFIC } from './skin';
+import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficWinner } from './HorrorficArt';
 import './board.css';
 import './board-effects.css';
 
@@ -45,6 +47,9 @@ type Props = {
   label?: string;
   /** Skin per side when the opponent's skin is shown; a missing side uses your own skin. */
   sideSkins?: SideSkins;
+  /** Board skin when the shop showcases a skin without equipping it. */
+  showcaseSkin?: string;
+  zombiePawns?: ReadonlySet<string>;
   /** Move judgement on the board, only while it is shown to the player. */
   judgement?: { square: string; kind: MoveKind } | null;
   /** Game result for `resultSide`, drawn on that side's King. */
@@ -74,10 +79,12 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, sideSkins, judgement = null, result = null, resultSide = orientation, mated = null, overlay,
+  label, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay,
 }: Props) {
   const { t } = useLocale();
-  const own = useSkin().skin.id;
+  const equippedSkin = useSkin().skin.id;
+  const own = showcaseSkin ?? equippedSkin;
+  const horrorfic = own === HORRORFIC;
   const landing = useOneShot(fx?.id);
   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
@@ -153,7 +160,7 @@ export default function PixelBoard({
   }
 
   return (
-    <div className="wcb-frame">
+    <div className="wcb-frame" data-horrorfic={horrorfic || undefined}>
       <div
         className="wcb"
         role="grid"
@@ -179,6 +186,7 @@ export default function PixelBoard({
             drag?.square === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
           const name = piece ? coloredPiece(piece, t) : '';
+          const zombie = zombiePawns?.has(sq) ?? sq[0] >= 'e';
           return (
             <button
               key={sq}
@@ -208,11 +216,13 @@ export default function PixelBoard({
               onPointerCancel={() => { press.current = null; setDrag(null); }}
             >
               {effect && <span className={`wcb-fx ${effect}`} aria-hidden>{EFFECT_MARK[effect]}</span>}
-              <FxLayers effects={fxBySquare[sq]} />
+              <FxLayers effects={fxBySquare[sq]} moveToken={fx?.id} slide={landingMove ? { ...landingMove, facing: orientation } : undefined} />
               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
                 <span className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
-                  <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />
+                  {horrorfic
+                    ? <HorrorficPiece code={piece} zombie={zombie} className="px" />
+                    : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
               )}
@@ -222,7 +232,9 @@ export default function PixelBoard({
             </button>
           );
         })}
+        {horrorfic && <HorrorficBoardArt side={orientation} winner={horrorficWinner(result, resultSide)} />}
       </div>
+      {horrorfic && <HorrorficFrame />}
       {overlay}
       <AmbientLayer skin={own} />
       <div className="wcb-floats" aria-hidden>
@@ -238,7 +250,9 @@ export default function PixelBoard({
       {drag && pieces[drag.square] && (
         <img
           className="wcb-ghost px"
-          src={pieceSrc(pieces[drag.square]!)}
+          src={horrorfic && pieces[drag.square]?.[1] === 'p' && (zombiePawns?.has(drag.square) ?? drag.square[0] >= 'e')
+            ? pieceSrc(pieces[drag.square]!).replace(/p\.png$/, 'z.png')
+            : pieceSrc(pieces[drag.square]!)}
           alt=""
           style={{ left: drag.x - drag.size / 2, top: drag.y - drag.size * 0.6, width: drag.size, height: drag.size }}
         />

@@ -141,6 +141,10 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
       return states;
     },
   );
+  const zombiePawns = new Set<string>();
+  state.board.forEach((piece, index) => {
+    if (piece?.type === 'z' || (piece?.type === 'p' && /^[e-h][1-8]$/.test(piece.id))) zombiePawns.add(squareName(index));
+  });
 
   /**
    * Chọn kiểu nước: chuột trái lấy nước thường (nếu ô chỉ đến được nhờ ability thì lấy ability),
@@ -192,6 +196,7 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
         tags={tagsOf(state, t)}
         effects={effectsOf(state)}
         pieceSrc={pieceSrc}
+        zombiePawns={zombiePawns}
         orientation={side}
         selected={selected}
         targets={reach.filter((target) => !target.ability && !view.pieces[target.to]).map((target) => target.to)}

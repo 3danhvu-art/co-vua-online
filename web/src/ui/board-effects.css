@@ -89,7 +89,7 @@
 }
 
 /* ---------- Skin VFX: sakura-blossom (rare: move, capture). Sprites in /art/skins/sakura-blossom/fx/ ----------
-   Each strip is 40x40 frames at 12 fps plus one blank frame at the end, so the last position shown is empty.
+   Each strip is 40x40 frames at 8 fps (slowed from 12 on 2026-12-12 so the effect reads) plus one blank frame at the end, so the last position shown is empty.
    The layer is invisible during the 180 ms slide, then steps through the frames; the hook is removed at 1.2 s. */
 .wc-fx[data-skin='sakura-blossom']:is([data-fx='move'], [data-fx='capture']) {
   opacity: 0;
@@ -98,16 +98,16 @@
   image-rendering: pixelated;
 }
 .wc-fx[data-skin='sakura-blossom'][data-fx='move'] {
-  z-index: 0; /* under the piece */
+  z-index: 3; /* over the piece: under it the petals were almost fully hidden on the pixel board */
   background-image: url('/art/skins/sakura-blossom/fx/move.png');
   background-size: 700% 100%;
-  animation: wc-fx-sakura-strip 500ms steps(7, jump-none) 180ms forwards;
+  animation: wc-fx-sakura-strip 750ms steps(7, jump-none) 180ms forwards;
 }
 .wc-fx[data-skin='sakura-blossom'][data-fx='capture'] {
   z-index: 5; /* over the piece */
   background-image: url('/art/skins/sakura-blossom/fx/capture.png');
   background-size: 900% 100%;
-  animation: wc-fx-sakura-strip 667ms steps(9, jump-none) 180ms forwards;
+  animation: wc-fx-sakura-strip 1000ms steps(9, jump-none) 180ms forwards;
 }
 @keyframes wc-fx-sakura-strip {
   from { opacity: 1; background-position: 0 0; }
@@ -124,9 +124,9 @@
    The capture strip follows the piece now on the square (the capturer), read from its image with :has().
    Pawns get a plain carpet on move; the others a royal seal. Strips end on a blank frame. */
 .wc-fx[data-skin='royal-crimson'][data-fx='move'], .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { opacity: 0; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
-.wc-fx[data-skin='royal-crimson'][data-fx='move'] { z-index: 0; background-image: url('/art/skins/royal-crimson/fx/move.png'); background-size: 700% 100%; animation: wc-fx-strip 500ms steps(7, jump-none) 180ms forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='move'] { z-index: 3; background-image: url('/art/skins/royal-crimson/fx/move.png'); background-size: 700% 100%; animation: wc-fx-strip 750ms steps(7, jump-none) 180ms forwards; }
 :has(img[src$='/wp.png'], img[src$='/bp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='move'] { background-image: url('/art/skins/royal-crimson/fx/move-pawn.png'); }
-.wc-fx[data-skin='royal-crimson'][data-fx='capture'] { z-index: 5; background-image: url('/art/skins/royal-crimson/fx/capture-royal.png'); background-size: 900% 100%; animation: wc-fx-strip 667ms steps(9, jump-none) 180ms forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='capture'] { z-index: 5; background-image: url('/art/skins/royal-crimson/fx/capture-royal.png'); background-size: 900% 100%; animation: wc-fx-strip 1000ms steps(9, jump-none) 180ms forwards; }
 :has(img[src$='/wp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-pawn-w.png'); }
 :has(img[src$='/bp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-pawn-b.png'); }
 :has(img[src$='/wr.png'], img[src$='/br.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-rook.png'); }
