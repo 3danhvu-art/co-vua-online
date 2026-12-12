@@ -55,13 +55,13 @@ it('keeps the same Horrorfic capture effect for a rerender and restarts it for a
   const view = render(board(1, 'wn'));
   const first = layer('d4', 'capture');
   expect(first?.dataset.side).toBe('w');
-  expect(square('d4').querySelector('.wc-horror-motion')?.getAttribute('src')).toContain('/idle-wn.png');
+  expect(square('d4').querySelector('.wc-horror-idle-effect')?.getAttribute('data-sprite')).toBe('wn');
   view.rerender(board(1, 'wn'));
   expect(layer('d4', 'capture')).toBe(first);
   view.rerender(board(2, 'bb'));
   expect(layer('d4', 'capture')).not.toBe(first);
   expect(layer('d4', 'capture')?.dataset.side).toBe('b');
-  expect(square('d4').querySelector('.wc-horror-motion')?.getAttribute('src')).toContain('/idle-bb.png');
+  expect(square('d4').querySelector('.wc-horror-idle-effect')?.getAttribute('data-sprite')).toBe('bb');
 });
 
 it('đánh dấu ô vua bị chiếu chừng nào nước đó còn hiện', () => {
