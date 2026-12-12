@@ -12,6 +12,7 @@ import * as chillFloor from './pixelfx/fx/weird/chill-floor.js';
 import * as fireRock from './pixelfx/fx/weird/fire-rock.js';
 import * as iceBlock from './pixelfx/fx/weird/ice-block.js';
 import * as lavaFloor from './pixelfx/fx/weird/lava-floor.js';
+import * as burnOut from './pixelfx/fx/weird/burn-out.js';
 import * as statusFx from './pixelfx/fx/weird/status.js';
 import * as warnTile from './pixelfx/fx/weird/warn-tile.js';
 import * as pit from './pixelfx/fx/weird/pit.js';
@@ -255,9 +256,9 @@ const bash: Effect = {
 
 /* ---------- Piece status markers (loops on the piece's square, kept to the margin, foot and over the head) ---------- */
 // status.stun, status.weak, status.fear, status.boost, status.wait (zombie waiting), status.burn.1 .. status.burn.4
-// (one flame pip per stack). Start one with startAmbient on the piece's square; stop it when the count reaches 0.
+// (a bar in the left margin, a quarter per stack, flaring at 4). Start one with startAmbient on the piece's square; stop it when the count reaches 0.
 const status = (kind: string, level = 1) =>
-  pixelfx(`status.${kind}`, statusFx, { fps: 8, frames: 16, still: 3, seeds: [1, 4], clip: true, options: { kind, level } });
+  pixelfx(kind === 'burn' ? `status.burn.${level}` : `status.${kind}`, statusFx, { fps: 8, frames: 16, still: 3, seeds: [1, 4], clip: true, options: { kind, level } });
 export const STATUS: Record<string, Effect> = {
   'status.stun': status('stun'),
   'status.weak': status('weak'),
@@ -266,6 +267,9 @@ export const STATUS: Record<string, Effect> = {
   'status.wait': status('wait'),
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [`status.burn.${n}`, status('burn', n)])),
 };
+
+// The fifth stack: the burn bar burns away. Play it together with death.burned on the same square.
+const burnout = pixelfx('status.burnout', burnOut, { fps: 12, frames: 10, still: 2, seeds: [3] });
 
 /** One-shot effects by name. */
 export const ONE_SHOT: Record<string, Effect> = {
@@ -283,6 +287,7 @@ export const ONE_SHOT: Record<string, Effect> = {
   'ability.castle': castle,
   'ability.struggle': struggle,
   'ability.fear': fear,
+  'status.burnout': burnout,
 };
 /** Looping effects by name. */
 export const AMBIENT: Record<string, Effect> = {

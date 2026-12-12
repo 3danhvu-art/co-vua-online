@@ -52,14 +52,15 @@ Loops on a piece's square while it carries a count from `Piece` (`shared/src/wei
 
 | Name | Shown while | Look |
 |---|---|---|
-| `status.stun` | `stun > 0` | pale blue stars circling the head, the back half behind the piece |
+| `status.stun` | `stun > 0` | warm yellow-orange stars circling the head with short trails, the back half behind the piece |
 | `status.weak` | `weak > 0` | a dull slate shadow at the foot, down chevrons sinking at the right edge, a drop of sweat sliding at the left |
-| `status.fear` | `fear > 0` | a dark shadow at the foot, a small dark cloud over the head with a little drizzle, shiver marks at both sides |
+| `status.fear` | `fear > 0` | dark motes circling the head with trails (like stun), dark down arrows sliding over the piece's body, a shadow at the foot. The arrows are the one marker that crosses the body, as asked. |
 | `status.boost` | `boost > 0` | a rose ring pulsing out at the foot, up chevrons rising at the left edge, sparkles at the sides |
 | `status.wait` | `wait > 0` (zombie waiting) | sickly green mist curling at the foot, green motes drifting up the sides |
-| `status.burn.1` .. `status.burn.4` | `burn` = 1 .. 4 | a row of flame pips in the bottom left corner, one per stack, embers rising off the foot, more with more stacks |
+| `status.burn.1` .. `status.burn.4` | `burn` = 1 .. 4 | a fire ring at the foot and sparks, both stronger per stack; a progress bar in the left margin fills a quarter per stack; full (4) it flares and flames lick off it as a warning |
+| `status.burnout` (one-shot, 0.83 s) | the 5th stack, the piece dies | the full bar flashes white hot and burns away top down into embers and ash. Play it together with `death.burned` on the same square, and stop the `status.burn.4` loop. |
 
-GIF: `gif/status.gif` (top: stun, weak, fear, boost; bottom: wait, burn 1, burn 2, burn 4).
+GIF: `gif/status.gif` (top: stun, weak, fear, boost; bottom: wait, burn 1, burn 2, burn 4) and `gif/burn-bar.gif` (burn 1 to 4, then the 5th stack: burn-out with the burned death).
 
 ## pixelfx effects
 

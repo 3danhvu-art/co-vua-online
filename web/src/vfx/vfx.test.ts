@@ -27,7 +27,7 @@ const SPRITE = {
 };
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
-const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', ...Object.keys(STATUS)];
+const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', 'status.burnout', ...Object.keys(STATUS)];
 const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n));
 
 function record(name: string, frame: number) {
@@ -139,11 +139,34 @@ describe('pixelfx weather', () => {
         any += underPx.length + overPx.length;
         for (const q of [...underPx, ...overPx]) expect(home(q), `${name} ${q}`).toBeDefined();
         // the piece's body (x 10..30, y 9..29 of the square) is left clear in the over layer
+        if (name === 'status.fear') continue; // its arrows slide down over the body, as asked
         const body = overPx.filter((q) => { const c = home(q)!; return q[0] - c.x > 9 && q[0] - c.x < 31 && q[1] - c.y > 8 && q[1] - c.y < 30; });
         expect(body.length, `${name} frame ${f} covers the piece`).toBeLessThan(6);
       }
       expect(any, name).toBeGreaterThan(0);
     }
+  });
+  it('the burn bar fills a quarter per stack, stays in the left margin, and burns out', () => {
+    // a quarter more of the bar glows per stack (each level is its own bake: a shared name once showed one quarter)
+    const hot = (n: number) => {
+      const c = cellsFor('x')[0];
+      let count = 0;
+      ALL[`status.burn.${n}`].draw({
+        frame: 0, cells: [c], under: () => {}, over: () => {}, underImage: () => {},
+        overImage: (img: Img, x: number, y: number) => {
+          for (let i = 0; i < img.w * img.h; i++) {
+            const px = x + (i % img.w), d = img.data;
+            if (px >= c.x && px < c.x + 4 && d[i * 4 + 3] > 200 && d[i * 4] > 200 && d[i * 4 + 2] < 140) count++;
+          }
+        },
+      });
+      return count;
+    };
+    for (let n = 1; n <= 3; n++) expect(hot(n + 1), `burn ${n + 1}`).toBeGreaterThanOrEqual(hot(n) + 5);
+    expect(hot(4)).toBeGreaterThan(hot(3));
+    const e = ONE_SHOT['status.burnout'];
+    const last = record('status.burnout', e.frames - 1);
+    expect(last.underPx.length + last.overPx.length).toBeLessThan(20);
   });
   it('statusEffects lists the loops for a piece', () => {
     expect(statusEffects({})).toEqual([]);
