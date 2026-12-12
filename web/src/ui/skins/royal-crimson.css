@@ -1,0 +1,101 @@
+/* Skin Hoàng gia đỏ: nhung đỏ rượu, viền mạ vàng, thảm lưới thoi. Giao diện cố định: Đêm.
+ * Màu và hình bàn cờ từ AI 3 (web/public/art/skins/royal-crimson/skin.json, có board.png vẽ cả bàn);
+ * phần còn lại do Claude (code) thiết kế. Đỏ của skin là đỏ rượu: đỏ tươi vẫn để riêng cho chiếu và nguy hiểm.
+ * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho thẻ và ảnh xem trước trong shop. */
+:is(:root, *)[data-skin='royal-crimson'][data-theme] {
+  color-scheme: dark;
+
+  /* Nền: đỏ rượu gần đen, lưới thoi vàng rất mờ lấy từ hoa văn thảm, ánh đỏ phía trên. */
+  --page: #1b0a11;
+  --page-2: #250f18;
+  --page-art:
+    radial-gradient(ellipse 80% 50% at 50% 0, rgba(143, 36, 68, 0.28), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(224, 176, 64, 0.06) 0 2px, transparent 2px 40px),
+    repeating-linear-gradient(-45deg, rgba(224, 176, 64, 0.06) 0 2px, transparent 2px 40px);
+  --panel: #2a111b;
+  --panel-2: #381722;
+  --edge: #b8862e;
+  --shadow: #0b0306;
+  --text: #f4e7cb;
+  --text-2: #cfb68d;
+
+  /* Khung và thẻ viền kép như khung mạ vàng của bàn. */
+  --panel-border: 6px double var(--edge);
+  --title-shadow: 3px 3px 0 #6e1a33;
+
+  /* Nhấn: vàng cho nút, hồng đỏ cho viền trang trí. */
+  --accent: #e0b040;
+  --accent-ink: #2a0d14;
+  --accent-text: #f0c75a;
+  --accent-deco: #d94a6c;
+  --confirm: #e0b040;
+  --confirm-ink: #2a0d14;
+  --danger: #ff8a6a;
+  --on-danger: #1b0a11;
+  --band: #11050a;
+  --band-ink: #f4e7cb;
+
+  /* Bàn cờ (AI 3). --sq-light, --sq-dark là màu đặc cho chỗ nhỏ ngoài bàn; trên bàn, ô trong suốt
+   * để lộ board.png, còn ô chọn, ô vừa đi và chấm đích là màu trong mờ (boardImageTokens). */
+  --sq-light: #e8dabf;
+  --sq-dark: #8f2444;
+  --board-img: url('/art/skins/royal-crimson/board.png');
+  --board-light: transparent;
+  --board-dark: transparent;
+  --sq-sel: rgba(224, 176, 64, 0.55);
+  --last-light: rgba(244, 220, 138, 0.5);
+  --last-dark: rgba(200, 144, 42, 0.5);
+  --target-dot: rgba(40, 10, 20, 0.45);
+  --board-frame: url('/art/skins/royal-crimson/frame.png');
+
+  --dot: #f4dc8a;
+  --dot-edge: #2a0d14;
+  --dot-glow: none;
+  --capture: #f0c75a;
+  --capture-style: solid;
+  --hint-arrow: #6fbf73;
+  --coord-l: #6e1a33;
+  --coord-d: #f4dc8a;
+
+  --ok: #8fd47a;
+  --warn: #f0c75a;
+  --bad: #ff8a6a;
+  --energy: #5bc8ff;
+  --energy-text: #5bc8ff;
+  --opp: #c9a0ee;
+  --float-good-ink: #1b0a11;
+  --float-bg: #11050a;
+
+  --eval-black: #1b0a11;
+  --eval-white: #f4e7cb;
+  --eval-ink: #f4e7cb;
+  --eval-midline: #8a6a3a;
+  --eval-divider: #e0b040;
+  --eval-score-bg: #11050a;
+  --eval-pending: #cfb68d;
+  --side-w-fill: #f4e7cb;
+  --side-w-edge: #8a6a3a;
+  --side-b-fill: #1b0a11;
+  --side-b-edge: #b8862e;
+  --promote-sq-a: #d9c39a;
+  --promote-sq-b: #e8dabf;
+  --backdrop: rgb(11 3 6 / 78%);
+  --overlay: rgba(11, 3, 6, 0.6);
+  --lift-shadow: rgba(0, 0, 0, 0.4);
+
+  --hero-ring: #f4e7cb;
+  --callout-b-bg: #381722;
+  --callout-b-ink: #e8d2a8;
+  --callout-b-strong: #f4e7cb;
+  --callout-icon: #e0b040;
+  --ticker-a: #e0b040;
+  --ticker-b: #d94a6c;
+  --promo-bg: #11050a;
+  --promo-ink: #f4e7cb;
+  --promo-ink-2: #cfb68d;
+  --promo-edge: #e0b040;
+  --promo-accent: #d94a6c;
+  --promo-accent-2: #e0b040;
+  --promo-final-bg: #381722;
+  --promo-final-ink: #f4e7cb;
+}

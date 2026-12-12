@@ -11,6 +11,8 @@
   border: 3px solid var(--edge);
   overflow: hidden;
   touch-action: none;
+  background: var(--board-img, none) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }
 
 .wcb-sq {
@@ -20,12 +22,12 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: var(--sq-light);
+  background: var(--sq-light-img, none) 0 0 / 100% 100%, var(--board-light, var(--sq-light));
   cursor: pointer;
   font: inherit;
   -webkit-tap-highlight-color: transparent;
 }
-.wcb-sq.d { background: var(--sq-dark); }
+.wcb-sq.d { background: var(--sq-dark-img, none) 0 0 / 100% 100%, var(--board-dark, var(--sq-dark)); }
 .wcb-sq.last.l { background: var(--last-light); }
 .wcb-sq.last.d { background: var(--last-dark); }
 .wcb-sq.sel { background: var(--sq-sel); }

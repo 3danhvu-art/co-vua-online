@@ -6,8 +6,14 @@ import type { SkinDef } from '../ui/skin';
 import { fakeSupabase } from './fakeSupabase';
 import ShopPage from './ShopPage';
 import { WalletProvider } from './WalletContext';
+import { SkinProvider } from '../ui/SkinProvider';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  delete document.documentElement.dataset.skin;
+  delete document.documentElement.dataset.theme;
+});
 
 beforeAll(() => {
   // jsdom chưa có showModal/close cho <dialog>.
@@ -27,14 +33,16 @@ const SKINS = [
 
 function open(tables: Record<string, Record<string, unknown>[]>, rpc?: Parameters<typeof fakeSupabase>[1]) {
   const fake = fakeSupabase({ profiles: [{ id: 'u1', equipped_skin: 'default' }], ...tables }, rpc);
-  render(
+  const view = render(
     <MemoryRouter>
-      <WalletProvider client={fake.client} userId="u1">
-        <ShopPage registry={registry} />
-      </WalletProvider>
+      <SkinProvider registry={registry}>
+        <WalletProvider client={fake.client} userId="u1">
+          <ShopPage registry={registry} />
+        </WalletProvider>
+      </SkinProvider>
     </MemoryRouter>,
   );
-  return fake;
+  return Object.assign(fake, { view });
 }
 
 const card = (name: string) => screen.getByRole('article', { name });
@@ -97,5 +105,34 @@ describe('ShopPage', () => {
     open({ skins: SKINS.slice(0, 1), wallets: [{ user_id: 'u1', balance: 0 }] });
     expect(await screen.findByText('Skin mới đang được vẽ. Khi xong, skin sẽ lên kệ ở đây.')).toBeTruthy();
     expect(screen.getByText('Chưa có dòng nào. Chơi ván rank để nhận Wpoint.')).toBeTruthy();
+  });
+
+  it('dresses each card in its own skin and tries a skin on the whole page until you leave the shop', async () => {
+    const fake = open({ skins: SKINS, wallets: [{ user_id: 'u1', balance: 5000 }] });
+    const sakura = await screen.findByRole('article', { name: 'Anh đào' });
+    expect(sakura.dataset.skin).toBe('sakura-blossom');
+    expect(sakura.dataset.theme).toBe('light');
+    expect(sakura.textContent).toContain('Ô giấy washi');
+
+    fireEvent.click(within(sakura).getByRole('button', { name: 'Xem thử Anh đào trên cả trang' }));
+    expect(document.documentElement.dataset.skin).toBe('sakura-blossom');
+    const bar = screen.getByRole('region', { name: 'Đang xem thử Anh đào' });
+    expect(within(bar).getByRole('button', { name: 'Mua · 3.000 Wpoint' })).toBeTruthy();
+
+    fireEvent.click(within(bar).getByRole('button', { name: 'Thôi xem thử' }));
+    expect(document.documentElement.dataset.skin).toBe('default');
+    expect(screen.queryByRole('region', { name: 'Đang xem thử Anh đào' })).toBeNull();
+
+    fireEvent.click(within(card('Anh đào')).getByRole('button', { name: 'Xem thử Anh đào trên cả trang' }));
+    // Leaving the shop unmounts the page while the app's SkinProvider stays.
+    fake.view.rerender(
+      <MemoryRouter>
+        <SkinProvider registry={registry}>
+          <p>home</p>
+        </SkinProvider>
+      </MemoryRouter>,
+    );
+    expect(document.documentElement.dataset.skin).toBe('default');
+    expect(localStorage.getItem('wc-skin')).not.toBe('sakura-blossom');
   });
 });

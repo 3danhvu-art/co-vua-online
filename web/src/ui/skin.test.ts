@@ -105,10 +105,40 @@ describe('applySkin', () => {
 
 it('skin có bộ quân riêng: đủ 12 hình quân trong web/public/art/skins/<id>/pieces', async () => {
   const { existsSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as { existsSync: (p: string) => boolean };
-  expect(SKINS['sakura-blossom']).toEqual({ id: 'sakura-blossom', baseTheme: 'light', pieces: true });
+  expect(SKINS['sakura-blossom']).toEqual({ id: 'sakura-blossom', baseTheme: 'light', pieces: true, preview: true });
+  expect(SKINS['royal-crimson']).toEqual({ id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true });
   for (const skin of Object.values(SKINS).filter((s) => s.pieces)) {
     for (const c of ['w', 'b']) for (const p of 'pnbrqk') {
       expect(existsSync(`public/art/skins/${skin.id}/pieces/${c}${p}.png`), `${skin.id} ${c}${p}`).toBe(true);
+    }
+  }
+});
+
+type SkinJson = { id: string; baseTheme: 'dark' | 'light'; pieces: boolean; tiles?: boolean; board: Record<string, string>; boardImage?: string; boardImageTokens?: Record<string, string>; preview?: string };
+
+it('skin khớp skin.json của AI 3: giao diện, bộ quân, ảnh shop, token bàn cờ trong ui/skins/<id>.css', async () => {
+  const { existsSync, readFileSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as {
+    existsSync: (p: string) => boolean; readFileSync: (p: string, e: 'utf8') => string;
+  };
+  const theme = readFileSync('src/ui/theme.css', 'utf8');
+  for (const skin of Object.values(SKINS).filter((s) => s.id !== 'default')) {
+    const json = JSON.parse(readFileSync(`public/art/skins/${skin.id}/skin.json`, 'utf8')) as SkinJson;
+    expect(json.id).toBe(skin.id);
+    expect(skin.baseTheme).toBe(json.baseTheme);
+    expect(skin.pieces).toBe(json.pieces);
+    if (skin.preview) expect(existsSync(`public/art/skins/${skin.id}/${json.preview ?? 'preview.png'}`), `${skin.id} preview`).toBe(true);
+    expect(theme).toContain(`@import './skins/${skin.id}.css';`);
+    const css = readFileSync(`src/ui/skins/${skin.id}.css`, 'utf8');
+    const tokens = { ...json.board, ...(json.boardImage ? json.boardImageTokens : {}) };
+    for (const [name, value] of Object.entries(tokens)) {
+      // Skin vẽ cả bàn: ô trong suốt nằm ở --board-light, --board-dark; --sq-light, --sq-dark giữ màu đặc của "board".
+      const cssName = json.boardImage && value === 'transparent' ? name.replace('--sq-', '--board-') : name;
+      expect(css, `${skin.id} ${cssName}`).toContain(`${cssName}: ${value};`);
+    }
+    if (json.boardImage) expect(css).toContain(`--board-img: url('/art/skins/${skin.id}/${json.boardImage}');`);
+    if (json.tiles && !json.boardImage) {
+      expect(css).toContain(`--sq-light-img: url('/art/skins/${skin.id}/light.png');`);
+      expect(css).toContain(`--sq-dark-img: url('/art/skins/${skin.id}/dark.png');`);
     }
   }
 });

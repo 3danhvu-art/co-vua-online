@@ -8,12 +8,15 @@ export type SkinDef = {
   baseTheme: 'dark' | 'light' | null;
   /** Có bộ quân riêng ở /art/skins/<id>/pieces/ không. */
   pieces: boolean;
+  /** Có ảnh shop /art/skins/<id>/preview.png (180x180, AI 3 vẽ từ chính bộ hình của skin) không. */
+  preview?: boolean;
 };
 
 export const SKINS: Record<string, SkinDef> = {
   default: { id: 'default', baseTheme: null, pieces: false },
-  // AI 3: web/public/art/skins/sakura-blossom/ (bộ quân riêng, ô lát hình, khung); màu ở ui/skins/sakura-blossom.css.
-  'sakura-blossom': { id: 'sakura-blossom', baseTheme: 'light', pieces: true },
+  // AI 3: web/public/art/skins/<id>/ (bộ quân, khung, ô lát hoặc ảnh cả bàn, ảnh shop); màu ở ui/skins/<id>.css.
+  'sakura-blossom': { id: 'sakura-blossom', baseTheme: 'light', pieces: true, preview: true },
+  'royal-crimson': { id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true },
 };
 
 const KEY = 'wc-skin';

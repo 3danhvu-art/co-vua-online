@@ -39,6 +39,15 @@ Hiệu ứng ability, card, thời tiết và board skill dùng chung mọi skin
 
 Skin bán đầu tiên: `sakura-blossom` (thường, 3.000 Wpoint) và `royal-crimson` (hiếm, 8.000 Wpoint).
 
+Tình trạng (2026-12-12):
+
+| Skin | Ảnh và quân | Giao diện web | Âm thanh | VFX | Mở bán trên Supabase |
+| --- | --- | --- | --- | --- | --- |
+| `sakura-blossom` | Đủ | Xong: token trang, ô washi trên cả hai bàn, thẻ shop, xem thử | 13 âm | Không cần (thường) | Staging bật; prod chờ duyệt |
+| `royal-crimson` | Đủ (bàn vẽ cả tấm) | Xong: token trang, khung vàng đôi, ảnh bàn trên cả hai bàn, thẻ shop, xem thử | 13 âm | Còn thiếu: idle, move, capture (bắt buộc với hiếm) | Staging bật; prod chờ duyệt |
+
+Token mới cho ảnh bàn: `--sq-light-img`, `--sq-dark-img` (ảnh từng ô), `--board-img` (ảnh cả bàn) cùng `--board-light`, `--board-dark` (màu ô đặt trên ảnh, thường là trong suốt).
+
 ## 2. Token màu (`theme.css`)
 
 - [ ] Nền trang: `--page`, `--page-2`, `--page-art`.

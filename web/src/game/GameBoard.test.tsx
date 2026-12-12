@@ -67,8 +67,8 @@ it('vẽ quân theo skin đang dùng', async () => {
 
 it('ô bàn react-chessboard lấy màu từ token', () => {
   render(<GameBoard moves={[]} orientation="white" enabled onMove={() => {}} />);
-  expect(board.lightSquareStyle).toMatchObject({ backgroundColor: 'var(--sq-light)' });
-  expect(board.darkSquareStyle).toMatchObject({ backgroundColor: 'var(--sq-dark)' });
+  expect(board.lightSquareStyle).toMatchObject({ backgroundColor: 'var(--board-light, var(--sq-light))', backgroundImage: 'var(--sq-light-img, none)' });
+  expect(board.darkSquareStyle).toMatchObject({ backgroundColor: 'var(--board-dark, var(--sq-dark))', backgroundImage: 'var(--sq-dark-img, none)' });
   act(() => board.onSquareClick!({ square: 'e2', piece: { pieceType: 'wP' } } as never));
   expect(board.squareStyles!.e2).toMatchObject({ backgroundColor: 'var(--sq-sel)' });
   expect(String(board.squareStyles!.e4!.backgroundImage)).toContain('var(--target-dot)');
