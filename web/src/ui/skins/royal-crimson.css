@@ -5,13 +5,19 @@
 :is(:root, *)[data-skin='royal-crimson'][data-theme] {
   color-scheme: dark;
 
-  /* Nền: đỏ rượu gần đen, lưới thoi vàng rất mờ lấy từ hoa văn thảm, ánh đỏ phía trên. */
+  /* Nền: đỏ rượu gần đen, gấm lưới thoi vàng mờ có hoa huệ (fleur-de-lis) trong mỗi ô, ánh đỏ phía trên. */
   --page: #1b0a11;
   --page-2: #250f18;
   --page-art:
     radial-gradient(ellipse 80% 50% at 50% 0, rgba(143, 36, 68, 0.28), transparent 70%),
-    repeating-linear-gradient(45deg, rgba(224, 176, 64, 0.06) 0 2px, transparent 2px 40px),
-    repeating-linear-gradient(-45deg, rgba(224, 176, 64, 0.06) 0 2px, transparent 2px 40px);
+    url('/art/skins/royal-crimson/bg-damask.png') 0 0 / 96px 96px;
+  /* Hai lá cờ huy hiệu (vương miện, khiên tháp vàng, hoa huệ) treo sát hai bên nội dung, góc cuộn vàng
+   * ở hai góc dưới; đứng yên khi cuộn trang. Ảnh vẽ bằng web/scripts/skin-decor/crimson.py, mỗi điểm ảnh gốc là 3px (cờ 4px). */
+  --page-decor:
+    url('/art/skins/royal-crimson/bg-banner.png') left max(8px, calc(50vw - 830px)) top 64px / 144px 416px no-repeat fixed,
+    url('/art/skins/royal-crimson/bg-banner.png') right max(8px, calc(50vw - 830px)) top 64px / 144px 416px no-repeat fixed,
+    url('/art/skins/royal-crimson/bg-corner.png') left bottom / 132px 132px no-repeat fixed,
+    url('/art/skins/royal-crimson/bg-corner-r.png') right bottom / 132px 132px no-repeat fixed;
   --panel: #2a111b;
   --panel-2: #381722;
   --edge: #b8862e;
@@ -98,4 +104,15 @@
   --promo-accent-2: #e0b040;
   --promo-final-bg: #381722;
   --promo-final-ink: #f4e7cb;
+}
+
+/* Màn hẹp: cờ và góc vàng nhỏ lại (mỗi điểm ảnh gốc 2px), cờ sát mép màn. */
+@media (max-width: 767px) {
+  :is(:root, *)[data-skin='royal-crimson'][data-theme] {
+    --page-decor:
+      url('/art/skins/royal-crimson/bg-banner.png') left 4px top 64px / 72px 208px no-repeat fixed,
+      url('/art/skins/royal-crimson/bg-banner.png') right 4px top 64px / 72px 208px no-repeat fixed,
+      url('/art/skins/royal-crimson/bg-corner.png') left bottom / 88px 88px no-repeat fixed,
+      url('/art/skins/royal-crimson/bg-corner-r.png') right bottom / 88px 88px no-repeat fixed;
+  }
 }

@@ -50,7 +50,7 @@ Token mới cho ảnh bàn: `--sq-light-img`, `--sq-dark-img` (ảnh từng ô),
 
 ## 2. Token màu (`theme.css`)
 
-- [ ] Nền trang: `--page`, `--page-2`, `--page-art`.
+- [ ] Nền trang: `--page`, `--page-2`, `--page-art` (lớp lặp, cũng hiện ở sân khấu thẻ shop), `--page-decor` (họa tiết cố định theo khung nhìn như cây, cờ, góc trang trí; chỉ vẽ trên body; có bản nhỏ hơn cho màn dưới 768px). Ảnh vẽ bằng `web/scripts/skin-decor/`.
 - [ ] Khung và thẻ: `--panel`, `--panel-2`, `--edge`, `--shadow`.
 - [ ] Chữ: `--text`, `--text-2`.
 - [ ] Màu nhấn và nút: `--accent`, `--accent-ink`, `--accent-text`, `--accent-deco`, `--confirm`, `--confirm-ink`, `--danger`, `--on-danger`.

@@ -5,10 +5,14 @@
 :is(:root, *)[data-skin='sakura-blossom'][data-theme] {
   color-scheme: light;
 
-  /* Nền: giấy hồng nhạt, cánh hoa pixel rơi thưa (tĩnh, không chuyển động). */
-  --page: #fdf1f5;
-  --page-2: #f7dfe8;
-  --page-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Cg fill='%23f3b6ca'%3E%3Cpath d='M36 28h8v4h4v8h-4v4h-4v-4h-4v-4h-4v-4h4z'/%3E%3Cpath d='M168 96h4v4h4v4h4v8h-4v-4h-4v-4h-4z'/%3E%3Cpath d='M96 184h8v4h4v4h-4v4h-8v-4h-4v-4h4z'/%3E%3C/g%3E%3Cg fill='%23f8d0dd'%3E%3Cpath d='M200 20h4v4h4v4h-8z'/%3E%3Cpath d='M60 128h8v4h-4v4h-4z'/%3E%3Cpath d='M212 200h4v8h-4v-4h-4v-4z'/%3E%3C/g%3E%3C/svg%3E");
+  /* Nền: giấy hồng nhạt, hoa anh đào năm cánh và cánh hoa rơi thưa (tĩnh, không chuyển động). */
+  --page-art: url('/art/skins/sakura-blossom/bg-blossoms.png') 0 0 / 240px 240px;
+  /* Cây anh đào ở hai góc dưới, một cành hoa vươn vào từ góc trên phải; đứng yên khi cuộn trang.
+   * Ảnh vẽ bằng web/scripts/skin-decor/sakura.py, mỗi điểm ảnh gốc là 3px. */
+  --page-decor:
+    url('/art/skins/sakura-blossom/bg-branch.png') right top / 360px 210px no-repeat fixed,
+    url('/art/skins/sakura-blossom/bg-tree.png') left bottom / 330px 480px no-repeat fixed,
+    url('/art/skins/sakura-blossom/bg-tree-r.png') right bottom / 220px 320px no-repeat fixed;
   --panel: #fffafc;
   --panel-2: #fcebf1;
   --edge: #5a2a3e;
@@ -90,4 +94,13 @@
   --promo-accent-2: #ffd56f;
   --promo-final-bg: #a3325c;
   --promo-final-ink: #fff4f8;
+}
+
+/* Màn hẹp: cây và cành nhỏ lại (mỗi điểm ảnh gốc 2px), bỏ cây bên phải để nội dung thoáng. */
+@media (max-width: 767px) {
+  :is(:root, *)[data-skin='sakura-blossom'][data-theme] {
+    --page-decor:
+      url('/art/skins/sakura-blossom/bg-branch.png') right top / 240px 140px no-repeat fixed,
+      url('/art/skins/sakura-blossom/bg-tree.png') left bottom / 220px 320px no-repeat fixed;
+  }
 }
