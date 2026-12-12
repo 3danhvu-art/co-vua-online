@@ -13,5 +13,5 @@
     "--board-frame": "url('/art/skins/horrorfic-chess/frame.png')"
   },
   "preview": "preview.png",
-  "fx": ["idle", "ambient", "promote", "result-win", "result-lose"]
+  "fx": ["idle", "move", "capture", "ambient", "promote", "result-win", "result-lose"]
 }

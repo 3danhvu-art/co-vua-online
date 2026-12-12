@@ -33,17 +33,35 @@ it('ăn quân và phong cấp dùng capture và promote thay cho move', () => {
 });
 
 it('uses both Horrorfic layers on promotion and the winning side on the ground', () => {
-  const fx: MoveFx = { id: 2, from: 'f2', to: 'f1', capture: false, check: null, promote: true };
+  const fx: MoveFx = { id: 2, from: 'f2', to: 'e1', capture: true, check: null, promote: true };
   const view = render(
-    <PixelBoard pieces={{ ...pieces, f1: 'bn' }} pieceSrc={src} fx={fx} showcaseSkin={HORRORFIC} result="lose" orientation="w" />,
+    <PixelBoard pieces={{ ...pieces, e1: 'bn' }} pieceSrc={src} fx={fx} showcaseSkin={HORRORFIC} result="lose" orientation="w" />,
   );
-  const vfx = Array.from(square('f1').querySelectorAll<HTMLElement>("[data-fx='promote']"));
+  const vfx = Array.from(square('e1').querySelectorAll<HTMLElement>("[data-fx='promote']"));
   expect(vfx.map((effect) => [effect.dataset.layer, effect.dataset.side])).toEqual([['under', 'b'], ['over', 'b']]);
+  expect(square('e1').dataset.fx).toBe('promote');
   expect(view.container.querySelector('.wc-horror-engraving')?.getAttribute('data-winner')).toBe('b');
   expect(square('e4').querySelector('img')?.getAttribute('src')).toContain('/pieces/wz.png');
   act(() => void vi.advanceTimersByTime(1300));
-  expect(layer('f1', 'promote')).toBeNull();
+  expect(layer('e1', 'promote')).toBeNull();
   expect(view.container.querySelector('.wc-horror-engraving')?.getAttribute('data-winner')).toBe('b');
+});
+
+it('keeps the same Horrorfic capture effect for a rerender and restarts it for a new move on the same square', () => {
+  const fx: MoveFx = { id: 1, from: 'f3', to: 'd4', capture: true, check: null };
+  const board = (id: number, piece: PieceCode) => (
+    <PixelBoard pieces={{ ...pieces, d4: piece }} pieceSrc={src} fx={{ ...fx, id }} showcaseSkin={HORRORFIC} />
+  );
+  const view = render(board(1, 'wn'));
+  const first = layer('d4', 'capture');
+  expect(first?.dataset.side).toBe('w');
+  expect(square('d4').querySelector('.wc-horror-motion')?.getAttribute('src')).toContain('/idle-wn.png');
+  view.rerender(board(1, 'wn'));
+  expect(layer('d4', 'capture')).toBe(first);
+  view.rerender(board(2, 'bb'));
+  expect(layer('d4', 'capture')).not.toBe(first);
+  expect(layer('d4', 'capture')?.dataset.side).toBe('b');
+  expect(square('d4').querySelector('.wc-horror-motion')?.getAttribute('src')).toContain('/idle-bb.png');
 });
 
 it('đánh dấu ô vua bị chiếu chừng nào nước đó còn hiện', () => {

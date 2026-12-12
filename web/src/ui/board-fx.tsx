@@ -52,11 +52,14 @@ export function boardFx({ own, sideSkins, landed, check, mate, judgement, result
   const out: Record<string, Fx[]> = {};
   const add = (square: string, name: string, skin: string) => (out[square] ??= []).push({ name, skin });
   if (landed) {
-    add(landed.to, landed.capture ? 'capture' : 'move', skinOf(landed.side));
-    if (landed.promote) {
-      const skin = skinOf(landed.side);
-      if (skin === HORRORFIC) out[landed.to].push({ name: 'promote', skin, side: landed.side });
-      else add(landed.to, 'promote', skin);
+    const skin = skinOf(landed.side);
+    const name = landed.capture ? 'capture' : 'move';
+    if (skin === HORRORFIC) {
+      // A promotion uses its own ritual, including when the pawn captures to promote.
+      out[landed.to] = [{ name: landed.promote ? 'promote' : name, skin, side: landed.side }];
+    } else {
+      add(landed.to, name, skin);
+      if (landed.promote) add(landed.to, 'promote', skin);
     }
   }
   if (check) add(check.square, 'check', skinOf(check.by));
@@ -77,9 +80,9 @@ export function FxLayers({ effects, moveToken, slide }: {
   moveToken?: number | null;
   slide?: PromotionSlide;
 }) {
-  return <>{effects?.map((fx) => fx.side ? (
+  return <>{effects?.map((fx) => fx.name === 'promote' && fx.side ? (
     <HorrorficPromotion key={`${fx.name}-${moveToken}`} side={fx.side} slide={slide} />
-  ) : <span key={fx.name} className="wc-fx" data-fx={fx.name} data-skin={fx.skin} aria-hidden />)}</>;
+  ) : <span key={fx.side ? `${fx.name}-${moveToken}` : fx.name} className="wc-fx" data-fx={fx.name} data-skin={fx.skin} data-side={fx.side} aria-hidden />)}</>;
 }
 
 function HorrorficPromotion({ side, slide }: { side: FxSide; slide?: PromotionSlide }) {
