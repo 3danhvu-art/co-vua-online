@@ -17,7 +17,7 @@ Không đánh dấu = chủ dự án đã quyết hoặc đồng ý. **(đề xu
 ## 2. Luật lắp đồ
 
 - Mỗi bên **8 ability, không trùng nhau** (chọn từ 11 ở mục 4). Mỗi ability chỉ một quân mang.
-- Bắt buộc: **4 Tốt mỗi quân 1 ability** và **Vua đúng 1 ability**. Còn lại 3 ability lắp tự do.
+- Bắt buộc: **4 Tốt mỗi quân 1 ability**. Vua **không bắt buộc** (đổi 2026-12-12), nếu mang thì tối đa 1 và chỉ nhóm Buff/Range. Còn lại 4 ability lắp tự do.
 - Tối đa 2 ability mỗi quân, không trùng trên một quân **(đề xuất, giữ từ v1)**. Vua tối đa 1.
 - Vua **không lắp được** loại Turn control và Attack/Sacrifice. Vua lắp được Buff/Debuff và Range control.
 - Mọi loại quân khác lắp được mọi ability, kể cả khi vô dụng.
@@ -27,7 +27,7 @@ Không đánh dấu = chủ dự án đã quyết hoặc đồng ý. **(đề xu
 
 - **Màn chuẩn bị:** mỗi người thấy danh sách tên 8 ability của đối thủ, không thấy quân nào mang.
 - **Trong ván:** quân hiển thị như cờ thường. Ability của một quân hiện lên (huy hiệu trên quân, dòng nhật ký) **khi nó kích hoạt**. Ability đã kích hoạt thì cả hai bên thấy.
-- **Chơi chung máy (đề xuất):** có màn chuyền máy. Trắng lắp đồ, che lại, chuyền máy; Đen lắp đồ, che lại; rồi vào ván. Trong ván, ability của **cả hai bên** đều ẩn trên bàn. Nút giữ-để-xem "Bộ đồ của tôi" cho bên đang đến lượt xem riêng quân nào của mình mang gì.
+- **Chơi chung máy (đề xuất):** có màn chuyền máy. Trắng lắp đồ, che lại, chuyền máy; Đen lắp đồ, che lại; rồi vào ván. Trong ván chỉ ẩn ability của **đối thủ** (đổi 2026-12-12): bên đang đến lượt luôn thấy đủ ability của mình — chưa lộ thì mờ, đã lộ thì sáng, đã dùng thì mờ và gạch chéo. Bỏ nút giữ "Bộ đồ của tôi". Đấu với máy: phe người luôn hiện.
 - **Hai lớp luật:**
   - *Góc nhìn* của một bên: bộ luật chạy như thể ability chưa lộ của đối thủ không tồn tại. Giao diện chỉ dùng lớp này để tô ô đi được, hiện nhãn, viết nhật ký.
   - *Luật thật*: khi người chơi chọn nước, xét đầy đủ mọi ability.
@@ -48,7 +48,7 @@ Mỗi ability **kích hoạt tối đa một lần mỗi trận**, rồi hết. 
 "Lượt" = mỗi bên đi một lần (như thiết kế gốc). "Nước của quân X" = một lần chính quân X đi.
 
 ### Shield
-Chặn một lần bị ăn: quân ăn đứng yên ở ô cũ, người ăn **mất lượt**, cả hai quân không đổi. Cũng chặn một lần bị loại hoặc bị giảm tầm bởi hiệu ứng Attack/Sacrifice (Pawn Boom, Fear) **(đề xuất)**.
+Chặn một lần bị ăn: quân ăn đứng yên ở ô cũ, lượt **chuyển sang bên bị ăn** như một nước bình thường, cả hai quân không đổi. **Đổi 2026-12-12:** quân mang Shield **đứng yên ở lượt kế** của chủ nó (các quân khác vẫn đi được; nếu chỉ còn quân đó đi được thì bên đó bỏ lượt). Trên bàn có nhãn ⏸. Cũng chặn một lần bị loại hoặc bị giảm tầm bởi hiệu ứng Attack/Sacrifice (Pawn Boom, Fear) **(đề xuất)**.
 - **Chiếu hết ưu tiên hơn Shield:** Shield không chặn khi người ăn đang bị chiếu (nước ăn đó để giải chiếu).
 - Một nước ăn chỉ bị Shield chặn nếu **nước ăn đó hợp lệ khi không có Shield** (không bị ghim, Vua không ăn quân đang được bảo vệ…). Không còn dùng Shield để bỏ lượt.
 
@@ -141,3 +141,10 @@ Khi một ô đến được bằng cả nước thường lẫn nước ability
 ## 8. Để người làm tự quyết
 
 Tên hàm và tên điểm móc, cấu trúc file, cách lưu trạng thái buff và số nước còn lại, thứ tự kiểm tra nội bộ miễn đúng mục 5, nội dung các bộ có sẵn (miễn hợp lệ).
+
+## Thay đổi 2026-12-12 (chủ dự án duyệt)
+
+- **Lắp đồ:** chỉ bắt buộc 4 Tốt mang ability; Vua không bắt buộc (tối đa 1, nhóm Buff/Range).
+- **Ẩn thông tin:** chỉ ẩn ability của đối thủ. Phe mình: chưa lộ = mờ, đã lộ = sáng, đã dùng = mờ + gạch. Hai người một máy: hiện cho bên đang đến lượt, bỏ nút giữ.
+- **Ability tuỳ chọn:** chuột trái vào ô đích = nước thường; chuột phải (giữ lâu trên điện thoại) = nước nhờ ability (Force Castle, Bash Push, đi nâng cao, Quick Feet, Jump). Nếu ô chỉ đến được nhờ ability thì chuột trái cũng đi bằng ability. Chỉ hỏi khi nhóm đã chọn còn hơn một kiểu. Thay cho hộp thoại "Chọn cách đi" cũ.
+- **Shield:** chặn xong lượt sang bên bị ăn; quân mang Shield đứng yên ở lượt kế của chủ. Shield cũng đỡ được cái chết vì thời tiết (cháy, rơi hố) — xem spec thời tiết.

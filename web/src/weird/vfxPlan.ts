@@ -42,7 +42,8 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
   for (const e of events) {
     switch (e.type) {
       case 'shield':
-        out.push({ name: 'ability.shield', squares: [e.square, move.from] });
+        // Đỡ thời tiết (cháy, rơi hố): không có quân tấn công, hiệu ứng đứng tại chỗ.
+        out.push({ name: 'ability.shield', squares: [e.square, e.against === 'weather' ? e.square : move.from] });
         break;
       case 'ignore': {
         const target = beforeFirst(e.target)?.square ?? move.to;
@@ -123,7 +124,7 @@ export function loopsOf(state: WeirdState): Loop[] {
   return out;
 }
 
-/** Khung cảnh báo trên các ô một kỹ năng sắp phát động (8 tới 1 nước nữa). */
+/** Khung cảnh báo trên các ô một kỹ năng sắp phát động (10 tới 1 nước nữa). */
 export type Warning = { skill: SkillCode; squares: string[]; movesLeft: number };
 
 /** Cảnh báo theo ô: kỹ năng đầu của đợt sau (`plan`) và kỹ năng thứ hai đang chờ (`pending`). */
@@ -132,6 +133,6 @@ export function warningsOf(state: WeirdState): Warning[] {
   if (!w) return [];
   return [w.plan, w.pending].flatMap((p) => {
     const movesLeft = p ? p.at - w.ply : 0;
-    return p && movesLeft >= 1 && movesLeft <= 8 ? [{ skill: p.skill, squares: p.squares.map(nameOf), movesLeft }] : [];
+    return p && movesLeft >= 1 && movesLeft <= 10 ? [{ skill: p.skill, squares: p.squares.map(nameOf), movesLeft }] : [];
   });
 }

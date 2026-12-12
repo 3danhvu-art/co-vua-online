@@ -7,7 +7,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
-import { type AbilityCode, AbilityBadges, coloredPiece, type PieceCode, type Side } from './game-data';
+import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
 import { useSkin } from './SkinProvider';
 import './board.css';
 import './board-effects.css';
@@ -29,6 +29,10 @@ type Props = {
   lastMove?: { from: string; to: string } | null;
   effects?: Partial<Record<string, Effect>>;
   abilities?: Partial<Record<string, readonly AbilityCode[]>>;
+  /** Per square, the state of each badge (dim / struck through); absent = shown normally. */
+  badgeStates?: Partial<Record<string, Partial<Record<AbilityCode, BadgeState>>>>;
+  /** Right click (long press on touch) on a square; when set, the browser menu is suppressed. */
+  onAltSquare?: (square: string) => void;
   /** Squares whose piece may be picked up now. */
   canDrag?: (square: string) => boolean;
   onSquare?: (square: string) => void;
@@ -67,7 +71,7 @@ function coords(square: string, orientation: Side) {
 
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
-  effects = {}, abilities = {}, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
+  effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
   label, sideSkins, judgement = null, result = null, resultSide = orientation, overlay,
 }: Props) {
   const { t } = useLocale();
@@ -195,6 +199,11 @@ export default function PixelBoard({
                 setFocus(sq);
                 onSquare?.(sq);
               }}
+              onContextMenu={onAltSquare && ((e) => {
+                e.preventDefault();
+                setFocus(sq);
+                onAltSquare(sq);
+              })}
               onKeyDown={(e) => moveFocus(sq, e)}
               onPointerDown={(e) => pointerDown(e, sq)}
               onPointerMove={pointerMove}
@@ -207,7 +216,7 @@ export default function PixelBoard({
               {piece && (
                 <span className={`wcb-piece${fx && fx.to === sq ? ` slide fx-${fx.id}` : ''}`} style={slide} key={fx && fx.to === sq ? fx.id : 'p'}>
                   <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />
-                  {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} />}
+                  {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
               )}
               {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}

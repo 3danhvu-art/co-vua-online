@@ -10,6 +10,8 @@ export type Weather = {
   rng: number; // trạng thái uint32 của bộ sinh số
   ply: number; // tổng số nước đã đi
   next: number | null; // ply bắt đầu đợt sau; null khi đang trong đợt
+  /** Báo trước đợt sau bao nhiêu nước (8–10, bốc lúc đặt lịch): từ đó hiện cảnh báo và chọn sẵn kỹ năng đầu cùng ô. */
+  warn: number;
   /** Kỹ năng đầu của đợt sau, chọn sẵn từ 8 nước trước khi đợt bắt đầu (at = next); ô công khai để cảnh báo. */
   plan: Planned | null;
   pending: Planned | null; // kỹ năng thứ hai, ô chọn lúc đợt bắt đầu, phát động ở ply `at`

@@ -36,6 +36,18 @@ describe('Shield', () => {
     expect(c.events.some((e) => e.type === 'capture')).toBe(true);
   });
 
+  it('luật 2026-12-12: quân mang Shield đứng yên ở lượt kế của chủ, quân khác vẫn đi', () => {
+    const r = play(setup(fen, { d5: ['shield'] }), { from: 'c3', to: 'd5' });
+    expect(at(r.state, 'd5')!.wait).toBe(1);
+    const black = legalMoves(r.state).map((m) => nameOf(m.from));
+    expect(black).not.toContain('d5');
+    expect(black).toContain('e8');
+    // Hết lượt đó thì Mã d5 đi lại được.
+    const b = play(r.state, { from: 'e8', to: 'e7' });
+    const w = play(b.state, { from: 'e1', to: 'e2' });
+    expect(legalMoves(w.state).map((m) => nameOf(m.from))).toContain('d5');
+  });
+
   it('chặn thì xoá ô qua đường', () => {
     const s = setup('4k3/8/8/3n4/8/2N5/8/4K3 w - e6 0 1', { d5: ['shield'] });
     expect(s.ep).not.toBeNull();

@@ -60,13 +60,15 @@ export function advanceWeather(state: State, project = false): { state: State; e
   // 5. Kết thúc đợt.
   const v = tick.weather;
   if (!project && v.next === null && v.pending === null && v.tiles.length === 0) {
-    const [gap, rng] = nextInt(v.rng, 14, 21);
-    tick.weather = { ...v, rng, next: v.ply + gap };
+    // Sau 60 nước các đợt dày hơn: 10–16 nước thay cho 14–21.
+    const [gap, rng] = v.ply >= 60 ? nextInt(v.rng, 10, 16) : nextInt(v.rng, 14, 21);
+    const [warn, rng2] = nextInt(rng, 8, 10);
+    tick.weather = { ...v, rng: rng2, next: v.ply + gap, warn };
     tick.events.push({ type: 'wave', phase: 'end', kind: v.kind });
   }
-  // 5b. Từ 8 nước trước đợt sau: chọn sẵn kỹ năng đầu và ô của nó (công khai để cảnh báo theo ô).
+  // 5b. Từ `warn` (8–10) nước trước đợt sau: chọn sẵn kỹ năng đầu và ô của nó (công khai để cảnh báo theo ô).
   const u = tick.weather;
-  if (!project && u.next !== null && u.plan === null && u.next - u.ply <= 8) {
+  if (!project && u.next !== null && u.plan === null && u.next - u.ply <= u.warn) {
     const [pick, rng] = nextInt(u.rng, 0, 1);
     tick.weather = { ...u, rng };
     tick.weather = { ...tick.weather, plan: planSkill(tick, u.next, SKILLS_OF[u.kind][pick]) };

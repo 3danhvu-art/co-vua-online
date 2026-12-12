@@ -20,13 +20,13 @@ const squareName = (i: number) => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
 export default function WeatherBox({ weather }: { weather: Weather }) {
   const { t } = useLocale();
   const name = (skill: SkillCode) => t(`weather.skill.${skill}` as const);
-  const soon = weather.next !== null && weather.next - weather.ply <= 8 ? weather.next - weather.ply : null;
+  const soon = weather.next !== null && weather.next - weather.ply <= weather.warn ? weather.next - weather.ply : null;
   const running = weather.tiles.reduce<Map<SkillCode, number>>(
     (out, tile) => out.set(tile.skill, Math.max(out.get(tile.skill) ?? 0, tile.left)),
     new Map(),
   );
-  // Luật 2026-12-12: kỹ năng sắp phát động và ô của nó công khai từ 8 nước trước.
-  const upcoming = [weather.plan, weather.pending].filter((p) => p !== null && p.at - weather.ply >= 1 && p.at - weather.ply <= 8);
+  // Luật 2026-12-12: kỹ năng sắp phát động và ô của nó công khai từ 8–10 nước trước.
+  const upcoming = [weather.plan, weather.pending].filter((p) => p !== null && p.at - weather.ply >= 1 && p.at - weather.ply <= 10);
   return (
     <section className="wcw-weather" aria-label={t('weather.title')}>
       <h3>{t(`weather.${weather.kind}` as const)}</h3>

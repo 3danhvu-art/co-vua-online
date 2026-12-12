@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  type AbilityCode, type Color, type MoveInput, type MoveKind, type Promotion, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets,
+  ABILITY_KINDS, type AbilityCode, type Color, type MoveInput, type MoveKind, type Promotion, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -10,6 +10,7 @@ import PixelBoard, { type Effect, type MoveFx } from '../ui/board';
 import type { Outcome } from '../ui/board-fx';
 import { PixelDialog } from '../ui/components';
 import { useSkin } from '../ui/SkinProvider';
+import type { BadgeState } from '../ui/game-data';
 import { weirdBoardView } from '../ui/weird-play';
 import { type Warning, warningsOf } from './vfxPlan';
 import WeirdVfx, { type VfxShots } from './WeirdVfx';
@@ -18,10 +19,8 @@ type Props = {
   state: WeirdState;
   orientation: 'white' | 'black';
   enabled: boolean;
-  /** Đang giữ "Bộ đồ của tôi": hiện thêm ability chưa dùng của bên đang đi. */
-  reveal?: boolean;
-  /** Bên được `reveal` hiện ability chưa dùng; mặc định là bên đang đi. */
-  revealSide?: Color;
+  /** Phe "của mình" (luật 2026-12-12): luôn thấy đủ ability của phe này; mặc định là bên đang đi (2 người 1 máy). */
+  ownSide?: Color;
   lastMove?: { from: string; to: string } | null;
   fx?: MoveFx | null;
   /** VFX một lần của nước cuối (AI 2); null khi đang xem lại nước cũ. */
@@ -83,6 +82,7 @@ function tagsOf(state: WeirdState, t: Translate) {
       return;
     }
     if (p.type === 'z') parts.push({ text: 'Z', label: p.wait > 0 ? t('weirdBoard.zombieWaiting') : 'Zombie' });
+    if (p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
     if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
@@ -102,9 +102,10 @@ function tagsOf(state: WeirdState, t: Translate) {
 
 /**
  * Bàn cờ Weird: luật lấy từ bộ luật dùng chung, vẽ bằng bàn pixel (ui/board).
- * Chỉ hiện ability đã lộ; ability chưa lộ của bên đang đi chỉ hiện khi `reveal`.
+ * Phe mình thấy đủ ability (chưa lộ: mờ, đã lộ: sáng, đã dùng: mờ + gạch); phe đối thủ chỉ thấy cái đã lộ.
+ * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
-export default function WeirdBoard({ state, orientation, enabled, reveal = false, revealSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect }: Props) {
+export default function WeirdBoard({ state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
@@ -119,22 +120,43 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
   useEffect(() => onSelect?.(selected), [selected, onSelect]);
 
   const targets = (square: string) => (enabled ? weirdTargets(state, square) : []);
-  const view = weirdBoardView(state.board, (i): readonly AbilityCode[] => {
-    const p = state.board[i];
-    if (!p) return [];
-    if (!reveal || p.color !== (revealSide ?? state.turn)) return p.shown;
-    return [...p.shown, ...p.abilities.filter((a) => !p.spent.includes(a) && !p.shown.includes(a))];
-  });
+  const own = ownSide ?? state.turn;
+  const view = weirdBoardView(
+    state.board,
+    (i): readonly AbilityCode[] => {
+      const p = state.board[i];
+      if (!p) return [];
+      return p.color === own ? p.abilities : p.shown;
+    },
+    (i) => {
+      const p = state.board[i];
+      if (!p) return undefined;
+      const states: Partial<Record<AbilityCode, BadgeState>> = {};
+      for (const a of p.color === own ? p.abilities : p.shown) {
+        if (p.spent.includes(a)) states[a] = 'spent';
+        else if (!p.shown.includes(a)) states[a] = 'hidden';
+      }
+      return states;
+    },
+  );
 
-  function attempt(from: string, to: string, promotion?: Promotion, via?: MoveKind): boolean {
+  /**
+   * Chọn kiểu nước: chuột trái lấy nước thường (nếu ô chỉ đến được nhờ ability thì lấy ability),
+   * chuột phải (`alt`) lấy nước ability. Còn nhiều kiểu trong nhóm đã chọn mới hỏi.
+   */
+  function attempt(from: string, to: string, promotion?: Promotion, via?: MoveKind, alt = false): boolean {
     setSelected(null);
     if (!enabled || !targets(from).some((target) => target.to === to)) return false;
     if (!via) {
       const kinds = weirdOptions(state, from, to);
-      if (kinds.length > 1) {
-        setChoice({ from, to, kinds });
+      const ability = kinds.filter((k) => ABILITY_KINDS.includes(k));
+      const plain = kinds.filter((k) => !ABILITY_KINDS.includes(k));
+      const group = alt ? (ability.length ? ability : plain) : (plain.length ? plain : ability);
+      if (group.length > 1) {
+        setChoice({ from, to, kinds: group });
         return false;
       }
+      if (group.length === 1 && kinds.length > 1) via = group[0];
     }
     if (!promotion && weirdNeedsPromotion(state, from, to)) {
       setPending({ from, to, via });
@@ -144,8 +166,8 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
     return true;
   }
 
-  function onSquare(square: string) {
-    if (selected && targets(selected).some((target) => target.to === square)) attempt(selected, square);
+  function onSquare(square: string, alt = false) {
+    if (selected && targets(selected).some((target) => target.to === square)) attempt(selected, square, undefined, undefined, alt);
     else if (square === selected) setSelected(null);
     // Any piece can be selected to inspect it; only the side to move gets targets.
     else setSelected(view.pieces[square] ? square : null);
@@ -179,6 +201,8 @@ export default function WeirdBoard({ state, orientation, enabled, reveal = false
         resultSide={resultSide}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
+        onAltSquare={(sq) => onSquare(sq, true)}
+        badgeStates={view.badgeStates}
         onMove={(from, to) => attempt(from, to)}
         label={t('weirdChessboard')}
         overlay={<WeirdVfx state={state} shots={vfx} orientation={orientation} pieceSrc={pieceSrc} />}

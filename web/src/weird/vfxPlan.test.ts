@@ -63,7 +63,7 @@ describe('loopsOf', () => {
     const state: WeirdState = {
       ...base,
       weather: {
-        kind: 'ice', rng: 1, ply: 0, next: null, plan: null, pending: null, burned: 0, fallen: 0, lost: null,
+        kind: 'ice', rng: 1, ply: 0, next: null, warn: 8, plan: null, pending: null, burned: 0, fallen: 0, lost: null,
         tiles: [{ skill: 'chill', squares: [sq('e2'), sq('a1')], left: 3 }, { skill: 'wall', squares: [sq('e2')], left: 3 }],
       },
     };
@@ -87,7 +87,7 @@ describe('warningsOf', () => {
   it('kỹ năng sắp tới trong 8 nước, kèm ô và số nước còn lại', () => {
     const base = setup('4k3/8/8/8/8/8/8/4K3 w - - 0 1');
     const weather = {
-      kind: 'disaster' as const, rng: 1, ply: 10, next: 14, burned: 0, fallen: 0, lost: null, tiles: [],
+      kind: 'disaster' as const, rng: 1, ply: 10, next: 14, warn: 8, burned: 0, fallen: 0, lost: null, tiles: [],
       plan: { skill: 'quake' as const, at: 14, squares: [sq('c3'), sq('f6')] },
       pending: { skill: 'collapse' as const, at: 30, squares: [sq('a1')] },
     };

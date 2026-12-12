@@ -7,7 +7,7 @@ import WeirdBoard from './WeirdBoard';
 
 afterEach(cleanup);
 
-const base: Weather = { kind: 'ice', rng: 1, ply: 10, next: 18, plan: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
+const base: Weather = { kind: 'ice', rng: 1, ply: 10, next: 18, warn: 8, plan: null, pending: null, tiles: [], burned: 0, fallen: 0, lost: null };
 
 describe('WeatherBox', () => {
   it('báo trước khi còn ≤ 8 nước, ẩn khi còn 9', () => {

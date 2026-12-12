@@ -12,11 +12,14 @@ describe('bộ trang bị', () => {
   });
 
   const base = PRESETS[0].white;
+  it('Vua không bắt buộc mang ability (luật 2026-12-12)', () => {
+    expect(loadoutErrors('w', { ...base, e1: [], g1: ['quick'] })).toEqual([]);
+  });
   it.each([
     ['7 ability', { ...base, b1: [] }],
     ['một ability ở hai quân', { ...base, b1: ['shield'] }],
     ['3 tốt', { ...base, f2: [], c1: ['break'] }],
-    ['Vua không có ability', { ...base, e1: [], g1: ['quick'] }],
+    ['Vua mang 2 ability', { ...base, e1: ['quick', 'jump'], b1: [] }],
     ['Vua mang Shield', { ...base, e1: ['shield'], d1: ['quick'] }],
     ['quân có 3 ability', { ...base, b1: [], d1: [], a1: ['castle', 'jump', 'shield'] }],
     ['ô không có quân mình', { ...base, b1: [], e4: ['jump'] }],

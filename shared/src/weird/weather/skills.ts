@@ -1,4 +1,4 @@
-import { nameOf, type Piece } from '../board';
+import { live, nameOf, type Piece, spend } from '../board';
 import type { WeirdEvent } from '../moves';
 import { pickSquares } from './rng';
 import type { Planned, SkillCode, Weather, WeatherKind } from './types';
@@ -7,11 +7,11 @@ const byPly = (ply: number, steps: readonly [number, number][]) => steps.find(([
 const half = (n: number) => Math.min(3, Math.floor(n / 2));
 
 export const SKILL_INFO: Record<SkillCode, { weather: WeatherKind; duration: number; count: (w: Weather) => number }> = {
-  wall: { weather: 'ice', duration: 6, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
-  chill: { weather: 'ice', duration: 6, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
-  carpet: { weather: 'lava', duration: 6, count: (w) => 3 + half(w.burned) },
+  wall: { weather: 'ice', duration: 8, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
+  chill: { weather: 'ice', duration: 10, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
+  carpet: { weather: 'lava', duration: 8, count: (w) => 3 + half(w.burned) },
   rock: { weather: 'lava', duration: 0, count: (w) => 2 + half(w.burned) },
-  quake: { weather: 'disaster', duration: 4, count: (w) => 2 + byPly(w.ply, [[100, 3], [70, 2], [40, 1]]) },
+  quake: { weather: 'disaster', duration: 5, count: (w) => 2 + byPly(w.ply, [[100, 3], [70, 2], [40, 1]]) },
   collapse: { weather: 'disaster', duration: 6, count: (w) => Math.min(4, 2 + Math.floor(w.fallen / 2)) },
 };
 
@@ -22,9 +22,30 @@ export type Tick = { board: (Piece | null)[]; weather: Weather; events: WeirdEve
 export const frozen = (weather: Weather): Set<number> =>
   new Set(weather.tiles.filter((t) => t.skill === 'wall').flatMap((t) => t.squares));
 
-/** Quân chết vì thời tiết: không hiệu ứng ability; Vua chết → bên đó thua. */
-export function kill(tick: Tick, square: number, reason: 'burned' | 'fell') {
+/**
+ * Quân chết vì thời tiết: không hiệu ứng ability; Vua chết → bên đó thua.
+ * Shield chưa dùng đỡ được cái chết (không đỡ khống chế hay debuff): tiêu Shield, quân đứng yên lượt kế;
+ * cháy thì về 0 cháy bỏng, rơi hố thì hố ở ô đó được lấp. Trả về true nếu quân thật sự chết.
+ */
+export function kill(tick: Tick, square: number, reason: 'burned' | 'fell'): boolean {
   const piece = tick.board[square]!;
+  if (live(piece, 'shield')) {
+    tick.board[square] = { ...spend(piece, 'shield'), wait: Math.max(piece.wait, 1), ...(reason === 'burned' ? { burn: 0 } : {}) };
+    const name = nameOf(square);
+    tick.events.push(
+      { type: 'ability', ability: 'shield', piece: piece.id, square: name },
+      { type: 'shield', piece: piece.id, by: piece.id, square: name, against: 'weather' },
+    );
+    if (reason === 'fell') {
+      tick.weather = {
+        ...tick.weather,
+        tiles: tick.weather.tiles
+          .map((t) => (t.skill === 'collapse' ? { ...t, squares: t.squares.filter((s) => s !== square) } : t))
+          .filter((t) => t.squares.length > 0),
+      };
+    }
+    return false;
+  }
   tick.board[square] = null;
   tick.died = true;
   tick.events.push({ type: reason, piece: piece.id, square: nameOf(square) });
@@ -35,6 +56,7 @@ export function kill(tick: Tick, square: number, reason: 'burned' | 'fell') {
     fallen: w.fallen + (reason === 'fell' ? 1 : 0),
     lost: piece.type === 'k' && !w.lost ? { color: piece.color, reason } : w.lost,
   };
+  return true;
 }
 
 const kingSquares = (board: readonly (Piece | null)[]) => {
