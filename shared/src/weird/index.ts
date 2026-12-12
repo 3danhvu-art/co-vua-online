@@ -23,6 +23,7 @@ export {
   weirdOptions,
   weirdStatus,
   weirdTargets,
+  weirdViewStatus,
 } from './game';
 export { loadoutErrors, ABILITIES_PER_SIDE, MAX_PER_PIECE, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
 export type { Preset } from './loadout';
@@ -37,5 +38,5 @@ export type { MoveKind, WeirdEvent, WeirdMove } from './moves';
 export { analyseWeird, toMoveInput, type WeirdAnalysis } from './engine';
 export { searchWeirdBot, type BotSearch, type Candidate } from './bot/search';
 export { evaluateWeirdBot } from './bot/evaluate';
-export { chooseBotMove, LEVELS, pickCandidate, type BotLevel } from './bot/levels';
+export { chooseBotMove, chooseBotTurn, LEVELS, pickCandidate, planBotTurn, type BotLevel, type BotTurn, type BotTurnOptions } from './bot/levels';
 export * from './cards';

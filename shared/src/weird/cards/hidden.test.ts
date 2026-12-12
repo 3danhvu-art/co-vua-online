@@ -69,7 +69,8 @@ describe('Sương Mù: góc nhìn', () => {
     expect(v.cards!.w.hand).toEqual(['supply', 'supply']);
     expect(v.cards!.w.queue).toEqual(['supply']);
     expect(v.cards!.w.deck).toEqual(real.w.deck.map(() => 'supply'));
-    expect(v.cards!.b).toEqual(real.b);
+    // Bài của chính mình: đủ, trừ thứ tự bộ (xếp theo tên).
+    expect(v.cards!.b).toEqual({ ...real.b, deck: [...real.b.deck].sort() });
     expect(v.cards!.lists).toEqual(real.lists);
     expect(v.cards!.rng).toBe(0);
     // Worker gợi ý của Trắng: không thấy bài Đen, thấy bài mình.
@@ -78,6 +79,17 @@ describe('Sương Mù: góc nhìn', () => {
     expect(hint.cards!.b.hand).toHaveLength(real.b.hand.length);
     expect(hint.cards!.w.hand).toEqual(['stun', 'fog']);
     expect(hint.cards!.rng).toBe(0);
+  });
+
+  it('bên xem không biết thứ tự bộ của chính mình (không đoán được lá rút kế): bộ xếp theo tên trong góc nhìn và snapshot', () => {
+    const LOADOUTS = { w: presetFor('w', PRESETS[0]), b: presetFor('b', PRESETS[0]) };
+    const g = newWeirdGame(LOADOUTS, { seed: 7, decks: { w: TEST_DECK, b: TEST_DECK } });
+    const deck = g.cards!.w.deck;
+    expect([...deck].sort()).not.toEqual(deck);
+    const reversed = withCards(g, (c) => ({ ...c, w: { ...c.w, deck: [...deck].reverse() } }));
+    expect(weirdView(g, 'w').cards!.w.deck).toEqual([...deck].sort());
+    // Hai thứ tự khác nhau của cùng một bộ cho cùng snapshot.
+    expect(weirdHintSnapshot(reversed)).toEqual(weirdHintSnapshot(g));
   });
 });
 

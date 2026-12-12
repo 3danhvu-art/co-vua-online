@@ -19,11 +19,13 @@ const unseenSide = (side: CardSide): CardSide => ({ ...side, hand: masked(side.h
 /**
  * Phần bài side được biết: danh sách 20 lá gốc, sương, Lượt Ma (bên, số lượt) là công khai;
  * RNG bài ẩn; quân nào đang là bóng giả của đối thủ thì không biết (at rỗng).
+ * Bộ của chính side: biết lá nào còn nhưng không biết thứ tự (bộ đã xáo, spec 2.2) nên xếp lại theo tên.
  */
 function cardsView(cards: Cards, side: Color): Cards {
   const enemy = other(side);
   const ghost = cards.ghost && cards.ghost.color === enemy ? { ...cards.ghost, at: {} } : cards.ghost;
-  return { ...cards, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost };
+  const own = { ...cards[side], deck: [...cards[side].deck].sort() };
+  return { ...cards, [side]: own, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost };
 }
 
 /**

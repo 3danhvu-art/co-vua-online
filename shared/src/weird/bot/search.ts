@@ -1,7 +1,7 @@
 import type { Color } from '../../rules';
 import { other, type WeirdState } from '../board';
 import { evaluateWeirdBaseline, MATE, orderValue, toMoveInput, type WeirdEvaluator } from '../engine';
-import { advanceWeird, legalMoves, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
+import { advanceWeird, legalMoves, weirdInCheck, weirdViewStatus, withSeen, type MoveInput } from '../game';
 import type { WeirdMove } from '../moves';
 
 /** Điểm theo góc nhìn bên đang đi ở gốc. */
@@ -56,7 +56,8 @@ export function searchWeirdBot(
     keepPartial?: boolean;
   } = {},
 ): BotSearch {
-  if (weirdStatus(state).over) return { candidates: [], depth: 0, nodes: 0 };
+  // Thế là góc nhìn của bên đi: không xét hoà thiếu quân khi đối thủ đang giấu quân (weirdViewStatus).
+  if (weirdViewStatus(state, state.turn).over) return { candidates: [], depth: 0, nodes: 0 };
   const evaluate = opts.evaluate ?? evaluateWeirdBaseline;
   const now = opts.now ?? Date.now;
   const { deadline } = opts;
@@ -79,7 +80,7 @@ export function searchWeirdBot(
 
   /** Nút lá hoặc lặp thế; null nếu phải tìm tiếp. */
   function settled(position: WeirdState, ply: number): Result | null {
-    const status = weirdStatus(position);
+    const status = weirdViewStatus(position, side);
     if (status.over) {
       if (status.winner === null) return { score: 0, clean: status.reason !== 'threefold' };
       return { score: status.winner === side ? MATE - ply : -MATE + ply, clean: true };

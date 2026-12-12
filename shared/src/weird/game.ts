@@ -111,6 +111,21 @@ function insufficient({ board }: WeirdState): boolean {
 export type WeirdStatus = Status | { over: true; winner: Color; reason: 'burned' | 'fell' };
 
 export function weirdStatus(state: WeirdState): WeirdStatus {
+  return statusOf(state, true);
+}
+
+/**
+ * weirdStatus cho thế theo góc nhìn của viewer (máy, gợi ý). Khi đối thủ đang có hiệu ứng ẩn (Sương Mù, Lượt Ma),
+ * bàn góc nhìn có thể thiếu quân thật nên không xét hoà thiếu quân: ván thật chưa hết thì góc nhìn cũng chưa hết.
+ * Không bài hay đối thủ không có hiệu ứng ẩn: y như weirdStatus.
+ */
+export function weirdViewStatus(state: WeirdState, viewer: Color): WeirdStatus {
+  const enemy = other(viewer);
+  const hiding = state.cards?.fog?.color === enemy || state.cards?.ghost?.color === enemy;
+  return statusOf(state, !hiding);
+}
+
+function statusOf(state: WeirdState, judgeMaterial: boolean): WeirdStatus {
   const lost = state.weather?.lost;
   if (lost) return { over: true, winner: other(lost.color), reason: lost.reason };
   const check = weirdInCheck(state);
@@ -119,7 +134,7 @@ export function weirdStatus(state: WeirdState): WeirdStatus {
     return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
   }
   const draw = (reason: 'insufficient' | 'threefold' | 'fifty'): Status => ({ over: true, winner: null, reason });
-  if (insufficient(state)) return draw('insufficient');
+  if (judgeMaterial && insufficient(state)) return draw('insufficient');
   const key = state.seen[state.seen.length - 1];
   if (state.seen.filter((k) => k === key).length >= 3) return draw('threefold');
   if (state.halfmove >= 100) return draw('fifty');

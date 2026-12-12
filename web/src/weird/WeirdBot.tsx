@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import {
-  type BotLevel, type Color, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, type MoveInput, newWeirdGame, type Played,
+  type BotLevel, type Color, isMoveAction, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, type MoveInput, newWeirdGame, type Played,
   PRESETS, playWeird, presetFor, viewMoves, weirdCanPass, type WeirdState,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
@@ -159,7 +159,8 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
     state,
     botSide: opponent(human),
     level,
-    onPlayed: ({ move }) => onMoves((moves) => [...moves, move]),
+    // Ván đấu máy chưa có bộ bài nên lượt máy chỉ gồm nước đi; bản lưu vẫn là danh sách nước.
+    onPlayed: ({ actions }) => onMoves((moves) => [...moves, ...actions.filter(isMoveAction)]),
     createWorker,
   });
 
