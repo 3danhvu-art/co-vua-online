@@ -94,6 +94,8 @@ Sprite strips per skin in `web/public/art/skins/<id>/fx/` (format: `docs/design/
 | `royal-crimson` (epic) | `mate` | 12 (1 s) | over | a gold crown pops off the king, spins as it arcs aside and clatters at the edge. On the checkmated king's square (hook added in PR #21) |
 | `royal-crimson` (epic) | `result-win` / `result-lose` / `result-draw` | 24 (2 s) | over | gold fireworks and confetti / wine drapes fall from the top corners and lift / a silver and a gold sword cross over the head, then stand at the edges |
 
+| `pet-board` (common, move only by request: starter skin, later an event skin) | `move` | 6 (0.5 s) | under | paw prints stamp into the free corners round the head-shaped piece: top left, top right, then the bottom pair as it sits, each kicking cream dust; toes wear away first, then the pads. 2 colours |
+
 Log of `board-effects.css` edits:
 - 2026-12-12: sakura-blossom `move` and `capture` rules (owner-approved draft).
 - 2026-12-12: royal-crimson `move` and `capture` rules, capture chosen per piece with `:has(img[src$='/<code>.png'])` (owner-approved draft); shared `wc-fx-strip` keyframes.

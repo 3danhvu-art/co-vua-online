@@ -12,6 +12,6 @@
     "--last-dark": "#c3cb7d",
     "--board-frame": "url('/art/skins/pet-board/frame.png')"
   },
-  "fx": [],
+  "fx": ["move"],
   "preview": "preview.png"
 }

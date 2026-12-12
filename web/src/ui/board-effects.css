@@ -169,3 +169,18 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wc-fx[data-skin='royal-crimson']:is([data-fx='promote'], [data-fx='mate'], [data-fx^='result-']) { display: none; }
 }
+
+/* ---------- Skin VFX: pet-board (common starter skin, move only by request). Sprites in /art/skins/pet-board/fx/ ----------
+   Paw prints stamp into the square's four corners round the head-shaped piece, then wear away. 6 frames + 1 blank. */
+.wc-fx[data-skin='pet-board'][data-fx='move'] {
+  opacity: 0;
+  z-index: 0; /* under the piece */
+  background: url('/art/skins/pet-board/fx/move.png') 0 0 / 700% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: wc-fx-sakura-strip 500ms steps(7, jump-none) 180ms forwards;
+}
+:root[data-move-effects='off'] .wc-fx[data-skin='pet-board'],
+:root[data-motion='reduce'] .wc-fx[data-skin='pet-board'] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='pet-board'] { display: none; }
+}
