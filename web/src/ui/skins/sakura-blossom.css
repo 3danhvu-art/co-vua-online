@@ -1,0 +1,15 @@
+/* Skin Anh đào (AI 3, web/public/art/skins/sakura-blossom/skin.json). Giao diện cố định: Ngày.
+ * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho ảnh xem trước trong shop. */
+:is(:root, *)[data-skin='sakura-blossom'][data-theme] {
+  --sq-light: #fceef2;
+  --sq-dark: #eba2ba;
+  --sq-sel: #8fd4a8;
+  --last-light: #fff0a8;
+  --last-dark: #e9c46a;
+  --board-frame: url('/art/skins/sakura-blossom/frame.png');
+}
+
+/* "tiles": true — ô lát hình 40x40 của skin trên bàn pixel; ô vừa đi và ô đang chọn vẫn tô màu token. */
+[data-skin='sakura-blossom'] .wcb-sq:not(.last, .sel) { background-size: 100% 100%; image-rendering: pixelated; }
+[data-skin='sakura-blossom'] .wcb-sq.l:not(.last, .sel) { background-image: url('/art/skins/sakura-blossom/light.png'); }
+[data-skin='sakura-blossom'] .wcb-sq.d:not(.last, .sel) { background-image: url('/art/skins/sakura-blossom/dark.png'); }

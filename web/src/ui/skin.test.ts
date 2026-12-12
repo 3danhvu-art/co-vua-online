@@ -102,3 +102,13 @@ describe('applySkin', () => {
     expect(skinTheme(root)).toBeNull();
   });
 });
+
+it('skin có bộ quân riêng: đủ 12 hình quân trong web/public/art/skins/<id>/pieces', async () => {
+  const { existsSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as { existsSync: (p: string) => boolean };
+  expect(SKINS['sakura-blossom']).toEqual({ id: 'sakura-blossom', baseTheme: 'light', pieces: true });
+  for (const skin of Object.values(SKINS).filter((s) => s.pieces)) {
+    for (const c of ['w', 'b']) for (const p of 'pnbrqk') {
+      expect(existsSync(`public/art/skins/${skin.id}/pieces/${c}${p}.png`), `${skin.id} ${c}${p}`).toBe(true);
+    }
+  }
+});

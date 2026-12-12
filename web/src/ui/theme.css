@@ -1,4 +1,5 @@
 @import './chrome.css';
+@import './skins/sakura-blossom.css';
 /*
  * WeirdChess themes. Switch with <html data-theme="dark|light">.
  * Without data-theme the OS setting decides (prefers-color-scheme).

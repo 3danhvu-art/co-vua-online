@@ -12,6 +12,8 @@ export type SkinDef = {
 
 export const SKINS: Record<string, SkinDef> = {
   default: { id: 'default', baseTheme: null, pieces: false },
+  // AI 3: web/public/art/skins/sakura-blossom/ (bộ quân riêng, ô lát hình, khung); màu ở ui/skins/sakura-blossom.css.
+  'sakura-blossom': { id: 'sakura-blossom', baseTheme: 'light', pieces: true },
 };
 
 const KEY = 'wc-skin';
