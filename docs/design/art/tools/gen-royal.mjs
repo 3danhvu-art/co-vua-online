@@ -154,21 +154,50 @@ export function carpetBoard() {
   const dab = (x, y, r) => { disc(c, x + 0.8, y + 0.9, r + 0.8, SH); disc(c, x, y, r + 0.8, INK); };
   const lit = (x, y, r) => { disc(c, x, y, r, G.S); disc(c, x - 0.3, y - 0.3, r - 0.45, G.B); if (r > 1) disc(c, x - 0.6, y - 0.6, Math.max(0.4, r * 0.3), G.H); };
   const stroke = (pts, r) => { for (const [x, y] of pts) dab(x, y, r); for (const [x, y] of pts) lit(x, y, r); };
-  // border bands: dark red ground, outer and inner gold lines, a running scroll with curls between them
-  for (const [x0, x1, dir] of [[120, 133, 1], [186, 199, -1]]) {
-    for (let y = 0; y < 320; y++) for (let x = x0; x <= x1; x++) c.set(x, y, '#5e0e26');
-    const outer = dir > 0 ? x0 + 1 : x1 - 1, inner = dir > 0 ? x1 : x0;
-    stroke(Array.from({ length: 640 }, (_, i) => [outer, i / 2]), 0.8);
-    stroke(Array.from({ length: 640 }, (_, i) => [inner, i / 2]), 0.8);
-    const cx = (x0 + x1) / 2;
-    const wave = [];
-    for (let y = 0; y < 320; y += 0.4) wave.push([cx + 2.6 * Math.sin((y / 16) * Math.PI * 2), y]);
-    stroke(wave, 0.95);
-    for (let k = 0; k < 20; k++) {
-      const y = 4 + k * 16, side = k % 2 ? 1 : -1;
-      const curl = [];
-      for (let a = 0; a < Math.PI * 1.5; a += 0.2) curl.push([cx - side * 3 + 1.9 * Math.cos(a) * side, y + 4 + 1.9 * Math.sin(a)]);
-      stroke(curl, 0.6);
+  // ogee lattice and medallions inside the runner, one lantern and one medallion per square, lines meeting the
+  // neighbours' lines at the square edges so the pattern flows from square to square (owner reference)
+  const GOLD = '#dcae44', GHI = '#f6d77a', GSH = '#5a0c22';
+  const gpts = [];
+  const gset = (x, y, hi) => { if (x >= 126 && x <= 193 && y >= 3 && y <= 316) gpts.push([x, y, hi]); };
+  for (let r = 0; r < 8; r++)
+    for (const f of [3, 4]) {
+      const X = f * 40, Y = r * 40;
+      // lantern: two ogee curves from the top centre to the bottom centre, touching the side edges at mid-height
+      for (let v = 0; v <= 40; v += 0.15) {
+        const t = v <= 20 ? v / 20 : (40 - v) / 20;
+        let g = (1 - Math.cos(Math.PI * t)) / 2;
+        g = g + 0.14 * Math.sin(2 * Math.PI * g);
+        const w = 19.5 * g;
+        gset(Math.round(X + 19.5 - w), Math.round(Y + v), v < 20);
+        gset(Math.round(X + 19.5 + w), Math.round(Y + v), false);
+      }
+      // little hooks where four lanterns meet (top and bottom points)
+      for (const vy of [0, 40]) { gset(X + 18, Y + vy, true); gset(X + 21, Y + vy, false); }
+      // medallion: four rings (quatrefoil), a centre dot, four spikes, four diagonal dots
+      const cx = X + 19.5, cy = Y + 19.5;
+      for (let yy = -9; yy <= 9; yy++)
+        for (let xx = -9; xx <= 9; xx++) {
+          const px = Math.round(cx + xx), py = Math.round(cy + yy);
+          const ring = [[4.5, 0], [-4.5, 0], [0, 4.5], [0, -4.5]].some(([ox, oy]) => { const d = Math.hypot(xx - ox, yy - oy); return d >= 2.4 && d <= 3.3; }) && Math.hypot(xx, yy) >= 2.2;
+          if (ring) gset(px, py, xx + yy < 0);
+        }
+      gset(Math.round(cx), Math.round(cy), true);
+      for (let k = 9; k <= 12; k++) { gset(Math.round(cx), Math.round(cy - k), true); gset(Math.round(cx), Math.round(cy + k), false); gset(Math.round(cx - k), Math.round(cy), true); gset(Math.round(cx + k), Math.round(cy), false); }
+      for (const [ox, oy] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) gset(Math.round(cx + ox), Math.round(cy + oy), ox + oy < 0);
+    }
+  // shadows first, then the gold, so a shadow never eats a neighbouring gold pixel
+  for (const [x, y] of gpts) if (x + 1 <= 193 && y + 1 <= 316) c.set(x + 1, y + 1, GSH);
+  for (const [x, y, hi] of gpts) c.set(x, y, hi ? GHI : GOLD);
+  // slim border on each long side: a gold line, a dark line and a row of gold dots
+  for (let y = 0; y < 320; y++) {
+    for (const [x0, dir] of [[120, 1], [199, -1]]) {
+      c.set(x0, y, '#4a0a1c');
+      c.set(x0 + dir, y, y % 2 ? GOLD : GHI);
+      c.set(x0 + 2 * dir, y, '#6e1430');
+      c.set(x0 + 3 * dir, y, '#6e1430');
+      if (y % 5 === 2) c.set(x0 + 3 * dir, y, GOLD);
+      c.set(x0 + 4 * dir, y, '#4a0a1c');
+      c.set(x0 + 5 * dir, y, y % 2 ? GOLD : GHI);
     }
   }
   // end flourishes (bottom, then the same turned 180 degrees at the top): central fleur, scrolling arms, curls
