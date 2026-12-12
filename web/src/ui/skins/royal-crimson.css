@@ -11,13 +11,18 @@
   --page-art:
     radial-gradient(ellipse 80% 50% at 50% 0, rgba(143, 36, 68, 0.28), transparent 70%),
     url('/art/skins/royal-crimson/bg-damask.png') 0 0 / 96px 96px;
-  /* Hai lá cờ huy hiệu (vương miện, khiên tháp vàng, hoa huệ) treo sát hai bên nội dung, góc cuộn vàng
-   * ở hai góc dưới; đứng yên khi cuộn trang. Ảnh vẽ bằng web/scripts/skin-decor/crimson.py, mỗi điểm ảnh gốc là 3px (cờ 4px). */
+  /* Hai lá cờ huy hiệu (vương miện, khiên tháp vàng, hoa huệ) treo sát hai bên nội dung, góc cuộn vàng ở hai góc trên.
+   * Dưới đáy: dải ốp tường cung điện (ray vàng, vòm có hoa huệ, đinh hồng ngọc) chạy ngang; đứng trên đó là
+   * vương miện đặt trên gối nhung (trái) và rương châu báu mở nắp đầy vàng (phải). Tất cả đứng yên khi cuộn trang.
+   * Ảnh vẽ bằng web/scripts/skin-decor/crimson.py; mỗi điểm ảnh gốc là 3px (cờ, vương miện, rương 4px). */
   --page-decor:
     url('/art/skins/royal-crimson/bg-banner.png') left max(8px, calc(50vw - 830px)) top 64px / 144px 416px no-repeat fixed,
     url('/art/skins/royal-crimson/bg-banner.png') right max(8px, calc(50vw - 830px)) top 64px / 144px 416px no-repeat fixed,
-    url('/art/skins/royal-crimson/bg-corner.png') left bottom / 132px 132px no-repeat fixed,
-    url('/art/skins/royal-crimson/bg-corner-r.png') right bottom / 132px 132px no-repeat fixed;
+    url('/art/skins/royal-crimson/bg-corner-tl.png') left top / 132px 132px no-repeat fixed,
+    url('/art/skins/royal-crimson/bg-corner-tr.png') right top / 132px 132px no-repeat fixed,
+    url('/art/skins/royal-crimson/bg-crown.png') left max(8px, calc(50vw - 880px)) bottom 48px / 192px 168px no-repeat fixed,
+    url('/art/skins/royal-crimson/bg-chest.png') right max(8px, calc(50vw - 890px)) bottom 48px / 224px 176px no-repeat fixed,
+    url('/art/skins/royal-crimson/bg-frieze.png') left bottom / 96px 54px repeat-x fixed;
   --panel: #2a111b;
   --panel-2: #381722;
   --edge: #b8862e;
@@ -106,13 +111,15 @@
   --promo-final-ink: #f4e7cb;
 }
 
-/* Màn hẹp: cờ và góc vàng nhỏ lại (mỗi điểm ảnh gốc 2px), cờ sát mép màn. */
+/* Màn hẹp: cờ, dải ốp và đồ vật nhỏ lại (mỗi điểm ảnh gốc 2px), cờ sát mép màn.
+ * Không có góc vàng: ở góc trên nó sẽ nằm dưới logo và đè lên cờ. */
 @media (max-width: 767px) {
   :is(:root, *)[data-skin='royal-crimson'][data-theme] {
     --page-decor:
       url('/art/skins/royal-crimson/bg-banner.png') left 4px top 64px / 72px 208px no-repeat fixed,
       url('/art/skins/royal-crimson/bg-banner.png') right 4px top 64px / 72px 208px no-repeat fixed,
-      url('/art/skins/royal-crimson/bg-corner.png') left bottom / 88px 88px no-repeat fixed,
-      url('/art/skins/royal-crimson/bg-corner-r.png') right bottom / 88px 88px no-repeat fixed;
+      url('/art/skins/royal-crimson/bg-crown.png') left 6px bottom 32px / 96px 84px no-repeat fixed,
+      url('/art/skins/royal-crimson/bg-chest.png') right 6px bottom 32px / 112px 88px no-repeat fixed,
+      url('/art/skins/royal-crimson/bg-frieze.png') left bottom / 64px 36px repeat-x fixed;
   }
 }
