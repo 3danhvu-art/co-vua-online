@@ -1,13 +1,16 @@
 """Background decorations for the Pet Board skin: a cosy pet playroom. Striped peach wallpaper with paws and
 bones, a wooden wainscot and plank floor with a round rug; portraits of the frog king and bunny queen and a cat
 tower on the left; a window with pink curtains and the bird on the sill, a hamster, a toy basket and the shiba on
-a cushion on the right. The animals are the skin's own pieces (AI 3), pasted at 2x so one art pixel is 4px.
+a cushion on the right. The bird and the portraits use the skin's own pieces (AI 3), one art pixel = 4px.
+The cats, the hamster and the shiba are not baked in: they are full-body sprites (pet_sprites.py) placed and
+moved by web/src/ui/ambience so they can walk around the room.
 The older yard set (paw tile, fence, dog house, cat bed) is kept for the shop intro motes.
 Colours come from the skin's own art (honey wood frame, sage squares, pet pieces)."""
 import math
 import sys
 from PIL import Image
 from px import Canvas, hexc
+import pet_sprites
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else '../../public/art/skins/pet-board'
 
@@ -265,9 +268,8 @@ def window():
     for x, y in ((36, 36), (37, 34), (39, 35), (38, 38), (35, 38), (40, 37), (37, 32)):
         cv.disc(x, y, 1.6, LEAF)
     cv.outline(INK)
-    img = cv.scaled(4)
-    img.alpha_composite(piece('wn'), (116, 120))
-    return img
+    cv.img.alpha_composite(pet_sprites.bird(), (27, 20))
+    return cv.scaled(4)
 
 
 def frame():
@@ -296,7 +298,7 @@ def portraits():
 
 
 def cat_tower():
-    """52x118: a two-level cat tower with rope posts and a cubby; the white cat sits on top, the grey one peeks out."""
+    """52x118: a two-level cat tower with rope posts and a cubby (the white cat sits on top, drawn by the ambience layer)."""
     cv = Canvas(52, 118)
     rect(cv, 2, 110, 49, 117, W_D)
     rect(cv, 2, 110, 49, 111, W_LT)
@@ -315,14 +317,11 @@ def cat_tower():
         cv.put(46, y, INK)
     cv.disc(46, 94, 2.5, BERRY)
     cv.outline(INK)
-    img = cv.scaled(4)
-    img.alpha_composite(piece('wb'), (54, 60))
-    img.alpha_composite(piece('bb'), (64, 330))
-    return img
+    return cv.scaled(4)
 
 
 def play_corner():
-    """96x34: a hamster, a basket of toys and the shiba on a honey cushion (384x136 at 4x)."""
+    """96x34: a basket of toys and a honey cushion for the shiba (384x136 at 4x); the pets come from the ambience layer."""
     cv = Canvas(96, 34)
     # basket
     rect(cv, 20, 20, 49, 33, W_M)
@@ -339,10 +338,7 @@ def play_corner():
     ellipse(cv, 75, 26, 17, 4.5, HONEY)
     ellipse(cv, 75, 25, 12, 2.5, hexc('#f7d58f'))
     cv.outline(INK)
-    img = cv.scaled(4)
-    img.alpha_composite(piece('wp'), (0, 56))
-    img.alpha_composite(piece('wr'), (262, 26))
-    return img
+    return cv.scaled(4)
 
 
 def rug():

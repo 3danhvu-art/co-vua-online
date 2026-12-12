@@ -2,7 +2,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SkinProvider } from '../SkinProvider';
-import PageAmbience, { GUST, WALK } from './PageAmbience';
+import PageAmbience, { GUST, STROLL, WALK } from './PageAmbience';
 
 const fixed = () => 0.3;
 const mount = (skin: string) => {
@@ -64,4 +64,67 @@ it('tắt hẳn khi bật giảm chuyển động, kể cả khi đổi lúc đa
   expect(document.querySelector('.wca')).not.toBeNull();
   await act(async () => { document.documentElement.dataset.motion = 'reduce'; });
   expect(document.querySelector('.wca')).toBeNull();
+});
+
+it('Pet Board: thú cưng ngồi đúng chỗ, thỉnh thoảng một con đi dạo rồi về chỗ', () => {
+  mount('pet-board');
+  const layer = document.querySelector('.wca-pet')!;
+  for (const name of ['cat-white', 'cat-grey', 'shiba', 'hamster']) {
+    const pet = layer.querySelector(`.wcp-${name}`)!;
+    expect(pet.querySelector('.wcp-sit')).not.toBeNull();
+    expect(pet.querySelector('.wcp-walk')).not.toBeNull();
+  }
+  expect(layer.querySelector('[data-act], .wcp-visit')).toBeNull();
+  act(() => { vi.advanceTimersByTime(STROLL.first); });
+  // Mỗi lượt chỉ có một màn: một con đi dạo, hoặc ếch, thỏ nhảy qua.
+  const acting = layer.querySelectorAll('[data-act]').length;
+  const visiting = layer.querySelector('.wcp-visit') ? 1 : 0;
+  expect(acting + visiting).toBe(1);
+  act(() => { vi.advanceTimersByTime(STROLL.length); });
+  expect(layer.querySelector('[data-act], .wcp-visit')).toBeNull();
+  expect(layer.querySelectorAll('.wcp').length).toBe(4);
+});
+
+it('Pet Board: mèo xám, shiba và hamster đều có lượt đi dạo, mèo trắng thì ngồi yên trên tháp', () => {
+  const seen = new Set<string>();
+  for (let i = 1; i < 40; i += 1) {
+    localStorage.setItem('wc-skin', 'pet-board');
+    const view = render(<SkinProvider><PageAmbience random={() => i / 40} /></SkinProvider>);
+    act(() => { vi.advanceTimersByTime(STROLL.first); });
+    const pet = document.querySelector('.wca-pet [data-act]');
+    if (pet) seen.add(pet.className);
+    view.unmount();
+  }
+  expect([...seen].sort()).toEqual(['wcp wcp-cat-grey', 'wcp wcp-hamster', 'wcp wcp-shiba']);
+});
+
+it('Pet Board: có lượt ếch vua, thỏ hậu nhảy ngang qua sàn', () => {
+  localStorage.setItem('wc-skin', 'pet-board');
+  render(<SkinProvider><PageAmbience random={() => 0.9} /></SkinProvider>);
+  const layer = document.querySelector('.wca-pet')!;
+  act(() => { vi.advanceTimersByTime(STROLL.first); });
+  expect(layer.querySelector('[data-act]')).toBeNull();
+  const hoppers = [...layer.querySelectorAll('.wcp-visit i')].map((i) => i.className);
+  expect(hoppers.length).toBeGreaterThan(0);
+  for (const c of hoppers) expect(c).toMatch(/^wcp-(frog|bunny)$/);
+  act(() => { vi.advanceTimersByTime(STROLL.length); });
+  expect(layer.querySelector('.wcp-visit')).toBeNull();
+});
+
+it('Pet Board khi giảm chuyển động: thú cưng vẫn ngồi trong phòng nhưng không đi dạo', () => {
+  document.documentElement.dataset.motion = 'reduce';
+  mount('pet-board');
+  const layer = document.querySelector('.wca-pet')!;
+  expect(layer.hasAttribute('data-still')).toBe(true);
+  expect(layer.querySelectorAll('.wcp').length).toBe(4);
+  act(() => { vi.advanceTimersByTime(STROLL.first + STROLL.every[1]); });
+  expect(layer.querySelector('[data-act], .wcp-visit')).toBeNull();
+});
+
+it('ảnh thú cưng mà CSS dùng đều có trong public', async () => {
+  const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as { readFileSync: (p: string, e: 'utf8') => string; existsSync: (p: string) => boolean };
+  const css = fs.readFileSync('src/ui/ambience/ambience.css', 'utf8');
+  const urls = [...css.matchAll(/url\('(\/art\/skins\/pet-board\/[^']+)'\)/g)].map((m) => m[1]);
+  expect(urls.length).toBe(6);
+  for (const u of urls) expect(fs.existsSync('public' + u)).toBe(true);
 });

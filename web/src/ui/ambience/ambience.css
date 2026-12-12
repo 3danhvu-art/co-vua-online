@@ -8,9 +8,11 @@
   overflow: hidden;
 }
 .wca img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-:root[data-motion='reduce'] .wca { display: none; }
+:root[data-motion='reduce'] .wca:not(.wca-pet) { display: none; }
+:root[data-motion='reduce'] .wca-pet * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion='full']) .wca { display: none; }
+  :root:not([data-motion='full']) .wca:not(.wca-pet) { display: none; }
+  :root:not([data-motion='full']) .wca-pet * { animation: none !important; }
 }
 
 /* ---------- Anh đào: gió ---------- */
@@ -117,6 +119,100 @@
 @keyframes wca-hop {
   from { transform: translateY(0) rotate(-6deg); }
   to { transform: translateY(-12px) rotate(6deg); }
+}
+
+/* ---------- Pet Board: thú cưng trong phòng chơi ---------- */
+/* Ảnh fx-pet-*.png (pet_sprites.py): các khung xếp ngang, 4px mỗi điểm ảnh gốc. Mèo, shiba, hamster: 4 khung đi rồi
+ * 2 khung ngồi; ếch, thỏ: 2 khung nhảy. --fw/--fh là cỡ một khung, --n là số khung. Chỗ ngồi khớp --page-decor của
+ * pet-board.css: tháp mèo ở --tl, góc chơi (giỏ, nệm) cách mép phải --pr. Sàn gỗ ở đáy, chân thú chạm khoảng 18px. */
+.wca-pet { --tl: max(8px, calc(50vw - 920px)); --pr: max(8px, calc(50vw - 940px)); --k: 4px; }
+.wcp { position: absolute; width: var(--fw); height: var(--fh); }
+.wcp-face, .wcp b { position: absolute; inset: 0; }
+.wcp b {
+  background-size: calc(var(--fw) * var(--n)) var(--fh);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.wcp-sit { background-position-x: calc(var(--fw) * -4); animation: wcp-idle 1.8s steps(2, jump-none) infinite; }
+.wcp-walk { opacity: 0; animation: wcp-step 0.6s steps(4) infinite; }
+@keyframes wcp-step { from { background-position-x: 0; } to { background-position-x: calc(var(--fw) * -4); } }
+@keyframes wcp-idle { from { background-position-x: calc(var(--fw) * -4); } to { background-position-x: calc(var(--fw) * -5); } }
+
+.wcp-cat-white, .wcp-cat-grey, .wcp-shiba { --fw: calc(30 * var(--k)); --fh: calc(30 * var(--k)); --n: 6; }
+.wcp-hamster { --fw: calc(28 * var(--k)); --fh: calc(24 * var(--k)); --n: 6; }
+.wcp-frog { --fw: calc(26 * var(--k)); --fh: calc(30 * var(--k)); --n: 2; }
+.wcp-bunny { --fw: calc(30 * var(--k)); --fh: calc(30 * var(--k)); --n: 2; }
+.wcp-cat-white b { background-image: url('/art/skins/pet-board/fx-pet-cat-white.png'); }
+.wcp-cat-grey b { background-image: url('/art/skins/pet-board/fx-pet-cat-grey.png'); }
+.wcp-shiba b { background-image: url('/art/skins/pet-board/fx-pet-shiba.png'); }
+.wcp-hamster b { background-image: url('/art/skins/pet-board/fx-pet-hamster.png'); }
+.wcp-frog b { background-image: url('/art/skins/pet-board/fx-pet-frog.png'); }
+.wcp-bunny b { background-image: url('/art/skins/pet-board/fx-pet-bunny.png'); }
+
+/* Chỗ quen: mèo trắng trên đỉnh tháp, mèo xám ngồi sàn cạnh tháp, hamster trước giỏ, shiba trên nệm.
+ * --far là quãng đi tới giữa phòng (dương: sang phải), tính từ tâm chỗ ngồi. */
+.wcp-cat-white { left: calc(var(--tl) + 26 * var(--k) - var(--fw) / 2); bottom: calc(16px + 84 * var(--k) - var(--k)); }
+.wcp-cat-grey { left: calc(var(--tl) + 54 * var(--k)); bottom: calc(18px - var(--k));
+  --far: calc(50vw - var(--tl) - 54 * var(--k) - var(--fw) / 2 - 60px); }
+.wcp-hamster { right: calc(var(--pr) + 74 * var(--k)); bottom: 20px;
+  --far: calc(var(--pr) + 74 * var(--k) + var(--fw) / 2 - 50vw + 150px); }
+.wcp-shiba { right: calc(var(--pr) + 21 * var(--k) - var(--fw) / 2); bottom: calc(20px + 10 * var(--k) - var(--k));
+  --far: calc(var(--pr) + 21 * var(--k) - 50vw + 40px); --drop: calc(10 * var(--k) + 2px); }
+
+/* Đi dạo: đi tới giữa phòng, ngồi nghỉ, quay đầu đi về chỗ cũ. Shiba nhảy xuống khỏi nệm rồi nhảy lên lại. */
+.wcp[data-act] { animation: wcp-stroll 18s linear both; }
+.wcp-shiba[data-act] { animation-name: wcp-stroll-hop; }
+.wcp[data-act] .wcp-face { animation: wcp-turn-r 18s linear both; }
+.wcp-shiba[data-act] .wcp-face, .wcp-hamster[data-act] .wcp-face { animation-name: wcp-turn-l; }
+.wcp[data-act] .wcp-walk { animation: wcp-step 0.6s steps(4) infinite, wcp-walking 18s linear both; }
+.wcp-hamster[data-act] .wcp-walk { animation-duration: 0.36s, 18s; }
+.wcp[data-act] .wcp-sit { animation: wcp-idle 1.8s steps(2, jump-none) infinite, wcp-sitting 18s linear both; }
+@keyframes wcp-stroll {
+  0% { transform: translateX(0); }
+  40%, 62% { transform: translateX(var(--far)); }
+  100% { transform: translateX(0); }
+}
+@keyframes wcp-stroll-hop {
+  0% { transform: translate(0, 0); }
+  3% { transform: translate(calc(var(--far) * 0.05), calc(var(--k) * -5)); }
+  6% { transform: translate(calc(var(--far) * 0.1), var(--drop)); }
+  40%, 62% { transform: translate(var(--far), var(--drop)); }
+  94% { transform: translate(calc(var(--far) * 0.1), var(--drop)); }
+  97% { transform: translate(calc(var(--far) * 0.05), calc(var(--k) * -5)); }
+  100% { transform: translate(0, 0); }
+}
+/* Quay mặt theo hướng đi: đi ra một hướng, về hướng ngược lại. */
+@keyframes wcp-turn-r { 0%, 49.9% { transform: scaleX(1); } 50%, 100% { transform: scaleX(-1); } }
+@keyframes wcp-turn-l { 0%, 49.9% { transform: scaleX(-1); } 50%, 100% { transform: scaleX(1); } }
+@keyframes wcp-walking { 0%, 39.9% { opacity: 1; } 40%, 61.9% { opacity: 0; } 62%, 99.9% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes wcp-sitting { 0%, 39.9% { opacity: 0; } 40%, 61.9% { opacity: 1; } 62%, 99.9% { opacity: 0; } 100% { opacity: 1; } }
+
+/* Ếch vua, thỏ hậu (có khi cả hai, cách nhau một quãng) nhảy ngang qua sàn. */
+.wcp-visit i { position: absolute; left: 0; bottom: calc(18px - var(--k)); width: var(--fw); height: var(--fh);
+  animation: wcp-cross-ltr 18s linear both; }
+.wcp-visit[data-dir='rtl'] i { animation-name: wcp-cross-rtl; }
+.wcp-visit[data-dir='rtl'] .wcp-face { transform: scaleX(-1); }
+.wcp-hop { animation: wcp-hop-frames 0.7s steps(2) infinite, wcp-hop-y 0.7s ease-in-out infinite; }
+.wcp-visit i + i .wcp-hop { animation-delay: -0.35s; }
+@keyframes wcp-hop-frames { from { background-position-x: 0; } to { background-position-x: calc(var(--fw) * -2); } }
+@keyframes wcp-hop-y { 0%, 50% { transform: translateY(0); } 75% { transform: translateY(calc(var(--k) * -6)); } 100% { transform: translateY(0); } }
+@keyframes wcp-cross-ltr {
+  from { transform: translateX(calc(-140px - var(--gap))); }
+  to { transform: translateX(calc(100vw + 20px - var(--gap))); }
+}
+@keyframes wcp-cross-rtl {
+  from { transform: translateX(calc(100vw + 20px + var(--gap))); }
+  to { transform: translateX(calc(-140px + var(--gap))); }
+}
+
+/* Màn hẹp: khớp bản nhỏ của nền (mỗi điểm ảnh gốc 2px, tháp mèo cách mép trái 4px, góc chơi cách mép phải 4px). */
+@media (max-width: 767px) {
+  .wca-pet { --tl: 4px; --pr: 4px; --k: 2px; }
+  .wcp-cat-white { bottom: calc(8px + 84 * var(--k) - var(--k)); }
+  .wcp-cat-grey { bottom: calc(10px - var(--k)); }
+  .wcp-hamster { bottom: 10px; }
+  .wcp-shiba { bottom: calc(10px + 10 * var(--k) - var(--k)); }
+  .wcp-visit i { bottom: calc(10px - var(--k)); }
 }
 
 /* Màn hẹp: khớp bản nhỏ của nền (mỗi điểm ảnh gốc 2px), không có góc vàng. */
