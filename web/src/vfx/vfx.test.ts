@@ -7,14 +7,22 @@ import { type Cell, CELL, type Img } from './pixels';
 
 const board = { squareSize: 80, orientation: 'white' } as const;
 const ALL = { ...ONE_SHOT, ...AMBIENT };
-const cellsFor = (name: string): Cell[] => (name === 'ability.bash' ? [{ x: 160, y: 120 }, { x: 160, y: 80 }] : [{ x: 80, y: 200 }, { x: 240, y: 160 }]);
+const MULTI_CELLS: Record<string, Cell[]> = {
+  'ability.bash': [{ x: 160, y: 120 }, { x: 160, y: 80 }],
+  'ability.shield': [{ x: 160, y: 120 }, { x: 200, y: 160 }],
+  'ability.break': [{ x: 160, y: 120 }, { x: 120, y: 160 }],
+  'ability.jump': [{ x: 40, y: 200 }, { x: 160, y: 200 }, { x: 80, y: 200 }],
+  'ability.quick': [{ x: 160, y: 160 }, { x: 200, y: 120 }],
+  'ability.boom': [{ x: 160, y: 160 }, { x: 120, y: 120 }, { x: 200, y: 120 }],
+};
+const cellsFor = (name: string): Cell[] => MULTI_CELLS[name] ?? [{ x: 80, y: 200 }, { x: 240, y: 160 }];
 
 const SPRITE = {
   pixels: Array.from({ length: 20 }, (_, i) => ({ x: 12 + (i % 5), y: 10 + Math.floor(i / 5) * 6, color: '#123456', lum: i / 20 })),
 };
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
-const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell'];
+const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom'];
 const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n));
 
 function record(name: string, frame: number) {
@@ -114,6 +122,20 @@ describe('pixelfx weather', () => {
         const pts = record(name, frame).overPx.filter(([x, y]) => x >= c.x && x < c.x + CELL && y >= c.y && y < c.y + CELL);
         if (name === 'weather.quake') for (const [x, y] of pts) expect(y - c.y >= 30 || x - c.x <= 4 || x - c.x >= 35, `${x},${y}`).toBe(true);
       }
+    }
+  });
+  it('abilities across squares reach every square they name, and end empty', () => {
+    for (const name of ['ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom']) {
+      const e = ONE_SHOT[name];
+      const all: [number, number][] = [];
+      for (let f = 0; f < e.frames; f++) {
+        const { underPx, overPx } = record(name, f);
+        all.push(...underPx, ...overPx);
+      }
+      const near = (c: Cell) => all.some(([x, y]) => x >= c.x - 4 && x < c.x + 44 && y >= c.y - 4 && y < c.y + 44);
+      for (const c of cellsFor(name)) expect(near(c), `${name} never reaches ${c.x},${c.y}`).toBe(true);
+      const last = record(name, e.frames - 1);
+      expect(last.underPx.length + last.overPx.length, `${name} last frame`).toBeLessThan(80);
     }
   });
   it('fire rock starts at least three squares away from its target and lands on it', () => {

@@ -1,3 +1,8 @@
+import * as abBoom from './pixelfx/fx/weird/ab-boom.js';
+import * as abBreak from './pixelfx/fx/weird/ab-break.js';
+import * as abJump from './pixelfx/fx/weird/ab-jump.js';
+import * as abQuick from './pixelfx/fx/weird/ab-quick.js';
+import * as abShield from './pixelfx/fx/weird/ab-shield.js';
 import * as chillFloor from './pixelfx/fx/weird/chill-floor.js';
 import * as fireRock from './pixelfx/fx/weird/fire-rock.js';
 import * as iceBlock from './pixelfx/fx/weird/ice-block.js';
@@ -29,6 +34,18 @@ const quake = pixelfx('weather.quake', quakeFloor, { fps: 8, frames: 16, still: 
 // Collapse: the square fallen in, a hole with a banded far wall and crumbs dropping in. Under only.
 const collapse = pixelfx('weather.collapse', pit, { fps: 8, frames: 16, still: 0, seeds: [5], clip: true });
 // A piece dropping into a Collapse hole: pass its sprite and remove it at once; the hole loop keeps playing.
+/* ---------- Abilities made with pixelfx (one-shots across several squares) ---------- */
+const MULTI = { margin: 48 };
+// Shield: [defender, attacker]. A lattice dome snaps over the defender, the blow lands on the attacker's side.
+const shield = pixelfx('ability.shield', abShield, { fps: 12, frames: 12, still: 3, multi: MULTI });
+// Break: [target, capturer]. The target's ward rings up, a strike from the capturer cracks it, it shatters.
+const breakWard = pixelfx('ability.break', abBreak, { fps: 12, frames: 12, still: 4, multi: MULTI });
+// Jump: [from, to, jumped square (optional)]. Dust, a bright arc over the jumped piece, a landing ring.
+const jump = pixelfx('ability.jump', abJump, { fps: 12, frames: 11, still: 3, multi: MULTI });
+// Quick Feet: [from, to]. Speed lines along the step, dust behind, a sparkle where it stops.
+const quick = pixelfx('ability.quick', abQuick, { fps: 12, frames: 8, still: 2, multi: MULTI });
+// Pawn Boom: [pawn's square, each square blasted]. A pop, fireballs along the diagonals, blasts, soot.
+const boom = pixelfx('ability.boom', abBoom, { fps: 12, frames: 14, still: 3, multi: MULTI });
 const fell = pixelfx('death.fell', pitFall, { fps: 12, frames: 14, still: 4, seeds: [5], usesSprite: true });
 
 /* ---------- Piece burned to ash (one-shot) ---------- */
@@ -226,6 +243,11 @@ export const ONE_SHOT: Record<string, Effect> = {
   'death.burned': burned,
   'ability.bash': bash,
   'death.fell': fell,
+  'ability.shield': shield,
+  'ability.break': breakWard,
+  'ability.jump': jump,
+  'ability.quick': quick,
+  'ability.boom': boom,
 };
 /** Looping effects by name. */
 export const AMBIENT: Record<string, Effect> = {

@@ -18,6 +18,12 @@ type Spec = {
   clip?: boolean;
   /** Extra options for the effect (e.g. the warning frame's skill and level). */
   options?: Record<string, unknown>;
+  /**
+   * One effect across all its squares (a jump from one square to another, a blast spreading to others): drawn
+   * once at the first square, with the others passed as `cells: [[dx, dy], ...]` in squares from it. The frame
+   * is sized to cover them all plus `margin` native pixels.
+   */
+  multi?: { margin: number };
 };
 // Baked frames are kept until they pass this many bytes .
 const MAX_BYTES = 48 * 1024 * 1024;
@@ -51,10 +57,20 @@ function layerImg(w: number, h: number, frame: ReturnType<typeof createFrame>, c
 }
 
 /** Bakes every frame of an effect for one seed and piece. Exported for tests. */
-export function bake(mod: FxModule, spec: Spec, seed: number, sprite?: Sprite): Baked {
-  const [w, h] = mod.meta.size;
-  const [ox, oy] = mod.meta.origin;
-  const fx = createFx(mod, { ...spec.options, x: ox, y: oy, seed, drawPiece: false, piece: sprite ? pieceOf(sprite) : null });
+export function bake(mod: FxModule, spec: Spec, seed: number, sprite?: Sprite, rel: [number, number][] = []): Baked {
+  let [w, h] = mod.meta.size;
+  let [ox, oy] = mod.meta.origin;
+  if (spec.multi) {
+    // a frame covering the first square and every other one, plus the margin
+    const m = spec.multi.margin, xs = [0, ...rel.map((r) => r[0])], ys = [0, ...rel.map((r) => r[1])];
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    w = (x1 - x0 + 1) * CELL + 2 * m;
+    h = (y1 - y0 + 1) * CELL + 2 * m;
+    ox = -x0 * CELL + m + CELL / 2;
+    oy = -y0 * CELL + m + CELL;
+  }
+  const opts = { ...spec.options, x: ox, y: oy, seed, drawPiece: false, piece: sprite ? pieceOf(sprite) : null, cells: rel };
+  const fx = createFx(mod, opts);
   const frame = createFrame(w, h);
   const out: Baked = { ox, oy, under: [], over: [] };
   const clip: null | [number, number] = spec.clip ? [ox - CELL / 2, oy - CELL] : null;
@@ -85,17 +101,19 @@ export function pixelfx(name: string, mod: FxModule, spec: Spec): Effect {
         sid = spriteIds.get(s) ?? nextSpriteId++;
         spriteIds.set(s, sid);
       }
-      for (const c of cells) {
+      const list = spec.multi ? cells.slice(0, 1) : cells;
+      const rel: [number, number][] = spec.multi ? cells.slice(1).map((k) => [(k.x - cells[0].x) / CELL, (k.y - cells[0].y) / CELL]) : [];
+      for (const c of list) {
         const seeds = spec.seeds ?? [1];
         const seed = seeds[(c.x / CELL + c.y / CELL) % seeds.length];
-        const key = `${name}:${seed}:${sid}`;
+        const key = `${name}:${seed}:${sid}:${rel.join(';')}`;
         let b = bakes.get(key);
         if (!b) {
           if (bytes > MAX_BYTES) {
             bakes.clear();
             bytes = 0;
           }
-          bakes.set(key, (b = bake(mod, spec, seed, s)));
+          bakes.set(key, (b = bake(mod, spec, seed, s, rel)));
         }
         const x = c.x + CELL / 2 - b.ox;
         const y = c.y + CELL - b.oy;
