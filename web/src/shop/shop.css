@@ -151,27 +151,6 @@
 .wcs-preview-board > span.dark { background: var(--sq-dark); }
 .wcs-preview-board img { width: 100%; height: auto; }
 
-/* Thanh xem thử: dính đáy màn hình, mặc skin đang xem thử như cả trang. */
-.wcs-trybar {
-  position: sticky;
-  bottom: 16px;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  padding: 14px 18px;
-  background: var(--band);
-  color: var(--band-ink);
-  border: 3px solid var(--edge);
-  box-shadow: var(--panel-shadow);
-}
-.wcs-trybar p { display: grid; gap: 2px; }
-.wcs-trybar b { font: 700 18px/1.2 var(--font-pixel); }
-.wcs-trybar span { font-size: 14px; opacity: 0.85; }
-.wcs-trybar .wcs-card-state { color: inherit; }
-
 .wcs-history .wc-panel-title { margin-bottom: 8px; }
 .wcs-ledger {
   display: grid;

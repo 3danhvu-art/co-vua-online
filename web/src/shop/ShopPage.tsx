@@ -4,8 +4,8 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { Panel, PixelDialog } from '../ui/components';
 import { pieceSrcFor, type PieceCode } from '../ui/game-data';
 import { getSkin, SKINS, type SkinDef } from '../ui/skin';
-import { useSkin } from '../ui/SkinProvider';
 import { chosenTheme } from '../ui/theme';
+import SkinShowcase from './SkinShowcase';
 import { useWallet } from './WalletContext';
 import { buySkin, type CardState, type CatalogSkin, cardState, type LedgerEntry, loadLedger, loadShop, type ShopError, type ShopState } from './wpoint';
 import './shop.css';
@@ -69,8 +69,8 @@ function SkinAction({ skin, state, busy, onBuy, onEquip }: {
 }
 
 /** Thẻ skin mặc chính skin đó (data-skin, data-theme): nền, khung, chữ và nút đều là của skin. */
-function SkinCard({ skin, def, state, trying, onBuy, onEquip, onTry, busy }: {
-  skin: CatalogSkin; def: SkinDef; state: CardState; trying: boolean;
+function SkinCard({ skin, def, state, onBuy, onEquip, onTry, busy }: {
+  skin: CatalogSkin; def: SkinDef; state: CardState;
   onBuy: () => void; onEquip: () => void; onTry: () => void; busy: boolean;
 }) {
   const { t } = useLocale();
@@ -90,11 +90,9 @@ function SkinCard({ skin, def, state, trying, onBuy, onEquip, onTry, busy }: {
         {desc && <p className="wcs-desc">{t(desc)}</p>}
         <div className="wcs-actions">
           <SkinAction skin={skin} state={state} busy={busy} onBuy={onBuy} onEquip={onEquip} />
-          {state !== 'equipped' && (
-            <button type="button" className="wc-btn" aria-pressed={trying} aria-label={t('shop.tryOnLabel', name)} onClick={onTry}>
-              {trying ? t('shop.stopTry') : t('shop.tryOn')}
-            </button>
-          )}
+          <button type="button" className="wc-btn" aria-label={t('shop.tryOnLabel', name)} onClick={onTry}>
+            {t('shop.tryOn')}
+          </button>
         </div>
       </div>
     </article>
@@ -131,12 +129,10 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
   const [confirm, setConfirm] = useState<CatalogSkin | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'status' | 'alert'; text: string } | null>(null);
-  const { trial, tryOn } = useSkin();
+  // Skin đang chiếu đoạn giới thiệu (nút Xem thử); trang giữ nguyên skin của bạn.
+  const [showing, setShowing] = useState<string | null>(null);
   const client = wallet?.client;
   const userId = wallet?.userId;
-
-  // Xem thử chỉ sống trong shop: rời trang là về skin đã lưu.
-  useEffect(() => () => tryOn(null), [tryOn]);
 
   useEffect(() => {
     if (!client || !userId) return;
@@ -181,7 +177,7 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
 
   const forSale = shop && shop !== 'error' ? shop.skins.filter((skin) => skin.id !== 'default') : [];
   const stateOf = (skin: CatalogSkin, ready: ShopState) => cardState(skin, { owned: ready.owned, equipped: ready.equipped, balance });
-  const trialSkin = trial && shop && shop !== 'error' ? shop.skins.find((skin) => skin.id === trial) : undefined;
+  const shown = showing && shop && shop !== 'error' ? shop.skins.find((skin) => skin.id === showing) : undefined;
 
   return (
     <div className="wcs-shop">
@@ -216,11 +212,10 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
                 skin={skin}
                 def={getSkin(skin.id, registry)}
                 state={stateOf(skin, shop)}
-                trying={trial === skin.id}
                 busy={busy}
                 onBuy={() => setConfirm(skin)}
                 onEquip={() => void equip(skin)}
-                onTry={() => tryOn(trial === skin.id ? null : skin.id)}
+                onTry={() => setShowing(skin.id)}
               />
             ))}
           </div>
@@ -228,17 +223,24 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
         </>
       )}
 
-      {trialSkin && shop && shop !== 'error' && (
-        <section className="wcs-trybar" aria-label={t('shop.trying', skinName(trialSkin.id))}>
-          <p>
-            <b>{t('shop.trying', skinName(trialSkin.id))}</b>
-            <span>{t('shop.tryHint')}</span>
-          </p>
-          <div className="wcs-actions">
-            <SkinAction skin={trialSkin} state={stateOf(trialSkin, shop)} busy={busy} onBuy={() => setConfirm(trialSkin)} onEquip={() => void equip(trialSkin)} />
-            <button type="button" className="wc-btn" onClick={() => tryOn(null)}>{t('shop.stopTry')}</button>
-          </div>
-        </section>
+      {shown && shop && shop !== 'error' && (
+        <SkinShowcase
+          key={shown.id}
+          skin={getSkin(shown.id, registry)}
+          name={skinName(shown.id)}
+          rarity={shown.rarity}
+          description={SKIN_DESCRIPTIONS[shown.id] ? t(SKIN_DESCRIPTIONS[shown.id]) : undefined}
+          onClose={() => setShowing(null)}
+          actions={
+            <SkinAction
+              skin={shown}
+              state={stateOf(shown, shop)}
+              busy={busy}
+              onBuy={() => { setShowing(null); setConfirm(shown); }}
+              onEquip={() => void equip(shown)}
+            />
+          }
+        />
       )}
 
       <Panel title={t('ledger.title')} className="wcs-history">

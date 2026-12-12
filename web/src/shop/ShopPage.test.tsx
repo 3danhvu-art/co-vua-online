@@ -13,6 +13,7 @@ afterEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.skin;
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.motion;
 });
 
 beforeAll(() => {
@@ -107,32 +108,42 @@ describe('ShopPage', () => {
     expect(screen.getByText('Chưa có dòng nào. Chơi ván rank để nhận Wpoint.')).toBeTruthy();
   });
 
-  it('dresses each card in its own skin and tries a skin on the whole page until you leave the shop', async () => {
-    const fake = open({ skins: SKINS, wallets: [{ user_id: 'u1', balance: 5000 }] });
+  it('dresses each card in its own skin and plays a board intro for it without changing the page skin', async () => {
+    open({ skins: SKINS, wallets: [{ user_id: 'u1', balance: 5000 }] });
     const sakura = await screen.findByRole('article', { name: 'Anh đào' });
     expect(sakura.dataset.skin).toBe('sakura-blossom');
     expect(sakura.dataset.theme).toBe('light');
     expect(sakura.textContent).toContain('Ô giấy washi');
 
-    fireEvent.click(within(sakura).getByRole('button', { name: 'Xem thử Anh đào trên cả trang' }));
-    expect(document.documentElement.dataset.skin).toBe('sakura-blossom');
-    const bar = screen.getByRole('region', { name: 'Đang xem thử Anh đào' });
-    expect(within(bar).getByRole('button', { name: 'Mua · 3.000 Wpoint' })).toBeTruthy();
-
-    fireEvent.click(within(bar).getByRole('button', { name: 'Thôi xem thử' }));
+    fireEvent.click(within(sakura).getByRole('button', { name: 'Xem đoạn giới thiệu bàn cờ Anh đào' }));
+    const show = screen.getByRole('dialog', { name: 'Anh đào' });
+    expect(show.dataset.skin).toBe('sakura-blossom');
+    expect(show.dataset.theme).toBe('light');
+    expect(show.dataset.step).toBe('0');
     expect(document.documentElement.dataset.skin).toBe('default');
-    expect(screen.queryByRole('region', { name: 'Đang xem thử Anh đào' })).toBeNull();
+    expect(within(show).queryByRole('button', { name: 'Mua · 3.000 Wpoint' })).toBeNull();
 
-    fireEvent.click(within(card('Anh đào')).getByRole('button', { name: 'Xem thử Anh đào trên cả trang' }));
-    // Leaving the shop unmounts the page while the app's SkinProvider stays.
-    fake.view.rerender(
-      <MemoryRouter>
-        <SkinProvider registry={registry}>
-          <p>home</p>
-        </SkinProvider>
-      </MemoryRouter>,
-    );
+    fireEvent.click(within(show).getByRole('button', { name: 'Bỏ qua' }));
+    expect(show.dataset.done).toBe('true');
+    expect(within(show).queryByRole('button', { name: 'Bỏ qua' })).toBeNull();
+    expect(within(show).getByRole('button', { name: 'Xem lại' })).toBeTruthy();
+    fireEvent.click(within(show).getByRole('button', { name: 'Mua · 3.000 Wpoint' }));
+    expect(screen.queryByRole('dialog', { name: 'Anh đào' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Mua Anh đào?' })).toBeTruthy();
     expect(document.documentElement.dataset.skin).toBe('default');
     expect(localStorage.getItem('wc-skin')).not.toBe('sakura-blossom');
+  });
+
+  it('opens the intro on its final card, with no motion, when motion is reduced', async () => {
+    document.documentElement.dataset.motion = 'reduce';
+    open({ skins: SKINS, wallets: [{ user_id: 'u1', balance: 5000 }] });
+    fireEvent.click(within(await screen.findByRole('article', { name: 'Anh đào' })).getByRole('button', { name: 'Xem đoạn giới thiệu bàn cờ Anh đào' }));
+    const show = screen.getByRole('dialog', { name: 'Anh đào' });
+    expect(show.dataset.still).toBe('true');
+    expect(show.dataset.done).toBe('true');
+    expect(within(show).queryByRole('button', { name: 'Bỏ qua' })).toBeNull();
+    expect(within(show).queryByRole('button', { name: 'Xem lại' })).toBeNull();
+    fireEvent.click(within(show).getByRole('button', { name: 'Đóng' }));
+    expect(screen.queryByRole('dialog', { name: 'Anh đào' })).toBeNull();
   });
 });
