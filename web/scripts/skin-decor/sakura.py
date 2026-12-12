@@ -337,6 +337,45 @@ def sky_tile():
     return cv
 
 
+# ---- Wind effects (web/src/ui/ambience): sprites that fall or sway when a gust blows. ----
+FX_PETALS = [
+    ["..PP", ".PPD", "PPD.", "D..."],
+    ["PP..", "PPD.", ".DD."],
+    [".PP.", "PPPD", ".DD."],
+]
+
+
+def fx_petal(i):
+    cv = Canvas(4, 4)
+    cv.sprite(0, 0, FX_PETALS[i], TONES[0 if i == 1 else 1])
+    return cv
+
+
+def fx_blossom():
+    cv = Canvas(9, 9)
+    cv.sprite(1, 1, FLOWER_L, TONES[1])
+    cv.outline(CLUSTER_EDGE, keep_gaps=True)
+    return cv
+
+
+def fx_grass():
+    """Tall blades that stand on the sward of bg-grass.png and lean when the wind blows. Same 80px period.
+    Row 13 is the blade foot; it sits on the sward, so the strip is placed with its bottom 19 native px
+    above the bottom of the grass strip."""
+    W, H = 80, 14
+    cv = Canvas(W, H)
+    for x in range(1, W, 4):
+        h = 6 + (x * 5) % 7
+        lean = 1 if (x // 4) % 2 else -1
+        for k in range(h):
+            c = GRASS[4] if k >= h - 2 else GRASS[3] if k >= h // 2 else GRASS[2]
+            cx = (x + (k * lean) // 4) % W
+            cv.put(cx, H - 1 - k, c)
+            if k < h // 2:
+                cv.put((cx + 1) % W, H - 1 - k, GRASS[1])
+    return cv
+
+
 def main(out=OUT):
     branch_tl().scaled(K).save(f'{out}/bg-branch.png', optimize=True)
     trunk_tile().scaled(K).save(f'{out}/bg-trunk.png', optimize=True)
@@ -345,6 +384,10 @@ def main(out=OUT):
     grass_tile().scaled(K).save(f'{out}/bg-grass.png', optimize=True)
     lantern().scaled(4).save(f'{out}/bg-lantern.png', optimize=True)
     sky_tile().scaled(4).save(f'{out}/bg-blossoms.png', optimize=True)
+    for i in range(len(FX_PETALS)):
+        fx_petal(i).scaled(K).save(f'{out}/fx-petal-{i + 1}.png', optimize=True)
+    fx_blossom().scaled(K).save(f'{out}/fx-blossom.png', optimize=True)
+    fx_grass().scaled(K).save(f'{out}/fx-grass.png', optimize=True)
 
 
 if __name__ == '__main__':

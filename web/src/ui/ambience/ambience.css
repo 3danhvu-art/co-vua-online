@@ -1,0 +1,134 @@
+/* Hoạt ảnh nền theo skin (PageAmbience.tsx). Lớp cố định phủ khung nhìn, nằm sau nội dung (z-index -1)
+ * nhưng trên ảnh nền của body, không bắt chuột. Ảnh vẽ bằng web/scripts/skin-decor (sakura.py, crimson.py). */
+.wca {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.wca img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+:root[data-motion='reduce'] .wca { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wca { display: none; }
+}
+
+/* ---------- Anh đào: gió ---------- */
+.wca-sakura { --land: 66px; }
+/* Ngọn cỏ cao đứng trên thảm cỏ của nền (bg-grass.png), ngả theo gió khi có cơn gió. */
+.wca-grass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 57px;
+  height: 42px;
+  background: url('/art/skins/sakura-blossom/fx-grass.png') 0 0 / 240px 42px repeat-x;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+.wca-sakura[data-gust] .wca-grass { animation: wca-grass 10s ease-in-out both; }
+@keyframes wca-grass {
+  0%, 100% { transform: skewX(0deg); }
+  12% { transform: skewX(-18deg); }
+  24% { transform: skewX(-8deg); }
+  38% { transform: skewX(-16deg); }
+  52% { transform: skewX(-6deg); }
+  68% { transform: skewX(-12deg); }
+  84% { transform: skewX(-3deg); }
+}
+/* Cánh hoa: rơi chéo theo gió xuống thảm cỏ rồi mờ đi; ảnh bên trong đung đưa và xoay. */
+.wca-fall i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 18px;
+  height: 18px;
+  animation: wca-drop var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--w) both;
+}
+.wca-fall i:has(img[src$='fx-blossom.png']) { width: 27px; height: 27px; }
+.wca-fall img { animation: wca-sway var(--s) ease-in-out infinite alternate; }
+@keyframes wca-drop {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { transform: translate(var(--dx), calc(100vh - var(--y) - var(--land))); opacity: 0; }
+}
+@keyframes wca-sway {
+  from { transform: translateX(-12px) rotate(calc(var(--r) * -0.12)); }
+  to { transform: translateX(12px) rotate(calc(var(--r) * 0.12)); }
+}
+
+/* ---------- Royal Crimson: lấp lánh và quân đi dạo ---------- */
+/* Khung của từng món vàng, khớp vị trí và cỡ trong --page-decor của royal-crimson.css. */
+.wca-at { position: absolute; }
+.wca-at-crown { left: max(8px, calc(50vw - 880px)); bottom: 48px; width: 192px; height: 168px; }
+.wca-at-chest { right: max(8px, calc(50vw - 890px)); bottom: 48px; width: 224px; height: 176px; }
+.wca-at-corner-tl { left: 0; top: 0; width: 132px; height: 132px; }
+.wca-at-corner-tr { right: 0; top: 0; width: 132px; height: 132px; }
+.wca-at-banner-l { left: max(8px, calc(50vw - 830px)); top: 64px; width: 144px; height: 416px; }
+.wca-at-banner-r { right: max(8px, calc(50vw - 830px)); top: 64px; width: 144px; height: 416px; }
+.wca-at-frieze { left: 0; right: 0; bottom: 0; height: 54px; }
+.wca-at i {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  margin: -10px 0 0 -10px;
+  background: url('/art/skins/royal-crimson/fx-glint.png') center / contain no-repeat;
+  image-rendering: pixelated;
+  transform: scale(0);
+  animation: wca-twinkle var(--d) ease-in-out var(--w) infinite;
+}
+@keyframes wca-twinkle {
+  0%, 70%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+  80% { transform: scale(1.15) rotate(45deg); opacity: 1; }
+  90% { transform: scale(0.6) rotate(90deg); opacity: 0.85; }
+}
+/* Vua hoặc hậu (có khi cả hai, hậu theo sau) nhảy lon ton ngang qua dải ốp dưới đáy. */
+.wca-walk i {
+  position: absolute;
+  left: 0;
+  bottom: 26px;
+  width: 80px;
+  height: 80px;
+  animation: wca-walk-ltr 17s linear both;
+}
+.wca-walk[data-dir='rtl'] i { animation-name: wca-walk-rtl; }
+.wca-walk i::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -4px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--shadow) 70%, transparent);
+  z-index: -1;
+}
+.wca-walk img { animation: wca-hop 0.42s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.wca-walk i + i img { animation-delay: -0.21s; }
+@keyframes wca-walk-ltr {
+  from { transform: translateX(calc(-100px - var(--gap))); }
+  to { transform: translateX(calc(100vw + 100px - var(--gap))); }
+}
+@keyframes wca-walk-rtl {
+  from { transform: translateX(calc(100vw + 20px + var(--gap))); }
+  to { transform: translateX(calc(-180px + var(--gap))); }
+}
+@keyframes wca-hop {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(-12px) rotate(6deg); }
+}
+
+/* Màn hẹp: khớp bản nhỏ của nền (mỗi điểm ảnh gốc 2px), không có góc vàng. */
+@media (max-width: 767px) {
+  .wca-sakura { --land: 44px; }
+  .wca-grass { bottom: 38px; height: 28px; background-size: 160px 28px; }
+  .wca-at-crown { left: 6px; bottom: 32px; width: 96px; height: 84px; }
+  .wca-at-chest { right: 6px; bottom: 32px; width: 112px; height: 88px; }
+  .wca-at-corner-tl, .wca-at-corner-tr { display: none; }
+  .wca-at-banner-l { left: 4px; width: 72px; height: 208px; }
+  .wca-at-banner-r { right: 4px; width: 72px; height: 208px; }
+  .wca-at-frieze { height: 36px; }
+  .wca-at i { width: 15px; height: 15px; margin: -7px 0 0 -7px; }
+  .wca-walk i { width: 56px; height: 56px; bottom: 16px; }
+}
