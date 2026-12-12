@@ -190,6 +190,27 @@
 .wcw-legend .wc-badge { position: static; margin-top: 2px; }
 .wcw-customize > summary { cursor: pointer; }
 .wc .wcw-customize:not([open]) > summary { border: 0; padding: 0; margin: 0; }
+.wcw-editor-pieces {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0;
+}
+.wc-btn.wcw-editor-piece {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px;
+}
+.wcw-editor-piece[aria-pressed='true'] { outline: 2px solid currentColor; }
+.wcw-editor-piece-sprite { max-width: 100%; height: auto; image-rendering: pixelated; }
+.wcw-editor-piece-icons { display: flex; justify-content: center; gap: 1px; min-height: 12px; }
+.wcw-editor-ability { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.wcw-editor-ability[data-disabled] { opacity: 0.5; }
+.wcw-ability-icon { flex: none; image-rendering: pixelated; }
+@media (max-width: 420px) {
+  .wcw-editor-pieces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .wcw-back-to-start { display: inline-block; margin-top: 16px; color: var(--accent-text); }
 .wcw-feedback { display: grid; width: 100%; min-width: 0; gap: 12px; }
 .wcw-feedback:empty { display: none; }
@@ -207,8 +228,9 @@
   display: flex; align-items: flex-start; justify-content: flex-start; padding: 2px 3px; z-index: 2;
   font: 700 10px/1 monospace; color: var(--weather-mark); text-shadow: 0 0 2px var(--weather-hole); animation: none;
 }
-.wcw-weather { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.wcw-weather { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 .wcw-weather h3, .wcw-weather p, .wcw-weather ul { margin: 0; }
-.wcw-weather ul { padding-left: 16px; }
-.wcw-upcoming { display: flex; align-items: center; gap: 6px; }
-.wcw-skill-icon { display: inline-flex; flex: none; }
+.wcw-weather ul { display: grid; gap: 6px; padding: 0; list-style: none; }
+.wcw-weather-line { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 8px; }
+h3.wcw-weather-line { align-items: center; }
+.wcw-weather-icon { display: block; image-rendering: pixelated; }

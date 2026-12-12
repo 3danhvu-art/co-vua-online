@@ -9,6 +9,11 @@ const BACK = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'] as const;
 const FILES = 'abcdefgh';
 const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'balanced', attack: 'attack', defense: 'defense' };
 
+function AbilityIcon({ code, small = false }: { code: AbilityCode; small?: boolean }) {
+  const size = small ? 12 : 24;
+  return <img className="wcw-ability-icon" src={`${import.meta.env.BASE_URL}art/icons/${small ? 'small/' : ''}${code}.png`} width={size} height={size} alt="" />;
+}
+
 /** 16 ô xuất phát của một bên: hàng tốt trước, hàng quân sau, như trên bàn. */
 function homeSquares(side: Color): { square: string; type: string }[] {
   const front = side === 'w' ? '2' : '7';
@@ -64,7 +69,7 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
         ))}
       </div>
 
-      <div role="group" aria-label={t('loadoutEditor.yourPieces')} style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 4, margin: '12px 0' }}>
+      <div className="wcw-editor-pieces" role="group" aria-label={t('loadoutEditor.yourPieces')}>
         {homeSquares(side).map(({ square, type }) => {
           const codes = codesAt(square);
           const name = pieceName(square, t);
@@ -74,12 +79,11 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
               type="button"
               aria-label={`${name}${codes.length ? `: ${codes.map((c) => ABILITY_INFO[c].name).join(', ')}` : ''}`}
               aria-pressed={selected === square}
-              className="wc-btn"
+              className="wc-btn wcw-editor-piece"
               onClick={() => setSelected(selected === square ? null : square)}
-              style={{ padding: 2, position: 'relative', outline: selected === square ? '2px solid currentColor' : undefined }}
             >
-              <img src={pieceSrc(`${side}${type}` as PieceCode)} alt="" width={36} height={36} style={{ imageRendering: 'pixelated' }} />
-              <small aria-hidden style={{ display: 'block' }}>{codes.map((c) => ABILITY_INFO[c].name.split(' ').map((w) => w[0]).join('')).join(' ')}</small>
+              <img className="wcw-editor-piece-sprite" src={pieceSrc(`${side}${type}` as PieceCode)} alt="" width={36} height={36} />
+              <span className="wcw-editor-piece-icons" aria-hidden>{codes.map((code) => <AbilityIcon key={code} code={code} small />)}</span>
             </button>
           );
         })}
@@ -93,9 +97,10 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
             const kingBlocked = selectedType === 'k' && !KING_CATEGORIES.includes(ABILITY_INFO[code].category);
             const disabled = !checked && (usedElsewhere(selected, code) || codesAt(selected).length >= 2 || kingBlocked);
             return (
-              <label key={code} style={{ display: 'block', opacity: disabled ? 0.5 : 1 }}>
+              <label key={code} className="wcw-editor-ability" data-disabled={disabled || undefined}>
                 <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => toggle(selected, code, e.target.checked)} />
-                {' '}{ABILITY_INFO[code].name}
+                <AbilityIcon code={code} />
+                <span>{ABILITY_INFO[code].name}</span>
               </label>
             );
           })}
