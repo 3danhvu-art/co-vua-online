@@ -14,6 +14,7 @@ const SKIN_NAMES: Record<string, MessageKey> = {
   default: 'skin.name.default',
   'sakura-blossom': 'skin.name.sakura-blossom',
   'royal-crimson': 'skin.name.royal-crimson',
+  'pet-board': 'skin.name.pet-board',
 };
 
 export function useSkinName() {
@@ -25,6 +26,7 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
   default: 'skin.desc.default',
   'sakura-blossom': 'skin.desc.sakura-blossom',
   'royal-crimson': 'skin.desc.royal-crimson',
+  'pet-board': 'skin.desc.pet-board',
 };
 
 const ERRORS: Record<ShopError, MessageKey> = {

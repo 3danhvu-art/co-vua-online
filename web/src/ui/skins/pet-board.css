@@ -1,0 +1,39 @@
+:is(:root, *)[data-skin='pet-board'][data-theme] {
+  color-scheme: light;
+  --page: #f4eddd;
+  --page-2: #e9dcc0;
+  --panel: #fff8e8;
+  --panel-2: #f3e7cf;
+  --edge: #66503e;
+  --shadow: #72563f;
+  --text: #302820;
+  --text-2: #5d5444;
+  --accent: #366456;
+  --accent-ink: #fff8e8;
+  --accent-text: #2e5c4d;
+  --accent-deco: #c89560;
+  --band: #4e6656;
+  --band-ink: #fff8e8;
+
+  --sq-light: #efd8a5;
+  --sq-dark: #83aa96;
+  --sq-sel: #e7b16f;
+  --last-light: #ffed9f;
+  --last-dark: #c3cb7d;
+  --board-frame: url('/art/skins/pet-board/frame.png');
+  --sq-light-img: url('/art/skins/pet-board/light.png');
+  --sq-dark-img: url('/art/skins/pet-board/dark.png');
+  --coord-l: #624b37;
+  --coord-d: #1f473c;
+}
+
+@media (min-width: 768px) {
+  :root[data-skin='pet-board'] .board:has(> .wcc-board-motion) {
+    padding: 0;
+    border: clamp(14px, 2vw, 24px) solid transparent;
+    border-image: var(--board-frame) 20 / 1 / 0 stretch;
+    outline: none;
+    box-shadow: 4px 4px 0 var(--shadow);
+    image-rendering: pixelated;
+  }
+}
