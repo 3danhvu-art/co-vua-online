@@ -1,15 +1,93 @@
-/* Skin Anh đào (AI 3, web/public/art/skins/sakura-blossom/skin.json). Giao diện cố định: Ngày.
- * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho ảnh xem trước trong shop. */
+/* Skin Anh đào: giấy washi, mực mận chín, lá non. Giao diện cố định: Ngày.
+ * Màu bàn cờ từ AI 3 (web/public/art/skins/sakura-blossom/skin.json); phần còn lại do Claude (code) thiết kế
+ * theo bảng màu AI 3 gửi: mận #5a2a3e, hồng cánh #ffbcd0, kem #fff0f5, lá #8fd4a8, mật ong #ffd56f.
+ * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho thẻ và ảnh xem trước trong shop. */
 :is(:root, *)[data-skin='sakura-blossom'][data-theme] {
+  color-scheme: light;
+
+  /* Nền: giấy hồng nhạt, cánh hoa pixel rơi thưa (tĩnh, không chuyển động). */
+  --page: #fdf1f5;
+  --page-2: #f7dfe8;
+  --page-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Cg fill='%23f3b6ca'%3E%3Cpath d='M36 28h8v4h4v8h-4v4h-4v-4h-4v-4h-4v-4h4z'/%3E%3Cpath d='M168 96h4v4h4v4h4v8h-4v-4h-4v-4h-4z'/%3E%3Cpath d='M96 184h8v4h4v4h-4v4h-8v-4h-4v-4h4z'/%3E%3C/g%3E%3Cg fill='%23f8d0dd'%3E%3Cpath d='M200 20h4v4h4v4h-8z'/%3E%3Cpath d='M60 128h8v4h-4v4h-4z'/%3E%3Cpath d='M212 200h4v8h-4v-4h-4v-4z'/%3E%3C/g%3E%3C/svg%3E");
+  --panel: #fffafc;
+  --panel-2: #fcebf1;
+  --edge: #5a2a3e;
+  --shadow: #5a2a3e;
+  --text: #3b1a2b;
+  --text-2: #75495d;
+
+  /* Nhấn: hồng mận cho nút, cánh đậm cho viền trang trí, lá non cho xác nhận. */
+  --accent: #a3325c;
+  --accent-ink: #fff4f8;
+  --accent-text: #9b2d55;
+  --accent-deco: #e2668f;
+  --confirm: #2f7a52;
+  --confirm-ink: #ffffff;
+  --danger: #b8322a;
+  --on-danger: #fff4f8;
+  --band: #5a2a3e;
+  --band-ink: #ffe4ee;
+
+  /* Bàn cờ (AI 3). Ô lát hình 40x40 nằm trong --sq-*-img; ô vừa đi và ô đang chọn vẫn tô màu. */
   --sq-light: #fceef2;
   --sq-dark: #eba2ba;
   --sq-sel: #8fd4a8;
   --last-light: #fff0a8;
   --last-dark: #e9c46a;
   --board-frame: url('/art/skins/sakura-blossom/frame.png');
-}
+  --sq-light-img: url('/art/skins/sakura-blossom/light.png');
+  --sq-dark-img: url('/art/skins/sakura-blossom/dark.png');
 
-/* "tiles": true — ô lát hình 40x40 của skin trên bàn pixel; ô vừa đi và ô đang chọn vẫn tô màu token. */
-[data-skin='sakura-blossom'] .wcb-sq:not(.last, .sel) { background-size: 100% 100%; image-rendering: pixelated; }
-[data-skin='sakura-blossom'] .wcb-sq.l:not(.last, .sel) { background-image: url('/art/skins/sakura-blossom/light.png'); }
-[data-skin='sakura-blossom'] .wcb-sq.d:not(.last, .sel) { background-image: url('/art/skins/sakura-blossom/dark.png'); }
+  --dot: #fff4f8;
+  --dot-edge: #5a2a3e;
+  --dot-glow: none;
+  --capture: #c8406a;
+  --capture-style: dashed;
+  --target-dot: rgba(90, 42, 62, 0.32);
+  --hint-arrow: #3f9a68;
+  --coord-l: #5a2a3e;
+  --coord-d: #4a1f33;
+
+  --ok: #2f7a52;
+  --warn: #a8661a;
+  --bad: #b8322a;
+  --energy: #3e7fb8;
+  --energy-text: #2f6595;
+  --opp: #7a4fb0;
+  --float-good-ink: #ffffff;
+  --float-bg: #3b1a2b;
+  --chip-ink: #3b1a2b;
+  --chip-edge: rgba(59, 26, 43, 0.8);
+
+  --eval-black: #3b1a2b;
+  --eval-white: #fff4f8;
+  --eval-ink: #fff4f8;
+  --eval-midline: #b07a92;
+  --eval-divider: #e2668f;
+  --eval-score-bg: #3b1a2b;
+  --eval-pending: #e8c9d4;
+  --side-w-fill: #fff4f8;
+  --side-w-edge: #75495d;
+  --side-b-fill: #3b1a2b;
+  --side-b-edge: #b07a92;
+  --promote-sq-a: #f7c9d8;
+  --promote-sq-b: #fceef2;
+  --backdrop: rgb(59 26 43 / 70%);
+  --lift-shadow: rgba(90, 42, 62, 0.25);
+
+  --hero-ring: #fff4f8;
+  --callout-b-bg: #fde3ec;
+  --callout-b-ink: #6b3a50;
+  --callout-b-strong: #3b1a2b;
+  --callout-icon: #a3325c;
+  --ticker-a: #ffd56f;
+  --ticker-b: #8fd4a8;
+  --promo-bg: #3b1a2b;
+  --promo-ink: #ffe4ee;
+  --promo-ink-2: #e8b6c8;
+  --promo-edge: #fff0f5;
+  --promo-accent: #ff8fb1;
+  --promo-accent-2: #ffd56f;
+  --promo-final-bg: #a3325c;
+  --promo-final-ink: #fff4f8;
+}

@@ -52,65 +52,90 @@
 }
 .wcs-balance small { color: var(--text-2); }
 
+/* Kệ skin: mỗi thẻ mặc chính skin của nó (data-skin, data-theme trên thẻ), nên token bên dưới là của skin đó. */
 .wcs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 24px;
 }
 
 .wcs-card {
+  container-type: inline-size;
   display: grid;
-  gap: 12px;
+  grid-template-rows: auto 1fr;
+  color: var(--text);
+  background: var(--panel);
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+
+/* Sân khấu: nền trang của skin, ảnh shop ở cỡ gốc (điện thoại) hoặc gấp đôi khi thẻ đủ rộng. */
+.wcs-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--page-art), var(--page);
+  border-bottom: 3px solid var(--edge);
+}
+.wcs-preview-art { display: block; width: 180px; height: 180px; image-rendering: pixelated; box-shadow: 6px 6px 0 var(--shadow); }
+@container (min-width: 420px) {
+  .wcs-preview-art, .wcs-stage .wcs-preview { width: 360px; height: 360px; }
+}
+
+.wcs-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 6px 10px;
+  font: 700 15px/1 var(--font-pixel);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--edge);
+}
+
+.wcs-card-body {
+  display: grid;
   align-content: start;
+  gap: 12px;
+  padding: 16px 18px 18px;
 }
-.wcs-card[data-state='equipped'] { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wcs-card h3 { margin: 0; font-size: 1rem; }
-.wcs-card > .wc-btn { justify-self: stretch; }
-
-.wcs-card-preview {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
-  border-radius: var(--radius);
-}
-.wcs-card-preview:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
 .wcs-card-info {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
 }
+.wcs-card h3 { margin: 0; font-size: 26px; line-height: 1.1; text-shadow: var(--title-shadow); }
+.wcs-desc { color: var(--text-2); max-width: 60ch; }
 
-.wcs-card-state {
-  margin: 0;
-  padding: 8px 0;
-  text-align: center;
-  color: var(--text-2);
-  font-weight: 600;
-}
-.wcs-card[data-state='equipped'] .wcs-card-state { color: var(--accent-text); }
+.wcs-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.wcs-actions > .wc-btn.primary, .wcs-actions > .wc-btn:disabled { flex: 1 1 180px; }
+.wcs-card-state { margin: 0; padding: 10px 0; color: var(--text-2); font-weight: 600; flex: 1 1 180px; }
 
+/* Độ hiếm: nhãn vuông như mọi chip của trang; hiếm trở lên tô màu nhấn của skin. */
 .wcs-rarity {
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--edge);
+  flex: none;
+  padding: 4px 8px;
+  font: 500 14px/1 var(--font-pixel);
   color: var(--text-2);
-  font-size: 0.75rem;
+  border: 2px solid currentColor;
   white-space: nowrap;
 }
-.wcs-rarity[data-rarity='rare'] { color: var(--ice); border-color: var(--ice); }
-.wcs-rarity[data-rarity='epic'] { color: var(--portal); border-color: var(--portal); }
-.wcs-rarity[data-rarity='legendary'] { color: var(--torch); border-color: var(--torch); }
-
-/* Xem trước: một góc 4×4 của bàn, màu lấy từ token của chính skin đó. */
-.wcs-preview {
-  padding: 8px;
-  border-radius: var(--radius);
-  background: var(--page-2);
+.wcs-rarity:is([data-rarity='rare'], [data-rarity='epic'], [data-rarity='legendary']) {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--edge);
 }
+
+/* Góc bàn vẽ bằng token (skin mặc định và ô chọn trong cài đặt). */
+.wcs-preview {
+  width: 180px;
+  height: 180px;
+  box-shadow: 6px 6px 0 var(--shadow);
+}
+.wcs-preview.mini { width: 100%; height: auto; box-shadow: none; }
 .wcs-preview-board {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -124,8 +149,28 @@
   background: var(--sq-light);
 }
 .wcs-preview-board > span.dark { background: var(--sq-dark); }
-.wcs-preview-board img { width: 70%; height: auto; }
-.wcs-preview.large { width: min(320px, 70vw); margin: 0 auto; }
+.wcs-preview-board img { width: 100%; height: auto; }
+
+/* Thanh xem thử: dính đáy màn hình, mặc skin đang xem thử như cả trang. */
+.wcs-trybar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 18px;
+  background: var(--band);
+  color: var(--band-ink);
+  border: 3px solid var(--edge);
+  box-shadow: var(--panel-shadow);
+}
+.wcs-trybar p { display: grid; gap: 2px; }
+.wcs-trybar b { font: 700 18px/1.2 var(--font-pixel); }
+.wcs-trybar span { font-size: 14px; opacity: 0.85; }
+.wcs-trybar .wcs-card-state { color: inherit; }
 
 .wcs-history .wc-panel-title { margin-bottom: 8px; }
 .wcs-ledger {

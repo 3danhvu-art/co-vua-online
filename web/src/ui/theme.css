@@ -1,5 +1,6 @@
 @import './chrome.css';
 @import './skins/sakura-blossom.css';
+@import './skins/royal-crimson.css';
 /*
  * WeirdChess themes. Switch with <html data-theme="dark|light">.
  * Without data-theme the OS setting decides (prefers-color-scheme).
@@ -39,6 +40,8 @@
   --title-shadow: none;
   --font-pixel: 'Pixelify Sans', 'WC Pixel VN', 'VT323', monospace;
   --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  /* Skin có ảnh ô lát (--sq-light-img, --sq-dark-img) hoặc ảnh cả bàn (--board-img, ô trên bàn dùng
+     --board-light, --board-dark) khai báo trong khối của skin; không khai báo thì bàn tô màu --sq-*. */
 
   /* Colours below are the same in Night and Day; a skin overrides them in [data-skin='<id>']. */
   --ink-white: #fff;
@@ -101,10 +104,12 @@
   --promo-accent-2: #f2c14e;
 }
 
-/* ---------- Night (default; AI 3 board/) ---------- */
+/* ---------- Night (default; AI 3 board/). Also on any element with data-theme, e.g. the default skin's shop card. ---------- */
 :root,
-:root[data-theme='dark'] {
+:is(:root, *)[data-theme='dark'] {
   color-scheme: dark;
+  --panel-border: 3px solid var(--edge);
+  --title-shadow: none;
   --page: #17120f;
   --page-art: none;
   --page-2: #1e1814;
@@ -155,8 +160,10 @@
 }
 
 /* ---------- Day (AI 3 board/day/, layout after the owner's Light mockup) ---------- */
-:root[data-theme='light'] {
+:is(:root, *)[data-theme='light'] {
   color-scheme: light;
+  --panel-border: 3px solid var(--edge);
+  --title-shadow: none;
   --page: #f3e9d6;
   --page-art: none;
   --page-2: #ebdec6;
@@ -210,6 +217,8 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     color-scheme: light;
+    --panel-border: 3px solid var(--edge);
+    --title-shadow: none;
     --page: #f3e9d6;
     --page-art: none;
     --page-2: #ebdec6;

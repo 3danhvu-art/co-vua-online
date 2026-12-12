@@ -15,8 +15,10 @@ import { playSfx } from '../audio/soundManager';
 import '../ui/board-effects.css';
 
 const SELECTED: CSSProperties = { backgroundColor: 'var(--sq-sel)' };
-const LIGHT_SQUARE: CSSProperties = { backgroundColor: 'var(--sq-light)' };
-const DARK_SQUARE: CSSProperties = { backgroundColor: 'var(--sq-dark)' };
+// Ô lát hình của skin (nếu có) phủ lên màu ô; skin vẽ cả bàn thì ô trong suốt (--board-light) để lộ ảnh bàn.
+const SQUARE_ART: CSSProperties = { backgroundSize: '100% 100%', imageRendering: 'pixelated' };
+const LIGHT_SQUARE: CSSProperties = { ...SQUARE_ART, backgroundColor: 'var(--board-light, var(--sq-light))', backgroundImage: 'var(--sq-light-img, none)' };
+const DARK_SQUARE: CSSProperties = { ...SQUARE_ART, backgroundColor: 'var(--board-dark, var(--sq-dark))', backgroundImage: 'var(--sq-dark-img, none)' };
 const TARGET: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, var(--target-dot) 22%, transparent 24%)',
 };

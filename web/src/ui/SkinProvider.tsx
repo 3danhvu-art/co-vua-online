@@ -8,21 +8,33 @@ function show(id: string, registry: Record<string, SkinDef>) {
   if (getSkin(id, registry).baseTheme === null) applyTheme(loadThemeChoice());
 }
 
-type SkinContext = { skin: SkinDef; setSkin: (id: string) => void; pieceSrc: (code: PieceCode) => string };
+type SkinContext = {
+  /** Skin đang hiện: skin đang xem thử nếu có, nếu không thì skin đã lưu. */
+  skin: SkinDef;
+  setSkin: (id: string) => void;
+  pieceSrc: (code: PieceCode) => string;
+  /** Skin đang xem thử trên cả trang (shop), không lưu; null khi không xem thử. */
+  trial: string | null;
+  tryOn: (id: string | null) => void;
+};
 
-const fallback: SkinContext = { skin: SKINS.default, setSkin: () => {}, pieceSrc: pieceSrcFor(SKINS.default) };
+const fallback: SkinContext = { skin: SKINS.default, setSkin: () => {}, pieceSrc: pieceSrcFor(SKINS.default), trial: null, tryOn: () => {} };
 const Ctx = createContext<SkinContext>(fallback);
 
 export function SkinProvider({ children, registry = SKINS }: { children: ReactNode; registry?: Record<string, SkinDef> }) {
   const [id, setId] = useState(() => loadSkinId(localStorage, registry));
-  const skin = getSkin(id, registry);
+  const [trialId, setTrialId] = useState<string | null>(null);
+  const skin = getSkin(trialId ?? id, registry);
   useLayoutEffect(() => show(skin.id, registry), [skin.id, registry]);
   const setSkin = useCallback((next: string) => {
     saveSkinId(next, localStorage, registry);
+    setTrialId(null);
     show(next, registry);
     setId(getSkin(next, registry).id);
   }, [registry]);
-  const value = useMemo(() => ({ skin, setSkin, pieceSrc: pieceSrcFor(skin) }), [skin, setSkin]);
+  const tryOn = useCallback((next: string | null) => setTrialId(next === null ? null : getSkin(next, registry).id), [registry]);
+  const trial = trialId === null ? null : skin.id;
+  const value = useMemo(() => ({ skin, setSkin, pieceSrc: pieceSrcFor(skin), trial, tryOn }), [skin, setSkin, trial, tryOn]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

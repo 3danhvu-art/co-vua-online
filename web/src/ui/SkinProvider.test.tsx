@@ -88,3 +88,24 @@ it('về skin default thì trả lại Ngày/Đêm người chơi đã chọn', 
   act(() => setSkin('default'));
   expect(document.documentElement.dataset.theme).toBe('light');
 });
+
+it('xem thử đổi cả trang mà không lưu, rồi trả về skin đã lưu', () => {
+  let ctx: ReturnType<typeof useSkin> | undefined;
+  function Trial() {
+    ctx = useSkin();
+    return null;
+  }
+  render(<SkinProvider registry={reg}><Trial /></SkinProvider>);
+  act(() => ctx!.tryOn('night'));
+  expect(document.documentElement.dataset.skin).toBe('night');
+  expect(document.documentElement.dataset.theme).toBe('dark');
+  expect(ctx!.trial).toBe('night');
+  expect(localStorage.getItem('wc-skin')).toBeNull();
+  act(() => ctx!.tryOn(null));
+  expect(document.documentElement.dataset.skin).toBe('default');
+  expect(ctx!.trial).toBeNull();
+  act(() => ctx!.tryOn('plain'));
+  act(() => ctx!.setSkin('night'));
+  expect(ctx!.trial).toBeNull();
+  expect(document.documentElement.dataset.skin).toBe('night');
+});

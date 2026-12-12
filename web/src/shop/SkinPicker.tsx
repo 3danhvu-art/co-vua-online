@@ -41,7 +41,7 @@ export default function SkinPicker({ registry = SKINS }: { registry?: Record<str
         {mine.map((skin) => (
           <label key={skin.id} className="wcs-picker-opt">
             <input type="radio" name="skin" checked={shop.equipped === skin.id} onChange={() => void pick(skin.id)} />
-            <SkinPreview skin={getSkin(skin.id, registry)} />
+            <SkinPreview skin={getSkin(skin.id, registry)} mini />
             <strong>{name(skin.id)}</strong>
           </label>
         ))}
