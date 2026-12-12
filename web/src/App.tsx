@@ -27,6 +27,7 @@ import { IconStyleContext } from './ui/GameIcon';
 import { useSkin } from './ui/SkinProvider';
 import { GuestLobby, Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
 import { useTheme } from './ui/theme';
+import WeirdBot from './weird/WeirdBot';
 import WeirdLocal from './weird/WeirdLocal';
 
 
@@ -180,6 +181,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/local" element={classic(<LocalGame moveEffects={settings.moveEffects} guest={!signed} />)} />
         <Route path="/bot" element={classic(<BotRoute moveEffects={settings.moveEffects} guest={!signed} />)} />
         <Route path="/weird" element={accountPage(<WeirdLocal />)} />
+        <Route path="/weird-bot" element={accountPage(<WeirdBot />)} />
         <Route path="/coach" element={accountPage(<BotRoute initialCoach="full" moveEffects={settings.moveEffects} />)} />
         <Route path="/puzzles" element={accountPage(<PuzzleGame userId={userId} client={client} />)} />
         <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />)} />

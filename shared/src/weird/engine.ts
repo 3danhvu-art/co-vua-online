@@ -4,7 +4,7 @@ import { advanceWeird, legalMoves, weirdHintPosition, weirdStatus, type MoveInpu
 import type { WeirdMove } from './moves';
 
 const VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
-const MATE = 100_000;
+export const MATE = 100_000;
 const DEFAULT_NODES = 512;
 const MAX_NODES = 4_096;
 const MAX_DEPTH = 4;
@@ -31,14 +31,14 @@ export function evaluateWeirdBaseline(state: WeirdState, side: Color): number {
   return score;
 }
 
-function orderValue(state: WeirdState, move: WeirdMove): number {
+export function orderValue(state: WeirdState, move: WeirdMove): number {
   const victim = move.kind === 'enpassant' ? 100 : VALUE[state.board[move.to]?.type ?? 'k'];
   const capture = move.kind === 'bash' || move.kind === 'pass' ? 0 : victim;
   const promotion = move.promotion ? VALUE[move.promotion] - VALUE.p : 0;
   return capture + promotion + (move.kind === 'castle' || move.kind === 'forceCastle' ? 20 : 0);
 }
 
-function input(move: WeirdMove): MoveInput {
+export function toMoveInput(move: WeirdMove): MoveInput {
   return { from: nameOf(move.from), to: nameOf(move.to), via: move.kind, ...(move.promotion && { promotion: move.promotion }) };
 }
 
@@ -97,6 +97,6 @@ export function analyseWeird(
     depth = attempt;
     line = completed;
   }
-  const actions = line.moves.map(input);
+  const actions = line.moves.map(toMoveInput);
   return { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
 }

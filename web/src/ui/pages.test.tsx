@@ -75,6 +75,26 @@ function renderMenu(extra: Partial<MenuProps> = {}) {
 }
 
 describe('Menu', () => {
+  it('menu: khung Chơi thường đứng trước Trận xếp hạng', () => {
+    renderMenu();
+    const casual = screen.getByRole('heading', { name: 'Chơi thường' });
+    const ranked = screen.getByRole('heading', { name: 'Trận xếp hạng' });
+    expect(casual.compareDocumentPosition(ranked) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(casual.closest('section')!.className).toContain('wcp-casual');
+    expect(screen.getByText('Không tính điểm, chơi thử thoải mái.')).toBeTruthy();
+  });
+  it('menu: Weird với máy dẫn tới /weird-bot', () => {
+    renderMenu();
+    const casual = screen.getByRole('heading', { name: 'Chơi thường' }).closest('section')!;
+    expect(within(casual).getByRole('link', { name: 'Weird với máy' }).getAttribute('href')).toBe('/weird-bot');
+  });
+  it('menu: Weird online bị khoá', () => {
+    renderMenu();
+    const casual = screen.getByRole('heading', { name: 'Chơi thường' }).closest('section')!;
+    const btn = within(casual).getByRole('button', { name: /Weird online/ }) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(btn.textContent).toContain('Sắp có');
+  });
   it('khoá Weird xếp hạng: radio bị vô hiệu, ghi "Sắp có", Cổ điển được chọn', () => {
     renderMenu();
     const weird = screen.getByRole('radio', { name: /Weird/ }) as HTMLInputElement;

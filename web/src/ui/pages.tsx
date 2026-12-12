@@ -381,6 +381,15 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             </div>
           </section>
 
+          <section className="wc-panel wcp-casual" aria-labelledby="casual-title">
+            <h2 id="casual-title">{t('casualPlay')}</h2>
+            <p className="wcp-mode-note">{t('casualNote')}</p>
+            <div className="wcp-casual-actions">
+              <Link className="wc-btn primary" to="/weird-bot">{t('weirdBot.title')}</Link>
+              <button className="wc-btn" type="button" disabled>{t('casualWeirdOnline')} {t('comingSoon')}</button>
+            </div>
+          </section>
+
           <section className="wc-panel wcp-play" aria-labelledby="play-title">
             <h2 id="play-title">{t('rankedMatch')}</h2>
             {notice && <p className="wc-hint" role="status">{notice}</p>}

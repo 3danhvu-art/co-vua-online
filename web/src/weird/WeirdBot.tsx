@@ -1,0 +1,243 @@
+import { useId, useMemo, useState } from 'react';
+import {
+  type BotLevel, type Color, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, type MoveInput, newWeirdGame, type Played,
+  PRESETS, playWeird, presetFor, viewMoves, weirdCanPass, type WeirdState,
+} from 'shared';
+import { playSfx } from '../audio/soundManager';
+import { useLocale } from '../i18n/LocaleProvider';
+import type { MessageKey } from '../i18n/messages/vi';
+import { outcomeFor } from '../ui/board-fx';
+import { useSkin } from '../ui/SkinProvider';
+import { WeirdTable } from '../ui/weird-play';
+import {
+  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, squareIndex, statusText, useStoredGame, useWeirdGame,
+} from './gameView';
+import LoadoutEditor from './LoadoutEditor';
+import { type BotWorker, useWeirdBot } from './useWeirdBot';
+import WeatherBox from './WeatherBox';
+import WeirdBoard from './WeirdBoard';
+
+type Saved = { v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; moves: MoveInput[] };
+const KEY = 'co-vua:weird-may';
+
+const LEVEL_NAME: Record<BotLevel, MessageKey> = { easy: 'weirdBot.easy', medium: 'weirdBot.medium', hard: 'weirdBot.hard' };
+const BOT_LEVELS = Object.keys(LEVEL_NAME) as BotLevel[];
+const opponent = (color: Color): Color => (color === 'w' ? 'b' : 'w');
+
+/** Chỉ nhận bản lưu v1 hợp lệ; hỏng thì về màn cài đặt. */
+function load(): Saved | null {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
+    if (!data || data.v !== 1 || !Object.hasOwn(LEVELS, data.level) || (data.human !== 'w' && data.human !== 'b')) return null;
+    if (!Number.isInteger(data.seed)) return null;
+    return isPlayable(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Chỉ số cắt khi Đi lại: đầu lượt người gần nhất có ít nhất một hành động của người sau nó.
+ * Đầu lượt người = trạng thái trước hành động có `turn === human` và không đứng giữa Force Castle.
+ * Không suy từ việc `turn` đổi: Force Castle và Struggle Round có thể giữ nguyên lượt. null nếu chưa có gì để lùi.
+ */
+function undoPoint(start: WeirdState, played: readonly Played[], human: Color): number | null {
+  for (let i = played.length - 1; i >= 0; i--) {
+    const before = i === 0 ? start : played[i - 1].state;
+    if (before.turn === human && before.extra === null) return i;
+  }
+  return null;
+}
+
+type Props = {
+  /** Tạo Worker cho máy (test thay bằng worker giả). */
+  createWorker?: () => BotWorker;
+  /** Nguồn ngẫu nhiên cho màu "Ngẫu nhiên" và bộ đồ của máy. */
+  random?: () => number;
+};
+
+/** Weird đấu với máy: người lắp bộ đồ, máy lấy ngẫu nhiên một bộ mẫu. */
+export default function WeirdBot({ createWorker, random = Math.random }: Props) {
+  const [saved, setSaved] = useStoredGame(KEY, load);
+
+  if (!saved) {
+    return (
+      <Setup
+        onStart={(level, color, loadout) => {
+          const human = color === 'random' ? (random() < 0.5 ? 'w' : 'b') : color;
+          const bot = presetFor(opponent(human), PRESETS[Math.floor(random() * PRESETS.length)]);
+          const mine = human === 'w' ? loadout : mirrorLoadout(loadout);
+          playSfx('game-start');
+          setSaved({
+            v: 1, level, human, white: human === 'w' ? mine : bot, black: human === 'b' ? mine : bot, seed: newSeed(), moves: [],
+          });
+        }}
+      />
+    );
+  }
+  return (
+    <Playing
+      saved={saved}
+      onMoves={(update) => setSaved((current) => current && { ...current, moves: update(current.moves) })}
+      onNew={() => setSaved(null)}
+      createWorker={createWorker}
+    />
+  );
+}
+
+/** Nhóm nút chọn một trong vài giá trị. */
+function Choice<T extends string>({ label, options, value, onChange }: {
+  label: string; options: readonly { value: T; text: string }[]; value: T; onChange: (value: T) => void;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <h3 id={id}>{label}</h3>
+      <div role="group" aria-labelledby={id} className="wcw-choice">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className={`wc-btn${option.value === value ? ' primary' : ''}`}
+            aria-pressed={option.value === value}
+            onClick={() => onChange(option.value)}
+          >
+            {option.text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Màn cài đặt: mức, màu, bộ đồ của người. Bộ đồ giữ theo phía Trắng, đổi màu thì lật cho khớp. */
+function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random', loadout: Loadout) => void }) {
+  const { t } = useLocale();
+  const [level, setLevel] = useState<BotLevel>('medium');
+  const [color, setColor] = useState<Color | 'random'>('w');
+  const [loadout, setLoadout] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
+  const side: Color = color === 'b' ? 'b' : 'w';
+  const flip = (value: Loadout) => (side === 'w' ? value : mirrorLoadout(value));
+  return (
+    <div className="wc wcw wcw-setup">
+      <h2 className="wcw-title">{t('weirdBot.title')}</h2>
+      <Choice
+        label={t('weirdBot.level')}
+        options={BOT_LEVELS.map((value) => ({ value, text: t(LEVEL_NAME[value]) }))}
+        value={level}
+        onChange={setLevel}
+      />
+      <Choice<Color | 'random'>
+        label={t('weirdBot.color')}
+        options={[{ value: 'w', text: t('white') }, { value: 'b', text: t('black') }, { value: 'random', text: t('weirdBot.random') }]}
+        value={color}
+        onChange={setColor}
+      />
+      <LoadoutEditor key={side} side={side} value={flip(loadout)} onChange={(value) => setLoadout(flip(value))} />
+      <button className="wc-btn primary big" disabled={loadoutErrors('w', loadout).length > 0} onClick={() => onStart(level, color, loadout)}>
+        {t('weirdBot.start')}
+      </button>
+    </div>
+  );
+}
+
+function Playing({ saved, onMoves, onNew, createWorker }: {
+  saved: Saved;
+  onMoves: (update: (moves: MoveInput[]) => MoveInput[]) => void;
+  onNew: () => void;
+  createWorker?: () => BotWorker;
+}) {
+  const { t } = useLocale();
+  const { pieceSrc } = useSkin();
+  const { human, level } = saved;
+  const [orientation, setOrientation] = useState<'white' | 'black'>(human === 'w' ? 'white' : 'black');
+  const [inspect, setInspect] = useState<string | null>(null);
+  const [forbidden, setForbidden] = useState(false);
+  const { state, played, status, log, notation, names, last, fx, shielded } = useWeirdGame(saved);
+  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed: saved.seed }), [saved.white, saved.black, saved.seed]);
+  const { thinking } = useWeirdBot({
+    state,
+    botSide: opponent(human),
+    level,
+    onPlayed: ({ move }) => onMoves((moves) => [...moves, move]),
+    createWorker,
+  });
+
+  const undoAt = undoPoint(startingState, played, human);
+  // Đi lại được cả khi máy đang nghĩ: thế đổi thì yêu cầu cũ bị bỏ (useWeirdBot).
+  const canUndo = undoAt !== null;
+  // Chỉ người đi quân của mình; lượt máy (kể cả khi máy hỏng, thôi nghĩ) thì bàn khoá.
+  const myTurn = !status.over && !thinking && state.turn === human;
+  const piece = inspect ? state.board[squareIndex(inspect)] : null;
+  const canPass = !status.over && state.turn === human && weirdCanPass(state);
+  // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích.
+  const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
+
+  function play(move: MoveInput) {
+    if (!myTurn) return;
+    const result = playWeird(state, move);
+    if (result === 'forbidden') setForbidden(true);
+    else if (result) onMoves((moves) => [...moves, move]);
+  }
+
+  function pass() {
+    const move = passMove(state);
+    if (move) play(move);
+  }
+
+  return (
+    <>
+      <WeirdTable
+        status={statusText(status, t)}
+        over={status.over}
+        check={!status.over && status.check}
+        turn={state.turn}
+        moveNumber={state.fullmove}
+        names={names}
+        board={
+          <WeirdBoard
+            state={state}
+            orientation={orientation}
+            enabled={myTurn}
+            // Không ai khác nhìn màn hình: luôn hiện bộ đồ của người, không bao giờ của máy.
+            reveal
+            revealSide={human}
+            lastMove={last}
+            fx={fx}
+            result={status.over ? outcomeFor(status, human) : undefined}
+            resultSide={human}
+            onMove={play}
+            onSelect={setInspect}
+          />
+        }
+        piece={piece && inspect ? pieceInfo(piece, inspect, t) : null}
+        pieceSrc={pieceSrc}
+        log={log}
+        blocked={shielded}
+        moves={notation}
+        canUndo={canUndo}
+        onUndo={() => canUndo && onMoves((moves) => moves.slice(0, undoAt))}
+        onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
+        onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
+        title={t('weirdBot.title')}
+        subtitle={`${t('weirdBot.level')}: ${t(LEVEL_NAME[level])}`}
+        undoLabel={t('weirdBot.undo')}
+        sideLabels={human === 'w'
+          ? { w: t('weirdBot.you'), b: t('weirdBot.computer') }
+          : { w: t('weirdBot.computer'), b: t('weirdBot.you') }}
+      >
+        {state.weather && <WeatherBox weather={state.weather} />}
+        {thinking && <p className="wcw-note" aria-live="polite">{t('weirdBot.thinking')}</p>}
+        {onlyForbidden && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+        {canPass && (
+          <div className="wcw-actions">
+            <button className="wc-btn" disabled={thinking} onClick={pass}>
+              {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
+            </button>
+          </div>
+        )}
+      </WeirdTable>
+      <ForbiddenDialog open={forbidden} onClose={() => setForbidden(false)} />
+    </>
+  );
+}
