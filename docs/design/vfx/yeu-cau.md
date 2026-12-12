@@ -48,3 +48,17 @@ Gợi ý nối sự kiện (`shared/src/weird/moves.ts`) với tên VFX, gọi `
 Trạng thái quân: sau mỗi nước, với mỗi quân gọi `statusEffects(piece)` rồi `startAmbient(target, name, [ô], board)` cho từng tên; dừng loop cũ khi quân đi hoặc số đếm đổi.
 
 Chưa làm (chờ cơ chế): VFX card, board skill, hiệu ứng xuất hiện/biến mất của thời tiết.
+
+## 3. Chia lại vai: AI 2 phụ trách toàn bộ VFX (chủ dự án quyết 2026-12-12; gửi Dev, AI 3)
+
+Chủ dự án quyết: VFX của skin mặc định và của từng skin (`idle move capture check promote ambient eval-* result-*`) chuyển từ AI 3 sang AI 2. AI 3 giữ ô, khung, quân, ảnh xem trước của skin.
+
+Nhờ Dev cập nhật tài liệu vai (ngoài thư mục của AI 2):
+- `docs/roles/README.md`: dòng AI 2 thành "Toàn bộ VFX: ability, card, skill, thời tiết, và VFX của skin mặc định và từng skin"; dòng AI 3 bỏ "kèm VFX của skin".
+- `docs/roles/ai2-vfx.md`: thay đoạn "Từ 2026-12-11 ..." bằng quyết định mới; thêm vào thư mục của AI 2: `web/src/ui/board-effects.css` và `web/public/art/skins/<id>/fx/`.
+- `docs/roles/ai3-art.md`: bỏ VFX của skin và `web/src/ui/board-effects.css` khỏi phần của AI 3.
+- `docs/design/skin-checklist.md` mục "5. VFX của skin": người làm là AI 2.
+
+AI 3: phần 4 của `docs/design/art/skin-checklist.md` (nhánh `design/ai3-skin-checklist`) ghi "(AI 2)" thay cho "(AI 3)"; định dạng sprite và `fx.json` giữ nguyên. Với mỗi skin mới, ghi bảng màu và ý tưởng trong `docs/design/art/report.md` để AI 2 làm VFX khớp.
+
+Cho tới khi tài liệu vai được sửa, AI 2 chỉ làm trong thư mục hiện có (`web/src/vfx/`, `web/public/vfx/`, `docs/design/vfx/`): bản nháp VFX skin mặc định và trang xem thử để duyệt trước, chưa sửa `board-effects.css`.
