@@ -1,0 +1,231 @@
+/* Đoạn giới thiệu skin trong shop ("Xem thử"). Hộp thoại mặc chính skin đó (data-skin, data-theme),
+ * nên mọi màu ở đây là token của skin; không có mã màu cứng. data-step là bước của đoạn chiếu (xem SkinShowcase.tsx). */
+
+.wcs-show {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--page-art), var(--page);
+}
+.wcs-show::backdrop { background: var(--shadow); }
+
+/* Ánh sáng: quầng màu nhấn phía sau bàn, và một vệt sáng quét chéo lúc tên hiện ra. */
+.wcs-show-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 52%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%);
+  animation: wcs-sky-in 1.4s ease-out both;
+}
+.wcs-show-sky::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--accent-hi, var(--accent)) 40%, transparent) 50%, transparent 58%);
+  transform: translateX(-60%);
+  animation: wcs-sweep 1.3s 0.25s ease-in-out both;
+}
+@keyframes wcs-sky-in { from { opacity: 0; } }
+@keyframes wcs-sweep { to { transform: translateX(60%); } }
+
+/* Hai dải đen kiểu điện ảnh; thu lại ở màn cuối. */
+.wcs-show-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 9vh;
+  background: var(--shadow);
+  transition: transform 0.6s ease-in-out;
+  animation: wcs-bar-in 0.6s ease-out both;
+}
+.wcs-show-bar.top { top: 0; transform-origin: top; }
+.wcs-show-bar.bottom { bottom: 0; transform-origin: bottom; }
+.wcs-show[data-done] .wcs-show-bar { transform: scaleY(0); }
+@keyframes wcs-bar-in { from { transform: scaleY(0); } }
+
+/* Sân khấu: tên ở trên, bàn ở giữa, thẻ skin ở dưới (màn rộng: bên phải bàn). */
+.wcs-show-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-areas: 'title' 'board' 'end';
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  gap: 12px;
+  padding: max(9vh, 48px) 16px max(9vh, 56px);
+  overflow-y: auto;
+}
+.wcs-show[data-done] .wcs-show-stage { padding: 24px 16px; }
+
+.wcs-show-title {
+  grid-area: title;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Bước đầu: tên to giữa màn; sau đó thu nhỏ lên trên nhường chỗ cho bàn. */
+.wcs-show[data-step='0'] .wcs-show-title { transform: translateY(32dvh) scale(1.5); }
+/* Màn hẹp: không phóng to, tên dài như "Đỏ thẫm hoàng gia" sẽ tràn mép. */
+@media (max-width: 599px) {
+  .wcs-show[data-step='0'] .wcs-show-title { transform: translateY(30dvh); }
+}
+.wcs-show-title h2 {
+  margin: 0;
+  font: 700 clamp(34px, 6vw, 72px)/1 var(--font-pixel);
+  letter-spacing: 0.04em;
+  text-shadow: var(--title-shadow);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: wcs-name-in 1s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.wcs-show-kicker {
+  margin: 0;
+  font: 500 15px/1 var(--font-pixel);
+  color: var(--accent-text, var(--accent));
+  animation: wcs-fade-in 0.6s 0.1s both;
+}
+.wcs-show-title .wcs-rarity { animation: wcs-fade-in 0.5s 0.9s both; }
+@keyframes wcs-name-in { from { opacity: 0; letter-spacing: 0.6em; filter: blur(6px); } }
+@keyframes wcs-fade-in { from { opacity: 0; } }
+
+/* Bàn cờ: nằm nghiêng ở xa, rồi hạ phẳng xuống trước mặt. Quân rơi vào từng hàng. */
+.wcs-show-board {
+  grid-area: board;
+  perspective: 1400px;
+  transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.7s ease-out;
+}
+.wcs-show-board .wcb-frame { --sq: 40px; }
+.wcs-show[data-step='0'] .wcs-show-board { opacity: 0; transform: translateY(18%) rotateX(58deg) scale(0.7); }
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-piece img {
+  animation: wcs-drop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-sq:nth-child(8n + 1) .wcb-piece img { animation-delay: 0ms; }
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-sq:nth-child(8n + 2) .wcb-piece img { animation-delay: 45ms; }
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-sq:nth-child(8n + 3) .wcb-piece img { animation-delay: 90ms; }
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-sq:nth-child(8n + 4) .wcb-piece img { animation-delay: 135ms; }
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-sq:nth-child(8n + 5) .wcb-piece img { animation-delay: 180ms; }
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-sq:nth-child(8n + 6) .wcb-piece img { animation-delay: 225ms; }
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-sq:nth-child(8n + 7) .wcb-piece img { animation-delay: 270ms; }
+.wcs-show:is([data-step='2'], [data-step='3'], [data-step='4'], [data-step='5']) .wcb-sq:nth-child(8n + 8) .wcb-piece img { animation-delay: 315ms; }
+@keyframes wcs-drop { from { opacity: 0; transform: translateY(-120%) scale(1.2); } }
+
+/* Nước ăn quân: bàn rung nhẹ và màn chớp sáng. */
+.wcs-show[data-step='8'] .wcs-show-board { animation: wcs-shake 0.36s steps(6, end); }
+.wcs-show[data-step='8'] .wcs-show-sky { animation: wcs-flash 0.5s ease-out; }
+@keyframes wcs-shake {
+  20% { transform: translate(-6px, 2px); }
+  40% { transform: translate(5px, -3px); }
+  60% { transform: translate(-3px, 3px); }
+  80% { transform: translate(2px, -1px); }
+}
+@keyframes wcs-flash { 30% { filter: brightness(1.8); } }
+
+/* Màn cuối: mô tả và các nút. */
+.wcs-show-end {
+  grid-area: end;
+  display: grid;
+  gap: 14px;
+  width: min(100%, 520px);
+  padding: 16px 18px;
+  background: var(--panel);
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  animation: wcs-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.wcs-show-desc { margin: 0; color: var(--text-2); }
+@keyframes wcs-rise { from { opacity: 0; transform: translateY(16px); } }
+
+.wcs-show-skip {
+  position: absolute;
+  right: 20px;
+  bottom: calc(max(9vh, 56px) / 2 - 20px);
+  z-index: 3;
+}
+
+/* Hạt bay theo skin: mặc định là đốm sáng màu nhấn; Anh đào là cánh hoa rơi; Crimson là kim tuyến vàng bay lên. */
+.wcs-show-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.wcs-show-motes i {
+  position: absolute;
+  top: -5%;
+  width: calc(6px * var(--m, 1));
+  height: calc(6px * var(--m, 1));
+  background: var(--accent);
+  opacity: 0.7;
+  animation: wcs-fall 7s linear infinite;
+}
+@keyframes wcs-fall {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(12vw, 110vh) rotate(540deg); }
+}
+.wcs-show[data-skin='sakura-blossom'] .wcs-show-motes i {
+  width: calc(9px * var(--m, 1));
+  height: calc(7px * var(--m, 1));
+  border-radius: 70% 0 70% 0;
+  background: var(--sq-dark);
+  box-shadow: inset -2px -2px 0 color-mix(in srgb, var(--sq-dark) 60%, var(--edge));
+}
+.wcs-show[data-skin='royal-crimson'] .wcs-show-motes i {
+  top: auto;
+  bottom: -5%;
+  width: calc(4px * var(--m, 1));
+  height: calc(4px * var(--m, 1));
+  background: var(--accent);
+  transform: rotate(45deg);
+  animation-name: wcs-rise-glint;
+}
+@keyframes wcs-rise-glint {
+  0% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+  15% { opacity: 1; }
+  50% { opacity: 0.3; }
+  65% { opacity: 1; }
+  to { transform: translate(-6vw, -110vh) rotate(45deg); opacity: 0; }
+}
+.wcs-show-motes i:nth-child(1) { left: 1.9%; animation-delay: -0.62s; animation-duration: 6.89s; --m: 1; }
+.wcs-show-motes i:nth-child(2) { left: 7.4%; animation-delay: -0.12s; animation-duration: 7.42s; --m: 1.25; }
+.wcs-show-motes i:nth-child(3) { left: 16.2%; animation-delay: -4.59s; animation-duration: 6.28s; --m: 1.5; }
+.wcs-show-motes i:nth-child(4) { left: 20.4%; animation-delay: -4.68s; animation-duration: 8.39s; --m: 1.25; }
+.wcs-show-motes i:nth-child(5) { left: 25.9%; animation-delay: -5.56s; animation-duration: 8.4s; --m: 1.25; }
+.wcs-show-motes i:nth-child(6) { left: 34.2%; animation-delay: -1.16s; animation-duration: 6.58s; --m: 1.5; }
+.wcs-show-motes i:nth-child(7) { left: 40.5%; animation-delay: -5.77s; animation-duration: 8.47s; --m: 1.25; }
+.wcs-show-motes i:nth-child(8) { left: 43.3%; animation-delay: -3.64s; animation-duration: 7.85s; --m: 1.5; }
+.wcs-show-motes i:nth-child(9) { left: 50.0%; animation-delay: -1.48s; animation-duration: 6.48s; --m: 1.5; }
+.wcs-show-motes i:nth-child(10) { left: 58.4%; animation-delay: -0.04s; animation-duration: 6.52s; --m: 1.5; }
+.wcs-show-motes i:nth-child(11) { left: 64.5%; animation-delay: -5.09s; animation-duration: 7.28s; --m: 1.25; }
+.wcs-show-motes i:nth-child(12) { left: 68.7%; animation-delay: -1.73s; animation-duration: 7.08s; --m: 1; }
+.wcs-show-motes i:nth-child(13) { left: 74.2%; animation-delay: -4.88s; animation-duration: 5.65s; --m: 1; }
+.wcs-show-motes i:nth-child(14) { left: 80.9%; animation-delay: -5.98s; animation-duration: 7.32s; --m: 1.5; }
+.wcs-show-motes i:nth-child(15) { left: 86.9%; animation-delay: -2.06s; animation-duration: 8.99s; --m: 1; }
+.wcs-show-motes i:nth-child(16) { left: 91.3%; animation-delay: -5.48s; animation-duration: 7.72s; --m: 1.25; }
+
+/* Màn đủ cao và rộng: bàn ở cỡ x2 (ô 80px), thẻ skin nằm bên phải bàn ở màn cuối. */
+@media (min-width: 900px) and (min-height: 940px) {
+  .wcs-show-board .wcb-frame { --sq: 80px; }
+}
+@media (min-width: 1100px) {
+  .wcs-show[data-done] .wcs-show-stage {
+    grid-template-areas: 'title title' 'board end';
+    grid-template-columns: auto minmax(280px, 400px);
+    grid-template-rows: auto 1fr;
+    justify-content: center;
+    column-gap: 40px;
+  }
+}
+
+/* Giảm chuyển động (cài đặt của trang hoặc hệ điều hành): không hạt bay, không dải đen, không chuyển động. */
+.wcs-show[data-still] .wcs-show-motes,
+.wcs-show[data-still] .wcs-show-bar,
+.wcs-show[data-still] .wcs-show-sky::after { display: none; }
+.wcs-show[data-still],
+.wcs-show[data-still] * { animation: none !important; transition: none !important; }
