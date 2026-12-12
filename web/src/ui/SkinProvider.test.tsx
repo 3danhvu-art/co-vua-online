@@ -59,7 +59,7 @@ it('ẩn nút Ngày/Đêm ở skin có giao diện cố định', () => {
   expect(free.getByRole('button')).toBeTruthy();
 });
 
-const settings: Settings = { motion: 'system', shake: true, coords: true, confirmResign: true, iconStyle: 'pixel', moveEffects: true };
+const settings: Settings = { motion: 'system', coords: true, confirmResign: true, iconStyle: 'pixel', moveEffects: true };
 function renderSettings() {
   return render(
     <MemoryRouter>

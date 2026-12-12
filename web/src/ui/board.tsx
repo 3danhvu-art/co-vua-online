@@ -4,7 +4,7 @@ import { useLocale } from '../i18n/LocaleProvider';
  * Pixel board view: top-down 8x8, whole-number sprite scale, click-click and drag-drop.
  * Presentational: the parent owns the rules and passes pieces, targets and the last move.
  */
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react';
 import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
@@ -106,12 +106,6 @@ export default function PixelBoard({
   const [drag, setDrag] = useState<{ square: string; x: number; y: number; size: number } | null>(null);
   const dragged = useRef(false);
 
-  // Shake the board on capture; replay the effect when a new fx id arrives.
-  const [shake, setShake] = useState(0);
-  useEffect(() => {
-    if (fx?.capture) setShake(fx.id);
-  }, [fx]);
-
   function moveFocus(square: string, event: KeyboardEvent) {
     const { col, row } = coords(square, orientation);
     const step: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -157,11 +151,9 @@ export default function PixelBoard({
   return (
     <div className="wcb-frame">
       <div
-        className={`wcb${shake && fx?.id === shake ? ' shake' : ''}`}
-        key={shake}
+        className="wcb"
         role="grid"
         aria-label={label ?? t('chessboard')}
-        onAnimationEnd={(e) => e.animationName === 'wcb-shake' && setShake(0)}
       >
         {squares.map((sq) => {
           const { col, row } = coords(sq, orientation);
@@ -172,14 +164,15 @@ export default function PixelBoard({
           const isCapture = captures.includes(sq);
           const isAbility = abilityTargets.includes(sq);
           const effect = effects[sq];
-          const slide = fx && fx.to === sq ? (() => {
-            const from = coords(fx.from, orientation);
+          const landingMove = landing && fx?.to === sq ? fx : null;
+          const slide = landingMove ? (() => {
+            const from = coords(landingMove.from, orientation);
             return { '--dx': from.col - col, '--dy': from.row - row } as CSSProperties;
           })() : undefined;
           const cls = [
             'wcb-sq', light ? 'l' : 'd', isLast && 'last', selected === sq && 'sel',
             isTarget && 'tgt', isCapture && 'cap', isAbility && 'abt', fx?.check === sq && 'check',
-            fx?.capture && fx.to === sq && 'hit', drag?.square === sq && 'lifted-away',
+            drag?.square === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
           const name = piece ? coloredPiece(piece, t) : '';
           return (
@@ -214,13 +207,12 @@ export default function PixelBoard({
               <FxLayers effects={fxBySquare[sq]} />
               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
-                <span className={`wcb-piece${fx && fx.to === sq ? ` slide fx-${fx.id}` : ''}`} style={slide} key={fx && fx.to === sq ? fx.id : 'p'}>
+                <span className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
                   <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
               )}
               {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}
-              {fx?.capture && fx.to === sq && <Burst key={`burst-${fx.id}`} />}
               {showCoords && col === 0 && <span className="wcb-rank" aria-hidden>{sq[1]}</span>}
               {showCoords && row === 7 && <span className="wcb-file" aria-hidden>{sq[0]}</span>}
             </button>
@@ -248,22 +240,5 @@ export default function PixelBoard({
         />
       )}
     </div>
-  );
-}
-
-/** Pixel particles thrown out of a captured square. */
-function Burst() {
-  const bits = useMemo(
-    () => Array.from({ length: 10 }, (_, i) => {
-      const angle = (i / 10) * Math.PI * 2 + Math.random() * 0.4;
-      const dist = 0.45 + Math.random() * 0.35;
-      return { '--bx': `${Math.round(Math.cos(angle) * dist * 100)}%`, '--by': `${Math.round(Math.sin(angle) * dist * 100)}%` } as CSSProperties;
-    }),
-    [],
-  );
-  return (
-    <span className="wcb-burst" aria-hidden>
-      {bits.map((style, i) => <i key={i} style={style} />)}
-    </span>
   );
 }

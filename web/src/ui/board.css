@@ -38,19 +38,6 @@
 .wcb-piece img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .wcb-sq.lifted-away .wcb-piece img { opacity: 0.3; }
 
-/* Selected: lifted 6px, pixel shadow underneath, 2-step bob */
-.wcb-sq.sel .wcb-piece::before {
-  content: '';
-  position: absolute;
-  left: 30%;
-  right: 30%;
-  bottom: calc(var(--px) * 3);
-  height: calc(var(--px) * 3);
-  background: rgba(0, 0, 0, 0.35);
-}
-.wcb-sq.sel .wcb-piece img { transform: translateY(-6px); animation: wcb-bob 0.6s steps(2, jump-none) infinite; }
-@keyframes wcb-bob { 50% { transform: translateY(calc(-6px - var(--px))); } }
-
 /* Reachable: small square dot. Capturable: 4px ring. */
 .wcb-sq.tgt::after {
   content: '';
@@ -121,37 +108,9 @@
 
 /* ---------- Juice ---------- */
 /* Slide from the origin square */
-.wcb-piece.slide { animation: wcb-slide 180ms steps(6, end) both; z-index: 4; }
+.wcb-piece.slide { animation: wcb-slide 180ms ease both; z-index: 4; }
 @keyframes wcb-slide { from { transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); } }
-
-/* Capture: one white frame, pixel burst, board shake 2-3px */
-.wcb-sq.hit .wcb-piece img { animation: wcb-flash 70ms steps(1, end) 180ms both; }
-@keyframes wcb-flash { 0% { filter: brightness(0) invert(1); } 100% { filter: none; } }
-.wcb-burst { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-.wcb-burst i {
-  position: absolute;
-  left: calc(50% - var(--px) * 2);
-  top: calc(50% - var(--px) * 2);
-  width: calc(var(--px) * 4);
-  height: calc(var(--px) * 4);
-  background: var(--ink-white);
-  opacity: 0;
-  animation: wcb-burst 380ms steps(5, end) 180ms both;
-}
-.wcb-burst i:nth-child(3n) { background: var(--accent); }
-.wcb-burst i:nth-child(3n + 1) { background: var(--capture); }
-@keyframes wcb-burst {
-  0% { opacity: 1; transform: translate(0, 0); }
-  100% { opacity: 0; transform: translate(var(--bx), var(--by)); }
-}
-.wcb.shake { animation: wcb-shake 180ms steps(4, end) 180ms; }
-@keyframes wcb-shake {
-  0% { transform: translate(3px, 0); }
-  25% { transform: translate(-2px, 2px); }
-  50% { transform: translate(2px, -2px); }
-  75% { transform: translate(-3px, 0); }
-  100% { transform: none; }
-}
+:root[data-motion='reduce'] .wcb-piece.slide { animation: none; }
 
 /* Check: 60 ms hit-stop after the slide, then the king trembles; red ring stays */
 .wcb-sq.check { box-shadow: inset 0 0 0 4px var(--danger); }
@@ -164,9 +123,8 @@
   .wcb { border-width: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion='full']) .wcb-sq.sel .wcb-piece img { transform: translateY(-6px); }
+  :root:not([data-motion='full']) .wcb-piece.slide { animation: none; }
 }
-:root[data-shake='off'] .wcb.shake { animation: none; }
 :root[data-coords='off'] .wcb-rank, :root[data-coords='off'] .wcb-file { display: none; }
 
 /* ---------- Floating text over a square ---------- */
@@ -202,10 +160,6 @@
   .wcb-sq:hover::before { box-shadow: inset 0 0 0 calc(var(--px) * 2) rgba(255, 255, 255, 0.4); }
   .wcb-sq.tgt:hover::after { transform: scale(1.5); }
 }
-
-/* Targets pop in one after another when a piece is picked up */
-.wcb-sq.tgt::after, .wcb-sq.cap::after { animation: wcb-pop 160ms steps(3, end) both; }
-@keyframes wcb-pop { from { transform: scale(0); } 66% { transform: scale(1.3); } }
 
 /* Corner tag (e.g. "−2" moves left while slowed): text on a chip, top right. */
 .wcb-tag {

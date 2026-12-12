@@ -343,7 +343,6 @@ export default {
   "boardEffectsAndScreenTransitions": "Board effects and screen transitions.",
   "full": "Full",
   "reduced": "Reduced",
-  "shakeScreenOnCapture": "Shake screen on capture",
   "showCoordinatesAH1": "Show coordinates a–h, 1–8",
   "confirmBeforeResigning": "Confirm before resigning",
   "dragAPieceOrClick": "Drag a piece or click the piece and then its destination. On the Weird board, use the arrow keys to move and Enter to select.",

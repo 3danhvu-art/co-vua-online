@@ -108,8 +108,8 @@ describe('WeirdLocal', () => {
     expect(square('c7').getAttribute('aria-label')).toContain('Tốt đen');
     expect(square('a5').getAttribute('aria-label')).toContain('Tượng trắng');
     expect(badges('c7')).toBe(1); // Shield đã lộ cho cả hai bên
-    expect(square('c7').className).not.toContain('hit'); // fx: bị chặn không phải là ăn
-    expect(screen.getByRole('grid', { name: 'Bàn cờ Weird' }).className).not.toContain('shake');
+    expect(square('c7').dataset.fx).toBeUndefined();
+    expect(square('c7').querySelector('.wcb-piece.slide')).toBeNull();
     const black = screen.getByRole('list', { name: 'Ability của Đen' });
     expect(within(black).getByText('Shield (đã lộ)')).toBeTruthy();
     expect(within(black).getByText('Zombie')).toBeTruthy();
@@ -213,6 +213,29 @@ describe('WeirdLocal', () => {
     expect(screen.queryByRole('dialog', { name: 'Chọn cách đi' })).toBeNull();
     expect(saved().moves.at(-1)).toEqual({ from: 'e4', to: 'd5', via: 'normal' });
     expect(square('d5').getAttribute('aria-label')).toContain('Tốt trắng');
+  });
+
+  it('chỉ phát chuyển động khi có nước mới và giữ nguyên lưới khi ăn quân', () => {
+    localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e4' }, { from: 'd7', to: 'd5' }]));
+    render(<WeirdLocal />);
+    const grid = screen.getByRole('grid', { name: 'Bàn cờ Weird' });
+    expect(square('d5').dataset.fx).toBeUndefined();
+    expect(grid.querySelector('.slide')).toBeNull();
+
+    move('e4', 'd5');
+    const movingPiece = square('d5').querySelector('.wcb-piece.slide');
+    expect(movingPiece).not.toBeNull();
+    expect(square('d5').dataset.fx).toBe('capture');
+    expect(grid.querySelector('.wcb-burst, .wcb-sq.hit')).toBeNull();
+    click('h7');
+    expect(screen.getByRole('grid', { name: 'Bàn cờ Weird' })).toBe(grid);
+    expect(square('d5').querySelector('.wcb-piece.slide')).toBe(movingPiece);
+
+    ready('Đi lại');
+    expect(square('d5').dataset.fx).toBeUndefined();
+    expect(grid.querySelector('.slide')).toBeNull();
+    move('e4', 'd5');
+    expect(square('d5').dataset.fx).toBe('capture');
   });
 
   it('chuột phải vào ô đích là dùng ability (Bash Push), không hỏi', () => {

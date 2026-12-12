@@ -343,7 +343,6 @@ export default {
   "boardEffectsAndScreenTransitions": "棋盘特效和页面过渡。",
   "full": "完整",
   "reduced": "减少",
-  "shakeScreenOnCapture": "吃子时震动屏幕",
   "showCoordinatesAH1": "显示坐标 a–h、1–8",
   "confirmBeforeResigning": "认输前确认",
   "dragAPieceOrClick": "拖动棋子，或先点击棋子再点击目标格。在 Weird 棋盘上，用方向键移动焦点，按 Enter 选择。",

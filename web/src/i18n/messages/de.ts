@@ -343,7 +343,6 @@ export default {
   "boardEffectsAndScreenTransitions": "Bretteffekte und Bildschirmübergänge.",
   "full": "Voll",
   "reduced": "Reduziert",
-  "shakeScreenOnCapture": "Bildschirm beim Schlagen erschüttern",
   "showCoordinatesAH1": "Koordinaten a–h, 1–8 anzeigen",
   "confirmBeforeResigning": "Aufgabe bestätigen",
   "dragAPieceOrClick": "Ziehe eine Figur oder klicke erst auf die Figur und dann auf das Zielfeld. Auf dem Weird-Brett bewegst du den Fokus mit den Pfeiltasten und wählst mit Enter aus.",

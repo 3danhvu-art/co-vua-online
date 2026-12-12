@@ -467,7 +467,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
 /* ================= Settings ================= */
 
-export type Settings = { motion: 'system' | 'reduce' | 'full'; shake: boolean; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
+export type Settings = { motion: 'system' | 'reduce' | 'full'; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
 
 export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker }: Chrome & {
   themeChoice: ThemeChoice;
@@ -523,7 +523,6 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
               <label key={v}><input type="radio" name="motion" checked={settings.motion === v} onChange={() => set('motion', v)} /><span>{l}</span></label>
             ))}
           </fieldset>
-          <Switch label={t('shakeScreenOnCapture')} checked={settings.shake} onChange={(v) => set('shake', v)} />
           {name !== undefined && (
             <>
               <Switch label={t('moveEffects')} checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />

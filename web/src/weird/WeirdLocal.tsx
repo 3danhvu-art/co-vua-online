@@ -151,8 +151,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
             orientation={orientation}
             enabled={!status.over}
             lastMove={(step === null ? last : saved.moves[step - 1]) ?? null}
-            fx={step === null ? fx : null}
-            vfx={step === null ? vfx : null}
+            fx={saved.reviewUnlocked ? null : fx}
+            vfx={saved.reviewUnlocked ? null : vfx}
             result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
             onMove={play}
             onSelect={setInspect}

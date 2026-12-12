@@ -341,7 +341,6 @@ const messages = {
   "boardEffectsAndScreenTransitions": "Hiệu ứng trên bàn cờ và khi chuyển màn.",
   "full": "Đầy đủ",
   "reduced": "Giảm tối đa",
-  "shakeScreenOnCapture": "Rung màn khi ăn quân",
   "showCoordinatesAH1": "Hiện toạ độ a–h, 1–8",
   "confirmBeforeResigning": "Hỏi lại trước khi đầu hàng",
   "dragAPieceOrClick": "Đi quân bằng kéo-thả hoặc bấm quân rồi bấm ô đích. Trong bàn Weird, dùng phím mũi tên để di chuyển và Enter để chọn.",

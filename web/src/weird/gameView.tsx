@@ -94,14 +94,15 @@ export function useWeirdGame(record: GameRecord) {
 
   const last = moves.at(-1) ?? null;
   const lastPlayed = played.at(-1);
+  const [animated, setAnimated] = useState<Played>();
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
-  const moved = lastPlayed?.events.some((e) => e.type === 'move') ?? false;
+  const moved = lastPlayed?.events.find((e) => e.type === 'move');
   const shielded = lastPlayed?.events.some((e) => e.type === 'shield') ?? false;
-  const fx = last && lastPlayed
+  const fx = lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
     ? {
       id: moves.length,
-      from: moved ? last.from : last.to,
-      to: last.to,
+      from: moved.from,
+      to: moved.to,
       capture: lastPlayed.events.some((e) => e.type === 'capture'),
       check: null,
       promote: lastPlayed.events.some((e) => e.type === 'promote'),
@@ -119,6 +120,7 @@ export function useWeirdGame(record: GameRecord) {
   useEffect(() => {
     const steppedOne = moves.length === prevLenRef.current + 1;
     prevLenRef.current = moves.length;
+    setAnimated(steppedOne ? lastPlayed : undefined);
     if (!steppedOne) return;
     if (status.over) {
       playSfx(status.winner ? 'game-win' : 'game-draw');
@@ -137,7 +139,7 @@ export function useWeirdGame(record: GameRecord) {
       return;
     }
     playSfx('move');
-  }, [moves.length]);
+  }, [moves.length, lastPlayed]);
 
   return { state, played, status, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
 }

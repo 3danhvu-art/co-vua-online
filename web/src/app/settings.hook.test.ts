@@ -9,7 +9,7 @@ describe('useSettings', () => {
   it('does not throw when storage is blocked and still sets data attributes', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
     renderHook(() => useSettings());
-    expect(document.documentElement.dataset.shake).toBe('on');
     expect(document.documentElement.dataset.coords).toBe('on');
+    expect(document.documentElement.dataset.moveEffects).toBe('on');
   });
 });

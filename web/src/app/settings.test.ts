@@ -10,7 +10,7 @@ describe('loadSettings', () => {
     expect(loadSettings(store())).toEqual(DEFAULT_SETTINGS);
   });
   it('merges a partial saved object over defaults', () => {
-    expect(loadSettings(store('{"shake":false}'))).toEqual({ ...DEFAULT_SETTINGS, shake: false });
+    expect(loadSettings(store('{"coords":false,"shake":true}'))).toEqual({ ...DEFAULT_SETTINGS, coords: false });
   });
   it('restores supported icon styles and falls back to Pixel for other values', () => {
     expect(loadSettings(store('{"iconStyle":"default"}')).iconStyle).toBe('default');
