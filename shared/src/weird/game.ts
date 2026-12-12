@@ -7,7 +7,7 @@ import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
 import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
-import { cardBlock, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
+import { cardBlock, cardGivesCheck, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
 import { applySwap, bonusDraw, gainEnergy, initCards, refillFromQueue } from './cards/state';
 import type { CardBlock, CardCode, CardInput, Cards, Deck, GhostInput, SwapInput } from './cards/types';
 import { decoyAt, dropDecoy, ghostPieces, hiddenFrom, resolveMove, type Resolved } from './cards/hidden';
@@ -245,13 +245,17 @@ function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
   return bonusDraw({ ...state, cards: { ...state.cards, turnCard: false, fog: left } });
 }
 
-/** Còn nước thật khác bỏ lượt (hoặc chỉ còn bỏ lượt) mà góc nhìn của bên đang đi không có. */
+/**
+ * Còn nước thật khác bỏ lượt (hoặc chỉ còn bỏ lượt) mà góc nhìn của bên đang đi không có.
+ * Góc nhìn còn nước khác bỏ lượt thì không kẹt: xét trước, rẻ nhất; rồi mới sinh nước thật và xét bài.
+ */
 function viewStuck(state: WeirdState): boolean {
-  if (cardsCanAct(state)) return false;
-  const real = generate(state);
-  const seen = generate(weirdView(state, state.turn));
   const moving = (moves: WeirdMove[]) => moves.some((m) => m.kind !== 'pass');
-  return moving(real) ? !moving(seen) : real.length > 0 && seen.length === 0;
+  const seen = generate(weirdView(state, state.turn));
+  if (moving(seen)) return false;
+  const real = generate(state);
+  const stuck = moving(real) || (real.length > 0 && seen.length === 0);
+  return stuck && !cardsCanAct(state);
 }
 
 /**
@@ -328,6 +332,17 @@ function finishTurn(state: WeirdState, applied: Applied, projectWeather: boolean
   };
 }
 
+/**
+ * Vua đối thủ của viewer đang bị chiếu (luật thật) mà ô của Vua đó ẩn với viewer (sương):
+ * giao diện của viewer không được báo chiếu (dấu +, dòng trạng thái, tiếng chiếu), vì như thế là lộ vị trí Vua.
+ */
+export function weirdCheckHidden(state: WeirdState, viewer: Color): boolean {
+  if (!state.cards) return false;
+  const enemy = other(viewer);
+  const king = state.board.findIndex((p) => p?.color === enemy && p.type === 'k');
+  return king >= 0 && hiddenFrom(state, viewer).has(king) && inCheck(state.board, enemy, envOf(state));
+}
+
 /** Ký hiệu nước va chạm quân ẩn: quân dời tới ô dừng (hoặc đứng yên) + dấu chiếu. */
 function bumpNotation(before: WeirdState, from: number, stopAt: number, after: WeirdState): string {
   const status = weirdStatus(after);
@@ -351,7 +366,7 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
   const chosen = viewMoves(state).find(wanted) ?? legalMoves(state).find(wanted);
   if (!chosen) return null;
   const decoy = decoyAt(state, chosen.to);
-  const resolved = decoy ? onDecoy(state, chosen) : resolveMove(state, chosen, legalMoves(state));
+  const resolved = decoy || jumpsDecoy(state, chosen) ? onDecoy(state, chosen) : resolveMove(state, chosen, legalMoves(state));
   if (resolved.kind === 'forbidden') return 'forbidden';
   if (resolved.kind === 'bump') {
     let bumped = applyBump(state, chosen.from, resolved.stopAt, resolved.revealed);
@@ -382,8 +397,27 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
   return { state: next.state, events: next.events, notation: notation(state, resolved.move, next.events, next.state, next.crowned) };
 }
 
+/** Jump (trong góc nhìn) nhảy qua bóng giả: thật ra ô đó trống nên luật thật không có nước Jump này. */
+function jumpsDecoy(state: WeirdState, move: WeirdMove): boolean {
+  return move.kind === 'jump' && (between(move.from, move.to) ?? []).some((sq) => decoyAt(state, sq) !== null);
+}
+
 /**
- * Nước (trong góc nhìn) vào ô có bóng giả: thật ra ô đó trống (hoặc là vị trí thật của quân ẩn khác).
+ * Lý do một hành động bị cấm ('forbidden'), để giao diện chọn lời cảnh báo:
+ * 'controlled' khi do quân ẩn (Vua vào ô bị quân ẩn khống chế, ghim bởi quân ẩn — spec 3.4 mục 1, 5;
+ * lá chiếu Vua đang ẩn — phán quyết U); 'effect' khi do hiệu ứng của quân bị ăn làm lộ Vua.
+ * Nước bị cấm vì quân ẩn = bỏ hết quân ẩn với bên đi thì nước đó hợp lệ.
+ */
+export function weirdForbiddenReason(state: WeirdState, action: WeirdAction): 'controlled' | 'effect' {
+  if (!isMoveAction(action)) return 'controlled';
+  const hidden = state.cards ? hiddenFrom(state, state.turn) : new Set<number>();
+  if (hidden.size === 0) return 'effect';
+  const cleared: WeirdState = { ...state, board: state.board.map((p, i) => (hidden.has(i) ? null : p)) };
+  return generate(cleared).some((m) => matches(m, action)) ? 'controlled' : 'effect';
+}
+
+/**
+ * Nước (trong góc nhìn) vào ô có bóng giả (hoặc Jump qua bóng giả): thật ra ô đó trống (hoặc là vị trí thật của quân ẩn khác).
  * Theo luật va chạm trước (nước thật, va quân ẩn trên đường); còn lại mọi nước hợp lệ trong góc nhìn
  * (kể cả nước ability: jump, bash, quick; Tốt ăn chéo) là đi tới ô đó — ăn hụt, không bao giờ 'forbidden' —
  * trừ khi luật thật cấm vì Vua (spec 3.4 mục 1, 5).
@@ -411,8 +445,8 @@ const sameTurn = (state: WeirdState, { seen: _seen, ...next }: WeirdState): Weir
 
 const sameTargets = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-/** Đánh một lá; null nếu không đánh được. */
-function playCard(state: WeirdState, input: CardInput): Played | null {
+/** Đánh một lá; null nếu không đánh được; 'forbidden' nếu lá chiếu Vua đối thủ đang ẩn với người đánh (phán quyết U). */
+function playCard(state: WeirdState, input: CardInput): Played | 'forbidden' | null {
   const cards = state.cards!;
   const color = state.turn;
   const side = cards[color];
@@ -422,6 +456,8 @@ function playCard(state: WeirdState, input: CardInput): Played | null {
   if (!cardTargets(state, input.card).some((t) => sameTargets(t, targets))) return null;
   const effect = EFFECTS[input.card];
   if (effect.accepts && !effect.accepts(state, { ...input, targets })) return null;
+  // Mục tiêu hiện được vì Vua đối thủ ẩn (cardTargets) nhưng luật thật là tạo chiếu: cấm, không đổi gì, không lộ gì.
+  if (cardGivesCheck(state, { ...input, targets })) return 'forbidden';
 
   const used = refillFromQueue({ ...side, hand: side.hand.filter((_, i) => i !== input.hand), played: side.played + 1 });
   const before: WeirdState = { ...state, cards: { ...cards, [color]: used, turnCard: true } };

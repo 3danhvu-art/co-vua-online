@@ -24,6 +24,8 @@ export {
   weirdStatus,
   weirdTargets,
   weirdViewStatus,
+  weirdForbiddenReason,
+  weirdCheckHidden,
 } from './game';
 export { loadoutErrors, ABILITIES_PER_SIDE, MAX_PER_PIECE, MIN_PAWNS, mirrorLoadout, PRESETS, presetFor } from './loadout';
 export type { Preset } from './loadout';

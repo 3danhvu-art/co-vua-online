@@ -108,7 +108,7 @@ function ghostsOf(state: WeirdState, viewer: Color): Record<string, PieceCode> {
 
 /**
  * Nhãn góc ô theo góc nhìn `state` của viewer: buff, giảm tầm, Zombie, trạng thái thời tiết;
- * quân Trợ Quân đang chờ của viewer (số lượt, chỉ chủ thấy), bóng giả Lượt Ma của viewer.
+ * quân Trợ Quân đang chờ (số lượt: chủ thấy, đối thủ thấy khi đã bị Lộ Diện), bóng giả Lượt Ma của viewer.
  */
 function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) {
   const tags: Record<string, { text: string; label: string }> = {};
@@ -124,7 +124,8 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
       return;
     }
     if (p.type === 'z') parts.push({ text: 'Z', label: p.wait > 0 ? t('weirdBoard.zombieWaiting') : 'Zombie' });
-    if (p.masked && (reveal || p.color === viewer)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
+    // Số chờ: chủ thấy; đối thủ thấy khi đã bị Lộ Diện (known, spec 3.5).
+    if (p.masked && (reveal || p.color === viewer || p.known)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
     else if (p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
@@ -292,7 +293,8 @@ export default function WeirdBoard({
         badgeStates={view.badgeStates}
         onMove={(from, to) => attempt(from, to)}
         label={t('weirdChessboard')}
-        overlay={<WeirdVfx state={state} shots={vfx} orientation={orientation} pieceSrc={pieceSrc} />}
+        // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
+        overlay={<WeirdVfx state={shown} shots={vfx} orientation={orientation} pieceSrc={pieceSrc} />}
       />
       <PixelDialog
         open={choice !== null}

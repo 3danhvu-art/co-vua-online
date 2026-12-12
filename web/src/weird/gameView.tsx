@@ -1,19 +1,20 @@
 /** Phần dùng chung của các trang chơi Weird trên máy (hai người chung máy, đấu với máy). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isGhostAction, isMoveAction, type Loadout, loadoutErrors, type MoveInput,
-  nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, type WeirdEvent, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
+  type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isSwapAction, type Loadout, loadoutErrors,
+  type MoveInput, nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
+  type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
-import { ABILITY, type PieceCode } from '../ui/game-data';
+import { ABILITY, CARD, type PieceCode } from '../ui/game-data';
 import type { LogEntry, PieceInfo } from '../ui/match';
 import { describe, pieceName, sideOf } from './events';
 import { abilityEntries } from './LoadoutEditor';
-import { shotsOf } from './vfxPlan';
+import { type Shot, shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
 
 /**
@@ -144,19 +145,17 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     }),
   );
   // Nước thêm (hoặc bỏ) của Xe sau Force Castle ghi chung với nước nhập thành.
-  // Với viewer: nước trong sương của bên kia ghi chung "(nước ẩn)", nước giả của bên kia không ghi ô.
-  const shownNotation = (p: Played, i: number) => {
-    if (hidden[i]) return t('cards.hiddenMove');
-    const action = moves[i];
-    if (viewer !== null && isGhostAction(action) && before(i).turn !== viewer) return '[ghost]';
-    return p.notation;
-  };
+  // Với viewer: nước trong sương của bên kia ghi chung "(nước ẩn)".
+  const shownNotation = (p: Played, i: number) =>
+    hidden[i] ? t('cards.hiddenMove') : actionNotation(moves[i], p, before(i).turn, viewer, t);
   const notation = played.reduce<string[]>((list, p, i) => {
     const text = shownNotation(p, i);
     return afterCastle(i) && list.length ? [...list.slice(0, -1), `${list.at(-1)} ${text}`] : [...list, text];
   }, []);
 
   const revealed = revealedOf(played, start, viewer);
+  // Chiếu Vua đang ẩn với viewer: không báo (dòng trạng thái, khung chiếu).
+  const shown = shownStatus(status, state, viewer);
   const names = (side: Color) =>
     abilityEntries(side === 'w' ? white : black).map(({ code, name }) =>
       revealed[side].has(code) ? t('weirdLocal.revealedName', name) : name,
@@ -186,7 +185,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   const vfx: VfxShots | null = useMemo(() => {
     if (!lastPlayed) return null;
     if (!last) return { id: moves.length, shots: [] };
-    return { id: moves.length, shots: shotsOf(before(played.length - 1), lastPlayed.state, last, lastPlayed.events) };
+    return { id: moves.length, shots: shownShots(before(played.length - 1), lastPlayed.state, last, lastPlayed.events, viewer) };
   }, [played, last]);
 
   const prevLenRef = useRef(moves.length);
@@ -200,7 +199,9 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     }
     // Đánh bài, đổi bài, nước giả: không phải nước đi nên không kêu tiếng đi quân (chưa có âm thanh riêng cho bài).
     if (!lastAction || !isMoveAction(lastAction)) return;
-    if (status.check) {
+    // Người đang ngồi trước máy lúc này: bên vừa đi (hai người một máy, màn chuyền máy chưa hiện) hoặc bên xem cố định.
+    const listener = seenBy === 'turn' ? before(played.length - 1).turn : seenBy;
+    if (status.check && !(listener !== null && weirdCheckHidden(state, listener))) {
       playSfx('check');
       return;
     }
@@ -215,7 +216,33 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     playSfx('move');
   }, [moves.length]);
 
-  return { state, played, status, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
+  return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
+}
+
+/**
+ * Ký hiệu một hành động trong danh sách nước theo góc nhìn viewer (null = hiện thật); mover: bên làm hành động.
+ * Lá bài, đổi bài, nước giả ghi tên lá theo ngôn ngữ; nước giả của bên kia không ghi ô;
+ * dấu chiếu bỏ khi Vua bị chiếu đang ẩn với viewer.
+ */
+export function actionNotation(action: WeirdAction, played: Played, mover: Color, viewer: Color | null, t: Translate): string {
+  if (isCardAction(action)) return `[${t(CARD[action.card].name)}${action.targets?.length ? ` ${action.targets.join(' ')}` : ''}]`;
+  if (isSwapAction(action)) return `[${t('cards.swapTitle')}]`;
+  if (isGhostAction(action)) {
+    const name = t(CARD.ghost.name);
+    return action.ghost && (viewer === null || viewer === mover) ? `[${name} ${action.ghost.from}-${action.ghost.to}]` : `[${name}]`;
+  }
+  return viewer !== null && weirdCheckHidden(played.state, viewer) ? played.notation.replace('+', '') : played.notation;
+}
+
+/** Trạng thái hiện cho viewer: đang chiếu Vua ẩn với viewer thì như không chiếu. */
+export function shownStatus(status: WeirdStatus, state: WeirdState, viewer: Color | null): WeirdStatus {
+  return !status.over && status.check && viewer !== null && weirdCheckHidden(state, viewer) ? { ...status, check: false } : status;
+}
+
+/** Hiệu ứng một lần của nước cuối, bỏ sự kiện về quân / ô viewer không thấy (như nhật ký, eventHidden). */
+export function shownShots(before: WeirdState, after: WeirdState, move: MoveInput, events: readonly WeirdEvent[], viewer: Color | null): Shot[] {
+  const unseen = unseenOf(before, after, viewer);
+  return shotsOf(before, after, move, events.filter((e) => !eventHidden(before, after, e, viewer, unseen)));
 }
 
 /** Nước bỏ lượt: nước thêm của Xe gửi ô Xe; bị thời tiết khống chế gửi ô Vua. */
@@ -231,8 +258,12 @@ export function passMove(state: WeirdState): MoveInput | null {
 export const seenBoard = (state: WeirdState, viewer: Color, reveal = false) =>
   (state.cards && !reveal ? weirdView(state, viewer) : state).board;
 
-/** Bảng thông tin quân đang xem: chỉ ability đã lộ và trạng thái công khai. */
-export function pieceInfo(piece: WeirdPiece, square: string, t: Translate): PieceInfo {
+/**
+ * Bảng thông tin quân đang xem: chỉ ability đã lộ và trạng thái công khai.
+ * Quân Trợ Quân đang chờ: số lượt chờ hiện cho chủ (viewer) và cho cả hai bên khi đã bị Lộ Diện (spec 3.5).
+ */
+export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewer: Color | null = null): PieceInfo {
+  const waiting = piece.masked && piece.wait > 0 && (piece.known || viewer === null || piece.color === viewer);
   return {
     code: `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode,
     square,
@@ -240,7 +271,7 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate): Piec
     status: [
       ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
       ...piece.spent.filter((a) => piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
-      ...(piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
+      ...(waiting ? [t('cards.tag.waiting', piece.wait)] : piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
     ],
@@ -256,18 +287,22 @@ export function statusText(status: WeirdStatus, t: Translate): string {
   return chessStatus(status as Status, t);
 }
 
-/** Cảnh báo nước ăn bị cấm vì hiệu ứng của quân bị ăn sẽ làm lộ Vua. */
-export function ForbiddenDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+/**
+ * Cảnh báo hành động bị cấm (null = đóng): 'effect' = nước ăn bị cấm vì hiệu ứng của quân bị ăn sẽ làm lộ Vua;
+ * 'controlled' = bị cấm vì quân ẩn (spec 3.4 mục 1, 5; phán quyết U), không lộ quân nào.
+ */
+export function ForbiddenDialog({ reason, onClose }: { reason: 'controlled' | 'effect' | null; onClose: () => void }) {
   const { t } = useLocale();
+  const controlled = reason === 'controlled';
   return (
     <PixelDialog
-      open={open}
+      open={reason !== null}
       tone="danger"
-      title={t('weirdLocal.cannotCapture')}
+      title={t(controlled ? 'weirdLocal.cannotMove' : 'weirdLocal.cannotCapture')}
       onClose={onClose}
       actions={<button className="wc-btn primary" data-autofocus onClick={onClose}>{t('weirdLocal.understood')}</button>}
     >
-      <p>{t('weirdLocal.forbiddenWarning')}</p>
+      <p>{t(controlled ? 'weirdLocal.controlledWarning' : 'weirdLocal.forbiddenWarning')}</p>
     </PixelDialog>
   );
 }

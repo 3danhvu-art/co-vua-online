@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import {
   type BotLevel, type Color, type Deck, DECK_PRESETS, isCardAction, isSwapAction, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, newWeirdGame,
-  type Played, playAction, PRESETS, presetFor, viewMoves, type WeirdAction, weirdCanPass, type WeirdState,
+  type Played, playAction, PRESETS, presetFor, viewMoves, type WeirdAction, weirdCanPass, weirdForbiddenReason, type WeirdState,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -181,7 +181,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   const { human, level } = saved;
   const [orientation, setOrientation] = useState<'white' | 'black'>(human === 'w' ? 'white' : 'black');
   const [inspect, setInspect] = useState<string | null>(null);
-  const [forbidden, setForbidden] = useState(false);
+  const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
   const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved, human);
   const startingState = useMemo(
     () => newWeirdGame(loadoutsOf(saved), { seed: saved.seed, decks: saved.decks }),
@@ -210,7 +210,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   function play(action: WeirdAction) {
     if (!myTurn) return;
     const result = playAction(state, action);
-    if (result === 'forbidden') setForbidden(true);
+    if (result === 'forbidden') setForbidden(weirdForbiddenReason(state, action));
     else if (result) onMoves((moves) => [...moves, action]);
   }
   const cardPlay = useCardPlay(state, play);
@@ -250,7 +250,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             onGhost={play}
           />
         }
-        piece={piece && inspect ? pieceInfo(piece, inspect, t) : null}
+        piece={piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : human) : null}
         pieceSrc={pieceSrc}
         log={log}
         blocked={shielded}
@@ -290,7 +290,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
           </div>
         )}
       </WeirdTable>
-      <ForbiddenDialog open={forbidden} onClose={() => setForbidden(false)} />
+      <ForbiddenDialog reason={forbidden} onClose={() => setForbidden(null)} />
     </>
   );
 }

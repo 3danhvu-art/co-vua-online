@@ -53,6 +53,7 @@ Thêm lớp thẻ bài vào chế độ Weird: lá bài **chỉnh hiệu ứng**
 - Lá "không tính nước" đánh được trước nước đi, không đánh được sau nước đi. **(Claude)**
 - **Đang bị chiếu:** lá "tính nước" chỉ đánh được nếu làm Vua hết bị chiếu; lá "không tính nước" vẫn đánh được, sau đó vẫn phải giải chiếu bằng nước đi. **(Claude)**
 - **Lá không được tạo ra thế chiếu**: sau khi đánh, Vua đối thủ không được bị chiếu theo luật thật (ví dụ Phá Ô hay Dời Ô mở đường cho Xe). Lá như vậy không đánh được. **(Claude, giữ từ thiết kế gốc)**
+- **Phán quyết U:** nếu Vua đối thủ đang ẩn với người đánh (trong sương), mục tiêu tạo chiếu Vua đó vẫn hiện như mục tiêu thường (không lọc, để không dò được vị trí Vua); đánh thì bị cấm như mục 3.4.1: không mất lượt, không mất lá, hiện *"Không thể đi: ô này đang bị khống chế."* **(Claude, khi làm)**
 - Lá "tính nước" là một nước bình thường: tính cho luật 50 nước (không phải nước ăn), cho thời hạn buff, lượt chờ, nhịp thời tiết, và cho mốc nước 100/120…
 - Nước thêm của Xe sau Force Castle: không đánh bài được giữa hai nửa nước. **(Claude)**
 - Lá chỉ nhắm được quân và ô mà người đánh **nhìn thấy** trong góc nhìn của mình (không nhắm quân trong Sương Mù, không nhắm vị trí thật của quân Lượt Ma). **(Claude)**
@@ -126,6 +127,7 @@ Thêm lớp thẻ bài vào chế độ Weird: lá bài **chỉnh hiệu ứng**
 ### 3.5 Lá nhắm trúng thứ không như vẻ ngoài **(Claude)**
 - **Choáng** trúng bóng giả Lượt Ma: không có tác dụng, lá vẫn tính là đã đánh, bóng giả tan (như ăn hụt). Trúng quân Trợ Quân đang giả dạng: choáng quân đó thật (nó là quân thật).
 - **Lộ Diện** trúng bóng giả: bóng giả tan, không lộ vị trí thật. Trúng quân Trợ Quân đang giả dạng: lộ loại thật và số lượt chờ còn lại cho cả hai bên.
+- **Phán quyết V:** **Dời Ô** vào ô đích trông trống nhưng thật ra có Vua (Vua ẩn trong sương): không có tác dụng (ô không dời), lá vẫn tính là đã đánh. **(Claude, khi làm)**
 - Đối thủ chỉ biết một quân là giả khi đụng vào nó (ăn, Choáng, Lộ Diện, va chạm). Đó là cái giá của việc bị lừa, không coi là lộ thông tin sai luật.
 
 ### 3.6 Chồng hiệu ứng ẩn **(Claude)**
@@ -141,12 +143,11 @@ Thêm lớp thẻ bài vào chế độ Weird: lá bài **chỉnh hiệu ứng**
 - **Bóng giả trong góc nhìn đối thủ** trông và cư xử như quân thật: chắn đường và khống chế ô như quân thật, nên Vua đối thủ không được mời đi vào ô bóng giả "khống chế". Đó chính là cú lừa. **(Claude)**
 - Bóng giả không bao giờ tạo chiếu trong góc nhìn đối thủ: nước giả không được dừng ở ô mà từ đó bóng giả sẽ chiếu Vua đối thủ. **(Claude)**
 - **Kết thúc ván (chiếu hết, hết nước), bỏ lượt bắt buộc, lặp thế cờ đều xét theo luật thật**, như hiện tại. Nếu góc nhìn của một bên hết nước mà luật thật vẫn còn nước, hiệu ứng ẩn đang làm lệch (Lượt Ma, Sương Mù) **kết thúc ngay**, bàn hiện thật, người đó đi tiếp. **(Claude)**
-- **Hai người một máy:** bàn hiện góc nhìn của bên đang đến lượt (như cách hiện ability). Lúc đổi lượt có màn che ngắn "Chuyền máy cho Đen" **chỉ khi** một trong ba lá ẩn đang chạy. **(Claude: không có màn che thì người kia nhìn thấy hết)**
+- **Hai người một máy:** bàn hiện góc nhìn của bên đang đến lượt (như cách hiện ability). Ván có bài: màn che ngắn "Chuyền máy cho Đen" hiện **mỗi lần đổi lượt**, vì tay bài là bí mật (không chỉ khi có lá ẩn chạy). Ván không bài giữ như cũ. **(Claude: không có màn che thì người kia nhìn thấy hết; mỗi lần đổi lượt là Claude, khi làm)**
 - **Đấu máy:** người luôn thấy góc nhìn của mình; máy chỉ được dữ liệu góc nhìn của máy (như gợi ý hiện tại).
 - Nhật ký: ghi lá đã đánh cho cả hai bên (đánh bài là công khai), nhưng không ghi chi tiết bị ẩn (Trợ Quân ghi "đặt 1 quân ở c3" với đối thủ, ghi đủ loại với chủ; nước giả và nước trong sương không hiện với đối thủ).
 - Xem lại sau ván: hiện mọi thứ thật.
 - **Hiệu ứng ẩn kết thúc sớm** (Sương Mù và Lượt Ma như nhau): xét ở đầu lượt, nếu góc nhìn không còn nước mà luật thật còn thì hiệu ứng tan ngay. **(Claude, khi làm)**
-- **Hai người một máy trong ván có bài:** vì tay bài là bí mật, màn chuyền máy hiện **mỗi lần đổi lượt**, không chỉ khi có lá ẩn chạy (thay cho câu "chỉ khi" ở trên). Ván không bài giữ như cũ. **(Claude, khi làm)**
 
 ## 5. Máy (bot)
 

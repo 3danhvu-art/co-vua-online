@@ -714,6 +714,8 @@ export default {
   "events.0Captures1Revealed": "{0} captures {1} (really a {2})",
   "events.capturedHidden": "{0} is captured by a hidden piece",
   "cards.hiddenMove": "(hidden move)",
+  "weirdLocal.cannotMove": "Cannot move",
+  "weirdLocal.controlledWarning": "Cannot move: this square is controlled.",
   "deck.title": "Choose a deck for {0}",
   "deck.presets": "Preset decks",
   "deck.preset": "Preset: {0}",

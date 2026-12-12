@@ -19,6 +19,7 @@ import { describe as describeEvent, sideOf } from './events';
 import { eventHidden, revealedOf } from './gameView';
 import { fogOf } from './WeirdBoard';
 import WeirdLocal from './WeirdLocal';
+import { vietnamese } from '../i18n/locale';
 
 const KEY = 'co-vua:weird-chung-may';
 const TRICK = { w: DECK_PRESETS[1].deck, b: DECK_PRESETS[0].deck };
@@ -196,14 +197,26 @@ describe('hai người một máy: màn chuyền máy và ẩn thông tin', () =
     expect(revealedOf(played, state, null).w.has('shield')).toBe(true);
   });
 
-  it('nước giả của Lượt Ma: đối thủ chỉ thấy [ghost], chủ thấy ô', () => {
+  it('nước giả của Lượt Ma: đối thủ chỉ thấy [Lượt Ma], chủ thấy ô', () => {
     const ghostSeed = seedWith(['ghost'], TRICK);
     const { actions: ghost } = run(ghostSeed, [{ play: 'ghost' }, { ghost: { from: 'e2', to: 'e4' } }]);
     store(ghostSeed, ghost);
     render(<WeirdLocal />);
     expect(status()).toBe('Lượt Đen');
     expect(movesText()).not.toContain('e2-e4');
-    expect(movesText()).toContain('[ghost]');
+    expect(movesText()).toContain('[Lượt Ma]');
+  });
+
+  it('trong Lượt Ma của bên đang đi: không có nút Gợi ý (gợi ý tìm nước thật)', () => {
+    const ghostSeed = seedWith(['ghost'], TRICK);
+    store(ghostSeed, []);
+    render(<WeirdLocal />);
+    expect(screen.getByRole('button', { name: vietnamese('puzzleGame.hint') })).toBeTruthy();
+    cleanup();
+    store(ghostSeed, run(ghostSeed, [{ play: 'ghost' }]).actions);
+    render(<WeirdLocal />);
+    expect(status()).toBe('Lượt Trắng');
+    expect(screen.queryByRole('button', { name: vietnamese('puzzleGame.hint') })).toBeNull();
   });
 
   it('ván không bài: không có màn chuyền máy', () => {

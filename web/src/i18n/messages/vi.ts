@@ -712,6 +712,8 @@ const messages = {
   "events.0Captures1Revealed": "{0} ăn {1} (thật ra là {2})",
   "events.capturedHidden": "{0} bị ăn bởi quân ẩn",
   "cards.hiddenMove": "(nước ẩn)",
+  "weirdLocal.cannotMove": "Không thể đi",
+  "weirdLocal.controlledWarning": "Không thể đi: ô này đang bị khống chế.",
   "deck.title": "Chọn bộ bài cho {0}",
   "deck.presets": "Bộ mẫu",
   "deck.preset": "Bộ mẫu: {0}",

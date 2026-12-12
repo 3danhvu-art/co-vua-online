@@ -1,16 +1,19 @@
 import { nameOf, other, parseSquare, reveal } from '../../board';
 import type { WeirdEvent } from '../../moves';
+import { envOf } from '../../weather/env';
 import { decoyAt, dropDecoy } from '../hidden';
 import type { CardEffect } from '../play';
 
 /**
- * Lộ Diện: không tính nước; 2 quân địch khác nhau (thấy được): lộ mọi ability cho cả hai bên, không tiêu. Thứ tự ô tăng dần.
+ * Lộ Diện: không tính nước; 2 quân địch khác nhau (thấy được, không trên Tường Băng): lộ mọi ability cho cả hai bên, không tiêu. Thứ tự ô tăng dần.
  * Quân Trợ Quân giả dạng: lộ thêm loại thật và số chờ (known). Bóng giả Lượt Ma: bóng tan, không lộ gì (spec 3.5).
  */
 export const expose: CardEffect = {
   costsMove: false,
   targets(state, color) {
-    const squares = state.board.flatMap((p, i) => (p && p.color === other(color) ? [i] : []));
+    // Không nhắm quân đang bị đóng băng (spec 2.4).
+    const walls = envOf(state).walls;
+    const squares = state.board.flatMap((p, i) => (p && p.color === other(color) && !walls.has(i) ? [i] : []));
     return squares.flatMap((a, i) => squares.slice(i + 1).map((b) => [nameOf(a), nameOf(b)]));
   },
   apply(state, input) {

@@ -179,6 +179,20 @@ describe('applyBotActions', () => {
     expect(ghost.state.cards!.ghost).toMatchObject({ color: 'w', turns: 2 });
     expect(at(ghost.state, 'e2')?.type).toBe('p');
   });
+
+  it('lá tính nước đã lập hỏng trên ván thật và không còn nước thật: đánh lá tính nước khác đánh được thay vì ném lỗi', () => {
+    // Trắng hết nước (Vua a1 bị Hậu b3 vây, không bị chiếu) nhưng còn Choáng trên tay: ván chưa hết.
+    const base = carded({ hand: ['stun', 'cool', 'cool'] });
+    const state = { ...setup('7k/7p/8/8/8/1q6/8/K7 w - - 0 1'), weather: base.weather, cards: base.cards };
+    expect(weirdStatus(state).over).toBe(false);
+    const planned = { card: 'stun', hand: 0, targets: ['e5'] } as const;
+    const played = applyBotActions(state, [planned], []);
+    expect(played.actions).toHaveLength(1);
+    expect(played.actions[0]).toMatchObject({ card: 'stun', hand: 0 });
+    expect(played.actions[0]).not.toEqual(planned);
+    expect(played.state.turn).toBe('b');
+    expect(played.state.cards!.w.played).toBe(1);
+  });
 });
 
 function fakeWorker() {

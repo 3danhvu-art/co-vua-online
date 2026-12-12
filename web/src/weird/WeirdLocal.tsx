@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
-  type WeirdAction, weirdCanPass, weirdStatus,
+  type WeirdAction, weirdCanPass, weirdForbiddenReason, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { outcomeFor } from '../ui/board-fx';
@@ -142,7 +142,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
-  const [forbidden, setForbidden] = useState(false);
+  const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
   const [hintMoves, setHintMoves] = useState<readonly WeirdAction[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);
   const seed = seedOf(saved);
@@ -153,18 +153,19 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
-  const showHint = !status.over && hintMoves === saved.moves;
+  const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
+  // Gợi ý tìm nước thật: không dùng được trong Lượt Ma của bên đang đi (chỉ đi nước giả).
+  const showHint = !status.over && !ghostTurn && hintMoves === saved.moves;
 
   // Ô đang xem theo góc nhìn bên đang đi (ván có bài: không lộ quân ẩn, loại thật của quân Trợ Quân đối thủ).
   const piece = inspect ? seenBoard(boardState, boardState.turn, status.over)[squareIndex(inspect)] : null;
-  const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
   const canPass = !status.over && !ghostTurn && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
   function play(action: WeirdAction) {
     const result = playAction(state, action);
-    if (result === 'forbidden') setForbidden(true);
+    if (result === 'forbidden') setForbidden(weirdForbiddenReason(state, action));
     else if (result) onChange([...saved.moves, action]);
   }
   const cardPlay = useCardPlay(state, play);
@@ -210,7 +211,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
           />
         }
         piece={
-          piece && inspect ? pieceInfo(piece, inspect, t) : null
+          piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : boardState.turn) : null
         }
         pieceSrc={pieceSrc}
         log={log}
@@ -259,14 +260,16 @@ function Playing({ saved, onChange, onReview, onNew }: {
               {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
             </button>
           )}
-          <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
-            {t('puzzleGame.hint')}
-          </button>
+          {!ghostTurn && (
+            <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
+              {t('puzzleGame.hint')}
+            </button>
+          )}
         </div>}
         {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
         {showHint && <WeirdAnalysisPanel key={saved.moves.length} state={state} mode="hint" />}
       </WeirdTable>
-      <ForbiddenDialog open={forbidden} onClose={() => setForbidden(false)} />
+      <ForbiddenDialog reason={forbidden} onClose={() => setForbidden(null)} />
     </>
   );
 }

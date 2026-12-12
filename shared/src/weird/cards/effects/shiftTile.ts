@@ -19,6 +19,8 @@ export const shiftTile: CardEffect = {
   apply(state, input) {
     const from = parseSquare(input.targets![0])!;
     const to = parseSquare(input.targets![1])!;
+    // Phán quyết V: ô đích thật có Vua (Vua ẩn trong sương nên người đánh thấy trống): không có tác dụng, lá vẫn tính.
+    if (state.board[to]?.type === 'k') return { state, events: [] };
     const index = tileIndexAt(state, from, ['collapse', 'rock']);
     const tiles = state.weather!.tiles.map((t, i) => (i === index ? { ...t, squares: t.squares.map((s) => (s === from ? to : s)) } : t));
     return { state: withTiles(state, tiles), events: [] };
