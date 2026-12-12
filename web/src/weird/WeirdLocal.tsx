@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  CARD_CODES, type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
+  type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
   type WeirdAction, weirdCanPass, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
@@ -17,7 +17,7 @@ import WeatherBox from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 import WeirdAnalysisPanel from './WeirdAnalysisPanel';
 import CardPanel, { useCardPlay } from './CardPanel';
-import DeckEditor, { loadDeck } from './DeckEditor';
+import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
 
 /**
@@ -69,29 +69,14 @@ export default function WeirdLocal() {
 
 type Phase = 'w' | 'w-deck' | 'pass-b' | 'b' | 'b-deck' | 'pass-w';
 
-/** Danh sách lá của một bộ kèm số bản (công khai cho đối thủ lúc chuẩn bị, spec 2.1). */
-function DeckList({ deck }: { deck: Deck }) {
-  const { t } = useLocale();
-  return (
-    <section aria-label={t('deck.opponent')}>
-      <h4>{t('deck.opponent')}</h4>
-      <ul>
-        {CARD_CODES.filter((code) => deck.includes(code)).map((code) => (
-          <li key={code}>{t(CARD[code].name)} ×{deck.filter((c) => c === code).length}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** Lắp lần lượt hai bên (ability rồi bộ bài); màn chuyền máy không hiện bàn cờ, ability hay bài. */
 function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: Record<Color, Deck>) => void }) {
   const { t } = useLocale();
   const [phase, setPhase] = useState<Phase>('w');
   const [white, setWhite] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
   const [black, setBlack] = useState<Loadout>(() => presetFor('b', PRESETS[0]));
-  const [whiteDeck, setWhiteDeck] = useState<Deck>(loadDeck);
-  const [blackDeck, setBlackDeck] = useState<Deck>(loadDeck);
+  const [whiteDeck, setWhiteDeck] = useState<Deck>(() => loadDeck('w'));
+  const [blackDeck, setBlackDeck] = useState<Deck>(() => loadDeck('b'));
 
   if (phase === 'pass-b' || phase === 'pass-w') {
     const toBlack = phase === 'pass-b';
@@ -105,6 +90,8 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
         >
           {t(toBlack ? 'weirdLocal.blackReady' : 'weirdLocal.startGame')}
         </button>
+        {/* Trắng thấy danh sách 20 lá của Đen trước khi vào ván (spec 2.1). */}
+        {!toBlack && <DeckList deck={blackDeck} />}
       </div>
     );
   }
@@ -120,6 +107,7 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
           onChange={isWhite ? setWhiteDeck : setBlackDeck}
           onDone={() => setPhase(isWhite ? 'pass-b' : 'pass-w')}
           doneLabel={t('weirdLocal.doneHide')}
+          side={isWhite ? 'w' : 'b'}
         />
         {!isWhite && <DeckList deck={whiteDeck} />}
       </div>

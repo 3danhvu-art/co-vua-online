@@ -53,11 +53,36 @@ export function useStoredGame<T>(key: string, load: () => T | null) {
   return [saved, setSaved] as const;
 }
 
-/** Ability đã lộ của mỗi bên, lấy từ sự kiện (quân đã bị ăn không còn trên bàn nhưng ability vẫn đã lộ). */
-function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> {
+/**
+ * Sự kiện về quân của bên kia mà viewer không thấy (spec thẻ bài 3.3, 4): quân đó (trước hoặc sau hành động)
+ * hay ô của sự kiện nằm trong `unseen` (ô ẩn với viewer trước và sau hành động). Bóng giả tan luôn công khai.
+ */
+export function eventHidden(
+  before: WeirdState, after: WeirdState, event: WeirdEvent, viewer: Color | null, unseen: ReadonlySet<number> = unseenOf(before, after, viewer),
+): boolean {
+  if (viewer === null || !('piece' in event) || event.type === 'ghostHit' || sideOf(event.piece) === viewer) return false;
+  const at = [before.board.findIndex((p) => p?.id === event.piece), after.board.findIndex((p) => p?.id === event.piece)];
+  if ('square' in event) at.push(squareIndex(event.square));
+  return at.some((i) => unseen.has(i));
+}
+
+/** Ô viewer không thấy trước hoặc sau một hành động (rỗng nếu hiện thật hoặc ván không bài). */
+function unseenOf(before: WeirdState, after: WeirdState, viewer: Color | null): ReadonlySet<number> {
+  if (viewer === null || !before.cards) return new Set();
+  return new Set([...hiddenFrom(before, viewer), ...hiddenFrom(after, viewer)]);
+}
+
+/**
+ * Ability đã lộ của mỗi bên, lấy từ sự kiện (quân đã bị ăn không còn trên bàn nhưng ability vẫn đã lộ).
+ * Với viewer: ability dùng trong lúc quân bị ẩn (trong sương) chưa tính là lộ.
+ */
+export function revealedOf(played: readonly Played[], start: WeirdState, viewer: Color | null = null): Record<Color, Set<AbilityCode>> {
   const out: Record<Color, Set<AbilityCode>> = { w: new Set(), b: new Set() };
-  for (const { events } of played) {
+  for (const [i, { state, events }] of played.entries()) {
+    const before = i === 0 ? start : played[i - 1].state;
+    const unseen = unseenOf(before, state, viewer);
     for (const e of events) {
+      if (eventHidden(before, state, e, viewer, unseen)) continue;
       if (e.type === 'ability') out[sideOf(e.piece)].add(e.ability);
       if (e.type === 'ignore') e.abilities.forEach((a) => out[sideOf(e.target)].add(a));
       if (e.type === 'expose') e.abilities.forEach((a) => out[sideOf(e.piece)].add(a));
@@ -93,6 +118,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   const viewer = status.over ? null : seenBy === 'turn' ? state.turn : seenBy;
   const before = (i: number) => (i === 0 ? start : played[i - 1].state);
   const hidden = played.map((p, i) => hiddenMove(before(i), p.state, moves[i], viewer));
+  const unseen = played.map((p, i) => unseenOf(before(i), p.state, viewer));
 
   // Số nước theo fullmove của thế cờ trước nước đó (nước thêm của Xe không làm lệch).
   const turnOf = (i: number) => (i === 0 ? 1 : played[i - 1].state.fullmove);
@@ -102,7 +128,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
       const entry = (line: { side: Color; text: string; kind?: LogEntry['kind'] }) => [
         { turn: turnOf(i), side: line.side, text: line.text, kind: line.kind ?? 'move' },
       ];
-      if (hidden[i] && !PUBLIC_EVENTS.has(event.type)) {
+      if ((hidden[i] && !PUBLIC_EVENTS.has(event.type)) || eventHidden(before(i), p.state, event, viewer, unseen[i])) {
         // Nước trong sương: chỉ biết quân mình bị ăn, không biết quân nào ăn.
         return event.type === 'capture' && sideOf(event.target) === viewer
           ? entry({ side: before(i).turn, text: t('events.capturedHidden', pieceName(event.target, t)), kind: 'capture' })
@@ -130,7 +156,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     return afterCastle(i) && list.length ? [...list.slice(0, -1), `${list.at(-1)} ${text}`] : [...list, text];
   }, []);
 
-  const revealed = revealedOf(played);
+  const revealed = revealedOf(played, start, viewer);
   const names = (side: Color) =>
     abilityEntries(side === 'w' ? white : black).map(({ code, name }) =>
       revealed[side].has(code) ? t('weirdLocal.revealedName', name) : name,

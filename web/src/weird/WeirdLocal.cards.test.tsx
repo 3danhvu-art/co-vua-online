@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type CardCode, DECK_PRESETS, newWeirdGame, playAction, PRESETS, presetFor, type WeirdAction, type WeirdState } from 'shared';
+import { type CardCode, DECK_PRESETS, newWeirdGame, playAction, replayWeird, PRESETS, presetFor, type WeirdAction, type WeirdState } from 'shared';
 
 // over: giả ván đã hết (xem lại sau ván); luật bên trong shared vẫn là luật thật nên dựng lại ván bình thường.
 const mocks = vi.hoisted(() => ({ over: false, sfx: [] as string[] }));
@@ -16,6 +16,7 @@ vi.mock('shared', async (orig) => {
 vi.mock('../audio/soundManager', () => ({ playSfx: (name: string) => void mocks.sfx.push(name) }));
 import { LOADOUTS, seedWith } from './cards.test-utils';
 import { describe as describeEvent, sideOf } from './events';
+import { eventHidden, revealedOf } from './gameView';
 import { fogOf } from './WeirdBoard';
 import WeirdLocal from './WeirdLocal';
 
@@ -165,6 +166,34 @@ describe('hai người một máy: màn chuyền máy và ẩn thông tin', () =
     render(<WeirdLocal />);
     expect(movesText()).toContain('d2-d4');
     expect(movesText()).not.toContain('(nước ẩn)');
+  });
+
+  it('quân Trợ Quân hiện hình trong sương: Đen không đọc được trong nhật ký; hết ván thì có', () => {
+    const { actions: more } = run(seed, [...actions, { from: 'd7', to: 'd6' }, { from: 'd2', to: 'd4' }]);
+    // Mã ở e3 hết chờ đúng cuối lượt Trắng d2-d4, lúc sương còn.
+    const { played, state } = replayWeird(LOADOUTS, more, seed, TRICK);
+    expect(played.at(-1)!.events).toContainEqual({ type: 'reveal', piece: expect.any(String), square: 'e3', as: 'n' });
+    expect(state.cards!.fog).not.toBeNull();
+    store(seed, more);
+    render(<WeirdLocal />);
+    expect(status()).toBe('Lượt Đen');
+    expect(logText()).not.toContain('hiện hình');
+    expect(logText()).not.toContain('Mã ở e3');
+    cleanup();
+    mocks.over = true;
+    render(<WeirdLocal />);
+    expect(logText()).toContain('Trợ Quân trắng hiện hình: Mã ở e3');
+  });
+
+  it('ability dùng khi quân đang trong sương: chưa tính là lộ với đối thủ', () => {
+    const { state } = run(seed, actions);
+    const event = { type: 'ability', ability: 'shield', piece: 'd2', square: 'd2' } as const; // Tốt d2 trong sương Trắng
+    const played = [{ state, events: [event], notation: '' }];
+    expect(eventHidden(state, state, event, 'b')).toBe(true);
+    expect(eventHidden(state, state, event, 'w')).toBe(false);
+    expect(revealedOf(played, state, 'b').w.has('shield')).toBe(false);
+    expect(revealedOf(played, state, 'w').w.has('shield')).toBe(true);
+    expect(revealedOf(played, state, null).w.has('shield')).toBe(true);
   });
 
   it('nước giả của Lượt Ma: đối thủ chỉ thấy [ghost], chủ thấy ô', () => {

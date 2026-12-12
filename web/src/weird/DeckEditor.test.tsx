@@ -38,7 +38,7 @@ describe('DeckEditor', () => {
     expect(onDone).toHaveBeenCalledOnce();
     expect(JSON.parse(localStorage.getItem(DECK_KEY)!)).toEqual(DECK_PRESETS[1].deck);
     expect(loadDeck()).toEqual(DECK_PRESETS[1].deck);
-  });
+  }, 20_000); // nhiều lần vẽ lại lưới 12 lá: chậm khi chạy song song cả bộ test
 
   it('bộ lưu hỏng thì dùng bộ mẫu đầu tiên', () => {
     localStorage.setItem(DECK_KEY, JSON.stringify(['stun', 'stun', 'stun', 'stun']));

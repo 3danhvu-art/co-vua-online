@@ -86,6 +86,11 @@ describe('WeirdLocal', () => {
     ready('Bộ mẫu: Cân bằng');
     ready('Xong, che lại');
     expect(screen.getByText('Chuyền máy cho Trắng')).toBeTruthy();
+    // Trắng thấy danh sách 20 lá của Đen trước khi vào ván (spec 2.1).
+    expect(screen.getByRole('region', { name: 'Bộ bài đối thủ' }).textContent).toContain('Lượt Ma ×1');
+    // Mỗi bên lưu bộ riêng: Đen bấm Xong không ghi đè bộ của Trắng.
+    expect(JSON.parse(localStorage.getItem('weird.deck.v1.w')!)).toEqual(DECK_PRESETS[1].deck);
+    expect(JSON.parse(localStorage.getItem('weird.deck.v1.b')!)).toEqual(DECK_PRESETS[0].deck);
     ready('Bắt đầu ván');
     expect(text()).toBe('Lượt Trắng');
     expect(saved().decks).toEqual({ w: DECK_PRESETS[1].deck, b: DECK_PRESETS[0].deck });

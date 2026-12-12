@@ -1,5 +1,5 @@
 /** Màn chọn bộ bài 20 lá (spec thẻ bài mục 2.1, 6): lưới 12 lá, +/− mỗi lá, bộ mẫu; bộ đã chọn nhớ trên máy. */
-import { CARD_CODES, type CardCode, DECK_PRESETS, DECK_SIZE, type Deck, deckErrors, MAX_COPIES } from 'shared';
+import { CARD_CODES, type CardCode, type Color, DECK_PRESETS, DECK_SIZE, type Deck, deckErrors, MAX_COPIES } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { CARD } from '../ui/game-data';
@@ -7,10 +7,13 @@ import { CARD } from '../ui/game-data';
 export const DECK_KEY = 'weird.deck.v1';
 const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'deck.preset.balanced', trick: 'deck.preset.trick' };
 
+/** Khoá lưu: hai người một máy lưu riêng từng bên (weird.deck.v1.w / .b), đấu máy dùng khoá chung. */
+const keyOf = (side?: Color) => (side ? `${DECK_KEY}.${side}` : DECK_KEY);
+
 /** Bộ đã lưu nếu hợp lệ, không thì bộ mẫu đầu tiên. */
-export function loadDeck(): Deck {
+export function loadDeck(side?: Color): Deck {
   try {
-    const data = JSON.parse(localStorage.getItem(DECK_KEY) ?? 'null') as unknown;
+    const data = JSON.parse(localStorage.getItem(keyOf(side)) ?? 'null') as unknown;
     if (Array.isArray(data) && deckErrors(data as Deck).length === 0) return data as Deck;
   } catch {
     // Bản lưu hỏng: dùng bộ mẫu.
@@ -18,12 +21,27 @@ export function loadDeck(): Deck {
   return DECK_PRESETS[0].deck;
 }
 
-function saveDeck(deck: Deck) {
+function saveDeck(deck: Deck, side?: Color) {
   try {
-    localStorage.setItem(DECK_KEY, JSON.stringify(deck));
+    localStorage.setItem(keyOf(side), JSON.stringify(deck));
   } catch {
     // Trình duyệt chặn lưu: vẫn chơi được.
   }
+}
+
+/** Danh sách lá của một bộ kèm số bản (công khai cho đối thủ lúc chuẩn bị, spec 2.1). */
+export function DeckList({ deck }: { deck: Deck }) {
+  const { t } = useLocale();
+  return (
+    <section aria-label={t('deck.opponent')}>
+      <h4>{t('deck.opponent')}</h4>
+      <ul>
+        {CARD_CODES.filter((code) => deck.includes(code)).map((code) => (
+          <li key={code}>{t(CARD[code].name)} ×{deck.filter((c) => c === code).length}</li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 type Props = {
@@ -32,9 +50,11 @@ type Props = {
   onDone(): void;
   /** Chữ nút xong (mặc định "Xong"). */
   doneLabel?: string;
+  /** Bên chọn (hai người một máy): lưu bộ riêng cho bên đó. */
+  side?: Color;
 };
 
-export default function DeckEditor({ deck, onChange, onDone, doneLabel }: Props) {
+export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: Props) {
   const { t } = useLocale();
   const count = (code: CardCode) => deck.filter((c) => c === code).length;
   const full = deck.length >= DECK_SIZE;
@@ -81,7 +101,7 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel }: Props)
         className="wc-btn primary big"
         disabled={invalid}
         onClick={() => {
-          saveDeck(deck);
+          saveDeck(deck, side);
           onDone();
         }}
       >

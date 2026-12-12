@@ -279,10 +279,14 @@ describe('WeirdBot chọn bộ bài', () => {
     press('Tiếp: chọn bộ bài');
     press('Bộ mẫu: Mưu mẹo');
     expect(screen.getByText('Đã chọn 20/20')).toBeTruthy();
+    // Người thấy danh sách 20 lá của máy trước khi vào ván (spec 2.1).
+    const botList = screen.getByRole('region', { name: 'Bộ bài đối thủ' }).textContent;
     press('Bắt đầu');
     expect(saved().human).toBe('w');
     expect(saved().decks.w).toEqual(DECK_PRESETS[1].deck);
     expect(DECK_PRESETS.map((p) => p.deck)).toContainEqual(saved().decks.b);
+    const botPreset = DECK_PRESETS.find((p) => JSON.stringify(p.deck) === JSON.stringify(saved().decks.b))!;
+    expect(botList).toContain(botPreset.id === 'trick' ? 'Sương Mù ×2' : 'Lượt Ma ×1');
     // Tay người hiện mặt (3 lá), bài máy chỉ hiện số lá úp, không có tên lá nào trong phần đối thủ cầm.
     expect(screen.getByLabelText('Bài trên tay').querySelectorAll('.wc-card')).toHaveLength(3);
     const opponent = document.querySelector('.wc-opp-cards summary')!;

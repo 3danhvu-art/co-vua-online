@@ -12,7 +12,7 @@ import { WeirdTable } from '../ui/weird-play';
 import {
   ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
-import DeckEditor, { loadDeck } from './DeckEditor';
+import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import LoadoutEditor from './LoadoutEditor';
 import { type BotWorker, useWeirdBot } from './useWeirdBot';
 import WeatherBox from './WeatherBox';
@@ -72,13 +72,11 @@ export default function WeirdBot({ createWorker, random = Math.random }: Props) 
   if (!saved) {
     return (
       <Setup
-        onStart={(level, color, loadout, deck) => {
+        onStart={(level, color, loadout, deck, seed) => {
           const human = color === 'random' ? (random() < 0.5 ? 'w' : 'b') : color;
           const bot = presetFor(opponent(human), PRESETS[Math.floor(random() * PRESETS.length)]);
           const mine = human === 'w' ? loadout : mirrorLoadout(loadout);
-          const seed = newSeed();
-          // Máy dùng một bộ mẫu chọn theo hạt giống ván (spec thẻ bài mục 5).
-          const botDeck = DECK_PRESETS[seed % DECK_PRESETS.length].deck;
+          const botDeck = botDeckOf(seed);
           const decks = human === 'w' ? { w: deck, b: botDeck } : { w: botDeck, b: deck };
           playSfx('game-start');
           setSaved({
@@ -123,23 +121,29 @@ function Choice<T extends string>({ label, options, value, onChange }: {
   );
 }
 
+/** Máy dùng một bộ mẫu chọn theo hạt giống ván (spec thẻ bài mục 5). */
+const botDeckOf = (seed: number): Deck => DECK_PRESETS[seed % DECK_PRESETS.length].deck;
+
 /**
  * Màn cài đặt: mức, màu, bộ đồ của người, rồi bộ bài của người. Bộ đồ giữ theo phía Trắng, đổi màu thì lật cho khớp.
  */
-function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random', loadout: Loadout, deck: Deck) => void }) {
+function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random', loadout: Loadout, deck: Deck, seed: number) => void }) {
   const { t } = useLocale();
   const [level, setLevel] = useState<BotLevel>('medium');
   const [color, setColor] = useState<Color | 'random'>('w');
   const [loadout, setLoadout] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
   const [deck, setDeck] = useState<Deck>(loadDeck);
   const [choosingDeck, setChoosingDeck] = useState(false);
+  // Hạt giống chọn trước để người thấy bộ bài của máy lúc chọn bộ (spec 2.1).
+  const [seed] = useState(newSeed);
   const side: Color = color === 'b' ? 'b' : 'w';
   const flip = (value: Loadout) => (side === 'w' ? value : mirrorLoadout(value));
   if (choosingDeck) {
     return (
       <div className="wc wcw wcw-setup">
         <h2 className="wcw-title">{t('weirdBot.title')}</h2>
-        <DeckEditor deck={deck} onChange={setDeck} onDone={() => onStart(level, color, loadout, deck)} doneLabel={t('weirdBot.start')} />
+        <DeckEditor deck={deck} onChange={setDeck} onDone={() => onStart(level, color, loadout, deck, seed)} doneLabel={t('weirdBot.start')} />
+        <DeckList deck={botDeckOf(seed)} />
       </div>
     );
   }
