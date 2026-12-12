@@ -6,11 +6,11 @@ Branch: `design/ai2-vfx`. Scope of this demo: the playback stage plus 5 effects,
 
 | Name | Kind | Squares passed | Idea |
 |---|---|---|---|
-| `weather.rock` | one-shot, 1.08 s | each rock's square | rock falls from over three squares away on a diagonal, growing as it nears; its shadow grows under the target; impact, debris, scorch under the piece |
+| `weather.rock` | one-shot, 1.17 s | each rock's square | (pixelfx) a boulder at least one square wide, rock faces lit from the top left with glowing lava cracks, falls on a slant from over four squares up in a comet of flame; its shadow grows under the target; white flash, it shatters into burning chunks, sparks and smoke; a scorched dent with glowing cracks under the piece |
 | `death.burned` | one-shot, 1.17 s | the square of the piece that burned | burning cracks spread from the body, the piece glows, turns to ash, collapses into a heap that blows away. Pass `sprite` and remove the piece when it starts. |
 | `ability.bash` | one-shot, 0.75 s | `[square the pushed piece left, square it was pushed to]` | hard impact bar and clash lines at the contact edge (no explosion), dust, wind streaks trailing the pushed piece. No hands or limbs. |
-| `weather.carpet` | loop | every Fire Carpet square | the whole square is a flowing fire carpet under the piece; small flames flicker at its foot |
-| `weather.wall` | loop | every Ice Wall square | rounded ice block; blue frosted glass (dither) over the piece, ice floor under it |
+| `weather.carpet` | loop, 2 s | every Fire Carpet square | (pixelfx) the square broken into dark basalt slabs with lava flowing in the cracks, low flames and embers, all under the piece; taller flames lick up round the piece's foot over it. Crack pattern varies by square. |
+| `weather.wall` | loop, 2 s | every Ice Wall square | (pixelfx) the piece sealed in a softly rounded block of ice with fracture planes and a bright top face; frost crusts, ice caps and rime ticks on the piece itself; ice chunks at the foot; a glint slides across. Call once per square with that square's piece as `sprite` (or none for an empty square). |
 
 Preview: open `docs/design/vfx/index.html` directly (single self-contained file, works from `file://`). Animated GIFs of every effect are in `docs/design/vfx/gif/`. Edit `page.html` / `preview.ts`, then rebuild with `node docs/design/vfx/build.mjs`.
 
@@ -18,7 +18,7 @@ Preview: open `docs/design/vfx/index.html` directly (single self-contained file,
 
 ```ts
 playEffect(canvas, name, squares, board, { delayMs? }): Promise<void>
-startAmbient(canvas, name, squares, board): () => void   // returns stop()
+startAmbient(canvas, name, squares, board, { sprite? }): () => void   // returns stop()
 ```
 
 - Layers: pass `{ under, over }`. `under` sits between the squares and the pieces, below the skin's board and piece effects (AI 3); `over` sits above everything. Z-order: squares, VFX under, skin effects, pieces, VFX over. A single canvas also works (under is drawn first on it).
@@ -28,9 +28,15 @@ startAmbient(canvas, name, squares, board): () => void   // returns stop()
 - Pass `delayMs: 180` for effects that follow a piece slide.
 - Reduced motion (`data-motion='reduce'` or the OS setting, unless `data-motion='full'`): one still frame for 300 ms, loops show one still frame. `data-move-effects='off'`: nothing is drawn.
 
+## pixelfx effects
+
+Fire Rock, Fire Carpet and Ice Wall are made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, Patch and Hugo Duprez), vendored in `web/src/vfx/pixelfx/` with its licence and a README of what was taken. `web/src/vfx/bridge.ts` bakes each effect once per seed and piece into RGBA frames (12 fps one-shots, 8 fps loops) and the stage draws them as images: pixelfx "back" on the under canvas, "front" on the over canvas. Loops are clipped to their own square.
+
+Departures from style.md section 9, approved by the owner for these three: pixelfx uses true translucency (the ice glass) and additive glow (lava, flash). Glow is kept low; it can be removed entirely by baking with `light: 0` if wanted.
+
 ## Rules followed (style.md section 9)
 
-Checked by `web/src/vfx/vfx.test.ts`: integer coordinates, solid colours from `palette.ts` only (no alpha, no gradients), one-shots at 12 fps and at most 1.2 s, loops at 8 fps and inside their own square, fire carpet over-layer limited to the piece's foot, rock starting at least three squares away. The ice glass "blur" is a dither, because style.md forbids transparency. Colours: ice blue, lava orange and stone are used; honey is never used.
+Checked by `web/src/vfx/vfx.test.ts`: for the painter effects (burn, bash), integer coordinates and solid colours from `palette.ts` only (no alpha, no gradients); for all, one-shots at 12 fps and at most 1.2 s, loops at 8 fps and inside their own square, fire carpet over-layer limited to the piece's foot, ice frost drawn on the piece given, rock starting at least three squares away and landing on its target. Colours: ice blue, lava orange and stone are used; honey is never used.
 
 ## For Claude (code)
 

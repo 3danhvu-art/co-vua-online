@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AMBIENT, ONE_SHOT } from './effects';
 import { AMBIENT_NAMES, cellOf, ONE_SHOT_NAMES, playEffect, startAmbient } from './index';
 import { ALLOWED } from './palette';
-import { type Cell, CELL } from './pixels';
+import { type Cell, CELL, type Img } from './pixels';
 
 const board = { squareSize: 80, orientation: 'white' } as const;
 const ALL = { ...ONE_SHOT, ...AMBIENT };
@@ -13,15 +13,29 @@ const SPRITE = {
   pixels: Array.from({ length: 20 }, (_, i) => ({ x: 12 + (i % 5), y: 10 + Math.floor(i / 5) * 6, color: '#123456', lum: i / 20 })),
 };
 type Call = [number, number, number, number, string];
+type Pix = [number, number]; // an opaque-ish pixel in board coordinates
+const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall'];
+const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n));
+
 function record(name: string, frame: number) {
   const under: Call[] = [];
   const over: Call[] = [];
-  ALL[name].draw({ frame, cells: cellsFor(name), sprite: SPRITE, under: (...a) => under.push(a), over: (...a) => over.push(a) });
-  return { under, over };
+  const underPx: Pix[] = [];
+  const overPx: Pix[] = [];
+  const grab = (out: Pix[]) => (img: Img, x: number, y: number) => {
+    expect(Number.isInteger(x) && Number.isInteger(y)).toBe(true);
+    for (let i = 0; i < img.w * img.h; i++) if (img.data[i * 4 + 3] > 0) out.push([x + (i % img.w), y + Math.floor(i / img.w)]);
+  };
+  ALL[name].draw({
+    frame, cells: cellsFor(name), sprite: SPRITE,
+    under: (...a) => under.push(a), over: (...a) => over.push(a), underImage: grab(underPx), overImage: grab(overPx),
+  });
+  return { under, over, underPx, overPx };
 }
 
-describe('pixel rules', () => {
-  for (const [name, effect] of Object.entries(ALL)) {
+describe('painter effects: pixel rules', () => {
+  for (const name of PAINTER) {
+    const effect = ALL[name];
     it(`${name}: integer coordinates, solid palette colours, every frame`, () => {
       for (let frame = 0; frame < effect.frames; frame++) {
         const { under, over } = record(name, frame);
@@ -33,6 +47,11 @@ describe('pixel rules', () => {
         }
       }
     });
+  }
+});
+
+describe('all effects', () => {
+  for (const [name, effect] of Object.entries(ALL)) {
     it(`${name}: valid still frame`, () => {
       expect(effect.still).toBeGreaterThanOrEqual(0);
       expect(effect.still).toBeLessThan(effect.frames);
@@ -47,33 +66,47 @@ describe('pixel rules', () => {
   it('loops run at 8 fps', () => {
     for (const e of Object.values(AMBIENT)) expect(e.fps).toBe(8);
   });
-  it('loops stay inside their own square, on both layers', () => {
-    for (const [name, e] of Object.entries(AMBIENT)) {
+});
+
+describe('pixelfx weather', () => {
+  it('loops draw something on every frame and stay inside their own square, on both layers', () => {
+    for (const name of Object.keys(AMBIENT)) {
+      const e = AMBIENT[name];
+      const cells = cellsFor(name);
       for (let frame = 0; frame < e.frames; frame++) {
-        const { under, over } = record(name, frame);
-        const cells = cellsFor(name);
-        for (const [x, y, w, h] of [...under, ...over]) {
-          const inOne = cells.some((c) => x >= c.x && y >= c.y && x + w <= c.x + CELL && y + h <= c.y + CELL);
+        const { underPx, overPx } = record(name, frame);
+        expect(underPx.length, `${name} frame ${frame} draws nothing under`).toBeGreaterThan(0);
+        for (const [x, y] of [...underPx, ...overPx]) {
+          const inOne = cells.some((c) => x >= c.x && y >= c.y && x < c.x + CELL && y < c.y + CELL);
           expect(inOne, `${name} frame ${frame} paints outside its square at ${x},${y}`).toBe(true);
         }
       }
     }
   });
-  it('fire carpet: the square is under the piece; only small foot flames are over it', () => {
+  it('fire carpet: the floor is under the piece; only the flames round its foot are over it', () => {
     for (let frame = 0; frame < AMBIENT['weather.carpet'].frames; frame++) {
-      const { under, over } = record('weather.carpet', frame);
-      expect(under.length).toBeGreaterThan(0);
-      for (const [x, y, , h] of over) {
+      const { underPx, overPx } = record('weather.carpet', frame);
+      expect(underPx.length).toBeGreaterThan(1200); // most of the square
+      for (const [x, y] of overPx) {
         const c = cellsFor('weather.carpet').find((k) => x >= k.x && x < k.x + CELL && y >= k.y && y < k.y + CELL)!;
-        expect(y - c.y).toBeGreaterThanOrEqual(30);
-        expect(y - c.y + h).toBeLessThanOrEqual(CELL);
+        expect(y - c.y, `flame at ${x},${y} rises over the piece's body`).toBeGreaterThanOrEqual(24);
       }
     }
   });
-  it('fire rock starts at least three squares away from its target', () => {
-    const { over } = record('weather.rock', 0);
-    const minY = Math.min(...over.map(([, y]) => y));
-    expect(cellsFor('weather.rock')[0].y + 20 - minY).toBeGreaterThanOrEqual(3 * CELL);
+  it('ice wall: frost marks are drawn on the piece it is given', () => {
+    const { overPx } = record('weather.wall', 0);
+    const c = cellsFor('weather.wall')[0];
+    const onPiece = SPRITE.pixels.filter((p) => overPx.some(([x, y]) => x === c.x + p.x && y === c.y + p.y));
+    expect(onPiece.length).toBe(SPRITE.pixels.length); // the glass covers it all, frost or not
+    expect(AMBIENT['weather.wall'].frames).toBe(16);
+  });
+  it('fire rock starts at least three squares away from its target and lands on it', () => {
+    const target = cellsFor('weather.rock')[0];
+    const first = record('weather.rock', 0).overPx.filter(([x, y]) => Math.abs(x - target.x - 20) < 60 && y < target.y);
+    const minY = Math.min(...first.map(([, y]) => y));
+    expect(target.y + 20 - minY).toBeGreaterThanOrEqual(3 * CELL);
+    const { underPx } = record('weather.rock', 8); // the dent, after the impact
+    expect(underPx.some(([x, y]) => x === target.x + 20 && y === target.y + 20)).toBe(true);
   });
 });
 
@@ -88,11 +121,21 @@ describe('cellOf', () => {
 
 function fakeCanvas() {
   const fill = vi.fn();
-  const ctx = { fillRect: fill, clearRect: vi.fn(), imageSmoothingEnabled: true, fillStyle: '' };
+  const blit = vi.fn();
+  const ctx = { fillRect: fill, drawImage: blit, clearRect: vi.fn(), imageSmoothingEnabled: true, fillStyle: '' };
   const canvas = document.createElement('canvas');
   canvas.getContext = (() => ctx) as unknown as HTMLCanvasElement['getContext'];
-  return { canvas, fill, ctx };
+  return { canvas, fill, blit, ctx };
 }
+// The stage turns baked pixelfx frames into small canvases: jsdom has no 2D canvas, so give it a stand-in.
+if (typeof globalThis.ImageData === 'undefined') {
+  (globalThis as Record<string, unknown>).ImageData = class {
+    constructor(public data: Uint8ClampedArray, public width: number, public height: number) {}
+  };
+}
+HTMLCanvasElement.prototype.getContext = function () {
+  return { putImageData: () => {}, drawImage: () => {}, clearRect: () => {}, fillRect: () => {} };
+} as unknown as HTMLCanvasElement['getContext'];
 
 describe('stage', () => {
   beforeEach(() => {
@@ -116,12 +159,16 @@ describe('stage', () => {
   });
 
   it('a one-shot finishes within 1.2 s and paints in whole-number pixel multiples', async () => {
-    const { canvas, fill } = fakeCanvas();
+    const { canvas, fill, blit } = fakeCanvas();
     let done = false;
     void playEffect(canvas, 'weather.rock', ['c3'], board).then(() => (done = true));
     await vi.advanceTimersByTimeAsync(1200);
     expect(done).toBe(true);
     expect(canvas.width).toBe(320 * 2);
+    expect(blit.mock.calls.length).toBeGreaterThan(0);
+    for (const [, ...box] of blit.mock.calls) expect(box.every((n: number) => Number.isInteger(n) && n % 2 === 0)).toBe(true);
+    void playEffect(canvas, 'ability.bash', ['e5', 'e6'], board);
+    await vi.advanceTimersByTimeAsync(400);
     expect(fill.mock.calls.length).toBeGreaterThan(0);
     for (const call of fill.mock.calls) expect(call.every((n: number) => Number.isInteger(n) && n % 2 === 0)).toBe(true);
   });
@@ -154,11 +201,11 @@ describe('stage', () => {
   });
 
   it('a loop and a one-shot share a canvas; stopping the loop clears it', async () => {
-    const { canvas, fill, ctx } = fakeCanvas();
+    const { canvas, blit, ctx } = fakeCanvas();
     const stop = startAmbient(canvas, 'weather.wall', ['d4', 'e5'], board);
     void playEffect(canvas, 'weather.rock', ['d4'], board);
     await vi.advanceTimersByTimeAsync(100);
-    expect(fill).toHaveBeenCalled();
+    expect(blit).toHaveBeenCalled();
     stop();
     ctx.clearRect.mockClear();
     await vi.advanceTimersByTimeAsync(1500);
@@ -170,8 +217,8 @@ describe('stage', () => {
     const bottom = fakeCanvas();
     void playEffect({ under: bottom.canvas, over: top.canvas }, 'weather.rock', ['d4'], board);
     await vi.advanceTimersByTimeAsync(700);
-    expect(bottom.fill).toHaveBeenCalled();
-    expect(top.fill).toHaveBeenCalled();
+    expect(bottom.blit).toHaveBeenCalled();
+    expect(top.blit).toHaveBeenCalled();
   });
 
   it('name lists match the effect tables', () => {

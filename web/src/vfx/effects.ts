@@ -1,159 +1,20 @@
-import { ASH, CRUST, ICE, INK, LAVA, STONE, WHITE } from './palette';
-import { type Cell, CELL, dashes, diamond, type Effect, type Paint, rnd, roundRing, sign, type Sprite } from './pixels';
+import * as fireRock from './pixelfx/fx/weird/fire-rock.js';
+import * as iceBlock from './pixelfx/fx/weird/ice-block.js';
+import * as lavaFloor from './pixelfx/fx/weird/lava-floor.js';
+import { pixelfx } from './bridge';
+import { ASH, CRUST, LAVA, STONE, WHITE } from './palette';
+import { dashes, diamond, type Effect, rnd, sign, type Sprite } from './pixels';
 
-/* ---------- Ice Wall (loop) ---------- */
-// Under the piece: an ice floor. Over the piece: a rounded ice block whose glass is a light blue
-// dither, so the frozen piece reads as tinted and slightly blurred without any transparency.
-const wall: Effect = {
-  frames: 8, fps: 8, still: 0,
-  draw({ under, over, cells, frame: f }) {
-    cells.forEach((c, i) => {
-      // Floor.
-      for (let y = 0; y < CELL; y++) {
-        const cut = y < 4 ? 4 - y : y > CELL - 5 ? y - (CELL - 5) : 0;
-        under(c.x + cut, c.y + y, CELL - 2 * cut, 1, ICE.s);
-      }
-      for (let k = 0; k < 9; k++) {
-        const x = 2 * Math.floor(rnd(i, k, 11) * 18) + 2;
-        const y = 2 * Math.floor(rnd(i, k, 12) * 18) + 2;
-        dashes(under, c.x + x, c.y + y, 1, 0, 1 + (k % 3), ICE.b);
-      }
-      // Glass: 1 pixel in 4, on a diagonal lattice so it reads as frosted glass, not a grid.
-      for (let y = 4; y < CELL - 4; y++) {
-        for (let x = 4 + ((y >> 1) % 2) * 2 + (y % 2); x < CELL - 4; x += 4) over(c.x + x, c.y + y, 1, 1, ICE.b);
-      }
-      // Frost settled at the bottom of the block.
-      for (let y = CELL - 9; y < CELL - 4; y++) {
-        for (let x = 4 + (y % 2); x < CELL - 4; x += 2) if (rnd(x, y, i) < 0.55) over(c.x + x, c.y + y, 1, 1, ICE.h);
-      }
-      // Rounded rim: ink outline, light top-left, shaded bottom-right.
-      roundRing(over, c.x, c.y, 0, 4, INK, INK);
-      roundRing(over, c.x, c.y, 1, 3, ICE.h, ICE.s);
-      roundRing(over, c.x, c.y, 2, 2, ICE.b, ICE.s);
-      roundRing(over, c.x, c.y, 3, 1, ICE.h, ICE.b);
-      // Two fixed highlight streaks on the glass, top-left.
-      for (let s = 0; s < 6; s++) over(c.x + 7 + s, c.y + 12 - s, 1, 1, ICE.h);
-      for (let s = 0; s < 3; s++) over(c.x + 7 + s, c.y + 16 - s, 1, 1, ICE.h);
-      // Glint: a short diagonal sweep that crosses the block every loop.
-      const d = f * 12 - 16;
-      for (let s = 0; s < 8; s++) {
-        const x = d + s;
-        const y = 30 - s;
-        if (x >= 5 && x < CELL - 5) over(c.x + x, c.y + y, 2, 1, WHITE);
-      }
-    });
-  },
-};
-
-/* ---------- Fire Carpet (loop) ---------- */
-// Under the piece: the whole square is a burning carpet that flows upwards.
-// Over the piece: a few small flames flicker around its foot.
-const carpet: Effect = {
-  frames: 8, fps: 8, still: 0,
-  draw({ under, over, cells, frame: f }) {
-    cells.forEach((c, i) => {
-      under(c.x, c.y, CELL, CELL, LAVA.s);
-      for (let by = 0; by < 20; by++) {
-        for (let bx = 0; bx < 20; bx++) {
-          const n = rnd(bx, (by + f) % 20, i);
-          const crust = rnd(bx, by, 97 + i) < 0.1;
-          if (crust) under(c.x + bx * 2, c.y + by * 2, 2, 2, CRUST);
-          else if (n > 0.9) under(c.x + bx * 2, c.y + by * 2, 2, 2, LAVA.h);
-          else if (n > 0.55) under(c.x + bx * 2, c.y + by * 2, 2, 2, LAVA.b);
-        }
-      }
-      // Darker seam so neighbouring carpet squares stay separate.
-      under(c.x, c.y + CELL - 1, CELL, 1, CRUST);
-      under(c.x + CELL - 1, c.y, 1, CELL, CRUST);
-      // Foot flames.
-      for (let k = 0; k < 5; k++) {
-        if (rnd(f, k, i) < 0.3) continue;
-        const x = c.x + 9 + k * 5 + (rnd(k, i, 3) < 0.5 ? 0 : 1);
-        const h = 2 + Math.floor(rnd(f, k, i + 50) * 5);
-        const base = c.y + 37;
-        over(x, base - h, 2, h, LAVA.b);
-        over(x, base - h, 2, 1, LAVA.h);
-        over(x, base - 1, 2, 1, LAVA.s);
-      }
-    });
-  },
-};
-
-/* ---------- Fire Rock (one-shot) ---------- */
-// The rock falls from more than three squares away, on a slight diagonal, growing as it nears the
-// board; its shadow grows under the target. Impact, debris, and a scorch mark under the piece.
-function blob(p: Paint, cx: number, cy: number, s: number) {
-  const h = s / 2;
-  for (let r = 0; r < s; r++) {
-    const dy = r - (s - 1) / 2;
-    const half = Math.max(1, Math.round(Math.sqrt(Math.max(0, h * h - dy * dy))));
-    p(cx - half, cy - h + r, half * 2, 1, INK);
-    if (r > 0 && r < s - 1 && half > 1) p(cx - half + 1, cy - h + r, half * 2 - 2, 1, LAVA.b);
-  }
-  const q = Math.max(1, Math.floor(s / 4));
-  p(cx - q - 1, cy - h + 2, q, q, LAVA.h);
-  p(cx + 1, cy + 1, q, q, LAVA.s);
-}
-const ROCK_SIZE = [6, 8, 10, 12, 14, 16];
-const START = { x: 52, y: -136 };
-const DEBRIS: [number, number][] = [[-3, -4], [3, -5], [-5, -2], [5, -3], [-2, -6], [2, -3]];
-const SCORCH: [number, number][] = [[1, 0], [1, 1], [-1, 1], [-1, 0], [1, -1], [-1, -1]];
-
-const rock: Effect = {
-  frames: 13, fps: 12, still: 6,
-  draw({ under, over, cells, frame: f }) {
-    cells.forEach((c) => {
-      const cx = c.x + 20;
-      const cy = c.y + 20;
-      if (f <= 5) {
-        const t = (f + 1) / 6;
-        const k = 1 - t * t;
-        const x = cx + Math.round(START.x * k);
-        const y = cy + Math.round(START.y * k);
-        // Growing shadow on the target square.
-        const rx = 4 + f * 2;
-        const ry = 2 + (f >> 1);
-        for (let yy = -ry; yy <= ry; yy++) {
-          for (let xx = -rx; xx <= rx; xx++) {
-            if ((xx * xx) / (rx * rx) + (yy * yy) / (ry * ry) <= 1 && (xx + yy) % 2 === 0) under(cx + xx, cy + 13 + yy, 1, 1, INK);
-          }
-        }
-        // Smoke and fire trail, pointing back up the fall line.
-        [LAVA.h, LAVA.b, LAVA.b, LAVA.s, CRUST].forEach((col, j) => {
-          const n = j < 2 ? 4 : j < 4 ? 3 : 2;
-          over(x + (j + 1) * 3 - (n >> 1), y - (j + 1) * 8 - (n >> 1), n, n, col);
-        });
-        blob(over, x, y, ROCK_SIZE[f]);
-        return;
-      }
-      const t = f - 6;
-      // Scorch under the piece, cooling and breaking up at the end.
-      diamond(under, cx, cy + 4, Math.min(6, 3 + t), CRUST);
-      SCORCH.forEach(([dx, dy], j) => {
-        const n = Math.min(6, 2 + t);
-        for (let b = 0; b < n; b++) {
-          if (f >= 11 && (b + j) % 2) continue;
-          under(cx + dx * (5 + b * 2) - 1, cy + 4 + dy * (3 + b * 2) - 1, 2, 2, b < 2 && f < 10 ? LAVA.b : CRUST);
-        }
-      });
-      if (t === 0) {
-        diamond(over, cx, cy, 14, LAVA.s);
-        diamond(over, cx, cy, 11, LAVA.b);
-        diamond(over, cx, cy, 6, LAVA.h);
-        diamond(over, cx, cy, 2, WHITE);
-        return;
-      }
-      DEBRIS.forEach(([vx, vy], j) => {
-        const x = cx + vx * t;
-        const y = cy + vy * t + Math.floor(t * t * 0.9);
-        const n = t < 3 ? 4 : t < 5 ? 3 : 2;
-        over(x - 1, y - 1, n + 1, n + 1, INK);
-        over(x, y, n - 1, n - 1, j % 2 ? LAVA.s : LAVA.b);
-        if (t < 4) over(x - vx, y - vy, 1, 1, LAVA.h);
-      });
-    });
-  },
-};
+/* ---------- Weather made with pixelfx (see ./pixelfx and ./bridge.ts) ---------- */
+// Ice Wall: the piece sealed in a rounded block of ice, frost crusts and rime on the piece itself.
+// Back half of the block under the piece, frost and the front glass over it. Pass the piece sprite.
+const wall = pixelfx('weather.wall', iceBlock, { fps: 8, frames: 16, still: 0, seeds: [3, 8], usesSprite: true, clip: true });
+// Fire Carpet: the square broken into dark basalt slabs, lava flowing in the cracks, embers (all under the
+// piece); small flames licking up round the piece's foot over it.
+const carpet = pixelfx('weather.carpet', lavaFloor, { fps: 8, frames: 16, still: 0, seeds: [4, 7, 11], clip: true });
+// Fire Rock: a boulder bigger than a square falls on a slant from over four squares up in a comet of flame,
+// smashes into burning chunks and leaves a scorched dent (shadow and dent under the pieces).
+const rock = pixelfx('weather.rock', fireRock, { fps: 12, frames: 14, still: 5, seeds: [6] });
 
 /* ---------- Piece burned to ash (one-shot) ---------- */
 // Needs the piece sprite: burning cracks spread out from the body, the piece glows, turns to ash,

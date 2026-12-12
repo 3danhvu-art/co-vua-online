@@ -65,7 +65,11 @@ function restartLoops() {
   stops.clear();
   document.querySelectorAll<HTMLInputElement>('input[data-loop]:checked').forEach((box) => {
     const scene = SCENES[Number(box.dataset.loop)];
-    stops.set(scene.name, startAmbient(target, scene.name, scene.squares, board()));
+    // Ice Wall frosts the piece inside: one call per square, each with its own piece (or none).
+    scene.squares.forEach((sq) => {
+      const sprite = scene.name === 'weather.wall' ? pieceImgs.get(sq) : undefined;
+      stops.set(`${scene.name}:${sq}`, startAmbient(target, scene.name, [sq], board(), { sprite }));
+    });
   });
 }
 

@@ -17,7 +17,15 @@ export type FxCtx = {
   frame: number;
   /** Sprite of the piece the effect is about, when the caller passes one. */
   sprite?: Sprite;
+  /**
+   * Draw a baked RGBA image (native pixels, top-left at x, y) on the under or over layer. Used by the pixelfx
+   * effects (./bridge.ts); the stage provides them, painter-only callers may leave them out.
+   */
+  underImage?: (img: Img, x: number, y: number) => void;
+  overImage?: (img: Img, x: number, y: number) => void;
 };
+/** RGBA bytes, w x h native pixels. */
+export type Img = { w: number; h: number; data: Uint8ClampedArray };
 export type Effect = {
   /** Frame count; duration = frames / fps. */
   frames: number;

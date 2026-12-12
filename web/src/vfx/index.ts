@@ -1,5 +1,5 @@
 import { AMBIENT, ONE_SHOT } from './effects';
-import { BOARD, type Cell, CELL, type Effect, type Paint, type Sprite } from './pixels';
+import { BOARD, type Cell, CELL, type Effect, type Img, type Paint, type Sprite } from './pixels';
 
 export type Board = { squareSize: number; orientation: 'white' | 'black' };
 /**
@@ -48,6 +48,23 @@ function reducedMotion(): boolean {
 const effectsOff = () => typeof document !== 'undefined' && document.documentElement.dataset.moveEffects === 'off';
 
 const hex = (n: number) => n.toString(16).padStart(2, '0');
+
+/** Baked pixelfx images as canvases, made once each. */
+const imgCanvases = new WeakMap<Img, HTMLCanvasElement | null>();
+function canvasOf(img: Img): HTMLCanvasElement | null {
+  if (imgCanvases.has(img)) return imgCanvases.get(img)!;
+  let cv: HTMLCanvasElement | null = null;
+  if (typeof document !== 'undefined' && typeof ImageData !== 'undefined') {
+    cv = document.createElement('canvas');
+    cv.width = img.w;
+    cv.height = img.h;
+    const g = cv.getContext('2d');
+    if (g) g.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.w, img.h), 0, 0);
+    else cv = null;
+  }
+  imgCanvases.set(img, cv);
+  return cv;
+}
 
 /** Reads the opaque pixels of a piece image at native 40 x 40. Null when pixels cannot be read. */
 export function readSprite(image: CanvasImageSource): Sprite | null {
@@ -129,6 +146,10 @@ class Stage {
       ctx.fillRect(x * k, y * k, w * k, h * k);
     };
     const none: Paint = () => {};
+    const image = (ctx: CanvasRenderingContext2D) => (img: Img, x: number, y: number) => {
+      const cv = canvasOf(img);
+      if (cv) ctx.drawImage(cv, x * k, y * k, img.w * k, img.h * k);
+    };
     const live: { layer: Layer; frame: number }[] = [];
     for (const layer of [...this.layers]) {
       const { effect } = layer;
@@ -147,8 +168,8 @@ class Stage {
       }
     }
     // Every under layer first, then every over layer, so one canvas still stacks correctly.
-    for (const { layer, frame } of live) layer.effect.draw({ cells: layer.cells, frame, sprite: layer.sprite, under: painter(bottom), over: none });
-    for (const { layer, frame } of live) layer.effect.draw({ cells: layer.cells, frame, sprite: layer.sprite, under: none, over: painter(top) });
+    for (const { layer, frame } of live) layer.effect.draw({ cells: layer.cells, frame, sprite: layer.sprite, under: painter(bottom), over: none, underImage: image(bottom) });
+    for (const { layer, frame } of live) layer.effect.draw({ cells: layer.cells, frame, sprite: layer.sprite, under: none, over: painter(top), overImage: image(top) });
   }
 }
 
@@ -182,12 +203,17 @@ export function playEffect(target: Target, name: string, squares: string[], boar
   });
 }
 
-/** Looping effect, e.g. 'weather.carpet'. Returns a stop function. Reduced motion shows one still frame. */
-export function startAmbient(target: Target, name: string, squares: string[], board: Board): () => void {
+/**
+ * Looping effect, e.g. 'weather.carpet'. Returns a stop function. Reduced motion shows one still frame.
+ * 'weather.wall' draws frost over the piece: pass that square's piece as `sprite` (one call per square), or
+ * leave it out for an empty square.
+ */
+export function startAmbient(target: Target, name: string, squares: string[], board: Board, options: Pick<PlayOptions, 'sprite'> = {}): () => void {
   const effect = AMBIENT[name];
   if (!effect || effectsOff()) return () => {};
   const cells = cellsOf(squares, board);
   const stage = cells.length ? stageOf(target, board) : null;
   if (!stage) return () => {};
-  return stage.add({ effect, cells, once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
+  const sprite = options.sprite ? readSprite(options.sprite) ?? undefined : undefined;
+  return stage.add({ effect, cells, sprite, once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
 }
