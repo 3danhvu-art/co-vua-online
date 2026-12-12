@@ -49,11 +49,18 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
   // Dự phòng: mô phỏng thời tiết đã công khai (không bốc), bỏ nước làm Vua máy cháy / rơi hố.
   const side: Color = state.turn;
   const view = stateFromHintSnapshot(weirdHintSnapshot(state));
+  // Đang dở Force Castle thì cùng bên đi nốt nửa nước thêm (chọn cách tốt nhất): nhịp thời tiết (rơi hố,
+  // cháy) chỉ chạy khi lượt kết thúc, nên chưa được chấm ở giữa — giống danh sách dự phòng của engine.
+  const judge = (position: WeirdState): { score: number; loses: boolean } => {
+    if (position.extra === null || weirdStatus(position).over) {
+      return { score: evaluateWeirdBot(position, side), loses: position.weather?.lost?.color === side };
+    }
+    const replies = weirdLegalMoves(position).map((move) => judge(advanceWeird(position, move, true).state));
+    const pool = replies.some(({ loses }) => !loses) ? replies.filter(({ loses }) => !loses) : replies;
+    return pool.reduce((a, b) => (b.score > a.score ? b : a));
+  };
   const scored = weirdLegalMoves(view)
-    .map((move) => {
-      const next = advanceWeird(view, move, true).state;
-      return { move, score: evaluateWeirdBot(next, side), loses: next.weather?.lost?.color === side };
-    })
+    .map((move) => ({ move, ...judge(advanceWeird(view, move, true).state) }))
     .sort((a, b) => b.score - a.score);
   const safe = scored.filter(({ loses }) => !loses);
   const unsafe = scored.filter(({ loses }) => loses);

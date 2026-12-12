@@ -86,6 +86,18 @@ describe('applyBotTurn', () => {
     expect(weirdStatus(played.state).over).toBe(false);
   });
 
+  it('dự phòng không Force Castle vào hố (tính hết nửa nước thêm của Xe)', () => {
+    // Ca AI test báo: hố a2 và g1, Hậu Trắng choáng ở a2. Force Castle e1→g1 chỉ rơi hố khi nửa nước thêm
+    // của Xe kết thúc lượt, nên phải chấm hết nửa nước đó; Kd1 an toàn.
+    const base = setup('7k/8/8/8/8/8/Q7/4K2R w K - 0 1', { h1: ['castle'] });
+    const board = [...base.board];
+    board[sq('a2')] = { ...board[sq('a2')]!, stun: 2 };
+    const state = holes({ ...base, board }, ['a2', 'g1']);
+    const played = applyBotTurn(state, []);
+    expect(played.move.via).not.toBe('forceCastle');
+    expect(weirdStatus(played.state).over).toBe(false);
+  });
+
   it('dự phòng chỉ mô phỏng trên góc nhìn công khai (không hạt giống, không ability ẩn)', () => {
     // Xe a8 của Đen có Shield ẩn; thời tiết thật có hạt giống và kỹ năng chờ.
     const base = setup('r6k/8/8/8/8/8/8/R6K w - - 0 1', { a8: ['shield'] });
