@@ -8,4 +8,5 @@ export { deckErrors } from './deck';
 export { applySwap, bonusDraw, drawInto, gainEnergy, initCards, plyOf, refillFromQueue } from './state';
 export { decoyAt, ghostPieces, hiddenFrom, inFogZone, resolveMove, type Resolved } from './hidden';
 export { GHOST_TURNS, ghostMoves } from './effects/ghost';
+export { REINFORCE_WAIT } from './effects/reinforce';
 export { botCardActions, botGhostMove, botSwap } from './bot';

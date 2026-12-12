@@ -1,8 +1,8 @@
 /** Phần dùng chung của các trang chơi Weird trên máy (hai người chung máy, đấu với máy). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
-  newWeirdGame, replayWeird, type Status, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus,
+  type AbilityCode, type Color, type Deck, deckErrors, isMoveAction, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
+  newWeirdGame, replayWeird, type Status, type WeirdAction, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
@@ -16,8 +16,11 @@ import { abilityEntries } from './LoadoutEditor';
 import { shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
 
-/** Phần bản lưu đủ để dựng lại ván. */
-export type GameRecord = { white: Loadout; black: Loadout; seed?: number; moves: readonly MoveInput[] };
+/**
+ * Phần bản lưu đủ để dựng lại ván: `moves` là danh sách hành động (nước đi, đánh bài, đổi bài, nước giả);
+ * bản lưu cũ chỉ có nước đi và không có `decks` (ván không bài).
+ */
+export type GameRecord = { white: Loadout; black: Loadout; seed?: number; decks?: Record<Color, Deck>; moves: readonly WeirdAction[] };
 
 export const loadoutsOf = ({ white, black }: Pick<GameRecord, 'white' | 'black'>): Record<Color, Loadout> => ({ w: white, b: black });
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
@@ -28,7 +31,8 @@ export function isPlayable(data: Partial<GameRecord>): data is GameRecord {
   try {
     if (!Array.isArray(data.moves) || !data.white || !data.black) return false;
     if (loadoutErrors('w', data.white).length || loadoutErrors('b', data.black).length) return false;
-    replayWeird(loadoutsOf(data as GameRecord), data.moves, data.seed); // ném lỗi nếu hỏng
+    if (data.decks && (deckErrors(data.decks.w ?? []).length || deckErrors(data.decks.b ?? []).length)) return false;
+    replayWeird(loadoutsOf(data as GameRecord), data.moves, data.seed, data.decks); // ném lỗi nếu hỏng
     return true;
   } catch {
     return false;
@@ -56,6 +60,7 @@ function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> 
     for (const e of events) {
       if (e.type === 'ability') out[sideOf(e.piece)].add(e.ability);
       if (e.type === 'ignore') e.abilities.forEach((a) => out[sideOf(e.target)].add(a));
+      if (e.type === 'expose') e.abilities.forEach((a) => out[sideOf(e.piece)].add(a));
     }
   }
   return out;
@@ -67,8 +72,8 @@ function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> 
  */
 export function useWeirdGame(record: GameRecord) {
   const { t } = useLocale();
-  const { white, black, seed, moves } = record;
-  const { state, played } = useMemo(() => replayWeird({ w: white, b: black }, moves, seed), [white, black, seed, moves]);
+  const { white, black, seed, decks, moves } = record;
+  const { state, played } = useMemo(() => replayWeird({ w: white, b: black }, moves, seed, decks), [white, black, seed, decks, moves]);
   const status = weirdStatus(state);
 
   // Số nước theo fullmove của thế cờ trước nước đó (nước thêm của Xe không làm lệch).
@@ -92,7 +97,9 @@ export function useWeirdGame(record: GameRecord) {
       revealed[side].has(code) ? t('weirdLocal.revealedName', name) : name,
     );
 
-  const last = moves.at(-1) ?? null;
+  // Nước đi cuối để tô ô và chạy hiệu ứng; hành động cuối là bài (đánh, đổi, nước giả) thì không có.
+  const lastAction = moves.at(-1);
+  const last: MoveInput | null = lastAction && isMoveAction(lastAction) ? lastAction : null;
   const lastPlayed = played.at(-1);
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
   const moved = lastPlayed?.events.some((e) => e.type === 'move') ?? false;
@@ -109,9 +116,11 @@ export function useWeirdGame(record: GameRecord) {
     : null;
 
   // VFX một lần của nước cuối (WeirdVfx chỉ chạy khi id tăng đúng 1).
+  // Hành động bài vẫn tăng id (không có hiệu ứng) để nước đi sau đó vẫn chạy VFX.
   const vfx: VfxShots | null = useMemo(() => {
-    if (!last || !lastPlayed) return null;
-    const before = played.at(-2)?.state ?? newWeirdGame({ w: white, b: black }, { seed });
+    if (!lastPlayed) return null;
+    if (!last) return { id: moves.length, shots: [] };
+    const before = played.at(-2)?.state ?? newWeirdGame({ w: white, b: black }, { seed, decks });
     return { id: moves.length, shots: shotsOf(before, lastPlayed.state, last, lastPlayed.events) };
   }, [played]);
 
@@ -147,6 +156,9 @@ export function passMove(state: WeirdState): MoveInput | null {
   const at = state.extra ?? state.board.findIndex((p) => p?.type === 'k' && p.color === state.turn);
   return at >= 0 ? { from: nameOf(at), to: nameOf(at) } : null;
 }
+
+/** Bàn cờ theo góc nhìn của viewer (ván có bài: ẩn quân trong sương, bóng giả, quân Trợ Quân giả dạng). */
+export const seenBoard = (state: WeirdState, viewer: Color) => (state.cards ? weirdView(state, viewer) : state).board;
 
 /** Bảng thông tin quân đang xem: chỉ ability đã lộ và trạng thái công khai. */
 export function pieceInfo(piece: WeirdPiece, square: string, t: Translate): PieceInfo {

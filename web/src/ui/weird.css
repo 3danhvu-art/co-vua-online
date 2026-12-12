@@ -224,3 +224,14 @@
 .wc-sq.tgt:has(img)::after { width: auto; height: auto; background: none; box-shadow: inset 0 0 0 calc(var(--u) * var(--art)) var(--accent-hi); outline: 0; }
 .wc-match .player { flex-wrap: wrap; }
 .wc-states { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; max-width: 480px; }
+
+/* Khung chữ khi lá chưa có hình: ký hiệu lớn giữa lá. */
+.wc-card-blank { position: relative; }
+.wc-card-glyph {
+  position: absolute;
+  inset: 0 0 35% 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(18px * var(--card-scale));
+  color: var(--accent-hi);
+}

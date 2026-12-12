@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-  ABILITY_KINDS, type AbilityCode, type Color, type MoveInput, type MoveKind, type Promotion, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets,
+  ABILITY_KINDS, type AbilityCode, type CardInput, type Color, type GhostInput, ghostMoves, inFogZone, type MoveInput, type MoveKind, type Promotion,
+  REINFORCE_WAIT, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets, weirdView,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -12,6 +13,7 @@ import { PixelDialog } from '../ui/components';
 import { useSkin } from '../ui/SkinProvider';
 import type { BadgeState } from '../ui/game-data';
 import { weirdBoardView } from '../ui/weird-play';
+import { type CardMode, nextSquares } from './CardPanel';
 import { type Warning, warningsOf } from './vfxPlan';
 import WeirdVfx, { type VfxShots } from './WeirdVfx';
 
@@ -31,7 +33,18 @@ type Props = {
   onMove: (move: MoveInput) => void;
   /** Square of the piece being inspected (selected), or null. */
   onSelect?: (square: string | null) => void;
+  /** Đang chọn mục tiêu cho lá bài: tô ô bấm được ở bước kế; bấm ô gọi onCardPick (Trợ Quân kèm loại quân). */
+  cardMode?: CardMode | null;
+  onCardPick?: (square: string, piece?: CardInput['piece']) => void;
+  /** Huỷ chọn lá (đóng hộp chọn loại quân của Trợ Quân). */
+  onCardCancel?: () => void;
+  /** Lượt Ma của bên đang đi: ô đi lấy từ ghostMoves, bấm ô gửi nước giả. */
+  onGhost?: (input: GhostInput) => void;
 };
+
+/** Loại quân Trợ Quân và số lượt chờ (spec 3.1). */
+const REINFORCE = (['p', 'n', 'b', 'r', 'q'] as const).map((piece) => ({ piece, wait: REINFORCE_WAIT[piece] }));
+const PIECE_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' } as const;
 
 /** Nút cho từng kiểu nước khi một ô đến được bằng nhiều cách. */
 const KIND_LABEL: Partial<Record<MoveKind, MessageKey>> = {
@@ -67,8 +80,20 @@ function effectsOf(state: WeirdState): Record<string, Effect> {
   return Object.fromEntries(Object.entries(best).map(([sq, [fx]]) => [sq, fx]));
 }
 
-/** Nhãn góc ô: buff, giảm tầm, Zombie, trạng thái thời tiết (đều là thông tin công khai). */
-function tagsOf(state: WeirdState, t: Translate) {
+/** Ô phủ sương: chủ sương thấy sương mỏng, bên kia thấy sương dày. */
+function fogOf(state: WeirdState, viewer: Color): Record<string, 'thin' | 'thick'> {
+  const fog = state.cards?.fog;
+  if (!fog) return {};
+  const out: Record<string, 'thin' | 'thick'> = {};
+  for (let i = 0; i < 64; i++) if (inFogZone(fog.color, i)) out[squareName(i)] = fog.color === viewer ? 'thin' : 'thick';
+  return out;
+}
+
+/**
+ * Nhãn góc ô theo góc nhìn `state` của viewer: buff, giảm tầm, Zombie, trạng thái thời tiết;
+ * quân Trợ Quân đang chờ của viewer (số lượt, chỉ chủ thấy), bóng giả Lượt Ma của viewer.
+ */
+function tagsOf(state: WeirdState, viewer: Color, t: Translate) {
   const tags: Record<string, { text: string; label: string }> = {};
   const frozen = new Set((state.weather?.tiles ?? []).filter((tile) => tile.skill === 'wall').flatMap((tile) => tile.squares));
   // Ô sắp dính kỹ năng (luật 2026-12-12): ghi chữ, không chỉ dựa vào khung màu của VFX; ô trống cũng có.
@@ -82,7 +107,8 @@ function tagsOf(state: WeirdState, t: Translate) {
       return;
     }
     if (p.type === 'z') parts.push({ text: 'Z', label: p.wait > 0 ? t('weirdBoard.zombieWaiting') : 'Zombie' });
-    if (p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
+    if (p.masked && p.color === viewer) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
+    else if (p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
     if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
@@ -97,6 +123,15 @@ function tagsOf(state: WeirdState, t: Translate) {
       };
     }
   });
+  // Bóng giả Lượt Ma của viewer: ô giả trông trống với chủ, đánh dấu để chủ biết đối thủ thấy quân ở đó.
+  const ghost = state.cards?.ghost;
+  if (ghost?.color === viewer) {
+    for (const fake of Object.values(ghost.at)) {
+      const sq = squareName(fake);
+      const tag = { text: '◌', label: t('cards.tag.ghost') };
+      tags[sq] = tags[sq] ? { text: `${tags[sq].text} ${tag.text}`, label: `${tags[sq].label}, ${tag.label}` } : tag;
+    }
+  }
   return tags;
 }
 
@@ -105,31 +140,44 @@ function tagsOf(state: WeirdState, t: Translate) {
  * Phe mình thấy đủ ability (chưa lộ: mờ, đã lộ: sáng, đã dùng: mờ + gạch); phe đối thủ chỉ thấy cái đã lộ.
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
-export default function WeirdBoard({ state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect }: Props) {
+export default function WeirdBoard({
+  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect,
+  cardMode = null, onCardPick, onCardCancel, onGhost,
+}: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string; via?: MoveKind } | null>(null);
   const [choice, setChoice] = useState<{ from: string; to: string; kinds: MoveKind[] } | null>(null);
+  const [reinforce, setReinforce] = useState<CardInput['piece'] | null>(null);
 
   useEffect(() => {
     setSelected(null);
     setPending(null);
     setChoice(null);
   }, [state, enabled]);
+  useEffect(() => setReinforce(null), [cardMode?.card, state]);
   useEffect(() => onSelect?.(selected), [selected, onSelect]);
 
-  const targets = (square: string) => (enabled ? weirdTargets(state, square) : []);
   const own = ownSide ?? state.turn;
+  // Ván có bài: vẽ theo góc nhìn của phe mình (sương, bóng giả, quân Trợ Quân giả dạng của đối thủ).
+  const shown = state.cards ? weirdView(state, own) : state;
+  const ghostTurn = enabled && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
+  const fakes = ghostTurn ? ghostMoves(state) : [];
+  const targets = (square: string) => {
+    if (!enabled || cardMode) return [];
+    if (ghostTurn) return fakes.filter((m) => m.from === square).map((m) => ({ to: m.to, ability: false }));
+    return weirdTargets(state, square);
+  };
   const view = weirdBoardView(
-    state.board,
+    shown.board,
     (i): readonly AbilityCode[] => {
-      const p = state.board[i];
+      const p = shown.board[i];
       if (!p) return [];
       return p.color === own ? p.abilities : p.shown;
     },
     (i) => {
-      const p = state.board[i];
+      const p = shown.board[i];
       if (!p) return undefined;
       const states: Partial<Record<AbilityCode, BadgeState>> = {};
       for (const a of p.color === own ? p.abilities : p.shown) {
@@ -147,6 +195,10 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
   function attempt(from: string, to: string, promotion?: Promotion, via?: MoveKind, alt = false): boolean {
     setSelected(null);
     if (!enabled || !targets(from).some((target) => target.to === to)) return false;
+    if (ghostTurn) {
+      onGhost?.({ ghost: { from, to } });
+      return true;
+    }
     if (!via) {
       const kinds = weirdOptions(state, from, to);
       const ability = kinds.filter((k) => ABILITY_KINDS.includes(k));
@@ -166,11 +218,21 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
     return true;
   }
 
+  // Ô bấm được cho lá bài (Trợ Quân: sau khi chọn loại; Tốt không đặt ở hàng cuối bàn phía mình).
+  const backRank = state.turn === 'w' ? '1' : '8';
+  const cardSquares = !cardMode || (cardMode.card === 'reinforce' && !reinforce)
+    ? []
+    : nextSquares(cardMode).filter((sq) => !(cardMode.card === 'reinforce' && reinforce === 'p' && sq[1] === backRank));
+
   function onSquare(square: string, alt = false) {
+    if (cardMode) {
+      if (cardSquares.includes(square)) onCardPick?.(square, cardMode.card === 'reinforce' ? reinforce ?? undefined : undefined);
+      return;
+    }
     if (selected && targets(selected).some((target) => target.to === square)) attempt(selected, square, undefined, undefined, alt);
     else if (square === selected) setSelected(null);
-    // Any piece can be selected to inspect it; only the side to move gets targets.
-    else setSelected(view.pieces[square] ? square : null);
+    // Any piece can be selected to inspect it; only the side to move gets targets. Lượt Ma: chọn được cả bóng giả.
+    else setSelected(view.pieces[square] || fakes.some((m) => m.from === square) ? square : null);
   }
 
   const reach = selected ? targets(selected) : [];
@@ -187,13 +249,20 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
       <PixelBoard
         pieces={view.pieces}
         abilities={view.abilities}
-        tags={tagsOf(state, t)}
+        tags={tagsOf(shown, own, t)}
         effects={effectsOf(state)}
+        fog={fogOf(state, own)}
         pieceSrc={pieceSrc}
         orientation={side}
         selected={selected}
-        targets={reach.filter((target) => !target.ability && !view.pieces[target.to]).map((target) => target.to)}
-        captures={reach.filter((target) => !target.ability && view.pieces[target.to]).map((target) => target.to)}
+        targets={[
+          ...reach.filter((target) => !target.ability && !view.pieces[target.to]).map((target) => target.to),
+          ...cardSquares.filter((sq) => !view.pieces[sq]),
+        ]}
+        captures={[
+          ...reach.filter((target) => !target.ability && view.pieces[target.to]).map((target) => target.to),
+          ...cardSquares.filter((sq) => view.pieces[sq]),
+        ]}
         abilityTargets={reach.filter((target) => target.ability).map((target) => target.to)}
         lastMove={lastMove}
         fx={fx}
@@ -226,6 +295,20 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
               {...(i === 0 ? { 'data-autofocus': true } : {})}
             >
               {kindLabel(kind, choice.to)}
+            </button>
+          ))}
+        </div>
+      </PixelDialog>
+      <PixelDialog
+        open={cardMode?.card === 'reinforce' && !reinforce}
+        title={t('cards.reinforceTitle')}
+        onClose={() => onCardCancel?.()}
+        actions={<button className="wc-btn ghost" onClick={() => onCardCancel?.()}>{t('cancel')}</button>}
+      >
+        <div className="wcw-options">
+          {REINFORCE.map(({ piece, wait }, i) => (
+            <button key={piece} className="wc-btn" onClick={() => setReinforce(piece)} {...(i === 0 ? { 'data-autofocus': true } : {})}>
+              {t('cards.reinforceOption', t(PIECE_NAME[piece]), wait)}
             </button>
           ))}
         </div>

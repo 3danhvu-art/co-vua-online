@@ -4,10 +4,11 @@ import { useLocale } from '../i18n/LocaleProvider';
  * WeirdChess in-match UI pieces. Presentational only: no rules, no state beyond props.
  * Dev wires these to the Weird rules engine. Codes match docs/roles/README.md.
  */
+import { CARD, type CardCode } from './game-data';
 import './weird.css';
 
 export type AbilityCode = 'shield' | 'break' | 'jump' | 'boom' | 'confident' | 'zombie' | 'castle' | 'struggle' | 'quick' | 'fear' | 'bash';
-export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
+export type { CardCode };
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
 export type Side = 'w' | 'b';
@@ -24,13 +25,6 @@ export const ABILITY: Record<AbilityCode, { name: string; mark: string; hint: Me
   quick: { name: 'Quick Feet', mark: 'Q', hint: 'abilityHint.quick' },
   fear: { name: 'Fear Sacrifice', mark: 'F', hint: 'abilityHint.fear' },
   bash: { name: 'Bash Push', mark: 'BP', hint: 'abilityHint.bash' },
-};
-
-export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey }> = {
-  teleport: { name: 'teleport', text: 'moveOnePieceToAn' },
-  shield: { name: 'shield', text: 'protectOnePieceFromCapture' },
-  freeze: { name: 'freeze', text: 'stopOneEnemyPieceFrom' },
-  revive: { name: 'revive', text: 'weird.returnACapturedPawnTo' },
 };
 
 export const WEATHER: Record<WeatherCode, { name: MessageKey; text: MessageKey }> = {
@@ -62,49 +56,54 @@ export function AbilityBadges({ abilities, side }: { abilities: readonly Ability
   );
 }
 
-/** Shared energy: 3 points = 1 card. Pips are 0.5 point each so 1.5-point captures show. */
-export function EnergyBar({ points, received, max = 10 }: { points: number; received: number; max?: number }) {
+/** Energy: 3 points = 1 card, leftover kept. Pips are 0.5 point each so 1.5-point captures show. `note`: line under the bar. */
+export function EnergyBar({ points, note }: { points: number; note?: string }) {
   const { t, locale } = useLocale();
-  const full = received >= max;
-  const halves = Math.min(6, Math.round((points % 3) * 2));
+  const left = points % 3;
+  const halves = Math.min(6, Math.round(left * 2));
   return (
     <div className="wc-energy" role="group" aria-label={t('energy')}>
       <span className="wc-energy-label">{t('energy')}</span>
-      <span className="wc-energy-bar" role="meter" aria-valuemin={0} aria-valuemax={3} aria-valuenow={points % 3}>
+      <span className="wc-energy-bar" role="meter" aria-valuemin={0} aria-valuemax={3} aria-valuenow={left}>
         {Array.from({ length: 6 }, (_, i) => (
           <i key={i} className={i < halves ? 'on' : ''} />
         ))}
       </span>
-      <span className="wc-energy-num">{full ? t('weird.all10CardsDrawn') : `${new Intl.NumberFormat(locale).format(points % 3)}/3`}</span>
-      <span className="wc-energy-total">{t('drawn')} {received}/{max} {t('cards')}</span>
+      <span className="wc-energy-num">{new Intl.NumberFormat(locale).format(left)}/3</span>
+      {note && <span className="wc-energy-total">{note}</span>}
     </div>
   );
 }
 
 export type CardArt = Partial<Record<CardCode | 'back', string>>;
 
-function Card({ code, art, selected, disabled, onPick }: { code: CardCode; art: CardArt; selected?: boolean; disabled?: boolean; onPick?: () => void }) {
+function Card({ code, art, selected, disabled, reason, onPick }: {
+  code: CardCode; art: CardArt; selected?: boolean; disabled?: boolean; reason?: string | null; onPick?: () => void;
+}) {
   const { t } = useLocale();
   return (
     <button
       className={`wc-card${selected ? ' selected' : ''}`}
-      disabled={disabled}
+      disabled={disabled || !!reason}
       aria-pressed={onPick ? !!selected : undefined}
+      aria-label={t(CARD[code].name)}
+      data-card={code}
       onClick={onPick}
-      title={t(CARD[code].text)}
+      title={reason ?? t(CARD[code].text)}
     >
-      {art[code] ? <img src={art[code]} alt="" /> : <span className="wc-card-blank" />}
+      {art[code] ? <img src={art[code]} alt="" /> : <span className="wc-card-blank"><span className="wc-card-glyph" aria-hidden>{CARD[code].glyph}</span></span>}
       <span className="wc-card-name">{t(CARD[code].name)}</span>
     </button>
   );
 }
 
-/** Your hand. Using a card replaces your move, so it is disabled when it is not your turn. */
-export function CardHand({ cards, art, selected, disabled, onPick }: {
+/** Your hand. `reasons[i]`: why card i cannot be played now (dimmed, shown on hover); null = playable. */
+export function CardHand({ cards, art, selected, disabled, reasons, onPick }: {
   cards: readonly CardCode[];
   art: CardArt;
   selected?: number | null;
   disabled?: boolean;
+  reasons?: readonly (string | null)[];
   onPick?: (index: number) => void;
 }) {
   const { t } = useLocale();
@@ -112,7 +111,7 @@ export function CardHand({ cards, art, selected, disabled, onPick }: {
     <div className="wc-hand" aria-label={t('cardsInHand')}>
       {cards.length === 0 && <p className="wc-empty">{t('noCardsYetCapturePieces')}</p>}
       {cards.map((code, i) => (
-        <Card key={i} code={code} art={art} selected={selected === i} disabled={disabled} onPick={onPick && (() => onPick(i))} />
+        <Card key={i} code={code} art={art} selected={selected === i} disabled={disabled} reason={reasons?.[i]} onPick={onPick && (() => onPick(i))} />
       ))}
     </div>
   );

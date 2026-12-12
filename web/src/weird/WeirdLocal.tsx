@@ -1,24 +1,30 @@
 import { useMemo, useState } from 'react';
 import {
-  type Loadout, loadoutErrors, type MoveInput, newWeirdGame, PRESETS, playWeird, presetFor, viewMoves, weirdCanPass, weirdStatus,
+  type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
+  type WeirdAction, weirdCanPass, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { outcomeFor } from '../ui/board-fx';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useSkin } from '../ui/SkinProvider';
+import { CARD } from '../ui/game-data';
 import { WeirdTable } from '../ui/weird-play';
 import {
-  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, squareIndex, statusText, useStoredGame, useWeirdGame,
+  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeatherBox from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 import WeirdAnalysisPanel from './WeirdAnalysisPanel';
+import CardPanel, { useCardPlay } from './CardPanel';
 
-/** v2: ván cũ không thời tiết; v3: có hạt giống thời tiết. */
+/**
+ * v2: ván cũ không thời tiết; v3: có hạt giống thời tiết.
+ * `moves` là danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài.
+ */
 type Saved =
-  | { v: 2; white: Loadout; black: Loadout; moves: MoveInput[]; reviewUnlocked?: true }
-  | { v: 3; white: Loadout; black: Loadout; seed: number; moves: MoveInput[]; reviewUnlocked?: true };
+  | { v: 2; white: Loadout; black: Loadout; moves: WeirdAction[]; reviewUnlocked?: true }
+  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; moves: WeirdAction[]; reviewUnlocked?: true };
 const KEY = 'co-vua:weird-chung-may';
 
 const seedOf = (saved: Saved) => (saved.v === 3 ? saved.seed : undefined);
@@ -103,33 +109,38 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void 
 }
 
 function Playing({ saved, onChange, onReview, onNew }: {
-  saved: Saved; onChange: (moves: MoveInput[]) => void; onReview: () => void; onNew: () => void;
+  saved: Saved; onChange: (moves: WeirdAction[]) => void; onReview: () => void; onNew: () => void;
 }) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
-  const [hintMoves, setHintMoves] = useState<readonly MoveInput[] | null>(null);
+  const [hintMoves, setHintMoves] = useState<readonly WeirdAction[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);
   const seed = seedOf(saved);
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed });
-  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed }), [saved.white, saved.black, seed]);
+  const decks = saved.v === 3 ? saved.decks : undefined;
+  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed, decks });
+  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks }), [saved.white, saved.black, seed, decks]);
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
   const showHint = !status.over && hintMoves === saved.moves;
 
-  const piece = inspect ? boardState.board[squareIndex(inspect)] : null;
-  const canPass = !status.over && weirdCanPass(state);
+  // Ô đang xem theo góc nhìn bên đang đi (ván có bài: không lộ quân ẩn, loại thật của quân Trợ Quân đối thủ).
+  const piece = inspect ? seenBoard(boardState, boardState.turn)[squareIndex(inspect)] : null;
+  const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
+  const canPass = !status.over && !ghostTurn && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
-  function play(move: MoveInput) {
-    const result = playWeird(state, move);
+  function play(action: WeirdAction) {
+    const result = playAction(state, action);
     if (result === 'forbidden') setForbidden(true);
-    else if (result) onChange([...saved.moves, move]);
+    else if (result) onChange([...saved.moves, action]);
   }
+  const cardPlay = useCardPlay(state, play);
+  const stepAction = step === null ? undefined : saved.moves[step - 1];
 
   function pass() {
     const move = passMove(state);
@@ -150,12 +161,16 @@ function Playing({ saved, onChange, onReview, onNew }: {
             state={boardState}
             orientation={orientation}
             enabled={!status.over}
-            lastMove={(step === null ? last : saved.moves[step - 1]) ?? null}
+            lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
             fx={step === null ? fx : null}
             vfx={step === null ? vfx : null}
             result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
             onMove={play}
             onSelect={setInspect}
+            cardMode={step === null ? cardPlay.mode : null}
+            onCardPick={cardPlay.pick}
+            onCardCancel={cardPlay.cancel}
+            onGhost={play}
           />
         }
         piece={
@@ -171,7 +186,19 @@ function Playing({ saved, onChange, onReview, onNew }: {
         onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
       >
         {boardState.weather && <WeatherBox weather={boardState.weather} />}
+        {boardState.cards && (
+          <CardPanel
+            state={boardState}
+            side={boardState.turn}
+            selected={step === null ? cardPlay.selected : null}
+            onSelect={cardPlay.select}
+            onSwap={play}
+            disabled={status.over || step !== null}
+          />
+        )}
+        {cardPlay.mode && <p className="wcw-note" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
         {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+        {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
         {status.over ? (
           step === null ? (
             <>
@@ -190,6 +217,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
             </>
           )
         ) : <div className="wcw-actions">
+          {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
           {canPass && (
             <button className="wc-btn" onClick={pass}>
               {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}

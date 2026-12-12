@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { type MoveInput, PRESETS, presetFor } from 'shared';
+import { type MoveInput, newWeirdGame, PRESETS, presetFor } from 'shared';
+import { DECKS, LOADOUTS } from './cards.test-utils';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fakeWorkers } from './fakeBotWorker.test-utils';
 import WeirdBot from './WeirdBot';
@@ -242,5 +243,29 @@ describe('WeirdBot', () => {
     press('Ván mới');
     expect(button('Bắt đầu')).toBeTruthy();
     expect(localStorage.getItem(KEY)).toBeNull();
+  });
+});
+
+describe('WeirdBot thẻ bài', () => {
+  it('lưu đủ hành động của máy (bài + nước đi), Đi lại bỏ cả lá không tính nước của người', () => {
+    // Hạt giống mà cả hai bên đều có Tiếp Tế trong tay đầu ván.
+    const seed = Array.from({ length: 2000 }, (_, i) => i + 1).find((s) =>
+      (['w', 'b'] as const).every((c) => newWeirdGame(LOADOUTS, { seed: s, decks: DECKS }).cards![c].hand.includes('supply')))!;
+    const blackSupply = newWeirdGame(LOADOUTS, { seed, decks: DECKS }).cards!.b.hand.indexOf('supply');
+    store(game('w', [], { seed, decks: DECKS }));
+    const { create, workers, reply } = fakeWorkers();
+    render(<WeirdBot createWorker={create} />);
+    move('e2', 'e4');
+    const request = workers[0].sent[0];
+    reply(workers[0], { id: request.id, candidates: candidates({ from: 'e7', to: 'e5' }), actions: [{ card: 'supply', hand: blackSupply }] });
+    expect(saved().moves).toEqual([{ from: 'e2', to: 'e4' }, { card: 'supply', hand: blackSupply }, { from: 'e7', to: 'e5' }]);
+    expect(text()).toBe('Lượt Trắng');
+    // Người đánh Tiếp Tế rồi đi; Đi lại về đầu lượt người, bỏ cả lá đó.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tiếp Tế' })[0]);
+    move('d2', 'd4');
+    expect(saved().moves).toHaveLength(5);
+    reply(workers.at(-1)!, { id: workers.at(-1)!.sent.at(-1)!.id, candidates: candidates({ from: 'd7', to: 'd5' }) });
+    press('Đi lại');
+    expect(saved().moves).toEqual([{ from: 'e2', to: 'e4' }, { card: 'supply', hand: blackSupply }, { from: 'e7', to: 'e5' }]);
   });
 });

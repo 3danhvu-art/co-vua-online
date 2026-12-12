@@ -1,7 +1,7 @@
 import type { MessageKey } from '../i18n/messages/vi';
 import { type Translate, vietnamese } from '../i18n/locale';
 import { createElement } from 'react';
-import { ABILITY_INFO, type AbilityCategory, type AbilityCode } from 'shared';
+import { ABILITY_INFO, type AbilityCategory, type AbilityCode, type CardCode } from 'shared';
 import './ability-badges.css';
 import type { SkinDef } from './skin';
 
@@ -12,7 +12,7 @@ export const pieceSrcFor = (skin: SkinDef) => (code: PieceCode) =>
   `${import.meta.env.BASE_URL}${skin.pieces ? `art/skins/${skin.id}/pieces` : 'art/pieces'}/${code}.png`;
 export const pieceSrc = (code: PieceCode) => `${import.meta.env.BASE_URL}art/pieces/${code}.png`;
 export type { AbilityCode };
-export type CardCode = 'teleport' | 'shield' | 'freeze' | 'revive';
+export type { CardCode };
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
 
@@ -52,11 +52,28 @@ export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: s
   bash: entry('bash', 'Bash Push', 'BP'),
 };
 
-export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph: string }> = {
-  teleport: { name: 'teleport', text: 'moveOneOfYourPieces', glyph: '⇄' },
-  shield: { name: 'shield', text: 'protectsOneOfYourPieces', glyph: '◆' },
-  freeze: { name: 'freeze', text: 'oneOpposingPieceExceptThe', glyph: '✱' },
-  revive: { name: 'revive', text: 'returnACapturedPawnTo', glyph: '✚' },
+/** 12 lá bài (spec thẻ bài mục 3): tên, mô tả qua i18n; glyph là khung chữ khi chưa có hình; art: hình cũ dùng lại được. */
+const card = (code: CardCode, glyph: string, art?: string) =>
+  ({ name: `card.${code}` as MessageKey, text: `card.${code}.text` as MessageKey, glyph, art });
+export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph: string; art?: string }> = {
+  cool: card('cool', '↘'),
+  shorten: card('shorten', '⧗'),
+  weaken: card('weaken', '↓'),
+  cleanse: card('cleanse', '✧'),
+  breakTile: card('breakTile', '✕'),
+  shiftTile: card('shiftTile', '⇄'),
+  stun: card('stun', '✱', 'freeze'),
+  expose: card('expose', '◉'),
+  supply: card('supply', '✚'),
+  reinforce: card('reinforce', '♟'),
+  ghost: card('ghost', '◌'),
+  fog: card('fog', '≈'),
+};
+
+/** Đường dẫn hình lá (AI 3); undefined khi lá chưa có hình (dùng khung chữ). */
+export const cardArt = (code: CardCode | 'back'): string | undefined => {
+  const file = code === 'back' ? 'back' : CARD[code].art;
+  return file && `${import.meta.env.BASE_URL}art/cards/${file}.png`;
 };
 
 export const WEATHER: Record<WeatherCode, { name: MessageKey; text: MessageKey }> = {
