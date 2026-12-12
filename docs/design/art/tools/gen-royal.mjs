@@ -117,8 +117,8 @@ export function piece(type, side) {
 const CARPET = {
   light: { base: '#eadcc2', weave: 3, lat: '#d6c09c' },
   dark: { base: '#8c2242', weave: 4, lat: '#a8344f' },
-  runLight: { base: '#f2e2bc', weave: 3 },
-  runDark: { base: '#6a1230', weave: 4 },
+  runLight: { base: '#c63c56', weave: 3 },
+  runDark: { base: '#8a1a36', weave: 3 },
 };
 const hex6 = (col) => '#' + col.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 export function carpetTile(key) {
@@ -149,34 +149,69 @@ export function carpetBoard() {
       const run = f === 3 || f === 4;
       c.blit(T[run ? (light ? 'runLight' : 'runDark') : light ? 'light' : 'dark'], f * 40, r * 40);
     }
-  const ink = (x, y) => (lightAt(x, y) ? '#a82a4a' : '#e0b040');
-  const soft = (x, y) => (lightAt(x, y) ? '#d8a8a0' : '#9a4a3a');
-  for (let y = 3; y <= 316; y++) {
-    // inner borders: a gold line and a dotted line on each side
-    c.set(125, y, ink(125, y)); c.set(194, y, ink(194, y));
-    if (y % 4 === 0) { c.set(128, y, ink(128, y)); c.set(191, y, ink(191, y)); }
-    // centre diamond chain, 2px outline, one per rank, centred between the d and e files (x 159.5)
-    // one diamond per rank, widest on the square centres, tips meeting on the rank lines
-    const dc = Math.abs((y % 40) - 19.5);
-    const half = Math.round(15 * (1 - dc / 20));
-    for (const dx of [half, half - 1]) {
-      if (dx < 0) continue;
-      for (const x of [159 - dx, 160 + dx]) c.set(x, y, ink(x, y));
+  // ---- red-carpet runner after the owner's reference: gold scroll borders on both long sides, gold flourish at both ends
+  const G = { H: '#fff0a0', B: '#e0b040', S: '#a8741c' }, INK = '#3a0814', SH = '#4a0a1c';
+  const dab = (x, y, r) => { disc(c, x + 0.8, y + 0.9, r + 0.8, SH); disc(c, x, y, r + 0.8, INK); };
+  const lit = (x, y, r) => { disc(c, x, y, r, G.S); disc(c, x - 0.3, y - 0.3, r - 0.45, G.B); if (r > 1) disc(c, x - 0.6, y - 0.6, Math.max(0.4, r * 0.3), G.H); };
+  const stroke = (pts, r) => { for (const [x, y] of pts) dab(x, y, r); for (const [x, y] of pts) lit(x, y, r); };
+  // border bands: dark red ground, outer and inner gold lines, a running scroll with curls between them
+  for (const [x0, x1, dir] of [[120, 133, 1], [186, 199, -1]]) {
+    for (let y = 0; y < 320; y++) for (let x = x0; x <= x1; x++) c.set(x, y, '#5e0e26');
+    const outer = dir > 0 ? x0 + 1 : x1 - 1, inner = dir > 0 ? x1 : x0;
+    stroke(Array.from({ length: 640 }, (_, i) => [outer, i / 2]), 0.8);
+    stroke(Array.from({ length: 640 }, (_, i) => [inner, i / 2]), 0.8);
+    const cx = (x0 + x1) / 2;
+    const wave = [];
+    for (let y = 0; y < 320; y += 0.4) wave.push([cx + 2.6 * Math.sin((y / 16) * Math.PI * 2), y]);
+    stroke(wave, 0.95);
+    for (let k = 0; k < 20; k++) {
+      const y = 4 + k * 16, side = k % 2 ? 1 : -1;
+      const curl = [];
+      for (let a = 0; a < Math.PI * 1.5; a += 0.2) curl.push([cx - side * 3 + 1.9 * Math.cos(a) * side, y + 4 + 1.9 * Math.sin(a)]);
+      stroke(curl, 0.6);
     }
-    // a softer inner diamond
-    const h2 = half - 5;
-    if (h2 >= 0) for (const x of [159 - h2, 160 + h2]) c.set(x, y, soft(x, y));
   }
-  for (let y = 0; y < 320; y++) {
-    const braid = y % 3 === 0 ? '#a8741c' : y % 3 === 1 ? '#e0b040' : '#fff0a0';
-    for (const x of [120, 121, 198, 199]) c.set(x, y, braid);
-    c.set(122, y, '#3a0a18'); c.set(197, y, '#3a0a18');
-  }
-  for (let x = 123; x <= 196; x++) {
-    const strand = x % 2 ? '#e0b040' : '#8a5a16';
-    for (const y of [0, 1, 318, 319]) c.set(x, y, strand);
-    c.set(x, 2, '#3a0a18'); c.set(x, 317, '#3a0a18');
-  }
+  // end flourishes (bottom, then the same turned 180 degrees at the top): central fleur, scrolling arms, curls
+  const flourish = (Tf0) => {
+    const cxm = 159.5, base = 313, KX = 1.05, KY = 1.5;
+    const Tf = (x, y) => Tf0(cxm + (x - cxm) * KX, base + (y - base) * KY);
+    const P = (pts) => pts.map(([x, y]) => Tf(x, y));
+    // acanthus scrolls: from the fleur foot a low arm sweeps outward and rolls up into a spiral,
+    // a second smaller spiral near the border, and a fleur-de-lis side petal curling outward
+    const spiral = (cx, cy, r0, turns, sgn, dir) => {
+      const pts = [];
+      for (let a = 0; a <= turns * Math.PI * 2; a += 0.08) {
+        const r = r0 * (1 - a / (turns * Math.PI * 2 + 0.6));
+        pts.push([cx + sgn * r * Math.cos(dir * a + Math.PI / 2), cy + r * Math.sin(dir * a + Math.PI / 2)]);
+      }
+      return pts;
+    };
+    for (const sgn of [-1, 1]) {
+      const arm = [];
+      for (let u = 0; u <= 12; u += 0.25) arm.push([cxm + sgn * (2 + u), base - 1 - 0.08 * u * u]);
+      stroke(P(arm), 1.25);
+      stroke(P(spiral(cxm + sgn * 15, base - 7, 6, 0.9, sgn, -1)), 1.15);
+      const arm2 = [];
+      for (let u = 0; u <= 8; u += 0.25) arm2.push([cxm + sgn * (19 + u), base - 1 - 0.1 * u]);
+      stroke(P(arm2), 0.9);
+      stroke(P(spiral(cxm + sgn * 28, base - 4, 3.6, 0.85, sgn, -1)), 0.85);
+      // small leaves on the arm
+      for (const [du, dv] of [[8, -4], [10, -6.5]]) { const [x, y] = Tf(cxm + sgn * du, base + dv); dab(x, y, 0.9); lit(x, y, 0.9); }
+      // fleur-de-lis side petal
+      const leaf = [];
+      for (let t = 0; t <= 1; t += 0.03) leaf.push([cxm + sgn * (2 + 8 * Math.sin(t * Math.PI * 0.8) - (t > 0.8 ? (t - 0.8) * 10 : 0)), base - 4 - 14 * t]);
+      stroke(P(leaf), 1.05);
+    }
+    // central fleur petal: a teardrop, widest low, pointed at the top, and a gem-like knot at its foot
+    const pr = (t) => 0.6 + 2.4 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1)), 0.8) * (1 - t * 0.6);
+    for (let t = 0; t <= 1; t += 0.03) { const [x, y] = Tf(cxm, base - 3 - 17 * t); dab(x, y, pr(t)); }
+    for (let t = 0; t <= 1; t += 0.03) { const [x, y] = Tf(cxm, base - 3 - 17 * t); lit(x, y, pr(t)); }
+    { const [x, y] = Tf(cxm, base - 3); dab(x, y, 2); disc(c, x, y, 1.6, '#801a36'); disc(c, x - 0.4, y - 0.4, 1, '#c03050'); }
+    // a straight gold bar across the end
+    stroke(Array.from({ length: 130 }, (_, i) => Tf0(134 + i * 0.4, base + 4)), 0.8);
+  };
+  flourish((x, y) => [x, y]);
+  flourish((x, y) => [319 - x, 319 - y]);
   return c;
 }
 
