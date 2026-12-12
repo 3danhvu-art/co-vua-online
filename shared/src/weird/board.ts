@@ -1,4 +1,5 @@
 import type { Color } from '../rules';
+import type { Cards } from './cards/types';
 import type { Weather } from './weather/types';
 
 /** 'z' là Zombie: quân sinh ra từ ability Zombie, vẽ như Tốt. */
@@ -60,6 +61,8 @@ export type WeirdState = {
   extra: number | null;
   /** Thời tiết bàn cờ; null khi không có. */
   weather: Weather | null;
+  /** Thẻ bài; null khi ván không có bộ bài. */
+  cards: Cards | null;
 };
 
 /** Ability được lắp và chưa kích hoạt. */
@@ -150,5 +153,6 @@ export function boardFromFen(fen: string): Omit<WeirdState, 'seen'> {
     fullmove: Number(full ?? 1),
     extra: null,
     weather: null,
+    cards: null,
   };
 }

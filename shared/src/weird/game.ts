@@ -6,7 +6,10 @@ import { envOf } from './weather/env';
 import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
-import { ABILITY_KINDS, applyMove, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { ENERGY_HALF } from './cards/catalog';
+import { bonusDraw, gainEnergy, initCards } from './cards/state';
+import type { Cards, Deck } from './cards/types';
+import { ABILITY_KINDS, type Applied, applyMove, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -30,7 +33,7 @@ export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
 /** Khoá thế cờ theo luật thật (cả ability đã dùng / đã lộ, bộ đếm, nước thêm); ô qua đường chỉ tính khi có tốt ăn được. */
 function positionKey(state: WeirdState): string {
-  const { board, turn, castling, ep, extra, weather } = state;
+  const { board, turn, castling, ep, extra, weather, cards } = state;
   const cells = board.map((p) =>
     p
       ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}`
@@ -40,7 +43,18 @@ function positionKey(state: WeirdState): string {
   const wx = weather
     ? [weather.kind, weather.tiles.map((t) => `${t.skill}:${t.squares.join('.')}:${t.left}`).join(';'), weather.lost ? `${weather.lost.color}${weather.lost.reason}` : '-'].join('|')
     : '-';
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx].join(' ');
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards)].join(' ');
+}
+
+/** Phần bài của khoá thế cờ: tay, chờ, số lá còn trong bộ, số lá đã đánh, năng lượng, sương, Lượt Ma. */
+function cardsKey(cards: Cards | null): string {
+  if (!cards) return '-';
+  const side = (c: Cards['w']) => `${c.hand.join('+')}/${c.queue.join('+')}/${c.deck.length}/${c.played}/${c.energy}`;
+  const fog = cards.fog ? `${cards.fog.color}${cards.fog.left}` : '-';
+  const ghost = cards.ghost
+    ? `${cards.ghost.color}${cards.ghost.turns}:${Object.entries(cards.ghost.at).map(([id, sq]) => `${id}=${sq}`).sort().join('.')}`
+    : '-';
+  return [side(cards.w), side(cards.b), fog, ghost].join('|');
 }
 
 export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
@@ -52,7 +66,9 @@ export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[
 /** Khởi đầu tìm kiếm với thông tin bên đang đi được phép biết. */
 export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
-export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number } = {}): WeirdState {
+/** decks: bộ bài hai bên (cần seed); không truyền thì ván không có bài. */
+export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck> } = {}): WeirdState {
+  if (options.decks && options.seed === undefined) throw new Error('Ván có bộ bài cần hạt giống (seed).');
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
     return loadouts[color][id] ?? [];
@@ -66,6 +82,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
     fullmove: 1,
     extra: null,
     weather: options.seed === undefined ? null : initWeather(options.seed),
+    cards: options.decks && options.seed !== undefined ? initCards(options.decks, options.seed) : null,
   });
 }
 
@@ -179,15 +196,34 @@ export const weirdCanPass = (state: WeirdState): boolean =>
 
 export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
 
+/** Năng lượng từ nước vừa đi: chỉ quân bị bên đi ăn trực tiếp (sự kiện capture), không tính Boom, thời tiết, cháy. */
+function energize(applied: Applied, mover: Color): Applied {
+  const cards = applied.state.cards;
+  if (!cards) return applied;
+  let next = cards;
+  for (const event of applied.events) {
+    if (event.type !== 'capture') continue;
+    const victim = applied.removed.find((p) => p.id === event.target);
+    if (victim) next = gainEnergy(next, mover, ENERGY_HALF[victim.type]);
+  }
+  return next === cards ? applied : { ...applied, state: { ...applied.state, cards: next } };
+}
+
+/** Lượt vừa đổi: bên mới chưa đánh lá nào, rồi xét mốc thêm bài. */
+function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
+  if (!state.cards) return state;
+  return bonusDraw({ ...state, cards: { ...state.cards, turnCard: false } });
+}
+
 /** Áp dụng một hành động đã lấy từ danh sách nước hợp lệ. */
 export function advanceWeird(state: WeirdState, move: WeirdMove, projectWeather = false) {
-  const applied = applyMove(state, move);
+  const applied = energize(applyMove(state, move), state.turn);
   // Nước thêm của Xe chưa đổi lượt, nên chưa chạy nhịp thời tiết.
   const ticked = applied.state.extra === null && applied.state.weather
     ? advanceWeather(applied.state, projectWeather)
     : { state: applied.state, events: [] };
   const events = [...applied.events, ...ticked.events];
-  const next = withSeen(ticked.state, state.seen);
+  const next = withSeen(ticked.state.extra === null ? turnChanged(ticked.state) : ticked.state, state.seen);
   const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0
     ? crown(next)
     : null;
@@ -197,7 +233,7 @@ export function advanceWeird(state: WeirdState, move: WeirdMove, projectWeather 
   const after = crowned.state.weather
     ? advanceWeather(crowned.state, projectWeather)
     : { state: crowned.state, events: [] };
-  return { state: withSeen(after.state, next.seen), events: [...events, ...crowned.events, ...after.events], crowned: true };
+  return { state: withSeen(turnChanged(after.state), next.seen), events: [...events, ...crowned.events, ...after.events], crowned: true };
 }
 
 /**

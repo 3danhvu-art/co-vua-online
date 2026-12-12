@@ -164,7 +164,7 @@ describe('useWeirdBot', () => {
     const { snapshot, level } = sent[0];
     expect(level).toBe('easy');
     // Danh sách trường cho phép ghi cứng theo WeirdHintSnapshot (shared/src/weird/view.ts), không suy từ chính hàm tạo snapshot.
-    expect(Object.keys(snapshot).sort()).toEqual(['board', 'castling', 'ep', 'extra', 'fullmove', 'halfmove', 'turn', 'weather']);
+    expect(Object.keys(snapshot).sort()).toEqual(['board', 'cards', 'castling', 'ep', 'extra', 'fullmove', 'halfmove', 'turn', 'weather']);
     expect(Object.keys(snapshot.weather!).sort()).toEqual(['burned', 'fallen', 'kind', 'lost', 'next', 'pending', 'plan', 'ply', 'tiles', 'warn']);
     expect(snapshot).toEqual(weirdHintSnapshot(state));
     // Ability chưa lộ của người (Đen) không có trong snapshot; của máy (Trắng) thì có.

@@ -1,3 +1,5 @@
+import type { Color } from '../../rules';
+
 /** Mã 12 lá bài, theo thứ tự bảng mục 3 của spec. */
 export type CardCode =
   | 'cool'
@@ -17,3 +19,37 @@ export type CardCode =
 export type Deck = readonly CardCode[];
 
 export type CardGroup = 'reduce' | 'remove' | 'convert' | 'boost' | 'control' | 'draw';
+
+/** Phần bài của một bên trong ván. */
+export type CardSide = {
+  /** Lá còn lại trong bộ, [0] là lá trên cùng. */
+  deck: readonly CardCode[];
+  hand: readonly CardCode[];
+  /** Hàng chờ đổi (tay đã đủ), lá cũ nhất trước. */
+  queue: readonly CardCode[];
+  /** Số lá đã đánh, tối đa MAX_PLAYED. */
+  played: number;
+  /** Năng lượng tính bằng nửa điểm; dưới ENERGY_PER_CARD sau khi đổi ra lá. */
+  energy: number;
+};
+
+/** Lượt Ma (chi tiết ở task sau): bên dùng, số lượt còn lại, vị trí thật của quân. */
+export type Ghost = { color: Color; turns: number; at: Readonly<Record<string, number>> };
+
+export type Cards = {
+  w: CardSide;
+  b: CardSide;
+  /** Bộ 20 lá gốc của mỗi bên, công khai. */
+  lists: Readonly<Record<Color, Deck>>;
+  /** RNG riêng của bài, tách khỏi RNG thời tiết. */
+  rng: number;
+  /** Bên đang đi đã đánh 1 lá trong lượt này. */
+  turnCard: boolean;
+  /** Ply của mốc thêm bài kế tiếp. */
+  bonusAt: number;
+  fog: { color: Color; left: number } | null;
+  ghost: Ghost | null;
+};
+
+/** Đổi bài: số = vị trí lá trên tay bỏ đi để lấy lá chờ cũ nhất; 'drop' = bỏ lá chờ cũ nhất. */
+export type SwapInput = { swap: number | 'drop' };
