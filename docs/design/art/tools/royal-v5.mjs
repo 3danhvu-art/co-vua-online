@@ -42,14 +42,13 @@ const L = (k, add, extra = {}) => ({ k, add, ...extra });
 const DESIGN = {
   // foot soldier: round helm, small pauldrons, a longer steel cuirass, crimson tabard tail, steel legs = default bell
   p: [
-    L('steel', [poly([[38, 52], [62, 52], [66, 62], [72, 75], [28, 75], [34, 62]]), ...BASE]),
-    L('red', [poly([[42, 64], [58, 64], [61, 76], [39, 76]])], { o: 1 }),
-    L('steel', [poly([[35, 42], [65, 42], [66, 58], [59, 67], [41, 67], [34, 58]])], { line: [capsule(50, 46, 50, 63, 2.6)] }),
-    L('steel', [circle(31, 45, 6.5), circle(69, 45, 6.5)]),
-    L('gold', [rect(25, 41, 37, 45, 2), rect(63, 41, 75, 45, 2)], { o: 1 }),
-    L('steel', [circle(50, 27, 13), rect(37, 27, 63, 39, 2)], { line: [capsule(42, 30, 58, 30, 3.4)] }),
-    L('gold', [rect(37, 38, 63, 43, 2)], { o: 1 }),
-    L('gold', [capsule(50, 12, 50, 21, 5)], { o: 1 }),
+    // pawn: the default pawn (round head, collar, bell) in its side colour, crimson scarf, holding a short spear
+    L('body', [circle(50, 27, 13), poly([[38, 47], [62, 47], [66, 60], [72, 75], [28, 75], [34, 60]]), ...BASE]),
+    L('red', [rect(31, 40, 69, 49, 4)], { o: 1 }),
+    L('red', [poly([[56, 47], [63, 47], [60, 60], [55, 58]])], { o: 1 }),
+    L('steel', [poly([[80, 10], [85, 20], [80, 26], [75, 20]])]),
+    L('brass', [rect(78, 25, 82, 78, 1)], { o: 1 }),
+    L('gold', [rect(76.5, 50, 83.5, 56, 1.5)], { o: 1 }),
     rim,
   ],
   // castle warden: brass fortress armour, big square chest, crimson tower tabard, battlement great helm
@@ -78,39 +77,42 @@ const DESIGN = {
   n: [
     L('red', [circle(60, 6, 6), circle(68, 12, 6.5), circle(76, 20, 7), circle(82, 30, 7), circle(86, 42, 7), circle(87, 54, 6.5), circle(84, 65, 6)]),
     L('body', [PIECES.n.add[0], ...BASE]),
-    L('steel', [poly([[37, 21], [41, 18], [35, 33], [23, 45], [16, 48], [15, 43], [25, 32]])]),
-    L('gold', [capsule(39, 21, 21, 43, 2.4)], { o: 1 }),
-    L('dark', [circle(45, 31, 4.2)], { o: 0 }),
+    L('steel', [poly([[34, 23], [38, 20], [31, 33], [22, 44], [16, 48], [15, 43], [24, 32]])]),
+    L('gold', [capsule(35, 23, 19, 44, 2.2)], { o: 1 }),
+    L('dark', [circle(51, 30, 4.2)], { o: 0 }),
     L('red', [poly([[47, 54], [80, 52], [79, 66], [75, 76], [29, 76], [32, 67], [41, 59]])], { o: 1 }),
     L('gold', [poly([[46, 53], [80, 50], [80, 55], [46, 58]])], { o: 1 }),
     rim,
   ],
   // king: royal silk robe on the default round body, ermine mantle, diagonal sash, big crown with a cross (no armour)
   k: [
-    L('silk', [ellipse(50, 50, 32, 21), poly([[38, 64], [62, 64], [68, 77], [32, 77]]), ...BASE], { line: [capsule(50, 40, 50, 76, 2.6)] }),
-    L('red', [capsule(28, 42, 64, 66, 7)], { o: 1 }),
-    L('gold', [circle(64, 66, 4)], { o: 1 }),
-    L('fur', [ellipse(50, 36, 27, 8)], { o: 1, line: [circle(32, 36, 1.7), circle(44, 39, 1.7), circle(56, 39, 1.7), circle(68, 36, 1.7)] }),
-    L('gold', [poly([[30, 32], [30, 16], [38, 22], [44, 12], [50, 19], [56, 12], [62, 22], [70, 16], [70, 32]])], { o: 1 }),
-    L('red', [circle(50, 26, 3.2), circle(38, 27, 2.4), circle(62, 27, 2.4)], { o: 0 }),
-    L('gold', [rect(45, 0, 55, 13, 1.5), rect(39.5, 3, 60.5, 9, 1.5)], { o: 1 }),
+    // king: royal silk robe; a big gold crown grows straight out of the body (no hat line), cross on top;
+    // a gold belt with a crimson brooch and a gold hem panel instead of the sash
+    L('silk', [ellipse(50, 52, 32, 20), poly([[38, 64], [62, 64], [68, 77], [32, 77]]), ...BASE]),
+    L('gold', [poly([[24, 44], [22, 18], [33, 27], [41, 13], [50, 22], [59, 13], [67, 27], [78, 18], [76, 44]])], { o: 1 }),
+    L('red', [circle(50, 35, 3.6), circle(36, 37, 2.6), circle(64, 37, 2.6)], { o: 0 }),
+    L('gold', [rect(43.5, -1, 56.5, 17, 1.5), rect(37, 3, 63, 10, 1.5)], { o: 1 }),
+    L('gold', [rect(20, 56, 80, 61, 2)], { o: 1 }),
+    L('red', [poly([[50, 53], [55, 58.5], [50, 64], [45, 58.5]])], { o: 1 }),
+    L('red', [poly([[43, 64], [57, 64], [62, 79], [38, 79]])], { o: 1 }),
+    L('gold', [capsule(50, 66, 50, 77, 2.4)], { o: 0 }),
     rim,
   ],
   // queen: the default queen (cup crown with five balls) in silk, wearing a crimson mantle with gold clasps,
   // a gold crown band with gems, a pearl necklace with a crimson pendant
   q: [
-    L('red', [poly([[24, 50], [76, 50], [88, 86], [12, 86]])]),
+    L('red', [poly([[24, 62], [76, 62], [88, 86], [12, 86]])]),
     L('gold', [poly([[12, 86], [16, 70], [20, 70], [17, 86]]), poly([[88, 86], [84, 70], [80, 70], [83, 86]])], { o: 1 }),
     L('silk', [poly([[15, 23], [29, 47], [33, 20], [42, 45], [50, 18], [58, 45], [67, 20], [71, 47], [85, 23], [76, 67], [24, 67]]), rect(26, 62, 74, 71, 3), ...BASE]),
     L('gold', [circle(15, 21, 6), circle(33, 18, 6), circle(50, 16, 6), circle(67, 18, 6), circle(85, 21, 6)], { o: 1 }),
     L('red', [circle(50, 16, 2.6)], { o: 0 }),
     L('gold', [rect(26, 60, 74, 67, 2.5)], { o: 1 }),
     L('red', [circle(38, 63.5, 2.2), circle(50, 63.5, 2.6), circle(62, 63.5, 2.2)], { o: 0 }),
-    L('red', [poly([[22, 49], [33, 49], [32, 70], [28, 87], [13, 87], [17, 70]]), poly([[67, 49], [78, 49], [83, 70], [87, 87], [72, 87], [68, 70]])]),
-    L('gold', [poly([[31, 51], [33, 51], [31, 70], [28, 86], [26, 86], [29, 70]]), poly([[67, 51], [69, 51], [71, 70], [74, 86], [72, 86], [69, 70]])], { o: 0 }),
+    L('red', [poly([[23, 62], [33, 62], [32, 72], [28, 87], [13, 87], [17, 72]]), poly([[67, 62], [77, 62], [83, 72], [87, 87], [72, 87], [68, 72]])]),
+    L('gold', [poly([[31, 64], [33, 64], [31, 72], [28, 86], [26, 86], [29, 72]]), poly([[67, 64], [69, 64], [71, 72], [74, 86], [72, 86], [69, 72]])], { o: 0 }),
     L('gold', [capsule(34, 50, 50, 55, 2.6), capsule(50, 55, 66, 50, 2.6)], { o: 0 }),
     L('red', [poly([[46, 54], [54, 54], [50, 60]])], { o: 1 }),
-    L('gold', [circle(25, 52, 4), circle(75, 52, 4)], { o: 1 }),
+    L('gold', [circle(26, 64, 4), circle(74, 64, 4)], { o: 1 }),
     rim,
   ],
 };
