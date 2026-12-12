@@ -32,3 +32,4 @@ export { analyseWeird, toMoveInput, type WeirdAnalysis } from './engine';
 export { searchWeirdBot, type BotSearch, type Candidate } from './bot/search';
 export { evaluateWeirdBot } from './bot/evaluate';
 export { chooseBotMove, LEVELS, pickCandidate, type BotLevel } from './bot/levels';
+export * from './cards';
