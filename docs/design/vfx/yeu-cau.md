@@ -63,13 +63,13 @@ AI 3: phần 4 của `docs/design/art/skin-checklist.md` (nhánh `design/ai3-ski
 
 Cho tới khi tài liệu vai được sửa, AI 2 chỉ làm trong thư mục hiện có (`web/src/vfx/`, `web/public/vfx/`, `docs/design/vfx/`): bản nháp VFX skin mặc định và trang xem thử để duyệt trước, chưa sửa `board-effects.css`.
 
-## 4. Skin Anh đào lên rare (chủ dự án duyệt 2026-12-12; gửi Dev)
+## 4. Skin Anh đào lên rare (chủ dự án duyệt 2026-12-12; gửi Dev) — ĐÃ XONG (PR #21: điểm móc `mate`; Supabase: Anh đào rare, Royal Crimson epic)
 
 Chủ dự án duyệt VFX đi quân và ăn quân cho `sakura-blossom` và nâng skin lên **rare**. Đã sửa `web/public/art/skins/sakura-blossom/skin.json` (`rarity: "rare"`, `fx: ["move", "capture"]`) và thêm sprite `fx/` cùng CSS trong `web/src/ui/board-effects.css`.
 
 Shop đọc độ hiếm từ bảng `skins` trên Supabase, nên cần Dev thêm migration: `update skins set rarity = 'rare' where id = 'sakura-blossom';` (và giá, nếu giá đi theo độ hiếm).
 
-## 5. Royal Crimson: điểm móc chiếu hết và bậc độ hiếm (gửi Dev, 2026-12-12)
+## 5. Royal Crimson: điểm móc chiếu hết và bậc độ hiếm (gửi Dev, 2026-12-12) — ĐÃ XONG (PR #21: điểm móc `mate`; Supabase: Anh đào rare, Royal Crimson epic)
 
 - Cần thêm hiệu ứng `mate` trên **ô vua bị chiếu hết** (cả vua của mình lẫn vua đối thủ), skin của bên bị chiếu hết, trong `boardFx` (`web/src/ui/board-fx.tsx`). Hiện `result-*` chỉ gắn vào vua bên dưới bàn và không phân biệt chiếu hết với đầu hàng/hết giờ. AI 2 đã có sprite `mate` (vương miện văng) cho Royal Crimson.
 - Royal Crimson có thêm `promote` (bậc epic) và `result-win/lose/draw` (bậc legendary) theo yêu cầu chủ dự án. Nếu nâng bậc skin thì cần sửa `rarity` trong bảng `skins` trên Supabase.

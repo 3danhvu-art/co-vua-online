@@ -94,6 +94,106 @@
       "layer": "over",
       "still": 4,
       "blankEnd": true
+    },
+    "idle-r": {
+      "file": "idle-r.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 6,
+      "layer": "over",
+      "loop": true
+    },
+    "idle-n": {
+      "file": "idle-n.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 6,
+      "layer": "over",
+      "loop": true
+    },
+    "idle-b": {
+      "file": "idle-b.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 6,
+      "layer": "over",
+      "loop": true
+    },
+    "idle-q": {
+      "file": "idle-q.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 6,
+      "layer": "over",
+      "loop": true
+    },
+    "idle-k": {
+      "file": "idle-k.png",
+      "frame": 40,
+      "frames": 8,
+      "fps": 6,
+      "layer": "over",
+      "loop": true
     }
+  },
+  "idle": {
+    "file": "idle-r.png",
+    "frame": 40,
+    "frames": 8,
+    "fps": 6,
+    "layer": "over",
+    "loop": true,
+    "byPiece": {
+      "r": "idle-r",
+      "n": "idle-n",
+      "b": "idle-b",
+      "q": "idle-q",
+      "k": "idle-k"
+    }
+  },
+  "promote": {
+    "file": "promote.png",
+    "frame": 40,
+    "frames": 12,
+    "fps": 12,
+    "layer": "over",
+    "still": 6,
+    "blankEnd": true
+  },
+  "mate": {
+    "file": "mate.png",
+    "frame": 40,
+    "frames": 12,
+    "fps": 12,
+    "layer": "over",
+    "still": 4,
+    "blankEnd": true
+  },
+  "result-win": {
+    "file": "result-win.png",
+    "frame": 40,
+    "frames": 24,
+    "fps": 12,
+    "layer": "over",
+    "still": 12,
+    "blankEnd": true
+  },
+  "result-lose": {
+    "file": "result-lose.png",
+    "frame": 40,
+    "frames": 24,
+    "fps": 12,
+    "layer": "over",
+    "still": 12,
+    "blankEnd": true
+  },
+  "result-draw": {
+    "file": "result-draw.png",
+    "frame": 40,
+    "frames": 24,
+    "fps": 12,
+    "layer": "over",
+    "still": 12,
+    "blankEnd": true
   }
 }
