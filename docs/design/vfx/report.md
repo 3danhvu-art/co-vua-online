@@ -10,6 +10,10 @@ Branch: `design/ai2-vfx`. Scope of this demo: the playback stage plus 5 effects,
 | `death.burned` | one-shot, 1.17 s | the square of the piece that burned | burning cracks spread from the body, the piece glows, turns to ash, collapses into a heap that blows away. Pass `sprite` and remove the piece when it starts. |
 | `ability.bash` | one-shot, 0.75 s | `[square the pushed piece left, square it was pushed to]` | hard impact bar and clash lines at the contact edge (no explosion), dust, wind streaks trailing the pushed piece. No hands or limbs. |
 | `weather.carpet` | loop, 2 s | every Fire Carpet square | (pixelfx) the square broken into dark basalt slabs with lava flowing in the cracks, low flames and embers, all under the piece; taller flames lick up round the piece's foot over it. Crack pattern varies by square. |
+| `weather.chill` | loop, 2 s | every Chill square | (pixelfx) a cold glaze, feathered frost creeping from the edges and low mist under the piece; snow sinking and frost crusted on the piece's foot over it. Pass that square's piece as `sprite`, one call per square. |
+| `weather.quake` | loop, 2 s | every Quake square | (pixelfx) an earthy film with a jagged rift and corner cracks under the piece; twice a loop the rift gapes, a ripple runs out and dust bursts up; pebbles hop at the foot and tremor marks shiver at the square's sides (over). |
+| `weather.collapse` | loop, 2 s | every hole | (pixelfx) the square fallen in: ragged rim, broken slabs, banded far wall, depth to black, crumbs dropping in. Under only. |
+| `death.fell` | one-shot, 1.17 s | the hole the piece fell into | (pixelfx) the piece wobbles, drops into the hole darkening as it sinks out of sight, crumbs follow, dust puffs up. Pass `sprite` and remove the piece at once; keep `weather.collapse` running on that square. |
 | `weather.wall` | loop, 2 s | every Ice Wall square | (pixelfx) the piece sealed in a softly rounded block of ice with fracture planes and a bright top face; frost crusts, ice caps and rime ticks on the piece itself; ice chunks at the foot; a glint slides across. Call once per square with that square's piece as `sprite` (or none for an empty square). |
 
 Preview: open `docs/design/vfx/index.html` directly (single self-contained file, works from `file://`). Animated GIFs of every effect are in `docs/design/vfx/gif/`. Edit `page.html` / `preview.ts`, then rebuild with `node docs/design/vfx/build.mjs`.
@@ -30,9 +34,9 @@ startAmbient(canvas, name, squares, board, { sprite? }): () => void   // returns
 
 ## pixelfx effects
 
-Fire Rock, Fire Carpet and Ice Wall are made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, Patch and Hugo Duprez), vendored in `web/src/vfx/pixelfx/` with its licence and a README of what was taken. `web/src/vfx/bridge.ts` bakes each effect once per seed and piece into RGBA frames (12 fps one-shots, 8 fps loops) and the stage draws them as images: pixelfx "back" on the under canvas, "front" on the over canvas. Loops are clipped to their own square.
+Every weather effect (Fire Rock, Fire Carpet, Ice Wall, Chill, Quake, Collapse) and `death.fell` are made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, Patch and Hugo Duprez), vendored in `web/src/vfx/pixelfx/` with its licence and a README of what was taken. `web/src/vfx/bridge.ts` bakes each effect once per seed and piece into RGBA frames (12 fps one-shots, 8 fps loops) and the stage draws them as images: pixelfx "back" on the under canvas, "front" on the over canvas. Loops are clipped to their own square.
 
-Departures from style.md section 9, approved by the owner for these three: pixelfx uses true translucency (the ice glass) and additive glow (lava, flash). Glow is kept low; it can be removed entirely by baking with `light: 0` if wanted.
+Departures from style.md section 9, approved by the owner for these: pixelfx uses true translucency (the ice glass) and additive glow (lava, flash). Glow is kept low; it can be removed entirely by baking with `light: 0` if wanted.
 
 ## Rules followed (style.md section 9)
 
@@ -40,6 +44,6 @@ Checked by `web/src/vfx/vfx.test.ts`: for the painter effects (burn, bash), inte
 
 ## For Claude (code)
 
-- Mount two canvases (under and over the pieces) on `PixelBoard` and `GameBoard` and call the two functions from the `WeirdEvent` stream (`skill`, `burned`, `push`). For `burned`, pass the piece image as `sprite` and remove the piece at once. Nothing here touches game logic.
+- Mount two canvases (under and over the pieces) on `PixelBoard` and `GameBoard` and call the two functions from the `WeirdEvent` stream (`skill`, `burned`, `push`) and the weather tiles. For `burned` and a piece lost in a hole (`fell`), pass the piece image as `sprite` and remove the piece at once. For Ice Wall and Chill, start one loop per square with that square's piece (restart it when the piece changes). Nothing here touches game logic.
 - Needed for later effects: events for freeze, weakened and stun ending, or permission to read `piece.stun`, `piece.weak`, `piece.burn` directly for status effects.
 - The old CSS weather marks (`.wcb-fx.wall` and friends, gradients and flicker) break the alpha and no-gradient rule; they can be replaced by these effects once wired.

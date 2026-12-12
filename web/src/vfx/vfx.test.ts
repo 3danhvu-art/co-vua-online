@@ -14,7 +14,7 @@ const SPRITE = {
 };
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
-const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall'];
+const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell'];
 const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n));
 
 function record(name: string, frame: number) {
@@ -99,6 +99,22 @@ describe('pixelfx weather', () => {
     const onPiece = SPRITE.pixels.filter((p) => overPx.some(([x, y]) => x === c.x + p.x && y === c.y + p.y));
     expect(onPiece.length).toBe(SPRITE.pixels.length); // the glass covers it all, frost or not
     expect(AMBIENT['weather.wall'].frames).toBe(16);
+  });
+  it('falling into a hole: the piece is redrawn at first, then gone into the ground', () => {
+    const c = cellsFor('death.fell')[0];
+    const first = record('death.fell', 0).underPx;
+    expect(SPRITE.pixels.every((p) => first.some(([x, y]) => x === c.x + p.x && y === c.y + p.y))).toBe(true);
+    const e = ONE_SHOT['death.fell'];
+    expect(record('death.fell', e.frames - 1).underPx.length).toBe(0);
+  });
+  it('quake and chill draw over the piece only at its foot or the square sides', () => {
+    for (const name of ['weather.quake', 'weather.chill']) {
+      for (let frame = 0; frame < 16; frame++) {
+        const c = cellsFor(name)[0];
+        const pts = record(name, frame).overPx.filter(([x, y]) => x >= c.x && x < c.x + CELL && y >= c.y && y < c.y + CELL);
+        if (name === 'weather.quake') for (const [x, y] of pts) expect(y - c.y >= 30 || x - c.x <= 4 || x - c.x >= 35, `${x},${y}`).toBe(true);
+      }
+    }
   });
   it('fire rock starts at least three squares away from its target and lands on it', () => {
     const target = cellsFor('weather.rock')[0];

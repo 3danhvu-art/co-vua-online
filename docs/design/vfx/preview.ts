@@ -14,6 +14,10 @@ const SCENES: Scene[] = [
   { label: 'Bash Push: e5 slams the target up to e6', name: 'ability.bash', squares: ['e5', 'e6'], kind: 'once' },
   { label: 'Fire Carpet (loop), a1 d4 g7', name: 'weather.carpet', squares: ['a1', 'd4', 'g7'], kind: 'loop' },
   { label: 'Ice Wall (loop), c3 e5 f6', name: 'weather.wall', squares: ['c3', 'e5', 'f6'], kind: 'loop' },
+  { label: 'Chill (loop), a1 e1 b5', name: 'weather.chill', squares: ['a1', 'e1', 'b5'], kind: 'loop' },
+  { label: 'Quake (loop), d4 g7 h3', name: 'weather.quake', squares: ['d4', 'g7', 'h3'], kind: 'loop' },
+  { label: 'Collapse hole (loop), c5 f3 e8', name: 'weather.collapse', squares: ['c5', 'f3', 'e8'], kind: 'loop' },
+  { label: 'Piece falls into a hole, e8', name: 'death.fell', squares: ['e8'], kind: 'once' },
 ];
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -67,7 +71,7 @@ function restartLoops() {
     const scene = SCENES[Number(box.dataset.loop)];
     // Ice Wall frosts the piece inside: one call per square, each with its own piece (or none).
     scene.squares.forEach((sq) => {
-      const sprite = scene.name === 'weather.wall' ? pieceImgs.get(sq) : undefined;
+      const sprite = scene.name === 'weather.wall' || scene.name === 'weather.chill' ? pieceImgs.get(sq) : undefined;
       stops.set(`${scene.name}:${sq}`, startAmbient(target, scene.name, [sq], board(), { sprite }));
     });
   });
@@ -81,7 +85,7 @@ SCENES.forEach((scene, i) => {
     b.textContent = `▶ ${scene.label}`;
     b.onclick = () => {
       // Burned: the game removes the piece and the effect redraws it, so hide it while it plays.
-      const img = scene.name === 'death.burned' ? pieceImgs.get(scene.squares[0]) : undefined;
+      const img = scene.name === 'death.burned' || scene.name === 'death.fell' ? pieceImgs.get(scene.squares[0]) : undefined;
       if (img) img.style.visibility = 'hidden';
       void playEffect(target, scene.name, scene.squares, board(), { delayMs: 0, sprite: img }).then(() => {
         setTimeout(() => img && (img.style.visibility = ''), 600);

@@ -1,6 +1,10 @@
+import * as chillFloor from './pixelfx/fx/weird/chill-floor.js';
 import * as fireRock from './pixelfx/fx/weird/fire-rock.js';
 import * as iceBlock from './pixelfx/fx/weird/ice-block.js';
 import * as lavaFloor from './pixelfx/fx/weird/lava-floor.js';
+import * as pit from './pixelfx/fx/weird/pit.js';
+import * as pitFall from './pixelfx/fx/weird/pit-fall.js';
+import * as quakeFloor from './pixelfx/fx/weird/quake-floor.js';
 import { pixelfx } from './bridge';
 import { ASH, CRUST, LAVA, STONE, WHITE } from './palette';
 import { dashes, diamond, type Effect, rnd, sign, type Sprite } from './pixels';
@@ -15,6 +19,16 @@ const carpet = pixelfx('weather.carpet', lavaFloor, { fps: 8, frames: 16, still:
 // Fire Rock: a boulder bigger than a square falls on a slant from over four squares up in a comet of flame,
 // smashes into burning chunks and leaves a scorched dent (shadow and dent under the pieces).
 const rock = pixelfx('weather.rock', fireRock, { fps: 12, frames: 14, still: 5, seeds: [6] });
+// Chill: frost glaze and feathered frost over the square, low mist (under the piece); snow sinking and frost
+// crusted on the piece's foot over it. Pass the piece sprite.
+const chill = pixelfx('weather.chill', chillFloor, { fps: 8, frames: 16, still: 0, seeds: [2, 5], usesSprite: true, clip: true });
+// Quake: a jagged rift across the square gapes twice a loop, a ripple and dust (under); pebbles hop at the
+// piece's foot and tremor marks shiver at the square's sides (over).
+const quake = pixelfx('weather.quake', quakeFloor, { fps: 8, frames: 16, still: 1, seeds: [3, 8], clip: true });
+// Collapse: the square fallen in, a hole with a banded far wall and crumbs dropping in. Under only.
+const collapse = pixelfx('weather.collapse', pit, { fps: 8, frames: 16, still: 0, seeds: [5], clip: true });
+// A piece dropping into a Collapse hole: pass its sprite and remove it at once; the hole loop keeps playing.
+const fell = pixelfx('death.fell', pitFall, { fps: 12, frames: 14, still: 4, seeds: [5], usesSprite: true });
 
 /* ---------- Piece burned to ash (one-shot) ---------- */
 // Needs the piece sprite: burning cracks spread out from the body, the piece glows, turns to ash,
@@ -210,9 +224,13 @@ export const ONE_SHOT: Record<string, Effect> = {
   'weather.rock': rock,
   'death.burned': burned,
   'ability.bash': bash,
+  'death.fell': fell,
 };
 /** Looping effects by name. */
 export const AMBIENT: Record<string, Effect> = {
   'weather.carpet': carpet,
   'weather.wall': wall,
+  'weather.chill': chill,
+  'weather.quake': quake,
+  'weather.collapse': collapse,
 };
