@@ -39,12 +39,14 @@ type Board = {
   landed?: { to: string; side: FxSide; capture: boolean; promote: boolean } | null;
   /** King square in check and the side that gave check. */
   check?: { square: string; by: FxSide } | null;
+  /** King square of the checkmated side (either side), in that side's skin. */
+  mate?: { square: string; side: FxSide } | null;
   judgement?: { square: string; kind: MoveKind } | null;
   result?: { square: string; outcome: Outcome } | null;
 };
 
 /** Effects per square, in a fixed order. */
-export function boardFx({ own, sideSkins, landed, check, judgement, result }: Board): Record<string, Fx[]> {
+export function boardFx({ own, sideSkins, landed, check, mate, judgement, result }: Board): Record<string, Fx[]> {
   const skinOf = (side: FxSide) => sideSkins?.[side] ?? own;
   const out: Record<string, Fx[]> = {};
   const add = (square: string, name: string, skin: string) => (out[square] ??= []).push({ name, skin });
@@ -53,6 +55,7 @@ export function boardFx({ own, sideSkins, landed, check, judgement, result }: Bo
     if (landed.promote) add(landed.to, 'promote', skinOf(landed.side));
   }
   if (check) add(check.square, 'check', skinOf(check.by));
+  if (mate) add(mate.square, 'mate', skinOf(mate.side));
   if (judgement) add(judgement.square, `eval-${judgement.kind}`, own);
   if (result) add(result.square, `result-${result.outcome}`, own);
   return out;
