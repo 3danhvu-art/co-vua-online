@@ -1,4 +1,4 @@
-import { AMBIENT_NAMES, type Board, ONE_SHOT_NAMES, playEffect, startAmbient } from '../../../web/src/vfx/index';
+import { AMBIENT_NAMES, type Board, ONE_SHOT_NAMES, playEffect, startAmbient, startWarning, warningIcon } from '../../../web/src/vfx/index';
 
 const FILES = 'abcdefgh';
 /** Piece images are inlined at build time so the page works when opened as a single file. */
@@ -110,5 +110,23 @@ $('scale').onchange = $('orient').onchange = () => {
   draw();
   restartLoops();
 };
+// Weather warning frame: pick a skill and the moves left to the wave.
+const warnRow = document.createElement('div');
+warnRow.innerHTML = `Warning frame: <select id="wskill"><option value="">off</option>${['wall', 'chill', 'carpet', 'rock', 'quake', 'collapse'].map((k) => `<option>${k}</option>`).join('')}</select>
+  moves left <input id="wleft" type="range" min="1" max="8" value="8"> <b id="wn">8</b> <span id="wicon"></span>`;
+buttons.append(warnRow);
+let stopWarn = () => {};
+const restartWarn = () => {
+  stopWarn();
+  const skill = $<HTMLSelectElement>('wskill').value;
+  const left = Number($<HTMLInputElement>('wleft').value);
+  $('wn').textContent = String(left);
+  $('wicon').innerHTML = '';
+  if (!skill) return (stopWarn = () => {});
+  const icon = warningIcon(skill, 2);
+  if (icon) $('wicon').append(icon);
+  stopWarn = startWarning(target, skill, left, board());
+};
+$('wskill').onchange = $('wleft').oninput = restartWarn;
 $('names').textContent = `One-shot: ${ONE_SHOT_NAMES.join(', ')} · Loop: ${AMBIENT_NAMES.join(', ')}`;
 draw();

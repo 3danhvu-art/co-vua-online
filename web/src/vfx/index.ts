@@ -1,4 +1,5 @@
-import { AMBIENT, ONE_SHOT } from './effects';
+import { AMBIENT, ONE_SHOT, WARN, WARN_SKILLS, warnLevel } from './effects';
+import { emblem } from './pixelfx/fx/weird/warn-frame.js';
 import { BOARD, type Cell, CELL, type Effect, type Img, type Paint, type Sprite } from './pixels';
 
 export type Board = { squareSize: number; orientation: 'white' | 'black' };
@@ -217,3 +218,38 @@ export function startAmbient(target: Target, name: string, squares: string[], bo
   const sprite = options.sprite ? readSprite(options.sprite) ?? undefined : undefined;
   return stage.add({ effect, cells, sprite, once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
 }
+
+/**
+ * Weather warning frame round the board for the skill that is coming ('wall', 'chill', 'carpet', 'rock',
+ * 'quake' or 'collapse'), `movesLeft` moves before the wave (8 down to 1). It points at no square. Call it again
+ * after every move with the new count (stop the old one first); it grows from the corners and pulses at 2 and 1.
+ * Unknown skills are ignored. Returns a stop function.
+ */
+export function startWarning(target: Target, skill: string, movesLeft: number, board: Board): () => void {
+  if (!(WARN_SKILLS as readonly string[]).includes(skill) || !(movesLeft >= 1) || effectsOff()) return () => {};
+  const effect = WARN[`warn.${skill}.${warnLevel(movesLeft)}`];
+  const stage = stageOf(target, board);
+  if (!effect || !stage) return () => {};
+  return stage.add({ effect, cells: [{ x: 0, y: 0 }], once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
+}
+
+/**
+ * The emblem of a weather skill (26 x 26 native pixels) as a canvas scaled by a whole number, for the weather
+ * panel next to "next wave in N moves" or the board's outer frame. Null for an unknown skill or without a DOM.
+ */
+export function warningIcon(skill: string, scale = 1, glow = false): HTMLCanvasElement | null {
+  const img = emblem(skill, glow);
+  if (!img || typeof document === 'undefined') return null;
+  const k = Math.max(1, Math.floor(scale));
+  const cv = document.createElement('canvas');
+  cv.width = img.w * k;
+  cv.height = img.h * k;
+  cv.style.imageRendering = 'pixelated';
+  const src = canvasOf(img);
+  const g = cv.getContext('2d');
+  if (!g || !src) return cv;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(src, 0, 0, cv.width, cv.height);
+  return cv;
+}
+

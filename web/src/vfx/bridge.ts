@@ -16,8 +16,14 @@ type Spec = {
   usesSprite?: boolean;
   /** Keep every pixel inside the target square (loops: never spill onto the neighbours). */
   clip?: boolean;
+  /** Extra options for the effect (e.g. the warning frame's skill and level). */
+  options?: Record<string, unknown>;
+  /** A whole-board effect: drawn once at the board's top left, whatever the cells. */
+  board?: boolean;
 };
-const MAX_BAKES = 64;
+// Baked frames are kept until they pass this many bytes (a whole-board loop is about 6.5 MB).
+const MAX_BYTES = 48 * 1024 * 1024;
+let bytes = 0;
 
 const bakes = new Map<string, Baked>();
 const spriteIds = new WeakMap<Sprite, number>();
@@ -50,7 +56,7 @@ function layerImg(w: number, h: number, frame: ReturnType<typeof createFrame>, c
 export function bake(mod: FxModule, spec: Spec, seed: number, sprite?: Sprite): Baked {
   const [w, h] = mod.meta.size;
   const [ox, oy] = mod.meta.origin;
-  const fx = createFx(mod, { x: ox, y: oy, seed, drawPiece: false, piece: sprite ? pieceOf(sprite) : null });
+  const fx = createFx(mod, { ...spec.options, x: ox, y: oy, seed, drawPiece: false, piece: sprite ? pieceOf(sprite) : null });
   const frame = createFrame(w, h);
   const out: Baked = { ox, oy, under: [], over: [] };
   const clip: null | [number, number] = spec.clip ? [ox - CELL / 2, oy - CELL] : null;
@@ -63,6 +69,7 @@ export function bake(mod: FxModule, spec: Spec, seed: number, sprite?: Sprite): 
     fx.draw(frame, 'front');
     out.over.push(layerImg(w, h, frame, clip));
   }
+  for (const img of [...out.under, ...out.over]) if (img) bytes += img.data.length;
   return out;
 }
 
@@ -80,17 +87,20 @@ export function pixelfx(name: string, mod: FxModule, spec: Spec): Effect {
         sid = spriteIds.get(s) ?? nextSpriteId++;
         spriteIds.set(s, sid);
       }
-      for (const c of cells) {
+      for (const c of spec.board ? [{ x: 0, y: 0 }] : cells) {
         const seeds = spec.seeds ?? [1];
         const seed = seeds[(c.x / CELL + c.y / CELL) % seeds.length];
         const key = `${name}:${seed}:${sid}`;
         let b = bakes.get(key);
         if (!b) {
-          if (bakes.size >= MAX_BAKES) bakes.clear();
+          if (bytes > MAX_BYTES) {
+            bakes.clear();
+            bytes = 0;
+          }
           bakes.set(key, (b = bake(mod, spec, seed, s)));
         }
-        const x = c.x + CELL / 2 - b.ox;
-        const y = c.y + CELL - b.oy;
+        const x = spec.board ? -b.ox : c.x + CELL / 2 - b.ox;
+        const y = spec.board ? -b.oy : c.y + CELL - b.oy;
         const u = b.under[frame];
         const o = b.over[frame];
         if (u && underImage) underImage(u, x, y);

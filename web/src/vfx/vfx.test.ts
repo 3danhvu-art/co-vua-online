@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AMBIENT, ONE_SHOT } from './effects';
-import { AMBIENT_NAMES, cellOf, ONE_SHOT_NAMES, playEffect, startAmbient } from './index';
+import { AMBIENT, ONE_SHOT, WARN, warnLevel } from './effects';
+import { AMBIENT_NAMES, cellOf, ONE_SHOT_NAMES, playEffect, startAmbient, startWarning, warningIcon } from './index';
 import { ALLOWED } from './palette';
 import { type Cell, CELL, type Img } from './pixels';
 
@@ -126,6 +126,38 @@ describe('pixelfx weather', () => {
   });
 });
 
+describe('weather warning frames', () => {
+  it('one frame per skill and level, 8 fps loops', () => {
+    expect(Object.keys(WARN)).toHaveLength(18);
+    for (const e of Object.values(WARN)) expect(e.fps).toBe(8);
+    expect([8, 7, 6, 5, 4, 3, 2, 1].map(warnLevel)).toEqual([1, 1, 1, 2, 2, 2, 3, 3]);
+  });
+  it('stays on the board edge, under the pieces, and grows with the level', () => {
+    for (const skill of ['wall', 'chill', 'carpet', 'rock', 'quake', 'collapse']) {
+      const count: number[] = [];
+      for (const level of [1, 3]) {
+        const underPx: [number, number][] = [];
+        let over = 0;
+        WARN[`warn.${skill}.${level}`].draw({
+          frame: 3, cells: [], under: () => {}, over: () => {},
+          underImage: (img, x, y) => {
+            for (let i = 0; i < img.w * img.h; i++) if (img.data[i * 4 + 3] > 0) underPx.push([x + (i % img.w), y + Math.floor(i / img.w)]);
+          },
+          overImage: () => over++,
+        });
+        expect(over).toBe(0);
+        expect(underPx.length).toBeGreaterThan(0);
+        for (const [x, y] of underPx) {
+          expect(x >= 0 && y >= 0 && x < 320 && y < 320).toBe(true);
+          expect(Math.min(x, y, 319 - x, 319 - y), `${skill} draws inside the board at ${x},${y}`).toBeLessThan(34);
+        }
+        count.push(underPx.length);
+      }
+      expect(count[1], skill).toBeGreaterThan(count[0]);
+    }
+  });
+});
+
 describe('cellOf', () => {
   it('maps squares to pixels by orientation', () => {
     expect(cellOf('a8', 'white')).toEqual({ x: 0, y: 0 });
@@ -235,6 +267,18 @@ describe('stage', () => {
     await vi.advanceTimersByTimeAsync(700);
     expect(bottom.blit).toHaveBeenCalled();
     expect(top.blit).toHaveBeenCalled();
+  });
+
+  it('startWarning: unknown skill ignored; a known one draws on the board', async () => {
+    const { canvas, blit } = fakeCanvas();
+    expect(() => startWarning(canvas, 'nope', 5, board)()).not.toThrow();
+    expect(() => startWarning(canvas, 'wall', 0, board)()).not.toThrow();
+    expect(warningIcon('nope')).toBeNull();
+    expect(warningIcon('rock', 2)?.width).toBe(52);
+    const stop = startWarning(canvas, 'quake', 2, board);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(blit).toHaveBeenCalled();
+    stop();
   });
 
   it('name lists match the effect tables', () => {

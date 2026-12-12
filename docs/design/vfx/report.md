@@ -32,6 +32,10 @@ startAmbient(canvas, name, squares, board, { sprite? }): () => void   // returns
 - Pass `delayMs: 180` for effects that follow a piece slide.
 - Reduced motion (`data-motion='reduce'` or the OS setting, unless `data-motion='full'`): one still frame for 300 ms, loops show one still frame. `data-move-effects='off'`: nothing is drawn.
 
+## Weather warning frames
+
+`startWarning(target, skill, movesLeft, board)` draws a frame round the whole board (under the pieces, never on a single square) for the skill that is coming: `wall` ice bricks, `chill` frost feathers and snow, `carpet` a lava seam with embers, `rock` a dark rim with glowing nuggets and fireballs streaking across, `quake` an earth rim with a jolting crack and dust, `collapse` the edge crumbling into black notches. It creeps in from the corners: level 1 at 8 to 6 moves left, level 2 at 5 to 3, full and pulsing at 2 and 1. Each corner carries the skill's emblem (under the corner pieces). `warningIcon(skill, scale)` gives the same emblem as a canvas for the weather panel. Call `startWarning` again after every move (stop the old one). The game must know the skill 8 moves early: see `yeu-cau.md`.
+
 ## pixelfx effects
 
 Every weather effect (Fire Rock, Fire Carpet, Ice Wall, Chill, Quake, Collapse) and `death.fell` are made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, Patch and Hugo Duprez), vendored in `web/src/vfx/pixelfx/` with its licence and a README of what was taken. `web/src/vfx/bridge.ts` bakes each effect once per seed and piece into RGBA frames (12 fps one-shots, 8 fps loops) and the stage draws them as images: pixelfx "back" on the under canvas, "front" on the over canvas. Loops are clipped to their own square.
