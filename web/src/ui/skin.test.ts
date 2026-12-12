@@ -142,3 +142,21 @@ it('skin khớp skin.json của AI 3: giao diện, bộ quân, ảnh shop, token
     }
   }
 });
+
+it('mọi ảnh mà ui/skins/<id>.css trỏ tới đều có trong web/public (họa tiết nền, ô, khung...)', async () => {
+  const { existsSync, readFileSync, readdirSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as {
+    existsSync: (p: string) => boolean; readFileSync: (p: string, e: 'utf8') => string; readdirSync: (p: string) => string[];
+  };
+  for (const file of readdirSync('src/ui/skins').filter((f) => f.endsWith('.css'))) {
+    const css = readFileSync(`src/ui/skins/${file}`, 'utf8');
+    const urls = [...css.matchAll(/url\('(\/art\/[^']+)'\)/g)].map((m) => m[1]);
+    for (const u of urls) expect(existsSync(`public${u}`), `${file} ${u}`).toBe(true);
+  }
+});
+
+it('họa tiết nền cố định chỉ vẽ trên body, không lọt vào sân khấu thẻ shop', async () => {
+  const { readFileSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as { readFileSync: (p: string, e: 'utf8') => string };
+  expect(readFileSync('src/styles.css', 'utf8')).toContain('background: var(--page-decor), var(--page-art), var(--page);');
+  expect(readFileSync('src/ui/theme.css', 'utf8')).toContain('background: var(--page-decor), var(--page-art), var(--page);');
+  expect(readFileSync('src/shop/shop.css', 'utf8')).not.toContain('--page-decor');
+});

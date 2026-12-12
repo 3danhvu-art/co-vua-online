@@ -112,6 +112,7 @@
   --title-shadow: none;
   --page: #17120f;
   --page-art: none;
+  --page-decor: none;
   --page-2: #1e1814;
   --torch: 0;
   --panel: #221a15;
@@ -166,6 +167,7 @@
   --title-shadow: none;
   --page: #f3e9d6;
   --page-art: none;
+  --page-decor: none;
   --page-2: #ebdec6;
   --torch: 0;
   --panel: #fff8ec;
@@ -221,6 +223,7 @@
     --title-shadow: none;
     --page: #f3e9d6;
     --page-art: none;
+    --page-decor: none;
     --page-2: #ebdec6;
     --torch: 0;
     --panel: #fff8ec;
@@ -279,7 +282,8 @@
 body.wc {
   margin: 0;
   min-height: 100vh;
-  background: var(--page-art), var(--page);
+  /* --page-decor: họa tiết cố định của skin (cây, cờ...), chỉ vẽ trên body; --page-art: lớp lặp. */
+  background: var(--page-decor), var(--page-art), var(--page);
   color: var(--text);
   font: 400 16px/1.5 var(--font-body);
 }
