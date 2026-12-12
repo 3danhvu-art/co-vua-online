@@ -6,7 +6,7 @@ import { envOf } from './weather/env';
 import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
-import { ENERGY_HALF } from './cards/catalog';
+import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
 import { cardBlock, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
 import { applySwap, bonusDraw, gainEnergy, initCards, refillFromQueue } from './cards/state';
 import type { CardBlock, CardCode, CardInput, Cards, Deck, GhostInput, SwapInput } from './cards/types';
@@ -236,7 +236,7 @@ function finishTurn(state: WeirdState, applied: Applied, projectWeather: boolean
     : { state: applied.state, events: [] };
   const events = [...applied.events, ...ticked.events];
   const next = withSeen(ticked.state.extra === null ? turnChanged(ticked.state) : ticked.state, state.seen);
-  const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0
+  const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 && !cardsCanAct(next)
     ? crown(next)
     : null;
   if (!crowned) return { state: next, events, crowned: false };
@@ -270,6 +270,8 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
 /** Lý do lá không đánh được lúc này (null = đánh được); ván đã hết hoặc không có bài → 'notYourTurn'. */
 export function cardBlocked(state: WeirdState, card: CardCode): CardBlock | null {
   if (!state.cards || weirdStatus(state).over) return 'notYourTurn';
+  // Hết nước đi nhưng còn lá "tính nước" cứu được: không cho phí lượt-lá vào lá không tính nước rồi bị chiếu hết.
+  if (!CARD_INFO[card].costsMove && legalMoves(state).length === 0 && cardsCanAct(state)) return 'noTarget';
   return cardBlock(state, card);
 }
 

@@ -4,6 +4,11 @@ import { inCheck, type WeirdEvent } from '../moves';
 import { weirdView } from '../view';
 import { envOf } from '../weather/env';
 import { CARD_INFO, MAX_PLAYED } from './catalog';
+import { breakTile } from './effects/breakTile';
+import { cleanse } from './effects/cleanse';
+import { cool } from './effects/cool';
+import { shiftTile } from './effects/shiftTile';
+import { shorten } from './effects/shorten';
 import { stun } from './effects/stun';
 import { supply } from './effects/supply';
 import type { CardBlock, CardCode, CardInput } from './types';
@@ -29,12 +34,12 @@ const todo = (code: CardCode): CardEffect => ({
 });
 
 export const EFFECTS: Record<CardCode, CardEffect> = {
-  cool: todo('cool'),
-  shorten: todo('shorten'),
+  cool,
+  shorten,
   weaken: todo('weaken'),
-  cleanse: todo('cleanse'),
-  breakTile: todo('breakTile'),
-  shiftTile: todo('shiftTile'),
+  cleanse,
+  breakTile,
+  shiftTile,
   stun,
   expose: todo('expose'),
   supply,

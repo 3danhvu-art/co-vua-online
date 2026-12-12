@@ -180,8 +180,9 @@ describe('đánh bài', () => {
   it('dựng lại ván từ danh sách hành động lẫn nước và bài cho cùng trạng thái', () => {
     const start = game();
     const supplyAt = start.cards!.w.hand.indexOf('supply');
+    expect(supplyAt).toBeGreaterThanOrEqual(0);
     const actions: WeirdAction[] = [
-      ...(supplyAt >= 0 ? [{ card: 'supply' as const, hand: supplyAt }] : []),
+      { card: 'supply', hand: supplyAt },
       { from: 'e2', to: 'e4' },
       { from: 'e7', to: 'e5' },
     ];
@@ -199,5 +200,30 @@ describe('đánh bài', () => {
     const s = withHand(game(), 'w', ['supply']);
     const t = withCards(s, (c) => ({ ...c, turnCard: true }));
     expect(t.seen.at(-1)).not.toBe(s.seen.at(-1));
+  });
+});
+
+describe('luật nước thừa kế (Struggle Round, lá cứu)', () => {
+  it('Struggle Round không lên ngôi khi bên bị chiếu còn lá tính nước giải chiếu', () => {
+    fake('weaken', removeEnemy);
+    const mated = setup('k7/2R5/1K6/8/7p/8/8/8 w - - 0 1', { h4: ['struggle'] });
+    const bare = ok(withHand(mated, 'b', []), { from: 'c7', to: 'c8' });
+    expect(bare.events.some((e) => e.type === 'crown')).toBe(true);
+    const saved = ok(withHand(mated, 'b', ['weaken']), { from: 'c7', to: 'c8' });
+    expect(saved.events.some((e) => e.type === 'crown')).toBe(false);
+    expect(saved.state.turn).toBe('b');
+    expect(weirdStatus(saved.state)).toEqual({ over: false, turn: 'b', check: true });
+    expect(ok(saved.state, { card: 'weaken', hand: 0, targets: ['c8'] }).state.turn).toBe('w');
+  });
+
+  it('lá không tính nước bị chặn khi hết nước đi mà còn lá tính nước cứu được', () => {
+    fake('weaken', removeEnemy);
+    const mate = setup('k7/8/8/8/8/8/5PPP/r5K1 w - - 0 1');
+    const both = withHand(mate, 'w', ['supply', 'weaken']);
+    expect(cardBlocked(both, 'supply')).toBe('noTarget');
+    expect(playAction(both, { card: 'supply', hand: 0 })).toBeNull();
+    expect(cardBlocked(both, 'weaken')).toBeNull();
+    // Còn nước đi thì lá không tính nước vẫn đánh được.
+    expect(cardBlocked(withHand(game(), 'w', ['supply', 'weaken']), 'supply')).toBeNull();
   });
 });
