@@ -55,6 +55,8 @@ type Props = {
   overlay?: ReactNode;
   /** Ô phủ sương (Sương Mù của Weird): thin = sương của mình (vẫn thấy quân), thick = sương của đối thủ. */
   fog?: Partial<Record<string, 'thin' | 'thick'>>;
+  /** Bóng giả (Lượt Ma của Weird): quân vẽ mờ trên ô trống, chỉ chủ thấy. */
+  ghosts?: Partial<Record<string, PieceCode>>;
 };
 
 const FILES = 'abcdefgh';
@@ -74,7 +76,7 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, sideSkins, judgement = null, result = null, resultSide = orientation, overlay, fog = {},
+  label, sideSkins, judgement = null, result = null, resultSide = orientation, overlay, fog = {}, ghosts = {},
 }: Props) {
   const { t } = useLocale();
   const own = useSkin().skin.id;
@@ -194,7 +196,7 @@ export default function PixelBoard({
               data-sq={sq}
               data-fx={fxAttr(fxBySquare[sq])}
               tabIndex={sq === focus ? 0 : -1}
-              aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), fog[sq] && t(fog[sq] === 'thin' ? 'cards.fog' : 'cards.fogThick'), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
+              aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), fog[sq] && t(fog[sq] === 'thin' ? 'cards.fog' : 'cards.fogThick'), !piece && ghosts[sq] && t('cards.ghostOf', coloredPiece(ghosts[sq]!, t)), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
               onClick={() => {
                 if (dragged.current) return void (dragged.current = false);
@@ -220,6 +222,9 @@ export default function PixelBoard({
                   <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
+              )}
+              {!piece && ghosts[sq] && (
+                <span className="wcb-piece ghost" aria-hidden><img className="px" src={pieceSrc(ghosts[sq]!)} alt="" draggable={false} /></span>
               )}
               {fog[sq] && <span className={`wcb-fog ${fog[sq]}`} aria-hidden />}
               {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}

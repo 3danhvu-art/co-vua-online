@@ -11,7 +11,7 @@ import PixelBoard, { type Effect, type MoveFx } from '../ui/board';
 import type { Outcome } from '../ui/board-fx';
 import { PixelDialog } from '../ui/components';
 import { useSkin } from '../ui/SkinProvider';
-import type { BadgeState } from '../ui/game-data';
+import type { BadgeState, PieceCode } from '../ui/game-data';
 import { weirdBoardView } from '../ui/weird-play';
 import { type CardMode, nextSquares } from './CardPanel';
 import { type Warning, warningsOf } from './vfxPlan';
@@ -38,6 +38,8 @@ type Props = {
   onCardPick?: (square: string, piece?: CardInput['piece']) => void;
   /** Huỷ chọn lá (đóng hộp chọn loại quân của Trợ Quân). */
   onCardCancel?: () => void;
+  /** Ván đã hết (xem lại sau ván): hiện mọi thứ thật — không sương, không bóng giả, quân Trợ Quân đúng loại. */
+  reveal?: boolean;
   /** Lượt Ma của bên đang đi: ô đi lấy từ ghostMoves, bấm ô gửi nước giả. */
   onGhost?: (input: GhostInput) => void;
 };
@@ -80,12 +82,27 @@ function effectsOf(state: WeirdState): Record<string, Effect> {
   return Object.fromEntries(Object.entries(best).map(([sq, [fx]]) => [sq, fx]));
 }
 
-/** Ô phủ sương: chủ sương thấy sương mỏng, bên kia thấy sương dày. */
-function fogOf(state: WeirdState, viewer: Color): Record<string, 'thin' | 'thick'> {
+/** Ô phủ sương: chủ sương thấy sương mỏng, bên kia thấy sương dày (trừ ô có quân của chính mình: sương mỏng, không che quân mình). */
+export function fogOf(state: WeirdState, viewer: Color): Record<string, 'thin' | 'thick'> {
   const fog = state.cards?.fog;
   if (!fog) return {};
   const out: Record<string, 'thin' | 'thick'> = {};
-  for (let i = 0; i < 64; i++) if (inFogZone(fog.color, i)) out[squareName(i)] = fog.color === viewer ? 'thin' : 'thick';
+  for (let i = 0; i < 64; i++) {
+    if (!inFogZone(fog.color, i)) continue;
+    out[squareName(i)] = fog.color === viewer || state.board[i]?.color === viewer ? 'thin' : 'thick';
+  }
+  return out;
+}
+
+/** Bóng giả Lượt Ma của viewer: ô giả → hình quân thật (vẽ mờ), chỉ chủ thấy. */
+function ghostsOf(state: WeirdState, viewer: Color): Record<string, PieceCode> {
+  const ghost = state.cards?.ghost;
+  if (ghost?.color !== viewer) return {};
+  const out: Record<string, PieceCode> = {};
+  for (const [id, fake] of Object.entries(ghost.at)) {
+    const piece = state.board.find((p) => p?.id === id);
+    if (piece) out[squareName(fake)] = `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode;
+  }
   return out;
 }
 
@@ -93,7 +110,7 @@ function fogOf(state: WeirdState, viewer: Color): Record<string, 'thin' | 'thick
  * Nhãn góc ô theo góc nhìn `state` của viewer: buff, giảm tầm, Zombie, trạng thái thời tiết;
  * quân Trợ Quân đang chờ của viewer (số lượt, chỉ chủ thấy), bóng giả Lượt Ma của viewer.
  */
-function tagsOf(state: WeirdState, viewer: Color, t: Translate) {
+function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) {
   const tags: Record<string, { text: string; label: string }> = {};
   const frozen = new Set((state.weather?.tiles ?? []).filter((tile) => tile.skill === 'wall').flatMap((tile) => tile.squares));
   // Ô sắp dính kỹ năng (luật 2026-12-12): ghi chữ, không chỉ dựa vào khung màu của VFX; ô trống cũng có.
@@ -107,7 +124,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate) {
       return;
     }
     if (p.type === 'z') parts.push({ text: 'Z', label: p.wait > 0 ? t('weirdBoard.zombieWaiting') : 'Zombie' });
-    if (p.masked && p.color === viewer) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
+    if (p.masked && (reveal || p.color === viewer)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
     else if (p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
@@ -125,7 +142,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate) {
   });
   // Bóng giả Lượt Ma của viewer: ô giả trông trống với chủ, đánh dấu để chủ biết đối thủ thấy quân ở đó.
   const ghost = state.cards?.ghost;
-  if (ghost?.color === viewer) {
+  if (!reveal && ghost?.color === viewer) {
     for (const fake of Object.values(ghost.at)) {
       const sq = squareName(fake);
       const tag = { text: '◌', label: t('cards.tag.ghost') };
@@ -142,7 +159,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate) {
  */
 export default function WeirdBoard({
   state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect,
-  cardMode = null, onCardPick, onCardCancel, onGhost,
+  cardMode = null, onCardPick, onCardCancel, onGhost, reveal = false,
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
@@ -161,7 +178,7 @@ export default function WeirdBoard({
 
   const own = ownSide ?? state.turn;
   // Ván có bài: vẽ theo góc nhìn của phe mình (sương, bóng giả, quân Trợ Quân giả dạng của đối thủ).
-  const shown = state.cards ? weirdView(state, own) : state;
+  const shown = state.cards && !reveal ? weirdView(state, own) : state;
   const ghostTurn = enabled && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
   const fakes = ghostTurn ? ghostMoves(state) : [];
   const targets = (square: string) => {
@@ -249,9 +266,10 @@ export default function WeirdBoard({
       <PixelBoard
         pieces={view.pieces}
         abilities={view.abilities}
-        tags={tagsOf(shown, own, t)}
+        tags={tagsOf(shown, own, t, reveal)}
         effects={effectsOf(state)}
-        fog={fogOf(state, own)}
+        fog={reveal ? {} : fogOf(state, own)}
+        ghosts={reveal ? {} : ghostsOf(state, own)}
         pieceSrc={pieceSrc}
         orientation={side}
         selected={selected}

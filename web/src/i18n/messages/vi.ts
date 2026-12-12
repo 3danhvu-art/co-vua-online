@@ -682,6 +682,8 @@ const messages = {
   "cards.ghostTurn": "Lượt Ma: đi một nước giả",
   "cards.skipGhost": "Bỏ nước giả",
   "cards.tag.waiting": "Trợ Quân chờ {0} lượt",
+  "cards.ghostOf": "bóng giả của {0}",
+  "cards.opponentDeckLeft": "Bộ đối thủ còn {0}",
   "cards.tag.ghost": "bóng giả",
   "cards.fog": "sương mù",
   "cards.fogThick": "sương dày",

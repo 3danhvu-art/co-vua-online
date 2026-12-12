@@ -440,6 +440,10 @@ describe('WeirdLocal thẻ bài', () => {
     expect(saved().moves.at(-1)).toEqual({ ghost: { from: 'e2', to: 'e4' } });
     expect(text()).toBe('Lượt Đen');
     move('e7', 'e5');
+    // Chủ Lượt Ma thấy quân thật ở e2 và bóng giả mờ (đúng loại) ở ô giả e4.
+    expect(square('e2').getAttribute('aria-label')).toContain('Tốt trắng');
+    expect(square('e4').querySelector('.wcb-piece.ghost img')).toBeTruthy();
+    expect(square('e4').getAttribute('aria-label')).toContain('bóng giả của Tốt trắng');
     fireEvent.click(screen.getByRole('button', { name: 'Bỏ nước giả' }));
     expect(saved().moves.at(-1)).toEqual({ ghost: null });
     expect(text()).toBe('Lượt Đen');

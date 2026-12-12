@@ -133,6 +133,7 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
         </button>
       )}
       <OpponentCards count={cards[enemy].hand.length} deck={cards.lists[enemy]} art={ART} />
+      <p className="wcw-card-counts">{t('cards.opponentDeckLeft', cards[enemy].deck.length)}</p>
       <PixelDialog
         open={swapping && canSwap}
         title={t('cards.swapTitle')}

@@ -133,6 +133,8 @@ export function useWeirdGame(record: GameRecord) {
       playSfx(status.winner ? 'game-win' : 'game-draw');
       return;
     }
+    // Đánh bài, đổi bài, nước giả: không phải nước đi nên không kêu tiếng đi quân (chưa có âm thanh riêng cho bài).
+    if (!last) return;
     if (status.check) {
       playSfx('check');
       return;
@@ -157,8 +159,12 @@ export function passMove(state: WeirdState): MoveInput | null {
   return at >= 0 ? { from: nameOf(at), to: nameOf(at) } : null;
 }
 
-/** Bàn cờ theo góc nhìn của viewer (ván có bài: ẩn quân trong sương, bóng giả, quân Trợ Quân giả dạng). */
-export const seenBoard = (state: WeirdState, viewer: Color) => (state.cards ? weirdView(state, viewer) : state).board;
+/**
+ * Bàn cờ theo góc nhìn của viewer (ván có bài: ẩn quân trong sương, bóng giả, quân Trợ Quân giả dạng).
+ * reveal: ván đã hết (xem lại) thì hiện mọi thứ thật.
+ */
+export const seenBoard = (state: WeirdState, viewer: Color, reveal = false) =>
+  (state.cards && !reveal ? weirdView(state, viewer) : state).board;
 
 /** Bảng thông tin quân đang xem: chỉ ability đã lộ và trạng thái công khai. */
 export function pieceInfo(piece: WeirdPiece, square: string, t: Translate): PieceInfo {

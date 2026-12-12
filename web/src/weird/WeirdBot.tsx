@@ -180,7 +180,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   const canUndo = undoAt !== null;
   // Chỉ người đi quân của mình; lượt máy (kể cả khi máy hỏng, thôi nghĩ) thì bàn khoá.
   const myTurn = !status.over && !thinking && state.turn === human;
-  const piece = inspect ? seenBoard(state, human)[squareIndex(inspect)] : null;
+  const piece = inspect ? seenBoard(state, human, status.over)[squareIndex(inspect)] : null;
   const ghostTurn = myTurn && state.cards?.ghost?.color === human && state.cards.ghost.turns > 0;
   const canPass = !status.over && !ghostTurn && state.turn === human && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích.
@@ -210,6 +210,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
         names={names}
         board={
           <WeirdBoard
+            reveal={status.over}
             state={state}
             orientation={orientation}
             enabled={myTurn}

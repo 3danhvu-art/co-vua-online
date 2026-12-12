@@ -35,6 +35,8 @@
 .wcb-piece { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .wcb-piece img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .wcb-sq.lifted-away .wcb-piece img { opacity: 0.3; }
+/* Bóng giả Lượt Ma (Weird): chủ thấy quân mờ ở ô giả. */
+.wcb-piece.ghost { opacity: 0.45; }
 
 /* Selected: lifted 6px, pixel shadow underneath, 2-step bob */
 .wcb-sq.sel .wcb-piece::before {

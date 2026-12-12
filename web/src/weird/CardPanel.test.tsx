@@ -23,6 +23,7 @@ describe('CardPanel', () => {
     expect(screen.getByText('Đã đánh 0/10')).toBeTruthy();
     // Bài đối thủ: chỉ số lá, danh sách 20 lá gốc công khai.
     expect(screen.getByText(/Đối thủ cầm 3 lá/)).toBeTruthy();
+    expect(screen.getByText('Bộ đối thủ còn 17')).toBeTruthy();
   });
 
   it('không phải lượt mình: lá mờ với lý do "Chưa đến lượt"', () => {

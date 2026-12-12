@@ -684,6 +684,8 @@ export default {
   "cards.ghostTurn": "Ghost Turn: make a fake move",
   "cards.skipGhost": "Skip fake move",
   "cards.tag.waiting": "Reinforcement waits {0} turns",
+  "cards.ghostOf": "fake {0}",
+  "cards.opponentDeckLeft": "Opponent deck: {0} left",
   "cards.tag.ghost": "fake position",
   "cards.fog": "fog",
   "cards.fogThick": "thick fog",

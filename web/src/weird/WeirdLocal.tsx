@@ -128,7 +128,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const showHint = !status.over && hintMoves === saved.moves;
 
   // Ô đang xem theo góc nhìn bên đang đi (ván có bài: không lộ quân ẩn, loại thật của quân Trợ Quân đối thủ).
-  const piece = inspect ? seenBoard(boardState, boardState.turn)[squareIndex(inspect)] : null;
+  const piece = inspect ? seenBoard(boardState, boardState.turn, status.over)[squareIndex(inspect)] : null;
   const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
   const canPass = !status.over && !ghostTurn && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
@@ -158,6 +158,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
         names={names}
         board={
           <WeirdBoard
+            reveal={status.over}
             state={boardState}
             orientation={orientation}
             enabled={!status.over}
