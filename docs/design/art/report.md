@@ -155,3 +155,5 @@ Critique of round 2 (logo-design skill, critique pass): rook = generic, no "weir
 - `r3-wizard/`: rook tower in a honey wizard hat, one lit window.
 - `r3-jump/`: 2x2 board, one honey square leaps out and leaves a hole.
 - `r3-hops/`: the W of the name as five landing squares joined by four knight hops (the pixel version of vector concept A).
+
+Owner decision (2026-12-12): the **wizard rook** (`logo/r3-wizard/`) is kept on file as a candidate; the current logo stays unchanged for now. Nothing here is wired into `web/`.
