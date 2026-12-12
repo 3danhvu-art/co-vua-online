@@ -109,6 +109,16 @@
   --promo-accent-2: #e0b040;
   --promo-final-bg: #381722;
   --promo-final-ink: #f4e7cb;
+
+  /* Thanh cuộn pixel: ray và con trượt theo bảng màu skin, núm hình vẽ bằng web/scripts/skin-decor/scroll_knobs.py. */
+  --sb-track: #1c0a12;
+  --sb-dot: #6e4a1e;
+  --sb-thumb: #e0b040;
+  --sb-hi: #ffe08a;
+  --sb-lo: #9a6a1c;
+  --sb-edge: #7a5418;
+  --sb-knob: url('/art/skins/royal-crimson/ui-scroll-knob.png');
+  --sb-grip: none;
 }
 
 /* Màn hẹp: cờ, dải ốp và đồ vật nhỏ lại (mỗi điểm ảnh gốc 2px), cờ sát mép màn.

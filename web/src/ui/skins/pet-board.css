@@ -112,6 +112,16 @@
   --promo-accent-2: #a9c9b5;
   --promo-final-bg: #366456;
   --promo-final-ink: #fff8e8;
+
+  /* Thanh cuộn pixel: ray và con trượt theo bảng màu skin, núm hình vẽ bằng web/scripts/skin-decor/scroll_knobs.py. */
+  --sb-track: #f7ead9;
+  --sb-dot: #d6a775;
+  --sb-thumb: #efbc63;
+  --sb-hi: #ffe0a0;
+  --sb-lo: #c08a3a;
+  --sb-edge: #65412f;
+  --sb-knob: url('/art/skins/pet-board/ui-scroll-knob.png');
+  --sb-grip: none;
 }
 
 /* Màn hẹp: chỉ giữ ván gỗ, tháp mèo và góc chơi (2px mỗi điểm ảnh gốc); tranh, cửa sổ và thảm bỏ đi cho gọn. */

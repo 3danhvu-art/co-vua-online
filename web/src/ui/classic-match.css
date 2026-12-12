@@ -162,7 +162,6 @@
     margin-inline: -5px;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scrollbar-color: var(--edge) var(--panel);
   }
   .wcc-setup form, .wcc-setup-fields { gap: 10px; }
   .wcc-elo-groups { gap: 8px; }

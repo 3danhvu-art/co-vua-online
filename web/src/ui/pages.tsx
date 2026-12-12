@@ -9,6 +9,7 @@ import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
 import { useSkin } from './SkinProvider';
 import { WpointChip } from '../shop/WalletContext';
+import { PixelScroll } from './PixelScroll';
 import { Link, NavLink } from 'react-router';
 import './board.css';
 import './pages.css';
@@ -425,40 +426,44 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
         <nav className="wc-panel wcp-lobby-nav" aria-labelledby="lobby-navigation">
           <h2 className="wc-panel-title" id="lobby-navigation">{t('navigation')}</h2>
-          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-play">
-            <h3 id="lobby-play">{t('lobbyPlay')}</h3>
-            <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
-            <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('localClassicChess')}</Link>
-          </div>
-          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-practice">
-            <h3 id="lobby-practice">{t('lobbyPractice')}</h3>
-            <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('playTheComputer')}</Link>
-            <Link to="/coach"><img src="/art/pieces/wk.png" alt="" />{t('playWithCoach')}</Link>
-            <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />{t('puzzleMenu')}</Link>
-            <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />{t('courses')}</Link>
-          </div>
-          <div className="wcp-nav-group" role="group" aria-labelledby="lobby-tools">
-            <h3 id="lobby-tools">{t('lobbyTools')}</h3>
-            <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />{t('analysisBoard')}</Link>
-            <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
-            <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
-            <Link to="/shop"><img src="/art/pieces/wq.png" alt="" />{t('shop.title')}</Link>
-            <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
-          </div>
+          <PixelScroll className="wcp-side-body" label={t('navigation')}>
+            <div className="wcp-nav-group" role="group" aria-labelledby="lobby-play">
+              <h3 id="lobby-play">{t('lobbyPlay')}</h3>
+              <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
+              <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('localClassicChess')}</Link>
+            </div>
+            <div className="wcp-nav-group" role="group" aria-labelledby="lobby-practice">
+              <h3 id="lobby-practice">{t('lobbyPractice')}</h3>
+              <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('playTheComputer')}</Link>
+              <Link to="/coach"><img src="/art/pieces/wk.png" alt="" />{t('playWithCoach')}</Link>
+              <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />{t('puzzleMenu')}</Link>
+              <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />{t('courses')}</Link>
+            </div>
+            <div className="wcp-nav-group" role="group" aria-labelledby="lobby-tools">
+              <h3 id="lobby-tools">{t('lobbyTools')}</h3>
+              <Link to="/analysis"><img src="/art/pieces/wr.png" alt="" />{t('analysisBoard')}</Link>
+              <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
+              <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
+              <Link to="/shop"><img src="/art/pieces/wq.png" alt="" />{t('shop.title')}</Link>
+              <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
+            </div>
+          </PixelScroll>
         </nav>
 
         <section className="wc-panel wcp-lobby-weird" aria-labelledby="lobby-weird">
           <h2 className="wc-panel-title" id="lobby-weird">{t('weirdAbilities')}</h2>
-          <ul className="wcp-lobby-abilities">
-            {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
-              <li key={code}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
-            ))}
-          </ul>
-          <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
-          <div className="wcp-lobby-grimoire">
-            <h3>{t('grimoire')} <small>{t('pages.comingSoon')}</small></h3>
-            <p>{t('equipAbilitiesBuildASpell')}</p>
-          </div>
+          <PixelScroll className="wcp-side-body" label={t('weirdAbilities')}>
+            <ul className="wcp-lobby-abilities">
+              {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
+                <li key={code}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
+              ))}
+            </ul>
+            <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
+            <div className="wcp-lobby-grimoire">
+              <h3>{t('grimoire')} <small>{t('pages.comingSoon')}</small></h3>
+              <p>{t('equipAbilitiesBuildASpell')}</p>
+            </div>
+          </PixelScroll>
         </section>
       </main>
     </div>

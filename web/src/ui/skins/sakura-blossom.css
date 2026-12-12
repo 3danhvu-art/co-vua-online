@@ -98,6 +98,16 @@
   --promo-accent-2: #ffd56f;
   --promo-final-bg: #a3325c;
   --promo-final-ink: #fff4f8;
+
+  /* Thanh cuộn pixel: ray và con trượt theo bảng màu skin, núm hình vẽ bằng web/scripts/skin-decor/scroll_knobs.py. */
+  --sb-track: #fcebf1;
+  --sb-dot: #e8b4c7;
+  --sb-thumb: #e2668f;
+  --sb-hi: #f7a8c2;
+  --sb-lo: #a3325c;
+  --sb-edge: #5a2a3e;
+  --sb-knob: url('/art/skins/sakura-blossom/ui-scroll-knob.png');
+  --sb-grip: none;
 }
 
 /* Màn hẹp: cả cảnh nhỏ lại (mỗi điểm ảnh gốc 2px). Thân cây và cành bắt đầu dưới thanh trên cùng (64px)
