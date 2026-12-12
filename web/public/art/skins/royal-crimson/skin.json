@@ -23,7 +23,13 @@
   },
   "fx": [
     "move",
-    "capture"
+    "capture",
+    "idle",
+    "promote",
+    "mate",
+    "result-win",
+    "result-lose",
+    "result-draw"
   ],
   "preview": "preview.png"
 }

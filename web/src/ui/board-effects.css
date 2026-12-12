@@ -141,3 +141,31 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wc-fx[data-skin='royal-crimson']:is([data-fx='move'], [data-fx='capture']) { display: none; }
 }
+
+/* royal-crimson idle: a glint walks each piece's outline (king: gems and a circling mote); none for pawns.
+   8 frames at 6 fps; squares start at different frames so the board does not pulse in sync. */
+.wc-fx[data-skin='royal-crimson'][data-fx='idle'] { z-index: 2; background-repeat: no-repeat; background-size: 800% 100%; image-rendering: pixelated; animation: wc-fx-loop8 1333ms steps(8) infinite; }
+:has(img[src$='/wr.png'], img[src$='/br.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-r.png'); }
+:has(img[src$='/wn.png'], img[src$='/bn.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-n.png'); }
+:has(img[src$='/wb.png'], img[src$='/bb.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-b.png'); }
+:has(img[src$='/wq.png'], img[src$='/bq.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-q.png'); }
+:has(img[src$='/wk.png'], img[src$='/bk.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-k.png'); }
+:nth-child(5n + 1) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: 0ms; }
+:nth-child(5n + 2) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: -333ms; }
+:nth-child(5n + 3) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: -667ms; }
+:nth-child(5n + 4) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: -1000ms; }
+:nth-child(5n + 5) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: -500ms; }
+@keyframes wc-fx-loop8 { from { background-position: 0 0; } to { background-position: 114.2857% 0; } }
+
+/* royal-crimson promote, mate and game result: strips ending on a blank frame. mate waits for the board's mate hook. */
+.wc-fx[data-skin='royal-crimson'][data-fx='promote'], .wc-fx[data-skin='royal-crimson'][data-fx='mate'], .wc-fx[data-skin='royal-crimson'][data-fx='result-win'], .wc-fx[data-skin='royal-crimson'][data-fx='result-lose'], .wc-fx[data-skin='royal-crimson'][data-fx='result-draw'] { opacity: 0; z-index: 5; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.wc-fx[data-skin='royal-crimson'][data-fx='promote'] { background-image: url('/art/skins/royal-crimson/fx/promote.png'); background-size: 1300% 100%; animation: wc-fx-strip 1000ms steps(13, jump-none) 180ms forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='mate'] { background-image: url('/art/skins/royal-crimson/fx/mate.png'); background-size: 1300% 100%; animation: wc-fx-strip 1000ms steps(13, jump-none) 180ms forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='result-win'] { background-image: url('/art/skins/royal-crimson/fx/result-win.png'); background-size: 2500% 100%; animation: wc-fx-strip 2000ms steps(25, jump-none) forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='result-lose'] { background-image: url('/art/skins/royal-crimson/fx/result-lose.png'); background-size: 2500% 100%; animation: wc-fx-strip 2000ms steps(25, jump-none) forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='result-draw'] { background-image: url('/art/skins/royal-crimson/fx/result-draw.png'); background-size: 2500% 100%; animation: wc-fx-strip 2000ms steps(25, jump-none) forwards; }
+:root[data-move-effects='off'] .wc-fx[data-skin='royal-crimson']:is([data-fx='promote'], [data-fx='mate'], [data-fx^='result-']),
+:root[data-motion='reduce'] .wc-fx[data-skin='royal-crimson']:is([data-fx='promote'], [data-fx='mate'], [data-fx^='result-']) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='royal-crimson']:is([data-fx='promote'], [data-fx='mate'], [data-fx^='result-']) { display: none; }
+}
