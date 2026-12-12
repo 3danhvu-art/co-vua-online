@@ -10,9 +10,9 @@ export const CARD_CODES: readonly CardCode[] = [
 export const CARD_INFO: Record<CardCode, { group: CardGroup; costsMove: boolean }> = {
   cool: { group: 'reduce', costsMove: false },
   shorten: { group: 'reduce', costsMove: false },
-  weaken: { group: 'remove', costsMove: true },
+  weaken: { group: 'reduce', costsMove: true },
   cleanse: { group: 'remove', costsMove: false },
-  breakTile: { group: 'convert', costsMove: true },
+  breakTile: { group: 'remove', costsMove: true },
   shiftTile: { group: 'convert', costsMove: true },
   stun: { group: 'control', costsMove: true },
   expose: { group: 'control', costsMove: false },

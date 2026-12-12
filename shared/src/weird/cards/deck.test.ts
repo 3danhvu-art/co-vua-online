@@ -21,6 +21,9 @@ describe('bộ bài', () => {
   it('nhóm và tính nước khớp spec', () => {
     expect(CARD_CODES.filter((c) => CARD_INFO[c].costsMove)).toEqual(['weaken', 'breakTile', 'shiftTile', 'stun', 'reinforce', 'ghost', 'fog']);
   });
+  it('nhóm của từng lá khớp spec', () => {
+    expect(CARD_CODES.map((c) => CARD_INFO[c].group)).toEqual(['reduce', 'reduce', 'reduce', 'remove', 'remove', 'convert', 'control', 'control', 'draw', 'boost', 'control', 'control']);
+  });
   it('năng lượng nửa điểm', () => {
     expect(ENERGY_HALF).toEqual({ p: 2, n: 3, b: 3, r: 12, q: 18, k: 0, z: 0 });
   });
