@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Canvas } from './pixel.mjs';
 import { circle, ellipse, rect, poly, capsule, drawLayer } from './vector.mjs';
-import { PIECES, PIECE_ORDER } from './shapes.mjs';
+import { PIECE_ORDER } from './shapes.mjs';
 import { rgb, mix, plus, grain, tnoise, gridTile, disc, rail, loop, holeClear, S } from './sakura-texture-lib.mjs';
 
 const ID = 'royal-crimson';
@@ -23,32 +23,88 @@ const save = (rel, c) => {
 };
 
 // ---------------- palette ----------------
+// metal = the piece's armour (ivory plate / onyx plate), cloth = crimson, fur = ermine, visor = dark slit
 const T = (H, B, S_) => ({ H, B, S: S_ });
 export const PAL = {
-  body: { w: T('#fffaf0', '#f0e4cc', '#cdb894'), b: T('#46424f', '#1f1c26', '#0f0d14') },
+  metal: { w: T('#fffaf0', '#ebe2cf', '#c4b596'), b: T('#46424f', '#1f1c26', '#0f0d14') },
   gold: { w: T('#fff0a0', '#e0b040', '#a8741c'), b: T('#f4d878', '#d0a034', '#94661a') },
-  red: { w: T('#e0607e', '#b02a4c', '#801a36'), b: T('#e0607e', '#b02a4c', '#801a36') },
+  cloth: { w: T('#f2849a', '#cc3e5c', '#982444'), b: T('#6a1834', '#44081e', '#2a0412') },
+  fur: { w: T('#ffffff', '#f6f0e6', '#d6ccbc'), b: T('#6a6672', '#46424e', '#2e2a36') },
 };
-const OUT = { w: '#4a2030', b: '#120c14' };
+const OUT = { w: '#4a2030', b: '#0a070c' };
 const tone = (kind, side) => ({ ...PAL[kind][side], o: OUT[side] });
 
-// ---------------- pieces ----------------
-const P = PIECES;
-const body = (t) => ({ kind: 'body', add: P[t].add, cut: P[t].cut, line: P[t].line });
-const G = (...add) => ({ kind: 'gold', add, outline: 1 });
-const R = (...add) => ({ kind: 'red', add, outline: 1 });
-const rim = G(rect(24, 73, 76, 82, 3));
+// ---------------- pieces: royal armour (geometry in 0..100, drawn bottom layer first) ----------------
+const BASE = [rect(17, 80, 83, 93, 5), rect(24, 73, 76, 82, 3)];
+const L = (kind, add, extra = {}) => ({ kind, add, ...extra });
+const rim = L('gold', [rect(24, 73, 76, 82, 3)], { outline: 1 });
+const dots = (pts, r = 2.4) => pts.map(([x, y]) => circle(x, y, r));
 const LAYERS = {
-  p: [body('p'), G(rect(32, 41, 68, 49, 4)), R(circle(50, 25, 4.5)), rim],
-  r: [body('r'), G(rect(24, 22, 76, 34, 3)), R(rect(46, 46, 54, 62, 3)), rim],
-  b: [{ ...body('b'), cut: [] }, R(capsule(64, 16, 49, 40, 7)), G(circle(50, 6, 5)), G(rect(40, 58, 60, 66, 3)), rim],
-  n: [body('n'), R(poly([[50, 13], [52, 1], [62, 10], [58, 16]])), G(circle(30, 48, 3.6)), G(rect(29, 66, 76, 73, 2)), rim],
-  k: [body('k'), G(rect(43.5, 0, 56.5, 28, 2), rect(32, 6, 68, 18, 2)), R(circle(50, 47, 6)), G(rect(32, 60, 68, 66, 2)), rim],
-  q: [body('q'), G(circle(15, 21, 5), circle(33, 18, 5), circle(50, 16, 5), circle(67, 18, 5), circle(85, 21, 5)), G(rect(26, 62, 74, 71, 3)), R(circle(50, 50, 5)), rim],
+  // foot soldier: kettle helm with a gold brim over a visored face, gold gorget, crimson tabard on a breastplate
+  p: [
+    L('metal', [poly([[37, 48], [63, 48], [66, 60], [72, 75], [28, 75], [34, 60]]), ...BASE]),
+    L('cloth', [poly([[45, 51], [55, 51], [57, 74], [43, 74]])], { outline: 1 }),
+    L('metal', [circle(50, 34, 11)], { line: [capsule(43, 36, 57, 36, 3.4)] }),
+    L('metal', [ellipse(50, 24, 12, 10)]),
+    L('gold', [rect(27, 27, 73, 32, 2.5)], { outline: 1 }),
+    L('gold', [rect(36, 43, 64, 49, 3)], { outline: 1 }),
+    rim,
+  ],
+  // castle guard: battlemented tower with a crimson heater shield and gold chevron
+  r: [
+    L('metal', [rect(24, 12, 37, 28, 2), rect(43.5, 12, 56.5, 28, 2), rect(63, 12, 76, 28, 2), rect(24, 22, 76, 34, 3), poly([[30, 33], [70, 33], [73, 75], [27, 75]]), ...BASE]),
+    L('gold', [rect(24, 26, 76, 34, 3)], { outline: 1 }),
+    L('gold', [poly([[35, 38], [65, 38], [65, 54], [50, 70], [35, 54]])], { outline: 1 }),
+    L('cloth', [poly([[39, 42], [61, 42], [61, 53], [50, 65], [39, 53]])], { outline: 0, line: [capsule(41, 56, 50, 47, 3.4), capsule(50, 47, 59, 56, 3.4)] }),
+    rim,
+  ],
+  // bishop knight: pointed mitre helm, gold diagonal band where the slot was, eye slit, gold finial
+  b: [
+    L('metal', [poly([[37, 60], [63, 60], [70, 75], [30, 75]]), ...BASE]),
+    L('metal', [circle(50, 42, 18), poly([[50, 6], [67, 34], [33, 34]])], { line: [capsule(40, 47, 60, 47, 3.6)] }),
+    L('gold', [capsule(63, 17, 41, 39, 6.5)], { outline: 1 }),
+    L('gold', [circle(50, 6, 5)], { outline: 1 }),
+    L('gold', [rect(38, 57, 62, 65, 3)], { outline: 1 }),
+    rim,
+  ],
+  // armoured warhorse: plate chanfron, gold eye-guard, crimson plume and caparison
+  n: [
+    L('metal', [poly([[50, 14], [55, 3], [62, 13], [72, 22], [79, 37], [81, 54], [78, 68], [75, 76], [29, 76], [32, 67], [41, 59], [47, 53], [42, 52], [33, 55], [23, 57], [15, 52], [14, 45], [19, 38], [29, 28], [40, 19]]), ...BASE]),
+    L('cloth', [poly([[48, 54], [80, 52], [79, 68], [75, 76], [29, 76], [32, 67], [41, 59]])], { outline: 1 }),
+    L('gold', [poly([[47, 53], [80, 50], [80, 55], [47, 58]])], { outline: 1 }),
+    L('gold', [circle(43, 31, 5.5)], { outline: 1, line: [circle(43, 31, 2.4)] }),
+    L('gold', [capsule(34, 30, 18, 46, 3.2)], { outline: 1 }),
+    L('cloth', [poly([[52, 12], [58, -2], [70, 6], [62, 16]])], { outline: 1 }),
+    rim,
+  ],
+  // queen: crowned helm with a pointed tiara, pauldrons, armoured gown with a crimson panel and gold belt
+  q: [
+    L('metal', [poly([[35, 40], [65, 40], [76, 76], [24, 76]]), ...BASE]),
+    L('cloth', [poly([[44, 46], [56, 46], [63, 75], [37, 75]])], { outline: 1 }),
+    L('gold', [rect(32, 56, 68, 62, 2)], { outline: 1 }),
+    L('metal', [circle(31, 44, 9), circle(69, 44, 9)]),
+    L('metal', [circle(50, 30, 11.5)], { line: [capsule(43, 31, 57, 31, 3.4)] }),
+    L('gold', [poly([[31, 24], [32, 4], [41, 14], [50, -2], [59, 14], [68, 4], [69, 24]])], { outline: 1 }),
+    L('cloth', [circle(50, 15, 3.4)], { outline: 0 }),
+    rim,
+  ],
+  // king: crown with a cross over a visored helm, ermine collar, crimson royal cape flaring to the base, plate breast and gold clasp
+  k: [
+    L('metal', [rect(17, 80, 83, 93, 5)]),
+    L('cloth', [poly([[33, 42], [67, 42], [89, 84], [11, 84]])]),
+    L('metal', [poly([[44, 48], [56, 48], [63, 80], [37, 80]])]),
+    L('fur', [rect(14, 77, 86, 85, 3)], { line: dots([[22, 81], [36, 81], [64, 81], [78, 81], [50, 81]], 1.8) }),
+    L('fur', [ellipse(50, 45, 20, 6)], { line: dots([[38, 45], [50, 48], [62, 45]], 1.8) }),
+    L('metal', [circle(50, 34, 9.5)], { line: [capsule(44, 35, 56, 35, 3.2)] }),
+    L('gold', [poly([[34, 28], [35, 12], [43, 19], [50, 9], [57, 19], [65, 12], [66, 28]])], { outline: 1 }),
+    L('cloth', [circle(50, 22, 3.2)], { outline: 0 }),
+    L('gold', [rect(46, -3, 54, 10, 1.5), rect(41.5, 0, 58.5, 6, 1.5)], { outline: 1 }),
+    L('gold', [circle(50, 53, 3.4)], { outline: 1 }),
+  ],
 };
 export function piece(type, side) {
   const c = new Canvas(40, 40);
-  for (const L of LAYERS[type]) drawLayer(c, { add: L.add, cut: L.cut, line: L.line, tones: tone(L.kind, side), outline: L.outline ?? 2 }, { m: 3 });
+  for (const Ly of LAYERS[type]) drawLayer(c, { add: Ly.add, cut: Ly.cut, line: Ly.line, tones: tone(Ly.kind, side), outline: Ly.outline ?? 2 }, { m: 3 });
   return c;
 }
 
@@ -102,11 +158,17 @@ export function royalFrame() {
   const corners = [[11, 11], [S - 12, 11], [11, S - 12], [S - 12, S - 12]];
   const mids = [[180, 11], [S - 12, 180], [180, S - 12], [11, 180]];
   const near = (pt, list, d) => list.some(([x, y]) => Math.hypot(pt.x - x, pt.y - y) < d);
-  // bead chain
-  for (let i = 0; i < pts.length; i += 16) {
+  // raised gold moulding: one continuous rod along the rail, shadowed, lit from the top-left
+  for (const pt of pts) disc(c, pt.x + 1.2, pt.y + 1.4, 2.5, '#1e0812');
+  for (const pt of pts) disc(c, pt.x, pt.y, 2.5, '#2a0c14');
+  for (const pt of pts) disc(c, pt.x, pt.y, 1.8, goldTones.S);
+  for (const pt of pts) disc(c, pt.x - 0.4, pt.y - 0.4, 1.3, goldTones.B);
+  for (const pt of pts) disc(c, pt.x - 0.8, pt.y - 0.8, 0.6, goldTones.H);
+  // small studs on the rod between the gems
+  for (let i = 0; i < pts.length; i += 48) {
     const pt = pts[i];
-    if (near(pt, corners, 22) || near(pt, mids, 14)) continue;
-    bead(c, pt.x, pt.y, 2.3);
+    if (near(pt, corners, 26) || near(pt, mids, 18)) continue;
+    bead(c, pt.x, pt.y, 2.2);
   }
   for (const [x, y] of mids) gem(c, x, y, 5.5, 3.2);
   // corner rosettes: four gold lobes around a crimson gem

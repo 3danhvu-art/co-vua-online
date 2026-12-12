@@ -162,9 +162,9 @@ Owner decision (2026-12-12): the **wizard rook** (`logo/r3-wizard/`) is kept on 
 
 Owner brief: royal court, crimson velvet + gold. `node docs/design/art/tools/gen-royal.mjs`, check with `verify-skin.mjs royal-crimson` (OK, 17 files).
 
-- Pieces: default silhouettes with gold trim and crimson gems; white = ivory, black = onyx (so black reads on the crimson squares). White/black differ by 29+ L* per pair.
+- Pieces (round 2, owner: "royal armour, king in a royal cape"): redrawn as an armoured court. Pawn = foot soldier in a kettle helm with a crimson tabard; rook = battlemented tower with a crimson heater shield; bishop = mitre helm with a gold diagonal band; knight = armoured warhorse with eye-guard, plume and caparison; queen = crowned helm, pauldrons, armoured gown; king = crown and cross, ermine collar and hem, crimson royal cape. White = ivory plate, black = onyx plate. White/black differ by 28+ L* per pair.
 - Squares: cream marble (light), crimson velvet with a woven pile (dark), 52 L* apart.
-- Frame: dark mahogany rail, gold bead chain, four corner rosettes, four mid-side gems. Desktop only, as the other frames.
+- Frame: dark mahogany rail with one continuous raised gold moulding, small studs, four corner rosettes, four mid-side gems. Desktop only, as the other frames.
 - Manifest: `rarity: rare`, `baseTheme: dark`, `fx: []`. **Rare tier still needs its VFX (idle, move, capture); not drawn yet.**
 - Colour note: board VFX must avoid check/danger red; use gold and wine.
 - Same open points as sakura: Claude (code) registers the skin in `SKINS` and confirms tile-image support.
