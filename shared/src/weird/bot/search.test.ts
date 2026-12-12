@@ -4,7 +4,7 @@ import { nameOf, parseSquare, type WeirdState } from '../board';
 import { evaluateWeirdBaseline, MATE, type WeirdEvaluator } from '../engine';
 import { advanceWeird, legalMoves, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
 import type { WeirdMove } from '../moves';
-import { setup } from '../test-utils';
+import { setup, withWeather } from '../test-utils';
 import { searchWeirdBot } from './search';
 
 const HANGING_QUEEN = '4k3/7p/8/3q4/8/2N5/8/4K3 w - - 0 1';
@@ -65,6 +65,23 @@ describe('searchWeirdBot', () => {
     expect(Math.min(...rook)).toBeLessThan(Math.max(...rook));
     const { candidates } = searchWeirdBot(state, { maxDepth: 1 });
     expect(candidates.find(({ move }) => move.via === 'forceCastle')!.score).toBe(Math.max(...rook));
+  });
+
+  it('search: Force Castle vào hố tính đến hết nửa nước thêm', () => {
+    const base = setup('7k/8/8/8/8/8/8/4K2R w K - 0 1', { h1: ['castle'] });
+    const state = withWeather(base, { kind: 'disaster', next: 99, tiles: [{ skill: 'collapse', squares: [parseSquare('g1')!], left: 6 }] });
+    const castle: MoveInput = { from: 'e1', to: 'g1', via: 'forceCastle' };
+    // Mọi cách đi tiếp nửa nước thêm đều làm Vua rơi hố.
+    const after = child(state, castle);
+    expect(after.extra).not.toBeNull();
+    for (const move of legalMoves(after)) expect(weirdStatus(advanceWeird(after, move, true).state)).toMatchObject({ over: true, winner: 'b' });
+    const lost = (candidates: { move: MoveInput; score: number }[]) =>
+      candidates.find(({ move }) => move.via === 'forceCastle')!.score;
+    expect(lost(searchWeirdBot(state, { maxDepth: 1 }).candidates)).toBeLessThanOrEqual(-MATE / 2);
+    // Hết ngân sách ngay vòng 1: danh sách dự phòng cũng phải thấy thua.
+    const fallback = searchWeirdBot(state, { maxNodes: 0 });
+    expect(fallback.depth).toBe(0);
+    expect(lost(fallback.candidates)).toBeLessThanOrEqual(-MATE / 2);
   });
 
   it('search: tôn trọng deadline', () => {

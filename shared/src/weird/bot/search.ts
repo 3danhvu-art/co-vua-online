@@ -101,7 +101,9 @@ export function searchWeirdBot(
     if (ply >= MAX_PLY) return { score: evaluate(position, side), clean: true };
     const maximize = position.turn === side;
     const all = legalMoves(position);
-    const forced = weirdInCheck(position) || all.every((move) => move.kind === 'pass');
+    // Đang dở Force Castle: nửa nước thêm là bắt buộc (bỏ cũng là một nước), chưa được dừng ở đây vì
+    // nhịp thời tiết (rơi hố, cháy) chỉ chạy khi lượt kết thúc.
+    const forced = position.extra !== null || weirdInCheck(position) || all.every((move) => move.kind === 'pass');
     let best = forced ? (maximize ? -Infinity : Infinity) : evaluate(position, side);
     let clean = true;
     if (maximize) alpha = Math.max(alpha, best);
@@ -164,10 +166,15 @@ export function searchWeirdBot(
   const moves = ordered(root, legalMoves(root));
   const scored = (list: { move: WeirdMove; score: number }[]): Candidate[] =>
     [...list].sort((a, b) => b.score - a.score).map(({ move, score }) => ({ move: toMoveInput(move), score }));
-  let last = moves.map((move) => {
-    const next = advanceWeird(root, move, true).state;
-    return { move, score: settled(next, 1)?.score ?? evaluate(next, side) };
-  });
+  /** Điểm sau một nước, đi nốt nửa nước thêm của Force Castle (cùng bên chọn) để thấy nhịp thời tiết. */
+  const settle1 = (position: WeirdState, ply: number): number => {
+    const done = settled(position, ply);
+    if (done) return done.score;
+    if (position.extra === null) return evaluate(position, side);
+    const replies = legalMoves(position).map((move) => settle1(advanceWeird(position, move, true).state, ply + 1));
+    return position.turn === side ? Math.max(...replies) : Math.min(...replies);
+  };
+  let last = moves.map((move) => ({ move, score: settle1(advanceWeird(root, move, true).state, 1) }));
   let depth = 0;
 
   for (let attempt = 1; attempt <= maxDepth; attempt++) {
