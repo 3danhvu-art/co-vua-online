@@ -130,6 +130,16 @@
   --btn-ink: var(--accent-ink);
   --panel-collar: none;
   --panel-stitch: none;
+
+  /* Thanh cuộn pixel (PixelScroll.tsx, chrome.css); skin đổi màu và gắn núm hình --sb-knob. */
+  --sb-track: #17120f;
+  --sb-dot: #5c4733;
+  --sb-thumb: #f2c14e;
+  --sb-hi: #ffe39a;
+  --sb-lo: #b8862e;
+  --sb-edge: #5c4733;
+  --sb-knob: none;
+  --sb-grip: block;
   --accent-text: #f2c14e;
   --accent-deco: #ff7a3d;
   --confirm: #f2c14e;
@@ -191,6 +201,16 @@
   --btn-ink: var(--accent-ink);
   --panel-collar: none;
   --panel-stitch: none;
+
+  /* Thanh cuộn pixel (PixelScroll.tsx, chrome.css); skin đổi màu và gắn núm hình --sb-knob. */
+  --sb-track: #ebdec6;
+  --sb-dot: #c9b48f;
+  --sb-thumb: #c4452b;
+  --sb-hi: #e9785c;
+  --sb-lo: #8f2d1b;
+  --sb-edge: #3a2a1c;
+  --sb-knob: none;
+  --sb-grip: block;
   --accent-text: #b83c24;
   --accent-deco: #e2553a;
   --confirm: #c4452b;
@@ -253,6 +273,16 @@
     --btn-ink: var(--accent-ink);
     --panel-collar: none;
     --panel-stitch: none;
+
+    /* Thanh cuộn pixel (PixelScroll.tsx, chrome.css); skin đổi màu và gắn núm hình --sb-knob. */
+    --sb-track: #ebdec6;
+    --sb-dot: #c9b48f;
+    --sb-thumb: #c4452b;
+    --sb-hi: #e9785c;
+    --sb-lo: #8f2d1b;
+    --sb-edge: #3a2a1c;
+    --sb-knob: none;
+    --sb-grip: block;
     --accent-text: #b83c24;
     --accent-deco: #e2553a;
     --confirm: #c4452b;

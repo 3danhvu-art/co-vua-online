@@ -236,7 +236,13 @@
   padding: 16px 24px 48px;
 }
 .wcp-ranked { grid-area: ranked; min-width: 0; display: grid; gap: 20px; }
-.wcp-lobby-nav { grid-area: nav; min-width: 0; display: grid; gap: 10px; }
+.wcp-lobby-nav { grid-area: nav; }
+/* Hai cột bên: tiêu đề cố định, phần dưới là vùng cuộn có thanh cuộn pixel (PixelScroll.tsx).
+ * Màn rộng: hai cột cao bằng cột giữa (xem @media min-width 1024px), nội dung dài hơn thì cuộn bên trong. */
+.wcp-lobby-nav, .wcp-lobby-weird { min-width: 0; display: flex; flex-direction: column; }
+.wcp-lobby-nav .wc-pscroll-content { display: grid; gap: 10px; }
+/* Chừa chỗ cho viền tiêu điểm và bóng của mục đang chọn, để vùng cuộn không cắt mất. */
+.wcp-side-body .wc-pscroll-view { padding: 5px; margin: -5px; }
 .wcp-nav-group { display: grid; min-width: 0; }
 .wc .wcp-nav-group h3 {
   grid-column: 1 / -1;
@@ -263,8 +269,8 @@
 }
 .wc .wcp-lobby-nav a[aria-current='page'] { box-shadow: 3px 3px 0 var(--accent-deco); }
 .wcp-lobby-nav :is(img, svg) { width: 24px; height: 24px; flex: none; }
-.wcp-lobby-weird { grid-area: weird; min-width: 0; }
-.wcp-lobby-weird > .wc-btn { width: 100%; padding-inline: 8px; }
+.wcp-lobby-weird { grid-area: weird; }
+.wcp-lobby-weird .wc-pscroll-content > .wc-btn { display: flex; width: 100%; padding-inline: 8px; }
 .wcp-lobby-abilities {
   list-style: none;
   display: grid;
@@ -330,6 +336,14 @@
 .wcp-account { display: flex; align-items: center; gap: 10px; }
 .wcp-settings .wc-btn.danger { align-self: flex-start; }
 
+/* ================= Menu: ba cột ================= */
+@media (min-width: 1024px) {
+  /* contain: size bỏ chiều cao nội dung cột bên khỏi phép tính hàng lưới, nên hàng cao đúng bằng cột giữa;
+   * hai cột bên kéo giãn theo hàng và phần thừa cuộn trong vùng cuộn. Cột giữa quá thấp thì giữ tối thiểu 240px. */
+  .wcp-lobby-nav, .wcp-lobby-weird { align-self: stretch; }
+  .wcp-side-body { flex: 1 1 0; contain: size; min-height: 240px; }
+}
+
 /* ================= Tablet ================= */
 @media (max-width: 1100px) {
   .wcp-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -340,6 +354,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas: 'ranked ranked' 'nav weird';
     max-width: 690px;
+    align-items: stretch;
   }
 }
 

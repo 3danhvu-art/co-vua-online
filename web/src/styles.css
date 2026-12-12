@@ -277,7 +277,6 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
   padding: 8px 8px 8px 3em;
   background: var(--panel);
   color: var(--text-dim);
-  scrollbar-color: var(--line) var(--panel);
 }
 .moves:empty { display: none; }
 .moves li::marker { color: var(--accent); }
