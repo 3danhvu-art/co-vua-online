@@ -156,29 +156,92 @@ function gem(c, x, y, rs, rg) {
   c.set(Math.round(x - 1), Math.round(y - 1), '#e0607e');
 }
 export function royalFrame() {
-  const c = rail(FRAME);
-  const { pts } = loop(11, 10);
-  const corners = [[11, 11], [S - 12, 11], [11, S - 12], [S - 12, S - 12]];
-  const mids = [[180, 11], [S - 12, 180], [180, S - 12], [11, 180]];
-  const near = (pt, list, d) => list.some(([x, y]) => Math.hypot(pt.x - x, pt.y - y) < d);
-  // raised gold moulding: one continuous rod along the rail, shadowed, lit from the top-left
-  for (const pt of pts) disc(c, pt.x + 1.2, pt.y + 1.4, 2.5, '#1e0812');
-  for (const pt of pts) disc(c, pt.x, pt.y, 2.5, '#2a0c14');
-  for (const pt of pts) disc(c, pt.x, pt.y, 1.8, goldTones.S);
-  for (const pt of pts) disc(c, pt.x - 0.4, pt.y - 0.4, 1.3, goldTones.B);
-  for (const pt of pts) disc(c, pt.x - 0.8, pt.y - 0.8, 0.6, goldTones.H);
-  // small studs on the rod between the gems
-  for (let i = 0; i < pts.length; i += 48) {
-    const pt = pts[i];
-    if (near(pt, corners, 26) || near(pt, mids, 18)) continue;
-    bead(c, pt.x, pt.y, 2.2);
+  // ornate frame (owner: richer and bolder; top-left and bottom-right heavily ornamented, the other two light)
+  const c = rail({ ...FRAME, wood: '#3e101c', grain: '#320c16', inner: '#d8a838', lip: '#22080e' });
+  const G = goldTones;
+  const INK = '#22080e', SH = '#14040a';
+  // a raised gold stroke point: shadow, ink, shade, base, highlight
+  const dab = (x, y, r) => {
+    disc(c, x + 1.2, y + 1.3, r + 1, SH);
+    disc(c, x, y, r + 1, INK);
+  };
+  const lit = (x, y, r) => {
+    disc(c, x, y, r, G.S);
+    disc(c, x - 0.35, y - 0.35, r - 0.5, G.B);
+    if (r > 1.2) disc(c, x - 0.7, y - 0.8, Math.max(0.5, r * 0.3), G.H);
+  };
+  const stroke = (pts, r) => { for (const [x, y] of pts) dab(x, y, r); for (const [x, y] of pts) lit(x, y, r); };
+  const gemAt = (x, y, r) => {
+    dab(x, y, r + 1.4); lit(x, y, r + 1.4);
+    disc(c, x, y, r, '#801a36'); disc(c, x - 0.3, y - 0.3, r - 0.7, '#c03050');
+    c.set(Math.round(x - r / 2), Math.round(y - r / 2), '#f2849a');
+  };
+  const diamond = (x, y, k) => {
+    for (let dy = -k - 2; dy <= k + 2; dy++) for (let dx = -k - 2; dx <= k + 2; dx++) {
+      const d = Math.abs(dx) + Math.abs(dy);
+      if (d <= k + 1) c.set(x + dx + 1, y + dy + 1, SH);
+    }
+    for (let dy = -k - 1; dy <= k + 1; dy++) for (let dx = -k - 1; dx <= k + 1; dx++) {
+      const d = Math.abs(dx) + Math.abs(dy);
+      if (d === k + 1) c.set(x + dx, y + dy, INK);
+      else if (d <= k) c.set(x + dx, y + dy, d <= 1 ? '#c03050' : dx + dy < 0 ? G.H : dx + dy > 0 ? G.S : G.B);
+    }
+  };
+  // ---- straight runs: gold rod along the rail centre, lozenges on each square centre ----
+  const N = S - 1;
+  const ornate = (x, y) => (x < 124 && y < 124) || (x > N - 124 && y > N - 124);
+  const rod = [];
+  for (let t = 20; t <= N - 20; t += 0.5) rod.push([t, 10], [t, N - 10], [10, t], [N - 10, t]);
+  stroke(rod.filter(([x, y]) => !ornate(x, y)), 1.3);
+  for (let i = 0; i < 8; i++) {
+    const m = 40 + i * 40;
+    for (const [x, y] of [[m, 10], [m, N - 10], [10, m], [N - 10, m]]) if (!ornate(x, y)) diamond(x, y, 4);
   }
-  for (const [x, y] of mids) gem(c, x, y, 5.5, 3.2);
-  // corner rosettes: four gold lobes around a crimson gem
-  for (const [x, y] of corners) {
-    for (const [dx, dy] of [[-4.5, 0], [4.5, 0], [0, -4.5], [0, 4.5]]) bead(c, x + dx, y + dy, 3.4);
-    gem(c, x, y, 4.6, 3);
-  }
+  // ---- light corners (top-right, bottom-left): a single gem stud ----
+  for (const [x, y] of [[N - 10, 10], [10, N - 10]]) gemAt(x, y, 3.2);
+  // ---- heavy corners: crest with lobes and spikes, scrolling vines with curls, gems and a spear tip ----
+  const heavy = (T) => {
+    const P = (pts) => pts.map(([x, y]) => T(x, y));
+    // vines along both edges, in corner-local coordinates (u along the edge, v across the rail)
+    for (const along of [(u, v) => [u, v], (u, v) => [v, u]]) {
+      const vine = [];
+      for (let u = 18; u <= 112; u += 0.4) vine.push(along(u, 10 + 4 * Math.sin(((u - 18) / 16) * Math.PI)));
+      stroke(P(vine), 1.5);
+      // curls at every crest, alternating sides
+      for (let k = 0; k < 6; k++) {
+        const u = 26 + k * 16, side = k % 2 ? 1 : -1;
+        const curl = [];
+        for (let a = 0; a < Math.PI * 1.6; a += 0.12) curl.push(along(u + 3 * Math.cos(a), 10 + side * 4.5 + 2.6 * Math.sin(a) * side));
+        stroke(P(curl), 0.9);
+      }
+      for (const u of [42, 74]) { const [x, y] = T(...along(u, 10)); gemAt(x, y, 2.4); }
+      // spear tip at the end of the arm
+      const tip = [];
+      for (let u = 112; u <= 122; u += 0.4) tip.push(along(u, 10 + (u - 112) * 0) );
+      stroke(P(tip), 1.8);
+      for (const [du, dv] of [[0, -3], [0, 3]]) { const [x, y] = T(...along(116 + du, 10 + dv)); dab(x, y, 1.6); lit(x, y, 1.6); }
+      const [ex, ey] = T(...along(124, 10)); dab(ex, ey, 1.2); lit(ex, ey, 1.2);
+    }
+    // crest on the corner: a bevelled gold plate filling the corner square, four lobes, diagonal spikes, a big gem
+    for (let v = 0; v <= 20; v++) for (let u = 0; u <= 20; u++) {
+      const [x, y] = T(u, v);
+      const edge = u === 0 || v === 0 || u === 20 || v === 20;
+      const hiE = u <= 2 || v <= 2, loE = u >= 18 || v >= 18;
+      c.set(x, y, edge ? INK : hiE ? G.H : loE ? G.S : (u + v) % 6 === 0 ? G.S : G.B);
+    }
+    for (const [u, v] of [[3, 3], [17, 3], [3, 17], [17, 17]]) { const [x, y] = T(u, v); c.set(x, y, INK); }
+    // leaves along the vines
+    for (const along of [(u, v) => [u, v], (u, v) => [v, u]]) for (const u of [34, 58, 90]) {
+      for (let k = 0; k < 5; k++) { const [x, y] = T(...along(u + k, 10 - 1.5 + k * 0.7)); dab(x, y, 1.1 - k * 0.12); }
+      for (let k = 0; k < 5; k++) { const [x, y] = T(...along(u + k, 10 - 1.5 + k * 0.7)); lit(x, y, 1.1 - k * 0.12); }
+    }
+    for (const [du, dv] of [[-6, 0], [6, 0], [0, -6], [0, 6]]) { const [x, y] = T(10 + du, 10 + dv); dab(x, y, 3.6); }
+    for (const [du, dv] of [[-6, 0], [6, 0], [0, -6], [0, 6]]) { const [x, y] = T(10 + du, 10 + dv); lit(x, y, 3.6); }
+    for (const k of [1, 2, 3]) { const [x, y] = T(10 + 5 + k * 1.6, 10 + 5 + k * 1.6); dab(x, y, 1.4 - k * 0.2); lit(x, y, 1.4 - k * 0.2); }
+    const [cx, cy] = T(10, 10); gemAt(cx, cy, 4);
+  };
+  heavy((x, y) => [x, y]);
+  heavy((x, y) => [N - x, N - y]);
   for (let y = 20; y < S - 20; y++) for (let x = 20; x < S - 20; x++) c.set(x, y, [0, 0, 0, 0]);
   return c;
 }
