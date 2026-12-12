@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { type MoveInput, newWeirdGame, PRESETS, presetFor } from 'shared';
+import { DECK_PRESETS, type MoveInput, newWeirdGame, PRESETS, presetFor } from 'shared';
 import { DECKS, LOADOUTS } from './cards.test-utils';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fakeWorkers } from './fakeBotWorker.test-utils';
@@ -52,6 +52,7 @@ describe('WeirdBot', () => {
     press('Khó');
     press('Đen');
     expect(screen.getByText('Lắp ability cho Đen')).toBeTruthy();
+    press('Tiếp: chọn bộ bài');
     press('Bắt đầu');
     expect(saved()).toMatchObject({ v: 1, level: 'hard', human: 'b', moves: [] });
     // random() = 0.4 → bộ mẫu thứ 2 cho máy (Trắng); người giữ bộ đang lắp, đổi sang phía Đen.
@@ -77,6 +78,7 @@ describe('WeirdBot', () => {
     const { create, workers } = fakeWorkers();
     render(<WeirdBot createWorker={create} random={() => values.shift()!} />);
     press('Ngẫu nhiên');
+    press('Tiếp: chọn bộ bài');
     press('Bắt đầu');
     expect(saved()).toMatchObject({ level: 'medium', human: 'b' });
     expect(saved().white).toEqual(presetFor('w', PRESETS[2]));
@@ -210,7 +212,7 @@ describe('WeirdBot', () => {
     for (const data of broken) {
       store(data);
       const { unmount } = render(<WeirdBot createWorker={fakeWorkers().create} />);
-      expect(button('Bắt đầu')).toBeTruthy();
+      expect(button('Tiếp: chọn bộ bài')).toBeTruthy();
       expect(screen.queryByRole('grid')).toBeNull();
       unmount();
     }
@@ -241,7 +243,7 @@ describe('WeirdBot', () => {
     store(game('w', []));
     render(<WeirdBot createWorker={fakeWorkers().create} />);
     press('Ván mới');
-    expect(button('Bắt đầu')).toBeTruthy();
+    expect(button('Tiếp: chọn bộ bài')).toBeTruthy();
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 });
@@ -267,5 +269,28 @@ describe('WeirdBot thẻ bài', () => {
     reply(workers.at(-1)!, { id: workers.at(-1)!.sent.at(-1)!.id, candidates: candidates({ from: 'd7', to: 'd5' }) });
     press('Đi lại');
     expect(saved().moves).toEqual([{ from: 'e2', to: 'e4' }, { card: 'supply', hand: blackSupply }, { from: 'e7', to: 'e5' }]);
+  });
+});
+
+describe('WeirdBot chọn bộ bài', () => {
+  it('đấu máy: người chọn bộ, máy có bộ mẫu, bài máy hiện úp', () => {
+    const { create } = fakeWorkers();
+    render(<WeirdBot createWorker={create} random={() => 0.1} />);
+    press('Tiếp: chọn bộ bài');
+    press('Bộ mẫu: Mưu mẹo');
+    expect(screen.getByText('Đã chọn 20/20')).toBeTruthy();
+    press('Bắt đầu');
+    expect(saved().human).toBe('w');
+    expect(saved().decks.w).toEqual(DECK_PRESETS[1].deck);
+    expect(DECK_PRESETS.map((p) => p.deck)).toContainEqual(saved().decks.b);
+    // Tay người hiện mặt (3 lá), bài máy chỉ hiện số lá úp, không có tên lá nào trong phần đối thủ cầm.
+    expect(screen.getByLabelText('Bài trên tay').querySelectorAll('.wc-card')).toHaveLength(3);
+    const opponent = document.querySelector('.wc-opp-cards summary')!;
+    expect(opponent.textContent).toContain('Đối thủ cầm 3 lá');
+    expect(opponent.querySelectorAll('.wc-backs > *')).toHaveLength(3);
+    // Không có màn chuyền máy khi đấu máy.
+    move('e2', 'e4');
+    expect(screen.queryByText(/Chuyền máy/)).toBeNull();
+    expect(screen.getAllByRole('gridcell').length).toBe(64);
   });
 });

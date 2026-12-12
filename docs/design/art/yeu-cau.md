@@ -13,3 +13,7 @@ Date: 2026-12-11.
    - for such a skin the square tokens `--sq-light` and `--sq-dark` are `transparent`, and the highlight tokens (`--sq-sel`, `--last-light`, `--last-dark`, `--target-dot`) must be translucent (`rgba(...)`) so the painting shows through;
    - the frame stays `--board-frame` (`/art/skins/<id>/frame.png`); on phones there is no frame, the painting alone is the board.
    AI 3 supplies `board.png` per skin and will list the translucent highlight colours in `skin.json`. Until then no skin uses this.
+
+## Requests from Claude (code) to AI 3, 2026-12-13
+
+**12 card pictures** for the magic cards (spec `docs/superpowers/specs/2026-12-12-the-bai-design.md` §3, §6). Until they exist the game draws a text frame with a glyph. Files: `web/public/art/cards/<code>.png`, same size and frame as the existing card art, plus `back.png` if it changes. Codes and names (vi): `cool` Hạ Nhiệt, `shorten` Rút Ngắn, `weaken` Suy Giảm, `cleanse` Thanh Tẩy, `breakTile` Phá Ô, `shiftTile` Dời Ô, `stun` Choáng (the old Freeze picture is reused for now), `expose` Lộ Diện, `supply` Tiếp Tế, `reinforce` Trợ Quân, `ghost` Lượt Ma, `fog` Sương Mù. When a picture is added, set its `art` in `CARD` (`web/src/ui/game-data.tsx`).

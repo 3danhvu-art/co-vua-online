@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import {
-  type BotLevel, type Color, type Deck, isCardAction, isSwapAction, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, newWeirdGame,
+  type BotLevel, type Color, type Deck, DECK_PRESETS, isCardAction, isSwapAction, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, newWeirdGame,
   type Played, playAction, PRESETS, presetFor, viewMoves, type WeirdAction, weirdCanPass, type WeirdState,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
@@ -12,6 +12,7 @@ import { WeirdTable } from '../ui/weird-play';
 import {
   ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
+import DeckEditor, { loadDeck } from './DeckEditor';
 import LoadoutEditor from './LoadoutEditor';
 import { type BotWorker, useWeirdBot } from './useWeirdBot';
 import WeatherBox from './WeatherBox';
@@ -71,13 +72,17 @@ export default function WeirdBot({ createWorker, random = Math.random }: Props) 
   if (!saved) {
     return (
       <Setup
-        onStart={(level, color, loadout) => {
+        onStart={(level, color, loadout, deck) => {
           const human = color === 'random' ? (random() < 0.5 ? 'w' : 'b') : color;
           const bot = presetFor(opponent(human), PRESETS[Math.floor(random() * PRESETS.length)]);
           const mine = human === 'w' ? loadout : mirrorLoadout(loadout);
+          const seed = newSeed();
+          // Máy dùng một bộ mẫu chọn theo hạt giống ván (spec thẻ bài mục 5).
+          const botDeck = DECK_PRESETS[seed % DECK_PRESETS.length].deck;
+          const decks = human === 'w' ? { w: deck, b: botDeck } : { w: botDeck, b: deck };
           playSfx('game-start');
           setSaved({
-            v: 1, level, human, white: human === 'w' ? mine : bot, black: human === 'b' ? mine : bot, seed: newSeed(), moves: [],
+            v: 1, level, human, white: human === 'w' ? mine : bot, black: human === 'b' ? mine : bot, seed, decks, moves: [],
           });
         }}
       />
@@ -118,14 +123,26 @@ function Choice<T extends string>({ label, options, value, onChange }: {
   );
 }
 
-/** Màn cài đặt: mức, màu, bộ đồ của người. Bộ đồ giữ theo phía Trắng, đổi màu thì lật cho khớp. */
-function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random', loadout: Loadout) => void }) {
+/**
+ * Màn cài đặt: mức, màu, bộ đồ của người, rồi bộ bài của người. Bộ đồ giữ theo phía Trắng, đổi màu thì lật cho khớp.
+ */
+function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random', loadout: Loadout, deck: Deck) => void }) {
   const { t } = useLocale();
   const [level, setLevel] = useState<BotLevel>('medium');
   const [color, setColor] = useState<Color | 'random'>('w');
   const [loadout, setLoadout] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
+  const [deck, setDeck] = useState<Deck>(loadDeck);
+  const [choosingDeck, setChoosingDeck] = useState(false);
   const side: Color = color === 'b' ? 'b' : 'w';
   const flip = (value: Loadout) => (side === 'w' ? value : mirrorLoadout(value));
+  if (choosingDeck) {
+    return (
+      <div className="wc wcw wcw-setup">
+        <h2 className="wcw-title">{t('weirdBot.title')}</h2>
+        <DeckEditor deck={deck} onChange={setDeck} onDone={() => onStart(level, color, loadout, deck)} doneLabel={t('weirdBot.start')} />
+      </div>
+    );
+  }
   return (
     <div className="wc wcw wcw-setup">
       <h2 className="wcw-title">{t('weirdBot.title')}</h2>
@@ -142,8 +159,8 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
         onChange={setColor}
       />
       <LoadoutEditor key={side} side={side} value={flip(loadout)} onChange={(value) => setLoadout(flip(value))} />
-      <button className="wc-btn primary big" disabled={loadoutErrors('w', loadout).length > 0} onClick={() => onStart(level, color, loadout)}>
-        {t('weirdBot.start')}
+      <button className="wc-btn primary big" disabled={loadoutErrors('w', loadout).length > 0} onClick={() => setChoosingDeck(true)}>
+        {t('deck.next')}
       </button>
     </div>
   );
@@ -161,7 +178,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   const [orientation, setOrientation] = useState<'white' | 'black'>(human === 'w' ? 'white' : 'black');
   const [inspect, setInspect] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved);
+  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved, human);
   const startingState = useMemo(
     () => newWeirdGame(loadoutsOf(saved), { seed: saved.seed, decks: saved.decks }),
     [saved.white, saved.black, saved.seed, saved.decks],

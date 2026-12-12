@@ -27,12 +27,16 @@ const ready = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 const preset = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 function setup() {
   preset('Cân bằng');
+  ready('Tiếp: chọn bộ bài');
   ready('Xong, che lại');
   ready('Đen sẵn sàng');
   preset('Cân bằng');
+  ready('Tiếp: chọn bộ bài');
   ready('Xong, che lại');
   ready('Bắt đầu ván');
 }
+/** Ván có bài: bấm "Tôi là …, sẵn sàng" trên màn chuyền máy. */
+const handOff = () => fireEvent.click(screen.getByRole('button', { name: /^Tôi là (Trắng|Đen), sẵn sàng$/ }));
 const v2 = (moves: unknown[] = []) => JSON.stringify({ v: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), moves });
 /** Trắng bộ Cân bằng, Đen bộ Phòng thủ (c7 Shield, e7 Pawn Boom). */
 const vsDefense = (moves: unknown[] = []) =>
@@ -61,29 +65,44 @@ function leaks(): string[] {
 describe('WeirdLocal', () => {
   it('lắp hai bên, chuyền máy rồi bắt đầu ván', () => {
     render(<WeirdLocal />);
-    expect((screen.getByRole('button', { name: 'Xong, che lại' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Tiếp: chọn bộ bài' }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: /^Tốt e2/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Bash Push' }));
-    expect(screen.getByText('Đã lắp 7/8')).toBeTruthy(); // thiếu 1 nên không được bấm Xong
-    expect((screen.getByRole('button', { name: 'Xong, che lại' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Đã lắp 7/8')).toBeTruthy(); // thiếu 1 nên không được bấm Tiếp
+    expect((screen.getByRole('button', { name: 'Tiếp: chọn bộ bài' }) as HTMLButtonElement).disabled).toBe(true);
     preset('Cân bằng');
+    ready('Tiếp: chọn bộ bài');
+    expect(screen.getByText('Chọn bộ bài cho Trắng')).toBeTruthy();
+    ready('Bộ mẫu: Mưu mẹo');
     ready('Xong, che lại');
     expect(screen.getByText('Chuyền máy cho Đen')).toBeTruthy();
     ready('Đen sẵn sàng');
     expect(screen.getByText('Đối thủ mang')).toBeTruthy();
     preset('Cân bằng');
+    ready('Tiếp: chọn bộ bài');
+    expect(screen.getByText('Chọn bộ bài cho Đen')).toBeTruthy();
+    // Đen thấy danh sách 20 lá của Trắng (spec 2.1).
+    expect(screen.getByRole('region', { name: 'Bộ bài đối thủ' }).textContent).toContain('Sương Mù ×2');
+    ready('Bộ mẫu: Cân bằng');
     ready('Xong, che lại');
     expect(screen.getByText('Chuyền máy cho Trắng')).toBeTruthy();
     ready('Bắt đầu ván');
     expect(text()).toBe('Lượt Trắng');
+    expect(saved().decks).toEqual({ w: DECK_PRESETS[1].deck, b: DECK_PRESETS[0].deck });
+    // Vào ván với 3 lá mỗi bên.
+    expect(screen.getByLabelText('Bài trên tay').querySelectorAll('.wc-card')).toHaveLength(3);
     move('e2', 'e4');
+    expect(screen.queryByRole('gridcell')).toBeNull(); // màn chuyền máy
+    handOff();
     expect(text()).toBe('Lượt Đen');
+    expect(screen.getByLabelText('Bài trên tay').querySelectorAll('.wc-card')).toHaveLength(3);
     expect(JSON.parse(localStorage.getItem(KEY)!).moves).toEqual([{ from: 'e2', to: 'e4' }]);
   });
 
   it('màn chuyền máy không lộ ability hay bàn cờ của bên vừa xong', () => {
     render(<WeirdLocal />);
     preset('Cân bằng');
+    ready('Tiếp: chọn bộ bài');
     ready('Xong, che lại');
     expect(screen.getByText('Chuyền máy cho Đen')).toBeTruthy();
     for (const name of Object.values(presetFor('w', PRESETS[0])).flat().map((c) => ABILITY_INFO[c].name)) {
@@ -238,11 +257,11 @@ describe('WeirdLocal', () => {
   it('bản lưu cũ (v1) hoặc hỏng thì quay về màn lắp', () => {
     localStorage.setItem(KEY, JSON.stringify({ white: 'balanced', black: 'balanced', moves: [] }));
     const { unmount } = render(<WeirdLocal />);
-    expect(screen.getByRole('button', { name: 'Xong, che lại' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tiếp: chọn bộ bài' })).toBeTruthy();
     unmount();
     localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e5' }]));
     render(<WeirdLocal />);
-    expect(screen.getByRole('button', { name: 'Xong, che lại' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tiếp: chọn bộ bài' })).toBeTruthy();
   });
 
   it('nước không hợp lệ bị bỏ qua', () => {
@@ -340,6 +359,7 @@ describe('WeirdLocal thẻ bài', () => {
     expect(screen.getByText('Đã đánh 1/10')).toBeTruthy();
     expect(hand().every((c) => c.disabled && c.title === 'Đã đánh 1 lá lượt này')).toBe(true);
     move('e2', 'e4'); // vẫn đi được nước của lượt
+    handOff();
     expect(text()).toBe('Lượt Đen');
   });
 
@@ -351,6 +371,7 @@ describe('WeirdLocal thẻ bài', () => {
     expect(square('g8').className).toContain('cap');
     expect(square('e2').className).not.toContain('cap'); // quân mình không nhắm được
     click('g8');
+    handOff();
     expect(text()).toBe('Lượt Đen');
     expect(square('g8').getAttribute('aria-label')).toContain('choáng');
     expect(saved().moves).toEqual([expect.objectContaining({ card: 'stun', targets: ['g8'] })]);
@@ -374,7 +395,9 @@ describe('WeirdLocal thẻ bài', () => {
     render(<WeirdLocal />);
     const before = hand().map((c) => c.dataset.card);
     move('e2', 'e4');
+    handOff();
     move('e7', 'e5');
+    handOff();
     fireEvent.click(card('Tiếp Tế'));
     expect(saved().moves).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: /Đi lại/ }));
@@ -407,6 +430,7 @@ describe('WeirdLocal thẻ bài', () => {
     expect(square('e7').getAttribute('aria-label')).toContain('Tốt đen');
     expect(square('e7').getAttribute('aria-label')).not.toContain('sương');
     move('e7', 'e5');
+    handOff();
     // Trắng (chủ sương) thấy sương mỏng và quân của mình.
     expect(square('e2').getAttribute('aria-label')).toContain('sương mù');
     expect(square('e2').getAttribute('aria-label')).toContain('Tốt trắng');
@@ -421,10 +445,12 @@ describe('WeirdLocal thẻ bài', () => {
     expect(square('e3').className).toContain('tgt');
     expect(square('e4').className).not.toContain('tgt'); // ngoài 3 hàng phía mình
     click('e3');
+    handOff();
     expect(text()).toBe('Lượt Đen');
     expect(saved().moves.at(-1)).toEqual(expect.objectContaining({ card: 'reinforce', targets: ['e3'], piece: 'n' }));
     expect(square('e3').getAttribute('aria-label')).toContain('Tốt trắng');
     move('e7', 'e5');
+    handOff();
     expect(square('e3').getAttribute('aria-label')).toContain('Mã trắng');
     expect(square('e3').getAttribute('aria-label')).toContain('Trợ Quân chờ');
   });
@@ -438,14 +464,17 @@ describe('WeirdLocal thẻ bài', () => {
     expect(screen.getByText('Lượt Ma: đi một nước giả')).toBeTruthy();
     move('e2', 'e4');
     expect(saved().moves.at(-1)).toEqual({ ghost: { from: 'e2', to: 'e4' } });
+    handOff();
     expect(text()).toBe('Lượt Đen');
     move('e7', 'e5');
+    handOff();
     // Chủ Lượt Ma thấy quân thật ở e2 và bóng giả mờ (đúng loại) ở ô giả e4.
     expect(square('e2').getAttribute('aria-label')).toContain('Tốt trắng');
     expect(square('e4').querySelector('.wcb-piece.ghost img')).toBeTruthy();
     expect(square('e4').getAttribute('aria-label')).toContain('bóng giả của Tốt trắng');
     fireEvent.click(screen.getByRole('button', { name: 'Bỏ nước giả' }));
     expect(saved().moves.at(-1)).toEqual({ ghost: null });
+    handOff();
     expect(text()).toBe('Lượt Đen');
   });
 });

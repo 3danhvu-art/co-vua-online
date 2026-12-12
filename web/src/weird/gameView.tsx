@@ -1,8 +1,8 @@
 /** Phần dùng chung của các trang chơi Weird trên máy (hai người chung máy, đấu với máy). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type AbilityCode, type Color, type Deck, deckErrors, isMoveAction, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
-  newWeirdGame, replayWeird, type Status, type WeirdAction, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
+  type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isGhostAction, isMoveAction, type Loadout, loadoutErrors, type MoveInput,
+  nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, type WeirdEvent, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
@@ -11,7 +11,7 @@ import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, type PieceCode } from '../ui/game-data';
 import type { LogEntry, PieceInfo } from '../ui/match';
-import { describe, sideOf } from './events';
+import { describe, pieceName, sideOf } from './events';
 import { abilityEntries } from './LoadoutEditor';
 import { shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
@@ -66,30 +66,69 @@ function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> 
   return out;
 }
 
+/** Sự kiện công khai vẫn ghi khi nước đi bị ẩn với bên xem (thời tiết, bài, quân Trợ Quân hiện hình, Lượt Ma). */
+const PUBLIC_EVENTS: ReadonlySet<WeirdEvent['type']> = new Set(['wave', 'skill', 'reveal', 'ghostEnd', 'ghostHit', 'card', 'draw', 'swap']);
+
+/**
+ * Hành động bị ẩn với viewer (spec thẻ bài mục 4): nước đi của bên kia mà quân đi từ ô viewer không thấy,
+ * hoặc tới ô viewer không thấy sau nước đó (nước trong sương). null = không ẩn gì (ván không bài, hoặc đã hết ván).
+ */
+function hiddenMove(before: WeirdState, after: WeirdState, action: WeirdAction, viewer: Color | null): boolean {
+  if (viewer === null || !before.cards || !isMoveAction(action) || before.turn === viewer) return false;
+  return hiddenFrom(before, viewer).has(squareIndex(action.from)) || hiddenFrom(after, viewer).has(squareIndex(action.to));
+}
+
 /**
  * Dựng lại ván từ bản lưu và mọi thứ bảng chơi cần: nhật ký, danh sách nước, tên ability, hiệu ứng nước cuối.
+ * viewer: bên đang nhìn màn hình ('turn' = bên đến lượt, hai người một máy) — nhật ký, danh sách nước, ô nước cuối
+ * không lộ điều bên đó không thấy (nước trong sương, nước giả, loại quân Trợ Quân); null hoặc hết ván = hiện thật (spec mục 4).
  * Kêu âm thanh khi có đúng một nước mới (không kêu khi Đi lại hay tải lại trang).
  */
-export function useWeirdGame(record: GameRecord) {
+export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null = null) {
   const { t } = useLocale();
   const { white, black, seed, decks, moves } = record;
   const { state, played } = useMemo(() => replayWeird({ w: white, b: black }, moves, seed, decks), [white, black, seed, decks, moves]);
+  const start = useMemo(() => newWeirdGame({ w: white, b: black }, { seed, decks }), [white, black, seed, decks]);
   const status = weirdStatus(state);
+  const viewer = status.over ? null : seenBy === 'turn' ? state.turn : seenBy;
+  const before = (i: number) => (i === 0 ? start : played[i - 1].state);
+  const hidden = played.map((p, i) => hiddenMove(before(i), p.state, moves[i], viewer));
 
   // Số nước theo fullmove của thế cờ trước nước đó (nước thêm của Xe không làm lệch).
   const turnOf = (i: number) => (i === 0 ? 1 : played[i - 1].state.fullmove);
   const afterCastle = (i: number) => i > 0 && played[i - 1].state.extra !== null;
   const log: LogEntry[] = played.flatMap((p, i) =>
-    p.events.flatMap((event) => {
-      const line = describe(event, t, p.state.turn, afterCastle(i));
-      return line ? [{ turn: turnOf(i), side: line.side, text: line.text, kind: line.kind ?? 'move' }] : [];
+    p.events.flatMap((event): LogEntry[] => {
+      const entry = (line: { side: Color; text: string; kind?: LogEntry['kind'] }) => [
+        { turn: turnOf(i), side: line.side, text: line.text, kind: line.kind ?? 'move' },
+      ];
+      if (hidden[i] && !PUBLIC_EVENTS.has(event.type)) {
+        // Nước trong sương: chỉ biết quân mình bị ăn, không biết quân nào ăn.
+        return event.type === 'capture' && sideOf(event.target) === viewer
+          ? entry({ side: before(i).turn, text: t('events.capturedHidden', pieceName(event.target, t)), kind: 'capture' })
+          : [];
+      }
+      let placed: PieceType | undefined;
+      if (event.type === 'card' && event.card === 'reinforce') {
+        const target = p.state.board[squareIndex(event.targets[0])];
+        if (target && target.id[0] === 'R' && target.color === event.color) placed = target.type;
+      }
+      const line = describe(event, t, p.state.turn, afterCastle(i), { viewer, placed });
+      return line ? entry(line) : [];
     }),
   );
   // Nước thêm (hoặc bỏ) của Xe sau Force Castle ghi chung với nước nhập thành.
-  const notation = played.reduce<string[]>(
-    (list, p, i) => (afterCastle(i) && list.length ? [...list.slice(0, -1), `${list.at(-1)} ${p.notation}`] : [...list, p.notation]),
-    [],
-  );
+  // Với viewer: nước trong sương của bên kia ghi chung "(nước ẩn)", nước giả của bên kia không ghi ô.
+  const shownNotation = (p: Played, i: number) => {
+    if (hidden[i]) return t('cards.hiddenMove');
+    const action = moves[i];
+    if (viewer !== null && isGhostAction(action) && before(i).turn !== viewer) return '[ghost]';
+    return p.notation;
+  };
+  const notation = played.reduce<string[]>((list, p, i) => {
+    const text = shownNotation(p, i);
+    return afterCastle(i) && list.length ? [...list.slice(0, -1), `${list.at(-1)} ${text}`] : [...list, text];
+  }, []);
 
   const revealed = revealedOf(played);
   const names = (side: Color) =>
@@ -98,8 +137,9 @@ export function useWeirdGame(record: GameRecord) {
     );
 
   // Nước đi cuối để tô ô và chạy hiệu ứng; hành động cuối là bài (đánh, đổi, nước giả) thì không có.
+  // Nước cuối bị ẩn với viewer (trong sương): không tô ô, không hiệu ứng.
   const lastAction = moves.at(-1);
-  const last: MoveInput | null = lastAction && isMoveAction(lastAction) ? lastAction : null;
+  const last: MoveInput | null = lastAction && isMoveAction(lastAction) && !hidden.at(-1) ? lastAction : null;
   const lastPlayed = played.at(-1);
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
   const moved = lastPlayed?.events.some((e) => e.type === 'move') ?? false;
@@ -120,9 +160,8 @@ export function useWeirdGame(record: GameRecord) {
   const vfx: VfxShots | null = useMemo(() => {
     if (!lastPlayed) return null;
     if (!last) return { id: moves.length, shots: [] };
-    const before = played.at(-2)?.state ?? newWeirdGame({ w: white, b: black }, { seed, decks });
-    return { id: moves.length, shots: shotsOf(before, lastPlayed.state, last, lastPlayed.events) };
-  }, [played]);
+    return { id: moves.length, shots: shotsOf(before(played.length - 1), lastPlayed.state, last, lastPlayed.events) };
+  }, [played, last]);
 
   const prevLenRef = useRef(moves.length);
   useEffect(() => {
@@ -134,7 +173,7 @@ export function useWeirdGame(record: GameRecord) {
       return;
     }
     // Đánh bài, đổi bài, nước giả: không phải nước đi nên không kêu tiếng đi quân (chưa có âm thanh riêng cho bài).
-    if (!last) return;
+    if (!lastAction || !isMoveAction(lastAction)) return;
     if (status.check) {
       playSfx('check');
       return;

@@ -62,3 +62,18 @@ Nhờ Dev cập nhật tài liệu vai (ngoài thư mục của AI 2):
 AI 3: phần 4 của `docs/design/art/skin-checklist.md` (nhánh `design/ai3-skin-checklist`) ghi "(AI 2)" thay cho "(AI 3)"; định dạng sprite và `fx.json` giữ nguyên. Với mỗi skin mới, ghi bảng màu và ý tưởng trong `docs/design/art/report.md` để AI 2 làm VFX khớp.
 
 Cho tới khi tài liệu vai được sửa, AI 2 chỉ làm trong thư mục hiện có (`web/src/vfx/`, `web/public/vfx/`, `docs/design/vfx/`): bản nháp VFX skin mặc định và trang xem thử để duyệt trước, chưa sửa `board-effects.css`.
+
+## 4. Yêu cầu VFX thẻ bài (Dev gửi AI 2, 2026-12-13)
+
+Spec: `docs/superpowers/specs/2026-12-12-the-bai-design.md` mục 6. Luật và sự kiện đã xong; web chưa phát VFX nào cho bài (`web/src/weird/vfxPlan.ts` bỏ qua các sự kiện dưới). Tên hiệu ứng đề nghị và sự kiện kích hoạt:
+
+| Tên | Sự kiện (`WeirdEvent`) | Ô |
+|---|---|---|
+| `card.play` | `card` (mọi lá) | `targets` (lá không mục tiêu: giữa bàn) |
+| `card.draw` | `draw` | không ô, chạy ở tay bài |
+| `card.fog` | `card` với `card === 'fog'` (bật loop sương), tan khi `cards.fog` về null | 4 hàng phía chủ sương |
+| `card.ghostEnd` | `ghostEnd`: bóng giả trượt từ `from` về `to` | `pieces[].from → pieces[].to` |
+| `card.ghostHit` | `ghostHit`: bóng giả tan | `square` |
+| `card.reveal` | `reveal`: quân Trợ Quân hiện loại thật | `square` |
+
+Lưu ý ẩn thông tin: hiệu ứng trong vùng sương hay ở vị trí thật của quân Lượt Ma không được chạy trên màn của đối thủ (web lọc theo góc nhìn trước khi phát).

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
+  CARD_CODES, type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
   type WeirdAction, weirdCanPass, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
@@ -17,6 +17,8 @@ import WeatherBox from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 import WeirdAnalysisPanel from './WeirdAnalysisPanel';
 import CardPanel, { useCardPlay } from './CardPanel';
+import DeckEditor, { loadDeck } from './DeckEditor';
+import HandOff from './HandOff';
 
 /**
  * v2: ván cũ không thời tiết; v3: có hạt giống thời tiết.
@@ -48,9 +50,9 @@ export default function WeirdLocal() {
   if (!saved) {
     return (
       <Setup
-        onStart={(white, black) => {
+        onStart={(white, black, decks) => {
           playSfx('game-start');
-          setSaved({ v: 3, white, black, seed: newSeed(), moves: [] });
+          setSaved({ v: 3, white, black, seed: newSeed(), decks, moves: [] });
         }}
       />
     );
@@ -65,14 +67,31 @@ export default function WeirdLocal() {
   );
 }
 
-type Phase = 'w' | 'pass-b' | 'b' | 'pass-w';
+type Phase = 'w' | 'w-deck' | 'pass-b' | 'b' | 'b-deck' | 'pass-w';
 
-/** Lắp lần lượt hai bên; màn chuyền máy không hiện bàn cờ hay ability. */
-function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void }) {
+/** Danh sách lá của một bộ kèm số bản (công khai cho đối thủ lúc chuẩn bị, spec 2.1). */
+function DeckList({ deck }: { deck: Deck }) {
+  const { t } = useLocale();
+  return (
+    <section aria-label={t('deck.opponent')}>
+      <h4>{t('deck.opponent')}</h4>
+      <ul>
+        {CARD_CODES.filter((code) => deck.includes(code)).map((code) => (
+          <li key={code}>{t(CARD[code].name)} ×{deck.filter((c) => c === code).length}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Lắp lần lượt hai bên (ability rồi bộ bài); màn chuyền máy không hiện bàn cờ, ability hay bài. */
+function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: Record<Color, Deck>) => void }) {
   const { t } = useLocale();
   const [phase, setPhase] = useState<Phase>('w');
   const [white, setWhite] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
   const [black, setBlack] = useState<Loadout>(() => presetFor('b', PRESETS[0]));
+  const [whiteDeck, setWhiteDeck] = useState<Deck>(loadDeck);
+  const [blackDeck, setBlackDeck] = useState<Deck>(loadDeck);
 
   if (phase === 'pass-b' || phase === 'pass-w') {
     const toBlack = phase === 'pass-b';
@@ -80,9 +99,29 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void 
       <div className="wc wcw wcw-setup" style={{ textAlign: 'center', padding: 24 }}>
         <h2 className="wcw-title">{t('weirdLocal.passDeviceTo', t(toBlack ? 'black' : 'white'))}</h2>
         <p>{t('weirdLocal.dontLook')}</p>
-        <button className="wc-btn primary big" onClick={() => (toBlack ? setPhase('b') : onStart(white, black))}>
+        <button
+          className="wc-btn primary big"
+          onClick={() => (toBlack ? setPhase('b') : onStart(white, black, { w: whiteDeck, b: blackDeck }))}
+        >
           {t(toBlack ? 'weirdLocal.blackReady' : 'weirdLocal.startGame')}
         </button>
+      </div>
+    );
+  }
+
+  if (phase === 'w-deck' || phase === 'b-deck') {
+    const isWhite = phase === 'w-deck';
+    return (
+      <div className="wc wcw wcw-setup">
+        <h2 className="wcw-title">{t('deck.title', t(isWhite ? 'white' : 'black'))}</h2>
+        <DeckEditor
+          key={phase}
+          deck={isWhite ? whiteDeck : blackDeck}
+          onChange={isWhite ? setWhiteDeck : setBlackDeck}
+          onDone={() => setPhase(isWhite ? 'pass-b' : 'pass-w')}
+          doneLabel={t('weirdLocal.doneHide')}
+        />
+        {!isWhite && <DeckList deck={whiteDeck} />}
       </div>
     );
   }
@@ -101,8 +140,8 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void 
         onChange={isWhite ? setWhite : setBlack}
         opponentNames={isWhite ? undefined : names}
       />
-      <button className="wc-btn primary big" disabled={invalid} onClick={() => setPhase(isWhite ? 'pass-b' : 'pass-w')}>
-        {t('weirdLocal.doneHide')}
+      <button className="wc-btn primary big" disabled={invalid} onClick={() => setPhase(isWhite ? 'w-deck' : 'b-deck')}>
+        {t('deck.next')}
       </button>
     </div>
   );
@@ -120,7 +159,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const [reviewStep, setReviewStep] = useState<number | null>(null);
   const seed = seedOf(saved);
   const decks = saved.v === 3 ? saved.decks : undefined;
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed, decks });
+  // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
+  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn');
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks }), [saved.white, saved.black, seed, decks]);
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
@@ -145,6 +185,13 @@ function Playing({ saved, onChange, onReview, onNew }: {
   function pass() {
     const move = passMove(state);
     if (move) play(move);
+  }
+
+  // Ván có bài: đổi lượt thì che bàn và bài tới khi người kế bấm sẵn sàng (tay bài, sương, bóng giả, Trợ Quân là bí mật).
+  // Tải lại trang hay vừa vào ván thì không che (màn chuẩn bị đã chuyền máy).
+  const [readySide, setReadySide] = useState<Color>(state.turn);
+  if (state.cards && !status.over && state.turn !== readySide) {
+    return <HandOff next={state.turn} onReady={() => setReadySide(state.turn)} />;
   }
 
   return (

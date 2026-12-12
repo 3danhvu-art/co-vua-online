@@ -212,3 +212,15 @@
 .wcw-weather ul { padding-left: 16px; }
 .wcw-upcoming { display: flex; align-items: center; gap: 6px; }
 .wcw-skill-icon { display: inline-flex; flex: none; }
+
+/* Chọn bộ bài (thẻ bài mục 6): lưới 12 lá, mỗi lá có −/số/+ */
+.wcw-deck { display: grid; gap: var(--gap); }
+.wcw-deck-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.wcw-deck-card { display: grid; gap: 4px; padding: 8px; background: var(--panel); border: 2px solid var(--edge); color: var(--text); }
+.wcw-deck-card small { opacity: .8; }
+.wcw-deck-glyph { font-family: var(--font-pixel); font-size: 20px; color: var(--accent); }
+.wcw-deck-count { display: flex; align-items: center; gap: 8px; }
+.wcw-deck-count output { font-family: var(--font-pixel); min-width: 1.5em; text-align: center; }
+
+/* Màn chuyền máy giữa hai lượt */
+.wcw-handoff { text-align: center; padding: 24px; }
