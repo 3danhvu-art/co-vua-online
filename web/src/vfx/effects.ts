@@ -1,4 +1,9 @@
 import * as abBoom from './pixelfx/fx/weird/ab-boom.js';
+import * as abCastle from './pixelfx/fx/weird/ab-castle.js';
+import * as abConfident from './pixelfx/fx/weird/ab-confident.js';
+import * as abFear from './pixelfx/fx/weird/ab-fear.js';
+import * as abStruggle from './pixelfx/fx/weird/ab-struggle.js';
+import * as abZombie from './pixelfx/fx/weird/ab-zombie.js';
 import * as abBreak from './pixelfx/fx/weird/ab-break.js';
 import * as abJump from './pixelfx/fx/weird/ab-jump.js';
 import * as abQuick from './pixelfx/fx/weird/ab-quick.js';
@@ -46,6 +51,16 @@ const jump = pixelfx('ability.jump', abJump, { fps: 12, frames: 11, still: 3, mu
 const quick = pixelfx('ability.quick', abQuick, { fps: 12, frames: 8, still: 2, multi: MULTI });
 // Pawn Boom: [pawn's square, each square blasted]. A pop, fireballs along the diagonals, blasts, soot.
 const boom = pixelfx('ability.boom', abBoom, { fps: 12, frames: 14, still: 3, multi: MULTI });
+// Pushing Confident: [capturer, each ally boosted]. A rose ring bursts round the capturer, chevrons rise on allies.
+const confident = pixelfx('ability.confident', abConfident, { fps: 12, frames: 12, still: 4, multi: MULTI });
+// Zombie: [square it rises on]. The floor splits with a sickly glow, dirt flies, a green flash, cold mist.
+const zombie = pixelfx('ability.zombie', abZombie, { fps: 12, frames: 13, still: 4, multi: MULTI });
+// Force Castle: [rook from, rook to, king to]. Stone slabs thrust up along the rook's path, dust where both land.
+const castle = pixelfx('ability.castle', abCastle, { fps: 12, frames: 12, still: 5, multi: MULTI });
+// Struggle Round: [new king's square]. A shaft of light, a silver crown drops onto the piece, sparkles.
+const struggle = pixelfx('ability.struggle', abStruggle, { fps: 12, frames: 14, still: 7, multi: MULTI });
+// Fear Sacrifice: [captured piece's square, each enemy affected]. Shadow spreads, eyes open, dark clouds on enemies.
+const fear = pixelfx('ability.fear', abFear, { fps: 12, frames: 13, still: 4, multi: MULTI });
 const fell = pixelfx('death.fell', pitFall, { fps: 12, frames: 14, still: 4, seeds: [5], usesSprite: true });
 
 /* ---------- Piece burned to ash (one-shot) ---------- */
@@ -248,6 +263,11 @@ export const ONE_SHOT: Record<string, Effect> = {
   'ability.jump': jump,
   'ability.quick': quick,
   'ability.boom': boom,
+  'ability.confident': confident,
+  'ability.zombie': zombie,
+  'ability.castle': castle,
+  'ability.struggle': struggle,
+  'ability.fear': fear,
 };
 /** Looping effects by name. */
 export const AMBIENT: Record<string, Effect> = {

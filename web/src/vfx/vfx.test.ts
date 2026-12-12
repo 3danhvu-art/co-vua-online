@@ -14,6 +14,11 @@ const MULTI_CELLS: Record<string, Cell[]> = {
   'ability.jump': [{ x: 40, y: 200 }, { x: 160, y: 200 }, { x: 80, y: 200 }],
   'ability.quick': [{ x: 160, y: 160 }, { x: 200, y: 120 }],
   'ability.boom': [{ x: 160, y: 160 }, { x: 120, y: 120 }, { x: 200, y: 120 }],
+  'ability.confident': [{ x: 160, y: 160 }, { x: 120, y: 160 }, { x: 200, y: 120 }],
+  'ability.zombie': [{ x: 160, y: 160 }],
+  'ability.castle': [{ x: 280, y: 280 }, { x: 200, y: 280 }, { x: 240, y: 280 }],
+  'ability.struggle': [{ x: 160, y: 160 }],
+  'ability.fear': [{ x: 160, y: 160 }, { x: 200, y: 120 }, { x: 120, y: 200 }],
 };
 const cellsFor = (name: string): Cell[] => MULTI_CELLS[name] ?? [{ x: 80, y: 200 }, { x: 240, y: 160 }];
 
@@ -22,7 +27,7 @@ const SPRITE = {
 };
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
-const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom'];
+const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear'];
 const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n));
 
 function record(name: string, frame: number) {
@@ -125,7 +130,7 @@ describe('pixelfx weather', () => {
     }
   });
   it('abilities across squares reach every square they name, and end empty', () => {
-    for (const name of ['ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom']) {
+    for (const name of PIXELFX.filter((n) => n.startsWith('ability.'))) {
       const e = ONE_SHOT[name];
       const all: [number, number][] = [];
       for (let f = 0; f < e.frames; f++) {
