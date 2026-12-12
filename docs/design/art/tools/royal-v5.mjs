@@ -33,14 +33,16 @@ const MAT = {
     dark: T('#1a1620', '#0a060c', '#050307'),
   },
 };
-const BASE = [rect(17, 80, 83, 93, 5), rect(24, 73, 76, 82, 3)];
-const rim = { k: 'gold', add: [rect(24, 73, 76, 82, 3)], o: 1 };
+// one seamless foot, flaring gently into the plinth like the default pieces (drawn in the piece's own material)
+const BASE = [poly([[30, 70], [70, 70], [73, 76], [78, 80], [82, 84], [83, 89], [81, 93], [19, 93], [17, 89], [18, 84], [22, 80], [27, 76]])];
+// a thin gold inlay on the plinth, no outline, so the foot stays one piece
+const rim = { k: 'gold', add: [rect(19, 85, 81, 87.5)], o: 0 };
 const L = (k, add, extra = {}) => ({ k, add, ...extra });
 
 const DESIGN = {
   // foot soldier: round helm, small pauldrons, a longer steel cuirass, crimson tabard tail, steel legs = default bell
   p: [
-    L('body', [poly([[38, 52], [62, 52], [66, 62], [72, 75], [28, 75], [34, 62]]), ...BASE]),
+    L('steel', [poly([[38, 52], [62, 52], [66, 62], [72, 75], [28, 75], [34, 62]]), ...BASE]),
     L('red', [poly([[42, 64], [58, 64], [61, 76], [39, 76]])], { o: 1 }),
     L('steel', [poly([[35, 42], [65, 42], [66, 58], [59, 67], [41, 67], [34, 58]])], { line: [capsule(50, 46, 50, 63, 2.6)] }),
     L('steel', [circle(31, 45, 6.5), circle(69, 45, 6.5)]),
@@ -94,18 +96,21 @@ const DESIGN = {
     L('gold', [rect(45, 0, 55, 13, 1.5), rect(39.5, 3, 60.5, 9, 1.5)], { o: 1 }),
     rim,
   ],
-  // queen: silk gown with a wide skirt and gold hem, crimson bodice, lace ruff, pearl necklace, tall five-ball crown
+  // queen: the default queen (cup crown with five balls) in silk, wearing a crimson mantle with gold clasps,
+  // a gold crown band with gems, a pearl necklace with a crimson pendant
   q: [
-    L('silk', [poly([[38, 46], [62, 46], [80, 79], [20, 79]]), ...BASE]),
-    L('red', [poly([[45, 52], [55, 52], [62, 79], [38, 79]])], { o: 1, line: [capsule(50, 56, 50, 76, 2.4)] }),
-    L('gold', [rect(20, 74, 80, 80, 2.5)], { o: 1 }),
-    L('red', [poly([[39, 33], [61, 33], [59, 50], [41, 50]])], { o: 1 }),
-    L('gold', [rect(38, 47, 62, 51, 1.5)], { o: 1 }),
-    L('fur', [ellipse(50, 33, 21, 7)], { o: 1 }),
-    L('gold', [circle(42, 37, 1.6), circle(50, 39, 1.8), circle(58, 37, 1.6)], { o: 0 }),
-    L('silk', [circle(50, 23, 10)]),
-    L('gold', [poly([[33, 22], [28, 8], [40, 14], [50, 3], [60, 14], [72, 8], [67, 22]]), circle(28, 7, 4.2), circle(40, 5, 4), circle(50, 2.5, 4), circle(60, 5, 4), circle(72, 7, 4.2)], { o: 1 }),
-    L('red', [circle(50, 15, 3)], { o: 0 }),
+    L('red', [poly([[24, 50], [76, 50], [88, 86], [12, 86]])]),
+    L('gold', [poly([[12, 86], [16, 70], [20, 70], [17, 86]]), poly([[88, 86], [84, 70], [80, 70], [83, 86]])], { o: 1 }),
+    L('silk', [poly([[15, 23], [29, 47], [33, 20], [42, 45], [50, 18], [58, 45], [67, 20], [71, 47], [85, 23], [76, 67], [24, 67]]), rect(26, 62, 74, 71, 3), ...BASE]),
+    L('gold', [circle(15, 21, 6), circle(33, 18, 6), circle(50, 16, 6), circle(67, 18, 6), circle(85, 21, 6)], { o: 1 }),
+    L('red', [circle(50, 16, 2.6)], { o: 0 }),
+    L('gold', [rect(26, 60, 74, 67, 2.5)], { o: 1 }),
+    L('red', [circle(38, 63.5, 2.2), circle(50, 63.5, 2.6), circle(62, 63.5, 2.2)], { o: 0 }),
+    L('red', [poly([[22, 49], [33, 49], [32, 70], [28, 87], [13, 87], [17, 70]]), poly([[67, 49], [78, 49], [83, 70], [87, 87], [72, 87], [68, 70]])]),
+    L('gold', [poly([[31, 51], [33, 51], [31, 70], [28, 86], [26, 86], [29, 70]]), poly([[67, 51], [69, 51], [71, 70], [74, 86], [72, 86], [69, 70]])], { o: 0 }),
+    L('gold', [capsule(34, 50, 50, 55, 2.6), capsule(50, 55, 66, 50, 2.6)], { o: 0 }),
+    L('red', [poly([[46, 54], [54, 54], [50, 60]])], { o: 1 }),
+    L('gold', [circle(25, 52, 4), circle(75, 52, 4)], { o: 1 }),
     rim,
   ],
 };
