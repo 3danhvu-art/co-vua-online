@@ -42,6 +42,8 @@ export type Piece = {
   stun: number;
   /** Số nước bị yếu. */
   weak: number;
+  /** Quân Trợ Quân chưa hiện (đang chờ `wait` lượt): đối thủ thấy là Tốt, không chiếu. */
+  masked?: true;
 };
 
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };

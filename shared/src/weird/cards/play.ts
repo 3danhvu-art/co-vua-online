@@ -13,6 +13,7 @@ import { stun } from './effects/stun';
 import { expose } from './effects/expose';
 import { weaken } from './effects/weaken';
 import { supply } from './effects/supply';
+import { reinforce } from './effects/reinforce';
 import type { CardBlock, CardCode, CardInput } from './types';
 
 /** Mô-đun của một lá. state luôn là trạng thái thật, trừ targets: nhận góc nhìn của người đánh. */
@@ -22,6 +23,8 @@ export type CardEffect = {
   blocked?: (state: WeirdState, color: Color) => CardBlock | null;
   /** Mọi bộ mục tiêu theo góc nhìn `state` của color, chưa lọc luật chiếu. */
   targets(state: WeirdState, color: Color): readonly (readonly string[])[];
+  /** Kiểm tra phần đầu vào ngoài mục tiêu (Trợ Quân: loại quân), trên trạng thái thật trước khi đánh. */
+  accepts?: (state: WeirdState, input: CardInput) => boolean;
   /** Hiệu ứng của lá (lá đã rời tay); không đổi lượt. */
   apply(state: WeirdState, input: CardInput): { state: WeirdState; events: WeirdEvent[] };
 };
@@ -45,7 +48,7 @@ export const EFFECTS: Record<CardCode, CardEffect> = {
   stun,
   expose,
   supply,
-  reinforce: todo('reinforce'),
+  reinforce,
   ghost: todo('ghost'),
   fog: todo('fog'),
 };

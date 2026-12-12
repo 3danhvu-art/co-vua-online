@@ -1,12 +1,22 @@
 import type { Color } from '../rules';
-import { other, type WeirdState } from './board';
+import { other, type Piece, rankOf, type WeirdState } from './board';
 
-/** Góc nhìn của side: ability chưa lộ của đối thủ coi như không có. Các bộ đếm giữ nguyên. */
+/** Quân Trợ Quân đang giả dạng của đối thủ: thấy là Tốt không chờ, quyền đi 2 ô theo hàng như Tốt thường. */
+function disguised({ masked: _masked, ...piece }: Piece, square: number): Piece {
+  return { ...piece, type: 'p', wait: 0, moved: rankOf(square) !== (piece.color === 'w' ? 1 : 6) };
+}
+
+/**
+ * Góc nhìn của side: ability chưa lộ của đối thủ coi như không có; quân Trợ Quân giả dạng của đối thủ là Tốt.
+ * Các bộ đếm khác giữ nguyên.
+ */
 export function weirdView(state: WeirdState, side: Color): WeirdState {
   const enemy = other(side);
-  const board = state.board.map((piece) =>
-    piece?.color === enemy ? { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) } : piece,
-  );
+  const board = state.board.map((piece, square) => {
+    if (piece?.color !== enemy) return piece;
+    const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+    return seen.masked ? disguised(seen, square) : seen;
+  });
   return { ...state, board, weather: state.weather ? { ...state.weather, rng: 0 } : null };
 }
 

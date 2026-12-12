@@ -100,6 +100,7 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean): { text: 
     case 'draw':
     case 'swap':
     case 'expose':
+    case 'reveal':
       return null; // nhật ký bài (có ẩn thông tin theo bên xem) làm ở task giao diện
   }
 }

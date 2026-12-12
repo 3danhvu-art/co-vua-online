@@ -43,7 +43,7 @@ function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather, cards } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
@@ -204,7 +204,10 @@ export const weirdCanPass = (state: WeirdState): boolean =>
 
 export type Played = { state: WeirdState; events: WeirdEvent[]; notation: string };
 
-/** Năng lượng từ nước vừa đi: chỉ quân bị bên đi ăn trực tiếp (sự kiện capture), không tính Boom, thời tiết, cháy. */
+/**
+ * Năng lượng từ nước vừa đi: chỉ quân bị bên đi ăn trực tiếp (sự kiện capture), không tính Boom, thời tiết, cháy.
+ * Quân Trợ Quân đang giả dạng tính như Tốt.
+ */
 function energize(applied: Applied, mover: Color): Applied {
   const cards = applied.state.cards;
   if (!cards) return applied;
@@ -212,7 +215,7 @@ function energize(applied: Applied, mover: Color): Applied {
   for (const event of applied.events) {
     if (event.type !== 'capture') continue;
     const victim = applied.removed.find((p) => p.id === event.target);
-    if (victim) next = gainEnergy(next, mover, ENERGY_HALF[victim.type]);
+    if (victim) next = gainEnergy(next, mover, ENERGY_HALF[victim.masked ? 'p' : victim.type]);
   }
   return next === cards ? applied : { ...applied, state: { ...applied.state, cards: next } };
 }
@@ -290,18 +293,21 @@ function playCard(state: WeirdState, input: CardInput): Played | null {
   if (!Number.isInteger(input.hand) || side.hand[input.hand] !== input.card) return null;
   const targets = input.targets ?? [];
   if (!cardTargets(state, input.card).some((t) => sameTargets(t, targets))) return null;
+  const effect = EFFECTS[input.card];
+  if (effect.accepts && !effect.accepts(state, { ...input, targets })) return null;
 
   const used = refillFromQueue({ ...side, hand: side.hand.filter((_, i) => i !== input.hand), played: side.played + 1 });
   const before: WeirdState = { ...state, cards: { ...cards, [color]: used, turnCard: true } };
-  const effect = EFFECTS[input.card];
   const result = effect.apply(before, { ...input, targets });
   const events: WeirdEvent[] = [{ type: 'card', card: input.card, color, targets }, ...result.events];
   const notation = `[${input.card}${targets.length ? ` ${targets.join(' ')}` : ''}]`;
   if (!effect.costsMove) return { state: sameTurn(state, result.state), events, notation };
 
   // Lá "tính nước" kết thúc lượt như bỏ lượt: bộ đếm của bên đi, đổi lượt, rồi như sau một nước.
+  // Bỏ sự kiện pass (không phải bỏ lượt thật), giữ sự kiện của bộ đếm (quân Trợ Quân hiện).
   const passed = applyPass(result.state);
-  const next = finishTurn(state, { state: passed.state, events, removed: [] }, false);
+  const upkept = passed.events.filter((e) => e.type !== 'pass');
+  const next = finishTurn(state, { state: passed.state, events: [...events, ...upkept], removed: [] }, false);
   return { state: next.state, events: next.events, notation };
 }
 
