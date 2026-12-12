@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Canvas, hex } from './pixel.mjs';
-import { drawLayer, capsule } from './vector.mjs';
+import { drawLayer, capsule, circle, rect, poly, fit } from './vector.mjs';
 import { PIECES } from './shapes.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -201,4 +201,118 @@ function letterArt() {
   for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (Math.min(x, y, 47 - x, 47 - y) < 2) ic.set(x, y, INK);
   save('b4-letter/icon.png', ic);
 }
-console.log('pixel logo round 2 written to', out);
+
+// =====================================================================
+// Round 3 (owner: rook / board / W did not fit yet). Critique of round 2:
+//  - rook: a plain rook with a door; nothing ownable, no "weird".
+//  - board: too many parts (slab, well, tile, L); the L read as a clock.
+//  - W: glossy candy letter, generic; repeats the W of the wordmark.
+// Fixes: one idea each, fewer parts, bigger shapes.
+// =====================================================================
+// R-A. Wizard rook: the tower wears a honey wizard hat with a bent tip, one window lit ("a rook with magic").
+function hybridArt() {
+  const tower = drawLayer(new Canvas(40, 40), {
+    add: [rect(24, 40, 76, 50, 3), poly([[30, 49], [70, 49], [73, 79], [27, 79]]), rect(17, 80, 83, 93, 5), rect(24, 74, 76, 82, 3)],
+    line: [capsule(28, 76, 72, 76, 3.4)],
+    tones: IVORY, outline: 2,
+  }, { m: 3 });
+  const hat = drawLayer(new Canvas(40, 40), {
+    add: [poly([[26, 44], [38, 18], [50, 6], [64, -4], [66, 6], [62, 22], [74, 44]]), rect(16, 38, 84, 50, 5)],
+    tones: HONEYT, outline: 2,
+  }, { m: 3 });
+  tower.blit(hat, 0, 0);
+  // lit window
+  const wx = 18, wy = 22;
+  for (let y = -1; y <= 5; y++) for (let x = -1; x <= 4; x++) tower.set(wx + x, wy + y, INK);
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) tower.set(wx + x, wy + y, y < 2 ? HONEY_H : HONEY);
+  return tower;
+}
+{
+  const c = new Canvas(W_, H_);
+  c.blit(hybridArt(), 16, 1);
+  stamp(c, SPARK, 54, 6, (x, y) => (x + y < 6 ? HONEY_H : HONEY));
+  stamp(c, SPARK_S, 8, 24, () => HONEY);
+  wordmark(c, W_, 46, 57);
+  save('r3-wizard/logo.png', c);
+  save('r3-wizard/icon.png', icon((t) => t.blit(hybridArt(), 4, 5)));
+}
+
+// R-B. The jumping square: a 2x2 board, one square has leapt out and left a hole.
+function jumpArt() {
+  const s = new Canvas(40, 40);
+  const cell = 12, ox = 4, oy = 14;
+  const LIGHT = ['#fffdf6', '#f0e6cc', '#d2c3a0'];
+  const DARK = ['#8a8e98', '#6a6d77', '#4a4d55'];
+  const tile = (x0, y0, t, n = cell) => {
+    s.rect(x0 - 1, y0 - 1, x0 + n, y0 + n, '#35302a');
+    s.rect(x0, y0, x0 + n - 1, y0 + n - 1, t[1]);
+    s.rect(x0, y0, x0 + n - 1, y0, t[0]);
+    s.rect(x0, y0, x0, y0 + n - 1, t[0]);
+    s.rect(x0, y0 + n - 1, x0 + n - 1, y0 + n - 1, t[2]);
+    s.rect(x0 + n - 1, y0, x0 + n - 1, y0 + n - 1, t[2]);
+  };
+  tile(ox, oy, LIGHT);
+  tile(ox, oy + cell + 1, DARK);
+  tile(ox + cell + 1, oy + cell + 1, LIGHT);
+  // the hole where the 4th square was
+  const hx = ox + cell + 1, hy = oy;
+  s.rect(hx - 1, hy - 1, hx + cell, hy + cell, '#35302a');
+  s.rect(hx, hy, hx + cell - 1, hy + cell - 1, '#1f1a16');
+  // the honey square, mid-air, up and to the right
+  tile(hx + 7, hy - 9, [HONEY_H, HONEY, HONEY_S]);
+  // shadow it casts in the hole
+  s.rect(hx + 2, hy + 4, hx + cell - 3, hy + 6, '#2e2823');
+  return s;
+}
+{
+  const c = new Canvas(W_, H_);
+  c.blit(jumpArt(), 16, 1);
+  stamp(c, SPARK, 56, 4, (x, y) => (x + y < 6 ? HONEY_H : HONEY));
+  wordmark(c, W_, 46, 57);
+  save('r3-jump/logo.png', c);
+  save('r3-jump/icon.png', icon((t) => t.blit(jumpArt(), 4, 5)));
+}
+
+// R-C. Hops: the W of the name is five landing squares joined by four knight hops (1 across, 2 down).
+function hopsArt() {
+  const s = new Canvas(40, 40);
+  const cs = 8, ox = 0, oy = 9;
+  s.rect(ox - 1 + 0, oy - 1, ox + 40, oy + 24, '#35302a');
+  for (let q = 0; q < 5; q++)
+    for (let r = 0; r < 3; r++) s.rect(ox + q * cs, oy + r * cs, ox + q * cs + cs - 1, oy + r * cs + cs - 1, (q + r) % 2 ? '#5b5865' : '#4a4d55');
+  const land = [[0, 0], [1, 2], [2, 0], [3, 2], [4, 0]];
+  const ctr = ([q, r]) => [ox + q * cs + cs / 2, oy + r * cs + cs / 2];
+  // hop lines, 3px thick, honey
+  for (let i = 0; i < 4; i++) {
+    const [x0, y0] = ctr(land[i]);
+    const [x1, y1] = ctr(land[i + 1]);
+    const n = 40;
+    for (let k = 0; k <= n; k++) {
+      const x = x0 + ((x1 - x0) * k) / n, y = y0 + ((y1 - y0) * k) / n;
+      for (let dx = -2; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) s.set(Math.floor(x) + dx, Math.floor(y) + dy, HONEY);
+    }
+  }
+  for (const [q, r] of land) {
+    const x0 = ox + q * cs, y0 = oy + r * cs;
+    s.rect(x0, y0, x0 + cs - 1, y0 + cs - 1, HONEY);
+    s.rect(x0, y0, x0 + cs - 1, y0, HONEY_H);
+    s.rect(x0, y0, x0, y0 + cs - 1, HONEY_H);
+    s.rect(x0, y0 + cs - 1, x0 + cs - 1, y0 + cs - 1, HONEY_S);
+    s.rect(x0 + cs - 1, y0, x0 + cs - 1, y0 + cs - 1, HONEY_S);
+  }
+  return s;
+}
+{
+  const c = new Canvas(W_, H_);
+  c.blit(hopsArt(), 16, 1);
+  stamp(c, SPARK, 56, 2, (x, y) => (x + y < 6 ? HONEY_H : HONEY));
+  wordmark(c, W_, 46, 57);
+  save('r3-hops/logo.png', c);
+  const ic = new Canvas(48, 48);
+  ic.rect(0, 0, 47, 47, '#35302a');
+  ic.rect(2, 2, 45, 45, '#f0e6cc');
+  ic.rect(2, 2, 45, 3, '#fffdf6');
+  ic.blit(hopsArt(), 4, 4);
+  save('r3-hops/icon.png', ic);
+}
+console.log('pixel logo rounds 2-3 written to', out);

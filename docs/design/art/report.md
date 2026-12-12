@@ -147,3 +147,11 @@ Demo only: nothing here is wired into `web/`. Wordmark letters in A and C are co
 - `b2-rook/`: rook piece with a lit honey window.
 - `b3-board/`: no piece; a 3x3 board whose centre square floats out of place (the "weird" idea), with a knight-hop L on it.
 - `b4-letter/`: chunky honey W on a checker strip.
+
+### Pixel logo round 3 (owner: B2/B3/B4 did not fit)
+
+Critique of round 2 (logo-design skill, critique pass): rook = generic, no "weird"; board = too many parts, the L read as a clock; W = glossy candy letter, repeats the W of the wordmark. Round 3 keeps one idea per mark, fewer parts, bigger shapes. Same generator (`gen-logo-pixel.mjs`), overview `logo/overview-r3.png`.
+
+- `r3-wizard/`: rook tower in a honey wizard hat, one lit window.
+- `r3-jump/`: 2x2 board, one honey square leaps out and leaves a hole.
+- `r3-hops/`: the W of the name as five landing squares joined by four knight hops (the pixel version of vector concept A).
