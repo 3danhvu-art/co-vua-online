@@ -11,7 +11,7 @@ function show(id: string, registry: Record<string, SkinDef>) {
 type SkinContext = {
   /** Skin đang hiện: skin đang xem thử nếu có, nếu không thì skin đã lưu. */
   skin: SkinDef;
-  setSkin: (id: string) => void;
+  setSkin: (id: string, keepTrial?: boolean) => void;
   pieceSrc: (code: PieceCode) => string;
   /** Skin đang xem thử trên cả trang (shop), không lưu; null khi không xem thử. */
   trial: string | null;
@@ -26,10 +26,12 @@ export function SkinProvider({ children, registry = SKINS }: { children: ReactNo
   const [trialId, setTrialId] = useState<string | null>(null);
   const skin = getSkin(trialId ?? id, registry);
   useLayoutEffect(() => show(skin.id, registry), [skin.id, registry]);
-  const setSkin = useCallback((next: string) => {
+  const setSkin = useCallback((next: string, keepTrial = false) => {
     saveSkinId(next, localStorage, registry);
-    setTrialId(null);
-    show(next, registry);
+    if (!keepTrial) {
+      setTrialId(null);
+      show(next, registry);
+    }
     setId(getSkin(next, registry).id);
   }, [registry]);
   const tryOn = useCallback((next: string | null) => setTrialId(next === null ? null : getSkin(next, registry).id), [registry]);

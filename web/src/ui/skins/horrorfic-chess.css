@@ -1,0 +1,36 @@
+:is(:root, *)[data-skin='horrorfic-chess'][data-theme] {
+  color-scheme: dark;
+  --page: #101119;
+  --page-2: #1a1a25;
+  --panel: #211f2a;
+  --panel-2: #2c2835;
+  --edge: #927864;
+  --shadow: #08090e;
+  --text: #f0e4d6;
+  --text-2: #cbbab1;
+  --accent: #e3b58f;
+  --accent-hi: #ffe0b8;
+  --accent-text: #f3c5a3;
+  --accent-ink: #21161b;
+  --accent-deco: #b77963;
+  --confirm: #e3b58f;
+  --confirm-ink: #21161b;
+  --band: #14141d;
+  --band-ink: #f0e4d6;
+  --sq-light: #525161;
+  --sq-dark: #08121f;
+  --board-img: url('/art/skins/horrorfic-chess/board.png');
+  --sq-light-img: none;
+  --sq-dark-img: none;
+  --board-light: transparent;
+  --board-dark: transparent;
+  --sq-sel: rgb(235 178 121 / 40%);
+  --last-light: rgb(207 156 105 / 32%);
+  --last-dark: rgb(207 156 105 / 27%);
+  --target-dot: #e7c2a1;
+  --dot: #e7c2a1;
+  --dot-edge: #21161b;
+  --coord-l: #ead3c1;
+  --coord-d: #cfb7aa;
+  --board-frame: url('/art/skins/horrorfic-chess/frame.png');
+}

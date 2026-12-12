@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { SkinDef } from '../ui/skin';
+import { HORRORFIC, SKINS as SKIN_REGISTRY, type SkinDef } from '../ui/skin';
 import { fakeSupabase } from './fakeSupabase';
 import ShopPage from './ShopPage';
 import { WalletProvider } from './WalletContext';
@@ -32,13 +32,13 @@ const SKINS = [
   { id: 'sakura-blossom', base_theme: 'light', price_wp: 3000, source: 'shop', rarity: 'common', active: true, sort: 10 },
 ];
 
-function open(tables: Record<string, Record<string, unknown>[]>, rpc?: Parameters<typeof fakeSupabase>[1]) {
+function open(tables: Record<string, Record<string, unknown>[]>, rpc?: Parameters<typeof fakeSupabase>[1], skins = registry) {
   const fake = fakeSupabase({ profiles: [{ id: 'u1', equipped_skin: 'default' }], ...tables }, rpc);
   const view = render(
     <MemoryRouter>
-      <SkinProvider registry={registry}>
+      <SkinProvider registry={skins}>
         <WalletProvider client={fake.client} userId="u1">
-          <ShopPage registry={registry} />
+          <ShopPage registry={skins} />
         </WalletProvider>
       </SkinProvider>
     </MemoryRouter>,
@@ -49,6 +49,19 @@ function open(tables: Record<string, Record<string, unknown>[]>, rpc?: Parameter
 const card = (name: string) => screen.getByRole('article', { name });
 
 describe('ShopPage', () => {
+  it('offers Horrorfic as a Legendary trial even without a catalogue row or Wpoint', async () => {
+    const fake = open({ skins: SKINS, wallets: [{ user_id: 'u1', balance: 0 }] }, undefined, SKIN_REGISTRY);
+    const horrorfic = await screen.findByRole('article', { name: 'Horrorfic Chess' });
+    expect(within(horrorfic).getByText('Huyền thoại')).toBeTruthy();
+    expect(horrorfic.querySelector('img')?.getAttribute('src')).toContain(`${HORRORFIC}/preview.png`);
+    fireEvent.click(within(horrorfic).getByRole('link', { name: 'Chơi thử' }));
+    expect(document.documentElement.dataset.skin).toBe(HORRORFIC);
+    await screen.findByRole('article', { name: 'Anh đào' });
+    expect(document.documentElement.dataset.skin).toBe(HORRORFIC);
+    expect(localStorage.getItem('wc-skin')).not.toBe(HORRORFIC);
+    expect(fake.calls.rpc).toEqual([]);
+  });
+
   it('buys a skin after confirming, then offers to equip it', async () => {
     const fake = open({ skins: SKINS, wallets: [{ user_id: 'u1', balance: 5000 }] }, (name) =>
       name === 'buy_skin' ? { data: 2000 } : { data: null });

@@ -1,0 +1,17 @@
+{
+  "id": "horrorfic-chess",
+  "rarity": "legendary",
+  "baseTheme": "dark",
+  "pieces": true,
+  "boardImage": "board.png",
+  "board": {
+    "--sq-light": "#525161",
+    "--sq-dark": "#08121f",
+    "--sq-sel": "rgb(235 178 121 / 40%)",
+    "--last-light": "rgb(207 156 105 / 32%)",
+    "--last-dark": "rgb(207 156 105 / 27%)",
+    "--board-frame": "url('/art/skins/horrorfic-chess/frame.png')"
+  },
+  "preview": "preview.png",
+  "fx": ["idle", "ambient", "promote", "result-win", "result-lose"]
+}

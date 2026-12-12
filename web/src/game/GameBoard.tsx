@@ -11,6 +11,8 @@ import PromotionPicker from './PromotionPicker';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type Outcome, type SideSkins, useOneShot } from '../ui/board-fx';
 import { coloredPiece, type PieceCode } from '../ui/game-data';
 import { useSkin } from '../ui/SkinProvider';
+import { HORRORFIC } from '../ui/skin';
+import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficPawnFaces, horrorficWinner } from '../ui/HorrorficArt';
 import { playSfx } from '../audio/soundManager';
 import '../ui/board-effects.css';
 
@@ -23,11 +25,13 @@ const TARGET: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, var(--target-dot) 22%, transparent 24%)',
 };
 
-const boardPieces = (pieceSrc: (code: PieceCode) => string): ChessboardOptions['pieces'] => Object.fromEntries(
-  ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => [
-    side + type.toUpperCase(),
-    () => <img className="wcc-piece" src={pieceSrc(`${side}${type}` as PieceCode)} alt="" draggable={false} />,
-  ])),
+const boardPieces = (pieceSrc: (code: PieceCode) => string, zombiePawns?: Set<string>): ChessboardOptions['pieces'] => Object.fromEntries(
+  ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => {
+    const code = `${side}${type}` as PieceCode;
+    return [side + type.toUpperCase(), ({ square }: { square?: string } = {}) => zombiePawns
+      ? <HorrorficPiece code={code} zombie={!!square && zombiePawns.has(square)} className="wcc-piece" />
+      : <img className="wcc-piece" src={pieceSrc(code)} alt="" draggable={false} />];
+  })),
 );
 
 type Props = {
@@ -67,7 +71,7 @@ export default function GameBoard({
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc, skin } = useSkin();
-  const pieces = useMemo(() => boardPieces(pieceSrc), [pieceSrc]);
+  const horrorfic = skin.id === HORRORFIC;
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [visibleSide, setVisibleSide] = useState(orientation);
@@ -113,6 +117,11 @@ export default function GameBoard({
       chess = replay([]);
     }
   }
+  const pieces = useMemo(() => {
+    if (!horrorfic) return boardPieces(pieceSrc);
+    const history = chess.history({ verbose: true });
+    return boardPieces(pieceSrc, horrorficPawnFaces(history[0]?.before ?? chess.fen(), history));
+  }, [pieceSrc, horrorfic, fen, safeMoves]);
 
   const targets = (square: string) => (enabled ? targetsFrom(safeMoves, square, fen) : []);
 
@@ -168,10 +177,10 @@ export default function GameBoard({
     }
   }
 
-  return (
-    <div className="board" role="group" aria-label={t('chessboard')}>
+  const board = (
       <div
         className="wcc-board-motion"
+        data-horrorfic={horrorfic || undefined}
         data-turning={turning || undefined}
         data-orientation={side}
         inert={turning || undefined}
@@ -179,11 +188,13 @@ export default function GameBoard({
           if (event.target === event.currentTarget && event.animationName === 'wcc-board-rotate') setVisibleSide(orientation);
         }}
       >
+        {horrorfic && <HorrorficBoardArt side={you} winner={horrorficWinner(outcome, you)} />}
         <Chessboard
           options={{
             position: chess.fen(),
             pieces,
             boardOrientation: side,
+            ...(horrorfic ? { animationDurationInMs: 180 } : {}),
             squareStyles,
             lightSquareStyle: LIGHT_SQUARE,
             darkSquareStyle: DARK_SQUARE,
@@ -200,7 +211,7 @@ export default function GameBoard({
                   data-fx={fxAttr(fxBySquare[square])}
                   style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}
                 >
-                  <FxLayers effects={fxBySquare[square]} />
+                  <FxLayers effects={fxBySquare[square]} moveToken={moveToken} slide={lastMove?.promotion && square === lastMove.to ? { ...lastMove, facing: you } : undefined} />
                   {piece && <IdleLayer skin={sideSkins?.[piece.color] ?? skin.id} />}
                   {children}
                   {square === lastMove?.to && (markMate ? (
@@ -248,6 +259,11 @@ export default function GameBoard({
         ))}
         <AmbientLayer skin={skin.id} />
       </div>
+  );
+
+  return (
+    <div className="board" role="group" aria-label={t('chessboard')}>
+      {horrorfic ? <div className="wc-horror-classic-frame">{board}<HorrorficFrame /></div> : board}
       <PromotionPicker
         side={chess.turn()}
         to={pending?.to}

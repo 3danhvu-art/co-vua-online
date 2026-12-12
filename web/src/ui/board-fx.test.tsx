@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PixelBoard, { type MoveFx } from './board';
 import { outcomeFor } from './board-fx';
 import type { PieceCode } from './game-data';
+import { HORRORFIC } from './skin';
 
 afterEach(cleanup);
 beforeEach(() => vi.useFakeTimers());
@@ -29,6 +30,20 @@ it('ăn quân và phong cấp dùng capture và promote thay cho move', () => {
   const fx: MoveFx = { id: 2, from: 'e4', to: 'd5', capture: true, check: null, promote: true };
   render(<PixelBoard pieces={{ ...pieces, d5: 'wq' }} pieceSrc={src} fx={fx} />);
   expect(square('d5').dataset.fx).toBe('capture promote');
+});
+
+it('uses both Horrorfic layers on promotion and the winning side on the ground', () => {
+  const fx: MoveFx = { id: 2, from: 'f2', to: 'f1', capture: false, check: null, promote: true };
+  const view = render(
+    <PixelBoard pieces={{ ...pieces, f1: 'bn' }} pieceSrc={src} fx={fx} showcaseSkin={HORRORFIC} result="lose" orientation="w" />,
+  );
+  const vfx = Array.from(square('f1').querySelectorAll<HTMLElement>("[data-fx='promote']"));
+  expect(vfx.map((effect) => [effect.dataset.layer, effect.dataset.side])).toEqual([['under', 'b'], ['over', 'b']]);
+  expect(view.container.querySelector('.wc-horror-engraving')?.getAttribute('data-winner')).toBe('b');
+  expect(square('e4').querySelector('img')?.getAttribute('src')).toContain('/pieces/wz.png');
+  act(() => void vi.advanceTimersByTime(1300));
+  expect(layer('f1', 'promote')).toBeNull();
+  expect(view.container.querySelector('.wc-horror-engraving')?.getAttribute('data-winner')).toBe('b');
 });
 
 it('đánh dấu ô vua bị chiếu chừng nào nước đó còn hiện', () => {

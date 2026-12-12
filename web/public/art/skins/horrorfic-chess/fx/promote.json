@@ -1,0 +1,24 @@
+{
+  "framePx": [
+    40,
+    40
+  ],
+  "frames": 12,
+  "fps": 12,
+  "loop": false,
+  "revealFrame": 4,
+  "reducedMotionFrame": 11,
+  "event": "promotion-confirmed",
+  "placement": "destination-square",
+  "startAfterMoveSlide": true,
+  "sides": {
+    "w": {
+      "under": "promote-w-under.png",
+      "over": "promote-w-over.png"
+    },
+    "b": {
+      "under": "promote-b-under.png",
+      "over": "promote-b-over.png"
+    }
+  }
+}
