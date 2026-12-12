@@ -7,12 +7,16 @@
 
   /* Nền: giấy hồng nhạt, hoa anh đào năm cánh và cánh hoa rơi thưa (tĩnh, không chuyển động). */
   --page-art: url('/art/skins/sakura-blossom/bg-blossoms.png') 0 0 / 240px 240px;
-  /* Cây anh đào ở hai góc dưới, một cành hoa vươn vào từ góc trên phải; đứng yên khi cuộn trang.
-   * Ảnh vẽ bằng web/scripts/skin-decor/sakura.py, mỗi điểm ảnh gốc là 3px. */
+  /* Một cây anh đào ôm mép trái: cành lớn chĩa ngang ở góc trên trái rồi chia hai cành nhỏ (cành trên đi
+   * ngang dưới logo), thân cây chạy dọc mép (ô vỏ cây lặp theo chiều cao), gốc và rễ bám thảm cỏ ở góc dưới.
+   * Thảm cỏ có cánh hoa rụng chạy dọc đáy; bên phải là đèn đá có ánh lửa và bụi hoa. Đứng yên khi cuộn trang.
+   * Ảnh vẽ bằng web/scripts/skin-decor/sakura.py, mỗi điểm ảnh gốc là 3px (đèn đá 4px). Lớp trên cùng viết trước. */
   --page-decor:
-    url('/art/skins/sakura-blossom/bg-branch.png') right top / 360px 210px no-repeat fixed,
-    url('/art/skins/sakura-blossom/bg-tree.png') left bottom / 330px 480px no-repeat fixed,
-    url('/art/skins/sakura-blossom/bg-tree-r.png') right bottom / 220px 320px no-repeat fixed;
+    url('/art/skins/sakura-blossom/bg-branch.png') left top / 600px 252px no-repeat fixed,
+    url('/art/skins/sakura-blossom/bg-roots.png') left bottom / 360px 336px no-repeat fixed,
+    url('/art/skins/sakura-blossom/bg-lantern.png') right 40px bottom 0 / 280px 368px no-repeat fixed,
+    url('/art/skins/sakura-blossom/bg-grass.png') left bottom / 240px 96px repeat-x fixed,
+    url('/art/skins/sakura-blossom/bg-trunk.png') left top / 144px 120px repeat-y fixed;
   --panel: #fffafc;
   --panel-2: #fcebf1;
   --edge: #5a2a3e;
@@ -96,11 +100,15 @@
   --promo-final-ink: #fff4f8;
 }
 
-/* Màn hẹp: cây và cành nhỏ lại (mỗi điểm ảnh gốc 2px), bỏ cây bên phải để nội dung thoáng. */
+/* Màn hẹp: cả cảnh nhỏ lại (mỗi điểm ảnh gốc 2px). Thân cây và cành bắt đầu dưới thanh trên cùng (64px)
+ * để không nằm sau logo: thân là một dải vỏ cây kéo dài theo chiều cao màn. */
 @media (max-width: 767px) {
   :is(:root, *)[data-skin='sakura-blossom'][data-theme] {
     --page-decor:
-      url('/art/skins/sakura-blossom/bg-branch.png') right top / 240px 140px no-repeat fixed,
-      url('/art/skins/sakura-blossom/bg-tree.png') left bottom / 220px 320px no-repeat fixed;
+      url('/art/skins/sakura-blossom/bg-branch.png') left top 64px / 400px 168px no-repeat fixed,
+      url('/art/skins/sakura-blossom/bg-roots.png') left bottom / 240px 224px no-repeat fixed,
+      url('/art/skins/sakura-blossom/bg-lantern.png') right 12px bottom 0 / 140px 184px no-repeat fixed,
+      url('/art/skins/sakura-blossom/bg-grass.png') left bottom / 160px 64px repeat-x fixed,
+      url('/art/skins/sakura-blossom/bg-trunk-strip.png') left top 64px / 96px calc(100% - 64px) no-repeat fixed;
   }
 }
