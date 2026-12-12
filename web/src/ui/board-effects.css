@@ -87,3 +87,35 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wc-fx:is([data-fx='idle'], [data-fx='ambient']) { display: none; }
 }
+
+/* ---------- Skin VFX: sakura-blossom (rare: move, capture). Sprites in /art/skins/sakura-blossom/fx/ ----------
+   Each strip is 40x40 frames at 12 fps plus one blank frame at the end, so the last position shown is empty.
+   The layer is invisible during the 180 ms slide, then steps through the frames; the hook is removed at 1.2 s. */
+.wc-fx[data-skin='sakura-blossom']:is([data-fx='move'], [data-fx='capture']) {
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+.wc-fx[data-skin='sakura-blossom'][data-fx='move'] {
+  z-index: 0; /* under the piece */
+  background-image: url('/art/skins/sakura-blossom/fx/move.png');
+  background-size: 700% 100%;
+  animation: wc-fx-sakura-strip 500ms steps(7, jump-none) 180ms forwards;
+}
+.wc-fx[data-skin='sakura-blossom'][data-fx='capture'] {
+  z-index: 5; /* over the piece */
+  background-image: url('/art/skins/sakura-blossom/fx/capture.png');
+  background-size: 900% 100%;
+  animation: wc-fx-sakura-strip 667ms steps(9, jump-none) 180ms forwards;
+}
+@keyframes wc-fx-sakura-strip {
+  from { opacity: 1; background-position: 0 0; }
+  to { opacity: 1; background-position: 100% 0; }
+}
+/* Reduced motion or move effects off: no skin one-shot (the default juice decides for itself). */
+:root[data-move-effects='off'] .wc-fx[data-skin='sakura-blossom'],
+:root[data-motion='reduce'] .wc-fx[data-skin='sakura-blossom'] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='sakura-blossom'] { display: none; }
+}

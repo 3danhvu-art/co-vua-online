@@ -62,3 +62,9 @@ Nhờ Dev cập nhật tài liệu vai (ngoài thư mục của AI 2):
 AI 3: phần 4 của `docs/design/art/skin-checklist.md` (nhánh `design/ai3-skin-checklist`) ghi "(AI 2)" thay cho "(AI 3)"; định dạng sprite và `fx.json` giữ nguyên. Với mỗi skin mới, ghi bảng màu và ý tưởng trong `docs/design/art/report.md` để AI 2 làm VFX khớp.
 
 Cho tới khi tài liệu vai được sửa, AI 2 chỉ làm trong thư mục hiện có (`web/src/vfx/`, `web/public/vfx/`, `docs/design/vfx/`): bản nháp VFX skin mặc định và trang xem thử để duyệt trước, chưa sửa `board-effects.css`.
+
+## 4. Skin Anh đào lên rare (chủ dự án duyệt 2026-12-12; gửi Dev)
+
+Chủ dự án duyệt VFX đi quân và ăn quân cho `sakura-blossom` và nâng skin lên **rare**. Đã sửa `web/public/art/skins/sakura-blossom/skin.json` (`rarity: "rare"`, `fx: ["move", "capture"]`) và thêm sprite `fx/` cùng CSS trong `web/src/ui/board-effects.css`.
+
+Shop đọc độ hiếm từ bảng `skins` trên Supabase, nên cần Dev thêm migration: `update skins set rarity = 'rare' where id = 'sakura-blossom';` (và giá, nếu giá đi theo độ hiếm).
