@@ -80,20 +80,37 @@
   .wc-horror-frame { display: block; }
 }
 
-.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'] {
-  background: var(--horror-promote) 0 0 / 1200% 100% no-repeat;
+.wc-fx[data-skin='horrorfic-chess']:is([data-fx='move'], [data-fx='capture'], [data-fx='promote']) {
+  background: var(--horror-shot) 0 0 / calc(var(--horror-frames) * 100%) 100% no-repeat;
   image-rendering: pixelated;
   opacity: 0;
-  animation: wc-horror-promote 1000ms steps(12, jump-none) 180ms forwards;
+  animation: wc-horror-shot var(--horror-duration) steps(var(--horror-frames), jump-none) 180ms forwards;
   z-index: 4;
 }
+.wc-fx[data-skin='horrorfic-chess'][data-fx='move'] {
+  --horror-frames: 7;
+  --horror-duration: 583ms;
+  z-index: 3;
+}
+.wc-fx[data-skin='horrorfic-chess'][data-fx='capture'] {
+  --horror-frames: 9;
+  --horror-duration: 750ms;
+}
+.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'] {
+  --horror-frames: 12;
+  --horror-duration: 1000ms;
+}
+.wc-fx[data-skin='horrorfic-chess'][data-fx='move'][data-side='w'] { --horror-shot: url('/art/skins/horrorfic-chess/fx/move-w.png'); }
+.wc-fx[data-skin='horrorfic-chess'][data-fx='move'][data-side='b'] { --horror-shot: url('/art/skins/horrorfic-chess/fx/move-b.png'); }
+.wc-fx[data-skin='horrorfic-chess'][data-fx='capture'][data-side='w'] { --horror-shot: url('/art/skins/horrorfic-chess/fx/capture-w.png'); }
+.wc-fx[data-skin='horrorfic-chess'][data-fx='capture'][data-side='b'] { --horror-shot: url('/art/skins/horrorfic-chess/fx/capture-b.png'); }
 .wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-layer='under'] { z-index: 0; }
-.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-side='w'] { --horror-promote: url('/art/skins/horrorfic-chess/fx/promote-w-over.png'); }
-.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-side='b'] { --horror-promote: url('/art/skins/horrorfic-chess/fx/promote-b-over.png'); }
-.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-side='w'][data-layer='under'] { --horror-promote: url('/art/skins/horrorfic-chess/fx/promote-w-under.png'); }
-.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-side='b'][data-layer='under'] { --horror-promote: url('/art/skins/horrorfic-chess/fx/promote-b-under.png'); }
+.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-side='w'] { --horror-shot: url('/art/skins/horrorfic-chess/fx/promote-w-over.png'); }
+.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-side='b'] { --horror-shot: url('/art/skins/horrorfic-chess/fx/promote-b-over.png'); }
+.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-side='w'][data-layer='under'] { --horror-shot: url('/art/skins/horrorfic-chess/fx/promote-w-under.png'); }
+.wc-fx[data-skin='horrorfic-chess'][data-fx='promote'][data-side='b'][data-layer='under'] { --horror-shot: url('/art/skins/horrorfic-chess/fx/promote-b-under.png'); }
 
-@keyframes wc-horror-promote {
+@keyframes wc-horror-shot {
   from { opacity: 1; background-position-x: 0; }
   to { opacity: 1; background-position-x: 100%; }
 }
@@ -125,7 +142,7 @@ img.wc-horror-still { display: none; }
   --horror-piece-reveal: none;
 }
 :root:is([data-move-effects='off'], [data-motion='reduce']) img.wc-horror-still { display: block; }
-:root:is([data-move-effects='off'], [data-motion='reduce']) :is(img.wc-horror-motion, .wc-horror-frame > span, .wc-fx[data-skin='horrorfic-chess'][data-fx='promote']) { display: none; }
+:root:is([data-move-effects='off'], [data-motion='reduce']) :is(img.wc-horror-motion, .wc-horror-frame > span, .wc-fx[data-skin='horrorfic-chess']) { display: none; }
 :root[data-move-effects='off'] .wc-horror-engraving,
 :root[data-motion='reduce'] .wc-horror-engraving:not([data-winner]) { display: none; }
 :root[data-motion='reduce'] .wc-horror-engraving[data-winner] { animation: none; background-position: 100% 100%; }
@@ -136,6 +153,6 @@ img.wc-horror-still { display: none; }
     --horror-piece-reveal: none;
   }
   :root:not([data-motion='full']) img.wc-horror-still { display: block; }
-  :root:not([data-motion='full']) :is(img.wc-horror-motion, .wc-horror-frame > span, .wc-fx[data-skin='horrorfic-chess'][data-fx='promote'], .wc-horror-engraving:not([data-winner])) { display: none; }
+  :root:not([data-motion='full']) :is(img.wc-horror-motion, .wc-horror-frame > span, .wc-fx[data-skin='horrorfic-chess'], .wc-horror-engraving:not([data-winner])) { display: none; }
   :root:not([data-motion='full']) .wc-horror-engraving[data-winner] { animation: none; background-position: 100% 100%; }
 }

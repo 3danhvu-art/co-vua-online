@@ -5,7 +5,6 @@ import { HORRORFIC } from './skin';
 import './skins/horrorfic-art.css';
 
 const ART = `${import.meta.env.BASE_URL}art/skins/${HORRORFIC}`;
-const ANIMATED = new Set(['k', 'r', 'q', 'p', 'z']);
 
 export function horrorficWinner(outcome: Outcome | null | undefined, side: FxSide): FxSide | undefined {
   if (outcome === 'win') return side;
@@ -47,11 +46,10 @@ export function horrorficPawnFaces(initialFen: string, moves: readonly Move[]): 
 
 export function HorrorficPiece({ code, zombie, className = '' }: { code: PieceCode; zombie: boolean; className?: string }) {
   const sprite = zombie && code[1] === 'p' ? code[0] + 'z' : code;
-  const animated = ANIMATED.has(sprite[1]);
   return (
     <>
-      <img className={`${className}${animated ? ' wc-horror-still' : ''}`} src={`${ART}/pieces/${sprite}.png`} alt="" draggable={false} />
-      {animated && <img className={`${className} wc-horror-motion`} src={`${ART}/fx/idle-${sprite}.png`} alt="" draggable={false} />}
+      <img className={`${className} wc-horror-still`} src={`${ART}/pieces/${sprite}.png`} alt="" draggable={false} />
+      <img className={`${className} wc-horror-motion`} src={`${ART}/fx/idle-${sprite}.png`} alt="" draggable={false} />
     </>
   );
 }

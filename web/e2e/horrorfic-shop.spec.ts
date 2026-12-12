@@ -37,6 +37,64 @@ test('starts a Legendary trial with no Wpoint and restores the equipped skin', a
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'default');
 });
 
+test('plays Horrorfic landing and capture sprites and shows the knight and bishop idle art', async ({ page }) => {
+  await trial(page, []);
+  for (const [square, sprite] of [['g1', 'wn'], ['c1', 'wb'], ['b8', 'bn'], ['f8', 'bb']]) {
+    const idle = page.locator(`[data-square="${square}"] img[src$="/idle-${sprite}.png"]`);
+    await expect(idle).toBeVisible();
+    await expect(idle).toHaveJSProperty('naturalWidth', 40);
+  }
+  async function play(from: string, to: string, kind: 'move' | 'capture', side: 'w' | 'b') {
+    await page.locator(`[data-square="${from}"]`).click();
+    await page.locator(`[data-square="${to}"]`).click();
+    const effect = page.locator(`[data-square="${to}"] .wc-fx[data-fx="${kind}"][data-side="${side}"]`);
+    await expect(effect).toHaveCount(1);
+    await expect(effect).toHaveCSS('background-image', new RegExp(`fx/${kind}-${side}\\.png`));
+    await expect(effect).toHaveCSS('animation-iteration-count', '1');
+  }
+  await play('e2', 'e4', 'move', 'w');
+  await play('d7', 'd5', 'move', 'b');
+  await play('e4', 'd5', 'capture', 'w');
+  await play('d8', 'd5', 'capture', 'b');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('[data-square=g1] .wc-horror-motion')).toBeHidden();
+  await expect(page.locator('[data-square=g1] .wc-horror-still')).toBeVisible();
+  await page.locator('[data-square="g1"]').click();
+  await page.locator('[data-square="f3"]').click();
+  await expect(page.locator('[data-square=f3] .wc-fx[data-fx=move][data-side=w]')).toBeHidden();
+});
+
+test('uses one Horrorfic effect for each ordinary Weird move or capture', async ({ page }) => {
+  await trial(page, []);
+  await page.evaluate(() => {
+    const white = {
+      c2: ['boom'], d2: ['zombie'], e2: ['bash'], f2: ['break'],
+      e1: ['quick'], d1: ['shield'], a1: ['castle'], b1: ['jump'],
+    };
+    const black = Object.fromEntries(Object.entries(white).map(([square, skills]) => [
+      square[0] + (square[1] === '1' ? '8' : '7'), skills,
+    ]));
+    localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 2, white, black, moves: [] }));
+  });
+  await page.locator('a[href="/menu"]').first().click();
+  await page.locator('a[href="/weird"]').first().click();
+  await expect(page).toHaveURL(/\/weird$/);
+  const board = page.locator('.wcb');
+  await board.locator('[data-sq=e2]').click();
+  await board.locator('[data-sq=e4]').click();
+  const move = board.locator('[data-sq=e4] .wc-fx[data-fx=move][data-side=w]');
+  await expect(move).toHaveCount(1);
+  await expect(move).toHaveCSS('background-image', /fx\/move-w\.png/);
+  await board.locator('[data-sq=d7]').click();
+  await board.locator('[data-sq=d5]').click();
+  await board.locator('[data-sq=e4]').click();
+  await board.locator('[data-sq=d5]').click();
+  const capture = board.locator('[data-sq=d5] .wc-fx[data-fx=capture][data-side=w]');
+  await expect(capture).toHaveCount(1);
+  await expect(capture).toHaveCSS('background-image', /fx\/capture-w\.png/);
+  await expect(capture).toHaveCount(0);
+});
+
 const promotionGame = ['a4', 'h5', 'a5', 'h4', 'a6', 'h3', 'axb7', 'hxg2'];
 
 test('plays both sides of the approved promotion ritual after a legal move', async ({ page }) => {
