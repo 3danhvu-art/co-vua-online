@@ -347,7 +347,21 @@ def treasure_chest():
     return cv
 
 
+def fx_glint():
+    """7x7 four-point star for the gold sparkles (web/src/ui/ambience)."""
+    cv = Canvas(7, 7)
+    cv.sprite(0, 0, ["...h...",
+                     "...h...",
+                     "..hgh..",
+                     "hhgWghh",
+                     "..hgh..",
+                     "...h...",
+                     "...h..."], {'h': G_HI, 'g': G, 'W': PEARL})
+    return cv
+
+
 if __name__ == '__main__':
+    fx_glint().scaled(3).save(f'{OUT}/fx-glint.png', optimize=True)
     from PIL import ImageOps
     b, c, t = banner(), corner(), tile()
     b.scaled(4).save(f'{OUT}/bg-banner.png', optimize=True)

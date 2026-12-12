@@ -23,7 +23,7 @@ export function chosenTheme(storage: Storage = localStorage): Theme {
 
 let swapTimer: number | undefined;
 
-function reducedMotion(root: HTMLElement): boolean {
+export function reducedMotion(root: HTMLElement = document.documentElement): boolean {
   if (root.dataset.motion === 'reduce') return true;
   if (root.dataset.motion === 'full') return false;
   return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
