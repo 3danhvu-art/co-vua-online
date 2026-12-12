@@ -7,9 +7,10 @@ import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
 import { ENERGY_HALF } from './cards/catalog';
-import { bonusDraw, gainEnergy, initCards } from './cards/state';
-import type { Cards, Deck } from './cards/types';
-import { ABILITY_KINDS, type Applied, applyMove, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { cardBlock, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
+import { applySwap, bonusDraw, gainEnergy, initCards, refillFromQueue } from './cards/state';
+import type { CardBlock, CardCode, CardInput, Cards, Deck, GhostInput, SwapInput } from './cards/types';
+import { ABILITY_KINDS, type Applied, applyMove, applyPass, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -28,6 +29,12 @@ export function viewMoves(state: WeirdState): WeirdMove[] {
 }
 
 export type MoveInput = { from: string; to: string; promotion?: Promotion; via?: MoveKind };
+/** Một hành động trong ván: nước đi, đánh bài, đổi bài, nước giả Lượt Ma. */
+export type WeirdAction = MoveInput | CardInput | SwapInput | GhostInput;
+export const isMoveAction = (a: WeirdAction): a is MoveInput => 'from' in a;
+export const isCardAction = (a: WeirdAction): a is CardInput => 'card' in a;
+export const isSwapAction = (a: WeirdAction): a is SwapInput => 'swap' in a;
+export const isGhostAction = (a: WeirdAction): a is GhostInput => 'ghost' in a;
 /** Bộ trang bị của một bên: ô xuất phát của quân → ability. */
 export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
@@ -46,7 +53,7 @@ function positionKey(state: WeirdState): string {
   return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards)].join(' ');
 }
 
-/** Phần bài của khoá thế cờ: tay, chờ, số lá còn trong bộ, số lá đã đánh, năng lượng, sương, Lượt Ma. */
+/** Phần bài của khoá thế cờ: tay, chờ, số lá còn trong bộ, số lá đã đánh, năng lượng, đã đánh lá lượt này, sương, Lượt Ma. */
 function cardsKey(cards: Cards | null): string {
   if (!cards) return '-';
   const side = (c: Cards['w']) => `${c.hand.join('+')}/${c.queue.join('+')}/${c.deck.length}/${c.played}/${c.energy}`;
@@ -54,7 +61,7 @@ function cardsKey(cards: Cards | null): string {
   const ghost = cards.ghost
     ? `${cards.ghost.color}${cards.ghost.turns}:${Object.entries(cards.ghost.at).map(([id, sq]) => `${id}=${sq}`).sort().join('.')}`
     : '-';
-  return [side(cards.w), side(cards.b), fog, ghost].join('|');
+  return [side(cards.w), side(cards.b), cards.turnCard ? 't' : '-', fog, ghost].join('|');
 }
 
 export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
@@ -105,7 +112,8 @@ export function weirdStatus(state: WeirdState): WeirdStatus {
   const lost = state.weather?.lost;
   if (lost) return { over: true, winner: other(lost.color), reason: lost.reason };
   const check = weirdInCheck(state);
-  if (legalMoves(state).length === 0) {
+  // Còn lá "tính nước" đánh được (giải được chiếu nếu đang bị chiếu) thì chưa hết nước.
+  if (legalMoves(state).length === 0 && !cardsCanAct(state)) {
     return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
   }
   const draw = (reason: 'insufficient' | 'threefold' | 'fifty'): Status => ({ over: true, winner: null, reason });
@@ -217,7 +225,11 @@ function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
 
 /** Áp dụng một hành động đã lấy từ danh sách nước hợp lệ. */
 export function advanceWeird(state: WeirdState, move: WeirdMove, projectWeather = false) {
-  const applied = energize(applyMove(state, move), state.turn);
+  return finishTurn(state, energize(applyMove(state, move), state.turn), projectWeather);
+}
+
+/** Phần sau nước (hoặc lá "tính nước"): nhịp thời tiết, khoá thế cờ, Struggle Round. */
+function finishTurn(state: WeirdState, applied: Applied, projectWeather: boolean) {
   // Nước thêm của Xe chưa đổi lượt, nên chưa chạy nhịp thời tiết.
   const ticked = applied.state.extra === null && applied.state.weather
     ? advanceWeather(applied.state, projectWeather)
@@ -255,13 +267,71 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
   return { state: next.state, events: next.events, notation: notation(state, move, next.events, next.state, next.crowned) };
 }
 
-/** Dựng lại ván từ bộ trang bị và danh sách nước đi; ném lỗi nếu có nước sai. */
-export function replayWeird(loadouts: Record<Color, Loadout>, moves: readonly MoveInput[], seed?: number) {
-  let state = newWeirdGame(loadouts, { seed });
+/** Lý do lá không đánh được lúc này (null = đánh được); ván đã hết hoặc không có bài → 'notYourTurn'. */
+export function cardBlocked(state: WeirdState, card: CardCode): CardBlock | null {
+  if (!state.cards || weirdStatus(state).over) return 'notYourTurn';
+  return cardBlock(state, card);
+}
+
+/** Thay khoá thế cờ cuối bằng khoá mới: hành động không đổi lượt (đổi bài, lá "không tính nước"). */
+const sameTurn = (state: WeirdState, { seen: _seen, ...next }: WeirdState): WeirdState =>
+  withSeen(next, state.seen.slice(0, -1));
+
+const sameTargets = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** Đánh một lá; null nếu không đánh được. */
+function playCard(state: WeirdState, input: CardInput): Played | null {
+  const cards = state.cards!;
+  const color = state.turn;
+  const side = cards[color];
+  if (cardBlocked(state, input.card) !== null) return null;
+  if (!Number.isInteger(input.hand) || side.hand[input.hand] !== input.card) return null;
+  const targets = input.targets ?? [];
+  if (!cardTargets(state, input.card).some((t) => sameTargets(t, targets))) return null;
+
+  const used = refillFromQueue({ ...side, hand: side.hand.filter((_, i) => i !== input.hand), played: side.played + 1 });
+  const before: WeirdState = { ...state, cards: { ...cards, [color]: used, turnCard: true } };
+  const effect = EFFECTS[input.card];
+  const result = effect.apply(before, { ...input, targets });
+  const events: WeirdEvent[] = [{ type: 'card', card: input.card, color, targets }, ...result.events];
+  const notation = `[${input.card}${targets.length ? ` ${targets.join(' ')}` : ''}]`;
+  if (!effect.costsMove) return { state: sameTurn(state, result.state), events, notation };
+
+  // Lá "tính nước" kết thúc lượt như bỏ lượt: bộ đếm của bên đi, đổi lượt, rồi như sau một nước.
+  const passed = applyPass(result.state);
+  const next = finishTurn(state, { state: passed.state, events, removed: [] }, false);
+  return { state: next.state, events: next.events, notation };
+}
+
+/**
+ * Thực hiện một hành động: nước đi (như playWeird), đánh bài, đổi bài.
+ * null nếu sai luật hoặc ván đã hết; 'forbidden' như playWeird.
+ */
+export function playAction(state: WeirdState, action: WeirdAction): Played | 'forbidden' | null {
+  if (isMoveAction(action)) return playWeird(state, action);
+  if (!state.cards || weirdStatus(state).over) return null;
+  if (isSwapAction(action)) {
+    const cards = applySwap(state, action);
+    if (!cards) return null;
+    return { state: sameTurn(state, { ...state, cards }), events: [{ type: 'swap', color: state.turn }], notation: '[swap]' };
+  }
+  if (isCardAction(action)) return playCard(state, action);
+  // Nước giả Lượt Ma: Task 8.
+  return null;
+}
+
+/** Dựng lại ván từ bộ trang bị và danh sách hành động; ném lỗi nếu có hành động sai. */
+export function replayWeird(
+  loadouts: Record<Color, Loadout>,
+  actions: readonly WeirdAction[],
+  seed?: number,
+  decks?: Record<Color, Deck>,
+) {
+  let state = newWeirdGame(loadouts, { seed, decks });
   const played: Played[] = [];
-  for (const input of moves) {
-    const result = playWeird(state, input);
-    if (!result || result === 'forbidden') throw new Error(`Nước sai: ${input.from}-${input.to}`);
+  for (const input of actions) {
+    const result = playAction(state, input);
+    if (!result || result === 'forbidden') throw new Error(`Hành động sai: ${JSON.stringify(input)}`);
     played.push(result);
     state = result.state;
   }

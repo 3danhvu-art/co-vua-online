@@ -96,5 +96,9 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean): { text: 
       return { text: t('events.0FellAt1', name(event.piece), event.square), kind: 'capture' };
     case 'stunned':
       return { text: t('events.0Stunned1', name(event.piece), event.turns), kind: 'ability' };
+    case 'card':
+    case 'draw':
+    case 'swap':
+      return null; // nhật ký bài (có ẩn thông tin theo bên xem) làm ở task giao diện
   }
 }

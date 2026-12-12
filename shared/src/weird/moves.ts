@@ -17,6 +17,7 @@ import {
   step,
   type WeirdState,
 } from './board';
+import type { CardCode } from './cards/types';
 import { between, distance, envOf, limitOf } from './weather/env';
 import { type Env, NO_ENV, type SkillCode, type WeatherKind } from './weather/types';
 
@@ -54,7 +55,10 @@ export type WeirdEvent =
   | { type: 'burn'; piece: string; stacks: number }
   | { type: 'burned'; piece: string; square: string }
   | { type: 'fell'; piece: string; square: string }
-  | { type: 'stunned'; piece: string; turns: number };
+  | { type: 'stunned'; piece: string; turns: number }
+  | { type: 'card'; card: CardCode; color: Color; targets: readonly string[] }
+  | { type: 'draw'; color: Color; count: number }
+  | { type: 'swap'; color: Color };
 
 /** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
 const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
@@ -458,8 +462,11 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   };
 }
 
-/** Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt. */
-function applyPass(state: WeirdState): Applied {
+/**
+ * Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt.
+ * Lá bài "tính nước" cũng kết thúc lượt qua đây.
+ */
+export function applyPass(state: WeirdState): Applied {
   const board = [...state.board];
   const king = board.find((p) => p?.color === state.turn && p.type === 'k');
   upkeep(board, state.turn, null);

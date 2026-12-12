@@ -53,3 +53,27 @@ export type Cards = {
 
 /** Đổi bài: số = vị trí lá trên tay bỏ đi để lấy lá chờ cũ nhất; 'drop' = bỏ lá chờ cũ nhất. */
 export type SwapInput = { swap: number | 'drop' };
+
+/** Đánh bài: lá `card` ở vị trí `hand` trên tay; targets theo từng lá (spec mục 3); piece cho Trợ Quân. */
+export type CardInput = {
+  card: CardCode;
+  hand: number;
+  targets?: readonly string[];
+  piece?: 'p' | 'n' | 'b' | 'r' | 'q';
+};
+
+/** Nước giả của Lượt Ma (Task 8); null = không đi nước giả. */
+export type GhostInput = { ghost: { from: string; to: string } | null };
+
+/** Lý do lá không đánh được lúc này. */
+export type CardBlock =
+  | 'notYourTurn'
+  | 'turnCardUsed'
+  | 'maxPlayed'
+  | 'inCheck'
+  | 'givesCheck'
+  | 'noTarget'
+  | 'extraMove'
+  | 'hiddenActive'
+  | 'deckEmpty'
+  | 'afterMove';

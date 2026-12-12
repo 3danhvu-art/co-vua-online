@@ -2,11 +2,17 @@ export { ABILITY_CODES, ABILITY_INFO, KING_CATEGORIES } from './catalog';
 export type { AbilityCategory } from './catalog';
 export type { AbilityCode, Piece as WeirdPiece, PieceType, WeirdState } from './board';
 export { live, nameOf, parseSquare, reveal, spend } from './board';
-export type { Loadout, MoveInput, Played, Target, WeirdStatus } from './game';
+export type { Loadout, MoveInput, Played, Target, WeirdAction, WeirdStatus } from './game';
 export {
   advanceWeird,
+  cardBlocked,
+  isCardAction,
+  isGhostAction,
+  isMoveAction,
+  isSwapAction,
   legalMoves as weirdLegalMoves,
   newWeirdGame,
+  playAction,
   playWeird,
   replayWeird,
   weirdCanPass,

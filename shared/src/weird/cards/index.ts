@@ -1,4 +1,5 @@
-export type { CardCode, CardGroup, CardSide, Cards, Deck, Ghost, SwapInput } from './types';
+export type { CardBlock, CardCode, CardGroup, CardInput, CardSide, Cards, Deck, Ghost, GhostInput, SwapInput } from './types';
+export { cardsCanAct, cardTargets, type CardEffect } from './play';
 export {
   BONUS_EVERY, BONUS_FROM_PLY, CARD_CODES, CARD_INFO, DECK_PRESETS, DECK_SIZE, ENERGY_HALF,
   ENERGY_PER_CARD, HAND_LIMIT, MAX_COPIES, MAX_PLAYED, START_HAND,

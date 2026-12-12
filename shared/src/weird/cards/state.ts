@@ -1,7 +1,5 @@
 import type { Color } from '../../rules';
 import type { WeirdState } from '../board';
-// Vòng import với game.ts chỉ dùng lúc gọi hàm nên an toàn.
-import { withSeen } from '../game';
 import { nextInt } from '../weather/rng';
 import { BONUS_EVERY, BONUS_FROM_PLY, ENERGY_PER_CARD, HAND_LIMIT, START_HAND } from './catalog';
 import type { CardCode, CardSide, Cards, Deck, SwapInput } from './types';
@@ -62,10 +60,10 @@ export function refillFromQueue(side: CardSide): CardSide {
 }
 
 /**
- * Đổi bài của bên đang đi; null nếu không có lá chờ hoặc sai vị trí.
- * Không đổi lượt, turnCard, played; khoá thế cờ cuối được thay bằng khoá mới (cùng một lượt).
+ * Đổi bài của bên đang đi: trả phần bài mới; null nếu không có lá chờ hoặc sai vị trí.
+ * Không đổi lượt, turnCard, played; playAction thay khoá thế cờ cuối bằng khoá mới (cùng một lượt).
  */
-export function applySwap(state: WeirdState, input: SwapInput): WeirdState | null {
+export function applySwap(state: Pick<WeirdState, 'cards' | 'turn'>, input: SwapInput): Cards | null {
   const cards = state.cards;
   if (!cards) return null;
   const side = cards[state.turn];
@@ -78,8 +76,7 @@ export function applySwap(state: WeirdState, input: SwapInput): WeirdState | nul
     if (!Number.isInteger(index) || index < 0 || index >= side.hand.length) return null;
     next = refillFromQueue({ ...side, hand: side.hand.filter((_, i) => i !== index) });
   }
-  const { seen, ...rest } = state;
-  return withSeen({ ...rest, cards: { ...cards, [state.turn]: next } }, seen.slice(0, -1));
+  return { ...cards, [state.turn]: next };
 }
 
 /** Mỗi mốc ply BONUS_FROM_PLY, +BONUS_EVERY…: mỗi bên thêm 1 lá. Không đổi khoá thế cờ (gọi trước withSeen). */

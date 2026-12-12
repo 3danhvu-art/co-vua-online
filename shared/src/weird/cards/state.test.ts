@@ -84,24 +84,24 @@ describe('trạng thái bài', () => {
       w: { ...c.w, hand: ['cool', 'shorten', 'weaken', 'cleanse', 'fog'], queue: ['stun', 'ghost'], played: 2 },
     }));
     const swapped = applySwap(s, { swap: 1 })!;
-    expect(swapped.cards!.w.hand).toEqual(['cool', 'weaken', 'cleanse', 'fog', 'stun']);
-    expect(swapped.cards!.w.queue).toEqual(['ghost']);
-    expect(swapped.turn).toBe('w');
-    expect(swapped.cards!.w.played).toBe(2);
-    expect(swapped.cards!.turnCard).toBe(true);
-    expect(swapped.seen).toHaveLength(s.seen.length);
+    expect(swapped.w.hand).toEqual(['cool', 'weaken', 'cleanse', 'fog', 'stun']);
+    expect(swapped.w.queue).toEqual(['ghost']);
+    expect(swapped.w.played).toBe(2);
+    expect(swapped.turnCard).toBe(true);
+    expect(swapped.b).toBe(s.cards!.b);
 
-    const dropped = applySwap(swapped, { swap: 'drop' })!;
-    expect(dropped.cards!.w.hand).toEqual(swapped.cards!.w.hand);
-    expect(dropped.cards!.w.queue).toEqual([]);
-    expect(dropped.turn).toBe('w');
+    const dropped = applySwap({ ...s, cards: swapped }, { swap: 'drop' })!;
+    expect(dropped.w.hand).toEqual(swapped.w.hand);
+    expect(dropped.w.queue).toEqual([]);
 
     // Hết lá chờ, hoặc sai vị trí: null.
-    expect(applySwap(dropped, { swap: 'drop' })).toBeNull();
-    expect(applySwap(dropped, { swap: 0 })).toBeNull();
-    expect(applySwap(swapped, { swap: 5 })).toBeNull();
-    expect(applySwap(swapped, { swap: -1 })).toBeNull();
-    expect(applySwap(swapped, { swap: 1.5 })).toBeNull();
+    const after = { ...s, cards: dropped };
+    expect(applySwap(after, { swap: 'drop' })).toBeNull();
+    expect(applySwap(after, { swap: 0 })).toBeNull();
+    const mid = { ...s, cards: swapped };
+    expect(applySwap(mid, { swap: 5 })).toBeNull();
+    expect(applySwap(mid, { swap: -1 })).toBeNull();
+    expect(applySwap(mid, { swap: 1.5 })).toBeNull();
     expect(applySwap(newWeirdGame(LOADOUTS, { seed: 7 }), { swap: 'drop' })).toBeNull();
   });
 
