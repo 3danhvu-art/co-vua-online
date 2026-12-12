@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Color } from '../../rules';
 import type { WeirdState } from '../board';
 import { chooseBotTurn, type BotLevel } from '../bot/levels';
+import { searchWeirdBot } from '../bot/search';
 import { analyseWeird } from '../engine';
 import {
   isCardAction, isGhostAction, isMoveAction, isSwapAction, newWeirdGame, playAction, weirdStatus,
@@ -9,7 +10,7 @@ import {
 } from '../game';
 import { PRESETS, presetFor } from '../loadout';
 import { setup } from '../test-utils';
-import { weirdHintSnapshot } from '../view';
+import { stateFromHintSnapshot, weirdHintSnapshot } from '../view';
 import { botCardActions } from './bot';
 import { DECK_PRESETS, MAX_PLAYED } from './catalog';
 import { withCards, withHand } from './test-utils';
@@ -79,6 +80,23 @@ describe('chooseBotTurn', () => {
     }
   });
 
+  it('Khó theo giờ (đồng hồ giả, không ngân sách nút): sau lá không tính nước, nước đi lấy từ tìm kiếm thật, không bỏ Hậu', () => {
+    // Hậu d4 bị Tốt e5 đuổi (e5 được d6 giữ); Nxb5 ăn Tốt nhưng mất Hậu — chỉ chấm tĩnh 1 nước mới chọn Nxb5.
+    const s = hands('6k1/8/3p4/1p2p3/3Q4/2N5/8/6K1 w - - 0 1', ['supply', 'cool', 'cool']);
+    let t = 0;
+    const clock = () => (t += 25);
+    const actions = chooseBotTurn(weirdHintSnapshot(s), 'hard', { random: () => 0.5, now: clock });
+    expect(actions[0]).toMatchObject({ card: 'supply' });
+    const move = actions.at(-1)!;
+    expect(move).toSatisfy(isMoveAction);
+    const after = applyAll(s, actions);
+    // Hậu không còn trong tầm Tốt đen ăn được.
+    const queen = after.board.findIndex((p) => p?.type === 'q' && p.color === 'w');
+    expect(queen).toBeGreaterThanOrEqual(0);
+    expect([35, 37]).not.toContain(queen); // không ở d4 / f4 (Tốt e5 ăn)
+    expect(move).not.toMatchObject({ from: 'c3', to: 'b5' });
+  });
+
   it('không có lá: một nước đi như chooseBotMove', () => {
     const s = setup('4k3/7p/8/3q4/8/2N5/8/4K3 w - - 0 1');
     expect(turnOf(s, 'hard', () => 0.5, 2000)).toEqual([{ from: 'c3', to: 'd5', via: 'normal' }]);
@@ -123,6 +141,23 @@ describe('chooseBotTurn', () => {
     }
     // Gợi ý (worker phân tích) cũng không coi thế là đã hết.
     expect(analyseWeird(s, { mode: 'hint' }).best).not.toBeNull();
+  });
+
+  it('chấm lá tính nước trong góc nhìn máy (tới lượt đối thủ) khi Sương Mù đối thủ che quân: vẫn có ứng viên', () => {
+    // Vua Trắng e5 ngoài vùng sương, Xe a2 trong sương: góc nhìn Đen chỉ còn hai Vua.
+    const s = withCards(setup('4k3/8/8/4K3/8/8/R7/8 b - - 0 1'), (c) => ({ ...c, fog: { color: 'w', left: 4 } }));
+    const view = stateFromHintSnapshot(weirdHintSnapshot(s));
+    // Như sau một lá tính nước của Đen: tới lượt Trắng, vẫn là góc nhìn của Đen.
+    const afterCard: WeirdState = { ...view, turn: 'w' };
+    expect(searchWeirdBot(afterCard, { maxNodes: NODES }).candidates).toEqual([]);
+    expect(searchWeirdBot(afterCard, { maxNodes: NODES, viewer: 'b' }).candidates.length).toBeGreaterThan(0);
+    // Máy cầm Đen với lá tính nước (Trợ Quân) vẫn chấm và đi được.
+    const carded = withHand(s, 'b', ['reinforce']);
+    for (const level of ['medium', 'hard'] as BotLevel[]) {
+      const actions = turnOf(carded, level);
+      expect(actions.length).toBeGreaterThan(0);
+      expect(applyAll(carded, actions).turn).toBe('w');
+    }
   });
 
   it('máy không mô phỏng bài của người: tay người chỉ là số lá, nội dung khác nhau cho cùng lượt', () => {

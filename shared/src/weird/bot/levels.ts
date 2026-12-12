@@ -45,8 +45,12 @@ export function pickCandidate(candidates: Candidate[], level: BotLevel, random: 
 }
 
 /** Tìm kiếm theo mức tới `deadline` (maxNodes: ngân sách nút thay cho giờ, dùng trong test). */
-function searchAt(state: WeirdState, level: BotLevel, deadline: number, now: () => number, maxNodes?: number, maxDepth = LEVELS[level].maxDepth) {
+function searchAt(
+  state: WeirdState, level: BotLevel, deadline: number, now: () => number, maxNodes?: number,
+  maxDepth = LEVELS[level].maxDepth, viewer: Color = state.turn,
+) {
   return searchWeirdBot(state, {
+    viewer,
     maxDepth,
     deadline,
     now,
@@ -101,11 +105,12 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   const { ms, maxDepth } = LEVELS[level];
   const start = now();
   const deadline = start + ms;
-  const search = (state: WeirdState, until: number, depth = maxDepth) => searchAt(state, level, until, now, opts.maxNodes, depth);
+  // Mọi thế tìm ở đây là góc nhìn của máy, kể cả khi tới lượt đối thủ (sau lá tính nước).
+  const search = (state: WeirdState, until: number, depth = maxDepth) => searchAt(state, level, until, now, opts.maxNodes, depth, side);
   let view = withSeen(stateFromHintSnapshot(snapshot));
+  const side: Color = view.turn;
   if (!view.cards) return { actions: [], candidates: pickCandidate(search(view, deadline).candidates, level, random) };
 
-  const side: Color = view.turn;
   const actions: WeirdAction[] = [];
   /** Áp hành động lên góc nhìn và ghi lại; false nếu không áp được. */
   const act = (action: WeirdAction): boolean => {
@@ -131,32 +136,39 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   const moves = pickCandidate(base.candidates, level, random);
   if (options.length === 0) return { actions, candidates: moves };
 
-  /** Đánh lá đã chọn (kèm nước giả nếu là Lượt Ma); lá không tính nước thì tìm lại nước đi sau lá. */
-  const playCard = (input: CardInput): BotTurn => {
+  /**
+   * Đánh lá đã chọn (kèm nước giả nếu là Lượt Ma). Lá không tính nước: nước đi lấy từ `after` (tìm kiếm sau lá
+   * đã chạy lúc chấm lá), không có thì tìm lại với phần giờ còn lại (Dễ: nửa sau thời gian của mức).
+   */
+  const playCard = (input: CardInput, after?: Candidate[]): BotTurn => {
     if (!act(input)) return { actions, candidates: moves };
     if (view.turn === side && view.cards?.ghost?.color === side) {
       if (!act(botGhostMove(view, level !== 'easy', random))) actions.push({ ghost: null });
     }
     if (view.turn !== side || endsTurn(actions[actions.length - 1])) return { actions, candidates: moves };
-    return { actions, candidates: pickCandidate(search(view, Math.max(deadline, now() + 1)).candidates, level, random) };
+    const next = after ?? search(view, Math.max(deadline, now() + 1)).candidates;
+    return { actions, candidates: pickCandidate(next, level, random) };
   };
 
-  /** Điểm (theo máy) sau khi đánh lá: lá tính nước tìm từ lượt đối thủ ở độ sâu `depth`, lá không tính nước tìm nước tốt nhất. */
-  function scoreCard(state: WeirdState, input: CardInput, until: number, depth: number): number {
+  /**
+   * Điểm (theo máy) sau khi đánh lá: lá tính nước tìm từ lượt đối thủ ở độ sâu `depth`, lá không tính nước tìm
+   * nước tốt nhất; after: các nước đi của máy sau lá không tính nước (dùng lại khi chọn lá đó).
+   */
+  function scoreCard(state: WeirdState, input: CardInput, until: number, depth: number): { value: number; after?: Candidate[] } {
     const played = playAction(state, input);
-    if (!played || played === 'forbidden') return -Infinity;
+    if (!played || played === 'forbidden') return { value: -Infinity };
     let next = played.state;
     if (next.turn === side && next.cards?.ghost?.color === side) {
       const fake = playAction(next, botGhostMove(next, true, random));
-      if (!fake || fake === 'forbidden') return -Infinity;
+      if (!fake || fake === 'forbidden') return { value: -Infinity };
       next = fake.state;
     }
     const mine = next.turn === side;
     const { candidates } = search(next, until, mine ? maxDepth : depth);
-    if (candidates.length > 0) return mine ? candidates[0].score : -candidates[0].score;
+    if (candidates.length > 0) return mine ? { value: candidates[0].score, after: candidates } : { value: -candidates[0].score };
     const status = weirdViewStatus(next, side);
-    if (!status.over) return evaluateWeirdBot(next, side);
-    return status.winner === null ? 0 : status.winner === side ? MATE : -MATE;
+    if (!status.over) return { value: evaluateWeirdBot(next, side) };
+    return { value: status.winner === null ? 0 : status.winner === side ? MATE : -MATE };
   }
 
   if (level === 'easy') {
@@ -170,13 +182,15 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   const bestMove = base.candidates.length > 0 ? Math.max(...base.candidates.map(({ score }) => score)) : -Infinity;
   const after = Math.max(1, (maxDepth ?? Math.max(1, base.depth)) - 1);
   const slice = (ms * (1 - BASE_SHARE)) / options.length;
-  let chosen: CardInput | null = null;
+  let chosen: { input: CardInput; after?: Candidate[] } | null = null;
   let bestValue = bestMove + SPEND;
   options.forEach((input, i) => {
-    const value = scoreCard(view, input, baseUntil + slice * (i + 1), after) + cardBonus(view, input.card);
-    if (value > bestValue) [chosen, bestValue] = [input, value];
+    const scored = scoreCard(view, input, baseUntil + slice * (i + 1), after);
+    const value = scored.value + cardBonus(view, input.card);
+    if (value > bestValue) [chosen, bestValue] = [{ input, after: scored.after }, value];
   });
-  return chosen ? playCard(chosen) : { actions, candidates: moves };
+  const pick = chosen as { input: CardInput; after?: Candidate[] } | null;
+  return pick ? playCard(pick.input, pick.after) : { actions, candidates: moves };
 }
 
 /** Chuỗi hành động một lượt của máy (nước đi cuối là ứng viên đầu khi lượt chưa kết thúc bằng lá / nước giả). */

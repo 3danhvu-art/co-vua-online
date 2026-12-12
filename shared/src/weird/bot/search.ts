@@ -54,10 +54,13 @@ export function searchWeirdBot(
     evaluate?: WeirdEvaluator;
     /** Hết giờ giữa vòng: nước gốc đã tìm xong mà vượt nước tốt nhất vòng trước thì lên đầu (điểm mới). */
     keepPartial?: boolean;
+    /** Bên có góc nhìn của thế (mặc định bên đang đi): quyết định có xét hoà thiếu quân không (weirdViewStatus). */
+    viewer?: Color;
   } = {},
 ): BotSearch {
-  // Thế là góc nhìn của bên đi: không xét hoà thiếu quân khi đối thủ đang giấu quân (weirdViewStatus).
-  if (weirdViewStatus(state, state.turn).over) return { candidates: [], depth: 0, nodes: 0 };
+  // Thế là góc nhìn của viewer: không xét hoà thiếu quân khi đối thủ của viewer đang giấu quân (weirdViewStatus).
+  const viewer = opts.viewer ?? state.turn;
+  if (weirdViewStatus(state, viewer).over) return { candidates: [], depth: 0, nodes: 0 };
   const evaluate = opts.evaluate ?? evaluateWeirdBaseline;
   const now = opts.now ?? Date.now;
   const { deadline } = opts;
@@ -80,7 +83,7 @@ export function searchWeirdBot(
 
   /** Nút lá hoặc lặp thế; null nếu phải tìm tiếp. */
   function settled(position: WeirdState, ply: number): Result | null {
-    const status = weirdViewStatus(position, side);
+    const status = weirdViewStatus(position, viewer);
     if (status.over) {
       if (status.winner === null) return { score: 0, clean: status.reason !== 'threefold' };
       return { score: status.winner === side ? MATE - ply : -MATE + ply, clean: true };
