@@ -1,7 +1,12 @@
-"""Background decorations for the Pet Board skin: a paw-print tile, a picket fence with grass along the
-bottom, a dog house with a sleepy shiba on the left and a cat asleep on a cushion on the right.
+"""Background decorations for the Pet Board skin: a cosy pet playroom. Striped peach wallpaper with paws and
+bones, a wooden wainscot and plank floor with a round rug; portraits of the frog king and bunny queen and a cat
+tower on the left; a window with pink curtains and the bird on the sill, a hamster, a toy basket and the shiba on
+a cushion on the right. The animals are the skin's own pieces (AI 3), pasted at 2x so one art pixel is 4px.
+The older yard set (paw tile, fence, dog house, cat bed) is kept for the shop intro motes.
 Colours come from the skin's own art (honey wood frame, sage squares, pet pieces)."""
+import math
 import sys
+from PIL import Image
 from px import Canvas, hexc
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else '../../public/art/skins/pet-board'
@@ -177,6 +182,194 @@ def cat_bed():
     return cv
 
 
+PEACH, PEACH_D, MOTIF, MOTIF_2 = hexc('#f6e3cf'), hexc('#ecd0b6'), hexc('#e9c3a8'), hexc('#dccdb4')
+SKY, SKY_D, SUN, LEAF, BERRY, BERRY_D = (hexc(c) for c in ('#bfe3ea', '#8cc3d0', '#f6c945', '#7fae6b', '#d0566a', '#a8364a'))
+PIECES = '../../public/art/skins/pet-board/pieces/'
+
+
+def piece(name, k=2):
+    img = Image.open(PIECES + name + '.png').convert('RGBA')
+    return img.resize((img.width * k, img.height * k), Image.NEAREST)
+
+
+def wallpaper():
+    """48x48 repeating tile: two peach stripes, a paw, a bone and a fish."""
+    cv = Canvas(48, 48)
+    rect(cv, 0, 0, 47, 47, PEACH)
+    rect(cv, 0, 0, 7, 47, PEACH_D)
+    rect(cv, 24, 0, 31, 47, PEACH_D)
+    for x, y in ((13, 8), (37, 32)):
+        cv.sprite(x, y, [r[1:6] for r in PAW], {'o': MOTIF})
+    cv.sprite(12, 34, BONE, {'o': MOTIF})
+    cv.sprite(35, 10, FISH, {'o': MOTIF_2})
+    return cv
+
+
+def wainscot():
+    """48x46 strip, repeats across the bottom: chair rail, raised wooden panels, skirting and floor planks."""
+    w = 48
+    cv = Canvas(w, 46)
+    rect(cv, 0, 0, w - 1, 3, W_D)
+    rect(cv, 0, 1, w - 1, 1, W_LT)
+    rect(cv, 0, 4, w - 1, 33, W)
+    for x0 in range(2, w, 16):
+        rect(cv, x0, 8, x0 + 11, 29, W_LT)
+        rect(cv, x0, 8, x0 + 11, 8, W_M)
+        rect(cv, x0, 8, x0, 29, W_M)
+        rect(cv, x0 + 11, 9, x0 + 11, 29, W_HI)
+        rect(cv, x0 + 1, 29, x0 + 11, 29, W_HI)
+    rect(cv, 0, 30, w - 1, 33, W_M)
+    rect(cv, 0, 34, w - 1, 35, W_DD)
+    rect(cv, 0, 36, w - 1, 45, W_D)
+    for y in (38, 41, 44):
+        rect(cv, 0, y, w - 1, y, W_DD)
+    for x, y in ((5, 37), (21, 40), (37, 37), (13, 43), (29, 43), (45, 40)):
+        cv.put(x, y, W_DD)
+        cv.put(x, y + 1, W_DD)
+    return cv
+
+
+def window():
+    """56x62: a window onto a sunny garden, pink curtains tied back, a plant on the sill (the bird is pasted on)."""
+    cv = Canvas(56, 62)
+    rect(cv, 8, 4, 47, 46, SKY)
+    for x in range(8, 48):
+        for y in range(35, 47):
+            if (x + y) % 9 == 0:
+                cv.put(x, y, SKY_D)
+    for cx, cy, r in ((20, 14, 4), (25, 12, 5), (30, 14, 4)):
+        cv.disc(cx, cy, r, CREAM)
+    cv.disc(40, 10, 4, SUN)
+    for x in range(8, 48):
+        y = 40 - int(3 * math.sin(x / 7))
+        rect(cv, x, y, x, 46, S)
+        cv.put(x, y, S_D)
+    rect(cv, 27, 4, 28, 46, CREAM)
+    rect(cv, 8, 24, 47, 25, CREAM)
+    rect(cv, 6, 2, 49, 3, CREAM)
+    rect(cv, 6, 2, 7, 47, CREAM)
+    rect(cv, 48, 2, 49, 47, CREAM)
+    rect(cv, 3, 47, 52, 50, W_LT)
+    rect(cv, 3, 50, 52, 50, W_D)
+    rect(cv, 0, 0, 55, 2, BERRY)
+    for side in (0, 1):
+        for y in range(2, 56):
+            w = 7 - (3 if 26 < y < 32 else 0)
+            if y > 40:
+                w += (y - 40) // 4
+            for i in range(max(w, 3)):
+                cv.put(i if side == 0 else 55 - i, y, PINK if i % 3 else BERRY)
+        rect(cv, 0 if side == 0 else 51, 28, 4 if side == 0 else 55, 29, HONEY)
+    rect(cv, 34, 40, 41, 46, HONEY_D)
+    rect(cv, 34, 40, 41, 40, HONEY)
+    for x, y in ((36, 36), (37, 34), (39, 35), (38, 38), (35, 38), (40, 37), (37, 32)):
+        cv.disc(x, y, 1.6, LEAF)
+    cv.outline(INK)
+    img = cv.scaled(4)
+    img.alpha_composite(piece('wn'), (116, 120))
+    return img
+
+
+def frame():
+    """30x34 honey picture frame on a nail."""
+    cv = Canvas(30, 34)
+    rect(cv, 0, 4, 29, 33, W_LT)
+    rect(cv, 2, 6, 27, 31, W_M)
+    rect(cv, 3, 7, 26, 30, hexc('#fff3d6'))
+    cv.put(14, 0, INK)
+    cv.put(15, 0, INK)
+    for i in range(4):
+        cv.put(13 - i, 1 + i, W_DD)
+        cv.put(16 + i, 1 + i, W_DD)
+    cv.outline(INK)
+    return cv
+
+
+def portraits():
+    """Two portraits, the frog king and the bunny queen, hung at different heights (264x216 at 4x)."""
+    out = Image.new('RGBA', (264, 216), (0, 0, 0, 0))
+    for name, (x, y) in (('wk', (0, 0)), ('wq', (136, 72))):
+        f = frame().scaled(4)
+        f.alpha_composite(piece(name), (20, 32))
+        out.alpha_composite(f, (x, y))
+    return out
+
+
+def cat_tower():
+    """52x118: a two-level cat tower with rope posts and a cubby; the white cat sits on top, the grey one peeks out."""
+    cv = Canvas(52, 118)
+    rect(cv, 2, 110, 49, 117, W_D)
+    rect(cv, 2, 110, 49, 111, W_LT)
+    for x0 in (10, 36):
+        for y in range(40, 110):
+            rect(cv, x0, y, x0 + 5, y, hexc('#e3cf9f') if (y // 2) % 2 else hexc('#c9b07c'))
+    for y0 in (34, 72):
+        rect(cv, 0, y0, 51, y0 + 5, S)
+        rect(cv, 0, y0, 51, y0, S_HI)
+        rect(cv, 0, y0 + 5, 51, y0 + 5, S_D)
+    rect(cv, 4, 78, 47, 106, S)
+    rect(cv, 4, 78, 4, 106, S_HI)
+    rect(cv, 47, 78, 47, 106, S_D)
+    ellipse(cv, 26, 94, 11, 10, S_DD)
+    for y in range(78, 92):
+        cv.put(46, y, INK)
+    cv.disc(46, 94, 2.5, BERRY)
+    cv.outline(INK)
+    img = cv.scaled(4)
+    img.alpha_composite(piece('wb'), (54, 60))
+    img.alpha_composite(piece('bb'), (64, 330))
+    return img
+
+
+def play_corner():
+    """96x34: a hamster, a basket of toys and the shiba on a honey cushion (384x136 at 4x)."""
+    cv = Canvas(96, 34)
+    # basket
+    rect(cv, 20, 20, 49, 33, W_M)
+    for y in range(21, 33, 3):
+        rect(cv, 20, y, 49, y, W_D)
+    for x in range(22, 49, 4):
+        rect(cv, x, 20, x, 33, W_LT)
+    cv.disc(28, 18, 4, BERRY)
+    cv.put(27, 16, PINK)
+    cv.sprite(36, 14, ["o.....o", "ooooooo", "o.....o"], {'o': CREAM})
+    cv.disc(44, 18, 3, SUN)
+    # cushion
+    ellipse(cv, 75, 27, 19, 5.5, HONEY_D)
+    ellipse(cv, 75, 26, 17, 4.5, HONEY)
+    ellipse(cv, 75, 25, 12, 2.5, hexc('#f7d58f'))
+    cv.outline(INK)
+    img = cv.scaled(4)
+    img.alpha_composite(piece('wp'), (0, 56))
+    img.alpha_composite(piece('wr'), (262, 26))
+    return img
+
+
+def rug():
+    """150x14 oval sage rug with cream stripes."""
+    w = 150
+    cv = Canvas(w, 14)
+    ellipse(cv, w / 2, 7, w / 2 - 1, 6, S_D)
+    ellipse(cv, w / 2, 7, w / 2 - 4, 4.5, S)
+    ellipse(cv, w / 2, 7, w / 2 - 12, 2.5, S_HI)
+    for x in range(8, w - 8, 6):
+        for y in range(3, 12):
+            if cv.get(x, y) == S:
+                cv.put(x, y, CREAM)
+    cv.outline(INK)
+    return cv
+
+
+def tag():
+    """6x6 round honey name tag with a hole, hung on the collar strip of every panel."""
+    cv = Canvas(6, 6)
+    cv.sprite(0, 0, [".oooo.", "oooooo", "oo..oo", "oo..oo", "oooooo", ".oooo."], {'o': HONEY})
+    cv.put(1, 1, hexc('#f7d58f'))
+    cv.put(2, 2, HONEY_D)
+    cv.put(3, 2, HONEY_D)
+    return cv
+
+
 def mote():
     """7x7 paw print for the shop intro: falls like confetti."""
     cv = Canvas(7, 7)
@@ -190,3 +383,11 @@ if __name__ == '__main__':
     fence().scaled(3).save(f'{OUT}/bg-fence.png', optimize=True)
     dog_house().scaled(4).save(f'{OUT}/bg-doghouse.png', optimize=True)
     cat_bed().scaled(4).save(f'{OUT}/bg-catbed.png', optimize=True)
+    wallpaper().scaled(4).save(f'{OUT}/bg-wallpaper.png', optimize=True)
+    wainscot().scaled(4).save(f'{OUT}/bg-wainscot.png', optimize=True)
+    window().save(f'{OUT}/bg-window.png', optimize=True)
+    portraits().save(f'{OUT}/bg-portraits.png', optimize=True)
+    cat_tower().save(f'{OUT}/bg-cattower.png', optimize=True)
+    play_corner().save(f'{OUT}/bg-playcorner.png', optimize=True)
+    rug().scaled(4).save(f'{OUT}/bg-rug.png', optimize=True)
+    tag().scaled(3).save(f'{OUT}/ui-tag.png', optimize=True)
