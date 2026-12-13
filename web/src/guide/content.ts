@@ -14,6 +14,7 @@ export const TOC_ITEMS: readonly TocItem[] = [
   { id: 'the-bai', label: '12 Thẻ bài & Năng lượng', badge: 'live' },
   { id: 'thoi-tiet', label: '3 Thời tiết & 6 Kỹ năng', badge: 'live' },
   { id: 'ky-hieu', label: 'Ký hiệu UI & Đánh giá nước đi', badge: 'live' },
+  { id: 'tinh-nang', label: 'Các chế độ & Tính năng web', badge: 'live' },
   { id: 'sap-ra-mat', label: 'Sắp ra mắt', badge: 'soon' },
 ];
 
@@ -529,6 +530,126 @@ export const MOVE_KIND_GUIDES: readonly MoveKindGuide[] = [
     name: 'Sai nghiêm trọng',
     rule: 'Mất từ 20% trở lên',
     desc: 'Mất quân lớn, đảo ngược hoàn toàn cục diện hoặc để đối thủ chiếu hết.',
+  },
+];
+
+/* ================= Các chế độ & Tính năng web (LIVE) ================= */
+
+export type WebFeatureGuide = {
+  id: string;
+  title: string;
+  route: string;
+  cta: string;
+  access: 'Tài khoản' | 'Khách & Tài khoản';
+  piece: PieceCode;
+  summary: string;
+  highlights: readonly string[];
+};
+
+export const WEB_FEATURES: readonly WebFeatureGuide[] = [
+  {
+    id: 'bot',
+    title: 'Đấu với Máy (Stockfish 13 mức Elo)',
+    route: '/bot',
+    cta: 'Đấu với máy',
+    access: 'Khách & Tài khoản',
+    piece: 'wb',
+    summary: 'Luyện Cờ Cổ điển trực tiếp trên trình duyệt với Stockfish từ người mới đến Siêu Kiện Tướng.',
+    highlights: [
+      '13 mức sức mạnh từ 400 đến 3600 Elo (Khách chơi thử các mức cơ bản; Tài khoản mở đủ 13 mức).',
+      'Hỗ trợ chọn đồng hồ cờ chớp, cờ nhanh, cờ tiêu chuẩn hoặc không giới hạn thời gian.',
+    ],
+  },
+  {
+    id: 'coach',
+    title: 'Đấu cùng Huấn luyện viên (Coach Mode)',
+    route: '/coach',
+    cta: 'Đấu cùng HLV',
+    access: 'Tài khoản',
+    piece: 'wk',
+    summary: 'Huấn luyện viên chạy hoàn toàn trên trình duyệt, phân tích từng nước đi và cảnh báo đòn hiểm ngay trong trận.',
+    highlights: [
+      '3 mức đồng hành: Tắt · Chỉ nhắc khi sai lớn · Đồng hành toàn trận.',
+      'Radar cảnh báo mối đe dọa, Gợi ý 2 nấc (khoanh quân → vẽ mũi tên tối ưu), Thử nước khác ngay khi mắc sai lầm và Báo cáo cuối trận.',
+    ],
+  },
+  {
+    id: 'puzzles',
+    title: 'Bài tập chiến thuật (Puzzles & Streak)',
+    route: '/puzzles',
+    cta: 'Giải Puzzle',
+    access: 'Tài khoản',
+    piece: 'wn',
+    summary: 'Rèn luyện nhãn quan chiến thuật với 26+ bài tập kiểm chứng theo luật FIDE.',
+    highlights: [
+      'Lọc nhanh theo chủ đề chiến thuật (Đòn đôi, Ghim, Đánh lạc hướng, Chiếu hết...) và 3 dải Elo.',
+      'Chế độ Puzzle Streak tăng dần độ khó, lưu kỷ lục chuỗi bất bại và đồng bộ tiến độ lên tài khoản.',
+    ],
+  },
+  {
+    id: 'courses',
+    title: 'Khóa học Khai cuộc, Phòng thủ & Tàn cuộc',
+    route: '/courses',
+    cta: 'Mở khóa học',
+    access: 'Tài khoản',
+    piece: 'wq',
+    summary: 'Học bài bản từng chặng có hướng dẫn trực tiếp trên bàn cờ, nối thẳng với kho khai cuộc ECO.',
+    highlights: [
+      'Khai cuộc Cầm Trắng (Italian, Ruy Lopez, Scotch, Queen’s Gambit, London) & Phòng thủ Cầm Đen (Sicilian, French, Caro-Kann, QGD, Slav, KID).',
+      'Tàn cuộc căn bản (Vua + Xe, Đối vua, Quy tắc ô vuông, Tốt thông) có bài thực hành dứt điểm trực tiếp với Stockfish.',
+    ],
+  },
+  {
+    id: 'analysis',
+    title: 'Bàn phân tích & Xem lại ván đấu',
+    route: '/analysis',
+    cta: 'Mở bàn phân tích',
+    access: 'Tài khoản',
+    piece: 'wr',
+    summary: 'Mổ xẻ mọi thế cờ và tự đánh giá lại toàn bộ các ván bạn đã chơi.',
+    highlights: [
+      'Phân tích MultiPV bằng Stockfish, hiển thị thanh đánh giá, đồ thị cục diện và 10 mức phân loại nước đi.',
+      'Nhận diện tự động tên khai cuộc + mã ECO, tính độ chính xác (%) và lưu lịch sử tại mục Lịch sử (/history).',
+    ],
+  },
+  {
+    id: 'editor',
+    title: 'Xếp bàn cờ (FEN Editor)',
+    route: '/editor',
+    cta: 'Mở Xếp bàn cờ',
+    access: 'Tài khoản',
+    piece: 'wp',
+    summary: 'Dựng bất kỳ thế cờ nào để tự nghiên cứu hoặc gửi sang bàn phân tích / đấu máy.',
+    highlights: [
+      'Kéo-thả quân tự do, chọn lượt đi và quyền nhập thành, tự động kiểm tra hợp lệ của thế cờ.',
+      'Hỗ trợ dán/sao chép chuỗi FEN và chuyển thẳng sang Bàn phân tích hoặc Đấu máy chỉ với 1 bấm.',
+    ],
+  },
+  {
+    id: 'shop',
+    title: 'Cửa hàng Skin, VFX & Wpoint',
+    route: '/shop',
+    cta: 'Ghé Cửa hàng',
+    access: 'Tài khoản',
+    piece: 'bq',
+    summary: 'Cá nhân hóa giao diện bàn cờ, bộ quân và hiệu ứng nước đi bằng Wpoint kiếm được khi chơi.',
+    highlights: [
+      'Kiếm Wpoint tự động sau mỗi trận xếp hạng Online.',
+      'Dùng thử trực tiếp hoặc mở khóa các bộ skin đặc biệt (Anh Đào, Royal Crimson, Pet Board, Horrorfic Chess...) kèm VFX và gói âm thanh riêng.',
+    ],
+  },
+  {
+    id: 'online',
+    title: 'Sảnh Xếp hạng Online & Chơi chung máy',
+    route: '/menu',
+    cta: 'Vào Sảnh',
+    access: 'Khách & Tài khoản',
+    piece: 'bk',
+    summary: 'Thi đấu trực tuyến tính điểm Elo hoặc chơi nhanh 2 người trên cùng một thiết bị.',
+    highlights: [
+      'Sảnh xếp hạng (/menu): ghép trận Cờ Cổ điển trực tuyến, tính Elo và ghi lịch sử ván đấu.',
+      'Chế độ Khách (/guest) và Chung máy (/local): vào chơi ngay Cờ thường chung máy hoặc Đấu máy mà không cần tạo tài khoản.',
+    ],
   },
 ];
 

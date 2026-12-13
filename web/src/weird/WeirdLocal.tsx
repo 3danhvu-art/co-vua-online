@@ -9,6 +9,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { useSkin } from '../ui/SkinProvider';
 import { CARD } from '../ui/game-data';
 import { QuickHelpButton } from '../guide/QuickHelpModal';
+import WeirdTour from '../guide/WeirdTour';
 import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
@@ -104,8 +105,9 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
       <div className="wc wcw wcw-setup">
         <div className="wcw-hero-bar">
           <h2 className="wcw-title">{t('deck.title', t(isWhite ? 'white' : 'black'))}</h2>
-          <QuickHelpButton initialTab="cards" />
+          <QuickHelpButton initialTab="cards" showWeirdTourReplay />
         </div>
+        <WeirdTour phase="weird-deck" />
         <DeckEditor
           key={phase}
           deck={isWhite ? whiteDeck : blackDeck}
@@ -127,8 +129,9 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
     <div className="wc wcw wcw-setup">
       <div className="wcw-hero-bar">
         <h2 className="wcw-title">{t('setUpAWeirdGame')}</h2>
-        <QuickHelpButton initialTab="ability" />
+        <QuickHelpButton initialTab="ability" showWeirdTourReplay />
       </div>
+      <WeirdTour phase="weird-ability" />
       <LoadoutEditor
         key={phase}
         side={isWhite ? 'w' : 'b'}
@@ -194,6 +197,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
 
   return (
     <>
+      <WeirdTour phase="weird-match" enabled={!status.over} />
       <WeirdTable
         status={statusText(boardStatus, t)}
         over={boardStatus.over}

@@ -10,6 +10,7 @@ import { outcomeFor } from '../ui/board-fx';
 import { useSkin } from '../ui/SkinProvider';
 import { WeirdTable } from '../ui/weird-play';
 import { QuickHelpButton } from '../guide/QuickHelpModal';
+import WeirdTour from '../guide/WeirdTour';
 import {
   ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
@@ -144,8 +145,9 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
       <div className="wc wcw wcw-setup">
         <div className="wcw-hero-bar">
           <h2 className="wcw-title">{t('weirdBot.title')}</h2>
-          <QuickHelpButton initialTab="cards" />
+          <QuickHelpButton initialTab="cards" showWeirdTourReplay />
         </div>
+        <WeirdTour phase="weird-deck" />
         <DeckEditor deck={deck} onChange={setDeck} onDone={() => onStart(level, color, loadout, deck, seed)} doneLabel={t('weirdBot.start')} />
         <DeckList deck={botDeckOf(seed)} />
       </div>
@@ -155,8 +157,9 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
     <div className="wc wcw wcw-setup">
       <div className="wcw-hero-bar">
         <h2 className="wcw-title">{t('weirdBot.title')}</h2>
-        <QuickHelpButton initialTab="ability" />
+        <QuickHelpButton initialTab="ability" showWeirdTourReplay />
       </div>
+      <WeirdTour phase="weird-ability" />
       <Choice
         label={t('weirdBot.level')}
         options={BOT_LEVELS.map((value) => ({ value, text: t(LEVEL_NAME[value]) }))}
@@ -230,6 +233,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
 
   return (
     <>
+      <WeirdTour phase="weird-match" enabled={!status.over} />
       <WeirdTable
         status={statusText(status, t)}
         over={status.over}

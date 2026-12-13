@@ -33,7 +33,13 @@ describe('GuidePage', () => {
     expect(toc.getByRole('link', { name: /12 Thẻ bài & Năng lượng/ }).getAttribute('href')).toBe('#the-bai');
     expect(toc.getByRole('link', { name: /3 Thời tiết & 6 Kỹ năng/ }).getAttribute('href')).toBe('#thoi-tiet');
     expect(toc.getByRole('link', { name: /Ký hiệu UI & Đánh giá nước đi/ }).getAttribute('href')).toBe('#ky-hieu');
+    expect(toc.getByRole('link', { name: /Các chế độ & Tính năng web/ }).getAttribute('href')).toBe('#tinh-nang');
     expect(toc.getByRole('link', { name: /Sắp ra mắt/ }).getAttribute('href')).toBe('#sap-ra-mat');
+
+    // Phần 3: Các chế độ & tính năng web
+    expect(screen.getByRole('heading', { name: /Đấu với Máy \(Stockfish 13 mức Elo\)/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Đấu cùng Huấn luyện viên/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Cửa hàng Skin, VFX & Wpoint/ })).toBeTruthy();
 
     // Ability v2 đang chạy
     expect(screen.getByRole('heading', { name: 'Shield' })).toBeTruthy();

@@ -19,6 +19,7 @@ import {
   UPCOMING_FEATURES,
   WEATHER_CYCLE_RULES,
   WEATHER_GUIDES,
+  WEB_FEATURES,
   type SquareMarkerGuide,
 } from './content';
 import '../ui/board.css';
@@ -330,10 +331,45 @@ export default function GuidePage() {
         </div>
       </Panel>
 
-      {/* 6. Sắp ra mắt */}
+      {/* 6. Các chế độ & Tính năng khác trên web */}
+      <Panel id="tinh-nang" className="wcg-section" aria-labelledby="sec-tinh-nang">
+        <div className="wcg-section-head">
+          <h2 id="sec-tinh-nang">6. Các chế độ chơi &amp; Tính năng khác trên web</h2>
+          <span className="wcg-pill live">Đang hoạt động</span>
+        </div>
+        <p className="wcg-muted">
+          Ngoài chế độ Weird, WeirdChess tích hợp đầy đủ hệ sinh thái luyện tập và thi đấu Cờ Cổ điển — từ đấu máy Stockfish, Huấn luyện viên, Puzzle, Khóa học cho đến Cửa hàng Skin &amp; VFX.
+        </p>
+        <div className="wcg-grid-2">
+          {WEB_FEATURES.map((feat) => (
+            <section key={feat.id} className="wcg-card">
+              <div className="wcg-ability-head">
+                <img className="px" src={pieceSrc(feat.piece)} alt="" width={40} height={40} />
+                <div>
+                  <h3>{feat.title}</h3>
+                  <div className="wcg-ability-meta">
+                    <span className="wcg-tag">{feat.access}</span>
+                  </div>
+                </div>
+              </div>
+              <p>{feat.summary}</p>
+              <ul className="wcg-list">
+                {feat.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+              <div className="wcg-feature-foot">
+                <Link className="wc-btn" to={feat.route}>{feat.cta}</Link>
+              </div>
+            </section>
+          ))}
+        </div>
+      </Panel>
+
+      {/* 7. Sắp ra mắt */}
       <Panel id="sap-ra-mat" className="wcg-section" aria-labelledby="sec-sap-ra-mat">
         <div className="wcg-section-head">
-          <h2 id="sec-sap-ra-mat">6. Sắp ra mắt</h2>
+          <h2 id="sec-sap-ra-mat">7. Sắp ra mắt</h2>
           <span className="wcg-pill soon">Đang phát triển</span>
         </div>
         <div className="wcg-grid-3">

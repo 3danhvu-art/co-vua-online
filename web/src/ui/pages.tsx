@@ -494,15 +494,28 @@ export type MenuProps = Chrome & {
   connected: boolean;
   onRetry?: () => void;
   notice?: string | null;
+  onReplayOnboarding?: () => void;
 };
 
-export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice }: MenuProps) {
+export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding }: MenuProps) {
   const { t } = useLocale();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
   const weird = weirdRanked && picked === 'weird';
   return (
     <div className="wc-shell">
-      <TopBar actions={<><WpointChip /><ThemeToggle theme={theme} onToggle={onToggleTheme} /></>} />
+      <TopBar
+        actions={
+          <>
+            <WpointChip />
+            {onReplayOnboarding && (
+              <button type="button" className="wc-btn" onClick={onReplayOnboarding}>
+                <Icon name="help" />Giới thiệu
+              </button>
+            )}
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          </>
+        }
+      />
       <main className="wcp-menu">
         <div className="wcp-ranked">
           <section className="wc-panel wcp-profile">
@@ -642,7 +655,10 @@ function SoundPackPicker() {
   );
 }
 
-export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker }: Chrome & {
+export function SettingsPage({
+  theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker,
+  onReplayAccountTour, onResetWeirdTour,
+}: Chrome & {
   themeChoice: ThemeChoice;
   onTheme: (c: ThemeChoice) => void;
   settings: Settings;
@@ -652,9 +668,12 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
   backTo: string;
   /** Chọn skin đã có; chỉ khi đã đăng nhập. */
   skinPicker?: ReactNode;
+  onReplayAccountTour?: () => void;
+  onResetWeirdTour?: () => void;
 }) {
   const { t } = useLocale();
   const { skin } = useSkin();
+  const [weirdTourResetNote, setWeirdTourResetNote] = useState(false);
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value });
   return (
     <div className="wc-shell">
@@ -713,6 +732,37 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
           <Switch label={t('confirmBeforeResigning')} checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
           <p className="wc-hint">{t('dragAPieceOrClick')}</p>
         </Panel>
+
+        {name !== undefined && (
+          <Panel title="Hướng dẫn & Tour tương tác">
+            <p className="wc-hint">Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+              {onReplayAccountTour && (
+                <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
+                  Xem lại giới thiệu tài khoản
+                </button>
+              )}
+              {onResetWeirdTour && (
+                <button
+                  type="button"
+                  className="wc-btn"
+                  onClick={() => {
+                    onResetWeirdTour();
+                    setWeirdTourResetNote(true);
+                  }}
+                >
+                  Đặt lại tour chế độ Weird
+                </button>
+              )}
+              <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
+            </div>
+            {weirdTourResetNote && (
+              <p className="wc-hint" style={{ marginTop: 8 }}>
+                Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.
+              </p>
+            )}
+          </Panel>
+        )}
 
         {name !== undefined && (
           <Panel title={t('account')}>

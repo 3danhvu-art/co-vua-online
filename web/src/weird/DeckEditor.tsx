@@ -33,7 +33,7 @@ function saveDeck(deck: Deck, side?: Color) {
 export function DeckList({ deck }: { deck: Deck }) {
   const { t } = useLocale();
   return (
-    <section aria-label={t('deck.opponent')}>
+    <section className="wcw-deck-list" aria-label={t('deck.opponent')}>
       <h4>{t('deck.opponent')}</h4>
       <ul>
         {CARD_CODES.filter((code) => deck.includes(code)).map((code) => (

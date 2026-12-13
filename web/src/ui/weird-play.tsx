@@ -315,7 +315,7 @@ export function WeirdTable({
           <span className="wcw-banner-mark" aria-hidden>{over ? '★' : check ? '!' : '▶'}</span>
           <span role="status" aria-live="polite">{status}</span>
           <span className="wcw-banner-n">{t('move')} {moveNumber}</span>
-          <QuickHelpButton initialTab="ability" compact className="wcw-help-btn" />
+          <QuickHelpButton initialTab="ability" compact className="wcw-help-btn" showWeirdTourReplay />
         </div>
         {board}
       </div>

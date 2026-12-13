@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
+import { resetWeirdTours } from './tourState';
 import { Icon } from '../ui/components';
 import GameIcon from '../ui/GameIcon';
 import { pieceSrc } from '../ui/game-data';
@@ -30,10 +31,12 @@ export function QuickHelpModal({
   open,
   onClose,
   initialTab = 'ability',
+  showWeirdTourReplay = false,
 }: {
   open: boolean;
   onClose: () => void;
   initialTab?: QuickHelpTab;
+  showWeirdTourReplay?: boolean;
 }) {
   const { t } = useLocale();
   const inRouter = useInRouterContext();
@@ -223,15 +226,29 @@ export function QuickHelpModal({
         </div>
 
         <footer className="wcg-modal-foot">
-          {inRouter ? (
-            <Link className="wc-btn primary" to="/guide" onClick={onClose}>
-              {t('openFullGuide')}
-            </Link>
-          ) : (
-            <a className="wc-btn primary" href="/guide">
-              {t('openFullGuide')}
-            </a>
-          )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {inRouter ? (
+              <Link className="wc-btn primary" to="/guide" onClick={onClose}>
+                {t('openFullGuide')}
+              </Link>
+            ) : (
+              <a className="wc-btn primary" href="/guide">
+                {t('openFullGuide')}
+              </a>
+            )}
+            {showWeirdTourReplay && (
+              <button
+                type="button"
+                className="wc-btn"
+                onClick={() => {
+                  onClose();
+                  resetWeirdTours();
+                }}
+              >
+                Xem lại tour Weird
+              </button>
+            )}
+          </div>
           <button type="button" className="wc-btn" onClick={onClose}>
             {t('closeGuide')}
           </button>
@@ -245,10 +262,12 @@ export function QuickHelpButton({
   initialTab = 'ability',
   compact = false,
   className = '',
+  showWeirdTourReplay = false,
 }: {
   initialTab?: QuickHelpTab;
   compact?: boolean;
   className?: string;
+  showWeirdTourReplay?: boolean;
 }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
@@ -265,7 +284,12 @@ export function QuickHelpButton({
         <Icon name="help" />
         {!compact && <span>{t('guide')}</span>}
       </button>
-      <QuickHelpModal open={open} onClose={() => setOpen(false)} initialTab={initialTab} />
+      <QuickHelpModal
+        open={open}
+        onClose={() => setOpen(false)}
+        initialTab={initialTab}
+        showWeirdTourReplay={showWeirdTourReplay}
+      />
     </>
   );
 }
