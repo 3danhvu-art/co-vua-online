@@ -184,3 +184,48 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wc-fx[data-skin='pet-board'] { display: none; }
 }
+
+/* ---------- Skin VFX: sun-moon-goddess (epic: move, capture by side & piece class). Sprites in /art/skins/sun-moon-goddess/fx/ ----------
+   Baked with pixelfx (40x40 frames at 8 fps, binary alpha, blank last frame, center 20x20 clear from frame 3).
+   Side and piece class are read from the landed piece image with :has() (same pattern as royal-crimson). */
+.wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']) {
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+.wc-fx[data-skin='sun-moon-goddess'][data-fx='move'] {
+  z-index: 3;
+  background-image: url('/art/skins/sun-moon-goddess/fx/move-sun.png');
+  background-size: 700% 100%;
+  animation: wc-fx-strip 750ms steps(7, jump-none) 180ms forwards;
+}
+:has(img[src$='/bk.png'], img[src$='/bq.png'], img[src$='/br.png'], img[src$='/bb.png'], img[src$='/bn.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='move'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/move-moon.png');
+}
+:has(img[src$='/wp.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='move'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/move-pawn-sun.png');
+}
+:has(img[src$='/bp.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='move'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/move-pawn-moon.png');
+}
+.wc-fx[data-skin='sun-moon-goddess'][data-fx='capture'] {
+  z-index: 5;
+  background-image: url('/art/skins/sun-moon-goddess/fx/capture-sun-royal.png');
+  background-size: 900% 100%;
+  animation: wc-fx-strip 1000ms steps(9, jump-none) 180ms forwards;
+}
+:has(img[src$='/bk.png'], img[src$='/bq.png'], img[src$='/br.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='capture'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/capture-moon-royal.png');
+}
+:has(img[src$='/wb.png'], img[src$='/wn.png'], img[src$='/wp.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='capture'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/capture-sun-light.png');
+}
+:has(img[src$='/bb.png'], img[src$='/bn.png'], img[src$='/bp.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='capture'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/capture-moon-light.png');
+}
+:root[data-move-effects='off'] .wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']),
+:root[data-motion='reduce'] .wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+}

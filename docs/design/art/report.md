@@ -109,9 +109,28 @@ First skins: `sakura-blossom` (common) and `royal-crimson` (rare).
 
 - Each skin has its own 13 WAV files (spec). Ask the owner for the mood brief of each skin; AI 3's colour direction page for that skin (`docs/design/art/skins/<id>/`) can be the shared reference.
 
+## Sun / Moon Goddess (`sun-moon-goddess`, epic) — Bàn giao sản xuất (2026-12-13)
+
+Chủ dự án đã duyệt trọn bộ Art (v6 dáng quân cờ đường cong mềm mại + Thánh Điện Song Giới + 12 di tích + khung 360px) và VFX (di chuyển, ăn quân, khung sống + nền/khung chiếm màu thắng/thua). Độ hiếm chốt: **`epic`**.
+
+- **Thư mục tài sản:** `web/public/art/skins/sun-moon-goddess/` (`verify-skin.mjs` **17/17 PASS**: chênh sáng 6 cặp quân **30–36 L\***, ô sáng/tối **37 L\***, alpha nhị phân 0/255).
+  - `pieces/{wk,wq,wr,wb,wn,wp,bk,bq,br,bb,bn,bp}.png` (40×40px, đường cong chữ S mềm, đế tiện tròn; Sun = Trắng, Moon = Đen).
+  - `board.png` (320×320px, Đài Thiên Văn Song Giới: nửa trên Nguyệt Giới xanh bạc + vi sao đêm, nửa dưới Nhật Giới cẩm thạch ấm + chỉ vàng) + `light.png`, `dark.png` (40×40 fallback).
+  - `props/` (8 mẫu di tích 36×36px) + `props-layer.png` (320×320px) + `placements.json` (12 vị trí lệch tâm ô có `vfxAnchorOnBoardPx`).
+  - `frame.png` (360×360px, viền 20px, lỗ trong suốt 320×320 tại `(20,20)`, chuyển sắc bạc lam Moon ↔ đồng vàng Sun, 4 góc phù điêu + 4 Vương Miện/Giao Điểm Nhật Thực).
+  - `preview.png` (180×180px shop card).
+  - `fx/`: 8 strip move/capture (`piece-vfx.json`, đã gắn CSS `.wc-fx` trong `web/src/ui/board-effects.css`) + 6 atlas cảnh nền & khung (`frame-vfx.png`, `frame-win-sun.png`, `frame-win-moon.png`, `idle-ground.png`, `win-white.png`, `win-black.png`, `ground-vfx.json`).
+- **Bảng màu bàn giao (cho Role 1 UI & Role 2 Trailer):**
+  - **Sun (Trắng — Nhật Điện):** viền `#2e1b13`, bóng `#8a5c36` → `#c7995e`, thân đá cẩm thạch `#ebd2a2` → `#f7e8c6` → `#fff8e2`, lõi vàng nắng `#cf7920` → `#f5ae32` → `#ffda64` → `#fff9cc`.
+  - **Moon (Đen — Nguyệt Điện):** viền `#060914`, bóng `#0e162b` → `#192745`, thân hắc diệu `#283d63` → `#476999` → `#84a7d1`, lõi ánh trăng `#1a4c8c` → `#3786db` → `#6eb9fa` → `#e8f9ff`.
+  - **Mặt bàn Song Giới:** Nguyệt Giới `#636c89` / `#11182f`, Nhật Giới `#7a6b65` / `#211823`, giao thoa fallback `#6e6b78` / `#171929`.
+  - **Token bàn (`skin.json`):** `baseTheme: "dark"`, `--sq-light: #6e6b78`, `--sq-dark: #171929`, `--sq-sel: rgb(245 196 105 / 40%)`, `--last-light: rgb(232 184 96 / 34%)`, `--last-dark: rgb(122 178 240 / 30%)`, `--board-frame: url('/art/skins/sun-moon-goddess/frame.png')`.
+- **Gợi ý cho Role 2 (AI Trailer):** lưu trailer vào `web/public/art/skins/sun-moon-goddess/trailer/` (không chạm tài sản bàn/quân/FX). Điểm nhấn cao trào gợi ý: đối lập Song Giới Nhật–Nguyệt, các quân v6 tiêu biểu (`wq`, `bq`, `wk`, `bk`, `wb`, `bb`), nhát chém Trăng Khuyết / Bùng Nổ Mặt Trời (`fx/capture-*.png`), và khoảnh khắc sóng Nhật Quang / Nguyệt Thực tràn chiếm màu toàn bàn (`fx/win-white.png`, `fx/win-black.png`, `fx/frame-win-*.png`).
+- **Script tái tạo:** `web/scripts/skin-decor/sun_moon_v6.py`, `sun_moon_board.py`, `sun_moon_vfx.mjs`, `sun_moon_scene_vfx.py`.
+
 ## Edits to `board-effects.css`
 
-None yet.
+- 2026-12-13 (Role 3): thêm block `.wc-fx[data-skin='sun-moon-goddess']` cho `move` (7 khung, 750ms) và `capture` (9 khung, 1000ms), tách phe Sun/Moon & nhóm quân nặng/nhẹ bằng `:has()`, ẩn khi `prefers-reduced-motion` / `data-motion='reduce'` / `data-move-effects='off'`.
 
 ## Files
 

@@ -1,0 +1,23 @@
+{
+  "id": "sun-moon-goddess",
+  "rarity": "epic",
+  "baseTheme": "dark",
+  "pieces": true,
+  "boardImage": "board.png",
+  "board": {
+    "--sq-light": "#6e6b78",
+    "--sq-dark": "#171929",
+    "--sq-sel": "rgb(245 196 105 / 40%)",
+    "--last-light": "rgb(232 184 96 / 34%)",
+    "--last-dark": "rgb(122 178 240 / 30%)",
+    "--board-frame": "url('/art/skins/sun-moon-goddess/frame.png')"
+  },
+  "preview": "preview.png",
+  "fx": [
+    "move",
+    "capture",
+    "ambient",
+    "result-win",
+    "result-lose"
+  ]
+}
