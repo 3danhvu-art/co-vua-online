@@ -1,4 +1,4 @@
-import { isSoundPackId, SFX_NAMES, type SfxName, type SoundPackId } from './themes';
+import { isSoundPackId, ONLINE_SFX_NAMES, SFX_NAMES, type SfxName, type SoundPackId } from './themes';
 
 export const AUDIO_SETTINGS_KEY = 'co-vua:audio-settings';
 const DEDUP_WINDOW_MS = 35;
@@ -145,7 +145,8 @@ export function sfxUrl(
   baseUrl = import.meta.env.BASE_URL ?? '/',
 ): string {
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  return `${normalizedBase}audio/sfx/${pack}/${name}.wav`;
+  const folder = name.startsWith('online-') ? 'online' : pack;
+  return `${normalizedBase}audio/sfx/${folder}/${name}.wav`;
 }
 
 export function loadAudioSettings(storage: Storage | null = safeBrowserStorage()): AudioSettings {
@@ -223,7 +224,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
   }
 
   function loadBuffer(name: SfxName, pack: SoundPackId): Promise<AudioBufferLike | null> {
-    const key = `${pack}:${name}`;
+    const key = sfxUrl(name, pack, options.baseUrl);
     const cached = bufferCache.get(key);
     if (cached) return Promise.resolve(cached);
 
@@ -233,14 +234,13 @@ export function createSoundManager(options: ManagerOptions = {}) {
     const ctx = ensureContext();
     if (!ctx) return Promise.resolve(null);
 
-    const url = sfxUrl(name, pack, options.baseUrl);
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer =
       controller && typeof setTimeout === 'function'
         ? setTimeout(() => controller.abort(), fetchTimeoutMs)
         : null;
 
-    const task = fetchBuffer(url, controller ? controller.signal : ({} as AbortSignal))
+    const task = fetchBuffer(key, controller ? controller.signal : ({} as AbortSignal))
       .then((ab) => {
         const activeCtx = ensureContext();
         if (!activeCtx) return null;
@@ -267,7 +267,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
     if (!ensureContext()) return;
     const prevAttempt = preloadedPacks.get(targetPack);
     if (prevAttempt !== undefined) {
-      const missing = SFX_NAMES.filter((name) => !bufferCache.has(`${targetPack}:${name}`));
+      const missing = SFX_NAMES.filter((name) => !bufferCache.has(sfxUrl(name, targetPack, options.baseUrl)));
       if (missing.length === 0) return;
       // Chỉ thử nạp lại toàn gói khi đã qua 3s kể từ lần thử trước để tránh spam mạng khi ngoại tuyến.
       if (now() - prevAttempt < 3000) return;
@@ -280,6 +280,11 @@ export function createSoundManager(options: ManagerOptions = {}) {
       const batch = SFX_NAMES.slice(i, i + PRELOAD_CONCURRENCY);
       await Promise.all(batch.map((name) => loadBuffer(name, targetPack)));
     }
+  }
+
+  async function preloadOnlineSfx(): Promise<void> {
+    if (!settings.sfxEnabled) return;
+    await Promise.all(ONLINE_SFX_NAMES.map((name) => loadBuffer(name, settings.soundPack)));
   }
 
   function unlock(): void {
@@ -316,14 +321,14 @@ export function createSoundManager(options: ManagerOptions = {}) {
   }
 
   function playViaFallback(name: SfxName, pack: SoundPackId): boolean {
-    const key = `${pack}:${name}`;
+    const key = sfxUrl(name, pack, options.baseUrl);
     let audio = fallbackCache.get(key) ?? null;
     if (audio && !isFallbackHealthy(audio)) {
       fallbackCache.delete(key);
       audio = null;
     }
     if (!audio) {
-      audio = createAudio(sfxUrl(name, pack, options.baseUrl));
+      audio = createAudio(key);
       if (!audio) return false;
       fallbackCache.set(key, audio);
       const evict = () => {
@@ -379,7 +384,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
     lastPlayed.set(name, t);
 
     const pack = normalizeSoundPack(packOverride ?? settings.soundPack);
-    const key = `${pack}:${name}`;
+    const key = sfxUrl(name, pack, options.baseUrl);
     const ctx = ensureContext();
 
     if (ctx) {
@@ -423,6 +428,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
     updateSettings,
     reloadSettings,
     preloadPack,
+    preloadOnlineSfx,
     unlock,
     playSfx,
     clearCache,

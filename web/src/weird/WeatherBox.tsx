@@ -1,4 +1,6 @@
-import { type SkillCode, SKILLS_OF, type Weather } from 'shared';
+import { useState } from 'react';
+import { parseSquare, type SkillCode, SKILLS_OF, type Weather, type WeirdState } from 'shared';
+import { warningsOf } from './vfxPlan';
 import { useLocale } from '../i18n/LocaleProvider';
 
 function WeatherIcon({ code }: { code: Weather['kind'] | SkillCode }) {
@@ -47,6 +49,53 @@ export default function WeatherBox({ weather }: { weather: Weather }) {
         </ul>
       )}
       <p>{t('weather.deaths', weather.burned, weather.fallen)}</p>
+    </section>
+  );
+}
+
+export function useSquareInspection() {
+  const [picked, setPicked] = useState<{ square: string } | null>(null);
+  const [preview, previewSquare] = useState<string | null>(null);
+
+  function inspectSquare(square: string) {
+    setPicked({ square });
+    previewSquare(null);
+  }
+
+  return { picked, square: preview ?? picked?.square, inspectSquare, previewSquare };
+}
+
+export function WeatherSquareInfo({ state, square, announce }: {
+  state: WeirdState;
+  square: string;
+  announce: boolean;
+}) {
+  const { t } = useLocale();
+  const index = parseSquare(square);
+  const active = state.weather?.tiles.filter((tile) => index !== null && tile.squares.includes(index)) ?? [];
+  const warnings = warningsOf(state).filter((warning) => warning.squares.includes(square));
+  const details = [
+    ...active.map(({ skill, left }) => ({
+      skill, label: t('weather.active', t(`weather.skill.${skill}`), left), warning: false,
+    })),
+    ...warnings.map(({ skill, movesLeft }) => ({
+      skill, label: t('weather.squareWarning', t(`weather.skill.${skill}`), movesLeft), warning: true,
+    })),
+  ];
+
+  return (
+    <section className="wc-panel wcw-square-info" aria-label={t('weather.square', square)} aria-live={announce ? 'polite' : 'off'}>
+      <h3>{t('weather.square', square)}</h3>
+      {details.length === 0 ? <p>{t('weather.calm')}</p> : (
+        <ul>
+          {details.map(({ skill, label, warning }) => (
+            <li key={label} className="wcw-weather-line" data-warning={warning || undefined}>
+              <WeatherIcon code={skill} />
+              <div><strong>{label}</strong><p>{t(`weather.desc.${skill}`)}</p></div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

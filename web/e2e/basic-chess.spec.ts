@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { SFX_NAMES, SOUND_PACK_IDS } from '../src/audio/themes';
+import { ONLINE_SFX_NAMES, SFX_NAMES, SOUND_PACK_IDS } from '../src/audio/themes';
 import { signInTestProfile } from './auth';
 
 test.describe('Basic Chess End-to-End Suite', () => {
@@ -235,6 +235,13 @@ test.describe('Basic Chess End-to-End Suite', () => {
         expect(body.subarray(0, 4).toString('ascii')).toBe('RIFF');
         expect(body.subarray(8, 12).toString('ascii')).toBe('WAVE');
       }
+    }
+    for (const name of ONLINE_SFX_NAMES) {
+      const res = await page.request.get(`/audio/sfx/online/${name}.wav`);
+      expect(res.status()).toBe(200);
+      const body = await res.body();
+      expect(body.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(body.subarray(8, 12).toString('ascii')).toBe('WAVE');
     }
 
     const sfxUrls: string[] = [];

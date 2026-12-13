@@ -38,6 +38,8 @@ type Props = {
   /** Squares whose piece may be picked up now. */
   canDrag?: (square: string) => boolean;
   onSquare?: (square: string) => void;
+  onSquareInspect?: (square: string) => void;
+  onSquarePreview?: (square: string | null) => void;
   onMove?: (from: string, to: string) => void;
   fx?: MoveFx | null;
   floats?: readonly FloatText[];
@@ -83,7 +85,7 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {},
+  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {},
 }: Props) {
   const { t } = useLocale();
   const equippedSkin = useSkin().skin.id;
@@ -167,6 +169,10 @@ export default function PixelBoard({
     <div className="wcb-frame" data-horrorfic={horrorfic || undefined}>
       <div
         className="wcb"
+        onPointerLeave={onSquarePreview && (() => onSquarePreview(null))}
+        onBlur={onSquarePreview && ((event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) onSquarePreview(null);
+        })}
         role="grid"
         aria-label={label ?? t('chessboard')}
       >
@@ -206,12 +212,19 @@ export default function PixelBoard({
               onClick={() => {
                 if (dragged.current) return void (dragged.current = false);
                 setFocus(sq);
+                onSquareInspect?.(sq);
                 onSquare?.(sq);
               }}
               onContextMenu={onAltSquare && ((e) => {
                 e.preventDefault();
                 setFocus(sq);
                 onAltSquare(sq);
+              })}
+              onPointerEnter={onSquarePreview && ((event) => {
+                if (event.pointerType === 'mouse' && !event.buttons) onSquarePreview(sq);
+              })}
+              onFocus={onSquarePreview && ((event) => {
+                if (event.currentTarget.matches(':focus-visible')) onSquarePreview(sq);
               })}
               onKeyDown={(e) => moveFocus(sq, e)}
               onPointerDown={(e) => pointerDown(e, sq)}

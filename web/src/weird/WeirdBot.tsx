@@ -15,7 +15,7 @@ import {
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import LoadoutEditor from './LoadoutEditor';
 import { type BotWorker, useWeirdBot } from './useWeirdBot';
-import WeatherBox from './WeatherBox';
+import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 import CardPanel, { useCardPlay } from './CardPanel';
 import { CARD } from '../ui/game-data';
@@ -181,6 +181,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   const { human, level } = saved;
   const [orientation, setOrientation] = useState<'white' | 'black'>(human === 'w' ? 'white' : 'black');
   const [inspect, setInspect] = useState<string | null>(null);
+  const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
   const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
   const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved, human);
   const startingState = useMemo(
@@ -248,9 +249,13 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             onCardPick={cardPlay.pick}
             onCardCancel={cardPlay.cancel}
             onGhost={play}
+            onSquareInspect={inspectSquare}
+            onSquarePreview={previewSquare}
           />
         }
         piece={piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : human) : null}
+        squarePick={picked}
+        squareInfo={square && <WeatherSquareInfo state={state} square={square} announce={picked?.square === square} />}
         pieceSrc={pieceSrc}
         log={log}
         blocked={shielded}

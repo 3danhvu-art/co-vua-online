@@ -2,6 +2,13 @@ import type { MessageKey } from '../i18n/messages/vi';
 export type VisualThemeId = 'classic-dark' | 'meadow-light' | 'sakura-blossom' | 'royal-crimson';
 export type SoundPackId = 'chess-default' | 'chess-electronic' | 'pixel-default' | VisualThemeId;
 
+export const ONLINE_SFX_NAMES = [
+  'online-game-canceled',
+  'online-draw-offered',
+  'online-disconnected',
+  'online-reconnected',
+] as const;
+
 export type SfxName =
   | 'move'
   | 'capture'
@@ -15,7 +22,8 @@ export type SfxName =
   | 'game-draw'
   | 'puzzle-correct'
   | 'clock-low'
-  | 'ui-click';
+  | 'ui-click'
+  | typeof ONLINE_SFX_NAMES[number];
 
 export const SOUND_PACK_IDS: readonly SoundPackId[] = [
   'chess-default',

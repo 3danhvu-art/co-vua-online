@@ -14,7 +14,7 @@ import {
   ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
-import WeatherBox from './WeatherBox';
+import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 import WeirdAnalysisPanel from './WeirdAnalysisPanel';
 import CardPanel, { useCardPlay } from './CardPanel';
@@ -143,6 +143,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
+  const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
   const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
   const [hintMoves, setHintMoves] = useState<readonly WeirdAction[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);
@@ -209,11 +210,15 @@ function Playing({ saved, onChange, onReview, onNew }: {
             onCardPick={cardPlay.pick}
             onCardCancel={cardPlay.cancel}
             onGhost={play}
+            onSquareInspect={inspectSquare}
+            onSquarePreview={previewSquare}
           />
         }
         piece={
           piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : boardState.turn) : null
         }
+        squarePick={picked}
+        squareInfo={square && <WeatherSquareInfo state={boardState} square={square} announce={picked?.square === square} />}
         pieceSrc={pieceSrc}
         log={log}
         blocked={step === null && shielded}

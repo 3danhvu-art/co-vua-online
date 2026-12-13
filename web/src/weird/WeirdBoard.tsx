@@ -43,6 +43,8 @@ type Props = {
   reveal?: boolean;
   /** Lượt Ma của bên đang đi: ô đi lấy từ ghostMoves, bấm ô gửi nước giả. */
   onGhost?: (input: GhostInput) => void;
+  onSquareInspect?: (square: string) => void;
+  onSquarePreview?: (square: string | null) => void;
 };
 
 /** Loại quân Trợ Quân và số lượt chờ (spec 3.1). */
@@ -160,7 +162,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
 export default function WeirdBoard({
-  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect,
+  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect, onSquareInspect, onSquarePreview,
   cardMode = null, onCardPick, onCardCancel, onGhost, reveal = false,
 }: Props) {
   const { t } = useLocale();
@@ -303,6 +305,8 @@ export default function WeirdBoard({
         mated={mated}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
+        onSquareInspect={onSquareInspect}
+        onSquarePreview={onSquarePreview}
         onAltSquare={(sq) => onSquare(sq, true)}
         badgeStates={view.badgeStates}
         onMove={(from, to) => attempt(from, to)}
