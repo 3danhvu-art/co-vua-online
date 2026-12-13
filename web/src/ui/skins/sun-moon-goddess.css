@@ -1,0 +1,202 @@
+/* Skin Nhật Nguyệt Thần Điện (sun-moon-goddess, huyền thoại): Đài Thiên Văn Song Giới.
+ * Skin huyền thoại theo nút Ngày/Đêm:
+ * - Ngày (phe trắng — Nhật Điện): cẩm thạch vàng nắng (#f7e8c6, #ebd2a2), đồng cổ (#2e1b13), lõi nắng (#cf7920, #f5ae32).
+ * - Đêm (phe đen — Nguyệt Điện): trời sao hắc diệu (#060914, #0e162b, #192745), bạc lam ánh trăng (#6eb9fa, #e8f9ff), nhấn vàng nhật thực (#f5ae32).
+ * Token bàn cờ lấy đúng từ web/public/art/skins/sun-moon-goddess/skin.json. */
+
+/* Chung cho Ngày và Đêm: bàn cờ Song Giới vẽ liền khối (board.png) và khung 360px. */
+:is(:root, *)[data-skin='sun-moon-goddess'][data-theme] {
+  --sq-light: #6e6b78;
+  --sq-dark: #171929;
+  --board-img: url('/art/skins/sun-moon-goddess/board.png');
+  --sq-light-img: none;
+  --sq-dark-img: none;
+  --board-light: transparent;
+  --board-dark: transparent;
+  --sq-sel: rgb(245 196 105 / 40%);
+  --last-light: rgb(232 184 96 / 34%);
+  --last-dark: rgb(122 178 240 / 30%);
+  --target-dot: #f5c469;
+  --dot: #ffda64;
+  --dot-edge: #171929;
+  --dot-glow: none;
+  --coord-l: #f7e8c6;
+  --coord-d: #84a7d1;
+  --board-frame: url('/art/skins/sun-moon-goddess/frame.png');
+  --promote-sq-a: #6e6b78;
+  --promote-sq-b: #283d63;
+}
+
+/* ===== Ngày: Nhật Điện (phe Trắng) — cẩm thạch vàng nắng, đồng cổ, ánh mặt trời. ===== */
+:is(:root, *)[data-skin='sun-moon-goddess'][data-theme='light'] {
+  color-scheme: light;
+
+  --page: #f5e6c4;
+  --page-2: #ebd2a2;
+  --page-art:
+    radial-gradient(ellipse 75% 45% at 50% 0, rgba(245, 174, 50, 0.24), transparent 72%);
+  --page-decor: none;
+  --panel: #fff8e2;
+  --panel-2: #f7e8c6;
+  --edge: #8a5c36;
+  --shadow: #2e1b13;
+  --text: #2e1b13;
+  --text-2: #6b4528;
+
+  --panel-border: 4px double var(--edge);
+  --title-shadow: 2px 2px 0 #ebd2a2;
+
+  --accent: #cf7920;
+  --accent-hi: #ffda64;
+  --accent-ink: #fff9cc;
+  --accent-text: #a85b10;
+  --accent-deco: #f5ae32;
+  --confirm: #cf7920;
+  --confirm-ink: #fff9cc;
+  --danger: #b8322a;
+  --on-danger: #fff8e2;
+  --band: #2e1b13;
+  --band-ink: #fff8e2;
+
+  --capture: #cf7920;
+  --capture-style: solid;
+  --hint-arrow: #3786db;
+
+  --ok: #2f7a52;
+  --warn: #cf7920;
+  --bad: #b8322a;
+  --energy: #3786db;
+  --energy-text: #1a4c8c;
+  --opp: #476999;
+  --float-good-ink: #fff8e2;
+  --float-bg: #2e1b13;
+  --chip-ink: #2e1b13;
+  --chip-edge: rgba(46, 27, 19, 0.82);
+
+  --eval-black: #192745;
+  --eval-white: #fff8e2;
+  --eval-ink: #fff8e2;
+  --eval-midline: #c7995e;
+  --eval-divider: #f5ae32;
+  --eval-score-bg: #2e1b13;
+  --eval-pending: #ebd2a2;
+  --side-w-fill: #fff8e2;
+  --side-w-edge: #8a5c36;
+  --side-b-fill: #192745;
+  --side-b-edge: #476999;
+  --backdrop: rgb(46 27 19 / 70%);
+  --overlay: rgba(46, 27, 19, 0.52);
+  --lift-shadow: rgba(46, 27, 19, 0.28);
+
+  --hero-ring: #fff8e2;
+  --callout-b-bg: #f7e8c6;
+  --callout-b-ink: #6b4528;
+  --callout-b-strong: #2e1b13;
+  --callout-icon: #cf7920;
+  --ticker-a: #f5ae32;
+  --ticker-b: #6eb9fa;
+  --promo-bg: #2e1b13;
+  --promo-ink: #fff8e2;
+  --promo-ink-2: #ebd2a2;
+  --promo-edge: #f5ae32;
+  --promo-accent: #ffda64;
+  --promo-accent-2: #6eb9fa;
+  --promo-final-bg: #cf7920;
+  --promo-final-ink: #fff9cc;
+
+  --sb-track: #f7e8c6;
+  --sb-dot: #c7995e;
+  --sb-thumb: #f5ae32;
+  --sb-hi: #ffda64;
+  --sb-lo: #cf7920;
+  --sb-edge: #8a5c36;
+  --sb-knob: none;
+  --sb-grip: auto;
+}
+
+/* ===== Đêm: Nguyệt Điện (phe Đen) — trời sao hắc diệu, bạc lam ánh trăng, viền vàng nhật thực. ===== */
+:is(:root, *)[data-skin='sun-moon-goddess'][data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #060914;
+  --page-2: #0e162b;
+  --page-art:
+    radial-gradient(ellipse 75% 45% at 50% 0, rgba(55, 134, 219, 0.26), transparent 72%);
+  --page-decor: none;
+  --panel: #0e162b;
+  --panel-2: #192745;
+  --edge: #476999;
+  --shadow: #04060d;
+  --text: #e8f9ff;
+  --text-2: #84a7d1;
+
+  --panel-border: 4px double var(--edge);
+  --title-shadow: 2px 2px 0 #060914;
+
+  --accent: #6eb9fa;
+  --accent-hi: #e8f9ff;
+  --accent-ink: #060914;
+  --accent-text: #ffda64;
+  --accent-deco: #f5ae32;
+  --confirm: #f5ae32;
+  --confirm-ink: #060914;
+  --danger: #ff7a5c;
+  --on-danger: #060914;
+  --band: #060914;
+  --band-ink: #e8f9ff;
+
+  --capture: #f5ae32;
+  --capture-style: solid;
+  --hint-arrow: #6eb9fa;
+
+  --ok: #7fd36a;
+  --warn: #ffda64;
+  --bad: #ff7a5c;
+  --energy: #6eb9fa;
+  --energy-text: #6eb9fa;
+  --opp: #c7995e;
+  --float-good-ink: #060914;
+  --float-bg: #060914;
+  --chip-ink: #060914;
+  --chip-edge: rgba(6, 9, 20, 0.85);
+
+  --eval-black: #060914;
+  --eval-white: #f7e8c6;
+  --eval-ink: #e8f9ff;
+  --eval-midline: #476999;
+  --eval-divider: #f5ae32;
+  --eval-score-bg: #060914;
+  --eval-pending: #283d63;
+  --side-w-fill: #f7e8c6;
+  --side-w-edge: #c7995e;
+  --side-b-fill: #0e162b;
+  --side-b-edge: #6eb9fa;
+  --backdrop: rgb(6 9 20 / 78%);
+  --overlay: rgba(6, 9, 20, 0.64);
+  --lift-shadow: rgba(0, 0, 0, 0.45);
+
+  --hero-ring: #e8f9ff;
+  --callout-b-bg: #192745;
+  --callout-b-ink: #84a7d1;
+  --callout-b-strong: #e8f9ff;
+  --callout-icon: #6eb9fa;
+  --ticker-a: #ffda64;
+  --ticker-b: #6eb9fa;
+  --promo-bg: #060914;
+  --promo-ink: #e8f9ff;
+  --promo-ink-2: #84a7d1;
+  --promo-edge: #6eb9fa;
+  --promo-accent: #f5ae32;
+  --promo-accent-2: #6eb9fa;
+  --promo-final-bg: #192745;
+  --promo-final-ink: #e8f9ff;
+
+  --sb-track: #0e162b;
+  --sb-dot: #283d63;
+  --sb-thumb: #6eb9fa;
+  --sb-hi: #e8f9ff;
+  --sb-lo: #3786db;
+  --sb-edge: #476999;
+  --sb-knob: none;
+  --sb-grip: auto;
+}

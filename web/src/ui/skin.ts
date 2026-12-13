@@ -23,6 +23,7 @@ export const SKINS: Record<string, SkinDef> = {
   'pet-board': { id: 'pet-board', baseTheme: 'light', pieces: true, preview: true },
   // Huyền thoại: theo Ngày/Đêm (Ngày phe trắng, Đêm phe đen).
   [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true },
+  'sun-moon-goddess': { id: 'sun-moon-goddess', baseTheme: null, pieces: true, preview: true },
 };
 
 const KEY = 'wc-skin';

@@ -31,7 +31,7 @@ describe('LobbyShowcaseStrip (Banner ảnh quảng bá, tối đa 10 ảnh, tự
 
     // Ảnh 1: Bộ skin mới -> /shop
     expect(dots()[0].getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('heading', { name: /Bộ Skin mới/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Nhật Nguyệt Thần Điện/ })).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/shop');
 
     // Ảnh 2: Kiểm tra tiến độ để pro hơn -> /puzzles

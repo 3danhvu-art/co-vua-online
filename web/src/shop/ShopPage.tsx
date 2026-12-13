@@ -18,6 +18,7 @@ const SKIN_NAMES: Record<string, MessageKey> = {
   'royal-crimson': 'skin.name.royal-crimson',
   'pet-board': 'skin.name.pet-board',
   [HORRORFIC]: 'skin.name.horrorfic-chess',
+  'sun-moon-goddess': 'skin.name.sun-moon-goddess',
 };
 
 export function useSkinName() {
@@ -31,6 +32,7 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
   'royal-crimson': 'skin.desc.royal-crimson',
   'pet-board': 'skin.desc.pet-board',
   [HORRORFIC]: 'skin.desc.horrorfic-chess',
+  'sun-moon-goddess': 'skin.desc.sun-moon-goddess',
 };
 
 /** A shop preview stays independent of the paid Wpoint catalogue until a paid release is configured. */
