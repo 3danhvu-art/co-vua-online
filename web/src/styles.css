@@ -319,7 +319,7 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
 @keyframes pop-in { from { opacity: 0; transform: scale(0.9); } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  :root:not([data-motion='full']) :is(*, *::before, *::after) {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
