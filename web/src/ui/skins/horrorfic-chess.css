@@ -232,3 +232,26 @@
     --page-decor: url('/art/skins/horrorfic-chess/bg-scene-night.png') 8% bottom / cover no-repeat fixed;
   }
 }
+
+/* Màu hiệu ứng nền động (ambience/horrorfic-ambience.css). */
+:root[data-skin='horrorfic-chess'] {
+  --hf-cold: #8fe8ff;
+  --hf-warm: #e3b265;
+  --hf-hot: #ff5a3a;
+  --hf-fire: #f38b61;
+  --hf-moon: #c9d8e4;
+  --hf-halo: #9fb4c8;
+  --hf-mist: rgb(214 204 184 / 0.55);
+  --hf-ember-hot: #fff2d0;
+  --hf-ember-mid: #d0502c;
+  --hf-ember-cold: #8e2a24;
+  --hf-dust: #fff6de;
+  --hf-moss: #6d7a3a;
+  --hf-cursor-night: rgb(143 232 255 / 0.13);
+  --hf-cursor-day: rgb(255 226 180 / 0.18);
+  --hf-flash: rgb(205 232 255 / 0.6);
+  --hf-leaf: #3d3026;
+  --hf-ash: #b8ab95;
+  --hf-thread: rgb(236 228 210 / 0.75);
+  --hf-crow: #120f0f;
+}
