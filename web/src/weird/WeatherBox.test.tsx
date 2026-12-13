@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { newWeirdGame, PRESETS, presetFor, type Weather } from 'shared';
-import WeatherBox from './WeatherBox';
+import WeatherBox, { WeatherSquareInfo } from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 
 afterEach(cleanup);
@@ -27,6 +27,28 @@ describe('WeatherBox', () => {
     expect(screen.getByText('Tường Băng: còn 3 nước')).toBeTruthy();
     expect(screen.getByText('Băng Lạnh: sau 2 nước, ô d4, e5')).toBeTruthy();
     expect(screen.getByText('Chết vì cháy: 2 · Rơi hố: 1')).toBeTruthy();
+  });
+});
+
+describe('WeatherSquareInfo', () => {
+  it('hiện đồng thời thảm lửa và cảnh báo đá rơi trên đúng ô', () => {
+    const game = newWeirdGame({ w: presetFor('w', PRESETS[0]), b: presetFor('b', PRESETS[0]) }, { seed: 1 });
+    const state = {
+      ...game,
+      weather: {
+        ...base,
+        kind: 'lava' as const,
+        tiles: [{ skill: 'carpet' as const, squares: [27], left: 6 }],
+        pending: { skill: 'rock' as const, at: 11, squares: [27] },
+        plan: { skill: 'rock' as const, at: 21, squares: [28] },
+      },
+    };
+    const { rerender } = render(<WeatherSquareInfo state={state} square="d4" announce />);
+    expect(screen.getByText('Thảm Lửa: còn 6 nước')).toBeTruthy();
+    expect(screen.getByText('Cảnh báo · Đá Lửa sau 1 nước')).toBeTruthy();
+    rerender(<WeatherSquareInfo state={state} square="e4" announce />);
+    expect(screen.getByText('Ô này yên bình.')).toBeTruthy();
+    expect(screen.queryByText(/Đá Lửa/)).toBeNull();
   });
 });
 

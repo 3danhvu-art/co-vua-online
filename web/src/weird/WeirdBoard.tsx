@@ -32,6 +32,8 @@ type Props = {
   onMove: (move: MoveInput) => void;
   /** Square of the piece being inspected (selected), or null. */
   onSelect?: (square: string | null) => void;
+  onSquareInspect?: (square: string) => void;
+  onSquarePreview?: (square: string | null) => void;
 };
 
 /** Nút cho từng kiểu nước khi một ô đến được bằng nhiều cách. */
@@ -106,7 +108,7 @@ function tagsOf(state: WeirdState, t: Translate) {
  * Phe mình thấy đủ ability (chưa lộ: mờ, đã lộ: sáng, đã dùng: mờ + gạch); phe đối thủ chỉ thấy cái đã lộ.
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
-export default function WeirdBoard({ state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect }: Props) {
+export default function WeirdBoard({ state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect, onSquareInspect, onSquarePreview }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [selected, setSelected] = useState<string | null>(null);
@@ -214,6 +216,8 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
         mated={mated}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
+        onSquareInspect={onSquareInspect}
+        onSquarePreview={onSquarePreview}
         onAltSquare={(sq) => onSquare(sq, true)}
         badgeStates={view.badgeStates}
         onMove={(from, to) => attempt(from, to)}

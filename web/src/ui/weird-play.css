@@ -386,3 +386,10 @@ h3.wcw-weather-line { align-items: center; }
   white-space: nowrap;
 }
 .wcw-feedback .wcw-disclosure[data-revealed=true] { border-style: solid; color: var(--accent-text); }
+
+.wcw-square-info { display: grid; gap: 6px; background: var(--panel); }
+.wcw-square-info h3 { font: 700 19px/1.2 var(--font-pixel); color: var(--accent-text); }
+.wcw-square-info p { font-size: 13px; line-height: 1.4; }
+.wcw-square-info ul { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0; }
+.wcw-square-info strong { font-size: 14px; }
+.wcw-square-info [data-warning] { border-inline-start: 3px solid var(--accent); padding-inline-start: 6px; }

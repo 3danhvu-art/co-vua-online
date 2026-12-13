@@ -158,6 +158,8 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
                 <button type="button" draggable aria-pressed={armed === code}
                   onDragStart={(e) => {
                     e.dataTransfer.setData('application/x-weird-skill', code);
+                    const icon = e.currentTarget.querySelector('img');
+                    if (icon) e.dataTransfer.setDragImage(icon, icon.width / 2, icon.height / 2);
                     setPreview(code);
                     setArmed(code);
                   }}
