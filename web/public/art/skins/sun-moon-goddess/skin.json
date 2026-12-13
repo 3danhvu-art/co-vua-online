@@ -1,6 +1,6 @@
 {
   "id": "sun-moon-goddess",
-  "rarity": "legendary",
+  "rarity": "epic",
   "baseTheme": "dark",
   "pieces": true,
   "boardImage": "board.png",
@@ -14,13 +14,7 @@
   },
   "preview": "preview.png",
   "fx": [
-    "idle",
     "move",
-    "capture",
-    "ambient",
-    "promote",
-    "result-win",
-    "result-lose",
-    "result-draw"
+    "capture"
   ]
 }

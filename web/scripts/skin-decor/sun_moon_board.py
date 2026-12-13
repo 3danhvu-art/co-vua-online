@@ -735,7 +735,7 @@ def build_preview(board, props_layer, frame):
 def build_manifest():
     manifest = {
         'id': SKIN_ID,
-        'rarity': 'legendary',
+        'rarity': 'epic',
         'baseTheme': 'dark',
         'pieces': True,
         'boardImage': 'board.png',
@@ -748,7 +748,7 @@ def build_manifest():
             '--board-frame': f"url('/art/skins/{SKIN_ID}/frame.png')",
         },
         'preview': 'preview.png',
-        'fx': ['idle', 'move', 'capture', 'ambient', 'promote', 'result-win', 'result-lose', 'result-draw'],
+        'fx': ['move', 'capture'],
     }
     with open(os.path.join(SKIN_DIR, 'skin.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
