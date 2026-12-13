@@ -14,15 +14,22 @@
   --card-column-gap: 16px;
   --card-rail-left: 38px;
   --card-rail-right: 44px;
+  --card-rail-gap: 6px;
+  --card-shadow-offset: 0px;
+  --card-energy-column: calc(var(--card-rail-right) + var(--card-shadow-offset));
   --card-board-height: calc(100svh - 210px);
   --card-board-size: clamp(304px, min(calc(100vw - 598px), var(--card-board-height)), 632px);
-  --card-stage-width: calc(var(--card-board-size) + var(--card-rail-left) + var(--card-rail-right) + 12px);
+  --card-stage-width: calc(var(--card-board-size) + var(--card-rail-left) + var(--card-energy-column)
+    + 2 * var(--card-rail-gap));
   --card-rack: var(--card-peek);
   padding: var(--card-pad-top) 0 var(--card-pad-bottom);
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
 .wcw-card-viewport[data-full-cards] { --card-rack: var(--card-full-rack); }
+@media (min-width: 768px) {
+  .wcw-card-viewport { --card-shadow-offset: 10px; }
+}
 @media (min-width: 1200px) {
   .wcw-card-viewport {
     /* Reserve both fans first, limiting how far an otherwise large board can shrink on a wide screen. */
@@ -47,15 +54,16 @@
 .wcw-card-table .wcw-board {
   display: grid;
   grid-area: 2 / 2;
-  grid-template-columns: var(--card-rail-left) var(--card-board-size) var(--card-rail-right);
+  grid-template-columns: var(--card-rail-left) var(--card-board-size) var(--card-energy-column);
   align-items: stretch;
-  gap: 6px;
+  gap: var(--card-rail-gap);
 }
 .wcw-card-table .wcw-board .wcb-frame {
   --sq: calc((var(--card-board-size) - 2 * var(--card-frame)) / 8);
   padding: 0;
   border: var(--card-frame) solid transparent;
   border-image: var(--board-frame) 20 / var(--card-frame) / 0 stretch;
+  box-shadow: var(--card-shadow-offset) var(--card-shadow-offset) 0 var(--shadow);
 }
 @media (min-width: 768px) {
   .wcw-card-table .wcw-board .wcb-frame[data-horrorfic] {
@@ -93,6 +101,7 @@
   flex-direction: column;
   align-items: center;
   margin: 0;
+  margin-inline-start: var(--card-shadow-offset);
   gap: 6px;
   background: var(--panel);
   border: 2px solid var(--edge);
@@ -119,7 +128,11 @@
 .wcw-card-table .wcw-cards { margin-top: 8px; }
 .wcw-card-table .wc-energy-num { white-space: nowrap; }
 
-.wcw-card-top, .wcw-card-bottom { grid-column: 2; margin-inline: var(--card-rail-left) var(--card-rail-right); }
+.wcw-card-top, .wcw-card-bottom {
+  grid-column: 2;
+  margin-inline: calc(var(--card-rail-left) + var(--card-rail-gap))
+    calc(var(--card-energy-column) + var(--card-rail-gap));
+}
 .wcw-card-top { grid-row: 1; }
 .wcw-card-bottom { grid-row: 3; align-self: stretch; }
 .wcw-back-fan, .wcw-card-fan { display: flex; justify-content: center; height: 100%; }
