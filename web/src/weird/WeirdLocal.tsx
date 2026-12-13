@@ -8,6 +8,7 @@ import { outcomeFor } from '../ui/board-fx';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useSkin } from '../ui/SkinProvider';
 import { CARD } from '../ui/game-data';
+import { QuickHelpButton } from '../guide/QuickHelpModal';
 import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
@@ -101,7 +102,10 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
     const isWhite = phase === 'w-deck';
     return (
       <div className="wc wcw wcw-setup">
-        <h2 className="wcw-title">{t('deck.title', t(isWhite ? 'white' : 'black'))}</h2>
+        <div className="wcw-hero-bar">
+          <h2 className="wcw-title">{t('deck.title', t(isWhite ? 'white' : 'black'))}</h2>
+          <QuickHelpButton initialTab="cards" />
+        </div>
         <DeckEditor
           key={phase}
           deck={isWhite ? whiteDeck : blackDeck}
@@ -121,7 +125,10 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
   const names = abilityNames(white);
   return (
     <div className="wc wcw wcw-setup">
-      <h2 className="wcw-title">{t('setUpAWeirdGame')}</h2>
+      <div className="wcw-hero-bar">
+        <h2 className="wcw-title">{t('setUpAWeirdGame')}</h2>
+        <QuickHelpButton initialTab="ability" />
+      </div>
       <LoadoutEditor
         key={phase}
         side={isWhite ? 'w' : 'b'}

@@ -14,6 +14,7 @@ import { useAccount } from './app/useAccount';
 import BotGame from './bot/BotGame';
 import CoursePage from './courses/CoursePage';
 import BoardEditor from './editor/BoardEditor';
+import GuidePage from './guide/GuidePage';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
 import { syncLearningProgressOnLogin } from './lib/supabaseProgress';
@@ -187,6 +188,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />)} />
         <Route path="/analysis" element={accountPage(<AnalysisRoute />)} />
         <Route path="/editor" element={accountPage(<BoardEditor />)} />
+        <Route path="/guide" element={route(<Shell {...chrome} back={back}><GuidePage /></Shell>)} />
         <Route path="/shop" element={accountPage(<ShopPage />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />

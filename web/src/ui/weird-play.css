@@ -5,6 +5,7 @@
 /* ---------- Setup ---------- */
 .wcw-setup { display: grid; gap: var(--gap); }
 .wcw-hero { display: flex; flex-direction: column; gap: 10px; }
+.wcw-hero-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .wcw .wcw-title { margin: 0; font: 700 clamp(30px, 4vw, 44px) / 1.1 var(--font-pixel); }
 .wcw-lead { margin: 0; color: var(--text-2); max-width: 56ch; }
 
@@ -113,6 +114,7 @@
 .wcw-banner-mark { font-size: 14px; }
 .wcw-banner [role='status'] { font: inherit; opacity: 1; }
 .wcw-banner .wcw-banner-n { margin-left: auto; }
+.wcw-help-btn { padding: 4px 6px; min-height: 30px; min-width: 30px; background: var(--panel); color: var(--text); }
 
 .wcw-aside { flex-direction: column; min-width: 0; }
 .wcw-match .wc-panel-title small { white-space: normal; text-align: right; }

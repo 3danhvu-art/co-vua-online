@@ -65,6 +65,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <a href="#khac">{t('whatSDifferent')}</a>
             <a href="#che-do">{t('gameModes')}</a>
             <a href="#giao-dien">{t('appearance')}</a>
+            <Link to="/guide">{t('guide')}</Link>
           </nav>
         }
         actions={
@@ -578,6 +579,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
               <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
               <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
               <Link to="/shop"><img src="/art/pieces/wq.png" alt="" />{t('shop.title')}</Link>
+              <Link to="/guide"><Icon name="help" />{t('guide')}</Link>
               <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
             </div>
           </PixelScroll>
@@ -588,10 +590,13 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
           <PixelScroll className="wcp-side-body" label={t('weirdAbilities')}>
             <ul className="wcp-lobby-abilities">
               {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
-                <li key={code}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
+                <li key={code} title={ABILITY[code].text}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
               ))}
             </ul>
-            <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
+              <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
+            </div>
             <div className="wcp-lobby-grimoire">
               <h3>{t('grimoire')} <small>{t('pages.comingSoon')}</small></h3>
               <p>{t('equipAbilitiesBuildASpell')}</p>

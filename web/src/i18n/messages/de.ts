@@ -775,4 +775,8 @@ export default {
   "deck.opponent": "Opponent's deck",
   "deck.next": "Next: choose a deck",
   "handOff.ready": "I am {0}, ready",
+  "guide": "Anleitung",
+  "quickGuide": "Kurzanleitung",
+  "openFullGuide": "Vollständige Anleitung öffnen",
+  "closeGuide": "Schließen",
 } satisfies Messages;

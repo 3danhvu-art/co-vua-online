@@ -1,0 +1,680 @@
+/* WeirdChess Guide Page & Quick Help Modal
+ * Pixel-art Antique Gold style, crisp integer icon sizes, responsive down to 360px.
+ */
+.wcg {
+  display: grid;
+  gap: 20px;
+  color: var(--text);
+  font-family: var(--font-body);
+  padding-bottom: 24px;
+}
+
+.wcg h1,
+.wcg h2,
+.wcg h3,
+.wcg h4 {
+  margin: 0;
+}
+
+/* ---------- Hero ---------- */
+.wcg-hero {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  background: var(--panel);
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+
+.wcg-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.wcg-title {
+  font: 700 clamp(26px, 4vw, 40px) / 1.12 var(--font-pixel);
+}
+
+.wcg-lead {
+  margin: 0;
+  color: var(--text-2);
+  max-width: 72ch;
+  line-height: 1.55;
+}
+
+.wcg-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.wcg-lang-note {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--panel-2);
+  border-left: 4px solid var(--accent-deco);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* ---------- Status Pills ---------- */
+.wcg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 2px solid var(--edge);
+  font: 700 12px / 1.1 var(--font-pixel);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wcg-pill.live {
+  background: var(--ok);
+  color: var(--chip-ink);
+}
+
+.wcg-pill.soon {
+  background: var(--band);
+  color: var(--accent);
+  border-color: var(--accent-deco);
+}
+
+.wcg-pill.free {
+  background: var(--ok);
+  color: var(--chip-ink);
+}
+
+.wcg-pill.cost {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------- Table of Contents ---------- */
+.wcg-toc {
+  position: sticky;
+  top: 8px;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: var(--panel-border);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+.wcg-toc-title {
+  display: inline-flex;
+  align-items: center;
+  font: 700 14px / 1 var(--font-pixel);
+  color: var(--text-2);
+  margin-right: 4px;
+}
+
+.wcg-toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
+  text-decoration: none;
+  font: 700 13px / 1.2 var(--font-pixel);
+}
+
+.wcg-toc a:hover,
+.wcg-toc a:focus-visible {
+  background: var(--accent);
+  color: var(--accent-ink);
+  outline: none;
+}
+
+.wcg-toc .wcg-toc-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--ok);
+  flex: none;
+}
+
+.wcg-toc a[data-badge='soon'] .wcg-toc-dot {
+  background: var(--accent-deco);
+}
+
+/* ---------- Sections ---------- */
+.wcg-section {
+  scroll-margin-top: 76px;
+  display: grid;
+  gap: 16px;
+}
+
+.wcg-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 3px dashed var(--page-2);
+}
+
+.wcg-section-head h2 {
+  font: 700 clamp(20px, 3vw, 26px) / 1.15 var(--font-pixel);
+}
+
+.wcg-subhead {
+  font: 700 18px / 1.2 var(--font-pixel);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wcg-muted {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Grids & Cards ---------- */
+.wcg-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wcg-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wcg-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 14px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+  min-width: 0;
+}
+
+.wcg-card h3 {
+  font: 700 17px / 1.2 var(--font-pixel);
+}
+
+.wcg-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.wcg-detail {
+  font-size: 13px !important;
+  padding-top: 6px;
+  border-top: 2px dashed var(--edge);
+}
+
+.wcg-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.wcg-list li::marker {
+  color: var(--accent-deco);
+}
+
+/* ---------- Ability cards ---------- */
+.wcg-ability-head {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.wcg-ability-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.wcg-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ---------- Magic Cards ---------- */
+.wcg-energy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wcg-energy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+  font: 700 14px / 1 var(--font-pixel);
+}
+
+.wcg-energy-chip img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.wcg-energy-chip b {
+  color: var(--energy-text);
+}
+
+.wcg-spell-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wcg-spell-glyph {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  font: 700 20px / 1 var(--font-pixel);
+  color: var(--accent-text);
+}
+
+.wcg-spell-art {
+  width: 40px;
+  height: auto;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.wcg-spell-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* ---------- Weather ---------- */
+.wcg-weather-block {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+
+.wcg-weather-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wcg-weather-title img {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.wcg-weather-title h3 {
+  font: 700 19px / 1.1 var(--font-pixel);
+}
+
+.wcg-wskill {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+}
+
+.wcg-wskill-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wcg-wskill-head img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.wcg-wskill-head strong {
+  font: 700 16px / 1.2 var(--font-pixel);
+}
+
+.wcg-wskill-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- Badge states & Piece tags ---------- */
+.wcg-badge-demo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wcg-badge-demo .wc-badge {
+  --s: 36px;
+}
+
+.wcg-tag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wcg-tag-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+
+.wcg-tag-pill {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 2px 4px;
+  background: var(--band);
+  color: var(--accent);
+  border: 2px solid var(--edge);
+  font: 700 14px / 1 var(--font-pixel);
+}
+
+.wcg-tag-row strong {
+  display: block;
+  font: 700 14px / 1.2 var(--font-pixel);
+}
+
+.wcg-tag-row p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* ---------- Visual square demos ---------- */
+.wcg-marker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wcg-marker-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+
+.wcg-demo-sq {
+  --px: 1.2px;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: var(--sq-light);
+  border: 2px solid var(--edge);
+  overflow: hidden;
+  flex: none;
+}
+
+.wcg-demo-sq.dark { background: var(--sq-dark); }
+.wcg-demo-sq.sel { background: var(--sq-sel); }
+.wcg-demo-sq.last { background: var(--last-light); }
+.wcg-demo-sq.check { background: var(--danger); }
+
+.wcg-demo-sq img {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  image-rendering: pixelated;
+  z-index: 1;
+}
+
+.wcg-demo-sq.sel img {
+  transform: translateY(-3px);
+}
+
+.wcg-demo-sq.tgt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 10px;
+  height: 10px;
+  background: var(--dot);
+  border: 2px solid var(--dot-edge);
+  z-index: 2;
+}
+
+.wcg-demo-sq.cap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px var(--capture-style) var(--capture);
+  z-index: 2;
+}
+
+.wcg-demo-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(135deg, transparent 48%, var(--text-dim) 48%);
+  opacity: 0.72;
+}
+
+/* ---------- Move kind list ---------- */
+.wcg-move-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wcg-move-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+
+.wcg-move-item .wc-game-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.wcg-move-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.wcg-move-head strong {
+  font: 700 15px / 1.2 var(--font-pixel);
+}
+
+.wcg-move-head span {
+  font-size: 12px;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.wcg-move-item p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.wcg-soon-banner {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--panel-2);
+  border: 2px dashed var(--accent-deco);
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.wcg-soon-banner strong {
+  color: var(--accent-text);
+}
+
+/* ---------- Quick Help Modal (? in match) ---------- */
+.wcg-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--backdrop);
+}
+
+.wcg-modal {
+  width: min(720px, 100%);
+  max-height: min(86vh, 740px);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: var(--panel-border);
+  box-shadow: 8px 8px 0 var(--shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.wcg-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 3px dashed var(--page-2);
+}
+
+.wcg-modal-head h2 {
+  margin: 0;
+  font: 700 20px / 1.15 var(--font-pixel);
+}
+
+.wcg-modal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px;
+  background: var(--panel-2);
+  border-bottom: 2px solid var(--edge);
+}
+
+.wcg-modal-tab {
+  padding: 6px 10px;
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  color: var(--text);
+  font: 700 13px / 1.1 var(--font-pixel);
+  cursor: pointer;
+}
+
+.wcg-modal-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wcg-modal-body {
+  padding: 16px;
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.wcg-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 2px solid var(--edge);
+  background: var(--panel-2);
+}
+
+.wcg-help-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Responsive: Tablet & 360px Mobile ---------- */
+@media (max-width: 900px) {
+  .wcg-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .wcg-hero {
+    padding: 14px;
+  }
+  .wcg-toc {
+    position: static;
+    padding: 10px;
+  }
+  .wcg-grid-2,
+  .wcg-grid-3,
+  .wcg-tag-grid,
+  .wcg-marker-grid,
+  .wcg-move-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wcg-modal-backdrop {
+    padding: 8px;
+  }
+  .wcg-modal {
+    max-height: 92vh;
+  }
+  .wcg-modal-body {
+    padding: 12px;
+  }
+}

@@ -773,6 +773,10 @@ const messages = {
   "deck.opponent": "Bộ bài đối thủ",
   "deck.next": "Tiếp: chọn bộ bài",
   "handOff.ready": "Tôi là {0}, sẵn sàng",
+  "guide": "Hướng dẫn",
+  "quickGuide": "Hướng dẫn nhanh",
+  "openFullGuide": "Xem hướng dẫn đầy đủ",
+  "closeGuide": "Đóng",
 } as const;
 
 export type MessageKey = keyof typeof messages;

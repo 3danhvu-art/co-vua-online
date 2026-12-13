@@ -9,6 +9,7 @@ import type { MessageKey } from '../i18n/messages/vi';
 import { outcomeFor } from '../ui/board-fx';
 import { useSkin } from '../ui/SkinProvider';
 import { WeirdTable } from '../ui/weird-play';
+import { QuickHelpButton } from '../guide/QuickHelpModal';
 import {
   ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
@@ -141,7 +142,10 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
   if (choosingDeck) {
     return (
       <div className="wc wcw wcw-setup">
-        <h2 className="wcw-title">{t('weirdBot.title')}</h2>
+        <div className="wcw-hero-bar">
+          <h2 className="wcw-title">{t('weirdBot.title')}</h2>
+          <QuickHelpButton initialTab="cards" />
+        </div>
         <DeckEditor deck={deck} onChange={setDeck} onDone={() => onStart(level, color, loadout, deck, seed)} doneLabel={t('weirdBot.start')} />
         <DeckList deck={botDeckOf(seed)} />
       </div>
@@ -149,7 +153,10 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
   }
   return (
     <div className="wc wcw wcw-setup">
-      <h2 className="wcw-title">{t('weirdBot.title')}</h2>
+      <div className="wcw-hero-bar">
+        <h2 className="wcw-title">{t('weirdBot.title')}</h2>
+        <QuickHelpButton initialTab="ability" />
+      </div>
       <Choice
         label={t('weirdBot.level')}
         options={BOT_LEVELS.map((value) => ({ value, text: t(LEVEL_NAME[value]) }))}

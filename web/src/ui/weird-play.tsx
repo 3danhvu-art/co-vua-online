@@ -4,6 +4,7 @@
  */
 import { type ReactNode, useId, useState, useRef, useEffect } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
+import { QuickHelpButton } from '../guide/QuickHelpModal';
 import { Icon, Panel } from './components';
 import { ABILITY, type AbilityCode, AbilityBadges, type BadgeState, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode, SIDE_NAME, type Side } from './game-data';
 import { type LogEntry, LogPanel, PiecePanel, type PieceInfo } from './match';
@@ -314,6 +315,7 @@ export function WeirdTable({
           <span className="wcw-banner-mark" aria-hidden>{over ? '★' : check ? '!' : '▶'}</span>
           <span role="status" aria-live="polite">{status}</span>
           <span className="wcw-banner-n">{t('move')} {moveNumber}</span>
+          <QuickHelpButton initialTab="ability" compact className="wcw-help-btn" />
         </div>
         {board}
       </div>

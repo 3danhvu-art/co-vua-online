@@ -775,4 +775,8 @@ export default {
   "deck.opponent": "Opponent's deck",
   "deck.next": "Next: choose a deck",
   "handOff.ready": "I am {0}, ready",
+  "guide": "指南",
+  "quickGuide": "快速指南",
+  "openFullGuide": "查看完整指南",
+  "closeGuide": "關閉",
 } satisfies Messages;
