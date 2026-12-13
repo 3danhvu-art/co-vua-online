@@ -38,7 +38,7 @@ export function WalletProvider({ client, userId, children }: { client: SupabaseC
   useEffect(() => {
     if (!client || !userId) return;
     let current = true;
-    void loadShop(client, userId).then(({ equipped }) => current && setSkin(equipped), () => {});
+    void loadShop(client, userId).then(({ equipped }) => current && setSkin(equipped, true), () => {});
     return () => void (current = false);
   }, [client, userId, setSkin]);
 

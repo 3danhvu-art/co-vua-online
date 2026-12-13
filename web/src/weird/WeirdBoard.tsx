@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
   ABILITY_KINDS, type AbilityCode, type CardInput, type Color, type GhostInput, ghostMoves, inFogZone, type MoveInput, type MoveKind, type Promotion,
-  REINFORCE_WAIT, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdTargets, weirdView,
+  REINFORCE_WAIT, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
+import { playSfx } from '../audio/soundManager';
 import type { MessageKey } from '../i18n/messages/vi';
 import PromotionPicker from '../game/PromotionPicker';
 import PixelBoard, { type Effect, type MoveFx } from '../ui/board';
@@ -187,6 +188,8 @@ export default function WeirdBoard({
     if (ghostTurn) return fakes.filter((m) => m.from === square).map((m) => ({ to: m.to, ability: false }));
     return weirdTargets(state, square);
   };
+  const status = weirdStatus(state);
+  const mated = status.over && status.reason === 'checkmate' ? state.turn : null;
   const view = weirdBoardView(
     shown.board,
     (i): readonly AbilityCode[] => {
@@ -205,6 +208,10 @@ export default function WeirdBoard({
       return states;
     },
   );
+  const zombiePawns = new Set<string>();
+  state.board.forEach((piece, index) => {
+    if (piece?.type === 'z' || (piece?.type === 'p' && /^[e-h][1-8]$/.test(piece.id))) zombiePawns.add(squareName(index));
+  });
 
   /**
    * Chọn kiểu nước: chuột trái lấy nước thường (nếu ô chỉ đến được nhờ ability thì lấy ability),
@@ -247,10 +254,15 @@ export default function WeirdBoard({
       if (cardSquares.includes(square)) onCardPick?.(square, cardMode.card === 'reinforce' ? reinforce ?? undefined : undefined);
       return;
     }
-    if (selected && targets(selected).some((target) => target.to === square)) attempt(selected, square, undefined, undefined, alt);
-    else if (square === selected) setSelected(null);
+    const reachable = selected ? targets(selected) : [];
+    if (selected && reachable.some((target) => target.to === square)) {
+      attempt(selected, square, undefined, undefined, alt);
+      return;
+    }
     // Any piece can be selected to inspect it; only the side to move gets targets. Lượt Ma: chọn được cả bóng giả.
-    else setSelected(view.pieces[square] || fakes.some((m) => m.from === square) ? square : null);
+    const pickable = !!view.pieces[square] || fakes.some((m) => m.from === square);
+    if (reachable.length > 0 && !pickable) playSfx('illegal');
+    setSelected(square !== selected && pickable ? square : null);
   }
 
   const reach = selected ? targets(selected) : [];
@@ -272,6 +284,7 @@ export default function WeirdBoard({
         fog={reveal ? {} : fogOf(state, own)}
         ghosts={reveal ? {} : ghostsOf(state, own)}
         pieceSrc={pieceSrc}
+        zombiePawns={zombiePawns}
         orientation={side}
         selected={selected}
         targets={[
@@ -287,6 +300,7 @@ export default function WeirdBoard({
         fx={fx}
         result={result}
         resultSide={resultSide}
+        mated={mated}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
         onAltSquare={(sq) => onSquare(sq, true)}

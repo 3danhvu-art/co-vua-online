@@ -1,0 +1,17 @@
+{
+  "id": "pet-board",
+  "rarity": "common",
+  "baseTheme": "light",
+  "pieces": true,
+  "tiles": true,
+  "board": {
+    "--sq-light": "#efd8a5",
+    "--sq-dark": "#83aa96",
+    "--sq-sel": "#e7b16f",
+    "--last-light": "#ffed9f",
+    "--last-dark": "#c3cb7d",
+    "--board-frame": "url('/art/skins/pet-board/frame.png')"
+  },
+  "fx": ["move"],
+  "preview": "preview.png"
+}

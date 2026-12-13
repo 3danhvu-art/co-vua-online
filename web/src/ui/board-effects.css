@@ -1,5 +1,5 @@
 
-.wcc-board-motion { position: relative; }
+.wcc-board-motion { position: relative; background: var(--board-img, none) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .wcc-board-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
 .wcc-board-arrows g { transition: opacity 140ms ease; }
 :root[data-motion='reduce'] .wcc-board-arrows g { transition: none; }
@@ -86,4 +86,101 @@
 :root[data-motion='reduce'] .wc-fx:is([data-fx='idle'], [data-fx='ambient']) { display: none; }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wc-fx:is([data-fx='idle'], [data-fx='ambient']) { display: none; }
+}
+
+/* ---------- Skin VFX: sakura-blossom (rare: move, capture). Sprites in /art/skins/sakura-blossom/fx/ ----------
+   Each strip is 40x40 frames at 8 fps (slowed from 12 on 2026-12-12 so the effect reads) plus one blank frame at the end, so the last position shown is empty.
+   The layer is invisible during the 180 ms slide, then steps through the frames; the hook is removed at 1.2 s. */
+.wc-fx[data-skin='sakura-blossom']:is([data-fx='move'], [data-fx='capture']) {
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+.wc-fx[data-skin='sakura-blossom'][data-fx='move'] {
+  z-index: 3; /* over the piece: under it the petals were almost fully hidden on the pixel board */
+  background-image: url('/art/skins/sakura-blossom/fx/move.png');
+  background-size: 700% 100%;
+  animation: wc-fx-sakura-strip 750ms steps(7, jump-none) 180ms forwards;
+}
+.wc-fx[data-skin='sakura-blossom'][data-fx='capture'] {
+  z-index: 5; /* over the piece */
+  background-image: url('/art/skins/sakura-blossom/fx/capture.png');
+  background-size: 900% 100%;
+  animation: wc-fx-sakura-strip 1000ms steps(9, jump-none) 180ms forwards;
+}
+@keyframes wc-fx-sakura-strip {
+  from { opacity: 1; background-position: 0 0; }
+  to { opacity: 1; background-position: 100% 0; }
+}
+/* Reduced motion or move effects off: no skin one-shot (the default juice decides for itself). */
+:root[data-move-effects='off'] .wc-fx[data-skin='sakura-blossom'],
+:root[data-motion='reduce'] .wc-fx[data-skin='sakura-blossom'] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='sakura-blossom'] { display: none; }
+}
+
+/* ---------- Skin VFX: royal-crimson (move, capture by piece). Sprites in /art/skins/royal-crimson/fx/ ----------
+   The capture strip follows the piece now on the square (the capturer), read from its image with :has().
+   Pawns get a plain carpet on move; the others a royal seal. Strips end on a blank frame. */
+.wc-fx[data-skin='royal-crimson'][data-fx='move'], .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { opacity: 0; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.wc-fx[data-skin='royal-crimson'][data-fx='move'] { z-index: 3; background-image: url('/art/skins/royal-crimson/fx/move.png'); background-size: 700% 100%; animation: wc-fx-strip 750ms steps(7, jump-none) 180ms forwards; }
+:has(img[src$='/wp.png'], img[src$='/bp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='move'] { background-image: url('/art/skins/royal-crimson/fx/move-pawn.png'); }
+.wc-fx[data-skin='royal-crimson'][data-fx='capture'] { z-index: 5; background-image: url('/art/skins/royal-crimson/fx/capture-royal.png'); background-size: 900% 100%; animation: wc-fx-strip 1000ms steps(9, jump-none) 180ms forwards; }
+:has(img[src$='/wp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-pawn-w.png'); }
+:has(img[src$='/bp.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-pawn-b.png'); }
+:has(img[src$='/wr.png'], img[src$='/br.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-rook.png'); }
+:has(img[src$='/wb.png'], img[src$='/bb.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-bishop.png'); }
+:has(img[src$='/wn.png'], img[src$='/bn.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='capture'] { background-image: url('/art/skins/royal-crimson/fx/capture-knight.png'); }
+@keyframes wc-fx-strip {
+  from { opacity: 1; background-position: 0 0; }
+  to { opacity: 1; background-position: 100% 0; }
+}
+:root[data-move-effects='off'] .wc-fx[data-skin='royal-crimson']:is([data-fx='move'], [data-fx='capture']),
+:root[data-motion='reduce'] .wc-fx[data-skin='royal-crimson']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='royal-crimson']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+}
+
+/* royal-crimson idle: a glint walks each piece's outline (king: gems and a circling mote); none for pawns.
+   8 frames at 6 fps; squares start at different frames so the board does not pulse in sync. */
+.wc-fx[data-skin='royal-crimson'][data-fx='idle'] { z-index: 2; background-repeat: no-repeat; background-size: 800% 100%; image-rendering: pixelated; animation: wc-fx-loop8 1333ms steps(8) infinite; }
+:has(img[src$='/wr.png'], img[src$='/br.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-r.png'); }
+:has(img[src$='/wn.png'], img[src$='/bn.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-n.png'); }
+:has(img[src$='/wb.png'], img[src$='/bb.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-b.png'); }
+:has(img[src$='/wq.png'], img[src$='/bq.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-q.png'); }
+:has(img[src$='/wk.png'], img[src$='/bk.png']) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { background-image: url('/art/skins/royal-crimson/fx/idle-k.png'); }
+:nth-child(5n + 1) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: 0ms; }
+:nth-child(5n + 2) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: -333ms; }
+:nth-child(5n + 3) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: -667ms; }
+:nth-child(5n + 4) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: -1000ms; }
+:nth-child(5n + 5) > .wc-fx[data-skin='royal-crimson'][data-fx='idle'] { animation-delay: -500ms; }
+@keyframes wc-fx-loop8 { from { background-position: 0 0; } to { background-position: 114.2857% 0; } }
+
+/* royal-crimson promote, mate and game result: strips ending on a blank frame. mate waits for the board's mate hook. */
+.wc-fx[data-skin='royal-crimson'][data-fx='promote'], .wc-fx[data-skin='royal-crimson'][data-fx='mate'], .wc-fx[data-skin='royal-crimson'][data-fx='result-win'], .wc-fx[data-skin='royal-crimson'][data-fx='result-lose'], .wc-fx[data-skin='royal-crimson'][data-fx='result-draw'] { opacity: 0; z-index: 5; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.wc-fx[data-skin='royal-crimson'][data-fx='promote'] { background-image: url('/art/skins/royal-crimson/fx/promote.png'); background-size: 1300% 100%; animation: wc-fx-strip 1000ms steps(13, jump-none) 180ms forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='mate'] { background-image: url('/art/skins/royal-crimson/fx/mate.png'); background-size: 1300% 100%; animation: wc-fx-strip 1000ms steps(13, jump-none) 180ms forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='result-win'] { background-image: url('/art/skins/royal-crimson/fx/result-win.png'); background-size: 2500% 100%; animation: wc-fx-strip 2000ms steps(25, jump-none) forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='result-lose'] { background-image: url('/art/skins/royal-crimson/fx/result-lose.png'); background-size: 2500% 100%; animation: wc-fx-strip 2000ms steps(25, jump-none) forwards; }
+.wc-fx[data-skin='royal-crimson'][data-fx='result-draw'] { background-image: url('/art/skins/royal-crimson/fx/result-draw.png'); background-size: 2500% 100%; animation: wc-fx-strip 2000ms steps(25, jump-none) forwards; }
+:root[data-move-effects='off'] .wc-fx[data-skin='royal-crimson']:is([data-fx='promote'], [data-fx='mate'], [data-fx^='result-']),
+:root[data-motion='reduce'] .wc-fx[data-skin='royal-crimson']:is([data-fx='promote'], [data-fx='mate'], [data-fx^='result-']) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='royal-crimson']:is([data-fx='promote'], [data-fx='mate'], [data-fx^='result-']) { display: none; }
+}
+
+/* ---------- Skin VFX: pet-board (common starter skin, move only by request). Sprites in /art/skins/pet-board/fx/ ----------
+   Paw prints stamp into the square's four corners round the head-shaped piece, then wear away. 6 frames + 1 blank. */
+.wc-fx[data-skin='pet-board'][data-fx='move'] {
+  opacity: 0;
+  z-index: 0; /* under the piece */
+  background: url('/art/skins/pet-board/fx/move.png') 0 0 / 700% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: wc-fx-sakura-strip 500ms steps(7, jump-none) 180ms forwards;
+}
+:root[data-move-effects='off'] .wc-fx[data-skin='pet-board'],
+:root[data-motion='reduce'] .wc-fx[data-skin='pet-board'] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='pet-board'] { display: none; }
 }

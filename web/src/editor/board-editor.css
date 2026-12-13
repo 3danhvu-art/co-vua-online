@@ -1,7 +1,7 @@
 .wce-heading { display: grid; justify-content: start; gap: 10px; margin-bottom: 22px; }
 .wce-layout {
   display: grid;
-  grid-template-columns: minmax(0, 520px) minmax(0, 520px);
+  grid-template-columns: minmax(0, 630px) minmax(0, 580px);
   gap: clamp(20px, 3vw, 36px);
   align-items: start;
   justify-content: center;
@@ -13,7 +13,7 @@
   }
 }
 
-.wce-board { width: 100%; max-width: 560px; justify-self: center; }
+.wce-board { width: 100%; max-width: 630px; justify-self: center; }
 .wce-panel { display: grid; gap: 16px; min-width: 0; }
 .wce-active-tool { color: var(--text-2); }
 .wce-active-tool strong { color: var(--accent-text); }

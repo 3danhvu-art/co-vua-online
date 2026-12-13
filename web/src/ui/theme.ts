@@ -15,9 +15,15 @@ export function loadThemeChoice(storage: Storage = localStorage): ThemeChoice {
   return saved === 'dark' || saved === 'light' ? saved : 'system';
 }
 
+/** Ngày/Đêm người chơi chọn cho skin mặc định (không tính skin đang mặc). */
+export function chosenTheme(storage: Storage = localStorage): Theme {
+  const choice = loadThemeChoice(storage);
+  return choice === 'system' ? systemTheme() : choice;
+}
+
 let swapTimer: number | undefined;
 
-function reducedMotion(root: HTMLElement): boolean {
+export function reducedMotion(root: HTMLElement = document.documentElement): boolean {
   if (root.dataset.motion === 'reduce') return true;
   if (root.dataset.motion === 'full') return false;
   return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);

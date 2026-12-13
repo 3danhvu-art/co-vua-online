@@ -11,21 +11,27 @@ import PromotionPicker from './PromotionPicker';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type Outcome, type SideSkins, useOneShot } from '../ui/board-fx';
 import { coloredPiece, type PieceCode } from '../ui/game-data';
 import { useSkin } from '../ui/SkinProvider';
+import { HORRORFIC } from '../ui/skin';
+import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficPawnFaces, horrorficWinner } from '../ui/HorrorficArt';
 import { playSfx } from '../audio/soundManager';
 import '../ui/board-effects.css';
 
 const SELECTED: CSSProperties = { backgroundColor: 'var(--sq-sel)' };
-const LIGHT_SQUARE: CSSProperties = { backgroundColor: 'var(--sq-light)' };
-const DARK_SQUARE: CSSProperties = { backgroundColor: 'var(--sq-dark)' };
+// Ô lát hình của skin (nếu có) phủ lên màu ô; skin vẽ cả bàn thì ô trong suốt (--board-light) để lộ ảnh bàn.
+const SQUARE_ART: CSSProperties = { backgroundSize: '100% 100%', imageRendering: 'pixelated' };
+const LIGHT_SQUARE: CSSProperties = { ...SQUARE_ART, backgroundColor: 'var(--board-light, var(--sq-light))', backgroundImage: 'var(--sq-light-img, none)' };
+const DARK_SQUARE: CSSProperties = { ...SQUARE_ART, backgroundColor: 'var(--board-dark, var(--sq-dark))', backgroundImage: 'var(--sq-dark-img, none)' };
 const TARGET: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, var(--target-dot) 22%, transparent 24%)',
 };
 
-const boardPieces = (pieceSrc: (code: PieceCode) => string): ChessboardOptions['pieces'] => Object.fromEntries(
-  ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => [
-    side + type.toUpperCase(),
-    () => <img className="wcc-piece" src={pieceSrc(`${side}${type}` as PieceCode)} alt="" draggable={false} />,
-  ])),
+const boardPieces = (pieceSrc: (code: PieceCode) => string, zombiePawns?: Set<string>): ChessboardOptions['pieces'] => Object.fromEntries(
+  ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => {
+    const code = `${side}${type}` as PieceCode;
+    return [side + type.toUpperCase(), ({ square }: { square?: string } = {}) => zombiePawns
+      ? <HorrorficPiece code={code} zombie={!!square && zombiePawns.has(square)} className="wcc-piece" />
+      : <img className="wcc-piece" src={pieceSrc(code)} alt="" draggable={false} />];
+  })),
 );
 
 type Props = {
@@ -65,7 +71,7 @@ export default function GameBoard({
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc, skin } = useSkin();
-  const pieces = useMemo(() => boardPieces(pieceSrc), [pieceSrc]);
+  const horrorfic = skin.id === HORRORFIC;
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [visibleSide, setVisibleSide] = useState(orientation);
@@ -111,24 +117,34 @@ export default function GameBoard({
       chess = replay([]);
     }
   }
+  const pieces = useMemo(() => {
+    if (!horrorfic) return boardPieces(pieceSrc);
+    const history = chess.history({ verbose: true });
+    return boardPieces(pieceSrc, horrorficPawnFaces(history[0]?.before ?? chess.fen(), history));
+  }, [pieceSrc, horrorfic, fen, safeMoves]);
 
   const targets = (square: string) => (enabled ? targetsFrom(safeMoves, square, fen) : []);
 
   /** Thử đi một nước; trả về true nếu nước đi được chấp nhận. */
   function attempt(from: string, to: string, promotion?: Promotion): boolean {
     setSelected(null);
-    if (!enabled || turning) return false;
+    if (!enabled || turning || from === to) return false;
     if (!promotion && needsPromotion(safeMoves, from, to, fen)) {
       setPending({ from, to });
       return false;
     }
     const next = playMove(safeMoves, from, to, promotion, fen);
-    if (next) onMove(next, from, to, promotion);
-    return next !== null;
+    if (!next) {
+      playSfx('illegal');
+      return false;
+    }
+    onMove(next, from, to, promotion);
+    return true;
   }
 
   function onSquareClick({ square }: { square: string }) {
-    if (selected && targets(selected).includes(square)) attempt(selected, square);
+    const ownPiece = chess.get(square as Parameters<typeof chess.get>[0])?.color === chess.turn();
+    if (selected && !ownPiece) attempt(selected, square);
     else setSelected(square !== selected && targets(square).length ? square : null);
   }
 
@@ -146,6 +162,7 @@ export default function GameBoard({
   const outcome = result ?? (chess.isCheckmate() ? (chess.turn() === you ? 'lose' : 'win') : chess.isGameOver() ? 'draw' : undefined);
   const resultSquare = outcome ? kingOf(you) : undefined;
   const checkedKing = chess.inCheck() ? kingOf(chess.turn()) : undefined;
+  const matedKing = chess.isCheckmate() ? checkedKing : undefined;
   const fxBySquare = boardFx({
     own: skin.id,
     sideSkins,
@@ -153,6 +170,7 @@ export default function GameBoard({
       ? { to: lastMove.to, side: lastMove.color, capture: !!lastMove.captured, promote: !!lastMove.promotion }
       : null,
     check: checkedKing ? { square: checkedKing, by: chess.turn() === 'w' ? 'b' : 'w' } : null,
+    mate: matedKing ? { square: matedKing, side: chess.turn() } : null,
     judgement: lastMove && lastMoveKind && !markMate ? { square: lastMove.to, kind: lastMoveKind } : null,
     result: outcome && resultSquare ? { square: resultSquare, outcome } : null,
   });
@@ -164,10 +182,10 @@ export default function GameBoard({
     }
   }
 
-  return (
-    <div className="board" role="group" aria-label={t('chessboard')}>
+  const board = (
       <div
         className="wcc-board-motion"
+        data-horrorfic={horrorfic || undefined}
         data-turning={turning || undefined}
         data-orientation={side}
         inert={turning || undefined}
@@ -175,11 +193,13 @@ export default function GameBoard({
           if (event.target === event.currentTarget && event.animationName === 'wcc-board-rotate') setVisibleSide(orientation);
         }}
       >
+        {horrorfic && <HorrorficBoardArt side={you} winner={horrorficWinner(outcome, you)} />}
         <Chessboard
           options={{
             position: chess.fen(),
             pieces,
             boardOrientation: side,
+            ...(horrorfic ? { animationDurationInMs: 180 } : {}),
             squareStyles,
             lightSquareStyle: LIGHT_SQUARE,
             darkSquareStyle: DARK_SQUARE,
@@ -196,7 +216,7 @@ export default function GameBoard({
                   data-fx={fxAttr(fxBySquare[square])}
                   style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}
                 >
-                  <FxLayers effects={fxBySquare[square]} />
+                  <FxLayers effects={fxBySquare[square]} moveToken={moveToken} slide={lastMove?.promotion && square === lastMove.to ? { ...lastMove, facing: you } : undefined} />
                   {piece && <IdleLayer skin={sideSkins?.[piece.color] ?? skin.id} />}
                   {children}
                   {square === lastMove?.to && (markMate ? (
@@ -216,19 +236,8 @@ export default function GameBoard({
                 </div>
               );
             },
-            onPieceDrop: ({ sourceSquare, targetSquare }) => {
-              if (targetSquare === null) return false;
-              const moved = attempt(sourceSquare, targetSquare);
-              if (
-                !moved &&
-                enabled &&
-                sourceSquare !== targetSquare &&
-                !needsPromotion(safeMoves, sourceSquare, targetSquare, fen)
-              ) {
-                playSfx('illegal');
-              }
-              return moved;
-            },
+            onPieceDrop: ({ sourceSquare, targetSquare }) =>
+              targetSquare !== null && attempt(sourceSquare, targetSquare),
           }}
         />
         {arrows && <BoardArrows arrows={arrows} orientation={side} activeArrow={activeArrow} />}
@@ -244,6 +253,11 @@ export default function GameBoard({
         ))}
         <AmbientLayer skin={skin.id} />
       </div>
+  );
+
+  return (
+    <div className="board" role="group" aria-label={t('chessboard')}>
+      {horrorfic ? <div className="wc-horror-classic-frame">{board}<HorrorficFrame /></div> : board}
       <PromotionPicker
         side={chess.turn()}
         to={pending?.to}

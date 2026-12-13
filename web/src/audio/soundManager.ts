@@ -437,7 +437,7 @@ export function playSfx(name: SfxName, packOverride?: SoundPackId): boolean {
   return soundManager.playSfx(name, packOverride);
 }
 
-/** Gắn âm thanh click toàn cục cho nút UI (bỏ qua ô bàn cờ và nút có data-sfx) và mở khóa AudioContext sớm. */
+/** Phát âm thanh điều khiển UI toàn cục và mở khóa AudioContext sớm. */
 export function installUiClickSfx(
   doc: Document | null = typeof document !== 'undefined' ? document : null,
   manager: Pick<SoundManager, 'playSfx'> & Partial<Pick<SoundManager, 'unlock' | 'preloadPack'>> = soundManager,
@@ -451,23 +451,33 @@ export function installUiClickSfx(
     manager.unlock?.();
   };
 
-  const onClick = (event: Event) => {
-    manager.unlock?.();
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-    if (target.closest('[data-sfx], [data-square], [data-sq], .board, .wcb, .wcb-frame')) return;
-    const control = target.closest('button, [role="button"], [role="tab"], [role="switch"], a.wc-btn');
+  function playControl(target: EventTarget | null, selector: string): void {
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-sfx], [data-square], [data-sq]')) return;
+    if (target.closest('.board, .wcb, .wcb-frame') && !target.closest('dialog')) return;
+    const control = target.closest(selector);
     if (!control) return;
     if (control.matches(':disabled') || control.getAttribute('aria-disabled') === 'true') return;
     manager.playSfx('ui-click');
+  }
+
+  const onClick = (event: Event) => {
+    manager.unlock?.();
+    playControl(event.target, 'button, [role="button"], [role="tab"], [role="switch"]:not(input), a[href], summary');
+  };
+
+  const onChange = (event: Event) => {
+    playControl(event.target, 'select, input[type="radio"], input[type="checkbox"]');
   };
 
   doc.addEventListener('pointerdown', onUnlock, { capture: true, passive: true });
   doc.addEventListener('keydown', onUnlock, { capture: true, passive: true });
   doc.addEventListener('click', onClick, { capture: true });
+  doc.addEventListener('change', onChange, { capture: true });
   return () => {
     doc.removeEventListener('pointerdown', onUnlock, { capture: true });
     doc.removeEventListener('keydown', onUnlock, { capture: true });
     doc.removeEventListener('click', onClick, { capture: true });
+    doc.removeEventListener('change', onChange, { capture: true });
   };
 }

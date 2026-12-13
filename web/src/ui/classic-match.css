@@ -1,7 +1,7 @@
 .wcc-match {
-  --wcc-board-width: 680px;
+  --wcc-board-width: clamp(320px, 100svh - 164px, 750px);
   display: grid;
-  grid-template-columns: minmax(0, var(--wcc-board-width)) minmax(260px, 400px);
+  grid-template-columns: minmax(0, var(--wcc-board-width)) minmax(260px, 450px);
   align-items: start;
   justify-content: center;
   grid-template-areas: 'heading heading' 'opponent .' 'board side' 'player .';
@@ -128,7 +128,7 @@
 
 @media (min-width: 821px) {
   /* Leave room for both players and a turn header that may wrap. */
-  .wcc-match:has(.wcc-opponent-slot) { --wcc-board-width: clamp(320px, calc(100svh - 355px), 680px); }
+  .wcc-match:has(.wcc-opponent-slot) { --wcc-board-width: clamp(320px, calc(100svh - 315px), 750px); }
 }
 @media (max-width: 820px) {
   .wcc-match { grid-template-columns: minmax(0, 620px); }
@@ -162,7 +162,6 @@
     margin-inline: -5px;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scrollbar-color: var(--edge) var(--panel);
   }
   .wcc-setup form, .wcc-setup-fields { gap: 10px; }
   .wcc-elo-groups { gap: 8px; }

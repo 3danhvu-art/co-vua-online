@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PixelBoard, { type MoveFx } from './board';
 import { outcomeFor } from './board-fx';
 import type { PieceCode } from './game-data';
+import { HORRORFIC } from './skin';
 
 afterEach(cleanup);
 beforeEach(() => vi.useFakeTimers());
@@ -29,6 +30,38 @@ it('ăn quân và phong cấp dùng capture và promote thay cho move', () => {
   const fx: MoveFx = { id: 2, from: 'e4', to: 'd5', capture: true, check: null, promote: true };
   render(<PixelBoard pieces={{ ...pieces, d5: 'wq' }} pieceSrc={src} fx={fx} />);
   expect(square('d5').dataset.fx).toBe('capture promote');
+});
+
+it('uses both Horrorfic layers on promotion and the winning side on the ground', () => {
+  const fx: MoveFx = { id: 2, from: 'f2', to: 'e1', capture: true, check: null, promote: true };
+  const view = render(
+    <PixelBoard pieces={{ ...pieces, e1: 'bn' }} pieceSrc={src} fx={fx} showcaseSkin={HORRORFIC} result="lose" orientation="w" />,
+  );
+  const vfx = Array.from(square('e1').querySelectorAll<HTMLElement>("[data-fx='promote']"));
+  expect(vfx.map((effect) => [effect.dataset.layer, effect.dataset.side])).toEqual([['under', 'b'], ['over', 'b']]);
+  expect(square('e1').dataset.fx).toBe('promote');
+  expect(view.container.querySelector('.wc-horror-engraving')?.getAttribute('data-winner')).toBe('b');
+  expect(square('e4').querySelector('img')?.getAttribute('src')).toContain('/pieces/wz.png');
+  act(() => void vi.advanceTimersByTime(1300));
+  expect(layer('e1', 'promote')).toBeNull();
+  expect(view.container.querySelector('.wc-horror-engraving')?.getAttribute('data-winner')).toBe('b');
+});
+
+it('keeps the same Horrorfic capture effect for a rerender and restarts it for a new move on the same square', () => {
+  const fx: MoveFx = { id: 1, from: 'f3', to: 'd4', capture: true, check: null };
+  const board = (id: number, piece: PieceCode) => (
+    <PixelBoard pieces={{ ...pieces, d4: piece }} pieceSrc={src} fx={{ ...fx, id }} showcaseSkin={HORRORFIC} />
+  );
+  const view = render(board(1, 'wn'));
+  const first = layer('d4', 'capture');
+  expect(first?.dataset.side).toBe('w');
+  expect(square('d4').querySelector('.wc-horror-idle-effect')?.getAttribute('data-sprite')).toBe('wn');
+  view.rerender(board(1, 'wn'));
+  expect(layer('d4', 'capture')).toBe(first);
+  view.rerender(board(2, 'bb'));
+  expect(layer('d4', 'capture')).not.toBe(first);
+  expect(layer('d4', 'capture')?.dataset.side).toBe('b');
+  expect(square('d4').querySelector('.wc-horror-idle-effect')?.getAttribute('data-sprite')).toBe('bb');
 });
 
 it('đánh dấu ô vua bị chiếu chừng nào nước đó còn hiện', () => {
@@ -67,4 +100,14 @@ it('đổi kết quả ván thành thắng, thua hoặc hòa theo phía của ng
   expect(outcomeFor({ winner: 'w' }, 'b')).toBe('lose');
   expect(outcomeFor({ winner: null }, 'b')).toBe('draw');
   expect(outcomeFor(null, 'w')).toBeUndefined();
+});
+
+it('gắn mate lên ô vua bị chiếu hết theo skin của bên bị chiếu hết, cả hai phía', () => {
+  render(<PixelBoard pieces={pieces} pieceSrc={src} sideSkins={{ b: 'royal-crimson' }} mated="b" />);
+  expect(square('e8').dataset.fx).toBe('mate');
+  expect(layer('e8', 'mate')?.dataset.skin).toBe('royal-crimson');
+  cleanup();
+  render(<PixelBoard pieces={pieces} pieceSrc={src} sideSkins={{ b: 'royal-crimson' }} mated="w" result="lose" orientation="w" />);
+  expect(square('e1').dataset.fx).toBe('mate result-lose');
+  expect(layer('e1', 'mate')?.dataset.skin).toBe('default');
 });

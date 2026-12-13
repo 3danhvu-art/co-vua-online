@@ -24,10 +24,7 @@ export function classifyChessMoveSfx(
 
     if (!options.pieceOnly && !options.skipOutcome && status.over) {
       if (status.reason === 'checkmate') {
-        if (options.perspectiveColor) {
-          return status.winner === options.perspectiveColor ? 'game-win' : 'game-lose';
-        }
-        return 'game-win';
+        return outcomeSfx(status.winner, options.perspectiveColor);
       }
       return 'game-draw';
     }
@@ -69,6 +66,11 @@ export type GameEndLike = {
   winner: Color | null;
 };
 
+export function outcomeSfx(winner: Color | null, perspectiveColor?: Color): SfxName {
+  if (winner === null) return 'game-draw';
+  return perspectiveColor && winner !== perspectiveColor ? 'game-lose' : 'game-win';
+}
+
 /** Phát SFX thắng/hoà/thua một lần khi kết quả ván cờ chuyển từ chưa kết thúc -> đã kết thúc. */
 export function useOutcomeSfx(
   outcome: GameEndLike | null | undefined,
@@ -87,13 +89,7 @@ export function useOutcomeSfx(
       return;
     }
 
-    if (outcome.winner === null) {
-      playSfx('game-draw');
-    } else if (perspectiveColor) {
-      playSfx(outcome.winner === perspectiveColor ? 'game-win' : 'game-lose');
-    } else {
-      playSfx('game-win');
-    }
+    playSfx(outcomeSfx(outcome.winner, perspectiveColor));
   }, [outcome, perspectiveColor, overrideSfx]);
 }
 

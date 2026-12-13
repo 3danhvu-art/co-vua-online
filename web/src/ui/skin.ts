@@ -1,19 +1,28 @@
 /**
  * Skin bàn cờ: đổi bàn, bộ quân và màu giao diện. Mỗi skin ghi đè token của theme.css
- * trong khối [data-skin='<id>']. Skin default theo Ngày/Đêm; skin khác có giao diện cố định.
+ * trong khối [data-skin='<id>']. Skin default và skin huyền thoại theo nút Ngày/Đêm; skin khác có giao diện cố định.
+ * Skin huyền thoại có hai bộ giao diện: Ngày theo màu phe trắng, Đêm theo màu phe đen ([data-theme='light'|'dark'] trong ui/skins/<id>.css).
  */
 export type SkinDef = {
   id: string;
-  /** Giao diện cố định của skin; null = theo nút Ngày/Đêm (chỉ skin default). */
+  /** Giao diện cố định của skin; null = theo nút Ngày/Đêm (skin default và skin huyền thoại). */
   baseTheme: 'dark' | 'light' | null;
   /** Có bộ quân riêng ở /art/skins/<id>/pieces/ không. */
   pieces: boolean;
+  /** Có ảnh shop /art/skins/<id>/preview.png (180x180, AI 3 vẽ từ chính bộ hình của skin) không. */
+  preview?: boolean;
 };
+
+export const HORRORFIC = 'horrorfic-chess';
 
 export const SKINS: Record<string, SkinDef> = {
   default: { id: 'default', baseTheme: null, pieces: false },
-  // AI 3: web/public/art/skins/sakura-blossom/ (bộ quân riêng, ô lát hình, khung); màu ở ui/skins/sakura-blossom.css.
-  'sakura-blossom': { id: 'sakura-blossom', baseTheme: 'light', pieces: true },
+  // AI 3: web/public/art/skins/<id>/ (bộ quân, khung, ô lát hoặc ảnh cả bàn, ảnh shop); màu ở ui/skins/<id>.css.
+  'sakura-blossom': { id: 'sakura-blossom', baseTheme: 'light', pieces: true, preview: true },
+  'royal-crimson': { id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true },
+  'pet-board': { id: 'pet-board', baseTheme: 'light', pieces: true, preview: true },
+  // Huyền thoại: theo Ngày/Đêm (Ngày phe trắng, Đêm phe đen).
+  [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true },
 };
 
 const KEY = 'wc-skin';

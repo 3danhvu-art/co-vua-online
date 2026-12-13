@@ -4,11 +4,13 @@ import { useLocale } from '../i18n/LocaleProvider';
  * Pixel board view: top-down 8x8, whole-number sprite scale, click-click and drag-drop.
  * Presentational: the parent owns the rules and passes pieces, targets and the last move.
  */
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react';
 import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
 import { useSkin } from './SkinProvider';
+import { HORRORFIC } from './skin';
+import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficWinner } from './HorrorficArt';
 import './board.css';
 import './board-effects.css';
 
@@ -45,12 +47,17 @@ type Props = {
   label?: string;
   /** Skin per side when the opponent's skin is shown; a missing side uses your own skin. */
   sideSkins?: SideSkins;
+  /** Board skin when the shop showcases a skin without equipping it. */
+  showcaseSkin?: string;
+  zombiePawns?: ReadonlySet<string>;
   /** Move judgement on the board, only while it is shown to the player. */
   judgement?: { square: string; kind: MoveKind } | null;
   /** Game result for `resultSide`, drawn on that side's King. */
   result?: Outcome | null;
   /** Side the result belongs to; defaults to the side at the bottom of the board. */
   resultSide?: Side;
+  /** Side that is checkmated; its King gets the `mate` effect in that side's skin. */
+  mated?: Side | null;
   /** Lớp vẽ thêm trong khung bàn, sau lưới ô (VFX của Weird). */
   overlay?: ReactNode;
   /** Ô phủ sương (Sương Mù của Weird): thin = sương của mình (vẫn thấy quân), thick = sương của đối thủ. */
@@ -76,20 +83,24 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, sideSkins, judgement = null, result = null, resultSide = orientation, overlay, fog = {}, ghosts = {},
+  label, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {},
 }: Props) {
   const { t } = useLocale();
-  const own = useSkin().skin.id;
+  const equippedSkin = useSkin().skin.id;
+  const own = showcaseSkin ?? equippedSkin;
+  const horrorfic = own === HORRORFIC;
   const landing = useOneShot(fx?.id);
   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
   const resultSquare = result ? kingOf(resultSide) : undefined;
+  const matedSquare = mated ? kingOf(mated) : undefined;
   const fxBySquare = boardFx({
     own,
     sideSkins,
     landed: landing && fx && mover ? { to: fx.to, side: mover, capture: fx.capture, promote: !!fx.promote } : null,
     check: fx?.check && checkedKing ? { square: fx.check, by: checkedKing[0] === 'w' ? 'b' : 'w' } : null,
+    mate: mated && matedSquare ? { square: matedSquare, side: mated } : null,
     judgement,
     result: result && resultSquare ? { square: resultSquare, outcome: result } : null,
   });
@@ -109,12 +120,6 @@ export default function PixelBoard({
   const press = useRef<{ square: string; x: number; y: number; id: number } | null>(null);
   const [drag, setDrag] = useState<{ square: string; x: number; y: number; size: number } | null>(null);
   const dragged = useRef(false);
-
-  // Shake the board on capture; replay the effect when a new fx id arrives.
-  const [shake, setShake] = useState(0);
-  useEffect(() => {
-    if (fx?.capture) setShake(fx.id);
-  }, [fx]);
 
   function moveFocus(square: string, event: KeyboardEvent) {
     const { col, row } = coords(square, orientation);
@@ -159,13 +164,11 @@ export default function PixelBoard({
   }
 
   return (
-    <div className="wcb-frame">
+    <div className="wcb-frame" data-horrorfic={horrorfic || undefined}>
       <div
-        className={`wcb${shake && fx?.id === shake ? ' shake' : ''}`}
-        key={shake}
+        className="wcb"
         role="grid"
         aria-label={label ?? t('chessboard')}
-        onAnimationEnd={(e) => e.animationName === 'wcb-shake' && setShake(0)}
       >
         {squares.map((sq) => {
           const { col, row } = coords(sq, orientation);
@@ -176,16 +179,18 @@ export default function PixelBoard({
           const isCapture = captures.includes(sq);
           const isAbility = abilityTargets.includes(sq);
           const effect = effects[sq];
-          const slide = fx && fx.to === sq ? (() => {
-            const from = coords(fx.from, orientation);
+          const landingMove = landing && fx?.to === sq ? fx : null;
+          const slide = landingMove ? (() => {
+            const from = coords(landingMove.from, orientation);
             return { '--dx': from.col - col, '--dy': from.row - row } as CSSProperties;
           })() : undefined;
           const cls = [
             'wcb-sq', light ? 'l' : 'd', isLast && 'last', selected === sq && 'sel',
             isTarget && 'tgt', isCapture && 'cap', isAbility && 'abt', fx?.check === sq && 'check',
-            fx?.capture && fx.to === sq && 'hit', drag?.square === sq && 'lifted-away',
+            drag?.square === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
           const name = piece ? coloredPiece(piece, t) : '';
+          const zombie = zombiePawns?.has(sq) ?? sq[0] >= 'e';
           return (
             <button
               key={sq}
@@ -215,11 +220,13 @@ export default function PixelBoard({
               onPointerCancel={() => { press.current = null; setDrag(null); }}
             >
               {effect && <span className={`wcb-fx ${effect}`} aria-hidden>{EFFECT_MARK[effect]}</span>}
-              <FxLayers effects={fxBySquare[sq]} />
+              <FxLayers effects={fxBySquare[sq]} moveToken={fx?.id} slide={landingMove ? { ...landingMove, facing: orientation } : undefined} />
               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
-                <span className={`wcb-piece${fx && fx.to === sq ? ` slide fx-${fx.id}` : ''}`} style={slide} key={fx && fx.to === sq ? fx.id : 'p'}>
-                  <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />
+                <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
+                  {horrorfic
+                    ? <HorrorficPiece code={piece} zombie={zombie} className="px" />
+                    : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
               )}
@@ -228,13 +235,14 @@ export default function PixelBoard({
               )}
               {fog[sq] && <span className={`wcb-fog ${fog[sq]}`} aria-hidden />}
               {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}
-              {fx?.capture && fx.to === sq && <Burst key={`burst-${fx.id}`} />}
               {showCoords && col === 0 && <span className="wcb-rank" aria-hidden>{sq[1]}</span>}
               {showCoords && row === 7 && <span className="wcb-file" aria-hidden>{sq[0]}</span>}
             </button>
           );
         })}
+        {horrorfic && <HorrorficBoardArt side={orientation} winner={horrorficWinner(result, resultSide)} />}
       </div>
+      {horrorfic && <HorrorficFrame />}
       {overlay}
       <AmbientLayer skin={own} />
       <div className="wcb-floats" aria-hidden>
@@ -250,28 +258,14 @@ export default function PixelBoard({
       {drag && pieces[drag.square] && (
         <img
           className="wcb-ghost px"
-          src={pieceSrc(pieces[drag.square]!)}
+          data-far={pieces[drag.square]![0] !== orientation || undefined}
+          src={horrorfic && pieces[drag.square]?.[1] === 'p' && (zombiePawns?.has(drag.square) ?? drag.square[0] >= 'e')
+            ? pieceSrc(pieces[drag.square]!).replace(/p\.png$/, 'z.png')
+            : pieceSrc(pieces[drag.square]!)}
           alt=""
           style={{ left: drag.x - drag.size / 2, top: drag.y - drag.size * 0.6, width: drag.size, height: drag.size }}
         />
       )}
     </div>
-  );
-}
-
-/** Pixel particles thrown out of a captured square. */
-function Burst() {
-  const bits = useMemo(
-    () => Array.from({ length: 10 }, (_, i) => {
-      const angle = (i / 10) * Math.PI * 2 + Math.random() * 0.4;
-      const dist = 0.45 + Math.random() * 0.35;
-      return { '--bx': `${Math.round(Math.cos(angle) * dist * 100)}%`, '--by': `${Math.round(Math.sin(angle) * dist * 100)}%` } as CSSProperties;
-    }),
-    [],
-  );
-  return (
-    <span className="wcb-burst" aria-hidden>
-      {bits.map((style, i) => <i key={i} style={style} />)}
-    </span>
   );
 }
