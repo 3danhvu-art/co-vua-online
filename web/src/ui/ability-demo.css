@@ -1,0 +1,137 @@
+.wcw-demo {
+  --demo-duration: 3.6s;
+  --demo-effect: var(--energy);
+  flex: none;
+  position: relative;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(5, 1fr);
+  width: 34%;
+  max-width: 180px;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  background: var(--sq-light);
+}
+
+.wcw-demo-square:nth-child(odd) { background: var(--sq-dark); }
+
+.wcw-demo-scene {
+  position: absolute;
+  inset: 0;
+  animation: wcw-demo-reset var(--demo-duration) linear infinite;
+}
+
+.wcw-demo-actor, .wcw-demo-effect {
+  position: absolute;
+  width: 20%;
+  height: calc(100% / 3);
+}
+
+.wcw-demo-actor {
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.wcw-demo-actor[data-motion] { animation: wcw-demo-slide var(--demo-duration) linear infinite; }
+.wcw-demo-actor[data-motion='jump'] { animation-name: wcw-demo-jump; }
+.wcw-demo-actor[data-motion='rebound'] { animation-name: wcw-demo-rebound; }
+.wcw-demo-actor[data-motion='remove'] { animation-name: wcw-demo-remove; }
+.wcw-demo-actor[data-motion='appear'] { animation-name: wcw-demo-appear; opacity: 0; }
+.wcw-demo-actor[data-motion='push'] { animation-name: wcw-demo-push; }
+.wcw-demo-actor[data-motion='castle'] { animation-name: wcw-demo-castle; }
+
+.wcw-demo-effect { display: grid; place-items: center; pointer-events: none; }
+.wcw-demo-effect[data-effect='burst'] { --demo-effect: var(--danger); }
+.wcw-demo-effect[data-effect='aura'] { --demo-effect: var(--accent); }
+.wcw-demo-effect[data-effect='shock'] { --demo-effect: var(--danger); }
+
+.wcw-demo-spark {
+  position: absolute;
+  inset: 16%;
+  color: var(--demo-effect);
+  border: 2px solid currentColor;
+  opacity: .7;
+  animation: wcw-demo-impact var(--demo-duration) steps(6, end) infinite;
+}
+
+[data-effect='guard'] .wcw-demo-spark {
+  border: 3px double currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 7px currentColor;
+}
+
+[data-effect='trail'] .wcw-demo-spark { inset: 30%; border-style: dashed; }
+[data-effect='aura'] .wcw-demo-spark { border-width: 0 2px; }
+[data-effect='shock'] .wcw-demo-spark { rotate: 45deg; inset: 22%; }
+[data-effect='burst'] .wcw-demo-spark { border: 0; }
+[data-effect='burst'] .wcw-demo-spark::before,
+[data-effect='burst'] .wcw-demo-spark::after {
+  content: '';
+  position: absolute;
+  inset: 42% 0;
+  background: currentColor;
+  rotate: 45deg;
+}
+[data-effect='burst'] .wcw-demo-spark::after { rotate: -45deg; }
+
+.wcw-demo-effect b {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding-inline: 2px;
+  color: var(--demo-effect);
+  background: var(--panel);
+  font: 700 13px/1.1 var(--font-pixel);
+  animation: wcw-demo-mark var(--demo-duration) linear infinite;
+}
+
+@keyframes wcw-demo-reset { 0%, 100% { opacity: 0; } 8%, 91% { opacity: 1; } }
+@keyframes wcw-demo-slide {
+  0%, 19% { transform: none; }
+  42%, 100% { transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes wcw-demo-jump {
+  0%, 19% { transform: none; }
+  31% { transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2 - 32%)); }
+  44%, 100% { transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes wcw-demo-rebound {
+  0%, 19%, 58%, 100% { transform: none; }
+  42% { transform: translate(calc(var(--dx) * .72), calc(var(--dy) * .72)); }
+}
+@keyframes wcw-demo-remove {
+  0%, 42% { opacity: 1; }
+  53%, 100% { opacity: 0; }
+}
+@keyframes wcw-demo-appear {
+  0%, 52% { opacity: 0; transform: scale(.68); }
+  64%, 100% { opacity: 1; transform: none; }
+}
+@keyframes wcw-demo-push {
+  0%, 41% { transform: none; }
+  55%, 100% { transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes wcw-demo-castle {
+  0%, 19% { transform: none; }
+  42%, 54% { transform: translateX(var(--dx)); }
+  68%, 100% { transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes wcw-demo-impact {
+  0%, 36%, 76%, 100% { opacity: 0; scale: .65; }
+  44% { opacity: .95; scale: .9; }
+  68% { opacity: .35; scale: 1.25; }
+}
+@keyframes wcw-demo-mark {
+  0%, 41% { opacity: 0; transform: translateY(35%); }
+  56%, 87% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: translateY(-25%); }
+}
+
+@media (min-width: 901px) and (max-height: 755px) {
+  .wcw-demo { max-width: 135px; }
+}
+
+/* This looping preview also respects the device's motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  .wcw-demo :is(.wcw-demo-scene, .wcw-demo-actor, .wcw-demo-spark, b) { animation: none; }
+}
