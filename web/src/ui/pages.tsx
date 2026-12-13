@@ -654,7 +654,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
         <Panel title={t('motion')}>
           <fieldset className="wc-seg">
             <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
-            {([['system', t('system')], ['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
+            {([['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
               <label key={v}><input type="radio" name="motion" checked={settings.motion === v} onChange={() => set('motion', v)} /><span>{l}</span></label>
             ))}
           </fieldset>
