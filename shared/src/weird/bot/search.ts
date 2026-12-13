@@ -1,5 +1,6 @@
 import type { Color } from '../../rules';
-import { other, type WeirdState } from '../board';
+import { tacticalMove, weatherEmergency } from '../forcing';
+import type { WeirdState } from '../board';
 import { MATE, orderValue, toMoveInput, type WeirdEvaluator } from '../engine';
 import { evaluateWeirdPosition } from '../evaluate';
 import { advanceWeird, legalMoves, weirdInCheck, weirdViewStatus, withSeen, type MoveInput } from '../game';
@@ -34,9 +35,6 @@ function tableKey(state: WeirdState, key: string): string {
 
 const sameMove = (a: WeirdMove, b: WeirdMove | null) =>
   b !== null && a.from === b.from && a.to === b.to && a.kind === b.kind && a.promotion === b.promotion;
-
-const isCapture = (state: WeirdState, move: WeirdMove) =>
-  move.kind === 'enpassant' || (move.kind !== 'bash' && move.kind !== 'pass' && state.board[move.to]?.color === other(state.turn));
 
 /** Điểm chiếu hết lưu theo khoảng cách từ nút (không phụ thuộc độ sâu nút trong cây). */
 const toTable = (score: number, ply: number) => (score > MATE / 2 ? score + ply : score < -MATE / 2 ? score - ply : score);
@@ -108,9 +106,10 @@ export function searchWeirdBot(
     if (ply >= MAX_PLY) return { score: evaluate(position, side), clean: true };
     const maximize = position.turn === side;
     const all = legalMoves(position);
+    if (!all.length) return { score: evaluate(position, side), clean: true };
     // Đang dở Force Castle: nửa nước thêm là bắt buộc (bỏ cũng là một nước), chưa được dừng ở đây vì
     // nhịp thời tiết (rơi hố, cháy) chỉ chạy khi lượt kết thúc.
-    const forced = position.extra !== null || weirdInCheck(position) || all.every((move) => move.kind === 'pass');
+    const forced = position.extra !== null || weirdInCheck(position) || weatherEmergency(position) || all.every((move) => move.kind === 'pass');
     let best = forced ? (maximize ? -Infinity : Infinity) : evaluate(position, side);
     let clean = true;
     if (maximize) alpha = Math.max(alpha, best);
@@ -119,7 +118,7 @@ export function searchWeirdBot(
     // Nửa nước thêm của Xe và bỏ lượt thời tiết không phải "thế yên".
     const moves = forced
       ? all
-      : all.filter((move) => move.promotion || isCapture(position, move));
+      : all.filter((move) => tacticalMove(position, move));
     for (const move of ordered(position, moves)) {
       const reply = quiesce(advanceWeird(position, move, true).state, ply + 1, alpha, beta);
       clean &&= reply.clean;
@@ -152,7 +151,8 @@ export function searchWeirdBot(
     let bestMove: WeirdMove | null = null;
     let clean = true;
     for (const move of ordered(position, legalMoves(position), entry?.best)) {
-      const reply = search(advanceWeird(position, move, true).state, depth - 1, ply + 1, alpha, beta);
+      const next = advanceWeird(position, move, true).state;
+      const reply = search(next, next.extra === null ? depth - 1 : depth, ply + 1, alpha, beta);
       clean &&= reply.clean;
       if (bestMove === null || (maximize ? reply.score > best : reply.score < best)) {
         best = reply.score;
@@ -162,6 +162,7 @@ export function searchWeirdBot(
       else beta = Math.min(beta, best);
       if (alpha >= beta) break;
     }
+    if (!bestMove) return { score: evaluate(position, side), clean: true };
     if (clean) {
       const flag: Flag = best <= alpha0 ? 'upper' : best >= beta0 ? 'lower' : 'exact';
       table.set(key, { depth, score: toTable(best, ply), flag, best: bestMove });
@@ -191,7 +192,8 @@ export function searchWeirdBot(
     try {
       for (const move of order) {
         if (expired()) throw ABORT;
-        const reply = search(advanceWeird(root, move, true).state, attempt - 1, 1, -Infinity, Infinity);
+        const next = advanceWeird(root, move, true).state;
+        const reply = search(next, next.extra === null ? attempt - 1 : attempt, 1, -Infinity, Infinity);
         round.push({ move, score: reply.score });
       }
     } catch (error) {

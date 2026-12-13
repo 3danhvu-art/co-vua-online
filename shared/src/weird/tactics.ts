@@ -8,6 +8,10 @@ import { abilityCandidates, applyMove, type Applied, type WeirdMove } from './mo
 
 export const PIECE_VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
 
+// Tỷ lệ giá trị của nước ăn tốt nhất được ghi nhận ở biên cây tìm kiếm.
+// Hiệu chỉnh bằng các ván tự đấu có thời tiết. Giữ mức gốc cho ván không thời tiết.
+const captureWeightFor = (state: WeirdState) => state.weather ? 1 : 0.42;
+
 type Position = {
   sides: Record<Color, { control: Uint8Array }>;
   reach: number[][];
@@ -142,7 +146,7 @@ function bashPotential(state: WeirdState, move: WeirdMove, holes: Holes, own: Po
 
 /** Mỗi lượt chỉ có một nước ăn. Giá trị vật chất chỉ cộng cho bên thực sự đến lượt. */
 function inspectMoves(
-  state: WeirdState, moves: readonly WeirdMove[], own: Potential, enemy: Potential, control: Uint8Array, holes: Holes, losses?: ReadonlyMap<number, number>,
+  state: WeirdState, moves: readonly WeirdMove[], own: Potential, enemy: Potential, control: Uint8Array, holes: Holes, losses?: ReadonlyMap<number, number>, captureWeight = captureWeightFor(state),
 ) {
   // Hố sắp mở ở cuối lượt này cũng ảnh hưởng Bash, ô hồi sinh và ô đáp.
   const collapse = state.weather && warnings(state.weather).find((p) => p.skill === 'collapse' && p.at === state.weather!.ply + 1);
@@ -190,19 +194,19 @@ function inspectMoves(
     if (!applied.state.board[to] || control[to] || unsafe) gain -= PIECE_VALUE[attacker.type];
     // Phần giá trị đã tính là sắp mất vì thời tiết không thể mất lần thứ hai do bị ăn.
     const remaining = Math.max(0, PIECE_VALUE[victim.type] - (losses?.get(target) ?? 0));
-    own.capture = Math.max(own.capture, Math.min(remaining, Math.round(gain * 0.42)));
+    own.capture = Math.max(own.capture, Math.min(remaining, Math.round(gain * captureWeight)));
   }
 }
 
 /** Đánh giá khả năng triển khai từ cùng bàn cờ, không chạy RNG hay đọc trang bị ngoài góc nhìn. */
-export function scoreTactics(state: WeirdState, { sides, reach, zones }: Position, scores: SideFactors, losses?: ReadonlyMap<number, number>) {
+export function scoreTactics(state: WeirdState, { sides, reach, zones }: Position, scores: SideFactors, losses?: ReadonlyMap<number, number>, captureWeight?: number) {
   const holes = zones.collapse;
   const potentials = { w: potential(), b: potential() };
   const enemy = other(state.turn);
   const moves = legalMoves(state);
   if (state.extra !== null) scores[state.turn].extra += rookTempo(moves, holes);
   else if (moves.length === 1 && moves[0].kind === 'pass') scores[state.turn].tempo -= 34;
-  inspectMoves(state, moves, potentials[state.turn], potentials[enemy], sides[enemy].control, holes, losses);
+  inspectMoves(state, moves, potentials[state.turn], potentials[enemy], sides[enemy].control, holes, losses, captureWeight);
   scores[enemy].risk -= potentials[state.turn].capture;
   let hasSkills = false;
   let inspectOpponent = false;

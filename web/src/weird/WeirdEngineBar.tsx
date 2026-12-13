@@ -1,9 +1,8 @@
-import { WEIRD_DECISIVE_SCORE, type Color, type WeirdStatus } from 'shared';
-import { scoreLabel } from '../analysis/judge';
+import { type Color, type WeirdStatus } from 'shared';
 import { WeirdScoreDetails } from './WeirdScoreDetails';
 import { useLocale } from '../i18n/LocaleProvider';
 import { statusText } from './gameView';
-import type { AnalysisResult } from './useWeirdAnalysis';
+import { type AnalysisResult, weirdScoreLabel } from './useWeirdAnalysis';
 
 export default function WeirdEngineBar({ result, status, orientation, review = false }: {
   result: AnalysisResult;
@@ -24,7 +23,7 @@ export default function WeirdEngineBar({ result, status, orientation, review = f
   } else if (result && result !== 'error') {
     const cp = status.turn === 'w' ? result.score : -result.score;
     whiteShare = Math.round(50 + 47 * Math.tanh(cp / 350));
-    label = cp >= WEIRD_DECISIVE_SCORE / 2 ? '+∞' : cp <= -WEIRD_DECISIVE_SCORE / 2 ? '−∞' : scoreLabel({ cp });
+    label = weirdScoreLabel(cp);
     description = label;
   }
   const leftShare = whiteShare === undefined ? 50 : whiteOnLeft ? whiteShare : 100 - whiteShare;

@@ -140,6 +140,20 @@
 .wcw-analysis-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .wcw-analysis-line { margin: 0; padding-inline-start: 1.5em; overflow-wrap: anywhere; }
 
+.wcw-move-grade {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--edge);
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.wcw-move-grade strong { color: var(--accent-text); }
+.wcw-move-grade dl { margin: 0; font-size: 14px; }
+.wcw-move-grade dl > div { display: flex; justify-content: space-between; gap: 8px; }
+.wcw-move-grade dd { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; }
+.wcw-move-grade small { color: var(--text-2); }
+
 .wcw-moves summary, .wcw-help summary { cursor: pointer; list-style: none; margin-bottom: 0; }
 .wcw-moves summary::-webkit-details-marker, .wcw-help summary::-webkit-details-marker { display: none; }
 .wcw-moves[open] summary, .wcw-help[open] summary { margin-bottom: 10px; }

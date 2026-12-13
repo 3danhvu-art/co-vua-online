@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
-  type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
-  type WeirdAction, weirdCanPass, weirdForbiddenReason, weirdStatus,
+  type Color, type Deck, type Loadout, loadoutErrors, playAction, PRESETS, presetFor, viewMoves,
+  type WeirdAction, weirdCanPass, weirdForbiddenReason,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { outcomeFor } from '../ui/board-fx';
@@ -13,14 +13,14 @@ import WeirdTour from '../guide/WeirdTour';
 import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
-  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
+  ForbiddenDialog, isPlayable, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 import WeirdEngineBar from './WeirdEngineBar';
-import { useWeirdAnalysis } from './useWeirdAnalysis';
-import WeirdAnalysisPanel, { WeirdHintPanel } from './WeirdAnalysisPanel';
+import { useWeirdReview } from './useWeirdReview';
+import { WeirdHintPanel } from './WeirdAnalysisPanel';
 import CardPanel, { useCardPlay } from './CardPanel';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
@@ -158,17 +158,12 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
   const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
   const [hintMoves, setHintMoves] = useState<readonly WeirdAction[] | null>(null);
-  const [reviewStep, setReviewStep] = useState<number | null>(null);
   const seed = seedOf(saved);
   const decks = saved.v === 3 ? saved.decks : undefined;
   // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn');
-  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks }), [saved.white, saved.black, seed, decks]);
-  const step = status.over ? reviewStep : null;
-  const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
-  const boardStatus = step === null ? status : weirdStatus(boardState);
-  const showEval = step !== null || boardStatus.over || !(boardState.cards?.fog || boardState.cards?.ghost);
-  const analysis = useWeirdAnalysis(boardState, step === null ? 'public' : 'review', showEval && !boardStatus.over);
+  const game = useWeirdGame({ ...saved, seed, decks }, 'turn');
+  const { state, status, log, notation, names, fx, vfx, shielded } = game;
+  const { boardState, boardStatus, showEval, analysis, step, lastMove, controls } = useWeirdReview(game, saved, onReview);
   const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
   // Gợi ý tìm nước thật: không dùng được trong Lượt Ma của bên đang đi (chỉ đi nước giả).
   const showHint = !status.over && !ghostTurn && hintMoves === saved.moves;
@@ -185,7 +180,6 @@ function Playing({ saved, onChange, onReview, onNew }: {
     else if (result) onChange([...saved.moves, action]);
   }
   const cardPlay = useCardPlay(state, play);
-  const stepAction = step === null ? undefined : saved.moves[step - 1];
 
   function pass() {
     const move = passMove(state);
@@ -219,7 +213,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
                 state={boardState}
                 orientation={orientation}
                 enabled={!status.over}
-                lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
+                lastMove={lastMove}
                 fx={step === null && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !saved.reviewUnlocked ? vfx : null}
                 result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
@@ -252,24 +246,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
             {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
             {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
             {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
-            {status.over ? (
-              step === null ? (
-                <>
-                  {!saved.reviewUnlocked && <p className="wcw-note">{t('weirdEngine.reviewNotice')}</p>}
-                  <button className="wc-btn" onClick={() => { onReview(); setReviewStep(0); }}>{t('reviewGame')}</button>
-                </>
-              ) : (
-                <>
-                  <button className="wc-btn" onClick={() => setReviewStep(null)}>{t('backToTheGame')}</button>
-                  <div className="wcw-analysis-controls">
-                    <button className="wc-btn" disabled={step === 0} onClick={() => setReviewStep(step - 1)}>{t('previousMove')}</button>
-                    <span aria-live="polite">{step} / {played.length}</span>
-                    <button className="wc-btn" disabled={step === played.length} onClick={() => setReviewStep(step + 1)}>{t('nextMove')}</button>
-                  </div>
-                  {!boardStatus.over && <WeirdAnalysisPanel mode="review" result={analysis} extra={boardState.extra !== null} />}
-                </>
-              )
-            ) : <div className="wcw-actions">
+            {status.over ? controls : <div className="wcw-actions">
               {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
               {canPass && (
                 <button className="wc-btn" onClick={pass}>

@@ -223,11 +223,11 @@ function sideScore(state: WeirdState, color: Color, position: Position) {
   return scores;
 }
 
-export function positionFactors(state: WeirdState, report?: WeatherThreat[]): SideFactors {
+export function positionFactors(state: WeirdState, report?: WeatherThreat[], captureWeight?: number): SideFactors {
   const position = inspectBoard(state);
   const scores = { w: sideScore(state, 'w', position), b: sideScore(state, 'b', position) };
   const losses = scoreWeather(state, scores, report);
-  scoreTactics(state, position, scores, losses);
+  scoreTactics(state, position, scores, losses, captureWeight);
   return scores;
 }
 

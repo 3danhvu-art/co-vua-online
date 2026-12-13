@@ -1,6 +1,6 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import {
-  type BotLevel, type Color, type Deck, DECK_PRESETS, isCardAction, isSwapAction, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, newWeirdGame,
+  type BotLevel, type Color, type Deck, DECK_PRESETS, isCardAction, isSwapAction, LEVELS, type Loadout, loadoutErrors, mirrorLoadout,
   type Played, playAction, PRESETS, presetFor, viewMoves, type WeirdAction, weirdCanPass, weirdForbiddenReason, type WeirdState,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
@@ -12,7 +12,7 @@ import { WeirdTable } from '../ui/weird-play';
 import { QuickHelpButton } from '../guide/QuickHelpModal';
 import WeirdTour from '../guide/WeirdTour';
 import {
-  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
+  ForbiddenDialog, isPlayable, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import LoadoutEditor from './LoadoutEditor';
@@ -20,13 +20,13 @@ import { type BotWorker, useWeirdBot } from './useWeirdBot';
 import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 import WeirdEngineBar from './WeirdEngineBar';
-import { useWeirdAnalysis } from './useWeirdAnalysis';
+import { useWeirdReview } from './useWeirdReview';
 import CardPanel, { useCardPlay } from './CardPanel';
 import { CARD } from '../ui/game-data';
 
 /** `moves`: danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài. */
 type Saved = {
-  v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; moves: WeirdAction[];
+  v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; moves: WeirdAction[]; reviewUnlocked?: true;
 };
 const KEY = 'co-vua:weird-may';
 
@@ -94,6 +94,7 @@ export default function WeirdBot({ createWorker, random = Math.random }: Props) 
     <Playing
       saved={saved}
       onMoves={(update) => setSaved((current) => current && { ...current, moves: update(current.moves) })}
+      onReview={() => setSaved({ ...saved, reviewUnlocked: true })}
       onNew={() => setSaved(null)}
       createWorker={createWorker}
     />
@@ -182,8 +183,9 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
   );
 }
 
-function Playing({ saved, onMoves, onNew, createWorker }: {
+function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   saved: Saved;
+  onReview: () => void;
   onMoves: (update: (moves: WeirdAction[]) => WeirdAction[]) => void;
   onNew: () => void;
   createWorker?: () => BotWorker;
@@ -195,11 +197,9 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   const [inspect, setInspect] = useState<string | null>(null);
   const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
   const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved, human);
-  const startingState = useMemo(
-    () => newWeirdGame(loadoutsOf(saved), { seed: saved.seed, decks: saved.decks }),
-    [saved.white, saved.black, saved.seed, saved.decks],
-  );
+  const game = useWeirdGame(saved, human);
+  const { state, status, log, notation, names, fx, vfx, shielded } = game;
+  const { boardState, boardStatus, showEval, analysis, step, lastMove, controls } = useWeirdReview(game, saved, onReview);
   const { thinking } = useWeirdBot({
     state,
     botSide: opponent(human),
@@ -209,14 +209,12 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
     createWorker,
   });
 
-  const showEval = status.over || !(state.cards?.fog || state.cards?.ghost);
-  const analysis = useWeirdAnalysis(state, 'public', showEval && !status.over);
-  const undoAt = undoPoint(startingState, played, saved.moves, human);
+  const undoAt = undoPoint(game.start, game.played, saved.moves, human);
   // Đi lại được cả khi máy đang nghĩ: thế đổi thì yêu cầu cũ bị bỏ (useWeirdBot).
-  const canUndo = undoAt !== null;
+  const canUndo = undoAt !== null && !saved.reviewUnlocked;
   // Chỉ người đi quân của mình; lượt máy (kể cả khi máy hỏng, thôi nghĩ) thì bàn khoá.
   const myTurn = !status.over && !thinking && state.turn === human;
-  const piece = inspect ? seenBoard(state, human, status.over)[squareIndex(inspect)] : null;
+  const piece = inspect ? seenBoard(boardState, human, status.over)[squareIndex(inspect)] : null;
   const ghostTurn = myTurn && state.cards?.ghost?.color === human && state.cards.ghost.turns > 0;
   const canPass = !status.over && !ghostTurn && state.turn === human && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích.
@@ -238,29 +236,29 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   return (
     <>
       <WeirdTour phase="weird-match" enabled={!status.over} />
-      <CardPanel state={state} side={human} selected={cardPlay.selected} onSelect={cardPlay.select} onSwap={play} disabled={!myTurn}>
+      <CardPanel state={boardState} side={human} selected={step === null ? cardPlay.selected : null} onSelect={cardPlay.select} onSwap={play} disabled={!myTurn}>
         {(slots) => (
           <WeirdTable
             cards={slots}
-            evaluation={showEval && <WeirdEngineBar result={analysis} status={status} orientation={orientation} />}
-            status={statusText(status, t)}
-            over={status.over}
-            check={!status.over && status.check}
-            turn={state.turn}
-            moveNumber={state.fullmove}
+            evaluation={showEval && <WeirdEngineBar result={analysis} status={boardStatus} orientation={orientation} review={step !== null} />}
+            status={statusText(boardStatus, t)}
+            over={boardStatus.over}
+            check={!boardStatus.over && boardStatus.check}
+            turn={boardState.turn}
+            moveNumber={boardState.fullmove}
             names={names}
             board={
               <WeirdBoard
                 reveal={status.over}
-                state={state}
+                state={boardState}
                 orientation={orientation}
                 enabled={myTurn}
                 // Không ai khác nhìn màn hình: luôn hiện bộ đồ của người, không bao giờ của máy.
                 ownSide={human}
-                lastMove={last}
-                fx={fx}
-                vfx={vfx}
-                result={status.over ? outcomeFor(status, human) : undefined}
+                lastMove={lastMove}
+                fx={saved.reviewUnlocked ? null : fx}
+                vfx={saved.reviewUnlocked ? null : vfx}
+                result={boardStatus.over ? outcomeFor(boardStatus, human) : undefined}
                 resultSide={human}
                 onMove={play}
                 onSelect={setInspect}
@@ -274,10 +272,10 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             }
             piece={piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : human) : null}
             squarePick={picked}
-            squareInfo={square && <WeatherSquareInfo state={state} square={square} announce={picked?.square === square} />}
+            squareInfo={square && <WeatherSquareInfo state={boardState} square={square} announce={picked?.square === square} />}
             pieceSrc={pieceSrc}
             log={log}
-            blocked={shielded}
+            blocked={step === null && shielded}
             moves={notation}
             canUndo={canUndo}
             onUndo={() => canUndo && onMoves((moves) => moves.slice(0, undoAt))}
@@ -290,7 +288,8 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
               ? { w: t('weirdBot.you'), b: t('weirdBot.computer') }
               : { w: t('weirdBot.computer'), b: t('weirdBot.you') }}
           >
-            {state.weather && <WeatherBox weather={state.weather} />}
+            {boardState.weather && <WeatherBox weather={boardState.weather} />}
+            {controls}
             {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
             {ghostTurn && (
               <>
@@ -301,7 +300,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
               </>
             )}
             {thinking && <p className="wcw-note" aria-live="polite">{t('weirdBot.thinking')}</p>}
-            {onlyForbidden && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+            {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
             {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
             {canPass && (
               <div className="wcw-actions">

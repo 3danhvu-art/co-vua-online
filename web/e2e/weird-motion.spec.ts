@@ -106,7 +106,20 @@ test('Engine Point hiện kết quả cuối và phân tích lại từng thế 
   await expect(details.locator('summary')).toHaveCount(16);
   expect(await details.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
   await details.getByRole('button', { name: 'Đóng' }).click();
-  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Nước sau' }).click();
+  const grade = page.locator('.wcw-move-grade');
+  await expect(grade).toContainText('f2 → f3');
+  const next = page.getByRole('button', { name: 'Nước sau' });
+  await next.click();
+  await next.click();
+  await expect(grade).toContainText('g2 → g4');
+  await expect(grade).toHaveAttribute('data-grade', 'blunder');
+  await expect(grade).toContainText('d8 → h4');
+  await next.click();
+  await expect(grade).toContainText('d8 → h4');
+  await expect(grade).toHaveAttribute('data-grade', 'best');
+  await expect(grade).toContainText('−∞');
+  await next.click();
+  await expect(grade).toHaveCount(0);
   await expect(meter).toHaveAttribute('aria-valuenow', '0');
 });
 
@@ -165,4 +178,29 @@ test('Engine Point giải thích cảnh báo Sụp Đổ trên ô h7 trước kh
   await expect(dialog.getByText(/Đen · h7.*rơi hố sau 8 nước.*Có đường rời ô/)).toBeVisible();
   await expect(dialog.getByText(/Vua rơi là thua/)).toBeVisible();
   expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
+
+test('Xem lại ván đấu máy chấm nước cờ và khóa đi lại cả sau khi tải lại', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(({ white, black }) => {
+    localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
+    localStorage.setItem('co-vua:weird-may', JSON.stringify({
+      v: 1, level: 'easy', human: 'b', seed: 1, white, black,
+      moves: [
+        { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' },
+        { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
+      ],
+    }));
+  }, { white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]) });
+  await signInTestProfile(page);
+  await page.goto('/weird-bot');
+  const undo = page.getByRole('button', { name: 'Đi lại' });
+  await expect(undo).toBeEnabled();
+  await page.getByRole('button', { name: 'Xem lại ván' }).click();
+  await expect(page.locator('.wcw-move-grade')).toContainText('f2 → f3');
+  await expect(undo).toBeDisabled();
+  await page.reload();
+  await expect(undo).toBeDisabled();
+  await expect(page.locator('.wcw-move-grade')).toHaveCount(0);
 });

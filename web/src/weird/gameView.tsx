@@ -221,7 +221,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     playSfx('move');
   }, [moves.length, lastPlayed, perspectiveColor]);
 
-  return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
+  return { start, state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
 }
 
 /**

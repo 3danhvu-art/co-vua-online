@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
-import { type WeirdAnalysis, type WeirdState, weirdHintSnapshot, weirdPublicSnapshot } from 'shared';
+import { scoreLabel } from '../analysis/judge';
+import { WEIRD_DECISIVE_SCORE, type MoveInput, type WeirdAnalysis, type WeirdState, weirdHintSnapshot, weirdPublicSnapshot } from 'shared';
 import type { WeirdAnalysisRequest } from './analysis.worker';
 
 export type AnalysisMode = WeirdAnalysisRequest['mode'];
 export type AnalysisResult = WeirdAnalysis | 'error' | undefined;
 
-export function useWeirdAnalysis(state: WeirdState, mode: AnalysisMode, enabled = true): AnalysisResult {
-  const [response, setResponse] = useState<{ state: WeirdState; mode: AnalysisMode; result: AnalysisResult }>();
+export function weirdScoreLabel(cp: number) {
+  return cp >= WEIRD_DECISIVE_SCORE / 2 ? '+∞' : cp <= -WEIRD_DECISIVE_SCORE / 2 ? '−∞' : scoreLabel({ cp });
+}
+
+export function useWeirdAnalysis(state: WeirdState, mode: AnalysisMode, enabled = true, played?: MoveInput): AnalysisResult {
+  const [response, setResponse] = useState<{ state: WeirdState; mode: AnalysisMode; played?: MoveInput; result: AnalysisResult }>();
   useEffect(() => {
     if (!enabled) return;
     let worker: Worker | undefined;
     let active = true;
     const finish = (result: AnalysisResult) => {
-      if (active) setResponse({ state, mode, result });
+      if (active) setResponse({ state, mode, played, result });
       worker?.terminate();
       worker = undefined;
     };
@@ -21,7 +26,7 @@ export function useWeirdAnalysis(state: WeirdState, mode: AnalysisMode, enabled 
       worker.onmessage = ({ data }: MessageEvent<WeirdAnalysis>) => finish(data);
       worker.onerror = () => finish('error');
       worker.onmessageerror = () => finish('error');
-      const request: WeirdAnalysisRequest = mode === 'review' ? { state, mode } : {
+      const request: WeirdAnalysisRequest = mode === 'review' ? { state, mode, played } : {
         state: mode === 'hint' ? weirdHintSnapshot(state) : weirdPublicSnapshot(state),
         mode,
       };
@@ -33,7 +38,7 @@ export function useWeirdAnalysis(state: WeirdState, mode: AnalysisMode, enabled 
       active = false;
       worker?.terminate();
     };
-  }, [state, mode, enabled]);
+  }, [state, mode, enabled, played]);
 
-  return enabled && response?.state === state && response.mode === mode ? response.result : undefined;
+  return enabled && response?.state === state && response.mode === mode && response.played === played ? response.result : undefined;
 }

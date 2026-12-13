@@ -45,3 +45,4 @@ export type { WeirdBreakdown, WeirdImpact, WeatherImpact } from './explain';
 export type { WeatherThreat } from './weather/forecast';
 export { chooseBotMove, chooseBotTurn, LEVELS, pickCandidate, planBotTurn, type BotLevel, type BotTurn, type BotTurnOptions } from './bot/levels';
 export * from './cards';
+export type { WeirdMoveReview } from './review';
