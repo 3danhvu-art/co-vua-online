@@ -1,5 +1,7 @@
 # AI 2: VFX
 
+> **Lưu trữ (2026-12-13):** Phần VFX đã gộp cùng Board Design tại [`role3-board-vfx.md`](role3-board-vfx.md). Role 2 mới phụ trách Cutscene/Trailer Shop ([`role2-cutscene-trailer.md`](role2-cutscene-trailer.md)).
+
 Đọc `README.md` trong thư mục này trước. Dùng skill **pixelfx**. Chờ `docs/design/style.md` được duyệt để lấy đúng bảng màu và cỡ pixel.
 
 ## Hiệu ứng cần có
