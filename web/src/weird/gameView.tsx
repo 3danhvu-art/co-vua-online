@@ -4,6 +4,7 @@ import {
   type AbilityCode, type Color, type Loadout, loadoutErrors, type MoveInput, nameOf, type Played,
   newWeirdGame, replayWeird, type Status, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus,
 } from 'shared';
+import { outcomeSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -65,7 +66,7 @@ function revealedOf(played: readonly Played[]): Record<Color, Set<AbilityCode>> 
  * Dựng lại ván từ bản lưu và mọi thứ bảng chơi cần: nhật ký, danh sách nước, tên ability, hiệu ứng nước cuối.
  * Kêu âm thanh khi có đúng một nước mới (không kêu khi Đi lại hay tải lại trang).
  */
-export function useWeirdGame(record: GameRecord) {
+export function useWeirdGame(record: GameRecord, perspectiveColor?: Color) {
   const { t } = useLocale();
   const { white, black, seed, moves } = record;
   const { state, played } = useMemo(() => replayWeird({ w: white, b: black }, moves, seed), [white, black, seed, moves]);
@@ -123,7 +124,7 @@ export function useWeirdGame(record: GameRecord) {
     setAnimated(steppedOne ? lastPlayed : undefined);
     if (!steppedOne) return;
     if (status.over) {
-      playSfx(status.winner ? 'game-win' : 'game-draw');
+      playSfx(outcomeSfx(status.winner ?? null, perspectiveColor));
       return;
     }
     if (status.check) {
@@ -139,7 +140,7 @@ export function useWeirdGame(record: GameRecord) {
       return;
     }
     playSfx('move');
-  }, [moves.length, lastPlayed]);
+  }, [moves.length, lastPlayed, perspectiveColor]);
 
   return { state, played, status, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
 }
@@ -178,6 +179,9 @@ export function statusText(status: WeirdStatus, t: Translate): string {
 /** Cảnh báo nước ăn bị cấm vì hiệu ứng của quân bị ăn sẽ làm lộ Vua. */
 export function ForbiddenDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLocale();
+  useEffect(() => {
+    if (open) playSfx('illegal');
+  }, [open]);
   return (
     <PixelDialog
       open={open}

@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
+import * as sound from '../audio/soundManager';
 import GameBoard from './GameBoard';
 
 let board: ChessboardOptions;
@@ -11,7 +12,10 @@ vi.mock('react-chessboard', () => ({
     return null;
   },
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 beforeAll(() => {
   // jsdom chưa có showModal/close cho <dialog>.
@@ -80,6 +84,32 @@ it('tokenColor đọc biến CSS, rỗng thì dùng màu dự phòng', async () 
   document.documentElement.style.setProperty('--hint-arrow', '#123456');
   expect(tokenColor('--hint-arrow', '#4c9f50')).toBe('#123456');
   document.documentElement.style.removeProperty('--hint-arrow');
+});
+
+it('phát tiếng nước sai cho cả bấm ô và kéo thả, giữ im lặng khi chọn lại quân', () => {
+  const play = vi.spyOn(sound, 'playSfx').mockReturnValue(true);
+  const onMove = vi.fn();
+  render(<GameBoard moves={[]} orientation="white" enabled onMove={onMove} />);
+  const click = (square: string) => act(() => board.onSquareClick!({ square, piece: null }));
+
+  click('e2');
+  click('d2');
+  click('d2');
+  expect(play).not.toHaveBeenCalled();
+
+  click('e2');
+  click('e5');
+  expect(play.mock.calls).toEqual([['illegal']]);
+  act(() => {
+    board.onPieceDrop!({ sourceSquare: 'e2', targetSquare: 'e5', piece: { position: 'e2', pieceType: 'wP', isSparePiece: false } });
+  });
+  expect(play.mock.calls).toEqual([['illegal'], ['illegal']]);
+  expect(onMove).not.toHaveBeenCalled();
+
+  click('e2');
+  click('e4');
+  expect(onMove).toHaveBeenCalledWith(['e4'], 'e2', 'e4', undefined);
+  expect(play).toHaveBeenCalledTimes(2);
 });
 
 const fxOf = (square: string) => {

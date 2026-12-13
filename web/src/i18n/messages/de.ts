@@ -3,6 +3,9 @@ import type { Messages } from './vi';
 
 export default {
   ...learning,
+  "settings.audio": "Audio",
+  "settings.soundPack": "Soundeffekt-Paket",
+  "soundPack.chess-electronic": "Elektronisch",
   "guest.title": "Als Gast spielen",
   "guest.temporaryMatch": "In diesem Tab bleibt eine Partie erhalten. Beim Neuladen kannst du weiterspielen. Beim Schließen des Tabs geht die Partie verloren.",
   "guest.botLimit": "Klassisches Schach gegen den Computer, bis {0} Elo.",

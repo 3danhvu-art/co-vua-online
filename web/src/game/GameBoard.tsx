@@ -128,18 +128,23 @@ export default function GameBoard({
   /** Thử đi một nước; trả về true nếu nước đi được chấp nhận. */
   function attempt(from: string, to: string, promotion?: Promotion): boolean {
     setSelected(null);
-    if (!enabled || turning) return false;
+    if (!enabled || turning || from === to) return false;
     if (!promotion && needsPromotion(safeMoves, from, to, fen)) {
       setPending({ from, to });
       return false;
     }
     const next = playMove(safeMoves, from, to, promotion, fen);
-    if (next) onMove(next, from, to, promotion);
-    return next !== null;
+    if (!next) {
+      playSfx('illegal');
+      return false;
+    }
+    onMove(next, from, to, promotion);
+    return true;
   }
 
   function onSquareClick({ square }: { square: string }) {
-    if (selected && targets(selected).includes(square)) attempt(selected, square);
+    const ownPiece = chess.get(square as Parameters<typeof chess.get>[0])?.color === chess.turn();
+    if (selected && !ownPiece) attempt(selected, square);
     else setSelected(square !== selected && targets(square).length ? square : null);
   }
 
@@ -231,19 +236,8 @@ export default function GameBoard({
                 </div>
               );
             },
-            onPieceDrop: ({ sourceSquare, targetSquare }) => {
-              if (targetSquare === null) return false;
-              const moved = attempt(sourceSquare, targetSquare);
-              if (
-                !moved &&
-                enabled &&
-                sourceSquare !== targetSquare &&
-                !needsPromotion(safeMoves, sourceSquare, targetSquare, fen)
-              ) {
-                playSfx('illegal');
-              }
-              return moved;
-            },
+            onPieceDrop: ({ sourceSquare, targetSquare }) =>
+              targetSquare !== null && attempt(sourceSquare, targetSquare),
           }}
         />
         {arrows && <BoardArrows arrows={arrows} orientation={side} activeArrow={activeArrow} />}

@@ -3,6 +3,9 @@ import type { Messages } from './vi';
 
 export default {
   ...learning,
+  "settings.audio": "音频",
+  "settings.soundPack": "音效包",
+  "soundPack.chess-electronic": "电子音效",
   "guest.title": "以访客身份下棋",
   "guest.temporaryMatch": "此标签页只保留一局棋。刷新后可继续，关闭标签页即清除对局。",
   "guest.botLimit": "与电脑下经典国际象棋，最高 {0} Elo。",

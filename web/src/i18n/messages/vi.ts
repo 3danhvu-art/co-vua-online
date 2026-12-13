@@ -1,6 +1,9 @@
 import learning from './learning/vi';
 const messages = {
   ...learning,
+  "settings.audio": "Âm thanh",
+  "settings.soundPack": "Bộ hiệu ứng âm thanh",
+  "soundPack.chess-electronic": "Điện tử",
   "guest.title": "Chơi với tư cách khách",
   "guest.temporaryMatch": "Chỉ giữ một ván trong tab này. Tải lại trang vẫn chơi tiếp được. Đóng tab sẽ mất ván.",
   "guest.botLimit": "Cờ vua cổ điển với máy, tối đa {0} Elo.",

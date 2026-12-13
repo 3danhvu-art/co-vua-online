@@ -134,7 +134,7 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
         onChange={setColor}
       />
       <LoadoutEditor key={side} side={side} value={flip(loadout)} onChange={(value) => setLoadout(flip(value))} />
-      <button className="wc-btn primary big" disabled={loadoutErrors('w', loadout).length > 0} onClick={() => onStart(level, color, loadout)}>
+      <button className="wc-btn primary big" data-sfx="game-start" disabled={loadoutErrors('w', loadout).length > 0} onClick={() => onStart(level, color, loadout)}>
         {t('weirdBot.start')}
       </button>
     </div>
@@ -153,7 +153,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   const [orientation, setOrientation] = useState<'white' | 'black'>(human === 'w' ? 'white' : 'black');
   const [inspect, setInspect] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved);
+  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved, human);
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed: saved.seed }), [saved.white, saved.black, saved.seed]);
   const { thinking } = useWeirdBot({
     state,

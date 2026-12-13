@@ -3,6 +3,9 @@ import type { Messages } from './vi';
 
 export default {
   ...learning,
+  "settings.audio": "Audio",
+  "settings.soundPack": "Sound effects pack",
+  "soundPack.chess-electronic": "Electronic",
   "guest.title": "Play as a guest",
   "guest.temporaryMatch": "This tab keeps one game. Reload to continue where you left off. Closing the tab ends the session.",
   "guest.botLimit": "Classic chess against the computer, up to {0} Elo.",

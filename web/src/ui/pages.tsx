@@ -1,6 +1,8 @@
 import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { soundManager } from '../audio/soundManager';
+import { SOUND_PACK_LABELS, type SoundPackId } from '../audio/themes';
 import { GUEST_ELO_LIMIT } from '../bot/engine';
 import IconStylePicker from './IconStylePicker';
 import type { IconStyle } from './GameIcon';
@@ -610,6 +612,31 @@ const THEME_NOTES: Record<string, { dark: MessageKey; light: MessageKey }> = {
 
 export type Settings = { motion: 'system' | 'reduce' | 'full'; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
 
+const CUE_PACK_OPTIONS: readonly SoundPackId[] = ['chess-default', 'chess-electronic'];
+
+function SoundPackPicker() {
+  const { t } = useLocale();
+  const [pack, setPack] = useState(() => soundManager.getSettings().soundPack);
+  const options = CUE_PACK_OPTIONS.includes(pack) ? CUE_PACK_OPTIONS : [pack, ...CUE_PACK_OPTIONS];
+
+  function choose(soundPack: SoundPackId) {
+    setPack(soundManager.updateSettings({ soundPack }).soundPack);
+    soundManager.playSfx('ui-click');
+  }
+
+  return (
+    <fieldset className="wc-seg">
+      <legend className="wc-hint wcp-legend">{t('settings.soundPack')}</legend>
+      {options.map((id) => (
+        <label key={id}>
+          <input type="radio" name="sound-pack" aria-label={t(SOUND_PACK_LABELS[id])} checked={pack === id} data-sfx="ui-click" onChange={() => choose(id)} />
+          <span>{t(SOUND_PACK_LABELS[id])}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker }: Chrome & {
   themeChoice: ThemeChoice;
   onTheme: (c: ThemeChoice) => void;
@@ -655,6 +682,10 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
 
         <Panel title={t('iconStyleTitle')}>
           <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
+        </Panel>
+
+        <Panel title={t('settings.audio')}>
+          <SoundPackPicker />
         </Panel>
 
         <Panel title={t('motion')}>
