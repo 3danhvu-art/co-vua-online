@@ -210,7 +210,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             onSelect={setInspect}
           />
         }
-        piece={piece && inspect ? pieceInfo(piece, inspect, t) : null}
+        piece={piece && inspect ? pieceInfo(piece, inspect, t, human) : null}
         pieceSrc={pieceSrc}
         log={log}
         blocked={shielded}

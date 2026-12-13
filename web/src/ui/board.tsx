@@ -219,7 +219,7 @@ export default function PixelBoard({
               <FxLayers effects={fxBySquare[sq]} moveToken={fx?.id} slide={landingMove ? { ...landingMove, facing: orientation } : undefined} />
               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
-                <span className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
+                <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
                   {horrorfic
                     ? <HorrorficPiece code={piece} zombie={zombie} className="px" />
                     : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
@@ -250,6 +250,7 @@ export default function PixelBoard({
       {drag && pieces[drag.square] && (
         <img
           className="wcb-ghost px"
+          data-far={pieces[drag.square]![0] !== orientation || undefined}
           src={horrorfic && pieces[drag.square]?.[1] === 'p' && (zombiePawns?.has(drag.square) ?? drag.square[0] >= 'e')
             ? pieceSrc(pieces[drag.square]!).replace(/p\.png$/, 'z.png')
             : pieceSrc(pieces[drag.square]!)}

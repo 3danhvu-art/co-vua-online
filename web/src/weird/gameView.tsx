@@ -150,15 +150,18 @@ export function passMove(state: WeirdState): MoveInput | null {
   return at >= 0 ? { from: nameOf(at), to: nameOf(at) } : null;
 }
 
-/** Bảng thông tin quân đang xem: chỉ ability đã lộ và trạng thái công khai. */
-export function pieceInfo(piece: WeirdPiece, square: string, t: Translate): PieceInfo {
+/** Bảng thông tin quân đang xem: phe mình xem toàn bộ, đối thủ chỉ hiện kỹ năng đã lộ. */
+export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewer: Color): PieceInfo {
+  const own = piece.color === viewer;
   return {
     code: `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode,
     square,
-    abilities: piece.shown,
+    abilities: own ? piece.abilities : piece.shown,
+    shown: piece.shown,
+    own,
     status: [
       ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
-      ...piece.spent.filter((a) => piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
+      ...piece.spent.filter((a) => own || piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
       ...(piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),

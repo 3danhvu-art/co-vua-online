@@ -372,3 +372,17 @@ h3.wcw-weather-line { align-items: center; }
   .wcw-setup .wcw-preview p { margin-top: 2px; }
   .wcw-setup:has(.wcw-editor) > .big { position: sticky; bottom: 6px; z-index: 2; }
 }
+
+.wcw-feedback .wcm-piece { border-color: var(--accent); }
+.wcw-feedback .wcm-piece-head { grid-template-columns: 48px minmax(0, 1fr); }
+.wcw-feedback .wcm-piece-sprite { width: 48px; height: 48px; }
+.wcw-feedback .wcm-abilities:empty { display: none; }
+.wcw-feedback .wcm-abilities strong { font-size: 16px; }
+.wcw-feedback .wcw-disclosure {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px dashed currentColor;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wcw-feedback .wcw-disclosure[data-revealed=true] { border-style: solid; color: var(--accent-text); }
