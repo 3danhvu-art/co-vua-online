@@ -16,6 +16,12 @@ describe('loadSettings', () => {
     expect(loadSettings(store('{"iconStyle":"default"}')).iconStyle).toBe('default');
     expect(loadSettings(store('{"iconStyle":"unknown"}')).iconStyle).toBe('pixel');
   });
+  it('defaults motion to full, upgrades legacy system to full, and preserves explicit reduce', () => {
+    expect(DEFAULT_SETTINGS.motion).toBe('full');
+    expect(loadSettings(store('{"motion":"system"}')).motion).toBe('full');
+    expect(loadSettings(store('{"motion":"reduce"}')).motion).toBe('reduce');
+    expect(loadSettings(store('{"motion":"full"}')).motion).toBe('full');
+  });
   it('returns defaults for invalid JSON', () => {
     expect(loadSettings(store('{nope'))).toEqual(DEFAULT_SETTINGS);
   });
