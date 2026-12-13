@@ -101,6 +101,19 @@ describe('applySkin', () => {
     expect(root.dataset.theme).toBe('light');
     expect(skinTheme(root)).toBeNull();
   });
+
+  it('skin huyền thoại (Horrorfic) đổi Ngày/Đêm theo nút, không ghi giao diện cố định', () => {
+    const root = document.documentElement;
+    const storage = memory();
+    storage.setItem('wc-skin-theme', 'dark');
+    saveSkinId('horrorfic-chess', storage);
+    expect(storage.getItem('wc-skin-theme')).toBeNull();
+    applySkin('horrorfic-chess', root);
+    applyTheme('light');
+    expect(root.dataset.theme).toBe('light');
+    applyTheme('dark');
+    expect(root.dataset.theme).toBe('dark');
+  });
 });
 
 it('skin có bộ quân riêng: đủ 12 hình quân trong web/public/art/skins/<id>/pieces', async () => {
@@ -124,7 +137,15 @@ it('skin khớp skin.json của AI 3: giao diện, bộ quân, ảnh shop, token
   for (const skin of Object.values(SKINS).filter((s) => s.id !== 'default')) {
     const json = JSON.parse(readFileSync(`public/art/skins/${skin.id}/skin.json`, 'utf8')) as SkinJson;
     expect(json.id).toBe(skin.id);
-    expect(skin.baseTheme).toBe(json.baseTheme);
+    // Skin huyền thoại theo nút Ngày/Đêm (Ngày phe trắng, Đêm phe đen) dù skin.json ghi một giao diện gốc.
+    if ((json as { rarity?: string }).rarity === 'legendary') {
+      expect(skin.baseTheme, `${skin.id} theo Ngày/Đêm`).toBeNull();
+      const css = readFileSync(`src/ui/skins/${skin.id}.css`, 'utf8');
+      expect(css).toContain(`[data-skin='${skin.id}'][data-theme='light']`);
+      expect(css).toContain(`[data-skin='${skin.id}'][data-theme='dark']`);
+    } else {
+      expect(skin.baseTheme).toBe(json.baseTheme);
+    }
     expect(skin.pieces).toBe(json.pieces);
     if (skin.preview) expect(existsSync(`public/art/skins/${skin.id}/${json.preview ?? 'preview.png'}`), `${skin.id} preview`).toBe(true);
     expect(theme).toContain(`@import './skins/${skin.id}.css';`);

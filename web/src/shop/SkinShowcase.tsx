@@ -3,6 +3,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import PixelBoard, { type MoveFx } from '../ui/board';
 import { pieceSrcFor, type PieceCode } from '../ui/game-data';
 import type { SkinDef } from '../ui/skin';
+import { chosenTheme } from '../ui/theme';
 import TrailerPlayer from './cutscenes/TrailerPlayer';
 import { getSkinTrailer } from './cutscenes/trailers';
 import type { CatalogSkin } from './wpoint';
@@ -107,7 +108,7 @@ export default function SkinShowcase({ skin, name, rarity, description, actions,
       ref={ref}
       className="wcs-show"
       data-skin={skin.id}
-      data-theme={skin.baseTheme ?? undefined}
+      data-theme={skin.baseTheme ?? chosenTheme()}
       data-trailer={trailer ? 'true' : undefined}
       data-step={step}
       data-still={still || undefined}

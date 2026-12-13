@@ -4,6 +4,7 @@ import {
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
+import { playSfx } from '../audio/soundManager';
 import type { MessageKey } from '../i18n/messages/vi';
 import PromotionPicker from '../game/PromotionPicker';
 import PixelBoard, { type Effect, type MoveFx } from '../ui/board';
@@ -173,10 +174,14 @@ export default function WeirdBoard({ state, orientation, enabled, ownSide, lastM
   }
 
   function onSquare(square: string, alt = false) {
-    if (selected && targets(selected).some((target) => target.to === square)) attempt(selected, square, undefined, undefined, alt);
-    else if (square === selected) setSelected(null);
+    const reachable = selected ? targets(selected) : [];
+    if (selected && reachable.some((target) => target.to === square)) {
+      attempt(selected, square, undefined, undefined, alt);
+      return;
+    }
     // Any piece can be selected to inspect it; only the side to move gets targets.
-    else setSelected(view.pieces[square] ? square : null);
+    if (reachable.length > 0 && !view.pieces[square]) playSfx('illegal');
+    setSelected(square !== selected && view.pieces[square] ? square : null);
   }
 
   const reach = selected ? targets(selected) : [];

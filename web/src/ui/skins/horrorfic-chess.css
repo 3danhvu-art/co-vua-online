@@ -1,22 +1,14 @@
+/* Skin Horrorfic Chess (huyền thoại): hầm mộ, xương, lửa. Skin huyền thoại theo nút Ngày/Đêm, mỗi chế độ lấy màu một phe:
+ * Ngày theo phe trắng (xương ngà, máu khô, lửa than hồng), Đêm theo phe đen (đá mộ, tím bầm, lửa ma xanh).
+ * Bàn, quân và VFX từ AI 3 (web/public/art/skins/horrorfic-chess/skin.json); trang, thẻ và nền do Claude (code) thiết kế.
+ * Nền trang vẽ bằng web/scripts/skin-decor/horrorfic.py: mỗi chế độ là một cảnh liền khối có xa gần.
+ * Đêm: nghĩa địa dưới trăng (lâu đài xa, nhà nguyện, hàng rào sắt, mộ, huyệt mới đào, thần chết, tường nhà thờ đổ, lửa ma).
+ * Ngày: thánh đường sụp đổ (mái sập lộ trời tro, cột gãy, đá đổ, trụ đá lăn, khói từ than hồng, sàn bàn cờ, bóng đen mắt đỏ).
+ * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho thẻ và ảnh xem trước trong shop. */
+
+/* Chung cho Ngày và Đêm: bàn cờ của AI 3. --sq-light, --sq-dark là màu đặc cho chỗ nhỏ ngoài bàn;
+ * trên bàn, ô trong suốt để lộ board.png. */
 :is(:root, *)[data-skin='horrorfic-chess'][data-theme] {
-  color-scheme: dark;
-  --page: #101119;
-  --page-2: #1a1a25;
-  --panel: #211f2a;
-  --panel-2: #2c2835;
-  --edge: #927864;
-  --shadow: #08090e;
-  --text: #f0e4d6;
-  --text-2: #cbbab1;
-  --accent: #e3b58f;
-  --accent-hi: #ffe0b8;
-  --accent-text: #f3c5a3;
-  --accent-ink: #21161b;
-  --accent-deco: #b77963;
-  --confirm: #e3b58f;
-  --confirm-ink: #21161b;
-  --band: #14141d;
-  --band-ink: #f0e4d6;
   --sq-light: #525161;
   --sq-dark: #08121f;
   --board-img: url('/art/skins/horrorfic-chess/board.png');
@@ -30,7 +22,236 @@
   --target-dot: #e7c2a1;
   --dot: #e7c2a1;
   --dot-edge: #21161b;
+  --dot-glow: none;
   --coord-l: #ead3c1;
   --coord-d: #cfb7aa;
   --board-frame: url('/art/skins/horrorfic-chess/frame.png');
+  --promote-sq-a: #525161;
+  --promote-sq-b: #3a3946;
+}
+
+/* ===== Ngày: phe trắng. Nền tro xương nhạt, khung nâu gỗ cũ, nút đỏ máu khô, lửa than hồng. ===== */
+:is(:root, *)[data-skin='horrorfic-chess'][data-theme='light'] {
+  color-scheme: light;
+
+  --page: #c9bb9c;
+  --page-2: #bcad8d;
+  /* Thánh đường sụp đổ: mái sập lộ trời tro, cột gãy, đá đổ, khói từ than hồng, bóng đen mắt đỏ.
+   * Một cảnh liền khối 640x360 điểm ảnh, phủ kín trang và neo ở đáy; chi tiết dồn sang hai bên và phía dưới
+   * vì bàn cờ che phần giữa. */
+  --page-art: none;
+  --page-decor: url('/art/skins/horrorfic-chess/bg-scene-day.png') center bottom / cover no-repeat fixed;
+  --panel: #f2e9d6;
+  --panel-2: #e4d7bc;
+  --edge: #6b594c;
+  --shadow: #2a1f1c;
+  --text: #2a1f1c;
+  --text-2: #5d4a40;
+
+  /* Khung như khung gỗ xương của bàn; tiêu đề có bóng ngà. */
+  --panel-border: 4px double var(--edge);
+  --title-shadow: 2px 2px 0 #cbb797;
+
+  --accent: #8e3a2e;
+  --accent-hi: #f38b61;
+  --accent-ink: #fff3d6;
+  --accent-text: #8e3a2e;
+  --accent-deco: #b25543;
+  --confirm: #8e3a2e;
+  --confirm-ink: #fff3d6;
+  --danger: #b8180f;
+  --on-danger: #fff3d6;
+  --band: #2a1c1d;
+  --band-ink: #f1dfad;
+
+  --capture: #b25543;
+  --capture-style: solid;
+  --hint-arrow: #4e7a3a;
+
+  --ok: #4e7a3a;
+  --warn: #a8661c;
+  --bad: #b8180f;
+  --energy: #2f6595;
+  --energy-text: #2f6595;
+  --opp: #6a3f8c;
+  --float-good-ink: #fff3d6;
+  --float-bg: #2a1c1d;
+
+  --eval-black: #2a1f1c;
+  --eval-white: #f1dfad;
+  --eval-ink: #2a1f1c;
+  --eval-midline: #9e8a70;
+  --eval-divider: #8e3a2e;
+  --eval-score-bg: #f2e9d6;
+  --eval-pending: #5d4a40;
+  --side-w-fill: #f1dfad;
+  --side-w-edge: #6b594c;
+  --side-b-fill: #2a1f1c;
+  --side-b-edge: #6b594c;
+  --backdrop: rgb(42 31 28 / 62%);
+  --overlay: rgba(42, 31, 28, 0.45);
+  --lift-shadow: rgba(42, 31, 28, 0.3);
+
+  --hero-ring: #8e3a2e;
+  --callout-b-bg: #2a1c1d;
+  --callout-b-ink: #e4d7bc;
+  --callout-b-strong: #f1dfad;
+  --callout-icon: #f38b61;
+  --ticker-a: #8e3a2e;
+  --ticker-b: #6b594c;
+  --promo-bg: #2a1c1d;
+  --promo-ink: #f1dfad;
+  --promo-ink-2: #cbb797;
+  --promo-edge: #b25543;
+  --promo-accent: #f38b61;
+  --promo-accent-2: #b25543;
+  --promo-final-bg: #8e3a2e;
+  --promo-final-ink: #fff3d6;
+
+  /* Thanh cuộn: ray ngà, con trượt đỏ máu, núm sọ mắt đỏ. */
+  --sb-track: #d9ccb2;
+  --sb-dot: #b2a183;
+  --sb-thumb: #8e3a2e;
+  --sb-hi: #b25543;
+  --sb-lo: #6b252b;
+  --sb-edge: #2a1f1c;
+  --sb-knob: url('/art/skins/horrorfic-chess/ui-scroll-knob-day.png');
+  --sb-grip: none;
+}
+
+/* ===== Đêm: phe đen. Nền đá mộ xanh đêm, khung đá xám tím, nút xanh lửa ma. ===== */
+:is(:root, *)[data-skin='horrorfic-chess'][data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #090b12;
+  --page-2: #111827;
+  /* Nghĩa địa dưới trăng: lâu đài xa trong sương, nhà nguyện, mộ, thần chết, tường đổ, lửa ma.
+   * Một cảnh liền khối 640x360 điểm ảnh, phủ kín trang và neo ở đáy; chi tiết dồn sang hai bên và phía dưới
+   * vì bàn cờ che phần giữa. */
+  --page-art: none;
+  --page-decor: url('/art/skins/horrorfic-chess/bg-scene-night.png') center bottom / cover no-repeat fixed;
+  --panel: #151d2c;
+  --panel-2: #1d2739;
+  --edge: #655a61;
+  --shadow: #05080d;
+  --text: #dde8f0;
+  --text-2: #a9b8c6;
+
+  --panel-border: 4px double var(--edge);
+  --title-shadow: 2px 2px 0 #23455e;
+
+  --accent: #7bbfe8;
+  --accent-hi: #bfefff;
+  --accent-ink: #0b1625;
+  --accent-text: #8fcdf0;
+  --accent-deco: #4a77af;
+  --confirm: #7bbfe8;
+  --confirm-ink: #0b1625;
+  --danger: #ff8a6a;
+  --on-danger: #0b1019;
+  --band: #070b12;
+  --band-ink: #dde8f0;
+
+  --capture: #7bbfe8;
+  --capture-style: solid;
+  --hint-arrow: #6fbf73;
+
+  --ok: #8fd47a;
+  --warn: #f0c75a;
+  --bad: #ff8a6a;
+  --energy: #5bc8ff;
+  --energy-text: #5bc8ff;
+  --opp: #c9a0ee;
+  --float-good-ink: #0b1019;
+  --float-bg: #070b12;
+
+  --eval-black: #0b1019;
+  --eval-white: #b4a499;
+  --eval-ink: #dde8f0;
+  --eval-midline: #453e46;
+  --eval-divider: #7bbfe8;
+  --eval-score-bg: #070b12;
+  --eval-pending: #a9b8c6;
+  --side-w-fill: #b4a499;
+  --side-w-edge: #655a61;
+  --side-b-fill: #0b1019;
+  --side-b-edge: #4a77af;
+  --backdrop: rgb(5 8 13 / 78%);
+  --overlay: rgba(5, 8, 13, 0.6);
+  --lift-shadow: rgba(0, 0, 0, 0.45);
+
+  --hero-ring: #7bbfe8;
+  --callout-b-bg: #1d2739;
+  --callout-b-ink: #c7d5e0;
+  --callout-b-strong: #dde8f0;
+  --callout-icon: #7bbfe8;
+  --ticker-a: #7bbfe8;
+  --ticker-b: #4a77af;
+  --promo-bg: #070b12;
+  --promo-ink: #dde8f0;
+  --promo-ink-2: #a9b8c6;
+  --promo-edge: #4a77af;
+  --promo-accent: #7bbfe8;
+  --promo-accent-2: #bfefff;
+  --promo-final-bg: #1d2739;
+  --promo-final-ink: #dde8f0;
+
+  /* Thanh cuộn: ray đá đêm, con trượt xanh lửa ma, núm sọ mắt xanh. */
+  --sb-track: #111827;
+  --sb-dot: #28323f;
+  --sb-thumb: #4a77af;
+  --sb-hi: #7bbfe8;
+  --sb-lo: #23455e;
+  --sb-edge: #05080d;
+  --sb-knob: url('/art/skins/horrorfic-chess/ui-scroll-knob-night.png');
+  --sb-grip: none;
+}
+
+/* Nền trang phóng to theo điểm ảnh, không làm mờ (trình duyệt mặc định làm mịn ảnh nền khi phóng to).
+ * image-rendering được kế thừa, nên con trực tiếp của body trả về auto như cũ. */
+:root[data-skin='horrorfic-chess'] body { image-rendering: pixelated; }
+:root[data-skin='horrorfic-chess'] body > * { image-rendering: auto; }
+
+/* Ô chọn Ngày/Đêm trong Cài đặt khi đang mặc Horrorfic: mẫu màu là màu của chính skin. */
+[data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(1) { background: #090b12; }
+[data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(2) { background: #655a61; }
+[data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(3) { background: #23455e; }
+[data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(4) { background: #7bbfe8; }
+[data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(1) { background: #c9bb9c; }
+[data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(2) { background: #cbb797; }
+[data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(3) { background: #6b594c; }
+[data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(4) { background: #8e3a2e; }
+[data-skin='horrorfic-chess'] .t-system .wcp-swatch { background: linear-gradient(90deg, #090b12 50%, #c9bb9c 50%); }
+
+/* Màn hẹp: cảnh vẫn phủ kín chiều cao, lệch sang trái để thấy phần có chi tiết (cây, thần chết, quan tài, đá đổ). */
+@media (max-width: 767px) {
+  :is(:root, *)[data-skin='horrorfic-chess'][data-theme='light'] {
+    --page-decor: url('/art/skins/horrorfic-chess/bg-scene-day.png') 8% bottom / cover no-repeat fixed;
+  }
+  :is(:root, *)[data-skin='horrorfic-chess'][data-theme='dark'] {
+    --page-decor: url('/art/skins/horrorfic-chess/bg-scene-night.png') 8% bottom / cover no-repeat fixed;
+  }
+}
+
+/* Màu hiệu ứng nền động (ambience/horrorfic-ambience.css). */
+:root[data-skin='horrorfic-chess'] {
+  --hf-cold: #8fe8ff;
+  --hf-warm: #e3b265;
+  --hf-hot: #ff5a3a;
+  --hf-fire: #f38b61;
+  --hf-moon: #c9d8e4;
+  --hf-halo: #9fb4c8;
+  --hf-mist: rgb(214 204 184 / 0.55);
+  --hf-ember-hot: #fff2d0;
+  --hf-ember-mid: #d0502c;
+  --hf-ember-cold: #8e2a24;
+  --hf-dust: #fff6de;
+  --hf-moss: #6d7a3a;
+  --hf-cursor-night: rgb(143 232 255 / 0.13);
+  --hf-cursor-day: rgb(255 226 180 / 0.18);
+  --hf-flash: rgb(205 232 255 / 0.6);
+  --hf-leaf: #3d3026;
+  --hf-ash: #b8ab95;
+  --hf-thread: rgb(236 228 210 / 0.75);
+  --hf-crow: #120f0f;
 }

@@ -23,11 +23,13 @@
       try {
         var s = JSON.parse(localStorage.getItem('wc-settings') || '{}') || {};
         var d = document.documentElement.dataset;
-        if (s.motion === 'reduce' || s.motion === 'full') d.motion = s.motion;
+        d.motion = s.motion === 'reduce' ? 'reduce' : 'full';
         d.shake = s.shake === false ? 'off' : 'on';
         d.coords = s.coords === false ? 'off' : 'on';
         d.moveEffects = s.moveEffects === false ? 'off' : 'on';
-      } catch (e) {}
+      } catch (e) {
+        document.documentElement.dataset.motion = 'full';
+      }
     </script>
   </head>
   <body class="wc">

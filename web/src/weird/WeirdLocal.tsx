@@ -6,6 +6,7 @@ import { playSfx } from '../audio/soundManager';
 import { outcomeFor } from '../ui/board-fx';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useSkin } from '../ui/SkinProvider';
+import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
   ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, squareIndex, statusText, useStoredGame, useWeirdGame,
@@ -159,7 +160,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
           />
         }
         piece={
-          piece && inspect ? pieceInfo(piece, inspect, t) : null
+          piece && inspect ? pieceInfo(piece, inspect, t, boardState.turn) : null
         }
         pieceSrc={pieceSrc}
         log={log}
@@ -168,6 +169,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
         canUndo={saved.moves.length > 0 && !saved.reviewUnlocked}
         onUndo={() => onChange(saved.moves.slice(0, -1))}
         onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
+        facingToggle={<FacingToggle />}
         onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
       >
         {boardState.weather && <WeatherBox weather={boardState.weather} />}

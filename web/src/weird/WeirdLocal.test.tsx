@@ -113,20 +113,29 @@ describe('WeirdLocal', () => {
     const black = screen.getByRole('list', { name: 'Ability của Đen' });
     expect(within(black).getByText('Shield (đã lộ)')).toBeTruthy();
     expect(within(black).getByText('Zombie')).toBeTruthy();
+    click('c7');
+    const panel = within(document.querySelector<HTMLElement>('.wcm-piece')!);
+    expect(panel.getByText('Shield')).toBeTruthy();
+    expect(panel.getByText('Đã lộ')).toBeTruthy();
   });
 
-  it('ván mới không lộ ability nào ngoài hai danh sách tên', () => {
+  it('chỉ hiện kỹ năng chưa lộ khi chọn quân của bên đang đi', () => {
     localStorage.setItem(KEY, vsDefense());
     render(<WeirdLocal />);
     expect(leaks()).toEqual([]);
     expect(screen.getByRole('list', { name: 'Ability của Trắng' }).querySelectorAll('li')).toHaveLength(8);
     expect(screen.getByRole('list', { name: 'Ability của Đen' }).querySelectorAll('li')).toHaveLength(8);
     click('c7'); // Tốt mang Shield của Đen
-    expect(screen.getByText(/Chưa lộ ability/)).toBeTruthy();
+    expect(screen.getByText(/Chưa lộ kỹ năng/)).toBeTruthy();
     expect(screen.queryByText(/Không có ability/)).toBeNull();
     expect(leaks()).toEqual([]);
-    click('e2'); // quân của chính bên đi cũng không hiện khi chưa giữ nút
-    expect(screen.getByText(/Chưa lộ ability/)).toBeTruthy();
+    click('e2');
+    const panel = within(document.querySelector<HTMLElement>('.wcm-piece')!);
+    expect(panel.getByText('Tốt e2')).toBeTruthy();
+    expect(panel.getByText('Bash Push')).toBeTruthy();
+    expect(panel.getByText('Chưa lộ')).toBeTruthy();
+    click('a2');
+    expect(panel.getByText(/Không có kỹ năng/)).toBeTruthy();
     expect(leaks()).toEqual([]);
   });
 
@@ -148,7 +157,7 @@ describe('WeirdLocal', () => {
     click('a1');
     for (const sq of ['a3', 'a4', 'a5', 'a6', 'a7']) expect(square(sq).className).toContain('abt');
     expect(badges('a1')).toBe(1); // huy hiệu Jump của mình, mờ vì chưa lộ
-    expect(leaks()).toEqual([]);
+    expect(leaks()).toEqual(['Jump']);
     click('c7'); // quân Đen mang Shield ẩn: không có ô đi, không dấu ability
     const marked = screen.getAllByRole('gridcell').filter((c) => /\b(tgt|cap|abt)\b/.test(c.className));
     expect(marked).toHaveLength(0);

@@ -1,6 +1,8 @@
 import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { soundManager } from '../audio/soundManager';
+import { SOUND_PACK_LABELS, type SoundPackId } from '../audio/themes';
 import { GUEST_ELO_LIMIT } from '../bot/engine';
 import IconStylePicker from './IconStylePicker';
 import type { IconStyle } from './GameIcon';
@@ -8,8 +10,10 @@ import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
 import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
 import { useSkin } from './SkinProvider';
+import type { MessageKey } from '../i18n/messages/vi';
 import { WpointChip } from '../shop/WalletContext';
 import { PixelScroll } from './PixelScroll';
+import { playEffect, startAmbient } from '../vfx';
 import { Link, NavLink } from 'react-router';
 import './board.css';
 import './pages.css';
@@ -35,13 +39,26 @@ function Nav({ signedIn }: { signedIn: boolean }) {
 /* Layout after the owner's Day mockup (hero + framed board, ticker, numbered sections,
    theme band, call-to-action band). Copy and features follow the WeirdChess spec. */
 
-const TICKER = ['abilitiesForEachPiece', 'spellCardsReplaceMoves', 'weatherChangesTheBoard', 'spellsCannotTakeKings'] as const;
+const TICKER = ['abilitiesForEachPiece', 'weatherChangesTheBoard', 'landingSkinsTitle', 'spellsCannotTakeKings'] as const;
+const HERO_WEATHER_TILES: Record<string, 'lava' | 'ice' | 'disaster'> = { '25': 'lava', '31': 'lava', '22': 'ice', '05': 'disaster' };
+const FEATURE_WEATHER_SLOTS = [
+  { kind: 'ice', icon: '/art/icons/weather/wall.png' },
+  { kind: 'lava', icon: '/art/icons/weather/carpet.png' },
+  { kind: 'base' },
+  { kind: 'base' },
+  { kind: 'disaster', icon: '/art/icons/weather/quake.png' },
+  { kind: 'ice', icon: '/art/icons/weather/chill.png' },
+  { kind: 'lava', icon: '/art/icons/weather/rock.png' },
+  { kind: 'base' },
+  { kind: 'disaster', icon: '/art/icons/weather/collapse.png' },
+] as const;
+const FEATURE_SKINS = ['sakura-blossom', 'royal-crimson', 'pet-board', 'horrorfic-chess'] as const;
 
 export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
   const { t } = useLocale();
-  const pick = (t: Theme) => t !== theme && onToggleTheme();
+  const pick = (next: Theme) => next !== theme && onToggleTheme();
   return (
-    <div className="wc-shell wcp-home">
+    <div className="wc-shell wcp-home" data-theme={theme}>
       <TopBar
         middle={
           <nav className="wc-nav" aria-label={t('pages.home')}>
@@ -59,25 +76,34 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
         }
       />
       <main>
-        <section className="wcp-hero">
-          <div className="wcp-hero-copy">
-            <span className="wc-chip">{t('chessWithSpecialAbilities')}</span>
-            <h1>{t('chess')}<br /><span className="wcp-hl">{t('whereEveryPiece')}</span><br />{t('canHaveATrick')}</h1>
-            <p className="wcp-lead">
-              {t('landingIntro')}
-            </p>
-            <div className="wcp-cta">
-              <Link className="wc-btn primary big" to="/login">{t('playOnline')}</Link>
-              <Link className="wc-btn big" to="/guest">{t('tryItWithoutAnAccount')}</Link>
+        <div className="wcp-cover">
+          <section className="wcp-hero">
+            <div className="wcp-hero-copy">
+              <span className="wc-chip wcp-hero-chip">
+                <img className="px" src="/art/icons/shield.png" alt="" width={18} height={18} />
+                {t('chessWithSpecialAbilities')}
+              </span>
+              <h1>{t('chess')}<br /><span className="wcp-hl">{t('whereEveryPiece')}</span><br />{t('canHaveATrick')}</h1>
+              <p className="wcp-lead">
+                {t('landingIntro')}
+              </p>
+              <div className="wcp-cta">
+                <Link className="wc-btn primary big" to="/login">{t('playOnline')}</Link>
+                <Link className="wc-btn big" to="/guest">{t('tryItWithoutAnAccount')}</Link>
+              </div>
+              <p className="wcp-small">{t('preferRegularChessClassicMode')}</p>
             </div>
-            <p className="wcp-small">{t('preferRegularChessClassicMode')}</p>
-          </div>
-          <HeroScene pieceSrc={pieceSrc} />
-        </section>
+            <HeroScene pieceSrc={pieceSrc} />
+          </section>
+        </div>
 
         <div className="wcp-ticker" aria-hidden>
-          <div>
-            {[...TICKER, ...TICKER, ...TICKER].map((key, i) => <span key={i}>✦ {t(key)}</span>)}
+          <div className="wcp-ticker-rail">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="wcp-ticker-track">
+                {[...TICKER, ...TICKER].map((key, i) => <span key={i}>✦ {t(key)}</span>)}
+              </div>
+            ))}
           </div>
         </div>
 
@@ -87,27 +113,37 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <h2 id="khac-t">{t('itSStillChessWith')}</h2>
           </header>
           <div className="wcp-features">
-            <Feature title={t('abilitiesForEachPiece')} art={
+            <Feature index="01" tag={t('landingTagAbilities')} title={t('abilitiesForEachPiece')} art={
               <div className="wcp-art green">
                 <img className="px wcp-art-piece" src={pieceSrc('wn')} alt="" />
-                <span className="wcp-icons">{(['shield', 'break', 'jump', 'boom'] as const).map((a) => <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />)}</span>
+                <span className="wcp-icons">
+                  {(['shield', 'break', 'jump', 'boom', 'zombie', 'fear'] as const).map((a) => (
+                    <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />
+                  ))}
+                </span>
               </div>
             }>
               {t('landingAbilitiesDescription')}
             </Feature>
-            <Feature title={t('spellCardsReplaceMoves')} art={
-              <div className="wcp-art cream">
-                {(['shield', 'freeze', 'teleport'] as const).map((c) => <img key={c} className="px wcp-art-card" src={`/art/cards/${c}.png`} alt="" />)}
-              </div>
-            }>
-              {t('landingCardsDescription')}
-            </Feature>
-            <Feature title={t('weatherChangesTheBoard')} art={
+            <Feature index="02" tag={t('landingTagWeather')} title={t('weatherChangesTheBoard')} art={
               <div className="wcp-art tiles">
-                {Array.from({ length: 9 }, (_, i) => <i key={i} className={{ 1: 'lava', 5: 'ice', 6: 'portal' }[i] ?? ''} />)}
+                {FEATURE_WEATHER_SLOTS.map((slot, i) => (
+                  <i key={i} className={`wcp-wt-${slot.kind}`}>
+                    {'icon' in slot && <img className="px" src={slot.icon} alt="" width={32} height={32} />}
+                  </i>
+                ))}
               </div>
             }>
               {t('landingWeatherDescription')}
+            </Feature>
+            <Feature index="03" tag={t('landingTagSkins')} title={t('landingSkinsTitle')} art={
+              <div className="wcp-art skins">
+                {FEATURE_SKINS.map((id) => (
+                  <img key={id} className="px wcp-art-skin" src={`/art/skins/${id}/preview.png`} alt="" width={112} height={112} />
+                ))}
+              </div>
+            }>
+              {t('landingSkinsDescription')}
             </Feature>
           </div>
         </section>
@@ -136,7 +172,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             </div>
             <div className="wcp-minis">
               {(['light', 'dark'] as const).map((themeOption) => (
-                <button key={themeOption} className={`wcp-mini t-${themeOption}`} aria-pressed={theme === themeOption} onClick={() => pick(themeOption)}>
+                <button key={themeOption} type="button" className={`wcp-mini t-${themeOption}`} aria-pressed={theme === themeOption} onClick={() => pick(themeOption)}>
                   <span className="wcp-mini-board" aria-hidden>
                     {Array.from({ length: 8 }, (_, i) => (
                       <i key={i}>{i === 1 && <img className="px" src={pieceSrc('bp')} alt="" />}{i === 6 && <img className="px" src={pieceSrc('wn')} alt="" />}</i>
@@ -150,27 +186,77 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
         </section>
 
         <section className="wcp-final">
-          <div className="wcp-final-pieces" aria-hidden>
-            <img className="px" src={pieceSrc('bk')} alt="" />
-            <img className="px wcp-lift" src={pieceSrc('wk')} alt="" />
+          <div className="wcp-final-inner">
+            <div className="wcp-final-pieces" aria-hidden>
+              <img className="px" src={pieceSrc('bk')} alt="" />
+              <img className="px wcp-lift" src={pieceSrc('wk')} alt="" />
+            </div>
+            <h2>{t('landingCallToAction')}</h2>
+            <Link className="wc-btn big" to="/login">{t('playNowForFree')}</Link>
+            <p>{t('landingEndConditions')}</p>
           </div>
-          <h2>{t('landingCallToAction')}</h2>
-          <Link className="wc-btn big" to="/login">{t('playNowForFree')}</Link>
-          <p>{t('landingEndConditions')}</p>
         </section>
       </main>
       <footer className="wcp-foot">
-        <span className="wcp-foot-logo">WeirdChess</span>
-        <span>{t('computerPlayUsesStockfishJs')}</span>
+        <div className="wcp-foot-inner">
+          <div className="wcp-foot-grid">
+            <div className="wcp-foot-brand">
+              <Link className="wcp-foot-logo" to="/">
+                <img className="px" src={pieceSrc('wn')} alt="" width={28} height={28} />
+                <span>WeirdChess</span>
+              </Link>
+              <p className="wcp-foot-tagline">{t('footerTagline')}</p>
+              <button type="button" className="wcp-foot-theme" onClick={onToggleTheme}>
+                <span>{theme === 'light' ? '☀' : '☾'}</span>
+                <span>{t('footerThemeLabel')}</span>
+              </button>
+            </div>
+            <div className="wcp-foot-col">
+              <h4>{t('footerPlay')}</h4>
+              <ul>
+                <li><Link to="/login">{t('weirdRanked')}</Link></li>
+                <li><Link to="/login">{t('classicRanked')}</Link></li>
+                <li><Link to="/bot">{t('playTheComputer')}</Link></li>
+                <li><Link to="/local">{t('playOnOneDevice')}</Link></li>
+              </ul>
+            </div>
+            <div className="wcp-foot-col">
+              <h4>{t('footerLearn')}</h4>
+              <ul>
+                <li><Link to="/puzzles">{t('puzzles')}</Link></li>
+                <li><Link to="/courses">{t('beginnerCourse')}</Link></li>
+                <li><Link to="/analysis">{t('analysisBoard')}</Link></li>
+                <li><Link to="/shop">{t('shop.title')}</Link></li>
+              </ul>
+            </div>
+            <div className="wcp-foot-col">
+              <h4>{t('footerExplore')}</h4>
+              <ul>
+                <li><a href="#khac">{t('whatSDifferent')}</a></li>
+                <li><a href="#che-do">{t('gameModes')}</a></li>
+                <li><a href="#giao-dien">{t('appearance')}</a></li>
+                <li><Link to="/login">{t('signIn')}</Link></li>
+              </ul>
+            </div>
+          </div>
+          <div className="wcp-foot-bottom">
+            <span>© 2026 WeirdChess</span>
+            <span>{t('computerPlayUsesStockfishJs')}</span>
+          </div>
+        </div>
       </footer>
     </div>
   );
 }
 
-function Feature({ title, art, children }: { title: string; art: ReactNode; children: ReactNode }) {
+function Feature({ index, tag, title, art, children }: { index: string; tag: string; title: string; art: ReactNode; children: ReactNode }) {
   return (
     <article className="wc-panel wcp-feature">
-      <div aria-hidden>{art}</div>
+      <div className="wcp-feature-stage" aria-hidden>{art}</div>
+      <div className="wcp-feature-meta">
+        <span className="wcp-feature-num">{index}</span>
+        <span className="wc-kicker">{tag}</span>
+      </div>
       <h3>{title}</h3>
       <p>{children}</p>
     </article>
@@ -213,7 +299,7 @@ export function GuestLobby({ pieceSrc }: Art) {
   );
 }
 
-/** Hero: 6x6 corner of a game. A knight jumps at a pawn with Shield, bounces off, the turn passes. */
+/** Hero: 6x6 corner of a live WeirdChess match (files a-f, ranks 8-3) with real pixelfx VFX. */
 const SCENE: (PieceCode | null)[][] = [
   ['br', null, null, 'bq', 'bk', null],
   ['bp', 'bp', null, null, 'bp', 'bp'],
@@ -222,26 +308,68 @@ const SCENE: (PieceCode | null)[][] = [
   ['wp', null, null, null, 'wb', null],
   ['wr', null, null, null, 'wk', null],
 ];
-const SCENE_FX: Record<string, string> = { '25': 'lava', '31': 'lava', '22': 'ice' };
 const SCENE_AB: Record<string, AbilityCode> = { '11': 'fear', '23': 'shield', '44': 'jump', '40': 'boom' };
 
 function HeroScene({ pieceSrc }: Art) {
   const { t } = useLocale();
+  const underRef = useRef<HTMLCanvasElement | null>(null);
+  const overRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const under = underRef.current;
+    const over = overRef.current;
+    if (!under || !over) return;
+    const target = { under, over };
+    const board = { squareSize: 80, orientation: 'white' as const };
+    const stops: (() => void)[] = [];
+    try {
+      stops.push(startAmbient(target, 'weather.chill', ['c6'], board));
+      stops.push(startAmbient(target, 'weather.carpet', ['f6', 'b5'], board));
+      stops.push(startAmbient(target, 'weather.quake', ['f8'], board));
+    } catch {
+      return;
+    }
+
+    // Sync Shield pixelfx burst with the knight impact (~1520ms into each 4000ms cycle).
+    let timer = 0;
+    const fireShield = () => {
+      try {
+        void playEffect(target, 'ability.shield', ['d6', 'c4'], board);
+      } catch {
+        // Ignore in headless/non-canvas environments.
+      }
+    };
+    const first = window.setTimeout(() => {
+      fireShield();
+      timer = window.setInterval(fireShield, 4000);
+    }, 1520);
+
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+      for (const stop of stops) stop();
+    };
+  }, []);
+
   return (
     <figure className="wcp-scene" aria-label={t('landingBlockExample')}>
       <div className="wcp-scene-board">
         {SCENE.flatMap((row, r) =>
           row.map((piece, c) => {
             const sq = `${r}${c}`;
+            const weather = HERO_WEATHER_TILES[sq];
             return (
-              <div key={sq} className={`wcp-sq ${(r + c) % 2 === 0 ? 'l' : 'd'}${sq === '23' ? ' target' : ''}`}>
-                {SCENE_FX[sq] && <span className={`wcb-fx ${SCENE_FX[sq]}`} />}
+              <div key={sq} className={`wcp-sq ${(r + c) % 2 === 0 ? 'l' : 'd'}${sq === '23' ? ' target' : ''}${weather ? ` wcp-sq-${weather}` : ''}`}>
                 {piece && <img className="px" src={pieceSrc(piece)} alt="" />}
                 {SCENE_AB[sq] && <span className="wc-badges"><span className={`wc-badge wc-ab-${SCENE_AB[sq]}`} /></span>}
               </div>
             );
           }),
         )}
+        <div className="wcp-vfx-clip" aria-hidden>
+          <canvas ref={underRef} className="wcp-vfx-layer under" width={320} height={320} />
+          <canvas ref={overRef} className="wcp-vfx-layer over" width={320} height={320} />
+        </div>
         <div className="wcp-anim">
           <img className="px wcp-knight" src={pieceSrc('wn')} alt="" />
           <span className="wcp-shield" aria-hidden />
@@ -249,13 +377,18 @@ function HeroScene({ pieceSrc }: Art) {
         </div>
       </div>
       <div className="wc-panel wcp-callout a">
-        <span className="wc-kicker">{t('pawnAbility')}</span>
-        <b>{ABILITY.shield.name}</b>
-        <span>{ABILITY.shield.text}</span>
+        <div className="wcp-callout-head">
+          <span className="wc-badge wc-ab-shield" aria-hidden />
+          <div>
+            <span className="wc-kicker">{t('pawnAbility')}</span>
+            <b>{ABILITY.shield.name}</b>
+          </div>
+        </div>
+        <span>{t('landingShieldCallout')}</span>
       </div>
       <div className="wc-panel wcp-callout b">
-        <span className="wcp-callout-icon" aria-hidden>❄</span>
-        <span><b>{t('blackKnightFrozen')}</b><span>{t('cannotMoveNextTurn')}</span></span>
+        <img className="px wcp-callout-sticker" src="/art/icons/weather/chill.png" alt="" width={32} height={32} />
+        <span><b>{t('landingWeatherCalloutTitle')}</b><span>{t('landingWeatherCalloutText')}</span></span>
       </div>
     </figure>
   );
@@ -472,7 +605,37 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
 /* ================= Settings ================= */
 
+/** Ghi chú Ngày/Đêm theo skin đang mặc (skin huyền thoại: Ngày phe trắng, Đêm phe đen); skin khác dùng ghi chú của bàn mặc định. */
+const THEME_NOTES: Record<string, { dark: MessageKey; light: MessageKey }> = {
+  'horrorfic-chess': { dark: 'skin.night.horrorfic-chess', light: 'skin.day.horrorfic-chess' },
+};
+
 export type Settings = { motion: 'system' | 'reduce' | 'full'; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
+
+const CUE_PACK_OPTIONS: readonly SoundPackId[] = ['chess-default', 'chess-electronic'];
+
+function SoundPackPicker() {
+  const { t } = useLocale();
+  const [pack, setPack] = useState(() => soundManager.getSettings().soundPack);
+  const options = CUE_PACK_OPTIONS.includes(pack) ? CUE_PACK_OPTIONS : [pack, ...CUE_PACK_OPTIONS];
+
+  function choose(soundPack: SoundPackId) {
+    setPack(soundManager.updateSettings({ soundPack }).soundPack);
+    soundManager.playSfx('ui-click');
+  }
+
+  return (
+    <fieldset className="wc-seg">
+      <legend className="wc-hint wcp-legend">{t('settings.soundPack')}</legend>
+      {options.map((id) => (
+        <label key={id}>
+          <input type="radio" name="sound-pack" aria-label={t(SOUND_PACK_LABELS[id])} checked={pack === id} data-sfx="ui-click" onChange={() => choose(id)} />
+          <span>{t(SOUND_PACK_LABELS[id])}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
 
 export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker }: Chrome & {
   themeChoice: ThemeChoice;
@@ -504,7 +667,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
         <Panel title={t('appearance')}>
           {skin.baseTheme === null && <fieldset className="wcp-themes">
             <legend className="wc-hint">{t('themePreferenceHint')}</legend>
-            {([['dark', t('pages.dark'), t('purpleStoneBoardForLate')], ['light', t('pages.light'), t('warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
+            {([['dark', t('pages.dark'), t(THEME_NOTES[skin.id]?.dark ?? 'purpleStoneBoardForLate')], ['light', t('pages.light'), t(THEME_NOTES[skin.id]?.light ?? 'warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
               <label key={value} className={`wcp-theme-opt t-${value}`}>
                 <input type="radio" name="theme" checked={themeChoice === value} onChange={() => onTheme(value)} />
                 <span className="wcp-swatch" aria-hidden><i /><i /><i /><i /></span>
@@ -521,10 +684,14 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
           <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
         </Panel>
 
+        <Panel title={t('settings.audio')}>
+          <SoundPackPicker />
+        </Panel>
+
         <Panel title={t('motion')}>
           <fieldset className="wc-seg">
             <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
-            {([['system', t('system')], ['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
+            {([['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
               <label key={v}><input type="radio" name="motion" checked={settings.motion === v} onChange={() => set('motion', v)} /><span>{l}</span></label>
             ))}
           </fieldset>

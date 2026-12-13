@@ -4,6 +4,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { useMemo, useState } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { useNavigate } from 'react-router';
+import { playSfx } from '../audio/soundManager';
 import { Icon, Panel } from '../ui/components';
 import { useSkin } from '../ui/SkinProvider';
 import { fenToPlacement, getPositionEndReason, type PiecePlacement, placementToFen, sanitizeAndValidateFen } from './validateFen';
@@ -75,6 +76,7 @@ export default function BoardEditor() {
       if (next[square] === tool) delete next[square];
       else next[square] = tool;
     }
+    if (next[square] !== pieces[square]) playSfx('move');
     syncFromState(next);
   }
 
@@ -86,6 +88,7 @@ export default function BoardEditor() {
     delete next[sourceSquare];
     next[targetSquare] = moving;
     syncFromState(next);
+    playSfx('move');
     return true;
   }
 

@@ -1,0 +1,441 @@
+/* Hoạt ảnh nền Horrorfic Chess (HorrorficAmbience.tsx). Ảnh nền là cảnh 640x360 phủ kín khung nhìn, neo đáy:
+ * máy tính căn giữa, điện thoại lệch trái 8% (horrorfic-chess.css). --S là cỡ một điểm ảnh gốc trên màn hình,
+ * --ox là chỗ mép trái cảnh, nên một vật đặt bằng --x, --y (toạ độ gốc) nằm đúng lên vật trong ảnh.
+ * Sprite vẽ bằng web/scripts/skin-decor/horrorfic_fx.py. */
+.wca-horror {
+  container-type: size;
+  --px: 0.5;
+  --S: max(100cqw / 640, 100cqh / 360);
+  --ox: calc((100cqw - 640 * var(--S)) * var(--px));
+  /* Màu hiệu ứng là token --hf-* trong skins/horrorfic-chess.css. */
+  --cold: var(--hf-cold);
+  --warm: var(--hf-warm);
+  --hot: var(--hf-hot);
+  --fire: var(--hf-fire);
+}
+@media (max-width: 767px) {
+  .wca-horror { --px: 0.08; }
+}
+.wch-scene { position: absolute; inset: 0; }
+
+.wch-glow, .wch-cloud, .wch-wisp, .wch-fog, .wch-bats, .wch-glint, .wch-mist, .wch-pit, .wch-spark, .wch-dust,
+.wch-smoke, .wch-ember, .wch-fall, .wch-moss, .wch-leaf, .wch-ghost, .wch-bolt, .wch-beams, .wch-ash, .wch-spider,
+.wch-crow, .wch-rat {
+  position: absolute;
+  left: calc(var(--ox) + var(--x) * var(--S));
+  top: calc(100cqh - (360 - var(--y)) * var(--S));
+  width: calc(var(--w, 1) * var(--S));
+  height: calc(var(--h, 1) * var(--S));
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* ---------- ánh sáng ---------- */
+.wch-glow {
+  width: calc(var(--r) * 2 * var(--S));
+  height: calc(var(--r) * 2 * var(--S));
+  margin: calc(var(--r) * -1 * var(--S)) 0 0 calc(var(--r) * -1 * var(--S));
+  border-radius: 50%;
+  --c: var(--cold);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 88%, transparent) 0, color-mix(in srgb, var(--c) 34%, transparent) 36%, transparent 70%);
+  opacity: 0;
+}
+.wch-cold { --c: var(--cold); }
+.wch-hot { --c: var(--hot); }
+.wch-fire { --c: var(--fire); }
+.wch-warm { --c: var(--warm); }
+.wch-moon { --c: var(--hf-moon); }
+.wch-halo { --c: var(--hf-halo); animation: wch-breathe 8s ease-in-out infinite; }
+.wch-window { --c: var(--warm); animation: wch-flicker calc(2.6s + var(--i) * 0.7s) steps(1) calc(var(--i) * -0.9s) infinite; }
+.wch-lantern { --c: var(--cold); animation: wch-flicker 2.3s steps(1) infinite; }
+.wch-candle { --c: var(--fire); animation: wch-flicker calc(1.7s + var(--i) * 0.23s) steps(1) calc(var(--i) * -0.4s) infinite; }
+.wch-eyes { animation: wch-pulse 9s ease-in-out infinite; }
+.wch-blink { animation: wch-blink 11s steps(1) 3s infinite; }
+.wch-flare { animation: wch-flare 2.6s ease-out both; }
+
+.wch-owl { --c: var(--warm); animation: wch-owl 7s steps(1) infinite; }
+.wch-wisp-glow { --c: var(--cold); animation: wch-bob calc(4s + var(--i) * 0.7s) ease-in-out calc(var(--i) * -1.3s) infinite; }
+
+@keyframes wch-breathe { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes wch-flicker {
+  0% { opacity: 0.9; } 18% { opacity: 0.6; } 31% { opacity: 1; } 47% { opacity: 0.68; }
+  63% { opacity: 0.95; } 78% { opacity: 0.55; } 90% { opacity: 1; }
+}
+@keyframes wch-owl { 0% { opacity: 1; } 44% { opacity: 0; } 46% { opacity: 1; } 88% { opacity: 0; } 90% { opacity: 1; } 92% { opacity: 0; } 94% { opacity: 1; } }
+@keyframes wch-pulse { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 0.9; } 88% { opacity: 0.4; } }
+@keyframes wch-blink { 0%, 100% { opacity: 0.6; } 40% { opacity: 0; } 42% { opacity: 0.6; } 81% { opacity: 0; } 83% { opacity: 0.6; } }
+@keyframes wch-flare { 0% { opacity: 0; transform: scale(0.6); } 18% { opacity: 1; transform: scale(1.15); } 60% { opacity: 0.8; } 100% { opacity: 0; transform: scale(1); } }
+
+/* ---------- Đêm ---------- */
+.wch-cloud {
+  background-image: url('/art/skins/horrorfic-chess/fx-cloud.png');
+  opacity: 0;
+  animation: wch-cloud 64s linear infinite;
+}
+@keyframes wch-cloud {
+  0% { transform: translateX(0); opacity: 0; }
+  10% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { transform: translateX(calc(230 * var(--S))); opacity: 0; }
+}
+.wch-wisp {
+  background-image: url('/art/skins/horrorfic-chess/fx-wisp.png');
+  filter: drop-shadow(0 0 calc(4 * var(--S)) var(--cold)) brightness(1.2);
+  animation: wch-bob calc(4s + var(--i) * 0.7s) ease-in-out calc(var(--i) * -1.3s) infinite;
+}
+@keyframes wch-bob {
+  0%, 100% { transform: translate(0, 0); opacity: 0.35; }
+  30% { transform: translate(calc(2 * var(--S)), calc(-5 * var(--S))); opacity: 1; }
+  60% { transform: translate(calc(-2 * var(--S)), calc(-2 * var(--S))); opacity: 0.6; }
+}
+.wch-fog {
+  left: 0;
+  right: 0;
+  width: auto;
+  background-repeat: repeat-x;
+  background-size: calc(320 * var(--S)) 100%;
+  pointer-events: none;
+}
+.wch-fog-far { background-image: url('/art/skins/horrorfic-chess/fx-fog-night.png'); opacity: 0.38; animation: wch-drift 120s linear infinite; }
+.wch-fog-back { background-image: url('/art/skins/horrorfic-chess/fx-fog-night.png'); opacity: 0.62; animation: wch-drift 70s linear infinite; }
+.wch-fog-front { background-image: url('/art/skins/horrorfic-chess/fx-fog-night.png'); opacity: 0.82; animation: wch-drift 40s linear infinite reverse; }
+.wch-haze { background-image: url('/art/skins/horrorfic-chess/fx-haze-day.png'); opacity: 0.62; animation: wch-drift 55s linear infinite; }
+@keyframes wch-drift { from { background-position-x: 0; } to { background-position-x: calc(320 * var(--S)); } }
+
+/* Đàn dơi: mỗi con một khung 13x7, vỗ cánh 2 khung, bay chéo lên qua trăng. */
+.wch-bats i {
+  position: absolute;
+  left: calc(var(--dx) * var(--S));
+  top: calc(var(--dy) * var(--S));
+  width: calc(13 * var(--S));
+  height: calc(7 * var(--S));
+  animation: wch-fly 6s cubic-bezier(0.3, 0.1, 0.7, 0.9) calc(var(--i) * 0.18s) both;
+}
+.wch-bats[data-dir='rtl'] i { animation-name: wch-fly-back; }
+.wch-bats b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url('/art/skins/horrorfic-chess/fx-bat.png') 0 0 / 200% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: wch-flap 0.28s steps(1) infinite;
+}
+@keyframes wch-flap { 0% { background-position-x: 0; } 50% { background-position-x: 100%; } }
+@keyframes wch-fly {
+  0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(calc(110 * var(--S)), calc(-24 * var(--S))) scale(1.2); }
+  90% { opacity: 1; }
+  100% { transform: translate(calc(240 * var(--S)), calc(-12 * var(--S))) scale(1.5); opacity: 0; }
+}
+@keyframes wch-fly-back {
+  0% { transform: translate(0, 0) scale(-0.8, 0.8); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(calc(-150 * var(--S)), calc(28 * var(--S))) scale(-1.2, 1.2); }
+  90% { opacity: 1; }
+  100% { transform: translate(calc(-300 * var(--S)), calc(10 * var(--S))) scale(-1.5, 1.5); opacity: 0; }
+}
+
+/* Lá khô rơi chao qua lại từ cây bên trái. */
+.wch-leaf {
+  background: var(--hf-leaf);
+  opacity: 0;
+  animation: wch-leaf calc(9s + var(--i) * 1.1s) ease-in-out calc(var(--i) * -1.7s) infinite;
+}
+.wch-leaf.wch-shake { animation: wch-leaf 2.6s ease-in both; }
+@keyframes wch-leaf {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  8% { opacity: 1; }
+  25% { transform: translate(calc(8 * var(--S)), calc(28 * var(--S))) rotate(90deg); }
+  50% { transform: translate(calc(-4 * var(--S)), calc(60 * var(--S))) rotate(200deg); }
+  75% { transform: translate(calc(10 * var(--S)), calc(92 * var(--S))) rotate(300deg); opacity: 0.9; }
+  100% { transform: translate(calc(2 * var(--S)), calc(124 * var(--S))) rotate(400deg); opacity: 0; }
+}
+
+/* Sét: trời loé trắng hai nhịp, tia sét ở chân trời loé theo. */
+.wch-flash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--hf-flash), transparent 70%);
+  opacity: 0;
+  animation: wch-flash 1.6s linear both;
+}
+.wch-bolt {
+  background: url('/art/skins/horrorfic-chess/fx-bolt.png') 0 0 / 200% 100% no-repeat;
+  background-position-x: calc(var(--f) * 100%);
+  filter: drop-shadow(0 0 calc(4 * var(--S)) var(--cold));
+  opacity: 0;
+  animation: wch-flash 1.6s steps(1) both;
+}
+@keyframes wch-flash { 0% { opacity: 0; } 4% { opacity: 1; } 10% { opacity: 0.1; } 15% { opacity: 0.85; } 26% { opacity: 0.2; } 34%, 100% { opacity: 0; } }
+
+/* Hồn ma: trồi khỏi mộ rồi tan, hoặc hiện ra nhìn qua ô cửa nhà thờ đổ. */
+.wch-ghost {
+  background-image: url('/art/skins/horrorfic-chess/fx-ghost.png');
+  opacity: 0;
+  animation: wch-ghost-rise 6s ease-in-out both;
+}
+.wch-ghost-glow { --c: var(--cold); animation: wch-ghost-glow 6s ease-in-out both; }
+.wch-haunt[data-kind='window'] .wch-ghost { animation-name: wch-ghost-window; }
+@keyframes wch-ghost-rise {
+  0% { transform: translate(0, calc(14 * var(--S))) scale(0.8, 0.4); opacity: 0; }
+  20% { transform: translate(0, 0) scale(1); opacity: 0.9; }
+  45% { transform: translate(calc(-5 * var(--S)), calc(-8 * var(--S))) scale(1.05, 0.95); }
+  70% { transform: translate(calc(5 * var(--S)), calc(-16 * var(--S))) scale(0.95, 1.05); opacity: 0.8; }
+  100% { transform: translate(calc(10 * var(--S)), calc(-30 * var(--S))) scale(1.1); opacity: 0; }
+}
+@keyframes wch-ghost-window {
+  0% { transform: translateY(calc(3 * var(--S))); opacity: 0; }
+  25% { opacity: 0.85; }
+  50% { transform: translateY(calc(-1 * var(--S))); }
+  75% { opacity: 0.85; transform: translateY(calc(1 * var(--S))); }
+  100% { transform: translateY(calc(-2 * var(--S))); opacity: 0; }
+}
+@keyframes wch-ghost-glow { 0%, 100% { opacity: 0; } 25%, 70% { opacity: 0.55; } }
+
+.wch-glint {
+  background-image: url('/art/skins/horrorfic-chess/fx-glint.png');
+  animation: wch-glint 1.1s ease-out 0.2s both;
+}
+@keyframes wch-glint { 0% { transform: scale(0) rotate(0); opacity: 0; } 40% { transform: scale(1.5) rotate(45deg); opacity: 1; } 100% { transform: scale(0) rotate(90deg); opacity: 0; } }
+.wch-mist {
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--cold) 30%, transparent), transparent 70%);
+  animation: wch-mist 2.6s ease-out both;
+}
+.wch-mist.wch-warm { background: radial-gradient(ellipse, var(--hf-mist), transparent 70%); }
+@keyframes wch-mist { 0% { transform: scale(0.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.5) translateY(calc(-6 * var(--S))); opacity: 0; } }
+
+/* Bàn tay xương trồi khỏi huyệt: khung cắt ở miệng huyệt nên tay như chui từ dưới đất lên. */
+.wch-pit { overflow: hidden; }
+.wch-hand {
+  position: absolute;
+  left: calc(8 * var(--S));
+  bottom: 0;
+  width: calc(12 * var(--S));
+  height: calc(22 * var(--S));
+  background: url('/art/skins/horrorfic-chess/fx-hand.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  animation: wch-hand 2.6s ease-in-out both;
+}
+@keyframes wch-hand {
+  0% { transform: translateY(100%); }
+  30% { transform: translateY(8%) rotate(-4deg); }
+  42% { transform: translateY(4%) rotate(6deg); }
+  54% { transform: translateY(6%) rotate(-5deg); }
+  66% { transform: translateY(4%) rotate(3deg); }
+  100% { transform: translateY(100%); }
+}
+.wch-spark {
+  background: var(--cold);
+  animation: wch-rise 1.6s ease-out calc(var(--i) * 0.12s) both;
+}
+@keyframes wch-rise { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(calc((var(--i) - 1.5) * 4 * var(--S)), calc(-22 * var(--S))); opacity: 0; } }
+
+/* ---------- Ngày ---------- */
+.wch-beams {
+  background-image: url('/art/skins/horrorfic-chess/fx-beams.png');
+  opacity: 0.4;
+  animation: wch-beams 9s ease-in-out infinite;
+}
+@keyframes wch-beams { 0%, 100% { opacity: 0.35; } 45% { opacity: 0.95; } 60% { opacity: 0.8; } }
+.wch-ash {
+  background: var(--hf-ash);
+  opacity: 0;
+  animation: wch-ash calc(12s + var(--i) * 0.9s) linear calc(var(--i) * -2.3s) infinite;
+}
+@keyframes wch-ash {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 0.9; }
+  50% { transform: translate(calc(10 * var(--S)), calc(50 * var(--S))) rotate(180deg); }
+  90% { opacity: 0.7; }
+  100% { transform: translate(calc(-4 * var(--S)), calc(100 * var(--S))) rotate(360deg); opacity: 0; }
+}
+.wch-smoke {
+  background-image: url('/art/skins/horrorfic-chess/fx-smoke.png');
+  opacity: 0;
+  animation: wch-smoke calc(8s + var(--i) * 0.9s) ease-out calc(var(--i) * -1.7s) infinite;
+}
+.wch-smoke.wch-once { animation: wch-smoke 2.6s ease-out both; }
+@keyframes wch-smoke {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  15% { opacity: 0.6; }
+  100% { transform: translate(calc(14 * var(--S)), calc(-90 * var(--S))) scale(2); opacity: 0; }
+}
+.wch-ember {
+  background: var(--fire);
+  box-shadow: 0 0 calc(3 * var(--S)) var(--hot), 0 0 calc(1 * var(--S)) var(--fire);
+  animation: wch-ember calc(4.5s + var(--i) * 0.13s) ease-out calc(var(--i) * -0.83s) infinite;
+}
+@keyframes wch-ember {
+  0% { transform: translate(0, 0); opacity: 0; background: var(--hf-ember-hot); }
+  10% { opacity: 1; }
+  40% { transform: translate(calc(5 * var(--S)), calc(-30 * var(--S))); background: var(--fire); }
+  70% { transform: translate(calc(-3 * var(--S)), calc(-52 * var(--S))); opacity: 0.8; background: var(--hf-ember-mid); }
+  100% { transform: translate(calc(4 * var(--S)), calc(-74 * var(--S))); opacity: 0; background: var(--hf-ember-cold); }
+}
+.wch-dust {
+  background: var(--hf-dust);
+  box-shadow: 0 0 calc(2 * var(--S)) var(--hf-dust);
+  animation: wch-dust calc(9s + var(--i) * 0.4s) ease-in-out calc(var(--i) * -1.9s) infinite;
+}
+@keyframes wch-dust {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  25% { opacity: 1; }
+  50% { transform: translate(calc(6 * var(--S)), calc(9 * var(--S))); opacity: 0.5; }
+  75% { transform: translate(calc(3 * var(--S)), calc(15 * var(--S))); opacity: 1; }
+}
+.wch-fall i {
+  position: absolute;
+  left: calc(var(--dx) * 3 * var(--S));
+  top: 0;
+  width: calc(4 * var(--S));
+  height: calc(4 * var(--S));
+  background: url('/art/skins/horrorfic-chess/fx-pebble.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: wch-pebble 1.5s cubic-bezier(0.5, 0, 0.9, 0.6) calc(var(--i) * 0.16s) both;
+}
+@keyframes wch-pebble {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 2 * var(--S)), calc(120 * var(--S))) rotate(270deg); opacity: 0; }
+}
+.wch-moss {
+  background: var(--hf-moss);
+  animation: wch-moss 1.8s ease-in calc(var(--i) * 0.18s) both;
+}
+@keyframes wch-moss { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(calc(2 * var(--S)), calc(20 * var(--S))); opacity: 0; } }
+
+/* Nhện thả tơ từ mép tường xuống, đung đưa, rồi leo ngược lên. */
+.wch-spider { transform-origin: 50% 0; animation: wch-swing 8s ease-in-out both; }
+.wch-thread {
+  position: absolute;
+  left: calc(6.5 * var(--S));
+  top: 0;
+  width: max(1px, calc(0.6 * var(--S)));
+  background: var(--hf-thread);
+  animation: wch-thread 8s ease-in-out both;
+}
+.wch-spider-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(14 * var(--S));
+  height: calc(12 * var(--S));
+  background: url('/art/skins/horrorfic-chess/fx-spider.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: wch-spider 8s ease-in-out both;
+}
+@keyframes wch-thread {
+  0% { height: 0; } 30% { height: calc(124 * var(--S)); } 36% { height: calc(116 * var(--S)); }
+  42%, 78% { height: calc(120 * var(--S)); } 100% { height: 0; }
+}
+@keyframes wch-spider {
+  0% { transform: translateY(0); } 30% { transform: translateY(calc(124 * var(--S))); } 36% { transform: translateY(calc(116 * var(--S))); }
+  42%, 78% { transform: translateY(calc(120 * var(--S))); } 100% { transform: translateY(0); }
+}
+@keyframes wch-swing { 0%, 40% { transform: rotate(0); } 50% { transform: rotate(3deg); } 60% { transform: rotate(-3deg); } 70%, 100% { transform: rotate(0); } }
+
+/* Quạ: lượn xuống đậu lên sọ bộ xương, nghiêng đầu, kêu, mổ, rồi vỗ cánh bay đi, rơi vài sợi lông. */
+.wch-crow { animation: wch-crow-path 9s both; }
+.wch-crow-fly, .wch-crow-sit {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+}
+.wch-crow-fly { animation: wch-crow-fly 9s linear both; }
+.wch-crow-fly b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url('/art/skins/horrorfic-chess/fx-crow.png') 0 0 / 600% 100% no-repeat;
+  animation: wch-crow-flap 0.24s steps(1) infinite;
+}
+.wch-crow-sit {
+  background: url('/art/skins/horrorfic-chess/fx-crow.png') 40% 0 / 600% 100% no-repeat;
+  animation: wch-crow-sit 9s linear both, wch-crow-pose 9s steps(1) both;
+}
+.wch-feather {
+  position: absolute;
+  left: calc((12 + var(--i) * 4) * var(--S));
+  top: calc(12 * var(--S));
+  width: calc(2 * var(--S));
+  height: calc(3 * var(--S));
+  background: var(--hf-crow);
+  opacity: 0;
+  animation: wch-feather 9s ease-in both;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+@keyframes wch-crow-path {
+  0% { transform: translate(calc(-150 * var(--S)), calc(-120 * var(--S))); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  29% { transform: translate(calc(-2 * var(--S)), calc(-5 * var(--S))); }
+  31%, 79% { transform: translate(0, 0); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  100% { transform: translate(calc(-180 * var(--S)), calc(-140 * var(--S))); }
+}
+@keyframes wch-crow-fly {
+  0%, 30% { opacity: 1; transform: none; }
+  30.5% { opacity: 0; transform: none; }
+  79.5% { opacity: 0; transform: scaleX(-1); }
+  80%, 100% { opacity: 1; transform: scaleX(-1); }
+}
+@keyframes wch-crow-flap { 0% { background-position-x: 0; } 50% { background-position-x: 20%; } }
+@keyframes wch-crow-sit { 0%, 30% { opacity: 0; } 30.5%, 79.5% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes wch-crow-pose {
+  0% { background-position-x: 40%; } 42% { background-position-x: 60%; } 50% { background-position-x: 40%; }
+  56% { background-position-x: 80%; } 63% { background-position-x: 40%; } 66% { background-position-x: 100%; }
+  70% { background-position-x: 40%; } 73% { background-position-x: 100%; } 76% { background-position-x: 40%; }
+}
+@keyframes wch-feather {
+  0%, 79% { opacity: 0; transform: translate(0, 0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--i) * 4 * var(--S)), calc(34 * var(--S))) rotate(160deg); }
+}
+
+/* Chuột chạy dọc nền dưới, dừng lại hít ngửi rồi chạy tiếp. */
+.wch-rat { animation: wch-rat-ltr 7s linear both; }
+.wch-rat[data-dir='rtl'] { animation-name: wch-rat-rtl; }
+.wch-rat-run, .wch-rat-sniff {
+  position: absolute;
+  inset: 0;
+  background: url('/art/skins/horrorfic-chess/fx-rat.png') 0 0 / 400% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.wch-rat-run { animation: wch-rat-legs 0.24s steps(1) infinite, wch-rat-runvis 7s linear both; }
+.wch-rat-sniff { background-position-x: 100%; animation: wch-rat-sniffvis 7s linear both, wch-rat-nose 0.4s steps(1) infinite; }
+@keyframes wch-rat-ltr {
+  0% { transform: translateX(calc(-40 * var(--S))); }
+  20%, 42% { transform: translateX(calc(130 * var(--S))); }
+  100% { transform: translateX(calc(680 * var(--S))); }
+}
+@keyframes wch-rat-rtl {
+  0% { transform: translateX(calc(680 * var(--S))) scaleX(-1); }
+  20%, 42% { transform: translateX(calc(474 * var(--S))) scaleX(-1); }
+  100% { transform: translateX(calc(-40 * var(--S))) scaleX(-1); }
+}
+@keyframes wch-rat-legs { 0% { background-position-x: 0; } 33% { background-position-x: 33.333%; } 66% { background-position-x: 66.667%; } }
+@keyframes wch-rat-runvis { 0%, 20% { opacity: 1; } 20.5%, 41.5% { opacity: 0; } 42%, 100% { opacity: 1; } }
+@keyframes wch-rat-sniffvis { 0%, 20% { opacity: 0; } 20.5%, 41.5% { opacity: 1; } 42%, 100% { opacity: 0; } }
+@keyframes wch-rat-nose { 0% { transform: translateY(0); } 50% { transform: translateY(calc(-0.5 * var(--S))); } }
+
+/* Quầng sáng theo con trỏ, chỉ thấy ở phần nền (nằm sau mọi khung nội dung). */
+.wch-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 220px;
+  height: 220px;
+  margin: -110px 0 0 -110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--hf-cursor-night), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  will-change: transform;
+}
+.wca-horror[data-mode='day'] .wch-cursor { background: radial-gradient(circle, var(--hf-cursor-day), transparent 65%); }
+.wch-cursor[data-on] { opacity: 1; }
+@media (hover: none) {
+  .wch-cursor { display: none; }
+}

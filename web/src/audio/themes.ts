@@ -1,6 +1,13 @@
 import type { MessageKey } from '../i18n/messages/vi';
 export type VisualThemeId = 'classic-dark' | 'meadow-light' | 'sakura-blossom' | 'royal-crimson';
-export type SoundPackId = 'chess-default' | 'pixel-default' | VisualThemeId;
+export type SoundPackId = 'chess-default' | 'chess-electronic' | 'pixel-default' | VisualThemeId;
+
+export const ONLINE_SFX_NAMES = [
+  'online-game-canceled',
+  'online-draw-offered',
+  'online-disconnected',
+  'online-reconnected',
+] as const;
 
 export type SfxName =
   | 'move'
@@ -15,10 +22,12 @@ export type SfxName =
   | 'game-draw'
   | 'puzzle-correct'
   | 'clock-low'
-  | 'ui-click';
+  | 'ui-click'
+  | typeof ONLINE_SFX_NAMES[number];
 
 export const SOUND_PACK_IDS: readonly SoundPackId[] = [
   'chess-default',
+  'chess-electronic',
   'pixel-default',
   'classic-dark',
   'meadow-light',
@@ -44,6 +53,7 @@ export const SFX_NAMES: readonly SfxName[] = [
 
 export const SOUND_PACK_LABELS: Record<SoundPackId, MessageKey> = {
   'chess-default': "soundPack.chess-default",
+  'chess-electronic': "soundPack.chess-electronic",
   'pixel-default': "soundPack.pixel-default",
   'classic-dark': "soundPack.classic-dark",
   'meadow-light': "soundPack.meadow-light",

@@ -1,4 +1,4 @@
-import { isSoundPackId, SFX_NAMES, type SfxName, type SoundPackId } from './themes';
+import { isSoundPackId, ONLINE_SFX_NAMES, SFX_NAMES, type SfxName, type SoundPackId } from './themes';
 
 export const AUDIO_SETTINGS_KEY = 'co-vua:audio-settings';
 const DEDUP_WINDOW_MS = 35;
@@ -145,7 +145,8 @@ export function sfxUrl(
   baseUrl = import.meta.env.BASE_URL ?? '/',
 ): string {
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  return `${normalizedBase}audio/sfx/${pack}/${name}.wav`;
+  const folder = name.startsWith('online-') ? 'online' : pack;
+  return `${normalizedBase}audio/sfx/${folder}/${name}.wav`;
 }
 
 export function loadAudioSettings(storage: Storage | null = safeBrowserStorage()): AudioSettings {
@@ -223,7 +224,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
   }
 
   function loadBuffer(name: SfxName, pack: SoundPackId): Promise<AudioBufferLike | null> {
-    const key = `${pack}:${name}`;
+    const key = sfxUrl(name, pack, options.baseUrl);
     const cached = bufferCache.get(key);
     if (cached) return Promise.resolve(cached);
 
@@ -233,14 +234,13 @@ export function createSoundManager(options: ManagerOptions = {}) {
     const ctx = ensureContext();
     if (!ctx) return Promise.resolve(null);
 
-    const url = sfxUrl(name, pack, options.baseUrl);
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer =
       controller && typeof setTimeout === 'function'
         ? setTimeout(() => controller.abort(), fetchTimeoutMs)
         : null;
 
-    const task = fetchBuffer(url, controller ? controller.signal : ({} as AbortSignal))
+    const task = fetchBuffer(key, controller ? controller.signal : ({} as AbortSignal))
       .then((ab) => {
         const activeCtx = ensureContext();
         if (!activeCtx) return null;
@@ -267,7 +267,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
     if (!ensureContext()) return;
     const prevAttempt = preloadedPacks.get(targetPack);
     if (prevAttempt !== undefined) {
-      const missing = SFX_NAMES.filter((name) => !bufferCache.has(`${targetPack}:${name}`));
+      const missing = SFX_NAMES.filter((name) => !bufferCache.has(sfxUrl(name, targetPack, options.baseUrl)));
       if (missing.length === 0) return;
       // Chỉ thử nạp lại toàn gói khi đã qua 3s kể từ lần thử trước để tránh spam mạng khi ngoại tuyến.
       if (now() - prevAttempt < 3000) return;
@@ -280,6 +280,11 @@ export function createSoundManager(options: ManagerOptions = {}) {
       const batch = SFX_NAMES.slice(i, i + PRELOAD_CONCURRENCY);
       await Promise.all(batch.map((name) => loadBuffer(name, targetPack)));
     }
+  }
+
+  async function preloadOnlineSfx(): Promise<void> {
+    if (!settings.sfxEnabled) return;
+    await Promise.all(ONLINE_SFX_NAMES.map((name) => loadBuffer(name, settings.soundPack)));
   }
 
   function unlock(): void {
@@ -316,14 +321,14 @@ export function createSoundManager(options: ManagerOptions = {}) {
   }
 
   function playViaFallback(name: SfxName, pack: SoundPackId): boolean {
-    const key = `${pack}:${name}`;
+    const key = sfxUrl(name, pack, options.baseUrl);
     let audio = fallbackCache.get(key) ?? null;
     if (audio && !isFallbackHealthy(audio)) {
       fallbackCache.delete(key);
       audio = null;
     }
     if (!audio) {
-      audio = createAudio(sfxUrl(name, pack, options.baseUrl));
+      audio = createAudio(key);
       if (!audio) return false;
       fallbackCache.set(key, audio);
       const evict = () => {
@@ -379,7 +384,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
     lastPlayed.set(name, t);
 
     const pack = normalizeSoundPack(packOverride ?? settings.soundPack);
-    const key = `${pack}:${name}`;
+    const key = sfxUrl(name, pack, options.baseUrl);
     const ctx = ensureContext();
 
     if (ctx) {
@@ -423,6 +428,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
     updateSettings,
     reloadSettings,
     preloadPack,
+    preloadOnlineSfx,
     unlock,
     playSfx,
     clearCache,
@@ -437,7 +443,7 @@ export function playSfx(name: SfxName, packOverride?: SoundPackId): boolean {
   return soundManager.playSfx(name, packOverride);
 }
 
-/** Gắn âm thanh click toàn cục cho nút UI (bỏ qua ô bàn cờ và nút có data-sfx) và mở khóa AudioContext sớm. */
+/** Phát âm thanh điều khiển UI toàn cục và mở khóa AudioContext sớm. */
 export function installUiClickSfx(
   doc: Document | null = typeof document !== 'undefined' ? document : null,
   manager: Pick<SoundManager, 'playSfx'> & Partial<Pick<SoundManager, 'unlock' | 'preloadPack'>> = soundManager,
@@ -451,23 +457,33 @@ export function installUiClickSfx(
     manager.unlock?.();
   };
 
-  const onClick = (event: Event) => {
-    manager.unlock?.();
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-    if (target.closest('[data-sfx], [data-square], [data-sq], .board, .wcb, .wcb-frame')) return;
-    const control = target.closest('button, [role="button"], [role="tab"], [role="switch"], a.wc-btn');
+  function playControl(target: EventTarget | null, selector: string): void {
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-sfx], [data-square], [data-sq]')) return;
+    if (target.closest('.board, .wcb, .wcb-frame') && !target.closest('dialog')) return;
+    const control = target.closest(selector);
     if (!control) return;
     if (control.matches(':disabled') || control.getAttribute('aria-disabled') === 'true') return;
     manager.playSfx('ui-click');
+  }
+
+  const onClick = (event: Event) => {
+    manager.unlock?.();
+    playControl(event.target, 'button, [role="button"], [role="tab"], [role="switch"]:not(input), a[href], summary');
+  };
+
+  const onChange = (event: Event) => {
+    playControl(event.target, 'select, input[type="radio"], input[type="checkbox"]');
   };
 
   doc.addEventListener('pointerdown', onUnlock, { capture: true, passive: true });
   doc.addEventListener('keydown', onUnlock, { capture: true, passive: true });
   doc.addEventListener('click', onClick, { capture: true });
+  doc.addEventListener('change', onChange, { capture: true });
   return () => {
     doc.removeEventListener('pointerdown', onUnlock, { capture: true });
     doc.removeEventListener('keydown', onUnlock, { capture: true });
     doc.removeEventListener('click', onClick, { capture: true });
+    doc.removeEventListener('change', onChange, { capture: true });
   };
 }

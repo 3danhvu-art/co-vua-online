@@ -11,6 +11,7 @@ import { useAnalysis } from '../analysis/useAnalysis';
 import type { Engine } from '../bot/engine';
 import { useMoveSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
+import FacingToggle from '../ui/FacingToggle';
 import GameBoard from './GameBoard';
 import { guestLocalStore } from './guestStorage';
 import { clearMoves, loadMoves, saveMoves } from './storage';
@@ -82,6 +83,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
             </button>
             <button className="wc-btn" data-sfx={!moves.length || status.over ? 'game-start' : undefined} onClick={newGame}><Icon name="plus" />{t('newGame')}</button>
           </div>
+          <FacingToggle />
           {!guest && (
             <label className="wcc-eval">
               <input

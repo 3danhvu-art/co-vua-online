@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { type MoveInput, PRESETS, presetFor } from 'shared';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as sound from '../audio/soundManager';
 import { fakeWorkers } from './fakeBotWorker.test-utils';
 import WeirdBot from './WeirdBot';
 
@@ -42,7 +43,10 @@ beforeAll(() => {
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
 });
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('WeirdBot', () => {
   it('WeirdBot: cầm Đen thì máy đi trước', () => {
@@ -50,7 +54,7 @@ describe('WeirdBot', () => {
     render(<WeirdBot createWorker={create} random={() => 0.4} />);
     press('Khó');
     press('Đen');
-    expect(screen.getByText('Lắp ability cho Đen')).toBeTruthy();
+    expect(screen.getByText('Lắp kỹ năng cho Đen')).toBeTruthy();
     press('Bắt đầu');
     expect(saved()).toMatchObject({ v: 1, level: 'hard', human: 'b', moves: [] });
     // random() = 0.4 → bộ mẫu thứ 2 cho máy (Trắng); người giữ bộ đang lắp, đổi sang phía Đen.
@@ -226,6 +230,24 @@ describe('WeirdBot', () => {
     press('Xoay bàn');
     expect(result('e8')).toContain('result-win');
     expect(result('e1')).not.toContain('result-');
+  });
+
+  it.each([['w', 'game-lose'], ['b', 'game-win']] as const)('WeirdBot: phát kết quả từ phía %s', (human, sfx) => {
+    const play = vi.spyOn(sound, 'playSfx').mockReturnValue(true);
+    const fool: MoveInput[] = [{ from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' }, { from: 'g2', to: 'g4' }];
+    store(game(human, fool));
+    const { create, workers, reply } = fakeWorkers();
+    render(<WeirdBot createWorker={create} />);
+    expect(play).not.toHaveBeenCalled();
+
+    if (human === 'b') {
+      move('d8', 'h4');
+    } else {
+      const worker = workers[0];
+      reply(worker, { id: worker.sent[0].id, candidates: candidates({ from: 'd8', to: 'h4' }) });
+    }
+    press('Xoay bàn');
+    expect(play.mock.calls).toEqual([[sfx]]);
   });
 
   it('WeirdBot: bảng ván ghi mức và hai bên là Bạn / Máy', () => {

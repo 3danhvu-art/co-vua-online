@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ONLINE_SFX_NAMES, SFX_NAMES, SOUND_PACK_IDS } from '../src/audio/themes';
 import { signInTestProfile } from './auth';
 
 test.describe('Basic Chess End-to-End Suite', () => {
@@ -225,20 +226,22 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
   });
 
-  test('9. /audio/sfx: đủ 78 file WAV hợp lệ và tải phát đúng âm thanh trong /bot', async ({ page }) => {
-    const packs = ['chess-default', 'pixel-default', 'classic-dark', 'meadow-light', 'sakura-blossom', 'royal-crimson'];
-    const names = [
-      'move', 'capture', 'castle', 'check', 'promote', 'illegal',
-      'game-start', 'game-win', 'game-lose', 'game-draw', 'puzzle-correct', 'clock-low', 'ui-click',
-    ];
-    for (const pack of packs) {
-      for (const name of names) {
+  test('9. /audio/sfx: mọi gói có đủ WAV hợp lệ và /bot tải được SFX mặc định', async ({ page }) => {
+    for (const pack of SOUND_PACK_IDS) {
+      for (const name of SFX_NAMES) {
         const res = await page.request.get(`/audio/sfx/${pack}/${name}.wav`);
         expect(res.status(), `HTTP lỗi cho ${pack}/${name}.wav`).toBe(200);
         const body = await res.body();
         expect(body.subarray(0, 4).toString('ascii')).toBe('RIFF');
         expect(body.subarray(8, 12).toString('ascii')).toBe('WAVE');
       }
+    }
+    for (const name of ONLINE_SFX_NAMES) {
+      const res = await page.request.get(`/audio/sfx/online/${name}.wav`);
+      expect(res.status()).toBe(200);
+      const body = await res.body();
+      expect(body.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(body.subarray(8, 12).toString('ascii')).toBe('WAVE');
     }
 
     const sfxUrls: string[] = [];
