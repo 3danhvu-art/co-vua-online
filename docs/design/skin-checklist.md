@@ -2,7 +2,7 @@
 
 Ngày 2026-12-11. Bản chung cho mọi vai. Phần art chi tiết (kích thước file, quy tắc vẽ, VFX theo độ hiếm) nằm ở `docs/design/art/skin-checklist.md`, do AI 3 giữ (đã có trên `main`). Thiết kế tổng: `docs/superpowers/specs/2026-12-11-board-skin-shop-design.md`.
 
-Một skin gồm bàn cờ, bộ quân, giao diện web, âm thanh và VFX của bàn. Mỗi skin có một giao diện cố định; nút Ngày/Đêm chỉ còn ở skin mặc định.
+Một skin gồm bàn cờ, bộ quân, giao diện web, âm thanh và VFX của bàn. Mỗi skin có một giao diện cố định; nút Ngày/Đêm chỉ còn ở skin mặc định và skin huyền thoại. Skin huyền thoại (legendary) có hai bộ giao diện web: Ngày theo màu phe trắng, Đêm theo màu phe đen (`baseTheme: null` trong `web/src/ui/skin.ts`, hai khối `[data-theme='light']` và `[data-theme='dark']` trong `web/src/ui/skins/<id>.css`).
 
 ## Ai làm phần nào
 
@@ -15,11 +15,11 @@ Claude (code) viết code và quản lý cả shop lẫn bàn cờ, nhận đồ
 | 2. Token giao diện web | Claude (code) | Không có; token bàn cờ lấy từ `skin.json` của AI art |
 | 3. Hình ảnh bàn và quân | AI art (AI 3) | PNG theo phần art, `skin.json` (có token bàn cờ) |
 | 4. Âm thanh | AI âm thanh | 13 file WAV, PCM 16 bit, mono, 44,1 kHz, đúng tên ở phần 4 |
-| 5. VFX của skin | AI art (AI 3) viết CSS trong `web/src/ui/board-effects.css`; Claude (code) giữ điểm móc | Sprite, `fx/fx.json`, ghi lại mỗi lần sửa CSS trong `docs/design/art/report.md` |
+| 5. VFX của skin | AI VFX (AI 2) viết sprite và CSS trong `web/src/ui/board-effects.css` (từ 2026-12-12); Claude (code) giữ điểm móc | Sprite, `fx/fx.json`, ghi lại mỗi lần sửa CSS trong `docs/design/vfx/report.md` |
 | 6. Trang shop và giao diện | Claude (code) thiết kế và dựng | Không có; trạng thái cần có: Mua được, Không đủ Wpoint, Đã có, Đang dùng, Chỉ từ sự kiện |
 | 7. Kiểm tra | Claude (code) | Lỗi tìm được gửi lại cho AI làm phần đó |
 
-Hiệu ứng ability, card, thời tiết và board skill dùng chung mọi skin, vẫn là việc của AI VFX (AI 2).
+Toàn bộ VFX, gồm hiệu ứng ability, card, thời tiết, board skill và VFX của từng skin, là việc của AI VFX (AI 2) từ 2026-12-12.
 
 ## 0. Nền móng (đã làm ở PR số 4)
 
@@ -39,9 +39,18 @@ Hiệu ứng ability, card, thời tiết và board skill dùng chung mọi skin
 
 Skin bán đầu tiên: `sakura-blossom` (thường, 3.000 Wpoint) và `royal-crimson` (hiếm, 8.000 Wpoint).
 
+Tình trạng (2026-12-12):
+
+| Skin | Ảnh và quân | Giao diện web | Âm thanh | VFX | Mở bán trên Supabase |
+| --- | --- | --- | --- | --- | --- |
+| `sakura-blossom` | Đủ | Xong: token trang, ô washi trên cả hai bàn, thẻ shop, xem thử | 13 âm | Không cần (thường) | Staging bật; prod chờ duyệt |
+| `royal-crimson` | Đủ (bàn vẽ cả tấm) | Xong: token trang, khung vàng đôi, ảnh bàn trên cả hai bàn, thẻ shop, xem thử | 13 âm | Còn thiếu: idle, move, capture (bắt buộc với hiếm) | Staging bật; prod chờ duyệt |
+
+Token mới cho ảnh bàn: `--sq-light-img`, `--sq-dark-img` (ảnh từng ô), `--board-img` (ảnh cả bàn) cùng `--board-light`, `--board-dark` (màu ô đặt trên ảnh, thường là trong suốt).
+
 ## 2. Token màu (`theme.css`)
 
-- [ ] Nền trang: `--page`, `--page-2`, `--page-art`.
+- [ ] Nền trang: `--page`, `--page-2`, `--page-art` (lớp lặp, cũng hiện ở sân khấu thẻ shop), `--page-decor` (họa tiết cố định theo khung nhìn như cây, cờ, góc trang trí; chỉ vẽ trên body; có bản nhỏ hơn cho màn dưới 768px). Ảnh vẽ bằng `web/scripts/skin-decor/`.
 - [ ] Khung và thẻ: `--panel`, `--panel-2`, `--edge`, `--shadow`.
 - [ ] Chữ: `--text`, `--text-2`.
 - [ ] Màu nhấn và nút: `--accent`, `--accent-ink`, `--accent-text`, `--accent-deco`, `--confirm`, `--confirm-ink`, `--danger`, `--on-danger`.
@@ -81,6 +90,7 @@ Viết CSS theo lớp, không theo `<html>`, vì `<html data-skin>` luôn là sk
 |---|---|---|---|
 | `move` hoặc `capture`, thêm `promote` nếu phong cấp | ô đích | 1,2 giây sau khi có một nước mới, rồi gỡ | bên vừa đi |
 | `check` | ô vua bị chiếu | suốt lúc bị chiếu | bên chiếu |
+| `mate` | ô vua bị chiếu hết (vua của mình hoặc của đối thủ) | khi ván kết thúc bằng chiếu hết, cả cờ thường lẫn Weird | bên bị chiếu hết |
 | `idle` | mỗi ô có quân (chỉ là lớp, không ghi vào `data-fx` của ô) | luôn có | chủ quân |
 | `ambient` | lớp phủ cả bàn | luôn có | của bạn |
 | `eval-<loại>` | ô đích của nước được đánh giá | suốt lúc dấu đánh giá hiện (chỉ khi người chơi bật) | của bạn |

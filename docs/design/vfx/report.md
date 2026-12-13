@@ -77,3 +77,25 @@ Checked by `web/src/vfx/vfx.test.ts`: for the painter effects (burn, bash), inte
 - Mount two canvases (under and over the pieces) on `PixelBoard` and `GameBoard` and call the two functions from the `WeirdEvent` stream (`skill`, `burned`, `push`) and the weather tiles. For `burned` and a piece lost in a hole (`fell`), pass the piece image as `sprite` and remove the piece at once. For Ice Wall and Chill, start one loop per square with that square's piece (restart it when the piece changes). Nothing here touches game logic.
 - Needed for later effects: events for freeze, weakened and stun ending, or permission to read `piece.stun`, `piece.weak`, `piece.burn` directly for status effects.
 - The old CSS weather marks (`.wcb-fx.wall` and friends, gradients and flicker) break the alpha and no-gradient rule; they can be replaced by these effects once wired.
+
+## Board skin VFX
+
+Sprite strips per skin in `web/public/art/skins/<id>/fx/` (format: `docs/design/art/skin-checklist.md` section 4: 40x40 frames, alpha 0/255, at most 4 colours plus outline, 12 fps), played by CSS on the `.wc-fx` hooks in `web/src/ui/board-effects.css`. Each strip ends with one blank frame so the layer ends empty; the layer is invisible during the 180 ms slide. Hidden in reduced motion and with move effects off. Sources (pixelfx) and previews in `docs/design/vfx/skins/<id>/`.
+
+| Skin | Effect | Frames | Layer | Look |
+|---|---|---|---|---|
+| `sakura-blossom` (rare) | `move` | 6 (0.5 s) | under | a ring of pollen dust, eight cherry petals burst from the foot and whirl half a turn round the piece's sides, shrinking away |
+| `sakura-blossom` (rare) | `capture` | 8 (0.67 s) | over | a blossoming branch whips across the square corner to corner with a white streak and a flash ring, snaps away, the taken piece breaks into a storm of petals that flutter down to the edges; the middle 20x20 is clear from frame 3 |
+| `royal-crimson` (epic) | `move` | 6 (0.5 s) | under | a gold royal seal stamps under the foot, four damask diamonds fly out, four-point glints pop at the sides; **pawns**: a plain wine carpet with gold hems rolls out and frays |
+| `royal-crimson` (epic) | `capture` | 8 (0.67 s) | over | by the capturing piece (read from its image with `:has()`): queen and king a gold sword slash then gold coins; rook a shield ram; bishop gold lightning from above; knight hoof prints and clods; pawn a spear thrust, silver for white and black iron for black |
+| `royal-crimson` (epic) | `idle` | 8 loop (6 fps) | over | rook, knight, bishop, queen: a small gold glint walks the upper outline, outside the silhouette, at most 6 px a frame; king: its crown gems twinkle in turn and a gold mote circles the crown; pawns none. Squares start at different frames |
+| `royal-crimson` (epic) | `promote` | 12 (1 s) | over | gold beams rise up both edges, a ring at the foot, a laurel of glints closes over the head, glints rain down |
+| `royal-crimson` (epic) | `mate` | 12 (1 s) | over | a gold crown pops off the king, spins as it arcs aside and clatters at the edge. On the checkmated king's square (hook added in PR #21) |
+| `royal-crimson` (epic) | `result-win` / `result-lose` / `result-draw` | 24 (2 s) | over | gold fireworks and confetti / wine drapes fall from the top corners and lift / a silver and a gold sword cross over the head, then stand at the edges |
+| `pet-board` (common, move only by request: starter skin, later an event skin) | `move` | 6 (0.5 s) | under | paw prints stamp into the free corners round the head-shaped piece: top left, top right, then the bottom pair as it sits, each kicking cream dust; toes wear away first, then the pads. 2 colours |
+
+Log of `board-effects.css` edits:
+- 2026-12-12: sakura-blossom `move` and `capture` rules (owner-approved draft).
+- 2026-12-12: royal-crimson `move` and `capture` rules, capture chosen per piece with `:has(img[src$='/<code>.png'])` (owner-approved draft); shared `wc-fx-strip` keyframes.
+- 2026-12-12: royal-crimson `idle` (per piece via `:has()`, phase by `:nth-child(5n+k)`), `promote`, `mate`, `result-*`; shared `wc-fx-loop8` keyframes.
+- 2026-12-12 (Claude code, owner reported the skin VFX could not be seen): sakura-blossom and royal-crimson `move` layer moved over the piece (z-index 3; under the piece only 1 to 4 percent of the square stayed visible on the pixel board), and all four strips slowed to 8 fps (move 0.75 s, capture 1 s, still inside the 1.2 s hook). AI 2 may redraw the move strips larger instead.

@@ -8,6 +8,7 @@ import { outcomeFor } from '../ui/board-fx';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useSkin } from '../ui/SkinProvider';
 import { CARD } from '../ui/game-data';
+import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
   ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
@@ -199,8 +200,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
             orientation={orientation}
             enabled={!status.over}
             lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
-            fx={step === null ? fx : null}
-            vfx={step === null ? vfx : null}
+            fx={step === null && !saved.reviewUnlocked ? fx : null}
+            vfx={step === null && !saved.reviewUnlocked ? vfx : null}
             result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
             onMove={play}
             onSelect={setInspect}
@@ -220,6 +221,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
         canUndo={saved.moves.length > 0 && !saved.reviewUnlocked}
         onUndo={() => onChange(saved.moves.slice(0, -1))}
         onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
+        facingToggle={<FacingToggle />}
         onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
       >
         {boardState.weather && <WeatherBox weather={boardState.weather} />}

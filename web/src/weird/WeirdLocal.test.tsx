@@ -133,25 +133,34 @@ describe('WeirdLocal', () => {
     expect(square('c7').getAttribute('aria-label')).toContain('Tốt đen');
     expect(square('a5').getAttribute('aria-label')).toContain('Tượng trắng');
     expect(badges('c7')).toBe(1); // Shield đã lộ cho cả hai bên
-    expect(square('c7').className).not.toContain('hit'); // fx: bị chặn không phải là ăn
-    expect(screen.getByRole('grid', { name: 'Bàn cờ Weird' }).className).not.toContain('shake');
+    expect(square('c7').dataset.fx).toBeUndefined();
+    expect(square('c7').querySelector('.wcb-piece.slide')).toBeNull();
     const black = screen.getByRole('list', { name: 'Ability của Đen' });
     expect(within(black).getByText('Shield (đã lộ)')).toBeTruthy();
     expect(within(black).getByText('Zombie')).toBeTruthy();
+    click('c7');
+    const panel = within(document.querySelector<HTMLElement>('.wcm-piece')!);
+    expect(panel.getByText('Shield')).toBeTruthy();
+    expect(panel.getByText('Đã lộ')).toBeTruthy();
   });
 
-  it('ván mới không lộ ability nào ngoài hai danh sách tên', () => {
+  it('chỉ hiện kỹ năng chưa lộ khi chọn quân của bên đang đi', () => {
     localStorage.setItem(KEY, vsDefense());
     render(<WeirdLocal />);
     expect(leaks()).toEqual([]);
     expect(screen.getByRole('list', { name: 'Ability của Trắng' }).querySelectorAll('li')).toHaveLength(8);
     expect(screen.getByRole('list', { name: 'Ability của Đen' }).querySelectorAll('li')).toHaveLength(8);
     click('c7'); // Tốt mang Shield của Đen
-    expect(screen.getByText(/Chưa lộ ability/)).toBeTruthy();
+    expect(screen.getByText(/Chưa lộ kỹ năng/)).toBeTruthy();
     expect(screen.queryByText(/Không có ability/)).toBeNull();
     expect(leaks()).toEqual([]);
-    click('e2'); // quân của chính bên đi cũng không hiện khi chưa giữ nút
-    expect(screen.getByText(/Chưa lộ ability/)).toBeTruthy();
+    click('e2');
+    const panel = within(document.querySelector<HTMLElement>('.wcm-piece')!);
+    expect(panel.getByText('Tốt e2')).toBeTruthy();
+    expect(panel.getByText('Bash Push')).toBeTruthy();
+    expect(panel.getByText('Chưa lộ')).toBeTruthy();
+    click('a2');
+    expect(panel.getByText(/Không có kỹ năng/)).toBeTruthy();
     expect(leaks()).toEqual([]);
   });
 
@@ -173,7 +182,7 @@ describe('WeirdLocal', () => {
     click('a1');
     for (const sq of ['a3', 'a4', 'a5', 'a6', 'a7']) expect(square(sq).className).toContain('abt');
     expect(badges('a1')).toBe(1); // huy hiệu Jump của mình, mờ vì chưa lộ
-    expect(leaks()).toEqual([]);
+    expect(leaks()).toEqual(['Jump']);
     click('c7'); // quân Đen mang Shield ẩn: không có ô đi, không dấu ability
     const marked = screen.getAllByRole('gridcell').filter((c) => /\b(tgt|cap|abt)\b/.test(c.className));
     expect(marked).toHaveLength(0);
@@ -238,6 +247,29 @@ describe('WeirdLocal', () => {
     expect(screen.queryByRole('dialog', { name: 'Chọn cách đi' })).toBeNull();
     expect(saved().moves.at(-1)).toEqual({ from: 'e4', to: 'd5', via: 'normal' });
     expect(square('d5').getAttribute('aria-label')).toContain('Tốt trắng');
+  });
+
+  it('chỉ phát chuyển động khi có nước mới và giữ nguyên lưới khi ăn quân', () => {
+    localStorage.setItem(KEY, v2([{ from: 'e2', to: 'e4' }, { from: 'd7', to: 'd5' }]));
+    render(<WeirdLocal />);
+    const grid = screen.getByRole('grid', { name: 'Bàn cờ Weird' });
+    expect(square('d5').dataset.fx).toBeUndefined();
+    expect(grid.querySelector('.slide')).toBeNull();
+
+    move('e4', 'd5');
+    const movingPiece = square('d5').querySelector('.wcb-piece.slide');
+    expect(movingPiece).not.toBeNull();
+    expect(square('d5').dataset.fx).toBe('capture');
+    expect(grid.querySelector('.wcb-burst, .wcb-sq.hit')).toBeNull();
+    click('h7');
+    expect(screen.getByRole('grid', { name: 'Bàn cờ Weird' })).toBe(grid);
+    expect(square('d5').querySelector('.wcb-piece.slide')).toBe(movingPiece);
+
+    ready('Đi lại');
+    expect(square('d5').dataset.fx).toBeUndefined();
+    expect(grid.querySelector('.slide')).toBeNull();
+    move('e4', 'd5');
+    expect(square('d5').dataset.fx).toBe('capture');
   });
 
   it('chuột phải vào ô đích là dùng ability (Bash Push), không hỏi', () => {

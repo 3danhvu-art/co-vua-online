@@ -1,0 +1,245 @@
+{
+  "tileSize": 40,
+  "boardSize": {
+    "width": 320,
+    "height": 320
+  },
+  "orientation": "white",
+  "boardOrigin": "top-left, a8",
+  "layers": [
+    "board-base.png",
+    "props",
+    "pieces",
+    "piece-vfx"
+  ],
+  "placements": [
+    {
+      "id": "01-loose-stones",
+      "sprite": "props/loose-stones.png",
+      "label": "Đá vụn",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 25,
+        "y": 44
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 19,
+        "y": 21
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 44,
+        "y": 65
+      }
+    },
+    {
+      "id": "02-planted-sword",
+      "sprite": "props/planted-sword.png",
+      "label": "Kiếm cắm",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 240,
+        "y": 12
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 15,
+        "y": 28
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 255,
+        "y": 40
+      }
+    },
+    {
+      "id": "03-broken-blade",
+      "sprite": "props/broken-blade.png",
+      "label": "Kiếm gãy",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 5,
+        "y": 62
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 12,
+        "y": 23
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 17,
+        "y": 85
+      }
+    },
+    {
+      "id": "04-fallen-sword",
+      "sprite": "props/fallen-sword.png",
+      "label": "Kiếm dài",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 143,
+        "y": 82
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 30,
+        "y": 10
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 173,
+        "y": 92
+      }
+    },
+    {
+      "id": "05-loose-stones",
+      "sprite": "props/loose-stones.png",
+      "label": "Đá vụn",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 74,
+        "y": 112
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 20,
+        "y": 21
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 94,
+        "y": 133
+      }
+    },
+    {
+      "id": "06-bones-folded",
+      "sprite": "props/bones-folded.png",
+      "label": "Xương cuộn",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 187,
+        "y": 121
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 22,
+        "y": 21
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 209,
+        "y": 142
+      }
+    },
+    {
+      "id": "07-planted-axe",
+      "sprite": "props/planted-axe.png",
+      "label": "Rìu cắm",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 18,
+        "y": 159
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 24,
+        "y": 27
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 42,
+        "y": 186
+      }
+    },
+    {
+      "id": "08-broken-blade",
+      "sprite": "props/broken-blade.png",
+      "label": "Kiếm gãy",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 269,
+        "y": 164
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 27,
+        "y": 23
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 296,
+        "y": 187
+      }
+    },
+    {
+      "id": "09-discarded-dagger",
+      "sprite": "props/discarded-dagger.png",
+      "label": "Dao găm",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 221,
+        "y": 214
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 14,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 235,
+        "y": 230
+      }
+    },
+    {
+      "id": "10-bones-resting",
+      "sprite": "props/bones-resting.png",
+      "label": "Hài cốt nằm",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 74,
+        "y": 239
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 21,
+        "y": 21
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 95,
+        "y": 260
+      }
+    },
+    {
+      "id": "11-loose-stones",
+      "sprite": "props/loose-stones.png",
+      "label": "Đá vụn",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 49,
+        "y": 267
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 19,
+        "y": 21
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 68,
+        "y": 288
+      }
+    },
+    {
+      "id": "12-planted-spear",
+      "sprite": "props/planted-spear.png",
+      "label": "Giáo cắm",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 278,
+        "y": 261
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 25,
+        "y": 29
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 303,
+        "y": 290
+      }
+    }
+  ]
+}

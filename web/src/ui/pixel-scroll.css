@@ -1,0 +1,104 @@
+/* Thanh cuộn pixel của PixelScroll.tsx. Màu đi qua token --sb-* (theme.css và từng skin):
+ * --sb-track ray, --sb-dot đường chỉ giữa ray, --sb-thumb con trượt, --sb-hi / --sb-lo cạnh sáng và tối,
+ * --sb-edge viền, --sb-knob núm hình của skin (none: dùng ba vạch nắm --sb-grip). */
+.wc-pscroll {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.wc-pscroll-view {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.wc-pscroll-view::-webkit-scrollbar { display: none; }
+.wc .wc-pscroll-view:focus-visible { outline: 3px dashed var(--accent-deco); outline-offset: -3px; }
+
+.wc-pscroll-bar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 18px;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Ray: khung viền nét pixel, góc vát 2px, đường chỉ đứt nét ở giữa. */
+.wc-pscroll-rail {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 40px;
+  background:
+    linear-gradient(to bottom, var(--sb-dot) 0 2px, transparent 2px 6px) center top / 2px 6px repeat-y,
+    var(--sb-track);
+  border: 2px solid var(--sb-edge);
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  cursor: pointer;
+}
+
+/* Con trượt: khối vát góc có cạnh sáng trên trái, cạnh tối dưới phải; giữa là núm của skin hoặc ba vạch nắm. */
+.wc-pscroll-thumb {
+  position: absolute;
+  inset: 0 -2px auto;
+  background: var(--sb-thumb);
+  border: 2px solid var(--sb-edge);
+  box-shadow: inset 2px 2px 0 var(--sb-hi), inset -2px -2px 0 var(--sb-lo);
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  cursor: grab;
+  touch-action: none;
+}
+.wc-pscroll-thumb:active { cursor: grabbing; }
+.wc-pscroll-thumb::before {
+  content: '';
+  position: absolute;
+  inset: 50% 3px auto;
+  height: 10px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(to bottom, var(--sb-lo) 0 2px, transparent 2px 4px);
+  display: var(--sb-grip, block);
+}
+.wc-pscroll-thumb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  background: var(--sb-knob) center / 14px 14px no-repeat;
+  image-rendering: pixelated;
+}
+.wc-pscroll-thumb:hover { box-shadow: inset 2px 2px 0 var(--sb-hi), inset -2px -2px 0 var(--sb-lo), inset 0 0 0 4px var(--sb-hi); }
+
+/* Hai nút mũi tên pixel ở đầu và cuối ray. */
+.wc-pscroll-step {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  background: var(--sb-thumb);
+  border: 2px solid var(--sb-edge);
+  box-shadow: inset 2px 2px 0 var(--sb-hi), inset -2px -2px 0 var(--sb-lo);
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  cursor: pointer;
+}
+.wc-pscroll-step::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 3px;
+  width: 10px;
+  height: 6px;
+  background: var(--sb-edge);
+  clip-path: polygon(0 6px, 0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, 6px 0, 6px 2px, 8px 2px, 8px 4px, 10px 4px, 10px 6px);
+}
+.wc-pscroll-step.down::before { transform: scaleY(-1); }
+.wc-pscroll-step:active { box-shadow: inset 2px 2px 0 var(--sb-lo), inset -2px -2px 0 var(--sb-hi); }
+.wc-pscroll-step:active::before { translate: 0 1px; }

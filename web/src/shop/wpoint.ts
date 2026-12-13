@@ -11,7 +11,7 @@ export type LedgerReason = 'game_result' | 'game_analysis' | 'purchase' | 'event
 export type LedgerEntry = { id: number; delta: number; balanceAfter: number; reason: LedgerReason; ref: string; createdAt: string };
 export type ShopError = 'notEnough' | 'owned' | 'notForSale' | 'failed';
 export type GameWpoint = { kind: 'award'; amount: number } | { kind: 'cap'; games: number } | null;
-export type CardState = 'equipped' | 'owned' | 'eventOnly' | 'notEnough' | 'buy';
+export type CardState = 'equipped' | 'owned' | 'eventOnly' | 'notEnough' | 'buy' | 'preview';
 
 type SkinRow = { id: string; base_theme: 'dark' | 'light' | null; price_wp: number | null; source: SkinSource; rarity: Rarity; active: boolean; sort: number };
 type LedgerRow = { id: number; delta: number; balance_after: number; reason: LedgerReason; ref: string; created_at: string };
@@ -44,7 +44,8 @@ export async function loadShop(client: SupabaseClient, userId: string, registry:
 export function cardState(skin: CatalogSkin, { owned, equipped, balance }: { owned: string[]; equipped: string; balance: number | null }): CardState {
   if (skin.id === equipped) return 'equipped';
   if (skin.source === 'default' || owned.includes(skin.id)) return 'owned';
-  if (skin.source !== 'shop' || skin.price === null) return 'eventOnly';
+  if (skin.source !== 'shop') return 'eventOnly';
+  if (skin.price === null) return 'preview';
   return balance !== null && balance >= skin.price ? 'buy' : 'notEnough';
 }
 

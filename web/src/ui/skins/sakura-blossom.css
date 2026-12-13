@@ -1,15 +1,124 @@
-/* Skin Anh đào (AI 3, web/public/art/skins/sakura-blossom/skin.json). Giao diện cố định: Ngày.
- * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho ảnh xem trước trong shop. */
+/* Skin Anh đào: giấy washi, mực mận chín, lá non. Giao diện cố định: Ngày.
+ * Màu bàn cờ từ AI 3 (web/public/art/skins/sakura-blossom/skin.json); phần còn lại do Claude (code) thiết kế
+ * theo bảng màu AI 3 gửi: mận #5a2a3e, hồng cánh #ffbcd0, kem #fff0f5, lá #8fd4a8, mật ong #ffd56f.
+ * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho thẻ và ảnh xem trước trong shop. */
 :is(:root, *)[data-skin='sakura-blossom'][data-theme] {
+  color-scheme: light;
+
+  /* Nền: giấy hồng nhạt, hoa anh đào năm cánh và cánh hoa rơi thưa (tĩnh, không chuyển động). */
+  --page-art: url('/art/skins/sakura-blossom/bg-blossoms.png') 0 0 / 240px 240px;
+  /* Một cây anh đào ôm mép trái: cành lớn chĩa ngang ở góc trên trái rồi chia hai cành nhỏ (cành trên đi
+   * ngang dưới logo), thân cây chạy dọc mép (ô vỏ cây lặp theo chiều cao), gốc và rễ bám thảm cỏ ở góc dưới.
+   * Thảm cỏ có cánh hoa rụng chạy dọc đáy; bên phải là đèn đá có ánh lửa và bụi hoa. Đứng yên khi cuộn trang.
+   * Ảnh vẽ bằng web/scripts/skin-decor/sakura.py, mỗi điểm ảnh gốc là 3px (đèn đá 4px). Lớp trên cùng viết trước. */
+  --page-decor:
+    url('/art/skins/sakura-blossom/bg-branch.png') left top / 600px 252px no-repeat fixed,
+    url('/art/skins/sakura-blossom/bg-roots.png') left bottom / 360px 336px no-repeat fixed,
+    url('/art/skins/sakura-blossom/bg-lantern.png') right 40px bottom 0 / 280px 368px no-repeat fixed,
+    url('/art/skins/sakura-blossom/bg-grass.png') left bottom / 240px 96px repeat-x fixed,
+    url('/art/skins/sakura-blossom/bg-trunk.png') left top / 144px 120px repeat-y fixed;
+  --panel: #fffafc;
+  --panel-2: #fcebf1;
+  --edge: #5a2a3e;
+  --shadow: #5a2a3e;
+  --text: #3b1a2b;
+  --text-2: #75495d;
+
+  /* Nhấn: hồng mận cho nút, cánh đậm cho viền trang trí, lá non cho xác nhận. */
+  --accent: #a3325c;
+  --accent-ink: #fff4f8;
+  --accent-text: #9b2d55;
+  --accent-deco: #e2668f;
+  --confirm: #2f7a52;
+  --confirm-ink: #ffffff;
+  --danger: #b8322a;
+  --on-danger: #fff4f8;
+  --band: #5a2a3e;
+  --band-ink: #ffe4ee;
+
+  /* Bàn cờ (AI 3). Ô lát hình 40x40 nằm trong --sq-*-img; ô vừa đi và ô đang chọn vẫn tô màu. */
   --sq-light: #fceef2;
   --sq-dark: #eba2ba;
   --sq-sel: #8fd4a8;
   --last-light: #fff0a8;
   --last-dark: #e9c46a;
   --board-frame: url('/art/skins/sakura-blossom/frame.png');
+  --sq-light-img: url('/art/skins/sakura-blossom/light.png');
+  --sq-dark-img: url('/art/skins/sakura-blossom/dark.png');
+
+  --dot: #fff4f8;
+  --dot-edge: #5a2a3e;
+  --dot-glow: none;
+  --capture: #c8406a;
+  --capture-style: dashed;
+  --target-dot: rgba(90, 42, 62, 0.32);
+  --hint-arrow: #3f9a68;
+  --coord-l: #5a2a3e;
+  --coord-d: #4a1f33;
+
+  --ok: #2f7a52;
+  --warn: #a8661a;
+  --bad: #b8322a;
+  --energy: #3e7fb8;
+  --energy-text: #2f6595;
+  --opp: #7a4fb0;
+  --float-good-ink: #ffffff;
+  --float-bg: #3b1a2b;
+  --chip-ink: #3b1a2b;
+  --chip-edge: rgba(59, 26, 43, 0.8);
+
+  --eval-black: #3b1a2b;
+  --eval-white: #fff4f8;
+  --eval-ink: #fff4f8;
+  --eval-midline: #b07a92;
+  --eval-divider: #e2668f;
+  --eval-score-bg: #3b1a2b;
+  --eval-pending: #e8c9d4;
+  --side-w-fill: #fff4f8;
+  --side-w-edge: #75495d;
+  --side-b-fill: #3b1a2b;
+  --side-b-edge: #b07a92;
+  --promote-sq-a: #f7c9d8;
+  --promote-sq-b: #fceef2;
+  --backdrop: rgb(59 26 43 / 70%);
+  --lift-shadow: rgba(90, 42, 62, 0.25);
+
+  --hero-ring: #fff4f8;
+  --callout-b-bg: #fde3ec;
+  --callout-b-ink: #6b3a50;
+  --callout-b-strong: #3b1a2b;
+  --callout-icon: #a3325c;
+  --ticker-a: #ffd56f;
+  --ticker-b: #8fd4a8;
+  --promo-bg: #3b1a2b;
+  --promo-ink: #ffe4ee;
+  --promo-ink-2: #e8b6c8;
+  --promo-edge: #fff0f5;
+  --promo-accent: #ff8fb1;
+  --promo-accent-2: #ffd56f;
+  --promo-final-bg: #a3325c;
+  --promo-final-ink: #fff4f8;
+
+  /* Thanh cuộn pixel: ray và con trượt theo bảng màu skin, núm hình vẽ bằng web/scripts/skin-decor/scroll_knobs.py. */
+  --sb-track: #fcebf1;
+  --sb-dot: #e8b4c7;
+  --sb-thumb: #e2668f;
+  --sb-hi: #f7a8c2;
+  --sb-lo: #a3325c;
+  --sb-edge: #5a2a3e;
+  --sb-knob: url('/art/skins/sakura-blossom/ui-scroll-knob.png');
+  --sb-grip: none;
 }
 
-/* "tiles": true — ô lát hình 40x40 của skin trên bàn pixel; ô vừa đi và ô đang chọn vẫn tô màu token. */
-[data-skin='sakura-blossom'] .wcb-sq:not(.last, .sel) { background-size: 100% 100%; image-rendering: pixelated; }
-[data-skin='sakura-blossom'] .wcb-sq.l:not(.last, .sel) { background-image: url('/art/skins/sakura-blossom/light.png'); }
-[data-skin='sakura-blossom'] .wcb-sq.d:not(.last, .sel) { background-image: url('/art/skins/sakura-blossom/dark.png'); }
+/* Màn hẹp: cả cảnh nhỏ lại (mỗi điểm ảnh gốc 2px). Thân cây và cành bắt đầu dưới thanh trên cùng (64px)
+ * để không nằm sau logo: thân là một dải vỏ cây kéo dài theo chiều cao màn. */
+@media (max-width: 767px) {
+  :is(:root, *)[data-skin='sakura-blossom'][data-theme] {
+    --page-decor:
+      url('/art/skins/sakura-blossom/bg-branch.png') left top 64px / 400px 168px no-repeat fixed,
+      url('/art/skins/sakura-blossom/bg-roots.png') left bottom / 240px 224px no-repeat fixed,
+      url('/art/skins/sakura-blossom/bg-lantern.png') right 12px bottom 0 / 140px 184px no-repeat fixed,
+      url('/art/skins/sakura-blossom/bg-grass.png') left bottom / 160px 64px repeat-x fixed,
+      url('/art/skins/sakura-blossom/bg-trunk-strip.png') left top 64px / 96px calc(100% - 64px) no-repeat fixed;
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "move":    { "file": "move.png",    "frame": 40, "frames": 6, "fps": 12, "layer": "under", "still": 2, "blankEnd": true },
+  "capture": { "file": "capture.png", "frame": 40, "frames": 8, "fps": 12, "layer": "over",  "still": 4, "blankEnd": true }
+}

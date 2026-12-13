@@ -1,0 +1,45 @@
+{
+  "nativeFramePx": [
+    320,
+    320
+  ],
+  "originPx": [
+    20,
+    20
+  ],
+  "layers": [
+    "board.png",
+    "ground-vfx",
+    "props-layer.png",
+    "pieces",
+    "frame.png"
+  ],
+  "effects": {
+    "idle": {
+      "file": "idle-brighter.png",
+      "columns": 8,
+      "frames": 32,
+      "frameMs": 140,
+      "loop": true,
+      "still": 9
+    },
+    "black": {
+      "file": "win-black.png",
+      "columns": 6,
+      "frames": 24,
+      "frameMs": 90,
+      "loop": false,
+      "still": 23,
+      "holdFinal": true
+    },
+    "white": {
+      "file": "win-white.png",
+      "columns": 6,
+      "frames": 24,
+      "frameMs": 90,
+      "loop": false,
+      "still": 23,
+      "holdFinal": true
+    }
+  }
+}

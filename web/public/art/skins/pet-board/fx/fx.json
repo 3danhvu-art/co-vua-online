@@ -1,0 +1,3 @@
+{
+  "move": { "file": "move.png", "frame": 40, "frames": 6, "fps": 12, "layer": "under", "still": 3, "blankEnd": true }
+}

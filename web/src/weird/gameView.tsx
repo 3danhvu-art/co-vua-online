@@ -5,6 +5,7 @@ import {
   type MoveInput, nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
   type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
+import { outcomeSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -111,6 +112,8 @@ function hiddenMove(before: WeirdState, after: WeirdState, action: WeirdAction, 
  * Kêu âm thanh khi có đúng một nước mới (không kêu khi Đi lại hay tải lại trang).
  */
 export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null = null) {
+  // Âm thanh kết ván theo phe của người chơi (đấu máy); hai người một máy thì không có phe riêng.
+  const perspectiveColor = seenBy === 'turn' || seenBy === null ? undefined : seenBy;
   const { t } = useLocale();
   const { white, black, seed, decks, moves } = record;
   const { state, played } = useMemo(() => replayWeird({ w: white, b: black }, moves, seed, decks), [white, black, seed, decks, moves]);
@@ -166,14 +169,15 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   const lastAction = moves.at(-1);
   const last: MoveInput | null = lastAction && isMoveAction(lastAction) && !hidden.at(-1) ? lastAction : null;
   const lastPlayed = played.at(-1);
+  const [animated, setAnimated] = useState<Played>();
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
-  const moved = lastPlayed?.events.some((e) => e.type === 'move') ?? false;
+  const moved = lastPlayed?.events.find((e) => e.type === 'move');
   const shielded = lastPlayed?.events.some((e) => e.type === 'shield') ?? false;
-  const fx = last && lastPlayed
+  const fx = lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
     ? {
       id: moves.length,
-      from: moved ? last.from : last.to,
-      to: last.to,
+      from: moved.from,
+      to: moved.to,
       capture: lastPlayed.events.some((e) => e.type === 'capture'),
       check: null,
       promote: lastPlayed.events.some((e) => e.type === 'promote'),
@@ -192,9 +196,10 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   useEffect(() => {
     const steppedOne = moves.length === prevLenRef.current + 1;
     prevLenRef.current = moves.length;
+    setAnimated(steppedOne ? lastPlayed : undefined);
     if (!steppedOne) return;
     if (status.over) {
-      playSfx(status.winner ? 'game-win' : 'game-draw');
+      playSfx(outcomeSfx(status.winner ?? null, perspectiveColor));
       return;
     }
     // Đánh bài, đổi bài, nước giả: không phải nước đi nên không kêu tiếng đi quân (chưa có âm thanh riêng cho bài).
@@ -214,7 +219,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
       return;
     }
     playSfx('move');
-  }, [moves.length]);
+  }, [moves.length, lastPlayed, perspectiveColor]);
 
   return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
 }
@@ -259,18 +264,23 @@ export const seenBoard = (state: WeirdState, viewer: Color, reveal = false) =>
   (state.cards && !reveal ? weirdView(state, viewer) : state).board;
 
 /**
- * Bảng thông tin quân đang xem: chỉ ability đã lộ và trạng thái công khai.
+ * Bảng thông tin quân đang xem: phe mình xem toàn bộ, đối thủ chỉ hiện ability đã lộ và trạng thái công khai.
  * Quân Trợ Quân đang chờ: số lượt chờ hiện cho chủ (viewer) và cho cả hai bên khi đã bị Lộ Diện (spec 3.5).
  */
 export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewer: Color | null = null): PieceInfo {
-  const waiting = piece.masked && piece.wait > 0 && (piece.known || viewer === null || piece.color === viewer);
+  // viewer null (hết ván, xem lại): hiện thật mọi thứ. Phe mình xem toàn bộ, đối thủ chỉ thấy ability đã lộ.
+  const own = viewer === null ? undefined : piece.color === viewer;
+  const full = own !== false;
+  const waiting = piece.masked && piece.wait > 0 && (piece.known || full);
   return {
     code: `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode,
     square,
-    abilities: piece.shown,
+    abilities: full ? piece.abilities : piece.shown,
+    shown: piece.shown,
+    own,
     status: [
       ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
-      ...piece.spent.filter((a) => piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
+      ...piece.spent.filter((a) => full || piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
       ...(waiting ? [t('cards.tag.waiting', piece.wait)] : piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
@@ -294,6 +304,9 @@ export function statusText(status: WeirdStatus, t: Translate): string {
 export function ForbiddenDialog({ reason, onClose }: { reason: 'controlled' | 'effect' | null; onClose: () => void }) {
   const { t } = useLocale();
   const controlled = reason === 'controlled';
+  useEffect(() => {
+    if (reason !== null) playSfx('illegal');
+  }, [reason]);
   return (
     <PixelDialog
       open={reason !== null}

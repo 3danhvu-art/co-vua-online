@@ -56,7 +56,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   }, [result, snapshot.moves.length]);
 
   useMoveSfx(moves, { perspectiveColor: you, skipOutcome: true, enabled: !result });
-  useOutcomeSfx(result, you);
+  useOutcomeSfx(result, you, result?.reason === 'aborted' ? null : undefined);
   useClockLowSfx(myClockMs, running && turn === you);
 
   const player = (color: Color) => {

@@ -1,4 +1,6 @@
-# AI 3: Art (quân cờ, bàn cờ, thẻ bài, VFX của skin)
+# AI 3: Art (quân cờ, bàn cờ, thẻ bài, skin bàn cờ)
+
+> **Lưu trữ (2026-12-13):** Bản phân vai đang áp dụng đã gộp Art + VFX sang [`role3-board-vfx.md`](role3-board-vfx.md).
 
 Đọc `README.md` trong thư mục này trước. Bạn **đi đầu**: phong cách của cả game dựa trên bạn.
 
@@ -17,14 +19,14 @@ PNG nền trong suốt, đúng tên:
 - `web/public/art/cards/<mã card>.png`, `back.png`
 - `web/public/art/icons/<mã ability>.png`, `<mã skill>.png`
 
-## Skin bàn cờ và VFX của skin (từ 2026-12-11)
+## Skin bàn cờ
 
-Mỗi skin bàn cờ bán trong shop là việc của bạn: ô, khung, 12 quân, ảnh xem trước trong shop, và **VFX của bàn và quân theo skin**: `idle` (quân đứng yên), `move`, `capture`, `check`, `promote`, `ambient` (khung), `eval-<loại>` (đánh giá nước đi), `result-win`, `result-lose`, `result-draw`. Hiệu ứng ability, card, thời tiết, board skill vẫn là của AI VFX (`ai2-vfx.md`).
+Mỗi skin bàn cờ bán trong shop là việc của bạn: ô, khung, 12 quân và ảnh xem trước trong shop. Từ 2026-12-12 (chủ dự án quyết), VFX của skin (`idle move capture check promote mate ambient eval-* result-*`) chuyển sang AI 2 (`ai2-vfx.md`); với mỗi skin mới, ghi bảng màu và ý tưởng trong `docs/design/art/report.md` để AI 2 làm VFX khớp.
 
-Làm theo `docs/design/skin-checklist.md` (bảng ai làm gì) và phần art chi tiết `docs/design/art/skin-checklist.md`. Bàn cờ đã gắn sẵn điểm móc `data-fx` và `data-skin` (mô tả trong checklist), bạn chỉ viết CSS, không đụng logic.
+Làm theo `docs/design/skin-checklist.md` (bảng ai làm gì) và phần art chi tiết `docs/design/art/skin-checklist.md`.
 
-PNG của skin để trong `web/public/art/skins/<id>/`.
+PNG của skin để trong `web/public/art/skins/<id>/` (thư mục con `fx/` là của AI 2).
 
 Hai phe phải phân biệt được không chỉ bằng màu. Quân phải nhận ra ngay ở ô rộng 40px.
 
-**Thư mục của bạn:** `web/public/art/`, `docs/design/art/`, `docs/design/style.md`, và `web/src/ui/board-effects.css` (chủ dự án cho phép; mỗi lần sửa thì ghi vào `docs/design/art/report.md`: sửa gì, vì sao, cho skin nào).
+**Thư mục của bạn:** `web/public/art/` (trừ `web/public/art/skins/<id>/fx/`), `docs/design/art/`, `docs/design/style.md`.

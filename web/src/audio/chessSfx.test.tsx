@@ -138,4 +138,33 @@ describe('SFX hooks & UI click listener', () => {
 
     cleanupListener();
   });
+
+  it('phát một tiếng cho đường dẫn, mục mở rộng và mỗi lần đổi giá trị điều khiển', () => {
+    const manager = { playSfx: vi.fn(() => true) };
+    const { getByTestId } = render(
+      <div>
+        <a href="#menu" data-testid="link">Menu</a>
+        <details><summary data-testid="summary">Tùy chọn</summary></details>
+        <input type="radio" data-testid="radio" />
+        <input type="checkbox" role="switch" data-testid="switch" />
+        <select data-testid="select" defaultValue="vi">
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+        </select>
+        <input type="text" data-testid="text" />
+      </div>,
+    );
+    const stop = installUiClickSfx(document, manager);
+    fireEvent.click(getByTestId('link'));
+    fireEvent.click(getByTestId('summary'));
+    fireEvent.click(getByTestId('radio'));
+    fireEvent.click(getByTestId('switch'));
+    fireEvent.click(getByTestId('select'));
+    fireEvent.change(getByTestId('select'), { target: { value: 'en' } });
+    fireEvent.change(getByTestId('text'), { target: { value: 'hello' } });
+    expect(manager.playSfx.mock.calls).toEqual(Array.from({ length: 5 }, () => ['ui-click']));
+    stop();
+    fireEvent.change(getByTestId('select'), { target: { value: 'vi' } });
+    expect(manager.playSfx).toHaveBeenCalledTimes(5);
+  });
 });

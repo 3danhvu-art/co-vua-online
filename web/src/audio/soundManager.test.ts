@@ -28,9 +28,10 @@ function memoryStorage(initial: Record<string, string> = {}): Storage {
 }
 
 describe('Audio themes constants', () => {
-  it('khai báo đủ 6 gói âm thanh và 13 sự kiện SFX chuẩn', () => {
+  it('khai báo đủ 7 gói âm thanh và 13 sự kiện SFX chuẩn', () => {
     expect(SOUND_PACK_IDS).toEqual([
       'chess-default',
+      'chess-electronic',
       'pixel-default',
       'classic-dark',
       'meadow-light',
