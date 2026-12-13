@@ -17,7 +17,8 @@ import math
 import os
 import random
 from PIL import Image
-from scene_px import Layer, gradient, fog, glow, hx, mix, bay
+from scene_px import Layer, gradient, fog, glow, hills, hx, mix, bay
+from sun_moon_figures import outline, ellipse, person, bird, sun_statue, moon_statue, moon_house
 
 W, H = 640, 360
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -151,131 +152,203 @@ def cloud_bank(img, base, color_hi, color_mid, color_lo, seed, x0=0, x1=W, puff=
 
 # ------------------------------------------------------------------ Ngày
 
+RED = hx('#c2451e')
+RED_D = hx('#8f2d14')
+
+
+def bunting(L, x0, y0, x1, y1, sag, cols, ink):
+    """Dây cờ đuôi nheo căng giữa hai điểm."""
+    n = int(abs(x1 - x0))
+    pts = []
+    for i in range(n + 1):
+        u = i / n
+        x = x0 + (x1 - x0) * u
+        y = y0 + (y1 - y0) * u + math.sin(u * math.pi) * sag
+        pts.append((x, y))
+        L.put(x, y, ink)
+    for k, i in enumerate(range(4, n - 2, 11)):
+        x, y = pts[i]
+        c = cols[k % len(cols)]
+        L.poly([(x - 3, y + 1), (x + 3, y + 1), (x, y + 8)], c)
+        L.put(x, y + 2, mix(c, (255, 255, 255, 255), 0.4))
+
+
+def banner(L, x, y0, y1, w, P):
+    """Phướn đỏ viền vàng treo dọc, đuôi nheo, giữa có mặt trời."""
+    L.rect(x - 1, y0 - 2, x + w + 1, y0, P['g0'])
+    L.rect(x, y0, x + w, y1, RED)
+    L.rect(x + w - 3, y0, x + w, y1, RED_D)
+    L.poly([(x, y1), (x + w, y1), (x + w, y1 + 7), (x + w / 2, y1 + 2), (x, y1 + 7)], RED)
+    for yy in range(y0, y1):
+        L.put(x + 1, yy, P['g1'])
+        L.put(x + w - 2, yy, P['g0'])
+    cy = (y0 + y1) // 2 - 6
+    L.disc(x + w / 2, cy, 3.5, P['g1'])
+    L.disc(x + w / 2 - 0.5, cy - 0.5, 2, P['g2'])
+    for k in range(8):
+        a = k / 8 * 2 * math.pi
+        L.put(x + w / 2 + math.cos(a) * 5, cy + math.sin(a) * 5, P['g2'])
+
+
+def flame(L, cx, base, h, w, P, seed):
+    rnd = random.Random(seed)
+    for _ in range(int(h * w * 1.6)):
+        u = rnd.random()
+        y = base - u * h
+        half = w * (1 - u) ** 0.8 * (0.6 + 0.4 * math.sin(u * 7 + seed))
+        x = cx + rnd.uniform(-half, half) + math.sin(u * 5 + seed) * 2 * u
+        c = P['g3'] if abs(x - cx) < half * 0.35 and u < 0.6 else P['g2'] if abs(x - cx) < half * 0.7 else P['g1'] if u < 0.85 else RED
+        L.put(x, y, c)
+
+
+def brazier(img, cx, base, P, size=1.0, seed=1):
+    B = Layer(W, H)
+    r = int(16 * size)
+    B.poly([(cx - r, base - 22 * size), (cx + r, base - 22 * size), (cx + r * 0.55, base - 10 * size), (cx - r * 0.55, base - 10 * size)], P['g0'])
+    B.rect(cx - r - 1, base - 24 * size, cx + r + 1, base - 21 * size, P['g1'])
+    B.rect(cx - r - 1, base - 24 * size, cx + r + 1, base - 23 * size, P['g2'])
+    B.rect(cx - 3, base - 10 * size, cx + 3, base, P['g0'])
+    B.rect(cx - 2, base - 10 * size, cx - 1, base, P['g1'])
+    B.rect(cx - 9 * size, base - 3, cx + 9 * size, base + 1, P['g0'])
+    img.alpha_composite(B.img)
+    F = Layer(W, H)
+    flame(F, cx, base - 24 * size, 30 * size, 11 * size, P, seed)
+    glow(img, cx, base - 36 * size, 40 * size, P['g3'], 0.75)
+    img.alpha_composite(F.img)
+
+
 def day():
     P = SUN
     img = Image.new('RGBA', (W, H))
-    sky = [hx('#f2c56f'), hx('#f6d48a'), hx('#f9e1a6'), hx('#fbeac0'), hx('#fdf2d6'), hx('#fff8e2')]
+    sky = [hx('#e9932c'), P['g1'], hx('#f8c45a'), P['g2'], hx('#fde8a8'), hx('#fff3cf'), P['m2']]
     gradient(img, sky, 0, 250)
-    gradient(img, [hx('#fff8e2'), hx('#fbefd2')], 250, H)
+    gradient(img, [P['m2'], hx('#fbefd2')], 250, H)
 
-    # tia nắng toả từ mặt trời (trái trên), dải sáng mờ
-    sx, sy = 252, 48
+    # tia thần quang toả mạnh từ mặt trời giữa trời
+    sx, sy = 330, 46
     px = img.load()
-    for y in range(0, 260):
+    for y in range(0, 262):
         for x in range(W):
             a = math.atan2(y - sy, x - sx)
-            band = (math.sin(a * 18) + 1) / 2
+            band = max(0.0, math.sin(a * 14 + 0.3)) ** 2
             d = math.hypot(x - sx, y - sy)
-            dens = band * max(0, 1 - d / 520) * 0.35
+            dens = band * max(0, 1 - d / 620) * 0.8
             if bay(x, y) < dens:
-                px[x, y] = mix(px[x, y], P['g3'], 0.5)
-    glow(img, sx, sy, 120, P['g3'], 0.9)
-    glow(img, sx, sy, 70, P['m2'], 0.9)
+                px[x, y] = mix(px[x, y], P['g3'], 0.55)
+    glow(img, sx, sy, 150, P['g3'], 0.8)
+    glow(img, sx, sy, 80, P['m2'], 0.95)
     L = Layer(W, H)
-    sun_disc(L, sx, sy, 18, P)
+    sun_disc(L, sx, sy, 24, P, rays=24)
     paste(img, L)
 
-    # đền xa trên mây (vòm và tháp nhỏ), màu nhạt vì xa
-    far = Layer(W, H)
-    farc, farl = hx('#e7c89a'), hx('#f4dfb8')
-    for (x, w, h) in ((470, 60, 46), (530, 26, 70), (402, 34, 30), (205, 30, 28), (170, 22, 44)):
-        far.rect(x, 232 - h, x + w, 236, farc)
-        far.rect(x, 232 - h, x + 2, 236, farl)
-    far.disc(500, 186, 22, farc)
-    far.disc(496, 182, 16, farl)
-    far.rect(497, 152, 503, 166, farc)
-    far.disc(500, 150, 4, P['g2'])
-    far.disc(186, 186, 10, farc)
-    paste(img, far)
+    # thành vàng xa trên biển mây: mái vòm, tháp nhọn
+    city = Layer(W, H)
+    rnd = random.Random(12)
+    cfar, clit = hx('#e9bf7a'), hx('#f6d9a0')
+    x = -6
+    while x < W + 10:
+        kind = rnd.random()
+        w = rnd.randint(14, 30)
+        h = rnd.randint(18, 46)
+        base = 240
+        city.rect(x, base - h, x + w, base, cfar)
+        city.rect(x, base - h, x + 2, base, clit)
+        if kind < 0.45:
+            city.disc(x + w / 2, base - h, w / 2 - 1, cfar)
+            city.disc(x + w / 2 - 2, base - h - 2, w / 3, clit)
+            city.rect(x + w / 2 - 1, base - h - w / 2 - 8, x + w / 2 + 1, base - h - w / 2 + 1, cfar)
+            city.put(x + w / 2, base - h - w / 2 - 9, P['g2'])
+        elif kind < 0.75:
+            city.poly([(x, base - h), (x + w, base - h), (x + w / 2, base - h - 16)], cfar)
+            city.put(x + w / 2, base - h - 16, P['g2'])
+        for k in range(rnd.randint(1, 3)):
+            wy = base - h + 6 + k * 9
+            if wy < base - 4:
+                city.rect(x + w / 2 - 1, wy, x + w / 2 + 1, wy + 4, hx('#d6a35c'))
+        x += w + rnd.randint(-4, 8)
+    paste(img, city)
+    cloud_bank(img, 240, hx('#fffdf4'), hx('#fbefd6'), hx('#eed7ae'), 3, puff=(12, 24))
+    cloud_bank(img, 264, hx('#ffffff'), hx('#fdf4e0'), hx('#efdcb8'), 7, puff=(14, 28))
+    fog(img, hx('#fff8e2'), 250, 16, 0.45, seed=4, wave=3)
 
-    # biển mây ba lớp
-    cloud_bank(img, 238, hx('#fffdf4'), hx('#fbefd6'), hx('#eed7ae'), 3, puff=(12, 24))
-    cloud_bank(img, 262, hx('#ffffff'), hx('#fdf4e0'), hx('#efdcb8'), 7, puff=(14, 28))
-    fog(img, hx('#fff8e2'), 248, 16, 0.5, seed=4, wave=3)
+    # dây cờ đuôi nheo hai góc trên
+    Bt = Layer(W, H)
+    flags = [RED, P['g2'], P['m2'], P['g1']]
+    bunting(Bt, -2, 26, 214, 40, 22, flags, P['sh0'])
+    bunting(Bt, 426, 40, 642, 24, 22, flags, P['sh0'])
+    bunting(Bt, -2, 110, 104, 92, 6, flags, P['sh0'])
+    paste(img, Bt)
 
-    # ---- trái: hàng cột và mái gãy
+    # đàn chim câu bay ngang trời
+    Bd = Layer(W, H)
+    rnd = random.Random(31)
+    for (fx0, fy0, n) in ((40, 150, 7), (210, 100, 6), (470, 120, 8), (560, 172, 5), (300, 140, 4), (150, 70, 4)):
+        for i in range(n):
+            bird(Bd, fx0 + i * 7 + rnd.randint(-2, 2), fy0 - abs(i - n // 2) * 3 + rnd.randint(-1, 1), (255, 255, 255, 255), rnd.randint(0, 1))
+    paste(img, Bd)
+
+    # ---- trái: điện thờ có trán tường, phướn đỏ
     Lc = Layer(W, H)
-    for x, top, w, brk in ((150, 112, 14, 0), (106, 84, 16, 0), (54, 52, 20, 0), (8, 30, 22, 0)):
-        column(Lc, x, top, FLOOR + 6, w, P, light_from_left=True, broken=brk)
-    # dầm ngang (entablature) nối 3 cột trong, gãy ở cột ngoài cùng
+    for x in (10, 46, 82):
+        column(Lc, x, 100, FLOOR + 6, 18, P, light_from_left=False)
     ent = Layer(W, H)
-    pts = [(0, 18), (160, 100), (160, 112), (0, 30)]
-    ent.poly(pts, P['m1'])
-    ent.poly([(0, 30), (160, 112), (160, 115), (0, 34)], P['sh1'])
-    ent.poly([(0, 14), (162, 97), (162, 100), (0, 18)], P['m2'])
-    # gãy: cắt mép phải
-    for x in range(132, 166):
-        for y in range(80, 120):
-            if y < 95 + (x - 132) * 0.6 - (6 if (x // 3) % 2 else 0):
-                ent.put(x, y, (0, 0, 0, 0))
-    # khảm mặt trời nhỏ dọc dầm
-    for i in range(5):
-        cx = 16 + i * 26
-        cy = 24 + cx * 0.513
-        ent.disc(cx, cy, 2.5, P['g1'])
-        ent.put(cx, cy, P['g3'])
+    ent.rect(-6, 86, 104, 100, P['m1'])
+    ent.rect(-6, 86, 104, 88, P['m2'])
+    ent.rect(-6, 92, 104, 95, P['g1'])
+    for x in range(-4, 104, 8):
+        ent.rect(x, 92, x + 3, 95, P['g2'])
+    ent.rect(-6, 99, 104, 100, P['sh1'])
+    ent.poly([(-6, 86), (106, 86), (50, 54)], P['m1'])
+    ent.poly([(4, 84), (96, 84), (50, 60)], P['m0'])
+    sun_disc(ent, 50, 75, 6, P, rays=10)
+    ent.line(-6, 86, 50, 54, P['m2'])
+    ent.line(50, 54, 106, 86, P['sh1'])
     paste(img, Lc)
+    img.alpha_composite(outline(ent, P['ink']).img)
     paste(img, ent)
+    Bn = Layer(W, H)
+    banner(Bn, 22, 101, 176, 14, P)
+    banner(Bn, 58, 101, 176, 14, P)
+    paste(img, Bn)
 
-    # tượng Nữ thần Mặt Trời trên bệ, nâng đĩa nắng
-    St = Layer(W, H)
-    bx = 196
-    St.rect(bx - 16, 252, bx + 16, FLOOR + 4, P['m0'])
-    St.rect(bx - 16, 252, bx + 16, 255, P['m2'])
-    St.rect(bx - 18, FLOOR, bx + 18, FLOOR + 5, P['sh1'])
-    St.rect(bx - 10, 262, bx + 10, 266, P['g1'])
-    # thân (váy dài xòe)
-    St.poly([(bx - 5, 196), (bx + 5, 196), (bx + 13, 252), (bx - 13, 252)], P['m1'])
-    St.poly([(bx + 2, 198), (bx + 5, 196), (bx + 13, 252), (bx + 6, 252)], P['m0'])
-    for k in range(4):
-        St.line(bx - 7 + k * 4, 212, bx - 10 + k * 6, 250, P['m0'])
-    St.rect(bx - 6, 207, bx + 6, 209, P['g1'])  # đai vàng
-    # đầu, tóc, vương miện tia nắng
-    St.disc(bx, 189, 5, P['m1'])
-    St.disc(bx + 1, 190, 3.5, P['m0'])
-    for k in range(7):
-        a = math.pi + k / 6 * math.pi
-        St.line(bx + math.cos(a) * 6, 186 + math.sin(a) * 6, bx + math.cos(a) * 10, 186 + math.sin(a) * 10, P['g1'])
-    # hai tay nâng đĩa nắng
-    St.line(bx - 4, 200, bx - 13, 176, P['m1'], 3)
-    St.line(bx + 4, 200, bx + 13, 176, P['m0'], 3)
-    sun_disc(St, bx, 166, 9, P, rays=12)
-    # viền tối bao tượng
-    out = Layer(W, H)
-    for y in range(140, H):
-        for x in range(bx - 30, bx + 30):
-            if not St.a(x, y) and any(St.a(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                c = St.get(x + 1, y)
-                if c[3] and c[:3] in (P['g1'][:3], P['g2'][:3], P['g0'][:3], P['g3'][:3]):
-                    continue
-                out.put(x, y, P['sh0'])
-    paste(img, out)
-    paste(img, St)
-    glow(img, bx, 166, 34, P['g3'], 0.55)
+    # ---- phải: bệ cao có bậc thang, nghi thiên cầu, lửa lớn, tháp tiêm bia
+    plat_y = 266
+    T = Layer(W, H)
+    T.rect(452, plat_y, W, FLOOR + 4, P['m0'])
+    T.rect(452, plat_y, W, plat_y + 2, P['m2'])
+    T.rect(452, plat_y + 6, W, plat_y + 9, P['g1'])
+    for k in range(6):  # bậc thang
+        sy0 = plat_y + k * 5
+        T.rect(410 + k * 7, sy0, 452, sy0 + 5, P['m1'])
+        T.rect(410 + k * 7, sy0, 452, sy0 + 1, P['m2'])
+    for x in range(470, W, 26):
+        T.rect(x, plat_y + 12, x + 14, FLOOR, P['m1'])
+        T.rect(x, plat_y + 12, x + 1, FLOOR, P['sh1'])
+    img.alpha_composite(outline(T, P['sh0']).img)
+    paste(img, T)
 
-    # ---- phải: tháp tiêm bia, nghi thiên cầu, lư lửa
     Ob = Layer(W, H)
-    ox = 600
-    Ob.poly([(ox - 12, FLOOR + 2), (ox + 12, FLOOR + 2), (ox + 8, 70), (ox - 8, 70)], P['m1'])
-    Ob.poly([(ox + 2, FLOOR + 2), (ox + 12, FLOOR + 2), (ox + 8, 70), (ox + 2, 70)], P['m0'])
-    Ob.poly([(ox - 8, 70), (ox + 8, 70), (ox, 56)], P['g1'])
-    Ob.poly([(ox, 56), (ox + 8, 70), (ox, 70)], P['g0'])
-    Ob.line(ox - 12, FLOOR + 2, ox - 8, 70, P['ink'])
-    Ob.line(ox + 12, FLOOR + 2, ox + 8, 70, P['ink'])
-    sun_disc(Ob, ox, 120, 6, P, rays=8)
-    for k in range(6):  # chữ khắc
-        Ob.rect(ox - 3, 150 + k * 16, ox + 3, 152 + k * 16, P['sh1'])
-        Ob.rect(ox - 1, 156 + k * 16, ox + 1, 160 + k * 16, P['sh1'])
+    ox = 620
+    Ob.poly([(ox - 13, plat_y + 1), (ox + 13, plat_y + 1), (ox + 8, 70), (ox - 8, 70)], P['m1'])
+    Ob.poly([(ox + 2, plat_y + 1), (ox + 13, plat_y + 1), (ox + 8, 70), (ox + 2, 70)], P['m0'])
+    Ob.poly([(ox - 8, 70), (ox + 8, 70), (ox, 52)], P['g1'])
+    Ob.poly([(ox, 52), (ox + 8, 70), (ox, 70)], P['g0'])
+    sun_disc(Ob, ox, 112, 6, P, rays=8)
+    for k in range(6):
+        Ob.rect(ox - 3, 140 + k * 18, ox + 3, 142 + k * 18, P['sh1'])
+        Ob.rect(ox - 1, 146 + k * 18, ox + 1, 151 + k * 18, P['g0'])
+    img.alpha_composite(outline(Ob, P['ink']).img)
     paste(img, Ob)
+    Bn2 = Layer(W, H)
+    bunting(Bn2, ox - 8, 76, 520, 150, 18, flags, P['sh0'])
+    paste(img, Bn2)
 
     Ar = Layer(W, H)
-    ax, ay, R = 500, 214, 30
-    # bệ
-    Ar.rect(ax - 6, ay + R - 2, ax + 6, FLOOR - 14, P['g0'])
-    Ar.rect(ax - 4, ay + R - 2, ax - 2, FLOOR - 14, P['g2'])
-    Ar.rect(ax - 22, FLOOR - 14, ax + 22, FLOOR + 4, P['m0'])
-    Ar.rect(ax - 22, FLOOR - 14, ax + 22, FLOOR - 11, P['m2'])
-    Ar.rect(ax - 24, FLOOR, ax + 24, FLOOR + 5, P['sh1'])
+    ax, ay, R = 545, 208, 34
+    Ar.rect(ax - 6, ay + R - 2, ax + 6, plat_y - 12, P['g0'])
+    Ar.rect(ax - 4, ay + R - 2, ax - 2, plat_y - 12, P['g2'])
+    Ar.rect(ax - 20, plat_y - 12, ax + 20, plat_y + 1, P['m0'])
+    Ar.rect(ax - 20, plat_y - 12, ax + 20, plat_y - 9, P['g1'])
 
     def ring(rx, ry, tilt, c, c_back, w=1):
         for k in range(360):
@@ -290,85 +363,104 @@ def day():
 
     ring(R, R, 0, P['g1'], P['g0'], 2)
     ring(R, R * 0.32, 0.45, P['g2'], P['g0'], 2)
-    ring(R * 0.32, R, 0.2, P['g1'], P['g0'], 1)
-    ring(R * 0.8, R * 0.8 * 0.5, -0.5, P['g2'], P['g0'], 1)
-    Ar.line(ax - R - 6, ay + 14, ax + R + 6, ay - 14, P['g0'], 2)
-    Ar.disc(ax, ay, 6, P['g0'])
-    Ar.disc(ax, ay, 5, P['g1'])
-    Ar.disc(ax - 1, ay - 1, 3, P['g2'])
+    ring(R * 0.32, R, 0.2, P['g1'], P['g0'], 2)
+    ring(R * 0.8, R * 0.4, -0.5, P['g2'], P['g0'], 1)
+    Ar.line(ax - R - 8, ay + 16, ax + R + 8, ay - 16, P['g0'], 2)
+    Ar.disc(ax, ay, 7, P['g0'])
+    Ar.disc(ax, ay, 6, P['g1'])
+    Ar.disc(ax - 1, ay - 1, 4, P['g2'])
     Ar.put(ax - 2, ay - 2, P['g3'])
     paste(img, Ar)
-    glow(img, ax, ay, 46, P['g3'], 0.35)
+    glow(img, ax, ay, 50, P['g3'], 0.45)
 
-    # lư lửa thái dương phía trước bên phải
-    Br = Layer(W, H)
-    bx2, by2 = 556, FLOOR + 18
-    Br.poly([(bx2 - 16, by2 - 26), (bx2 + 16, by2 - 26), (bx2 + 9, by2 - 12), (bx2 - 9, by2 - 12)], P['g0'])
-    Br.rect(bx2 - 17, by2 - 28, bx2 + 17, by2 - 25, P['g1'])
-    Br.rect(bx2 - 17, by2 - 28, bx2 + 17, by2 - 27, P['g2'])
-    Br.rect(bx2 - 3, by2 - 12, bx2 + 3, by2, P['g0'])
-    Br.rect(bx2 - 10, by2 - 2, bx2 + 10, by2 + 2, P['g0'])
-    Br.rect(bx2 - 10, by2 - 2, bx2 + 10, by2 - 1, P['g1'])
-    rnd = random.Random(9)
-    for k in range(60):
-        fx = bx2 + rnd.gauss(0, 6)
-        fy = by2 - 29 - abs(rnd.gauss(0, 9)) - (8 - abs(fx - bx2)) * 0.8
-        c = P['g3'] if abs(fx - bx2) < 3 and fy > by2 - 42 else P['g2'] if abs(fx - bx2) < 6 else P['g1']
-        Br.put(fx, fy, c)
-        Br.put(fx, fy + 1, c)
-    paste(img, Br)
-    glow(img, bx2, by2 - 36, 30, P['g3'], 0.6)
+    brazier(img, 474, plat_y, P, size=1.25, seed=3)
+    brazier(img, 600, plat_y, P, size=0.9, seed=7)
 
     # ---- nền sân cẩm thạch khảm chỉ vàng
-    F = Layer(W, H)
+    Fl = Layer(W, H)
     for y in range(FLOOR, H):
         t = (y - FLOOR) / (H - FLOOR)
         for x in range(W):
-            c = P['m1'] if bay(x, y) < 0.55 + 0.4 * t else P['m0']
-            F.put(x, y, c)
-    F.rect(0, FLOOR, W, FLOOR + 1, P['m2'])
-    F.rect(0, FLOOR + 1, W, FLOOR + 2, P['sh1'])
-    # đường khảm hội tụ về tâm (phối cảnh)
+            Fl.put(x, y, P['m1'] if bay(x, y) < 0.55 + 0.4 * t else P['m0'])
+    Fl.rect(0, FLOOR, W, FLOOR + 1, P['m2'])
+    Fl.rect(0, FLOOR + 1, W, FLOOR + 2, P['sh1'])
     vx, vy = 320, 150
     for k in range(-14, 15):
         x_bot = 320 + k * 58
         for y in range(FLOOR + 2, H):
             t = (y - vy) / (H - vy)
-            x = vx + (x_bot - vx) * t
-            F.put(x, y, P['sh1'] if k % 3 else P['g1'])
-    # vòng khảm mặt trời lớn dưới chân bàn
+            Fl.put(vx + (x_bot - vx) * t, y, P['sh1'] if k % 3 else P['g1'])
     for k in range(720):
         a = math.radians(k / 2)
         for rx, ry, c in ((250, 34, P['g1']), (200, 26, P['g0']), (300, 44, P['sh1'])):
             x = 320 + math.cos(a) * rx
             y = H + 4 + math.sin(a) * ry
             if y >= FLOOR + 3:
-                F.put(x, y, c)
-    # bậc thềm trước
-    F.rect(0, H - 10, W, H - 9, P['m2'])
-    F.rect(0, H - 9, W, H, P['m0'])
+                Fl.put(x, y, c)
+    Fl.rect(0, H - 10, W, H - 9, P['m2'])
+    Fl.rect(0, H - 9, W, H, P['m0'])
     for x in range(0, W, 24):
-        F.rect(x, H - 9, x + 1, H, P['sh1'])
-    paste(img, F)
-
-    # bóng đổ của cột lên sân (chéo về phải vì nắng ở trái)
+        Fl.rect(x, H - 9, x + 1, H, P['sh1'])
+    paste(img, Fl)
     sh = img.load()
-    for x0 in (8, 54, 106, 150, 196, 500, 600):
+    for x0 in (10, 46, 82):
         for y in range(FLOOR + 3, H - 10):
             d = y - FLOOR
             for x in range(x0 + d // 2, x0 + d // 2 + 10):
                 if 0 <= x < W and bay(x, y) < 0.4:
                     sh[x, y] = mix(sh[x, y], P['sh1'], 0.45)
 
-    # di vật rơi trên sân (sprite của chính skin)
-    prop(img, 'broken-astrolabe', 30, 318)
-    prop(img, 'solar-halberd', 228, 308, flip=True)
-    prop(img, 'golden-wing-relic', 452, 320)
-    prop(img, 'broken-scepter', 596, 316)
+    # ---- tượng Nhật thần (to, phía trước hàng cột)
+    tx, ty = sun_statue(img, 150, FLOOR + 6, P)
+    glow(img, tx, ty, 46, P['g3'], 0.7)
+    brazier(img, 214, FLOOR + 12, P, size=0.8, seed=11)
+    brazier(img, 86, FLOOR + 12, P, size=0.8, seed=13)
+
+    # ---- người hành hương: quỳ trước tượng, đi lại, cầm phướn
+    Pp = Layer(W, H)
+    skin, hair = hx('#c7995e'), P['sh0']
+    robes = [(P['m2'], P['g1']), (RED, P['g2']), (P['g1'], P['m2']), (hx('#e8a54a'), RED), (P['m2'], RED)]
+    for i, x in enumerate((176, 188, 124)):
+        person(Pp, x, 322 + (i == 2) * 4, *robes[i % 5], skin, hair, kneel=True, face=-1 if x > 150 else 1)
+    walkers = [(30, 342, 1, 'banner'), (58, 334, 1, None), (250, 346, 1, 'basket'), (286, 354, -1, None), (352, 338, -1, None),
+               (392, 350, 1, 'banner'), (430, 330, -1, None), (588, 342, -1, None), (612, 332, -1, 'basket'),
+               (432, 282, 1, None), (500, plat_y, 1, None), (566, plat_y, -1, None), (522, 318, 1, None)]
+    for i, (x, y, f, c) in enumerate(walkers):
+        person(Pp, x, y, *robes[(i + 1) % 5], skin, hair, face=f, carry=c)
+    paste(img, Pp)
+
+    # bụi nắng lấp lánh
+    rnd = random.Random(44)
+    px = img.load()
+    for _ in range(140):
+        x = rnd.randrange(W)
+        y = rnd.randrange(40, 300)
+        if 170 < x < 470 and rnd.random() < 0.6:
+            continue
+        px[x, y] = P['g3']
+        if rnd.random() < 0.3:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                px[x + dx, y + dy] = mix(px[x + dx, y + dy], P['g3'], 0.6)
+
+    prop(img, 'broken-astrolabe', 4, 324)
+    prop(img, 'golden-wing-relic', 456, 318)
     return img
 
 
 # ------------------------------------------------------------------ Đêm
+
+VIOLET = hx('#9b8cf0')
+VIOLET_L = hx('#cfc7ff')
+
+
+def glow_flower(L, x, y, c, ch):
+    L.line(x, y, x, y - 4, hx('#1d4a5a'))
+    L.put(x - 1, y - 2, hx('#1d4a5a'))
+    L.put(x, y - 5, c)
+    L.put(x - 1, y - 5, c)
+    L.put(x + 1, y - 5, c)
+    L.put(x, y - 6, ch)
+
 
 def night():
     P = MOON
@@ -378,26 +470,23 @@ def night():
 
     px = img.load()
     rnd = random.Random(21)
-    # dải ngân hà chéo
     for y in range(0, 260):
         for x in range(W):
-            d = abs((y - 30) - (x - 40) * 0.36) / 46
+            d = abs((y - 20) - (x - 120) * 0.30) / 44
             dens = max(0, 1 - d * d) * 0.55 * (0.6 + 0.4 * math.sin(x / 23 + y / 17))
             if bay(x, y) < dens:
                 px[x, y] = mix(px[x, y], P['o0'], 0.6)
             if bay(x + 1, y + 2) < dens * 0.35:
-                px[x, y] = mix(px[x, y], P['o1'], 0.5)
-    # sao
-    for _ in range(520):
+                px[x, y] = mix(px[x, y], hx('#3b3f86'), 0.5)
+    for _ in range(560):
         x, y = rnd.randrange(W), rnd.randrange(250)
         px[x, y] = P['o2'] if rnd.random() < 0.7 else P['l3']
-    for _ in range(26):
+    for _ in range(28):
         x, y = rnd.randrange(8, W - 8), rnd.randrange(8, 220)
         for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
             px[x + dx, y + dy] = P['l3'] if (dx, dy) == (0, 0) else P['l2']
-    # chòm sao nối mảnh (trên trái và phải, tránh giữa)
     L = Layer(W, H)
-    for pts in (((150, 40), (176, 30), (206, 46), (196, 72), (226, 86)), ((410, 150), (440, 136), (468, 150), (452, 176))):
+    for pts in (((260, 40), (286, 30), (316, 46), (306, 72), (336, 86)),):
         for (a, b) in zip(pts, pts[1:]):
             n = int(math.hypot(b[0] - a[0], b[1] - a[1]))
             for i in range(0, n, 2):
@@ -406,203 +495,200 @@ def night():
             L.disc(p[0], p[1], 1.5, P['l3'])
     paste(img, L)
 
-    # trăng khuyết lớn phải trên
-    mx, my, mr = 524, 64, 26
-    glow(img, mx, my, 110, P['l1'], 0.55)
-    glow(img, mx, my, 56, P['l2'], 0.6)
+    # trăng khuyết trên trời
+    mx, my, mr = 438, 52, 22
+    glow(img, mx, my, 96, P['l1'], 0.5)
+    glow(img, mx, my, 48, P['l2'], 0.55)
     M = Layer(W, H)
     M.disc(mx, my, mr, P['l3'])
     M.disc(mx - 4, my + 3, mr - 4, hx('#cfeaff'))
-    # khoét để thành trăng khuyết
     for y in range(my - mr - 2, my + mr + 3):
         for x in range(mx - mr - 2, mx + mr + 3):
-            if (x - (mx + 11)) ** 2 + (y - (my - 6)) ** 2 < (mr - 3) ** 2:
+            if (x - (mx + 10)) ** 2 + (y - (my - 5)) ** 2 < (mr - 3) ** 2:
                 M.put(x, y, (0, 0, 0, 0))
-    for (cx, cy, r) in ((mx - 14, my + 8, 3), (mx - 8, my + 16, 2), (mx - 18, my - 4, 2)):
+    for (cx, cy, r) in ((mx - 12, my + 7, 3), (mx - 7, my + 14, 2), (mx - 16, my - 4, 2)):
         M.disc(cx, cy, r, P['o2'])
     paste(img, M)
 
-    # núi xa và đền xa
+    # núi xa, đền xa
     far = Layer(W, H)
-    from scene_px import hills
     hills(far, 252, (10, 5), (60, 23), P['sh1'], 5)
     paste(img, far)
     far2 = Layer(W, H)
-    hills(far2, 266, (6, 3), (41, 17), P['sh0'], 8)
-    for (x, w, h) in ((388, 28, 26), (232, 24, 20)):
-        far2.rect(x, 262 - h, x + w, 268, P['sh0'])
-    far2.disc(402, 236, 13, P['sh0'])
-    far2.disc(402, 223, 2, P['l2'])
+    hills(far2, 268, (6, 3), (41, 17), P['sh0'], 8)
+    for (x, w, h) in ((388, 28, 26), (262, 24, 20)):
+        far2.rect(x, 264 - h, x + w, 270, P['sh0'])
+    far2.disc(402, 238, 13, P['sh0'])
+    far2.disc(402, 225, 2, P['l2'])
     paste(img, far2)
-    fog(img, P['o0'], 262, 12, 0.55, seed=2, wave=3)
+    fog(img, P['o0'], 264, 12, 0.55, seed=2, wave=3)
 
-    # ---- trái: tháp quan sát vòm hắc diệu, kính thiên văn, đèn trăng
-    T = Layer(W, H)
-    tx0, tx1 = 14, 104
-    top = 112
-    for y in range(top, FLOOR + 6):
-        for x in range(tx0, tx1):
-            u = (x - tx0) / (tx1 - tx0)
-            lit = 0.2 + 0.8 * (u ** 1.5)  # trăng ở phải: mặt phải sáng
-            c = P['o1'] if bay(x, y) < lit - 0.5 else P['o0'] if bay(x, y) < lit + 0.1 else P['sh1']
-            T.put(x, y, c)
-    for y in range(top, FLOOR + 6, 10):  # mạch đá
-        T.line(tx0, y, tx1 - 1, y, P['sh0'])
-        off = 0 if (y // 10) % 2 else 9
-        for x in range(tx0 + off, tx1, 18):
-            T.line(x, y, x, y + 9, P['sh0'])
-    T.line(tx0 - 1, top, tx0 - 1, FLOOR + 6, P['ink'])
-    T.line(tx1, top, tx1, FLOOR + 6, P['ink'])
-    # cửa vòm phát sáng
-    T.rect(46, 230, 72, FLOOR + 6, P['ink'])
-    T.disc(59, 230, 13, P['ink'])
-    T.rect(49, 232, 69, FLOOR + 6, P['l0'])
-    T.disc(59, 232, 10, P['l0'])
-    T.rect(52, 236, 66, FLOOR + 6, P['l1'])
-    T.disc(59, 236, 7, P['l1'])
-    T.line(59, 226, 59, FLOOR + 6, P['l2'])
-    # cửa sổ tròn
-    T.disc(59, 160, 8, P['ink'])
-    T.disc(59, 160, 6, P['l1'])
-    T.disc(57, 158, 3, P['l3'])
-    # gờ và vòm
-    T.rect(tx0 - 6, top - 6, tx1 + 6, top, P['o1'])
-    T.rect(tx0 - 6, top - 6, tx1 + 6, top - 5, P['o2'])
-    T.rect(tx0 - 6, top - 1, tx1 + 6, top, P['ink'])
-    dcx, dcy, dr = (tx0 + tx1) // 2, top - 6, 44
-    for y in range(int(dcy - dr), int(dcy)):
-        for x in range(int(dcx - dr), int(dcx + dr)):
-            if (x - dcx) ** 2 + (y - dcy) ** 2 <= dr * dr:
-                u = (x - (dcx - dr)) / (2 * dr)
-                c = P['o2'] if bay(x, y) < u * 0.9 - 0.25 else P['o1'] if bay(x, y) < u + 0.2 else P['o0']
-                if abs(x - (dcx + 8)) < 5:  # khe mở
-                    c = P['ink']
-                T.put(x, y, c)
-    for k in range(1, 4):  # sườn vòm
-        for a in range(180, 361, 1):
-            r = math.radians(a)
-            x = dcx + math.cos(r) * dr * (k / 4)
-            y = dcy + math.sin(r) * dr
-            T.put(x, y, P['sh1'])
-    # kính thiên văn đồng chĩa lên trăng
-    T.line(dcx + 6, dcy - 22, dcx + 52, dcy - 56, hx('#8a5c36'), 6)
-    T.line(dcx + 6, dcy - 24, dcx + 52, dcy - 58, hx('#c7995e'), 2)
-    T.line(dcx + 48, dcy - 53, dcx + 56, dcy - 59, MOON['gold'], 8)
-    T.disc(dcx + 8, dcy - 20, 4, hx('#cf7920'))
-    paste(img, T)
-    glow(img, 59, 260, 30, P['l2'], 0.5)
+    # cột sáng từ trời rọi xuống tượng
+    scx = 562
+    px = img.load()
+    for y in range(0, 300):
+        for x in range(scx - 22, scx + 23):
+            d = abs(x - scx) / 22
+            dens = (1 - d) ** 1.4 * 0.75 * (0.55 + 0.45 * y / 300)
+            if bay(x, y) < dens:
+                px[x, y] = mix(px[x, y], P['l2'] if d < 0.35 else P['l1'], 0.45)
 
-    # đèn trăng treo trên cột sắt cong
-    Lm = Layer(W, H)
-    Lm.line(140, FLOOR + 4, 140, 196, P['o0'], 3)
-    Lm.line(140, 196, 160, 186, P['o0'], 2)
-    Lm.line(160, 186, 166, 192, P['o0'], 1)
-    Lm.rect(161, 192, 172, 206, P['o1'])
-    Lm.rect(163, 194, 170, 204, P['l2'])
-    Lm.rect(165, 195, 168, 201, P['l3'])
-    Lm.rect(160, 191, 173, 193, P['ink'])
-    Lm.rect(160, 206, 173, 208, P['ink'])
-    Lm.rect(134, FLOOR, 147, FLOOR + 5, P['o1'])
-    paste(img, Lm)
-    glow(img, 166, 200, 28, P['l2'], 0.7)
+    # ---- cây trăng phía sau ngôi nhà: thân xoắn, tán lá tím lam nhiều chùm, hoa rủ phát sáng
+    Tr = Layer(W, H)
+    rnd = random.Random(8)
+    bark, bark_l = hx('#1a2440'), hx('#2c3a62')
+    Tr.poly([(168, FLOOR + 3), (196, FLOOR + 3), (188, 250), (184, 200), (176, 200), (176, 250)], bark)
+    limbs = [((180, 210), (150, 150), 6), ((150, 150), (110, 100), 4), ((182, 200), (220, 140), 4), ((150, 150), (176, 96), 3),
+             ((110, 100), (60, 78), 3), ((110, 100), (120, 60), 2), ((220, 140), (236, 110), 2), ((60, 78), (20, 70), 2)]
+    for (a0, b0, w0) in limbs:
+        Tr.line(a0[0], a0[1], b0[0], b0[1], bark, w0)
+        Tr.line(a0[0] - 1, a0[1], b0[0] - 1, b0[1], bark_l, 1)
+    img.alpha_composite(outline(Tr, P['ink']).img)
+    paste(img, Tr)
+    Fo = Layer(W, H)
+    leaf = [hx('#1c2558'), hx('#27347a'), hx('#3a4aa6'), hx('#5868cc')]
+    blobs = [(150, 62, 40, 30), (80, 54, 44, 26), (24, 58, 34, 26), (212, 100, 30, 22), (120, 96, 30, 18), (176, 30, 30, 20), (40, 96, 26, 14)]
+    for (bx, by, rx, ry) in blobs:
+        for _ in range(int(rx * ry / 5)):
+            ang = rnd.random() * 2 * math.pi
+            rr = math.sqrt(rnd.random())
+            x = bx + math.cos(ang) * rx * rr
+            y = by + math.sin(ang) * ry * rr
+            r = rnd.uniform(2.5, 5)
+            hgt = (y - (by - ry)) / (2 * ry)  # 0 trên, 1 dưới
+            lit = (1 - hgt) * 0.7 + (bx - x) / rx * 0.2 + rnd.uniform(-0.15, 0.15)
+            c = leaf[3] if lit > 0.75 else leaf[2] if lit > 0.45 else leaf[1] if lit > 0.15 else leaf[0]
+            Fo.disc(x, y, r, c)
+    img.alpha_composite(outline(Fo, P['ink']).img)
+    paste(img, Fo)
+    Wis = Layer(W, H)
+    for k in range(18):  # chùm hoa rủ hình nón ngược
+        x = rnd.randint(4, 236)
+        top = rnd.randint(70, 118)
+        ln = rnd.randint(9, 20)
+        for t in range(ln):
+            half = max(0, 2.5 * (1 - t / ln))
+            for dx in range(int(-half), int(half) + 1):
+                c = VIOLET_L if (t + dx) % 3 == 0 else VIOLET
+                if t > ln - 3:
+                    c = P['l2']
+                Wis.put(x + dx + math.sin(t / 3), top + t, c)
+    paste(img, Wis)
+    for k in range(12):
+        glow(img, rnd.randint(10, 230), rnd.randint(84, 128), 12, VIOLET, 0.35)
 
-    # ---- phải: tượng Nữ thần Mặt Trăng nâng trăng khuyết, đứng trên bệ cạnh hồ
-    St = Layer(W, H)
-    sx = 566
-    St.rect(sx - 22, 248, sx + 22, FLOOR + 6, P['o0'])
-    St.rect(sx - 22, 248, sx + 22, 251, P['o2'])
-    St.rect(sx + 6, 251, sx + 22, FLOOR + 6, P['o1'])
-    St.rect(sx - 12, 262, sx + 12, 265, P['l1'])
-    St.poly([(sx - 7, 168), (sx + 7, 168), (sx + 18, 248), (sx - 18, 248)], P['o1'])
-    St.poly([(sx, 168), (sx + 7, 168), (sx + 18, 248), (sx + 4, 248)], P['o2'])
-    for k in range(5):
-        St.line(sx - 10 + k * 5, 186, sx - 14 + k * 7, 246, P['o0'])
-    St.rect(sx - 8, 182, sx + 8, 184, P['l2'])
-    St.disc(sx, 158, 7, P['o1'])
-    St.disc(sx + 2, 157, 5, P['o2'])
-    # tóc dài
-    St.poly([(sx - 7, 156), (sx - 3, 154), (sx - 6, 196), (sx - 11, 192)], P['o0'])
-    # tay nâng
-    St.line(sx - 5, 172, sx - 14, 136, P['o1'], 3)
-    St.line(sx + 5, 172, sx + 14, 136, P['o2'], 3)
-    # trăng khuyết trên tay
-    cx, cy, r = sx, 122, 15
-    for y in range(cy - r, cy + r + 1):
-        for x in range(cx - r, cx + r + 1):
-            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r and (x - cx) ** 2 + (y - (cy - 6)) ** 2 > (r - 2) ** 2:
-                St.put(x, y, P['l3'] if y > cy + 6 else P['l2'])
-    # viền tối
-    out = Layer(W, H)
-    for y in range(100, H):
-        for x in range(sx - 40, sx + 40):
-            if not St.a(x, y) and any(St.a(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out.put(x, y, P['ink'])
-    paste(img, out)
-    paste(img, St)
-    glow(img, cx, cy + 4, 40, P['l2'], 0.6)
-
-    # trụ đá gãy bên phải xa, kích cỡ nhỏ
-    Ru = Layer(W, H)
-    for (x, top_, w) in ((470, 214, 12), (622, 150, 16)):
-        for y in range(top_, FLOOR + 4):
-            for xx in range(x - w // 2, x + w // 2):
-                u = (xx - (x - w // 2)) / w
-                Ru.put(xx, y, P['o1'] if bay(xx, y) < u - 0.2 else P['o0'] if bay(xx, y) < u + 0.4 else P['sh1'])
-        rr = random.Random(x)
-        for xx in range(x - w // 2, x + w // 2):
-            for y in range(top_, top_ + rr.randint(0, 6)):
-                Ru.put(xx, y, (0, 0, 0, 0))
-    paste(img, Ru)
-
-    # ---- hồ gương và bờ hắc diệu
-    F = Layer(W, H)
+    # ---- mặt đất cỏ
+    Gd = Layer(W, H)
     for y in range(FLOOR, H):
         for x in range(W):
-            F.put(x, y, P['sh0'] if bay(x, y) < 0.5 else P['ink'])
-    F.rect(0, FLOOR, W, FLOOR + 2, P['o1'])
-    F.rect(0, FLOOR, W, FLOOR + 1, P['o2'])
-    paste(img, F)
-    # mặt hồ: phản chiếu bầu trời và trăng (lật ngược, mờ, gợn sóng)
-    pool_top, pool_bot = FLOOR + 6, H - 12
+            Gd.put(x, y, hx('#132c46') if bay(x, y) < 0.5 - (y - FLOOR) / 140 else hx('#0c1e33'))
+    for x in range(W):  # ngọn cỏ mép trên
+        h = 1 + int(2 * (math.sin(x * 1.7) + 1) / 2)
+        for t in range(h):
+            Gd.put(x, FLOOR - t, hx('#1f4466'))
+    paste(img, Gd)
+
+    # hồ gương nhỏ giữa sân (phần lớn nằm sau bàn cờ)
+    pcx, pcy, prx, pry = 330, 320, 150, 18
     src = img.copy().load()
     px = img.load()
-    for y in range(pool_top, pool_bot):
-        k = y - pool_top
-        sy = FLOOR - 4 - k * 3
-        wob = int(math.sin(y * 0.9) * 2)
-        for x in range(30, W - 30):
-            if sy < 0:
-                c = P['sh0']
-            else:
-                c = src[min(W - 1, max(0, x + wob)), sy]
-            c = mix(c, P['sh0'], 0.45)
+    for y in range(pcy - pry, pcy + pry + 1):
+        for x in range(pcx - prx, pcx + prx + 1):
+            if ((x - pcx) / prx) ** 2 + ((y - pcy) / pry) ** 2 > 1:
+                continue
+            sy = max(0, 2 * (pcy - pry) - y - 40)
+            wob = int(math.sin(y * 0.9) * 2)
+            c = mix(src[min(W - 1, max(0, x + wob)), sy], P['sh0'], 0.4)
             if (y + x // 7) % 5 == 0 and bay(x, y) < 0.5:
                 c = mix(c, P['l1'], 0.35)
             px[x, y] = c
-    # vệt trăng trên mặt hồ
-    for y in range(pool_top, pool_bot):
-        half = 3 + (y - pool_top) * 0.35
-        for x in range(int(mx - half), int(mx + half)):
-            if (y // 2) % 2 == 0 and bay(x, y) < 0.7:
-                px[x, y] = P['l2'] if abs(x - mx) < half * 0.5 else P['l1']
-    # gờ hồ khảm bạc hình trăng khuyết
-    Ed = Layer(W, H)
-    Ed.rect(0, pool_top - 2, W, pool_top, P['o0'])
-    Ed.rect(0, pool_bot, W, H, P['o0'])
-    Ed.rect(0, pool_bot, W, pool_bot + 1, P['o2'])
-    Ed.rect(0, pool_top - 2, 30, H, P['o0'])
-    Ed.rect(W - 30, pool_top - 2, W, H, P['o0'])
-    for x in range(14, W, 48):
-        Ed.disc(x, pool_bot + 6, 3, P['l2'])
-        Ed.disc(x + 2, pool_bot + 5, 3, P['o0'])
-    paste(img, Ed)
+    Rim = Layer(W, H)
+    for k in range(720):
+        a = math.radians(k / 2)
+        Rim.put(pcx + math.cos(a) * (prx + 1), pcy + math.sin(a) * (pry + 1), P['o1'] if math.sin(a) > 0 else P['o2'])
+    paste(img, Rim)
 
-    # tinh thể sao và di vật trên bờ
-    prop(img, 'star-crystal', -4, 312)
-    prop(img, 'lunar-glaive', 516, 262, flip=True)
-    prop(img, 'shattered-astrolabe', 150, 266)
-    prop(img, 'fallen-crescent', 610, 312)
-    fog(img, P['o1'], H - 30, 18, 0.35, seed=9, wave=4)
+    # ---- ngôi nhà nhỏ của Nguyệt thần
+    door_x, door_y, lamp, win, gwin = moon_house(img, 6, FLOOR + 4, P)
+    for (gx, gy, r) in ((door_x, door_y - 22, 34), (lamp[0], lamp[1], 18), (win[0], win[1], 22), (gwin[0], gwin[1], 18)):
+        glow(img, gx, gy, r, hx('#ffda64'), 0.55)
+    # vệt sáng ấm từ cửa đổ ra đất
+    px = img.load()
+    for y in range(door_y + 2, door_y + 24):
+        half = 12 + (y - door_y) * 0.9
+        for x in range(int(door_x - half), int(door_x + half)):
+            if bay(x, y) < 0.45 * (1 - (y - door_y) / 24):
+                px[x, y] = mix(px[x, y], hx('#ffda64'), 0.4)
+
+    # ---- đường đá bước từ cửa nhà tới chân tượng (để nhân vật đi lại)
+    St = Layer(W, H)
+    path = []
+    for i in range(0, 61):
+        u = i / 60
+        if u < 0.18:
+            t = u / 0.18
+            x = door_x + t * 30
+            y = door_y + 4 + t * 36
+        elif u < 0.82:
+            t = (u - 0.18) / 0.64
+            x = door_x + 30 + t * (560 - 40 - door_x - 30)
+            y = door_y + 40 + math.sin(t * math.pi) * 6
+        else:
+            t = (u - 0.82) / 0.18
+            x = 520 + t * 40
+            y = door_y + 40 - t * 34
+        path.append((x, y))
+    for i, (x, y) in enumerate(path[::2]):
+        ellipse(St, x, y, 6, 2.5, P['o1'])
+        ellipse(St, x - 1, y - 1, 4, 1.4, P['o2'])
+    img.alpha_composite(outline(St, P['ink']).img)
+    paste(img, St)
+
+    # ---- tượng Nguyệt thần
+    mcx, mcy, bowl_y = moon_statue(img, scx, FLOOR + 8, P)
+    glow(img, mcx, mcy, 70, P['l2'], 0.45)
+    glow(img, mcx, bowl_y - 20, 26, P['l3'], 0.6)
+
+    # đèn đá ven đường, ngọn lửa lam
+    Lp = Layer(W, H)
+    for lx in (168, 486):
+        ly = door_y + 36
+        Lp.rect(lx - 2, ly - 16, lx + 2, ly, P['o0'])
+        Lp.rect(lx - 4, ly - 20, lx + 4, ly - 16, P['o1'])
+        Lp.rect(lx - 5, ly - 22, lx + 5, ly - 20, P['o2'])
+        Lp.rect(lx - 2, ly - 19, lx + 2, ly - 17, P['l3'])
+    img.alpha_composite(outline(Lp, P['ink']).img)
+    paste(img, Lp)
+    for lx in (168, 486):
+        glow(img, lx, door_y + 18, 18, P['l2'], 0.7)
+
+    # hoa phát sáng, đom đóm
+    Fw = Layer(W, H)
+    rnd = random.Random(17)
+    spots = [(0, 140), (150, 230), (440, 640)]
+    for _ in range(90):
+        a, b = spots[rnd.randrange(3)]
+        x = rnd.randint(a, b)
+        y = rnd.randint(FLOOR + 4, H - 2)
+        if ((x - pcx) / (prx + 4)) ** 2 + ((y - pcy) / (pry + 4)) ** 2 <= 1:
+            continue
+        c, ch = rnd.choice(((P['l2'], P['l3']), (VIOLET, VIOLET_L), (P['l1'], P['l2'])))
+        glow_flower(Fw, x, y, c, ch)
+    paste(img, Fw)
+    px = img.load()
+    for _ in range(46):
+        x = rnd.randrange(4, W - 4)
+        y = rnd.randrange(150, 352)
+        if 200 < x < 440 and rnd.random() < 0.7:
+            continue
+        warm = rnd.random() < 0.3
+        c = hx('#ffe9a0') if warm else P['l3']
+        glow(img, x, y, 5, c, 0.8)
+        px[x, y] = c
+
+    prop(img, 'star-crystal', 596, 318)
+    prop(img, 'fallen-crescent', 506, 322)
+    fog(img, P['o1'], H - 26, 16, 0.3, seed=9, wave=4)
     return img
 
 
