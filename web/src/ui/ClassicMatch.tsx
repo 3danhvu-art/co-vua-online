@@ -1,6 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
 import type { ReactNode } from 'react';
 import type { MoveKind } from '../analysis/judge';
+import { QuickHelpButton } from '../guide/QuickHelpModal';
 import MoveList from '../game/MoveList';
 import BoardSidebar, { type BoardSidebarTab } from './BoardSidebar';
 import './classic-match.css';
@@ -33,6 +34,7 @@ export default function ClassicMatch({
         <h1>{title}</h1>
         <p className="wcc-status" data-tone={tone} role="status">{statusIcon}{status}</p>
         {headerAction}
+        <QuickHelpButton initialTab="moves" compact />
       </header>
       {opponent && <div className="wcc-opponent-slot">{opponent}</div>}
       <div className="wcc-board" data-evaluation={evaluation !== undefined || undefined}>

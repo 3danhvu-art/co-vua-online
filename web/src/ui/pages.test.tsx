@@ -140,9 +140,11 @@ describe('Menu', () => {
     expect(href('Bàn phân tích')).toBe('/analysis');
     expect(href('Xếp bàn cờ')).toBe('/editor');
     expect(href('Lịch sử')).toBe('/history');
+    expect(href('Hướng dẫn')).toBe('/guide');
     expect(href('Cài đặt')).toBe('/settings');
     const weird = within(screen.getByRole('region', { name: 'Kỹ năng Weird' }));
     expect(weird.getByRole('link', { name: 'Thử bộ kỹ năng' }).getAttribute('href')).toBe('/weird');
+    expect(weird.getByRole('link', { name: 'Hướng dẫn' }).getAttribute('href')).toBe('/guide');
     expect(weird.getByRole('heading', { name: 'Grimoire Sắp có' })).toBeTruthy();
     expect(weird.queryByRole('link', { name: /Grimoire/ })).toBeNull();
   });

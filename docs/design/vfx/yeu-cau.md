@@ -73,3 +73,18 @@ Shop đọc độ hiếm từ bảng `skins` trên Supabase, nên cần Dev thê
 
 - Cần thêm hiệu ứng `mate` trên **ô vua bị chiếu hết** (cả vua của mình lẫn vua đối thủ), skin của bên bị chiếu hết, trong `boardFx` (`web/src/ui/board-fx.tsx`). Hiện `result-*` chỉ gắn vào vua bên dưới bàn và không phân biệt chiếu hết với đầu hàng/hết giờ. AI 2 đã có sprite `mate` (vương miện văng) cho Royal Crimson.
 - Royal Crimson có thêm `promote` (bậc epic) và `result-win/lose/draw` (bậc legendary) theo yêu cầu chủ dự án. Nếu nâng bậc skin thì cần sửa `rarity` trong bảng `skins` trên Supabase.
+
+## 6. Yêu cầu VFX thẻ bài (Dev gửi AI 2, 2026-12-13)
+
+Spec: `docs/superpowers/specs/2026-12-12-the-bai-design.md` mục 6. Luật và sự kiện đã xong; web chưa phát VFX nào cho bài (`web/src/weird/vfxPlan.ts` bỏ qua các sự kiện dưới). Tên hiệu ứng đề nghị và sự kiện kích hoạt:
+
+| Tên | Sự kiện (`WeirdEvent`) | Ô |
+|---|---|---|
+| `card.play` | `card` (mọi lá) | `targets` (lá không mục tiêu: giữa bàn) |
+| `card.draw` | `draw` | không ô, chạy ở tay bài |
+| `card.fog` | `card` với `card === 'fog'` (bật loop sương), tan khi `cards.fog` về null | 4 hàng phía chủ sương |
+| `card.ghostEnd` | `ghostEnd`: bóng giả trượt từ `from` về `to` | `pieces[].from → pieces[].to` |
+| `card.ghostHit` | `ghostHit`: bóng giả tan | `square` |
+| `card.reveal` | `reveal`: quân Trợ Quân hiện loại thật | `square` |
+
+Lưu ý ẩn thông tin: hiệu ứng trong vùng sương hay ở vị trí thật của quân Lượt Ma không được chạy trên màn của đối thủ (web lọc theo góc nhìn trước khi phát).

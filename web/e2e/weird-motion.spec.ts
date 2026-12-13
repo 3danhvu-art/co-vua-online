@@ -22,6 +22,7 @@ test('Weird trượt quân đúng một lần cho mỗi nước và không rung 
     };
     localStorage.setItem('wc-settings', JSON.stringify({ motion: 'full', shake: true }));
     localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
     localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 2, white, black, moves: [] }));
   });
   await signInTestProfile(page);
@@ -78,6 +79,7 @@ test('Engine Point hiện kết quả cuối và phân tích lại từng thế 
   await page.goto('/');
   await page.evaluate(({ white, black }) => {
     localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
     localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({
       v: 2, white, black,
       moves: [
@@ -112,6 +114,7 @@ test('Engine Point hoạt động khi đấu bot từ phía Đen', async ({ page
   await page.goto('/');
   await page.evaluate(({ white, black }) => {
     localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
     localStorage.setItem('co-vua:weird-may', JSON.stringify({
       v: 1, level: 'easy', human: 'b', seed: 1, white, black, moves: [],
     }));
@@ -129,6 +132,7 @@ test('Giải thích trong gợi ý chỉ hiện kỹ năng người đi khi chư
   await page.goto('/');
   await page.evaluate(({ white, black }) => {
     localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
     localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 2, white, black, moves: [] }));
   }, { white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[2]) });
   await signInTestProfile(page);
@@ -148,6 +152,7 @@ test('Engine Point giải thích cảnh báo Sụp Đổ trên ô h7 trước kh
   await page.goto('/');
   await page.evaluate(({ white, black }) => {
     localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
     const moves = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6', 'd2d3', 'f8c5']
       .map((move) => ({ from: move.slice(0, 2), to: move.slice(2) }));
     localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 3, seed: 2, white, black, moves }));

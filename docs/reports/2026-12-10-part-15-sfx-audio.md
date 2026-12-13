@@ -10,6 +10,21 @@
   - **13 sự kiện (`SfxName`):** `move`, `capture`, `castle`, `check`, `promote`, `illegal`, `game-start`, `game-win`, `game-lose`, `game-draw`, `puzzle-correct`, `clock-low`, `ui-click`.
 - `web/public/audio/music/*.wav` chưa có file nên `soundManager` hiện không tải hoặc phát BGM để tránh lỗi HTTP 404.
 
+### Nguồn tiếng cảnh báo giờ của gói mặc định
+
+- `chess-default/clock-low.wav` được thay bằng hai tiếng gõ tổng hợp bằng dao động tắt dần và nhiễu lọc có hạt giống cố định. Quá trình tạo WAV không sử dụng bản ghi tham chiếu. Âm thanh dài 225 ms, mono PCM 16 bit ở 44,1 kHz.
+- Commit nhập các gói ban đầu (`1bef94e`) và báo cáo tích hợp chưa ghi nguồn hoặc giấy phép của các WAV cũ. Kết quả so sánh dạng sóng với mẫu công khai chỉ phản ánh độ tương quan của tín hiệu.
+
+### Gói điện tử cho giao diện mặc định
+
+- `chess-electronic` dùng đủ 13 WAV từ bản nghe thử riêng. Các đoạn được tổng hợp bằng dao động, quét tần số và nhiễu lọc, không dùng mẫu ghi âm.
+- Chọn giữa gói gỗ `chess-default` và gói điện tử `chess-electronic` trong Cài đặt. Lựa chọn được lưu theo trình duyệt. Thiết lập mới tiếp tục dùng gói gỗ theo mặc định.
+
+### Thông báo trong ván Online
+
+- Bốn WAV tổng hợp đã duyệt nằm tại `web/public/audio/sfx/online/` và được dùng chung giữa các gói. Game nạp trước khi vào màn ván Online để tiếng mất kết nối có thể phát khi mạng đã rớt.
+- Hủy ván có tiếng riêng. Lời mời hòa chỉ báo khi nhận từ đối thủ. Tiếng mất kết nối và kết nối lại bám theo thay đổi trạng thái trong ván đang chơi.
+
 ## 2. Kiến trúc mã nguồn (`web/src/audio/`)
 - **`web/src/audio/themes.ts`:**
   - Khai báo `VisualThemeId`, `SoundPackId`, `SfxName`, `SOUND_PACK_IDS`, `SFX_NAMES`, `SOUND_PACK_LABELS`, `VISUAL_THEME_MUSIC` (giữ đúng cấu trúc Part 15 v2), và `isSoundPackId`.

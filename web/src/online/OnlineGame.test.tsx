@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
+import type { Color, Result } from 'shared';
+import * as sound from '../audio/soundManager';
 import { IconStyleContext } from '../ui/GameIcon';
 import OnlineGame from './OnlineGame';
 
@@ -12,7 +14,10 @@ vi.mock('react-chessboard', () => ({
     return null;
   },
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 beforeAll(() => {
   // jsdom chưa có showModal/close cho <dialog>.
@@ -40,6 +45,58 @@ function setup(confirmResign: boolean) {
   render(<OnlineGame game={game} connected ratingChange={null} actions={actions} confirmResign={confirmResign} />);
   return actions;
 }
+
+it.each([
+  { result: { winner: null, reason: 'aborted' }, sfx: ['online-game-canceled'] },
+  { result: { winner: null, reason: 'agreement' }, sfx: ['game-draw'] },
+  { result: { winner: 'w', reason: 'resign' }, sfx: ['game-win'] },
+  { result: { winner: 'b', reason: 'resign' }, sfx: ['game-lose'] },
+] satisfies { result: Result; sfx: string[] }[])('phát đúng SFX Online cho $result', ({ result, sfx }) => {
+  const play = vi.spyOn(sound, 'playSfx').mockReturnValue(true);
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const view = (result: Result | null) => (
+    <OnlineGame game={{ ...game, snapshot: { ...game.snapshot, result } }} connected ratingChange={null} actions={actions} confirmResign />
+  );
+  const { rerender } = render(view(null));
+  play.mockClear();
+  rerender(view(result));
+  rerender(view({ ...result }));
+  expect(play.mock.calls).toEqual(sfx.map((name) => [name]));
+});
+
+it('chỉ báo lời mời của đối thủ và mỗi lần kết nối thay đổi trong ván đang chơi', () => {
+  const play = vi.spyOn(sound, 'playSfx').mockReturnValue(true);
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const view = (connected: boolean, drawOffer: Color | null, result: Result | null = null) => (
+    <OnlineGame
+      game={{ ...game, snapshot: { ...game.snapshot, moves: ['e4', 'e5'], drawOffer, result } }}
+      connected={connected}
+      ratingChange={null}
+      actions={actions}
+      confirmResign
+    />
+  );
+  const { rerender } = render(view(true, null));
+  rerender(view(true, 'w'));
+  expect(play).not.toHaveBeenCalled();
+
+  rerender(view(true, 'b'));
+  rerender(view(true, 'b'));
+  rerender(view(false, 'b'));
+  rerender(view(false, 'b'));
+  rerender(view(true, 'b'));
+  rerender(view(true, null));
+  rerender(view(true, 'b'));
+  expect(play.mock.calls).toEqual([
+    ['online-draw-offered'], ['online-disconnected'], ['online-reconnected'], ['online-draw-offered'],
+  ]);
+
+  const result = { winner: null, reason: 'aborted' } as const;
+  rerender(view(true, null, result));
+  rerender(view(false, null, result));
+  expect(play).toHaveBeenCalledTimes(5);
+  expect(play).toHaveBeenLastCalledWith('online-game-canceled');
+});
 
 describe('OnlineGame resign', () => {
   it('asks in a pixel dialog when confirmResign is on', () => {

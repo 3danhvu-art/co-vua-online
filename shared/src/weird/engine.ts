@@ -1,6 +1,6 @@
 import type { Color } from '../rules';
 import { nameOf, other, type WeirdState } from './board';
-import { advanceWeird, legalMoves, weirdHintPosition, weirdStatus, withSeen, type MoveInput } from './game';
+import { advanceWeird, legalMoves, weirdHintPosition, weirdStatus, weirdViewStatus, withSeen, type MoveInput } from './game';
 import type { WeirdMove } from './moves';
 import { evaluateWeirdPosition, PIECE_VALUE } from './evaluate';
 import { explainPosition, type WeirdBreakdown } from './explain';
@@ -51,11 +51,13 @@ export function analyseWeird(
   const maxDepth = Number.isSafeInteger(options.maxDepth) ? Math.min(MAX_DEPTH, Math.max(1, options.maxDepth!)) : 3;
   const maxNodes = Number.isSafeInteger(options.maxNodes) ? Math.min(MAX_NODES, Math.max(1, options.maxNodes!)) : DEFAULT_NODES;
   let nodes = 0;
+  // Gợi ý chạy trên góc nhìn: không xét hoà thiếu quân khi đối thủ đang giấu quân.
+  const statusOf = (position: WeirdState) => (projectWeather ? weirdViewStatus(position, side) : weirdStatus(position));
 
   function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number, extension = 2): Line | null {
     if (nodes >= maxNodes) return null;
     nodes++;
-    const status = weirdStatus(position);
+    const status = statusOf(position);
     if (status.over) return {
       score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply,
       moves: [],
@@ -88,7 +90,7 @@ export function analyseWeird(
     return best ?? null;
   }
 
-  const status = weirdStatus(root);
+  const status = statusOf(root);
   if (status.over) return {
     best: null, line: [], score: status.winner ? (status.winner === side ? MATE : -MATE) : 0, depth: 0, nodes: 1,
   };

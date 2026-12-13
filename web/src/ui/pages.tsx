@@ -1,6 +1,8 @@
 import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { soundManager } from '../audio/soundManager';
+import { SOUND_PACK_LABELS, type SoundPackId } from '../audio/themes';
 import { GUEST_ELO_LIMIT } from '../bot/engine';
 import IconStylePicker from './IconStylePicker';
 import type { IconStyle } from './GameIcon';
@@ -63,6 +65,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
             <a href="#khac">{t('whatSDifferent')}</a>
             <a href="#che-do">{t('gameModes')}</a>
             <a href="#giao-dien">{t('appearance')}</a>
+            <Link to="/guide">{t('guide')}</Link>
           </nav>
         }
         actions={
@@ -491,15 +494,28 @@ export type MenuProps = Chrome & {
   connected: boolean;
   onRetry?: () => void;
   notice?: string | null;
+  onReplayOnboarding?: () => void;
 };
 
-export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice }: MenuProps) {
+export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding }: MenuProps) {
   const { t } = useLocale();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
   const weird = weirdRanked && picked === 'weird';
   return (
     <div className="wc-shell">
-      <TopBar actions={<><WpointChip /><ThemeToggle theme={theme} onToggle={onToggleTheme} /></>} />
+      <TopBar
+        actions={
+          <>
+            <WpointChip />
+            {onReplayOnboarding && (
+              <button type="button" className="wc-btn" onClick={onReplayOnboarding}>
+                <Icon name="help" />Giới thiệu
+              </button>
+            )}
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          </>
+        }
+      />
       <main className="wcp-menu">
         <div className="wcp-ranked">
           <section className="wc-panel wcp-profile">
@@ -576,6 +592,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
               <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
               <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
               <Link to="/shop"><img src="/art/pieces/wq.png" alt="" />{t('shop.title')}</Link>
+              <Link to="/guide"><Icon name="help" />{t('guide')}</Link>
               <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
             </div>
           </PixelScroll>
@@ -586,10 +603,13 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
           <PixelScroll className="wcp-side-body" label={t('weirdAbilities')}>
             <ul className="wcp-lobby-abilities">
               {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
-                <li key={code}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
+                <li key={code} title={ABILITY[code].text}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
               ))}
             </ul>
-            <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
+              <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
+            </div>
             <div className="wcp-lobby-grimoire">
               <h3>{t('grimoire')} <small>{t('pages.comingSoon')}</small></h3>
               <p>{t('equipAbilitiesBuildASpell')}</p>
@@ -610,7 +630,35 @@ const THEME_NOTES: Record<string, { dark: MessageKey; light: MessageKey }> = {
 
 export type Settings = { motion: 'system' | 'reduce' | 'full'; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
 
-export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker }: Chrome & {
+const CUE_PACK_OPTIONS: readonly SoundPackId[] = ['chess-default', 'chess-electronic'];
+
+function SoundPackPicker() {
+  const { t } = useLocale();
+  const [pack, setPack] = useState(() => soundManager.getSettings().soundPack);
+  const options = CUE_PACK_OPTIONS.includes(pack) ? CUE_PACK_OPTIONS : [pack, ...CUE_PACK_OPTIONS];
+
+  function choose(soundPack: SoundPackId) {
+    setPack(soundManager.updateSettings({ soundPack }).soundPack);
+    soundManager.playSfx('ui-click');
+  }
+
+  return (
+    <fieldset className="wc-seg">
+      <legend className="wc-hint wcp-legend">{t('settings.soundPack')}</legend>
+      {options.map((id) => (
+        <label key={id}>
+          <input type="radio" name="sound-pack" aria-label={t(SOUND_PACK_LABELS[id])} checked={pack === id} data-sfx="ui-click" onChange={() => choose(id)} />
+          <span>{t(SOUND_PACK_LABELS[id])}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+export function SettingsPage({
+  theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker,
+  onReplayAccountTour, onResetWeirdTour,
+}: Chrome & {
   themeChoice: ThemeChoice;
   onTheme: (c: ThemeChoice) => void;
   settings: Settings;
@@ -620,9 +668,12 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
   backTo: string;
   /** Chọn skin đã có; chỉ khi đã đăng nhập. */
   skinPicker?: ReactNode;
+  onReplayAccountTour?: () => void;
+  onResetWeirdTour?: () => void;
 }) {
   const { t } = useLocale();
   const { skin } = useSkin();
+  const [weirdTourResetNote, setWeirdTourResetNote] = useState(false);
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value });
   return (
     <div className="wc-shell">
@@ -657,6 +708,10 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
           <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
         </Panel>
 
+        <Panel title={t('settings.audio')}>
+          <SoundPackPicker />
+        </Panel>
+
         <Panel title={t('motion')}>
           <fieldset className="wc-seg">
             <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
@@ -677,6 +732,37 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
           <Switch label={t('confirmBeforeResigning')} checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
           <p className="wc-hint">{t('dragAPieceOrClick')}</p>
         </Panel>
+
+        {name !== undefined && (
+          <Panel title="Hướng dẫn & Tour tương tác">
+            <p className="wc-hint">Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+              {onReplayAccountTour && (
+                <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
+                  Xem lại giới thiệu tài khoản
+                </button>
+              )}
+              {onResetWeirdTour && (
+                <button
+                  type="button"
+                  className="wc-btn"
+                  onClick={() => {
+                    onResetWeirdTour();
+                    setWeirdTourResetNote(true);
+                  }}
+                >
+                  Đặt lại tour chế độ Weird
+                </button>
+              )}
+              <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
+            </div>
+            {weirdTourResetNote && (
+              <p className="wc-hint" style={{ marginTop: 8 }}>
+                Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.
+              </p>
+            )}
+          </Panel>
+        )}
 
         {name !== undefined && (
           <Panel title={t('account')}>

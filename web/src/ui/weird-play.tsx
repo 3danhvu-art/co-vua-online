@@ -2,12 +2,15 @@
  * Weird local (two players, one screen): loadout setup and the play table.
  * Presentational: Dev's web/src/weird/WeirdLocal.tsx owns the state and the rules from shared/.
  */
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useState, useRef, useEffect } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
+import { QuickHelpButton } from '../guide/QuickHelpModal';
 import { Icon, Panel } from './components';
 import { ABILITY, type AbilityCode, AbilityBadges, type BadgeState, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode, SIDE_NAME, type Side } from './game-data';
 import { type LogEntry, LogPanel, PiecePanel, type PieceInfo } from './match';
+import './board-sidebar.css';
 import './weird-play.css';
+import './weird-card-table.css';
 
 export type PresetView = { id: string; name: string; white: Readonly<Partial<Record<string, readonly AbilityCode[]>>> };
 type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
@@ -207,6 +210,10 @@ export function WeirdSetup({ presets, white, black, onPick, errors, onStart, pie
 /** Move list as numbered pairs (SAN from shared). */
 function MoveTable({ moves }: { moves: readonly string[] }) {
   const { t } = useLocale();
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [moves.length]);
   const turns = Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => moves.slice(i * 2, i * 2 + 2));
   return (
     <details className="wc-panel wcw-moves" open>
@@ -214,7 +221,7 @@ function MoveTable({ moves }: { moves: readonly string[] }) {
       {turns.length === 0 ? (
         <p className="wcm-empty">{t('noMovesYet')}</p>
       ) : (
-        <ol aria-label={t('moveList')}>
+        <ol ref={list} aria-label={t('moveList')}>
           {turns.map(([w, b], i) => (
             <li key={i}><span>{w}</span><span>{b ?? ''}</span></li>
           ))}
@@ -228,24 +235,38 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
   side: Side; label?: string; names: readonly string[]; active: boolean; over: boolean; pieceSrc: (c: PieceCode) => string;
 }) {
   const { t } = useLocale();
+  const [expanded, setExpanded] = useState(false);
   return (
     <li className={`wcw-row${active && !over ? ' active' : ''}`}>
       <img className="px" src={pieceSrc(`${side}k`)} alt="" width={40} height={40} />
-      <span>
-        <b>{label ?? t(SIDE_NAME[side])}</b>
+      <div className="wcw-roster" data-expanded={expanded}>
+        <button className="wcw-player-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          <b>{label ?? t(SIDE_NAME[side])}</b>
+          <span aria-hidden>{expanded ? '−' : '+'}</span>
+        </button>
         {/* 8 tên ability của bên này, không kèm vị trí; chỗ duy nhất được nêu tên ability chưa lộ. */}
         <ul className="wcw-names" aria-label={t('weirdPlay.abilitiesOf', t(SIDE_NAME[side]))} data-ability-names>
-          {names.map((n) => <li key={n}><small>{n}</small></li>)}
+          {names.map((name) => {
+            const code = ABILITIES.find((id) => name.startsWith(ABILITY[id].name));
+            return (
+              <li key={name} title={name}>
+                {code && <img className="wcw-ability-icon" width={20} height={20} alt="" src={`${import.meta.env.BASE_URL}art/icons/${code}.png`} />}
+                <small className={expanded || !code ? undefined : 'wc-sr'}>{name}</small>
+              </li>
+            );
+          })}
         </ul>
-      </span>
+      </div>
       {active && !over && <span className="wcw-turn">{t('toMove')}</span>}
     </li>
   );
 }
 
+export type WeirdCardSlots = { hand: ReactNode; backs: ReactNode; energy: ReactNode; info: ReactNode };
+
 export function WeirdTable({
   status, over, check, turn, moveNumber, names, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, children,
-  title, subtitle, undoLabel, sideLabels, evaluation,
+  title, subtitle, undoLabel, sideLabels, evaluation, facingToggle, squarePick, squareInfo, cards,
 }: {
   /** Status line from the localized game status, e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -277,27 +298,93 @@ export function WeirdTable({
   undoLabel?: string;
   /** Who plays each side (e.g. "You" / "Computer"); defaults to the colour names. */
   sideLabels?: Record<Side, string>;
+  facingToggle?: ReactNode;
+  squarePick?: { square: string } | null;
+  squareInfo?: ReactNode;
+  cards?: WeirdCardSlots;
 }) {
   const { t } = useLocale();
+  const [showMatch, setShowMatch] = useState(false);
+  const intel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (squarePick) {
+      setShowMatch(false);
+      if (intel.current) intel.current.scrollTop = 0;
+    }
+  }, [squarePick]);
+  const viewport = useRef<HTMLDivElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
+  const hasCards = !!cards;
+  useEffect(() => {
+    const area = viewport.current;
+    const board = surface.current;
+    if (!area || !board) return;
+    let lastWidth = 0;
+    function fit() {
+      if (!area || !board) return;
+      const wasPanning = area.hasAttribute('data-pan');
+      const pan = area.scrollWidth > area.clientWidth;
+      area.toggleAttribute('data-pan', pan);
+      area.tabIndex = pan ? 0 : -1;
+      if (pan && (!wasPanning || lastWidth !== area.clientWidth)) area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2;
+      lastWidth = area.clientWidth;
+      const styles = getComputedStyle(area);
+      const rack = parseFloat(styles.getPropertyValue('--card-size')) + parseFloat(styles.getPropertyValue('--card-edge'));
+      const top = parseFloat(styles.getPropertyValue('--card-top'));
+      const gaps = 2 * parseFloat(styles.getPropertyValue('--card-gap'));
+      const available = (window.visualViewport?.height ?? window.innerHeight) - Math.max(0, area.getBoundingClientRect().top);
+      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + (pan ? 40 : 18) <= available);
+    }
+    fit();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    observer?.observe(board);
+    observer?.observe(area);
+    window.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+    };
+  }, [hasCards]);
   const tone = over ? ' over' : check ? ' check' : ' mine';
-  return (
-    <div className="wc wcw wcw-table">
+  const banner = (
+    <div className={`wcm-banner wcw-banner${tone}`} data-side={turn}>
+      <span className="wcw-banner-mark" aria-hidden>{cards ? <img className="px" src={pieceSrc(`${turn}k`)} alt="" /> : over ? '★' : check ? '!' : '▶'}</span>
+      <span role="status" aria-live="polite">{status}</span>
+      <span className="wcw-banner-n">{t('move')} {moveNumber}</span>
+      {!cards && <QuickHelpButton initialTab="ability" compact className="wcw-help-btn" showWeirdTourReplay />}
+    </div>
+  );
+  const table = (
+    <div className={`wc wcw wcw-table${cards ? ' wcw-card-table' : ''}`}>
+      {cards && <div className="wcw-card-top">{cards.backs}</div>}
       <div className="wcw-board">
-        <div className={`wcm-banner wcw-banner${tone}`}>
-          <span className="wcw-banner-mark" aria-hidden>{over ? '★' : check ? '!' : '▶'}</span>
-          <span role="status" aria-live="polite">{status}</span>
-          <span className="wcw-banner-n">{t('move')} {moveNumber}</span>
-        </div>
+        {banner}
+        {cards
+          ? <><div className="wcw-card-surface" ref={surface}>{board}</div>{cards.energy}</>
+          : board}
+      </div>
+      {cards && <div className="wcw-card-bottom">{cards.hand}</div>}
+      <div className="wcw-switch wc-board-tabs">
+        <button aria-pressed={!showMatch} onClick={() => setShowMatch(false)}>{t('weather.title')} · {t('abilitySymbols')}</button>
+        <button aria-pressed={showMatch} onClick={() => setShowMatch(true)}>{t('moveList')} · {t('gameLog')}</button>
+      </div>
+      <div ref={intel} className="wcw-aside wcw-intel" data-current={!showMatch}>
         {evaluation}
-        {board}
-        <div className="wcw-feedback">
+        {squareInfo}
+        <div className="wcw-feedback" aria-live="polite">
           {blocked && <p className="wcw-blocked" aria-live="polite"><strong>{t('blockedTurnLost')}</strong> {t('bothPiecesStayWhereThey')}</p>}
           {piece && <PiecePanel piece={piece} pieceSrc={pieceSrc} emptyText={t('weirdPlay.noRevealedAbility')} />}
         </div>
-      </div>
-
-      <div className="wcw-aside">
         {children}
+        {/* Danh mục 11 ability là thông tin công khai, không nói quân nào mang gì. */}
+        <details className="wc-panel wcw-help" data-ability-legend>
+          <summary className="wc-panel-title">{t('abilitySymbols')}</summary>
+          <AbilityLegend />
+        </details>
+      </div>
+      <div className="wcw-aside wcw-record" data-current={showMatch}>
         <Panel title={title ?? t('localGame')} aside={subtitle ?? t('localWeirdPlayerCount')} className="wcw-match">
           <ul className="wcw-rows" aria-label={t('bothSides')}>
             <SideRow side="b" label={sideLabels?.b} names={names.b} active={turn === 'b'} over={over} pieceSrc={pieceSrc} />
@@ -306,17 +393,26 @@ export function WeirdTable({
           <div className="wcw-actions">
             <button className="wc-btn" disabled={!canUndo} onClick={onUndo}><Icon name="undo" />{undoLabel ?? t('undo')}</button>
             <button className="wc-btn" onClick={onFlip}><Icon name="flip" />{t('flipBoard')}</button>
+            {cards && <a className="wc-btn" href={`${import.meta.env.BASE_URL}menu`}>{t('back')}</a>}
             <button className={`wc-btn${over ? ' primary' : ''}`} onClick={onNew}><Icon name="plus" />{t('newGame')}</button>
           </div>
+          {cards && <div className="wcw-card-tools">{facingToggle}<QuickHelpButton initialTab="cards" compact className="wcw-help-btn" showWeirdTourReplay /></div>}
+          {!cards && facingToggle}
+          {cards?.info}
         </Panel>
-        <LogPanel log={log} />
         <MoveTable moves={moves} />
-        {/* Danh mục 11 ability là thông tin công khai, không nói quân nào mang gì. */}
-        <details className="wc-panel wcw-help" data-ability-legend>
-          <summary className="wc-panel-title">{t('abilitySymbols')}</summary>
-          <AbilityLegend />
-        </details>
+        <LogPanel log={log} />
       </div>
+    </div>
+  );
+
+  if (!cards) return table;
+  return (
+    <div className="wcw-card-layout">
+      <div className="wcw-card-viewport" ref={viewport} role="region" aria-label={t('weirdChessboard')}>
+        {table}
+      </div>
+      <p className="wcw-card-pan">{t('cards.pan')}</p>
     </div>
   );
 }

@@ -1,5 +1,11 @@
 import {
   type BotLevel,
+  DECK_PRESETS,
+  isCardAction,
+  MAX_PLAYED,
+  planBotTurn,
+  replayWeird,
+  type WeirdAction,
   type Candidate,
   type MoveInput,
   type Played,
@@ -17,7 +23,7 @@ import {
   weirdStatus,
 } from 'shared';
 import { describe, expect, it } from 'vitest';
-import { applyBotTurn } from './useWeirdBot';
+import { applyBotActions, applyBotTurn } from './useWeirdBot';
 
 /** Ngân sách nút nhỏ thay cho giờ để test nhanh và lặp lại được. */
 const NODES = 60;
@@ -99,4 +105,28 @@ describe('Weird bot tự đấu (thời tiết + ability)', () => {
       expect(castles).toBeGreaterThanOrEqual(1);
     }
   }, 30_000);
+});
+
+describe('Weird bot tự đấu có bài', () => {
+  for (let seed = 1; seed <= 2; seed++) {
+    it(`hạt giống ${seed}: 30 lượt, mỗi lượt tối đa 1 lá, cả trận tối đa 10 lá, ván dựng lại được từ hành động đã ghi`, () => {
+      const loadouts = { w: presetFor('w', PRESETS[seed % PRESETS.length]), b: presetFor('b', PRESETS[0]) };
+      const decks = { w: DECK_PRESETS[seed % 2].deck, b: DECK_PRESETS[(seed + 1) % 2].deck };
+      let state = newWeirdGame(loadouts, { seed, decks });
+      const random = lcg(seed * 7);
+      const record: WeirdAction[] = [];
+      for (let turn = 0; turn < 30 && !weirdStatus(state).over; turn++) {
+        const side = state.turn;
+        const level = LEVEL_LIST[turn % 3];
+        const { actions, candidates } = planBotTurn(weirdHintSnapshot(state), level, { random, maxNodes: NODES });
+        const played = applyBotActions(state, actions, candidates);
+        expect(played.actions.filter(isCardAction).length).toBeLessThanOrEqual(1);
+        expect(played.state.cards![side].played).toBeLessThanOrEqual(MAX_PLAYED);
+        if (played.state.extra === null) expect(played.state.turn).not.toBe(side);
+        record.push(...played.actions);
+        state = played.state;
+      }
+      expect(replayWeird(loadouts, record, seed, decks).state).toEqual(state);
+    }, 60_000);
+  }
 });

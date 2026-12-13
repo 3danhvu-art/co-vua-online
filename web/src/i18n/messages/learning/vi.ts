@@ -472,7 +472,7 @@ export default {
   "clockPreset.blitz-5.tagline": "5 phút mỗi bên, chuẩn cờ chớp",
   "clockPreset.rapid-10.label": "Cờ nhanh · 10+0",
   "clockPreset.rapid-10.tagline": "10 phút mỗi bên, đồng bộ Xếp hạng Online",
-  "soundPack.chess-default": "Mặc định Cờ vua (Gỗ chuẩn chess.com)",
+  "soundPack.chess-default": "Gỗ cổ điển",
   "soundPack.pixel-default": "Mặc định Pixel (Retro sắc nét)",
   "soundPack.classic-dark": "Tối cổ điển (Gỗ ấm · Sắc nét)",
   "soundPack.meadow-light": "Sáng tự nhiên (Nhẹ dịu · Kalimba/Gỗ mềm)",

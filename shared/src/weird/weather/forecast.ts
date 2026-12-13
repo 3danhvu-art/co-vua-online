@@ -103,7 +103,7 @@ export function scoreWeather(state: WeirdState, scores: SideFactors, report?: We
     const mover = position.turn;
     const prior = position;
     const board = [...prior.board];
-    if (prior.extra === null) upkeep(board, mover, null);
+    if (prior.extra === null) upkeep(board, mover, null, []);
     const tick = advanceWeather({ ...prior, board, turn: other(mover), extra: null }, true);
     position = tick.state;
     let view: WeirdState | undefined;

@@ -59,6 +59,12 @@ describe('App routes (signed out)', () => {
     expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
   });
 
+  it('/guide renders without login', async () => {
+    open('/guide');
+    expect(await screen.findByRole('heading', { name: 'Hướng dẫn chơi WeirdChess' })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
+  });
+
   it.each(['/weird', '/coach', '/puzzles', '/courses', '/analysis', '/editor', '/shop'])('%s requires an account', async (path) => {
     open(path);
     expect(await screen.findByRole('tab', { name: 'Đăng nhập' })).toBeTruthy();
@@ -253,7 +259,7 @@ describe('App routes (signed in)', () => {
 
   it('an account can open Weird', async () => {
     openSignedIn('/weird');
-    expect(await screen.findByRole('button', { name: 'Xong, che lại' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Tiếp: chọn bộ bài' })).toBeTruthy();
   });
 
   it('menu has no back link and Weird ranked is coming soon', async () => {
