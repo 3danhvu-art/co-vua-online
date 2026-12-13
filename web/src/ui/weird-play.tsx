@@ -321,6 +321,12 @@ export function WeirdTable({
     let lastWidth = 0;
     function fit() {
       if (!area || !board) return;
+      const available = Math.floor((window.visualViewport?.height ?? window.innerHeight) -
+        Math.max(0, area.getBoundingClientRect().top));
+      const height = `${available}px`;
+      if (area.style.getPropertyValue('--card-available-height') !== height) {
+        area.style.setProperty('--card-available-height', height);
+      }
       const wasPanning = area.hasAttribute('data-pan');
       const pan = area.scrollWidth > area.clientWidth;
       area.toggleAttribute('data-pan', pan);
@@ -331,8 +337,10 @@ export function WeirdTable({
       const rack = parseFloat(styles.getPropertyValue('--card-size')) + parseFloat(styles.getPropertyValue('--card-edge'));
       const top = parseFloat(styles.getPropertyValue('--card-top'));
       const gaps = 2 * parseFloat(styles.getPropertyValue('--card-gap'));
-      const available = (window.visualViewport?.height ?? window.innerHeight) - Math.max(0, area.getBoundingClientRect().top);
-      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + (pan ? 40 : 18) <= available);
+      const padding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      // Keep room below the table for the scroll bar and its instruction on narrow screens.
+      const panRoom = pan ? 22 : 0;
+      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + padding + panRoom <= available);
     }
     fit();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);

@@ -6,19 +6,31 @@
   --card-top: 56px;
   --card-gap: 6px;
   --card-peek: 52px;
+  --card-pad-top: 10px;
+  --card-pad-bottom: 8px;
+  --card-full-rack: calc(var(--card-size) + var(--card-edge));
   --card-frame: 16px;
   --card-sidebar: 232px;
   --card-column-gap: 16px;
   --card-rail-left: 38px;
   --card-rail-right: 44px;
-  --card-board-size: clamp(304px, min(calc(100vw - 598px), calc(100svh - 210px)), 632px);
+  --card-board-height: calc(100svh - 210px);
+  --card-board-size: clamp(304px, min(calc(100vw - 598px), var(--card-board-height)), 632px);
   --card-stage-width: calc(var(--card-board-size) + var(--card-rail-left) + var(--card-rail-right) + 12px);
   --card-rack: var(--card-peek);
-  padding: 10px 0 8px;
+  padding: var(--card-pad-top) 0 var(--card-pad-bottom);
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
-.wcw-card-viewport[data-full-cards] { --card-rack: calc(var(--card-size) + var(--card-edge)); }
+.wcw-card-viewport[data-full-cards] { --card-rack: var(--card-full-rack); }
+@media (min-width: 1200px) {
+  .wcw-card-viewport {
+    /* Reserve both fans first, limiting how far an otherwise large board can shrink on a wide screen. */
+    --card-fit-height: calc(var(--card-available-height, 100svh) - var(--card-top) - var(--card-full-rack)
+      - 2 * var(--card-gap) - var(--card-pad-top) - var(--card-pad-bottom) - 4px);
+    --card-board-height: min(calc(100svh - 210px), max(460px, var(--card-fit-height)));
+  }
+}
 .wcw-card-table.wcw-table {
   width: clamp(calc(var(--card-stage-width) + 2 * (var(--card-sidebar) + var(--card-column-gap) + 12px)), 100%, 1500px);
   max-width: none;
@@ -44,6 +56,14 @@
   padding: 0;
   border: var(--card-frame) solid transparent;
   border-image: var(--board-frame) 20 / var(--card-frame) / 0 stretch;
+}
+@media (min-width: 768px) {
+  .wcw-card-table .wcw-board .wcb-frame[data-horrorfic] {
+    /* The Horrorfic overlay is a half-square wide on each side of the eight-square grid. */
+    --sq: calc(var(--card-board-size) / 9);
+    border: 0;
+    padding: calc(var(--sq) / 2);
+  }
 }
 .wcw-card-table .wcw-board .wcb { border: 0; }
 .wcw-card-table .wcw-board .wcw-banner[data-side] {
@@ -101,7 +121,7 @@
 
 .wcw-card-top, .wcw-card-bottom { grid-column: 2; margin-inline: var(--card-rail-left) var(--card-rail-right); }
 .wcw-card-top { grid-row: 1; }
-.wcw-card-bottom { grid-row: 3; }
+.wcw-card-bottom { grid-row: 3; align-self: stretch; }
 .wcw-back-fan, .wcw-card-fan { display: flex; justify-content: center; height: 100%; }
 .wcw-back-fan { align-items: end; padding-bottom: 4px; }
 .wcw-back-fan img {
