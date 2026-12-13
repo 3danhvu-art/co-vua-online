@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SkinProvider } from '../SkinProvider';
 import PageAmbience from './PageAmbience';
-import { BATS, DEBRIS, HOTSPOTS, POKE_MS, hotspotAt, toScene } from './HorrorficAmbience';
+import { BATS, CROW, DEBRIS, HOTSPOTS, LIGHTNING, POKE_MS, RAT, SPIDER, SPIRIT, hotspotAt, toScene } from './HorrorficAmbience';
 
 const mount = (theme: 'light' | 'dark') => {
   localStorage.setItem('wc-skin', 'horrorfic-chess');
@@ -50,19 +50,36 @@ it('quy đổi toạ độ con trỏ về toạ độ cảnh: máy tính căn gi
   expect(hotspotAt('day', 320, 200)).toBeNull();
 });
 
-it('Đêm: nghĩa địa có sương, mây, ma trơi, đèn lồng, và đàn dơi bay ngang', () => {
+it('Đêm: nghĩa địa có sương, mây, ma trơi, đèn lồng, mắt cú, lá rơi, và đàn dơi bay ngang', () => {
   mount('dark');
   const layer = document.querySelector('.wca-horror')!;
   expect(layer.getAttribute('data-mode')).toBe('night');
   expect(layer.querySelectorAll('.wch-wisp').length).toBe(6);
-  expect(layer.querySelectorAll('.wch-fog').length).toBe(2);
+  expect(layer.querySelectorAll('.wch-fog').length).toBe(3);
   expect(layer.querySelector('.wch-cloud')).not.toBeNull();
   expect(layer.querySelector('.wch-lantern')).not.toBeNull();
+  expect(layer.querySelectorAll('.wch-owl').length).toBe(2);
+  expect(layer.querySelectorAll('.wch-leaf').length).toBe(7);
   expect(layer.querySelector('.wch-bats')).toBeNull();
   act(() => { vi.advanceTimersByTime(BATS.first); });
-  expect(layer.querySelectorAll('.wch-bats i').length).toBe(5);
+  expect(layer.querySelectorAll('.wch-bats i').length).toBe(7);
   act(() => { vi.advanceTimersByTime(BATS.length); });
   expect(layer.querySelector('.wch-bats')).toBeNull();
+});
+
+it('Đêm: thỉnh thoảng có sét loé, và hồn ma trồi lên rồi tan', () => {
+  mount('dark');
+  const layer = document.querySelector('.wca-horror')!;
+  expect(layer.querySelector('.wch-storm')).toBeNull();
+  act(() => { vi.advanceTimersByTime(LIGHTNING.first); });
+  expect(layer.querySelector('.wch-storm .wch-flash')).not.toBeNull();
+  expect(layer.querySelector('.wch-storm .wch-bolt')).not.toBeNull();
+  act(() => { vi.advanceTimersByTime(LIGHTNING.length); });
+  expect(layer.querySelector('.wch-storm')).toBeNull();
+  act(() => { vi.advanceTimersByTime(SPIRIT.first - LIGHTNING.first - LIGHTNING.length); });
+  expect(layer.querySelector('.wch-haunt[data-kind="rise"] .wch-ghost')).not.toBeNull();
+  act(() => { vi.advanceTimersByTime(SPIRIT.length); });
+  expect(layer.querySelector('.wch-haunt')).toBeNull();
 });
 
 it('Ngày: thánh đường có khói, tàn lửa, bụi trong nắng, nến, và đá vụn rơi', () => {
@@ -70,14 +87,39 @@ it('Ngày: thánh đường có khói, tàn lửa, bụi trong nắng, nến, v�
   const layer = document.querySelector('.wca-horror')!;
   expect(layer.getAttribute('data-mode')).toBe('day');
   expect(layer.querySelectorAll('.wch-smoke').length).toBe(7);
-  expect(layer.querySelectorAll('.wch-ember').length).toBe(20);
-  expect(layer.querySelectorAll('.wch-dust').length).toBe(16);
+  expect(layer.querySelectorAll('.wch-ember').length).toBe(30);
+  expect(layer.querySelectorAll('.wch-dust').length).toBe(24);
+  expect(layer.querySelectorAll('.wch-ash').length).toBe(12);
   expect(layer.querySelectorAll('.wch-candle').length).toBe(9);
+  expect(layer.querySelector('.wch-beams')).not.toBeNull();
   expect(layer.querySelector('.wch-wisp')).toBeNull();
   act(() => { vi.advanceTimersByTime(DEBRIS.first); });
-  expect(layer.querySelectorAll('.wch-fall i').length).toBe(5);
+  expect(layer.querySelectorAll('.wch-fall i').length).toBe(6);
   act(() => { vi.advanceTimersByTime(DEBRIS.length); });
   expect(layer.querySelector('.wch-fall')).toBeNull();
+});
+
+it('Ngày: chuột chạy qua nền dưới, quạ đậu lên bộ xương rồi bay đi, nhện thả tơ', () => {
+  mount('light');
+  const layer = document.querySelector('.wca-horror')!;
+  act(() => { vi.advanceTimersByTime(RAT.first); });
+  const rat = layer.querySelector('.wch-rat')!;
+  expect(rat.getAttribute('data-dir')).toBe('ltr');
+  expect(rat.querySelector('.wch-rat-run')).not.toBeNull();
+  expect(rat.querySelector('.wch-rat-sniff')).not.toBeNull();
+  act(() => { vi.advanceTimersByTime(CROW.first - RAT.first); });
+  const crow = layer.querySelector('.wch-crow') as HTMLElement;
+  expect(crow.querySelector('.wch-crow-fly b')).not.toBeNull();
+  expect(crow.querySelector('.wch-crow-sit')).not.toBeNull();
+  // Quạ đậu đúng trên sọ bộ xương (chân ở 107, 247; khung 16x12 vẽ gấp đôi).
+  expect(crow.style.getPropertyValue('--x')).toBe('94');
+  expect(crow.style.getPropertyValue('--y')).toBe('223');
+  act(() => { vi.advanceTimersByTime(SPIDER.first - CROW.first); });
+  expect(layer.querySelector('.wch-spider .wch-thread')).not.toBeNull();
+  // Chuột chạy xong thì đi mất; quạ đậu xong thì bay đi.
+  expect(layer.querySelector('.wch-rat')).toBeNull();
+  act(() => { vi.advanceTimersByTime(CROW.first + CROW.length - SPIDER.first); });
+  expect(layer.querySelector('.wch-crow')).toBeNull();
 });
 
 it('đổi Ngày/Đêm thì đổi cảnh hiệu ứng theo', async () => {
@@ -102,6 +144,9 @@ it('rê chuột vào vật trong cảnh thì vật phản ứng trọn một lư
   const [rx, ry] = HOTSPOTS.night.reaper;
   pointTo(rx, ry);
   expect(layer.querySelector('.wch-poke-reaper .wch-glint')).not.toBeNull();
+  const [ox, oy] = HOTSPOTS.night.owl;
+  pointTo(ox, oy);
+  expect(layer.querySelectorAll('.wch-poke-owl .wch-flare').length).toBe(2);
 });
 
 it('Ngày: rê vào bộ xương thì hốc mắt sáng và rêu rơi', () => {
@@ -123,6 +168,6 @@ it('ảnh hiệu ứng mà CSS dùng đều có trong public', async () => {
   const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as { readFileSync: (p: string, e: 'utf8') => string; existsSync: (p: string) => boolean };
   const css = fs.readFileSync('src/ui/ambience/horrorfic-ambience.css', 'utf8');
   const urls = [...new Set([...css.matchAll(/url\('(\/art\/skins\/horrorfic-chess\/[^']+)'\)/g)].map((m) => m[1]))];
-  expect(urls.length).toBe(9);
+  expect(urls.length).toBe(15);
   for (const u of urls) expect(fs.existsSync('public' + u)).toBe(true);
 });

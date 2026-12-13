@@ -249,4 +249,9 @@
   --hf-moss: #6d7a3a;
   --hf-cursor-night: rgb(143 232 255 / 0.13);
   --hf-cursor-day: rgb(255 226 180 / 0.18);
+  --hf-flash: rgb(205 232 255 / 0.6);
+  --hf-leaf: #3d3026;
+  --hf-ash: #b8ab95;
+  --hf-thread: rgb(236 228 210 / 0.75);
+  --hf-crow: #120f0f;
 }

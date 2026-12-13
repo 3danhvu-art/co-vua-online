@@ -8,8 +8,15 @@ fx-hand.png                         bony hand that claws up out of the open grav
 fx-smoke.png                        smoke puff (Day)
 fx-glint.png                        cross glint (scythe)
 fx-pebble.png                       falling stone chip (Day)
+fx-rat.png                          rat running along the floor, 4 frames of 18x8 (3 run, 1 sniff), facing right (Day)
+fx-crow.png                         crow, 6 frames of 16x12 facing right: 2 flying, idle, look back, caw, peck (Day)
+fx-beams.png                        the four light shafts of the roof, alone, so they can pulse (Day)
+fx-bolt.png                         2 lightning bolts of 44x150 side by side (Night)
+fx-ghost.png                        pale wailing spirit, 16x24, that rises from a grave (Night)
+fx-spider.png                       spider that drops on a thread from a broken ledge (Day)
 """
 import math
+import random
 from pathlib import Path
 from PIL import Image
 from scene_px import Layer, bay, hx, mix
@@ -165,6 +172,230 @@ def pebble():
     return L.img
 
 
+def frames(rows_list, w, h, pal):
+    img = Image.new('RGBA', (w * len(rows_list), h))
+    for f, rows in enumerate(rows_list):
+        for j, r in enumerate(rows):
+            for i, ch in enumerate(r):
+                if ch in pal:
+                    img.putpixel((f * w + i, j), pal[ch])
+    return img
+
+
+RAT = [
+    ['..................',
+     '......#####.......',
+     '....#########.#...',
+     '...###########a#..',
+     '..##########bbo##n',
+     '.#.##########b##..',
+     '#.....#...#.#.....',
+     '.....#...#...#....'],
+    ['..................',
+     '......#####.......',
+     '....#########.#...',
+     '...###########a#..',
+     '..##########bbo##n',
+     '##.##########b##..',
+     '......#.#..##.....',
+     '......#.#...#.....'],
+    ['..................',
+     '.....######.......',
+     '...##########.#...',
+     '..############a#..',
+     '.###########bbo##n',
+     '#..##########b##..',
+     '.....##....#.#....',
+     '....#.......#.#...'],
+    ['...............#..',
+     '..............a#..',
+     '......#####..#o##n',
+     '....#########b#...',
+     '...############...',
+     '..#############...',
+     '.#.....#...#.#....',
+     '#.....##..##.##...'],
+]
+
+CROW = [
+    # flying, wings up
+    ['..#.........#...',
+     '..##.......##...',
+     '...##.....##....',
+     '...###...###....',
+     '....###.####....',
+     '.....######.##..',
+     '...##########o#>',
+     '.##########.....',
+     '#####...........',
+     '..#.............',
+     '................',
+     '................'],
+    # flying, wings down
+    ['................',
+     '................',
+     '................',
+     '.............##.',
+     '.....#######o#>.',
+     '..#############.',
+     '.######.####....',
+     '#####..###......',
+     '..#....##.......',
+     '......##........',
+     '......#.........',
+     '................'],
+    # perched, idle
+    ['................',
+     '.........###....',
+     '........####o#>.',
+     '........#####...',
+     '.......######...',
+     '.....########...',
+     '...##########...',
+     '..##########....',
+     '.#########......',
+     '#..######.......',
+     '.....l..l.......',
+     '....ll.ll.......'],
+    # perched, looking back
+    ['................',
+     '....###.........',
+     '..<#o####.......',
+     '....#####.......',
+     '.....######.....',
+     '.....########...',
+     '...##########...',
+     '..##########....',
+     '.#########......',
+     '#..######.......',
+     '.....l..l.......',
+     '....ll.ll.......'],
+    # perched, caw (head up, beak open)
+    ['...........>....',
+     '.........##.....',
+     '........###o#...',
+     '........####>>..',
+     '.......######...',
+     '.....########...',
+     '...##########...',
+     '..##########....',
+     '.#########......',
+     '#..######.......',
+     '.....l..l.......',
+     '....ll.ll.......'],
+    # perched, peck (head down)
+    ['................',
+     '................',
+     '................',
+     '.......####.....',
+     '.....#########..',
+     '...######.###o#.',
+     '..##########..#>',
+     '.##########.....',
+     '#########.......',
+     '...######.......',
+     '.....l..l.......',
+     '....ll.ll.......'],
+]
+
+SPIDER = [
+    '#.#.#.#',
+    '.##o##.',
+    '#.###.#',
+    '.#####.',
+    '#.###.#',
+    '..#.#..',
+]
+
+GHOST = [
+    '......ffff......',
+    '....ffwwwwff....',
+    '...fwwwwwwwwf...',
+    '..fwwwwwwwwwwf..',
+    '..fwkkwwwwkkwf..',
+    '.fwkkkwwwwkkkwf.',
+    '.fwwkkwwwwkkwwf.',
+    '.fwwwwwwwwwwwwf.',
+    '.fwwwwwkkwwwwwf.',
+    '.fwwwwkkkkwwwwf.',
+    'ffwwwwkkkkwwwwff',
+    'mwfwwwkkkkwwwfwm',
+    'm.fwwwwkkwwwwf.m',
+    'm.fwwwwkkwwwwf.m',
+    '..fmwwwwwwwwmf..',
+    '..fmwwwwwwwwmf..',
+    '..fmmwwwwwwmmf..',
+    '...fmmwwwwmmf...',
+    '...fmmmwwmmmf...',
+    '....fmmmmmmf....',
+    '....fm.mm.mf....',
+    '.....m.mm.m.....',
+    '.......m........',
+    '........m.......',
+]
+
+
+def rat():
+    return frames(RAT, 18, 8, {'#': hx('#2e2620'), 'b': hx('#4d4036'), 'o': hx('#c0392b'), 'a': hx('#8a6f62'),
+                               'n': hx('#b07c74')})
+
+
+def crow():
+    return frames(CROW, 16, 12, {'#': hx('#120f0f'), 'o': hx('#c0392b'), '>': hx('#4a4038'), '<': hx('#4a4038'),
+                                 'l': hx('#3a332d')})
+
+
+def spider():
+    return frames([SPIDER], 7, 6, {'#': hx('#120f0f'), 'o': hx('#c0392b')})
+
+
+def ghost():
+    return frames([GHOST], 16, 24, {'f': hx('#6fb8cf', 120), 'w': hx('#cff4ff', 200), 'm': hx('#8fd6ea', 140),
+                                    'k': hx('#0a1420', 230)})
+
+
+def beams():
+    """Only the four light shafts of horrorfic_day.sunbeams, warmer and denser, so CSS can make them breathe."""
+    L = Layer(640, 360)
+    R = Layer(640, 360)
+    for (x0, w0, x1, w1) in ((60, 30, 170, 60), (150, 18, 250, 40), (440, 26, 520, 56), (560, 20, 640, 50)):
+        R.poly([(x0, 0), (x0 + w0, 0), (x1 + w1, 360), (x1, 360)], (255, 0, 0, 255))
+    for y in range(360):
+        for x in range(640):
+            if R.a(x, y):
+                d = 0.42 * (1 - y / 360) ** 0.7 + 0.06
+                if bay(x, y) < d:
+                    L.put(x, y, hx('#fff1c8', 150) if bay(x + 2, y + 1) < d * 0.45 else hx('#f6d79a', 110))
+    return L.img
+
+
+def bolt():
+    img = Image.new('RGBA', (88, 150))
+    for f, seed in enumerate((5, 11)):
+        rnd = random.Random(seed)
+        core, glow = hx('#f4fbff'), hx('#8fe8ff', 170)
+
+        def zig(x, y, steps, dx_range, L):
+            pts = [(x, y)]
+            for _ in range(steps):
+                x += rnd.randint(*dx_range)
+                y += rnd.randint(6, 12)
+                pts.append((x, y))
+            return pts
+
+        L = Layer(44, 150)
+        main = [(min(38, max(6, x)), y) for x, y in zig(22, 0, 14, (-4, 4), L)]
+        branches = [zig(*main[i], 4, (-6, 2) if i % 2 else (-2, 6), L) for i in (3, 6, 9)]
+        for fill, extra in ((glow, 2), (core, 0)):
+            for pts, wid in [(main, 2)] + [(b, 1) for b in branches]:
+                for (a, b) in zip(pts, pts[1:]):
+                    L.d.line([a, b], fill=fill, width=wid + extra, joint='curve')
+                    r = (wid + extra) / 2
+                    L.d.ellipse([b[0] - r, b[1] - r, b[0] + r, b[1] + r], fill=fill)
+        img.alpha_composite(L.img, (f * 44, 0))
+    return img
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     strip(320, 28, [hx('#3c556f'), hx('#2b3f57')], 0.62, 1.3).save(OUT / 'fx-fog-night.png')
@@ -176,6 +407,12 @@ def main():
     smoke().save(OUT / 'fx-smoke.png')
     glint().save(OUT / 'fx-glint.png')
     pebble().save(OUT / 'fx-pebble.png')
+    rat().save(OUT / 'fx-rat.png')
+    crow().save(OUT / 'fx-crow.png')
+    beams().save(OUT / 'fx-beams.png')
+    bolt().save(OUT / 'fx-bolt.png')
+    ghost().save(OUT / 'fx-ghost.png')
+    spider().save(OUT / 'fx-spider.png')
     print('wrote', OUT)
 
 
