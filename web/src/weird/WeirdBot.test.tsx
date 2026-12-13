@@ -285,7 +285,7 @@ describe('WeirdBot thẻ bài', () => {
     expect(saved().moves).toEqual([{ from: 'e2', to: 'e4' }, { card: 'supply', hand: blackSupply }, { from: 'e7', to: 'e5' }]);
     expect(text()).toBe('Lượt Trắng');
     // Người đánh Tiếp Tế rồi đi; Đi lại về đầu lượt người, bỏ cả lá đó.
-    fireEvent.click(screen.getAllByRole('button', { name: 'Tiếp Tế' })[0]);
+    fireEvent.keyDown(screen.getAllByRole('button', { name: 'Tiếp Tế' })[0], { key: ' ' });
     move('d2', 'd4');
     expect(saved().moves).toHaveLength(5);
     reply(workers.at(-1)!, { id: workers.at(-1)!.sent.at(-1)!.id, candidates: candidates({ from: 'd7', to: 'd5' }) });
@@ -313,7 +313,7 @@ describe('WeirdBot chọn bộ bài', () => {
     expect(screen.getByLabelText('Bài trên tay').querySelectorAll('.wc-card')).toHaveLength(3);
     const opponent = document.querySelector('.wc-opp-cards summary')!;
     expect(opponent.textContent).toContain('Đối thủ cầm 3 lá');
-    expect(opponent.querySelectorAll('.wc-backs > *')).toHaveLength(3);
+    expect(screen.getByRole('img', { name: 'Đối thủ cầm 3 lá' }).querySelectorAll('img')).toHaveLength(3);
     // Không có màn chuyền máy khi đấu máy.
     move('e2', 'e4');
     expect(screen.queryByText(/Chuyền máy/)).toBeNull();

@@ -69,11 +69,11 @@ const WEIRD_STEPS: Record<WeirdTourPhase, readonly TourStep[]> = {
     },
     {
       id: 'match-cards',
-      target: '.wcw-cards',
+      target: '.wcw-card-fan',
       kicker: 'Trận đấu Weird · Thẻ bài',
       icon: '/art/cards/freeze.png',
       title: 'Dùng thẻ bài phép & Năng lượng',
-      body: 'Ăn quân tích năng lượng (3 điểm = 1 lá). Bấm chọn một lá trên tay rồi chọn mục tiêu sáng trên bàn cờ — bấm lại lá hoặc nhấn Esc để hủy. Tối đa 1 lá mỗi lượt và 10 lá cả trận.',
+      body: 'Ăn quân tích năng lượng (3 điểm = 1 lá). Nháy đúp để xem hiệu ứng. Kéo thẻ vào ba hàng phía đối thủ để kích hoạt, rồi chọn ô sáng nếu lá cần mục tiêu. Tối đa 1 lá mỗi lượt và 10 lá cả trận.',
     },
     {
       id: 'match-help',
@@ -81,7 +81,7 @@ const WEIRD_STEPS: Record<WeirdTourPhase, readonly TourStep[]> = {
       kicker: 'Trận đấu Weird · Tra cứu',
       icon: '/art/icons/confident.png',
       title: 'Cần nhớ lại luật? Bấm nút ?',
-      body: 'Nút ? ngay trên thanh tiêu đề mở bảng tra cứu nhanh 11 Ability, 12 Thẻ bài, Thời tiết và Ký hiệu bất cứ lúc nào mà không làm gián đoạn ván đấu.',
+      body: 'Nút ? trong giao diện ván đấu mở bảng tra cứu nhanh 11 Ability, 12 Thẻ bài, Thời tiết và Ký hiệu bất cứ lúc nào mà không làm gián đoạn ván đấu.',
       cta: { label: 'Mở trang hướng dẫn đầy đủ', to: '/guide' },
     },
   ],
