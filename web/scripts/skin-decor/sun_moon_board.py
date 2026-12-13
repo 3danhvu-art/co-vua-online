@@ -16,7 +16,7 @@ import math
 import os
 import random
 from PIL import Image
-import sun_moon_v5 as pieces_v5
+import sun_moon_v6 as pieces_v5
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 SKIN_ID = 'sun-moon-goddess'
