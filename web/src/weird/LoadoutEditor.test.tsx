@@ -43,6 +43,20 @@ describe('LoadoutEditor', () => {
     expect(presetFor('w', PRESETS[0]).e2).toEqual(['bash']);
   });
 
+  it('chạm để chuyển kỹ năng, chặn sai nhóm Vua và kéo thả mà không nhân đôi', () => {
+    render(<Harness initial={{ d1: ['shield'] }} />);
+    const piece = (name: RegExp) => screen.getByRole('button', { name });
+    fireEvent.click(screen.getByRole('button', { name: 'Shield' }));
+    fireEvent.click(piece(/^Vua e1/));
+    expect(piece(/^Hậu d1: Shield/)).toBeTruthy();
+    fireEvent.click(piece(/^Tốt a2/));
+    expect(piece(/^Tốt a2: Shield/)).toBeTruthy();
+    fireEvent.drop(piece(/^Tốt b2/), { dataTransfer: { getData: () => 'shield' } });
+    expect(piece(/^Tốt b2: Shield/)).toBeTruthy();
+    expect(piece(/^Tốt a2$/)).toBeTruthy();
+    expect(screen.getByText('Đã lắp 1/8')).toBeTruthy();
+  });
+
   it('abilityNames không phụ thuộc vị trí, theo thứ tự ABILITY_CODES', () => {
     const a = abilityNames({ e2: ['bash'], d2: ['shield'], e1: ['quick'] });
     const b = abilityNames({ a2: ['quick'], b2: ['bash'], c2: ['shield'] });

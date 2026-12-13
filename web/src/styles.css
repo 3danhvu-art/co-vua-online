@@ -328,3 +328,21 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
 
 /* Pixel face for headings, buttons and numbers (after the button reset above) */
 h1, h2, h3, button, .status, .player strong, .moves { font-family: var(--font-pixel); }
+
+/* Leave room for the turn banner and board frame, even on short laptops. */
+main:has(.wcc-match, .wcw-setup, .wcr-review-grid, .wce-board) { max-width: 1284px; }
+main:has(.wcw-table) { max-width: 1640px; }
+main:has(.wcc-match, .wcw-table, .wcw-setup) { padding-block: 12px; }
+.wc-shell:has(.wcc-match, .wcw-table, .wcw-setup) .wc-top { padding-block: 10px; }
+main .wcc-match { margin-bottom: 0; }
+@media (max-width: 600px) {
+  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match) .wc-top {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 6px 12px;
+    gap: 6px;
+  }
+  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match) .wc-logo span { display: none; }
+  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match) .wc-top-actions { gap: 4px; }
+  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match) .wc-language { width: 76px; padding-inline: 4px; }
+  main:has(.wcw-setup, .wcw-table, .wcc-match) { padding-block: 6px; }
+}
