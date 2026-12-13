@@ -38,6 +38,7 @@ def body_l(path):
 def sets():
     out = {}
     spec = {
+        'v3': lambda c: os.path.join(SRC, 'v3', f'{c}.png'),
         'v2': lambda c: os.path.join(SRC, 'v2', f'{c}.png'),
         'old': lambda c: os.path.join(SRC, 'old', f"{'sun' if c[0] == 'w' else 'moon'}-{c[1]}.png"),
         'default': lambda c: os.path.join(ART, 'pieces', f'{c}.png'),
@@ -53,17 +54,17 @@ HEX_NEW = {'sun': (0xe3, 0xc4, 0x8f), 'moon': (0x2c, 0x41, 0x66)}
 
 def metrics():
     rows = []
-    for name, label in (('v2', 'Bản v2 (mới)'), ('old', 'Demo cũ')):
+    for name, label in (('v3', 'Bản v3 (mới)'), ('v2', 'Bản v2'), ('old', 'Demo cũ')):
         ls = {}
         for s in 'wb':
             vals = []
             for p in 'kqrbnp':
-                path = os.path.join(SRC, 'v2', f'{s}{p}.png') if name == 'v2' else os.path.join(SRC, 'old', f"{'sun' if s == 'w' else 'moon'}-{p}.png")
+                path = os.path.join(SRC, name, f'{s}{p}.png') if name != 'old' else os.path.join(SRC, 'old', f"{'sun' if s == 'w' else 'moon'}-{p}.png")
                 vals.append(body_l(path))
             ls[s] = sum(vals) / len(vals)
         rows.append({'label': label, 'sun': round(ls['w'], 1), 'moon': round(ls['b'], 1), 'diff': round(ls['w'] - ls['b'], 1)})
     base = {s: lstar(HEX_NEW[s]) for s in ('sun', 'moon')}
-    rows.append({'label': 'v2, chỉ tông thân (M)', 'sun': round(base['sun'], 1), 'moon': round(base['moon'], 1), 'diff': round(base['sun'] - base['moon'], 1)})
+    rows.append({'label': 'v2/v3, chỉ tông thân (M)', 'sun': round(base['sun'], 1), 'moon': round(base['moon'], 1), 'diff': round(base['sun'] - base['moon'], 1)})
     return rows
 
 
