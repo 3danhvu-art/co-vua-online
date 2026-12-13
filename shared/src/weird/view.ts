@@ -1,13 +1,60 @@
 import type { Color } from '../rules';
-import { other, type WeirdState } from './board';
+import { other, type Piece, rankOf, type WeirdState } from './board';
+import { ghostPieces, hiddenFrom } from './cards/hidden';
+import type { CardCode, Cards, CardSide } from './cards/types';
 
-/** Góc nhìn của side: ability chưa lộ của đối thủ coi như không có. Các bộ đếm giữ nguyên. */
+/**
+ * Quân Trợ Quân đang giả dạng của đối thủ: thấy là Tốt đang chờ (giữ masked nên không chiếu, không đi),
+ * số chờ cố định 1 để không lộ số thật; quyền đi 2 ô theo hàng như Tốt thường.
+ */
+function disguised(piece: Piece, square: number): Piece {
+  return { ...piece, type: 'p', wait: 1, moved: rankOf(square) !== (piece.color === 'w' ? 1 : 6) };
+}
+
+/** Bài của đối thủ chỉ lộ số lượng: tay, hàng chờ, bộ thay bằng lá giữ chỗ cùng độ dài. */
+const PLACEHOLDER: CardCode = 'supply';
+const masked = (cards: readonly CardCode[]) => cards.map(() => PLACEHOLDER);
+const unseenSide = (side: CardSide): CardSide => ({ ...side, hand: masked(side.hand), queue: masked(side.queue), deck: masked(side.deck) });
+
+/**
+ * Phần bài side được biết: danh sách 20 lá gốc, sương, Lượt Ma (bên, số lượt) là công khai;
+ * RNG bài ẩn; quân nào đang là bóng giả của đối thủ thì không biết (at rỗng).
+ * Bộ của chính side: biết lá nào còn nhưng không biết thứ tự (bộ đã xáo, spec 2.2) nên xếp lại theo tên.
+ */
+function cardsView(cards: Cards, side: Color): Cards {
+  const enemy = other(side);
+  const ghost = cards.ghost && cards.ghost.color === enemy ? { ...cards.ghost, at: {} } : cards.ghost;
+  const own = { ...cards[side], deck: [...cards[side].deck].sort() };
+  return { ...cards, [side]: own, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost };
+}
+
+/**
+ * Góc nhìn của side: ability chưa lộ của đối thủ coi như không có; quân Trợ Quân giả dạng của đối thủ là Tốt
+ * (trừ khi đã bị Lộ Diện); quân ẩn với side (hiddenFrom: trong sương, vị trí thật của quân Lượt Ma) bỏ khỏi bàn;
+ * quân Lượt Ma đã đi giả hiện ở ô giả như quân thật; bài của đối thủ chỉ còn số lượng.
+ * Ô thời tiết luôn hiện. Các bộ đếm khác giữ nguyên.
+ */
 export function weirdView(state: WeirdState, side: Color): WeirdState {
   const enemy = other(side);
-  const board = state.board.map((piece) =>
-    piece?.color === enemy ? { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) } : piece,
-  );
-  return { ...state, board, weather: state.weather ? { ...state.weather, rng: 0 } : null };
+  const hidden = hiddenFrom(state, side);
+  const seenAs = (piece: Piece, square: number): Piece => {
+    const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+    return seen.masked && !seen.known ? disguised(seen, square) : seen;
+  };
+  const board = state.board.map((piece, square) => {
+    if (piece?.color !== enemy) return piece;
+    return hidden.has(square) ? null : seenAs(piece, square);
+  });
+  for (const { piece, fake } of ghostPieces(state, side)) board[fake] = seenAs(piece, fake);
+  // Tốt vừa đi 2 ô đang bị ẩn: không lộ ô qua đường.
+  const ep = state.ep !== null && hidden.has(state.ep + (enemy === 'w' ? 8 : -8)) ? null : state.ep;
+  return {
+    ...state,
+    board,
+    ep,
+    weather: state.weather ? { ...state.weather, rng: 0 } : null,
+    cards: state.cards ? cardsView(state.cards, side) : null,
+  };
 }
 
 type HintWeather = Omit<NonNullable<WeirdState['weather']>, 'rng'>;

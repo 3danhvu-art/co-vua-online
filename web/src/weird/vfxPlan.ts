@@ -91,6 +91,17 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
       case 'skill':
         if (e.skill === 'rock') out.push({ name: 'weather.rock', squares: e.squares });
         break;
+      // Sự kiện bài: tên hiệu ứng đã đặt trong docs/design/vfx/yeu-cau.md (card.play, card.draw, card.fog, card.ghostEnd,
+      // card.reveal); AI 2 chưa làm nên chưa phát gì. Nước giả/lá bài không qua shotsOf (chỉ nước đi).
+      case 'card':
+      case 'draw':
+      case 'swap':
+      case 'expose':
+      case 'reveal':
+      case 'bump':
+      case 'ghostHit':
+      case 'ghostEnd':
+        break;
       default:
         break;
     }

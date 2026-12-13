@@ -111,3 +111,12 @@ it('gắn mate lên ô vua bị chiếu hết theo skin của bên bị chiếu 
   expect(square('e1').dataset.fx).toBe('mate result-lose');
   expect(layer('e1', 'mate')?.dataset.skin).toBe('default');
 });
+
+it('bóng giả Lượt Ma của phía bên kia bàn cũng xoay khi bật quay quân', () => {
+  const { container } = render(
+    <PixelBoard pieces={pieces} pieceSrc={src} orientation="w" ghosts={{ c3: 'wn', f6: 'bn' }} />,
+  );
+  const ghost = (sq: string) => container.querySelector(`[data-sq="${sq}"] .wcb-piece.ghost`) as HTMLElement;
+  expect(ghost('c3').hasAttribute('data-far')).toBe(false);
+  expect(ghost('f6').hasAttribute('data-far')).toBe(true);
+});

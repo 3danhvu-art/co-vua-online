@@ -17,6 +17,7 @@ import {
   step,
   type WeirdState,
 } from './board';
+import type { CardCode } from './cards/types';
 import { between, distance, envOf, limitOf } from './weather/env';
 import { type Env, NO_ENV, type SkillCode, type WeatherKind } from './weather/types';
 
@@ -37,7 +38,7 @@ export type WeirdMove = { from: number; to: number; kind: MoveKind; promotion?: 
 
 export type WeirdEvent =
   | { type: 'move'; piece: string; from: string; to: string; kind: MoveKind }
-  | { type: 'capture'; piece: string; target: string; square: string }
+  | { type: 'capture'; piece: string; target: string; square: string; revealed?: PieceType } // revealed: loại thật của quân Trợ Quân bị ăn khi đang giả dạng
   | { type: 'promote'; piece: string; to: PieceType }
   | { type: 'ability'; ability: AbilityCode; piece: string; square: string } // kích hoạt = lộ
   | { type: 'shield'; piece: string; by: string; square: string; against: 'capture' | 'boom' | 'fear' | 'weather' }
@@ -54,7 +55,15 @@ export type WeirdEvent =
   | { type: 'burn'; piece: string; stacks: number }
   | { type: 'burned'; piece: string; square: string }
   | { type: 'fell'; piece: string; square: string }
-  | { type: 'stunned'; piece: string; turns: number };
+  | { type: 'stunned'; piece: string; turns: number }
+  | { type: 'card'; card: CardCode; color: Color; targets: readonly string[] }
+  | { type: 'draw'; color: Color; count: number }
+  | { type: 'swap'; color: Color }
+  | { type: 'expose'; piece: string; square: string; abilities: readonly AbilityCode[] }
+  | { type: 'reveal'; piece: string; square: string; as: PieceType } // quân Trợ Quân hết chờ, hiện loại thật
+  | { type: 'bump'; piece: string; at: string; by: string } // va chạm quân ẩn: quân dừng ở `at`, `by` là ô quân ẩn (lộ cho người đi)
+  | { type: 'ghostEnd'; color: Color; pieces: readonly { id: string; from: string; to: string }[] } // Lượt Ma hết: bóng giả trượt từ ô giả về ô thật
+  | { type: 'ghostHit'; piece: string; square: string }; // bóng giả Lượt Ma bị đụng (ăn hụt, Choáng, Lộ Diện): tan, quân thật hiện lại
 
 /** Ability bị tiêu bởi mỗi kiểu nước (boost là trạng thái của quân, không tiêu ability). */
 const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
@@ -93,8 +102,8 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
  */
 export function attacks(board: Board, square: number, env: Env = NO_ENV): number[] {
   const piece = board[square]!;
-  // Quân đóng băng không với tới đâu; Mã suy yếu không có nước.
-  if (env.walls.has(square) || (piece.type === 'n' && piece.weak > 0)) return [];
+  // Quân đóng băng không với tới đâu; Mã suy yếu không có nước; quân Trợ Quân đang chờ không chiếu, không ăn.
+  if (piece.masked || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0)) return [];
   const range = limitOf(piece, square, env);
   const reach = reachOf(board, square, piece, range, env);
   if (env === NO_ENV && piece.weak === 0) return reach;
@@ -284,12 +293,19 @@ export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; r
 /**
  * Bộ đếm cuối nước của bên color: boost và wait giảm 1; Fear giảm cho quân vừa đi (moved)
  * và cho mọi Tốt bị Fear (R1). Gọi trước hiệu ứng nên buff / Fear vừa nhận trong nước này không giảm.
+ * Quân Trợ Quân hết chờ thì hiện loại thật (sự kiện reveal vào events).
  */
-function upkeep(board: (Piece | null)[], color: Color, moved: number | null) {
+function upkeep(board: (Piece | null)[], color: Color, moved: number | null, events: WeirdEvent[]) {
   board.forEach((p, i) => {
     if (p?.color !== color || !(p.boost || p.wait || p.fear)) return;
     const fear = p.fear > 0 && (i === moved || p.type === 'p') ? p.fear - 1 : p.fear;
-    board[i] = { ...p, boost: Math.max(0, p.boost - 1), wait: Math.max(0, p.wait - 1), fear };
+    const next: Piece = { ...p, boost: Math.max(0, p.boost - 1), wait: Math.max(0, p.wait - 1), fear };
+    if (next.masked && next.wait === 0) {
+      delete next.masked;
+      delete next.known;
+      events.push({ type: 'reveal', piece: p.id, square: nameOf(i), as: p.type });
+    }
+    board[i] = next;
   });
 }
 
@@ -303,7 +319,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
     draft.events.push({ type: 'ability', ability: used, piece: capturer.id, square: nameOf(move.from) });
   }
   shieldAbsorbs(draft, square, capturer.id, 'capture');
-  upkeep(draft.board, state.turn, null);
+  upkeep(draft.board, state.turn, null, draft.events);
   return {
     state: {
       board: draft.board,
@@ -314,6 +330,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
       fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
       extra: null,
       weather: state.weather,
+      cards: state.cards,
     },
     events: draft.events,
     removed: [],
@@ -373,7 +390,13 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     // Break làm lộ các ability bị bỏ qua của quân bị ăn.
     removed.push(ignored.length ? reveal(target, ignored) : target);
     clearCorner(targetSquare);
-    events.unshift({ type: 'capture', piece: piece.id, target: target.id, square: nameOf(targetSquare) });
+    events.unshift({
+      type: 'capture',
+      piece: piece.id,
+      target: target.id,
+      square: nameOf(targetSquare),
+      ...(target.masked ? { revealed: target.type } : {}),
+    });
   }
   board[move.to] = moved;
   // Thứ tự: ability, move, rồi các hiệu ứng.
@@ -400,7 +423,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     castling[`${turn}q`] = false;
   }
   clearCorner(move.from);
-  upkeep(board, turn, move.to);
+  upkeep(board, turn, move.to, events);
 
   if (effects && capturing) {
     const draft: Draft = { board, castling, events, mover: turn, removed, walls: env.walls };
@@ -450,17 +473,22 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
       fullmove: state.fullmove + (turn === 'b' && extra === null ? 1 : 0),
       extra,
       weather,
+      cards: state.cards,
     },
     events,
     removed,
   };
 }
 
-/** Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt. */
-function applyPass(state: WeirdState): Applied {
+/**
+ * Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt.
+ * Lá bài "tính nước" cũng kết thúc lượt qua đây.
+ */
+export function applyPass(state: WeirdState): Applied {
   const board = [...state.board];
   const king = board.find((p) => p?.color === state.turn && p.type === 'k');
-  upkeep(board, state.turn, null);
+  const events: WeirdEvent[] = [{ type: 'pass', piece: king?.id ?? '' }];
+  upkeep(board, state.turn, null, events);
   return {
     state: {
       board,
@@ -471,8 +499,49 @@ function applyPass(state: WeirdState): Applied {
       fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
       extra: null,
       weather: state.weather,
+      cards: state.cards,
     },
-    events: [{ type: 'pass', piece: king?.id ?? '' }],
+    events,
+    removed: [],
+  };
+}
+
+/**
+ * Va chạm quân ẩn (spec 3.4): quân ở from dời tới stopAt (hoặc đứng yên nếu bằng from), không ăn;
+ * là một nước bình thường cho mọi bộ đếm (đổi lượt, halfmove +1). by: ô quân ẩn đã chặn.
+ */
+export function applyBump(state: WeirdState, from: number, stopAt: number, by: number): Applied {
+  const board = [...state.board];
+  const castling = { ...state.castling };
+  const piece = board[from]!;
+  const events: WeirdEvent[] = [];
+  const moves = stopAt !== from;
+  if (moves) {
+    board[from] = null;
+    board[stopAt] = { ...piece, moved: true };
+    const right = CORNERS[nameOf(from)];
+    if (right) castling[right] = false;
+    if (piece.type === 'k') {
+      castling[`${state.turn}k`] = false;
+      castling[`${state.turn}q`] = false;
+    }
+    events.push({ type: 'move', piece: piece.id, from: nameOf(from), to: nameOf(stopAt), kind: 'normal' });
+  }
+  events.push({ type: 'bump', piece: piece.id, at: nameOf(stopAt), by: nameOf(by) });
+  upkeep(board, state.turn, moves ? stopAt : null, events);
+  return {
+    state: {
+      board,
+      turn: other(state.turn),
+      castling,
+      ep: null,
+      halfmove: state.halfmove + 1,
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+      weather: state.weather,
+      cards: state.cards,
+    },
+    events,
     removed: [],
   };
 }
@@ -500,6 +569,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
       fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
       extra: null,
       weather: state.weather,
+      cards: state.cards,
     },
     events,
     removed: [],

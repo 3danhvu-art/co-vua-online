@@ -1,25 +1,33 @@
 import { useMemo, useState } from 'react';
 import {
-  type Loadout, loadoutErrors, type MoveInput, newWeirdGame, PRESETS, playWeird, presetFor, viewMoves, weirdCanPass, weirdStatus,
+  type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
+  type WeirdAction, weirdCanPass, weirdForbiddenReason, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
 import { outcomeFor } from '../ui/board-fx';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useSkin } from '../ui/SkinProvider';
+import { CARD } from '../ui/game-data';
 import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
-  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, squareIndex, statusText, useStoredGame, useWeirdGame,
+  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 import WeirdAnalysisPanel from './WeirdAnalysisPanel';
+import CardPanel, { useCardPlay } from './CardPanel';
+import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
+import HandOff from './HandOff';
 
-/** v2: ván cũ không thời tiết; v3: có hạt giống thời tiết. */
+/**
+ * v2: ván cũ không thời tiết; v3: có hạt giống thời tiết.
+ * `moves` là danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài.
+ */
 type Saved =
-  | { v: 2; white: Loadout; black: Loadout; moves: MoveInput[]; reviewUnlocked?: true }
-  | { v: 3; white: Loadout; black: Loadout; seed: number; moves: MoveInput[]; reviewUnlocked?: true };
+  | { v: 2; white: Loadout; black: Loadout; moves: WeirdAction[]; reviewUnlocked?: true }
+  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; moves: WeirdAction[]; reviewUnlocked?: true };
 const KEY = 'co-vua:weird-chung-may';
 
 const seedOf = (saved: Saved) => (saved.v === 3 ? saved.seed : undefined);
@@ -43,9 +51,9 @@ export default function WeirdLocal() {
   if (!saved) {
     return (
       <Setup
-        onStart={(white, black) => {
+        onStart={(white, black, decks) => {
           playSfx('game-start');
-          setSaved({ v: 3, white, black, seed: newSeed(), moves: [] });
+          setSaved({ v: 3, white, black, seed: newSeed(), decks, moves: [] });
         }}
       />
     );
@@ -60,14 +68,16 @@ export default function WeirdLocal() {
   );
 }
 
-type Phase = 'w' | 'pass-b' | 'b' | 'pass-w';
+type Phase = 'w' | 'w-deck' | 'pass-b' | 'b' | 'b-deck' | 'pass-w';
 
-/** Lắp lần lượt hai bên; màn chuyền máy không hiện bàn cờ hay ability. */
-function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void }) {
+/** Lắp lần lượt hai bên (ability rồi bộ bài); màn chuyền máy không hiện bàn cờ, ability hay bài. */
+function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: Record<Color, Deck>) => void }) {
   const { t } = useLocale();
   const [phase, setPhase] = useState<Phase>('w');
   const [white, setWhite] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
   const [black, setBlack] = useState<Loadout>(() => presetFor('b', PRESETS[0]));
+  const [whiteDeck, setWhiteDeck] = useState<Deck>(() => loadDeck('w'));
+  const [blackDeck, setBlackDeck] = useState<Deck>(() => loadDeck('b'));
 
   if (phase === 'pass-b' || phase === 'pass-w') {
     const toBlack = phase === 'pass-b';
@@ -75,9 +85,32 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void 
       <div className="wc wcw wcw-setup" style={{ textAlign: 'center', padding: 24 }}>
         <h2 className="wcw-title">{t('weirdLocal.passDeviceTo', t(toBlack ? 'black' : 'white'))}</h2>
         <p>{t('weirdLocal.dontLook')}</p>
-        <button className="wc-btn primary big" onClick={() => (toBlack ? setPhase('b') : onStart(white, black))}>
+        <button
+          className="wc-btn primary big"
+          onClick={() => (toBlack ? setPhase('b') : onStart(white, black, { w: whiteDeck, b: blackDeck }))}
+        >
           {t(toBlack ? 'weirdLocal.blackReady' : 'weirdLocal.startGame')}
         </button>
+        {/* Trắng thấy danh sách 20 lá của Đen trước khi vào ván (spec 2.1). */}
+        {!toBlack && <DeckList deck={blackDeck} />}
+      </div>
+    );
+  }
+
+  if (phase === 'w-deck' || phase === 'b-deck') {
+    const isWhite = phase === 'w-deck';
+    return (
+      <div className="wc wcw wcw-setup">
+        <h2 className="wcw-title">{t('deck.title', t(isWhite ? 'white' : 'black'))}</h2>
+        <DeckEditor
+          key={phase}
+          deck={isWhite ? whiteDeck : blackDeck}
+          onChange={isWhite ? setWhiteDeck : setBlackDeck}
+          onDone={() => setPhase(isWhite ? 'pass-b' : 'pass-w')}
+          doneLabel={t('weirdLocal.doneHide')}
+          side={isWhite ? 'w' : 'b'}
+        />
+        {!isWhite && <DeckList deck={whiteDeck} />}
       </div>
     );
   }
@@ -96,46 +129,60 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout) => void 
         onChange={isWhite ? setWhite : setBlack}
         opponentNames={isWhite ? undefined : names}
       />
-      <button className="wc-btn primary big" disabled={invalid} onClick={() => setPhase(isWhite ? 'pass-b' : 'pass-w')}>
-        {t('weirdLocal.doneHide')}
+      <button className="wc-btn primary big" disabled={invalid} onClick={() => setPhase(isWhite ? 'w-deck' : 'b-deck')}>
+        {t('deck.next')}
       </button>
     </div>
   );
 }
 
 function Playing({ saved, onChange, onReview, onNew }: {
-  saved: Saved; onChange: (moves: MoveInput[]) => void; onReview: () => void; onNew: () => void;
+  saved: Saved; onChange: (moves: WeirdAction[]) => void; onReview: () => void; onNew: () => void;
 }) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
   const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
-  const [forbidden, setForbidden] = useState(false);
-  const [hintMoves, setHintMoves] = useState<readonly MoveInput[] | null>(null);
+  const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
+  const [hintMoves, setHintMoves] = useState<readonly WeirdAction[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);
   const seed = seedOf(saved);
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed });
-  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed }), [saved.white, saved.black, seed]);
+  const decks = saved.v === 3 ? saved.decks : undefined;
+  // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
+  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn');
+  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks }), [saved.white, saved.black, seed, decks]);
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
-  const showHint = !status.over && hintMoves === saved.moves;
+  const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
+  // Gợi ý tìm nước thật: không dùng được trong Lượt Ma của bên đang đi (chỉ đi nước giả).
+  const showHint = !status.over && !ghostTurn && hintMoves === saved.moves;
 
-  const piece = inspect ? boardState.board[squareIndex(inspect)] : null;
-  const canPass = !status.over && weirdCanPass(state);
+  // Ô đang xem theo góc nhìn bên đang đi (ván có bài: không lộ quân ẩn, loại thật của quân Trợ Quân đối thủ).
+  const piece = inspect ? seenBoard(boardState, boardState.turn, status.over)[squareIndex(inspect)] : null;
+  const canPass = !status.over && !ghostTurn && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
-  function play(move: MoveInput) {
-    const result = playWeird(state, move);
-    if (result === 'forbidden') setForbidden(true);
-    else if (result) onChange([...saved.moves, move]);
+  function play(action: WeirdAction) {
+    const result = playAction(state, action);
+    if (result === 'forbidden') setForbidden(weirdForbiddenReason(state, action));
+    else if (result) onChange([...saved.moves, action]);
   }
+  const cardPlay = useCardPlay(state, play);
+  const stepAction = step === null ? undefined : saved.moves[step - 1];
 
   function pass() {
     const move = passMove(state);
     if (move) play(move);
+  }
+
+  // Ván có bài: đổi lượt thì che bàn và bài tới khi người kế bấm sẵn sàng (tay bài, sương, bóng giả, Trợ Quân là bí mật).
+  // Tải lại trang hay vừa vào ván thì không che (màn chuẩn bị đã chuyền máy).
+  const [readySide, setReadySide] = useState<Color>(state.turn);
+  if (state.cards && !status.over && state.turn !== readySide) {
+    return <HandOff next={state.turn} onReady={() => setReadySide(state.turn)} />;
   }
 
   return (
@@ -149,21 +196,26 @@ function Playing({ saved, onChange, onReview, onNew }: {
         names={names}
         board={
           <WeirdBoard
+            reveal={status.over}
             state={boardState}
             orientation={orientation}
             enabled={!status.over}
-            lastMove={(step === null ? last : saved.moves[step - 1]) ?? null}
-            fx={saved.reviewUnlocked ? null : fx}
-            vfx={saved.reviewUnlocked ? null : vfx}
+            lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
+            fx={step === null && !saved.reviewUnlocked ? fx : null}
+            vfx={step === null && !saved.reviewUnlocked ? vfx : null}
             result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
             onMove={play}
             onSelect={setInspect}
+            cardMode={step === null ? cardPlay.mode : null}
+            onCardPick={cardPlay.pick}
+            onCardCancel={cardPlay.cancel}
+            onGhost={play}
             onSquareInspect={inspectSquare}
             onSquarePreview={previewSquare}
           />
         }
         piece={
-          piece && inspect ? pieceInfo(piece, inspect, t, boardState.turn) : null
+          piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : boardState.turn) : null
         }
         squarePick={picked}
         squareInfo={square && <WeatherSquareInfo state={boardState} square={square} announce={picked?.square === square} />}
@@ -178,7 +230,19 @@ function Playing({ saved, onChange, onReview, onNew }: {
         onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
       >
         {boardState.weather && <WeatherBox weather={boardState.weather} />}
+        {boardState.cards && (
+          <CardPanel
+            state={boardState}
+            side={boardState.turn}
+            selected={step === null ? cardPlay.selected : null}
+            onSelect={cardPlay.select}
+            onSwap={play}
+            disabled={status.over || step !== null}
+          />
+        )}
+        {cardPlay.mode && <p className="wcw-note" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
         {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+        {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
         {status.over ? (
           step === null ? (
             <>
@@ -197,19 +261,22 @@ function Playing({ saved, onChange, onReview, onNew }: {
             </>
           )
         ) : <div className="wcw-actions">
+          {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
           {canPass && (
             <button className="wc-btn" onClick={pass}>
               {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
             </button>
           )}
-          <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
-            {t('puzzleGame.hint')}
-          </button>
+          {!ghostTurn && (
+            <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
+              {t('puzzleGame.hint')}
+            </button>
+          )}
         </div>}
         {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
         {showHint && <WeirdAnalysisPanel key={saved.moves.length} state={state} mode="hint" />}
       </WeirdTable>
-      <ForbiddenDialog open={forbidden} onClose={() => setForbidden(false)} />
+      <ForbiddenDialog reason={forbidden} onClose={() => setForbidden(null)} />
     </>
   );
 }

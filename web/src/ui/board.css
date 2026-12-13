@@ -37,6 +37,8 @@
 .wcb-piece { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .wcb-piece img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .wcb-sq.lifted-away .wcb-piece img { opacity: 0.3; }
+/* Bóng giả Lượt Ma (Weird): chủ thấy quân mờ ở ô giả. */
+.wcb-piece.ghost { opacity: 0.45; }
 
 /* Reachable: small square dot. Capturable: 4px ring. */
 .wcb-sq.tgt::after {
@@ -175,6 +177,11 @@
   pointer-events: none;
 }
 @media (max-width: 767px) { .wcb-tag { top: 0; right: 0; padding: 0 2px; font-size: 9px; border-width: 1px; } }
+
+/* Sương Mù (Weird): sương của mình mỏng (vẫn thấy quân), sương đối thủ dày. Nằm trên quân, dưới nhãn góc. */
+.wcb-fog { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--text-dim); }
+.wcb-fog.thin { opacity: 0.25; }
+.wcb-fog.thick { opacity: 0.7; }
 
 /* Lớp VFX của Weird (web/src/weird/WeirdVfx.tsx): phủ đúng 8x8 ô. Lớp dưới nằm giữa ô và quân, lớp trên trên quân. */
 .wcb-vfx canvas { position: absolute; pointer-events: none; image-rendering: pixelated; }
