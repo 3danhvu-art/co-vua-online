@@ -75,58 +75,13 @@ export function EnergyBar({ points, note }: { points: number; note?: string }) {
   );
 }
 
-export type CardArt = Partial<Record<CardCode | 'back', string>>;
-
-function Card({ code, art, selected, disabled, reason, onPick }: {
-  code: CardCode; art: CardArt; selected?: boolean; disabled?: boolean; reason?: string | null; onPick?: () => void;
-}) {
-  const { t } = useLocale();
-  return (
-    <button
-      className={`wc-card${selected ? ' selected' : ''}`}
-      disabled={disabled || !!reason}
-      aria-pressed={onPick ? !!selected : undefined}
-      aria-label={t(CARD[code].name)}
-      data-card={code}
-      onClick={onPick}
-      title={reason ?? t(CARD[code].text)}
-    >
-      {art[code] ? <img src={art[code]} alt="" /> : <span className="wc-card-blank"><span className="wc-card-glyph" aria-hidden>{CARD[code].glyph}</span></span>}
-      <span className="wc-card-name">{t(CARD[code].name)}</span>
-    </button>
-  );
-}
-
-/** Your hand. `reasons[i]`: why card i cannot be played now (dimmed, shown on hover); null = playable. */
-export function CardHand({ cards, art, selected, disabled, reasons, onPick }: {
-  cards: readonly CardCode[];
-  art: CardArt;
-  selected?: number | null;
-  disabled?: boolean;
-  reasons?: readonly (string | null)[];
-  onPick?: (index: number) => void;
-}) {
-  const { t } = useLocale();
-  return (
-    <div className="wc-hand" aria-label={t('cardsInHand')}>
-      {cards.length === 0 && <p className="wc-empty">{t('noCardsYetCapturePieces')}</p>}
-      {cards.map((code, i) => (
-        <Card key={i} code={code} art={art} selected={selected === i} disabled={disabled} reason={reasons?.[i]} onPick={onPick && (() => onPick(i))} />
-      ))}
-    </div>
-  );
-}
-
 /** Opponent side: deck list is public, hand is a count of face-down cards. */
-export function OpponentCards({ count, deck, art }: { count: number; deck: readonly CardCode[]; art: CardArt }) {
+export function OpponentCards({ count, deck }: { count: number; deck: readonly CardCode[] }) {
   const { t } = useLocale();
   const kinds = [...new Set(deck)];
   return (
     <details className="wc-opp-cards">
       <summary>
-        <span className="wc-backs" aria-hidden>
-          {Array.from({ length: Math.min(count, 5) }, (_, i) => (art.back ? <img key={i} src={art.back} alt="" /> : <i key={i} />))}
-        </span>
         {t('opponentHolds')} {count} {t('cards')}
       </summary>
       <ul>

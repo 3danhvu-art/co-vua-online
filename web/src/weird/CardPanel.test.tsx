@@ -6,7 +6,9 @@ import CardPanel, { nextSquares } from './CardPanel';
 import { DECKS, LOADOUTS } from './cards.test-utils';
 
 const panel = (state: WeirdState, props: Partial<{ onSwap: (input: SwapInput) => void; side: Color }> = {}) =>
-  render(<CardPanel state={state} side={props.side ?? 'w'} selected={null} onSelect={() => {}} onSwap={props.onSwap ?? (() => {})} disabled={false} />);
+  render(<CardPanel state={state} side={props.side ?? 'w'} selected={null} onSelect={() => {}} onSwap={props.onSwap ?? (() => {})} disabled={false}>
+    {(slots) => <>{slots?.energy}{slots?.hand}{slots?.info}</>}
+  </CardPanel>);
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
@@ -29,7 +31,9 @@ describe('CardPanel', () => {
   it('không phải lượt mình: lá mờ với lý do "Chưa đến lượt"', () => {
     panel(newWeirdGame(LOADOUTS, { seed: 1, decks: DECKS }), { side: 'b' });
     const cards = [...screen.getByLabelText('Bài trên tay').querySelectorAll<HTMLButtonElement>('.wc-card')];
-    expect(cards.every((c) => c.disabled && c.title === 'Chưa đến lượt')).toBe(true);
+    expect(cards.every((c) => c.dataset.blocked === 'true' && c.title === 'Chưa đến lượt')).toBe(true);
+    fireEvent.click(cards[0], { detail: 0 });
+    expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
   it('hàng chờ: bấm vào để bỏ 1 lá trên tay hoặc bỏ lá mới', () => {

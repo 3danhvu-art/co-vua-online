@@ -198,95 +198,90 @@ function Playing({ saved, onChange, onReview, onNew }: {
   return (
     <>
       <WeirdTour phase="weird-match" enabled={!status.over} />
-      <WeirdTable
-        status={statusText(boardStatus, t)}
-        over={boardStatus.over}
-        check={!boardStatus.over && boardStatus.check}
-        turn={boardState.turn}
-        moveNumber={boardState.fullmove}
-        names={names}
-        board={
-          <WeirdBoard
-            reveal={status.over}
-            state={boardState}
-            orientation={orientation}
-            enabled={!status.over}
-            lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
-            fx={step === null && !saved.reviewUnlocked ? fx : null}
-            vfx={step === null && !saved.reviewUnlocked ? vfx : null}
-            result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
-            onMove={play}
-            onSelect={setInspect}
-            cardMode={step === null ? cardPlay.mode : null}
-            onCardPick={cardPlay.pick}
-            onCardCancel={cardPlay.cancel}
-            onGhost={play}
-            onSquareInspect={inspectSquare}
-            onSquarePreview={previewSquare}
-          />
-        }
-        piece={
-          piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : boardState.turn) : null
-        }
-        squarePick={picked}
-        squareInfo={square && <WeatherSquareInfo state={boardState} square={square} announce={picked?.square === square} />}
-        pieceSrc={pieceSrc}
-        log={log}
-        blocked={step === null && shielded}
-        moves={notation}
-        canUndo={saved.moves.length > 0 && !saved.reviewUnlocked}
-        onUndo={() => onChange(saved.moves.slice(0, -1))}
-        onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
-        facingToggle={<FacingToggle />}
-        onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
-      >
-        {boardState.weather && <WeatherBox weather={boardState.weather} />}
-        {boardState.cards && (
-          <CardPanel
-            state={boardState}
-            side={boardState.turn}
-            selected={step === null ? cardPlay.selected : null}
-            onSelect={cardPlay.select}
-            onSwap={play}
-            disabled={status.over || step !== null}
-          />
+      <CardPanel state={boardState} side={boardState.turn} selected={step === null ? cardPlay.selected : null} onSelect={cardPlay.select} onSwap={play} disabled={status.over || step !== null}>
+        {(slots) => (
+          <WeirdTable
+            cards={slots}
+            status={statusText(boardStatus, t)}
+            over={boardStatus.over}
+            check={!boardStatus.over && boardStatus.check}
+            turn={boardState.turn}
+            moveNumber={boardState.fullmove}
+            names={names}
+            board={
+              <WeirdBoard
+                reveal={status.over}
+                state={boardState}
+                orientation={orientation}
+                enabled={!status.over}
+                lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
+                fx={step === null && !saved.reviewUnlocked ? fx : null}
+                vfx={step === null && !saved.reviewUnlocked ? vfx : null}
+                result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
+                onMove={play}
+                onSelect={setInspect}
+                cardMode={!status.over && step === null ? cardPlay.mode : null}
+                onCardPick={cardPlay.pick}
+                onCardCancel={cardPlay.cancel}
+                onGhost={play}
+                onSquareInspect={inspectSquare}
+                onSquarePreview={previewSquare}
+              />
+            }
+            piece={
+              piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : boardState.turn) : null
+            }
+            squarePick={picked}
+            squareInfo={square && <WeatherSquareInfo state={boardState} square={square} announce={picked?.square === square} />}
+            pieceSrc={pieceSrc}
+            log={log}
+            blocked={step === null && shielded}
+            moves={notation}
+            canUndo={saved.moves.length > 0 && !saved.reviewUnlocked}
+            onUndo={() => onChange(saved.moves.slice(0, -1))}
+            onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
+            facingToggle={<FacingToggle />}
+            onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
+          >
+            {boardState.weather && <WeatherBox weather={boardState.weather} />}
+            {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
+            {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+            {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
+            {status.over ? (
+              step === null ? (
+                <>
+                  {!saved.reviewUnlocked && <p className="wcw-note">{t('weirdEngine.reviewNotice')}</p>}
+                  <button className="wc-btn" onClick={() => { onReview(); setReviewStep(0); }}>{t('reviewGame')}</button>
+                </>
+              ) : (
+                <>
+                  <button className="wc-btn" onClick={() => setReviewStep(null)}>{t('backToTheGame')}</button>
+                  <div className="wcw-analysis-controls">
+                    <button className="wc-btn" disabled={step === 0} onClick={() => setReviewStep(step - 1)}>{t('previousMove')}</button>
+                    <span aria-live="polite">{step} / {played.length}</span>
+                    <button className="wc-btn" disabled={step === played.length} onClick={() => setReviewStep(step + 1)}>{t('nextMove')}</button>
+                  </div>
+                  <WeirdAnalysisPanel key={step} state={boardState} mode="review" />
+                </>
+              )
+            ) : <div className="wcw-actions">
+              {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
+              {canPass && (
+                <button className="wc-btn" onClick={pass}>
+                  {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
+                </button>
+              )}
+              {!ghostTurn && (
+                <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
+                  {t('puzzleGame.hint')}
+                </button>
+              )}
+            </div>}
+            {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
+            {showHint && <WeirdAnalysisPanel key={saved.moves.length} state={state} mode="hint" />}
+          </WeirdTable>
         )}
-        {cardPlay.mode && <p className="wcw-note" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
-        {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
-        {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
-        {status.over ? (
-          step === null ? (
-            <>
-              {!saved.reviewUnlocked && <p className="wcw-note">{t('weirdEngine.reviewNotice')}</p>}
-              <button className="wc-btn" onClick={() => { onReview(); setReviewStep(0); }}>{t('reviewGame')}</button>
-            </>
-          ) : (
-            <>
-              <button className="wc-btn" onClick={() => setReviewStep(null)}>{t('backToTheGame')}</button>
-              <div className="wcw-analysis-controls">
-                <button className="wc-btn" disabled={step === 0} onClick={() => setReviewStep(step - 1)}>{t('previousMove')}</button>
-                <span aria-live="polite">{step} / {played.length}</span>
-                <button className="wc-btn" disabled={step === played.length} onClick={() => setReviewStep(step + 1)}>{t('nextMove')}</button>
-              </div>
-              <WeirdAnalysisPanel key={step} state={boardState} mode="review" />
-            </>
-          )
-        ) : <div className="wcw-actions">
-          {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
-          {canPass && (
-            <button className="wc-btn" onClick={pass}>
-              {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
-            </button>
-          )}
-          {!ghostTurn && (
-            <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
-              {t('puzzleGame.hint')}
-            </button>
-          )}
-        </div>}
-        {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
-        {showHint && <WeirdAnalysisPanel key={saved.moves.length} state={state} mode="hint" />}
-      </WeirdTable>
+      </CardPanel>
       <ForbiddenDialog reason={forbidden} onClose={() => setForbidden(null)} />
     </>
   );

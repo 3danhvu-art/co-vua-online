@@ -78,6 +78,14 @@
   --eval-divider: #d28647;
   --eval-score-bg: #211812;
   --eval-pending: #d7c9af;
+  --card-light-ink: #2e2117;
+  --card-energy: #9bd579;
+  --card-reduce-edge: #b68b54;
+  --card-convert-edge: #aa88c2;
+  --card-draw-edge: #83a16b;
+  --card-remove-edge: #c2876c;
+  --card-art-edge: #a08c6c;
+  --card-stripe: #0002;
   --side-w-fill: #fff4df;
   --side-w-edge: #665242;
   --side-b-fill: #26252c;

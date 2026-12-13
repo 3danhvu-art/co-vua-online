@@ -1,21 +1,15 @@
 /** Bài trong ván Weird (spec thẻ bài mục 6): tay bài, năng lượng, hàng chờ đổi, bài đối thủ; chọn lá và mục tiêu. */
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import {
-  type CardBlock, cardBlocked, type CardCode, type CardInput, cardTargets, type Color, MAX_PLAYED, type SwapInput, type WeirdState,
+  CARD_INFO, type CardBlock, cardBlocked, type CardCode, type CardInput, cardTargets, type Color, MAX_PLAYED, type SwapInput, type WeirdState,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
 import { PixelDialog } from '../ui/components';
-import { CARD, cardArt } from '../ui/game-data';
-import { type CardArt, CardHand, EnergyBar, OpponentCards } from '../ui/weird';
-
-/** Hình lá có sẵn (chỉ lá hợp hình cũ); lá khác dùng khung chữ. */
-const ART: CardArt = Object.fromEntries(
-  ([...Object.keys(CARD), 'back'] as (CardCode | 'back')[]).flatMap((code) => {
-    const src = cardArt(code);
-    return src ? [[code, src]] : [];
-  }),
-);
+import { CARD } from '../ui/game-data';
+import { EnergyBar, OpponentCards } from '../ui/weird';
+import type { WeirdCardSlots } from '../ui/weird-play';
+import CardFan, { CardBackFan, CardFace } from './CardFan';
 
 /** Chữ ngắn cho lý do lá không đánh được. */
 export const blockText = (block: CardBlock, t: Translate) => t(`cards.block.${block}` as const);
@@ -34,7 +28,7 @@ export function nextSquares({ targets, picked }: Pick<CardMode, 'targets' | 'pic
 
 /**
  * Chọn lá và mục tiêu cho bên đang đi; act nhận hành động hoàn chỉnh.
- * Lá không mục tiêu (Tiếp Tế, Sương Mù, Lượt Ma) đánh ngay khi bấm; bấm lại lá hoặc Esc để huỷ.
+ * Lá không mục tiêu đánh ngay khi kích hoạt. Esc thoát chọn mục tiêu.
  */
 export function useCardPlay(state: WeirdState, act: (action: CardInput) => void) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -63,7 +57,7 @@ export function useCardPlay(state: WeirdState, act: (action: CardInput) => void)
   function select(hand: number | null) {
     if (hand === null || hand === selected) return cancel();
     const code = state.cards?.[state.turn].hand[hand];
-    if (!code) return;
+    if (!code || cardBlocked(state, code)) return;
     const sets = cardTargets(state, code);
     if (sets.length === 1 && sets[0].length === 0) {
       cancel();
@@ -97,22 +91,26 @@ type Props = {
   onSelect(hand: number | null): void;
   onSwap(input: SwapInput): void;
   disabled: boolean;
+  children(slots?: WeirdCardSlots): ReactNode;
 };
 
 /** Tay bài (tối đa 5) + năng lượng x/3, bộ còn N, đã đánh x/10, hàng chờ đổi, bài đối thủ (số lá, danh sách 20 lá). */
-export default function CardPanel({ state, side, selected, onSelect, onSwap, disabled }: Props) {
+export default function CardPanel({ state, side, selected, onSelect, onSwap, disabled, children }: Props) {
   const { t } = useLocale();
   const [swapping, setSwapping] = useState(false);
+  const [preview, setPreview] = useState<{ state: WeirdState; side: Color; index: number } | null>(null);
   const cards = state.cards;
-  if (!cards) return null;
+  if (!cards) return children();
   const mine = cards[side];
   const enemy: Color = side === 'w' ? 'b' : 'w';
-  const myTurn = state.turn === side;
+  const myTurn = state.turn === side && !disabled;
   const reasons = mine.hand.map((code) => {
     const block = myTurn ? cardBlocked(state, code) : 'notYourTurn';
     return block ? blockText(block, t) : null;
   });
-  const canSwap = myTurn && !disabled && mine.queue.length > 0;
+  const canSwap = myTurn && mine.queue.length > 0;
+  const previewIndex = preview?.state === state && preview.side === side ? preview.index : null;
+  const previewed = previewIndex === null ? null : mine.hand[previewIndex];
 
   function swap(input: SwapInput) {
     setSwapping(false);
@@ -120,20 +118,44 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
   }
 
   return (
-    <section className="wcw-cards" aria-label={t('spellCards')}>
-      <EnergyBar points={mine.energy / 2} />
-      <p className="wcw-card-counts">
-        <span>{t('cards.deckLeft', mine.deck.length)}</span>
-        <span>{t('cards.played', mine.played, MAX_PLAYED)}</span>
-      </p>
-      <CardHand cards={mine.hand} art={ART} selected={selected} disabled={disabled} reasons={reasons} onPick={(i) => onSelect(selected === i ? null : i)} />
-      {mine.queue.length > 0 && (
-        <button className="wc-btn" disabled={!canSwap} onClick={() => setSwapping(true)}>
-          {t('cards.queue', mine.queue.length)}
-        </button>
-      )}
-      <OpponentCards count={cards[enemy].hand.length} deck={cards.lists[enemy]} art={ART} />
-      <p className="wcw-card-counts">{t('cards.opponentDeckLeft', cards[enemy].deck.length)}</p>
+    <>
+      {children({
+        energy: <EnergyBar points={mine.energy / 2} />,
+        backs: <CardBackFan count={cards[enemy].hand.length} />,
+        hand: <CardFan key={side} hand={mine.hand} reasons={reasons} side={side} selected={selected}
+          onPlay={(i) => { if (!reasons[i]) onSelect(i); }} onPreview={(index) => setPreview({ state, side, index })} />,
+        info: (
+          <section className="wcw-cards" aria-label={t('spellCards')}>
+            <p className="wcw-card-counts">
+              <span>{t('cards.deckLeft', mine.deck.length)}</span>
+              <span>{t('cards.played', mine.played, MAX_PLAYED)}</span>
+            </p>
+            {mine.queue.length > 0 && (
+              <button className="wc-btn" disabled={!canSwap} onClick={() => setSwapping(true)}>
+                {t('cards.queue', mine.queue.length)}
+              </button>
+            )}
+            <OpponentCards count={cards[enemy].hand.length} deck={cards.lists[enemy]} />
+            <p className="wcw-card-counts">{t('cards.opponentDeckLeft', cards[enemy].deck.length)}</p>
+          </section>
+        ),
+      })}
+      <PixelDialog
+        open={!!previewed}
+        title={previewed ? t(CARD[previewed].name) : ''}
+        kicker={previewed ? t(CARD_INFO[previewed].costsMove ? 'cards.countsMove' : 'cards.freeMove') : undefined}
+        className="wcw-card-preview"
+        illustration={previewed && <div className="wcw-preview-face"><CardFace code={previewed} /></div>}
+        onClose={() => setPreview(null)}
+        actions={<button type="button" className="wc-btn" data-autofocus onClick={() => setPreview(null)}>{t('cards.closePreview')}</button>}
+      >
+        {previewed && (
+          <>
+            <p>{t(CARD[previewed].text)}</p>
+            {previewIndex !== null && reasons[previewIndex] && <p>{reasons[previewIndex]}</p>}
+          </>
+        )}
+      </PixelDialog>
       <PixelDialog
         open={swapping && canSwap}
         title={t('cards.swapTitle')}
@@ -148,7 +170,7 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
           <button className="wc-btn" onClick={() => swap({ swap: 'drop' })}>{t('cards.dropNew')}</button>
         </div>
       </PixelDialog>
-    </section>
+    </>
   );
 }
 

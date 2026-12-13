@@ -388,13 +388,13 @@ describe('WeirdLocal thẻ bài', () => {
     localStorage.setItem(KEY, withCards(seed, DECKS));
     render(<WeirdLocal />);
     const index = hand().findIndex((c) => c.dataset.card === 'supply');
-    fireEvent.click(card('Tiếp Tế'));
+    fireEvent.keyDown(card('Tiếp Tế'), { key: ' ' });
     expect(text()).toBe('Lượt Trắng');
     expect(saved().moves).toEqual([{ card: 'supply', hand: index }]);
     expect(hand()).toHaveLength(3); // đánh 1, rút 1
     expect(screen.getByText('Bộ còn 16')).toBeTruthy();
     expect(screen.getByText('Đã đánh 1/10')).toBeTruthy();
-    expect(hand().every((c) => c.disabled && c.title === 'Đã đánh 1 lá lượt này')).toBe(true);
+    expect(hand().every((c) => c.dataset.blocked === 'true' && c.title === 'Đã đánh 1 lá lượt này')).toBe(true);
     move('e2', 'e4'); // vẫn đi được nước của lượt
     handOff();
     expect(text()).toBe('Lượt Đen');
@@ -403,8 +403,8 @@ describe('WeirdLocal thẻ bài', () => {
   it('bấm Choáng → ô quân địch sáng → bấm g8 → sang lượt Đen, g8 có nhãn choáng', () => {
     localStorage.setItem(KEY, withCards(seedWith(['supply', 'stun']), DECKS));
     render(<WeirdLocal />);
-    fireEvent.click(card('Choáng'));
-    expect(screen.getByText('Choáng: chọn mục tiêu (bấm lại lá hoặc Esc để huỷ)')).toBeTruthy();
+    fireEvent.keyDown(card('Choáng'), { key: ' ' });
+    expect(screen.getByText('Choáng: chọn mục tiêu hoặc nhấn Esc để huỷ.')).toBeTruthy();
     expect(square('g8').className).toContain('cap');
     expect(square('e2').className).not.toContain('cap'); // quân mình không nhắm được
     click('g8');
@@ -414,15 +414,15 @@ describe('WeirdLocal thẻ bài', () => {
     expect(saved().moves).toEqual([expect.objectContaining({ card: 'stun', targets: ['g8'] })]);
   });
 
-  it('bấm lại lá hoặc Esc thì huỷ chọn mục tiêu', () => {
+  it('phím cách lần nữa hoặc Esc huỷ chọn mục tiêu', () => {
     localStorage.setItem(KEY, withCards(seedWith(['stun']), DECKS));
     render(<WeirdLocal />);
-    fireEvent.click(card('Choáng'));
+    fireEvent.keyDown(card('Choáng'), { key: ' ' });
     expect(square('g8').className).toContain('cap');
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(square('g8').className).not.toContain('cap');
-    fireEvent.click(card('Choáng'));
-    fireEvent.click(card('Choáng'));
+    fireEvent.keyDown(card('Choáng'), { key: ' ' });
+    fireEvent.keyDown(card('Choáng'), { key: ' ' });
     expect(square('g8').className).not.toContain('cap');
     expect(saved().moves).toEqual([]);
   });
@@ -435,7 +435,7 @@ describe('WeirdLocal thẻ bài', () => {
     handOff();
     move('e7', 'e5');
     handOff();
-    fireEvent.click(card('Tiếp Tế'));
+    fireEvent.keyDown(card('Tiếp Tế'), { key: ' ' });
     expect(saved().moves).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: /Đi lại/ }));
     expect(saved().moves).toEqual([{ from: 'e2', to: 'e4' }, { from: 'e7', to: 'e5' }]);
@@ -476,7 +476,7 @@ describe('WeirdLocal thẻ bài', () => {
   it('Trợ Quân: chọn loại quân rồi ô; đối thủ thấy Tốt, chủ thấy loại thật và số lượt chờ', () => {
     localStorage.setItem(KEY, withCards(seedWith(['reinforce']), DECKS));
     render(<WeirdLocal />);
-    fireEvent.click(card('Trợ Quân'));
+    fireEvent.keyDown(card('Trợ Quân'), { key: ' ' });
     expect(square('e3').className).not.toContain('tgt'); // chưa chọn loại
     fireEvent.click(screen.getByRole('button', { name: 'Mã (chờ 2 lượt)' }));
     expect(square('e3').className).toContain('tgt');
@@ -496,7 +496,7 @@ describe('WeirdLocal thẻ bài', () => {
     const seed = seedWith(['ghost'], TRICK);
     localStorage.setItem(KEY, withCards(seed, TRICK));
     render(<WeirdLocal />);
-    fireEvent.click(card('Lượt Ma'));
+    fireEvent.keyDown(card('Lượt Ma'), { key: ' ' });
     expect(text()).toBe('Lượt Trắng'); // lượt kết thúc bằng nước giả
     expect(screen.getByText('Lượt Ma: đi một nước giả')).toBeTruthy();
     move('e2', 'e4');

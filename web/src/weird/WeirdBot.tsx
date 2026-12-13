@@ -234,78 +234,80 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   return (
     <>
       <WeirdTour phase="weird-match" enabled={!status.over} />
-      <WeirdTable
-        status={statusText(status, t)}
-        over={status.over}
-        check={!status.over && status.check}
-        turn={state.turn}
-        moveNumber={state.fullmove}
-        names={names}
-        board={
-          <WeirdBoard
-            reveal={status.over}
-            state={state}
-            orientation={orientation}
-            enabled={myTurn}
-            // Không ai khác nhìn màn hình: luôn hiện bộ đồ của người, không bao giờ của máy.
-            ownSide={human}
-            lastMove={last}
-            fx={fx}
-            vfx={vfx}
-            result={status.over ? outcomeFor(status, human) : undefined}
-            resultSide={human}
-            onMove={play}
-            onSelect={setInspect}
-            cardMode={myTurn ? cardPlay.mode : null}
-            onCardPick={cardPlay.pick}
-            onCardCancel={cardPlay.cancel}
-            onGhost={play}
-            onSquareInspect={inspectSquare}
-            onSquarePreview={previewSquare}
-          />
-        }
-        piece={piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : human) : null}
-        squarePick={picked}
-        squareInfo={square && <WeatherSquareInfo state={state} square={square} announce={picked?.square === square} />}
-        pieceSrc={pieceSrc}
-        log={log}
-        blocked={shielded}
-        moves={notation}
-        canUndo={canUndo}
-        onUndo={() => canUndo && onMoves((moves) => moves.slice(0, undoAt))}
-        onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
-        onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
-        title={t('weirdBot.title')}
-        subtitle={`${t('weirdBot.level')}: ${t(LEVEL_NAME[level])}`}
-        undoLabel={t('weirdBot.undo')}
-        sideLabels={human === 'w'
-          ? { w: t('weirdBot.you'), b: t('weirdBot.computer') }
-          : { w: t('weirdBot.computer'), b: t('weirdBot.you') }}
-      >
-        {state.weather && <WeatherBox weather={state.weather} />}
-        {state.cards && (
-          <CardPanel state={state} side={human} selected={cardPlay.selected} onSelect={cardPlay.select} onSwap={play} disabled={!myTurn} />
+      <CardPanel state={state} side={human} selected={cardPlay.selected} onSelect={cardPlay.select} onSwap={play} disabled={!myTurn}>
+        {(slots) => (
+          <WeirdTable
+            cards={slots}
+            status={statusText(status, t)}
+            over={status.over}
+            check={!status.over && status.check}
+            turn={state.turn}
+            moveNumber={state.fullmove}
+            names={names}
+            board={
+              <WeirdBoard
+                reveal={status.over}
+                state={state}
+                orientation={orientation}
+                enabled={myTurn}
+                // Không ai khác nhìn màn hình: luôn hiện bộ đồ của người, không bao giờ của máy.
+                ownSide={human}
+                lastMove={last}
+                fx={fx}
+                vfx={vfx}
+                result={status.over ? outcomeFor(status, human) : undefined}
+                resultSide={human}
+                onMove={play}
+                onSelect={setInspect}
+                cardMode={myTurn ? cardPlay.mode : null}
+                onCardPick={cardPlay.pick}
+                onCardCancel={cardPlay.cancel}
+                onGhost={play}
+                onSquareInspect={inspectSquare}
+                onSquarePreview={previewSquare}
+              />
+            }
+            piece={piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : human) : null}
+            squarePick={picked}
+            squareInfo={square && <WeatherSquareInfo state={state} square={square} announce={picked?.square === square} />}
+            pieceSrc={pieceSrc}
+            log={log}
+            blocked={shielded}
+            moves={notation}
+            canUndo={canUndo}
+            onUndo={() => canUndo && onMoves((moves) => moves.slice(0, undoAt))}
+            onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
+            onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
+            title={t('weirdBot.title')}
+            subtitle={`${t('weirdBot.level')}: ${t(LEVEL_NAME[level])}`}
+            undoLabel={t('weirdBot.undo')}
+            sideLabels={human === 'w'
+              ? { w: t('weirdBot.you'), b: t('weirdBot.computer') }
+              : { w: t('weirdBot.computer'), b: t('weirdBot.you') }}
+          >
+            {state.weather && <WeatherBox weather={state.weather} />}
+            {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
+            {ghostTurn && (
+              <>
+                <p className="wcw-note">{t('cards.ghostTurn')}</p>
+                <div className="wcw-actions">
+                  <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>
+                </div>
+              </>
+            )}
+            {thinking && <p className="wcw-note" aria-live="polite">{t('weirdBot.thinking')}</p>}
+            {onlyForbidden && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+            {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
+            {canPass && (
+              <div className="wcw-actions">
+                <button className="wc-btn" disabled={thinking} onClick={pass}>
+                  {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
+                </button>
+              </div>
+            )}
+          </WeirdTable>
         )}
-        {cardPlay.mode && <p className="wcw-note" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
-        {ghostTurn && (
-          <>
-            <p className="wcw-note">{t('cards.ghostTurn')}</p>
-            <div className="wcw-actions">
-              <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>
-            </div>
-          </>
-        )}
-        {thinking && <p className="wcw-note" aria-live="polite">{t('weirdBot.thinking')}</p>}
-        {onlyForbidden && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
-        {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
-        {canPass && (
-          <div className="wcw-actions">
-            <button className="wc-btn" disabled={thinking} onClick={pass}>
-              {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
-            </button>
-          </div>
-        )}
-      </WeirdTable>
+      </CardPanel>
       <ForbiddenDialog reason={forbidden} onClose={() => setForbidden(null)} />
     </>
   );

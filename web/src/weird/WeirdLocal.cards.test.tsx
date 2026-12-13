@@ -100,7 +100,7 @@ describe('WeirdLocal thẻ bài: xem lại sau ván, sương, âm thanh', () => 
   it('đánh bài không kêu tiếng đi quân; nước đi thì có', () => {
     store(seedWith(['supply'], TRICK), []);
     render(<WeirdLocal />);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Tiếp Tế' })[0]);
+    fireEvent.keyDown(screen.getAllByRole('button', { name: 'Tiếp Tế' })[0], { key: ' ' });
     expect(JSON.parse(localStorage.getItem(KEY)!).moves).toHaveLength(1);
     expect(mocks.sfx).toEqual([]);
     fireEvent.click(screen.getByRole('gridcell', { name: /^e2\b/ }));
@@ -117,7 +117,7 @@ describe('hai người một máy: màn chuyền máy và ẩn thông tin', () =
   it('Trắng đánh Trợ Quân Hậu: sau màn chuyền máy, Đen thấy Tốt ở ô đó, nhật ký không có chữ "Hậu"', () => {
     store(seedWith(['reinforce'], TRICK), []);
     render(<WeirdLocal />);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Trợ Quân' })[0]);
+    fireEvent.keyDown(screen.getAllByRole('button', { name: 'Trợ Quân' })[0], { key: ' ' });
     fireEvent.click(screen.getByRole('button', { name: 'Hậu (chờ 5 lượt)' }));
     fireEvent.click(cell('e3'));
     // Màn che: không có bàn cờ, không có bài của ai.
