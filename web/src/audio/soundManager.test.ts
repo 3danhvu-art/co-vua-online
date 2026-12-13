@@ -74,6 +74,9 @@ describe('AudioSettings & SoundManager', () => {
     expect(sfxUrl('move', 'chess-default', '/')).toBe('/audio/sfx/chess-default/move.wav');
     expect(sfxUrl('check', 'pixel-default', '/co-vua')).toBe('/co-vua/audio/sfx/pixel-default/check.wav');
     expect(sfxUrl('game-win', 'sakura-blossom', '/app/')).toBe('/app/audio/sfx/sakura-blossom/game-win.wav');
+    for (const pack of ['chess-default', 'chess-electronic'] as const) {
+      expect(sfxUrl('online-reconnected', pack, '/app/')).toBe('/app/audio/sfx/online/online-reconnected.wav');
+    }
   });
 
   it('phát âm thanh qua factory, cache theo gói+tên, chống spam lặp nhanh và bắt lỗi play() bị chặn', () => {
