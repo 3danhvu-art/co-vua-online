@@ -262,7 +262,7 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
 
 export function WeirdTable({
   status, over, check, turn, moveNumber, names, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, children,
-  title, subtitle, undoLabel, sideLabels,
+  title, subtitle, undoLabel, sideLabels, facingToggle,
 }: {
   /** Status line from the localized game status, e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -293,9 +293,17 @@ export function WeirdTable({
   undoLabel?: string;
   /** Who plays each side (e.g. "You" / "Computer"); defaults to the colour names. */
   sideLabels?: Record<Side, string>;
+  facingToggle?: ReactNode;
 }) {
   const { t } = useLocale();
   const [showMatch, setShowMatch] = useState(false);
+  const intel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (piece) {
+      setShowMatch(false);
+      if (intel.current) intel.current.scrollTop = 0;
+    }
+  }, [piece?.square]);
   const tone = over ? ' over' : check ? ' check' : ' mine';
   return (
     <div className="wc wcw wcw-table">
@@ -311,12 +319,12 @@ export function WeirdTable({
         <button aria-pressed={!showMatch} onClick={() => setShowMatch(false)}>{t('weather.title')} · {t('abilitySymbols')}</button>
         <button aria-pressed={showMatch} onClick={() => setShowMatch(true)}>{t('moveList')} · {t('gameLog')}</button>
       </div>
-      <div className="wcw-aside wcw-intel" data-current={!showMatch}>
-        {children}
-        <div className="wcw-feedback">
+      <div ref={intel} className="wcw-aside wcw-intel" data-current={!showMatch}>
+        <div className="wcw-feedback" aria-live="polite">
           {blocked && <p className="wcw-blocked" aria-live="polite"><strong>{t('blockedTurnLost')}</strong> {t('bothPiecesStayWhereThey')}</p>}
           {piece && <PiecePanel piece={piece} pieceSrc={pieceSrc} emptyText={t('weirdPlay.noRevealedAbility')} />}
         </div>
+        {children}
         {/* Danh mục 11 ability là thông tin công khai, không nói quân nào mang gì. */}
         <details className="wc-panel wcw-help" data-ability-legend>
           <summary className="wc-panel-title">{t('abilitySymbols')}</summary>
@@ -334,6 +342,7 @@ export function WeirdTable({
             <button className="wc-btn" onClick={onFlip}><Icon name="flip" />{t('flipBoard')}</button>
             <button className={`wc-btn${over ? ' primary' : ''}`} onClick={onNew}><Icon name="plus" />{t('newGame')}</button>
           </div>
+          {facingToggle}
         </Panel>
         <MoveTable moves={moves} />
         <LogPanel log={log} />
