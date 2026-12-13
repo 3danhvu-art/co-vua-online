@@ -1,8 +1,8 @@
 # Báo cáo Role 2: Board Cutscene / Trailer Shop
 
 - **Cập nhật:** 2026-12-13
-- **Nhánh:** `design/role2-horrorfic-trailer`
-- **Trạng thái:** Chủ dự án đã duyệt bản xem thử v3 (2026-12-13) và xác nhận tích hợp vào Shop.
+- **Nhánh hiện tại:** `design/role2-sakura-trailer` (tiếp nối PR #32 đã merge cho `horrorfic-chess`)
+- **Trạng thái:** Chủ dự án đã duyệt và xác nhận tích hợp vào Shop cho cả `horrorfic-chess` và `sakura-blossom`.
 
 ---
 
@@ -31,19 +31,47 @@
 - **Phần 3 — Hạ màn Shop (0:28 – 0:31):**
   - **S10 (28.0–31.0s):** End Card Gothic sưu tầm chốt khung bàn cờ đầy đủ quân, 2 Vua đối diện, huy hiệu Huyền thoại và mô tả gốc dẫn sang thẻ Shop.
 
-### Tích hợp mã nguồn (đúng phạm vi Role 2)
-- `web/src/shop/cutscenes/trailers.ts`: đăng ký tài nguyên trailer theo mã skin (`getSkinTrailer`).
-- `web/src/shop/cutscenes/TrailerPlayer.tsx`: trình phát nhẹ WebM/MP4, phóng pixel `image-rendering: pixelated`, nút Tạm dừng/Phát và Tắt/Bật tiếng, tự fallback tắt tiếng nếu trình duyệt chặn autoplay có âm thanh, và hiển thị ảnh tĩnh `preview.png` (không tự phát video) khi bật `prefers-reduced-motion` / `data-motion='reduce'`.
-- `web/src/shop/SkinShowcase.tsx` & `web/src/shop/showcase.css`: skin có trailer chạy `TrailerPlayer`, skin chưa có trailer giữ nguyên màn chiếu bàn cờ cũ; toàn bộ CSS chỉ dùng token màu của skin (không có mã màu cứng), responsive tốt từ `360px` đến `1440px`.
-- `web/src/shop/cutscenes/TrailerPlayer.test.tsx`: bộ unit & UI test kiểm tra đăng ký trailer, phát/bỏ qua/xem lại/kết thúc và chế độ giảm chuyển động.
+---
+
+## 2. Sản phẩm bàn giao — Skin `sakura-blossom` (Anh Đào · Hiếm)
+
+### Tài nguyên video & poster (`web/public/art/skins/sakura-blossom/trailer/`)
+
+| File | Định dạng & Codec | Độ phân giải / FPS | Thời lượng | Dung lượng | Mục đích |
+|---|---|---|---|---|---|
+| `trailer.webm` | WebM (VP9 CRF 34 + Opus 80 kbps) | `960×540` (phóng nguyên 2× từ `480×270`), `30 fps` | `29.0s` | `~2.4 MB` | Nguồn ưu tiên trên trình duyệt hiện đại |
+| `trailer.mp4` | MP4 (H.264 Main L3.1 + AAC 96 kbps, `+faststart`) | `960×540` (phóng nguyên 2× từ `480×270`), `30 fps` | `29.0s` | `~1.9 MB` | Nguồn dự phòng cho Safari / iOS |
+| `preview.png` | PNG 256-color tối ưu | `960×540` | Tĩnh | `~23 KB` | Poster nạp tức thì & hiển thị khi bật giảm chuyển động |
+
+### Cấu trúc trailer (nhẹ nhàng, hoa lá, mộng mơ · 29 giây)
+- **Hồi 1 — Câu chuyện vườn hoa xuân (0:00 – 0:12.5):**
+  - **S01 (0–3.2s):** Vườn anh đào bình minh (trời pastel, núi Phú Sĩ mờ sương, cổng Torii, chùa 3 tầng soi bóng hồ, cây anh đào cổ thụ `bg-branch`/`bg-trunk`/`bg-roots` căn liền mạch, đèn đá Nhật `bg-lantern` tỏa ánh mật ong); Tốt hoa trắng (`wp`) nhảy trên lối đá vườn chạm cánh đào phát sáng ngân vang chuông gió.
+  - **S02 (3.2–6.8s):** Gió xuân hoa lá (`pixelfx` `nature/leaf-storm` + cánh hoa thật `fx-petal-1..3`, `fx-blossom`) đón các quân hoa (`wk`, `wq`, `bk`, `bn`) nhẹ nhàng hạ cánh xuống lối đá.
+  - **S03 (6.8–10.5s):** Vũ điệu cánh hoa giữa `wn` và `bn`, giao nhau nở bung đóa hoa ánh sáng chữa lành (`pixelfx` `nature/healing-bloom`).
+  - **S04 (10.5–12.5s):** Làn gió cánh hoa hé lộ **Bảng tiêu đề giấy Washi & cành anh đào** (lấy viền cành hoa thật từ `frame.png`, 2 ô cửa tròn `Marumado` lồng `wk` & `bk`, chữ nổi khối `ANH ĐÀO · SAKURA BLOSSOM`, huy hiệu `✿ HIẾM ✿` và dải bùa hồng).
+- **Hồi 2 — Trình diễn tài nguyên & VFX thực tế của Role 3 (0:12.5 – 0:26.0):**
+  - **S05 (12.5–16.0s):** Lướt cận 1:1 bàn cờ thật `360×360` (`light.png`, `dark.png`, `frame.png`) rồi thu về toàn cảnh 32 quân kèm thẻ Washi giới thiệu chủ đề.
+  - **S06 (16.0–19.8s):** Sân khấu Kem Hoa / Mận Chín trưng bày đủ **12 quân cờ hình hoa**, tiếp nối 4 thẻ phóng cận `2×` (`Vua Tán Hoa`, `Hậu 5 Cánh`, `Xe Chùa Cổ`, `Mã Bờm Hoa`).
+  - **S07 (19.8–22.4s):** Cận cảnh `2×` hiệu ứng di chuyển thật (`fx/move.png`, 6 khung hình @ 12 fps) cùng ô chọn xanh lá `#8fd4a8`, ô vàng mật và `sakura-blossom/move.wav`.
+  - **S08 (22.4–26.0s):** Cận cảnh `2×` hiệu ứng ăn quân thật (`fx/capture.png`, 8 khung hình @ 12 fps — cành anh đào quét ngang nở vòng cánh hoa xoay) cùng `sakura-blossom/capture.wav`.
+- **Hồi 3 — Hạ màn Shop (0:26.0 – 0:29.0):**
+  - **S09 (26.0–29.0s):** End Card sưu tập Washi đặt cạnh bàn cờ đầy đủ 32 quân với mô tả chính thức trong Shop và nút nổi khối `✿ XEM TRONG SHOP ✿`.
 
 ---
 
-## 2. Nguồn & Giấy phép tài nguyên
-- **Hình ảnh bàn cờ, quân cờ, khung, đạo cụ & VFX trong trận:** Tài nguyên gốc của Role 3 trong `web/public/art/skins/horrorfic-chess/`.
-- **Cảnh nền & hiệu ứng dựng thêm:** Dựng procedural pixel art bằng `pixelcore` (MIT) & `pixelfx` (MIT, `spawn/spawn-portal`, `shadow/shadow-flames`, `explosions/plasma-explosion`, `melee/double-slash`).
+## 3. Tích hợp mã nguồn (đúng phạm vi Role 2)
+- `web/src/shop/cutscenes/trailers.ts`: đăng ký tài nguyên trailer theo mã skin (`horrorfic-chess`, `sakura-blossom`) qua `getSkinTrailer`.
+- `web/src/shop/cutscenes/TrailerPlayer.tsx`: trình phát nhẹ WebM/MP4, phóng pixel `image-rendering: pixelated`, nút Tạm dừng/Phát và Tắt/Bật tiếng, tự fallback tắt tiếng nếu trình duyệt chặn autoplay có âm thanh, và hiển thị ảnh tĩnh `preview.png` (không tự phát video) khi bật `prefers-reduced-motion` / `data-motion='reduce'`.
+- `web/src/shop/SkinShowcase.tsx` & `web/src/shop/showcase.css`: skin có trailer chạy `TrailerPlayer`, skin chưa có trailer giữ nguyên màn chiếu bàn cờ cũ; toàn bộ CSS chỉ dùng token màu của skin (không có mã màu cứng), responsive tốt từ `360px` đến `1440px`.
+- `web/src/shop/cutscenes/TrailerPlayer.test.tsx`: bộ unit & UI test kiểm tra đăng ký trailer (`horrorfic-chess` & `sakura-blossom`), phát/bỏ qua/xem lại/kết thúc và chế độ giảm chuyển động.
+
+---
+
+## 4. Nguồn & Giấy phép tài nguyên
+- **Hình ảnh bàn cờ, quân cờ, khung, đạo cụ & VFX trong trận:** Tài nguyên gốc của Role 3 trong `web/public/art/skins/horrorfic-chess/` và `web/public/art/skins/sakura-blossom/`.
+- **Cảnh nền & hiệu ứng dựng thêm:** Dựng procedural pixel art bằng `pixelcore` (MIT) & `pixelfx` (MIT — Horrorfic: `spawn/spawn-portal`, `shadow/shadow-flames`, `explosions/plasma-explosion`, `melee/double-slash`; Sakura: `nature/healing-bloom`, `nature/leaf-storm`).
 - **Âm thanh & SFX:**
-  - Nhạc nền chiptune dark-fantasy 128 BPM: tự tổng hợp bằng mã nguồn (original procedural audio, không bản quyền bên thứ ba).
-  - Hiệu ứng nước đi/ăn quân/phong cấp/chiếu/thắng: dùng lại bộ SFX có sẵn trong repo (`web/public/audio/sfx/royal-crimson/`).
-  - Hiệu ứng chuyển cảnh/va chạm (`impact-bass-1/2`, `riser`, `whoosh`, `whoosh-short`, `whoosh-cinematic`, `chime`, `pop`, `sparkle`): từ thư viện Pixabay đi kèm gói `media-use` theo **Pixabay Content License** (miễn phí cho mục đích thương mại và phi thương mại, không yêu cầu ghi nguồn bắt buộc).
+  - Nhạc nền dark-fantasy 128 BPM (Horrorfic) & Koto/Kalimba ngũ cung 96 BPM (Sakura): tự tổng hợp bằng mã nguồn (original procedural audio, không bản quyền bên thứ ba).
+  - Hiệu ứng trong trận: dùng lại bộ SFX có sẵn trong repo (`web/public/audio/sfx/royal-crimson/` và `web/public/audio/sfx/sakura-blossom/`).
+  - Hiệu ứng chuyển cảnh/chuông gió/va chạm (`impact-bass-1/2`, `riser`, `whoosh`, `whoosh-short`, `whoosh-cinematic`, `chime`, `pop`, `sparkle`): từ thư viện Pixabay đi kèm gói `media-use` theo **Pixabay Content License** (miễn phí cho mục đích thương mại và phi thương mại, không yêu cầu ghi nguồn bắt buộc).
 - **Chữ tiếng Việt trong video:** Render từ bộ font hệ thống mã nguồn mở `DejaVu Sans Bold` (Bitstream Vera / DejaVu free license) với ngưỡng pixel cứng.
