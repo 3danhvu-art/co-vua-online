@@ -1,0 +1,247 @@
+{
+  "tileSize": 40,
+  "boardSize": {
+    "width": 320,
+    "height": 320
+  },
+  "orientation": "white",
+  "boardOrigin": "top-left, a8",
+  "layers": [
+    "board.png",
+    "ground-vfx",
+    "props-layer.png",
+    "pieces",
+    "piece-vfx",
+    "frame.png"
+  ],
+  "placements": [
+    {
+      "id": "01-temple-stones",
+      "sprite": "props/temple-stones.png",
+      "label": "Đá vụn đền cổ",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 24,
+        "y": 28
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 16,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 40,
+        "y": 44
+      }
+    },
+    {
+      "id": "02-moon-shard",
+      "sprite": "props/moon-shard.png",
+      "label": "Mảnh nguyệt thạch",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 260,
+        "y": 22
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 16,
+        "y": 15
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 276,
+        "y": 37
+      }
+    },
+    {
+      "id": "03-fallen-crescent",
+      "sprite": "props/fallen-crescent.png",
+      "label": "Mảnh trăng bạc rơi",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 24,
+        "y": 66
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 15,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 39,
+        "y": 82
+      }
+    },
+    {
+      "id": "04-star-crystal",
+      "sprite": "props/star-crystal.png",
+      "label": "Tinh thể sao",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 144,
+        "y": 66
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 16,
+        "y": 14
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 160,
+        "y": 80
+      }
+    },
+    {
+      "id": "05-temple-stones",
+      "sprite": "props/temple-stones.png",
+      "label": "Đá vụn đền cổ",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 66,
+        "y": 108
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 15,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 81,
+        "y": 124
+      }
+    },
+    {
+      "id": "06-moon-shard",
+      "sprite": "props/moon-shard.png",
+      "label": "Mảnh nguyệt thạch",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 222,
+        "y": 106
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 15,
+        "y": 15
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 237,
+        "y": 121
+      }
+    },
+    {
+      "id": "07-broken-astrolabe",
+      "sprite": "props/broken-astrolabe.png",
+      "label": "Vòng thiên cầu gãy",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 22,
+        "y": 182
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 15,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 37,
+        "y": 198
+      }
+    },
+    {
+      "id": "08-sun-shard",
+      "sprite": "props/sun-shard.png",
+      "label": "Mảnh nhật thạch",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 262,
+        "y": 180
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 16,
+        "y": 15
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 278,
+        "y": 195
+      }
+    },
+    {
+      "id": "09-sun-tablet",
+      "sprite": "props/sun-tablet.png",
+      "label": "Phiến bia mặt trời",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 222,
+        "y": 224
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 16,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 238,
+        "y": 240
+      }
+    },
+    {
+      "id": "10-broken-scepter",
+      "sprite": "props/broken-scepter.png",
+      "label": "Đoạn trượng nghi lễ",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 64,
+        "y": 224
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 17,
+        "y": 15
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 81,
+        "y": 239
+      }
+    },
+    {
+      "id": "11-temple-stones",
+      "sprite": "props/temple-stones.png",
+      "label": "Đá vụn đền cổ",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 144,
+        "y": 266
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 15,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 159,
+        "y": 282
+      }
+    },
+    {
+      "id": "12-sun-shard",
+      "sprite": "props/sun-shard.png",
+      "label": "Mảnh nhật thạch",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 262,
+        "y": 262
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 15,
+        "y": 15
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 277,
+        "y": 277
+      }
+    }
+  ]
+}
