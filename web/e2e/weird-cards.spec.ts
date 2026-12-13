@@ -1,20 +1,24 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DECKS, LOADOUTS, seedWith } from '../src/weird/cards.test-utils';
+import { HORRORFIC, SKINS } from '../src/ui/skin';
+import type { Theme } from '../src/ui/theme';
 import { signInTestProfile } from './auth';
 
-async function openMatch(page: Page, mode: 'weird' | 'weird-bot') {
+async function openMatch(page: Page, mode: 'weird' | 'weird-bot', options: { skin?: string; theme?: Theme } = {}) {
   await page.goto('/');
   await signInTestProfile(page);
   const game = {
     white: LOADOUTS.w, black: LOADOUTS.b, decks: DECKS, seed: seedWith(['stun', 'supply']), moves: [],
   };
-  await page.evaluate(({ mode, game }) => {
+  await page.evaluate(({ mode, game, skin, theme }) => {
     localStorage.setItem('wc-locale', 'vi');
+    if (skin) localStorage.setItem('wc-skin', skin);
+    if (theme) localStorage.setItem('wc-theme', theme);
     localStorage.setItem('wc:tour:weird-match', '1');
     localStorage.setItem('wc:tour:account:e2e-player', '1');
     if (mode === 'weird') localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ ...game, v: 3 }));
     else localStorage.setItem('co-vua:weird-may', JSON.stringify({ ...game, v: 1, human: 'w', level: 'easy' }));
-  }, { mode, game });
+  }, { mode, game, ...options });
   await page.goto('/' + mode);
   const hand = page.getByLabel('Bài trên tay');
   await expect(hand).toBeVisible();
@@ -65,14 +69,18 @@ test('Weird thẻ bài: hiện đủ khi vừa, xem chi tiết và chỉ kích h
   await expect(page.getByText(/Trắng đánh Choáng/)).toBeVisible();
 });
 
-test('Weird với máy trên điện thoại giữ hai sidebar và nhận kéo thẻ bằng cảm ứng', async ({ browser, baseURL }) => {
+test('Weird với máy trên điện thoại giữ bàn trong khung và nhận kéo thẻ bằng cảm ứng', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
   try {
     const hand = await openMatch(page, 'weird-bot');
     const table = page.locator('.wcw-card-viewport');
-    await expect(table).toHaveAttribute('data-pan', '');
+    const bounds = await table.evaluate((element) => ({
+      width: element.clientWidth,
+      content: element.scrollWidth,
+    }));
+    expect(bounds.content).toBe(bounds.width);
     await expect(page.locator('.wcw-intel')).toBeVisible();
-    await expect(page.locator('.wcw-record')).toBeVisible();
+    await expect(page.locator('.wcw-record')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     const card = hand.getByRole('button', { name: 'Tiếp Tế' });
     const { x, y, toX, toY } = await coordinates(card, page.locator('[data-sq="e7"]'));
@@ -90,9 +98,52 @@ test('Weird với máy trên điện thoại giữ hai sidebar và nhận kéo t
       await touch('touchMove', x + (toX - x) * step / 8, y + (toY - y) * step / 8);
     }
     await touch('touchEnd', toX, toY);
+    await page.locator('.wcw-switch button').last().tap();
+    await expect(page.locator('.wcw-record')).toBeVisible();
+    await expect(page.locator('.wcw-intel')).toBeHidden();
     await expect(page.getByText('Đã đánh 1/10')).toBeVisible();
     expect(await hand.locator('.wc-card').count()).toBe(3);
   } finally {
     await page.close();
   }
 });
+
+const skinThemes = Object.values(SKINS).flatMap(({ id, baseTheme }) =>
+  (baseTheme ? [baseTheme] : ['light', 'dark'] as const).map((theme) => ({ id, theme })),
+);
+for (const { id, theme } of skinThemes) {
+  test(`Weird ${id} ${theme} hiện trọn lá và cách bóng bàn cờ khỏi thanh năng lượng`, async ({ page }) => {
+    await page.setViewportSize({ width: 1680, height: 820 });
+    await openMatch(page, 'weird-bot', { skin: id, theme });
+    await expect(page.locator('html')).toHaveAttribute('data-skin', id);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const area = page.locator('.wcw-card-viewport');
+    const frame = page.locator('.wcw-card-surface .wcb-frame');
+    const board = frame.locator('.wcb');
+    const rack = page.locator('.wcw-card-bottom');
+    for (const size of [{ width: 1680, height: 820 }, { width: 1536, height: 768 }, { width: 1920, height: 900 }]) {
+      await page.setViewportSize(size);
+      await expect(area).toHaveAttribute('data-full-cards', '');
+      await expect.poll(() => rack.evaluate((element) => {
+        const fan = element.querySelector('.wcw-card-fan')!;
+        const cutline = Math.min(fan.getBoundingClientRect().bottom, window.innerHeight);
+        const faces = [...fan.querySelectorAll('.wcw-card-face')];
+        return {
+          count: faces.length,
+          clipped: faces.filter((face) => face.getBoundingClientRect().bottom > cutline + 1).length,
+        };
+      }), { message: `Toàn bộ lá bài nằm trong khung ${size.width} × ${size.height}` })
+        .toEqual({ count: 3, clipped: 0 });
+      const outer = (await frame.boundingBox())!;
+      const shadow = await frame.evaluate((element) => getComputedStyle(element).boxShadow);
+      const offset = Number(shadow.match(/(-?[\d.]+)px/)?.[1]);
+      expect(offset).toBeGreaterThan(0);
+      const rail = (await page.locator('.wcw-card-table .wc-energy').boundingBox())!;
+      expect(rail.x - (outer.x + outer.width + offset)).toBeGreaterThanOrEqual(5.5);
+      if (id === HORRORFIC) {
+        const inner = (await board.boundingBox())!;
+        expect(Math.abs(outer.height - (inner.height * 9) / 8)).toBeLessThan(1);
+      }
+    }
+  });
+}

@@ -320,12 +320,18 @@ export function WeirdTable({
     if (!area || !board) return;
     function fit() {
       if (!area || !board) return;
+      const available = Math.floor((window.visualViewport?.height ?? window.innerHeight) -
+        Math.max(0, area.getBoundingClientRect().top));
+      const height = `${available}px`;
+      if (area.style.getPropertyValue('--card-available-height') !== height) {
+        area.style.setProperty('--card-available-height', height);
+      }
       const styles = getComputedStyle(area);
       const rack = parseFloat(styles.getPropertyValue('--card-size')) + parseFloat(styles.getPropertyValue('--card-edge'));
       const top = parseFloat(styles.getPropertyValue('--card-top'));
       const gaps = 2 * parseFloat(styles.getPropertyValue('--card-gap'));
-      const available = (window.visualViewport?.height ?? window.innerHeight) - Math.max(0, area.getBoundingClientRect().top);
-      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + 18 <= available);
+      const padding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + padding <= available);
     }
     fit();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);

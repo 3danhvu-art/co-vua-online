@@ -6,17 +6,36 @@
   --card-top: 56px;
   --card-gap: 6px;
   --card-peek: 52px;
+  --card-pad-top: 10px;
+  --card-pad-bottom: 8px;
+  --card-full-rack: calc(var(--card-size) + var(--card-edge));
   --card-frame: 16px;
   --card-column-gap: 16px;
   --card-rail-left: 38px;
   --card-rail-right: 44px;
-  --card-board-size: clamp(304px, min(calc(100vw - 598px), calc(100svh - 210px)), 632px);
-  --card-stage-width: calc(var(--card-board-size) + var(--card-rail-left) + var(--card-rail-right) + 12px);
+  --card-rail-gap: 6px;
+  --card-shadow-offset: 0px;
+  --card-energy-column: calc(var(--card-rail-right) + var(--card-shadow-offset));
+  --card-board-height: calc(100svh - 210px);
+  --card-board-size: clamp(304px, min(calc(100vw - 598px), var(--card-board-height)), 632px);
+  --card-stage-width: calc(var(--card-board-size) + var(--card-rail-left) + var(--card-energy-column)
+    + 2 * var(--card-rail-gap));
   --card-rack: var(--card-peek);
-  padding: 10px 0 8px;
+  padding: var(--card-pad-top) 0 var(--card-pad-bottom);
   min-width: 0;
 }
-.wcw-card-viewport[data-full-cards] { --card-rack: calc(var(--card-size) + var(--card-edge)); }
+.wcw-card-viewport[data-full-cards] { --card-rack: var(--card-full-rack); }
+@media (min-width: 768px) {
+  .wcw-card-viewport { --card-shadow-offset: 10px; }
+}
+@media (min-width: 1200px) {
+  .wcw-card-viewport {
+    /* Reserve both fans first, limiting how far an otherwise large board can shrink on a wide screen. */
+    --card-fit-height: calc(var(--card-available-height, 100svh) - var(--card-top) - var(--card-full-rack)
+      - 2 * var(--card-gap) - var(--card-pad-top) - var(--card-pad-bottom) - 4px);
+    --card-board-height: min(calc(100svh - 210px), max(460px, var(--card-fit-height)));
+  }
+}
 .wcw-card-table.wcw-table {
   width: min(100%, 1500px);
   max-width: none;
@@ -33,15 +52,24 @@
 .wcw-card-table .wcw-board {
   display: grid;
   grid-area: 2 / 2;
-  grid-template-columns: var(--card-rail-left) var(--card-board-size) var(--card-rail-right);
+  grid-template-columns: var(--card-rail-left) var(--card-board-size) var(--card-energy-column);
   align-items: stretch;
-  gap: 6px;
+  gap: var(--card-rail-gap);
 }
 .wcw-card-table .wcw-board .wcb-frame {
   --sq: calc((var(--card-board-size) - 2 * var(--card-frame)) / 8);
   padding: 0;
   border: var(--card-frame) solid transparent;
   border-image: var(--board-frame) 20 / var(--card-frame) / 0 stretch;
+  box-shadow: var(--card-shadow-offset) var(--card-shadow-offset) 0 var(--shadow);
+}
+@media (min-width: 768px) {
+  .wcw-card-table .wcw-board .wcb-frame[data-horrorfic] {
+    /* The Horrorfic overlay is a half-square wide on each side of the eight-square grid. */
+    --sq: calc(var(--card-board-size) / 9);
+    border: 0;
+    padding: calc(var(--sq) / 2);
+  }
 }
 .wcw-card-table .wcw-board .wcb { border: 0; }
 .wcw-card-table .wcw-board .wcw-banner[data-side] {
@@ -71,6 +99,7 @@
   flex-direction: column;
   align-items: center;
   margin: 0;
+  margin-inline-start: var(--card-shadow-offset);
   gap: 6px;
   background: var(--panel);
   border: 2px solid var(--edge);
@@ -97,9 +126,13 @@
 .wcw-card-table .wcw-cards { margin-top: 8px; }
 .wcw-card-table .wc-energy-num { white-space: nowrap; }
 
-.wcw-card-top, .wcw-card-bottom { grid-column: 2; margin-inline: var(--card-rail-left) var(--card-rail-right); }
+.wcw-card-top, .wcw-card-bottom {
+  grid-column: 2;
+  margin-inline: calc(var(--card-rail-left) + var(--card-rail-gap))
+    calc(var(--card-energy-column) + var(--card-rail-gap));
+}
 .wcw-card-top { grid-row: 1; }
-.wcw-card-bottom { grid-row: 3; }
+.wcw-card-bottom { grid-row: 3; align-self: stretch; }
 .wcw-back-fan, .wcw-card-fan { display: flex; justify-content: center; height: 100%; }
 .wcw-back-fan { align-items: end; padding-bottom: 4px; }
 .wcw-back-fan img {
@@ -239,7 +272,6 @@
 @media (prefers-reduced-motion: reduce) {
   .wcw-card-slot .wcw-card-face { transition: none; }
 }
-
 /* Keep the board and hand in view on narrow screens. Use the match tabs for details. */
 @media (max-width: 1000px) {
   .wcw-card-viewport {
@@ -250,7 +282,8 @@
     --card-top: 44px;
     --card-size: 88px;
     --card-peek: 40px;
-    padding: 4px 0;
+    --card-pad-top: 4px;
+    --card-pad-bottom: 4px;
   }
   .wcw-card-table.wcw-table {
     width: min(100%, 600px);
