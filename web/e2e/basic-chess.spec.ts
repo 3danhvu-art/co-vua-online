@@ -89,6 +89,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
         { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' },
         { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
       ] : [];
+      localStorage.setItem('wc:tour:weird-match', '1');
       localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 2, white, black, moves }));
     }, finished);
 

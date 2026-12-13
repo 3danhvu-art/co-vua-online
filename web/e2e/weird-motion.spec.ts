@@ -21,6 +21,7 @@ test('Weird trượt quân đúng một lần cho mỗi nước và không rung 
     };
     localStorage.setItem('wc-settings', JSON.stringify({ motion: 'full', shake: true }));
     localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
     localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 2, white, black, moves: [] }));
   });
   await signInTestProfile(page);
