@@ -6,7 +6,7 @@ import {
   type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
 import { outcomeSfx } from '../audio/chessSfx';
-import { playSfx } from '../audio/soundManager';
+import { playSfx, soundManager } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { Translate } from '../i18n/locale';
@@ -17,6 +17,7 @@ import { describe, pieceName, sideOf } from './events';
 import { abilityEntries } from './LoadoutEditor';
 import { type Shot, shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
+import { turnSounds } from './weirdSfx';
 
 /**
  * Phần bản lưu đủ để dựng lại ván: `moves` là danh sách hành động (nước đi, đánh bài, đổi bài, nước giả);
@@ -184,13 +185,18 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     }
     : null;
 
-  // VFX một lần của nước cuối (WeirdVfx chỉ chạy khi id tăng đúng 1).
-  // Hành động bài vẫn tăng id (không có hiệu ứng) để nước đi sau đó vẫn chạy VFX.
+  useEffect(() => { void soundManager.preloadWeirdSfx(); }, []);
+
+  // Thời tiết công khai ngay cả khi nước đi bị che hoặc do một lá bài làm đổi lượt.
   const vfx: VfxShots | null = useMemo(() => {
     if (!lastPlayed) return null;
-    if (!last) return { id: moves.length, shots: [] };
-    return { id: moves.length, shots: shownShots(before(played.length - 1), lastPlayed.state, last, lastPlayed.events, viewer) };
-  }, [played, last]);
+    const previous = before(played.length - 1);
+    const events = last
+      ? visibleEffectEvents(previous, lastPlayed.state, lastPlayed.events, viewer)
+      : lastPlayed.events.filter((event) => event.type === 'skill');
+    const shots = shotsOf(previous, lastPlayed.state, last ?? { from: '', to: '' }, events);
+    return { id: moves.length, shots, sounds: turnSounds(events, previous.extra !== null) };
+  }, [played, last, viewer]);
 
   const prevLenRef = useRef(moves.length);
   useEffect(() => {
@@ -203,7 +209,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
       return;
     }
     // Đánh bài, đổi bài, nước giả: không phải nước đi nên không kêu tiếng đi quân (chưa có âm thanh riêng cho bài).
-    if (!lastAction || !isMoveAction(lastAction)) return;
+    if (!lastAction || !isMoveAction(lastAction) || lastPlayed?.events.some((e) => e.type === 'pass')) return;
     // Người đang ngồi trước máy lúc này: bên vừa đi (hai người một máy, màn chuyền máy chưa hiện) hoặc bên xem cố định.
     const listener = seenBy === 'turn' ? before(played.length - 1).turn : seenBy;
     if (status.check && !(listener !== null && weirdCheckHidden(state, listener))) {
@@ -246,8 +252,12 @@ export function shownStatus(status: WeirdStatus, state: WeirdState, viewer: Colo
 
 /** Hiệu ứng một lần của nước cuối, bỏ sự kiện về quân / ô viewer không thấy (như nhật ký, eventHidden). */
 export function shownShots(before: WeirdState, after: WeirdState, move: MoveInput, events: readonly WeirdEvent[], viewer: Color | null): Shot[] {
+  return shotsOf(before, after, move, visibleEffectEvents(before, after, events, viewer));
+}
+
+function visibleEffectEvents(before: WeirdState, after: WeirdState, events: readonly WeirdEvent[], viewer: Color | null) {
   const unseen = unseenOf(before, after, viewer);
-  return shotsOf(before, after, move, events.filter((e) => !eventHidden(before, after, e, viewer, unseen)));
+  return events.filter((event) => !eventHidden(before, after, event, viewer, unseen));
 }
 
 /** Nước bỏ lượt: nước thêm của Xe gửi ô Xe; bị thời tiết khống chế gửi ô Vua. */

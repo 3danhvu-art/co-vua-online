@@ -28,6 +28,7 @@ type Props = {
   fx?: MoveFx | null;
   /** VFX một lần của nước cuối (AI 2); null khi đang xem lại nước cũ. */
   vfx?: VfxShots | null;
+  playVfxOnMount?: boolean;
   /** Game result for `resultSide` (default: the side at the bottom of the board). */
   result?: Outcome;
   resultSide?: Color;
@@ -162,7 +163,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
 export default function WeirdBoard({
-  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect, onSquareInspect, onSquarePreview,
+  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, playVfxOnMount, result, resultSide, onMove, onSelect, onSquareInspect, onSquarePreview,
   cardMode = null, onCardPick, onCardCancel, onGhost, reveal = false,
 }: Props) {
   const { t } = useLocale();
@@ -312,7 +313,7 @@ export default function WeirdBoard({
         onMove={(from, to) => attempt(from, to)}
         label={t('weirdChessboard')}
         // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
-        overlay={<WeirdVfx state={shown} shots={vfx} orientation={orientation} pieceSrc={pieceSrc} />}
+        overlay={<WeirdVfx state={shown} shots={vfx} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />}
       />
       <PixelDialog
         open={choice !== null}

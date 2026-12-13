@@ -9,6 +9,15 @@ export const ONLINE_SFX_NAMES = [
   'online-reconnected',
 ] as const;
 
+export const WEIRD_SFX_NAMES = [
+  'weird-shield', 'weird-break', 'weird-jump', 'weird-quick', 'weird-boom', 'weird-confident',
+  'weird-zombie', 'weird-castle', 'weird-struggle', 'weird-fear', 'weird-bash',
+  'weird-wall', 'weird-chill', 'weird-carpet', 'weird-rock', 'weird-quake', 'weird-collapse',
+  'weird-burned', 'weird-fell', 'weird-pass-extra', 'weird-pass-stunned',
+] as const;
+
+export type WeirdSfxName = typeof WEIRD_SFX_NAMES[number];
+
 export type SfxName =
   | 'move'
   | 'capture'
@@ -23,7 +32,8 @@ export type SfxName =
   | 'puzzle-correct'
   | 'clock-low'
   | 'ui-click'
-  | typeof ONLINE_SFX_NAMES[number];
+  | typeof ONLINE_SFX_NAMES[number]
+  | WeirdSfxName;
 
 export const SOUND_PACK_IDS: readonly SoundPackId[] = [
   'chess-default',

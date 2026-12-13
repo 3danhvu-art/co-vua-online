@@ -1,4 +1,4 @@
-import { isSoundPackId, ONLINE_SFX_NAMES, SFX_NAMES, type SfxName, type SoundPackId } from './themes';
+import { isSoundPackId, ONLINE_SFX_NAMES, SFX_NAMES, WEIRD_SFX_NAMES, type SfxName, type SoundPackId, type WeirdSfxName } from './themes';
 
 export const AUDIO_SETTINGS_KEY = 'co-vua:audio-settings';
 const DEDUP_WINDOW_MS = 35;
@@ -42,6 +42,7 @@ export interface AudioBufferLike {
 export interface AudioContextLike {
   readonly state: string;
   readonly destination: unknown;
+  readonly currentTime?: number;
   resume: () => Promise<void>;
   decodeAudioData: (audioData: ArrayBuffer) => Promise<AudioBufferLike>;
   createGain: () => {
@@ -52,6 +53,7 @@ export interface AudioContextLike {
     buffer: AudioBufferLike | null;
     connect: (destination: unknown) => unknown;
     start: (when?: number) => void;
+    stop?: () => void;
     onended: (() => void) | null;
     disconnect?: () => void;
   };
@@ -145,7 +147,7 @@ export function sfxUrl(
   baseUrl = import.meta.env.BASE_URL ?? '/',
 ): string {
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const folder = name.startsWith('online-') ? 'online' : pack;
+  const folder = name.startsWith('weird-') ? 'weird' : name.startsWith('online-') ? 'online' : pack;
   return `${normalizedBase}audio/sfx/${folder}/${name}.wav`;
 }
 
@@ -287,6 +289,14 @@ export function createSoundManager(options: ManagerOptions = {}) {
     await Promise.all(ONLINE_SFX_NAMES.map((name) => loadBuffer(name, settings.soundPack)));
   }
 
+  async function preloadWeirdSfx(): Promise<void> {
+    if (!settings.sfxEnabled || !ensureContext()) return;
+    for (let i = 0; i < WEIRD_SFX_NAMES.length; i += PRELOAD_CONCURRENCY) {
+      const batch = WEIRD_SFX_NAMES.slice(i, i + PRELOAD_CONCURRENCY);
+      await Promise.all(batch.map((name) => loadBuffer(name, settings.soundPack)));
+    }
+  }
+
   function unlock(): void {
     const ctx = ensureContext();
     if (ctx && ctx.state !== 'running') {
@@ -297,7 +307,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
     }
   }
 
-  function playDecodedBuffer(ctx: AudioContextLike, buffer: AudioBufferLike, volume: number): boolean {
+  function playDecodedBuffer(ctx: AudioContextLike, buffer: AudioBufferLike, volume: number, when = 0): (() => void) | null {
     try {
       const source = ctx.createBufferSource();
       const gain = ctx.createGain();
@@ -313,11 +323,31 @@ export function createSoundManager(options: ManagerOptions = {}) {
           // ignore
         }
       };
-      source.start(0);
-      return true;
+      source.start(when);
+      return () => {
+        try {
+          source.stop?.();
+        } catch {
+          // The source already ended.
+        }
+      };
     } catch {
-      return false;
+      return null;
     }
+  }
+
+  /** Queue a decoded Weird cue on the audio clock so canvas work cannot delay its start. */
+  function scheduleWeirdSfx(name: WeirdSfxName, delayMs: number): () => void {
+    if (!settings.sfxEnabled || settings.sfxVolume <= 0) return () => {};
+    const ctx = ensureContext();
+    const key = sfxUrl(name, settings.soundPack, options.baseUrl);
+    const buffer = bufferCache.get(key);
+    if (buffer && ctx?.state === 'running' && ctx.currentTime !== undefined) {
+      const stop = playDecodedBuffer(ctx, buffer, settings.sfxVolume, ctx.currentTime + delayMs / 1000);
+      if (stop) return stop;
+    }
+    const timer = setTimeout(() => playSfx(name), delayMs);
+    return () => clearTimeout(timer);
   }
 
   function playViaFallback(name: SfxName, pack: SoundPackId): boolean {
@@ -429,6 +459,8 @@ export function createSoundManager(options: ManagerOptions = {}) {
     reloadSettings,
     preloadPack,
     preloadOnlineSfx,
+    preloadWeirdSfx,
+    scheduleWeirdSfx,
     unlock,
     playSfx,
     clearCache,

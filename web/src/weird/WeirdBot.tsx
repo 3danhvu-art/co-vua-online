@@ -300,7 +300,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
             {canPass && (
               <div className="wcw-actions">
-                <button className="wc-btn" disabled={thinking} onClick={pass}>
+                <button className="wc-btn" disabled={thinking} data-sfx onClick={pass}>
                   {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
                 </button>
               </div>

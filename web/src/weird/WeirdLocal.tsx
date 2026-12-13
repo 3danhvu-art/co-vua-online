@@ -191,8 +191,12 @@ function Playing({ saved, onChange, onReview, onNew }: {
   // Ván có bài: đổi lượt thì che bàn và bài tới khi người kế bấm sẵn sàng (tay bài, sương, bóng giả, Trợ Quân là bí mật).
   // Tải lại trang hay vừa vào ván thì không che (màn chuẩn bị đã chuyền máy).
   const [readySide, setReadySide] = useState<Color>(state.turn);
+  const [handoffStep, setHandoffStep] = useState<number>();
   if (state.cards && !status.over && state.turn !== readySide) {
-    return <HandOff next={state.turn} onReady={() => setReadySide(state.turn)} />;
+    return <HandOff next={state.turn} onReady={() => {
+      setHandoffStep(vfx?.id);
+      setReadySide(state.turn);
+    }} />;
   }
 
   return (
@@ -217,6 +221,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
                 lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
                 fx={step === null && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !saved.reviewUnlocked ? vfx : null}
+                playVfxOnMount={handoffStep !== undefined && handoffStep === vfx?.id}
                 result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
                 onMove={play}
                 onSelect={setInspect}
@@ -267,7 +272,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
             ) : <div className="wcw-actions">
               {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
               {canPass && (
-                <button className="wc-btn" onClick={pass}>
+                <button className="wc-btn" data-sfx onClick={pass}>
                   {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
                 </button>
               )}
