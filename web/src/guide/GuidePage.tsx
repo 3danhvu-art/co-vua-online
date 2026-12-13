@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Panel } from '../ui/components';
 import GameIcon from '../ui/GameIcon';
@@ -15,6 +16,9 @@ import {
   LOADOUT_RULES,
   MOVE_KIND_GUIDES,
   PIECE_TAG_GUIDES,
+  SIMPLE_CONTROLS,
+  SIMPLE_STEPS,
+  SIMPLE_SYMBOLS,
   TOC_ITEMS,
   UPCOMING_FEATURES,
   WEATHER_CYCLE_RULES,
@@ -25,6 +29,8 @@ import {
 import '../ui/board.css';
 import '../ui/ability-badges.css';
 import './guide.css';
+
+export type GuideMode = 'simple' | 'full';
 
 export function SquareDemo({ kind }: { kind: SquareMarkerGuide['kind'] }) {
   switch (kind) {
@@ -64,33 +70,149 @@ export function SquareDemo({ kind }: { kind: SquareMarkerGuide['kind'] }) {
   }
 }
 
-export default function GuidePage() {
-  const { locale } = useLocale();
+function SimpleGuide({ onOpenFull }: { onOpenFull: () => void }) {
+  const freeCards = CARD_GUIDES.filter((c) => !c.costsMove);
+  const moveCards = CARD_GUIDES.filter((c) => c.costsMove);
 
   return (
-    <article className="wc wcg" aria-labelledby="guide-page-title">
-      <header className="wcg-hero">
-        <div className="wcg-hero-top">
-          <span className="wcg-pill live">Đúng luật đang chạy</span>
-          <span className="wcg-pill live">11 Ability · 12 Thẻ bài · 3 Thời tiết</span>
+    <div className="wcg-simple" role="tabpanel" aria-label="Hướng dẫn đơn giản">
+      {/* 3 bước vào trận */}
+      <Panel className="wcg-section" aria-labelledby="simple-3steps">
+        <div className="wcg-section-head">
+          <h2 id="simple-3steps">Chơi Weird trong 3 bước</h2>
+          <span className="wcg-pill live">Đọc nhanh 30 giây</span>
         </div>
-        <h1 id="guide-page-title" className="wcg-title">Hướng dẫn chơi WeirdChess</h1>
-        <p className="wcg-lead">
-          Tất cả luật chơi đang hoạt động trên web: <strong>11 kỹ năng ẩn (Ability)</strong>, <strong>12 thẻ bài phép &amp; năng lượng</strong>,
-          <strong> 3 kiểu thời tiết động (6 kỹ năng thời tiết)</strong>, cùng bảng giải mã toàn bộ ký hiệu bàn cờ và 10 mức phân loại nước đi.
-        </p>
-        {locale !== 'vi' && (
-          <p className="wcg-lang-note">
-            Trang hướng dẫn hiện ưu tiên bản Tiếng Việt đầy đủ trước; các ngôn ngữ khác sẽ được bổ sung ở bản tiếp theo.
-          </p>
-        )}
-        <div className="wcg-hero-actions">
-          <Link className="wc-btn primary" to="/weird-bot">Đấu Bot Weird ngay</Link>
-          <Link className="wc-btn" to="/weird">Chơi Weird chung máy</Link>
-          <Link className="wc-btn" to="/analysis">Mở bàn phân tích</Link>
+        <div className="wcg-grid-3">
+          {SIMPLE_STEPS.map((st) => (
+            <div key={st.num} className="wcg-step-card">
+              <div className="wcg-step-top">
+                <span className="wcg-step-num">{st.num}</span>
+                <img className="px" src={st.icon} alt="" width={36} height={36} />
+              </div>
+              <h3>{st.title}</h3>
+              <p>{st.line}</p>
+            </div>
+          ))}
         </div>
-      </header>
 
+        <div className="wcg-controls-grid">
+          {SIMPLE_CONTROLS.map((c) => (
+            <div key={c.label} className="wcg-control-row">
+              <strong>{c.label}</strong>
+              <span>{c.text}</span>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      {/* 11 Ability tóm tắt 1 dòng */}
+      <Panel className="wcg-section" aria-labelledby="simple-abilities">
+        <div className="wcg-section-head">
+          <h2 id="simple-abilities">11 Kỹ năng (Ability) — mỗi cái dùng 1 lần</h2>
+          <span className="wcg-tag">Đều ẩn với đối thủ tới khi dùng</span>
+        </div>
+        <div className="wcg-compact-grid">
+          {ABILITY_GUIDES.map((ab) => (
+            <div key={ab.code} className="wcg-compact-item">
+              <img className="px" src={ab.icon} alt="" width={32} height={32} />
+              <div>
+                <strong>{ab.name}</strong>
+                <p>{ab.short}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      {/* 12 Thẻ bài tóm tắt 2 nhóm */}
+      <Panel className="wcg-section" aria-labelledby="simple-cards">
+        <div className="wcg-section-head">
+          <h2 id="simple-cards">12 Thẻ bài phép — ăn quân rút bài (3đ = 1 lá)</h2>
+          <span className="wcg-tag">Tối đa 1 lá/lượt · 10 lá/trận</span>
+        </div>
+        <div className="wcg-grid-2">
+          <div className="wcg-card">
+            <h3 className="wcg-subhead" style={{ marginTop: 0 }}>
+              <span className="wcg-pill free">Không tính nước</span> Đánh xong vẫn đi cờ
+            </h3>
+            <ul className="wcg-simple-list">
+              {freeCards.map((c) => (
+                <li key={c.code}>
+                  <span className="wcg-inline-glyph" aria-hidden="true">{c.glyph}</span>
+                  <b>{c.name}:</b> {c.short}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="wcg-card">
+            <h3 className="wcg-subhead" style={{ marginTop: 0 }}>
+              <span className="wcg-pill cost">Tính nước</span> Đánh thay cho nước đi
+            </h3>
+            <ul className="wcg-simple-list">
+              {moveCards.map((c) => (
+                <li key={c.code}>
+                  <span className="wcg-inline-glyph" aria-hidden="true">{c.glyph}</span>
+                  <b>{c.name}:</b> {c.short}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Panel>
+
+      {/* 3 Thời tiết tóm tắt */}
+      <Panel className="wcg-section" aria-labelledby="simple-weather">
+        <div className="wcg-section-head">
+          <h2 id="simple-weather">3 Thời tiết — báo trước bằng dấu !</h2>
+          <span className="wcg-tag">Vua cháy 5🔥 hoặc rơi hố = thua ngay</span>
+        </div>
+        <div className="wcg-grid-3">
+          {WEATHER_GUIDES.map((w) => (
+            <div key={w.kind} className="wcg-card">
+              <div className="wcg-weather-title">
+                <img className="px" src={w.icon} alt="" />
+                <h3>{w.name}</h3>
+              </div>
+              <ul className="wcg-simple-list">
+                {w.skills.map((sk) => (
+                  <li key={sk.code}>
+                    <img className="px wcg-inline-icon" src={sk.icon} alt="" width={20} height={20} />
+                    <b>{sk.name}:</b> {sk.short}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      {/* 6 Ký hiệu cần nhớ nhất */}
+      <Panel className="wcg-section" aria-labelledby="simple-symbols">
+        <div className="wcg-section-head">
+          <h2 id="simple-symbols">6 Ký hiệu cần nhớ trên bàn cờ</h2>
+        </div>
+        <div className="wcg-grid-3">
+          {SIMPLE_SYMBOLS.map((s) => (
+            <div key={s.symbol} className="wcg-tag-row">
+              <span className="wcg-tag-pill" aria-hidden="true">{s.symbol}</span>
+              <p style={{ margin: 0 }}>{s.meaning}</p>
+            </div>
+          ))}
+        </div>
+        <div className="wcg-switch-banner">
+          <p>Muốn xem luật chi tiết từng ability, bảng năng lượng, 10 mức đánh giá Stockfish và tất cả các chế độ khác trên web?</p>
+          <button type="button" className="wc-btn primary" onClick={onOpenFull}>
+            Chuyển sang bản Đầy đủ
+          </button>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
+  return (
+    <div className="wcg-full" role="tabpanel" aria-label="Hướng dẫn đầy đủ">
       <nav className="wcg-toc" aria-label="Mục lục hướng dẫn">
         <span className="wcg-toc-title">Mục lục:</span>
         {TOC_ITEMS.map((item) => (
@@ -380,7 +502,87 @@ export default function GuidePage() {
             </div>
           ))}
         </div>
+        <div className="wcg-switch-banner">
+          <p>Muốn xem bản tóm tắt gọn nhẹ để nhớ nhanh trước khi vào trận?</p>
+          <button type="button" className="wc-btn" onClick={onOpenSimple}>
+            Quay về bản Đơn giản
+          </button>
+        </div>
       </Panel>
+    </div>
+  );
+}
+
+export default function GuidePage() {
+  const { locale } = useLocale();
+  const [params, setParams] = useSearchParams();
+  const initial: GuideMode = params.get('view') === 'full' ? 'full' : 'simple';
+  const [mode, setMode] = useState<GuideMode>(initial);
+
+  function switchMode(next: GuideMode) {
+    setMode(next);
+    const updated = new URLSearchParams(params);
+    if (next === 'full') updated.set('view', 'full');
+    else updated.delete('view');
+    setParams(updated, { replace: true });
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0 });
+    }
+  }
+
+  return (
+    <article className="wc wcg" aria-labelledby="guide-page-title">
+      <header className="wcg-hero">
+        <div className="wcg-hero-top">
+          <span className="wcg-pill live">11 Ability · 12 Thẻ bài · 3 Thời tiết</span>
+        </div>
+        <h1 id="guide-page-title" className="wcg-title">Hướng dẫn chơi WeirdChess</h1>
+        <p className="wcg-lead">
+          {mode === 'simple'
+            ? 'Bản tóm tắt ngắn gọn để hiểu ngay cách chơi WeirdChess trong 30 giây. Chuyển sang bản Đầy đủ nếu bạn cần tra cứu luật chi tiết.'
+            : 'Tài liệu tra cứu chi tiết toàn bộ luật Weird, 11 Ability, 12 Thẻ bài, 3 Thời tiết, ký hiệu UI, 10 mức đánh giá nước đi và các chế độ web.'}
+        </p>
+        {locale !== 'vi' && (
+          <p className="wcg-lang-note">
+            Trang hướng dẫn hiện ưu tiên bản Tiếng Việt đầy đủ trước; các ngôn ngữ khác sẽ được bổ sung ở bản tiếp theo.
+          </p>
+        )}
+
+        <div className="wcg-mode-switch" role="tablist" aria-label="Chế độ xem hướng dẫn">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'simple'}
+            className="wcg-mode-btn"
+            onClick={() => switchMode('simple')}
+          >
+            <strong>Đơn giản hóa</strong>
+            <span>Đọc nhanh 30 giây · ít chữ, dễ hiểu</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'full'}
+            className="wcg-mode-btn"
+            onClick={() => switchMode('full')}
+          >
+            <strong>Đầy đủ (Chi tiết)</strong>
+            <span>Mọi thông số, ngoại lệ &amp; tính năng web</span>
+          </button>
+        </div>
+
+        <div className="wcg-hero-actions">
+          <Link className="wc-btn primary" to="/weird-bot">Đấu Bot Weird ngay</Link>
+          <Link className="wc-btn" to="/weird">Chơi Weird chung máy</Link>
+          <Link className="wc-btn" to="/analysis">Mở bàn phân tích</Link>
+        </div>
+      </header>
+
+      {mode === 'simple' ? (
+        <SimpleGuide onOpenFull={() => switchMode('full')} />
+      ) : (
+        <FullGuide onOpenSimple={() => switchMode('simple')} />
+      )}
     </article>
   );
 }

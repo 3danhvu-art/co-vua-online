@@ -93,19 +93,16 @@ export function QuickHelpModal({
           {tab === 'ability' && (
             <>
               <p className="wcg-muted">
-                Mỗi ability dùng tối đa <strong>1 lần/trận</strong>. Chuột trái = nước thường; <strong>chuột phải (giữ lâu trên điện thoại)</strong> vào ô đích để đi bằng ability.
+                Mỗi ability dùng <strong>1 lần/trận</strong>. Chuột trái = đi thường · <strong>chuột phải (giữ lâu)</strong> vào ô đích = đi bằng ability.
               </p>
-              <div className="wcg-grid-2">
+              <div className="wcg-compact-grid">
                 {ABILITY_GUIDES.map((ab) => (
-                  <div key={ab.code} className="wcg-card">
-                    <div className="wcg-ability-head">
-                      <img className="px" src={ab.icon} alt="" width={40} height={40} />
-                      <div>
-                        <h3>{ab.name}</h3>
-                        <span className="wcg-tag">{ab.groupLabel} · {ab.mark}</span>
-                      </div>
+                  <div key={ab.code} className="wcg-compact-item">
+                    <img className="px" src={ab.icon} alt="" width={32} height={32} />
+                    <div>
+                      <strong>{ab.name}</strong>
+                      <p>{ab.short}</p>
                     </div>
-                    <p>{ab.summary}</p>
                   </div>
                 ))}
               </div>
@@ -115,7 +112,7 @@ export function QuickHelpModal({
           {tab === 'cards' && (
             <>
               <p className="wcg-muted">
-                Bộ 20 lá · cầm tối đa 5 lá · tối đa 1 lá/lượt &amp; 10 lá/trận. Ăn quân tích năng lượng (<strong>3 điểm = 1 lá</strong>):
+                Bộ 20 lá · tối đa 1 lá/lượt · ăn quân tích điểm (<strong>3đ = 1 lá</strong>):
               </p>
               <div className="wcg-energy-row">
                 {CARD_ENERGY.filter((e) => e.points !== '0').map((e) => (
@@ -138,7 +135,7 @@ export function QuickHelpModal({
                         </span>
                       </div>
                     </div>
-                    <p>{c.text}</p>
+                    <p>{c.short}</p>
                   </div>
                 ))}
               </div>
@@ -148,7 +145,7 @@ export function QuickHelpModal({
           {tab === 'weather' && (
             <>
               <p className="wcg-muted">
-                Báo trước <strong>8–10 nước</strong> bằng dấu <strong>!</strong> trên ô sắp dính. Vua cháy đủ 5 tầng hoặc rơi hố là <strong>thua ngay</strong> (Shield chưa dùng đỡ được 1 lần chết).
+                Báo trước <strong>8–10 nước</strong> bằng dấu <strong>!</strong>. Vua cháy đủ 5 🔥 hoặc rơi hố là <strong>thua ngay</strong> (Shield đỡ được 1 lần).
               </p>
               {WEATHER_GUIDES.map((w) => (
                 <div key={w.kind} className="wcg-weather-block">
@@ -163,7 +160,7 @@ export function QuickHelpModal({
                           <img className="px" src={sk.icon} alt="" />
                           <strong>{sk.name}</strong>
                         </div>
-                        <p className="wcg-muted">{sk.effect}</p>
+                        <p className="wcg-muted">{sk.short}</p>
                       </div>
                     ))}
                   </div>
