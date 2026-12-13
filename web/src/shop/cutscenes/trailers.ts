@@ -14,6 +14,8 @@ function trailerAsset(skinId: string, file: string): string {
   return `${import.meta.env.BASE_URL}art/skins/${skinId}/trailer/${file}`;
 }
 
+export const SAKURA_BLOSSOM = 'sakura-blossom';
+
 /** Danh sách skin đã có video trailer Shop do Role 2 dựng. */
 export const SKIN_TRAILERS: Readonly<Record<string, SkinTrailerDef>> = {
   [HORRORFIC]: {
@@ -22,6 +24,15 @@ export const SKIN_TRAILERS: Readonly<Record<string, SkinTrailerDef>> = {
     mp4: trailerAsset(HORRORFIC, 'trailer.mp4'),
     poster: trailerAsset(HORRORFIC, 'preview.png'),
     durationSec: 31,
+    width: 960,
+    height: 540,
+  },
+  [SAKURA_BLOSSOM]: {
+    skinId: SAKURA_BLOSSOM,
+    webm: trailerAsset(SAKURA_BLOSSOM, 'trailer.webm'),
+    mp4: trailerAsset(SAKURA_BLOSSOM, 'trailer.mp4'),
+    poster: trailerAsset(SAKURA_BLOSSOM, 'preview.png'),
+    durationSec: 29,
     width: 960,
     height: 540,
   },
