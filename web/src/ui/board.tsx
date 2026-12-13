@@ -231,7 +231,7 @@ export default function PixelBoard({
                 </span>
               )}
               {!piece && ghosts[sq] && (
-                <span className="wcb-piece ghost" aria-hidden><img className="px" src={pieceSrc(ghosts[sq]!)} alt="" draggable={false} /></span>
+                <span data-far={ghosts[sq]![0] !== orientation || undefined} className="wcb-piece ghost" aria-hidden><img className="px" src={pieceSrc(ghosts[sq]!)} alt="" draggable={false} /></span>
               )}
               {fog[sq] && <span className={`wcb-fog ${fog[sq]}`} aria-hidden />}
               {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}
