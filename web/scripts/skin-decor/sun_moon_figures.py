@@ -7,7 +7,7 @@ Tượng là thiết kế riêng của WeirdChess, vẽ pixel tay bằng hình h
 """
 import math
 import random
-from scene_px import Layer, hx, mix, bay
+from scene_px import Layer, hx, mix, bay, glow
 
 
 def outline(L, c, keep=None):
@@ -211,142 +211,185 @@ def sun_statue(img, cx, ground, P):
 
 # ------------------------------------------------------------------ tượng Nguyệt thần
 
+def crack(L, x, y, length, ang, c, rnd, branch=True):
+    """Vết nứt gấp khúc."""
+    for _ in range(length):
+        L.put(x, y, c)
+        ang += rnd.uniform(-0.6, 0.6)
+        x += math.cos(ang)
+        y += math.sin(ang)
+        if branch and rnd.random() < 0.08:
+            crack(L, x, y, length // 3, ang + rnd.choice((-1, 1)) * 0.9, c, rnd, False)
+
+
+def chip(L, x0, y0, x1, y1, rnd, n=6):
+    """Sứt mẻ góc và mép một khối đá (xoá vài điểm ảnh)."""
+    for (cx, cy) in ((x0, y0), (x1 - 1, y0), (x0, y1 - 1), (x1 - 1, y1 - 1)):
+        r = rnd.randint(0, 2)
+        for dy in range(r + 1):
+            for dx in range(r + 1 - dy):
+                L.put(cx + (dx if cx == x0 else -dx), cy + (dy if cy == y0 else -dy), (0, 0, 0, 0))
+    for _ in range(n):
+        ex = rnd.randint(x0, x1 - 1)
+        ey = y0 if rnd.random() < 0.5 else y1 - 1
+        L.put(ex, ey, (0, 0, 0, 0))
+        L.put(ex + 1, ey, (0, 0, 0, 0))
+
+
 def moon_statue(img, cx, ground, M):
-    """Tượng Nguyệt thần, cao khoảng 220 điểm ảnh. Trả về tâm vầng trăng để vẽ quầng sáng."""
-    stone = [M['ink'], M['o0'], M['o1'], M['o2']]
-    ice = [hx('#4f86c4'), hx('#8fbbe6'), hx('#c4e2fb'), M['l3']]
-    gold = [hx('#8a5c36'), hx('#cf7920'), M['gold'], hx('#ffda64')]
+    """Tượng Nguyệt thần kiểu di tích: bệ và trụ đá cũ nứt nẻ, rêu bám, chén đá sứt;
+    trên là vầng trăng khuyết dựng đứng, nữ thần ngồi giữa lòng trăng. Trả về tâm trăng và đỉnh chén."""
+    rnd = random.Random(77)
+    st = [hx('#1b2236'), hx('#2f3a52'), hx('#47546e'), hx('#66738c'), hx('#8a96ad')]
+    moss = [hx('#1f4d4a'), hx('#2f6d62'), hx('#4a8f78')]
+    gold_old = hx('#9a7a3e')
     S = Layer(img.width, img.height)
 
-    # ---- chân ba sừng
-    for side in (-1, 1):
-        for t in range(0, 30):
-            u = t / 29
-            x = cx + side * (16 + u * 9 - math.sin(u * 2.4) * 3)
-            y = ground - 6 - u * 30
-            w = 7 * (1 - u) + 1
-            S.disc(x, y, w / 2 + 0.5, stone[2] if side > 0 else stone[1])
-        S.disc(cx + side * 25, ground - 36, 1.5, gold[2])
-    S.rect(cx - 24, ground - 12, cx + 24, ground, stone[1])
-    S.rect(cx - 26, ground - 15, cx + 26, ground - 12, gold[1])
-    S.rect(cx - 26, ground - 15, cx + 26, ground - 14, gold[3])
+    def block(x0, y0, x1, y1, light=0.7):
+        S.rect(x0, y0, x1, y1, st[2])
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                u = (x - x0) / max(1, x1 - x0 - 1)
+                t = u if light > 0.5 else 1 - u
+                v = 0.25 + t * 0.6 + rnd.uniform(-0.12, 0.12)
+                c = st[3] if bay(x, y) < v - 0.35 else st[2] if bay(x, y) < v + 0.2 else st[1]
+                S.put(x, y, c)
+        S.rect(x0, y0, x1, y0 + 1, st[4])
+        S.rect(x0, y1 - 1, x1, y1, st[0])
+        chip(S, x0, y0, x1, y1, rnd)
 
-    # ---- thân trụ dáng bình, khắc chỉ vàng
-    top = ground - 112
-    for y in range(top, ground - 15):
-        u = (y - top) / (ground - 15 - top)
-        half = 9 + 4 * math.sin(u * math.pi) - 2 * u
-        for x in range(int(cx - half), int(cx + half) + 1):
-            S.put(x, y, stone[1])
-    shade_x(S, cx - 14, cx + 15, top, ground - 15, stone[1:], light=0.72)
-    for y in (top + 8, top + 40, ground - 30):
-        S.rect(cx - 13, y, cx + 14, y + 3, gold[1])
-        S.rect(cx - 13, y, cx + 14, y + 1, gold[3])
-    for k in (-6, 0, 6):
-        S.line(cx + k, top + 12, cx + k * 1.3, top + 38, gold[0])
-    # biểu tượng trăng khuyết và ngọc
-    ey = ground - 58
-    S.disc(cx, ey, 7, gold[1])
-    S.disc(cx + 2, ey - 2, 6, stone[1])
-    S.disc(cx - 1, ey + 1, 2.5, M['l2'])
-    S.put(cx - 2, ey, M['l3'])
-
-    # ---- chén loe hai tầng
-    bowl_y = top
-    S.poly([(cx - 9, bowl_y + 2), (cx + 9, bowl_y + 2), (cx + 30, bowl_y - 14), (cx - 30, bowl_y - 14)], stone[1])
-    shade_x(S, cx - 30, cx + 31, bowl_y - 14, bowl_y + 3, stone[1:], light=0.7)
-    ellipse(S, cx, bowl_y - 15, 36, 5, gold[1])
-    ellipse(S, cx, bowl_y - 16, 35, 4, stone[2])
-    ellipse(S, cx, bowl_y - 17, 30, 3, stone[0])
-    for x in range(cx - 36, cx + 37):
-        S.put(x, bowl_y - 13 + (abs(x - cx) > 30), gold[2] if x < cx + 10 else gold[1])
-    # móc trang trí dưới chén
-    for side in (-1, 1):
-        S.line(cx + side * 22, bowl_y - 10, cx + side * 30, bowl_y + 2, stone[2], 2)
-        S.put(cx + side * 30, bowl_y + 3, gold[2])
+    # ---- bệ hai tầng ghép từ khối đá lớn
+    for i, (x0, x1) in enumerate(((cx - 34, cx - 12), (cx - 12, cx + 12), (cx + 12, cx + 34))):
+        block(x0, ground - 12, x1, ground)
+    for x0, x1 in ((cx - 25, cx - 2), (cx - 2, cx + 25)):
+        block(x0, ground - 22, x1, ground - 12)
+    # ---- trụ: các trống đá chồng lệch nhau
+    top = ground - 110
+    y = ground - 22
+    k = 0
+    while y > top:
+        h = 13 if k % 2 == 0 else 11
+        half = 12 - k * 0.35
+        off = rnd.choice((-1, 0, 1))
+        block(int(cx - half + off), y - h, int(cx + half + off), y)
+        y -= h
+        k += 1
+    # khắc trăng khuyết đã mờ trên trống giữa
+    ey = ground - 62
+    for yy in range(ey - 6, ey + 7):
+        for xx in range(cx - 6, cx + 7):
+            if (xx - cx) ** 2 + (yy - ey) ** 2 <= 30 and (xx - cx - 2) ** 2 + (yy - ey + 1) ** 2 > 18:
+                S.put(xx, yy, gold_old if bay(xx, yy) < 0.55 else st[1])
+    # ---- chén đá loe, mép sứt một miếng
+    by = top
+    S.poly([(cx - 10, by + 1), (cx + 10, by + 1), (cx + 30, by - 13), (cx - 30, by - 13)], st[2])
+    for yy in range(by - 13, by + 2):
+        for xx in range(cx - 30, cx + 31):
+            if S.a(xx, yy):
+                u = (xx - cx + 30) / 60
+                S.put(xx, yy, st[3] if bay(xx, yy) < u - 0.2 else st[2] if bay(xx, yy) < u + 0.3 else st[1])
+    ellipse(S, cx, by - 14, 33, 4, st[3])
+    ellipse(S, cx, by - 15, 30, 3, st[0])
+    for xx in range(cx - 33, cx + 34):
+        S.put(xx, by - 11, gold_old if (xx // 3) % 3 == 0 else st[4])
+    for yy in range(by - 19, by - 9):  # miếng sứt bên phải mép chén
+        for xx in range(cx + 20, cx + 34):
+            if (xx - (cx + 30)) ** 2 + (yy - (by - 17)) ** 2 < 26:
+                S.put(xx, yy, (0, 0, 0, 0))
+    # ---- vết nứt và rêu
+    Cr = Layer(img.width, img.height)
+    for (x, y, ln, ang) in ((cx - 4, ground - 104, 40, 1.4), (cx + 6, ground - 70, 26, 1.9), (cx - 20, ground - 20, 14, 0.4),
+                            (cx + 18, ground - 10, 10, 2.5), (cx - 18, by - 10, 14, 0.6), (cx + 2, ground - 40, 18, 1.2)):
+        crack(Cr, x, y, ln, ang, st[0], rnd)
+    for y in range(Cr.h):
+        for x in range(Cr.w):
+            if Cr.a(x, y) and S.a(x, y):
+                S.put(x, y, st[0])
+                if S.a(x + 1, y) and not Cr.a(x + 1, y):
+                    S.put(x + 1, y, st[3])
+    for (mx0, my0, r) in ((cx - 12, ground - 30, 7), (cx - 10, ground - 84, 5), (cx - 26, ground - 6, 6), (cx + 26, ground - 4, 4), (cx - 22, by - 8, 4)):
+        for yy in range(my0 - r, my0 + r):
+            for xx in range(mx0 - r, mx0 + r):
+                if S.a(xx, yy) and (xx - mx0) ** 2 + ((yy - my0) * 1.4) ** 2 < r * r and bay(xx, yy) < 0.75:
+                    S.put(xx, yy, moss[1] if bay(xx + 1, yy) < 0.5 else moss[0] if yy > my0 else moss[2])
     img.alpha_composite(outline(S, M['ink']).img)
     img.alpha_composite(S.img)
+    # mảnh đá rơi dưới chân
+    R = Layer(img.width, img.height)
+    for (x, y, w, h) in ((cx - 44, ground - 4, 7, 4), (cx + 38, ground - 3, 5, 3), (cx + 46, ground - 5, 8, 5), (cx - 52, ground - 2, 4, 2)):
+        R.rect(x, y, x + w, y + h, st[2])
+        R.rect(x, y, x + w, y + 1, st[3])
+    img.alpha_composite(outline(R, M['ink']).img)
+    img.alpha_composite(R.img)
 
     # ---- ngọn lửa trăng trong chén
     F = Layer(img.width, img.height)
-    rnd = random.Random(5)
-    for _ in range(90):
+    for _ in range(80):
         fx = cx + rnd.gauss(0, 5)
-        fy = bowl_y - 18 - abs(rnd.gauss(0, 6)) - (6 - min(6, abs(fx - cx)))
+        fy = by - 16 - abs(rnd.gauss(0, 6)) - (6 - min(6, abs(fx - cx)))
         F.put(fx, fy, M['l3'] if abs(fx - cx) < 3 else M['l2'])
     img.alpha_composite(F.img)
 
-    # ---- vầng trăng hình nôi
+    # ---- vầng trăng khuyết dựng đứng, lưng bên trái, hai mũi chỉ sang phải
+    ice = [hx('#4f86c4'), hx('#8fbbe6'), hx('#c4e2fb'), M['l3']]
     C = Layer(img.width, img.height)
-    mcx, mcy, R = cx, bowl_y - 62, 44
-    for y in range(mcy - R, mcy + R + 1):
-        for x in range(cx - R, cx + R + 1):
-            d_out = (x - mcx) ** 2 + (y - mcy) ** 2
-            d_in = (x - mcx) ** 2 + (y - (mcy - 15)) ** 2
-            if d_out <= R * R and d_in > (R - 3) ** 2:
-                C.put(x, y, ice[1])
-    # chuyển sắc theo độ dày: mép ngoài tối, giữa sáng
-    for y in range(mcy - R, mcy + R + 1):
-        for x in range(cx - R, cx + R + 1):
-            if not C.a(x, y):
-                continue
-            r_out = math.sqrt((x - mcx) ** 2 + (y - mcy) ** 2)
-            r_in = math.sqrt((x - mcx) ** 2 + (y - (mcy - 15)) ** 2)
-            edge_out = R - r_out
-            edge_in = r_in - (R - 3)
-            c = ice[1]
-            if edge_in < 2:
-                c = ice[3]
-            elif edge_out < 2:
-                c = ice[0]
-            elif bay(x, y) < 0.5 + 0.4 * (x - mcx) / R * -1:
-                c = ice[2]
-            C.put(x, y, c)
-    # vết nứt pha lê
-    for (a0, a1) in ((200, 215), (300, 318), (250, 262)):
+    R0 = 48
+    mcx, mcy = cx - 4, by - 16 - R0 + 6
+    icx, icy, ir = mcx + 22, mcy - 4, 41
+    for y in range(mcy - R0, mcy + R0 + 1):
+        for x in range(mcx - R0, mcx + R0 + 1):
+            d_out = math.hypot(x - mcx, y - mcy)
+            d_in = math.hypot(x - icx, y - icy)
+            if d_out <= R0 and d_in > ir:
+                e_out = R0 - d_out
+                e_in = d_in - ir
+                c = ice[1]
+                if e_in < 2:
+                    c = ice[3]
+                elif e_out < 2:
+                    c = ice[0]
+                elif bay(x, y) < 0.35 + 0.45 * (1 - (x - (mcx - R0)) / (2 * R0)) * (1 - (y - (mcy - R0)) / (2 * R0) * 0.6):
+                    c = ice[2]
+                C.put(x, y, c)
+    for (a0, a1, dr) in ((140, 160, 8), (190, 214, 12), (230, 246, 6)):  # vân pha lê
         for t in range(a0, a1):
             a = math.radians(t)
-            rr = R - 4 - (t - a0) * 0.35
-            C.put(mcx + math.cos(a) * rr, mcy + math.sin(a) * rr * -1 + 0, ice[0])
+            rr = R0 - dr - (t - a0) * 0.2
+            C.put(mcx + math.cos(a) * rr, mcy - math.sin(a) * rr, ice[0])
+    glow(img, mcx + 6, mcy, 66, M['l2'], 0.45)
+    glow(img, cx, by - 20, 24, M['l3'], 0.55)
     img.alpha_composite(outline(C, M['l0']).img)
     img.alpha_composite(C.img)
 
-    # ---- nữ thần quỳ trong lòng trăng, nhìn chính diện, chắp tay, đầu hơi cúi
+    # ---- nữ thần ngồi giữa lòng trăng, tay chắp, tóc buông theo lưng trăng
     G = Layer(img.width, img.height)
-    seat = mcy + R - 18  # mép trong đáy lòng trăng
-    fx = cx
     gs = [hx('#4f7fbd'), hx('#8db8e3'), hx('#cde6fb'), hx('#f4fbff')]
-    # tóc dài sau lưng, một lọn buông qua mép trăng bên trái (vẽ trước thân)
-    G.poly([(fx - 6, seat - 34), (fx + 6, seat - 34), (fx + 8, seat - 12), (fx - 8, seat - 12)], gs[0])
-    for t in range(34):
-        u = t / 33
-        x = fx - 7 - u * 22 - math.sin(u * 3.2) * 3
-        y = seat - 18 + u * 30
-        G.disc(x, y, 2.4 - u * 1.4, gs[1])
-        if t % 3 == 0:
-            G.put(x + 1, y - 1, gs[2])
-    # váy quỳ xoè
-    G.poly([(fx - 6, seat - 16), (fx + 6, seat - 16), (fx + 13, seat - 2), (fx - 13, seat - 2)], gs[1])
-    ellipse(G, fx, seat - 2, 14, 3, gs[1])
-    # thân và vai
+    gold = [hx('#8a5c36'), hx('#cf7920'), M['gold'], hx('#ffda64')]
+    fx = icx - 14
+    seat = icy + int(math.sqrt(ir * ir - (fx - icx) ** 2)) - 1  # mép trong đáy lòng trăng
+    # tóc dài buông sau lưng
+    G.poly([(fx - 6, seat - 34), (fx + 5, seat - 34), (fx + 3, seat - 12), (fx - 10, seat - 6), (fx - 9, seat - 18)], gs[0])
+    # váy quỳ xoè trên lòng trăng
+    G.poly([(fx - 6, seat - 16), (fx + 6, seat - 16), (fx + 12, seat - 1), (fx - 12, seat - 1)], gs[1])
+    ellipse(G, fx, seat - 1, 13, 3, gs[1])
+    # thân
     G.poly([(fx - 6, seat - 28), (fx + 6, seat - 28), (fx + 5, seat - 15), (fx - 5, seat - 15)], gs[2])
     G.rect(fx - 7, seat - 28, fx + 7, seat - 25, gs[2])
-    shade_x(G, fx - 17, fx + 18, seat - 29, seat + 3, gs, light=0.35)
-    for k in (-10, -5, 0, 5, 10):  # nếp váy
-        G.line(fx + k * 0.4, seat - 14, fx + k * 1.4, seat - 1, gs[0])
-    G.rect(fx - 5, seat - 17, fx + 6, seat - 15, M['l2'])  # đai bạc lam
-    # tay chắp trước ngực
+    shade_x(G, fx - 13, fx + 14, seat - 29, seat + 3, gs, light=0.35)
+    for k in (-8, -4, 0, 4, 8):
+        G.line(fx + k * 0.4, seat - 14, fx + k * 1.3, seat - 1, gs[0])
+    G.rect(fx - 5, seat - 17, fx + 6, seat - 15, M['l2'])
+    # tay chắp
     G.line(fx - 6, seat - 26, fx - 1, seat - 20, gs[1], 2)
     G.line(fx + 6, seat - 26, fx + 1, seat - 20, gs[1], 2)
     G.poly([(fx - 1, seat - 25), (fx + 1, seat - 25), (fx + 2, seat - 19), (fx - 2, seat - 19)], gs[3])
-    # đầu cúi: tóc mái che nửa trên, mặt nửa dưới
+    # đầu
     hy = seat - 33
     G.disc(fx, hy, 5, gs[3])
     G.disc(fx, hy - 2, 5, gs[1])
     G.rect(fx - 5, hy - 2, fx + 6, hy, gs[1])
     G.put(fx - 2, hy + 2, gs[0])
     G.put(fx + 2, hy + 2, gs[0])
-    # vương miện trăng khuyết nhỏ trên đầu
     for y in range(hy - 13, hy - 4):
         for x in range(fx - 5, fx + 6):
             if (x - fx) ** 2 + (y - (hy - 8)) ** 2 <= 16 and (x - fx) ** 2 + (y - (hy - 10)) ** 2 > 9:
@@ -354,108 +397,122 @@ def moon_statue(img, cx, ground, M):
     G.put(fx, hy - 6, M['l3'])
     img.alpha_composite(outline(G, hx('#203f70')).img)
     img.alpha_composite(G.img)
-    return mcx, mcy, bowl_y
+    return mcx, mcy, by
 
 
 # ------------------------------------------------------------------ ngôi nhà của Nguyệt thần
 
-def moon_house(img, x0, ground, M):
-    """Ngôi nhà đá nhỏ mái ngói lam, cửa vòm ấm sáng. Trả về toạ độ bậc cửa (để nhân vật bước ra sau này)."""
+def moon_house(img, ground, M):
+    """Ngôi nhà đá lớn hình trăng khuyết dựng đứng (lưng bên trái, lòng trăng mở sang phải),
+    viền ngói lam theo lưng trăng, chỉ vàng theo lòng trăng, cửa vòm ấm sáng ở chân.
+    Trả về (cửa x, cửa y, đèn, [các cửa sổ])."""
     warm = [hx('#8a5c36'), hx('#cf7920'), M['gold'], hx('#ffda64'), hx('#fff9cc')]
-    H = Layer(img.width, img.height)
-    wx0, wx1 = x0 + 10, x0 + 104
-    wy0 = ground - 78
-    # tường đá
-    for y in range(wy0, ground):
-        for x in range(wx0, wx1):
-            row = (y - wy0) // 7
-            off = 0 if row % 2 else 6
-            mortar = (y - wy0) % 7 == 6 or (x - wx0 + off) % 12 == 11
-            u = (x - wx0) / (wx1 - wx0)
-            base = M['o1'] if bay(x, y) < u * 0.8 else M['o0']
-            H.put(x, y, M['sh1'] if mortar else base)
-    # mái dốc
-    peak = (x0 + 57, ground - 150)
-    H.poly([(x0 - 2, wy0 + 4), (x0 + 116, wy0 + 4), peak], hx('#22406e'))
-    for y in range(peak[1], wy0 + 5):
-        t = (y - peak[1]) / (wy0 + 4 - peak[1])
-        xl = peak[0] - (peak[0] - (x0 - 2)) * t
-        xr = peak[0] + (x0 + 116 - peak[0]) * t
-        for x in range(int(xl), int(xr) + 1):
-            k = (y - peak[1]) % 6
-            scale = ((x + (3 if ((y - peak[1]) // 6) % 2 else 0)) % 6)
-            c = hx('#2c5490')
-            if k == 5:
-                c = hx('#132a4c')
-            elif scale == 0:
-                c = hx('#1a3560')
-            elif k < 2 and x > peak[0] - 10:
-                c = hx('#3f6eae')
-            H.put(x, y, c)
-    for x in range(x0 - 4, x0 + 119):  # mái hiên
-        H.put(x, wy0 + 5, M['ink'])
-        H.put(x, wy0 + 4, hx('#3f6eae'))
-    # ống khói
-    H.rect(x0 + 84, peak[1] + 26, x0 + 96, peak[1] + 62, M['o0'])
-    H.rect(x0 + 82, peak[1] + 22, x0 + 98, peak[1] + 27, M['o1'])
-    # cửa sổ hồi tròn
-    gx, gy = peak[0], peak[1] + 44
-    H.disc(gx, gy, 9, M['ink'])
-    H.disc(gx, gy, 7, warm[2])
-    H.disc(gx - 1, gy - 1, 4, warm[3])
-    H.line(gx - 7, gy, gx + 7, gy, warm[0])
-    H.line(gx, gy - 7, gx, gy + 7, warm[0])
-    # đỉnh mái: trăng khuyết vàng
-    H.line(peak[0], peak[1], peak[0], peak[1] - 8, warm[1])
-    for y in range(peak[1] - 16, peak[1] - 7):
-        for x in range(peak[0] - 5, peak[0] + 6):
-            if (x - peak[0]) ** 2 + (y - (peak[1] - 11)) ** 2 <= 20 and (x - peak[0] - 2) ** 2 + (y - (peak[1] - 13)) ** 2 > 12:
-                H.put(x, y, warm[2])
-    # cửa vòm, hé mở
-    dx0, dx1 = x0 + 36, x0 + 60
-    dtop = ground - 46
-    H.rect(dx0 - 2, dtop, dx1 + 2, ground, M['ink'])
-    H.disc((dx0 + dx1) / 2, dtop, 14, M['ink'])
-    H.rect(dx0, dtop, dx1, ground, warm[3])
-    H.disc((dx0 + dx1) / 2, dtop, 12, warm[3])
-    H.rect(dx0 + 4, dtop - 4, dx1 - 2, ground, warm[4])
-    H.poly([(dx0, dtop - 6), (dx0 + 9, dtop - 2), (dx0 + 9, ground), (dx0, ground)], hx('#6b4a2e'))  # cánh cửa hé
-    H.line(dx0 + 3, dtop, dx0 + 3, ground - 2, hx('#3b2a1c'))
-    H.put(dx0 + 7, ground - 22, warm[2])
+    rnd = random.Random(4)
+    Hs = Layer(img.width, img.height)
+    ocx, ocy, R = 70, ground - 106, 112
+    icx, icy, ir = ocx + 50, ocy - 8, 82
+    tile = 8
+    for y in range(ocy - R, ground):
+        for x in range(-4, ocx + R + 1):
+            d_out = math.hypot(x - ocx, y - ocy)
+            d_in = math.hypot(x - icx, y - icy)
+            if d_out > R or d_in <= ir:
+                continue
+            if R - d_out < tile:  # dải ngói theo lưng trăng
+                ring = int(R - d_out)
+                ang = math.atan2(y - ocy, x - ocx)
+                seg = int((ang + math.pi) * R / 6)
+                c = hx('#2c5490')
+                if ring == 0:
+                    c = hx('#3f6eae')
+                elif ring == tile - 1 or (seg % 2 == 0 and ring < 3):
+                    c = hx('#132a4c')
+                elif (seg + ring // 3) % 2:
+                    c = hx('#22406e')
+                Hs.put(x, y, c)
+            elif d_in - ir < 3:  # chỉ vàng theo lòng trăng
+                Hs.put(x, y, warm[2] if d_in - ir < 1.5 else warm[1])
+            else:  # tường đá xếp
+                row = (y - (ocy - R)) // 7
+                off = 0 if row % 2 else 6
+                mortar = (y - (ocy - R)) % 7 == 6 or (x + off) % 12 == 11
+                u = (x - (ocx - R)) / (2 * R)
+                base = M['o1'] if bay(x, y) < u * 1.1 - 0.1 else M['o0']
+                Hs.put(x, y, M['sh1'] if mortar else base)
+    # chân móng
+    Hs.rect(-4, ground - 6, 160, ground, M['o0'])
+    Hs.rect(-4, ground - 6, 160, ground - 5, M['o2'])
+    # cửa vòm lớn ở chân, quay sang phải
+    dx0, dx1 = 74, 102
+    dtop = ground - 50
+    Hs.rect(dx0 - 3, dtop, dx1 + 3, ground - 4, M['ink'])
+    Hs.disc((dx0 + dx1) / 2, dtop, 17, M['ink'])
+    Hs.rect(dx0, dtop, dx1, ground - 4, warm[3])
+    Hs.disc((dx0 + dx1) / 2, dtop, 14, warm[3])
+    Hs.rect(dx0 + 6, dtop - 6, dx1 - 2, ground - 4, warm[4])
+    Hs.poly([(dx0, dtop - 8), (dx0 + 10, dtop - 3), (dx0 + 10, ground - 4), (dx0, ground - 4)], hx('#6b4a2e'))
+    Hs.line(dx0 + 3, dtop - 2, dx0 + 3, ground - 6, hx('#3b2a1c'))
+    Hs.put(dx0 + 8, ground - 26, warm[2])
+    for k in range(6):  # vòm đá viền cửa
+        a = math.pi + k / 5 * math.pi
+        Hs.disc((dx0 + dx1) / 2 + math.cos(a) * 17, dtop + math.sin(a) * 17, 2, M['o2'])
+    door = ((dx0 + dx1) // 2, ground)
     # bậc cửa
-    H.rect(dx0 - 6, ground - 3, dx1 + 6, ground + 2, M['o1'])
-    H.rect(dx0 - 6, ground - 3, dx1 + 6, ground - 2, M['o2'])
-    # cửa sổ tròn bên phải
-    wcx, wcy = x0 + 82, ground - 44
-    H.disc(wcx, wcy, 10, M['ink'])
-    H.disc(wcx, wcy, 8, warm[2])
-    H.disc(wcx - 2, wcy - 2, 4, warm[3])
-    H.line(wcx - 8, wcy, wcx + 8, wcy, warm[0])
-    H.line(wcx, wcy - 8, wcx, wcy + 8, warm[0])
-    # hộp hoa dưới cửa sổ
-    H.rect(wcx - 11, wcy + 10, wcx + 12, wcy + 14, hx('#6b4a2e'))
-    rnd = random.Random(3)
-    for k in range(12):
-        H.put(wcx - 10 + k * 2, wcy + 9 - rnd.randint(0, 2), hx('#9b8cf0') if k % 3 else M['l2'])
-        H.put(wcx - 10 + k * 2, wcy + 9, hx('#1f5a4a'))
-    # đèn lồng treo cạnh cửa
-    lx, ly = x0 + 24, ground - 52
-    H.line(lx, ly - 8, lx + 6, ly - 8, M['ink'])
-    H.line(lx, ly - 8, lx, ly - 4, M['ink'])
-    H.rect(lx - 3, ly - 4, lx + 4, ly + 5, M['ink'])
-    H.rect(lx - 2, ly - 3, lx + 3, ly + 4, warm[3])
-    img.alpha_composite(outline(H, M['ink']).img)
-    img.alpha_composite(H.img)
-    # khói ống khói
-    S = Layer(img.width, img.height)
-    for k in range(26):
-        u = k / 25
-        sx = x0 + 90 + math.sin(u * 5) * 5 + u * 14
-        sy = peak[1] + 20 - u * 54
-        S.disc(sx, sy, 2 + u * 3, M['o1'])
-    for y in range(S.h):
-        for x in range(S.w):
-            if S.a(x, y) and bay(x, y) > 0.45:
-                S.put(x, y, (0, 0, 0, 0))
-    img.alpha_composite(S.img)
-    return (dx0 + dx1) // 2, ground, (lx, ly), (wcx, wcy), (gx, gy)
+    Hs.rect(dx0 - 8, ground - 4, dx1 + 10, ground + 1, M['o1'])
+    Hs.rect(dx0 - 8, ground - 4, dx1 + 10, ground - 3, M['o2'])
+    # cửa sổ tròn và vòm dọc theo lưng trăng
+    wins = []
+    for (wx, wy, r) in ((22, ground - 150, 9), (6, ground - 96, 10), (40, ground - 60, 8), (66, ground - 196, 7)):
+        Hs.disc(wx, wy, r + 2, M['ink'])
+        Hs.disc(wx, wy, r, warm[2])
+        Hs.disc(wx - 2, wy - 2, r * 0.5, warm[3])
+        Hs.line(wx - r, wy, wx + r, wy, warm[0])
+        Hs.line(wx, wy - r, wx, wy + r, warm[0])
+        Hs.rect(wx - r - 2, wy + r + 1, wx + r + 3, wy + r + 3, M['o2'])
+        wins.append((wx, wy))
+    # ban công nhỏ ở lòng trăng, lan can sắt
+    bx0, bx1, byy = 34, 64, ground - 112
+    Hs.rect(bx0, byy, bx1 + 6, byy + 3, M['o1'])
+    Hs.rect(bx0, byy, bx1 + 6, byy + 1, M['o2'])
+    for x in range(bx0 + 2, bx1 + 6, 4):
+        Hs.line(x, byy - 7, x, byy, M['ink'])
+    Hs.line(bx0, byy - 7, bx1 + 6, byy - 7, M['ink'])
+    img.alpha_composite(outline(Hs, M['ink']).img)
+    img.alpha_composite(Hs.img)
+
+    # đèn lồng treo ở mũi trăng trên, đèn cạnh cửa
+    L = Layer(img.width, img.height)
+    tip = None
+    for y in range(ocy - R, ground):
+        for x in range(ocx + R, -4, -1):
+            if Hs.a(x, y):
+                if tip is None or x > tip[0] + 0:
+                    if y < ocy:
+                        tip = (x, y) if tip is None or x > tip[0] else tip
+                break
+    lamps = []
+    if tip:
+        tx, ty = tip
+        L.line(tx - 2, ty + 2, tx - 2, ty + 16, M['ink'])
+        L.rect(tx - 6, ty + 16, tx + 3, ty + 27, M['ink'])
+        L.rect(tx - 5, ty + 17, tx + 2, ty + 26, warm[3])
+        L.rect(tx - 4, ty + 19, tx + 1, ty + 24, warm[4])
+        lamps.append((tx - 2, ty + 21))
+    lx, ly = dx1 + 14, ground - 34
+    L.rect(lx - 1, ly, lx + 1, ground - 4, M['ink'])
+    L.rect(lx - 4, ly - 9, lx + 5, ly, M['ink'])
+    L.rect(lx - 3, ly - 8, lx + 4, ly - 1, warm[3])
+    lamps.append((lx, ly - 5))
+    img.alpha_composite(L.img)
+    # dây leo hoa phát sáng trên tường
+    V = Layer(img.width, img.height)
+    for (vx, vy, ln) in ((-2, ground - 40, 50), (52, ground - 8, 40), (120, ground - 6, 30)):
+        x, y = vx, vy
+        for t in range(ln):
+            V.put(x, y, hx('#1f5a4a'))
+            if t % 5 == 0:
+                V.put(x + 1, y, hx('#9b8cf0') if t % 10 else M['l2'])
+            x += rnd.choice((0, 1, 1)) * (1 if vx < 60 else 0)
+            y -= 1
+    img.alpha_composite(V.img)
+    return door, lamps, wins

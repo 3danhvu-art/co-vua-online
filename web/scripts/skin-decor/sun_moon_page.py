@@ -274,10 +274,9 @@ def day():
     # dây cờ đuôi nheo hai góc trên
     Bt = Layer(W, H)
     flags = [RED, P['g2'], P['m2'], P['g1']]
-    bunting(Bt, -2, 26, 214, 40, 22, flags, P['sh0'])
-    bunting(Bt, 426, 40, 642, 24, 22, flags, P['sh0'])
-    bunting(Bt, -2, 110, 104, 92, 6, flags, P['sh0'])
-    paste(img, Bt)
+    # hai dây liền, buộc từ đỉnh trán tường điện thờ sang đỉnh tháp tiêm bia, võng xuống dưới mặt trời
+    bunting(Bt, 50, 55, 620, 62, 62, flags, P['sh0'])
+    bunting(Bt, 104, 87, 614, 120, 46, flags, P['sh0'])
 
     # đàn chim câu bay ngang trời
     Bd = Layer(W, H)
@@ -339,9 +338,11 @@ def day():
         Ob.rect(ox - 1, 146 + k * 18, ox + 1, 151 + k * 18, P['g0'])
     img.alpha_composite(outline(Ob, P['ink']).img)
     paste(img, Ob)
-    Bn2 = Layer(W, H)
-    bunting(Bn2, ox - 8, 76, 520, 150, 18, flags, P['sh0'])
-    paste(img, Bn2)
+    paste(img, Bt)  # dây cờ vẽ sau điện thờ và tháp để nút buộc nằm trên hai đầu
+    Kn = Layer(W, H)
+    for (kx, ky) in ((50, 55), (104, 87), (620, 62), (614, 120)):
+        Kn.disc(kx, ky, 1.5, P['g0'])
+    paste(img, Kn)
 
     Ar = Layer(W, H)
     ax, ay, R = 545, 208, 34
@@ -608,10 +609,11 @@ def night():
         Rim.put(pcx + math.cos(a) * (prx + 1), pcy + math.sin(a) * (pry + 1), P['o1'] if math.sin(a) > 0 else P['o2'])
     paste(img, Rim)
 
-    # ---- ngôi nhà nhỏ của Nguyệt thần
-    door_x, door_y, lamp, win, gwin = moon_house(img, 6, FLOOR + 4, P)
-    for (gx, gy, r) in ((door_x, door_y - 22, 34), (lamp[0], lamp[1], 18), (win[0], win[1], 22), (gwin[0], gwin[1], 18)):
-        glow(img, gx, gy, r, hx('#ffda64'), 0.55)
+    # ---- ngôi nhà hình trăng khuyết của Nguyệt thần
+    (door_x, door_y), lamps, wins = moon_house(img, FLOOR + 4, P)
+    glow(img, door_x, door_y - 24, 40, hx('#ffda64'), 0.55)
+    for (gx, gy) in lamps + wins:
+        glow(img, gx, gy, 18, hx('#ffda64'), 0.5)
     # vệt sáng ấm từ cửa đổ ra đất
     px = img.load()
     for y in range(door_y + 2, door_y + 24):
@@ -646,8 +648,6 @@ def night():
 
     # ---- tượng Nguyệt thần
     mcx, mcy, bowl_y = moon_statue(img, scx, FLOOR + 8, P)
-    glow(img, mcx, mcy, 70, P['l2'], 0.45)
-    glow(img, mcx, bowl_y - 20, 26, P['l3'], 0.6)
 
     # đèn đá ven đường, ngọn lửa lam
     Lp = Layer(W, H)
