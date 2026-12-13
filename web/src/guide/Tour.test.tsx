@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import AccountOnboarding from './AccountOnboarding';
+import { computeCardPosition } from './SpotlightTour';
 import WeirdTour from './WeirdTour';
 import { accountTourKey, hasSeenTour, resetAccountTour, resetWeirdTours } from './tourState';
 
@@ -104,5 +105,42 @@ describe('AccountOnboarding (giới thiệu tính năng cho tài khoản mới)'
     expect(screen.queryByRole('dialog')).toBeNull();
     act(() => resetAccountTour('user-b'));
     expect(screen.getByText('Xin chào Lan!')).toBeTruthy();
+  });
+});
+
+describe('computeCardPosition (giữ thẻ luôn nằm gọn trong viewport)', () => {
+  it('đặt thẻ sang bên trái khi khung spotlight cao sát đáy bên phải (như cột Kỹ năng Weird)', () => {
+    const pos = computeCardPosition(
+      { top: 130, left: 960, width: 240, height: 520 },
+      { width: 420, height: 330 },
+      { width: 1366, height: 768 },
+    );
+    expect(pos.left + 420).toBeLessThanOrEqual(960);
+    expect(pos.top).toBeGreaterThanOrEqual(16);
+    expect(pos.top + 330).toBeLessThanOrEqual(768 - 16);
+  });
+
+  it('đặt thẻ sang bên phải khi khung spotlight cao ở cột trái và không bao giờ tràn màn hình', () => {
+    const pos = computeCardPosition(
+      { top: 120, left: 80, width: 250, height: 560 },
+      { width: 420, height: 340 },
+      { width: 1366, height: 768 },
+    );
+    expect(pos.left).toBeGreaterThanOrEqual(80 + 250);
+    expect(pos.left + 420).toBeLessThanOrEqual(1366 - 16);
+    expect(pos.top).toBeGreaterThanOrEqual(16);
+    expect(pos.top + 340).toBeLessThanOrEqual(768 - 16);
+  });
+
+  it('luôn giữ thẻ nằm gọn trong viewport ngay cả với màn hình nhỏ', () => {
+    const pos = computeCardPosition(
+      { top: 40, left: 40, width: 700, height: 520 },
+      { width: 420, height: 320 },
+      { width: 800, height: 600 },
+    );
+    expect(pos.top).toBeGreaterThanOrEqual(16);
+    expect(pos.left).toBeGreaterThanOrEqual(16);
+    expect(pos.top + 320).toBeLessThanOrEqual(600 - 16);
+    expect(pos.left + 420).toBeLessThanOrEqual(800 - 16);
   });
 });
