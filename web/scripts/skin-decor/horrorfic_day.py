@@ -6,6 +6,7 @@ import random
 from PIL import Image
 from scene_px import Layer, gradient, fog, glow, hx, mix, bay
 import horrorfic_nave as B
+import horrorfic_bones as bones
 from horrorfic_nave import P, W, H, VX, VY, F, COLS, FAR, XC, XW, CEIL
 
 PAL = dict(B.PAL['day'])
@@ -340,6 +341,9 @@ def build():
             dens = max(0, n - 0.2) * 0.6 * side
             if bay(x, y) < dens:
                 hp_[x, y] = mix(hp_[x, y], sm3, 0.5)
+
+    # a long-dead skeleton slumped beside the shadow figure
+    bones.skeleton(img, 104, 284, 1.4)
 
     # foreground: coffin left, fallen drum and a heap of stone right, a fallen banner, embers and smoke
     N = Layer(W, H)
