@@ -50,7 +50,7 @@ describe('WeirdBot', () => {
     render(<WeirdBot createWorker={create} random={() => 0.4} />);
     press('Khó');
     press('Đen');
-    expect(screen.getByText('Lắp ability cho Đen')).toBeTruthy();
+    expect(screen.getByText('Lắp kỹ năng cho Đen')).toBeTruthy();
     press('Bắt đầu');
     expect(saved()).toMatchObject({ v: 1, level: 'hard', human: 'b', moves: [] });
     // random() = 0.4 → bộ mẫu thứ 2 cho máy (Trắng); người giữ bộ đang lắp, đổi sang phía Đen.
