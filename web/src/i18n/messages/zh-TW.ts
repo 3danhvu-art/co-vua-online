@@ -645,6 +645,8 @@ export default {
   "skin.desc.pet-board": "像素寵物棋子、淺色格的狗爪印、深色格的貓爪印與蜜色木框。",
   "skin.name.horrorfic-chess": "Horrorfic Chess",
   "skin.desc.horrorfic-chess": "古石印、幽魂棋子與復生儀式升變特效。",
+  "skin.day.horrorfic-chess": "白方：象牙骨、乾涸的血、餘燼",
+  "skin.night.horrorfic-chess": "黑方：墓石、幽藍鬼火",
   "shop.playTrial": "試玩一局",
   "shop.endTrial": "結束試玩",
   "ledger.title": "Wpoint 紀錄",

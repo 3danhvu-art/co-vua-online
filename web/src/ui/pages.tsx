@@ -8,6 +8,7 @@ import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
 import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
 import { useSkin } from './SkinProvider';
+import type { MessageKey } from '../i18n/messages/vi';
 import { WpointChip } from '../shop/WalletContext';
 import { PixelScroll } from './PixelScroll';
 import { Link, NavLink } from 'react-router';
@@ -472,6 +473,11 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
 /* ================= Settings ================= */
 
+/** Ghi chú Ngày/Đêm theo skin đang mặc (skin huyền thoại: Ngày phe trắng, Đêm phe đen); skin khác dùng ghi chú của bàn mặc định. */
+const THEME_NOTES: Record<string, { dark: MessageKey; light: MessageKey }> = {
+  'horrorfic-chess': { dark: 'skin.night.horrorfic-chess', light: 'skin.day.horrorfic-chess' },
+};
+
 export type Settings = { motion: 'system' | 'reduce' | 'full'; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
 
 export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker }: Chrome & {
@@ -504,7 +510,7 @@ export function SettingsPage({ theme, onToggleTheme, themeChoice, onTheme, setti
         <Panel title={t('appearance')}>
           {skin.baseTheme === null && <fieldset className="wcp-themes">
             <legend className="wc-hint">{t('themePreferenceHint')}</legend>
-            {([['dark', t('pages.dark'), t('purpleStoneBoardForLate')], ['light', t('pages.light'), t('warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
+            {([['dark', t('pages.dark'), t(THEME_NOTES[skin.id]?.dark ?? 'purpleStoneBoardForLate')], ['light', t('pages.light'), t(THEME_NOTES[skin.id]?.light ?? 'warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
               <label key={value} className={`wcp-theme-opt t-${value}`}>
                 <input type="radio" name="theme" checked={themeChoice === value} onChange={() => onTheme(value)} />
                 <span className="wcp-swatch" aria-hidden><i /><i /><i /><i /></span>

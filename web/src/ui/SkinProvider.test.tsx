@@ -80,6 +80,16 @@ it('trang Cài đặt bỏ lựa chọn Ngày/Đêm ở skin cố định', () =
   expect(free.container.querySelectorAll('input[name="theme"]')).toHaveLength(3);
 });
 
+it('skin huyền thoại giữ lựa chọn Ngày/Đêm, ghi chú theo hai phe', () => {
+  localStorage.setItem('wc-theme', 'light');
+  localStorage.setItem('wc-skin', 'horrorfic-chess');
+  const page = renderSettings();
+  expect(document.documentElement.dataset.theme).toBe('light');
+  expect(page.container.querySelectorAll('input[name="theme"]')).toHaveLength(3);
+  expect(page.getByText('Phe trắng: xương ngà, máu khô, lửa than')).toBeTruthy();
+  expect(page.getByText('Phe đen: đá mộ, lửa ma xanh')).toBeTruthy();
+});
+
 it('về skin default thì trả lại Ngày/Đêm người chơi đã chọn', () => {
   localStorage.setItem('wc-theme', 'light');
   localStorage.setItem('wc-skin', 'night');

@@ -645,6 +645,8 @@ export default {
   "skin.desc.pet-board": "Pixel pets, dog prints on light squares, cat prints on dark squares, and a honey-wood frame.",
   "skin.name.horrorfic-chess": "Horrorfic Chess",
   "skin.desc.horrorfic-chess": "Ancient stone seal, haunted chess pieces, and the Resurrection Rite promotion effect.",
+  "skin.day.horrorfic-chess": "White side: ivory bone, dried blood, embers",
+  "skin.night.horrorfic-chess": "Black side: grave stone, blue ghost fire",
   "shop.playTrial": "Play a trial game",
   "shop.endTrial": "End trial",
   "ledger.title": "Wpoint history",
