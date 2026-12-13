@@ -246,9 +246,6 @@ export function QuickHelpModal({
               </button>
             )}
           </div>
-          <button type="button" className="wc-btn" onClick={onClose}>
-            {t('closeGuide')}
-          </button>
         </footer>
       </div>
     </div>
@@ -279,7 +276,7 @@ export function QuickHelpButton({
         title={t('quickGuide')}
       >
         <Icon name="help" />
-        {!compact && <span>{t('guide')}</span>}
+        {!compact && <span>{t('quickGuide')}</span>}
       </button>
       <QuickHelpModal
         open={open}

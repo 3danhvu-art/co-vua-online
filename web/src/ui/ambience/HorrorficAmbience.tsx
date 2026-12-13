@@ -148,7 +148,7 @@ function Poke({ id, pokes, children }: { id: string; pokes: Record<string, numbe
 }
 
 const glow = (x: number, y: number, r: number, cls: string, extra: Record<string, string | number> = {}) => (
-  <i className={`wch-glow ${cls}`} style={at(x, y, { '--r': r, ...extra })} />
+  <i key={`${cls}-${x}-${y}`} className={`wch-glow ${cls}`} style={at(x, y, { '--r': r, ...extra })} />
 );
 
 const WISPS: [number, number][] = [[132, 296], [214, 286], [430, 292], [530, 296], [300, 330], [600, 330]];

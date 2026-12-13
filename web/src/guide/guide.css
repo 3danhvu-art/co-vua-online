@@ -775,7 +775,7 @@
 
 .wcg-modal {
   width: min(720px, 100%);
-  max-height: min(86vh, 740px);
+  max-height: min(86dvh, 740px);
   display: flex;
   flex-direction: column;
   background: var(--panel);
@@ -823,6 +823,8 @@
 }
 
 .wcg-modal-body {
+  min-height: 0;
+  overscroll-behavior: contain;
   padding: 16px;
   overflow-y: auto;
   display: grid;
@@ -881,7 +883,7 @@
     padding: 8px;
   }
   .wcg-modal {
-    max-height: 92vh;
+    max-height: calc(100dvh - 16px);
   }
   .wcg-modal-body {
     padding: 12px;

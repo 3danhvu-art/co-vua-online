@@ -69,17 +69,24 @@ test('Weird thẻ bài: hiện đủ khi vừa, xem chi tiết và chỉ kích h
   await expect(page.getByText(/Trắng đánh Choáng/)).toBeVisible();
 });
 
-test('Weird với máy trên điện thoại giữ hai sidebar và nhận kéo thẻ bằng cảm ứng', async ({ browser, baseURL }) => {
+test('Weird với máy trên điện thoại giữ bàn trong khung và nhận kéo thẻ bằng cảm ứng', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
   try {
     const hand = await openMatch(page, 'weird-bot');
     const table = page.locator('.wcw-card-viewport');
-    await expect(table).toHaveAttribute('data-pan', '');
+    const bounds = await table.evaluate((element) => ({
+      width: element.clientWidth,
+      content: element.scrollWidth,
+    }));
+    expect(bounds.content).toBe(bounds.width);
     await expect(page.locator('.wcw-intel')).toBeVisible();
-    await expect(page.locator('.wcw-record')).toBeVisible();
+    await expect(page.locator('.wcw-record')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    await page.locator('.wcw-switch button').last().tap();
+    await expect(page.locator('.wcw-record')).toBeVisible();
+    await expect(page.locator('.wcw-intel')).toBeHidden();
     const card = hand.getByRole('button', { name: 'Tiếp Tế' });
-    const { x, y, toX, toY } = await coordinates(card, page.locator('[data-sq="e7"]'));
+    const { x, y } = await coordinates(card, page.locator('[data-sq="e7"]'));
     const session = await page.context().newCDPSession(page);
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
       session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
@@ -89,11 +96,12 @@ test('Weird với máy trên điện thoại giữ hai sidebar và nhận kéo t
     await touch('touchEnd', x, y);
     await expect(page.getByRole('dialog', { name: 'Tiếp Tế' })).toBeVisible();
     await page.getByRole('button', { name: 'Đóng' }).tap();
-    await touch('touchStart', x, y);
+    const drop = await coordinates(card, page.locator('[data-sq="e7"]'));
+    await touch('touchStart', drop.x, drop.y);
     for (let step = 1; step <= 8; step++) {
-      await touch('touchMove', x + (toX - x) * step / 8, y + (toY - y) * step / 8);
+      await touch('touchMove', drop.x + (drop.toX - drop.x) * step / 8, drop.y + (drop.toY - drop.y) * step / 8);
     }
-    await touch('touchEnd', toX, toY);
+    await touch('touchEnd', drop.toX, drop.toY);
     await expect(page.getByText('Đã đánh 1/10')).toBeVisible();
     expect(await hand.locator('.wc-card').count()).toBe(3);
   } finally {
