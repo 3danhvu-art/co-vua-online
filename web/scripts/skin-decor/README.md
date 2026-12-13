@@ -9,7 +9,7 @@ python3 crimson.py   # -> web/public/art/skins/royal-crimson/bg-*.png, fx-glint.
 python3 pet.py       # -> web/public/art/skins/pet-board/bg-*.png (phòng chơi: giấy dán tường, ván gỗ, cửa sổ, tranh, tháp mèo, góc chơi, thảm), ui-tag.png, fx-paw.png
 python3 pet_sprites.py # -> web/public/art/skins/pet-board/fx-pet-*.png (thú cưng có thân: mèo trắng, mèo xám, shiba, hamster, ếch, thỏ)
 python3 scroll_knobs.py # -> web/public/art/skins/*/ui-scroll-knob.png (núm 14x14 của thanh cuộn pixel, token --sb-knob)
-python3 horrorfic.py # -> web/public/art/skins/horrorfic-chess/bg-*-{day,night}.png, ui-scroll-knob-{day,night}.png (hai bản: Ngày màu phe trắng, Đêm màu phe đen)
+python3 horrorfic.py # -> web/public/art/skins/horrorfic-chess/bg-{gate-l,gate-r,heap,grave,ground,web-l,web-r,stone}-{day,night}.png, ui-scroll-knob-{day,night}.png (hai bản: Ngày màu phe trắng, Đêm màu phe đen)
 ```
 
 Ảnh được gắn qua token `--page-decor` (lớp cố định theo khung nhìn, chỉ trên `body`) và `--page-art` (lớp lặp, cũng dùng ở sân khấu thẻ shop) trong `web/src/ui/skins/<id>.css`.

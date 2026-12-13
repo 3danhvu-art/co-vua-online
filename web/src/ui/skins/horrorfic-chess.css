@@ -1,8 +1,10 @@
 /* Skin Horrorfic Chess (huyền thoại): hầm mộ, xương, lửa. Skin huyền thoại theo nút Ngày/Đêm, mỗi chế độ lấy màu một phe:
  * Ngày theo phe trắng (xương ngà, máu khô, lửa than hồng), Đêm theo phe đen (đá mộ, tím bầm, lửa ma xanh).
  * Bàn, quân và VFX từ AI 3 (web/public/art/skins/horrorfic-chess/skin.json); trang, thẻ và nền do Claude (code) thiết kế.
- * Nền trang vẽ bằng web/scripts/skin-decor/horrorfic.py: hai cột hầm mộ có cờ rách và chậu lửa, đống sọ với kiếm cắm (trái),
- * bia mộ với rìu cắm (phải), dải đất có xương ở đáy, vòng chữ khắc mờ làm họa tiết. Hai chế độ cùng một hình, chỉ khác màu.
+ * Nền trang vẽ bằng web/scripts/skin-decor/horrorfic.py (mỗi điểm ảnh gốc 2px): hai cột hầm mộ (sọ cắm trên cọc sắt, sọ quỷ
+ * có sừng, hốc chất đầy sọ, lồng sắt treo bộ xương, đuốc, nến chảy, máu hoặc dịch ma nhỏ giọt), mạng nhện có xích móc,
+ * đống sọ với mũ trụ và giáo cắm sọ dưới chân cột trái, mộ thập tự có tay xương cào lên khỏi đất và đèn lồng (phải), dải đất có cỏ chết,
+ * xương, rễ cây và sương mù ở đáy. Hai chế độ cùng một hình, chỉ khác màu.
  * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho thẻ và ảnh xem trước trong shop. */
 
 /* Chung cho Ngày và Đêm: bàn cờ của AI 3. --sq-light, --sq-dark là màu đặc cho chỗ nhỏ ngoài bàn;
@@ -33,17 +35,21 @@
 :is(:root, *)[data-skin='horrorfic-chess'][data-theme='light'] {
   color-scheme: light;
 
-  --page: #e6dcc6;
-  --page-2: #d9ccb2;
+  --page: #c9bb9c;
+  --page-2: #bcad8d;
+  /* Trời đỏ máu ở trên, góc trang sẫm lại, nền đá lát. */
   --page-art:
-    radial-gradient(ellipse 80% 50% at 50% 0, rgba(243, 139, 97, 0.16), transparent 70%),
-    url('/art/skins/horrorfic-chess/bg-runes-day.png') 0 0 / 120px 120px;
+    radial-gradient(ellipse 70% 45% at 50% 0, rgba(142, 42, 36, 0.3), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(46, 12, 16, 0.4) 100%),
+    url('/art/skins/horrorfic-chess/bg-stone-day.png') 0 0 / 96px 96px;
   --page-decor:
-    url('/art/skins/horrorfic-chess/bg-pillar-l-day.png') left max(8px, calc(50vw - 830px)) top 72px / 132px 420px no-repeat fixed,
-    url('/art/skins/horrorfic-chess/bg-pillar-r-day.png') right max(8px, calc(50vw - 830px)) top 72px / 132px 420px no-repeat fixed,
-    url('/art/skins/horrorfic-chess/bg-skulls-day.png') left max(8px, calc(50vw - 880px)) bottom 48px / 208px 176px no-repeat fixed,
-    url('/art/skins/horrorfic-chess/bg-tomb-day.png') right max(8px, calc(50vw - 880px)) bottom 48px / 184px 200px no-repeat fixed,
-    url('/art/skins/horrorfic-chess/bg-ground-day.png') left bottom / 192px 78px repeat-x fixed;
+    url('/art/skins/horrorfic-chess/bg-web-l-day.png') left max(180px, calc(50vw - 660px)) top 60px / 120px 120px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-web-r-day.png') right max(180px, calc(50vw - 660px)) top 60px / 120px 120px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-heap-day.png') left max(40px, calc(50vw - 800px)) bottom 40px / 264px 208px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-grave-day.png') right max(40px, calc(50vw - 800px)) bottom 40px / 248px 224px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-gate-l-day.png') left max(0px, calc(50vw - 840px)) top 64px / 172px 600px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-gate-r-day.png') right max(0px, calc(50vw - 840px)) top 64px / 172px 600px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-ground-day.png') left bottom / 256px 88px repeat-x fixed;
   --panel: #f2e9d6;
   --panel-2: #e4d7bc;
   --edge: #6b594c;
@@ -126,17 +132,21 @@
 :is(:root, *)[data-skin='horrorfic-chess'][data-theme='dark'] {
   color-scheme: dark;
 
-  --page: #0b1019;
+  --page: #090b12;
   --page-2: #111827;
+  /* Ánh trăng ma xanh ở trên, góc trang chìm vào bóng tối, nền đá lát. */
   --page-art:
-    radial-gradient(ellipse 80% 50% at 50% 0, rgba(74, 119, 175, 0.22), transparent 70%),
-    url('/art/skins/horrorfic-chess/bg-runes-night.png') 0 0 / 120px 120px;
+    radial-gradient(ellipse 70% 45% at 50% 0, rgba(74, 119, 175, 0.26), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    url('/art/skins/horrorfic-chess/bg-stone-night.png') 0 0 / 96px 96px;
   --page-decor:
-    url('/art/skins/horrorfic-chess/bg-pillar-l-night.png') left max(8px, calc(50vw - 830px)) top 72px / 132px 420px no-repeat fixed,
-    url('/art/skins/horrorfic-chess/bg-pillar-r-night.png') right max(8px, calc(50vw - 830px)) top 72px / 132px 420px no-repeat fixed,
-    url('/art/skins/horrorfic-chess/bg-skulls-night.png') left max(8px, calc(50vw - 880px)) bottom 48px / 208px 176px no-repeat fixed,
-    url('/art/skins/horrorfic-chess/bg-tomb-night.png') right max(8px, calc(50vw - 880px)) bottom 48px / 184px 200px no-repeat fixed,
-    url('/art/skins/horrorfic-chess/bg-ground-night.png') left bottom / 192px 78px repeat-x fixed;
+    url('/art/skins/horrorfic-chess/bg-web-l-night.png') left max(180px, calc(50vw - 660px)) top 60px / 120px 120px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-web-r-night.png') right max(180px, calc(50vw - 660px)) top 60px / 120px 120px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-heap-night.png') left max(40px, calc(50vw - 800px)) bottom 40px / 264px 208px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-grave-night.png') right max(40px, calc(50vw - 800px)) bottom 40px / 248px 224px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-gate-l-night.png') left max(0px, calc(50vw - 840px)) top 64px / 172px 600px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-gate-r-night.png') right max(0px, calc(50vw - 840px)) top 64px / 172px 600px no-repeat fixed,
+    url('/art/skins/horrorfic-chess/bg-ground-night.png') left bottom / 256px 88px repeat-x fixed;
   --panel: #151d2c;
   --panel-2: #1d2739;
   --edge: #655a61;
@@ -214,33 +224,38 @@
   --sb-grip: none;
 }
 
+/* Nền trang phóng to theo điểm ảnh, không làm mờ (trình duyệt mặc định làm mịn ảnh nền khi phóng to).
+ * image-rendering được kế thừa, nên con trực tiếp của body trả về auto như cũ. */
+:root[data-skin='horrorfic-chess'] body { image-rendering: pixelated; }
+:root[data-skin='horrorfic-chess'] body > * { image-rendering: auto; }
+
 /* Ô chọn Ngày/Đêm trong Cài đặt khi đang mặc Horrorfic: mẫu màu là màu của chính skin. */
-[data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(1) { background: #0b1019; }
+[data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(1) { background: #090b12; }
 [data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(2) { background: #655a61; }
 [data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(3) { background: #23455e; }
 [data-skin='horrorfic-chess'] .t-dark .wcp-swatch i:nth-child(4) { background: #7bbfe8; }
-[data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(1) { background: #e6dcc6; }
+[data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(1) { background: #c9bb9c; }
 [data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(2) { background: #cbb797; }
 [data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(3) { background: #6b594c; }
 [data-skin='horrorfic-chess'] .t-light .wcp-swatch i:nth-child(4) { background: #8e3a2e; }
-[data-skin='horrorfic-chess'] .t-system .wcp-swatch { background: linear-gradient(90deg, #0b1019 50%, #e6dcc6 50%); }
+[data-skin='horrorfic-chess'] .t-system .wcp-swatch { background: linear-gradient(90deg, #090b12 50%, #c9bb9c 50%); }
 
-/* Màn hẹp: cột, đống sọ, bia mộ nhỏ lại (mỗi điểm ảnh gốc 2px), cột sát mép màn. */
+/* Màn hẹp: cột, đống sọ, mộ nhỏ lại (mỗi điểm ảnh gốc 1px), cột lấn ra ngoài mép màn, không có mạng nhện. */
 @media (max-width: 767px) {
   :is(:root, *)[data-skin='horrorfic-chess'][data-theme='light'] {
     --page-decor:
-      url('/art/skins/horrorfic-chess/bg-pillar-l-day.png') left 4px top 64px / 88px 280px no-repeat fixed,
-      url('/art/skins/horrorfic-chess/bg-pillar-r-day.png') right 4px top 64px / 88px 280px no-repeat fixed,
-      url('/art/skins/horrorfic-chess/bg-skulls-day.png') left 6px bottom 32px / 104px 88px no-repeat fixed,
-      url('/art/skins/horrorfic-chess/bg-tomb-day.png') right 6px bottom 32px / 92px 100px no-repeat fixed,
-      url('/art/skins/horrorfic-chess/bg-ground-day.png') left bottom / 128px 52px repeat-x fixed;
+      url('/art/skins/horrorfic-chess/bg-gate-l-day.png') left -20px top 60px / 86px 300px no-repeat fixed,
+      url('/art/skins/horrorfic-chess/bg-gate-r-day.png') right -20px top 60px / 86px 300px no-repeat fixed,
+      url('/art/skins/horrorfic-chess/bg-heap-day.png') left 0 bottom 24px / 132px 104px no-repeat fixed,
+      url('/art/skins/horrorfic-chess/bg-grave-day.png') right 0 bottom 24px / 124px 112px no-repeat fixed,
+      url('/art/skins/horrorfic-chess/bg-ground-day.png') left bottom / 128px 44px repeat-x fixed;
   }
   :is(:root, *)[data-skin='horrorfic-chess'][data-theme='dark'] {
     --page-decor:
-      url('/art/skins/horrorfic-chess/bg-pillar-l-night.png') left 4px top 64px / 88px 280px no-repeat fixed,
-      url('/art/skins/horrorfic-chess/bg-pillar-r-night.png') right 4px top 64px / 88px 280px no-repeat fixed,
-      url('/art/skins/horrorfic-chess/bg-skulls-night.png') left 6px bottom 32px / 104px 88px no-repeat fixed,
-      url('/art/skins/horrorfic-chess/bg-tomb-night.png') right 6px bottom 32px / 92px 100px no-repeat fixed,
-      url('/art/skins/horrorfic-chess/bg-ground-night.png') left bottom / 128px 52px repeat-x fixed;
+      url('/art/skins/horrorfic-chess/bg-gate-l-night.png') left -20px top 60px / 86px 300px no-repeat fixed,
+      url('/art/skins/horrorfic-chess/bg-gate-r-night.png') right -20px top 60px / 86px 300px no-repeat fixed,
+      url('/art/skins/horrorfic-chess/bg-heap-night.png') left 0 bottom 24px / 132px 104px no-repeat fixed,
+      url('/art/skins/horrorfic-chess/bg-grave-night.png') right 0 bottom 24px / 124px 112px no-repeat fixed,
+      url('/art/skins/horrorfic-chess/bg-ground-night.png') left bottom / 128px 44px repeat-x fixed;
   }
 }
