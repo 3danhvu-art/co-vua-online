@@ -169,67 +169,93 @@ def build_frame_idle(border_pts):
     return out
 
 
+def build_monochrome_frame(winner):
+    """Dựng 1 bản khung 360x360 hoàn chỉnh ĐỒNG MÀU 100% của bên thắng (không còn pixel nào của bên thua)."""
+    is_sun = (winner == 'sun')
+    fr = Image.open(os.path.join(SKIN_DIR, 'frame.png')).convert('RGBA')
+    fpx = fr.load()
+    out = Image.new('RGBA', (360, 360), (0, 0, 0, 0))
+    opx = out.load()
+
+    INK = HEX('060811')
+    # Thang độ sáng 7 nấc đồng nhất cho toàn khung bên thắng (từ đá tối -> đá sáng -> kim loại đậm -> trắng sáng)
+    if is_sun:
+        RAMP = [INK, HEX('201518'), HEX('342326'), HEX('543a38'), HEX('8a571c'), HEX('cf9238'), HEX('f5d682'), HEX('fff8cc')]
+    else:
+        RAMP = [INK, HEX('101629'), HEX('1d2845'), HEX('334570'), HEX('385d91'), HEX('6d9bd1'), HEX('b8d9f8'), HEX('eaf8ff')]
+
+    for y in range(360):
+        for x in range(360):
+            if 20 <= x < 340 and 20 <= y < 340:
+                continue
+            r, g, b, a = fpx[x, y]
+            if a == 0:
+                continue
+            lum = 0.299 * r + 0.587 * g + 0.114 * b
+            if lum < 18:
+                col = RAMP[0]
+            elif lum < 34:
+                col = RAMP[1]
+            elif lum < 54:
+                col = RAMP[2]
+            elif lum < 80:
+                col = RAMP[3]
+            elif lum < 115:
+                col = RAMP[4]
+            elif lum < 162:
+                col = RAMP[5]
+            elif lum < 215:
+                col = RAMP[6]
+            else:
+                col = RAMP[7]
+            opx[x, y] = col + (255,)
+    return out
+
+
 def build_frame_win(border_pts, winner):
     """frame-win-sun.png / frame-win-moon.png (2160x1440, 24 khung, holdFinal):
-    Bên thắng phóng làn sóng màu dọc 2 cạnh trái/phải tràn lên/xuống CHIẾM TRỌN nửa khung bên thua!
+    Sóng màu từ sân bên thắng quét qua toàn bộ khung và PHỦ KÍN 100% bằng khung đồng màu bên thắng.
     """
     cols, rows = 6, 4
     sheet = Image.new('RGBA', (360 * cols, 360 * rows), (0, 0, 0, 0))
     is_sun_win = (winner == 'sun')
 
-    c_dark = SUN_DARK if is_sun_win else MOON_DARK
-    c_mid = SUN_MID if is_sun_win else MOON_MID
     c_hi = SUN_BRIGHT if is_sun_win else MOON_BRIGHT
     c_hot = SUN_HOT if is_sun_win else MOON_HOT
+    mono_frame = build_monochrome_frame(winner)
+    mpx = mono_frame.load()
 
     for fi in range(24):
         frame = Image.new('RGBA', (360, 360), (0, 0, 0, 0))
         px = frame.load()
-        # Tiến độ sóng chiếm khung: từ khung 2..17 quét từ biên giữa (y=180) -> hết nửa đối phương (0 hoặc 360)
         t = max(0.0, min(1.0, (fi - 1) / 16.0))
-        # Ease-out mượt mà
         et = 1.0 - (1.0 - t) ** 2.4
-        # Vị trí mặt sóng (front_y): nếu Sun thắng thì quét từ y=200 lên y=-20; nếu Moon thắng từ y=160 xuống y=380
-        front_y = (200.0 - et * 225.0) if is_sun_win else (160.0 + et * 225.0)
-        # Bùng sáng toàn khung khi hoàn tất chiếm đóng (fi=17..19), rồi giữ trạng thái chiếm lĩnh ổn định (fi=20..23)
+        front_y = (225.0 - et * 255.0) if is_sun_win else (135.0 + et * 255.0)
         flash = 1.0 if fi in (17, 18) else (0.5 if fi == 19 else 0.0)
 
         for (x, y, is_metal, is_bright, is_ink, k) in border_pts:
-            if is_ink:
-                continue
-            # Khoảng cách từ pixel tới mặt sóng (dương = ĐÃ BỊ CHIẾM, âm = chưa tới)
             signed_d = (y - front_y) if is_sun_win else (front_y - y)
-            # Nửa thuộc bên thua là nơi cần phủ chiếm màu mạnh nhất; nửa bên thắng chỉ cần rực sáng thêm
-            in_enemy_half = (y < 185) if is_sun_win else (y > 175)
-
-            if signed_d >= -6.0 and signed_d <= 12.0 and fi <= 18:
-                # Dải mặt sóng chiếm màu rực rỡ đang càn quét!
-                band = 1.0 - abs(signed_d - 3.0) / 9.0
-                if dither(x, y, band * 1.15):
-                    px[x, y] = (c_hot if abs(signed_d - 3.0) < 3.5 else c_hi) + (255,)
-            elif signed_d > 12.0:
-                if in_enemy_half:
-                    # ĐÃ CHIẾM ĐƯỢC NỬA KHUNG ĐỐI PHƯƠNG -> đổi màu hoàn toàn sang màu bên thắng!
-                    if is_bright:
-                        px[x, y] = (c_hot if flash > 0.3 else c_hi) + (255,)
-                    elif is_metal:
-                        px[x, y] = (c_hi if flash > 0.4 else c_mid) + (255,)
+            if signed_d < -6.0:
+                continue
+            if signed_d <= 10.0 and fi <= 18:
+                if not is_ink:
+                    band = 1.0 - abs(signed_d - 2.0) / 8.0
+                    if dither(x, y, band * 1.15):
+                        px[x, y] = (c_hot if abs(signed_d - 2.0) < 3.5 else c_hi) + (255,)
                     else:
-                        # Lõi đá của khung địch phủ dither 82% màu đá phe thắng (vẫn giữ nét chạm khắc!)
-                        if dither(x, y, 0.85):
-                            px[x, y] = c_dark + (255,)
+                        px[x, y] = mpx[x, y]
                 else:
-                    # Nửa sân nhà bừng sáng vinh quang nhẹ ở viền kim loại
-                    if is_bright and dither(x, y, 0.55 + flash * 0.45):
-                        px[x, y] = c_hot + (255,)
-                    elif is_metal and flash > 0.2 and dither(x, y, flash * 0.7):
-                        px[x, y] = c_hi + (255,)
+                    px[x, y] = mpx[x, y]
+            else:
+                # ĐÃ BỊ CHIẾM: phủ kín 100% bằng khung đồng màu bên thắng (KHÔNG lọt 1 pixel màu bên thua!)
+                if flash > 0.3 and is_bright:
+                    px[x, y] = c_hot + (255,)
+                else:
+                    px[x, y] = mpx[x, y]
 
-        # Đốm sao / tia nắng chạy dọc mặt sóng đang quét trên 2 cạnh trái/phải
         if 1 <= fi <= 17 and 4 <= front_y <= 355:
             put_star(px, 360, 360, 10, front_y, 3, c_hot, c_hi, clip_hole=True)
             put_star(px, 360, 360, 350, front_y, 3, c_hot, c_hi, clip_hole=True)
-        # Khi sóng tới đỉnh/đáy (fi >= 16), 2 phù điêu góc & Vương Miện bên bị chiếm lóe sao phe thắng!
         if fi >= 16:
             gy = 10 if is_sun_win else 350
             r_star = 3 if fi in (17, 18) else 2
@@ -270,7 +296,6 @@ def build_ground_idle(anchors):
         px = frame.load()
         phase = fi / 32.0
 
-        # A. Hai luồng sáng chạy chậm dọc Vành Hoàng Đạo (r=100, 1 vòng / 32 khung)
         for offset in (0.0, 0.5):
             ang = (phase + offset) * TAU
             for tail in range(14):
@@ -283,12 +308,10 @@ def build_ground_idle(anchors):
                 ix, iy = int(round(tx)), int(round(ty))
                 if 0 <= ix < 320 and 0 <= iy < 320 and dither(ix, iy, prob):
                     px[ix, iy] = col + (255,)
-            # Điểm sao mảnh dẫn đầu
             hx, hy = cx + 100.0 * math.cos(ang), cy + 100.0 * math.sin(ang)
             is_sun = hy >= 160.0
             put_star(px, 320, 320, hx, hy, 1, SUN_HOT if is_sun else MOON_HOT, SUN_BRIGHT if is_sun else MOON_BRIGHT)
 
-        # B. Vòng tâm Nhật Thực (r=27) thở nhẹ 1 nhịp êm
         breath = 0.5 + 0.5 * math.sin(phase * TAU)
         if breath > 0.25:
             steps = 72
@@ -300,7 +323,6 @@ def build_ground_idle(anchors):
                 if dither(rx, ry, (breath - 0.25) * 0.65):
                     px[rx, ry] = (SUN_BRIGHT if is_sun else MOON_BRIGHT) + (255,)
 
-        # C. 12 neo di tích (props) lấp lánh tàn nắng / bụi sao lệch pha
         for idx, (ax, ay) in enumerate(anchors):
             local_p = (phase + idx * 0.13) % 1.0
             if local_p < 0.35:
@@ -308,7 +330,6 @@ def build_ground_idle(anchors):
                 hot = SUN_HOT if is_sun else MOON_HOT
                 mid = SUN_BRIGHT if is_sun else MOON_BRIGHT
                 u = local_p / 0.35
-                # Đốm nhỏ bay lên 3px rồi tan
                 sy = ay - round(u * 4)
                 sx = ax + (1 if (idx % 2 == 0 and u > 0.5) else 0)
                 if u < 0.4:
@@ -323,137 +344,195 @@ def build_ground_idle(anchors):
     return out
 
 
+def build_monochrome_board(winner):
+    """Dựng 1 tấm mặt bàn 320x320 hoàn chỉnh ĐỒNG NHẤT 100% MÀU BÊN THẮNG (cả 64 ô, vành Hoàng Đạo,
+    4 cung góc và phù điêu tâm đĩa) để không bao giờ bị dính màu bên thua sau khi sóng chiếm qua!
+    """
+    import sun_moon_board as sb
+
+    is_sun = (winner == 'sun')
+    lt_col = sb.SUN_LIGHT if is_sun else sb.MOON_LIGHT
+    dk_col = sb.SUN_DARK if is_sun else sb.MOON_DARK
+    realm = 'sun' if is_sun else 'moon'
+    metal = (242, 198, 96) if is_sun else (142, 200, 252)
+
+    board = Image.new('RGBA', (320, 320))
+    for by in range(8):
+        for bx in range(8):
+            even = (bx + by) % 2 == 0
+            sb.paint_tile(board, bx * 40, by * 40, lt_col if even else dk_col, 300 + by * 17 + bx, realm)
+
+    px = board.load()
+    cx = cy = 159.5
+
+    def engrave(x, y, mode='groove'):
+        if not (0 <= x < 320 and 0 <= y < 320):
+            return
+        r, g, b, _ = px[x, y]
+        is_light = ((x // 40) + (y // 40)) % 2 == 0
+        if mode == 'groove':
+            f = 0.72 if is_light else 0.52
+            nr, ng, nb = sb.clamp(r * f), sb.clamp(g * f), sb.clamp(b * f)
+        elif mode == 'inlay':
+            amt = 0.44 if is_light else 0.38
+            nr, ng, nb = sb.mix((r, g, b), metal, amt)
+        elif mode == 'inlay_bright':
+            amt = 0.62 if is_light else 0.55
+            nr, ng, nb = sb.mix((r, g, b), metal, amt)
+        elif mode == 'band':
+            amt = 0.11 if is_light else 0.10
+            nr, ng, nb = sb.mix((r, g, b), metal, amt)
+        else:
+            amt = 0.36 if is_light else 0.32
+            nr, ng, nb = sb.mix((r, g, b), metal, amt)
+        px[x, y] = (nr, ng, nb, 255)
+
+    for y in range(320):
+        for x in range(320):
+            dist = math.hypot(x - cx, y - cy)
+            if 87.0 <= dist <= 113.0 or dist <= 42.0:
+                engrave(x, y, 'band')
+
+    def draw_circle(rad, mode):
+        seen = set()
+        steps = int(rad * 14)
+        for i in range(steps):
+            a = (i / steps) * TAU
+            x, y = round(cx + rad * math.cos(a)), round(cy + rad * math.sin(a))
+            if (x, y) not in seen:
+                seen.add((x, y))
+                engrave(x, y, mode)
+
+    for rad in (114, 86, 43):
+        draw_circle(rad, 'groove')
+        draw_circle(rad - 1, 'inlay')
+    draw_circle(28, 'groove')
+    draw_circle(27, 'inlay_bright')
+    draw_circle(26, 'inlay')
+
+    GLYPHS = [
+        ['..#..', '.###.', '#####', '.###.', '..#..'],
+        ['.###.', '##...', '##...', '##...', '.###.'],
+        ['..#..', '..#..', '#####', '..#..', '..#..'],
+        ['.###.', '#...#', '#.#.#', '#...#', '.###.'],
+        ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+        ['..#..', '.#.#.', '#...#', '.#.#.', '..#..'],
+    ]
+    for i in range(12):
+        ang = i * (TAU / 12.0)
+        for s in range(87, 114):
+            gx, gy = round(cx + s * math.cos(ang)), round(cy + s * math.sin(ang))
+            engrave(gx, gy, 'groove')
+            engrave(gx + 1, gy, 'inlay')
+        mid_a = ang + math.pi / 12.0
+        mx, my = round(cx + 100.0 * math.cos(mid_a)), round(cy + 100.0 * math.sin(mid_a))
+        for j, row in enumerate(GLYPHS[i % len(GLYPHS)]):
+            for k, ch in enumerate(row):
+                if ch == '#':
+                    engrave(mx + k - 2, my + j - 2, 'glyph')
+
+    for idx in range(8):
+        ang = idx * (math.pi / 4.0)
+        r0 = 45 if idx % 2 == 0 else 56
+        r1 = 84 if idx % 2 == 0 else 76
+        for s in range(r0, r1):
+            gx, gy = round(cx + s * math.cos(ang)), round(cy + s * math.sin(ang))
+            engrave(gx, gy, 'groove')
+            engrave(gx + (0 if abs(math.cos(ang)) > 0.5 else 1), gy + (1 if abs(math.cos(ang)) > 0.5 else 0), 'inlay')
+
+    # Phù điêu tâm bàn: Mặt Trời 12 tia rực rỡ (Sun thắng) hoặc Đại Trăng Khuyết + Sao (Moon thắng)
+    if is_sun:
+        for k in range(12):
+            a = k * (TAU / 12.0)
+            for s in range(9, 25):
+                rx, ry = round(cx + s * math.cos(a)), round(cy + s * math.sin(a))
+                engrave(rx, ry, 'inlay_bright')
+        for y in range(149, 171):
+            for x in range(149, 171):
+                if math.hypot(x - cx, y - cy) <= 8.5:
+                    engrave(x, y, 'inlay_bright')
+    else:
+        for y in range(136, 184):
+            for x in range(136, 184):
+                d1 = math.hypot(x - (cx - 1.5), y - cy)
+                d2 = math.hypot(x - (cx + 6.5), y - (cy - 3.0))
+                if 10.0 <= d1 <= 19.0 and d2 > 13.0:
+                    engrave(x, y, 'inlay_bright')
+        for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-2, 0), (2, 0), (0, -2), (0, 2), (-3, 0), (3, 0), (0, -3), (0, 3)):
+            engrave(round(cx + 8 + dx), round(cy - 3 + dy), 'inlay_bright')
+
+    # Đường xích đạo & 4 góc bàn đồng nhất 1 màu bên thắng
+    for x in range(6, 314):
+        if abs(x - cx) > 116:
+            engrave(x, 158, 'groove')
+            engrave(x, 159, 'inlay')
+            engrave(x, 160, 'inlay')
+            engrave(x, 161, 'groove')
+    for kx, ky in ((0, 0), (319, 0), (0, 319), (319, 319)):
+        for y in range(max(0, ky - 36), min(320, ky + 37)):
+            for x in range(max(0, kx - 36), min(320, kx + 37)):
+                d = math.hypot(x - kx, y - ky)
+                if 27.5 <= d <= 28.8 or 34.5 <= d <= 35.5:
+                    engrave(x, y, 'inlay')
+                elif 28.8 < d <= 29.8:
+                    engrave(x, y, 'groove')
+    return board
+
+
 def build_ground_win(winner):
     """win-white.png (Sun thắng) & win-black.png (Moon thắng) — lưới 6x4 = 24 khung (1920x1280, 90ms, holdFinal):
-    ƯU TIÊN CHIẾM MÀU ĐỐI PHƯƠNG:
-    - Sóng chiếm lĩnh (Solar Wave / Lunar Eclipse Wave) xuất phát từ sân phe thắng + tâm Đài Thiên Văn,
-      cuộn tròn & quét tràn sang toàn bộ nửa sân đối phương!
-    - Nơi sóng đi qua: ô sáng & ô tối của đối phương bị nhuộm sắc phe thắng (bằng ordered dither ~62%
-      để ĐỔI HẲN TÔNG MÀU SÂN ĐỊCH nhưng VẪN GIỮ RÕ LƯỚI Ô 8x8 & TƯƠNG PHẢN QUÂN CỜ!), toàn bộ vòng
-      Hoàng Đạo, 12 ký tự và tâm đĩa chuyển rực sang màu bên thắng và giữ ở khung cuối (holdFinal).
+    Sóng chiếm màu quét qua TOÀN BỘ 8 hàng và PHỦ KÍN 100% OPAQUE bằng mặt bàn đồng màu bên thắng,
+    loại bỏ hoàn toàn hiện tượng lọt pixel màu đối phương ở các ô chuyển sắc hoặc sân địch!
     """
     cols, rows = 6, 4
     sheet = Image.new('RGBA', (320 * cols, 320 * rows), (0, 0, 0, 0))
     is_sun = (winner == 'sun')
     cx = cy = 159.5
 
-    c_dark = SUN_DARK if is_sun else MOON_DARK
     c_mid = SUN_MID if is_sun else MOON_MID
     c_hi = SUN_BRIGHT if is_sun else MOON_BRIGHT
     c_hot = SUN_HOT if is_sun else MOON_HOT
-    tile_l = SUN_TILE_L if is_sun else MOON_TILE_L
-    tile_d = SUN_TILE_D if is_sun else MOON_TILE_D
 
-    # Lập trước mặt nạ các đường khắc Đài Thiên Văn (r=113, 86, 42, 27 + 8 tia la bàn) để phát sáng rực khi sóng chạm tới!
-    engrave_mask = set()
-    for rad in (113, 86, 42, 27):
-        steps = int(rad * 12)
-        for i in range(steps):
-            a = (i / steps) * TAU
-            engrave_mask.add((int(round(cx + rad * math.cos(a))), int(round(cy + rad * math.sin(a)))))
-    for k in range(8):
-        a = k * (math.pi / 4.0)
-        for s in range(44, 85):
-            engrave_mask.add((int(round(cx + s * math.cos(a))), int(round(cy + s * math.sin(a)))))
-    # 12 tia hào quang tâm đĩa (cho Sun) hoặc vầng trăng lớn (cho Moon)
-    center_rays = set()
-    if is_sun:
-        for k in range(12):
-            a = k * (TAU / 12.0)
-            for s in range(10, 26):
-                center_rays.add((int(round(cx + s * math.cos(a))), int(round(cy + s * math.sin(a)))))
-    else:
-        for y in range(136, 184):
-            for x in range(136, 184):
-                d1 = math.hypot(x - cx, y - cy)
-                d2 = math.hypot(x - (cx + 7.5), y - (cy - 3.5))
-                if 10.5 <= d1 <= 19.5 and d2 > 13.5:
-                    center_rays.add((x, y))
+    mono_board = build_monochrome_board(winner)
+    mpx = mono_board.load()
 
     for fi in range(24):
         frame = Image.new('RGBA', (320, 320), (0, 0, 0, 0))
         px = frame.load()
 
-        # Pha 1 (fi=0..2): Khởi phát bùng sáng tại tâm Đài Thiên Văn & ranh giới Xích Đạo
-        # Pha 2 (fi=2..17): Mặt sóng cong tràn qua toàn bộ nửa sân đối phương!
-        # Pha 3 (fi=18..23): Bừng sáng khải hoàn + ổn định giữ trạng thái chiếm lĩnh (holdFinal)
-        t_wave = max(0.0, min(1.0, (fi - 1.5) / 15.5))
-        ew = 1.0 - (1.0 - t_wave) ** 2.2  # nhanh đầu, êm cuối
-        # Mặt sóng hơi cong vồng ở giữa (tạo cảm giác năng lượng bùng từ Đài Thiên Văn lan ra 2 biên!)
-        base_front = (176.0 - ew * 204.0) if is_sun else (144.0 + ew * 204.0)
-        pulse_final = 1.0 if fi in (17, 18) else (0.55 if fi == 19 else 0.0)
+        # Quét rộng từ vùng chuyển sắc sân nhà (y=240 cho Sun / y=80 cho Moon) tràn hết tới biên đối diện (-30 / 350)
+        t_wave = max(0.0, min(1.0, (fi - 1.0) / 16.0))
+        ew = 1.0 - (1.0 - t_wave) ** 2.2
+        base_front = (240.0 - ew * 275.0) if is_sun else (80.0 + ew * 275.0)
 
         for y in range(320):
             for x in range(320):
-                # Độ cong mềm của mặt sóng ở tâm bàn (giữa bàn đi trước 22px so với 2 mép)
-                arch_bonus = (1.0 - ((x - cx) / 160.0) ** 2) * 22.0
-                # Gợn sóng pixel rất nhẹ để mép sóng sống động như ngọn lửa / thủy triều ánh trăng
-                ripple = math.sin(x * 0.11 + fi * 0.6) * 3.2
+                arch_bonus = (1.0 - ((x - cx) / 160.0) ** 2) * 20.0
+                ripple = math.sin(x * 0.11 + fi * 0.6) * 3.0
                 front_y = (base_front - arch_bonus + ripple) if is_sun else (base_front + arch_bonus + ripple)
-
-                # Khoảng cách có dấu tới mặt sóng (> 0 là ĐÃ BỊ CHIẾM)
                 signed_d = (y - front_y) if is_sun else (front_y - y)
-                in_enemy = (y < 160) if is_sun else (y >= 160)
 
-                if signed_d < -5.0:
+                if signed_d < -4.0:
                     continue
 
-                is_light_sq = ((x // 40) + (y // 40)) % 2 == 0
-
-                # 1. DẢI MẶT SÓNG ĐANG CÀN QUÉT (-5 .. +16px)
-                if signed_d <= 16.0 and fi <= 19:
-                    if -2.0 <= signed_d <= 3.5:
-                        # Mũi sóng trắng-vàng / trắng-bạc chói sáng nhất!
-                        if dither(x, y, 0.92):
-                            px[x, y] = c_hot + (255,)
-                    elif signed_d <= 9.0:
-                        if dither(x, y, 0.78):
-                            px[x, y] = c_hi + (255,)
+                if signed_d <= 12.0 and fi <= 19:
+                    # Dải mặt sóng năng lượng rực sáng đang đẩy lùi màu đối phương!
+                    if -2.0 <= signed_d <= 3.0:
+                        px[x, y] = c_hot + (255,)
+                    elif signed_d <= 7.5:
+                        px[x, y] = (c_hi if dither(x, y, 0.82) else mpx[x, y][:3]) + (255,)
                     else:
-                        prob = 0.62 * (1.0 - (signed_d - 9.0) / 8.0)
-                        if dither(x, y, prob):
-                            px[x, y] = c_mid + (255,)
-                    continue
-
-                # 2. VÙNG ĐÃ BỊ CHIẾM MÀU (signed_d > 16)
-                if in_enemy:
-                    # Nhuộm hẳn mặt bàn đối phương sang tông màu bên thắng bằng Bayer dither mượt
-                    # (ô sáng & ô tối có màu riêng -> giữ nguyên 100% độ phân biệt 8x8 bàn cờ!)
-                    base_col = tile_l if is_light_sq else tile_d
-                    strength = 0.66 if is_light_sq else 0.74
-                    if dither(x, y, strength):
-                        px[x, y] = base_col + (255,)
-                    # Thêm hạt bụi vàng (Sun) hoặc vi sao đêm (Moon) lên ô tối vừa chiếm được!
-                    if not is_light_sq and hsh(x, y, 77) % 139 == 0:
-                        px[x, y] = (c_hi if (hsh(x, y, 13) % 3 == 0) else c_mid) + (255,)
+                        prob = 0.55 * (1.0 - (signed_d - 7.5) / 5.0)
+                        px[x, y] = (c_mid if dither(x, y, prob) else mpx[x, y][:3]) + (255,)
                 else:
-                    # Sân nhà phe thắng: ánh sáng vinh quang rất nhẹ (không làm chói bàn)
-                    if pulse_final > 0.2 and not is_light_sq and dither(x, y, pulse_final * 0.16):
-                        px[x, y] = c_mid + (255,)
+                    # VÙNG ĐÃ BỊ CHIẾM: PHỦ KÍN 100% OPAQUE bằng đúng mặt bàn đồng màu bên thắng!
+                    px[x, y] = mpx[x, y]
 
-        # 3. Các đường khắc Đài Thiên Văn đã bị sóng quét qua bừng sáng rực màu bên thắng!
-        ring_prob = 0.85 if fi <= 19 else 0.62
-        for (ex, ey) in engrave_mask:
-            arch_bonus = (1.0 - ((ex - cx) / 160.0) ** 2) * 22.0
-            fy = (base_front - arch_bonus) if is_sun else (base_front + arch_bonus)
-            sd = (ey - fy) if is_sun else (fy - ey)
-            if sd > 0:
-                if sd < 18 and fi <= 19:
-                    px[ex, ey] = c_hot + (255,)
-                elif dither(ex, ey, ring_prob + pulse_final * 0.35):
-                    px[ex, ey] = (c_hi if pulse_final > 0.3 else c_mid) + (255,)
-
-        # 4. Phù điêu tâm đĩa biến hoàn toàn thành Mặt Trời 12 tia (Sun thắng) hoặc Trăng Khuyết lớn (Moon thắng)!
-        center_glow = min(1.0, fi / 6.0)
-        for (rx, ry) in center_rays:
-            if dither(rx, ry, center_glow * (0.95 if fi <= 19 else 0.72)):
-                px[rx, ry] = (c_hot if fi in (2, 3, 17, 18) else c_hi) + (255,)
-
-        # 5. Đốm sao / tia nắng rải dọc mặt sóng đang tràn
-        if 2 <= fi <= 18:
+        # Đốm sao / tia nắng rải dọc mặt sóng đang tràn
+        if 1 <= fi <= 18:
             for k in range(7):
                 sx = 24 + k * 45 + ((fi * 7 + k * 13) % 19) - 9
-                arch_bonus = (1.0 - ((sx - cx) / 160.0) ** 2) * 22.0
+                arch_bonus = (1.0 - ((sx - cx) / 160.0) ** 2) * 20.0
                 sy = (base_front - arch_bonus) if is_sun else (base_front + arch_bonus)
                 if 6 <= sy <= 314:
                     put_star(px, 320, 320, sx, sy, 2 if k % 2 == 0 else 1, c_hot, c_hi)
