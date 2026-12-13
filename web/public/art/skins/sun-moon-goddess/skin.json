@@ -15,6 +15,9 @@
   "preview": "preview.png",
   "fx": [
     "move",
-    "capture"
+    "capture",
+    "ambient",
+    "result-win",
+    "result-lose"
   ]
 }

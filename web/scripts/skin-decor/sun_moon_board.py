@@ -748,7 +748,7 @@ def build_manifest():
             '--board-frame': f"url('/art/skins/{SKIN_ID}/frame.png')",
         },
         'preview': 'preview.png',
-        'fx': ['move', 'capture'],
+        'fx': ['move', 'capture', 'ambient', 'result-win', 'result-lose'],
     }
     with open(os.path.join(SKIN_DIR, 'skin.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)

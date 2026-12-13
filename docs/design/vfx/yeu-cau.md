@@ -73,3 +73,16 @@ Shop đọc độ hiếm từ bảng `skins` trên Supabase, nên cần Dev thê
 
 - Cần thêm hiệu ứng `mate` trên **ô vua bị chiếu hết** (cả vua của mình lẫn vua đối thủ), skin của bên bị chiếu hết, trong `boardFx` (`web/src/ui/board-fx.tsx`). Hiện `result-*` chỉ gắn vào vua bên dưới bàn và không phân biệt chiếu hết với đầu hàng/hết giờ. AI 2 đã có sprite `mate` (vương miện văng) cho Royal Crimson.
 - Royal Crimson có thêm `promote` (bậc epic) và `result-win/lose/draw` (bậc legendary) theo yêu cầu chủ dự án. Nếu nâng bậc skin thì cần sửa `rarity` trong bảng `skins` trên Supabase.
+
+## 6. Sun / Moon Goddess (`sun-moon-goddess`, epic): nối lớp nền bàn cờ & khung chiếm màu (gửi Dev & Role 1, 2026-12-13)
+
+Chủ dự án đã duyệt bộ art (v6 + Thánh Điện Song Giới + 12 di tích + khung 360px) và VFX di chuyển/ăn quân, đồng thời yêu cầu hiệu ứng **khung bàn cờ** và **nền bàn cờ chiếm màu khi thắng/thua** (bên thắng tràn màu chiếm toàn bộ nửa sân & khung bên thua). Toàn bộ tài sản đã xuất theo đúng định dạng kiến trúc Horrorfic tại `web/public/art/skins/sun-moon-goddess/fx/` kèm metadata `ground-vfx.json` và `piece-vfx.json`:
+
+- **Lớp nền bàn (`board.png` → `ground-vfx` → `props-layer.png` → quân cờ):** giống `HorrorficArt.tsx` / `horrorfic-art.css`, xoay 180° khi người chơi cầm phe Đen (`data-facing='b'`).
+  - Trong ván (`idle`): `fx/idle-ground.png` (lưới 8×4 = 32 khung, 140ms/khung, loop; `still: 8` cho `reduced-motion`).
+  - Khi kết thúc có người thắng (`winner === 'w'` hoặc `'b'`): đổi sang `fx/win-white.png` (Sun thắng, chiếm Nguyệt Giới) hoặc `fx/win-black.png` (Moon thắng, chiếm Nhật Giới) — lưới 6×4 = 24 khung, 90ms/khung, `holdFinal: true`, `still: 23` cho `reduced-motion`.
+- **Lớp khung (`frame.png` → `frame-vfx`):**
+  - Trong ván (`idle`): `fx/frame-vfx.png` (lưới 6×4 = 24 khung, 360×360, lỗ 20..339 trong suốt, 130ms/khung, loop).
+  - Khi có người thắng: đổi sang `fx/frame-win-sun.png` (`winner === 'w'`) hoặc `fx/frame-win-moon.png` (`winner === 'b'`) — lưới 6×4 = 24 khung, 90ms/khung, `holdFinal: true`, đồng bộ nhịp với nền bàn.
+- **Move & Capture:** đã gắn trực tiếp bằng CSS `.wc-fx[data-skin='sun-moon-goddess']` trong `web/src/ui/board-effects.css`, tự chạy ngay khi skin được đăng ký vào `SKINS` (`web/src/ui/skin.ts`) và Supabase (`rarity = 'epic'`).
+
