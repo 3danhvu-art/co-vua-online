@@ -1,244 +1,183 @@
-/* Auto-advancing 10s Lobby Showcase Strip (bottom full-width band in /menu).
+/* Full-bleed Pixel-Art Promotional Banner Carousel for /menu (max 10 banners, 10s interval).
  * Uses strictly theme.css custom properties (passes no-hardcoded-colors.test.ts).
  */
 
-.wcl-strip {
+.wc .wcl-strip {
   grid-area: strip;
   position: relative;
-  display: grid;
-  gap: 12px;
+  padding: 0;
   min-width: 0;
+  height: 196px;
   overflow: hidden;
+  background: var(--band);
 }
 
-.wcl-head {
+.wcl-banner-link {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 2px dashed var(--edge);
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  color: var(--band-ink);
+  overflow: hidden;
+  animation: wcl-fade 240ms ease-out;
 }
 
-.wcl-tabs {
-  display: flex;
-  flex-wrap: wrap;
+.wcl-banner-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.wcl-banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  transition: transform 320ms ease-out;
+}
+
+.wcl-banner-link:hover .wcl-banner-img {
+  transform: scale(1.02);
+}
+
+/* Smooth dark fade on left half so headline stays ultra-legible while right artwork shines */
+.wcl-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--band) 0%,
+    var(--band) 28%,
+    var(--backdrop) 52%,
+    transparent 78%
+  );
+  pointer-events: none;
+}
+
+.wcl-banner-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
   gap: 6px;
+  align-content: center;
+  max-width: 56%;
+  padding: 18px 24px 22px 52px;
 }
 
-.wcl-tab {
-  padding: 5px 10px;
+.wcl-banner-kicker {
+  justify-self: start;
+  padding: 3px 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--band);
+  font: 700 11px / 1.1 var(--font-pixel);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wcl-banner-title {
+  margin: 0;
+  font: 700 clamp(18px, 2.2vw, 24px) / 1.15 var(--font-pixel);
+  color: var(--band-ink);
+  text-shadow: 2px 2px 0 var(--shadow);
+}
+
+.wcl-banner-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--band-ink);
+  opacity: 0.92;
+  max-width: 50ch;
+}
+
+.wcl-banner-cta {
+  justify-self: start;
+  margin-top: 2px;
+  font: 700 14px / 1.1 var(--font-pixel);
+  color: var(--accent);
+  text-shadow: 1px 1px 0 var(--shadow);
+}
+
+.wcl-banner-link:hover .wcl-banner-cta {
+  text-decoration: underline;
+}
+
+/* Subtle left/right arrows */
+.wcl-edge-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 30px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 2px solid var(--edge);
-  background: var(--panel-2);
-  color: var(--text-2);
-  font: 700 13px / 1.1 var(--font-pixel);
+  background: var(--backdrop);
+  color: var(--band-ink);
+  font: 700 22px / 1 var(--font-pixel);
   cursor: pointer;
 }
 
-.wcl-tab:hover,
-.wcl-tab:focus-visible {
-  color: var(--text);
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
+.wcl-edge-btn.prev { left: 8px; }
+.wcl-edge-btn.next { right: 8px; }
 
-.wcl-tab[aria-selected='true'] {
+.wcl-edge-btn:hover,
+.wcl-edge-btn:focus-visible {
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 3px 3px 0 var(--shadow);
+  outline: none;
 }
 
-.wcl-nav {
-  display: inline-flex;
+/* Minimal dot pagination (bottom-right) */
+.wcl-dots {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  z-index: 4;
+  display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.wcl-timer-tag {
-  font: 700 12px / 1 var(--font-pixel);
-  color: var(--text-2);
-  padding: 4px 6px;
-  border: 1px solid var(--edge);
-  background: var(--panel-2);
-}
-
-.wcl-arrow {
-  min-width: 30px;
-  min-height: 30px;
-  padding: 2px 8px;
-  justify-content: center;
-  font: 700 16px / 1 var(--font-pixel);
-}
-
-.wcl-body {
-  min-height: 68px;
-  display: flex;
-  align-items: center;
-}
-
-.wcl-slide {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  animation: wcl-fade 180ms ease-out;
-}
-
-@keyframes wcl-fade {
-  from { opacity: 0; transform: translateY(4px); }
-}
-
-.wcl-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex: none;
-}
-
-/* Slide 1: Tips */
-.wcl-slide-tip {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
-}
-
-.wcl-tip-icon {
-  width: 44px;
-  height: 44px;
-  image-rendering: pixelated;
-}
-
-.wcl-tip-copy h3 {
-  margin: 0;
-  font: 700 17px / 1.2 var(--font-pixel);
-}
-
-.wcl-tip-copy p {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: var(--text-2);
-  line-height: 1.45;
-}
-
-/* Slide 2: Weather & Cards */
-.wcl-weather-pills {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-
-.wcl-weather-chip {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
-  padding: 8px 10px;
-  background: var(--panel-2);
+  padding: 4px 8px;
+  background: var(--backdrop);
   border: 2px solid var(--edge);
 }
 
-.wcl-weather-chip img {
-  width: 28px;
-  height: 28px;
-  image-rendering: pixelated;
+.wcl-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 2px solid var(--band-ink);
+  background: transparent;
+  cursor: pointer;
 }
 
-.wcl-weather-chip strong {
-  display: block;
-  font: 700 14px / 1.15 var(--font-pixel);
+.wcl-dot[aria-selected='true'] {
+  width: 22px;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-.wcl-weather-chip span {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--text-2);
+.wcl-dot:focus-visible {
+  outline: 2px solid var(--accent-deco);
+  outline-offset: 2px;
 }
 
-/* Slide 3: Progress */
-.wcl-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-
-.wcl-stat {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  padding: 8px 12px;
-  background: var(--panel-2);
-  border: 2px solid var(--edge);
-}
-
-.wcl-stat img {
-  width: 28px;
-  height: 28px;
-  image-rendering: pixelated;
-}
-
-.wcl-stat b {
-  display: block;
-  font: 700 18px / 1.1 var(--font-pixel);
-  color: var(--accent-text);
-}
-
-.wcl-stat span {
-  display: block;
-  font-size: 12px;
-  color: var(--text-2);
-}
-
-/* Slide 4: Featured */
-.wcl-slide-featured {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.wcl-promo {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-  padding: 10px 12px;
-  background: var(--panel-2);
-  border: 2px solid var(--edge);
-}
-
-.wcl-promo img {
-  width: 36px;
-  height: 36px;
-  image-rendering: pixelated;
-}
-
-.wcl-promo h3 {
-  margin: 0;
-  font: 700 15px / 1.2 var(--font-pixel);
-}
-
-.wcl-promo p {
-  margin: 3px 0 0;
-  font-size: 12px;
-  color: var(--text-2);
-  line-height: 1.35;
-}
-
-/* 10s countdown progress line along the bottom */
+/* 10s countdown progress bar along the bottom edge */
 .wcl-progress-track {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 5;
   height: 4px;
-  background: var(--panel-2);
+  background: var(--backdrop);
+  pointer-events: none;
 }
 
 .wcl-progress-fill {
@@ -253,52 +192,59 @@
   animation-play-state: paused;
 }
 
+@keyframes wcl-fade {
+  from { opacity: 0.25; }
+}
+
 @keyframes wcl-countdown {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wcl-slide,
+  .wcl-banner-link,
   .wcl-progress-fill {
     animation: none;
   }
+  .wcl-banner-img {
+    transition: none;
+  }
 }
 
-:root[data-motion='reduce'] .wcl-slide,
+:root[data-motion='reduce'] .wcl-banner-link,
 :root[data-motion='reduce'] .wcl-progress-fill {
   animation: none;
 }
 
-/* Tablet & Phone 360px */
-@media (max-width: 1023px) {
-  .wcl-slide,
-  .wcl-slide-tip {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
-  }
-  .wcl-slide-tip {
-    grid-template-columns: 44px minmax(0, 1fr);
-  }
-  .wcl-slide-tip .wcl-actions {
-    grid-column: 1 / -1;
-  }
-  .wcl-slide-featured {
-    grid-template-columns: minmax(0, 1fr);
-  }
+:root[data-motion='reduce'] .wcl-banner-img {
+  transition: none;
 }
 
-@media (max-width: 680px) {
-  .wcl-weather-pills,
-  .wcl-stats {
-    grid-template-columns: minmax(0, 1fr);
+/* Tablet & Phone 360px */
+@media (max-width: 767px) {
+  .wc .wcl-strip {
+    height: 184px;
   }
-  .wcl-promo {
-    grid-template-columns: 36px minmax(0, 1fr);
+  .wcl-banner-scrim {
+    background: linear-gradient(
+      180deg,
+      var(--backdrop) 0%,
+      var(--band) 85%
+    );
   }
-  .wcl-promo .wc-btn {
-    grid-column: 1 / -1;
-    justify-self: start;
+  .wcl-banner-copy {
+    max-width: 100%;
+    padding: 14px 42px 32px;
+  }
+  .wcl-banner-sub {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .wcl-dots {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 8px;
   }
 }

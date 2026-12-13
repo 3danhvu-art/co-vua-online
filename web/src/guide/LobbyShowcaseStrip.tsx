@@ -1,58 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { LESSONS } from '../courses/data';
 import { loadCourseProgress } from '../courses/storage';
 import { onProgressMerged } from '../lib/supabaseProgress';
 import { PUZZLES } from '../puzzles/data';
 import { loadPuzzleProgress } from '../puzzles/storage';
-import { pieceSrc } from '../ui/game-data';
-import { WEATHER_GUIDES } from './content';
-import { QuickHelpModal, type QuickHelpTab } from './QuickHelpModal';
 import './lobby-strip.css';
 
 export const LOBBY_STRIP_INTERVAL_MS = 10_000;
+/** Giới hạn tối đa số ảnh quảng bá trong banner Sảnh (không vượt quá 10 ảnh). */
+export const MAX_LOBBY_BANNERS = 10;
 
-type SlideId = 'tips' | 'weather' | 'progress' | 'featured';
-
-const SLIDES: readonly { id: SlideId; label: string }[] = [
-  { id: 'tips', label: 'Mẹo Weird' },
-  { id: 'weather', label: 'Thời tiết & Bài' },
-  { id: 'progress', label: 'Tiến độ của bạn' },
-  { id: 'featured', label: 'Nổi bật' },
-];
-
-const WEIRD_TIPS: readonly { icon: string; title: string; text: string }[] = [
-  {
-    icon: '/art/icons/bash.png',
-    title: 'Đi thường vs Đi bằng Ability',
-    text: 'Chuột trái = đi thường giữ kín ability · Chuột phải (hoặc giữ lâu trên điện thoại) vào ô đích = kích hoạt ability.',
-  },
-  {
-    icon: '/art/icons/shield.png',
-    title: 'Shield cứu mạng trước Thời tiết',
-    text: 'Ability Shield chưa dùng không chỉ chặn 1 lần bị ăn mà còn đỡ được 1 lần chết cháy (5🔥) hoặc rơi hố Sụp Đổ!',
-  },
-  {
-    icon: '/art/cards/freeze.png',
-    title: 'Ăn quân lớn = Bùng nổ thẻ bài',
-    text: 'Cứ 3 điểm năng lượng rút 1 lá: ăn Xe (+6đ) rút liền 2 lá, ăn Hậu (+9đ) rút liền 3 lá. Đừng quên dùng lá Không tính nước trước khi đi!',
-  },
-  {
-    icon: '/art/icons/weather/lava.png',
-    title: 'Luôn để mắt dấu cảnh báo (!)',
-    text: 'Đợt thời tiết công khai ô sắp dính trước 8–10 nước. Bấm vào bất kỳ ô nào trên bàn cờ để xem kỹ năng nào sắp rơi xuống đó.',
-  },
-  {
-    icon: '/art/icons/break.png',
-    title: 'Break xuyên mọi bẫy hy sinh',
-    text: 'Nghi quân địch giữ Shield, Pawn Boom hay Zombie? Cho quân mang Break ăn trực diện để vô hiệu hóa toàn bộ hiệu ứng mục tiêu.',
-  },
-  {
-    icon: '/art/icons/struggle.png',
-    title: 'Lật kèo bằng Struggle Round',
-    text: 'Gắn Struggle Round cho 1 quân ở vị trí an toàn: khi Vua bị chiếu hết lần đầu, quân đó lập tức lên ngôi Vua mới để tiếp tục ván!',
-  },
-];
+export type LobbyBannerItem = {
+  id: string;
+  image: string;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  to: string;
+  ctaLabel: string;
+};
 
 function readProgress() {
   try {
@@ -68,37 +35,92 @@ function readProgress() {
   }
 }
 
-export default function LobbyShowcaseStrip() {
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [tipIdx, setTipIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [helpTab, setHelpTab] = useState<QuickHelpTab | null>(null);
+export function buildDefaultBanners(progress: {
+  puzzlesSolved: number;
+  bestStreak: number;
+  lessonsDone: number;
+}): readonly LobbyBannerItem[] {
+  const base = import.meta.env.BASE_URL;
+  return [
+    {
+      id: 'skin-promo',
+      image: `${base}art/banners/skin-promo.jpg`,
+      kicker: 'Bộ sưu tập Skin mới',
+      title: 'Bộ Skin mới đã cập bến — khám phá ngay!',
+      subtitle: 'Dùng thử & mở khóa Horrorfic Chess, Anh Đào, Royal Crimson và Pet Board bằng Wpoint.',
+      to: '/shop',
+      ctaLabel: 'Xem cửa hàng Skin →',
+    },
+    {
+      id: 'progress-pro',
+      image: `${base}art/banners/progress-pro.jpg`,
+      kicker: 'Thử thách & Tiến độ',
+      title: 'Kiểm tra tiến độ của bạn để pro hơn',
+      subtitle: `Đã giải ${progress.puzzlesSolved}/${PUZZLES.length} Puzzle · Kỷ lục Streak ${progress.bestStreak} · ${progress.lessonsDone}/${LESSONS.length} bài Khóa học.`,
+      to: '/puzzles',
+      ctaLabel: 'Luyện tập ngay →',
+    },
+    {
+      id: 'new-skills',
+      image: `${base}art/banners/new-skills.jpg`,
+      kicker: 'WeirdChess · Ra mắt',
+      title: 'Bộ kĩ năng mới đã ra mắt — đưa vào thực chiến ngay!',
+      subtitle: '11 kỹ năng ẩn, 12 thẻ bài phép và 3 thời tiết động đang chờ bạn thử sức cùng Bot Weird.',
+      to: '/weird-bot',
+      ctaLabel: 'Thực chiến ngay →',
+    },
+    {
+      id: 'coach-mode',
+      image: `${base}art/banners/coach-mode.jpg`,
+      kicker: 'Chế độ Huấn luyện viên',
+      title: 'Cải thiện lối chơi bằng chế độ HLV, thử ngay!',
+      subtitle: 'Radar cảnh báo mối đe dọa, gợi ý 2 nấc và thử lại nước sai ngay trên bàn cờ.',
+      to: '/coach',
+      ctaLabel: 'Thử chế độ HLV →',
+    },
+  ];
+}
+
+export default function LobbyShowcaseStrip({
+  items,
+}: {
+  /** Danh sách ảnh banner tùy chọn; luôn giới hạn tối đa MAX_LOBBY_BANNERS (10) ảnh. */
+  items?: readonly LobbyBannerItem[];
+}) {
   const [progress, setProgress] = useState(readProgress);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     setProgress(readProgress());
     return onProgressMerged(() => setProgress(readProgress()));
   }, []);
 
-  const isPaused = paused || helpTab !== null;
+  const banners = useMemo(
+    () => (items ?? buildDefaultBanners(progress)).slice(0, MAX_LOBBY_BANNERS),
+    [items, progress],
+  );
+
+  const count = banners.length;
+  const safeIdx = count > 0 ? slideIdx % count : 0;
 
   useEffect(() => {
-    if (isPaused) return;
+    if (paused || count <= 1) return;
     const id = window.setInterval(() => {
-      setSlideIdx((cur) => (cur + 1) % SLIDES.length);
+      setSlideIdx((cur) => (cur + 1) % count);
     }, LOBBY_STRIP_INTERVAL_MS);
     return () => window.clearInterval(id);
-  }, [isPaused, slideIdx]);
+  }, [paused, count, safeIdx]);
 
-  const currentSlide = SLIDES[slideIdx];
-  const currentTip = WEIRD_TIPS[tipIdx];
+  if (count === 0) return null;
 
-  const go = (next: number) => setSlideIdx((next + SLIDES.length) % SLIDES.length);
+  const current = banners[safeIdx];
+  const go = (next: number) => setSlideIdx((next + count) % count);
 
   return (
     <section
       className="wc-panel wcl-strip"
-      aria-label="Góc nhanh WeirdChess"
+      aria-label="Banner nổi bật WeirdChess"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -106,155 +128,68 @@ export default function LobbyShowcaseStrip() {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
       }}
     >
-      <div className="wcl-head">
-        <div className="wcl-tabs" role="tablist" aria-label="Mục nổi bật ở Sảnh">
-          {SLIDES.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={i === slideIdx}
-              className="wcl-tab"
-              onClick={() => setSlideIdx(i)}
-            >
-              {s.label}
-            </button>
-          ))}
+      <Link
+        key={current.id}
+        to={current.to}
+        className="wcl-banner-link"
+        aria-label={`${current.title} — ${current.ctaLabel}`}
+      >
+        <img
+          className="wcl-banner-img"
+          src={current.image}
+          alt=""
+          loading={safeIdx === 0 ? 'eager' : 'lazy'}
+        />
+        <div className="wcl-banner-scrim" aria-hidden="true" />
+        <div className="wcl-banner-copy">
+          <span className="wcl-banner-kicker">{current.kicker}</span>
+          <h3 className="wcl-banner-title">{current.title}</h3>
+          <p className="wcl-banner-sub">{current.subtitle}</p>
+          <span className="wcl-banner-cta">{current.ctaLabel}</span>
         </div>
-        <div className="wcl-nav">
-          <span className="wcl-timer-tag" aria-hidden="true">
-            {isPaused ? 'Tạm dừng' : '10s'}
-          </span>
+      </Link>
+
+      {count > 1 && (
+        <>
           <button
             type="button"
-            className="wc-btn wcl-arrow"
-            aria-label="Mục trước"
-            onClick={() => go(slideIdx - 1)}
+            className="wcl-edge-btn prev"
+            aria-label="Ảnh trước"
+            onClick={() => go(safeIdx - 1)}
           >
             ‹
           </button>
           <button
             type="button"
-            className="wc-btn wcl-arrow"
-            aria-label="Mục tiếp theo"
-            onClick={() => go(slideIdx + 1)}
+            className="wcl-edge-btn next"
+            aria-label="Ảnh tiếp theo"
+            onClick={() => go(safeIdx + 1)}
           >
             ›
           </button>
-        </div>
-      </div>
 
-      <div className="wcl-body" role="tabpanel" aria-label={currentSlide.label}>
-        {currentSlide.id === 'tips' && (
-          <div className="wcl-slide wcl-slide-tip">
-            <img className="px wcl-tip-icon" src={currentTip.icon} alt="" width={44} height={44} />
-            <div className="wcl-tip-copy">
-              <h3>{currentTip.title}</h3>
-              <p>{currentTip.text}</p>
-            </div>
-            <div className="wcl-actions">
+          <div className="wcl-dots" role="tablist" aria-label="Chọn ảnh banner">
+            {banners.map((b, i) => (
               <button
+                key={b.id}
                 type="button"
-                className="wc-btn"
-                onClick={() => setTipIdx((i) => (i + 1) % WEIRD_TIPS.length)}
-              >
-                Mẹo khác ↻
-              </button>
-              <Link className="wc-btn primary" to="/guide">Hướng dẫn nhanh</Link>
-            </div>
+                role="tab"
+                aria-selected={i === safeIdx}
+                aria-label={`Ảnh ${i + 1}: ${b.title}`}
+                className="wcl-dot"
+                onClick={() => setSlideIdx(i)}
+              />
+            ))}
           </div>
-        )}
 
-        {currentSlide.id === 'weather' && (
-          <div className="wcl-slide wcl-slide-weather">
-            <div className="wcl-weather-pills">
-              {WEATHER_GUIDES.map((w) => (
-                <div key={w.kind} className="wcl-weather-chip">
-                  <img className="px" src={w.icon} alt="" width={28} height={28} />
-                  <div>
-                    <strong>{w.name}</strong>
-                    <span>{w.skills.map((sk) => sk.name).join(' · ')}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="wcl-actions">
-              <button type="button" className="wc-btn" onClick={() => setHelpTab('weather')}>
-                Xem Thời tiết
-              </button>
-              <button type="button" className="wc-btn primary" onClick={() => setHelpTab('cards')}>
-                Xem 12 Thẻ bài
-              </button>
-            </div>
+          <div className="wcl-progress-track" aria-hidden="true">
+            <div
+              key={safeIdx}
+              className={`wcl-progress-fill${paused ? ' paused' : ''}`}
+            />
           </div>
-        )}
-
-        {currentSlide.id === 'progress' && (
-          <div className="wcl-slide wcl-slide-progress">
-            <div className="wcl-stats">
-              <div className="wcl-stat">
-                <img className="px" src={pieceSrc('wn')} alt="" width={28} height={28} />
-                <div>
-                  <b>{progress.puzzlesSolved}/{PUZZLES.length}</b>
-                  <span>Puzzle đã giải</span>
-                </div>
-              </div>
-              <div className="wcl-stat">
-                <img className="px" src="/art/icons/confident.png" alt="" width={28} height={28} />
-                <div>
-                  <b>{progress.bestStreak}</b>
-                  <span>Kỷ lục Streak</span>
-                </div>
-              </div>
-              <div className="wcl-stat">
-                <img className="px" src={pieceSrc('wq')} alt="" width={28} height={28} />
-                <div>
-                  <b>{progress.lessonsDone}/{LESSONS.length}</b>
-                  <span>Bài Khóa học</span>
-                </div>
-              </div>
-            </div>
-            <div className="wcl-actions">
-              <Link className="wc-btn primary" to="/puzzles">Giải Puzzle</Link>
-              <Link className="wc-btn" to="/courses">Học tiếp</Link>
-            </div>
-          </div>
-        )}
-
-        {currentSlide.id === 'featured' && (
-          <div className="wcl-slide wcl-slide-featured">
-            <div className="wcl-promo">
-              <img className="px" src={pieceSrc('bq')} alt="" width={36} height={36} />
-              <div>
-                <h3>Cửa hàng Skin &amp; VFX</h3>
-                <p>Dùng Wpoint thử &amp; mở khóa Anh Đào, Royal Crimson, Pet Board, Horrorfic Chess.</p>
-              </div>
-              <Link className="wc-btn primary" to="/shop">Ghé Shop</Link>
-            </div>
-            <div className="wcl-promo">
-              <img className="px" src={pieceSrc('wk')} alt="" width={36} height={36} />
-              <div>
-                <h3>Đấu cùng Huấn luyện viên</h3>
-                <p>Radar cảnh báo mối đe dọa, gợi ý 2 nấc &amp; thử nước khác ngay trong trận.</p>
-              </div>
-              <Link className="wc-btn" to="/coach">Đấu HLV</Link>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="wcl-progress-track" aria-hidden="true">
-        <div
-          key={slideIdx}
-          className={`wcl-progress-fill${isPaused ? ' paused' : ''}`}
-        />
-      </div>
-
-      <QuickHelpModal
-        open={helpTab !== null}
-        onClose={() => setHelpTab(null)}
-        initialTab={helpTab ?? 'weather'}
-      />
+        </>
+      )}
     </section>
   );
 }
