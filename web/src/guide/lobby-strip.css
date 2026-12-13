@@ -1,0 +1,304 @@
+/* Auto-advancing 10s Lobby Showcase Strip (bottom full-width band in /menu).
+ * Uses strictly theme.css custom properties (passes no-hardcoded-colors.test.ts).
+ */
+
+.wcl-strip {
+  grid-area: strip;
+  position: relative;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.wcl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--edge);
+}
+
+.wcl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wcl-tab {
+  padding: 5px 10px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text-2);
+  font: 700 13px / 1.1 var(--font-pixel);
+  cursor: pointer;
+}
+
+.wcl-tab:hover,
+.wcl-tab:focus-visible {
+  color: var(--text);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.wcl-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.wcl-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wcl-timer-tag {
+  font: 700 12px / 1 var(--font-pixel);
+  color: var(--text-2);
+  padding: 4px 6px;
+  border: 1px solid var(--edge);
+  background: var(--panel-2);
+}
+
+.wcl-arrow {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 2px 8px;
+  justify-content: center;
+  font: 700 16px / 1 var(--font-pixel);
+}
+
+.wcl-body {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+}
+
+.wcl-slide {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  animation: wcl-fade 180ms ease-out;
+}
+
+@keyframes wcl-fade {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+.wcl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: none;
+}
+
+/* Slide 1: Tips */
+.wcl-slide-tip {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.wcl-tip-icon {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+
+.wcl-tip-copy h3 {
+  margin: 0;
+  font: 700 17px / 1.2 var(--font-pixel);
+}
+
+.wcl-tip-copy p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+/* Slide 2: Weather & Cards */
+.wcl-weather-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.wcl-weather-chip {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+
+.wcl-weather-chip img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+.wcl-weather-chip strong {
+  display: block;
+  font: 700 14px / 1.15 var(--font-pixel);
+}
+
+.wcl-weather-chip span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* Slide 3: Progress */
+.wcl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.wcl-stat {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+
+.wcl-stat img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+.wcl-stat b {
+  display: block;
+  font: 700 18px / 1.1 var(--font-pixel);
+  color: var(--accent-text);
+}
+
+.wcl-stat span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* Slide 4: Featured */
+.wcl-slide-featured {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wcl-promo {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+
+.wcl-promo img {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.wcl-promo h3 {
+  margin: 0;
+  font: 700 15px / 1.2 var(--font-pixel);
+}
+
+.wcl-promo p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+
+/* 10s countdown progress line along the bottom */
+.wcl-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--panel-2);
+}
+
+.wcl-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent-deco);
+  transform-origin: left center;
+  animation: wcl-countdown 10s linear forwards;
+}
+
+.wcl-progress-fill.paused {
+  animation-play-state: paused;
+}
+
+@keyframes wcl-countdown {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wcl-slide,
+  .wcl-progress-fill {
+    animation: none;
+  }
+}
+
+:root[data-motion='reduce'] .wcl-slide,
+:root[data-motion='reduce'] .wcl-progress-fill {
+  animation: none;
+}
+
+/* Tablet & Phone 360px */
+@media (max-width: 1023px) {
+  .wcl-slide,
+  .wcl-slide-tip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .wcl-slide-tip {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .wcl-slide-tip .wcl-actions {
+    grid-column: 1 / -1;
+  }
+  .wcl-slide-featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .wcl-weather-pills,
+  .wcl-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wcl-promo {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .wcl-promo .wc-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

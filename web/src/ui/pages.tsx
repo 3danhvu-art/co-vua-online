@@ -12,6 +12,7 @@ import type { Theme, ThemeChoice } from './theme';
 import { useSkin } from './SkinProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { WpointChip } from '../shop/WalletContext';
+import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
 import { PixelScroll } from './PixelScroll';
 import { playEffect, startAmbient } from '../vfx';
 import { Link, NavLink } from 'react-router';
@@ -616,6 +617,8 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             </div>
           </PixelScroll>
         </section>
+
+        <LobbyShowcaseStrip />
       </main>
     </div>
   );
