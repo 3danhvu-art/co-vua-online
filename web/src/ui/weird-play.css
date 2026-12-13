@@ -301,12 +301,13 @@ h3.wcw-weather-line { align-items: center; }
 .wcw-table .wc-panel, .wcw-weather { padding: 12px; }
 .wcw-table .wc-panel-title { margin-bottom: 8px; padding-bottom: 6px; }
 .wcw-table .wcw-row { position: relative; padding: 5px; gap: 6px; grid-template-columns: 36px minmax(0,1fr); }
-.wcw-table .wcw-turn { position: absolute; right: 32px; top: 10px; pointer-events: none; }
+.wcw-table .wcw-turn { margin-inline-start: auto; }
 .wcw-player-toggle {
   display: flex; align-items: center; justify-content: space-between;
   width: 100%; background: none; border: 0; color: var(--text); cursor: pointer;
-  min-height: 24px; padding: 0;
+  min-height: 24px; padding: 0; gap: 5px; flex-wrap: wrap;
 }
+.wcw-player-toggle b { min-width: 0; overflow-wrap: anywhere; }
 .wcw-player-toggle span { color: var(--accent-text); font-weight: bold; }
 .wcw-table .wcw-names li { display: flex; gap: 4px; align-items: center; }
 .wcw-roster[data-expanded=false] .wcw-names { gap: 4px; }

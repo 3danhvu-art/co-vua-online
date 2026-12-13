@@ -1,4 +1,4 @@
-/* Keep the match columns together and pan the table on narrow displays. */
+/* Full table layout for wide displays. */
 .wc-shell:has(.wcw-card-layout) > .wc-top { display: none; }
 .wcw-card-viewport {
   --card-size: 128px;
@@ -7,7 +7,6 @@
   --card-gap: 6px;
   --card-peek: 52px;
   --card-frame: 16px;
-  --card-sidebar: 232px;
   --card-column-gap: 16px;
   --card-rail-left: 38px;
   --card-rail-right: 44px;
@@ -15,16 +14,15 @@
   --card-stage-width: calc(var(--card-board-size) + var(--card-rail-left) + var(--card-rail-right) + 12px);
   --card-rack: var(--card-peek);
   padding: 10px 0 8px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
+  min-width: 0;
 }
 .wcw-card-viewport[data-full-cards] { --card-rack: calc(var(--card-size) + var(--card-edge)); }
 .wcw-card-table.wcw-table {
-  width: clamp(calc(var(--card-stage-width) + 2 * (var(--card-sidebar) + var(--card-column-gap) + 12px)), 100%, 1500px);
+  width: min(100%, 1500px);
   max-width: none;
   margin: 0 auto;
   padding: 0 12px;
-  grid-template-columns: minmax(var(--card-sidebar), 1fr) var(--card-stage-width) minmax(var(--card-sidebar), 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--card-stage-width) minmax(0, 1fr);
   grid-template-rows: var(--card-top) auto var(--card-rack);
   gap: var(--card-gap) var(--card-column-gap);
 }
@@ -176,6 +174,12 @@
   border: 1px solid var(--edge);
   padding: 2px 0;
 }
+.wcw-card-viewport:not([data-full-cards]) .wcw-card-slot .wcw-card-title {
+  top: 3px;
+  bottom: auto;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
 .wcw-card-slot .wcw-card-face {
   position: absolute;
   inset: 0;
@@ -232,23 +236,65 @@
   .wcw-card-preview .wc-dialog-actions { grid-area: actions; justify-content: start; }
 }
 
-.wcw-card-pan { display: none; text-align: center; margin: 0; color: var(--text-2); font-size: 12px; padding: 4px 8px; }
-.wcw-card-viewport[data-pan] + .wcw-card-pan { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .wcw-card-slot .wcw-card-face { transition: none; }
+}
 
-@media (max-width: 560px) {
+/* Keep the board and hand in view on narrow screens. Use the match tabs for details. */
+@media (max-width: 1000px) {
   .wcw-card-viewport {
-    --card-size: 88px;
-    --card-peek: 40px;
-    --card-top: 44px;
-    --card-frame: 7px;
+    --card-board-size: clamp(208px, min(100vw - 86px, 100svh - 240px), 440px);
     --card-rail-left: 23px;
     --card-rail-right: 25px;
-    --card-board-size: clamp(248px, calc(100vw - 66px), 320px);
+    --card-frame: 7px;
+    --card-top: 44px;
+    --card-size: 88px;
+    --card-peek: 40px;
+    padding: 4px 0;
   }
+  .wcw-card-table.wcw-table {
+    width: min(100%, 600px);
+    padding: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 6px;
+  }
+  .wcw-card-table .wcw-board,
+  .wcw-card-table :is(.wcw-card-top, .wcw-card-bottom, .wcw-switch),
+  .wcw-card-table .wcw-aside[data-current] {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .wcw-card-table .wcw-board { justify-self: center; }
+  .wcw-card-table :is(.wcw-card-top, .wcw-card-bottom) {
+    width: var(--card-board-size);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  .wcw-card-table .wcw-card-top { height: var(--card-top); }
+  .wcw-card-table .wcw-card-bottom { height: var(--card-rack); }
+  .wcw-card-table .wcw-card-fan { gap: 4px; }
+  .wcw-card-table .wcw-card-slot + .wcw-card-slot { margin-left: 0; }
+  .wcw-card-table .wcw-card-slot .wcw-card-face { --fan-angle: 0deg; --fan-curve: 0px; }
+  .wcw-card-table .wcw-card-title { font-size: 12px; overflow-wrap: anywhere; }
+  .wcw-card-table .wcw-switch { display: grid; }
+  .wcw-card-table .wcw-aside[data-current] { contain: none; max-height: min(40svh, 360px); }
+  .wcw-card-table .wcw-aside[data-current='false'] { display: none; }
   .wcw-card-table .wcw-banner-mark img { width: 16px; height: 16px; }
   .wcw-card-table .wc-energy { font-size: 10px; padding-inline: 1px; }
   .wcw-card-table .wcw-banner .wcw-banner-n { font-size: 10px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .wcw-card-slot .wcw-card-face { transition: none; }
+
+@media (min-width: 600px) and (max-height: 540px) and (orientation: landscape) {
+  .wcw-card-viewport { --card-board-size: clamp(200px, 100svh - 126px, 360px); }
+  .wcw-card-viewport .wcw-card-table.wcw-table {
+    width: 100%;
+    grid-template-columns: var(--card-stage-width) minmax(0, 1fr);
+    grid-template-rows: var(--card-top) auto var(--card-rack);
+  }
+  .wcw-card-viewport .wcw-card-table .wcw-board { display: grid; grid-area: 2 / 1; }
+  .wcw-card-table .wcw-card-top { grid-area: 1 / 1; }
+  .wcw-card-table .wcw-card-bottom { grid-area: 3 / 1; }
+  .wcw-card-table .wcw-switch { grid-area: 1 / 2; }
+  .wcw-card-table .wcw-aside[data-current] { grid-area: 2 / 2 / 4 / 3; max-height: none; contain: size; }
 }

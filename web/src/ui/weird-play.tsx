@@ -242,6 +242,7 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
       <div className="wcw-roster" data-expanded={expanded}>
         <button className="wcw-player-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           <b>{label ?? t(SIDE_NAME[side])}</b>
+          {active && !over && <span className="wcw-turn">{t('toMove')}</span>}
           <span aria-hidden>{expanded ? '−' : '+'}</span>
         </button>
         {/* 8 tên ability của bên này, không kèm vị trí; chỗ duy nhất được nêu tên ability chưa lộ. */}
@@ -257,7 +258,6 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
           })}
         </ul>
       </div>
-      {active && !over && <span className="wcw-turn">{t('toMove')}</span>}
     </li>
   );
 }
@@ -318,21 +318,14 @@ export function WeirdTable({
     const area = viewport.current;
     const board = surface.current;
     if (!area || !board) return;
-    let lastWidth = 0;
     function fit() {
       if (!area || !board) return;
-      const wasPanning = area.hasAttribute('data-pan');
-      const pan = area.scrollWidth > area.clientWidth;
-      area.toggleAttribute('data-pan', pan);
-      area.tabIndex = pan ? 0 : -1;
-      if (pan && (!wasPanning || lastWidth !== area.clientWidth)) area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2;
-      lastWidth = area.clientWidth;
       const styles = getComputedStyle(area);
       const rack = parseFloat(styles.getPropertyValue('--card-size')) + parseFloat(styles.getPropertyValue('--card-edge'));
       const top = parseFloat(styles.getPropertyValue('--card-top'));
       const gaps = 2 * parseFloat(styles.getPropertyValue('--card-gap'));
       const available = (window.visualViewport?.height ?? window.innerHeight) - Math.max(0, area.getBoundingClientRect().top);
-      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + (pan ? 40 : 18) <= available);
+      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + 18 <= available);
     }
     fit();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
@@ -410,7 +403,6 @@ export function WeirdTable({
       <div className="wcw-card-viewport" ref={viewport} role="region" aria-label={t('weirdChessboard')}>
         {table}
       </div>
-      <p className="wcw-card-pan">{t('cards.pan')}</p>
     </div>
   );
 }
