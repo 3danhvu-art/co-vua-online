@@ -9,6 +9,7 @@ python3 crimson.py   # -> web/public/art/skins/royal-crimson/bg-*.png, fx-glint.
 python3 pet.py       # -> web/public/art/skins/pet-board/bg-*.png (phòng chơi: giấy dán tường, ván gỗ, cửa sổ, tranh, tháp mèo, góc chơi, thảm), ui-tag.png, fx-paw.png
 python3 pet_sprites.py # -> web/public/art/skins/pet-board/fx-pet-*.png (thú cưng có thân: mèo trắng, mèo xám, shiba, hamster, ếch, thỏ)
 python3 scroll_knobs.py # -> web/public/art/skins/*/ui-scroll-knob.png (núm 14x14 của thanh cuộn pixel, token --sb-knob)
+python3 horrorfic.py   # -> bg-scene-{day,night}.png (Ngày: thánh đường sụp đổ, horrorfic_day.py; Đêm: nghĩa địa dưới trăng, horrorfic_night.py; dùng scene_px.py, horrorfic_nave.py), ui-scroll-knob-{day,night}.png
 python3 sun_moon_board.py # -> web/public/art/skins/sun-moon-goddess/ (12 quân v6 từ sun_moon_v6.py, bàn Song Giới, 12 props, khung 360px, preview, skin.json)
 node sun_moon_vfx.mjs     # -> web/public/art/skins/sun-moon-goddess/fx/ (8 strip move/capture bằng pixelfx + piece-vfx.json)
 python3 sun_moon_scene_vfx.py # -> web/public/art/skins/sun-moon-goddess/fx/ (frame-vfx, frame-win-sun/moon, idle-ground, win-white/black + ground-vfx.json)

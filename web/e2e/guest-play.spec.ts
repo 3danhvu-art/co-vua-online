@@ -4,6 +4,20 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('wc-locale', 'vi'));
 });
 
+test('khách đổi giữa gói âm thanh điện tử và gỗ, rồi tải lại trang', async ({ page }) => {
+  await page.goto('/settings');
+  const wood = page.getByRole('radio', { name: 'Gỗ cổ điển' });
+  const electronic = page.getByRole('radio', { name: 'Điện tử', exact: true });
+  await expect(wood).toBeChecked();
+  await electronic.check();
+  await expect(electronic).toBeChecked();
+  await page.reload();
+  await expect(electronic).toBeChecked();
+  await wood.check();
+  await page.reload();
+  await expect(wood).toBeChecked();
+});
+
 test('khách chọn đúng hai chế độ và URL riêng yêu cầu đăng nhập', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');

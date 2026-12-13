@@ -74,7 +74,22 @@ Shop đọc độ hiếm từ bảng `skins` trên Supabase, nên cần Dev thê
 - Cần thêm hiệu ứng `mate` trên **ô vua bị chiếu hết** (cả vua của mình lẫn vua đối thủ), skin của bên bị chiếu hết, trong `boardFx` (`web/src/ui/board-fx.tsx`). Hiện `result-*` chỉ gắn vào vua bên dưới bàn và không phân biệt chiếu hết với đầu hàng/hết giờ. AI 2 đã có sprite `mate` (vương miện văng) cho Royal Crimson.
 - Royal Crimson có thêm `promote` (bậc epic) và `result-win/lose/draw` (bậc legendary) theo yêu cầu chủ dự án. Nếu nâng bậc skin thì cần sửa `rarity` trong bảng `skins` trên Supabase.
 
-## 6. Sun / Moon Goddess (`sun-moon-goddess`, epic): nối lớp nền bàn cờ & khung chiếm màu (gửi Dev & Role 1, 2026-12-13)
+## 6. Yêu cầu VFX thẻ bài (Dev gửi AI 2, 2026-12-13)
+
+Spec: `docs/superpowers/specs/2026-12-12-the-bai-design.md` mục 6. Luật và sự kiện đã xong; web chưa phát VFX nào cho bài (`web/src/weird/vfxPlan.ts` bỏ qua các sự kiện dưới). Tên hiệu ứng đề nghị và sự kiện kích hoạt:
+
+| Tên | Sự kiện (`WeirdEvent`) | Ô |
+|---|---|---|
+| `card.play` | `card` (mọi lá) | `targets` (lá không mục tiêu: giữa bàn) |
+| `card.draw` | `draw` | không ô, chạy ở tay bài |
+| `card.fog` | `card` với `card === 'fog'` (bật loop sương), tan khi `cards.fog` về null | 4 hàng phía chủ sương |
+| `card.ghostEnd` | `ghostEnd`: bóng giả trượt từ `from` về `to` | `pieces[].from → pieces[].to` |
+| `card.ghostHit` | `ghostHit`: bóng giả tan | `square` |
+| `card.reveal` | `reveal`: quân Trợ Quân hiện loại thật | `square` |
+
+Lưu ý ẩn thông tin: hiệu ứng trong vùng sương hay ở vị trí thật của quân Lượt Ma không được chạy trên màn của đối thủ (web lọc theo góc nhìn trước khi phát).
+
+## 7. Sun / Moon Goddess (`sun-moon-goddess`, epic): nối lớp nền bàn cờ & khung chiếm màu (gửi Dev & Role 1, 2026-12-13)
 
 Chủ dự án đã duyệt bộ art (v6 + Thánh Điện Song Giới + 12 di tích + khung 360px) và VFX di chuyển/ăn quân, đồng thời yêu cầu hiệu ứng **khung bàn cờ** và **nền bàn cờ chiếm màu khi thắng/thua** (bên thắng tràn màu chiếm toàn bộ nửa sân & khung bên thua). Toàn bộ tài sản đã xuất theo đúng định dạng kiến trúc Horrorfic tại `web/public/art/skins/sun-moon-goddess/fx/` kèm metadata `ground-vfx.json` và `piece-vfx.json`:
 
@@ -85,4 +100,3 @@ Chủ dự án đã duyệt bộ art (v6 + Thánh Điện Song Giới + 12 di t�
   - Trong ván (`idle`): `fx/frame-vfx.png` (lưới 6×4 = 24 khung, 360×360, lỗ 20..339 trong suốt, 130ms/khung, loop).
   - Khi có người thắng: đổi sang `fx/frame-win-sun.png` (`winner === 'w'`) hoặc `fx/frame-win-moon.png` (`winner === 'b'`) — lưới 6×4 = 24 khung, 90ms/khung, `holdFinal: true`, đồng bộ nhịp với nền bàn.
 - **Move & Capture:** đã gắn trực tiếp bằng CSS `.wc-fx[data-skin='sun-moon-goddess']` trong `web/src/ui/board-effects.css`, tự chạy ngay khi skin được đăng ký vào `SKINS` (`web/src/ui/skin.ts`) và Supabase (`rarity = 'epic'`).
-

@@ -37,7 +37,7 @@ type Props = {
   skill: { code: SkillCode; state: 'locked' | 'ready' | 'used' } | null;
   onSkill: () => void;
   weather: { slots: readonly WeatherSlot[]; turn: number };
-  piece: { code: PieceCode; square: string; abilities: readonly AbilityCode[]; status?: string[] } | null;
+  piece: { code: PieceCode; square: string; abilities: readonly AbilityCode[]; shown?: readonly AbilityCode[]; own?: boolean; status?: string[] } | null;
   pieceSrc: (code: PieceCode) => string;
   log: readonly LogEntry[];
   board: ComponentProps<typeof PixelBoard>;
@@ -253,7 +253,7 @@ function SkillButton({ code, state, onUse }: { code: SkillCode; state: 'locked' 
 
 export type PieceInfo = NonNullable<Props['piece']>;
 
-/** `emptyText`: chữ khi quân không có ability để liệt kê (Weird: "Chưa lộ ability", vì ability ẩn không được hiện). */
+/** Quân đối phương chỉ công bố số kỹ năng đã lộ. */
 export function PiecePanel({ piece, pieceSrc, emptyText }: {
   piece: Props['piece']; pieceSrc: (c: PieceCode) => string; emptyText?: string;
 }) {
@@ -265,13 +265,17 @@ export function PiecePanel({ piece, pieceSrc, emptyText }: {
       </Panel>
     );
   }
+  const countKey = piece.own === undefined ? 'abilityCount' : piece.own ? 'skill.total' : 'skill.publicCount';
+  const summary = piece.abilities.length
+    ? t(countKey, piece.abilities.length)
+    : piece.own ? t('noAbilities') : (emptyText ?? t('noAbilities'));
   return (
     <Panel className="wcm-piece" aria-label={t('selectedPiece')}>
       <div className="wcm-piece-head">
         <img className="px wcm-piece-sprite" src={pieceSrc(piece.code)} alt="" width={80} height={80} />
         <div>
           <h2 className="wcm-piece-name">{pieceKind(piece.code, t)} {piece.square}</h2>
-          <small>{t(SIDE_NAME[piece.code[0] as Side])} · {piece.abilities.length ? t('abilityCount', piece.abilities.length) : (emptyText ?? t('noAbilities'))}</small>
+          <small>{t(SIDE_NAME[piece.code[0] as Side])} · {summary}</small>
         </div>
       </div>
       {piece.status?.map((s) => <p key={s} className="wcm-status">{s}</p>)}
@@ -279,7 +283,15 @@ export function PiecePanel({ piece, pieceSrc, emptyText }: {
         {piece.abilities.map((a) => (
           <li key={a}>
             <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
-            <span><strong>{ABILITY[a].name}</strong> <em>{ABILITY[a].group}</em><br />{ABILITY[a].text}</span>
+            <span>
+              <strong>{ABILITY[a].name}</strong>{' '}
+              {piece.shown
+                ? <em className="wcw-disclosure" data-revealed={piece.shown.includes(a)}>
+                    {t(piece.shown.includes(a) ? 'skill.revealed' : 'skill.hidden')}
+                  </em>
+                : <em>{ABILITY[a].group}</em>}
+              <br />{ABILITY[a].text}
+            </span>
           </li>
         ))}
       </ul>

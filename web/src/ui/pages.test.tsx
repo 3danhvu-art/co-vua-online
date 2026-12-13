@@ -103,9 +103,18 @@ describe('Menu', () => {
     expect((screen.getByRole('radio', { name: 'Cổ điển' }) as HTMLInputElement).checked).toBe(true);
   });
   it('mô tả ability Weird đúng luật v2: biết bộ ability, không biết quân nào giữ', () => {
-    render(<MemoryRouter><Landing theme="dark" onToggleTheme={() => {}} pieceSrc={() => 'p.png'} /></MemoryRouter>);
+    const onToggleTheme = vi.fn();
+    render(<MemoryRouter><Landing theme="dark" onToggleTheme={onToggleTheme} pieceSrc={() => 'p.png'} /></MemoryRouter>);
     expect(document.body.textContent).toContain('biết bạn mang ability nào nhưng không biết quân nào giữ');
     expect(document.body.textContent).not.toContain('luôn thấy quân nào có gì');
+    expect(document.body.textContent).toContain('Skin bàn cờ & hiệu ứng VFX');
+    expect(document.body.textContent).not.toContain('Cổng Không Gian');
+    expect(document.querySelectorAll('.wcp-vfx-layer')).toHaveLength(2);
+    expect(document.querySelectorAll('.wcp-ticker-track')).toHaveLength(2);
+    const footer = document.querySelector('footer.wcp-foot')!;
+    expect(footer.textContent).toContain('Stockfish.js (GPLv3)');
+    fireEvent.click(within(footer as HTMLElement).getByRole('button', { name: /Đổi nền Ngày \/ Đêm/ }));
+    expect(onToggleTheme).toHaveBeenCalledOnce();
   });
 
   it('Elo Weird hiện "—" khi chưa có', () => {
@@ -131,9 +140,11 @@ describe('Menu', () => {
     expect(href('Bàn phân tích')).toBe('/analysis');
     expect(href('Xếp bàn cờ')).toBe('/editor');
     expect(href('Lịch sử')).toBe('/history');
+    expect(href('Hướng dẫn')).toBe('/guide');
     expect(href('Cài đặt')).toBe('/settings');
     const weird = within(screen.getByRole('region', { name: 'Kỹ năng Weird' }));
     expect(weird.getByRole('link', { name: 'Thử bộ kỹ năng' }).getAttribute('href')).toBe('/weird');
+    expect(weird.getByRole('link', { name: 'Hướng dẫn' }).getAttribute('href')).toBe('/guide');
     expect(weird.getByRole('heading', { name: 'Grimoire Sắp có' })).toBeTruthy();
     expect(weird.queryByRole('link', { name: /Grimoire/ })).toBeNull();
   });

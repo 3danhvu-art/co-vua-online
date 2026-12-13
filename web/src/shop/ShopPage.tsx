@@ -34,7 +34,7 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
 };
 
 /** A shop preview stays independent of the paid Wpoint catalogue until a paid release is configured. */
-const HORRORFIC_TRIAL: CatalogSkin = { id: HORRORFIC, baseTheme: 'dark', price: null, source: 'shop', rarity: 'legendary', sort: 40 };
+const HORRORFIC_TRIAL: CatalogSkin = { id: HORRORFIC, baseTheme: null, price: null, source: 'shop', rarity: 'legendary', sort: 40 };
 
 const ERRORS: Record<ShopError, MessageKey> = {
   notEnough: 'shop.error.notEnough',
@@ -53,7 +53,7 @@ export function SkinPreview({ skin, mini = false }: { skin: SkinDef; mini?: bool
   }
   const src = pieceSrcFor(skin);
   return (
-    <div className={`wcs-preview${mini ? ' mini' : ''}`} data-skin={skin.id} data-theme={skin.baseTheme ?? undefined} aria-hidden>
+    <div className={`wcs-preview${mini ? ' mini' : ''}`} data-skin={skin.id} data-theme={skin.baseTheme ?? chosenTheme()} aria-hidden>
       <div className="wcs-preview-board">
         {PREVIEW.map((piece, i) => (
           <span key={i} className={(Math.floor(i / 4) + i) % 2 ? 'dark' : 'light'}>

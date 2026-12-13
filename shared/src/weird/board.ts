@@ -1,4 +1,5 @@
 import type { Color } from '../rules';
+import type { Cards } from './cards/types';
 import type { Weather } from './weather/types';
 
 /** 'z' là Zombie: quân sinh ra từ ability Zombie, vẽ như Tốt. */
@@ -41,6 +42,10 @@ export type Piece = {
   stun: number;
   /** Số nước bị yếu. */
   weak: number;
+  /** Quân Trợ Quân chưa hiện (đang chờ `wait` lượt): đối thủ thấy là Tốt, không chiếu. */
+  masked?: true;
+  /** Quân giả dạng đã bị Lộ Diện: đối thủ thấy loại thật và số chờ (vẫn đứng chờ). */
+  known?: true;
 };
 
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };
@@ -60,6 +65,8 @@ export type WeirdState = {
   extra: number | null;
   /** Thời tiết bàn cờ; null khi không có. */
   weather: Weather | null;
+  /** Thẻ bài; null khi ván không có bộ bài. */
+  cards: Cards | null;
 };
 
 /** Ability được lắp và chưa kích hoạt. */
@@ -150,5 +157,6 @@ export function boardFromFen(fen: string): Omit<WeirdState, 'seen'> {
     fullmove: Number(full ?? 1),
     extra: null,
     weather: null,
+    cards: null,
   };
 }

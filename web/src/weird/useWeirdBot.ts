@@ -3,16 +3,23 @@ import {
   advanceWeird,
   type BotLevel,
   type Candidate,
+  CARD_INFO,
+  type CardInput,
+  cardTargets,
   type Color,
   evaluateWeirdBot,
   LEVELS,
+  isGhostAction,
+  isMoveAction,
   type MoveInput,
   type Played,
+  playAction,
   playWeird,
   stateFromHintSnapshot,
   toMoveInput,
   weirdHintSnapshot,
   weirdLegalMoves,
+  type WeirdAction,
   type WeirdState,
   weirdStatus,
 } from 'shared';
@@ -77,11 +84,87 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
   throw new Error('Weird bot: không có nước đi được (ván đã xong?)');
 }
 
+/** Loại quân thử cho Trợ Quân khi đánh lá dự phòng (mạnh trước). */
+const REINFORCE_PIECES = ['q', 'r', 'b', 'n', 'p'] as const;
+
+/**
+ * Dự phòng khi máy không còn nước thật (ván chưa hết nhờ lá "tính nước"): lá tính nước đầu tiên trên tay
+ * đánh được trên ván thật, mục tiêu lấy theo luật thật (cardTargets real). null nếu không có.
+ */
+export function realCardAction(state: WeirdState): { action: CardInput; played: Played } | null {
+  const hand = state.cards?.[state.turn].hand ?? [];
+  for (const [index, card] of hand.entries()) {
+    if (!CARD_INFO[card].costsMove) continue;
+    for (const targets of cardTargets(state, card, true)) {
+      for (const piece of card === 'reinforce' ? REINFORCE_PIECES : [undefined]) {
+        const action: CardInput = { card, hand: index, ...(targets.length ? { targets: [...targets] } : {}), ...(piece ? { piece } : {}) };
+        const played = playAction(state, action);
+        if (played && played !== 'forbidden') return { action, played };
+      }
+    }
+  }
+  return null;
+}
+
+/** Lượt máy đã đi: mọi hành động đã áp (để lưu như hành động của người), state sau cùng, sự kiện gộp. */
+export type BotTurnPlayed = Played & { actions: WeirdAction[] };
+
+/**
+ * Áp lượt của máy trên trạng thái thật bằng playAction, lần lượt: actions (đổi bài, lá, nước giả…) do máy lập
+ * trên góc nhìn của nó; hành động không áp được trên ván thật (luật ẩn) thì bỏ qua. Lượt chưa kết thúc thì:
+ * trong Lượt Ma của máy đi nước giả rỗng (không bao giờ nước thật), còn lại đi nước theo candidates (applyBotTurn).
+ * Ván phải chưa xong.
+ */
+export function applyBotActions(state: WeirdState, actions: readonly WeirdAction[], candidates: Candidate[]): BotTurnPlayed {
+  const side = state.turn;
+  let current = state;
+  const done: WeirdAction[] = [];
+  const events: Played['events'] = [];
+  const notation: string[] = [];
+  let ended = false;
+  const record = (action: WeirdAction, played: Played) => {
+    done.push(action);
+    events.push(...played.events);
+    notation.push(played.notation);
+    // Kết thúc lượt: nước đi, nước giả, hay lá đổi lượt (lá tính nước; Lượt Ma thì chờ nước giả).
+    ended = isMoveAction(action) || isGhostAction(action) || played.state.turn !== current.turn;
+    current = played.state;
+  };
+  for (const action of actions) {
+    if (ended || weirdStatus(current).over) break;
+    const result = playAction(current, action);
+    if (result && result !== 'forbidden') record(action, result);
+  }
+  const skipGhost = () => {
+    const skip = { ghost: null };
+    const result = playAction(current, skip);
+    if (!result || result === 'forbidden') throw new Error('Weird bot: không đi được nước giả');
+    record(skip, result);
+  };
+  if (!ended && !weirdStatus(current).over) {
+    if (current.cards?.ghost?.color === side) skipGhost();
+    else {
+      try {
+        const { move, ...played } = applyBotTurn(current, candidates);
+        record(move, played);
+      } catch (error) {
+        // Không còn nước thật (lá tính nước đã lập hỏng trên ván thật): đánh lá tính nước khác đánh được.
+        const fallback = realCardAction(current);
+        if (!fallback) throw error;
+        record(fallback.action, fallback.played);
+        // Lá dự phòng là Lượt Ma: lượt kết thúc bằng nước giả rỗng.
+        if (!ended && !weirdStatus(current).over && current.cards?.ghost?.color === side) skipGhost();
+      }
+    }
+  }
+  return { state: current, events, notation: notation.join(' '), actions: done };
+}
+
 type Options = {
   state: WeirdState;
   botSide: Color;
   level: BotLevel;
-  onPlayed: (played: BotPlayed) => void;
+  onPlayed: (played: BotTurnPlayed) => void;
   createWorker?: () => BotWorker;
 };
 
@@ -119,13 +202,13 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
     watchdog.current = null;
   }).current;
 
-  const respond = useRef((id: number, candidates: Candidate[]) => {
+  const respond = useRef((id: number, candidates: Candidate[], actions: readonly WeirdAction[] = []) => {
     const { id: latest, sent } = request.current;
     if (id !== latest || !sent || sent !== stateRef.current) return;
     settle();
-    let played: BotPlayed;
+    let played: BotTurnPlayed;
     try {
-      played = applyBotTurn(sent, candidates);
+      played = applyBotActions(sent, actions, candidates);
     } catch (error) {
       // Không để lượt máy treo ở "đang nghĩ"; trạng thái ván giữ nguyên.
       console.error(error);
@@ -147,7 +230,7 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
     }
     // Worker đã bị bỏ thì mọi tin nhắn / lỗi của nó đều thuộc yêu cầu cũ.
     worker.onmessage = ({ data }) => {
-      if (workerRef.current === worker) respond(data.id, data.candidates);
+      if (workerRef.current === worker) respond(data.id, data.candidates, data.actions);
     };
     worker.onerror = () => {
       if (workerRef.current !== worker) return;

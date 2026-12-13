@@ -28,9 +28,10 @@ function memoryStorage(initial: Record<string, string> = {}): Storage {
 }
 
 describe('Audio themes constants', () => {
-  it('khai báo đủ 6 gói âm thanh và 13 sự kiện SFX chuẩn', () => {
+  it('khai báo đủ 7 gói âm thanh và 13 sự kiện SFX chuẩn', () => {
     expect(SOUND_PACK_IDS).toEqual([
       'chess-default',
+      'chess-electronic',
       'pixel-default',
       'classic-dark',
       'meadow-light',
@@ -73,6 +74,9 @@ describe('AudioSettings & SoundManager', () => {
     expect(sfxUrl('move', 'chess-default', '/')).toBe('/audio/sfx/chess-default/move.wav');
     expect(sfxUrl('check', 'pixel-default', '/co-vua')).toBe('/co-vua/audio/sfx/pixel-default/check.wav');
     expect(sfxUrl('game-win', 'sakura-blossom', '/app/')).toBe('/app/audio/sfx/sakura-blossom/game-win.wav');
+    for (const pack of ['chess-default', 'chess-electronic'] as const) {
+      expect(sfxUrl('online-reconnected', pack, '/app/')).toBe('/app/audio/sfx/online/online-reconnected.wav');
+    }
   });
 
   it('phát âm thanh qua factory, cache theo gói+tên, chống spam lặp nhanh và bắt lỗi play() bị chặn', () => {

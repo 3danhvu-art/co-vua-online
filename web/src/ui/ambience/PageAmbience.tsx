@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSkin } from '../SkinProvider';
 import { reducedMotion } from '../theme';
+import HorrorficAmbience, { type HorrorMode } from './HorrorficAmbience';
 import './ambience.css';
 
 /**
@@ -12,6 +13,8 @@ import './ambience.css';
  * - Pet Board: thú cưng có thân đầy đủ ngồi ở chỗ quen (mèo trắng trên tháp, shiba trên nệm, mèo xám cạnh tháp,
  *   hamster cạnh giỏ đồ chơi) và vẫy đuôi. Thỉnh thoảng một con đi dạo ra giữa sàn, ngồi nghỉ rồi về chỗ; hoặc ếch vua,
  *   thỏ hậu (có khi cả hai) nhảy ngang qua sàn.
+ * - Horrorfic Chess: hiệu ứng riêng cho cảnh Đêm (nghĩa địa) và Ngày (thánh đường sụp đổ), có phản ứng khi rê chuột
+ *   vào vật trong cảnh (HorrorficAmbience.tsx). Theo nút Ngày/Đêm như giao diện của skin.
  * Tắt hẳn khi bật giảm chuyển động (cài đặt trong game hoặc của máy) và không mở màn mới khi tab bị ẩn. Riêng thú cưng
  * Pet Board là một phần của căn phòng nên vẫn ngồi yên ở chỗ của chúng, chỉ không cử động.
  */
@@ -213,6 +216,24 @@ function useStill() {
   return still;
 }
 
+/** Ngày/Đêm hiện tại của trang (data-theme trên <html>), cho skin huyền thoại theo nút Ngày/Đêm. */
+function useHorrorMode(): HorrorMode {
+  const read = (): HorrorMode => (document.documentElement.dataset.theme === 'light' ? 'day' : 'night');
+  const [mode, setMode] = useState(read);
+  useEffect(() => {
+    const watch = new MutationObserver(() => setMode(read()));
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    setMode(read());
+    return () => watch.disconnect();
+  }, []);
+  return mode;
+}
+
+function Horrorfic({ random }: { random: Random }) {
+  const mode = useHorrorMode();
+  return <HorrorficAmbience key={mode} mode={mode} random={random} />;
+}
+
 export default function PageAmbience({ random = Math.random }: { random?: Random }) {
   const { skin } = useSkin();
   const still = useStill();
@@ -220,5 +241,6 @@ export default function PageAmbience({ random = Math.random }: { random?: Random
   if (still) return null;
   if (skin.id === 'sakura-blossom') return createPortal(<SakuraWind random={random} />, document.body);
   if (skin.id === 'royal-crimson') return createPortal(<CrimsonSparkle random={random} />, document.body);
+  if (skin.id === 'horrorfic-chess') return createPortal(<Horrorfic random={random} />, document.body);
   return null;
 }

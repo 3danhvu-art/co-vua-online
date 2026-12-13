@@ -2,7 +2,7 @@
 
 Ngày 2026-12-11. Bản chung cho mọi vai. Phần art chi tiết (kích thước file, quy tắc vẽ, VFX theo độ hiếm) nằm ở `docs/design/art/skin-checklist.md`, do AI 3 giữ (đã có trên `main`). Thiết kế tổng: `docs/superpowers/specs/2026-12-11-board-skin-shop-design.md`.
 
-Một skin gồm bàn cờ, bộ quân, giao diện web, âm thanh và VFX của bàn. Mỗi skin có một giao diện cố định; nút Ngày/Đêm chỉ còn ở skin mặc định.
+Một skin gồm bàn cờ, bộ quân, giao diện web, âm thanh và VFX của bàn. Mỗi skin có một giao diện cố định; nút Ngày/Đêm chỉ còn ở skin mặc định và skin huyền thoại. Skin huyền thoại (legendary) có hai bộ giao diện web: Ngày theo màu phe trắng, Đêm theo màu phe đen (`baseTheme: null` trong `web/src/ui/skin.ts`, hai khối `[data-theme='light']` và `[data-theme='dark']` trong `web/src/ui/skins/<id>.css`).
 
 ## Ai làm phần nào
 

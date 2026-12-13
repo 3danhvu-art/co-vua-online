@@ -2,7 +2,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useRef, useState } from 'react';
 import { type Color, type RatingChange, replay } from 'shared';
 import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
-import { playSfx } from '../audio/soundManager';
+import { playSfx, soundManager } from '../audio/soundManager';
 import GameBoard from '../game/GameBoard';
 import Review from '../analysis/Review';
 import { useAnalysis } from '../analysis/useAnalysis';
@@ -42,11 +42,31 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   const moves = optimistic ?? snapshot.moves;
   const turn = replay(snapshot.moves).turn();
   const { result, drawOffer } = snapshot;
+  const opponentOfferedDraw = drawOffer !== null && drawOffer !== you;
+  const previousAlerts = useRef({ connected, opponentOfferedDraw });
   const finishedAnalysis = useAnalysis(snapshot.moves, moveEffects && !!result && snapshot.moves.length > 0 && !reviewing, { latestOnly: true });
   const running = !result && snapshot.moves.length >= 2;
   const myTurn = !result && !optimistic && turn === you;
   const myClockMs = snapshot.clock[you] - (running && turn === you ? Math.max(0, now - at) : 0);
   const startedRef = useRef(false);
+
+  useEffect(() => {
+    // Nạp trước để tiếng mất kết nối vẫn phát khi mạng đã rớt.
+    void soundManager.preloadOnlineSfx();
+  }, []);
+
+  useEffect(() => {
+    const previous = previousAlerts.current;
+    previousAlerts.current = { connected, opponentOfferedDraw };
+    if (result) return;
+
+    if (connected !== previous.connected) {
+      playSfx(connected ? 'online-reconnected' : 'online-disconnected');
+    }
+    if (opponentOfferedDraw && !previous.opponentOfferedDraw) {
+      playSfx('online-draw-offered');
+    }
+  }, [connected, opponentOfferedDraw, result]);
 
   useEffect(() => {
     if (!startedRef.current && !result && snapshot.moves.length === 0) {
@@ -56,7 +76,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   }, [result, snapshot.moves.length]);
 
   useMoveSfx(moves, { perspectiveColor: you, skipOutcome: true, enabled: !result });
-  useOutcomeSfx(result, you);
+  useOutcomeSfx(result, you, result?.reason === 'aborted' ? 'online-game-canceled' : undefined);
   useClockLowSfx(myClockMs, running && turn === you);
 
   const player = (color: Color) => {

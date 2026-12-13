@@ -2,6 +2,8 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import OnlineGame from '../online/OnlineGame';
+import AccountOnboarding from '../guide/AccountOnboarding';
+import { resetAccountTour } from '../guide/tourState';
 import type { useOnline } from '../online/useOnline';
 import { useWallet } from '../shop/WalletContext';
 import type { GameWpoint } from '../shop/wpoint';
@@ -21,6 +23,7 @@ export type SignedInView = {
 };
 
 type Props = {
+  userId: string;
   online: typeof useOnline;
   serverUrl: string;
   getToken: () => Promise<string>;
@@ -36,7 +39,7 @@ type Props = {
 };
 
 /** Render với key = userId để mỗi tài khoản có một kết nối riêng. */
-export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
+export default function SignedIn({ userId, online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
   const { t } = useLocale();
   const online = useOnlineHook(serverUrl, getToken);
   const { connection, ready, searching, game, notice, rating } = online.state;
@@ -97,16 +100,20 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
     menu: unfinished ? (
       <Navigate to="/play" replace />
     ) : profile ? (
-      <Menu
-        {...chrome}
-        profile={{ name: profile.name, ratingWeird: null, ratingClassic: profile.rating }}
-        searching={searching ? (seconds ?? 0) : null}
-        onSearch={online.search}
-        onCancel={online.cancel}
-        connected={connected}
-        onRetry={connection === 'failed' ? online.reconnect : undefined}
-        notice={notice && t(notice)}
-      />
+      <>
+        <Menu
+          {...chrome}
+          profile={{ name: profile.name, ratingWeird: null, ratingClassic: profile.rating }}
+          searching={searching ? (seconds ?? 0) : null}
+          onSearch={online.search}
+          onCancel={online.cancel}
+          connected={connected}
+          onRetry={connection === 'failed' ? online.reconnect : undefined}
+          notice={notice && t(notice)}
+          onReplayOnboarding={() => resetAccountTour(userId)}
+        />
+        <AccountOnboarding userId={userId} name={profile.name} />
+      </>
     ) : profileFailed ? (
       <Shell {...chrome}>
         <p className="wc-error" role="alert">

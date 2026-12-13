@@ -3,15 +3,18 @@ import { useLocale } from '../i18n/LocaleProvider';
 import PixelBoard, { type MoveFx } from '../ui/board';
 import { pieceSrcFor, type PieceCode } from '../ui/game-data';
 import type { SkinDef } from '../ui/skin';
+import { chosenTheme } from '../ui/theme';
+import TrailerPlayer from './cutscenes/TrailerPlayer';
+import { getSkinTrailer } from './cutscenes/trailers';
 import type { CatalogSkin } from './wpoint';
 import './showcase.css';
 
 /**
  * Đoạn giới thiệu skin khi bấm "Xem thử" trong shop: một màn chiếu ngắn mặc chính skin đó
  * (data-skin, data-theme trên hộp thoại), không đổi giao diện của trang.
- * Màn 1: hai dải đen kiểu điện ảnh, tên skin hiện ra. Màn 2: bàn cờ nghiêng rồi hạ xuống.
- * Màn 3: quân rơi vào từng hàng. Màn 4: ba nước đi mẫu, có một nước ăn quân. Màn cuối: thẻ skin với nút mua.
- * Giảm chuyển động (cài đặt hoặc hệ điều hành): vào thẳng màn cuối, không chuyển động.
+ * - Skin có video trailer (như Horrorfic Chess): phát trailer WebM/MP4 có âm thanh, nút tạm dừng/tắt tiếng/bỏ qua,
+ *   và hiện poster tĩnh preview.png ngay ở màn cuối khi giảm chuyển động.
+ * - Skin chưa có trailer riêng: dùng màn chiếu bàn cờ tương tác (tên skin -> bàn hạ xuống -> quân rơi -> 3 nước mẫu -> thẻ skin).
  */
 
 const BACK = 'rnbqkbnr';
@@ -70,6 +73,7 @@ export default function SkinShowcase({ skin, name, rarity, description, actions,
   const ref = useRef<HTMLDialogElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const id = useId();
+  const trailer = useMemo(() => getSkinTrailer(skin.id), [skin.id]);
   const [still] = useState(reducedMotion);
   const [run, setRun] = useState(0);
   const [step, setStep] = useState(still ? SHOWCASE_END : 0);
@@ -86,9 +90,10 @@ export default function SkinShowcase({ skin, name, rarity, description, actions,
   useEffect(() => {
     if (still) return;
     setStep(0);
+    if (trailer) return;
     timers.current = STEPS.slice(1).map((at, i) => window.setTimeout(() => setStep(i + 1), at));
     return stop;
-  }, [run, still]);
+  }, [run, still, trailer]);
 
   // Màn cuối: đưa tiêu điểm vào nút đầu tiên của thẻ skin (nút Bỏ qua đã biến mất).
   useEffect(() => {
@@ -103,7 +108,8 @@ export default function SkinShowcase({ skin, name, rarity, description, actions,
       ref={ref}
       className="wcs-show"
       data-skin={skin.id}
-      data-theme={skin.baseTheme ?? undefined}
+      data-theme={skin.baseTheme ?? chosenTheme()}
+      data-trailer={trailer ? 'true' : undefined}
       data-step={step}
       data-still={still || undefined}
       data-done={done || undefined}
@@ -118,17 +124,30 @@ export default function SkinShowcase({ skin, name, rarity, description, actions,
       <span className="wcs-show-bar bottom" aria-hidden />
 
       <div className="wcs-show-stage">
-        <div className="wcs-show-board" aria-hidden inert>
-          <PixelBoard
-            pieces={board.pieces}
-            pieceSrc={src}
-            fx={board.fx}
-            lastMove={board.lastMove}
-            showCoords={false}
-            sideSkins={{ w: skin.id, b: skin.id }}
-            showcaseSkin={skin.id}
-          />
-        </div>
+        {trailer ? (
+          <div className="wcs-show-trailer">
+            <TrailerPlayer
+              trailer={trailer}
+              title={name}
+              run={run}
+              still={still}
+              done={done}
+              onEnded={() => setStep(SHOWCASE_END)}
+            />
+          </div>
+        ) : (
+          <div className="wcs-show-board" aria-hidden inert>
+            <PixelBoard
+              pieces={board.pieces}
+              pieceSrc={src}
+              fx={board.fx}
+              lastMove={board.lastMove}
+              showCoords={false}
+              sideSkins={{ w: skin.id, b: skin.id }}
+              showcaseSkin={skin.id}
+            />
+          </div>
+        )}
 
         <div className="wcs-show-title">
           <p className="wcs-show-kicker">{t('shop.show.kicker')}</p>

@@ -23,6 +23,7 @@ export default function Shell({ theme, onToggleTheme, back, children }: {
             <WpointChip />
             {trial && <button type="button" className="wc-btn" onClick={() => tryOn(null)}>{t('shop.endTrial')}</button>}
             {back && <Link className="wc-btn" to={back}>{t('back')}</Link>}
+            <Link className="wc-btn icon" to="/guide" aria-label={t('guide')} title={t('guide')}><Icon name="help" /></Link>
             <Link className="wc-btn" to="/settings" aria-label={t('settings')}><Icon name="gear" /></Link>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
