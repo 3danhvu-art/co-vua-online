@@ -1,44 +1,24 @@
-import { useEffect, useState } from 'react';
-import { ABILITY_INFO, type AbilityCode, type MoveInput, type MoveKind, type WeirdAnalysis, type WeirdState, weirdHintSnapshot } from 'shared';
+import { ABILITY_INFO, type AbilityCode, type MoveInput, type MoveKind, type WeirdState } from 'shared';
+import { WeirdScoreDetails } from './WeirdScoreDetails';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Panel } from '../ui/components';
-import type { WeirdAnalysisRequest } from './analysis.worker';
+import { type AnalysisResult, useWeirdAnalysis } from './useWeirdAnalysis';
 
 const MOVE_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
   boost: 'confident', quick: 'quick', jump: 'jump', bash: 'bash', forceCastle: 'castle',
 };
 
-export default function WeirdAnalysisPanel({ state, mode }: { state: WeirdState; mode: WeirdAnalysisRequest['mode'] }) {
-  const { t } = useLocale();
-  const [result, setResult] = useState<WeirdAnalysis | 'error'>();
-  useEffect(() => {
-    let worker: Worker | undefined;
-    let active = true;
-    try {
-      worker = new Worker(new URL('./analysis.worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = ({ data }: MessageEvent<WeirdAnalysis>) => {
-        if (active) setResult(data);
-        worker?.terminate();
-      };
-      worker.onerror = () => {
-        if (active) setResult('error');
-        worker?.terminate();
-      };
-      const request: WeirdAnalysisRequest = mode === 'hint'
-        ? { state: weirdHintSnapshot(state), mode }
-        : { state, mode };
-      worker.postMessage(request);
-    } catch {
-      setResult('error');
-    }
-    return () => {
-      active = false;
-      worker?.terminate();
-    };
-  }, [state, mode]);
+export function WeirdHintPanel({ state }: { state: WeirdState }) {
+  const result = useWeirdAnalysis(state, 'hint');
+  return <WeirdAnalysisPanel mode="hint" result={result} extra={state.extra !== null} />;
+}
 
-  const display = (move: MoveInput) => {
-    if (move.via === 'pass') return t('weirdLocal.skipExtraMove');
+export default function WeirdAnalysisPanel({ mode, result, extra }: {
+  mode: 'hint' | 'review'; result: AnalysisResult; extra: boolean;
+}) {
+  const { t } = useLocale();
+  const display = (move: MoveInput, isExtra = extra) => {
+    if (move.via === 'pass') return t(isExtra ? 'weirdLocal.skipExtraMove' : 'weather.passStunned');
     const ability = move.via ? MOVE_ABILITY[move.via] : undefined;
     const promotion = move.promotion ? `=${move.promotion.toUpperCase()}` : '';
     return `${move.from} → ${move.to}${promotion}${ability ? ` · ${ABILITY_INFO[ability].name}` : ''}`;
@@ -51,8 +31,9 @@ export default function WeirdAnalysisPanel({ state, mode }: { state: WeirdState;
         {result === 'error' ? t('analysisFailed') : result === undefined ? t('analysisInProgress')
           : !result.best ? t('weirdEngine.noSuggestion')
           : mode === 'hint' ? <strong>{display(result.best)}</strong>
-          : <ol className="wcw-analysis-line">{result.line.map((move, index) => <li key={index}>{display(move)}</li>)}</ol>}
+          : <ol className="wcw-analysis-line">{result.line.map((move, index) => <li key={index}>{display(move, index === 0 ? extra : result.line[index - 1].via === 'forceCastle')}</li>)}</ol>}
       </div>
+      {mode === 'hint' && result && result !== 'error' && result.breakdown && <WeirdScoreDetails data={result.breakdown} hint />}
     </Panel>
   );
 }

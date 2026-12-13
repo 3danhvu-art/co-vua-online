@@ -234,3 +234,45 @@
 .wcw-weather-line { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 8px; }
 h3.wcw-weather-line { align-items: center; }
 .wcw-weather-icon { display: block; image-rendering: pixelated; }
+
+.wcw-engine { width: 100%; display: grid; gap: 4px; color: var(--text); font-size: 12px; }
+.wcw-engine-header, .wcw-engine-sides { display: flex; justify-content: space-between; gap: 8px; }
+.wcw-engine-header strong { font-variant-numeric: tabular-nums; }
+.wcw-engine-sides { color: var(--text-2); }
+.wcw-engine-track {
+  height: 12px;
+  background: var(--eval-black);
+  border: 2px solid var(--edge);
+  display: flex;
+  overflow: hidden;
+}
+.wcw-engine-track > span { background: var(--eval-white); transition: width 220ms ease-out; }
+.wcw-engine-track[data-orientation='black'] { background: var(--eval-white); }
+.wcw-engine-track[data-orientation='black'] > span { background: var(--eval-black); }
+.wcw-engine-track[data-pending] { opacity: .55; }
+@media (prefers-reduced-motion: reduce) {
+  .wcw-engine-track > span { transition: none; }
+}
+
+.wcw-engine-header { align-items: center; flex-wrap: wrap; }
+.wcw-score-open {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-text);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px;
+}
+.wc .wc-dialog.wcw-score { width: min(440px, calc(100vw - 24px)); }
+.wc .wcw-score .wc-dialog-body { max-height: calc(100dvh - 36px); box-sizing: border-box; }
+.wc .wcw-score .wc-dialog-text { overflow-y: auto; text-align: left; align-items: stretch; overscroll-behavior: contain; }
+.wcw-score .wcw-note { margin-bottom: 8px; }
+.wcw-score-row { display: flex; justify-content: space-between; gap: 12px; }
+.wcw-score strong { font-variant-numeric: tabular-nums; color: var(--text); }
+.wcw-score-total { border-top: 2px solid var(--edge); color: var(--text); font-weight: 700; margin-top: 4px; }
+.wcw-impact { border-top: 1px solid var(--edge); padding: 6px 0; }
+.wcw-impact summary { color: var(--text); cursor: pointer; }
+.wcw-impact summary strong { float: right; margin-left: 8px; }
+.wcw-impact[open] summary { margin-bottom: 6px; }

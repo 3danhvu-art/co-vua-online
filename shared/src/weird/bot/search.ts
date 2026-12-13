@@ -1,6 +1,7 @@
 import type { Color } from '../../rules';
 import { other, type WeirdState } from '../board';
-import { evaluateWeirdBaseline, MATE, orderValue, toMoveInput, type WeirdEvaluator } from '../engine';
+import { MATE, orderValue, toMoveInput, type WeirdEvaluator } from '../engine';
+import { evaluateWeirdPosition } from '../evaluate';
 import { advanceWeird, legalMoves, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
 import type { WeirdMove } from '../moves';
 
@@ -25,7 +26,9 @@ const ABORT = Symbol('abort');
 /** Khoá bảng: khoá thế theo luật cộng đồng hồ 50 nước và lịch thời tiết công khai. */
 function tableKey(state: WeirdState, key: string): string {
   const w = state.weather;
-  const weather = w ? `${w.ply}:${w.next}:${w.pending ? `${w.pending.skill}@${w.pending.at}` : '-'}` : '-';
+  const forecast = (plan: NonNullable<WeirdState['weather']>['plan']) =>
+    plan ? `${plan.skill}@${plan.at}:${plan.squares.join('.')}` : '-';
+  const weather = w ? `${w.ply}:${w.next}:${forecast(w.plan)}:${forecast(w.pending)}` : '-';
   return `${key}|${state.halfmove}|${weather}`;
 }
 
@@ -57,7 +60,7 @@ export function searchWeirdBot(
   } = {},
 ): BotSearch {
   if (weirdStatus(state).over) return { candidates: [], depth: 0, nodes: 0 };
-  const evaluate = opts.evaluate ?? evaluateWeirdBaseline;
+  const evaluate = opts.evaluate ?? evaluateWeirdPosition;
   const now = opts.now ?? Date.now;
   const { deadline } = opts;
   const maxDepth = Number.isSafeInteger(opts.maxDepth) ? Math.min(MAX_PLY, Math.max(1, opts.maxDepth!)) : MAX_PLY;
@@ -110,9 +113,9 @@ export function searchWeirdBot(
     else beta = Math.min(beta, best);
     if (alpha >= beta) return { score: best, clean };
     // Nửa nước thêm của Xe và bỏ lượt thời tiết không phải "thế yên".
-    const moves = forced || position.extra !== null
+    const moves = forced
       ? all
-      : all.filter((move) => move.kind === 'pass' || isCapture(position, move));
+      : all.filter((move) => move.promotion || isCapture(position, move));
     for (const move of ordered(position, moves)) {
       const reply = quiesce(advanceWeird(position, move, true).state, ply + 1, alpha, beta);
       clean &&= reply.clean;

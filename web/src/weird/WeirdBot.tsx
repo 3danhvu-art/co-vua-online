@@ -16,6 +16,8 @@ import LoadoutEditor from './LoadoutEditor';
 import { type BotWorker, useWeirdBot } from './useWeirdBot';
 import WeatherBox from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
+import WeirdEngineBar from './WeirdEngineBar';
+import { useWeirdAnalysis } from './useWeirdAnalysis';
 
 type Saved = { v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; moves: MoveInput[] };
 const KEY = 'co-vua:weird-may';
@@ -163,6 +165,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
     createWorker,
   });
 
+  const analysis = useWeirdAnalysis(state, 'public', !status.over);
   const undoAt = undoPoint(startingState, played, human);
   // Đi lại được cả khi máy đang nghĩ: thế đổi thì yêu cầu cũ bị bỏ (useWeirdBot).
   const canUndo = undoAt !== null;
@@ -194,6 +197,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
         turn={state.turn}
         moveNumber={state.fullmove}
         names={names}
+        evaluation={<WeirdEngineBar result={analysis} status={status} orientation={orientation} />}
         board={
           <WeirdBoard
             state={state}

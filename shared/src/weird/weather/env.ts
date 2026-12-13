@@ -1,5 +1,5 @@
 import { fileOf, type Piece, rankOf } from '../board';
-import { type Env, NO_ENV, type Weather } from './types';
+import { type Env, NO_ENV, type Planned, type Weather } from './types';
 
 /** Môi trường ảnh hưởng nước đi: ô tường (đóng băng) và ô lạnh (tầm 2). */
 export function envOf(state: { weather: Weather | null }): Env {
@@ -26,4 +26,12 @@ export function between(from: number, to: number): number[] | null {
   const out: number[] = [];
   for (let i = 1; i < n; i++) out.push(from + (Math.sign(df) + 8 * Math.sign(dr)) * i);
   return out;
+}
+
+export function warnings(weather: Weather): Planned[] {
+  const { plan, pending, ply, next, warn } = weather;
+  const plans: Planned[] = [];
+  if (plan && plan.at === next && next > ply && next - ply <= warn) plans.push(plan);
+  if (pending && pending.at > ply) plans.push(pending);
+  return plans;
 }

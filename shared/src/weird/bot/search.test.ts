@@ -25,8 +25,8 @@ function minimax(state: WeirdState, depth: number, evaluate: WeirdEvaluator, sid
   const scores = (list: WeirdMove[], next: number) =>
     list.map((move) => minimax(advanceWeird(state, move, true).state, next, evaluate, side, ply + 1));
   if (depth > 0) return pick(scores(moves, depth - 1));
-  if (weirdInCheck(state)) return pick(scores(moves, 0));
-  const loud = moves.filter((move) => state.extra !== null || move.kind === 'pass' || move.kind === 'enpassant'
+  if (state.extra !== null || weirdInCheck(state)) return pick(scores(moves, 0));
+  const loud = moves.filter((move) => move.kind === 'pass' || move.promotion || move.kind === 'enpassant'
     || (move.kind !== 'bash' && state.board[move.to]?.color === (state.turn === 'w' ? 'b' : 'w')));
   if (moves.every((move) => move.kind === 'pass')) return pick(scores(loud, 0));
   return pick([evaluate(state, side), ...scores(loud, 0)]);
@@ -63,7 +63,7 @@ describe('searchWeirdBot', () => {
     // Nửa nước thêm vẫn của Trắng nên Trắng chọn nước Xe tốt nhất; Đen không có gì để ăn nên đứng yên.
     const rook = legalMoves(after).map((move) => evaluateWeirdBaseline(advanceWeird(after, move, true).state, 'w'));
     expect(Math.min(...rook)).toBeLessThan(Math.max(...rook));
-    const { candidates } = searchWeirdBot(state, { maxDepth: 1 });
+    const { candidates } = searchWeirdBot(state, { maxDepth: 1, evaluate: evaluateWeirdBaseline });
     expect(candidates.find(({ move }) => move.via === 'forceCastle')!.score).toBe(Math.max(...rook));
   });
 
@@ -114,7 +114,7 @@ describe('searchWeirdBot', () => {
   it('search: keepPartial giữ nước gốc đã tìm xong của vòng dở', () => {
     // Thế yên (không có nước ăn, không chiếu): lá vòng 1 là thế Đen đi, lá vòng 2 là thế Trắng đi.
     const state = setup('4k3/p7/8/8/8/8/7P/4K3 w - - 0 1');
-    const oneDeep = searchWeirdBot(state, { maxDepth: 1 }).candidates;
+    const oneDeep = searchWeirdBot(state, { maxDepth: 1, evaluate: evaluateWeirdBaseline }).candidates;
     const [first, second] = oneDeep.map(({ move }) => move);
     const replies = (move: MoveInput) => legalMoves(child(withSeen(state), move)).length;
     /** Lá 2 nửa nước theo nước gốc: first → atFirst, second → atSecond; lá 1 nửa nước dùng bộ chấm gốc. */
@@ -173,7 +173,7 @@ describe('searchWeirdBot', () => {
 
   it('search: điểm ứng viên gốc chính xác', () => {
     const state = setup('4k3/3p4/8/1n2p3/3P4/2N5/1B6/4K3 w - - 0 1');
-    const { candidates, depth } = searchWeirdBot(state, { maxDepth: 2 });
+    const { candidates, depth } = searchWeirdBot(state, { maxDepth: 2, evaluate: evaluateWeirdBaseline });
     expect(depth).toBe(2);
     for (const { move, score } of candidates) {
       expect(score).toBe(minimax(child(withSeen(state), move), 1, evaluateWeirdBaseline, 'w', 1));

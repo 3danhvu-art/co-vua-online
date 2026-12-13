@@ -76,17 +76,18 @@ export function planSkill(tick: Tick, at: number, skill: SkillCode): Planned {
  * Phát động một kỹ năng trên các ô đã chọn sẵn, thêm tile, áp hiệu ứng tức thời. Ô đang có Vua (bên nào cũng vậy)
  * được thay bằng ô ngẫu nhiên khác (không phải ô Vua, không trùng ô khác của lần này). Không có ô chọn sẵn thì bốc mới.
  */
-export function fireSkill(tick: Tick, skill: SkillCode, preset: readonly number[] = []) {
+export function fireSkill(tick: Tick, skill: SkillCode, preset: readonly number[] = [], project = false) {
   const info = SKILL_INFO[skill];
   const kings = kingSquares(tick.board);
   const ice = frozen(tick.weather);
   const kept = preset.filter((s) => !kings.has(s));
   const want = preset.length ? preset.length - kept.length : info.count(tick.weather);
-  const [extra, rng] = pickSquares(tick.weather.rng, want, new Set([...kings, ...kept]));
+  const [extra, rng] = project ? [[], tick.weather.rng] : pickSquares(tick.weather.rng, want, new Set([...kings, ...kept]));
   // Giữ thứ tự: ô thay thế đứng đúng chỗ ô Vua bị bỏ.
   let k = 0;
   const squares = preset.length ? preset.map((s) => (kings.has(s) ? extra[k++] : s)).filter((s) => s !== undefined) : extra;
   tick.weather = { ...tick.weather, rng };
+  if (project && squares.length === 0) return;
   tick.events.push({ type: 'skill', skill, squares: squares.map(nameOf) });
   if (skill !== 'rock') {
     tick.weather = { ...tick.weather, tiles: [...tick.weather.tiles, { skill, squares, left: info.duration }] };

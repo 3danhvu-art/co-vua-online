@@ -1,0 +1,50 @@
+import { WEIRD_DECISIVE_SCORE, type Color, type WeirdStatus } from 'shared';
+import { scoreLabel } from '../analysis/judge';
+import { WeirdScoreDetails } from './WeirdScoreDetails';
+import { useLocale } from '../i18n/LocaleProvider';
+import { statusText } from './gameView';
+import type { AnalysisResult } from './useWeirdAnalysis';
+
+export default function WeirdEngineBar({ result, status, orientation, review = false }: {
+  result: AnalysisResult;
+  status: WeirdStatus;
+  orientation: 'white' | 'black';
+  review?: boolean;
+}) {
+  const { t } = useLocale();
+  const whiteOnLeft = orientation === 'white';
+  const sideName = (color: Color) => t(color === 'w' ? 'white' : 'black');
+  let label = '…';
+  let description = t(result === 'error' ? 'noEvaluation' : 'calculatingScore');
+  let whiteShare: number | undefined;
+  if (status.over) {
+    whiteShare = status.winner === 'w' ? 100 : status.winner === 'b' ? 0 : 50;
+    label = status.winner === 'w' ? '1–0' : status.winner === 'b' ? '0–1' : '½–½';
+    description = statusText(status, t);
+  } else if (result && result !== 'error') {
+    const cp = status.turn === 'w' ? result.score : -result.score;
+    whiteShare = Math.round(50 + 47 * Math.tanh(cp / 350));
+    label = cp >= WEIRD_DECISIVE_SCORE / 2 ? '+∞' : cp <= -WEIRD_DECISIVE_SCORE / 2 ? '−∞' : scoreLabel({ cp });
+    description = label;
+  }
+  const leftShare = whiteShare === undefined ? 50 : whiteOnLeft ? whiteShare : 100 - whiteShare;
+
+  return (
+    <div className="wcw-engine" title={status.over ? description : t(review ? 'weirdEngine.reviewPoints' : 'weirdEngine.publicPoints')}>
+      <div className="wcw-engine-header">
+        <span>Engine Point</span>
+        {!status.over && result && result !== 'error' && result.breakdown && <WeirdScoreDetails data={result.breakdown} />}
+        <strong>{label}</strong>
+      </div>
+      <div className="wcw-engine-track" data-orientation={orientation} data-pending={whiteShare === undefined || undefined}
+        role="meter" aria-label={t('positionEvaluation')} aria-valuemin={0} aria-valuemax={100}
+        aria-valuenow={whiteShare} aria-valuetext={description}>
+        <span style={{ width: `${leftShare}%` }} />
+      </div>
+      <div className="wcw-engine-sides" aria-hidden="true">
+        <span>{sideName(whiteOnLeft ? 'w' : 'b')}</span>
+        <span>{sideName(whiteOnLeft ? 'b' : 'w')}</span>
+      </div>
+    </div>
+  );
+}

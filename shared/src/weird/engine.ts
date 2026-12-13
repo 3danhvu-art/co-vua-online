@@ -1,9 +1,12 @@
 import type { Color } from '../rules';
-import { fileOf, live, nameOf, rankOf, type PieceType, type WeirdState } from './board';
-import { advanceWeird, legalMoves, weirdHintPosition, weirdStatus, type MoveInput } from './game';
+import { nameOf, other, type WeirdState } from './board';
+import { advanceWeird, legalMoves, weirdHintPosition, weirdStatus, withSeen, type MoveInput } from './game';
 import type { WeirdMove } from './moves';
+import { evaluateWeirdPosition, PIECE_VALUE } from './evaluate';
+import { explainPosition, type WeirdBreakdown } from './explain';
+import { stateFromHintSnapshot, weirdPublicSnapshot } from './view';
 
-const VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
+export { evaluateWeirdBaseline } from './evaluate';
 export const MATE = 100_000;
 const DEFAULT_NODES = 512;
 const MAX_NODES = 4_096;
@@ -16,25 +19,13 @@ export type WeirdAnalysis = {
   score: number;
   depth: number;
   nodes: number;
+  breakdown?: WeirdBreakdown;
 };
 
-export function evaluateWeirdBaseline(state: WeirdState, side: Color): number {
-  let score = 0;
-  for (const [square, piece] of state.board.entries()) {
-    if (!piece) continue;
-    const development = piece.type === 'p' ? 5 * (piece.color === 'w' ? rankOf(square) : 7 - rankOf(square))
-      : piece.type === 'k' ? 0 : 2 * (7 - Math.abs(3.5 - rankOf(square)) - Math.abs(3.5 - fileOf(square)));
-    const abilities = piece.abilities.filter((code) => live(piece, code)).length * 13;
-    const value = VALUE[piece.type] + development + abilities + piece.boost * 5 - piece.fear * 10 - piece.wait * 12;
-    score += piece.color === side ? value : -value;
-  }
-  return score;
-}
-
 export function orderValue(state: WeirdState, move: WeirdMove): number {
-  const victim = move.kind === 'enpassant' ? 100 : VALUE[state.board[move.to]?.type ?? 'k'];
+  const victim = move.kind === 'enpassant' ? 100 : PIECE_VALUE[state.board[move.to]?.type ?? 'k'];
   const capture = move.kind === 'bash' || move.kind === 'pass' ? 0 : victim;
-  const promotion = move.promotion ? VALUE[move.promotion] - VALUE.p : 0;
+  const promotion = move.promotion ? PIECE_VALUE[move.promotion] - PIECE_VALUE.p : 0;
   return capture + promotion + (move.kind === 'castle' || move.kind === 'forceCastle' ? 20 : 0);
 }
 
@@ -49,17 +40,19 @@ export type WeirdEvaluator = (state: WeirdState, side: Color) => number;
 /** Deterministic search of Weird actions. Extra rook actions keep the same maximizing side. */
 export function analyseWeird(
   state: WeirdState,
-  options: { mode?: 'hint' | 'review'; maxDepth?: number; maxNodes?: number; evaluate?: WeirdEvaluator } = {},
+  options: { mode?: 'hint' | 'public' | 'review'; maxDepth?: number; maxNodes?: number; evaluate?: WeirdEvaluator; explain?: boolean } = {},
 ): WeirdAnalysis {
-  const isHint = options.mode !== 'review';
-  const root = isHint ? weirdHintPosition(state) : state;
+  const projectWeather = options.mode !== 'review';
+  const root = options.mode === 'review' ? state : options.mode === 'public'
+    ? withSeen(stateFromHintSnapshot(weirdPublicSnapshot(state)))
+    : weirdHintPosition(state);
   const side = root.turn;
-  const evaluate = options.evaluate ?? evaluateWeirdBaseline;
+  const evaluate = options.evaluate ?? evaluateWeirdPosition;
   const maxDepth = Number.isSafeInteger(options.maxDepth) ? Math.min(MAX_DEPTH, Math.max(1, options.maxDepth!)) : 3;
   const maxNodes = Number.isSafeInteger(options.maxNodes) ? Math.min(MAX_NODES, Math.max(1, options.maxNodes!)) : DEFAULT_NODES;
   let nodes = 0;
 
-  function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number): Line | null {
+  function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number, extension = 2): Line | null {
     if (nodes >= maxNodes) return null;
     nodes++;
     const status = weirdStatus(position);
@@ -67,13 +60,23 @@ export function analyseWeird(
       score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply,
       moves: [],
     };
-    if (depth === 0) return { score: evaluate(position, side), moves: [] };
+    if (depth === 0 && extension === 0) return { score: evaluate(position, side), moves: [] };
 
     const maximize = position.turn === side;
-    const moves = [...legalMoves(position)].sort((a, b) => orderValue(position, b) - orderValue(position, a));
-    let best: Line | undefined;
+    const all = legalMoves(position);
+    const quiet = depth === 0 && !status.check && position.extra === null && all.some((move) => move.kind !== 'pass');
+    const candidates = quiet ? all.filter((move) => move.promotion || move.kind === 'enpassant'
+      || (move.kind !== 'bash' && move.kind !== 'pass' && position.board[move.to]?.color === other(position.turn))) : all;
+    const moves = [...candidates].sort((a, b) => orderValue(position, b) - orderValue(position, a));
+    let best: Line | undefined = quiet ? { score: evaluate(position, side), moves: [] } : undefined;
+    if (best) {
+      if (maximize) alpha = Math.max(alpha, best.score);
+      else beta = Math.min(beta, best.score);
+      if (alpha >= beta) return best;
+    }
     for (const move of moves) {
-      const reply = search(advanceWeird(position, move, isHint).state, depth - 1, ply + 1, alpha, beta);
+      const next = advanceWeird(position, move, projectWeather).state;
+      const reply = search(next, Math.max(0, depth - 1), ply + 1, alpha, beta, depth === 0 ? extension - 1 : extension);
       if (!reply) return null;
       if (!best || (maximize ? reply.score > best.score : reply.score < best.score)) {
         best = { score: reply.score, moves: [move, ...reply.moves] };
@@ -98,5 +101,10 @@ export function analyseWeird(
     line = completed;
   }
   const actions = line.moves.map(toMoveInput);
-  return { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
+  const result: WeirdAnalysis = { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
+  if (options.explain && !options.evaluate) {
+    const whiteScore = side === 'w' ? line.score : -line.score;
+    result.breakdown = explainPosition(root, Math.abs(whiteScore) >= MATE / 2 ? null : whiteScore);
+  }
+  return result;
 }

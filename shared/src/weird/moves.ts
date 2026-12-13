@@ -230,12 +230,13 @@ function allowed(board: Board, move: WeirdMove, piece: Piece, env: Env): boolean
 }
 
 /** Nước đi chưa xét Vua có bị chiếu sau đó không. */
-function pseudoMoves(state: WeirdState): WeirdMove[] {
+function pseudoMoves(state: WeirdState, abilityReach?: number[][], onlyFrom?: number): WeirdMove[] {
   const { board, turn } = state;
   const env = envOf(state);
   const all: WeirdMove[] = [];
   board.forEach((piece, from) => {
     if (piece?.color !== turn) return;
+    if (onlyFrom !== undefined && onlyFrom !== from && !(piece.type === 'k' && board[onlyFrom]?.type === 'r')) return;
     // Zombie đang chờ và Tốt bị Fear không đi được.
     if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0)) return;
     // Quân bị choáng hoặc đóng băng không đi.
@@ -243,7 +244,11 @@ function pseudoMoves(state: WeirdState): WeirdMove[] {
     const out: WeirdMove[] = [];
     const add = (to: number, kind: MoveKind) => out.push(...withPromotion({ from, to, kind }, piece));
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
-    const reach = attacks(board, from, env);
+    const reach = abilityReach?.[from] ?? attacks(board, from, env);
+    // Khi chỉ xét kỹ năng, bỏ quân thường không ăn được mục tiêu có hiệu ứng.
+    // Vua vẫn cần xét Force Castle do Xe cung cấp.
+    if (abilityReach && piece.type !== 'k' && !piece.boost && !hasAbility(piece)
+      && !reach.some((t) => enemy(t) && hasAbility(board[t]!))) return;
     if (piece.type === 'p') {
       const dir = forward(piece.color);
       for (const t of reach) {
@@ -285,7 +290,7 @@ export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; r
  * Bộ đếm cuối nước của bên color: boost và wait giảm 1; Fear giảm cho quân vừa đi (moved)
  * và cho mọi Tốt bị Fear (R1). Gọi trước hiệu ứng nên buff / Fear vừa nhận trong nước này không giảm.
  */
-function upkeep(board: (Piece | null)[], color: Color, moved: number | null) {
+export function upkeep(board: (Piece | null)[], color: Color, moved: number | null) {
   board.forEach((p, i) => {
     if (p?.color !== color || !(p.boost || p.wait || p.fear)) return;
     const fear = p.fear > 0 && (i === moved || p.type === 'p') ? p.fear - 1 : p.fear;
@@ -506,12 +511,16 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
   };
 }
 
+function hasAbility(piece: Piece) {
+  return piece.abilities.length > piece.spent.length;
+}
+
 /** Nước ăn có ability nào có thể tác động (cần chạy thêm applyMove với hiệu ứng). */
 function effectful(state: WeirdState, move: WeirdMove): boolean {
   const piece = state.board[move.from]!;
   const target = move.kind === 'enpassant' ? state.board[step(move.to, 0, -forward(state.turn))] : state.board[move.to];
   if (!target || move.kind === 'bash') return false;
-  return piece.abilities.length > piece.spent.length || target.abilities.length > target.spent.length;
+  return hasAbility(piece) || hasAbility(target);
 }
 
 /** Đang trong nước thêm: Xe đi không ăn, không để hai Vua bị chiếu (kể cả chiếu mở), hoặc pass. */
@@ -530,11 +539,33 @@ function extraMoves(state: WeirdState): WeirdMove[] {
 }
 
 /** Hợp lệ khi Vua an toàn cả khi ăn thường lẫn khi có hiệu ứng (ghim vẫn tính dù có Shield). */
+function kingSafe(state: WeirdState, move: WeirdMove, env: Env) {
+  const safe = (effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn, env);
+  return safe(false) && (!effectful(state, move) || safe(true));
+}
+
+/** Dự báo trên một bàn giả định chưa có danh sách nước. Dừng ngay khi tìm được lối ra.
+ * Xét cả Vua khi hỏi về Xe để không bỏ sót nước nhập thành. */
+export function hasExit(state: WeirdState, square: number, eligible: (move: WeirdMove) => boolean) {
+  if (state.extra !== null) return extraMoves(state).some(eligible);
+  const env = envOf(state);
+  return pseudoMoves(state, undefined, square).some((move) => eligible(move) && kingSafe(state, move, env));
+}
+
+/** Khi ước lượng bên chưa tới lượt, chỉ kiểm tra các nước có thể ảnh hưởng tới điểm kỹ năng.
+ * Giữ cả nước thường của quân có Bash để nhận ra ô đích trùng. */
+export function abilityCandidates(state: WeirdState, reach: number[][]): WeirdMove[] {
+  if (state.extra !== null) return [];
+  const candidates = pseudoMoves(state, reach).filter((move) =>
+    ABILITY_KINDS.includes(move.kind) || effectful(state, move) || live(state.board[move.from]!, 'bash'));
+  const env = envOf(state);
+  return candidates.filter((move) => kingSafe(state, move, env));
+}
+
 export function legalMoves(state: WeirdState): WeirdMove[] {
   if (state.extra !== null) return extraMoves(state);
   const env = envOf(state);
-  const safe = (move: WeirdMove, effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn, env);
-  const moves = pseudoMoves(state).filter((move) => safe(move, false) && (!effectful(state, move) || safe(move, true)));
+  const moves = pseudoMoves(state).filter((move) => kingSafe(state, move, env));
   if (moves.length || inCheck(state.board, state.turn, env)) return moves;
   // Bị khống chế hết (thời tiết, hoặc quân phải đứng yên vì Shield / Zombie chờ) mà không bị chiếu: bỏ lượt.
   const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || p.wait > 0 || env.walls.has(i)));

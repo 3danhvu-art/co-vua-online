@@ -13,7 +13,9 @@ import {
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeatherBox from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
-import WeirdAnalysisPanel from './WeirdAnalysisPanel';
+import WeirdAnalysisPanel, { WeirdHintPanel } from './WeirdAnalysisPanel';
+import WeirdEngineBar from './WeirdEngineBar';
+import { useWeirdAnalysis } from './useWeirdAnalysis';
 
 /** v2: ván cũ không thời tiết; v3: có hạt giống thời tiết. */
 type Saved =
@@ -118,6 +120,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
+  const analysis = useWeirdAnalysis(boardState, step === null ? 'public' : 'review', !boardStatus.over);
   const showHint = !status.over && hintMoves === saved.moves;
 
   const piece = inspect ? boardState.board[squareIndex(inspect)] : null;
@@ -145,6 +148,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
         turn={boardState.turn}
         moveNumber={boardState.fullmove}
         names={names}
+        evaluation={<WeirdEngineBar result={analysis} status={boardStatus} orientation={orientation} review={step !== null} />}
         board={
           <WeirdBoard
             state={boardState}
@@ -186,7 +190,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
                 <span aria-live="polite">{step} / {played.length}</span>
                 <button className="wc-btn" disabled={step === played.length} onClick={() => setReviewStep(step + 1)}>{t('nextMove')}</button>
               </div>
-              <WeirdAnalysisPanel key={step} state={boardState} mode="review" />
+              {!boardStatus.over && <WeirdAnalysisPanel mode="review" result={analysis} extra={boardState.extra !== null} />}
             </>
           )
         ) : <div className="wcw-actions">
@@ -200,7 +204,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
           </button>
         </div>}
         {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
-        {showHint && <WeirdAnalysisPanel key={saved.moves.length} state={state} mode="hint" />}
+        {showHint && <WeirdHintPanel state={state} />}
       </WeirdTable>
       <ForbiddenDialog open={forbidden} onClose={() => setForbidden(false)} />
     </>

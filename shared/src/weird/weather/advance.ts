@@ -34,10 +34,13 @@ export function advanceWeather(state: State, project = false): { state: State; e
   };
   // 4. Phát động (ô đã chọn sẵn; ô có Vua được bốc lại).
   const w = tick.weather;
-  if (!project && w.pending && w.pending.at === w.ply) {
+  if (w.pending?.at === w.ply) {
     const { skill, squares } = w.pending;
     tick.weather = { ...w, pending: null };
-    fireSkill(tick, skill, squares);
+    fireSkill(tick, skill, squares, project);
+  } else if (project && w.plan?.at === w.ply) {
+    tick.weather = { ...w, next: null, plan: null };
+    fireSkill(tick, w.plan.skill, w.plan.squares, true);
   } else if (!project && w.next === w.ply) {
     tick.events.push({ type: 'wave', phase: 'start', kind: w.kind });
     // Thường đã chọn sẵn ở bước 5b; thế cờ dựng tay (không có plan) thì chọn ngay.

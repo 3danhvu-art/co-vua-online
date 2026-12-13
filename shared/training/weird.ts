@@ -81,8 +81,8 @@ function sampleGames(count: number, test: boolean) {
       const legal = legalMoves(state).map(action);
       let choice = legal[roll(legal.length)];
       if (ply >= 8 && ply % 5 === 0 && legal.length > 1) {
-        const teacher = analyseWeird(state, { mode: 'review', maxDepth: 4, maxNodes: 2048 });
-        const student = analyseWeird(state, { mode: 'review' });
+        const teacher = analyseWeird(state, { mode: 'review', maxDepth: 4, maxNodes: 2048, evaluate: evaluateWeirdBaseline });
+        const student = analyseWeird(state, { mode: 'review', evaluate: evaluateWeirdBaseline });
         if (teacher.depth >= 3 && teacher.best && student.best) {
           choice = teacher.best;
           const after = advance(state, choice).state;
@@ -137,10 +137,10 @@ function pairScore(samples: readonly Pair[], predict: (sample: Pair) => number) 
   }, 0) / samples.length;
 }
 
-function searchScore(positions: readonly WeirdState[], evaluator?: WeirdEvaluator) {
+function searchScore(positions: readonly WeirdState[], evaluator: WeirdEvaluator = evaluateWeirdBaseline) {
   let matched = 0, ms = 0;
   for (const state of positions) {
-    const teacher = analyseWeird(state, { mode: 'review', maxDepth: 4, maxNodes: 2048 });
+    const teacher = analyseWeird(state, { mode: 'review', maxDepth: 4, maxNodes: 2048, evaluate: evaluateWeirdBaseline });
     const start = performance.now();
     const candidate = analyseWeird(state, { mode: 'review', evaluate: evaluator });
     ms += performance.now() - start;
@@ -158,7 +158,7 @@ function duels(positions: readonly WeirdState[], fitted: WeirdEvaluator) {
     for (const side of ['w', 'b'] as const) {
       let state = root;
       for (let ply = 0; ply < 36 && !weirdStatus(state).over; ply++) {
-        const result = analyseWeird(state, { mode: 'review', evaluate: state.turn === side ? fitted : undefined });
+        const result = analyseWeird(state, { mode: 'review', evaluate: state.turn === side ? fitted : evaluateWeirdBaseline });
         assert.ok(result.best);
         state = advance(state, result.best).state;
       }

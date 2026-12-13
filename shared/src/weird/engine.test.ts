@@ -5,7 +5,7 @@ import { advanceWeird, legalMoves, newWeirdGame, playWeird, weirdStatus, type Mo
 import { PRESETS, presetFor } from './loadout';
 import { abilityCases as cases, capture } from '../../training/fixtures/ability-v2';
 import { at, setup, withWeather } from './test-utils';
-import { weirdHintSnapshot } from './view';
+import { weirdHintSnapshot, weirdPublicSnapshot } from './view';
 
 function advance(state: WeirdState, input: MoveInput) {
   const legal = legalMoves(state).find((move) =>
@@ -86,7 +86,7 @@ describe('Weird engine', () => {
     });
     const hintDepthOne: WeirdState[] = [];
     analyseWeird(state, { maxDepth: 1, evaluate: (position) => {
-      if (position.weather!.ply > 10) hintDepthOne.push(position);
+      if (position.weather!.ply === 11) hintDepthOne.push(position);
       return 0;
     } });
     expect(hintDepthOne.length).toBeGreaterThan(0);
@@ -97,6 +97,36 @@ describe('Weird engine', () => {
     expect(advance(state, { from: 'c3', to: 'd5' }).events).toContainEqual(
       expect.objectContaining({ type: 'wave', phase: 'start' }),
     );
+  });
+
+  it('điểm công khai không đổi theo kỹ năng chưa lộ của cả hai bên hoặc RNG', () => {
+    const plain = withWeather(setup(capture), { kind: 'lava', ply: 10, next: 20, rng: 1 });
+    const hidden = withWeather(setup(capture, { c3: ['quick'], d5: ['shield'] }), {
+      kind: 'lava', ply: 10, next: 23, rng: 99,
+    });
+    expect(weirdPublicSnapshot(hidden)).toEqual(weirdPublicSnapshot(plain));
+    expect(analyseWeird(hidden, { mode: 'public' })).toEqual(analyseWeird(plain, { mode: 'public' }));
+  });
+
+  it('chiếu theo ô đã cảnh báo, bỏ ô Vua cần bốc lại và không sinh đợt ẩn', () => {
+    const state = withWeather(setup(capture), {
+      kind: 'disaster', ply: 10, next: 11,
+      plan: { skill: 'collapse', at: 11, squares: [parseSquare('d5')!, parseSquare('e8')!] },
+    });
+    const move = legalMoves(state).find((action) => nameOf(action.from) === 'e1' && nameOf(action.to) === 'f1')!;
+    const projected = advanceWeird(state, move, true);
+    expect(at(projected.state, 'd5')).toBeNull();
+    expect(projected.state.weather).toMatchObject({ rng: state.weather!.rng, next: null, pending: null, plan: null });
+    expect(projected.events).toContainEqual({ type: 'skill', skill: 'collapse', squares: ['d5'] });
+    const actual = advanceWeird(state, move);
+    expect(actual.state.weather?.pending).not.toBeNull();
+    expect(actual.events).toContainEqual({ type: 'skill', skill: 'collapse', squares: ['d5', expect.any(String)] });
+  });
+
+  it('tìm tĩnh nhìn thấy quân vừa ăn có thể bị bắt lại', () => {
+    const state = setup('4k3/8/4p3/3n4/8/8/8/3QK3 w - - 0 1');
+    const result = analyseWeird(state, { mode: 'review', maxDepth: 1 });
+    expect(result.best).not.toMatchObject({ from: 'd1', to: 'd5' });
   });
 
   it('giữ luật kết thúc và giới hạn thông tin khi thử bộ đánh giá huấn luyện', () => {

@@ -245,7 +245,7 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
 
 export function WeirdTable({
   status, over, check, turn, moveNumber, names, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, children,
-  title, subtitle, undoLabel, sideLabels,
+  title, subtitle, undoLabel, sideLabels, evaluation,
 }: {
   /** Status line from the localized game status, e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -257,6 +257,7 @@ export function WeirdTable({
   names: Record<Side, readonly string[]>;
   /** The board, usually <PixelBoard> wired by the parent. */
   board: ReactNode;
+  evaluation?: ReactNode;
   piece: PieceInfo | null;
   pieceSrc: (c: PieceCode) => string;
   log: readonly LogEntry[];
@@ -287,6 +288,7 @@ export function WeirdTable({
           <span role="status" aria-live="polite">{status}</span>
           <span className="wcw-banner-n">{t('move')} {moveNumber}</span>
         </div>
+        {evaluation}
         {board}
         <div className="wcw-feedback">
           {blocked && <p className="wcw-blocked" aria-live="polite"><strong>{t('blockedTurnLost')}</strong> {t('bothPiecesStayWhereThey')}</p>}

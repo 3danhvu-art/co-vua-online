@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signInTestProfile } from './auth';
+import { PRESETS, presetFor } from 'shared';
 
 test('Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn', async ({ page }) => {
   await page.addInitScript(() => {
@@ -26,6 +27,15 @@ test('Weird trượt quân đúng một lần cho mỗi nước và không rung 
   await signInTestProfile(page);
   await page.goto('/weird');
 
+  const meter = page.getByRole('meter', { name: 'Đánh giá thế cờ' });
+  await expect(meter).toHaveAttribute('aria-valuenow', '50');
+  await expect(meter).toHaveAttribute('data-orientation', 'white');
+  await page.getByRole('button', { name: 'Giải thích điểm' }).click();
+  const details = page.getByRole('dialog', { name: 'Giải thích điểm' });
+  await expect(details.getByText('Thế cờ hiện tại')).toBeVisible();
+  await expect(details.getByText(/Chưa có kỹ năng/)).toBeVisible();
+  await expect(details.getByText(/Shield|Break/)).toHaveCount(0);
+  await page.keyboard.press('Escape');
   const square = (sq: string) => page.locator(`[data-sq="${sq}"]`);
   const animations = () => page.locator('html').getAttribute('data-board-animations');
   const move = async (from: string, to: string) => {
@@ -56,4 +66,98 @@ test('Weird trượt quân đúng một lần cho mỗi nước và không rung 
   await expect(grid.locator('.slide')).toHaveCount(0);
   await move('e4', 'd5');
   await expect.poll(animations).toBe('wcb-slide');
+  await expect(meter).toHaveAttribute('aria-valuenow', /^\d+$/);
+  const whiteShare = await meter.getAttribute('aria-valuenow');
+  await page.getByRole('button', { name: 'Xoay bàn' }).click();
+  await expect(meter).toHaveAttribute('data-orientation', 'black');
+  await expect(meter).toHaveAttribute('aria-valuenow', whiteShare!);
+});
+
+test('Engine Point hiện kết quả cuối và phân tích lại từng thế Weird', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(({ white, black }) => {
+    localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({
+      v: 2, white, black,
+      moves: [
+        { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' },
+        { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
+      ],
+    }));
+  }, { white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]) });
+  await signInTestProfile(page);
+  await page.goto('/weird');
+
+  const meter = page.getByRole('meter', { name: 'Đánh giá thế cờ' });
+  await expect(meter).toBeVisible();
+  await expect(meter).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByText('0–1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Xem lại ván' }).click();
+  await expect(meter).toHaveAttribute('aria-valuenow', /^\d+$/);
+  await expect(page.getByText('0–1', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Giải thích điểm' }).click();
+  const details = page.getByRole('dialog', { name: 'Giải thích điểm' });
+  await expect(details.getByText('Thế cờ hiện tại')).toBeInViewport();
+  await details.locator('summary').filter({ hasText: 'Trắng · d1 · Shield' }).click();
+  await expect(details.locator('details[open]').getByText(/Khi chặn được nước ăn/)).toBeVisible();
+  await expect(details.locator('summary')).toHaveCount(16);
+  expect(await details.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+  await details.getByRole('button', { name: 'Đóng' }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Nước sau' }).click();
+  await expect(meter).toHaveAttribute('aria-valuenow', '0');
+});
+
+test('Engine Point hoạt động khi đấu bot từ phía Đen', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(({ white, black }) => {
+    localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('co-vua:weird-may', JSON.stringify({
+      v: 1, level: 'easy', human: 'b', seed: 1, white, black, moves: [],
+    }));
+  }, { white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]) });
+  await signInTestProfile(page);
+  await page.goto('/weird-bot');
+
+  const meter = page.getByRole('meter', { name: 'Đánh giá thế cờ' });
+  await expect(meter).toHaveAttribute('data-orientation', 'black');
+  await expect(page.getByRole('status').filter({ hasText: 'Lượt Đen' })).toBeVisible();
+  await expect(meter).toHaveAttribute('aria-valuenow', /^\d+$/);
+});
+
+test('Giải thích trong gợi ý chỉ hiện kỹ năng người đi khi chưa có kỹ năng lộ', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(({ white, black }) => {
+    localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 2, white, black, moves: [] }));
+  }, { white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[2]) });
+  await signInTestProfile(page);
+  await page.goto('/weird');
+  await page.getByRole('button', { name: 'Gợi ý', exact: true }).click();
+  await page.getByRole('button', { name: 'Lợi và hại của kỹ năng' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Lợi và hại của kỹ năng' });
+  await expect(dialog.locator('summary')).toHaveCount(8);
+  await expect(dialog.locator('summary').filter({ hasText: 'Đen' })).toHaveCount(0);
+  await expect(dialog.locator('summary').filter({ hasText: 'Trắng · d1 · Shield' })).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+});
+
+test('Engine Point giải thích cảnh báo Sụp Đổ trên ô h7 trước khi đợt bắt đầu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(({ white, black }) => {
+    localStorage.setItem('wc-locale', 'vi');
+    const moves = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6', 'd2d3', 'f8c5']
+      .map((move) => ({ from: move.slice(0, 2), to: move.slice(2) }));
+    localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 3, seed: 2, white, black, moves }));
+  }, { white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]) });
+  await signInTestProfile(page);
+  await page.goto('/weird');
+  await page.getByRole('button', { name: 'Giải thích điểm' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Giải thích điểm' });
+  await dialog.locator('summary').filter({ hasText: /Sụp Đổ.*8 nước.*h7/ }).click();
+  await expect(dialog.getByText(/Đen · h7.*rơi hố sau 8 nước.*Có đường rời ô/)).toBeVisible();
+  await expect(dialog.getByText(/Vua rơi là thua/)).toBeVisible();
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
