@@ -14,7 +14,7 @@ import {
 } from './gameView';
 import LoadoutEditor from './LoadoutEditor';
 import { type BotWorker, useWeirdBot } from './useWeirdBot';
-import WeatherBox from './WeatherBox';
+import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
 
 type Saved = { v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; moves: MoveInput[] };
@@ -152,6 +152,7 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
   const { human, level } = saved;
   const [orientation, setOrientation] = useState<'white' | 'black'>(human === 'w' ? 'white' : 'black');
   const [inspect, setInspect] = useState<string | null>(null);
+  const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
   const [forbidden, setForbidden] = useState(false);
   const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved, human);
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed: saved.seed }), [saved.white, saved.black, saved.seed]);
@@ -208,9 +209,13 @@ function Playing({ saved, onMoves, onNew, createWorker }: {
             resultSide={human}
             onMove={play}
             onSelect={setInspect}
+            onSquareInspect={inspectSquare}
+            onSquarePreview={previewSquare}
           />
         }
         piece={piece && inspect ? pieceInfo(piece, inspect, t, human) : null}
+        squarePick={picked}
+        squareInfo={square && <WeatherSquareInfo state={state} square={square} announce={picked?.square === square} />}
         pieceSrc={pieceSrc}
         log={log}
         blocked={shielded}

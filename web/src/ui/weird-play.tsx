@@ -262,7 +262,7 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
 
 export function WeirdTable({
   status, over, check, turn, moveNumber, names, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, children,
-  title, subtitle, undoLabel, sideLabels, facingToggle,
+  title, subtitle, undoLabel, sideLabels, facingToggle, squarePick, squareInfo,
 }: {
   /** Status line from the localized game status, e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -294,16 +294,18 @@ export function WeirdTable({
   /** Who plays each side (e.g. "You" / "Computer"); defaults to the colour names. */
   sideLabels?: Record<Side, string>;
   facingToggle?: ReactNode;
+  squarePick?: { square: string } | null;
+  squareInfo?: ReactNode;
 }) {
   const { t } = useLocale();
   const [showMatch, setShowMatch] = useState(false);
   const intel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (piece) {
+    if (squarePick) {
       setShowMatch(false);
       if (intel.current) intel.current.scrollTop = 0;
     }
-  }, [piece?.square]);
+  }, [squarePick]);
   const tone = over ? ' over' : check ? ' check' : ' mine';
   return (
     <div className="wc wcw wcw-table">
@@ -320,6 +322,7 @@ export function WeirdTable({
         <button aria-pressed={showMatch} onClick={() => setShowMatch(true)}>{t('moveList')} · {t('gameLog')}</button>
       </div>
       <div ref={intel} className="wcw-aside wcw-intel" data-current={!showMatch}>
+        {squareInfo}
         <div className="wcw-feedback" aria-live="polite">
           {blocked && <p className="wcw-blocked" aria-live="polite"><strong>{t('blockedTurnLost')}</strong> {t('bothPiecesStayWhereThey')}</p>}
           {piece && <PiecePanel piece={piece} pieceSrc={pieceSrc} emptyText={t('weirdPlay.noRevealedAbility')} />}
