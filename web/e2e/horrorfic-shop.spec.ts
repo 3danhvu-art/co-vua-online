@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { authOrigin, signInTestProfile } from './auth';
 
 test.beforeEach(async ({ page }) => {
@@ -25,6 +25,46 @@ async function trial(page: Page, moves: readonly string[]) {
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'horrorfic-chess');
 }
 
+async function expectVisibleIdlePulse(page: Page, idle: Locator, side: 'w' | 'b') {
+  async function shot(frame: number) {
+    await idle.evaluate(async (element, position) => {
+      const animation = element.getAnimations().find((item) =>
+        item instanceof CSSAnimation && item.animationName === 'wc-horror-idle');
+      if (!animation?.effect) throw new Error('Horrorfic idle animation is missing');
+      animation.pause();
+      await animation.ready;
+      const { delay, duration } = animation.effect.getTiming();
+      const cycle = Number(duration);
+      animation.currentTime = cycle + delay + (position + 0.5) * cycle / 12;
+    }, frame);
+    return (await idle.screenshot({ animations: 'allow', scale: 'css' })).toString('base64');
+  }
+  const low = await shot(side === 'w' ? 0 : 9);
+  const peak = await shot(side === 'w' ? 6 : 3);
+  const fraction = await page.evaluate(async ([before, after]) => {
+    async function pixels(data: string) {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      return context.getImageData(0, 0, canvas.width, canvas.height).data;
+    }
+    const [a, b] = await Promise.all([pixels(before), pixels(after)]);
+    let changed = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      const delta = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
+      if (delta >= 30) changed++;
+    }
+    return changed / (a.length / 4);
+  }, [low, peak]);
+  // A fetched image or a running CSS animation alone doesn't guarantee visible motion.
+  expect(fraction).toBeGreaterThan(0.02);
+}
+
 test('starts a Legendary trial with no Wpoint and restores the equipped skin', async ({ page }) => {
   await trial(page, []);
   await expect(page.locator('[data-square=e2] img[src$="/wz.png"]')).toHaveCount(1);
@@ -39,10 +79,12 @@ test('starts a Legendary trial with no Wpoint and restores the equipped skin', a
 
 test('plays Horrorfic landing and capture sprites and shows the knight and bishop idle art', async ({ page }) => {
   await trial(page, []);
+  await page.addStyleTag({ content: '.wc-horror-engraving { animation: none !important; }' });
   for (const [square, sprite] of [['g1', 'wn'], ['c1', 'wb'], ['b8', 'bn'], ['f8', 'bb']]) {
-    const idle = page.locator(`[data-square="${square}"] img[src$="/idle-${sprite}.png"]`);
+    const idle = page.locator(`[data-square="${square}"] .wc-horror-idle-effect[data-sprite="${sprite}"]`);
     await expect(idle).toBeVisible();
-    await expect(idle).toHaveJSProperty('naturalWidth', 40);
+    await expect(idle).toHaveCSS('background-image', new RegExp(`idle-${sprite}-strip\\.png`));
+    await expectVisibleIdlePulse(page, idle, sprite.startsWith('w') ? 'w' : 'b');
   }
   async function play(from: string, to: string, kind: 'move' | 'capture', side: 'w' | 'b') {
     await page.locator(`[data-square="${from}"]`).click();
@@ -57,14 +99,15 @@ test('plays Horrorfic landing and capture sprites and shows the knight and bisho
   await play('e4', 'd5', 'capture', 'w');
   await play('d8', 'd5', 'capture', 'b');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('[data-square=g1] .wc-horror-motion')).toBeHidden();
-  await expect(page.locator('[data-square=g1] .wc-horror-still')).toBeVisible();
+  await expect(page.locator('[data-square=g1] .wc-horror-idle-effect')).toBeHidden();
+  await expect(page.locator('[data-square=g1] img[src$="/wn.png"]')).toBeVisible();
   await page.locator('[data-square="g1"]').click();
   await page.locator('[data-square="f3"]').click();
   await expect(page.locator('[data-square=f3] .wc-fx[data-fx=move][data-side=w]')).toBeHidden();
 });
 
 test('uses one Horrorfic effect for each ordinary Weird move or capture', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
   await trial(page, []);
   await page.evaluate(() => {
     const white = {
@@ -80,6 +123,9 @@ test('uses one Horrorfic effect for each ordinary Weird move or capture', async 
   await page.locator('a[href="/weird"]').first().click();
   await expect(page).toHaveURL(/\/weird$/);
   const board = page.locator('.wcb');
+  await page.addStyleTag({ content: '.wc-horror-engraving { animation: none !important; }' });
+  await expectVisibleIdlePulse(page, board.locator('[data-sq=b1] .wc-horror-idle-effect'), 'w');
+  await expectVisibleIdlePulse(page, board.locator('[data-sq=c8] .wc-horror-idle-effect'), 'b');
   await board.locator('[data-sq=e2]').click();
   await board.locator('[data-sq=e4]').click();
   const move = board.locator('[data-sq=e4] .wc-fx[data-fx=move][data-side=w]');

@@ -46,6 +46,14 @@ export function horrorficPawnFaces(initialFen: string, moves: readonly Move[]): 
 
 export function HorrorficPiece({ code, zombie, className = '' }: { code: PieceCode; zombie: boolean; className?: string }) {
   const sprite = zombie && code[1] === 'p' ? code[0] + 'z' : code;
+  if (code[1] === 'n' || code[1] === 'b') {
+    return (
+      <span className={`${className} wc-horror-piece-with-idle`}>
+        <img src={`${ART}/pieces/${sprite}.png`} alt="" draggable={false} />
+        <span className="wc-horror-idle-effect" data-sprite={sprite} aria-hidden />
+      </span>
+    );
+  }
   return (
     <>
       <img className={`${className} wc-horror-still`} src={`${ART}/pieces/${sprite}.png`} alt="" draggable={false} />
