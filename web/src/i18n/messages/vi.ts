@@ -656,6 +656,8 @@ const messages = {
   "skin.desc.pet-board": "Quân cờ thú cưng Pixel, ô sáng in dấu chân chó, ô tối in dấu chân mèo và khung gỗ mật ong.",
   "skin.name.horrorfic-chess": "Horrorfic Chess",
   "skin.desc.horrorfic-chess": "Ấn đá cổ, quân cờ Tử Địa và hiệu ứng phong cấp Nghi thức hồi sinh.",
+  "skin.day.horrorfic-chess": "Phe trắng: xương ngà, máu khô, lửa than",
+  "skin.night.horrorfic-chess": "Phe đen: đá mộ, lửa ma xanh",
   "shop.playTrial": "Chơi thử",
   "shop.endTrial": "Dừng dùng thử",
   "ledger.title": "Lịch sử Wpoint",

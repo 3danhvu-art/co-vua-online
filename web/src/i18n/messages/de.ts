@@ -658,6 +658,8 @@ export default {
   "skin.desc.pet-board": "Pixel-Haustiere, Hundepfoten auf hellen Feldern, Katzenpfoten auf dunklen Feldern und ein honigfarbener Holzrahmen.",
   "skin.name.horrorfic-chess": "Horrorfic Chess",
   "skin.desc.horrorfic-chess": "Ein altes Steinsiegel, gespenstische Figuren und der Auferstehungsritus bei der Umwandlung.",
+  "skin.day.horrorfic-chess": "Weiße Seite: Elfenbeinknochen, getrocknetes Blut, Glut",
+  "skin.night.horrorfic-chess": "Schwarze Seite: Grabstein, blaues Geisterfeuer",
   "shop.playTrial": "Probespiel starten",
   "shop.endTrial": "Test beenden",
   "ledger.title": "Wpoint-Verlauf",
