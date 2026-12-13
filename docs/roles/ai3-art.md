@@ -1,5 +1,7 @@
 # AI 3: Art (quân cờ, bàn cờ, thẻ bài, skin bàn cờ)
 
+> **Lưu trữ (2026-12-13):** Bản phân vai đang áp dụng đã gộp Art + VFX sang [`role3-board-vfx.md`](role3-board-vfx.md).
+
 Đọc `README.md` trong thư mục này trước. Bạn **đi đầu**: phong cách của cả game dựa trên bạn.
 
 ## Việc, theo thứ tự
