@@ -1,3 +1,4 @@
+import EventArt from './EventArt';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
@@ -53,12 +54,11 @@ export default function EventsPage() {
         </div>
 
         <header className="wcev-stage-card wcev-detail-stage" data-tone={detailEvent.tone}>
-          <img
+          <EventArt
             className="wcev-cover-img"
-            src={detailEvent.cover}
-            alt=""
-            width={640}
-            height={260}
+            artSet={detailEvent.artSet}
+            variant="cover"
+            fallback={detailEvent.cover}
           />
           <span className="wcev-cover-scrim" aria-hidden="true" />
 
@@ -198,10 +198,11 @@ export default function EventsPage() {
                     data-tone={ev.tone}
                     aria-current={ev.id === detailEvent.id ? 'page' : undefined}
                   >
-                    <img
+                    <EventArt
                       className="wcev-card-bg"
-                      src={ev.banner}
-                      alt=""
+                      artSet={ev.artSet}
+                      variant="banner"
+                      fallback={ev.banner}
                       style={{ objectPosition: ev.artPosition }}
                     />
                     <span className="wcev-card-fade" aria-hidden="true" />
@@ -318,12 +319,11 @@ export default function EventsPage() {
                 className="wcev-stage-card"
                 data-tone={ev.tone}
               >
-                <img
+                <EventArt
                   className="wcev-cover-img"
-                  src={ev.cover}
-                  alt=""
-                  width={640}
-                  height={260}
+                  artSet={ev.artSet}
+                  variant="cover"
+                  fallback={ev.cover}
                 />
                 <span className="wcev-cover-scrim" aria-hidden="true" />
 

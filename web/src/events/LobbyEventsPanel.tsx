@@ -1,3 +1,4 @@
+import EventArt from './EventArt';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
@@ -62,10 +63,11 @@ export function LobbyEventsPanel({
         onClick={() => onOpenHub('events', events[0]?.id)}
       >
         {events[0] && (
-          <img
+          <EventArt
             className="wcev-card-bg"
-            src={events[0].banner}
-            alt=""
+            artSet={events[0].artSet}
+            variant="banner"
+            fallback={events[0].banner}
             style={{ objectPosition: '62% center' }}
           />
         )}
@@ -94,10 +96,11 @@ export function LobbyEventsPanel({
               data-tone={ev.tone}
               onClick={() => onOpenHub('events', ev.id)}
             >
-              <img
+              <EventArt
                 className="wcev-card-bg"
-                src={ev.banner}
-                alt=""
+                artSet={ev.artSet}
+                variant="banner"
+                fallback={ev.banner}
                 style={{ objectPosition: ev.artPosition }}
               />
               <span className="wcev-card-fade" aria-hidden="true" />

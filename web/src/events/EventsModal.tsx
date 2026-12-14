@@ -1,3 +1,4 @@
+import EventArt from './EventArt';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
@@ -177,10 +178,11 @@ export default function EventsModal({
                       aria-selected={selected}
                       onClick={() => setSelectedEventId(ev.id)}
                     >
-                      <img
+                      <EventArt
                         className="wcev-card-bg"
-                        src={ev.banner}
-                        alt=""
+                        artSet={ev.artSet}
+                        variant="banner"
+                        fallback={ev.banner}
                         style={{ objectPosition: ev.artPosition }}
                       />
                       <span className="wcev-card-fade" aria-hidden="true" />
@@ -238,12 +240,11 @@ export default function EventsModal({
               <>
                 <div className="wcev-stage-scroll">
                   <div className="wcev-stage-hero" data-tone={selectedEvent.tone}>
-                    <img
+                    <EventArt
                       className="wcev-card-bg"
-                      src={selectedEvent.cover}
-                      alt=""
-                      width={640}
-                      height={300}
+                      artSet={selectedEvent.artSet}
+                      variant="cover"
+                      fallback={selectedEvent.cover}
                       style={{ objectPosition: 'center' }}
                     />
                     <span className="wcev-card-fade" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import EventArt, { type EventArtSet } from '../events/EventArt';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { Locale } from '../i18n/locale';
 import { translateContent, translateCopy } from '../i18n/extended/copy';
@@ -16,6 +17,7 @@ export const MAX_LOBBY_BANNERS = 10;
 
 export type LobbyBannerItem = {
   id: string;
+  artSet?: EventArtSet;
   image: string;
   kicker: string;
   title: string;
@@ -47,6 +49,7 @@ export function buildDefaultBanners(progress: {
   return [
     {
       id: 'horrorfic-skin',
+      artSet: '02-horrorfic',
       image: `${base}art/banners/horrorfic-skin.png`,
       kicker: 'Skin Huyền thoại',
       title: 'Horrorfic Chess — 2 giao diện Ngày & Đêm',
@@ -56,6 +59,7 @@ export function buildDefaultBanners(progress: {
     },
     {
       id: 'weird-mode',
+      artSet: '03-weird',
       image: `${base}art/banners/weird-mode.png`,
       kicker: 'Chế độ mới',
       title: 'WeirdChess — 11 Kỹ năng ẩn, 12 Thẻ bài & 3 Thời tiết',
@@ -65,6 +69,7 @@ export function buildDefaultBanners(progress: {
     },
     {
       id: 'courses-puzzles',
+      artSet: '04-puzzle',
       image: `${base}art/banners/courses-puzzles.png`,
       kicker: 'Khóa học & Puzzle',
       title: 'Tham gia Khóa học & chinh phục Puzzle Streak',
@@ -155,12 +160,11 @@ export default function LobbyShowcaseStrip({
         aria-label={`${current.title} — ${current.ctaLabel}`}
       >
         <div className="wcl-banner-art">
-          <img
+          <EventArt
             className="wcl-banner-img"
-            src={current.image}
-            alt=""
-            width={800}
-            height={120}
+            artSet={current.artSet}
+            variant="banner"
+            fallback={current.image}
             loading={safeIdx === 0 ? 'eager' : 'lazy'}
           />
         </div>
