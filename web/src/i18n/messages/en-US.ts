@@ -283,6 +283,7 @@ export default {
   "footerTagline": "Pixel-art chess with 11 hidden abilities, dynamic board weather, and collectible skins.",
   "footerPlay": "Play",
   "footerLearn": "Learn & Shop",
+  "aboutWeirdChess": "About WeirdChess",
   "footerExplore": "Explore",
   "footerThemeLabel": "Switch Day / Night",
   "landingModesSection": "02 · Game modes",

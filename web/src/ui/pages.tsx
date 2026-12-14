@@ -60,7 +60,7 @@ const FEATURE_WEATHER_SLOTS = [
 const FEATURE_SKINS = ['sakura-blossom', 'royal-crimson', 'pet-board', 'horrorfic-chess'] as const;
 
 export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const pick = (next: Theme) => next !== theme && onToggleTheme();
   return (
     <div className="wc-shell wcp-home" data-theme={theme}>
@@ -241,6 +241,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
                 <li><a href="#khac">{t('whatSDifferent')}</a></li>
                 <li><a href="#che-do">{t('gameModes')}</a></li>
                 <li><a href="#giao-dien">{t('appearance')}</a></li>
+                <li><a href="/gioi-thieu/" hrefLang="vi">{t('aboutWeirdChess')}{locale !== 'vi' && ' (VI)'}</a></li>
                 <li><Link to="/login">{t('signIn')}</Link></li>
               </ul>
             </div>
