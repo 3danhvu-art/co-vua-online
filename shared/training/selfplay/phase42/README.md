@@ -11,6 +11,8 @@ Mốc trước thay đổi là `82eb8ae`. Thay đổi trong ứng dụng chỉ l
 
 ## Cách chạy
 
+Để tái tạo dữ liệu gốc bằng `--build`, chạy trên commit `2510f8d` vì chương trình lấy mã engine và luật chơi từ thư mục hiện tại. Xem [đợt 4.2.1](../phase421/README.md) để kiểm tra các sửa đổi tiếp theo trên cùng lịch sử.
+
 Từ gốc dự án với Node 24, Python 3.11 trở lên và các phụ thuộc của dự án đã cài qua `npm ci`.
 
 ```sh

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { scoreLabel } from '../analysis/judge';
-import { WEIRD_DECISIVE_SCORE, type MoveInput, type WeirdAnalysis, type WeirdState, weirdHintSnapshot, weirdPublicSnapshot } from 'shared';
+import { WEIRD_DECISIVE_SCORE, type MoveInput, type WeirdState, weirdHintSnapshot, weirdPublicSnapshot } from 'shared';
 import type { WeirdAnalysisRequest, WeirdAnalysisResponse } from './analysis.worker';
 
 export type AnalysisMode = WeirdAnalysisRequest['mode'];
-export type AnalysisResult = WeirdAnalysis | 'error' | undefined;
+export type AnalysisResult = WeirdAnalysisResponse | 'error' | undefined;
 
 export function weirdScoreLabel(cp: number) {
   return cp >= WEIRD_DECISIVE_SCORE / 2 ? '+∞' : cp <= -WEIRD_DECISIVE_SCORE / 2 ? '−∞' : scoreLabel({ cp });

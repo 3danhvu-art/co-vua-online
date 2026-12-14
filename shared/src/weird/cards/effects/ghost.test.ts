@@ -248,6 +248,37 @@ describe('Lượt Ma', () => {
     expect(ok(r.state, { from: 'a8', to: 'b8' }).state.turn).toBe('w');
   });
 
+  // Mã c6 thật giữ a7 và b8. Bóng a5 giữ b7, là ô an toàn duy nhất của Vua.
+  const trapped = 'k7/8/2N5/8/8/8/7P/7K w - - 0 1';
+  it('gỡ bóng nếu tất cả nước nhìn thấy đều bị cấm trên bàn thật', () => {
+    const r = ghosted(hands(trapped, ['ghost']), 'c6', 'a5');
+    expect(r.events.filter(e => e.type === 'ghostEnd')).toHaveLength(1);
+    expect(r.state.cards!.ghost).toBeNull();
+    expect(ok(r.state, { from: 'a8', to: 'b7' }).state.turn).toBe('w');
+  });
+
+  it('còn lá tính nước thì giữ bóng, kiểm tra lại sau khi đánh lá miễn phí', () => {
+    const { state } = ghosted(hands(trapped, ['ghost'], ['stun', 'supply']), 'c6', 'a5');
+    expect(state.cards!.ghost).not.toBeNull();
+    expect(playAction(state, { from: 'a8', to: 'b8' })).toBe('forbidden');
+    expect(playAction(state, { from: 'a8', to: 'a7' })).toBe('forbidden');
+    const r = ok(state, { card: 'supply', hand: 1 });
+    expect(r.state.cards!.ghost).toBeNull();
+    expect(r.state.seen).toHaveLength(state.seen.length);
+    expect(r.state.turn).toBe('b');
+    expect(ok(r.state, { from: 'a8', to: 'b7' }).state.turn).toBe('w');
+  });
+
+  it('gỡ bóng sau khi đổi mất lá tính nước cuối cùng', () => {
+    const before = withHand(hands(trapped, ['ghost']), 'b', ['stun'], { queue: ['supply'] });
+    const { state } = ghosted(before, 'c6', 'a5');
+    expect(state.cards!.ghost).not.toBeNull();
+    const r = ok(state, { swap: 0 });
+    expect(r.state.cards!.ghost).toBeNull();
+    expect(r.state.turn).toBe('b');
+    expect(r.events.map(e => e.type)).toEqual(['swap', 'ghostEnd']);
+  });
+
   it('dựng lại ván giữa Lượt Ma từ danh sách hành động: cùng ghost.at và turns', () => {
     const LOADOUTS = { w: presetFor('w', PRESETS[0]), b: presetFor('b', PRESETS[0]) };
     const decks: Record<Color, readonly CardCode[]> = { w: TEST_DECK, b: TEST_DECK };

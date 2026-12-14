@@ -245,16 +245,14 @@ function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
   return bonusDraw({ ...state, cards: { ...state.cards, turnCard: false, fog: left } });
 }
 
-/**
- * Còn nước thật khác bỏ lượt (hoặc chỉ còn bỏ lượt) mà góc nhìn của bên đang đi không có.
- * Góc nhìn còn nước khác bỏ lượt thì không kẹt: xét trước, rẻ nhất; rồi mới sinh nước thật và xét bài.
- */
+/** Chỉ luật thật được xét va chạm ở đây. Không lọc nước tô trên giao diện theo bàn ẩn. */
 function viewStuck(state: WeirdState): boolean {
-  const moving = (moves: WeirdMove[]) => moves.some((m) => m.kind !== 'pass');
-  const seen = generate(weirdView(state, state.turn));
-  if (moving(seen)) return false;
-  const real = generate(state);
-  const stuck = moving(real) || (real.length > 0 && seen.length === 0);
+  const seen = viewMoves(state);
+  const ghost = state.cards?.ghost;
+  const masked = ghost && ghost.color !== state.turn && Object.keys(ghost.at).length > 0;
+  if (seen.some(m => m.kind !== 'pass' && (!masked || resolveChosen(state, m).kind !== 'forbidden'))) return false;
+  const real = legalMoves(state);
+  const stuck = real.some(m => m.kind !== 'pass') || (real.length > 0 && !seen.length);
   return stuck && !cardsCanAct(state);
 }
 
@@ -366,7 +364,7 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
   const chosen = viewMoves(state).find(wanted) ?? legalMoves(state).find(wanted);
   if (!chosen) return null;
   const decoy = decoyAt(state, chosen.to);
-  const resolved = decoy || jumpsDecoy(state, chosen) ? onDecoy(state, chosen) : resolveMove(state, chosen, legalMoves(state));
+  const resolved = resolveChosen(state, chosen);
   if (resolved.kind === 'forbidden') return 'forbidden';
   if (resolved.kind === 'bump') {
     let bumped = applyBump(state, chosen.from, resolved.stopAt, resolved.revealed);
@@ -395,6 +393,12 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
   };
   const next = finishTurn(state, hit, false);
   return { state: next.state, events: next.events, notation: notation(state, resolved.move, next.events, next.state, next.crowned) };
+}
+
+/** Dùng cùng phán quyết cho kiểm tra kẹt và thực hiện nước, kể cả va chạm và ăn hụt. */
+function resolveChosen(state: WeirdState, move: WeirdMove): Resolved {
+  return decoyAt(state, move.to) || jumpsDecoy(state, move)
+    ? onDecoy(state, move) : resolveMove(state, move, legalMoves(state));
 }
 
 /** Jump (trong góc nhìn) nhảy qua bóng giả: thật ra ô đó trống nên luật thật không có nước Jump này. */
@@ -439,9 +443,17 @@ export function cardBlocked(state: WeirdState, card: CardCode): CardBlock | null
   return cardBlock(state, card);
 }
 
-/** Thay khoá thế cờ cuối bằng khoá mới: hành động không đổi lượt (đổi bài, lá "không tính nước"). */
-const sameTurn = (state: WeirdState, { seen: _seen, ...next }: WeirdState): WeirdState =>
-  withSeen(next, state.seen.slice(0, -1));
+/** Kiểm tra lại thế kẹt khi dùng lá miễn phí hoặc đổi mất lá cuối cùng có thể cứu lượt.
+ * Không cộng thêm lượt hay lặp thế cho thao tác trong cùng lượt. */
+function sameTurn(state: WeirdState, next: WeirdState, events: WeirdEvent[]): WeirdState {
+  const ghost = next.cards?.ghost;
+  if (ghost && ghost.color !== next.turn && viewStuck(next)) {
+    const ended = endGhost(next);
+    events.push(ended.event);
+    next = ended.state;
+  }
+  return withSeen(next, state.seen.slice(0, -1));
+}
 
 const sameTargets = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -465,7 +477,9 @@ function playCard(state: WeirdState, input: CardInput): Played | 'forbidden' | n
   const events: WeirdEvent[] = [{ type: 'card', card: input.card, color, targets }, ...result.events];
   const notation = `[${input.card}${targets.length ? ` ${targets.join(' ')}` : ''}]`;
   // Lá không tính nước, hoặc tính nước mà lượt kết thúc sau (Lượt Ma): chưa đổi lượt.
-  if (!effect.costsMove || effect.keepsTurn) return { state: sameTurn(state, result.state), events, notation };
+  if (!effect.costsMove || effect.keepsTurn) {
+    return { state: sameTurn(state, result.state, events), events, notation };
+  }
 
   // Lá "tính nước" kết thúc lượt như bỏ lượt: bộ đếm của bên đi, đổi lượt, rồi như sau một nước.
   // Bỏ sự kiện pass (không phải bỏ lượt thật), giữ sự kiện của bộ đếm (quân Trợ Quân hiện).
@@ -485,7 +499,8 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
   if (isSwapAction(action)) {
     const cards = applySwap(state, action);
     if (!cards) return null;
-    return { state: sameTurn(state, { ...state, cards }), events: [{ type: 'swap', color: state.turn }], notation: '[swap]' };
+    const events: WeirdEvent[] = [{ type: 'swap', color: state.turn }];
+    return { state: sameTurn(state, { ...state, cards }, events), events, notation: '[swap]' };
   }
   if (isCardAction(action)) return playCard(state, action);
   if (isGhostAction(action)) return playGhost(state, action);

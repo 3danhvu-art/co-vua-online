@@ -26,6 +26,7 @@ export default function WeirdEngineBar({ result, status, orientation, review = f
     label = weirdScoreLabel(cp);
     description = label;
   }
+  const busy = !status.over && result !== 'error' && (!result || !!result.preview);
   const leftShare = whiteShare === undefined ? 50 : whiteOnLeft ? whiteShare : 100 - whiteShare;
 
   return (
@@ -36,7 +37,7 @@ export default function WeirdEngineBar({ result, status, orientation, review = f
         <strong>{label}</strong>
       </div>
       <div className="wcw-engine-track" data-orientation={orientation} data-pending={whiteShare === undefined || undefined}
-        role="meter" aria-label={t('positionEvaluation')} aria-valuemin={0} aria-valuemax={100}
+        role="meter" aria-busy={busy} aria-label={t('positionEvaluation')} aria-valuemin={0} aria-valuemax={100}
         aria-valuenow={whiteShare} aria-valuetext={description}>
         <span style={{ width: `${leftShare}%` }} />
       </div>

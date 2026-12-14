@@ -1,0 +1,347 @@
+{
+  "audit": [
+    {
+      "best": {
+        "move": {
+          "from": "b4",
+          "to": "b7",
+          "via": "normal"
+        },
+        "score": 99996
+      },
+      "depth": 4,
+      "id": 4336,
+      "nodes": 50656,
+      "ply": 77
+    },
+    {
+      "best": {
+        "move": {
+          "from": "h3",
+          "to": "g4",
+          "via": "normal"
+        },
+        "score": 99995
+      },
+      "depth": 4,
+      "id": 4579,
+      "nodes": 28020,
+      "ply": 63
+    }
+  ],
+  "cards": {
+    "resumed": [
+      {
+        "allowed": [
+          {
+            "from": "e6",
+            "to": "f6",
+            "via": "normal"
+          }
+        ],
+        "blocked": true,
+        "id": 217,
+        "releases": [
+          21,
+          81
+        ],
+        "resumed": {
+          "added": 24,
+          "hash": "a00a68828ec430d6b1c64b6e4736788f3188ed54de5ed35fc2b355c5f68cba49",
+          "reason": "checkmate",
+          "winner": "w"
+        },
+        "same": false
+      },
+      {
+        "allowed": [
+          {
+            "from": "h6",
+            "to": "h7",
+            "via": "normal"
+          }
+        ],
+        "blocked": true,
+        "id": 1526,
+        "releases": [
+          64,
+          75,
+          100
+        ],
+        "resumed": {
+          "added": 10,
+          "hash": "2fe986c9e2e1bd1a450d2db93c7bc17c1dafd2b2260c48cc4847ed805d0377b8",
+          "reason": "stalemate",
+          "winner": null
+        },
+        "same": false
+      },
+      {
+        "allowed": [
+          {
+            "from": "e1",
+            "to": "f1",
+            "via": "normal"
+          }
+        ],
+        "blocked": true,
+        "id": 1786,
+        "releases": [
+          10,
+          49,
+          108
+        ],
+        "resumed": {
+          "added": 82,
+          "hash": "e4c17403b5e58ce6f923503a25b03ff0f390d7a053ac5afd1ff6ef7f841fa47b",
+          "reason": "cap",
+          "winner": null
+        },
+        "same": false
+      },
+      {
+        "allowed": [
+          {
+            "from": "h8",
+            "to": "g8",
+            "via": "normal"
+          }
+        ],
+        "blocked": true,
+        "id": 1916,
+        "releases": [
+          78,
+          145
+        ],
+        "resumed": {
+          "added": 46,
+          "hash": "dd95b454ad62275cefe16d9d6aa5bd8dfe64abc66e107d9ab788cf28f838f4de",
+          "reason": "cap",
+          "winner": null
+        },
+        "same": false
+      },
+      {
+        "allowed": [
+          {
+            "from": "f2",
+            "to": "g2",
+            "via": "normal"
+          }
+        ],
+        "blocked": true,
+        "id": 2397,
+        "releases": [
+          52,
+          118,
+          137
+        ],
+        "resumed": {
+          "added": 54,
+          "hash": "03b49571836cb78d3249aa93676f9a93681f260d468db5f3606fb881492ea766",
+          "reason": "cap",
+          "winner": null
+        },
+        "same": false
+      }
+    ],
+    "unchanged": 995
+  },
+  "confirmed": 16,
+  "legacy": {
+    "all": {
+      "after": {
+        "bar_mae": 0.5672,
+        "cp_mae": 10.9441,
+        "depth": {
+          "1": 12,
+          "2": 1060,
+          "3": 911
+        },
+        "finite": 1163,
+        "matches": 1079,
+        "missed_decisive": 0,
+        "nodes": 1461.8759
+      },
+      "before": {
+        "bar_mae": 0.6374,
+        "cp_mae": 13.7868,
+        "depth": {
+          "1": 12,
+          "2": 1213,
+          "3": 758
+        },
+        "finite": 1163,
+        "matches": 1038,
+        "missed_decisive": 16,
+        "nodes": 1308.998
+      },
+      "disputed_after": [],
+      "disputed_before": [],
+      "extra_budget": 285,
+      "interval": {
+        "high": -0.0096,
+        "low": -0.1414,
+        "pairs": 824
+      },
+      "positions": 1983,
+      "reference": 1243
+    },
+    "test": {
+      "after": {
+        "bar_mae": 0.6051,
+        "cp_mae": 9.7983,
+        "depth": {
+          "1": 1,
+          "2": 213,
+          "3": 181
+        },
+        "finite": 233,
+        "matches": 217,
+        "missed_decisive": 0,
+        "nodes": 1451.9797
+      },
+      "before": {
+        "bar_mae": 0.8427,
+        "cp_mae": 13.6738,
+        "depth": {
+          "1": 1,
+          "2": 257,
+          "3": 137
+        },
+        "finite": 233,
+        "matches": 208,
+        "missed_decisive": 1,
+        "nodes": 1276.643
+      },
+      "disputed_after": [],
+      "disputed_before": [],
+      "extra_budget": 59,
+      "interval": {
+        "high": -0.0557,
+        "low": -0.5125,
+        "pairs": 168
+      },
+      "positions": 395,
+      "reference": 249
+    },
+    "train": {
+      "after": {
+        "bar_mae": 0.5539,
+        "cp_mae": 10.9317,
+        "depth": {
+          "1": 9,
+          "2": 637,
+          "3": 546
+        },
+        "finite": 703,
+        "matches": 654,
+        "missed_decisive": 0,
+        "nodes": 1460.047
+      },
+      "before": {
+        "bar_mae": 0.5807,
+        "cp_mae": 13.5917,
+        "depth": {
+          "1": 9,
+          "2": 716,
+          "3": 467
+        },
+        "finite": 703,
+        "matches": 637,
+        "missed_decisive": 9,
+        "nodes": 1317.2055
+      },
+      "disputed_after": [],
+      "disputed_before": [],
+      "extra_budget": 157,
+      "interval": {
+        "high": 0.0134,
+        "low": -0.0692,
+        "pairs": 495
+      },
+      "positions": 1192,
+      "reference": 749
+    },
+    "validation": {
+      "after": {
+        "bar_mae": 0.5692,
+        "cp_mae": 12.1586,
+        "depth": {
+          "1": 2,
+          "2": 210,
+          "3": 184
+        },
+        "finite": 227,
+        "matches": 208,
+        "missed_decisive": 0,
+        "nodes": 1477.2525
+      },
+      "before": {
+        "bar_mae": 0.6019,
+        "cp_mae": 14.5066,
+        "depth": {
+          "1": 2,
+          "2": 240,
+          "3": 154
+        },
+        "finite": 227,
+        "matches": 193,
+        "missed_decisive": 6,
+        "nodes": 1316.5657
+      },
+      "disputed_after": [],
+      "disputed_before": [],
+      "extra_budget": 69,
+      "interval": {
+        "high": 0.1642,
+        "low": -0.2257,
+        "pairs": 161
+      },
+      "positions": 396,
+      "reference": 245
+    }
+  },
+  "sha256": {
+    "audit": "9b3546855d0276250fa7510b411cef2c8af4fff710d02bfce65129bdc07570fc",
+    "benchmark": "a1fadc7bcc97fc441111641bf8079cfc8c7c3b71c53bd951f98d59be88579cce",
+    "cards": "4daf554457b20437ecb905c971113d82f29358f4cd3eec06781d1825f3867bed",
+    "panel": "cd348927a494c275dabb0662cadfd3912b52f13cef182de054fe5a2b75a9144c"
+  },
+  "test42": {
+    "after": {
+      "bar_mae": 0.3048,
+      "cp_mae": 7.2652,
+      "depth": {
+        "2": 213,
+        "3": 786
+      },
+      "finite": 935,
+      "matches": 903,
+      "missed_decisive": 2,
+      "nodes": 1065.962
+    },
+    "before": {
+      "bar_mae": 0.3864,
+      "cp_mae": 11.4257,
+      "depth": {
+        "2": 337,
+        "3": 662
+      },
+      "finite": 935,
+      "matches": 857,
+      "missed_decisive": 17,
+      "nodes": 1059.8599
+    },
+    "disputed_after": [],
+    "disputed_before": [],
+    "extra_budget": 96,
+    "interval": {
+      "high": -0.0467,
+      "low": -0.1231,
+      "pairs": 500
+    },
+    "positions": 999,
+    "reference": 998
+  }
+}

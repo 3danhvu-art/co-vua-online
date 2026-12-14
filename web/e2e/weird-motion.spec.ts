@@ -68,9 +68,12 @@ test('Weird trượt quân đúng một lần cho mỗi nước và không rung 
   await move('e4', 'd5');
   await expect.poll(animations).toBe('wcb-slide');
   await expect(meter).toHaveAttribute('aria-valuenow', /^\d+$/);
+  // Chỉ so sánh điểm cuối với điểm cuối khi xoay bàn.
+  await expect(meter).toHaveAttribute('aria-busy', 'false');
   const whiteShare = await meter.getAttribute('aria-valuenow');
   await page.getByRole('button', { name: 'Xoay bàn' }).click();
   await expect(meter).toHaveAttribute('data-orientation', 'black');
+  await expect(meter).toHaveAttribute('aria-busy', 'false');
   await expect(meter).toHaveAttribute('aria-valuenow', whiteShare!);
 });
 
