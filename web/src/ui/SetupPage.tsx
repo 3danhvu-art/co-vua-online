@@ -1,3 +1,4 @@
+import { copyFor } from '../i18n/extended/copy';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -270,7 +271,7 @@ export default function SetupPage() {
                       type="button"
                       className={`wcsu-sq${dark ? ' dark' : ''}${active ? ' is-selected' : ''}${codes.length ? ' has-ab' : ''}`}
                       aria-pressed={active}
-                      aria-label={`${label}${codes.length ? `: ${codes.map((c) => ABILITY[c].name).join(', ')}` : ''}`}
+                      aria-label={`${label}${codes.length ? `: ${codes.map((c) => copyFor(t, ABILITY[c].name)).join(', ')}` : ''}`}
                       onClick={() => setSelectedSquare(square)}
                     >
                       <span className="wcsu-sq-coord" aria-hidden>{square}</span>
@@ -314,10 +315,10 @@ export default function SetupPage() {
                           type="button"
                           className={`wcsu-equipped-chip cat-${ABILITY_INFO[code].category}`}
                           onClick={() => toggleAbility(selectedEntry.square, code)}
-                          title={ABILITY[code].name}
+                          title={copyFor(t, ABILITY[code].name)}
                         >
                           <img className="px" src={`${import.meta.env.BASE_URL}art/icons/${code}.png`} alt="" width={18} height={18} />
-                          <span>{ABILITY[code].name}</span>
+                          <span>{copyFor(t, ABILITY[code].name)}</span>
                           <span aria-hidden>×</span>
                         </button>
                       ))
@@ -347,7 +348,7 @@ export default function SetupPage() {
                       aria-pressed={abilityCat === cat}
                       onClick={() => setAbilityCat(cat)}
                     >
-                      {CATEGORY_NAME[cat]}
+                      {copyFor(t, CATEGORY_NAME[cat])}
                     </button>
                   ))}
                 </div>
@@ -389,7 +390,7 @@ export default function SetupPage() {
                         </div>
                         <span className="wcsu-ab-check" aria-hidden>{onSelected ? '✓' : '+'}</span>
                       </div>
-                      <p className="wcsu-ab-desc">{info.text}</p>
+                      <p className="wcsu-ab-desc">{t(`abilityHint.${code}`)}</p>
                       {lockHint && <small className="wcsu-ab-lock">{lockHint}</small>}
                     </button>
                   );

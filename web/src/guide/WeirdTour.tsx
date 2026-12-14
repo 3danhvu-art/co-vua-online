@@ -1,3 +1,6 @@
+import { useMemo } from 'react';
+import { useLocale } from '../i18n/LocaleProvider';
+import { translateContent, translateCopy } from '../i18n/extended/copy';
 import { SpotlightTour, type TourStep } from './SpotlightTour';
 import type { WeirdTourPhase } from './tourState';
 
@@ -95,12 +98,14 @@ export default function WeirdTour({
   phase: WeirdTourPhase;
   enabled?: boolean;
 }) {
+  const { locale } = useLocale();
+  const steps = useMemo(() => translateContent(locale, WEIRD_STEPS[phase]), [locale, phase]);
   return (
     <SpotlightTour
       tourId={phase}
       scope="weird"
-      label="Hướng dẫn tương tác chế độ Weird"
-      steps={WEIRD_STEPS[phase]}
+      label={translateCopy(locale, "Hướng dẫn tương tác chế độ Weird")}
+      steps={steps}
       enabled={enabled}
     />
   );

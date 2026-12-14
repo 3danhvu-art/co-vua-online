@@ -1,3 +1,4 @@
+import { useCopy } from '../i18n/extended/useCopy';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router';
 import { hasSeenTour, markTourSeen, TOUR_RESET_EVENT } from './tourState';
@@ -102,6 +103,7 @@ export function SpotlightTour({
   enabled?: boolean;
   onComplete?: () => void;
 }) {
+  const tr = useCopy();
   const inRouter = useInRouterContext();
   const titleId = useId();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -225,10 +227,10 @@ export function SpotlightTour({
         <div className="wct-head">
           <span className="wct-step-count">
             {current.kicker ? `${current.kicker} · ` : ''}
-            Bước {index + 1}/{activeSteps.length}
+            {tr("Bước")} {index + 1}/{activeSteps.length}
           </span>
           <button type="button" className="wct-skip" onClick={finish}>
-            Để sau
+            {tr("Để sau")}
           </button>
         </div>
 
@@ -263,16 +265,16 @@ export function SpotlightTour({
         <div className="wct-actions">
           {!isFirst && (
             <button type="button" className="wc-btn" onClick={() => setIndex((i) => Math.max(0, i - 1))}>
-              Trước
+              {tr("Trước")}
             </button>
           )}
           {!isLast ? (
             <button type="button" className="wc-btn primary" onClick={() => setIndex((i) => Math.min(activeSteps.length - 1, i + 1))}>
-              Tiếp theo
+              {tr("Tiếp theo")}
             </button>
           ) : (
             <button type="button" className="wc-btn primary" onClick={finish}>
-              Đã hiểu
+              {tr("Đã hiểu")}
             </button>
           )}
         </div>

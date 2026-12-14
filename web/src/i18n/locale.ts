@@ -1,6 +1,7 @@
 import vi, { type MessageKey, type Messages } from './messages/vi';
 import enUS from './messages/en-US';
 import learningEnGB from './messages/learning/en-GB';
+import enGBOverrides from './messages/en-GB-overrides';
 import zhCN from './messages/zh-CN';
 import zhTW from './messages/zh-TW';
 import de from './messages/de';
@@ -21,12 +22,7 @@ export const localeStorageKey = 'wc-locale';
 const enGB = {
   ...enUS,
   ...learningEnGB,
-  analyzeGame: 'Analyse game',
-  'analysisInProgress': 'Analysing',
-  moveAnalyzing: ': analysing…',
-  abortedGame: 'Game cancelled, ratings unchanged',
-  undefendedPiece: 'Leaves a gap in the defence and risks losing material.',
-  themePreferenceHint: 'Colour theme. Saved on this device.',
+  ...enGBOverrides,
 } satisfies Messages;
 
 const catalogs: Record<Locale, Messages> = {
@@ -61,6 +57,14 @@ const translators = Object.fromEntries(Object.entries(catalogs).map(([locale, me
     messages[key].replace(/\{(\d+)\}/g, (placeholder, index) => String(values[Number(index)] ?? placeholder));
   return [locale, translate];
 })) as Record<Locale, Translate>;
+
+const translatorLocales = new Map<Translate, Locale>(
+  (Object.keys(translators) as Locale[]).map((locale) => [translators[locale], locale]),
+);
+
+export function localeOf(t: Translate): Locale {
+  return translatorLocales.get(t) ?? 'vi';
+}
 
 export function translator(locale: Locale): Translate {
   return translators[locale];

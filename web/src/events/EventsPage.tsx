@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/LocaleProvider';
+import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { onProgressMerged } from '../lib/supabaseProgress';
@@ -14,11 +16,13 @@ import EventsModal from './EventsModal';
 import { markAllEventsRead, markEventRead } from './storage';
 
 export default function EventsPage() {
+  const tr = useCopy();
+  const { locale } = useLocale();
   const { eventId } = useParams<{ eventId?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const events = useMemo(() => getGameEvents(), []);
-  const notices = useMemo(() => getGameNotices(), []);
+  const events = useMemo(() => getGameEvents(locale), [locale]);
+  const notices = useMemo(() => getGameNotices(locale), [locale]);
   const [progress, setProgress] = useState(() => readPlayerEventProgress());
   const [noticeFilter, setNoticeFilter] = useState<'all' | NoticeTag>('all');
   const [modalState, setModalState] = useState<{
@@ -40,13 +44,12 @@ export default function EventsPage() {
   }, []);
 
   if (detailEvent) {
-    const milestones = buildEventMilestones(detailEvent.id, progress);
+    const milestones = buildEventMilestones(detailEvent.id, progress, locale);
     return (
       <main className="wcev-page">
         <div className="wcev-breadcrumb-row">
           <Link to="/events" className="wcev-menu-all">
-            ← Tất cả Sự kiện
-          </Link>
+            {tr("← Tất cả Sự kiện")}</Link>
         </div>
 
         <header className="wcev-stage-card wcev-detail-stage" data-tone={detailEvent.tone}>
@@ -81,7 +84,7 @@ export default function EventsPage() {
               }
             >
               <span className="wcev-guide-q" aria-hidden="true">?</span>
-              <span>Mở Popup tổng quan</span>
+              <span>{tr("Mở Popup tổng quan")}</span>
             </button>
           </div>
 
@@ -127,7 +130,7 @@ export default function EventsPage() {
 
             {milestones.length > 0 && (
               <section className="wc-panel">
-                <h2 className="wc-panel-title">Tiến độ thử thách của bạn</h2>
+                <h2 className="wc-panel-title">{tr("Tiến độ thử thách của bạn")}</h2>
                 <div className="wcev-milestones">
                   {milestones.map((ms) => {
                     const pct = Math.round((ms.current / ms.target) * 100);
@@ -150,7 +153,7 @@ export default function EventsPage() {
             )}
 
             <section className="wc-panel">
-              <h2 className="wc-panel-title">Thể lệ & Hướng dẫn tham gia</h2>
+              <h2 className="wc-panel-title">{tr("Thể lệ & Hướng dẫn tham gia")}</h2>
               <ol className="wcev-rules">
                 {detailEvent.rules.map((rule) => (
                   <li key={rule}>{rule}</li>
@@ -161,7 +164,7 @@ export default function EventsPage() {
 
           <aside className="wcev-detail-col">
             <section className="wc-panel">
-              <h2 className="wc-panel-title">Điểm nổi bật & Phần thưởng</h2>
+              <h2 className="wc-panel-title">{tr("Điểm nổi bật & Phần thưởng")}</h2>
               <div className="wcev-tiles">
                 {detailEvent.highlights.map((tile) => (
                   <div key={tile.label} className="wcev-tile">
@@ -186,7 +189,7 @@ export default function EventsPage() {
             </section>
 
             <section className="wc-panel">
-              <h2 className="wc-panel-title">Sự kiện khác</h2>
+              <h2 className="wc-panel-title">{tr("Sự kiện khác")}</h2>
               <div className="wcev-switcher">
                 {events.map((ev) => (
                   <Link
@@ -232,8 +235,8 @@ export default function EventsPage() {
     <main className="wcev-page">
       <div className="wcev-page-head">
         <div>
-          <h1>Trung tâm Sự kiện & Cập nhật</h1>
-          <p>Theo dõi các sự kiện đang mở, phần thưởng skin và nhật ký cập nhật WeirdChess.</p>
+          <h1>{tr("Trung tâm Sự kiện & Cập nhật")}</h1>
+          <p>{tr("Theo dõi các sự kiện đang mở, phần thưởng skin và nhật ký cập nhật WeirdChess.")}</p>
         </div>
         <div className="wcev-page-head-actions">
           <button
@@ -247,20 +250,18 @@ export default function EventsPage() {
               })
             }
           >
-            ✦ Mở Popup tổng quan
-          </button>
+            {tr("✦ Mở Popup tổng quan")}</button>
           <button
             type="button"
             className="wc-btn"
             onClick={() => markAllEventsRead(getAllTrackableIds())}
           >
-            Đánh dấu đã đọc
-          </button>
+            {tr("Đánh dấu đã đọc")}</button>
         </div>
       </div>
 
       <div className="wcev-filter-row">
-        <div className="wcev-tabs" role="tablist" aria-label="Chế độ xem">
+        <div className="wcev-tabs" role="tablist" aria-label={tr("Chế độ xem")}>
           <button
             type="button"
             role="tab"
@@ -268,7 +269,7 @@ export default function EventsPage() {
             className="wcev-tab"
             onClick={() => setSearchParams({})}
           >
-            ✦ Sự kiện ({events.length})
+            {tr("✦ Sự kiện (")}{events.length})
           </button>
           <button
             type="button"
@@ -277,12 +278,12 @@ export default function EventsPage() {
             className="wcev-tab"
             onClick={() => setSearchParams({ tab: 'notices' })}
           >
-            ✉ Thông báo & Bản cập nhật ({notices.length})
+            {tr("✉ Thông báo & Bản cập nhật (")}{notices.length})
           </button>
         </div>
 
         {activeTab === 'notices' && (
-          <div className="wcev-tabs" role="group" aria-label="Lọc thông báo">
+          <div className="wcev-tabs" role="group" aria-label={tr("Lọc thông báo")}>
             {(
               [
                 ['all', 'Tất cả'],
@@ -298,7 +299,7 @@ export default function EventsPage() {
                 aria-selected={noticeFilter === value}
                 onClick={() => setNoticeFilter(value)}
               >
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>
@@ -309,7 +310,7 @@ export default function EventsPage() {
         <div className="wcev-event-stack">
           {events.map((ev) => {
             const subStat = ev.hasLiveProgress
-              ? `${progress.puzzlesSolved}/${progress.puzzlesTotal} Puzzle · Streak ${progress.bestStreak}`
+              ? tr("{0}/{1} Puzzle · Streak {2}", progress.puzzlesSolved, progress.puzzlesTotal, progress.bestStreak)
               : `${ev.highlights[0]?.value ?? ev.statusText}`;
             return (
               <article
@@ -348,7 +349,7 @@ export default function EventsPage() {
                     }
                   >
                     <span className="wcev-guide-q" aria-hidden="true">?</span>
-                    <span>Xem nhanh</span>
+                    <span>{tr("Xem nhanh")}</span>
                   </button>
                 </div>
 
@@ -358,7 +359,7 @@ export default function EventsPage() {
                       <img src={ev.icon} alt="" />
                     </span>
                     <span className="wcev-emblem-text">
-                      <strong>Vào trang sự kiện →</strong>
+                      <strong>{tr("Vào trang sự kiện →")}</strong>
                       <small>{subStat}</small>
                     </span>
                   </Link>
@@ -424,8 +425,7 @@ export default function EventsPage() {
                     setModalState({ open: true, tab: 'notices', id: nt.id })
                   }
                 >
-                  Mở trong Popup
-                </button>
+                  {tr("Mở trong Popup")}</button>
                 {nt.primaryAction && (
                   <Link to={nt.primaryAction.to} className="wc-btn primary">
                     {nt.primaryAction.label}

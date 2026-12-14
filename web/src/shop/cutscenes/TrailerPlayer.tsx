@@ -1,3 +1,4 @@
+import { useCopy } from '../../i18n/extended/useCopy';
 import { useEffect, useRef, useState } from 'react';
 import type { SkinTrailerDef } from './trailers';
 
@@ -19,6 +20,7 @@ export default function TrailerPlayer({
   done: boolean;
   onEnded: () => void;
 }) {
+  const tr = useCopy();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -110,7 +112,7 @@ export default function TrailerPlayer({
           <button
             type="button"
             className="wc-btn wcs-trailer-btn"
-            aria-label={paused ? 'Play trailer' : 'Pause trailer'}
+            aria-label={paused ? tr('Phát trailer') : tr('Tạm dừng trailer')}
             aria-pressed={paused}
             onClick={togglePlay}
           >
@@ -119,7 +121,7 @@ export default function TrailerPlayer({
           <button
             type="button"
             className="wc-btn wcs-trailer-btn"
-            aria-label={muted ? 'Unmute trailer' : 'Mute trailer'}
+            aria-label={muted ? tr('Bật tiếng trailer') : tr('Tắt tiếng trailer')}
             aria-pressed={muted}
             onClick={toggleMute}
           >

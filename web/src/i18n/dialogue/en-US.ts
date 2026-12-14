@@ -2,11 +2,11 @@ import type { DialogueCatalog } from './types';
 
 export default {
   brilliant: [
-    "You found value beyond the material on the board.",
+    "A striking move. Look past the material count to see what makes it work.",
     "Nice find! The advantage comes from how the position opens up.",
-    "Play a few moves further before judging the material.",
+    "Follow the line a few moves further before judging the material balance.",
     "A bold choice makes the position more interesting.",
-    "Revisit this move and try explaining why the sacrifice makes sense.",
+    "Try explaining what makes this move work against the best reply.",
   ],
   great: [
     "Compare this move with the next best option to see the difference.",
@@ -16,7 +16,7 @@ export default {
     "The lesson here is why the other choices are weaker.",
   ],
   best: [
-    "A precise decision at this point in the game.",
+    "A precise move for this position.",
     "If you had to explain this choice, what would you mention first?",
     "Look for a plan to follow up this move.",
     "You and the engine chose the same move. Was it for the same reason?",
@@ -32,7 +32,7 @@ export default {
   good: [
     "There’s still plenty of room for the position to develop.",
     "The position is developing a little at a time.",
-    "Before the next move, give the position one small goal.",
+    "Set yourself one goal before you choose your next move.",
     "Try looking at the position from the other side of the board.",
     "Now look for a move that prepares a longer plan.",
   ],
@@ -41,7 +41,7 @@ export default {
     "A small detail changed the evaluation.",
     "Which other move would you consider if you could try this again?",
     "Look for the detail that makes the suggested move more precise.",
-    "One way to practice here is to calculate just one more reply.",
+    "Try calculating one more reply before deciding on a move.",
   ],
   miss: [
     "The chance was in the previous position. Go back and try to find it.",
@@ -70,7 +70,7 @@ export default {
     caroKann: "In {0}, the central setup often lays the ground for a solid position.",
     spanish: "In {0}, pressure often builds gradually rather than appearing at once.",
     italian: "In {0}, the pace of early development has a clear effect on the later position.",
-    queensGambit: "In {0}, the contest for the center starts early.",
+    queensGambit: "In {0}, both sides fight for the central squares from the start.",
   },
   opening: [
     "In {0}, notice how the position starts to take shape.",
@@ -83,17 +83,17 @@ export default {
   direct: [
     "A direct check changes the pace of the game.",
     "The check comes directly from the last move.",
-    "The direct check makes the position tenser.",
+    "Look at which replies this check takes away.",
   ],
   discovered: [
     "Discovered check. An attack line has opened.",
     "The check appears as a line opens up.",
-    "A discovered check changes the rhythm immediately.",
+    "Moving one piece has uncovered an attack on the king from another.",
   ],
   double: [
-    "Double check. Two checks land at the same time.",
+    "Double check. The king has to move.",
     "Pressure comes from two directions at the same time.",
-    "Double check changes the position in a single beat.",
+    "Blocking or capturing just one of the checking pieces won’t stop a double check.",
   ],
   mate: [
     "The final check ends the game.",

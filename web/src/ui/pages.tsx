@@ -1,3 +1,5 @@
+import { copyFor } from '../i18n/extended/copy';
+import { useCopy } from '../i18n/extended/useCopy';
 import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
@@ -16,7 +18,7 @@ import { WpointChip } from '../shop/WalletContext';
 import EventsModal from '../events/EventsModal';
 import { EventsHubTrigger, LobbyEventsPanel } from '../events/LobbyEventsPanel';
 import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
-import { LEGAL_SECTIONS, LEGAL_UPDATED_AT, LEGAL_VERSION } from '../legal/data';
+import { getLegalContent } from '../legal/localized';
 import { PixelScroll } from './PixelScroll';
 import { playEffect, startAmbient } from '../vfx';
 import { Link, NavLink } from 'react-router';
@@ -60,7 +62,9 @@ const FEATURE_WEATHER_SLOTS = [
 const FEATURE_SKINS = ['sakura-blossom', 'royal-crimson', 'pet-board', 'horrorfic-chess'] as const;
 
 export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
+  const tr = useCopy();
   const { t, locale } = useLocale();
+  const legal = getLegalContent(locale);
   const pick = (next: Theme) => next !== theme && onToggleTheme();
   return (
     <div className="wc-shell wcp-home" data-theme={theme}>
@@ -124,7 +128,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
                 <img className="px wcp-art-piece" src={pieceSrc('wn')} alt="" />
                 <span className="wcp-icons">
                   {(['shield', 'break', 'jump', 'boom', 'zombie', 'fear'] as const).map((a) => (
-                    <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />
+                    <span key={a} className={`wc-badge wc-ab-${a}`} title={copyFor(t, ABILITY[a].name)} />
                   ))}
                 </span>
               </div>
@@ -241,14 +245,14 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
                 <li><a href="#khac">{t('whatSDifferent')}</a></li>
                 <li><a href="#che-do">{t('gameModes')}</a></li>
                 <li><a href="#giao-dien">{t('appearance')}</a></li>
-                <li><a href="/gioi-thieu/" hrefLang="vi">{t('aboutWeirdChess')}{locale !== 'vi' && ' (VI)'}</a></li>
+                <li><a href={locale === 'vi' ? '/gioi-thieu/' : `/gioi-thieu/${locale}/`} hrefLang={locale}>{t('aboutWeirdChess')}</a></li>
                 <li><Link to="/login">{t('signIn')}</Link></li>
               </ul>
             </div>
             <div className="wcp-foot-col">
-              <h4>Pháp lý & Quy tắc</h4>
+              <h4>{tr("Pháp lý & Quy tắc")}</h4>
               <ul>
-                {LEGAL_SECTIONS.map((sec) => (
+                {legal.sections.map((sec) => (
                   <li key={sec.id}>
                     <Link to={`/terms?tab=${sec.id}`}>{sec.label}</Link>
                   </li>
@@ -258,12 +262,12 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
           </div>
           <div className="wcp-foot-bottom">
             <span>© 2026 WeirdChess</span>
-            <nav className="wcp-foot-legal" aria-label="Pháp lý">
-              <Link to="/terms?tab=terms">Điều khoản</Link>
+            <nav className="wcp-foot-legal" aria-label={tr("Pháp lý")}>
+              <Link to="/terms?tab=terms">{tr("Điều khoản")}</Link>
               <span aria-hidden="true">·</span>
-              <Link to="/terms?tab=rules">Quy tắc công bằng</Link>
+              <Link to="/terms?tab=rules">{tr("Quy tắc công bằng")}</Link>
               <span aria-hidden="true">·</span>
-              <Link to="/terms?tab=privacy">Bảo mật</Link>
+              <Link to="/terms?tab=privacy">{tr("Bảo mật")}</Link>
             </nav>
             <span>{t('computerPlayUsesStockfishJs')}</span>
           </div>
@@ -300,7 +304,9 @@ function Mode({ href, piece, title, hot, children, pieceSrc }: Art & {
 }
 
 export function GuestLobby({ pieceSrc }: Art) {
-  const { t } = useLocale();
+  const tr = useCopy();
+  const { t, locale } = useLocale();
+  const legal = getLegalContent(locale);
   return (
     <section className="wcp-guest" aria-labelledby="guest-title">
       <header>
@@ -318,8 +324,8 @@ export function GuestLobby({ pieceSrc }: Art) {
       <footer>
         <p>{t('guest.weirdAccountOnly')}</p>
         <Link className="wc-btn" to="/login" state={{ from: '/weird' }}>{t('signIn')}</Link>
-        <nav className="wcp-guest-legal" aria-label="Điều khoản và Quy tắc">
-          {LEGAL_SECTIONS.map((sec) => (
+        <nav className="wcp-guest-legal" aria-label={tr("Điều khoản và Quy tắc")}>
+          {legal.sections.map((sec) => (
             <Link key={sec.id} to={`/terms?tab=${sec.id}`}>
               {sec.label}
             </Link>
@@ -342,6 +348,7 @@ const SCENE: (PieceCode | null)[][] = [
 const SCENE_AB: Record<string, AbilityCode> = { '11': 'fear', '23': 'shield', '44': 'jump', '40': 'boom' };
 
 function HeroScene({ pieceSrc }: Art) {
+  const tr = useCopy();
   const { t } = useLocale();
   const underRef = useRef<HTMLCanvasElement | null>(null);
   const overRef = useRef<HTMLCanvasElement | null>(null);
@@ -404,7 +411,7 @@ function HeroScene({ pieceSrc }: Art) {
         <div className="wcp-anim">
           <img className="px wcp-knight" src={pieceSrc('wn')} alt="" />
           <span className="wcp-shield" aria-hidden />
-          <span className="wcp-pop" aria-hidden>Shield!</span>
+          <span className="wcp-pop" aria-hidden>{tr("Shield!")}</span>
         </div>
       </div>
       <div className="wc-panel wcp-callout a">
@@ -444,6 +451,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
   accessHint?: string;
   initialMode?: AuthSubmit['mode'];
 }) {
+  const tr = useCopy();
   const { t } = useLocale();
   const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState('');
@@ -507,9 +515,9 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
             </button>
             {signup && (
               <p className="wcp-auth-legal">
-                Khi tạo tài khoản, bạn đồng ý với{' '}
-                <Link to="/terms?tab=terms">Điều khoản sử dụng</Link> &amp;{' '}
-                <Link to="/terms?tab=rules">Quy tắc công bằng</Link>.
+                {tr("Khi tạo tài khoản, bạn đồng ý với")}{' '}
+                <Link to="/terms?tab=terms">{tr("Điều khoản sử dụng")}</Link> &amp;{' '}
+                <Link to="/terms?tab=rules">{tr("Quy tắc công bằng")}</Link>.
               </p>
             )}
           </form>
@@ -535,6 +543,7 @@ export type MenuProps = Chrome & {
 };
 
 export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding: _onReplayOnboarding }: MenuProps) {
+  const tr = useCopy();
   const { t } = useLocale();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
   const [hideUi, setHideUi] = useState(false);
@@ -589,7 +598,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <div>
               <h1 className="wcp-hello">{profile.name}</h1>
               <p className="wcp-ratings">
-                <span>Weird <b>{profile.ratingWeird ?? '—'}</b></span>
+                <span>{tr("Weird") + ' '}<b>{profile.ratingWeird ?? '—'}</b></span>
                 <span>{t('classic')} <b>{profile.ratingClassic}</b></span>
               </p>
             </div>
@@ -610,7 +619,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <fieldset className="wc-seg" aria-label={t('mode')}>
               <label>
                 <input type="radio" name="mode" checked={weird} disabled={!weirdRanked} onChange={() => setPicked('weird')} />
-                <span>Weird{!weirdRanked && <> {t('comingSoon')}</>}</span>
+                <span>{tr("Weird")}{!weirdRanked && <> {t('comingSoon')}</>}</span>
               </label>
               <label><input type="radio" name="mode" checked={!weird} onChange={() => setPicked('classic')} /><span>{t('classic')}</span></label>
             </fieldset>
@@ -663,7 +672,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
               <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
               <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
               <Link to="/shop"><img src="/art/pieces/wq.png" alt="" />{t('shop.title')}</Link>
-              <Link to="/events"><img src="/art/icons/pixel/winner.png" alt="" />Sự kiện & Tin tức</Link>
+              <Link to="/events"><img src="/art/icons/pixel/winner.png" alt="" />{tr("Sự kiện & Tin tức")}</Link>
               <Link to="/guide"><Icon name="help" />{t('guide')}</Link>
               <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
             </div>
@@ -759,7 +768,9 @@ export function SettingsPage({
   onReplayAccountTour?: () => void;
   onResetWeirdTour?: () => void;
 }) {
-  const { t } = useLocale();
+  const tr = useCopy();
+  const { t, locale } = useLocale();
+  const legal = getLegalContent(locale);
   const { skin } = useSkin();
   const [weirdTourResetNote, setWeirdTourResetNote] = useState(false);
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value });
@@ -793,16 +804,16 @@ export function SettingsPage({
 
           {skinPicker && <Panel className="wcp-skins" title={t('settings.skin')}>{skinPicker}</Panel>}
 
-          <Panel className="wcp-legal" title="Điều khoản, Quy tắc & Pháp lý">
+          <Panel className="wcp-legal" title={tr("Điều khoản, Quy tắc & Pháp lý")}>
             <div className="wcp-legal-links">
-              {LEGAL_SECTIONS.map((sec) => (
+              {legal.sections.map((sec) => (
                 <Link key={sec.id} className="wc-btn" to={`/terms?tab=${sec.id}`}>
                   {sec.label}
                 </Link>
               ))}
             </div>
             <p className="wc-hint">
-              Phiên bản điều khoản {LEGAL_VERSION} · Cập nhật {LEGAL_UPDATED_AT}
+              {legal.versionLine}
             </p>
           </Panel>
         </div>
@@ -838,13 +849,12 @@ export function SettingsPage({
           </Panel>
 
           {name !== undefined && (
-            <Panel title="Hướng dẫn & Tour tương tác">
-              <p className="wc-hint">Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.</p>
+            <Panel title={tr("Hướng dẫn & Tour tương tác")}>
+              <p className="wc-hint">{tr("Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.")}</p>
               <div className="wcp-tour-actions">
                 {onReplayAccountTour && (
                   <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
-                    Xem lại giới thiệu tài khoản
-                  </button>
+                    {tr("Xem lại giới thiệu tài khoản")}</button>
                 )}
                 {onResetWeirdTour && (
                   <button
@@ -855,15 +865,13 @@ export function SettingsPage({
                       setWeirdTourResetNote(true);
                     }}
                   >
-                    Đặt lại tour chế độ Weird
-                  </button>
+                    {tr("Đặt lại tour chế độ Weird")}</button>
                 )}
                 <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
               </div>
               {weirdTourResetNote && (
                 <p className="wc-hint" style={{ marginTop: 8 }}>
-                  Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.
-                </p>
+                  {tr("Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.")}</p>
               )}
             </Panel>
           )}

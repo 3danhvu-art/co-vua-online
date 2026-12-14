@@ -1,18 +1,15 @@
 import { Link, useSearchParams } from 'react-router';
-import {
-  LEGAL_SECTIONS,
-  LEGAL_UPDATED_AT,
-  LEGAL_VERSION,
-  resolveLegalTab,
-  type LegalTabId,
-} from './data';
+import { useLocale } from '../i18n/LocaleProvider';
+import { resolveLegalTab, type LegalTabId } from './data';
+import { getLegalContent } from './localized';
 import './legal.css';
 
 export default function LegalPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { locale } = useLocale();
+  const { sections, ui, versionLine, effectiveLine } = getLegalContent(locale);
   const activeTab = resolveLegalTab(searchParams.get('tab'));
-  const section =
-    LEGAL_SECTIONS.find((s) => s.id === activeTab) ?? LEGAL_SECTIONS[0];
+  const section = sections.find((s) => s.id === activeTab) ?? sections[0];
 
   const selectTab = (id: LegalTabId) => {
     setSearchParams({ tab: id });
@@ -22,19 +19,14 @@ export default function LegalPage() {
     <main className="wclg-page">
       <header className="wclg-head">
         <div>
-          <h1>Điều khoản, Quy tắc & Pháp lý</h1>
-          <p>
-            Toàn bộ thỏa thuận người dùng, quy tắc chơi công bằng, chính sách bảo mật và
-            giấy phép mã nguồn mở áp dụng trên WeirdChess.
-          </p>
+          <h1>{ui.pageTitle}</h1>
+          <p>{ui.description}</p>
         </div>
-        <span className="wclg-meta-pill">
-          Phiên bản {LEGAL_VERSION} · Cập nhật {LEGAL_UPDATED_AT}
-        </span>
+        <span className="wclg-meta-pill">{versionLine}</span>
       </header>
 
-      <div className="wclg-tabs" role="tablist" aria-label="Danh mục pháp lý">
-        {LEGAL_SECTIONS.map((item) => (
+      <div className="wclg-tabs" role="tablist" aria-label={ui.tabsLabel}>
+        {sections.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -59,7 +51,7 @@ export default function LegalPage() {
         </div>
 
         <div className="wclg-summary">
-          <strong>Tóm tắt nhanh</strong>
+          <strong>{ui.summaryLabel}</strong>
           <ul>
             {section.summary.map((line) => (
               <li key={line}>{line}</li>
@@ -79,15 +71,13 @@ export default function LegalPage() {
         </div>
 
         <footer className="wclg-foot-note">
-          <span className="wc-hint">
-            Hiệu lực từ {LEGAL_UPDATED_AT} · Áp dụng cho cả tài khoản đăng ký và chế độ Khách.
-          </span>
+          <span className="wc-hint">{effectiveLine}</span>
           <div className="wclg-foot-links">
             <Link to="/guide" className="wc-btn">
-              Xem Hướng dẫn chơi
+              {ui.guide}
             </Link>
             <Link to="/settings" className="wc-btn">
-              Về Cài đặt
+              {ui.settings}
             </Link>
           </div>
         </footer>

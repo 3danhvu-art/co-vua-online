@@ -1,3 +1,4 @@
+import { copyFor } from '../i18n/extended/copy';
 import { type PointerEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, KING_CATEGORIES, type Loadout, loadoutErrors, PRESETS, presetFor } from 'shared';
@@ -156,7 +157,7 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
               <button
                 key={square}
                 type="button"
-                aria-label={`${name}${codes.length ? `: ${codes.map((c) => ABILITY_INFO[c].name).join(', ')}` : ''}`}
+                aria-label={`${name}${codes.length ? `: ${codes.map((c) => copyFor(t, ABILITY_INFO[c].name)).join(', ')}` : ''}`}
                 aria-pressed={selected === square}
                 className="wcw-editor-piece"
                 data-valid={armed ? !blocked(square, armed) : undefined}
@@ -185,18 +186,18 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
         <div className="wcw-preview" aria-live="polite">
           <AbilityDemo code={preview} />
           <div>
-            <strong>{ABILITY_INFO[preview].name}</strong> · {CATEGORY_NAME[ABILITY_INFO[preview].category]}
+            <strong>{copyFor(t, ABILITY_INFO[preview].name)}</strong> · {copyFor(t, CATEGORY_NAME[ABILITY_INFO[preview].category])}
             <p>{locale === 'vi' ? ABILITY_INFO[preview].text : t(`abilityHint.${preview}`)}</p>
           </div>
         </div>
       </section>
       <section className="wc-panel wcw-library">
         <h3>{selected ? t('weirdPlay.abilitiesOf', pieceName(selected, t)) : t('abilitySymbols')}</h3>
-        <p aria-live="polite">{notice || (armed ? t('kit.target', ABILITY_INFO[armed].name) : t('kit.help'))}</p>
+        <p aria-live="polite">{notice || (armed ? t('kit.target', copyFor(t, ABILITY_INFO[armed].name)) : t('kit.help'))}</p>
         <div className="wcw-skills">
           {ABILITY_CODES.map((code) => {
             const current = owner(code);
-            const name = ABILITY_INFO[code].name;
+            const name = copyFor(t, ABILITY_INFO[code].name);
             return (
               <div className="wcw-skill" key={code} data-preview={preview === code}>
                 <button type="button" className="wcw-skill-picker" aria-pressed={armed === code}
