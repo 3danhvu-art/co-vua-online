@@ -275,3 +275,42 @@
   background-image: url('/art/skins/sun-moon-goddess/target-moon.png');
 }
 
+/* Standard board (react-chessboard in GameBoard.tsx: /bot, /local, /online, /puzzles, /courses) */
+:is(:root, *) .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/board/target-night.png') !important;
+  background-size: calc(16px * var(--art, 1)) calc(16px * var(--art, 1)) !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  image-rendering: pixelated;
+  box-shadow: none;
+}
+
+:is(:root, *)[data-theme='light'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/board/target-day.png') !important;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+    background-image: url('/art/board/target-day.png') !important;
+  }
+}
+
+:is(:root, *)[data-skin='sakura-blossom'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/sakura-blossom/target.png') !important;
+}
+:is(:root, *)[data-skin='pet-board'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/pet-board/target.png') !important;
+}
+:is(:root, *)[data-skin='royal-crimson'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/royal-crimson/target.png') !important;
+}
+:is(:root, *)[data-skin='horrorfic-chess'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/horrorfic-chess/target.png') !important;
+}
+:is(:root, *)[data-skin='sun-moon-goddess'] .board [data-square]:is([data-square$='1'], [data-square$='2'], [data-square$='3'], [data-square$='4']) > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/sun-moon-goddess/target-sun.png') !important;
+}
+:is(:root, *)[data-skin='sun-moon-goddess'] .board [data-square]:is([data-square$='5'], [data-square$='6'], [data-square$='7'], [data-square$='8']) > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/sun-moon-goddess/target-moon.png') !important;
+}
+
+
