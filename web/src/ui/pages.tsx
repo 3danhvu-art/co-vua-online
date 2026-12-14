@@ -731,7 +731,7 @@ export function SettingsPage({
           </>
         }
       />
-      <main className="wcp-settings">
+      <main className="wcp-settings" data-signed-in={name !== undefined}>
         <h1>{t('settings')}</h1>
         <div className="wcp-settings-column">
           {skin.baseTheme === null && <Panel title={t('appearance')}>
@@ -749,14 +749,23 @@ export function SettingsPage({
           </Panel>}
 
           {skinPicker && <Panel className="wcp-skins" title={t('settings.skin')}>{skinPicker}</Panel>}
+
+          <Panel className="wcp-legal" title="Điều khoản, Quy tắc & Pháp lý">
+            <div className="wcp-legal-links">
+              {LEGAL_SECTIONS.map((sec) => (
+                <Link key={sec.id} className="wc-btn" to={`/terms?tab=${sec.id}`}>
+                  {sec.label}
+                </Link>
+              ))}
+            </div>
+            <p className="wc-hint">
+              Phiên bản điều khoản {LEGAL_VERSION} · Cập nhật {LEGAL_UPDATED_AT}
+            </p>
+          </Panel>
         </div>
         <div className="wcp-settings-column">
           <Panel title={t('iconStyleTitle')}>
             <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
-          </Panel>
-
-          <Panel title={t('settings.audio')}>
-            <SoundPackPicker />
           </Panel>
 
           <Panel title={t('motion')}>
@@ -773,6 +782,10 @@ export function SettingsPage({
               </>
             )}
           </Panel>
+
+          <Panel title={t('settings.audio')}>
+            <SoundPackPicker />
+          </Panel>
         </div>
         <div className="wcp-settings-column">
           <Panel title={t('chessboard')}>
@@ -784,7 +797,7 @@ export function SettingsPage({
           {name !== undefined && (
             <Panel title="Hướng dẫn & Tour tương tác">
               <p className="wc-hint">Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+              <div className="wcp-tour-actions">
                 {onReplayAccountTour && (
                   <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
                     Xem lại giới thiệu tài khoản
@@ -811,23 +824,6 @@ export function SettingsPage({
               )}
             </Panel>
           )}
-
-          <Panel title="Điều khoản, Quy tắc & Pháp lý">
-            <p className="wc-hint">
-              Xem thỏa thuận người dùng, quy tắc chơi công bằng (Fair Play), chính sách bảo mật và
-              giấy phép mã nguồn mở của WeirdChess.
-            </p>
-            <div className="wcp-legal-links">
-              {LEGAL_SECTIONS.map((sec) => (
-                <Link key={sec.id} className="wc-btn" to={`/terms?tab=${sec.id}`}>
-                  {sec.label}
-                </Link>
-              ))}
-            </div>
-            <p className="wc-hint">
-              Phiên bản điều khoản {LEGAL_VERSION} · Cập nhật {LEGAL_UPDATED_AT}
-            </p>
-          </Panel>
 
           {name !== undefined && (
             <Panel title={t('account')}>
