@@ -60,8 +60,8 @@ export function applySkin(id: string, root: HTMLElement = document.documentEleme
   pickMinimalScene(root);
 }
 
-/** Hai cảnh của skin Tối Giản: vịnh băng (fjord) và lưới Bauhaus (grid). */
-export const MINIMAL_SCENES = ['fjord', 'grid'] as const;
+/** Hai cảnh của skin Tối Giản: vịnh băng (fjord) và khu Bauhaus trên bàn cờ khổng lồ (campus). */
+export const MINIMAL_SCENES = ['fjord', 'campus'] as const;
 export type MinimalSceneId = (typeof MINIMAL_SCENES)[number];
 
 /**
@@ -70,7 +70,7 @@ export type MinimalSceneId = (typeof MINIMAL_SCENES)[number];
  */
 export function pickMinimalScene(root: HTMLElement = document.documentElement, random: () => number = Math.random): MinimalSceneId {
   const now = root.dataset.minScene;
-  if (now === 'fjord' || now === 'grid') return now;
+  if (now === 'fjord' || now === 'campus') return now;
   const scene = MINIMAL_SCENES[Math.min(MINIMAL_SCENES.length - 1, Math.floor(random() * MINIMAL_SCENES.length))]!;
   root.dataset.minScene = scene;
   return scene;

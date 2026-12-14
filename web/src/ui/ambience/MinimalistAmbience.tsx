@@ -1,6 +1,8 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
-import gridDay from './minimalist/grid-day.svg?raw';
-import gridNight from './minimalist/grid-night.svg?raw';
+import campusDayBase from './minimalist/campus-day-base.svg?url';
+import campusDayLive from './minimalist/campus-day-live.svg?raw';
+import campusNightBase from './minimalist/campus-night-base.svg?url';
+import campusNightLive from './minimalist/campus-night-live.svg?raw';
 import './minimalist-ambience.css';
 
 /**
@@ -11,18 +13,21 @@ import './minimalist-ambience.css';
  *   mỏm đá có hải đăng). Các lớp trượt lệch nhau theo con trỏ (thị sai) nên cảnh có chiều sâu. Ngày: mặt trời đỏ
  *   thở sáng, mây trôi, nắng lấp lánh trên nước, hải âu lượn, thỉnh thoảng một đàn bay ngang. Đêm: cực quang uốn
  *   lượn, sao nhấp nháy, sao băng, đèn hải đăng quét, cửa sổ sáng ấm. Thuyền buồm và băng trôi dập dềnh, khói bếp bay.
- * - Lưới Bauhaus (grid): các hình trượt vào theo lưới khi mở trang, rồi kim đồng hồ quay quanh mặt trời, vạch đỏ chạy
- *   trên thanh mực, sọc đổi màu lần lượt, hạt thoi nhịp theo biểu tượng nước đi; thỉnh thoảng một quân mã đỏ nhảy
- *   chữ L trên lưới. Các hình cũng lệch theo con trỏ.
+ * - Khu Bauhaus (campus): khu kiến trúc dựng trên bàn cờ khổng lồ, nhìn isometric như mô hình kiến trúc. Đây là cảnh
+ *   nhiều chuyển động nhất: các quân cờ khổng lồ chơi một ván lặp (trượt ô, đánh dấu nước vừa đi, vòng đáp), đồng hồ
+ *   cờ bấm luân phiên theo lượt, người đi bộ dắt chó, người đạp xe, thang máy kính lên xuống, giàn lau kính, người
+ *   vẫy tay trên ban công, cờ phướn bay, cây lắc, đài phun nước, khinh khí cầu, chim, mây; Ngày có nắng loé trên
+ *   tường kính, Đêm có cửa sổ bật tắt, tầng tháp sáng dần, đèn đường, sao, máy bay chớp đèn, sao băng. Tượng mã đỏ
+ *   thỉnh thoảng nhảy khỏi bệ. Ảnh base đứng yên (<img>), lớp live chèn thẳng vào trang để CSS làm hoạt ảnh.
  * - Rê chuột (hoặc chạm trên điện thoại) vào vật trong cảnh để vật phản ứng (HOTSPOTS).
  *
  * Cảnh 1440 x 900 phủ kín khung nhìn, neo đáy; máy tính căn giữa, điện thoại lệch về phía có nhiều chi tiết
  * (pan). Ảnh nền tĩnh cùng toạ độ nằm ở --page-decor (skins/minimalist.css), dùng khi bật giảm chuyển động.
- * SVG vẽ bằng web/scripts/skin-decor/minimalist_fjord.py và minimalist_grid.py.
+ * SVG vẽ bằng web/scripts/skin-decor/minimalist_fjord.py và minimalist_campus.py.
  */
 
 export type MinimalMode = 'day' | 'night';
-export type MinimalScene = 'fjord' | 'grid';
+export type MinimalScene = 'fjord' | 'campus';
 type Random = () => number;
 
 export const SCENE_W = 1440;
@@ -31,8 +36,6 @@ export const SCENE_H = 900;
 export const FLOCK = { first: 5000, every: [14000, 26000] as const, length: 9000 };
 /** Sao băng (Đêm, vịnh băng). */
 export const SHOOTING = { first: 3500, every: [8000, 16000] as const, length: 1600 };
-/** Quân mã đỏ nhảy chữ L trên lưới (lưới Bauhaus). */
-export const KNIGHT = { first: 4000, every: [9000, 17000] as const, length: 2400 };
 /** Một phản ứng khi rê chuột chạy trọn vẹn trong bấy nhiêu ms, rồi mới chạy lại được. */
 export const POKE_MS = 2400;
 
@@ -42,13 +45,13 @@ export const HOTSPOTS: Record<MinimalScene, Record<MinimalMode, Record<string, [
     day: { sun: [1185, 150, 80], lighthouse: [262, 560, 56], cabin: [1170, 452, 46], boat: [120, 760, 44], peak: [1390, 250, 90] },
     night: { sky: [720, 200, 170], lighthouse: [262, 560, 56], cabin: [1170, 452, 46], boat: [120, 760, 44], peak: [1390, 250, 90] },
   },
-  grid: {
-    day: { sun: [260, 250, 130], diamond: [1215, 620, 80], dot: [1328, 428, 40], half: [1360, 290, 100], checker: [100, 700, 70], ring: [380, 710, 44] },
-    night: { sun: [260, 250, 130], diamond: [1215, 620, 80], dot: [1328, 428, 40], half: [1360, 290, 100], checker: [100, 700, 70], ring: [380, 710, 44] },
+  campus: {
+    day: { tower: [94, 514, 80], werk: [227, 557, 70], sun: [190, 170, 120], fountain: [395, 666, 48], clock: [1050, 845, 40], flags: [1110, 523, 60], slab: [1313, 606, 90], knight: [1106, 718, 70] },
+    night: { tower: [94, 514, 80], werk: [227, 557, 70], sun: [1240, 150, 96], fountain: [395, 666, 48], clock: [1050, 845, 40], flags: [1110, 523, 60], slab: [1313, 606, 90], knight: [1106, 718, 70] },
   },
 };
 
-/** Phần cảnh lệch ra ngoài khung nhìn: máy tính căn giữa; điện thoại lệch về hải đăng (vịnh) hoặc mép trái (lưới). */
+/** Phần cảnh lệch ra ngoài khung nhìn: máy tính căn giữa; điện thoại lệch về hải đăng (vịnh) hoặc cụm nhà bên trái (khu Bauhaus). */
 export const pan = (scene: MinimalScene, w: number) => (w <= 767 ? (scene === 'fjord' ? 0.12 : 0) : 0.5);
 
 /** Toạ độ con trỏ trên khung nhìn -> toạ độ gốc của cảnh (cùng công thức cover/neo đáy với CSS). */
@@ -276,29 +279,132 @@ function Fjord({ mode, random, pokes }: { mode: MinimalMode; random: Random; pok
   );
 }
 
-// ------------------------------------------------------------------ Lưới Bauhaus
+// ------------------------------------------------------------------ Khu Bauhaus
 
-/** Ô xuất phát và hai bước chữ L của quân mã (toạ độ ô lưới 40 px), luân phiên mỗi lần nhảy. */
-const KNIGHT_PATHS: [number, number, number, number][] = [[480, 200, 80, 40], [920, 640, -80, -40], [520, 560, 40, -80], [880, 320, -40, 80]];
+/** Độ dời trên màn hình (đơn vị cảnh) khi sang một cột (+i) hoặc một hàng (+j) của bàn cờ khổng lồ. */
+export const COL: readonly [number, number] = [73.612, 42.5];
+export const ROW: readonly [number, number] = [-73.612, 42.5];
+export type CampusPiece = 'wr' | 'bpl' | 'wp' | 'bpr' | 'br';
+type Square = readonly [number, number];
+/** Ô xuất phát của các quân khổng lồ, khớp PIECES trong minimalist_campus.py. */
+export const PIECE_HOME: Record<CampusPiece, Square> = { wr: [2, 11], bpl: [3, 11], wp: [4, 10], bpr: [11, 3], br: [11, 4] };
+/** Ván cờ lặp lại: trắng và đen đi luân phiên, sau 8 nước mọi quân về chỗ cũ. */
+export const GAME: readonly (readonly [CampusPiece, number, number])[] = [
+  ['wp', 5, 10], ['bpr', 10, 3], ['wr', 2, 10], ['br', 11, 3],
+  ['wp', 4, 10], ['br', 11, 4], ['wr', 2, 11], ['bpr', 11, 3],
+];
+/** Nhịp đi quân: nước đầu sau first ms, rồi cứ mỗi khoảng ngẫu nhiên trong every; một nước trượt trong length ms. */
+export const MOVE = { first: 1800, every: [2600, 4200] as const, length: 950 };
+/** Tượng mã đỏ nhảy lên rồi đáp xuống bệ. */
+export const HOP = { first: 6500, every: [11000, 18000] as const, length: 1600 };
+/** Máy bay đêm chớp đèn bay ngang trời. */
+export const PLANE = { first: 4500, every: [14000, 24000] as const, length: 14000 };
 
-function Grid({ mode, random, pokes }: { mode: MinimalMode; random: Random; pokes: Record<string, number> }) {
-  const knight = useBurst(KNIGHT.first, KNIGHT.every, KNIGHT.length, random);
-  const path = knight === null ? null : KNIGHT_PATHS[(knight - 1) % KNIGHT_PATHS.length]!;
+/** Vị trí mọi quân sau `step` nước của ván lặp. */
+export function gameAt(step: number): Record<CampusPiece, Square> {
+  const at_ = { ...PIECE_HOME };
+  const n = step % GAME.length;
+  for (let k = 0; k < n; k += 1) {
+    const [pc, i, j] = GAME[k]!;
+    at_[pc] = [i, j];
+  }
+  return at_;
+}
+
+/** Ô (i, j) -> độ dời màn hình so với ô (0, 0). */
+export const squareShift = (i: number, j: number): [number, number] => [i * COL[0] + j * ROW[0], i * COL[1] + j * ROW[1]];
+
+const restart = (el: Element | null, attr: string) => {
+  if (!el) return;
+  el.removeAttribute(attr);
+  void (el as HTMLElement).getBoundingClientRect();
+  el.setAttribute(attr, '');
+};
+
+function Campus({ mode, random, pokes }: { mode: MinimalMode; random: Random; pokes: Record<string, number> }) {
+  const night = mode === 'night';
+  const host = useRef<HTMLDivElement | null>(null);
+  const [step, setStep] = useState(0);
+  const hop = useBurst(HOP.first, HOP.every, HOP.length, random);
+  const flock = useBurst(FLOCK.first, FLOCK.every, FLOCK.length, random);
+  const plane = useBurst(PLANE.first, PLANE.every, PLANE.length, random);
+  const shooting = useBurst(SHOOTING.first, SHOOTING.every, SHOOTING.length, random);
+  const [lo, hi] = MOVE.every;
+
+  // Ván cờ của các quân khổng lồ: mỗi nhịp một quân trượt sang ô mới.
+  useEffect(() => {
+    let timer = 0;
+    const tick = () => {
+      if (!document.hidden) setStep((s) => s + 1);
+      timer = window.setTimeout(tick, lo + random() * (hi - lo));
+    };
+    timer = window.setTimeout(tick, MOVE.first);
+    return () => window.clearTimeout(timer);
+  }, [lo, hi, random]);
+
+  useEffect(() => {
+    const root = host.current;
+    if (!root) return;
+    const pos = gameAt(step);
+    for (const pc of Object.keys(PIECE_HOME) as CampusPiece[]) {
+      const el = root.querySelector<SVGGElement>(`[data-pc="${pc}"]`);
+      if (!el) continue;
+      const [hx, hy] = squareShift(...PIECE_HOME[pc]);
+      const [x, y] = squareShift(...pos[pc]);
+      el.style.transform = `translate(${(x - hx).toFixed(1)}px, ${(y - hy).toFixed(1)}px)`;
+    }
+    if (step === 0) return;
+    const [pc, ti, tj] = GAME[(step - 1) % GAME.length]!;
+    const from = gameAt(step - 1)[pc];
+    const tiles = root.querySelectorAll<SVGPathElement>('.c-last');
+    [from, [ti, tj] as const].forEach(([i, j], k) => {
+      const [x, y] = squareShift(i, j);
+      if (tiles[k]) tiles[k]!.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    });
+    restart(root.querySelector(`[data-pc="${pc}"]`), 'data-moving');
+    const land = root.querySelector<SVGEllipseElement>('.c-land');
+    if (land) {
+      const [x, y] = squareShift(ti, tj);
+      land.style.setProperty('--lx', `${x.toFixed(1)}px`);
+      land.style.setProperty('--ly', `${y.toFixed(1)}px`);
+      restart(land, 'data-go');
+    }
+  }, [step, mode]);
+
+  const last = step === 0 ? null : GAME[(step - 1) % GAME.length]!;
+  const turn = last && last[0].startsWith('w') ? 'b' : 'w';
   return (
     <>
-      <div className="wcm-svg" dangerouslySetInnerHTML={{ __html: mode === 'night' ? gridNight : gridDay }} />
-      {path && (
-        <i key={`k${knight}`} className="wcm-knight" style={at(path[0] - 10, path[1] - 10, 20, 20, { '--kx': path[2], '--ky': path[3] })} />
+      <img className="wcm-campus-base" src={night ? campusNightBase : campusDayBase} alt="" draggable={false} />
+      <div
+        className="wcm-svg wcm-campus"
+        ref={host}
+        data-turn={turn}
+        data-hop={hop !== null || pokes.knight !== undefined ? '' : undefined}
+        dangerouslySetInnerHTML={{ __html: night ? campusNightLive : campusDayLive }}
+      />
+      {night && shooting !== null && <i key={`s${shooting}`} className="wcm-shooting" style={at(700 + (shooting % 3) * 160, 40 + (shooting % 2) * 60, 90, 2)} />}
+      {night && plane !== null && (
+        <i key={`p${plane}`} className="wcm-plane" data-dir={plane % 2 ? 'ltr' : 'rtl'} style={at(plane % 2 ? -40 : 1460, 60 + (plane % 3) * 30, 26, 6)}><b /></i>
+      )}
+      {!night && flock !== null && (
+        <div className="wcm-flock" key={`f${flock}`} data-dir={flock % 2 ? 'ltr' : 'rtl'} style={at(flock % 2 ? -60 : 1480, 60 + (flock % 3) * 40)}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <i key={i} className="wcm-gull" style={vars({ '--i': i, '--dx': (i * 23) % 70, '--dy': ((i * 37) % 30) - 15 })}><b /></i>
+          ))}
+        </div>
       )}
       <Poke id="sun" pokes={pokes}>
-        <i className="wcm-ring wcm-red" style={at(260 - 118, 250 - 118, 236, 236)} />
-        <i className="wcm-ring wcm-red wcm-late" style={at(260 - 118, 250 - 118, 236, 236)} />
+        {night
+          ? <><i className="wcm-ring wcm-red" style={at(1240 - 62, 150 - 62, 124, 124)} /><i className="wcm-ring wcm-red wcm-late" style={at(1240 - 62, 150 - 62, 124, 124)} /></>
+          : <><i className="wcm-ring wcm-red" style={at(190 - 94, 170 - 94, 188, 188)} /><i className="wcm-ring wcm-red wcm-late" style={at(190 - 94, 170 - 94, 188, 188)} /></>}
       </Poke>
-      <Poke id="ring" pokes={pokes}>
-        <i className="wcm-ring wcm-red" style={at(380 - 34, 710 - 34, 68, 68)} />
+      <Poke id="knight" pokes={pokes}>
+        <i className="wcm-ring wcm-red wcm-flat" style={at(1106 - 70, 790 - 24, 140, 48)} />
       </Poke>
-      <Poke id="dot" pokes={pokes}>
-        <i className="wcm-ring wcm-red" style={at(1328 - 28, 428 - 28, 56, 56)} />
+      <Poke id="fountain" pokes={pokes}>
+        <i className="wcm-ring wcm-water wcm-flat" style={at(395 - 40, 690 - 19, 80, 38)} />
+        <i className="wcm-ring wcm-water wcm-flat wcm-late" style={at(395 - 40, 690 - 19, 80, 38)} />
       </Poke>
     </>
   );
@@ -311,7 +417,7 @@ export default function MinimalistAmbience({ scene, mode, random }: { scene: Min
   return (
     <div className="wca wca-min" data-scene={scene} data-mode={mode} aria-hidden="true">
       <div className="wcm-stage" ref={stage} data-hot={hot.length ? hot.join(' ') : undefined}>
-        {scene === 'grid' ? <Grid mode={mode} random={random} pokes={pokes} /> : <Fjord mode={mode} random={random} pokes={pokes} />}
+        {scene === 'campus' ? <Campus mode={mode} random={random} pokes={pokes} /> : <Fjord mode={mode} random={random} pokes={pokes} />}
       </div>
     </div>
   );

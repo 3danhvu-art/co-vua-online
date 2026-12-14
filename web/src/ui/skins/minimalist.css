@@ -26,18 +26,18 @@
 }
 
 /* Hai cảnh nền, chọn ngẫu nhiên mỗi lần mở trang (skin.ts, pickMinimalScene -> data-min-scene): vịnh băng (mặc định)
- * và lưới Bauhaus. Ảnh tĩnh ở đây là cảnh của hoạt ảnh nền (MinimalistAmbience.tsx) đứng yên, dùng khi giảm chuyển
- * động. Máy tính căn giữa; điện thoại lệch về hải đăng (vịnh) hoặc mép trái (lưới), khớp pan() trong hoạt ảnh. */
+ * và khu Bauhaus trên bàn cờ khổng lồ. Ảnh tĩnh ở đây là cảnh của hoạt ảnh nền (MinimalistAmbience.tsx) đứng yên, dùng khi giảm chuyển
+ * động. Máy tính căn giữa; điện thoại lệch về hải đăng (vịnh) hoặc cụm nhà bên trái (khu Bauhaus), khớp pan() trong hoạt ảnh. */
 :is(:root, *)[data-skin='minimalist'] { --mn-pos: 50% 100%; }
 @media (max-width: 767px) {
   :is(:root, *)[data-skin='minimalist'] { --mn-pos: 12% 100%; }
-  :is(:root, *)[data-skin='minimalist'][data-min-scene='grid'] { --mn-pos: 0% 100%; }
+  :is(:root, *)[data-skin='minimalist'][data-min-scene='campus'] { --mn-pos: 0% 100%; }
 }
-:is(:root, *)[data-skin='minimalist'][data-min-scene='grid'][data-theme='light'] {
-  --page-decor: url('../ambience/minimalist/grid-day.svg') var(--mn-pos) / cover no-repeat fixed;
+:is(:root, *)[data-skin='minimalist'][data-min-scene='campus'][data-theme='light'] {
+  --page-decor: url('../ambience/minimalist/campus-day.svg') var(--mn-pos) / cover no-repeat fixed;
 }
-:is(:root, *)[data-skin='minimalist'][data-min-scene='grid'][data-theme='dark'] {
-  --page-decor: url('../ambience/minimalist/grid-night.svg') var(--mn-pos) / cover no-repeat fixed;
+:is(:root, *)[data-skin='minimalist'][data-min-scene='campus'][data-theme='dark'] {
+  --page-decor: url('../ambience/minimalist/campus-night.svg') var(--mn-pos) / cover no-repeat fixed;
 }
 
 /* Khung giao diện vector phẳng: chữ tiêu đề không chân (thay chữ pixel), bảng phẳng hơi trong để thấy cảnh phía sau,
