@@ -168,6 +168,28 @@ describe('chồng hiệu ứng ẩn', () => {
 });
 
 describe('hiệu ứng ẩn làm góc nhìn hết nước', () => {
+  // Xe a8 ghim Tượng a3 trên bàn nhìn thấy. Tốt a2 thật chặn đường ghim.
+  // Xe b4 và Mã c3 nằm trong sương, khống chế cả ba ô Vua có thể thử.
+  const trapped = () => fogged(setup('R7/8/7K/8/1R6/b1N5/P7/k7 w - - 0 1'));
+  it('tan sương khi cả ba nước nhìn thấy đều bị cấm và còn nước thật', () => {
+    const { state } = ok(withHand(trapped(), 'b', []), { from: 'h6', to: 'h5' });
+    expect(state.cards!.fog).toBeNull();
+    expect(ok(state, { from: 'a3', to: 'b4' }).state.turn).toBe('w');
+  });
+
+  it('giữ sương khi còn lá cứu lượt, kiểm tra lại sau thao tác không đổi lượt', () => {
+    const before = withHand(trapped(), 'b', ['stun', 'supply'], { queue: ['supply'] });
+    const { state } = ok(before, { from: 'h6', to: 'h5' });
+    expect(state.cards!.fog?.left).toBe(5);
+    for (const to of ['b1', 'b2', 'a2']) expect(playAction(state, { from: 'a1', to })).toBe('forbidden');
+    for (const action of [{ swap: 0 }, { card: 'supply', hand: 1 }] as const) {
+      const after = ok(state, action).state;
+      expect(after.cards!.fog).toBeNull();
+      expect(after.seen).toHaveLength(state.seen.length);
+      expect(ok(after, { from: 'a3', to: 'b4' }).state.turn).toBe('w');
+    }
+  });
+
   it('góc nhìn của Đen hết nước (Tượng a3 trông bị ghim) mà luật thật còn nước: sương tan ngay', () => {
     // Tốt Trắng a2 (trong sương) chặn Xe a8 nên Tượng a3 thật không bị ghim; Đen không có lá.
     const s = withHand(fogged(setup('RR6/8/4B2K/8/8/b1N5/P7/k7 w - - 0 1'), 'w', 6), 'b', []);

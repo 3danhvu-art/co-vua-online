@@ -1,0 +1,2 @@
+{"id":987,"ply":89,"depth":4,"nodes":10994,"best":{"move":{"from":"e7","to":"e2","via":"normal"},"score":99997},"selected":{"move":{"from":"f3","to":"g3","via":"normal"},"score":99997}}
+{"id":1587,"ply":93,"depth":4,"nodes":52612,"best":{"move":{"from":"g2","to":"c2","via":"normal"},"score":99993},"selected":{"move":{"from":"g2","to":"c2","via":"normal"},"score":99993}}

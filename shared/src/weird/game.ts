@@ -248,8 +248,9 @@ function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
 /** Chỉ luật thật được xét va chạm ở đây. Không lọc nước tô trên giao diện theo bàn ẩn. */
 function viewStuck(state: WeirdState): boolean {
   const seen = viewMoves(state);
-  const ghost = state.cards?.ghost;
-  const masked = ghost && ghost.color !== state.turn && Object.keys(ghost.at).length > 0;
+  const { ghost, fog } = state.cards!;
+  const masked = (ghost && ghost.color !== state.turn && Object.keys(ghost.at).length > 0)
+    || (fog && fog.color !== state.turn);
   if (seen.some(m => m.kind !== 'pass' && (!masked || resolveChosen(state, m).kind !== 'forbidden'))) return false;
   const real = legalMoves(state);
   const stuck = real.some(m => m.kind !== 'pass') || (real.length > 0 && !seen.length);
@@ -446,11 +447,11 @@ export function cardBlocked(state: WeirdState, card: CardCode): CardBlock | null
 /** Kiểm tra lại thế kẹt khi dùng lá miễn phí hoặc đổi mất lá cuối cùng có thể cứu lượt.
  * Không cộng thêm lượt hay lặp thế cho thao tác trong cùng lượt. */
 function sameTurn(state: WeirdState, next: WeirdState, events: WeirdEvent[]): WeirdState {
-  const ghost = next.cards?.ghost;
-  if (ghost && ghost.color !== next.turn && viewStuck(next)) {
-    const ended = endGhost(next);
-    events.push(ended.event);
-    next = ended.state;
+  const hidden = next.cards?.ghost ?? next.cards?.fog;
+  if (hidden && hidden.color !== next.turn) {
+    const checked = hiddenCheck(next);
+    events.push(...checked.events);
+    next = checked.state;
   }
   return withSeen(next, state.seen.slice(0, -1));
 }

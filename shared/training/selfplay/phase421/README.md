@@ -44,6 +44,8 @@ Ba ván chạm giới hạn chưa có kết quả. Dữ liệu thẻ cần kiể
 
 ## Chạy lại
 
+Dùng commit `2281b2f` khi chạy `--build` để tái tạo đúng mã 4.2.1. Phiên bản sau kiểm tra lại những thế này trong [đợt 4.2.2](../phase422/README.md).
+
 Dùng Node 24, Python 3.11 trở lên và phụ thuộc cài bằng `npm ci` từ gốc kho. Lệnh đầu kiểm tra dữ liệu lưu sẵn, lệnh thứ hai chạy lại phân tích và phát lại trong thư mục mới.
 
 ```sh

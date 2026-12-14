@@ -127,7 +127,13 @@ function* choose(state: WeirdState, ply: number, pick: (n: number) => number): G
   for (const m of moves) if (!ranked.some(r => r.m === m)) yield toMoveInput(m);
 }
 
-export function generate(id: number) {
+// Đồng hồ dùng thời lượng cố định mỗi lượt. Dừng lấy mẫu khi hết giờ, không suy ra bên thắng.
+function outOfTime(state: WeirdState) {
+  const clock = state.cards?.clock;
+  return !!clock && Math.min(clock.w.remaining, clock.b.remaining) <= 0;
+}
+
+export function generate(id: number, maxActions = 192) {
   const { info, state: initial } = start(id);
   let state = initial, rng = info.seed ^ 0x72c3e7d;
   const pick = (n: number) => {
@@ -137,7 +143,7 @@ export function generate(id: number) {
   };
   const actions: WeirdAction[] = [];
   let rejected = 0;
-  while (actions.length < 192 && !weirdStatus(state).over) {
+  while (actions.length < maxActions && !outOfTime(state) && !weirdStatus(state).over) {
     const last = state;
     for (const action of choose(state, actions.length, pick)) {
       const played = step(state, action);
@@ -151,18 +157,20 @@ export function generate(id: number) {
   }
   const status = weirdStatus(state);
   return { ...info, actions, rejected, hash: digest(state),
-    reason: status.over ? status.reason : actions.length === 192 ? 'cap' : 'blocked', winner: status.over ? status.winner : null };
+    reason: outOfTime(state) ? 'clockCap' : status.over ? status.reason : actions.length === maxActions ? 'cap' : 'blocked',
+    winner: !outOfTime(state) && status.over ? status.winner : null };
 }
 
 export type Game42 = ReturnType<typeof generate>;
 
-export function replay(game: Game42) {
+export function replay(game: Game42, maxActions = 192) {
   const { info, state } = start(game.id);
   assert.equal(info.seed, game.seed);
   const states = [state], events: Record<string, number> = {};
   const count = (key: string) => events[key] = (events[key] ?? 0) + 1;
   for (const action of game.actions) {
     const before = states.at(-1)!;
+    assert(!outOfTime(before));
     const result = step(before, action);
     assert(result);
     for (const e of result.events) count(e.type === 'ability' ? 'ability.'+e.ability : e.type === 'skill'
@@ -176,9 +184,9 @@ export function replay(game: Game42) {
   const end = states.pop()!;
   assert.equal(digest(end), game.hash);
   const status = weirdStatus(end);
-  assert.equal(status.over ? status.reason : game.actions.length === 192 ? 'cap' : 'blocked', game.reason);
-  assert.equal(status.over ? status.winner : null, game.winner);
-  return { states, events };
+  assert.equal(outOfTime(end) ? 'clockCap' : status.over ? status.reason : game.actions.length === maxActions ? 'cap' : 'blocked', game.reason);
+  assert.equal(!outOfTime(end) && status.over ? status.winner : null, game.winner);
+  return { states, events, end };
 }
 
 export function read(path: string): Game42[] {

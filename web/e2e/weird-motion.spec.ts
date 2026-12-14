@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signInTestProfile } from './auth';
-import { PRESETS, presetFor } from 'shared';
+import { analyseWeird, newWeirdGame, PRESETS, presetFor, WEIRD_ANALYSIS_LIMITS } from 'shared';
 
 test('Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn', async ({ page }) => {
   await page.addInitScript(() => {
@@ -29,7 +29,11 @@ test('Weird trượt quân đúng một lần cho mỗi nước và không rung 
   await page.goto('/weird');
 
   const meter = page.getByRole('meter', { name: 'Đánh giá thế cờ' });
-  await expect(meter).toHaveAttribute('aria-valuenow', '50');
+  // Điểm ở 768 nút chỉ là tạm thời. Kỹ năng chưa lộ không được đổi kết quả cuối.
+  const opening = analyseWeird(newWeirdGame({ w: {}, b: {} }), { mode: 'public', ...WEIRD_ANALYSIS_LIMITS.public });
+  const share = Math.round(50 + 47 * Math.tanh(opening.score / 350));
+  await expect(meter).toHaveAttribute('aria-busy', 'false');
+  await expect(meter).toHaveAttribute('aria-valuenow', String(share));
   await expect(meter).toHaveAttribute('data-orientation', 'white');
   await page.getByRole('button', { name: 'Giải thích điểm' }).click();
   const details = page.getByRole('dialog', { name: 'Giải thích điểm' });

@@ -1,0 +1,172 @@
+{
+  "completed_panel": {
+    "above_3072": [
+      4336,
+      4579
+    ],
+    "after": {
+      "bar_mae": 0.308,
+      "cp_mae": 7.2895,
+      "depth": {
+        "2": 211,
+        "3": 788
+      },
+      "finite": 936,
+      "matches": 904,
+      "missed_decisive": 0,
+      "nodes": 1064.5375
+    },
+    "before": {
+      "bar_mae": 0.308,
+      "cp_mae": 7.2895,
+      "depth": {
+        "2": 213,
+        "3": 786
+      },
+      "finite": 936,
+      "matches": 903,
+      "missed_decisive": 2,
+      "nodes": 1065.962
+    },
+    "disputed_after": [],
+    "disputed_before": [],
+    "extra_budget": 94,
+    "interval": {
+      "high": 0.0,
+      "low": -0.0,
+      "pairs": 500
+    },
+    "lost_depth": [],
+    "positions": 999,
+    "reference": 999
+  },
+  "legacy": {
+    "above_3072": [
+      1587
+    ],
+    "after": {
+      "bar_mae": 0.5672,
+      "cp_mae": 10.9441,
+      "depth": {
+        "1": 12,
+        "2": 1059,
+        "3": 912
+      },
+      "finite": 1163,
+      "matches": 1079,
+      "missed_decisive": 0,
+      "nodes": 1462.3913
+    },
+    "before": {
+      "bar_mae": 0.5672,
+      "cp_mae": 10.9441,
+      "depth": {
+        "1": 12,
+        "2": 1060,
+        "3": 911
+      },
+      "finite": 1163,
+      "matches": 1079,
+      "missed_decisive": 0,
+      "nodes": 1461.8759
+    },
+    "disputed_after": [],
+    "disputed_before": [],
+    "extra_budget": 285,
+    "interval": {
+      "high": 0.0,
+      "low": 0.0,
+      "pairs": 824
+    },
+    "lost_depth": [],
+    "positions": 1983,
+    "reference": 1243
+  },
+  "panel": {
+    "above_3072": [
+      4336,
+      4579
+    ],
+    "after": {
+      "bar_mae": 0.3048,
+      "cp_mae": 7.2652,
+      "depth": {
+        "2": 211,
+        "3": 788
+      },
+      "finite": 935,
+      "matches": 904,
+      "missed_decisive": 0,
+      "nodes": 1064.5375
+    },
+    "before": {
+      "bar_mae": 0.3048,
+      "cp_mae": 7.2652,
+      "depth": {
+        "2": 213,
+        "3": 786
+      },
+      "finite": 935,
+      "matches": 903,
+      "missed_decisive": 2,
+      "nodes": 1065.962
+    },
+    "disputed_after": [],
+    "disputed_before": [],
+    "extra_budget": 94,
+    "interval": {
+      "high": 0.0,
+      "low": -0.0,
+      "pairs": 500
+    },
+    "lost_depth": [],
+    "positions": 999,
+    "reference": 998
+  },
+  "sha256": {
+    "benchmark": "eae977626ff982e245686b6345dbf063bc9ce51693371c807ca6dada3123dfaa",
+    "cards": "4daf554457b20437ecb905c971113d82f29358f4cd3eec06781d1825f3867bed",
+    "crosscheck": "9cc6a15fe2e55c235c8c9358a2b2a9eb4f617e3015fb6c2f6016c288b36cb661",
+    "extended": "9d4b385880a24277622a927b2c3106e9274676ca3798fc86ad87693eb68ab873",
+    "panel": "1755caf65817f2386d2388b39dda68f1eec30d5a6fa48add3969c846cfd02250",
+    "validation": "eb92ab2c10ac7f3a9dcfb8e180d041dc2c50750ff27f083eee47e0a5cb533c2f"
+  },
+  "validation_vs_768": {
+    "above_3072": [],
+    "after": {
+      "bar_mae": 0.0002,
+      "cp_mae": 6.0068,
+      "depth": {
+        "2": 10,
+        "3": 163
+      },
+      "finite": 147,
+      "matches": 164,
+      "missed_decisive": 0,
+      "nodes": 1397.6358
+    },
+    "before": {
+      "bar_mae": 0.0157,
+      "cp_mae": 31.9592,
+      "depth": {
+        "1": 1,
+        "2": 172
+      },
+      "finite": 147,
+      "matches": 101,
+      "missed_decisive": 26,
+      "nodes": 143.1618
+    },
+    "disputed_after": [],
+    "disputed_before": [],
+    "extra_budget": 36,
+    "interval": {
+      "high": -0.0099,
+      "low": -0.0225,
+      "pairs": 151
+    },
+    "lost_depth": [],
+    "positions": 173,
+    "reference": 173
+  }
+}

@@ -11,13 +11,14 @@ import { stateFromHintSnapshot, weirdPublicSnapshot } from './view';
 export { evaluateWeirdBaseline } from './evaluate';
 export { MATE };
 export const WEIRD_ANALYSIS_LIMITS = {
-  public: { maxDepth: 3, maxNodes: 3072, adaptivePublic: true },
+  public: { maxDepth: 3, maxNodes: 4096, adaptivePublic: true },
   hint: { maxDepth: 4, maxNodes: 2048 },
   review: { maxDepth: 5, maxNodes: 4096 },
 } as const;
 const DEFAULT_NODES = 512;
 const MAX_NODES = 4_096;
 const MAX_DEPTH = 5;
+const PUBLIC_BASE_NODES = 2048;
 
 export type WeirdAnalysis = {
   best: MoveInput | null;
@@ -79,6 +80,10 @@ export function analyseWeird(
   let preferred: WeirdMove | undefined;
   let defense: WeirdMove | undefined;
   let thirdRound = false;
+  // Dùng lại trạng thái chiếu và danh sách nước đáp đã tính khi xét kết quả ở vòng đầu.
+  // Cùng mốc tàn cuộc với bộ tự đấu. Giữ thứ tự cũ khi còn đông quân.
+  const forcing = adaptive && !options.evaluate && root.board.filter(Boolean).length <= 12
+    ? new Set<WeirdMove>() : undefined;
   // Gợi ý chạy trên góc nhìn: không xét hoà thiếu quân khi đối thủ đang giấu quân.
   const statusOf = (position: WeirdState) => (projectWeather ? weirdViewStatus(position, side) : weirdStatus(position));
 
@@ -90,7 +95,10 @@ export function analyseWeird(
   let completedPlayed: Line | undefined;
   const extensions = maxNodes >= 1024 && (root.weather || root.board.some((p) => p?.abilities.length)) ? 4 : 2;
 
-  function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number, extension = extensions): Line | null {
+  function search(
+    position: WeirdState, depth: number, ply: number, alpha: number, beta: number,
+    extension = extensions, rootMove?: WeirdMove,
+  ): Line | null {
     if (nodes >= limit) return null;
     if (adaptive && nodes === 768 && options.onPublicPreview) options.onPublicPreview(completedResult());
     nodes++;
@@ -99,6 +107,9 @@ export function analyseWeird(
       score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply,
       moves: [],
     };
+    if (forcing && rootMove && position.turn !== side && (status.check || legalMoves(position).length <= 2)) {
+      forcing.add(rootMove);
+    }
     // Thế chưa kết thúc chỉ có thể thắng sớm nhất ở hành động kế tiếp.
     if (thirdRound && alpha >= MATE - ply - 1) return { score: MATE - ply - 1, moves: [] };
     if (depth === 0 && extension === 0 && position.extra === null) return { score: evaluate(position, side), moves: [] };
@@ -113,8 +124,13 @@ export function analyseWeird(
     // vừa hiệu quả ở nhánh bên cạnh, nhưng chỉ khi nước đó vẫn trong danh sách hợp lệ.
     const danger = liveSearch && imminent(position)?.squares;
     const useDefense = (danger || thirdRound) && ply === 1 && position.turn !== side;
+    // Nếu số lựa chọn hai lượt của bên đi ước tính vẫn vừa ngân sách cơ bản thì
+    // giữ nước tốt vòng trước. Khi cây rộng và hơn ít nhất một Hậu, thử nước ép trước.
+    const forcingMoves = thirdRound && ply === 0 && line.score >= PIECE_VALUE.q
+      && nodes + all.length ** 2 > PUBLIC_BASE_NODES ? forcing : undefined;
     const priority = (move: WeirdMove) => {
-      if (ply === 0 && move === preferred) return Infinity;
+      if (forcingMoves?.has(move)) return Number.MAX_SAFE_INTEGER;
+      if (ply === 0 && move === preferred) return Number.MAX_SAFE_INTEGER - 1;
       if (useDefense && defense && move.from === defense.from && move.to === defense.to
         && move.kind === defense.kind && move.promotion === defense.promotion) return Infinity;
       const rescue = danger && danger.includes(move.from) && !danger.includes(move.to)
@@ -134,7 +150,7 @@ export function analyseWeird(
       const compare = ply === 0 && move === played;
       const cost = next.extra === null ? 1 : 0;
       const reply = search(next, Math.max(0, depth - cost), ply + 1, compare ? -Infinity : alpha, compare ? Infinity : beta,
-        depth === 0 ? Math.max(0, extension - cost) : extension);
+        depth === 0 ? Math.max(0, extension - cost) : extension, ply === 0 && depth === 1 ? move : undefined);
       if (!reply) return null;
       if (compare) round.played = { score: reply.score, moves: [move, ...reply.moves] };
       if (!best || (maximize ? reply.score > best.score : reply.score < best.score)) {
@@ -146,6 +162,9 @@ export function analyseWeird(
       // Hai vòng trước đã loại trừ thắng trong một hoặc hai hành động.
       // Một nhánh thắng trong ba hành động ở gốc đã đạt điểm cao nhất có thể.
       if (thirdRound && ply === 0 && best.score >= MATE - 3) break;
+      // Đã có một biến thắng trọn vẹn. Cho phép kiểm tra các nước khác để tìm đường
+      // thắng ngắn hơn, vẫn tôn trọng ngân sách của bên gọi và chỉ trả vòng đã xong.
+      if (forcingMoves?.size && best.score >= MATE / 2) limit = Math.min(maxNodes, WEIRD_ANALYSIS_LIMITS.public.maxNodes);
     }
     if (useDefense && best?.moves.length) defense = best.moves[0];
     return best ?? null;
@@ -171,7 +190,7 @@ export function analyseWeird(
       || (nodes > 384 && Math.abs(line.score) < PIECE_VALUE.n && !status.check))) break;
     thirdRound = !!adaptive && attempt === 3 && !options.evaluate;
     // Chỉ mở thêm ngân sách ở vòng ba khi bên đi đã hơn ít nhất giá trị Xe.
-    if (adaptive && (!thirdRound || line.score < PIECE_VALUE.r)) limit = Math.min(limit, 2048);
+    if (adaptive) limit = Math.min(limit, thirdRound && line.score >= PIECE_VALUE.r ? 3072 : PUBLIC_BASE_NODES);
     const completed = search(root, attempt, 0, -Infinity, Infinity, adaptive && attempt <= 2 ? 2 : extensions);
     limit = maxNodes;
     if (!completed) {

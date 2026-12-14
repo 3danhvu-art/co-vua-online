@@ -132,3 +132,23 @@ index 4becf02..84a9579 100644
 @@ -14 +14 @@ export function limitOf(piece: Piece, square: number, env: Env): number {
 -  return Math.min(piece.fear > 0 ? 5 : 7, env.chill.has(square) ? 2 : 7, piece.weak > 0 ? 1 : 7);
 +  return Math.min(piece.fear > 0 ? 5 : 7, env.chill.has(square) || piece.cold ? 2 : 7, piece.weak > 0 ? 1 : 7);
+diff --git a/weird/evaluate.ts b/weird/evaluate.ts
+index 4d1070d..2cefc8a 100644
+--- a/weird/evaluate.ts
++++ b/weird/evaluate.ts
+@@ -165 +165 @@ function activityScore(state: WeirdState, square: number, piece: Piece, position
+-  if (piece.wait || piece.stun || piece.fear || piece.weak || env.chill.has(square)) {
++  if (piece.wait || piece.stun || piece.fear || piece.weak || piece.cold || env.chill.has(square)) {
+@@ -168 +168 @@ function activityScore(state: WeirdState, square: number, piece: Piece, position
+-    board[square] = { ...piece, weak: 0, fear: 0 };
++    board[square] = { ...piece, weak: 0, fear: 0, cold: 0 };
+diff --git a/weird/explain.ts b/weird/explain.ts
+index 2af8a23..ef0358e 100644
+--- a/weird/explain.ts
++++ b/weird/explain.ts
+@@ -10 +10 @@ import type { SkillCode } from './weather/types';
+-type StatusEffect = 'burn' | 'wait' | 'stun' | 'weak' | 'fear' | 'boost';
++type StatusEffect = 'burn' | 'wait' | 'stun' | 'weak' | 'fear' | 'boost' | 'cold';
+@@ -75 +75 @@ export function explainPosition(state: WeirdState, whiteScore: number | null): W
+-    for (const effect of ['burn', 'wait', 'stun', 'weak', 'fear', 'boost'] as const) {
++    for (const effect of ['burn', 'wait', 'stun', 'weak', 'fear', 'boost', 'cold'] as const) {

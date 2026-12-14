@@ -4,6 +4,7 @@ import { withHand, withCards } from '../../../src/weird/cards/test-utils';
 import { CARD_CODES } from '../../../src/weird/cards/catalog';
 import { at, setup, withWeather } from '../../../src/weird/test-utils';
 import { cardBlocked, legalMoves, playAction, weirdInCheck, type WeirdAction } from '../../../src/weird/game';
+import { explainPosition } from '../../../src/weird/explain';
 import { attacks } from '../../../src/weird/moves';
 import { envOf } from '../../../src/weird/weather/env';
 import { weirdPublicSnapshot } from '../../../src/weird/view';
@@ -22,6 +23,16 @@ for (const burn of [0, 1, 2, 4]) {
   assert.equal(at(next,'a1')!.burn, Math.max(0, burn - 2));
   assert.equal(at(next,'a1')!.cold ?? 0, burn ? 0 : 3);
   if (burn) continue;
+  const detail = explainPosition(next, null);
+  const impact = detail.impacts.find(i => i.square === 'a1' && 'effect' in i.source && i.source.effect === 'cold');
+  assert(impact);
+  assert.equal(impact.destinations, -6); // 7 + 3 ô trước khi lạnh, còn 2 + 2.
+  assert(impact.factors.restriction < 0);
+  assert.equal(impact.factors.mobility, 0);
+  assert.equal(impact.score, detail.current - explainPosition(state, null).current);
+  const onTile = withWeather(next, { kind: 'ice', tiles: [{skill:'chill', squares:[0], left:3}] });
+  const overlapping = explainPosition(onTile, null).impacts.find(i => 'effect' in i.source && i.source.effect === 'cold');
+  assert(overlapping && overlapping.score === 0 && overlapping.destinations === 0);
   for (let i = 0; i < 3; i++) {
     const a1 = parseSquare('a1')!;
     assert.equal(at(next,'a1')!.cold, 3-i);
@@ -60,6 +71,13 @@ assert.equal(added.cards!.clock!.b.remaining, 50);
 assert.equal(added.turn, 'w');
 assert.equal(added.weather!.ply, 0);
 assert.deepEqual(weirdPublicSnapshot(added), weirdPublicSnapshot(noTime));
+const black = withHand({ ...timed, turn: 'b' }, 'b', ['timePlus']);
+const blackAdded = act(black, { card: 'timePlus', hand: 0 });
+assert.equal(blackAdded.cards!.clock!.b.remaining, 80);
+assert.equal(blackAdded.cards!.clock!.w.remaining, 120);
+assert.equal(blackAdded.turn, 'b');
+assert.equal(blackAdded.weather!.ply, 0);
+assert.deepEqual(weirdPublicSnapshot(black), weirdPublicSnapshot(blackAdded));
 let stunned = act(withHand(base, 'w',['stun']), {card:'stun',hand:0,targets:['h8']});
 for (let i = 0; i < 2; i++) {
   assert.equal(at(stunned,'h8')!.stun, 2-i);
