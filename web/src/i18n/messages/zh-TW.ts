@@ -837,4 +837,8 @@ export default {
   "setup.deckSummary": "牌組總覽",
   "setup.deckEmpty": "尚未選擇卡牌，點擊 + 或選擇預設牌組。",
   "setup.freeVsMove": "{0} 張免費 · {1} 張耗步",
+  "hideUi": "隱藏介面",
+  "hideUiTitle": "隱藏介面以查看背景",
+  "showUi": "顯示介面",
+  "showUiHint": "按 Esc 或點擊恢復介面",
 } satisfies Messages;

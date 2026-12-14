@@ -149,7 +149,8 @@ describe('Puzzle & Course next-step transitions (anti blank-screen regression)',
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByText('Đã xảy ra sự cố hiển thị')).toBeTruthy();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Ngôn ngữ' }), { target: { value: 'en-US' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ngôn ngữ' }));
+    fireEvent.click(screen.getByRole('option', { name: /English \(US\)/ }));
     expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeTruthy();
     shouldThrow = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -165,7 +166,8 @@ it('translates feedback and the same puzzle position immediately when the locale
   await screen.findByText('Qg7# is checkmate because the pawn on f6 protects the queen.');
   const position = screen.getByTestId('mock-chessboard').getAttribute('data-fen');
 
-  fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'de' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Language' }));
+  fireEvent.click(screen.getByRole('option', { name: /Deutsch/ }));
   expect(screen.getByText('Matt mit Dame und Bauer')).toBeTruthy();
   expect(screen.getByText('Qg7# setzt matt, weil der Bauer auf f6 die Dame deckt.')).toBeTruthy();
   expect(screen.getByTestId('mock-chessboard').getAttribute('data-fen')).toBe(position);

@@ -837,4 +837,8 @@ export default {
   "setup.deckSummary": "Deck summary",
   "setup.deckEmpty": "No cards chosen yet. Press + on a card or pick a preset.",
   "setup.freeVsMove": "{0} free · {1} cost a move",
+  "hideUi": "Hide UI",
+  "hideUiTitle": "Hide UI to view background",
+  "showUi": "Show UI",
+  "showUiHint": "Press Esc or click to restore UI",
 } satisfies Messages;

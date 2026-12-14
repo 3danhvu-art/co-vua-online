@@ -835,6 +835,10 @@ const messages = {
   "setup.deckSummary": "Tóm tắt bộ bài",
   "setup.deckEmpty": "Chưa có lá nào. Bấm + trên thẻ bài hoặc chọn Bộ mẫu.",
   "setup.freeVsMove": "{0} miễn phí · {1} tốn nước",
+  "hideUi": "Ẩn UI",
+  "hideUiTitle": "Ẩn giao diện để xem nền",
+  "showUi": "Hiện UI",
+  "showUiHint": "Nhấn Esc hoặc bấm để hiện lại giao diện",
 } as const;
 
 export type MessageKey = keyof typeof messages;

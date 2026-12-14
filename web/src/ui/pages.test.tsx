@@ -168,4 +168,21 @@ describe('Menu', () => {
     renderMenu({ weirdRanked: true, profile: { name: 'a', ratingWeird: 1450, ratingClassic: 1200 } });
     expect((screen.getByRole('radio', { name: /Weird/ }) as HTMLInputElement).disabled).toBe(false);
   });
+  it('ẩn UI để xem nền và khôi phục bằng nút Hiện UI hoặc phím Escape', () => {
+    renderMenu();
+    const hideBtn = screen.getByRole('button', { name: 'Ẩn giao diện để xem nền' });
+    expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
+
+    fireEvent.click(hideBtn);
+    expect(document.querySelector('.wc-shell')!.className).toContain('wcp-bg-view');
+    const restoreBtn = screen.getByRole('button', { name: 'Hiện UI' });
+    fireEvent.click(restoreBtn);
+    expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
+    expect(screen.queryByRole('button', { name: 'Hiện UI' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ẩn giao diện để xem nền' }));
+    expect(document.querySelector('.wc-shell')!.className).toContain('wcp-bg-view');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
+  });
 });

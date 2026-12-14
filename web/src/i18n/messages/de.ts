@@ -837,4 +837,8 @@ export default {
   "setup.deckSummary": "Deck-Übersicht",
   "setup.deckEmpty": "Noch keine Karten gewählt. Tippe + oder wähle eine Vorlage.",
   "setup.freeVsMove": "{0} frei · {1} Zugkarten",
+  "hideUi": "UI ausblenden",
+  "hideUiTitle": "UI ausblenden, um den Hintergrund zu sehen",
+  "showUi": "UI einblenden",
+  "showUiHint": "Esc drücken oder klicken, um die UI wiederherzustellen",
 } satisfies Messages;

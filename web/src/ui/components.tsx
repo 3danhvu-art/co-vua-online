@@ -18,6 +18,8 @@ const ICONS = {
   flip: 'M3 1h2v1h1v1h1v2H5v9H3V5H1V3h1V2h1zM11 2h2v9h2v2h-1v1h-1v1h-2v-1h-1v-1H9v-2h2z',
   plus: 'M6 2h4v4h4v4h-4v4H6v-4H2V6h4z',
   help: 'M5 2h6v2H5zM4 4h2v2H4zM10 4h2v3h-2zM8 7h2v2H8zM7 8h2v3H7zM7 12h2v2H7z',
+  eye: 'M5 4h6v1H5zM3 5h2v1H3zM11 5h2v1h-2zM2 6h1v1H2zM13 6h1v1h-1zM1 7h1v2H1zM14 7h1v2h-1zM2 9h1v1H2zM13 9h1v1h-1zM3 10h2v1H3zM11 10h2v1h-2zM5 11h6v1H5zM6 6h4v4H6zM7 7h1v1H7z',
+  eyeOff: 'M2 2h2v2H2zM4 4h2v2H4zM6 6h2v2H6zM8 8h2v2H8zM10 10h2v2h-2zM12 12h2v2h-2zM6 4h5v1H6zM11 5h2v1h-2zM13 6h1v1h-1zM14 7h1v2h-1zM13 9h1v1h-1zM1 7h1v2H1zM2 6h1v1H2zM2 9h1v1H2zM3 10h2v1H3zM5 11h5v1H5z',
 };
 export type IconName = keyof typeof ICONS;
 

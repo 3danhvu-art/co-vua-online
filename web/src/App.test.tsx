@@ -462,7 +462,8 @@ it('switches language without remounting an active online game', async () => {
     await screen.findByRole('heading', { name: 'Ranked match' });
     online.set({ game: { ...fakeGame, snapshot: { ...fakeGame.snapshot, moves: ['e4'] } } });
     await screen.findByRole('heading', { name: 'Classic online' });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'zh-TW' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Language' }));
+    fireEvent.click(screen.getByRole('option', { name: /繁體中文/ }));
     expect(screen.getByRole('heading', { name: '在線經典對弈' })).toBeTruthy();
     expect(screen.getByText('e4')).toBeTruthy();
   } finally {

@@ -1,6 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { soundManager } from '../audio/soundManager';
 import { SOUND_PACK_LABELS, type SoundPackId } from '../audio/themes';
 import { GUEST_ELO_LIMIT } from '../bot/engine';
@@ -532,26 +533,46 @@ export type MenuProps = Chrome & {
   onReplayOnboarding?: () => void;
 };
 
-export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding }: MenuProps) {
+export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding: _onReplayOnboarding }: MenuProps) {
   const { t } = useLocale();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
+  const [hideUi, setHideUi] = useState(false);
   const [eventsHub, setEventsHub] = useState<{ open: boolean; tab: 'events' | 'notices'; id?: string }>({
     open: false,
     tab: 'events',
   });
+
+  useEffect(() => {
+    if (!hideUi) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setHideUi(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [hideUi]);
+
   const weird = weirdRanked && picked === 'weird';
   return (
-    <div className="wc-shell">
+    <>
+      <div className={`wc-shell${hideUi ? ' wcp-bg-view' : ''}`} aria-hidden={hideUi || undefined}>
       <TopBar
         actions={
           <>
             <WpointChip />
             <EventsHubTrigger onOpen={() => setEventsHub({ open: true, tab: 'events' })} />
-            {onReplayOnboarding && (
-              <button type="button" className="wc-btn" onClick={onReplayOnboarding}>
-                <Icon name="help" />Giới thiệu
-              </button>
-            )}
+            <button
+              type="button"
+              className="wc-btn wcp-hide-ui-btn"
+              onClick={() => {
+                setEventsHub((prev) => ({ ...prev, open: false }));
+                setHideUi(true);
+              }}
+              aria-label={t('hideUiTitle')}
+              title={t('hideUiTitle')}
+            >
+              <Icon name="eyeOff" />
+              <span>{t('hideUi')}</span>
+            </button>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
         }
@@ -661,7 +682,23 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
         initialId={eventsHub.id}
         onClose={() => setEventsHub((s) => ({ ...s, open: false }))}
       />
-    </div>
+      </div>
+      {hideUi && typeof document !== 'undefined' && createPortal(
+        <div className="wcp-bg-restore">
+          <button
+            type="button"
+            className="wc-btn wcp-bg-restore-btn"
+            onClick={() => setHideUi(false)}
+            aria-label={t('showUi')}
+            title={t('showUiHint')}
+          >
+            <Icon name="eye" />
+            <span>{t('showUi')}</span>
+          </button>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }
 

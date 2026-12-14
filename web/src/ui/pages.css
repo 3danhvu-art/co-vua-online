@@ -847,3 +847,31 @@
 .wcp-icon-catalog th[scope='rowgroup'] { background: var(--panel-2); }
 .wcp-icon-catalog th[scope='row'] { font-weight: 500; }
 .wcp-icon-catalog small { display: block; color: var(--text-2); }
+
+/* ================= Menu background preview (Hide UI) ================= */
+.wc-shell > .wc-top,
+.wc-shell > .wcp-menu {
+  transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 180ms ease-out;
+}
+.wc-shell.wcp-bg-view > .wc-top,
+.wc-shell.wcp-bg-view > .wcp-menu {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px);
+}
+.wcp-bg-restore {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 80;
+}
+.wc .wcp-bg-restore-btn {
+  opacity: 0.62;
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  backdrop-filter: blur(4px);
+}
+.wc .wcp-bg-restore-btn:hover,
+.wc .wcp-bg-restore-btn:focus-visible {
+  opacity: 1;
+}
