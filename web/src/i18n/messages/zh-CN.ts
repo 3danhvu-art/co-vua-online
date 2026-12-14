@@ -283,6 +283,7 @@ export default {
   "footerTagline": "像素风国际象棋：11 种隐藏技能、动态棋盘天气与可收集皮肤。",
   "footerPlay": "对弈",
   "footerLearn": "学习与商店",
+  "aboutWeirdChess": "关于 WeirdChess",
   "footerExplore": "浏览",
   "footerThemeLabel": "切换日间 / 夜间",
   "landingModesSection": "02 · 游戏模式",

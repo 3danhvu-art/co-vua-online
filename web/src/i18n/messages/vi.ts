@@ -281,6 +281,7 @@ const messages = {
   "footerTagline": "Cờ vua pixel art với 11 kỹ năng ẩn, thời tiết biến đổi bàn cờ và kho skin sưu tầm.",
   "footerPlay": "Chơi cờ",
   "footerLearn": "Học & Cửa hàng",
+  "aboutWeirdChess": "Giới thiệu WeirdChess",
   "footerExplore": "Khám phá",
   "footerThemeLabel": "Đổi nền Ngày / Đêm",
   "landingModesSection": "02 · Chế độ chơi",

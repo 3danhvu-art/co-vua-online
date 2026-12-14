@@ -283,6 +283,7 @@ export default {
   "footerTagline": "像素風西洋棋：11 種隱藏技能、動態棋盤天氣與可收集造型。",
   "footerPlay": "對弈",
   "footerLearn": "學習與商店",
+  "aboutWeirdChess": "關於 WeirdChess",
   "footerExplore": "瀏覽",
   "footerThemeLabel": "切換日間 / 夜間",
   "landingModesSection": "02 · 遊戲模式",

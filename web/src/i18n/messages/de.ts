@@ -283,6 +283,7 @@ export default {
   "footerTagline": "Pixel-Art-Schach mit 11 versteckten Fähigkeiten, dynamischem Wetter und sammelbaren Skins.",
   "footerPlay": "Spielen",
   "footerLearn": "Lernen & Shop",
+  "aboutWeirdChess": "Über WeirdChess",
   "footerExplore": "Entdecken",
   "footerThemeLabel": "Tag / Nacht wechseln",
   "landingModesSection": "02 · Spielmodi",
