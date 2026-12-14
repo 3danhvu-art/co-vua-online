@@ -2,7 +2,7 @@
  * Weird local (two players, one screen): loadout setup and the play table.
  * Presentational: Dev's web/src/weird/WeirdLocal.tsx owns the state and the rules from shared/.
  */
-import { type ReactNode, useId, useState, useRef, useEffect } from 'react';
+import { type PointerEvent, type ReactNode, useId, useState, useRef, useEffect } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
 import { QuickHelpButton } from '../guide/QuickHelpModal';
 import { Icon, Panel } from './components';
@@ -304,6 +304,14 @@ export function WeirdTable({
 }) {
   const { t } = useLocale();
   const [showMatch, setShowMatch] = useState(false);
+  function switchOnTouch(event: PointerEvent<HTMLButtonElement>, match: boolean) {
+    // A touch drag can suppress the next synthetic click on mobile Chromium.
+    if (event.pointerType === 'touch' && event.isPrimary &&
+        event.currentTarget.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+      setShowMatch(match);
+    }
+  }
+
   const intel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (squarePick) {
@@ -365,8 +373,8 @@ export function WeirdTable({
       </div>
       {cards && <div className="wcw-card-bottom">{cards.hand}</div>}
       <div className="wcw-switch wc-board-tabs">
-        <button aria-pressed={!showMatch} onClick={() => setShowMatch(false)}>{t('weather.title')} · {t('abilitySymbols')}</button>
-        <button aria-pressed={showMatch} onClick={() => setShowMatch(true)}>{t('moveList')} · {t('gameLog')}</button>
+        <button type="button" aria-pressed={!showMatch} onClick={() => setShowMatch(false)} onPointerUp={(event) => switchOnTouch(event, false)}>{t('weather.title')} · {t('abilitySymbols')}</button>
+        <button type="button" aria-pressed={showMatch} onClick={() => setShowMatch(true)} onPointerUp={(event) => switchOnTouch(event, true)}>{t('moveList')} · {t('gameLog')}</button>
       </div>
       <div ref={intel} className="wcw-aside wcw-intel" data-current={!showMatch}>
         {squareInfo}

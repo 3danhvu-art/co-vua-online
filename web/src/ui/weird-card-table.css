@@ -160,7 +160,10 @@
   cursor: grab;
   pointer-events: auto;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   animation: none;
   transform: none;
   transition: none;
@@ -249,7 +252,12 @@
   z-index: 7;
 }
 .wcw-card-table[data-card-over] .wcw-card-surface [data-sq]::after { box-shadow: inset 0 0 0 2px var(--accent); }
-.wcw-card-ghost { position: fixed; width: 90px; aspect-ratio: 3 / 4; z-index: 90; pointer-events: none; transform: translate(-50%, -55%) rotate(-5deg); }
+.wcw-card-ghost {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  position: fixed; width: 90px; aspect-ratio: 3 / 4; z-index: 90; pointer-events: none; transform: translate(-50%, -55%) rotate(-5deg);
+}
 .wcw-card-preview .wcw-preview-face { width: min(156px, 40vw); aspect-ratio: 3 / 4; }
 .wcw-card-preview .wcw-card-title { font-size: 18px; }
 @media (min-width: 561px) {
