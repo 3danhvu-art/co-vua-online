@@ -15,6 +15,7 @@ function trailerAsset(skinId: string, file: string): string {
 }
 
 export const SAKURA_BLOSSOM = 'sakura-blossom';
+export const ROYAL_CRIMSON = 'royal-crimson';
 
 /** Danh sách skin đã có video trailer Shop do Role 2 dựng. */
 export const SKIN_TRAILERS: Readonly<Record<string, SkinTrailerDef>> = {
@@ -33,6 +34,15 @@ export const SKIN_TRAILERS: Readonly<Record<string, SkinTrailerDef>> = {
     mp4: trailerAsset(SAKURA_BLOSSOM, 'trailer.mp4'),
     poster: trailerAsset(SAKURA_BLOSSOM, 'preview.png'),
     durationSec: 29,
+    width: 960,
+    height: 540,
+  },
+  [ROYAL_CRIMSON]: {
+    skinId: ROYAL_CRIMSON,
+    webm: trailerAsset(ROYAL_CRIMSON, 'trailer.webm'),
+    mp4: trailerAsset(ROYAL_CRIMSON, 'trailer.mp4'),
+    poster: trailerAsset(ROYAL_CRIMSON, 'preview.png'),
+    durationSec: 33,
     width: 960,
     height: 540,
   },

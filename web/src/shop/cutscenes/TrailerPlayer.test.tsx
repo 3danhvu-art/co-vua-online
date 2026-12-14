@@ -33,6 +33,13 @@ describe('getSkinTrailer', () => {
     expect(sakura?.poster).toContain('sakura-blossom/trailer/preview.png');
     expect(sakura?.durationSec).toBeLessThanOrEqual(40);
 
+    const royal = getSkinTrailer('royal-crimson');
+    expect(royal).not.toBeNull();
+    expect(royal?.webm).toContain('royal-crimson/trailer/trailer.webm');
+    expect(royal?.mp4).toContain('royal-crimson/trailer/trailer.mp4');
+    expect(royal?.poster).toContain('royal-crimson/trailer/preview.png');
+    expect(royal?.durationSec).toBeLessThanOrEqual(40);
+
     expect(getSkinTrailer('pet-board')).toBeNull();
     expect(getSkinTrailer('default')).toBeNull();
   });
@@ -123,5 +130,28 @@ describe('SkinShowcase trailer mode', () => {
     const sources = [...dialog.querySelectorAll('video source')].map((el) => el.getAttribute('src'));
     expect(sources.some((s) => s?.includes('sakura-blossom/trailer/trailer.webm'))).toBe(true);
     expect(sources.some((s) => s?.includes('sakura-blossom/trailer/trailer.mp4'))).toBe(true);
+  });
+
+  it('plays the Royal Crimson trailer with dark theme and Royal media sources', () => {
+    render(
+      <SkinShowcase
+        skin={SKINS['royal-crimson']}
+        name="Hoàng gia đỏ"
+        rarity="epic"
+        description="Thảm đỏ có lối đi giữa bàn, khung mạ vàng, quân mặc giáp và lụa."
+        actions={<button type="button">Mua · 8.000 Wpoint</button>}
+        onClose={() => {}}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'Hoàng gia đỏ' });
+    expect(dialog.dataset.skin).toBe('royal-crimson');
+    expect(dialog.dataset.theme).toBe('dark');
+    expect(dialog.dataset.trailer).toBe('true');
+    const video = dialog.querySelector('video');
+    expect(video?.getAttribute('poster')).toContain('royal-crimson/trailer/preview.png');
+    const sources = [...dialog.querySelectorAll('video source')].map((el) => el.getAttribute('src'));
+    expect(sources.some((s) => s?.includes('royal-crimson/trailer/trailer.webm'))).toBe(true);
+    expect(sources.some((s) => s?.includes('royal-crimson/trailer/trailer.mp4'))).toBe(true);
   });
 });
