@@ -688,88 +688,92 @@ export function SettingsPage({
       />
       <main className="wcp-settings">
         <h1>{t('settings')}</h1>
-        <Panel title={t('appearance')}>
-          {skin.baseTheme === null && <fieldset className="wcp-themes">
-            <legend className="wc-hint">{t('themePreferenceHint')}</legend>
-            {([['dark', t('pages.dark'), t(THEME_NOTES[skin.id]?.dark ?? 'purpleStoneBoardForLate')], ['light', t('pages.light'), t(THEME_NOTES[skin.id]?.light ?? 'warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
-              <label key={value} className={`wcp-theme-opt t-${value}`}>
-                <input type="radio" name="theme" checked={themeChoice === value} onChange={() => onTheme(value)} />
-                <span className="wcp-swatch" aria-hidden><i /><i /><i /><i /></span>
-                <strong>{label}</strong>
-                <small>{note}</small>
-              </label>
-            ))}
-          </fieldset>}
-        </Panel>
+        <div className="wcp-settings-column">
+          {skin.baseTheme === null && <Panel title={t('appearance')}>
+            <fieldset className="wcp-themes">
+              <legend className="wc-hint">{t('themePreferenceHint')}</legend>
+              {([['dark', t('pages.dark'), t(THEME_NOTES[skin.id]?.dark ?? 'purpleStoneBoardForLate')], ['light', t('pages.light'), t(THEME_NOTES[skin.id]?.light ?? 'warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
+                <label key={value} className={`wcp-theme-opt t-${value}`}>
+                  <input type="radio" name="theme" checked={themeChoice === value} onChange={() => onTheme(value)} />
+                  <span className="wcp-swatch" aria-hidden><i /><i /><i /><i /></span>
+                  <strong>{label}</strong>
+                  <small>{note}</small>
+                </label>
+              ))}
+            </fieldset>
+          </Panel>}
 
-        {skinPicker && <Panel title={t('settings.skin')}>{skinPicker}</Panel>}
+          {skinPicker && <Panel className="wcp-skins" title={t('settings.skin')}>{skinPicker}</Panel>}
+        </div>
+        <div className="wcp-settings-column">
+          <Panel title={t('iconStyleTitle')}>
+            <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
+          </Panel>
 
-        <Panel title={t('iconStyleTitle')}>
-          <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
-        </Panel>
+          <Panel title={t('settings.audio')}>
+            <SoundPackPicker />
+          </Panel>
 
-        <Panel title={t('settings.audio')}>
-          <SoundPackPicker />
-        </Panel>
-
-        <Panel title={t('motion')}>
-          <fieldset className="wc-seg">
-            <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
-            {([['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
-              <label key={v}><input type="radio" name="motion" checked={settings.motion === v} onChange={() => set('motion', v)} /><span>{l}</span></label>
-            ))}
-          </fieldset>
-          {name !== undefined && (
-            <>
-              <Switch label={t('moveEffects')} checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />
-              <p className="wc-hint">{t('moveEffectsHint')}</p>
-            </>
-          )}
-        </Panel>
-
-        <Panel title={t('chessboard')}>
-          <Switch label={t('showCoordinatesAH1')} checked={settings.coords} onChange={(v) => set('coords', v)} />
-          <Switch label={t('confirmBeforeResigning')} checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
-          <p className="wc-hint">{t('dragAPieceOrClick')}</p>
-        </Panel>
-
-        {name !== undefined && (
-          <Panel title="Hướng dẫn & Tour tương tác">
-            <p className="wc-hint">Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
-              {onReplayAccountTour && (
-                <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
-                  Xem lại giới thiệu tài khoản
-                </button>
-              )}
-              {onResetWeirdTour && (
-                <button
-                  type="button"
-                  className="wc-btn"
-                  onClick={() => {
-                    onResetWeirdTour();
-                    setWeirdTourResetNote(true);
-                  }}
-                >
-                  Đặt lại tour chế độ Weird
-                </button>
-              )}
-              <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
-            </div>
-            {weirdTourResetNote && (
-              <p className="wc-hint" style={{ marginTop: 8 }}>
-                Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.
-              </p>
+          <Panel title={t('motion')}>
+            <fieldset className="wc-seg">
+              <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
+              {([['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
+                <label key={v}><input type="radio" name="motion" checked={settings.motion === v} onChange={() => set('motion', v)} /><span>{l}</span></label>
+              ))}
+            </fieldset>
+            {name !== undefined && (
+              <>
+                <Switch label={t('moveEffects')} checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />
+                <p className="wc-hint">{t('moveEffectsHint')}</p>
+              </>
             )}
           </Panel>
-        )}
-
-        {name !== undefined && (
-          <Panel title={t('account')}>
-            <p className="wcp-account"><PixelAvatar name={name} size={40} /> {t('signedInAs')} <b>{name}</b></p>
-            {onSignOut && <button className="wc-btn danger" onClick={onSignOut}>{t('signOut')}</button>}
+        </div>
+        <div className="wcp-settings-column">
+          <Panel title={t('chessboard')}>
+            <Switch label={t('showCoordinatesAH1')} checked={settings.coords} onChange={(v) => set('coords', v)} />
+            <Switch label={t('confirmBeforeResigning')} checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
+            <p className="wc-hint">{t('dragAPieceOrClick')}</p>
           </Panel>
-        )}
+
+          {name !== undefined && (
+            <Panel title="Hướng dẫn & Tour tương tác">
+              <p className="wc-hint">Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+                {onReplayAccountTour && (
+                  <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
+                    Xem lại giới thiệu tài khoản
+                  </button>
+                )}
+                {onResetWeirdTour && (
+                  <button
+                    type="button"
+                    className="wc-btn"
+                    onClick={() => {
+                      onResetWeirdTour();
+                      setWeirdTourResetNote(true);
+                    }}
+                  >
+                    Đặt lại tour chế độ Weird
+                  </button>
+                )}
+                <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
+              </div>
+              {weirdTourResetNote && (
+                <p className="wc-hint" style={{ marginTop: 8 }}>
+                  Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.
+                </p>
+              )}
+            </Panel>
+          )}
+
+          {name !== undefined && (
+            <Panel title={t('account')}>
+              <p className="wcp-account"><PixelAvatar name={name} size={40} /> {t('signedInAs')} <b>{name}</b></p>
+              {onSignOut && <button className="wc-btn danger" onClick={onSignOut}>{t('signOut')}</button>}
+            </Panel>
+          )}
+        </div>
       </main>
     </div>
   );

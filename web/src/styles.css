@@ -330,8 +330,10 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
 h1, h2, h3, button, .status, .player strong, .moves { font-family: var(--font-pixel); }
 
 /* Leave room for the turn banner and board frame, even on short laptops. */
-main:has(.wcc-match, .wcw-setup, .wcr-review-grid, .wce-board) { max-width: 1284px; }
-main:has(.wcw-table) { max-width: 1640px; }
+main:has(.wcc-match, .wcr-review-grid, .wce-board) { max-width: 1284px; }
+main:has(.wcw-setup) { max-width: 1480px; }
+main:has(.wcw-table) { max-width: 1740px; }
+main:has(.wcw-card-layout .wcw-table) { padding-block: 0; }
 main:has(.wcc-match, .wcw-table, .wcw-setup) { padding-block: 12px; }
 .wc-shell:has(.wcc-match, .wcw-table, .wcw-setup) .wc-top { padding-block: 10px; }
 main .wcc-match { margin-bottom: 0; }
