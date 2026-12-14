@@ -21,6 +21,7 @@ import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox
 import WeirdBoard from './WeirdBoard';
 import CardPanel, { useCardPlay } from './CardPanel';
 import { CARD } from '../ui/game-data';
+import { loadSavedLoadout } from '../ui/setupStorage';
 
 /** `moves`: danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài. */
 type Saved = {
@@ -133,7 +134,7 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
   const { t } = useLocale();
   const [level, setLevel] = useState<BotLevel>('medium');
   const [color, setColor] = useState<Color | 'random'>('w');
-  const [loadout, setLoadout] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
+  const [loadout, setLoadout] = useState<Loadout>(() => loadSavedLoadout('w'));
   const [deck, setDeck] = useState<Deck>(loadDeck);
   const [choosingDeck, setChoosingDeck] = useState(false);
   // Hạt giống chọn trước để người thấy bộ bài của máy lúc chọn bộ (spec 2.1).

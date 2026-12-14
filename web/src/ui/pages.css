@@ -457,20 +457,34 @@
 .wcp-lobby-nav :is(img, svg) { width: 24px; height: 24px; flex: none; }
 .wcp-lobby-weird { grid-area: weird; }
 .wcp-lobby-weird .wc-pscroll-content > .wc-btn { display: flex; width: 100%; padding-inline: 8px; }
-.wcp-lobby-abilities {
-  list-style: none;
+.wcp-updates-empty {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 6px;
-  margin: 0 0 16px;
-  padding: 0;
+  place-items: center;
+  text-align: center;
+  gap: 10px;
+  min-height: 200px;
+  padding: 20px 14px;
+  border: 2px dashed var(--edge);
+  background: var(--page);
+  color: var(--text-2);
 }
-.wcp-lobby-abilities li { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.wcp-lobby-abilities img { width: 22px; height: 22px; flex: none; }
-.wcp-lobby-grimoire { border-top: 3px dashed var(--page-2); margin-top: 16px; padding-top: 12px; }
-.wc .wcp-lobby-grimoire h3 { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; font-size: 16px; }
-.wcp-lobby-grimoire small, .wc .wcp-lobby-grimoire p { font-family: var(--font-body); color: var(--text-2); font-size: 13px; }
-.wc .wcp-lobby-grimoire p { margin-top: 6px; }
+.wcp-updates-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font: 700 20px/1 var(--font-pixel);
+  color: var(--accent-text);
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.wcp-updates-empty p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 24ch;
+}
 .wcp-profile { display: flex; align-items: center; gap: 16px; }
 .wc .wcp-hello { font-size: 30px; text-shadow: none; overflow-wrap: anywhere; }
 .wcp-ratings { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--text-2); font-size: 15px; }

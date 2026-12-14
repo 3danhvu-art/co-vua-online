@@ -22,6 +22,7 @@ import WeirdAnalysisPanel from './WeirdAnalysisPanel';
 import CardPanel, { useCardPlay } from './CardPanel';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
+import { loadSavedLoadout } from '../ui/setupStorage';
 
 /**
  * v2: ván cũ không thời tiết; v3: có hạt giống thời tiết.
@@ -76,7 +77,7 @@ type Phase = 'w' | 'w-deck' | 'pass-b' | 'b' | 'b-deck' | 'pass-w';
 function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: Record<Color, Deck>) => void }) {
   const { t } = useLocale();
   const [phase, setPhase] = useState<Phase>('w');
-  const [white, setWhite] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
+  const [white, setWhite] = useState<Loadout>(() => loadSavedLoadout('w'));
   const [black, setBlack] = useState<Loadout>(() => presetFor('b', PRESETS[0]));
   const [whiteDeck, setWhiteDeck] = useState<Deck>(() => loadDeck('w'));
   const [blackDeck, setBlackDeck] = useState<Deck>(() => loadDeck('b'));

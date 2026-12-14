@@ -127,12 +127,14 @@ describe('Menu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tìm trận Cổ điển' }));
     expect(onSearch).toHaveBeenCalledOnce();
   });
-  it('điều hướng và Khung kỹ năng Weird dẫn đúng đường dẫn', () => {
+  it('điều hướng và khung Sự kiện & Cập nhật dẫn đúng đường dẫn', () => {
     renderMenu();
     const navigation = within(screen.getByRole('navigation', { name: 'Điều hướng' }));
     const href = (name: string) => navigation.getByRole('link', { name }).getAttribute('href');
     expect(href('Sảnh xếp hạng')).toBe('/menu');
     expect(href('Cờ thường chung máy')).toBe('/local');
+    expect(href('Set up Weird')).toBe('/setup');
+    expect(href('Weird chung máy')).toBe('/weird');
     expect(href('Chơi với máy')).toBe('/bot');
     expect(href('Đấu cùng HLV')).toBe('/coach');
     expect(href('Bài tập (Puzzle)')).toBe('/puzzles');
@@ -142,11 +144,8 @@ describe('Menu', () => {
     expect(href('Lịch sử')).toBe('/history');
     expect(href('Hướng dẫn')).toBe('/guide');
     expect(href('Cài đặt')).toBe('/settings');
-    const weird = within(screen.getByRole('region', { name: 'Kỹ năng Weird' }));
-    expect(weird.getByRole('link', { name: 'Thử bộ kỹ năng' }).getAttribute('href')).toBe('/weird');
-    expect(weird.getByRole('link', { name: 'Hướng dẫn' }).getAttribute('href')).toBe('/guide');
-    expect(weird.getByRole('heading', { name: 'Grimoire Sắp có' })).toBeTruthy();
-    expect(weird.queryByRole('link', { name: /Grimoire/ })).toBeNull();
+    const updates = within(screen.getByRole('region', { name: 'Sự kiện & Cập nhật' }));
+    expect(updates.getByText(/Hiện chưa có sự kiện mới/)).toBeTruthy();
   });
   it('mất kết nối có onRetry: hiện nút Thử lại', () => {
     const onRetry = vi.fn();
