@@ -214,19 +214,19 @@ SPRITES = {
         ],
         {"O": "#381506", "H": "#fff7bf", "Y": "#ffbe2e", "S": "#e87814"},
     ),
-    # 6b. Sun-Moon Goddess (Nửa Moon - hàng 5-8): Trăng Khuyết thon mảnh căn giữa 16x16 + 2 chấm sao bé
+    # 6b. Sun-Moon Goddess (Nửa Moon - hàng 5-8): Trăng Khuyết thon mảnh căn giữa 16x16 + 2 chấm sao 1px trắng sát giữa
     "skins/sun-moon-goddess/target-moon.png": (
         [
             "................",
             "......OOOOOO....",
             "....OOCCHCCOO...",
             "...OOCCHCOO.....",
-            "..OOCCHCO..O....",
-            "..OCCHCO..OWO...",
-            ".OOCCHCO...O....",
-            ".OOCCHCO.....O..",
-            ".OOCCHCO....OWO.",
-            ".OOCCHCO.....O..",
+            "..OOCCHCO.......",
+            "..OCCHCO..W.....",
+            ".OOCCHCO........",
+            ".OOCCHCO....W...",
+            ".OOCCHCO........",
+            ".OOCCHCO........",
             "..OCCHCO.....OO.",
             "..OOCCHCOO..OCO.",
             "...OOCCHCCOOCCO.",
@@ -234,7 +234,7 @@ SPRITES = {
             "......OOOOOO....",
             "................",
         ],
-        {"O": "#08172e", "W": "#ecffff", "H": "#8cf0ff", "C": "#20b2e8", "S": "#0e72b8"},
+        {"O": "#08172e", "W": "#ffffff", "H": "#8cf0ff", "C": "#20b2e8", "S": "#0e72b8"},
     ),
 }
 
