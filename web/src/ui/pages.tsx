@@ -699,7 +699,7 @@ export function SettingsPage({
           </>
         }
       />
-      <main className="wcp-settings">
+      <main className="wcp-settings" data-signed-in={name !== undefined}>
         <h1>{t('settings')}</h1>
         <div className="wcp-settings-column">
           {skin.baseTheme === null && <Panel title={t('appearance')}>
@@ -723,10 +723,6 @@ export function SettingsPage({
             <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
           </Panel>
 
-          <Panel title={t('settings.audio')}>
-            <SoundPackPicker />
-          </Panel>
-
           <Panel title={t('motion')}>
             <fieldset className="wc-seg">
               <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
@@ -741,6 +737,10 @@ export function SettingsPage({
               </>
             )}
           </Panel>
+
+          <Panel title={t('settings.audio')}>
+            <SoundPackPicker />
+          </Panel>
         </div>
         <div className="wcp-settings-column">
           <Panel title={t('chessboard')}>
@@ -752,7 +752,7 @@ export function SettingsPage({
           {name !== undefined && (
             <Panel title="Hướng dẫn & Tour tương tác">
               <p className="wc-hint">Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+              <div className="wcp-tour-actions">
                 {onReplayAccountTour && (
                   <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
                     Xem lại giới thiệu tài khoản

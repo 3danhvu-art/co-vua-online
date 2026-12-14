@@ -512,12 +512,34 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  align-items: start;
   overflow-wrap: anywhere;
 }
 .wc .wcp-settings h1 { grid-column: 1 / -1; font-size: 36px; margin: 0; }
-.wcp-settings-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.wcp-settings .wc-panel { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+/* Share row boundaries even when text wraps or skin options change. */
+.wcp-settings-column { display: contents; }
+@media (min-width: 1161px) {
+  .wcp-settings[data-signed-in=true] .wcp-settings-column {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wcp-settings .wcp-skins { grid-row: 2 / 4; }
+  .wcp-settings .wcp-skins:first-child { grid-row: 1 / 4; }
+  .wcp-settings .wcs-picker { flex: 1; grid-template-rows: 1fr auto; }
+  .wcp-settings .wcs-picker-list { align-content: start; }
+  .wcp-settings[data-signed-in=false] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wcp-settings[data-signed-in=false] .wc-panel:has(.wcp-themes) { grid-column: 1 / -1; }
+}
+.wcp-tour-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wcp-tour-actions .wc-btn { flex: 1 1 auto; }
+.wcp-settings .wc-seg label { flex: 1; }
+.wcp-settings .wc-seg span { width: 100%; height: 100%; justify-content: center; }
+.wcp-settings .wc-seg input:checked + span { transform: none; }
+.wcp-settings .wcp-theme-opt:has(input:checked) { outline-offset: -3px; }
+.wcp-settings .wcp-icon-styles legend { margin-bottom: 8px; }
+.wcp-settings .wc-btn.danger { margin-top: auto; }
+.wc .wcp-settings .wc-panel { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
 .wc .wcp-settings .wc-panel-title { margin: 0; padding-bottom: 6px; }
 .wcp-settings p { margin: 0; }
 .wcp-settings fieldset, .wcp-settings .wc-btn { min-width: 0; }
@@ -533,22 +555,20 @@
 .wcp-settings .wcp-skins:not(:has(.wcs-picker)) { display: none; }
 @media (min-width: 1161px) and (max-height: 800px) {
   .wc-shell:has(.wcp-settings) .wc-top { padding-block: 8px; }
-  .wcp-settings, .wcp-settings-column { gap: 12px; }
-  .wcp-settings { padding-block: 4px 12px; }
-  .wcp-settings .wc-panel { padding: 10px; gap: 5px; }
+  .wcp-settings { gap: 12px; padding-block: 4px 12px; }
+  .wc .wcp-settings .wc-panel { padding: 10px; gap: 5px; }
   .wcp-settings .wcs-picker-list { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; }
   .wc .wcp-settings h1 { font-size: 28px; }
   .wcp-settings .wcp-icon-option { gap: 4px; padding: 6px; }
   .wcp-settings .wc-hint { font-size: 13px; line-height: 1.3; }
   .wcp-settings .wc-panel-title { font-size: 16px; }
-  .wcp-settings .wcp-legend, .wcp-settings .wcp-icon-styles legend { margin-bottom: 4px; }
+  .wcp-settings :is(.wcp-legend, .wcp-icon-styles legend, .wcp-themes legend) { margin-bottom: 4px; }
   .wcp-settings .wc-switch { min-height: 34px; }
   .wcp-settings .wc-btn { min-height: 36px; padding: 6px 10px; }
   .wcp-settings .wcp-icon-catalog summary { min-height: 32px; padding: 4px 0; }
 }
 @media (max-width: 1160px) {
   .wcp-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wcp-settings-column { display: contents; }
 }
 @media (max-width: 760px) {
   .wcp-settings { grid-template-columns: minmax(0, 1fr); }
