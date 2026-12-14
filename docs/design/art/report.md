@@ -148,3 +148,18 @@ Chủ dự án đã duyệt trọn bộ Art (v6 dáng quân cờ đường cong 
 1. Two board components (`board.tsx` pixel board and `GameBoard.tsx` react-chessboard) need the same VFX hooks; effects may look different until both are wired.
 2. Phone has no frame, so `ambient` (frame only) does not show on phones; a skin's identity on phones is squares + pieces + one-shot VFX.
 3. `royal-crimson` sits close to the check/danger red; its board VFX must shift toward wine or gold.
+
+## Cập nhật skin Hoàng Gia (`royal-crimson`, Epic)
+
+- **Lý do chỉnh sửa:** Sửa bảng màu ô cờ cũ (trắng kem trùng quân Trắng, đỏ thẫm trùng phụ kiện Đen), bỏ dải thảm đỏ ở 2 cột giữa gây khó nhìn, thay họa tiết ô cờ và đồng bộ độ sáng phụ kiện 12 quân.
+- **Bảng màu bàn cờ mới (`skin.json`):**
+  - `--sq-light`: `#b59f88` (nâu cát ấm, `L* ~67`)
+  - `--sq-dark`: `#a33f44` (đỏ Hoàng Gia ấm sáng vừa, `L* ~40`; chênh **25 L\*** giữa ô sáng/tối, tách rõ thân quân Đen)
+- **Nền bàn cờ & Pattern (`light.png`, `dark.png`, `board.png`):**
+  - Bỏ hoàn toàn thảm đỏ giữa; `board.png` (320×320) đồng bộ 8×8 từ `light.png` & `dark.png` (40×40).
+  - Pattern **Tứ Diệp (Quatrefoil) + khung thoi ogee nhạt** (pha 12–17% so với nền) để dịu mắt, không tranh nổi bật với quân.
+- **12 quân cờ (`pieces/{wk..bp}.png`):**
+  - Cả phe Trắng và phe Đen đều dùng phụ kiện **tông sáng đồng nhất**: đỏ Hoàng Gia rõ sắc sáng hơn gốc 1 bậc (`#b81e3a` / `#e02d4c` / `#ff5e78`) và vàng hoàng kim sáng (`#d8a438` / `#f8d878` / `#fff4c2` bên Trắng; `#b88628` / `#f2ca60` / `#fff0b3` bên Đen).
+- **Ảnh preview Shop & Script:** Xuất mới `preview.png` (180×180px), script tái tạo `web/scripts/skin-decor/royal_crimson_rework.py` (PNG filter=0).
+- **Kiểm định `verify-skin.mjs royal-crimson`:** **17/17 PASS** (`k: 29`, `q: 35`, `r: 34`, `b: 42`, `n: 32`, `p: 38 L*`; ô sáng/tối `25 L*`).
+
