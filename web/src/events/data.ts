@@ -5,6 +5,7 @@ import { loadPuzzleProgress } from '../puzzles/storage';
 
 export type EventCategory = 'skin' | 'mode' | 'challenge' | 'season';
 export type NoticeTag = 'update' | 'skin' | 'feature' | 'system';
+export type EventTone = 'solar' | 'crimson' | 'arcane' | 'emerald' | 'notice';
 
 export type EventHighlightTile = {
   icon: string;
@@ -28,6 +29,8 @@ export type EventAction = {
 export type GameEvent = {
   id: string;
   category: EventCategory;
+  tone: EventTone;
+  artPosition: string;
   badge: string;
   status: 'active' | 'permanent';
   statusText: string;
@@ -53,6 +56,8 @@ export type NoticeChangeItem = {
 export type GameNotice = {
   id: string;
   tag: NoticeTag;
+  tone: EventTone;
+  artPosition: string;
   badge: string;
   date: string;
   version?: string;
@@ -139,6 +144,8 @@ export function getGameEvents(): readonly GameEvent[] {
     {
       id: 'sun-moon-launch',
       category: 'skin',
+      tone: 'solar',
+      artPosition: '58% center',
       badge: 'SKIN HUYỀN THOẠI',
       status: 'active',
       statusText: 'Đang diễn ra',
@@ -182,6 +189,8 @@ export function getGameEvents(): readonly GameEvent[] {
     {
       id: 'horrorfic-night',
       category: 'skin',
+      tone: 'crimson',
+      artPosition: '78% center',
       badge: 'SỰ KIỆN SKIN',
       status: 'active',
       statusText: 'Đang diễn ra',
@@ -219,6 +228,8 @@ export function getGameEvents(): readonly GameEvent[] {
     {
       id: 'weird-mastery',
       category: 'mode',
+      tone: 'arcane',
+      artPosition: '52% center',
       badge: 'CHẾ ĐỘ MỚI',
       status: 'permanent',
       statusText: 'Mở thường trực',
@@ -262,6 +273,8 @@ export function getGameEvents(): readonly GameEvent[] {
     {
       id: 'puzzle-course-sprint',
       category: 'challenge',
+      tone: 'emerald',
+      artPosition: '66% center',
       badge: 'THỬ THÁCH',
       status: 'active',
       statusText: 'Đang theo dõi tiến độ',
@@ -306,6 +319,8 @@ export function getGameNotices(): readonly GameNotice[] {
     {
       id: 'patch-v1-4',
       tag: 'update',
+      tone: 'notice',
+      artPosition: '88% center',
       badge: 'CẬP NHẬT v1.4',
       date: '14/12/2026',
       version: 'v1.4',
@@ -343,6 +358,8 @@ export function getGameNotices(): readonly GameNotice[] {
     {
       id: 'patch-v1-3',
       tag: 'feature',
+      tone: 'arcane',
+      artPosition: '82% center',
       badge: 'TÍNH NĂNG',
       date: '13/12/2026',
       version: 'v1.3',
@@ -379,6 +396,8 @@ export function getGameNotices(): readonly GameNotice[] {
     {
       id: 'patch-v1-2',
       tag: 'system',
+      tone: 'emerald',
+      artPosition: '86% center',
       badge: 'HỆ THỐNG',
       date: '12/12/2026',
       version: 'v1.2',

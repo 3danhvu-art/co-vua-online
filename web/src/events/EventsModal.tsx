@@ -152,19 +152,28 @@ export default function EventsModal({
                       key={ev.id}
                       type="button"
                       className="wce-rail-item"
+                      data-tone={ev.tone}
                       aria-selected={selected}
                       onClick={() => setSelectedEventId(ev.id)}
                     >
-                      <img className="wce-rail-icon" src={ev.icon} alt="" />
-                      <span className="wce-rail-text">
-                        <span className="wce-rail-title">{ev.shortTitle}</span>
-                        <span className="wce-rail-sub">{ev.statusText}</span>
+                      <img
+                        className="wce-card-bg"
+                        src={ev.banner}
+                        alt=""
+                        style={{ objectPosition: ev.artPosition }}
+                      />
+                      <span className="wce-card-fade" aria-hidden="true" />
+                      <span className="wce-rail-content">
+                        <span className="wce-rail-text">
+                          <span className="wce-rail-sub">{ev.statusText}</span>
+                          <span className="wce-rail-title">{ev.shortTitle}</span>
+                        </span>
+                        {unread ? (
+                          <span className="wce-dot-unread" aria-label="Chưa đọc" />
+                        ) : selected ? (
+                          <span className="wce-rail-arrow" aria-hidden="true">▸</span>
+                        ) : null}
                       </span>
-                      {unread ? (
-                        <span className="wce-dot-unread" aria-label="Chưa đọc" />
-                      ) : selected ? (
-                        <span aria-hidden="true">▸</span>
-                      ) : null}
                     </button>
                   );
                 })
@@ -176,19 +185,28 @@ export default function EventsModal({
                       key={nt.id}
                       type="button"
                       className="wce-rail-item"
+                      data-tone={nt.tone}
                       aria-selected={selected}
                       onClick={() => setSelectedNoticeId(nt.id)}
                     >
-                      <img className="wce-rail-icon" src={nt.icon} alt="" />
-                      <span className="wce-rail-text">
-                        <span className="wce-rail-title">{nt.shortTitle}</span>
-                        <span className="wce-rail-sub">{nt.date}</span>
+                      <img
+                        className="wce-card-bg"
+                        src={nt.banner}
+                        alt=""
+                        style={{ objectPosition: nt.artPosition }}
+                      />
+                      <span className="wce-card-fade" aria-hidden="true" />
+                      <span className="wce-rail-content">
+                        <span className="wce-rail-text">
+                          <span className="wce-rail-sub">{nt.date}</span>
+                          <span className="wce-rail-title">{nt.shortTitle}</span>
+                        </span>
+                        {unread ? (
+                          <span className="wce-dot-unread" aria-label="Chưa đọc" />
+                        ) : selected ? (
+                          <span className="wce-rail-arrow" aria-hidden="true">▸</span>
+                        ) : null}
                       </span>
-                      {unread ? (
-                        <span className="wce-dot-unread" aria-label="Chưa đọc" />
-                      ) : selected ? (
-                        <span aria-hidden="true">▸</span>
-                      ) : null}
                     </button>
                   );
                 })}
@@ -198,17 +216,26 @@ export default function EventsModal({
             {tab === 'events' && selectedEvent && (
               <>
                 <div className="wce-stage-scroll">
-                  <div className="wce-stage-hero">
-                    <img src={selectedEvent.banner} alt="" width={800} height={120} />
+                  <div className="wce-stage-hero" data-tone={selectedEvent.tone}>
+                    <img
+                      className="wce-card-bg"
+                      src={selectedEvent.banner}
+                      alt=""
+                      width={800}
+                      height={120}
+                      style={{ objectPosition: selectedEvent.artPosition }}
+                    />
+                    <span className="wce-card-fade" aria-hidden="true" />
+                    <div className="wce-stage-hero-overlay">
+                      <div className="wce-stage-meta">
+                        <span className="wce-pill">{selectedEvent.badge}</span>
+                        <span className="wce-pill subtle">{selectedEvent.statusText}</span>
+                      </div>
+                      <h2 className="wce-stage-title">{selectedEvent.title}</h2>
+                      <span className="wce-hero-duration">{selectedEvent.duration}</span>
+                    </div>
                   </div>
 
-                  <div className="wce-stage-meta">
-                    <span className="wce-pill">{selectedEvent.badge}</span>
-                    <span className="wce-pill subtle">{selectedEvent.statusText}</span>
-                    <span className="wce-duration">{selectedEvent.duration}</span>
-                  </div>
-
-                  <h2 className="wce-stage-title">{selectedEvent.title}</h2>
                   <p className="wce-stage-desc">{selectedEvent.summary}</p>
 
                   {milestones.length > 0 && (
@@ -284,16 +311,25 @@ export default function EventsModal({
             {tab === 'notices' && selectedNotice && (
               <>
                 <div className="wce-stage-scroll">
-                  <div className="wce-stage-hero">
-                    <img src={selectedNotice.banner} alt="" width={800} height={120} />
+                  <div className="wce-stage-hero" data-tone={selectedNotice.tone}>
+                    <img
+                      className="wce-card-bg"
+                      src={selectedNotice.banner}
+                      alt=""
+                      width={800}
+                      height={120}
+                      style={{ objectPosition: selectedNotice.artPosition }}
+                    />
+                    <span className="wce-card-fade" aria-hidden="true" />
+                    <div className="wce-stage-hero-overlay">
+                      <div className="wce-stage-meta">
+                        <span className="wce-pill">{selectedNotice.badge}</span>
+                      </div>
+                      <h2 className="wce-stage-title">{selectedNotice.title}</h2>
+                      <span className="wce-hero-duration">Ngày đăng: {selectedNotice.date}</span>
+                    </div>
                   </div>
 
-                  <div className="wce-stage-meta">
-                    <span className="wce-pill">{selectedNotice.badge}</span>
-                    <span className="wce-duration">Ngày đăng: {selectedNotice.date}</span>
-                  </div>
-
-                  <h2 className="wce-stage-title">{selectedNotice.title}</h2>
                   <p className="wce-stage-desc">{selectedNotice.summary}</p>
 
                   <div>

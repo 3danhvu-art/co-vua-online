@@ -150,10 +150,20 @@ export default function EventsPage() {
                   <Link
                     key={ev.id}
                     to={`/events/${ev.id}`}
+                    data-tone={ev.tone}
                     aria-current={ev.id === detailEvent.id ? 'page' : undefined}
                   >
-                    <img src={ev.icon} alt="" />
-                    <span>{ev.shortTitle}</span>
+                    <img
+                      className="wce-card-bg"
+                      src={ev.banner}
+                      alt=""
+                      style={{ objectPosition: ev.artPosition }}
+                    />
+                    <span className="wce-card-fade" aria-hidden="true" />
+                    <span className="wce-switcher-content">
+                      <span>{ev.shortTitle}</span>
+                      <span aria-hidden="true">›</span>
+                    </span>
                   </Link>
                 ))}
               </div>

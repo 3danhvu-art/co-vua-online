@@ -1,9 +1,61 @@
 /* Genshin / HSR-style Event Hub:
- * 1) Menu sidebar clickable event bars (.wce-menu-panel)
- * 2) Large 2-column Master-Detail Modal (.wce-modal)
+ * 1) Menu sidebar illustrated fade bars (.wce-menu-panel)
+ * 2) Large 2-column Master-Detail Modal (.wce-modal) with left-to-right color-tinted fade hero & rail
  * 3) Dedicated /events & /events/:eventId pages (.wce-page)
- * Uses strictly theme.css custom properties (passes no-hardcoded-colors.test.ts).
+ * Uses strictly theme.css custom properties + color-mix (passes no-hardcoded-colors.test.ts).
  */
+
+/* ================= Shared Illustrated Color-Fade Card System ================= */
+[data-tone='solar'] {
+  --wce-tint: color-mix(in srgb, var(--promo-bg) 74%, var(--guide-best) 26%);
+  --wce-stripe: var(--guide-best);
+}
+
+[data-tone='crimson'] {
+  --wce-tint: color-mix(in srgb, var(--promo-bg) 68%, var(--lava-bg) 32%);
+  --wce-stripe: var(--chip-attack);
+}
+
+[data-tone='arcane'] {
+  --wce-tint: color-mix(in srgb, var(--promo-bg) 66%, var(--portal-bg) 34%);
+  --wce-stripe: var(--portal);
+}
+
+[data-tone='emerald'] {
+  --wce-tint: color-mix(in srgb, var(--promo-bg) 70%, var(--guide-excellent) 30%);
+  --wce-stripe: var(--guide-good);
+}
+
+[data-tone='notice'] {
+  --wce-tint: color-mix(in srgb, var(--promo-bg) 68%, var(--ice-bg) 32%);
+  --wce-stripe: var(--guide-great);
+}
+
+.wce-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  transition: transform 180ms ease-out;
+}
+
+.wce-card-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--wce-tint, var(--promo-bg)) 94%, transparent) 0%,
+    color-mix(in srgb, var(--wce-tint, var(--promo-bg)) 84%, transparent) 44%,
+    color-mix(in srgb, var(--wce-tint, var(--promo-bg)) 42%, transparent) 72%,
+    color-mix(in srgb, var(--wce-tint, var(--promo-bg)) 8%, transparent) 100%
+  );
+  box-shadow: inset 4px 0 0 var(--wce-stripe, var(--accent));
+}
 
 /* ================= 1. Menu Right Column Bars ================= */
 .wce-menu-panel {
@@ -12,22 +64,30 @@
 }
 
 .wce-hub-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   width: 100%;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 8px 10px 8px 13px;
   border: 2px solid var(--edge);
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--promo-bg);
+  color: var(--promo-ink);
   box-shadow: 3px 3px 0 var(--shadow);
-  font: 700 13px / 1.2 var(--font-pixel);
   text-align: left;
   cursor: pointer;
 }
 
+.wce-hub-btn:hover .wce-card-bg,
+.wce-bar:hover .wce-card-bg,
+.wce-rail-item:hover .wce-card-bg,
+.wce-rail-item[aria-selected='true'] .wce-card-bg,
+.wce-switcher a:hover .wce-card-bg {
+  transform: scale(1.05);
+}
+
 .wce-hub-btn:hover {
+  border-color: var(--wce-stripe, var(--accent));
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 var(--shadow);
 }
@@ -37,11 +97,23 @@
   box-shadow: 1px 1px 0 var(--shadow);
 }
 
+.wce-hub-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 700 13px / 1.2 var(--font-pixel);
+  text-shadow: 1px 1px 0 var(--promo-bg);
+}
+
 .wce-hub-title {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
+  color: var(--promo-ink);
 }
 
 .wce-unread-pill {
@@ -55,6 +127,7 @@
   background: var(--danger);
   color: var(--on-danger);
   font: 700 11px / 1 var(--font-pixel);
+  text-shadow: none;
 }
 
 .wce-bar-list {
@@ -64,43 +137,44 @@
 
 .wce-bar {
   position: relative;
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
+  overflow: hidden;
+  isolation: isolate;
   width: 100%;
-  padding: 7px 8px;
+  min-height: 50px;
+  padding: 8px 9px 8px 12px;
   border: 2px solid var(--edge);
-  background: var(--page);
-  color: var(--text);
+  background: var(--promo-bg);
+  color: var(--promo-ink);
   text-align: left;
   cursor: pointer;
 }
 
 .wce-bar:hover,
 .wce-bar:focus-visible {
-  background: var(--panel-2);
-  border-color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent);
+  border-color: var(--wce-stripe, var(--accent));
+  box-shadow: 2px 2px 0 var(--shadow);
   outline: none;
 }
 
-.wce-bar-icon {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-  image-rendering: pixelated;
+.wce-bar-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
 }
 
 .wce-bar-body {
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 2px;
 }
 
 .wce-bar-name {
   font: 700 13px / 1.15 var(--font-pixel);
-  color: var(--text);
+  color: var(--promo-ink);
+  text-shadow: 1px 1px 0 var(--promo-bg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -109,7 +183,8 @@
 .wce-bar-meta {
   font-size: 11px;
   line-height: 1.25;
-  color: var(--text-2);
+  color: var(--promo-ink-2);
+  text-shadow: 1px 1px 0 var(--promo-bg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -119,8 +194,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--text-2);
-  font: 700 15px / 1 var(--font-pixel);
+  padding: 2px 5px;
+  border: 1px solid var(--edge);
+  background: var(--backdrop);
+  color: var(--promo-ink);
+  font: 700 14px / 1 var(--font-pixel);
 }
 
 .wce-dot-unread {
@@ -267,7 +345,7 @@
 
 .wce-modal-body {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 252px minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -282,35 +360,39 @@
 }
 
 .wce-rail-item {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   width: 100%;
-  padding: 9px 10px;
+  min-height: 56px;
+  padding: 9px 10px 9px 13px;
   border: 2px solid var(--edge);
-  background: var(--panel-2);
-  color: var(--text);
+  background: var(--promo-bg);
+  color: var(--promo-ink);
   text-align: left;
   cursor: pointer;
 }
 
 .wce-rail-item:hover {
-  background: var(--panel);
-  border-color: var(--accent-text);
+  border-color: var(--wce-stripe, var(--accent));
 }
 
 .wce-rail-item[aria-selected='true'] {
-  background: var(--panel);
-  border-color: var(--accent);
-  box-shadow: inset 4px 0 0 var(--accent), 3px 3px 0 var(--shadow);
+  border-color: var(--wce-stripe, var(--accent));
+  box-shadow: 3px 3px 0 var(--shadow);
 }
 
-.wce-rail-icon {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-  image-rendering: pixelated;
+.wce-rail-item[aria-selected='true'] .wce-card-fade {
+  box-shadow: inset 6px 0 0 var(--wce-stripe, var(--accent));
+}
+
+.wce-rail-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
 }
 
 .wce-rail-text {
@@ -320,8 +402,9 @@
 }
 
 .wce-rail-title {
-  font: 700 13px / 1.2 var(--font-pixel);
-  color: var(--text);
+  font: 700 13.5px / 1.2 var(--font-pixel);
+  color: var(--promo-ink);
+  text-shadow: 1px 1px 0 var(--promo-bg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -329,10 +412,22 @@
 
 .wce-rail-sub {
   font-size: 11px;
-  color: var(--text-2);
+  color: var(--promo-ink-2);
+  text-shadow: 1px 1px 0 var(--promo-bg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.wce-rail-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--edge);
+  background: var(--backdrop);
+  color: var(--promo-ink);
+  font: 700 13px / 1 var(--font-pixel);
 }
 
 .wce-stage {
@@ -352,26 +447,51 @@
 
 .wce-stage-hero {
   position: relative;
+  min-height: 128px;
+  max-height: 152px;
   border: 3px solid var(--edge);
-  background: var(--band);
-  aspect-ratio: 20 / 3;
-  max-height: 120px;
+  background: var(--promo-bg);
   overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
 }
 
-.wce-stage-hero img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: pixelated;
+.wce-stage-hero .wce-card-fade {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--wce-tint, var(--promo-bg)) 96%, transparent) 0%,
+    color-mix(in srgb, var(--wce-tint, var(--promo-bg)) 86%, transparent) 46%,
+    color-mix(in srgb, var(--wce-tint, var(--promo-bg)) 34%, transparent) 74%,
+    transparent 100%
+  );
+}
+
+.wce-stage-hero-overlay {
+  position: relative;
+  z-index: 2;
+  padding: 14px 16px;
+  max-width: 72%;
+  display: grid;
+  gap: 5px;
+}
+
+.wce-stage-hero-overlay .wce-stage-title {
+  color: var(--promo-ink);
+  text-shadow: 2px 2px 0 var(--promo-bg);
+}
+
+.wce-hero-duration {
+  font-size: 12px;
+  color: var(--promo-ink-2);
+  text-shadow: 1px 1px 0 var(--promo-bg);
 }
 
 .wce-stage-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px 10px;
 }
 
 .wce-pill {
@@ -397,7 +517,7 @@
 
 .wce-stage-title {
   margin: 0;
-  font: 700 clamp(20px, 2.3vw, 26px) / 1.15 var(--font-pixel);
+  font: 700 clamp(19px, 2.2vw, 24px) / 1.15 var(--font-pixel);
   color: var(--text);
 }
 
@@ -702,32 +822,43 @@
 }
 
 .wce-switcher a {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: block;
+  padding: 10px 12px 10px 14px;
+  border: 2px solid var(--edge);
+  background: var(--promo-bg);
+  color: var(--promo-ink);
+  text-decoration: none;
+}
+
+.wce-switcher a[aria-current='page'] {
+  border-color: var(--wce-stripe, var(--accent));
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.wce-switcher a[aria-current='page'] .wce-card-fade {
+  box-shadow: inset 6px 0 0 var(--wce-stripe, var(--accent));
+}
+
+.wce-switcher-content {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border: 2px solid var(--edge);
-  background: var(--page);
-  color: var(--text);
-  text-decoration: none;
+  justify-content: space-between;
+  gap: 8px;
   font: 700 13px / 1.2 var(--font-pixel);
-}
-
-.wce-switcher a:hover,
-.wce-switcher a[aria-current='page'] {
-  background: var(--panel-2);
-  border-color: var(--accent);
-}
-
-.wce-switcher img {
-  width: 24px;
-  height: 24px;
-  image-rendering: pixelated;
+  color: var(--promo-ink);
+  text-shadow: 1px 1px 0 var(--promo-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wce-modal {
+  .wce-modal,
+  .wce-card-bg {
     animation: none;
+    transition: none;
   }
 }
 
@@ -758,11 +889,16 @@
   }
   .wce-rail-item {
     flex: 0 0 auto;
-    min-width: 175px;
-    max-width: 210px;
+    min-width: 184px;
+    max-width: 220px;
+    min-height: 50px;
   }
   .wce-stage-scroll {
     padding: 12px 14px;
+  }
+  .wce-stage-hero-overlay {
+    max-width: 100%;
+    padding: 10px 12px;
   }
   .wce-stage-foot {
     padding: 10px 14px;
