@@ -75,8 +75,7 @@ export function buildDefaultBanners(progress: {
       kicker: 'Bản cập nhật mới',
       title: 'Tin cập nhật mới nhất — Skin Nhật Nguyệt & Set up Weird',
       subtitle: 'Mở bán skin Huyền thoại Nhật Nguyệt Thần Điện, nâng cấp Shop, âm thanh Weird & bảng sự kiện.',
-      // Sẽ chuyển hướng sang trang Cập nhật & Sự kiện khi có route riêng.
-      to: '/guide',
+      to: '/events?tab=notices',
       ctaLabel: 'Xem chi tiết →',
     },
   ];

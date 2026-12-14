@@ -12,6 +12,8 @@ import type { Theme, ThemeChoice } from './theme';
 import { useSkin } from './SkinProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { WpointChip } from '../shop/WalletContext';
+import EventsModal from '../events/EventsModal';
+import { EventsHubTrigger, LobbyEventsPanel } from '../events/LobbyEventsPanel';
 import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
 import { PixelScroll } from './PixelScroll';
 import { playEffect, startAmbient } from '../vfx';
@@ -501,6 +503,10 @@ export type MenuProps = Chrome & {
 export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding }: MenuProps) {
   const { t } = useLocale();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
+  const [eventsHub, setEventsHub] = useState<{ open: boolean; tab: 'events' | 'notices'; id?: string }>({
+    open: false,
+    tab: 'events',
+  });
   const weird = weirdRanked && picked === 'weird';
   return (
     <div className="wc-shell">
@@ -508,6 +514,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
         actions={
           <>
             <WpointChip />
+            <EventsHubTrigger onOpen={() => setEventsHub({ open: true, tab: 'events' })} />
             {onReplayOnboarding && (
               <button type="button" className="wc-btn" onClick={onReplayOnboarding}>
                 <Icon name="help" />Giới thiệu
@@ -598,6 +605,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
               <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
               <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
               <Link to="/shop"><img src="/art/pieces/wq.png" alt="" />{t('shop.title')}</Link>
+              <Link to="/events"><img src="/art/icons/pixel/winner.png" alt="" />Sự kiện & Tin tức</Link>
               <Link to="/guide"><Icon name="help" />{t('guide')}</Link>
               <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
             </div>
@@ -607,15 +615,20 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
         <section className="wc-panel wcp-lobby-weird wcp-lobby-updates" aria-labelledby="lobby-updates">
           <h2 className="wc-panel-title" id="lobby-updates">{t('lobbyUpdates')}</h2>
           <PixelScroll className="wcp-side-body" label={t('lobbyUpdates')}>
-            <div className="wcp-updates-empty">
-              <span className="wcp-updates-mark" aria-hidden>✦</span>
-              <p>{t('lobbyUpdatesEmpty')}</p>
-            </div>
+            <LobbyEventsPanel
+              onOpenHub={(tab, id) => setEventsHub({ open: true, tab, id })}
+            />
           </PixelScroll>
         </section>
 
         <LobbyShowcaseStrip />
       </main>
+      <EventsModal
+        open={eventsHub.open}
+        initialTab={eventsHub.tab}
+        initialId={eventsHub.id}
+        onClose={() => setEventsHub((s) => ({ ...s, open: false }))}
+      />
     </div>
   );
 }

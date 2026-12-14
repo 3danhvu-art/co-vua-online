@@ -46,11 +46,11 @@ describe('LobbyShowcaseStrip (Banner ảnh pixel nguyên khung, tối đa 10 ả
     expect(screen.getByRole('heading', { name: /Khóa học & chinh phục Puzzle/ })).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/puzzles');
 
-    // Ảnh 4: Thông tin cập nhật bản mới -> /guide
+    // Ảnh 4: Thông tin cập nhật bản mới -> /events?tab=notices
     act(() => vi.advanceTimersByTime(LOBBY_STRIP_INTERVAL_MS));
     expect(dots()[3].getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('heading', { name: /Tin cập nhật mới nhất/ })).toBeTruthy();
-    expect(screen.getByRole('link').getAttribute('href')).toBe('/guide');
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/events?tab=notices');
 
     // Quay vòng về ảnh 1
     act(() => vi.advanceTimersByTime(LOBBY_STRIP_INTERVAL_MS));

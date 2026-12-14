@@ -143,9 +143,11 @@ describe('Menu', () => {
     expect(href('Xếp bàn cờ')).toBe('/editor');
     expect(href('Lịch sử')).toBe('/history');
     expect(href('Hướng dẫn')).toBe('/guide');
+    expect(href('Sự kiện & Tin tức')).toBe('/events');
     expect(href('Cài đặt')).toBe('/settings');
     const updates = within(screen.getByRole('region', { name: 'Sự kiện & Cập nhật' }));
-    expect(updates.getByText(/Hiện chưa có sự kiện mới/)).toBeTruthy();
+    fireEvent.click(updates.getByRole('button', { name: /Tổng quan Sự kiện/ }));
+    expect(screen.getByRole('dialog', { name: 'Tổng quan Sự kiện & Thông báo' })).toBeTruthy();
   });
   it('mất kết nối có onRetry: hiện nút Thử lại', () => {
     const onRetry = vi.fn();

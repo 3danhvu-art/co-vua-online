@@ -1,0 +1,773 @@
+/* Genshin / HSR-style Event Hub:
+ * 1) Menu sidebar clickable event bars (.wce-menu-panel)
+ * 2) Large 2-column Master-Detail Modal (.wce-modal)
+ * 3) Dedicated /events & /events/:eventId pages (.wce-page)
+ * Uses strictly theme.css custom properties (passes no-hardcoded-colors.test.ts).
+ */
+
+/* ================= 1. Menu Right Column Bars ================= */
+.wce-menu-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.wce-hub-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--edge);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+  font: 700 13px / 1.2 var(--font-pixel);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wce-hub-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+.wce-hub-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shadow);
+}
+
+.wce-hub-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wce-unread-pill {
+  flex: 0 0 auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid var(--edge);
+  background: var(--danger);
+  color: var(--on-danger);
+  font: 700 11px / 1 var(--font-pixel);
+}
+
+.wce-bar-list {
+  display: grid;
+  gap: 6px;
+}
+
+.wce-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 2px solid var(--edge);
+  background: var(--page);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wce-bar:hover,
+.wce-bar:focus-visible {
+  background: var(--panel-2);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  outline: none;
+}
+
+.wce-bar-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.wce-bar-body {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.wce-bar-name {
+  font: 700 13px / 1.15 var(--font-pixel);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wce-bar-meta {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wce-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  font: 700 15px / 1 var(--font-pixel);
+}
+
+.wce-dot-unread {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--edge);
+  background: var(--danger);
+  flex: 0 0 auto;
+}
+
+.wce-menu-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+.wce-menu-all {
+  font: 700 12px / 1.2 var(--font-pixel);
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.wce-menu-all:hover {
+  text-decoration: underline;
+}
+
+/* ================= 2. TopBar Trigger ================= */
+.wce-top-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wce-top-mark {
+  color: var(--accent-text);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.wce-top-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 2px solid var(--edge);
+  background: var(--danger);
+  color: var(--on-danger);
+  font: 700 11px / 1 var(--font-pixel);
+}
+
+/* ================= 3. Genshin / HSR 2-Column Hub Modal ================= */
+.wce-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--backdrop);
+}
+
+.wce-modal {
+  width: min(960px, 100%);
+  height: min(630px, calc(100dvh - 32px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--panel);
+  color: var(--text);
+  border: 3px solid var(--edge);
+  box-shadow: 10px 10px 0 var(--shadow);
+  overflow: hidden;
+  animation: wce-pop 160ms ease-out;
+}
+
+@keyframes wce-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+.wce-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--band);
+  color: var(--band-ink);
+  border-bottom: 3px solid var(--edge);
+}
+
+.wce-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wce-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
+  font: 700 14px / 1.1 var(--font-pixel);
+  cursor: pointer;
+}
+
+.wce-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.wce-tab:focus-visible,
+.wce-close:focus-visible {
+  outline: 2px solid var(--accent-deco);
+  outline-offset: 2px;
+}
+
+.wce-close {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  color: var(--text);
+  font: 700 20px / 1 var(--font-pixel);
+  cursor: pointer;
+}
+
+.wce-close:hover {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.wce-modal-body {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.wce-rail {
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--page);
+  border-right: 3px solid var(--edge);
+}
+
+.wce-rail-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wce-rail-item:hover {
+  background: var(--panel);
+  border-color: var(--accent-text);
+}
+
+.wce-rail-item[aria-selected='true'] {
+  background: var(--panel);
+  border-color: var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent), 3px 3px 0 var(--shadow);
+}
+
+.wce-rail-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.wce-rail-text {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.wce-rail-title {
+  font: 700 13px / 1.2 var(--font-pixel);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wce-rail-sub {
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wce-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  background: var(--panel);
+}
+
+.wce-stage-scroll {
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.wce-stage-hero {
+  position: relative;
+  border: 3px solid var(--edge);
+  background: var(--band);
+  aspect-ratio: 20 / 3;
+  max-height: 120px;
+  overflow: hidden;
+}
+
+.wce-stage-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.wce-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.wce-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 2px solid var(--edge);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 11px / 1.1 var(--font-pixel);
+  text-transform: uppercase;
+}
+
+.wce-pill.subtle {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.wce-duration {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.wce-stage-title {
+  margin: 0;
+  font: 700 clamp(20px, 2.3vw, 26px) / 1.15 var(--font-pixel);
+  color: var(--text);
+}
+
+.wce-stage-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.wce-section-label {
+  margin: 0 0 6px;
+  font: 700 13px / 1.2 var(--font-pixel);
+  color: var(--accent-text);
+  text-transform: uppercase;
+}
+
+.wce-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.wce-tile {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid var(--edge);
+  background: var(--page);
+}
+
+.wce-tile img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.wce-tile small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.wce-tile strong {
+  display: block;
+  font: 700 13px / 1.2 var(--font-pixel);
+  color: var(--text);
+}
+
+.wce-milestones {
+  display: grid;
+  gap: 8px;
+}
+
+.wce-ms-item {
+  display: grid;
+  gap: 5px;
+  padding: 9px 11px;
+  border: 2px solid var(--edge);
+  background: var(--page);
+}
+
+.wce-ms-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.wce-ms-top b {
+  font-family: var(--font-pixel);
+  color: var(--accent-text);
+}
+
+.wce-ms-track {
+  height: 8px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+}
+
+.wce-ms-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.wce-tldr {
+  margin: 0;
+  padding: 10px 14px 10px 28px;
+  border: 2px solid var(--edge);
+  background: var(--page);
+  display: grid;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.wce-changes {
+  display: grid;
+  gap: 8px;
+}
+
+.wce-change-row {
+  display: grid;
+  grid-template-columns: 24px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid var(--edge);
+  background: var(--page);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.wce-change-row img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.wce-stage-foot {
+  border-top: 3px solid var(--edge);
+  background: var(--panel-2);
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wce-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ================= 4. Dedicated /events & /events/:id Pages ================= */
+.wce-page {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 24px 48px;
+  display: grid;
+  gap: 20px;
+}
+
+.wce-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.wce-page-head h1 {
+  margin: 0;
+  font: 700 clamp(26px, 3.4vw, 38px) / 1.1 var(--font-pixel);
+}
+
+.wce-page-head p {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.wce-page-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wce-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wce-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.wc .wc-panel.wce-event-card {
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+}
+
+.wc .wc-panel.wce-event-card::before,
+.wc .wc-panel.wce-event-card::after {
+  content: none;
+}
+
+.wce-card-art {
+  aspect-ratio: 20 / 3;
+  background: var(--band);
+  border-bottom: 3px solid var(--edge);
+  overflow: hidden;
+}
+
+.wce-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.wce-card-body {
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.wce-card-body h2 {
+  margin: 0;
+  font: 700 18px / 1.2 var(--font-pixel);
+}
+
+.wce-card-body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.wce-card-foot {
+  padding: 12px 16px;
+  border-top: 2px solid var(--edge);
+  background: var(--panel-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wce-notice-list {
+  display: grid;
+  gap: 16px;
+}
+
+.wce-notice-card {
+  display: grid;
+  gap: 12px;
+}
+
+.wce-detail-hero {
+  border: 3px solid var(--edge);
+  background: var(--band);
+  box-shadow: 6px 6px 0 var(--shadow);
+  aspect-ratio: 20 / 3;
+  max-height: 180px;
+  overflow: hidden;
+}
+
+.wce-detail-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.wce-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.wce-detail-col {
+  display: grid;
+  gap: 16px;
+}
+
+.wce-rules {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.wce-switcher {
+  display: grid;
+  gap: 8px;
+}
+
+.wce-switcher a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px solid var(--edge);
+  background: var(--page);
+  color: var(--text);
+  text-decoration: none;
+  font: 700 13px / 1.2 var(--font-pixel);
+}
+
+.wce-switcher a:hover,
+.wce-switcher a[aria-current='page'] {
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+
+.wce-switcher img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wce-modal {
+    animation: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .wce-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .wce-backdrop {
+    padding: 8px;
+  }
+  .wce-modal {
+    height: min(92dvh, 720px);
+  }
+  .wce-modal-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .wce-rail {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 3px solid var(--edge);
+    padding: 8px 10px;
+  }
+  .wce-rail-item {
+    flex: 0 0 auto;
+    min-width: 175px;
+    max-width: 210px;
+  }
+  .wce-stage-scroll {
+    padding: 12px 14px;
+  }
+  .wce-stage-foot {
+    padding: 10px 14px;
+  }
+  .wce-page {
+    padding: 12px 12px 36px;
+  }
+}
