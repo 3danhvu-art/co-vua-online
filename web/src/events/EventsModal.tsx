@@ -105,30 +105,30 @@ export default function EventsModal({
 
   const modalNode = (
     <div
-      className="wce-backdrop"
+      className="wcev-backdrop"
       role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="wce-modal"
+        className="wcev-modal"
         role="dialog"
         aria-modal="true"
         aria-label="Tổng quan Sự kiện & Thông báo"
       >
-        <header className="wce-modal-head">
-          <div className="wce-tabs" role="tablist" aria-label="Chuyên mục">
+        <header className="wcev-modal-head">
+          <div className="wcev-tabs" role="tablist" aria-label="Chuyên mục">
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'events'}
-              className="wce-tab"
+              className="wcev-tab"
               onClick={() => setTab('events')}
             >
               <span>✦ Sự kiện</span>
               {unreadEvents > 0 && (
-                <span className="wce-unread-pill" aria-label={`${unreadEvents} sự kiện chưa đọc`}>
+                <span className="wcev-unread-pill" aria-label={`${unreadEvents} sự kiện chưa đọc`}>
                   {unreadEvents}
                 </span>
               )}
@@ -137,12 +137,12 @@ export default function EventsModal({
               type="button"
               role="tab"
               aria-selected={tab === 'notices'}
-              className="wce-tab"
+              className="wcev-tab"
               onClick={() => setTab('notices')}
             >
               <span>✉ Thông báo & Cập nhật</span>
               {unreadNotices > 0 && (
-                <span className="wce-unread-pill" aria-label={`${unreadNotices} thông báo chưa đọc`}>
+                <span className="wcev-unread-pill" aria-label={`${unreadNotices} thông báo chưa đọc`}>
                   {unreadNotices}
                 </span>
               )}
@@ -150,7 +150,7 @@ export default function EventsModal({
           </div>
           <button
             type="button"
-            className="wce-close"
+            className="wcev-close"
             aria-label="Đóng"
             onClick={onClose}
           >
@@ -158,8 +158,8 @@ export default function EventsModal({
           </button>
         </header>
 
-        <div className="wce-modal-body">
-          <aside className="wce-rail" aria-label={tab === 'events' ? 'Danh sách sự kiện' : 'Danh sách thông báo'}>
+        <div className="wcev-modal-body">
+          <aside className="wcev-rail" aria-label={tab === 'events' ? 'Danh sách sự kiện' : 'Danh sách thông báo'}>
             {tab === 'events'
               ? events.map((ev) => {
                   const selected = ev.id === selectedEvent?.id;
@@ -168,27 +168,27 @@ export default function EventsModal({
                     <button
                       key={ev.id}
                       type="button"
-                      className="wce-rail-item"
+                      className="wcev-rail-item"
                       data-tone={ev.tone}
                       aria-selected={selected}
                       onClick={() => setSelectedEventId(ev.id)}
                     >
                       <img
-                        className="wce-card-bg"
+                        className="wcev-card-bg"
                         src={ev.banner}
                         alt=""
                         style={{ objectPosition: ev.artPosition }}
                       />
-                      <span className="wce-card-fade" aria-hidden="true" />
-                      <span className="wce-rail-content">
-                        <span className="wce-rail-text">
-                          <span className="wce-rail-sub">{ev.statusText}</span>
-                          <span className="wce-rail-title">{ev.shortTitle}</span>
+                      <span className="wcev-card-fade" aria-hidden="true" />
+                      <span className="wcev-rail-content">
+                        <span className="wcev-rail-text">
+                          <span className="wcev-rail-sub">{ev.statusText}</span>
+                          <span className="wcev-rail-title">{ev.shortTitle}</span>
                         </span>
                         {unread ? (
-                          <span className="wce-dot-unread" aria-label="Chưa đọc" />
+                          <span className="wcev-dot-unread" aria-label="Chưa đọc" />
                         ) : selected ? (
-                          <span className="wce-rail-arrow" aria-hidden="true">▸</span>
+                          <span className="wcev-rail-arrow" aria-hidden="true">▸</span>
                         ) : null}
                       </span>
                     </button>
@@ -201,27 +201,27 @@ export default function EventsModal({
                     <button
                       key={nt.id}
                       type="button"
-                      className="wce-rail-item"
+                      className="wcev-rail-item"
                       data-tone={nt.tone}
                       aria-selected={selected}
                       onClick={() => setSelectedNoticeId(nt.id)}
                     >
                       <img
-                        className="wce-card-bg"
+                        className="wcev-card-bg"
                         src={nt.banner}
                         alt=""
                         style={{ objectPosition: nt.artPosition }}
                       />
-                      <span className="wce-card-fade" aria-hidden="true" />
-                      <span className="wce-rail-content">
-                        <span className="wce-rail-text">
-                          <span className="wce-rail-sub">{nt.date}</span>
-                          <span className="wce-rail-title">{nt.shortTitle}</span>
+                      <span className="wcev-card-fade" aria-hidden="true" />
+                      <span className="wcev-rail-content">
+                        <span className="wcev-rail-text">
+                          <span className="wcev-rail-sub">{nt.date}</span>
+                          <span className="wcev-rail-title">{nt.shortTitle}</span>
                         </span>
                         {unread ? (
-                          <span className="wce-dot-unread" aria-label="Chưa đọc" />
+                          <span className="wcev-dot-unread" aria-label="Chưa đọc" />
                         ) : selected ? (
-                          <span className="wce-rail-arrow" aria-hidden="true">▸</span>
+                          <span className="wcev-rail-arrow" aria-hidden="true">▸</span>
                         ) : null}
                       </span>
                     </button>
@@ -229,48 +229,48 @@ export default function EventsModal({
                 })}
           </aside>
 
-          <section className="wce-stage" aria-live="polite">
+          <section className="wcev-stage" aria-live="polite">
             {tab === 'events' && selectedEvent && (
               <>
-                <div className="wce-stage-scroll">
-                  <div className="wce-stage-hero" data-tone={selectedEvent.tone}>
+                <div className="wcev-stage-scroll">
+                  <div className="wcev-stage-hero" data-tone={selectedEvent.tone}>
                     <img
-                      className="wce-card-bg"
+                      className="wcev-card-bg"
                       src={selectedEvent.banner}
                       alt=""
                       width={800}
                       height={120}
                       style={{ objectPosition: selectedEvent.artPosition }}
                     />
-                    <span className="wce-card-fade" aria-hidden="true" />
-                    <div className="wce-stage-hero-overlay">
-                      <div className="wce-stage-meta">
-                        <span className="wce-pill">{selectedEvent.badge}</span>
-                        <span className="wce-pill subtle">{selectedEvent.statusText}</span>
+                    <span className="wcev-card-fade" aria-hidden="true" />
+                    <div className="wcev-stage-hero-overlay">
+                      <div className="wcev-stage-meta">
+                        <span className="wcev-pill">{selectedEvent.badge}</span>
+                        <span className="wcev-pill subtle">{selectedEvent.statusText}</span>
                       </div>
-                      <h2 className="wce-stage-title">{selectedEvent.title}</h2>
-                      <span className="wce-hero-duration">{selectedEvent.duration}</span>
+                      <h2 className="wcev-stage-title">{selectedEvent.title}</h2>
+                      <span className="wcev-hero-duration">{selectedEvent.duration}</span>
                     </div>
                   </div>
 
-                  <p className="wce-stage-desc">{selectedEvent.summary}</p>
+                  <p className="wcev-stage-desc">{selectedEvent.summary}</p>
 
                   {milestones.length > 0 && (
                     <div>
-                      <h3 className="wce-section-label">Tiến độ thử thách của bạn</h3>
-                      <div className="wce-milestones">
+                      <h3 className="wcev-section-label">Tiến độ thử thách của bạn</h3>
+                      <div className="wcev-milestones">
                         {milestones.map((ms) => {
                           const pct = Math.round((ms.current / ms.target) * 100);
                           return (
-                            <div key={ms.id} className="wce-ms-item">
-                              <div className="wce-ms-top">
+                            <div key={ms.id} className="wcev-ms-item">
+                              <div className="wcev-ms-top">
                                 <span>{ms.label}</span>
                                 <b>
                                   {ms.current}/{ms.target} · {ms.reward}
                                 </b>
                               </div>
-                              <div className="wce-ms-track" aria-hidden="true">
-                                <div className="wce-ms-fill" style={{ width: `${pct}%` }} />
+                              <div className="wcev-ms-track" aria-hidden="true">
+                                <div className="wcev-ms-fill" style={{ width: `${pct}%` }} />
                               </div>
                             </div>
                           );
@@ -280,10 +280,10 @@ export default function EventsModal({
                   )}
 
                   <div>
-                    <h3 className="wce-section-label">Điểm nổi bật & Phần thưởng</h3>
-                    <div className="wce-tiles">
+                    <h3 className="wcev-section-label">Điểm nổi bật & Phần thưởng</h3>
+                    <div className="wcev-tiles">
                       {selectedEvent.highlights.map((tile) => (
-                        <div key={tile.label} className="wce-tile">
+                        <div key={tile.label} className="wcev-tile">
                           <img src={tile.icon} alt="" />
                           <div>
                             <small>{tile.label}</small>
@@ -295,7 +295,7 @@ export default function EventsModal({
                   </div>
                 </div>
 
-                <footer className="wce-stage-foot">
+                <footer className="wcev-stage-foot">
                   <Link
                     to={`/events/${selectedEvent.id}`}
                     className="wc-btn"
@@ -303,7 +303,7 @@ export default function EventsModal({
                   >
                     Xem trang sự kiện
                   </Link>
-                  <div className="wce-stage-actions">
+                  <div className="wcev-stage-actions">
                     {selectedEvent.secondaryAction && (
                       <Link
                         to={selectedEvent.secondaryAction.to}
@@ -327,31 +327,31 @@ export default function EventsModal({
 
             {tab === 'notices' && selectedNotice && (
               <>
-                <div className="wce-stage-scroll">
-                  <div className="wce-stage-hero" data-tone={selectedNotice.tone}>
+                <div className="wcev-stage-scroll">
+                  <div className="wcev-stage-hero" data-tone={selectedNotice.tone}>
                     <img
-                      className="wce-card-bg"
+                      className="wcev-card-bg"
                       src={selectedNotice.banner}
                       alt=""
                       width={800}
                       height={120}
                       style={{ objectPosition: selectedNotice.artPosition }}
                     />
-                    <span className="wce-card-fade" aria-hidden="true" />
-                    <div className="wce-stage-hero-overlay">
-                      <div className="wce-stage-meta">
-                        <span className="wce-pill">{selectedNotice.badge}</span>
+                    <span className="wcev-card-fade" aria-hidden="true" />
+                    <div className="wcev-stage-hero-overlay">
+                      <div className="wcev-stage-meta">
+                        <span className="wcev-pill">{selectedNotice.badge}</span>
                       </div>
-                      <h2 className="wce-stage-title">{selectedNotice.title}</h2>
-                      <span className="wce-hero-duration">Ngày đăng: {selectedNotice.date}</span>
+                      <h2 className="wcev-stage-title">{selectedNotice.title}</h2>
+                      <span className="wcev-hero-duration">Ngày đăng: {selectedNotice.date}</span>
                     </div>
                   </div>
 
-                  <p className="wce-stage-desc">{selectedNotice.summary}</p>
+                  <p className="wcev-stage-desc">{selectedNotice.summary}</p>
 
                   <div>
-                    <h3 className="wce-section-label">Tóm tắt nhanh</h3>
-                    <ul className="wce-tldr">
+                    <h3 className="wcev-section-label">Tóm tắt nhanh</h3>
+                    <ul className="wcev-tldr">
                       {selectedNotice.tldr.map((line) => (
                         <li key={line}>{line}</li>
                       ))}
@@ -359,12 +359,12 @@ export default function EventsModal({
                   </div>
 
                   <div>
-                    <h3 className="wce-section-label">Chi tiết thay đổi</h3>
-                    <div className="wce-changes">
+                    <h3 className="wcev-section-label">Chi tiết thay đổi</h3>
+                    <div className="wcev-changes">
                       {selectedNotice.changes.map((ch) => (
-                        <div key={ch.text} className="wce-change-row">
+                        <div key={ch.text} className="wcev-change-row">
                           <img src={ch.icon} alt="" />
-                          <span className="wce-pill subtle">{ch.tag}</span>
+                          <span className="wcev-pill subtle">{ch.tag}</span>
                           <span>{ch.text}</span>
                         </div>
                       ))}
@@ -372,7 +372,7 @@ export default function EventsModal({
                   </div>
                 </div>
 
-                <footer className="wce-stage-foot">
+                <footer className="wcev-stage-foot">
                   <button
                     type="button"
                     className="wc-btn"
@@ -380,7 +380,7 @@ export default function EventsModal({
                   >
                     Đánh dấu tất cả đã đọc
                   </button>
-                  <div className="wce-stage-actions">
+                  <div className="wcev-stage-actions">
                     <Link
                       to="/events?tab=notices"
                       className="wc-btn"

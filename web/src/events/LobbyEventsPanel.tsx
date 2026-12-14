@@ -23,14 +23,14 @@ export function EventsHubTrigger({ onOpen }: { onOpen: () => void }) {
   return (
     <button
       type="button"
-      className="wc-btn wce-top-btn"
+      className="wc-btn wcev-top-btn"
       aria-label="Sự kiện & Thông báo"
       onClick={onOpen}
     >
-      <span className="wce-top-mark" aria-hidden="true">✦</span>
+      <span className="wcev-top-mark" aria-hidden="true">✦</span>
       <span className="wcp-hide-s">Sự kiện</span>
       {unreadCount > 0 && (
-        <span className="wce-top-badge" aria-label={`${unreadCount} tin chưa đọc`}>
+        <span className="wcev-top-badge" aria-label={`${unreadCount} tin chưa đọc`}>
           {unreadCount}
         </span>
       )}
@@ -49,60 +49,60 @@ export function LobbyEventsPanel({
   const topNotice = notices[0];
 
   return (
-    <div className="wce-menu-panel">
+    <div className="wcev-menu-panel">
       <button
         type="button"
-        className="wce-hub-btn"
+        className="wcev-hub-btn"
         data-tone="solar"
         onClick={() => onOpenHub('events', events[0]?.id)}
       >
         {events[0] && (
           <img
-            className="wce-card-bg"
+            className="wcev-card-bg"
             src={events[0].banner}
             alt=""
             style={{ objectPosition: '62% center' }}
           />
         )}
-        <span className="wce-card-fade" aria-hidden="true" />
-        <span className="wce-hub-content">
-          <span className="wce-hub-title">
+        <span className="wcev-card-fade" aria-hidden="true" />
+        <span className="wcev-hub-content">
+          <span className="wcev-hub-title">
             <span aria-hidden="true">✦</span>
             <span>Tổng quan Sự kiện</span>
           </span>
           {unreadCount > 0 && (
-            <span className="wce-unread-pill" aria-label={`${unreadCount} chưa đọc`}>
+            <span className="wcev-unread-pill" aria-label={`${unreadCount} chưa đọc`}>
               {unreadCount}
             </span>
           )}
         </span>
       </button>
 
-      <div className="wce-bar-list" aria-label="Thanh sự kiện nhanh">
+      <div className="wcev-bar-list" aria-label="Thanh sự kiện nhanh">
         {events.map((ev) => {
           const unread = !readIds.has(ev.id);
           return (
             <button
               key={ev.id}
               type="button"
-              className="wce-bar"
+              className="wcev-bar"
               data-tone={ev.tone}
               onClick={() => onOpenHub('events', ev.id)}
             >
               <img
-                className="wce-card-bg"
+                className="wcev-card-bg"
                 src={ev.banner}
                 alt=""
                 style={{ objectPosition: ev.artPosition }}
               />
-              <span className="wce-card-fade" aria-hidden="true" />
-              <span className="wce-bar-content">
-                <span className="wce-bar-body">
-                  <span className="wce-bar-name">{ev.shortTitle}</span>
-                  <span className="wce-bar-meta">{ev.statusText}</span>
+              <span className="wcev-card-fade" aria-hidden="true" />
+              <span className="wcev-bar-content">
+                <span className="wcev-bar-body">
+                  <span className="wcev-bar-name">{ev.shortTitle}</span>
+                  <span className="wcev-bar-meta">{ev.statusText}</span>
                 </span>
-                <span className="wce-bar-right">
-                  {unread && <span className="wce-dot-unread" aria-label="Chưa đọc" />}
+                <span className="wcev-bar-right">
+                  {unread && <span className="wcev-dot-unread" aria-label="Chưa đọc" />}
                   <span aria-hidden="true">›</span>
                 </span>
               </span>
@@ -113,25 +113,25 @@ export function LobbyEventsPanel({
         {topNotice && (
           <button
             type="button"
-            className="wce-bar"
+            className="wcev-bar"
             data-tone={topNotice.tone}
             onClick={() => onOpenHub('notices', topNotice.id)}
           >
             <img
-              className="wce-card-bg"
+              className="wcev-card-bg"
               src={topNotice.banner}
               alt=""
               style={{ objectPosition: topNotice.artPosition }}
             />
-            <span className="wce-card-fade" aria-hidden="true" />
-            <span className="wce-bar-content">
-              <span className="wce-bar-body">
-                <span className="wce-bar-name">{topNotice.shortTitle}</span>
-                <span className="wce-bar-meta">{topNotice.badge} · {topNotice.date}</span>
+            <span className="wcev-card-fade" aria-hidden="true" />
+            <span className="wcev-bar-content">
+              <span className="wcev-bar-body">
+                <span className="wcev-bar-name">{topNotice.shortTitle}</span>
+                <span className="wcev-bar-meta">{topNotice.badge} · {topNotice.date}</span>
               </span>
-              <span className="wce-bar-right">
+              <span className="wcev-bar-right">
                 {!readIds.has(topNotice.id) && (
-                  <span className="wce-dot-unread" aria-label="Chưa đọc" />
+                  <span className="wcev-dot-unread" aria-label="Chưa đọc" />
                 )}
                 <span aria-hidden="true">›</span>
               </span>
@@ -140,8 +140,8 @@ export function LobbyEventsPanel({
         )}
       </div>
 
-      <div className="wce-menu-footer">
-        <Link to="/events" className="wce-menu-all">
+      <div className="wcev-menu-footer">
+        <Link to="/events" className="wcev-menu-all">
           Trang Sự kiện & Tin tức →
         </Link>
       </div>

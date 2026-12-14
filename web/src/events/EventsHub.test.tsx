@@ -105,7 +105,7 @@ describe('EventsHub (Thanh sự kiện /menu -> Popup To kiểu Genshin/HSR -> T
     fireEvent.click(screen.getByRole('button', { name: /Tổng quan Sự kiện/ }));
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeTruthy();
-    expect(dialog.closest('.wce-backdrop')?.parentElement).toBe(document.body);
+    expect(dialog.closest('.wcev-backdrop')?.parentElement).toBe(document.body);
     expect(document.body.style.overflow).toBe('hidden');
 
     fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
