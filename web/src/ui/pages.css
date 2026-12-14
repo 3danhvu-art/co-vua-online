@@ -539,31 +539,58 @@
 /* ================= Menu: ba cột ================= */
 @media (min-width: 1024px) {
   /* contain: size bỏ chiều cao nội dung cột bên khỏi phép tính hàng lưới, nên hàng cao đúng bằng cột giữa;
-   * hai cột bên kéo giãn theo hàng và phần thừa cuộn trong vùng cuộn. Cột giữa quá thấp thì giữ tối thiểu 240px. */
+   * hai cột bên kéo giãn theo hàng và phần thừa cuộn trong vùng cuộn. */
   .wcp-lobby-nav, .wcp-lobby-weird { align-self: stretch; }
-  .wcp-side-body { flex: 1 1 0; contain: size; min-height: 240px; }
-}
+  .wcp-side-body { flex: 1 1 0; contain: size; min-height: 180px; }
 
-/* Màn hình laptop thấp (768p / 1080p scale 125–150%): co nhẹ đệm dọc để cả 3 cột + banner dưới vừa gọn trong 1 màn. */
-@media (min-width: 1024px) and (max-height: 820px) {
-  .wc-shell:has(.wcp-menu) > .wc-top { padding-block: 10px; }
-  .wcp-menu { padding: 8px 24px 16px; row-gap: 14px; }
-  .wcp-ranked { gap: 12px; }
-  .wcp-profile { padding: 12px 16px; gap: 12px; }
-  .wc .wcp-hello { font-size: 24px; }
-  .wcp-casual { padding: 14px 18px 16px; gap: 8px; }
-  .wcp-play { padding: 14px 18px 16px; gap: 10px; }
-  .wcp-search, .wcp-searching { min-height: 48px; font-size: 20px; }
-  .wcp-side-body { min-height: 190px; }
-  .wcp-updates-empty { min-height: 150px; padding: 14px 12px; }
-}
-
-@media (min-width: 1024px) and (max-height: 670px) {
-  .wc-shell:has(.wcp-menu) > .wc-top { padding-block: 6px; }
-  .wcp-menu { padding: 4px 24px 12px; row-gap: 10px; }
-  .wcp-ranked { gap: 10px; }
-  .wcp-casual, .wcp-play { padding: 11px 16px 13px; gap: 6px; }
-  .wcp-search, .wcp-searching { min-height: 42px; font-size: 18px; }
+  /* Tự co giãn nhịp dọc theo chiều cao màn hình (vh) để cả topbar + 3 cột + trọn bộ section banner
+   * luôn nằm gọn trong 1 khung màn hình ở mọi laptop/desktop (720p, 768p, 1080p scale 125–150%, 1080p 100%).
+   * Dùng .wc .wc-panel.<class> để vượt độ ưu tiên .wc .wc-panel { padding: 18px } trong chrome.css. */
+  .wc-shell:has(.wcp-menu) > .wc-top {
+    padding-block: clamp(8px, 1.4vh, 18px);
+  }
+  .wcp-menu {
+    padding: clamp(4px, 1vh, 14px) 24px clamp(10px, 1.8vh, 24px);
+    row-gap: clamp(10px, 1.8vh, 22px);
+  }
+  .wcp-ranked {
+    gap: clamp(8px, 1.5vh, 18px);
+  }
+  .wc .wc-panel.wcp-profile {
+    padding: clamp(10px, 1.5vh, 16px) 18px;
+    gap: clamp(10px, 1.5vh, 16px);
+  }
+  .wcp-profile .wc-avatar {
+    width: clamp(44px, 6.2vh, 64px);
+    height: clamp(44px, 6.2vh, 64px);
+  }
+  .wc .wcp-hello {
+    font-size: clamp(22px, 3vh, 30px);
+    line-height: 1.05;
+  }
+  .wc .wc-panel.wcp-casual {
+    padding: clamp(10px, 1.7vh, 20px) 20px;
+    gap: clamp(6px, 1.1vh, 12px);
+  }
+  .wc .wc-panel.wcp-play {
+    padding: clamp(10px, 1.7vh, 20px) 20px;
+    gap: clamp(6px, 1.2vh, 14px);
+  }
+  .wc .wcp-menu h2 {
+    font-size: clamp(20px, 2.6vh, 26px);
+    line-height: 1.1;
+  }
+  .wcp-mode-note {
+    font-size: clamp(13px, 1.7vh, 15px);
+  }
+  .wcp-search, .wcp-searching {
+    min-height: clamp(42px, 6vh, 60px);
+    font-size: clamp(18px, 2.3vh, 24px);
+  }
+  .wcp-updates-empty {
+    min-height: clamp(140px, 22vh, 200px);
+    padding: 14px 12px;
+  }
 }
 
 /* ================= Tablet ================= */

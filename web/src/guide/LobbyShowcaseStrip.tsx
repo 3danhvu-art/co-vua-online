@@ -140,7 +140,7 @@ export default function LobbyShowcaseStrip({
             className="wcl-banner-img"
             src={current.image}
             alt=""
-            width={640}
+            width={800}
             height={120}
             loading={safeIdx === 0 ? 'eager' : 'lazy'}
           />
