@@ -1,6 +1,13 @@
 /* Legal, Terms, Fair Play Rules, Privacy & Licenses page (/terms).
+ * Uses standard readable body font (--font-body) across all headings, tabs, and articles.
  * Uses strictly theme.css custom properties (passes no-hardcoded-colors.test.ts).
  */
+
+.wc .wclg-page,
+.wc .wclg-page :is(h1, h2, h3, button, a, strong, span, p, li) {
+  font-family: var(--font-body);
+  letter-spacing: normal;
+}
 
 .wclg-page {
   position: relative;
@@ -20,15 +27,16 @@
   gap: 12px 18px;
 }
 
-.wclg-head h1 {
+.wc .wclg-head h1 {
   margin: 0;
-  font: 700 clamp(26px, 3.4vw, 38px) / 1.1 var(--font-pixel);
+  font: 700 clamp(24px, 3vw, 34px) / 1.2 var(--font-body);
 }
 
 .wclg-head p {
   margin: 6px 0 0;
   color: var(--text-2);
   font-size: 14px;
+  line-height: 1.55;
   max-width: 64ch;
 }
 
@@ -39,7 +47,7 @@
   border: 2px solid var(--edge);
   background: var(--panel-2);
   color: var(--text);
-  font: 700 12px / 1.15 var(--font-pixel);
+  font: 700 12px / 1.2 var(--font-body);
   white-space: nowrap;
 }
 
@@ -55,7 +63,7 @@
   border: 2px solid var(--edge);
   background: var(--panel);
   color: var(--text);
-  font: 700 14px / 1.1 var(--font-pixel);
+  font: 700 14px / 1.2 var(--font-body);
   cursor: pointer;
 }
 
@@ -79,16 +87,16 @@
   gap: 16px;
 }
 
-.wclg-doc-head h2 {
+.wc .wclg-doc-head h2 {
   margin: 0;
-  font: 700 clamp(20px, 2.4vw, 26px) / 1.2 var(--font-pixel);
+  font: 700 clamp(19px, 2.2vw, 24px) / 1.25 var(--font-body);
 }
 
 .wclg-doc-head p {
   margin: 6px 0 0;
   color: var(--text-2);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .wclg-summary {
@@ -101,7 +109,7 @@
 }
 
 .wclg-summary strong {
-  font: 700 13px / 1.2 var(--font-pixel);
+  font: 700 13px / 1.2 var(--font-body);
   color: var(--accent-text);
   text-transform: uppercase;
 }
@@ -112,7 +120,7 @@
   display: grid;
   gap: 6px;
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .wclg-articles {
@@ -128,9 +136,9 @@
   gap: 8px;
 }
 
-.wclg-article h3 {
+.wc .wclg-article h3 {
   margin: 0;
-  font: 700 16px / 1.25 var(--font-pixel);
+  font: 700 16px / 1.35 var(--font-body);
   color: var(--text);
 }
 
