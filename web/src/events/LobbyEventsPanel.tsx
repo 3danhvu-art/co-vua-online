@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/LocaleProvider';
+import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { getAllTrackableIds, getGameEvents, getGameNotices } from './data';
@@ -18,19 +20,20 @@ function useUnreadCount() {
 }
 
 export function EventsHubTrigger({ onOpen }: { onOpen: () => void }) {
+  const tr = useCopy();
   const { unreadCount } = useUnreadCount();
 
   return (
     <button
       type="button"
       className="wc-btn wcev-top-btn"
-      aria-label="Sự kiện & Thông báo"
+      aria-label={tr("Sự kiện & Thông báo")}
       onClick={onOpen}
     >
       <span className="wcev-top-mark" aria-hidden="true">✦</span>
-      <span className="wcp-hide-s">Sự kiện</span>
+      <span className="wcp-hide-s">{tr("Sự kiện")}</span>
       {unreadCount > 0 && (
-        <span className="wcev-top-badge" aria-label={`${unreadCount} tin chưa đọc`}>
+        <span className="wcev-top-badge" aria-label={tr("Bạn có {0} thông báo chưa đọc", unreadCount)}>
           {unreadCount}
         </span>
       )}
@@ -43,8 +46,10 @@ export function LobbyEventsPanel({
 }: {
   onOpenHub: (tab: 'events' | 'notices', id?: string) => void;
 }) {
-  const events = useMemo(() => getGameEvents(), []);
-  const notices = useMemo(() => getGameNotices(), []);
+  const tr = useCopy();
+  const { locale } = useLocale();
+  const events = useMemo(() => getGameEvents(locale), [locale]);
+  const notices = useMemo(() => getGameNotices(locale), [locale]);
   const { readIds, unreadCount } = useUnreadCount();
   const topNotice = notices[0];
 
@@ -68,17 +73,17 @@ export function LobbyEventsPanel({
         <span className="wcev-hub-content">
           <span className="wcev-hub-title">
             <span aria-hidden="true">✦</span>
-            <span>Tổng quan Sự kiện</span>
+            <span>{tr("Tổng quan Sự kiện")}</span>
           </span>
           {unreadCount > 0 && (
-            <span className="wcev-unread-pill" aria-label={`${unreadCount} chưa đọc`}>
+            <span className="wcev-unread-pill" aria-label={tr("Bạn có {0} thông báo chưa đọc", unreadCount)}>
               {unreadCount}
             </span>
           )}
         </span>
       </button>
 
-      <div className="wcev-bar-list" aria-label="Thanh sự kiện nhanh">
+      <div className="wcev-bar-list" aria-label={tr("Thanh sự kiện nhanh")}>
         {events.map((ev) => {
           const unread = !readIds.has(ev.id);
           return (
@@ -102,7 +107,7 @@ export function LobbyEventsPanel({
                   <span className="wcev-bar-meta">{ev.statusText}</span>
                 </span>
                 <span className="wcev-bar-right">
-                  {unread && <span className="wcev-dot-unread" aria-label="Chưa đọc" />}
+                  {unread && <span className="wcev-dot-unread" aria-label={tr("Chưa đọc")} />}
                   <span aria-hidden="true">›</span>
                 </span>
               </span>
@@ -131,7 +136,7 @@ export function LobbyEventsPanel({
               </span>
               <span className="wcev-bar-right">
                 {!readIds.has(topNotice.id) && (
-                  <span className="wcev-dot-unread" aria-label="Chưa đọc" />
+                  <span className="wcev-dot-unread" aria-label={tr("Chưa đọc")} />
                 )}
                 <span aria-hidden="true">›</span>
               </span>
@@ -142,8 +147,7 @@ export function LobbyEventsPanel({
 
       <div className="wcev-menu-footer">
         <Link to="/events" className="wcev-menu-all">
-          Trang Sự kiện & Tin tức →
-        </Link>
+          {tr("Trang Sự kiện & Tin tức →")}</Link>
       </div>
     </div>
   );

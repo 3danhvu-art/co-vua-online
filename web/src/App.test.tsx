@@ -464,7 +464,7 @@ it('switches language without remounting an active online game', async () => {
     await screen.findByRole('heading', { name: 'Classic online' });
     fireEvent.click(screen.getByRole('button', { name: 'Language' }));
     fireEvent.click(screen.getByRole('option', { name: /繁體中文/ }));
-    expect(screen.getByRole('heading', { name: '在線經典對弈' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '線上經典西洋棋' })).toBeTruthy();
     expect(screen.getByText('e4')).toBeTruthy();
   } finally {
     localStorage.removeItem(localeStorageKey);

@@ -1,9 +1,8 @@
 import type vi from './vi';
 
 export default {
-  "puzzleGame.backToPractice": "Back to Practise",
   "puzzle.pz-21.hint": "Two white rooks on the d-file can break through the black rook’s defence.",
-  "coursePage.fiveInteractiveStagesPlusEndgame": "Five interactive stages, plus endgame positions to practise against Stockfish.",
+  "coursePage.fiveInteractiveStagesPlusEndgame": "Work through five interactive stages, then practise endgames against Stockfish.",
   "stage.tactics.description": "Recognise and use forks and pins that can decide a game.",
   "stage.openings.description": "Control the centre and develop your pieces in five common openings.",
   "stage.defenses.title": "Defences (Black)",

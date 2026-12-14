@@ -1,3 +1,4 @@
+import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useId, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -5,15 +6,7 @@ import { resetWeirdTours } from './tourState';
 import { Icon } from '../ui/components';
 import GameIcon from '../ui/GameIcon';
 import { pieceSrc } from '../ui/game-data';
-import {
-  ABILITY_GUIDES,
-  BOARD_MARKERS,
-  CARD_ENERGY,
-  CARD_GUIDES,
-  MOVE_KIND_GUIDES,
-  PIECE_TAG_GUIDES,
-  WEATHER_GUIDES,
-} from './content';
+import { useGuideContent } from './useGuideContent';
 import { SquareDemo } from './GuidePage';
 import './guide.css';
 
@@ -38,6 +31,8 @@ export function QuickHelpModal({
   initialTab?: QuickHelpTab;
   showWeirdTourReplay?: boolean;
 }) {
+  const tr = useCopy();
+  const { ABILITY_GUIDES, BOARD_MARKERS, CARD_ENERGY, CARD_GUIDES, MOVE_KIND_GUIDES, PIECE_TAG_GUIDES, WEATHER_GUIDES } = useGuideContent();
   const { t } = useLocale();
   const inRouter = useInRouterContext();
   const [tab, setTab] = useState<QuickHelpTab>(initialTab);
@@ -93,8 +88,7 @@ export function QuickHelpModal({
           {tab === 'ability' && (
             <>
               <p className="wcg-muted">
-                Mỗi ability dùng <strong>1 lần/trận</strong>. Chuột trái = đi thường · <strong>chuột phải (giữ lâu)</strong> vào ô đích = đi bằng ability.
-              </p>
+                {tr("Mỗi ability dùng") + ' '}<strong>{tr("1 lần/trận")}</strong>{tr(". Chuột trái = đi thường ·") + ' '}<strong>{tr("chuột phải (giữ lâu)")}</strong> {tr("vào ô đích = đi bằng ability.")}</p>
               <div className="wcg-compact-grid">
                 {ABILITY_GUIDES.map((ab) => (
                   <div key={ab.code} className="wcg-compact-item">
@@ -112,7 +106,7 @@ export function QuickHelpModal({
           {tab === 'cards' && (
             <>
               <p className="wcg-muted">
-                Bộ 20 lá · tối đa 1 lá/lượt · ăn quân tích điểm (<strong>3đ = 1 lá</strong>):
+                {tr("Bộ 20 lá · tối đa 1 lá/lượt · ăn quân tích điểm (")}<strong>{tr("3đ = 1 lá")}</strong>):
               </p>
               <div className="wcg-energy-row">
                 {CARD_ENERGY.filter((e) => e.points !== '0').map((e) => (
@@ -131,7 +125,7 @@ export function QuickHelpModal({
                       <div>
                         <h3>{c.name}</h3>
                         <span className={`wcg-pill ${c.costsMove ? 'cost' : 'free'}`}>
-                          {c.costsMove ? 'Tính nước' : 'Không tính nước'}
+                          {c.costsMove ? tr("Tính nước") : tr("Không tính nước")}
                         </span>
                       </div>
                     </div>
@@ -145,8 +139,7 @@ export function QuickHelpModal({
           {tab === 'weather' && (
             <>
               <p className="wcg-muted">
-                Báo trước <strong>8–10 nước</strong> bằng dấu <strong>!</strong>. Vua cháy đủ 5 🔥 hoặc rơi hố là <strong>thua ngay</strong> (Shield đỡ được 1 lần).
-              </p>
+                {tr("Báo trước") + ' '}<strong>{tr("8–10 nước")}</strong> {tr("bằng dấu") + ' '}<strong>!</strong>{tr(". Vua cháy đủ 5 🔥 hoặc rơi hố là") + ' '}<strong>{tr("thua ngay")}</strong> {tr("(Shield đỡ được 1 lần).")}</p>
               {WEATHER_GUIDES.map((w) => (
                 <div key={w.kind} className="wcg-weather-block">
                   <div className="wcg-weather-title">
@@ -172,8 +165,7 @@ export function QuickHelpModal({
           {tab === 'markers' && (
             <>
               <p className="wcg-muted">
-                Huy hiệu ability trên quân phe mình: <strong>mờ</strong> = chưa lộ, <strong>sáng</strong> = đã lộ, <strong>gạch chéo đỏ</strong> = đã dùng.
-              </p>
+                {tr("Huy hiệu ability trên quân phe mình:") + ' '}<strong>{tr("mờ")}</strong> {tr("= chưa lộ,") + ' '}<strong>{tr("sáng")}</strong> {tr("= đã lộ,") + ' '}<strong>{tr("gạch chéo đỏ")}</strong> {tr("= đã dùng.")}</p>
               <div className="wcg-tag-grid">
                 {PIECE_TAG_GUIDES.map((tg) => (
                   <div key={tg.symbol} className="wcg-tag-row">
@@ -202,8 +194,7 @@ export function QuickHelpModal({
           {tab === 'moves' && (
             <>
               <p className="wcg-muted">
-                Phân loại nước đi dựa trên phần xác suất thắng bị mất theo đánh giá của Stockfish (0–100%).
-              </p>
+                {tr("Phân loại nước đi dựa trên phần xác suất thắng bị mất theo đánh giá của Stockfish (0–100%).")}</p>
               <div className="wcg-move-grid">
                 {MOVE_KIND_GUIDES.map((m) => (
                   <div key={m.kind} className="wcg-move-item">
@@ -242,8 +233,7 @@ export function QuickHelpModal({
                   resetWeirdTours();
                 }}
               >
-                Xem lại tour Weird
-              </button>
+                {tr("Xem lại tour Weird")}</button>
             )}
           </div>
         </footer>

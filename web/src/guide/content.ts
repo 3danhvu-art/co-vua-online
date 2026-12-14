@@ -736,8 +736,12 @@ export const UPCOMING_FEATURES: readonly { title: string; desc: string }[] = [
     title: 'Grimoire & Hệ thống mở khóa trang bị',
     desc: 'Kho phép thuật cá nhân để lưu nhiều bộ trang bị ability + bộ bài yêu thích và mở khóa vật phẩm bằng xu kiếm từ trận đấu.',
   },
-  {
-    title: 'Đa ngôn ngữ cho trang Hướng dẫn',
-    desc: 'Bổ sung đầy đủ bản dịch Tiếng Anh, Tiếng Đức, Tiếng Trung Giản thể & Phồn thể cho toàn bộ nội dung hướng dẫn chi tiết.',
-  },
 ];
+
+/** Keeps the original Vietnamese guide as the source of gameplay facts. */
+export const GUIDE_CONTENT = {
+  TOC_ITEMS, CORE_PRINCIPLES, LOADOUT_RULES, ABILITY_GROUPS, ABILITY_GUIDES, CARD_RULES,
+  CARD_ENERGY, CARD_GUIDES, WEATHER_CYCLE_RULES, WEATHER_GUIDES, BADGE_STATE_GUIDES,
+  PIECE_TAG_GUIDES, BOARD_MARKERS, MOVE_KIND_GUIDES, WEB_FEATURES, SIMPLE_STEPS,
+  SIMPLE_CONTROLS, SIMPLE_SYMBOLS, UPCOMING_FEATURES,
+};

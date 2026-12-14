@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/locale';
+import { translateContent } from '../i18n/extended/copy';
 import { LESSONS } from '../courses/data';
 import { loadCourseProgress } from '../courses/storage';
 import { PUZZLES } from '../puzzles/data';
@@ -104,7 +106,7 @@ export function readPlayerEventProgress(): PlayerEventProgress {
   }
 }
 
-export function buildEventMilestones(
+function sourceEventMilestones(
   eventId: string,
   progress: PlayerEventProgress,
 ): readonly EventMilestone[] {
@@ -141,7 +143,7 @@ function asset(rel: string): string {
   return `${base}${rel}`;
 }
 
-export function getGameEvents(): readonly GameEvent[] {
+function sourceGameEvents(): readonly GameEvent[] {
   return [
     {
       id: 'sun-moon-launch',
@@ -320,7 +322,7 @@ export function getGameEvents(): readonly GameEvent[] {
   ];
 }
 
-export function getGameNotices(): readonly GameNotice[] {
+function sourceGameNotices(): readonly GameNotice[] {
   return [
     {
       id: 'patch-v1-4',
@@ -440,4 +442,14 @@ export function getAllTrackableIds(): string[] {
     ...getGameEvents().map((e) => e.id),
     ...getGameNotices().map((n) => n.id),
   ];
+}
+
+export function getGameEvents(locale: Locale = 'vi'): readonly GameEvent[] {
+  return translateContent(locale, sourceGameEvents());
+}
+export function getGameNotices(locale: Locale = 'vi'): readonly GameNotice[] {
+  return translateContent(locale, sourceGameNotices());
+}
+export function buildEventMilestones(eventId: string, progress: PlayerEventProgress, locale: Locale = 'vi'): readonly EventMilestone[] {
+  return translateContent(locale, sourceEventMilestones(eventId, progress));
 }

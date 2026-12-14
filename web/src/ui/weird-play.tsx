@@ -1,3 +1,4 @@
+import { copyFor } from '../i18n/extended/copy';
 /**
  * Weird local (two players, one screen): loadout setup and the play table.
  * Presentational: Dev's web/src/weird/WeirdLocal.tsx owns the state and the rules from shared/.
@@ -104,9 +105,9 @@ function PresetCard({ preset, side, name, checked, onPick }: {
       <span className="wcw-preset-meta">{t('setupSummary', s.pieces, s.pawns)}</span>
       <span className="wcw-preset-count">
         {ABILITIES.filter((a) => s.count[a]).map((a) => (
-          <span key={a} title={ABILITY[a].name}>
+          <span key={a} title={copyFor(t, ABILITY[a].name)}>
             <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
-            <span className="wc-sr">{ABILITY[a].name}</span>{t('symbol')}{s.count[a]}
+            <span className="wc-sr">{copyFor(t, ABILITY[a].name)}</span>{t('symbol')}{s.count[a]}
           </span>
         ))}
       </span>
@@ -144,18 +145,19 @@ export function LoadoutPicker({ side, presets, value, onChange, pieceSrc }: {
 
 /** Ability legend: the 11 abilities grouped by category. */
 export function AbilityLegend() {
+  const { t } = useLocale();
   return (
     <>
       {CATEGORY_ORDER.map((cat) => (
         <section key={cat}>
-          <h3 className="wcw-legend-group">{CATEGORY_NAME[cat]}</h3>
+          <h3 className="wcw-legend-group">{copyFor(t, CATEGORY_NAME[cat])}</h3>
           <ul className="wcw-legend">
             {ABILITIES.filter((a) => ABILITY[a].category === cat).map((a) => (
               <li key={a}>
                 <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
                 <span>
-                  <strong>{ABILITY[a].name}</strong>
-                  <span className="wcw-legend-text">{ABILITY[a].text}</span>
+                  <strong>{copyFor(t, ABILITY[a].name)}</strong>
+                  <span className="wcw-legend-text">{t(`abilityHint.${a}`)}</span>
                 </span>
               </li>
             ))}
@@ -248,7 +250,7 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
         {/* 8 tên ability của bên này, không kèm vị trí; chỗ duy nhất được nêu tên ability chưa lộ. */}
         <ul className="wcw-names" aria-label={t('weirdPlay.abilitiesOf', t(SIDE_NAME[side]))} data-ability-names>
           {names.map((name) => {
-            const code = ABILITIES.find((id) => name.startsWith(ABILITY[id].name));
+            const code = ABILITIES.find((id) => name.startsWith(copyFor(t, ABILITY[id].name)));
             return (
               <li key={name} title={name}>
                 {code && <img className="wcw-ability-icon" width={20} height={20} alt="" src={`${import.meta.env.BASE_URL}art/icons/${code}.png`} />}

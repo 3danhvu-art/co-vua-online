@@ -1,3 +1,4 @@
+import { copyFor } from '../i18n/extended/copy';
 import type { MessageKey } from '../i18n/messages/vi';
 import { useLocale } from '../i18n/LocaleProvider';
 /**
@@ -46,9 +47,9 @@ export function AbilityBadges({ abilities, side }: { abilities: readonly Ability
   const { t } = useLocale();
   if (!abilities.length) return null;
   return (
-    <span className={`wc-badges wc-side-${side}`} aria-label={t('abilityList', abilities.map((a) => ABILITY[a].name).join(', '))}>
+    <span className={`wc-badges wc-side-${side}`} aria-label={t('abilityList', abilities.map((a) => copyFor(t, ABILITY[a].name)).join(', '))}>
       {abilities.map((a) => (
-        <span key={a} className={`wc-badge wc-ab-${a}`} title={`${ABILITY[a].name}: ${t(ABILITY[a].hint)}`}>
+        <span key={a} className={`wc-badge wc-ab-${a}`} title={`${copyFor(t, ABILITY[a].name)}: ${t(ABILITY[a].hint)}`}>
           {ABILITY[a].mark}
         </span>
       ))}

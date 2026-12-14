@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/LocaleProvider';
+import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
@@ -30,8 +32,10 @@ export default function EventsModal({
   initialId?: string;
   onClose: () => void;
 }) {
-  const events = useMemo(() => getGameEvents(), []);
-  const notices = useMemo(() => getGameNotices(), []);
+  const tr = useCopy();
+  const { locale } = useLocale();
+  const events = useMemo(() => getGameEvents(locale), [locale]);
+  const notices = useMemo(() => getGameNotices(locale), [locale]);
 
   const [tab, setTab] = useState<HubTab>(initialTab);
   const [selectedEventId, setSelectedEventId] = useState<string>(events[0]?.id ?? '');
@@ -100,7 +104,7 @@ export default function EventsModal({
   const selectedEvent = events.find((e) => e.id === selectedEventId) ?? events[0];
   const selectedNotice = notices.find((n) => n.id === selectedNoticeId) ?? notices[0];
   const milestones = selectedEvent
-    ? buildEventMilestones(selectedEvent.id, progress)
+    ? buildEventMilestones(selectedEvent.id, progress, locale)
     : [];
 
   const modalNode = (
@@ -115,10 +119,10 @@ export default function EventsModal({
         className="wcev-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Tổng quan Sự kiện & Thông báo"
+        aria-label={tr("Tổng quan Sự kiện & Thông báo")}
       >
         <header className="wcev-modal-head">
-          <div className="wcev-tabs" role="tablist" aria-label="Chuyên mục">
+          <div className="wcev-tabs" role="tablist" aria-label={tr("Chuyên mục")}>
             <button
               type="button"
               role="tab"
@@ -126,9 +130,9 @@ export default function EventsModal({
               className="wcev-tab"
               onClick={() => setTab('events')}
             >
-              <span>✦ Sự kiện</span>
+              <span>{tr("✦ Sự kiện")}</span>
               {unreadEvents > 0 && (
-                <span className="wcev-unread-pill" aria-label={`${unreadEvents} sự kiện chưa đọc`}>
+                <span className="wcev-unread-pill" aria-label={tr("Bạn có {0} thông báo chưa đọc", unreadEvents)}>
                   {unreadEvents}
                 </span>
               )}
@@ -140,9 +144,9 @@ export default function EventsModal({
               className="wcev-tab"
               onClick={() => setTab('notices')}
             >
-              <span>✉ Thông báo & Cập nhật</span>
+              <span>{tr("✉ Thông báo & Cập nhật")}</span>
               {unreadNotices > 0 && (
-                <span className="wcev-unread-pill" aria-label={`${unreadNotices} thông báo chưa đọc`}>
+                <span className="wcev-unread-pill" aria-label={tr("Bạn có {0} thông báo chưa đọc", unreadNotices)}>
                   {unreadNotices}
                 </span>
               )}
@@ -151,7 +155,7 @@ export default function EventsModal({
           <button
             type="button"
             className="wcev-close"
-            aria-label="Đóng"
+            aria-label={tr("Đóng")}
             onClick={onClose}
           >
             ×
@@ -159,7 +163,7 @@ export default function EventsModal({
         </header>
 
         <div className="wcev-modal-body">
-          <aside className="wcev-rail" aria-label={tab === 'events' ? 'Danh sách sự kiện' : 'Danh sách thông báo'}>
+          <aside className="wcev-rail" aria-label={tab === 'events' ? tr("Danh sách sự kiện") : tr("Danh sách thông báo")}>
             {tab === 'events'
               ? events.map((ev) => {
                   const selected = ev.id === selectedEvent?.id;
@@ -186,7 +190,7 @@ export default function EventsModal({
                           <span className="wcev-rail-title">{ev.shortTitle}</span>
                         </span>
                         {unread ? (
-                          <span className="wcev-dot-unread" aria-label="Chưa đọc" />
+                          <span className="wcev-dot-unread" aria-label={tr("Chưa đọc")} />
                         ) : selected ? (
                           <span className="wcev-rail-arrow" aria-hidden="true">▸</span>
                         ) : null}
@@ -219,7 +223,7 @@ export default function EventsModal({
                           <span className="wcev-rail-title">{nt.shortTitle}</span>
                         </span>
                         {unread ? (
-                          <span className="wcev-dot-unread" aria-label="Chưa đọc" />
+                          <span className="wcev-dot-unread" aria-label={tr("Chưa đọc")} />
                         ) : selected ? (
                           <span className="wcev-rail-arrow" aria-hidden="true">▸</span>
                         ) : null}
@@ -257,7 +261,7 @@ export default function EventsModal({
 
                   {milestones.length > 0 && (
                     <div>
-                      <h3 className="wcev-section-label">Tiến độ thử thách của bạn</h3>
+                      <h3 className="wcev-section-label">{tr("Tiến độ thử thách của bạn")}</h3>
                       <div className="wcev-milestones">
                         {milestones.map((ms) => {
                           const pct = Math.round((ms.current / ms.target) * 100);
@@ -280,7 +284,7 @@ export default function EventsModal({
                   )}
 
                   <div>
-                    <h3 className="wcev-section-label">Điểm nổi bật & Phần thưởng</h3>
+                    <h3 className="wcev-section-label">{tr("Điểm nổi bật & Phần thưởng")}</h3>
                     <div className="wcev-tiles">
                       {selectedEvent.highlights.map((tile) => (
                         <div key={tile.label} className="wcev-tile">
@@ -301,8 +305,7 @@ export default function EventsModal({
                     className="wc-btn"
                     onClick={onClose}
                   >
-                    Xem trang sự kiện
-                  </Link>
+                    {tr("Xem trang sự kiện")}</Link>
                   <div className="wcev-stage-actions">
                     {selectedEvent.secondaryAction && (
                       <Link
@@ -343,14 +346,14 @@ export default function EventsModal({
                         <span className="wcev-pill">{selectedNotice.badge}</span>
                       </div>
                       <h2 className="wcev-stage-title">{selectedNotice.title}</h2>
-                      <span className="wcev-hero-duration">Ngày đăng: {selectedNotice.date}</span>
+                      <span className="wcev-hero-duration">{tr("Ngày đăng:") + ' '}{selectedNotice.date}</span>
                     </div>
                   </div>
 
                   <p className="wcev-stage-desc">{selectedNotice.summary}</p>
 
                   <div>
-                    <h3 className="wcev-section-label">Tóm tắt nhanh</h3>
+                    <h3 className="wcev-section-label">{tr("Tóm tắt nhanh")}</h3>
                     <ul className="wcev-tldr">
                       {selectedNotice.tldr.map((line) => (
                         <li key={line}>{line}</li>
@@ -359,7 +362,7 @@ export default function EventsModal({
                   </div>
 
                   <div>
-                    <h3 className="wcev-section-label">Chi tiết thay đổi</h3>
+                    <h3 className="wcev-section-label">{tr("Chi tiết thay đổi")}</h3>
                     <div className="wcev-changes">
                       {selectedNotice.changes.map((ch) => (
                         <div key={ch.text} className="wcev-change-row">
@@ -378,16 +381,14 @@ export default function EventsModal({
                     className="wc-btn"
                     onClick={() => markAllEventsRead(getAllTrackableIds())}
                   >
-                    Đánh dấu tất cả đã đọc
-                  </button>
+                    {tr("Đánh dấu tất cả đã đọc")}</button>
                   <div className="wcev-stage-actions">
                     <Link
                       to="/events?tab=notices"
                       className="wc-btn"
                       onClick={onClose}
                     >
-                      Xem trang Tin tức
-                    </Link>
+                      {tr("Xem trang Tin tức")}</Link>
                     {selectedNotice.primaryAction && (
                       <Link
                         to={selectedNotice.primaryAction.to}

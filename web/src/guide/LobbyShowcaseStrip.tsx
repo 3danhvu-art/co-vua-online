@@ -1,3 +1,6 @@
+import { useLocale } from '../i18n/LocaleProvider';
+import type { Locale } from '../i18n/locale';
+import { translateContent, translateCopy } from '../i18n/extended/copy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { LESSONS } from '../courses/data';
@@ -39,7 +42,7 @@ export function buildDefaultBanners(progress: {
   puzzlesSolved: number;
   bestStreak: number;
   lessonsDone: number;
-}): readonly LobbyBannerItem[] {
+}, locale: Locale = 'vi'): readonly LobbyBannerItem[] {
   const base = import.meta.env.BASE_URL;
   return [
     {
@@ -65,7 +68,7 @@ export function buildDefaultBanners(progress: {
       image: `${base}art/banners/courses-puzzles.png`,
       kicker: 'Khóa học & Puzzle',
       title: 'Tham gia Khóa học & chinh phục Puzzle Streak',
-      subtitle: `Tiến độ của bạn: ${progress.puzzlesSolved}/${PUZZLES.length} Puzzle · Streak ${progress.bestStreak} · ${progress.lessonsDone}/${LESSONS.length} bài Khóa học.`,
+      subtitle: translateCopy(locale, 'Tiến độ của bạn: {0}/{1} Puzzle · Streak {2} · {3}/{4} bài Khóa học.', progress.puzzlesSolved, PUZZLES.length, progress.bestStreak, progress.lessonsDone, LESSONS.length),
       to: '/puzzles',
       ctaLabel: 'Luyện ngay →',
     },
@@ -87,6 +90,8 @@ export default function LobbyShowcaseStrip({
   /** Danh sách ảnh banner tùy chọn; luôn giới hạn tối đa MAX_LOBBY_BANNERS (10) ảnh. */
   items?: readonly LobbyBannerItem[];
 }) {
+  const { locale } = useLocale();
+  const tr = (s: string, ...values: (string | number)[]) => translateCopy(locale, s, ...values);
   const [progress, setProgress] = useState(readProgress);
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -97,8 +102,8 @@ export default function LobbyShowcaseStrip({
   }, []);
 
   const banners = useMemo(
-    () => (items ?? buildDefaultBanners(progress)).slice(0, MAX_LOBBY_BANNERS),
-    [items, progress],
+    () => translateContent(locale, (items ?? buildDefaultBanners(progress, locale)).slice(0, MAX_LOBBY_BANNERS)),
+    [items, progress, locale],
   );
 
   const count = banners.length;
@@ -135,7 +140,7 @@ export default function LobbyShowcaseStrip({
   return (
     <section
       className="wc-panel wcl-strip"
-      aria-label="Banner nổi bật WeirdChess"
+      aria-label={tr("Banner nổi bật WeirdChess")}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -174,7 +179,7 @@ export default function LobbyShowcaseStrip({
           <button
             type="button"
             className="wcl-edge-btn prev"
-            aria-label="Ảnh trước"
+            aria-label={tr("Ảnh trước")}
             onClick={() => go(safeIdx - 1)}
           >
             ‹
@@ -182,20 +187,20 @@ export default function LobbyShowcaseStrip({
           <button
             type="button"
             className="wcl-edge-btn next"
-            aria-label="Ảnh tiếp theo"
+            aria-label={tr("Ảnh tiếp theo")}
             onClick={() => go(safeIdx + 1)}
           >
             ›
           </button>
 
-          <div className="wcl-dots" role="tablist" aria-label="Chọn ảnh banner">
+          <div className="wcl-dots" role="tablist" aria-label={tr("Chọn ảnh banner")}>
             {banners.map((b, i) => (
               <button
                 key={b.id}
                 type="button"
                 role="tab"
                 aria-selected={i === safeIdx}
-                aria-label={`Ảnh ${i + 1}: ${b.title}`}
+                aria-label={`${tr("Ảnh {0}", i + 1)}: ${b.title}`}
                 className="wcl-dot"
                 onClick={() => setSlideIdx(i)}
               />

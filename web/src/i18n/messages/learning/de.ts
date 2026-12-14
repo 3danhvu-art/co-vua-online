@@ -336,7 +336,7 @@ export default {
   "boardEditor.whiteOOO": "Weiß O-O-O",
   "boardEditor.blackOO": "Schwarz O-O",
   "boardEditor.blackOOO": "Schwarz O-O-O",
-  "boardEditor.fen": "FEN:",
+  "boardEditor.fen": "FEN-Stellung:",
   "boardEditor.load": "Laden",
   "boardEditor.openInAnalysisBoard": "Im Analysebrett öffnen",
   "boardEditor.playAgainstTheComputer": "Gegen den Computer spielen",

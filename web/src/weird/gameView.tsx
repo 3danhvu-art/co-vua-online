@@ -1,3 +1,4 @@
+import { copyFor } from '../i18n/extended/copy';
 /** Phần dùng chung của các trang chơi Weird trên máy (hai người chung máy, đấu với máy). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -163,7 +164,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   const shown = shownStatus(status, state, viewer);
   const names = (side: Color) =>
     abilityEntries(side === 'w' ? white : black).map(({ code, name }) =>
-      revealed[side].has(code) ? t('weirdLocal.revealedName', name) : name,
+      revealed[side].has(code) ? t('weirdLocal.revealedName', copyFor(t, name)) : copyFor(t, name),
     );
 
   // Nước đi cuối để tô ô và chạy hiệu ứng; hành động cuối là bài (đánh, đổi, nước giả) thì không có.
@@ -315,7 +316,7 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewe
     own,
     status: [
       ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
-      ...piece.spent.filter((a) => full || piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
+      ...piece.spent.filter((a) => full || piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', copyFor(t, ABILITY[a].name))),
       ...(waiting ? [t('cards.tag.waiting', piece.wait)] : piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
