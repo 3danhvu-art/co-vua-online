@@ -450,8 +450,8 @@
 
 .wcev-stage-hero {
   position: relative;
-  min-height: 128px;
-  max-height: 152px;
+  min-height: 148px;
+  max-height: 178px;
   border: 3px solid var(--edge);
   background: var(--promo-bg);
   overflow: hidden;
@@ -721,7 +721,7 @@
 /* Anime-game full-bleed Event Stage: 1 full-width row = 1 monumental event card */
 .wcev-stage-card {
   position: relative;
-  min-height: 310px;
+  min-height: 320px;
   padding: 18px 20px 20px;
   border: 3px solid var(--edge);
   box-shadow: 6px 6px 0 var(--shadow);

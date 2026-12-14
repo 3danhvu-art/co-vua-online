@@ -236,11 +236,11 @@ export default function EventsModal({
                   <div className="wcev-stage-hero" data-tone={selectedEvent.tone}>
                     <img
                       className="wcev-card-bg"
-                      src={selectedEvent.banner}
+                      src={selectedEvent.cover}
                       alt=""
-                      width={800}
-                      height={120}
-                      style={{ objectPosition: selectedEvent.artPosition }}
+                      width={640}
+                      height={300}
+                      style={{ objectPosition: 'center' }}
                     />
                     <span className="wcev-card-fade" aria-hidden="true" />
                     <div className="wcev-stage-hero-overlay">
