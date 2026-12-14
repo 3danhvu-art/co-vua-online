@@ -618,6 +618,7 @@ export default {
   "weirdScore.rule.bash": "推开敌子。若无 Shield，推入坑中可将其移除。",
   "weirdEngine.publicPoints": "根据棋局、已公开的技能和已预告的天气估算。正分表示白方占优。",
   "weirdEngine.reviewPoints": "复盘估算考虑双方的全部技能和天气变化。正分表示白方占优。",
+  "weirdEngine.quickHint": "快速提示。尚未分析对手的应对。",
   "weirdEngine.visibleHint": "提示依据你的配置以及对手已公开的技能。",
   "weirdEngine.noSuggestion": "这个局面没有建议行动。",
   "weirdEngine.reviewNotice": "复盘会使用双方的完整配置。开始复盘后，本局无法悔棋。",

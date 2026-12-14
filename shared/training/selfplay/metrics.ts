@@ -18,7 +18,7 @@ export function measure(state: WeirdState, ply: number, q: number) {
   const factors = balance(positionFactors(visible), visible.turn);
   const previous = total(balance(positionFactors(visible, undefined, 0.42), visible.turn));
   const search = (maxDepth: number, maxNodes: number) => {
-    const r = analyseWeird(state, { mode: 'public', maxDepth, maxNodes });
+    const r = analyseWeird(state, { phase4Corpus: true, mode: 'public', maxDepth, maxNodes });
     assert(Number.isFinite(r.score) && r.nodes <= maxNodes && r.depth <= maxDepth);
     assert.equal(r.best === null, r.depth === 0);
     return r;
@@ -55,7 +55,7 @@ export function auditGame(game: Game, { start, played } = replay(game)) {
     if (!game.fallback.includes(ply) && !game.rejected.includes(ply)) continue;
     // Các lần thử không làm đổi chuỗi nước đã ghi.
     const retry = (maxNodes: number, maxDepth: number) => {
-      const { best, depth, nodes } = analyseWeird(state, { mode: 'hint', maxDepth, maxNodes });
+      const { best, depth, nodes } = analyseWeird(state, { phase4Corpus: true, mode: 'hint', maxDepth, maxNodes });
       const result = best && playWeird(state, best);
       const reason = !best ? 'budget' : !result ? 'invalid'
         : result === 'forbidden' ? weirdForbiddenReason(state, best) : 'ok';

@@ -1,8 +1,9 @@
-import { fileOf, other, rankOf, step, type WeirdState } from './board';
+import { fileOf, live, other, rankOf, step, type WeirdState } from './board';
+import { MAX_PER_PIECE } from './loadout';
 import { ABILITY_KINDS, applyMove, inCheck, type WeirdMove } from './moves';
 import { envOf, warnings } from './weather/env';
 
-function imminent({ weather }: WeirdState) {
+export function imminent({ weather }: WeirdState) {
   return weather && warnings(weather).find((p) => p.at === weather.ply + 1
     && (p.skill === 'collapse' || p.skill === 'rock'));
 }
@@ -26,4 +27,20 @@ export function tacticalMove(state: WeirdState, move: WeirdMove) {
   // Force Castle mở thêm một nước Xe, có thể tạo đòn chiếu hoặc tránh thời tiết.
   if (move.kind === 'forceCastle') return true;
   return ABILITY_KINDS.includes(move.kind) && inCheck(applyMove(state, move).state.board, other(state.turn), envOf(state));
+}
+
+/** Chỉ gọi với góc nhìn đã lọc. Không hỏi bàn thật xem đối thủ có mang Pawn Boom.
+ * Nếu vụ nổ giả định để lộ Vua, bỏ nước ấy khỏi gợi ý, giữ nguyên luật và điểm công khai. */
+export function safeHintMoves(view: WeirdState, moves: WeirdMove[]): WeirdMove[] {
+  if (view.extra !== null || view.board.some(p => p && p.color !== view.turn && p.abilities.includes('boom'))) return moves;
+  const env = envOf(view);
+  return moves.filter(move => {
+    if (move.kind === 'pass' || move.kind === 'bash') return true;
+    const square = move.kind === 'enpassant' ? step(move.to, 0, view.turn === 'w' ? -1 : 1) : move.to;
+    const target = view.board[square];
+    if (!target || target.color === view.turn || target.abilities.length >= MAX_PER_PIECE || live(view.board[move.from]!, 'break')) return true;
+    const board = [...view.board];
+    board[square] = { ...target, abilities: [...target.abilities, 'boom'] };
+    return !inCheck(applyMove({ ...view, board }, move).state.board, view.turn, env);
+  });
 }

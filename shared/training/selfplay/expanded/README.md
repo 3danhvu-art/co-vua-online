@@ -2,6 +2,8 @@
 
 Bộ kiểm chứng sử dụng engine đợt 4 ở `9250c87`. Mọi thay đổi nằm trong công cụ ngoại tuyến. Trọng số, giao diện, bộ trang bị mặc định và luật chơi vẫn giữ nguyên. Dữ liệu này độc lập với 432 ván ban đầu và không có thẻ bài.
 
+Xem [kết quả đối chiếu đợt 4.1](phase41.md) để tái lập phép đo trên engine mới với cùng lịch sử ván.
+
 ## Thiết kế
 
 Có 1.000 cặp. Hai ván trong một cặp dùng chung hạt giống thời tiết, bốn hành động khai cuộc và hai bộ trang bị đổi màu. Lịch loại bỏ các khai cuộc đã có trong bộ 432 ván, dùng hạt giống mới và không lặp khai cuộc giữa các cặp. Các nhóm được xếp xen kẽ. Mỗi cặp thuộc duy nhất một tập. Có 1.200 ván huấn luyện, 400 ván xác thực và 400 ván kiểm tra.

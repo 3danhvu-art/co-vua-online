@@ -616,6 +616,7 @@ const messages = {
   "weirdScore.rule.bash": "Đẩy lùi quân địch. Đẩy quân không có Shield vào hố có thể loại quân đó.",
   "weirdEngine.publicPoints": "Điểm ước lượng theo thế cờ, kỹ năng đã lộ và thời tiết đã công bố. Điểm dương nghiêng về Trắng.",
   "weirdEngine.reviewPoints": "Điểm ước lượng khi xem lại, tính cả kỹ năng của hai bên và diễn biến thời tiết. Điểm dương nghiêng về Trắng.",
+  "weirdEngine.quickHint": "Gợi ý nhanh. Chưa xét nước đáp trả của đối thủ.",
   "weirdEngine.visibleHint": "Gợi ý dựa trên bộ đồ của bạn và những kỹ năng đối thủ đã lộ.",
   "weirdEngine.noSuggestion": "Không có nước gợi ý ở thế này.",
   "weirdEngine.reviewNotice": "Xem lại sẽ dùng toàn bộ kỹ năng của hai bên. Bạn sẽ không thể đi lại trong ván này.",

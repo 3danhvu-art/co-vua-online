@@ -61,8 +61,9 @@ describe('Dữ liệu tự đấu đợt 4', () => {
       const analysis = analyseWeird(state, { mode: 'hint', maxDepth: 4, maxNodes });
       expect(analysis.nodes).toBeLessThanOrEqual(maxNodes);
       expect(Number.isFinite(analysis.score)).toBe(true);
-      if (analysis.depth === 0) expect(analysis).toMatchObject({ best: null, line: [] });
-      else expect(playWeird(state, analysis.best!)).toHaveProperty('state');
+      expect(!!analysis.fallback).toBe(analysis.depth === 0);
+      expect(analysis.best).toEqual(analysis.line[0]);
+      expect(playWeird(state, analysis.best!)).toHaveProperty('state');
     }
   });
 

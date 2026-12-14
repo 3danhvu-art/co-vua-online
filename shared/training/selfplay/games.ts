@@ -62,7 +62,7 @@ export function playPairSide(i: number, swap: boolean, config: ReturnType<typeof
       rng = next;
       input = quiet[idx];
     } else {
-      const result = analyseWeird(state, { mode: 'hint', maxDepth: 1, maxNodes: 384 });
+      const result = analyseWeird(state, { phase4Corpus: true, mode: 'hint', maxDepth: 1, maxNodes: 384 });
       assert(Number.isFinite(result.score) && result.nodes <= 384);
       input = result.best;
       if (!input) fallback.push(ply);

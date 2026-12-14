@@ -1,4 +1,4 @@
-import { analyseWeird, stateFromHintSnapshot, type MoveInput, type WeirdHintSnapshot, type WeirdState } from 'shared';
+import { analyseWeird, WEIRD_ANALYSIS_LIMITS, stateFromHintSnapshot, type MoveInput, type WeirdHintSnapshot, type WeirdState } from 'shared';
 
 export type WeirdAnalysisRequest =
   | { state: WeirdHintSnapshot; mode: 'hint' | 'public' }
@@ -10,7 +10,6 @@ self.onmessage = ({ data }: MessageEvent<WeirdAnalysisRequest>) => {
     mode: data.mode,
     explain: true,
     played: data.mode === 'review' ? data.played : undefined,
-    maxDepth: data.mode === 'public' ? 2 : data.mode === 'review' ? 5 : 4,
-    maxNodes: data.mode === 'public' ? 384 : data.mode === 'review' ? 4096 : 2048,
+    ...WEIRD_ANALYSIS_LIMITS[data.mode],
   }));
 };

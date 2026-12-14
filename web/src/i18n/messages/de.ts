@@ -618,6 +618,7 @@ export default {
   "weirdScore.rule.bash": "Stößt einen Gegner zurück. Ohne Shield kann er in ein Loch fallen.",
   "weirdEngine.publicPoints": "Schätzung anhand der Stellung, aufgedeckter Fähigkeiten und angekündigten Wetters. Positive Werte sprechen für Weiß.",
   "weirdEngine.reviewPoints": "Die Analyse berücksichtigt beide Ausrüstungen und den Wetterverlauf. Positive Werte sprechen für Weiß.",
+  "weirdEngine.quickHint": "Schneller Hinweis. Mögliche Antworten des Gegners wurden noch nicht geprüft.",
   "weirdEngine.visibleHint": "Der Hinweis nutzt deine Ausrüstung und die aufgedeckten Fähigkeiten des Gegners.",
   "weirdEngine.noSuggestion": "Für diese Stellung gibt es keinen Vorschlag.",
   "weirdEngine.reviewNotice": "Die Analyse nutzt die komplette Ausrüstung beider Seiten. Züge können danach nicht mehr zurückgenommen werden.",

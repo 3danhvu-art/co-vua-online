@@ -34,7 +34,10 @@ export default function WeirdAnalysisPanel({ mode, result, extra, turn }: {
       <div role="status">
         {result === 'error' ? t('analysisFailed') : result === undefined ? t('analysisInProgress')
           : !result.best ? t('weirdEngine.noSuggestion')
-          : mode === 'hint' ? <strong>{display(result.best)}</strong>
+          : mode === 'hint' ? <>
+            <strong>{display(result.best)}</strong>
+            {result.fallback && <p className="wcw-note">{t('weirdEngine.quickHint')}</p>}
+          </>
           : <ol className="wcw-analysis-line">{result.line.map((move, index) => <li key={index}>{display(move, index === 0 ? extra : result.line[index - 1].via === 'forceCastle')}</li>)}</ol>}
         {review && analysis && (
           <section className="wcw-move-grade" data-grade={review.kind}>

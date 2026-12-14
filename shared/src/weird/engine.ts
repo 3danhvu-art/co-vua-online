@@ -4,12 +4,17 @@ import { advanceWeird, legalMoves, weirdHintPosition, weirdStatus, weirdViewStat
 import type { WeirdMove } from './moves';
 import { evaluateWeirdPosition, PIECE_VALUE } from './evaluate';
 import { explainPosition, type WeirdBreakdown } from './explain';
-import { dangerousPush, tacticalMove, weatherEmergency } from './forcing';
+import { dangerousPush, imminent, safeHintMoves, tacticalMove, weatherEmergency } from './forcing';
 import { MATE, reviewMove, type WeirdMoveReview } from './review';
 import { stateFromHintSnapshot, weirdPublicSnapshot } from './view';
 
 export { evaluateWeirdBaseline } from './evaluate';
 export { MATE };
+export const WEIRD_ANALYSIS_LIMITS = {
+  public: { maxDepth: 2, maxNodes: 768 },
+  hint: { maxDepth: 4, maxNodes: 2048 },
+  review: { maxDepth: 5, maxNodes: 4096 },
+} as const;
 const DEFAULT_NODES = 512;
 const MAX_NODES = 4_096;
 const MAX_DEPTH = 5;
@@ -21,6 +26,8 @@ export type WeirdAnalysis = {
   score: number;
   depth: number;
   nodes: number;
+  /** Đã chấm hết một lượt, kể cả bước Xe thêm, nhưng chưa kiểm tra các đòn đáp trả. */
+  fallback?: true;
   breakdown?: WeirdBreakdown;
   review?: WeirdMoveReview;
 };
@@ -45,6 +52,8 @@ export function analyseWeird(
   state: WeirdState,
   options: {
     mode?: 'hint' | 'public' | 'review'; maxDepth?: number; maxNodes?: number;
+    /** Chỉ dùng để tái lập dữ liệu tự đấu cũ với cùng thứ tự tìm và giới hạn. */
+    phase4Corpus?: boolean;
     evaluate?: WeirdEvaluator; explain?: boolean;
     /** Chỉ chấm nước đã chơi khi xem lại bằng bộ đánh giá mặc định. */
     played?: MoveInput;
@@ -58,7 +67,12 @@ export function analyseWeird(
   const evaluate = options.evaluate ?? evaluateWeirdPosition;
   const maxDepth = Number.isSafeInteger(options.maxDepth) ? Math.min(MAX_DEPTH, Math.max(1, options.maxDepth!)) : 3;
   const maxNodes = Number.isSafeInteger(options.maxNodes) ? Math.min(MAX_NODES, Math.max(1, options.maxNodes!)) : DEFAULT_NODES;
+  const liveSearch = projectWeather && !options.phase4Corpus;
+  const suggest = liveSearch && options.mode !== 'public';
   let nodes = 0;
+  let limit = maxNodes;
+  let preferred: WeirdMove | undefined;
+  let defense: WeirdMove | undefined;
   // Gợi ý chạy trên góc nhìn: không xét hoà thiếu quân khi đối thủ đang giấu quân.
   const statusOf = (position: WeirdState) => (projectWeather ? weirdViewStatus(position, side) : weirdStatus(position));
 
@@ -71,7 +85,7 @@ export function analyseWeird(
   const extensions = maxNodes >= 1024 && (root.weather || root.board.some((p) => p?.abilities.length)) ? 4 : 2;
 
   function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number, extension = extensions): Line | null {
-    if (nodes >= maxNodes) return null;
+    if (nodes >= limit) return null;
     nodes++;
     const status = statusOf(position);
     if (status.over) return {
@@ -81,12 +95,24 @@ export function analyseWeird(
     if (depth === 0 && extension === 0 && position.extra === null) return { score: evaluate(position, side), moves: [] };
 
     const maximize = position.turn === side;
-    const all = legalMoves(position);
-    if (!all.length) return { score: evaluate(position, side), moves: [] }; // Chỉ còn hành động thẻ bài.
+    const all = ply === 0 ? rootMoves : legalMoves(position);
+    if (!all.length) return { score: evaluate(position, side), moves: [] }; // Chỉ còn thẻ bài hoặc không có gợi ý an toàn.
     const quiet = depth === 0 && !status.check && position.extra === null && !weatherEmergency(position)
       && all.some((move) => move.kind !== 'pass');
     const candidates = quiet ? all.filter((move) => tacticalMove(position, move)) : all;
-    const moves = [...candidates].sort((a, b) => orderValue(position, b) - orderValue(position, a));
+    // Ưu tiên biến tốt của vòng trước. Nếu sắp có thiên tai, thử lại cách phòng thủ
+    // vừa hiệu quả ở nhánh bên cạnh, nhưng chỉ khi nước đó vẫn trong danh sách hợp lệ.
+    const danger = liveSearch && imminent(position)?.squares;
+    const useDefense = danger && ply === 1 && position.turn !== side;
+    const priority = (move: WeirdMove) => {
+      if (ply === 0 && move === preferred) return Infinity;
+      if (useDefense && defense && move.from === defense.from && move.to === defense.to
+        && move.kind === defense.kind && move.promotion === defense.promotion) return Infinity;
+      const rescue = danger && danger.includes(move.from) && !danger.includes(move.to)
+        ? PIECE_VALUE[position.board[move.from]!.type] : 0;
+      return orderValue(position, move) + rescue;
+    };
+    const moves = [...candidates].sort((a, b) => priority(b) - priority(a));
     let best: Line | undefined = quiet ? { score: evaluate(position, side), moves: [] } : undefined;
     if (best) {
       if (maximize) alpha = Math.max(alpha, best.score);
@@ -109,6 +135,7 @@ export function analyseWeird(
       else beta = Math.min(beta, best.score);
       if (alpha >= beta) break;
     }
+    if (useDefense && best?.moves.length) defense = best.moves[0];
     return best ?? null;
   }
 
@@ -116,18 +143,30 @@ export function analyseWeird(
   if (status.over) return {
     best: null, line: [], score: status.winner ? (status.winner === side ? MATE : -MATE) : 0, depth: 0, nodes: 1,
   };
+  const rootMoves = suggest ? safeHintMoves(root, legalMoves(root)) : legalMoves(root);
   let line: Line = { score: evaluate(root, side), moves: [] };
+  if (suggest && !rootMoves.length) return { best: null, line: [], score: line.score, depth: 0, nodes: 1 };
   let depth = 0;
+  // Dành đủ nút cho một lượt tĩnh hoàn chỉnh nếu vòng tìm chiến thuật đầu tiên bị ngắt.
+  // Mỗi Xe có tối đa 14 ô và một lựa chọn bỏ lượt sau Force Castle.
+  const reserve = 1 + rootMoves.length + 15 * rootMoves.filter(m => m.kind === 'forceCastle').length;
+  if (suggest && maxNodes >= 2 * reserve) limit -= reserve;
   for (let attempt = 1; attempt <= maxDepth; attempt++) {
     round.played = undefined;
     const completed = search(root, attempt, 0, -Infinity, Infinity);
-    if (!completed) break;
+    limit = maxNodes;
+    if (!completed) {
+      if (suggest && depth === 0) line = search(root, 1, 0, -Infinity, Infinity, 0) ?? line;
+      break;
+    }
+    if (liveSearch) preferred = completed.moves[0];
     depth = attempt;
     line = completed;
     completedPlayed = round.played;
   }
   const actions = line.moves.map(toMoveInput);
   const result: WeirdAnalysis = { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
+  if (!depth && actions.length) result.fallback = true;
   if (completedPlayed) {
     const { score, moves } = completedPlayed;
     result.review = reviewMove(root, line.score, score, moves, moves.map(toMoveInput));

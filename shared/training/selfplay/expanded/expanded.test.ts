@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { analyseWeird } from '../../../src/weird/engine';
+import { playWeird } from '../../../src/weird/game';
 import { weirdPublicSnapshot } from '../../../src/weird/view';
 import { initWeather } from '../../../src/weird/weather';
 import { warnings } from '../../../src/weird/weather/env';
@@ -77,6 +79,10 @@ describe('2.000 ván kiểm chứng WeirdChess đợt 4', () => {
     expect(row?.small.reason).toBe('effect');
     expect(row?.hidden).toEqual(['boom']);
     expect(game.attempts[0]).toMatchObject(row!);
+    const state = replay(game).played[47].state;
+    const hint = analyseWeird(state, { mode: 'hint', maxDepth: 1, maxNodes: 384 });
+    expect(hint.best).not.toEqual(row?.small.best);
+    expect(playWeird(state, hint.best!)).toHaveProperty('state');
   });
 
   it('đối chiếu tổng lượt quyết định và số lần dự phòng ở từng nhóm thời tiết', () => {

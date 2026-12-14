@@ -152,3 +152,73 @@ describe('Weird engine', () => {
     expect(JSON.stringify(state)).toBe(original);
   });
 });
+
+describe('Tìm kiếm trong ván đợt 4.1', () => {
+  const pin = 'k3r3/8/8/3q4/4P3/8/8/3RK3 w - - 0 1';
+  const take = { from: 'd1', to: 'd5' };
+  const hint = { mode: 'hint', maxDepth: 1, maxNodes: 384, explain: true } as const;
+
+  it('không đề xuất ăn quân nếu vụ nổ giả định mở đường chiếu, dù có hay không có Boom', () => {
+    const plain = setup(pin);
+    const hidden = setup(pin, { d5: ['boom'] });
+    expect(playWeird(plain, take)).toHaveProperty('state');
+    expect(playWeird(hidden, take)).toBe('forbidden');
+    const result = analyseWeird(hidden, hint);
+    expect(result).toEqual(analyseWeird(plain, hint));
+    expect(result.best).not.toMatchObject(take);
+    expect(playWeird(hidden, result.best!)).toHaveProperty('state');
+    expect(analyseWeird(plain, { ...hint, mode: 'public' }).best).toMatchObject(take);
+    expect(analyseWeird(plain, { ...hint, mode: 'review' }).best).toMatchObject(take);
+  });
+
+  it.each(['break', 'shield'] as const)('vẫn cho phép bắt Hậu khi %s ngăn vụ nổ mở đường chiếu', skill => {
+    const state = setup(pin, { d5: ['boom'], [skill === 'break' ? 'd1' : 'e4']: [skill] });
+    expect(playWeird(state, take)).toHaveProperty('state');
+    expect(analyseWeird(state, hint).best).toMatchObject(take);
+  });
+
+  it('không loại nước ăn khi Boom đã lộ trên quân khác', () => {
+    const state = setup(pin, { e8: ['boom'] }, { e8: { shown: ['boom'] } });
+    expect(analyseWeird(state, hint).best).toMatchObject(take);
+  });
+
+  it.each(['rock', 'collapse'] as const)('vẫn tính nước cứu Xe trước %s và không đổi điểm khi tìm đủ', skill => {
+    const state = withWeather(setup('7k/8/8/8/8/8/8/R6K b - - 0 1'), {
+      kind: skill === 'rock' ? 'lava' : 'disaster', pending: { skill, at: 2, squares: [parseSquare('a1')!] },
+    });
+    const result = analyseWeird(state, hint);
+    expect(result.depth).toBe(1);
+    expect(result.line[1]?.from).toBe('a1');
+    expect(result.score).toBe(analyseWeird(state, { ...hint, phase4Corpus: true }).score);
+  });
+
+  it('không khẳng định chiếu hết khi chỉ có một nước thoát dễ bị Boom', () => {
+    const state = setup('4r2k/8/8/8/8/1n1n4/4PP2/3RKB2 w - - 0 1');
+    expect(legalMoves(state)).toHaveLength(1);
+    expect(weirdStatus(state).over).toBe(false);
+    const result = analyseWeird(state, hint);
+    expect(result).toMatchObject({ depth: 0, best: null, line: [] });
+    expect(Math.abs(result.score)).toBeLessThan(50_000);
+  });
+
+  it('chấm trọn cả bước Xe trong gợi ý nhanh và giữ cùng ngân sách', () => {
+    const state = withWeather(setup('k1nr4/8/1p6/8/8/8/8/4K2R w K - 0 1', { h1: ['castle'] }), {
+      kind: 'disaster', pending: { skill: 'collapse', at: 2, squares: [parseSquare('b6')!] },
+    });
+    const result = analyseWeird(state, {
+      ...hint, maxNodes: 72, evaluate: s => s.board.some(p => p?.spent.includes('castle')) ? 100 : 0,
+    });
+    expect(result).toMatchObject({ fallback: true, depth: 0, score: 100,
+      line: [{ via: 'forceCastle' }, { from: 'f1' }] });
+    expect(result.nodes).toBeLessThanOrEqual(72);
+    expect(result.review).toBeUndefined();
+    const extra = advance(state, result.best!).state;
+    expect(advance(extra, result.line[1]).state).toMatchObject({ turn: 'b', extra: null });
+  });
+
+  it('không trả biến dở dang khi một nút không đủ chấm toàn bộ lựa chọn', () => {
+    expect(analyseWeird(setup(pin), { ...hint, maxNodes: 1 })).toMatchObject({
+      best: null, depth: 0, nodes: 1, line: [],
+    });
+  });
+});

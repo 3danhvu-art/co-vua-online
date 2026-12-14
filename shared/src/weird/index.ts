@@ -37,7 +37,7 @@ export { initWeather } from './weather';
 export { envOf } from './weather/env';
 export { SKILL_INFO } from './weather/skills';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';
-export { analyseWeird, MATE as WEIRD_DECISIVE_SCORE, toMoveInput, type WeirdAnalysis } from './engine';
+export { analyseWeird, WEIRD_ANALYSIS_LIMITS, MATE as WEIRD_DECISIVE_SCORE, toMoveInput, type WeirdAnalysis } from './engine';
 export { searchWeirdBot, type BotSearch, type Candidate } from './bot/search';
 export { evaluateWeirdBot } from './bot/evaluate';
 export type { WeirdFactors } from './factors';

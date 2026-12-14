@@ -618,6 +618,7 @@ export default {
   "weirdScore.rule.bash": "Pushes an enemy. Pushing it into a hole can remove it if it lacks Shield.",
   "weirdEngine.publicPoints": "Estimate based on the position, revealed abilities and announced weather. Positive scores favor White.",
   "weirdEngine.reviewPoints": "Review estimate includes both loadouts and the weather sequence. Positive scores favor White.",
+  "weirdEngine.quickHint": "Quick hint. Opponent replies have not been checked.",
   "weirdEngine.visibleHint": "The hint uses your loadout and the opponent’s revealed abilities.",
   "weirdEngine.noSuggestion": "No suggested action for this position.",
   "weirdEngine.reviewNotice": "Review uses both players’ full loadouts. Taking back moves in this game will be unavailable.",

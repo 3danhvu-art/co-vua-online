@@ -1,0 +1,210 @@
+{
+  "other_small": {
+    "fallback": 2,
+    "ok": 1989
+  },
+  "retries": {
+    "all": {
+      "hint": {
+        "after": {
+          "fallback": 6,
+          "ok": 509
+        },
+        "before": {
+          "budget": 37,
+          "effect": 40,
+          "ok": 438
+        }
+      },
+      "small": {
+        "after": {
+          "fallback": 395,
+          "ok": 120
+        },
+        "before": {
+          "budget": 460,
+          "effect": 55
+        }
+      }
+    },
+    "boom": {
+      "hint": {
+        "after": {
+          "ok": 55
+        },
+        "before": {
+          "effect": 40,
+          "ok": 15
+        }
+      },
+      "small": {
+        "after": {
+          "ok": 55
+        },
+        "before": {
+          "effect": 55
+        }
+      }
+    },
+    "weather_budget": {
+      "hint": {
+        "after": {
+          "fallback": 6,
+          "ok": 339
+        },
+        "before": {
+          "budget": 36,
+          "ok": 309
+        }
+      },
+      "small": {
+        "after": {
+          "fallback": 282,
+          "ok": 63
+        },
+        "before": {
+          "budget": 345
+        }
+      }
+    }
+  },
+  "scores": {
+    "all": {
+      "after": {
+        "bar_mae": 1.5409,
+        "cp_mae": 39.9699,
+        "depth": {
+          "0": 1,
+          "1": 262,
+          "2": 1720
+        },
+        "finite": 1163,
+        "matches": 863,
+        "missed_decisive": 30,
+        "nodes": 377.7378
+      },
+      "bar_delta_ci95": {
+        "high": -0.1471,
+        "low": -0.5436,
+        "pairs": 824
+      },
+      "before": {
+        "bar_mae": 1.8714,
+        "cp_mae": 45.8255,
+        "depth": {
+          "0": 4,
+          "1": 996,
+          "2": 983
+        },
+        "finite": 1163,
+        "matches": 818,
+        "missed_decisive": 30,
+        "nodes": 302.5234
+      },
+      "positions": 1983,
+      "reference": 1243
+    },
+    "test": {
+      "after": {
+        "bar_mae": 1.6548,
+        "cp_mae": 39.4421,
+        "depth": {
+          "1": 41,
+          "2": 354
+        },
+        "finite": 233,
+        "matches": 178,
+        "missed_decisive": 6,
+        "nodes": 372.1291
+      },
+      "bar_delta_ci95": {
+        "high": -0.2261,
+        "low": -1.5589,
+        "pairs": 168
+      },
+      "before": {
+        "bar_mae": 2.4664,
+        "cp_mae": 51.1974,
+        "depth": {
+          "1": 208,
+          "2": 187
+        },
+        "finite": 233,
+        "matches": 165,
+        "missed_decisive": 6,
+        "nodes": 305.1696
+      },
+      "positions": 395,
+      "reference": 249
+    },
+    "train": {
+      "after": {
+        "bar_mae": 1.5278,
+        "cp_mae": 40.5747,
+        "depth": {
+          "1": 169,
+          "2": 1023
+        },
+        "finite": 703,
+        "matches": 525,
+        "missed_decisive": 16,
+        "nodes": 378.8213
+      },
+      "bar_delta_ci95": {
+        "high": -0.0432,
+        "low": -0.4748,
+        "pairs": 495
+      },
+      "before": {
+        "bar_mae": 1.7789,
+        "cp_mae": 45.0654,
+        "depth": {
+          "0": 3,
+          "1": 587,
+          "2": 602
+        },
+        "finite": 703,
+        "matches": 493,
+        "missed_decisive": 16,
+        "nodes": 300.7903
+      },
+      "positions": 1192,
+      "reference": 749
+    },
+    "validation": {
+      "after": {
+        "bar_mae": 1.4654,
+        "cp_mae": 38.6388,
+        "depth": {
+          "0": 1,
+          "1": 52,
+          "2": 343
+        },
+        "finite": 227,
+        "matches": 160,
+        "missed_decisive": 8,
+        "nodes": 380.0707
+      },
+      "bar_delta_ci95": {
+        "high": 0.1353,
+        "low": -0.298,
+        "pairs": 161
+      },
+      "before": {
+        "bar_mae": 1.5496,
+        "cp_mae": 42.6652,
+        "depth": {
+          "0": 1,
+          "1": 201,
+          "2": 194
+        },
+        "finite": 227,
+        "matches": 160,
+        "missed_decisive": 8,
+        "nodes": 305.101
+      },
+      "positions": 396,
+      "reference": 245
+    }
+  }
+}
