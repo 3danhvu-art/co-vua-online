@@ -580,6 +580,11 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
               <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
               <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('localClassicChess')}</Link>
             </div>
+            <div className="wcp-nav-group" role="group" aria-labelledby="lobby-weird-nav">
+              <h3 id="lobby-weird-nav">{t('lobbyWeird')}</h3>
+              <Link to="/setup"><img src="/art/icons/shield.png" alt="" />{t('setup.navTitle')}</Link>
+              <Link to="/weird"><img src="/art/icons/weather/ice.png" alt="" />{t('lobbyWeirdLocal')}</Link>
+            </div>
             <div className="wcp-nav-group" role="group" aria-labelledby="lobby-practice">
               <h3 id="lobby-practice">{t('lobbyPractice')}</h3>
               <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('playTheComputer')}</Link>
@@ -599,21 +604,12 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
           </PixelScroll>
         </nav>
 
-        <section className="wc-panel wcp-lobby-weird" aria-labelledby="lobby-weird">
-          <h2 className="wc-panel-title" id="lobby-weird">{t('weirdAbilities')}</h2>
-          <PixelScroll className="wcp-side-body" label={t('weirdAbilities')}>
-            <ul className="wcp-lobby-abilities">
-              {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
-                <li key={code} title={ABILITY[code].text}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
-              ))}
-            </ul>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
-              <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
-            </div>
-            <div className="wcp-lobby-grimoire">
-              <h3>{t('grimoire')} <small>{t('pages.comingSoon')}</small></h3>
-              <p>{t('equipAbilitiesBuildASpell')}</p>
+        <section className="wc-panel wcp-lobby-weird wcp-lobby-updates" aria-labelledby="lobby-updates">
+          <h2 className="wc-panel-title" id="lobby-updates">{t('lobbyUpdates')}</h2>
+          <PixelScroll className="wcp-side-body" label={t('lobbyUpdates')}>
+            <div className="wcp-updates-empty">
+              <span className="wcp-updates-mark" aria-hidden>✦</span>
+              <p>{t('lobbyUpdatesEmpty')}</p>
             </div>
           </PixelScroll>
         </section>
