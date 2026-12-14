@@ -1,0 +1,23 @@
+{
+  "id": "minimalist",
+  "rarity": "legendary",
+  "baseTheme": "light",
+  "renderStyle": "vector-sharp",
+  "pieces": true,
+  "tiles": true,
+  "board": {
+    "--sq-light": "#d4cab9",
+    "--sq-dark": "#668096",
+    "--sq-sel": "#d98276",
+    "--last-light": "#c9b69a",
+    "--last-dark": "#55768f",
+    "--target-dot": "#e53935",
+    "--capture": "#e53935",
+    "--board-frame": "url('/art/skins/minimalist/frame.png')"
+  },
+  "fx": [
+    "move",
+    "capture"
+  ],
+  "preview": "preview.png"
+}

@@ -30,3 +30,16 @@ Chủ dự án đã duyệt trọn bộ Art + VFX của skin **`sun-moon-goddess
    - Lưu ý: CSS VFX `move` và `capture` đã gắn sẵn trong `web/src/ui/board-effects.css`, tự hoạt động ngay khi skin được bật.
 2. **Role 2 (AI Trailer):**
    - Toàn bộ tài sản gốc (12 quân 40px, bàn 320px, 12 di tích, khung 360px, 8 strip move/capture và 6 atlas nền/khung chiếm màu) đã nằm sẵn trong `web/public/art/skins/sun-moon-goddess/` cùng bảng màu & gợi ý storyboard trong `docs/design/art/report.md`.
+
+## 7. Đưa `minimalist` (legendary) lên Shop thử nghiệm & bàn giao làm tiếp nền trang / bàn cờ (2026-12-14, gửi Dev, Role 1 & Designer tiếp theo)
+
+Chủ dự án đã duyệt bản nền tảng Art + VFX của skin **`minimalist`** (phi-pixel góc cạnh sắc nét, bậc **`legendary`**) để tạm thời đưa lên Shop mở bán & thử nghiệm trước, đồng thời lưu toàn bộ ảnh preview & thông số thiết kế tại `docs/design/art/skins/minimalist/` cho người đảm nhận tiếp phần nền trang và nâng cấp bàn cờ:
+
+1. **Dev / Role 1 (đưa vào Shop để mở bán & thử nghiệm):**
+   - Đăng ký `minimalist` vào `SKINS` (`web/src/ui/skin.ts`) dựa trên `web/public/art/skins/minimalist/skin.json` (`rarity: "legendary"`, `baseTheme: "light"`, `pieces: true`, `tiles: true`, `preview: "preview.png"`).
+   - Tạo file token `web/src/ui/skins/minimalist.css` bám theo bảng màu tại `docs/design/art/skins/minimalist/README.md` (`--sq-light: #d4cab9`, `--sq-dark: #668096`, `--sq-sel: #d98276`, `--capture: #e53935`, `--sq-light-img` / `--sq-dark-img` / `--board-frame`).
+   - Thêm dòng `minimalist` (`rarity = 'legendary'`) vào bảng `skins` trên Supabase (migration).
+   - Lưu ý: Toàn bộ rule `image-rendering: auto`, icon ô đi hình vuông xoay 45° giãn-thu `2.6s` đổi màu theo phe, VFX Blur Trail dưới layer quân (`move-white`/`move-black`) và 2 VFX ăn quân đỏ target (`capture-slash` cho P/R/K, `capture-target` cho N/Q/B) đã được gắn sẵn trong `web/src/ui/board-effects.css`.
+2. **Người đảm nhận tiếp phần nền trang & nâng cấp bàn cờ Legendary:**
+   - Tham khảo trọn bộ ảnh preview & hệ màu tại `docs/design/art/skins/minimalist/README.md` và script sinh `web/scripts/skin-decor/minimalist_skin.py`.
+
