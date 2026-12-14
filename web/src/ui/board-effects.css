@@ -313,4 +313,95 @@
   background-image: url('/art/skins/sun-moon-goddess/target-moon.png') !important;
 }
 
+/* ---------- Skin: minimalist (rare, vector-sharp non-pixel: crisp pieces, square diamond target, blur trail under piece, red target capture VFX) ---------- */
+@keyframes wc-min-tgt-pulse {
+  0%, 100% { transform: scale(0.92); }
+  50% { transform: scale(1.08); }
+}
+
+:is(:root, *)[data-skin='minimalist'] :is(.wcc-piece, .wcb-piece img, .wcb-sq, .wcb-sq.tgt::after) {
+  image-rendering: auto;
+}
+:is(:root, *)[data-skin='minimalist'] [data-piece] {
+  position: relative;
+  z-index: 2;
+}
+:is(:root, *)[data-skin='minimalist'] .wcb-sq.tgt::after {
+  width: calc(var(--px) * 19);
+  height: calc(var(--px) * 19);
+  background-image: url('/art/skins/minimalist/target-white.png');
+  animation: wc-min-tgt-pulse 2600ms ease-in-out infinite;
+}
+:is(:root, *)[data-skin='minimalist'] .wcb:has(.wcb-sq.sel :is(img[src$='/bp.png'], img[src$='/bn.png'], img[src$='/bb.png'], img[src$='/br.png'], img[src$='/bq.png'], img[src$='/bk.png'])) .wcb-sq.tgt::after {
+  background-image: url('/art/skins/minimalist/target-black.png');
+}
+
+/* GameBoard (react-chessboard): dùng ::after riêng để animation transform: scale() mượt 60fps và không bị styles.css !important chặn */
+:is(:root, *)[data-skin='minimalist'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  position: relative;
+  background-image: none !important;
+}
+:is(:root, *)[data-skin='minimalist'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece]))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(19px * var(--art, 1));
+  height: calc(19px * var(--art, 1));
+  background: url('/art/skins/minimalist/target-white.png') center / contain no-repeat;
+  image-rendering: auto;
+  pointer-events: none;
+  animation: wc-min-tgt-pulse 2600ms ease-in-out infinite;
+}
+:is(:root, *)[data-skin='minimalist'] .board:has([data-square] > div[style*='--sq-sel'] :is(img[src$='/bp.png'], img[src$='/bn.png'], img[src$='/bb.png'], img[src$='/br.png'], img[src$='/bq.png'], img[src$='/bk.png'])) [data-square] > div[style*='radial-gradient']:not(:has([data-piece]))::after {
+  background-image: url('/art/skins/minimalist/target-black.png');
+}
+
+.wc-fx[data-skin='minimalist']:is([data-fx='move'], [data-fx='capture']) {
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: auto;
+}
+/* Di chuyển: blur trail (pixel-stretch) nằm DƯỚI layer quân cờ (z-index: 0), kéo nhanh 2.25 ô từ phía sau rút lên quân */
+.wc-fx[data-skin='minimalist'][data-fx='move'] {
+  z-index: 0;
+  top: 0;
+  bottom: -125%;
+  left: 0;
+  right: 0;
+  background-image: url('/art/skins/minimalist/fx/move-white.png');
+  background-size: 800% 100%;
+  animation: wc-fx-strip 300ms steps(8, jump-none) forwards;
+}
+:has(img[src$='/bp.png'], img[src$='/bn.png'], img[src$='/bb.png'], img[src$='/br.png'], img[src$='/bq.png'], img[src$='/bk.png']) > .wc-fx[data-skin='minimalist'][data-fx='move'] {
+  top: -125%;
+  bottom: 0;
+  background-image: url('/art/skins/minimalist/fx/move-black.png');
+}
+/* Ăn quân: lát cắt đỏ target cho Tốt/Xe/Vua; vòng ngắm đỏ target cho Mã/Hậu/Tượng */
+.wc-fx[data-skin='minimalist'][data-fx='capture'] {
+  z-index: 5;
+  background-image: url('/art/skins/minimalist/fx/capture-slash.png');
+  background-size: 800% 100%;
+  animation: wc-fx-strip 500ms steps(8, jump-none) 80ms forwards;
+}
+:has(img[src$='/wn.png'], img[src$='/bn.png'], img[src$='/wq.png'], img[src$='/bq.png'], img[src$='/wb.png'], img[src$='/bb.png']) > .wc-fx[data-skin='minimalist'][data-fx='capture'] {
+  background-image: url('/art/skins/minimalist/fx/capture-target.png');
+}
+:root[data-move-effects='off'] .wc-fx[data-skin='minimalist']:is([data-fx='move'], [data-fx='capture']),
+:root[data-motion='reduce'] .wc-fx[data-skin='minimalist']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+:root[data-motion='reduce'][data-skin='minimalist'] .wcb-sq.tgt::after,
+:root[data-motion='reduce'][data-skin='minimalist'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece]))::after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='minimalist']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+  :root:not([data-motion='full'])[data-skin='minimalist'] .wcb-sq.tgt::after,
+  :root:not([data-motion='full'])[data-skin='minimalist'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece]))::after {
+    animation: none;
+  }
+}
+
+
 

@@ -176,3 +176,17 @@ Chủ dự án đã duyệt trọn bộ Art (v6 dáng quân cờ đường cong 
   - `sun-moon-goddess`: tách theo miền bàn cờ qua `[data-sq]` — nửa **Sun** (hàng 1–4) dùng `target-sun.png` (Mặt Trời cam vàng sáng `#ffbe2e` / `#e87814`), nửa **Moon** (hàng 5–8) dùng `target-moon.png` (Trăng Khuyết thon mảnh xanh lam đậm `#20b2e8` / `#0e72b8` kèm 2 chấm sao 1px trắng).
 - **Lưu ý cho Role 1:** PixelBoard đã tự nhận toàn bộ 8 sprite mới qua `web/src/ui/board-effects.css`; nếu muốn đồng bộ thêm màu fallback `--target-dot` trên `GameBoard.tsx` (react-chessboard), bám theo mã màu chính ở bảng trên.
 
+## Skin mới: Minimalist (`minimalist`, Legendary — Phi-pixel góc cạnh sắc nét)
+
+- **Trạng thái & định hướng:** Bản nền tảng đã được chủ dự án duyệt đưa lên Shop mở bán & thử nghiệm trước ở bậc **`legendary`** (sẽ tiếp tục phát triển thêm nền trang và nâng cấp bàn cờ bởi người đảm nhận tiếp; toàn bộ ảnh preview & tài liệu bàn giao đã lưu tại `docs/design/art/skins/minimalist/`).
+- **Ngoại lệ kỹ thuật (phi-pixel):** Xuất ảnh **vector-sharp** độ phân giải cao (12 quân `256×256px` supersampled 4×, ô `128×128px`, icon ô đi `128×128px`, VFX `128px`/`288px` mỗi frame) kèm `image-rendering: auto` trong `web/src/ui/board-effects.css` (không chạy `verify-skin.mjs` bản 40px pixel art). Khung `frame.png` vẫn giữ đúng `360×360px` (viền `20px`) để khớp `border-image-slice: 20`.
+- **Bảng màu (`web/public/art/skins/minimalist/skin.json`):**
+  - `--sq-light`: `#d4cab9` (cát ấm Bắc Âu, `L* 81.7`)
+  - `--sq-dark`: `#668096` (xanh phiến Bắc Âu sáng vừa, `L* 52.4`; chênh **29.3 L\***)
+  - `--sq-sel`: `#d98276` | `--last-light`: `#c9b69a` | `--last-dark`: `#55768f`
+  - `--target-dot` & `--capture`: `#e53935` (đỏ kiểu target)
+  - 6 cặp quân Concept A (Geometric Faceted): Trắng `#ffffff`/`#e0e6ee`/`#bec8d6` vs Đen `#2b313a`/`#1c2027`/`#0e1116` — chênh **78.3 – 78.8 L\***.
+- **Icon ô đi (`target-white.png` & `target-black.png`):** Hình vuông 4 cạnh đều nhau xoay 45°, 2 lớp tách rời không viền (lõi đặc + khung ngoài không nền, màu tương phản theo phe), tự giãn-thu chậm `2.6s` và tự đổi màu theo phe đang chọn trên cả `PixelBoard` & `GameBoard`.
+- **Script tái tạo:** `web/scripts/skin-decor/minimalist_skin.py`.
+
+
