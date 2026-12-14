@@ -849,12 +849,19 @@
 .wcp-icon-catalog small { display: block; color: var(--text-2); }
 
 /* ================= Menu background preview (Hide UI) ================= */
-.wc-shell > .wc-top,
-.wc-shell > .wcp-menu {
+:root.wcp-bg-view-lock,
+:root.wcp-bg-view-lock body {
+  overflow: hidden;
+}
+:root.wcp-bg-view-lock .wco-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.wc-shell > * {
   transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 180ms ease-out;
 }
-.wc-shell.wcp-bg-view > .wc-top,
-.wc-shell.wcp-bg-view > .wcp-menu {
+.wc-shell.wcp-bg-view > * {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -862,14 +869,32 @@
 }
 .wcp-bg-restore {
   position: fixed;
-  top: 16px;
-  right: 20px;
+  top: 14px;
+  right: 16px;
   z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wcp-bg-hint {
+  padding: 6px 10px;
+  font: 700 12px/1.2 var(--font-pixel);
+  color: var(--text);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  border: 2px solid var(--edge);
+  box-shadow: 3px 3px 0 var(--shadow);
+  pointer-events: none;
+  animation: wcp-bg-hint-fade 3s ease-out forwards;
+}
+@keyframes wcp-bg-hint-fade {
+  0%, 72% { opacity: 0.92; }
+  100% { opacity: 0; visibility: hidden; }
 }
 .wc .wcp-bg-restore-btn {
-  opacity: 0.62;
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  opacity: 0.28;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
   backdrop-filter: blur(4px);
+  transition: opacity 150ms ease-out, transform 110ms cubic-bezier(.2, .8, .2, 1), box-shadow 110ms ease-out;
 }
 .wc .wcp-bg-restore-btn:hover,
 .wc .wcp-bg-restore-btn:focus-visible {

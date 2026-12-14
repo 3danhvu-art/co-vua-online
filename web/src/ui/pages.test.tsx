@@ -175,14 +175,18 @@ describe('Menu', () => {
 
     fireEvent.click(hideBtn);
     expect(document.querySelector('.wc-shell')!.className).toContain('wcp-bg-view');
+    expect(document.documentElement.classList.contains('wcp-bg-view-lock')).toBe(true);
     const restoreBtn = screen.getByRole('button', { name: 'Hiện UI' });
     fireEvent.click(restoreBtn);
     expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
+    expect(document.documentElement.classList.contains('wcp-bg-view-lock')).toBe(false);
     expect(screen.queryByRole('button', { name: 'Hiện UI' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ẩn giao diện để xem nền' }));
     expect(document.querySelector('.wc-shell')!.className).toContain('wcp-bg-view');
+    expect(document.documentElement.classList.contains('wcp-bg-view-lock')).toBe(true);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
+    expect(document.documentElement.classList.contains('wcp-bg-view-lock')).toBe(false);
   });
 });

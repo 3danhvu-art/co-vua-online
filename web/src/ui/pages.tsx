@@ -544,11 +544,15 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
   useEffect(() => {
     if (!hideUi) return;
+    document.documentElement.classList.add('wcp-bg-view-lock');
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setHideUi(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.documentElement.classList.remove('wcp-bg-view-lock');
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [hideUi]);
 
   const weird = weirdRanked && picked === 'weird';
@@ -685,15 +689,15 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
       </div>
       {hideUi && typeof document !== 'undefined' && createPortal(
         <div className="wcp-bg-restore">
+          <span className="wcp-bg-hint" role="status">{t('showUiHint')}</span>
           <button
             type="button"
-            className="wc-btn wcp-bg-restore-btn"
+            className="wc-btn icon wcp-bg-restore-btn"
             onClick={() => setHideUi(false)}
             aria-label={t('showUi')}
             title={t('showUiHint')}
           >
             <Icon name="eye" />
-            <span>{t('showUi')}</span>
           </button>
         </div>,
         document.body,
