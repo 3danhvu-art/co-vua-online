@@ -168,7 +168,7 @@ export default function PixelBoard({
   }
 
   return (
-    <div className="wcb-frame" data-horrorfic={horrorfic || undefined}>
+    <div className="wcb-frame" data-horrorfic={horrorfic || undefined} data-minimalist={own === 'minimalist' || undefined}>
       <div
         className="wcb"
         onPointerLeave={onSquarePreview && (() => onSquarePreview(null))}

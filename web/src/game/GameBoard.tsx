@@ -186,6 +186,7 @@ export default function GameBoard({
       <div
         className="wcc-board-motion"
         data-horrorfic={horrorfic || undefined}
+        data-minimalist={skin.id === 'minimalist' || undefined}
         data-turning={turning || undefined}
         data-orientation={side}
         inert={turning || undefined}

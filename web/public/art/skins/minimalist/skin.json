@@ -17,7 +17,8 @@
   },
   "fx": [
     "move",
-    "capture"
+    "capture",
+    "ambient"
   ],
   "preview": "preview.png"
 }
