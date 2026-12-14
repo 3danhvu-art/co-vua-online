@@ -1,4 +1,5 @@
 import EventArt from './EventArt';
+import type { Theme } from '../ui/theme';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
@@ -43,8 +44,10 @@ export function EventsHubTrigger({ onOpen }: { onOpen: () => void }) {
 }
 
 export function LobbyEventsPanel({
+  theme,
   onOpenHub,
 }: {
+  theme: Theme;
   onOpenHub: (tab: 'events' | 'notices', id?: string) => void;
 }) {
   const tr = useCopy();
@@ -59,18 +62,16 @@ export function LobbyEventsPanel({
       <button
         type="button"
         className="wcev-hub-btn"
+        data-theme={theme}
         data-tone="solar"
         onClick={() => onOpenHub('events', events[0]?.id)}
       >
-        {events[0] && (
-          <EventArt
-            className="wcev-card-bg"
-            artSet={events[0].artSet}
-            variant="banner"
-            fallback={events[0].banner}
-            style={{ objectPosition: '62% center' }}
-          />
-        )}
+        <EventArt
+          className="wcev-card-bg"
+          variant="overview"
+          theme={theme}
+          style={{ objectPosition: '78% center' }}
+        />
         <span className="wcev-card-fade" aria-hidden="true" />
         <span className="wcev-hub-content">
           <span className="wcev-hub-title">

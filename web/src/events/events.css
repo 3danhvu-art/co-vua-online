@@ -69,6 +69,10 @@
 }
 
 .wcev-hub-btn {
+  /* Let only this calendar follow the default day/night palette, not the event tint. */
+  --wcev-tint: var(--page);
+  --promo-bg: var(--page);
+  --promo-ink: var(--text);
   position: relative;
   overflow: hidden;
   isolation: isolate;

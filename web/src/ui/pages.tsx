@@ -545,6 +545,7 @@ export type MenuProps = Chrome & {
 export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding: _onReplayOnboarding }: MenuProps) {
   const tr = useCopy();
   const { t } = useLocale();
+  const { skin } = useSkin();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
   const [hideUi, setHideUi] = useState(false);
   const [eventsHub, setEventsHub] = useState<{ open: boolean; tab: 'events' | 'notices'; id?: string }>({
@@ -683,6 +684,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
           <h2 className="wc-panel-title" id="lobby-updates">{t('lobbyUpdates')}</h2>
           <PixelScroll className="wcp-side-body" label={t('lobbyUpdates')}>
             <LobbyEventsPanel
+              theme={skin.baseTheme ?? theme}
               onOpenHub={(tab, id) => setEventsHub({ open: true, tab, id })}
             />
           </PixelScroll>

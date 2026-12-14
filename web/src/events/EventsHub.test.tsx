@@ -28,6 +28,7 @@ function HubHarness() {
           element={
             <>
               <LobbyEventsPanel
+                theme="light"
                 onOpenHub={(tab, id) => setHub({ open: true, tab, id })}
               />
               <EventsModal
