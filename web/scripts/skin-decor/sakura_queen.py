@@ -30,37 +30,37 @@ QUEEN_GRID = [
     "........................................",  # 00
     "........................................",  # 01
     "........................................",  # 02
-    "..................PPP...................",  # 03
-    ".................PPGPP..................",  # 04
-    "..........PP.....PGGGp.....PP...........",  # 05
-    ".........PPpP....PPgMp....PpPM..........",  # 06
-    ".........PpPM.....OwO.....pPMM..........",  # 07
-    ".....PP...OwO.....WwU.....OwO....PP.....",  # 08
-    "....PpPM..WwU.....WwU.....WwU...PpPM....",  # 09
-    "....pPMM...WwU....WwU....WwU....pPMM....",  # 10
-    ".....OwO...WwU....WwU....WwU....OwO.....",  # 11
-    "......WwU...WwU...WwU...WwU....WwU......",  # 12
-    ".......WwU...WwU..WwU..WwU....WwU.......",  # 13
-    "........WwU...WWw.WwU.wwU....WwU........",  # 14
-    "...VVv...WwU...WWwwwwwUU....WwU.........",  # 15
-    "..VVvvvE..WWw..WWwwwwwUU...wUU..........",  # 16
-    "...vvvEE...OWWwwwWWwwwUUwUUO...OVVv.....",  # 17
-    "....EE......OWWWwwwwwwwUUUO...OVVvvvE...",  # 18
-    ".............OWWWwwwwwUUUO.....vvvEE....",  # 19
-    "..............OWWWwwwwUUO.......EE......",  # 20
-    "...............OWWwwwwUUO...............",  # 21
-    "...............OWWwwwwUUO...............",  # 22
-    "..............OWWWwwwwUUUO..............",  # 23
-    "..............OWWWwwwwwUUO..............",  # 24
-    ".............OWWWwwwwwwwUUO.............",  # 25
-    ".............OGGGGGGGGGGGDO.............",  # 26
-    ".............OGgDDDDDDDDDDO.............",  # 27
-    "............OBBBBBBBBBbbbLO.............",  # 28
-    "...........OBBBbbbbbbbbbbbLL............",  # 29
-    "..........OBBBBBBBBBbbbbbbbLL...........",  # 30
-    "..........OBBBBbbbbbbbbbbbbLL...........",  # 31
-    "..........OLbbbLLLLLLLLLLLLLL...........",  # 32
-    "...........OLLLLLLLLLLLLLLLL............",  # 33
+    "...................W....................",  # 03  <- sharp center branch tip
+    "...................Ww...................",  # 04
+    "..........W........WwU.......W..........",  # 05  <- sharp inner branch tips
+    "..........Ww.......WwU......wU..........",  # 06
+    "..........WwU......WwU......wU..........",  # 07
+    "....W.....WwU.....OWwUO.....wU.....U....",  # 08  <- sharp outer branch tips
+    "....Ww....WwU.....PPgPP.....wU....wU....",  # 09
+    "....WwU..PPpP....PPGgGPP....PpPM..wU....",  # 10  <- organic 5-petal blossom & petals mid-branch
+    ".....WwU..pPM.....ppMpM.....pPM..wU.....",  # 11
+    ".....WwU..WwU......WwU......wU...wU.....",  # 12
+    "......WwUPPpP......WwU.....PpPM.wU......",  # 13
+    "......WwU.pM.......WwU......pM.wU.......",  # 14
+    "..VVv..WwU..WWw...WWwUU....wUUwU........",  # 15  <- left cherry leaf + upper trunk
+    ".VVvvvE.WWw..WWwwwwwwwUU..wUUwU.........",  # 16
+    "..vvvEE..OWWwwwWWwwwwwUUwUUwUO..OVVv....",  # 17  <- right cherry leaf
+    "...EE.....OWWWwwwwwwwUUUUO.....OVVvvvE..",  # 18
+    "...........OWWWwwwwwUUUUO.......vvvEE...",  # 19
+    "............OWWWwwwwUUUO.........EE.....",  # 20
+    ".............OWWwwwwUUO.................",  # 21
+    ".............OWWwwwwUUO.................",  # 22
+    "............OWWWwwwwUUUO................",  # 23
+    "............OWWWwwwwwUUO................",  # 24
+    "...........OWWWwwwwwwwUUO...............",  # 25
+    "...........OGGGGGGGGGGGDO...............",  # 26
+    "...........OGgDDDDDDDDDDO...............",  # 27
+    "..........OBBBBBBBBBbbbLO...............",  # 28
+    ".........OBBBbbbbbbbbbbbLL..............",  # 29
+    "........OBBBBBBBBBbbbbbbbLL.............",  # 30
+    "........OBBBBbbbbbbbbbbbbLL.............",  # 31
+    "........OLbbbLLLLLLLLLLLLLL.............",  # 32
+    ".........OLLLLLLLLLLLLLLLL..............",  # 33
     "........................................",  # 34
     "........................................",  # 35
     "........................................",  # 36
