@@ -53,6 +53,7 @@ type Tab = 'abilities' | 'cards';
 export default function SetupPage() {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
+  const [showIntro, setShowIntro] = useState(false);
   const [tab, setTab] = useState<Tab>('abilities');
 
   // Abilities state (local)
@@ -159,13 +160,17 @@ export default function SetupPage() {
   return (
     <div className="wcsu-page">
       <header className="wc-panel wcsu-head">
-        <div className="wcsu-head-copy">
+        <div className="wcsu-head-copy" data-expanded={showIntro}>
+          <button type="button" className="wcsu-intro-toggle" aria-expanded={showIntro}
+            aria-controls="setup-intro" aria-label={t('setup.localNote')} onClick={() => setShowIntro(!showIntro)}>
+            {showIntro ? '−' : '?'}
+          </button>
           <div className="wcsu-head-kicker">
             <span className="wc-chip">{t('setup.localNote')}</span>
             {savedNotice && <span className="wcsu-saved-toast" role="status">{savedNotice}</span>}
           </div>
           <h1>{t('setup.title')}</h1>
-          <p className="wc-hint">{t('setup.subtitle')}</p>
+          <p id="setup-intro" className="wc-hint">{t('setup.subtitle')}</p>
         </div>
         <div className="wcsu-head-actions">
           <Link className="wc-btn primary" to="/weird-bot">{t('setup.playBot')}</Link>
@@ -348,7 +353,7 @@ export default function SetupPage() {
                 </div>
               </div>
 
-              <div className="wcsu-ability-list">
+              <div className="wcsu-ability-list" role="region" aria-label={t('weirdAbilities')} tabIndex={0}>
                 {visibleAbilities.map((code) => {
                   const info = ABILITY[code];
                   const onSelected = selectedCodes.includes(code);
