@@ -418,50 +418,33 @@ main:has(> .wcsu-page) {
   font: 700 11px/1 var(--font-pixel);
   border: 2px solid var(--edge);
 }
-.wcsu-group-chip.group-reduce { background: var(--chip-turn); color: var(--chip-ink); }
-.wcsu-group-chip.group-remove { background: var(--chip-buff); color: var(--chip-ink); }
-.wcsu-group-chip.group-convert { background: var(--chip-range); color: var(--chip-ink); }
-.wcsu-group-chip.group-control { background: var(--chip-attack); color: var(--chip-ink); }
-.wcsu-group-chip.group-draw { background: var(--energy); color: var(--chip-ink); }
-.wcsu-group-chip.group-boost { background: var(--accent); color: var(--accent-ink); }
+.wcsu-group-chip.cat-control { background: var(--card-cat-control); color: var(--chip-ink); }
+.wcsu-group-chip.cat-debuff { background: var(--card-cat-debuff); color: var(--chip-ink); }
+.wcsu-group-chip.cat-buff { background: var(--card-cat-buff); color: var(--chip-ink); }
+.wcsu-group-chip.cat-support { background: var(--card-cat-support); color: var(--chip-ink); }
+.wcsu-group-chip.cat-tile { background: var(--card-cat-tile); color: var(--card-ink-light); }
+.wcsu-group-chip.cat-special { background: var(--card-cat-special-bg); color: var(--card-ink-light); border-color: var(--card-cat-special); }
 
 .wcsu-cost-chip.is-free { background: var(--page); color: var(--ok); }
 .wcsu-cost-chip.is-move { background: var(--page); color: var(--text-2); }
 
 .wcsu-tcard-art {
   position: relative;
-  height: 112px;
+  padding: 10px 8px;
   display: grid;
   place-items: center;
   background: var(--page-2);
   border: 3px solid var(--edge);
   overflow: hidden;
 }
-.wcsu-tcard-img {
-  width: 72px;
-  height: 96px;
-  object-fit: contain;
-  image-rendering: pixelated;
+.wcsu-tcard-art .wcw-card-face {
+  width: 120px;
+  height: auto;
   filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.28));
   transition: transform 140ms steps(2, end);
 }
-.wcsu-tcard:hover .wcsu-tcard-img,
-.wcsu-tcard:hover .wcsu-tcard-emblem {
-  transform: translateY(-3px) scale(1.06);
-}
-.wcsu-tcard-emblem {
-  width: 68px;
-  height: 88px;
-  display: grid;
-  place-items: center;
-  background: var(--panel-2);
-  border: 3px solid var(--edge);
-  box-shadow: 4px 4px 0 var(--shadow);
-  transition: transform 140ms steps(2, end);
-}
-.wcsu-tcard-glyph {
-  font: 700 32px/1 var(--font-pixel);
-  color: var(--accent-text);
+.wcsu-tcard:hover .wcsu-tcard-art .wcw-card-face {
+  transform: translateY(-3px) scale(1.04);
 }
 .wcsu-tcard-qty {
   position: absolute;
@@ -559,10 +542,11 @@ main:has(> .wcsu-page) {
   border: 2px solid var(--edge);
   font-size: 13px;
 }
-.wcsu-picked-glyph {
-  text-align: center;
-  font: 700 15px/1 var(--font-pixel);
-  color: var(--accent-text);
+.wcsu-picked-icon {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+  display: block;
 }
 .wcsu-picked-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wcsu-deck-picked b { font: 700 14px/1 var(--font-pixel); }

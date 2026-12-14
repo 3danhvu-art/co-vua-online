@@ -58,4 +58,30 @@ describe('CardPanel', () => {
     expect(nextSquares({ targets, picked: ['a1'] }).sort()).toEqual(['b2', 'c3']);
     expect(nextSquares({ targets, picked: ['d4', 'e5'] })).toEqual([]);
   });
+
+  it('mặt trước có tên, mô tả, khung vàng theo loại, icon chi phí/lá và lật được sang mặt sau theo quân cờ', () => {
+    const start = newWeirdGame(LOADOUTS, { seed: 1, decks: DECKS });
+    const hand: CardCode[] = ['stun', 'cool', 'fog'];
+    const state: WeirdState = { ...start, cards: { ...start.cards!, w: { ...start.cards!.w, hand } } };
+    panel(state);
+    const stunBtn = screen.getByRole('button', { name: 'Choáng' });
+    const face = stunBtn.querySelector('.wcw-card-face')!;
+    expect(face.getAttribute('data-category')).toBe('control');
+    expect(face.querySelector('.wcw-card-title')?.textContent).toBe('Choáng');
+    expect(face.querySelector('.wcw-card-effect')?.textContent).toContain('choáng 1 lượt');
+    const srcs = [...face.querySelectorAll('img')].map((img) => img.getAttribute('src'));
+    expect(srcs).toEqual([
+      '/art/cards/frame-control.png',
+      '/art/cards/cost-move.png',
+      '/art/icons/cards/stun.png',
+    ]);
+
+    fireEvent.click(stunBtn, { detail: 0 });
+    const preview = screen.getByRole('dialog');
+    expect(preview.querySelector('.wcw-preview-face .wcw-card-frame')?.getAttribute('src')).toBe('/art/cards/frame-control.png');
+    fireEvent.click(screen.getByRole('button', { name: 'Xem mặt sau' }));
+    expect(preview.querySelector('.wcw-preview-face .wcw-card-frame')?.getAttribute('src')).toBe('/art/cards/back-control.png');
+    fireEvent.click(screen.getByRole('button', { name: 'Xem mặt trước' }));
+    expect(preview.querySelector('.wcw-preview-face .wcw-card-frame')?.getAttribute('src')).toBe('/art/cards/frame-control.png');
+  });
 });

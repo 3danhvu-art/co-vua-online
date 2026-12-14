@@ -2,7 +2,7 @@
 import { CARD_CODES, type CardCode, type Color, DECK_PRESETS, DECK_SIZE, type Deck, deckErrors, MAX_COPIES } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
-import { CARD } from '../ui/game-data';
+import { CARD, cardIcon } from '../ui/game-data';
 
 export const DECK_KEY = 'weird.deck.v1';
 const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'deck.preset.balanced', trick: 'deck.preset.trick' };
@@ -37,7 +37,10 @@ export function DeckList({ deck }: { deck: Deck }) {
       <h4>{t('deck.opponent')}</h4>
       <ul>
         {CARD_CODES.filter((code) => deck.includes(code)).map((code) => (
-          <li key={code}>{t(CARD[code].name)} ×{deck.filter((c) => c === code).length}</li>
+          <li key={code}>
+            <img className="px wcw-inline-card-icon" src={cardIcon(code)} alt="" width={16} height={16} />
+            {t(CARD[code].name)} ×{deck.filter((c) => c === code).length}
+          </li>
         ))}
       </ul>
     </section>
@@ -82,8 +85,8 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
           const name = t(CARD[code].name);
           const n = count(code);
           return (
-            <li key={code} className="wcw-deck-card" data-card={code}>
-              <span className="wcw-deck-glyph" aria-hidden>{CARD[code].glyph}</span>
+            <li key={code} className="wcw-deck-card" data-card={code} data-category={CARD[code].category}>
+              <img className="px wcw-deck-icon" src={cardIcon(code)} alt="" width={24} height={24} />
               <b>{name}</b>
               <small>{t(CARD[code].text)}</small>
               <span className="wcw-deck-count">

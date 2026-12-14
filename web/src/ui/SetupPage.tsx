@@ -10,7 +10,6 @@ import {
   CARD_CODES,
   CARD_INFO,
   type CardCode,
-  type CardGroup,
   type Deck,
   DECK_PRESETS,
   DECK_SIZE,
@@ -25,8 +24,9 @@ import {
 } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
+import { CardFace } from '../weird/CardFan';
 import { pieceName } from '../weird/events';
-import { ABILITY, CARD, cardArt, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode } from './game-data';
+import { ABILITY, CARD, CARD_CATEGORIES, type CardCategory, cardIcon, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode } from './game-data';
 import { useSkin } from './SkinProvider';
 import { loadSavedDeck, loadSavedLoadout, saveSavedDeck, saveSavedLoadout } from './setupStorage';
 import './setup.css';
@@ -47,7 +47,7 @@ const DECK_PRESET_NAMES: Record<string, MessageKey> = {
   balanced: 'deck.preset.balanced',
   trick: 'deck.preset.trick',
 };
-const CARD_GROUPS: readonly ('all' | CardGroup)[] = ['all', 'reduce', 'remove', 'convert', 'control', 'draw', 'boost'];
+const CARD_CATEGORY_FILTERS: readonly ('all' | CardCategory)[] = ['all', ...CARD_CATEGORIES];
 
 type Tab = 'abilities' | 'cards';
 
@@ -65,7 +65,7 @@ export default function SetupPage() {
 
   // Deck state (local, live 12-card data)
   const [deck, setDeck] = useState<Deck>(() => loadSavedDeck());
-  const [cardGroup, setCardGroup] = useState<'all' | CardGroup>('all');
+  const [cardCategory, setCardCategory] = useState<'all' | CardCategory>('all');
 
   const abErrors = useMemo(() => loadoutErrors('w', loadout), [loadout]);
   const abTotal = useMemo(() => Object.values(loadout).reduce((sum, codes) => sum + codes.length, 0), [loadout]);
@@ -154,9 +154,9 @@ export default function SetupPage() {
     ? ABILITY_CODES
     : ABILITY_CODES.filter((code) => ABILITY_INFO[code].category === abilityCat);
 
-  const visibleCards = cardGroup === 'all'
+  const visibleCards = cardCategory === 'all'
     ? CARD_CODES
-    : CARD_CODES.filter((code) => CARD_INFO[code].group === cardGroup);
+    : CARD_CODES.filter((code) => CARD[code].category === cardCategory);
 
   return (
     <div className="wcsu-page">
@@ -439,15 +439,15 @@ export default function SetupPage() {
           </div>
 
           <div className="wcsu-pills" role="group" aria-label={t('deck.cards')}>
-            {CARD_GROUPS.map((group) => (
+            {CARD_CATEGORY_FILTERS.map((cat) => (
               <button
-                key={group}
+                key={cat}
                 type="button"
-                className={`wcsu-pill${cardGroup === group ? ' is-active' : ''}`}
-                aria-pressed={cardGroup === group}
-                onClick={() => setCardGroup(group)}
+                className={`wcsu-pill${cardCategory === cat ? ' is-active' : ''}`}
+                aria-pressed={cardCategory === cat}
+                onClick={() => setCardCategory(cat)}
               >
-                {t(`setup.cardGroup.${group}` as MessageKey)}
+                {t(`setup.cardCategory.${cat}` as MessageKey)}
               </button>
             ))}
           </div>
@@ -457,17 +457,18 @@ export default function SetupPage() {
               {visibleCards.map((code) => {
                 const name = t(CARD[code].name);
                 const info = CARD_INFO[code];
+                const { category } = CARD[code];
                 const n = cardCounts[code];
-                const art = cardArt(code);
                 return (
                   <li
                     key={code}
-                    className={`wcsu-tcard group-${info.group}${n > 0 ? ' is-picked' : ''}`}
+                    className={`wcsu-tcard cat-${category}${n > 0 ? ' is-picked' : ''}`}
                     data-card={code}
+                    data-category={category}
                   >
                     <div className="wcsu-tcard-top">
-                      <span className={`wcsu-group-chip group-${info.group}`}>
-                        {t(`setup.cardGroup.${info.group}` as MessageKey)}
+                      <span className={`wcsu-group-chip cat-${category}`}>
+                        {t(`setup.cardCategory.${category}` as MessageKey)}
                       </span>
                       <span className={`wcsu-cost-chip${info.costsMove ? ' is-move' : ' is-free'}`}>
                         {info.costsMove ? t('setup.cardCostsMove') : t('setup.cardFree')}
@@ -475,13 +476,7 @@ export default function SetupPage() {
                     </div>
 
                     <div className="wcsu-tcard-art" aria-hidden>
-                      {art ? (
-                        <img className="px wcsu-tcard-img" src={art} alt="" width={72} height={96} />
-                      ) : (
-                        <div className="wcsu-tcard-emblem">
-                          <span className="wcsu-tcard-glyph">{CARD[code].glyph}</span>
-                        </div>
-                      )}
+                      <CardFace code={code} variant="setup" />
                       {n > 0 && <span className="wcsu-tcard-qty">×{n}</span>}
                     </div>
 
@@ -542,7 +537,7 @@ export default function SetupPage() {
                     const name = t(CARD[code].name);
                     return (
                       <li key={code}>
-                        <span className="wcsu-picked-glyph" aria-hidden>{CARD[code].glyph}</span>
+                        <img className="px wcsu-picked-icon" src={cardIcon(code)} alt="" width={20} height={20} />
                         <span className="wcsu-picked-name">{name}</span>
                         <b>×{cardCounts[code]}</b>
                         <button
