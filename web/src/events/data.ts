@@ -1,3 +1,4 @@
+import type { EventArtSet } from './EventArt';
 import type { Locale } from '../i18n/locale';
 import { translateContent } from '../i18n/extended/copy';
 import { LESSONS } from '../courses/data';
@@ -39,6 +40,7 @@ export type GameEvent = {
   statusText: string;
   duration: string;
   icon: string;
+  artSet?: EventArtSet;
   banner: string;
   cover: string;
   shortTitle: string;
@@ -147,6 +149,7 @@ function sourceGameEvents(): readonly GameEvent[] {
   return [
     {
       id: 'sun-moon-launch',
+      artSet: '01-sun-moon',
       category: 'skin',
       tone: 'solar',
       artPosition: '58% center',
@@ -193,6 +196,7 @@ function sourceGameEvents(): readonly GameEvent[] {
     },
     {
       id: 'horrorfic-night',
+      artSet: '02-horrorfic',
       category: 'skin',
       tone: 'crimson',
       artPosition: '78% center',
@@ -233,6 +237,7 @@ function sourceGameEvents(): readonly GameEvent[] {
     },
     {
       id: 'weird-mastery',
+      artSet: '03-weird',
       category: 'mode',
       tone: 'arcane',
       artPosition: '52% center',
@@ -279,6 +284,7 @@ function sourceGameEvents(): readonly GameEvent[] {
     },
     {
       id: 'puzzle-course-sprint',
+      artSet: '04-puzzle',
       category: 'challenge',
       tone: 'emerald',
       artPosition: '66% center',

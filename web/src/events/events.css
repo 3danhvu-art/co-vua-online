@@ -31,6 +31,11 @@
   --wcev-stripe: var(--guide-great);
 }
 
+/* Keep the picture wrapper out of the card flex layout. */
+.wcev-art {
+  display: contents;
+}
+
 .wcev-card-bg {
   position: absolute;
   inset: 0;
