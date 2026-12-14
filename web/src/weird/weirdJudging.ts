@@ -25,7 +25,8 @@ export function possibleOffer(state: WeirdHintSnapshot, move: MoveInput) {
   const opponent = state.turn === 'w' ? 'b' : 'w';
   return !!piece && piece.color === state.turn && ['n', 'b', 'r', 'q'].includes(piece.type)
     && to !== null && !state.board[to] && !move.promotion && (!move.via || move.via === 'normal')
-    && state.extra === null && (!state.cards || state.cards[opponent].played >= MAX_PLAYED);
+    && state.extra === null && !state.cards?.ghost
+    && (!state.cards || state.cards[opponent].played >= MAX_PLAYED);
 }
 
 /**
@@ -34,7 +35,7 @@ export function possibleOffer(state: WeirdHintSnapshot, move: MoveInput) {
  * Live: public projection only. Review: actual board, including the real weather sequence.
  */
 export function forcedSacrifice(state: WeirdState, played: MoveInput, project: boolean): boolean {
-  if (!possibleOffer(state, played)) return false;
+  if ((project && state.cards?.fog) || !possibleOffer(state, played)) return false;
   const legal = weirdLegalMoves(state);
   if (legal.length < 2) return false;
   const offer = legal.find((m) => m.kind === 'normal' && nameOf(m.from) === played.from && nameOf(m.to) === played.to);
@@ -58,6 +59,7 @@ export function forcedSacrifice(state: WeirdState, played: MoveInput, project: b
 
 /** Never punish a move on an unfinished iteration or on a shallower search than the bot. */
 export function reviewKind(result: WeirdAnalysis, brilliant: boolean): MoveKind | null {
+  if (result.limitedBy || result.score === null) return null;
   if (brilliant) return 'brilliant';
   const { playedScore, score, depth } = result;
   if (playedScore === undefined || depth === 0) return null;

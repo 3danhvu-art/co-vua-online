@@ -139,8 +139,8 @@ describe('chooseBotTurn', () => {
       expect(actions.length).toBeGreaterThan(0);
       expect(applyAll(s, actions).turn).toBe('w');
     }
-    // Gợi ý (worker phân tích) cũng không coi thế là đã hết.
-    expect(analyseWeird(s, { mode: 'hint' }).best).not.toBeNull();
+    // Bot vẫn đi; gợi ý không dùng bàn đang thiếu quân để kết luận.
+    expect(analyseWeird(s, { mode: 'hint' })).toMatchObject({ limitedBy: 'fog', best: null, score: null });
   });
 
   it('chấm lá tính nước trong góc nhìn máy (tới lượt đối thủ) khi Sương Mù đối thủ che quân: vẫn có ứng viên', () => {

@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { nameOf, parseSquare, type WeirdState } from './board';
 import { analyseWeird, WEIRD_JUDGE } from './engine';
 import { LEVELS } from './bot/levels';
-import { advanceWeird, legalMoves, newWeirdGame, playWeird, weirdStatus, type MoveInput } from './game';
+import { advanceWeird, legalMoves, newWeirdGame, playAction, playWeird, weirdStatus, type MoveInput, type WeirdAction } from './game';
 import { PRESETS, presetFor } from './loadout';
 import { abilityCases as cases, capture } from '../../training/fixtures/ability-v2';
 import { at, setup, withWeather } from './test-utils';
-import { weirdHintSnapshot } from './view';
+import { stateFromHintSnapshot, weirdHintSnapshot } from './view';
+import { withHand } from './cards/test-utils';
 
 function advance(state: WeirdState, input: MoveInput) {
   const legal = legalMoves(state).find((move) =>
@@ -36,6 +37,19 @@ describe('Weird engine', () => {
     expect(timed.playedScore).toBeDefined();
     expect(timed.playedScore).toBe(full.playedScore);
     expect(timed.line).toEqual(full.line);
+  });
+
+  it('ưu tiên đường vòng trước nhưng vẫn chấm đúng nước đã chơi với cùng độ sâu', () => {
+    const state = newWeirdGame({ w: {}, b: {} });
+    const played = { from: 'a2', to: 'a3' };
+    const options = { mode: 'review' as const, played, maxDepth: 3, maxNodes: 4096 };
+    const baseline = analyseWeird(state, options);
+    const ordered = analyseWeird(state, { ...options, interactive: true, now: () => 0 });
+    expect(ordered.depth).toBe(3);
+    expect(ordered.score).toBe(baseline.score);
+    expect(ordered.playedScore).toBe(baseline.playedScore);
+    let position = state;
+    for (const move of ordered.line) position = advance(position, move).state;
   });
 
   it.each(cases)('giữ đúng luật $ability trong nhánh tìm kiếm', ({ ability, fen, loadout, move, event }) => {
@@ -125,6 +139,71 @@ describe('Weird engine', () => {
     const result = analyseWeird(mate, { mode: 'review', maxDepth: 1, evaluate: () => 0 });
     expect(result.best).toMatchObject({ from: 'a1', to: 'a8' });
     expect(result.score).toBeGreaterThan(0);
+  });
+
+
+  it('không đề xuất nước thật ở Lượt Ma hoặc bên đối thủ khi còn bóng giả', () => {
+    const s = withHand(setup('k7/7p/8/8/8/8/7P/4K1N1 w - - 0 1'), 'w', ['ghost']);
+    const ok = (state: WeirdState, input: WeirdAction) => {
+      const r = playAction(state, input);
+      if (!r || r === 'forbidden') throw new Error('Invalid regression fixture action');
+      return r.state;
+    };
+    const ghost = ok(s, { card: 'ghost', hand: 0 });
+    const moved = ok(ghost, { ghost: { from: 'g1', to: 'f3' } });
+    expect(playWeird(ghost, { from: 'g1', to: 'e2' })).toBeNull();
+    for (const root of [ghost, moved]) {
+      expect(weirdStatus(root).over).toBe(false);
+      for (const mode of ['hint', 'review'] as const) {
+        const engineRoot = mode === 'hint' ? stateFromHintSnapshot(weirdHintSnapshot(root)) : root;
+        expect(analyseWeird(engineRoot, { mode, maxDepth: 3 })).toEqual({
+          limitedBy: 'ghost', best: null, line: [], score: null, depth: 0, nodes: 0,
+        });
+      }
+    }
+
+    let resumed = ok(moved, { from: 'a8', to: 'b8' });
+    resumed = ok(resumed, { ghost: null });
+    resumed = ok(resumed, { from: 'b8', to: 'a8' });
+    resumed = ok(resumed, { ghost: null });
+    resumed = ok(resumed, { from: 'a8', to: 'b8' });
+    expect(resumed.cards?.ghost).toBeNull();
+    // Bảo toàn chấm nước bàn khi Lượt Ma đã kết thúc.
+    const line = analyseWeird(resumed, { mode: 'review', maxDepth: 2 }).line;
+    expect(line).toHaveLength(2);
+    for (const action of line) resumed = ok(resumed, action);
+    expect(resumed.turn).toBe('w');
+  });
+
+  it('Sương Mù không biến vua/quân bị che thành hòa; Review còn dùng được với bàn thật', () => {
+    const s = withHand(setup('r3k3/7p/8/8/8/8/P7/4K2R w - - 0 1'), 'w', ['fog']);
+    const played = playAction(s, { card: 'fog', hand: 0 });
+    if (!played || played === 'forbidden') throw new Error('Expected real Fog turn');
+    const fog = played.state;
+    const snapshot = weirdHintSnapshot(fog);
+    expect(weirdStatus(fog).over).toBe(false);
+    expect(snapshot.board.some((p) => p?.color === 'w')).toBe(false);
+    expect(analyseWeird(stateFromHintSnapshot(snapshot), { mode: 'hint', interactive: true })).toEqual({
+      limitedBy: 'fog', best: null, line: [], score: null, depth: 0, nodes: 0,
+    });
+    const move = { from: 'h7', to: 'h6' };
+    const next = playAction(fog, move);
+    if (!next || next === 'forbidden') throw new Error('Expected legal reply to Fog');
+    expect(weirdStatus(next.state).over).toBe(false);
+    expect(legalMoves(next.state)).toHaveLength(14);
+    const review = analyseWeird(fog, { mode: 'review', maxDepth: 2, played: move });
+    expect(review).toMatchObject({ depth: 2, playedScore: expect.any(Number) });
+    expect(review.limitedBy).toBeUndefined();
+    expect(review.best).not.toBeNull();
+  });
+
+  it('phân biệt thế chỉ có thể đánh bài với thế hết ván', () => {
+    const fen = '8/3p4/8/8/8/6q1/5k2/7K w - - 0 1';
+    const s = withHand(setup(fen), 'w', ['reinforce']);
+    expect(weirdStatus(s).over).toBe(false);
+    expect(legalMoves(s)).toHaveLength(0);
+    expect(analyseWeird(s, { mode: 'review' })).toMatchObject({ limitedBy: 'card', best: null, score: null, depth: 0 });
+    expect(analyseWeird(setup(fen), { mode: 'review' })).toEqual({ best: null, line: [], score: 0, depth: 0, nodes: 1 });
   });
 
   it('trả đường hợp lệ, giữ nguyên trạng thái gốc và dừng theo giới hạn node', () => {

@@ -22,6 +22,6 @@ self.onmessage = ({ data }: MessageEvent<WeirdAnalysisRequest>) => {
   const result = analyseWeird(state, {
     mode: data.mode, interactive: true, evaluate: evaluateWeirdBot, played, now: () => performance.now(),
   });
-  const kind = played ? reviewKind(result, forcedSacrifice(state, played, false)) : null;
+  const kind = played && !result.limitedBy ? reviewKind(result, forcedSacrifice(state, played, false)) : null;
   self.postMessage({ ...result, kind } satisfies WeirdJudgment);
 };

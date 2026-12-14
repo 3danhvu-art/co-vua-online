@@ -35,11 +35,21 @@ describe('Weird: chỉ chấm những gì chứng minh được', () => {
     expect(commonPosition(fog)).toBeNull();
     expect(possibleOffer({ ...mate, cards: view.cards }, offer)).toBe(false);
     expect(possibleOffer({ ...mate, cards: { ...view.cards!, b: { ...view.cards!.b, played: MAX_PLAYED } } }, offer)).toBe(true);
+    const fullFog = { ...mate, cards: {
+      ...view.cards!, b: { ...view.cards!.b, played: MAX_PLAYED }, fog: { color: 'b' as const, left: 1 },
+    } };
+    expect(forcedSacrifice(fullFog, offer, true)).toBe(false);
+    const fullGhost = { ...mate, cards: {
+      ...view.cards!, b: { ...view.cards!.b, played: MAX_PLAYED }, ghost: { color: 'w' as const, turns: 2, at: {} },
+    } };
+    expect(forcedSacrifice(fullGhost, offer, false)).toBe(false);
   });
 
   it('không chê nước khi hết ngân sách ở độ sâu chưa đủ, không gán nhãn sách', () => {
     const sample: WeirdAnalysis = { depth: 14, nodes: 31, best: offer, line: [offer], score: 50, playedScore: -500 };
     expect(reviewKind(sample, false)).toBeNull();
+    expect(reviewKind({ ...sample, depth: 20, limitedBy: 'ghost' }, true)).toBeNull();
+    expect(reviewKind({ ...sample, score: null, limitedBy: 'fog' }, false)).toBeNull();
     expect(reviewKind({ ...sample, playedScore: 50 }, false)).toBeNull();
     expect(reviewKind({ ...sample, depth: 1, score: WEIRD_MATE - 1, playedScore: WEIRD_MATE - 1 }, false)).toBe('best');
     expect(reviewKind({ ...sample, depth: 18 }, false)).toBe('blunder');

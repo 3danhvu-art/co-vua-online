@@ -98,6 +98,9 @@ export default function WeirdAnalysisPanel({ state, mode, played }: {
     ? { state: weirdHintSnapshot(state), mode }
     : { state, mode, played }, [state, mode, played]);
   const result = useJudgment<WeirdJudgment>(request);
+  const limit = result && result !== 'error' ? result.limitedBy : undefined;
+  const limitNote = limit ? t(limit === 'fog' ? 'weirdEngine.limitFog'
+    : limit === 'ghost' ? 'weirdEngine.limitGhost' : 'weirdEngine.limitCard') : undefined;
 
   const display = (move: MoveInput) => {
     if (move.via === 'pass') return t('weirdLocal.skipExtraMove');
@@ -111,12 +114,13 @@ export default function WeirdAnalysisPanel({ state, mode, played }: {
       {mode === 'hint' && <p className="wcw-note">{t('weirdEngine.visibleHint')}</p>}
       <div role="status">
         {result === 'error' ? t('analysisFailed') : result === undefined ? t('analysisInProgress')
-          : !result.best ? t('weirdEngine.noSuggestion')
+          : !result.best ? limitNote ?? t('weirdEngine.noSuggestion')
           : mode === 'hint' ? <strong>{display(result.best)}</strong>
           : <ol className="wcw-analysis-line">{result.line.map((move, index) => <li key={index}>{display(move)}</li>)}</ol>}
         {result && result !== 'error' && result.best && (
           <>
             <p className="wcw-note">Weird · d{result.depth}/{WEIRD_JUDGE[mode].maxDepth}</p>
+            {limitNote && <p className="wcw-note">{limitNote}</p>}
             {played && <p>{display(played)} · {result.kind
               ? <><MoveIcon kind={result.kind} /> {t(KINDS[result.kind].label)}</> : t('noEvaluation')}</p>}
           </>
