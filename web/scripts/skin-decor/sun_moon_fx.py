@@ -11,7 +11,9 @@ fx-haze-day.png                  tileable cloud haze strip that drifts along the
 
 Night (the Moon goddess's crescent house)
 fx-maiden.png                    the goddess's keeper, 8 frames of 20x28 facing right: walk x4, stand, kneel, pray, bow
-fx-flame-blue.png                blue flame in the statue's stone bowl, 4 frames of 48x22
+fx-fish.png                      fish leaping from the pond, 2 frames of 14x8 (tail up, tail down), 2 rows (silver, gold koi), head right
+fx-splash.png                    light splash where a fish leaves or enters the water, 5 frames of 18x10
+fx-incense.png                   incense smoke curling up from the altar burner, 4 frames of 12x26
 fx-ripple.png                    pond ripple, 5 frames of 40x10
 fx-shooting.png                  shooting star with its trail, 48x16
 fx-star.png                      4-point star glint, 7x7
@@ -309,17 +311,62 @@ def maidens():
     return sheet([maiden('walk', f) for f in range(4)] + [maiden('stand'), maiden('kneel'), maiden('pray'), maiden('bow')])
 
 
-def blue_flame(seed, grow):
-    L = Layer(48, 22)
-    rnd = random.Random(seed)
-    for _ in range(140):
-        fx = 24 + rnd.gauss(0, 7)
-        h = (abs(rnd.gauss(0, 6)) + (6 - min(6, abs(fx - 24)))) * grow
-        for t in range(int(h)):
-            u = t / max(1, h)
-            col = MOON['l3'] if u < 0.35 and abs(fx - 24) < 5 else MOON['l2'] if u < 0.7 else MOON['l1']
-            L.put(fx + math.sin(t * 0.7 + seed) * u * 1.5, 21 - t, col)
-    return L.img
+def fish_frame(body, belly, fin, f):
+    """Cá nhìn ngang, đầu bên phải, 14x8; khung f uốn đuôi lên (0) hoặc xuống (1)."""
+    L = Layer(14, 8)
+    ellipse(L, 7.5, 4, 4.2, 2.1, body)
+    L.rect(5, 5, 11, 6, belly)
+    L.put(12, 4, body)
+    L.put(12, 5, belly)
+    L.put(10, 3, hx('#0b1838'))  # mắt
+    ty = -1 if f == 0 else 1
+    L.poly([(4, 4), (1, 2 + ty), (1, 6 + ty)], fin)
+    L.put(7, 1, fin)
+    L.put(8, 1, fin)
+    L.put(8, 7, fin)
+    L.put(9, 2, MOON['l3'])  # ánh trăng trên lưng
+    return inked(L, hx('#0b1838'))
+
+
+def fish():
+    rows = [(hx('#9cc4ee'), hx('#e6f3ff'), hx('#5d8fd0')),   # cá bạc
+            (hx('#f2a65a'), hx('#fff0d8'), hx('#e86a3a'))]   # cá chép vàng cam
+    return stack([sheet([fish_frame(b, be, fi, f) for f in range(2)]) for (b, be, fi) in rows])
+
+
+def splash():
+    """Toé nước nhẹ: 5 khung 18x10, giọt bắn lên thành hình quạt rồi rơi."""
+    frames = []
+    drops = [(-6, 2.2), (-3, 3.2), (0, 3.8), (3, 3.2), (6, 2.2), (-8, 1.2), (8, 1.2)]
+    for k in range(5):
+        L = Layer(18, 10)
+        t = (k + 0.8) / 5.2
+        for (vx, vy) in drops:
+            x = 9 + vx * t
+            y = 9 - vy * 8 * t * (1 - t) * 1.0 - (0 if k < 4 else -1)
+            if y < 10:
+                L.put(x, y, MOON['l3'] if k < 3 else MOON['l2'])
+                if k < 2:
+                    L.put(x, y + 1, MOON['l2'])
+        if k < 3:
+            L.rect(9 - 2 - k, 9, 9 + 3 + k, 10, MOON['l2'])
+        frames.append(L.img)
+    return sheet(frames)
+
+
+def incense():
+    """Khói nhang mảnh, 4 khung 12x26, cuộn lượn dần lên và tan; đáy là đầu nhang."""
+    frames = []
+    for k in range(4):
+        L = Layer(12, 26)
+        for i in range(26):
+            y = 25 - i
+            u = i / 25
+            x = 6 + math.sin(i * 0.38 + k * 1.57) * (0.6 + u * 3.2)
+            if bay(int(x), y) < 0.95 - u * 0.75:
+                L.put(x, y, mix(MOON['l3'], MOON['l1'], u))
+        frames.append(L.img)
+    return sheet(frames)
 
 
 def ripple():
@@ -373,7 +420,9 @@ def main():
     meridian().save(OUT / 'fx-meridian.png', optimize=True)
     strip(320, 30, (hx('#ffffff'), hx('#fbefd6')), 0.55, 1.3).save(OUT / 'fx-haze-day.png', optimize=True)
     maidens().save(OUT / 'fx-maiden.png', optimize=True)
-    sheet([blue_flame(s, g) for s, g in ((3, 1.0), (9, 1.25), (14, 0.9), (22, 1.15))]).save(OUT / 'fx-flame-blue.png', optimize=True)
+    fish().save(OUT / 'fx-fish.png', optimize=True)
+    splash().save(OUT / 'fx-splash.png', optimize=True)
+    incense().save(OUT / 'fx-incense.png', optimize=True)
     ripple().save(OUT / 'fx-ripple.png', optimize=True)
     shooting().save(OUT / 'fx-shooting.png', optimize=True)
     star().save(OUT / 'fx-star.png', optimize=True)

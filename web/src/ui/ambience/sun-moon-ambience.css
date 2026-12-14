@@ -1,7 +1,8 @@
 /* Hoạt ảnh nền Sun & Moon Goddess (SunMoonAmbience.tsx). Ảnh nền là cảnh 640x360 phủ kín khung nhìn, neo đáy:
  * máy tính căn giữa; điện thoại Ngày lệch trái 12%, Đêm lệch phải 88% (skins/sun-moon-goddess.css). --S là cỡ một
  * điểm ảnh gốc trên màn hình, --ox là chỗ mép trái cảnh, nên một vật đặt bằng --x, --y (toạ độ gốc) nằm đúng lên vật
- * trong ảnh. Sprite vẽ bằng web/scripts/skin-decor/sun_moon_fx.py. Màu là token --sm-* trong skins/sun-moon-goddess.css. */
+ * trong ảnh. Khung định vị dùng :where để chỉ nặng bằng một lớp, nên luật riêng của từng vật viết sau (cỡ quầng sáng,
+ * cỡ sprite nhiều khung, sương trải ngang) được áp đúng. Sprite vẽ bằng web/scripts/skin-decor/sun_moon_fx.py. Màu là token --sm-* trong skins/sun-moon-goddess.css. */
 .wca-sunmoon {
   container-type: size;
   --px: 0.5;
@@ -19,9 +20,10 @@
   .wca-sunmoon[data-mode='night'] { --px: 0.88; }
 }
 .wcs-scene { position: absolute; inset: 0; }
-.wcs-scene :is(.wcs-glow, .wcs-rays, .wcs-pennant, .wcs-sheen, .wcs-fog, .wcs-beam, .wcs-meridian, .wcs-flame, .wcs-spark,
+.wcs-scene :where(.wcs-glow, .wcs-rays, .wcs-pennant, .wcs-sheen, .wcs-fog, .wcs-beam, .wcs-meridian, .wcs-flame, .wcs-spark,
 .wcs-ember, .wcs-mote, .wcs-glint, .wcs-doves, .wcs-parade, .wcs-confetti i, .wcs-star, .wcs-pillar, .wcs-beam-mote,
-.wcs-flame-blue, .wcs-bloom, .wcs-ripple, .wcs-shooting, .wcs-keeper, .wcs-pray-ring, .wcs-pray-mote) {
+.wcs-bloom, .wcs-ripple, .wcs-shooting, .wcs-keeper, .wcs-pray-ring, .wcs-pray-mote, .wcs-aura-mote, .wcs-incense, .wcs-fish,
+.wcs-splash) {
   position: absolute;
   left: calc(var(--ox) + var(--x) * var(--S));
   top: calc(100cqh - (360 - var(--y)) * var(--S));
@@ -246,11 +248,33 @@
 .wcs-beam-mote { --c: var(--silver); animation: wcs-beam-mote calc(5s + var(--i) * 0.6s) linear calc(var(--i) * -1.4s) infinite; }
 @keyframes wcs-beam-mote { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 0.8; } 100% { transform: translateY(calc(-150 * var(--S))); opacity: 0; } }
 .wcs-crescent { --c: var(--moon); animation: wcs-breathe 7s ease-in-out infinite; }
-.wcs-flame-blue {
-  background: url('/art/skins/sun-moon-goddess/fx-flame-blue.png') 0 0 / 400% 100% no-repeat;
-  animation: wcs-flame 0.64s steps(4) infinite;
+/* Nữ thần quỳ lơ lửng trong lòng trăng: hào quang thở chậm, đốm sáng bay lên từ khoảng trống dưới gối. */
+.wcs-aura { --c: var(--silver); animation: wcs-breathe 6s ease-in-out infinite; }
+.wcs-aura-mote {
+  --c: var(--silver);
+  background: var(--c); box-shadow: 0 0 calc(2 * var(--S)) var(--c);
+  opacity: 0;
+  animation: wcs-aura-mote calc(3.6s + var(--i) * 0.5s) ease-out calc(var(--i) * -0.9s) infinite;
 }
-.wcs-bowl { --c: var(--moon); animation: wcs-flicker 2.2s steps(1) infinite; }
+@keyframes wcs-aura-mote {
+  0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; }
+  100% { transform: translate(calc(((var(--i) % 3) - 1) * 3 * var(--S)), calc(-34 * var(--S))); opacity: 0; }
+}
+/* Bàn thờ dưới chân tượng: khói nhang cuộn lên rồi tan, đầu nhang đỏ hồng, nến lập loè. */
+.wcs-incense {
+  background: url('/art/skins/sun-moon-goddess/fx-incense.png') 0 0 / 400% 100% no-repeat;
+  opacity: 0.75;
+  transform-origin: 50% 100%;
+  animation: wcs-incense calc(2.4s + var(--i) * 0.4s) steps(1) calc(var(--i) * -0.7s) infinite,
+    wcs-sway calc(5s + var(--i) * 0.8s) ease-in-out calc(var(--i) * -1.3s) infinite;
+}
+.wcs-incense.wcs-puff { opacity: 1; animation: wcs-incense 0.6s steps(1) infinite, wcs-puff 2.6s ease-out both; }
+@keyframes wcs-incense { 0% { background-position-x: 0; } 25% { background-position-x: 33.333%; } 50% { background-position-x: 66.667%; } 75% { background-position-x: 100%; } }
+@keyframes wcs-sway { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-8deg); } }
+@keyframes wcs-puff { 0% { transform: scale(1, 0.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.6, 1.5) translateY(calc(-6 * var(--S))); opacity: 0; } }
+.wcs-ember-tip { --c: var(--fire); animation: wcs-flicker calc(1.6s + var(--i) * 0.4s) steps(1) infinite; }
+.wcs-candle { --c: var(--warm); animation: wcs-flicker calc(1.4s + var(--i) * 0.5s) steps(1) calc(var(--i) * -0.6s) infinite; }
+.wcs-far-light { --c: var(--warm); animation: wcs-breathe calc(4s + (var(--i) % 4) * 1.3s) ease-in-out calc(var(--i) * -1.1s) infinite; }
 .wcs-doorway { --c: var(--warm); animation: wcs-breathe 5s ease-in-out infinite; }
 .wcs-window { --c: var(--warm); animation: wcs-flicker calc(2.8s + var(--i) * 0.6s) steps(1) calc(var(--i) * -0.8s) infinite; }
 .wcs-lamp { --c: var(--moon); animation: wcs-flicker calc(2s + var(--i) * 0.5s) steps(1) infinite; }
@@ -278,6 +302,34 @@
   animation: wcs-ripple calc(5s + var(--i) * 1.7s) steps(1) calc(var(--i) * 2.1s) infinite;
 }
 .wcs-ripple.wcs-once { animation: wcs-ripple-once 2s steps(1) both; }
+.wcs-ripple.wcs-leap-ripple { animation: wcs-ripple-once 1.6s steps(1) var(--t, 0s) both; }
+
+/* Cá nhảy khỏi mặt hồ: bay theo đường cong 30 điểm ảnh theo hướng --d, đầu ngóc lên rồi chúc xuống, đuôi quẫy;
+ * --k chọn hàng sprite (0 cá bạc, 1 cá chép). Toé nước ở chỗ nhảy lên và chỗ rơi xuống. */
+.wcs-fish {
+  background: url('/art/skins/sun-moon-goddess/fx-fish.png') 0 calc(var(--k) * 100%) / 200% 200% no-repeat;
+  opacity: 0;
+  animation: wcs-leap 1.4s linear calc(var(--t, 0s) + 0.1s) both, wcs-fin 0.2s steps(1) infinite;
+}
+@keyframes wcs-fin { 0% { background-position-x: 0; } 50% { background-position-x: 100%; } }
+@keyframes wcs-leap {
+  0% { transform: translate(0, calc(4 * var(--S))) scaleX(var(--d)) rotate(-60deg); opacity: 0; }
+  8% { transform: translate(calc(var(--d) * 2.5 * var(--S)), calc(-4 * var(--S))) scaleX(var(--d)) rotate(-52deg); opacity: 1; }
+  25% { transform: translate(calc(var(--d) * 8 * var(--S)), calc(-14 * var(--S))) scaleX(var(--d)) rotate(-32deg); }
+  50% { transform: translate(calc(var(--d) * 15 * var(--S)), calc(-19 * var(--S))) scaleX(var(--d)) rotate(0deg); }
+  75% { transform: translate(calc(var(--d) * 22 * var(--S)), calc(-14 * var(--S))) scaleX(var(--d)) rotate(34deg); }
+  92% { transform: translate(calc(var(--d) * 27.5 * var(--S)), calc(-4 * var(--S))) scaleX(var(--d)) rotate(55deg); opacity: 1; }
+  100% { transform: translate(calc(var(--d) * 30 * var(--S)), calc(4 * var(--S))) scaleX(var(--d)) rotate(64deg); opacity: 0; }
+}
+.wcs-splash {
+  background: url('/art/skins/sun-moon-goddess/fx-splash.png') 0 0 / 500% 100% no-repeat;
+  opacity: 0;
+  animation: wcs-splash 0.55s steps(1) var(--t, 0s) both;
+}
+@keyframes wcs-splash {
+  0% { background-position-x: 0; opacity: 1; } 20% { background-position-x: 25%; } 40% { background-position-x: 50%; }
+  60% { background-position-x: 75%; } 80% { background-position-x: 100%; opacity: 0.8; } 100% { background-position-x: 100%; opacity: 0; }
+}
 @keyframes wcs-ripple {
   0% { background-position-x: 0; opacity: 1; } 8% { background-position-x: 25%; } 16% { background-position-x: 50%; }
   24% { background-position-x: 75%; opacity: 0.8; } 32% { background-position-x: 100%; opacity: 0.6; } 40%, 100% { opacity: 0; }
@@ -358,7 +410,8 @@
 .wcs-keeping > .wcs-door { --c: var(--warm); animation: wcs-door 43s ease-in-out both; }
 @keyframes wcs-door { 0% { opacity: 0; } 3.49% { opacity: 1; } 9% { opacity: 0.2; } 90% { opacity: 0.2; } 96.98% { opacity: 1; } 100% { opacity: 0; } }
 .wcs-pray-glow { --c: var(--silver); animation: wcs-pray 43s ease-in-out both; }
-.wcs-pray-bowl { --c: var(--moon); }
+.wcs-pray-goddess { --c: var(--moon); }
+.wcs-pray-altar { --c: var(--warm); }
 @keyframes wcs-pray { 0%, 41.86% { opacity: 0; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } 55.81% { opacity: 0.9; } 59.3%, 100% { opacity: 0; transform: scale(1); } }
 .wcs-pray-ring {
   border: calc(1 * var(--S)) solid color-mix(in srgb, var(--silver) 80%, transparent);
