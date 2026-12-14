@@ -1,8 +1,8 @@
 # Báo cáo Role 2: Board Cutscene / Trailer Shop
 
-- **Cập nhật:** 2026-12-13
-- **Nhánh hiện tại:** `design/role2-sakura-trailer` (tiếp nối PR #32 đã merge cho `horrorfic-chess`)
-- **Trạng thái:** Chủ dự án đã duyệt và xác nhận tích hợp vào Shop cho cả `horrorfic-chess` và `sakura-blossom`.
+- **Cập nhật:** 2026-12-14
+- **Nhánh hiện tại:** `design/role2-royal-crimson-trailer` (tiếp nối PR #32 đã merge cho `horrorfic-chess` và PR #44 đã merge cho `sakura-blossom`)
+- **Trạng thái:** Chủ dự án đã duyệt và xác nhận tích hợp vào Shop cho cả `horrorfic-chess`, `sakura-blossom` và `royal-crimson`.
 
 ---
 
@@ -59,19 +59,46 @@
 
 ---
 
-## 3. Tích hợp mã nguồn (đúng phạm vi Role 2)
-- `web/src/shop/cutscenes/trailers.ts`: đăng ký tài nguyên trailer theo mã skin (`horrorfic-chess`, `sakura-blossom`) qua `getSkinTrailer`.
-- `web/src/shop/cutscenes/TrailerPlayer.tsx`: trình phát nhẹ WebM/MP4, phóng pixel `image-rendering: pixelated`, nút Tạm dừng/Phát và Tắt/Bật tiếng, tự fallback tắt tiếng nếu trình duyệt chặn autoplay có âm thanh, và hiển thị ảnh tĩnh `preview.png` (không tự phát video) khi bật `prefers-reduced-motion` / `data-motion='reduce'`.
-- `web/src/shop/SkinShowcase.tsx` & `web/src/shop/showcase.css`: skin có trailer chạy `TrailerPlayer`, skin chưa có trailer giữ nguyên màn chiếu bàn cờ cũ; toàn bộ CSS chỉ dùng token màu của skin (không có mã màu cứng), responsive tốt từ `360px` đến `1440px`.
-- `web/src/shop/cutscenes/TrailerPlayer.test.tsx`: bộ unit & UI test kiểm tra đăng ký trailer (`horrorfic-chess` & `sakura-blossom`), phát/bỏ qua/xem lại/kết thúc và chế độ giảm chuyển động.
+## 3. Sản phẩm bàn giao — Skin `royal-crimson` (Hoàng Gia Đỏ · Sử thi)
+
+### Tài nguyên video & poster (`web/public/art/skins/royal-crimson/trailer/`)
+
+| File | Định dạng & Codec | Độ phân giải / FPS | Thời lượng | Dung lượng | Mục đích |
+|---|---|---|---|---|---|
+| `trailer.webm` | WebM (VP9 CRF 34 + Opus 80 kbps) | `960×540` (phóng nguyên 2× từ `480×270`), `30 fps` | `33.0s` | `~2.5 MB` | Nguồn ưu tiên trên trình duyệt hiện đại |
+| `trailer.mp4` | MP4 (H.264 Main L3.1 + AAC 96 kbps, `+faststart`) | `960×540` (phóng nguyên 2× từ `480×270`), `30 fps` | `33.0s` | `~1.9 MB` | Nguồn dự phòng cho Safari / iOS |
+| `preview.png` | PNG 256-color tối ưu | `960×540` | Tĩnh | `~21 KB` | Poster nạp tức thì & hiển thị khi bật giảm chuyển động |
+
+### Cấu trúc trailer (đại sảnh vương quyền oai phong · 33 giây)
+- **Hồi 1 — Câu chuyện Đại Sảnh Cung Điện (0:00 – 0:13.0):**
+  - **S01 (0–3.2s):** Đại sảnh thảm đỏ cung điện (tường gấm `bg-damask`, ốp tường `bg-frieze`, 4 cột cẩm thạch mạ vàng, cửa kính màu nắng xiên, hai cờ hiệu `bg-banner`, Vương miện `bg-crown` trên bệ nhung tỏa hào quang `holy/sunburst` & Rương báu `bg-chest` lóe tia `fx-glint`); Tốt Ngự Lâm (`wp`) bước dọc thảm đỏ kính lễ Vương miện (`t=1.80s`).
+  - **S02 (3.2–6.8s):** Hai Vương triều Ngà Vàng (`wn` quay sang phải) và Hắc Thiết (`bn` quay sang trái) tiến vào khóa đội hình đối diện nhau cùng `castle.wav`.
+  - **S03 (6.8–11.0s):** Cảnh giao chiến 4 nhịp theo phong cách Soul Knight: Mã Đen gồng người lấy đà húc thẳng vào Tốt Ngự Lâm (`t=7.42s`, *hitstop* + `impacts/hit-spark`) hất văng Tốt trắng trượt dài sang trái → Hậu Trắng lao tới giương **Kiếm Vàng Hoàng Kim** vung đường chém bán nguyệt (`t=8.82s`, *hitstop* + `impacts/parry` + hit-spark) hất bay Mã Đen về phải → hai đội quân tiến lên xếp hàng đối đầu nghiêm trang (viền điện ảnh & tia lửa giao tranh).
+  - **S04 (11.0–13.0s):** Đường kiếm quang mở **Banner Huy Hiệu Hoàng Gia** (viền mạ vàng nạm ruby thật từ `frame.png`, 2 Khiên Vua, chữ nổi khối ánh kim `HOÀNG GIA ĐỎ · ROYAL CRIMSON`, huy hiệu `✦ SỬ THI ✦`).
+- **Hồi 2 — Trình diễn tài nguyên & kho VFX Sử thi thật Role 3 (0:13.0 – 0:29.5):**
+  - **S05 (13.0–16.5s):** Lướt cận `1:1` trên bàn cờ Tứ Diệp thật `360×360` (`board.png`, `frame.png`) rồi thu toàn cảnh kèm Thẻ Hoàng Gia.
+  - **S06 (16.5–20.0s):** Sân khấu Ngà Hoàng Gia / Nhung Đen trưng bày đủ **12 quân Giáp & Lụa** đang phát hào quang **`fx/idle-*.png` thật**, kèm 4 thẻ phóng cận `2×` (`Vua Vương Miện`, `Hậu Miện Ngọc`, `Xe Tháp Nhung`, `Tốt Ngự Lâm`).
+  - **S07 (20.0–23.5s):** Phóng cận `2×` nối tiếp `fx/move.png` và **3 chiêu ăn quân riêng theo từng loại quân**: Xe đập khiên (`capture-rook.png`), Tượng giáng sét vàng (`capture-bishop.png`) và Hậu chém kiếm hoàng kim (`capture-royal.png`).
+  - **S08 (23.5–26.5s):** Phóng cận `2×` Lễ Đăng Quang Phong Cấp (`fx/promote.png` đủ 12 khung cột sáng biến `wp` → `wq` kèm `promote.wav`).
+  - **S09 (26.5–29.5s):** Chiếu Hết rơi Vương Miện (`fx/mate.png` 12 khung) & Pháo Hoa Chiến Thắng (`fx/result-win.png` 24 khung) kèm `check.wav` & `game-win.wav`.
+- **Hồi 3 — Hạ màn Shop (0:29.5 – 0:33.0):**
+  - **S10 (29.5–33.0s):** End Card sưu tập Sử thi đặt cạnh bàn cờ 32 quân đầy đủ, mô tả chính thức trong Shop và nút `✦ XEM TRONG SHOP ✦` lướt ánh kim.
 
 ---
 
-## 4. Nguồn & Giấy phép tài nguyên
-- **Hình ảnh bàn cờ, quân cờ, khung, đạo cụ & VFX trong trận:** Tài nguyên gốc của Role 3 trong `web/public/art/skins/horrorfic-chess/` và `web/public/art/skins/sakura-blossom/`.
-- **Cảnh nền & hiệu ứng dựng thêm:** Dựng procedural pixel art bằng `pixelcore` (MIT) & `pixelfx` (MIT — Horrorfic: `spawn/spawn-portal`, `shadow/shadow-flames`, `explosions/plasma-explosion`, `melee/double-slash`; Sakura: `nature/healing-bloom`, `nature/leaf-storm`).
+## 4. Tích hợp mã nguồn (đúng phạm vi Role 2)
+- `web/src/shop/cutscenes/trailers.ts`: đăng ký tài nguyên trailer theo mã skin (`horrorfic-chess`, `sakura-blossom`, `royal-crimson`) qua `getSkinTrailer`.
+- `web/src/shop/cutscenes/TrailerPlayer.tsx`: trình phát nhẹ WebM/MP4, phóng pixel `image-rendering: pixelated`, nút Tạm dừng/Phát và Tắt/Bật tiếng, tự fallback tắt tiếng nếu trình duyệt chặn autoplay có âm thanh, và hiển thị ảnh tĩnh `preview.png` (không tự phát video) khi bật `prefers-reduced-motion` / `data-motion='reduce'`.
+- `web/src/shop/SkinShowcase.tsx` & `web/src/shop/showcase.css`: skin có trailer chạy `TrailerPlayer`, skin chưa có trailer giữ nguyên màn chiếu bàn cờ cũ; toàn bộ CSS chỉ dùng token màu của skin (không có mã màu cứng), responsive tốt từ `360px` đến `1440px`.
+- `web/src/shop/cutscenes/TrailerPlayer.test.tsx`: bộ unit & UI test kiểm tra đăng ký trailer (`horrorfic-chess`, `sakura-blossom`, `royal-crimson`), phát/bỏ qua/xem lại/kết thúc và chế độ giảm chuyển động.
+
+---
+
+## 5. Nguồn & Giấy phép tài nguyên
+- **Hình ảnh bàn cờ, quân cờ, khung, đạo cụ & VFX trong trận:** Tài nguyên gốc của Role 3 trong `web/public/art/skins/horrorfic-chess/`, `web/public/art/skins/sakura-blossom/` và `web/public/art/skins/royal-crimson/`.
+- **Cảnh nền & hiệu ứng dựng thêm:** Dựng procedural pixel art bằng `pixelcore` (MIT) & `pixelfx` (MIT — Horrorfic: `spawn/spawn-portal`, `shadow/shadow-flames`, `explosions/plasma-explosion`, `melee/double-slash`; Sakura: `nature/healing-bloom`, `nature/leaf-storm`; Royal Crimson: `impacts/hit-spark`, `impacts/parry`, `holy/sunburst`, `pickups/collect-burst`).
 - **Âm thanh & SFX:**
-  - Nhạc nền dark-fantasy 128 BPM (Horrorfic) & Koto/Kalimba ngũ cung 96 BPM (Sakura): tự tổng hợp bằng mã nguồn (original procedural audio, không bản quyền bên thứ ba).
+  - Nhạc nền dark-fantasy 128 BPM (Horrorfic), Koto/Kalimba ngũ cung 96 BPM (Sakura) & Giao hưởng kèn đồng/dàn dây 112 BPM (Royal Crimson): tự tổng hợp bằng mã nguồn (original procedural audio, không bản quyền bên thứ ba).
   - Hiệu ứng trong trận: dùng lại bộ SFX có sẵn trong repo (`web/public/audio/sfx/royal-crimson/` và `web/public/audio/sfx/sakura-blossom/`).
   - Hiệu ứng chuyển cảnh/chuông gió/va chạm (`impact-bass-1/2`, `riser`, `whoosh`, `whoosh-short`, `whoosh-cinematic`, `chime`, `pop`, `sparkle`): từ thư viện Pixabay đi kèm gói `media-use` theo **Pixabay Content License** (miễn phí cho mục đích thương mại và phi thương mại, không yêu cầu ghi nguồn bắt buộc).
 - **Chữ tiếng Việt trong video:** Render từ bộ font hệ thống mã nguồn mở `DejaVu Sans Bold` (Bitstream Vera / DejaVu free license) với ngưỡng pixel cứng.
