@@ -149,6 +149,20 @@ Chủ dự án đã duyệt trọn bộ Art (v6 dáng quân cờ đường cong 
 2. Phone has no frame, so `ambient` (frame only) does not show on phones; a skin's identity on phones is squares + pieces + one-shot VFX.
 3. `royal-crimson` sits close to the check/danger red; its board VFX must shift toward wine or gold.
 
+## Cập nhật skin Hoàng Gia (`royal-crimson`, Epic)
+
+- **Lý do chỉnh sửa:** Sửa bảng màu ô cờ cũ (trắng kem trùng quân Trắng, đỏ thẫm trùng phụ kiện Đen), bỏ dải thảm đỏ ở 2 cột giữa gây khó nhìn, thay họa tiết ô cờ và đồng bộ độ sáng phụ kiện 12 quân.
+- **Bảng màu bàn cờ mới (`skin.json`):**
+  - `--sq-light`: `#b59f88` (nâu cát ấm, `L* ~67`)
+  - `--sq-dark`: `#a33f44` (đỏ Hoàng Gia ấm sáng vừa, `L* ~40`; chênh **25 L\*** giữa ô sáng/tối, tách rõ thân quân Đen)
+- **Nền bàn cờ & Pattern (`light.png`, `dark.png`, `board.png`):**
+  - Bỏ hoàn toàn thảm đỏ giữa; `board.png` (320×320) đồng bộ 8×8 từ `light.png` & `dark.png` (40×40).
+  - Pattern **Tứ Diệp (Quatrefoil) + khung thoi ogee nhạt** (pha 12–17% so với nền) để dịu mắt, không tranh nổi bật với quân.
+- **12 quân cờ (`pieces/{wk..bp}.png`):**
+  - Cả phe Trắng và phe Đen đều dùng phụ kiện **tông sáng đồng nhất**: đỏ Hoàng Gia rõ sắc sáng hơn gốc 1 bậc (`#b81e3a` / `#e02d4c` / `#ff5e78`) và vàng hoàng kim sáng (`#d8a438` / `#f8d878` / `#fff4c2` bên Trắng; `#b88628` / `#f2ca60` / `#fff0b3` bên Đen).
+- **Ảnh preview Shop & Script:** Xuất mới `preview.png` (180×180px), script tái tạo `web/scripts/skin-decor/royal_crimson_rework.py` (PNG filter=0).
+- **Kiểm định `verify-skin.mjs royal-crimson`:** **17/17 PASS** (`k: 29`, `q: 35`, `r: 34`, `b: 42`, `n: 32`, `p: 38 L*`; ô sáng/tối `25 L*`).
+
 ## Nâng cấp UI hiển thị ô đi của quân (toàn bộ skin + Ngày/Đêm)
 
 - **Kích thước & kỹ thuật:** Thay chấm vuông `8×8px` cũ thành **8 sprite pixel art `16×16px`** (`calc(var(--px) * 16)`, viền tối 1px, alpha nhị phân 0/255, PNG filter=0), gắn trực tiếp cho PixelBoard qua `.wcb-sq.tgt::after` trong `web/src/ui/board-effects.css` (script sinh: `web/scripts/skin-decor/move_indicators.py`).
@@ -159,6 +173,6 @@ Chủ dự án đã duyệt trọn bộ Art (v6 dáng quân cờ đường cong 
   - `pet-board`: `web/public/art/skins/pet-board/target.png` — Dấu chân thú cưng cam san hô (`#f26344` / viền `#3d1810`).
   - `royal-crimson`: `web/public/art/skins/royal-crimson/target.png` — Hoa bách hợp / Vương miện mini vàng kim (`#ffdc5e` / viền `#331018`).
   - `horrorfic-chess`: `web/public/art/skins/horrorfic-chess/target.png` — Đầu lâu ngà trắng (`#ede4cf` / viền `#0b0810`).
-  - `sun-moon-goddess`: tách theo miền bàn cờ qua `[data-sq]` — nửa **Sun** (hàng 1–4) dùng `target-sun.png` (Mặt Trời cam vàng sáng `#ffbe2e` / `#e87814`), nửa **Moon** (hàng 5–8) dùng `target-moon.png` (Trăng Khuyết xanh lam đậm `#20b2e8` / `#0e72b8`).
+  - `sun-moon-goddess`: tách theo miền bàn cờ qua `[data-sq]` — nửa **Sun** (hàng 1–4) dùng `target-sun.png` (Mặt Trời cam vàng sáng `#ffbe2e` / `#e87814`), nửa **Moon** (hàng 5–8) dùng `target-moon.png` (Trăng Khuyết thon mảnh xanh lam đậm `#20b2e8` / `#0e72b8` kèm 2 chấm sao 1px trắng).
 - **Lưu ý cho Role 1:** PixelBoard đã tự nhận toàn bộ 8 sprite mới qua `web/src/ui/board-effects.css`; nếu muốn đồng bộ thêm màu fallback `--target-dot` trên `GameBoard.tsx` (react-chessboard), bám theo mã màu chính ở bảng trên.
 
