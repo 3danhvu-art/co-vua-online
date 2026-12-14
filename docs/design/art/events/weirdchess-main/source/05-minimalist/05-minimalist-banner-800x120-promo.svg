@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="120" viewBox="0 0 800 120" role="img" aria-labelledby="title desc">
+  <title id="title">WeirdChess · Minimalist</title>
+  <desc id="desc">The white knight framed by the diagonal of a Nordic fjord. SKIN HUYỀN THOẠI · MINIMALIST.</desc>
+  <g id="fjord">
+    <path id="midnight" fill="#111c2b" d="M0 0H800V120H0Z"/>
+    <path id="graphite" fill="#18202a" d="M0 120L288 0H469L319 120Z"/>
+    <path id="cool-shadow" fill="#24374b" d="M288 120L438 0H800V120Z"/>
+    <path id="slate" fill="#668096" d="M458 120L608 0H800V120Z"/>
+    <path id="ridge-light" fill="#bec8d6" d="M599 120L749 0H800V120Z"/>
+    <path id="far-face" fill="#18202a" d="M625 120L733 34 800 76V120Z"/>
+    <path id="near-face" fill="#24374b" d="M733 34L800 76V120H777Z"/>
+    <path id="foreland" fill="#111c2b" d="M0 120L418 77 523 106 620 106 665 120Z"/>
+  </g>
+  <path id="target-red" d="M416 120L566 0H608L458 120Z" fill="#e53935"/>
+  <defs>
+    <path id="knight-form" d="M20 77H28L23 51 31 25 44 13 50 19 56 15.5 78 33 71 45.5 54 40.5 48 48.5 74 67 68 77H80V90H20Z"/>
+    <clipPath id="knight-mask">
+      <use xlink:href="#knight-form"/>
+    </clipPath>
+  </defs>
+  <g id="minimalist-white-knight" transform="translate(500 -2) scale(1.2)">
+    <use id="hard-shadow" xlink:href="#knight-form" transform="translate(2.2 2.6)" fill="#161c26" opacity=".30"/>
+    <use id="white-silhouette" xlink:href="#knight-form" fill="#ffffff"/>
+    <g id="facets" clip-path="url(#knight-mask)">
+      <path id="mane" fill="#e0e6ee" d="M20 13H44L37 44 56 61 48 77H20Z"/>
+      <path id="jaw" fill="#bec8d6" d="M46 39.5L76 43.5 58 56.5 44 48.5Z"/>
+      <path id="foot" fill="#bec8d6" d="M20 77H44V90H20Z"/>
+    </g>
+  </g>
+  <g id="typography" font-family="Montserrat, sans-serif" font-weight="700">
+    <path id="legendary-rule" d="M68 31h34v5h-34Z" fill="#e53935"/>
+    <text x="114" y="40" font-size="19" letter-spacing="2.5" fill="#bec8d6">SKIN HUYỀN THOẠI</text>
+    <text x="64" y="96" font-size="58" letter-spacing="-1.6" fill="#f5eddb">MINIMALIST</text>
+  </g>
+  <g id="bevel-annotations" fill="#bec8d6" font-size="9">
+    <g id="fjord-index" opacity=".46" transform="translate(451 80) rotate(-38.659808)">
+      <path d="M-16 -3H-5" stroke="#bec8d6" stroke-width="1"/>
+      <text font-family="Montserrat, sans-serif" font-weight="700" letter-spacing="1.45">FJORD / 01</text>
+    </g>
+    <g id="facet-signature" opacity=".51" transform="translate(664 107) rotate(-38.531583)">
+      <text font-family="DejaVu Sans Mono, monospace" font-weight="400" letter-spacing="1.25">FACET / STUDY</text>
+    </g>
+  </g>
+</svg>
