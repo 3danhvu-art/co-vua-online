@@ -174,22 +174,23 @@
   outline-offset: 2px;
 }
 
-/* 10s countdown progress bar along the bottom edge */
+/* 10s countdown progress bar along the bottom edge (thin & subtle) */
 .wcl-progress-track {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 5;
-  height: 4px;
-  background: var(--panel-2);
+  height: 2px;
+  background: transparent;
   pointer-events: none;
 }
 
 .wcl-progress-fill {
   height: 100%;
   width: 100%;
-  background: var(--accent-deco);
+  background: var(--text-2);
+  opacity: 0.35;
   transform-origin: left center;
   animation: wcl-countdown 10s linear forwards;
 }

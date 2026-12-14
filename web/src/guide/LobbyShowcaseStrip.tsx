@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { LESSONS } from '../courses/data';
 import { loadCourseProgress } from '../courses/storage';
@@ -104,12 +104,27 @@ export default function LobbyShowcaseStrip({
   const count = banners.length;
   const safeIdx = count > 0 ? slideIdx % count : 0;
 
+  const remainingMsRef = useRef(LOBBY_STRIP_INTERVAL_MS);
+  const startedAtRef = useRef(0);
+  const lastSlideRef = useRef(safeIdx);
+
+  if (lastSlideRef.current !== safeIdx) {
+    lastSlideRef.current = safeIdx;
+    remainingMsRef.current = LOBBY_STRIP_INTERVAL_MS;
+  }
+
   useEffect(() => {
     if (paused || count <= 1) return;
-    const id = window.setInterval(() => {
+    startedAtRef.current = Date.now();
+    const id = window.setTimeout(() => {
+      remainingMsRef.current = LOBBY_STRIP_INTERVAL_MS;
       setSlideIdx((cur) => (cur + 1) % count);
-    }, LOBBY_STRIP_INTERVAL_MS);
-    return () => window.clearInterval(id);
+    }, remainingMsRef.current);
+    return () => {
+      window.clearTimeout(id);
+      const elapsed = Date.now() - startedAtRef.current;
+      remainingMsRef.current = Math.max(50, remainingMsRef.current - elapsed);
+    };
   }, [paused, count, safeIdx]);
 
   if (count === 0) return null;
@@ -191,6 +206,7 @@ export default function LobbyShowcaseStrip({
             <div
               key={safeIdx}
               className={`wcl-progress-fill${paused ? ' paused' : ''}`}
+              style={{ animationDuration: `${LOBBY_STRIP_INTERVAL_MS}ms` }}
             />
           </div>
         </>

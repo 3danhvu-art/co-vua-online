@@ -74,6 +74,27 @@ describe('LobbyShowcaseStrip (Banner ảnh pixel nguyên khung, tối đa 10 ả
     expect(screen.getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true');
   });
 
+  it('giữ đúng phần thời gian còn lại khi tạm dừng giữa chừng và tiếp tục chạy khớp thanh tiến độ', () => {
+    render(
+      <MemoryRouter>
+        <LobbyShowcaseStrip />
+      </MemoryRouter>,
+    );
+
+    const region = screen.getByRole('region', { name: 'Banner nổi bật WeirdChess' });
+    act(() => vi.advanceTimersByTime(4000));
+    fireEvent.mouseEnter(region);
+    act(() => vi.advanceTimersByTime(LOBBY_STRIP_INTERVAL_MS));
+    expect(screen.getAllByRole('tab')[0].getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.mouseLeave(region);
+    act(() => vi.advanceTimersByTime(5900));
+    expect(screen.getAllByRole('tab')[0].getAttribute('aria-selected')).toBe('true');
+
+    act(() => vi.advanceTimersByTime(100));
+    expect(screen.getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true');
+  });
+
   it('cập nhật số liệu tiến độ thật trên ảnh 3 (Khóa học & Puzzle) từ localStorage', () => {
     localStorage.setItem('co-vua:puzzles', JSON.stringify({
       rating: 1120, streak: 3, bestStreak: 7, solvedIds: ['p1', 'p2', 'p3'], failedIds: [],
