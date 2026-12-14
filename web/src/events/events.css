@@ -708,67 +708,236 @@
   gap: 10px;
 }
 
-.wcev-card-grid {
+.wcev-event-stack {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 18px;
+  gap: 22px;
 }
 
-.wc .wc-panel.wcev-event-card {
-  padding: 0;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+.wcev-breadcrumb-row {
+  display: flex;
+  align-items: center;
+}
+
+/* Anime-game full-bleed Event Stage: 1 full-width row = 1 monumental event card */
+.wcev-stage-card {
+  position: relative;
+  min-height: 310px;
+  padding: 18px 20px 20px;
+  border: 3px solid var(--edge);
+  box-shadow: 6px 6px 0 var(--shadow);
+  background: var(--promo-bg);
+  color: var(--promo-ink);
   overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-.wc .wc-panel.wcev-event-card::before,
-.wc .wc-panel.wcev-event-card::after {
-  content: none;
+.wcev-stage-card.wcev-detail-stage {
+  min-height: 320px;
 }
 
-.wcev-card-art {
-  aspect-ratio: 20 / 3;
-  background: var(--band);
-  border-bottom: 3px solid var(--edge);
-  overflow: hidden;
-}
-
-.wcev-card-art img {
-  display: block;
+.wcev-cover-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   image-rendering: pixelated;
+  transition: transform 240ms ease-out;
 }
 
-.wcev-card-body {
-  padding: 14px 16px;
+.wcev-stage-card:hover .wcev-cover-img {
+  transform: scale(1.02);
+}
+
+/* Selective top-left + bottom vignette leaves center-right artwork bright and crystal clear */
+.wcev-cover-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 72% 78% at 14% 16%,
+      color-mix(in srgb, var(--wcev-tint, var(--promo-bg)) 90%, transparent) 0%,
+      color-mix(in srgb, var(--wcev-tint, var(--promo-bg)) 58%, transparent) 52%,
+      transparent 88%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 48%,
+      color-mix(in srgb, var(--promo-bg) 78%, transparent) 100%
+    );
+  box-shadow: inset 5px 0 0 var(--wcev-stripe, var(--accent));
+}
+
+.wcev-stage-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.wcev-stage-heading {
   display: grid;
+  gap: 6px;
+  max-width: 54ch;
+}
+
+.wc .wcev-stage-heading :is(h1, h2) {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
   gap: 8px;
-  align-content: start;
+  font: 700 clamp(21px, 2.5vw, 29px) / 1.15 var(--font-pixel);
+  color: var(--promo-ink);
+  text-shadow: 2px 2px 0 var(--promo-bg);
 }
 
-.wcev-card-body h2 {
-  margin: 0;
-  font: 700 18px / 1.2 var(--font-pixel);
+.wcev-title-star {
+  color: var(--wcev-stripe, var(--accent));
+  flex: 0 0 auto;
 }
 
-.wcev-card-body p {
+.wcev-stage-time {
   margin: 0;
+  font: 700 13px / 1.25 var(--font-pixel);
+  color: var(--wcev-stripe, var(--promo-accent-2));
+  text-shadow: 1px 1px 0 var(--promo-bg);
+}
+
+.wcev-stage-blurb {
+  margin: 2px 0 0;
   font-size: 13.5px;
   line-height: 1.5;
-  color: var(--text-2);
+  color: var(--promo-ink);
+  text-shadow: 1px 1px 0 var(--promo-bg);
+  max-width: 48ch;
 }
 
-.wcev-card-foot {
-  padding: 12px 16px;
-  border-top: 2px solid var(--edge);
-  background: var(--panel-2);
+/* Top-right floating "? Xem nhanh" pill */
+.wcev-guide-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 12px 5px 7px;
+  border: 2px solid var(--promo-edge);
+  background: var(--backdrop);
+  color: var(--promo-ink);
+  font: 700 13px / 1 var(--font-pixel);
+  box-shadow: 3px 3px 0 var(--shadow);
+  cursor: pointer;
+}
+
+.wcev-guide-pill:hover,
+.wcev-guide-pill:focus-visible {
+  border-color: var(--wcev-stripe, var(--accent));
+  background: var(--promo-bg);
+  outline: none;
+}
+
+.wcev-guide-q {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--promo-edge);
+  background: var(--wcev-stripe, var(--accent));
+  color: var(--promo-bg);
+  font: 700 13px / 1 var(--font-pixel);
+}
+
+/* Bottom floating game-emblem buttons with protruding pixel icon medallions */
+.wcev-stage-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.wcev-emblem-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
+}
+
+.wcev-emblem-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 14px 6px 8px;
+  border: 2px solid var(--promo-edge);
+  background: color-mix(in srgb, var(--wcev-tint, var(--promo-bg)) 90%, transparent);
+  color: var(--promo-ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+  text-decoration: none;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, border-color 120ms ease-out;
+}
+
+.wcev-emblem-btn:hover,
+.wcev-emblem-btn:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--shadow);
+  border-color: var(--wcev-stripe, var(--accent));
+  outline: none;
+}
+
+.wcev-emblem-btn.primary {
+  border-color: var(--wcev-stripe, var(--accent));
+  background: color-mix(in srgb, var(--wcev-stripe, var(--accent)) 28%, var(--promo-bg));
+}
+
+.wcev-emblem-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  margin: -8px 0 -8px -2px;
+  border: 2px solid var(--wcev-stripe, var(--accent));
+  background: var(--promo-bg);
+  box-shadow: 2px 2px 0 var(--shadow);
+}
+
+.wcev-emblem-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.wcev-emblem-text {
+  display: grid;
+  gap: 1px;
+  text-align: left;
+}
+
+.wcev-emblem-text strong {
+  font: 700 13.5px / 1.15 var(--font-pixel);
+  color: var(--promo-ink);
+  text-shadow: 1px 1px 0 var(--promo-bg);
+}
+
+.wcev-emblem-text small {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--promo-ink-2);
 }
 
 .wcev-notice-list {
@@ -859,7 +1028,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wcev-modal,
-  .wcev-card-bg {
+  .wcev-card-bg,
+  .wcev-cover-img,
+  .wcev-emblem-btn {
     animation: none;
     transition: none;
   }
@@ -908,5 +1079,18 @@
   }
   .wcev-page {
     padding: 12px 12px 36px;
+  }
+  .wcev-stage-card {
+    min-height: 270px;
+    padding: 14px;
+    gap: 18px;
+  }
+  .wcev-stage-top {
+    flex-direction: column;
+  }
+  .wcev-stage-bottom,
+  .wcev-emblem-group {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

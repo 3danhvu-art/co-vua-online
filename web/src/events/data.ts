@@ -24,6 +24,7 @@ export type EventMilestone = {
 export type EventAction = {
   label: string;
   to: string;
+  icon?: string;
 };
 
 export type GameEvent = {
@@ -37,6 +38,7 @@ export type GameEvent = {
   duration: string;
   icon: string;
   banner: string;
+  cover: string;
   shortTitle: string;
   title: string;
   summary: string;
@@ -152,6 +154,7 @@ export function getGameEvents(): readonly GameEvent[] {
       duration: 'Còn 14 ngày · Mùa Nhật Nguyệt',
       icon: asset('art/skins/sun-moon-goddess/pieces/wk.png'),
       banner: asset('art/banners/update-news.png'),
+      cover: asset('art/events/cover-sun-moon.png'),
       shortTitle: 'Nhật Nguyệt Thần Điện',
       title: 'Sự kiện Ra mắt — Nhật Nguyệt Thần Điện',
       summary:
@@ -183,8 +186,8 @@ export function getGameEvents(): readonly GameEvent[] {
         'Sau khi sở hữu, nhấn trang bị trong Shop: giao diện Sảnh, bàn cờ và toàn bộ bộ quân sẽ đổi ngay lập tức.',
         'Đổi nút Ngày/Đêm ở góc phải trên cùng để chuyển nhanh giữa Nhật Điện và Nguyệt Điện bất cứ lúc nào.',
       ],
-      primaryAction: { label: 'Mở Shop Skin →', to: '/shop' },
-      secondaryAction: { label: 'Thử trên bàn cờ', to: '/bot' },
+      primaryAction: { label: 'Mở Shop Skin →', to: '/shop', icon: asset('art/skins/sun-moon-goddess/pieces/wk.png') },
+      secondaryAction: { label: 'Thử trên bàn cờ', to: '/bot', icon: asset('art/skins/sun-moon-goddess/pieces/bk.png') },
     },
     {
       id: 'horrorfic-night',
@@ -197,6 +200,7 @@ export function getGameEvents(): readonly GameEvent[] {
       duration: 'Đang mở tại Shop',
       icon: asset('art/skins/horrorfic-chess/pieces/bk.png'),
       banner: asset('art/banners/horrorfic-skin.png'),
+      cover: asset('art/events/cover-horrorfic.png'),
       shortTitle: 'Tử Địa Horrorfic Chess',
       title: 'Khám phá Tử Địa — Skin Horrorfic Chess',
       summary:
@@ -222,8 +226,8 @@ export function getGameEvents(): readonly GameEvent[] {
         'Mở Shop Skin và chọn thẻ Horrorfic Chess để xem trình diễn hiệu ứng di chuyển và ăn quân riêng biệt.',
         'Skin hỗ trợ đồng thời cả Cờ Cổ điển và chế độ WeirdChess (hiển thị đầy đủ huy hiệu kỹ năng ẩn).',
       ],
-      primaryAction: { label: 'Xem tại Shop →', to: '/shop' },
-      secondaryAction: { label: 'Đọc hướng dẫn Skin', to: '/guide' },
+      primaryAction: { label: 'Xem tại Shop →', to: '/shop', icon: asset('art/skins/horrorfic-chess/pieces/bk.png') },
+      secondaryAction: { label: 'Đọc hướng dẫn Skin', to: '/guide', icon: asset('art/analysis/book.png') },
     },
     {
       id: 'weird-mastery',
@@ -236,6 +240,7 @@ export function getGameEvents(): readonly GameEvent[] {
       duration: 'Thực chiến WeirdChess',
       icon: asset('art/icons/shield.png'),
       banner: asset('art/banners/weird-mode.png'),
+      cover: asset('art/events/cover-weird-mode.png'),
       shortTitle: 'Thử thách WeirdChess',
       title: 'Thực chiến WeirdChess — 11 Kỹ năng & 12 Thẻ bài',
       summary:
@@ -267,8 +272,8 @@ export function getGameEvents(): readonly GameEvent[] {
         'Bước 2: Vào Weird với máy để thực chiến — chuột trái đi thường giữ kín kỹ năng, chuột phải (hoặc giữ lâu trên điện thoại) để kích hoạt kỹ năng.',
         'Bước 3: Theo dõi thanh thời tiết và năng lượng để tung thẻ bài lật ngược thế cờ.',
       ],
-      primaryAction: { label: 'Đấu Bot Weird ngay →', to: '/weird-bot' },
-      secondaryAction: { label: 'Mở Set up Weird', to: '/setup' },
+      primaryAction: { label: 'Đấu Bot Weird ngay →', to: '/weird-bot', icon: asset('art/icons/shield.png') },
+      secondaryAction: { label: 'Mở Set up Weird', to: '/setup', icon: asset('art/cards/teleport.png') },
     },
     {
       id: 'puzzle-course-sprint',
@@ -281,6 +286,7 @@ export function getGameEvents(): readonly GameEvent[] {
       duration: 'Cập nhật tự động theo tài khoản',
       icon: asset('art/analysis/brilliant.png'),
       banner: asset('art/banners/courses-puzzles.png'),
+      cover: asset('art/events/cover-puzzles-courses.png'),
       shortTitle: 'Puzzle Streak & Khóa học',
       title: 'Đua chuỗi Puzzle Streak & Học viện Khai cuộc',
       summary:
@@ -307,8 +313,8 @@ export function getGameEvents(): readonly GameEvent[] {
         'Các chặng Khóa học kết nối trực tiếp sách khai cuộc ECO và engine Stockfish để cảnh báo nước lệch sách.',
         'Tiến độ của bạn được tự động đồng bộ lên tài khoản và hiển thị trực tiếp ngay trong bảng sự kiện này.',
       ],
-      primaryAction: { label: 'Vào luyện Puzzle →', to: '/puzzles' },
-      secondaryAction: { label: 'Mở Khóa học', to: '/courses' },
+      primaryAction: { label: 'Vào luyện Puzzle →', to: '/puzzles', icon: asset('art/analysis/brilliant.png') },
+      secondaryAction: { label: 'Mở Khóa học', to: '/courses', icon: asset('art/analysis/book.png') },
       hasLiveProgress: true,
     },
   ];

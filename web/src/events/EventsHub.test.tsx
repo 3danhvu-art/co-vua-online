@@ -120,4 +120,23 @@ describe('EventsHub (Thanh sự kiện /menu -> Popup To kiểu Genshin/HSR -> T
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.body.style.overflow).toBe('');
   });
+
+  it('trang /events hiển thị mỗi sự kiện 1 hàng lớn có ảnh bìa riêng, chữ nổi và nút huy hiệu tương tác', () => {
+    render(
+      <MemoryRouter initialEntries={['/events']}>
+        <Routes>
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/events/:eventId" element={<EventsPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const sunMoonTitle = screen.getByRole('heading', { name: /Sự kiện Ra mắt — Nhật Nguyệt Thần Điện/ });
+    const card = sunMoonTitle.closest('article')!;
+    const coverImg = card.querySelector('img.wcev-cover-img') as HTMLImageElement;
+    expect(coverImg.getAttribute('src')).toContain('/art/events/cover-sun-moon.png');
+
+    fireEvent.click(within(card).getByRole('button', { name: /Xem nhanh/ }));
+    expect(screen.getByRole('dialog', { name: 'Tổng quan Sự kiện & Thông báo' })).toBeTruthy();
+  });
 });

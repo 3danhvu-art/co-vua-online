@@ -43,33 +43,75 @@ export default function EventsPage() {
     const milestones = buildEventMilestones(detailEvent.id, progress);
     return (
       <main className="wcev-page">
-        <div className="wcev-page-head">
-          <div>
-            <Link to="/events" className="wcev-menu-all">
-              ← Tất cả Sự kiện
-            </Link>
-            <h1>{detailEvent.title}</h1>
-            <p>{detailEvent.duration}</p>
-          </div>
-          <div className="wcev-page-head-actions">
+        <div className="wcev-breadcrumb-row">
+          <Link to="/events" className="wcev-menu-all">
+            ← Tất cả Sự kiện
+          </Link>
+        </div>
+
+        <header className="wcev-stage-card wcev-detail-stage" data-tone={detailEvent.tone}>
+          <img
+            className="wcev-cover-img"
+            src={detailEvent.cover}
+            alt=""
+            width={640}
+            height={260}
+          />
+          <span className="wcev-cover-scrim" aria-hidden="true" />
+
+          <div className="wcev-stage-top">
+            <div className="wcev-stage-heading">
+              <div className="wcev-stage-meta">
+                <span className="wcev-pill">{detailEvent.badge}</span>
+                <span className="wcev-pill subtle">{detailEvent.statusText}</span>
+              </div>
+              <h1>
+                <span className="wcev-title-star" aria-hidden="true">✦</span>
+                {detailEvent.title}
+              </h1>
+              <p className="wcev-stage-time">{detailEvent.duration}</p>
+              <p className="wcev-stage-blurb">{detailEvent.summary}</p>
+            </div>
+
             <button
               type="button"
-              className="wc-btn"
+              className="wcev-guide-pill"
               onClick={() =>
                 setModalState({ open: true, tab: 'events', id: detailEvent.id })
               }
             >
-              ✦ Mở Popup tổng quan
+              <span className="wcev-guide-q" aria-hidden="true">?</span>
+              <span>Mở Popup tổng quan</span>
             </button>
-            <Link to={detailEvent.primaryAction.to} className="wc-btn primary">
-              {detailEvent.primaryAction.label}
-            </Link>
           </div>
-        </div>
 
-        <div className="wcev-detail-hero">
-          <img src={detailEvent.banner} alt="" width={800} height={120} />
-        </div>
+          <div className="wcev-stage-bottom">
+            <div className="wcev-emblem-group">
+              {detailEvent.secondaryAction && (
+                <Link to={detailEvent.secondaryAction.to} className="wcev-emblem-btn">
+                  {detailEvent.secondaryAction.icon && (
+                    <span className="wcev-emblem-icon" aria-hidden="true">
+                      <img src={detailEvent.secondaryAction.icon} alt="" />
+                    </span>
+                  )}
+                  <span className="wcev-emblem-text">
+                    <strong>{detailEvent.secondaryAction.label}</strong>
+                  </span>
+                </Link>
+              )}
+              <Link to={detailEvent.primaryAction.to} className="wcev-emblem-btn primary">
+                {detailEvent.primaryAction.icon && (
+                  <span className="wcev-emblem-icon" aria-hidden="true">
+                    <img src={detailEvent.primaryAction.icon} alt="" />
+                  </span>
+                )}
+                <span className="wcev-emblem-text">
+                  <strong>{detailEvent.primaryAction.label}</strong>
+                </span>
+              </Link>
+            </div>
+          </div>
+        </header>
 
         <div className="wcev-detail-grid">
           <div className="wcev-detail-col">
@@ -264,36 +306,91 @@ export default function EventsPage() {
       </div>
 
       {activeTab === 'events' ? (
-        <div className="wcev-card-grid">
-          {events.map((ev) => (
-            <article key={ev.id} className="wc-panel wcev-event-card">
-              <div className="wcev-card-art">
-                <img src={ev.banner} alt="" width={800} height={120} />
-              </div>
-              <div className="wcev-card-body">
-                <div className="wcev-stage-meta">
-                  <span className="wcev-pill">{ev.badge}</span>
-                  <span className="wcev-duration">{ev.statusText}</span>
+        <div className="wcev-event-stack">
+          {events.map((ev) => {
+            const subStat = ev.hasLiveProgress
+              ? `${progress.puzzlesSolved}/${progress.puzzlesTotal} Puzzle · Streak ${progress.bestStreak}`
+              : `${ev.highlights[0]?.value ?? ev.statusText}`;
+            return (
+              <article
+                key={ev.id}
+                className="wcev-stage-card"
+                data-tone={ev.tone}
+              >
+                <img
+                  className="wcev-cover-img"
+                  src={ev.cover}
+                  alt=""
+                  width={640}
+                  height={260}
+                />
+                <span className="wcev-cover-scrim" aria-hidden="true" />
+
+                <div className="wcev-stage-top">
+                  <div className="wcev-stage-heading">
+                    <div className="wcev-stage-meta">
+                      <span className="wcev-pill">{ev.badge}</span>
+                      <span className="wcev-pill subtle">{ev.statusText}</span>
+                    </div>
+                    <h2>
+                      <span className="wcev-title-star" aria-hidden="true">✦</span>
+                      {ev.title}
+                    </h2>
+                    <p className="wcev-stage-time">{ev.duration}</p>
+                    <p className="wcev-stage-blurb">{ev.summary}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="wcev-guide-pill"
+                    onClick={() =>
+                      setModalState({ open: true, tab: 'events', id: ev.id })
+                    }
+                  >
+                    <span className="wcev-guide-q" aria-hidden="true">?</span>
+                    <span>Xem nhanh</span>
+                  </button>
                 </div>
-                <h2>{ev.title}</h2>
-                <p>{ev.summary}</p>
-              </div>
-              <footer className="wcev-card-foot">
-                <button
-                  type="button"
-                  className="wc-btn"
-                  onClick={() =>
-                    setModalState({ open: true, tab: 'events', id: ev.id })
-                  }
-                >
-                  Xem nhanh
-                </button>
-                <Link to={`/events/${ev.id}`} className="wc-btn primary">
-                  Vào trang sự kiện →
-                </Link>
-              </footer>
-            </article>
-          ))}
+
+                <footer className="wcev-stage-bottom">
+                  <Link to={`/events/${ev.id}`} className="wcev-emblem-btn">
+                    <span className="wcev-emblem-icon" aria-hidden="true">
+                      <img src={ev.icon} alt="" />
+                    </span>
+                    <span className="wcev-emblem-text">
+                      <strong>Vào trang sự kiện →</strong>
+                      <small>{subStat}</small>
+                    </span>
+                  </Link>
+
+                  <div className="wcev-emblem-group">
+                    {ev.secondaryAction && (
+                      <Link to={ev.secondaryAction.to} className="wcev-emblem-btn">
+                        {ev.secondaryAction.icon && (
+                          <span className="wcev-emblem-icon" aria-hidden="true">
+                            <img src={ev.secondaryAction.icon} alt="" />
+                          </span>
+                        )}
+                        <span className="wcev-emblem-text">
+                          <strong>{ev.secondaryAction.label}</strong>
+                        </span>
+                      </Link>
+                    )}
+                    <Link to={ev.primaryAction.to} className="wcev-emblem-btn primary">
+                      {ev.primaryAction.icon && (
+                        <span className="wcev-emblem-icon" aria-hidden="true">
+                          <img src={ev.primaryAction.icon} alt="" />
+                        </span>
+                      )}
+                      <span className="wcev-emblem-text">
+                        <strong>{ev.primaryAction.label}</strong>
+                      </span>
+                    </Link>
+                  </div>
+                </footer>
+              </article>
+            );
+          })}
         </div>
       ) : (
         <div className="wcev-notice-list">
