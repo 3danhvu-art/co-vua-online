@@ -4,6 +4,8 @@ import { FAILED_ENGINE_REVIEW, type ReviewFinishedGame } from './engineReview';
 
 const POLL_MS = 2_000;
 const DATABASE_TIMEOUT_MS = 8_000;
+const LEASE_MS = 75_000; // Same duration as claim_engine_review.
+const RENEW_MS = LEASE_MS / 3;
 const RETRY_DELAYS_SECONDS = [15, 60];
 const MAX_ATTEMPTS = RETRY_DELAYS_SECONDS.length + 1;
 
@@ -11,6 +13,7 @@ export type ReviewJob = { game_id: string; moves: string[]; lease_id: string; at
 
 export type EngineReviewQueue = {
   claim: () => Promise<ReviewJob | null>;
+  renew?: (job: ReviewJob) => Promise<boolean>;
   complete: (job: ReviewJob, result: EngineReview | null, retrySeconds?: number) => Promise<boolean>;
 };
 
@@ -22,6 +25,16 @@ export function createEngineReviewQueue(url: string, secretKey: string): EngineR
         .abortSignal(AbortSignal.timeout(DATABASE_TIMEOUT_MS)).maybeSingle<ReviewJob>();
       if (error) throw new Error(error.message);
       return data;
+    },
+    async renew(job) {
+      const now = Date.now();
+      const { count, error } = await client.from('games')
+        .update({ engine_review_ready_at: new Date(now + LEASE_MS).toISOString() }, { count: 'exact' })
+        .eq('id', job.game_id).eq('engine_status', 'pending').eq('engine_review_lease_id', job.lease_id)
+        .gt('engine_review_ready_at', new Date(now).toISOString())
+        .abortSignal(AbortSignal.timeout(DATABASE_TIMEOUT_MS));
+      if (error) throw new Error(error.message);
+      return count === 1;
     },
     async complete(job, result, retrySeconds) {
       const { data, error } = await client.rpc('complete_engine_review', {
@@ -40,10 +53,26 @@ export async function processEngineReview(queue: EngineReviewQueue, analyze: Rev
   const job = await queue.claim();
   if (!job) return false;
 
-  // If the process stopped during the last allowed attempt, finalize without another search.
-  const review = job.attempts > MAX_ATTEMPTS
-    ? FAILED_ENGINE_REVIEW
-    : await Promise.resolve().then(() => analyze(job.moves)).catch(() => FAILED_ENGINE_REVIEW);
+  // Keep the existing job token. A stale worker must neither finish nor renew
+  // a job that has been claimed by another worker.
+  const controller = new AbortController();
+  const renew = queue.renew;
+  const timer = renew && setInterval(() => {
+    void renew(job).then((owned) => {
+      if (!owned) controller.abort();
+    }, () => controller.abort());
+  }, RENEW_MS);
+  let review;
+  try {
+    review = job.attempts > MAX_ATTEMPTS
+      ? FAILED_ENGINE_REVIEW
+      : await analyze(job.moves, controller.signal);
+  } catch {
+    review = FAILED_ENGINE_REVIEW;
+  } finally {
+    clearInterval(timer);
+  }
+  if (controller.signal.aborted) return true;
   const retrySeconds = review.status === 'failed' && !review.permanentFailure
     ? RETRY_DELAYS_SECONDS[job.attempts - 1]
     : undefined;

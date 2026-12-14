@@ -49,7 +49,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   // Only grade the last acknowledged move by this player; never expose evals, lines or other grades in PvP.
   const liveRating = useMemo(() => moveEffects && !optimistic && !reviewing && turn !== you &&
     couldBeLiveBrilliant(confirmed.history({ verbose: true }).at(-1)), [moveEffects, optimistic, reviewing, turn, you, confirmed]);
-  const analysis = useAnalysis(snapshot.moves, liveRating, { latestOnly: true });
+  const analysis = useAnalysis(snapshot.moves, liveRating, { range: 'lastMove' });
   const brilliant = liveRating && analysis.reviewed.at(-1)?.kind === 'brilliant';
   const running = !result && snapshot.moves.length >= 2;
   const myTurn = !result && !optimistic && turn === you;

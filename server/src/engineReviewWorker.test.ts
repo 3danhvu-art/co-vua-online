@@ -27,7 +27,7 @@ describe('worker chấm ván', () => {
     store.complete.mockResolvedValue(false);
     const analyze = vi.fn().mockResolvedValue(reviewed);
     expect(await processEngineReview(store, analyze)).toBe(true);
-    expect(analyze).toHaveBeenCalledWith(job.moves);
+    expect(analyze).toHaveBeenCalledWith(job.moves, expect.any(AbortSignal));
     expect(store.complete).toHaveBeenCalledExactlyOnceWith(job, reviewed, undefined);
   });
 
@@ -76,4 +76,26 @@ describe('worker chấm ván', () => {
     await vi.advanceTimersByTimeAsync(4_000);
     expect(store.claim).toHaveBeenCalledTimes(2);
   });
+});
+
+it('gia hạn khi chấm ván lâu và dừng gia hạn sau khi ghi kết quả', async () => {
+  vi.useFakeTimers();
+  const store = { ...queue(), renew: vi.fn().mockResolvedValue(true) };
+  const work = processEngineReview(store, () => new Promise((resolve) => setTimeout(() => resolve(reviewed), 80_000)));
+  await vi.advanceTimersByTimeAsync(80_000);
+  expect(await work).toBe(true);
+  expect(store.complete).toHaveBeenCalledExactlyOnceWith(job, reviewed, undefined);
+  await vi.advanceTimersByTimeAsync(75_000);
+  expect(store.renew).toHaveBeenCalledTimes(3);
+});
+
+it('dừng máy và bỏ kết quả khi mất quyền xử lý ván', async () => {
+  vi.useFakeTimers();
+  const store = { ...queue(), renew: vi.fn().mockResolvedValue(false) };
+  const work = processEngineReview(store, (_, signal) => new Promise((resolve) => {
+    signal!.addEventListener('abort', () => resolve(reviewed));
+  }));
+  await vi.advanceTimersByTimeAsync(25_000);
+  expect(await work).toBe(true);
+  expect(store.complete).not.toHaveBeenCalled();
 });

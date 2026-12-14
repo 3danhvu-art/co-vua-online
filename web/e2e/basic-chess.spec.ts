@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { expect, test } from '@playwright/test';
 import { ONLINE_SFX_NAMES, SFX_NAMES, SOUND_PACK_IDS } from '../src/audio/themes';
 import { signInTestProfile } from './auth';
@@ -129,6 +130,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
   });
 
   test('2. /coach: Huấn luyện viên phân tích, Threat Radar & gợi ý 2 nấc', async ({ page }) => {
+    test.setTimeout(100_000);
     await page.goto('/coach');
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
     await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
@@ -138,7 +140,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
 
     const hintBtn = page.getByRole('button', { name: 'Gợi ý quân đi' });
-    await expect(hintBtn).toBeEnabled({ timeout: 15_000 });
+    await expect(hintBtn).toBeEnabled({ timeout: 75_000 });
     await hintBtn.click();
     await expect(page.getByText(/Gợi ý: Hãy chú ý quân/i)).toBeVisible();
 
@@ -205,6 +207,52 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(bar).toHaveCount(0);
     await page.getByRole('button', { name: 'Xoay bàn' }).click();
     await expect(page.locator('.wcc-board-motion')).toHaveAttribute('data-orientation', 'black');
+  });
+
+  test('/analysis: chọn độ sâu trên 20 và giữ sau khi tải lại', async ({ page }) => {
+    const fen = '7k/5K2/6Q1/8/8/8/8/8 w - - 0 1';
+    await page.goto('/analysis?fen=' + encodeURIComponent(fen));
+    const selector = page.getByRole('combobox', { name: 'Độ sâu phân tích và xem lại' });
+    await expect(selector).toHaveValue('20');
+    for (const depth of ['22', '24']) {
+      await selector.selectOption(depth);
+      await expect(page.locator('.wca-depth')).toHaveText(`Độ sâu ${depth}/${depth}`);
+      await expect(page.locator('.wca-pv-item')).toHaveCount(3);
+    }
+    await page.reload();
+    await expect(selector).toHaveValue('24');
+    await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 24/24');
+  });
+
+  test('/analysis: nước đầu của Stockfish ở độ sâu 20 khớp nhận xét cho cả hai bên', async ({ page }) => {
+    test.setTimeout(180_000);
+    const fen = 'r1bqkb1r/pp2n1p1/n1p2p2/3pp2p/4PPP1/2NP3B/PPP1N2P/R1BQK2R w KQkq - 0 1';
+    const chess = new Chess(fen);
+    await page.goto('/analysis?fen=' + encodeURIComponent(fen));
+    const first = page.locator('.wca-pv-item').first();
+    const line = first.locator('.wca-pv-moves');
+    const rootLines = [];
+    for (let ply = 0; ply < 2; ply++) {
+      await expect(page.locator('.wca-fen-out code')).toHaveText(chess.fen());
+      await expect(first.locator('[data-kind]')).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 20/20');
+      const pv = await line.innerText();
+      rootLines.push(pv);
+      const move = chess.move(pv.split(' ')[0]);
+      const grade = await first.locator('[data-kind]').getAttribute('data-kind');
+      expect(['best', 'great', 'brilliant']).toContain(grade);
+      await page.locator(`[data-square="${move.from}"]`).click();
+      await page.locator(`[data-square="${move.to}"]`).click();
+      await page.getByRole('tab', { name: 'Đánh giá nước đi' }).click();
+      await expect(page.locator('.wcr-verdict-head .wcr-san')).toHaveText(move.san, { timeout: 60_000 });
+      await expect(page.locator('.wcr-verdict-head [data-kind]')).toHaveAttribute('data-kind', grade!);
+      await expect(page.locator('.wca-voice p')).not.toContainText('moveVoice.');
+      await page.getByRole('tab', { name: 'Phân tích thế cờ' }).click();
+    }
+    for (const pv of rootLines.reverse()) {
+      await page.getByRole('button', { name: '← Lùi' }).click();
+      await expect(line).toHaveText(pv);
+    }
   });
 
   test('6. Mobile 360x740: không tràn ngang trên /bot, /puzzles, /courses, /analysis và /editor', async ({ page }) => {

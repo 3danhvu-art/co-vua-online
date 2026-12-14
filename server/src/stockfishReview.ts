@@ -4,8 +4,10 @@ import {
   reviewGame, type PositionAnalysis, type ReviewFinishedGame,
 } from './engineReview';
 
-const MAX_REVIEW_MS = 25_000;
-const SEARCH_DEPTH = 8;
+// Long games can outlive the queue's initial lease. The worker renews it
+// during analysis. A timeout fails the job rather than accepting shallow scores.
+const MAX_REVIEW_MS = 10 * 60_000;
+const SEARCH_DEPTH = 18;
 
 type UciScore = { cp: number } | { mate: number };
 
@@ -38,6 +40,8 @@ class StockfishSession {
     while (await this.read() !== 'uciok') { /* skip engine capabilities */ }
     this.send('setoption name Threads value 1');
     this.send('setoption name Hash value 16');
+    this.send('setoption name UCI_LimitStrength value false');
+    this.send('setoption name Skill Level value 20');
     this.send('ucinewgame');
     this.send('isready');
     while (await this.read() !== 'readyok') { /* wait until ready */ }
@@ -46,25 +50,34 @@ class StockfishSession {
   private async search(actualLan?: string) {
     this.send(`go depth ${SEARCH_DEPTH}${actualLan ? ` searchmoves ${actualLan}` : ''}`);
     let score: UciScore | undefined;
+    let pv: string | undefined;
     for (;;) {
       const line = await this.read();
       const best = /^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)(?: |$)/.exec(line);
-      if (best) return { lan: best[1], score };
-      if (line.startsWith('bestmove ')) return { lan: null, score };
-      const match = /^info depth \d+ .*\bscore (cp|mate) (-?\d+) (?!lowerbound|upperbound)/.exec(line);
-      if (match) score = match[1] === 'cp' ? { cp: Number(match[2]) } : { mate: Number(match[2]) };
+      if (line.startsWith('bestmove ')) {
+        if (!best || !score || pv !== best[1] || (actualLan && best[1] !== actualLan)) {
+          throw new Error('Stockfish did not finish the requested depth for the scored move');
+        }
+        return { lan: best[1], score };
+      }
+      if (!line.startsWith('info ') || /\b(?:lower|upper)bound\b/.test(line)) continue;
+      if (Number(/\bdepth (\d+)/.exec(line)?.[1]) !== SEARCH_DEPTH) continue;
+      const match = /\bscore (cp|mate) (-?\d+)\b/.exec(line);
+      if (!match) continue;
+      pv = /\bpv (\S+)/.exec(line)?.[1];
+      score = match[1] === 'cp' ? { cp: Number(match[2]) } : { mate: Number(match[2]) };
     }
   }
 
   async analyze(movesBefore: readonly string[], actualLan: string): Promise<PositionAnalysis> {
     this.send(`position startpos${movesBefore.length ? ` moves ${movesBefore.join(' ')}` : ''}`);
     const best = await this.search();
-    const actual = best.lan && best.lan !== actualLan ? await this.search(actualLan) : best;
-    const actualScore = actual.lan === actualLan ? actual.score : undefined;
-    const bestCp = best.score && 'cp' in best.score ? best.score.cp : null;
-    const actualCp = actualScore && 'cp' in actualScore ? actualScore.cp : null;
-    const bestMate = best.score && 'mate' in best.score ? best.score.mate : undefined;
-    const actualMate = actualScore && 'mate' in actualScore ? actualScore.mate : undefined;
+    const actual = best.lan !== actualLan ? await this.search(actualLan) : best;
+    const actualScore = actual.score;
+    const bestCp = 'cp' in best.score ? best.score.cp : null;
+    const actualCp = 'cp' in actualScore ? actualScore.cp : null;
+    const bestMate = 'mate' in best.score ? best.score.mate : undefined;
+    const actualMate = 'mate' in actualScore ? actualScore.mate : undefined;
     return { bestLan: best.lan, actualLan, bestCp, actualCp, bestMate, actualMate };
   }
 
@@ -77,11 +90,14 @@ class StockfishSession {
 
 /** The worker claims one game at a time before starting Stockfish. */
 export function createStockfishGameReviewer(executable: string, args: readonly string[] = []): ReviewFinishedGame {
-  return async (moves) => {
+  return async (moves, signal) => {
     let session: StockfishSession | undefined;
-    const timer = setTimeout(() => session?.close(), MAX_REVIEW_MS);
+    const close = () => session?.close();
+    const timer = setTimeout(close, MAX_REVIEW_MS);
+    signal?.addEventListener('abort', close, { once: true });
     try {
       return await reviewGame(moves, async (prefix, lan) => {
+        signal?.throwIfAborted();
         if (!session) {
           session = new StockfishSession(executable, args);
           await session.initialize();
@@ -90,6 +106,7 @@ export function createStockfishGameReviewer(executable: string, args: readonly s
       });
     } finally {
       clearTimeout(timer);
+      signal?.removeEventListener('abort', close);
       session?.close();
     }
   };

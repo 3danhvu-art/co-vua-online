@@ -42,7 +42,7 @@ describe('LocalGame', () => {
         ...engine(),
         analyse: async (moves) => {
           const best = moves.length === 4 ? 'f3d4' : 'e5d4';
-          return { score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
+          return { depth: 20, score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
         },
       })}
     />);
@@ -103,7 +103,7 @@ describe('LocalGame', () => {
 
 const engine = (): Engine => ({
   bestMove: async () => ({ from: 'e7', to: 'e5' }),
-  analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
+  analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }),
   stop() {},
   close() {},
 });

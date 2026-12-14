@@ -21,7 +21,7 @@ function fakeEngine() {
   const asks: ((move: EngineMove) => void)[] = [];
   const engine: Engine = {
     bestMove: () => new Promise((done) => asks.push(done)),
-    analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
+    analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }),
     stop: vi.fn(),
     close: vi.fn(),
   };
@@ -44,6 +44,18 @@ afterEach(() => {
 });
 
 describe('BotGame', () => {
+  it.each([
+    ['7k/8/8/8/8/8/4p3/K7 w - - 0 1', 'go depth 20 movetime 7500'],
+    ['8/7P/k7/8/8/8/8/4K3 w - - 0 1', 'go depth 18 movetime 5000'],
+  ])('tăng độ sâu thật cho thế khó %s', async (fen, command) => {
+    localStorage.setItem('co-vua:van-voi-may', JSON.stringify({ level: 'elo800', you: 'b', moves: [], fen }));
+    const { engine, create } = fakeEngine();
+    const search = vi.spyOn(engine, 'bestMove');
+    open(create);
+    await waitFor(() => expect(search).toHaveBeenCalledOnce());
+    expect(search.mock.calls[0][4]).toBe(command);
+  });
+
   it('máy đáp lại nước của người chơi', async () => {
     const { create, asks } = fakeEngine();
     open(create);
@@ -114,7 +126,7 @@ describe('BotGame', () => {
         if (++calls === 1) throw new Error('404');
         return { from: 'e7', to: 'e5' };
       },
-      analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
+      analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }),
       stop() {},
       close() {},
     };
@@ -189,7 +201,7 @@ describe('đánh giá khi chơi với máy', () => {
   });
 });
 
-it('ván thường chỉ dùng điểm từ tìm kiếm của máy, không chấm nông hay gợi ý', async () => {
+it('thanh đánh giá dùng trọng tài riêng, bỏ điểm nông từ lượt máy', async () => {
   localStorage.setItem('co-vua:hien-danh-gia', '1');
   const { engine } = fakeEngine();
   const analyse = vi.spyOn(engine, 'analyse');
@@ -202,11 +214,11 @@ it('ván thường chỉ dùng điểm từ tìm kiếm của máy, không chấ
   drop('e2', 'e4');
   await waitFor(() => expect(status()).toBe('Đến lượt bạn'));
   expect(engine.bestMove).toHaveBeenCalledOnce();
-  expect(analyse).not.toHaveBeenCalled();
+  await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('0.0'));
+  expect(analyse.mock.calls.map(([moves, depth]) => [moves, depth])).toEqual([[['e2e4', 'e7e5'], 20]]);
   expect(container.querySelector('.wcr-verdict')).toBeNull();
   expect(container.querySelector('.review-dialogue')).toBeNull();
   expect(screen.queryByText(/phương án tốt hơn/)).toBeNull();
-  expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('+0.4');
   click('Đi lại');
   expect(screen.getByRole('meter').getAttribute('aria-valuenow')).toBeNull();
 });
@@ -217,7 +229,7 @@ it('trọng tài HLV tìm sâu, tạm dừng trong lượt máy và chạy tiế
   render(<BotGame createEngine={() => engine} loadBook={async () => new Map()} initialCoach="full" thinkMs={0} />);
   click('Bắt đầu');
   await waitFor(() => expect(analyse).toHaveBeenCalledOnce());
-  expect(analyse.mock.calls[0][1]).toBe(18);
+  expect(analyse.mock.calls[0][1]).toBe(20);
   const previous = analyse.mock.calls[0][4]?.signal;
   drop('e2', 'e4');
   await act(async () => {});
@@ -227,7 +239,7 @@ it('trọng tài HLV tìm sâu, tạm dừng trong lượt máy và chạy tiế
   await act(async () => asks[0]({ from: 'e7', to: 'e5' }));
   await waitFor(() => expect(analyse).toHaveBeenCalledTimes(3));
   expect(analyse.mock.calls[1][0]).toEqual(['e2e4', 'e7e5']);
-  expect(analyse.mock.calls.every((call) => call[1] === 18)).toBe(true);
+  expect(analyse.mock.calls.every((call) => call[1] === 20)).toBe(true);
 });
 
 const tick = async (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
@@ -280,7 +292,7 @@ it('sau 8 giây dùng PV hợp lệ gần nhất dù worker treo, không nhận 
   act(() => progress?.({ best: 'a1a8', score: { cp: 90 }, depth: 8, lines: [] }));
   await tick(7999);
   expect(status()).toBe('Máy đang nghĩ…');
-  expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('-0.3');
+  expect(screen.getByRole('meter').getAttribute('aria-valuenow')).toBeNull();
   await tick(1);
   expect(engine.close).toHaveBeenCalledOnce();
   expect(status()).toBe('Đến lượt bạn');

@@ -118,11 +118,11 @@ it('chỉ hiện Thiên tài cho nước của mình đã được server xác n
     const start = ['e4', 'e5', 'Nf3', 'Nc6'];
     const sacrifice = [...start, 'Nd4'];
     const { rerender } = render(view(start, sacrifice));
-    expect(hook).toHaveBeenLastCalledWith(start, false, { latestOnly: true });
+    expect(hook).toHaveBeenLastCalledWith(start, false, { range: 'lastMove' });
     expect(marker('d4').queryByRole('img', { name: 'Thiên tài' })).toBeNull();
 
     rerender(view(sacrifice));
-    expect(hook).toHaveBeenLastCalledWith(sacrifice, true, { latestOnly: true });
+    expect(hook).toHaveBeenLastCalledWith(sacrifice, true, { range: 'lastMove' });
     expect(marker('d4').getByRole('img', { name: 'Thiên tài' })).toBeTruthy();
     expect(screen.queryByRole('meter')).toBeNull();
 
@@ -133,11 +133,11 @@ it('chỉ hiện Thiên tài cho nước của mình đã được server xác n
     as('brilliant');
     const reply = [...sacrifice, 'exd4'];
     rerender(view(reply));
-    expect(hook).toHaveBeenLastCalledWith(reply, false, { latestOnly: true });
+    expect(hook).toHaveBeenLastCalledWith(reply, false, { range: 'lastMove' });
     expect(marker('d4').container.querySelector('.move-mark')).toBeNull();
 
     rerender(view(['e4']));
-    expect(hook).toHaveBeenLastCalledWith(['e4'], false, { latestOnly: true });
+    expect(hook).toHaveBeenLastCalledWith(['e4'], false, { range: 'lastMove' });
     expect(marker('e4').container.querySelector('.move-mark')).toBeNull();
   } finally {
     hook.mockReturnValue({ reviewed: [] } as unknown as ReturnType<typeof useAnalysis>);

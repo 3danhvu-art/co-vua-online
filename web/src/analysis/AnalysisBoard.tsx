@@ -2,23 +2,23 @@ import type { MessageKey } from '../i18n/messages/vi';
 import { chessStatus } from '../i18n/chessStatus';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useState } from 'react';
-import { getStatus, replay } from 'shared';
+import { replay, statusOf } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import { type Engine, loadStockfish } from '../bot/engine';
 import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../game/GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
-import { BOARD_DEPTH, KINDS, scoreLabel } from './judge';
+import { KINDS, REVIEW_DEPTH, scoreLabel } from './judge';
 import { MOVE_VOICE, suggestedMoves } from './guide';
 import MoveCard from './MoveCard';
 import MoveIcon from './MoveIcon';
 import { EngineError, EvalBar } from './parts';
+import { ANALYSIS_DEPTHS, BASIC_ANALYSIS } from './settings';
 import { useAnalysis } from './useAnalysis';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from './openings';
 import './analysis-board.css';
 
-const MULTIPV = 3;
 function loadDisplay(key: string): boolean {
   try { return localStorage.getItem(key) !== '0'; }
   catch { return true; }
@@ -86,9 +86,14 @@ export default function AnalysisBoard({
   }, [initialFen]);
 
   const shownMoves = useMemo(() => moves.slice(0, step), [moves, step]);
-  const chess = useMemo(() => replay(shownMoves, baseFen), [shownMoves, baseFen]);
-  const currentFen = chess.fen();
-  const status = getStatus(shownMoves, baseFen);
+  const { currentFen, previousFen, status } = useMemo(() => {
+    const chess = replay(shownMoves, baseFen);
+    return {
+      currentFen: chess.fen(),
+      previousFen: chess.history({ verbose: true }).at(-1)?.before,
+      status: statusOf(chess),
+    };
+  }, [shownMoves, baseFen]);
 
   useEffect(() => {
     setHoveredArrow(undefined);
@@ -99,14 +104,16 @@ export default function AnalysisBoard({
   useMoveSfx(shownMoves, { fen: baseFen, pieceOnly: true });
 
   const analysis = useAnalysis(shownMoves, autoAnalyze || showBar, {
-    fen: baseFen, createEngine, loadBook, depth: BOARD_DEPTH, lines: MULTIPV, latestOnly: true, analyzeCurrent: true, delayMs: 180,
+    fen: baseFen, createEngine, loadBook, analyzeCurrent: true, range: autoAnalyze ? 'lastMove' : 'position', delayMs: 180,
   });
-  const currentEval = analysis.evals[step];
+  const currentEval = analysis.previewEval;
   const reviewed = autoAnalyze ? analysis.reviewed.at(-1) : undefined;
   const opening: Opening | null = analysis.book?.get(bookKey(currentFen)) ?? null;
-  const suggestions = useMemo(() => autoAnalyze && currentEval && analysis.book && !status.over
-    ? suggestedMoves(currentFen, currentEval, analysis.book)
-    : [], [autoAnalyze, currentFen, currentEval, analysis.book, status.over]);
+  // The bar and depth can update live. Only the completed search can assign grades.
+  const { currentFinal, book, inBook } = analysis;
+  const suggestions = useMemo(() => autoAnalyze && currentEval && book && !status.over
+    ? suggestedMoves(currentFen, currentEval, inBook ? book : null, previousFen, !currentFinal)
+    : [], [autoAnalyze, currentFen, currentEval, currentFinal, book, inBook, previousFen, status.over]);
   const arrows = suggestions.flatMap(({ arrow }) => arrow ? [arrow] : []);
   const activeArrow = [hoveredArrow, focusedArrow, pinnedArrow].find((id) => id !== undefined && arrows.some((arrow) => arrow.id === id));
 
@@ -166,7 +173,7 @@ export default function AnalysisBoard({
       tone={status.over ? 'over' : status.check ? 'check' : undefined}
       moves={shownMoves}
       moveKinds={autoAnalyze ? analysis.reviewed.map((move) => move?.kind) : undefined}
-      evaluation={showBar ? <EvalBar evals={analysis.evals} step={step} orientation={orientation} failed={analysis.failed} /> : undefined}
+      evaluation={showBar ? <EvalBar evals={analysis.meterEvals} step={step} orientation={orientation} failed={analysis.failed} /> : undefined}
       headerAction={
         <>
           <label className="wc-switch wca-import-toggle">
@@ -218,7 +225,7 @@ export default function AnalysisBoard({
             <section className="wca-card wca-voice" aria-label={t('analysisVoice')} aria-live="polite">
               <h3>{t('analysisVoice')}</h3>
               <p>{reviewed
-                ? (locale === 'vi' ? MOVE_VOICE[reviewed.kind] : reviewed.dialogue)
+                ? (locale === 'vi' ? t(MOVE_VOICE[reviewed.kind]) : reviewed.dialogue)
                 : t('analysisVoiceEmpty')}</p>
             </section>
           </div>
@@ -246,7 +253,7 @@ export default function AnalysisBoard({
           </div>
 
           <label className="wc-switch">
-            <span>{t('analysisBoard.autoAnalyzeSettings', MULTIPV, BOARD_DEPTH)}</span>
+            <span>{t('analysisBoard.autoAnalyzeSettings', BASIC_ANALYSIS.lines)}</span>
             <input
               type="checkbox"
               role="switch"
@@ -257,6 +264,16 @@ export default function AnalysisBoard({
               }}
             />
             <span className="track" aria-hidden />
+          </label>
+
+          <label className="wca-depth-setting">
+            <span>{t('analysisBoard.depthSetting')}</span>
+            <select className="wc-select" value={analysis.depth} onChange={(event) => {
+              const selected = ANALYSIS_DEPTHS.find((value) => value === Number(event.target.value));
+              if (selected) analysis.changeDepth(selected);
+            }}>
+              {ANALYSIS_DEPTHS.map((value) => <option key={value} value={value}>{value}</option>)}
+            </select>
           </label>
 
           <label className="wc-switch">
@@ -279,7 +296,7 @@ export default function AnalysisBoard({
             <div className="wca-lines" aria-live="polite">
               <h3>{t('analysisBoard.optionsForTheNextTurn')}</h3>
               {!status.over && currentEval?.depth !== undefined && (
-                <p className="wc-hint wca-depth" aria-live="off">{t('analysisBoard.searchDepth', currentEval.depth, BOARD_DEPTH)}</p>
+                <p className="wc-hint wca-depth" aria-live="off">{t('analysisBoard.searchDepth', currentEval.depth, analysis.depth)}</p>
               )}
               {!currentEval && !analysis.failed && <p className="wc-hint">{t('analysisBoard.calculatingTheThreeBestLines')}</p>}
               {status.over && <p className="wc-hint">{t('analysisBoard.thePositionIsFinished')}</p>}
@@ -292,7 +309,7 @@ export default function AnalysisBoard({
                         {kind
                           ? <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
                           : <span aria-hidden="true">…</span>}
-                        <span className="wca-pv-score">{scoreLabel(score)}</span>
+                        <span className="wca-pv-score">{(currentEval?.depth ?? 0) >= REVIEW_DEPTH ? scoreLabel(score) : '…'}</span>
                         <span className="wca-pv-moves">{san}</span>
                       </>
                     );

@@ -4,28 +4,28 @@ import { winChance } from './judge';
 export type ReconciledDrop = {
   isBest: boolean;
   drop: number;
+  /** Same-depth score and continuation, from the mover's side. */
+  reference?: Line;
 };
 
-/**
- * Compare the chosen move with the previous position's depth-coherent MultiPV.
- * A fresh mate result is stronger evidence than the soft gap between two CP scores.
- */
+/** Compare candidates at the same root. The child search is one ply further
+ * ahead and can change a CP estimate in either direction. Keep it for moves
+ * outside MultiPV, terminal positions and newly discovered mates. */
 export function reconcileMoveDrop(
-  played: string, best: string | null, lines: readonly Line[], before: Score, after: Score,
+  played: string, best: string | null, lines: readonly Line[], before: Score, after: Score, terminal = false,
 ): ReconciledDrop {
-  const drop = Math.max(0, winChance(before) - winChance(after));
   const top = lines[0];
-  const topMove = top?.moves[0] ?? best;
-  if (topMove && played === topMove) return { isBest: true, drop: 0 };
-  const alternative = lines.find((line) => line.moves[0] === played);
-  if (!top || !alternative) return { isBest: false, drop };
+  const candidate = lines.find((line) => line.moves[0] === played);
+  const reference = !terminal && candidate && 'cp' in candidate.score && 'cp' in after ? candidate : undefined;
+  if (played === (top?.moves[0] ?? best)) return { isBest: true, drop: 0, reference };
+
+  const drop = Math.max(0, winChance(before) - winChance(reference?.score ?? after));
+  if (!top || !candidate || terminal) return { isBest: false, drop };
 
   const matesIn = (score: Score) => 'mate' in score ? score.mate : 0;
-  const topMate = matesIn(top.score);
-  const altMate = matesIn(alternative.score);
-  if (Math.sign(topMate) !== Math.sign(matesIn(after))) return { isBest: false, drop };
-
-  const gap = Math.max(0, winChance(top.score) - winChance(alternative.score));
-  if (gap <= 0.05 && topMate === altMate) return { isBest: true, drop: 0 };
-  return { isBest: false, drop: Math.min(drop, gap) };
+  const gap = Math.max(0, winChance(top.score) - winChance(candidate.score));
+  const tied = gap <= 0.05 && matesIn(top.score) === matesIn(candidate.score);
+  const keepsMate = Math.sign(matesIn(after)) === Math.sign(matesIn(top.score));
+  if (tied && (keepsMate || matesIn(after) > 0)) return { isBest: true, drop: 0, reference };
+  return { isBest: false, drop, reference };
 }

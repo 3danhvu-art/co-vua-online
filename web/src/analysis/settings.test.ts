@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { loadShowEval, saveShowEval } from './settings';
+import { describe, expect, it, vi } from 'vitest';
+import { loadAnalysisDepth, loadShowEval, saveAnalysisDepth, saveShowEval } from './settings';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -15,6 +15,24 @@ const broken = {
 };
 
 describe('settings', () => {
+  it('mặc định độ sâu 20 khi cài đặt đã cũ, không hợp lệ hoặc không thể đọc', () => {
+    const store = memory();
+    try {
+      vi.stubGlobal('localStorage', store);
+      for (const value of ['14', '19', '99', 'invalid']) {
+        store.setItem('co-vua:basic-analysis-depth', value);
+        expect(loadAnalysisDepth()).toBe(20);
+      }
+      saveAnalysisDepth(24);
+      expect(loadAnalysisDepth()).toBe(24);
+      vi.stubGlobal('localStorage', broken);
+      expect(loadAnalysisDepth()).toBe(20);
+      expect(() => saveAnalysisDepth(22)).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('mặc định tắt; lưu rồi đọc lại', () => {
     const store = memory();
     expect(loadShowEval(store)).toBe(false);
