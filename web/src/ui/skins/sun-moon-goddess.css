@@ -226,3 +226,19 @@
     --page-decor: url('/art/skins/sun-moon-goddess/bg-scene-night.png') 88% bottom / cover no-repeat fixed;
   }
 }
+
+/* Màu hiệu ứng nền động (ambience/sun-moon-ambience.css). */
+:root[data-skin='sun-moon-goddess'] {
+  --sm-gold: #ffda64;
+  --sm-sun: #fff9cc;
+  --sm-fire: #f5ae32;
+  --sm-silver: #e8f9ff;
+  --sm-moon: #6eb9fa;
+  --sm-warm: #ffda64;
+  --sm-violet: #cfc7ff;
+  --sm-confetti-0: #c2451e;
+  --sm-confetti-1: #ffda64;
+  --sm-confetti-2: #fff8e2;
+  --sm-cursor-day: rgb(255 240 190 / 0.22);
+  --sm-cursor-night: rgb(110 185 250 / 0.14);
+}
