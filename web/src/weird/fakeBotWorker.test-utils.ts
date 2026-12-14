@@ -1,4 +1,5 @@
 /** Worker giả cho test của máy Weird (không dùng trong ứng dụng). */
+import { vi } from 'vitest';
 import { act } from '@testing-library/react';
 import type { BotRequest, BotResponse } from './bot.worker';
 import type { BotWorker } from './useWeirdBot';
@@ -24,7 +25,10 @@ export function fakeWorkers() {
     workers.push(worker);
     return worker;
   };
-  const reply = (worker: FakeWorker, response: BotResponse) =>
-    act(() => worker.onmessage?.({ data: response } as MessageEvent<BotResponse>));
+  const reply = (worker: FakeWorker, response: BotResponse, elapsed = 500) =>
+    act(() => {
+      vi.advanceTimersByTime(elapsed);
+      worker.onmessage?.({ data: response } as MessageEvent<BotResponse>);
+    });
   return { create, workers, reply };
 }

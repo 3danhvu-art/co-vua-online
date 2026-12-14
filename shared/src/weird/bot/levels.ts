@@ -11,10 +11,11 @@ import { searchWeirdBot, type Candidate } from './search';
 
 export type BotLevel = 'easy' | 'medium' | 'hard';
 
-export const LEVELS: Record<BotLevel, { ms: number; maxDepth?: number; window: number }> = {
-  easy: { ms: 300, maxDepth: 1, window: 150 },
-  medium: { ms: 1000, maxDepth: 2, window: 40 },
-  hard: { ms: 2500, window: 0 },
+/** Trần tìm kiếm tính theo hành động Weird, không phải số ply đã đạt hay Elo Stockfish. */
+export const LEVELS: Record<BotLevel, { ms: number; maxDepth: number; window: number }> = {
+  easy: { ms: 1500, maxDepth: 14, window: 150 },
+  medium: { ms: 2100, maxDepth: 15, window: 40 },
+  hard: { ms: 2800, maxDepth: 16, window: 0 },
 };
 
 const EASY_FAR = 400;
@@ -54,9 +55,9 @@ function searchAt(
     maxDepth,
     deadline,
     now,
-    maxNodes,
+    maxNodes: maxNodes ?? 100_000,
     evaluate: evaluateWeirdBot,
-    // Khó chỉ theo giờ: phần vòng dở đã tìm xong vẫn có ích.
+    // Khó: phần vòng dở đã tìm xong vẫn có ích.
     keepPartial: level === 'hard',
   });
 }
@@ -146,7 +147,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
       if (!act(botGhostMove(view, level !== 'easy', random))) actions.push({ ghost: null });
     }
     if (view.turn !== side || endsTurn(actions[actions.length - 1])) return { actions, candidates: moves };
-    const next = after ?? search(view, Math.max(deadline, now() + 1)).candidates;
+    const next = after ?? search(view, deadline).candidates;
     return { actions, candidates: pickCandidate(next, level, random) };
   };
 
@@ -180,7 +181,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   }
 
   const bestMove = base.candidates.length > 0 ? Math.max(...base.candidates.map(({ score }) => score)) : -Infinity;
-  const after = Math.max(1, (maxDepth ?? Math.max(1, base.depth)) - 1);
+  const after = maxDepth - 1;
   const slice = (ms * (1 - BASE_SHARE)) / options.length;
   let chosen: { input: CardInput; after?: Candidate[] } | null = null;
   let bestValue = bestMove + SPEND;

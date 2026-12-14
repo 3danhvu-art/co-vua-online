@@ -78,14 +78,25 @@ export function formatClockMs(ms: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-/**
- * Rút ngắn thời gian nghĩ tối đa của Stockfish khi quỹ giờ bot ít,
- * tránh bot tự thua vì hết giờ trên máy tính yếu.
- */
-export function capBotGoCommand(baseGo: string, botRemainingMs: number | null): string {
-  if (botRemainingMs === null) return baseGo;
-  if (botRemainingMs <= 8_000) return 'go movetime 120';
-  if (botRemainingMs <= 20_000) return 'go movetime 250';
-  if (botRemainingMs <= 45_000) return 'go movetime 450';
-  return baseGo;
+export const MIN_BOT_MS = 500;
+export const NORMAL_BOT_MS = 1_500;
+export const MAX_BOT_MS = 8_000;
+
+/** Giới hạn tổng lượt sau khi Bot sẵn sàng; giữ lại ít thời gian để gửi nước đi. */
+export function botTiming(remainingMs: number | null, quick = false) {
+  const deadlineMs = remainingMs === null ? MAX_BOT_MS
+    : Math.min(MAX_BOT_MS, Math.max(remainingMs > MIN_BOT_MS ? MIN_BOT_MS : 0, remainingMs - 75));
+  const underPressure = remainingMs !== null && remainingMs <= 45_000;
+  return { deadlineMs, minMs: Math.min(deadlineMs, quick || underPressure ? MIN_BOT_MS : NORMAL_BOT_MS) };
+}
+
+/** Giữ giới hạn depth kể cả khi phải đi nhanh. Khi bị chiếu có thể nghĩ lâu hơn. */
+export function capBotGoCommand(baseGo: string, remainingMs: number | null, inCheck = false): string {
+  const time = remainingMs ?? Infinity;
+  const budget = time <= 8_000 ? Math.min(120, Math.max(1, time - 100))
+    : time <= 20_000 ? 250
+    : time <= 45_000 ? 450
+    : inCheck ? MAX_BOT_MS - 500 : null;
+  if (budget === null) return baseGo;
+  return baseGo.replace(/ movetime \d+/, '') + ' movetime ' + budget;
 }

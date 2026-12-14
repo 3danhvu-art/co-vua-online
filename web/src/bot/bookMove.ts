@@ -5,7 +5,7 @@ import type { EngineMove, LevelSettings } from './engine';
 /**
  * Tìm một nước đi hợp lệ có trong sách khai cuộc `book` cho thế cờ hiện tại.
  * Chỉ áp dụng khi:
- * - Bot có Elo >= 1000 (các mức dưới 1000 tự đánh theo depth thấp để giữ sai số tự nhiên)
+ * - Bot có Elo >= 1000 (các mức dưới 1000 chọn nước theo trọng số MultiPV để giữ sai số tự nhiên)
  * - Ván đang ở trong số nửa nước sách khai cuộc của mức (`level.bookPlies`, mặc định 6)
  * - Đang xuất phát từ bàn cờ tiêu chuẩn (không dùng FEN tùy chỉnh)
  */

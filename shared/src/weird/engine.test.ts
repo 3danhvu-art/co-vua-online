@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { nameOf, parseSquare, type WeirdState } from './board';
-import { analyseWeird } from './engine';
+import { analyseWeird, WEIRD_JUDGE } from './engine';
+import { LEVELS } from './bot/levels';
 import { advanceWeird, legalMoves, newWeirdGame, playWeird, weirdStatus, type MoveInput } from './game';
 import { PRESETS, presetFor } from './loadout';
 import { abilityCases as cases, capture } from '../../training/fixtures/ability-v2';
@@ -21,6 +22,22 @@ function advance(state: WeirdState, input: MoveInput) {
 
 
 describe('Weird engine', () => {
+  it('tách trần Bot và trọng tài, không báo độ sâu mục tiêu khi hết giờ giữa vòng', () => {
+    expect(WEIRD_JUDGE.hint.maxDepth).toBeGreaterThan(Math.max(...Object.values(LEVELS).map((level) => level.maxDepth)));
+    expect(WEIRD_JUDGE.review.maxDepth).toBe(20);
+    const state = newWeirdGame({ w: {}, b: {} });
+    const played = { from: 'e2', to: 'e4' };
+    const full = analyseWeird(state, { mode: 'review', maxDepth: 1, played });
+    let tick = 0;
+    const timed = analyseWeird(state, { mode: 'review', interactive: true, played,
+      now: () => ++tick > 3 ? WEIRD_JUDGE.review.ms : 0 });
+    expect(timed.depth).toBe(1);
+    expect(timed.nodes).toBe(32);
+    expect(timed.playedScore).toBeDefined();
+    expect(timed.playedScore).toBe(full.playedScore);
+    expect(timed.line).toEqual(full.line);
+  });
+
   it.each(cases)('giữ đúng luật $ability trong nhánh tìm kiếm', ({ ability, fen, loadout, move, event }) => {
     const state = setup(fen, loadout);
     const next = advance(state, move);

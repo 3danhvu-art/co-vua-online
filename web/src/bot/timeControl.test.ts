@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import {
+  botTiming,
   capBotGoCommand,
   createInitialClock,
   formatClockMs,
@@ -49,6 +50,19 @@ describe('bot timeControl', () => {
     expect(forced.moves()).toEqual(['Kxg1']);
     expect(resolveTimeout(forced, 'w')).toEqual({ winner: null, reason: 'insufficient' });
     expect(forced.fen()).toBe(fen);
+  });
+
+  it('giới hạn tổng lượt kể cả lúc đợi engine và nhường đồng hồ cuối ván', () => {
+    expect(botTiming(null)).toEqual({ minMs: 1500, deadlineMs: 8000 });
+    expect(botTiming(100_000, true)).toEqual({ minMs: 500, deadlineMs: 8000 });
+    expect(botTiming(5_000)).toEqual({ minMs: 500, deadlineMs: 4925 });
+    expect(botTiming(400)).toEqual({ minMs: 325, deadlineMs: 325 });
+  });
+
+  it('giữ độ sâu khi bị chiếu hoặc sắp cạn giờ', () => {
+    expect(capBotGoCommand('go depth 14 movetime 2000', null, true)).toBe('go depth 14 movetime 7500');
+    expect(capBotGoCommand('go depth 15 movetime 2200', 5_000, true)).toBe('go depth 15 movetime 120');
+    expect(capBotGoCommand('go depth 16', 45_000)).toBe('go depth 16 movetime 450');
   });
 
   it('rút ngắn lệnh go của Stockfish khi bot sắp cạn giờ', () => {

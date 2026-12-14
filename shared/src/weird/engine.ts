@@ -9,12 +9,21 @@ const DEFAULT_NODES = 512;
 const MAX_NODES = 4_096;
 const MAX_DEPTH = 4;
 
+/** Chỉ Worker giao diện dùng ngân sách lớn. Huấn luyện / benchmark giữ nguyên trần mặc định. */
+export const WEIRD_JUDGE = {
+  hint: { maxDepth: 18, maxNodes: 150_000, ms: 3200 },
+  review: { maxDepth: 20, maxNodes: 200_000, ms: 4000 },
+} as const;
+
 export type WeirdAnalysis = {
   best: MoveInput | null;
   line: MoveInput[];
   /** Evaluation points from the perspective of the side that requested analysis. */
   score: number;
+  /** Vòng hoàn tất cuối cùng, không ghi độ sâu yêu cầu thay thế. */
   depth: number;
+  /** Điểm của nước đã đi tại cùng độ sâu, cùng thế gốc và góc nhìn với score. */
+  playedScore?: number;
   nodes: number;
 };
 
@@ -49,20 +58,32 @@ export type WeirdEvaluator = (state: WeirdState, side: Color) => number;
 /** Deterministic search of Weird actions. Extra rook actions keep the same maximizing side. */
 export function analyseWeird(
   state: WeirdState,
-  options: { mode?: 'hint' | 'review'; maxDepth?: number; maxNodes?: number; evaluate?: WeirdEvaluator } = {},
+  options: {
+    mode?: 'hint' | 'review'; maxDepth?: number; maxNodes?: number; evaluate?: WeirdEvaluator;
+    interactive?: boolean; now?: () => number; played?: MoveInput;
+  } = {},
 ): WeirdAnalysis {
   const isHint = options.mode !== 'review';
+  const budget = options.interactive ? WEIRD_JUDGE[isHint ? 'hint' : 'review'] : null;
+  const now = options.now ?? Date.now;
+  const deadline = budget ? now() + budget.ms : Infinity;
   const root = isHint ? weirdHintPosition(state) : state;
   const side = root.turn;
   const evaluate = options.evaluate ?? evaluateWeirdBaseline;
-  const maxDepth = Number.isSafeInteger(options.maxDepth) ? Math.min(MAX_DEPTH, Math.max(1, options.maxDepth!)) : 3;
-  const maxNodes = Number.isSafeInteger(options.maxNodes) ? Math.min(MAX_NODES, Math.max(1, options.maxNodes!)) : DEFAULT_NODES;
+  const maxDepth = budget?.maxDepth ?? (Number.isSafeInteger(options.maxDepth) ? Math.min(MAX_DEPTH, Math.max(1, options.maxDepth!)) : 3);
+  const maxNodes = budget?.maxNodes ?? (Number.isSafeInteger(options.maxNodes) ? Math.min(MAX_NODES, Math.max(1, options.maxNodes!)) : DEFAULT_NODES);
+  // Đi trước nước đã chơi ở gốc để lấy điểm chính xác (cửa sổ đầy), không chạy engine thứ hai.
+  const played = options.played;
+  const actual = played && legalMoves(root).find((m) =>
+    nameOf(m.from) === played.from && nameOf(m.to) === played.to && m.promotion === played.promotion && (!played.via || m.kind === played.via));
+  let roundScore: number | undefined;
+  let playedScore: number | undefined;
   let nodes = 0;
   // Gợi ý chạy trên góc nhìn: không xét hoà thiếu quân khi đối thủ đang giấu quân.
   const statusOf = (position: WeirdState) => (isHint ? weirdViewStatus(position, side) : weirdStatus(position));
 
   function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number): Line | null {
-    if (nodes >= maxNodes) return null;
+    if (nodes >= maxNodes || (budget && nodes % 16 === 0 && now() >= deadline)) return null;
     nodes++;
     const status = statusOf(position);
     if (status.over) return {
@@ -73,10 +94,12 @@ export function analyseWeird(
 
     const maximize = position.turn === side;
     const moves = [...legalMoves(position)].sort((a, b) => orderValue(position, b) - orderValue(position, a));
+    if (ply === 0 && actual) moves.unshift(...moves.splice(moves.indexOf(actual), 1));
     let best: Line | undefined;
     for (const move of moves) {
       const reply = search(advanceWeird(position, move, isHint).state, depth - 1, ply + 1, alpha, beta);
       if (!reply) return null;
+      if (ply === 0 && move === actual) roundScore = reply.score;
       if (!best || (maximize ? reply.score > best.score : reply.score < best.score)) {
         best = { score: reply.score, moves: [move, ...reply.moves] };
       }
@@ -96,9 +119,11 @@ export function analyseWeird(
   for (let attempt = 1; attempt <= maxDepth; attempt++) {
     const completed = search(root, attempt, 0, -Infinity, Infinity);
     if (!completed) break;
+    playedScore = roundScore;
     depth = attempt;
     line = completed;
+    if (budget && line.score === MATE - 1) break;
   }
   const actions = line.moves.map(toMoveInput);
-  return { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
+  return { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes, ...(playedScore !== undefined && { playedScore }) };
 }

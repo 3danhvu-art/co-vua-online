@@ -54,6 +54,11 @@ describe('accuracy và nhãn', () => {
     expect(gameAccuracy([evals[0], evals[1]])).toEqual({ w: 100, b: null });
   });
 
+  it('bỏ qua đoạn sách không có điểm và giữ đúng màu của bên rời sách', () => {
+    expect(gameAccuracy([undefined, undefined, undefined])).toEqual({ w: null, b: null });
+    expect(gameAccuracy([undefined, position({ cp: 0 }), position({ cp: 0 })])).toEqual({ w: null, b: 100 });
+  });
+
   it('tổng hợp với trọng số biến động từng nửa nước và xử lý độ chính xác 0%', () => {
     const evals = [1000, -1000, 0, 0, 0].map((cp) => position({ cp }));
     expect(gameAccuracy(evals)).toEqual({ w: 3, b: 17 });

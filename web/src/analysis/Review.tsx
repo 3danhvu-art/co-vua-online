@@ -128,7 +128,8 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
       {failed && <EngineError onRetry={retry} />}
       <div className="wcr-review-grid">
         <div className="wcc-board wcr-board-frame" data-evaluation>
-          <EvalBar evals={evals} step={step} orientation={orientation} variation={playing} failed={failed} />
+          <EvalBar evals={evals} step={step} orientation={orientation} variation={playing} failed={failed}
+            book={current?.kind === 'book' || (step === 0 && !!opening)} />
           <GameBoard
             moves={shown}
             fen={fen}

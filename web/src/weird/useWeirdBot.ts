@@ -8,7 +8,6 @@ import {
   cardTargets,
   type Color,
   evaluateWeirdBot,
-  LEVELS,
   isGhostAction,
   isMoveAction,
   type MoveInput,
@@ -168,8 +167,9 @@ type Options = {
   createWorker?: () => BotWorker;
 };
 
-/** Worker không trả lời sau thời gian của mức cộng chừng này (ms) thì bỏ nó và đi nước dự phòng. */
-export const WATCHDOG_SLACK = 5000;
+/** Tính cả thời gian khởi động Worker và cả đường dự phòng. */
+export const MIN_TURN_MS = 500;
+export const MAX_TURN_MS = 8000;
 
 /** Khi đến lượt máy: gửi snapshot công khai cho Worker, áp dụng kết quả nếu vẫn còn mới. */
 export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = createBotWorker }: Options): { thinking: boolean } {
@@ -180,6 +180,8 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
   const stateRef = useRef(state);
   /** Yêu cầu mới nhất: id và trạng thái đã gửi (null khi đã xử lý). */
   const request = useRef<{ id: number; sent: WeirdState | null }>({ id: 0, sent: null });
+  const started = useRef(0);
+  const release = useRef<ReturnType<typeof setTimeout> | null>(null);
   const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Thế mà máy không đi được (applyBotTurn ném lỗi): thôi nghĩ cho tới khi thế đổi. */
   const [failed, setFailed] = useState<WeirdState | null>(null);
@@ -198,11 +200,13 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
   /** Yêu cầu đang chờ đã xong (trả lời, lỗi, cũ, unmount): không chờ nữa, bỏ hẹn giờ. */
   const settle = useRef(() => {
     request.current = { id: request.current.id, sent: null };
+    if (release.current !== null) clearTimeout(release.current);
+    release.current = null;
     if (watchdog.current !== null) clearTimeout(watchdog.current);
     watchdog.current = null;
   }).current;
 
-  const respond = useRef((id: number, candidates: Candidate[], actions: readonly WeirdAction[] = []) => {
+  const play = useRef((id: number, candidates: Candidate[], actions: readonly WeirdAction[] = []) => {
     const { id: latest, sent } = request.current;
     if (id !== latest || !sent || sent !== stateRef.current) return;
     settle();
@@ -217,6 +221,14 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
       return;
     }
     onPlayedRef.current(played);
+  }).current;
+
+  // Chỉ nhận phản hồi đầu tiên. Bấm Đi lại / đổi thế trong lúc đợi vẫn huỷ được nước này.
+  const respond = useRef((id: number, candidates: Candidate[], actions?: readonly WeirdAction[]) => {
+    if (request.current.id !== id || !request.current.sent || release.current !== null) return;
+    const wait = MIN_TURN_MS - (performance.now() - started.current);
+    if (wait <= 0) play(id, candidates, actions);
+    else release.current = setTimeout(() => play(id, candidates, actions), Math.ceil(wait));
   }).current;
 
   /** Worker hiện tại, tạo mới nếu chưa có; null nếu không tạo được. */
@@ -259,18 +271,24 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
     if (!active || failed === state) return;
     const id = request.current.id + 1;
     request.current = { id, sent: state };
+    started.current = performance.now();
     const worker = ensureWorker();
     if (!worker) {
-      queueMicrotask(() => respond(id, []));
+      respond(id, []);
       return;
     }
-    worker.postMessage({ id, snapshot: weirdHintSnapshot(state), level });
     watchdog.current = setTimeout(() => {
       watchdog.current = null;
       if (request.current.id !== id || !request.current.sent) return;
       dropWorker();
       respond(id, []);
-    }, LEVELS[level].ms + WATCHDOG_SLACK);
+    }, Math.max(0, MAX_TURN_MS - (performance.now() - started.current)));
+    try {
+      worker.postMessage({ id, snapshot: weirdHintSnapshot(state), level });
+    } catch {
+      dropWorker();
+      respond(id, []);
+    }
   }, [active, state, level, failed, respond, dropWorker, settle, ensureWorker]);
 
   return { thinking: active && failed !== state };

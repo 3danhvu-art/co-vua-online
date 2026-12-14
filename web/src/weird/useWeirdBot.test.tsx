@@ -6,7 +6,6 @@ import {
   DECK_PRESETS,
   type Candidate,
   type CardSide,
-  LEVELS,
   type MoveInput,
   nameOf,
   newWeirdGame,
@@ -21,7 +20,7 @@ import {
   type WeirdState,
   weirdStatus,
 } from 'shared';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('shared', async (original) => {
   const actual = await original<typeof import('shared')>();
   return { ...actual, advanceWeird: vi.fn(actual.advanceWeird), playWeird: vi.fn(actual.playWeird) };
@@ -207,13 +206,19 @@ function fakeWorker() {
     },
   };
   const reply = (response: BotResponse) =>
-    act(() => worker.onmessage?.({ data: response } as MessageEvent<BotResponse>));
+    act(() => {
+      vi.advanceTimersByTime(500);
+      worker.onmessage?.({ data: response } as MessageEvent<BotResponse>);
+    });
   return { worker, sent, reply };
 }
 
 const KINGS = setup('7k/7p/8/8/8/8/8/K7 w - - 0 1');
 
 describe('useWeirdBot', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it('chỉ gửi snapshot', () => {
     const state = newWeirdGame({ w: presetFor('w', PRESETS[0]), b: presetFor('b', PRESETS[0]) }, { seed: 1 });
     const { worker, sent } = fakeWorker();
@@ -350,6 +355,7 @@ describe('useWeirdBot', () => {
     const onPlayed = vi.fn<(played: Played) => void>();
     renderHook(() => useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: () => worker }));
     act(() => worker.onerror?.(new ErrorEvent('error')));
+    act(() => vi.advanceTimersByTime(500));
     expect(onPlayed).toHaveBeenCalledTimes(1);
     expect(onPlayed.mock.calls[0][0].state.turn).toBe('b');
   });
@@ -360,6 +366,7 @@ describe('useWeirdBot', () => {
     const { rerender } = renderHook(({ state }) =>
       useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: create }), { initialProps: { state: KINGS } });
     act(() => workers[0].onerror?.(new ErrorEvent('error')));
+    act(() => vi.advanceTimersByTime(500));
     expect(onPlayed).toHaveBeenCalledTimes(1);
     expect(workers[0].terminated).toBe(true);
     const afterBot = onPlayed.mock.calls[0][0].state;
@@ -414,6 +421,7 @@ describe('useWeirdBot', () => {
       hook = renderHook(({ state }) =>
         useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: flaky }), { initialProps: { state: KINGS } });
     });
+    act(() => vi.advanceTimersByTime(500));
     expect(onPlayed).toHaveBeenCalledTimes(1);
     const afterBot = onPlayed.mock.calls[0][0].state;
     expect(afterBot.turn).toBe('b');
@@ -464,16 +472,33 @@ describe('useWeirdBot', () => {
   });
 
   describe('hẹn giờ canh worker', () => {
-    afterEach(() => {
-      vi.useRealTimers();
+    it('đợi đủ 500 ms, bỏ phản hồi trùng; Đi lại cũng huỷ được nước đã tính xong', () => {
+      const { create, workers, reply } = fakeWorkers();
+      const onPlayed = vi.fn<(played: Played) => void>();
+      const { rerender } = renderHook(({ state }) =>
+        useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: create }), { initialProps: { state: KINGS } });
+      const send = () => {
+        const worker = workers.at(-1)!;
+        const id = worker.sent.at(-1)!.id;
+        reply(worker, { id, candidates: [candidate({ from: 'a1', to: 'b1' })] }, 0);
+        reply(worker, { id, candidates: [candidate({ from: 'a1', to: 'a2' })] }, 499);
+        expect(onPlayed).not.toHaveBeenCalled();
+      };
+      send();
+      rerender({ state: { ...KINGS, turn: 'b' } });
+      act(() => vi.advanceTimersByTime(8000));
+      rerender({ state: KINGS });
+      send();
+      act(() => vi.advanceTimersByTime(1));
+      expect(onPlayed).toHaveBeenCalledTimes(1);
+      expect(at(onPlayed.mock.calls[0][0].state, 'b1')?.type).toBe('k');
     });
 
-    it('không có phản hồi trong ms + 5000 → bỏ worker, đi nước dự phòng', () => {
-      vi.useFakeTimers();
+    it('không có phản hồi trong 8 giây → bỏ worker, đi nước dự phòng', () => {
       const { create, workers, reply } = fakeWorkers();
       const onPlayed = vi.fn<(played: Played) => void>();
       renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'medium', onPlayed, createWorker: create }));
-      act(() => vi.advanceTimersByTime(LEVELS.medium.ms + 4999));
+      act(() => vi.advanceTimersByTime(7999));
       expect(onPlayed).not.toHaveBeenCalled();
       expect(workers[0].terminated).toBe(false);
       act(() => vi.advanceTimersByTime(1));
@@ -487,7 +512,6 @@ describe('useWeirdBot', () => {
     });
 
     it('xoá hẹn giờ khi có phản hồi', () => {
-      vi.useFakeTimers();
       const { create, workers, reply } = fakeWorkers();
       const onPlayed = vi.fn();
       renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'easy', onPlayed, createWorker: create }));
@@ -500,18 +524,17 @@ describe('useWeirdBot', () => {
     });
 
     it('xoá hẹn giờ khi worker lỗi', () => {
-      vi.useFakeTimers();
       const { create, workers } = fakeWorkers();
       const onPlayed = vi.fn();
       renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'easy', onPlayed, createWorker: create }));
       act(() => workers[0].onerror?.(new ErrorEvent('error')));
+      act(() => vi.advanceTimersByTime(500));
       expect(vi.getTimerCount()).toBe(0);
       act(() => vi.advanceTimersByTime(60_000));
       expect(onPlayed).toHaveBeenCalledTimes(1);
     });
 
     it('xoá hẹn giờ khi yêu cầu cũ (tới lượt người) và khi unmount', () => {
-      vi.useFakeTimers();
       const { create } = fakeWorkers();
       const onPlayed = vi.fn();
       const { rerender, unmount } = renderHook(({ state }) =>

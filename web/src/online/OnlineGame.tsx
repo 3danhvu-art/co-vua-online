@@ -1,9 +1,10 @@
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, type RatingChange, replay } from 'shared';
 import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import { playSfx, soundManager } from '../audio/soundManager';
 import GameBoard from '../game/GameBoard';
+import { couldBeLiveBrilliant } from '../game/liveBrilliant';
 import Review from '../analysis/Review';
 import { useAnalysis } from '../analysis/useAnalysis';
 import ClassicMatch from '../ui/ClassicMatch';
@@ -40,11 +41,16 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   }, []);
 
   const moves = optimistic ?? snapshot.moves;
-  const turn = replay(snapshot.moves).turn();
+  const confirmed = useMemo(() => replay(snapshot.moves), [snapshot.moves]);
+  const turn = confirmed.turn();
   const { result, drawOffer } = snapshot;
   const opponentOfferedDraw = drawOffer !== null && drawOffer !== you;
   const previousAlerts = useRef({ connected, opponentOfferedDraw });
-  const finishedAnalysis = useAnalysis(snapshot.moves, moveEffects && !!result && snapshot.moves.length > 0 && !reviewing, { latestOnly: true });
+  // Only grade the last acknowledged move by this player; never expose evals, lines or other grades in PvP.
+  const liveRating = useMemo(() => moveEffects && !optimistic && !reviewing && turn !== you &&
+    couldBeLiveBrilliant(confirmed.history({ verbose: true }).at(-1)), [moveEffects, optimistic, reviewing, turn, you, confirmed]);
+  const analysis = useAnalysis(snapshot.moves, liveRating, { latestOnly: true });
+  const brilliant = liveRating && analysis.reviewed.at(-1)?.kind === 'brilliant';
   const running = !result && snapshot.moves.length >= 2;
   const myTurn = !result && !optimistic && turn === you;
   const myClockMs = snapshot.clock[you] - (running && turn === you ? Math.max(0, now - at) : 0);
@@ -122,7 +128,8 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
             enabled={myTurn && connected}
             onMove={actions.move}
             result={outcomeFor(result, you)}
-            celebrateLastMove={!!result && moveEffects && finishedAnalysis.reviewed.at(-1)?.kind === 'brilliant'}
+            lastMoveKind={brilliant ? 'brilliant' : undefined}
+            celebrateLastMove={brilliant}
           />
         }
         controls={

@@ -34,24 +34,81 @@ const bookOf = (...sans: string[]): Book => {
 };
 
 describe('useAnalysis', () => {
-  it('fromStart hỏi máy từ thế 0, mỗi lần depth 12 và 2 đường', async () => {
+  it('fromStart hỏi máy từ thế 0, mỗi lần depth 18 và 2 đường', async () => {
     const analyse = vi.fn<Engine['analyse']>(flat);
     const moves = ['e4', 'e5', 'Nf3'];
     const { result } = renderHook(() =>
       useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => new Map() }));
     await waitFor(() => expect(result.current.progress).toEqual({ done: 4, total: 4 }));
     expect(analyse.mock.calls.map(([played]) => played.length)).toEqual([0, 1, 2, 3]);
-    expect(analyse.mock.calls.every(([, depth, pv]) => depth === 12 && pv === 2)).toBe(true);
+    expect(analyse.mock.calls.every(([, depth, pv]) => depth === 18 && pv === 2)).toBe(true);
   });
 
   it('nước đầu có trong sách thì là book', async () => {
     const moves = ['e4', 'e5'];
+    const analyse = vi.fn<Engine['analyse']>(flat);
     const { result } = renderHook(() =>
-      useAnalysis(moves, true, { createEngine: () => fake(flat), order: 'fromStart', loadBook: async () => bookOf('e4') }));
+      useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => bookOf('e4') }));
+    await waitFor(() => expect(result.current.reviewed[1]).toBeDefined());
+    expect(analyse.mock.calls.map(([played]) => played.length)).toEqual([1, 2]);
+    expect(result.current.progress).toEqual({ done: 3, total: 3 });
+    expect(result.current.evals[0]).toBeUndefined();
     await waitFor(() => expect(result.current.reviewed[0]?.kind).toBe('book'));
     expect(result.current.opening?.name).toBe('Sau e4');
     expect(result.current.reviewed[0]?.main).toContain('Sau e4');
     expect(result.current.reviewed[1]?.kind).not.toBe('book');
+  });
+
+  it('đợi sách, gắn nhãn ngay và không tạo worker khi toàn bộ ván theo sách', async () => {
+    const moves = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'];
+    const createEngine = vi.fn(() => fake(flat));
+    let resolveBook!: (book: Book) => void;
+    const pending = new Promise<Book>((resolve) => { resolveBook = resolve; });
+    const { result } = renderHook(() => useAnalysis(moves, true, { createEngine, loadBook: () => pending }));
+    expect(createEngine).not.toHaveBeenCalled();
+    await act(async () => resolveBook(bookOf(...moves)));
+    expect(result.current.reviewed.map((r) => r?.kind)).toEqual(moves.map(() => 'book'));
+    expect(result.current.progress).toEqual({ done: 6, total: 6 });
+    expect(result.current.evals.every((entry) => !entry)).toBe(true);
+    expect(createEngine).not.toHaveBeenCalled();
+  });
+
+  it('chiếu hết có trong sách vẫn là chiếu hết mà không cần máy', async () => {
+    const moves = 'f3 e5 g4 Qh4#'.split(' ');
+    const createEngine = vi.fn(() => fake(flat));
+    const { result } = renderHook(() => useAnalysis(moves, true, { createEngine, loadBook: async () => bookOf(...moves) }));
+    await waitFor(() => expect(result.current.reviewed[3]?.main).toBe('Chiếu hết!'));
+    expect(result.current.reviewed[3]?.kind).toBe('best');
+    expect(result.current.evals[4]?.score).toEqual({ mate: -1 });
+    expect(createEngine).not.toHaveBeenCalled();
+  });
+
+  it('HLV chờ hết lượt bot để lấy gợi ý chỉ cho thế sách hiện tại', async () => {
+    const moves = ['e4', 'e5'];
+    const analyse = vi.fn<Engine['analyse']>(flat);
+    const { result, rerender } = renderHook(({ paused }) => useAnalysis(moves, true, {
+      createEngine: () => fake(analyse), loadBook: async () => bookOf(...moves), paused, analyzeCurrent: true,
+    }), { initialProps: { paused: true } });
+    await waitFor(() => expect(result.current.reviewed[1]?.kind).toBe('book'));
+    expect(analyse).not.toHaveBeenCalled();
+    rerender({ paused: false });
+    await waitFor(() => expect(result.current.evals[2]).toBeDefined());
+    expect(analyse.mock.calls.map(([played, depth]) => [played.length, depth])).toEqual([[2, 18]]);
+  });
+
+  it('không chấm hoặc lưu kết quả bị ngắt ở độ sâu của bot; thử lại cùng độ sâu đã chọn', async () => {
+    const analyse = vi.fn<Engine['analyse']>()
+      .mockResolvedValueOnce({ score: { cp: 800 }, best: 'b2b3', lines: [], depth: 16 })
+      .mockResolvedValue({ score: { cp: 0 }, best: 'e2e4', lines: [], depth: 20 });
+    const { result } = renderHook(() => useAnalysis(['e4'], true, {
+      createEngine: () => fake(analyse), loadBook: async () => new Map(), order: 'fromStart', depth: 20,
+    }));
+    await waitFor(() => expect(result.current.failed).toBe(true));
+    expect(result.current.evals[0]).toBeUndefined();
+    expect(result.current.reviewed[0]).toBeUndefined();
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.reviewed[0]?.kind).toBe('best'));
+    expect(analyse.mock.calls.map(([played, depth]) => [played.length, depth])).toEqual([[0, 20], [0, 20], [1, 20]]);
   });
 
   it('không tải được sách thì không có book và không báo lỗi máy', async () => {
@@ -161,15 +218,15 @@ describe('useAnalysis', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('hiện điểm đang chạy nhưng chấm nước đi từ kết quả cuối', async () => {
-    const initial: Analysis = { score: { cp: 0 }, best: 'e2e4', lines: [], depth: 14 };
+  it.each([{ latestOnly: true }, { analyzeCurrent: true }])('hiện điểm tạm nhưng chỉ chấm từ kết quả cuối: %o', async (mode) => {
+    const initial: Analysis = { score: { cp: 0 }, best: 'e2e4', lines: [], depth: 18 };
     let pending: { onProgress: NonNullable<AnalyseOptions['onProgress']>; resolve: (value: Analysis) => void } | undefined;
     const engine = fake(async (played, _depth, _count, _fen, options) => {
       if (!played.length) return initial;
       return new Promise((resolve) => { pending = { onProgress: options!.onProgress!, resolve }; });
     });
     const { result } = renderHook(() => useAnalysis(['a3'], true, {
-      createEngine: () => engine, latestOnly: true, order: 'fromStart', loadBook: async () => new Map(),
+      createEngine: () => engine, ...mode, order: 'fromStart', loadBook: async () => new Map(),
     }));
     await waitFor(() => expect(result.current.progress.done).toBe(1));
     await act(async () => {
@@ -179,9 +236,9 @@ describe('useAnalysis', () => {
     expect(result.current.reviewed[0]).toBeUndefined();
     expect(result.current.progress.done).toBe(1);
     await act(async () => {
-      pending!.resolve({ score: { cp: 400 }, best: 'e7e5', lines: [], depth: 14 });
+      pending!.resolve({ score: { cp: 400 }, best: 'e7e5', lines: [], depth: 18 });
     });
-    expect(result.current.evals[1]).toMatchObject({ score: { cp: -400 }, depth: 14 });
+    expect(result.current.evals[1]).toMatchObject({ score: { cp: -400 }, depth: 18 });
     expect(result.current.reviewed[0]?.kind).toBe('blunder');
     expect(result.current.progress.done).toBe(2);
   });

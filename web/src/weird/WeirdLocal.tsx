@@ -18,7 +18,7 @@ import {
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
 import WeirdBoard from './WeirdBoard';
-import WeirdAnalysisPanel from './WeirdAnalysisPanel';
+import WeirdAnalysisPanel, { WeirdLiveBadge, WeirdReviewControls } from './WeirdAnalysisPanel';
 import CardPanel, { useCardPlay } from './CardPanel';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
@@ -254,22 +254,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
             {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
             {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
             {status.over ? (
-              step === null ? (
-                <>
-                  {!saved.reviewUnlocked && <p className="wcw-note">{t('weirdEngine.reviewNotice')}</p>}
-                  <button className="wc-btn" onClick={() => { onReview(); setReviewStep(0); }}>{t('reviewGame')}</button>
-                </>
-              ) : (
-                <>
-                  <button className="wc-btn" onClick={() => setReviewStep(null)}>{t('backToTheGame')}</button>
-                  <div className="wcw-analysis-controls">
-                    <button className="wc-btn" disabled={step === 0} onClick={() => setReviewStep(step - 1)}>{t('previousMove')}</button>
-                    <span aria-live="polite">{step} / {played.length}</span>
-                    <button className="wc-btn" disabled={step === played.length} onClick={() => setReviewStep(step + 1)}>{t('nextMove')}</button>
-                  </div>
-                  <WeirdAnalysisPanel key={step} state={boardState} mode="review" />
-                </>
-              )
+              <WeirdReviewControls step={step} onStep={setReviewStep} state={boardState}
+                actions={saved.moves} onReview={onReview} unlocked={saved.reviewUnlocked} />
             ) : <div className="wcw-actions">
               {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
               {canPass && (
@@ -284,6 +270,9 @@ function Playing({ saved, onChange, onReview, onNew }: {
               )}
             </div>}
             {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
+            {!status.over && !showHint && saved.moves.length > 0 && (
+              <WeirdLiveBadge start={startingState} history={played} action={saved.moves.at(-1)!} />
+            )}
             {showHint && <WeirdAnalysisPanel key={saved.moves.length} state={state} mode="hint" />}
           </WeirdTable>
         )}

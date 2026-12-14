@@ -59,6 +59,7 @@ export function buildCoachReport(
   const board = new Chess(options.fen);
   const initialTurn = board.turn();
   const samples: Record<Phase, AccuracySample[]> = { opening: [], middlegame: [], endgame: [] };
+  const counts = { opening: 0, middlegame: 0, endgame: 0 };
   const ranges: Partial<Record<Phase, { first: number; last: number; turn: Color }>> = {};
   const allSamples: AccuracySample[] = [];
   let phase: Phase = 'opening';
@@ -78,9 +79,14 @@ export function buildCoachReport(
     const rev = reviewed[ply];
     if (!rev) continue;
 
-    const sample = { beforeWin: rev.beforeWin ?? 50, drop: rev.drop };
-    allSamples.push(sample);
-    samples[phase].push(sample);
+    counts[phase]++;
+    // Book labels have no measured loss. Older records without position scores
+    // may still use their non-book move ratings as a fallback.
+    if (!options.evals && rev.kind !== 'book') {
+      const sample = { beforeWin: rev.beforeWin ?? 50, drop: rev.drop };
+      allSamples.push(sample);
+      samples[phase].push(sample);
+    }
     if (rev.kind === 'blunder') blunders++;
     else if (rev.kind === 'mistake') mistakes++;
     else if (rev.kind === 'miss') misses++;
@@ -88,9 +94,9 @@ export function buildCoachReport(
 
   function phaseAccuracy(phase: Phase): number | null {
     const range = ranges[phase];
-    return (range && options.evals
+    return range && options.evals
       ? gameAccuracy(options.evals.slice(range.first, range.last + 1), range.turn)[playerColor]
-      : null) ?? weightedAccuracy(samples[phase]);
+      : weightedAccuracy(samples[phase]);
   }
 
   const openingAcc = phaseAccuracy('opening');
@@ -130,12 +136,11 @@ export function buildCoachReport(
   }
 
   return {
-    overallAccuracy: (options.evals ? gameAccuracy(options.evals, initialTurn)[playerColor] : null)
-      ?? weightedAccuracy(allSamples),
+    overallAccuracy: options.evals ? gameAccuracy(options.evals, initialTurn)[playerColor] : weightedAccuracy(allSamples),
     phases: {
-      opening: { label: t('openingName'), accuracy: openingAcc, movesCount: samples.opening.length },
-      middlegame: { label: t('report.middlegame'), accuracy: middleAcc, movesCount: samples.middlegame.length },
-      endgame: { label: t('theme.endgame'), accuracy: endgameAcc, movesCount: samples.endgame.length },
+      opening: { label: t('openingName'), accuracy: openingAcc, movesCount: counts.opening },
+      middlegame: { label: t('report.middlegame'), accuracy: middleAcc, movesCount: counts.middlegame },
+      endgame: { label: t('theme.endgame'), accuracy: endgameAcc, movesCount: counts.endgame },
     },
     blunders,
     mistakes,

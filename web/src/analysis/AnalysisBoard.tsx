@@ -9,7 +9,7 @@ import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../game/GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
-import { KINDS, scoreLabel } from './judge';
+import { BOARD_DEPTH, KINDS, scoreLabel } from './judge';
 import { MOVE_VOICE, suggestedMoves } from './guide';
 import MoveCard from './MoveCard';
 import MoveIcon from './MoveIcon';
@@ -18,7 +18,6 @@ import { useAnalysis } from './useAnalysis';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from './openings';
 import './analysis-board.css';
 
-const DEPTH = 14;
 const MULTIPV = 3;
 function loadDisplay(key: string): boolean {
   try { return localStorage.getItem(key) !== '0'; }
@@ -100,7 +99,7 @@ export default function AnalysisBoard({
   useMoveSfx(shownMoves, { fen: baseFen, pieceOnly: true });
 
   const analysis = useAnalysis(shownMoves, autoAnalyze || showBar, {
-    fen: baseFen, createEngine, loadBook, depth: DEPTH, lines: MULTIPV, latestOnly: true, delayMs: 180,
+    fen: baseFen, createEngine, loadBook, depth: BOARD_DEPTH, lines: MULTIPV, latestOnly: true, analyzeCurrent: true, delayMs: 180,
   });
   const currentEval = analysis.evals[step];
   const reviewed = autoAnalyze ? analysis.reviewed.at(-1) : undefined;
@@ -247,7 +246,7 @@ export default function AnalysisBoard({
           </div>
 
           <label className="wc-switch">
-            <span>{t('analysisBoard.autoAnalyzeSettings', MULTIPV, DEPTH)}</span>
+            <span>{t('analysisBoard.autoAnalyzeSettings', MULTIPV, BOARD_DEPTH)}</span>
             <input
               type="checkbox"
               role="switch"
@@ -280,7 +279,7 @@ export default function AnalysisBoard({
             <div className="wca-lines" aria-live="polite">
               <h3>{t('analysisBoard.optionsForTheNextTurn')}</h3>
               {!status.over && currentEval?.depth !== undefined && (
-                <p className="wc-hint wca-depth" aria-live="off">{t('analysisBoard.searchDepth', currentEval.depth, DEPTH)}</p>
+                <p className="wc-hint wca-depth" aria-live="off">{t('analysisBoard.searchDepth', currentEval.depth, BOARD_DEPTH)}</p>
               )}
               {!currentEval && !analysis.failed && <p className="wc-hint">{t('analysisBoard.calculatingTheThreeBestLines')}</p>}
               {status.over && <p className="wc-hint">{t('analysisBoard.thePositionIsFinished')}</p>}
@@ -290,7 +289,9 @@ export default function AnalysisBoard({
                     const content = (
                       <>
                         <span className="wca-pv-dot" style={arrow ? { backgroundColor: arrow.color } : undefined} aria-hidden="true" />
-                        <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
+                        {kind
+                          ? <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
+                          : <span aria-hidden="true">…</span>}
                         <span className="wca-pv-score">{scoreLabel(score)}</span>
                         <span className="wca-pv-moves">{san}</span>
                       </>

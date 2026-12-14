@@ -13,7 +13,16 @@ test.describe('Basic Chess End-to-End Suite', () => {
   });
 
   test('1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish', async ({ page }) => {
-    await page.goto('/bot');
+    await page.addInitScript(() => {
+      const searches: string[] = [];
+      Object.assign(window, { stockfishSearches: searches });
+      const post = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function (message: unknown, ...rest: unknown[]) {
+        if (typeof message === 'string' && message.startsWith('go ')) searches.push(message);
+        Reflect.apply(post, this, [message, ...rest]);
+      };
+    });
+    await page.goto('/bot', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /Tập sự · 400/i }).click();
     await page.getByRole('button', { name: /Chớp · 3\+2/i }).click();
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
@@ -21,11 +30,15 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.getByRole('timer')).toHaveCount(2);
     await expect(page.getByRole('timer').first()).toBeVisible();
     await expect(page.getByRole('timer').nth(1)).toBeVisible();
+    await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
 
     await page.locator('[data-square="e2"]').click();
     await page.locator('[data-square="e4"]').click();
 
-    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 10_000 });
+    const searches = await page.evaluate(() => (window as unknown as { stockfishSearches: string[] }).stockfishSearches);
+    expect(searches).toHaveLength(1);
+    expect(searches[0]).toMatch(/\bdepth (14|15|16)\b/);
   });
 
   test('/bot: hết giờ trong thế tốt khoá kín được xử hoà', async ({ page }) => {
@@ -118,6 +131,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
   test('2. /coach: Huấn luyện viên phân tích, Threat Radar & gợi ý 2 nấc', async ({ page }) => {
     await page.goto('/coach');
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
 
     await page.locator('[data-square="e2"]').click();
     await page.locator('[data-square="e4"]').click();
@@ -175,7 +189,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
 
     await expect(page.locator('.wca-fen-out code')).toHaveText(customFen);
     await expect(page.locator('.wca-pv-item').first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('.wca-depth')).toHaveText(/Độ sâu \d+\/14/);
+    await expect(page.locator('.wca-depth')).toHaveText(/Độ sâu \d+\/20/);
     const firstVariation = page.locator('button.wca-pv-item').first();
     await firstVariation.hover();
     const bestArrow = page.locator('.wcc-board-arrows [data-rank="1"]');
@@ -220,6 +234,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await page.getByRole('button', { name: /Tối thượng · 3600/i }).click();
     await expect(page.getByText(/Chế độ Engine toàn lực/i)).toBeVisible();
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
 
     await page.locator('[data-square="e2"]').click();
     await page.locator('[data-square="e4"]').click();

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Engine } from '../bot/engine';
 import { clearAnalysisCache } from '../analysis/useAnalysis';
+import { saveShowEval } from '../analysis/settings';
 import LocalGame from './LocalGame';
 
 let board: ChessboardOptions;
@@ -110,15 +111,11 @@ const loadBook = async () => new Map();
 const openEval = () => render(<LocalGame createEngine={engine} loadBook={loadBook} />);
 
 describe('đánh giá khi chơi chung máy', () => {
-  it('mặc định tắt; bật lên có thanh đánh giá và nhớ qua lần mở sau', async () => {
-    const first = openEval();
-    expect(screen.queryByRole('meter')).toBeNull();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Hiện đánh giá' }));
-    await waitFor(() => expect(screen.getByRole('meter')).toBeTruthy());
-    first.unmount();
+  it('không hiện thanh đánh giá hoặc bật chấm đầy đủ dù đã lưu thiết lập đó', () => {
+    saveShowEval(localStorage, true);
     openEval();
-    expect((screen.getByRole('checkbox', { name: 'Hiện đánh giá' }) as HTMLInputElement).checked).toBe(true);
-    await waitFor(() => expect(screen.getByRole('meter')).toBeTruthy());
+    expect(screen.queryByRole('meter')).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Hiện đánh giá' })).toBeNull();
   });
   it('ván kết thúc có Phân tích ván, mở tóm tắt rồi quay lại', async () => {
     localStorage.setItem('co-vua:van-chung-may', JSON.stringify('f3 e5 g4 Qh4#'.split(' ')));

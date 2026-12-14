@@ -38,7 +38,7 @@ export { envOf } from './weather/env';
 export { SKILL_INFO } from './weather/skills';
 export { attacks as weirdAttacks } from './moves';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';
-export { analyseWeird, toMoveInput, type WeirdAnalysis } from './engine';
+export { analyseWeird, toMoveInput, MATE as WEIRD_MATE, WEIRD_JUDGE, type WeirdAnalysis } from './engine';
 export { searchWeirdBot, type BotSearch, type Candidate } from './bot/search';
 export { evaluateWeirdBot } from './bot/evaluate';
 export { chooseBotMove, chooseBotTurn, LEVELS, pickCandidate, planBotTurn, type BotLevel, type BotTurn, type BotTurnOptions } from './bot/levels';

@@ -1,9 +1,10 @@
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, getStatus, playMove, replay } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
+import { type Eval, finalEval, toWhite } from '../analysis/judge';
 import Review from '../analysis/Review';
 import { type Book, loadBook as defaultLoadBook } from '../analysis/openings';
 import { loadShowEval, saveShowEval } from '../analysis/settings';
@@ -32,11 +33,13 @@ import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { outcomeFor } from '../ui/board-fx';
 import { Icon, Panel } from '../ui/components';
 import { pickBookMove } from './bookMove';
-import { type Engine, GUEST_ELO_LIMIT, LEVELS, type Level, loadStockfish } from './engine';
+import { type Analysis, type Engine, type EngineMove, GUEST_ELO_LIMIT, LEVELS, type Level, loadStockfish } from './engine';
 import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 import { tokenColor } from '../ui/token';
 import {
+  botTiming,
   capBotGoCommand,
+  NORMAL_BOT_MS,
   type ClockState,
   createInitialClock,
   formatClockMs,
@@ -44,9 +47,6 @@ import {
   TIME_CONTROLS,
   type TimeControlId,
 } from './timeControl';
-
-/** Máy trả lời quá nhanh thì khó theo dõi. */
-const MIN_THINK_MS = 400;
 
 type Props = {
   createEngine?: () => Engine;
@@ -57,17 +57,19 @@ type Props = {
   initialFen?: string;
   moveEffects?: boolean;
   guest?: boolean;
+  warmStart?: boolean;
 };
 
 export default function BotGame({
   createEngine = loadStockfish,
   loadBook = defaultLoadBook,
   random = Math.random,
-  thinkMs = MIN_THINK_MS,
+  thinkMs = NORMAL_BOT_MS,
   initialCoach,
   initialFen,
   moveEffects = false,
   guest = false,
+  warmStart = createEngine === loadStockfish,
 }: Props) {
   const checkedFen = !guest && initialFen ? sanitizeAndValidateFen(initialFen) : null;
   const customFen = checkedFen?.valid ? checkedFen.normalizedFen : undefined;
@@ -78,6 +80,17 @@ export default function BotGame({
     return saved;
   });
   useEffect(() => saveBotMatch(guest ? guestBotStore : localStorage, match), [guest, match]);
+  const botEngine = useRef<Engine | null>(null);
+  const settingUp = !match;
+  useEffect(() => {
+    if (!warmStart || !settingUp) return;
+    try {
+      const engine = botEngine.current ??= createEngine();
+      void engine.warmup?.().catch(() => { /* shown with Retry if a game is started */ });
+    } catch { /* creating the worker will be retried when a game is started */ }
+  }, [warmStart, settingUp, createEngine]);
+  useEffect(() => () => { botEngine.current?.close(); botEngine.current = null; }, [createEngine]);
+
 
   const coachSession = !guest && initialCoach !== undefined && initialCoach !== 'off';
 
@@ -86,6 +99,8 @@ export default function BotGame({
     <Playing
       match={match}
       createEngine={createEngine}
+      engine={botEngine}
+      warmStart={warmStart}
       loadBook={loadBook}
       random={random}
       thinkMs={thinkMs}
@@ -97,7 +112,7 @@ export default function BotGame({
         setMatch((prev) => (prev ? { ...prev, moves, ...(clock !== undefined ? { clock } : {}) } : prev))
       }
       onClockSync={(clock) => setMatch((prev) => (prev ? { ...prev, clock } : prev))}
-      onNew={() => setMatch(null)}
+      onNew={() => { botEngine.current?.close(); botEngine.current = null; setMatch(null); }}
     />
   );
 }
@@ -224,6 +239,7 @@ function Setup({
 type PlayingProps = Required<Omit<Props, 'initialCoach' | 'initialFen'>> & {
   initialCoach?: CoachMode;
   coachSession: boolean;
+  engine: RefObject<Engine | null>;
   match: BotMatch;
   onChange: (moves: string[], clock?: ClockState | null) => void;
   onClockSync: (clock: ClockState) => void;
@@ -233,6 +249,8 @@ type PlayingProps = Required<Omit<Props, 'initialCoach' | 'initialFen'>> & {
 function Playing({
   match: { level, you, moves, fen, timeControl = 'unlimited', clock: initialClock = null },
   createEngine,
+  engine,
+  warmStart,
   loadBook,
   random,
   thinkMs,
@@ -245,7 +263,8 @@ function Playing({
   onNew,
 }: PlayingProps) {
   const { t } = useLocale();
-  const engine = useRef<Engine | null>(null);
+  const [engineReady, setEngineReady] = useState(!warmStart);
+  const botInputAt = useRef<{ position: string; at: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const status = getStatus(moves, fen);
@@ -271,16 +290,20 @@ function Playing({
   const [coachMode, setCoachMode] = useState<CoachMode>(() => guest ? 'off' : (initialCoach ?? loadCoachMode(localStorage)));
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
-  const [botBook, setBotBook] = useState<Book | null>(null);
+  const botBook = useRef<Promise<Book | null> | null>(null);
+  const [botEval, setBotEval] = useState<{ position: string; value: Eval } | null>(null);
+  const position = moves.join(' ');
   const showEval = !guest && evalPreference;
   const showMoveEffects = !guest && moveEffects;
-  const analysisEnabled = !guest && (showEval || coachMode !== 'off') && !reviewing;
-  const analysis = useAnalysis(moves, analysisEnabled || (showMoveEffects && moves.length > 0 && !reviewing), {
-    createEngine, loadBook, fen, latestOnly: !analysisEnabled,
-  });
-  const orientation = you === 'w' ? 'white' : 'black';
+  const coaching = !guest && coachMode !== 'off';
   const botTurn = !isOver && activeTurn !== null && activeTurn !== you;
-  const clockActive = Boolean(displayClock) && !isOver && activeTurn !== null && moves.length > 0 && !reviewing && !failed;
+  // Ván thường chỉ tra ECO. HLV giữ các kết quả sâu nhưng nhường CPU cho lượt máy.
+  const analysis = useAnalysis(moves, !reviewing && (coaching || showEval), {
+    createEngine, loadBook, fen, paused: !coaching || botTurn || !engineReady, analyzeCurrent: coaching && !isOver,
+  });
+  const reviewed = coaching ? analysis.reviewed : analysis.reviewed.map((move) => move?.kind === 'book' ? move : undefined);
+  const orientation = you === 'w' ? 'white' : 'black';
+  const clockActive = Boolean(displayClock) && !isOver && activeTurn !== null && moves.length > 0 && engineReady && !reviewing && !failed;
   const myClockMs = displayClock ? (you === 'w' ? displayClock.whiteMs : displayClock.blackMs) : null;
   const timeoutSfx = timeoutOutcome
     ? timeoutOutcome.reason === 'insufficient'
@@ -334,72 +357,133 @@ function Playing({
   }, [clockActive, activeTurn, onClockSync]);
 
   useEffect(() => {
-    if (fen || LEVELS[level].elo < 1000 || botBook) return;
-    let alive = true;
-    try {
-      loadBook().then(
-        (b) => alive && setBotBook(b),
-        () => alive && setBotBook(new Map()),
-      );
-    } catch {
-      setBotBook(new Map());
-    }
-    return () => {
-      alive = false;
-    };
-  }, [level, botBook, loadBook]);
+    if (fen || LEVELS[level].elo < 1000) return;
+    botBook.current = Promise.resolve().then(loadBook).catch(() => null);
+    return () => { botBook.current = null; };
+  }, [level, fen, loadBook]);
 
   useEffect(() => {
     setHintLevel(0);
   }, [moves.length]);
 
-  useEffect(
-    () => () => {
-      engine.current?.close();
-      engine.current = null;
-    },
-    [],
-  );
+  useEffect(() => {
+    if (!warmStart || isOver || engineReady) return;
+    let active = true;
+    async function prepare() {
+      const worker = engine.current ??= createEngine();
+      if (worker.prepareBot) await worker.prepareBot(LEVELS[level]);
+      else await worker.warmup?.();
+    }
+    void prepare().then(
+      () => { if (active) setEngineReady(true); },
+      () => { if (active) setFailed(true); },
+    );
+    return () => { active = false; };
+  }, [warmStart, isOver, engineReady, level, attempt, createEngine, engine]);
 
   useEffect(() => {
-    if (!botTurn) return;
-    // Đi lại hoặc ván mới trong lúc máy nghĩ: bỏ câu trả lời cũ.
-    let current = true;
-    const uciMoves = replay(moves, fen).history({ verbose: true }).map((m) => m.lan);
+    if (!botTurn || !engineReady) return;
+    const previousInput = botInputAt.current;
+    botInputAt.current = null;
+    const started = previousInput?.position === position ? previousInput.at : performance.now();
+    const controller = new AbortController();
+    const { signal } = controller;
+    const chess = replay(moves, fen);
+    const legal = chess.moves({ verbose: true });
+    const first = legal[0];
+    if (!first) return;
+    const uciMoves = chess.history({ verbose: true }).map((m) => m.lan);
     const settings = LEVELS[level];
-    const botColor: Color = you === 'w' ? 'b' : 'w';
+    const botColor = chess.turn();
     const botRemainingMs = clockRef.current
       ? (botColor === 'w' ? clockRef.current.whiteMs : clockRef.current.blackMs)
       : null;
-    const goOverride = capBotGoCommand(settings.go, botRemainingMs);
-    const hadElapsed = moves.length > 0;
-    const think = async () => {
-      const fromBook = fen ? null : pickBookMove(moves, botBook, settings, random);
-      if (fromBook) return fromBook;
-      engine.current ??= createEngine();
-      return engine.current.bestMove(uciMoves, settings, fen, random, goOverride);
-    };
-    const effectiveThinkMs = thinkMs === MIN_THINK_MS ? (settings.thinkMs ?? thinkMs) : thinkMs;
-    const pause = new Promise((done) => setTimeout(done, effectiveThinkMs));
-    Promise.all([think(), pause]).then(
-      ([move]) => {
-        if (!current) return;
-        const nextClock = applyMoveClock(botColor, hadElapsed);
-        if (nextClock && (botColor === 'w' ? nextClock.whiteMs : nextClock.blackMs) <= 0) {
-          onChange(moves, nextClock);
-          return;
+    const go = capBotGoCommand(settings.go, botRemainingMs, chess.inCheck());
+    let quick = legal.length === 1;
+    let fallback: EngineMove = { from: first.from, to: first.to, promotion: first.promotion as EngineMove['promotion'] };
+    let bookTimer: number | undefined;
+    let moveTimer: number | undefined;
+
+    function showScore(id: string, { score, depth }: Pick<EngineMove, 'score' | 'depth'>) {
+      if (guest || signal.aborted || !score) return;
+      // Không đưa điểm tạm vào cache trọng tài, gợi ý HLV hay đánh giá nước đi.
+      setBotEval({ position: id, value: { score: toWhite(score, botColor), depth, best: null, lines: [] } });
+    }
+
+    function onProgress(info: Analysis) {
+      const pv = legal.find((m) => m.lan === info.best);
+      if (!pv || signal.aborted) return;
+      fallback = {
+        from: pv.from, to: pv.to, promotion: pv.promotion as EngineMove['promotion'],
+        score: info.score, depth: info.depth,
+      };
+      if (showEval && !coaching) showScore(position, info);
+    }
+
+    async function think(): Promise<EngineMove> {
+      if (quick) return fallback;
+      if (botBook.current && moves.length < (settings.bookPlies ?? 6)) {
+        // Cho cả lượt Trắng đầu tiên cơ hội dùng sách mà không đợi mạng quá lâu.
+        const book = await Promise.race([
+          botBook.current, new Promise<null>((done) => { bookTimer = window.setTimeout(() => done(null), 150); }),
+        ]);
+        window.clearTimeout(bookTimer);
+        signal.throwIfAborted();
+        const fromBook = pickBookMove(moves, book, settings, random);
+        if (fromBook) {
+          quick = true;
+          return fromBook;
         }
-        const next = playMove(moves, move.from, move.to, move.promotion, fen);
-        if (next) onChange(next, nextClock);
-        else setFailed(true);
+      }
+      engine.current ??= createEngine();
+      return engine.current.bestMove(uciMoves, settings, fen, random, go, { signal, onProgress });
+    }
+
+    function commit(move: EngineMove) {
+      if (signal.aborted) return;
+      const nextClock = applyMoveClock(botColor, moves.length > 0);
+      if (nextClock && (botColor === 'w' ? nextClock.whiteMs : nextClock.blackMs) <= 0) {
+        onChange(moves, nextClock);
+        return;
+      }
+      const next = playMove(moves, move.from, move.to, move.promotion, fen);
+      if (!next) return setFailed(true);
+      showScore(next.join(' '), move);
+      onChange(next, nextClock);
+    }
+
+    // Cả khởi động, tìm kiếm và độ trễ hiển thị đều nằm trong một hạn chót.
+    const { deadlineMs } = botTiming(botRemainingMs);
+    const elapsed = () => Math.max(0, performance.now() - started);
+    moveTimer = window.setTimeout(() => {
+      commit(fallback);
+      controller.abort();
+      engine.current?.close();
+      engine.current = null;
+      if (warmStart) setEngineReady(false);
+    }, Math.max(0, deadlineMs - elapsed()));
+    think().then(
+      (move) => {
+        if (signal.aborted) return;
+        window.clearTimeout(moveTimer);
+        const { minMs } = botTiming(botRemainingMs, quick);
+        const wait = Math.min(thinkMs, minMs) - elapsed();
+        if (wait > 0) moveTimer = window.setTimeout(() => commit(move), wait);
+        else commit(move);
       },
-      () => current && setFailed(true),
+      () => {
+        if (signal.aborted) return;
+        window.clearTimeout(moveTimer);
+        setFailed(true);
+      },
     );
     return () => {
-      current = false;
+      controller.abort();
+      window.clearTimeout(moveTimer);
+      window.clearTimeout(bookTimer);
       engine.current?.stop();
     };
-  }, [moves.join(' '), botTurn, level, attempt, fen]);
+  }, [position, botTurn, engineReady, level, attempt, fen, warmStart]);
 
   // Lùi về trước nước gần nhất của người chơi.
   const startsWith = fen?.split(' ')[1] === 'b' ? 'b' : 'w';
@@ -417,11 +501,12 @@ function Playing({
     engine.current?.close();
     engine.current = null;
     setFailed(false);
+    setEngineReady(!warmStart);
     setAttempt(attempt + 1);
   }
 
   const lastIndex = moves.length - 1;
-  const summaryOnly = coachMode === 'off' && !isOver;
+  const summaryOnly = !coaching;
   const feedbackIndex = summaryOnly ? undoTo : lastIndex;
   const lastWasPlayer = lastIndex >= 0 && mine(lastIndex);
   const primaryAdvice =
@@ -434,8 +519,9 @@ function Playing({
       ? buildCoachAdvice(analysis.reviewed[undoTo], true, coachMode, t)
       : null);
 
-  const currentEval = analysis.evals[moves.length];
-  const bestForPlayer = !isOver && !botTurn ? currentEval?.best ?? null : null;
+  const liveEval = status.over ? finalEval(moves, fen) : botEval?.position === position ? botEval.value : undefined;
+  const currentEval = coaching ? analysis.evals[moves.length] : undefined;
+  const bestForPlayer = engineReady && !isOver && !botTurn ? currentEval?.best ?? null : null;
   const currentFen = replay(moves, fen).fen();
   const threat =
     coachMode !== 'off' && !isOver && !botTurn
@@ -469,7 +555,9 @@ function Playing({
   const turnLabel = timeoutLabel
     ? timeoutLabel
     : status.over ? chessStatus(status, t)
-      : botTurn ? (failed ? t('engineError') : t('computerIsThinking'))
+      : failed ? t('engineError')
+      : !engineReady ? `Stockfish · ${t('loading')}`
+      : botTurn ? t('computerIsThinking')
         : status.check ? t('youAreInCheck') : t('yourTurn');
 
   function handlePlayerMove(nextMoves: string[]) {
@@ -478,6 +566,7 @@ function Playing({
       onChange(moves, nextClock);
       return;
     }
+    botInputAt.current = { position: nextMoves.join(' '), at: performance.now() };
     onChange(nextMoves, nextClock);
   }
 
@@ -511,20 +600,25 @@ function Playing({
     <ClassicMatch
       title={t(coachSession ? 'playWithCoach' : 'playTheComputer')}
       status={turnLabel}
-      tone={isOver ? 'over' : botTurn ? 'waiting' : status.check ? 'check' : undefined}
+      tone={isOver ? 'over' : botTurn || !engineReady ? 'waiting' : status.check ? 'check' : undefined}
       moves={moves}
-      moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
+      moveKinds={showEval ? reviewed.map((move) => move?.kind) : undefined}
       opponent={renderPlayerBar(you === 'w' ? 'b' : 'w')}
       player={renderPlayerBar(you)}
       evaluation={guest ? undefined : showEval ? (
-        <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} />
+        <EvalBar
+          evals={coaching ? analysis.evals : [liveEval ?? undefined]}
+          step={coaching ? moves.length : 0}
+          orientation={orientation}
+          failed={coaching ? analysis.failed : failed || !botTurn}
+        />
       ) : null}
       board={
         <GameBoard
-          moves={moves} fen={fen} orientation={orientation} enabled={!isOver && !botTurn}
+          moves={moves} fen={fen} orientation={orientation} enabled={engineReady && !isOver && !botTurn}
           onMove={handlePlayerMove} arrows={hintArrows} result={outcomeFor(result, you)}
-          lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined}
-          celebrateLastMove={showMoveEffects && lastWasPlayer && analysis.reviewed.at(-1)?.kind === 'brilliant'}
+          lastMoveKind={showEval ? reviewed.at(-1)?.kind : undefined}
+          celebrateLastMove={showMoveEffects && lastWasPlayer && reviewed.at(-1)?.kind === 'brilliant'}
         />
       }
       defaultTab={coachSession ? 'coach' : 'controls'}
@@ -612,12 +706,12 @@ function Playing({
               {t('showEvaluation')}
             </label>
           )}
-          {analysisEnabled && analysis.failed && <EngineError onRetry={analysis.retry} />}
-          {showEval && feedbackIndex >= 0 && (
+          {coaching && analysis.failed && <EngineError onRetry={analysis.retry} />}
+          {showEval && feedbackIndex >= 0 && (coaching || reviewed[feedbackIndex]) && (
             <div className="wcc-eval-feedback">
               <MoveCard
                 san={moves[feedbackIndex]}
-                reviewed={analysis.reviewed[feedbackIndex]}
+                reviewed={reviewed[feedbackIndex]}
                 failed={analysis.failed}
                 summaryOnly={summaryOnly}
               />

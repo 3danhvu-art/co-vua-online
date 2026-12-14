@@ -60,7 +60,9 @@ describe('Review', () => {
       : { score: { cp: 0 }, best: 'a8a7', lines: [{ score: { cp: 0 }, moves: ['a8a7'] }] });
     const { container } = render(<Review fen={start} moves={['Ra7']} orientation="white" createEngine={() => engine(analyse)} loadBook={loadBook} />);
 
-    const blackBest = await screen.findByRole('button', { name: 'Tốt nhất của Đen: 1' });
+    // Wait for the asynchronous book lookup and scoring before querying the completed table.
+    await waitFor(() => expect(container.querySelector('[role="progressbar"]')).toBeNull());
+    const blackBest = screen.getByRole('button', { name: 'Tốt nhất của Đen: 1' });
     expect(screen.getByRole('button', { name: 'Tốt nhất của Trắng: 0' })).toBeTruthy();
     const sides = [...container.querySelectorAll('.wcr-accuracy-side')].map((side) => side.textContent);
     expect(sides).toEqual(['Trắng—', 'Đen100%']);
@@ -79,8 +81,8 @@ describe('Review', () => {
   it('mở ra là màn tóm tắt; bấm ô đếm thì nhảy tới nước đó', async () => {
     renderMate();
     expect(screen.getByRole('progressbar').textContent).toContain('Đang phân tích');
-    const cell = await screen.findByRole('button', { name: 'Sai lầm nghiêm trọng của Trắng: 1' });
     await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+    const cell = screen.getByRole('button', { name: 'Sai lầm nghiêm trọng của Trắng: 1' });
     expect((screen.getByRole('button', { name: 'Sai lầm của Đen: 0' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText('Sách khai cuộc: lichess-org/chess-openings (CC0)')).toBeTruthy();
     fireEvent.click(cell);
@@ -153,6 +155,16 @@ describe('Review', () => {
     renderMate();
     expect(screen.getByRole('columnheader', { name: 'Trắng' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'Đen' })).toBeTruthy();
+  });
+  it('xem lại ván theo sách mà không cần Stockfish hay điểm giả', async () => {
+    const book = new Map([[bookKey(fen(['e4'])), { eco: 'B00', name: 'Sau e4' }]]);
+    const createEngine = vi.fn(() => engine(mateAnalyse()));
+    const { container } = render(<Review moves={['e4']} orientation="white" createEngine={createEngine} loadBook={async () => book} />);
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+    expect([...container.querySelectorAll('.wcr-accuracy-side strong')].map((side) => side.textContent)).toEqual(['—', '—']);
+    fireEvent.click(screen.getByRole('button', { name: 'Theo sách của Trắng: 1' }));
+    expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('Theo sách');
+    expect(createEngine).not.toHaveBeenCalled();
   });
   it('nước không có câu "Tốt hơn" thì không có nút Xem đường đi', async () => {
     const book = new Map([[bookKey(fen(['e4'])), { eco: 'B00', name: 'Sau e4' }]]);
