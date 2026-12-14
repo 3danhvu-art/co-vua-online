@@ -16,6 +16,7 @@ import CoursePage from './courses/CoursePage';
 import BoardEditor from './editor/BoardEditor';
 import EventsPage from './events/EventsPage';
 import GuidePage from './guide/GuidePage';
+import LegalPage from './legal/LegalPage';
 import { resetAccountTour, resetWeirdTours } from './guide/tourState';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
@@ -198,6 +199,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/analysis" element={accountPage(<AnalysisRoute />)} />
         <Route path="/editor" element={accountPage(<BoardEditor />)} />
         <Route path="/guide" element={route(<Shell {...chrome} back={back}><GuidePage /></Shell>)} />
+        <Route path="/terms" element={route(<Shell {...chrome} back={back}><LegalPage /></Shell>)} />
+        <Route path="/legal" element={<Navigate to="/terms" replace />} />
         <Route path="/events" element={route(<Shell {...chrome} back={back}><EventsPage /></Shell>)} />
         <Route path="/events/:eventId" element={route(<Shell {...chrome} back="/events"><EventsPage /></Shell>)} />
         <Route path="/shop" element={accountPage(<ShopPage />)} />

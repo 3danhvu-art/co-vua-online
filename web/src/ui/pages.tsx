@@ -15,6 +15,7 @@ import { WpointChip } from '../shop/WalletContext';
 import EventsModal from '../events/EventsModal';
 import { EventsHubTrigger, LobbyEventsPanel } from '../events/LobbyEventsPanel';
 import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
+import { LEGAL_SECTIONS, LEGAL_UPDATED_AT, LEGAL_VERSION } from '../legal/data';
 import { PixelScroll } from './PixelScroll';
 import { playEffect, startAmbient } from '../vfx';
 import { Link, NavLink } from 'react-router';
@@ -242,9 +243,26 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
                 <li><Link to="/login">{t('signIn')}</Link></li>
               </ul>
             </div>
+            <div className="wcp-foot-col">
+              <h4>Pháp lý & Quy tắc</h4>
+              <ul>
+                {LEGAL_SECTIONS.map((sec) => (
+                  <li key={sec.id}>
+                    <Link to={`/terms?tab=${sec.id}`}>{sec.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <div className="wcp-foot-bottom">
             <span>© 2026 WeirdChess</span>
+            <nav className="wcp-foot-legal" aria-label="Pháp lý">
+              <Link to="/terms?tab=terms">Điều khoản</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/terms?tab=rules">Quy tắc công bằng</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/terms?tab=privacy">Bảo mật</Link>
+            </nav>
             <span>{t('computerPlayUsesStockfishJs')}</span>
           </div>
         </div>
@@ -298,6 +316,13 @@ export function GuestLobby({ pieceSrc }: Art) {
       <footer>
         <p>{t('guest.weirdAccountOnly')}</p>
         <Link className="wc-btn" to="/login" state={{ from: '/weird' }}>{t('signIn')}</Link>
+        <nav className="wcp-guest-legal" aria-label="Điều khoản và Quy tắc">
+          {LEGAL_SECTIONS.map((sec) => (
+            <Link key={sec.id} to={`/terms?tab=${sec.id}`}>
+              {sec.label}
+            </Link>
+          ))}
+        </nav>
       </footer>
     </section>
   );
@@ -478,6 +503,13 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
             <button className="wc-btn primary big" type="submit" disabled={busy}>
               {busy ? t('submitting') : signup ? t('createAccount') : t('signIn')}
             </button>
+            {signup && (
+              <p className="wcp-auth-legal">
+                Khi tạo tài khoản, bạn đồng ý với{' '}
+                <Link to="/terms?tab=terms">Điều khoản sử dụng</Link> &amp;{' '}
+                <Link to="/terms?tab=rules">Quy tắc công bằng</Link>.
+              </p>
+            )}
           </form>
           <div className="wcp-auth-alt"><Link className="wc-btn" to="/guest">{t('guest.title')}</Link></div>
         </section>
@@ -779,6 +811,23 @@ export function SettingsPage({
               )}
             </Panel>
           )}
+
+          <Panel title="Điều khoản, Quy tắc & Pháp lý">
+            <p className="wc-hint">
+              Xem thỏa thuận người dùng, quy tắc chơi công bằng (Fair Play), chính sách bảo mật và
+              giấy phép mã nguồn mở của WeirdChess.
+            </p>
+            <div className="wcp-legal-links">
+              {LEGAL_SECTIONS.map((sec) => (
+                <Link key={sec.id} className="wc-btn" to={`/terms?tab=${sec.id}`}>
+                  {sec.label}
+                </Link>
+              ))}
+            </div>
+            <p className="wc-hint">
+              Phiên bản điều khoản {LEGAL_VERSION} · Cập nhật {LEGAL_UPDATED_AT}
+            </p>
+          </Panel>
 
           {name !== undefined && (
             <Panel title={t('account')}>

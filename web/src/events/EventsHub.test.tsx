@@ -98,19 +98,26 @@ describe('EventsHub (Thanh sự kiện /menu -> Popup To kiểu Genshin/HSR -> T
     expect(screen.getByText(/2\/5 · Chứng chỉ Học viện/)).toBeTruthy();
   });
 
-  it('đóng Popup bằng nút × và phím Escape', () => {
+  it('đóng Popup bằng nút × và phím Escape, đồng thời khóa cuộn trang khi mở', () => {
     render(<HubHarness />);
 
+    expect(document.body.style.overflow).toBe('');
     fireEvent.click(screen.getByRole('button', { name: /Tổng quan Sự kiện/ }));
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeTruthy();
+    expect(dialog.closest('.wce-backdrop')?.parentElement).toBe(document.body);
+    expect(document.body.style.overflow).toBe('hidden');
 
     fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.body.style.overflow).toBe('');
 
     fireEvent.click(screen.getByRole('button', { name: /Tổng quan Sự kiện/ }));
     expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(document.body.style.overflow).toBe('hidden');
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.body.style.overflow).toBe('');
   });
 });
