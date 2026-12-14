@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <defs>
+    <clipPath id="knightMask">
+    <path d="M20 77H28L23 51 31 25 44 13 50 19 56 15.5 78 33 71 45.5 54 40.5 48 48.5 74 67 68 77H80V90H20Z" fill="#ffffff"/>
+    </clipPath>
+  </defs>
+<rect width="640" height="300" fill="#111c2b"/>
+  <g id="Sunlit-fjord">
+    <path d="M48 209L309.25 0H640V209Z" fill="#24374b"/>
+    <path d="M266 209L527.25 0H640V209Z" fill="#668096"/>
+    <path d="M248 209L509.25 0h76l-261.25 209Z" fill="#e53935"/>
+    <path d="M487 209L640 86.6V209Z" fill="#bec8d6"/>
+    <path d="M504 209L592 138.6L640 158V209Z" fill="#111c2b"/>
+    <path d="M592 138.6L640 158V209H615Z" fill="#24374b"/>
+  </g>
+  <g id="Foreground">
+    <path d="M0 209L251 130L407 185V209Z" fill="#111c2b"/>
+  </g>
+  <g id="Board">
+    <path d="M0 209H640V300H0Z" fill="#111c2b"/>
+    <path d="M316 209H504L390.25 300H202.25Z" fill="#24374b"/>
+    <path d="M504 209H615L501.25 300H390.25Z" fill="#668096"/>
+    <path d="M381.5 209H474.5L320.5 249H227.5Z" fill="#111c2b"/>
+  </g>
+  <g id="Minimalist-White-Knight" transform="translate(350.5 69.5) scale(1.55)">
+    <path d="M20 77H28L23 51 31 25 44 13 50 19 56 15.5 78 33 71 45.5 54 40.5 48 48.5 74 67 68 77H80V90H20Z" fill="#161c26" opacity=".298" transform="translate(2.2 2.6)"/>
+    <path d="M20 77H28L23 51 31 25 44 13 50 19 56 15.5 78 33 71 45.5 54 40.5 48 48.5 74 67 68 77H80V90H20Z" fill="#ffffff"/>
+    <g clip-path="url(#knightMask)">
+    <path d="M20 13H44L37 44 56 61 48 77H20Z" fill="#e0e6ee"/>
+    <path d="M46 39.5L76 43.5 58 56.5 44 48.5Z" fill="#bec8d6"/>
+    <path d="M20 77H44V90H20Z" fill="#bec8d6"/>
+    </g>
+  </g>
+</svg>
