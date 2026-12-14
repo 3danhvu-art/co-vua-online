@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nameOf, parseSquare, type WeirdState } from './board';
-import { analyseWeird } from './engine';
+import { analyseWeird, WEIRD_ANALYSIS_LIMITS, type WeirdAnalysis } from './engine';
 import { advanceWeird, legalMoves, newWeirdGame, playWeird, weirdStatus, type MoveInput } from './game';
 import { PRESETS, presetFor } from './loadout';
 import { abilityCases as cases, capture } from '../../training/fixtures/ability-v2';
@@ -220,5 +220,30 @@ describe('Tìm kiếm trong ván đợt 4.1', () => {
     expect(analyseWeird(setup(pin), { ...hint, maxNodes: 1 })).toMatchObject({
       best: null, depth: 0, nodes: 1, line: [],
     });
+  });
+});
+
+describe('Thanh công khai đợt 4.2', () => {
+  it('không thay đổi điểm tạm, điểm cuối hoặc ngân sách khi thay trang bị bí mật và RNG', () => {
+    const collect = (a: number, b: number) => {
+      const state = newWeirdGame({ w: presetFor('w', PRESETS[a]), b: presetFor('b', PRESETS[b]) });
+      const weather = withWeather(state, { kind: 'ice', rng: a + 41, next: 15 + b });
+      const updates: WeirdAnalysis[] = [];
+      const final = analyseWeird(weather, { mode: 'public', ...WEIRD_ANALYSIS_LIMITS.public,
+        explain: true, onPublicPreview: data => updates.push(data) });
+      expect(updates.length).toBeLessThanOrEqual(1);
+      expect(final.nodes).toBeLessThanOrEqual(2048);
+      return { updates, final };
+    };
+    expect(collect(0, 1)).toEqual(collect(2, 0));
+  });
+
+  it('không gửi điểm công khai khi gợi ý hoặc xem lại', () => {
+    const state = newWeirdGame({ w: presetFor('w', PRESETS[1]), b: presetFor('b', PRESETS[2]) });
+    for (const mode of ['hint', 'review'] as const) {
+      const result = analyseWeird(state, { ...WEIRD_ANALYSIS_LIMITS.public, mode, maxNodes: 800,
+        onPublicPreview: () => { throw new Error('unexpected public preview'); } });
+      expect(result.nodes).toBeLessThanOrEqual(800);
+    }
   });
 });

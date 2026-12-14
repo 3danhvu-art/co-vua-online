@@ -11,7 +11,7 @@ import { stateFromHintSnapshot, weirdPublicSnapshot } from './view';
 export { evaluateWeirdBaseline } from './evaluate';
 export { MATE };
 export const WEIRD_ANALYSIS_LIMITS = {
-  public: { maxDepth: 2, maxNodes: 768 },
+  public: { maxDepth: 3, maxNodes: 2048, adaptivePublic: true },
   hint: { maxDepth: 4, maxNodes: 2048 },
   review: { maxDepth: 5, maxNodes: 4096 },
 } as const;
@@ -54,6 +54,10 @@ export function analyseWeird(
     mode?: 'hint' | 'public' | 'review'; maxDepth?: number; maxNodes?: number;
     /** Chỉ dùng để tái lập dữ liệu tự đấu cũ với cùng thứ tự tìm và giới hạn. */
     phase4Corpus?: boolean;
+    /** Thanh công khai có thể tìm thêm một lượt ở thế ít nhánh hoặc có đòn quyết định. */
+    adaptivePublic?: boolean;
+    /** Trả vòng đã hoàn tất ở ngân sách 4.1 nếu thanh vẫn đang tính tiếp. */
+    onPublicPreview?: (result: WeirdAnalysis) => void;
     evaluate?: WeirdEvaluator; explain?: boolean;
     /** Chỉ chấm nước đã chơi khi xem lại bằng bộ đánh giá mặc định. */
     played?: MoveInput;
@@ -69,6 +73,7 @@ export function analyseWeird(
   const maxNodes = Number.isSafeInteger(options.maxNodes) ? Math.min(MAX_NODES, Math.max(1, options.maxNodes!)) : DEFAULT_NODES;
   const liveSearch = projectWeather && !options.phase4Corpus;
   const suggest = liveSearch && options.mode !== 'public';
+  const adaptive = options.mode === 'public' && options.adaptivePublic && liveSearch;
   let nodes = 0;
   let limit = maxNodes;
   let preferred: WeirdMove | undefined;
@@ -86,6 +91,7 @@ export function analyseWeird(
 
   function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number, extension = extensions): Line | null {
     if (nodes >= limit) return null;
+    if (adaptive && nodes === 768 && options.onPublicPreview) options.onPublicPreview(completedResult());
     nodes++;
     const status = statusOf(position);
     if (status.over) return {
@@ -153,7 +159,11 @@ export function analyseWeird(
   if (suggest && maxNodes >= 2 * reserve) limit -= reserve;
   for (let attempt = 1; attempt <= maxDepth; attempt++) {
     round.played = undefined;
-    const completed = search(root, attempt, 0, -Infinity, Infinity);
+    // Giữ độ dài tìm tĩnh cũ ở hai vòng đầu. Dành phần còn lại cho thế ít nhánh,
+    // đang bị chiếu hoặc đã có chênh lệch khoảng một quân nhẹ.
+    if (adaptive && attempt > 2 && (Math.abs(line.score) >= MATE / 2
+      || (nodes > 320 && Math.abs(line.score) < PIECE_VALUE.n && !status.check))) break;
+    const completed = search(root, attempt, 0, -Infinity, Infinity, adaptive && attempt <= 2 ? 2 : extensions);
     limit = maxNodes;
     if (!completed) {
       if (suggest && depth === 0) line = search(root, 1, 0, -Infinity, Infinity, 0) ?? line;
@@ -164,16 +174,21 @@ export function analyseWeird(
     line = completed;
     completedPlayed = round.played;
   }
-  const actions = line.moves.map(toMoveInput);
-  const result: WeirdAnalysis = { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
-  if (!depth && actions.length) result.fallback = true;
-  if (completedPlayed) {
-    const { score, moves } = completedPlayed;
-    result.review = reviewMove(root, line.score, score, moves, moves.map(toMoveInput));
+  return completedResult();
+
+  // Đọc kết quả vòng trước kể cả khi vòng hiện tại đang chấm dở một nhánh.
+  function completedResult(): WeirdAnalysis {
+    const actions = line.moves.map(toMoveInput);
+    const result: WeirdAnalysis = { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
+    if (!depth && actions.length) result.fallback = true;
+    if (completedPlayed) {
+      const { score, moves } = completedPlayed;
+      result.review = reviewMove(root, line.score, score, moves, moves.map(toMoveInput));
+    }
+    if (options.explain && !options.evaluate) {
+      const whiteScore = side === 'w' ? line.score : -line.score;
+      result.breakdown = explainPosition(root, Math.abs(whiteScore) >= MATE / 2 ? null : whiteScore);
+    }
+    return result;
   }
-  if (options.explain && !options.evaluate) {
-    const whiteScore = side === 'w' ? line.score : -line.score;
-    result.breakdown = explainPosition(root, Math.abs(whiteScore) >= MATE / 2 ? null : whiteScore);
-  }
-  return result;
 }

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { analyseWeird } from '../../../src/weird/engine';
+import { analyseWeird, WEIRD_ANALYSIS_LIMITS, type WeirdAnalysis } from '../../../src/weird/engine';
 import { playWeird } from '../../../src/weird/game';
 import { weirdPublicSnapshot } from '../../../src/weird/view';
 import { initWeather } from '../../../src/weird/weather';
@@ -70,6 +70,18 @@ describe('2.000 ván kiểm chứng WeirdChess đợt 4', () => {
     const state = replay(game).played[ply-1].state;
     expect(digest(weirdPublicSnapshot(state))).toBe(game.probe?.hash);
     expect(game.probe?.deep.depth).toBe(3);
+  });
+
+  it.each([0, 9])('trả đúng điểm công khai 4.1 trước khi tìm tiếp ở ván %i', id => {
+    const g = games[id];
+    const s = replay(g).played[g.probe!.ply - 1].state;
+    const previous = analyseWeird(s, { mode: 'public', explain: true, maxDepth: 2, maxNodes: 768 });
+    const previews: WeirdAnalysis[] = [];
+    const result = analyseWeird(s, { mode: 'public', explain: true, ...WEIRD_ANALYSIS_LIMITS.public,
+      onPublicPreview: r => previews.push(r) });
+    expect(previews).toEqual([{ ...previous, nodes: 768 }]);
+    expect(result.depth).toBeGreaterThan(previous.depth);
+    expect(result.nodes).toBeLessThanOrEqual(WEIRD_ANALYSIS_LIMITS.public.maxNodes);
   });
 
   it('xác định Pawn Boom ở ô của Tốt bị bắt qua đường thay vì ô đích trống', () => {

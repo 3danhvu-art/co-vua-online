@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { analyseWeird, WEIRD_ANALYSIS_LIMITS } from '../../../src/weird/engine';
+import { analyseWeird } from '../../../src/weird/engine';
 import { playWeird } from '../../../src/weird/game';
 import { weirdPublicSnapshot } from '../../../src/weird/view';
 import { warnings } from '../../../src/weird/weather/env';
 import { digest, replay, type Game } from '../games';
 import { compact, type auditGame, type measure } from '../metrics';
 
+// Cố định ngân sách của đợt 4.1 kể cả khi worker thay cấu hình.
+const WEIRD_ANALYSIS_LIMITS = {
+  public: { maxDepth: 2, maxNodes: 768 }, hint: { maxDepth: 4, maxNodes: 2048 },
+};
 type Stored = Game & {
   attempts: ReturnType<typeof auditGame>['diagnostics'];
   probe: ReturnType<typeof measure> | null;

@@ -1,0 +1,2369 @@
+{
+  "abilities": {
+    "removal": {
+      "bash": {
+        "cp": 7.3208,
+        "extra_moves": 2.3509,
+        "factors": {
+          "initiative": 1.383,
+          "mobility": 5.9094,
+          "weather": 0.0283
+        },
+        "interaction": null,
+        "n": 530
+      },
+      "bash+boom": {
+        "cp": 10.8,
+        "extra_moves": 2.2,
+        "factors": {
+          "mobility": 4.8,
+          "reserve": 6
+        },
+        "interaction": 0,
+        "n": 5
+      },
+      "bash+break": {
+        "cp": 4.5714,
+        "extra_moves": 2.5714,
+        "factors": {
+          "mobility": 4.5714
+        },
+        "interaction": 0,
+        "n": 7
+      },
+      "bash+castle": {
+        "cp": 8,
+        "extra_moves": 3,
+        "factors": {
+          "mobility": 8
+        },
+        "interaction": 0,
+        "n": 4
+      },
+      "bash+jump": {
+        "cp": 10.4,
+        "extra_moves": 4,
+        "factors": {
+          "mobility": 10.4
+        },
+        "interaction": 0,
+        "n": 5
+      },
+      "bash+quick": {
+        "cp": 0,
+        "extra_moves": 1.75,
+        "factors": {},
+        "interaction": 0,
+        "n": 8
+      },
+      "bash+shield": {
+        "cp": 40.1111,
+        "extra_moves": 1.5556,
+        "factors": {
+          "initiative": 1.4444,
+          "mobility": 3.5556,
+          "reserve": 35.1111
+        },
+        "interaction": 0,
+        "n": 9
+      },
+      "bash+zombie": {
+        "cp": 17.75,
+        "extra_moves": 2.125,
+        "factors": {
+          "initiative": 2.25,
+          "mobility": 3.5,
+          "reserve": 12
+        },
+        "interaction": 0,
+        "n": 8
+      },
+      "bash/cards": {
+        "cp": 7.1745,
+        "extra_moves": 2.3893,
+        "factors": {
+          "initiative": 1.0671,
+          "mobility": 6.1074
+        },
+        "interaction": null,
+        "n": 149
+      },
+      "bash/clear": {
+        "cp": 7.4341,
+        "extra_moves": 2.4264,
+        "factors": {
+          "initiative": 1.4961,
+          "mobility": 5.938
+        },
+        "interaction": null,
+        "n": 129
+      },
+      "bash/ending": {
+        "cp": 8.56,
+        "extra_moves": 2.46,
+        "factors": {
+          "initiative": 2.26,
+          "mobility": 6,
+          "weather": 0.3
+        },
+        "interaction": null,
+        "n": 50
+      },
+      "bash/middle": {
+        "cp": 7.0504,
+        "extra_moves": 2.3372,
+        "factors": {
+          "initiative": 1.3837,
+          "mobility": 5.6667
+        },
+        "interaction": null,
+        "n": 258
+      },
+      "bash/no_cards": {
+        "cp": 7.378,
+        "extra_moves": 2.336,
+        "factors": {
+          "initiative": 1.5066,
+          "mobility": 5.832,
+          "weather": 0.0394
+        },
+        "interaction": null,
+        "n": 381
+      },
+      "bash/opening": {
+        "cp": 7.3559,
+        "extra_moves": 2.3423,
+        "factors": {
+          "initiative": 1.1847,
+          "mobility": 6.1712
+        },
+        "interaction": null,
+        "n": 222
+      },
+      "bash/weather": {
+        "cp": 7.2843,
+        "extra_moves": 2.3267,
+        "factors": {
+          "initiative": 1.3466,
+          "mobility": 5.9002,
+          "weather": 0.0374
+        },
+        "interaction": null,
+        "n": 401
+      },
+      "boom": {
+        "cp": 5.3138,
+        "extra_moves": 0,
+        "factors": {
+          "initiative": 0.1211,
+          "reserve": 5.1927
+        },
+        "interaction": null,
+        "n": 1635
+      },
+      "boom+break": {
+        "cp": 5,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5
+        },
+        "interaction": 0,
+        "n": 12
+      },
+      "boom+castle": {
+        "cp": 5.4545,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.4545
+        },
+        "interaction": 0,
+        "n": 33
+      },
+      "boom+confident": {
+        "cp": 5.4444,
+        "extra_moves": 0,
+        "factors": {
+          "initiative": 0.1508,
+          "mobility": 0.1667,
+          "reserve": 5.127
+        },
+        "interaction": 0,
+        "n": 378
+      },
+      "boom+fear": {
+        "cp": 11.5455,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 10.9091,
+          "restriction": 0.6364
+        },
+        "interaction": 0,
+        "n": 11
+      },
+      "boom+jump": {
+        "cp": 6,
+        "extra_moves": 0.5625,
+        "factors": {
+          "mobility": 1.125,
+          "reserve": 4.875
+        },
+        "interaction": 0,
+        "n": 16
+      },
+      "boom+quick": {
+        "cp": 9.4118,
+        "extra_moves": 0.7647,
+        "factors": {
+          "mobility": 3.4118,
+          "reserve": 6
+        },
+        "interaction": 0,
+        "n": 17
+      },
+      "boom+shield": {
+        "cp": 39.6,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 34.4,
+          "restriction": -1.6,
+          "tempo": 6.8
+        },
+        "interaction": 0,
+        "n": 15
+      },
+      "boom+struggle": {
+        "cp": 32.8182,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -26.8182,
+          "king": 63.6364,
+          "reserve": 6,
+          "tempo": -10
+        },
+        "interaction": 0,
+        "n": 11
+      },
+      "boom+zombie": {
+        "cp": 18,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 20,
+          "restriction": -2
+        },
+        "interaction": 0,
+        "n": 15
+      },
+      "boom/cards": {
+        "cp": 5.3444,
+        "extra_moves": 0,
+        "factors": {
+          "initiative": 0.1709,
+          "reserve": 5.1735
+        },
+        "interaction": null,
+        "n": 392
+      },
+      "boom/clear": {
+        "cp": 5.1463,
+        "extra_moves": 0,
+        "factors": {
+          "initiative": 0.024,
+          "reserve": 5.1223
+        },
+        "interaction": null,
+        "n": 417
+      },
+      "boom/ending": {
+        "cp": 5.5091,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.5091
+        },
+        "interaction": null,
+        "n": 440
+      },
+      "boom/middle": {
+        "cp": 5.3376,
+        "extra_moves": 0,
+        "factors": {
+          "initiative": 0.2542,
+          "reserve": 5.0834
+        },
+        "interaction": null,
+        "n": 779
+      },
+      "boom/no_cards": {
+        "cp": 5.3041,
+        "extra_moves": 0,
+        "factors": {
+          "initiative": 0.1054,
+          "reserve": 5.1987
+        },
+        "interaction": null,
+        "n": 1243
+      },
+      "boom/opening": {
+        "cp": 5.0625,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.0625
+        },
+        "interaction": null,
+        "n": 416
+      },
+      "boom/weather": {
+        "cp": 5.3711,
+        "extra_moves": 0,
+        "factors": {
+          "initiative": 0.1544,
+          "reserve": 5.2167
+        },
+        "interaction": null,
+        "n": 1218
+      },
+      "break": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 1328
+      },
+      "break+castle": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": 0,
+        "n": 11
+      },
+      "break+jump": {
+        "cp": 3,
+        "extra_moves": 1.0833,
+        "factors": {
+          "mobility": 3
+        },
+        "interaction": 0,
+        "n": 12
+      },
+      "break+quick": {
+        "cp": 8.3333,
+        "extra_moves": 2.1667,
+        "factors": {
+          "mobility": 8.3333
+        },
+        "interaction": 0,
+        "n": 6
+      },
+      "break+shield": {
+        "cp": 35.1111,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 35.1111
+        },
+        "interaction": 0,
+        "n": 9
+      },
+      "break+zombie": {
+        "cp": 12.75,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 13.5,
+          "restriction": -0.75
+        },
+        "interaction": 0,
+        "n": 8
+      },
+      "break/cards": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 342
+      },
+      "break/clear": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 352
+      },
+      "break/ending": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 313
+      },
+      "break/middle": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 672
+      },
+      "break/no_cards": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 986
+      },
+      "break/opening": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 343
+      },
+      "break/weather": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 976
+      },
+      "castle": {
+        "cp": 0.4241,
+        "extra_moves": 0.0255,
+        "factors": {
+          "extra": 0.3915,
+          "king": 0.0325
+        },
+        "interaction": null,
+        "n": 1844
+      },
+      "castle+confident": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": 0,
+        "n": 5
+      },
+      "castle+fear": {
+        "cp": 7.25,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.25,
+          "restriction": 2
+        },
+        "interaction": 0,
+        "n": 8
+      },
+      "castle+jump": {
+        "cp": 2.5714,
+        "extra_moves": 1.4286,
+        "factors": {
+          "mobility": 2.5714
+        },
+        "interaction": 0,
+        "n": 14
+      },
+      "castle+quick": {
+        "cp": 4.48,
+        "extra_moves": 1.24,
+        "factors": {
+          "mobility": 4.48
+        },
+        "interaction": 0,
+        "n": 25
+      },
+      "castle+shield": {
+        "cp": 29.8667,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 26.4,
+          "restriction": -1.0667,
+          "tempo": 4.5333
+        },
+        "interaction": 0,
+        "n": 15
+      },
+      "castle+struggle": {
+        "cp": 25,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -25,
+          "king": 60,
+          "tempo": -10
+        },
+        "interaction": 0,
+        "n": 6
+      },
+      "castle+zombie": {
+        "cp": 12.75,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 13.5,
+          "restriction": -0.75
+        },
+        "interaction": 0,
+        "n": 8
+      },
+      "castle/cards": {
+        "cp": 0.5696,
+        "extra_moves": 0.0348,
+        "factors": {
+          "extra": 0.5435,
+          "king": 0.0261
+        },
+        "interaction": null,
+        "n": 460
+      },
+      "castle/clear": {
+        "cp": 0.5062,
+        "extra_moves": 0.029,
+        "factors": {
+          "extra": 0.4315,
+          "king": 0.0747
+        },
+        "interaction": null,
+        "n": 482
+      },
+      "castle/ending": {
+        "cp": 0.1176,
+        "extra_moves": 0.0039,
+        "factors": {
+          "extra": 0.0941,
+          "king": 0.0235
+        },
+        "interaction": null,
+        "n": 510
+      },
+      "castle/middle": {
+        "cp": 0.7188,
+        "extra_moves": 0.0454,
+        "factors": {
+          "extra": 0.678,
+          "king": 0.0408
+        },
+        "interaction": null,
+        "n": 882
+      },
+      "castle/no_cards": {
+        "cp": 0.3757,
+        "extra_moves": 0.0224,
+        "factors": {
+          "extra": 0.341,
+          "king": 0.0347
+        },
+        "interaction": null,
+        "n": 1384
+      },
+      "castle/opening": {
+        "cp": 0.1947,
+        "extra_moves": 0.0111,
+        "factors": {
+          "extra": 0.1681,
+          "king": 0.0265
+        },
+        "interaction": null,
+        "n": 452
+      },
+      "castle/weather": {
+        "cp": 0.395,
+        "extra_moves": 0.0242,
+        "factors": {
+          "extra": 0.3774,
+          "king": 0.0176
+        },
+        "interaction": null,
+        "n": 1362
+      },
+      "confident": {
+        "cp": 0.2184,
+        "extra_moves": 0,
+        "factors": {
+          "mobility": 0.2184
+        },
+        "interaction": null,
+        "n": 1259
+      },
+      "confident+fear": {
+        "cp": 6,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 6
+        },
+        "interaction": 0,
+        "n": 11
+      },
+      "confident+jump": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": 0,
+        "n": 1
+      },
+      "confident+quick": {
+        "cp": 6.75,
+        "extra_moves": 1.5,
+        "factors": {
+          "mobility": 6.75
+        },
+        "interaction": 0,
+        "n": 4
+      },
+      "confident+shield": {
+        "cp": 30.5714,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 26.8571,
+          "restriction": -1.1429,
+          "tempo": 4.8571
+        },
+        "interaction": 0,
+        "n": 7
+      },
+      "confident+struggle": {
+        "cp": 35.4286,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -10,
+          "king": 51.4286,
+          "mobility": 2.5714,
+          "tempo": -8.5714
+        },
+        "interaction": 0,
+        "n": 7
+      },
+      "confident/cards": {
+        "cp": 0.4,
+        "extra_moves": 0,
+        "factors": {
+          "mobility": 0.4
+        },
+        "interaction": null,
+        "n": 305
+      },
+      "confident/clear": {
+        "cp": 0.2112,
+        "extra_moves": 0,
+        "factors": {
+          "mobility": 0.2112
+        },
+        "interaction": null,
+        "n": 322
+      },
+      "confident/ending": {
+        "cp": 0.0425,
+        "extra_moves": 0,
+        "factors": {
+          "mobility": 0.0425
+        },
+        "interaction": null,
+        "n": 424
+      },
+      "confident/middle": {
+        "cp": 0.3009,
+        "extra_moves": 0,
+        "factors": {
+          "mobility": 0.3009
+        },
+        "interaction": null,
+        "n": 555
+      },
+      "confident/no_cards": {
+        "cp": 0.1604,
+        "extra_moves": 0,
+        "factors": {
+          "mobility": 0.1604
+        },
+        "interaction": null,
+        "n": 954
+      },
+      "confident/opening": {
+        "cp": 0.3214,
+        "extra_moves": 0,
+        "factors": {
+          "mobility": 0.3214
+        },
+        "interaction": null,
+        "n": 280
+      },
+      "confident/weather": {
+        "cp": 0.2209,
+        "extra_moves": 0,
+        "factors": {
+          "mobility": 0.2209
+        },
+        "interaction": null,
+        "n": 937
+      },
+      "fear": {
+        "cp": 6.473,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.2993,
+          "restriction": 1.1737
+        },
+        "interaction": null,
+        "n": 685
+      },
+      "fear+jump": {
+        "cp": 11.5,
+        "extra_moves": 1.5,
+        "factors": {
+          "mobility": 5.25,
+          "reserve": 4.5,
+          "restriction": 1.75
+        },
+        "interaction": 0,
+        "n": 4
+      },
+      "fear+quick": {
+        "cp": 9.5,
+        "extra_moves": 0.75,
+        "factors": {
+          "mobility": 3.5,
+          "reserve": 6
+        },
+        "interaction": 0,
+        "n": 8
+      },
+      "fear+shield": {
+        "cp": 43,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 43
+        },
+        "interaction": 0,
+        "n": 4
+      },
+      "fear+struggle": {
+        "cp": 43,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -18.3333,
+          "king": 65.3333,
+          "reserve": 6,
+          "tempo": -10
+        },
+        "interaction": 0,
+        "n": 15
+      },
+      "fear/cards": {
+        "cp": 6.4297,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.3438,
+          "restriction": 1.0859
+        },
+        "interaction": null,
+        "n": 128
+      },
+      "fear/clear": {
+        "cp": 6.4947,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.266,
+          "restriction": 1.2287
+        },
+        "interaction": null,
+        "n": 188
+      },
+      "fear/ending": {
+        "cp": 6.2222,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.5667,
+          "restriction": 0.6556
+        },
+        "interaction": null,
+        "n": 180
+      },
+      "fear/middle": {
+        "cp": 6.4799,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.2241,
+          "restriction": 1.2557
+        },
+        "interaction": null,
+        "n": 348
+      },
+      "fear/no_cards": {
+        "cp": 6.4829,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.289,
+          "restriction": 1.1939
+        },
+        "interaction": null,
+        "n": 557
+      },
+      "fear/opening": {
+        "cp": 6.7452,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.1592,
+          "restriction": 1.586
+        },
+        "interaction": null,
+        "n": 157
+      },
+      "fear/weather": {
+        "cp": 6.4648,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 5.3119,
+          "restriction": 1.1529
+        },
+        "interaction": null,
+        "n": 497
+      },
+      "jump": {
+        "cp": 1.2586,
+        "extra_moves": 0.0948,
+        "factors": {
+          "mobility": 0.2553,
+          "risk": 1.0033
+        },
+        "interaction": null,
+        "n": 897
+      },
+      "jump+quick": {
+        "cp": 16,
+        "extra_moves": 4.6667,
+        "factors": {
+          "mobility": 16
+        },
+        "interaction": 0,
+        "n": 3
+      },
+      "jump+shield": {
+        "cp": 86.375,
+        "extra_moves": 1.1875,
+        "factors": {
+          "mobility": 3.375,
+          "reserve": 25.125,
+          "restriction": -0.5,
+          "risk": 56.25,
+          "tempo": 2.125
+        },
+        "interaction": 0,
+        "n": 16
+      },
+      "jump+struggle": {
+        "cp": 38.5714,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -4.2857,
+          "king": 51.4286,
+          "tempo": -8.5714
+        },
+        "interaction": 0,
+        "n": 7
+      },
+      "jump+zombie": {
+        "cp": 12,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 12
+        },
+        "interaction": 0,
+        "n": 7
+      },
+      "jump/cards": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 208
+      },
+      "jump/clear": {
+        "cp": 0.4147,
+        "extra_moves": 0.1567,
+        "factors": {
+          "mobility": 0.4147
+        },
+        "interaction": null,
+        "n": 217
+      },
+      "jump/ending": {
+        "cp": 0.0444,
+        "extra_moves": 0.0044,
+        "factors": {
+          "mobility": 0.0444
+        },
+        "interaction": null,
+        "n": 225
+      },
+      "jump/middle": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 368
+      },
+      "jump/no_cards": {
+        "cp": 1.6386,
+        "extra_moves": 0.1234,
+        "factors": {
+          "mobility": 0.3324,
+          "risk": 1.3062
+        },
+        "interaction": null,
+        "n": 689
+      },
+      "jump/opening": {
+        "cp": 3.6809,
+        "extra_moves": 0.2763,
+        "factors": {
+          "mobility": 0.7204,
+          "risk": 2.9605
+        },
+        "interaction": null,
+        "n": 304
+      },
+      "jump/weather": {
+        "cp": 1.5279,
+        "extra_moves": 0.075,
+        "factors": {
+          "mobility": 0.2044,
+          "risk": 1.3235
+        },
+        "interaction": null,
+        "n": 680
+      },
+      "quick": {
+        "cp": 1.3918,
+        "extra_moves": 0.1471,
+        "factors": {
+          "initiative": 0.0735,
+          "mobility": 0.569,
+          "risk": 0.7493
+        },
+        "interaction": null,
+        "n": 2856
+      },
+      "quick+shield": {
+        "cp": 48.8571,
+        "extra_moves": 1.2857,
+        "factors": {
+          "mobility": 4.5714,
+          "reserve": 44.2857
+        },
+        "interaction": 0,
+        "n": 14
+      },
+      "quick+struggle": {
+        "cp": 18.9091,
+        "extra_moves": 0.7273,
+        "factors": {
+          "cost": -34.0909,
+          "king": 60,
+          "mobility": 3,
+          "tempo": -10
+        },
+        "interaction": 0,
+        "n": 11
+      },
+      "quick+zombie": {
+        "cp": 13.2,
+        "extra_moves": 0.2,
+        "factors": {
+          "mobility": 1.2,
+          "reserve": 12
+        },
+        "interaction": 0,
+        "n": 10
+      },
+      "quick/cards": {
+        "cp": 0,
+        "extra_moves": 0,
+        "factors": {},
+        "interaction": null,
+        "n": 683
+      },
+      "quick/clear": {
+        "cp": 3.2908,
+        "extra_moves": 0.1538,
+        "factors": {
+          "initiative": 0.0862,
+          "mobility": 0.5738,
+          "risk": 2.6308
+        },
+        "interaction": null,
+        "n": 650
+      },
+      "quick/ending": {
+        "cp": 0.0381,
+        "extra_moves": 0.0121,
+        "factors": {
+          "mobility": 0.0381
+        },
+        "interaction": null,
+        "n": 1731
+      },
+      "quick/middle": {
+        "cp": 3.0238,
+        "extra_moves": 0.2409,
+        "factors": {
+          "initiative": 0.0878,
+          "mobility": 0.8783,
+          "risk": 2.0577
+        },
+        "interaction": null,
+        "n": 797
+      },
+      "quick/no_cards": {
+        "cp": 1.8293,
+        "extra_moves": 0.1933,
+        "factors": {
+          "initiative": 0.0966,
+          "mobility": 0.7478,
+          "risk": 0.9848
+        },
+        "interaction": null,
+        "n": 2173
+      },
+      "quick/opening": {
+        "cp": 4.5701,
+        "extra_moves": 0.6311,
+        "factors": {
+          "initiative": 0.4268,
+          "mobility": 2.6189,
+          "risk": 1.5244
+        },
+        "interaction": null,
+        "n": 328
+      },
+      "quick/weather": {
+        "cp": 0.8323,
+        "extra_moves": 0.1451,
+        "factors": {
+          "initiative": 0.0698,
+          "mobility": 0.5675,
+          "risk": 0.1949
+        },
+        "interaction": null,
+        "n": 2206
+      },
+      "shield": {
+        "cp": 29.5384,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 26.7782,
+          "restriction": -0.9582,
+          "tempo": 3.6039,
+          "weather": 0.1144
+        },
+        "interaction": null,
+        "n": 717
+      },
+      "shield+struggle": {
+        "cp": 62.9286,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -18.9286,
+          "king": 58.5714,
+          "reserve": 30.7143,
+          "restriction": -0.5714,
+          "tempo": -6.8571
+        },
+        "interaction": 0,
+        "n": 14
+      },
+      "shield+zombie": {
+        "cp": 52.4,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 52.4
+        },
+        "interaction": 0,
+        "n": 5
+      },
+      "shield/cards": {
+        "cp": 30.7305,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 27.3772,
+          "restriction": -1.0659,
+          "tempo": 4.0719,
+          "weather": 0.3473
+        },
+        "interaction": null,
+        "n": 167
+      },
+      "shield/clear": {
+        "cp": 29.0667,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 26.0769,
+          "restriction": -0.9026,
+          "tempo": 3.8359,
+          "weather": 0.0564
+        },
+        "interaction": null,
+        "n": 195
+      },
+      "shield/ending": {
+        "cp": 25.9732,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 24.1161,
+          "restriction": -0.5714,
+          "tempo": 2.4286
+        },
+        "interaction": null,
+        "n": 112
+      },
+      "shield/middle": {
+        "cp": 28.4513,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 25.118,
+          "restriction": -1.1711,
+          "tempo": 4.3127,
+          "weather": 0.1917
+        },
+        "interaction": null,
+        "n": 339
+      },
+      "shield/no_cards": {
+        "cp": 29.1764,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 26.5964,
+          "restriction": -0.9255,
+          "tempo": 3.4618,
+          "weather": 0.0436
+        },
+        "interaction": null,
+        "n": 550
+      },
+      "shield/opening": {
+        "cp": 32.4248,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 30.015,
+          "restriction": -0.8496,
+          "tempo": 3.1955,
+          "weather": 0.0639
+        },
+        "interaction": null,
+        "n": 266
+      },
+      "shield/weather": {
+        "cp": 29.7146,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 27.0402,
+          "restriction": -0.9789,
+          "tempo": 3.5172,
+          "weather": 0.136
+        },
+        "interaction": null,
+        "n": 522
+      },
+      "struggle": {
+        "cp": 14.3651,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -33.6447,
+          "king": 57.2697,
+          "tempo": -9.2599
+        },
+        "interaction": null,
+        "n": 608
+      },
+      "struggle/cards": {
+        "cp": 6.2609,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -43.8261,
+          "king": 59.8261,
+          "tempo": -9.7391
+        },
+        "interaction": null,
+        "n": 115
+      },
+      "struggle/clear": {
+        "cp": 14.6194,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -34.2839,
+          "king": 58.0645,
+          "tempo": -9.1613
+        },
+        "interaction": null,
+        "n": 155
+      },
+      "struggle/ending": {
+        "cp": 12.3176,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -35.5059,
+          "king": 57.0588,
+          "tempo": -9.2353
+        },
+        "interaction": null,
+        "n": 170
+      },
+      "struggle/middle": {
+        "cp": 15.2279,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -33.1176,
+          "king": 57.5735,
+          "tempo": -9.2279
+        },
+        "interaction": null,
+        "n": 272
+      },
+      "struggle/no_cards": {
+        "cp": 16.2556,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -31.2698,
+          "king": 56.6734,
+          "tempo": -9.1481
+        },
+        "interaction": null,
+        "n": 493
+      },
+      "struggle/opening": {
+        "cp": 15.0482,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -32.6024,
+          "king": 56.988,
+          "tempo": -9.3373
+        },
+        "interaction": null,
+        "n": 166
+      },
+      "struggle/weather": {
+        "cp": 14.2781,
+        "extra_moves": 0,
+        "factors": {
+          "cost": -33.426,
+          "king": 56.9978,
+          "tempo": -9.2936
+        },
+        "interaction": null,
+        "n": 453
+      },
+      "zombie": {
+        "cp": 12.8365,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 13.673,
+          "restriction": -0.8365
+        },
+        "interaction": null,
+        "n": 1370
+      },
+      "zombie/cards": {
+        "cp": 12.9672,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 13.9344,
+          "restriction": -0.9672
+        },
+        "interaction": null,
+        "n": 366
+      },
+      "zombie/clear": {
+        "cp": 12.8621,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 13.7241,
+          "restriction": -0.8621
+        },
+        "interaction": null,
+        "n": 348
+      },
+      "zombie/ending": {
+        "cp": 12.3952,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 12.7904,
+          "restriction": -0.3952
+        },
+        "interaction": null,
+        "n": 334
+      },
+      "zombie/middle": {
+        "cp": 13.0074,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 14.0149,
+          "restriction": -1.0074
+        },
+        "interaction": null,
+        "n": 673
+      },
+      "zombie/no_cards": {
+        "cp": 12.7888,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 13.5777,
+          "restriction": -0.7888
+        },
+        "interaction": null,
+        "n": 1004
+      },
+      "zombie/opening": {
+        "cp": 12.9256,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 13.8512,
+          "restriction": -0.9256
+        },
+        "interaction": null,
+        "n": 363
+      },
+      "zombie/weather": {
+        "cp": 12.8278,
+        "extra_moves": 0,
+        "factors": {
+          "reserve": 13.6556,
+          "restriction": -0.8278
+        },
+        "interaction": null,
+        "n": 1022
+      }
+    },
+    "spent": {
+      "bash": 346,
+      "break": 91,
+      "castle": 100,
+      "confident": 682,
+      "jump": 17,
+      "quick": 129,
+      "shield": 239,
+      "struggle": 12
+    }
+  },
+  "actions": 766511,
+  "blocked": [
+    217,
+    1526,
+    1786,
+    1916,
+    2397
+  ],
+  "calibration": {
+    "adaptive": {
+      "all": {
+        "0-49": {
+          "cap": 126,
+          "complete": 228,
+          "draw": 125,
+          "loss": 54,
+          "win": 49,
+          "win_pct": 21.49
+        },
+        "150-249": {
+          "cap": 127,
+          "complete": 191,
+          "draw": 75,
+          "loss": 56,
+          "win": 60,
+          "win_pct": 31.41
+        },
+        "250-349": {
+          "blocked": 2,
+          "cap": 119,
+          "complete": 151,
+          "draw": 41,
+          "loss": 44,
+          "win": 66,
+          "win_pct": 43.71
+        },
+        "350-499": {
+          "cap": 188,
+          "complete": 182,
+          "draw": 71,
+          "loss": 34,
+          "win": 77,
+          "win_pct": 42.31
+        },
+        "50-149": {
+          "cap": 180,
+          "complete": 255,
+          "draw": 105,
+          "loss": 66,
+          "win": 84,
+          "win_pct": 32.94
+        },
+        "500-899": {
+          "cap": 474,
+          "complete": 449,
+          "draw": 147,
+          "loss": 38,
+          "win": 264,
+          "win_pct": 58.8
+        },
+        "900+": {
+          "blocked": 2,
+          "cap": 924,
+          "complete": 1130,
+          "draw": 230,
+          "loss": 16,
+          "win": 884,
+          "win_pct": 78.23
+        },
+        "decisive": {
+          "blocked": 1,
+          "cap": 73,
+          "complete": 194,
+          "draw": 20,
+          "loss": 4,
+          "win": 170,
+          "win_pct": 87.63
+        }
+      },
+      "test": {
+        "0-49": {
+          "cap": 21,
+          "complete": 50,
+          "draw": 38,
+          "loss": 7,
+          "win": 5,
+          "win_pct": 10.0
+        },
+        "150-249": {
+          "cap": 25,
+          "complete": 43,
+          "draw": 19,
+          "loss": 16,
+          "win": 8,
+          "win_pct": 18.6
+        },
+        "250-349": {
+          "cap": 25,
+          "complete": 37,
+          "draw": 7,
+          "loss": 14,
+          "win": 16,
+          "win_pct": 43.24
+        },
+        "350-499": {
+          "cap": 37,
+          "complete": 37,
+          "draw": 8,
+          "loss": 10,
+          "win": 19,
+          "win_pct": 51.35
+        },
+        "50-149": {
+          "cap": 34,
+          "complete": 43,
+          "draw": 20,
+          "loss": 9,
+          "win": 14,
+          "win_pct": 32.56
+        },
+        "500-899": {
+          "cap": 102,
+          "complete": 84,
+          "draw": 30,
+          "loss": 9,
+          "win": 45,
+          "win_pct": 53.57
+        },
+        "900+": {
+          "cap": 190,
+          "complete": 225,
+          "draw": 50,
+          "loss": 3,
+          "win": 172,
+          "win_pct": 76.44
+        },
+        "decisive": {
+          "cap": 15,
+          "complete": 31,
+          "draw": 5,
+          "loss": 1,
+          "win": 25,
+          "win_pct": 80.65
+        }
+      },
+      "train": {
+        "0-49": {
+          "cap": 74,
+          "complete": 132,
+          "draw": 63,
+          "loss": 38,
+          "win": 31,
+          "win_pct": 23.48
+        },
+        "150-249": {
+          "cap": 79,
+          "complete": 114,
+          "draw": 46,
+          "loss": 27,
+          "win": 41,
+          "win_pct": 35.96
+        },
+        "250-349": {
+          "blocked": 2,
+          "cap": 72,
+          "complete": 91,
+          "draw": 27,
+          "loss": 23,
+          "win": 41,
+          "win_pct": 45.05
+        },
+        "350-499": {
+          "cap": 115,
+          "complete": 101,
+          "draw": 47,
+          "loss": 16,
+          "win": 38,
+          "win_pct": 37.62
+        },
+        "50-149": {
+          "cap": 109,
+          "complete": 159,
+          "draw": 62,
+          "loss": 41,
+          "win": 56,
+          "win_pct": 35.22
+        },
+        "500-899": {
+          "cap": 283,
+          "complete": 265,
+          "draw": 88,
+          "loss": 19,
+          "win": 158,
+          "win_pct": 59.62
+        },
+        "900+": {
+          "blocked": 2,
+          "cap": 549,
+          "complete": 691,
+          "draw": 137,
+          "loss": 7,
+          "win": 547,
+          "win_pct": 79.16
+        },
+        "decisive": {
+          "blocked": 1,
+          "cap": 39,
+          "complete": 120,
+          "draw": 11,
+          "loss": 2,
+          "win": 107,
+          "win_pct": 89.17
+        }
+      },
+      "validation": {
+        "0-49": {
+          "cap": 31,
+          "complete": 46,
+          "draw": 24,
+          "loss": 9,
+          "win": 13,
+          "win_pct": 28.26
+        },
+        "150-249": {
+          "cap": 23,
+          "complete": 34,
+          "draw": 10,
+          "loss": 13,
+          "win": 11,
+          "win_pct": 32.35
+        },
+        "250-349": {
+          "cap": 22,
+          "complete": 23,
+          "draw": 7,
+          "loss": 7,
+          "win": 9,
+          "win_pct": 39.13
+        },
+        "350-499": {
+          "cap": 36,
+          "complete": 44,
+          "draw": 16,
+          "loss": 8,
+          "win": 20,
+          "win_pct": 45.45
+        },
+        "50-149": {
+          "cap": 37,
+          "complete": 53,
+          "draw": 23,
+          "loss": 16,
+          "win": 14,
+          "win_pct": 26.42
+        },
+        "500-899": {
+          "cap": 89,
+          "complete": 100,
+          "draw": 29,
+          "loss": 10,
+          "win": 61,
+          "win_pct": 61.0
+        },
+        "900+": {
+          "cap": 185,
+          "complete": 214,
+          "draw": 43,
+          "loss": 6,
+          "win": 165,
+          "win_pct": 77.1
+        },
+        "decisive": {
+          "cap": 19,
+          "complete": 43,
+          "draw": 4,
+          "loss": 1,
+          "win": 38,
+          "win_pct": 88.37
+        }
+      }
+    },
+    "base": {
+      "all": {
+        "0-49": {
+          "cap": 127,
+          "complete": 226,
+          "draw": 128,
+          "loss": 50,
+          "win": 48,
+          "win_pct": 21.24
+        },
+        "150-249": {
+          "cap": 125,
+          "complete": 204,
+          "draw": 77,
+          "loss": 61,
+          "win": 66,
+          "win_pct": 32.35
+        },
+        "250-349": {
+          "blocked": 2,
+          "cap": 125,
+          "complete": 146,
+          "draw": 42,
+          "loss": 41,
+          "win": 63,
+          "win_pct": 43.15
+        },
+        "350-499": {
+          "cap": 182,
+          "complete": 187,
+          "draw": 70,
+          "loss": 34,
+          "win": 83,
+          "win_pct": 44.39
+        },
+        "50-149": {
+          "cap": 185,
+          "complete": 249,
+          "draw": 101,
+          "loss": 66,
+          "win": 82,
+          "win_pct": 32.93
+        },
+        "500-899": {
+          "cap": 502,
+          "complete": 461,
+          "draw": 152,
+          "loss": 38,
+          "win": 271,
+          "win_pct": 58.79
+        },
+        "900+": {
+          "blocked": 2,
+          "cap": 912,
+          "complete": 1153,
+          "draw": 231,
+          "loss": 18,
+          "win": 904,
+          "win_pct": 78.4
+        },
+        "decisive": {
+          "blocked": 1,
+          "cap": 53,
+          "complete": 154,
+          "draw": 13,
+          "loss": 3,
+          "win": 138,
+          "win_pct": 89.61
+        }
+      },
+      "test": {
+        "0-49": {
+          "cap": 23,
+          "complete": 46,
+          "draw": 35,
+          "loss": 5,
+          "win": 6,
+          "win_pct": 13.04
+        },
+        "150-249": {
+          "cap": 27,
+          "complete": 42,
+          "draw": 16,
+          "loss": 16,
+          "win": 10,
+          "win_pct": 23.81
+        },
+        "250-349": {
+          "cap": 25,
+          "complete": 37,
+          "draw": 9,
+          "loss": 13,
+          "win": 15,
+          "win_pct": 40.54
+        },
+        "350-499": {
+          "cap": 33,
+          "complete": 41,
+          "draw": 8,
+          "loss": 11,
+          "win": 22,
+          "win_pct": 53.66
+        },
+        "50-149": {
+          "cap": 34,
+          "complete": 47,
+          "draw": 24,
+          "loss": 10,
+          "win": 13,
+          "win_pct": 27.66
+        },
+        "500-899": {
+          "cap": 105,
+          "complete": 82,
+          "draw": 30,
+          "loss": 7,
+          "win": 45,
+          "win_pct": 54.88
+        },
+        "900+": {
+          "cap": 191,
+          "complete": 230,
+          "draw": 51,
+          "loss": 5,
+          "win": 174,
+          "win_pct": 75.65
+        },
+        "decisive": {
+          "cap": 11,
+          "complete": 25,
+          "draw": 4,
+          "win": 21,
+          "win_pct": 84.0
+        }
+      },
+      "train": {
+        "0-49": {
+          "cap": 74,
+          "complete": 131,
+          "draw": 68,
+          "loss": 35,
+          "win": 28,
+          "win_pct": 21.37
+        },
+        "150-249": {
+          "cap": 78,
+          "complete": 124,
+          "draw": 48,
+          "loss": 31,
+          "win": 45,
+          "win_pct": 36.29
+        },
+        "250-349": {
+          "blocked": 2,
+          "cap": 75,
+          "complete": 88,
+          "draw": 27,
+          "loss": 21,
+          "win": 40,
+          "win_pct": 45.45
+        },
+        "350-499": {
+          "cap": 114,
+          "complete": 103,
+          "draw": 46,
+          "loss": 17,
+          "win": 40,
+          "win_pct": 38.83
+        },
+        "50-149": {
+          "cap": 111,
+          "complete": 154,
+          "draw": 56,
+          "loss": 42,
+          "win": 56,
+          "win_pct": 36.36
+        },
+        "500-899": {
+          "cap": 300,
+          "complete": 272,
+          "draw": 92,
+          "loss": 19,
+          "win": 161,
+          "win_pct": 59.19
+        },
+        "900+": {
+          "blocked": 2,
+          "cap": 540,
+          "complete": 708,
+          "draw": 138,
+          "loss": 7,
+          "win": 563,
+          "win_pct": 79.52
+        },
+        "decisive": {
+          "blocked": 1,
+          "cap": 28,
+          "complete": 93,
+          "draw": 6,
+          "loss": 2,
+          "win": 85,
+          "win_pct": 91.4
+        }
+      },
+      "validation": {
+        "0-49": {
+          "cap": 30,
+          "complete": 49,
+          "draw": 25,
+          "loss": 10,
+          "win": 14,
+          "win_pct": 28.57
+        },
+        "150-249": {
+          "cap": 20,
+          "complete": 38,
+          "draw": 13,
+          "loss": 14,
+          "win": 11,
+          "win_pct": 28.95
+        },
+        "250-349": {
+          "cap": 25,
+          "complete": 21,
+          "draw": 6,
+          "loss": 7,
+          "win": 8,
+          "win_pct": 38.1
+        },
+        "350-499": {
+          "cap": 35,
+          "complete": 43,
+          "draw": 16,
+          "loss": 6,
+          "win": 21,
+          "win_pct": 48.84
+        },
+        "50-149": {
+          "cap": 40,
+          "complete": 48,
+          "draw": 21,
+          "loss": 14,
+          "win": 13,
+          "win_pct": 27.08
+        },
+        "500-899": {
+          "cap": 97,
+          "complete": 107,
+          "draw": 30,
+          "loss": 12,
+          "win": 65,
+          "win_pct": 60.75
+        },
+        "900+": {
+          "cap": 181,
+          "complete": 215,
+          "draw": 42,
+          "loss": 6,
+          "win": 167,
+          "win_pct": 77.67
+        },
+        "decisive": {
+          "cap": 14,
+          "complete": 36,
+          "draw": 3,
+          "loss": 1,
+          "win": 32,
+          "win_pct": 88.89
+        }
+      }
+    }
+  },
+  "crosscheck": {
+    "depth": {
+      "3": 2,
+      "4": 14
+    },
+    "exact": 16
+  },
+  "events": {
+    "ability.bash": 2901,
+    "ability.boom": 7416,
+    "ability.break": 1235,
+    "ability.castle": 670,
+    "ability.confident": 3120,
+    "ability.fear": 2859,
+    "ability.jump": 461,
+    "ability.quick": 940,
+    "ability.shield": 5412,
+    "ability.struggle": 35,
+    "ability.zombie": 7104,
+    "boom": 7416,
+    "boost": 3120,
+    "bump": 227,
+    "burn": 3549,
+    "burned": 935,
+    "capture": 122309,
+    "card.breakTile": 785,
+    "card.cleanse": 808,
+    "card.cool": 2296,
+    "card.expose": 2218,
+    "card.fog": 1108,
+    "card.reinforce": 2305,
+    "card.shiftTile": 691,
+    "card.shorten": 808,
+    "card.stun": 2171,
+    "card.supply": 2180,
+    "card.timePlus": 2232,
+    "card.weaken": 464,
+    "cool.burn": 73,
+    "cool.cold": 2223,
+    "crown": 35,
+    "draw": 2180,
+    "expose": 4385,
+    "fake": 5920,
+    "fear": 2859,
+    "fell": 2424,
+    "ghostEnd": 2296,
+    "ghostHit": 1402,
+    "ignore": 1235,
+    "move": 737063,
+    "pass": 225,
+    "promote": 3870,
+    "push": 99,
+    "reinforce.b": 466,
+    "reinforce.n": 595,
+    "reinforce.p": 338,
+    "reinforce.q": 457,
+    "reinforce.r": 449,
+    "reveal": 2048,
+    "shield": 5412,
+    "stunned": 11503,
+    "wave": 59045,
+    "weather.carpet": 10256,
+    "weather.chill": 9371,
+    "weather.collapse": 10650,
+    "weather.quake": 10636,
+    "weather.rock": 10252,
+    "weather.wall": 9375,
+    "zombie": 7104
+  },
+  "groups": {
+    "cards": {
+      "blocked": 5,
+      "cap": 514,
+      "checkmate": 388,
+      "fell": 3,
+      "insufficient": 56,
+      "stalemate": 34
+    },
+    "combo": {
+      "cap": 481,
+      "checkmate": 399,
+      "fell": 8,
+      "fifty": 9,
+      "insufficient": 79,
+      "stalemate": 21,
+      "threefold": 3
+    },
+    "control": {
+      "cap": 445,
+      "checkmate": 418,
+      "fell": 5,
+      "fifty": 18,
+      "insufficient": 76,
+      "stalemate": 32,
+      "threefold": 6
+    },
+    "special": {
+      "cap": 319,
+      "checkmate": 322,
+      "fell": 8,
+      "fifty": 164,
+      "insufficient": 151,
+      "stalemate": 16,
+      "threefold": 20
+    },
+    "weather": {
+      "cap": 455,
+      "checkmate": 405,
+      "fell": 11,
+      "fifty": 8,
+      "insufficient": 91,
+      "stalemate": 27,
+      "threefold": 3
+    }
+  },
+  "hashes": {
+    "benchmark": "d5a01caf570e26cb8063474f69e65b9c79b0d04e4e39e6f9231d8e26c73c3781",
+    "games": "064bdcf11d94aafad692866539cc9aa5a70f19ef94b5fb1271a213c5222aa037",
+    "probes": "551375dd9b826b274294b39b7726aff9dbefb60cde938691b6e63a77bc11369b",
+    "recovery": "b023dcd8ae5f2734b1ce844b1c3765aed634e7d79a7e37fd59ed59f51c2445c4",
+    "verification": "0eebccc30f0830e193880a9ca7cc3b2f2bf21fb113321e0fbdc5e824a5b8567e"
+  },
+  "legacy": {
+    "all": {
+      "adaptive": {
+        "bar_mae": 0.6374,
+        "cp_mae": 13.7868,
+        "depth": {
+          "1": 12,
+          "2": 1213,
+          "3": 758
+        },
+        "finite": 1163,
+        "matches": 1038,
+        "missed_decisive": 16,
+        "nodes": 1308.998
+      },
+      "baseline": {
+        "bar_mae": 1.5409,
+        "cp_mae": 39.9699,
+        "depth": {
+          "0": 1,
+          "1": 262,
+          "2": 1720
+        },
+        "finite": 1163,
+        "matches": 863,
+        "missed_decisive": 30,
+        "nodes": 377.7378
+      },
+      "interval": {
+        "high": -0.7108,
+        "low": -1.1435,
+        "pairs": 824
+      },
+      "limits": {
+        "baseline": 5.1344,
+        "n": 1243,
+        "reduced": 5.1128
+      },
+      "positions": 1983,
+      "reference": 1243
+    },
+    "test": {
+      "adaptive": {
+        "bar_mae": 0.8427,
+        "cp_mae": 13.6738,
+        "depth": {
+          "1": 1,
+          "2": 257,
+          "3": 137
+        },
+        "finite": 233,
+        "matches": 208,
+        "missed_decisive": 1,
+        "nodes": 1276.643
+      },
+      "baseline": {
+        "bar_mae": 1.6548,
+        "cp_mae": 39.4421,
+        "depth": {
+          "1": 41,
+          "2": 354
+        },
+        "finite": 233,
+        "matches": 178,
+        "missed_decisive": 6,
+        "nodes": 372.1291
+      },
+      "interval": {
+        "high": -0.4832,
+        "low": -1.2047,
+        "pairs": 168
+      },
+      "limits": {
+        "baseline": 5.3834,
+        "n": 249,
+        "reduced": 5.3841
+      },
+      "positions": 395,
+      "reference": 249
+    },
+    "train": {
+      "adaptive": {
+        "bar_mae": 0.5807,
+        "cp_mae": 13.5917,
+        "depth": {
+          "1": 9,
+          "2": 716,
+          "3": 467
+        },
+        "finite": 703,
+        "matches": 637,
+        "missed_decisive": 9,
+        "nodes": 1317.2055
+      },
+      "baseline": {
+        "bar_mae": 1.5278,
+        "cp_mae": 40.5747,
+        "depth": {
+          "1": 169,
+          "2": 1023
+        },
+        "finite": 703,
+        "matches": 525,
+        "missed_decisive": 16,
+        "nodes": 378.8213
+      },
+      "interval": {
+        "high": -0.6484,
+        "low": -1.3407,
+        "pairs": 495
+      },
+      "limits": {
+        "baseline": 5.3875,
+        "n": 749,
+        "reduced": 5.3898
+      },
+      "positions": 1192,
+      "reference": 749
+    },
+    "validation": {
+      "adaptive": {
+        "bar_mae": 0.6019,
+        "cp_mae": 14.5066,
+        "depth": {
+          "1": 2,
+          "2": 240,
+          "3": 154
+        },
+        "finite": 227,
+        "matches": 193,
+        "missed_decisive": 6,
+        "nodes": 1316.5657
+      },
+      "baseline": {
+        "bar_mae": 1.4654,
+        "cp_mae": 38.6388,
+        "depth": {
+          "0": 1,
+          "1": 52,
+          "2": 343
+        },
+        "finite": 227,
+        "matches": 160,
+        "missed_decisive": 8,
+        "nodes": 380.0707
+      },
+      "interval": {
+        "high": -0.5646,
+        "low": -1.2108,
+        "pairs": 161
+      },
+      "limits": {
+        "baseline": 4.1079,
+        "n": 245,
+        "reduced": 3.9902
+      },
+      "positions": 396,
+      "reference": 245
+    }
+  },
+  "live_depth": {
+    "1": 6,
+    "2": 1601,
+    "3": 3389
+  },
+  "panel": {
+    "levels": {
+      "adaptive": {
+        "bar_mae": 0.3903,
+        "depth": {
+          "2": 33,
+          "3": 67
+        },
+        "matches": 87,
+        "nodes": 1005.65
+      },
+      "n16384": {
+        "bar_mae": 0.0,
+        "depth": {
+          "3": 100
+        },
+        "matches": 100,
+        "nodes": 1681.44
+      },
+      "n2048": {
+        "bar_mae": 0.3554,
+        "depth": {
+          "2": 28,
+          "3": 72
+        },
+        "matches": 89,
+        "nodes": 1177.32
+      },
+      "n4096": {
+        "bar_mae": 0.0632,
+        "depth": {
+          "2": 7,
+          "3": 93
+        },
+        "matches": 96,
+        "nodes": 1522.11
+      },
+      "n768": {
+        "bar_mae": 0.7587,
+        "depth": {
+          "1": 3,
+          "2": 97
+        },
+        "matches": 62,
+        "nodes": 202.68
+      }
+    },
+    "limits": {
+      "baseline": 2.0134,
+      "n": 100,
+      "reduced": 2.0048
+    },
+    "n65536": {
+      "compared": 10,
+      "depth": {
+        "4": 10
+      },
+      "matches": 7,
+      "n": 10
+    },
+    "reference": 100,
+    "sample": 100
+  },
+  "positions": 4996,
+  "reasons": {
+    "blocked": 5,
+    "cap": 2214,
+    "checkmate": 1932,
+    "fell": 35,
+    "fifty": 199,
+    "insufficient": 453,
+    "stalemate": 130,
+    "threefold": 32
+  },
+  "splits": {
+    "test": 999,
+    "train": 2998,
+    "validation": 999
+  },
+  "weights": {
+    "limits": {
+      "candidate": 0.75,
+      "test": {
+        "baseline": 0.1101649,
+        "n": 525,
+        "proposed": 0.1097602
+      },
+      "test_delta_ci95": [
+        -0.0005976,
+        -0.0002165
+      ],
+      "train": {
+        "baseline": 0.0974504,
+        "n": 1580,
+        "proposed": 0.0971775
+      },
+      "validation": {
+        "baseline": 0.1122494,
+        "n": 521,
+        "proposed": 0.1120558
+      }
+    },
+    "risk": {
+      "candidate": 1,
+      "test": {
+        "baseline": 0.1101649,
+        "n": 525,
+        "proposed": 0.1101649
+      },
+      "test_delta_ci95": [
+        0.0,
+        0.0
+      ],
+      "train": {
+        "baseline": 0.0974504,
+        "n": 1580,
+        "proposed": 0.0974504
+      },
+      "validation": {
+        "baseline": 0.1122494,
+        "n": 521,
+        "proposed": 0.1122494
+      }
+    },
+    "skills": {
+      "candidate": 0.75,
+      "test": {
+        "baseline": 0.1101649,
+        "n": 525,
+        "proposed": 0.1101718
+      },
+      "test_delta_ci95": [
+        -1.6e-05,
+        3.16e-05
+      ],
+      "train": {
+        "baseline": 0.0974504,
+        "n": 1580,
+        "proposed": 0.0974481
+      },
+      "validation": {
+        "baseline": 0.1122494,
+        "n": 521,
+        "proposed": 0.1122434
+      }
+    },
+    "tempo": {
+      "candidate": 1.25,
+      "test": {
+        "baseline": 0.1101649,
+        "n": 525,
+        "proposed": 0.1101637
+      },
+      "test_delta_ci95": [
+        -3.8e-06,
+        0.0
+      ],
+      "train": {
+        "baseline": 0.0974504,
+        "n": 1580,
+        "proposed": 0.0974502
+      },
+      "validation": {
+        "baseline": 0.1122494,
+        "n": 521,
+        "proposed": 0.1122471
+      }
+    },
+    "weather": {
+      "candidate": 1.25,
+      "test": {
+        "baseline": 0.1101649,
+        "n": 525,
+        "proposed": 0.110039
+      },
+      "test_delta_ci95": [
+        -0.000372,
+        9.83e-05
+      ],
+      "train": {
+        "baseline": 0.0974504,
+        "n": 1580,
+        "proposed": 0.0973711
+      },
+      "validation": {
+        "baseline": 0.1122494,
+        "n": 521,
+        "proposed": 0.1122519
+      }
+    }
+  }
+}

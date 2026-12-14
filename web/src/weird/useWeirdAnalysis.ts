@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { scoreLabel } from '../analysis/judge';
 import { WEIRD_DECISIVE_SCORE, type MoveInput, type WeirdAnalysis, type WeirdState, weirdHintSnapshot, weirdPublicSnapshot } from 'shared';
-import type { WeirdAnalysisRequest } from './analysis.worker';
+import type { WeirdAnalysisRequest, WeirdAnalysisResponse } from './analysis.worker';
 
 export type AnalysisMode = WeirdAnalysisRequest['mode'];
 export type AnalysisResult = WeirdAnalysis | 'error' | undefined;
@@ -23,7 +23,11 @@ export function useWeirdAnalysis(state: WeirdState, mode: AnalysisMode, enabled 
     };
     try {
       worker = new Worker(new URL('./analysis.worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = ({ data }: MessageEvent<WeirdAnalysis>) => finish(data);
+      worker.onmessage = ({ data }: MessageEvent<WeirdAnalysisResponse>) => {
+        if (!active || !worker) return;
+        if (data.preview) setResponse({ state, mode, played, result: data });
+        else finish(data);
+      };
       worker.onerror = () => finish('error');
       worker.onmessageerror = () => finish('error');
       const request: WeirdAnalysisRequest = mode === 'review' ? { state, mode, played } : {
