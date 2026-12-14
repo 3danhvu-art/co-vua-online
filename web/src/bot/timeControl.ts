@@ -91,24 +91,23 @@ export function botTiming(remainingMs: number | null, quick = false) {
   return { deadlineMs, minMs: Math.min(deadlineMs, quick || underPressure ? MIN_BOT_MS : NORMAL_BOT_MS) };
 }
 
-// Forced moves bypass search. Spend more time on narrow escapes, promotion
-// races and positions with multiple tactical choices, not routine captures.
-export function tacticalDepth(legal: readonly Move[], inCheck: boolean): 18 | 20 | undefined {
+// A tactical position gets a larger time budget and d15 unless already at d16.
+export function tacticalBudgetMs(legal: readonly Move[], inCheck: boolean): number | undefined {
   if (legal.length <= 1) return;
-  if (legal.length <= 3 || (inCheck && legal.length <= 5)) return 20;
-  if (inCheck || legal.length <= 6 || legal.some((m) => m.promotion)) return 18;
+  if (legal.length <= 3 || (inCheck && legal.length <= 5)) return MAX_BOT_MS - 500;
+  if (inCheck || legal.length <= 6 || legal.some((m) => m.promotion || m.san.endsWith('#'))) return 5_000;
   const targets = new Set(legal.filter((m) => m.captured && m.captured !== 'p').map((m) => m.to));
-  if (targets.size >= 2 && legal.some((m) => m.san.endsWith('+'))) return 18;
+  if (targets.size >= 2 && legal.some((m) => m.san.endsWith('+'))) return 5_000;
 }
 
-/** Normal Elo depth under clock pressure. Always reserve time for submitting the move. */
-export function capBotGoCommand(baseGo: string, remainingMs: number | null, extraDepth?: 18 | 20): string {
+/** The game clock takes priority over any tactical time allowance. */
+export function capBotGoCommand(baseGo: string, remainingMs: number | null, tacticalMs?: number): string {
   const time = remainingMs ?? Infinity;
-  if (time > 45_000) {
-    if (!extraDepth) return baseGo;
-    const budget = extraDepth === 20 ? MAX_BOT_MS - 500 : 5_000;
-    return `go depth ${extraDepth} movetime ${budget}`;
-  }
-  const budget = time <= 8_000 ? Math.min(120, Math.max(1, time - 100)) : time <= 20_000 ? 250 : 450;
-  return baseGo.replace(/ movetime \d+/, '') + ' movetime ' + budget;
+  const budget = time > 45_000 ? tacticalMs
+    : time <= 8_000 ? Math.min(120, Math.max(1, time - 100)) : time <= 20_000 ? 250 : 450;
+  // Clock pressure changes only the time; a tactical search still cannot exceed d15,
+  // except the top Elo profile, which always targets d16.
+  const go = tacticalMs === undefined ? baseGo : baseGo.replace(/^go depth 14\b/, 'go depth 15');
+  if (budget === undefined) return go;
+  return go.replace(/ movetime \d+/, '') + ' movetime ' + budget;
 }

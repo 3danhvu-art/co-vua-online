@@ -422,7 +422,7 @@ export default {
   "analysisBoard.new": "Mới",
   "analysisBoard.searchDepth": "Độ sâu {0}/{1}",
   "analysisBoard.autoAnalyzeSettings": "Tự động phân tích ({0} nhánh)",
-  "analysisBoard.depthSetting": "Độ sâu phân tích và xem lại",
+  "analysisBoard.depthSetting": "Độ sâu phân tích",
   "analysisBoard.showEvaluationBar": "Hiện thanh đánh giá",
   "analysisBoard.optionsForTheNextTurn": "Gợi ý cho lượt tới",
   "analysisBoard.calculatingTheThreeBestLines": "Đang tính toán 3 nhánh tốt nhất…",

@@ -4,8 +4,6 @@ import type { Line, Score, Wdl } from '../bot/engine';
 
 export { moveAccuracy, winChance } from 'shared';
 
-export const REVIEW_DEPTH = 18;
-
 /** Đánh giá một thế cờ. `score` theo phía TRẮNG; `lines[i].score` theo phía đến lượt. best là nước máy chọn (dạng e2e4). */
 export type Eval = { score: Score; best: string | null; lines: Line[]; depth?: number; wdl?: Wdl; terminal?: true };
 

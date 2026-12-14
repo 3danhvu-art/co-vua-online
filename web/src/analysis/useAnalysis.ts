@@ -6,9 +6,9 @@ import { dialogueLine } from './dialogue';
 import { classify } from './classify';
 import { explain } from './explain';
 import { moveFacts } from './facts';
-import { type Eval, type MoveKind, finalEval, REVIEW_DEPTH, toWhite } from './judge';
+import { type Eval, type MoveKind, finalEval, toWhite } from './judge';
 import { type Book, bookInfo, bookKey, loadBook as defaultLoadBook, openingNarrationName } from './openings';
-import { BASIC_ANALYSIS, loadAnalysisDepth, saveAnalysisDepth } from './settings';
+import { BASIC_ANALYSIS, browserAnalysisDepth, loadAnalysisDepth, saveAnalysisDepth } from './settings';
 
 export type Reviewed = {
   kind: MoveKind;
@@ -36,6 +36,8 @@ type Options = {
   /** Coach/Analysis Board still need suggestions for the current book position. */
   analyzeCurrent?: boolean;
   delayMs?: number;
+  /** Only the Analysis Board offers positional previews below rating depth. */
+  selectableDepth?: boolean;
 };
 
 const EMPTY: Book = new Map();
@@ -68,9 +70,11 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
   const [dialogueSeed] = useState(() => Math.floor(Math.random() * 30));
   const {
     createEngine = loadStockfish, order = 'latest', loadBook = defaultLoadBook,
-    fen, range = 'game', paused = false, analyzeCurrent = false, delayMs = 0,
+    fen, range = 'game', paused = false, analyzeCurrent = false, delayMs = 0, selectableDepth = false,
   } = options;
-  const [depth, setDepth] = useState(loadAnalysisDepth);
+  const [preferredDepth, setDepth] = useState(loadAnalysisDepth);
+  const depth = selectableDepth ? preferredDepth : BASIC_ANALYSIS.depth;
+  const canGrade = depth === BASIC_ANALYSIS.depth;
   const { lines } = BASIC_ANALYSIS;
   const engine = useRef<Engine | null>(null);
   const reviewedCache = useRef(new Map<string, {
@@ -93,7 +97,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
   // Grade the first move OUT of book against the last book position. No score
   // is needed for an entirely book game, and no synthetic CP enters accuracy.
   const firstPosition = plies === moves.length && !analyzeCurrent ? plies + 1 : plies;
-  const start = range === 'game' ? 0 : range === 'lastMove' ? moves.length - 1 : moves.length;
+  const start = !canGrade || range === 'position' ? moves.length : range === 'lastMove' ? moves.length - 1 : 0;
   const firstSearch = Math.max(firstPosition, start);
   const preview = range !== 'game' || analyzeCurrent;
 
@@ -179,11 +183,12 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
     }
     let quietStreak = 0;
     const reviewed = verbose.map((move, i): Reviewed | undefined => {
-      if (i < plies) {
-        const name = book?.get(bookKey(move.after))?.name;
+      // A move that actually checkmated needs no scoring engine to prove it.
+      const mate = move.san.endsWith('#');
+      const mateWithoutEngine = mate && (!canGrade || !evals[i] || !evals[i + 1] || !book);
+      if (i < plies || mateWithoutEngine) {
+        const name = i < plies ? book?.get(bookKey(move.after))?.name : undefined;
         const openingName = name ? openingNarrationName(name) : null;
-        // Some ECO lines (e.g. Fool's Mate) end in a known checkmate.
-        const mate = move.san.endsWith('#');
         const kind = mate ? 'best' : 'book';
         return {
           kind, drop: 0,
@@ -194,7 +199,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
       }
       const before = evals[i];
       const after = evals[i + 1];
-      if (!before || !after || !book) {
+      if (!canGrade || !before || !after || !book) {
         quietStreak = 0;
         return undefined;
       }
@@ -229,7 +234,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
       };
     });
     return { finalEvals: evals, reviewed };
-  }, [key, scope, version, book, plies, firstPosition, t, locale, dialogueSeed]);
+  }, [key, scope, version, book, plies, firstPosition, canGrade, t, locale, dialogueSeed]);
 
   // Show provisional lines on the active board only. Move grades and shared caches use final evals.
   const previewEvals = enabled && !paused && !failed && preview && liveEval?.id === scope + key && !finalEvals[moves.length]
@@ -238,14 +243,17 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
 
   return {
     depth,
+    canGrade,
     changeDepth(next: typeof depth) {
-      setDepth(next);
-      saveAnalysisDepth(next);
+      if (!selectableDepth) return;
+      const supported = browserAnalysisDepth(next);
+      setDepth(supported);
+      saveAnalysisDepth(supported);
     },
     evals: finalEvals,
     currentFinal: finalEvals[moves.length],
     previewEval: previewEvals[moves.length],
-    meterEvals: (previewEvals[moves.length]?.depth ?? 0) >= REVIEW_DEPTH ? previewEvals : finalEvals,
+    meterEvals: finalEvals,
     inBook: plies === moves.length,
     reviewed,
     opening,

@@ -424,7 +424,7 @@ export default {
   "analysisBoard.new": "Neu",
   "analysisBoard.searchDepth": "Suchtiefe {0}/{1}",
   "analysisBoard.autoAnalyzeSettings": "Automatisch analysieren ({0} Varianten)",
-  "analysisBoard.depthSetting": "Analyse- und Rückblicktiefe",
+  "analysisBoard.depthSetting": "Analysetiefe",
   "analysisBoard.showEvaluationBar": "Bewertungsleiste anzeigen",
   "analysisBoard.optionsForTheNextTurn": "Möglichkeiten für den nächsten Zug",
   "analysisBoard.calculatingTheThreeBestLines": "Die drei besten Varianten werden berechnet …",

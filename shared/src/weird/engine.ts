@@ -1,6 +1,8 @@
 import type { Color } from '../rules';
 import { fileOf, live, nameOf, rankOf, type PieceType, type WeirdState } from './board';
-import { advanceWeird, legalMoves, weirdHintPosition, weirdStatus, weirdViewStatus, type MoveInput } from './game';
+import { advanceWeird, isMoveAction, legalMoves, playAction, viewMoves, weirdHintPosition, weirdReviewLeaf, weirdStatus, weirdViewStatus,
+  type MoveInput, type WeirdAction } from './game';
+import { reviewBoardMoves, reviewSpecialActions, sameReviewAction } from './reviewActions';
 import type { WeirdMove } from './moves';
 
 const VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
@@ -9,17 +11,28 @@ const DEFAULT_NODES = 512;
 const MAX_NODES = 4_096;
 const MAX_DEPTH = 4;
 
-/** Chỉ Worker giao diện dùng ngân sách lớn. Huấn luyện / benchmark giữ nguyên trần mặc định. */
-export const WEIRD_JUDGE = {
-  hint: { maxDepth: 18, maxNodes: 150_000, ms: 3200 },
-  review: { maxDepth: 20, maxNodes: 200_000, ms: 4000 },
+/** Worker giao diện chỉ dùng browser. Deep phải chọn tường minh ngoài UI; huấn luyện giữ trần mặc định. */
+export const WEIRD_JUDGE_PROFILES = {
+  browser: {
+    hint: { maxDepth: 15, maxNodes: 45_000, ms: 1600 },
+    review: { maxDepth: 16, maxNodes: 120_000, ms: 4000 },
+  },
+  deep: {
+    hint: { maxDepth: 18, maxNodes: 150_000, ms: 3200 },
+    review: { maxDepth: 20, maxNodes: 400_000, ms: 8000 },
+  },
 } as const;
 
 export type WeirdAnalysisLimit = 'ghost' | 'fog' | 'card';
 
 export type WeirdAnalysis = {
   best: MoveInput | null;
+  /** Tiền tố chỉ có nước bàn, giữ tương thích với Hint và các bộ đo cũ. */
   line: MoveInput[];
+  /** Chuỗi Review đầy đủ; chỉ có khi chuỗi chứa hành động ngoài nước bàn. */
+  actionLine?: WeirdAction[];
+  /** Có nhánh Lượt Ma/thẻ cần mô hình giới hạn: dùng để xem lại, không chấm nhãn. */
+  specialActions?: true;
   /** Evaluation points from the perspective of the side that requested analysis. */
   score: number | null;
   /** Chưa đủ thông tin hoặc cây chỉ xét nước bàn, không thể đi tiếp theo luật. */
@@ -55,7 +68,22 @@ export function toMoveInput(move: WeirdMove): MoveInput {
   return { from: nameOf(move.from), to: nameOf(move.to), via: move.kind, ...(move.promotion && { promotion: move.promotion }) };
 }
 
-type Line = { score: number; moves: WeirdMove[] };
+type Step = { action: WeirdAction; move?: WeirdMove };
+type Line = { score: number; steps: Step[] };
+type ReviewNode = {
+  status?: ReturnType<typeof weirdStatus>;
+  hasBoardMove?: boolean;
+  moves?: Step[];
+  priority?: Step;
+  score?: number;
+  next: Map<Step, WeirdState | null>;
+};
+
+// Reuse only the exact state on the same path (including seen, decks and future weather).
+// Never merge "equal-looking" boards: their repetition count, cards and RNG can differ.
+const REVIEW_CACHE_DEPTH = 4;
+const REVIEW_CACHE_EDGES = 8192;
+
 
 export type WeirdEvaluator = (state: WeirdState, side: Color) => number;
 
@@ -64,13 +92,22 @@ export function analyseWeird(
   state: WeirdState,
   options: {
     mode?: 'hint' | 'review'; maxDepth?: number; maxNodes?: number; evaluate?: WeirdEvaluator;
-    interactive?: boolean; now?: () => number; played?: MoveInput;
+    interactive?: boolean; now?: () => number; played?: WeirdAction; maxMs?: number;
+    /** Optional explicit profile; interactive alone always means browser. */
+    profile?: keyof typeof WEIRD_JUDGE_PROFILES;
+    /** Only completed, exact iterations; never used by Hint or training. */
+    onIteration?: (result: WeirdAnalysis) => void;
   } = {},
 ): WeirdAnalysis {
   const isHint = options.mode !== 'review';
-  const budget = options.interactive ? WEIRD_JUDGE[isHint ? 'hint' : 'review'] : null;
+  const profile = options.profile ?? (options.interactive ? 'browser' : undefined);
+  const budget = profile ? WEIRD_JUDGE_PROFILES[profile][isHint ? 'hint' : 'review'] : null;
   const now = options.now ?? Date.now;
-  const deadline = budget ? now() + budget.ms : Infinity;
+  const maxMs = Number.isFinite(options.maxMs) ? Math.max(1, options.maxMs!) : Infinity;
+  const deadline = budget ? now() + Math.min(budget.ms, maxMs) : Infinity;
+  const incremental = !isHint && Boolean(budget);
+  const cache = new WeakMap<WeirdState, ReviewNode>();
+  let cachedEdges = 0;
   const root = isHint ? weirdHintPosition(state) : state;
   const side = root.turn;
   const evaluate = options.evaluate ?? evaluateWeirdBaseline;
@@ -80,12 +117,11 @@ export function analyseWeird(
     ? Math.min(budget?.maxNodes ?? MAX_NODES, Math.max(1, options.maxNodes!)) : budget?.maxNodes ?? DEFAULT_NODES;
   // Đi trước nước đã chơi ở gốc để lấy điểm chính xác (cửa sổ đầy), không chạy engine thứ hai.
   const played = options.played;
-  const actual = played && legalMoves(root).find((m) =>
-    nameOf(m.from) === played.from && nameOf(m.to) === played.to && m.promotion === played.promotion && (!played.via || m.kind === played.via));
   let roundScore: number | undefined;
   let playedScore: number | undefined;
   let nodes = 0;
   let limitedBy: WeirdAnalysisLimit | undefined;
+  let roundSpecial = false, specialActions = false;
   // Chủ chỉ được đi nước giả; đối thủ có thể gặp bóng giả. Cây chỉ xét nước bàn không mô phỏng hai trường hợp này.
   const ghostInPlay = (position: WeirdState) => position.cards?.ghost != null;
   // Với Hint, trạng thái đối thủ ẩn từ gốc không tự xuất hiện lại trong mô phỏng, kể cả khi hiệu ứng hết.
@@ -100,44 +136,97 @@ export function analyseWeird(
   const statusOf = (position: WeirdState) => (isHint ? weirdViewStatus(position, side) : weirdStatus(position));
 
   function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number,
-    previous: readonly WeirdMove[]): Line | null {
+    previous: readonly Step[]): Line | null {
     if (nodes >= maxNodes || (budget && nodes % 16 === 0 && now() >= deadline)) return null;
     nodes++;
-    const status = statusOf(position);
+    let entry: ReviewNode | undefined;
+    if (incremental && ply <= REVIEW_CACHE_DEPTH) {
+      entry = cache.get(position);
+      if (!entry) { entry = { next: new Map() }; cache.set(position, entry); }
+    }
+    if (incremental && depth === 0) {
+      const leaf = entry?.status ? { status: entry.status, hasBoardMove: entry.hasBoardMove! } : weirdReviewLeaf(position);
+      if (entry) ({ status: entry.status, hasBoardMove: entry.hasBoardMove } = leaf);
+      const status = leaf.status;
+      if (status.over) return { score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply, steps: [] };
+      if (ghostInPlay(position) || !leaf.hasBoardMove) roundSpecial = true;
+      return { score: entry ? (entry.score ??= evaluate(position, side)) : evaluate(position, side), steps: [] };
+    }
+    const status = entry ? (entry.status ??= statusOf(position)) : statusOf(position);
     if (status.over) return {
-      score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply,
-      moves: [],
+      score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply, steps: [],
     };
     const legal = legalMoves(position);
-    const limit = ghostInPlay(position) ? 'ghost' : legal.length === 0 ? 'card' : undefined;
-    if (limit) {
-      // Dừng vòng hiện tại, giữ vòng đã hoàn tất trước đó (nếu có). Không biến nhánh chưa biết thành điểm hòa.
-      limitedBy = limit;
+    if (entry) entry.hasBoardMove = legal.length > 0;
+    const ghostOwner = position.cards?.ghost?.color === position.turn;
+    if (!isHint && (ghostInPlay(position) || legal.length === 0)) roundSpecial = true;
+    if (isHint && (ghostInPlay(position) || legal.length === 0)) {
+      limitedBy = ghostInPlay(position) ? 'ghost' : 'card';
       return null;
     }
-    if (depth === 0) return { score: evaluate(position, side), moves: [] };
+    if (depth === 0) return { score: entry ? (entry.score ??= evaluate(position, side)) : evaluate(position, side), steps: [] };
 
+    function candidates(): Step[] {
+      const board = isHint ? legal : ghostOwner ? [] : reviewBoardMoves(position);
+      const ranked = board.map((move) => ({ move, action: toMoveInput(move), order: orderValue(position, move) }));
+      const moves: Step[] = ranked.sort((a, b) => b.order - a.order);
+      if (!isHint && (ghostOwner || legal.length === 0)) {
+        for (const action of reviewSpecialActions(position)) moves.push({ action });
+        // The special branches can also include board choices in projected views.
+        if (board.length) moves.sort((a, b) => (b.move ? orderValue(position, b.move) : 0) - (a.move ? orderValue(position, a.move) : 0));
+      }
+      return moves;
+    }
+    const moves = entry ? (entry.moves ??= candidates()) : candidates();
     const maximize = position.turn === side;
-    const head = previous[0];
-    const preferred = head && legal.find((move) => move.from === head.from && move.to === head.to
-      && move.kind === head.kind && move.promotion === head.promotion);
-    const moves = [...legal].sort((a, b) =>
-      Number(b === preferred) - Number(a === preferred) || orderValue(position, b) - orderValue(position, a));
-    // Vẫn xét nước thực tế đầu tiên với cửa sổ đầy để không lấy nhầm cận làm điểm chấm.
-    if (ply === 0 && actual) moves.unshift(...moves.splice(moves.indexOf(actual), 1));
+    const head = previous[0]?.action;
+    const previousBest = head && moves.find(({ action }) => sameReviewAction(action, head));
+    const preferred = previousBest ?? entry?.priority;
+    // Go first with the recorded action and a full alpha–beta window to obtain an exact score.
+    let actual: Step | undefined;
+    if (ply === 0 && played) {
+      const choices = moves.filter((step) => sameReviewAction(step.action, played));
+      if (choices.length > 1 && isMoveAction(played) && !played.via) {
+        const selected = [...viewMoves(position), ...legal].find((move) => sameReviewAction(toMoveInput(move), played));
+        actual = selected && choices.find((step) => step.move?.kind === selected.kind);
+      } else actual = choices[0];
+    }
+    const ordered = actual || preferred
+      ? [actual, actual !== preferred ? preferred : undefined, ...moves.filter((s) => s !== actual && s !== preferred)]
+      : moves;
     let best: Line | undefined;
-    for (const move of moves) {
-      const reply = search(advanceWeird(position, move, isHint).state, depth - 1, ply + 1, alpha, beta,
-        move === preferred ? previous.slice(1) : []);
+    for (const step of ordered) {
+      if (!step) continue;
+      let next = entry?.next.get(step);
+      if (next === undefined) {
+        // With explicit move kind + promotion, a true legal move without Fog/decoys resolves
+        // to that same move in playWeird. Skip UI notation and view reconstruction in this case.
+        next = step.move && (isHint || !position.cards
+          || incremental && !position.cards.ghost && !position.cards.fog)
+          ? advanceWeird(position, step.move, isHint).state
+          : (() => {
+            const applied = playAction(position, step.action);
+            return applied && applied !== 'forbidden' ? applied.state : null;
+          })();
+        if (entry && ply < REVIEW_CACHE_DEPTH && cachedEdges < REVIEW_CACHE_EDGES) {
+          entry.next.set(step, next);
+          cachedEdges++;
+        }
+      }
+      if (!next) continue;
+      const reply = search(next, depth - 1, ply + 1, alpha, beta,
+        step === previousBest ? previous.slice(1) : []);
       if (!reply) return null;
-      if (ply === 0 && move === actual) roundScore = reply.score;
+      if (step === actual) roundScore = reply.score;
       if (!best || (maximize ? reply.score > best.score : reply.score < best.score)) {
-        best = { score: reply.score, moves: [move, ...reply.moves] };
+        best = { score: reply.score, steps: [step, ...reply.steps] };
       }
       if (maximize) alpha = Math.max(alpha, best.score);
       else beta = Math.min(beta, best.score);
       if (alpha >= beta) break;
     }
+    if (entry && best) entry.priority = best.steps[0];
+    if (!best && !isHint && (ghostOwner || legal.length === 0)) limitedBy = ghostOwner ? 'ghost' : 'card';
     return best ?? null;
   }
 
@@ -145,23 +234,37 @@ export function analyseWeird(
   if (status.over) return {
     best: null, line: [], score: status.winner ? (status.winner === side ? MATE : -MATE) : 0, depth: 0, nodes: 1,
   };
-  if (ghostInPlay(root)) return noAnalysis('ghost');
-  if (legalMoves(root).length === 0) return noAnalysis('card');
-  let line: Line = { score: evaluate(root, side), moves: [] };
+  if (isHint && legalMoves(root).length === 0) return noAnalysis('card');
+  let line: Line = { score: evaluate(root, side), steps: [] };
   let depth = 0;
   for (let attempt = 1; attempt <= maxDepth; attempt++) {
     // Chỉ áp dụng ưu tiên đường chính cho worker tương tác. Các bộ huấn luyện ngoài ván giữ thứ tự cũ.
-    const completed = search(root, attempt, 0, -Infinity, Infinity, budget ? line.moves : []);
+    roundScore = undefined;
+    roundSpecial = false;
+    const completed = search(root, attempt, 0, -Infinity, Infinity, budget ? line.steps : []);
     if (!completed) break;
     playedScore = roundScore;
+    specialActions = roundSpecial;
     depth = attempt;
     line = completed;
+    if (incremental) options.onIteration?.(result());
     if (budget && line.score === MATE - 1) break;
   }
   if (depth === 0 && limitedBy) return noAnalysis(limitedBy);
-  const actions = line.moves.map(toMoveInput);
-  return {
-    best: actions[0] ?? null, line: actions, score: line.score, depth, nodes,
-    ...(playedScore !== undefined && { playedScore }), ...(limitedBy && { limitedBy }),
-  };
+  return result();
+
+  function result(): WeirdAnalysis {
+    const actions = line.steps.map(({ action }) => action);
+    const boardPrefix: MoveInput[] = [];
+    for (const action of actions) {
+      if (!isMoveAction(action)) break;
+      boardPrefix.push(action);
+    }
+    return {
+      best: boardPrefix[0] ?? null, line: boardPrefix, score: line.score, depth, nodes,
+      ...(boardPrefix.length !== actions.length && { actionLine: actions }),
+      ...(specialActions ? { specialActions: true } : {}),
+      ...(playedScore !== undefined && { playedScore }), ...(limitedBy && { limitedBy }),
+    };
+  }
 }

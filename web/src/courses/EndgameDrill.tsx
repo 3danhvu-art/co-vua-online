@@ -3,7 +3,7 @@ import { chessStatus } from '../i18n/chessStatus';
 import { useEffect, useRef, useState } from 'react';
 import { getStatus, playMove, replay } from 'shared';
 import { type Engine, LEVELS, loadStockfish } from '../bot/engine';
-import { capBotGoCommand, tacticalDepth } from '../bot/timeControl';
+import { capBotGoCommand, tacticalBudgetMs } from '../bot/timeControl';
 import { useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import GameBoard from '../game/GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
@@ -63,8 +63,8 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
     let alive = true;
     const chess = replay(moves, drill.fen);
     const uciMoves = chess.history({ verbose: true }).map((m) => m.lan);
-    const extra = tacticalDepth(chess.moves({ verbose: true }), chess.inCheck());
-    const go = capBotGoCommand(LEVELS.elo2200.go, null, extra);
+    const budgetMs = tacticalBudgetMs(chess.moves({ verbose: true }), chess.inCheck());
+    const go = capBotGoCommand(LEVELS.elo2200.go, null, budgetMs);
     const think = async () => {
       engine.current ??= createEngine();
       return engine.current.bestMove(uciMoves, LEVELS.elo2200, drill.fen, undefined, go);

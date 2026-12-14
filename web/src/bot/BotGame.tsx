@@ -37,7 +37,7 @@ import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 import { tokenColor } from '../ui/token';
 import {
   botTiming,
-  tacticalDepth,
+  tacticalBudgetMs,
   capBotGoCommand,
   NORMAL_BOT_MS,
   type ClockState,
@@ -398,7 +398,7 @@ function Playing({
     const botRemainingMs = clockRef.current
       ? (botColor === 'w' ? clockRef.current.whiteMs : clockRef.current.blackMs)
       : null;
-    const go = capBotGoCommand(settings.go, botRemainingMs, tacticalDepth(legal, chess.inCheck()));
+    const go = capBotGoCommand(settings.go, botRemainingMs, tacticalBudgetMs(legal, chess.inCheck()));
     let quick = legal.length === 1;
     let fallback: EngineMove = { from: first.from, to: first.to, promotion: first.promotion as EngineMove['promotion'] };
     let bookTimer: number | undefined;

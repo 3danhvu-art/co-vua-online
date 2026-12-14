@@ -424,7 +424,7 @@ export default {
   "analysisBoard.new": "New",
   "analysisBoard.searchDepth": "Depth {0}/{1}",
   "analysisBoard.autoAnalyzeSettings": "Auto-analyze ({0} lines)",
-  "analysisBoard.depthSetting": "Analysis and review depth",
+  "analysisBoard.depthSetting": "Analysis depth",
   "analysisBoard.showEvaluationBar": "Show evaluation bar",
   "analysisBoard.optionsForTheNextTurn": "Candidate moves",
   "analysisBoard.calculatingTheThreeBestLines": "Calculating the three best lines…",

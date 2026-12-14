@@ -39,10 +39,10 @@ const loadBook = async () => new Map();
 // Sau f3 e5, trắng có e4 tốt hơn g4; sau g4 đen chiếu hết được.
 const mateAnalyse = () =>
   vi.fn<Engine['analyse']>(async (played) => {
-    if (played.length === 3) return { depth: 20, score: { mate: 1 }, best: 'd8h4', lines: [] };
+    if (played.length === 3) return { depth: 16, score: { mate: 1 }, best: 'd8h4', lines: [] };
     if (played.length === 2)
-      return { depth: 20, score: { cp: 0 }, best: 'e2e4', lines: [{ score: { cp: 0 }, moves: ['e2e4', 'd7d5'] }] };
-    return { depth: 20, score: { cp: 0 }, best: null, lines: [] };
+      return { depth: 16, score: { cp: 0 }, best: 'e2e4', lines: [{ score: { cp: 0 }, moves: ['e2e4', 'd7d5'] }] };
+    return { depth: 16, score: { cp: 0 }, best: null, lines: [] };
   });
 const renderMate = () =>
   render(<Review moves={MATE} orientation="white" createEngine={() => engine(mateAnalyse())} loadBook={loadBook} />);
@@ -56,8 +56,8 @@ describe('Review', () => {
   it('retains a custom starting position, Black move numbers and per-side accuracy', async () => {
     const start = 'r3k3/8/8/8/8/8/8/4K2R b - - 0 27';
     const analyse = vi.fn<Engine['analyse']>(async (played) => played.length
-      ? { depth: 20, score: { cp: 0 }, best: null, lines: [] }
-      : { depth: 20, score: { cp: 0 }, best: 'a8a7', lines: [{ score: { cp: 0 }, moves: ['a8a7'] }] });
+      ? { depth: 16, score: { cp: 0 }, best: null, lines: [] }
+      : { depth: 16, score: { cp: 0 }, best: 'a8a7', lines: [{ score: { cp: 0 }, moves: ['a8a7'] }] });
     const { container } = render(<Review fen={start} moves={['Ra7']} orientation="white" createEngine={() => engine(analyse)} loadBook={loadBook} />);
 
     // Wait for the asynchronous book lookup and scoring before querying the completed table.
@@ -145,7 +145,7 @@ describe('Review', () => {
     expect(status()).toBe('1. f3');
   });
   it('máy lỗi thì cho thử lại', async () => {
-    const analyse = vi.fn<Engine['analyse']>().mockRejectedValueOnce(new Error('x')).mockResolvedValue({ depth: 20, score: { cp: 0 }, best: null, lines: [] });
+    const analyse = vi.fn<Engine['analyse']>().mockRejectedValueOnce(new Error('x')).mockResolvedValue({ depth: 16, score: { cp: 0 }, best: null, lines: [] });
     render(<Review moves={['e4']} orientation="white" createEngine={() => engine(analyse)} loadBook={loadBook} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
     await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
@@ -170,8 +170,8 @@ describe('Review', () => {
     const book = new Map([[bookKey(fen(['e4'])), { eco: 'B00', name: 'Sau e4' }]]);
     const analyse = vi.fn<Engine['analyse']>(async (played) =>
       played.length === 0
-        ? { depth: 20, score: { cp: 0 }, best: 'd2d4', lines: [{ score: { cp: 0 }, moves: ['d2d4', 'd7d5'] }] }
-        : { depth: 20, score: { cp: 0 }, best: null, lines: [] });
+        ? { depth: 16, score: { cp: 0 }, best: 'd2d4', lines: [{ score: { cp: 0 }, moves: ['d2d4', 'd7d5'] }] }
+        : { depth: 16, score: { cp: 0 }, best: null, lines: [] });
     render(<Review moves={['e4', 'e5']} orientation="white" createEngine={() => engine(analyse)} loadBook={async () => book} />);
     await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'Xem lại' }));

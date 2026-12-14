@@ -43,7 +43,7 @@ describe('createEngine', () => {
       'setoption name MultiPV value 1',
       'isready',
       'position startpos moves e2e4',
-      'go depth 15 movetime 2200',
+      'go depth 14 movetime 2200',
     ]);
     worker.say('info depth 1');
     worker.say('bestmove e7e5 ponder g1f3');
@@ -93,6 +93,62 @@ describe('createEngine', () => {
     expect(sent).toContain('go depth 16 movetime 3000');
     worker.say('bestmove e2e4');
     expect(await answer3600).toEqual({ from: 'e2', to: 'e4', promotion: undefined });
+  });
+
+  it('từ chối lệnh Bot d20 và vẫn cho phép trọng tài CLI d20', async () => {
+    const { worker, sent } = fakeWorker();
+    const engine = createEngine(worker);
+    const move = engine.bestMove([], LEVELS.elo3600, undefined, undefined, 'go depth 20 movetime 7500');
+    worker.say('uciok');
+    await tick();
+    expect(sent.at(-1)).toBe('go depth 16 movetime 7500');
+    worker.say('bestmove e2e4');
+    await move;
+    const bench = engine.bestMove([], LEVELS.elo2200, undefined, undefined, 'go nodes 8000');
+    await tick();
+    expect(sent.at(-1)).toBe('go depth 14 nodes 8000');
+    worker.say('bestmove e2e4');
+    await bench;
+    const judge = engine.analyse([], 20);
+    await tick();
+    expect(sent.at(-1)).toBe('go depth 20');
+    worker.say('info depth 20 score cp 25 pv e2e4');
+    worker.say('bestmove e2e4');
+    expect((await judge).depth).toBe(20);
+  });
+
+  it('cho Bot d15 ở thế khó và giữ trần d16 cho mọi lệnh phân tích web', async () => {
+    const { worker, sent } = fakeWorker();
+    const engine = createEngine(worker, { maxAnalysisDepth: 16 });
+    worker.say('uciok');
+    for (const [override, command] of [
+      ['go depth 15 movetime 7500', 'go depth 15 movetime 7500'],
+      ['go depth 18 movetime 7500', 'go depth 14 movetime 7500'],
+      ['go movetime 1000', 'go depth 14 movetime 1000'],
+      ['go infinite', 'go depth 14 movetime 2200'],
+    ]) {
+      const bot = engine.bestMove([], LEVELS.elo2200, undefined, undefined, override);
+      await tick();
+      expect(sent.at(-1)).toBe(command);
+      worker.say('bestmove e2e4');
+      await bot;
+    }
+
+    for (const [depth, limits, command] of [
+      [14, {}, 'go depth 14'],
+      [17, { nodes: 8_000 }, 'go depth 16 nodes 8000'],
+      [20, { movetime: 200 }, 'go depth 16 movetime 200'],
+      [24, {}, 'go depth 16'],
+      [NaN, {}, 'go depth 16'],
+    ] as const) {
+      const review = engine.analyse([], depth, 1, undefined, limits);
+      await tick();
+      expect(sent.at(-1)).toBe(command);
+      const target = command.includes('depth 14') ? 14 : 16;
+      worker.say(`info depth ${target} score cp 25 pv e2e4`);
+      worker.say('bestmove e2e4');
+      expect((await review).depth).toBe(target);
+    }
   });
 
   it('mức Elo thấp chọn nước phụ hợp lý theo MultiPV và trọng số', async () => {

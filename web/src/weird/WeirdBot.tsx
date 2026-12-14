@@ -317,7 +317,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
                 <meter min={-1000} max={1000} value={Math.max(-1000, Math.min(1000, estimate))} />
               </label>
             )}
-            {status.over && <WeirdReviewControls step={step} onStep={setReviewStep} state={boardState}
+            {status.over && <WeirdReviewControls step={step} onStep={setReviewStep} start={startingState} state={boardState}
               actions={saved.moves} onReview={onReview} unlocked={saved.reviewUnlocked} />}
             {myTurn && !ghostTurn && (
               <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>

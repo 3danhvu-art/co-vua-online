@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import { BROWSER_ANALYSIS_MAX_DEPTH } from '../analysis/settings';
 import type { MessageKey } from '../i18n/messages/vi';
 import type { Promotion } from 'shared';
 
@@ -25,7 +26,7 @@ export type LevelSettings = {
   limitStrength: boolean;
   uciElo?: number;
   /** Giới hạn kép: dừng khi đạt độ sâu mục tiêu hoặc hết ngân sách, tuỳ điều kiện nào đến trước. */
-  go: string;
+  go: `go depth ${14 | 16} movetime ${number}`;
   multipv: number;
   /** Độ mất điểm centipawn tối đa chấp nhận khi chọn nước phụ ở Elo thấp. */
   maxCpLoss: number;
@@ -129,7 +130,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 16,
     limitStrength: true,
     uciElo: 1800,
-    go: 'go depth 15 movetime 2200',
+    go: 'go depth 14 movetime 2200',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -141,7 +142,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2200,
-    go: 'go depth 15 movetime 2200',
+    go: 'go depth 14 movetime 2200',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -154,7 +155,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2500,
-    go: 'go depth 15 movetime 2300',
+    go: 'go depth 14 movetime 2300',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -167,7 +168,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2800,
-    go: 'go depth 15 movetime 2500',
+    go: 'go depth 14 movetime 2500',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -179,7 +180,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo3200.tagline",
     skill: 20,
     limitStrength: false,
-    go: 'go depth 15 movetime 2700',
+    go: 'go depth 14 movetime 2700',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -352,6 +353,16 @@ function collectAnalysis(expected: number, onProgress?: (partial: Analysis) => v
   };
 }
 
+// A tactical browser move may raise d14 to d15, never above the d16 top profile.
+// Other overrides only set time or the benchmark's node budget.
+function playingCommand(level: LevelSettings, override?: string): string {
+  const depth = level.go.startsWith('go depth 16 ') ? 16 : /^go depth 15\b/.test(override ?? '') ? 15 : 14;
+  const budget = override?.match(/\b(?:movetime|nodes)\s+\d+\b/)?.[0]
+    ?? level.go.match(/\bmovetime \d+\b/)?.[0]
+    ?? 'movetime 1800';
+  return `go depth ${depth} ${budget}`;
+}
+
 function position(uciMoves: readonly string[], fen?: string): string {
   const base = fen ? `position fen ${fen}` : 'position startpos';
   return uciMoves.length ? `${base} moves ${uciMoves.join(' ')}` : base;
@@ -360,7 +371,7 @@ function position(uciMoves: readonly string[], fen?: string): string {
 const positiveInteger = (value: number | undefined) => value !== undefined && Number.isSafeInteger(value) && value > 0;
 
 /** Serializes searches and drains their bestmove before reusing the UCI worker. */
-export function createEngine(worker: UciWorker): Engine {
+export function createEngine(worker: UciWorker, { maxAnalysisDepth }: { maxAnalysisDepth?: number } = {}): Engine {
   let pending: { read(line: string): void; reject(error: Error): void } | undefined;
   let failure: Error | undefined;
   let stopSearch: (() => void) | undefined;
@@ -490,7 +501,7 @@ export function createEngine(worker: UciWorker): Engine {
         signal?.throwIfAborted();
         await configureBot(level);
         const report = collectAnalysis(lineCount(uciMoves, fen, level.multipv), onProgress);
-        const best = await search(goOverride ?? level.go, position(uciMoves, fen), report.read, signal);
+        const best = await search(playingCommand(level, goOverride), position(uciMoves, fen), report.read, signal);
         if (!best) throw new Error('Stockfish did not return a legal move');
         const snapshot = report.result(best);
         const lines = snapshot?.lines ?? [];
@@ -512,9 +523,12 @@ export function createEngine(worker: UciWorker): Engine {
         worker.postMessage('setoption name Skill Level value 20');
         worker.postMessage(`setoption name MultiPV value ${multipv}`);
         await ready();
-        const go = positiveInteger(nodes) ? `go nodes ${nodes}`
-          : positiveInteger(movetime) ? `go movetime ${movetime}`
-            : `go depth ${depth}`;
+        const budget = positiveInteger(nodes) ? ` nodes ${nodes}`
+          : positiveInteger(movetime) ? ` movetime ${movetime}` : '';
+        // Only the browser passes a ceiling. Offline reference jobs keep their original limits.
+        const go = maxAnalysisDepth === undefined
+          ? budget ? `go${budget}` : `go depth ${depth}`
+          : `go depth ${positiveInteger(depth) ? Math.min(depth, maxAnalysisDepth) : maxAnalysisDepth}${budget}`;
         const best = await search(go, position(uciMoves, fen), report.read, signal);
         const result = report.result(best);
         if (!result?.depth) throw new Error('Stockfish did not return a scored depth');
@@ -532,5 +546,5 @@ export function createEngine(worker: UciWorker): Engine {
 
 export function loadStockfish(): Engine {
   const url = `${import.meta.env.BASE_URL}stockfish/stockfish.js`;
-  return createEngine(new Worker(url) as unknown as UciWorker);
+  return createEngine(new Worker(url) as unknown as UciWorker, { maxAnalysisDepth: BROWSER_ANALYSIS_MAX_DEPTH });
 }

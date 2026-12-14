@@ -8,7 +8,6 @@ import { classify } from '../src/analysis/classify';
 import { moveFacts } from '../src/analysis/facts';
 import { suggestedMoves } from '../src/analysis/guide';
 import { type Eval, finalEval, toWhite } from '../src/analysis/judge';
-import { BASIC_ANALYSIS } from '../src/analysis/settings';
 import { createEngine } from '../src/bot/engine';
 import { stockfishWorker } from './stockfish-worker';
 
@@ -32,7 +31,8 @@ const positions = [
   ].map((moves) => replay(moves.split(' ')).fen()),
 ];
 
-const { depth, lines } = BASIC_ANALYSIS;
+// Offline QA reference only; this depth is not selectable in the browser.
+const { depth, lines } = { depth: 20, lines: 3 };
 const engine = createEngine(stockfishWorker());
 async function search(fen: string, moves: string[]): Promise<Eval> {
   const terminal = finalEval(moves, fen);
