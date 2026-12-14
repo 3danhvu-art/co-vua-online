@@ -104,7 +104,7 @@ describe('CARD display data & pixel art assets', () => {
       { file: path.join(publicArt, 'cards', 'back.png'), w: 150, h: 210 },
       { file: path.join(publicArt, 'cards', 'cost-free.png'), w: 11, h: 11 },
       { file: path.join(publicArt, 'cards', 'cost-move.png'), w: 11, h: 11 },
-      ...CARD_CODES.map((code) => ({ file: path.join(publicArt, 'icons', 'cards', `${code}.png`), w: 24, h: 24 })),
+      ...CARD_CODES.map((code) => ({ file: path.join(publicArt, 'icons', 'cards', `${code}.png`), w: 32, h: 32 })),
     ];
     for (const { file, w, h } of checks) {
       expect(fs.existsSync(file), file).toBe(true);

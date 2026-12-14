@@ -1270,7 +1270,7 @@ function buildCostIcons() {
     '.ooHCWCHoo.',
     'oHHWWCWWSSo',
     '.ooSCWCSoo.',
-    '...oSCS....',
+    '...oSCSo...',
     '....oSo....',
     '....oSo....',
     '.....o.....',
@@ -1283,17 +1283,17 @@ function buildCostIcons() {
     '...ooooo...',
     '..oHHHHHo..',
     '.oHHBBBSSo.',
-    'oHHBBBBBSSo',
-    'oHBBBBBBBSo',
-    'oHBBBBBBBSo',
-    'oHBBBBBBBSo',
-    'oSSBBBBSSSo',
+    'oHHBBoBBSSo',
+    'oHHBoHoBSSo',
+    'oHBoHCHoBSo',
+    'oSSBoSoSSSo',
+    'oSSBBoBBSSo',
     '.oSSSSSSSo.',
     '..oSSSSSo..',
     '...ooooo...',
   ];
   drawBitmap(move, moveMap, 0, 0, {
-    o: INK, H: '#fff5bf', B: '#f5be3d', S: '#b56e12',
+    o: INK, C: '#ffffff', H: '#fff5bf', B: '#f5be3d', S: '#b56e12',
   });
 
   assertBinaryAlpha(free, 'cost-free');
@@ -1301,12 +1301,7 @@ function buildCostIcons() {
   return { free, move };
 }
 
-// ---------------- 4. Hand-Pixelled 18x18 Card Sticker Icons inside 24x24 Canvas ----------------
-// Every icon stays cleanly in [3..20, 3..20], receives 1px #251a28 ink outline + 2px #f6e8c5 ring.
-// Color tokens per glyph char:
-//   H/B/S = primary category tone (highlight/base/shadow)
-//   h/b/s = secondary accent tone (usually cream/gold/wood/ivory/obsidian)
-//   c = pure white highlight, k = internal dark ink, y/Y = bright gold, w/W = wood, i/I = stone/ivory
+// ---------------- 4. Minimalist Pixel LOGO Icons (32x32, frameless, crisp 1px ink outline) ----------------
 const ICON_CAT = {
   stun: 'control',
   expose: 'control',
@@ -1322,311 +1317,486 @@ const ICON_CAT = {
   fog: 'special',
 };
 
+const ICON_PALETTES = {
+  control: {
+    o: '#1a1008',
+    1: '#7d4414',
+    2: '#bf7426',
+    3: '#e5a83e',
+    4: '#f7cf6a',
+    5: '#fff3ba',
+  },
+  debuff: {
+    o: '#160d24',
+    1: '#3d2666',
+    2: '#5c3c94',
+    3: '#7c56bd',
+    4: '#a782e3',
+    5: '#dec7ff',
+  },
+  buff: {
+    o: '#0c1626',
+    1: '#1d4780',
+    2: '#2d72ba',
+    3: '#4da3db',
+    4: '#80d0f2',
+    5: '#d6f7ff',
+  },
+  support: {
+    o: '#0d1c19',
+    1: '#1c4d3f',
+    2: '#2b735d',
+    3: '#43a16e',
+    4: '#76cc8d',
+    5: '#c4f5ce',
+    a: '#8a5019',
+    b: '#c4832b',
+    c: '#edb953',
+    d: '#fff0a6',
+  },
+  tile: {
+    o: '#1f080e',
+    1: '#691529',
+    2: '#99213c',
+    3: '#c7344f',
+    4: '#e85b68',
+    5: '#ffb5be',
+  },
+  special: {
+    o: '#121216',
+    1: '#4d4f57',
+    2: '#7a7e87',
+    3: '#a8acb5',
+    4: '#d4d7dc',
+    5: '#f5f7fa',
+  },
+};
+
 const ICON_BITMAP = {
-  // Control (amber)
   stun: [
-    '.........HHHHBB...',
-    '........HHHHBB....',
-    '..c....HHHHBB.....',
-    '.cHc..HHHHBB......',
-    '..c..HHHHBBB......',
-    '....HHHHBBBBBBSS..',
-    '...HHHHBBBBBBSS...',
-    '........HHBBBS....',
-    '.......HHBBBS.....',
-    '......HHBBBS....c.',
-    '.....HHBBBS....cHc',
-    '....HHBBBS......c.',
-    '...HHBBBS.........',
-    '..HHBBBS..........',
-    '..HHBBS...........',
-    '..HBBS............',
-    '..HBS.............',
-    '..HS..............',
+    '................................',
+    '......................oo........',
+    '.....................o22o.......',
+    '....................o23o...oo...',
+    '...........ooooooo.o242o.oo21o..',
+    '..........o1244443o153o.o133o...',
+    '........oo3555553o1541o.o352o...',
+    '.......o14554333oo452o2o242o....',
+    '......o155432oooo454o23131o.....',
+    '.....o15543oo..o4542o32ooo......',
+    '.....o3542o...o35441oo2232o.....',
+    '....o2553o...o35442o.o14431o....',
+    '....o3541o..o35443o...o2441o....',
+    '....o353o..o355441oooooo342o....',
+    '...o2552o.o355443111111o2531o...',
+    '..o25442oo3554444444332o24431o..',
+    '..o33452o3554444444332oo24432o..',
+    '...o2342o222222444332o.o2432o...',
+    '....o342oooooo244432o..o342o....',
+    '....o243o...o134332o..o1432o....',
+    '....o2342o..o24332o...o3431o....',
+    '.....o2331oo14432o...o2532o.....',
+    '.....o1oo32o2532o..oo2533o......',
+    '.....oo21321442oooo135331o......',
+    '....o13212o343oo22344331o.......',
+    '...o243ooo143o134433321o........',
+    '...o332o.o33o13333322oo.........',
+    '..o12oo.o231o111111oo...........',
+    '...oo...o31o.oooooo.............',
+    '.......o22o.....................',
+    '.......o1o......................',
+    '........o.......................',
   ],
   expose: [
-    '........y..y......',
-    '..y.....H..H...y..',
-    '...y..........y...',
-    '.....HHHHHHHH.....',
-    '...HHHccccccHHH...',
-    '..HHcccckkccccSS..',
-    '.HHcccckcckccccSS.',
-    'HHccccckBHkcccccSS',
-    'HHccccckHBkcccccSS',
-    'HHccccckBSkcccccSS',
-    '.HHcccckSSkccccSS.',
-    '..HHcccckkccccSS..',
-    '...BBBccccccSSS...',
-    '.....SSSSSSSS.....',
-    '...y..........y...',
-    '..y.....S..S...y..',
-    '........S..S......',
-    '..................',
+    '................................',
+    '...............oo...............',
+    '..............o23o..............',
+    '..............o22o..............',
+    '...............oo...............',
+    '......oo......o33o.......o......',
+    '.....o11o....o3553o.....o1o.....',
+    '.....o23oo..o353353o...o22o.....',
+    '......o231oo35433353o.o22o......',
+    '.......o22o3544444353o12o.......',
+    '........oo355555554453oo........',
+    '........o35421122212353o........',
+    '.......o352oo134442oo243o.......',
+    '......o352oo24532542oo143o......',
+    '.ooo.o352ooo3541o4541oo143o.ooo.',
+    'o122o341ooo1454oo3552ooo143o121o',
+    'o132o34oooo1444oo3552oooo33o232o',
+    '.ooo.o341oo1444oo3541ooo33o.ooo.',
+    '......o341oo24522542ooo33o......',
+    '.......o332oo244442oo133o.......',
+    '........o3322o1221o2233o........',
+    '........oo244444444343oo........',
+    '.......o11o2344444443oo2o.......',
+    '......o121oo243233431o122o......',
+    '.....o12oo..o243343oo.oo22o.....',
+    '.....o11o....o2443o.....o1o.....',
+    '......oo......o33o.......o......',
+    '...............oo...............',
+    '..............o12o..............',
+    '..............o23o..............',
+    '..............o12o..............',
+    '...............oo...............',
   ],
-  // Debuff (violet)
   weaken: [
-    '......HHHHBB......',
-    '..c...HHHHBB...c..',
-    '...c..HHHHBB..c...',
-    '......HBBkBB......',
-    '.....kHBBkBBS.....',
-    '....HBBkBBkBBS....',
-    '.c..HBBBBkBBBS..c.',
-    '..c.HBBBBBBBBS.c..',
-    '..................',
-    '.HHHHHHHHBBBBBBSS.',
-    '.HHHHHHHHBBBBBBSS.',
-    '..HHHHHHBBBBBBSS..',
-    '...HHHHHBBBBBSS...',
-    '....HHHHBBBBSS....',
-    '.....HHHBBBSS.....',
-    '......HHBBSS......',
-    '.......HBSS.......',
-    '........SS........',
+    '................................',
+    '....ooo..................ooo....',
+    '...o242oo..............oo143o...',
+    '...o15553ooo.........oo14553o...',
+    '...o24555531oo......o1455432o...',
+    '...o2544445531o....o45533332o...',
+    '...o15533444554o..o154332332o...',
+    '...o15521234445o..o442211342o...',
+    '...o15523322343o.o2521121342o...',
+    '...o15523443241o.o4312331342o...',
+    '...o1553344443o.o15333331342o...',
+    '...o1553343342o.o43233331342o...',
+    '...o2552344351o.o24233331342o...',
+    '...o15523443451o.o2422231342o...',
+    '...o155234443451o.o342221342o...',
+    '...o155234444344o.o432221342o...',
+    '...o135334443341oo4322221332o...',
+    '...o13453343343oo34222223311o...',
+    '...o13445433342o242222243222o...',
+    '....o244453333o142222244122o....',
+    '.....o23345333o43222244122o.....',
+    '......o1334543342222441221o.....',
+    '.......o13345444322331221o......',
+    '........o133454432431121o.......',
+    '.........o133454233111oo........',
+    '..........o2334543122o..........',
+    '...........o133431221o..........',
+    '............o134212oo...........',
+    '.............o1421o.............',
+    '..............o12o..............',
+    '...............oo...............',
+    '................................',
   ],
-  // Buff (electric blue)
   cool: [
-    '........HH........',
-    '.......HHBB.......',
-    '......HHccBB......',
-    '.....HHccBBBB.....',
-    '....HHccBBBBBS....',
-    '...HHccBBBBBBBS...',
-    '..HHccBBBBBBBBBS..',
-    '..HHcBBBBBBBBBBS..',
-    '..HHBBBBBBBBBBSS..',
-    '...HBBBBBBBBSSS...',
-    '....BBBBBBBSSS....',
-    '.....SSSSSSSS.....',
-    '..................',
-    '..ccc........ccc..',
-    '...ccc......ccc...',
-    '....ccc.cc.ccc....',
-    '.....cccccccc.....',
-    '.......cccc.......',
+    '................................',
+    '..............oo................',
+    '.............o41o...............',
+    '............o253o...............',
+    '............o5532o..............',
+    '...........o355331o.............',
+    '..........o1555232o.............',
+    '.....oo...o45553231o............',
+    '....o22o.o254554233o............',
+    '...o1441oo5545443232o...........',
+    '....o11oo354553442231o..........',
+    '.....ooo1555543343233o..........',
+    '.......o45455333442242o.........',
+    '......o254554343343233o.........',
+    '.....o12455544444342221o........',
+    '.....o35135434444353113o........',
+    '....o1452125434344311231o.......',
+    '....o2544212443443112233o.......',
+    '....o25454211344211343231o......',
+    '...o155454421121113443232o......',
+    '...o153344441111134432233o......',
+    '...o133334344211343422221o......',
+    '....o2422443442353342223o.......',
+    '....o1332454344434442221o.......',
+    '.....o23343443334332223o........',
+    '.....o13422234433222231o.ooo....',
+    '......o133322332222232o.o231o...',
+    '.......oo233322222221o..o341o...',
+    '.........o123322331oo....o1o....',
+    '..........oo13332oo.......o.....',
+    '............oo11o...............',
+    '..............oo................',
   ],
   cleanse: [
-    '........cc........',
-    '........HH........',
-    '..c....HHBB....c..',
-    '.cHc...HHBB...cHc.',
-    '..c...HHccBB...c..',
-    '......HHccBB......',
-    '....HHHccccBBB....',
-    '.cHHHHccccccBBBSS.',
-    'ccHHHccccccccBBSSc',
-    '.cBBBccccccccSSSS.',
-    '....BBBccccSSS....',
-    '......BBccSS......',
-    '..c...BBccSS...c..',
-    '.cHc...BBSS...cHc.',
-    '..c....BBSS....c..',
-    '........SS........',
-    '........SS........',
-    '..................',
+    '................o...............',
+    '...............o1o..............',
+    '..............o23o..............',
+    '..............o33o..............',
+    '.............o1541o.............',
+    '.............o2532o.oooooo......',
+    '.............o4533oo234432o.....',
+    '.............o4533123222443o....',
+    '............o255332ooooo2431o...',
+    '...........oo355332o...o1431o...',
+    '..........o214453231o..o1432o...',
+    '.........o2215453231o..o343o....',
+    '........o111354532221oo1442o....',
+    '.....ooo13355545323443o3431o....',
+    '..ooo124444445553244432542oooo..',
+    '.o2234544555555534443o45313322o.',
+    '.o2333333444444443331453223322o.',
+    '..ooo12332222234332o4542221ooo..',
+    '.....o11122333343214542oooo.....',
+    '....o131ooo123443o4542o.........',
+    '....o22o...o144214542o..........',
+    '...o132o....o2125542o...........',
+    '...o133ooooo1245432o............',
+    '...o13432223454321o.............',
+    '....o3444445433112o.............',
+    '....o1344333321232o.............',
+    '.....o12222ooo1431o.............',
+    '......ooooo...o431o.............',
+    '..............o33o..............',
+    '..............o22o..............',
+    '..............o11o..............',
+    '...............oo...............',
   ],
-  // Turn / Time Support (emerald)
   shorten: [
-    '.wwwwwwwwwwwwwwWW.',
-    '.wHHHHHHHHHHHHHWW.',
-    '..kkHHBBBBBBSSkk..',
-    '...kHBByyyyBBSk...',
-    '...kHHByyyyBBSk...',
-    '....kHHByyBBSk....',
-    '.....kHHyyBSk.....',
-    '......kHyBSk......',
-    '.......kySk.......',
-    '.......kySk.......',
-    '......kHyySk......',
-    '.....kHHyyBSk.....',
-    '....kHHyyyyBSk....',
-    '...kHHyyyyyyBSk...',
-    '...kHyyyyyyyySk...',
-    '..kkHHHHHHHHHSSk..',
-    '.wwwwwwwwwwwwwwWW.',
-    '.WWWWWWWWWWWWWWWW.',
+    '................................',
+    '......oooooooooooooooooooo......',
+    '.....o34455545444444323332o.....',
+    '.....o34455544444444333332o.....',
+    '.....o1455555cccccccbbbbb2o.....',
+    '......o111111111222211111o......',
+    '......o232232333333222o22o......',
+    '......o253355444444333o32o......',
+    '.......o43355444444332132o......',
+    '.......o3533444433333o23o.......',
+    '.......o254o2343o2232o32o.......',
+    '........o352c2332c22232o........',
+    '.........o21cc222dco13o.........',
+    '..........oocdc11cdc2o..........',
+    '...........obddc1addc1o.........',
+    '............oacdc1acdcao........',
+    '............oacbc21cbcao........',
+    '...........oacbbaocbbao.........',
+    '..........oobbbaobbbao..........',
+    '.........o1obbaoabbao2o.........',
+    '........o242ba13abao132o........',
+    '........o44oa143oao31232o.......',
+    '.......o3532244312333o33o.......',
+    '.......o4434544444333213o.......',
+    '......o242355444444332o32o......',
+    '......o253344344433333o32o......',
+    '.......o2oooo1111oo122o21o......',
+    '......oabbbbbbbaaaaaaaaaa1o.....',
+    '.....o25555555555555433332o.....',
+    '.....o34455444444444333333o.....',
+    '.....o12222222222222211111o.....',
+    '......oooooooooooooooooooo......',
   ],
   supply: [
-    '......wwwwwwwwww..',
-    '.....wWWWWWWWWWW..',
-    '.....wW........W..',
-    '..HHHHHHBBBBSS.W..',
-    '.HHHHHHHHBBBBSSW..',
-    '.HHHBBBBBBBBSSSW..',
-    '.HHHBBBccBBBSSSW..',
-    '.HHHBBBccBBBSSSW..',
-    '.HHBBccccccBBSSW..',
-    '.HHBBccccccBBSSW..',
-    '.HHHBBBccBBBSSSW..',
-    '.HHHBBBccBBBSSSW..',
-    '.HHHBBBBBBBBSSSW..',
-    '.HHHBBBBBBBBSSSW..',
-    '.HHHHHHHHBBBBSS...',
-    '.SSSSSSSSSSSSSS...',
-    '..................',
-    '..................',
+    '................................',
+    '.............ooooo..............',
+    '.........oooo12552o.............',
+    '......ooo1235555551o............',
+    '...ooo1355555433351ooo..........',
+    '..o2555555444444453o11ooo.......',
+    '.o15554334444444454o13321oooo...',
+    '.o15444444444444445o133333211o..',
+    '.o1544444444444443411222333431o.',
+    '..o45344444333344333o132222241o.',
+    '..o253444453oo253233o132222241o.',
+    '..o154444354oo253233112322234o..',
+    '...o55444554oo253324212322233o..',
+    '...o55441231oo1321242o2323231o..',
+    '...o3544oooooooooo232o1232341o..',
+    '...o1554oooooooooo2331122233o...',
+    '....o5532331oo13322241122233o...',
+    '....o4534454oo35332231122241o...',
+    '....o2544353oo24222233o12231o...',
+    '....o1544443oo1323323411233o....',
+    '.....o554444432223333411232o....',
+    '.....o354444322233333321231o....',
+    '.....o25444432223333233o23o.....',
+    '.....o15444432322223342o23o.....',
+    '......o453432233333321o132o.....',
+    '......o353433443311oo11231o.....',
+    '......o25553321ooo1112223o......',
+    '.......o3421oo12232222132o......',
+    '........oooo.o11223332231o......',
+    '..............oooo1123331o......',
+    '..................ooo111o.......',
+    '.....................ooo........',
   ],
-  // Tile Control (medium wine-red + stone)
   breakTile: [
-    '.HHHHBB....iiiiII.',
-    'HHHHBBBS..iiiiIII.',
-    'HHHBBBSS..iiiIIII.',
-    'HBBBBBSS.y.iiIIII.',
-    'HSSSSSSS.y.IIIIII.',
-    '........yy........',
-    '...y...y..y...y...',
-    '....y..y..y..y....',
-    '.iiiiII....HHHHBB.',
-    'iiiiIII.y.HHHHBBBS',
-    'iiiIIII.y.HHHBBBSS',
-    'iiIIIII...HBBBBBSS',
-    'IIIIIII...HSSSSSSS',
-    '..................',
-    '.....y......y.....',
-    '..................',
-    '..................',
-    '..................',
+    '................o...............',
+    '..............oo1o..............',
+    '.............o1551o.............',
+    '............o155551o....o.......',
+    '............o5543551o..o1o......',
+    '..........oo553333551oo14o......',
+    '.........o155333333551o21o.o....',
+    '.........o553443334352o2ooo1o...',
+    '........oo14434333342o.oo111o...',
+    '.......o2ooo443433331o..oooo....',
+    '......o5541oo4442342o..o1oo.....',
+    '.....o553452o4433221ooo3551o....',
+    '....o5534345o243321oo155343o....',
+    '...o55334444oo242oo155433343o...',
+    '..o55333332242o21o24434433342o..',
+    '.o2533443223452oo3533323433342o.',
+    '.o1234443443342oo1232223333321o.',
+    '..o22433334442o23o12334333422o..',
+    '...o223333222oo542o122343422o...',
+    '....o12442oooo2534oooo234221o...',
+    '.....o122o.o144343232o12221o....',
+    '......ooo.o15433422451o121o.....',
+    '.....oo...o15344423342oooo......',
+    '....o11oo.o25344423442o.........',
+    '...o11oo1oo343444433221o........',
+    '....oo.o1oo22444444221o.........',
+    '......o11o.o224434221o..........',
+    '......o1o..o12244221o...........',
+    '.......o....oo22221o............',
+    '..............o221o.............',
+    '...............o1o..............',
+    '................o...............',
   ],
   shiftTile: [
-    '..........HHBB....',
-    '...kkkkkk.HHBBBS..',
-    '..kHHHHHHkHBBBBSS.',
-    '..kHHBBBBkBBBBSS..',
-    '..kHBBBBBkHHBB....',
-    '..kHSSSSSk........',
-    '..kkkkkkkk........',
-    '..........kkkkkkk.',
-    '..HHBB....kiiiiik.',
-    '..HHBB....kiiiiik.',
-    '.HHBBBB...kiiiIIk.',
-    'HHBBBBB...kiiIIIk.',
-    '.HHBBSSSS.kIIIIIk.',
-    '..HHHHBBSSkkkkkkk.',
-    '....HHBBBBSS......',
-    '......HHBB........',
-    '......HH..........',
-    '..................',
+    '................................',
+    '........ooo.....................',
+    '.......o152o....................',
+    '......o15552o...................',
+    '.....o153o252o..................',
+    '....o153o.o252o.................',
+    '...o153o...o241ooo..............',
+    '..o153o.....oo1111oo............',
+    '.o153o....oo24555553oo..........',
+    '.o43o....o133211123551o.........',
+    'o151o....o32oooooo13551o........',
+    '.o241o....oo..o22oo2355o........',
+    '..o241o......o32o..o2352o.......',
+    '...o241o....o32o....o343o.......',
+    '....o241o..o32o....oo443ooo.....',
+    '.....o241oo32o....o23543331o....',
+    '......o23233o.....o2544443o.....',
+    '.......o242o.....o2o24443o1o....',
+    '........ooo.....o253o243o242o...',
+    '...............o25432o3o14342o..',
+    '..............o2553342oo343442o.',
+    '..............o4534333234444431o',
+    '..............o2343433443444321o',
+    '...............o23433434434321o.',
+    '................o234444444321o..',
+    '.................o2343334321o...',
+    '..................o23434321o....',
+    '...................o234321o.....',
+    '....................o2221o......',
+    '.....................o21o.......',
+    '......................oo........',
+    '................................',
   ],
-  // Special Hidden (silver-white & obsidian-black)
   reinforce: [
-    '........c..c......',
-    '...c...cHccHc...c.',
-    '..cHc..cBccBc..cHc',
-    '..cBc..cBHHBc..cBc',
-    '...cBHHBBBBBBHHBc.',
-    '...cHHBBBBBBBBSSc.',
-    '....cHHHHHHHHHSc..',
-    '.....kkkciickkk...',
-    '......kciiiick....',
-    '......kciiick.....',
-    '.......kciik......',
-    '......kkiikk......',
-    '.....kciiiick.....',
-    '.....kciiiick.....',
-    '....kciiiiiIck....',
-    '....kIIIIIIIck....',
-    '.....kkkkkkkk.....',
-    '..................',
+    '..............oooo..............',
+    '.............o1221o.............',
+    '.............o45442o............',
+    '............o3554431o...........',
+    '...........o25554432o...........',
+    '...........o24444432o...........',
+    '...........o14444332o...........',
+    '............o133332o............',
+    '............o133332o............',
+    '...........o24444332o...........',
+    '............oo22221o............',
+    '.............o34331o............',
+    '.............o35431o............',
+    '............o145432o............',
+    '............o255432o............',
+    '........oo..o3554421o.oo........',
+    '.......o12oo25544432oo12o.......',
+    '......o143oo243333221o132oo.....',
+    '....oo253oo34544444331o1321o....',
+    '...o1453oo255554444332oo1332oo..',
+    '..o2452o..o23333332221o.o12321o.',
+    '.o24542ooo244444443332o.o12332o.',
+    '..o235542oo1111111111ooo23332o..',
+    '...oo245541ooooooooooo233321o...',
+    '.....o1345531o....oo244332oo....',
+    '......oo245552oooo2333321o......',
+    '........o13445422343332oo.......',
+    '.........oo24455533321o.........',
+    '...........o13443332oo..........',
+    '............oo24321o............',
+    '..............o12oo.............',
+    '...............oo...............',
   ],
   ghost: [
-    '.....cccccc.......',
-    '...ccHHHHHHBB.....',
-    '..cHHHHkHHHHBB....',
-    '.cHHHHkkHHHHBBc...',
-    '.cHHBBBBBBBBBBHc..',
-    '..cHBBBBBBBBBBBSc.',
-    '....ccBBBBBBBBBBc.',
-    '......cBBBBBBBSc..',
-    '.....cHHBBBBBS....',
-    '....cHHBBBBBBSc...',
-    '...cHHBBBBBBBBc...',
-    '...cHBBBBBBBBSc...',
-    '....cHBBBBBBSc.c..',
-    '....cHBBBBBSccHc..',
-    '...ccBBBBSSc.cc...',
-    '..cHHBBSScc.......',
-    '..cHBSScc.........',
-    '...cccc...........',
+    '................................',
+    '..........oo.....oo..o..........',
+    '.........o12o.ooo12oo1oo........',
+    '.........o252o22oo221222o.......',
+    '.........o25523532o222232o......',
+    '.........o155424553o232232o.....',
+    '........o23544432353o121232o....',
+    '.......o3554445532353o221231o...',
+    '......o255344444531352o31232o...',
+    '......o352244444452244o22122o...',
+    '.....o35434544444531351131131o..',
+    '....o354454445334442242o21131o..',
+    '...o3544444445334442o43o22131o..',
+    '..o15345434553134443133o22131o..',
+    '..o15344322321344443233o22131o..',
+    '...o35432oooo3344433243o2222o...',
+    '....o322o..o2344443323113122o...',
+    '.....ooo..o24444443123o13121o...',
+    '.........o255444433132o231ooo...',
+    '........o2554445433121o11oo11o..',
+    '.......o155544443332ooo11o12o...',
+    '.......o455444443331o133122o....',
+    '.......o555444443332332o131o....',
+    '.......o55444433334531o122o.....',
+    '.......o233333333331oo1232o.....',
+    '........o44444432oo1o132231o....',
+    '.......o35455531oo232o232221o...',
+    '......o3544431o1233332o23332o...',
+    '.....o355431oo234333332o2222o...',
+    '.....o5531oo34543333333ooooo....',
+    '.....o22ooo122221111121o........',
+    '......oo...oooooooooooo.........',
   ],
   fog: [
-    '......cccccc......',
-    '....ccHHHHHHcc....',
-    '...cHHHHHHHHHHc...',
-    '..cHHHBBBBBBHHHc..',
-    '.cHHBBBBBBBBBBHHc.',
-    '.cHBBBBBBBBBBBBSc.',
-    '..ccBBBBBBBBBBSSc.',
-    '...kddkkiiikkkSS..',
-    '..kddddkiiiIkk....',
-    '..kddddkiiiIik....',
-    '..kddddkIIIIIk....',
-    '...kkkkkIIIIIk....',
-    '.ccHHHHHHHHHHccc..',
-    'cHHHHBBBBBBBBHHHc.',
-    'cHBBBBBBBBBBBBSSc.',
-    '.ccSSSSSSSSSSccc..',
-    '..................',
-    '..................',
+    '................................',
+    '...........ooooooo..............',
+    '........ooo3333331oo............',
+    '......oo344545554331oo..........',
+    '.....o3455443322223331o.........',
+    '....o35544312oooooo1231o........',
+    '...o354431ooo......oo12o........',
+    '..o145431ooo...oo....oo.........',
+    '..o35431o121o.o33o..............',
+    '.o15432o121o.o3543o.ooooooo.....',
+    '.o3543o12oo.o354442o3554432o....',
+    'o15432o22o.o3544432455555552o...',
+    'o2543112o.o354443145333334452o..',
+    'o1543112oo353344335411oo234441o.',
+    'o1443112o35322343341232oo23453o.',
+    'o15431oo35443434333o2232oo23541o',
+    '.o3543oo3444324222312223ooo3442o',
+    '.o25432oo34313412122122oo213342o',
+    '.o145432oo222441221123oo2213452o',
+    '..o245443323553122222o.o22o3452o',
+    '...o2454445553o22222o..o2113453o',
+    '....o13444542o22222o..o22o2343o.',
+    '.....ooo1111oo2222o.oo12oo3353o.',
+    '........oooo..o22o.o122oo23441o.',
+    '.........oo....oo..o11oo23443o..',
+    '........o21o........ooo33454o...',
+    '........o132ooooooooo2334542o...',
+    '.........o13331111233344442o....',
+    '..........oo2333444444431oo.....',
+    '............oo13333443ooo.......',
+    '..............oooooooo..........',
+    '................................',
   ],
 };
 
 function buildCardIcon(code) {
-  const cat = CATEGORIES[ICON_CAT[code]];
-  const map = {
-    H: cat.gem[0],
-    B: cat.gem[1],
-    S: cat.gem[2],
-    c: '#fffaf0',
-    k: STICKER_INK,
-    y: '#ffe378',
-    Y: '#d48a18',
-    w: '#c99a66',
-    W: '#7e4e24',
-    i: '#f4ecd8',
-    I: '#a39582',
-    d: '#4f5666',
-  };
-
-  const c = new Canvas(24, 24);
+  const pal = ICON_PALETTES[ICON_CAT[code]];
+  const c = new Canvas(32, 32);
   const rows = ICON_BITMAP[code];
+  if (rows.length !== 32) throw new Error(`ICON_BITMAP.${code} height ${rows.length} != 32`);
   rows.forEach((row, y) => {
-    if (row.length !== 18) throw new Error(`ICON_BITMAP.${code}[${y}] width ${row.length} != 18`);
-    for (let x = 0; x < 18; x++) {
+    if (row.length !== 32) throw new Error(`ICON_BITMAP.${code}[${y}] width ${row.length} != 32`);
+    for (let x = 0; x < 32; x++) {
       const ch = row[x];
       if (ch === '.') continue;
-      if (!map[ch]) throw new Error(`ICON_BITMAP.${code}: unknown key ${ch}`);
-      c.set(x + 3, y + 3, map[ch]);
+      if (!pal[ch]) throw new Error(`ICON_BITMAP.${code}: unknown key ${ch}`);
+      c.set(x, y, pal[ch]);
     }
   });
-
-  // 1px dark ink outline (4-neighbour), then 2px cream sticker ring (radius^2 <= 5)
-  const solid = (x, y) => x >= 0 && y >= 0 && x < 24 && y < 24 && c.get(x, y)[3] > 0;
-  const inkPx = [];
-  for (let y = 0; y < 24; y++) {
-    for (let x = 0; x < 24; x++) {
-      if (!solid(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => solid(x + dx, y + dy))) {
-        inkPx.push([x, y]);
-      }
-    }
-  }
-  for (const [x, y] of inkPx) c.set(x, y, STICKER_INK);
-
-  const ringPx = [];
-  for (let y = 0; y < 24; y++) {
-    for (let x = 0; x < 24; x++) {
-      if (!solid(x, y)) {
-        let hit = false;
-        for (let dy = -2; dy <= 2 && !hit; dy++) {
-          for (let dx = -2; dx <= 2 && !hit; dx++) {
-            if (dx * dx + dy * dy <= 5 && solid(x + dx, y + dy)) hit = true;
-          }
-        }
-        if (hit) ringPx.push([x, y]);
-      }
-    }
-  }
-  for (const [x, y] of ringPx) c.set(x, y, STICKER_RING);
 
   assertBinaryAlpha(c, `icon-${code}`);
   return c;
@@ -1716,7 +1886,7 @@ sheet.blit(scaleCanvas(move, 4), 445, 810);
 CARD_ORDER.forEach((code, i) => {
   const col = i % 6;
   const row = Math.floor(i / 6);
-  sheet.blit(scaleCanvas(icons[code], 4), 550 + col * 135, 790 + row * 135);
+  sheet.blit(scaleCanvas(icons[code], 3), 550 + col * 120, 790 + row * 120);
 });
 
 const contactPath = path.join(root, 'docs', 'design', 'art', 'cards', 'contact-sheet.png');
@@ -1736,6 +1906,23 @@ catKeys.forEach((cat, i) => {
 backsSheet.blit(scaleCanvas(backs.neutral, 2), 1020, 255);
 fs.writeFileSync(path.join(root, 'docs', 'design', 'art', 'cards', 'backs-sheet.png'), backsSheet.png());
 
+// Dual-background showcase for 12 32x32 pixel logos (4x = 128x128) + 2 cost micro-logos (4x = 44x44)
+const iconsSheetW = 984;
+const iconsSheetH = 648;
+const iconsSheet = new Canvas(iconsSheetW, iconsSheetH);
+iconsSheet.rect(0, 0, iconsSheetW - 1, iconsSheetH - 1, '#0e0b0a');
+for (const [panelY, bgHex] of [[0, '#161110'], [328, '#f3e9d6']]) {
+  iconsSheet.rect(0, panelY, iconsSheetW - 1, panelY + 319, bgHex);
+  iconsSheet.blit(scaleCanvas(free, 4), 24, panelY + 56);
+  iconsSheet.blit(scaleCanvas(move, 4), 24, panelY + 144);
+  CARD_ORDER.forEach((code, i) => {
+    const col = i % 6;
+    const row = Math.floor(i / 6);
+    iconsSheet.blit(scaleCanvas(icons[code], 4), 104 + col * 144, panelY + 20 + row * 144);
+  });
+}
+fs.writeFileSync(path.join(root, 'docs', 'design', 'art', 'cards', 'icons-sheet.png'), iconsSheet.png());
+
 const b64 = (c) => `data:image/png;base64,${c.png().toString('base64')}`;
 const html = `<!doctype html>
 <html lang="vi">
@@ -1746,7 +1933,8 @@ const html = `<!doctype html>
   h1, h2 { margin: 0 0 12px; }
   section { margin-bottom: 32px; }
   .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .day { background: #f3e9d6; color: #3a2a1c; padding: 16px; border-radius: 6px; }
+  .night { background: #161110; color: #f0e4cc; padding: 16px; border-radius: 6px; border: 1px solid #3a2a1c; }
+  .day { background: #f3e9d6; color: #3a2a1c; padding: 16px; border-radius: 6px; margin-top: 12px; }
   figure { margin: 0; text-align: center; }
   figcaption { font-size: 12px; opacity: 0.85; margin-top: 4px; }
   .px { image-rendering: pixelated; display: block; }
@@ -1756,10 +1944,10 @@ const html = `<!doctype html>
   .mock .cost { position: absolute; left: 78.5%; top: 6.4%; width: 13.5%; height: 10.2%; display: grid; place-items: center; }
   .mock .cost img { width: 22px; height: 22px; image-rendering: pixelated; }
   .mock .art { position: absolute; left: 9%; right: 9%; top: 20%; height: 41%; display: grid; place-items: center; }
-  .mock .art img { width: 72px; height: 72px; image-rendering: pixelated; }
+  .mock .art img { width: 64px; height: 64px; image-rendering: pixelated; }
   .mock .desc { position: absolute; left: 10%; right: 10%; top: 70.5%; height: 22.5%; display: grid; place-items: center; color: #f7eedb; font-size: 11px; padding: 4px; text-align: center; }
 </style>
-<h1>WeirdChess 5:7 Card Frames (Fixed Gold), 6-Piece Backs & 12 Icons</h1>
+<h1>WeirdChess 5:7 Card Frames (Fixed Gold), 6-Piece Backs & 12 Pixel Logos</h1>
 <section>
   <h2>6 Front Frames (2x, 100x140 native)</h2>
   <div class="row">${catKeys.map((k) => `<figure><img class="px" width="200" height="280" src="${b64(fronts[k])}"><figcaption>${k}</figcaption></figure>`).join('')}</div>
@@ -1769,11 +1957,16 @@ const html = `<!doctype html>
   <div class="row">${[...catKeys, 'neutral'].map((k) => `<figure><img class="px" width="300" height="420" src="${b64(backs[k])}"><figcaption>${k}</figcaption></figure>`).join('')}</div>
 </section>
 <section>
-  <h2>12 Card Icons (3x) + Cost Micro-Icons (4x)</h2>
+  <h2>12 Pixel Card Logos (2x, 32x32 native) + Cost Micro-Logos (4x, 11x11)</h2>
+  <div class="row night">
+    <figure><img class="px" width="44" height="44" src="${b64(free)}"><figcaption>cost-free</figcaption></figure>
+    <figure><img class="px" width="44" height="44" src="${b64(move)}"><figcaption>cost-move</figcaption></figure>
+    ${CARD_ORDER.map((code) => `<figure><img class="px" width="64" height="64" src="${b64(icons[code])}"><figcaption>${code}</figcaption></figure>`).join('')}
+  </div>
   <div class="row day">
     <figure><img class="px" width="44" height="44" src="${b64(free)}"><figcaption>cost-free</figcaption></figure>
     <figure><img class="px" width="44" height="44" src="${b64(move)}"><figcaption>cost-move</figcaption></figure>
-    ${CARD_ORDER.map((code) => `<figure><img class="px" width="72" height="72" src="${b64(icons[code])}"><figcaption>${code}</figcaption></figure>`).join('')}
+    ${CARD_ORDER.map((code) => `<figure><img class="px" width="64" height="64" src="${b64(icons[code])}"><figcaption>${code}</figcaption></figure>`).join('')}
   </div>
 </section>
 <section>
@@ -1786,4 +1979,4 @@ const html = `<!doctype html>
 </html>
 `;
 fs.writeFileSync(path.join(root, 'docs', 'design', 'art', 'cards', 'index.html'), html);
-console.log(`Generated ${catKeys.length} frames, ${catKeys.length + 1} backs, 2 cost icons, ${CARD_ORDER.length} card icons.`);
+console.log(`Generated ${catKeys.length} frames, ${catKeys.length + 1} backs, 2 cost icons, ${CARD_ORDER.length} card logos.`);

@@ -63,7 +63,7 @@ export const CARD_CATEGORY_PIECE: Record<CardCategory, 'r' | 'b' | 'k' | 'p' | '
   special: 'q',
 };
 
-/** 12 lá bài (spec thẻ bài mục 3): phân loại 6 nhóm, tên/mô tả qua i18n, khung 5:7 & icon sticker riêng. */
+/** 12 lá bài (spec thẻ bài mục 3): phân loại 6 nhóm, tên/mô tả qua i18n, khung 5:7 & icon logo pixel riêng. */
 const card = (code: CardCode, glyph: string, category: CardCategory) =>
   ({ name: `card.${code}` as MessageKey, text: `card.${code}.text` as MessageKey, glyph, category });
 export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph: string; category: CardCategory }> = {
