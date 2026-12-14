@@ -200,187 +200,163 @@ const MINI_PIECE = {
   ],
 };
 
-// 26x28 bold centerpiece chess silhouettes for card backs.
+// 24x24 centerpiece chess silhouettes sized to sit cleanly inside r=17.5 circle medallion.
 const BACK_PIECE = {
   r: [
-    '....oooo..oooooo..oooo....',
-    '...oHHHHooHHHHHHooHHHSo...',
-    '...oHBBBooHBBBBSooBBBSo...',
-    '...oHBBBBBBBBBBBBBBBBSo...',
-    '...oHBBBBBBBBBBBBBBBBSo...',
-    '....oHBBBBBBBBBBBBBBSo....',
-    '.....ooHBBBBBBBBBBSoo.....',
-    '......oHBBBBBBBBBSSo......',
-    '......oHBBBBBBBBBSSo......',
-    '......oHBBooBBooBSSo......',
-    '......oHBBooBBooBSSo......',
-    '......oHBBBBBBBBBSSo......',
-    '......oHBBBBBBBBBSSo......',
-    '......oHBBBBBBBBBSSo......',
-    '......oHBBBBBBBBBSSo......',
-    '......oHBBBBBBBBBSSo......',
-    '......oHBBBBBBBBBSSo......',
-    '.....ooHBBBBBBBBBSSoo.....',
-    '....oHHHBBBBBBBBBBBBSo....',
-    '....oHBBBBBBBBBBBBBBSo....',
-    '....oSSSSSSSSSSSSSSSoo....',
-    '...ooHHHHHHHHHHHHHHHSoo...',
-    '..oHHHHHHHHBBBBBBBBBBSSo..',
-    '..oHBBBBBBBBBBBBBBBBBSSo..',
-    '..oSSSSSSSSSSSSSSSSSSSSo..',
-    '..oooooooooooooooooooooo..',
-    '..........................',
-    '..........................',
+    '...oooo..oooooo..oooo...',
+    '..oHHHHooHHHHHHooHHHSo..',
+    '..oHBBBooHBBBBSooBBBSo..',
+    '..oHBBBBBBBBBBBBBBBBSo..',
+    '...oHBBBBBBBBBBBBBBSo...',
+    '....ooHBBBBBBBBBBSoo....',
+    '.....oHBBBBBBBBBSSo.....',
+    '.....oHBBooBBooBSSo.....',
+    '.....oHBBooBBooBSSo.....',
+    '.....oHBBBBBBBBBSSo.....',
+    '.....oHBBBBBBBBBSSo.....',
+    '.....oHBBBBBBBBBSSo.....',
+    '.....oHBBBBBBBBBSSo.....',
+    '.....oHBBBBBBBBBSSo.....',
+    '.....oHBBBBBBBBBSSo.....',
+    '....ooHBBBBBBBBBSSoo....',
+    '...oHHHBBBBBBBBBBBBSo...',
+    '...oSSSSSSSSSSSSSSSoo...',
+    '..ooHHHHHHHHHHHHHHHSoo..',
+    '.oHHHHHHHHBBBBBBBBBBSSo.',
+    '.oHBBBBBBBBBBBBBBBBBSSo.',
+    '.oSSSSSSSSSSSSSSSSSSSSo.',
+    '.oooooooooooooooooooooo.',
+    '........................',
   ],
   b: [
-    '...........oooo...........',
-    '..........oHHHHo..........',
-    '..........oHBSSo..........',
-    '.........ooHHHHoo.........',
-    '.......ooHHBBBBSSoo.......',
-    '......oHHBBBBooBBSSo......',
-    '.....oHHBBBBooBBBBSSo.....',
-    '.....oHHBBBooHBBBBSSo.....',
-    '.....oHBBBooHBBBBBSSo.....',
-    '.....oHBBooHBBBBBBSSo.....',
-    '.....oHBBBBBBBBBBBSSo.....',
-    '......oHBBBBBBBBBBSo......',
-    '.......ooHBBBBBBSoo.......',
-    '......ooHHHHHHHHHSoo......',
-    '.....oHHBBBBBBBBBBBSo.....',
-    '......ooHHHHHHHHHSSoo.....',
-    '.......oHBBBBBBBBBSo......',
-    '.......oHBBBBBBBBBSo......',
-    '......oHHBBBBBBBBBSSo.....',
-    '.....oHHHBBBBBBBBBBSSo....',
-    '.....oSSSSSSSSSSSSSSSo....',
-    '...ooHHHHHHHHHHHHHHHSoo...',
-    '..oHHHHHHHHBBBBBBBBBBSSo..',
-    '..oHBBBBBBBBBBBBBBBBBSSo..',
-    '..oSSSSSSSSSSSSSSSSSSSSo..',
-    '..oooooooooooooooooooooo..',
-    '..........................',
-    '..........................',
+    '..........oooo..........',
+    '.........oHHHHo.........',
+    '.........oHBSSo.........',
+    '.......oooHHHHooo.......',
+    '.....ooHHBBBBBBSSoo.....',
+    '....oHHBBBBooBBBBSSo....',
+    '...oHHBBBBooBBBBBBSSo...',
+    '...oHHBBBooHBBBBBBSSo...',
+    '...oHBBBooHBBBBBBBSSo...',
+    '...oHBBBBBBBBBBBBBSSo...',
+    '....oHHBBBBBBBBBBSSo....',
+    '.....ooHHHHHHHHHHoo.....',
+    '......oHBBBBBBBBSo......',
+    '.....ooHHHHHHHHHSoo.....',
+    '......oHBBBBBBBBSo......',
+    '.....oHHBBBBBBBBSSo.....',
+    '....oHHHBBBBBBBBBSSo....',
+    '...ooHHHHHHHHHHHHSSoo...',
+    '..oHHBBBBSSooSSBBBBSSo..',
+    '.oHHBBSSoo....ooSSBBSSo.',
+    '.oSSSSoo........ooSSSSo.',
+    '..oooo............oooo..',
+    '........................',
+    '........................',
   ],
   k: [
-    '...........oooo...........',
-    '...........oHHo...........',
-    '........ooooHHoooo........',
-    '........oHHHHHHHHo........',
-    '........ooooBBoooo........',
-    '...........oHHo...........',
-    '......ooooooBBoooooo......',
-    '....ooHHHHHHHHHHHHHHoo....',
-    '...oHHHBBBBBBBBBBBSSSHo...',
-    '...oHHBBBBBBBBBBBBBSSSo...',
-    '....oHBBBBBBBBBBBBSSSo....',
-    '....oHBBBBBBBBBBBBSSSo....',
-    '.....oHBBBBBBBBBBBSSo.....',
-    '.....oHBBBBBBBBBBBSSo.....',
-    '......ooHHHHHHHHHSSoo.....',
-    '.......oHBBBBBBBBSSo......',
-    '......ooHHHHHHHHHHSoo.....',
-    '......oHBBBBBBBBBBBSo.....',
-    '......oSSSSSSSSSSSSSo.....',
-    '.....ooHHHHHHHHHHHHSoo....',
-    '....oHHHBBBBBBBBBBBBSSo...',
-    '...ooHHHHHHHHHHHHHHHSoo...',
-    '..oHHHHHHHHBBBBBBBBBBSSo..',
-    '..oHBBBBBBBBBBBBBBBBBSSo..',
-    '..oSSSSSSSSSSSSSSSSSSSSo..',
-    '..oooooooooooooooooooooo..',
-    '..........................',
-    '..........................',
+    '..........oooo..........',
+    '..........oHHo..........',
+    '.......ooooHHoooo.......',
+    '.......oHHHHHHHHo.......',
+    '.......ooooBBoooo.......',
+    '..........oHHo..........',
+    '..oooooo..oHHo..oooooo..',
+    '.oHHHHHHooHBBHooHHSSSSo.',
+    'oHHHHBBBBooHBoBBBBSSSSSo',
+    'oHHHBBBBBooHBoBBBBBSSSSo',
+    'oHHBBBBBBooHBoBBBBBBSSSo',
+    'oHHBBBBBBooHBoBBBBBBSSSo',
+    '.oHBBBBBBooHBoBBBBBBSSo.',
+    '.oHBBBBBBooHBoBBBBBBSSo.',
+    '..oHBBBBBooHBoBBBBBSSo..',
+    '..ooHHHHHHHHHHHHHHHSSo..',
+    '...oHBBBBBBBBBBBBBBSo...',
+    '...oHHHHHHHHHHHHHHHSo...',
+    '...oHBBBoHHBBoHBBBBSo...',
+    '...oSSSSSSSSSSSSSSSo....',
+    '...ooooooooooooooooo....',
+    '........................',
+    '........................',
+    '........................',
   ],
   p: [
-    '..........................',
-    '.........oooooooo.........',
-    '.......ooHHHHHHHHoo.......',
-    '......oHHHHBBBBBBBSo......',
-    '.....oHHHBBBBBBBBBBSo.....',
-    '.....oHHBBBBBBBBBBBSo.....',
-    '.....oHBBBBBBBBBBBSSo.....',
-    '......oHBBBBBBBBBBSo......',
-    '.......ooHBBBBBBSoo.......',
-    '.....ooooHHHHHHHHoooo.....',
-    '....oHHHHHHHHHHHHHHHSo....',
-    '.....ooooHBBBBBBSoooo.....',
-    '........oHBBBBBBSo........',
-    '........oHBBBBBBSo........',
-    '.......oHHBBBBBBSSo.......',
-    '.......oHBBBBBBBSSo.......',
-    '......oHHBBBBBBBSSSo......',
-    '......oHBBBBBBBBBSSo......',
-    '.....oHHBBBBBBBBBSSSo.....',
-    '....oHHHBBBBBBBBBBSSSo....',
-    '....oSSSSSSSSSSSSSSSoo....',
-    '...ooHHHHHHHHHHHHHHHSoo...',
-    '..oHHHHHHHHBBBBBBBBBBSSo..',
-    '..oHBBBBBBBBBBBBBBBBBSSo..',
-    '..oSSSSSSSSSSSSSSSSSSSSo..',
-    '..oooooooooooooooooooooo..',
-    '..........................',
-    '..........................',
+    '........................',
+    '........oooooooo........',
+    '......ooHHHHHHHHoo......',
+    '.....oHHHHBBBBBBBSo.....',
+    '....oHHHBBBBBBBBBBSo....',
+    '....oHHBBBBBBBBBBBSo....',
+    '.....oHBBBBBBBBBBSo.....',
+    '......ooHBBBBBBSoo......',
+    '....ooooHHHHHHHHoooo....',
+    '...oHHHHHHHHHHHHHHHSo...',
+    '....ooooHBBBBBBSoooo....',
+    '.......oHBBBBBBSo.......',
+    '.......oHBBBBBBSo.......',
+    '......oHHBBBBBBSSo......',
+    '......oHBBBBBBBSSo......',
+    '.....oHHBBBBBBBSSSo.....',
+    '....oHHHBBBBBBBBBSSo....',
+    '...ooHHHHHHHHHHHHHSoo...',
+    '..oHHHHHHHHBBBBBBBBSSo..',
+    '..oHBBBBBBBBBBBBBBBSSo..',
+    '..oSSSSSSSSSSSSSSSSSSo..',
+    '..oooooooooooooooooooo..',
+    '........................',
+    '........................',
   ],
   n: [
-    '........ooooo.............',
-    '......ooHHHHSo............',
-    '.....oHHHHoBBo............',
-    '....oHHHHBBBBSo...........',
-    '...oHHHBBBBBBBSoo.........',
-    '..oHHBBooHBBBBBBSoo.......',
-    '..oHHBBBBBBBBBBBBSSo......',
-    '.oHHHBBBBBBBBBBBBBSSo.....',
-    '.oHHBBBBBBBBBBBBBBBSSo....',
-    '.oHBBBBBBBoBBBBBBBBSSo....',
-    '..ooBBBBooHBBBBBBBBSSo....',
-    '....oooo.oHHBBBBBBBSSo....',
-    '........oHHHBBBBBBBSSo....',
-    '.......oHHHHBBBBBBBSSo....',
-    '......oHHHHBBBBBBBBSSo....',
-    '.....oHHHHBBBBBBBBBSSo....',
-    '.....oHHHBBBBBBBBBBSSo....',
-    '.....oHHBBBBBBBBBBBSSo....',
-    '.....oHBBBBBBBBBBBBSSo....',
-    '....ooHHHHHHHHHHHHHSSoo...',
-    '...oHHHBBBBBBBBBBBBSSSo...',
-    '...ooHHHHHHHHHHHHHHHSoo...',
-    '..oHHHHHHHHBBBBBBBBBBSSo..',
-    '..oHBBBBBBBBBBBBBBBBBSSo..',
-    '..oSSSSSSSSSSSSSSSSSSSSo..',
-    '..oooooooooooooooooooooo..',
-    '..........................',
-    '..........................',
+    '.......ooooo............',
+    '.....ooHHHHSo...........',
+    '....oHHHHoBBo...........',
+    '...oHHHHBBBBSo..........',
+    '..oHHHBBBBBBBSoo........',
+    '.oHHBBooHBBBBBBSoo......',
+    '.oHHBBBBBBBBBBBBSSo.....',
+    'oHHHBBBBBBBBBBBBBSSo....',
+    'oHBBBBBBBBBBBBBBBBSSo...',
+    '.ooBBBBooHBBBBBBBBSSo...',
+    '...oooo.oHHBBBBBBBSSo...',
+    '.......oHHHBBBBBBBSSo...',
+    '......oHHHHBBBBBBBSSo...',
+    '.....oHHHHBBBBBBBBSSo...',
+    '.....oHHHBBBBBBBBBSSo...',
+    '.....oHHBBBBBBBBBBSSo...',
+    '....ooHHHHHHHHHHHHSoo...',
+    '...oHHHBBBBBBBBBBBSSSo..',
+    '..ooHHHHHHHHHHHHHHHSoo..',
+    '.oHHHHHHHHBBBBBBBBBBSSo.',
+    '.oHBBBBBBBBBBBBBBBBBSSo.',
+    '.oSSSSSSSSSSSSSSSSSSSSo.',
+    '.oooooooooooooooooooooo.',
+    '........................',
   ],
   q: [
-    '...........oooo...........',
-    '..ooo..ooo.oHHo.ooo..ooo..',
-    '..oHo..oHo.oBBo.oSo..oSo..',
-    '..oBHo.oHo.oHBo.oSo..oBSo.',
-    '.oHHBo.oBHoHBBHoBSo..oBSSo',
-    '.oHHBSooHBSHBBSHBSo.oBBSSo',
-    '..oHHBBBBBBBBBBBBBBBBSSo..',
-    '..oHHBBBBBBBBBBBBBBBBSSo..',
-    '...oHHBBBBBBBBBBBBBBSSo...',
-    '...oHBBBBBBBBBBBBBBBBSo...',
-    '....oHHBBBBBBBBBBBBSSo....',
-    '.....ooHHHHHHHHHHHHoo.....',
-    '......oHBBBBBBBBBBSo......',
-    '.......oHBBBBBBBBSo.......',
-    '......ooHHHHHHHHHHoo......',
-    '......oHHBBBBBBBBSSo......',
-    '.....ooHHHHHHHHHHHHoo.....',
-    '....oHHHBBBBBBBBBBBSSo....',
-    '....oHBBBBBBBBBBBBBBSo....',
-    '.....oSSSSSSSSSSSSSSo.....',
-    '....oHHHHHHHHHHHHHHHSo....',
-    '...ooHHHHHHHHHHHHHHHSoo...',
-    '..oHHHHHHHHBBBBBBBBBBSSo..',
-    '..oHBBBBBBBBBBBBBBBBBSSo..',
-    '..oSSSSSSSSSSSSSSSSSSSSo..',
-    '..oooooooooooooooooooooo..',
-    '..........................',
-    '..........................',
+    '..........oooo..........',
+    '....ooo...oHHo...ooo....',
+    '...oHHHo..oBBo..oHHSo...',
+    'ooo.oBo..oHBBo..oBo.ooo.',
+    'oHo.oHBo.oHBBo.oBSo.oSo.',
+    'oBHo.oBHoHHBSHoBSo.oBSo.',
+    '.oBHo.oHBHBBBHBSo.oBSo..',
+    '.oHHBooHHBBBBBBSooBSSo..',
+    '..oHHBBBBBBBBBBBBBBSSo..',
+    '..oHBBBBBBBBBBBBBBBBSo..',
+    '...oHBBBBBBBBBBBBBBSo...',
+    '...oHHHHHHHHHHHHHHHSo...',
+    '....oHBBBBBBBBBBBBSo....',
+    '....oHBBBoHBBBoHBBSo....',
+    '....oHHHHHHHHHHHHHSo....',
+    '....oSSSSSSSSSSSSSSo....',
+    '....oooooooooooooooo....',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
   ],
 };
 
@@ -606,42 +582,57 @@ function buildFrontFrame(catKey) {
 }
 
 // ---------------- 2. Original Chess-Heraldry Card Backs (100x140, 5:7) ----------------
+function drawHollowXBox(c, x0, y0, pal, bgFill) {
+  // 8x8 hollow 1px-beveled corner box with centered crisp X/diamond motif
+  for (let dy = 0; dy < 8; dy++) {
+    for (let dx = 0; dx < 8; dx++) {
+      const x = x0 + dx;
+      const y = y0 + dy;
+      if (dx === 0 || dy === 0) c.set(x, y, pal.bright);
+      else if (dx === 7 || dy === 7) c.set(x, y, pal.mid);
+      else c.set(x, y, bgFill);
+    }
+  }
+  for (const [dx, dy] of [
+    [2, 2], [5, 2],
+    [3, 3], [4, 3],
+    [3, 4], [4, 4],
+    [2, 5], [5, 5],
+  ]) {
+    c.set(x0 + dx, y0 + dy, pal.hi);
+  }
+}
+
 function buildCardBack(kind) {
   const W = 100;
   const H = 140;
   const c = new Canvas(W, H);
   const isSpecial = kind === 'special';
   const pal = isSpecial ? SILVER : GOLD;
-  const bgA = isSpecial ? '#171920' : '#261a11';
-  const bgB = isSpecial ? '#0e0f14' : '#1a110b';
-  const bgRim = isSpecial ? '#090a0d' : '#120b07';
+  const marginCol = isSpecial ? '#0c0d10' : '#2a1c13';
+  const outerEdge = isSpecial ? '#060709' : '#1a110b';
+  const bgA = isSpecial ? '#171920' : '#2c1e15';
+  const bgB = isSpecial ? '#0c0d11' : '#21150e';
+  const bgRim = isSpecial ? '#08090c' : '#160e09';
   const cornerGem = kind === 'neutral' ? ['#fff6cc', '#f0c451', '#9d6a18'] : CATEGORIES[kind].gem;
 
+  // 1) Matte dark cardstock outer margin (rounded r=4 corners) + 45-degree diagonal checkerboard field
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      if ((x === 0 || x === W - 1) && (y === 0 || y === H - 1)) continue;
-      if (x === 0 || x === W - 1 || y === 0 || y === H - 1 || ((x === 1 || x === W - 2) && (y === 1 || y === H - 2))) {
-        c.set(x, y, INK);
+      const rx = x < 4 ? 4 - x : x > W - 5 ? x - (W - 5) : 0;
+      const ry = y < 4 ? 4 - y : y > H - 5 ? y - (H - 5) : 0;
+      if (rx * rx + ry * ry > 18) continue;
+
+      const onBorder =
+        x === 0 || x === W - 1 || y === 0 || y === H - 1 ||
+        (rx > 0 && ry > 0 && rx * rx + ry * ry > 12);
+      if (onBorder) {
+        c.set(x, y, outerEdge);
         continue;
       }
-      if (x === 1 || y === 1 || x === W - 2 || y === H - 2) {
-        c.set(x, y, x <= 2 || y <= 2 ? pal.hi : pal.dark);
-        continue;
-      }
-      if (x === 2 || y === 2 || x === W - 3 || y === H - 3) {
-        c.set(x, y, x <= 4 || y <= 4 ? pal.bright : pal.mid);
-        continue;
-      }
-      if (x === 3 || y === 3 || x === W - 4 || y === H - 4) {
-        c.set(x, y, INK);
-        continue;
-      }
-      if (x === 4 || y === 4 || x === W - 5 || y === H - 5) {
-        c.set(x, y, pal.mid);
-        continue;
-      }
-      if (x === 5 || y === 5 || x === W - 6 || y === H - 6) {
-        c.set(x, y, bgRim);
+
+      if (x < 5 || x >= W - 5 || y < 5 || y >= H - 5) {
+        c.set(x, y, marginCol);
         continue;
       }
 
@@ -652,57 +643,110 @@ function buildCardBack(kind) {
     }
   }
 
-  // Inner architectural frame (x=7..92, y=7..132)
-  for (let x = 7; x <= 92; x++) {
-    c.set(x, 7, pal.bright);
-    c.set(x, 8, INK);
-    c.set(x, 131, INK);
-    c.set(x, 132, pal.mid);
-  }
-  for (let y = 7; y <= 132; y++) {
-    c.set(7, y, pal.bright);
-    c.set(8, y, INK);
-    c.set(91, y, INK);
-    c.set(92, y, pal.mid);
+  // 2) Top & Bottom twin thin parallel lines (x=14..37 and x=62..85)
+  for (let x = 14; x <= 37; x++) {
+    const xr = W - 1 - x;
+    c.set(x, 6, pal.bright);
+    c.set(xr, 6, pal.bright);
+    c.set(x, 8, pal.mid);
+    c.set(xr, 8, pal.mid);
+    c.set(x, H - 7, pal.mid);
+    c.set(xr, H - 7, pal.mid);
+    c.set(x, H - 9, pal.bright);
+    c.set(xr, H - 9, pal.bright);
   }
 
-  // Twin vertical diamond-studded side rails (x=10, x=89)
-  for (let y = 20; y <= 119; y++) {
-    const col = y % 12 === 0 ? pal.hi : pal.dark;
-    c.set(10, y, col);
-    c.set(89, y, col);
-    if (y % 12 === 0 && y > 22 && y < 116) {
-      c.set(11, y, pal.bright);
-      c.set(9, y, pal.bright);
-      c.set(88, y, pal.bright);
-      c.set(90, y, pal.bright);
+  // 3) Top & Bottom 1px hollow castle-battlement meander (x=38..61)
+  const drawMeander = (baseY, dir) => {
+    const px = (x, yOffset, col) => c.set(x, baseY + dir * yOffset, col);
+    const vline = (x, y0, y1, col) => {
+      const lo = Math.min(y0, y1);
+      const hi = Math.max(y0, y1);
+      for (let t = lo; t <= hi; t++) px(x, t, col);
+    };
+    const hline = (x0, x1, yOffset, col) => {
+      for (let x = x0; x <= x1; x++) px(x, yOffset, col);
+    };
+    // Outer hollow crenellated outline: 3 raised merlons (41..44, 48..51, 55..58) & 2 notches
+    hline(38, 41, 0, pal.bright);
+    vline(41, -1, 0, pal.hi);
+    hline(41, 44, -1, pal.hi);
+    vline(44, -1, 3, pal.bright);
+    hline(44, 48, 3, pal.bright);
+    vline(48, -1, 3, pal.bright);
+    hline(48, 51, -1, pal.hi);
+    vline(51, -1, 3, pal.bright);
+    hline(51, 55, 3, pal.bright);
+    vline(55, -1, 3, pal.bright);
+    hline(55, 58, -1, pal.hi);
+    vline(58, -1, 0, pal.hi);
+    hline(58, 61, 0, pal.bright);
+
+    // Parallel inner cradle rail 2px underneath
+    hline(38, 42, 2, pal.mid);
+    vline(42, 2, 5, pal.mid);
+    hline(42, 57, 5, pal.mid);
+    vline(57, 2, 5, pal.mid);
+    hline(57, 61, 2, pal.mid);
+    // Tiny center bridge accent inside cradle
+    hline(46, 53, 5, pal.bright);
+  };
+  drawMeander(6, 1);
+  drawMeander(H - 7, -1);
+
+  // 4) 4 Inset Corner Hollow X-Boxes (8x8)
+  drawHollowXBox(c, 5, 5, pal, bgRim);
+  drawHollowXBox(c, W - 13, 5, pal, bgRim);
+  drawHollowXBox(c, 5, H - 13, pal, bgRim);
+  drawHollowXBox(c, W - 13, H - 13, pal, bgRim);
+
+  // 5) Left & Right double chamfered side rails + midpoint diamond clasp + inner diamond studs
+  for (let y = 14; y <= 64; y++) {
+    c.set(6, y, pal.bright);
+    c.set(W - 7, y, pal.mid);
+  }
+  for (let y = 75; y <= 125; y++) {
+    c.set(6, y, pal.bright);
+    c.set(W - 7, y, pal.mid);
+  }
+  // Inner 45-degree chamfered rail: vertical y=29..110 at x=12 / x=87, stepping 45 deg out to x=6 / x=93
+  for (let y = 29; y <= 110; y++) {
+    c.set(12, y, pal.mid);
+    c.set(W - 13, y, pal.mid);
+  }
+  for (let step = 0; step <= 6; step++) {
+    c.set(12 - step, 29 - step, pal.bright);
+    c.set(W - 13 + step, 29 - step, pal.bright);
+    c.set(12 - step, 110 + step, pal.mid);
+    c.set(W - 13 + step, 110 + step, pal.mid);
+  }
+  // Column of crisp tiny diamond studs along x=9 / x=90 between the double side rails
+  for (const sy of [34, 43, 52, 60, 79, 87, 96, 105]) {
+    for (const sx of [9, W - 10]) {
+      c.set(sx, sy, pal.hi);
+      c.set(sx - 1, sy, pal.mid);
+      c.set(sx + 1, sy, pal.mid);
+      c.set(sx, sy - 1, pal.bright);
+      c.set(sx, sy + 1, pal.bright);
     }
   }
-
-  // Top & Bottom medieval castle battlement notches
-  for (const [by, dir] of [[7, 1], [132, -1]]) {
-    for (let dx = -14; dx <= 14; dx++) c.set(50 + dx, by + dir * 4, INK);
-    for (const [a, b] of [[-13, -8], [-4, 4], [8, 13]]) {
-      for (let dx = a; dx <= b; dx++) {
-        for (let h = 0; h <= 4; h++) {
-          const isEdge = dx === a || dx === b || h === 4;
-          c.set(50 + dx, by + dir * h, h === 0 ? pal.hi : isEdge ? pal.bright : pal.mid);
-        }
-        c.set(50 + dx, by + dir * 5, INK);
+  // Midpoint diamond clasps centered at (6, 69.5) and (93, 69.5)
+  for (const cxRail of [6, W - 7]) {
+    for (let dy = -4; dy <= 4; dy++) {
+      for (let dx = -3; dx <= 3; dx++) {
+        const d = Math.abs(dx) + Math.abs(dy);
+        const y = 69 + dy;
+        const x = cxRail + dx;
+        if (x < 2 || x > W - 3) continue;
+        if (d === 4) c.set(x, y, pal.bright);
+        else if (d === 3) c.set(x, y, bgRim);
+        else if (d <= 2) c.set(x, y, d === 0 ? pal.hi : pal.mid);
       }
     }
-    for (let dx = -13; dx <= 13; dx++) {
-      c.set(50 + dx, by, pal.hi);
-      c.set(50 + dx, by + dir, pal.bright);
-    }
   }
 
-  drawCornerChecker(c, 3, 3, pal);
-  drawCornerChecker(c, W - 8, 3, pal);
-  drawCornerChecker(c, 3, H - 8, pal);
-  drawCornerChecker(c, W - 8, H - 8, pal);
-
-  for (const [gx, gy] of [[15, 16], [84, 16], [15, 123], [84, 123]]) {
+  // 6) 4 Colored Category Corner Gems (7x7 beveled diamond)
+  for (const [gx, gy] of [[18, 17], [81, 17], [18, 122], [81, 122]]) {
     drawDiamond(c, gx, gy, 3, {
       hi: cornerGem[0],
       bright: cornerGem[1],
@@ -711,53 +755,97 @@ function buildCardBack(kind) {
     });
   }
 
-  // Centered Octagonal 8-Point Chess-Compass Crest
+  // 7) 8-Pointed Compass Star Medallion + Circular Inner Ring + 4 Attached Cardinal Cross Finials
   const cx = 49.5;
   const cy = 69.5;
-  for (let y = 32; y <= 107; y++) {
-    for (let x = 14; x <= 85; x++) {
+  const inStar = (dx, dy) => Math.max(dx, dy) <= 19.5 || dx + dy <= 27.5;
+  for (let y = 38; y <= 101; y++) {
+    for (let x = 18; x <= 81; x++) {
       const dx = Math.abs(x - cx);
       const dy = Math.abs(y - cy);
-      const oct = Math.max(Math.max(dx, dy) / 27, (dx + dy) / 38);
-      const circ = Math.hypot(dx, dy);
-      if (oct <= 1.12 && oct > 0.96) {
-        c.set(x, y, oct < 1.04 ? pal.bright : INK);
-      } else if (circ <= 26 && circ > 22.5) {
-        c.set(x, y, circ < 24.5 ? pal.hi : pal.dark);
-      } else if (circ <= 22.5) {
+      if (!inStar(dx, dy)) continue;
+      // Check distance to boundary via 1px / 2px neighbor test for crisp 2px beveled outline
+      const edge1 = !inStar(dx + 1, dy) || !inStar(dx, dy + 1);
+      const edge2 = !inStar(dx + 2, dy) || !inStar(dx, dy + 2);
+      if (edge1) {
+        c.set(x, y, x - cx + y - cy < 0 ? pal.hi : pal.mid);
+      } else if (edge2) {
+        c.set(x, y, x - cx + y - cy < 0 ? pal.bright : pal.dark);
+      } else {
+        c.set(x, y, bgRim);
+      }
+    }
+  }
+
+  // Delicate circular ring nested inside the 8-pointed star (r=17.2..19.2)
+  for (let y = 48; y <= 91; y++) {
+    for (let x = 28; x <= 71; x++) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const r = Math.hypot(dx, dy);
+      if (r <= 19.2 && r >= 17.2) {
+        c.set(x, y, dx + dy < 0 ? pal.hi : pal.mid);
+      } else if (r < 17.2) {
         c.set(x, y, isSpecial ? '#0c0d12' : '#140c07');
       }
     }
   }
 
-  for (const [kx, ky] of [[50, 35], [50, 104], [17, 70], [82, 70]]) {
-    for (let d = -2; d <= 2; d++) {
-      c.set(kx + d, ky, pal.hi);
-      c.set(kx, ky + d, pal.hi);
+  // 4 Ornate Cardinal Cross Finials attached seamlessly to N/S/E/W star points
+  const drawCrossFinial = (kx, ky, axis) => {
+    if (axis === 'v') {
+      // Vertical finial stem + cross arms + flared tips attached right into star tip
+      for (let t = -4; t <= 4; t++) {
+        c.set(kx, ky + t, pal.hi);
+        c.set(kx + 1, ky + t, pal.bright);
+      }
+      for (let arm = -3; arm <= 4; arm++) {
+        c.set(kx + arm, ky, arm < 0 ? pal.hi : pal.bright);
+      }
+      c.set(kx - 2, ky - 1, pal.mid);
+      c.set(kx + 3, ky - 1, pal.mid);
+      c.set(kx - 2, ky + 1, pal.mid);
+      c.set(kx + 3, ky + 1, pal.mid);
+    } else {
+      for (let t = -4; t <= 4; t++) {
+        c.set(kx + t, ky, pal.hi);
+        c.set(kx + t, ky + 1, pal.bright);
+      }
+      for (let arm = -3; arm <= 4; arm++) {
+        c.set(kx, ky + arm, arm < 0 ? pal.hi : pal.bright);
+      }
+      c.set(kx - 1, ky - 2, pal.mid);
+      c.set(kx + 1, ky - 2, pal.mid);
+      c.set(kx - 1, ky + 3, pal.mid);
+      c.set(kx + 1, ky + 3, pal.mid);
     }
-    c.set(kx, ky, cornerGem[1]);
-  }
+  };
+  drawCrossFinial(49, 38, 'v'); // North (connects down to y=42 star tip)
+  drawCrossFinial(49, 101, 'v'); // South (connects up to y=97 star tip)
+  drawCrossFinial(18, 69, 'h'); // West (connects right to x=22 star tip)
+  drawCrossFinial(81, 69, 'h'); // East (connects left to x=77 star tip)
 
+  // 8) Centerpiece emblem
   if (kind === 'neutral') {
-    for (let dy = -11; dy <= 11; dy++) {
-      for (let dx = -11; dx <= 11; dx++) {
+    for (let dy = -9; dy <= 9; dy++) {
+      for (let dx = -9; dx <= 9; dx++) {
         const d = Math.abs(dx) + Math.abs(dy);
-        if (d === 12) c.set(50 + dx, 71 + dy, INK);
-        else if (d === 11) c.set(50 + dx, 71 + dy, pal.hi);
-        else if (d < 11) {
+        if (d === 10) c.set(50 + dx, 71 + dy, INK);
+        else if (d === 9) c.set(50 + dx, 71 + dy, pal.hi);
+        else if (d < 9) {
           const light = (dx >= 0) === (dy >= 0);
           c.set(50 + dx, 71 + dy, light ? pal.bright : pal.deep);
         }
       }
     }
     const crown = ['o..oo..o', 'oHoHHoHo', 'oHBBBBSo', 'oHHHHHSo', 'oooooooo'];
-    drawBitmap(c, crown, 46, 53, { o: INK, H: pal.hi, B: pal.bright, S: pal.dark });
+    drawBitmap(c, crown, 46, 56, { o: INK, H: pal.hi, B: pal.bright, S: pal.dark });
   } else {
     const piece = CATEGORIES[kind].piece;
     const pPal = isSpecial
       ? { o: INK, H: '#ffffff', B: '#dce3ee', S: '#7c8696' }
       : { o: INK, H: '#fff6cc', B: '#f0c451', S: '#9d6a18' };
-    drawBitmap(c, BACK_PIECE[piece], 37, 56, pPal);
+    drawBitmap(c, BACK_PIECE[piece], 38, 59, pPal);
   }
 
   assertBinaryAlpha(c, `back-${kind}`);
