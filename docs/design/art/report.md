@@ -163,3 +163,16 @@ Chủ dự án đã duyệt trọn bộ Art (v6 dáng quân cờ đường cong 
 - **Ảnh preview Shop & Script:** Xuất mới `preview.png` (180×180px), script tái tạo `web/scripts/skin-decor/royal_crimson_rework.py` (PNG filter=0).
 - **Kiểm định `verify-skin.mjs royal-crimson`:** **17/17 PASS** (`k: 29`, `q: 35`, `r: 34`, `b: 42`, `n: 32`, `p: 38 L*`; ô sáng/tối `25 L*`).
 
+## Nâng cấp UI hiển thị ô đi của quân (toàn bộ skin + Ngày/Đêm)
+
+- **Kích thước & kỹ thuật:** Thay chấm vuông `8×8px` cũ thành **8 sprite pixel art `16×16px`** (`calc(var(--px) * 16)`, viền tối 1px, alpha nhị phân 0/255, PNG filter=0), gắn trực tiếp cho PixelBoard qua `.wcb-sq.tgt::after` trong `web/src/ui/board-effects.css` (script sinh: `web/scripts/skin-decor/move_indicators.py`).
+- **Danh sách sprite theo từng skin:**
+  - Mặc định Ngày (`[data-theme='light']`): `web/public/art/board/target-day.png` — Ngọc thoi vàng cam (`#ffb82e` / viền `#3d1b0a`).
+  - Mặc định Đêm (`[data-theme='dark']`): `web/public/art/board/target-night.png` — Sao 4 cánh xanh ngọc (`#5ceeff` / viền `#101e36`).
+  - `sakura-blossom`: `web/public/art/skins/sakura-blossom/target.png` — Lá anh đào xanh tươi (`#36c25b` / viền `#143d22`), xử lý lỗi tàng hình trên ô trắng hồng.
+  - `pet-board`: `web/public/art/skins/pet-board/target.png` — Dấu chân thú cưng cam san hô (`#f26344` / viền `#3d1810`).
+  - `royal-crimson`: `web/public/art/skins/royal-crimson/target.png` — Hoa bách hợp / Vương miện mini vàng kim (`#ffdc5e` / viền `#331018`).
+  - `horrorfic-chess`: `web/public/art/skins/horrorfic-chess/target.png` — Đầu lâu ngà trắng (`#ede4cf` / viền `#0b0810`).
+  - `sun-moon-goddess`: tách theo miền bàn cờ qua `[data-sq]` — nửa **Sun** (hàng 1–4) dùng `target-sun.png` (Mặt Trời cam vàng sáng `#ffbe2e` / `#e87814`), nửa **Moon** (hàng 5–8) dùng `target-moon.png` (Trăng Khuyết thon mảnh xanh lam đậm `#20b2e8` / `#0e72b8` kèm 2 chấm sao 1px trắng).
+- **Lưu ý cho Role 1:** PixelBoard đã tự nhận toàn bộ 8 sprite mới qua `web/src/ui/board-effects.css`; nếu muốn đồng bộ thêm màu fallback `--target-dot` trên `GameBoard.tsx` (react-chessboard), bám theo mã màu chính ở bảng trên.
+

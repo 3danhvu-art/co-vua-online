@@ -229,3 +229,49 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']) { display: none; }
 }
+
+/* ---------- Legal-move target indicators (16x16px pixel sprites per skin & Day/Night) ---------- */
+.wcb-sq.tgt::after {
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 16);
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: url('/art/board/target-night.png');
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+@media (hover: hover) {
+  .wcb-sq.tgt:hover::after { transform: scale(1.25); }
+}
+
+:is(:root, *)[data-theme='light'] .wcb-sq.tgt::after {
+  background-image: url('/art/board/target-day.png');
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .wcb-sq.tgt::after {
+    background-image: url('/art/board/target-day.png');
+  }
+}
+
+:is(:root, *)[data-skin='sakura-blossom'] .wcb-sq.tgt::after {
+  background-image: url('/art/skins/sakura-blossom/target.png');
+}
+:is(:root, *)[data-skin='pet-board'] .wcb-sq.tgt::after {
+  background-image: url('/art/skins/pet-board/target.png');
+}
+:is(:root, *)[data-skin='royal-crimson'] .wcb-sq.tgt::after {
+  background-image: url('/art/skins/royal-crimson/target.png');
+}
+:is(:root, *)[data-skin='horrorfic-chess'] .wcb-sq.tgt::after {
+  background-image: url('/art/skins/horrorfic-chess/target.png');
+}
+:is(:root, *)[data-skin='sun-moon-goddess'] .wcb-sq.tgt:is([data-sq$='1'], [data-sq$='2'], [data-sq$='3'], [data-sq$='4'])::after {
+  background-image: url('/art/skins/sun-moon-goddess/target-sun.png');
+}
+:is(:root, *)[data-skin='sun-moon-goddess'] .wcb-sq.tgt:is([data-sq$='5'], [data-sq$='6'], [data-sq$='7'], [data-sq$='8'])::after {
+  background-image: url('/art/skins/sun-moon-goddess/target-moon.png');
+}
+
