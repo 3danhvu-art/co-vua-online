@@ -108,7 +108,7 @@ function Choice<T extends string>({ label, options, value, onChange }: {
 }) {
   const id = useId();
   return (
-    <div>
+    <div className="wc-panel wcw-choice-box">
       <h3 id={id}>{label}</h3>
       <div role="group" aria-labelledby={id} className="wcw-choice">
         {options.map((option) => (
@@ -147,7 +147,7 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
   if (choosingDeck) {
     return (
       <div className="wc wcw wcw-setup">
-        <div className="wcw-hero-bar">
+        <div className="wc-panel wcw-hero-bar">
           <h2 className="wcw-title">{t('weirdBot.title')}</h2>
           <QuickHelpButton initialTab="cards" showWeirdTourReplay />
         </div>
@@ -159,7 +159,7 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
   }
   return (
     <div className="wc wcw wcw-setup">
-      <div className="wcw-hero-bar">
+      <div className="wc-panel wcw-hero-bar">
         <h2 className="wcw-title">{t('weirdBot.title')}</h2>
         <QuickHelpButton initialTab="ability" showWeirdTourReplay />
       </div>

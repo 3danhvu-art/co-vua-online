@@ -203,4 +203,15 @@ describe('CardPanel', () => {
     expect(swap.drawnUids).toEqual([swap.uids[1]]);
     expect(swap.overflowCount).toBe(0);
   });
+
+  it('weird-play.css không ghi đè layout bàn cờ thẻ bài dù Vite đổi thứ tự CSS', async () => {
+    const { readFileSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as {
+      readFileSync: (path: string, encoding: 'utf8') => string;
+    };
+    const weirdPlayCss = readFileSync('src/ui/weird-play.css', 'utf8');
+    expect(weirdPlayCss).toContain('.wcw-table:not(.wcw-card-table) .wcw-board');
+    expect(weirdPlayCss).toContain('.wcw-table:not(.wcw-card-table) .wcw-board .wcb-frame');
+    expect(weirdPlayCss).not.toMatch(/^\.wcw-table\s*\{[^}]*grid-template-columns/m);
+    expect(weirdPlayCss).not.toMatch(/^\.wcw-table\s+\.wcw-board\s*\{/m);
+  });
 });

@@ -33,7 +33,7 @@ function saveDeck(deck: Deck, side?: Color) {
 export function DeckList({ deck }: { deck: Deck }) {
   const { t } = useLocale();
   return (
-    <section className="wcw-deck-list" aria-label={t('deck.opponent')}>
+    <section className="wc-panel wcw-deck-list" aria-label={t('deck.opponent')}>
       <h4>{t('deck.opponent')}</h4>
       <ul>
         {CARD_CODES.filter((code) => deck.includes(code)).map((code) => (
@@ -72,7 +72,7 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
   }
 
   return (
-    <div className="wcw-deck">
+    <section className="wc-panel wcw-deck" aria-label={t('spellCards')}>
       <div role="group" aria-label={t('deck.presets')} className="wcw-choice">
         {DECK_PRESETS.map((p) => (
           <button key={p.id} type="button" className="wc-btn" onClick={() => onChange(p.deck)}>
@@ -98,18 +98,20 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
           );
         })}
       </ul>
-      <p aria-live="polite">{t('deck.chosen', deck.length, DECK_SIZE)}</p>
-      <button
-        type="button"
-        className="wc-btn primary big"
-        disabled={invalid}
-        onClick={() => {
-          saveDeck(deck, side);
-          onDone();
-        }}
-      >
-        {doneLabel ?? t('deck.done')}
-      </button>
-    </div>
+      <div className="wcw-deck-foot">
+        <p className="wcw-deck-status" aria-live="polite">{t('deck.chosen', deck.length, DECK_SIZE)}</p>
+        <button
+          type="button"
+          className="wc-btn primary big"
+          disabled={invalid}
+          onClick={() => {
+            saveDeck(deck, side);
+            onDone();
+          }}
+        >
+          {doneLabel ?? t('deck.done')}
+        </button>
+      </div>
+    </section>
   );
 }

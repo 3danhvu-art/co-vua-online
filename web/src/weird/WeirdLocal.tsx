@@ -85,15 +85,17 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
   if (phase === 'pass-b' || phase === 'pass-w') {
     const toBlack = phase === 'pass-b';
     return (
-      <div className="wc wcw wcw-setup" style={{ textAlign: 'center', padding: 24 }}>
-        <h2 className="wcw-title">{t('weirdLocal.passDeviceTo', t(toBlack ? 'black' : 'white'))}</h2>
-        <p>{t('weirdLocal.dontLook')}</p>
-        <button
-          className="wc-btn primary big"
-          onClick={() => (toBlack ? setPhase('b') : onStart(white, black, { w: whiteDeck, b: blackDeck }))}
-        >
-          {t(toBlack ? 'weirdLocal.blackReady' : 'weirdLocal.startGame')}
-        </button>
+      <div className="wc wcw wcw-setup">
+        <div className="wc-panel wcw-handoff">
+          <h2 className="wcw-title">{t('weirdLocal.passDeviceTo', t(toBlack ? 'black' : 'white'))}</h2>
+          <p>{t('weirdLocal.dontLook')}</p>
+          <button
+            className="wc-btn primary big"
+            onClick={() => (toBlack ? setPhase('b') : onStart(white, black, { w: whiteDeck, b: blackDeck }))}
+          >
+            {t(toBlack ? 'weirdLocal.blackReady' : 'weirdLocal.startGame')}
+          </button>
+        </div>
         {/* Trắng thấy danh sách 20 lá của Đen trước khi vào ván (spec 2.1). */}
         {!toBlack && <DeckList deck={blackDeck} />}
       </div>
@@ -104,7 +106,7 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
     const isWhite = phase === 'w-deck';
     return (
       <div className="wc wcw wcw-setup">
-        <div className="wcw-hero-bar">
+        <div className="wc-panel wcw-hero-bar">
           <h2 className="wcw-title">{t('deck.title', t(isWhite ? 'white' : 'black'))}</h2>
           <QuickHelpButton initialTab="cards" showWeirdTourReplay />
         </div>
@@ -128,7 +130,7 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
   const names = abilityNames(white);
   return (
     <div className="wc wcw wcw-setup">
-      <div className="wcw-hero-bar">
+      <div className="wc-panel wcw-hero-bar">
         <h2 className="wcw-title">{t('setUpAWeirdGame')}</h2>
         <QuickHelpButton initialTab="ability" showWeirdTourReplay />
       </div>
