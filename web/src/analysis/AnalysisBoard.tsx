@@ -104,7 +104,7 @@ export default function AnalysisBoard({
   useMoveSfx(shownMoves, { fen: baseFen, pieceOnly: true });
 
   const analysis = useAnalysis(shownMoves, autoAnalyze || showBar, {
-    fen: baseFen, createEngine, loadBook, analyzeCurrent: true, latestOnly: true, delayMs: 180,
+    fen: baseFen, createEngine, loadBook, analyzeCurrent: true, range: autoAnalyze ? 'lastMove' : 'position', delayMs: 180,
   });
   const currentEval = analysis.previewEval;
   const reviewed = autoAnalyze ? analysis.reviewed.at(-1) : undefined;

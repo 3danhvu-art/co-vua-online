@@ -51,3 +51,15 @@ it('shows provisional arrows without move-quality icons until the board search c
   expect(partial.arrow?.kind).toBeUndefined();
   expect(suggestedMoves(fen, { ...evaluation, depth: 20 }, null)[0].kind).toBe('best');
 });
+
+it('gợi ý chiếu hết trùng nhãn xem lại kể cả khi nước đó có trong sách', () => {
+  const chess = new Chess();
+  for (const san of ['f3', 'e5', 'g4']) chess.move(san);
+  const fen = chess.fen();
+  const book = new Map([fen, chess.move('Qh4#').after].map((f) => [bookKey(f), { eco: 'A00', name: 'Fool’s Mate' }]));
+  const [mate] = suggestedMoves(fen, {
+    score: { mate: -1 }, best: 'd8h4', depth: 20, lines: [{ score: { mate: 1 }, moves: ['d8h4'] }],
+  }, book);
+  expect(mate.kind).toBe('best');
+  expect(mate.arrow?.kind).toBe('best');
+});

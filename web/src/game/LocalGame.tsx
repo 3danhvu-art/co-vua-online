@@ -28,7 +28,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
   const showMoveEffects = !guest && moveEffects;
   const liveRating = useMemo(() => showMoveEffects && played && !reviewing &&
     couldBeLiveBrilliant(replay(moves).history({ verbose: true }).at(-1)), [showMoveEffects, played, moves, reviewing]);
-  const analysis = useAnalysis(moves, liveRating, { createEngine, loadBook, latestOnly: true });
+  const analysis = useAnalysis(moves, liveRating, { createEngine, loadBook, range: 'lastMove' });
   const brilliant = liveRating && analysis.reviewed.at(-1)?.kind === 'brilliant';
 
   useEffect(() => {

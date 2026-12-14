@@ -21,7 +21,7 @@ function fakeEngine() {
   const asks: ((move: EngineMove) => void)[] = [];
   const engine: Engine = {
     bestMove: () => new Promise((done) => asks.push(done)),
-    analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
+    analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }),
     stop: vi.fn(),
     close: vi.fn(),
   };
@@ -126,7 +126,7 @@ describe('BotGame', () => {
         if (++calls === 1) throw new Error('404');
         return { from: 'e7', to: 'e5' };
       },
-      analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
+      analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }),
       stop() {},
       close() {},
     };
@@ -214,12 +214,11 @@ it('thanh đánh giá dùng trọng tài riêng, bỏ điểm nông từ lượt
   drop('e2', 'e4');
   await waitFor(() => expect(status()).toBe('Đến lượt bạn'));
   expect(engine.bestMove).toHaveBeenCalledOnce();
-  await waitFor(() => expect(analyse).toHaveBeenCalledTimes(2));
-  expect(analyse.mock.calls.every((call) => call[1] === 20)).toBe(true);
+  await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('0.0'));
+  expect(analyse.mock.calls.map(([moves, depth]) => [moves, depth])).toEqual([[['e2e4', 'e7e5'], 20]]);
   expect(container.querySelector('.wcr-verdict')).toBeNull();
   expect(container.querySelector('.review-dialogue')).toBeNull();
   expect(screen.queryByText(/phương án tốt hơn/)).toBeNull();
-  expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('0.0');
   click('Đi lại');
   expect(screen.getByRole('meter').getAttribute('aria-valuenow')).toBeNull();
 });

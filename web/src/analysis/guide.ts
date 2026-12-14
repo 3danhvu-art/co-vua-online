@@ -42,7 +42,7 @@ export function suggestedMoves(
       best: line.moves[1] ?? null,
     };
     // Partial PVs can be explored immediately, but not presented as graded moves.
-    const inBook = book?.has(bookKey(nextFen)) && bookInfo(book, [next.san[0]], fen).plies === 1;
+    const inBook = book?.has(bookKey(nextFen)) && !next.san[0].endsWith('#') && bookInfo(book, [next.san[0]], fen).plies === 1;
     const kind = inBook ? 'book' : provisional ? null : classify(moveFacts(fen, lan, evaluation, after, false, previousFen));
     const guide = kind && Object.hasOwn(ARROW_COLORS, kind) ? kind as GuideKind : undefined;
     const arrow: BoardArrow | undefined = !kind || guide ? {

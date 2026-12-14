@@ -17,7 +17,9 @@ Các điều kiện ở mức 20 được xét trước mức 18. Bot trong ván
 
 ## Khi chấm điểm
 
-Trong lượt bot, trình duyệt tạm dừng máy phân tích riêng. Các biến đang tính trên bàn phân tích có thể thay đổi thứ tự. Nhãn đánh giá của Stockfish chỉ xuất hiện sau khi đạt mức đã chọn và kết thúc tìm kiếm. Nước khớp nhánh số 1 được tính mất 0 điểm phần trăm cơ hội thắng. Khi so sánh các nhánh có điểm centipawn, bộ chấm dùng cùng lần phân tích ở thế trước nước đi. Thế kết thúc, đòn chiếu hết mới và nước ngoài danh sách được kiểm tra theo kết quả sau nước đi. Các nhãn theo sách ECO có thể hiện ngay và không tạo điểm giả.
+Trong lượt bot, trình duyệt tạm dừng máy phân tích riêng. Khi chỉ bật thanh điểm, Stockfish chỉ cần tính thế hiện tại. Khi chấm nước gần nhất, bộ chấm cần cả thế trước và sau nước đi. Huấn luyện viên và màn hình xem lại dùng lại các kết quả đã hoàn tất nếu cùng thế xuất phát, lịch sử nước đi, độ sâu và số nhánh. Kết quả thiếu thông tin độ sâu hoặc sai mức đã chọn không được lưu.
+
+Thứ tự các phương án có thể thay đổi khi Stockfish còn tính. Nhãn đánh giá của Stockfish chỉ xuất hiện sau khi đạt mức đã chọn và kết thúc tìm kiếm. Nước khớp nhánh số 1 được tính mất 0 điểm phần trăm cơ hội thắng. Khi so sánh các nhánh có điểm centipawn, bộ chấm dùng cùng lần phân tích ở thế trước nước đi. Thế kết thúc, đòn chiếu hết mới và nước ngoài danh sách được kiểm tra theo kết quả sau nước đi. Các nhãn theo sách ECO có thể hiện ngay và không tạo điểm giả. Nước chiếu hết được xếp tốt nhất kể cả khi có trong sách.
 
 Máy chủ chạy riêng khi đã cấu hình Stockfish và hàng đợi. Máy chủ chỉ chấp nhận điểm đúng độ sâu, đúng nước, không phải giới hạn trên hoặc dưới. Khi xử lý lâu, tiến trình gia hạn quyền xử lý mỗi 25 giây. Nếu mất quyền, tiến trình dừng và bỏ kết quả. Thời hạn chấm tối đa là 10 phút mỗi lần thử. Điểm chính xác trên máy chủ và giao diện có thể khác do độ sâu, cách chọn mẫu và tổng hợp khác nhau. Elo xếp hạng người chơi vẫn theo kết quả ván và chính sách xếp hạng hiện có.
 

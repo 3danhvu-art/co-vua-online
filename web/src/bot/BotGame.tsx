@@ -299,7 +299,7 @@ function Playing({
   // Only the independent judge can score the board. Give the bot the CPU on its turn.
   const analysis = useAnalysis(moves, !reviewing && (coaching || showEval), {
     createEngine, loadBook, fen, paused: botTurn || !engineReady || (!coaching && !moves.length),
-    analyzeCurrent: coaching && !isOver, latestOnly: !coaching,
+    analyzeCurrent: coaching && !isOver, range: coaching ? 'game' : 'position',
   });
   const reviewed = coaching ? analysis.reviewed : analysis.reviewed.map((move) => move?.kind === 'book' ? move : undefined);
   const orientation = you === 'w' ? 'white' : 'black';
