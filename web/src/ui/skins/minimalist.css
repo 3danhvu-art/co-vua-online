@@ -267,3 +267,28 @@
 [data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(3) { background: #668096; }
 [data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(4) { background: #e53935; }
 [data-skin='minimalist'] .t-system .wcp-swatch { background: linear-gradient(90deg, #18202a 50%, #ebe6dc 50%); }
+
+/* Gốm mờ + mạch khắc âm. The frame uses the existing 20px nine-slice
+   so the illumination stays in the metal across board sizes. On narrow
+   layouts the existing frame policy is unchanged; the ceramic tiles remain. */
+@media (min-width: 768px) {
+  .wc .board:has(> .wcc-board-motion[data-minimalist]) {
+    box-sizing: border-box;
+    padding: 0;
+    border: clamp(14px, 2vw, 24px) solid transparent;
+    border-image: var(--board-frame) 20 / 1 / 0 stretch;
+    outline: none;
+    background: none;
+    box-shadow: none;
+  }
+  :root:not([data-move-effects='off'], [data-motion='reduce'])
+    :is(.wcb-frame[data-minimalist], .board:has(> .wcc-board-motion[data-minimalist])) {
+    --board-frame: url('/art/skins/minimalist/fx/frame-inlaid.svg');
+  }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full'])
+    :is(.wcb-frame[data-minimalist], .board:has(> .wcc-board-motion[data-minimalist])) {
+    --board-frame: url('/art/skins/minimalist/frame.png');
+  }
+}

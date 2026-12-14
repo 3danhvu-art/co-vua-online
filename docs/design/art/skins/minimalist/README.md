@@ -51,3 +51,9 @@
    - Có thể vẽ `board.png` độ phân giải cao (ví dụ `1024×1024px`) có các đường lưới kiến trúc/toạ độ tinh tế hoặc mặt đá mịn đồng bộ nền trang, kèm hiệu ứng `idle` / `result-win` / `result-lose` phong cách đồ họa tối giản.
 3. **Nâng cấp hướng Blur Trail theo vector di chuyển thật (tùy chọn phối hợp Role 1):**
    - Hiện `move-white.png` / `move-black.png` kéo dọc (dưới lên cho Trắng, trên xuống cho Đen). Nếu Role 1 truyền thêm biến CSS hướng `--move-angle` / `--move-dist` từ `from → to` lên `.wc-fx[data-fx='move']`, dải Blur Trail có thể xoay khớp chính xác 100% đường đi từng ô (ngang, chéo, chữ L của Mã).
+
+## 5. Gốm mờ & mạch âm trong khung
+
+Hai ô `light.png` / `dark.png` giữ màu cát và xanh phiến, thêm men gốm mờ và mép ô nổi nhẹ. Khung kim loại vát có rãnh sáng khắc liền, nối tới bốn khe trên viền. Ảnh `frame.png` là trạng thái tĩnh; `fx/frame-inlaid.svg` là bản chuyển động 7,2 giây, tự chứa và không chạy JavaScript. Cả hai giữ cùng ảnh nguồn 360 px và lát viền 20 px; không phủ lên ô, quân hay dấu nước đi.
+
+Giảm chuyển động hoặc tắt hiệu ứng thì dùng khung tĩnh. Bố cục hẹp giữ nguyên chính sách khung của từng bàn. Nguồn tái tạo: `python web/scripts/skin-decor/minimalist_finish.py` (Pillow, NumPy). Đợt này chỉ thay mặt gốm, khung và ảnh cửa hàng; không thay hiệu ứng nước đi, kết ván hay luật.
