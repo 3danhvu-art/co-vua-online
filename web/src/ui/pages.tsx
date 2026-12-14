@@ -749,6 +749,19 @@ export function SettingsPage({
           </Panel>}
 
           {skinPicker && <Panel className="wcp-skins" title={t('settings.skin')}>{skinPicker}</Panel>}
+
+          <Panel className="wcp-legal" title="Điều khoản, Quy tắc & Pháp lý">
+            <div className="wcp-legal-links">
+              {LEGAL_SECTIONS.map((sec) => (
+                <Link key={sec.id} className="wc-btn" to={`/terms?tab=${sec.id}`}>
+                  {sec.label}
+                </Link>
+              ))}
+            </div>
+            <p className="wc-hint">
+              Phiên bản điều khoản {LEGAL_VERSION} · Cập nhật {LEGAL_UPDATED_AT}
+            </p>
+          </Panel>
         </div>
         <div className="wcp-settings-column">
           <Panel title={t('iconStyleTitle')}>
@@ -811,23 +824,6 @@ export function SettingsPage({
               )}
             </Panel>
           )}
-
-          <Panel title="Điều khoản, Quy tắc & Pháp lý">
-            <p className="wc-hint">
-              Xem thỏa thuận người dùng, quy tắc chơi công bằng (Fair Play), chính sách bảo mật và
-              giấy phép mã nguồn mở của WeirdChess.
-            </p>
-            <div className="wcp-legal-links">
-              {LEGAL_SECTIONS.map((sec) => (
-                <Link key={sec.id} className="wc-btn" to={`/terms?tab=${sec.id}`}>
-                  {sec.label}
-                </Link>
-              ))}
-            </div>
-            <p className="wc-hint">
-              Phiên bản điều khoản {LEGAL_VERSION} · Cập nhật {LEGAL_UPDATED_AT}
-            </p>
-          </Panel>
 
           {name !== undefined && (
             <Panel title={t('account')}>
