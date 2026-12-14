@@ -1,0 +1,290 @@
+/* Hoạt ảnh nền skin Tối Giản (MinimalistAmbience.tsx). Cảnh 1440 x 900 phủ kín khung nhìn, neo đáy: máy tính căn
+ * giữa, điện thoại lệch về phía nhiều chi tiết (vịnh 12%, lưới 0%), khớp --page-decor trong skins/minimalist.css.
+ * --S là cỡ một đơn vị cảnh trên màn hình; vật đặt bằng --x, --y, --w, --h (toạ độ gốc). Thị sai: --mx, --my (-1..1)
+ * do con trỏ đặt lên .wcm-stage, mỗi lớp dời theo độ sâu --d. Màu là token --mn-* trong skins/minimalist.css. */
+.wca-min {
+  container-type: size;
+  --px: 0.5;
+  --S: max(100cqw / 1440, 100cqh / 900);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (max-width: 767px) {
+  .wca-min[data-scene='fjord'] { --px: 0.12; }
+  .wca-min[data-scene='grid'] { --px: 0; }
+}
+.wcm-stage {
+  --mx: 0;
+  --my: 0;
+  position: absolute;
+  left: calc((100cqw - 1440 * var(--S)) * var(--px));
+  bottom: 0;
+  width: calc(1440 * var(--S));
+  height: calc(900 * var(--S));
+}
+.wcm-stage :is(i, .wcm-sail, .wcm-flock) {
+  position: absolute;
+  left: calc(var(--x, 0) * var(--S));
+  top: calc(var(--y, 0) * var(--S));
+  width: calc(var(--w, 1) * var(--S));
+  height: calc(var(--h, 1) * var(--S));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.wcm-poke { position: absolute; inset: 0; }
+
+/* ---------- ánh sáng chung ---------- */
+.wcm-glow {
+  --c: var(--mn-warm);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 80%, transparent) 0, color-mix(in srgb, var(--c) 30%, transparent) 38%, transparent 70%);
+  opacity: 0;
+}
+.wcm-red { --c: var(--mn-red); }
+.wcm-warm { --c: var(--mn-warm); }
+.wcm-flare { animation: wcm-flare 2.4s var(--ease) both; }
+@keyframes wcm-flare { 0% { opacity: 0; transform: scale(0.6); } 20% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes wcm-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.94); } 50% { opacity: 0.9; transform: scale(1.04); } }
+/* Vòng sóng toả ra từ một hình tròn (mặt trời, chấm đỏ, vòng ngắm). */
+.wcm-ring {
+  --c: var(--mn-red);
+  border: calc(3 * var(--S)) solid var(--c);
+  border-radius: 50%;
+  opacity: 0;
+  animation: wcm-ring 1.6s var(--ease) both;
+}
+.wcm-late { animation-delay: 0.35s; }
+@keyframes wcm-ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+
+/* ---------- Vịnh băng: lớp và thị sai ---------- */
+.wcm-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--mx) * var(--d) * -1 * var(--S)), calc(var(--my) * var(--d) * -0.35 * var(--S)), 0);
+  transition: transform 1.1s var(--ease);
+  will-change: transform;
+}
+.wcm-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+
+/* Ngày: mặt trời thở sáng, mây trôi qua lại. */
+.wcm-sun-halo { --c: var(--mn-red); animation: wcm-breathe 7s ease-in-out infinite; }
+.wcm-cloud {
+  background-image: url('/art/skins/minimalist/scene/fjord-cloud.svg');
+  animation: wcm-cloud calc(34s + var(--i) * 9s) ease-in-out calc(var(--i) * -7s) infinite alternate;
+}
+@keyframes wcm-cloud { from { transform: translateX(calc(-30 * var(--S))); } to { transform: translateX(calc(70 * var(--S))); } }
+
+/* Đêm: cực quang uốn lượn (hai bản lệch nhịp), sao nhấp nháy, sao băng. */
+.wcm-aurora {
+  background-image: url('/art/skins/minimalist/scene/fjord-aurora.svg');
+  transform-origin: 50% 0;
+  animation: wcm-aurora 16s ease-in-out infinite alternate;
+}
+.wcm-aurora-b {
+  transform: scaleX(-1);
+  mix-blend-mode: screen;
+  opacity: 0.4;
+  animation: wcm-aurora-b 22s ease-in-out -6s infinite alternate;
+}
+@keyframes wcm-aurora {
+  0% { transform: translateX(calc(-40 * var(--S))) skewX(-4deg) scaleY(0.96); opacity: 0.7; }
+  50% { opacity: 1; }
+  100% { transform: translateX(calc(40 * var(--S))) skewX(4deg) scaleY(1.05); opacity: 0.8; }
+}
+@keyframes wcm-aurora-b {
+  0% { transform: scaleX(-1) translateX(calc(60 * var(--S))) skewX(3deg); opacity: 0.15; }
+  100% { transform: scaleX(-1) translateX(calc(-60 * var(--S))) skewX(-3deg); opacity: 0.5; }
+}
+.wcm-aurora-flare { animation: wcm-aurora-flare 2.4s var(--ease) both; mix-blend-mode: screen; }
+@keyframes wcm-aurora-flare { 0% { opacity: 0; } 25% { opacity: 0.9; transform: scaleY(1.12); } 100% { opacity: 0; transform: scaleY(1); } }
+.wcm-star {
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mn-snow) 0 22%, color-mix(in srgb, var(--mn-snow) 30%, transparent) 40%, transparent 70%);
+  animation: wcm-twinkle calc(3s + var(--i) * 0.37s) ease-in-out calc(var(--i) * -0.9s) infinite;
+}
+@keyframes wcm-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.2); } }
+.wcm-shooting {
+  background: linear-gradient(90deg, var(--mn-snow), transparent);
+  border-radius: calc(2 * var(--S));
+  transform-origin: 0 50%;
+  animation: wcm-shoot 1.6s ease-out both;
+}
+@keyframes wcm-shoot {
+  0% { opacity: 0; transform: rotate(-24deg) translateX(0) scaleX(0.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(-24deg) translateX(calc(-260 * var(--S))) scaleX(1); }
+}
+
+/* Vách gần: khói bếp bay lên, cửa sổ ấm, tuyết loé. */
+.wcm-puff {
+  border-radius: 50%;
+  background: var(--mn-smoke);
+  opacity: 0;
+  animation: wcm-puff 6s ease-out calc(var(--i) * 1.5s) infinite;
+}
+.wcm-puff-big { animation: wcm-puff-big 2.2s ease-out calc(var(--i) * 0.25s) both; }
+@keyframes wcm-puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(calc(22 * var(--S)), calc(-56 * var(--S))) scale(2.6); }
+}
+@keyframes wcm-puff-big {
+  0% { opacity: 0.9; transform: translate(0, 0) scale(0.8); }
+  100% { opacity: 0; transform: translate(calc(30 * var(--S)), calc(-70 * var(--S))) scale(3.6); }
+}
+.wcm-window { --c: var(--mn-warm); animation: wcm-window calc(5s + var(--i) * 1.3s) ease-in-out infinite; }
+@keyframes wcm-window { 0%, 100% { opacity: 0.55; } 40% { opacity: 0.9; } 70% { opacity: 0.65; } }
+.wcm-glint {
+  background:
+    linear-gradient(var(--mn-snow), var(--mn-snow)) center / 100% 12% no-repeat,
+    linear-gradient(var(--mn-snow), var(--mn-snow)) center / 12% 100% no-repeat;
+  opacity: 0;
+  animation: wcm-glint 1.4s var(--ease) calc(var(--i) * 0.12s) both;
+}
+@keyframes wcm-glint { 0% { opacity: 0; transform: scale(0.2) rotate(0); } 40% { opacity: 1; transform: scale(1.2) rotate(45deg); } 100% { opacity: 0; transform: scale(0.4) rotate(90deg); } }
+
+/* Mỏm đá: đèn hải đăng nhịp sáng; Đêm có tia đèn quét qua vịnh. */
+.wcm-lamp { animation: wcm-breathe 3.2s ease-in-out infinite; }
+.wcm-beam {
+  transform-origin: 0 50%;
+  clip-path: polygon(0 47%, 100% 0, 100% 100%, 0 53%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mn-beam) 70%, transparent), transparent 92%);
+  filter: blur(calc(5 * var(--S)));
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  animation: wcm-beam 9s ease-in-out infinite alternate;
+}
+@keyframes wcm-beam { from { transform: rotate(-30deg); } to { transform: rotate(6deg); } }
+.wcm-beam-flash { animation: wcm-beam-flash 2.2s var(--ease) both; opacity: 0; }
+@keyframes wcm-beam-flash {
+  0% { opacity: 0; transform: rotate(-36deg); }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; transform: rotate(14deg); }
+}
+
+/* Mặt nước: vệt sáng trôi ngang, cột nắng đỏ lấp lánh. */
+.wcm-shimmer {
+  background: url('/art/skins/minimalist/scene/fjord-day-shimmer.svg') 0 0 / calc(520 * var(--S)) calc(200 * var(--S)) repeat-x;
+  animation: wcm-shimmer 26s linear infinite;
+}
+.wca-min[data-mode='night'] .wcm-shimmer { background-image: url('/art/skins/minimalist/scene/fjord-night-shimmer.svg'); }
+.wcm-shimmer-b { opacity: 0.6; animation-duration: 38s; animation-direction: reverse; }
+@keyframes wcm-shimmer { to { background-position-x: calc(520 * var(--S)); } }
+.wcm-glitter {
+  background-image: url('/art/skins/minimalist/scene/fjord-glitter.svg');
+  transform-origin: 50% 0;
+  animation: wcm-glitter 2.6s ease-in-out infinite;
+}
+.wcm-glitter-flash { animation: wcm-glitter-flash 2.4s var(--ease) both; }
+@keyframes wcm-glitter { 0%, 100% { opacity: 0.55; transform: scaleX(0.9); } 50% { opacity: 1; transform: scaleX(1.12); } }
+@keyframes wcm-glitter-flash { 0% { opacity: 0; } 25% { opacity: 1; transform: scaleX(1.6); } 100% { opacity: 0; transform: scaleX(1); } }
+
+/* Tiền cảnh: thuyền dập dềnh và trôi chậm, băng trôi, hải âu. */
+.wcm-sail { animation: wcm-sail 34s ease-in-out infinite alternate; }
+@keyframes wcm-sail { from { transform: translateX(0); } to { transform: translateX(calc(46 * var(--S))); } }
+.wcm-sail > .wcm-boat {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 92%;
+  animation: wcm-bob 3.4s ease-in-out infinite;
+}
+.wcm-sail > .wcm-boat[data-rock] { animation: wcm-rock 1.4s ease-in-out 2; }
+@keyframes wcm-bob {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(calc(2 * var(--S))) rotate(1.5deg); }
+}
+@keyframes wcm-rock {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: translateY(calc(-3 * var(--S))) rotate(-8deg); }
+  75% { transform: translateY(calc(2 * var(--S))) rotate(7deg); }
+}
+.wcm-lantern { --c: var(--mn-warm); animation: wcm-breathe 2.4s ease-in-out infinite; }
+.wcm-floe { animation: wcm-floe calc(4s + var(--i) * 0.6s) ease-in-out calc(var(--i) * -1.1s) infinite; }
+@keyframes wcm-floe {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(calc(1.6 * var(--S))) rotate(0.8deg); }
+}
+.wcm-gull > b {
+  position: absolute;
+  inset: 0;
+  background: url('/art/skins/minimalist/scene/fjord-gull.svg') center / 100% 100% no-repeat;
+  animation: wcm-flap 0.55s ease-in-out calc(var(--i) * -0.17s) infinite alternate;
+}
+@keyframes wcm-flap { from { transform: scaleY(1); } to { transform: scaleY(-0.35); } }
+.wcm-gull-loop { animation: wcm-loop calc(14s + var(--i) * 3s) ease-in-out calc(var(--i) * -4s) infinite; }
+@keyframes wcm-loop {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(calc(40 * var(--S)), calc(-14 * var(--S))); }
+  50% { transform: translate(calc(80 * var(--S)), calc(6 * var(--S))); }
+  75% { transform: translate(calc(36 * var(--S)), calc(18 * var(--S))); }
+}
+.wcm-flock { width: 0; height: 0; animation: wcm-flock 9s linear both; }
+.wcm-flock[data-dir='rtl'] { animation-name: wcm-flock-rtl; }
+.wcm-flock > .wcm-gull {
+  left: calc(var(--dx) * var(--S));
+  top: calc(var(--dy) * var(--S));
+  width: calc(22 * var(--S));
+  height: calc(11 * var(--S));
+}
+@keyframes wcm-flock { from { transform: translate(0, 0); } to { transform: translate(calc(1600 * var(--S)), calc(-120 * var(--S))); } }
+@keyframes wcm-flock-rtl { from { transform: translate(0, 0); } to { transform: translate(calc(-1600 * var(--S)), calc(-90 * var(--S))); } }
+
+/* ---------- Lưới Bauhaus ---------- */
+.wcm-svg, .wcm-svg > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Lớp ngoài: thị sai theo con trỏ (đơn vị cảnh). Lớp giữa: trượt vào theo lưới khi mở trang. */
+.wcm-svg .p {
+  transform: translate(calc(var(--mx) * var(--d) * -16px), calc(var(--my) * var(--d) * -8px));
+  transition: transform 1.1s var(--ease);
+}
+.wcm-svg .e { animation: wcm-in 1s cubic-bezier(0.2, 0.9, 0.1, 1) calc(0.15s + var(--i) * 70ms) both; }
+@keyframes wcm-in { from { transform: translate(var(--fx), var(--fy)); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
+.wcm-svg .a { transform-box: view-box; }
+/* Kim đồng hồ quay quanh mặt trời (20 s một vòng), vạch đỏ chạy dọc thanh mực, sọc đổi màu lần lượt. */
+.wcm-svg .g-clock { transform-box: view-box; animation: wcm-spin 20s linear infinite; }
+@keyframes wcm-spin { to { transform: rotate(360deg); } }
+.wcm-svg .g-scan { animation: wcm-scan 6s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+@keyframes wcm-scan { 0%, 10% { transform: translateX(0); } 50%, 60% { transform: translateX(286px); } 100% { transform: translateX(0); } }
+.wcm-svg .g-stripe {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: wcm-stripe 7s var(--ease) calc(var(--k) * 0.18s) infinite;
+}
+@keyframes wcm-stripe { 0%, 70%, 100% { transform: scaleX(1); } 80% { transform: scaleX(1.5); } 90% { transform: scaleX(0.8); } }
+.wcm-svg .g-pip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wcm-pip 2.6s ease-in-out calc(var(--n) * -0.4s) infinite;
+}
+@keyframes wcm-pip { 0%, 100% { transform: scale(0.85); } 50% { transform: scale(1.25); } }
+.wcm-svg .g-half .a { transform-box: view-box; animation: wcm-sway 14s ease-in-out infinite alternate; }
+@keyframes wcm-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.wcm-svg .g-dot .a { transform-box: view-box; animation: wcm-dot 6s ease-in-out infinite; }
+@keyframes wcm-dot { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-18px, 24px); } }
+.wcm-svg .g-core { transform-box: fill-box; transform-origin: center; animation: wcm-pip 2.6s ease-in-out infinite; }
+
+/* Rê chuột vào hình: hình phản ứng một lần (POKE_MS). */
+.wcm-stage[data-hot~='diamond'] .g-diamond .a { animation: wcm-turn 1.2s var(--ease) both; }
+@keyframes wcm-turn { from { transform: rotate(0); } to { transform: rotate(90deg); } }
+.wcm-stage[data-hot~='sun'] .g-clock { animation-duration: 1.6s; }
+.wcm-stage[data-hot~='half'] .g-half .a { animation: wcm-swing 1.6s var(--ease) both; }
+@keyframes wcm-swing { 0% { transform: rotate(0); } 40% { transform: rotate(-24deg); } 100% { transform: rotate(0); } }
+.wcm-stage[data-hot~='dot'] .g-dot .a { animation: wcm-hop 1.2s var(--ease) both; }
+@keyframes wcm-hop { 0%, 100% { transform: translate(0, 0); } 35% { transform: translate(0, -60px); } 60% { transform: translate(0, 0); } 75% { transform: translate(0, -14px); } }
+.wcm-stage[data-hot~='checker'] .g-cell { transform-box: fill-box; transform-origin: center; animation: wcm-flip 1.4s var(--ease) calc(var(--n) * 40ms) both; }
+@keyframes wcm-flip { 0%, 100% { transform: scale(1); } 40% { transform: scaleX(0); } }
+.wcm-stage[data-hot~='ring'] .g-ring-l .a { animation: wcm-turn 1s var(--ease) both; transform-box: view-box; }
+.wcm-knight {
+  background: var(--mn-red);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: wcm-knight 2.4s var(--ease) both;
+}
+/* Quân mã: hiện lên, đi hai ô theo một hướng rồi một ô rẽ ngang (chữ L), rồi mờ đi. */
+@keyframes wcm-knight {
+  0% { opacity: 0; transform: scale(0.3); }
+  12% { opacity: 1; transform: scale(1); }
+  40% { transform: translate(calc(var(--kx) * var(--S)), 0); }
+  48% { transform: translate(calc(var(--kx) * var(--S)), 0) scale(1.15); }
+  72% { transform: translate(calc(var(--kx) * var(--S)), calc(var(--ky) * var(--S))); opacity: 1; }
+  100% { transform: translate(calc(var(--kx) * var(--S)), calc(var(--ky) * var(--S))) scale(0.4); opacity: 0; }
+}

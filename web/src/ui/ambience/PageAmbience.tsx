@@ -4,6 +4,8 @@ import { useSkin } from '../SkinProvider';
 import { reducedMotion } from '../theme';
 import HorrorficAmbience, { type HorrorMode } from './HorrorficAmbience';
 import SunMoonAmbience from './SunMoonAmbience';
+import MinimalistAmbience from './MinimalistAmbience';
+import { pickMinimalScene } from '../skin';
 import './ambience.css';
 
 /**
@@ -18,6 +20,8 @@ import './ambience.css';
  *   vào vật trong cảnh (HorrorficAmbience.tsx). Theo nút Ngày/Đêm như giao diện của skin.
  * - Sun & Moon Goddess: Ngày là Nhật Điện tấp nập (cờ, lửa, bồ câu, người hành hương), Đêm là nhà trăng khuyết yên
  *   tĩnh có người giữ đền thỉnh thoảng ra cầu nguyện ở tượng (SunMoonAmbience.tsx). Cũng theo nút Ngày/Đêm.
+ * - Tối Giản (Minimalist): vector phẳng, mỗi lần mở trang ngẫu nhiên vịnh băng hoặc lưới Bauhaus (MinimalistAmbience.tsx).
+ *   Cũng theo nút Ngày/Đêm.
  * Tắt hẳn khi bật giảm chuyển động (cài đặt trong game hoặc của máy) và không mở màn mới khi tab bị ẩn. Riêng thú cưng
  * Pet Board là một phần của căn phòng nên vẫn ngồi yên ở chỗ của chúng, chỉ không cử động.
  */
@@ -237,6 +241,12 @@ function SunMoon({ random }: { random: Random }) {
   return <SunMoonAmbience key={mode} mode={mode} random={random} />;
 }
 
+function Minimalist({ random }: { random: Random }) {
+  const mode = useHorrorMode();
+  const [scene] = useState(() => pickMinimalScene());
+  return <MinimalistAmbience key={`${scene}-${mode}`} scene={scene} mode={mode} random={random} />;
+}
+
 function Horrorfic({ random }: { random: Random }) {
   const mode = useHorrorMode();
   return <HorrorficAmbience key={mode} mode={mode} random={random} />;
@@ -251,5 +261,6 @@ export default function PageAmbience({ random = Math.random }: { random?: Random
   if (skin.id === 'royal-crimson') return createPortal(<CrimsonSparkle random={random} />, document.body);
   if (skin.id === 'horrorfic-chess') return createPortal(<Horrorfic random={random} />, document.body);
   if (skin.id === 'sun-moon-goddess') return createPortal(<SunMoon random={random} />, document.body);
+  if (skin.id === 'minimalist') return createPortal(<Minimalist random={random} />, document.body);
   return null;
 }

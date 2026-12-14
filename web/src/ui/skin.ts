@@ -57,6 +57,23 @@ export function applySkin(id: string, root: HTMLElement = document.documentEleme
   const skin = getSkin(id, registry);
   root.dataset.skin = skin.id;
   if (skin.baseTheme) root.dataset.theme = skin.baseTheme;
+  pickMinimalScene(root);
+}
+
+/** Hai cảnh của skin Tối Giản: vịnh băng (fjord) và lưới Bauhaus (grid). */
+export const MINIMAL_SCENES = ['fjord', 'grid'] as const;
+export type MinimalSceneId = (typeof MINIMAL_SCENES)[number];
+
+/**
+ * Cảnh Tối Giản của lần mở trang này: chọn ngẫu nhiên một lần rồi giữ tới khi tải lại (data-min-scene trên root), nên
+ * đổi skin qua lại hay đổi Ngày/Đêm vẫn cùng một cảnh. CSS (skins/minimalist.css) và hoạt ảnh nền đều đọc từ đây.
+ */
+export function pickMinimalScene(root: HTMLElement = document.documentElement, random: () => number = Math.random): MinimalSceneId {
+  const now = root.dataset.minScene;
+  if (now === 'fjord' || now === 'grid') return now;
+  const scene = MINIMAL_SCENES[Math.min(MINIMAL_SCENES.length - 1, Math.floor(random() * MINIMAL_SCENES.length))]!;
+  root.dataset.minScene = scene;
+  return scene;
 }
 
 /** Giao diện cố định của skin đang gắn trên root, hoặc null nếu theo Ngày/Đêm. */

@@ -25,6 +25,57 @@
   --promote-sq-b: #668096;
 }
 
+/* Hai cảnh nền, chọn ngẫu nhiên mỗi lần mở trang (skin.ts, pickMinimalScene -> data-min-scene): vịnh băng (mặc định)
+ * và lưới Bauhaus. Ảnh tĩnh ở đây là cảnh của hoạt ảnh nền (MinimalistAmbience.tsx) đứng yên, dùng khi giảm chuyển
+ * động. Máy tính căn giữa; điện thoại lệch về hải đăng (vịnh) hoặc mép trái (lưới), khớp pan() trong hoạt ảnh. */
+:is(:root, *)[data-skin='minimalist'] { --mn-pos: 50% 100%; }
+@media (max-width: 767px) {
+  :is(:root, *)[data-skin='minimalist'] { --mn-pos: 12% 100%; }
+  :is(:root, *)[data-skin='minimalist'][data-min-scene='grid'] { --mn-pos: 0% 100%; }
+}
+:is(:root, *)[data-skin='minimalist'][data-min-scene='grid'][data-theme='light'] {
+  --page-decor: url('../ambience/minimalist/grid-day.svg') var(--mn-pos) / cover no-repeat fixed;
+}
+:is(:root, *)[data-skin='minimalist'][data-min-scene='grid'][data-theme='dark'] {
+  --page-decor: url('../ambience/minimalist/grid-night.svg') var(--mn-pos) / cover no-repeat fixed;
+}
+
+/* Khung giao diện vector phẳng: chữ tiêu đề không chân (thay chữ pixel), bảng phẳng hơi trong để thấy cảnh phía sau,
+ * viền mảnh, bóng mềm; nút vát một góc kiểu Bauhaus, rê chuột nhấc lên và có vệt sáng quét qua. Góc vẫn sắc. */
+:is(:root, *)[data-skin='minimalist'][data-theme] {
+  --font-pixel: 'Be Vietnam Pro', system-ui, sans-serif;
+  --radius: 2px;
+  --panel-border: 1px solid color-mix(in srgb, var(--edge) 22%, transparent);
+  --panel-shadow: 0 1px 0 color-mix(in srgb, var(--edge) 8%, transparent), 0 26px 50px -30px var(--lift-shadow);
+  --btn-shadow: none;
+  --title-shadow: none;
+}
+[data-skin='minimalist'] .wc-panel {
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+[data-skin='minimalist'] :is(.wc h1, .wc h2, .wc h3, .wc-panel-title, .wc-logo) { letter-spacing: -0.02em; }
+[data-skin='minimalist'] .wc-panel-title { font-weight: 800; }
+[data-skin='minimalist'] .wc-kicker { font-weight: 700; letter-spacing: 0.08em; font-size: 12px; }
+[data-skin='minimalist'] .wc-btn:not(.ghost) {
+  --cut: 10px;
+  border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--edge) 70%, transparent);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  background:
+    linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--b-ink) 16%, transparent) 50%, transparent 65%) 200% 0 / 250% 100% no-repeat,
+    var(--b-bg);
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1), background-position 600ms cubic-bezier(.2, .8, .2, 1), border-color 180ms ease-out;
+}
+[data-skin='minimalist'] .wc-btn.primary, [data-skin='minimalist'] .wc-btn.accent { border-color: transparent; }
+[data-skin='minimalist'] .wc-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: none; background-position: -50% 0, 0 0; }
+[data-skin='minimalist'] .wc-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+[data-skin='minimalist'] .wc-btn.icon { --cut: 6px; }
+/* Nút bị cắt vát nên viền tiêu điểm vẽ vào trong nút. */
+[data-skin='minimalist'] .wc-btn:not(.ghost):focus-visible:not(:disabled) { outline: none; box-shadow: inset 0 0 0 3px var(--accent-deco); }
+@media (prefers-reduced-motion: reduce) {
+  [data-skin='minimalist'] .wc-btn:not(.ghost) { transition: none; }
+}
+
 /* Vector-sharp phi-pixel: giữ nét hình học mượt cho bộ quân 256x256 & ảnh preview 180x180. */
 :is(:root, *)[data-skin='minimalist'] :is(.wcb-piece, .wcc-piece, .wcb-frame, .wcs-preview-art, .wcs-preview-board img, .wcw-strip-sq img) {
   image-rendering: auto;
@@ -36,10 +87,13 @@
 
   --page: #ebe6dc;
   --page-2: #dfd8ca;
-  --page-art:
-    repeating-linear-gradient(0deg, rgba(31, 38, 48, 0.04) 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(90deg, rgba(31, 38, 48, 0.04) 0 1px, transparent 1px 40px);
-  --page-decor: none;
+  --page-art: none;
+  --page-decor: url('/art/skins/minimalist/scene/fjord-day.svg') var(--mn-pos) / cover no-repeat fixed;
+  --mn-red: #e53935;
+  --mn-warm: #ffb86b;
+  --mn-snow: #ffffff;
+  --mn-smoke: rgba(255, 255, 255, 0.7);
+  --mn-beam: #fff1c9;
   --panel: #f7f4ee;
   --panel-2: #ebe6dc;
   --edge: #1f2630;
@@ -121,10 +175,13 @@
 
   --page: #18202a;
   --page-2: #121820;
-  --page-art:
-    repeating-linear-gradient(0deg, rgba(102, 128, 150, 0.08) 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(90deg, rgba(102, 128, 150, 0.08) 0 1px, transparent 1px 40px);
-  --page-decor: none;
+  --page-art: none;
+  --page-decor: url('/art/skins/minimalist/scene/fjord-night.svg') var(--mn-pos) / cover no-repeat fixed;
+  --mn-red: #ff5a4f;
+  --mn-warm: #ffc46b;
+  --mn-snow: #eaf6ff;
+  --mn-smoke: rgba(200, 214, 230, 0.45);
+  --mn-beam: #fff3d1;
   --panel: #202a36;
   --panel-2: #283442;
   --edge: #668096;
