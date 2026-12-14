@@ -1,0 +1,164 @@
+/* Legal, Terms, Fair Play Rules, Privacy & Licenses page (/terms).
+ * Uses strictly theme.css custom properties (passes no-hardcoded-colors.test.ts).
+ */
+
+.wclg-page {
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px 24px 56px;
+  display: grid;
+  gap: 18px;
+}
+
+.wclg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.wclg-head h1 {
+  margin: 0;
+  font: 700 clamp(26px, 3.4vw, 38px) / 1.1 var(--font-pixel);
+}
+
+.wclg-head p {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+  max-width: 64ch;
+}
+
+.wclg-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+  color: var(--text);
+  font: 700 12px / 1.15 var(--font-pixel);
+  white-space: nowrap;
+}
+
+.wclg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wclg-tab {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  color: var(--text);
+  font: 700 14px / 1.1 var(--font-pixel);
+  cursor: pointer;
+}
+
+.wclg-tab:hover {
+  background: var(--panel-2);
+}
+
+.wclg-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.wclg-tab:focus-visible {
+  outline: 2px solid var(--accent-deco);
+  outline-offset: 2px;
+}
+
+.wclg-doc {
+  display: grid;
+  gap: 16px;
+}
+
+.wclg-doc-head h2 {
+  margin: 0;
+  font: 700 clamp(20px, 2.4vw, 26px) / 1.2 var(--font-pixel);
+}
+
+.wclg-doc-head p {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.wclg-summary {
+  padding: 12px 16px 12px 18px;
+  border: 2px solid var(--edge);
+  background: var(--page);
+  box-shadow: inset 4px 0 0 var(--accent);
+  display: grid;
+  gap: 8px;
+}
+
+.wclg-summary strong {
+  font: 700 13px / 1.2 var(--font-pixel);
+  color: var(--accent-text);
+  text-transform: uppercase;
+}
+
+.wclg-summary ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.wclg-articles {
+  display: grid;
+  gap: 12px;
+}
+
+.wclg-article {
+  padding: 14px 16px;
+  border: 2px solid var(--edge);
+  background: var(--page);
+  display: grid;
+  gap: 8px;
+}
+
+.wclg-article h3 {
+  margin: 0;
+  font: 700 16px / 1.25 var(--font-pixel);
+  color: var(--text);
+}
+
+.wclg-article p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-2);
+  max-width: 74ch;
+}
+
+.wclg-foot-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.wclg-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .wclg-page {
+    padding: 12px 12px 40px;
+  }
+}
