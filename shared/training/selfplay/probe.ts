@@ -1,17 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { analyseWeird, type WeirdAnalysis } from '../../src/weird/engine';
-import { positionFactors } from '../../src/weird/evaluate';
-import { balance, total } from '../../src/weird/factors';
-import { legalMoves, withSeen } from '../../src/weird/game';
-import { stateFromHintSnapshot, weirdPublicSnapshot } from '../../src/weird/view';
+import { analyseWeird } from '../../src/weird/engine';
 import { nextInt } from '../../src/weird/weather/rng';
-import { warnings } from '../../src/weird/weather/env';
-import { digest, replay, type Game } from './games';
-
-function compact({ best, depth, score, nodes }: WeirdAnalysis) {
-  return { best: best && [best.from, best.to, best.promotion ?? '', best.via].join(''), depth, score, nodes };
-}
+import { replay, type Game } from './games';
+import { compact, measure } from './metrics';
 
 function probe(game: Game) {
   const { start, played } = replay(game);
@@ -24,27 +16,7 @@ function probe(game: Game) {
     const chunk = indices.slice(Math.floor(q * indices.length / 4), Math.floor((q + 1) * indices.length / 4));
     if (!chunk.length) continue;
     const ply = sample(chunk, game.seed ^ (q + 37));
-    const state = at(ply);
-    const snap = weirdPublicSnapshot(state);
-    const visible = withSeen(stateFromHintSnapshot(snap));
-    const factors = balance(positionFactors(visible), visible.turn);
-    const previous = total(balance(positionFactors(visible, undefined, 0.42), visible.turn));
-    const search = (maxDepth: number, maxNodes: number) => {
-      const r = analyseWeird(state, { mode: 'public', maxDepth, maxNodes });
-      assert(Number.isFinite(r.score) && r.nodes <= maxNodes && r.depth <= maxDepth);
-      assert.equal(r.best === null, r.depth === 0);
-      return r;
-    };
-    const base = search(2, 384);
-    const more = base.depth === 2 ? base : search(2, 768);
-    const deep = search(3, 4096);
-    const wx = visible.weather!;
-    probes.push({
-      ply, q, hash: digest(snap), side: visible.turn, choices: legalMoves(visible).length,
-      tiles: wx.tiles.map(t => t.skill), warnings: warnings(wx).map(t => t.skill),
-      extra: visible.extra !== null, factors, previous, base: compact(base), more: compact(more),
-      deep: { ...compact(deep), line: deep.line },
-    });
+    probes.push(measure(at(ply), ply, q));
   }
   // Mẫu riêng cho xem lại, có thông tin đầy đủ. Không dùng làm nhãn điểm công khai.
   const tactical = indices.filter(i => played[i].events.some(e =>

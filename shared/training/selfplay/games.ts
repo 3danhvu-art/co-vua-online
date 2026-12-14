@@ -37,7 +37,11 @@ export function equipment(w: number, b: number) {
 export const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 export function generate(i: number, swap: boolean) {
-  const { climate, a, b, seed, split } = plan(i);
+  return playPairSide(i, swap, plan(i));
+}
+
+export function playPairSide(i: number, swap: boolean, config: ReturnType<typeof plan>, opening?: MoveInput[]) {
+  const { climate, a, b, seed, split } = config;
   const white = swap ? b : a, black = swap ? a : b;
   const loadouts = equipment(white, black);
   let state = newWeirdGame(loadouts, { seed });
@@ -48,7 +52,9 @@ export function generate(i: number, swap: boolean) {
     const ply = moves.length;
     const choices = viewMoves(state).map(toMoveInput);
     let input: MoveInput | null;
-    if (ply < 4) {
+    if (opening && ply < opening.length) {
+      input = opening[ply];
+    } else if (ply < 4) {
       // Cùng khai cuộc ngẫu nhiên ở cả hai ván, không chọn nước đặc biệt hay bắt quân.
       const quiet = choices.filter(m => m.via === 'normal' || m.via === 'double')
         .filter(m => !state.board[parseSquare(m.to)!]);

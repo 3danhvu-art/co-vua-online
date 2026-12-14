@@ -1,0 +1,856 @@
+{
+  "all_games": {
+    "actions": 160283,
+    "affected_games": 436,
+    "budget": 460,
+    "budget_emergency": 0,
+    "budget_imminent": {
+      "collapse": 1,
+      "quake": 2,
+      "wall": 1
+    },
+    "budget_per_1000": 3.021,
+    "budget_retry_2048": {
+      "budget": 37,
+      "ok": 423
+    },
+    "budget_retry_768": {
+      "budget": 136,
+      "ok": 324
+    },
+    "climates": {
+      "disaster": 666,
+      "ice": 668,
+      "lava": 666
+    },
+    "decisions": 152283,
+    "end": {
+      "cap": 4,
+      "checkmate": 1424,
+      "fell": 11,
+      "insufficient": 1,
+      "threefold": 560
+    },
+    "errors": {
+      "effect": 55
+    },
+    "events": {
+      "ability.bash": 734,
+      "ability.boom": 2452,
+      "ability.break": 378,
+      "ability.castle": 913,
+      "ability.confident": 1040,
+      "ability.fear": 881,
+      "ability.jump": 633,
+      "ability.quick": 427,
+      "ability.shield": 2177,
+      "ability.struggle": 70,
+      "ability.zombie": 2369,
+      "boom": 2452,
+      "boost": 1040,
+      "burn": 1023,
+      "burned": 275,
+      "capture": 35122,
+      "crown": 70,
+      "fear": 881,
+      "fell": 667,
+      "ignore": 378,
+      "move": 158203,
+      "pass": 18,
+      "promote": 688,
+      "push": 119,
+      "shield": 2177,
+      "skill.carpet": 1867,
+      "skill.chill": 1858,
+      "skill.collapse": 2004,
+      "skill.quake": 2002,
+      "skill.rock": 1872,
+      "skill.wall": 1852,
+      "stunned": 2712,
+      "wave": 11068,
+      "zombie": 2369
+    },
+    "games": 2000,
+    "hidden_on_target": {
+      "boom": 55,
+      "confident": 1
+    },
+    "lost_again_at_2048": 3,
+    "rejected": 55,
+    "rejected_per_1000": 0.361,
+    "rejected_retry_2048": {
+      "effect": 40,
+      "ok": 15
+    },
+    "repetition": {
+      "different_forecasts": 533,
+      "last_cycle_length": {
+        "4": 482,
+        "6": 2,
+        "8": 6,
+        "10": 1,
+        "12": 51,
+        "16": 17,
+        "40": 1
+      },
+      "other_move": 538
+    },
+    "reserve_legal": 37,
+    "reserve_tried": 37,
+    "wins": {
+      "b": 681,
+      "w": 754
+    }
+  },
+  "groups": {
+    "boom": {
+      "actions": 32503,
+      "affected_games": 115,
+      "budget": 106,
+      "budget_emergency": 0,
+      "budget_imminent": {},
+      "budget_per_1000": 3.43,
+      "budget_retry_2048": {
+        "budget": 15,
+        "ok": 91
+      },
+      "budget_retry_768": {
+        "budget": 37,
+        "ok": 69
+      },
+      "climates": {
+        "disaster": 132,
+        "ice": 134,
+        "lava": 134
+      },
+      "decisions": 30903,
+      "end": {
+        "cap": 1,
+        "checkmate": 280,
+        "fell": 1,
+        "threefold": 118
+      },
+      "errors": {
+        "effect": 33
+      },
+      "events": {
+        "ability.bash": 119,
+        "ability.boom": 639,
+        "ability.break": 86,
+        "ability.castle": 146,
+        "ability.confident": 338,
+        "ability.fear": 186,
+        "ability.shield": 273,
+        "ability.struggle": 21,
+        "ability.zombie": 528,
+        "boom": 639,
+        "boost": 338,
+        "burn": 189,
+        "burned": 51,
+        "capture": 7039,
+        "crown": 21,
+        "fear": 186,
+        "fell": 155,
+        "ignore": 86,
+        "move": 32240,
+        "pass": 9,
+        "promote": 146,
+        "push": 10,
+        "shield": 273,
+        "skill.carpet": 379,
+        "skill.chill": 391,
+        "skill.collapse": 392,
+        "skill.quake": 392,
+        "skill.rock": 378,
+        "skill.wall": 384,
+        "stunned": 547,
+        "wave": 2242,
+        "zombie": 528
+      },
+      "games": 400,
+      "hidden_on_target": {
+        "boom": 33
+      },
+      "lost_again_at_2048": 2,
+      "rejected": 33,
+      "rejected_per_1000": 1.068,
+      "rejected_retry_2048": {
+        "effect": 24,
+        "ok": 9
+      },
+      "repetition": {
+        "different_forecasts": 114,
+        "last_cycle_length": {
+          "4": 103,
+          "8": 1,
+          "10": 1,
+          "12": 10,
+          "16": 3
+        },
+        "other_move": 116
+      },
+      "reserve_legal": 15,
+      "reserve_tried": 15,
+      "wins": {
+        "b": 137,
+        "w": 144
+      }
+    },
+    "control": {
+      "actions": 64629,
+      "affected_games": 161,
+      "budget": 180,
+      "budget_emergency": 0,
+      "budget_imminent": {
+        "quake": 2
+      },
+      "budget_per_1000": 2.93,
+      "budget_retry_2048": {
+        "budget": 13,
+        "ok": 167
+      },
+      "budget_retry_768": {
+        "budget": 44,
+        "ok": 136
+      },
+      "climates": {
+        "disaster": 268,
+        "ice": 266,
+        "lava": 266
+      },
+      "decisions": 61429,
+      "end": {
+        "cap": 2,
+        "checkmate": 573,
+        "fell": 4,
+        "threefold": 221
+      },
+      "errors": {
+        "effect": 13
+      },
+      "events": {
+        "ability.bash": 343,
+        "ability.boom": 973,
+        "ability.break": 180,
+        "ability.castle": 339,
+        "ability.confident": 359,
+        "ability.fear": 252,
+        "ability.shield": 838,
+        "ability.struggle": 26,
+        "ability.zombie": 1002,
+        "boom": 973,
+        "boost": 359,
+        "burn": 388,
+        "burned": 114,
+        "capture": 13976,
+        "crown": 26,
+        "fear": 252,
+        "fell": 263,
+        "ignore": 180,
+        "move": 63814,
+        "pass": 4,
+        "promote": 271,
+        "push": 70,
+        "shield": 838,
+        "skill.carpet": 743,
+        "skill.chill": 729,
+        "skill.collapse": 826,
+        "skill.quake": 825,
+        "skill.rock": 743,
+        "skill.wall": 733,
+        "stunned": 1104,
+        "wave": 4431,
+        "zombie": 1002
+      },
+      "games": 800,
+      "hidden_on_target": {
+        "boom": 13
+      },
+      "lost_again_at_2048": 0,
+      "rejected": 13,
+      "rejected_per_1000": 0.212,
+      "rejected_retry_2048": {
+        "effect": 10,
+        "ok": 3
+      },
+      "repetition": {
+        "different_forecasts": 207,
+        "last_cycle_length": {
+          "4": 182,
+          "6": 1,
+          "8": 2,
+          "12": 25,
+          "16": 10,
+          "40": 1
+        },
+        "other_move": 214
+      },
+      "reserve_legal": 13,
+      "reserve_tried": 13,
+      "wins": {
+        "b": 277,
+        "w": 300
+      }
+    },
+    "early": {
+      "actions": 32144,
+      "affected_games": 85,
+      "budget": 91,
+      "budget_emergency": 0,
+      "budget_imminent": {
+        "wall": 1
+      },
+      "budget_per_1000": 2.979,
+      "budget_retry_2048": {
+        "budget": 6,
+        "ok": 85
+      },
+      "budget_retry_768": {
+        "budget": 24,
+        "ok": 67
+      },
+      "climates": {
+        "disaster": 134,
+        "ice": 134,
+        "lava": 132
+      },
+      "decisions": 30544,
+      "end": {
+        "checkmate": 288,
+        "fell": 4,
+        "threefold": 108
+      },
+      "errors": {
+        "effect": 8
+      },
+      "events": {
+        "ability.bash": 159,
+        "ability.boom": 496,
+        "ability.break": 88,
+        "ability.castle": 171,
+        "ability.confident": 195,
+        "ability.fear": 125,
+        "ability.shield": 422,
+        "ability.struggle": 12,
+        "ability.zombie": 530,
+        "boom": 496,
+        "boost": 195,
+        "burn": 227,
+        "burned": 59,
+        "capture": 7057,
+        "crown": 12,
+        "fear": 125,
+        "fell": 148,
+        "ignore": 88,
+        "move": 31730,
+        "pass": 4,
+        "promote": 135,
+        "push": 18,
+        "shield": 422,
+        "skill.carpet": 397,
+        "skill.chill": 370,
+        "skill.collapse": 423,
+        "skill.quake": 418,
+        "skill.rock": 398,
+        "skill.wall": 364,
+        "stunned": 556,
+        "wave": 2298,
+        "zombie": 530
+      },
+      "games": 400,
+      "hidden_on_target": {
+        "boom": 8,
+        "confident": 1
+      },
+      "lost_again_at_2048": 1,
+      "rejected": 8,
+      "rejected_per_1000": 0.262,
+      "rejected_retry_2048": {
+        "effect": 5,
+        "ok": 3
+      },
+      "repetition": {
+        "different_forecasts": 104,
+        "last_cycle_length": {
+          "4": 94,
+          "6": 1,
+          "8": 1,
+          "12": 8,
+          "16": 4
+        },
+        "other_move": 100
+      },
+      "reserve_legal": 6,
+      "reserve_tried": 6,
+      "wins": {
+        "b": 126,
+        "w": 166
+      }
+    },
+    "mobility": {
+      "actions": 31007,
+      "affected_games": 75,
+      "budget": 83,
+      "budget_emergency": 0,
+      "budget_imminent": {
+        "collapse": 1
+      },
+      "budget_per_1000": 2.822,
+      "budget_retry_2048": {
+        "budget": 3,
+        "ok": 80
+      },
+      "budget_retry_768": {
+        "budget": 31,
+        "ok": 52
+      },
+      "climates": {
+        "disaster": 132,
+        "ice": 134,
+        "lava": 134
+      },
+      "decisions": 29407,
+      "end": {
+        "cap": 1,
+        "checkmate": 283,
+        "fell": 2,
+        "insufficient": 1,
+        "threefold": 113
+      },
+      "errors": {
+        "effect": 1
+      },
+      "events": {
+        "ability.bash": 113,
+        "ability.boom": 344,
+        "ability.break": 24,
+        "ability.castle": 257,
+        "ability.confident": 148,
+        "ability.fear": 318,
+        "ability.jump": 633,
+        "ability.quick": 427,
+        "ability.shield": 644,
+        "ability.struggle": 11,
+        "ability.zombie": 309,
+        "boom": 344,
+        "boost": 148,
+        "burn": 219,
+        "burned": 51,
+        "capture": 7050,
+        "crown": 11,
+        "fear": 318,
+        "fell": 101,
+        "ignore": 24,
+        "move": 30419,
+        "pass": 1,
+        "promote": 136,
+        "push": 21,
+        "shield": 644,
+        "skill.carpet": 348,
+        "skill.chill": 368,
+        "skill.collapse": 363,
+        "skill.quake": 367,
+        "skill.rock": 353,
+        "skill.wall": 371,
+        "stunned": 505,
+        "wave": 2097,
+        "zombie": 309
+      },
+      "games": 400,
+      "hidden_on_target": {
+        "boom": 1
+      },
+      "lost_again_at_2048": 0,
+      "rejected": 1,
+      "rejected_per_1000": 0.034,
+      "rejected_retry_2048": {
+        "effect": 1
+      },
+      "repetition": {
+        "different_forecasts": 108,
+        "last_cycle_length": {
+          "4": 103,
+          "8": 2,
+          "12": 8
+        },
+        "other_move": 108
+      },
+      "reserve_legal": 3,
+      "reserve_tried": 3,
+      "wins": {
+        "b": 141,
+        "w": 144
+      }
+    }
+  },
+  "hard_examples": {
+    "boom": [
+      {
+        "bar_gap": 13.267,
+        "id": 982,
+        "ply": 58
+      },
+      {
+        "bar_gap": 9.385,
+        "id": 902,
+        "ply": 47
+      },
+      {
+        "bar_gap": 4.28,
+        "id": 883,
+        "ply": 44
+      },
+      {
+        "bar_gap": 4.092,
+        "id": 1093,
+        "ply": 21
+      },
+      {
+        "bar_gap": 3.474,
+        "id": 512,
+        "ply": 57
+      },
+      {
+        "bar_gap": 3.278,
+        "id": 792,
+        "ply": 149
+      }
+    ],
+    "control": [
+      {
+        "bar_gap": 24.684,
+        "id": 940,
+        "ply": 43
+      },
+      {
+        "bar_gap": 22.598,
+        "id": 625,
+        "ply": 27
+      },
+      {
+        "bar_gap": 20.757,
+        "id": 275,
+        "ply": 43
+      },
+      {
+        "bar_gap": 20.624,
+        "id": 1054,
+        "ply": 26
+      },
+      {
+        "bar_gap": 14.683,
+        "id": 1140,
+        "ply": 24
+      },
+      {
+        "bar_gap": 10.488,
+        "id": 781,
+        "ply": 28
+      }
+    ],
+    "early": [
+      {
+        "bar_gap": 33.124,
+        "id": 1066,
+        "ply": 26
+      },
+      {
+        "bar_gap": 31.456,
+        "id": 37,
+        "ply": 21
+      },
+      {
+        "bar_gap": 15.805,
+        "id": 1176,
+        "ply": 94
+      },
+      {
+        "bar_gap": 4.219,
+        "id": 7,
+        "ply": 39
+      },
+      {
+        "bar_gap": 4.218,
+        "id": 446,
+        "ply": 20
+      },
+      {
+        "bar_gap": 3.892,
+        "id": 717,
+        "ply": 19
+      }
+    ],
+    "mobility": [
+      {
+        "bar_gap": 47.432,
+        "id": 588,
+        "ply": 8
+      },
+      {
+        "bar_gap": 26.93,
+        "id": 1018,
+        "ply": 24
+      },
+      {
+        "bar_gap": 24.804,
+        "id": 178,
+        "ply": 32
+      },
+      {
+        "bar_gap": 22.659,
+        "id": 709,
+        "ply": 34
+      },
+      {
+        "bar_gap": 10.106,
+        "id": 989,
+        "ply": 27
+      },
+      {
+        "bar_gap": 7.321,
+        "id": 1108,
+        "ply": 12
+      }
+    ]
+  },
+  "scores": {
+    "all": {
+      "384": {
+        "bar_mae": 1.8714,
+        "cp_mae": 45.8255,
+        "depth": {
+          "0": 4,
+          "1": 996,
+          "2": 983
+        },
+        "finite": 1163,
+        "matches": 818,
+        "missed_decisive": 30,
+        "nodes": 302.5234
+      },
+      "768": {
+        "bar_mae": 1.5402,
+        "cp_mae": 39.9622,
+        "depth": {
+          "0": 1,
+          "1": 354,
+          "2": 1628
+        },
+        "finite": 1163,
+        "matches": 864,
+        "missed_decisive": 30,
+        "nodes": 423.3999
+      },
+      "bar_delta_768_minus_384_ci95": {
+        "high": -0.1471,
+        "low": -0.544,
+        "pairs": 824
+      },
+      "positions": 1983,
+      "reference_complete": 1243,
+      "reference_depth": {
+        "1": 14,
+        "2": 726,
+        "3": 1243
+      },
+      "selective": {
+        "bar_mae": 1.6823,
+        "cp_mae": 42.7601,
+        "depth": {
+          "0": 2,
+          "1": 672,
+          "2": 1309
+        },
+        "finite": 1163,
+        "matches": 837,
+        "missed_decisive": 30,
+        "nodes": 380.0524
+      },
+      "static": {
+        "changed": 312,
+        "finite": 1163,
+        "mae_042": 159.1453,
+        "mae_100": 124.3491
+      }
+    },
+    "test": {
+      "384": {
+        "bar_mae": 2.4664,
+        "cp_mae": 51.1974,
+        "depth": {
+          "1": 208,
+          "2": 187
+        },
+        "finite": 233,
+        "matches": 165,
+        "missed_decisive": 6,
+        "nodes": 305.1696
+      },
+      "768": {
+        "bar_mae": 1.6548,
+        "cp_mae": 39.4421,
+        "depth": {
+          "1": 62,
+          "2": 333
+        },
+        "finite": 233,
+        "matches": 178,
+        "missed_decisive": 6,
+        "nodes": 422.519
+      },
+      "bar_delta_768_minus_384_ci95": {
+        "high": -0.2261,
+        "low": -1.5589,
+        "pairs": 168
+      },
+      "positions": 395,
+      "reference_complete": 249,
+      "reference_depth": {
+        "1": 1,
+        "2": 145,
+        "3": 249
+      },
+      "selective": {
+        "bar_mae": 2.1645,
+        "cp_mae": 45.0129,
+        "depth": {
+          "1": 137,
+          "2": 258
+        },
+        "finite": 233,
+        "matches": 173,
+        "missed_decisive": 6,
+        "nodes": 385.5924
+      },
+      "static": {
+        "changed": 61,
+        "finite": 233,
+        "mae_042": 165.0644,
+        "mae_100": 129.9227
+      }
+    },
+    "train": {
+      "384": {
+        "bar_mae": 1.7789,
+        "cp_mae": 45.0654,
+        "depth": {
+          "0": 3,
+          "1": 587,
+          "2": 602
+        },
+        "finite": 703,
+        "matches": 493,
+        "missed_decisive": 16,
+        "nodes": 300.7903
+      },
+      "768": {
+        "bar_mae": 1.5266,
+        "cp_mae": 40.5619,
+        "depth": {
+          "1": 223,
+          "2": 969
+        },
+        "finite": 703,
+        "matches": 527,
+        "missed_decisive": 16,
+        "nodes": 422.9178
+      },
+      "bar_delta_768_minus_384_ci95": {
+        "high": -0.0443,
+        "low": -0.4765,
+        "pairs": 495
+      },
+      "positions": 1192,
+      "reference_complete": 749,
+      "reference_depth": {
+        "1": 10,
+        "2": 433,
+        "3": 749
+      },
+      "selective": {
+        "bar_mae": 1.5649,
+        "cp_mae": 41.7795,
+        "depth": {
+          "0": 1,
+          "1": 399,
+          "2": 792
+        },
+        "finite": 703,
+        "matches": 506,
+        "missed_decisive": 16,
+        "nodes": 377.8255
+      },
+      "static": {
+        "changed": 183,
+        "finite": 703,
+        "mae_042": 158.9943,
+        "mae_100": 128.6259
+      }
+    },
+    "validation": {
+      "384": {
+        "bar_mae": 1.5496,
+        "cp_mae": 42.6652,
+        "depth": {
+          "0": 1,
+          "1": 201,
+          "2": 194
+        },
+        "finite": 227,
+        "matches": 160,
+        "missed_decisive": 8,
+        "nodes": 305.101
+      },
+      "768": {
+        "bar_mae": 1.4654,
+        "cp_mae": 38.6388,
+        "depth": {
+          "0": 1,
+          "1": 69,
+          "2": 326
+        },
+        "finite": 227,
+        "matches": 159,
+        "missed_decisive": 8,
+        "nodes": 425.7298
+      },
+      "bar_delta_768_minus_384_ci95": {
+        "high": 0.1353,
+        "low": -0.298,
+        "pairs": 161
+      },
+      "positions": 396,
+      "reference_complete": 245,
+      "reference_depth": {
+        "1": 3,
+        "2": 148,
+        "3": 245
+      },
+      "selective": {
+        "bar_mae": 1.5511,
+        "cp_mae": 43.4846,
+        "depth": {
+          "0": 1,
+          "1": 136,
+          "2": 259
+        },
+        "finite": 227,
+        "matches": 158,
+        "missed_decisive": 8,
+        "nodes": 381.2298
+      },
+      "static": {
+        "changed": 68,
+        "finite": 227,
+        "mae_042": 153.5374,
+        "mae_100": 105.3833
+      }
+    }
+  },
+  "sha256_uncompressed": "3bf2af39b20d895580b012f4ff00c3931b2b7e7d9284527eb3d4c85713e2e2c6",
+  "skipped_probes": {
+    "duplicate": 12,
+    "short": 5
+  },
+  "threshold": 35
+}

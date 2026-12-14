@@ -1,0 +1,42 @@
+{
+  "collapse_no_target": {
+    "decisions": 1438,
+    "budget": 0,
+    "rejected": 0,
+    "valid768": 0,
+    "valid2048": 0,
+    "reserveLegal": 0
+  },
+  "collapse_target": {
+    "decisions": 342,
+    "budget": 166,
+    "rejected": 0,
+    "valid768": 106,
+    "valid2048": 145,
+    "reserveLegal": 21
+  },
+  "other": {
+    "decisions": 148884,
+    "budget": 115,
+    "rejected": 54,
+    "valid768": 96,
+    "valid2048": 114,
+    "reserveLegal": 1
+  },
+  "rock_no_target": {
+    "decisions": 1243,
+    "budget": 0,
+    "rejected": 1,
+    "valid768": 0,
+    "valid2048": 0,
+    "reserveLegal": 0
+  },
+  "rock_target": {
+    "decisions": 376,
+    "budget": 179,
+    "rejected": 0,
+    "valid768": 122,
+    "valid2048": 164,
+    "reserveLegal": 15
+  }
+}
