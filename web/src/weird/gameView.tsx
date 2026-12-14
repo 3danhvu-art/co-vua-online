@@ -1,11 +1,12 @@
 /** Phần dùng chung của các trang chơi Weird trên máy (hai người chung máy, đấu với máy). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isSwapAction, type Loadout, loadoutErrors,
+  envOf, weirdAttacks, type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isSwapAction, type Loadout, loadoutErrors,
   type MoveInput, nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
   type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
-import { outcomeSfx } from '../audio/chessSfx';
+import { promotionSfx, skinMoveSfx } from '../audio/skinSfx';
+import { outcomeSfx, playResultOrMove, useSfxSkin } from '../audio/chessSfx';
 import { playSfx, soundManager } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -198,6 +199,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     return { id: moves.length, shots, sounds: turnSounds(events, previous.extra !== null) };
   }, [played, last, viewer]);
 
+  const skinId = useSfxSkin();
   const prevLenRef = useRef(moves.length);
   useEffect(() => {
     const steppedOne = moves.length === prevLenRef.current + 1;
@@ -205,26 +207,49 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     setAnimated(steppedOne ? lastPlayed : undefined);
     if (!steppedOne) return;
     if (status.over) {
-      playSfx(outcomeSfx(status.winner ?? null, perspectiveColor));
+      playResultOrMove(outcomeSfx(status.winner ?? null, perspectiveColor, skinId), skinId, status.reason === 'checkmate');
       return;
     }
     // Đánh bài, đổi bài, nước giả: không phải nước đi nên không kêu tiếng đi quân (chưa có âm thanh riêng cho bài).
     if (!lastAction || !isMoveAction(lastAction) || lastPlayed?.events.some((e) => e.type === 'pass')) return;
     // Người đang ngồi trước máy lúc này: bên vừa đi (hai người một máy, màn chuyền máy chưa hiện) hoặc bên xem cố định.
     const listener = seenBy === 'turn' ? before(played.length - 1).turn : seenBy;
+    const promoting = lastPlayed?.events.some(e => e.type === 'promote');
+    if (promoting && last && moved) {
+      const cue = promotionSfx(skinId, sideOf(moved.piece));
+      if (cue !== 'promote') {
+        playSfx(cue);
+        return;
+      }
+    }
     if (status.check && !(listener !== null && weirdCheckHidden(state, listener))) {
-      playSfx('check');
+      const side = state.turn === 'w' ? 'b' : 'w';
+      let checker: PieceType | undefined;
+      if (skinId === 'pet-board') {
+        const visible = listener === null ? state : weirdView(state, listener);
+        const king = state.board.findIndex(p => p?.color === state.turn && p.type === 'k');
+        const env = envOf(state);
+        for (const [sq, p] of state.board.entries()) {
+          if (!p || p.color !== side || env.walls.has(sq) || visible.board[sq]?.id !== p.id) continue;
+          if (!weirdAttacks(state.board, sq, env).includes(king)) continue;
+          checker = visible.board[sq]?.type;
+          if (p.id === moved?.piece) break;
+        }
+      }
+      playSfx(skinMoveSfx(skinId, side, 'check', checker));
       return;
     }
-    if (lastPlayed?.events.some((e) => e.type === 'promote')) {
+    if (promoting) {
       playSfx('promote');
       return;
     }
-    if (lastPlayed?.events.some((e) => e.type === 'capture')) {
-      playSfx('capture');
-      return;
-    }
-    playSfx('move');
+    const action = lastPlayed?.events.some(e => e.type === 'capture') ? 'capture' : 'move';
+    // Only use the skin cue for a visible move with a landing effect.
+    const shownBoard = listener === null ? state.board : weirdView(state, listener).board;
+    const landed = moved && shownBoard[squareIndex(moved.to)];
+    playSfx(last && moved && landed?.id === moved.piece
+      ? skinMoveSfx(skinId, landed.color, action, landed.type)
+      : action);
   }, [moves.length, lastPlayed, perspectiveColor]);
 
   return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };

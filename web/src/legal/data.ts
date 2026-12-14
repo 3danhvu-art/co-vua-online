@@ -207,6 +207,8 @@ export const LEGAL_SECTIONS: readonly LegalSection[] = [
         id: 'licenses-4',
         heading: 'Điều 4. Liên hệ & Ghi nhận bản quyền',
         body: [
+          'Hai tiếng chiếu của skin Pet được cắt, đổi tốc độ, lọc và cân âm từ “Barking of a dog 2” của Amada44 (quân Xe) và “Nymphicus hollandicus call” của ZooFari (quân Mã) trên Wikimedia Commons.',
+          'Hai bản phối này được chia sẻ theo CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Danh sách nguồn và liên kết bản thu gốc có tại /audio/sfx/skins/SOURCES.md.',
           'Mọi góp ý về điều khoản, báo cáo vi phạm Fair Play hoặc thắc mắc bản quyền xin liên hệ trực tiếp với nhóm phát triển qua kho lưu trữ chính thức của WeirdChess.',
         ],
       },

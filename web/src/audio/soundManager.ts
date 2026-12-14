@@ -1,3 +1,4 @@
+import { skinSounds } from './skinSfx';
 import { isSoundPackId, ONLINE_SFX_NAMES, SFX_NAMES, WEIRD_SFX_NAMES, type SfxName, type SoundPackId, type WeirdSfxName } from './themes';
 
 export const AUDIO_SETTINGS_KEY = 'co-vua:audio-settings';
@@ -147,7 +148,7 @@ export function sfxUrl(
   baseUrl = import.meta.env.BASE_URL ?? '/',
 ): string {
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const folder = name.startsWith('weird-') ? 'weird' : name.startsWith('online-') ? 'online' : pack;
+  const folder = name.startsWith('skin-') ? 'skins' : name.startsWith('weird-') ? 'weird' : name.startsWith('online-') ? 'online' : pack;
   return `${normalizedBase}audio/sfx/${folder}/${name}.wav`;
 }
 
@@ -281,6 +282,14 @@ export function createSoundManager(options: ManagerOptions = {}) {
     for (let i = 0; i < SFX_NAMES.length; i += PRELOAD_CONCURRENCY) {
       const batch = SFX_NAMES.slice(i, i + PRELOAD_CONCURRENCY);
       await Promise.all(batch.map((name) => loadBuffer(name, targetPack)));
+    }
+  }
+
+  async function preloadSkinSfx(id: string): Promise<void> {
+    if (!settings.sfxEnabled) return;
+    const names = skinSounds(id);
+    for (let i = 0; i < names.length; i += PRELOAD_CONCURRENCY) {
+      await Promise.all(names.slice(i, i + PRELOAD_CONCURRENCY).map(name => loadBuffer(name, settings.soundPack)));
     }
   }
 
@@ -458,6 +467,7 @@ export function createSoundManager(options: ManagerOptions = {}) {
     updateSettings,
     reloadSettings,
     preloadPack,
+    preloadSkinSfx,
     preloadOnlineSfx,
     preloadWeirdSfx,
     scheduleWeirdSfx,

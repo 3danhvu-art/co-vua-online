@@ -1,3 +1,4 @@
+import type { SkinSfxName } from './skinSfx';
 import type { MessageKey } from '../i18n/messages/vi';
 export type VisualThemeId = 'classic-dark' | 'meadow-light' | 'sakura-blossom' | 'royal-crimson';
 export type SoundPackId = 'chess-default' | 'chess-electronic' | 'pixel-default' | VisualThemeId;
@@ -33,6 +34,7 @@ export type SfxName =
   | 'clock-low'
   | 'ui-click'
   | typeof ONLINE_SFX_NAMES[number]
+  | SkinSfxName
   | WeirdSfxName;
 
 export const SOUND_PACK_IDS: readonly SoundPackId[] = [

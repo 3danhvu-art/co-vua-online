@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { SkinProvider } from '../ui/SkinProvider';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { classifyChessMoveSfx, useClockLowSfx, useMoveSfx, useOutcomeSfx } from './chessSfx';
@@ -167,4 +168,28 @@ describe('SFX hooks & UI click listener', () => {
     fireEvent.change(getByTestId('select'), { target: { value: 'vi' } });
     expect(manager.playSfx).toHaveBeenCalledTimes(5);
   });
+});
+
+it('Royal Crimson plays the crown once on mate only and keeps cancellation separate', () => {
+  const spy = vi.spyOn(soundModule, 'playSfx').mockReturnValue(true);
+  function Result({ reason }: { reason?: string }) {
+    useOutcomeSfx(reason ? { winner: 'b', reason } : null, 'w', reason === 'aborted' ? 'online-game-canceled' : undefined);
+    return null;
+  }
+  const view = (reason?: string) => <SkinProvider><Result reason={reason} /></SkinProvider>;
+  localStorage.setItem('wc-skin', 'royal-crimson');
+  try {
+    const { rerender } = render(view());
+    for (const reason of ['aborted', 'timeout', 'resign', 'checkmate']) {
+      rerender(view(reason));
+      rerender(view(reason));
+      rerender(view());
+    }
+    expect(spy.mock.calls.map(call => call[0])).toEqual([
+      'online-game-canceled', 'skin-crimson-lose', 'skin-crimson-lose', 'skin-crimson-mate', 'skin-crimson-lose',
+    ]);
+  } finally {
+    localStorage.removeItem('wc-skin');
+    delete document.documentElement.dataset.skin;
+  }
 });

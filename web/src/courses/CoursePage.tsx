@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getStatus, playMove, type Promotion, replay } from 'shared';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from '../analysis/openings';
 import { playLine } from '../analysis/material';
-import { classifyChessMoveSfx } from '../audio/chessSfx';
+import { classifyChessMoveSfx, useSfxSkin } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
 import GameBoard from '../game/GameBoard';
 import { createDebouncedSync, type LearningProgressSnapshot, type SyncClient } from '../lib/progressSync';
@@ -250,6 +250,7 @@ function LessonRunner({
   onNext?: () => void;
 }) {
   const { t } = useLocale();
+  const skinId = useSfxSkin();
   type LessonSession = {
     ownerId: string;
     moves: string[];
@@ -348,7 +349,7 @@ function LessonRunner({
       return;
     }
 
-    const moveSfx = classifyChessMoveSfx(nextMoves, { fen: lesson.fen, pieceOnly: true });
+    const moveSfx = classifyChessMoveSfx(nextMoves, { fen: lesson.fen, skinId, pieceOnly: true });
     if (moveSfx) playSfx(moveSfx);
     patchSession((prev) => ({
       ...prev,
@@ -367,7 +368,7 @@ function LessonRunner({
       if (token !== lessonTokenRef.current) return;
       const afterReply = playMove(nextMoves, rFrom, rTo, rPromo, lesson.fen);
       if (afterReply) {
-        const replySfx = classifyChessMoveSfx(afterReply, { fen: lesson.fen, pieceOnly: true });
+        const replySfx = classifyChessMoveSfx(afterReply, { fen: lesson.fen, skinId, pieceOnly: true });
         if (replySfx) playSfx(replySfx);
         patchSession((prev) => ({
           ...prev,

@@ -96,7 +96,7 @@ export default function EndgameDrill({ drill, createEngine = loadStockfish, onBa
     : undefined;
 
   useMoveSfx(moves, { fen: drill.fen, perspectiveColor: playerSide, enabled: !status.over });
-  useOutcomeSfx(status.over ? { winner: status.winner } : null, playerSide, drillOutcomeSfx);
+  useOutcomeSfx(status.over ? status : null, playerSide, drillOutcomeSfx);
 
   const statusLabel = wonDrill
     ? t('endgameDrill.goalReachedIn0Moves', playerMovesCount)

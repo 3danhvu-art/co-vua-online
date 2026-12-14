@@ -36,6 +36,7 @@ export { SKILLS_OF } from './weather/types';
 export { initWeather } from './weather';
 export { envOf } from './weather/env';
 export { SKILL_INFO } from './weather/skills';
+export { attacks as weirdAttacks } from './moves';
 export type { MoveKind, WeirdEvent, WeirdMove } from './moves';
 export { analyseWeird, toMoveInput, type WeirdAnalysis } from './engine';
 export { searchWeirdBot, type BotSearch, type Candidate } from './bot/search';
