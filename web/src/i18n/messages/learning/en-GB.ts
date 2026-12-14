@@ -36,7 +36,7 @@ export default {
   "report.yourOpeningAccuracyWas0": "Your opening accuracy was {0}%. Review standard openings and defences to reach more comfortable middlegames.",
   "report.openTheOpeningAndDefense": "Open the opening and defence lessons",
   "report.practiceTacticsPuzzles": "Practise tactics puzzles",
-  "analysisBoard.autoAnalyzeSettings": "Auto-analyse ({0} lines · Depth {1})",
+  "analysisBoard.autoAnalyzeSettings": "Auto-analyse ({0} lines)",
   "botLevel.elo2800.tagline": "Super grandmaster play with tight defence and sustained pressure",
   "soundPack.royal-crimson": "Royal Crimson (armour, blades, and brass)",
 } satisfies Partial<Record<keyof typeof vi, string>>;

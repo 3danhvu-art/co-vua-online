@@ -1,7 +1,8 @@
 import type { MessageKey } from '../i18n/messages/vi';
 import { classify } from './classify';
 import { moveFacts } from './facts';
-import { BOARD_DEPTH, type Eval, type MoveKind, toWhite } from './judge';
+import { finalEval, type Eval, type MoveKind, toWhite } from './judge';
+import { BASIC_ANALYSIS } from './settings';
 import { playLine } from './material';
 import { type Book, bookInfo, bookKey } from './openings';
 
@@ -23,8 +24,10 @@ export type BoardArrow = {
   rank?: number;
 };
 
-export function suggestedMoves(fen: string, evaluation: Eval, book: Book | null) {
-  const provisional = evaluation.depth !== undefined && evaluation.depth < BOARD_DEPTH;
+export function suggestedMoves(
+  fen: string, evaluation: Eval, book: Book | null, previousFen?: string,
+  provisional = evaluation.depth !== undefined && evaluation.depth < BASIC_ANALYSIS.depth,
+) {
   const seen = new Set<string>();
   return evaluation.lines.flatMap((line, index) => {
     const lan = line.moves[0];
@@ -33,18 +36,21 @@ export function suggestedMoves(fen: string, evaluation: Eval, book: Book | null)
     if (!next.san.length) return [];
     seen.add(lan);
     const nextFen = next.chess.fen();
-    const score = toWhite(line.score, next.chess.turn() === 'w' ? 'b' : 'w');
-    const after = { score, lines: [{ score: toWhite(line.score, 'b'), moves: line.moves.slice(1) }], best: line.moves[1] ?? null };
+    const after = finalEval([], nextFen) ?? {
+      score: toWhite(line.score, next.chess.turn() === 'w' ? 'b' : 'w'),
+      lines: [{ score: toWhite(line.score, 'b'), moves: line.moves.slice(1) }],
+      best: line.moves[1] ?? null,
+    };
     // Partial PVs can be explored immediately, but not presented as graded moves.
     const inBook = book?.has(bookKey(nextFen)) && bookInfo(book, [next.san[0]], fen).plies === 1;
-    const kind = inBook ? 'book' : provisional ? null : classify(moveFacts(fen, lan, evaluation, after, false));
+    const kind = inBook ? 'book' : provisional ? null : classify(moveFacts(fen, lan, evaluation, after, false, previousFen));
     const guide = kind && Object.hasOwn(ARROW_COLORS, kind) ? kind as GuideKind : undefined;
     const arrow: BoardArrow | undefined = !kind || guide ? {
       startSquare: lan.slice(0, 2), endSquare: lan.slice(2, 4),
       id: lan, rank: index + 1, kind: guide,
       color: guide ? ARROW_COLORS[guide] : 'var(--promo-ink-2)',
     } : undefined;
-    return [{ lan, kind, score, san: playLine(fen, line.moves, 6).san.join(' '), arrow }];
+    return [{ lan, kind, score: after.score, san: playLine(fen, line.moves, 6).san.join(' '), arrow }];
   });
 }
 

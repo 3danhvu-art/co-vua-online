@@ -4,7 +4,6 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, getStatus, playMove, replay } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
-import { type Eval, finalEval, toWhite } from '../analysis/judge';
 import Review from '../analysis/Review';
 import { type Book, loadBook as defaultLoadBook } from '../analysis/openings';
 import { loadShowEval, saveShowEval } from '../analysis/settings';
@@ -38,6 +37,7 @@ import { type BotMatch, loadBotMatch, saveBotMatch } from './storage';
 import { tokenColor } from '../ui/token';
 import {
   botTiming,
+  tacticalDepth,
   capBotGoCommand,
   NORMAL_BOT_MS,
   type ClockState,
@@ -291,15 +291,15 @@ function Playing({
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [reviewing, setReviewing] = useState(false);
   const botBook = useRef<Promise<Book | null> | null>(null);
-  const [botEval, setBotEval] = useState<{ position: string; value: Eval } | null>(null);
   const position = moves.join(' ');
   const showEval = !guest && evalPreference;
   const showMoveEffects = !guest && moveEffects;
   const coaching = !guest && coachMode !== 'off';
   const botTurn = !isOver && activeTurn !== null && activeTurn !== you;
-  // Ván thường chỉ tra ECO. HLV giữ các kết quả sâu nhưng nhường CPU cho lượt máy.
+  // Only the independent judge can score the board. Give the bot the CPU on its turn.
   const analysis = useAnalysis(moves, !reviewing && (coaching || showEval), {
-    createEngine, loadBook, fen, paused: !coaching || botTurn || !engineReady, analyzeCurrent: coaching && !isOver,
+    createEngine, loadBook, fen, paused: botTurn || !engineReady || (!coaching && !moves.length),
+    analyzeCurrent: coaching && !isOver, latestOnly: !coaching,
   });
   const reviewed = coaching ? analysis.reviewed : analysis.reviewed.map((move) => move?.kind === 'book' ? move : undefined);
   const orientation = you === 'w' ? 'white' : 'black';
@@ -398,17 +398,11 @@ function Playing({
     const botRemainingMs = clockRef.current
       ? (botColor === 'w' ? clockRef.current.whiteMs : clockRef.current.blackMs)
       : null;
-    const go = capBotGoCommand(settings.go, botRemainingMs, chess.inCheck());
+    const go = capBotGoCommand(settings.go, botRemainingMs, tacticalDepth(legal, chess.inCheck()));
     let quick = legal.length === 1;
     let fallback: EngineMove = { from: first.from, to: first.to, promotion: first.promotion as EngineMove['promotion'] };
     let bookTimer: number | undefined;
     let moveTimer: number | undefined;
-
-    function showScore(id: string, { score, depth }: Pick<EngineMove, 'score' | 'depth'>) {
-      if (guest || signal.aborted || !score) return;
-      // Không đưa điểm tạm vào cache trọng tài, gợi ý HLV hay đánh giá nước đi.
-      setBotEval({ position: id, value: { score: toWhite(score, botColor), depth, best: null, lines: [] } });
-    }
 
     function onProgress(info: Analysis) {
       const pv = legal.find((m) => m.lan === info.best);
@@ -417,7 +411,6 @@ function Playing({
         from: pv.from, to: pv.to, promotion: pv.promotion as EngineMove['promotion'],
         score: info.score, depth: info.depth,
       };
-      if (showEval && !coaching) showScore(position, info);
     }
 
     async function think(): Promise<EngineMove> {
@@ -448,7 +441,6 @@ function Playing({
       }
       const next = playMove(moves, move.from, move.to, move.promotion, fen);
       if (!next) return setFailed(true);
-      showScore(next.join(' '), move);
       onChange(next, nextClock);
     }
 
@@ -519,7 +511,6 @@ function Playing({
       ? buildCoachAdvice(analysis.reviewed[undoTo], true, coachMode, t)
       : null);
 
-  const liveEval = status.over ? finalEval(moves, fen) : botEval?.position === position ? botEval.value : undefined;
   const currentEval = coaching ? analysis.evals[moves.length] : undefined;
   const bestForPlayer = engineReady && !isOver && !botTurn ? currentEval?.best ?? null : null;
   const currentFen = replay(moves, fen).fen();
@@ -607,10 +598,11 @@ function Playing({
       player={renderPlayerBar(you)}
       evaluation={guest ? undefined : showEval ? (
         <EvalBar
-          evals={coaching ? analysis.evals : [liveEval ?? undefined]}
-          step={coaching ? moves.length : 0}
+          evals={analysis.meterEvals}
+          step={moves.length}
+          book={reviewed.at(-1)?.kind === 'book'}
           orientation={orientation}
-          failed={coaching ? analysis.failed : failed || !botTurn}
+          failed={analysis.failed || failed || (!coaching && !moves.length)}
         />
       ) : null}
       board={
@@ -706,7 +698,7 @@ function Playing({
               {t('showEvaluation')}
             </label>
           )}
-          {coaching && analysis.failed && <EngineError onRetry={analysis.retry} />}
+          {(coaching || showEval) && analysis.failed && <EngineError onRetry={analysis.retry} />}
           {showEval && feedbackIndex >= 0 && (coaching || reviewed[feedbackIndex]) && (
             <div className="wcc-eval-feedback">
               <MoveCard

@@ -101,6 +101,14 @@ describe('buildCoachReport', () => {
     expect(report.recommendation.to).toBe('/puzzles');
   });
 
+  it('tính cả báo cáo và giai đoạn theo nước đã chấm kể cả khi điểm thế cờ thay đổi', () => {
+    const fen = '4k2r/8/8/8/8/8/8/R3K3 b - - 0 1';
+    const evals = [0, 130].map((cp) => ({ score: { cp }, best: null, lines: [] }));
+    const report = buildCoachReport(['Rh7'], [rev('best', 0)], 'b', undefined, { fen, evals });
+    expect(report.overallAccuracy).toBe(100);
+    expect(report.phases.endgame.accuracy).toBe(100);
+  });
+
   it('tính phía đi trước và giai đoạn từ FEN', () => {
     const fen = '4k2r/8/8/8/8/8/8/R3K3 b - - 0 1';
     const report = buildCoachReport(['Rh7'], [rev('blunder', 40)], 'b', undefined, { fen });

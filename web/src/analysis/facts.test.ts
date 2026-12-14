@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import { classify } from './classify';
+import { explain } from './explain';
+import { suggestedMoves } from './guide';
 import { moveFacts } from './facts';
 import { winChance } from './judge';
 import type { Eval } from './judge';
@@ -102,6 +104,41 @@ describe('moveFacts', () => {
     expect(classify(intoMate)).toBe('blunder');
     expect(intoMate.drop).toBeCloseTo(winChance({ cp: -100 }));
   });
+  it('giữ cùng nhãn và điểm PV2 cho Đen khi thế tiếp theo được đánh giá khả quan hơn', () => {
+    const fen = at('e4').fen();
+    const before = ev(0, [line(0, 'e7e5'), line(-80, 'c7c5')]);
+    const after = ev(10, [line(10, 'g1f3')]);
+    const second = moveFacts(fen, 'c7c5', before, after, false);
+    const suggestion = suggestedMoves(fen, before, null)[1];
+    expect(suggestion.kind).toBe('inaccuracy');
+    expect(classify(second)).toBe(suggestion.kind);
+    expect(second.drop).toBeCloseTo(50 - winChance({ cp: -80 }));
+    expect(second.afterWin).toBeCloseTo(winChance({ cp: -10 }));
+    expect(explain(second, classify(second), null, before.score, after.score).main).toContain('+0.8');
+  });
+
+  it('không trừ điểm nước đồng hạng được xác nhận có đòn chiếu hết', () => {
+    const fen = '8/7P/k7/8/8/8/8/4K3 w - - 0 1';
+    const before = ev(950, [line(950, 'e1e2'), line(950, 'h7h8q')]);
+    const after: Eval = { score: { mate: 7 }, best: 'a6b5', lines: [] };
+    const promotion = moveFacts(fen, 'h7h8q', before, after, false);
+    expect(promotion).toMatchObject({ isBest: true, drop: 0, mateFound: 7 });
+    expect(classify(promotion)).toBe('best');
+  });
+
+  it('dùng kết quả hòa thật khi PV2 gây hết nước đi', () => {
+    const fen = '7k/5K2/6Q1/8/8/8/8/8 w - - 0 1';
+    const before = ev(500, [line(500, 'g6g7'), line(490, 'g6f5')]);
+    const after: Eval = { score: { cp: 0 }, best: null, lines: [], terminal: true };
+    const board = new Chess(fen);
+    board.move('g6f5');
+    expect(board.isStalemate()).toBe(true);
+    const draw = moveFacts(fen, 'g6f5', before, after, false);
+    expect(draw.drop).toBeCloseTo(winChance({ cp: 500 }) - 50);
+    expect(classify(draw)).toBe('blunder');
+    expect(suggestedMoves(fen, before, null)[1]).toMatchObject({ kind: 'blunder', score: { cp: 0 } });
+  });
+
   it('mate fields', () => {
     const start = opening.fen();
     const lines = [line(0, 'f1c4')];

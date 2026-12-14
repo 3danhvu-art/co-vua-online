@@ -8,8 +8,7 @@ import { explain } from './explain';
 import { moveFacts } from './facts';
 import { type Eval, type MoveKind, finalEval, REVIEW_DEPTH, toWhite } from './judge';
 import { type Book, bookInfo, bookKey, loadBook as defaultLoadBook, openingNarrationName } from './openings';
-
-const LINES = 2;
+import { BASIC_ANALYSIS, loadAnalysisDepth, saveAnalysisDepth } from './settings';
 
 export type Reviewed = {
   kind: MoveKind;
@@ -35,8 +34,6 @@ type Options = {
   paused?: boolean;
   /** Coach/Analysis Board still need suggestions for the current book position. */
   analyzeCurrent?: boolean;
-  depth?: 18 | 19 | 20;
-  lines?: number;
   delayMs?: number;
 };
 
@@ -70,8 +67,10 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
   const [dialogueSeed] = useState(() => Math.floor(Math.random() * 30));
   const {
     createEngine = loadStockfish, order = 'latest', loadBook = defaultLoadBook,
-    fen, latestOnly = false, paused = false, analyzeCurrent = false, depth = REVIEW_DEPTH, lines = LINES, delayMs = 0,
+    fen, latestOnly = false, paused = false, analyzeCurrent = false, delayMs = 0,
   } = options;
+  const [depth, setDepth] = useState(loadAnalysisDepth);
+  const { lines } = BASIC_ANALYSIS;
   const engine = useRef<Engine | null>(null);
   const reviewedCache = useRef(new Map<string, {
     kind: MoveKind;
@@ -134,7 +133,14 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
         if (evalCache.has(id)) continue;
         let result = finalEval(prefix, fen);
         if (!result) {
-          engine.current ??= createEngine();
+          // A warm Stockfish hash can change PV1 even at the same fixed depth.
+          // Reset search state, keeping the full game history in the position command.
+          if (engine.current) {
+            await engine.current.newGame?.();
+            if (signal.aborted) return;
+          } else {
+            engine.current = createEngine();
+          }
           const turn = verbose[length]?.color ?? turnAtEnd;
           const onProgress = preview && length === moves.length
             ? (partial: Analysis) => {
@@ -224,12 +230,21 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
   }, [key, scope, version, book, plies, firstPosition, t, locale, dialogueSeed]);
 
   // Show provisional lines on the active board only. Move grades and shared caches use final evals.
-  const evals = enabled && !paused && !failed && preview && liveEval?.id === scope + key && !finalEvals[moves.length]
+  const previewEvals = enabled && !paused && !failed && preview && liveEval?.id === scope + key && !finalEvals[moves.length]
     ? [...finalEvals.slice(0, -1), liveEval.value]
     : finalEvals;
 
   return {
-    evals,
+    depth,
+    changeDepth(next: typeof depth) {
+      setDepth(next);
+      saveAnalysisDepth(next);
+    },
+    evals: finalEvals,
+    currentFinal: finalEvals[moves.length],
+    previewEval: previewEvals[moves.length],
+    meterEvals: (previewEvals[moves.length]?.depth ?? 0) >= REVIEW_DEPTH ? previewEvals : finalEvals,
+    inBook: plies === moves.length,
     reviewed,
     opening,
     book,

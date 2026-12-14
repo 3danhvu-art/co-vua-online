@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import {
   botTiming,
   capBotGoCommand,
+  tacticalDepth,
   createInitialClock,
   formatClockMs,
   hasMatingMaterial,
@@ -59,9 +60,17 @@ describe('bot timeControl', () => {
     expect(botTiming(400)).toEqual({ minMs: 325, deadlineMs: 325 });
   });
 
-  it('giữ độ sâu khi bị chiếu hoặc sắp cạn giờ', () => {
-    expect(capBotGoCommand('go depth 14 movetime 2000', null, true)).toBe('go depth 14 movetime 7500');
-    expect(capBotGoCommand('go depth 15 movetime 2200', 5_000, true)).toBe('go depth 15 movetime 120');
+  it('chỉ tăng độ sâu cho thế khó còn đủ giờ', () => {
+    const depth = (chess: Chess) => tacticalDepth(chess.moves({ verbose: true }), chess.inCheck());
+    expect(depth(new Chess())).toBeUndefined();
+    expect(depth(new Chess('4r1k1/8/8/8/8/8/8/4K3 w - - 0 1'))).toBe(20);
+    expect(depth(new Chess('4r1k1/8/8/8/R7/8/8/2BQKB2 w - - 0 1'))).toBe(18);
+    expect(depth(new Chess('8/8/8/8/8/6k1/8/6rK w - - 0 1'))).toBeUndefined();
+    expect(depth(new Chess('7k/8/8/8/8/8/4p3/K7 w - - 0 1'))).toBe(20);
+    expect(depth(new Chess('8/7P/k7/8/8/8/8/4K3 w - - 0 1'))).toBe(18);
+    expect(capBotGoCommand('go depth 16 movetime 3000', null, 20)).toBe('go depth 20 movetime 7500');
+    expect(capBotGoCommand('go depth 14 movetime 2000', null, 18)).toBe('go depth 18 movetime 5000');
+    expect(capBotGoCommand('go depth 15 movetime 2200', 5_000, 20)).toBe('go depth 15 movetime 120');
     expect(capBotGoCommand('go depth 16', 45_000)).toBe('go depth 16 movetime 450');
   });
 

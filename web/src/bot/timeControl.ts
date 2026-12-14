@@ -1,3 +1,4 @@
+import type { Move } from 'chess.js';
 import type { MessageKey } from '../i18n/messages/vi';
 export { canPossiblyMate as hasMatingMaterial, resolveTimeout, type TimeoutOutcome } from 'shared';
 
@@ -90,13 +91,24 @@ export function botTiming(remainingMs: number | null, quick = false) {
   return { deadlineMs, minMs: Math.min(deadlineMs, quick || underPressure ? MIN_BOT_MS : NORMAL_BOT_MS) };
 }
 
-/** Giữ giới hạn depth kể cả khi phải đi nhanh. Khi bị chiếu có thể nghĩ lâu hơn. */
-export function capBotGoCommand(baseGo: string, remainingMs: number | null, inCheck = false): string {
+// Forced moves bypass search. Spend more time on narrow escapes, promotion
+// races and positions with multiple tactical choices, not routine captures.
+export function tacticalDepth(legal: readonly Move[], inCheck: boolean): 18 | 20 | undefined {
+  if (legal.length <= 1) return;
+  if (legal.length <= 3 || (inCheck && legal.length <= 5)) return 20;
+  if (inCheck || legal.length <= 6 || legal.some((m) => m.promotion)) return 18;
+  const targets = new Set(legal.filter((m) => m.captured && m.captured !== 'p').map((m) => m.to));
+  if (targets.size >= 2 && legal.some((m) => m.san.endsWith('+'))) return 18;
+}
+
+/** Normal Elo depth under clock pressure. Always reserve time for submitting the move. */
+export function capBotGoCommand(baseGo: string, remainingMs: number | null, extraDepth?: 18 | 20): string {
   const time = remainingMs ?? Infinity;
-  const budget = time <= 8_000 ? Math.min(120, Math.max(1, time - 100))
-    : time <= 20_000 ? 250
-    : time <= 45_000 ? 450
-    : inCheck ? MAX_BOT_MS - 500 : null;
-  if (budget === null) return baseGo;
+  if (time > 45_000) {
+    if (!extraDepth) return baseGo;
+    const budget = extraDepth === 20 ? MAX_BOT_MS - 500 : 5_000;
+    return `go depth ${extraDepth} movetime ${budget}`;
+  }
+  const budget = time <= 8_000 ? Math.min(120, Math.max(1, time - 100)) : time <= 20_000 ? 250 : 450;
   return baseGo.replace(/ movetime \d+/, '') + ' movetime ' + budget;
 }

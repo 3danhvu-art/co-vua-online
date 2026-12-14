@@ -95,7 +95,9 @@ export function buildCoachReport(
   function phaseAccuracy(phase: Phase): number | null {
     const range = ranges[phase];
     return range && options.evals
-      ? gameAccuracy(options.evals.slice(range.first, range.last + 1), range.turn)[playerColor]
+      ? gameAccuracy(
+          options.evals.slice(range.first, range.last + 1), range.turn, reviewed.slice(range.first, range.last),
+        )[playerColor]
       : weightedAccuracy(samples[phase]);
   }
 
@@ -136,7 +138,7 @@ export function buildCoachReport(
   }
 
   return {
-    overallAccuracy: options.evals ? gameAccuracy(options.evals, initialTurn)[playerColor] : weightedAccuracy(allSamples),
+    overallAccuracy: options.evals ? gameAccuracy(options.evals, initialTurn, reviewed)[playerColor] : weightedAccuracy(allSamples),
     phases: {
       opening: { label: t('openingName'), accuracy: openingAcc, movesCount: counts.opening },
       middlegame: { label: t('report.middlegame'), accuracy: middleAcc, movesCount: counts.middlegame },
