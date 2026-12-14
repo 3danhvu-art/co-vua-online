@@ -20,6 +20,7 @@ const SKIN_NAMES: Record<string, MessageKey> = {
   'pet-board': 'skin.name.pet-board',
   [HORRORFIC]: 'skin.name.horrorfic-chess',
   'sun-moon-goddess': 'skin.name.sun-moon-goddess',
+  'minimalist': 'skin.name.minimalist',
 };
 
 export function useSkinName() {
@@ -34,6 +35,7 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
   'pet-board': 'skin.desc.pet-board',
   [HORRORFIC]: 'skin.desc.horrorfic-chess',
   'sun-moon-goddess': 'skin.desc.sun-moon-goddess',
+  'minimalist': 'skin.desc.minimalist',
 };
 
 const RARITY_ORDER: readonly CatalogSkin['rarity'][] = ['common', 'rare', 'epic', 'legendary'];

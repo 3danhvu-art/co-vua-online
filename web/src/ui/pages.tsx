@@ -671,6 +671,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 const THEME_NOTES: Record<string, { dark: MessageKey; light: MessageKey }> = {
   'horrorfic-chess': { dark: 'skin.night.horrorfic-chess', light: 'skin.day.horrorfic-chess' },
   'sun-moon-goddess': { dark: 'skin.night.sun-moon-goddess', light: 'skin.day.sun-moon-goddess' },
+  'minimalist': { dark: 'skin.night.minimalist', light: 'skin.day.minimalist' },
 };
 
 export type Settings = { motion: 'system' | 'reduce' | 'full'; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };

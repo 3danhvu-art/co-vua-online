@@ -4,6 +4,7 @@
 @import './skins/pet-board.css';
 @import './skins/horrorfic-chess.css';
 @import './skins/sun-moon-goddess.css';
+@import './skins/minimalist.css';
 /*
  * WeirdChess themes. Switch with <html data-theme="dark|light">.
  * Without data-theme the OS setting decides (prefers-color-scheme).

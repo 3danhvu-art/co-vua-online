@@ -1,0 +1,212 @@
+/* Skin Minimalist (minimalist, huyền thoại — Phi-pixel góc cạnh sắc nét): Kiến trúc Bắc Âu / Bauhaus.
+ * Skin huyền thoại theo nút Ngày/Đêm:
+ * - Ngày (Giấy ấm Bắc Âu): nền giấy ấm (#ebe6dc), bảng (#f7f4ee), viền mực than (#1f2630), nhấn đỏ target (#e53935).
+ * - Đêm (Phiến than kiến trúc): nền xanh than (#18202a), bảng (#202a36), viền phiến (#668096), nhấn đỏ target (#e53935).
+ * Token bàn cờ khớp web/public/art/skins/minimalist/skin.json. */
+
+/* Chung cho Ngày và Đêm: bàn cờ cát ấm / phiến xanh, khung kiến trúc 360px, quân 256x256 vector-sharp. */
+:is(:root, *)[data-skin='minimalist'][data-theme] {
+  --sq-light: #d4cab9;
+  --sq-dark: #668096;
+  --sq-light-img: url('/art/skins/minimalist/light.png');
+  --sq-dark-img: url('/art/skins/minimalist/dark.png');
+  --sq-sel: #d98276;
+  --last-light: #c9b69a;
+  --last-dark: #55768f;
+  --target-dot: #e53935;
+  --capture: #e53935;
+  --board-frame: url('/art/skins/minimalist/frame.png');
+  --dot: #e53935;
+  --dot-edge: #12161c;
+  --dot-glow: none;
+  --coord-l: #2b313a;
+  --coord-d: #ebe6dc;
+  --promote-sq-a: #d4cab9;
+  --promote-sq-b: #668096;
+}
+
+/* Vector-sharp phi-pixel: giữ nét hình học mượt cho bộ quân 256x256 & ảnh preview 180x180. */
+:is(:root, *)[data-skin='minimalist'] :is(.wcb-piece, .wcc-piece, .wcb-frame, .wcs-preview-art, .wcs-preview-board img, .wcw-strip-sq img) {
+  image-rendering: auto;
+}
+
+/* ===== Ngày: Giấy ấm Bắc Âu — cát ấm, phiến xanh, nhấn đỏ tâm ngắm. ===== */
+:is(:root, *)[data-skin='minimalist'][data-theme='light'] {
+  color-scheme: light;
+
+  --page: #ebe6dc;
+  --page-2: #dfd8ca;
+  --page-art:
+    repeating-linear-gradient(0deg, rgba(31, 38, 48, 0.04) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, rgba(31, 38, 48, 0.04) 0 1px, transparent 1px 40px);
+  --page-decor: none;
+  --panel: #f7f4ee;
+  --panel-2: #ebe6dc;
+  --edge: #1f2630;
+  --shadow: #12161c;
+  --text: #1f2630;
+  --text-2: #4f6375;
+
+  --panel-border: 3px solid var(--edge);
+  --title-shadow: none;
+
+  --accent: #e53935;
+  --accent-hi: #ff7d7d;
+  --accent-ink: #ffffff;
+  --accent-text: #c62828;
+  --accent-deco: #e53935;
+  --confirm: #e53935;
+  --confirm-ink: #ffffff;
+  --danger: #c62828;
+  --on-danger: #ffffff;
+  --band: #1f2630;
+  --band-ink: #f7f4ee;
+
+  --capture-style: solid;
+  --hint-arrow: #3b6ea5;
+
+  --ok: #2e7d5b;
+  --warn: #c77826;
+  --bad: #c62828;
+  --energy: #3b6ea5;
+  --energy-text: #284c73;
+  --opp: #55768f;
+  --float-good-ink: #ffffff;
+  --float-bg: #1f2630;
+  --chip-ink: #1f2630;
+  --chip-edge: rgba(18, 22, 28, 0.82);
+
+  --eval-black: #1f2630;
+  --eval-white: #f7f4ee;
+  --eval-ink: #f7f4ee;
+  --eval-midline: #8f9ba8;
+  --eval-divider: #e53935;
+  --eval-score-bg: #1f2630;
+  --eval-pending: #dfd8ca;
+  --side-w-fill: #f7f4ee;
+  --side-w-edge: #1f2630;
+  --side-b-fill: #2b313a;
+  --side-b-edge: #668096;
+  --backdrop: rgb(18 22 28 / 72%);
+  --overlay: rgba(18, 22, 28, 0.55);
+  --lift-shadow: rgba(18, 22, 28, 0.24);
+
+  --hero-ring: #f7f4ee;
+  --callout-b-bg: #e2e8ee;
+  --callout-b-ink: #3c4f61;
+  --callout-b-strong: #1f2630;
+  --callout-icon: #e53935;
+  --ticker-a: #e53935;
+  --ticker-b: #668096;
+  --promo-bg: #1f2630;
+  --promo-ink: #f7f4ee;
+  --promo-ink-2: #d4cab9;
+  --promo-edge: #f7f4ee;
+  --promo-accent: #e53935;
+  --promo-accent-2: #ff7d7d;
+  --promo-final-bg: #1f2630;
+  --promo-final-ink: #f7f4ee;
+
+  --sb-track: #ebe6dc;
+  --sb-dot: #c9b69a;
+  --sb-thumb: #668096;
+  --sb-hi: #8fa6ba;
+  --sb-lo: #3f5568;
+  --sb-edge: #1f2630;
+}
+
+/* ===== Đêm: Phiến than kiến trúc — xanh than tối giản, nhấn đỏ tâm ngắm. ===== */
+:is(:root, *)[data-skin='minimalist'][data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #18202a;
+  --page-2: #121820;
+  --page-art:
+    repeating-linear-gradient(0deg, rgba(102, 128, 150, 0.08) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, rgba(102, 128, 150, 0.08) 0 1px, transparent 1px 40px);
+  --page-decor: none;
+  --panel: #202a36;
+  --panel-2: #283442;
+  --edge: #668096;
+  --shadow: #0a0d12;
+  --text: #ebe6dc;
+  --text-2: #a5b8c9;
+
+  --panel-border: 3px solid var(--edge);
+  --title-shadow: none;
+
+  --accent: #e53935;
+  --accent-hi: #ff7d7d;
+  --accent-ink: #ffffff;
+  --accent-text: #ff7d7d;
+  --accent-deco: #e53935;
+  --confirm: #e53935;
+  --confirm-ink: #ffffff;
+  --danger: #ff5252;
+  --on-danger: #12161c;
+  --band: #0e131a;
+  --band-ink: #ebe6dc;
+
+  --capture-style: solid;
+  --hint-arrow: #7aa6cc;
+
+  --ok: #6cc494;
+  --warn: #f0b45c;
+  --bad: #ff7d7d;
+  --energy: #7aa6cc;
+  --energy-text: #7aa6cc;
+  --opp: #c9b69a;
+  --float-good-ink: #12161c;
+  --float-bg: #0e131a;
+  --chip-ink: #12161c;
+  --chip-edge: rgba(10, 13, 18, 0.86);
+
+  --eval-black: #0e131a;
+  --eval-white: #ebe6dc;
+  --eval-ink: #ebe6dc;
+  --eval-midline: #55768f;
+  --eval-divider: #e53935;
+  --eval-score-bg: #0e131a;
+  --eval-pending: #283442;
+  --side-w-fill: #ebe6dc;
+  --side-w-edge: #668096;
+  --side-b-fill: #18202a;
+  --side-b-edge: #7aa6cc;
+  --backdrop: rgb(10 13 18 / 78%);
+  --overlay: rgba(10, 13, 18, 0.64);
+  --lift-shadow: rgba(0, 0, 0, 0.45);
+
+  --hero-ring: #ebe6dc;
+  --callout-b-bg: #283442;
+  --callout-b-ink: #a5b8c9;
+  --callout-b-strong: #ebe6dc;
+  --callout-icon: #ff7d7d;
+  --ticker-a: #ff7d7d;
+  --ticker-b: #7aa6cc;
+  --promo-bg: #0e131a;
+  --promo-ink: #ebe6dc;
+  --promo-ink-2: #a5b8c9;
+  --promo-edge: #668096;
+  --promo-accent: #e53935;
+  --promo-accent-2: #ff7d7d;
+  --promo-final-bg: #202a36;
+  --promo-final-ink: #ebe6dc;
+
+  --sb-track: #18202a;
+  --sb-dot: #364759;
+  --sb-thumb: #668096;
+  --sb-hi: #8fa6ba;
+  --sb-lo: #3f5568;
+  --sb-edge: #0e131a;
+}
+
+/* Ô chọn Ngày/Đêm trong Cài đặt khi đang mặc Minimalist: mẫu màu theo chính skin. */
+[data-skin='minimalist'] .t-dark .wcp-swatch i:nth-child(1) { background: #18202a; }
+[data-skin='minimalist'] .t-dark .wcp-swatch i:nth-child(2) { background: #668096; }
+[data-skin='minimalist'] .t-dark .wcp-swatch i:nth-child(3) { background: #2b313a; }
+[data-skin='minimalist'] .t-dark .wcp-swatch i:nth-child(4) { background: #e53935; }
+[data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(1) { background: #ebe6dc; }
+[data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(2) { background: #d4cab9; }
+[data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(3) { background: #668096; }
+[data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(4) { background: #e53935; }
+[data-skin='minimalist'] .t-system .wcp-swatch { background: linear-gradient(90deg, #18202a 50%, #ebe6dc 50%); }

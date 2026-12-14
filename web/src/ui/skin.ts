@@ -24,6 +24,7 @@ export const SKINS: Record<string, SkinDef> = {
   // Huyền thoại: theo Ngày/Đêm (Ngày phe trắng, Đêm phe đen).
   [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true },
   'sun-moon-goddess': { id: 'sun-moon-goddess', baseTheme: null, pieces: true, preview: true },
+  'minimalist': { id: 'minimalist', baseTheme: null, pieces: true, preview: true },
 };
 
 const KEY = 'wc-skin';
