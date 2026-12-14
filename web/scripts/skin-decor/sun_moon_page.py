@@ -18,7 +18,7 @@ import os
 import random
 from PIL import Image
 from scene_px import Layer, gradient, fog, glow, hills, hx, mix, bay
-from sun_moon_figures import outline, ellipse, person, bird, sun_statue, moon_statue, moon_house
+from sun_moon_figures import outline, ellipse, person, bird, sun_statue, moon_statue, moon_house, moon_offerings
 
 W, H = 640, 360
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -463,6 +463,98 @@ def glow_flower(L, x, y, c, ch):
     L.put(x, y - 6, ch)
 
 
+
+def far_mountains(img, P):
+    """Ba lớp núi xa sau hồ. Lớp xa nhất nhạt và có tuyết trên đỉnh (bên phải trăng sáng hơn), lớp giữa có vách đá,
+    lớp gần là đồi thấp làm nền cho chùa và làng."""
+    W, H = img.width, img.height
+    rnd = random.Random(31)
+    ranges = [
+        # (đáy, [(x đỉnh, độ cao, nửa bề rộng)], màu thân, màu sườn sáng, có tuyết)
+        (262, [(-10, 62, 70), (70, 48, 52), (150, 70, 64), (250, 54, 58), (330, 66, 60), (420, 58, 56), (500, 74, 62),
+               (600, 60, 60), (660, 50, 50)], mix(P['sh1'], P['o0'], 0.35), mix(P['sh1'], P['l1'], 0.3), True),
+        (266, [(30, 34, 46), (120, 42, 50), (215, 30, 44), (300, 40, 46), (390, 36, 50), (470, 44, 48), (560, 32, 44),
+               (640, 38, 50)], P['sh1'], mix(P['sh1'], P['l1'], 0.18), False),
+        (270, [(0, 14, 60), (110, 18, 70), (230, 12, 60), (305, 24, 48), (420, 16, 70), (520, 12, 60), (620, 18, 60)],
+         P['sh0'], mix(P['sh0'], P['sh1'], 0.5), False),
+    ]
+    for (base, peaks, body, lit, snow) in ranges:
+        L = Layer(W, H)
+        top = [base] * W
+        for x in range(W):
+            h = 0
+            for (px_, ph, hw) in peaks:
+                d = abs(x - px_) / hw
+                if d < 1:
+                    h = max(h, ph * (1 - d) ** 1.15 + math.sin(x * 0.37 + px_) * 1.2 * (1 - d))
+            top[x] = int(base - h)
+        bottom = H if base >= 270 else base + 6  # lớp gần nhất phủ xuống tận mặt đất
+        for x in range(W):
+            for y in range(top[x], bottom):
+                L.put(x, y, body)
+        for (px_, ph, hw) in peaks:  # sườn phải bắt sáng, gờ đá chéo
+            for x in range(px_, px_ + hw):
+                if 0 <= x < W:
+                    u = (x - px_) / hw
+                    for y in range(top[x], min(base, top[x] + int(ph * 0.55 * (1 - u)) + 2)):
+                        if bay(x, y) < 0.55 * (1 - u):
+                            L.put(x, y, lit)
+            if snow and ph > 50:
+                for x in range(px_ - 7, px_ + 8):
+                    if 0 <= x < W:
+                        for y in range(top[x], top[x] + 4 + rnd.randint(0, 2)):
+                            if bay(x, y) < 0.8 - abs(x - px_) / 10:
+                                L.put(x, y, mix(P['l2'], P['l3'], 0.4) if x >= px_ else P['l1'])
+        img.alpha_composite(L.img)
+        fog(img, P['o0'], base - 4, 6, 0.32, seed=base, wave=2)
+
+
+def far_village(img, P):
+    """Chùa tháp năm tầng trên đồi bên trái hồ, làng mái cong giữa hai đồi và vài nhà bên phải; mọi thứ là bóng
+    tối xanh, chỉ cửa sổ 1 px hắt đèn ấm và đèn đỉnh tháp."""
+    W, H = img.width, img.height
+    ink = P['sh0']
+    edge = mix(P['sh0'], P['l1'], 0.22)
+    warm = (hx('#ffcf6b'), hx('#ff9a4a'))
+    L = Layer(W, H)
+    lights = []
+    # chùa tháp: thân thu nhỏ dần, mái cong vểnh hai đầu
+    tx, ty = 302, 252
+    for k in range(5):
+        w = 11 - k * 1.6
+        y0 = ty - k * 7
+        L.rect(tx - w * 0.55, y0 - 5, tx + w * 0.55 + 1, y0, ink)
+        L.rect(tx - w - 2, y0 - 6, tx + w + 3, y0 - 5, ink)
+        L.put(tx - w - 3, y0 - 7, ink); L.put(tx + w + 3, y0 - 7, ink)
+        L.line(tx - w - 2, y0 - 6, tx + w + 2, y0 - 6, edge)
+        if k < 4:
+            L.put(tx, y0 - 3, warm[k % 2]); lights.append((tx, y0 - 3))
+    L.line(tx + 0.5, ty - 41, tx + 0.5, ty - 48, ink)
+    L.put(tx, ty - 49, hx('#fff1b8')); lights.append((tx, ty - 49))
+    # làng: nhà mái cong cao thấp xen kẽ
+    houses = [(372, 262, 14, 8), (388, 258, 12, 9), (402, 263, 16, 7), (420, 259, 12, 9), (434, 262, 14, 8),
+              (452, 257, 12, 10), (466, 262, 12, 7), (600, 262, 14, 8), (618, 259, 12, 9), (632, 263, 12, 7)]
+    for i, (hx_, hy, w, h) in enumerate(houses):
+        L.rect(hx_, hy - h, hx_ + w, 268, ink)
+        L.rect(hx_ - 2, hy - h - 2, hx_ + w + 2, hy - h, ink)
+        L.poly([(hx_ + 1, hy - h - 2), (hx_ + w - 1, hy - h - 2), (hx_ + w * 0.5, hy - h - 6)], ink)
+        L.put(hx_ - 3, hy - h - 3, ink); L.put(hx_ + w + 2, hy - h - 3, ink)
+        L.line(hx_ - 2, hy - h - 2, hx_ + w + 1, hy - h - 2, edge)
+        for j in range(1 + (w > 13)):
+            wx = hx_ + 3 + j * 6 + (i % 2)
+            if (i + j) % 3 != 2:
+                L.put(wx, hy - h + 3, warm[(i + j) % 2])
+                lights.append((wx, hy - h + 3))
+    # cầu đá nhỏ và vài cây thông giữa làng
+    for x in range(476, 506):
+        L.put(x, 266 - int(4 * math.sin((x - 476) / 30 * math.pi)), ink)
+    for (cx_, cy_) in ((364, 266), (446, 265), (490, 264), (592, 265)):
+        L.poly([(cx_ - 4, cy_), (cx_ + 4, cy_), (cx_, cy_ - 12)], ink)
+    img.alpha_composite(L.img)
+    for (x, y) in lights:
+        glow(img, x, y, 3, warm[0], 0.35)
+
+
 def night():
     P = MOON
     img = Image.new('RGBA', (W, H))
@@ -511,17 +603,10 @@ def night():
         M.disc(cx, cy, r, P['o2'])
     paste(img, M)
 
-    # núi xa, đền xa
-    far = Layer(W, H)
-    hills(far, 252, (10, 5), (60, 23), P['sh1'], 5)
-    paste(img, far)
-    far2 = Layer(W, H)
-    hills(far2, 268, (6, 3), (41, 17), P['sh0'], 8)
-    for (x, w, h) in ((388, 28, 26), (262, 24, 20)):
-        far2.rect(x, 264 - h, x + w, 270, P['sh0'])
-    far2.disc(402, 238, 13, P['sh0'])
-    far2.disc(402, 225, 2, P['l2'])
-    paste(img, far2)
+    # dãy núi xa nhiều lớp: lớp xa nhất mờ, đỉnh nhọn có tuyết bắt ánh trăng; lớp gần tối hơn
+    far_mountains(img, P)
+    # chùa tháp nhiều tầng trên đồi và làng mái cong cửa sổ hắt đèn ấm ở xa
+    far_village(img, P)
     fog(img, P['o0'], 264, 12, 0.55, seed=2, wave=3)
 
     # cột sáng từ trời rọi xuống tượng
@@ -672,6 +757,8 @@ def night():
         y = rnd.randint(FLOOR + 4, H - 2)
         if ((x - pcx) / (prx + 4)) ** 2 + ((y - pcy) / (pry + 4)) ** 2 <= 1:
             continue
+        if 540 <= x <= 612 and y <= 334:  # chừa chỗ bàn thờ và hoa dâng
+            continue
         c, ch = rnd.choice(((P['l2'], P['l3']), (VIOLET, VIOLET_L), (P['l1'], P['l2'])))
         glow_flower(Fw, x, y, c, ch)
     paste(img, Fw)
@@ -688,6 +775,7 @@ def night():
 
     prop(img, 'star-crystal', 596, 318)
     prop(img, 'fallen-crescent', 506, 322)
+    moon_offerings(img, scx, FLOOR + 8, P)
     fog(img, P['o1'], H - 26, 16, 0.3, seed=9, wave=4)
     return img
 

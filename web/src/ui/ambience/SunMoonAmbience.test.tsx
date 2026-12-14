@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SkinProvider } from '../SkinProvider';
 import PageAmbience from './PageAmbience';
-import { CONFETTI, DOVES, HOTSPOTS, KEEPER, POKE_MS, PROCESSION, SHOOTING, type SunMoonMode, hotspotAt, pan, toScene } from './SunMoonAmbience';
+import { CONFETTI, DOVES, FISH, HOTSPOTS, JUMPS, KEEPER, POKE_MS, PROCESSION, SHOOTING, type SunMoonMode, hotspotAt, pan, toScene } from './SunMoonAmbience';
 
 const mount = (theme: 'light' | 'dark') => {
   localStorage.setItem('wc-skin', 'sun-moon-goddess');
@@ -85,7 +85,7 @@ it('Ngày: đoàn hành hương đi ngang sân và hoa giấy rơi từ dây c�
   expect(layer.querySelector('.wcs-parade')).toBeNull();
 });
 
-it('Đêm: sao, đom đóm, hoa tím rơi, gợn hồ, cửa sổ, đèn đá, cột sáng và lửa lam ở tượng; sao băng', () => {
+it('Đêm: sao, đom đóm, hoa tím rơi, gợn hồ, cửa sổ, đèn đá, cột sáng, hào quang nữ thần, khói nhang, nến; sao băng', () => {
   mount('dark');
   const layer = document.querySelector('.wca-sunmoon')!;
   expect(layer.getAttribute('data-mode')).toBe('night');
@@ -96,12 +96,51 @@ it('Đêm: sao, đom đóm, hoa tím rơi, gợn hồ, cửa sổ, đèn đá, c
   expect(layer.querySelectorAll('.wcs-window').length).toBe(6);
   expect(layer.querySelectorAll('.wcs-lamp').length).toBe(2);
   expect(layer.querySelector('.wcs-pillar')).not.toBeNull();
-  expect(layer.querySelector('.wcs-flame-blue')).not.toBeNull();
+  expect(layer.querySelector('.wcs-aura')).not.toBeNull();
+  expect(layer.querySelectorAll('.wcs-aura-mote').length).toBe(5);
+  expect(layer.querySelectorAll('.wcs-incense').length).toBe(3);
+  expect(layer.querySelectorAll('.wcs-candle').length).toBe(2);
+  expect(layer.querySelectorAll('.wcs-far-light').length).toBe(8);
+  // Lửa lam trong chén đá đã bỏ, thay bằng bàn thờ dưới chân tượng.
+  expect(layer.querySelector('.wcs-flame-blue')).toBeNull();
+  expect(layer.querySelector('.wcs-bowl')).toBeNull();
   expect(layer.querySelector('.wcs-flame')).toBeNull();
   act(() => { vi.advanceTimersByTime(SHOOTING.first); });
   expect(layer.querySelector('.wcs-shooting')).not.toBeNull();
   act(() => { vi.advanceTimersByTime(SHOOTING.length); });
   expect(layer.querySelector('.wcs-shooting')).toBeNull();
+});
+
+it('Đêm: cá nhảy khỏi mặt hồ, toé nước chỗ nhảy lên và chỗ rơi xuống, lượt chẵn có hai con', () => {
+  mount('dark');
+  const layer = document.querySelector('.wca-sunmoon')!;
+  expect(layer.querySelector('.wcs-fish')).toBeNull();
+  act(() => { vi.advanceTimersByTime(FISH.first); });
+  let fish = layer.querySelectorAll('.wcs-fish');
+  expect(fish.length).toBe(1);
+  const [x, y, d, kind] = JUMPS[0];
+  const f = fish[0] as HTMLElement;
+  expect(f.style.getPropertyValue('--x')).toBe(String(x - 7));
+  expect(f.style.getPropertyValue('--y')).toBe(String(y - 6));
+  expect(f.style.getPropertyValue('--d')).toBe(String(d));
+  expect(f.style.getPropertyValue('--k')).toBe(String(kind));
+  expect(layer.querySelectorAll('.wcs-splash').length).toBe(2);
+  expect(layer.querySelectorAll('.wcs-leap-ripple').length).toBe(2);
+  act(() => { vi.advanceTimersByTime(FISH.length); });
+  expect(layer.querySelector('.wcs-fish')).toBeNull();
+  // random() = 0.3: nghỉ every[0] + 0.3 * (every[1] - every[0]) rồi tới lượt thứ hai, có hai con.
+  act(() => { vi.advanceTimersByTime(FISH.every[0] + 0.3 * (FISH.every[1] - FISH.every[0])); });
+  fish = layer.querySelectorAll('.wcs-fish');
+  expect(fish.length).toBe(2);
+  expect((fish[1] as HTMLElement).style.getPropertyValue('--t')).toBe('0.55s');
+});
+
+it('mọi chỗ cá nhảy đều nằm trong mặt hồ, cả chỗ rơi xuống', () => {
+  const inPond = (px: number, py: number) => ((px - 330) / 150) ** 2 + ((py - 320) / 18) ** 2 < 1;
+  for (const [x, y, d] of JUMPS) {
+    expect(inPond(x, y)).toBe(true);
+    expect(inPond(x + d * 30, y)).toBe(true);
+  }
 });
 
 it('Đêm: người giữ đền ra khỏi nhà, tới tượng cầu nguyện rồi về, trọn một vòng', () => {
@@ -114,7 +153,9 @@ it('Đêm: người giữ đền ra khỏi nhà, tới tượng cầu nguyện r
   expect(keeping.querySelector('.wcs-keeper .wcs-keeper-walk')).not.toBeNull();
   expect(keeping.querySelector('.wcs-keeper .wcs-keeper-pose')).not.toBeNull();
   expect(keeping.querySelector('.wcs-keeper .wcs-lantern-glow')).not.toBeNull();
-  expect(keeping.querySelectorAll('.wcs-pray-glow').length).toBe(2);
+  expect(keeping.querySelectorAll('.wcs-pray-glow').length).toBe(3);
+  expect(keeping.querySelector('.wcs-pray-goddess')).not.toBeNull();
+  expect(keeping.querySelector('.wcs-pray-altar')).not.toBeNull();
   expect(keeping.querySelectorAll('.wcs-pray-mote').length).toBe(6);
   // Khung 20x28 neo ở chân (10, 27): toạ độ đường đi trong CSS là toạ độ chân.
   const keeper = keeping.querySelector('.wcs-keeper') as HTMLElement;
@@ -165,6 +206,18 @@ it('Đêm: rê vào cây thì mưa hoa, vào nhà thì cửa sổ sáng, vào tr
   expect(document.querySelector('.wcs-poke-moon .wcs-shooting')).not.toBeNull();
 });
 
+it('Đêm: rê vào bàn thờ thì nến bùng và khói nhang cuộn, vào mép hồ thì có cá nhảy', () => {
+  mount('dark');
+  const [ax, ay] = HOTSPOTS.night.altar;
+  pointTo('night', ax, ay);
+  expect(document.querySelectorAll('.wcs-poke-altar .wcs-flare').length).toBe(2);
+  expect(document.querySelectorAll('.wcs-poke-altar .wcs-puff').length).toBe(3);
+  const [px, py] = HOTSPOTS.night['pond-l'];
+  pointTo('night', px, py);
+  expect(document.querySelector('.wcs-poke-pond-l .wcs-fish')).not.toBeNull();
+  expect(document.querySelectorAll('.wcs-poke-pond-l .wcs-splash').length).toBe(2);
+});
+
 it('tắt hẳn khi bật giảm chuyển động', () => {
   document.documentElement.dataset.motion = 'reduce';
   mount('light');
@@ -175,6 +228,6 @@ it('ảnh hiệu ứng mà CSS dùng đều có trong public', async () => {
   const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as { readFileSync: (p: string, e: 'utf8') => string; existsSync: (p: string) => boolean };
   const css = fs.readFileSync('src/ui/ambience/sun-moon-ambience.css', 'utf8');
   const urls = [...new Set([...css.matchAll(/url\('(\/art\/skins\/sun-moon-goddess\/[^']+)'\)/g)].map((m) => m[1]))];
-  expect(urls.length).toBe(16);
+  expect(urls.length).toBe(18);
   for (const u of urls) expect(fs.existsSync('public' + u)).toBe(true);
 });

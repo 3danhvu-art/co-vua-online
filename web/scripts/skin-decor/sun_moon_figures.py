@@ -2,8 +2,9 @@
 
 Tượng là thiết kế riêng của WeirdChess, vẽ pixel tay bằng hình học:
 - Tượng Nhật thần: nữ thần đứng trên bệ ba tầng, đôi cánh vàng xoè, hai tay nâng đĩa mặt trời, quầng tia sau đầu.
-- Tượng Nguyệt thần: trụ hắc diệu chân ba sừng, chén đá loe miệng ôm ngọn lửa trăng, trên là vầng trăng khuyết
-  hình nôi, nữ thần quỳ trong lòng trăng chắp tay cầu nguyện, tóc dài buông qua mép trăng.
+- Tượng Nguyệt thần: trụ đá cổ nứt nẻ, chén đá sứt đỡ vầng trăng khuyết dựng đứng; nữ thần quỳ lơ lửng giữa lòng
+  trăng, chắp tay cầu nguyện, có hào quang và dải lụa. Dưới chân tượng là bàn thờ đá với lư hương, nến, đĩa đào,
+  bình sen, vòng hoa vạn thọ và hoa dâng (moon_offerings).
 """
 import math
 import random
@@ -237,8 +238,8 @@ def chip(L, x0, y0, x1, y1, rnd, n=6):
 
 
 def moon_statue(img, cx, ground, M):
-    """Tượng Nguyệt thần kiểu di tích: bệ và trụ đá cũ nứt nẻ, rêu bám, chén đá sứt;
-    trên là vầng trăng khuyết dựng đứng, nữ thần ngồi giữa lòng trăng. Trả về tâm trăng và đỉnh chén."""
+    """Tượng Nguyệt thần kiểu di tích: bệ và trụ đá cũ nứt nẻ, rêu bám, chén đá sứt đỡ vầng trăng khuyết dựng đứng;
+    nữ thần quỳ lơ lửng giữa lòng trăng (goddess). Trả về tâm trăng và đỉnh chén."""
     rnd = random.Random(77)
     st = [hx('#1b2236'), hx('#2f3a52'), hx('#47546e'), hx('#66738c'), hx('#8a96ad')]
     moss = [hx('#1f4d4a'), hx('#2f6d62'), hx('#4a8f78')]
@@ -322,14 +323,6 @@ def moon_statue(img, cx, ground, M):
     img.alpha_composite(outline(R, M['ink']).img)
     img.alpha_composite(R.img)
 
-    # ---- ngọn lửa trăng trong chén
-    F = Layer(img.width, img.height)
-    for _ in range(80):
-        fx = cx + rnd.gauss(0, 5)
-        fy = by - 16 - abs(rnd.gauss(0, 6)) - (6 - min(6, abs(fx - cx)))
-        F.put(fx, fy, M['l3'] if abs(fx - cx) < 3 else M['l2'])
-    img.alpha_composite(F.img)
-
     # ---- vầng trăng khuyết dựng đứng, lưng bên trái, hai mũi chỉ sang phải
     ice = [hx('#4f86c4'), hx('#8fbbe6'), hx('#c4e2fb'), M['l3']]
     C = Layer(img.width, img.height)
@@ -357,47 +350,264 @@ def moon_statue(img, cx, ground, M):
             rr = R0 - dr - (t - a0) * 0.2
             C.put(mcx + math.cos(a) * rr, mcy - math.sin(a) * rr, ice[0])
     glow(img, mcx + 6, mcy, 66, M['l2'], 0.45)
-    glow(img, cx, by - 20, 24, M['l3'], 0.55)
     img.alpha_composite(outline(C, M['l0']).img)
     img.alpha_composite(C.img)
 
-    # ---- nữ thần ngồi giữa lòng trăng, tay chắp, tóc buông theo lưng trăng
-    G = Layer(img.width, img.height)
-    gs = [hx('#4f7fbd'), hx('#8db8e3'), hx('#cde6fb'), hx('#f4fbff')]
-    gold = [hx('#8a5c36'), hx('#cf7920'), M['gold'], hx('#ffda64')]
-    fx = icx - 14
-    seat = icy + int(math.sqrt(ir * ir - (fx - icx) ** 2)) - 1  # mép trong đáy lòng trăng
-    # tóc dài buông sau lưng
-    G.poly([(fx - 6, seat - 34), (fx + 5, seat - 34), (fx + 3, seat - 12), (fx - 10, seat - 6), (fx - 9, seat - 18)], gs[0])
-    # váy quỳ xoè trên lòng trăng
-    G.poly([(fx - 6, seat - 16), (fx + 6, seat - 16), (fx + 12, seat - 1), (fx - 12, seat - 1)], gs[1])
-    ellipse(G, fx, seat - 1, 13, 3, gs[1])
-    # thân
-    G.poly([(fx - 6, seat - 28), (fx + 6, seat - 28), (fx + 5, seat - 15), (fx - 5, seat - 15)], gs[2])
-    G.rect(fx - 7, seat - 28, fx + 7, seat - 25, gs[2])
-    shade_x(G, fx - 13, fx + 14, seat - 29, seat + 3, gs, light=0.35)
-    for k in (-8, -4, 0, 4, 8):
-        G.line(fx + k * 0.4, seat - 14, fx + k * 1.3, seat - 1, gs[0])
-    G.rect(fx - 5, seat - 17, fx + 6, seat - 15, M['l2'])
-    # tay chắp
-    G.line(fx - 6, seat - 26, fx - 1, seat - 20, gs[1], 2)
-    G.line(fx + 6, seat - 26, fx + 1, seat - 20, gs[1], 2)
-    G.poly([(fx - 1, seat - 25), (fx + 1, seat - 25), (fx + 2, seat - 19), (fx - 2, seat - 19)], gs[3])
-    # đầu
-    hy = seat - 33
-    G.disc(fx, hy, 5, gs[3])
-    G.disc(fx, hy - 2, 5, gs[1])
-    G.rect(fx - 5, hy - 2, fx + 6, hy, gs[1])
-    G.put(fx - 2, hy + 2, gs[0])
-    G.put(fx + 2, hy + 2, gs[0])
-    for y in range(hy - 13, hy - 4):
-        for x in range(fx - 5, fx + 6):
-            if (x - fx) ** 2 + (y - (hy - 8)) ** 2 <= 16 and (x - fx) ** 2 + (y - (hy - 10)) ** 2 > 9:
-                G.put(x, y, gold[2])
-    G.put(fx, hy - 6, M['l3'])
-    img.alpha_composite(outline(G, hx('#203f70')).img)
-    img.alpha_composite(G.img)
+    goddess(img, mcx + 14, mcy + 13, M)
     return mcx, mcy, by
+
+
+def goddess(img, gx, knee, M):
+    """Nguyệt thần quỳ lơ lửng, nhìn thẳng, mắt nhắm: vương miện trăng khuyết vàng, vầng hào quang sau đầu, tóc dài
+    buông sau lưng, tay chắp trước ngực, tay áo rộng, váy quỳ có nếp, vạt váy trôi xuống mờ dần; dải lụa vắt
+    qua tay bay hai bên. gx là trục giữa, knee là mép gối; dưới vạt váy để trống để thấy nữ thần không chạm trăng."""
+    W, H = img.width, img.height
+    hy = knee - 25  # tâm mặt
+    skin, skin_s = hx('#eaf3ff'), hx('#b9cfee')
+    robe = [hx('#35609e'), hx('#5d8fd0'), hx('#9cc4ee'), hx('#d8ebfd')]
+    skirt = [hx('#2b4f8c'), hx('#4a78bd'), hx('#7aa8e0'), hx('#b4d4f6')]
+    hair = [hx('#152a55'), hx('#24417a'), hx('#3a5f9e')]
+    gold = [hx('#8a5c36'), hx('#cf7920'), M['gold'], hx('#ffda64')]
+    sash = [hx('#3a8ee0'), hx('#7fd0ff'), hx('#d4f2ff')]
+    glow(img, gx, knee - 10, 26, M['l2'], 0.32)
+    # hào quang: vòng mảnh vàng nhạt sau đầu, tia ngắn
+    Hal = Layer(W, H)
+    for d in range(0, 360, 4):
+        a = math.radians(d)
+        Hal.put(gx + 0.5 + math.cos(a) * 9, hy - 2 + math.sin(a) * 9, gold[3] if d % 12 == 0 else M['l3'])
+    for d in range(0, 360, 45):
+        a = math.radians(d)
+        Hal.put(gx + 0.5 + math.cos(a) * 11, hy - 2 + math.sin(a) * 11, M['l2'])
+    img.alpha_composite(Hal.img)
+
+    B = Layer(W, H)  # lớp sau thân: tóc dài sau lưng
+    B.poly([(gx - 5, hy - 2), (gx + 6, hy - 2), (gx + 9, hy + 10), (gx + 8, knee - 4), (gx - 7, knee - 4), (gx - 8, hy + 10)], hair[0])
+    for k in (-6, -3, 3, 6):
+        B.line(gx + 0.5 + k * 0.7, hy + 3, gx + 0.5 + k * 1.2, knee - 5, hair[1])
+    for i in range(18):  # vài lọn tóc bay ngang sang phải, gợi cảm giác lơ lửng
+        t = i / 17
+        B.line(gx + 7 + t * 9, hy + 2 + t * 6 + math.sin(t * 5) * 1.5, gx + 7 + t * 9, hy + 3 + t * 6 + math.sin(t * 5) * 1.5, hair[0])
+    img.alpha_composite(outline(B, hx('#0b1838')).img)
+    img.alpha_composite(B.img)
+
+    ink = hx('#0b1838')
+    K = Layer(W, H)  # váy quỳ: thang từ eo tới gối, hai gối tròn ở đáy, tô khối rõ (sáng trái, tối phải)
+    K.poly([(gx - 5, hy + 13), (gx + 6, hy + 13), (gx + 13, knee - 1), (gx - 12, knee - 1)], skirt[2])
+    ellipse(K, gx - 6, knee - 1, 7, 2.5, skirt[2])
+    ellipse(K, gx + 7, knee - 1, 7, 2.5, skirt[2])
+    for y in range(hy + 13, knee + 3):
+        xs = [x for x in range(gx - 16, gx + 17) if K.a(x, y)]
+        if not xs:
+            continue
+        l, r = xs[0], xs[-1]
+        for x in xs:
+            if x - l < 2:
+                K.put(x, y, skirt[3])
+            elif r - x < 4:
+                K.put(x, y, skirt[1] if r - x < 2 else (skirt[1] if bay(x, y) < 0.5 else skirt[2]))
+        if y >= knee:
+            for x in xs:
+                K.put(x, y, skirt[1])
+    for k in (-8, -4, 0, 4, 8):
+        K.line(gx + 0.5 + k * 0.4, hy + 16, gx + 0.5 + k * 1.05, knee - 2, skirt[1])
+    K.line(gx - 10, knee - 2, gx - 4, knee - 3, skirt[3])  # mép gối bắt sáng
+    K.line(gx + 4, knee - 3, gx + 9, knee - 2, skirt[3])
+    img.alpha_composite(outline(K, ink).img)
+    img.alpha_composite(K.img)
+
+    G = Layer(W, H)
+    # thân áo, đai vàng
+    G.poly([(gx - 6, hy + 5), (gx + 7, hy + 5), (gx + 5, hy + 13), (gx - 4, hy + 13)], robe[3])
+    G.rect(gx + 3, hy + 6, gx + 6, hy + 12, robe[2])
+    G.rect(gx - 5, hy + 12, gx + 6, hy + 14, gold[2])
+    G.put(gx, hy + 13, gold[3])
+    G.line(gx - 3, hy + 5, gx + 0.5, hy + 8, gold[2])  # cổ áo chữ V
+    G.line(gx + 4, hy + 5, gx + 0.5, hy + 8, gold[2])
+    # cổ và mặt
+    G.rect(gx - 1, hy + 3, gx + 2, hy + 6, skin_s)
+    G.disc(gx + 0.5, hy, 3.6, skin)
+    # tóc: mái trên đầu, hai lọn hai bên má
+    for y in range(int(hy - 6), int(hy)):
+        for x in range(gx - 4, gx + 6):
+            if (x - gx - 0.5) ** 2 + (y - hy + 1) ** 2 <= 20 and y < hy - 1 + abs(x - gx - 0.5) * 0.4:
+                G.put(x, y, hair[1])
+    for side in (-1, 1):
+        x = gx + (5 if side > 0 else -4)
+        G.line(x, hy - 2, x, hy + 4, hair[1])
+    G.put(gx + 2, hy - 4, hair[2])
+    G.put(gx - 1, hy - 4, hair[2])
+    G.put(gx - 1, hy + 1, hx('#3a5f9e'))  # mắt nhắm
+    G.put(gx + 2, hy + 1, hx('#3a5f9e'))
+    G.put(gx + 0.5, hy + 3, hx('#e08aa8'))
+    # vương miện trăng khuyết
+    for y in range(int(hy - 12), int(hy - 4)):
+        for x in range(gx - 4, gx + 6):
+            if (x - gx - 0.5) ** 2 + (y - hy + 7) ** 2 <= 14 and (x - gx - 0.5) ** 2 + (y - hy + 9) ** 2 > 7:
+                G.put(x, y, gold[3] if y < hy - 7 else gold[2])
+    G.put(gx, hy - 6, M['l3'])
+    img.alpha_composite(outline(G, ink).img)
+    img.alpha_composite(G.img)
+
+    Sl = Layer(W, H)  # tay áo rộng buông từ vai, loe ở cổ tay; tay chắp trước ngực
+    for side in (-1, 1):
+        o = 0.5 + side * 0.5
+        Sl.poly([(gx + o + side * 5, hy + 5), (gx + o + side * 8, hy + 6), (gx + o + side * 12, hy + 18), (gx + o + side * 9, hy + 20),
+                 (gx + o + side * 2, hy + 12)], robe[2] if side < 0 else robe[1])
+        Sl.line(gx + o + side * 9, hy + 19, gx + o + side * 12, hy + 17, robe[3])
+        Sl.line(gx + o + side * 6, hy + 8, gx + o + side * 10, hy + 17, robe[1] if side < 0 else robe[0])
+    Sl.rect(gx - 1, hy + 7, gx + 2, hy + 12, skin)
+    Sl.put(gx, hy + 6, skin)
+    Sl.put(gx + 1, hy + 6, skin)
+    Sl.line(gx + 0.5, hy + 7, gx + 0.5, hy + 11, skin_s)
+    img.alpha_composite(outline(Sl, ink).img)
+    img.alpha_composite(Sl.img)
+
+    # vạt váy trôi xuống dưới gối, chấm thưa dần, gợn sóng
+    px = img.load()
+    for i in range(7):  # vạt lụa mỏng dưới gối, mờ dần như sương
+        y = knee + 2 + i
+        half = 9 - i * 1.2
+        off = math.sin(i * 0.9) * 1.2
+        for x in range(int(gx - half), int(gx + half) + 2):
+            if bay(x * 3 + 1, y) < 0.7 - i / 9:
+                xx = int(x + off)
+                px[xx, y] = mix(px[xx, y], skirt[3], 0.55 - i * 0.05)
+    # dải lụa: vắt qua khuỷu tay, hai đầu bay ra ngoài và xuống
+    S = Layer(W, H)
+    for side in (-1, 1):
+        o = 0.5 + side * 0.5
+        pts = []
+        for i in range(0, 31):
+            t = i / 30
+            x = gx + o + side * (9 + t * 9 + math.sin(t * 5) * 1.5)
+            y = hy + 9 + t * 22 + math.sin(t * 8 + side) * 1.5
+            pts.append((x, y))
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            S.line(x0, y0, x1, y1, sash[1])
+        S.put(pts[-1][0], pts[-1][1], sash[2])
+    S.line(gx - 8, hy + 9, gx - 5, hy + 6, sash[1])
+    S.line(gx + 9, hy + 9, gx + 6, hy + 6, sash[1])
+    img.alpha_composite(outline(S, hx('#16305e')).img)
+    img.alpha_composite(S.img)
+    # ánh sáng hắt lên từ khoảng trống dưới chân
+    for y in range(knee + 11, knee + 17):
+        for x in range(gx - 8, gx + 10):
+            if bay(x, y) < 0.3 * (1 - (y - knee - 11) / 6) * (1 - abs(x - gx) / 10):
+                px[x, y] = mix(px[x, y], M['l3'], 0.5)
+
+
+def moon_offerings(img, cx, ground, M):
+    """Bàn thờ đá thấp trước chân tượng: lư hương đồng ba chân cắm ba nén nhang, hai cây nến, đĩa đào, bình sen,
+    vòng hoa vạn thọ vắt trước mặt bàn; dưới đất là bó huệ trắng, đôi sen hồng và cánh hoa rơi.
+    Trả về đầu nhang (khói bay lên) và hai ngọn nến."""
+    W, H = img.width, img.height
+    st = [hx('#1b2236'), hx('#2f3a52'), hx('#47546e'), hx('#66738c'), hx('#8a96ad')]
+    bronze = [hx('#3b2716'), hx('#6b4724'), hx('#a8763c'), hx('#dcb06a')]
+    x0, x1, top = cx - 14, cx + 38, ground + 2
+    A = Layer(W, H)
+    # mặt bàn và mặt trước
+    A.rect(x0, top, x1, top + 2, st[3])
+    A.rect(x0 + 1, top + 2, x1 - 1, top + 7, st[2])
+    for x in range(x0 + 1, x1 - 1):
+        A.put(x, top + 6, st[1])
+        if x % 4 == 0:
+            A.put(x, top + 3, M['gold'] if x % 8 == 0 else st[4])
+    A.rect(x0 + 2, top + 7, x0 + 5, top + 9, st[1])
+    A.rect(x1 - 5, top + 7, x1 - 2, top + 9, st[1])
+    img.alpha_composite(outline(A, M['ink']).img)
+    img.alpha_composite(A.img)
+
+    O = Layer(W, H)
+    # lư hương ba chân
+    lx = cx + 12
+    for dx in (-4, 0, 4):
+        O.rect(lx + dx, top - 2, lx + dx + 1, top, bronze[1])
+    O.poly([(lx - 6, top - 9), (lx + 7, top - 9), (lx + 5, top - 2), (lx - 4, top - 2)], bronze[2])
+    for x in range(lx - 6, lx + 8):
+        for y in range(top - 9, top - 1):
+            if O.a(x, y):
+                u = (x - lx + 6) / 13
+                O.put(x, y, bronze[3] if u < 0.25 and bay(x, y) < 0.6 else bronze[2] if u < 0.65 else bronze[1])
+    ellipse(O, lx + 0.5, top - 10, 7.5, 1.5, bronze[3])
+    ellipse(O, lx + 0.5, top - 10, 5.5, 0.8, bronze[0])
+    O.put(lx - 7, top - 7, bronze[2]); O.put(lx + 8, top - 7, bronze[2])
+    O.put(lx - 8, top - 8, bronze[2]); O.put(lx + 9, top - 8, bronze[2])
+    tips = []
+    for (dx, h) in ((-3, 12), (0, 14), (3, 11)):
+        sx = lx + dx + 0.5
+        O.line(sx, top - 10, sx + dx * 0.3, top - 10 - h, hx('#8a3b2a'))
+        tx, ty = int(round(sx + dx * 0.3)), top - 10 - h
+        O.put(tx, ty, hx('#ff6b4a'))
+        O.put(tx, ty - 1, hx('#ffd27a'))
+        tips.append((tx, ty - 1))
+    # hai cây nến trên chân đồng
+    flames = []
+    for nx in (x0 + 4, x1 - 4):
+        O.rect(nx - 2, top - 1, nx + 3, top, bronze[2])
+        O.rect(nx - 1, top - 3, nx + 2, top - 1, bronze[1])
+        O.rect(nx - 1, top - 10, nx + 2, top - 3, hx('#f2eee6'))
+        O.put(nx + 1, top - 9, hx('#c9c2b4'))
+        O.put(nx, top - 11, hx('#2a2520'))
+        O.put(nx, top - 12, hx('#ffda64'))
+        O.put(nx, top - 13, hx('#fff9cc'))
+        flames.append((nx, top - 12))
+    # đĩa đào
+    px_ = cx + 1
+    ellipse(O, px_, top - 1, 6, 1.5, hx('#cfd8e6'))
+    for (fx, fy) in ((px_ - 3, top - 4), (px_ + 3, top - 4), (px_, top - 7)):
+        O.disc(fx, fy, 2.4, hx('#f08c6e'))
+        O.put(fx - 1, fy - 1, hx('#ffd0b0'))
+        O.put(fx + 1, fy - 3, hx('#3f8a5a'))
+    # bình sen men ngọc
+    vx = cx + 25
+    O.poly([(vx - 2, top - 12), (vx + 3, top - 12), (vx + 4, top - 8), (vx + 3, top - 1), (vx - 2, top - 1), (vx - 3, top - 8)], hx('#5f9a92'))
+    O.rect(vx - 2, top - 8, vx, top - 3, hx('#8fc4ba'))
+    O.rect(vx - 1, top - 13, vx + 2, top - 12, hx('#3f7a74'))
+    for (bx, by, c, ch) in ((vx - 4, top - 21, hx('#f2a7c3'), hx('#ffd6e6')), (vx + 1, top - 24, hx('#f4fbff'), hx('#ffffff')),
+                            (vx + 5, top - 19, hx('#f2a7c3'), hx('#ffd6e6'))):
+        O.line(vx + 0.5, top - 13, bx, by + 2, hx('#2f6d4a'))
+        O.poly([(bx - 2, by + 1), (bx + 2, by + 1), (bx + 1, by - 2), (bx, by - 3), (bx - 1, by - 2)], c)
+        O.put(bx, by - 1, ch)
+        O.put(bx - 1, by, ch)
+    O.poly([(vx - 6, top - 14), (vx - 2, top - 16), (vx - 1, top - 14)], hx('#2f6d4a'))
+    img.alpha_composite(outline(O, M['ink']).img)
+    img.alpha_composite(O.img)
+    # vòng hoa vạn thọ vắt trước mặt bàn
+    Gl = Layer(W, H)
+    for (a, b) in ((x0 + 2, cx + 12), (cx + 12, x1 - 2)):
+        for i in range(0, b - a + 1):
+            x = a + i
+            y = top + 3 + math.sin(i / (b - a) * math.pi) * 3
+            Gl.put(x, y, hx('#f5ae32') if i % 3 else hx('#ff7a2e'))
+            if i % 3 == 1:
+                Gl.put(x, y + 1, hx('#cf7920'))
+    img.alpha_composite(Gl.img)
+    # hoa dâng dưới đất: bó huệ trắng nằm chéo, đôi sen hồng, cánh hoa rơi
+    F = Layer(W, H)
+    bx, by = x0 + 2, top + 14
+    for k in range(4):
+        F.line(bx + k, by + 2 - k * 0.3, bx + 9 + k, by - 2 - k * 0.3, hx('#2f6d4a'))
+    for (fx, fy) in ((bx + 10, by - 4), (bx + 12, by - 2), (bx + 11, by - 6), (bx + 14, by - 4)):
+        F.poly([(fx - 1, fy), (fx + 2, fy - 1), (fx + 2, fy + 1)], hx('#f4fbff'))
+        F.put(fx + 1, fy, hx('#ffda64'))
+    F.rect(bx + 5, by - 1, bx + 7, by + 2, hx('#c23a5a'))
+    for (sx, sy) in ((x1 - 10, top + 15), (x1 - 3, top + 13)):
+        F.poly([(sx - 3, sy), (sx + 3, sy), (sx + 2, sy - 3), (sx, sy - 4), (sx - 2, sy - 3)], hx('#f2a7c3'))
+        F.put(sx, sy - 2, hx('#ffd6e6'))
+        F.put(sx - 1, sy - 1, hx('#ffd6e6'))
+        ellipse(F, sx, sy + 1, 4, 1, hx('#2f6d4a'))
+    img.alpha_composite(outline(F, M['ink']).img)
+    img.alpha_composite(F.img)
+    px = img.load()
+    rnd = random.Random(5)
+    for _ in range(26):
+        x, y = rnd.randint(x0 - 6, x1 + 6), rnd.randint(top + 10, top + 22)
+        px[x, y] = rnd.choice((hx('#f2a7c3'), hx('#ffd6e6'), hx('#f4fbff'), hx('#f5ae32')))
+    for (fx, fy) in flames:
+        glow(img, fx, fy, 9, hx('#ffda64'), 0.7)
+    for (tx, ty) in tips:
+        glow(img, tx, ty, 4, hx('#ff9a5a'), 0.8)
+    return tips, flames
 
 
 # ------------------------------------------------------------------ ngôi nhà của Nguyệt thần

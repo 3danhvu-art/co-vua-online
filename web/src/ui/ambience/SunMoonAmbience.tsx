@@ -12,12 +12,14 @@ import './sun-moon-ambience.css';
  *   biển mây trôi, phướn đỏ ánh lụa, bụi vàng lấp lánh. Thỉnh thoảng đàn bồ câu bay ngang, đoàn người hành hương đi qua
  *   sân, và hoa giấy rơi từ dây cờ.
  * - Đêm (nhà trăng khuyết của Nguyệt thần, yên tĩnh): sao nhấp nháy, sao băng, đom đóm, hoa tím rơi từ cây trăng,
- *   cửa sổ và đèn nhà ấm lên, đèn đá ven đường, gợn nước trên hồ, cột sáng rọi tượng lung linh, lửa lam trong chén đá,
- *   sương mỏng sát đất. Thỉnh thoảng người giữ đền mở cửa bước ra, cầm đèn đi theo đường đá tới chân tượng, quỳ cầu
- *   nguyện (tượng sáng lên, đốm sáng bay lên trăng), cúi lạy rồi đi về nhà.
+ *   cửa sổ và đèn nhà ấm lên, đèn đá ven đường, gợn nước trên hồ, cột sáng rọi tượng lung linh, hào quang nữ thần quỳ
+ *   lơ lửng trong lòng trăng thở chậm, khói nhang bay lên từ bàn thờ dưới chân tượng, nến lập loè, đèn làng xa,
+ *   sương mỏng sát đất. Cá thỉnh thoảng nhảy khỏi mặt hồ rồi rơi xuống, toé nước nhẹ và gợn sóng ở hai đầu.
+ *   Thỉnh thoảng người giữ đền mở cửa bước ra, cầm đèn đi theo đường đá tới chân tượng, quỳ cầu nguyện (nữ thần và
+ *   bàn thờ sáng lên, đốm sáng bay lên trăng), cúi lạy rồi đi về nhà.
  * - Rê chuột (hoặc chạm trên điện thoại) vào vật trong cảnh: mặt trời, tượng Nhật thần, bốn lò lửa, nghi thiên cầu,
- *   điện thờ (bồ câu bay khỏi mái); trăng (sao băng), tượng Nguyệt thần, ngôi nhà, cây trăng (mưa hoa), hai mép hồ,
- *   hai đèn đá. Một quầng sáng nhẹ đi theo con trỏ trên nền.
+ *   điện thờ (bồ câu bay khỏi mái); trăng (sao băng), tượng Nguyệt thần, bàn thờ (nến bùng, khói nhang cuộn), ngôi
+ *   nhà, cây trăng (mưa hoa), hai mép hồ (cá nhảy), hai đèn đá. Một quầng sáng nhẹ đi theo con trỏ trên nền.
  */
 
 export type SunMoonMode = 'day' | 'night';
@@ -29,6 +31,8 @@ export const CONFETTI = { first: 12000, every: [16000, 28000] as const, length: 
 export const SHOOTING = { first: 4000, every: [9000, 18000] as const, length: 2000 };
 /** Người giữ đền: một vòng đi ra, cầu nguyện, đi về mất 43 giây (khớp keyframes wcs-keeper-* trong CSS). */
 export const KEEPER = { first: 5000, every: [12000, 26000] as const, length: 43000 };
+/** Cá nhảy khỏi mặt hồ: một cú nhảy 1.6 giây (khớp keyframes wcs-leap), lượt chẵn có thêm một con nhảy theo. */
+export const FISH = { first: 2500, every: [2500, 6000] as const, length: 2600 };
 /** Một phản ứng khi rê chuột chạy trọn vẹn trong bấy nhiêu ms, rồi mới chạy lại được. */
 export const POKE_MS = 2600;
 
@@ -47,6 +51,7 @@ export const HOTSPOTS: Record<SunMoonMode, Record<string, [number, number, numbe
   night: {
     moon: [438, 52, 26],
     statue: [560, 150, 46],
+    altar: [574, 302, 18],
     house: [62, 210, 56],
     tree: [140, 84, 52],
     'pond-l': [214, 322, 20],
@@ -264,12 +269,39 @@ const STARS: [number, number][] = [[20, 12], [212, 20], [254, 120], [300, 18], [
 const FIREFLIES: [number, number][] = [[130, 270], [160, 300], [20, 316], [60, 334], [200, 288], [236, 332], [440, 300],
   [470, 330], [500, 290], [610, 300], [630, 332], [590, 250], [520, 230], [250, 250], [120, 236], [40, 270]];
 /** Hoa tím rơi từ cây trăng. */
+/** Đèn chùa tháp và cửa sổ làng xa (far_village trong sun_moon_page.py), lập loè chậm. */
+const VILLAGE: [number, number][] = [[302, 203], [302, 235], [381, 257], [411, 259], [437, 257], [469, 258], [604, 257], [636, 259]];
 const BLOOMS: [number, number][] = [[18, 96], [44, 110], [70, 92], [96, 118], [122, 104], [150, 122], [176, 98], [204, 116],
   [228, 128], [60, 130]];
 /** Ánh đèn của nhà: bốn cửa sổ tròn và hai đèn treo (moon_house trong sun_moon_figures.py). */
 const WINDOWS: [number, number][] = [[22, 150], [6, 204], [40, 240], [66, 104], [137, 127], [116, 261]];
 const LAMPS: [number, number][] = [[168, 318], [486, 318]];
 const RIPPLES: [number, number][] = [[206, 318], [452, 324], [238, 330]];
+/** Chỗ cá nhảy trên hai phần hồ không bị bàn cờ che: (x, y mặt nước lúc nhảy lên, hướng 1 phải -1 trái, loại 0 bạc 1 chép). */
+export const JUMPS: [number, number, 1 | -1, 0 | 1][] = [
+  [208, 320, 1, 0], [452, 324, -1, 1], [236, 330, 1, 1], [430, 316, -1, 0], [196, 326, 1, 1], [470, 320, -1, 0],
+];
+/** Cá bay một quãng 30 điểm ảnh theo hướng của nó trước khi rơi lại xuống nước. */
+const LEAP = 30;
+/** Bàn thờ dưới chân tượng (moon_offerings trong sun_moon_figures.py): ba đầu nhang và hai ngọn nến. */
+const INCENSE: [number, number][] = [[571, 283], [574, 281], [578, 284]];
+const CANDLES: [number, number][] = [[552, 294], [596, 294]];
+/** Tâm hào quang nữ thần quỳ trong lòng trăng (goddess trong sun_moon_figures.py). */
+const GODDESS: [number, number] = [572, 134];
+
+/** Một con cá nhảy: toé nước và gợn sóng chỗ nhảy lên, cá bay theo đường cong, rồi toé nước chỗ rơi xuống. */
+function Leap({ x, y, d, kind, t = 0 }: { x: number; y: number; d: 1 | -1; kind: 0 | 1; t?: number }) {
+  const end = x + d * LEAP;
+  return (
+    <>
+      <i className="wcs-splash" style={at(x - 9, y - 9, { '--w': 18, '--h': 10, '--t': `${t}s` })} />
+      <i className="wcs-ripple wcs-leap-ripple" style={at(x - 20, y - 5, { '--w': 40, '--h': 10, '--t': `${t}s` })} />
+      <i className="wcs-fish" style={at(x - 7, y - 6, { '--w': 14, '--h': 8, '--d': d, '--k': kind, '--t': `${t}s` })} />
+      <i className="wcs-splash" style={at(end - 9, y - 9, { '--w': 18, '--h': 10, '--t': `${t + 1.25}s` })} />
+      <i className="wcs-ripple wcs-leap-ripple" style={at(end - 20, y - 5, { '--w': 40, '--h': 10, '--t': `${t + 1.3}s` })} />
+    </>
+  );
+}
 
 /** Người giữ đền: khung 20x28, chân ở điểm (10, 27); toạ độ đường đi nằm trong keyframes wcs-keeper-path. */
 function Keeper() {
@@ -284,7 +316,8 @@ function Keeper() {
         </div>
       </div>
       {glow(564, 136, 72, 'wcs-pray-glow')}
-      {glow(562, 172, 30, 'wcs-pray-glow wcs-pray-bowl')}
+      {glow(GODDESS[0], GODDESS[1], 30, 'wcs-pray-glow wcs-pray-goddess')}
+      {glow(574, 298, 22, 'wcs-pray-glow wcs-pray-altar')}
       <i className="wcs-pray-ring" style={at(528, 321, { '--w': 20, '--h': 6 })} />
       {sparks(543, 309, 6, 'wcs-pray-mote', 4)}
     </div>
@@ -294,6 +327,11 @@ function Keeper() {
 function Night({ random, pokes }: { random: Random; pokes: Record<string, number> }) {
   const shooting = useBurst(SHOOTING.first, SHOOTING.every, SHOOTING.length, random);
   const keeper = useBurst(KEEPER.first, KEEPER.every, KEEPER.length, random);
+  const fish = useBurst(FISH.first, FISH.every, FISH.length, random);
+  const jump = (n: number, t = 0) => {
+    const [x, y, d, kind] = JUMPS[(n - 1) % JUMPS.length];
+    return <Leap key={`f${n}-${t}`} x={x} y={y} d={d} kind={kind} t={t} />;
+  };
   const star = (key: string | number, x: number, y: number) => (
     <i key={key} className="wcs-shooting" style={at(x, y, { '--w': 48, '--h': 16 })} />
   );
@@ -305,8 +343,12 @@ function Night({ random, pokes }: { random: Random; pokes: Record<string, number
       <i className="wcs-pillar" style={at(540, 0, { '--w': 44, '--h': 300 })} />
       {sparks(562, 280, 6, 'wcs-beam-mote', 16)}
       {glow(564, 136, 60, 'wcs-crescent')}
-      <i className="wcs-flame-blue" style={at(538, 157, { '--w': 48, '--h': 22 })} />
-      {glow(562, 172, 20, 'wcs-bowl')}
+      {glow(GODDESS[0], GODDESS[1], 30, 'wcs-aura')}
+      {sparks(GODDESS[0], 156, 5, 'wcs-aura-mote', 10)}
+      {INCENSE.map(([x, y], i) => <i key={i} className="wcs-incense" style={at(x - 6, y - 25, { '--i': i, '--w': 12, '--h': 26 })} />)}
+      {INCENSE.map(([x, y], i) => glow(x, y + 1, 3, 'wcs-ember-tip', { '--i': i }))}
+      {CANDLES.map(([x, y], i) => glow(x, y, 9, 'wcs-candle', { '--i': i }))}
+      {VILLAGE.map(([x, y], i) => glow(x, y, 4, 'wcs-far-light', { '--i': i }))}
       {glow(88, 276, 22, 'wcs-doorway')}
       {WINDOWS.map(([x, y], i) => glow(x, y, 16, 'wcs-window', { '--i': i }))}
       {LAMPS.map(([x, y], i) => glow(x, y, 16, 'wcs-lamp', { '--i': i }))}
@@ -318,6 +360,8 @@ function Night({ random, pokes }: { random: Random; pokes: Record<string, number
         </span>
       ))}
       <div className="wcs-fog wcs-mist" style={at(0, 318, { '--h': 28 })} />
+      {fish !== null && jump(fish)}
+      {fish !== null && fish % 2 === 0 && jump(fish + 2, 0.55)}
       {keeper !== null && <Keeper key={`k${keeper}`} />}
       {shooting !== null && star(`s${shooting}`, ...(SKY[(shooting - 1) % SKY.length] as [number, number]))}
 
@@ -327,8 +371,13 @@ function Night({ random, pokes }: { random: Random; pokes: Record<string, number
       </Poke>
       <Poke id="statue" pokes={pokes}>
         {glow(564, 136, 80, 'wcs-flare wcs-silver')}
-        {glow(562, 172, 30, 'wcs-flare wcs-moonfire')}
-        {sparks(560, 200, 10, 'wcs-mote wcs-silver', 20)}
+        {glow(GODDESS[0], GODDESS[1], 34, 'wcs-flare wcs-moonfire')}
+        {sparks(GODDESS[0], 160, 10, 'wcs-mote wcs-silver', 14)}
+      </Poke>
+      <Poke id="altar" pokes={pokes}>
+        {CANDLES.map(([x, y]) => glow(x, y, 16, 'wcs-flare wcs-warm'))}
+        {INCENSE.map(([x, y], i) => <i key={i} className="wcs-incense wcs-puff" style={at(x - 6, y - 25, { '--i': i, '--w': 12, '--h': 26 })} />)}
+        {sparks(574, 300, 8, 'wcs-mote wcs-warm', 20)}
       </Poke>
       <Poke id="house" pokes={pokes}>
         {WINDOWS.map(([x, y]) => glow(x, y, 24, 'wcs-flare wcs-warm'))}
@@ -345,6 +394,7 @@ function Night({ random, pokes }: { random: Random; pokes: Record<string, number
           <Poke key={id} id={id} pokes={pokes}>
             <i className="wcs-ripple wcs-once" style={at(x - 20, y - 5, { '--w': 40, '--h': 10 })} />
             {glow(x, y, 16, 'wcs-flare wcs-silver')}
+            <Leap x={x - (id === 'pond-l' ? 8 : -8)} y={y} d={id === 'pond-l' ? 1 : -1} kind={id === 'pond-l' ? 1 : 0} />
           </Poke>
         );
       })}
