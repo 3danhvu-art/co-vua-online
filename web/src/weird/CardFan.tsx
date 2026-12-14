@@ -2,7 +2,8 @@ import { type CSSProperties, type PointerEvent, useEffect, useId, useRef, useSta
 import { createPortal } from 'react-dom';
 import { CARD_INFO, type CardCode, type Color } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
-import { CARD, cardArt } from '../ui/game-data';
+import { CARD, type CardCategory, cardBack, cardCostIcon, cardFrame, cardIcon } from '../ui/game-data';
+import '../ui/weird-card-table.css';
 
 const dragThreshold = 8;
 const doubleTapTime = 380;
@@ -15,13 +16,37 @@ function fanStyle(index: number, count: number): CSSProperties {
   } as CSSProperties;
 }
 
-export function CardFace({ code }: { code: CardCode }) {
+export function CardFace({ code, variant = 'hand' }: { code: CardCode; variant?: 'hand' | 'preview' | 'setup' }) {
   const { t } = useLocale();
-  const src = cardArt(code);
+  const { category } = CARD[code];
+  const { group, costsMove } = CARD_INFO[code];
   return (
-    <span className="wcw-card-face" data-group={CARD_INFO[code].group} data-art={!!src} aria-hidden="true">
-      {src ? <img src={src} alt="" draggable={false} /> : <span className="wcw-card-symbol">{CARD[code].glyph}</span>}
+    <span
+      className="wcw-card-face"
+      data-group={group}
+      data-category={category}
+      data-cost={costsMove ? 'move' : 'free'}
+      data-variant={variant}
+      data-art="true"
+      aria-hidden="true"
+    >
+      <img className="wcw-card-frame" src={cardFrame(category)} alt="" draggable={false} />
       <span className="wcw-card-title">{t(CARD[code].name)}</span>
+      <span className="wcw-card-cost">
+        <img src={cardCostIcon(costsMove)} alt="" draggable={false} />
+      </span>
+      <span className="wcw-card-art-slot">
+        <img className="wcw-card-emblem" src={cardIcon(code)} alt="" draggable={false} />
+      </span>
+      <span className="wcw-card-effect">{t(CARD[code].text)}</span>
+    </span>
+  );
+}
+
+export function CardBackFace({ category }: { category?: CardCategory }) {
+  return (
+    <span className="wcw-card-back-face" data-category={category ?? 'neutral'} aria-hidden="true">
+      <img className="wcw-card-frame" src={cardBack(category)} alt="" draggable={false} />
     </span>
   );
 }
@@ -32,7 +57,7 @@ export function CardBackFan({ count }: { count: number }) {
   return (
     <div className="wcw-back-fan" role="img" aria-label={`${t('opponentHolds')} ${count} ${t('cards')}`}>
       {Array.from({ length: shown }, (_, i) =>
-        <img key={i} src={cardArt('back')} alt="" draggable={false} style={fanStyle(i, shown)} />,
+        <img key={i} src={cardBack()} alt="" draggable={false} style={fanStyle(i, shown)} />,
       )}
     </div>
   );

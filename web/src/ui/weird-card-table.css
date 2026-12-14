@@ -149,7 +149,7 @@
   clip-path: inset(calc(-1 * var(--card-size) - 6px) 0 0);
   pointer-events: none;
 }
-.wcw-card-slot { flex: 0 1 calc(var(--card-size) * .75); min-width: 0; position: relative; height: var(--card-peek); }
+.wcw-card-slot { flex: 0 1 calc(var(--card-size) * 5 / 7); min-width: 0; position: relative; height: var(--card-peek); }
 .wcw-card-slot + .wcw-card-slot { margin-left: calc(var(--card-size) * -.18); }
 [data-full-cards] .wcw-card-slot { height: var(--card-size); }
 .wcw-card-slot:focus-within, .wcw-card-slot:has([aria-pressed='true']) { z-index: 1; }
@@ -169,52 +169,107 @@
   transition: none;
 }
 .wcw-card-fan .wcw-card-slot .wcw-gesture-card:hover { transform: none; }
-.wcw-card-face {
+.wcw-card-face,
+.wcw-card-back-face {
   position: relative;
-  display: grid;
-  justify-items: center;
-  align-items: start;
+  display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 3 / 4;
-  color: var(--text);
-  border: 3px solid var(--edge);
-  background: var(--panel-2);
-  box-shadow: inset 0 0 0 2px var(--panel);
+  aspect-ratio: 5 / 7;
+  color: var(--card-ink-light);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   overflow: hidden;
 }
-.wcw-card-face[data-group='reduce'] { border-color: var(--card-reduce-edge); }
-.wcw-card-face[data-group='convert'] { border-color: var(--card-convert-edge); }
-.wcw-card-face[data-group='draw'] { border-color: var(--card-draw-edge); }
-.wcw-card-face[data-group='remove'] { border-color: var(--card-remove-edge); }
-.wcw-card-face[data-art='true'] { border-color: var(--card-art-edge); }
-.wcw-card-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; }
-.wcw-card-symbol {
-  margin-top: 9%;
-  display: grid;
-  place-items: center;
-  width: 84%;
-  height: 62%;
-  font: 700 clamp(24px, 4vw, 50px)/1 var(--font-pixel);
-  color: var(--accent-text);
-  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--card-stripe) 3px 6px);
-  border: 1px solid currentColor;
+.wcw-card-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 .wcw-card-title {
   position: absolute;
-  bottom: 4%;
-  inset-inline: 5%;
+  left: 24%;
+  right: 24%;
+  top: 6.2%;
+  height: 10.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  font: 700 13px/1.25 var(--font-pixel);
-  background: var(--panel);
-  border: 1px solid var(--edge);
-  padding: 2px 0;
+  font: 700 9.5px/1 var(--font-pixel);
+  color: var(--card-ink-light);
+  background: transparent;
+  border: 0;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.wcw-card-viewport:not([data-full-cards]) .wcw-card-slot .wcw-card-title {
-  top: 3px;
-  bottom: auto;
-  font-size: 11px;
-  overflow-wrap: anywhere;
+.wcw-card-cost {
+  position: absolute;
+  left: 78.5%;
+  top: 6.4%;
+  width: 13.5%;
+  height: 10.2%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.wcw-card-cost img {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.wcw-card-art-slot {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 20%;
+  height: 41%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.wcw-card-emblem {
+  width: 42%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.wcw-card-effect {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 70.5%;
+  height: 22.5%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-align: center;
+  align-content: center;
+  color: var(--card-ink-light);
+  font: 500 7.5px/1.2 var(--font-body);
+  padding: 1px 2px;
+}
+.wcw-card-face[data-variant='preview'] .wcw-card-title { font-size: 13px; }
+.wcw-card-face[data-variant='preview'] .wcw-card-effect {
+  font-size: 10px;
+  line-height: 1.25;
+  -webkit-line-clamp: 4;
+}
+.wcw-card-face[data-variant='setup'] .wcw-card-title { font-size: 10.5px; }
+.wcw-card-face[data-variant='setup'] .wcw-card-effect {
+  font-size: 8px;
+  line-height: 1.2;
+  -webkit-line-clamp: 3;
 }
 .wcw-card-slot .wcw-card-face {
   position: absolute;
@@ -256,12 +311,13 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-  position: fixed; width: 90px; aspect-ratio: 3 / 4; z-index: 90; pointer-events: none; transform: translate(-50%, -55%) rotate(-5deg);
+  position: fixed; width: 95px; aspect-ratio: 5 / 7; z-index: 90; pointer-events: none; transform: translate(-50%, -55%) rotate(-5deg);
 }
-.wcw-card-preview .wcw-preview-face { width: min(156px, 40vw); aspect-ratio: 3 / 4; }
-.wcw-card-preview .wcw-card-title { font-size: 18px; }
+.wcw-card-preview .wcw-preview-face { width: min(190px, 46vw); aspect-ratio: 5 / 7; }
+.wcw-card-option { display: inline-flex; align-items: center; gap: 6px; }
+.wcw-card-mini-icon { image-rendering: pixelated; flex: none; }
 @media (min-width: 561px) {
-  .wc .wc-dialog.wcw-card-preview { max-width: min(550px, calc(100vw - 24px)); }
+  .wc .wc-dialog.wcw-card-preview { max-width: min(560px, calc(100vw - 24px)); }
   .wcw-card-preview .wc-dialog-body {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -274,7 +330,7 @@
   .wcw-card-preview .wc-dialog-title { grid-area: title; }
   .wcw-card-preview .wc-dialog-text { grid-area: description; align-items: start; }
   .wcw-card-preview .wc-dialog-illustration { grid-area: art; }
-  .wcw-card-preview .wc-dialog-actions { grid-area: actions; justify-content: start; }
+  .wcw-card-preview .wc-dialog-actions { grid-area: actions; justify-content: start; flex-wrap: wrap; gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -322,7 +378,8 @@
   }
   .wcw-card-table .wcw-card-slot + .wcw-card-slot { margin-left: 0; }
   .wcw-card-table .wcw-card-slot .wcw-card-face { --fan-angle: 0deg; --fan-curve: 0px; }
-  .wcw-card-table .wcw-card-title { font-size: 12px; overflow-wrap: anywhere; }
+  .wcw-card-table .wcw-card-title { font-size: 7.5px; }
+  .wcw-card-table .wcw-card-effect { font-size: 6.5px; -webkit-line-clamp: 2; }
   .wcw-card-table .wcw-switch { display: grid; }
   .wcw-card-table .wcw-aside[data-current] { contain: none; max-height: clamp(152px, 100svh - var(--card-board-size) - var(--card-rack) - 136px, 360px); }
   .wcw-card-table .wcw-aside[data-current='false'] { display: none; }

@@ -418,6 +418,14 @@ h3.wcw-weather-line { align-items: center; }
   color: var(--text);
 }
 .wcw-deck-glyph { font-family: var(--font-pixel); font-size: 20px; color: var(--accent); }
+.wcw-deck-icon { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
+.wcw-inline-card-icon { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; margin-inline-end: 5px; }
+.wcw-deck-card[data-category='control'] { border-inline-start: 4px solid var(--card-cat-control); }
+.wcw-deck-card[data-category='debuff'] { border-inline-start: 4px solid var(--card-cat-debuff); }
+.wcw-deck-card[data-category='buff'] { border-inline-start: 4px solid var(--card-cat-buff); }
+.wcw-deck-card[data-category='support'] { border-inline-start: 4px solid var(--card-cat-support); }
+.wcw-deck-card[data-category='tile'] { border-inline-start: 4px solid var(--card-cat-tile); }
+.wcw-deck-card[data-category='special'] { border-inline-start: 4px solid var(--card-cat-special); }
 .wcw-deck-count { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .wcw-setup:has(.wcw-deck), .wcw-deck { gap: 12px; }
 .wcw-deck-card small, .wcw-deck-count { grid-column: 1 / -1; }

@@ -6,10 +6,10 @@ import {
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
 import { PixelDialog } from '../ui/components';
-import { CARD } from '../ui/game-data';
+import { CARD, cardIcon } from '../ui/game-data';
 import { EnergyBar, OpponentCards } from '../ui/weird';
 import type { WeirdCardSlots } from '../ui/weird-play';
-import CardFan, { CardBackFan, CardFace } from './CardFan';
+import CardFan, { CardBackFace, CardBackFan, CardFace } from './CardFan';
 
 /** Chữ ngắn cho lý do lá không đánh được. */
 export const blockText = (block: CardBlock, t: Translate) => t(`cards.block.${block}` as const);
@@ -99,6 +99,7 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
   const { t } = useLocale();
   const [swapping, setSwapping] = useState(false);
   const [preview, setPreview] = useState<{ state: WeirdState; side: Color; index: number } | null>(null);
+  const [showBack, setShowBack] = useState(false);
   const cards = state.cards;
   if (!cards) return children();
   const mine = cards[side];
@@ -117,13 +118,22 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
     onSwap(input);
   }
 
+  function closePreview() {
+    setShowBack(false);
+    setPreview(null);
+  }
+
   return (
     <>
       {children({
         energy: <EnergyBar points={mine.energy / 2} />,
         backs: <CardBackFan count={cards[enemy].hand.length} />,
         hand: <CardFan key={side} hand={mine.hand} reasons={reasons} side={side} selected={selected}
-          onPlay={(i) => { if (!reasons[i]) onSelect(i); }} onPreview={(index) => setPreview({ state, side, index })} />,
+          onPlay={(i) => { if (!reasons[i]) onSelect(i); }}
+          onPreview={(index) => {
+            setShowBack(false);
+            setPreview({ state, side, index });
+          }} />,
         info: (
           <section className="wcw-cards" aria-label={t('spellCards')}>
             <p className="wcw-card-counts">
@@ -145,9 +155,22 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
         title={previewed ? t(CARD[previewed].name) : ''}
         kicker={previewed ? t(CARD_INFO[previewed].costsMove ? 'cards.countsMove' : 'cards.freeMove') : undefined}
         className="wcw-card-preview"
-        illustration={previewed && <div className="wcw-preview-face"><CardFace code={previewed} /></div>}
-        onClose={() => setPreview(null)}
-        actions={<button type="button" className="wc-btn" data-autofocus onClick={() => setPreview(null)}>{t('cards.closePreview')}</button>}
+        illustration={previewed && (
+          <div className="wcw-preview-face">
+            {showBack
+              ? <CardBackFace category={CARD[previewed].category} />
+              : <CardFace code={previewed} variant="preview" />}
+          </div>
+        )}
+        onClose={closePreview}
+        actions={previewed && (
+          <>
+            <button type="button" className="wc-btn ghost" onClick={() => setShowBack((v) => !v)}>
+              {t(showBack ? 'cards.showFront' : 'cards.showBack')}
+            </button>
+            <button type="button" className="wc-btn" data-autofocus onClick={closePreview}>{t('cards.closePreview')}</button>
+          </>
+        )}
       >
         {previewed && (
           <>
@@ -165,7 +188,10 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
         {mine.queue.length > 0 && <p>{t('cards.swapIntro', t(CARD[mine.queue[0]].name))}</p>}
         <div className="wcw-options">
           {mine.hand.map((code, i) => (
-            <button key={i} className="wc-btn" onClick={() => swap({ swap: i })}>{t('cards.discard', t(CARD[code].name))}</button>
+            <button key={i} className="wc-btn wcw-card-option" onClick={() => swap({ swap: i })}>
+              <img className="px wcw-card-mini-icon" src={cardIcon(code)} alt="" width={20} height={20} />
+              {t('cards.discard', t(CARD[code].name))}
+            </button>
           ))}
           <button className="wc-btn" onClick={() => swap({ swap: 'drop' })}>{t('cards.dropNew')}</button>
         </div>
