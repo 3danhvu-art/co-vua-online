@@ -345,7 +345,8 @@ main .wcc-match { margin-bottom: 0; }
   }
   .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-logo span { display: none; }
   .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-top-actions { gap: 4px; }
-  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-language { width: 76px; padding-inline: 4px; }
+  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-language-label { display: none; }
+  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-language-btn { padding-inline: 8px; }
   main:has(.wcw-setup, .wcw-table, .wcc-match) { padding-block: 6px; }
 }
 
