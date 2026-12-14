@@ -35,14 +35,16 @@ afterEach(cleanup);
 describe('LocalGame', () => {
   it('hiện hiệu ứng Thiên tài trên bàn chung máy khi thanh đánh giá đang tắt', async () => {
     localStorage.setItem('co-vua:van-chung-may', JSON.stringify(['e4', 'e5', 'Nf3', 'Nc6']));
+    localStorage.setItem('co-vua:basic-analysis-depth', '14');
     render(<LocalGame
       moveEffects
       loadBook={async () => new Map()}
       createEngine={() => ({
         ...engine(),
-        analyse: async (moves) => {
+        analyse: async (moves, depth) => {
+          expect(depth).toBe(16);
           const best = moves.length === 4 ? 'f3d4' : 'e5d4';
-          return { depth: 20, score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
+          return { depth, score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
         },
       })}
     />);
@@ -103,7 +105,7 @@ describe('LocalGame', () => {
 
 const engine = (): Engine => ({
   bestMove: async () => ({ from: 'e7', to: 'e5' }),
-  analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }),
+  analyse: async (_moves, depth) => ({ depth, score: { cp: 0 }, best: null, lines: [] }),
   stop() {},
   close() {},
 });

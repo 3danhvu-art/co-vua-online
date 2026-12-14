@@ -21,7 +21,7 @@ function fakeEngine() {
   const asks: ((move: EngineMove) => void)[] = [];
   const engine: Engine = {
     bestMove: () => new Promise((done) => asks.push(done)),
-    analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }),
+    analyse: async () => ({ depth: 16, score: { cp: 0 }, best: null, lines: [] }),
     stop: vi.fn(),
     close: vi.fn(),
   };
@@ -45,10 +45,13 @@ afterEach(() => {
 
 describe('BotGame', () => {
   it.each([
-    ['7k/8/8/8/8/8/4p3/K7 w - - 0 1', 'go depth 20 movetime 7500'],
-    ['8/7P/k7/8/8/8/8/4K3 w - - 0 1', 'go depth 18 movetime 5000'],
-  ])('tăng độ sâu thật cho thế khó %s', async (fen, command) => {
-    localStorage.setItem('co-vua:van-voi-may', JSON.stringify({ level: 'elo800', you: 'b', moves: [], fen }));
+    ['elo800', '7k/8/8/8/8/8/4p3/K7 w - - 0 1', 'go depth 15 movetime 7500'],
+    ['elo800', '8/7P/k7/8/8/8/8/4K3 w - - 0 1', 'go depth 15 movetime 5000'],
+    ['elo800', '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1', 'go depth 15 movetime 7500'],
+    ['elo2200', '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1', 'go depth 15 movetime 7500'],
+    ['elo3600', '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1', 'go depth 16 movetime 7500'],
+  ])('%s giữ trần độ sâu cho thế khó %s', async (level, fen, command) => {
+    localStorage.setItem('co-vua:van-voi-may', JSON.stringify({ level, you: 'b', moves: [], fen }));
     const { engine, create } = fakeEngine();
     const search = vi.spyOn(engine, 'bestMove');
     open(create);
@@ -126,7 +129,7 @@ describe('BotGame', () => {
         if (++calls === 1) throw new Error('404');
         return { from: 'e7', to: 'e5' };
       },
-      analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }),
+      analyse: async () => ({ depth: 16, score: { cp: 0 }, best: null, lines: [] }),
       stop() {},
       close() {},
     };
@@ -215,7 +218,7 @@ it('thanh đánh giá dùng trọng tài riêng, bỏ điểm nông từ lượt
   await waitFor(() => expect(status()).toBe('Đến lượt bạn'));
   expect(engine.bestMove).toHaveBeenCalledOnce();
   await waitFor(() => expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('0.0'));
-  expect(analyse.mock.calls.map(([moves, depth]) => [moves, depth])).toEqual([[['e2e4', 'e7e5'], 20]]);
+  expect(analyse.mock.calls.map(([moves, depth]) => [moves, depth])).toEqual([[['e2e4', 'e7e5'], 16]]);
   expect(container.querySelector('.wcr-verdict')).toBeNull();
   expect(container.querySelector('.review-dialogue')).toBeNull();
   expect(screen.queryByText(/phương án tốt hơn/)).toBeNull();
@@ -229,7 +232,7 @@ it('trọng tài HLV tìm sâu, tạm dừng trong lượt máy và chạy tiế
   render(<BotGame createEngine={() => engine} loadBook={async () => new Map()} initialCoach="full" thinkMs={0} />);
   click('Bắt đầu');
   await waitFor(() => expect(analyse).toHaveBeenCalledOnce());
-  expect(analyse.mock.calls[0][1]).toBe(20);
+  expect(analyse.mock.calls[0][1]).toBe(16);
   const previous = analyse.mock.calls[0][4]?.signal;
   drop('e2', 'e4');
   await act(async () => {});
@@ -239,7 +242,7 @@ it('trọng tài HLV tìm sâu, tạm dừng trong lượt máy và chạy tiế
   await act(async () => asks[0]({ from: 'e7', to: 'e5' }));
   await waitFor(() => expect(analyse).toHaveBeenCalledTimes(3));
   expect(analyse.mock.calls[1][0]).toEqual(['e2e4', 'e7e5']);
-  expect(analyse.mock.calls.every((call) => call[1] === 20)).toBe(true);
+  expect(analyse.mock.calls.every((call) => call[1] === 16)).toBe(true);
 });
 
 const tick = async (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });

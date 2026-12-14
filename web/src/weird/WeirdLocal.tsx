@@ -268,7 +268,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
             {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
             {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
             {status.over ? (
-              <WeirdReviewControls step={step} onStep={setReviewStep} state={boardState}
+              <WeirdReviewControls step={step} onStep={setReviewStep} start={startingState} state={boardState}
                 actions={saved.moves} onReview={onReview} unlocked={saved.reviewUnlocked} />
             ) : <div className="wcw-actions">
               {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}

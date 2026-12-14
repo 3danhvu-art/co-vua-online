@@ -23,7 +23,7 @@ const fake = (analyse: Engine['analyse']): Engine => ({
   close() {},
 });
 const flat = vi.fn<Engine['analyse']>(async () => ({
-  depth: 20, score: { cp: 0 }, best: 'a2a3', lines: [{ score: { cp: 0 }, moves: ['a2a3'] }],
+  depth: 16, score: { cp: 0 }, best: 'a2a3', lines: [{ score: { cp: 0 }, moves: ['a2a3'] }],
 }));
 const bookOf = (...sans: string[]): Book => {
   const chess = new Chess();
@@ -39,7 +39,7 @@ describe('useAnalysis', () => {
   it('dùng đúng PV đã chốt khi đi f5, lùi và xem lại dù điểm thế tiếp theo giảm', async () => {
     const fen = 'r1bqkb1r/pp2n1p1/n1p2p2/3pp2p/4PPP1/2NP3B/PPP1N2P/R1BQK2R w KQkq - 0 1';
     const root: Analysis = {
-      best: 'f4f5', depth: 20, score: { cp: -110 },
+      best: 'f4f5', depth: 16, score: { cp: -110 },
       lines: [
         { score: { cp: -110 }, moves: ['f4f5', 'd5d4', 'c3b1'] },
         { score: { cp: -120 }, moves: ['e4d5', 'e7d5'] },
@@ -47,14 +47,14 @@ describe('useAnalysis', () => {
       ],
     };
     const analyse = vi.fn<Engine['analyse']>(async (played) => played.length
-      ? { best: 'd5d4', depth: 20, score: { cp: 190 }, lines: [{ score: { cp: 190 }, moves: ['d5d4'] }] }
+      ? { best: 'd5d4', depth: 16, score: { cp: 190 }, lines: [{ score: { cp: 190 }, moves: ['d5d4'] }] }
       : root);
     const newGame = vi.fn(async () => {});
     const createEngine = () => ({ ...fake(analyse), newGame });
     const options = { analyzeCurrent: true, fen, createEngine, loadBook: async () => new Map() };
     const { result, rerender, unmount } = renderHook(({ moves }: { moves: string[] }) =>
       useAnalysis(moves, true, { ...options, range: 'lastMove' }), { initialProps: { moves: [] as string[] } });
-    await waitFor(() => expect(result.current.currentFinal?.depth).toBe(20));
+    await waitFor(() => expect(result.current.currentFinal?.depth).toBe(16));
     const before = result.current.currentFinal!;
     const suggestions = suggestedMoves(fen, before, null);
     expect(suggestions.map(({ kind }) => kind)).toEqual(['best', 'excellent', 'inaccuracy']);
@@ -78,7 +78,7 @@ describe('useAnalysis', () => {
     const { result, rerender } = renderHook(({ range }: { range: 'position' | 'lastMove' | 'game' }) =>
       useAnalysis(['e4', 'e5'], true, { range, createEngine: () => fake(analyse), loadBook: async () => new Map() }),
     { initialProps: { range: 'position' as 'position' | 'lastMove' | 'game' } });
-    await waitFor(() => expect(result.current.currentFinal?.depth).toBe(20));
+    await waitFor(() => expect(result.current.currentFinal?.depth).toBe(16));
     expect(analyse.mock.calls.map(([played]) => played.length)).toEqual([2]);
     expect(result.current.reviewed[1]).toBeUndefined();
     rerender({ range: 'lastMove' });
@@ -89,14 +89,14 @@ describe('useAnalysis', () => {
     expect(analyse.mock.calls.map(([played]) => played.length)).toEqual([2, 1, 0]);
   });
 
-  it('fromStart hỏi máy từ thế 0, mỗi lần depth 20 và 3 đường', async () => {
+  it('fromStart hỏi máy từ thế 0, mỗi lần depth 16 và 3 đường', async () => {
     const analyse = vi.fn<Engine['analyse']>(flat);
     const moves = ['e4', 'e5', 'Nf3'];
     const { result } = renderHook(() =>
       useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => new Map() }));
     await waitFor(() => expect(result.current.progress).toEqual({ done: 4, total: 4 }));
     expect(analyse.mock.calls.map(([played]) => played.length)).toEqual([0, 1, 2, 3]);
-    expect(analyse.mock.calls.every(([, depth, pv]) => depth === 20 && pv === 3)).toBe(true);
+    expect(analyse.mock.calls.every(([, depth, pv]) => depth === 16 && pv === 3)).toBe(true);
   });
 
   it('nước đầu có trong sách thì là book', async () => {
@@ -134,7 +134,7 @@ describe('useAnalysis', () => {
     const { result } = renderHook(() => useAnalysis(moves, true, { createEngine, loadBook: async () => bookOf(...moves) }));
     await waitFor(() => expect(result.current.reviewed[3]?.main).toBe('Chiếu hết!'));
     expect(result.current.reviewed[3]?.kind).toBe('best');
-    expect(result.current.evals[4]?.score).toEqual({ mate: -1 });
+    await waitFor(() => expect(result.current.evals[4]?.score).toEqual({ mate: -1 }));
     expect(createEngine).not.toHaveBeenCalled();
   });
 
@@ -148,13 +148,13 @@ describe('useAnalysis', () => {
     expect(analyse).not.toHaveBeenCalled();
     rerender({ paused: false });
     await waitFor(() => expect(result.current.evals[2]).toBeDefined());
-    expect(analyse.mock.calls.map(([played, depth]) => [played.length, depth])).toEqual([[2, 20]]);
+    expect(analyse.mock.calls.map(([played, depth]) => [played.length, depth])).toEqual([[2, 16]]);
   });
 
   it('không chấm hoặc lưu kết quả bị ngắt ở độ sâu của bot; thử lại cùng độ sâu đã chọn', async () => {
     const analyse = vi.fn<Engine['analyse']>()
-      .mockResolvedValueOnce({ score: { cp: 800 }, best: 'b2b3', lines: [], depth: 16 })
-      .mockResolvedValue({ score: { cp: 0 }, best: 'e2e4', lines: [], depth: 20 });
+      .mockResolvedValueOnce({ score: { cp: 800 }, best: 'b2b3', lines: [], depth: 15 })
+      .mockResolvedValue({ score: { cp: 0 }, best: 'e2e4', lines: [], depth: 16 });
     const { result } = renderHook(() => useAnalysis(['e4'], true, {
       createEngine: () => fake(analyse), loadBook: async () => new Map(), order: 'fromStart',
     }));
@@ -163,7 +163,7 @@ describe('useAnalysis', () => {
     expect(result.current.reviewed[0]).toBeUndefined();
     act(() => result.current.retry());
     await waitFor(() => expect(result.current.reviewed[0]?.kind).toBe('best'));
-    expect(analyse.mock.calls.map(([played, depth]) => [played.length, depth])).toEqual([[0, 20], [0, 20], [1, 20]]);
+    expect(analyse.mock.calls.map(([played, depth]) => [played.length, depth])).toEqual([[0, 16], [0, 16], [1, 16]]);
   });
 
   it('không tải được sách thì không có book và không báo lỗi máy', async () => {
@@ -179,7 +179,7 @@ describe('useAnalysis', () => {
   it('chiếu hết được giải thích', async () => {
     const moves = 'f3 e5 g4 Qh4#'.split(' ');
     const analyse = vi.fn<Engine['analyse']>(async (played) => ({
-      depth: 20, score: played.length === 3 ? { mate: 1 } : { cp: 0 }, best: 'd8h4', lines: [],
+      depth: 16, score: played.length === 3 ? { mate: 1 } : { cp: 0 }, best: 'd8h4', lines: [],
     }));
     const { result } = renderHook(() =>
       useAnalysis(moves, true, { createEngine: () => fake(analyse), loadBook: async () => new Map() }));
@@ -191,8 +191,8 @@ describe('useAnalysis', () => {
     const moves = 'h4 g5 hxg5 h6 gxh6 Nc6 h7 Na5 a3'.split(' ');
     const analyse = vi.fn<Engine['analyse']>(async (played) =>
       played.length === 8
-        ? { depth: 20, score: { cp: 900 }, best: 'h7g8q', lines: [{ score: { cp: 900 }, moves: ['h7g8q'] }, { score: { cp: 100 }, moves: ['a2a3'] }] }
-        : { depth: 20, score: { cp: 0 }, best: null, lines: [] });
+        ? { depth: 16, score: { cp: 900 }, best: 'h7g8q', lines: [{ score: { cp: 900 }, moves: ['h7g8q'] }, { score: { cp: 100 }, moves: ['a2a3'] }] }
+        : { depth: 16, score: { cp: 0 }, best: null, lines: [] });
     const { result } = renderHook(() =>
       useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => new Map() }));
     await waitFor(() => expect(result.current.reviewed[8]).toBeDefined());
@@ -214,7 +214,7 @@ describe('useAnalysis', () => {
   it('máy trả nước không hợp lệ thì không văng lỗi', async () => {
     const moves = ['e4', 'e5'];
     const analyse = vi.fn<Engine['analyse']>(async () => ({
-      depth: 20, score: { cp: 0 }, best: 'z9z9', lines: [{ score: { cp: 0 }, moves: ['z9z9'] }],
+      depth: 16, score: { cp: 0 }, best: 'z9z9', lines: [{ score: { cp: 0 }, moves: ['z9z9'] }],
     }));
     const { result } = renderHook(() =>
       useAnalysis(moves, true, { createEngine: () => fake(analyse), order: 'fromStart', loadBook: async () => new Map() }));
@@ -236,7 +236,7 @@ describe('useAnalysis', () => {
   it('hook thứ hai trên cùng ván không hỏi lại máy', async () => {
     const moves = ['e4', 'e5', 'Nf3'];
     const flatImpl: Engine['analyse'] = async () => ({
-      depth: 20, score: { cp: 0 }, best: 'a2a3', lines: [{ score: { cp: 0 }, moves: ['a2a3'] }],
+      depth: 16, score: { cp: 0 }, best: 'a2a3', lines: [{ score: { cp: 0 }, moves: ['a2a3'] }],
     });
     const first = vi.fn(flatImpl);
     const one = renderHook(() =>
@@ -273,8 +273,8 @@ describe('useAnalysis', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it.each([{ range: 'lastMove' as const }, { analyzeCurrent: true }])('hiện điểm tạm nhưng chỉ chấm từ kết quả cuối: %o', async (mode) => {
-    const initial: Analysis = { score: { cp: 0 }, best: 'e2e4', lines: [], depth: 20 };
+  it.each([{ range: 'lastMove' as const }, { analyzeCurrent: true }])('hiện điểm tạm nhưng chỉ chấm và hiện điểm chỉ từ kết quả cuối: %o', async (mode) => {
+    const initial: Analysis = { score: { cp: 0 }, best: 'e2e4', lines: [], depth: 16 };
     let pending: { onProgress: NonNullable<AnalyseOptions['onProgress']>; resolve: (value: Analysis) => void } | undefined;
     const engine = fake(async (played, _depth, _count, _fen, options) => {
       if (!played.length) return initial;
@@ -290,47 +290,84 @@ describe('useAnalysis', () => {
     expect(result.current.evals[1]).toBeUndefined();
     expect(result.current.meterEvals[1]).toBeUndefined();
     expect(result.current.previewEval).toMatchObject({ depth: 6, wdl: [10, 970, 20] });
+    await act(async () => {
+      pending!.onProgress({ score: { cp: 50 }, best: 'e7e5', lines: [], depth: 16 });
+    });
+    expect(result.current.previewEval?.depth).toBe(16);
+    expect(result.current.meterEvals[1]).toBeUndefined();
     expect(result.current.reviewed[0]).toBeUndefined();
     expect(result.current.progress.done).toBe(1);
     await act(async () => {
-      pending!.resolve({ score: { cp: 400 }, best: 'e7e5', lines: [], depth: 20 });
+      pending!.resolve({ score: { cp: 400 }, best: 'e7e5', lines: [], depth: 16 });
     });
-    expect(result.current.evals[1]).toMatchObject({ score: { cp: -400 }, depth: 20 });
+    expect(result.current.evals[1]).toMatchObject({ score: { cp: -400 }, depth: 16 });
     expect(result.current.reviewed[0]?.kind).toBe('blunder');
     expect(result.current.progress.done).toBe(2);
   });
 
-  it('đổi độ sâu hủy phân tích cũ, tách bộ nhớ và lưu mức đã chọn khi xem lại', async () => {
+  it('đổi độ sâu hủy phân tích cũ, tách bộ nhớ và giữ Review ở d16', async () => {
     let finish!: (result: Analysis) => void;
     const old = new Promise<Analysis>((resolve) => { finish = resolve; });
-    const analyse = vi.fn<Engine['analyse']>(async (_moves, depth) => depth === 20 ? old : {
+    const analyse = vi.fn<Engine['analyse']>(async (_moves, depth) => ({
       score: { cp: depth }, best: 'd2d4', depth, lines: [],
-    });
-    const options = { analyzeCurrent: true, createEngine: () => fake(analyse), loadBook: async () => new Map() };
+    })).mockImplementationOnce(async () => old);
+    const options = { selectableDepth: true, analyzeCurrent: true, createEngine: () => fake(analyse), loadBook: async () => new Map() };
     try {
       const { result, unmount } = renderHook(() => useAnalysis([], true, options));
       await waitFor(() => expect(analyse).toHaveBeenCalledTimes(1));
-      act(() => result.current.changeDepth(22));
-      await waitFor(() => expect(result.current.currentFinal?.depth).toBe(22));
+      act(() => result.current.changeDepth(14));
+      await waitFor(() => expect(result.current.currentFinal?.depth).toBe(14));
       expect(analyse.mock.calls[0][4]?.signal?.aborted).toBe(true);
-      await act(async () => finish({ score: { cp: 20 }, best: 'e2e4', depth: 20, lines: [] }));
+      await act(async () => finish({ score: { cp: 20 }, best: 'e2e4', depth: 16, lines: [] }));
       expect(result.current.currentFinal?.best).toBe('d2d4');
-      act(() => result.current.changeDepth(24));
-      await waitFor(() => expect(result.current.currentFinal?.depth).toBe(24));
-      act(() => result.current.changeDepth(22));
-      expect(result.current.currentFinal?.depth).toBe(22);
+      act(() => result.current.changeDepth(15));
+      await waitFor(() => expect(result.current.currentFinal?.depth).toBe(15));
+      act(() => result.current.changeDepth(14));
+      expect(result.current.currentFinal?.depth).toBe(14);
       unmount();
-      const review = renderHook(() => useAnalysis([], true, { ...options, order: 'fromStart' }));
-      expect(review.result.current.currentFinal?.depth).toBe(22);
-      expect(analyse.mock.calls.map(([, depth]) => depth)).toEqual([20, 22, 24]);
+      const review = renderHook(() => useAnalysis([], true, { ...options, selectableDepth: false, order: 'fromStart' }));
+      await waitFor(() => expect(review.result.current.currentFinal?.depth).toBe(16));
+      expect(analyse.mock.calls.map(([, depth]) => depth)).toEqual([16, 14, 15, 16]);
     } finally {
       localStorage.removeItem('co-vua:basic-analysis-depth');
     }
   });
 
-  it.each([19, undefined])('không lưu kết quả thiếu độ sâu (%s/20), cho phép thử lại', async (depth) => {
+  it.each([14, 15])('d%s chỉ hiện điểm ở thế đang xem, không chấm nước bằng điểm đó', async (depth) => {
+    try {
+      localStorage.setItem('co-vua:basic-analysis-depth', String(depth));
+      const analyse = vi.fn<Engine['analyse']>(async () => ({ ...await flat([], depth), depth }));
+      const { result } = renderHook(() => useAnalysis(['d4'], true, {
+        selectableDepth: true, analyzeCurrent: true, range: 'lastMove',
+        createEngine: () => fake(analyse), loadBook: async () => new Map(),
+      }));
+      await waitFor(() => expect(result.current.meterEvals[1]?.depth).toBe(depth));
+      expect(analyse.mock.calls.map(([moves, target]) => [moves, target])).toEqual([[['d2d4'], depth]]);
+      expect(result.current.reviewed[0]).toBeUndefined();
+    } finally {
+      localStorage.removeItem('co-vua:basic-analysis-depth');
+    }
+  });
+
+  it('độ sâu thấp vẫn nhận biết nước chiếu hết thật mà không tìm kiếm ở thế kết thúc', async () => {
+    try {
+      localStorage.setItem('co-vua:basic-analysis-depth', '14');
+      const createEngine = vi.fn(() => fake(flat));
+      const { result } = renderHook(() => useAnalysis(['f3', 'e5', 'g4', 'Qh4#'], true, {
+        selectableDepth: true, analyzeCurrent: true, range: 'lastMove',
+        createEngine, loadBook: async () => new Map(),
+      }));
+      await waitFor(() => expect(result.current.currentFinal?.terminal).toBe(true));
+      expect(result.current.reviewed[3]?.kind).toBe('best');
+      expect(createEngine).not.toHaveBeenCalled();
+    } finally {
+      localStorage.removeItem('co-vua:basic-analysis-depth');
+    }
+  });
+
+  it.each([15, 17, undefined])('không lưu kết quả thiếu độ sâu (%s/16), cho phép thử lại', async (depth) => {
     const shallow = { score: { cp: 20 }, best: 'e2e4', depth, lines: [{ score: { cp: 20 }, moves: ['e2e4'] }] };
-    const final = { score: { cp: 30 }, best: 'd2d4', depth: 20, lines: [{ score: { cp: 30 }, moves: ['d2d4'] }] };
+    const final = { score: { cp: 30 }, best: 'd2d4', depth: 16, lines: [{ score: { cp: 30 }, moves: ['d2d4'] }] };
     const analyse = vi.fn<Engine['analyse']>().mockResolvedValueOnce(shallow).mockResolvedValue(final);
     const { result } = renderHook(() => useAnalysis([], true, {
       createEngine: () => fake(analyse), range: 'lastMove', analyzeCurrent: true, loadBook: async () => new Map(),
@@ -345,7 +382,7 @@ describe('useAnalysis', () => {
   });
 
   it('huỷ tìm kiếm cũ và bỏ qua kết quả về trễ khi chuyển nước đi', async () => {
-    const initial: Analysis = { depth: 20, score: { cp: 0 }, best: 'e2e4', lines: [] };
+    const initial: Analysis = { depth: 16, score: { cp: 0 }, best: 'e2e4', lines: [] };
     let obsolete: { options: AnalyseOptions; resolve: (value: Analysis) => void } | undefined;
     const engine = fake(async (played, _depth, _count, _fen, options) => {
       if (played.at(-1) !== 'a2a3') return initial;
@@ -371,7 +408,7 @@ it('keeps a quiet remark stable and resets the streak when a stronger move inter
   const moves = 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d6 O-O'.split(' ');
   const { result, rerender } = renderHook(() => useAnalysis(moves, true, {
     createEngine: () => fake(async (played) => ({
-      depth: 20, score: { cp: 20 },
+      depth: 16, score: { cp: 20 },
       best: played.length === 4 ? 'f1c4' : null,
       lines: [],
     })),

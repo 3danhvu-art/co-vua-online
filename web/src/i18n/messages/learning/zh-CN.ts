@@ -424,7 +424,7 @@ export default {
   "analysisBoard.new": "新建",
   "analysisBoard.searchDepth": "深度 {0}/{1}",
   "analysisBoard.autoAnalyzeSettings": "自动分析（{0} 条变化）",
-  "analysisBoard.depthSetting": "分析与复盘深度",
+  "analysisBoard.depthSetting": "分析深度",
   "analysisBoard.showEvaluationBar": "显示评价栏",
   "analysisBoard.optionsForTheNextTurn": "下一回合的备选走法",
   "analysisBoard.calculatingTheThreeBestLines": "正在计算三条最佳变化…",

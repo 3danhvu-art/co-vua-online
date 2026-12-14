@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ABILITIES_PER_SIDE, ABILITY_INFO, type AbilityCode, type Played, isMoveAction, type MoveInput, type MoveKind, WEIRD_JUDGE,
-  type WeirdAction, type WeirdState, weirdHintSnapshot,
+  ABILITIES_PER_SIDE, ABILITY_INFO, type AbilityCode, type Played, isCardAction, isGhostAction, isMoveAction, type MoveKind, WEIRD_JUDGE_PROFILES,
+  type WeirdAction, type WeirdAnalysis, type WeirdState, weirdHintSnapshot,
 } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Panel } from '../ui/components';
+import { CARD, PIECE_KIND } from '../ui/game-data';
 import MoveIcon from '../analysis/MoveIcon';
 import { KINDS } from '../analysis/judge';
-import type { WeirdAnalysisRequest, WeirdJudgment } from './analysis.worker';
+import type { WeirdAnalysisRequest, WeirdJudgment, WeirdReviewUpdate } from './analysis.worker';
 import { commonPosition, possibleOffer } from './weirdJudging';
 import { revealedOf } from './gameView';
 
@@ -23,6 +24,7 @@ function useJudgment<T>(request: WeirdAnalysisRequest | null) {
     let worker: Worker | undefined;
     let active = true;
     const stop = () => {
+      if (!active) return;
       active = false;
       worker?.terminate();
     };
@@ -42,6 +44,78 @@ function useJudgment<T>(request: WeirdAnalysisRequest | null) {
     return stop;
   }, [request]);
   return reply?.request === request ? reply.result : undefined;
+}
+
+// In-memory only, scoped to one completed replay. Never shared with Hint, Live, or another game.
+const REVIEW_CACHE_LIMIT = 128;
+type ReviewEntry = { suggestion: WeirdAnalysis; final?: WeirdJudgment };
+type ReviewCache = Map<number, ReviewEntry>;
+type ReviewPosition = { cache: ReviewCache; step: number };
+type ReviewRequest = Extract<WeirdAnalysisRequest, { mode: 'review' }>;
+
+function useReviewJudgment(request: ReviewRequest | null, target?: ReviewPosition) {
+  const step = target?.step, cache = target?.cache;
+  const saved = step === undefined ? undefined : cache?.get(step);
+  const [error, setError] = useState<WeirdAnalysisRequest>();
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    if (!request || !cache || step === undefined) return;
+    const cached = cache.get(step);
+    if (cached) {
+      cache.delete(step);
+      cache.set(step, cached);
+    }
+    if (cached?.final) return;
+    let active = true;
+    let worker: Worker | undefined;
+    const stop = () => {
+      if (!active) return;
+      active = false;
+      worker?.terminate();
+    };
+    const fail = () => {
+      if (!active) return;
+      setError(request);
+      stop();
+    };
+    // Scrubbing rapidly should not spawn a CPU-heavy Worker for every passed position.
+    const start = setTimeout(() => {
+      try {
+        worker = new Worker(new URL('./analysis.worker.ts', import.meta.url), { type: 'module' });
+        worker.onmessage = ({ data }: MessageEvent<WeirdReviewUpdate>) => {
+          if (!active) return;
+          const { searching, kind, ...analysis } = data;
+          const previous = cache.get(step)?.suggestion;
+          const deeper = previous && previous.depth > analysis.depth;
+          if (deeper && searching) return;
+          // On a restart the final grade can arrive at a lower depth. Keep its own
+          // scores and depth intact, separate from the deepest compatible suggestion.
+          const suggestion = deeper && !previous.limitedBy && !analysis.limitedBy
+            && previous.specialActions === analysis.specialActions ? previous : analysis;
+          cache.delete(step);
+          cache.set(step, { suggestion, final: searching ? undefined : { ...analysis, kind } });
+          if (cache.size > REVIEW_CACHE_LIMIT) cache.delete(cache.keys().next().value!);
+          refresh((n) => n + 1);
+          if (!searching) stop();
+        };
+        worker.onerror = fail;
+        worker.postMessage(request);
+      } catch {
+        fail();
+      }
+    }, 100);
+    return () => {
+      clearTimeout(start);
+      stop();
+    };
+  }, [cache, request, step]);
+  const failed = !!request && error === request;
+  return {
+    result: request ? saved?.suggestion ?? (failed ? 'error' as const : undefined) : undefined,
+    final: request ? saved?.final : undefined,
+    searching: !!request && !saved?.final && !failed,
+    interrupted: !!request && !!saved && !saved.final && failed,
+  };
 }
 
 export function WeirdLiveBadge({ start, history, action }: {
@@ -65,11 +139,12 @@ export function WeirdLiveBadge({ start, history, action }: {
   return brilliant === true ? <p aria-live="polite"><MoveIcon kind="brilliant" /> {t('brilliant')}</p> : null;
 }
 
-export function WeirdReviewControls({ step, onStep, state, actions, onReview, unlocked }: {
-  step: number | null; onStep: (step: number | null) => void; state: WeirdState;
+export function WeirdReviewControls({ step, onStep, start, state, actions, onReview, unlocked }: {
+  step: number | null; onStep: (step: number | null) => void; start: WeirdState; state: WeirdState;
   actions: readonly WeirdAction[]; onReview: () => void; unlocked?: boolean;
 }) {
   const { t } = useLocale();
+  const cache = useMemo<ReviewCache>(() => new Map(), [start, actions]);
   if (step === null) return (
     <>
       {!unlocked && <p className="wcw-note">{t('weirdEngine.reviewNotice')}</p>}
@@ -85,44 +160,73 @@ export function WeirdReviewControls({ step, onStep, state, actions, onReview, un
         <span aria-live="polite">{step} / {actions.length}</span>
         <button className="wc-btn" disabled={step === actions.length} onClick={() => onStep(step + 1)}>{t('nextMove')}</button>
       </div>
-      <WeirdAnalysisPanel state={state} mode="review" played={next && isMoveAction(next) ? next : undefined} />
+      <WeirdAnalysisPanel state={state} mode="review" played={next} review={{ cache, step }} />
     </>
   );
 }
 
-export default function WeirdAnalysisPanel({ state, mode, played }: {
-  state: WeirdState; mode: 'hint' | 'review'; played?: MoveInput;
-}) {
+export default function WeirdAnalysisPanel(props: { state: WeirdState } & (
+  | { mode: 'hint'; played?: never; review?: never }
+  | { mode: 'review'; played?: WeirdAction; review: ReviewPosition }
+)) {
+  const { state, mode, played, review } = props;
   const { t } = useLocale();
   const request = useMemo<WeirdAnalysisRequest>(() => mode === 'hint'
     ? { state: weirdHintSnapshot(state), mode }
-    : { state, mode, played }, [state, mode, played]);
-  const result = useJudgment<WeirdJudgment>(request);
+    : { state, mode, played, progress: true }, [state, mode, played]);
+  const hint = useJudgment<WeirdJudgment>(request.mode === 'hint' ? request : null);
+  const progress = useReviewJudgment(request.mode === 'review' ? request : null, review);
+  const result = mode === 'hint' ? hint : progress.result;
   const limit = result && result !== 'error' ? result.limitedBy : undefined;
   const limitNote = limit ? t(limit === 'fog' ? 'weirdEngine.limitFog'
     : limit === 'ghost' ? 'weirdEngine.limitGhost' : 'weirdEngine.limitCard') : undefined;
 
-  const display = (move: MoveInput) => {
-    if (move.via === 'pass') return t('weirdLocal.skipExtraMove');
-    const ability = move.via ? MOVE_ABILITY[move.via] : undefined;
-    const promotion = move.promotion ? `=${move.promotion.toUpperCase()}` : '';
-    return `${move.from} → ${move.to}${promotion}${ability ? ` · ${ABILITY_INFO[ability].name}` : ''}`;
+  const ready = result && result !== 'error' ? result : undefined;
+  const suggested = ready?.actionLine ?? ready?.line ?? [];
+
+  const display = (action: WeirdAction) => {
+    if (isGhostAction(action)) {
+      return action.ghost ? t('weirdEngine.ghostMove', action.ghost.from, action.ghost.to) : t('cards.skipGhost');
+    }
+    if (isCardAction(action)) {
+      const tail = [action.piece && t(PIECE_KIND[action.piece]), ...(action.targets ?? [])].filter(Boolean);
+      return t(CARD[action.card].name) + (tail.length ? ` · ${tail.join(' ')}` : '');
+    }
+    if (!isMoveAction(action)) return t('cards.swapTitle');
+    if (action.via === 'pass') return t('weirdLocal.skipExtraMove');
+    const ability = action.via ? MOVE_ABILITY[action.via] : undefined;
+    const promotion = action.promotion ? `=${action.promotion.toUpperCase()}` : '';
+    return `${action.from} → ${action.to}${promotion}${ability ? ` · ${ABILITY_INFO[ability].name}` : ''}`;
   };
 
   return (
-    <Panel title={t(mode === 'hint' ? 'puzzleGame.hint' : 'best')}>
+    <Panel title={t(mode === 'hint' ? 'puzzleGame.hint' : 'weirdEngine.reviewLine')}>
       {mode === 'hint' && <p className="wcw-note">{t('weirdEngine.visibleHint')}</p>}
       <div role="status">
         {result === 'error' ? t('analysisFailed') : result === undefined ? t('analysisInProgress')
-          : !result.best ? limitNote ?? t('weirdEngine.noSuggestion')
-          : mode === 'hint' ? <strong>{display(result.best)}</strong>
-          : <ol className="wcw-analysis-line">{result.line.map((move, index) => <li key={index}>{display(move)}</li>)}</ol>}
-        {result && result !== 'error' && result.best && (
+          : suggested.length === 0 ? limitNote ?? t('weirdEngine.noSuggestion')
+          : mode === 'hint' ? <strong>{display(suggested[0])}</strong>
+          : <ol className="wcw-analysis-line">{suggested.map((action, index) => <li key={index}>{display(action)}</li>)}</ol>}
+        {ready && (
           <>
-            <p className="wcw-note">Weird · d{result.depth}/{WEIRD_JUDGE[mode].maxDepth}</p>
-            {limitNote && <p className="wcw-note">{limitNote}</p>}
-            {played && <p>{display(played)} · {result.kind
-              ? <><MoveIcon kind={result.kind} /> {t(KINDS[result.kind].label)}</> : t('noEvaluation')}</p>}
+            {suggested.length > 0 && <p className="wcw-note" data-review-search={mode === 'review'
+              ? progress.searching ? 'running' : progress.interrupted ? 'interrupted' : 'finished' : undefined}>
+              Weird · d{ready.depth}/{WEIRD_JUDGE_PROFILES.browser[mode].maxDepth}
+              {progress.searching && <> · {t('weirdEngine.deepening')}</>}
+              {progress.interrupted && <> · {t('analysisFailed')}</>}
+            </p>}
+            {suggested.length > 0 && limitNote && <p className="wcw-note">{limitNote}</p>}
+            {ready.specialActions && <p className="wcw-note">{t('weirdEngine.specialReview')}</p>}
+            {played && (
+              <p>
+                {t('weirdEngine.playedAction', display(played))}
+                {isMoveAction(played) && !progress.searching && (progress.final?.kind ? (
+                  <> · <MoveIcon kind={progress.final.kind} /> {t(KINDS[progress.final.kind].label)}
+                    {progress.final.depth !== ready.depth && <> · d{progress.final.depth}</>}
+                  </>
+                ) : <> · {t('noEvaluation')}</>)}
+              </p>
+            )}
           </>
         )}
       </div>

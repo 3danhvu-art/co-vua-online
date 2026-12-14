@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
+import { LEVELS } from './engine';
 import {
   botTiming,
   capBotGoCommand,
-  tacticalDepth,
+  tacticalBudgetMs,
   createInitialClock,
   formatClockMs,
   hasMatingMaterial,
@@ -60,18 +61,33 @@ describe('bot timeControl', () => {
     expect(botTiming(400)).toEqual({ minMs: 325, deadlineMs: 325 });
   });
 
-  it('chỉ tăng độ sâu cho thế khó còn đủ giờ', () => {
-    const depth = (chess: Chess) => tacticalDepth(chess.moves({ verbose: true }), chess.inCheck());
-    expect(depth(new Chess())).toBeUndefined();
-    expect(depth(new Chess('4r1k1/8/8/8/8/8/8/4K3 w - - 0 1'))).toBe(20);
-    expect(depth(new Chess('4r1k1/8/8/8/R7/8/8/2BQKB2 w - - 0 1'))).toBe(18);
-    expect(depth(new Chess('8/8/8/8/8/6k1/8/6rK w - - 0 1'))).toBeUndefined();
-    expect(depth(new Chess('7k/8/8/8/8/8/4p3/K7 w - - 0 1'))).toBe(20);
-    expect(depth(new Chess('8/7P/k7/8/8/8/8/4K3 w - - 0 1'))).toBe(18);
-    expect(capBotGoCommand('go depth 16 movetime 3000', null, 20)).toBe('go depth 20 movetime 7500');
-    expect(capBotGoCommand('go depth 14 movetime 2000', null, 18)).toBe('go depth 18 movetime 5000');
-    expect(capBotGoCommand('go depth 15 movetime 2200', 5_000, 20)).toBe('go depth 15 movetime 120');
-    expect(capBotGoCommand('go depth 16', 45_000)).toBe('go depth 16 movetime 450');
+  it('tính ngân sách thời gian cho thế khó', () => {
+    const budget = (chess: Chess) => tacticalBudgetMs(chess.moves({ verbose: true }), chess.inCheck());
+    expect(budget(new Chess())).toBeUndefined();
+    expect(budget(new Chess('4r1k1/8/8/8/8/8/8/4K3 w - - 0 1'))).toBe(7_500);
+    expect(budget(new Chess('4r1k1/8/8/8/R7/8/8/2BQKB2 w - - 0 1'))).toBe(5_000);
+    expect(budget(new Chess('8/8/8/8/8/6k1/8/6rK w - - 0 1'))).toBeUndefined();
+    expect(budget(new Chess('7k/8/8/8/8/8/4p3/K7 w - - 0 1'))).toBe(7_500);
+    expect(budget(new Chess('8/7P/k7/8/8/8/8/4K3 w - - 0 1'))).toBe(5_000);
+    const mating = new Chess('6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1');
+    expect(mating.moves().length).toBeGreaterThan(6);
+    expect(mating.moves()).toContain('Re8#');
+    expect(budget(mating)).toBe(5_000);
+    expect(budget(new Chess('7k/6Q1/6K1/8/8/8/8/8 b - - 0 1'))).toBeUndefined();
+  });
+
+  it('13 cấu hình Elo: thường d14, thế khó d15, Elo 3600 d16; đồng hồ chỉ giảm thời gian', () => {
+    for (const { go, elo } of Object.values(LEVELS)) {
+      const base = 'go depth ' + (elo === 3600 ? 16 : 14);
+      const tactical = 'go depth ' + (elo === 3600 ? 16 : 15);
+      expect(go).toMatch(new RegExp('^' + base + ' movetime '));
+      expect(capBotGoCommand(go, null)).toBe(go);
+      expect(capBotGoCommand(go, null, 7_500)).toBe(tactical + ' movetime 7500');
+      expect(capBotGoCommand(go, 45_001, 5_000)).toBe(tactical + ' movetime 5000');
+      expect(capBotGoCommand(go, 45_000, 7_500)).toBe(tactical + ' movetime 450');
+      expect(capBotGoCommand(go, 5_000)).toBe(base + ' movetime 120');
+      expect(capBotGoCommand(go, 5_000, 7_500)).toBe(tactical + ' movetime 120');
+    }
   });
 
   it('rút ngắn lệnh go của Stockfish khi bot sắp cạn giờ', () => {

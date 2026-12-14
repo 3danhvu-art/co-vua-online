@@ -1,7 +1,7 @@
 import {
   advanceWeird, evaluateWeirdBot, MAX_PLAYED, nameOf, parseSquare, stateFromHintSnapshot,
   type MoveInput, type WeirdAnalysis, type WeirdHintSnapshot, type WeirdState, weirdHintSnapshot, weirdLegalMoves,
-  weirdStatus, weirdView, winChance, WEIRD_JUDGE, WEIRD_MATE,
+  weirdStatus, weirdView, winChance, WEIRD_JUDGE_PROFILES, WEIRD_MATE,
 } from 'shared';
 import type { MoveKind } from '../analysis/judge';
 
@@ -59,12 +59,12 @@ export function forcedSacrifice(state: WeirdState, played: MoveInput, project: b
 
 /** Never punish a move on an unfinished iteration or on a shallower search than the bot. */
 export function reviewKind(result: WeirdAnalysis, brilliant: boolean): MoveKind | null {
-  if (result.limitedBy || result.score === null) return null;
+  if (result.specialActions || result.limitedBy || result.score === null) return null;
   if (brilliant) return 'brilliant';
   const { playedScore, score, depth } = result;
   if (playedScore === undefined || depth === 0) return null;
   if (playedScore === WEIRD_MATE - 1) return 'best'; // Terminal win after this move, not a heuristic.
-  if (depth < WEIRD_JUDGE.hint.maxDepth) return null;
+  if (depth !== WEIRD_JUDGE_PROFILES.browser.review.maxDepth) return null;
   if (score === playedScore) return 'best';
   const drop = winChance({ cp: score }) - winChance({ cp: playedScore });
   if (drop < 2) return 'excellent';

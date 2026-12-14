@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MATE } from '../engine';
-import { advanceWeird, legalMoves, weirdStatus, withSeen } from '../game';
+import { advanceWeird, legalMoves, newWeirdGame, weirdStatus, withSeen } from '../game';
 import { setup } from '../test-utils';
 import { weirdHintSnapshot, type WeirdHintSnapshot } from '../view';
-import { chooseBotMove, LEVELS, pickCandidate, type BotLevel } from './levels';
+import { chooseBotMove, LEVELS, pickCandidate, planBotTurn, weirdBotDepth, type BotLevel } from './levels';
 import { searchWeirdBot, type Candidate } from './search';
 import { evaluateWeirdBot } from './evaluate';
 import type { WeirdState } from '../board';
@@ -14,10 +14,31 @@ const LIST = [cand(100, 'b1'), cand(90, 'b2'), cand(60, 'b3'), cand(-100, 'b4'),
 describe('levels', () => {
   it('levels: hằng số mức', () => {
     expect(LEVELS).toEqual({
-      easy: { ms: 1500, maxDepth: 14, window: 150 },
+      easy: { ms: 1500, maxDepth: 15, window: 150 },
       medium: { ms: 2100, maxDepth: 15, window: 40 },
-      hard: { ms: 2800, maxDepth: 16, window: 0 },
+      hard: { ms: 2800, maxDepth: 15, window: 0 },
     });
+  });
+
+  it('chỉ tăng trần d15 cho thế chiến thuật; đã kết thúc thì không tìm hoặc đánh bài', () => {
+    const routine = newWeirdGame({ w: {}, b: {} });
+    const checked = setup('4k3/8/8/8/8/8/8/K3R3 b - - 0 1');
+    const narrow = setup('7k/8/8/8/8/1pr5/8/K7 w - - 0 1');
+    const promotion = setup('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');
+    const mate = setup('R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1');
+    expect(weirdStatus(checked)).toMatchObject({ check: true });
+    expect(weirdStatus(narrow)).toMatchObject({ check: false });
+    expect(legalMoves(narrow).length).toBeGreaterThan(1);
+    expect(legalMoves(narrow).length).toBeLessThanOrEqual(4);
+    expect(legalMoves(promotion).length).toBeGreaterThan(4);
+    for (const level of Object.keys(LEVELS) as BotLevel[]) {
+      expect(weirdBotDepth(routine, level)).toBe(14);
+      expect(weirdBotDepth(checked, level)).toBe(15);
+      expect(weirdBotDepth(narrow, level)).toBe(15);
+      expect(weirdBotDepth(promotion, level)).toBe(15);
+      expect(weirdBotDepth(mate, level)).toBe(0);
+      expect(planBotTurn(weirdHintSnapshot(mate), level)).toEqual({ actions: [], candidates: [] });
+    }
   });
 
   it('levels: Khó luôn chọn tốt nhất', () => {

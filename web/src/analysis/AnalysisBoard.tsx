@@ -9,7 +9,7 @@ import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../game/GameBoard';
 import ClassicMatch from '../ui/ClassicMatch';
 import { Icon } from '../ui/components';
-import { KINDS, REVIEW_DEPTH, scoreLabel } from './judge';
+import { KINDS, scoreLabel } from './judge';
 import { MOVE_VOICE, suggestedMoves } from './guide';
 import MoveCard from './MoveCard';
 import MoveIcon from './MoveIcon';
@@ -104,16 +104,16 @@ export default function AnalysisBoard({
   useMoveSfx(shownMoves, { fen: baseFen, pieceOnly: true });
 
   const analysis = useAnalysis(shownMoves, autoAnalyze || showBar, {
-    fen: baseFen, createEngine, loadBook, analyzeCurrent: true, range: autoAnalyze ? 'lastMove' : 'position', delayMs: 180,
+    fen: baseFen, createEngine, loadBook, analyzeCurrent: true, selectableDepth: true, range: autoAnalyze ? 'lastMove' : 'position', delayMs: 180,
   });
   const currentEval = analysis.previewEval;
   const reviewed = autoAnalyze ? analysis.reviewed.at(-1) : undefined;
   const opening: Opening | null = analysis.book?.get(bookKey(currentFen)) ?? null;
-  // The bar and depth can update live. Only the completed search can assign grades.
-  const { currentFinal, book, inBook } = analysis;
+  // Show provisional lines, but only final d16 searches assign score-based grades.
+  const { currentFinal, canGrade, book, inBook } = analysis;
   const suggestions = useMemo(() => autoAnalyze && currentEval && book && !status.over
-    ? suggestedMoves(currentFen, currentEval, inBook ? book : null, previousFen, !currentFinal)
-    : [], [autoAnalyze, currentFen, currentEval, currentFinal, book, inBook, previousFen, status.over]);
+    ? suggestedMoves(currentFen, currentEval, inBook ? book : null, previousFen, !currentFinal || !canGrade)
+    : [], [autoAnalyze, currentFen, currentEval, currentFinal, canGrade, book, inBook, previousFen, status.over]);
   const arrows = suggestions.flatMap(({ arrow }) => arrow ? [arrow] : []);
   const activeArrow = [hoveredArrow, focusedArrow, pinnedArrow].find((id) => id !== undefined && arrows.some((arrow) => arrow.id === id));
 
@@ -220,7 +220,7 @@ export default function AnalysisBoard({
           <div className="wca-panel">
             <section className="wca-card" aria-label={t('moveEvaluation')}>
               <h3>{t('moveEvaluation')}</h3>
-              <MoveCard san={shownMoves.at(-1)} reviewed={reviewed} failed={analysis.failed} showDialogue={false} />
+              <MoveCard san={shownMoves.at(-1)} reviewed={reviewed} failed={analysis.failed || !canGrade} showDialogue={false} />
             </section>
             <section className="wca-card wca-voice" aria-label={t('analysisVoice')} aria-live="polite">
               <h3>{t('analysisVoice')}</h3>
@@ -309,7 +309,7 @@ export default function AnalysisBoard({
                         {kind
                           ? <span role="img" aria-label={t(KINDS[kind].label)} title={t(KINDS[kind].label)}><MoveIcon kind={kind} /></span>
                           : <span aria-hidden="true">…</span>}
-                        <span className="wca-pv-score">{(currentEval?.depth ?? 0) >= REVIEW_DEPTH ? scoreLabel(score) : '…'}</span>
+                        <span className="wca-pv-score">{currentFinal ? scoreLabel(score) : '…'}</span>
                         <span className="wca-pv-moves">{san}</span>
                       </>
                     );

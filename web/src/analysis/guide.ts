@@ -41,9 +41,10 @@ export function suggestedMoves(
       lines: [{ score: toWhite(line.score, 'b'), moves: line.moves.slice(1) }],
       best: line.moves[1] ?? null,
     };
-    // Partial PVs can be explored immediately, but not presented as graded moves.
-    const inBook = book?.has(bookKey(nextFen)) && !next.san[0].endsWith('#') && bookInfo(book, [next.san[0]], fen).plies === 1;
-    const kind = inBook ? 'book' : provisional ? null : classify(moveFacts(fen, lan, evaluation, after, false, previousFen));
+    // Partial or preview-depth PVs can be explored without a score-based grade.
+    const mate = next.san[0].endsWith('#');
+    const inBook = book?.has(bookKey(nextFen)) && bookInfo(book, [next.san[0]], fen).plies === 1;
+    const kind = mate ? 'best' : inBook ? 'book' : provisional ? null : classify(moveFacts(fen, lan, evaluation, after, false, previousFen));
     const guide = kind && Object.hasOwn(ARROW_COLORS, kind) ? kind as GuideKind : undefined;
     const arrow: BoardArrow | undefined = !kind || guide ? {
       startSquare: lan.slice(0, 2), endSquare: lan.slice(2, 4),

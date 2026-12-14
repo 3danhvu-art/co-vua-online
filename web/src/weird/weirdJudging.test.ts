@@ -48,12 +48,14 @@ describe('Weird: chỉ chấm những gì chứng minh được', () => {
   it('không chê nước khi hết ngân sách ở độ sâu chưa đủ, không gán nhãn sách', () => {
     const sample: WeirdAnalysis = { depth: 14, nodes: 31, best: offer, line: [offer], score: 50, playedScore: -500 };
     expect(reviewKind(sample, false)).toBeNull();
-    expect(reviewKind({ ...sample, depth: 20, limitedBy: 'ghost' }, true)).toBeNull();
+    expect(reviewKind({ ...sample, depth: 16, limitedBy: 'ghost' }, true)).toBeNull();
+    expect(reviewKind({ ...sample, depth: 16, specialActions: true }, true)).toBeNull();
     expect(reviewKind({ ...sample, score: null, limitedBy: 'fog' }, false)).toBeNull();
     expect(reviewKind({ ...sample, playedScore: 50 }, false)).toBeNull();
     expect(reviewKind({ ...sample, depth: 1, score: WEIRD_MATE - 1, playedScore: WEIRD_MATE - 1 }, false)).toBe('best');
-    expect(reviewKind({ ...sample, depth: 18 }, false)).toBe('blunder');
-    expect(reviewKind({ ...sample, depth: 20, playedScore: 50 }, false)).toBe('best');
-    expect(reviewKind({ ...sample, depth: 20, playedScore: undefined }, false)).toBeNull();
+    expect(reviewKind({ ...sample, depth: 15 }, false)).toBeNull();
+    expect(reviewKind({ ...sample, depth: 16 }, false)).toBe('blunder');
+    expect(reviewKind({ ...sample, depth: 16, playedScore: 50 }, false)).toBe('best');
+    expect(reviewKind({ ...sample, depth: 16, playedScore: undefined }, false)).toBeNull();
   });
 });
