@@ -1,4 +1,5 @@
-/* Full-bleed Pixel-Art Promotional Banner Carousel for /menu (max 10 banners, 10s interval).
+/* Full-bleed Authentic Pixel-Art Banner Carousel for /menu (max 10 banners, 10s interval).
+ * No half-gradient split: full crisp pixel scene on top + slim pixel caption strip below.
  * Uses strictly theme.css custom properties (passes no-hardcoded-colors.test.ts).
  */
 
@@ -7,21 +8,17 @@
   position: relative;
   padding: 0;
   min-width: 0;
-  height: 196px;
   overflow: hidden;
-  background: var(--band);
+  background: var(--panel);
 }
 
 .wcl-banner-link {
-  position: relative;
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-rows: auto auto;
   width: 100%;
-  height: 100%;
   text-decoration: none;
-  color: var(--band-ink);
-  overflow: hidden;
-  animation: wcl-fade 240ms ease-out;
+  color: var(--text);
+  animation: wcl-fade 220ms ease-out;
 }
 
 .wcl-banner-link:focus-visible {
@@ -29,91 +26,87 @@
   outline-offset: -3px;
 }
 
+/* Full-bleed crisp pixel art container (no dark fade covering half the artwork!) */
+.wcl-banner-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 3;
+  max-height: 210px;
+  overflow: hidden;
+  background: var(--band);
+}
+
 .wcl-banner-img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: right center;
-  transition: transform 320ms ease-out;
+  object-position: center;
+  image-rendering: pixelated;
 }
 
-.wcl-banner-link:hover .wcl-banner-img {
-  transform: scale(1.02);
-}
-
-/* Smooth dark fade on left half so headline stays ultra-legible while right artwork shines */
-.wcl-banner-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--band) 0%,
-    var(--band) 28%,
-    var(--backdrop) 52%,
-    transparent 78%
-  );
-  pointer-events: none;
-}
-
-.wcl-banner-copy {
-  position: relative;
-  z-index: 2;
+/* Compact pixel caption ribbon cleanly beneath the full-bleed artwork */
+.wcl-banner-bar {
   display: grid;
-  gap: 6px;
-  align-content: center;
-  max-width: 56%;
-  padding: 18px 24px 22px 52px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px 14px;
+  background: var(--panel);
+  border-top: 3px solid var(--edge);
 }
 
 .wcl-banner-kicker {
-  justify-self: start;
   padding: 3px 8px;
   background: var(--accent);
   color: var(--accent-ink);
-  border: 2px solid var(--band);
-  font: 700 11px / 1.1 var(--font-pixel);
-  letter-spacing: 0.04em;
+  border: 2px solid var(--edge);
+  font: 700 12px / 1.1 var(--font-pixel);
+  letter-spacing: 0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wcl-banner-text {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
 }
 
 .wcl-banner-title {
   margin: 0;
-  font: 700 clamp(18px, 2.2vw, 24px) / 1.15 var(--font-pixel);
-  color: var(--band-ink);
-  text-shadow: 2px 2px 0 var(--shadow);
+  font: 700 clamp(15px, 1.8vw, 19px) / 1.15 var(--font-pixel);
+  color: var(--text);
 }
 
 .wcl-banner-sub {
   margin: 0;
   font-size: 13px;
-  line-height: 1.45;
-  color: var(--band-ink);
-  opacity: 0.92;
-  max-width: 50ch;
+  line-height: 1.35;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wcl-banner-cta {
-  justify-self: start;
-  margin-top: 2px;
   font: 700 14px / 1.1 var(--font-pixel);
-  color: var(--accent);
-  text-shadow: 1px 1px 0 var(--shadow);
+  color: var(--accent-text);
+  white-space: nowrap;
 }
 
 .wcl-banner-link:hover .wcl-banner-cta {
   text-decoration: underline;
 }
 
-/* Subtle left/right arrows */
+/* Edge prev/next arrows positioned cleanly over the artwork area */
 .wcl-edge-btn {
   position: absolute;
-  top: 50%;
+  top: 36%;
   transform: translateY(-50%);
   z-index: 4;
   width: 30px;
-  height: 44px;
+  height: 40px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -134,11 +127,11 @@
   outline: none;
 }
 
-/* Minimal dot pagination (bottom-right) */
+/* Minimal pixel dot pagination in top-right corner of artwork */
 .wcl-dots {
   position: absolute;
-  right: 16px;
-  bottom: 12px;
+  top: 10px;
+  right: 10px;
   z-index: 4;
   display: flex;
   align-items: center;
@@ -176,7 +169,7 @@
   bottom: 0;
   z-index: 5;
   height: 4px;
-  background: var(--backdrop);
+  background: var(--panel-2);
   pointer-events: none;
 }
 
@@ -193,7 +186,7 @@
 }
 
 @keyframes wcl-fade {
-  from { opacity: 0.25; }
+  from { opacity: 0.35; }
 }
 
 @keyframes wcl-countdown {
@@ -206,9 +199,6 @@
   .wcl-progress-fill {
     animation: none;
   }
-  .wcl-banner-img {
-    transition: none;
-  }
 }
 
 :root[data-motion='reduce'] .wcl-banner-link,
@@ -216,35 +206,23 @@
   animation: none;
 }
 
-:root[data-motion='reduce'] .wcl-banner-img {
-  transition: none;
-}
-
 /* Tablet & Phone 360px */
 @media (max-width: 767px) {
-  .wc .wcl-strip {
-    height: 184px;
+  .wcl-banner-art {
+    aspect-ratio: 16 / 5;
   }
-  .wcl-banner-scrim {
-    background: linear-gradient(
-      180deg,
-      var(--backdrop) 0%,
-      var(--band) 85%
-    );
+  .wcl-banner-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 10px 12px 14px;
   }
-  .wcl-banner-copy {
-    max-width: 100%;
-    padding: 14px 42px 32px;
+  .wcl-banner-kicker {
+    justify-self: start;
   }
   .wcl-banner-sub {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    white-space: normal;
   }
-  .wcl-dots {
-    right: 50%;
-    transform: translateX(50%);
-    bottom: 8px;
+  .wcl-edge-btn {
+    top: 26%;
   }
 }

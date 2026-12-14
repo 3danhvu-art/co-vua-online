@@ -43,40 +43,41 @@ export function buildDefaultBanners(progress: {
   const base = import.meta.env.BASE_URL;
   return [
     {
-      id: 'skin-promo',
-      image: `${base}art/banners/skin-promo.jpg`,
-      kicker: 'Bộ sưu tập Skin mới',
-      title: 'Bộ Skin Huyền thoại mới: Nhật Nguyệt Thần Điện!',
-      subtitle: 'Dùng thử & mở khóa Sun & Moon Goddess, Horrorfic Chess, Anh Đào, Royal Crimson bằng Wpoint.',
+      id: 'horrorfic-skin',
+      image: `${base}art/banners/horrorfic-skin.png`,
+      kicker: 'Skin Huyền thoại',
+      title: 'Horrorfic Chess — 2 giao diện Ngày & Đêm',
+      subtitle: 'Quân cờ Tử Địa, khung ấn đá cổ và hiệu ứng Nghi thức hồi sinh đã mở bán tại Shop.',
       to: '/shop',
-      ctaLabel: 'Xem cửa hàng Skin →',
+      ctaLabel: 'Xem tại Shop →',
     },
     {
-      id: 'progress-pro',
-      image: `${base}art/banners/progress-pro.jpg`,
-      kicker: 'Thử thách & Tiến độ',
-      title: 'Kiểm tra tiến độ của bạn để pro hơn',
-      subtitle: `Đã giải ${progress.puzzlesSolved}/${PUZZLES.length} Puzzle · Kỷ lục Streak ${progress.bestStreak} · ${progress.lessonsDone}/${LESSONS.length} bài Khóa học.`,
-      to: '/puzzles',
-      ctaLabel: 'Luyện tập ngay →',
-    },
-    {
-      id: 'new-skills',
-      image: `${base}art/banners/new-skills.jpg`,
-      kicker: 'WeirdChess · Ra mắt',
-      title: 'Bộ kĩ năng mới đã ra mắt — đưa vào thực chiến ngay!',
-      subtitle: '11 kỹ năng ẩn, 12 thẻ bài phép và 3 thời tiết động đang chờ bạn thử sức cùng Bot Weird.',
+      id: 'weird-mode',
+      image: `${base}art/banners/weird-mode.png`,
+      kicker: 'Chế độ mới',
+      title: 'WeirdChess — 11 Kỹ năng ẩn, 12 Thẻ bài & 3 Thời tiết',
+      subtitle: 'Lắp bộ kỹ năng bí mật, tích năng lượng rút bài và làm chủ thời tiết ngay trong thực chiến.',
       to: '/weird-bot',
-      ctaLabel: 'Thực chiến ngay →',
+      ctaLabel: 'Chơi thử ngay →',
     },
     {
-      id: 'coach-mode',
-      image: `${base}art/banners/coach-mode.jpg`,
-      kicker: 'Chế độ Huấn luyện viên',
-      title: 'Cải thiện lối chơi bằng chế độ HLV, thử ngay!',
-      subtitle: 'Radar cảnh báo mối đe dọa, gợi ý 2 nấc và thử lại nước sai ngay trên bàn cờ.',
-      to: '/coach',
-      ctaLabel: 'Thử chế độ HLV →',
+      id: 'courses-puzzles',
+      image: `${base}art/banners/courses-puzzles.png`,
+      kicker: 'Khóa học & Puzzle',
+      title: 'Tham gia Khóa học & chinh phục Puzzle Streak',
+      subtitle: `Tiến độ của bạn: ${progress.puzzlesSolved}/${PUZZLES.length} Puzzle · Streak ${progress.bestStreak} · ${progress.lessonsDone}/${LESSONS.length} bài Khóa học.`,
+      to: '/puzzles',
+      ctaLabel: 'Luyện ngay →',
+    },
+    {
+      id: 'update-news',
+      image: `${base}art/banners/update-news.png`,
+      kicker: 'Bản cập nhật mới',
+      title: 'Tin cập nhật mới nhất — Skin Nhật Nguyệt & Set up Weird',
+      subtitle: 'Mở bán skin Huyền thoại Nhật Nguyệt Thần Điện, nâng cấp Shop, âm thanh Weird & bảng sự kiện.',
+      // Sẽ chuyển hướng sang trang Cập nhật & Sự kiện khi có route riêng.
+      to: '/guide',
+      ctaLabel: 'Xem chi tiết →',
     },
   ];
 }
@@ -134,17 +135,22 @@ export default function LobbyShowcaseStrip({
         className="wcl-banner-link"
         aria-label={`${current.title} — ${current.ctaLabel}`}
       >
-        <img
-          className="wcl-banner-img"
-          src={current.image}
-          alt=""
-          loading={safeIdx === 0 ? 'eager' : 'lazy'}
-        />
-        <div className="wcl-banner-scrim" aria-hidden="true" />
-        <div className="wcl-banner-copy">
+        <div className="wcl-banner-art">
+          <img
+            className="wcl-banner-img"
+            src={current.image}
+            alt=""
+            width={640}
+            height={120}
+            loading={safeIdx === 0 ? 'eager' : 'lazy'}
+          />
+        </div>
+        <div className="wcl-banner-bar">
           <span className="wcl-banner-kicker">{current.kicker}</span>
-          <h3 className="wcl-banner-title">{current.title}</h3>
-          <p className="wcl-banner-sub">{current.subtitle}</p>
+          <div className="wcl-banner-text">
+            <h3 className="wcl-banner-title">{current.title}</h3>
+            <p className="wcl-banner-sub">{current.subtitle}</p>
+          </div>
           <span className="wcl-banner-cta">{current.ctaLabel}</span>
         </div>
       </Link>
