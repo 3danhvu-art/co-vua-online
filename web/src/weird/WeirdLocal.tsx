@@ -203,7 +203,19 @@ function Playing({ saved, onChange, onReview, onNew }: {
   return (
     <>
       <WeirdTour phase="weird-match" enabled={!status.over} />
-      <CardPanel state={boardState} side={boardState.turn} selected={step === null ? cardPlay.selected : null} onSelect={cardPlay.select} onSwap={play} disabled={status.over || step !== null}>
+      <CardPanel
+        state={boardState}
+        side={boardState.turn}
+        selected={step === null ? cardPlay.selected : null}
+        onSelect={cardPlay.select}
+        onSwap={play}
+        disabled={status.over || step !== null}
+        cardMode={!status.over && step === null ? cardPlay.mode : null}
+        onCastOn={cardPlay.castOn}
+        onDragPreview={cardPlay.previewDrag}
+        onCancel={cardPlay.cancel}
+        liveStep={step === null && !saved.reviewUnlocked ? saved.moves.length : null}
+      >
         {(slots) => (
           <WeirdTable
             cards={slots}

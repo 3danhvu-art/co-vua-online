@@ -1,5 +1,5 @@
 /** Bài trong ván Weird (spec thẻ bài mục 6): tay bài, năng lượng, hàng chờ đổi, bài đối thủ; chọn lá và mục tiêu. */
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CARD_INFO, type CardBlock, cardBlocked, type CardCode, type CardInput, cardTargets, type Color, MAX_PLAYED, type SwapInput, type WeirdState,
 } from 'shared';
@@ -14,8 +14,16 @@ import CardFan, { CardBackFace, CardBackFan, CardFace } from './CardFan';
 /** Chữ ngắn cho lý do lá không đánh được. */
 export const blockText = (block: CardBlock, t: Translate) => t(`cards.block.${block}` as const);
 
+/** Các lá không cần chọn ô mục tiêu. */
+export const NO_TARGET_CARDS: ReadonlySet<CardCode> = new Set(['weaken', 'supply', 'ghost', 'fog']);
+
 /** Đang chọn mục tiêu cho một lá: mọi bộ mục tiêu hợp lệ và các ô đã bấm. */
-export type CardMode = { card: CardCode; targets: readonly (readonly string[])[]; picked: readonly string[] };
+export type CardMode = {
+  card: CardCode;
+  targets: readonly (readonly string[])[];
+  picked: readonly string[];
+  previewing?: boolean;
+};
 
 /** Ô bấm được ở bước kế tiếp: phần tử thứ picked.length của các bộ mục tiêu khớp phần đã bấm. */
 export function nextSquares({ targets, picked }: Pick<CardMode, 'targets' | 'picked'>): string[] {
@@ -28,33 +36,50 @@ export function nextSquares({ targets, picked }: Pick<CardMode, 'targets' | 'pic
 
 /**
  * Chọn lá và mục tiêu cho bên đang đi; act nhận hành động hoàn chỉnh.
- * Lá không mục tiêu đánh ngay khi kích hoạt. Esc thoát chọn mục tiêu.
+ * Hỗ trợ cả kéo thả trực tiếp lên ô hợp lệ (castOn) và chọn lá trước trên bàn. Esc thoát chọn mục tiêu.
  */
 export function useCardPlay(state: WeirdState, act: (action: CardInput) => void) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [draggingHand, setDraggingHand] = useState<number | null>(null);
   const [picked, setPicked] = useState<readonly string[]>([]);
   useEffect(() => {
     setSelected(null);
+    setDraggingHand(null);
     setPicked([]);
   }, [state]);
 
-  const card = selected !== null ? (state.cards?.[state.turn].hand[selected] ?? null) : null;
+  const activeHand = draggingHand ?? selected;
+  const card = activeHand !== null ? (state.cards?.[state.turn].hand[activeHand] ?? null) : null;
   const targets = useMemo(() => (card ? cardTargets(state, card) : []), [state, card]);
-  const mode: CardMode | null = card ? { card, targets, picked } : null;
+  const mode: CardMode | null = card
+    ? { card, targets, picked: draggingHand !== null ? [] : picked, ...(draggingHand !== null ? { previewing: true } : {}) }
+    : null;
 
   function cancel() {
+    setDraggingHand(null);
     setSelected(null);
     setPicked([]);
   }
 
   useEffect(() => {
-    if (selected === null) return;
+    if (selected === null && draggingHand === null) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && cancel();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selected]);
+  }, [selected, draggingHand]);
+
+  function previewDrag(hand: number | null) {
+    if (hand === null) {
+      setDraggingHand(null);
+      return;
+    }
+    const code = state.cards?.[state.turn].hand[hand];
+    if (!code || cardBlocked(state, code)) return;
+    setDraggingHand(hand);
+  }
 
   function select(hand: number | null) {
+    setDraggingHand(null);
     if (hand === null || hand === selected) return cancel();
     const code = state.cards?.[state.turn].hand[hand];
     if (!code || cardBlocked(state, code)) return;
@@ -79,7 +104,24 @@ export function useCardPlay(state: WeirdState, act: (action: CardInput) => void)
     } else setPicked(next);
   }
 
-  return { selected, select, mode, pick, cancel };
+  function castOn(hand: number, square: string, piece?: CardInput['piece']): boolean {
+    const code = state.cards?.[state.turn].hand[hand];
+    if (!code || cardBlocked(state, code)) return false;
+    const sets = cardTargets(state, code);
+    const matching = sets.filter((set) => set[0] === square);
+    if (!matching.length) return false;
+    if (matching.some((set) => set.length === 1)) {
+      cancel();
+      act({ card: code, hand, targets: [square], ...(piece ? { piece } : {}) });
+      return true;
+    }
+    setDraggingHand(null);
+    setSelected(hand);
+    setPicked([square]);
+    return true;
+  }
+
+  return { selected, select, mode, pick, cancel, castOn, previewDrag };
 }
 
 type Props = {
@@ -91,15 +133,27 @@ type Props = {
   onSelect(hand: number | null): void;
   onSwap(input: SwapInput): void;
   disabled: boolean;
+  cardMode?: CardMode | null;
+  onCastOn?(hand: number, square: string): boolean;
+  onDragPreview?(hand: number | null): void;
+  onCancel?(): void;
+  liveStep?: number | null;
   children(slots?: WeirdCardSlots): ReactNode;
 };
 
 /** Tay bài (tối đa 5) + năng lượng x/3, bộ còn N, đã đánh x/10, hàng chờ đổi, bài đối thủ (số lá, danh sách 20 lá). */
-export default function CardPanel({ state, side, selected, onSelect, onSwap, disabled, children }: Props) {
+export default function CardPanel({
+  state, side, selected, onSelect, onSwap, disabled, cardMode = null, onCastOn, onDragPreview, onCancel, liveStep = null, children,
+}: Props) {
   const { t } = useLocale();
   const [swapping, setSwapping] = useState(false);
   const [preview, setPreview] = useState<{ state: WeirdState; side: Color; index: number } | null>(null);
   const [showBack, setShowBack] = useState(false);
+  const prevStepRef = useRef<number | null | undefined>(undefined);
+  useEffect(() => {
+    prevStepRef.current = liveStep;
+  }, [liveStep]);
+
   const cards = state.cards;
   if (!cards) return children();
   const mine = cards[side];
@@ -112,6 +166,13 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
   const canSwap = myTurn && mine.queue.length > 0;
   const previewIndex = preview?.state === state && preview.side === side ? preview.index : null;
   const previewed = previewIndex === null ? null : mine.hand[previewIndex];
+
+  const animateMode: 'initial' | 'live' | 'none' =
+    liveStep === 0 && prevStepRef.current === undefined
+      ? 'initial'
+      : liveStep !== null && typeof prevStepRef.current === 'number' && liveStep > prevStepRef.current
+        ? 'live'
+        : 'none';
 
   function swap(input: SwapInput) {
     setSwapping(false);
@@ -127,9 +188,17 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
     <>
       {children({
         energy: <EnergyBar points={mine.energy / 2} />,
-        backs: <CardBackFan count={cards[enemy].hand.length} />,
+        backs: <CardBackFan count={cards[enemy].hand.length} animate={animateMode === 'live'} />,
         hand: <CardFan key={side} hand={mine.hand} reasons={reasons} side={side} selected={selected}
+          animateMode={animateMode}
+          deckCount={mine.deck.length}
+          playedCount={mine.played}
+          queueCount={mine.queue.length}
+          cardMode={cardMode}
           onPlay={(i) => { if (!reasons[i]) onSelect(i); }}
+          onCastOn={onCastOn}
+          onDragPreview={onDragPreview}
+          onCancel={onCancel ?? (() => onSelect(null))}
           onPreview={(index) => {
             setShowBack(false);
             setPreview({ state, side, index });
@@ -141,7 +210,7 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
               <span>{t('cards.played', mine.played, MAX_PLAYED)}</span>
             </p>
             {mine.queue.length > 0 && (
-              <button className="wc-btn" disabled={!canSwap} onClick={() => setSwapping(true)}>
+              <button className="wc-btn" data-queue-btn="true" disabled={!canSwap} onClick={() => setSwapping(true)}>
                 {t('cards.queue', mine.queue.length)}
               </button>
             )}
@@ -157,9 +226,10 @@ export default function CardPanel({ state, side, selected, onSelect, onSwap, dis
         className="wcw-card-preview"
         illustration={previewed && (
           <div className="wcw-preview-face">
-            {showBack
-              ? <CardBackFace category={CARD[previewed].category} />
-              : <CardFace code={previewed} variant="preview" />}
+            <div className="wcw-preview-flipper" data-flipped={showBack}>
+              <CardFace code={previewed} variant="preview" active={!showBack} />
+              <CardBackFace category={CARD[previewed].category} active={showBack} />
+            </div>
           </div>
         )}
         onClose={closePreview}

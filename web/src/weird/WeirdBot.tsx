@@ -247,7 +247,19 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   return (
     <>
       <WeirdTour phase="weird-match" enabled={!status.over} />
-      <CardPanel state={boardState} side={human} selected={cardPlay.selected} onSelect={cardPlay.select} onSwap={play} disabled={!myTurn}>
+      <CardPanel
+        state={boardState}
+        side={human}
+        selected={cardPlay.selected}
+        onSelect={cardPlay.select}
+        onSwap={play}
+        disabled={!myTurn}
+        cardMode={myTurn ? cardPlay.mode : null}
+        onCastOn={cardPlay.castOn}
+        onDragPreview={cardPlay.previewDrag}
+        onCancel={cardPlay.cancel}
+        liveStep={step === null && !saved.reviewUnlocked ? saved.moves.length : null}
+      >
         {(slots) => (
           <WeirdTable
             cards={slots}

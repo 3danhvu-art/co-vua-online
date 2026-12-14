@@ -246,9 +246,9 @@ export default function WeirdBoard({
     return true;
   }
 
-  // Ô bấm được cho lá bài (Trợ Quân: sau khi chọn loại; Tốt không đặt ở hàng cuối bàn phía mình).
+  // Ô bấm được cho lá bài (Trợ Quân: kéo preview hiện sẵn 3 hàng; khi bấm chọn thì sau khi chọn loại; Tốt không đặt ở hàng cuối bàn phía mình).
   const backRank = state.turn === 'w' ? '1' : '8';
-  const cardSquares = !cardMode || (cardMode.card === 'reinforce' && !reinforce)
+  const cardSquares = !cardMode || (cardMode.card === 'reinforce' && !cardMode.previewing && !reinforce)
     ? []
     : nextSquares(cardMode).filter((sq) => !(cardMode.card === 'reinforce' && reinforce === 'p' && sq[1] === backRank));
 
@@ -290,6 +290,7 @@ export default function WeirdBoard({
         zombiePawns={zombiePawns}
         orientation={side}
         selected={selected}
+        pickedSquares={cardMode?.picked}
         targets={[
           ...reach.filter((target) => !target.ability && !view.pieces[target.to]).map((target) => target.to),
           ...cardSquares.filter((sq) => !view.pieces[sq]),
@@ -339,7 +340,7 @@ export default function WeirdBoard({
         </div>
       </PixelDialog>
       <PixelDialog
-        open={cardMode?.card === 'reinforce' && !reinforce}
+        open={cardMode?.card === 'reinforce' && !cardMode.previewing && !reinforce}
         title={t('cards.reinforceTitle')}
         onClose={() => onCardCancel?.()}
         actions={<button className="wc-btn ghost" onClick={() => onCardCancel?.()}>{t('cancel')}</button>}

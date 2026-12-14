@@ -66,6 +66,8 @@ type Props = {
   fog?: Partial<Record<string, 'thin' | 'thick'>>;
   /** Bóng giả (Lượt Ma của Weird): quân vẽ mờ trên ô trống, chỉ chủ thấy. */
   ghosts?: Partial<Record<string, PieceCode>>;
+  /** Ô bước 1 đã ghim khi đang nhắm lá bài 2 bước. */
+  pickedSquares?: readonly string[];
 };
 
 const FILES = 'abcdefgh';
@@ -85,7 +87,7 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {},
+  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, pickedSquares = [],
 }: Props) {
   const { t } = useLocale();
   const equippedSkin = useSkin().skin.id;
@@ -193,6 +195,7 @@ export default function PixelBoard({
           const cls = [
             'wcb-sq', light ? 'l' : 'd', isLast && 'last', selected === sq && 'sel',
             isTarget && 'tgt', isCapture && 'cap', isAbility && 'abt', fx?.check === sq && 'check',
+            pickedSquares.includes(sq) && 'card-picked',
             drag?.square === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
           const name = piece ? coloredPiece(piece, t) : '';
