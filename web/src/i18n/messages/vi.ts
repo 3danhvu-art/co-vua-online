@@ -580,7 +580,7 @@ const messages = {
   "kit.pawns": "Tốt có kỹ năng · {0}/4 tối thiểu",
   "kit.rules": "Chọn 8 kỹ năng khác nhau. Mỗi quân tối đa 2. Vua chỉ nhận 1 kỹ năng Buff hoặc Range.",
   "kit.target": "Chọn quân để lắp {0}. Chọn lại kỹ năng để hủy.",
-  "kit.help": "Kéo kỹ năng vào quân hoặc chạm kỹ năng rồi chọn quân. Nhấn × để gỡ.",
+  "kit.help": "Kéo biểu tượng kỹ năng vào quân hoặc chạm kỹ năng rồi chọn quân. Nhấn × để gỡ.",
   "kit.remove": "Gỡ {0} khỏi {1}",
   "loadoutEditor.title": "Lắp kỹ năng cho {0}",
   "loadoutEditor.presets": "Bộ mẫu",

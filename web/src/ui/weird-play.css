@@ -229,7 +229,28 @@
   background: none; color: var(--text); font: 600 13px/1.3 var(--font-body); cursor: pointer;
   padding: 6px; min-height: 44px; border: 0; display: flex; text-align: left; gap: 7px; align-items: center;
 }
-.wcw-skill button:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: grab; }
+.wcw-skill .wcw-skill-picker { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: grab; padding-inline-start: 0; }
+.wcw-skill-picker, .wcw-skill-ghost {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wcw-skill-grip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  align-self: stretch;
+  touch-action: none;
+}
+.wcw-skill-ghost {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.wcw-skill-ghost img { display: block; }
 .wcw-skill button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
 .wcw-skill .wcw-remove { color: var(--accent-text); white-space: nowrap; }
 .wcw-skill input { accent-color: var(--accent); width: 17px; height: 17px; }
@@ -328,6 +349,7 @@ h3.wcw-weather-line { align-items: center; }
 .wcw-table .wcw-help summary::after { content: '+'; }
 .wcw-table .wcw-help[open] summary::after { content: '−'; }
 .wcw-switch { display: none; }
+.wcw-switch button { touch-action: manipulation; }
 @media (max-width: 1000px) {
   .wcw-table { grid-template-columns: minmax(0,1fr); gap: 8px; --play-size: min(656px,100vw - 90px,100svh - 420px); }
   .wcw-table .wcw-board { grid-area: auto; }

@@ -582,7 +582,7 @@ export default {
   "kit.pawns": "Equipped pawns · {0}/4 minimum",
   "kit.rules": "Choose 8 unique skills. Up to 2 per piece. The king takes one Buff or Range skill only.",
   "kit.target": "Choose a piece for {0}. Select the skill again to cancel.",
-  "kit.help": "Drag a skill onto a piece or tap the skill, then the piece. Use × to remove.",
+  "kit.help": "Drag the skill icon onto a piece or tap the skill, then the piece. Use × to remove.",
   "kit.remove": "Remove {0} from {1}",
   "loadoutEditor.title": "Equip abilities for {0}",
   "loadoutEditor.presets": "Sample loadouts",
