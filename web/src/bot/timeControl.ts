@@ -1,3 +1,4 @@
+import { isConstrained } from '../analysis/settings';
 import type { Move } from 'chess.js';
 import type { MessageKey } from '../i18n/messages/vi';
 export { canPossiblyMate as hasMatingMaterial, resolveTimeout, type TimeoutOutcome } from 'shared';
@@ -91,10 +92,10 @@ export function botTiming(remainingMs: number | null, quick = false) {
   return { deadlineMs, minMs: Math.min(deadlineMs, quick || underPressure ? MIN_BOT_MS : NORMAL_BOT_MS) };
 }
 
-// A tactical position gets a larger time budget and d15 unless already at d16.
+// Tactical positions target d16, with extra time only when the clock permits.
 export function tacticalBudgetMs(legal: readonly Move[], inCheck: boolean): number | undefined {
   if (legal.length <= 1) return;
-  if (legal.length <= 3 || (inCheck && legal.length <= 5)) return MAX_BOT_MS - 500;
+  if (isConstrained(legal.length, inCheck)) return MAX_BOT_MS - 500;
   if (inCheck || legal.length <= 6 || legal.some((m) => m.promotion || m.san.endsWith('#'))) return 5_000;
   const targets = new Set(legal.filter((m) => m.captured && m.captured !== 'p').map((m) => m.to));
   if (targets.size >= 2 && legal.some((m) => m.san.endsWith('+'))) return 5_000;
@@ -105,9 +106,7 @@ export function capBotGoCommand(baseGo: string, remainingMs: number | null, tact
   const time = remainingMs ?? Infinity;
   const budget = time > 45_000 ? tacticalMs
     : time <= 8_000 ? Math.min(120, Math.max(1, time - 100)) : time <= 20_000 ? 250 : 450;
-  // Clock pressure changes only the time; a tactical search still cannot exceed d15,
-  // except the top Elo profile, which always targets d16.
-  const go = tacticalMs === undefined ? baseGo : baseGo.replace(/^go depth 14\b/, 'go depth 15');
+  const go = tacticalMs === undefined ? baseGo : baseGo.replace(/^go depth 1[45]\b/, 'go depth 16');
   if (budget === undefined) return go;
   return go.replace(/ movetime \d+/, '') + ' movetime ' + budget;
 }

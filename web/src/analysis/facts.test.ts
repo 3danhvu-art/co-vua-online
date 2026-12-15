@@ -104,6 +104,17 @@ describe('moveFacts', () => {
     expect(classify(intoMate)).toBe('blunder');
     expect(intoMate.drop).toBeCloseTo(winChance({ cp: -100 }));
   });
+  it('cập nhật nhãn PV3 khi phát hiện đòn chiếu hết sau Kf2 ở tàn cuộc Xe', () => {
+    const fen = '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1';
+    const before = { ...ev(-620, [line(-620, 'e1d1'), line(-620, 'e1d2'), line(-762, 'e1f2')]), depth: 19 };
+    const after: Eval = { score: { mate: -12 }, best: null, lines: [], depth: 18 };
+    expect(suggestedMoves(fen, before, null)[2].kind).toBe('good');
+    const facts = moveFacts(fen, 'e1f2', before, after, false);
+    expect(facts.mateAllowed).toBe(12);
+    expect(facts.drop).toBeCloseTo(winChance(before.score));
+    expect(classify(facts)).toBe('inaccuracy');
+  });
+
   it('giữ cùng nhãn và điểm PV2 cho Đen khi thế tiếp theo được đánh giá khả quan hơn', () => {
     const fen = at('e4').fen();
     const before = ev(0, [line(0, 'e7e5'), line(-80, 'c7c5')]);

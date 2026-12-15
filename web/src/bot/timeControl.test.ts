@@ -76,10 +76,10 @@ describe('bot timeControl', () => {
     expect(budget(new Chess('7k/6Q1/6K1/8/8/8/8/8 b - - 0 1'))).toBeUndefined();
   });
 
-  it('13 cấu hình Elo: thường d14, thế khó d15, Elo 3600 d16; đồng hồ chỉ giảm thời gian', () => {
+  it('13 cấu hình Elo: thường d14–15, thế khó d16; đồng hồ chỉ giảm thời gian', () => {
     for (const { go, elo } of Object.values(LEVELS)) {
-      const base = 'go depth ' + (elo === 3600 ? 16 : 14);
-      const tactical = 'go depth ' + (elo === 3600 ? 16 : 15);
+      const base = 'go depth ' + (elo >= 1800 ? 15 : 14);
+      const tactical = 'go depth 16';
       expect(go).toMatch(new RegExp('^' + base + ' movetime '));
       expect(capBotGoCommand(go, null)).toBe(go);
       expect(capBotGoCommand(go, null, 7_500)).toBe(tactical + ' movetime 7500');

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadAnalysisDepth, loadShowEval, saveAnalysisDepth, saveShowEval } from './settings';
+import { isConstrained, loadAnalysisDepth, loadShowEval, saveAnalysisDepth, saveShowEval } from './settings';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -15,21 +15,28 @@ const broken = {
 };
 
 describe('settings', () => {
-  it('quy đổi mức cũ về d16, chỉ lưu d14/d15/d16 làm độ sâu', () => {
+  it('dùng trần tự động 19 cho mức cũ, có thể lưu mức cố định 18', () => {
     const store = memory();
     try {
       vi.stubGlobal('localStorage', store);
-      for (const value of ['17', '20', '22', '24', '99', 'invalid']) {
+      for (const value of ['14', '15', '16', '17', '20', '22', '24', '99', 'invalid']) {
         store.setItem('co-vua:basic-analysis-depth', value);
-        expect(loadAnalysisDepth()).toBe(16);
+        expect(loadAnalysisDepth()).toBe(19);
       }
-      saveAnalysisDepth(14);
-      expect(loadAnalysisDepth()).toBe(14);
+      saveAnalysisDepth(18);
+      expect(loadAnalysisDepth()).toBe(18);
       vi.stubGlobal('localStorage', broken);
-      expect(loadAnalysisDepth()).toBe(16);
-      expect(() => saveAnalysisDepth(15)).not.toThrow();
+      expect(loadAnalysisDepth()).toBe(19);
+      expect(() => saveAnalysisDepth(19)).not.toThrow();
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+
+  it('chỉ tăng thêm một mức trong thế ít lựa chọn, bỏ qua nước bắt buộc', () => {
+    for (const checked of [true, false]) {
+      const counts = [0, 1, 2, 3, 4, 5, 6, 7].filter((n) => isConstrained(n, checked));
+      expect(counts).toEqual(checked ? [2, 3, 4, 5] : [2, 3]);
     }
   });
 

@@ -8,14 +8,19 @@ import { classify } from '../src/analysis/classify';
 import { moveFacts } from '../src/analysis/facts';
 import { suggestedMoves } from '../src/analysis/guide';
 import { type Eval, finalEval, toWhite } from '../src/analysis/judge';
+import { BASIC_ANALYSIS, BROWSER_ANALYSIS_MAX_DEPTH, positionDepth } from '../src/analysis/settings';
 import { createEngine } from '../src/bot/engine';
 import { stockfishWorker } from './stockfish-worker';
 
+// Pass --browser to exercise the adaptive policy. The d20 reference stays offline.
+const browser = process.argv.includes('--browser');
+const rookCheck = '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1';
 const positions = [
   // Reconstructed position after ...h5 and the position one ply earlier.
   'r1bqkb1r/pp2n1p1/n1p2p2/3pp2p/4PPP1/2NP3B/PPP1N2P/R1BQK2R w KQkq - 0 1',
   'r1bqkb1r/pp2n1pp/n1p2p2/3pp3/4PPP1/2NP3B/PPP1N2P/R1BQK2R b KQkq - 0 1',
   '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',
+  ...(browser ? [rookCheck] : []),
   '8/8/8/8/8/6k1/8/6rK w - - 0 1',
   '8/7P/k7/8/8/8/8/4K3 w - - 0 1',
   '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2',
@@ -31,12 +36,14 @@ const positions = [
   ].map((moves) => replay(moves.split(' ')).fen()),
 ];
 
-// Offline QA reference only; this depth is not selectable in the browser.
-const { depth, lines } = { depth: 20, lines: 3 };
-const engine = createEngine(stockfishWorker());
+const { lines } = BASIC_ANALYSIS;
+const engine = createEngine(stockfishWorker(), browser ? { maxAnalysisDepth: BROWSER_ANALYSIS_MAX_DEPTH } : {});
+const depths = new Set<number>();
 async function search(fen: string, moves: string[]): Promise<Eval> {
   const terminal = finalEval(moves, fen);
   if (terminal) return terminal;
+  const depth = browser ? positionDepth(replay(moves, fen)) : 20;
+  depths.add(depth);
   await engine.newGame?.();
   const result = await engine.analyse(moves, depth, lines, fen);
   assert.equal(result.depth, depth, fen);
@@ -56,7 +63,19 @@ try {
       const verdict = classify(facts);
       const context = `${fen} PV${index + 1} ${facts.san}`;
       console.log(context, suggestion.kind, verdict, facts.drop.toFixed(2));
-      assert.equal(verdict, suggestion.kind, context);
+      // At d19 the rook line has a CP score. After Kf2, a fresh search proves
+      // mate. The actual grade must reflect that proof, even for a suggested move.
+      if (browser && fen === rookCheck && suggestion.lan === 'e1f2') {
+        assert.equal(index, 2, context);
+        assert.equal(before.depth, 19);
+        assert.equal(after.depth, 18);
+        assert.equal(suggestion.kind, 'good');
+        assert.deepEqual(after.score, { mate: -12 });
+        assert.equal(facts.mateAllowed, 12);
+        assert.equal(verdict, 'inaccuracy');
+      } else {
+        assert.equal(verdict, suggestion.kind, context);
+      }
       if (index === 0) {
         assert.ok(['best', 'great', 'brilliant'].includes(verdict), context);
         assert.equal(facts.drop, 0, context);
@@ -64,7 +83,8 @@ try {
       checked++;
     }
   }
-  console.log(`Passed: ${positions.length} positions, ${checked} moves at depth ${depth}, MultiPV ${lines}`);
+  if (browser) assert.deepEqual([...depths].sort(), [18, 19]);
+  console.log(`Passed: ${positions.length} positions, ${checked} moves at depth ${[...depths].sort().join('/')}, MultiPV ${lines}`);
 } finally {
   engine.close();
 }

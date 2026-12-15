@@ -104,16 +104,17 @@ export default function AnalysisBoard({
   useMoveSfx(shownMoves, { fen: baseFen, pieceOnly: true });
 
   const analysis = useAnalysis(shownMoves, autoAnalyze || showBar, {
-    fen: baseFen, createEngine, loadBook, analyzeCurrent: true, selectableDepth: true, range: autoAnalyze ? 'lastMove' : 'position', delayMs: 180,
+    fen: baseFen, createEngine, loadBook, analyzeCurrent: true, selectableDepth: true,
+    previewLines: autoAnalyze, range: autoAnalyze ? 'lastMove' : 'position', delayMs: 180,
   });
   const currentEval = analysis.previewEval;
   const reviewed = autoAnalyze ? analysis.reviewed.at(-1) : undefined;
   const opening: Opening | null = analysis.book?.get(bookKey(currentFen)) ?? null;
-  // Show provisional lines, but only final d16 searches assign score-based grades.
-  const { currentFinal, canGrade, book, inBook } = analysis;
+  // Show provisional lines, but only completed searches assign score-based grades.
+  const { currentFinal, book, inBook } = analysis;
   const suggestions = useMemo(() => autoAnalyze && currentEval && book && !status.over
-    ? suggestedMoves(currentFen, currentEval, inBook ? book : null, previousFen, !currentFinal || !canGrade)
-    : [], [autoAnalyze, currentFen, currentEval, currentFinal, canGrade, book, inBook, previousFen, status.over]);
+    ? suggestedMoves(currentFen, currentEval, inBook ? book : null, previousFen, !currentFinal)
+    : [], [autoAnalyze, currentFen, currentEval, currentFinal, book, inBook, previousFen, status.over]);
   const arrows = suggestions.flatMap(({ arrow }) => arrow ? [arrow] : []);
   const activeArrow = [hoveredArrow, focusedArrow, pinnedArrow].find((id) => id !== undefined && arrows.some((arrow) => arrow.id === id));
 
@@ -220,7 +221,7 @@ export default function AnalysisBoard({
           <div className="wca-panel">
             <section className="wca-card" aria-label={t('moveEvaluation')}>
               <h3>{t('moveEvaluation')}</h3>
-              <MoveCard san={shownMoves.at(-1)} reviewed={reviewed} failed={analysis.failed || !canGrade} showDialogue={false} />
+              <MoveCard san={shownMoves.at(-1)} reviewed={reviewed} failed={analysis.failed} showDialogue={false} />
             </section>
             <section className="wca-card wca-voice" aria-label={t('analysisVoice')} aria-live="polite">
               <h3>{t('analysisVoice')}</h3>
@@ -268,11 +269,15 @@ export default function AnalysisBoard({
 
           <label className="wca-depth-setting">
             <span>{t('analysisBoard.depthSetting')}</span>
-            <select className="wc-select" value={analysis.depth} onChange={(event) => {
+            <select className="wc-select" value={analysis.depthLimit} onChange={(event) => {
               const selected = ANALYSIS_DEPTHS.find((value) => value === Number(event.target.value));
               if (selected) analysis.changeDepth(selected);
             }}>
-              {ANALYSIS_DEPTHS.map((value) => <option key={value} value={value}>{value}</option>)}
+              {ANALYSIS_DEPTHS.map((value) => (
+                <option key={value} value={value}>
+                  {value === BASIC_ANALYSIS.depth ? value : `${BASIC_ANALYSIS.depth}–${value}`}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -295,7 +300,7 @@ export default function AnalysisBoard({
           {autoAnalyze && (
             <div className="wca-lines" aria-live="polite">
               <h3>{t('analysisBoard.optionsForTheNextTurn')}</h3>
-              {!status.over && currentEval?.depth !== undefined && (
+              {!status.over && analysis.depth !== undefined && currentEval?.depth !== undefined && (
                 <p className="wc-hint wca-depth" aria-live="off">{t('analysisBoard.searchDepth', currentEval.depth, analysis.depth)}</p>
               )}
               {!currentEval && !analysis.failed && <p className="wc-hint">{t('analysisBoard.calculatingTheThreeBestLines')}</p>}

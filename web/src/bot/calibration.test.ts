@@ -40,17 +40,17 @@ describe('Bot Elo calibration invariants', () => {
     }
   });
 
-  it('đặt mục tiêu depth 14–16 tăng dần, có giới hạn thời gian ở mọi mức', () => {
+  it('đặt mục tiêu depth 14–15 tăng dần, có giới hạn thời gian ở mọi mức', () => {
     let previous = 14;
     for (const key of orderedKeys) {
       const { go } = LEVELS[key];
-      const depth = Number(/^go depth (14|15|16) movetime /.exec(go)?.[1]);
+      const depth = Number(/^go depth (14|15) movetime /.exec(go)?.[1]);
       expect(depth).toBeGreaterThanOrEqual(previous);
       expect(movetimeOf(go)).toBeGreaterThanOrEqual(1_500);
       expect(movetimeOf(go)).toBeLessThanOrEqual(3_000);
       previous = depth;
     }
-    expect(previous).toBe(16);
+    expect(previous).toBe(15);
   });
 
   it('phân tách đúng chiến lược MultiPV, UCI_LimitStrength và Engine toàn lực', () => {
