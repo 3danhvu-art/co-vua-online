@@ -74,6 +74,9 @@ test('Basic /bot: stale legal hover does not commit on release outside; cancella
     await pick(page, 'c1');
     await page.mouse.move(to.x, to.y);
     await expect(page.locator(ghost)).toHaveCount(1);
+    await expect(page.locator('body')).toHaveAttribute('data-basic-mouse-drag', '');
+    const ambient = page.locator('.wca-min .wcm-campus-base, .wca-min .wcm-cloud, .wca-min .wcm-aurora').first();
+    await expect(ambient).toHaveCSS('animation-play-state', 'paused');
     if (how === 'outside') await releaseAt(page, { x: 3, y: 3 });
     else {
       if (how === 'escape') await page.keyboard.press('Escape');
@@ -85,7 +88,8 @@ test('Basic /bot: stale legal hover does not commit on release outside; cancella
       await expect(page.locator(ghost)).toHaveCount(0);
       await page.mouse.up();
     }
-    await expect(page.locator('[data-mouse-lifted], [data-mouse-over], .wcc-pointer-ghost')).toHaveCount(0);
+    await expect(page.locator('[data-mouse-lifted], [data-mouse-over], .wcc-pointer-ghost, [data-basic-mouse-drag]')).toHaveCount(0);
+    await expect(ambient).toHaveCSS('animation-play-state', 'running');
     expect(await played(page)).toEqual(opening);
   }
   await page.locator('[data-square="c1"]').click();
@@ -113,4 +117,54 @@ test('Basic /bot: touch tap-to-move remains available', async ({ browser }) => {
     await expect.poll(async () => (await played(page))[opening.length]).toBe('Be3');
     await expect(page.locator(ghost)).toHaveCount(0);
   } finally { await context.close(); }
+});
+
+test('Basic /bot: burst input paints just the latest point and releases before the next frame', async ({ page }) => {
+  await bot(page);
+  await pick(page, 'c1');
+  const to = await center(page, 'e3');
+
+  const draw = await page.evaluate(async ({ x, y }) => {
+    const ghost = () => document.querySelector<HTMLElement>('.wcc-pointer-ghost');
+    const hit = document.elementFromPoint.bind(document);
+    let hitTests = 0;
+    document.elementFromPoint = (x, y) => { hitTests++; return hit(x, y); };
+    const motion = (x: number, y: number) => window.dispatchEvent(new PointerEvent('pointermove',
+      { clientX: x, clientY: y, pointerType: 'mouse', pointerId: 1, buttons: 1 }));
+    const paint = () => new Promise(requestAnimationFrame);
+    try {
+      motion(x, y);
+      await paint();
+      let writesDuringFrame = 0;
+      const writes = new MutationObserver(records => { writesDuringFrame += records.length; });
+      writes.observe(ghost()!, { attributes: true, attributeFilter: ['style'] });
+      for (let i = 1; i <= 18; i++) motion(x + i, y + i);
+      const countDuringBurst = writes.takeRecords().length;
+      const countAfterFrame = await new Promise<number>(r => requestAnimationFrame(() => {
+        r(writesDuringFrame + writes.takeRecords().length);
+        writes.disconnect();
+      }));
+      const box = ghost()!.getBoundingClientRect();
+
+      // Release during a second burst before rAF can paint. The visible hover
+      // remains near the previous target, but only the release chooses a move.
+      motion(4, 4);
+      window.dispatchEvent(new PointerEvent('pointerup',
+        { clientX: x, clientY: y, pointerType: 'mouse', pointerId: 1, button: 0 }));
+      await paint();
+      return {
+        countDuringBurst, countAfterFrame, hitTests,
+        centerX: box.left + box.width / 2, centerY: box.top + box.height / 2,
+        ghostAfterRelease: !!ghost(),
+      };
+    } finally {
+      document.elementFromPoint = hit;
+    }
+  }, to);
+  // Reset Playwright's mouse state too; this must not trigger a second move.
+  await page.mouse.up();
+  expect(draw).toMatchObject({ countDuringBurst: 0, countAfterFrame: 1, hitTests: 1, ghostAfterRelease: false });
+  expect(Math.abs(draw.centerX - to.x - 18)).toBeLessThan(1);
+  expect(Math.abs(draw.centerY - to.y - 18)).toBeLessThan(1);
+  await expect.poll(async () => (await played(page))[opening.length]).toBe('Be3');
 });
