@@ -2,7 +2,7 @@
 import { CARD_CODES, type CardCode, type Color, DECK_PRESETS, DECK_SIZE, type Deck, deckErrors, MAX_COPIES } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
-import { CARD } from '../ui/game-data';
+import { CARD, cardIcon } from '../ui/game-data';
 
 export const DECK_KEY = 'weird.deck.v1';
 const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'deck.preset.balanced', trick: 'deck.preset.trick' };
@@ -33,11 +33,14 @@ function saveDeck(deck: Deck, side?: Color) {
 export function DeckList({ deck }: { deck: Deck }) {
   const { t } = useLocale();
   return (
-    <section className="wcw-deck-list" aria-label={t('deck.opponent')}>
+    <section className="wc-panel wcw-deck-list" aria-label={t('deck.opponent')}>
       <h4>{t('deck.opponent')}</h4>
       <ul>
         {CARD_CODES.filter((code) => deck.includes(code)).map((code) => (
-          <li key={code}>{t(CARD[code].name)} ×{deck.filter((c) => c === code).length}</li>
+          <li key={code}>
+            <img className="px wcw-inline-card-icon" src={cardIcon(code)} alt="" width={16} height={16} />
+            {t(CARD[code].name)} ×{deck.filter((c) => c === code).length}
+          </li>
         ))}
       </ul>
     </section>
@@ -69,7 +72,7 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
   }
 
   return (
-    <div className="wcw-deck">
+    <section className="wc-panel wcw-deck" aria-label={t('spellCards')}>
       <div role="group" aria-label={t('deck.presets')} className="wcw-choice">
         {DECK_PRESETS.map((p) => (
           <button key={p.id} type="button" className="wc-btn" onClick={() => onChange(p.deck)}>
@@ -82,8 +85,8 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
           const name = t(CARD[code].name);
           const n = count(code);
           return (
-            <li key={code} className="wcw-deck-card" data-card={code}>
-              <span className="wcw-deck-glyph" aria-hidden>{CARD[code].glyph}</span>
+            <li key={code} className="wcw-deck-card" data-card={code} data-category={CARD[code].category}>
+              <img className="px wcw-deck-icon" src={cardIcon(code)} alt="" width={24} height={24} />
               <b>{name}</b>
               <small>{t(CARD[code].text)}</small>
               <span className="wcw-deck-count">
@@ -95,18 +98,20 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
           );
         })}
       </ul>
-      <p aria-live="polite">{t('deck.chosen', deck.length, DECK_SIZE)}</p>
-      <button
-        type="button"
-        className="wc-btn primary big"
-        disabled={invalid}
-        onClick={() => {
-          saveDeck(deck, side);
-          onDone();
-        }}
-      >
-        {doneLabel ?? t('deck.done')}
-      </button>
-    </div>
+      <div className="wcw-deck-foot">
+        <p className="wcw-deck-status" aria-live="polite">{t('deck.chosen', deck.length, DECK_SIZE)}</p>
+        <button
+          type="button"
+          className="wc-btn primary big"
+          disabled={invalid}
+          onClick={() => {
+            saveDeck(deck, side);
+            onDone();
+          }}
+        >
+          {doneLabel ?? t('deck.done')}
+        </button>
+      </div>
+    </section>
   );
 }

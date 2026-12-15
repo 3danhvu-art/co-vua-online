@@ -239,17 +239,17 @@ function allowed(board: Board, move: WeirdMove, piece: Piece, env: Env): boolean
 }
 
 /** Nước đi chưa xét Vua có bị chiếu sau đó không. */
-function pseudoMoves(state: WeirdState, abilityReach?: number[][], onlyFrom?: number): WeirdMove[] {
+function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, abilityReach?: number[][], onlyFrom?: number): WeirdMove[] {
   const { board, turn } = state;
-  const env = envOf(state);
   const all: WeirdMove[] = [];
-  board.forEach((piece, from) => {
-    if (piece?.color !== turn) return;
-    if (onlyFrom !== undefined && onlyFrom !== from && !(piece.type === 'k' && board[onlyFrom]?.type === 'r')) return;
+  for (let from = 0; from < board.length; from++) {
+    const piece = board[from];
+    if (piece?.color !== turn) continue;
+    if (onlyFrom !== undefined && onlyFrom !== from && !(piece.type === 'k' && board[onlyFrom]?.type === 'r')) continue;
     // Zombie đang chờ và Tốt bị Fear không đi được.
-    if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0)) return;
+    if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0)) continue;
     // Quân bị choáng hoặc đóng băng không đi.
-    if (piece.stun > 0 || env.walls.has(from)) return;
+    if (piece.stun > 0 || env.walls.has(from)) continue;
     const out: WeirdMove[] = [];
     const add = (to: number, kind: MoveKind) => out.push(...withPromotion({ from, to, kind }, piece));
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
@@ -257,7 +257,7 @@ function pseudoMoves(state: WeirdState, abilityReach?: number[][], onlyFrom?: nu
     // Khi chỉ xét kỹ năng, bỏ quân thường không ăn được mục tiêu có hiệu ứng.
     // Vua vẫn cần xét Force Castle do Xe cung cấp.
     if (abilityReach && piece.type !== 'k' && !piece.boost && !hasAbility(piece)
-      && !reach.some((t) => enemy(t) && hasAbility(board[t]!))) return;
+      && !reach.some((t) => enemy(t) && hasAbility(board[t]!))) continue;
     if (piece.type === 'p') {
       const dir = forward(piece.color);
       for (const t of reach) {
@@ -288,8 +288,12 @@ function pseudoMoves(state: WeirdState, abilityReach?: number[][], onlyFrom?: nu
     }
     // Force Castle luôn cuối (R3) và luôn khác castle thường.
     if (piece.type === 'k') out.push(...forceCastleMoves(state, from, env));
-    all.push(...(env === NO_ENV && piece.weak === 0 ? out : out.filter((m) => allowed(board, m, piece, env))));
-  });
+    const candidates = env === NO_ENV && piece.weak === 0 ? out : out.filter((m) => allowed(board, m, piece, env));
+    if (firstLegalOnly) {
+      const legal = candidates.find((move) => safeMove(state, move, env));
+      if (legal) return [legal];
+    } else all.push(...candidates);
+  }
   return all;
 }
 
@@ -608,10 +612,17 @@ function extraMoves(state: WeirdState): WeirdMove[] {
   return [...moves, { from, to: from, kind: 'pass' }];
 }
 
-/** Hợp lệ khi Vua an toàn cả khi ăn thường lẫn khi có hiệu ứng (ghim vẫn tính dù có Shield). */
-function kingSafe(state: WeirdState, move: WeirdMove, env: Env) {
+function safeMove(state: WeirdState, move: WeirdMove, env: Env): boolean {
   const safe = (effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn, env);
   return safe(false) && (!effectful(state, move) || safe(true));
+}
+
+function weatherPass(state: WeirdState, env: Env): WeirdMove | undefined {
+  if (inCheck(state.board, state.turn, env)) return;
+  // Bị khống chế hết (thời tiết, hoặc quân phải đứng yên vì Shield / Zombie chờ) mà không bị chiếu: bỏ lượt.
+  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || p.wait > 0 || env.walls.has(i)));
+  const king = state.board.findIndex((p) => p?.color === state.turn && p.type === 'k');
+  return held && king >= 0 ? { from: king, to: king, kind: 'pass' } : undefined;
 }
 
 /** Dự báo trên một bàn giả định chưa có danh sách nước. Dừng ngay khi tìm được lối ra.
@@ -619,26 +630,34 @@ function kingSafe(state: WeirdState, move: WeirdMove, env: Env) {
 export function hasExit(state: WeirdState, square: number, eligible: (move: WeirdMove) => boolean) {
   if (state.extra !== null) return extraMoves(state).some(eligible);
   const env = envOf(state);
-  return pseudoMoves(state, undefined, square).some((move) => eligible(move) && kingSafe(state, move, env));
+  return pseudoMoves(state, env, false, undefined, square).some((move) => eligible(move) && safeMove(state, move, env));
 }
 
 /** Khi ước lượng bên chưa tới lượt, chỉ kiểm tra các nước có thể ảnh hưởng tới điểm kỹ năng.
  * Giữ cả nước thường của quân có Bash để nhận ra ô đích trùng. */
 export function abilityCandidates(state: WeirdState, reach: number[][]): WeirdMove[] {
   if (state.extra !== null) return [];
-  const candidates = pseudoMoves(state, reach).filter((move) =>
-    ABILITY_KINDS.includes(move.kind) || effectful(state, move) || live(state.board[move.from]!, 'bash'));
   const env = envOf(state);
-  return candidates.filter((move) => kingSafe(state, move, env));
+  const candidates = pseudoMoves(state, env, false, reach).filter((move) =>
+    ABILITY_KINDS.includes(move.kind) || effectful(state, move) || live(state.board[move.from]!, 'bash'));
+  return candidates.filter((move) => safeMove(state, move, env));
 }
 
 export function legalMoves(state: WeirdState): WeirdMove[] {
   if (state.extra !== null) return extraMoves(state);
   const env = envOf(state);
-  const moves = pseudoMoves(state).filter((move) => kingSafe(state, move, env));
-  if (moves.length || inCheck(state.board, state.turn, env)) return moves;
-  // Bị khống chế hết (thời tiết, hoặc quân phải đứng yên vì Shield / Zombie chờ) mà không bị chiếu: bỏ lượt.
-  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || p.wait > 0 || env.walls.has(i)));
-  const king = state.board.findIndex((p) => p?.color === state.turn && p.type === 'k');
-  return held && king >= 0 ? [{ from: king, to: king, kind: 'pass' }] : moves;
+  const moves = pseudoMoves(state, env).filter((move) => safeMove(state, move, env));
+  if (!moves.length) {
+    const pass = weatherPass(state, env);
+    if (pass) moves.push(pass);
+  }
+  return moves;
+}
+
+/** Exact existence check for search leaves, without generating every legal move. */
+export function hasLegalMove(state: WeirdState): boolean {
+  // Force Castle's second rook action always includes the valid pass.
+  if (state.extra !== null) return true;
+  const env = envOf(state);
+  return pseudoMoves(state, env, true).length > 0 || weatherPass(state, env) !== undefined;
 }

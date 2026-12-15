@@ -1,9 +1,8 @@
 import type vi from './vi';
 
 export default {
-  "puzzleGame.backToPractice": "Back to Practise",
   "puzzle.pz-21.hint": "Two white rooks on the d-file can break through the black rook’s defence.",
-  "coursePage.fiveInteractiveStagesPlusEndgame": "Five interactive stages, plus endgame positions to practise against Stockfish.",
+  "coursePage.fiveInteractiveStagesPlusEndgame": "Work through five interactive stages, then practise endgames against Stockfish.",
   "stage.tactics.description": "Recognise and use forks and pins that can decide a game.",
   "stage.openings.description": "Control the centre and develop your pieces in five common openings.",
   "stage.defenses.title": "Defences (Black)",
@@ -37,7 +36,7 @@ export default {
   "report.yourOpeningAccuracyWas0": "Your opening accuracy was {0}%. Review standard openings and defences to reach more comfortable middlegames.",
   "report.openTheOpeningAndDefense": "Open the opening and defence lessons",
   "report.practiceTacticsPuzzles": "Practise tactics puzzles",
-  "analysisBoard.autoAnalyzeSettings": "Auto-analyse ({0} lines · Depth {1})",
+  "analysisBoard.autoAnalyzeSettings": "Auto-analyse ({0} lines)",
   "botLevel.elo2800.tagline": "Super grandmaster play with tight defence and sustained pressure",
   "soundPack.royal-crimson": "Royal Crimson (armour, blades, and brass)",
 } satisfies Partial<Record<keyof typeof vi, string>>;

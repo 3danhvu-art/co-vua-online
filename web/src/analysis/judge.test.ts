@@ -19,8 +19,8 @@ describe('toWhite', () => {
 
 describe('finalEval', () => {
   it('chiếu hết và hoà không cần hỏi máy', () => {
-    expect(finalEval('f3 e5 g4 Qh4#'.split(' '))).toEqual({ score: { mate: -1 }, best: null, lines: [] });
-    expect(finalEval('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'.split(' '))).toEqual({ score: { cp: 0 }, best: null, lines: [] });
+    expect(finalEval('f3 e5 g4 Qh4#'.split(' '))).toEqual({ score: { mate: -1 }, best: null, lines: [], terminal: true });
+    expect(finalEval('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'.split(' '))).toEqual({ score: { cp: 0 }, best: null, lines: [], terminal: true });
     expect(finalEval([])).toBeNull();
   });
 });
@@ -52,6 +52,19 @@ describe('accuracy và nhãn', () => {
     expect(gameAccuracy(evals, 'b')).toEqual({ b: loss, w: 100 });
     expect(gameAccuracy(evals, 'w')).toEqual({ w: 100, b: 100 });
     expect(gameAccuracy([evals[0], evals[1]])).toEqual({ w: 100, b: null });
+  });
+
+  it('bỏ qua đoạn sách không có điểm và giữ đúng màu của bên rời sách', () => {
+    expect(gameAccuracy([undefined, undefined, undefined])).toEqual({ w: null, b: null });
+    expect(gameAccuracy([undefined, position({ cp: 0 }), position({ cp: 0 })])).toEqual({ w: null, b: 100 });
+  });
+
+  it('giữ điểm nước tốt nhất của Đen, vẫn trừ lỗi Trắng và dùng điểm thô khi thiếu nhận xét', () => {
+    const evals = [0, 160, -40, 60].map((cp) => position({ cp }));
+    const result = gameAccuracy(evals, 'b', [{ drop: 0 }, { drop: 8 }, undefined]);
+    expect(result.w).toBe(Math.round(moveAccuracy(8)));
+    expect(result.b).toBeGreaterThan(gameAccuracy(evals, 'b').b!);
+    expect(result.b).toBeLessThan(100);
   });
 
   it('tổng hợp với trọng số biến động từng nửa nước và xử lý độ chính xác 0%', () => {

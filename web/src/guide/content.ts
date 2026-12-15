@@ -51,6 +51,8 @@ export type AbilityGuideItem = {
   category: AbilityCategory;
   groupLabel: string;
   icon: string;
+  /** Câu siêu ngắn cho chế độ Đơn giản hóa (dễ quét trong 1 giây). */
+  short: string;
   summary: string;
   details: string;
 };
@@ -74,6 +76,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'buff',
     groupLabel: 'Buff',
     icon: '/art/icons/confident.png',
+    short: 'Ăn quân xong: buff +1 tầm cho quân mình quanh đó',
     summary: 'Khi ăn quân: mọi quân mình trong 8 ô quanh ô vừa đến nhận buff +1 tầm cho 1 lần đi (hết hạn sau 3 lượt).',
     details: 'Tốt đi/ăn xa 2 ô; Mã nhảy (1,3); Vua đi 2 ô theo 8 hướng (ô giữa trống & an toàn). Xe, Tượng, Hậu không đổi.',
   },
@@ -84,6 +87,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'buff',
     groupLabel: 'Buff',
     icon: '/art/icons/fear.png',
+    short: 'Bị ăn: giảm tầm quân địch xung quanh 2 nước',
     summary: 'Khi bị ăn: mọi quân địch trong 8 ô xung quanh bị giảm tầm trong 2 nước đi kế tiếp của chính chúng.',
     details: 'Xe, Tượng, Hậu trượt tối đa 5 ô; Mã chỉ đi 1 ô chéo tiến; Tốt đứng yên. Vua và Zombie miễn nhiễm.',
   },
@@ -94,6 +98,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'turn',
     groupLabel: 'Turn control',
     icon: '/art/icons/shield.png',
+    short: 'Chặn 1 lần bị ăn hoặc đỡ 1 lần chết thời tiết',
     summary: 'Chặn 1 lần bị ăn (cả hai quân đứng yên, bên tấn công mất lượt) — hoặc đỡ 1 lần chết vì Thời tiết!',
     details: 'Không chặn khi đối thủ đang giải chiếu. Khi đỡ chết do thời tiết: tiêu Shield, đứng yên 1 lượt, xóa cháy bỏng hoặc lấp hố ở ô đó.',
   },
@@ -104,6 +109,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'turn',
     groupLabel: 'Turn control',
     icon: '/art/icons/castle.png',
+    short: 'Xe nhập thành xuyên ô bị chiếu + đi thêm 1 nước',
     summary: 'Lắp cho Xe: cho phép nhập thành ngay cả khi ô Vua đi qua bị khống chế, rồi chính Xe đi thêm 1 nước.',
     details: 'Vua không được đang bị chiếu và không dừng ở ô bị chiếu. Nước thêm của Xe không được ăn quân, không được chiếu (có thể bỏ qua).',
   },
@@ -114,6 +120,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'turn',
     groupLabel: 'Turn control',
     icon: '/art/icons/struggle.png',
+    short: 'Vua bị chiếu hết → quân này lên làm Vua mới',
     summary: 'Vua dự phòng: khi Vua mình bị chiếu hết lần đầu, quân này lên làm Vua mới nếu đang không bị tấn công.',
     details: 'Vua cũ biến mất, quân mang Struggle Round đổi thành Vua mới (mất quyền nhập thành) và ván đấu tiếp tục.',
   },
@@ -124,6 +131,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'attack',
     groupLabel: 'Attack',
     icon: '/art/icons/break.png',
+    short: 'Ăn xuyên qua mọi hiệu ứng (Shield, Boom, Zombie...)',
     summary: 'Lần ăn đầu tiên có hiệu ứng bị bỏ qua: xuyên qua toàn bộ Shield, Pawn Boom, Zombie, Fear của mục tiêu.',
     details: 'Chỉ tiêu hao khi thật sự bỏ qua ít nhất một hiệu ứng của quân bị ăn. Không bao giờ bị cảnh báo cấm ăn.',
   },
@@ -134,6 +142,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'attack',
     groupLabel: 'Attack',
     icon: '/art/icons/boom.png',
+    short: 'Bị ăn: nổ diệt quân địch ở 2 ô chéo phía trước',
     summary: 'Khi bị ăn: loại luôn quân địch đang đứng ở 2 ô chéo phía trước (theo hướng tiến của chủ quân).',
     details: 'Không bao giờ loại được Vua. Quân bị loại do Pawn Boom không kích hoạt ability của chính nó.',
   },
@@ -144,6 +153,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'attack',
     groupLabel: 'Attack',
     icon: '/art/icons/zombie.png',
+    short: 'Bị ăn: hồi sinh thành Zombie ở ô trống kề bên',
     summary: 'Khi bị ăn: tự hiện lại ở 1 ô trống kề bên thành quân Zombie (đứng yên 1 lượt sau khi hồi sinh).',
     details: 'Zombie đi hoặc ăn 1 ô thẳng phía trước, sang trái hoặc sang phải; không lùi, không phong cấp, không mang ability.',
   },
@@ -154,6 +164,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'attack',
     groupLabel: 'Attack',
     icon: '/art/icons/bash.png',
+    short: 'Bước lên 1 ô và đẩy lùi quân địch phía trước',
     summary: 'Một lần, bước lên 1 trong 3 ô phía trước; nếu có quân địch (trừ Vua) thì đẩy lùi nó 1 ô theo đúng hướng.',
     details: 'Không đẩy được nếu ô phía sau bị chặn hoặc ngoài bàn. Đẩy không tính là ăn quân nên không kích hoạt hiệu ứng bị ăn.',
   },
@@ -164,6 +175,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'range',
     groupLabel: 'Range',
     icon: '/art/icons/jump.png',
+    short: 'Xe/Tượng/Hậu nhảy qua 1 quân chắn đường',
     summary: 'Cho Xe, Tượng, Hậu 1 lần trượt nhảy qua đúng 1 quân chắn đường (bất kỳ màu, không nhảy qua Vua).',
     details: 'Sau khi qua quân chắn, có thể dừng ở các ô trống phía sau hoặc ăn quân địch đầu tiên gặp trên tia đó.',
   },
@@ -174,6 +186,7 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
     category: 'range',
     groupLabel: 'Range',
     icon: '/art/icons/quick.png',
+    short: 'Đi hoặc ăn sang 1 ô bất kỳ trong 8 ô xung quanh',
     summary: 'Một lần duy nhất, đi hoặc ăn sang bất kỳ ô nào trong 8 ô xung quanh vị trí hiện tại.',
     details: 'Hữu ích để Tượng đổi màu ô, Xe tránh bẫy hoặc Vua/quân chủ lực né ô thời tiết nguy hiểm.',
   },
@@ -205,6 +218,7 @@ export type CardGuideItem = {
   art?: string;
   costsMove: boolean;
   group: string;
+  short: string;
   text: string;
   note?: string;
 };
@@ -216,6 +230,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '↘',
     costsMove: false,
     group: 'Giảm hiệu ứng',
+    short: 'Giảm 2 cháy bỏng cho 1 quân mình',
     text: 'Chọn 1 quân mình đang cháy: giảm 2 điểm cháy bỏng.',
   },
   {
@@ -224,6 +239,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '⧗',
     costsMove: false,
     group: 'Giảm hiệu ứng',
+    short: 'Bớt 4 nước cho 1 ô thời tiết',
     text: 'Chọn 1 ô thời tiết: toàn bộ kỹ năng thời tiết đang phủ ô đó giảm 4 nước tồn tại.',
   },
   {
@@ -232,6 +248,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '✧',
     costsMove: false,
     group: 'Gỡ hiệu ứng',
+    short: 'Xóa sạch choáng, yếu, Fear, cháy của 1 quân',
     text: 'Chọn 1 quân mình: xóa toàn bộ choáng, suy yếu, Fear và cháy bỏng.',
   },
   {
@@ -240,6 +257,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '◉',
     costsMove: false,
     group: 'Kiểm soát',
+    short: 'Soi ability ẩn của 2 quân địch',
     text: 'Chọn 2 quân địch: làm lộ mọi ability chưa lộ (và lộ số lượt chờ của quân Trợ Quân).',
   },
   {
@@ -248,6 +266,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '✚',
     costsMove: false,
     group: 'Rút bài',
+    short: 'Rút ngay thêm 1 lá bài',
     text: 'Rút ngay 1 lá từ bộ bài của bạn.',
   },
   {
@@ -256,6 +275,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '↓',
     costsMove: true,
     group: 'Giảm hiệu ứng',
+    short: 'Giảm buff địch, tăng debuff địch',
     text: 'Tác động mọi quân địch: hiệu ứng có lợi −1, hiệu ứng bất lợi +1.',
   },
   {
@@ -264,6 +284,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '✕',
     costsMove: true,
     group: 'Gỡ thời tiết',
+    short: 'Xóa hẳn 1 ô thời tiết trên bàn',
     text: 'Xóa 1 ô thời tiết ra khỏi kỹ năng thời tiết đang phủ lên nó.',
   },
   {
@@ -272,6 +293,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '⇄',
     costsMove: true,
     group: 'Chuyển thời tiết',
+    short: 'Đẩy 1 ô thời tiết đi xa tối đa 2 ô',
     text: 'Dời 1 ô thời tiết sang một ô mới cách tối đa 2 ô.',
   },
   {
@@ -281,6 +303,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     art: '/art/cards/freeze.png',
     costsMove: true,
     group: 'Kiểm soát',
+    short: 'Khóa 1 quân địch (trừ Vua) trong 1 lượt',
     text: 'Làm choáng 1 quân địch (không phải Vua) trong 1 lượt.',
   },
   {
@@ -289,6 +312,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '♟',
     costsMove: true,
     group: 'Tăng viện',
+    short: 'Thả thêm 1 quân mới (ẩn dạng Tốt đang chờ)',
     text: 'Đặt 1 quân mới vào ô trống trong 3 hàng phía mình (không phải ô thời tiết/cảnh báo). Đối thủ chỉ thấy như một Tốt đang chờ.',
     note: 'Thời gian chờ trước khi đi: Tốt 1 · Mã 2 · Tượng 3 · Xe 3 · Hậu 5 lượt (Tốt không đặt ở hàng cuối).',
   },
@@ -298,6 +322,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '◌',
     costsMove: true,
     group: 'Ẩn thông tin',
+    short: 'Đi nước giả suốt 3 lượt đánh lừa đối thủ',
     text: 'Trong 3 lượt liên tiếp bạn đi các nước giả (quân thật đứng yên). Đối thủ nhìn thấy quân ở vị trí giả cho tới khi hết 3 lượt hoặc bị đụng trúng.',
     note: 'Không đánh được khi đang bị chiếu. Trong Lượt Ma chỉ đánh thêm được lá Không tính nước.',
   },
@@ -307,6 +332,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '≈',
     costsMove: true,
     group: 'Ẩn thông tin',
+    short: 'Che 4 hàng phía mình suốt 3 lượt',
     text: 'Phủ sương 4 hàng phía mình suốt 3 lượt (6 nước): đối thủ không thấy quân của bạn nằm trong vùng sương dày.',
     note: 'Đánh thêm Sương Mù khi sương mình đang chạy sẽ đặt lại thời hạn 3 lượt.',
   },
@@ -328,6 +354,7 @@ export type WeatherSkillGuide = {
   icon: string;
   duration: string;
   squares: string;
+  short: string;
   effect: string;
 };
 
@@ -352,6 +379,7 @@ export const WEATHER_GUIDES: readonly WeatherKindGuide[] = [
         icon: '/art/icons/weather/wall.png',
         duration: '8 nước',
         squares: '3 → 6 ô (tăng ở nước 40, 90, 140)',
+        short: 'Chặn đường đi & đóng băng quân đứng trên ô',
         effect: 'Biến ô thành tường băng: không thể đi vào hay đi qua. Quân đang đứng trên đó bị Đóng băng (❄), đứng yên nhưng miễn nhiễm hiệu ứng khác.',
       },
       {
@@ -360,6 +388,7 @@ export const WEATHER_GUIDES: readonly WeatherKindGuide[] = [
         icon: '/art/icons/weather/chill.png',
         duration: '10 nước',
         squares: '3 → 6 ô (tăng ở nước 40, 90, 140)',
+        short: 'Quân đứng trên ô chỉ đi & chiếu tối đa 2 ô',
         effect: 'Quân đứng trên ô Băng Lạnh chỉ có thể đi và chiếu tối đa 2 ô (khoảng cách Vua).',
       },
     ],
@@ -376,6 +405,7 @@ export const WEATHER_GUIDES: readonly WeatherKindGuide[] = [
         icon: '/art/icons/weather/carpet.png',
         duration: '8 nước',
         squares: '3 → 6 ô (tăng theo số quân đã bị thiêu)',
+        short: 'Đứng trên thảm +1 🔥/lượt, đủ 5 là chết cháy',
         effect: 'Quân đứng trên Thảm Lửa nhận +1 cháy bỏng mỗi lượt (rời thảm tự giảm 1/lượt). Đủ 5 tầng cháy bỏng là bị thiêu.',
       },
       {
@@ -384,6 +414,7 @@ export const WEATHER_GUIDES: readonly WeatherKindGuide[] = [
         icon: '/art/icons/weather/rock.png',
         duration: 'Tức thời',
         squares: '2 → 5 ô (tăng theo số quân đã bị thiêu)',
+        short: 'Rơi trúng: choáng 2 lượt + 2 🔥 cháy bỏng',
         effect: 'Đá lửa rơi xuống ô đã báo: quân trúng bị Choáng 2 lượt (⚡) và cộng ngay +2 cháy bỏng (🔥).',
       },
     ],
@@ -400,6 +431,7 @@ export const WEATHER_GUIDES: readonly WeatherKindGuide[] = [
         icon: '/art/icons/weather/quake.png',
         duration: '5 nước',
         squares: '2 → 5 ô (tăng ở nước 40, 70, 100)',
+        short: 'Choáng lượt này, lượt sau yếu còn đi 1 ô',
         effect: 'Quân đứng trên ô rung bị Choáng (⚡) lượt này, sau đó Suy yếu (↓ — tầm tối đa 1 ô) ở lượt tiếp theo.',
       },
       {
@@ -408,6 +440,7 @@ export const WEATHER_GUIDES: readonly WeatherKindGuide[] = [
         icon: '/art/icons/weather/collapse.png',
         duration: '6 nước',
         squares: '2 → 4 ô (tăng theo số quân rơi hố)',
+        short: 'Mở hố tử thần — đứng hoặc dừng là rơi chết',
         effect: 'Mở hố sụp đổ: quân đứng hoặc dừng trên hố sẽ rơi chết ngay lập tức. Vua rơi xuống hố là thua ván!',
       },
     ],
@@ -653,6 +686,45 @@ export const WEB_FEATURES: readonly WebFeatureGuide[] = [
   },
 ];
 
+/* ================= Bản Đơn giản hóa (Đọc 30 giây hiểu ngay) ================= */
+
+export const SIMPLE_STEPS: readonly { num: string; icon: string; title: string; line: string }[] = [
+  {
+    num: '01',
+    icon: '/art/icons/shield.png',
+    title: 'Gắn 8 kỹ năng ẩn',
+    line: 'Chọn nhanh bộ mẫu (hoặc kéo-thả). Đối thủ chỉ biết tên, không biết quân nào giữ.',
+  },
+  {
+    num: '02',
+    icon: '/art/cards/freeze.png',
+    title: 'Mang 20 thẻ bài',
+    line: 'Vào trận có sẵn 3 lá. Ăn quân tích năng lượng (3 điểm = rút 1 lá mới).',
+  },
+  {
+    num: '03',
+    icon: '/art/icons/weather/lava.png',
+    title: 'Đi cờ & né Thời tiết',
+    line: 'Chuột trái đi thường · chuột phải dùng kỹ năng · tránh ô có dấu ! sắp dính thời tiết.',
+  },
+];
+
+export const SIMPLE_CONTROLS: readonly { label: string; text: string }[] = [
+  { label: 'Đi cờ vs Ability', text: 'Chuột trái = đi thường · Chuột phải (hoặc giữ lâu trên điện thoại) vào ô đích = đi bằng ability.' },
+  { label: 'Màu huy hiệu mình', text: 'Mờ = chưa lộ · Sáng = đã lộ · Gạch chéo đỏ = đã dùng hết (mỗi ability dùng 1 lần/trận).' },
+  { label: 'Cách thắng / thua', text: 'Chiếu hết Vua — hoặc Vua cháy đủ 5 tầng 🔥 hay rơi hố Sụp Đổ là thua ngay (Shield đỡ được 1 lần!).' },
+  { label: 'Xem nhanh trong trận', text: 'Bấm bất kỳ quân hoặc ô nào để xem chi tiết; bấm nút ? trên đầu bàn để tra cứu nhanh.' },
+];
+
+export const SIMPLE_SYMBOLS: readonly { symbol: string; meaning: string }[] = [
+  { symbol: '!', meaning: 'Ô sắp dính thời tiết (báo trước 8–10 nước)' },
+  { symbol: '🔥', meaning: 'Cháy bỏng — đủ 5 là chết cháy' },
+  { symbol: '⚡', meaning: 'Choáng — không đi được lượt này' },
+  { symbol: '❄', meaning: 'Đóng băng — kẹt trong Tường Băng' },
+  { symbol: '↓', meaning: 'Suy yếu — chỉ đi tối đa 1 ô' },
+  { symbol: '+1', meaning: 'Buff tầm đi từ Pushing Confident' },
+];
+
 /* ================= Sắp ra mắt ================= */
 
 export const UPCOMING_FEATURES: readonly { title: string; desc: string }[] = [
@@ -664,8 +736,12 @@ export const UPCOMING_FEATURES: readonly { title: string; desc: string }[] = [
     title: 'Grimoire & Hệ thống mở khóa trang bị',
     desc: 'Kho phép thuật cá nhân để lưu nhiều bộ trang bị ability + bộ bài yêu thích và mở khóa vật phẩm bằng xu kiếm từ trận đấu.',
   },
-  {
-    title: 'Đa ngôn ngữ cho trang Hướng dẫn',
-    desc: 'Bổ sung đầy đủ bản dịch Tiếng Anh, Tiếng Đức, Tiếng Trung Giản thể & Phồn thể cho toàn bộ nội dung hướng dẫn chi tiết.',
-  },
 ];
+
+/** Keeps the original Vietnamese guide as the source of gameplay facts. */
+export const GUIDE_CONTENT = {
+  TOC_ITEMS, CORE_PRINCIPLES, LOADOUT_RULES, ABILITY_GROUPS, ABILITY_GUIDES, CARD_RULES,
+  CARD_ENERGY, CARD_GUIDES, WEATHER_CYCLE_RULES, WEATHER_GUIDES, BADGE_STATE_GUIDES,
+  PIECE_TAG_GUIDES, BOARD_MARKERS, MOVE_KIND_GUIDES, WEB_FEATURES, SIMPLE_STEPS,
+  SIMPLE_CONTROLS, SIMPLE_SYMBOLS, UPCOMING_FEATURES,
+};

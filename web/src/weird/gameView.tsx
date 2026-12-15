@@ -1,22 +1,26 @@
+import { copyFor } from '../i18n/extended/copy';
 /** Phần dùng chung của các trang chơi Weird trên máy (hai người chung máy, đấu với máy). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isSwapAction, type Loadout, loadoutErrors,
+  envOf, weirdAttacks, type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isSwapAction, type Loadout, loadoutErrors,
   type MoveInput, nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
   type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
-import { outcomeSfx } from '../audio/chessSfx';
-import { playSfx } from '../audio/soundManager';
+import { promotionSfx, skinMoveSfx } from '../audio/skinSfx';
+import { outcomeSfx, playResultOrMove, useSfxSkin } from '../audio/chessSfx';
+import { playSfx, soundManager } from '../audio/soundManager';
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, CARD, type PieceCode } from '../ui/game-data';
+import type { HorrorficSprite } from '../ui/horrorfic-fx';
 import type { LogEntry, PieceInfo } from '../ui/match';
 import { describe, pieceName, sideOf } from './events';
 import { abilityEntries } from './LoadoutEditor';
 import { type Shot, shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
+import { turnSounds } from './weirdSfx';
 
 /**
  * Phần bản lưu đủ để dựng lại ván: `moves` là danh sách hành động (nước đi, đánh bài, đổi bài, nước giả);
@@ -161,7 +165,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   const shown = shownStatus(status, state, viewer);
   const names = (side: Color) =>
     abilityEntries(side === 'w' ? white : black).map(({ code, name }) =>
-      revealed[side].has(code) ? t('weirdLocal.revealedName', name) : name,
+      revealed[side].has(code) ? t('weirdLocal.revealedName', copyFor(t, name)) : copyFor(t, name),
     );
 
   // Nước đi cuối để tô ô và chạy hiệu ứng; hành động cuối là bài (đánh, đổi, nước giả) thì không có.
@@ -173,25 +177,38 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
   const moved = lastPlayed?.events.find((e) => e.type === 'move');
   const shielded = lastPlayed?.events.some((e) => e.type === 'shield') ?? false;
-  const fx = lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
+  const previous = lastPlayed && moved ? before(played.length - 1) : null;
+  const fromPiece = previous && moved
+    ? (viewer !== null && previous.cards ? weirdView(previous, viewer) : previous).board[squareIndex(moved.from)]
+    : null;
+  const sourceSprite = fromPiece ? `${fromPiece.color}${fromPiece.type === 'p' && /^[e-h][1-8]$/.test(fromPiece.id) ? 'z' : fromPiece.type}` as HorrorficSprite : undefined;
+  const fx = last && lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
     ? {
       id: moves.length,
       from: moved.from,
       to: moved.to,
       capture: lastPlayed.events.some((e) => e.type === 'capture'),
       check: null,
+      quiet: !shown.over && !shown.check && (moved.kind === 'normal' || moved.kind === 'double'),
       promote: lastPlayed.events.some((e) => e.type === 'promote'),
+      sourceSprite,
     }
     : null;
 
-  // VFX một lần của nước cuối (WeirdVfx chỉ chạy khi id tăng đúng 1).
-  // Hành động bài vẫn tăng id (không có hiệu ứng) để nước đi sau đó vẫn chạy VFX.
+  useEffect(() => { void soundManager.preloadWeirdSfx(); }, []);
+
+  // Thời tiết công khai ngay cả khi nước đi bị che hoặc do một lá bài làm đổi lượt.
   const vfx: VfxShots | null = useMemo(() => {
     if (!lastPlayed) return null;
-    if (!last) return { id: moves.length, shots: [] };
-    return { id: moves.length, shots: shownShots(before(played.length - 1), lastPlayed.state, last, lastPlayed.events, viewer) };
-  }, [played, last]);
+    const previous = before(played.length - 1);
+    const events = last
+      ? visibleEffectEvents(previous, lastPlayed.state, lastPlayed.events, viewer)
+      : lastPlayed.events.filter((event) => event.type === 'skill');
+    const shots = shotsOf(previous, lastPlayed.state, last ?? { from: '', to: '' }, events);
+    return { id: moves.length, shots, sounds: turnSounds(events, previous.extra !== null) };
+  }, [played, last, viewer]);
 
+  const skinId = useSfxSkin();
   const prevLenRef = useRef(moves.length);
   useEffect(() => {
     const steppedOne = moves.length === prevLenRef.current + 1;
@@ -199,26 +216,49 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     setAnimated(steppedOne ? lastPlayed : undefined);
     if (!steppedOne) return;
     if (status.over) {
-      playSfx(outcomeSfx(status.winner ?? null, perspectiveColor));
+      playResultOrMove(outcomeSfx(status.winner ?? null, perspectiveColor, skinId), skinId, status.reason === 'checkmate');
       return;
     }
     // Đánh bài, đổi bài, nước giả: không phải nước đi nên không kêu tiếng đi quân (chưa có âm thanh riêng cho bài).
-    if (!lastAction || !isMoveAction(lastAction)) return;
+    if (!lastAction || !isMoveAction(lastAction) || lastPlayed?.events.some((e) => e.type === 'pass')) return;
     // Người đang ngồi trước máy lúc này: bên vừa đi (hai người một máy, màn chuyền máy chưa hiện) hoặc bên xem cố định.
     const listener = seenBy === 'turn' ? before(played.length - 1).turn : seenBy;
+    const promoting = lastPlayed?.events.some(e => e.type === 'promote');
+    if (promoting && last && moved) {
+      const cue = promotionSfx(skinId, sideOf(moved.piece));
+      if (cue !== 'promote') {
+        playSfx(cue);
+        return;
+      }
+    }
     if (status.check && !(listener !== null && weirdCheckHidden(state, listener))) {
-      playSfx('check');
+      const side = state.turn === 'w' ? 'b' : 'w';
+      let checker: PieceType | undefined;
+      if (skinId === 'pet-board') {
+        const visible = listener === null ? state : weirdView(state, listener);
+        const king = state.board.findIndex(p => p?.color === state.turn && p.type === 'k');
+        const env = envOf(state);
+        for (const [sq, p] of state.board.entries()) {
+          if (!p || p.color !== side || env.walls.has(sq) || visible.board[sq]?.id !== p.id) continue;
+          if (!weirdAttacks(state.board, sq, env).includes(king)) continue;
+          checker = visible.board[sq]?.type;
+          if (p.id === moved?.piece) break;
+        }
+      }
+      playSfx(skinMoveSfx(skinId, side, 'check', checker));
       return;
     }
-    if (lastPlayed?.events.some((e) => e.type === 'promote')) {
+    if (promoting) {
       playSfx('promote');
       return;
     }
-    if (lastPlayed?.events.some((e) => e.type === 'capture')) {
-      playSfx('capture');
-      return;
-    }
-    playSfx('move');
+    const action = lastPlayed?.events.some(e => e.type === 'capture') ? 'capture' : 'move';
+    // Only use the skin cue for a visible move with a landing effect.
+    const shownBoard = listener === null ? state.board : weirdView(state, listener).board;
+    const landed = moved && shownBoard[squareIndex(moved.to)];
+    playSfx(last && moved && landed?.id === moved.piece
+      ? skinMoveSfx(skinId, landed.color, action, landed.type)
+      : action);
   }, [moves.length, lastPlayed, perspectiveColor]);
 
   return { start, state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
@@ -246,8 +286,12 @@ export function shownStatus(status: WeirdStatus, state: WeirdState, viewer: Colo
 
 /** Hiệu ứng một lần của nước cuối, bỏ sự kiện về quân / ô viewer không thấy (như nhật ký, eventHidden). */
 export function shownShots(before: WeirdState, after: WeirdState, move: MoveInput, events: readonly WeirdEvent[], viewer: Color | null): Shot[] {
+  return shotsOf(before, after, move, visibleEffectEvents(before, after, events, viewer));
+}
+
+function visibleEffectEvents(before: WeirdState, after: WeirdState, events: readonly WeirdEvent[], viewer: Color | null) {
   const unseen = unseenOf(before, after, viewer);
-  return shotsOf(before, after, move, events.filter((e) => !eventHidden(before, after, e, viewer, unseen)));
+  return events.filter((event) => !eventHidden(before, after, event, viewer, unseen));
 }
 
 /** Nước bỏ lượt: nước thêm của Xe gửi ô Xe; bị thời tiết khống chế gửi ô Vua. */
@@ -280,7 +324,7 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewe
     own,
     status: [
       ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
-      ...piece.spent.filter((a) => full || piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', ABILITY[a].name)),
+      ...piece.spent.filter((a) => full || piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', copyFor(t, ABILITY[a].name))),
       ...(waiting ? [t('cards.tag.waiting', piece.wait)] : piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),

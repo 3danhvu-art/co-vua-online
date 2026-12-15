@@ -3,11 +3,17 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Color, Result } from 'shared';
+import type { MoveKind } from '../analysis/judge';
+import { useAnalysis } from '../analysis/useAnalysis';
 import * as sound from '../audio/soundManager';
 import { IconStyleContext } from '../ui/GameIcon';
 import OnlineGame from './OnlineGame';
 
 let board: ChessboardOptions;
+vi.mock('../analysis/useAnalysis', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../analysis/useAnalysis')>(),
+  useAnalysis: vi.fn(() => ({ reviewed: [] })),
+}));
 vi.mock('react-chessboard', () => ({
   Chessboard: ({ options }: { options: ChessboardOptions }) => {
     board = options;
@@ -96,6 +102,46 @@ it('chỉ báo lời mời của đối thủ và mỗi lần kết nối thay �
   rerender(view(false, null, result));
   expect(play).toHaveBeenCalledTimes(5);
   expect(play).toHaveBeenLastCalledWith('online-game-canceled');
+});
+
+it('chỉ hiện Thiên tài cho nước của mình đã được server xác nhận', () => {
+  const hook = vi.mocked(useAnalysis);
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const as = (kind: MoveKind) => hook.mockReturnValue({ reviewed: [{ kind }] } as ReturnType<typeof useAnalysis>);
+  const view = (moves: string[], optimistic: string[] | null = null) => (
+    <OnlineGame game={{ ...game, snapshot: { ...game.snapshot, moves }, optimistic }}
+      connected ratingChange={null} actions={actions} confirmResign moveEffects />
+  );
+  const marker = (square: string) => render(<>{board.squareRenderer!({ square, children: null, piece: null })}</>);
+  try {
+    as('brilliant');
+    const start = ['e4', 'e5', 'Nf3', 'Nc6'];
+    const sacrifice = [...start, 'Nd4'];
+    const { rerender } = render(view(start, sacrifice));
+    expect(hook).toHaveBeenLastCalledWith(start, false, { range: 'lastMove' });
+    expect(marker('d4').queryByRole('img', { name: 'Thiên tài' })).toBeNull();
+
+    rerender(view(sacrifice));
+    expect(hook).toHaveBeenLastCalledWith(sacrifice, true, { range: 'lastMove' });
+    expect(marker('d4').getByRole('img', { name: 'Thiên tài' })).toBeTruthy();
+    expect(screen.queryByRole('meter')).toBeNull();
+
+    as('mistake');
+    rerender(view(sacrifice));
+    expect(marker('d4').container.querySelector('.move-mark')).toBeNull();
+
+    as('brilliant');
+    const reply = [...sacrifice, 'exd4'];
+    rerender(view(reply));
+    expect(hook).toHaveBeenLastCalledWith(reply, false, { range: 'lastMove' });
+    expect(marker('d4').container.querySelector('.move-mark')).toBeNull();
+
+    rerender(view(['e4']));
+    expect(hook).toHaveBeenLastCalledWith(['e4'], false, { range: 'lastMove' });
+    expect(marker('e4').container.querySelector('.move-mark')).toBeNull();
+  } finally {
+    hook.mockReturnValue({ reviewed: [] } as unknown as ReturnType<typeof useAnalysis>);
+  }
 });
 
 describe('OnlineGame resign', () => {

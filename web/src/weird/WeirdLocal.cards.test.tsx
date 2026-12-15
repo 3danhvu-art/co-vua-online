@@ -13,7 +13,10 @@ vi.mock('shared', async (orig) => {
       mocks.over ? { over: true as const, winner: null, reason: 'stalemate' as const } : real.weirdStatus(state),
   };
 });
-vi.mock('../audio/soundManager', () => ({ playSfx: (name: string) => void mocks.sfx.push(name) }));
+vi.mock('../audio/soundManager', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../audio/soundManager')>(),
+  playSfx: (name: string) => void mocks.sfx.push(name),
+}));
 import { LOADOUTS, seedWith } from './cards.test-utils';
 import { describe as describeEvent, sideOf } from './events';
 import { eventHidden, revealedOf } from './gameView';

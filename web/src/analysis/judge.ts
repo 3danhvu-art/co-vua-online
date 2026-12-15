@@ -5,7 +5,7 @@ import type { Line, Score, Wdl } from '../bot/engine';
 export { moveAccuracy, winChance } from 'shared';
 
 /** Đánh giá một thế cờ. `score` theo phía TRẮNG; `lines[i].score` theo phía đến lượt. best là nước máy chọn (dạng e2e4). */
-export type Eval = { score: Score; best: string | null; lines: Line[]; depth?: number; wdl?: Wdl };
+export type Eval = { score: Score; best: string | null; lines: Line[]; depth?: number; wdl?: Wdl; terminal?: true };
 
 export type MoveKind =
   | 'book' | 'brilliant' | 'great' | 'best' | 'excellent'
@@ -43,7 +43,7 @@ export function finalEval(moves: readonly string[], fen?: string): Eval | null {
   const status = getStatus(moves, fen);
   if (!status.over) return null;
   const score: Score = status.winner ? { mate: status.winner === 'w' ? 1 : -1 } : { cp: 0 };
-  return { score, best: null, lines: [] };
+  return { score, best: null, lines: [], terminal: true };
 }
 
 /** Độ chính xác trung bình từ phần xác suất thắng bị mất ở mỗi nước. */
@@ -85,25 +85,32 @@ export function weightedAccuracy(samples: readonly AccuracySample[]): number | n
   }));
 }
 
-/** Lichess game accuracy uses consecutive positions of both sides, with CP clamped to ±1000. */
-export function gameAccuracy(evals: readonly (Eval | undefined)[], startColor: Color = 'w'): Record<Color, number | null> {
+/** Use the same loss as the move verdict. Raw scores still determine volatility and
+ * provide a fallback for moves without a review, with CP clamped to ±1000. */
+export function gameAccuracy(
+  evals: readonly (Eval | undefined)[], startColor: Color = 'w',
+  reviewed?: readonly ({ drop: number } | undefined)[],
+): Record<Color, number | null> {
+  // Ignore the unscored ECO prefix without flipping whose turn it was.
+  const first = evals.findIndex(Boolean);
+  if (first < 0) return { w: null, b: null };
   const wins = evals.map((evaluation) => {
     if (!evaluation) return undefined;
     const { score } = evaluation;
     const cp = 'mate' in score ? (score.mate > 0 ? 1000 : -1000) : Math.max(-1000, Math.min(1000, score.cp));
     return winChance({ cp });
   });
-  const windowSize = Math.max(2, Math.min(8, Math.floor((wins.length - 1) / 10)));
+  const windowSize = Math.max(2, Math.min(8, Math.floor((wins.length - first - 1) / 10)));
   const bySide: Record<Color, WeightedMove[]> = { w: [], b: [] };
-  for (let ply = 0; ply + 1 < wins.length; ply++) {
+  for (let ply = first; ply + 1 < wins.length; ply++) {
     const before = wins[ply];
     const after = wins[ply + 1];
-    const windowStart = Math.max(0, ply - windowSize + 2);
+    const windowStart = Math.max(first, ply - windowSize + 2);
     const window = wins.slice(windowStart, windowStart + windowSize);
     if (before === undefined || after === undefined || !window.every((entry) => entry !== undefined)) continue;
     const color = ply % 2 === 0 ? startColor : startColor === 'w' ? 'b' : 'w';
     bySide[color].push({
-      accuracy: moveAccuracy(color === 'w' ? before - after : after - before),
+      accuracy: moveAccuracy(reviewed?.[ply]?.drop ?? (color === 'w' ? before - after : after - before)),
       weight: volatility(window),
     });
   }

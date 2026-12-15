@@ -1,7 +1,7 @@
 import { type Translate, vietnamese } from '../i18n/locale';
 import type { Score } from '../bot/engine';
 import type { Facts } from './facts';
-import { type MoveKind, scoreLabel } from './judge';
+import { type MoveKind, scoreLabel, toWhite } from './judge';
 
 const POOR: MoveKind[] = ['inaccuracy', 'miss', 'mistake', 'blunder'];
 const GOOD_FIND: MoveKind[] = ['best', 'great', 'brilliant', 'excellent'];
@@ -33,7 +33,10 @@ function mainSentence(
   if (f.gained) return t('winsPiece');
   if (poor && f.missedGain) return t('missedCapture');
   if (f.evenTrade) return t('tradesPiecesOfEqualValue');
-  if (poor) return t('positionWorsens', scoreLabel(before), scoreLabel(after));
+  if (poor) {
+    const compared = f.comparisonScore ? toWhite(f.comparisonScore, f.mover) : after;
+    return t('positionWorsens', scoreLabel(before), scoreLabel(compared));
+  }
   if (kind === 'best') return t('bestEngineChoice');
   if (kind === 'excellent') return t('excellentNearBest');
   return t('maintainsAGoodPosition');

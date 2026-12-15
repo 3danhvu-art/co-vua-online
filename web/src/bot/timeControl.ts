@@ -1,3 +1,5 @@
+import { isConstrained } from '../analysis/settings';
+import type { Move } from 'chess.js';
 import type { MessageKey } from '../i18n/messages/vi';
 export { canPossiblyMate as hasMatingMaterial, resolveTimeout, type TimeoutOutcome } from 'shared';
 
@@ -78,14 +80,33 @@ export function formatClockMs(ms: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-/**
- * Rút ngắn thời gian nghĩ tối đa của Stockfish khi quỹ giờ bot ít,
- * tránh bot tự thua vì hết giờ trên máy tính yếu.
- */
-export function capBotGoCommand(baseGo: string, botRemainingMs: number | null): string {
-  if (botRemainingMs === null) return baseGo;
-  if (botRemainingMs <= 8_000) return 'go movetime 120';
-  if (botRemainingMs <= 20_000) return 'go movetime 250';
-  if (botRemainingMs <= 45_000) return 'go movetime 450';
-  return baseGo;
+export const MIN_BOT_MS = 500;
+export const NORMAL_BOT_MS = 1_500;
+export const MAX_BOT_MS = 8_000;
+
+/** Giới hạn tổng lượt sau khi Bot sẵn sàng; giữ lại ít thời gian để gửi nước đi. */
+export function botTiming(remainingMs: number | null, quick = false) {
+  const deadlineMs = remainingMs === null ? MAX_BOT_MS
+    : Math.min(MAX_BOT_MS, Math.max(remainingMs > MIN_BOT_MS ? MIN_BOT_MS : 0, remainingMs - 75));
+  const underPressure = remainingMs !== null && remainingMs <= 45_000;
+  return { deadlineMs, minMs: Math.min(deadlineMs, quick || underPressure ? MIN_BOT_MS : NORMAL_BOT_MS) };
+}
+
+// Tactical positions target d16, with extra time only when the clock permits.
+export function tacticalBudgetMs(legal: readonly Move[], inCheck: boolean): number | undefined {
+  if (legal.length <= 1) return;
+  if (isConstrained(legal.length, inCheck)) return MAX_BOT_MS - 500;
+  if (inCheck || legal.length <= 6 || legal.some((m) => m.promotion || m.san.endsWith('#'))) return 5_000;
+  const targets = new Set(legal.filter((m) => m.captured && m.captured !== 'p').map((m) => m.to));
+  if (targets.size >= 2 && legal.some((m) => m.san.endsWith('+'))) return 5_000;
+}
+
+/** The game clock takes priority over any tactical time allowance. */
+export function capBotGoCommand(baseGo: string, remainingMs: number | null, tacticalMs?: number): string {
+  const time = remainingMs ?? Infinity;
+  const budget = time > 45_000 ? tacticalMs
+    : time <= 8_000 ? Math.min(120, Math.max(1, time - 100)) : time <= 20_000 ? 250 : 450;
+  const go = tacticalMs === undefined ? baseGo : baseGo.replace(/^go depth 1[45]\b/, 'go depth 16');
+  if (budget === undefined) return go;
+  return go.replace(/ movetime \d+/, '') + ' movetime ' + budget;
 }

@@ -159,4 +159,18 @@ describe('ShopPage', () => {
     fireEvent.click(within(show).getByRole('button', { name: 'Đóng' }));
     expect(screen.queryByRole('dialog', { name: 'Anh đào' })).toBeNull();
   });
+
+  it('filters skins by ownership and shows featured spotlight when multiple skins exist', async () => {
+    open({ skins: SKINS, wallets: [{ user_id: 'u1', balance: 5000 }] }, undefined, SKIN_REGISTRY);
+    await screen.findByRole('article', { name: 'Horrorfic Chess' });
+    expect(screen.getByRole('region', { name: /Nổi bật/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Đã sở hữu/ }));
+    expect(screen.getByRole('article', { name: 'Mặc định' })).toBeTruthy();
+    expect(screen.queryByRole('article', { name: 'Anh đào' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Chưa sở hữu/ }));
+    expect(screen.getByRole('article', { name: 'Anh đào' })).toBeTruthy();
+    expect(screen.queryByRole('article', { name: 'Mặc định' })).toBeNull();
+  });
 });

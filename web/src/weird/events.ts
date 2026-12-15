@@ -1,3 +1,4 @@
+import { copyFor } from '../i18n/extended/copy';
 import { ABILITY_INFO, ABILITY_KINDS, type Color, type MoveKind, type PieceType, type WeirdEvent } from 'shared';
 import { type Translate, vietnamese } from '../i18n/locale';
 import { CARD, PIECE_KIND } from '../ui/game-data';
@@ -50,10 +51,10 @@ function moveText(event: Extract<WeirdEvent, { type: 'move' }>, t: Translate): {
   if (event.kind === 'forceCastle') {
     // Vua sang cột g thì Xe ở h, sang cột c thì Xe ở a, cùng hàng.
     const rook = `${event.to[0] === 'g' ? 'h' : 'a'}${event.to[1]}`;
-    return { text: t('events.0Uses1', pieceName(rook, t), 'Force Castle'), kind: 'ability' };
+    return { text: t('events.0Uses1', pieceName(rook, t), copyFor(t, 'Force Castle')), kind: 'ability' };
   }
   if (event.kind === 'boost') return { text: t('events.0BoostMove', pieceName(event.piece, t)), kind: 'ability' };
-  return { text: t('events.0Uses1', pieceName(event.piece, t), KIND_NAME[event.kind] ?? event.kind), kind: 'ability' };
+  return { text: t('events.0Uses1', pieceName(event.piece, t), copyFor(t, KIND_NAME[event.kind] ?? event.kind)), kind: 'ability' };
 }
 
 /**
@@ -93,7 +94,7 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
       return { text: t('events.shieldOf0Blocks1', name(event.piece), name(event.by)), kind: 'ability' };
     case 'ignore':
       return {
-        text: t('events.breakOf0Ignores1Of2', name(event.piece), event.abilities.map((a) => ABILITY_INFO[a].name).join(', '), name(event.target)),
+        text: t('events.breakOf0Ignores1Of2', name(event.piece), event.abilities.map((a) => copyFor(t, ABILITY_INFO[a].name)).join(', '), name(event.target)),
         kind: 'ability',
       };
     case 'boom':
@@ -139,7 +140,7 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
     case 'expose':
       return {
         text: event.abilities.length
-          ? t('events.expose', name(event.piece), event.abilities.map((a) => ABILITY_INFO[a].name).join(', '))
+          ? t('events.expose', name(event.piece), event.abilities.map((a) => copyFor(t, ABILITY_INFO[a].name)).join(', '))
           : t('events.exposeNothing', name(event.piece)),
         kind: 'card',
       };

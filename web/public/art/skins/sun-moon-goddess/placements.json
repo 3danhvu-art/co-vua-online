@@ -1,0 +1,247 @@
+{
+  "tileSize": 40,
+  "boardSize": {
+    "width": 320,
+    "height": 320
+  },
+  "orientation": "white",
+  "boardOrigin": "top-left, a8",
+  "layers": [
+    "board.png",
+    "ground-vfx",
+    "props-layer.png",
+    "pieces",
+    "piece-vfx",
+    "frame.png"
+  ],
+  "placements": [
+    {
+      "id": "01-temple-stones",
+      "sprite": "props/temple-stones.png",
+      "label": "Đá Đền Khảm Vàng Bạc",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 22,
+        "y": 26
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 18,
+        "y": 18
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 40,
+        "y": 44
+      }
+    },
+    {
+      "id": "02-lunar-glaive",
+      "sprite": "props/lunar-glaive.png",
+      "label": "Nguyệt Nha Kích",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 256,
+        "y": 18
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 22,
+        "y": 13
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 278,
+        "y": 31
+      }
+    },
+    {
+      "id": "03-moon-lantern",
+      "sprite": "props/moon-lantern.png",
+      "label": "Đèn Trăng Đổ",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 18,
+        "y": 64
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 19,
+        "y": 17
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 37,
+        "y": 81
+      }
+    },
+    {
+      "id": "04-star-crystal",
+      "sprite": "props/star-crystal.png",
+      "label": "Cụm Tinh Thể Sao",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 142,
+        "y": 64
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 18,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 160,
+        "y": 80
+      }
+    },
+    {
+      "id": "05-shattered-astrolabe",
+      "sprite": "props/shattered-astrolabe.png",
+      "label": "Thiên Cầu Bạc Vỡ",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 62,
+        "y": 102
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 18,
+        "y": 18
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 80,
+        "y": 120
+      }
+    },
+    {
+      "id": "06-temple-stones",
+      "sprite": "props/temple-stones.png",
+      "label": "Đá Đền Khảm Vàng Bạc",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 222,
+        "y": 106
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 17,
+        "y": 18
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 239,
+        "y": 124
+      }
+    },
+    {
+      "id": "07-golden-wing-relic",
+      "sprite": "props/golden-wing-relic.png",
+      "label": "Mảnh Cánh Nhật Thần",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 18,
+        "y": 182
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 18,
+        "y": 17
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 36,
+        "y": 199
+      }
+    },
+    {
+      "id": "08-sun-brazier",
+      "sprite": "props/sun-brazier.png",
+      "label": "Lư Hương Thái Dương Nứt",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 260,
+        "y": 178
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 18,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 278,
+        "y": 194
+      }
+    },
+    {
+      "id": "09-solar-halberd",
+      "sprite": "props/solar-halberd.png",
+      "label": "Nhật Quang Thương",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 218,
+        "y": 220
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 23,
+        "y": 12
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 241,
+        "y": 232
+      }
+    },
+    {
+      "id": "10-temple-stones",
+      "sprite": "props/temple-stones.png",
+      "label": "Đá Đền Khảm Vàng Bạc",
+      "placement": "debris",
+      "topLeftPx": {
+        "x": 64,
+        "y": 226
+      },
+      "flipX": false,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 18,
+        "y": 18
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 82,
+        "y": 244
+      }
+    },
+    {
+      "id": "11-sun-brazier",
+      "sprite": "props/sun-brazier.png",
+      "label": "Lư Hương Thái Dương Nứt",
+      "placement": "embedded",
+      "topLeftPx": {
+        "x": 142,
+        "y": 264
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 17,
+        "y": 16
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 159,
+        "y": 280
+      }
+    },
+    {
+      "id": "12-golden-wing-relic",
+      "sprite": "props/golden-wing-relic.png",
+      "label": "Mảnh Cánh Nhật Thần",
+      "placement": "fallen",
+      "topLeftPx": {
+        "x": 260,
+        "y": 262
+      },
+      "flipX": true,
+      "vfxAnchorInRenderedSpritePx": {
+        "x": 17,
+        "y": 17
+      },
+      "vfxAnchorOnBoardPx": {
+        "x": 277,
+        "y": 279
+      }
+    }
+  ]
+}

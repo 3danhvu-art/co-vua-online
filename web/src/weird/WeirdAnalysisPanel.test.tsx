@@ -1,13 +1,115 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
-import WeirdAnalysisPanel from './WeirdAnalysisPanel';
+import { useState } from 'react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { analyseWeird, evaluateWeirdBot, newWeirdGame, WEIRD_MATE, weirdFromFen, weirdHintSnapshot } from 'shared';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import WeirdAnalysisPanel, { WeirdHintPanel, useReviewPanel } from './WeirdAnalysisPanel';
+import type { WeirdReviewUpdate } from './analysis.worker';
+import { DECKS, LOADOUTS } from './cards.test-utils';
+import { forcedSacrifice, reviewKind } from './weirdJudging';
 
-afterEach(cleanup);
+const start = weirdFromFen('5r1k/6pp/7N/3Q4/8/8/8/K7 w - - 0 1');
+const played = { from: 'd5', to: 'g8' };
+const options = { mode: 'review' as const, interactive: true, played, now: () => 0, evaluate: evaluateWeirdBot };
+const deep = analyseWeird(start, { ...options, maxDepth: 2 });
+const shallow = analyseWeird(start, { ...options, maxDepth: 1 });
+
+const workers: TestWorker[] = [];
+class TestWorker {
+  onmessage?: (event: { data: WeirdReviewUpdate }) => void;
+  terminate = vi.fn();
+  postMessage = vi.fn();
+  constructor() { workers.push(this); }
+  reply(data: WeirdReviewUpdate) { act(() => this.onmessage!({ data })); }
+}
+const waitForSearch = () => act(() => { vi.advanceTimersByTime(110); });
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal('Worker', TestWorker);
+});
+afterEach(() => {
+  cleanup();
+  workers.length = 0;
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it('giữ chuỗi d2 và nhãn Thiên tài xác nhận ở d1 sau khi đóng rồi mở lại Review', () => {
+  const kind = reviewKind(shallow, forcedSacrifice(start, played, false));
+  expect(kind).toBe('brilliant');
+  const actions = [played];
+  function Replay() {
+    const [step, onStep] = useState<number | null>(null);
+    const { panel } = useReviewPanel(start, start, actions, step);
+    return <><button onClick={() => onStep(step === null ? 0 : null)}>
+      {step === null ? 'Xem lại ván' : '← Về ván cờ'}
+    </button>{panel}</>;
+  }
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  const line = () => screen.getAllByRole('listitem').map((item) => item.textContent);
+  const page = render(<Replay />);
+  click('Xem lại ván');
+  waitForSearch();
+  workers[0].reply({ ...deep, kind: null, searching: true });
+  const original = line();
+  expect(original).toHaveLength(2);
+  click('← Về ván cờ');
+  expect(workers[0].terminate).toHaveBeenCalledOnce();
+  click('Xem lại ván');
+  waitForSearch();
+  workers[0].reply({ ...deep, kind: 'best' }); // Late reply from the cancelled search.
+  workers[1].reply({ ...shallow, kind: null, searching: true });
+  expect(line()).toEqual(original);
+  expect(page.container.querySelector('[data-kind]')).toBeNull();
+  expect(page.container.querySelector('[data-review-search="running"]')).toBeTruthy();
+
+  workers[1].reply({ ...shallow, kind });
+  const check = () => {
+    expect(line()).toEqual(original);
+    expect(page.container.querySelector('[data-review-search="finished"]')?.textContent).toContain('d2/16');
+    expect(screen.getByText(/Thiên tài · d1/)).toBeTruthy();
+    expect(page.container.querySelector('[data-kind="brilliant"]')).toBeTruthy();
+    expect(screen.queryByText(/Chưa có đánh giá/)).toBeNull();
+  };
+  check();
+  click('← Về ván cờ');
+  click('Xem lại ván');
+  waitForSearch();
+  expect(workers).toHaveLength(2);
+  check();
+});
+
+it('không ghép điểm hai độ sâu, không chuyển dữ liệu Review sang Hint', () => {
+  const actions = [played];
+  function Replay({ opened }: { opened: boolean }) {
+    const { panel, analysis } = useReviewPanel(start, start, actions, opened ? 0 : null);
+    return <>{panel}<output>{analysis && analysis !== 'error' && analysis.score}</output></>;
+  }
+  const panel = <Replay opened />;
+  const page = render(panel);
+  waitForSearch();
+  const suggestion = { ...deep, depth: 16, score: 50, playedScore: -500 };
+  const result = { ...shallow, depth: 15, score: WEIRD_MATE - 1, playedScore: WEIRD_MATE - 1 };
+  const final = { ...result, kind: reviewKind(result, false) };
+  expect(final.kind).toBe('best');
+  workers[0].reply({ ...suggestion, kind: null, searching: true });
+  page.rerender(<Replay opened={false} />);
+  page.rerender(panel);
+  waitForSearch();
+  workers[1].reply(final);
+  expect(screen.getByText('50')).toBeTruthy();
+  expect(screen.getByText(/Tốt nhất · d15/)).toBeTruthy();
+  expect(page.container.querySelector('[data-kind="best"]')).toBeTruthy();
+
+  const game = newWeirdGame(LOADOUTS, { seed: 1, decks: DECKS });
+  page.rerender(<WeirdHintPanel state={game} />);
+  expect(workers[2].postMessage).toHaveBeenCalledWith({ mode: 'hint', state: weirdHintSnapshot(game) });
+  expect(page.container.querySelector('[data-kind], .wcw-analysis-line')).toBeNull();
+});
 
 it('chỉ ghi chú gợi ý nhanh khi chưa tìm được nước đáp trả', () => {
   const best = { from: 'e2', to: 'e4' };
-  const props = { mode: 'hint', turn: 'w', extra: false } as const;
+  const props = { mode: 'hint', state: start } as const;
   const result = { best, line: [best], score: 30, depth: 0, nodes: 384 };
   const panel = render(<WeirdAnalysisPanel {...props} result={{ ...result, fallback: true }} />);
   expect(screen.getByText('e2 → e4')).toBeTruthy();

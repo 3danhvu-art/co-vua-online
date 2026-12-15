@@ -4,12 +4,13 @@ import GameIcon from '../ui/GameIcon';
 import { type Eval, evalBarPercent, scoreLabel, winChance } from './judge';
 import './analysis.css';
 
-export function EvalBar({ evals, step, orientation, variation = false, failed = false }: {
+export function EvalBar({ evals, step, orientation, variation = false, failed = false, book = false }: {
   evals: readonly (Eval | undefined)[];
   step: number;
   orientation: 'white' | 'black';
   variation?: boolean;
   failed?: boolean;
+  book?: boolean;
 }) {
   const { t } = useLocale();
   const value = variation ? undefined : evals[step];
@@ -19,8 +20,8 @@ export function EvalBar({ evals, step, orientation, variation = false, failed = 
   const displayed = variation ? undefined : evals[previous];
   const white = displayed ? evalBarPercent(displayed.score) : 50;
   const split = orientation === 'white' ? 100 - white : white;
-  const label = value ? scoreLabel(value.score) : '…';
-  const description = value ? label : variation ? t('viewingVariation') : failed ? t('noEvaluation') : t('calculatingScore');
+  const label = value ? scoreLabel(value.score) : book ? '—' : '…';
+  const description = value ? label : variation ? t('viewingVariation') : book ? t('bookMoveLabel') : failed ? t('noEvaluation') : t('calculatingScore');
   return (
     <div
       className="eval-bar"
@@ -37,7 +38,7 @@ export function EvalBar({ evals, step, orientation, variation = false, failed = 
       <span className="eval-white" />
       <span className="eval-midline" />
       <span className="eval-divider" />
-      <span className="eval-score" data-pending={!value || undefined}>
+      <span className="eval-score" data-pending={(!value && !book) || undefined}>
         <span key={value ? step : 'pending'} className={value ? 'eval-score-update' : undefined}>{label}</span>
       </span>
     </div>

@@ -1,0 +1,37 @@
+.wche-floor,
+.wche-perimeter,
+.wche-scene-accent {
+  pointer-events: none;
+  image-rendering: pixelated;
+  display: block;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+
+.wche-floor,
+.wche-perimeter {
+  position: absolute;
+}
+
+/* Match the exact cover/bottom alignment of the existing Horrorfic background. */
+.wche-scene-accent {
+  position: fixed;
+  z-index: 0; /* Original scenery is -1; .wc-shell is 1. */
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+@media (max-width: 767px) {
+  .wche-scene-accent { object-position: 8% bottom; }
+  .wche-perimeter { display: none; }
+}
+
+:root:is([data-motion='reduce'], [data-move-effects='off']) :is(.wche-floor, .wche-perimeter, .wche-scene-accent) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) :is(.wche-floor, .wche-perimeter, .wche-scene-accent) {
+    display: none;
+  }
+}

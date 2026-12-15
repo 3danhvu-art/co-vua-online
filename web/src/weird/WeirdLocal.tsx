@@ -20,10 +20,11 @@ import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox
 import WeirdBoard from './WeirdBoard';
 import WeirdEngineBar from './WeirdEngineBar';
 import { useWeirdReview } from './useWeirdReview';
-import { WeirdHintPanel } from './WeirdAnalysisPanel';
+import { WeirdLiveBadge, WeirdHintPanel } from './WeirdAnalysisPanel';
 import CardPanel, { useCardPlay } from './CardPanel';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
+import { loadSavedLoadout } from '../ui/setupStorage';
 
 /**
  * v2: ván cũ không thời tiết; v3: có hạt giống thời tiết.
@@ -78,7 +79,7 @@ type Phase = 'w' | 'w-deck' | 'pass-b' | 'b' | 'b-deck' | 'pass-w';
 function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: Record<Color, Deck>) => void }) {
   const { t } = useLocale();
   const [phase, setPhase] = useState<Phase>('w');
-  const [white, setWhite] = useState<Loadout>(() => presetFor('w', PRESETS[0]));
+  const [white, setWhite] = useState<Loadout>(() => loadSavedLoadout('w'));
   const [black, setBlack] = useState<Loadout>(() => presetFor('b', PRESETS[0]));
   const [whiteDeck, setWhiteDeck] = useState<Deck>(() => loadDeck('w'));
   const [blackDeck, setBlackDeck] = useState<Deck>(() => loadDeck('b'));
@@ -86,15 +87,17 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
   if (phase === 'pass-b' || phase === 'pass-w') {
     const toBlack = phase === 'pass-b';
     return (
-      <div className="wc wcw wcw-setup" style={{ textAlign: 'center', padding: 24 }}>
-        <h2 className="wcw-title">{t('weirdLocal.passDeviceTo', t(toBlack ? 'black' : 'white'))}</h2>
-        <p>{t('weirdLocal.dontLook')}</p>
-        <button
-          className="wc-btn primary big"
-          onClick={() => (toBlack ? setPhase('b') : onStart(white, black, { w: whiteDeck, b: blackDeck }))}
-        >
-          {t(toBlack ? 'weirdLocal.blackReady' : 'weirdLocal.startGame')}
-        </button>
+      <div className="wc wcw wcw-setup">
+        <div className="wc-panel wcw-handoff">
+          <h2 className="wcw-title">{t('weirdLocal.passDeviceTo', t(toBlack ? 'black' : 'white'))}</h2>
+          <p>{t('weirdLocal.dontLook')}</p>
+          <button
+            className="wc-btn primary big"
+            onClick={() => (toBlack ? setPhase('b') : onStart(white, black, { w: whiteDeck, b: blackDeck }))}
+          >
+            {t(toBlack ? 'weirdLocal.blackReady' : 'weirdLocal.startGame')}
+          </button>
+        </div>
         {/* Trắng thấy danh sách 20 lá của Đen trước khi vào ván (spec 2.1). */}
         {!toBlack && <DeckList deck={blackDeck} />}
       </div>
@@ -105,7 +108,7 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
     const isWhite = phase === 'w-deck';
     return (
       <div className="wc wcw wcw-setup">
-        <div className="wcw-hero-bar">
+        <div className="wc-panel wcw-hero-bar">
           <h2 className="wcw-title">{t('deck.title', t(isWhite ? 'white' : 'black'))}</h2>
           <QuickHelpButton initialTab="cards" showWeirdTourReplay />
         </div>
@@ -129,7 +132,7 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
   const names = abilityNames(white);
   return (
     <div className="wc wcw wcw-setup">
-      <div className="wcw-hero-bar">
+      <div className="wc-panel wcw-hero-bar">
         <h2 className="wcw-title">{t('setUpAWeirdGame')}</h2>
         <QuickHelpButton initialTab="ability" showWeirdTourReplay />
       </div>
@@ -189,14 +192,30 @@ function Playing({ saved, onChange, onReview, onNew }: {
   // Ván có bài: đổi lượt thì che bàn và bài tới khi người kế bấm sẵn sàng (tay bài, sương, bóng giả, Trợ Quân là bí mật).
   // Tải lại trang hay vừa vào ván thì không che (màn chuẩn bị đã chuyền máy).
   const [readySide, setReadySide] = useState<Color>(state.turn);
+  const [handoffStep, setHandoffStep] = useState<number>();
   if (state.cards && !status.over && state.turn !== readySide) {
-    return <HandOff next={state.turn} onReady={() => setReadySide(state.turn)} />;
+    return <HandOff next={state.turn} onReady={() => {
+      setHandoffStep(vfx?.id);
+      setReadySide(state.turn);
+    }} />;
   }
 
   return (
     <>
       <WeirdTour phase="weird-match" enabled={!status.over} />
-      <CardPanel state={boardState} side={boardState.turn} selected={step === null ? cardPlay.selected : null} onSelect={cardPlay.select} onSwap={play} disabled={status.over || step !== null}>
+      <CardPanel
+        state={boardState}
+        side={boardState.turn}
+        selected={step === null ? cardPlay.selected : null}
+        onSelect={cardPlay.select}
+        onSwap={play}
+        disabled={status.over || step !== null}
+        cardMode={!status.over && step === null ? cardPlay.mode : null}
+        onCastOn={cardPlay.castOn}
+        onDragPreview={cardPlay.previewDrag}
+        onCancel={cardPlay.cancel}
+        liveStep={step === null && !saved.reviewUnlocked ? saved.moves.length : null}
+      >
         {(slots) => (
           <WeirdTable
             cards={slots}
@@ -210,12 +229,15 @@ function Playing({ saved, onChange, onReview, onNew }: {
             board={
               <WeirdBoard
                 reveal={status.over}
+                horrorficMatch={{ key: `WeirdLocal:${seed}`, winner: status.over ? status.winner : undefined,
+                  review: !!saved.reviewUnlocked || step !== null, historical: step !== null && step !== saved.moves.length }}
                 state={boardState}
                 orientation={orientation}
                 enabled={!status.over}
                 lastMove={lastMove}
                 fx={step === null && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !saved.reviewUnlocked ? vfx : null}
+                playVfxOnMount={handoffStep !== undefined && handoffStep === vfx?.id}
                 result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
                 onMove={play}
                 onSelect={setInspect}
@@ -249,7 +271,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
             {status.over ? controls : <div className="wcw-actions">
               {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
               {canPass && (
-                <button className="wc-btn" onClick={pass}>
+                <button className="wc-btn" data-sfx onClick={pass}>
                   {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
                 </button>
               )}
@@ -260,7 +282,10 @@ function Playing({ saved, onChange, onReview, onNew }: {
               )}
             </div>}
             {!status.over && <p className="wcw-note">{t('weirdBoard.altHint')}</p>}
-            {showHint && <WeirdHintPanel state={state} />}
+            {!status.over && !showHint && saved.moves.length > 0 && (
+              <WeirdLiveBadge start={game.start} history={game.played} action={saved.moves.at(-1)!} />
+            )}
+            {showHint && <WeirdHintPanel key={saved.moves.length} state={state} />}
           </WeirdTable>
         )}
       </CardPanel>

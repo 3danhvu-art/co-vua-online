@@ -1,3 +1,4 @@
+import { copyFor } from '../i18n/extended/copy';
 import { useLocale } from '../i18n/LocaleProvider';
 /**
  * Match screen (Weird mode). Presentational: every value comes from props.
@@ -284,13 +285,13 @@ export function PiecePanel({ piece, pieceSrc, emptyText }: {
           <li key={a}>
             <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
             <span>
-              <strong>{ABILITY[a].name}</strong>{' '}
+              <strong>{copyFor(t, ABILITY[a].name)}</strong>{' '}
               {piece.shown
                 ? <em className="wcw-disclosure" data-revealed={piece.shown.includes(a)}>
                     {t(piece.shown.includes(a) ? 'skill.revealed' : 'skill.hidden')}
                   </em>
                 : <em>{ABILITY[a].group}</em>}
-              <br />{ABILITY[a].text}
+              <br />{t(`abilityHint.${a}`)}
             </span>
           </li>
         ))}

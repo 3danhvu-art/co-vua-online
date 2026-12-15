@@ -4,6 +4,12 @@ Ngày: 2026-12-09. Nhánh: `design/ai1-ui-nen`. Hai theme **Tối (Đêm, mặc 
 
 Xem thử: `npm run dev` rồi mở http://localhost:5173/src/ui/preview.html (không vào bản build). Các trang: `#/` trang chủ, `#/login`, `#/menu`, `#/match`, `#/settings`. Ảnh chụp trong `shots/`.
 
+## Quy tắc cuộn và bố cục
+
+- Ưu tiên giữ bàn cờ, bộ lọc và thao tác chính trong một khung hình. Cho danh sách dài cuộn trong từng khu vực. Khi đặt cạnh nhau, bàn quân mẫu và thư viện kỹ năng phải có cùng chiều cao.
+- Trang chọn thẻ bài được phép cuộn theo danh mục. Giữ tóm tắt bộ bài trong tầm nhìn khi cuộn, cho danh sách đã chọn cuộn riêng và tránh che các nút thêm, bớt.
+- Khi màn hình thấp hoặc người chơi phóng to chữ, ưu tiên để mọi nội dung và điều khiển vẫn truy cập được. Kiểm tra cả hai hướng điện thoại.
+
 ## 1. Đã chốt với chủ dự án (2026-12-09)
 
 | Câu hỏi | Quyết định |

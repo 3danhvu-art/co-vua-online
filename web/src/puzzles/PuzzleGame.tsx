@@ -3,7 +3,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playMove, type Promotion, replay } from 'shared';
-import { classifyChessMoveSfx } from '../audio/chessSfx';
+import { classifyChessMoveSfx, useSfxSkin } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
 import { loadCourseProgress } from '../courses/storage';
 import GameBoard from '../game/GameBoard';
@@ -51,6 +51,7 @@ export default function PuzzleGame({
   syncDelayMs = 1500,
 }: Props) {
   const { t } = useLocale();
+  const skinId = useSfxSkin();
   const replyTimer = useRef<number | null>(null);
   const moveToken = useRef(0);
   const tabsId = useId();
@@ -290,7 +291,7 @@ export default function PuzzleGame({
     }
 
     if (verdict.replyUci) {
-      const moveSfx = classifyChessMoveSfx(nextMoves, { fen: puzzle.fen, pieceOnly: true });
+      const moveSfx = classifyChessMoveSfx(nextMoves, { fen: puzzle.fen, skinId, pieceOnly: true });
       if (moveSfx) playSfx(moveSfx);
       patchBoard((prev) => ({ ...prev, hintLevel: 0, replying: true }));
       const rFrom = verdict.replyUci.slice(0, 2);
@@ -301,7 +302,7 @@ export default function PuzzleGame({
         if (token !== moveToken.current) return;
         const afterReply = playMove(nextMoves, rFrom, rTo, rPromo, puzzle.fen);
         if (afterReply) {
-          const replySfx = classifyChessMoveSfx(afterReply, { fen: puzzle.fen, pieceOnly: true });
+          const replySfx = classifyChessMoveSfx(afterReply, { fen: puzzle.fen, skinId, pieceOnly: true });
           if (replySfx) playSfx(replySfx);
           patchBoard((prev) => ({
             ...prev,

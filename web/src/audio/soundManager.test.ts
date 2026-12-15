@@ -76,7 +76,38 @@ describe('AudioSettings & SoundManager', () => {
     expect(sfxUrl('game-win', 'sakura-blossom', '/app/')).toBe('/app/audio/sfx/sakura-blossom/game-win.wav');
     for (const pack of ['chess-default', 'chess-electronic'] as const) {
       expect(sfxUrl('online-reconnected', pack, '/app/')).toBe('/app/audio/sfx/online/online-reconnected.wav');
+      expect(sfxUrl('weird-shield', pack, '/app/')).toBe('/app/audio/sfx/weird/weird-shield.wav');
     }
+  });
+
+  it('schedules a preloaded Weird cue against the audio clock and can cancel it', async () => {
+    const start = vi.fn();
+    const stop = vi.fn();
+    const gain = { value: 1 };
+    const mgr = createSoundManager({
+      storage: memoryStorage(),
+      fetchBuffer: async () => new ArrayBuffer(8),
+      createAudioContext: () => ({
+        state: 'running',
+        currentTime: 4,
+        destination: {},
+        resume: async () => {},
+        decodeAudioData: async () => ({ duration: 1.04 }),
+        createGain: () => ({ gain, connect: () => {} }),
+        createBufferSource: () => ({ buffer: null, connect: () => {}, start, stop, onended: null }),
+      }),
+    });
+
+    await mgr.preloadWeirdSfx();
+    mgr.updateSettings({ sfxVolume: 0.4 });
+    const cancel = mgr.scheduleWeirdSfx('weird-shield', 120);
+    expect(start).toHaveBeenCalledWith(4.12);
+    expect(gain.value).toBe(0.4);
+    cancel();
+    expect(stop).toHaveBeenCalledOnce();
+    mgr.updateSettings({ sfxEnabled: false });
+    mgr.scheduleWeirdSfx('weird-shield', 120);
+    expect(start).toHaveBeenCalledOnce();
   });
 
   it('phát âm thanh qua factory, cache theo gói+tên, chống spam lặp nhanh và bắt lỗi play() bị chặn', () => {

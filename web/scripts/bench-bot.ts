@@ -35,8 +35,7 @@ function gameFrom(san: string) {
 }
 
 function nodeBudget(level: LevelSettings) {
-  const time = /^go movetime (\d+)$/.exec(level.go);
-  return time ? `go nodes ${Number(time[1]) * 40}` : level.go;
+  return level.go.replace(/movetime (\d+)/, (_, ms) => `nodes ${Number(ms) * 40}`);
 }
 
 async function duel([lower, higher]: [Level, Level]) {

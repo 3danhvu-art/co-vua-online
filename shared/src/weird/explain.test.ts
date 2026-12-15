@@ -22,6 +22,7 @@ describe('Giải thích điểm WeirdChess', () => {
     const { factors, current, forecast, impacts } = breakdown!;
     expect(sum(factors)).toBe(current);
     expect(current).toBe(evaluateWeirdPosition(state, 'w'));
+    if (analysis.score === null) throw new Error('Expected a scored position');
     if (Math.abs(analysis.score) < MATE / 2) {
       expect(current + forecast!).toBe(state.turn === 'w' ? analysis.score : -analysis.score);
     } else expect(forecast).toBeNull();

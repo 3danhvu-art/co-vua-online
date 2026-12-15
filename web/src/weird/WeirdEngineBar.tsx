@@ -20,12 +20,13 @@ export default function WeirdEngineBar({ result, status, orientation, review = f
     whiteShare = status.winner === 'w' ? 100 : status.winner === 'b' ? 0 : 50;
     label = status.winner === 'w' ? '1–0' : status.winner === 'b' ? '0–1' : '½–½';
     description = statusText(status, t);
-  } else if (result && result !== 'error') {
+  } else if (result && result !== 'error' && result.score !== null) {
     const cp = status.turn === 'w' ? result.score : -result.score;
     whiteShare = Math.round(50 + 47 * Math.tanh(cp / 350));
     label = weirdScoreLabel(cp);
     description = label;
   }
+  if (result && result !== 'error' && result.score === null) description = t('noEvaluation');
   const busy = !status.over && result !== 'error' && (!result || !!result.preview);
   const leftShare = whiteShare === undefined ? 50 : whiteOnLeft ? whiteShare : 100 - whiteShare;
 

@@ -39,3 +39,27 @@ it('marks a sound sacrifice as brilliant and reports black moves in white points
   }, null);
   expect(black.score).toEqual({ cp: -60 });
 });
+
+it('shows provisional arrows without move-quality icons until the board search completes', () => {
+  const fen = new Chess().fen();
+  const evaluation: Eval = {
+    score: { cp: 0 }, best: 'e2e4', lines: [{ score: { cp: 0 }, moves: ['e2e4'] }],
+  };
+  const [partial] = suggestedMoves(fen, { ...evaluation, depth: 14 }, null);
+  expect(partial.kind).toBeNull();
+  expect(partial.arrow).toMatchObject({ rank: 1, id: 'e2e4' });
+  expect(partial.arrow?.kind).toBeUndefined();
+  expect(suggestedMoves(fen, { ...evaluation, depth: 18 }, null)[0].kind).toBe('best');
+});
+
+it('gợi ý chiếu hết trùng nhãn xem lại kể cả khi nước đó có trong sách', () => {
+  const chess = new Chess();
+  for (const san of ['f3', 'e5', 'g4']) chess.move(san);
+  const fen = chess.fen();
+  const book = new Map([fen, chess.move('Qh4#').after].map((f) => [bookKey(f), { eco: 'A00', name: 'Fool’s Mate' }]));
+  const [mate] = suggestedMoves(fen, {
+    score: { mate: -1 }, best: 'd8h4', depth: 18, lines: [{ score: { mate: 1 }, moves: ['d8h4'] }],
+  }, book);
+  expect(mate.kind).toBe('best');
+  expect(mate.arrow?.kind).toBe('best');
+});

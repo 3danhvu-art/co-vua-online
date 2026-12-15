@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import type { MessageKey } from '../i18n/messages/vi';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -7,6 +7,7 @@ import { pieceSrcFor, type PieceCode } from '../ui/game-data';
 import { getSkin, HORRORFIC, SKINS, type SkinDef } from '../ui/skin';
 import { useSkin } from '../ui/SkinProvider';
 import { chosenTheme } from '../ui/theme';
+import { getSkinTrailer } from './cutscenes/trailers';
 import SkinShowcase from './SkinShowcase';
 import { useWallet } from './WalletContext';
 import { buySkin, type CardState, type CatalogSkin, cardState, type LedgerEntry, loadLedger, loadShop, type ShopError, type ShopState } from './wpoint';
@@ -18,6 +19,8 @@ const SKIN_NAMES: Record<string, MessageKey> = {
   'royal-crimson': 'skin.name.royal-crimson',
   'pet-board': 'skin.name.pet-board',
   [HORRORFIC]: 'skin.name.horrorfic-chess',
+  'sun-moon-goddess': 'skin.name.sun-moon-goddess',
+  'minimalist': 'skin.name.minimalist',
 };
 
 export function useSkinName() {
@@ -31,7 +34,15 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
   'royal-crimson': 'skin.desc.royal-crimson',
   'pet-board': 'skin.desc.pet-board',
   [HORRORFIC]: 'skin.desc.horrorfic-chess',
+  'sun-moon-goddess': 'skin.desc.sun-moon-goddess',
+  'minimalist': 'skin.desc.minimalist',
 };
+
+const RARITY_ORDER: readonly CatalogSkin['rarity'][] = ['common', 'rare', 'epic', 'legendary'];
+const RARITY_RANK: Record<CatalogSkin['rarity'], number> = { common: 0, rare: 1, epic: 2, legendary: 3 };
+
+type OwnershipFilter = 'all' | 'owned' | 'available';
+type RarityFilter = 'all' | CatalogSkin['rarity'];
 
 /** A shop preview stays independent of the paid Wpoint catalogue until a paid release is configured. */
 const HORRORFIC_TRIAL: CatalogSkin = { id: HORRORFIC, baseTheme: null, price: null, source: 'shop', rarity: 'legendary', sort: 40 };
@@ -89,10 +100,17 @@ function SkinCard({ skin, def, state, onBuy, onEquip, onTry, busy }: {
   const { t } = useLocale();
   const name = useSkinName()(skin.id);
   const desc = SKIN_DESCRIPTIONS[skin.id];
+  const hasTrailer = getSkinTrailer(skin.id) !== null;
+  const stageBadge =
+    state === 'equipped' ? t('shop.equipped')
+      : state === 'owned' ? t('shop.ownedBadge')
+        : state === 'preview' ? t('shop.trialBadge')
+          : null;
   return (
-    <article className="wcs-card" aria-label={name} data-state={state} data-skin={def.id} data-theme={def.baseTheme ?? chosenTheme()}>
+    <article className="wcs-card" aria-label={name} data-state={state} data-rarity={skin.rarity} data-skin={def.id} data-theme={def.baseTheme ?? chosenTheme()}>
       <div className="wcs-stage">
-        {state === 'equipped' && <span className="wcs-tag">{t('shop.equipped')}</span>}
+        {stageBadge && <span className="wcs-tag" data-kind={state}>{stageBadge}</span>}
+        {hasTrailer && <span className="wcs-trailer-pill">{t('shop.hasTrailer')}</span>}
         <SkinPreview skin={def} />
       </div>
       <div className="wcs-card-body">
@@ -112,6 +130,39 @@ function SkinCard({ skin, def, state, onBuy, onEquip, onTry, busy }: {
   );
 }
 
+/** Banner nổi bật cho skin hiếm/mới nhất trên kệ; giữ thẻ <section> để không trùng role="article" với kệ skin. */
+function FeaturedBanner({ skin, def, state, busy, onBuy, onEquip, onTry }: {
+  skin: CatalogSkin; def: SkinDef; state: CardState; busy: boolean;
+  onBuy: () => void; onEquip: () => void; onTry: () => void;
+}) {
+  const { t } = useLocale();
+  const name = useSkinName()(skin.id);
+  const desc = SKIN_DESCRIPTIONS[skin.id];
+  const hasTrailer = getSkinTrailer(skin.id) !== null;
+  return (
+    <section className="wcs-featured" aria-label={`${t('shop.featured')}: ${name}`} data-skin={def.id} data-theme={def.baseTheme ?? chosenTheme()}>
+      <div className="wcs-featured-art">
+        <SkinPreview skin={def} />
+      </div>
+      <div className="wcs-featured-copy">
+        <div className="wcs-featured-badges">
+          <span className="wcs-tag" data-kind="featured">{t('shop.featured')}</span>
+          <span className="wcs-rarity" data-rarity={skin.rarity}>{t(`rarity.${skin.rarity}`)}</span>
+          {hasTrailer && <span className="wcs-trailer-pill inline">{t('shop.hasTrailer')}</span>}
+        </div>
+        <h2>{name}</h2>
+        {desc && <p className="wcs-desc">{t(desc)}</p>}
+        <div className="wcs-actions">
+          <SkinAction skin={skin} state={state} busy={busy} onBuy={onBuy} onEquip={onEquip} />
+          <button type="button" className="wc-btn" onClick={onTry}>
+            {t('shop.tryOn')}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Ledger({ rows }: { rows: LedgerEntry[] }) {
   const { t, locale } = useLocale();
   const name = useSkinName();
@@ -123,7 +174,7 @@ function Ledger({ rows }: { rows: LedgerEntry[] }) {
       {rows.map((row) => (
         <li key={row.id}>
           <time dateTime={row.createdAt}>{date.format(new Date(row.createdAt))}</time>
-          <span>{t(`ledger.reason.${row.reason}`, name(row.ref))}</span>
+          <span className="wcs-ledger-reason">{t(`ledger.reason.${row.reason}`, name(row.ref))}</span>
           <b data-direction={Math.sign(row.delta)}>{row.delta > 0 ? '+' : '−'}{number.format(Math.abs(row.delta))}</b>
           <small>{t('ledger.balanceAfter', number.format(row.balanceAfter))}</small>
         </li>
@@ -142,6 +193,8 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
   const [confirm, setConfirm] = useState<CatalogSkin | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'status' | 'alert'; text: string } | null>(null);
+  const [ownerFilter, setOwnerFilter] = useState<OwnershipFilter>('all');
+  const [rarityFilter, setRarityFilter] = useState<RarityFilter>('all');
   // Skin đang chiếu đoạn giới thiệu (nút Xem thử); trang giữ nguyên skin của bạn.
   const [showing, setShowing] = useState<string | null>(null);
   const client = wallet?.client;
@@ -156,9 +209,49 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
     return () => void (current = false);
   }, [client, userId, registry, attempt]);
 
+  const catalog = shop && shop !== 'error' ? shop.skins : [];
+  const preview = Object.hasOwn(registry, HORRORFIC) && !catalog.some((skin) => skin.id === HORRORFIC) ? HORRORFIC_TRIAL : null;
+  const cards = useMemo(() => (preview ? [...catalog, preview] : catalog), [catalog, preview]);
+  const balance = wallet?.balance ?? null;
+  const stateOf = useCallback(
+    (skin: CatalogSkin, ready: ShopState) => cardState(skin, { owned: ready.owned, equipped: ready.equipped, balance }),
+    [balance],
+  );
+
+  const ownedCount = useMemo(() => {
+    if (!shop || shop === 'error') return 0;
+    return cards.filter((skin) => {
+      const s = stateOf(skin, shop);
+      return s === 'owned' || s === 'equipped';
+    }).length;
+  }, [cards, shop, stateOf]);
+
+  const presentRarities = useMemo(
+    () => RARITY_ORDER.filter((r) => cards.some((skin) => skin.rarity === r)),
+    [cards],
+  );
+
+  const featured = useMemo(() => {
+    const nonDefault = cards.filter((skin) => skin.id !== 'default');
+    if (nonDefault.length < 2) return null;
+    return [...nonDefault].sort((a, b) => RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity] || b.sort - a.sort)[0] ?? null;
+  }, [cards]);
+
+  const filteredCards = useMemo(() => {
+    return cards.filter((skin) => {
+      if (rarityFilter !== 'all' && skin.rarity !== rarityFilter) return false;
+      if (ownerFilter !== 'all' && shop && shop !== 'error') {
+        const s = stateOf(skin, shop);
+        const isOwned = s === 'owned' || s === 'equipped';
+        if (ownerFilter === 'owned' && !isOwned) return false;
+        if (ownerFilter === 'available' && isOwned) return false;
+      }
+      return true;
+    });
+  }, [cards, ownerFilter, rarityFilter, shop, stateOf]);
+
   if (!wallet) return null;
   const number = new Intl.NumberFormat(locale);
-  const balance = wallet.balance;
 
   async function buy(skin: CatalogSkin) {
     if (!client || shop === null || shop === 'error') return;
@@ -188,24 +281,27 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
     else setMessage({ kind: 'alert', text: t('shop.error.failed') });
   }
 
-  const catalog = shop && shop !== 'error' ? shop.skins : [];
-  const preview = Object.hasOwn(registry, HORRORFIC) && !catalog.some((skin) => skin.id === HORRORFIC) ? HORRORFIC_TRIAL : null;
-  const cards = preview ? [...catalog, preview] : catalog;
-  const stateOf = (skin: CatalogSkin, ready: ShopState) => cardState(skin, { owned: ready.owned, equipped: ready.equipped, balance });
   const shown = showing ? cards.find((skin) => skin.id === showing) : undefined;
+  const availableCount = Math.max(0, cards.length - ownedCount);
 
   return (
     <div className="wcs-shop">
-      <header className="wcs-head">
-        <div>
+      <header className="wc-panel wcs-head">
+        <div className="wcs-head-copy">
           <h1>{t('shop.title')}</h1>
           <p className="wc-hint">{t('shop.intro')}</p>
+          {shop && shop !== 'error' && cards.length > 0 && (
+            <span className="wc-chip wcs-collection-pill">{t('shop.collection', ownedCount, cards.length)}</span>
+          )}
         </div>
         {balance !== null && (
           <p className="wc-panel wcs-balance">
             <span>{t('shop.balance')}</span>
-            <b>{number.format(balance)}</b>
-            <small>Wpoint</small>
+            <span className="wcs-balance-row">
+              <span className="wc-wpoint-coin" aria-hidden>W</span>
+              <b>{number.format(balance)}</b>
+              <small>Wpoint</small>
+            </span>
           </p>
         )}
       </header>
@@ -219,21 +315,83 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
           {t('shop.loadFailed')} <button type="button" className="wc-btn" onClick={() => setAttempt((n) => n + 1)}>{t('tryAgain')}</button>
         </p>
       ) : null}
-      {cards.length > 0 && (
-        <div className="wcs-grid">
-          {cards.map((skin) => (
-            <SkinCard
-              key={skin.id}
-              skin={skin}
-              def={getSkin(skin.id, registry)}
-              state={shop && shop !== 'error' ? stateOf(skin, shop) : 'preview'}
-              busy={busy}
-              onBuy={() => setConfirm(skin)}
-              onEquip={() => void equip(skin)}
-              onTry={() => setShowing(skin.id)}
-            />
-          ))}
+
+      {featured && ownerFilter === 'all' && rarityFilter === 'all' && (
+        <FeaturedBanner
+          skin={featured}
+          def={getSkin(featured.id, registry)}
+          state={shop && shop !== 'error' ? stateOf(featured, shop) : 'preview'}
+          busy={busy}
+          onBuy={() => setConfirm(featured)}
+          onEquip={() => void equip(featured)}
+          onTry={() => setShowing(featured.id)}
+        />
+      )}
+
+      {cards.length > 1 && (
+        <div className="wcs-toolbar" role="region" aria-label={t('shop.title')}>
+          <div className="wcs-filter-group" role="group" aria-label={t('shop.filter.all')}>
+            {([
+              ['all', `${t('shop.filter.all')} (${cards.length})`],
+              ['owned', `${t('shop.filter.owned')} (${ownedCount})`],
+              ['available', `${t('shop.filter.available')} (${availableCount})`],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`wcs-pill${ownerFilter === key ? ' is-active' : ''}`}
+                aria-pressed={ownerFilter === key}
+                onClick={() => setOwnerFilter(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {presentRarities.length > 1 && (
+            <div className="wcs-filter-group">
+              <button
+                type="button"
+                className={`wcs-pill${rarityFilter === 'all' ? ' is-active' : ''}`}
+                aria-pressed={rarityFilter === 'all'}
+                onClick={() => setRarityFilter('all')}
+              >
+                {t('shop.filter.all')}
+              </button>
+              {presentRarities.map((rarity) => (
+                <button
+                  key={rarity}
+                  type="button"
+                  className={`wcs-pill${rarityFilter === rarity ? ' is-active' : ''}`}
+                  aria-pressed={rarityFilter === rarity}
+                  onClick={() => setRarityFilter(rarity)}
+                >
+                  {t(`rarity.${rarity}`)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
+      )}
+
+      {cards.length > 0 && (
+        filteredCards.length > 0 ? (
+          <div className="wcs-grid">
+            {filteredCards.map((skin) => (
+              <SkinCard
+                key={skin.id}
+                skin={skin}
+                def={getSkin(skin.id, registry)}
+                state={shop && shop !== 'error' ? stateOf(skin, shop) : 'preview'}
+                busy={busy}
+                onBuy={() => setConfirm(skin)}
+                onEquip={() => void equip(skin)}
+                onTry={() => setShowing(skin.id)}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="wc-hint">{t('shop.filter.noMatch')}</p>
+        )
       )}
       {shop && shop !== 'error' && !cards.some((skin) => skin.id !== 'default') && <p className="wc-hint">{t('shop.empty')}</p>}
 

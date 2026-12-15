@@ -12,6 +12,8 @@ export type Target = HTMLCanvasElement | { under: HTMLCanvasElement; over: HTMLC
 export type PlayOptions = {
   /** Wait before playing (ms). The game passes 180 so effects start after the piece slide ends. */
   delayMs?: number;
+  /** Shared performance.now() timestamp, e.g. when a turn started. */
+  startAt?: number;
   /**
    * Sprite of the piece the effect is about (40 x 40 native, opaque pixels only), for effects that
    * redraw the piece, such as 'death.burned'. The caller removes the piece when the effect starts.
@@ -23,6 +25,8 @@ export const ONE_SHOT_NAMES: readonly string[] = Object.keys(ONE_SHOT);
 export const AMBIENT_NAMES: readonly string[] = Object.keys(AMBIENT);
 
 const STILL_MS = 300;
+
+const spriteCache = new WeakMap<HTMLImageElement, Sprite | null>();
 
 type Layer = {
   effect: Effect; cells: Cell[]; start: number; delay: number; once: boolean; still: boolean;
@@ -188,6 +192,25 @@ function cellsOf(squares: string[], board: Board): Cell[] {
   return squares.map((s) => cellOf(s, board.orientation)).filter((c): c is Cell => c !== null);
 }
 
+/** Warm a one-shot's baked artwork before synchronizing its first frame with sound. */
+export function prepareEffect(name: string, squares: string[], board: Board, image?: CanvasImageSource): void {
+  const effect = ONE_SHOT[name];
+  if (!effect || effectsOff()) return;
+  const cells = cellsOf(squares, board);
+  if (!cells.length) return;
+  const sprite = image ? effectSprite(image) ?? undefined : undefined;
+  const noop = () => {};
+  effect.draw({ cells, frame: 0, sprite, under: noop, over: noop, underImage: canvasOf, overImage: canvasOf });
+}
+
+function effectSprite(image: CanvasImageSource): Sprite | null {
+  if (!(image instanceof HTMLImageElement)) return readSprite(image);
+  if (spriteCache.has(image)) return spriteCache.get(image) ?? null;
+  const sprite = readSprite(image);
+  spriteCache.set(image, sprite);
+  return sprite;
+}
+
 /** One-shot effect, e.g. 'ability.bash', 'weather.rock'. Unknown names are ignored. Resolves when it ends. */
 export function playEffect(target: Target, name: string, squares: string[], board: Board, options: PlayOptions = {}): Promise<void> {
   const effect = ONE_SHOT[name];
@@ -195,11 +218,11 @@ export function playEffect(target: Target, name: string, squares: string[], boar
   const cells = cellsOf(squares, board);
   const stage = cells.length ? stageOf(target, board) : null;
   if (!stage) return Promise.resolve();
-  const sprite = options.sprite ? readSprite(options.sprite) ?? undefined : undefined;
+  const sprite = options.sprite ? effectSprite(options.sprite) ?? undefined : undefined;
   return new Promise<void>((resolve) => {
     stage.add({
       effect, cells, sprite, once: true, still: reducedMotion(),
-      start: performance.now(), delay: options.delayMs ?? 0, done: resolve,
+      start: options.startAt ?? performance.now(), delay: options.delayMs ?? 0, done: resolve,
     });
   });
 }
@@ -209,14 +232,14 @@ export function playEffect(target: Target, name: string, squares: string[], boar
  * 'weather.wall' draws frost over the piece: pass that square's piece as `sprite` (one call per square), or
  * leave it out for an empty square.
  */
-export function startAmbient(target: Target, name: string, squares: string[], board: Board, options: Pick<PlayOptions, 'sprite'> = {}): () => void {
+export function startAmbient(target: Target, name: string, squares: string[], board: Board, options: Pick<PlayOptions, 'sprite' | 'startAt'> = {}): () => void {
   const effect = AMBIENT[name];
   if (!effect || effectsOff()) return () => {};
   const cells = cellsOf(squares, board);
   const stage = cells.length ? stageOf(target, board) : null;
   if (!stage) return () => {};
-  const sprite = options.sprite ? readSprite(options.sprite) ?? undefined : undefined;
-  return stage.add({ effect, cells, sprite, once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
+  const sprite = options.sprite ? effectSprite(options.sprite) ?? undefined : undefined;
+  return stage.add({ effect, cells, sprite, once: false, still: reducedMotion(), start: options.startAt ?? performance.now(), delay: 0 });
 }
 
 /**

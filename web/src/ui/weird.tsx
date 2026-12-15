@@ -1,10 +1,11 @@
+import { copyFor } from '../i18n/extended/copy';
 import type { MessageKey } from '../i18n/messages/vi';
 import { useLocale } from '../i18n/LocaleProvider';
 /**
  * WeirdChess in-match UI pieces. Presentational only: no rules, no state beyond props.
  * Dev wires these to the Weird rules engine. Codes match docs/roles/README.md.
  */
-import { CARD, type CardCode } from './game-data';
+import { CARD, type CardCode, cardIcon } from './game-data';
 import './weird.css';
 
 export type AbilityCode = 'shield' | 'break' | 'jump' | 'boom' | 'confident' | 'zombie' | 'castle' | 'struggle' | 'quick' | 'fear' | 'bash';
@@ -46,9 +47,9 @@ export function AbilityBadges({ abilities, side }: { abilities: readonly Ability
   const { t } = useLocale();
   if (!abilities.length) return null;
   return (
-    <span className={`wc-badges wc-side-${side}`} aria-label={t('abilityList', abilities.map((a) => ABILITY[a].name).join(', '))}>
+    <span className={`wc-badges wc-side-${side}`} aria-label={t('abilityList', abilities.map((a) => copyFor(t, ABILITY[a].name)).join(', '))}>
       {abilities.map((a) => (
-        <span key={a} className={`wc-badge wc-ab-${a}`} title={`${ABILITY[a].name}: ${t(ABILITY[a].hint)}`}>
+        <span key={a} className={`wc-badge wc-ab-${a}`} title={`${copyFor(t, ABILITY[a].name)}: ${t(ABILITY[a].hint)}`}>
           {ABILITY[a].mark}
         </span>
       ))}
@@ -86,7 +87,10 @@ export function OpponentCards({ count, deck }: { count: number; deck: readonly C
       </summary>
       <ul>
         {kinds.map((k) => (
-          <li key={k}>{t(CARD[k].name)} {t('symbol')}{deck.filter((d) => d === k).length}</li>
+          <li key={k}>
+            <img className="px wcw-inline-card-icon" src={cardIcon(k)} alt="" width={16} height={16} />
+            {t(CARD[k].name)} {t('symbol')}{deck.filter((d) => d === k).length}
+          </li>
         ))}
       </ul>
     </details>

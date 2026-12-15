@@ -23,14 +23,25 @@ describe('web locale', () => {
     expect(document.documentElement.lang).toBe('en-US');
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeTruthy();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'de' } });
+    const trigger = screen.getByRole('button', { name: 'Language' });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('option', { name: /Deutsch/ }));
     expect(document.documentElement.lang).toBe('de');
     expect(localStorage.getItem(localeStorageKey)).toBe('de');
     expect(screen.getByRole('heading', { name: 'Einstellungen' })).toBeTruthy();
 
     first.unmount();
     mount();
-    expect(screen.getByRole('combobox', { name: 'Sprache' })).toHaveProperty('value', 'de');
+    const restored = screen.getByRole('button', { name: 'Sprache' });
+    expect(restored.getAttribute('data-locale')).toBe('de');
+    expect(restored.textContent).toContain('Deutsch');
   });
 
   it('supplies all source messages and preserves template arguments in every locale', () => {

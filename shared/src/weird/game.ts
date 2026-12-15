@@ -12,7 +12,7 @@ import { applySwap, bonusDraw, gainEnergy, initCards, refillFromQueue } from './
 import type { CardBlock, CardCode, CardInput, Cards, Deck, GhostInput, SwapInput } from './cards/types';
 import { decoyAt, dropDecoy, ghostPieces, hiddenFrom, resolveMove, type Resolved } from './cards/hidden';
 import { endGhost, ghostMoves } from './cards/effects/ghost';
-import { ABILITY_KINDS, type Applied, applyBump, applyMove, applyPass, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { ABILITY_KINDS, type Applied, applyBump, applyMove, applyPass, hasLegalMove, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -125,12 +125,20 @@ export function weirdViewStatus(state: WeirdState, viewer: Color): WeirdStatus {
   return statusOf(state, !hiding);
 }
 
-function statusOf(state: WeirdState, judgeMaterial: boolean): WeirdStatus {
+/** Full rules at a Review leaf, with an existence check in place of materializing all moves. */
+export function weirdReviewLeaf(state: WeirdState): { status: WeirdStatus; hasBoardMove: boolean } {
+  let hasBoardMove = false;
+  const status = statusOf(state, true, () => (hasBoardMove =
+    cache.has(state) ? legalMoves(state).length > 0 : hasLegalMove(state)));
+  return { status, hasBoardMove };
+}
+
+function statusOf(state: WeirdState, judgeMaterial: boolean, hasBoardMove = () => legalMoves(state).length > 0): WeirdStatus {
   const lost = state.weather?.lost;
   if (lost) return { over: true, winner: other(lost.color), reason: lost.reason };
   const check = weirdInCheck(state);
   // Còn lá "tính nước" đánh được (giải được chiếu nếu đang bị chiếu) thì chưa hết nước.
-  if (legalMoves(state).length === 0 && !cardsCanAct(state)) {
+  if (!hasBoardMove() && !cardsCanAct(state)) {
     return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
   }
   const draw = (reason: 'insufficient' | 'threefold' | 'fifty'): Status => ({ over: true, winner: null, reason });

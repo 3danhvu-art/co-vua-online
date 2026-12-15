@@ -1,6 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { Chess } from 'chess.js';
+import { expect, test, type Page } from '@playwright/test';
 import { ONLINE_SFX_NAMES, SFX_NAMES, SOUND_PACK_IDS } from '../src/audio/themes';
 import { signInTestProfile } from './auth';
+
+async function trackStockfish(page: Page) {
+  await page.addInitScript(() => {
+    const searches: string[] = [];
+    Object.assign(window, { stockfishSearches: searches });
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message: unknown, ...rest: unknown[]) {
+      if (typeof message === 'string' && message.startsWith('go ')) searches.push(message);
+      Reflect.apply(post, this, [message, ...rest]);
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { stockfishSearches: string[] }).stockfishSearches);
+}
 
 test.describe('Basic Chess End-to-End Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -13,7 +27,8 @@ test.describe('Basic Chess End-to-End Suite', () => {
   });
 
   test('1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish', async ({ page }) => {
-    await page.goto('/bot');
+    const readSearches = await trackStockfish(page);
+    await page.goto('/bot', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /Tập sự · 400/i }).click();
     await page.getByRole('button', { name: /Chớp · 3\+2/i }).click();
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
@@ -21,12 +36,32 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.getByRole('timer')).toHaveCount(2);
     await expect(page.getByRole('timer').first()).toBeVisible();
     await expect(page.getByRole('timer').nth(1)).toBeVisible();
+    await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
 
     await page.locator('[data-square="e2"]').click();
     await page.locator('[data-square="e4"]').click();
 
-    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('2 nước')).toBeVisible({ timeout: 10_000 });
+    const searches = await readSearches();
+    expect(searches).toHaveLength(1);
+    expect(searches[0]).toBe('go depth 14 movetime 1800');
   });
+
+  for (const [level, depth] of [['elo2200', 16], ['elo3600', 16]] as const) {
+    test(`/bot: thế bị chiếu dùng độ sâu ${depth} ở mức ${level}`, async ({ page }) => {
+      const readSearches = await trackStockfish(page);
+      const fen = '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1';
+      await page.evaluate(({ fen, level }) => {
+        localStorage.setItem('co-vua:van-voi-may', JSON.stringify({ level, you: 'b', moves: [], fen }));
+      }, { fen, level });
+      await page.goto('/bot');
+      await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
+      expect(await readSearches()).toEqual([`go depth ${depth} movetime 7500`]);
+      const moves = await page.evaluate(() => JSON.parse(localStorage.getItem('co-vua:van-voi-may')!).moves);
+      expect(moves).toHaveLength(1);
+      expect(new Chess(fen).moves()).toContain(moves[0]);
+    });
+  }
 
   test('/bot: hết giờ trong thế tốt khoá kín được xử hoà', async ({ page }) => {
     await page.evaluate(() => {
@@ -116,20 +151,44 @@ test.describe('Basic Chess End-to-End Suite', () => {
   });
 
   test('2. /coach: Huấn luyện viên phân tích, Threat Radar & gợi ý 2 nấc', async ({ page }) => {
+    test.setTimeout(100_000);
+    const readSearches = await trackStockfish(page);
+    await page.evaluate(() => localStorage.setItem('co-vua:basic-analysis-depth', '14'));
     await page.goto('/coach');
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
 
     await page.locator('[data-square="e2"]').click();
     await page.locator('[data-square="e4"]').click();
     await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });
 
     const hintBtn = page.getByRole('button', { name: 'Gợi ý quân đi' });
-    await expect(hintBtn).toBeEnabled({ timeout: 15_000 });
+    await expect(hintBtn).toBeEnabled({ timeout: 75_000 });
     await hintBtn.click();
     await expect(page.getByText(/Gợi ý: Hãy chú ý quân/i)).toBeVisible();
 
     await page.getByRole('button', { name: 'Chỉ mũi tên' }).click();
     await expect(page.getByText(/Nước tối ưu nhất lúc này/i)).toBeVisible();
+    const searches = await readSearches();
+    expect(searches).toContain('go depth 18');
+    expect(searches.filter((search) => !search.includes(' movetime ')).every((search) => search === 'go depth 18')).toBe(true);
+  });
+
+  test('/bot: xem lại chấm d18 khi còn lưu mức cũ d14, không giải thế chiếu hết', async ({ page }) => {
+    const readSearches = await trackStockfish(page);
+    await page.evaluate(() => {
+      localStorage.setItem('co-vua:basic-analysis-depth', '14');
+      localStorage.setItem('co-vua:van-voi-may', JSON.stringify({
+        level: 'elo800', you: 'w', moves: ['Re8#'],
+        fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',
+      }));
+    });
+    await page.goto('/bot');
+    await page.getByRole('button', { name: 'Phân tích ván', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Phân tích ván', exact: true })).toBeVisible();
+    await expect.poll(readSearches).toEqual(['go depth 18']);
+    await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 20_000 });
+    expect(await readSearches()).toEqual(['go depth 18']);
   });
 
   test('3. /puzzles: giải bài, Chuỗi bất bại và tab Ôn bài sai', async ({ page }) => {
@@ -175,7 +234,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
 
     await expect(page.locator('.wca-fen-out code')).toHaveText(customFen);
     await expect(page.locator('.wca-pv-item').first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('.wca-depth')).toHaveText(/Độ sâu \d+\/14/);
+    await expect(page.locator('.wca-depth')).toHaveText(/Độ sâu \d+\/18/);
     const firstVariation = page.locator('button.wca-pv-item').first();
     await firstVariation.hover();
     const bestArrow = page.locator('.wcc-board-arrows [data-rank="1"]');
@@ -191,6 +250,63 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(bar).toHaveCount(0);
     await page.getByRole('button', { name: 'Xoay bàn' }).click();
     await expect(page.locator('.wcc-board-motion')).toHaveAttribute('data-orientation', 'black');
+  });
+
+  test('/analysis: bỏ mức cũ d24, dùng d19 khi bị bó hẹp, cho phép giới hạn d18', async ({ page }) => {
+    test.setTimeout(90_000);
+    const readSearches = await trackStockfish(page);
+    const fen = '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1';
+    await page.evaluate(() => localStorage.setItem('co-vua:basic-analysis-depth', '24'));
+    await page.goto('/analysis?fen=' + encodeURIComponent(fen));
+    const selector = page.getByRole('combobox', { name: 'Độ sâu phân tích' });
+    await expect(selector).toHaveValue('19');
+    await expect(selector.locator('option')).toHaveText(['18', '18–19']);
+    for (const depth of ['19', '18', '19']) {
+      await selector.selectOption(depth);
+      await expect(page.locator('.wca-depth')).toHaveText(`Độ sâu ${depth}/${depth}`, { timeout: 30_000 });
+      await expect(page.locator('.wca-pv-item [data-kind]').first()).toBeVisible();
+      await expect(page.locator('.wca-pv-score').first()).not.toHaveText('…');
+    }
+    expect(await readSearches()).toEqual(['go depth 19', 'go depth 18']);
+    await page.locator('[data-square="e1"]').click();
+    await page.locator('[data-square="d2"]').click();
+    await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 18/18', { timeout: 30_000 });
+    expect(await readSearches()).toEqual(['go depth 19', 'go depth 18', 'go depth 18']);
+    await selector.selectOption('18');
+    await page.reload();
+    await expect(selector).toHaveValue('18');
+    await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 18/18', { timeout: 30_000 });
+  });
+
+  test('/analysis: nước đầu của Stockfish ở độ sâu 18 khớp nhận xét cho cả hai bên', async ({ page }) => {
+    test.setTimeout(180_000);
+    const fen = 'r1bqkb1r/pp2n1p1/n1p2p2/3pp2p/4PPP1/2NP3B/PPP1N2P/R1BQK2R w KQkq - 0 1';
+    const chess = new Chess(fen);
+    await page.goto('/analysis?fen=' + encodeURIComponent(fen));
+    const first = page.locator('.wca-pv-item').first();
+    const line = first.locator('.wca-pv-moves');
+    const rootLines = [];
+    for (let ply = 0; ply < 2; ply++) {
+      await expect(page.locator('.wca-fen-out code')).toHaveText(chess.fen());
+      await expect(first.locator('[data-kind]')).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 18/18');
+      const pv = await line.innerText();
+      rootLines.push(pv);
+      const move = chess.move(pv.split(' ')[0]);
+      const grade = await first.locator('[data-kind]').getAttribute('data-kind');
+      expect(['best', 'great', 'brilliant']).toContain(grade);
+      await page.locator(`[data-square="${move.from}"]`).click();
+      await page.locator(`[data-square="${move.to}"]`).click();
+      await page.getByRole('tab', { name: 'Đánh giá nước đi' }).click();
+      await expect(page.locator('.wcr-verdict-head .wcr-san')).toHaveText(move.san, { timeout: 60_000 });
+      await expect(page.locator('.wcr-verdict-head [data-kind]')).toHaveAttribute('data-kind', grade!);
+      await expect(page.locator('.wca-voice p')).not.toContainText('moveVoice.');
+      await page.getByRole('tab', { name: 'Phân tích thế cờ' }).click();
+    }
+    for (const pv of rootLines.reverse()) {
+      await page.getByRole('button', { name: '← Lùi' }).click();
+      await expect(line).toHaveText(pv);
+    }
   });
 
   test('6. Mobile 360x740: không tràn ngang trên /bot, /puzzles, /courses, /analysis và /editor', async ({ page }) => {
@@ -220,6 +336,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await page.getByRole('button', { name: /Tối thượng · 3600/i }).click();
     await expect(page.getByText(/Chế độ Engine toàn lực/i)).toBeVisible();
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
 
     await page.locator('[data-square="e2"]').click();
     await page.locator('[data-square="e4"]').click();

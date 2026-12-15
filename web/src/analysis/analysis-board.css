@@ -52,6 +52,7 @@
 button.wca-pv-item { cursor: pointer; }
 .wca-pv-item[data-active] { border-color: var(--accent); background: var(--page-2); }
 .wca-pv-dot { width: 8px; aspect-ratio: 1; border-radius: 50%; }
+.wca-depth-setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .wca-depth { font-variant-numeric: tabular-nums; }
 
 .wca-pv-score {

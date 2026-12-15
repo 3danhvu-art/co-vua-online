@@ -3,7 +3,7 @@ import { isMoveAction, type WeirdAction, weirdStatus } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { useWeirdGame } from './gameView';
 import { useWeirdAnalysis } from './useWeirdAnalysis';
-import WeirdAnalysisPanel from './WeirdAnalysisPanel';
+import { useReviewPanel } from './WeirdAnalysisPanel';
 
 /** Chỉ chuyển sang dữ liệu đầy đủ sau khi ván kết thúc và người chơi đã chọn xem lại. */
 export function useWeirdReview(
@@ -16,12 +16,13 @@ export function useWeirdReview(
   const step = status.over && reviewUnlocked ? cursor : null;
   const boardState = step === null ? state : step === 0 ? start : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
-  const showEval = step !== null || boardStatus.over || !(boardState.cards?.fog || boardState.cards?.ghost);
+  const showEval = step !== null || boardStatus.over || !(boardState.cards?.fog || boardState.cards?.ghost
+    || boardState.board.some(piece => piece?.masked && !piece.known));
   const previous = step === null ? undefined : moves[step - 1];
   const lastMove = step === null ? last : previous && isMoveAction(previous) ? previous : null;
-  const next = step === null ? undefined : moves[step];
-  const analysis = useWeirdAnalysis(boardState, step === null ? 'public' : 'review', showEval && !boardStatus.over,
-    next && isMoveAction(next) ? next : undefined);
+  const live = useWeirdAnalysis(boardState, 'public', step === null && showEval && !boardStatus.over);
+  const review = useReviewPanel(start, boardState, moves, boardStatus.over ? null : step);
+  const analysis = step === null ? live : review.analysis;
 
   const controls = !status.over ? null : step === null ? (
     <>
@@ -36,7 +37,7 @@ export function useWeirdReview(
         <span aria-live="polite">{step} / {played.length}</span>
         <button className="wc-btn" disabled={step === played.length} onClick={() => setCursor(step + 1)}>{t('nextMove')}</button>
       </div>
-      {!boardStatus.over && <WeirdAnalysisPanel mode="review" turn={boardState.turn} result={analysis} extra={boardState.extra !== null} />}
+      {review.panel}
     </>
   );
   return { boardState, boardStatus, showEval, analysis, lastMove, step, controls };

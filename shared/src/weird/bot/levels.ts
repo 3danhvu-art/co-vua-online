@@ -4,18 +4,31 @@ import { botCardActions, botGhostMove, botSwap, cardBonus } from '../cards/bot';
 import { CARD_INFO } from '../cards/catalog';
 import type { CardInput } from '../cards/types';
 import { MATE } from '../engine';
-import { isCardAction, isGhostAction, isMoveAction, playAction, weirdViewStatus, withSeen, type WeirdAction } from '../game';
+import { isCardAction, isGhostAction, isMoveAction, legalMoves, playAction, weirdViewStatus, withSeen, type WeirdAction } from '../game';
 import { stateFromHintSnapshot, type WeirdHintSnapshot } from '../view';
 import { evaluateWeirdBot } from './evaluate';
 import { searchWeirdBot, type Candidate } from './search';
 
 export type BotLevel = 'easy' | 'medium' | 'hard';
 
-export const LEVELS: Record<BotLevel, { ms: number; maxDepth?: number; window: number }> = {
-  easy: { ms: 300, maxDepth: 1, window: 150 },
-  medium: { ms: 1000, maxDepth: 2, window: 40 },
-  hard: { ms: 2500, window: 0 },
+const ROUTINE_DEPTH = 14;
+const TACTICAL_DEPTH = 15;
+/** Trần tìm kiếm tính theo hành động Weird, không phải số ply đã đạt hay Elo Stockfish. */
+export const LEVELS: Record<BotLevel, { ms: number; maxDepth: number; window: number }> = {
+  easy: { ms: 1500, maxDepth: TACTICAL_DEPTH, window: 150 },
+  medium: { ms: 2100, maxDepth: TACTICAL_DEPTH, window: 40 },
+  hard: { ms: 2800, maxDepth: TACTICAL_DEPTH, window: 0 },
 };
+
+/** Chỉ tính từ góc nhìn của máy; không nới ngân sách thời gian khi tăng trần sâu. */
+export function weirdBotDepth(state: WeirdState, level: BotLevel, viewer: Color = state.turn): number {
+  const status = weirdViewStatus(state, viewer);
+  if (status.over) return 0;
+  const moves = legalMoves(state);
+  if (moves.length === 0) return 0; // Có thể còn lá hoặc nước giả; không mở cây nước bàn.
+  const tactical = moves.length > 1 && (status.check || moves.length <= 4 || moves.some((move) => move.promotion));
+  return tactical ? LEVELS[level].maxDepth : ROUTINE_DEPTH;
+}
 
 const EASY_FAR = 400;
 const EASY_FAR_CHANCE = 0.25;
@@ -49,14 +62,16 @@ function searchAt(
   state: WeirdState, level: BotLevel, deadline: number, now: () => number, maxNodes?: number,
   maxDepth = LEVELS[level].maxDepth, viewer: Color = state.turn,
 ) {
+  const depth = weirdBotDepth(state, level, viewer);
+  if (depth === 0) return { candidates: [], depth: 0, nodes: 0 };
   return searchWeirdBot(state, {
     viewer,
-    maxDepth,
+    maxDepth: Math.min(depth, maxDepth),
     deadline,
     now,
-    maxNodes,
+    maxNodes: maxNodes ?? 100_000,
     evaluate: evaluateWeirdBot,
-    // Khó chỉ theo giờ: phần vòng dở đã tìm xong vẫn có ích.
+    // Khó: phần vòng dở đã tìm xong vẫn có ích.
     keepPartial: level === 'hard',
   });
 }
@@ -109,6 +124,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   const search = (state: WeirdState, until: number, depth = maxDepth) => searchAt(state, level, until, now, opts.maxNodes, depth, side);
   let view = withSeen(stateFromHintSnapshot(snapshot));
   const side: Color = view.turn;
+  if (weirdViewStatus(view, side).over) return { actions: [], candidates: [] };
   if (!view.cards) return { actions: [], candidates: pickCandidate(search(view, deadline).candidates, level, random) };
 
   const actions: WeirdAction[] = [];
@@ -146,7 +162,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
       if (!act(botGhostMove(view, level !== 'easy', random))) actions.push({ ghost: null });
     }
     if (view.turn !== side || endsTurn(actions[actions.length - 1])) return { actions, candidates: moves };
-    const next = after ?? search(view, Math.max(deadline, now() + 1)).candidates;
+    const next = after ?? search(view, deadline).candidates;
     return { actions, candidates: pickCandidate(next, level, random) };
   };
 
@@ -180,7 +196,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   }
 
   const bestMove = base.candidates.length > 0 ? Math.max(...base.candidates.map(({ score }) => score)) : -Infinity;
-  const after = Math.max(1, (maxDepth ?? Math.max(1, base.depth)) - 1);
+  const after = maxDepth - 1;
   const slice = (ms * (1 - BASE_SHARE)) / options.length;
   let chosen: { input: CardInput; after?: Candidate[] } | null = null;
   let bestValue = bestMove + SPEND;

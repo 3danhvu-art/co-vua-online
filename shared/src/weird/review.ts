@@ -17,7 +17,7 @@ export type WeirdMoveReview = {
   line: MoveInput[];
 };
 
-function grade(best: number, score: number): Grade {
+export function weirdMoveGrade(best: number, score: number): Grade {
   if (score === best) return 'best';
   if (score < -MATE / 2 && best >= -MATE / 2) return 'blunder';
   if (best > MATE / 2 && score <= MATE / 2) return score < 0 ? 'blunder' : 'miss';
@@ -38,7 +38,7 @@ export function reviewMove(root: WeirdState, best: number, score: number, moves:
   let index = 1;
   if (after.extra !== null && moves[index]) after = advanceWeird(after, moves[index++]).state;
   const immediate = weirdStatus(after).over ? score : evaluateWeirdPosition(after, side);
-  const result: WeirdMoveReview = { kind: grade(best, score), immediate, score, line };
+  const result: WeirdMoveReview = { kind: weirdMoveGrade(best, score), immediate, score, line };
   if (after.turn === side || !moves[index]) return result;
 
   const reply = advanceWeird(after, moves[index++]);

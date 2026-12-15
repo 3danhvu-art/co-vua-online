@@ -78,7 +78,7 @@
   transition: transform 80ms var(--step);
   animation: card-draw 240ms var(--step) both;
 }
-.wc-card img, .wc-card-blank { display: block; width: 100%; height: 100%; }
+.wc-card:not(.wcw-gesture-card) img, .wc-card-blank { display: block; width: 100%; height: 100%; }
 .wc-card-blank { background: var(--panel-raised); outline: var(--u) solid var(--accent); outline-offset: calc(var(--u) * -3); }
 /* Name sits on the empty title plate (7,46)-(40,52) of the 48x64 art */
 .wc-card-name {
@@ -107,7 +107,7 @@
   font-size: var(--fs-s);
 }
 .wc-card[aria-pressed='true']::before { content: none; }
-.wc-card.selected img { outline: var(--u) solid var(--accent-hi); }
+.wc-card:not(.wcw-gesture-card).selected img { outline: var(--u) solid var(--accent-hi); }
 .wc-card:disabled { filter: grayscale(0.7) brightness(0.7); background: none; border: 0; }
 .wc-card:focus-visible { outline: var(--u) dashed var(--accent-hi); outline-offset: var(--u); box-shadow: none; }
 

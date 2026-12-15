@@ -1,6 +1,9 @@
+import { copyFor } from '../i18n/extended/copy';
+import { useCopy } from '../i18n/extended/useCopy';
 import { useLocale } from '../i18n/LocaleProvider';
 /** Landing, sign-in, main menu and settings. Presentational; callbacks come from the app. */
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { soundManager } from '../audio/soundManager';
 import { SOUND_PACK_LABELS, type SoundPackId } from '../audio/themes';
 import { GUEST_ELO_LIMIT } from '../bot/engine';
@@ -12,6 +15,10 @@ import type { Theme, ThemeChoice } from './theme';
 import { useSkin } from './SkinProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { WpointChip } from '../shop/WalletContext';
+import EventsModal from '../events/EventsModal';
+import { EventsHubTrigger, LobbyEventsPanel } from '../events/LobbyEventsPanel';
+import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
+import { getLegalContent } from '../legal/localized';
 import { PixelScroll } from './PixelScroll';
 import { playEffect, startAmbient } from '../vfx';
 import { Link, NavLink } from 'react-router';
@@ -55,7 +62,9 @@ const FEATURE_WEATHER_SLOTS = [
 const FEATURE_SKINS = ['sakura-blossom', 'royal-crimson', 'pet-board', 'horrorfic-chess'] as const;
 
 export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
-  const { t } = useLocale();
+  const tr = useCopy();
+  const { t, locale } = useLocale();
+  const legal = getLegalContent(locale);
   const pick = (next: Theme) => next !== theme && onToggleTheme();
   return (
     <div className="wc-shell wcp-home" data-theme={theme}>
@@ -119,7 +128,7 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
                 <img className="px wcp-art-piece" src={pieceSrc('wn')} alt="" />
                 <span className="wcp-icons">
                   {(['shield', 'break', 'jump', 'boom', 'zombie', 'fear'] as const).map((a) => (
-                    <span key={a} className={`wc-badge wc-ab-${a}`} title={ABILITY[a].name} />
+                    <span key={a} className={`wc-badge wc-ab-${a}`} title={copyFor(t, ABILITY[a].name)} />
                   ))}
                 </span>
               </div>
@@ -236,12 +245,30 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
                 <li><a href="#khac">{t('whatSDifferent')}</a></li>
                 <li><a href="#che-do">{t('gameModes')}</a></li>
                 <li><a href="#giao-dien">{t('appearance')}</a></li>
+                <li><a href={locale === 'vi' ? '/gioi-thieu/' : `/gioi-thieu/${locale}/`} hrefLang={locale}>{t('aboutWeirdChess')}</a></li>
                 <li><Link to="/login">{t('signIn')}</Link></li>
+              </ul>
+            </div>
+            <div className="wcp-foot-col">
+              <h4>{tr("Pháp lý & Quy tắc")}</h4>
+              <ul>
+                {legal.sections.map((sec) => (
+                  <li key={sec.id}>
+                    <Link to={`/terms?tab=${sec.id}`}>{sec.label}</Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
           <div className="wcp-foot-bottom">
             <span>© 2026 WeirdChess</span>
+            <nav className="wcp-foot-legal" aria-label={tr("Pháp lý")}>
+              <Link to="/terms?tab=terms">{tr("Điều khoản")}</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/terms?tab=rules">{tr("Quy tắc công bằng")}</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/terms?tab=privacy">{tr("Bảo mật")}</Link>
+            </nav>
             <span>{t('computerPlayUsesStockfishJs')}</span>
           </div>
         </div>
@@ -277,7 +304,9 @@ function Mode({ href, piece, title, hot, children, pieceSrc }: Art & {
 }
 
 export function GuestLobby({ pieceSrc }: Art) {
-  const { t } = useLocale();
+  const tr = useCopy();
+  const { t, locale } = useLocale();
+  const legal = getLegalContent(locale);
   return (
     <section className="wcp-guest" aria-labelledby="guest-title">
       <header>
@@ -295,6 +324,13 @@ export function GuestLobby({ pieceSrc }: Art) {
       <footer>
         <p>{t('guest.weirdAccountOnly')}</p>
         <Link className="wc-btn" to="/login" state={{ from: '/weird' }}>{t('signIn')}</Link>
+        <nav className="wcp-guest-legal" aria-label={tr("Điều khoản và Quy tắc")}>
+          {legal.sections.map((sec) => (
+            <Link key={sec.id} to={`/terms?tab=${sec.id}`}>
+              {sec.label}
+            </Link>
+          ))}
+        </nav>
       </footer>
     </section>
   );
@@ -312,6 +348,7 @@ const SCENE: (PieceCode | null)[][] = [
 const SCENE_AB: Record<string, AbilityCode> = { '11': 'fear', '23': 'shield', '44': 'jump', '40': 'boom' };
 
 function HeroScene({ pieceSrc }: Art) {
+  const tr = useCopy();
   const { t } = useLocale();
   const underRef = useRef<HTMLCanvasElement | null>(null);
   const overRef = useRef<HTMLCanvasElement | null>(null);
@@ -374,7 +411,7 @@ function HeroScene({ pieceSrc }: Art) {
         <div className="wcp-anim">
           <img className="px wcp-knight" src={pieceSrc('wn')} alt="" />
           <span className="wcp-shield" aria-hidden />
-          <span className="wcp-pop" aria-hidden>Shield!</span>
+          <span className="wcp-pop" aria-hidden>{tr("Shield!")}</span>
         </div>
       </div>
       <div className="wc-panel wcp-callout a">
@@ -414,6 +451,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
   accessHint?: string;
   initialMode?: AuthSubmit['mode'];
 }) {
+  const tr = useCopy();
   const { t } = useLocale();
   const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState('');
@@ -475,6 +513,13 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
             <button className="wc-btn primary big" type="submit" disabled={busy}>
               {busy ? t('submitting') : signup ? t('createAccount') : t('signIn')}
             </button>
+            {signup && (
+              <p className="wcp-auth-legal">
+                {tr("Khi tạo tài khoản, bạn đồng ý với")}{' '}
+                <Link to="/terms?tab=terms">{tr("Điều khoản sử dụng")}</Link> &amp;{' '}
+                <Link to="/terms?tab=rules">{tr("Quy tắc công bằng")}</Link>.
+              </p>
+            )}
           </form>
           <div className="wcp-auth-alt"><Link className="wc-btn" to="/guest">{t('guest.title')}</Link></div>
         </section>
@@ -497,21 +542,52 @@ export type MenuProps = Chrome & {
   onReplayOnboarding?: () => void;
 };
 
-export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding }: MenuProps) {
+export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding: _onReplayOnboarding }: MenuProps) {
+  const tr = useCopy();
   const { t } = useLocale();
+  const { skin } = useSkin();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
+  const [hideUi, setHideUi] = useState(false);
+  const [eventsHub, setEventsHub] = useState<{ open: boolean; tab: 'events' | 'notices'; id?: string }>({
+    open: false,
+    tab: 'events',
+  });
+
+  useEffect(() => {
+    if (!hideUi) return;
+    document.documentElement.classList.add('wcp-bg-view-lock');
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setHideUi(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.documentElement.classList.remove('wcp-bg-view-lock');
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [hideUi]);
+
   const weird = weirdRanked && picked === 'weird';
   return (
-    <div className="wc-shell">
+    <>
+      <div className={`wc-shell${hideUi ? ' wcp-bg-view' : ''}`} aria-hidden={hideUi || undefined}>
       <TopBar
         actions={
           <>
             <WpointChip />
-            {onReplayOnboarding && (
-              <button type="button" className="wc-btn" onClick={onReplayOnboarding}>
-                <Icon name="help" />Giới thiệu
-              </button>
-            )}
+            <EventsHubTrigger onOpen={() => setEventsHub({ open: true, tab: 'events' })} />
+            <button
+              type="button"
+              className="wc-btn wcp-hide-ui-btn"
+              onClick={() => {
+                setEventsHub((prev) => ({ ...prev, open: false }));
+                setHideUi(true);
+              }}
+              aria-label={t('hideUiTitle')}
+              title={t('hideUiTitle')}
+            >
+              <Icon name="eyeOff" />
+              <span>{t('hideUi')}</span>
+            </button>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
         }
@@ -523,7 +599,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <div>
               <h1 className="wcp-hello">{profile.name}</h1>
               <p className="wcp-ratings">
-                <span>Weird <b>{profile.ratingWeird ?? '—'}</b></span>
+                <span>{tr("Weird") + ' '}<b>{profile.ratingWeird ?? '—'}</b></span>
                 <span>{t('classic')} <b>{profile.ratingClassic}</b></span>
               </p>
             </div>
@@ -544,7 +620,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <fieldset className="wc-seg" aria-label={t('mode')}>
               <label>
                 <input type="radio" name="mode" checked={weird} disabled={!weirdRanked} onChange={() => setPicked('weird')} />
-                <span>Weird{!weirdRanked && <> {t('comingSoon')}</>}</span>
+                <span>{tr("Weird")}{!weirdRanked && <> {t('comingSoon')}</>}</span>
               </label>
               <label><input type="radio" name="mode" checked={!weird} onChange={() => setPicked('classic')} /><span>{t('classic')}</span></label>
             </fieldset>
@@ -579,6 +655,11 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
               <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
               <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('localClassicChess')}</Link>
             </div>
+            <div className="wcp-nav-group" role="group" aria-labelledby="lobby-weird-nav">
+              <h3 id="lobby-weird-nav">{t('lobbyWeird')}</h3>
+              <Link to="/setup"><img src="/art/icons/shield.png" alt="" />{t('setup.navTitle')}</Link>
+              <Link to="/weird"><img src="/art/icons/weather/ice.png" alt="" />{t('lobbyWeirdLocal')}</Link>
+            </div>
             <div className="wcp-nav-group" role="group" aria-labelledby="lobby-practice">
               <h3 id="lobby-practice">{t('lobbyPractice')}</h3>
               <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('playTheComputer')}</Link>
@@ -592,32 +673,48 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
               <Link to="/editor"><img src="/art/pieces/wr.png" alt="" />{t('boardEditor')}</Link>
               <Link to="/history"><img src="/art/icons/slow.png" alt="" />{t('gameHistory')}</Link>
               <Link to="/shop"><img src="/art/pieces/wq.png" alt="" />{t('shop.title')}</Link>
+              <Link to="/events"><img src="/art/icons/pixel/winner.png" alt="" />{tr("Sự kiện & Tin tức")}</Link>
               <Link to="/guide"><Icon name="help" />{t('guide')}</Link>
               <Link to="/settings"><Icon name="gear" />{t('settings')}</Link>
             </div>
           </PixelScroll>
         </nav>
 
-        <section className="wc-panel wcp-lobby-weird" aria-labelledby="lobby-weird">
-          <h2 className="wc-panel-title" id="lobby-weird">{t('weirdAbilities')}</h2>
-          <PixelScroll className="wcp-side-body" label={t('weirdAbilities')}>
-            <ul className="wcp-lobby-abilities">
-              {(Object.keys(ABILITY) as AbilityCode[]).map((code) => (
-                <li key={code} title={ABILITY[code].text}><span className={`wc-badge wc-ab-${code}`} aria-hidden>{ABILITY[code].mark}</span>{ABILITY[code].name}</li>
-              ))}
-            </ul>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              <Link className="wc-btn" to="/weird">{t('tryLoadouts')}</Link>
-              <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
-            </div>
-            <div className="wcp-lobby-grimoire">
-              <h3>{t('grimoire')} <small>{t('pages.comingSoon')}</small></h3>
-              <p>{t('equipAbilitiesBuildASpell')}</p>
-            </div>
+        <section className="wc-panel wcp-lobby-weird wcp-lobby-updates" aria-labelledby="lobby-updates">
+          <h2 className="wc-panel-title" id="lobby-updates">{t('lobbyUpdates')}</h2>
+          <PixelScroll className="wcp-side-body" label={t('lobbyUpdates')}>
+            <LobbyEventsPanel
+              theme={skin.baseTheme ?? theme}
+              onOpenHub={(tab, id) => setEventsHub({ open: true, tab, id })}
+            />
           </PixelScroll>
         </section>
+
+        <LobbyShowcaseStrip />
       </main>
-    </div>
+      <EventsModal
+        open={eventsHub.open}
+        initialTab={eventsHub.tab}
+        initialId={eventsHub.id}
+        onClose={() => setEventsHub((s) => ({ ...s, open: false }))}
+      />
+      </div>
+      {hideUi && typeof document !== 'undefined' && createPortal(
+        <div className="wcp-bg-restore">
+          <span className="wcp-bg-hint" role="status">{t('showUiHint')}</span>
+          <button
+            type="button"
+            className="wc-btn icon wcp-bg-restore-btn"
+            onClick={() => setHideUi(false)}
+            aria-label={t('showUi')}
+            title={t('showUiHint')}
+          >
+            <Icon name="eye" />
+          </button>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }
 
@@ -626,6 +723,8 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 /** Ghi chú Ngày/Đêm theo skin đang mặc (skin huyền thoại: Ngày phe trắng, Đêm phe đen); skin khác dùng ghi chú của bàn mặc định. */
 const THEME_NOTES: Record<string, { dark: MessageKey; light: MessageKey }> = {
   'horrorfic-chess': { dark: 'skin.night.horrorfic-chess', light: 'skin.day.horrorfic-chess' },
+  'sun-moon-goddess': { dark: 'skin.night.sun-moon-goddess', light: 'skin.day.sun-moon-goddess' },
+  'minimalist': { dark: 'skin.night.minimalist', light: 'skin.day.minimalist' },
 };
 
 export type Settings = { motion: 'system' | 'reduce' | 'full'; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
@@ -671,7 +770,9 @@ export function SettingsPage({
   onReplayAccountTour?: () => void;
   onResetWeirdTour?: () => void;
 }) {
-  const { t } = useLocale();
+  const tr = useCopy();
+  const { t, locale } = useLocale();
+  const legal = getLegalContent(locale);
   const { skin } = useSkin();
   const [weirdTourResetNote, setWeirdTourResetNote] = useState(false);
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value });
@@ -686,90 +787,104 @@ export function SettingsPage({
           </>
         }
       />
-      <main className="wcp-settings">
+      <main className="wcp-settings" data-signed-in={name !== undefined}>
         <h1>{t('settings')}</h1>
-        <Panel title={t('appearance')}>
-          {skin.baseTheme === null && <fieldset className="wcp-themes">
-            <legend className="wc-hint">{t('themePreferenceHint')}</legend>
-            {([['dark', t('pages.dark'), t(THEME_NOTES[skin.id]?.dark ?? 'purpleStoneBoardForLate')], ['light', t('pages.light'), t(THEME_NOTES[skin.id]?.light ?? 'warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
-              <label key={value} className={`wcp-theme-opt t-${value}`}>
-                <input type="radio" name="theme" checked={themeChoice === value} onChange={() => onTheme(value)} />
-                <span className="wcp-swatch" aria-hidden><i /><i /><i /><i /></span>
-                <strong>{label}</strong>
-                <small>{note}</small>
-              </label>
-            ))}
-          </fieldset>}
-        </Panel>
+        <div className="wcp-settings-column">
+          {skin.baseTheme === null && <Panel title={t('appearance')}>
+            <fieldset className="wcp-themes">
+              <legend className="wc-hint">{t('themePreferenceHint')}</legend>
+              {([['dark', t('pages.dark'), t(THEME_NOTES[skin.id]?.dark ?? 'purpleStoneBoardForLate')], ['light', t('pages.light'), t(THEME_NOTES[skin.id]?.light ?? 'warmGrassBoardForDaytime')], ['system', t('system'), t('followTheSystemSetting')]] as const).map(([value, label, note]) => (
+                <label key={value} className={`wcp-theme-opt t-${value}`}>
+                  <input type="radio" name="theme" checked={themeChoice === value} onChange={() => onTheme(value)} />
+                  <span className="wcp-swatch" aria-hidden><i /><i /><i /><i /></span>
+                  <strong>{label}</strong>
+                  <small>{note}</small>
+                </label>
+              ))}
+            </fieldset>
+          </Panel>}
 
-        {skinPicker && <Panel title={t('settings.skin')}>{skinPicker}</Panel>}
+          {skinPicker && <Panel className="wcp-skins" title={t('settings.skin')}>{skinPicker}</Panel>}
 
-        <Panel title={t('iconStyleTitle')}>
-          <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
-        </Panel>
-
-        <Panel title={t('settings.audio')}>
-          <SoundPackPicker />
-        </Panel>
-
-        <Panel title={t('motion')}>
-          <fieldset className="wc-seg">
-            <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
-            {([['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
-              <label key={v}><input type="radio" name="motion" checked={settings.motion === v} onChange={() => set('motion', v)} /><span>{l}</span></label>
-            ))}
-          </fieldset>
-          {name !== undefined && (
-            <>
-              <Switch label={t('moveEffects')} checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />
-              <p className="wc-hint">{t('moveEffectsHint')}</p>
-            </>
-          )}
-        </Panel>
-
-        <Panel title={t('chessboard')}>
-          <Switch label={t('showCoordinatesAH1')} checked={settings.coords} onChange={(v) => set('coords', v)} />
-          <Switch label={t('confirmBeforeResigning')} checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
-          <p className="wc-hint">{t('dragAPieceOrClick')}</p>
-        </Panel>
-
-        {name !== undefined && (
-          <Panel title="Hướng dẫn & Tour tương tác">
-            <p className="wc-hint">Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
-              {onReplayAccountTour && (
-                <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
-                  Xem lại giới thiệu tài khoản
-                </button>
-              )}
-              {onResetWeirdTour && (
-                <button
-                  type="button"
-                  className="wc-btn"
-                  onClick={() => {
-                    onResetWeirdTour();
-                    setWeirdTourResetNote(true);
-                  }}
-                >
-                  Đặt lại tour chế độ Weird
-                </button>
-              )}
-              <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
+          <Panel className="wcp-legal" title={tr("Điều khoản, Quy tắc & Pháp lý")}>
+            <div className="wcp-legal-links">
+              {legal.sections.map((sec) => (
+                <Link key={sec.id} className="wc-btn" to={`/terms?tab=${sec.id}`}>
+                  {sec.label}
+                </Link>
+              ))}
             </div>
-            {weirdTourResetNote && (
-              <p className="wc-hint" style={{ marginTop: 8 }}>
-                Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.
-              </p>
+            <p className="wc-hint">
+              {legal.versionLine}
+            </p>
+          </Panel>
+        </div>
+        <div className="wcp-settings-column">
+          <Panel title={t('iconStyleTitle')}>
+            <IconStylePicker value={settings.iconStyle} onChange={(style) => set('iconStyle', style)} />
+          </Panel>
+
+          <Panel title={t('motion')}>
+            <fieldset className="wc-seg">
+              <legend className="wc-hint wcp-legend">{t('boardEffectsAndScreenTransitions')}</legend>
+              {([['full', t('full')], ['reduce', t('reduced')]] as const).map(([v, l]) => (
+                <label key={v}><input type="radio" name="motion" checked={settings.motion === v} onChange={() => set('motion', v)} /><span>{l}</span></label>
+              ))}
+            </fieldset>
+            {name !== undefined && (
+              <>
+                <Switch label={t('moveEffects')} checked={settings.moveEffects} onChange={(v) => set('moveEffects', v)} />
+                <p className="wc-hint">{t('moveEffectsHint')}</p>
+              </>
             )}
           </Panel>
-        )}
 
-        {name !== undefined && (
-          <Panel title={t('account')}>
-            <p className="wcp-account"><PixelAvatar name={name} size={40} /> {t('signedInAs')} <b>{name}</b></p>
-            {onSignOut && <button className="wc-btn danger" onClick={onSignOut}>{t('signOut')}</button>}
+          <Panel title={t('settings.audio')}>
+            <SoundPackPicker />
           </Panel>
-        )}
+        </div>
+        <div className="wcp-settings-column">
+          <Panel title={t('chessboard')}>
+            <Switch label={t('showCoordinatesAH1')} checked={settings.coords} onChange={(v) => set('coords', v)} />
+            <Switch label={t('confirmBeforeResigning')} checked={settings.confirmResign} onChange={(v) => set('confirmResign', v)} />
+            <p className="wc-hint">{t('dragAPieceOrClick')}</p>
+          </Panel>
+
+          {name !== undefined && (
+            <Panel title={tr("Hướng dẫn & Tour tương tác")}>
+              <p className="wc-hint">{tr("Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.")}</p>
+              <div className="wcp-tour-actions">
+                {onReplayAccountTour && (
+                  <button type="button" className="wc-btn" onClick={onReplayAccountTour}>
+                    {tr("Xem lại giới thiệu tài khoản")}</button>
+                )}
+                {onResetWeirdTour && (
+                  <button
+                    type="button"
+                    className="wc-btn"
+                    onClick={() => {
+                      onResetWeirdTour();
+                      setWeirdTourResetNote(true);
+                    }}
+                  >
+                    {tr("Đặt lại tour chế độ Weird")}</button>
+                )}
+                <Link className="wc-btn" to="/guide"><Icon name="help" />{t('guide')}</Link>
+              </div>
+              {weirdTourResetNote && (
+                <p className="wc-hint" style={{ marginTop: 8 }}>
+                  {tr("Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.")}</p>
+              )}
+            </Panel>
+          )}
+
+          {name !== undefined && (
+            <Panel title={t('account')}>
+              <p className="wcp-account"><PixelAvatar name={name} size={40} /> {t('signedInAs')} <b>{name}</b></p>
+              {onSignOut && <button className="wc-btn danger" onClick={onSignOut}>{t('signOut')}</button>}
+            </Panel>
+          )}
+        </div>
       </main>
     </div>
   );

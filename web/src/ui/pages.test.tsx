@@ -127,12 +127,14 @@ describe('Menu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tìm trận Cổ điển' }));
     expect(onSearch).toHaveBeenCalledOnce();
   });
-  it('điều hướng và Khung kỹ năng Weird dẫn đúng đường dẫn', () => {
+  it('điều hướng và khung Sự kiện & Cập nhật dẫn đúng đường dẫn', () => {
     renderMenu();
     const navigation = within(screen.getByRole('navigation', { name: 'Điều hướng' }));
     const href = (name: string) => navigation.getByRole('link', { name }).getAttribute('href');
     expect(href('Sảnh xếp hạng')).toBe('/menu');
     expect(href('Cờ thường chung máy')).toBe('/local');
+    expect(href('Set up Weird')).toBe('/setup');
+    expect(href('Weird chung máy')).toBe('/weird');
     expect(href('Chơi với máy')).toBe('/bot');
     expect(href('Đấu cùng HLV')).toBe('/coach');
     expect(href('Bài tập (Puzzle)')).toBe('/puzzles');
@@ -141,12 +143,11 @@ describe('Menu', () => {
     expect(href('Xếp bàn cờ')).toBe('/editor');
     expect(href('Lịch sử')).toBe('/history');
     expect(href('Hướng dẫn')).toBe('/guide');
+    expect(href('Sự kiện & Tin tức')).toBe('/events');
     expect(href('Cài đặt')).toBe('/settings');
-    const weird = within(screen.getByRole('region', { name: 'Kỹ năng Weird' }));
-    expect(weird.getByRole('link', { name: 'Thử bộ kỹ năng' }).getAttribute('href')).toBe('/weird');
-    expect(weird.getByRole('link', { name: 'Hướng dẫn' }).getAttribute('href')).toBe('/guide');
-    expect(weird.getByRole('heading', { name: 'Grimoire Sắp có' })).toBeTruthy();
-    expect(weird.queryByRole('link', { name: /Grimoire/ })).toBeNull();
+    const updates = within(screen.getByRole('region', { name: 'Sự kiện & Cập nhật' }));
+    fireEvent.click(updates.getByRole('button', { name: /Tổng quan Sự kiện/ }));
+    expect(screen.getByRole('dialog', { name: 'Tổng quan Sự kiện & Thông báo' })).toBeTruthy();
   });
   it('mất kết nối có onRetry: hiện nút Thử lại', () => {
     const onRetry = vi.fn();
@@ -166,5 +167,26 @@ describe('Menu', () => {
   it('weirdRanked mở khoá radio Weird', () => {
     renderMenu({ weirdRanked: true, profile: { name: 'a', ratingWeird: 1450, ratingClassic: 1200 } });
     expect((screen.getByRole('radio', { name: /Weird/ }) as HTMLInputElement).disabled).toBe(false);
+  });
+  it('ẩn UI để xem nền và khôi phục bằng nút Hiện UI hoặc phím Escape', () => {
+    renderMenu();
+    const hideBtn = screen.getByRole('button', { name: 'Ẩn giao diện để xem nền' });
+    expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
+
+    fireEvent.click(hideBtn);
+    expect(document.querySelector('.wc-shell')!.className).toContain('wcp-bg-view');
+    expect(document.documentElement.classList.contains('wcp-bg-view-lock')).toBe(true);
+    const restoreBtn = screen.getByRole('button', { name: 'Hiện UI' });
+    fireEvent.click(restoreBtn);
+    expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
+    expect(document.documentElement.classList.contains('wcp-bg-view-lock')).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Hiện UI' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ẩn giao diện để xem nền' }));
+    expect(document.querySelector('.wc-shell')!.className).toContain('wcp-bg-view');
+    expect(document.documentElement.classList.contains('wcp-bg-view-lock')).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
+    expect(document.documentElement.classList.contains('wcp-bg-view-lock')).toBe(false);
   });
 });

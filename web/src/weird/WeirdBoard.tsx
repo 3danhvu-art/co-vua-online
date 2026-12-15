@@ -10,6 +10,7 @@ import type { MessageKey } from '../i18n/messages/vi';
 import PromotionPicker from '../game/PromotionPicker';
 import PixelBoard, { type Effect, type MoveFx } from '../ui/board';
 import type { Outcome } from '../ui/board-fx';
+import type { HorrorficMatch } from '../ui/horrorfic-fx';
 import { PixelDialog } from '../ui/components';
 import { useSkin } from '../ui/SkinProvider';
 import type { BadgeState, PieceCode } from '../ui/game-data';
@@ -28,9 +29,11 @@ type Props = {
   fx?: MoveFx | null;
   /** VFX một lần của nước cuối (AI 2); null khi đang xem lại nước cũ. */
   vfx?: VfxShots | null;
+  playVfxOnMount?: boolean;
   /** Game result for `resultSide` (default: the side at the bottom of the board). */
   result?: Outcome;
   resultSide?: Color;
+  horrorficMatch?: HorrorficMatch;
   onMove: (move: MoveInput) => void;
   /** Square of the piece being inspected (selected), or null. */
   onSelect?: (square: string | null) => void;
@@ -162,7 +165,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
 export default function WeirdBoard({
-  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, result, resultSide, onMove, onSelect, onSquareInspect, onSquarePreview,
+  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
   cardMode = null, onCardPick, onCardCancel, onGhost, reveal = false,
 }: Props) {
   const { t } = useLocale();
@@ -211,7 +214,7 @@ export default function WeirdBoard({
     },
   );
   const zombiePawns = new Set<string>();
-  state.board.forEach((piece, index) => {
+  shown.board.forEach((piece, index) => {
     if (piece?.type === 'z' || (piece?.type === 'p' && /^[e-h][1-8]$/.test(piece.id))) zombiePawns.add(squareName(index));
   });
 
@@ -245,9 +248,9 @@ export default function WeirdBoard({
     return true;
   }
 
-  // Ô bấm được cho lá bài (Trợ Quân: sau khi chọn loại; Tốt không đặt ở hàng cuối bàn phía mình).
+  // Ô bấm được cho lá bài (Trợ Quân: kéo preview hiện sẵn 3 hàng; khi bấm chọn thì sau khi chọn loại; Tốt không đặt ở hàng cuối bàn phía mình).
   const backRank = state.turn === 'w' ? '1' : '8';
-  const cardSquares = !cardMode || (cardMode.card === 'reinforce' && !reinforce)
+  const cardSquares = !cardMode || (cardMode.card === 'reinforce' && !cardMode.previewing && !reinforce)
     ? []
     : nextSquares(cardMode).filter((sq) => !(cardMode.card === 'reinforce' && reinforce === 'p' && sq[1] === backRank));
 
@@ -289,6 +292,7 @@ export default function WeirdBoard({
         zombiePawns={zombiePawns}
         orientation={side}
         selected={selected}
+        pickedSquares={cardMode?.picked}
         targets={[
           ...reach.filter((target) => !target.ability && !view.pieces[target.to]).map((target) => target.to),
           ...cardSquares.filter((sq) => !view.pieces[sq]),
@@ -302,6 +306,7 @@ export default function WeirdBoard({
         fx={fx}
         result={result}
         resultSide={resultSide}
+        horrorficMatch={horrorficMatch}
         mated={mated}
         canDrag={(sq) => targets(sq).length > 0}
         onSquare={onSquare}
@@ -312,7 +317,7 @@ export default function WeirdBoard({
         onMove={(from, to) => attempt(from, to)}
         label={t('weirdChessboard')}
         // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
-        overlay={<WeirdVfx state={shown} shots={vfx} orientation={orientation} pieceSrc={pieceSrc} />}
+        overlay={<WeirdVfx state={shown} shots={vfx} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />}
       />
       <PixelDialog
         open={choice !== null}
@@ -338,7 +343,7 @@ export default function WeirdBoard({
         </div>
       </PixelDialog>
       <PixelDialog
-        open={cardMode?.card === 'reinforce' && !reinforce}
+        open={cardMode?.card === 'reinforce' && !cardMode.previewing && !reinforce}
         title={t('cards.reinforceTitle')}
         onClose={() => onCardCancel?.()}
         actions={<button className="wc-btn ghost" onClick={() => onCardCancel?.()}>{t('cancel')}</button>}

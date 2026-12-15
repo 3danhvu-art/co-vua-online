@@ -15,7 +15,7 @@ export type PositionAnalysis = {
 
 export type AnalyzePosition = (movesBefore: readonly string[], actualLan: string) => Promise<PositionAnalysis>;
 export type ReviewOutcome = EngineReview & { permanentFailure?: true };
-export type ReviewFinishedGame = (moves: readonly string[]) => Promise<ReviewOutcome>;
+export type ReviewFinishedGame = (moves: readonly string[], signal?: AbortSignal) => Promise<ReviewOutcome>;
 
 export const NO_ENGINE_REVIEW: EngineReview = {
   status: 'not_configured', positions: 0, topMoveMatchRate: 0, avgCpLoss: 0, suspicious: false,

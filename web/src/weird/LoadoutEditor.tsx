@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { copyFor } from '../i18n/extended/copy';
+import { type PointerEvent, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, KING_CATEGORIES, type Loadout, loadoutErrors, PRESETS, presetFor } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
@@ -6,13 +8,21 @@ import { CATEGORY_NAME, type PieceCode, pieceSrc, SIDE_NAME } from '../ui/game-d
 import AbilityDemo from '../ui/AbilityDemo';
 import { pieceName } from './events';
 
+type SkillPointer = {
+  id: number;
+  code: AbilityCode;
+  x: number;
+  y: number;
+  dragging: boolean;
+};
+
 const BACK = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'] as const;
 const FILES = 'abcdefgh';
 const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'balanced', attack: 'attack', defense: 'defense' };
 
 function AbilityIcon({ code, small = false }: { code: AbilityCode; small?: boolean }) {
   const size = small ? 12 : 24;
-  return <img className="wcw-ability-icon" src={`${import.meta.env.BASE_URL}art/icons/${small ? 'small/' : ''}${code}.png`} width={size} height={size} alt="" />;
+  return <img className="wcw-ability-icon" src={`${import.meta.env.BASE_URL}art/icons/${small ? 'small/' : ''}${code}.png`} width={size} height={size} alt="" draggable={false} />;
 }
 
 /** 16 ô xuất phát của một bên: hàng tốt trước, hàng quân sau, như trên bàn. */
@@ -50,6 +60,9 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
   const [armed, setArmed] = useState<AbilityCode | null>(null);
   const [notice, setNotice] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [ghost, setGhost] = useState<{ code: AbilityCode; x: number; y: number } | null>(null);
+  const pointer = useRef<SkillPointer | null>(null);
+  const justDragged = useRef(false);
   const errors = loadoutErrors(side, value);
   const total = Object.values(value).reduce((n, codes) => n + codes.length, 0);
   const codesAt = (sq: string): readonly AbilityCode[] => value[sq] ?? [];
@@ -84,6 +97,43 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
     onChange(next);
   }
 
+  function startDrag(event: PointerEvent<HTMLButtonElement>, code: AbilityCode) {
+    if (event.button !== 0 || !event.isPrimary) return;
+    justDragged.current = false;
+    // Touch can scroll the skill list from the label, and drag from the icon.
+    if (event.pointerType !== 'mouse' && !(event.target as Element).closest('.wcw-skill-grip')) return;
+    pointer.current = { id: event.pointerId, code, x: event.clientX, y: event.clientY, dragging: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event: PointerEvent<HTMLButtonElement>) {
+    const active = pointer.current;
+    if (!active || active.id !== event.pointerId) return;
+    if (!active.dragging) {
+      if (Math.hypot(event.clientX - active.x, event.clientY - active.y) < 8) return;
+      active.dragging = true;
+      justDragged.current = true;
+      setPreview(active.code);
+      setArmed(active.code);
+      setNotice('');
+    }
+    setGhost({ code: active.code, x: event.clientX, y: event.clientY });
+  }
+
+  function finishDrag(event: PointerEvent<HTMLButtonElement>) {
+    const active = pointer.current;
+    if (!active || active.id !== event.pointerId) return;
+    pointer.current = null;
+    if (!active.dragging) return;
+    setGhost(null);
+    setArmed(null);
+    if (event.type !== 'pointerup') return;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-loadout-square]');
+    if (target?.dataset.loadoutSquare && event.currentTarget.closest('.wcw-editor')?.contains(target)) {
+      equip(target.dataset.loadoutSquare, active.code);
+    }
+  }
+
   return (
     <div className="wcw-editor">
       <section className="wc-panel wcw-kit">
@@ -107,16 +157,11 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
               <button
                 key={square}
                 type="button"
-                aria-label={`${name}${codes.length ? `: ${codes.map((c) => ABILITY_INFO[c].name).join(', ')}` : ''}`}
+                aria-label={`${name}${codes.length ? `: ${codes.map((c) => copyFor(t, ABILITY_INFO[c].name)).join(', ')}` : ''}`}
                 aria-pressed={selected === square}
                 className="wcw-editor-piece"
                 data-valid={armed ? !blocked(square, armed) : undefined}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const code = e.dataTransfer.getData('application/x-weird-skill') as AbilityCode;
-                  if (ABILITY_CODES.includes(code)) equip(square, code);
-                }}
+                data-loadout-square={square}
                 onClick={() => {
                   if (armed) return equip(square, armed);
                   setSelected(selected === square ? null : square);
@@ -141,35 +186,35 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
         <div className="wcw-preview" aria-live="polite">
           <AbilityDemo code={preview} />
           <div>
-            <strong>{ABILITY_INFO[preview].name}</strong> · {CATEGORY_NAME[ABILITY_INFO[preview].category]}
+            <strong>{copyFor(t, ABILITY_INFO[preview].name)}</strong> · {copyFor(t, CATEGORY_NAME[ABILITY_INFO[preview].category])}
             <p>{locale === 'vi' ? ABILITY_INFO[preview].text : t(`abilityHint.${preview}`)}</p>
           </div>
         </div>
       </section>
       <section className="wc-panel wcw-library">
         <h3>{selected ? t('weirdPlay.abilitiesOf', pieceName(selected, t)) : t('abilitySymbols')}</h3>
-        <p aria-live="polite">{notice || (armed ? t('kit.target', ABILITY_INFO[armed].name) : t('kit.help'))}</p>
+        <p aria-live="polite">{notice || (armed ? t('kit.target', copyFor(t, ABILITY_INFO[armed].name)) : t('kit.help'))}</p>
         <div className="wcw-skills">
           {ABILITY_CODES.map((code) => {
             const current = owner(code);
-            const name = ABILITY_INFO[code].name;
+            const name = copyFor(t, ABILITY_INFO[code].name);
             return (
               <div className="wcw-skill" key={code} data-preview={preview === code}>
-                <button type="button" draggable aria-pressed={armed === code}
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData('application/x-weird-skill', code);
-                    const icon = e.currentTarget.querySelector('img');
-                    if (icon) e.dataTransfer.setDragImage(icon, icon.width / 2, icon.height / 2);
-                    setPreview(code);
-                    setArmed(code);
-                  }}
-                  onDragEnd={() => setArmed(null)}
-                  onClick={() => {
+                <button type="button" className="wcw-skill-picker" aria-pressed={armed === code}
+                  onPointerDown={(event) => startDrag(event, code)}
+                  onPointerMove={moveDrag}
+                  onPointerUp={finishDrag}
+                  onPointerCancel={finishDrag}
+                  onLostPointerCapture={finishDrag}
+                  onClick={(event) => {
+                    if (event.detail !== 0 && justDragged.current) return;
                     setNotice('');
                     setPreview(code);
                     setArmed(armed === code ? null : code);
                   }}>
-                  <AbilityIcon code={code} />{name}
+                  <span className="wcw-skill-grip" onContextMenu={(event) => event.preventDefault()}>
+                    <AbilityIcon code={code} />
+                  </span>{name}
                 </button>
                 {current && <button className="wcw-remove" aria-label={t('kit.remove', name, current)}
                   onClick={() => equip(null, code)}>{current} ×</button>}
@@ -184,6 +229,11 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
           })}
         </div>
       </section>
+      {ghost && createPortal(
+        <div className="wcw-skill-ghost" aria-hidden style={{ left: ghost.x, top: ghost.y }}>
+          <AbilityIcon code={ghost.code} />
+        </div>, document.body,
+      )}
       {opponentNames && (
         <section aria-label={t('loadoutEditor.opponentCarries')}>
           <h4>{t('loadoutEditor.opponentCarries')}</h4>

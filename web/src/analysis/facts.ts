@@ -15,6 +15,8 @@ export type Facts = {
   drop: number;
   beforeWin: number;
   afterWin: number;
+  /** Mover-relative score used for the verdict when the played move was in MultiPV. */
+  comparisonScore?: Score;
   secondGap: number | null;
   legalMoves: number;
   trivialRecapture: boolean;
@@ -78,7 +80,9 @@ export function moveFacts(
   const afterMover = toWhite(after.score, mover);
   const beforeWin = winChance(beforeMover);
   const afterWin = winChance(afterMover);
-  const { isBest, drop } = reconcileMoveDrop(lan, before.best, before.lines, beforeMover, afterMover);
+  const { isBest, drop, reference } = reconcileMoveDrop(
+    lan, before.best, before.lines, beforeMover, afterMover, after.terminal,
+  );
   const secondGap =
     before.lines.length >= 2
       ? winChance(before.lines[0].score) - winChance(before.lines[1].score)
@@ -116,7 +120,8 @@ export function moveFacts(
   );
   const baseBoard = prevCapture ? new Chess(fenPrev) : beforeBoard;
   const b0 = balance(baseBoard, mover);
-  const afterLine = after.lines[0]?.moves ?? [];
+  // A one-move PV has no reply. Use the child PV to see a possible recapture.
+  const afterLine = reference && reference.moves.length > 1 ? reference.moves.slice(1) : after.lines[0]?.moves ?? [];
   const afterPlay = playLine(fenAfter, afterLine);
   const b1 = balance(afterPlay.chess, mover);
 
@@ -176,7 +181,7 @@ export function moveFacts(
   }
 
   return {
-    mover, lan, san: move.san, isBest, drop, beforeWin, afterWin,
+    mover, lan, san: move.san, isBest, drop, beforeWin, afterWin, comparisonScore: reference?.score,
     secondGap, legalMoves, trivialRecapture, book, sacrifice, mate, check, mateFound, mateMissed, mateAllowed,
     lost, gained, missedGain, evenTrade, better,
   };

@@ -18,7 +18,7 @@ describe('GuidePage', () => {
     expect(weatherSkills).toEqual(sharedSkills);
   });
 
-  it('hiển thị mục lục, 11 ability, 12 thẻ bài, 3 thời tiết, ký hiệu UI và 10 mức đánh giá', () => {
+  it('mặc định mở bản Đơn giản hóa (ít chữ, dễ hiểu) và chuyển sang bản Đầy đủ được', () => {
     render(
       <MemoryRouter>
         <GuidePage />
@@ -26,6 +26,20 @@ describe('GuidePage', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Hướng dẫn chơi WeirdChess' })).toBeTruthy();
+
+    // Mặc định đang ở tab Đơn giản hóa
+    const simpleTab = screen.getByRole('tab', { name: /Đơn giản hóa/ });
+    const fullTab = screen.getByRole('tab', { name: /Đầy đủ/ });
+    expect(simpleTab.getAttribute('aria-selected')).toBe('true');
+    expect(fullTab.getAttribute('aria-selected')).toBe('false');
+    expect(screen.getByRole('heading', { name: 'Chơi Weird trong 3 bước' })).toBeTruthy();
+    expect(screen.getByText('Shield')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Kỷ Băng Hà' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Mục lục hướng dẫn' })).toBeNull();
+
+    // Chuyển sang bản Đầy đủ
+    fireEvent.click(fullTab);
+    expect(fullTab.getAttribute('aria-selected')).toBe('true');
 
     const toc = within(screen.getByRole('navigation', { name: 'Mục lục hướng dẫn' }));
     expect(toc.getByRole('link', { name: /Luật Weird & Ẩn thông tin/ }).getAttribute('href')).toBe('#bat-dau');
@@ -36,33 +50,21 @@ describe('GuidePage', () => {
     expect(toc.getByRole('link', { name: /Các chế độ & Tính năng web/ }).getAttribute('href')).toBe('#tinh-nang');
     expect(toc.getByRole('link', { name: /Sắp ra mắt/ }).getAttribute('href')).toBe('#sap-ra-mat');
 
-    // Phần 3: Các chế độ & tính năng web
-    expect(screen.getByRole('heading', { name: /Đấu với Máy \(Stockfish 13 mức Elo\)/ })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /Đấu cùng Huấn luyện viên/ })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /Cửa hàng Skin, VFX & Wpoint/ })).toBeTruthy();
-
-    // Ability v2 đang chạy
     expect(screen.getByRole('heading', { name: 'Shield' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Struggle Round' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Bash Push' })).toBeTruthy();
-
-    // 12 thẻ bài đang chạy
-    expect(screen.getByRole('heading', { name: 'Hạ Nhiệt' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Trợ Quân' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Lượt Ma' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Sương Mù' })).toBeTruthy();
-
-    // 3 thời tiết × 2 kỹ năng đang chạy
-    expect(screen.getByRole('heading', { name: 'Kỷ Băng Hà' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Dung Nham' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Thảm Hoạ' })).toBeTruthy();
-    expect(screen.getByText('Tường Băng')).toBeTruthy();
-    expect(screen.getByText('Đá Lửa')).toBeTruthy();
-    expect(screen.getByText('Sụp Đổ')).toBeTruthy();
-
-    // 10 mức phân loại nước đi
     expect(screen.getByText('Tuyệt đỉnh')).toBeTruthy();
-    expect(screen.getByText('Sai nghiêm trọng')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Đấu với Máy \(Stockfish 13 mức Elo\)/ })).toBeTruthy();
+  });
+
+  it('mở thẳng bản Đầy đủ khi URL có ?view=full', () => {
+    render(
+      <MemoryRouter initialEntries={['/guide?view=full']}>
+        <GuidePage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('tab', { name: /Đầy đủ/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('navigation', { name: 'Mục lục hướng dẫn' })).toBeTruthy();
   });
 });
 
@@ -78,7 +80,7 @@ describe('QuickHelpButton & QuickHelpModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hướng dẫn nhanh' }));
 
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('heading', { name: 'Shield' })).toBeTruthy();
+    expect(within(dialog).getByText('Shield')).toBeTruthy();
 
     fireEvent.click(within(dialog).getByRole('tab', { name: '12 Thẻ bài' }));
     expect(within(dialog).getByRole('heading', { name: 'Trợ Quân' })).toBeTruthy();

@@ -7,14 +7,16 @@ import AnalysisBoard from './analysis/AnalysisBoard';
 import RequireAuth from './app/RequireAuth';
 import { submitAuth } from './app/auth';
 import { installUiClickSfx } from './audio/soundManager';
-import { useSettings } from './app/settings';
+import { MotionPreferenceContext, useSettings } from './app/settings';
 import Shell from './app/Shell';
 import SignedIn, { type SignedInView } from './app/SignedIn';
 import { useAccount } from './app/useAccount';
 import BotGame from './bot/BotGame';
 import CoursePage from './courses/CoursePage';
 import BoardEditor from './editor/BoardEditor';
+import EventsPage from './events/EventsPage';
 import GuidePage from './guide/GuidePage';
+import LegalPage from './legal/LegalPage';
 import { resetAccountTour, resetWeirdTours } from './guide/tourState';
 import History from './history/History';
 import { serverUrl, supabase } from './lib/supabase';
@@ -28,6 +30,7 @@ import { WalletProvider } from './shop/WalletContext';
 import { IconStyleContext } from './ui/GameIcon';
 import { useSkin } from './ui/SkinProvider';
 import { GuestLobby, Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
+import SetupPage from './ui/SetupPage';
 import { useTheme } from './ui/theme';
 import WeirdBot from './weird/WeirdBot';
 import WeirdLocal from './weird/WeirdLocal';
@@ -189,12 +192,17 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/bot" element={classic(<BotRoute moveEffects={settings.moveEffects} guest={!signed} />)} />
         <Route path="/weird" element={accountPage(<WeirdLocal />)} />
         <Route path="/weird-bot" element={accountPage(<WeirdBot />)} />
+        <Route path="/setup" element={accountPage(<SetupPage />)} />
         <Route path="/coach" element={accountPage(<BotRoute initialCoach="full" moveEffects={settings.moveEffects} />)} />
         <Route path="/puzzles" element={accountPage(<PuzzleGame userId={userId} client={client} />)} />
         <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />)} />
         <Route path="/analysis" element={accountPage(<AnalysisRoute />)} />
         <Route path="/editor" element={accountPage(<BoardEditor />)} />
         <Route path="/guide" element={route(<Shell {...chrome} back={back}><GuidePage /></Shell>)} />
+        <Route path="/terms" element={route(<Shell {...chrome} back={back}><LegalPage /></Shell>)} />
+        <Route path="/legal" element={<Navigate to="/terms" replace />} />
+        <Route path="/events" element={route(<Shell {...chrome} back={back}><EventsPage /></Shell>)} />
+        <Route path="/events/:eventId" element={route(<Shell {...chrome} back="/events"><EventsPage /></Shell>)} />
         <Route path="/shop" element={accountPage(<ShopPage />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
@@ -213,6 +221,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
 
   return (
     <IconStyleContext.Provider value={settings.iconStyle}>
+      <MotionPreferenceContext.Provider value={settings.motion}>
       <WalletProvider client={client} userId={userId}>
       {session ? (
         <SignedIn
@@ -233,6 +242,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         </SignedIn>
       ) : routes(null)}
       </WalletProvider>
+      </MotionPreferenceContext.Provider>
     </IconStyleContext.Provider>
   );
 }

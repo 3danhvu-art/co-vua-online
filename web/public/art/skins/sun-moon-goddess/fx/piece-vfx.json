@@ -1,0 +1,60 @@
+{
+  "skin": "sun-moon-goddess",
+  "rarity": "epic",
+  "generator": "pixelfx (web/scripts/skin-decor/sun_moon_vfx.mjs)",
+  "framePx": [
+    40,
+    40
+  ],
+  "pixelArt": {
+    "binaryAlpha": true,
+    "rendering": "pixelated"
+  },
+  "reducedMotion": "hidden",
+  "effects": {
+    "move": {
+      "event": "piece-landed-quiet",
+      "layer": "over-piece (z-index: 3)",
+      "pivot": [
+        20,
+        34
+      ],
+      "frames": 7,
+      "animatedFrames": 6,
+      "blankLastFrame": true,
+      "fps": 8,
+      "durationMs": 750,
+      "delayMs": 180,
+      "loop": false,
+      "clearCenterFromFrame": 2,
+      "strips": {
+        "sunMajor": "move-sun.png",
+        "moonMajor": "move-moon.png",
+        "sunPawn": "move-pawn-sun.png",
+        "moonPawn": "move-pawn-moon.png"
+      }
+    },
+    "capture": {
+      "event": "piece-landed-capture",
+      "layer": "over-piece (z-index: 5)",
+      "pivot": [
+        20,
+        20
+      ],
+      "frames": 9,
+      "animatedFrames": 8,
+      "blankLastFrame": true,
+      "fps": 8,
+      "durationMs": 1000,
+      "delayMs": 180,
+      "loop": false,
+      "clearCenterFromFrame": 2,
+      "strips": {
+        "sunRoyal": "capture-sun-royal.png",
+        "moonRoyal": "capture-moon-royal.png",
+        "sunLight": "capture-sun-light.png",
+        "moonLight": "capture-moon-light.png"
+      }
+    }
+  }
+}

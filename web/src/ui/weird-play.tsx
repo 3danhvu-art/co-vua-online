@@ -1,8 +1,9 @@
+import { copyFor } from '../i18n/extended/copy';
 /**
  * Weird local (two players, one screen): loadout setup and the play table.
  * Presentational: Dev's web/src/weird/WeirdLocal.tsx owns the state and the rules from shared/.
  */
-import { type ReactNode, useId, useState, useRef, useEffect } from 'react';
+import { type PointerEvent, type ReactNode, useId, useState, useRef, useEffect } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
 import { QuickHelpButton } from '../guide/QuickHelpModal';
 import { Icon, Panel } from './components';
@@ -104,9 +105,9 @@ function PresetCard({ preset, side, name, checked, onPick }: {
       <span className="wcw-preset-meta">{t('setupSummary', s.pieces, s.pawns)}</span>
       <span className="wcw-preset-count">
         {ABILITIES.filter((a) => s.count[a]).map((a) => (
-          <span key={a} title={ABILITY[a].name}>
+          <span key={a} title={copyFor(t, ABILITY[a].name)}>
             <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
-            <span className="wc-sr">{ABILITY[a].name}</span>{t('symbol')}{s.count[a]}
+            <span className="wc-sr">{copyFor(t, ABILITY[a].name)}</span>{t('symbol')}{s.count[a]}
           </span>
         ))}
       </span>
@@ -144,18 +145,19 @@ export function LoadoutPicker({ side, presets, value, onChange, pieceSrc }: {
 
 /** Ability legend: the 11 abilities grouped by category. */
 export function AbilityLegend() {
+  const { t } = useLocale();
   return (
     <>
       {CATEGORY_ORDER.map((cat) => (
         <section key={cat}>
-          <h3 className="wcw-legend-group">{CATEGORY_NAME[cat]}</h3>
+          <h3 className="wcw-legend-group">{copyFor(t, CATEGORY_NAME[cat])}</h3>
           <ul className="wcw-legend">
             {ABILITIES.filter((a) => ABILITY[a].category === cat).map((a) => (
               <li key={a}>
                 <span className={`wc-badge wc-ab-${a}`} aria-hidden>{ABILITY[a].mark}</span>
                 <span>
-                  <strong>{ABILITY[a].name}</strong>
-                  <span className="wcw-legend-text">{ABILITY[a].text}</span>
+                  <strong>{copyFor(t, ABILITY[a].name)}</strong>
+                  <span className="wcw-legend-text">{t(`abilityHint.${a}`)}</span>
                 </span>
               </li>
             ))}
@@ -242,12 +244,13 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
       <div className="wcw-roster" data-expanded={expanded}>
         <button className="wcw-player-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           <b>{label ?? t(SIDE_NAME[side])}</b>
+          {active && !over && <span className="wcw-turn">{t('toMove')}</span>}
           <span aria-hidden>{expanded ? '−' : '+'}</span>
         </button>
         {/* 8 tên ability của bên này, không kèm vị trí; chỗ duy nhất được nêu tên ability chưa lộ. */}
         <ul className="wcw-names" aria-label={t('weirdPlay.abilitiesOf', t(SIDE_NAME[side]))} data-ability-names>
           {names.map((name) => {
-            const code = ABILITIES.find((id) => name.startsWith(ABILITY[id].name));
+            const code = ABILITIES.find((id) => name.startsWith(copyFor(t, ABILITY[id].name)));
             return (
               <li key={name} title={name}>
                 {code && <img className="wcw-ability-icon" width={20} height={20} alt="" src={`${import.meta.env.BASE_URL}art/icons/${code}.png`} />}
@@ -257,7 +260,6 @@ function SideRow({ side, label, names, active, over, pieceSrc }: {
           })}
         </ul>
       </div>
-      {active && !over && <span className="wcw-turn">{t('toMove')}</span>}
     </li>
   );
 }
@@ -305,6 +307,14 @@ export function WeirdTable({
 }) {
   const { t } = useLocale();
   const [showMatch, setShowMatch] = useState(false);
+  function switchOnTouch(event: PointerEvent<HTMLButtonElement>, match: boolean) {
+    // A touch drag can suppress the next synthetic click on mobile Chromium.
+    if (event.pointerType === 'touch' && event.isPrimary &&
+        event.currentTarget.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+      setShowMatch(match);
+    }
+  }
+
   const intel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (squarePick) {
@@ -319,21 +329,20 @@ export function WeirdTable({
     const area = viewport.current;
     const board = surface.current;
     if (!area || !board) return;
-    let lastWidth = 0;
     function fit() {
       if (!area || !board) return;
-      const wasPanning = area.hasAttribute('data-pan');
-      const pan = area.scrollWidth > area.clientWidth;
-      area.toggleAttribute('data-pan', pan);
-      area.tabIndex = pan ? 0 : -1;
-      if (pan && (!wasPanning || lastWidth !== area.clientWidth)) area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2;
-      lastWidth = area.clientWidth;
+      const available = Math.floor((window.visualViewport?.height ?? window.innerHeight) -
+        Math.max(0, area.getBoundingClientRect().top));
+      const height = `${available}px`;
+      if (area.style.getPropertyValue('--card-available-height') !== height) {
+        area.style.setProperty('--card-available-height', height);
+      }
       const styles = getComputedStyle(area);
       const rack = parseFloat(styles.getPropertyValue('--card-size')) + parseFloat(styles.getPropertyValue('--card-edge'));
       const top = parseFloat(styles.getPropertyValue('--card-top'));
       const gaps = 2 * parseFloat(styles.getPropertyValue('--card-gap'));
-      const available = (window.visualViewport?.height ?? window.innerHeight) - Math.max(0, area.getBoundingClientRect().top);
-      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + (pan ? 40 : 18) <= available);
+      const padding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      area.toggleAttribute('data-full-cards', board.offsetHeight + rack + top + gaps + padding <= available);
     }
     fit();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
@@ -367,8 +376,8 @@ export function WeirdTable({
       </div>
       {cards && <div className="wcw-card-bottom">{cards.hand}</div>}
       <div className="wcw-switch wc-board-tabs">
-        <button aria-pressed={!showMatch} onClick={() => setShowMatch(false)}>{t('weather.title')} · {t('abilitySymbols')}</button>
-        <button aria-pressed={showMatch} onClick={() => setShowMatch(true)}>{t('moveList')} · {t('gameLog')}</button>
+        <button type="button" aria-pressed={!showMatch} onClick={() => setShowMatch(false)} onPointerUp={(event) => switchOnTouch(event, false)}>{t('weather.title')} · {t('abilitySymbols')}</button>
+        <button type="button" aria-pressed={showMatch} onClick={() => setShowMatch(true)} onPointerUp={(event) => switchOnTouch(event, true)}>{t('moveList')} · {t('gameLog')}</button>
       </div>
       <div ref={intel} className="wcw-aside wcw-intel" data-current={!showMatch}>
         {evaluation}
@@ -412,7 +421,6 @@ export function WeirdTable({
       <div className="wcw-card-viewport" ref={viewport} role="region" aria-label={t('weirdChessboard')}>
         {table}
       </div>
-      <p className="wcw-card-pan">{t('cards.pan')}</p>
     </div>
   );
 }

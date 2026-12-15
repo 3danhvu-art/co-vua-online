@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/LocaleProvider';
+import { translateContent, translateCopy } from '../i18n/extended/copy';
 import { useMemo } from 'react';
 import { SpotlightTour, type TourStep } from './SpotlightTour';
 import { accountTourKey } from './tourState';
@@ -13,14 +15,16 @@ export default function AccountOnboarding({
   userId: string;
   name: string;
 }) {
+  const { locale } = useLocale();
+  const tr = (s: string, ...values: string[]) => translateCopy(locale, s, ...values);
   const steps = useMemo<readonly TourStep[]>(
-    () => [
+    () => translateContent<readonly TourStep[]>(locale, [
       {
         id: 'welcome-profile',
         target: '.wcp-profile',
         kicker: 'Chào mừng tài khoản mới',
         icon: '/art/pieces/wk.png',
-        title: `Xin chào ${name || 'kỳ thủ'}!`,
+        title: translateCopy(locale, 'Xin chào {0}!', name || translateCopy(locale, 'kỳ thủ')),
         body: 'Tài khoản của bạn đã sẵn sàng. Hệ thống sẽ tự động lưu điểm Elo, lịch sử ván đấu, Wpoint và tiến độ giải Puzzle/Khóa học của bạn.',
         tip: 'Bạn có thể bỏ qua giới thiệu này bất kỳ lúc nào và mở lại sau trong Sảnh hoặc Cài đặt.',
       },
@@ -60,21 +64,21 @@ export default function AccountOnboarding({
       {
         id: 'welcome-weird-panel',
         target: '.wcp-lobby-weird',
-        kicker: 'Sẵn sàng vào trận',
+        kicker: 'Thông báo & Cập nhật',
         icon: '/art/icons/weather/ice.png',
-        title: '11 Kỹ năng Weird & Trang Hướng dẫn',
-        body: 'Di chuột vào từng biểu tượng kỹ năng ở khung này để xem nhanh tác dụng, chơi thử 2 người chung máy tại /weird hoặc mở trang Hướng dẫn chi tiết bất kỳ lúc nào.',
-        cta: { label: 'Xem trang Hướng dẫn đầy đủ', to: '/guide' },
+        title: 'Sự kiện & Cập nhật mới',
+        body: 'Bảng bên phải sẽ hiển thị mọi sự kiện, mùa giải và bản cập nhật mới của WeirdChess. Bạn có thể thiết lập sẵn kỹ năng & thẻ bài trong mục Set up Weird ở menu trái.',
+        cta: { label: 'Mở trang Set up Weird', to: '/setup' },
       },
-    ],
-    [name],
+    ]),
+    [name, locale],
   );
 
   return (
     <SpotlightTour
       tourId={accountTourKey(userId)}
       scope="account"
-      label="Giới thiệu tính năng cho tài khoản mới"
+      label={tr("Giới thiệu tính năng cho tài khoản mới")}
       steps={steps}
     />
   );

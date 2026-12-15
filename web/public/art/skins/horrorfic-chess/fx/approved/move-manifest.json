@@ -1,0 +1,155 @@
+{
+  "skin": "horrorfic-chess",
+  "trigger": "move",
+  "version": "review-02-soft-pawns",
+  "columns": 18,
+  "frameMs": 50,
+  "nativeFramePx": [
+    40,
+    40
+  ],
+  "loop": false,
+  "placement": "Quiet non-captures only. Play both strips in sync once from move start. Overlay follows moving piece for the first 250 ms then stays on its square. Echo stays at empty origin, behind the piece. Queen uses two additional stencilled silhouettes sampled from origin frames 7 and 8, one and two ticks behind. Knight arcs 13 px above its landing path. Resolve pawn by actual sprite. Skull and zombie FX end by 650 ms; hold transparent remainder. No promo, capture, disabled motion or replay scrubbing.",
+  "assets": {
+    "wp": {
+      "rider": {
+        "file": "move-wp-rider.png",
+        "sha256": "45cdc5e45cc9ed75f2f2d87ea49ae67d5f3da8ffcdc9a7f97b180a3b36c069b5"
+      },
+      "origin": {
+        "file": "move-wp-origin.png",
+        "sha256": "130bf22689c9ee8d89e95e2f9a047076ef529b95a1b56a814adfbfe23df33ec8"
+      }
+    },
+    "wz": {
+      "rider": {
+        "file": "move-wz-rider.png",
+        "sha256": "f45fd7a235a937d98485cc3a39d2d4755aec6aee81e5d8d666c90f59aff87ff1"
+      },
+      "origin": {
+        "file": "move-wz-origin.png",
+        "sha256": "ea92e65e8fd74ab8821a03ffaae12333eb6382f23c4ff792f939120637c2d281"
+      }
+    },
+    "wn": {
+      "rider": {
+        "file": "move-wn-rider.png",
+        "sha256": "1ec232fea1141d8e361ca0007fff5562751eac0e2ecc48b10d697b1cb8de1114"
+      },
+      "origin": {
+        "file": "move-wn-origin.png",
+        "sha256": "5c0558c6562f21a357070cc7c7da9dc21278cc03055cba4ae20d083ef7390003"
+      }
+    },
+    "wb": {
+      "rider": {
+        "file": "move-wb-rider.png",
+        "sha256": "150c60cac2d35d38eb41b4c38514cd9a76be0f966beb43f048a99bbb1b79e5d6"
+      },
+      "origin": {
+        "file": "move-wb-origin.png",
+        "sha256": "8f8626e5794f2bb5723ccd8d1a8e34e959071a8d9dca8829f203f88b786ac9cc"
+      }
+    },
+    "wr": {
+      "rider": {
+        "file": "move-wr-rider.png",
+        "sha256": "0ed0b01023553cfa20406bf39c4617325bbe37cda112c7bb0b9b5b8c6bb3b4db"
+      },
+      "origin": {
+        "file": "move-wr-origin.png",
+        "sha256": "440b4025fd3e1e3f388a0ee9bc319744d6b1254835afd8ebcb2e57c8209ac79c"
+      }
+    },
+    "wq": {
+      "rider": {
+        "file": "move-wq-rider.png",
+        "sha256": "61f2922a31890cf46b9561eb5a9006e1d3f7c56952c3e2660323918a5c291db0"
+      },
+      "origin": {
+        "file": "move-wq-origin.png",
+        "sha256": "2e6e4e494526870171f6924b1f2b8e085b9f193eb98ff9b0bd25ad3ca322f76d"
+      }
+    },
+    "wk": {
+      "rider": {
+        "file": "move-wk-rider.png",
+        "sha256": "37a1dba3e7ae2a9f1fcb19137830a73a6d8f915d9475e71793e8fd70b9a2d473"
+      },
+      "origin": {
+        "file": "move-wk-origin.png",
+        "sha256": "7bd2daadc21171a0ddb342e4e3ab845712f64913386cf50a8770b4c7aba7ca63"
+      }
+    },
+    "bp": {
+      "rider": {
+        "file": "move-bp-rider.png",
+        "sha256": "df01b59a3fb44f2973a5db7503d8b9b52b3c658a82662b0cc9f534ee9c0efb11"
+      },
+      "origin": {
+        "file": "move-bp-origin.png",
+        "sha256": "2194b0a4e3a7d28f69bc9da79e89b35166994476c4ed09c6c919c9bf7138280b"
+      }
+    },
+    "bz": {
+      "rider": {
+        "file": "move-bz-rider.png",
+        "sha256": "e15bf91bdc0f09c3da05948ffcefd07974705826ba7ca71a132271809b0d6b24"
+      },
+      "origin": {
+        "file": "move-bz-origin.png",
+        "sha256": "1333a0a7fe50f109e0b63c416898124e7d6f4950d06746f3879693553a18328c"
+      }
+    },
+    "bn": {
+      "rider": {
+        "file": "move-bn-rider.png",
+        "sha256": "394e6a49c1795375abff927aca6ebc49c5be7fb3a54fda7e4578364f307349fc"
+      },
+      "origin": {
+        "file": "move-bn-origin.png",
+        "sha256": "013c7bb9881c793d353853f86efe17bbe3a9df4c9a503722f6170e714fc00232"
+      }
+    },
+    "bb": {
+      "rider": {
+        "file": "move-bb-rider.png",
+        "sha256": "2cc6232f94e61df6a356d5399112ea2c59beb4b3dc30825ca4d07a93dc3ab73e"
+      },
+      "origin": {
+        "file": "move-bb-origin.png",
+        "sha256": "c2badacaf2887f3d02ca24777b773e9c2f845aae97936e43ee06f8b6611557f1"
+      }
+    },
+    "br": {
+      "rider": {
+        "file": "move-br-rider.png",
+        "sha256": "8c46e6f811cd296dcfd1fd837bf201ac618464d0322f53e7b3d3462e6ad8d4aa"
+      },
+      "origin": {
+        "file": "move-br-origin.png",
+        "sha256": "9cf42b07d1d650366a0bd34470f3dddcd5e3f356d7a885f0ede62ebd4b19f20c"
+      }
+    },
+    "bq": {
+      "rider": {
+        "file": "move-bq-rider.png",
+        "sha256": "67c226142f319c5760ff4466cada9a755dfff1878cd88a263ff9084d4f09e0fe"
+      },
+      "origin": {
+        "file": "move-bq-origin.png",
+        "sha256": "147b62e294b7c4fd2353945a418e0e6deb0c1aa15542a4edc9b72291f5277e51"
+      }
+    },
+    "bk": {
+      "rider": {
+        "file": "move-bk-rider.png",
+        "sha256": "dc6f8f2b8bb0c566fbe57d363f5e3d0d6f5d4b0dd030a83c5ae0ee41329c3303"
+      },
+      "origin": {
+        "file": "move-bk-origin.png",
+        "sha256": "158eb499c8ddf708abae35a2d45bfdcaac9e42d265a266b37d3ba3deed68d6ce"
+      }
+    }
+  }
+}

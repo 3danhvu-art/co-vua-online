@@ -1,16 +1,19 @@
 import { useLayoutEffect, useRef } from 'react';
 import { type Color, replay, statusOf } from 'shared';
-import { playSfx } from './soundManager';
+import { useSkin } from '../ui/SkinProvider';
+import { promotionSfx, resultSfx, skinMoveSfx } from './skinSfx';
+import { playSfx, soundManager } from './soundManager';
 import type { SfxName } from './themes';
 
 export type ClassifyMoveSfxOptions = {
+  skinId?: string;
   fen?: string;
   perspectiveColor?: Color;
   skipOutcome?: boolean;
   pieceOnly?: boolean;
 };
 
-/** Xác định SFX chuẩn cho nước đi cuối cùng (ưu tiên: kết thúc ván > chiếu > phong cấp > nhập thành > ăn quân > đi thường). */
+/** Xác định SFX chuẩn cho nước đi cuối cùng (ưu tiên kết quả, sau đó hiệu ứng phong cấp riêng của skin). */
 export function classifyChessMoveSfx(
   moves: readonly string[],
   options: ClassifyMoveSfxOptions = {},
@@ -22,30 +25,47 @@ export function classifyChessMoveSfx(
     if (!last) return null;
     const status = statusOf(chess);
 
+    const skin = options.skinId ?? 'default';
     if (!options.pieceOnly && !options.skipOutcome && status.over) {
-      if (status.reason === 'checkmate') {
-        return outcomeSfx(status.winner, options.perspectiveColor);
-      }
-      return 'game-draw';
+      return outcomeSfx(status.winner, options.perspectiveColor, skin);
     }
 
-    if (chess.inCheck()) return 'check';
+    // Keep the promotion animation audible even when the new piece gives check.
+    if (last.promotion && skin !== 'default') {
+      const cue = promotionSfx(skin, last.color);
+      if (cue !== 'promote') return cue;
+    }
+    if (chess.inCheck()) {
+      if (skin !== 'pet-board') return skinMoveSfx(skin, last.color, 'check');
+      // A discovered check belongs to the revealed attacker. On a double check prefer the moved piece.
+      const king = chess.findPiece({ type: 'k', color: chess.turn() })[0];
+      const attackers = chess.attackers(king, last.color);
+      const from = attackers.includes(last.to) ? last.to : attackers[0];
+      return skinMoveSfx(skin, last.color, 'check', from && chess.get(from)?.type);
+    }
     if (last.promotion || last.flags.includes('p')) return 'promote';
     if (last.flags.includes('k') || last.flags.includes('q')) return 'castle';
-    if (last.captured || last.flags.includes('c') || last.flags.includes('e')) return 'capture';
-    return 'move';
+    const capture = last.captured || last.flags.includes('c') || last.flags.includes('e');
+    return skinMoveSfx(skin, last.color, capture ? 'capture' : 'move', last.piece);
   } catch {
     return null;
   }
 }
 
-export type UseMoveSfxOptions = ClassifyMoveSfxOptions & {
+export function useSfxSkin() {
+  const { skin } = useSkin();
+  useLayoutEffect(() => { void soundManager.preloadSkinSfx(skin.id); }, [skin.id]);
+  return skin.id;
+}
+
+export type UseMoveSfxOptions = Omit<ClassifyMoveSfxOptions, 'skinId'> & {
   enabled?: boolean;
 };
 
 /** Phát SFX mỗi khi danh sách nước đi tăng thêm (bỏ qua lúc khởi tạo từ localStorage hoặc khi lùi/reset). */
 export function useMoveSfx(moves: readonly string[], options: UseMoveSfxOptions = {}): void {
   const { fen, perspectiveColor, skipOutcome, pieceOnly, enabled = true } = options;
+  const skinId = useSfxSkin();
   const prevRef = useRef({ len: moves.length, fen });
 
   useLayoutEffect(() => {
@@ -57,18 +77,26 @@ export function useMoveSfx(moves: readonly string[], options: UseMoveSfxOptions 
     prevRef.current.len = moves.length;
     if (!steppedOne || !enabled) return;
 
-    const sfx = classifyChessMoveSfx(moves, { fen, perspectiveColor, skipOutcome, pieceOnly });
-    if (sfx) playSfx(sfx);
-  }, [moves.length, fen, perspectiveColor, skipOutcome, pieceOnly, enabled]);
+    const sfx = classifyChessMoveSfx(moves, { skinId, fen, perspectiveColor, skipOutcome, pieceOnly });
+    // A decisive move-derived result can only come from checkmate.
+    if (sfx) playResultOrMove(sfx, skinId, sfx === 'skin-crimson-win' || sfx === 'skin-crimson-lose');
+  }, [moves.length, skinId, fen, perspectiveColor, skipOutcome, pieceOnly, enabled]);
 }
 
 export type GameEndLike = {
   winner: Color | null;
+  reason?: string;
 };
 
-export function outcomeSfx(winner: Color | null, perspectiveColor?: Color): SfxName {
-  if (winner === null) return 'game-draw';
-  return perspectiveColor && winner !== perspectiveColor ? 'game-lose' : 'game-win';
+export function outcomeSfx(winner: Color | null, perspectiveColor?: Color, skin = 'default'): SfxName {
+  const result = winner === null ? 'draw' : perspectiveColor && winner !== perspectiveColor ? 'lose' : 'win';
+  // With no personal perspective the shared board celebrates the winner.
+  return resultSfx(skin, perspectiveColor ?? winner ?? 'w', result);
+}
+
+export function playResultOrMove(sound: SfxName, skin: string, checkmate: boolean) {
+  if (skin === 'royal-crimson' && checkmate) playSfx('skin-crimson-mate');
+  playSfx(sound);
 }
 
 /** Phát SFX thắng/hoà/thua một lần khi kết quả ván cờ chuyển từ chưa kết thúc -> đã kết thúc. */
@@ -77,6 +105,7 @@ export function useOutcomeSfx(
   perspectiveColor?: Color,
   overrideSfx?: SfxName | null,
 ): void {
+  const { skin } = useSkin();
   const prevRef = useRef<GameEndLike | null | undefined>(outcome);
 
   useLayoutEffect(() => {
@@ -84,13 +113,14 @@ export function useOutcomeSfx(
     prevRef.current = outcome;
     if (!becameOver || !outcome) return;
 
-    if (overrideSfx !== undefined) {
-      if (overrideSfx) playSfx(overrideSfx);
-      return;
-    }
-
-    playSfx(outcomeSfx(outcome.winner, perspectiveColor));
-  }, [outcome, perspectiveColor, overrideSfx]);
+    if (overrideSfx === null) return;
+    const side = perspectiveColor ?? outcome.winner ?? 'w';
+    const cue = overrideSfx === 'game-win' ? resultSfx(skin.id, side, 'win')
+      : overrideSfx === 'game-lose' ? resultSfx(skin.id, side, 'lose')
+      : overrideSfx === 'game-draw' ? resultSfx(skin.id, side, 'draw')
+      : overrideSfx ?? outcomeSfx(outcome.winner, perspectiveColor, skin.id);
+    playResultOrMove(cue, skin.id, outcome.reason === 'checkmate');
+  }, [outcome, perspectiveColor, overrideSfx, skin.id]);
 }
 
 /** Phát 'clock-low' một lần mỗi khi đồng hồ người chơi vượt xuống ngưỡng cảnh báo (<= thresholdMs). */

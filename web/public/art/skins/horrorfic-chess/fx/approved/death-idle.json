@@ -1,0 +1,93 @@
+{
+  "skin": "horrorfic-chess",
+  "event": "outcome/lose",
+  "version": "preview-03-death-only",
+  "width": 112,
+  "height": 112,
+  "frameMs": 40,
+  "deathFrames": 23,
+  "idleFrames": 50,
+  "nativeSquare": 40,
+  "terminal": {
+    "indexZeroBased": 22,
+    "source": "Horrorfic-Ket-van-v1",
+    "reason": "Last visible fully defeated pose before the old king is restored. The approved pixel layers are unchanged."
+  },
+  "idleBehavior": "Keep the exact terminal layers fixed. Repeat idle over them only; the idle layer never touches a visible base pixel.",
+  "reducedMotion": "Skip the opening and loop; keep the exact terminal frame.",
+  "reset": "New game, leave the board, VFX off, or another skin. See README.md.",
+  "assets": {
+    "w": {
+      "death": {
+        "under": {
+          "file": "lose-w-under.png",
+          "sha256": "e4cce2b15b35e365549d22c61a13147e6c569c24a8cffce2147a1115b8a46f8d"
+        },
+        "body": {
+          "file": "lose-w-body.png",
+          "sha256": "84ede4d3fea097404d07a7bff49abc197f84b0749363b42c60708ee74120bb62"
+        },
+        "over": {
+          "file": "lose-w-over.png",
+          "sha256": "9e1354e996d7047ac0bf56fe3f3ce8c0c6920a87b0a61a97d351b85916f28285"
+        }
+      },
+      "terminal": {
+        "under": {
+          "file": "lose-w-terminal-under.png",
+          "sha256": "728030c694432aa389cf5540aaa0ecbd24b90a2ad4eeab0db0f3c981b61a00ef"
+        },
+        "body": {
+          "file": "lose-w-terminal-body.png",
+          "sha256": "e998880eacad83a0f4dce5f369050768671b9a9ba8b2a41bbc0f255376003a41"
+        },
+        "over": {
+          "file": "lose-w-terminal-over.png",
+          "sha256": "00f248e756dd4304aff29fe054e15edae817a19d19768d7dfe906947c484fea6"
+        }
+      },
+      "idle": {
+        "over": {
+          "file": "lose-w-death-idle-over.png",
+          "sha256": "89c1236774b7809ef96dabe72261374120652e3a63a239e296d9aa23e7bc4fdc"
+        }
+      }
+    },
+    "b": {
+      "death": {
+        "under": {
+          "file": "lose-b-under.png",
+          "sha256": "e4cce2b15b35e365549d22c61a13147e6c569c24a8cffce2147a1115b8a46f8d"
+        },
+        "body": {
+          "file": "lose-b-body.png",
+          "sha256": "2219885f631b587786a53f71c1126a89b8b31ad8ceb0b5ba2d0f41633c69fe1a"
+        },
+        "over": {
+          "file": "lose-b-over.png",
+          "sha256": "2e2eb418ea192e2b13564b149f6fceb33adf405e989be4e5b862b2f0fe777d81"
+        }
+      },
+      "terminal": {
+        "under": {
+          "file": "lose-b-terminal-under.png",
+          "sha256": "728030c694432aa389cf5540aaa0ecbd24b90a2ad4eeab0db0f3c981b61a00ef"
+        },
+        "body": {
+          "file": "lose-b-terminal-body.png",
+          "sha256": "1f10467e6f60956ef25250ef2c6cce55edcc405819e5f8fb950148327dc48404"
+        },
+        "over": {
+          "file": "lose-b-terminal-over.png",
+          "sha256": "455ed4fb13252a7169da78b2359f7c177faa1bd3504841ef4f80f819abd8dfa3"
+        }
+      },
+      "idle": {
+        "over": {
+          "file": "lose-b-death-idle-over.png",
+          "sha256": "2110e96260dfa56f7e3ff3b37d9e134c9a7cabd37dddf9c97f5b7e6cc7b5150b"
+        }
+      }
+    }
+  }
+}

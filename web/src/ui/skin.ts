@@ -23,6 +23,8 @@ export const SKINS: Record<string, SkinDef> = {
   'pet-board': { id: 'pet-board', baseTheme: 'light', pieces: true, preview: true },
   // Huyền thoại: theo Ngày/Đêm (Ngày phe trắng, Đêm phe đen).
   [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true },
+  'sun-moon-goddess': { id: 'sun-moon-goddess', baseTheme: null, pieces: true, preview: true },
+  'minimalist': { id: 'minimalist', baseTheme: null, pieces: true, preview: true },
 };
 
 const KEY = 'wc-skin';
@@ -55,6 +57,23 @@ export function applySkin(id: string, root: HTMLElement = document.documentEleme
   const skin = getSkin(id, registry);
   root.dataset.skin = skin.id;
   if (skin.baseTheme) root.dataset.theme = skin.baseTheme;
+  pickMinimalScene(root);
+}
+
+/** Hai cảnh của skin Tối Giản: vịnh băng (fjord) và khu Bauhaus trên bàn cờ khổng lồ (campus). */
+export const MINIMAL_SCENES = ['fjord', 'campus'] as const;
+export type MinimalSceneId = (typeof MINIMAL_SCENES)[number];
+
+/**
+ * Cảnh Tối Giản của lần mở trang này: chọn ngẫu nhiên một lần rồi giữ tới khi tải lại (data-min-scene trên root), nên
+ * đổi skin qua lại hay đổi Ngày/Đêm vẫn cùng một cảnh. CSS (skins/minimalist.css) và hoạt ảnh nền đều đọc từ đây.
+ */
+export function pickMinimalScene(root: HTMLElement = document.documentElement, random: () => number = Math.random): MinimalSceneId {
+  const now = root.dataset.minScene;
+  if (now === 'fjord' || now === 'campus') return now;
+  const scene = MINIMAL_SCENES[Math.min(MINIMAL_SCENES.length - 1, Math.floor(random() * MINIMAL_SCENES.length))]!;
+  root.dataset.minScene = scene;
+  return scene;
 }
 
 /** Giao diện cố định của skin đang gắn trên root, hoặc null nếu theo Ngày/Đêm. */
