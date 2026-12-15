@@ -567,6 +567,8 @@ export default {
   "weirdEngine.reviewLine": "建議走法",
   "weirdEngine.ghostMove": "假走：{0} → {1}",
   "weirdEngine.playedAction": "實戰：{0}",
+  "weirdEngine.cardComparison": "{0}局勢估算（1 分 ≈ 1 個兵）：出牌 {1} · 留牌（{2}）{3}。",
+  "weirdEngine.cardEstimate": "僅比較局勢，未充分考慮保留這張牌在後續回合的價值，因此不予評級。",
   "weirdEngine.specialReview": "此走法可以重播。幽靈回合或卡牌選擇僅作有限分析，因此不顯示評級。",
   "weirdEngine.reviewNotice": "回顧會使用雙方完整的技能與牌組。開始回顧後，本局就不能悔棋。",
   "weirdLocal.overNote": "沒有合法的吃子走法：吃掉剩下這些棋子會觸發效果，讓我方的王被將軍。",

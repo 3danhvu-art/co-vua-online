@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ABILITIES_PER_SIDE, ABILITY_INFO, type AbilityCode, type Played, isCardAction, isGhostAction, isMoveAction, isReviveAction, type MoveKind, WEIRD_JUDGE_PROFILES,
+  ABILITIES_PER_SIDE, ABILITY_INFO, type AbilityCode, type Played, isCardAction, isGhostAction, isMoveAction, isReviveAction, type MoveKind, WEIRD_JUDGE_PROFILES, WEIRD_MATE,
   type WeirdAction, type WeirdAnalysis, type WeirdState, weirdHintSnapshot,
 } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -170,7 +170,7 @@ export default function WeirdAnalysisPanel(props: { state: WeirdState } & (
   | { mode: 'review'; played?: WeirdAction; review: ReviewPosition }
 )) {
   const { state, mode, played, review } = props;
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const request = useMemo<WeirdAnalysisRequest>(() => mode === 'hint'
     ? { state: weirdHintSnapshot(state), mode }
     : { state, mode, played, progress: true }, [state, mode, played]);
@@ -184,6 +184,16 @@ export default function WeirdAnalysisPanel(props: { state: WeirdState } & (
   const ready = result && result !== 'error' ? result : undefined;
   const suggested = ready?.actionLine ?? ready?.line ?? [];
 
+  // Both numbers come from the same completed iteration as the visible depth,
+  // not from a possibly shallower final message after scrubbing back.
+  const cardScore = (score: number) => {
+    if (Math.abs(score) >= WEIRD_MATE - WEIRD_JUDGE_PROFILES.browser.review.maxDepth) {
+      return t(score > 0 ? 'gameWon' : 'gameLost');
+    }
+    return (score / 100).toLocaleString(locale, {
+      minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero',
+    });
+  };
   const display = (action: WeirdAction) => {
     if (isGhostAction(action)) {
       return action.ghost ? t('weirdEngine.ghostMove', action.ghost.from, action.ghost.to) : t('cards.skipGhost');
@@ -219,7 +229,16 @@ export default function WeirdAnalysisPanel(props: { state: WeirdState } & (
               {progress.interrupted && <> · {t('analysisFailed')}</>}
             </p>}
             {suggested.length > 0 && limitNote && <p className="wcw-note">{limitNote}</p>}
-            {ready.specialActions && <p className="wcw-note">{t('weirdEngine.specialReview')}</p>}
+            {mode === 'review' && played && isCardAction(played) && ready.keepCard
+              && ready.playedScore !== undefined && !ready.limitedBy ? (
+                <>
+                  <p data-card-comparison>
+                    {t('weirdEngine.cardComparison', t(state.turn === 'w' ? 'white' : 'black'),
+                      cardScore(ready.playedScore), display(ready.keepCard.move), cardScore(ready.keepCard.score))}
+                  </p>
+                  <p className="wcw-note">{t('weirdEngine.cardEstimate')}</p>
+                </>
+              ) : ready.specialActions && <p className="wcw-note">{t('weirdEngine.specialReview')}</p>}
             {played && (
               <p>
                 {t('weirdEngine.playedAction', display(played))}

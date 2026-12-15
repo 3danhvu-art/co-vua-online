@@ -567,6 +567,8 @@ export default {
   "weirdEngine.reviewLine": "建议走法",
   "weirdEngine.ghostMove": "假走：{0} → {1}",
   "weirdEngine.playedAction": "实战：{0}",
+  "weirdEngine.cardComparison": "{0}局势估算（1 分 ≈ 1 个兵）：出牌 {1} · 留牌（{2}）{3}。",
+  "weirdEngine.cardEstimate": "仅比较局势，未充分考虑保留这张牌在后续回合的价值，因此不予评级。",
   "weirdEngine.specialReview": "此走法可以重放。幽灵回合或卡牌选择仅作有限分析，因此不显示评级。",
   "weirdEngine.reviewNotice": "复盘会使用双方的完整配置。开始复盘后，本局无法悔棋。",
   "weirdLocal.overNote": "剩余的吃子走法均不合法，因为目标棋子的效果会让己方王处于被将军的状态。",

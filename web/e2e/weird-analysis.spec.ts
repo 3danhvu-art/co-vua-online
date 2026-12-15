@@ -192,3 +192,37 @@ test('Worker Weird trình duyệt không chạy Deep và chỉ chấm điểm kh
   console.log(JSON.stringify({ preflight: 'weird-browser-light', sparseHint: hint.final.depth,
     sparseReview: review.final.depth, routineReview: { depth: result.depth, nodes: result.nodes, ms: Math.round(routineReview.ms) } }));
 });
+
+test('Weird Bot: chỉ so sánh thẻ với giữ thẻ trong Xem lại, tách nước đi tiếp trong cùng lượt', async ({ page }) => {
+  const seed = 13;
+  const moves: WeirdAction[] = [
+    { card: 'cool', hand: handIndex(seed, 'cool'), targets: ['a2'] },
+    { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' }, { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
+  ];
+  const replay = replayWeird(loadouts, moves, seed, decks);
+  expect(weirdStatus(replay.state)).toMatchObject({ over: true, reason: 'checkmate' });
+  await page.goto('/');
+  await signInTestProfile(page);
+  const save = { v: 1, cardRules: 2, level: 'medium', human: 'b', white, black, decks, seed, moves };
+  await page.evaluate((data) => {
+    localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
+    localStorage.setItem('wc:tour:account:e2e-player', '1');
+    localStorage.setItem('co-vua:weird-may', JSON.stringify(data));
+  }, save);
+  await page.goto('/weird-bot');
+  const comparison = page.locator('[data-card-comparison]');
+  const review = page.getByRole('button', { name: 'Xem lại ván', exact: true });
+  await expect(review).toBeVisible();
+  await expect(comparison).toHaveCount(0);
+  await review.click();
+  await expect(comparison).toContainText(/Ước tính cho Trắng.*đánh thẻ .*giữ thẻ \([a-h][1-8] → [a-h][1-8]/);
+  await expect(page.locator('[data-review-search="finished"]')).toBeVisible({ timeout: 14_000 });
+  const saved = await comparison.innerText();
+  await expect(page.getByRole('status').filter({ hasText: 'Ước tính cho Trắng' }).locator('[data-kind]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Nước sau', exact: true }).click();
+  await expect(page.getByText(/Đã chơi: f2 → f3/)).toBeVisible();
+  await expect(comparison).toHaveCount(0);
+  await page.getByRole('button', { name: 'Nước trước', exact: true }).click();
+  await expect(comparison).toHaveText(saved);
+});
