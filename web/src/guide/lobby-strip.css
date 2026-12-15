@@ -51,6 +51,36 @@
   image-rendering: pixelated;
 }
 
+/* Use the authored aspect ratios, not the narrow sidebar crop. */
+.wcl-localized-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wcl-banner-art:has(.wcl-localized-art) {
+  aspect-ratio: 1200 / 156;
+  max-height: none;
+}
+
+/* Align arrows to the image center, independent of translated caption height. */
+.wcl-strip:has(.wcl-localized-art) {
+  container-type: inline-size;
+}
+.wcl-strip:has(.wcl-localized-art) .wcl-edge-btn {
+  top: 6.5cqw;
+}
+
+/* The art contains the title; keep the localized heading in the accessibility tree. */
+.wcl-banner-link:has(.wcl-localized-art) .wcl-banner-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Sleek compact pixel caption bar cleanly beneath the full-bleed artwork */
 .wcl-banner-bar {
   display: grid;
@@ -236,6 +266,21 @@
   .wcl-banner-art {
     aspect-ratio: 16 / 5;
     max-height: 136px;
+  }
+  .wcl-banner-art:has(.wcl-localized-art) {
+    aspect-ratio: 640 / 200;
+  }
+  .wcl-strip:has(.wcl-localized-art) .wcl-edge-btn {
+    top: 15.625cqw;
+    width: clamp(22px, 7vw, 28px);
+  }
+  .wcl-strip:has(.wcl-localized-art) .wcl-edge-btn.prev { left: 4px; }
+  .wcl-strip:has(.wcl-localized-art) .wcl-edge-btn.next { right: 4px; }
+  .wcl-strip:has(.wcl-localized-art) .wcl-dots {
+    top: 3px;
+    right: 4px;
+    gap: 3px;
+    padding: 2px 4px;
   }
   .wcl-banner-bar {
     grid-template-columns: minmax(0, 1fr);

@@ -43,7 +43,7 @@ for (const mode of ['no-preference', 'reduce'] as const) {
     const bars = page.locator('.wcev-bar-list .wcev-card-bg');
     for (const [i, id] of sets.entries()) await expectArt(bars.nth(i), banner(id));
     await expectArt(bars.last(), 'update-news.png');
-    await expectArt(page.locator('.wcl-banner-img'), banner('02-horrorfic'));
+    await expectArt(page.locator('.wcl-banner-img'), `lobby-localized/vi/horrorfic-lobby-1200x156.${ext}`);
     await overview.click();
     await expectArt(page.locator('.wcev-stage-hero img'), cover('01-sun-moon'));
     await page.keyboard.press('Escape');

@@ -9,6 +9,7 @@ import { loadCourseProgress } from '../courses/storage';
 import { onProgressMerged } from '../lib/supabaseProgress';
 import { PUZZLES } from '../puzzles/data';
 import { loadPuzzleProgress } from '../puzzles/storage';
+import LobbyBannerArt, { lobbyArtBase } from './LobbyBannerArt';
 import './lobby-strip.css';
 
 export const LOBBY_STRIP_INTERVAL_MS = 10_000;
@@ -140,6 +141,8 @@ export default function LobbyShowcaseStrip({
   if (count === 0) return null;
 
   const current = banners[safeIdx];
+  const hero = items ? undefined : lobbyArtBase(current.id, locale);
+  const loading = safeIdx === 0 ? 'eager' : 'lazy';
   const go = (next: number) => setSlideIdx((next + count) % count);
 
   return (
@@ -160,13 +163,17 @@ export default function LobbyShowcaseStrip({
         aria-label={`${current.title} — ${current.ctaLabel}`}
       >
         <div className="wcl-banner-art">
-          <EventArt
-            className="wcl-banner-img"
-            artSet={current.artSet}
-            variant="banner"
-            fallback={current.image}
-            loading={safeIdx === 0 ? 'eager' : 'lazy'}
-          />
+          {hero ? (
+            <LobbyBannerArt key={hero} base={hero} fallback={current.image} loading={loading} />
+          ) : (
+            <EventArt
+              className="wcl-banner-img"
+              artSet={current.artSet}
+              variant="banner"
+              fallback={current.image}
+              loading={loading}
+            />
+          )}
         </div>
         <div className="wcl-banner-bar">
           <span className="wcl-banner-kicker">{current.kicker}</span>
