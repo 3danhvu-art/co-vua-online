@@ -9,14 +9,18 @@ async function expectArt(img: Locator, file: string) {
   )).toBe(true);
 }
 
-for (const mode of ['no-preference', 'reduce'] as const) {
-  test(`event art: lobby, popup and event pages (${mode})`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: mode });
+for (const [os, game] of [
+  ['no-preference', 'full'],
+  ['reduce', 'full'],
+  ['no-preference', 'reduce'],
+] as const) {
+  test(`event art: lobby, popup and event pages (OS ${os}, game ${game})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: os });
     const gifs: string[] = [];
     page.on('request', (req) => {
       if (req.url().includes('/art/events/') && req.url().endsWith('.gif')) gifs.push(req.url());
     });
-    const ext = mode === 'reduce' ? 'png' : 'gif';
+    const ext = os === 'reduce' || game === 'reduce' ? 'png' : 'gif';
     const banner = (id: string) => `${id}-banner-800x120.${ext}`;
     const cover = (id: string) => `${id}-cover-640x300.${ext}`;
 
@@ -26,6 +30,11 @@ for (const mode of ['no-preference', 'reduce'] as const) {
       localStorage.setItem('wc-theme', 'light');
     });
     await signInTestProfile(page);
+    if (game === 'reduce') {
+      await page.goto('/settings');
+      await page.getByRole('radio', { name: 'Giảm tối đa' }).check();
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
+    }
     await page.goto('/menu');
     await page.getByRole('button', { name: 'Để sau' }).click();
     const overview = page.locator('.wcev-hub-btn');
@@ -60,7 +69,22 @@ for (const mode of ['no-preference', 'reduce'] as const) {
     const cards = page.locator('.wcev-event-stack img.wcev-cover-img');
     await expect(cards).toHaveCount(sets.length);
     for (const [i, id] of sets.entries()) await expectArt(cards.nth(i), cover(id));
-    if (mode === 'reduce') expect(gifs).toEqual([]);
+    if (game === 'reduce') {
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
+      for (const [i, id] of sets.entries()) await expectArt(cards.nth(i), cover(id));
+    }
+    if (ext === 'png') expect(gifs).toEqual([]);
+    if (game === 'reduce') {
+      await page.getByRole('link', { name: 'Cài đặt', exact: true }).click();
+      await page.getByRole('radio', { name: 'Đầy đủ', exact: true }).check();
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+      await page.goBack();
+      for (const [i, id] of sets.entries()) {
+        await expectArt(cards.nth(i), `${id}-cover-640x300.gif`);
+        expect(gifs.some((url) => url.endsWith(`/${id}-cover-640x300.gif`))).toBe(true);
+      }
+    }
   });
 }
 

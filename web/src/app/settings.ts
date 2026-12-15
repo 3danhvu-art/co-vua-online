@@ -1,7 +1,9 @@
-import { useLayoutEffect, useState } from 'react';
+import { createContext, useLayoutEffect, useState } from 'react';
 import type { Settings } from '../ui/pages';
 
 export const DEFAULT_SETTINGS: Settings = { motion: 'full', coords: true, confirmResign: true, iconStyle: 'pixel', moveEffects: true };
+
+export const MotionPreferenceContext = createContext<Settings['motion']>(DEFAULT_SETTINGS.motion);
 
 export function loadSettings(storage?: Storage): Settings {
   try {
