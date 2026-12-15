@@ -75,10 +75,9 @@ export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph:
   shiftTile: card('shiftTile', '⇄', 'tile'),
   stun: card('stun', '✱', 'control'),
   expose: card('expose', '◉', 'control'),
-  supply: card('supply', '✚', 'support'),
   reinforce: card('reinforce', '♟', 'special'),
-  ghost: card('ghost', '◌', 'special'),
   fog: card('fog', '≈', 'special'),
+  revive: card('revive', '✦', 'special'),
 };
 
 export const cardFrame = (category: CardCategory): string =>

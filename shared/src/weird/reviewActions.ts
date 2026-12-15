@@ -1,9 +1,9 @@
-import type { WeirdState } from './board';
+import { nameOf, type WeirdState } from './board';
 import { CARD_INFO } from './cards/catalog';
 import { ghostMoves } from './cards/effects/ghost';
 import { cardBlock, cardTargets } from './cards/play';
 import type { CardInput } from './cards/types';
-import { isCardAction, isGhostAction, isMoveAction, legalMoves, viewMoves, type WeirdAction } from './game';
+import { isCardAction, isGhostAction, isMoveAction, isReviveAction, legalMoves, viewMoves, type WeirdAction } from './game';
 import type { WeirdMove } from './moves';
 
 const REINFORCE: NonNullable<CardInput['piece']>[] = ['q', 'r', 'b', 'n', 'p'];
@@ -13,6 +13,7 @@ export function sameReviewAction(candidate: WeirdAction, input: WeirdAction): bo
     && input.promotion === candidate.promotion && (!input.via || input.via === candidate.via);
   if (isGhostAction(candidate)) return isGhostAction(input)
     && input.ghost?.from === candidate.ghost?.from && input.ghost?.to === candidate.ghost?.to;
+  if (isReviveAction(candidate)) return isReviveAction(input) && input.revive === candidate.revive;
   if (isCardAction(candidate)) return isCardAction(input) && input.card === candidate.card && input.hand === candidate.hand
     && input.piece === candidate.piece && (input.targets ?? []).join(' ') === (candidate.targets ?? []).join(' ');
   return 'swap' in input && input.swap === candidate.swap;
@@ -21,6 +22,7 @@ export function sameReviewAction(candidate: WeirdAction, input: WeirdAction): bo
 /** Xét bàn thật và các ô có thể bấm theo góc nhìn (va chạm Sương Mù / bóng giả).
  *  Sau khi sinh ứng viên, Review luôn xác thực bằng playAction nếu ván có bài. */
 export function reviewBoardMoves(state: WeirdState): readonly WeirdMove[] {
+  if (state.cards?.pendingRevive) return [];
   const real = legalMoves(state);
   if (!state.cards?.ghost && !state.cards?.fog) return real;
   const unique = new Map<string, WeirdMove>();
@@ -33,11 +35,14 @@ export function reviewBoardMoves(state: WeirdState): readonly WeirdMove[] {
   return [...unique.values()];
 }
 
-/** Chỉ các hành động bổ sung nằm trong phạm vi Review: nước giả/bỏ qua, hoặc lá tính nước khi hết nước bàn. */
+/** Chỉ các hành động bổ sung nằm trong phạm vi Review: phục sinh, nước giả/bỏ qua, hoặc lá tính nước khi hết nước bàn. */
 export function reviewSpecialActions(state: WeirdState): WeirdAction[] {
   const cards = state.cards;
   if (!cards) return [];
-  if (cards.ghost?.color === state.turn && cards.ghost.turns > 0) {
+  if (cards.pendingRevive?.color === state.turn) {
+    return [{ revive: null }, ...cards.pendingRevive.squares.map((sq) => ({ revive: nameOf(sq) }))];
+  }
+  if (cards.ghost?.color === state.turn && cards.ghost.turns > 0 && !cards.ghost.paused) {
     return [{ ghost: null }, ...ghostMoves(state).map((ghost) => ({ ghost }))];
   }
   if (legalMoves(state).length) return [];

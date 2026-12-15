@@ -14,7 +14,7 @@ export type QuickHelpTab = 'ability' | 'cards' | 'weather' | 'markers' | 'moves'
 
 const TABS: readonly { id: QuickHelpTab; label: string }[] = [
   { id: 'ability', label: '11 Ability' },
-  { id: 'cards', label: '12 Thẻ bài' },
+  { id: 'cards', label: '11 Thẻ bài' },
   { id: 'weather', label: 'Thời tiết' },
   { id: 'markers', label: 'Ký hiệu' },
   { id: 'moves', label: 'Đánh giá nước' },

@@ -26,7 +26,10 @@ export default function WeirdEngineBar({ result, status, orientation, review = f
     label = weirdScoreLabel(cp);
     description = label;
   }
-  if (result && result !== 'error' && result.score === null) description = t('noEvaluation');
+  if (!status.over && (result === 'error' || result?.score === null)) {
+    description = t('noEvaluation');
+    label = '—';
+  }
   const busy = !status.over && result !== 'error' && (!result || !!result.preview);
   const leftShare = whiteShare === undefined ? 50 : whiteOnLeft ? whiteShare : 100 - whiteShare;
 

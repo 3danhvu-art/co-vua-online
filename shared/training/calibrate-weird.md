@@ -20,7 +20,9 @@ Trên cùng góc nhìn của bên đi, công cụ so sánh điểm tĩnh của s
 
 Trọng số 1,00 áp dụng cho lợi ích ròng ước tính của **một** nước ăn tốt nhất của bên đến lượt trong ván có thời tiết. Phép tính vẫn trừ rủi ro bị bắt lại và giới hạn giá trị còn lại của quân đã bị thời tiết đe dọa. Ván không có thời tiết giữ hệ số 0,42. Chỉ có 16 thế trong tập kiểm tra nhạy với trọng số này. Kết quả đo mức gần nhau giữa hai cách tính điểm trong cùng engine. Muốn kết luận về sức chơi hoặc Elo cần đối chứng thêm bằng các trận đấu độc lập.
 
-## Chấm nước đã chơi
+## Chấm nước đã chơi ở đợt 4
+
+Xem [đợt 5](selfplay/phase5/README.md) để biết cách chấm hiện tại, gồm cả so sánh đánh và giữ thẻ theo luật v2.
 
 Ở chế độ xem lại, engine so sánh nước người chơi chọn với nước tốt nhất trong cùng vòng tìm kiếm hoàn tất. Mỗi bên có thể dùng kỹ năng khi đi quân. Các lần đánh bài, đổi bài, hành động Lượt Ma và thế đang có sương hoặc bóng giả được bỏ qua khi gắn nhãn. Cây tìm kiếm chưa xét các lựa chọn đánh thẻ bài.
 

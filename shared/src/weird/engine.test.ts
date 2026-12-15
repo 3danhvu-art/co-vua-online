@@ -120,7 +120,7 @@ describe('Weird engine', () => {
     const base = withWeather(setup('k7/7p/8/8/8/8/7P/4K1N1 w - - 0 1'), {
       kind: 'ice', tiles: [{ skill: 'wall', squares: [parseSquare('d4')!], left: 4 }],
     });
-    const ghost = playAction(withHand(base, 'w', ['ghost']), { card: 'ghost', hand: 0 });
+    const ghost = playAction(withHand(base, 'w', ['reinforce']), { card: 'reinforce', hand: 0, targets: ['a1'], piece: 'n' });
     if (!ghost || ghost === 'forbidden') throw new Error('Expected Ghost');
     const samples: [WeirdState, WeirdAction][] = [
       [base, { from: 'g1', to: 'f3' }],
@@ -264,13 +264,13 @@ describe('Weird engine', () => {
 
 
   it('Review phát lại nước giả hoặc bỏ nước giả; Hint không nhận đường thật', () => {
-    const s = withHand(setup('k7/7p/8/8/8/8/7P/4K1N1 w - - 0 1'), 'w', ['ghost']);
+    const s = withHand(setup('k7/7p/8/8/8/8/7P/4K1N1 w - - 0 1'), 'w', ['reinforce']);
     const ok = (state: WeirdState, input: WeirdAction) => {
       const r = playAction(state, input);
       if (!r || r === 'forbidden') throw new Error('Invalid regression fixture action');
       return r.state;
     };
-    const ghost = ok(s, { card: 'ghost', hand: 0 });
+    const ghost = ok(s, { card: 'reinforce', hand: 0, targets: ['a1'], piece: 'n' });
     const fake = { ghost: { from: 'g1', to: 'f3' } }, pass = { ghost: null };
     const moved = ok(ghost, fake);
     expect(playWeird(ghost, { from: 'g1', to: 'e2' })).toBeNull();
@@ -303,8 +303,8 @@ describe('Weird engine', () => {
   });
 
   it('Review dùng luật bóng giả cho nước Tốt ăn hụt, rồi vẫn đi tiếp được', () => {
-    const s = withHand(setup('k7/8/8/8/4p3/8/8/4K1N1 w - - 0 1'), 'w', ['ghost']);
-    const activated = playAction(s, { card: 'ghost', hand: 0 });
+    const s = withHand(setup('k7/8/8/8/4p3/8/8/4K1N1 w - - 0 1'), 'w', ['reinforce']);
+    const activated = playAction(s, { card: 'reinforce', hand: 0, targets: ['a1'], piece: 'n' });
     if (!activated || activated === 'forbidden') throw new Error('Expected Ghost');
     const fake = playAction(activated.state, { ghost: { from: 'g1', to: 'f3' } });
     if (!fake || fake === 'forbidden') throw new Error('Expected decoy');
@@ -343,13 +343,13 @@ describe('Weird engine', () => {
 
   it('phân biệt thế chỉ có thể đánh bài với thế hết ván', () => {
     const fen = '8/3p4/8/8/8/6q1/5k2/7K w - - 0 1';
-    const s = withHand(setup(fen), 'w', ['supply', 'reinforce']);
+    const s = withHand(setup(fen), 'w', ['cool', 'reinforce']);
     expect(weirdStatus(s).over).toBe(false);
     expect(legalMoves(s)).toHaveLength(0);
     const card = { card: 'reinforce', hand: 1, targets: ['a1'], piece: 'r' } as const;
     const r = analyseWeird(s, { mode: 'review', maxDepth: 2, maxNodes: 4096, played: card, evaluate: () => 0 });
     expect(r).toMatchObject({ line: [], depth: 2, best: null, specialActions: true,
-      actionLine: [card, expect.objectContaining({ from: expect.any(String) })] });
+      actionLine: [card, expect.objectContaining({ ghost: null })] });
     expect(reviewSpecialActions(s).every((a) => 'card' in a && a.card === 'reinforce')).toBe(true);
     const played = playAction(s, r.actionLine![0]);
     if (!played || played === 'forbidden') throw new Error('Expected legal reinforce');
@@ -363,7 +363,7 @@ describe('Weird engine', () => {
     const square = parseSquare('d2')!;
     const s = withHand(withWeather(setup('k7/8/8/8/8/8/6PP/r6K w - - 0 1'), {
       kind: 'ice', tiles: [{ skill: 'wall', squares: [square], left: 4 }],
-    }), 'w', ['breakTile', 'shiftTile', 'supply']);
+    }), 'w', ['breakTile', 'shiftTile', 'cool']);
     expect(weirdStatus(s)).toEqual({ over: false, turn: 'w', check: true });
     expect(legalMoves(s)).toHaveLength(0);
     const card = { card: 'shiftTile', hand: 1, targets: ['d2', 'd1'] } as const;

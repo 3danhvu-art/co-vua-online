@@ -3,6 +3,7 @@ import { CARD_CODES, type CardCode, type Color, DECK_PRESETS, DECK_SIZE, type De
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { CARD, cardIcon } from '../ui/game-data';
+import { archiveBeforeReplacing, LegacyStorageNotice, readStored } from './legacyStorage';
 
 export const DECK_KEY = 'weird.deck.v1';
 const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'deck.preset.balanced', trick: 'deck.preset.trick' };
@@ -10,23 +11,38 @@ const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'deck.preset.balanc
 /** Khoá lưu: hai người một máy lưu riêng từng bên (weird.deck.v1.w / .b), đấu máy dùng khoá chung. */
 const keyOf = (side?: Color) => (side ? `${DECK_KEY}.${side}` : DECK_KEY);
 
-/** Bộ đã lưu nếu hợp lệ, không thì bộ mẫu đầu tiên. */
-export function loadDeck(side?: Color): Deck {
+function parseDeck(raw: string | null): Deck | null {
   try {
-    const data = JSON.parse(localStorage.getItem(keyOf(side)) ?? 'null') as unknown;
-    if (Array.isArray(data) && deckErrors(data as Deck).length === 0) return data as Deck;
+    const data: unknown = JSON.parse(raw ?? 'null');
+    return Array.isArray(data) && deckErrors(data as Deck).length === 0 ? data as Deck : null;
   } catch {
-    // Bản lưu hỏng: dùng bộ mẫu.
+    return null;
   }
-  return DECK_PRESETS[0].deck;
 }
 
-function saveDeck(deck: Deck, side?: Color) {
+/** Bộ đã lưu nếu hợp lệ, không thì bộ mẫu đầu tiên. Việc đọc không ghi/xoá bộ cũ. */
+export function loadDeck(side?: Color): Deck {
+  return parseDeck(readStored(keyOf(side))) ?? DECK_PRESETS[0].deck;
+}
+
+export function saveDeck(deck: Deck, side?: Color): boolean {
+  if (deckErrors(deck).length > 0) return false;
   try {
-    localStorage.setItem(keyOf(side), JSON.stringify(deck));
+    const key = keyOf(side);
+    const previous = localStorage.getItem(key);
+    if (previous !== null && parseDeck(previous) === null) archiveBeforeReplacing(key, previous);
+    localStorage.setItem(key, JSON.stringify(deck));
+    return true;
   } catch {
-    // Trình duyệt chặn lưu: vẫn chơi được.
+    // Nếu không thể sao lưu thì không ghi đè bộ cũ.
+    return false;
   }
+}
+
+export function LegacyDeckNotice({ side }: { side?: Color }) {
+  const storageKey = keyOf(side);
+  const current = readStored(storageKey);
+  return <LegacyStorageNotice storageKey={storageKey} kind="deck" blocked={parseDeck(current) === null ? current : null} />;
 }
 
 /** Danh sách lá của một bộ kèm số bản (công khai cho đối thủ lúc chuẩn bị, spec 2.1). */
@@ -73,6 +89,7 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
 
   return (
     <section className="wc-panel wcw-deck" aria-label={t('spellCards')}>
+      <LegacyDeckNotice side={side} />
       <div role="group" aria-label={t('deck.presets')} className="wcw-choice">
         {DECK_PRESETS.map((p) => (
           <button key={p.id} type="button" className="wc-btn" onClick={() => onChange(p.deck)}>

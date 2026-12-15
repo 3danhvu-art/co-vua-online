@@ -3,7 +3,7 @@ import { crown } from './abilities/struggle';
 import { live, other, parseSquare, step, type Piece, type PieceType, type WeirdState } from './board';
 import { emptyFactors, total, type SideFactors, type WeirdFactors } from './factors';
 import { warnings } from './weather/env';
-import { legalMoves } from './game';
+import { isGhostActive, legalMoves } from './game';
 import { abilityCandidates, applyMove, type Applied, type WeirdMove } from './moves';
 
 export const PIECE_VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
@@ -203,7 +203,11 @@ export function scoreTactics(state: WeirdState, { sides, reach, zones }: Positio
   const holes = zones.collapse;
   const potentials = { w: potential(), b: potential() };
   const enemy = other(state.turn);
-  const moves = legalMoves(state);
+  // Cùng giá trị một lượt bị buộc bỏ. Khi giải chiếu, pha đi giả tạm dừng.
+  const ghost = isGhostActive(state);
+  if (ghost) scores[state.turn].tempo -= 34;
+  // Không thưởng nước bắt quân trên bàn khi người chơi chỉ được chọn ô hồi sinh hoặc đi giả.
+  const moves = ghost || state.cards?.pendingRevive ? [] : legalMoves(state);
   if (state.extra !== null) scores[state.turn].extra += rookTempo(moves, holes);
   else if (moves.length === 1 && moves[0].kind === 'pass') scores[state.turn].tempo -= 34;
   inspectMoves(state, moves, potentials[state.turn], potentials[enemy], sides[enemy].control, holes, losses, captureWeight);

@@ -10,17 +10,18 @@ export function useWeirdReview(
   { start, state, status, played, last }: ReturnType<typeof useWeirdGame>,
   { moves, reviewUnlocked }: { moves: readonly WeirdAction[]; reviewUnlocked?: boolean },
   onReview: () => void,
+  botTurn = false,
 ) {
   const { t } = useLocale();
   const [cursor, setCursor] = useState<number | null>(null);
   const step = status.over && reviewUnlocked ? cursor : null;
   const boardState = step === null ? state : step === 0 ? start : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
-  const showEval = step !== null || boardStatus.over || !(boardState.cards?.fog || boardState.cards?.ghost
+  const showEval = step !== null || boardStatus.over || !(boardState.cards?.fog || boardState.cards?.ghost || boardState.cards?.pendingRevive
     || boardState.board.some(piece => piece?.masked && !piece.known));
   const previous = step === null ? undefined : moves[step - 1];
   const lastMove = step === null ? last : previous && isMoveAction(previous) ? previous : null;
-  const live = useWeirdAnalysis(boardState, 'public', step === null && showEval && !boardStatus.over);
+  const live = useWeirdAnalysis(boardState, 'public', step === null && showEval && !boardStatus.over && !botTurn);
   const review = useReviewPanel(start, boardState, moves, boardStatus.over ? null : step);
   const analysis = step === null ? live : review.analysis;
 

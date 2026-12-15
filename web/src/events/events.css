@@ -959,35 +959,6 @@
   gap: 12px;
 }
 
-.wcev-detail-hero {
-  border: 3px solid var(--edge);
-  background: var(--band);
-  box-shadow: 6px 6px 0 var(--shadow);
-  aspect-ratio: 20 / 3;
-  max-height: 180px;
-  overflow: hidden;
-}
-
-.wcev-detail-hero img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: pixelated;
-}
-
-.wcev-detail-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.wcev-detail-col {
-  display: grid;
-  gap: 16px;
-}
-
 .wcev-rules {
   margin: 0;
   padding-left: 20px;
@@ -1042,12 +1013,6 @@
   .wcev-emblem-btn {
     animation: none;
     transition: none;
-  }
-}
-
-@media (max-width: 860px) {
-  .wcev-detail-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

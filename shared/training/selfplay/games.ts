@@ -34,7 +34,17 @@ export function equipment(w: number, b: number) {
   return loadouts;
 }
 
-export const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+// Giữ định dạng băm của kho tự đấu không thẻ trước v2, gồm cả khóa lặp trong seen.
+export function digest(value: unknown) {
+  const legacy = value && typeof value === 'object' && 'cards' in value && value.cards === null && 'board' in value;
+  const serialized = legacy ? JSON.stringify(value, (key, field) => {
+    if ((key === 'chill' || key === 'revive') && field === 0) return undefined;
+    if (key === 'seen') return field.map((entry: string) => entry.replace(
+      /(\d+\.\d+\.\d+\.\d+\.\d+\.\d+)\.0\.0(?=,| )/g, '$1'));
+    return field;
+  }) : JSON.stringify(value);
+  return createHash('sha256').update(serialized).digest('hex');
+}
 
 export function generate(i: number, swap: boolean) {
   return playPairSide(i, swap, plan(i));

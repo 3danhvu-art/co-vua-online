@@ -25,7 +25,7 @@ describe('Weird: chỉ chấm những gì chứng minh được', () => {
     expect(view.cards!.rng).toBe(0);
     for (const side of ['w', 'b'] as const) {
       const cards = view.cards![side];
-      expect([...cards.hand, ...cards.queue, ...cards.deck].every((card) => card === 'supply')).toBe(true);
+      expect([...cards.hand, ...cards.queue, ...cards.deck].every((card) => card === 'cool')).toBe(true);
     }
     const index = parseSquare('a8')!;
     const board = start.board.map((piece, i) => !piece || i !== index ? piece : { ...piece, abilities: [] });
@@ -39,9 +39,15 @@ describe('Weird: chỉ chấm những gì chứng minh được', () => {
     } };
     expect(forcedSacrifice(fullFog, offer, true)).toBe(false);
     const fullGhost = { ...mate, cards: {
-      ...view.cards!, b: { ...view.cards!.b, played: MAX_PLAYED }, ghost: { color: 'w' as const, turns: 2, at: {} },
+      ...view.cards!, b: { ...view.cards!.b, played: MAX_PLAYED }, ghost: { color: 'w' as const, turns: 2, at: {}, pieceId: '' },
     } };
     expect(forcedSacrifice(fullGhost, offer, false)).toBe(false);
+    const reviving = { ...mate, cards: {
+      ...view.cards!, b: { ...view.cards!.b, played: MAX_PLAYED },
+      pendingRevive: { color: 'w' as const, type: 'q' as const, victimId: 'd1', origin: parseSquare('d1')!, squares: [parseSquare('e1')!] },
+    } };
+    expect(commonPosition(reviving)).toBeNull();
+    expect(possibleOffer(reviving, offer)).toBe(false);
   });
 
   it('không chê nước khi hết ngân sách ở độ sâu chưa đủ, không gán nhãn sách', () => {

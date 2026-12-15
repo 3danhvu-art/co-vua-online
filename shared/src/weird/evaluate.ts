@@ -162,10 +162,10 @@ function activityScore(state: WeirdState, square: number, piece: Piece, position
   };
   const available = piece.wait || piece.stun ? 0 : count(reach[square]);
   let normal = available;
-  if (piece.wait || piece.stun || piece.fear || piece.weak || env.chill.has(square)) {
+  if (piece.wait || piece.stun || piece.fear || piece.weak || piece.chill || env.chill.has(square)) {
     // Tách riêng phần thay đổi tầm đi. Không trừ lại số ô bị khóa trong điểm thời tiết.
     const board = [...state.board];
-    board[square] = { ...piece, weak: 0, fear: 0 };
+    board[square] = { ...piece, weak: 0, fear: 0, chill: 0 };
     normal = count(attacks(board, square, { ...env, chill: new Set() }));
   }
   scores.mobility += normal;
@@ -202,6 +202,8 @@ function scoreEffects(state: WeirdState, square: number, piece: Piece, position:
   // Phần tầm giảm ở lượt đầu đã nằm trong activityScore. Tính thêm thời gian kéo dài.
   if (!held && type !== 'p' && piece.fear > 1) scores.restriction -= type === 'n' ? 6 : 2;
 
+  // Dấu chỉ là cơ hội. Giữ giá trị dự phòng của v2, chưa tính như đã lấy lại quân.
+  if (piece.revive > 0) scores.reserve += 15;
   scores.weather -= currentBurn(piece);
 }
 

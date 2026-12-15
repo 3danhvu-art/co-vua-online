@@ -1,6 +1,7 @@
 import type { Color } from '../rules';
 import { other, type Piece, rankOf, type WeirdState } from './board';
 import { ghostPieces, hiddenFrom } from './cards/hidden';
+import { initCards } from './cards/state';
 import type { CardCode, Cards, CardSide } from './cards/types';
 
 /**
@@ -12,20 +13,32 @@ function disguised(piece: Piece, square: number): Piece {
 }
 
 /** Bài của đối thủ chỉ lộ số lượng: tay, hàng chờ, bộ thay bằng lá giữ chỗ cùng độ dài. */
-const PLACEHOLDER: CardCode = 'supply';
+const PLACEHOLDER: CardCode = 'cool';
 const masked = (cards: readonly CardCode[]) => cards.map(() => PLACEHOLDER);
 const unseenSide = (side: CardSide): CardSide => ({ ...side, hand: masked(side.hand), queue: masked(side.queue), deck: masked(side.deck) });
 
 /**
- * Phần bài side được biết: danh sách 20 lá gốc, sương, Lượt Ma (bên, số lượt) là công khai;
- * RNG bài ẩn; quân nào đang là bóng giả của đối thủ thì không biết (at rỗng).
- * Bộ của chính side: biết lá nào còn nhưng không biết thứ tự (bộ đã xáo, spec 2.2) nên xếp lại theo tên.
+ * Phần bài side được biết: danh sách 20 lá gốc, sương và trạng thái pha đi giả là công khai;
+ * RNG bài, vị trí thật của bóng giả, định danh và thời gian chờ thật của Trợ Quân đối thủ phải ẩn.
+ * Bộ của chính side: biết lá nào còn nhưng không biết thứ tự (bộ đã xáo) nên xếp lại theo tên.
  */
 function cardsView(cards: Cards, side: Color): Cards {
   const enemy = other(side);
-  const ghost = cards.ghost && cards.ghost.color === enemy ? { ...cards.ghost, at: {} } : cards.ghost;
+  const phase = cards.ghost;
+  const ghost = phase?.color === enemy
+    ? {
+      color: phase.color,
+      // Giữ pha đang chờ trong mô phỏng, nhưng không để bộ đếm bí mật tự hết trong góc nhìn.
+      // Infinity qua được structured clone; 0 chỉ báo pha đã hiện quân và sắp thu bóng.
+      turns: phase.turns === 0 ? 0 : Infinity,
+      at: {},
+      pieceId: '',
+      ...(phase.paused && { paused: phase.paused }),
+    }
+    : phase;
   const own = { ...cards[side], deck: [...cards[side].deck].sort() };
-  return { ...cards, [side]: own, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost };
+  const pendingRevive = cards.pendingRevive?.color === enemy ? { ...cards.pendingRevive, squares: [] } : cards.pendingRevive;
+  return { ...cards, [side]: own, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost, pendingRevive };
 }
 
 /**
@@ -64,6 +77,14 @@ export type WeirdHintSnapshot = Omit<WeirdState, 'seen' | 'weather'> & { weather
 function analysisSnapshot(state: WeirdState, side?: WeirdState['turn']): WeirdHintSnapshot {
   // Bảng công khai chỉ dùng quân cả hai bên đều thấy. Không gửi tay bài, bộ bài hay RNG.
   const view = side ? weirdView(state, side) : { ...weirdView(weirdView(state, 'w'), 'b'), cards: null };
+  // Sau Phục Sinh, lượt phải bỏ là công khai. Dùng hai bộ trống để luật tự kiểm tra
+  // ngoại lệ giải chiếu và giảm bộ đếm dấu, không mang theo bài hay hạt giống thật.
+  if (!side && state.cards && !state.cards.fog && !state.cards.ghost && !state.cards.pendingRevive) {
+    const { w, b } = state.cards.skipTurns;
+    if (w || b || view.board.some(p => p?.revive)) {
+      view.cards = { ...initCards({ w: [], b: [] }, 0), rng: 0, skipTurns: { w, b } };
+    }
+  }
   const { seen: _seen, weather, ...visible } = view;
   if (!weather) return { ...visible, weather: null };
 

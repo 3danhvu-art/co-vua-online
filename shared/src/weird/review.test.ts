@@ -55,7 +55,7 @@ describe('Chấm nước Weird khi xem lại', () => {
     expect(analyseWeird(trap, { ...options, played: { ...played, via: 'bash' } }).review).toBeUndefined();
     const { deck } = DECK_PRESETS[0];
     const cards = initCards({ w: deck, b: deck }, 11);
-    for (const hidden of [{ fog: { color: 'b', left: 2 } }, { ghost: { color: 'b', turns: 1, at: {} } }] as const) {
+    for (const hidden of [{ fog: { color: 'b', left: 2 } }, { ghost: { color: 'b', turns: 1, at: {}, pieceId: "test" } }] as const) {
       const result = analyseWeird({ ...trap, cards: { ...cards, ...hidden } }, { ...options, played });
       expect(result.review).toBeUndefined();
     }

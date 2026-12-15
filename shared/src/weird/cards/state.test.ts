@@ -71,21 +71,21 @@ describe('trạng thái bài', () => {
   });
 
   it('hàng chờ vào tay khi tay dưới 5, cũ nhất trước', () => {
-    const side = { deck: [], hand: ['cool', 'cool', 'cool'], queue: ['stun', 'fog', 'ghost'], played: 0, energy: 0 } as CardSide;
+    const side = { deck: [], hand: ['cool', 'cool', 'cool'], queue: ['stun', 'fog', 'revive'], played: 0, energy: 0 } as CardSide;
     const next = refillFromQueue(side);
     expect(next.hand).toEqual(['cool', 'cool', 'cool', 'stun', 'fog']);
-    expect(next.queue).toEqual(['ghost']);
+    expect(next.queue).toEqual(['revive']);
   });
 
   it('đổi bài: bỏ lá ở vị trí 1, lá chờ vào tay; drop bỏ lá chờ; không đổi lượt', () => {
     const s = withCards(newWeirdGame(LOADOUTS, { seed: 7 }), (c) => ({
       ...c,
       turnCard: true,
-      w: { ...c.w, hand: ['cool', 'shorten', 'weaken', 'cleanse', 'fog'], queue: ['stun', 'ghost'], played: 2 },
+      w: { ...c.w, hand: ['cool', 'shorten', 'weaken', 'cleanse', 'fog'], queue: ['stun', 'revive'], played: 2 },
     }));
     const swapped = applySwap(s, { swap: 1 })!;
     expect(swapped.w.hand).toEqual(['cool', 'weaken', 'cleanse', 'fog', 'stun']);
-    expect(swapped.w.queue).toEqual(['ghost']);
+    expect(swapped.w.queue).toEqual(['revive']);
     expect(swapped.w.played).toBe(2);
     expect(swapped.turnCard).toBe(true);
     expect(swapped.b).toBe(s.cards!.b);

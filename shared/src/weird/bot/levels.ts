@@ -1,10 +1,10 @@
 import type { Color } from '../../rules';
 import type { WeirdState } from '../board';
-import { botCardActions, botGhostMove, botSwap, cardBonus } from '../cards/bot';
+import { botCardActions, botGhostMove, botReviveMove, botSwap, cardBonus } from '../cards/bot';
 import { CARD_INFO } from '../cards/catalog';
 import type { CardInput } from '../cards/types';
 import { MATE } from '../engine';
-import { isCardAction, isGhostAction, isMoveAction, legalMoves, playAction, weirdViewStatus, withSeen, type WeirdAction } from '../game';
+import { isCardAction, isGhostAction, isMoveAction, isReviveAction, legalMoves, playAction, weirdViewStatus, withSeen, type WeirdAction } from '../game';
 import { stateFromHintSnapshot, type WeirdHintSnapshot } from '../view';
 import { evaluateWeirdBot } from './evaluate';
 import { searchWeirdBot, type Candidate } from './search';
@@ -89,8 +89,9 @@ export function chooseBotMove(
 
 /**
  * Kế hoạch một lượt của máy. actions: [đổi bài…] [lá không tính nước?] rồi, nếu lượt kết thúc không bằng nước đi,
- * lá tính nước (kèm nước giả nếu là Lượt Ma) hoặc nước giả Lượt Ma. candidates: nước đi xếp theo thứ tự thử —
- * nước của lượt khi actions chưa kết thúc lượt, còn lại là dự phòng nếu hành động cuối không áp được trên ván thật.
+ * lá tính nước (kèm nước giả nếu là Trợ Quân) hoặc nước giả Trợ Quân, hoặc chọn ô phục sinh.
+ * candidates: nước đi xếp theo thứ tự thử — nước của lượt khi actions chưa kết thúc lượt,
+ * còn lại là dự phòng nếu hành động cuối không áp được trên ván thật.
  */
 export type BotTurn = { actions: WeirdAction[]; candidates: Candidate[] };
 export type BotTurnOptions = { random?: () => number; now?: () => number; maxNodes?: number };
@@ -104,9 +105,17 @@ const SPEND = 30;
 /** Phần thời gian của tìm kiếm nước đi khi có lá để xét; phần còn lại chia đều cho các lá. */
 const BASE_SHARE = 0.5;
 
-/** Hành động kết thúc lượt: nước đi, nước giả, lá tính nước (trừ Lượt Ma: còn nước giả theo sau). */
+/** Hành động kết thúc lượt: nước đi, nước giả, phục sinh, lá tính nước (trừ Trợ Quân: còn nước giả theo sau). */
 const endsTurn = (action: WeirdAction) =>
-  isGhostAction(action) || (isCardAction(action) && CARD_INFO[action.card].costsMove && action.card !== 'ghost') || isMoveAction(action);
+  isGhostAction(action)
+  || isReviveAction(action)
+  || (isCardAction(action) && CARD_INFO[action.card].costsMove && action.card !== 'reinforce')
+  || isMoveAction(action);
+
+const activeGhost = (state: WeirdState, side: Color) => {
+  const g = state.cards?.ghost;
+  return Boolean(g && g.color === side && g.turns > 0 && !g.paused);
+};
 
 /**
  * Lượt của máy có bài, chỉ trên snapshot góc nhìn của máy: không thấy bài người (chỉ số lá), không mô phỏng
@@ -137,11 +146,16 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
     return true;
   };
 
+  if (view.cards.pendingRevive?.color === side) {
+    if (!act(botReviveMove(view))) actions.push({ revive: null });
+    return { actions, candidates: [] };
+  }
+
   // Đổi bài trước (mỗi lá chờ một lượt đổi), tới khi không còn đổi có lợi.
   for (let swap = botSwap(view); swap && act(swap); swap = botSwap(view));
 
-  // Lượt Ma của máy: chỉ một nước giả.
-  if (view.cards!.ghost?.color === side) {
+  // Pha đi giả của máy (không bị ngắt vì chiếu): chỉ một nước giả.
+  if (activeGhost(view, side)) {
     if (!act(botGhostMove(view, level !== 'easy', random))) actions.push({ ghost: null });
     return { actions, candidates: [] };
   }
@@ -153,12 +167,12 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   if (options.length === 0) return { actions, candidates: moves };
 
   /**
-   * Đánh lá đã chọn (kèm nước giả nếu là Lượt Ma). Lá không tính nước: nước đi lấy từ `after` (tìm kiếm sau lá
+   * Đánh lá đã chọn (kèm nước giả nếu là Trợ Quân). Lá không tính nước: nước đi lấy từ `after` (tìm kiếm sau lá
    * đã chạy lúc chấm lá), không có thì tìm lại với phần giờ còn lại (Dễ: nửa sau thời gian của mức).
    */
   const playCard = (input: CardInput, after?: Candidate[]): BotTurn => {
     if (!act(input)) return { actions, candidates: moves };
-    if (view.turn === side && view.cards?.ghost?.color === side) {
+    if (view.turn === side && activeGhost(view, side)) {
       if (!act(botGhostMove(view, level !== 'easy', random))) actions.push({ ghost: null });
     }
     if (view.turn !== side || endsTurn(actions[actions.length - 1])) return { actions, candidates: moves };
@@ -174,7 +188,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
     const played = playAction(state, input);
     if (!played || played === 'forbidden') return { value: -Infinity };
     let next = played.state;
-    if (next.turn === side && next.cards?.ghost?.color === side) {
+    if (next.turn === side && activeGhost(next, side)) {
       const fake = playAction(next, botGhostMove(next, true, random));
       if (!fake || fake === 'forbidden') return { value: -Infinity };
       next = fake.state;

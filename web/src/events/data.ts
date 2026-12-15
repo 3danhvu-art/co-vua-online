@@ -244,12 +244,12 @@ function sourceGameEvents(): readonly GameEvent[] {
       badge: 'CHẾ ĐỘ MỚI',
       status: 'permanent',
       statusText: 'Mở thường trực',
-      duration: 'Thực chiến WeirdChess',
+      duration: '11 Ability · 11 Thẻ bài · 3 Thời tiết',
       icon: asset('art/icons/shield.png'),
       banner: asset('art/banners/weird-mode.png'),
       cover: asset('art/events/cover-weird-mode.png'),
       shortTitle: 'Thử thách WeirdChess',
-      title: 'Thực chiến WeirdChess — 11 Kỹ năng & 12 Thẻ bài',
+      title: 'Thực chiến WeirdChess',
       summary:
         'Tự thiết lập 8 kỹ năng ẩn trước ván tại mục Set up Weird, tích năng lượng rút thẻ phép và làm chủ 3 thời tiết Băng · Dung Nham · Thảm Họa.',
       highlights: [
@@ -261,7 +261,7 @@ function sourceGameEvents(): readonly GameEvent[] {
         {
           icon: asset('art/cards/freeze.png'),
           label: 'Kho thẻ phép',
-          value: '12 Thẻ bài',
+          value: '11 Thẻ bài',
         },
         {
           icon: asset('art/icons/weather/ice.png'),

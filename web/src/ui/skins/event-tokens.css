@@ -1,0 +1,150 @@
+/* Event-only colors. Skin-event anchors come from sun-moon-goddess.css and
+   horrorfic-chess.css; the Tử Địa trim follows its approved spectral cover.
+   Keeping them scoped here avoids changing the player's equipped skin. */
+[data-event-style='sun-moon-launch'] {
+  --ev-panel: #fff8e2;
+  --ev-sub: #f7e8c6;
+  --ev-edge: #8a5c36;
+  --ev-ink: #2e1b13;
+  --ev-muted: #6b4528;
+  --ev-accent: #864617;
+  --ev-line: #bc873b;
+  --ev-spark: #e2a330;
+}
+[data-event-style='horrorfic-night'] {
+  --ev-panel: #f2e9d6;
+  --ev-sub: #e3d8bf;
+  --ev-edge: #6b594c;
+  --ev-ink: #2a1f1c;
+  --ev-muted: #5d4a40;
+  --ev-accent: #23455e;
+  --ev-line: #607f85;
+  --ev-spark: #51969a;
+}
+[data-event-style='weird-mastery'] {
+  --ev-panel: #f6f0fb;
+  --ev-sub: #eadff4;
+  --ev-edge: #644a7f;
+  --ev-ink: #241830;
+  --ev-muted: #5b446d;
+  --ev-accent: #613e85;
+  --ev-line: #946aa8;
+  --ev-spark: #b66ac1;
+}
+[data-event-style='puzzle-course-sprint'] {
+  --ev-panel: #eff6eb;
+  --ev-sub: #dce9d6;
+  --ev-edge: #496a58;
+  --ev-ink: #1c2e27;
+  --ev-muted: #445e50;
+  --ev-accent: #285e47;
+  --ev-line: #72917a;
+  --ev-spark: #64a77c;
+}
+
+:root[data-theme='dark'] [data-event-style='sun-moon-launch'] {
+  --ev-panel: #0e162b;
+  --ev-sub: #192745;
+  --ev-edge: #476999;
+  --ev-ink: #e8f9ff;
+  --ev-muted: #adc5e1;
+  --ev-accent: #9dd3ff;
+  --ev-line: #6eb9fa;
+  --ev-spark: #ffda64;
+}
+:root[data-theme='dark'] [data-event-style='horrorfic-night'] {
+  --ev-panel: #151d2c;
+  --ev-sub: #1d2739;
+  --ev-edge: #655a61;
+  --ev-ink: #dde8f0;
+  --ev-muted: #a9b8c6;
+  --ev-accent: #8fcdf0;
+  --ev-line: #6387a4;
+  --ev-spark: #6cc3c2;
+}
+:root[data-theme='dark'] [data-event-style='weird-mastery'] {
+  --ev-panel: #21192f;
+  --ev-sub: #302344;
+  --ev-edge: #785e93;
+  --ev-ink: #f1e5fc;
+  --ev-muted: #c3b3d5;
+  --ev-accent: #dac1ff;
+  --ev-line: #ad8bd2;
+  --ev-spark: #d68cda;
+}
+:root[data-theme='dark'] [data-event-style='puzzle-course-sprint'] {
+  --ev-panel: #172620;
+  --ev-sub: #22382d;
+  --ev-edge: #547661;
+  --ev-ink: #def2e4;
+  --ev-muted: #b7d2be;
+  --ev-accent: #a4d9b4;
+  --ev-line: #84b498;
+  --ev-spark: #92cb85;
+}
+
+/* Six-tone sprite ramps. Highlights are one-pixel accents, not strokes. */
+[data-event-style='sun-moon-launch'] {
+  --ev-pixel-outline: #592f21;
+  --ev-pixel-shade: #975228;
+  --ev-pixel-body: #da9747;
+  --ev-pixel-edge: #ffd184;
+  --ev-pixel-magic: #357d95;
+  --ev-pixel-shine: #fff0bb;
+}
+:root[data-theme='dark'] [data-event-style='sun-moon-launch'] {
+  --ev-pixel-outline: #080f25;
+  --ev-pixel-shade: #284b83;
+  --ev-pixel-body: #5799d0;
+  --ev-pixel-edge: #a4dbff;
+  --ev-pixel-magic: #e9b658;
+  --ev-pixel-shine: #f0f9ff;
+}
+[data-event-style='horrorfic-night'] {
+  --ev-pixel-outline: #423735;
+  --ev-pixel-shade: #766355;
+  --ev-pixel-body: #ac9479;
+  --ev-pixel-edge: #eee0be;
+  --ev-pixel-magic: #397e80;
+  --ev-pixel-shine: #f8ead0;
+}
+:root[data-theme='dark'] [data-event-style='horrorfic-night'] {
+  --ev-pixel-outline: #0a1220;
+  --ev-pixel-shade: #344557;
+  --ev-pixel-body: #567483;
+  --ev-pixel-edge: #9abbc3;
+  --ev-pixel-magic: #49aaa0;
+  --ev-pixel-shine: #c6e9d9;
+}
+[data-event-style='weird-mastery'] {
+  --ev-pixel-outline: #432e57;
+  --ev-pixel-shade: #6e4b89;
+  --ev-pixel-body: #9b6fba;
+  --ev-pixel-edge: #d8b4ea;
+  --ev-pixel-magic: #b24e79;
+  --ev-pixel-shine: #fbe2fb;
+}
+:root[data-theme='dark'] [data-event-style='weird-mastery'] {
+  --ev-pixel-outline: #170d22;
+  --ev-pixel-shade: #4c3167;
+  --ev-pixel-body: #8460a7;
+  --ev-pixel-edge: #cba7e9;
+  --ev-pixel-magic: #d278ad;
+  --ev-pixel-shine: #fae1f6;
+}
+[data-event-style='puzzle-course-sprint'] {
+  --ev-pixel-outline: #274840;
+  --ev-pixel-shade: #467265;
+  --ev-pixel-body: #78a583;
+  --ev-pixel-edge: #b4d3a6;
+  --ev-pixel-magic: #256f63;
+  --ev-pixel-shine: #e5f4cf;
+}
+:root[data-theme='dark'] [data-event-style='puzzle-course-sprint'] {
+  --ev-pixel-outline: #122017;
+  --ev-pixel-shade: #345c4e;
+  --ev-pixel-body: #5c9a78;
+  --ev-pixel-edge: #a2c49a;
+  --ev-pixel-magic: #94d0b7;
+  --ev-pixel-shine: #d5eac1;
+}

@@ -9,6 +9,7 @@ export {
   isCardAction,
   isGhostAction,
   isMoveAction,
+  isReviveAction,
   isSwapAction,
   legalMoves as weirdLegalMoves,
   newWeirdGame,

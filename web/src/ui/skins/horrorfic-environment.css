@@ -14,10 +14,12 @@
   position: absolute;
 }
 
-/* Match the exact cover/bottom alignment of the existing Horrorfic background. */
+/* Both body portals belong behind the route (whose entry animation creates its
+   own stacking context). Keep the result accent above the original ambience. */
+.wca.wca-horror { z-index: -2; }
 .wche-scene-accent {
   position: fixed;
-  z-index: 0; /* Original scenery is -1; .wc-shell is 1. */
+  z-index: -1;
   object-fit: cover;
   object-position: center bottom;
 }

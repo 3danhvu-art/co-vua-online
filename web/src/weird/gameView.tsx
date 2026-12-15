@@ -2,7 +2,7 @@ import { copyFor } from '../i18n/extended/copy';
 /** Phần dùng chung của các trang chơi Weird trên máy (hai người chung máy, đấu với máy). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  envOf, weirdAttacks, type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isSwapAction, type Loadout, loadoutErrors,
+  envOf, weirdAttacks, type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isReviveAction, isSwapAction, type Loadout, loadoutErrors,
   type MoveInput, nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
   type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
@@ -21,12 +21,14 @@ import { abilityEntries } from './LoadoutEditor';
 import { type Shot, shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
 import { turnSounds } from './weirdSfx';
+import { archiveBeforeReplacing, readStored } from './legacyStorage';
 
 /**
  * Phần bản lưu đủ để dựng lại ván: `moves` là danh sách hành động (nước đi, đánh bài, đổi bài, nước giả);
  * bản lưu cũ chỉ có nước đi và không có `decks` (ván không bài).
  */
-export type GameRecord = { white: Loadout; black: Loadout; seed?: number; decks?: Record<Color, Deck>; moves: readonly WeirdAction[] };
+export const CARD_RULES_VERSION = 2;
+export type GameRecord = { cardRules?: typeof CARD_RULES_VERSION; white: Loadout; black: Loadout; seed?: number; decks?: Record<Color, Deck>; moves: readonly WeirdAction[] };
 
 export const loadoutsOf = ({ white, black }: Pick<GameRecord, 'white' | 'black'>): Record<Color, Loadout> => ({ w: white, b: black });
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
@@ -37,7 +39,9 @@ export function isPlayable(data: Partial<GameRecord>): data is GameRecord {
   try {
     if (!Array.isArray(data.moves) || !data.white || !data.black) return false;
     if (loadoutErrors('w', data.white).length || loadoutErrors('b', data.black).length) return false;
-    if (data.decks && (deckErrors(data.decks.w ?? []).length || deckErrors(data.decks.b ?? []).length)) return false;
+    // Even an old deck with only valid codes may produce a different match under the new rules.
+    if (data.decks && (data.cardRules !== CARD_RULES_VERSION
+      || deckErrors(data.decks.w ?? []).length || deckErrors(data.decks.b ?? []).length)) return false;
     replayWeird(loadoutsOf(data as GameRecord), data.moves, data.seed, data.decks); // ném lỗi nếu hỏng
     return true;
   } catch {
@@ -45,18 +49,31 @@ export function isPlayable(data: Partial<GameRecord>): data is GameRecord {
   }
 }
 
-/** Ván lưu trong localStorage: đọc bằng `load` (null nếu không có / hỏng), ghi lại sau mỗi lần đổi, null thì xoá. */
-export function useStoredGame<T>(key: string, load: () => T | null) {
-  const [saved, setSaved] = useState<T | null>(load);
+/** An incompatible record is not a new game and must never be deleted just by opening the route. */
+export function useStoredGame<T>(key: string, load: (raw: string | null) => T | null) {
+  const [initial] = useState(() => {
+    const raw = readStored(key);
+    return { raw, saved: load(raw) };
+  });
+  const [saved, setSaved] = useState(initial.saved);
+  const written = useRef(initial.raw);
+  const [blocked, setBlocked] = useState(initial.saved === null ? initial.raw : null);
   useEffect(() => {
+    if (saved === initial.saved && written.current === initial.raw) return;
     try {
-      if (saved) localStorage.setItem(key, JSON.stringify(saved));
-      else localStorage.removeItem(key);
+      const current = localStorage.getItem(key);
+      if (current !== written.current) return; // Don't overwrite a newer save from another tab.
+      if (current !== null && current === blocked) archiveBeforeReplacing(key, current);
+      const next = saved === null ? null : JSON.stringify(saved);
+      if (next === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, next);
+      written.current = next;
+      if (blocked !== null) setBlocked(null);
     } catch {
-      // Trình duyệt chặn lưu: vẫn chơi được.
+      // If storage is blocked or full, keep any existing (possibly incompatible) record intact.
     }
-  }, [key, saved]);
-  return [saved, setSaved] as const;
+  }, [key, saved, initial, blocked]);
+  return [saved, setSaved, blocked] as const;
 }
 
 /**
@@ -97,8 +114,8 @@ export function revealedOf(played: readonly Played[], start: WeirdState, viewer:
   return out;
 }
 
-/** Sự kiện công khai vẫn ghi khi nước đi bị ẩn với bên xem (thời tiết, bài, quân Trợ Quân hiện hình, Lượt Ma). */
-const PUBLIC_EVENTS: ReadonlySet<WeirdEvent['type']> = new Set(['wave', 'skill', 'reveal', 'ghostEnd', 'ghostHit', 'card', 'draw', 'swap']);
+/** Sự kiện công khai vẫn ghi khi nước đi bị ẩn với bên xem (thời tiết, bài, quân Trợ Quân hiện hình, Phục Sinh). */
+const PUBLIC_EVENTS: ReadonlySet<WeirdEvent['type']> = new Set(['wave', 'skill', 'reveal', 'ghostEnd', 'ghostHit', 'card', 'draw', 'swap', 'revive', 'skipTurn']);
 
 /**
  * Hành động bị ẩn với viewer (spec thẻ bài mục 4): nước đi của bên kia mà quân đi từ ô viewer không thấy,
@@ -273,8 +290,12 @@ export function actionNotation(action: WeirdAction, played: Played, mover: Color
   if (isCardAction(action)) return `[${t(CARD[action.card].name)}${action.targets?.length ? ` ${action.targets.join(' ')}` : ''}]`;
   if (isSwapAction(action)) return `[${t('cards.swapTitle')}]`;
   if (isGhostAction(action)) {
-    const name = t(CARD.ghost.name);
+    const name = t('cards.ghostAction');
     return action.ghost && (viewer === null || viewer === mover) ? `[${name} ${action.ghost.from}-${action.ghost.to}]` : `[${name}]`;
+  }
+  if (isReviveAction(action)) {
+    const placed = played.events.find((event) => event.type === 'revive');
+    return placed ? `[${t(CARD.revive.name)} ${placed.square}]` : `[${t('cards.skipRevive')}]`;
   }
   return viewer !== null && weirdCheckHidden(played.state, viewer) ? played.notation.replace('+', '') : played.notation;
 }
@@ -328,6 +349,8 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewe
       ...(waiting ? [t('cards.tag.waiting', piece.wait)] : piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
+      ...(piece.chill > 0 ? [t('weather.tag.chill', piece.chill)] : []),
+      ...(piece.revive > 0 ? [t('cards.tag.revive', piece.revive)] : []),
     ],
   };
 }

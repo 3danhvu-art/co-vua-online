@@ -23,6 +23,8 @@ function Impact({ impact }: { impact: WeirdImpact }) {
   const { t } = useLocale();
   const { source, color, square, score, destinations, factors } = impact;
   const name = 'ability' in source ? ABILITY_INFO[source.ability].name
+    : source.effect === 'chill' ? t('weather.tag.chill', source.remaining)
+    : source.effect === 'revive' ? t('cards.tag.revive', source.remaining)
     : source.effect === 'burn' ? t('weather.tag.burn', source.remaining) : t(`weirdScore.status.${source.effect}`, source.remaining);
   return (
     <details className="wcw-impact">

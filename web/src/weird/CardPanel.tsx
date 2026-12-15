@@ -15,7 +15,7 @@ import CardFan, { CardBackFace, CardBackFan, CardFace } from './CardFan';
 export const blockText = (block: CardBlock, t: Translate) => t(`cards.block.${block}` as const);
 
 /** Các lá không cần chọn ô mục tiêu. */
-export const NO_TARGET_CARDS: ReadonlySet<CardCode> = new Set(['weaken', 'supply', 'ghost', 'fog']);
+export const NO_TARGET_CARDS: ReadonlySet<CardCode> = new Set(['weaken', 'fog']);
 
 /** Đang chọn mục tiêu cho một lá: mọi bộ mục tiêu hợp lệ và các ô đã bấm. */
 export type CardMode = {
@@ -163,7 +163,7 @@ export default function CardPanel({
     const block = myTurn ? cardBlocked(state, code) : 'notYourTurn';
     return block ? blockText(block, t) : null;
   });
-  const canSwap = myTurn && mine.queue.length > 0;
+  const canSwap = myTurn && mine.queue.length > 0 && cards.pendingRevive === null;
   const previewIndex = preview?.state === state && preview.side === side ? preview.index : null;
   const previewed = previewIndex === null ? null : mine.hand[previewIndex];
 

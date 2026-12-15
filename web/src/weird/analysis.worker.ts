@@ -1,11 +1,11 @@
 import {
-  analyseWeird, WEIRD_ANALYSIS_LIMITS, isMoveAction, stateFromHintSnapshot, type MoveInput, type WeirdAction, type WeirdAnalysis, type WeirdHintSnapshot, type WeirdState,
+  analyseWeird, isMoveAction, stateFromHintSnapshot, type MoveInput, type WeirdAction, type WeirdAnalysis, type WeirdHintSnapshot, type WeirdState,
 } from 'shared';
 import type { MoveKind } from '../analysis/judge';
 import { forcedSacrifice, reviewEstimate, reviewKind } from './weirdJudging';
 
 export type WeirdAnalysisRequest =
-  | { state: WeirdHintSnapshot; mode: 'hint' | 'public' }
+  | { state: WeirdHintSnapshot; mode: 'hint' }
   | { state: WeirdHintSnapshot; mode: 'live'; played: MoveInput }
   | { state: WeirdState; mode: 'review'; played?: WeirdAction; progress?: true };
 
@@ -20,13 +20,6 @@ self.onmessage = ({ data }: MessageEvent<WeirdAnalysisRequest>) => {
     return;
   }
   const state = data.mode === 'review' ? data.state : stateFromHintSnapshot(data.state);
-  if (data.mode === 'public') {
-    self.postMessage(analyseWeird(state, {
-      mode: 'public', explain: true, ...WEIRD_ANALYSIS_LIMITS.public,
-      onPublicPreview: result => self.postMessage({ ...result, preview: true }),
-    }));
-    return;
-  }
   const played = data.mode === 'review' ? data.played : undefined;
   let previous: WeirdAnalysis | undefined;
   let estimate: MoveKind | undefined;

@@ -19,14 +19,53 @@ const world = (fen: string, card: Parameters<typeof withHand>[2][number], kind: 
 const KINGS = 'k7/7p/8/8/8/8/7P/4K3 w - - 0 1';
 
 describe('Hạ Nhiệt', () => {
-  it('cháy 3 → 1, không tính nước; không nhắm quân không cháy, quân địch, quân trên Tường Băng', () => {
-    const s = world('k7/8/8/8/8/8/PP6/4K2r w - - 0 1', 'cool', 'lava', [], { a2: { burn: 3 }, b2: { burn: 1 }, h1: { burn: 2 } });
-    expect(cardTargets(s, 'cool').map((t) => t[0]).sort()).toEqual(['a2', 'b2']);
-    const r = ok(s, { card: 'cool', hand: 0, targets: ['a2'] });
-    expect(at(r.state, 'a2')!.burn).toBe(1);
-    expect(r.state.turn).toBe('w');
+  it('đang cháy giảm 2 cháy bỏng (không dính lạnh); không cháy gắn Băng Lạnh 3 lượt cho cả hai phe kể cả Vua, trừ trên Tường Băng', () => {
+    const s = world('k7/8/8/8/8/8/PP6/4K2r w - - 0 1', 'cool', 'lava', [], { a2: { burn: 3 }, h1: { burn: 2 } });
+    expect(cardTargets(s, 'cool').map((t) => t[0]).sort()).toEqual(['a2', 'a8', 'b2', 'e1', 'h1']);
+    const cooledBurn = ok(s, { card: 'cool', hand: 0, targets: ['a2'] });
+    expect(at(cooledBurn.state, 'a2')).toMatchObject({ burn: 1, chill: 0 });
+    expect(cooledBurn.state.turn).toBe('w');
+
+    // Không cháy ở quân địch (h1 đã có burn=2 → đổi lại test b2, h1 burn=0 và Vua a8).
+    const chilledEnemy = ok(
+      world('k7/8/8/8/8/8/8/3QK2r w - - 0 1', 'cool', 'lava', [], {}),
+      { card: 'cool', hand: 0, targets: ['h1'] },
+    );
+    expect(at(chilledEnemy.state, 'h1')).toMatchObject({ chill: 3, burn: 0 });
+    expect(chilledEnemy.events).toContainEqual({ type: 'chilled', piece: 'h1', turns: 3 });
+
+    // Nhắm được cả Vua.
+    const chilledKing = ok(world('k7/8/8/8/8/8/7P/4K3 w - - 0 1', 'cool', 'ice', []), { card: 'cool', hand: 0, targets: ['a8'] });
+    expect(at(chilledKing.state, 'a8')!.chill).toBe(3);
+
+    // Quân trên Tường Băng không bị nhắm.
     const walled = world('k7/8/8/8/8/8/PP6/4K3 w - - 0 1', 'cool', 'ice', [tile('wall', ['a2'], 3)], { a2: { burn: 3 }, b2: { burn: 1 } });
-    expect(cardTargets(walled, 'cool')).toEqual([['b2']]);
+    expect(cardTargets(walled, 'cool').map((t) => t[0])).not.toContain('a2');
+    expect(cardTargets(walled, 'cool').map((t) => t[0])).toContain('b2');
+  });
+
+  it('Băng Lạnh từ Hạ Nhiệt giới hạn tầm đi/chiếu tối đa 2 ô dù không có thời tiết và duy trì 3 lượt', () => {
+    let s = withHand(setup('k7/7p/8/8/8/8/8/R3K3 w - - 0 1'), 'w', ['cool']);
+    // Đặt lạnh lên Xe Trắng a1 (trước nước đi).
+    s = ok(s, { card: 'cool', hand: 0, targets: ['a1'] }).state;
+    expect(at(s, 'a1')!.chill).toBe(3);
+    const reach = legalMoves(s).filter((m) => nameOf(m.from) === 'a1').map((m) => nameOf(m.to));
+    expect(reach).toContain('a3');
+    expect(reach).not.toContain('a4');
+
+    // Hết lượt 1 của Trắng: chill 3→2.
+    s = ok(s, { from: 'a1', to: 'a3' }).state;
+    expect(at(s, 'a3')!.chill).toBe(2);
+    s = ok(s, { from: 'h7', to: 'h6' }).state;
+    // Lượt 2: vẫn tối đa 2 ô; đi hết lượt 2: 2→1.
+    expect(legalMoves(s).filter((m) => nameOf(m.from) === 'a3').map((m) => nameOf(m.to))).not.toContain('a6');
+    s = ok(s, { from: 'a3', to: 'a5' }).state;
+    expect(at(s, 'a5')!.chill).toBe(1);
+    s = ok(s, { from: 'h6', to: 'h5' }).state;
+    // Lượt 3: vẫn tối đa 2 ô; đi hết lượt 3: 1→0.
+    expect(legalMoves(s).filter((m) => nameOf(m.from) === 'a5').map((m) => nameOf(m.to))).not.toContain('h5');
+    s = ok(s, { from: 'a5', to: 'b5' }).state;
+    expect(at(s, 'b5')!.chill).toBe(0);
   });
 });
 
@@ -50,14 +89,16 @@ describe('Rút Ngắn', () => {
 });
 
 describe('Thanh Tẩy', () => {
-  it('xoá choáng/suy yếu/Fear/cháy, giữ wait; vẫn lượt Trắng', () => {
-    const s = world('k7/8/8/8/8/8/P7/4K3 w - - 0 1', 'cleanse', 'lava', [], { a2: { stun: 1, weak: 2, fear: 3, burn: 4, wait: 2 } });
+  it('xoá choáng/suy yếu/Fear/cháy/Băng Lạnh, giữ wait và revive; vẫn lượt Trắng', () => {
+    const s = world('k7/8/8/8/8/8/P7/4K3 w - - 0 1', 'cleanse', 'lava', [], {
+      a2: { stun: 1, weak: 2, fear: 3, burn: 4, chill: 3, wait: 2, revive: 2 },
+    });
     const r = ok(s, { card: 'cleanse', hand: 0, targets: ['a2'] });
-    expect(at(r.state, 'a2')).toMatchObject({ stun: 0, weak: 0, fear: 0, burn: 0, wait: 2 });
+    expect(at(r.state, 'a2')).toMatchObject({ stun: 0, weak: 0, fear: 0, burn: 0, chill: 0, wait: 2, revive: 2 });
     expect(r.state.turn).toBe('w');
   });
   it('chỉ nhắm quân mình có hiệu ứng, không nhắm quân trên Tường Băng', () => {
-    const s = world('k7/8/8/8/8/8/PP6/4K3 w - - 0 1', 'cleanse', 'ice', [tile('wall', ['b2'], 3)], { a2: { weak: 1 }, b2: { stun: 1 } });
+    const s = world('k7/8/8/8/8/8/PP6/4K3 w - - 0 1', 'cleanse', 'ice', [tile('wall', ['b2'], 3)], { a2: { chill: 3 }, b2: { stun: 1 } });
     expect(cardTargets(s, 'cleanse')).toEqual([['a2']]);
   });
 });

@@ -8,13 +8,15 @@ import MoveIcon from '../analysis/MoveIcon';
 import BoardArrows from '../ui/BoardArrows';
 import GameIcon from '../ui/GameIcon';
 import PromotionPicker from './PromotionPicker';
+import { useBoardMouseDrag } from './useBoardMouseDrag';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type Outcome, type SideSkins, useOneShot } from '../ui/board-fx';
 import { coloredPiece, type PieceCode } from '../ui/game-data';
 import { useSkin } from '../ui/SkinProvider';
-import { HORRORFIC } from '../ui/skin';
+import { HORRORFIC, NGUYET_NHAT } from '../ui/skin';
 import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficPawnFaces } from '../ui/HorrorficArt';
 import { HorrorficOutcome, HorrorficPieceEvent, horrorficSprite, useHorrorficPreferences, useHorrorficResult, useHorrorficWarmup, winnerOf,
   type HorrorficArrival, type HorrorficMatch } from '../ui/horrorfic-fx';
+import { NGUYET_SLIDE_MS, NguyetEvent, NguyetPiece, nguyetCue, useNguyetShot, useNguyetWarmup } from '../ui/nguyet-fx';
 import { HorrorficSceneAccent, type HorrorficEnvironmentProps } from '../ui/HorrorficEnvironment';
 import { playSfx } from '../audio/soundManager';
 import '../ui/board-effects.css';
@@ -28,10 +30,13 @@ const TARGET: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, var(--target-dot) 22%, transparent 24%)',
 };
 
-const boardPieces = (pieceSrc: (code: PieceCode) => string, zombiePawns?: Set<string>, motion = false, pausedAt?: string): ChessboardOptions['pieces'] => Object.fromEntries(
+const boardPieces = (pieceSrc: (code: PieceCode) => string, zombiePawns: Set<string> | undefined, motion: boolean, pausedAt: string | undefined,
+  nguyetSides: SideSkins, nguyetMotion: boolean, nguyetPaused: string | undefined): ChessboardOptions['pieces'] => Object.fromEntries(
   ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => {
     const code = `${side}${type}` as PieceCode;
-    return [side + type.toUpperCase(), ({ square }: { square?: string } = {}) => zombiePawns
+    return [side + type.toUpperCase(), ({ square }: { square?: string } = {}) => nguyetSides[side as FxSide] === NGUYET_NHAT
+      ? <NguyetPiece code={code} square={square} motion={nguyetMotion && square !== nguyetPaused} className="wcc-piece" />
+      : zombiePawns
       ? <HorrorficPiece code={code} zombie={!!square && zombiePawns.has(square)} motion={motion && square !== pausedAt} square={square} className="wcc-piece" />
       : <img className="wcc-piece" src={pieceSrc(code)} alt="" draggable={false} />];
   })),
@@ -77,10 +82,15 @@ export default function GameBoard({
   const { pieceSrc, skin } = useSkin();
   const horrorfic = skin.id === HORRORFIC;
   const horrorficSkin = horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC;
-  const prefs = useHorrorficPreferences(horrorficSkin);
+  const whiteSkin = sideSkins?.w ?? skin.id;
+  const blackSkin = sideSkins?.b ?? skin.id;
+  const nguyet = whiteSkin === NGUYET_NHAT || blackSkin === NGUYET_NHAT;
+  const prefs = useHorrorficPreferences(horrorficSkin || nguyet);
+  useNguyetWarmup(nguyet && prefs.motion && !horrorficMatch?.review && !horrorficMatch?.historical);
   useHorrorficWarmup(horrorficSkin && prefs.motion && !horrorficMatch?.review);
   const [selected, setSelected] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
+  const [pending, setPending] = useState<{ from: string; to: string; mouse: boolean } | null>(null);
+  const [mouseMoves, setMouseMoves] = useState<readonly string[]>();
   const [visibleSide, setVisibleSide] = useState(orientation);
   const turning = !!animateOrientation && visibleSide !== orientation;
   const side = animateOrientation ? visibleSide : orientation;
@@ -141,11 +151,11 @@ export default function GameBoard({
   const targets = (square: string) => (enabled ? targetsFrom(safeMoves, square, fen) : []);
 
   /** Thử đi một nước; trả về true nếu nước đi được chấp nhận. */
-  function attempt(from: string, to: string, promotion?: Promotion): boolean {
+  function attempt(from: string, to: string, promotion?: Promotion, mouse = false): boolean {
     setSelected(null);
     if (!enabled || turning || from === to) return false;
     if (!promotion && needsPromotion(safeMoves, from, to, fen)) {
-      setPending({ from, to });
+      setPending({ from, to, mouse });
       return false;
     }
     const next = playMove(safeMoves, from, to, promotion, fen);
@@ -153,9 +163,13 @@ export default function GameBoard({
       playSfx('illegal');
       return false;
     }
+    if (mouse) setMouseMoves(next);
     onMove(next, from, to, promotion);
     return true;
   }
+
+  const interactive = enabled && !turning && !pending;
+  const mouse = useBoardMouseDrag(side + chess.fen(), interactive, (from, to) => attempt(from, to, undefined, true));
 
   function onSquareClick({ square }: { square: string }) {
     const ownPiece = chess.get(square as Parameters<typeof chess.get>[0])?.color === chess.turn();
@@ -206,10 +220,18 @@ export default function GameBoard({
     outcome: resultFx.outcome, opening: resultFx.opening, quietMove,
     lastMoveId: moveToken != null ? `${resultFx.matchKey}:${moveToken}` : undefined, busy: !!(landing || checkedKing || landingLocked || turning),
   };
+  const nguyetShot = useNguyetShot(moveToken != null && lastMove && (lastMove.color === 'w' ? whiteSkin : blackSkin) === NGUYET_NHAT
+    ? nguyetCue({
+        token: moveToken, from: lastMove.from, to: lastMove.to,
+        source: `${lastMove.color}${lastMove.piece}`,
+        destination: `${lastMove.color}${lastMove.promotion ?? lastMove.piece}` as PieceCode,
+        capture: !!lastMove.captured, promote: !!lastMove.promotion, travelMs: moves === mouseMoves ? 0 : NGUYET_SLIDE_MS,
+      }) : undefined, prefs.motion && !landingLocked);
   const kingSquare = kingOf(you);
   const pieces = useMemo(() => boardPieces(pieceSrc, horrorfic ? zombiePawns : undefined,
-    prefs.motion && !landingLocked && resultFx.outcome === undefined, arrival?.to),
-    [pieceSrc, horrorfic, zombiePawns, prefs.motion, landingLocked, resultFx.outcome, arrival?.to]);
+    prefs.motion && !landingLocked && resultFx.outcome === undefined, arrival?.to,
+    { w: whiteSkin, b: blackSkin }, prefs.motion && !landingLocked && !outcome, nguyetShot?.to),
+    [pieceSrc, horrorfic, zombiePawns, prefs.motion, landingLocked, resultFx.outcome, arrival?.to, whiteSkin, blackSkin, outcome, nguyetShot?.to]);
   const renderResult = (under: boolean) => horrorfic && prefs.enabled &&
     <HorrorficOutcome result={resultFx} square={kingSquare} perspective={you} facing={you} motion={prefs.motion && !landingLocked} under={under} />;
   const fxBySquare = boardFx({
@@ -233,6 +255,7 @@ export default function GameBoard({
 
   const board = (
       <div
+        {...mouse}
         className="wcc-board-motion"
         data-horrorfic={horrorfic || undefined}
         data-minimalist={skin.id === 'minimalist' || undefined}
@@ -250,7 +273,10 @@ export default function GameBoard({
             position: chess.fen(),
             pieces,
             boardOrientation: side,
-            ...(horrorfic ? { animationDurationInMs: 180 } : {}),
+            allowDragging: interactive,
+            // A hand drag has already arrived. Preserve the upstream instant placement,
+            // then start Nguyệt Nhật on the destination rather than replaying a flight.
+            animationDurationInMs: moves === mouseMoves ? 0 : horrorfic ? 180 : nguyet ? (prefs.motion ? NGUYET_SLIDE_MS : 0) : undefined,
             squareStyles,
             lightSquareStyle: LIGHT_SQUARE,
             darkSquareStyle: DARK_SQUARE,
@@ -272,6 +298,9 @@ export default function GameBoard({
                   {arrival && square === arrival.to && <HorrorficPieceEvent key={`shot:${arrival.token}`} arrival={arrival} facing={you} />}
                   {arrival && !arrival.capture && !arrival.target && arrival.from !== arrival.to && square === arrival.from &&
                     <HorrorficPieceEvent key={`origin:${arrival.token}`} arrival={arrival} facing={you} origin />}
+                  {nguyetShot && square === nguyetShot.to && <NguyetEvent key={`nguyet:${nguyetShot.token}`} shot={nguyetShot} facing={you} />}
+                  {nguyetShot?.type === 'move' && square === nguyetShot.from &&
+                    <NguyetEvent key={`nguyet-origin:${nguyetShot.token}`} shot={nguyetShot} facing={you} origin />}
                   {piece && <IdleLayer skin={sideSkins?.[piece.color] ?? skin.id} />}
                   {children}
                   {square === lastMove?.to && (markMate ? (
@@ -318,7 +347,7 @@ export default function GameBoard({
         side={chess.turn()}
         to={pending?.to}
         onPick={(piece) => {
-          if (pending) attempt(pending.from, pending.to, piece);
+          if (pending) attempt(pending.from, pending.to, piece, pending.mouse);
           setPending(null);
         }}
         onCancel={() => setPending(null)}

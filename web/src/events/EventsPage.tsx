@@ -1,4 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import EventArt from './EventArt';
+import EventExperience from './EventExperience';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
@@ -16,7 +18,9 @@ import './events.css';
 import EventsModal from './EventsModal';
 import { markAllEventsRead, markEventRead } from './storage';
 
-export default function EventsPage() {
+type Props = { eventClient?: SupabaseClient | null; eventUserId?: string | null };
+
+export default function EventsPage({eventClient,eventUserId}: Props = {}) {
   const tr = useCopy();
   const { locale } = useLocale();
   const { eventId } = useParams<{ eventId?: string }>();
@@ -47,26 +51,27 @@ export default function EventsPage() {
   if (detailEvent) {
     const milestones = buildEventMilestones(detailEvent.id, progress, locale);
     return (
-      <main className="wcev-page">
+      <main className="wcev-page wcev-page--detail" data-event-style={detailEvent.id}>
         <div className="wcev-breadcrumb-row">
           <Link to="/events" className="wcev-menu-all">
             {tr("← Tất cả Sự kiện")}</Link>
         </div>
 
         <header className="wcev-stage-card wcev-detail-stage" data-tone={detailEvent.tone}>
-          <EventArt
-            className="wcev-cover-img"
-            artSet={detailEvent.artSet}
-            variant="cover"
-            fallback={detailEvent.cover}
-          />
-          <span className="wcev-cover-scrim" aria-hidden="true" />
+          <div className="wcev-detail-art">
+            <EventArt
+              className="wcev-cover-img"
+              artSet={detailEvent.artSet}
+              variant="cover"
+              fallback={detailEvent.cover}
+            />
+            <span className="wcev-cover-scrim" aria-hidden="true" />
+          </div>
 
           <div className="wcev-stage-top">
             <div className="wcev-stage-heading">
               <div className="wcev-stage-meta">
                 <span className="wcev-pill">{detailEvent.badge}</span>
-                <span className="wcev-pill subtle">{detailEvent.statusText}</span>
               </div>
               <h1>
                 <span className="wcev-title-star" aria-hidden="true">✦</span>
@@ -116,106 +121,61 @@ export default function EventsPage() {
           </div>
         </header>
 
-        <div className="wcev-detail-grid">
-          <div className="wcev-detail-col">
-            <section className="wc-panel">
-              <div className="wcev-stage-meta">
-                <span className="wcev-pill">{detailEvent.badge}</span>
-                <span className="wcev-pill subtle">{detailEvent.statusText}</span>
-              </div>
-              <p className="wcev-stage-desc" style={{ marginTop: 10 }}>
-                {detailEvent.summary}
-              </p>
-            </section>
-
-            {milestones.length > 0 && (
-              <section className="wc-panel">
-                <h2 className="wc-panel-title">{tr("Tiến độ thử thách của bạn")}</h2>
-                <div className="wcev-milestones">
-                  {milestones.map((ms) => {
-                    const pct = Math.round((ms.current / ms.target) * 100);
-                    return (
-                      <div key={ms.id} className="wcev-ms-item">
-                        <div className="wcev-ms-top">
-                          <span>{ms.label}</span>
-                          <b>
-                            {ms.current}/{ms.target} · {ms.reward}
-                          </b>
-                        </div>
-                        <div className="wcev-ms-track" aria-hidden="true">
-                          <div className="wcev-ms-fill" style={{ width: `${pct}%` }} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            <section className="wc-panel">
-              <h2 className="wc-panel-title">{tr("Thể lệ & Hướng dẫn tham gia")}</h2>
-              <ol className="wcev-rules">
-                {detailEvent.rules.map((rule) => (
-                  <li key={rule}>{rule}</li>
-                ))}
-              </ol>
-            </section>
-          </div>
-
-          <aside className="wcev-detail-col">
-            <section className="wc-panel">
-              <h2 className="wc-panel-title">{tr("Điểm nổi bật & Phần thưởng")}</h2>
-              <div className="wcev-tiles">
-                {detailEvent.highlights.map((tile) => (
-                  <div key={tile.label} className="wcev-tile">
-                    <img src={tile.icon} alt="" />
-                    <div>
-                      <small>{tile.label}</small>
-                      <strong>{tile.value}</strong>
-                    </div>
+        <EventExperience
+          key={JSON.stringify([detailEvent.id, eventUserId])}
+          event={detailEvent}
+          milestones={milestones}
+          eventClient={eventClient}
+          eventUserId={eventUserId}
+        >
+          <section className="wc-panel wcex-info">
+            <h2 className="wc-panel-title">{tr("Thể lệ & Hướng dẫn tham gia")}</h2>
+            <ol className="wcev-rules">
+              {detailEvent.rules.map((rule) => <li key={rule}>{rule}</li>)}
+            </ol>
+          </section>
+          <section className="wc-panel wcex-info">
+            <h2 className="wc-panel-title">{tr("Điểm nổi bật & Phần thưởng")}</h2>
+            <div className="wcev-tiles">
+              {detailEvent.highlights.map((tile) => (
+                <div key={tile.label} className="wcev-tile">
+                  <img src={tile.icon} alt="" />
+                  <div>
+                    <small>{tile.label}</small>
+                    <strong>{tile.value}</strong>
                   </div>
-                ))}
-              </div>
-              <div className="wcev-page-head-actions" style={{ marginTop: 14 }}>
-                <Link to={detailEvent.primaryAction.to} className="wc-btn primary">
-                  {detailEvent.primaryAction.label}
-                </Link>
-                {detailEvent.secondaryAction && (
-                  <Link to={detailEvent.secondaryAction.to} className="wc-btn">
-                    {detailEvent.secondaryAction.label}
-                  </Link>
-                )}
-              </div>
-            </section>
+                </div>
+              ))}
+            </div>
+          </section>
+        </EventExperience>
 
-            <section className="wc-panel">
-              <h2 className="wc-panel-title">{tr("Sự kiện khác")}</h2>
-              <div className="wcev-switcher">
-                {events.map((ev) => (
-                  <Link
-                    key={ev.id}
-                    to={`/events/${ev.id}`}
-                    data-tone={ev.tone}
-                    aria-current={ev.id === detailEvent.id ? 'page' : undefined}
-                  >
-                    <EventArt
-                      className="wcev-card-bg"
-                      artSet={ev.artSet}
-                      variant="banner"
-                      fallback={ev.banner}
-                      style={{ objectPosition: ev.artPosition }}
-                    />
-                    <span className="wcev-card-fade" aria-hidden="true" />
-                    <span className="wcev-switcher-content">
-                      <span>{ev.shortTitle}</span>
-                      <span aria-hidden="true">›</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          </aside>
-        </div>
+        <section className="wc-panel wcev-other-events">
+          <h2 className="wc-panel-title">{tr("Sự kiện khác")}</h2>
+          <div className="wcev-switcher">
+            {events.map((ev) => (
+              <Link
+                key={ev.id}
+                to={`/events/${ev.id}`}
+                data-tone={ev.tone}
+                aria-current={ev.id === detailEvent.id ? 'page' : undefined}
+              >
+                <EventArt
+                  className="wcev-card-bg"
+                  artSet={ev.artSet}
+                  variant="banner"
+                  fallback={ev.banner}
+                  style={{ objectPosition: ev.artPosition }}
+                />
+                <span className="wcev-card-fade" aria-hidden="true" />
+                <span className="wcev-switcher-content">
+                  <span>{ev.shortTitle}</span>
+                  <span aria-hidden="true">›</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <EventsModal
           open={modalState.open}

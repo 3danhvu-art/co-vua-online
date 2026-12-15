@@ -7,7 +7,7 @@ import { warnings } from './weather/env';
 import type { WeatherThreat } from './weather/forecast';
 import type { SkillCode } from './weather/types';
 
-type StatusEffect = 'burn' | 'wait' | 'stun' | 'weak' | 'fear' | 'boost';
+type StatusEffect = 'burn' | 'wait' | 'stun' | 'weak' | 'fear' | 'boost' | 'chill' | 'revive';
 export type WeirdImpact = {
   color: Color;
   square: string;
@@ -72,7 +72,7 @@ export function explainPosition(state: WeirdState, whiteScore: number | null): W
       if (!live(piece, ability)) continue;
       compare({ ability }, { ...piece, abilities: piece.abilities.filter((code) => code !== ability) });
     }
-    for (const effect of ['burn', 'wait', 'stun', 'weak', 'fear', 'boost'] as const) {
+    for (const effect of ['burn', 'wait', 'stun', 'weak', 'fear', 'boost', 'chill', 'revive'] as const) {
       if (piece[effect]) compare({ effect, remaining: piece[effect] }, { ...piece, [effect]: 0 });
     }
   }

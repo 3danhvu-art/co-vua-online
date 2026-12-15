@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { abilityCases, capture } from '../../training/fixtures/ability-v2';
 import type { AbilityCode, WeirdState } from './board';
+import { withCards } from './cards/test-utils';
 import { analyseWeird, MATE } from './engine';
 import { evaluateWeirdPosition } from './evaluate';
 import { advanceWeird, legalMoves } from './game';
@@ -104,5 +105,29 @@ describe('Giải thích điểm WeirdChess', () => {
     expect(analyseWeird(state, { explain: true, evaluate: () => 7 }).breakdown).toBeUndefined();
     const mate = setup('R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1');
     expect(analyseWeird(mate, { explain: true }).breakdown).toBeUndefined();
+  });
+});
+
+describe('Hiệu ứng của bộ thẻ v2', () => {
+  it('tách Băng Lạnh trên quân khỏi vùng lạnh, không tính hai lần cùng một hạn chế', () => {
+    const state = setup('7k/8/8/8/8/8/8/R3K3 w - - 0 1', {}, { a1: { chill: 3 } });
+    const chilled = (s: WeirdState) => review(s).impacts.find(i => 'effect' in i.source && i.source.effect === 'chill');
+    expect(chilled(state)?.destinations).toBeLessThan(0);
+    expect(chilled(state)!.factors.restriction).toBeLessThan(0);
+    const both = withWeather(state, { kind: 'ice', tiles: [{ skill: 'chill', squares: [0], left: 2 }] });
+    expect(chilled(both)).toMatchObject({ destinations: 0, score: 0 });
+  });
+
+  it('chỉ tính giá trị dự phòng khi mới đặt dấu Phục Sinh', () => {
+    const state = setup('7k/8/8/8/8/8/8/R3K3 w - - 0 1', {}, { a1: { revive: 2 } });
+    const mark = review(state).impacts.find(i => 'effect' in i.source && i.source.effect === 'revive');
+    expect(mark).toMatchObject({ score: 15, factors: { material: 0, reserve: 15 } });
+  });
+
+  it('không tính cơ hội ăn Hậu trong lượt chỉ được đi giả', () => {
+    const base = setup('7k/8/8/3q4/8/2N5/8/R3K3 w - - 0 1');
+    const ghost = withCards(base, c => ({ ...c, ghost: { color: 'w', at: {}, pieceId: 'a1', turns: 1 } }));
+    expect(review(base).factors.risk).toBeGreaterThan(0);
+    expect(review(ghost).factors).toMatchObject({ tempo: -34, risk: 0 });
   });
 });

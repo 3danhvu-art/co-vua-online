@@ -56,11 +56,14 @@ export type WeirdEvent =
   | { type: 'burned'; piece: string; square: string }
   | { type: 'fell'; piece: string; square: string }
   | { type: 'stunned'; piece: string; turns: number }
+  | { type: 'chilled'; piece: string; turns: number }
   | { type: 'card'; card: CardCode; color: Color; targets: readonly string[] }
   | { type: 'draw'; color: Color; count: number }
   | { type: 'swap'; color: Color }
   | { type: 'expose'; piece: string; square: string; abilities: readonly AbilityCode[] }
   | { type: 'reveal'; piece: string; square: string; as: PieceType } // quân Trợ Quân hết chờ, hiện loại thật
+  | { type: 'revive'; piece: string; square: string; kind: PieceType } // phục sinh quân mang dấu
+  | { type: 'skipTurn'; color: Color } // mất 1 lượt sau khi phục sinh
   | { type: 'bump'; piece: string; at: string; by: string } // va chạm quân ẩn: quân dừng ở `at`, `by` là ô quân ẩn (lộ cho người đi)
   | { type: 'ghostEnd'; color: Color; pieces: readonly { id: string; from: string; to: string }[] } // Lượt Ma hết: bóng giả trượt từ ô giả về ô thật
   | { type: 'ghostHit'; piece: string; square: string }; // bóng giả Lượt Ma bị đụng (ăn hụt, Choáng, Lộ Diện): tan, quân thật hiện lại
@@ -106,7 +109,7 @@ export function attacks(board: Board, square: number, env: Env = NO_ENV): number
   if (piece.masked || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0)) return [];
   const range = limitOf(piece, square, env);
   const reach = reachOf(board, square, piece, range, env);
-  if (env === NO_ENV && piece.weak === 0) return reach;
+  if (env === NO_ENV && piece.weak === 0 && piece.chill === 0) return reach;
   return reach.filter((t) => !env.walls.has(t) && distance(square, t) <= range);
 }
 
@@ -288,7 +291,9 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, abilit
     }
     // Force Castle luôn cuối (R3) và luôn khác castle thường.
     if (piece.type === 'k') out.push(...forceCastleMoves(state, from, env));
-    const candidates = env === NO_ENV && piece.weak === 0 ? out : out.filter((m) => allowed(board, m, piece, env));
+    const candidates = env === NO_ENV && piece.weak === 0 && piece.chill === 0
+      ? out
+      : out.filter((m) => allowed(board, m, piece, env));
     if (firstLegalOnly) {
       const legal = candidates.find((move) => safeMove(state, move, env));
       if (legal) return [legal];
@@ -620,7 +625,7 @@ function safeMove(state: WeirdState, move: WeirdMove, env: Env): boolean {
 function weatherPass(state: WeirdState, env: Env): WeirdMove | undefined {
   if (inCheck(state.board, state.turn, env)) return;
   // Bị khống chế hết (thời tiết, hoặc quân phải đứng yên vì Shield / Zombie chờ) mà không bị chiếu: bỏ lượt.
-  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || p.wait > 0 || env.walls.has(i)));
+  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || p.chill > 0 || p.wait > 0 || env.walls.has(i)));
   const king = state.board.findIndex((p) => p?.color === state.turn && p.type === 'k');
   return held && king >= 0 ? { from: king, to: king, kind: 'pass' } : undefined;
 }

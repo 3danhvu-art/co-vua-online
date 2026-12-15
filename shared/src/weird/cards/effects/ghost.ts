@@ -3,35 +3,17 @@ import { inCheck, legalMoves, type WeirdEvent } from '../../moves';
 import { weirdView } from '../../view';
 import { envOf } from '../../weather/env';
 import { ghostPieces } from '../hidden';
-import type { CardEffect } from '../play';
-import { hiddenActive } from './fog';
-
-/** Số lượt thật bị mất; lượt đánh lá là lượt thứ nhất. */
-export const GHOST_TURNS = 3;
 
 /**
- * Lượt Ma: tính nước nhưng không kết thúc lượt ngay (lượt kết thúc bằng một nước giả).
- * Không đánh được khi đang bị chiếu (không giải chiếu) hoặc khi đang có hiệu ứng ẩn lớn (spec 3.6).
- */
-export const ghost: CardEffect = {
-  costsMove: true,
-  keepsTurn: true,
-  blocked: (state, color) => (inCheck(state.board, color, envOf(state)) ? 'inCheck' : hiddenActive(state, color, false)),
-  targets: () => [[]],
-  apply(state) {
-    return { state: { ...state, cards: { ...state.cards!, ghost: { color: state.turn, turns: GHOST_TURNS, at: {} } } }, events: [] };
-  },
-};
-
-/**
- * Nước giả hợp lệ của chủ Lượt Ma (đang đến lượt), trên bàn góc nhìn của đối thủ (quân đã đi giả ở ô giả):
+ * Nước giả hợp lệ của chủ pha đi giả (đang đến lượt và không bị ngắt vì chiếu),
+ * trên bàn góc nhìn của đối thủ (quân đã đi giả ở ô giả):
  * cách đi thường (không ability, không buff, không nhập thành, không phong cấp), không ăn (ô đích trông trống với đối thủ),
- * Vua không đi giả (Claude: vị trí Vua giả làm sai mọi phép xét chiếu của đối thủ),
+ * Vua không đi giả (vị trí Vua giả làm sai mọi phép xét chiếu của đối thủ),
  * và sau nước giả Vua đối thủ không bị chiếu trong góc nhìn của đối thủ.
  */
 export function ghostMoves(state: WeirdState): { from: string; to: string }[] {
   const ghostOf = state.cards?.ghost;
-  if (!ghostOf || ghostOf.color !== state.turn) return [];
+  if (!ghostOf || ghostOf.color !== state.turn || ghostOf.turns <= 0 || ghostOf.paused) return [];
   const owner = ghostOf.color;
   const enemy = other(owner);
   const view = weirdView(state, enemy);
@@ -59,9 +41,19 @@ export function ghostMoves(state: WeirdState): { from: string; to: string }[] {
     .map((m) => ({ from: nameOf(m.from), to: nameOf(m.to) }));
 }
 
-/** Kết thúc Lượt Ma: ghost = null, sự kiện ghostEnd (ô giả → ô thật của các quân còn trên bàn). */
+/** Kết thúc pha đi giả: ghost = null, sự kiện ghostEnd (ô giả → ô thật của các quân còn trên bàn). */
 export function endGhost<S extends Pick<WeirdState, 'board' | 'cards'>>(state: S): { state: S; event: WeirdEvent } {
   const color = state.cards!.ghost!.color;
   const pieces = ghostPieces(state, other(color)).map(({ piece, real, fake }) => ({ id: piece.id, from: nameOf(fake), to: nameOf(real) }));
   return { state: { ...state, cards: { ...state.cards!, ghost: null } }, event: { type: 'ghostEnd', color, pieces } };
+}
+
+/** Tạm ngắt pha đi giả để chủ giải chiếu: thu mọi bóng giả về ô thật, đặt paused = true; hết chiếu sẽ quay lại. */
+export function pauseGhost<S extends Pick<WeirdState, 'board' | 'cards'>>(state: S): { state: S; events: WeirdEvent[] } {
+  const ghost = state.cards!.ghost!;
+  const pieces = ghostPieces(state, other(ghost.color)).map(({ piece, real, fake }) => ({ id: piece.id, from: nameOf(fake), to: nameOf(real) }));
+  return {
+    state: { ...state, cards: { ...state.cards!, ghost: { ...ghost, at: {}, paused: true } } },
+    events: pieces.length ? [{ type: 'ghostEnd', color: ghost.color, pieces }] : [],
+  };
 }
