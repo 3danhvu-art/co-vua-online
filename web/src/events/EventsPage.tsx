@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import EventArt from './EventArt';
 import EventExperience from './EventExperience';
+import SunMoonPreview from './SunMoonPreviewPanel';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
@@ -50,6 +51,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
 
   if (detailEvent) {
     const milestones = buildEventMilestones(detailEvent.id, progress, locale);
+    const isSunMoon = detailEvent.id === 'sun-moon-launch';
     return (
       <main className="wcev-page wcev-page--detail" data-event-style={detailEvent.id}>
         <div className="wcev-breadcrumb-row">
@@ -93,7 +95,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
             </button>
           </div>
 
-          <div className="wcev-stage-bottom">
+          {!isSunMoon && <div className="wcev-stage-bottom">
             <div className="wcev-emblem-group">
               {detailEvent.secondaryAction && (
                 <Link to={detailEvent.secondaryAction.to} className="wcev-emblem-btn">
@@ -118,10 +120,10 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
                 </span>
               </Link>
             </div>
-          </div>
+          </div>}
         </header>
 
-        <EventExperience
+        {isSunMoon ? <SunMoonPreview /> : <EventExperience
           key={JSON.stringify([detailEvent.id, eventUserId])}
           event={detailEvent}
           milestones={milestones}
@@ -148,7 +150,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
               ))}
             </div>
           </section>
-        </EventExperience>
+        </EventExperience>}
 
         <section className="wc-panel wcev-other-events">
           <h2 className="wc-panel-title">{tr("Sự kiện khác")}</h2>
