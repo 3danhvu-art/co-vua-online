@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { type CardCode, type Color, newWeirdGame, type SwapInput, type WeirdState } from 'shared';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { reconcileHandUids } from './cardMotion';
+import { reconcileHandUids, spawnCastTrail } from './cardMotion';
 import CardPanel, { nextSquares } from './CardPanel';
 import { DECKS, LOADOUTS } from './cards.test-utils';
 
@@ -219,5 +219,31 @@ describe('CardPanel', () => {
     const cardTableCss = readFileSync('src/ui/weird-card-table.css', 'utf8');
     expect(cardTableCss).toContain('.wcw-card-face .wcw-card-art-slot .wcw-card-emblem');
     expect(cardTableCss).toContain('overflow: hidden;');
+  });
+
+  it('spawnCastTrail tạo canvas .wcw-cast-trail khi có context 2D và bỏ qua khi giảm chuyển động', () => {
+    const fillRect = vi.fn();
+    const clearRect = vi.fn();
+    const strokeRect = vi.fn();
+    const origGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function () {
+      return { fillRect, clearRect, strokeRect, fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1, imageSmoothingEnabled: true };
+    } as unknown as HTMLCanvasElement['getContext'];
+    const prevMotion = document.documentElement.dataset.motion;
+    try {
+      delete document.documentElement.dataset.motion;
+      spawnCastTrail({ x: 80, y: 500 }, [{ x: 240, y: 200 }], 'tile');
+      const canvas = document.querySelector<HTMLCanvasElement>('.wcw-cast-trail');
+      expect(canvas).toBeTruthy();
+      canvas?.remove();
+
+      document.documentElement.dataset.motion = 'reduce';
+      spawnCastTrail({ x: 80, y: 500 }, [{ x: 240, y: 200 }], 'tile');
+      expect(document.querySelector('.wcw-cast-trail')).toBeNull();
+    } finally {
+      HTMLCanvasElement.prototype.getContext = origGetContext;
+      if (prevMotion === undefined) delete document.documentElement.dataset.motion;
+      else document.documentElement.dataset.motion = prevMotion;
+    }
   });
 });

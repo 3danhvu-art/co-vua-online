@@ -4,10 +4,11 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { type Color, newWeirdGame, parseSquare, type Played, type WeirdPiece, weirdFromFen, type WeirdState, type WeirdStatus } from 'shared';
 
-const mocks = vi.hoisted(() => ({ vfxState: null as WeirdState | null }));
+const mocks = vi.hoisted(() => ({ vfxState: null as WeirdState | null, vfxFog: undefined as Record<string, 'thin' | 'thick'> | undefined }));
 vi.mock('./WeirdVfx', () => ({
-  default: ({ state }: { state: WeirdState }) => {
+  default: ({ state, fog }: { state: WeirdState; fog?: Record<string, 'thin' | 'thick'> }) => {
     mocks.vfxState = state;
+    mocks.vfxFog = fog;
     return null;
   },
 }));
@@ -44,20 +45,34 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   mocks.vfxState = null;
+  mocks.vfxFog = undefined;
 });
 
 const board = (state: WeirdState, own: Color) =>
   render(<WeirdBoard state={state} orientation={own === 'w' ? 'white' : 'black'} enabled={false} ownSide={own} onMove={() => {}} />);
-const loopsAt = (square: string) => loopsOf(mocks.vfxState!).filter((l) => l.squares.includes(square));
+const loopsAt = (square: string) => loopsOf(mocks.vfxState!, mocks.vfxFog).filter((l) => l.squares.includes(square));
 
 describe('VFX lặp theo góc nhìn', () => {
   it('quân trong sương đang cháy: đối thủ không có dấu cháy, chủ có', () => {
     const s = world('k7/p7/8/8/3N4/8/7P/4K3 b - - 0 1', { fog: 'w', patch: { d4: { burn: 2 } } });
     board(s, 'b');
-    expect(loopsAt('d4')).toEqual([]);
+    expect(loopsAt('d4').map((l) => l.name)).toEqual(['card.fog.thick']);
     cleanup();
     board(s, 'w');
     expect(loopsAt('d4').map((l) => l.name)).toContain('status.burn.2');
+    expect(loopsAt('d4').map((l) => l.name)).toContain('card.fog.thin');
+  });
+
+  it('quân mang Băng Lạnh và Phục Sinh trong sương: đối thủ chỉ thấy sương dày, chủ thấy đủ dấu', () => {
+    const s = world('k7/p7/8/8/3N4/8/7P/4K3 b - - 0 1', { fog: 'w', patch: { d4: { chill: 2, revive: 1 } } });
+    board(s, 'b');
+    expect(loopsAt('d4').map((l) => l.name)).toEqual(['card.fog.thick']);
+    cleanup();
+    board(s, 'w');
+    const names = loopsAt('d4').map((l) => l.name);
+    expect(names).toContain('status.chill');
+    expect(names).toContain('status.revive');
+    expect(names).toContain('card.fog.thin');
   });
 
   it('Hậu Trợ Quân giả dạng đứng trên Tường Băng: đối thủ thấy băng phủ Tốt, không thấy wq', () => {
@@ -77,6 +92,16 @@ describe('VFX một lần theo góc nhìn', () => {
     const move = { from: 'a7', to: 'a6' };
     expect(shownShots(before, after, move, events, 'b').map((s) => s.name)).not.toContain('death.burned');
     expect(shownShots(before, after, move, events, 'w').map((s) => s.name)).toContain('death.burned');
+  });
+
+  it('Suy Giảm không lộ ô của quân địch đang ẩn trong sương đối thủ', () => {
+    const before = world('k7/p7/8/8/8/2N5/7P/4K3 b - - 0 1', { fog: 'w', patch: { c3: { weak: 1 } } });
+    const after = world('k7/p7/8/8/8/2N5/7P/4K3 b - - 0 1', { fog: 'w', patch: { c3: { weak: 2 } } });
+    const events = [{ type: 'card', card: 'weaken', color: 'b', targets: [] }] as const;
+    const enemyView = shownShots(before, after, { from: '', to: '' }, events, 'b');
+    const ownerView = shownShots(before, after, { from: '', to: '' }, events, 'w');
+    expect(enemyView[0]?.squares).not.toContain('c3');
+    expect(ownerView[0]?.squares).toContain('c3');
   });
 });
 

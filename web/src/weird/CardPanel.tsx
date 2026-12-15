@@ -10,6 +10,7 @@ import { CARD, cardIcon } from '../ui/game-data';
 import { EnergyBar, OpponentCards } from '../ui/weird';
 import type { WeirdCardSlots } from '../ui/weird-play';
 import CardFan, { CardBackFace, CardBackFan, CardFace } from './CardFan';
+import { castTrailFromCard } from './cardMotion';
 
 /** Chữ ngắn cho lý do lá không đánh được. */
 export const blockText = (block: CardBlock, t: Translate) => t(`cards.block.${block}` as const);
@@ -85,6 +86,7 @@ export function useCardPlay(state: WeirdState, act: (action: CardInput) => void)
     if (!code || cardBlocked(state, code)) return;
     const sets = cardTargets(state, code);
     if (sets.length === 1 && sets[0].length === 0) {
+      castTrailFromCard(hand, [], CARD[code].category);
       cancel();
       act({ card: code, hand });
       return;
@@ -99,6 +101,7 @@ export function useCardPlay(state: WeirdState, act: (action: CardInput) => void)
     const matching = targets.filter((set) => next.every((sq, i) => set[i] === sq));
     if (!matching.length) return;
     if (matching.some((set) => set.length === next.length)) {
+      castTrailFromCard(selected, next, CARD[card].category);
       cancel();
       act({ card, hand: selected, targets: next, ...(piece ? { piece } : {}) });
     } else setPicked(next);
@@ -111,6 +114,7 @@ export function useCardPlay(state: WeirdState, act: (action: CardInput) => void)
     const matching = sets.filter((set) => set[0] === square);
     if (!matching.length) return false;
     if (matching.some((set) => set.length === 1)) {
+      castTrailFromCard(hand, [square], CARD[code].category);
       cancel();
       act({ card: code, hand, targets: [square], ...(piece ? { piece } : {}) });
       return true;

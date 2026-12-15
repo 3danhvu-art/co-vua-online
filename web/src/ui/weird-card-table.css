@@ -688,6 +688,13 @@
   70% { transform: scale(1.15); opacity: .9; }
   100% { transform: scale(1.45); opacity: 0; }
 }
+.wcw-cast-trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  image-rendering: pixelated;
+}
 .wcw-queue-pulse {
   animation: wcw-queue-flash 360ms steps(4) 2;
 }

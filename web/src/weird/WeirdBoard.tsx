@@ -294,6 +294,7 @@ export default function WeirdBoard({
     return key ? t(key) : KIND_NAME[kind] ?? kind;
   };
 
+  const fog = reveal ? {} : fogOf(state, own);
   return (
     <>
       <PixelBoard
@@ -301,7 +302,7 @@ export default function WeirdBoard({
         abilities={view.abilities}
         tags={tagsOf(shown, own, t, reveal)}
         effects={effectsOf(state)}
-        fog={reveal ? {} : fogOf(state, own)}
+        fog={fog}
         ghosts={reveal ? {} : ghostsOf(state, own)}
         pieceSrc={pieceSrc}
         zombiePawns={zombiePawns}
@@ -332,8 +333,8 @@ export default function WeirdBoard({
         badgeStates={view.badgeStates}
         onMove={(from, to) => attempt(from, to)}
         label={t('weirdChessboard')}
-        // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
-        overlay={<WeirdVfx state={shown} shots={vfx} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />}
+        // VFX lặp (dấu trạng thái, băng vẽ lên quân, sương mù 2 góc nhìn) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
+        overlay={<WeirdVfx state={shown} shots={vfx} fog={fog} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />}
       />
       <PixelDialog
         open={choice !== null}

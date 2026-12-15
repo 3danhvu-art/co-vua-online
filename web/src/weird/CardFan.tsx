@@ -809,6 +809,7 @@ export default function CardFan({
             ].filter(Boolean).join(' ')}
             key={uid}
             data-uid={uid}
+            data-hand-index={i}
             style={slotStyle}
             onPointerEnter={() => setHoveredUid(uid)}
             onPointerLeave={() => setHoveredUid((prev) => (prev === uid ? null : prev))}

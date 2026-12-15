@@ -73,12 +73,97 @@ describe('loopsOf', () => {
     ]);
   });
 
-  it('dấu trạng thái của quân theo số đếm', () => {
+  it('dấu trạng thái của quân theo số đếm kể cả chill, revive và reviveKiller', () => {
     const base = setup('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1');
-    const board = base.board.map((p, i) => (p && nameOf(i) === 'e2' ? { ...p, burn: 2, stun: 1 } : p));
-    expect(loopsOf({ ...base, board })).toEqual([
+    const board = base.board.map((p, i) => (p && nameOf(i) === 'e2' ? { ...p, burn: 2, chill: 3, revive: 2, stun: 1 } : p));
+    const watches = [{ color: 'w' as const, victimId: 'w_e2', type: 'p' as const, square: sq('e2'), killerId: base.board[sq('e8')]!.id, turns: 3 }];
+    expect(loopsOf({ ...base, board, cards: { ...(base.cards ?? {}), reviveWatches: watches } as WeirdState['cards'] })).toEqual([
       { name: 'status.burn.2', squares: ['e2'] },
+      { name: 'status.chill', squares: ['e2'] },
+      { name: 'status.revive', squares: ['e2'] },
       { name: 'status.stun', squares: ['e2'] },
+      { name: 'status.reviveKiller', squares: ['e8'] },
+    ]);
+  });
+
+  it('sương mù 2 góc nhìn tách card.fog.thin và card.fog.thick', () => {
+    const base = setup('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1');
+    expect(loopsOf(base, { a1: 'thin', e2: 'thin', d4: 'thick' })).toEqual([
+      { name: 'card.fog.thin', squares: ['a1', 'e2'] },
+      { name: 'card.fog.thick', squares: ['d4'] },
+    ]);
+  });
+});
+
+describe('shotsOf: thẻ bài & sự kiện đặc biệt', () => {
+  it('phát đúng VFX cho tất cả 11 lá bài (kể cả cool dập cháy vs băng lạnh và shiftTile)', () => {
+    const base = setup('4k3/8/3n4/8/3R4/8/4P3/4K3 w - - 0 1');
+    const burning = {
+      ...base,
+      board: base.board.map((p, i) => (p && nameOf(i) === 'e2' ? { ...p, burn: 2 } : p)),
+    };
+    const weakened = {
+      ...base,
+      board: base.board.map((p, i) => (p && nameOf(i) === 'd6' ? { ...p, weak: 2 } : p)),
+    };
+    const move = { from: '', to: '' };
+
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'stun', color: 'w', targets: ['d6'] }])).toEqual([
+      { name: 'card.stun', squares: ['d6'] },
+    ]);
+    expect(shotsOf(base, weakened, move, [{ type: 'card', card: 'weaken', color: 'w', targets: [] }])).toEqual([
+      { name: 'card.weaken', squares: ['d4', 'd6'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'expose', color: 'w', targets: ['d6', 'e8'] }])).toEqual([
+      { name: 'card.expose', squares: ['d6', 'e8'] },
+    ]);
+    expect(shotsOf(burning, base, move, [{ type: 'card', card: 'cool', color: 'w', targets: ['e2'] }])).toEqual([
+      { name: 'card.cool.quench', squares: ['e2'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'cool', color: 'w', targets: ['d6'] }])).toEqual([
+      { name: 'card.cool.chill', squares: ['d6'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'cleanse', color: 'w', targets: ['e2'] }])).toEqual([
+      { name: 'card.cleanse', squares: ['e2'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'shorten', color: 'w', targets: ['c4'] }])).toEqual([
+      { name: 'card.shorten', squares: ['c4'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'breakTile', color: 'w', targets: ['c4'] }])).toEqual([
+      { name: 'card.breakTile', squares: ['c4'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'shiftTile', color: 'w', targets: ['c4', 'f5'] }])).toEqual([
+      { name: 'card.shiftTile', squares: ['c4', 'f5'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'fog', color: 'w', targets: [] }])).toEqual([
+      { name: 'card.fog', squares: ['a1', 'h4'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'fog', color: 'b', targets: [] }])).toEqual([
+      { name: 'card.fog', squares: ['a8', 'h5'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'reinforce', color: 'w', targets: ['e3'] }])).toEqual([
+      { name: 'card.reinforce', squares: ['e3'] },
+    ]);
+    expect(shotsOf(base, base, move, [{ type: 'card', card: 'revive', color: 'w', targets: ['e2'] }])).toEqual([
+      { name: 'card.revive', squares: ['e2'] },
+    ]);
+  });
+
+  it('phát đúng VFX cho 5 sự kiện đặc biệt (reveal, ghostHit, ghostEnd, bump, revive)', () => {
+    const base = setup('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1');
+    const move = { from: '', to: '' };
+    expect(shotsOf(base, base, move, [
+      { type: 'reveal', piece: 'Rw0', square: 'e3', as: 'q' },
+      { type: 'ghostHit', piece: 'Rw0', square: 'e4' },
+      { type: 'ghostEnd', color: 'w', pieces: [{ id: 'Rw0', from: 'e4', to: 'e2' }] },
+      { type: 'bump', piece: 'd1', at: 'c5', by: 'd5' },
+      { type: 'revive', piece: 'e2', square: 'd3', kind: 'p' },
+    ])).toEqual([
+      { name: 'card.reveal', squares: ['e3'] },
+      { name: 'card.ghostHit', squares: ['e4'] },
+      { name: 'card.ghostEnd', squares: ['e4', 'e2'] },
+      { name: 'card.bump', squares: ['c5', 'd5'] },
+      { name: 'card.revived', squares: ['d3'] },
     ]);
   });
 });

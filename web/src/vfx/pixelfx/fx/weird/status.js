@@ -31,6 +31,9 @@ const INK = P(["#07060b", "#15121d", "#2a2533", "#4a4356", "#8a8298"]);
 const ROSE = P(["#3a0f2a", "#6e1f52", "#b0347f", "#e05aa8", "#ff8ccc", "#ffd1ea"]);
 const FIRE = P(["#3a0c08", "#6e1a0e", "#b0300f", "#e8561a", "#ff8a2a", "#ffc23d", "#ffe680"]);
 const ROT = P(["#0e1a0c", "#1f3a17", "#3c6b22", "#6da832", "#a8e05a", "#e2ffb0"]);
+const CHILL = P(["#0b2545", "#164d7a", "#38bdf8", "#80dcff", "#baf2ff", "#ffffff"]);
+const REVIVE = P(["#3b1c03", "#8c540e", "#d69422", "#f0c451", "#fff0b5", "#ffffff"]);
+const HUNTER = P(["#3b0712", "#6e1222", "#e11d48", "#fb7185", "#f0c451", "#ffffff"]);
 
 const ph = (t) => (t / meta.duration) * TAU;
 
@@ -116,8 +119,10 @@ function foot(p, rx, ry, c, k) {
 export function drawBack(p, t, o) {
   const k = o.kind;
   if (k === "stun") orbit(p, t, true, 3, starHead, starTail);
-  else if (k === "fear") orbit(p, t, true, 5, inkHead, inkTail);
-  else if (k === "weak") foot(p, 15, 3, SLATE[0], 0.6);
+  else if (k === "fear") {
+    orbit(p, t, true, 5, inkHead, inkTail);
+    foot(p, 15, 3, INK[1], 0.7);
+  } else if (k === "weak") foot(p, 15, 3, SLATE[0], 0.6);
   else if (k === "boost") {
     const u = (t % 1) / 1, rx = 8 + u * 9;
     for (let i = 0; i < 40; i++) {
@@ -137,7 +142,38 @@ export function drawBack(p, t, o) {
       const u = age / life, sd = r.next() < 0.5 ? -1 : 1, x = sd * (8 + r.range(0, 6) + u * 4), y = -2 - u * r.range(6, 12);
       p.disc(x, y, 2 + u * 2, (d) => (d < 0.5 ? ROT[3] : ROT[2]), (d) => (1 - u) * (d < 0.5 ? 0.8 : 0.45));
     });
-  } else if (k === "fear") foot(p, 15, 3, INK[1], 0.7);
+  } else if (k === "chill") {
+    const pulse = 0.78 + 0.22 * Math.sin(ph(t) * 2);
+    foot(p, 16, 4, CHILL[0], 0.58);
+    foot(p, 14, 3, CHILL[2], 0.46 * pulse);
+    for (let i = 0; i < 44; i++) {
+      const a = (i / 44) * TAU;
+      const rim = (Math.floor(t * 8) + i) % 5 === 0 ? CHILL[5] : i % 2 ? CHILL[4] : CHILL[2];
+      p.dot(Math.round(Math.cos(a) * 16), Math.round(-4 + Math.sin(a) * 3.5), rim, 0.95);
+    }
+  } else if (k === "revive") {
+    const pulse = 0.72 + 0.28 * Math.sin(ph(t) * 2);
+    foot(p, 16, 4, REVIVE[0], 0.65);
+    foot(p, 14, 3, REVIVE[3], 0.55 * pulse);
+    for (let i = 0; i < 44; i++) {
+      const a = (i / 44) * TAU;
+      const col = (Math.floor(t * 8) + i) % 4 === 0 ? REVIVE[5] : REVIVE[3];
+      p.dot(Math.round(Math.cos(a) * 15), Math.round(-4 + Math.sin(a) * 3.5), col, 0.95 * pulse);
+    }
+  } else if (k === "reviveKiller") {
+    foot(p, 15, 3, HUNTER[0], 0.55);
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        const bx = sx * 16, by = -4 + sy * 2;
+        p.px(bx, by, HUNTER[0]);
+        p.px(bx - sx, by, HUNTER[2]);
+        p.px(bx - sx * 2, by, HUNTER[4]);
+        p.dot(bx - sx * 3, by, HUNTER[4], 0.9);
+        p.px(bx, by - sy, HUNTER[2]);
+        p.px(bx - sx, by - sy, HUNTER[5]);
+      }
+    }
+  }
 }
 
 export function draw(p, t, o) {
@@ -159,10 +195,10 @@ export function draw(p, t, o) {
     orbit(p, t, false, 5, inkHead, inkTail);
     // dark arrows sliding down over the piece's body, sapping it
     for (let i = 0; i < 3; i++) {
-      const u = (t / 1 + i / 3) % 1, x = [-5, 1, 6][i], y = Math.round(-30 + u * 20), k = 0.75 * Math.sin(u * Math.PI);
-      for (let j = 0; j < 5; j++) p.blend(x, y - j, INK[0], k * (1 - j / 6));
-      p.blend(x - 1, y - 1, INK[0], k);
-      p.blend(x + 1, y - 1, INK[0], k);
+      const u = (t / 1 + i / 3) % 1, x = [-5, 1, 6][i], y = Math.round(-30 + u * 20), k2 = 0.75 * Math.sin(u * Math.PI);
+      for (let j = 0; j < 5; j++) p.blend(x, y - j, INK[0], k2 * (1 - j / 6));
+      p.blend(x - 1, y - 1, INK[0], k2);
+      p.blend(x + 1, y - 1, INK[0], k2);
     }
   } else if (k === "boost") {
     for (let i = 0; i < 2; i++) {
@@ -188,5 +224,75 @@ export function draw(p, t, o) {
       p.px(mx, my, ROT[5]);
       p.dot(mx, my + 1, ROT[3], Math.sin(u * Math.PI));
     });
+  } else if (k === "chill") {
+    // Chunky dark-navy-outlined corner ice crystal clusters in bottom-left & bottom-right
+    for (const [cx0, dir] of [[-17, 1], [16, -1]]) {
+      for (const [dx, dy, ci] of [
+        [0, -7, 0], [0, -6, 5], [0, -5, 4], [0, -4, 2], [0, -3, 2],
+        [dir, -5, 0], [dir, -4, 5], [dir, -3, 2], [dir, -2, 0],
+        [2 * dir, -3, 0], [2 * dir, -2, 4], [0, -2, 0],
+      ]) {
+        p.px(cx0 + dx, dy, CHILL[ci]);
+      }
+    }
+    // 4 drifting snowflakes along outer side margins (|x| >= 15, leaving piece center unobstructed)
+    for (let i = 0; i < 4; i++) {
+      const u = (t / meta.duration + i / 4) % 1;
+      const sx = i % 2 ? -17 : 16;
+      const sy = -33 + Math.round(u * 24);
+      const a = Math.sin(u * Math.PI);
+      p.dot(sx, sy, CHILL[5], a);
+      p.dot(sx + (i % 2 ? 1 : -1), sy + 1, CHILL[2], a * 0.9);
+    }
+  } else if (k === "revive") {
+    // Bold 9x9 dark-outlined gold-white star-cross bobbing strictly in top margin (y -40..-32)
+    const hy = Math.sin(ph(t)) > 0.4 ? -37 : -36;
+    for (let d = 1; d <= 3; d++) {
+      for (const [px, py] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
+        p.px(px, hy + py + 1, REVIVE[0]);
+        p.px(px, hy + py - 1, REVIVE[0]);
+        p.px(px + 1, hy + py, REVIVE[0]);
+        p.px(px - 1, hy + py, REVIVE[0]);
+      }
+    }
+    p.px(0, hy + 4, REVIVE[0]);
+    p.px(0, hy - 4, REVIVE[0]);
+    p.px(4, hy, REVIVE[0]);
+    p.px(-4, hy, REVIVE[0]);
+    for (let d = 1; d <= 3; d++) {
+      const c = d === 1 ? REVIVE[5] : REVIVE[3];
+      p.px(d, hy, c); p.px(-d, hy, c);
+      p.px(0, hy + d, c); p.px(0, hy - d, c);
+    }
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) p.px(dx, hy + dy, REVIVE[4]);
+    p.px(0, hy, REVIVE[5]);
+    // 4 rising golden edge sparkles along outer side margins
+    for (let i = 0; i < 4; i++) {
+      const u = (t / meta.duration + i / 4) % 1;
+      const x = i % 2 ? -17 : 16;
+      const y = -7 - Math.round(u * 26);
+      const a = Math.sin(u * Math.PI);
+      p.dot(x, y, REVIVE[5], a);
+      p.dot(x + (i % 2 ? 1 : -1), y, REVIVE[3], a);
+    }
+  } else if (k === "reviveKiller") {
+    // Bold dark-outlined 9x7 crossed-swords reticle in top margin (y -39..-33) + side hunter ticks
+    const pulse = 0.72 + 0.28 * Math.sin(ph(t) * 2);
+    const ry = -36;
+    for (let i = -3; i <= 3; i++) {
+      p.dot(i - 1, ry + i, HUNTER[0], pulse); p.dot(i + 1, ry + i, HUNTER[0], pulse);
+      p.dot(i - 1, ry - i, HUNTER[0], pulse); p.dot(i + 1, ry - i, HUNTER[0], pulse);
+    }
+    for (let i = -3; i <= 3; i++) {
+      const col = Math.abs(i) <= 1 ? HUNTER[5] : Math.abs(i) === 2 ? HUNTER[4] : HUNTER[2];
+      p.dot(i, ry + i, col, pulse);
+      p.dot(i, ry - i, col, pulse);
+    }
+    p.px(0, ry, HUNTER[5]);
+    for (const sx of [-17, 16]) {
+      p.dot(sx, -35, HUNTER[2], pulse);
+      p.dot(sx, -34, HUNTER[4], pulse);
+      p.dot(sx, -33, HUNTER[0], pulse);
+    }
   }
 }
