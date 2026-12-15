@@ -3,7 +3,7 @@ import type { CardCode, CardGroup, Deck } from './types';
 
 export const CARD_CODES: readonly CardCode[] = [
   'cool', 'shorten', 'weaken', 'cleanse', 'breakTile', 'shiftTile',
-  'stun', 'expose', 'supply', 'reinforce', 'ghost', 'fog',
+  'stun', 'expose', 'reinforce', 'fog', 'revive',
 ];
 
 /** `costsMove`: đánh lá này thì tính là nước đi của lượt. */
@@ -16,10 +16,9 @@ export const CARD_INFO: Record<CardCode, { group: CardGroup; costsMove: boolean 
   shiftTile: { group: 'convert', costsMove: true },
   stun: { group: 'control', costsMove: true },
   expose: { group: 'control', costsMove: false },
-  supply: { group: 'draw', costsMove: false },
   reinforce: { group: 'boost', costsMove: true },
-  ghost: { group: 'control', costsMove: true },
   fog: { group: 'control', costsMove: true },
+  revive: { group: 'boost', costsMove: false },
 };
 
 export const DECK_SIZE = 20;
@@ -43,11 +42,11 @@ export const DECK_PRESETS: readonly { id: string; name: string; deck: Deck }[] =
   {
     id: 'balanced',
     name: 'Cân bằng',
-    deck: mk({ cool: 2, shorten: 2, weaken: 2, cleanse: 2, breakTile: 2, shiftTile: 1, stun: 2, expose: 2, supply: 2, reinforce: 2, ghost: 1, fog: 0 }),
+    deck: mk({ cool: 2, shorten: 2, weaken: 2, cleanse: 2, breakTile: 2, shiftTile: 1, stun: 2, expose: 2, reinforce: 2, fog: 1, revive: 2 }),
   },
   {
     id: 'trick',
     name: 'Mưu mẹo',
-    deck: mk({ cool: 1, shorten: 1, weaken: 1, cleanse: 1, breakTile: 1, shiftTile: 2, stun: 3, expose: 3, supply: 2, reinforce: 1, ghost: 2, fog: 2 }),
+    deck: mk({ cool: 2, shorten: 1, weaken: 1, cleanse: 1, breakTile: 1, shiftTile: 2, stun: 3, expose: 3, reinforce: 2, fog: 2, revive: 2 }),
   },
 ];

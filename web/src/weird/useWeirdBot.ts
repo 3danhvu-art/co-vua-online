@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   advanceWeird,
   type BotLevel,
+  botReviveMove,
   type Candidate,
   CARD_INFO,
   type CardInput,
@@ -10,6 +11,7 @@ import {
   evaluateWeirdBot,
   isGhostAction,
   isMoveAction,
+  isReviveAction,
   type MoveInput,
   type Played,
   playAction,
@@ -125,8 +127,11 @@ export function applyBotActions(state: WeirdState, actions: readonly WeirdAction
     done.push(action);
     events.push(...played.events);
     notation.push(played.notation);
-    // Kết thúc lượt: nước đi, nước giả, hay lá đổi lượt (lá tính nước; Lượt Ma thì chờ nước giả).
-    ended = isMoveAction(action) || isGhostAction(action) || played.state.turn !== current.turn;
+    // Kết thúc lượt: nước đi (trừ khi mở pendingRevive), nước giả, phục sinh, hay lá đổi lượt.
+    ended = (isMoveAction(action) && !played.state.cards?.pendingRevive)
+      || isGhostAction(action)
+      || isReviveAction(action)
+      || played.state.turn !== current.turn;
     current = played.state;
   };
   for (const action of actions) {
@@ -134,25 +139,38 @@ export function applyBotActions(state: WeirdState, actions: readonly WeirdAction
     const result = playAction(current, action);
     if (result && result !== 'forbidden') record(action, result);
   }
+  const activeGhost = () => {
+    const g = current.cards?.ghost;
+    return Boolean(g && g.color === side && g.turns > 0 && !g.paused);
+  };
   const skipGhost = () => {
     const skip = { ghost: null };
     const result = playAction(current, skip);
     if (!result || result === 'forbidden') throw new Error('Weird bot: không đi được nước giả');
     record(skip, result);
   };
+  const pickRevive = () => {
+    const preferred = botReviveMove(current);
+    const preferredResult = playAction(current, preferred);
+    const chosen = preferredResult && preferredResult !== 'forbidden' ? preferred : { revive: null };
+    const result = preferredResult && preferredResult !== 'forbidden' ? preferredResult : playAction(current, chosen);
+    if (!result || result === 'forbidden') throw new Error('Weird bot: không xử lý được Phục Sinh');
+    record(chosen, result);
+  };
   if (!ended && !weirdStatus(current).over) {
-    if (current.cards?.ghost?.color === side) skipGhost();
+    if (current.cards?.pendingRevive?.color === side) pickRevive();
+    else if (activeGhost()) skipGhost();
     else {
       try {
         const { move, ...played } = applyBotTurn(current, candidates);
         record(move, played);
+        if (!weirdStatus(current).over && current.cards?.pendingRevive?.color === side) pickRevive();
       } catch (error) {
         // Không còn nước thật (lá tính nước đã lập hỏng trên ván thật): đánh lá tính nước khác đánh được.
         const fallback = realCardAction(current);
         if (!fallback) throw error;
         record(fallback.action, fallback.played);
-        // Lá dự phòng là Lượt Ma: lượt kết thúc bằng nước giả rỗng.
-        if (!ended && !weirdStatus(current).over && current.cards?.ghost?.color === side) skipGhost();
+        if (!ended && !weirdStatus(current).over && activeGhost()) skipGhost();
       }
     }
   }

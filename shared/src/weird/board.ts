@@ -42,6 +42,10 @@ export type Piece = {
   stun: number;
   /** Số nước bị yếu. */
   weak: number;
+  /** Băng Lạnh từ lá Hạ Nhiệt: tầm đi tối đa 2 ô. */
+  chill: number;
+  /** Dấu Phục Sinh còn hiệu lực (số lượt của chủ). */
+  revive: number;
   /** Quân Trợ Quân chưa hiện (đang chờ `wait` lượt): đối thủ thấy là Tốt, không chiếu. */
   masked?: true;
   /** Quân giả dạng đã bị Lộ Diện: đối thủ thấy loại thật và số chờ (vẫn đứng chờ). */
@@ -105,7 +109,7 @@ export function step(square: number, df: number, dr: number): number {
 }
 
 export function makePiece(id: string, color: Color, type: PieceType, abilities: readonly AbilityCode[] = []): Piece {
-  return { id, color, type, abilities, spent: [], shown: [], moved: false, boost: 0, fear: 0, wait: 0, burn: 0, stun: 0, weak: 0 };
+  return { id, color, type, abilities, spent: [], shown: [], moved: false, boost: 0, fear: 0, wait: 0, burn: 0, stun: 0, weak: 0, chill: 0, revive: 0 };
 }
 
 const BACK: PieceType[] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];

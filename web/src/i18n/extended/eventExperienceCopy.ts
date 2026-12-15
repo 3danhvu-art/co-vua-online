@@ -142,7 +142,7 @@ export const eventExperienceCopy: Readonly<Record<string, Row>> = {
   "Thao tác không hợp lệ. Thử ô khác.": ["Invalid action. Try another square.", "Ungültige Aktion. Probiere ein anderes Feld.", "操作无效。请换一个格子。", "操作無效。請換一個格子。"],
   "Chưa đạt mục tiêu của thử thách. Bạn có thể thử lại.": ["Not quite. Try another move.", "Ziel noch nicht erreicht. Versuche es erneut.", "尚未达成挑战目标，请再试一次。", "尚未達成挑戰目標，請再試一次。"],
   "Hoàn thành thế cờ, nhưng chưa ghi nhận được phần thưởng.": ["Puzzle solved, but the reward could not be recorded.", "Aufgabe gelöst, aber die Belohnung konnte nicht verbucht werden.", "已解题，但暂时无法记录奖励。", "已解題，但暫時無法記錄獎勵。"],
-  "Cách hồi sinh trong bài này là luật riêng của thử thách Tử Địa.": ["This revival ritual is specific to the Horrorfic challenge.", "Dieses Wiederbelebungsritual gilt nur in der Horrorfic-Herausforderung.", "这个复活仪式是恐怖棋挑战的专属规则。", "這個復活儀式是恐怖棋挑戰的專屬規則。"],
+  "Nghi thức Tử Địa trong thử thách này khác với cơ chế của lá Phục Sinh trong trận Weird.": ["The Horrorfic revival ritual in this challenge works differently from the Revive card in a Weird match.", "Das Wiederbelebungsritual dieser Horrorfic-Herausforderung funktioniert anders als die Karte Wiederbelebung in einer Weird-Partie.", "本挑战的恐怖棋复活仪式不同于异变对局中的复活卡。", "本挑戰的恐怖棋復活儀式不同於異變對局中的復活卡。"],
   "Thế cờ dàn sẵn, chỉ mô phỏng các luật thời tiết và lá bài cần dùng.": ["This preset position uses only the relevant weather and card rules.", "Diese vorgegebene Stellung verwendet nur die hier benötigten Wetter- und Kartenregeln.", "此预设局面仅模拟所需的天气与卡牌规则。", "此預設局面僅模擬所需的天氣與卡牌規則。"],
 };
 

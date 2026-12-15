@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ABILITIES_PER_SIDE, ABILITY_INFO, type AbilityCode, type Played, isCardAction, isGhostAction, isMoveAction, type MoveKind, WEIRD_JUDGE_PROFILES,
+  ABILITIES_PER_SIDE, ABILITY_INFO, type AbilityCode, type Played, isCardAction, isGhostAction, isMoveAction, isReviveAction, type MoveKind, WEIRD_JUDGE_PROFILES,
   type WeirdAction, type WeirdAnalysis, type WeirdState, weirdHintSnapshot,
 } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -187,6 +187,9 @@ export default function WeirdAnalysisPanel(props: { state: WeirdState } & (
   const display = (action: WeirdAction) => {
     if (isGhostAction(action)) {
       return action.ghost ? t('weirdEngine.ghostMove', action.ghost.from, action.ghost.to) : t('cards.skipGhost');
+    }
+    if (isReviveAction(action)) {
+      return action.revive ? `${t(CARD.revive.name)} · ${action.revive}` : t('cards.skipRevive');
     }
     if (isCardAction(action)) {
       const tail = [action.piece && t(PIECE_KIND[action.piece]), ...(action.targets ?? [])].filter(Boolean);

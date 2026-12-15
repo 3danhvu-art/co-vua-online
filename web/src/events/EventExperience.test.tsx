@@ -78,6 +78,8 @@ describe('dedicated event interaction and approved phases', () => {
     expect(screen.getByRole('link',{name:'Đăng nhập'}).getAttribute('href')).toBe('/login');
     solve();
     expect(screen.getByText(/Xe lên e8 chiếu hết/)).toBeTruthy();
+    expect(document.querySelector('[data-cue=solved]')).toBeTruthy();
+    expect(document.querySelector('[data-cue=reward]')).toBeNull();
     tab('Đấu online');
     expect(screen.getByText('Chưa có ghép trận sự kiện. Chơi đơn vẫn khả dụng.')).toBeTruthy();
     tab('Điểm danh');
@@ -121,7 +123,8 @@ describe('dedicated event interaction and approved phases', () => {
     tab('Vòng quay');
     expect(screen.getByText('Quà trùng tự đổi thành 15 xu.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:'Quay · 1 vé'}));
-    expect(await screen.findByText('Đã nhận Test prize.')).toBeTruthy();
+    expect((await screen.findByText('Đã nhận Test prize.')).getAttribute('data-result')).toBe('confirmed');
+    expect(document.querySelector('[data-cue=reward]')?.getAttribute('aria-hidden')).toBe('true');
     tab('Đổi quà');
     fireEvent.click(screen.getByRole('button',{name:'40 xu'}));
     expect(await screen.findByRole('button',{name:'Đã sở hữu'})).toBeTruthy();

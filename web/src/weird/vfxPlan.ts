@@ -101,6 +101,9 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
       case 'bump':
       case 'ghostHit':
       case 'ghostEnd':
+      case 'chilled':
+      case 'revive':
+      case 'skipTurn':
         break;
       default:
         break;

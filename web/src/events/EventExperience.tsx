@@ -5,9 +5,12 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import type { EventMilestone, GameEvent } from './data';
 import EventChallenge from './EventChallenge';
+import { EventSeal } from './EventSeal';
 import { getChallenges } from './gameContent';
 import { useEventProgress, type EventAction } from './useEventProgress';
 import './event-experience.css';
+import '../ui/skins/event-tokens.css';
+import './eventVisuals.css';
 
 type TabId = 'solo' | 'online' | 'daily' | 'draw' | 'exchange';
 const tabs: readonly { id: TabId; title: string; icon: string }[] = [
@@ -49,7 +52,7 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
   const {locale} = useLocale();
   const [tab, setTab] = useState<TabId>('solo');
   const [challengeIndex, setChallengeIndex] = useState(0);
-  const [actionStatus, setActionStatus] = useState<{key: string; params?: readonly (string | number)[]} | null>(null);
+  const [actionStatus, setActionStatus] = useState<{key: string; result: 'confirmed' | 'error'; params?: readonly (string | number)[]} | null>(null);
   const {data, status, pending, error, submit} = useEventProgress(event.id, eventClient ?? null, eventUserId);
   const challenges = getChallenges(event.id, locale);
   const progress = data?.progress;
@@ -79,17 +82,17 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
     setActionStatus(null);
     const result = await submit(action);
     if (!result?.ok) {
-      setActionStatus({key:'Thao tác chưa hoàn tất. Vui lòng thử lại.'});
+      setActionStatus({key:'Thao tác chưa hoàn tất. Vui lòng thử lại.',result:'error'});
       return;
     }
     const itemId = result.result?.itemId ?? (action.kind === 'exchange' ? action.itemId : null);
     const itemName = [...result.catalog.drawPool, ...result.catalog.shop].find((item) => item.id === itemId)?.name;
     if (action.kind === 'draw' && result.result?.duplicate && result.result.coins !== undefined) {
-      setActionStatus({key:'Quà trùng đã đổi thành {0} xu.',params:[number.format(result.result.coins)]});
+      setActionStatus({key:'Quà trùng đã đổi thành {0} xu.',result:'confirmed',params:[number.format(result.result.coins)]});
     } else if (itemName) {
-      setActionStatus({key:'Đã nhận {0}.',params:[tr(itemName)]});
+      setActionStatus({key:'Đã nhận {0}.',result:'confirmed',params:[tr(itemName)]});
     } else {
-      setActionStatus({key:'Đã ghi nhận.'});
+      setActionStatus({key:'Đã ghi nhận.',result:'confirmed'});
     }
   }
 
@@ -112,7 +115,7 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
   ].filter(([, value]) => value) : [];
 
   return (
-    <section className="wcex" data-tone={event.tone} aria-label={tr('Hoạt động sự kiện')}>
+    <section className="wcex" data-tone={event.tone} data-event-style={event.id} aria-label={tr('Hoạt động sự kiện')}>
       <div className="wcex-mobile-phase wcex-pills"><span className="wcev-pill subtle">{modeName}</span><span className="wcev-pill subtle">{phaseName}</span></div>
       <nav className="wcex-tabs" aria-label={tr('Hoạt động sự kiện')}>
         {tabs.map(({id,title,icon})=>(
@@ -123,7 +126,10 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
       </nav>
       <div className="wcex-grid">
         <section className="wc-panel wcex-main" aria-labelledby="wcex-main-title">
-          <h2 id="wcex-main-title" className="wc-panel-title">{tr(tabs.find(({id}) => id === tab)?.title ?? 'Thử thách')}</h2>
+          <h2 id="wcex-main-title" className="wc-panel-title wcex-activity-title">
+            <span>{tr(tabs.find(({id}) => id === tab)?.title ?? 'Thử thách')}</span>
+            <EventSeal key={tab} eventId={event.id} cue="tab" />
+          </h2>
           {tab === 'solo' && challenges.length === 0 && <p>{tr('Chưa có thử thách chơi đơn.')}</p>}
           {tab === 'solo' && challenges.length > 0 && (
             <>
@@ -195,7 +201,10 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
               ))}
             </ul>
           )}
-          <p className="wcex-feedback" role="status">{actionStatus ? tr(actionStatus.key,...(actionStatus.params ?? [])) : error && active ? tr('Thao tác chưa hoàn tất. Vui lòng thử lại.') : ''}</p>
+          <p className="wcex-feedback" role="status" data-result={actionStatus?.result ?? (error && active ? 'error' : undefined)}>
+            {actionStatus?.result === 'confirmed' && <EventSeal eventId={event.id} cue="reward" />}
+            {actionStatus ? tr(actionStatus.key,...(actionStatus.params ?? [])) : error && active ? tr('Thao tác chưa hoàn tất. Vui lòng thử lại.') : ''}
+          </p>
         </section>
 
         <aside className="wcex-side">

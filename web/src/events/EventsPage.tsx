@@ -51,7 +51,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
   if (detailEvent) {
     const milestones = buildEventMilestones(detailEvent.id, progress, locale);
     return (
-      <main className="wcev-page wcev-page--detail">
+      <main className="wcev-page wcev-page--detail" data-event-style={detailEvent.id}>
         <div className="wcev-breadcrumb-row">
           <Link to="/events" className="wcev-menu-all">
             {tr("← Tất cả Sự kiện")}</Link>

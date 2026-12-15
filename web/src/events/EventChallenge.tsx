@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import PixelBoard, { type Effect } from '../ui/board';
+import { EventSeal } from './EventSeal';
 import { useSkin } from '../ui/SkinProvider';
 import { pieceSrcFor } from '../ui/game-data';
 import { getSkin, HORRORFIC } from '../ui/skin';
@@ -43,7 +44,7 @@ const fallback: Readonly<Record<string, string>> = {
   'Thao tác không hợp lệ. Thử ô khác.': 'Not a valid action. Try another square.',
   'Chưa đạt mục tiêu của thử thách. Bạn có thể thử lại.': 'That does not meet the challenge objective. You can try again.',
   'Hoàn thành thế cờ, nhưng chưa ghi nhận được phần thưởng.': 'Puzzle solved, but the reward could not be recorded.',
-  'Cách hồi sinh trong bài này là luật riêng của thử thách Tử Địa.': 'This revival ritual is specific to the Horrorfic challenge.',
+  'Nghi thức Tử Địa trong thử thách này khác với cơ chế của lá Phục Sinh trong trận Weird.': 'The Horrorfic revival ritual in this challenge works differently from the Revive card in a Weird match.',
   'Thế cờ dàn sẵn, chỉ mô phỏng các luật thời tiết và lá bài cần dùng.': 'A fixed scenario that models only the weather and cards needed here.',
 };
 
@@ -193,13 +194,16 @@ function ChallengeRun({ challenge, eventId, practiceMode, onComplete, locale }: 
           onSquare={done ? undefined : handleSquare}
         />
       </div>
-      <p className="event-challenge-feedback" role="status" data-result={feedback}>{message}</p>
+      <p className="event-challenge-feedback" role="status" data-result={feedback}>
+        {feedback === 'won' && <EventSeal eventId={eventId} cue="solved" />}
+        {message}
+      </p>
       <details className="event-challenge-lesson">
         <summary>{tr('Bài học và gợi ý')}</summary>
         <p>{challenge.lesson}</p>
       </details>
       {(usesWeather || reserve) && <p className="event-challenge-note">
-        {reserve ? tr('Cách hồi sinh trong bài này là luật riêng của thử thách Tử Địa.')
+        {reserve ? tr('Nghi thức Tử Địa trong thử thách này khác với cơ chế của lá Phục Sinh trong trận Weird.')
           : tr('Thế cờ dàn sẵn, chỉ mô phỏng các luật thời tiết và lá bài cần dùng.')}
       </p>}
       <button className="event-challenge-retry" type="button" onClick={reset}>{tr('Chơi lại')}</button>

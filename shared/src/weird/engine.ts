@@ -123,12 +123,13 @@ export function analyseWeird(
   let limitedBy: WeirdAnalysisLimit | undefined;
   let roundSpecial = false, specialActions = false;
   // Chủ chỉ được đi nước giả; đối thủ có thể gặp bóng giả. Cây chỉ xét nước bàn không mô phỏng hai trường hợp này.
-  const ghostInPlay = (position: WeirdState) => position.cards?.ghost != null;
+  const ghostInPlay = (position: WeirdState) => position.cards?.ghost != null && !position.cards.ghost.paused;
   // Với Hint, trạng thái đối thủ ẩn từ gốc không tự xuất hiện lại trong mô phỏng, kể cả khi hiệu ứng hết.
   // Dừng trước khi hỏi trạng thái ván để không biến bàn thiếu quân thành chiếu hết/hòa.
   const hiddenAtRoot: WeirdAnalysisLimit | undefined = isHint && root.cards?.fog && root.cards.fog.color !== side
     ? 'fog'
-    : isHint && ghostInPlay(root) ? 'ghost' : undefined;
+    : isHint && ghostInPlay(root) ? 'ghost'
+    : isHint && root.cards?.pendingRevive ? 'card' : undefined;
   const noAnalysis = (limit: WeirdAnalysisLimit): WeirdAnalysis =>
     ({ best: null, line: [], score: null, depth: 0, nodes, limitedBy: limit });
   if (hiddenAtRoot) return noAnalysis(hiddenAtRoot);
@@ -149,7 +150,7 @@ export function analyseWeird(
       if (entry) ({ status: entry.status, hasBoardMove: entry.hasBoardMove } = leaf);
       const status = leaf.status;
       if (status.over) return { score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply, steps: [] };
-      if (ghostInPlay(position) || !leaf.hasBoardMove) roundSpecial = true;
+      if (ghostInPlay(position) || position.cards?.pendingRevive || !leaf.hasBoardMove) roundSpecial = true;
       return { score: entry ? (entry.score ??= evaluate(position, side)) : evaluate(position, side), steps: [] };
     }
     const status = entry ? (entry.status ??= statusOf(position)) : statusOf(position);
@@ -158,19 +159,21 @@ export function analyseWeird(
     };
     const legal = legalMoves(position);
     if (entry) entry.hasBoardMove = legal.length > 0;
-    const ghostOwner = position.cards?.ghost?.color === position.turn;
-    if (!isHint && (ghostInPlay(position) || legal.length === 0)) roundSpecial = true;
-    if (isHint && (ghostInPlay(position) || legal.length === 0)) {
+    const ghostOwner = Boolean(position.cards?.ghost?.color === position.turn && position.cards.ghost.turns > 0 && !position.cards.ghost.paused);
+    const revivePending = position.cards?.pendingRevive?.color === position.turn;
+    const forcedSpecial = ghostOwner || revivePending;
+    if (!isHint && (ghostInPlay(position) || revivePending || legal.length === 0)) roundSpecial = true;
+    if (isHint && (ghostInPlay(position) || revivePending || legal.length === 0)) {
       limitedBy = ghostInPlay(position) ? 'ghost' : 'card';
       return null;
     }
     if (depth === 0) return { score: entry ? (entry.score ??= evaluate(position, side)) : evaluate(position, side), steps: [] };
 
     function candidates(): Step[] {
-      const board = isHint ? legal : ghostOwner ? [] : reviewBoardMoves(position);
+      const board = isHint ? legal : forcedSpecial ? [] : reviewBoardMoves(position);
       const ranked = board.map((move) => ({ move, action: toMoveInput(move), order: orderValue(position, move) }));
       const moves: Step[] = ranked.sort((a, b) => b.order - a.order);
-      if (!isHint && (ghostOwner || legal.length === 0)) {
+      if (!isHint && (forcedSpecial || legal.length === 0)) {
         for (const action of reviewSpecialActions(position)) moves.push({ action });
         // The special branches can also include board choices in projected views.
         if (board.length) moves.sort((a, b) => (b.move ? orderValue(position, b.move) : 0) - (a.move ? orderValue(position, a.move) : 0));
@@ -202,7 +205,7 @@ export function analyseWeird(
         // With explicit move kind + promotion, a true legal move without Fog/decoys resolves
         // to that same move in playWeird. Skip UI notation and view reconstruction in this case.
         next = step.move && (isHint || !position.cards
-          || incremental && !position.cards.ghost && !position.cards.fog)
+          || (incremental && !position.cards.ghost && !position.cards.fog && !position.cards.pendingRevive))
           ? advanceWeird(position, step.move, isHint).state
           : (() => {
             const applied = playAction(position, step.action);
@@ -226,7 +229,7 @@ export function analyseWeird(
       if (alpha >= beta) break;
     }
     if (entry && best) entry.priority = best.steps[0];
-    if (!best && !isHint && (ghostOwner || legal.length === 0)) limitedBy = ghostOwner ? 'ghost' : 'card';
+    if (!best && !isHint && (forcedSpecial || legal.length === 0)) limitedBy = ghostOwner ? 'ghost' : 'card';
     return best ?? null;
   }
 

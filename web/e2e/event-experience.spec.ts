@@ -120,3 +120,69 @@ for (const [width, locale, theme] of [
     }
   });
 }
+
+const treatments = [
+  {id: 'sun-moon-launch', effect: 'wcex-orbit', light: 'rgb(255, 248, 226)', dark: 'rgb(14, 22, 43)'},
+  {id: 'horrorfic-night', effect: 'wcex-ember', light: 'rgb(242, 233, 214)', dark: 'rgb(21, 29, 44)'},
+  {id: 'weird-mastery', effect: 'wcex-deck', light: 'rgb(246, 240, 251)', dark: 'rgb(33, 25, 47)'},
+  {id: 'puzzle-course-sprint', effect: 'wcex-solved-grid', light: 'rgb(239, 246, 235)', dark: 'rgb(23, 38, 32)'},
+] as const;
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the four event palettes distinguish sections, active controls and cues in ${theme}`, async ({page}) => {
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.addInitScript((mode) => {
+      localStorage.setItem('wc-locale', 'vi');
+      localStorage.setItem('wc-theme', mode);
+    }, theme);
+    for (const {id,effect,[theme]:surface} of treatments) {
+      await page.goto('/events/' + id);
+      const experience = page.locator('.wcex');
+      const tab = experience.getByRole('button', {name:'Đấu online',exact:true});
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await tab.focus();
+      await tab.press('Enter');
+      await expect(tab).toHaveAttribute('aria-pressed', 'true');
+      await expect(tab).toHaveCSS('outline-style', 'solid');
+      const seal = experience.locator('.wcex-activity-title .wcex-seal');
+      await expect(seal).toHaveAttribute('aria-hidden', 'true');
+      await expect(seal.locator('svg')).toHaveCSS('animation-name', effect);
+      for (const selector of ['.wcex-main', '.wcex-progress', '.wcex-info', '.wcev-other-events']) {
+        const panel = page.locator(selector).first();
+        await expect(panel).toHaveCSS('background-color', surface);
+      }
+      const contrasts = await experience.evaluate((el) => {
+        const luminance = (s: string) => s.match(/[\d.]+/g)!.slice(0,3)
+          .map(Number).map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4)
+          .reduce((total,n,i) => total + n * ([.2126, .7152, .0722][i] ?? 0), 0);
+        return ['.wcex-main', '.wcex-activity-title', '.wcex-tab[aria-pressed=true]', '.wcex-tab[aria-pressed=false]'].map((selector) => {
+          const node = el.querySelector(selector)!;
+          const fg = luminance(getComputedStyle(node).color);
+          const bg = luminance(getComputedStyle(selector === '.wcex-activity-title' ? node.parentElement! : selector.endsWith('false]') ? node.parentElement! : node).backgroundColor);
+          return (Math.max(fg,bg) + .05) / (Math.min(fg,bg) + .05);
+        });
+      });
+      for (const ratio of contrasts) expect(ratio).toBeGreaterThanOrEqual(4.5);
+      if (id === 'sun-moon-launch') {
+        await expect(seal.locator(theme === 'dark' ? '.wcex-seal-day' : '.wcex-seal-night')).toHaveCSS('display','none');
+      }
+    }
+  });
+}
+
+test('reduced motion keeps the visual mark and real practice feedback without animating it', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(() => localStorage.setItem('wc-locale','vi'));
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'Giảm tối đa' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
+  await page.goto('/events/horrorfic-night');
+  const seal = page.locator('.wcex-activity-title .wcex-seal svg');
+  await expect(seal).toBeVisible();
+  await expect(seal).toHaveCSS('animation-name','none');
+  await page.getByRole('button',{name:'Xe',exact:true}).click();
+  await page.locator('.event-challenge [data-sq=e2]').click();
+  await expect(page.locator('.event-challenge-feedback')).toHaveAttribute('data-result','won');
+  await expect(page.locator('[data-cue=solved] svg')).toHaveCSS('animation-name','none');
+  await expect(page.locator('[data-cue=reward]')).toHaveCount(0);
+});

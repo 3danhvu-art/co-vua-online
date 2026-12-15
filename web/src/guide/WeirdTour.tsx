@@ -39,7 +39,7 @@ const WEIRD_STEPS: Record<WeirdTourPhase, readonly TourStep[]> = {
       kicker: 'Chế độ Weird · Thẻ bài',
       icon: '/art/cards/freeze.png',
       title: 'Xây bộ 20 Thẻ bài phép',
-      body: 'Chọn tối đa 3 bản cho mỗi loại trong 12 thẻ bài, hoặc bấm "Cân bằng" / "Mưu mẹo" để điền nhanh. Phân biệt rõ lá Không tính nước (đánh xong vẫn đi cờ) và lá Tính nước (thay cho nước đi).',
+      body: 'Chọn tối đa 3 bản cho mỗi loại trong 11 thẻ bài, hoặc bấm "Cân bằng" / "Mưu mẹo" để điền nhanh. Phân biệt rõ lá Không tính nước (đánh xong vẫn đi cờ) và lá Tính nước (thay cho nước đi).',
       tip: 'Vào trận bạn rút sẵn 3 lá, cầm tối đa 5 lá và tích năng lượng từ ăn quân (3 điểm = rút 1 lá).',
     },
     {
@@ -84,7 +84,7 @@ const WEIRD_STEPS: Record<WeirdTourPhase, readonly TourStep[]> = {
       kicker: 'Trận đấu Weird · Tra cứu',
       icon: '/art/icons/confident.png',
       title: 'Cần nhớ lại luật? Bấm nút ?',
-      body: 'Nút ? trong giao diện ván đấu mở bảng tra cứu nhanh 11 Ability, 12 Thẻ bài, Thời tiết và Ký hiệu bất cứ lúc nào mà không làm gián đoạn ván đấu.',
+      body: 'Nút ? trong giao diện ván đấu mở bảng tra cứu nhanh 11 Ability, 11 Thẻ bài, Thời tiết và Ký hiệu bất cứ lúc nào mà không làm gián đoạn ván đấu.',
       cta: { label: 'Mở trang hướng dẫn đầy đủ', to: '/guide' },
     },
   ],
