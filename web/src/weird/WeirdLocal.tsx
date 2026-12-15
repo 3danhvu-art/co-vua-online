@@ -230,6 +230,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
             board={
               <WeirdBoard
                 reveal={status.over}
+                horrorficMatch={{ key: `WeirdLocal:${seed}`, winner: status.over ? status.winner : undefined,
+                  review: !!saved.reviewUnlocked || step !== null, historical: step !== null && step !== saved.moves.length }}
                 state={boardState}
                 orientation={orientation}
                 enabled={!status.over}

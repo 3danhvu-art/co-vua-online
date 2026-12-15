@@ -14,6 +14,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, CARD, type PieceCode } from '../ui/game-data';
+import type { HorrorficSprite } from '../ui/horrorfic-fx';
 import type { LogEntry, PieceInfo } from '../ui/match';
 import { describe, pieceName, sideOf } from './events';
 import { abilityEntries } from './LoadoutEditor';
@@ -176,14 +177,21 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
   const moved = lastPlayed?.events.find((e) => e.type === 'move');
   const shielded = lastPlayed?.events.some((e) => e.type === 'shield') ?? false;
-  const fx = lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
+  const previous = lastPlayed && moved ? before(played.length - 1) : null;
+  const fromPiece = previous && moved
+    ? (viewer !== null && previous.cards ? weirdView(previous, viewer) : previous).board[squareIndex(moved.from)]
+    : null;
+  const sourceSprite = fromPiece ? `${fromPiece.color}${fromPiece.type === 'p' && /^[e-h][1-8]$/.test(fromPiece.id) ? 'z' : fromPiece.type}` as HorrorficSprite : undefined;
+  const fx = last && lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
     ? {
       id: moves.length,
       from: moved.from,
       to: moved.to,
       capture: lastPlayed.events.some((e) => e.type === 'capture'),
       check: null,
+      quiet: !shown.over && !shown.check && (moved.kind === 'normal' || moved.kind === 'double'),
       promote: lastPlayed.events.some((e) => e.type === 'promote'),
+      sourceSprite,
     }
     : null;
 

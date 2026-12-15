@@ -1,6 +1,6 @@
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
-import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { useId, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, getStatus, playMove, replay } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
@@ -483,9 +483,13 @@ function Playing({
   let undoTo = moves.length - 1;
   while (undoTo >= 0 && !mine(undoTo)) undoTo--;
 
+  const matchId = useId();
+  const result = status.over ? status : timeoutOutcome;
+  const horrorficMatch = { key: matchId, winner: result?.winner };
+
   if (!guest && reviewing) {
     return (
-      <Review moves={moves} fen={fen} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
+      <Review horrorficMatch={horrorficMatch} moves={moves} fen={fen} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
     );
   }
 
@@ -561,7 +565,7 @@ function Playing({
     onChange(nextMoves, nextClock);
   }
 
-  const result = status.over ? status : timeoutOutcome;
+
   const renderPlayerBar = (color: Color) => {
     if (!displayClock && !result) return undefined;
     const isYou = color === you;
@@ -607,7 +611,7 @@ function Playing({
       ) : null}
       board={
         <GameBoard
-          moves={moves} fen={fen} orientation={orientation} enabled={engineReady && !isOver && !botTurn}
+          moves={moves} fen={fen} orientation={orientation} horrorficMatch={horrorficMatch} enabled={engineReady && !isOver && !botTurn}
           onMove={handlePlayerMove} arrows={hintArrows} result={outcomeFor(result, you)}
           lastMoveKind={showEval ? reviewed.at(-1)?.kind : undefined}
           celebrateLastMove={showMoveEffects && lastWasPlayer && reviewed.at(-1)?.kind === 'brilliant'}

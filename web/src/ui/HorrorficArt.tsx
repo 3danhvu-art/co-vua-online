@@ -1,27 +1,22 @@
 import type { Move } from 'chess.js';
-import type { FxSide, Outcome } from './board-fx';
 import type { PieceCode } from './game-data';
-import { HORRORFIC } from './skin';
 import './skins/horrorfic-art.css';
 
-const ART = `${import.meta.env.BASE_URL}art/skins/${HORRORFIC}`;
+import { HorrorficIdle, HORRORFIC_ART as ART, horrorficSprite } from './horrorfic-fx';
+import { HorrorficEnvironment, HorrorficPerimeter, type HorrorficEnvironmentProps } from './HorrorficEnvironment';
 
-export function horrorficWinner(outcome: Outcome | null | undefined, side: FxSide): FxSide | undefined {
-  if (outcome === 'win') return side;
-  if (outcome === 'lose') return side === 'w' ? 'b' : 'w';
-}
-
-export function HorrorficBoardArt({ side, winner }: { side: FxSide; winner?: FxSide }) {
+export function HorrorficBoardArt({ env }: { env: HorrorficEnvironmentProps }) {
   return (
-    <div className="wc-horror-art" data-facing={side} aria-hidden>
-      <div className="wc-horror-engraving" data-winner={winner} />
-      <img src={`${ART}/props-layer.png`} alt="" draggable={false} />
+    <div className="wc-horror-art" data-facing={env.facing} aria-hidden>
+      <div className="wc-horror-engraving" />
+      <HorrorficEnvironment {...env} />
+      <img className="wc-horror-props" src={`${ART}/props-layer.png`} alt="" draggable={false} />
     </div>
   );
 }
 
-export function HorrorficFrame() {
-  return <div className="wc-horror-frame" aria-hidden><span /></div>;
+export function HorrorficFrame({ env }: { env: HorrorficEnvironmentProps }) {
+  return <div className="wc-horror-frame" aria-hidden><HorrorficPerimeter {...env} /></div>;
 }
 
 /** Art only: e–h pawns start with zombie faces and retain them after moving or capturing. */
@@ -44,20 +39,12 @@ export function horrorficPawnFaces(initialFen: string, moves: readonly Move[]): 
   return faces;
 }
 
-export function HorrorficPiece({ code, zombie, className = '' }: { code: PieceCode; zombie: boolean; className?: string }) {
-  const sprite = zombie && code[1] === 'p' ? code[0] + 'z' : code;
-  if (code[1] === 'n' || code[1] === 'b') {
-    return (
-      <span className={`${className} wc-horror-piece-with-idle`}>
-        <img src={`${ART}/pieces/${sprite}.png`} alt="" draggable={false} />
-        <span className="wc-horror-idle-effect" data-sprite={sprite} aria-hidden />
-      </span>
-    );
-  }
-  return (
-    <>
-      <img className={`${className} wc-horror-still`} src={`${ART}/pieces/${sprite}.png`} alt="" draggable={false} />
-      <img className={`${className} wc-horror-motion`} src={`${ART}/fx/idle-${sprite}.png`} alt="" draggable={false} />
-    </>
-  );
+export function HorrorficPiece({ code, zombie, square, motion = true, className = '' }: {
+  code: PieceCode; zombie: boolean; square?: string; motion?: boolean; className?: string;
+}) {
+  const sprite = horrorficSprite(code, zombie);
+  return <span className={`${className} wc-horror-piece-art`}>
+    <img src={`${ART}/pieces/${sprite}.png`} alt="" draggable={false} />
+    {motion && <HorrorficIdle sprite={sprite} square={square} />}
+  </span>;
 }

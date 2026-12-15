@@ -1,6 +1,6 @@
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { getStatus, replay } from 'shared';
 import type { Book } from '../analysis/openings';
 import Review from '../analysis/Review';
@@ -21,6 +21,8 @@ type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; move
 
 export default function LocalGame({ createEngine, loadBook, moveEffects = false, guest = false }: Props) {
   const { t } = useLocale();
+  const gameId = useId();
+  const [round, setRound] = useState(0);
   const [moves, setMoves] = useState(() => loadMoves(guest ? guestLocalStore : localStorage));
   const [played, setPlayed] = useState(false);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
@@ -38,6 +40,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
   }, [guest, moves]);
 
   const status = getStatus(moves);
+  const horrorficMatch = { key: `${gameId}:${round}`, winner: status.over ? status.winner : undefined };
   const statusLabel = chessStatus(status, t);
   useMoveSfx(moves);
 
@@ -45,12 +48,13 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
     if (moves.length && !status.over && !window.confirm(t('abandonTheCurrentGame'))) return;
     playSfx('game-start');
     setMoves([]);
+    setRound((n) => n + 1);
     setPlayed(false);
   }
 
   if (!guest && reviewing) {
     return (
-      <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
+      <Review horrorficMatch={horrorficMatch} moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
     );
   }
 
@@ -63,6 +67,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
       board={
         <GameBoard
           moves={moves}
+          horrorficMatch={horrorficMatch}
           orientation={orientation}
           enabled={!status.over}
           onMove={(next) => { setPlayed(true); setMoves(next); }}
