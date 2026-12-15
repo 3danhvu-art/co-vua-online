@@ -7,7 +7,7 @@ import AnalysisBoard from './analysis/AnalysisBoard';
 import RequireAuth from './app/RequireAuth';
 import { submitAuth } from './app/auth';
 import { installUiClickSfx } from './audio/soundManager';
-import { useSettings } from './app/settings';
+import { MotionPreferenceContext, useSettings } from './app/settings';
 import Shell from './app/Shell';
 import SignedIn, { type SignedInView } from './app/SignedIn';
 import { useAccount } from './app/useAccount';
@@ -221,6 +221,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
 
   return (
     <IconStyleContext.Provider value={settings.iconStyle}>
+      <MotionPreferenceContext.Provider value={settings.motion}>
       <WalletProvider client={client} userId={userId}>
       {session ? (
         <SignedIn
@@ -241,6 +242,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         </SignedIn>
       ) : routes(null)}
       </WalletProvider>
+      </MotionPreferenceContext.Provider>
     </IconStyleContext.Provider>
   );
 }
