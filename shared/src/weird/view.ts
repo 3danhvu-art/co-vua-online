@@ -77,6 +77,7 @@ export type WeirdHintSnapshot = Omit<WeirdState, 'seen' | 'weather'> & { weather
 function analysisSnapshot(state: WeirdState, side?: WeirdState['turn']): WeirdHintSnapshot {
   // Bảng công khai chỉ dùng quân cả hai bên đều thấy. Không gửi tay bài, bộ bài hay RNG.
   const view = side ? weirdView(state, side) : { ...weirdView(weirdView(state, 'w'), 'b'), cards: null };
+  if (!side && state.cards) view.publicCardGame = true;
   // Sau Phục Sinh, lượt phải bỏ là công khai. Dùng hai bộ trống để luật tự kiểm tra
   // ngoại lệ giải chiếu và giảm bộ đếm dấu, không mang theo bài hay hạt giống thật.
   if (!side && state.cards && !state.cards.fog && !state.cards.ghost && !state.cards.pendingRevive) {

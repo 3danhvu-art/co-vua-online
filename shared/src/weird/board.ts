@@ -71,6 +71,8 @@ export type WeirdState = {
   weather: Weather | null;
   /** Thẻ bài; null khi ván không có bộ bài. */
   cards: Cards | null;
+  /** Bản chiếu dùng cho thanh điểm đã loại bỏ bộ bài. Chỉ giữ chế độ chơi công khai. */
+  publicCardGame?: true;
 };
 
 /** Ability được lắp và chưa kích hoạt. */

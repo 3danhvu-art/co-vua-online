@@ -425,7 +425,10 @@ function processReviveCapture(before: WeirdState, applied: Applied, projectWeath
 
 /** Áp dụng một hành động đã lấy từ danh sách nước hợp lệ. */
 export function advanceWeird(state: WeirdState, move: WeirdMove, projectWeather = false) {
-  return finishTurn(state, energize(applyMove(state, move), state.turn), projectWeather);
+  const next = finishTurn(state, energize(applyMove(state, move), state.turn), projectWeather);
+  // Các nút con của cây công khai tiếp tục dùng cùng trọng số, không dựng lại tay bài.
+  if (state.publicCardGame) next.state.publicCardGame = true;
+  return next;
 }
 
 /** Chạy nhịp bộ đếm / thời tiết + turnStarted cho trạng thái vừa đổi lượt. */

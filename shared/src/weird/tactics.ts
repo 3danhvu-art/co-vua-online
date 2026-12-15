@@ -1,16 +1,18 @@
 import type { Color } from '../rules';
 import { crown } from './abilities/struggle';
 import { live, other, parseSquare, step, type Piece, type PieceType, type WeirdState } from './board';
-import { emptyFactors, total, type SideFactors, type WeirdFactors } from './factors';
-import { warnings } from './weather/env';
+import { cardPotential, emptyFactors, total, type SideFactors, type WeirdFactors } from './factors';
+import { envOf, warnings } from './weather/env';
 import { isGhostActive, legalMoves } from './game';
-import { abilityCandidates, applyMove, type Applied, type WeirdMove } from './moves';
+import { abilityCandidates, applyMove, inCheck, type Applied, type WeirdMove } from './moves';
 
 export const PIECE_VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
 
 // Tỷ lệ giá trị của nước ăn tốt nhất được ghi nhận ở biên cây tìm kiếm.
 // Hiệu chỉnh bằng các ván tự đấu có thời tiết. Giữ mức gốc cho ván không thời tiết.
 const captureWeightFor = (state: WeirdState) => state.weather ? 1 : 0.42;
+
+const LOST_TURN = 34;
 
 type Position = {
   sides: Record<Color, { control: Uint8Array }>;
@@ -71,7 +73,7 @@ function captureEffects(applied: Applied, victim: Piece, own: Potential, holes: 
         if (event.against === 'capture') {
           // Bên ăn mất lượt, quân đỡ đòn phải nghỉ một lượt.
           // Không cộng lại giá trị quân được cứu vì nước ăn đã bị loại khỏi điểm rủi ro.
-          defense.tempo += 34;
+          defense.tempo += LOST_TURN;
           if (!victim.wait && !victim.stun) defense.restriction -= 6 + Math.round(PIECE_VALUE[victim.type] / 60);
         } else if (event.against === 'boom' || event.against === 'fear') {
           defense.initiative += 10;
@@ -203,13 +205,26 @@ export function scoreTactics(state: WeirdState, { sides, reach, zones }: Positio
   const holes = zones.collapse;
   const potentials = { w: potential(), b: potential() };
   const enemy = other(state.turn);
-  // Cùng giá trị một lượt bị buộc bỏ. Khi giải chiếu, pha đi giả tạm dừng.
+  // Lượt giả hiện tại tính đủ. Tối đa ba lượt tiếp theo chỉ tính 4 điểm mỗi lượt
+  // vì Trợ Quân có thể bị ăn và pha đi giả có thể tạm ngừng khi giải chiếu.
   const ghost = isGhostActive(state);
-  if (ghost) scores[state.turn].tempo -= 34;
+  if (ghost) scores[state.turn].tempo -= LOST_TURN;
+  const phase = state.cards?.ghost;
+  if (phase && !phase.paused && Number.isFinite(phase.turns)) {
+    const remaining = phase.turns - Number(ghost);
+    scores[phase.color].tempo -= 4 * Math.min(3, Math.max(0, remaining));
+  }
+  // Bỏ lượt sau Phục Sinh đồng thời tiêu một lượt chờ. Không phạt trùng.
+  if (state.cards) {
+    for (const color of ['w', 'b'] as const) {
+      if (!state.cards.skipTurns[color] || (phase?.color === color && phase.turns > 0 && !phase.paused)) continue;
+      if (!inCheck(state.board, color, envOf(state))) scores[color].tempo -= LOST_TURN;
+    }
+  }
   // Không thưởng nước bắt quân trên bàn khi người chơi chỉ được chọn ô hồi sinh hoặc đi giả.
   const moves = ghost || state.cards?.pendingRevive ? [] : legalMoves(state);
   if (state.extra !== null) scores[state.turn].extra += rookTempo(moves, holes);
-  else if (moves.length === 1 && moves[0].kind === 'pass') scores[state.turn].tempo -= 34;
+  else if (moves.length === 1 && moves[0].kind === 'pass') scores[state.turn].tempo -= LOST_TURN;
   inspectMoves(state, moves, potentials[state.turn], potentials[enemy], sides[enemy].control, holes, losses, captureWeight);
   scores[enemy].risk -= potentials[state.turn].capture;
   let hasSkills = false;
@@ -235,14 +250,15 @@ export function scoreTactics(state: WeirdState, { sides, reach, zones }: Positio
     const bonus = scores[color];
     bonus.extra += opportunities.castle?.extra ?? 0;
     bonus.king += opportunities.castle?.king ?? 0;
-    bonus.mobility += opportunities.confident;
+    let skillMobility = opportunities.confident;
     for (const options of opportunities.mobility.values()) {
       for (const option of Object.values(options)) {
-        bonus.mobility += option.mobility + Math.min(8, (option.targets.size - 1) * 2);
+        skillMobility += option.mobility + Math.min(8, (option.targets.size - 1) * 2);
         bonus.initiative += option.initiative;
         bonus.risk += option.risk;
       }
     }
+    bonus.mobility += cardPotential(state, skillMobility);
     for (const [square, piece] of state.board.entries()) {
       if (piece?.color !== color) continue;
       const defense = opportunities.defense.get(square);

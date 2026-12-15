@@ -4,7 +4,7 @@ import { attacks } from './moves';
 import { currentBurn, scoreWeather, type WeatherThreat } from './weather/forecast';
 import { distance, envOf } from './weather/env';
 import { PIECE_VALUE, scoreTactics } from './tactics';
-import { emptyFactors, total, type SideFactors, type WeirdFactors } from './factors';
+import { cardPotential, emptyFactors, total, type SideFactors, type WeirdFactors } from './factors';
 
 export { PIECE_VALUE } from './tactics';
 
@@ -168,8 +168,11 @@ function activityScore(state: WeirdState, square: number, piece: Piece, position
     board[square] = { ...piece, weak: 0, fear: 0, chill: 0 };
     normal = count(attacks(board, square, { ...env, chill: new Set() }));
   }
-  scores.mobility += normal;
-  scores.restriction += available - normal;
+  // Trong ván thẻ, giảm cả tầm gốc và tầm còn lại theo cùng tỷ lệ.
+  // Quân bị khóa hoàn toàn luôn có tổng điểm cơ động bằng 0.
+  const potential = cardPotential(state, normal);
+  scores.mobility += potential;
+  scores.restriction += cardPotential(state, available) - potential;
   const rank = relativeRank(square, piece.color);
   const file = fileOf(square);
   const center = centrality(square);
@@ -202,7 +205,7 @@ function scoreEffects(state: WeirdState, square: number, piece: Piece, position:
   // Phần tầm giảm ở lượt đầu đã nằm trong activityScore. Tính thêm thời gian kéo dài.
   if (!held && type !== 'p' && piece.fear > 1) scores.restriction -= type === 'n' ? 6 : 2;
 
-  // Dấu chỉ là cơ hội. Giữ giá trị dự phòng của v2, chưa tính như đã lấy lại quân.
+  // Dấu chỉ là cơ hội. Cộng vào dự phòng trước khi áp trọng số của ván thẻ.
   if (piece.revive > 0) scores.reserve += 15;
   scores.weather -= currentBurn(piece);
 }
@@ -230,6 +233,8 @@ export function positionFactors(state: WeirdState, report?: WeatherThreat[], cap
   const scores = { w: sideScore(state, 'w', position), b: sideScore(state, 'b', position) };
   const losses = scoreWeather(state, scores, report);
   scoreTactics(state, position, scores, losses, captureWeight);
+  scores.w.reserve = cardPotential(state, scores.w.reserve);
+  scores.b.reserve = cardPotential(state, scores.b.reserve);
   return scores;
 }
 

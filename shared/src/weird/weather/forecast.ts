@@ -2,7 +2,7 @@ import type { Color } from '../../rules';
 import { live, nameOf, other, type Piece, type WeirdState } from '../board';
 import type { SideFactors } from '../factors';
 import { legalMoves } from '../game';
-import { applyMove, attacks, hasExit, upkeep, type WeirdMove } from '../moves';
+import { applyMove, attacks, hasExit, inCheck, upkeep, type WeirdMove } from '../moves';
 import { PIECE_VALUE } from '../tactics';
 import { advanceWeather } from './advance';
 import { envOf, warnings } from './env';
@@ -98,21 +98,33 @@ export function scoreWeather(state: WeirdState, scores: SideFactors, report?: We
     ...state, weather: { ...w, rng: 0, plan: w.plan && plans.includes(w.plan) ? w.plan : null },
   };
 
+  // Trong mô phỏng đứng yên, chỉ tính một đường thoát nếu bên đó còn
+  // quyền đi quân. Không suy ra thời hạn thật từ bộ đếm ẩn của đối thủ.
+  const phase = state.cards?.ghost;
+  let ghostTurns = phase && Number.isFinite(phase.turns) ? phase.turns : 0;
+  const skip = state.cards && { ...state.cards.skipTurns };
   // Cảnh báo xa nhất 10 nước, Thảm Lửa kéo dài 8 nước.
   for (let ply = 1; ply <= Math.min(horizon, 10 + SKILL_INFO.carpet.duration); ply++) {
     const mover = position.turn;
     const prior = position;
+    const waiting = phase?.color === mover && ghostTurns > 0;
+    const blocked = (waiting && !(phase.paused && ply === 1)) || skip?.[mover];
+    const canAct = !(ply === 1 && state.cards?.pendingRevive)
+      && (!blocked || inCheck(prior.board, mover, envOf(prior)));
+    if (waiting) ghostTurns--;
+    if (skip) skip[mover] = false;
     const board = [...prior.board];
     if (prior.extra === null) upkeep(board, mover, null, []);
     const tick = advanceWeather({ ...prior, board, turn: other(mover), extra: null }, true);
     position = tick.state;
+    if (ghostTurns && phase?.pieceId && !position.board.some(p => p?.id === phase.pieceId)) ghostTurns = 0;
     let view: WeirdState | undefined;
     for (const item of exposed.values()) {
       const { square, piece } = item;
       const before = prior.board[square];
       if (!before) continue;
       const now = position.board[square];
-      if (piece.color === mover && (ply > 1 || state.extra === null || state.extra === square)) {
+      if (canAct && piece.color === mover && (ply > 1 || state.extra === null || state.extra === square)) {
         if (!before.wait && !before.stun && !(before.type === 'p' && before.fear)
           && !prior.weather!.tiles.some((tile) => tile.skill === 'wall' && tile.squares.includes(square))) {
           // Chỉ giảm rủi ro khi đã tìm thấy đường thoát hợp lệ.
