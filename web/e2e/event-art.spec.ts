@@ -13,6 +13,7 @@ for (const [os, game] of [
   ['no-preference', 'full'],
   ['reduce', 'full'],
   ['no-preference', 'reduce'],
+  ['reduce', 'reduce'],
 ] as const) {
   test(`event art: lobby, popup and event pages (OS ${os}, game ${game})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: os });
@@ -20,7 +21,7 @@ for (const [os, game] of [
     page.on('request', (req) => {
       if (req.url().includes('/art/events/') && req.url().endsWith('.gif')) gifs.push(req.url());
     });
-    const ext = os === 'reduce' || game === 'reduce' ? 'png' : 'gif';
+    const ext = game === 'reduce' ? 'png' : 'gif';
     const banner = (id: string) => `${id}-banner-800x120.${ext}`;
     const cover = (id: string) => `${id}-cover-640x300.${ext}`;
 
