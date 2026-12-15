@@ -8,6 +8,7 @@ import MoveIcon from '../analysis/MoveIcon';
 import BoardArrows from '../ui/BoardArrows';
 import GameIcon from '../ui/GameIcon';
 import PromotionPicker from './PromotionPicker';
+import { useBoardMouseDrag } from './useBoardMouseDrag';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type Outcome, type SideSkins, useOneShot } from '../ui/board-fx';
 import { coloredPiece, type PieceCode } from '../ui/game-data';
 import { useSkin } from '../ui/SkinProvider';
@@ -81,6 +82,7 @@ export default function GameBoard({
   useHorrorficWarmup(horrorficSkin && prefs.motion && !horrorficMatch?.review);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
+  const [mouseMoves, setMouseMoves] = useState<readonly string[]>();
   const [visibleSide, setVisibleSide] = useState(orientation);
   const turning = !!animateOrientation && visibleSide !== orientation;
   const side = animateOrientation ? visibleSide : orientation;
@@ -141,7 +143,7 @@ export default function GameBoard({
   const targets = (square: string) => (enabled ? targetsFrom(safeMoves, square, fen) : []);
 
   /** Thử đi một nước; trả về true nếu nước đi được chấp nhận. */
-  function attempt(from: string, to: string, promotion?: Promotion): boolean {
+  function attempt(from: string, to: string, promotion?: Promotion, mouse = false): boolean {
     setSelected(null);
     if (!enabled || turning || from === to) return false;
     if (!promotion && needsPromotion(safeMoves, from, to, fen)) {
@@ -153,9 +155,13 @@ export default function GameBoard({
       playSfx('illegal');
       return false;
     }
+    if (mouse) setMouseMoves(next);
     onMove(next, from, to, promotion);
     return true;
   }
+
+  const interactive = enabled && !turning && !pending;
+  const mouse = useBoardMouseDrag(side + chess.fen(), interactive, (from, to) => attempt(from, to, undefined, true));
 
   function onSquareClick({ square }: { square: string }) {
     const ownPiece = chess.get(square as Parameters<typeof chess.get>[0])?.color === chess.turn();
@@ -233,6 +239,7 @@ export default function GameBoard({
 
   const board = (
       <div
+        {...mouse}
         className="wcc-board-motion"
         data-horrorfic={horrorfic || undefined}
         data-minimalist={skin.id === 'minimalist' || undefined}
@@ -250,7 +257,9 @@ export default function GameBoard({
             position: chess.fen(),
             pieces,
             boardOrientation: side,
-            ...(horrorfic ? { animationDurationInMs: 180 } : {}),
+            allowDragging: interactive,
+            // Already dragged by hand; don't replay the slide from the origin.
+            animationDurationInMs: moves === mouseMoves ? 0 : horrorfic ? 180 : undefined,
             squareStyles,
             lightSquareStyle: LIGHT_SQUARE,
             darkSquareStyle: DARK_SQUARE,
