@@ -36,7 +36,7 @@ const START_ABILITIES: Record<string, AbilityCode[]> = {
   d7: ['jump', 'boom'], h7: ['fear'], f6: ['shield'], a7: ['boom'],
 };
 const LAVA = ['b3', 'g6'];
-const DECK: CardCode[] = ['stun', 'stun', 'supply', 'supply', 'supply', 'expose', 'expose', 'cleanse', 'cleanse', 'cleanse'];
+const DECK: CardCode[] = ['stun', 'stun', 'cool', 'cool', 'revive', 'expose', 'expose', 'cleanse', 'cleanse', 'cleanse'];
 
 function piecesOf(chess: Chess) {
   const out: Record<string, PieceCode> = {};
@@ -65,7 +65,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
   const [usedBlock, setUsedBlock] = useState<string[]>([]);
   const [frozen, setFrozen] = useState<string | null>('c6');
   const [energy, setEnergy] = useState({ points: 2.5, received: 2 });
-  const [hand, setHand] = useState<CardCode[]>(['supply', 'stun', 'expose']);
+  const [hand, setHand] = useState<CardCode[]>(['revive', 'stun', 'expose']);
   const [card, setCard] = useState<number | null>(null);
   const [clocks, setClocks] = useState({ w: 331, b: 252 });
   const [log, setLog] = useState<DemoLogEntry[]>([
@@ -192,7 +192,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
 
   const effects: Record<string, Effect> = Object.fromEntries(LAVA.map((s) => [s, 'lava' as Effect]));
   if (frozen && pieces[frozen]) effects[frozen] = 'ice';
-  const handCards: HandCard[] = hand.map((code) => ({ code, playable: !check || code === 'supply' }));
+  const handCards: HandCard[] = hand.map((code) => ({ code, playable: !check || code === 'revive' }));
   const piece = selected && pieces[selected]
     ? { code: pieces[selected], square: selected, abilities: abilities[selected] ?? [], status: usedBlock.includes(selected) ? [t('preview.blockHasBeenUsedThis')] : undefined }
     : null;

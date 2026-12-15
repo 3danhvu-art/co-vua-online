@@ -18,7 +18,7 @@ export const evaluateWeirdBot: WeirdEvaluator = (state: WeirdState, side: Color)
   for (const [square, piece] of state.board.entries()) {
     if (!piece) continue;
     let penalty = Math.round((BURN[Math.min(4, Math.max(0, piece.burn))] * VALUE[piece.type]) / 100);
-    penalty += 15 * Math.max(0, piece.stun) + (piece.weak > 0 ? 10 : 0);
+    penalty += 15 * Math.max(0, piece.stun) + (piece.weak > 0 ? 10 : 0) + (piece.chill > 0 && piece.type !== 'k' ? 12 : 0) - (piece.revive > 0 ? 15 : 0);
     if (frozen.has(square) && piece.type !== 'k') penalty += 20;
     if (carpet.has(square)) penalty += 30;
     if (piece.type === 'k') {

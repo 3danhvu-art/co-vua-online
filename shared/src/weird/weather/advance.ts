@@ -19,8 +19,8 @@ export function advanceWeather(state: State, project = false): { state: State; e
   // 1. Bộ đếm của bên vừa đi.
   let ice = frozen(tick.weather);
   tick.board.forEach((p, i) => {
-    if (p?.color === mover && !ice.has(i) && (p.stun || p.weak)) {
-      tick.board[i] = { ...p, stun: Math.max(0, p.stun - 1), weak: Math.max(0, p.weak - 1) };
+    if (p?.color === mover && !ice.has(i) && (p.stun || p.weak || p.chill)) {
+      tick.board[i] = { ...p, stun: Math.max(0, p.stun - 1), weak: Math.max(0, p.weak - 1), chill: Math.max(0, p.chill - 1) };
     }
   });
   // 2. Rơi hố.

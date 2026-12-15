@@ -2,7 +2,7 @@ import { copyFor } from '../i18n/extended/copy';
 /** Phần dùng chung của các trang chơi Weird trên máy (hai người chung máy, đấu với máy). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  envOf, weirdAttacks, type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isSwapAction, type Loadout, loadoutErrors,
+  envOf, weirdAttacks, type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isReviveAction, isSwapAction, type Loadout, loadoutErrors,
   type MoveInput, nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
   type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
@@ -96,8 +96,8 @@ export function revealedOf(played: readonly Played[], start: WeirdState, viewer:
   return out;
 }
 
-/** Sự kiện công khai vẫn ghi khi nước đi bị ẩn với bên xem (thời tiết, bài, quân Trợ Quân hiện hình, Lượt Ma). */
-const PUBLIC_EVENTS: ReadonlySet<WeirdEvent['type']> = new Set(['wave', 'skill', 'reveal', 'ghostEnd', 'ghostHit', 'card', 'draw', 'swap']);
+/** Sự kiện công khai vẫn ghi khi nước đi bị ẩn với bên xem (thời tiết, bài, quân Trợ Quân hiện hình, Phục Sinh). */
+const PUBLIC_EVENTS: ReadonlySet<WeirdEvent['type']> = new Set(['wave', 'skill', 'reveal', 'ghostEnd', 'ghostHit', 'card', 'draw', 'swap', 'revive', 'skipTurn']);
 
 /**
  * Hành động bị ẩn với viewer (spec thẻ bài mục 4): nước đi của bên kia mà quân đi từ ô viewer không thấy,
@@ -265,8 +265,11 @@ export function actionNotation(action: WeirdAction, played: Played, mover: Color
   if (isCardAction(action)) return `[${t(CARD[action.card].name)}${action.targets?.length ? ` ${action.targets.join(' ')}` : ''}]`;
   if (isSwapAction(action)) return `[${t('cards.swapTitle')}]`;
   if (isGhostAction(action)) {
-    const name = t(CARD.ghost.name);
+    const name = t('cards.ghostAction');
     return action.ghost && (viewer === null || viewer === mover) ? `[${name} ${action.ghost.from}-${action.ghost.to}]` : `[${name}]`;
+  }
+  if (isReviveAction(action)) {
+    return action.revive ? `[${t(CARD.revive.name)} ${action.revive}]` : `[${t('cards.skipRevive')}]`;
   }
   return viewer !== null && weirdCheckHidden(played.state, viewer) ? played.notation.replace('+', '') : played.notation;
 }
@@ -320,6 +323,8 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewe
       ...(waiting ? [t('cards.tag.waiting', piece.wait)] : piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
+      ...(piece.chill > 0 ? [t('weather.tag.chill', piece.chill)] : []),
+      ...(piece.revive > 0 ? [t('cards.tag.revive', piece.revive)] : []),
     ],
   };
 }

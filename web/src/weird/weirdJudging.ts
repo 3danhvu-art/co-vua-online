@@ -7,7 +7,7 @@ import type { MoveKind } from '../analysis/judge';
 
 /** Intersection of the two views. Don't even issue a live request through fog, a decoy or a disguised piece. */
 export function commonPosition(state: WeirdState): WeirdHintSnapshot | null {
-  if (state.cards?.fog || state.cards?.ghost || state.board.some((piece) => piece?.masked && !piece.known)) return null;
+  if (state.cards?.fog || state.cards?.ghost || state.cards?.pendingRevive || state.board.some((piece) => piece?.masked && !piece.known)) return null;
   return weirdHintSnapshot(weirdView(state, state.turn === 'w' ? 'b' : 'w'));
 }
 
@@ -25,7 +25,7 @@ export function possibleOffer(state: WeirdHintSnapshot, move: MoveInput) {
   const opponent = state.turn === 'w' ? 'b' : 'w';
   return !!piece && piece.color === state.turn && ['n', 'b', 'r', 'q'].includes(piece.type)
     && to !== null && !state.board[to] && !move.promotion && (!move.via || move.via === 'normal')
-    && state.extra === null && !state.cards?.ghost
+    && state.extra === null && !state.cards?.ghost && !state.cards?.pendingRevive
     && (!state.cards || state.cards[opponent].played >= MAX_PLAYED);
 }
 

@@ -34,7 +34,7 @@ export default function AccountOnboarding({
         kicker: 'Tính năng nổi bật · WeirdChess',
         icon: '/art/icons/shield.png',
         title: 'Chế độ Weird & Đấu Bot Weird',
-        body: 'Trải nghiệm cờ vua biến thể với 11 kỹ năng ẩn (Ability), 12 thẻ bài phép và 3 kiểu thời tiết động (Kỷ Băng Hà, Dung Nham, Thảm Hoạ).',
+        body: 'Trải nghiệm cờ vua biến thể với 11 kỹ năng ẩn (Ability), 11 thẻ bài phép và 3 kiểu thời tiết động (Kỷ Băng Hà, Dung Nham, Thảm Hoạ).',
         tip: 'Lần đầu vào chế độ Weird sẽ có tour tương tác riêng chỉ dẫn từng bước cách lắp kỹ năng, chọn bài và né thời tiết!',
       },
       {

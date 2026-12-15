@@ -106,10 +106,10 @@ function SimpleGuide({ onOpenFull }: { onOpenFull: () => void }) {
         </div>
       </Panel>
 
-      {/* 12 Thẻ bài tóm tắt 2 nhóm */}
+      {/* 11 Thẻ bài tóm tắt 2 nhóm */}
       <Panel className="wcg-section" aria-labelledby="simple-cards">
         <div className="wcg-section-head">
-          <h2 id="simple-cards">{tr("12 Thẻ bài phép — ăn quân rút bài (3đ = 1 lá)")}</h2>
+          <h2 id="simple-cards">{tr("11 Thẻ bài phép — ăn quân rút bài (3đ = 1 lá)")}</h2>
           <span className="wcg-tag">{tr("Tối đa 1 lá/lượt · 10 lá/trận")}</span>
         </div>
         <div className="wcg-grid-2">
@@ -263,10 +263,10 @@ function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
         ))}
       </Panel>
 
-      {/* 3. 12 Thẻ bài & Năng lượng */}
+      {/* 3. 11 Thẻ bài & Năng lượng */}
       <Panel id="the-bai" className="wcg-section" aria-labelledby="sec-the-bai">
         <div className="wcg-section-head">
-          <h2 id="sec-the-bai">{tr("3. Mười hai Thẻ bài phép &amp; Thanh năng lượng")}</h2>
+          <h2 id="sec-the-bai">{tr("3. Mười một Thẻ bài phép &amp; Thanh năng lượng")}</h2>
           <span className="wcg-pill live">{tr("Đang hoạt động")}</span>
         </div>
         <ul className="wcg-list">
@@ -507,13 +507,13 @@ export default function GuidePage() {
     <article className="wc wcg" aria-labelledby="guide-page-title">
       <header className="wcg-hero">
         <div className="wcg-hero-top">
-          <span className="wcg-pill live">{tr("11 Ability · 12 Thẻ bài · 3 Thời tiết")}</span>
+          <span className="wcg-pill live">{tr("11 Ability · 11 Thẻ bài · 3 Thời tiết")}</span>
         </div>
         <h1 id="guide-page-title" className="wcg-title">{tr("Hướng dẫn chơi WeirdChess")}</h1>
         <p className="wcg-lead">
           {mode === 'simple'
             ? tr("Bản tóm tắt ngắn gọn để hiểu ngay cách chơi WeirdChess trong 30 giây. Chuyển sang bản Đầy đủ nếu bạn cần tra cứu luật chi tiết.")
-            : tr("Tài liệu tra cứu chi tiết toàn bộ luật Weird, 11 Ability, 12 Thẻ bài, 3 Thời tiết, ký hiệu UI, 10 mức đánh giá nước đi và các chế độ web.")}
+            : tr("Tài liệu tra cứu chi tiết toàn bộ luật Weird, 11 Ability, 11 Thẻ bài, 3 Thời tiết, ký hiệu UI, 10 mức đánh giá nước đi và các chế độ web.")}
         </p>
 
         <div className="wcg-mode-switch" role="tablist" aria-label={tr("Chế độ xem hướng dẫn")}>

@@ -100,14 +100,16 @@ describe('chiếu Vua bị ẩn với người xem', () => {
 
 describe('danh sách nước: tên lá theo ngôn ngữ', () => {
   const played: Played = { state: world('k7/p7/8/8/8/8/7P/4K3 w - - 0 1'), events: [], notation: '[x]' };
-  it('lá, đổi bài, nước giả', () => {
+  it('lá, đổi bài, nước giả, phục sinh', () => {
     expect(actionNotation({ card: 'stun', hand: 0, targets: ['g8'] }, played, 'w', 'b', t)).toBe('[Choáng g8]');
     expect(actionNotation({ card: 'reinforce', hand: 0, targets: ['d3'], piece: 'q' }, played, 'w', 'b', t)).toBe('[Trợ Quân d3]');
     expect(actionNotation({ card: 'fog', hand: 0 }, played, 'w', 'b', t)).toBe('[Sương Mù]');
     expect(actionNotation({ swap: 'drop' }, played, 'w', 'b', t)).toBe('[Đổi bài]');
-    expect(actionNotation({ ghost: { from: 'e2', to: 'e4' } }, played, 'w', 'b', t)).toBe('[Lượt Ma]');
-    expect(actionNotation({ ghost: { from: 'e2', to: 'e4' } }, played, 'w', 'w', t)).toBe('[Lượt Ma e2-e4]');
-    expect(actionNotation({ ghost: null }, played, 'w', 'w', t)).toBe('[Lượt Ma]');
+    expect(actionNotation({ ghost: { from: 'e2', to: 'e4' } }, played, 'w', 'b', t)).toBe('[Nước giả]');
+    expect(actionNotation({ ghost: { from: 'e2', to: 'e4' } }, played, 'w', 'w', t)).toBe('[Nước giả e2-e4]');
+    expect(actionNotation({ ghost: null }, played, 'w', 'w', t)).toBe('[Nước giả]');
+    expect(actionNotation({ revive: 'd4' }, played, 'w', 'b', t)).toBe('[Phục Sinh d4]');
+    expect(actionNotation({ revive: null }, played, 'w', 'w', t)).toBe('[Bỏ phục sinh]');
   });
 });
 

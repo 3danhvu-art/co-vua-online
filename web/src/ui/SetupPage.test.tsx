@@ -41,11 +41,11 @@ describe('SetupPage', () => {
     expect(screen.getByRole('alert').textContent).toContain('Cần đúng 8 ability khác nhau');
   });
 
-  it('chuyển sang tab Bộ thẻ bài demo với đủ 12 lá thật và lưu vào weird.deck.v1', () => {
+  it('chuyển sang tab Bộ thẻ bài demo với đủ 11 lá thật và lưu vào weird.deck.v1', () => {
     renderSetup();
     fireEvent.click(screen.getByRole('tab', { name: /Bộ thẻ bài/ }));
-    const cardsList = screen.getByRole('list', { name: '12 lá bài' });
-    expect(within(cardsList).getAllByRole('listitem')).toHaveLength(12);
+    const cardsList = screen.getByRole('list', { name: '11 lá bài' });
+    expect(within(cardsList).getAllByRole('listitem')).toHaveLength(11);
 
     fireEvent.click(screen.getByRole('button', { name: /Mưu mẹo/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Lưu cài đặt' }));

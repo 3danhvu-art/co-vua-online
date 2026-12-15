@@ -40,7 +40,20 @@ export function initCards(decks: Record<Color, Deck>, seed: number): Cards {
   };
   const w = deal(decks.w);
   const b = deal(decks.b);
-  return { w, b, lists: { w: decks.w, b: decks.b }, rng, turnCard: false, bonusAt: BONUS_FROM_PLY, fog: null, ghost: null };
+  return {
+    w,
+    b,
+    lists: { w: decks.w, b: decks.b },
+    rng,
+    turnCard: false,
+    bonusAt: BONUS_FROM_PLY,
+    fog: null,
+    ghost: null,
+    reviveWatches: [],
+    pendingRevive: null,
+    skipTurn: null,
+    reviveSeq: 0,
+  };
 }
 
 /** Cộng năng lượng (nửa điểm) cho color; mỗi ENERGY_PER_CARD đổi thành 1 lá, phần thừa giữ lại. */
@@ -65,7 +78,7 @@ export function refillFromQueue(side: CardSide): CardSide {
  */
 export function applySwap(state: Pick<WeirdState, 'cards' | 'turn'>, input: SwapInput): Cards | null {
   const cards = state.cards;
-  if (!cards) return null;
+  if (!cards || cards.pendingRevive !== null) return null;
   const side = cards[state.turn];
   if (side.queue.length === 0) return null;
   let next: CardSide;

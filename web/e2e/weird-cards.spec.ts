@@ -8,7 +8,7 @@ async function openMatch(page: Page, mode: 'weird' | 'weird-bot', options: { ski
   await page.goto('/');
   await signInTestProfile(page);
   const game = {
-    white: LOADOUTS.w, black: LOADOUTS.b, decks: DECKS, seed: seedWith(['stun', 'supply']), moves: [],
+    white: LOADOUTS.w, black: LOADOUTS.b, decks: DECKS, seed: seedWith(['stun', 'cool']), moves: [],
   };
   await page.evaluate(({ mode, game, skin, theme }) => {
     localStorage.setItem('wc-locale', 'vi');
@@ -45,7 +45,7 @@ test('Weird thẻ bài: hiện đủ khi vừa, xem chi tiết và chỉ kích h
   await card.hover();
   await hand.locator('.wcw-quick-info').and(hand.getByRole('button', { name: 'Xem chi tiết Choáng', exact: true })).click();
   const preview = page.getByRole('dialog', { name: 'Choáng' });
-  await expect(preview.locator('p').filter({ hasText: /choáng 1 lượt/ })).toBeVisible();
+  await expect(preview.locator('p').filter({ hasText: /choáng 2 lượt/ })).toBeVisible();
   await preview.getByRole('button', { name: 'Đóng' }).click();
   await expect(opponent).not.toHaveClass(/\bcap\b/);
 
@@ -88,14 +88,14 @@ for (const mode of ['weird-bot', 'weird'] as const) {
       await page.locator('.wcw-switch button').last().tap();
       await expect(page.locator('.wcw-record')).toBeVisible();
       await expect(page.locator('.wcw-intel')).toBeHidden();
-      const card = hand.getByRole('button', { name: 'Tiếp Tế', exact: true });
+      const card = hand.getByRole('button', { name: 'Hạ Nhiệt', exact: true });
       const session = await page.context().newCDPSession(page);
       const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
         session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
       await card.tap();
       const armed = hand.locator('.wcw-armed-bar');
-      await armed.getByRole('button', { name: 'Xem chi tiết Tiếp Tế', exact: true }).tap();
-      await expect(page.getByRole('dialog', { name: 'Tiếp Tế' })).toBeVisible();
+      await armed.getByRole('button', { name: 'Xem chi tiết Hạ Nhiệt', exact: true }).tap();
+      await expect(page.getByRole('dialog', { name: 'Hạ Nhiệt' })).toBeVisible();
       await page.getByRole('button', { name: 'Đóng' }).tap();
       if (await armed.isVisible()) await armed.getByRole('button', { name: 'Huỷ', exact: true }).tap();
       const drop = await coordinates(card, page.locator('[data-sq="e7"]'));
@@ -105,7 +105,7 @@ for (const mode of ['weird-bot', 'weird'] as const) {
       }
       await touch('touchEnd', drop.toX, drop.toY);
       await expect(page.getByText('Đã đánh 1/10')).toBeVisible();
-      await expect(hand.locator('.wc-card')).toHaveCount(3);
+      await expect(hand.locator('.wc-card')).toHaveCount(2);
       const weatherTab = page.locator('.wcw-switch button').first();
       const tab = (await weatherTab.boundingBox())!;
       await touch('touchStart', tab.x + tab.width / 2, tab.y + tab.height / 2);

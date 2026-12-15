@@ -12,18 +12,18 @@ function disguised(piece: Piece, square: number): Piece {
 }
 
 /** Bài của đối thủ chỉ lộ số lượng: tay, hàng chờ, bộ thay bằng lá giữ chỗ cùng độ dài. */
-const PLACEHOLDER: CardCode = 'supply';
+const PLACEHOLDER: CardCode = 'cool';
 const masked = (cards: readonly CardCode[]) => cards.map(() => PLACEHOLDER);
 const unseenSide = (side: CardSide): CardSide => ({ ...side, hand: masked(side.hand), queue: masked(side.queue), deck: masked(side.deck) });
 
 /**
- * Phần bài side được biết: danh sách 20 lá gốc, sương, Lượt Ma (bên, số lượt) là công khai;
- * RNG bài ẩn; quân nào đang là bóng giả của đối thủ thì không biết (at rỗng).
- * Bộ của chính side: biết lá nào còn nhưng không biết thứ tự (bộ đã xáo, spec 2.2) nên xếp lại theo tên.
+ * Phần bài side được biết: danh sách 20 lá gốc, sương, pha đi giả (bên, số lượt) là công khai;
+ * RNG bài ẩn; quân nào đang là bóng giả hoặc pieceId Trợ Quân của đối thủ thì không biết.
+ * Bộ của chính side: biết lá nào còn nhưng không biết thứ tự (bộ đã xáo) nên xếp lại theo tên.
  */
 function cardsView(cards: Cards, side: Color): Cards {
   const enemy = other(side);
-  const ghost = cards.ghost && cards.ghost.color === enemy ? { ...cards.ghost, at: {} } : cards.ghost;
+  const ghost = cards.ghost && cards.ghost.color === enemy ? { ...cards.ghost, at: {}, pieceId: '' } : cards.ghost;
   const own = { ...cards[side], deck: [...cards[side].deck].sort() };
   return { ...cards, [side]: own, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost };
 }

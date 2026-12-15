@@ -9,7 +9,7 @@ describe('bộ bài', () => {
   });
   it('thiếu hoặc thừa lá', () => {
     expect(deckErrors(DECK_PRESETS[0].deck.slice(0, 19))).toContain('Bộ bài phải có đúng 20 lá (đang có 19).');
-    expect(deckErrors([...DECK_PRESETS[0].deck, 'supply'])).toContain('Bộ bài phải có đúng 20 lá (đang có 21).');
+    expect(deckErrors([...DECK_PRESETS[0].deck, 'revive'])).toContain('Bộ bài phải có đúng 20 lá (đang có 21).');
   });
   it('quá 3 bản một loại', () => {
     const deck = [...Array(4).fill('stun'), ...DECK_PRESETS[0].deck.filter((c) => c !== 'stun')].slice(0, 20) as CardCode[];
@@ -19,10 +19,10 @@ describe('bộ bài', () => {
     expect(deckErrors([...DECK_PRESETS[0].deck.slice(0, 19), 'teleport' as CardCode]).length).toBeGreaterThan(0);
   });
   it('nhóm và tính nước khớp spec', () => {
-    expect(CARD_CODES.filter((c) => CARD_INFO[c].costsMove)).toEqual(['weaken', 'breakTile', 'shiftTile', 'stun', 'reinforce', 'ghost', 'fog']);
+    expect(CARD_CODES.filter((c) => CARD_INFO[c].costsMove)).toEqual(['weaken', 'breakTile', 'shiftTile', 'stun', 'reinforce', 'fog']);
   });
   it('nhóm của từng lá khớp spec', () => {
-    expect(CARD_CODES.map((c) => CARD_INFO[c].group)).toEqual(['reduce', 'reduce', 'reduce', 'remove', 'remove', 'convert', 'control', 'control', 'draw', 'boost', 'control', 'control']);
+    expect(CARD_CODES.map((c) => CARD_INFO[c].group)).toEqual(['reduce', 'reduce', 'reduce', 'remove', 'remove', 'convert', 'control', 'control', 'boost', 'control', 'boost']);
   });
   it('năng lượng nửa điểm', () => {
     expect(ENERGY_HALF).toEqual({ p: 2, n: 3, b: 3, r: 12, q: 18, k: 0, z: 0 });

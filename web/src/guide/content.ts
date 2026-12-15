@@ -11,7 +11,7 @@ export type TocItem = {
 export const TOC_ITEMS: readonly TocItem[] = [
   { id: 'bat-dau', label: 'Luật Weird & Ẩn thông tin', badge: 'live' },
   { id: 'ability', label: '11 Kỹ năng (Ability)', badge: 'live' },
-  { id: 'the-bai', label: '12 Thẻ bài & Năng lượng', badge: 'live' },
+  { id: 'the-bai', label: '11 Thẻ bài & Năng lượng', badge: 'live' },
   { id: 'thoi-tiet', label: '3 Thời tiết & 6 Kỹ năng', badge: 'live' },
   { id: 'ky-hieu', label: 'Ký hiệu UI & Đánh giá nước đi', badge: 'live' },
   { id: 'tinh-nang', label: 'Các chế độ & Tính năng web', badge: 'live' },
@@ -192,14 +192,14 @@ export const ABILITY_GUIDES: readonly AbilityGuideItem[] = [
   },
 ];
 
-/* ================= 12 Thẻ bài phép & Năng lượng (LIVE) ================= */
+/* ================= 11 Thẻ bài phép & Năng lượng (LIVE) ================= */
 
 export const CARD_RULES: readonly string[] = [
   'Bộ bài 20 lá chọn trước trận (tối đa 3 bản mỗi loại). Vào trận rút sẵn 3 lá, cầm tối đa 5 lá trên tay.',
   'Khi rút thêm mà tay đã đủ 5 lá, lá mới vào Hàng chờ đổi bài: chọn bỏ 1 lá trên tay để lấy hoặc bỏ lá mới.',
   'Mỗi lượt chỉ được đánh tối đa 1 lá, cả trận đánh tối đa 10 lá. Từ nước thứ 100 (và mỗi 20 nước sau đó), mỗi bên được thưởng thêm 1 lá.',
   'Lá "Không tính nước": đánh trước khi đi cờ và vẫn đi cờ bình thường trong lượt. Lá "Tính nước": thay cho nước đi cờ (không được tạo chiếu Vua đối thủ; khi đang bị chiếu phải giải chiếu).',
-  'Trên bàn chỉ được có tối đa 1 hiệu ứng ẩn lớn (Sương Mù hoặc Lượt Ma) cùng lúc.',
+  'Trên bàn chỉ được có tối đa 1 hiệu ứng ẩn lớn (Sương Mù hoặc pha đi giả Trợ Quân) cùng lúc.',
 ];
 
 export const CARD_ENERGY: readonly { piece: PieceCode; name: string; points: string }[] = [
@@ -230,8 +230,8 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '↘',
     costsMove: false,
     group: 'Giảm hiệu ứng',
-    short: 'Giảm 2 cháy bỏng cho 1 quân mình',
-    text: 'Chọn 1 quân mình đang cháy: giảm 2 điểm cháy bỏng.',
+    short: 'Giảm 2 cháy bỏng hoặc gây Băng Lạnh 3 lượt',
+    text: 'Chọn 1 quân bất kỳ trên hai phe (trừ quân đóng băng): đang cháy thì giảm 2 tầng cháy bỏng; không cháy sẽ bị Băng Lạnh 3 lượt (tầm đi tối đa 2 ô).',
   },
   {
     code: 'shorten',
@@ -248,8 +248,8 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '✧',
     costsMove: false,
     group: 'Gỡ hiệu ứng',
-    short: 'Xóa sạch choáng, yếu, Fear, cháy của 1 quân',
-    text: 'Chọn 1 quân mình: xóa toàn bộ choáng, suy yếu, Fear và cháy bỏng.',
+    short: 'Xóa sạch choáng, yếu, Fear, cháy, băng lạnh của 1 quân',
+    text: 'Chọn 1 quân mình: xóa toàn bộ choáng, suy yếu, Fear, cháy bỏng và Băng Lạnh.',
   },
   {
     code: 'expose',
@@ -259,15 +259,6 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     group: 'Kiểm soát',
     short: 'Soi ability ẩn của 2 quân địch',
     text: 'Chọn 2 quân địch: làm lộ mọi ability chưa lộ (và lộ số lượt chờ của quân Trợ Quân).',
-  },
-  {
-    code: 'supply',
-    name: 'Tiếp Tế',
-    glyph: '✚',
-    costsMove: false,
-    group: 'Rút bài',
-    short: 'Rút ngay thêm 1 lá bài',
-    text: 'Rút ngay 1 lá từ bộ bài của bạn.',
   },
   {
     code: 'weaken',
@@ -303,8 +294,8 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     art: '/art/cards/freeze.png',
     costsMove: true,
     group: 'Kiểm soát',
-    short: 'Khóa 1 quân địch (trừ Vua) trong 1 lượt',
-    text: 'Làm choáng 1 quân địch (không phải Vua) trong 1 lượt.',
+    short: 'Khóa 1 quân địch (trừ Vua) trong 2 lượt',
+    text: 'Làm choáng 1 quân địch (không phải Vua) trong 2 lượt.',
   },
   {
     code: 'reinforce',
@@ -312,19 +303,9 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '♟',
     costsMove: true,
     group: 'Tăng viện',
-    short: 'Thả thêm 1 quân mới (ẩn dạng Tốt đang chờ)',
-    text: 'Đặt 1 quân mới vào ô trống trong 3 hàng phía mình (không phải ô thời tiết/cảnh báo). Đối thủ chỉ thấy như một Tốt đang chờ.',
-    note: 'Thời gian chờ trước khi đi: Tốt 1 · Mã 2 · Tượng 3 · Xe 3 · Hậu 5 lượt (Tốt không đặt ở hàng cuối).',
-  },
-  {
-    code: 'ghost',
-    name: 'Lượt Ma',
-    glyph: '◌',
-    costsMove: true,
-    group: 'Ẩn thông tin',
-    short: 'Đi nước giả suốt 3 lượt đánh lừa đối thủ',
-    text: 'Trong 3 lượt liên tiếp bạn đi các nước giả (quân thật đứng yên). Đối thủ nhìn thấy quân ở vị trí giả cho tới khi hết 3 lượt hoặc bị đụng trúng.',
-    note: 'Không đánh được khi đang bị chiếu. Trong Lượt Ma chỉ đánh thêm được lá Không tính nước.',
+    short: 'Thả 1 quân mới (ẩn Tốt chờ) và đi nước giả toàn bàn',
+    text: 'Đặt 1 quân mới vào ô trống trong 3 hàng phía mình (đối thủ thấy như Tốt đang chờ) và đi nước giả toàn bàn suốt thời gian chờ. Nếu Vua bị chiếu ở đầu lượt, pha đi giả tạm ngắt để giải chiếu; quân Trợ Quân chết sẽ kết thúc ngay pha đi giả.',
+    note: 'Thời gian chờ & đi giả: Tốt 1 · Mã 3 · Tượng 5 · Xe 5 · Hậu 8 lượt (Tốt không đặt ở hàng cuối).',
   },
   {
     code: 'fog',
@@ -335,6 +316,15 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     short: 'Che 4 hàng phía mình suốt 3 lượt',
     text: 'Phủ sương 4 hàng phía mình suốt 3 lượt (6 nước): đối thủ không thấy quân của bạn nằm trong vùng sương dày.',
     note: 'Đánh thêm Sương Mù khi sương mình đang chạy sẽ đặt lại thời hạn 3 lượt.',
+  },
+  {
+    code: 'revive',
+    name: 'Phục Sinh',
+    glyph: '✦',
+    costsMove: false,
+    group: 'Đặc biệt',
+    short: 'Gắn dấu 1 quân (2 lượt): ăn lại kẻ giết để hồi sinh',
+    text: 'Chọn 1 quân mình (trừ Vua, không đóng băng) mang dấu Phục Sinh 2 lượt. Nếu quân đó bị ăn, ăn lại đúng quân địch đã giết nó trong 3 lượt sẽ chọn 1 ô trống quanh ô chết để phục sinh (mất ability), sau đó phe ta mất 1 lượt kế (trừ khi đang bị chiếu).',
   },
 ];
 
@@ -472,13 +462,16 @@ export const PIECE_TAG_GUIDES: readonly PieceTagGuide[] = [
   { symbol: '🔥n', name: 'Cháy bỏng (1–5)', desc: 'Số tầng cháy bỏng hiện tại; chạm 5 sẽ bị thiêu chết (rời Thảm Lửa tự giảm 1/lượt).' },
   { symbol: '⚡', name: 'Choáng', desc: 'Quân bị choáng không thể di chuyển trong số lượt hiển thị.' },
   { symbol: '↓', name: 'Suy yếu', desc: 'Tầm đi của quân bị giảm xuống tối đa 1 ô.' },
+  { symbol: '❄n', name: 'Băng Lạnh (1–3)', desc: 'Bị Băng Lạnh từ Hạ Nhiệt: giới hạn tầm đi/ăn trong phạm vi tối đa 2 ô.' },
   { symbol: '❄', name: 'Đóng băng', desc: 'Bị kẹt trong Tường Băng: đứng yên, không thể bị ăn và miễn nhiễm hiệu ứng khác.' },
+  { symbol: '✦n', name: 'Dấu Phục Sinh', desc: 'Quân đang mang dấu Phục Sinh trong n lượt phe ta; nếu bị ăn, ăn lại kẻ giết để hồi sinh.' },
+  { symbol: '⚔n', name: 'Mục tiêu Phục Sinh', desc: 'Quân địch đã ăn quân mang dấu Phục Sinh: ăn lại quân này trong n lượt để kích hoạt hồi sinh.' },
   { symbol: '+1', name: 'Buff Pushing Confident', desc: 'Đang giữ buff +1 tầm di chuyển cho một lần đi nâng cao.' },
   { symbol: '−n', name: 'Fear Sacrifice', desc: 'Bị giảm tầm di chuyển trong n nước kế tiếp của chính quân đó.' },
   { symbol: 'Z', name: 'Zombie', desc: 'Quân hồi sinh từ ability Zombie (đi/ăn 1 ô tiến, trái hoặc phải).' },
   { symbol: '⌛n', name: 'Trợ Quân đang chờ', desc: 'Quân mới đặt từ lá Trợ Quân cần chờ thêm n lượt mới đi được.' },
   { symbol: '⏸', name: 'Đang nghỉ', desc: 'Quân đứng yên 1 lượt (ví dụ sau khi Shield đỡ chết do thời tiết).' },
-  { symbol: '◌', name: 'Bóng giả Lượt Ma', desc: 'Chỉ chủ Lượt Ma thấy: đánh dấu vị trí giả mà đối thủ đang nhìn thấy quân bạn.' },
+  { symbol: '◌', name: 'Bóng giả Trợ Quân', desc: 'Chỉ chủ Trợ Quân thấy: đánh dấu vị trí giả mà đối thủ đang nhìn thấy quân bạn.' },
 ];
 
 export type SquareMarkerGuide = {

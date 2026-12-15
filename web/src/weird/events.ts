@@ -10,19 +10,21 @@ const KIND_NAME: Partial<Record<MoveKind, string>> = {
 };
 const BACK = 'rnbqkbnr';
 
-/** Quân Trợ Quân có định danh 'R' + phe + số thứ tự (không có ô xuất phát). */
+/** Quân Trợ Quân có định danh 'R' + phe + số; quân Phục Sinh có 'V' + phe + loại + số. */
 const isReinforced = (id: string) => id[0] === 'R';
+const isRevived = (id: string) => id[0] === 'V';
 
-/** Tên quân theo ô xuất phát, ví dụ "Mã b1"; quân Trợ Quân gọi chung "Trợ Quân trắng" (không lộ loại). */
+/** Tên quân theo ô xuất phát, ví dụ "Mã b1"; Trợ Quân gọi chung "Trợ Quân trắng"; Phục Sinh theo loại + phe. */
 export function pieceName(id: string, t: Translate = vietnamese): string {
   if (isReinforced(id)) return t('coloredPiece', t('card.reinforce'), t(id[1] === 'w' ? 'whiteColor' : 'blackColor'));
+  if (isRevived(id)) return t('coloredPiece', t(PIECE_KIND[id[2] as keyof typeof PIECE_KIND]), t(id[1] === 'w' ? 'whiteColor' : 'blackColor'));
   const rank = id[1];
   const type = rank === '2' || rank === '7' ? 'p' : BACK[id.charCodeAt(0) - 97];
   return t('coloredPiece', t(PIECE_KIND[type as keyof typeof PIECE_KIND]), id);
 }
 
-/** Phe của quân theo ô xuất phát; quân Trợ Quân ('Rw1', 'Rb0') theo ký tự phe. */
-export const sideOf = (id: string): Color => (isReinforced(id) ? (id[1] as Color) : id[1] <= '2' ? 'w' : 'b');
+/** Phe của quân theo ô xuất phát; Trợ Quân ('Rw1') hoặc Phục Sinh ('Vwq1') theo ký tự phe. */
+export const sideOf = (id: string): Color => (isReinforced(id) || isRevived(id) ? (id[1] as Color) : id[1] <= '2' ? 'w' : 'b');
 
 /** Bên xem nhật ký (null = hiện thật, ví dụ sau ván) và loại quân Trợ Quân vừa đặt (cho chủ lá). */
 export type DescribeOptions = { viewer?: Color | null; placed?: PieceType };
@@ -152,5 +154,11 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
       return { text: t('events.ghostHit', name(event.piece), event.square), kind: 'card' };
     case 'ghostEnd':
       return { text: t('events.ghostEnd'), kind: 'card' };
+    case 'chilled':
+      return { text: t('events.0Chilled', name(event.piece), event.turns), kind: 'ability' };
+    case 'revive':
+      return { text: t('events.0Revived', t(PIECE_KIND[event.kind as keyof typeof PIECE_KIND]), event.square), kind: 'ability' };
+    case 'skipTurn':
+      return { text: t('events.skipTurn', t(event.color === 'w' ? 'white' : 'black')), kind: 'ability' };
   }
 }

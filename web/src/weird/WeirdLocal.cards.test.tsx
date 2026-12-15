@@ -19,7 +19,7 @@ vi.mock('../audio/soundManager', async (importOriginal) => ({
 }));
 import { LOADOUTS, seedWith } from './cards.test-utils';
 import { describe as describeEvent, sideOf } from './events';
-import { eventHidden, revealedOf } from './gameView';
+import { eventHidden, pieceInfo, revealedOf } from './gameView';
 import { fogOf } from './WeirdBoard';
 import WeirdLocal from './WeirdLocal';
 import { vietnamese } from '../i18n/locale';
@@ -65,30 +65,36 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('WeirdLocal thẻ bài: xem lại sau ván, sương, âm thanh', () => {
-  // Trắng đặt Mã (Trợ Quân) ở e3, Đen đi, Trắng phủ Sương Mù; tới lượt Đen.
-  const seed = seedWith(['reinforce', 'fog'], TRICK);
-  const { actions } = run(seed, [{ play: 'reinforce', targets: ['e3'], piece: 'n' }, { from: 'e7', to: 'e5' }, { play: 'fog' }]);
+  // Sương Mù và Trợ Quân không bật cùng lúc được (cùng nhóm hiệu ứng ẩn lớn), nên kiểm riêng từng lá.
+  const fogSeed = seedWith(['fog'], TRICK);
+  const { actions: fogActions } = run(fogSeed, [{ play: 'fog' }]);
+  const seed = seedWith(['reinforce'], TRICK);
+  const { actions } = run(seed, [{ play: 'reinforce', targets: ['e3'], piece: 'n' }, { ghost: null }]);
 
   it('ván đang chơi: Đen thấy sương dày, không thấy quân Trắng trong sương', () => {
-    store(seed, actions);
+    store(fogSeed, fogActions);
     render(<WeirdLocal />);
     expect(label('e3')).toContain('sương dày');
-    expect(label('e3')).not.toContain('Mã trắng');
+    expect(label('e3')).not.toContain('Tốt trắng');
     expect(label('e2')).not.toContain('Tốt trắng');
   });
 
   it('ván đã hết (xem lại): hiện mọi thứ thật — không sương, quân Trợ Quân đúng loại', () => {
+    store(fogSeed, fogActions);
+    mocks.over = true;
+    render(<WeirdLocal />);
+    expect(label('e3')).not.toContain('sương');
+    expect(label('e2')).toContain('Tốt trắng');
+    cleanup();
     store(seed, actions);
     mocks.over = true;
     render(<WeirdLocal />);
     expect(label('e3')).toContain('Mã trắng');
     expect(label('e3')).toContain('Trợ Quân chờ');
-    expect(label('e3')).not.toContain('sương');
-    expect(label('e2')).toContain('Tốt trắng');
   });
 
   it('sương dày không che quân của chính người xem, kể cả quân Trợ Quân đang giả dạng', () => {
-    const { state } = run(seed, [{ play: 'fog' }]);
+    const { state } = run(fogSeed, [{ play: 'fog' }]);
     const board = [...state.board];
     board[20] = board[52]; // Tốt đen e7 vào e3 (vùng sương của Trắng)
     board[52] = null;
@@ -101,9 +107,10 @@ describe('WeirdLocal thẻ bài: xem lại sau ván, sương, âm thanh', () => 
   });
 
   it('đánh bài không kêu tiếng đi quân; nước đi thì có', () => {
-    store(seedWith(['supply'], TRICK), []);
+    store(seedWith(['revive'], TRICK), []);
     render(<WeirdLocal />);
-    fireEvent.keyDown(screen.getAllByRole('button', { name: 'Tiếp Tế' })[0], { key: ' ' });
+    fireEvent.keyDown(screen.getAllByRole('button', { name: 'Phục Sinh' })[0], { key: ' ' });
+    fireEvent.click(screen.getByRole('gridcell', { name: /^e2\b/ }));
     expect(JSON.parse(localStorage.getItem(KEY)!).moves).toHaveLength(1);
     expect(mocks.sfx).toEqual([]);
     fireEvent.click(screen.getByRole('gridcell', { name: /^e2\b/ }));
@@ -113,16 +120,17 @@ describe('WeirdLocal thẻ bài: xem lại sau ván, sương, âm thanh', () => 
 });
 
 describe('hai người một máy: màn chuyền máy và ẩn thông tin', () => {
-  // Như trên: Trắng đặt Mã (Trợ Quân) ở e3, Đen đi, Trắng phủ Sương Mù; tới lượt Đen.
-  const seed = seedWith(['reinforce', 'fog'], TRICK);
-  const { actions } = run(seed, [{ play: 'reinforce', targets: ['e3'], piece: 'n' }, { from: 'e7', to: 'e5' }, { play: 'fog' }]);
+  // Như trên: Trắng phủ Sương Mù; tới lượt Đen.
+  const seed = seedWith(['fog'], TRICK);
+  const { actions } = run(seed, [{ play: 'fog' }]);
 
   it('Trắng đánh Trợ Quân Hậu: sau màn chuyền máy, Đen thấy Tốt ở ô đó, nhật ký không có chữ "Hậu"', () => {
     store(seedWith(['reinforce'], TRICK), []);
     render(<WeirdLocal />);
     fireEvent.keyDown(screen.getAllByRole('button', { name: 'Trợ Quân' })[0], { key: ' ' });
-    fireEvent.click(screen.getByRole('button', { name: 'Hậu (chờ 5 lượt)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hậu (chờ 8 lượt)' }));
     fireEvent.click(cell('e3'));
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ nước giả' }));
     // Màn che: không có bàn cờ, không có bài của ai.
     expect(screen.getByText('Chuyền máy cho Đen')).toBeTruthy();
     expect(screen.queryByRole('gridcell')).toBeNull();
@@ -172,20 +180,28 @@ describe('hai người một máy: màn chuyền máy và ẩn thông tin', () =
     expect(movesText()).not.toContain('(nước ẩn)');
   });
 
-  it('quân Trợ Quân hiện hình trong sương: Đen không đọc được trong nhật ký; hết ván thì có', () => {
-    const { actions: more } = run(seed, [...actions, { from: 'd7', to: 'd6' }, { from: 'd2', to: 'd4' }]);
-    // Mã ở e3 hết chờ đúng cuối lượt Trắng d2-d4, lúc sương còn.
-    const { played, state } = replayWeird(LOADOUTS, more, seed, TRICK);
+  it('quân Trợ Quân hiện hình: sự kiện trong sương bị ẩn với đối thủ; hết chờ thật hiện trên nhật ký', () => {
+    const { state: fogState } = run(seed, actions);
+    expect(fogState.cards!.fog).not.toBeNull();
+    const reveal = { type: 'reveal', piece: 'd2', square: 'd2', as: 'n' } as const;
+    expect(eventHidden(fogState, fogState, reveal, 'b')).toBe(true);
+    expect(eventHidden(fogState, fogState, reveal, 'w')).toBe(false);
+    expect(eventHidden(fogState, fogState, reveal, null)).toBe(false);
+
+    const rSeed = seedWith(['reinforce'], TRICK);
+    const { actions: revealed } = run(rSeed, [
+      { play: 'reinforce', targets: ['e3'], piece: 'n' },
+      { ghost: null },
+      { from: 'e7', to: 'e5' },
+      { ghost: null },
+      { from: 'd7', to: 'd6' },
+      { ghost: null },
+    ]);
+    const { played } = replayWeird(LOADOUTS, revealed, rSeed, TRICK);
     expect(played.at(-1)!.events).toContainEqual({ type: 'reveal', piece: expect.any(String), square: 'e3', as: 'n' });
-    expect(state.cards!.fog).not.toBeNull();
-    store(seed, more);
+    store(rSeed, revealed);
     render(<WeirdLocal />);
     expect(status()).toBe('Lượt Đen');
-    expect(logText()).not.toContain('hiện hình');
-    expect(logText()).not.toContain('Mã ở e3');
-    cleanup();
-    mocks.over = true;
-    render(<WeirdLocal />);
     expect(logText()).toContain('Trợ Quân trắng hiện hình: Mã ở e3');
   });
 
@@ -200,25 +216,26 @@ describe('hai người một máy: màn chuyền máy và ẩn thông tin', () =
     expect(revealedOf(played, state, null).w.has('shield')).toBe(true);
   });
 
-  it('nước giả của Lượt Ma: đối thủ chỉ thấy [Lượt Ma], chủ thấy ô', () => {
-    const ghostSeed = seedWith(['ghost'], TRICK);
-    const { actions: ghost } = run(ghostSeed, [{ play: 'ghost' }, { ghost: { from: 'e2', to: 'e4' } }]);
+  it('nước giả của Trợ Quân: đối thủ chỉ thấy [Nước giả], chủ thấy ô', () => {
+    const ghostSeed = seedWith(['reinforce'], TRICK);
+    const { actions: ghost } = run(ghostSeed, [{ play: 'reinforce', targets: ['c3'], piece: 'n' }, { ghost: { from: 'b1', to: 'a3' } }]);
     store(ghostSeed, ghost);
     render(<WeirdLocal />);
     expect(status()).toBe('Lượt Đen');
-    expect(movesText()).not.toContain('e2-e4');
-    expect(movesText()).toContain('[Lượt Ma]');
+    expect(movesText()).not.toContain('b1-a3');
+    expect(movesText()).toContain('[Nước giả]');
   });
 
-  it('trong Lượt Ma của bên đang đi: không có nút Gợi ý (gợi ý tìm nước thật)', () => {
-    const ghostSeed = seedWith(['ghost'], TRICK);
+  it('trong pha đi giả của bên đang đi: không có nút Gợi ý (gợi ý tìm nước thật)', () => {
+    const ghostSeed = seedWith(['reinforce'], TRICK);
     store(ghostSeed, []);
     render(<WeirdLocal />);
     expect(screen.getByRole('button', { name: vietnamese('puzzleGame.hint') })).toBeTruthy();
     cleanup();
-    store(ghostSeed, run(ghostSeed, [{ play: 'ghost' }]).actions);
+    store(ghostSeed, run(ghostSeed, [{ play: 'reinforce', targets: ['c3'], piece: 'n' }]).actions);
     render(<WeirdLocal />);
     expect(status()).toBe('Lượt Trắng');
+    expect(screen.getByText('Trợ Quân: đi một nước giả')).toBeTruthy();
     expect(screen.queryByRole('button', { name: vietnamese('puzzleGame.hint') })).toBeNull();
   });
 
@@ -259,7 +276,78 @@ describe('nhật ký bài theo bên xem', () => {
     expect(text({ type: 'reveal', piece: 'Rw1', square: 'e3', as: 'q' } as never)).toBe('Trợ Quân trắng hiện hình: Hậu ở e3');
     expect(text({ type: 'bump', piece: 'f8', at: 'c5', by: 'b4' } as never)).toBe('Tượng f8 bị chặn bởi quân ẩn ở b4, dừng ở c5');
     expect(describeEvent({ type: 'ghostHit', piece: 'g1', square: 'f3' })).toEqual({ side: 'b', kind: 'card', text: 'Bóng giả của Mã g1 ở f3 tan' });
-    expect(text({ type: 'ghostEnd', color: 'w', pieces: [] } as never)).toBe('hết Lượt Ma: bóng giả trượt về');
+    expect(text({ type: 'ghostEnd', color: 'w', pieces: [] } as never)).toBe('hết pha đi giả: bóng giả trượt về');
     expect(text({ type: 'capture', piece: 'd7', target: 'Rw0', square: 'e3', revealed: 'q' } as never)).toBe('Tốt d7 ăn Trợ Quân trắng (thật ra là Hậu)');
+    expect(sideOf('Vwq1')).toBe('w');
+    expect(describeEvent({ type: 'chilled', piece: 'e7', turns: 3 })).toEqual({
+      side: 'b', kind: 'ability', text: 'Tốt e7 bị Băng Lạnh (3 lượt)',
+    });
+    expect(describeEvent({ type: 'revive', piece: 'Vwp1', square: 'd4', kind: 'p' })).toEqual({
+      side: 'w', kind: 'ability', text: 'Tốt phục sinh ở d4',
+    });
+    expect(describeEvent({ type: 'skipTurn', color: 'w' })).toEqual({
+      side: 'w', kind: 'ability', text: 'Trắng mất 1 lượt sau Phục Sinh',
+    });
   });
 });
+
+describe('WeirdLocal cơ chế mới: Phục Sinh, Băng Lạnh, tạm ngắt đi giả', () => {
+  const reviveSeed = seedWith(['revive'], TRICK);
+  const watchSteps: Parameters<typeof run>[1] = [
+    { play: 'revive', targets: ['e2'] },
+    { from: 'e2', to: 'e4' },
+    { from: 'd7', to: 'd5' },
+    { from: 'd2', to: 'd3' },
+    { from: 'd5', to: 'e4' },
+  ];
+
+  it('mục tiêu Phục Sinh và bảng thông tin quân Băng Lạnh / Phục Sinh', () => {
+    const { actions: watchActions } = run(reviveSeed, watchSteps);
+    store(reviveSeed, watchActions);
+    render(<WeirdLocal />);
+    expect(label('e4')).toContain('mục tiêu Phục Sinh');
+
+    const basePiece = newWeirdGame(LOADOUTS).board[12]!;
+    const info = pieceInfo({ ...basePiece, chill: 3, revive: 2 }, 'e2', vietnamese, 'w');
+    expect(info.status).toContain('băng lạnh 3 lượt');
+    expect(info.status).toContain('Phục Sinh 2 lượt');
+  });
+
+  it('pendingRevive: hiện lời nhắc, bấm ô trống sáng để hồi sinh quân và ghi nhật ký', () => {
+    const { actions } = run(reviveSeed, [...watchSteps, { from: 'd3', to: 'e4' }]);
+    store(reviveSeed, actions);
+    render(<WeirdLocal />);
+    expect(screen.getByText('Phục Sinh Tốt: chọn 1 ô sáng quanh vị trí đã ngã')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Bỏ phục sinh' })).toBeTruthy();
+    fireEvent.click(cell('d4'));
+    expect(screen.getByText('Chuyền máy cho Đen')).toBeTruthy();
+    ready('Đen');
+    expect(logText()).toContain('Tốt phục sinh ở d4');
+  });
+
+  it('pendingRevive: bấm Bỏ phục sinh kết thúc chọn ô và sang lượt đối thủ', () => {
+    const { actions } = run(reviveSeed, [...watchSteps, { from: 'd3', to: 'e4' }]);
+    store(reviveSeed, actions);
+    render(<WeirdLocal />);
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ phục sinh' }));
+    expect(screen.getByText('Chuyền máy cho Đen')).toBeTruthy();
+    ready('Đen');
+    expect(status()).toBe('Lượt Đen');
+    expect(logText()).not.toContain('phục sinh ở');
+  });
+
+  it('pha đi giả tạm ngắt vì Vua bị chiếu ở đầu lượt: hiện thông báo giải chiếu', () => {
+    const rSeed = seedWith(['reinforce'], TRICK);
+    const { actions } = run(rSeed, [
+      { from: 'f2', to: 'f3' },
+      { from: 'e7', to: 'e5' },
+      { play: 'reinforce', targets: ['c3'], piece: 'n' },
+      { ghost: null },
+      { from: 'd8', to: 'h4' },
+    ]);
+    store(rSeed, actions);
+    render(<WeirdLocal />);
+    expect(screen.getByText('Pha đi giả tạm ngắt vì đang bị chiếu: hãy giải chiếu trước.')).toBeTruthy();
+  });
+});
+

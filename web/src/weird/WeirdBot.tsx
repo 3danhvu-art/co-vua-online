@@ -22,7 +22,7 @@ import WeirdBoard from './WeirdBoard';
 import WeirdAnalysisPanel, { WeirdReviewControls } from './WeirdAnalysisPanel';
 import { publicEstimate } from './weirdJudging';
 import CardPanel, { useCardPlay } from './CardPanel';
-import { CARD } from '../ui/game-data';
+import { CARD, PIECE_KIND } from '../ui/game-data';
 import { loadSavedLoadout } from '../ui/setupStorage';
 
 /** `moves`: danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài. */
@@ -224,10 +224,12 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   // Chỉ người đi quân của mình; lượt máy (kể cả khi máy hỏng, thôi nghĩ) thì bàn khoá.
   const myTurn = !status.over && !thinking && state.turn === human;
   const piece = inspect ? seenBoard(boardState, human, status.over)[squareIndex(inspect)] : null;
-  const ghostTurn = myTurn && state.cards?.ghost?.color === human && state.cards.ghost.turns > 0;
-  const showHint = myTurn && !ghostTurn && hintMoves === saved.moves;
+  const ghostTurn = myTurn && state.cards?.ghost?.color === human && state.cards.ghost.turns > 0 && !state.cards.ghost.paused;
+  const ghostPaused = myTurn && state.cards?.ghost?.color === human && Boolean(state.cards.ghost.paused);
+  const reviveTurn = myTurn && state.cards?.pendingRevive?.color === human ? state.cards.pendingRevive : null;
+  const showHint = myTurn && !ghostTurn && !reviveTurn && hintMoves === saved.moves;
   const estimate = useMemo(() => status.over ? null : publicEstimate(state), [state, status.over]);
-  const canPass = !status.over && !ghostTurn && state.turn === human && weirdCanPass(state);
+  const canPass = !status.over && !ghostTurn && !reviveTurn && state.turn === human && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích.
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
@@ -253,8 +255,8 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
         selected={cardPlay.selected}
         onSelect={cardPlay.select}
         onSwap={play}
-        disabled={!myTurn}
-        cardMode={myTurn ? cardPlay.mode : null}
+        disabled={!myTurn || !!reviveTurn}
+        cardMode={myTurn && !reviveTurn ? cardPlay.mode : null}
         onCastOn={cardPlay.castOn}
         onDragPreview={cardPlay.previewDrag}
         onCancel={cardPlay.cancel}
@@ -284,10 +286,11 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
                 resultSide={human}
                 onMove={play}
                 onSelect={setInspect}
-                cardMode={myTurn ? cardPlay.mode : null}
+                cardMode={myTurn && !reviveTurn ? cardPlay.mode : null}
                 onCardPick={cardPlay.pick}
                 onCardCancel={cardPlay.cancel}
                 onGhost={play}
+                onRevive={play}
                 onSquareInspect={inspectSquare}
                 onSquarePreview={previewSquare}
               />
@@ -319,18 +322,27 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
             )}
             {status.over && <WeirdReviewControls step={step} onStep={setReviewStep} start={startingState} state={boardState}
               actions={saved.moves} onReview={onReview} unlocked={saved.reviewUnlocked} />}
-            {myTurn && !ghostTurn && (
+            {myTurn && !ghostTurn && !reviveTurn && (
               <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
                 {t('puzzleGame.hint')}
               </button>
             )}
             {showHint && <WeirdAnalysisPanel state={state} mode="hint" />}
             {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
+            {ghostPaused && <p className="wcw-note">{t('cards.ghostPaused')}</p>}
             {ghostTurn && (
               <>
                 <p className="wcw-note">{t('cards.ghostTurn')}</p>
                 <div className="wcw-actions">
                   <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>
+                </div>
+              </>
+            )}
+            {reviveTurn && (
+              <>
+                <p className="wcw-note">{t('cards.reviveTurn', t(PIECE_KIND[reviveTurn.type as keyof typeof PIECE_KIND]))}</p>
+                <div className="wcw-actions">
+                  <button className="wc-btn" onClick={() => play({ revive: null })}>{t('cards.skipRevive')}</button>
                 </div>
               </>
             )}

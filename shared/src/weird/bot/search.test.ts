@@ -155,10 +155,10 @@ describe('searchWeirdBot', () => {
   });
 
   it('search: lặp thế chấm hòa, không làm bẩn bảng', () => {
-    // Chỉ hai Mã đi được (Vua bị choáng, không có thời tiết nên choáng không giảm).
+    // Hai Vua và hai Tượng bị khoá hoàn toàn trong góc, chỉ hai Mã đi được; không bộ đếm nào đổi giữa các ply.
     // 1.Nf3 Nf6 2.Ng5 Ng8 3.Nf3 lặp lại thế sau 1.Nf3 (lặp trên đường đi); 1.Nh3 Nh6 2.Ng5 Ng8 3.Nf3 tới cùng thế, cùng halfmove, mà không lặp.
     // Ghi điểm dính lặp vào bảng sẽ làm nhánh 1.Nh3 nhận nhầm điểm 0 của nhánh lặp.
-    const state = setup('k5n1/8/8/8/8/8/8/K5N1 w - - 0 1', {}, { a1: { stun: 1 }, a8: { stun: 1 } });
+    const state = setup('kb4n1/p1p5/P1P5/8/8/p1p5/P1P5/KB4N1 w - - 0 1');
     const evaluate = hashedEvaluate(23);
     const { candidates, depth } = searchWeirdBot(state, { maxDepth: 5, evaluate });
     expect(depth).toBe(5);

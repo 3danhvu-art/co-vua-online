@@ -1,6 +1,7 @@
 import type { Color } from '../../rules';
+import type { PieceType } from '../board';
 
-/** Mã 12 lá bài, theo thứ tự bảng mục 3 của spec. */
+/** Mã 11 lá bài hiện tại. */
 export type CardCode =
   | 'cool'
   | 'shorten'
@@ -10,15 +11,14 @@ export type CardCode =
   | 'shiftTile'
   | 'stun'
   | 'expose'
-  | 'supply'
   | 'reinforce'
-  | 'ghost'
-  | 'fog';
+  | 'fog'
+  | 'revive';
 
 /** Bộ bài của một bên (thứ tự không quan trọng, sẽ được xáo theo hạt giống ván). */
 export type Deck = readonly CardCode[];
 
-export type CardGroup = 'reduce' | 'remove' | 'convert' | 'boost' | 'control' | 'draw';
+export type CardGroup = 'reduce' | 'remove' | 'convert' | 'boost' | 'control';
 
 /** Phần bài của một bên trong ván. */
 export type CardSide = {
@@ -34,10 +34,37 @@ export type CardSide = {
 };
 
 /**
- * Lượt Ma: bên dùng; số lượt mất còn lại, kể cả lượt đang chơi (3 khi vừa đánh; 0 = đã đi đủ, bóng giả còn tới đầu lượt kế của chủ);
- * at: định danh quân đã đi giả → ô giả (đối thủ thấy quân ở đó, ô thật trông trống).
+ * Pha đi giả gắn với Trợ Quân: bên dùng; số lượt chờ còn lại (0 = đã đi đủ, bóng giả còn tới đầu lượt kế của chủ);
+ * at: định danh quân đã đi giả → ô giả (đối thủ thấy quân ở đó, ô thật trông trống);
+ * pieceId: định danh quân Trợ Quân (chết thì kết thúc pha đi giả ngay);
+ * paused: tạm ngắt để chủ giải chiếu, hết chiếu quay lại ở lượt sau của chủ.
  */
-export type Ghost = { color: Color; turns: number; at: Readonly<Record<string, number>> };
+export type Ghost = {
+  color: Color;
+  turns: number;
+  at: Readonly<Record<string, number>>;
+  pieceId: string;
+  paused?: true;
+};
+
+/** Quân mang dấu Phục Sinh đã ngã xuống, đang chờ phe `color` ăn lại đúng `killerId` trong `turns` lượt. */
+export type ReviveWatch = {
+  color: Color;
+  type: PieceType;
+  victimId: string;
+  killerId: string;
+  square: number;
+  turns: number;
+};
+
+/** Đã ăn lại đúng quân địch vừa giết quân mang dấu: đang chờ chọn ô trống quanh `origin` (hoặc bỏ qua). */
+export type PendingRevive = {
+  color: Color;
+  type: PieceType;
+  victimId: string;
+  origin: number;
+  squares: readonly number[];
+};
 
 export type Cards = {
   w: CardSide;
@@ -52,12 +79,16 @@ export type Cards = {
   bonusAt: number;
   fog: { color: Color; left: number } | null;
   ghost: Ghost | null;
+  reviveWatches: readonly ReviveWatch[];
+  pendingRevive: PendingRevive | null;
+  skipTurn: Color | null;
+  reviveSeq: number;
 };
 
 /** Đổi bài: số = vị trí lá trên tay bỏ đi để lấy lá chờ cũ nhất; 'drop' = bỏ lá chờ cũ nhất. */
 export type SwapInput = { swap: number | 'drop' };
 
-/** Đánh bài: lá `card` ở vị trí `hand` trên tay; targets theo từng lá (spec mục 3); piece cho Trợ Quân. */
+/** Đánh bài: lá `card` ở vị trí `hand` trên tay; targets theo từng lá; piece cho Trợ Quân. */
 export type CardInput = {
   card: CardCode;
   hand: number;
@@ -65,8 +96,11 @@ export type CardInput = {
   piece?: 'p' | 'n' | 'b' | 'r' | 'q';
 };
 
-/** Nước giả của Lượt Ma (Task 8); null = không đi nước giả. */
+/** Nước giả trong thời gian chờ Trợ Quân; null = không đi nước giả. */
 export type GhostInput = { ghost: { from: string; to: string } | null };
+
+/** Chọn ô để phục sinh quân (hoặc null = bỏ qua phục sinh). */
+export type ReviveInput = { revive: string | null };
 
 /** Lý do lá không đánh được lúc này. */
 export type CardBlock =
@@ -78,5 +112,6 @@ export type CardBlock =
   | 'noTarget'
   | 'extraMove'
   | 'hiddenActive'
+  | 'pendingRevive'
   | 'deckEmpty'
   | 'afterMove';
