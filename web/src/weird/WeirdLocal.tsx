@@ -7,13 +7,13 @@ import { playSfx } from '../audio/soundManager';
 import { outcomeFor } from '../ui/board-fx';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useSkin } from '../ui/SkinProvider';
-import { CARD } from '../ui/game-data';
+import { CARD, PIECE_KIND } from '../ui/game-data';
 import { QuickHelpButton } from '../guide/QuickHelpModal';
 import WeirdTour from '../guide/WeirdTour';
 import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
-  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
+  CARD_RULES_VERSION, ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
@@ -23,6 +23,7 @@ import CardPanel, { useCardPlay } from './CardPanel';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
 import { loadSavedLoadout } from '../ui/setupStorage';
+import { LegacyStorageNotice } from './legacyStorage';
 
 /**
  * v2: ván cũ không thời tiết; v3: có hạt giống thời tiết.
@@ -30,15 +31,15 @@ import { loadSavedLoadout } from '../ui/setupStorage';
  */
 type Saved =
   | { v: 2; white: Loadout; black: Loadout; moves: WeirdAction[]; reviewUnlocked?: true }
-  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; moves: WeirdAction[]; reviewUnlocked?: true };
+  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: typeof CARD_RULES_VERSION; moves: WeirdAction[]; reviewUnlocked?: true };
 const KEY = 'co-vua:weird-chung-may';
 
 const seedOf = (saved: Saved) => (saved.v === 3 ? saved.seed : undefined);
 
 /** Chỉ nhận bản lưu v2/v3 hợp lệ; bản cũ hoặc hỏng thì về màn lắp. */
-function load(): Saved | null {
+function load(raw: string | null): Saved | null {
   try {
-    const data = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
+    const data = JSON.parse(raw ?? 'null') as Saved | null;
     if (!data || (data.v !== 2 && data.v !== 3)) return null;
     if (data.v === 3 && !Number.isInteger(data.seed)) return null;
     return isPlayable({ ...data, seed: seedOf(data) }) ? data : null;
@@ -49,16 +50,19 @@ function load(): Saved | null {
 
 /** Chơi thử chế độ Weird hai người chung máy. */
 export default function WeirdLocal() {
-  const [saved, setSaved] = useStoredGame(KEY, load);
+  const [saved, setSaved, blocked] = useStoredGame(KEY, load);
 
   if (!saved) {
     return (
-      <Setup
-        onStart={(white, black, decks) => {
-          playSfx('game-start');
-          setSaved({ v: 3, white, black, seed: newSeed(), decks, moves: [] });
-        }}
-      />
+      <>
+        <LegacyStorageNotice storageKey={KEY} kind="match" blocked={blocked} />
+        <Setup
+          onStart={(white, black, decks) => {
+            playSfx('game-start');
+            setSaved({ v: 3, cardRules: CARD_RULES_VERSION, white, black, seed: newSeed(), decks, moves: [] });
+          }}
+        />
+      </>
     );
   }
   return (
@@ -168,13 +172,15 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
-  const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
-  // Gợi ý tìm nước thật: không dùng được trong Lượt Ma của bên đang đi (chỉ đi nước giả).
-  const showHint = !status.over && !ghostTurn && hintMoves === saved.moves;
+  const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0 && !state.cards.ghost.paused;
+  const ghostPaused = !status.over && state.cards?.ghost?.color === state.turn && Boolean(state.cards.ghost.paused);
+  const reviveTurn = !status.over && state.cards?.pendingRevive?.color === state.turn ? state.cards.pendingRevive : null;
+  // Gợi ý tìm nước thật: không dùng được trong pha đi giả hoặc khi đang chọn ô Phục Sinh.
+  const showHint = !status.over && !ghostTurn && !reviveTurn && hintMoves === saved.moves;
 
   // Ô đang xem theo góc nhìn bên đang đi (ván có bài: không lộ quân ẩn, loại thật của quân Trợ Quân đối thủ).
   const piece = inspect ? seenBoard(boardState, boardState.turn, status.over)[squareIndex(inspect)] : null;
-  const canPass = !status.over && !ghostTurn && weirdCanPass(state);
+  const canPass = !status.over && !ghostTurn && !reviveTurn && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
@@ -211,8 +217,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
         selected={step === null ? cardPlay.selected : null}
         onSelect={cardPlay.select}
         onSwap={play}
-        disabled={status.over || step !== null}
-        cardMode={!status.over && step === null ? cardPlay.mode : null}
+        disabled={status.over || step !== null || !!reviveTurn}
+        cardMode={!status.over && step === null && !reviveTurn ? cardPlay.mode : null}
         onCastOn={cardPlay.castOn}
         onDragPreview={cardPlay.previewDrag}
         onCancel={cardPlay.cancel}
@@ -242,10 +248,11 @@ function Playing({ saved, onChange, onReview, onNew }: {
                 result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
                 onMove={play}
                 onSelect={setInspect}
-                cardMode={!status.over && step === null ? cardPlay.mode : null}
+                cardMode={!status.over && step === null && !reviveTurn ? cardPlay.mode : null}
                 onCardPick={cardPlay.pick}
                 onCardCancel={cardPlay.cancel}
                 onGhost={play}
+                onRevive={play}
                 onSquareInspect={inspectSquare}
                 onSquarePreview={previewSquare}
               />
@@ -268,18 +275,21 @@ function Playing({ saved, onChange, onReview, onNew }: {
             {boardState.weather && <WeatherBox weather={boardState.weather} />}
             {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
             {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
+            {ghostPaused && <p className="wcw-note">{t('cards.ghostPaused')}</p>}
             {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
+            {reviveTurn && <p className="wcw-note">{t('cards.reviveTurn', t(PIECE_KIND[reviveTurn.type as keyof typeof PIECE_KIND]))}</p>}
             {status.over ? (
               <WeirdReviewControls step={step} onStep={setReviewStep} start={startingState} state={boardState}
                 actions={saved.moves} onReview={onReview} unlocked={saved.reviewUnlocked} />
             ) : <div className="wcw-actions">
               {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
+              {reviveTurn && <button className="wc-btn" onClick={() => play({ revive: null })}>{t('cards.skipRevive')}</button>}
               {canPass && (
                 <button className="wc-btn" data-sfx onClick={pass}>
                   {t(state.extra === null ? 'weather.passStunned' : 'weirdLocal.skipExtraMove')}
                 </button>
               )}
-              {!ghostTurn && (
+              {!ghostTurn && !reviveTurn && (
                 <button className="wc-btn" aria-expanded={showHint} onClick={() => setHintMoves(showHint ? null : saved.moves)}>
                   {t('puzzleGame.hint')}
                 </button>

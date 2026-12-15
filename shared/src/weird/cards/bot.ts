@@ -1,4 +1,4 @@
-import { other, parseSquare, type PieceType, type WeirdState } from '../board';
+import { makePiece, nameOf, other, parseSquare, type PieceType, rankOf, type WeirdState } from '../board';
 import { evaluateWeirdBot } from '../bot/evaluate';
 import { cardBlocked } from '../game';
 import { attacks } from '../moves';
@@ -6,7 +6,7 @@ import { weirdView } from '../view';
 import { envOf } from '../weather/env';
 import { ghostMoves } from './effects/ghost';
 import { cardTargets, EFFECTS } from './play';
-import type { CardCode, CardInput, GhostInput, SwapInput } from './types';
+import type { CardCode, CardInput, GhostInput, ReviveInput, SwapInput } from './types';
 
 const VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
 const PLACED = ['q', 'r', 'b', 'n', 'p'] as const;
@@ -51,8 +51,8 @@ export function botCardActions(state: WeirdState, limit: number): CardInput[] {
 
 /** Ưu tiên giữ lá trên tay khi đổi bài (cao = giữ); bảng tĩnh. */
 const KEEP: Record<CardCode, number> = {
-  reinforce: 9, stun: 8, weaken: 6, fog: 6, breakTile: 5, shiftTile: 5, cleanse: 5,
-  ghost: 4, cool: 4, shorten: 4, expose: 3, supply: 2,
+  reinforce: 9, stun: 8, revive: 6, weaken: 6, fog: 6, breakTile: 5, shiftTile: 5, cleanse: 5,
+  cool: 4, shorten: 4, expose: 3,
 };
 
 /**
@@ -68,17 +68,17 @@ export function botSwap(state: WeirdState): SwapInput | null {
 }
 
 /**
- * Giá trị của lá mà tìm kiếm không thấy (nửa điểm tốt): Tiếp Tế khi tay ít lá, Sương Mù và Lượt Ma (đối thủ bị che),
- * Lộ Diện (biết ability của đối thủ ở lượt sau).
+ * Giá trị của lá mà tìm kiếm không thấy (nửa điểm tốt): Sương Mù và Trợ Quân (đối thủ bị che),
+ * Phục Sinh (bảo hiểm quân chủ lực), Lộ Diện (biết ability của đối thủ ở lượt sau).
  */
-export function cardBonus(state: WeirdState, card: CardCode): number {
+export function cardBonus(_state: WeirdState, card: CardCode): number {
   switch (card) {
-    case 'supply':
-      return state.cards![state.turn].hand.length <= 3 ? 45 : 0;
     case 'fog':
       return 45;
-    case 'ghost':
+    case 'reinforce':
       return 35;
+    case 'revive':
+      return 45;
     case 'expose':
       return 40;
     default:
@@ -86,8 +86,29 @@ export function cardBonus(state: WeirdState, card: CardCode): number {
   }
 }
 
+/** Chọn ô phục sinh tốt nhất khi có `pendingRevive`; quân giá trị thấp (Tốt/Zombie) chỉ phục sinh nếu đủ hời (mất 1 lượt). */
+export function botReviveMove(state: WeirdState): ReviveInput {
+  const pending = state.cards?.pendingRevive;
+  if (!pending || pending.color !== state.turn || pending.squares.length === 0) return { revive: null };
+  const side = pending.color;
+  if (VALUE[pending.type] < VALUE.n) return { revive: null };
+  let bestSq = pending.squares[0];
+  let bestScore = -Infinity;
+  for (const sq of pending.squares) {
+    const board = [...state.board];
+    const pawnHome = pending.type === 'p' && rankOf(sq) === (side === 'w' ? 1 : 6);
+    board[sq] = { ...makePiece(`V${side}${pending.type}0`, side, pending.type, []), moved: !pawnHome };
+    const score = evaluateWeirdBot({ ...state, board }, side);
+    if (score > bestScore) {
+      bestScore = score;
+      bestSq = sq;
+    }
+  }
+  return { revive: nameOf(bestSq) };
+}
+
 /**
- * Nước giả của máy trong Lượt Ma (luật đơn giản): ưu tiên ô giả mà từ đó quân trông như đe doạ nhiều quân đối thủ
+ * Nước giả của máy trong pha chờ Trợ Quân: ưu tiên ô giả mà từ đó quân trông như đe doạ nhiều quân đối thủ
  * (tổng giá trị quân bị nhắm trên bàn góc nhìn đối thủ), rồi tiến lên; greedy = false (Dễ) thì chọn ngẫu nhiên.
  * Không có nước giả thì { ghost: null }.
  */

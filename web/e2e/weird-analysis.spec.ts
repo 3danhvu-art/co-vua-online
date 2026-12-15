@@ -12,7 +12,7 @@ const decks = { w: DECK_PRESETS[1].deck, b: DECK_PRESETS[0].deck };
 async function open(page: Page, seed: number, moves: WeirdAction[]) {
   await page.goto('/');
   await signInTestProfile(page);
-  const save = { v: 3, white, black, decks, seed, moves };
+  const save = { v: 3, cardRules: 2, white, black, decks, seed, moves };
   await page.evaluate((data) => {
     localStorage.setItem('wc-locale', 'vi');
     localStorage.setItem('wc:tour:weird-match', '1');
@@ -52,10 +52,11 @@ async function runAnalysisWorker(page: Page, requests: WeirdAnalysisRequest[]) {
   }, { workerUrl: '/src/weird/analysis.worker.ts?worker', requests });
 }
 
-test('Weird Review phát dần nước Lượt Ma và giữ kết quả khi tua lại', async ({ page }) => {
-  const seed = 2;
+test('Weird Review phát dần nước giả Trợ Quân và giữ kết quả khi tua lại', async ({ page }) => {
+  const seed = Array.from({ length: 100 }, (_, n) => n + 1).find((n) => handIndex(n, 'reinforce') >= 0)!;
+  expect(seed).toBeDefined();
   const moves: WeirdAction[] = [
-    { card: 'ghost', hand: handIndex(seed, 'ghost') }, { ghost: { from: 'b1', to: 'a3' } },
+    { card: 'reinforce', hand: handIndex(seed, 'reinforce'), targets: ['c3'], piece: 'n' }, { ghost: { from: 'b1', to: 'a3' } },
     { from: 'a7', to: 'a6' }, { ghost: null }, { from: 'a6', to: 'a5' }, { ghost: null },
     { from: 'a5', to: 'a4' }, { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' },
     { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
@@ -137,7 +138,7 @@ test('Weird Hint không chấm điểm khi Sương Mù che đối thủ', async 
 
 
 test('Worker Weird Review tìm được lá Trợ Quân khi không có nước bàn', async ({ page }) => {
-  const state = withHand(weirdFromFen('8/3p4/8/8/8/6q1/5k2/7K w - - 0 1'), 'w', ['supply', 'reinforce']);
+  const state = withHand(weirdFromFen('8/3p4/8/8/8/6q1/5k2/7K w - - 0 1'), 'w', ['revive', 'reinforce']);
   const [{ final: review, updates, ms }, { final: hint, updates: hintUpdates }] = await runAnalysisWorker(page, [
     { mode: 'review', state, progress: true },
     { mode: 'hint', state: weirdHintSnapshot(state) },

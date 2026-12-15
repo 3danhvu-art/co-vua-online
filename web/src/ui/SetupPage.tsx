@@ -25,6 +25,7 @@ import {
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { CardFace } from '../weird/CardFan';
+import { LegacyDeckNotice } from '../weird/DeckEditor';
 import { pieceName } from '../weird/events';
 import { ABILITY, CARD, CARD_CATEGORIES, type CardCategory, cardIcon, CATEGORY_NAME, CATEGORY_ORDER, type PieceCode } from './game-data';
 import { useSkin } from './SkinProvider';
@@ -401,6 +402,7 @@ export default function SetupPage() {
         </section>
       ) : (
         <section className="wcsu-panel-stack" role="tabpanel" aria-label={t('setup.tab.cards', deck.length)}>
+          <LegacyDeckNotice />
           <div className="wc-panel wcsu-toolbar">
             <div className="wcsu-toolbar-group" role="group" aria-label={t('deck.presets')}>
               <span className="wc-chip">{t('setup.cardsDemoBadge')}</span>

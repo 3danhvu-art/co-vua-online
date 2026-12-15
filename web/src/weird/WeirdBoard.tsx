@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-  ABILITY_KINDS, type AbilityCode, type CardInput, type Color, type GhostInput, ghostMoves, inFogZone, type MoveInput, type MoveKind, type Promotion,
-  REINFORCE_WAIT, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
+  ABILITY_KINDS, type AbilityCode, type CardInput, type Color, type GhostInput, ghostMoves, inFogZone, type MoveInput, type MoveKind, nameOf, type Promotion,
+  REINFORCE_WAIT, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -44,8 +44,10 @@ type Props = {
   onCardCancel?: () => void;
   /** Ván đã hết (xem lại sau ván): hiện mọi thứ thật — không sương, không bóng giả, quân Trợ Quân đúng loại. */
   reveal?: boolean;
-  /** Lượt Ma của bên đang đi: ô đi lấy từ ghostMoves, bấm ô gửi nước giả. */
+  /** Pha đi giả Trợ Quân của bên đang đi: ô đi lấy từ ghostMoves, bấm ô gửi nước giả. */
   onGhost?: (input: GhostInput) => void;
+  /** Đang chọn ô Phục Sinh quanh quân vừa ăn lại: bấm ô sáng gửi nước phục sinh. */
+  onRevive?: (input: ReviveInput) => void;
   onSquareInspect?: (square: string) => void;
   onSquarePreview?: (square: string | null) => void;
 };
@@ -138,6 +140,13 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
     if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
     if (p.stun > 0) parts.push({ text: '⚡', label: t('weather.tag.stun', p.stun) });
     if (p.weak > 0) parts.push({ text: '↓', label: t('weather.tag.weak', p.weak) });
+    if (p.chill > 0) parts.push({ text: `❄${p.chill}`, label: t('weather.tag.chill', p.chill) });
+    if (p.revive > 0) parts.push({ text: `✦${p.revive}`, label: t('cards.tag.revive', p.revive) });
+    for (const watch of state.cards?.reviveWatches ?? []) {
+      if (p.id === watch.killerId) {
+        parts.push({ text: `⚔${watch.turns}`, label: t('cards.tag.reviveKiller', watch.turns) });
+      }
+    }
     if (frozen.has(i)) parts.push({ text: '❄', label: t('weather.tag.frozen') });
     for (const w of warned.get(i) ?? []) parts.push({ text: '!', label: t('weather.tag.warn', t(`weather.skill.${w.skill}` as const), w.movesLeft) });
     if (parts.length) {
@@ -166,7 +175,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  */
 export default function WeirdBoard({
   state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
-  cardMode = null, onCardPick, onCardCancel, onGhost, reveal = false,
+  cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, reveal = false,
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
@@ -186,10 +195,12 @@ export default function WeirdBoard({
   const own = ownSide ?? state.turn;
   // Ván có bài: vẽ theo góc nhìn của phe mình (sương, bóng giả, quân Trợ Quân giả dạng của đối thủ).
   const shown = state.cards && !reveal ? weirdView(state, own) : state;
-  const ghostTurn = enabled && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0;
+  const ghostTurn = enabled && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0 && !state.cards.ghost.paused;
+  const reviveTurn = enabled && state.cards?.pendingRevive?.color === state.turn ? state.cards.pendingRevive : null;
+  const reviveSquares = reviveTurn ? reviveTurn.squares.map(nameOf) : [];
   const fakes = ghostTurn ? ghostMoves(state) : [];
   const targets = (square: string) => {
-    if (!enabled || cardMode) return [];
+    if (!enabled || cardMode || reviveTurn) return [];
     if (ghostTurn) return fakes.filter((m) => m.from === square).map((m) => ({ to: m.to, ability: false }));
     return weirdTargets(state, square);
   };
@@ -224,7 +235,7 @@ export default function WeirdBoard({
    */
   function attempt(from: string, to: string, promotion?: Promotion, via?: MoveKind, alt = false): boolean {
     setSelected(null);
-    if (!enabled || !targets(from).some((target) => target.to === to)) return false;
+    if (!enabled || reviveTurn || !targets(from).some((target) => target.to === to)) return false;
     if (ghostTurn) {
       onGhost?.({ ghost: { from, to } });
       return true;
@@ -255,6 +266,10 @@ export default function WeirdBoard({
     : nextSquares(cardMode).filter((sq) => !(cardMode.card === 'reinforce' && reinforce === 'p' && sq[1] === backRank));
 
   function onSquare(square: string, alt = false) {
+    if (reviveTurn) {
+      if (reviveSquares.includes(square)) onRevive?.({ revive: square });
+      return;
+    }
     if (cardMode) {
       if (cardSquares.includes(square)) onCardPick?.(square, cardMode.card === 'reinforce' ? reinforce ?? undefined : undefined);
       return;
@@ -264,7 +279,7 @@ export default function WeirdBoard({
       attempt(selected, square, undefined, undefined, alt);
       return;
     }
-    // Any piece can be selected to inspect it; only the side to move gets targets. Lượt Ma: chọn được cả bóng giả.
+    // Any piece can be selected to inspect it; only the side to move gets targets. Pha đi giả: chọn được cả bóng giả.
     const pickable = !!view.pieces[square] || fakes.some((m) => m.from === square);
     if (reachable.length > 0 && !pickable) playSfx('illegal');
     setSelected(square !== selected && pickable ? square : null);
@@ -292,10 +307,11 @@ export default function WeirdBoard({
         zombiePawns={zombiePawns}
         orientation={side}
         selected={selected}
-        pickedSquares={cardMode?.picked}
+        pickedSquares={reviveTurn ? [nameOf(reviveTurn.origin)] : cardMode?.picked}
         targets={[
           ...reach.filter((target) => !target.ability && !view.pieces[target.to]).map((target) => target.to),
           ...cardSquares.filter((sq) => !view.pieces[sq]),
+          ...reviveSquares,
         ]}
         captures={[
           ...reach.filter((target) => !target.ability && view.pieces[target.to]).map((target) => target.to),
@@ -308,7 +324,7 @@ export default function WeirdBoard({
         resultSide={resultSide}
         horrorficMatch={horrorficMatch}
         mated={mated}
-        canDrag={(sq) => targets(sq).length > 0}
+        canDrag={(sq) => !reviveTurn && targets(sq).length > 0}
         onSquare={onSquare}
         onSquareInspect={onSquareInspect}
         onSquarePreview={onSquarePreview}

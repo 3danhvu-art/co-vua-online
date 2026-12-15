@@ -1309,12 +1309,11 @@ const ICON_CAT = {
   cool: 'buff',
   cleanse: 'buff',
   shorten: 'support',
-  supply: 'support',
   breakTile: 'tile',
   shiftTile: 'tile',
   reinforce: 'special',
-  ghost: 'special',
   fog: 'special',
+  revive: 'special',
 };
 
 const ICON_PALETTES = {
@@ -1577,40 +1576,6 @@ const ICON_BITMAP = {
     '.....o12222222222222211111o.....',
     '......oooooooooooooooooooo......',
   ],
-  supply: [
-    '................................',
-    '.............ooooo..............',
-    '.........oooo12552o.............',
-    '......ooo1235555551o............',
-    '...ooo1355555433351ooo..........',
-    '..o2555555444444453o11ooo.......',
-    '.o15554334444444454o13321oooo...',
-    '.o15444444444444445o133333211o..',
-    '.o1544444444444443411222333431o.',
-    '..o45344444333344333o132222241o.',
-    '..o253444453oo253233o132222241o.',
-    '..o154444354oo253233112322234o..',
-    '...o55444554oo253324212322233o..',
-    '...o55441231oo1321242o2323231o..',
-    '...o3544oooooooooo232o1232341o..',
-    '...o1554oooooooooo2331122233o...',
-    '....o5532331oo13322241122233o...',
-    '....o4534454oo35332231122241o...',
-    '....o2544353oo24222233o12231o...',
-    '....o1544443oo1323323411233o....',
-    '.....o554444432223333411232o....',
-    '.....o354444322233333321231o....',
-    '.....o25444432223333233o23o.....',
-    '.....o15444432322223342o23o.....',
-    '......o453432233333321o132o.....',
-    '......o353433443311oo11231o.....',
-    '......o25553321ooo1112223o......',
-    '.......o3421oo12232222132o......',
-    '........oooo.o11223332231o......',
-    '..............oooo1123331o......',
-    '..................ooo111o.......',
-    '.....................ooo........',
-  ],
   breakTile: [
     '................o...............',
     '..............oo1o..............',
@@ -1713,39 +1678,39 @@ const ICON_BITMAP = {
     '..............o12oo.............',
     '...............oo...............',
   ],
-  ghost: [
+  revive: [
     '................................',
-    '..........oo.....oo..o..........',
-    '.........o12o.ooo12oo1oo........',
-    '.........o252o22oo221222o.......',
-    '.........o25523532o222232o......',
-    '.........o155424553o232232o.....',
-    '........o23544432353o121232o....',
-    '.......o3554445532353o221231o...',
-    '......o255344444531352o31232o...',
-    '......o352244444452244o22122o...',
-    '.....o35434544444531351131131o..',
-    '....o354454445334442242o21131o..',
-    '...o3544444445334442o43o22131o..',
-    '..o15345434553134443133o22131o..',
-    '..o15344322321344443233o22131o..',
-    '...o35432oooo3344433243o2222o...',
-    '....o322o..o2344443323113122o...',
-    '.....ooo..o24444443123o13121o...',
-    '.........o255444433132o231ooo...',
-    '........o2554445433121o11oo11o..',
-    '.......o155544443332ooo11o12o...',
-    '.......o455444443331o133122o....',
-    '.......o555444443332332o131o....',
-    '.......o55444433334531o122o.....',
-    '.......o233333333331oo1232o.....',
-    '........o44444432oo1o132231o....',
-    '.......o35455531oo232o232221o...',
-    '......o3544431o1233332o23332o...',
-    '.....o355431oo234333332o2222o...',
-    '.....o5531oo34543333333ooooo....',
-    '.....o22ooo122221111121o........',
-    '......oo...oooooooooooo.........',
+    '.............oooooo.............',
+    '............o355532o............',
+    '............o255542o............',
+    '.....o.......o3543o.......o.....',
+    '....o5o......o2442o......o5o....',
+    '...o454o.....o2432o.....o454o...',
+    '....o3o......o2442o......o3o....',
+    '.....o......o235431o......o.....',
+    '............o355532o............',
+    '.oooo......o24555421o......oooo.',
+    'o3553oo....o35555532o....oo3552o',
+    'o255442oooo2455555431oooo244542o',
+    'o255544332234555555432222344542o',
+    'o245544333345555555433222344531o',
+    'o134433222234555554322111233321o',
+    'o123321oooo2345554321oooo122211o',
+    '.oooo......o23555321o......oooo.',
+    '............o145431o............',
+    '............o245421o............',
+    '.....o.......o2432o.......o.....',
+    '....o5o......o2432o......o5o....',
+    '...o454o.....o2431o.....o454o...',
+    '....o3o......o2431o......o3o....',
+    '.....o.......o2431o.......o.....',
+    '.............o2431o.............',
+    '............o244321o............',
+    '...........o24554321o...........',
+    '...........o24543211o...........',
+    '............o133211o............',
+    '.............oooooo.............',
+    '................................',
   ],
   fog: [
     '................................',
@@ -1807,9 +1772,9 @@ const CARD_ORDER = [
   'stun', 'expose',
   'weaken',
   'cool', 'cleanse',
-  'shorten', 'supply',
+  'shorten',
   'breakTile', 'shiftTile',
-  'reinforce', 'ghost', 'fog',
+  'reinforce', 'fog', 'revive',
 ];
 
 const CARD_META = {
@@ -1819,12 +1784,11 @@ const CARD_META = {
   cool: { name: 'Hạ Nhiệt', cat: 'buff', cost: false },
   cleanse: { name: 'Thanh Tẩy', cat: 'buff', cost: false },
   shorten: { name: 'Rút Ngắn', cat: 'support', cost: false },
-  supply: { name: 'Tiếp Tế', cat: 'support', cost: false },
   breakTile: { name: 'Phá Ô', cat: 'tile', cost: true },
   shiftTile: { name: 'Dời Ô', cat: 'tile', cost: true },
   reinforce: { name: 'Trợ Quân', cat: 'special', cost: true },
-  ghost: { name: 'Lượt Ma', cat: 'special', cost: true },
   fog: { name: 'Sương Mù', cat: 'special', cost: true },
+  revive: { name: 'Phục Sinh', cat: 'special', cost: false },
 };
 
 const fronts = {};
@@ -1947,7 +1911,7 @@ const html = `<!doctype html>
   .mock .art img { width: 64px; height: 64px; image-rendering: pixelated; }
   .mock .desc { position: absolute; left: 10%; right: 10%; top: 70.5%; height: 22.5%; display: grid; place-items: center; color: #f7eedb; font-size: 11px; padding: 4px; text-align: center; }
 </style>
-<h1>WeirdChess 5:7 Card Frames (Fixed Gold), 6-Piece Backs & 12 Pixel Logos</h1>
+<h1>WeirdChess 5:7 Card Frames (Fixed Gold), 6-Piece Backs & 11 Pixel Logos</h1>
 <section>
   <h2>6 Front Frames (2x, 100x140 native)</h2>
   <div class="row">${catKeys.map((k) => `<figure><img class="px" width="200" height="280" src="${b64(fronts[k])}"><figcaption>${k}</figcaption></figure>`).join('')}</div>
@@ -1957,7 +1921,7 @@ const html = `<!doctype html>
   <div class="row">${[...catKeys, 'neutral'].map((k) => `<figure><img class="px" width="300" height="420" src="${b64(backs[k])}"><figcaption>${k}</figcaption></figure>`).join('')}</div>
 </section>
 <section>
-  <h2>12 Pixel Card Logos (2x, 32x32 native) + Cost Micro-Logos (4x, 11x11)</h2>
+  <h2>11 Pixel Card Logos (2x, 32x32 native) + Cost Micro-Logos (4x, 11x11)</h2>
   <div class="row night">
     <figure><img class="px" width="44" height="44" src="${b64(free)}"><figcaption>cost-free</figcaption></figure>
     <figure><img class="px" width="44" height="44" src="${b64(move)}"><figcaption>cost-move</figcaption></figure>
@@ -1970,7 +1934,7 @@ const html = `<!doctype html>
   </div>
 </section>
 <section>
-  <h2>12 Composed Fronts (2x)</h2>
+  <h2>11 Composed Fronts (2x)</h2>
   <div class="row">${CARD_ORDER.map((code) => {
     const m = CARD_META[code];
     return `<div class="mock"><img class="frame" src="${b64(fronts[m.cat])}"><span class="title">${m.name}</span><span class="cost"><img src="${b64(m.cost ? move : free)}"></span><span class="art"><img src="${b64(icons[code])}"></span><span class="desc">${m.cost ? 'Tính nước' : 'Không tính nước'}</span></div>`;

@@ -1,5 +1,5 @@
 import { type Color, type Deck, DECK_PRESETS, deckErrors, type Loadout, loadoutErrors, mirrorLoadout, PRESETS, presetFor } from 'shared';
-import { DECK_KEY, loadDeck } from '../weird/DeckEditor';
+import { loadDeck, saveDeck } from '../weird/DeckEditor';
 
 export const LOADOUT_KEY = 'weird.loadout.v1';
 
@@ -38,11 +38,5 @@ export function loadSavedDeck(): Deck {
 
 /** Lưu bộ bài 20 lá vào localStorage (đồng bộ với DeckEditor của WeirdBot). */
 export function saveSavedDeck(deck: Deck): boolean {
-  if (deckErrors(deck).length > 0) return false;
-  try {
-    localStorage.setItem(DECK_KEY, JSON.stringify(deck));
-    return true;
-  } catch {
-    return false;
-  }
+  return saveDeck(deck);
 }

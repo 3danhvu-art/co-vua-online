@@ -57,7 +57,7 @@ describe('CardPanel', () => {
   it('hàng chờ: bấm vào để bỏ 1 lá trên tay hoặc bỏ lá mới', () => {
     // Tay đã đủ 5 lá và có 1 lá chờ (dựng thẳng phần bài của Trắng).
     const start = newWeirdGame(LOADOUTS, { seed: 1, decks: DECKS });
-    const hand: CardCode[] = ['supply', 'stun', 'stun', 'expose', 'cool'];
+    const hand: CardCode[] = ['revive', 'stun', 'stun', 'expose', 'cool'];
     const state: WeirdState = { ...start, cards: { ...start.cards!, w: { ...start.cards!.w, hand, queue: ['fog'] } } };
     const onSwap = vi.fn();
     panel(state, { onSwap });
@@ -86,7 +86,7 @@ describe('CardPanel', () => {
     const face = stunBtn.querySelector('.wcw-card-face')!;
     expect(face.getAttribute('data-category')).toBe('control');
     expect(face.querySelector('.wcw-card-title')?.textContent).toBe('Choáng');
-    expect(face.querySelector('.wcw-card-effect')?.textContent).toContain('choáng 1 lượt');
+    expect(face.querySelector('.wcw-card-effect')?.textContent).toContain('choáng 2 lượt');
     const srcs = [...face.querySelectorAll('img')].map((img) => img.getAttribute('src'));
     expect(srcs).toEqual([
       '/art/cards/frame-control.png',
@@ -103,15 +103,15 @@ describe('CardPanel', () => {
     expect(preview.querySelector('.wcw-preview-face .wcw-card-frame')?.getAttribute('src')).toBe('/art/cards/frame-control.png');
   });
 
-  it('chống ấn nhầm: bấm đơn vào Tiếp Tế chỉ nhấc lá & hiện nút Dùng lá, không tự kích hoạt', () => {
+  it('chống ấn nhầm: bấm đơn vào Sương Mù chỉ nhấc lá & hiện nút Dùng lá, không tự kích hoạt', () => {
     const start = newWeirdGame(LOADOUTS, { seed: 1, decks: DECKS });
-    const hand: CardCode[] = ['supply', 'stun'];
+    const hand: CardCode[] = ['fog', 'stun'];
     const state: WeirdState = { ...start, cards: { ...start.cards!, w: { ...start.cards!.w, hand } } };
     const onSelect = vi.fn();
     panel(state, { onSelect });
-    const supplyBtn = screen.getByRole('button', { name: 'Tiếp Tế' });
+    const fogBtn = screen.getByRole('button', { name: 'Sương Mù' });
 
-    fireEvent(supplyBtn, new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 80, clientY: 500 }));
+    fireEvent(fogBtn, new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 80, clientY: 500 }));
     fireEvent(window, new MouseEvent('pointerup', { bubbles: true, button: 0, clientX: 80, clientY: 500 }));
     expect(onSelect).not.toHaveBeenCalled();
 
@@ -164,18 +164,18 @@ describe('CardPanel', () => {
     const deal = reconcileHandUids(null, [], init, alloc, true);
     expect(deal).toEqual({ uids: [1, 2, 3], drawnUids: [1, 2, 3], overflowCount: 0 });
 
-    // Đánh 'stun' (index 0) và rút 2 lá mới ('supply', 'expose'): giữ UID của cool(2), fog(3), cấp mới 4,5.
+    // Đánh 'stun' (index 0) và rút 2 lá mới ('revive', 'expose'): giữ UID của cool(2), fog(3), cấp mới 4,5.
     const afterPlayAndDraw = reconcileHandUids(
       init,
       deal.uids,
-      { hand: ['cool', 'fog', 'supply', 'expose'], deckCount: 15, played: 1, queueCount: 0 },
+      { hand: ['cool', 'fog', 'revive', 'expose'], deckCount: 15, played: 1, queueCount: 0 },
       alloc,
       true,
     );
     expect(afterPlayAndDraw).toEqual({ uids: [2, 3, 4, 5], drawnUids: [4, 5], overflowCount: 0 });
 
     // Tràn tay 5 lá vào hàng chờ đổi: tính đúng overflowCount = 1.
-    const full = { hand: ['cool', 'fog', 'supply', 'expose', 'stun'] as CardCode[], deckCount: 14, played: 1, queueCount: 0 };
+    const full = { hand: ['cool', 'fog', 'revive', 'expose', 'stun'] as CardCode[], deckCount: 14, played: 1, queueCount: 0 };
     const overflow = reconcileHandUids(
       full,
       [2, 3, 4, 5, 6],
@@ -194,7 +194,7 @@ describe('CardPanel', () => {
     const swap = reconcileHandUids(
       { ...full, deckCount: 13, queueCount: 1 },
       [2, 3, 4, 5, 6],
-      { hand: ['cool', 'shorten', 'supply', 'expose', 'stun'], deckCount: 13, played: 1, queueCount: 0 },
+      { hand: ['cool', 'shorten', 'revive', 'expose', 'stun'], deckCount: 13, played: 1, queueCount: 0 },
       alloc,
       true,
     );

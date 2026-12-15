@@ -82,13 +82,13 @@ describe('ABILITY display data', () => {
 });
 
 describe('CARD display data & pixel art assets', () => {
-  it('khớp 12 lá bài của shared và phân đủ 6 nhóm', () => {
+  it('khớp 11 lá bài của shared và phân đủ 6 nhóm', () => {
     expect(Object.keys(CARD).sort()).toEqual([...CARD_CODES].sort());
     for (const code of CARD_CODES) {
       expect(CARD_CATEGORIES).toContain(CARD[code].category);
     }
     expect(CARD.reinforce.category).toBe('special');
-    expect(CARD.ghost.category).toBe('special');
+    expect(CARD.revive.category).toBe('special');
     expect(CARD.fog.category).toBe('special');
     expect(Object.values(CARD_CATEGORY_PIECE).sort()).toEqual(['b', 'k', 'n', 'p', 'q', 'r']);
   });

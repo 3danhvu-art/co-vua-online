@@ -13,18 +13,17 @@ import { shorten } from './effects/shorten';
 import { stun } from './effects/stun';
 import { expose } from './effects/expose';
 import { weaken } from './effects/weaken';
-import { supply } from './effects/supply';
 import { reinforce } from './effects/reinforce';
 import { fog } from './effects/fog';
-import { ghost } from './effects/ghost';
+import { revive } from './effects/revive';
 import type { CardBlock, CardCode, CardInput } from './types';
 
 /** Mô-đun của một lá. state luôn là trạng thái thật, trừ targets: nhận góc nhìn của người đánh. */
 export type CardEffect = {
   costsMove: boolean;
-  /** Lá tính nước nhưng chưa kết thúc lượt khi đánh (Lượt Ma: lượt kết thúc bằng nước giả). */
+  /** Lá tính nước nhưng chưa kết thúc lượt khi đánh (Trợ Quân: lượt kết thúc bằng nước giả). */
   keepsTurn?: true;
-  /** Lý do riêng của lá (ví dụ bộ hết lá), xét sau các điều kiện chung. */
+  /** Lý do riêng của lá, xét sau các điều kiện chung. */
   blocked?: (state: WeirdState, color: Color) => CardBlock | null;
   /** Mọi bộ mục tiêu theo góc nhìn `state` của color, chưa lọc luật chiếu. */
   targets(state: WeirdState, color: Color): readonly (readonly string[])[];
@@ -43,10 +42,9 @@ export const EFFECTS: Record<CardCode, CardEffect> = {
   shiftTile,
   stun,
   expose,
-  supply,
   reinforce,
-  ghost,
   fog,
+  revive,
 };
 
 /**
@@ -85,11 +83,14 @@ export function cardGivesCheck(state: WeirdState, input: CardInput): boolean {
 export function cardBlock(state: WeirdState, card: CardCode, real = false): CardBlock | null {
   const cards = state.cards;
   if (!cards) return 'notYourTurn';
+  if (cards.pendingRevive !== null) return 'pendingRevive';
   if (cards.turnCard) return 'turnCardUsed';
   if (cards[state.turn].played >= MAX_PLAYED) return 'maxPlayed';
   if (state.extra !== null) return 'extraMove';
-  // Trong Lượt Ma của mình chỉ đánh được lá không tính nước (spec 3.6).
-  if (cards.ghost?.color === state.turn && CARD_INFO[card].costsMove) return 'hiddenActive';
+  // Trong pha đi giả đang chạy (không bị ngắt vì chiếu) chỉ đánh được lá không tính nước.
+  if (cards.ghost?.color === state.turn && cards.ghost.turns > 0 && !cards.ghost.paused && CARD_INFO[card].costsMove) {
+    return 'hiddenActive';
+  }
   const own = EFFECTS[card].blocked?.(state, state.turn);
   if (own) return own;
   return cardTargets(state, card, real).length === 0 ? 'noTarget' : null;

@@ -37,18 +37,16 @@ const removeEnemy: Partial<CardEffect> = {
 };
 
 describe('đánh bài', () => {
-  it('Tiếp Tế không tính nước: rút 1 lá, vẫn lượt Trắng, đi tiếp được', () => {
-    const s = withHand(game(), 'w', ['supply']);
-    const deck = s.cards!.w.deck;
-    const r = ok(s, { card: 'supply', hand: 0 });
+  it('lá không tính nước (Hạ Nhiệt): không đổi lượt, vẫn đi tiếp được', () => {
+    const s = withHand(game(), 'w', ['cool']);
+    const r = ok(s, { card: 'cool', hand: 0, targets: ['g8'] });
     expect(r.state.turn).toBe('w');
     expect(r.state.cards!.w.played).toBe(1);
-    expect(r.state.cards!.w.hand).toEqual([deck[0]]);
-    expect(r.state.cards!.w.deck).toEqual(deck.slice(1));
+    expect(r.state.cards!.w.hand).toEqual([]);
     expect(r.state.cards!.turnCard).toBe(true);
     expect(r.events).toEqual([
-      { type: 'card', card: 'supply', color: 'w', targets: [] },
-      { type: 'draw', color: 'w', count: 1 },
+      { type: 'card', card: 'cool', color: 'w', targets: ['g8'] },
+      { type: 'chilled', piece: 'g8', turns: 3 },
     ]);
     // Không tính nước: khoá cuối được thay, thời tiết không chạy.
     expect(r.state.seen).toHaveLength(s.seen.length);
@@ -60,36 +58,30 @@ describe('đánh bài', () => {
     expect(moved.state.cards!.turnCard).toBe(false);
   });
 
-  it('Tiếp Tế: bộ hết lá thì deckEmpty', () => {
-    const s = withHand(game(), 'w', ['supply'], { deck: [] });
-    expect(cardBlocked(s, 'supply')).toBe('deckEmpty');
-    expect(playAction(s, { card: 'supply', hand: 0 })).toBeNull();
-  });
-
   it('mỗi lượt tối đa 1 lá', () => {
-    const s = withHand(game(), 'w', ['supply', 'supply']);
-    const r = ok(s, { card: 'supply', hand: 0 });
-    expect(cardBlocked(r.state, 'supply')).toBe('turnCardUsed');
-    expect(playAction(r.state, { card: 'supply', hand: 0 })).toBeNull();
+    const s = withHand(game(), 'w', ['cool', 'cool']);
+    const r = ok(s, { card: 'cool', hand: 0, targets: ['g8'] });
+    expect(cardBlocked(r.state, 'cool')).toBe('turnCardUsed');
+    expect(playAction(r.state, { card: 'cool', hand: 0, targets: ['b8'] })).toBeNull();
   });
 
   it('lá phải đúng vị trí trên tay và đúng mục tiêu', () => {
-    const s = withHand(game(), 'w', ['supply', 'stun']);
+    const s = withHand(game(), 'w', ['cool', 'stun']);
     expect(playAction(s, { card: 'stun', hand: 0, targets: ['g8'] })).toBeNull();
     expect(playAction(s, { card: 'stun', hand: 2, targets: ['g8'] })).toBeNull();
     expect(playAction(s, { card: 'stun', hand: 1 })).toBeNull();
     expect(playAction(s, { card: 'stun', hand: 1, targets: ['e8'] })).toBeNull();
     expect(playAction(s, { card: 'stun', hand: 1, targets: ['g1'] })).toBeNull();
-    expect(playAction(s, { card: 'supply', hand: 0, targets: ['e4'] })).toBeNull();
+    expect(playAction(s, { card: 'cool', hand: 0, targets: ['e4'] })).toBeNull();
   });
 
-  it('Choáng tính nước: quân địch choáng 1, sang lượt Đen, quân đó không đi được', () => {
-    const s = withHand(game(), 'w', ['stun', 'supply']);
+  it('Choáng tính nước: quân địch choáng 2 lượt, sang lượt Đen, quân đó không đi được suốt 2 lượt', () => {
+    const s = withHand(game(), 'w', ['stun', 'cool']);
     const r = ok(s, { card: 'stun', hand: 0, targets: ['g8'] });
     expect(r.state.turn).toBe('b');
-    expect(at(r.state, 'g8')!.stun).toBe(1);
+    expect(at(r.state, 'g8')!.stun).toBe(2);
     expect(viewMoves(r.state).some((m) => nameOf(m.from) === 'g8')).toBe(false);
-    expect(r.state.cards!.w.hand).toEqual(['supply']);
+    expect(r.state.cards!.w.hand).toEqual(['cool']);
     expect(r.state.cards!.w.played).toBe(1);
     // Như một nước: halfmove, thời tiết, khoá thế cờ mới, lượt mới chưa đánh lá.
     expect(r.state.halfmove).toBe(s.halfmove + 1);
@@ -98,11 +90,15 @@ describe('đánh bài', () => {
     expect(r.state.cards!.turnCard).toBe(false);
     expect(r.events.slice(0, 2)).toEqual([
       { type: 'card', card: 'stun', color: 'w', targets: ['g8'] },
-      { type: 'stunned', piece: 'g8', turns: 1 },
+      { type: 'stunned', piece: 'g8', turns: 2 },
     ]);
-    // Đen đi một nước khác: hết choáng.
-    const after = ok(r.state, { from: 'e7', to: 'e5' });
-    expect(at(after.state, 'g8')!.stun).toBe(0);
+    // Đen đi lượt 1: còn choáng 1 lượt; Trắng đi; Đen đi lượt 2 mới hết choáng.
+    const b1 = ok(r.state, { from: 'e7', to: 'e5' }).state;
+    expect(at(b1, 'g8')!.stun).toBe(1);
+    const w2 = ok(b1, { from: 'e2', to: 'e4' }).state;
+    expect(viewMoves(w2).some((m) => nameOf(m.from) === 'g8')).toBe(false);
+    const b2 = ok(w2, { from: 'd7', to: 'd6' }).state;
+    expect(at(b2, 'g8')!.stun).toBe(0);
   });
 
   it('Choáng không nhắm Vua, quân mình, và quân trên Tường Băng', () => {
@@ -116,10 +112,10 @@ describe('đánh bài', () => {
   });
 
   it('đã đánh 10 lá: bị chặn maxPlayed, vẫn đổi bài được', () => {
-    const s = withHand(game(), 'w', ['supply', 'stun', 'cool', 'cool', 'fog'], { played: 10, queue: ['shorten'] });
-    expect(cardBlocked(s, 'supply')).toBe('maxPlayed');
+    const s = withHand(game(), 'w', ['revive', 'stun', 'cool', 'cool', 'fog'], { played: 10, queue: ['shorten'] });
+    expect(cardBlocked(s, 'revive')).toBe('maxPlayed');
     expect(cardBlocked(s, 'stun')).toBe('maxPlayed');
-    expect(playAction(s, { card: 'supply', hand: 0 })).toBeNull();
+    expect(playAction(s, { card: 'cool', hand: 2, targets: ['g8'] })).toBeNull();
     const r = ok(s, { swap: 0 });
     expect(r.state.cards!.w.hand).toEqual(['stun', 'cool', 'cool', 'fog', 'shorten']);
     expect(r.state.turn).toBe('w');
@@ -128,10 +124,10 @@ describe('đánh bài', () => {
   });
 
   it('lá tính nước khi đang bị chiếu: chỉ đánh nếu giải chiếu (Choáng không giải → noTarget); lá không tính nước vẫn đánh được', () => {
-    const s = withHand(setup('k3r3/8/8/8/8/2n5/8/4K3 w - - 0 1'), 'w', ['stun', 'supply']);
+    const s = withHand(setup('k3r3/8/8/8/8/2n5/8/4K3 w - - 0 1'), 'w', ['stun', 'cool']);
     expect(cardTargets(s, 'stun')).toEqual([]);
     expect(cardBlocked(s, 'stun')).toBe('noTarget');
-    expect(cardBlocked(s, 'supply')).toBeNull();
+    expect(cardBlocked(s, 'cool')).toBeNull();
     // Không bị chiếu thì Choáng nhắm được cả Xe lẫn Mã.
     const quiet = withHand(setup('k3r3/8/8/8/8/2n5/8/5K2 w - - 0 1'), 'w', ['stun']);
     expect(cardTargets(quiet, 'stun').map((t) => t[0]).sort()).toEqual(['c3', 'e8']);
@@ -148,20 +144,20 @@ describe('đánh bài', () => {
   });
 
   it('giữa hai nửa nước Force Castle: extraMove', () => {
-    const s = withHand(game(), 'w', ['supply']);
-    expect(cardBlocked({ ...s, extra: parseSquare('f1') }, 'supply')).toBe('extraMove');
+    const s = withHand(game(), 'w', ['cool']);
+    expect(cardBlocked({ ...s, extra: parseSquare('f1') }, 'cool')).toBe('extraMove');
   });
 
   it('không có bài hoặc ván đã hết: notYourTurn, không đánh, không đổi', () => {
     const plain = newWeirdGame(LOADOUTS, { seed: 7 });
-    expect(cardBlocked(plain, 'supply')).toBe('notYourTurn');
-    expect(playAction(plain, { card: 'supply', hand: 0 })).toBeNull();
+    expect(cardBlocked(plain, 'cool')).toBe('notYourTurn');
+    expect(playAction(plain, { card: 'cool', hand: 0, targets: ['e8'] })).toBeNull();
     expect(playAction(plain, { swap: 'drop' })).toBeNull();
     // Chiếu hết hàng cuối, tay chỉ có Choáng.
-    const mate = withHand(setup('k7/8/8/8/8/8/5PPP/r5K1 w - - 0 1'), 'w', ['supply', 'stun'], { queue: ['cool'] });
+    const mate = withHand(setup('k7/8/8/8/8/8/5PPP/r5K1 w - - 0 1'), 'w', ['cool', 'stun'], { queue: ['cool'] });
     expect(weirdStatus(mate)).toMatchObject({ over: true, reason: 'checkmate' });
-    expect(cardBlocked(mate, 'supply')).toBe('notYourTurn');
-    expect(playAction(mate, { card: 'supply', hand: 0 })).toBeNull();
+    expect(cardBlocked(mate, 'cool')).toBe('notYourTurn');
+    expect(playAction(mate, { card: 'cool', hand: 0, targets: ['a8'] })).toBeNull();
     expect(playAction(mate, { swap: 'drop' })).toBeNull();
   });
 
@@ -179,13 +175,14 @@ describe('đánh bài', () => {
 
   it('dựng lại ván từ danh sách hành động lẫn nước và bài cho cùng trạng thái', () => {
     const start = game();
-    const supplyAt = start.cards!.w.hand.indexOf('supply');
-    expect(supplyAt).toBeGreaterThanOrEqual(0);
-    const actions: WeirdAction[] = [
-      { card: 'supply', hand: supplyAt },
-      { from: 'e2', to: 'e4' },
-      { from: 'e7', to: 'e5' },
-    ];
+    const card = start.cards!.w.hand[0];
+    const target = cardTargets(start, card)[0];
+    const actions: WeirdAction[] = CARD_INFO_FREE(card)
+      ? [{ card, hand: 0, ...(target?.length ? { targets: target } : {}), ...(card === 'reinforce' ? { piece: 'n' as const } : {}) }, { from: 'e2', to: 'e4' }, { from: 'e7', to: 'e5' }]
+      : [{ card, hand: 0, ...(target?.length ? { targets: target } : {}), ...(card === 'reinforce' ? { piece: 'n' as const } : {}) }, ...(card === 'reinforce' ? [{ ghost: null }] : []), { from: 'e7', to: 'e5' }];
+    function CARD_INFO_FREE(code: CardCode) {
+      return !EFFECTS[code].costsMove;
+    }
     const a = replayWeird(LOADOUTS, actions, 7, DECKS);
     const b = replayWeird(LOADOUTS, actions, 7, DECKS);
     expect(a.state).toEqual(b.state);
@@ -197,7 +194,7 @@ describe('đánh bài', () => {
   });
 
   it('khoá thế cờ có turnCard', () => {
-    const s = withHand(game(), 'w', ['supply']);
+    const s = withHand(game(), 'w', ['cool']);
     const t = withCards(s, (c) => ({ ...c, turnCard: true }));
     expect(t.seen.at(-1)).not.toBe(s.seen.at(-1));
   });
@@ -219,11 +216,11 @@ describe('luật nước thừa kế (Struggle Round, lá cứu)', () => {
   it('lá không tính nước bị chặn khi hết nước đi mà còn lá tính nước cứu được', () => {
     fake('weaken', removeEnemy);
     const mate = setup('k7/8/8/8/8/8/5PPP/r5K1 w - - 0 1');
-    const both = withHand(mate, 'w', ['supply', 'weaken']);
-    expect(cardBlocked(both, 'supply')).toBe('noTarget');
-    expect(playAction(both, { card: 'supply', hand: 0 })).toBeNull();
+    const both = withHand(mate, 'w', ['cool', 'weaken']);
+    expect(cardBlocked(both, 'cool')).toBe('noTarget');
+    expect(playAction(both, { card: 'cool', hand: 0, targets: ['a8'] })).toBeNull();
     expect(cardBlocked(both, 'weaken')).toBeNull();
     // Còn nước đi thì lá không tính nước vẫn đánh được.
-    expect(cardBlocked(withHand(game(), 'w', ['supply', 'weaken']), 'supply')).toBeNull();
+    expect(cardBlocked(withHand(game(), 'w', ['cool', 'weaken']), 'cool')).toBeNull();
   });
 });

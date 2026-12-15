@@ -36,7 +36,7 @@
   },
   {
     "id": "xc753dd5e4e55",
-    "source": "12 Thẻ bài phép — ăn quân rút bài (3đ = 1 lá)",
+    "source": "11 Thẻ bài phép — ăn quân rút bài (3đ = 1 lá)",
     "locations": [
       "web/src/guide/GuidePage.tsx:130"
     ]
@@ -213,7 +213,7 @@
   },
   {
     "id": "x9c8a077f80bb",
-    "source": "3. Mười hai Thẻ bài phép &amp; Thanh năng lượng",
+    "source": "3. Mười một Thẻ bài phép &amp; Thanh năng lượng",
     "locations": [
       "web/src/guide/GuidePage.tsx:289"
     ]
@@ -432,7 +432,7 @@
   },
   {
     "id": "xe7178013a1f2",
-    "source": "11 Ability · 12 Thẻ bài · 3 Thời tiết",
+    "source": "11 Ability · 11 Thẻ bài · 3 Thời tiết",
     "locations": [
       "web/src/guide/GuidePage.tsx:537"
     ]
@@ -461,7 +461,7 @@
   },
   {
     "id": "x45d09b491e22",
-    "source": "Tài liệu tra cứu chi tiết toàn bộ luật Weird, 11 Ability, 12 Thẻ bài, 3 Thời tiết, ký hiệu UI, 10 mức đánh giá nước đi và các chế độ web.",
+    "source": "Tài liệu tra cứu chi tiết toàn bộ luật Weird, 11 Ability, 11 Thẻ bài, 3 Thời tiết, ký hiệu UI, 10 mức đánh giá nước đi và các chế độ web.",
     "locations": [
       "web/src/guide/GuidePage.tsx:543"
     ]
@@ -539,7 +539,7 @@
   },
   {
     "id": "xdb8123a4d074",
-    "source": "12 Thẻ bài",
+    "source": "11 Thẻ bài",
     "locations": [
       "web/src/guide/QuickHelpModal.tsx:24"
     ]
@@ -1215,7 +1215,7 @@
   },
   {
     "id": "x0914ae63f620",
-    "source": "12 Thẻ bài & Năng lượng",
+    "source": "11 Thẻ bài & Năng lượng",
     "locations": [
       "web/src/guide/content.ts:14"
     ]
@@ -1749,7 +1749,7 @@
   },
   {
     "id": "x0872ee766a62",
-    "source": "Trên bàn chỉ được có tối đa 1 hiệu ứng ẩn lớn (Sương Mù hoặc Lượt Ma) cùng lúc.",
+    "source": "Trên bàn chỉ được có tối đa 1 hiệu ứng ẩn lớn (Sương Mù hoặc pha đi giả Trợ Quân) cùng lúc.",
     "locations": [
       "web/src/guide/content.ts:202"
     ]
@@ -1806,14 +1806,14 @@
   },
   {
     "id": "x5e2eadc755f8",
-    "source": "Giảm 2 cháy bỏng cho 1 quân mình",
+    "source": "Giảm 2 cháy bỏng hoặc gây Băng Lạnh 3 lượt",
     "locations": [
       "web/src/guide/content.ts:233"
     ]
   },
   {
     "id": "x026b88bd674c",
-    "source": "Chọn 1 quân mình đang cháy: giảm 2 điểm cháy bỏng.",
+    "source": "Chọn 1 quân bất kỳ trên hai phe (trừ quân đóng băng): đang cháy thì giảm 2 tầng cháy bỏng; không cháy sẽ bị Băng Lạnh 3 lượt (tầm đi tối đa 2 ô).",
     "locations": [
       "web/src/guide/content.ts:234"
     ]
@@ -1848,14 +1848,14 @@
   },
   {
     "id": "x633527ccfee2",
-    "source": "Xóa sạch choáng, yếu, Fear, cháy của 1 quân",
+    "source": "Xóa sạch choáng, yếu, Fear, cháy, băng lạnh của 1 quân",
     "locations": [
       "web/src/guide/content.ts:251"
     ]
   },
   {
     "id": "xabd746b11a3a",
-    "source": "Chọn 1 quân mình: xóa toàn bộ choáng, suy yếu, Fear và cháy bỏng.",
+    "source": "Chọn 1 quân mình: xóa toàn bộ choáng, suy yếu, Fear, cháy bỏng và Băng Lạnh.",
     "locations": [
       "web/src/guide/content.ts:252"
     ]
@@ -1975,14 +1975,14 @@
   },
   {
     "id": "x2738faeade2c",
-    "source": "Khóa 1 quân địch (trừ Vua) trong 1 lượt",
+    "source": "Khóa 1 quân địch (trừ Vua) trong 2 lượt",
     "locations": [
       "web/src/guide/content.ts:306"
     ]
   },
   {
     "id": "xbbd9f0c48d3c",
-    "source": "Làm choáng 1 quân địch (không phải Vua) trong 1 lượt.",
+    "source": "Làm choáng 1 quân địch (không phải Vua) trong 2 lượt.",
     "locations": [
       "web/src/guide/content.ts:307"
     ]
@@ -1996,14 +1996,14 @@
   },
   {
     "id": "xfed3b4354272",
-    "source": "Thả thêm 1 quân mới (ẩn dạng Tốt đang chờ)",
+    "source": "Thả 1 quân mới (ẩn Tốt chờ) và đi nước giả toàn bàn",
     "locations": [
       "web/src/guide/content.ts:315"
     ]
   },
   {
     "id": "xa4135b5ee252",
-    "source": "Đặt 1 quân mới vào ô trống trong 3 hàng phía mình (không phải ô thời tiết/cảnh báo). Đối thủ chỉ thấy như một Tốt đang chờ.",
+    "source": "Đặt 1 quân mới vào ô trống trong 3 hàng phía mình (đối thủ thấy như Tốt đang chờ) và đi nước giả toàn bàn suốt thời gian chờ. Nếu Vua bị chiếu ở đầu lượt, pha đi giả tạm ngắt để giải chiếu; quân Trợ Quân chết sẽ kết thúc ngay pha đi giả.",
     "locations": [
       "web/src/guide/content.ts:316"
     ]
@@ -2452,14 +2452,14 @@
   },
   {
     "id": "x486d72566e39",
-    "source": "Bóng giả Lượt Ma",
+    "source": "Bóng giả Trợ Quân",
     "locations": [
       "web/src/guide/content.ts:481"
     ]
   },
   {
     "id": "x50f3f4a2eb89",
-    "source": "Chỉ chủ Lượt Ma thấy: đánh dấu vị trí giả mà đối thủ đang nhìn thấy quân bạn.",
+    "source": "Chỉ chủ Trợ Quân thấy: đánh dấu vị trí giả mà đối thủ đang nhìn thấy quân bạn.",
     "locations": [
       "web/src/guide/content.ts:481"
     ]
@@ -3853,7 +3853,7 @@
   },
   {
     "id": "x7613855332b5",
-    "source": "Thời gian chờ trước khi đi: Tốt 1 · Mã 2 · Tượng 3 · Xe 3 · Hậu 5 lượt (Tốt không đặt ở hàng cuối).",
+    "source": "Thời gian chờ & đi giả: Tốt 1 · Mã 3 · Tượng 5 · Xe 5 · Hậu 8 lượt (Tốt không đặt ở hàng cuối).",
     "locations": [
       "web/src/guide/content.ts:317"
     ]
@@ -4126,7 +4126,7 @@
   },
   {
     "id": "xd60bdabd0ba3",
-    "source": "Trải nghiệm cờ vua biến thể với 11 kỹ năng ẩn (Ability), 12 thẻ bài phép và 3 kiểu thời tiết động (Kỷ Băng Hà, Dung Nham, Thảm Hoạ).",
+    "source": "Trải nghiệm cờ vua biến thể với 11 kỹ năng ẩn (Ability), 11 thẻ bài phép và 3 kiểu thời tiết động (Kỷ Băng Hà, Dung Nham, Thảm Hoạ).",
     "locations": [
       "web/src/guide/AccountOnboarding.tsx:33"
     ]
@@ -4315,7 +4315,7 @@
   },
   {
     "id": "x74840e40bec7",
-    "source": "Chọn tối đa 3 bản cho mỗi loại trong 12 thẻ bài, hoặc bấm \"Cân bằng\" / \"Mưu mẹo\" để điền nhanh. Phân biệt rõ lá Không tính nước (đánh xong vẫn đi cờ) và lá Tính nước (thay cho nước đi).",
+    "source": "Chọn tối đa 3 bản cho mỗi loại trong 11 thẻ bài, hoặc bấm \"Cân bằng\" / \"Mưu mẹo\" để điền nhanh. Phân biệt rõ lá Không tính nước (đánh xong vẫn đi cờ) và lá Tính nước (thay cho nước đi).",
     "locations": [
       "web/src/guide/WeirdTour.tsx:39"
     ]
@@ -4441,7 +4441,7 @@
   },
   {
     "id": "x77c139236a8c",
-    "source": "Nút ? trong giao diện ván đấu mở bảng tra cứu nhanh 11 Ability, 12 Thẻ bài, Thời tiết và Ký hiệu bất cứ lúc nào mà không làm gián đoạn ván đấu.",
+    "source": "Nút ? trong giao diện ván đấu mở bảng tra cứu nhanh 11 Ability, 11 Thẻ bài, Thời tiết và Ký hiệu bất cứ lúc nào mà không làm gián đoạn ván đấu.",
     "locations": [
       "web/src/guide/WeirdTour.tsx:84"
     ]
@@ -4483,7 +4483,7 @@
   },
   {
     "id": "x17c94e18ae4d",
-    "source": "WeirdChess — 11 Kỹ năng ẩn, 12 Thẻ bài & 3 Thời tiết",
+    "source": "WeirdChess — 11 Kỹ năng ẩn, 11 Thẻ bài & 3 Thời tiết",
     "locations": [
       "web/src/guide/LobbyShowcaseStrip.tsx:58"
     ]
@@ -4668,6 +4668,76 @@
     "source": "Tắt tiếng trailer",
     "locations": [
       "web/src/shop/cutscenes/TrailerPlayer.tsx"
+    ]
+  },
+  {
+    "id": "x7435df99b833",
+    "source": "Phục Sinh",
+    "locations": [
+      "web/src/guide/content.ts:336"
+    ]
+  },
+  {
+    "id": "xdd9ef1dc9aca",
+    "source": "Đặc biệt",
+    "locations": [
+      "web/src/guide/content.ts:339"
+    ]
+  },
+  {
+    "id": "x2a8ad035a67a",
+    "source": "Gắn dấu 1 quân (2 lượt): ăn lại kẻ giết để hồi sinh",
+    "locations": [
+      "web/src/guide/content.ts:340"
+    ]
+  },
+  {
+    "id": "x7c7b539e9dc3",
+    "source": "Chọn 1 quân mình (trừ Vua, không đóng băng) mang dấu Phục Sinh 2 lượt. Nếu quân đó bị ăn, ăn lại đúng quân địch đã giết nó trong 3 lượt sẽ chọn 1 ô trống quanh ô chết để phục sinh (mất ability), sau đó phe ta mất 1 lượt kế (trừ khi đang bị chiếu).",
+    "locations": [
+      "web/src/guide/content.ts:341"
+    ]
+  },
+  {
+    "id": "x66c457317af6",
+    "source": "Băng Lạnh (1–3)",
+    "locations": [
+      "web/src/guide/content.ts:475"
+    ]
+  },
+  {
+    "id": "xf88c2c0afad9",
+    "source": "Bị Băng Lạnh từ Hạ Nhiệt: giới hạn tầm đi/ăn trong phạm vi tối đa 2 ô.",
+    "locations": [
+      "web/src/guide/content.ts:475"
+    ]
+  },
+  {
+    "id": "x03e5d5371de2",
+    "source": "Dấu Phục Sinh",
+    "locations": [
+      "web/src/guide/content.ts:477"
+    ]
+  },
+  {
+    "id": "x3a355d1fd5c2",
+    "source": "Quân đang mang dấu Phục Sinh trong n lượt phe ta; nếu bị ăn, ăn lại kẻ giết để hồi sinh.",
+    "locations": [
+      "web/src/guide/content.ts:477"
+    ]
+  },
+  {
+    "id": "xedf9acd25d91",
+    "source": "Mục tiêu Phục Sinh",
+    "locations": [
+      "web/src/guide/content.ts:478"
+    ]
+  },
+  {
+    "id": "x48588bed06cc",
+    "source": "Quân địch đã ăn quân mang dấu Phục Sinh: ăn lại quân này trong n lượt để kích hoạt hồi sinh.",
+    "locations": [
+      "web/src/guide/content.ts:478"
     ]
   }
 ]

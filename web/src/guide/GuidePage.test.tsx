@@ -10,7 +10,7 @@ import { ABILITY_GUIDES, CARD_GUIDES, WEATHER_GUIDES } from './content';
 afterEach(cleanup);
 
 describe('GuidePage', () => {
-  it('phủ đủ 11 ability, 12 thẻ bài và 6 kỹ năng thời tiết khớp hoàn toàn với shared/', () => {
+  it('phủ đủ 11 ability, 11 thẻ bài và 6 kỹ năng thời tiết khớp hoàn toàn với shared/', () => {
     expect(ABILITY_GUIDES.map((a) => a.code).sort()).toEqual([...ABILITY_CODES].sort());
     expect(CARD_GUIDES.map((c) => c.code).sort()).toEqual([...CARD_CODES].sort());
     const weatherSkills = WEATHER_GUIDES.flatMap((w) => w.skills.map((s) => s.code)).sort();
@@ -44,7 +44,7 @@ describe('GuidePage', () => {
     const toc = within(screen.getByRole('navigation', { name: 'Mục lục hướng dẫn' }));
     expect(toc.getByRole('link', { name: /Luật Weird & Ẩn thông tin/ }).getAttribute('href')).toBe('#bat-dau');
     expect(toc.getByRole('link', { name: /11 Kỹ năng \(Ability\)/ }).getAttribute('href')).toBe('#ability');
-    expect(toc.getByRole('link', { name: /12 Thẻ bài & Năng lượng/ }).getAttribute('href')).toBe('#the-bai');
+    expect(toc.getByRole('link', { name: /11 Thẻ bài & Năng lượng/ }).getAttribute('href')).toBe('#the-bai');
     expect(toc.getByRole('link', { name: /3 Thời tiết & 6 Kỹ năng/ }).getAttribute('href')).toBe('#thoi-tiet');
     expect(toc.getByRole('link', { name: /Ký hiệu UI & Đánh giá nước đi/ }).getAttribute('href')).toBe('#ky-hieu');
     expect(toc.getByRole('link', { name: /Các chế độ & Tính năng web/ }).getAttribute('href')).toBe('#tinh-nang');
@@ -52,6 +52,7 @@ describe('GuidePage', () => {
 
     expect(screen.getByRole('heading', { name: 'Shield' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Trợ Quân' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Phục Sinh' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Thảm Hoạ' })).toBeTruthy();
     expect(screen.getByText('Tuyệt đỉnh')).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Đấu với Máy \(Stockfish 13 mức Elo\)/ })).toBeTruthy();
@@ -82,8 +83,9 @@ describe('QuickHelpButton & QuickHelpModal', () => {
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Shield')).toBeTruthy();
 
-    fireEvent.click(within(dialog).getByRole('tab', { name: '12 Thẻ bài' }));
+    fireEvent.click(within(dialog).getByRole('tab', { name: '11 Thẻ bài' }));
     expect(within(dialog).getByRole('heading', { name: 'Trợ Quân' })).toBeTruthy();
+    expect(within(dialog).getByRole('heading', { name: 'Phục Sinh' })).toBeTruthy();
 
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Thời tiết' }));
     expect(within(dialog).getByRole('heading', { name: 'Thảm Hoạ' })).toBeTruthy();
