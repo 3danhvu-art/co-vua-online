@@ -272,6 +272,8 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
             board={
               <WeirdBoard
                 reveal={status.over}
+                horrorficMatch={{ key: `WeirdBot:${saved.seed}`, winner: status.over ? status.winner : undefined,
+                  review: !!saved.reviewUnlocked || step !== null, historical: step !== null && step !== saved.moves.length }}
                 state={boardState}
                 orientation={orientation}
                 enabled={myTurn}

@@ -10,12 +10,15 @@ import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type 
 import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
 import { useSkin } from './SkinProvider';
 import { HORRORFIC } from './skin';
-import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficWinner } from './HorrorficArt';
+import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece } from './HorrorficArt';
+import { HorrorficOutcome, HorrorficPieceEvent, horrorficSprite, useHorrorficPreferences, useHorrorficResult, useHorrorficWarmup, winnerOf,
+  type HorrorficArrival, type HorrorficMatch, type HorrorficSprite } from './horrorfic-fx';
+import { HorrorficSceneAccent, type HorrorficEnvironmentProps } from './HorrorficEnvironment';
 import './board.css';
 import './board-effects.css';
 
 export type Effect = 'lava' | 'ice' | 'portal' | 'wall' | 'chill' | 'carpet' | 'quake' | 'hole';
-export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null; promote?: boolean };
+export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null; promote?: boolean; sourceSprite?: HorrorficSprite; quiet?: boolean };
 /** Short text that rises out of a square ("Chặn!", "+1,5 năng lượng"). The parent removes it after ~1.2 s. */
 export type FloatText = { id: number; square: string; text: string; tone?: 'good' | 'bad' | 'info' };
 
@@ -58,6 +61,7 @@ type Props = {
   result?: Outcome | null;
   /** Side the result belongs to; defaults to the side at the bottom of the board. */
   resultSide?: Side;
+  horrorficMatch?: HorrorficMatch;
   /** Side that is checkmated; its King gets the `mate` effect in that side's skin. */
   mated?: Side | null;
   /** Lớp vẽ thêm trong khung bàn, sau lưới ô (VFX của Weird). */
@@ -87,7 +91,7 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, pickedSquares = [],
+  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, pickedSquares = [], horrorficMatch,
 }: Props) {
   const { t } = useLocale();
   const equippedSkin = useSkin().skin.id;
@@ -97,7 +101,36 @@ export default function PixelBoard({
   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
-  const resultSquare = result ? kingOf(resultSide) : undefined;
+  const perspectiveKing = kingOf(resultSide);
+  const resultSquare = result ? perspectiveKing : undefined;
+  const prefs = useHorrorficPreferences(horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC);
+  useHorrorficWarmup(horrorfic && prefs.motion && !horrorficMatch?.review);
+  const resultFx = useHorrorficResult({
+    active: horrorfic, contract: horrorficMatch, inferred: winnerOf(result, resultSide), perspective: resultSide,
+    motion: prefs.motion, settleMs: fx?.promote ? 1200 : fx?.capture ? 1180 : fx ? 180 : 0,
+  });
+  const viewing = resultFx.historical || horrorficMatch?.review;
+  const winner = resultFx.winner === null ? 'draw' : resultFx.winner;
+  const landedPiece = fx ? pieces[fx.to] : undefined;
+  const arrival: HorrorficArrival | undefined =
+    prefs.motion && !viewing && landing && fx && landedPiece && mover && fog[fx.to] !== 'thick' &&
+      (sideSkins?.[mover] ?? own) === HORRORFIC
+    ? { token: fx.id, from: fx.from, to: fx.to,
+        sprite: fx.sourceSprite ?? (fx.promote
+          ? horrorficSprite(`${mover}p`, zombiePawns?.has(fx.from) ?? fx.from[0] >= 'e')
+          : horrorficSprite(landedPiece, zombiePawns?.has(fx.to) ?? fx.to[0] >= 'e')),
+        target: fx.promote ? landedPiece : undefined, capture: fx.capture, check: !!fx.check }
+    : undefined;
+  const quietMove = arrival && fx?.quiet !== false && !arrival.capture && !arrival.target && !arrival.check
+    ? { id: `${resultFx.matchKey}:${arrival.token}`, to: arrival.to } : undefined;
+  const env: HorrorficEnvironmentProps = {
+    facing: orientation, mode: prefs.mode, motion: prefs.motion && !viewing, matchKey: resultFx.matchKey,
+    result: prefs.enabled && !viewing && resultFx.phase !== 'waiting' ? winner : undefined,
+    lastMoveId: fx ? `${resultFx.matchKey}:${fx.id}` : undefined,
+    outcome: resultFx.outcome, opening: resultFx.opening, quietMove, busy: !!(landing || fx?.check || viewing),
+  };
+  const renderResult = (under: boolean) => horrorfic && prefs.enabled &&
+    <HorrorficOutcome result={resultFx} square={perspectiveKing} perspective={resultSide} facing={orientation} motion={prefs.motion && !viewing} under={under} />;
   const matedSquare = mated ? kingOf(mated) : undefined;
   const fxBySquare = boardFx({
     own,
@@ -178,6 +211,8 @@ export default function PixelBoard({
         role="grid"
         aria-label={label ?? t('chessboard')}
       >
+        {horrorfic && <HorrorficBoardArt env={env} />}
+        {renderResult(true)}
         {squares.map((sq) => {
           const { col, row } = coords(sq, orientation);
           const light = (col + row) % 2 === 0;
@@ -209,6 +244,7 @@ export default function PixelBoard({
               className={cls}
               data-sq={sq}
               data-fx={fxAttr(fxBySquare[sq])}
+              data-outcome-king={horrorfic && sq === perspectiveKing || undefined}
               tabIndex={sq === focus ? 0 : -1}
               aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), fog[sq] && t(fog[sq] === 'thin' ? 'cards.fog' : 'cards.fogThick'), !piece && ghosts[sq] && t('cards.ghostOf', coloredPiece(ghosts[sq]!, t)), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
@@ -236,12 +272,15 @@ export default function PixelBoard({
               onPointerCancel={() => { press.current = null; setDrag(null); }}
             >
               {effect && <span className={`wcb-fx ${effect}`} aria-hidden>{EFFECT_MARK[effect]}</span>}
-              <FxLayers effects={fxBySquare[sq]} moveToken={fx?.id} slide={landingMove ? { ...landingMove, facing: orientation } : undefined} />
+              <FxLayers effects={fxBySquare[sq]} moveToken={fx?.id} />
+              {arrival && sq === arrival.to && <HorrorficPieceEvent key={`shot:${arrival.token}`} arrival={arrival} facing={orientation} />}
+              {arrival && !arrival.capture && !arrival.target && arrival.from !== arrival.to && sq === arrival.from &&
+                <HorrorficPieceEvent key={`origin:${arrival.token}`} arrival={arrival} facing={orientation} origin />}
               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
                 <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
                   {horrorfic
-                    ? <HorrorficPiece code={piece} zombie={zombie} className="px" />
+                    ? <HorrorficPiece code={piece} zombie={zombie} className="px" square={sq} motion={prefs.motion && !viewing && resultFx.outcome === undefined && arrival?.to !== sq} />
                     : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
@@ -256,9 +295,9 @@ export default function PixelBoard({
             </button>
           );
         })}
-        {horrorfic && <HorrorficBoardArt side={orientation} winner={horrorficWinner(result, resultSide)} />}
+        {renderResult(false)}
       </div>
-      {horrorfic && <HorrorficFrame />}
+      {horrorfic && <><HorrorficFrame env={env} /><HorrorficSceneAccent {...env} /></>}
       {overlay}
       <AmbientLayer skin={own} />
       <div className="wcb-floats" aria-hidden>

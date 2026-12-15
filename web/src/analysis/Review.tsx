@@ -1,6 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { replay } from 'shared';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { getStatus, replay } from 'shared';
+import type { HorrorficMatch } from '../ui/horrorfic-fx';
 import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../game/GameBoard';
 import type { Engine } from '../bot/engine';
@@ -23,6 +24,7 @@ type Props = {
   loadBook?: () => Promise<Book>;
   onBack?: () => void;
   backLabel?: string;
+  horrorficMatch?: HorrorficMatch;
 };
 
 const STEP_MS = 600;
@@ -32,13 +34,17 @@ function Credit() {
 }
 
 /** Xem lại một ván đã chơi, kèm đánh giá. Không dùng cho ván online đang đấu. */
-export default function Review({ moves, fen, orientation, createEngine, loadBook, onBack, backLabel }: Props) {
+export default function Review({ moves, fen, orientation, createEngine, loadBook, onBack, backLabel, horrorficMatch }: Props) {
   const { t } = useLocale();
   // null: màn tóm tắt; số: đang xem nước thứ `step`.
   const [step, setStep] = useState<number | null>(null);
   // Số nước của đường tốt hơn đã hiện; null: không phát.
   const [played, setPlayed] = useState<number | null>(null);
   const moveList = useRef<HTMLOListElement>(null);
+  const reviewId = useId();
+  const end = useMemo(() => getStatus(moves, fen), [moves, fen]);
+  const resultMatch = { key: reviewId, winner: end.over ? end.winner : undefined, ...horrorficMatch,
+    review: true, historical: played !== null || step !== moves.length };
   const start = useMemo(() => replay([], fen), [fen]);
   const startColor = start.turn();
   const startTurn = start.moveNumber();
@@ -132,6 +138,7 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
             book={current?.kind === 'book' || (step === 0 && !!opening)} />
           <GameBoard
             moves={shown}
+            horrorficMatch={resultMatch}
             fen={fen}
             orientation={orientation}
             enabled={false}

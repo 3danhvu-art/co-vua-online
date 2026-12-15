@@ -44,6 +44,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   const confirmed = useMemo(() => replay(snapshot.moves), [snapshot.moves]);
   const turn = confirmed.turn();
   const { result, drawOffer } = snapshot;
+  const horrorficMatch = { key: snapshot.id, winner: result?.reason === 'aborted' ? undefined : result?.winner };
   const opponentOfferedDraw = drawOffer !== null && drawOffer !== you;
   const previousAlerts = useRef({ connected, opponentOfferedDraw });
   // Only grade the last acknowledged move by this player; never expose evals, lines or other grades in PvP.
@@ -108,7 +109,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
 
   if (result && reviewing) {
     return (
-      <Review moves={snapshot.moves} orientation={orientation} onBack={() => setReviewing(false)} />
+      <Review horrorficMatch={horrorficMatch} moves={snapshot.moves} orientation={orientation} onBack={() => setReviewing(false)} />
     );
   }
 
@@ -124,6 +125,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
         board={
           <GameBoard
             moves={result ? snapshot.moves : moves}
+            horrorficMatch={horrorficMatch}
             orientation={orientation}
             enabled={myTurn && connected}
             onMove={actions.move}

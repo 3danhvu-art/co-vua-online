@@ -1,0 +1,93 @@
+.wc-horror-piece-art { display: block; position: relative; width: 100%; height: auto; aspect-ratio: 1; pointer-events: none; }
+.wc-horror-piece-art > img,
+.wc-horror-idle-v2,
+.wc-horror-piece-event,
+.wc-horror-piece-origin,
+.wc-horror-strip,
+.wc-horror-result-layer,
+.wc-horror-terminal { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.wc-horror-piece-art > img { display: block; }
+.wc-horror-piece-art:has(.wc-horror-idle-v2[data-ready='true']) > img,
+:is(.wcc-board-motion, .wcb):has(.wc-horror-outcome[data-king-replaced='true']) [data-outcome-king] .wc-horror-piece-art { visibility: hidden; }
+.wc-horror-idle-v2[data-ready='true'] {
+  background: var(--wc-sheet) 0 0 / 2000% 600% no-repeat;
+  animation: wc-horror-strip-x 800ms steps(20, jump-none) var(--wc-offset) infinite,
+    wc-horror-strip-y 4800ms steps(6, jump-none) var(--wc-offset) infinite;
+}
+.wc-horror-piece-event { z-index: 5; }
+.wc-horror-piece-origin { z-index: 0; }
+.wc-horror-strip, .wc-horror-terminal {
+  background: var(--wc-sheet) 0 0 / calc(var(--wc-cols) * 100%) 100% no-repeat;
+}
+.wc-horror-strip { animation: wc-horror-strip-x var(--wc-duration) steps(var(--wc-cols), jump-none) both; }
+.wc-horror-capture { opacity: 0; animation-delay: 180ms; animation-fill-mode: forwards; animation-name: wc-horror-reveal-x; }
+.wc-horror-move-rider {
+  animation: wc-horror-strip-x var(--wc-duration) steps(var(--wc-cols), jump-none) both,
+    wc-horror-follow 180ms ease both;
+}
+.wc-horror-reveal {
+  opacity: 0;
+  animation-name: wc-horror-reveal-x;
+  animation-delay: 180ms;
+  animation-fill-mode: forwards;
+}
+.wc-horror-piece-slide-pawn {
+  position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated;
+  animation: wc-horror-follow 180ms ease both, wc-horror-slide-out 0ms 180ms forwards;
+}
+:has(> .wc-horror-piece-event[data-event='promote'][data-ready='true']) > :is(.wcb-piece, div) .wc-horror-piece-art {
+  visibility: hidden;
+}
+.wc-horror-result-layer { overflow: hidden; }
+.wc-horror-outcome-under { z-index: 0; }
+.wc-horror-outcome { z-index: 4; }
+.wc-horror-result-art { position: absolute; width: 35%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.wc-horror-result-idle { animation-iteration-count: infinite; animation-fill-mode: none; }
+.wc-horror-result-marker {
+  position: absolute; left: 50%; top: 0; width: 9px; height: 9px;
+  border: 1px solid #b4b3d6; background: #26243c;
+  transform: translate(-50%, -50%) rotate(45deg); z-index: 4; pointer-events: none;
+}
+.wc-horror-result-marker[data-outcome='win'] { border-color: #ffe099; background: #74532a; }
+.wc-horror-result-marker[data-outcome='lose'] { border-color: #b8696b; background: #3e262f; }
+@keyframes wc-horror-strip-x { to { background-position-x: 100%; } }
+@keyframes wc-horror-strip-y { to { background-position-y: 100%; } }
+@keyframes wc-horror-reveal-x { from { opacity: 1; } to { opacity: 1; background-position-x: 100%; } }
+@keyframes wc-horror-follow { from { transform: translate(var(--wc-dx), var(--wc-dy)); } to { transform: translate(0, 0); } }
+@keyframes wc-horror-slide-out { to { opacity: 0; } }
+
+/* The approved quiet knight jumps 13 native pixels above its route.
+   A decorative copy is only shown while translating; the underlying game actor is unchanged. */
+.wc-horror-knight-body, .wc-horror-queen-echo {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  image-rendering: pixelated; pointer-events: none;
+}
+.wc-horror-knight-body {
+  animation: wc-horror-knight-travel 250ms linear both, wc-horror-slide-out 0ms 250ms forwards;
+}
+.wc-horror-knight-rider {
+  animation: wc-horror-strip-x var(--wc-duration) steps(var(--wc-cols), jump-none) both,
+    wc-horror-knight-travel 250ms linear both;
+}
+:has(> .wc-horror-piece-event .wc-horror-knight-body) > :is(.wcb-piece, div) .wc-horror-piece-art {
+  animation: wc-horror-knight-static 0ms 250ms both;
+}
+@keyframes wc-horror-knight-travel {
+  0% { transform: translate(var(--wc-dx), var(--wc-dy)); }
+  20% { transform: translate(calc(var(--wc-dx) * .90), calc(var(--wc-dy) * .90 - 10%)); }
+  40% { transform: translate(calc(var(--wc-dx) * .69), calc(var(--wc-dy) * .69 - 30%)); }
+  60% { transform: translate(calc(var(--wc-dx) * .39), calc(var(--wc-dy) * .39 - 32.5%)); }
+  80% { transform: translate(calc(var(--wc-dx) * .13), calc(var(--wc-dy) * .13 - 20%)); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes wc-horror-knight-static { from { opacity: 0; } to { opacity: 1; } }
+.wc-horror-queen-echo {
+  opacity: 0;
+  background: var(--wc-sheet) var(--wc-cell) 0 / 1800% 100% no-repeat;
+  animation: wc-horror-queen-trail 200ms ease-out var(--wc-lag) forwards;
+}
+@keyframes wc-horror-queen-trail {
+  from { transform: translate(var(--wc-dx), var(--wc-dy)); opacity: .7; }
+  70% { opacity: .45; }
+  to { transform: translate(0, 0); opacity: 0; }
+}

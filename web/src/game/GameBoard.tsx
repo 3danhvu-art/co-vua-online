@@ -12,7 +12,10 @@ import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type O
 import { coloredPiece, type PieceCode } from '../ui/game-data';
 import { useSkin } from '../ui/SkinProvider';
 import { HORRORFIC } from '../ui/skin';
-import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficPawnFaces, horrorficWinner } from '../ui/HorrorficArt';
+import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficPawnFaces } from '../ui/HorrorficArt';
+import { HorrorficOutcome, HorrorficPieceEvent, horrorficSprite, useHorrorficPreferences, useHorrorficResult, useHorrorficWarmup, winnerOf,
+  type HorrorficArrival, type HorrorficMatch } from '../ui/horrorfic-fx';
+import { HorrorficSceneAccent, type HorrorficEnvironmentProps } from '../ui/HorrorficEnvironment';
 import { playSfx } from '../audio/soundManager';
 import '../ui/board-effects.css';
 
@@ -25,11 +28,11 @@ const TARGET: CSSProperties = {
   backgroundImage: 'radial-gradient(circle, var(--target-dot) 22%, transparent 24%)',
 };
 
-const boardPieces = (pieceSrc: (code: PieceCode) => string, zombiePawns?: Set<string>): ChessboardOptions['pieces'] => Object.fromEntries(
+const boardPieces = (pieceSrc: (code: PieceCode) => string, zombiePawns?: Set<string>, motion = false, pausedAt?: string): ChessboardOptions['pieces'] => Object.fromEntries(
   ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => {
     const code = `${side}${type}` as PieceCode;
     return [side + type.toUpperCase(), ({ square }: { square?: string } = {}) => zombiePawns
-      ? <HorrorficPiece code={code} zombie={!!square && zombiePawns.has(square)} className="wcc-piece" />
+      ? <HorrorficPiece code={code} zombie={!!square && zombiePawns.has(square)} motion={motion && square !== pausedAt} square={square} className="wcc-piece" />
       : <img className="wcc-piece" src={pieceSrc(code)} alt="" draggable={false} />];
   })),
 );
@@ -55,6 +58,7 @@ type Props = {
   sideSkins?: SideSkins;
   /** Result for the side at the bottom; without it, checkmate and draws are read from the position. */
   result?: Outcome;
+  horrorficMatch?: HorrorficMatch;
 };
 
 function squarePosition(square: string, orientation: Props['orientation']): CSSProperties {
@@ -67,11 +71,14 @@ function squarePosition(square: string, orientation: Props['orientation']): CSSP
 
 export default function GameBoard({
   moves, fen, orientation, enabled, onMove, arrows, activeArrow, lastMoveKind, showCheckmate, celebrateLastMove, animateOrientation,
-  sideSkins, result,
+  sideSkins, result, horrorficMatch,
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc, skin } = useSkin();
   const horrorfic = skin.id === HORRORFIC;
+  const horrorficSkin = horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC;
+  const prefs = useHorrorficPreferences(horrorficSkin);
+  useHorrorficWarmup(horrorficSkin && prefs.motion && !horrorficMatch?.review);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [visibleSide, setVisibleSide] = useState(orientation);
@@ -95,13 +102,22 @@ export default function GameBoard({
     setPending(null);
   }, [moves.length, fen, enabled, orientation]);
 
-  // A move effect plays only when one move is added, not when a game loads or a review steps back.
-  const seenLength = useRef(moves.length);
-  const [moveToken, setMoveToken] = useState<number | null>(null);
+  // A stable prefix, not merely a move count change, identifies an actual arriving move.
+  const seen = useRef({ moves, key: horrorficMatch?.key, fen });
+  const nextToken = useRef(0);
+  const [arrivalToken, setArrivalToken] = useState<{ id: number; moves: readonly string[] } | null>(null);
   useEffect(() => {
-    if (moves.length === seenLength.current + 1) setMoveToken((token) => (token ?? 0) + 1);
-    seenLength.current = moves.length;
-  }, [moves.length]);
+    const before = seen.current;
+    const sameGame = before.key === horrorficMatch?.key && before.fen === fen;
+    if (sameGame && moves.length === before.moves.length + 1 && before.moves.every((m, i) => m === moves[i])) {
+      setArrivalToken({ id: ++nextToken.current, moves });
+    } else if (!sameGame || before.moves.length !== moves.length || before.moves.some((m, i) => m !== moves[i])) {
+      setArrivalToken(null);
+    }
+    seen.current = { moves, key: horrorficMatch?.key, fen };
+  }, [moves, fen, horrorficMatch?.key]);
+  const samePosition = arrivalToken?.moves.length === moves.length && arrivalToken.moves.every((m, i) => m === moves[i]);
+  const moveToken = samePosition ? arrivalToken?.id : null;
   const landing = useOneShot(moveToken);
 
   let safeMoves = moves;
@@ -117,11 +133,10 @@ export default function GameBoard({
       chess = replay([]);
     }
   }
-  const pieces = useMemo(() => {
-    if (!horrorfic) return boardPieces(pieceSrc);
-    const history = chess.history({ verbose: true });
-    return boardPieces(pieceSrc, horrorficPawnFaces(history[0]?.before ?? chess.fen(), history));
-  }, [pieceSrc, horrorfic, fen, safeMoves]);
+  const history = chess.history({ verbose: true });
+  const firstFen = history[0]?.before ?? chess.fen();
+  const zombiePawns = useMemo(() => horrorficSkin ? horrorficPawnFaces(firstFen, history) : undefined,
+    [horrorficSkin, firstFen, safeMoves]);
 
   const targets = (square: string) => (enabled ? targetsFrom(safeMoves, square, fen) : []);
 
@@ -154,7 +169,7 @@ export default function GameBoard({
     for (const square of targets(selected)) squareStyles[square] = TARGET;
   }
 
-  const lastMove = chess.history({ verbose: true }).at(-1);
+  const lastMove = history.at(-1);
   const markMate = showCheckmate && lastMove?.san.endsWith('#');
   const celebrate = celebrateLastMove ?? lastMoveKind === 'brilliant';
   const you: FxSide = side === 'white' ? 'w' : 'b';
@@ -163,6 +178,40 @@ export default function GameBoard({
   const resultSquare = outcome ? kingOf(you) : undefined;
   const checkedKing = chess.inCheck() ? kingOf(chess.turn()) : undefined;
   const matedKing = chess.isCheckmate() ? checkedKing : undefined;
+  const arrival: HorrorficArrival | undefined =
+    prefs.motion && !horrorficMatch?.review && !horrorficMatch?.historical && landing && lastMove && moveToken != null &&
+    (sideSkins?.[lastMove.color] ?? skin.id) === HORRORFIC
+    ? {
+        token: moveToken,
+        from: lastMove.from,
+        to: lastMove.to,
+        sprite: horrorficSprite(`${lastMove.color}${lastMove.piece}` as PieceCode,
+          lastMove.piece === 'p' && (lastMove.promotion
+            ? horrorficPawnFaces(firstFen, history.slice(0, -1)).has(lastMove.from)
+            : !!zombiePawns?.has(lastMove.to))),
+        target: lastMove.promotion ? `${lastMove.color}${lastMove.promotion}` as PieceCode : undefined,
+        capture: !!lastMove.captured,
+        check: !!checkedKing,
+      } : undefined;
+  const resultFx = useHorrorficResult({
+    active: horrorfic, contract: horrorficMatch, inferred: winnerOf(outcome, you), perspective: you,
+    motion: prefs.motion, settleMs: lastMove?.promotion ? 1200 : lastMove?.captured ? 1180 : lastMove ? 180 : 0,
+  });
+  const landingLocked = resultFx.historical || horrorficMatch?.review;
+  const quietMove = arrival && !lastMove?.isKingsideCastle() && !lastMove?.isQueensideCastle() && !arrival.capture && !arrival.target && !arrival.check
+    ? { id: `${resultFx.matchKey}:${arrival.token}`, to: arrival.to } : undefined;
+  const env: HorrorficEnvironmentProps = {
+    facing: you, mode: prefs.mode, motion: prefs.motion && !landingLocked, matchKey: resultFx.matchKey,
+    result: prefs.enabled && !landingLocked && resultFx.phase !== 'waiting' ? (resultFx.winner === null ? 'draw' : resultFx.winner) : undefined,
+    outcome: resultFx.outcome, opening: resultFx.opening, quietMove,
+    lastMoveId: moveToken != null ? `${resultFx.matchKey}:${moveToken}` : undefined, busy: !!(landing || checkedKing || landingLocked || turning),
+  };
+  const kingSquare = kingOf(you);
+  const pieces = useMemo(() => boardPieces(pieceSrc, horrorfic ? zombiePawns : undefined,
+    prefs.motion && !landingLocked && resultFx.outcome === undefined, arrival?.to),
+    [pieceSrc, horrorfic, zombiePawns, prefs.motion, landingLocked, resultFx.outcome, arrival?.to]);
+  const renderResult = (under: boolean) => horrorfic && prefs.enabled &&
+    <HorrorficOutcome result={resultFx} square={kingSquare} perspective={you} facing={you} motion={prefs.motion && !landingLocked} under={under} />;
   const fxBySquare = boardFx({
     own: skin.id,
     sideSkins,
@@ -194,7 +243,8 @@ export default function GameBoard({
           if (event.target === event.currentTarget && event.animationName === 'wcc-board-rotate') setVisibleSide(orientation);
         }}
       >
-        {horrorfic && <HorrorficBoardArt side={you} winner={horrorficWinner(outcome, you)} />}
+        {horrorfic && <HorrorficBoardArt env={env} />}
+        {renderResult(true)}
         <Chessboard
           options={{
             position: chess.fen(),
@@ -215,9 +265,13 @@ export default function GameBoard({
                   aria-label={[t('classicSquare', square), label, square === selected ? t('selected') : undefined].filter(Boolean).join(', ')}
                   className={isLast ? `wcc-last ${isLight ? 'light' : 'dark'}` : undefined}
                   data-fx={fxAttr(fxBySquare[square])}
+                  data-outcome-king={horrorfic && square === kingSquare || undefined}
                   style={{ position: 'relative', width: '100%', height: '100%', ...squareStyles[square] }}
                 >
-                  <FxLayers effects={fxBySquare[square]} moveToken={moveToken} slide={lastMove?.promotion && square === lastMove.to ? { ...lastMove, facing: you } : undefined} />
+                  <FxLayers effects={fxBySquare[square]} moveToken={moveToken} />
+                  {arrival && square === arrival.to && <HorrorficPieceEvent key={`shot:${arrival.token}`} arrival={arrival} facing={you} />}
+                  {arrival && !arrival.capture && !arrival.target && arrival.from !== arrival.to && square === arrival.from &&
+                    <HorrorficPieceEvent key={`origin:${arrival.token}`} arrival={arrival} facing={you} origin />}
                   {piece && <IdleLayer skin={sideSkins?.[piece.color] ?? skin.id} />}
                   {children}
                   {square === lastMove?.to && (markMate ? (
@@ -241,6 +295,7 @@ export default function GameBoard({
               targetSquare !== null && attempt(sourceSquare, targetSquare),
           }}
         />
+        {renderResult(false)}
         {arrows && <BoardArrows arrows={arrows} orientation={side} activeArrow={activeArrow} />}
         {[...flashyArrows.values()].map((arrow) => (
           <span
@@ -258,7 +313,7 @@ export default function GameBoard({
 
   return (
     <div className="board" role="group" aria-label={t('chessboard')}>
-      {horrorfic ? <div className="wc-horror-classic-frame">{board}<HorrorficFrame /></div> : board}
+      {horrorfic ? <div className="wc-horror-classic-frame">{board}<HorrorficFrame env={env} /><HorrorficSceneAccent {...env} /></div> : board}
       <PromotionPicker
         side={chess.turn()}
         to={pending?.to}

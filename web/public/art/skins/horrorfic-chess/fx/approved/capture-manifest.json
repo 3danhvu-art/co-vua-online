@@ -1,0 +1,71 @@
+{
+  "skin": "horrorfic-chess",
+  "trigger": "capture",
+  "version": "review-01",
+  "columns": 20,
+  "frameMs": 50,
+  "nativeFramePx": [
+    40,
+    40
+  ],
+  "loop": false,
+  "placement": "Overlay on the landing square after move animation. Use actual pawn face, not file. No generic capture under it. Hold matching still below this one-shot and restore idle after the transparent last frame. Keep the existing off/reduced-motion settings and promote behaviour.",
+  "assets": {
+    "bb": {
+      "file": "capture-bb.png",
+      "sha256": "26e076ca18582679e25464a278e7f15d92326426665328a3f16a67997e43dc8e"
+    },
+    "bk": {
+      "file": "capture-bk.png",
+      "sha256": "31980d8b0e6801c04a80433508f0e4c0064966f1384710a9e1ade1637528ff4c"
+    },
+    "bn": {
+      "file": "capture-bn.png",
+      "sha256": "743fbf752be94f464d40a138a9199728fb0a2c118023fda7f38ba45634b8cd36"
+    },
+    "bp": {
+      "file": "capture-bp.png",
+      "sha256": "3ffe2437cb38efa7465ab272c7092ab2957e64063416f39d523932105ae2fb81"
+    },
+    "bq": {
+      "file": "capture-bq.png",
+      "sha256": "acf20d7d839ee9961b1ec472f983ed3840e92db9777164cb3408328259a133bb"
+    },
+    "br": {
+      "file": "capture-br.png",
+      "sha256": "b8b61e93724ccf22edb0cf632d247424792407124e17f9e2aa52c6048169ba3f"
+    },
+    "bz": {
+      "file": "capture-bz.png",
+      "sha256": "17def48d0bfd10a6f9571d742050c6fe17d88aa205628ff0a49924e047e38ed4"
+    },
+    "wb": {
+      "file": "capture-wb.png",
+      "sha256": "e43fb597c413414831933a31ef18b5450157a6f5e657853c545610c3117c5d4a"
+    },
+    "wk": {
+      "file": "capture-wk.png",
+      "sha256": "1d15f4e63d5c1c7ff136b31c7e9cf1a49a4ec8c0df122d3a40dc9c6c70701986"
+    },
+    "wn": {
+      "file": "capture-wn.png",
+      "sha256": "c2c1461f1cc84b53a7e4130128312cf0318c4d7ba087a08d041ccf1af04ce941"
+    },
+    "wp": {
+      "file": "capture-wp.png",
+      "sha256": "540e3c2fb5dbf52023ad89751da81bad8b6c4792df57fbc65da46d2e01a2bbea"
+    },
+    "wq": {
+      "file": "capture-wq.png",
+      "sha256": "116ffba7a34bdb22bbd3da85e1b23e4d20448fcb41bd6bfe33160bbe4197708f"
+    },
+    "wr": {
+      "file": "capture-wr.png",
+      "sha256": "f4e6934438974309901b6cb3a83dc273d38e3792941a640a8fd827785f9ce3de"
+    },
+    "wz": {
+      "file": "capture-wz.png",
+      "sha256": "f8f4364e64cd7ee8ad8efccbfdee026180ef0207d7eb8db1226e77e9c1656b4e"
+    }
+  }
+}
