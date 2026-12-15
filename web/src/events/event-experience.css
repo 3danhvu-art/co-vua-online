@@ -55,11 +55,9 @@
 .wcex-tab {
   min-width: 0;
   min-height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 7px 6px;
+  display: grid;
+  grid-template: clamp(38px, 5vw, 50px) 1fr / minmax(0, 1fr);
+  padding: 0 0 3px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-2);
@@ -386,16 +384,7 @@
 
 @media (max-width: 630px) {
   .wcex-tab {
-    flex-direction: column;
-    gap: 4px;
     font-size: .8125rem;
-    min-height: 52px;
-  }
-
-  .wcex-tab .wcex-icon {
-    flex-basis: 20px;
-    width: 20px;
-    height: 20px;
   }
 
   .wcex-select {

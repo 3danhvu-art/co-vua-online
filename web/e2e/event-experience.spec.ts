@@ -186,3 +186,59 @@ test('reduced motion keeps the visual mark and real practice feedback without an
   await expect(page.locator('[data-cue=solved] svg')).toHaveCSS('animation-name','none');
   await expect(page.locator('[data-cue=reward]')).toHaveCount(0);
 });
+
+test('all four events show five distinct activity illustrations, with motion only on the selected tab', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(() => {
+    localStorage.setItem('wc-locale','vi');
+    localStorage.setItem('wc-theme','light');
+  });
+  const environments = new Set<string>();
+  for (const event of events) {
+    await page.goto('/events/' + event.id);
+    const tabs = page.locator('.wcex-tabs .wcex-tab');
+    await expect(tabs).toHaveCount(5);
+    await expect(page.locator('.wcex-tab-art')).toHaveCount(5);
+    const subjects = await page.locator('.wcex-art-subject').evaluateAll((nodes) => nodes.map((node) => node.innerHTML));
+    expect(new Set(subjects).size).toBe(5);
+    environments.add(await page.locator('.wcex-art-scenery').first().evaluate((el) => el.innerHTML));
+
+    const selected = page.locator('.wcex-tabs .wcex-tab[aria-pressed=true]');
+    const expectedAnimation = ['wc-tab-sunrise','wc-tab-wisp','wc-tab-spell','wc-tab-mark'][events.indexOf(event)];
+    for (const [name, action] of [['Đấu online','signal'],['Điểm danh','check'],['Vòng quay','turn'],['Đổi quà','unbox'],['Chơi đơn','hop']]) {
+      const control = page.locator('.wcex-tabs').getByRole('button', {name,exact:true});
+      await control.focus();
+      await control.press('Enter');
+      await expect(selected).toHaveAccessibleName(name);
+      await expect(selected.locator('.wcex-art-motion')).toHaveCSS('animation-name', expectedAnimation);
+      await expect(selected.locator('.wcex-art-motion')).toHaveCSS('animation-iteration-count','1');
+      await expect(selected.locator('.wcex-art-action')).toHaveCSS('animation-name', 'wc-tab-' + action);
+      const inactive = await page.locator('.wcex-tab[aria-pressed=false] .wcex-art-motion')
+        .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).animationName));
+      expect(inactive).toEqual(['none','none','none','none']);
+      await expect(selected.locator('.wcex-tab-art')).toHaveAttribute('aria-hidden','true');
+      await expect(page.locator('.wcex-activity-title')).toHaveText(name);
+    }
+  }
+  expect(environments.size).toBe(4);
+});
+
+test('compact activity artwork fits a 320 px phone and keeps a still illustration with reduced motion', async ({page}) => {
+  await page.setViewportSize({width:320,height:740});
+  await page.addInitScript(() => localStorage.setItem('wc-locale','vi'));
+  await page.goto('/settings');
+  await page.getByRole('radio', {name:'Giảm tối đa'}).check();
+  await expect(page.locator('html')).toHaveAttribute('data-motion','reduce');
+  await page.goto('/events/puzzle-course-sprint');
+  for (const button of await page.locator('.wcex-tabs .wcex-tab').all()) {
+    await expect(button.locator('.wcex-tab-art svg')).toBeVisible();
+    await expect(button.locator('.wcex-art-motion')).toHaveCSS('animation-name','none');
+    await expect(button.locator('.wcex-art-action')).toHaveCSS('animation-name','none');
+    const size = await button.boundingBox();
+    expect(size?.width).toBeGreaterThanOrEqual(44);
+    expect(size?.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.locator('.wcex-tabs').getByRole('button',{name:'Đổi quà'}).click();
+  await expect(page.locator('.wcex-tab[aria-pressed=true] .wcex-art-motion')).toHaveCSS('animation-name','none');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+});

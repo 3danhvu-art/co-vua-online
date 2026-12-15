@@ -5,14 +5,16 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import type { EventMilestone, GameEvent } from './data';
 import EventChallenge from './EventChallenge';
+import { EventActivityArt, type EventActivityId } from './EventActivityArt';
 import { EventSeal } from './EventSeal';
 import { getChallenges } from './gameContent';
 import { useEventProgress, type EventAction } from './useEventProgress';
 import './event-experience.css';
 import '../ui/skins/event-tokens.css';
 import './eventVisuals.css';
+import './event-activity-art.css';
 
-type TabId = 'solo' | 'online' | 'daily' | 'draw' | 'exchange';
+type TabId = EventActivityId;
 const tabs: readonly { id: TabId; title: string; icon: string }[] = [
   {id: 'solo', title: 'Chơi đơn', icon: 'board'},
   {id: 'online', title: 'Đấu online', icon: 'duel'},
@@ -118,9 +120,10 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
     <section className="wcex" data-tone={event.tone} data-event-style={event.id} aria-label={tr('Hoạt động sự kiện')}>
       <div className="wcex-mobile-phase wcex-pills"><span className="wcev-pill subtle">{modeName}</span><span className="wcev-pill subtle">{phaseName}</span></div>
       <nav className="wcex-tabs" aria-label={tr('Hoạt động sự kiện')}>
-        {tabs.map(({id,title,icon})=>(
+        {tabs.map(({id,title})=>(
           <button type="button" key={id} className="wcex-tab" aria-pressed={tab === id} onClick={() => {setTab(id);setActionStatus(null);}}>
-            <Icon name={icon}/><span>{tr(title)}</span>
+            <EventActivityArt eventId={event.id} activity={id} />
+            <span className="wcex-tab-label">{tr(title)}</span>
           </button>
         ))}
       </nav>
