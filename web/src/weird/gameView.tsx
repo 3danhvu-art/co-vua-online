@@ -14,18 +14,21 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, CARD, type PieceCode } from '../ui/game-data';
+import type { HorrorficSprite } from '../ui/horrorfic-fx';
 import type { LogEntry, PieceInfo } from '../ui/match';
 import { describe, pieceName, sideOf } from './events';
 import { abilityEntries } from './LoadoutEditor';
 import { type Shot, shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
 import { turnSounds } from './weirdSfx';
+import { archiveBeforeReplacing, readStored } from './legacyStorage';
 
 /**
  * Phần bản lưu đủ để dựng lại ván: `moves` là danh sách hành động (nước đi, đánh bài, đổi bài, nước giả);
  * bản lưu cũ chỉ có nước đi và không có `decks` (ván không bài).
  */
-export type GameRecord = { white: Loadout; black: Loadout; seed?: number; decks?: Record<Color, Deck>; moves: readonly WeirdAction[] };
+export const CARD_RULES_VERSION = 2;
+export type GameRecord = { cardRules?: typeof CARD_RULES_VERSION; white: Loadout; black: Loadout; seed?: number; decks?: Record<Color, Deck>; moves: readonly WeirdAction[] };
 
 export const loadoutsOf = ({ white, black }: Pick<GameRecord, 'white' | 'black'>): Record<Color, Loadout> => ({ w: white, b: black });
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
@@ -36,7 +39,9 @@ export function isPlayable(data: Partial<GameRecord>): data is GameRecord {
   try {
     if (!Array.isArray(data.moves) || !data.white || !data.black) return false;
     if (loadoutErrors('w', data.white).length || loadoutErrors('b', data.black).length) return false;
-    if (data.decks && (deckErrors(data.decks.w ?? []).length || deckErrors(data.decks.b ?? []).length)) return false;
+    // Even an old deck with only valid codes may produce a different match under the new rules.
+    if (data.decks && (data.cardRules !== CARD_RULES_VERSION
+      || deckErrors(data.decks.w ?? []).length || deckErrors(data.decks.b ?? []).length)) return false;
     replayWeird(loadoutsOf(data as GameRecord), data.moves, data.seed, data.decks); // ném lỗi nếu hỏng
     return true;
   } catch {
@@ -44,18 +49,31 @@ export function isPlayable(data: Partial<GameRecord>): data is GameRecord {
   }
 }
 
-/** Ván lưu trong localStorage: đọc bằng `load` (null nếu không có / hỏng), ghi lại sau mỗi lần đổi, null thì xoá. */
-export function useStoredGame<T>(key: string, load: () => T | null) {
-  const [saved, setSaved] = useState<T | null>(load);
+/** An incompatible record is not a new game and must never be deleted just by opening the route. */
+export function useStoredGame<T>(key: string, load: (raw: string | null) => T | null) {
+  const [initial] = useState(() => {
+    const raw = readStored(key);
+    return { raw, saved: load(raw) };
+  });
+  const [saved, setSaved] = useState(initial.saved);
+  const written = useRef(initial.raw);
+  const [blocked, setBlocked] = useState(initial.saved === null ? initial.raw : null);
   useEffect(() => {
+    if (saved === initial.saved && written.current === initial.raw) return;
     try {
-      if (saved) localStorage.setItem(key, JSON.stringify(saved));
-      else localStorage.removeItem(key);
+      const current = localStorage.getItem(key);
+      if (current !== written.current) return; // Don't overwrite a newer save from another tab.
+      if (current !== null && current === blocked) archiveBeforeReplacing(key, current);
+      const next = saved === null ? null : JSON.stringify(saved);
+      if (next === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, next);
+      written.current = next;
+      if (blocked !== null) setBlocked(null);
     } catch {
-      // Trình duyệt chặn lưu: vẫn chơi được.
+      // If storage is blocked or full, keep any existing (possibly incompatible) record intact.
     }
-  }, [key, saved]);
-  return [saved, setSaved] as const;
+  }, [key, saved, initial, blocked]);
+  return [saved, setSaved, blocked] as const;
 }
 
 /**
@@ -176,14 +194,21 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
   const moved = lastPlayed?.events.find((e) => e.type === 'move');
   const shielded = lastPlayed?.events.some((e) => e.type === 'shield') ?? false;
-  const fx = lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
+  const previous = lastPlayed && moved ? before(played.length - 1) : null;
+  const fromPiece = previous && moved
+    ? (viewer !== null && previous.cards ? weirdView(previous, viewer) : previous).board[squareIndex(moved.from)]
+    : null;
+  const sourceSprite = fromPiece ? `${fromPiece.color}${fromPiece.type === 'p' && /^[e-h][1-8]$/.test(fromPiece.id) ? 'z' : fromPiece.type}` as HorrorficSprite : undefined;
+  const fx = last && lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
     ? {
       id: moves.length,
       from: moved.from,
       to: moved.to,
       capture: lastPlayed.events.some((e) => e.type === 'capture'),
       check: null,
+      quiet: !shown.over && !shown.check && (moved.kind === 'normal' || moved.kind === 'double'),
       promote: lastPlayed.events.some((e) => e.type === 'promote'),
+      sourceSprite,
     }
     : null;
 
@@ -269,7 +294,8 @@ export function actionNotation(action: WeirdAction, played: Played, mover: Color
     return action.ghost && (viewer === null || viewer === mover) ? `[${name} ${action.ghost.from}-${action.ghost.to}]` : `[${name}]`;
   }
   if (isReviveAction(action)) {
-    return action.revive ? `[${t(CARD.revive.name)} ${action.revive}]` : `[${t('cards.skipRevive')}]`;
+    const placed = played.events.find((event) => event.type === 'revive');
+    return placed ? `[${t(CARD.revive.name)} ${placed.square}]` : `[${t('cards.skipRevive')}]`;
   }
   return viewer !== null && weirdCheckHidden(played.state, viewer) ? played.notation.replace('+', '') : played.notation;
 }

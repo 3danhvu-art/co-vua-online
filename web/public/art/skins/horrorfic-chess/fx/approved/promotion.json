@@ -1,0 +1,158 @@
+{
+  "skin": "horrorfic-chess",
+  "event": "promotion-confirmed",
+  "version": "preview-01",
+  "placement": "Destination square, after pawn slide. Hide normal piece art for this one-shot; draw under, exactly one body by original pawn sprite (p or z), then over. Use actual chosen target and side; last frame is the exact static target. No generic move or capture VFX in this preview. Do not delay gameplay.",
+  "frames": 25,
+  "frameMs": 40,
+  "width": 40,
+  "height": 40,
+  "loop": false,
+  "reducedMotion": "Skip animation; use the original target sprite immediately.",
+  "assets": {
+    "wq": {
+      "under": {
+        "file": "promote-wq-under.png",
+        "sha256": "eab0c5ac28a14a81d726d0f59898bcbf15369fdb0ca4eb13ecf28aced8a07514"
+      },
+      "body-p": {
+        "file": "promote-wq-body-p.png",
+        "sha256": "8bd075078027a2961b1e586f85f17294a3682d84ecd0675e286bd0399c189281"
+      },
+      "body-z": {
+        "file": "promote-wq-body-z.png",
+        "sha256": "32c07905c2a612d80e520049d1cd4bcf007569db8ca36e7e06e4fc9baeb2f615"
+      },
+      "over": {
+        "file": "promote-wq-over.png",
+        "sha256": "44e5c5e60cb5352a57f828dd33004c5c371972d9354470a0c64e7021e9238626"
+      }
+    },
+    "wr": {
+      "under": {
+        "file": "promote-wr-under.png",
+        "sha256": "782dd14110e7441967a2e28ec920190162708aa99a25e6248666a3aa810ed0a0"
+      },
+      "body-p": {
+        "file": "promote-wr-body-p.png",
+        "sha256": "9a567363021b1f03206a40eadf34f078180fd7a84221322c2d7a2978c1c0823a"
+      },
+      "body-z": {
+        "file": "promote-wr-body-z.png",
+        "sha256": "ddda78391080709a16ace51e39c35bbc8f1cd55c48fbaa5e1a8aed77e480c414"
+      },
+      "over": {
+        "file": "promote-wr-over.png",
+        "sha256": "5ab6fd697a2fdd02ee1fcf2f506618a28d0b8e0b1d221d51887ba8cf9ed11025"
+      }
+    },
+    "wb": {
+      "under": {
+        "file": "promote-wb-under.png",
+        "sha256": "5ae7c0aa060c977bbb7a99d2161ad6192d146aa208897e5b3e32244777d54d5e"
+      },
+      "body-p": {
+        "file": "promote-wb-body-p.png",
+        "sha256": "3f71e886badc66ddfab98471fde52e63c02bb5b7e1c1b2dfbe4f793f486751b7"
+      },
+      "body-z": {
+        "file": "promote-wb-body-z.png",
+        "sha256": "d7983124417269c435f92d31843f80cbe5947efaf80d29472358f3c2d7f08108"
+      },
+      "over": {
+        "file": "promote-wb-over.png",
+        "sha256": "fbb651f1d76f228837c18a357f45d367b320f82bc532380b9b5fd0839f7f168c"
+      }
+    },
+    "wn": {
+      "under": {
+        "file": "promote-wn-under.png",
+        "sha256": "9a056ec5aff029c0cc5038b211c236448389c729857e47b05fa893a44dd269a2"
+      },
+      "body-p": {
+        "file": "promote-wn-body-p.png",
+        "sha256": "d12fbf72c75af4b893dabac772a80cbcbda8e133831fd0d29774ac458ace0637"
+      },
+      "body-z": {
+        "file": "promote-wn-body-z.png",
+        "sha256": "b0085d0c14123585adc9965cddbff2dd138425c0fdfb6c2a6e427c1f44c43308"
+      },
+      "over": {
+        "file": "promote-wn-over.png",
+        "sha256": "76dddfb705b4ced64df22dc0de7dad78ebf6c75997106e31cfdc6f1f20f4afd6"
+      }
+    },
+    "bq": {
+      "under": {
+        "file": "promote-bq-under.png",
+        "sha256": "847a7d5944185397f9e93f47727ddd0c6537780ee7068f46fbe37bf23d3fb4d5"
+      },
+      "body-p": {
+        "file": "promote-bq-body-p.png",
+        "sha256": "310d4b526cecff0486cee1014e05b6c42719eee09e7f35212a82cfc1939e0995"
+      },
+      "body-z": {
+        "file": "promote-bq-body-z.png",
+        "sha256": "3f431044c40739919c99ff1c6960fe3768ed02ca99ab67a0e308a4f394cb1b51"
+      },
+      "over": {
+        "file": "promote-bq-over.png",
+        "sha256": "eaec2e3176555207329912654e1e21aab8676c3086c66a8ba61c9d007147e673"
+      }
+    },
+    "br": {
+      "under": {
+        "file": "promote-br-under.png",
+        "sha256": "4e6d37bf533ec3e5a8dfdd1543fe257f1ff68d66aa73e82c4ce75bd1462990b3"
+      },
+      "body-p": {
+        "file": "promote-br-body-p.png",
+        "sha256": "7d9ed6cf9fba892d23714bf44297288ca7c21c7bb60bd7ff86b289131148bd8a"
+      },
+      "body-z": {
+        "file": "promote-br-body-z.png",
+        "sha256": "eebd013da5bb626f8d979100c395dd2734d81eee0d6a56c1b015df5e7aa55482"
+      },
+      "over": {
+        "file": "promote-br-over.png",
+        "sha256": "c38ce41f6ef7c33a74134ec8ca63672b3174d3d6d553ebdb6210a8cfba7c5219"
+      }
+    },
+    "bb": {
+      "under": {
+        "file": "promote-bb-under.png",
+        "sha256": "92dd42db69639a70311f06a99732329fa6708f223befd37c094a8cf06416554e"
+      },
+      "body-p": {
+        "file": "promote-bb-body-p.png",
+        "sha256": "a9ac870ba7ceb5b95fd82cea9b6035b1e6f110770cf14a9cc815960e10dd85d4"
+      },
+      "body-z": {
+        "file": "promote-bb-body-z.png",
+        "sha256": "770839340f3a6ca02efea675359f48ba8e335706837523582e255192edda5a59"
+      },
+      "over": {
+        "file": "promote-bb-over.png",
+        "sha256": "5d03164ac613453deb978f713145cd180019254871a0b7c40296adc6eef18d16"
+      }
+    },
+    "bn": {
+      "under": {
+        "file": "promote-bn-under.png",
+        "sha256": "b4cb2a8cd3e11a45846c9a7b845b0be3cc3049eaeb76a5f4491de2b72ee3ffb6"
+      },
+      "body-p": {
+        "file": "promote-bn-body-p.png",
+        "sha256": "2ae9626e26f052343e07dd3da54187260cc466cebc98f2a17ac8a159acf81091"
+      },
+      "body-z": {
+        "file": "promote-bn-body-z.png",
+        "sha256": "15bcbdd678fa119bd53539f67b48ebc06fc5c34fe0cf3c04e5e8681afc0b97e3"
+      },
+      "over": {
+        "file": "promote-bn-over.png",
+        "sha256": "bfeeaaae101bd57e98c96221e35b484fbad1f277d4bea5e7b22c51b14d9727b2"
+      }
+    }
+  }
+}

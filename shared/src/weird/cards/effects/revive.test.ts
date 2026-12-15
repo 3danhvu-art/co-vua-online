@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { nameOf, parseSquare, type WeirdState } from '../../board';
-import { cardBlocked, playAction, type Played, type WeirdAction } from '../../game';
+import { cardBlocked, playAction, weirdInCheck, type Played, type WeirdAction } from '../../game';
 import { at, setup, withWeather } from '../../test-utils';
+import { weirdHintSnapshot, weirdView } from '../../view';
 import { cardTargets } from '../play';
 import { withHand } from '../test-utils';
 
@@ -62,14 +63,14 @@ describe('Phục Sinh', () => {
     const revived = ok(avenge, { revive: 'e3' });
     expect(revived.events).toContainEqual({ type: 'revive', piece: 'Vwq1', square: 'e3', kind: 'q' });
     expect(at(revived.state, 'e3')).toMatchObject({ id: 'Vwq1', type: 'q', color: 'w', abilities: [], spent: [] });
-    expect(revived.state.cards!.skipTurn).toBe('w');
+    expect(revived.state.cards!.skipTurns).toEqual({ w: true, b: false });
     expect(revived.state.turn).toBe('b');
 
     // Đen đi h5-h4 → Trắng bị bỏ qua lượt → sang thẳng lượt Đen (skipTurn event)!
     const blackTurn = ok(revived.state, { from: 'h5', to: 'h4' });
     expect(blackTurn.events).toContainEqual({ type: 'skipTurn', color: 'w' });
     expect(blackTurn.state.turn).toBe('b');
-    expect(blackTurn.state.cards!.skipTurn).toBeNull();
+    expect(blackTurn.state.cards!.skipTurns).toEqual({ w: false, b: false });
   });
 
   it('ăn quân khác (không phải quân đã giết quân mang dấu) KHÔNG kích hoạt Phục Sinh', () => {
@@ -89,11 +90,11 @@ describe('Phục Sinh', () => {
     s3 = ok(s3, { from: 'f5', to: 'd4' }).state; // Mã f5 ăn Hậu d4
     const av = ok(s3, { from: 'a4', to: 'd4' }).state;
     const rev = ok(av, { revive: 'e3' }).state;
-    expect(rev.cards!.skipTurn).toBe('w');
+    expect(rev.cards!.skipTurns).toEqual({ w: true, b: false });
     // Đen Rh3→h1 chiếu Vua d1! Trắng không mất lượt.
     const checkedReal = ok(rev, { from: 'h3', to: 'h1' }).state;
     expect(checkedReal.turn).toBe('w');
-    expect(checkedReal.cards!.skipTurn).toBeNull();
+    expect(checkedReal.cards!.skipTurns).toEqual({ w: false, b: false });
   });
 
   it('bỏ qua phục sinh (revive: null) thì không mất lượt kế; quá 3 lượt thì mốc chờ hết hạn; Tốt không phục sinh ở hàng 1/8 và né ô thời tiết', () => {
@@ -113,7 +114,7 @@ describe('Phục Sinh', () => {
     expect(choices).toEqual(['a3', 'b3']);
     // Chọn bỏ qua phục sinh → không mất lượt kế.
     const declined = ok(av, { revive: null });
-    expect(declined.state.cards!.skipTurn).toBeNull();
+    expect(declined.state.cards!.skipTurns).toEqual({ w: false, b: false });
     const back = ok(declined.state, { from: 'b8', to: 'c8' }).state;
     expect(back.turn).toBe('w');
 
@@ -125,4 +126,56 @@ describe('Phục Sinh', () => {
     }
     expect(expired.cards!.reviveWatches).toEqual([]);
   });
+
+  it('mỗi bên đều bỏ lượt khi hai bên Phục Sinh liên tiếp, không ghi đè nợ của bên trước', () => {
+    let state = withHand(withHand(setup('3r2k1/3r3p/8/8/R2Q4/8/8/4K3 w - - 0 1'), 'w', ['revive']), 'b', ['revive']);
+    for (const action of [
+      { card: 'revive', hand: 0, targets: ['d4'] }, { from: 'e1', to: 'f1' },
+      { card: 'revive', hand: 0, targets: ['d7'] }, { from: 'd7', to: 'd4' },
+      { from: 'a4', to: 'd4' }, { revive: 'e3' },
+      { from: 'd8', to: 'd4' },
+    ] satisfies WeirdAction[]) state = ok(state, action).state;
+    expect(state.cards!.skipTurns).toEqual({ w: true, b: false });
+    expect(state.cards!.pendingRevive?.color).toBe('b');
+
+    const secondRevive = ok(state, { revive: 'c5' });
+    expect(secondRevive.events.filter((event) => event.type === 'skipTurn')).toEqual([
+      { type: 'skipTurn', color: 'w' },
+      { type: 'skipTurn', color: 'b' },
+    ]);
+    expect(secondRevive.state.turn).toBe('w');
+    expect(secondRevive.state.fullmove).toBe(4);
+    expect(weirdInCheck(secondRevive.state)).toBe(false);
+    expect(secondRevive.state.cards!.skipTurns).toEqual({ w: false, b: false });
+  });
+
+  it('ô phục sinh dưới Sương Mù theo góc nhìn, chọn ô có quân ẩn chỉ kết thúc như bỏ qua', () => {
+    const pending = (rankFive: string) => {
+      let state = withHand(withHand(
+        setup(`6k1/3r3p/8/${rankFive}/R2Q4/8/7P/4K3 w - - 0 1`),
+        'w', ['revive'],
+      ), 'b', ['fog']);
+      for (const action of [
+        { card: 'revive', hand: 0, targets: ['d4'] }, { from: 'e1', to: 'f1' },
+        { from: 'd7', to: 'd4' }, { from: 'h2', to: 'h3' }, { card: 'fog', hand: 0 },
+        { from: 'a4', to: 'd4' },
+      ] satisfies WeirdAction[]) state = ok(state, action).state;
+      return state;
+    };
+    const empty = pending('8');
+    const occupied = pending('2n5');
+    expect(weirdView(empty, 'w').board).toEqual(weirdView(occupied, 'w').board);
+    expect(empty.cards!.pendingRevive!.squares).toEqual(occupied.cards!.pendingRevive!.squares);
+    expect(occupied.cards!.pendingRevive!.squares.map(nameOf)).toContain('c5');
+    expect(weirdHintSnapshot(empty).cards!.pendingRevive!.squares).toEqual(weirdHintSnapshot(occupied).cards!.pendingRevive!.squares);
+    expect(weirdView(occupied, 'b').cards!.pendingRevive!.squares).toEqual([]);
+
+    expect(at(ok(empty, { revive: 'c5' }).state, 'c5')?.type).toBe('q');
+    const attempted = ok(occupied, { revive: 'c5' });
+    expect(at(attempted.state, 'c5')?.type).toBe('n');
+    expect(attempted).toEqual(ok(occupied, { revive: null }));
+    expect(attempted.state.turn).toBe('b');
+    expect(playAction(attempted.state, { revive: 'e3' })).toBeNull();
+  });
+
 });

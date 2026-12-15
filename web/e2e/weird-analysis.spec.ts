@@ -12,7 +12,7 @@ const decks = { w: DECK_PRESETS[1].deck, b: DECK_PRESETS[0].deck };
 async function open(page: Page, seed: number, moves: WeirdAction[]) {
   await page.goto('/');
   await signInTestProfile(page);
-  const save = { v: 3, white, black, decks, seed, moves };
+  const save = { v: 3, cardRules: 2, white, black, decks, seed, moves };
   await page.evaluate((data) => {
     localStorage.setItem('wc-locale', 'vi');
     localStorage.setItem('wc:tour:weird-match', '1');

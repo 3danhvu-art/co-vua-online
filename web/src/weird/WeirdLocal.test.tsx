@@ -379,7 +379,7 @@ describe('WeirdLocal thẻ bài', () => {
   const TRICK = { w: DECK_PRESETS[1].deck, b: DECK_PRESETS[0].deck };
   /** Bản lưu v3 có bài (dựng thẳng, chưa có màn chọn bộ). */
   const withCards = (seed: number, decks: object, moves: unknown[] = []) =>
-    JSON.stringify({ v: 3, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), seed, decks, moves });
+    JSON.stringify({ v: 3, cardRules: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), seed, decks, moves });
   const hand = () => [...screen.getByLabelText('Bài trên tay').querySelectorAll<HTMLButtonElement>('.wc-card')];
   const card = (name: string) => screen.getAllByRole('button', { name })[0] as HTMLButtonElement;
 

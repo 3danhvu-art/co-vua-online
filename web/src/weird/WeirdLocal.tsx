@@ -13,7 +13,7 @@ import WeirdTour from '../guide/WeirdTour';
 import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
-  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
+  CARD_RULES_VERSION, ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
@@ -23,6 +23,7 @@ import CardPanel, { useCardPlay } from './CardPanel';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
 import { loadSavedLoadout } from '../ui/setupStorage';
+import { LegacyStorageNotice } from './legacyStorage';
 
 /**
  * v2: ván cũ không thời tiết; v3: có hạt giống thời tiết.
@@ -30,15 +31,15 @@ import { loadSavedLoadout } from '../ui/setupStorage';
  */
 type Saved =
   | { v: 2; white: Loadout; black: Loadout; moves: WeirdAction[]; reviewUnlocked?: true }
-  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; moves: WeirdAction[]; reviewUnlocked?: true };
+  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: typeof CARD_RULES_VERSION; moves: WeirdAction[]; reviewUnlocked?: true };
 const KEY = 'co-vua:weird-chung-may';
 
 const seedOf = (saved: Saved) => (saved.v === 3 ? saved.seed : undefined);
 
 /** Chỉ nhận bản lưu v2/v3 hợp lệ; bản cũ hoặc hỏng thì về màn lắp. */
-function load(): Saved | null {
+function load(raw: string | null): Saved | null {
   try {
-    const data = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
+    const data = JSON.parse(raw ?? 'null') as Saved | null;
     if (!data || (data.v !== 2 && data.v !== 3)) return null;
     if (data.v === 3 && !Number.isInteger(data.seed)) return null;
     return isPlayable({ ...data, seed: seedOf(data) }) ? data : null;
@@ -49,16 +50,19 @@ function load(): Saved | null {
 
 /** Chơi thử chế độ Weird hai người chung máy. */
 export default function WeirdLocal() {
-  const [saved, setSaved] = useStoredGame(KEY, load);
+  const [saved, setSaved, blocked] = useStoredGame(KEY, load);
 
   if (!saved) {
     return (
-      <Setup
-        onStart={(white, black, decks) => {
-          playSfx('game-start');
-          setSaved({ v: 3, white, black, seed: newSeed(), decks, moves: [] });
-        }}
-      />
+      <>
+        <LegacyStorageNotice storageKey={KEY} kind="match" blocked={blocked} />
+        <Setup
+          onStart={(white, black, decks) => {
+            playSfx('game-start');
+            setSaved({ v: 3, cardRules: CARD_RULES_VERSION, white, black, seed: newSeed(), decks, moves: [] });
+          }}
+        />
+      </>
     );
   }
   return (
@@ -232,6 +236,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
             board={
               <WeirdBoard
                 reveal={status.over}
+                horrorficMatch={{ key: `WeirdLocal:${seed}`, winner: status.over ? status.winner : undefined,
+                  review: !!saved.reviewUnlocked || step !== null, historical: step !== null && step !== saved.moves.length }}
                 state={boardState}
                 orientation={orientation}
                 enabled={!status.over}

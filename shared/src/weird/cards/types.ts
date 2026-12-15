@@ -63,6 +63,7 @@ export type PendingRevive = {
   type: PieceType;
   victimId: string;
   origin: number;
+  /** Ô trông hợp lệ theo góc nhìn phe phục sinh; kiểm tra bàn thật khi chọn. */
   squares: readonly number[];
 };
 
@@ -81,7 +82,8 @@ export type Cards = {
   ghost: Ghost | null;
   reviveWatches: readonly ReviveWatch[];
   pendingRevive: PendingRevive | null;
-  skipTurn: Color | null;
+  /** Hai phe có thể cùng phải bỏ lượt nếu phục sinh liên tiếp. */
+  skipTurns: Readonly<Record<Color, boolean>>;
   reviveSeq: number;
 };
 

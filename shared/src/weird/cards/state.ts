@@ -51,7 +51,7 @@ export function initCards(decks: Record<Color, Deck>, seed: number): Cards {
     ghost: null,
     reviveWatches: [],
     pendingRevive: null,
-    skipTurn: null,
+    skipTurns: { w: false, b: false },
     reviveSeq: 0,
   };
 }

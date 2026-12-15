@@ -275,6 +275,29 @@ describe('useWeirdBot', () => {
     expect(cards.w.hand).toEqual(state.cards!.w.hand);
   });
 
+  it('không gửi số lượt chờ thật của Trợ Quân người chơi cho worker đối thủ', () => {
+    const start = carded({ hand: ['reinforce'] });
+    function stateFor(piece: 'n' | 'q') {
+      const cast = playAction(start, { card: 'reinforce', hand: 0, piece, targets: ['d3'] });
+      if (!cast || cast === 'forbidden') throw new Error('could not play Reinforce');
+      const ghost = playAction(cast.state, { ghost: null });
+      if (!ghost || ghost === 'forbidden') throw new Error('could not skip ghost move');
+      return ghost.state;
+    }
+    const knight = stateFor('n'), queen = stateFor('q');
+    expect(knight.cards?.ghost?.turns).toBe(2);
+    expect(queen.cards?.ghost?.turns).toBe(7);
+    const { create, workers } = fakeWorkers();
+    const { rerender } = renderHook(({ state }) =>
+      useWeirdBot({ state, botSide: 'b', level: 'medium', onPlayed: vi.fn(), createWorker: create }),
+    { initialProps: { state: knight } });
+    rerender({ state: queen });
+    expect(workers).toHaveLength(2);
+    const first = workers[0].sent[0].snapshot, second = workers[1].sent[0].snapshot;
+    expect(first).toEqual(second);
+    expect(second.cards?.ghost).toEqual({ color: 'w', turns: Infinity, at: {}, pieceId: '' });
+  });
+
   it('phản hồi có chuỗi hành động: áp lần lượt, onPlayed nhận đủ hành động', () => {
     const state = carded({ hand: ['cool', 'revive', 'fog'] });
     const { worker, sent, reply } = fakeWorker();

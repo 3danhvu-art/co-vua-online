@@ -4,7 +4,7 @@ import { parseSquare, type WeirdState } from '../../board';
 import { cardBlocked, newWeirdGame, playAction, replayWeird, type Played, type WeirdAction } from '../../game';
 import { PRESETS, presetFor } from '../../loadout';
 import { at, setup } from '../../test-utils';
-import { weirdView } from '../../view';
+import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from '../../view';
 import { cardTargets } from '../play';
 import { TEST_DECK, withHand } from '../test-utils';
 import type { CardCode } from '../types';
@@ -36,13 +36,33 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     const black = weirdView(r.state, 'b');
     expect(at(black, 'f3')).toMatchObject({ id: 'g1', type: 'n', color: 'w' });
     expect(at(black, 'g1')).toBeNull();
-    // Đối thủ không biết quân nào là bóng giả hay pieceId Trợ Quân.
-    expect(black.cards!.ghost).toEqual({ color: 'w', turns: 2, at: {}, pieceId: '' });
+    // Đối thủ không biết quân nào là bóng giả, pieceId hoặc số lượt chờ của Trợ Quân.
+    expect(black.cards!.ghost).toEqual({ color: 'w', turns: Infinity, at: {}, pieceId: '' });
     expect(at(r.state, 'g1')).toMatchObject({ id: 'g1', type: 'n' });
     expect(at(r.state, 'f3')).toBeNull();
     // Chủ thấy bàn thật.
     expect(at(weirdView(r.state, 'w'), 'g1')).toMatchObject({ id: 'g1' });
     expect(at(weirdView(r.state, 'w'), 'f3')).toBeNull();
+  });
+
+  it('snapshot đối thủ giấu loại và số lượt chờ, không tự hết pha đi giả khi mô phỏng', () => {
+    const start = hands('k7/7p/8/8/8/8/7P/4K1N1 w - - 0 1', ['reinforce']);
+    const knight = ghosted(start, 'g1', 'f3', 'a1', 'n').state;
+    const queen = ghosted(start, 'g1', 'f3', 'a1', 'q').state;
+    expect(weirdView(knight, 'w').cards?.ghost?.turns).toBe(2);
+    expect(weirdView(queen, 'w').cards?.ghost?.turns).toBe(7);
+    // shared build không nạp DOM lib, nhưng Worker dùng structured clone cho payload.
+    const clone = (globalThis as typeof globalThis & { structuredClone<T>(value: T): T }).structuredClone;
+    const seen = clone(weirdHintSnapshot(knight));
+    expect(seen).toEqual(weirdHintSnapshot(queen));
+    expect(seen.board[sq('a1')]).toMatchObject({ type: 'p', wait: 1, masked: true });
+
+    const projected = ok(stateFromHintSnapshot(seen), { from: 'a8', to: 'b8' }).state;
+    expect(projected.cards?.ghost?.turns).toBe(Infinity);
+    expect(playAction(projected, { from: 'e1', to: 'e2' })).toBeNull();
+    const next = ok(projected, { ghost: null }).state;
+    expect(next.turn).toBe('b');
+    expect(next.cards?.ghost?.turns).toBe(Infinity);
   });
 
   it('trong 3 lượt chờ Mã, nước thật và lá tính nước bị từ chối; lá không tính nước và đổi bài được', () => {
@@ -80,6 +100,7 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 0, at: { g1: sq('f3') }, pieceId: 'Rw1' });
     expect(r.state.turn).toBe('b');
     expect(at(weirdView(r.state, 'b'), 'f3')).toMatchObject({ id: 'g1' });
+    expect(weirdHintSnapshot(r.state).cards?.ghost?.turns).toBe(0);
     expect(playAction(r.state, { ghost: null })).toBeNull();
     // Tới lượt Trắng: bóng giả trượt về.
     r = ok(r.state, { from: 'a8', to: 'b8' });
@@ -199,6 +220,8 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     const checked = ok(t1, { from: 'a8', to: 'a1' });
     expect(checked.events).toContainEqual({ type: 'ghostEnd', color: 'w', pieces: [{ id: 'g1', from: 'f3', to: 'g1' }] });
     expect(checked.state.cards!.ghost).toEqual({ color: 'w', turns: 2, at: {}, pieceId: 'Rw1', paused: true });
+    expect(weirdView(checked.state, 'b').cards?.ghost)
+      .toEqual({ color: 'w', turns: Infinity, at: {}, pieceId: '', paused: true });
     expect(checked.state.turn).toBe('w');
     expect(playAction(checked.state, { ghost: null })).toBeNull();
     // Trắng giải chiếu bằng nước thật (Ke1-e2): quân Trợ Quân vẫn đếm chờ (2→1), ghost mở lại để quay về pha đi giả!

@@ -33,7 +33,8 @@ export const revive: CardEffect = {
 /**
  * Các ô trống quanh `origin` 1 ô (8 hướng) hợp lệ để phục sinh quân `type` cho `color`:
  * không trùng quân khác, không nằm trên ô thời tiết hay ô báo trước, Tốt không đặt ở hàng 1/8,
- * và bản thân quân mới đặt không được chiếu Vua đối thủ.
+ * và bản thân quân mới đặt không được chiếu Vua đối thủ. Dùng bàn theo góc nhìn để
+ * gợi ý ô, dùng bàn thật để xác thực khi người chơi chốt một ô.
  */
 export function reviveSquares(state: WeirdState, origin: number, color: Color, type: PieceType): number[] {
   const blocked = weatherSquares(state);

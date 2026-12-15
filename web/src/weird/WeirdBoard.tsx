@@ -10,6 +10,7 @@ import type { MessageKey } from '../i18n/messages/vi';
 import PromotionPicker from '../game/PromotionPicker';
 import PixelBoard, { type Effect, type MoveFx } from '../ui/board';
 import type { Outcome } from '../ui/board-fx';
+import type { HorrorficMatch } from '../ui/horrorfic-fx';
 import { PixelDialog } from '../ui/components';
 import { useSkin } from '../ui/SkinProvider';
 import type { BadgeState, PieceCode } from '../ui/game-data';
@@ -32,6 +33,7 @@ type Props = {
   /** Game result for `resultSide` (default: the side at the bottom of the board). */
   result?: Outcome;
   resultSide?: Color;
+  horrorficMatch?: HorrorficMatch;
   onMove: (move: MoveInput) => void;
   /** Square of the piece being inspected (selected), or null. */
   onSelect?: (square: string | null) => void;
@@ -172,7 +174,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
 export default function WeirdBoard({
-  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, playVfxOnMount, result, resultSide, onMove, onSelect, onSquareInspect, onSquarePreview,
+  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
   cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, reveal = false,
 }: Props) {
   const { t } = useLocale();
@@ -223,7 +225,7 @@ export default function WeirdBoard({
     },
   );
   const zombiePawns = new Set<string>();
-  state.board.forEach((piece, index) => {
+  shown.board.forEach((piece, index) => {
     if (piece?.type === 'z' || (piece?.type === 'p' && /^[e-h][1-8]$/.test(piece.id))) zombiePawns.add(squareName(index));
   });
 
@@ -320,6 +322,7 @@ export default function WeirdBoard({
         fx={fx}
         result={result}
         resultSide={resultSide}
+        horrorficMatch={horrorficMatch}
         mated={mated}
         canDrag={(sq) => !reviveTurn && targets(sq).length > 0}
         onSquare={onSquare}

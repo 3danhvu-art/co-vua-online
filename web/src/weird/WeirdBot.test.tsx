@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { DECK_PRESETS, type MoveInput, newWeirdGame, PRESETS, presetFor } from 'shared';
-import { DECKS, LOADOUTS } from './cards.test-utils';
+import { DECK_PRESETS, type MoveInput, nameOf, newWeirdGame, PRESETS, presetFor, replayWeird, type WeirdAction } from 'shared';
+import { DECKS, LOADOUTS, seedWith } from './cards.test-utils';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as sound from '../audio/soundManager';
 import { fakeWorkers } from './fakeBotWorker.test-utils';
@@ -275,12 +275,40 @@ describe('WeirdBot', () => {
 });
 
 describe('WeirdBot thẻ bài', () => {
+  it.each(['pending', 'skip', 'place'])('Đi lại lùi về trước nước bắt quân mở Phục Sinh (%s)', (resolution) => {
+    const seed = seedWith(['revive'], DECKS, 'b');
+    const hand = newWeirdGame(LOADOUTS, { seed, decks: DECKS }).cards!.b.hand.indexOf('revive');
+    const opening: WeirdAction[] = [
+      { from: 'e2', to: 'e4' },
+      { card: 'revive', hand, targets: ['d7'] },
+      { from: 'd7', to: 'd5' },
+      { from: 'e4', to: 'd5' },
+    ];
+    const capture: WeirdAction = { from: 'd8', to: 'd5' };
+    const actions = [...opening, capture];
+    const pending = replayWeird(LOADOUTS, actions, seed, DECKS).state.cards!.pendingRevive;
+    expect(pending).toMatchObject({ color: 'b', type: 'p' });
+    store(game('b', [], { moves: actions, seed, decks: DECKS, cardRules: 2 }));
+    render(<WeirdBot createWorker={fakeWorkers().create} />);
+    if (resolution === 'skip') {
+      press('Bỏ phục sinh');
+      expect(saved().moves).toEqual([...actions, { revive: null }]);
+    } else if (resolution === 'place') {
+      const target = nameOf(pending!.squares[0]);
+      click(target);
+      expect(saved().moves).toEqual([...actions, { revive: target }]);
+    }
+    press('Đi lại');
+    expect(saved().moves).toEqual(opening);
+    expect(screen.queryByRole('button', { name: 'Bỏ phục sinh' })).toBeNull();
+  });
+
   it('lưu đủ hành động của máy (bài + nước đi), Đi lại bỏ cả lá không tính nước của người', () => {
     // Hạt giống mà cả hai bên đều có Phục Sinh trong tay đầu ván.
     const seed = Array.from({ length: 2000 }, (_, i) => i + 1).find((s) =>
       (['w', 'b'] as const).every((c) => newWeirdGame(LOADOUTS, { seed: s, decks: DECKS }).cards![c].hand.includes('revive')))!;
     const blackRevive = newWeirdGame(LOADOUTS, { seed, decks: DECKS }).cards!.b.hand.indexOf('revive');
-    store(game('w', [], { seed, decks: DECKS }));
+    store(game('w', [], { seed, decks: DECKS, cardRules: 2 }));
     const { create, workers, reply } = fakeWorkers();
     render(<WeirdBot createWorker={create} />);
     move('e2', 'e4');

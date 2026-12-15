@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Color } from '../../rules';
 import { nameOf, parseSquare, type WeirdState } from '../board';
+import { withCards } from '../cards/test-utils';
 import { evaluateWeirdBaseline, MATE, type WeirdEvaluator } from '../engine';
-import { advanceWeird, legalMoves, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
+import { advanceWeird, legalMoves, playAction, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
 import type { WeirdMove } from '../moves';
 import { setup, withWeather } from '../test-utils';
 import { searchWeirdBot } from './search';
@@ -82,6 +83,37 @@ describe('searchWeirdBot', () => {
     const fallback = searchWeirdBot(state, { maxNodes: 0 });
     expect(fallback.depth).toBe(0);
     expect(lost(fallback.candidates)).toBeLessThanOrEqual(-MATE / 2);
+  });
+
+  // Only the Black knight can capture e5. In an active Ghost phase, that board capture is illegal.
+  const ghostBeforePush = (turns: number, paused?: true) => {
+    const base = setup('6k1/p7/2n5/8/4P3/8/8/6K1 w - - 0 1');
+    return withCards(base, (cards) => ({
+      ...cards, ghost: { color: 'b', turns, paused, at: {}, pieceId: base.board[parseSquare('c6')!]!.id },
+    }));
+  };
+  const push: MoveInput = { from: 'e4', to: 'e5', via: 'normal' };
+  const pawnOnE5: WeirdEvaluator = (position) => position.board[parseSquare('e5')!]?.type === 'p' ? 100 : -400;
+
+  it.each([2, Infinity])('search: pha Ma bắt buộc (%s) không sinh nước quân thật', (turns) => {
+    const root = ghostBeforePush(turns);
+    const forced = child(root, push);
+    expect(playAction(forced, { from: 'c6', to: 'e5' })).toBeNull();
+    expect(playAction(forced, { ghost: null })).not.toBeNull();
+    expect(searchWeirdBot(forced, { maxNodes: 0 }).candidates).toEqual([]);
+
+    const result = searchWeirdBot(root, { maxDepth: 2, maxNodes: 128, viewer: 'w', evaluate: pawnOnE5 });
+    const pushed = result.candidates.find(({ move }) => move.from === push.from && move.to === push.to);
+    expect(pushed?.score).toBe(100);
+    expect(result.depth).toBeGreaterThanOrEqual(1);
+    expect(result.nodes).toBeLessThanOrEqual(128);
+    expect(result.candidates.every(({ move }) => playAction(root, move) !== null)).toBe(true);
+  });
+
+  it.each([ghostBeforePush(0), ghostBeforePush(2, true)])('search: Ma đã hết hoặc tạm ngắt vẫn được đi quân thật (%#)', (root) => {
+    const forced = child(root, push);
+    expect(playAction(forced, { from: 'c6', to: 'e5' })).not.toBeNull();
+    expect(searchWeirdBot(root, { maxDepth: 1, evaluate: pawnOnE5 }).candidates.find(({ move }) => move.to === 'e5')?.score).toBe(-400);
   });
 
   it('search: tôn trọng deadline', () => {

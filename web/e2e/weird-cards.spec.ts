@@ -8,7 +8,7 @@ async function openMatch(page: Page, mode: 'weird' | 'weird-bot', options: { ski
   await page.goto('/');
   await signInTestProfile(page);
   const game = {
-    white: LOADOUTS.w, black: LOADOUTS.b, decks: DECKS, seed: seedWith(['stun', 'cool']), moves: [],
+    cardRules: 2, white: LOADOUTS.w, black: LOADOUTS.b, decks: DECKS, seed: seedWith(['stun', 'cool']), moves: [],
   };
   await page.evaluate(({ mode, game, skin, theme }) => {
     localStorage.setItem('wc-locale', 'vi');
@@ -157,3 +157,37 @@ for (const { id, theme } of skinThemes) {
     }
   });
 }
+
+test('Weird bot: Đi lại sau khi bỏ Phục Sinh lùi về trước nước bắt quân', async ({ page }) => {
+  const seed = seedWith(['revive'], DECKS, 'b');
+  const { newWeirdGame } = await import('shared');
+  const hand = newWeirdGame(LOADOUTS, { seed, decks: DECKS }).cards!.b.hand.indexOf('revive');
+  const opening = [
+    { from: 'e2', to: 'e4' },
+    { card: 'revive', hand, targets: ['d7'] },
+    { from: 'd7', to: 'd5' },
+    { from: 'e4', to: 'd5' },
+  ];
+  await page.goto('/');
+  await signInTestProfile(page);
+  const key = 'co-vua:weird-may';
+  const state = {
+    v: 1, cardRules: 2, level: 'medium', human: 'b', white: LOADOUTS.w, black: LOADOUTS.b, decks: DECKS, seed, moves: opening,
+  };
+  await page.evaluate(({ key, state }) => {
+    localStorage.setItem('wc-locale', 'vi');
+    localStorage.setItem('wc:tour:weird-match', '1');
+    localStorage.setItem('wc:tour:account:e2e-player', '1');
+    localStorage.setItem(key, JSON.stringify(state));
+  }, { key, state });
+  await page.goto('/weird-bot');
+  const moves = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).moves, key);
+  await page.locator('[data-sq="d8"]').click();
+  await page.locator('[data-sq="d5"]').click();
+  await page.getByRole('button', { name: 'Bỏ phục sinh', exact: true }).click();
+  await expect.poll(async () => (await moves()).slice(0, opening.length + 2))
+    .toEqual([...opening, { from: 'd8', to: 'd5' }, { revive: null }]);
+  await page.getByRole('button', { name: 'Đi lại', exact: true }).click();
+  await expect.poll(moves).toEqual(opening);
+  await expect(page.getByRole('button', { name: 'Bỏ phục sinh', exact: true })).toHaveCount(0);
+});

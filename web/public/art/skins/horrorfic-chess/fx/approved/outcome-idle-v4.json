@@ -1,0 +1,121 @@
+{
+  "skin": "horrorfic-chess",
+  "event": "outcome",
+  "version": "preview-04-full-outcome-idle",
+  "width": 112,
+  "height": 112,
+  "frameMs": 40,
+  "idleFrames": 50,
+  "nativeSquare": 40,
+  "mode": "One-shot, exact immutable terminal image + seamless idle until match changes, VFX off or exit. See README.md.",
+  "reducedMotion": "Skip one-shot and idle; use terminal only.",
+  "loss": "Existing approved v3 assets, unchanged bytes. See death-idle.json.",
+  "assets": {
+    "win-w": {
+      "terminalIndexZeroBased": 21,
+      "oneShotFrames": 22,
+      "oneShot": {
+        "under": {
+          "file": "win-w-under.png",
+          "sha256": "32a3f7e46f2a452d3d53250fb1974f1e865e7bf8293934090065f7d95e3df1f3"
+        },
+        "body": {
+          "file": "win-w-body.png",
+          "sha256": "42194a9bd4a21a32bc184ef6d6a5dddc9dcf7cf2bc5e59b1141edb4881668b0f"
+        },
+        "over": {
+          "file": "win-w-over.png",
+          "sha256": "bbcade1d18669fa885d49d3c47ef52b61044664107bca42f3f40e316154a3b1e"
+        }
+      },
+      "terminal": {
+        "under": {
+          "file": "win-w-terminal-under.png",
+          "sha256": "dc509a23bcb07861311240ba064bceea9bf176f3d49c0a82d6217cdbab7568d4"
+        },
+        "body": {
+          "file": "win-w-terminal-body.png",
+          "sha256": "4566edf4979539fd3e40adec606a652ebb6a373dcac1b201a7cc01fd659ed65e"
+        },
+        "over": {
+          "file": "win-w-terminal-over.png",
+          "sha256": "bd030217031ee8de46007f6b934bf4f9f8fbe15e365a110e3e4684c46d67b754"
+        }
+      },
+      "idle": {
+        "over": {
+          "file": "win-w-idle-over.png",
+          "sha256": "b9f2eb679237238b111ee30d27cc04c32e76e171a31a99358b55e7068b7f3790"
+        }
+      }
+    },
+    "win-b": {
+      "terminalIndexZeroBased": 21,
+      "oneShotFrames": 22,
+      "oneShot": {
+        "under": {
+          "file": "win-b-under.png",
+          "sha256": "0dd89ede1990f0f276e990f25de82c459b74038a78db7d8d0427439d12737d69"
+        },
+        "body": {
+          "file": "win-b-body.png",
+          "sha256": "ff1b98e1562680e142e1836dca1ef096e65c167d7b11065c70f8ab5ceb8c2213"
+        },
+        "over": {
+          "file": "win-b-over.png",
+          "sha256": "91953d67cd06b23526f4470184efe4dd992541133556bfc6359e368ae9daeac0"
+        }
+      },
+      "terminal": {
+        "under": {
+          "file": "win-b-terminal-under.png",
+          "sha256": "24fc4e6ef65bf1ccbbfcb051d7c305f4871b764ddabd29b14fb08278f111bbf4"
+        },
+        "body": {
+          "file": "win-b-terminal-body.png",
+          "sha256": "6024fc9bad7bf486a958d170bf45cd4f5c6729f9e3f454b04ecda153b49f3f6e"
+        },
+        "over": {
+          "file": "win-b-terminal-over.png",
+          "sha256": "30664533d84a344dc12a62803a42d892606adae86c52765f318cb3f1bbf79191"
+        }
+      },
+      "idle": {
+        "over": {
+          "file": "win-b-idle-over.png",
+          "sha256": "cf78c8e407465e02cf7d44f220d37c54dd1705c81b9f56046dac32940ef6691a"
+        }
+      }
+    },
+    "draw": {
+      "terminalIndexZeroBased": 22,
+      "oneShotFrames": 23,
+      "oneShot": {
+        "under": {
+          "file": "draw-under.png",
+          "sha256": "1313fe11d22b7da467de9f3804a5f98d0ddb797bfeb1c1332bcd81e27f8ee2b7"
+        },
+        "over": {
+          "file": "draw-over.png",
+          "sha256": "b051854ddb867f39900d9d2a557e232dd31993f6d85ba1f1f75d9ac8ed48354c"
+        }
+      },
+      "terminal": {
+        "under": {
+          "file": "draw-terminal-under.png",
+          "sha256": "29285fd894ef043966fb555a31622f44e6344cef9a0bb22cb2249076c67537d3"
+        },
+        "over": {
+          "file": "draw-terminal-over.png",
+          "sha256": "c6bfbf7bf11771ede18c4d7e577f8bde2f59197ac573362a43d4f1585e19b00b"
+        }
+      },
+      "idle": {
+        "over": {
+          "file": "draw-idle-over.png",
+          "sha256": "f1e432f05cb36aec175866216bc67fb5f36d79d2f7b7adf8bb7c9a9559ecf9d2"
+        }
+      }
+    }
+  }
+}

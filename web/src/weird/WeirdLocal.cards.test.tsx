@@ -34,7 +34,7 @@ const cell = (sq: string) => screen.getByRole('gridcell', { name: new RegExp(`^$
 const label = (sq: string) => screen.getByRole('gridcell', { name: new RegExp(`^${sq}\\b`) }).getAttribute('aria-label') ?? '';
 const store = (seed: number, actions: readonly WeirdAction[]) =>
   localStorage.setItem(KEY, JSON.stringify({
-    v: 3, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), seed, decks: TRICK, moves: actions,
+    v: 3, cardRules: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), seed, decks: TRICK, moves: actions,
   }));
 
 /** Chạy hành động, lá chỉ ghi mã (vị trí trên tay tìm lúc chạy); trả danh sách đầy đủ và thế cuối. */
@@ -350,4 +350,3 @@ describe('WeirdLocal cơ chế mới: Phục Sinh, Băng Lạnh, tạm ngắt đ
     expect(screen.getByText('Pha đi giả tạm ngắt vì đang bị chiếu: hãy giải chiếu trước.')).toBeTruthy();
   });
 });
-
