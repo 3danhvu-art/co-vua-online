@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import EventArt from './EventArt';
 import EventExperience from './EventExperience';
 import SunMoonPreview from './SunMoonPreviewPanel';
+import sunMoonCopy from './sunMoonPreviewCopy';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
@@ -74,13 +75,15 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
             <div className="wcev-stage-heading">
               <div className="wcev-stage-meta">
                 <span className="wcev-pill">{detailEvent.badge}</span>
+                {isSunMoon && <span className="wcev-pill subtle">{detailEvent.statusText}</span>}
               </div>
               <h1>
                 <span className="wcev-title-star" aria-hidden="true">✦</span>
-                {detailEvent.title}
+                {isSunMoon ? sunMoonCopy[locale].title : detailEvent.title}
               </h1>
               <p className="wcev-stage-time">{detailEvent.duration}</p>
               <p className="wcev-stage-blurb">{detailEvent.summary}</p>
+              {isSunMoon && <p className="wcev-stage-blurb">{sunMoonCopy[locale].brief}</p>}
             </div>
 
             <button
@@ -326,7 +329,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
                     </span>
                   </Link>
 
-                  <div className="wcev-emblem-group">
+                  {ev.id !== 'sun-moon-launch' && <div className="wcev-emblem-group">
                     {ev.secondaryAction && (
                       <Link to={ev.secondaryAction.to} className="wcev-emblem-btn">
                         {ev.secondaryAction.icon && (
@@ -349,7 +352,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
                         <strong>{ev.primaryAction.label}</strong>
                       </span>
                     </Link>
-                  </div>
+                  </div>}
                 </footer>
               </article>
             );

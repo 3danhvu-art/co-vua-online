@@ -1,5 +1,6 @@
 import type { EventArtSet } from './EventArt';
 import sunMoonCopy from './sunMoonPreviewCopy';
+import { LOGIN_REWARDS, MARKS_PER_STAR, PUZZLE_MARKS, SEASON_DAYS } from './sunMoonPreview';
 import type { Locale } from '../i18n/locale';
 import { translateContent } from '../i18n/extended/copy';
 import { LESSONS } from '../courses/data';
@@ -452,8 +453,17 @@ export function getAllTrackableIds(): string[] {
 }
 
 export function getGameEvents(locale: Locale = 'vi'): readonly GameEvent[] {
+  const t = sunMoonCopy[locale];
   return translateContent(locale, sourceGameEvents()).map(event => event.id === 'sun-moon-launch'
-    ? { ...event, statusText: sunMoonCopy[locale].preview }
+    ? {
+      ...event, statusText: t.preview, summary: t.intro,
+      highlights: [
+        { icon: event.icon, label: t.puzzles, value: t.sun + ' 20 · ' + t.moon + ' 20' },
+        { icon: asset('art/icons/pixel/correct.png'), label: t.firstClear, value: '+' + PUZZLE_MARKS + ' ' + t.marks },
+        { icon: asset('art/skins/sun-moon-goddess/target-sun.png'), label: t.daily, value: LOGIN_REWARDS.length + ' / ' + SEASON_DAYS },
+        { icon: asset('art/skins/sun-moon-goddess/target-moon.png'), label: t.shop, value: MARKS_PER_STAR + ' ' + t.marks + " → 1 " + t.star },
+      ],
+    }
     : event);
 }
 export function getGameNotices(locale: Locale = 'vi'): readonly GameNotice[] {

@@ -307,7 +307,7 @@ export default function EventsModal({
                     onClick={onClose}
                   >
                     {tr("Xem trang sự kiện")}</Link>
-                  <div className="wcev-stage-actions">
+                  {selectedEvent.id !== 'sun-moon-launch' && <div className="wcev-stage-actions">
                     {selectedEvent.secondaryAction && (
                       <Link
                         to={selectedEvent.secondaryAction.to}
@@ -324,7 +324,7 @@ export default function EventsModal({
                     >
                       {selectedEvent.primaryAction.label}
                     </Link>
-                  </div>
+                  </div>}
                 </footer>
               </>
             )}
