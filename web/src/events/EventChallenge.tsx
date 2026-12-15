@@ -43,7 +43,7 @@ const fallback: Readonly<Record<string, string>> = {
   'Thao tác không hợp lệ. Thử ô khác.': 'Not a valid action. Try another square.',
   'Chưa đạt mục tiêu của thử thách. Bạn có thể thử lại.': 'That does not meet the challenge objective. You can try again.',
   'Hoàn thành thế cờ, nhưng chưa ghi nhận được phần thưởng.': 'Puzzle solved, but the reward could not be recorded.',
-  'Nghi thức hồi sinh là luật riêng của thử thách này, không áp dụng cho trận thường.': 'Revival is a rule of this challenge only, not ordinary matches.',
+  'Cách hồi sinh trong bài này là luật riêng của thử thách Tử Địa.': 'This revival ritual is specific to the Horrorfic challenge.',
   'Thế cờ dàn sẵn, chỉ mô phỏng các luật thời tiết và lá bài cần dùng.': 'A fixed scenario that models only the weather and cards needed here.',
 };
 
@@ -199,7 +199,7 @@ function ChallengeRun({ challenge, eventId, practiceMode, onComplete, locale }: 
         <p>{challenge.lesson}</p>
       </details>
       {(usesWeather || reserve) && <p className="event-challenge-note">
-        {reserve ? tr('Nghi thức hồi sinh là luật riêng của thử thách này, không áp dụng cho trận thường.')
+        {reserve ? tr('Cách hồi sinh trong bài này là luật riêng của thử thách Tử Địa.')
           : tr('Thế cờ dàn sẵn, chỉ mô phỏng các luật thời tiết và lá bài cần dùng.')}
       </p>}
       <button className="event-challenge-retry" type="button" onClick={reset}>{tr('Chơi lại')}</button>

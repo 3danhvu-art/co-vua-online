@@ -2,7 +2,7 @@
   display: grid;
   gap: .65rem;
   min-width: 0;
-  max-width: 32rem;
+  width: 100%;
 }
 .event-challenge-intro h3,
 .event-challenge-intro p,
@@ -22,14 +22,25 @@
   margin-top: .35rem;
 }
 .event-challenge-board {
+  --challenge-board-chrome: 14px;
   container-type: inline-size;
   width: 100%;
   min-width: 0;
 }
 .event-challenge-board .wcb-frame {
-  --sq: min(52px, calc((100vw - 6rem) / 8));
-  --sq: min(52px, calc((100cqw - 6px) / 8));
+  /* Account for native frame, shadow, and the Horrorfic frame padding. */
+  --sq: min(52px, calc((100vw - 7rem) / 8));
+  --sq: min(52px, calc((100cqw - var(--challenge-board-chrome)) / 8));
   margin-inline: auto;
+}
+@media (min-width: 768px) {
+  .event-challenge-board {
+    --challenge-board-chrome: 92px;
+  }
+
+  .event-challenge-board .wcb-frame[data-horrorfic] {
+    --sq: min(52px, calc((100cqw - 12px) / 9));
+  }
 }
 .event-challenge-tools {
   display: flex;

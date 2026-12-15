@@ -1,10 +1,38 @@
-/* Only the new dedicated event experience; the event index and hub are untouched. */
+/* Layout for the dedicated event routes. Leave the event index and popup unchanged. */
+.wcev-page--detail {
+  --wcex-gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wcex-gap);
+}
+
+.wcev-detail-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wcev-detail-stage .wcev-stage-heading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wcev-other-events .wcev-switcher {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wcev-other-events .wcev-switcher a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
 .wcex {
   --wcex-accent: var(--wcev-stripe, var(--accent-deco));
   --wcex-border: color-mix(in srgb, var(--wcex-accent) 48%, var(--edge));
   --wcex-surface: color-mix(in srgb, var(--panel) 92%, var(--wcex-accent));
   display: grid;
-  gap: 16px;
+  gap: var(--wcex-gap, 16px);
   min-width: 0;
 }
 
@@ -71,31 +99,52 @@
 
 .wcex-grid {
   display: grid;
-  grid-template-columns: minmax(0,1.68fr) minmax(260px,1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 34%);
   align-items: start;
-  gap: 16px;
+  gap: var(--wcex-gap, 16px);
 }
 
 .wcex-main,
 .wcex-side,
-.wcex-progress {
+.wcex-progress,
+.wcex-info {
   min-width: 0;
   display: grid;
-  gap: 13px;
-  justify-items: start;
+  align-content: start;
+  gap: 12px;
+  overflow-wrap: anywhere;
 }
 
 .wcex-side {
-  justify-items: stretch;
+  gap: var(--wcex-gap, 16px);
 }
 
-.wcex-main > .wc-panel-title,
-.wcex-progress > .wc-panel-title {
-  margin-bottom: 0;
-}
-
-.wcex-main > :not(.wc-btn,.wcex-note) {
+.wcex-main > .wc-btn,
+.wcex-progress .wc-btn,
+.wcex-unavailable .wc-btn {
+  justify-self: start;
   max-width: 100%;
+  white-space: normal;
+}
+
+.wc .wcev-page--detail .wcex-grid {
+  animation: wc-rise 160ms cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+.wc .wc-route .wcev-page--detail .wcex-grid .wc-panel {
+  animation: none;
+}
+
+.wc .wcev-page--detail .wc-panel-title {
+  margin: 0 0 4px;
+}
+
+.wc .wcev-page--detail .wcev-other-events > .wc-panel-title {
+  margin-bottom: 12px;
+}
+
+.wcex-info .wcev-tiles {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .wcex-select {
@@ -156,6 +205,7 @@
 
 .wcex-unavailable p {
   margin: 0;
+  line-height: 1.5;
 }
 
 .wcex-pills,
@@ -251,35 +301,6 @@
   font-weight: 700;
 }
 
-@media (max-width: 860px) {
-  .wcex-grid {
-    grid-template-columns: minmax(0,1fr);
-  }
-}
-
-@media (max-width: 630px) {
-  .wcex-tab {
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-    min-height: 56px;
-  }
-
-  .wcex-tab .wcex-icon {
-    flex: 0 0 20px;
-    width: 20px;
-    height: 20px;
-  }
-
-  .wcex-tabs {
-    gap: 2px;
-  }
-
-  .wcex-select {
-    grid-template-columns: minmax(0,1fr);
-  }
-}
-
 .wcex-list li small {
   display: block;
   color: var(--text-2);
@@ -290,7 +311,119 @@
 }
 
 @media (max-width: 860px) {
+  .wcex-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .wcex .wcex-mobile-phase {
     display: flex;
+  }
+
+  .wcex .wcex-desktop-phase {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .wcev-page--detail {
+    --wcex-gap: 12px;
+  }
+
+  .wcev-page--detail .wcev-stage-card.wcev-detail-stage {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+
+  .wcev-detail-stage .wcev-detail-art {
+    position: relative;
+    aspect-ratio: 32 / 15;
+    border-bottom: 2px solid var(--promo-edge);
+  }
+
+  .wcev-detail-stage .wcev-cover-scrim {
+    background: none;
+  }
+
+  .wcev-detail-stage .wcev-stage-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 14px 0;
+    gap: 12px;
+  }
+
+  .wcev-detail-stage .wcev-stage-bottom {
+    padding: 12px 14px 16px;
+  }
+
+  .wcev-detail-stage .wcev-guide-pill {
+    justify-self: start;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .wcev-detail-stage .wcev-emblem-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .wcev-detail-stage .wcev-emblem-text {
+    overflow-wrap: anywhere;
+  }
+
+  .wcev-other-events .wcev-switcher {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wc .wcev-page--detail .wc-panel {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 630px) {
+  .wcex-tab {
+    flex-direction: column;
+    gap: 4px;
+    font-size: .8125rem;
+    min-height: 52px;
+  }
+
+  .wcex-tab .wcex-icon {
+    flex-basis: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .wcex-select {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+@media (max-width: 465px) {
+  .wcex-tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .wcex-tab {
+    grid-column: span 2;
+  }
+
+  .wcex-tab:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .wcex-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc .wcev-page--detail .wcex-grid {
+    animation: none;
   }
 }

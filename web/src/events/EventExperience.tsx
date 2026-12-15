@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Link } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -41,9 +41,10 @@ type Props = {
   milestones: readonly EventMilestone[];
   eventClient?: SupabaseClient | null;
   eventUserId?: string | null;
+  children?: ReactNode;
 };
 
-export default function EventExperience({event,milestones,eventClient,eventUserId}: Props) {
+export default function EventExperience({event,milestones,eventClient,eventUserId,children}: Props) {
   const tr = useCopy();
   const {locale} = useLocale();
   const [tab, setTab] = useState<TabId>('solo');
@@ -112,7 +113,7 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
 
   return (
     <section className="wcex" data-tone={event.tone} aria-label={tr('Hoạt động sự kiện')}>
-      <div className="wcex-mobile-phase wcex-pills" aria-hidden="true"><span className="wcev-pill subtle">{modeName}</span><span className="wcev-pill subtle">{phaseName}</span></div>
+      <div className="wcex-mobile-phase wcex-pills"><span className="wcev-pill subtle">{modeName}</span><span className="wcev-pill subtle">{phaseName}</span></div>
       <nav className="wcex-tabs" aria-label={tr('Hoạt động sự kiện')}>
         {tabs.map(({id,title,icon})=>(
           <button type="button" key={id} className="wcex-tab" aria-pressed={tab === id} onClick={() => {setTab(id);setActionStatus(null);}}>
@@ -132,7 +133,7 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
                   {challenges.map((challenge, position)=><option key={challenge.id} value={position}>{position+1}. {challenge.title}</option>)}
                 </select>
               </label>
-              {practice && <p className="wcex-note">{tr(capReached ? 'Đã đạt giới hạn điểm hôm nay. Bạn vẫn có thể chơi thử.' : 'Chơi thử không tính điểm hoặc phần thưởng.')}</p>}
+              {capReached && <p className="wcex-note">{tr('Đã đạt giới hạn điểm hôm nay. Bạn vẫn có thể chơi thử.')}</p>}
               <EventChallenge
                 key={challenges[index].id}
                 eventId={event.id}
@@ -200,7 +201,7 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
         <aside className="wcex-side">
           <section className="wc-panel wcex-progress" aria-labelledby="wcex-progress-title">
             <h2 id="wcex-progress-title" className="wc-panel-title">{tr('Tiến độ sự kiện')}</h2>
-            <div className="wcex-pills"><span className="wcev-pill subtle">{modeName}</span><span className="wcev-pill subtle">{phaseName}</span></div>
+            <div className="wcex-pills wcex-desktop-phase"><span className="wcev-pill subtle">{modeName}</span><span className="wcev-pill subtle">{phaseName}</span></div>
             {active && progress ? (
               <>
                 <div className="wcex-balances"><b>{tr('{0} xu',number.format(progress.coins))}</b><b>{tr('{0} vé',number.format(progress.tickets))}</b></div>
@@ -237,6 +238,7 @@ export default function EventExperience({event,milestones,eventClient,eventUserI
               </ul>
             </section>
           )}
+          {children}
         </aside>
       </div>
     </section>
