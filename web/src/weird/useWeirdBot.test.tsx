@@ -5,6 +5,7 @@ import {
   advanceWeird,
   DECK_PRESETS,
   type Candidate,
+  chooseBotTurn,
   type CardSide,
   type MoveInput,
   nameOf,
@@ -176,8 +177,40 @@ describe('applyBotActions', () => {
     const ghost = applyBotActions(state, [{ card: 'reinforce', hand: 0, targets: ['d3'], piece: 'n' }], [candidate({ from: 'e2', to: 'e4' })]);
     expect(ghost.actions).toEqual([{ card: 'reinforce', hand: 0, targets: ['d3'], piece: 'n' }, { ghost: null }]);
     expect(ghost.state.turn).toBe('b');
-    expect(ghost.state.cards!.ghost).toMatchObject({ color: 'w', turns: 2 });
+    expect(ghost.state.cards!.ghost).toMatchObject({ color: 'w', turns: 1 });
     expect(at(ghost.state, 'e2')?.type).toBe('p');
+  });
+
+  it.each(['easy', 'medium', 'hard'] as const)('Bot %s giải chiếu thật rồi tiếp tục Lượt Ma v3', (level) => {
+    const cards = carded({ hand: ['reinforce'] }).cards;
+    const start = { ...setup('r6k/7p/8/8/8/8/7P/4K3 w - - 0 1'), cards };
+    const cast = { card: 'reinforce', hand: 0, targets: ['d2'], piece: 'q' } as const;
+    let state = applyBotActions(start, [cast, { ghost: { from: 'e1', to: 'e2' } }], []).state;
+    const check = playAction(state, { from: 'a8', to: 'a1' });
+    if (!check || check === 'forbidden') throw new Error('Missing checking move');
+    state = check.state;
+    const answer = chooseBotTurn(weirdHintSnapshot(state), level, { maxNodes: 100, now: () => 0, random: () => 0 });
+    const defense = applyBotActions(state, answer, []);
+    expect(defense.actions[0]).toHaveProperty('from');
+    expect(defense.actions).not.toContainEqual({ ghost: null });
+    expect(defense.state.cards?.ghost).toMatchObject({ turns: 4, paused: true });
+    const safe = playAction(defense.state, { from: 'h8', to: 'g8' });
+    if (!safe || safe === 'forbidden') throw new Error('Missing non-checking reply');
+    const resumed = chooseBotTurn(weirdHintSnapshot(safe.state), level, { maxNodes: 100, now: () => 0, random: () => 0 });
+    const moved = applyBotActions(safe.state, resumed, []);
+    expect(moved.actions.at(-1)).toHaveProperty('ghost');
+    expect(moved.state.cards?.ghost?.turns).toBe(3);
+  });
+
+  it('Tốt vào ngay tính trọn lượt, không ép máy đi thêm khi đối thủ bị bỏ lượt', () => {
+    const base = carded({ hand: ['reinforce'] });
+    const state = { ...base, cards: { ...base.cards!, skipTurns: { w: false, b: true } } };
+    const pawn = { card: 'reinforce', hand: 0, targets: ['d3'], piece: 'p' } as const;
+    const played = applyBotActions(state, [pawn], [candidate({ from: 'e2', to: 'e4' })]);
+    expect(played.actions).toEqual([pawn]);
+    expect(played.state.turn).toBe('w');
+    expect(played.state.cards?.ghost).toBeNull();
+    expect(at(played.state, 'd3')).toMatchObject({ type: 'p', wait: 0 });
   });
 
   it('lá tính nước đã lập hỏng trên ván thật và không còn nước thật: đánh lá tính nước khác đánh được thay vì ném lỗi', () => {
@@ -285,8 +318,8 @@ describe('useWeirdBot', () => {
       return ghost.state;
     }
     const knight = stateFor('n'), queen = stateFor('q');
-    expect(knight.cards?.ghost?.turns).toBe(2);
-    expect(queen.cards?.ghost?.turns).toBe(7);
+    expect(knight.cards?.ghost?.turns).toBe(1);
+    expect(queen.cards?.ghost?.turns).toBe(4);
     const { create, workers } = fakeWorkers();
     const { rerender } = renderHook(({ state }) =>
       useWeirdBot({ state, botSide: 'b', level: 'medium', onPlayed: vi.fn(), createWorker: create }),

@@ -49,15 +49,26 @@ function cardsView(cards: Cards, side: Color): Cards {
 export function weirdView(state: WeirdState, side: Color): WeirdState {
   const enemy = other(side);
   const hidden = hiddenFrom(state, side);
+  const modern = state.cards?.rules !== 2;
+  const ghost = state.cards?.ghost;
+  const uncertainKing = modern && ghost?.color === enemy && !ghost.paused;
   const seenAs = (piece: Piece, square: number): Piece => {
     const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+    // Never mark only a king which actually moved in secret: that would tell
+    // the opponent the apparent king is a decoy. Its real attacks remain
+    // authoritative when resolving a move.
+    if (uncertainKing && seen.type === 'k') return { ...seen, decoyKing: true };
     return seen.masked && !seen.known ? disguised(seen, square) : seen;
   };
   const board = state.board.map((piece, square) => {
     if (piece?.color !== enemy) return piece;
     return hidden.has(square) ? null : seenAs(piece, square);
   });
-  for (const { piece, fake } of ghostPieces(state, side)) board[fake] = seenAs(piece, fake);
+  for (const { piece, fake } of ghostPieces(state, side)) {
+    const shown = seenAs(piece, fake);
+    const recruit = modern && piece.id === ghost?.pieceId && piece.masked && piece.wait > 0;
+    board[fake] = recruit ? { ...disguised(shown, fake), known: undefined } : shown;
+  }
   // Tốt vừa đi 2 ô đang bị ẩn: không lộ ô qua đường.
   const ep = state.ep !== null && hidden.has(state.ep + (enemy === 'w' ? 8 : -8)) ? null : state.ep;
   return {

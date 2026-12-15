@@ -2,7 +2,7 @@ import type { Color } from '../../rules';
 import type { WeirdState } from '../board';
 import { nextInt } from '../weather/rng';
 import { BONUS_EVERY, BONUS_FROM_PLY, ENERGY_PER_CARD, HAND_LIMIT, START_HAND } from './catalog';
-import type { CardCode, CardSide, Cards, Deck, SwapInput } from './types';
+import { CARD_RULES_VERSION, type CardCode, type CardRulesVersion, type CardSide, type Cards, type Deck, type SwapInput } from './types';
 
 /** Số nước (ply) đã đi: theo thời tiết nếu có, nếu không thì tính từ số nước và lượt. */
 export function plyOf(state: Pick<WeirdState, 'weather' | 'fullmove' | 'turn'>): number {
@@ -31,7 +31,7 @@ export function drawInto(side: CardSide, count: number): CardSide {
 }
 
 /** Khởi tạo bài: xáo mỗi bộ (Trắng trước) bằng RNG khởi từ hạt giống ván, phát START_HAND lá mỗi bên. */
-export function initCards(decks: Record<Color, Deck>, seed: number): Cards {
+export function initCards(decks: Record<Color, Deck>, seed: number, rules: CardRulesVersion = CARD_RULES_VERSION): Cards {
   let rng = (seed ^ 0x9e3779b9) >>> 0;
   const deal = (deck: Deck): CardSide => {
     const [order, next] = shuffle(deck, rng);
@@ -41,6 +41,7 @@ export function initCards(decks: Record<Color, Deck>, seed: number): Cards {
   const w = deal(decks.w);
   const b = deal(decks.b);
   return {
+    rules,
     w,
     b,
     lists: { w: decks.w, b: decks.b },

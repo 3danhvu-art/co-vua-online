@@ -56,6 +56,14 @@
   align-items: stretch;
   gap: var(--card-rail-gap);
 }
+.wcw-phase-action {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding-top: 3px;
+  text-align: center;
+}
+.wcw-phase-action .wc-btn { min-height: 38px; }
 .wcw-table.wcw-card-table .wcw-card-surface {
   min-width: 0;
   display: flex;

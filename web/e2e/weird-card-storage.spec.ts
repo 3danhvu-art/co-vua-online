@@ -60,7 +60,7 @@ for (const [route, key, fields, oldDeck] of [
     await button(page, 'Bắt đầu ván').click();
   } else await button(page, 'Bắt đầu').click();
 
-  await expect.poll(async () => JSON.parse((await read(page, key))!)).toMatchObject({ cardRules: 2 });
+  await expect.poll(async () => JSON.parse((await read(page, key))!)).toMatchObject({ cardRules: 3 });
   expect(JSON.parse((await read(page, archive(key)))!)).toEqual([old]);
   await page.reload();
   await expect(page.getByLabel('Bài trên tay')).toBeVisible();

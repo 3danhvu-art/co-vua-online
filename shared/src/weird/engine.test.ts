@@ -263,13 +263,33 @@ describe('Weird engine', () => {
     let resumed = ok(moved, { from: 'a8', to: 'b8' });
     resumed = ok(resumed, pass);
     resumed = ok(resumed, { from: 'b8', to: 'a8' });
-    resumed = ok(resumed, pass);
-    resumed = ok(resumed, { from: 'a8', to: 'b8' });
     expect(resumed.cards?.ghost).toBeNull();
     const after = analyseWeird(resumed, { mode: 'review', maxDepth: 2 });
     expect(after.specialActions).toBeUndefined();
     expect(after.line).toHaveLength(2);
     expect(after.line.reduce(ok, resumed).turn).toBe('w');
+  });
+
+  it('Review phát lại cả bóng Vua, Tốt giả Trợ Quân, và không gắn nhãn cho giải chiếu trong Lượt Ma', () => {
+    const root = withHand(setup('r6k/7p/8/8/8/8/7P/4K3 w - - 0 1'), 'w', ['reinforce']);
+    const ok = (state: WeirdState, input: WeirdAction) => {
+      const result = playAction(state, input);
+      if (!result || result === 'forbidden') throw new Error('Review action is not legal');
+      return result.state;
+    };
+    const ghost = ok(root, { card: 'reinforce', hand: 0, targets: ['d2'], piece: 'q' });
+    for (const played of [{ ghost: { from: 'e1', to: 'e2' } }, { ghost: { from: 'd2', to: 'd3' } }] as const) {
+      const review = analyseWeird(ghost, { mode: 'review', played, maxDepth: 2, maxNodes: 4096, evaluate: () => 0 });
+      expect(review.specialActions).toBe(true);
+      expect(review.actionLine?.[0]).toEqual(played);
+      review.actionLine!.reduce(ok, ghost);
+      expect(review.keepCard).toBeUndefined();
+    }
+    const checked = ok(ok(ghost, { ghost: null }), { from: 'a8', to: 'a1' });
+    const played = { from: 'e1', to: 'e2' };
+    const review = analyseWeird(checked, { mode: 'review', played, maxDepth: 1 });
+    expect(review).toMatchObject({ depth: 1, specialActions: true, playedScore: expect.any(Number) });
+    expect(review.keepCard).toBeUndefined();
   });
 
   it('Review dùng luật bóng giả cho nước Tốt ăn hụt, rồi vẫn đi tiếp được', () => {

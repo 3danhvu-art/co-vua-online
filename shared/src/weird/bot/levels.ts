@@ -2,9 +2,9 @@ import type { Color } from '../../rules';
 import type { WeirdState } from '../board';
 import { botCardActions, botGhostMove, botReviveMove, botSwap, cardBonus } from '../cards/bot';
 import { CARD_INFO } from '../cards/catalog';
-import type { CardInput } from '../cards/types';
+import type { CardInput, CardRulesVersion } from '../cards/types';
 import { MATE } from '../engine';
-import { isCardAction, isGhostAction, isMoveAction, isReviveAction, legalMoves, playAction, weirdViewStatus, withSeen, type WeirdAction } from '../game';
+import { isCardAction, isGhostAction, isGhostActive, isMoveAction, isReviveAction, legalMoves, playAction, weirdViewStatus, withSeen, type WeirdAction } from '../game';
 import { stateFromHintSnapshot, type WeirdHintSnapshot } from '../view';
 import { evaluateWeirdBot } from './evaluate';
 import { searchWeirdBot, type Candidate } from './search';
@@ -105,17 +105,12 @@ const SPEND = 30;
 /** Phần thời gian của tìm kiếm nước đi khi có lá để xét; phần còn lại chia đều cho các lá. */
 const BASE_SHARE = 0.5;
 
-/** Hành động kết thúc lượt: nước đi, nước giả, phục sinh, lá tính nước (trừ Trợ Quân: còn nước giả theo sau). */
-const endsTurn = (action: WeirdAction) =>
+/** Trợ Quân Tốt v3 đã tính là một lượt ngay, không nối nước của lần đánh lá. */
+const endsTurn = (action: WeirdAction, rules?: CardRulesVersion) =>
   isGhostAction(action)
   || isReviveAction(action)
-  || (isCardAction(action) && CARD_INFO[action.card].costsMove && action.card !== 'reinforce')
+  || (isCardAction(action) && CARD_INFO[action.card].costsMove && (action.card !== 'reinforce' || (rules !== 2 && action.piece === 'p')))
   || isMoveAction(action);
-
-const activeGhost = (state: WeirdState, side: Color) => {
-  const g = state.cards?.ghost;
-  return Boolean(g && g.color === side && g.turns > 0 && !g.paused);
-};
 
 /**
  * Lượt của máy có bài, chỉ trên snapshot góc nhìn của máy: không thấy bài người (chỉ số lá), không mô phỏng
@@ -155,7 +150,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   for (let swap = botSwap(view); swap && act(swap); swap = botSwap(view));
 
   // Pha đi giả của máy (không bị ngắt vì chiếu): chỉ một nước giả.
-  if (activeGhost(view, side)) {
+  if (isGhostActive(view)) {
     if (!act(botGhostMove(view, level !== 'easy', random))) actions.push({ ghost: null });
     return { actions, candidates: [] };
   }
@@ -172,10 +167,10 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
    */
   const playCard = (input: CardInput, after?: Candidate[]): BotTurn => {
     if (!act(input)) return { actions, candidates: moves };
-    if (view.turn === side && activeGhost(view, side)) {
+    if (!endsTurn(input, view.cards?.rules) && view.turn === side && isGhostActive(view)) {
       if (!act(botGhostMove(view, level !== 'easy', random))) actions.push({ ghost: null });
     }
-    if (view.turn !== side || endsTurn(actions[actions.length - 1])) return { actions, candidates: moves };
+    if (view.turn !== side || endsTurn(actions[actions.length - 1], view.cards?.rules)) return { actions, candidates: moves };
     const next = after ?? search(view, deadline).candidates;
     return { actions, candidates: pickCandidate(next, level, random) };
   };
@@ -188,7 +183,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
     const played = playAction(state, input);
     if (!played || played === 'forbidden') return { value: -Infinity };
     let next = played.state;
-    if (next.turn === side && activeGhost(next, side)) {
+    if (!endsTurn(input, next.cards?.rules) && next.turn === side && isGhostActive(next)) {
       const fake = playAction(next, botGhostMove(next, true, random));
       if (!fake || fake === 'forbidden') return { value: -Infinity };
       next = fake.state;
@@ -227,6 +222,6 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
 export function chooseBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: BotTurnOptions = {}): WeirdAction[] {
   const { actions, candidates } = planBotTurn(snapshot, level, opts);
   const last = actions[actions.length - 1];
-  if ((last && endsTurn(last)) || candidates.length === 0) return actions;
+  if ((last && endsTurn(last, snapshot.cards?.rules)) || candidates.length === 0) return actions;
   return [...actions, candidates[0].move];
 }

@@ -166,7 +166,7 @@ export function analyseWeird(
       if (entry) ({ status: entry.status, hasBoardMove: entry.hasBoardMove } = leaf);
       const status = leaf.status;
       if (status.over) return { score: !status.winner ? 0 : status.winner === side ? MATE - ply : -MATE + ply, steps: [] };
-      if (ghostInPlay(position) || position.cards?.pendingRevive || !leaf.hasBoardMove) roundSpecial = true;
+      if (position.cards?.ghost || position.cards?.pendingRevive || !leaf.hasBoardMove) roundSpecial = true;
       return { score: entry ? (entry.score ??= evaluate(position, side)) : evaluate(position, side), steps: [] };
     }
     const status = entry ? (entry.status ??= statusOf(position)) : statusOf(position);
@@ -178,7 +178,7 @@ export function analyseWeird(
     const ghostOwner = isGhostActive(position);
     const revivePending = position.cards?.pendingRevive?.color === position.turn;
     const forcedSpecial = ghostOwner || revivePending;
-    if (!isHint && (ghostInPlay(position) || revivePending || legal.length === 0)) roundSpecial = true;
+    if (!isHint && (position.cards?.ghost || revivePending || legal.length === 0)) roundSpecial = true;
     if (isHint && (ghostInPlay(position) || revivePending || legal.length === 0)) {
       limitedBy = ghostInPlay(position) ? 'ghost' : 'card';
       return null;

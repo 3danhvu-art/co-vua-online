@@ -9,7 +9,9 @@ import {
   cardTargets,
   type Color,
   evaluateWeirdBot,
+  isCardAction,
   isGhostAction,
+  isGhostActive,
   isMoveAction,
   isReviveAction,
   type MoveInput,
@@ -131,6 +133,7 @@ export function applyBotActions(state: WeirdState, actions: readonly WeirdAction
     ended = (isMoveAction(action) && !played.state.cards?.pendingRevive)
       || isGhostAction(action)
       || isReviveAction(action)
+      || (isCardAction(action) && played.state.cards?.turnCard === false)
       || played.state.turn !== current.turn;
     current = played.state;
   };
@@ -139,10 +142,7 @@ export function applyBotActions(state: WeirdState, actions: readonly WeirdAction
     const result = playAction(current, action);
     if (result && result !== 'forbidden') record(action, result);
   }
-  const activeGhost = () => {
-    const g = current.cards?.ghost;
-    return Boolean(g && g.color === side && g.turns > 0 && !g.paused);
-  };
+  const activeGhost = () => current.turn === side && isGhostActive(current);
   const skipGhost = () => {
     const skip = { ghost: null };
     const result = playAction(current, skip);

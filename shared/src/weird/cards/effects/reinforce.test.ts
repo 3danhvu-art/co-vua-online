@@ -4,7 +4,11 @@ import { legalMoves, playAction, type Played, viewMoves, type WeirdAction, weird
 import { at, setup, withWeather } from '../../test-utils';
 import { weirdView } from '../../view';
 import { cardTargets } from '../play';
-import { withHand } from '../test-utils';
+import { withCards, withHand as fixtureHand } from '../test-utils';
+
+// Pin the historical behaviors to v2; v3 has its own regression suite.
+const withHand = (state: WeirdState, ...args: Parameters<typeof fixtureHand> extends [WeirdState, ...infer T] ? T : never) =>
+  fixtureHand(withCards(state, (cards) => ({ ...cards, rules: 2 })), ...args);
 
 const sq = (name: string) => parseSquare(name)!;
 const ok = (state: WeirdState, action: WeirdAction): Played => {

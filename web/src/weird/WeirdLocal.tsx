@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  type Color, type Deck, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
+  type Color, type Deck, CARD_RULES_VERSION, type CardRulesVersion, isGhostActive, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
   type WeirdAction, weirdCanPass, weirdForbiddenReason, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
@@ -13,7 +13,7 @@ import WeirdTour from '../guide/WeirdTour';
 import FacingToggle from '../ui/FacingToggle';
 import { WeirdTable } from '../ui/weird-play';
 import {
-  CARD_RULES_VERSION, ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
+  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 import WeatherBox, { WeatherSquareInfo, useSquareInspection } from './WeatherBox';
@@ -31,7 +31,7 @@ import { LegacyStorageNotice } from './legacyStorage';
  */
 type Saved =
   | { v: 2; white: Loadout; black: Loadout; moves: WeirdAction[]; reviewUnlocked?: true }
-  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: typeof CARD_RULES_VERSION; moves: WeirdAction[]; reviewUnlocked?: true };
+  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; moves: WeirdAction[]; reviewUnlocked?: true };
 const KEY = 'co-vua:weird-chung-may';
 
 const seedOf = (saved: Saved) => (saved.v === 3 ? saved.seed : undefined);
@@ -166,13 +166,14 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const [reviewStep, setReviewStep] = useState<number | null>(null);
   const seed = seedOf(saved);
   const decks = saved.v === 3 ? saved.decks : undefined;
+  const cardRules = saved.v === 3 ? saved.cardRules : undefined;
   // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
   const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn');
-  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks }), [saved.white, saved.black, seed, decks]);
+  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks, cardRules }), [saved.white, saved.black, seed, decks, cardRules]);
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
-  const ghostTurn = !status.over && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0 && !state.cards.ghost.paused;
+  const ghostTurn = !status.over && !state.cards?.pendingRevive && isGhostActive(state);
   const ghostPaused = !status.over && state.cards?.ghost?.color === state.turn && Boolean(state.cards.ghost.paused);
   const reviveTurn = !status.over && state.cards?.pendingRevive?.color === state.turn ? state.cards.pendingRevive : null;
   // Gợi ý tìm nước thật: không dùng được trong pha đi giả hoặc khi đang chọn ô Phục Sinh.
@@ -227,6 +228,12 @@ function Playing({ saved, onChange, onReview, onNew }: {
         {(slots) => (
           <WeirdTable
             cards={slots}
+            cardRules={cardRules}
+            phaseAction={ghostPaused
+              ? <p className="wcw-note">{t(cardRules === 2 ? 'cards.ghostPaused' : 'cards.ghostPausedV3')}</p>
+              : ghostTurn && (
+                <button className="wc-btn" type="button" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>
+              )}
             status={statusText(boardStatus, t)}
             over={boardStatus.over}
             check={!boardStatus.over && boardStatus.check}
@@ -275,14 +282,12 @@ function Playing({ saved, onChange, onReview, onNew }: {
             {boardState.weather && <WeatherBox weather={boardState.weather} />}
             {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
             {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
-            {ghostPaused && <p className="wcw-note">{t('cards.ghostPaused')}</p>}
-            {ghostTurn && <p className="wcw-note">{t('cards.ghostTurn')}</p>}
+            {ghostTurn && <p className="wcw-note">{t(cardRules === 2 ? 'cards.ghostTurn' : 'cards.ghostTurnV3')}</p>}
             {reviveTurn && <p className="wcw-note">{t('cards.reviveTurn', t(PIECE_KIND[reviveTurn.type as keyof typeof PIECE_KIND]))}</p>}
             {status.over ? (
               <WeirdReviewControls step={step} onStep={setReviewStep} start={startingState} state={boardState}
                 actions={saved.moves} onReview={onReview} unlocked={saved.reviewUnlocked} />
             ) : <div className="wcw-actions">
-              {ghostTurn && <button className="wc-btn" onClick={() => play({ ghost: null })}>{t('cards.skipGhost')}</button>}
               {reviveTurn && <button className="wc-btn" onClick={() => play({ revive: null })}>{t('cards.skipRevive')}</button>}
               {canPass && (
                 <button className="wc-btn" data-sfx onClick={pass}>

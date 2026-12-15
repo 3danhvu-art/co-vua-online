@@ -9,7 +9,7 @@ import { ABILITY_INFO } from './catalog';
 import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
 import { cardBlock, cardGivesCheck, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
 import { applySwap, bonusDraw, gainEnergy, initCards, refillFromQueue } from './cards/state';
-import type { CardBlock, CardCode, CardInput, Cards, Deck, GhostInput, PendingRevive, ReviveInput, SwapInput } from './cards/types';
+import type { CardBlock, CardCode, CardInput, CardRulesVersion, Cards, Deck, GhostInput, PendingRevive, ReviveInput, SwapInput } from './cards/types';
 import { decoyAt, dropDecoy, ghostPieces, hiddenFrom, resolveMove, type Resolved } from './cards/hidden';
 import { endGhost, ghostMoves, pauseGhost } from './cards/effects/ghost';
 import { REVIVE_WINDOW_TURNS, reviveSquares } from './cards/effects/revive';
@@ -43,9 +43,9 @@ export const isReviveAction = (a: WeirdAction): a is ReviveInput => 'revive' in 
 export type Loadout = Readonly<Record<string, readonly AbilityCode[]>>;
 
 /** Pha đi giả đang chạy cho bên đến lượt (chưa hết lượt và chưa bị tạm ngắt vì chiếu). */
-export const isGhostActive = (state: Pick<WeirdState, 'cards' | 'turn'>): boolean => {
+export const isGhostActive = (state: WeirdState): boolean => {
   const g = state.cards?.ghost;
-  return Boolean(g && g.color === state.turn && g.turns > 0 && !g.paused);
+  return Boolean(g && g.color === state.turn && g.turns > 0 && !g.paused && (state.cards?.rules === 2 || !weirdInCheck(state)));
 };
 
 /** Khoá thế cờ theo luật thật (cả ability đã dùng / đã lộ, bộ đếm, nước thêm); ô qua đường chỉ tính khi có tốt ăn được. */
@@ -91,7 +91,7 @@ export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[
 export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
 /** decks: bộ bài hai bên (cần seed); không truyền thì ván không có bài. */
-export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck> } = {}): WeirdState {
+export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion } = {}): WeirdState {
   if (options.decks && options.seed === undefined) throw new Error('Ván có bộ bài cần hạt giống (seed).');
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
@@ -106,7 +106,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
     fullmove: 1,
     extra: null,
     weather: options.seed === undefined ? null : initWeather(options.seed),
-    cards: options.decks && options.seed !== undefined ? initCards(options.decks, options.seed) : null,
+    cards: options.decks && options.seed !== undefined ? initCards(options.decks, options.seed, options.cardRules) : null,
   });
 }
 
@@ -158,7 +158,8 @@ function statusOf(state: WeirdState, judgeMaterial: boolean, hasBoardMove = () =
     return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
   }
   const draw = (reason: 'insufficient' | 'threefold' | 'fifty'): Status => ({ over: true, winner: null, reason });
-  if (judgeMaterial && insufficient(state)) return draw('insufficient');
+  const waiting = state.cards?.rules !== 2 && (state.cards?.ghost?.turns ?? 0) > 0;
+  if (judgeMaterial && !waiting && insufficient(state)) return draw('insufficient');
   const key = state.seen[state.seen.length - 1];
   if (state.seen.filter((k) => k === key).length >= 3) return draw('threefold');
   if (state.halfmove >= 100) return draw('fifty');
@@ -289,7 +290,7 @@ function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
     ? state.board.map((p) => (p?.color === state.turn && p.revive > 0 ? { ...p, revive: p.revive - 1 } : p))
     : state.board;
   let ghost = cards.ghost;
-  if (ghost?.paused && ghost.color === mover) {
+  if (cards.rules === 2 && ghost?.paused && ghost.color === mover) {
     const turns = ghost.turns - 1;
     ghost = turns > 0 ? { ...ghost, turns, paused: undefined } : null;
   }
@@ -339,6 +340,10 @@ function hiddenCheck<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; 
     const at: Record<string, number> = {};
     for (const [id, fake] of Object.entries(cards.ghost.at)) {
       if (!alive.has(id)) continue;
+      if (cards.rules !== 2 && id === cards.ghost.pieceId && cards.ghost.turns === 0) {
+        events.push({ type: 'ghostHit', piece: id, square: nameOf(fake) });
+        continue;
+      }
       if (state.board[fake] && !moved.has(fake)) events.push({ type: 'ghostHit', piece: id, square: nameOf(fake) });
       else at[id] = fake;
     }
@@ -352,12 +357,25 @@ function hiddenCheck<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; 
     const ended = endGhost(next);
     return { state: ended.state, events: [...events, ended.event] };
   }
-  if (ghost && ownerTurn && !ghost.paused && inCheck(next.board, next.turn, envOf(next))) {
-    const paused = pauseGhost(next);
-    return { state: paused.state, events: [...events, ...paused.events] };
+  if (ghost && ownerTurn) {
+    if (inCheck(next.board, next.turn, envOf(next))) {
+      const paused = ghost.paused ? { state: next, events: [] } : pauseGhost(next);
+      return { state: paused.state, events: [...events, ...paused.events] };
+    }
+    if (cards.rules !== 2 && ghost.paused) {
+      return { state: { ...next, cards: { ...next.cards!, ghost: { ...ghost, paused: undefined } } }, events };
+    }
   }
   if (ghost?.paused || !viewStuck(full)) return { state: next, events };
   if (ghost) {
+    if (cards.rules !== 2) {
+      // Relinquish only the misleading decoys. Turning an opponent's cramped
+      // view into a real pass must not consume a recruit's remaining wait.
+      const vanished: WeirdEvent[] = ghostPieces(next, other(ghost.color)).map(({ piece, fake }) => (
+        { type: 'ghostHit', piece: piece.id, square: nameOf(fake) }
+      ));
+      return { state: { ...next, cards: { ...next.cards!, ghost: { ...ghost, at: {} } } }, events: [...events, ...vanished] };
+    }
     const ended = endGhost(next);
     return { state: ended.state, events: [...events, ended.event] };
   }
@@ -561,6 +579,10 @@ function jumpsDecoy(state: WeirdState, move: WeirdMove): boolean {
  */
 export function weirdForbiddenReason(state: WeirdState, action: WeirdAction): 'controlled' | 'effect' {
   if (!isMoveAction(action)) return 'controlled';
+  const ghost = state.cards?.ghost;
+  // Keep the same warning when an opponent king is uncertain, whether or
+  // not its visible position is a decoy.
+  if (state.cards?.rules !== 2 && ghost?.color === other(state.turn) && !ghost.paused) return 'controlled';
   const hidden = state.cards ? hiddenFrom(state, state.turn) : new Set<number>();
   if (hidden.size === 0) return 'effect';
   const cleared: WeirdState = { ...state, board: state.board.map((p, i) => (hidden.has(i) ? null : p)) };
@@ -605,7 +627,7 @@ function playCard(state: WeirdState, input: CardInput): Played | 'forbidden' | n
   if (cardBlocked(state, input.card) !== null) return null;
   if (!Number.isInteger(input.hand) || side.hand[input.hand] !== input.card) return null;
   const targets = input.targets ?? [];
-  if (!cardTargets(state, input.card).some((t) => sameTargets(t, targets))) return null;
+  if (!cardTargets(state, input.card, false, input.piece).some((t) => sameTargets(t, targets))) return null;
   const effect = EFFECTS[input.card];
   if (effect.accepts && !effect.accepts(state, { ...input, targets })) return null;
   // Mục tiêu hiện được vì Vua đối thủ ẩn (cardTargets) nhưng luật thật là tạo chiếu: cấm, không đổi gì, không lộ gì.
@@ -617,7 +639,8 @@ function playCard(state: WeirdState, input: CardInput): Played | 'forbidden' | n
   const events: WeirdEvent[] = [{ type: 'card', card: input.card, color, targets }, ...result.events];
   const notation = `[${input.card}${targets.length ? ` ${targets.join(' ')}` : ''}]`;
   // Lá không tính nước, hoặc tính nước mà lượt kết thúc sau (Trợ Quân): chưa đổi lượt.
-  if (!effect.costsMove || effect.keepsTurn) return { state: sameTurn(state, result.state), events, notation };
+  const keepsTurn = typeof effect.keepsTurn === 'function' ? effect.keepsTurn(state, input) : effect.keepsTurn;
+  if (!effect.costsMove || keepsTurn) return { state: sameTurn(state, result.state), events, notation };
 
   // Lá "tính nước" kết thúc lượt như bỏ lượt: bộ đếm của bên đi, đổi lượt, rồi như sau một nước.
   // Bỏ sự kiện pass (không phải bỏ lượt thật), giữ sự kiện của bộ đếm (quân Trợ Quân hiện).
@@ -695,7 +718,7 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
 function playGhost(state: WeirdState, input: GhostInput, projectWeather = false): Played | null {
   const cards = state.cards!;
   const ghost = cards.ghost;
-  if (!ghost || ghost.color !== state.turn || ghost.turns <= 0 || ghost.paused) return null;
+  if (!ghost || !isGhostActive(state)) return null;
   let at = ghost.at;
   if (input.ghost) {
     const { from, to } = input.ghost;
@@ -728,8 +751,9 @@ export function replayWeird(
   actions: readonly WeirdAction[],
   seed?: number,
   decks?: Record<Color, Deck>,
+  cardRules?: CardRulesVersion,
 ) {
-  let state = newWeirdGame(loadouts, { seed, decks });
+  let state = newWeirdGame(loadouts, { seed, decks, cardRules });
   const played: Played[] = [];
   for (const input of actions) {
     const result = playAction(state, input);

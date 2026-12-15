@@ -1,6 +1,9 @@
 import type { Color } from '../../rules';
 import type { PieceType } from '../board';
 
+export type CardRulesVersion = 2 | 3;
+export const CARD_RULES_VERSION = 3 satisfies CardRulesVersion;
+
 /** Mã 11 lá bài hiện tại. */
 export type CardCode =
   | 'cool'
@@ -68,6 +71,8 @@ export type PendingRevive = {
 };
 
 export type Cards = {
+  /** Phiên bản luật gắn với ván để phát lại đúng các hành động cũ. */
+  rules?: CardRulesVersion;
   w: CardSide;
   b: CardSide;
   /** Bộ 20 lá gốc của mỗi bên, công khai. */

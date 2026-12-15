@@ -61,7 +61,7 @@ test('Weird Review phát dần nước giả Trợ Quân và giữ kết quả k
     { from: 'a5', to: 'a4' }, { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' },
     { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
   ];
-  const replay = replayWeird(loadouts, moves, seed, decks);
+  const replay = replayWeird(loadouts, moves, seed, decks, 2);
   expect(weirdStatus(replay.state)).toMatchObject({ over: true, reason: 'checkmate' });
   await page.addInitScript(() => {
     const native = window.Worker;
@@ -199,7 +199,7 @@ test('Weird Bot: chỉ so sánh thẻ với giữ thẻ trong Xem lại, tách n
     { card: 'cool', hand: handIndex(seed, 'cool'), targets: ['a2'] },
     { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' }, { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
   ];
-  const replay = replayWeird(loadouts, moves, seed, decks);
+  const replay = replayWeird(loadouts, moves, seed, decks, 2);
   expect(weirdStatus(replay.state)).toMatchObject({ over: true, reason: 'checkmate' });
   await page.goto('/');
   await signInTestProfile(page);
