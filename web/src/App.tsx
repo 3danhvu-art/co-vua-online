@@ -201,8 +201,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/guide" element={route(<Shell {...chrome} back={back}><GuidePage /></Shell>)} />
         <Route path="/terms" element={route(<Shell {...chrome} back={back}><LegalPage /></Shell>)} />
         <Route path="/legal" element={<Navigate to="/terms" replace />} />
-        <Route path="/events" element={route(<Shell {...chrome} back={back}><EventsPage /></Shell>)} />
-        <Route path="/events/:eventId" element={route(<Shell {...chrome} back="/events"><EventsPage /></Shell>)} />
+        <Route path="/events" element={route(<Shell {...chrome} back={back}><EventsPage eventClient={client} eventUserId={session === undefined ? undefined : userId} /></Shell>)} />
+        <Route path="/events/:eventId" element={route(<Shell {...chrome} back="/events"><EventsPage eventClient={client} eventUserId={session === undefined ? undefined : userId} /></Shell>)} />
         <Route path="/shop" element={accountPage(<ShopPage />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
