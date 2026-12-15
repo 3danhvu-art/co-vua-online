@@ -137,7 +137,7 @@ describe('EventsHub (Thanh sự kiện /menu -> Popup To kiểu Genshin/HSR -> T
     const coverImg = card.querySelector('img.wcev-cover-img') as HTMLImageElement;
     expect(coverImg.getAttribute('src')).toContain('/01-sun-moon/01-sun-moon-cover-640x300.png');
     const motion = card.querySelector('picture source')!;
-    expect(motion.getAttribute('media')).toBe('(prefers-reduced-motion: no-preference)');
+    expect(motion.hasAttribute('media')).toBe(false);
     expect(motion.getAttribute('srcset')).toContain('/01-sun-moon/01-sun-moon-cover-640x300.gif');
 
     fireEvent.click(within(card).getByRole('button', { name: /Xem nhanh/ }));

@@ -65,23 +65,29 @@ for (const [width, size] of [[1280, '1200x156'], [375, '640x200']] as const) {
   });
 }
 
-for (const reducedBy of ['game', 'OS']) {
-  test(`no hero GIF requested on a cold load with reduced motion in the ${reducedBy}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: reducedBy === 'OS' ? 'reduce' : 'no-preference' });
-    const gifs: string[] = [];
-    page.on('request', (req) => {
-      if (req.url().includes(root) && req.url().endsWith('.gif')) gifs.push(req.url());
-    });
-    await openLobby(page, reducedBy === 'game' ? 'reduce' : 'full');
-    await expectHero(page, root + 'vi/horrorfic-lobby-1200x156.png');
-    await chooseLanguage(page, 'zh-TW');
-    await page.setViewportSize({ width: 375, height: 812 });
-    await expectHero(page, root + 'zh-TW/horrorfic-lobby-640x200.png');
-    await page.reload();
-    await expectHero(page, root + 'zh-TW/horrorfic-lobby-640x200.png');
-    expect(gifs).toEqual([]);
+test('Full Motion loads animated hero art at both sizes even when OS motion is reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openLobby(page, 'full');
+  await expectHero(page, root + 'vi/horrorfic-lobby-1200x156.gif');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expectHero(page, root + 'vi/horrorfic-lobby-640x200.gif');
+});
+
+test('no hero GIF requested when the game is set to reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const gifs: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().includes(root) && req.url().endsWith('.gif')) gifs.push(req.url());
   });
-}
+  await openLobby(page, 'reduce');
+  await expectHero(page, root + 'vi/horrorfic-lobby-1200x156.png');
+  await chooseLanguage(page, 'zh-TW');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expectHero(page, root + 'zh-TW/horrorfic-lobby-640x200.png');
+  await page.reload();
+  await expectHero(page, root + 'zh-TW/horrorfic-lobby-640x200.png');
+  expect(gifs).toEqual([]);
+});
 
 test('missing files use the matching still, then legacy artwork with a visible title', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });

@@ -30,8 +30,8 @@ export default function EventArt({ artSet, variant, fallback, theme, ...props }:
 
   return (
     <picture className="wcev-art">
-      {failed !== gif && motion !== 'reduce' && (
-        <source media="(prefers-reduced-motion: no-preference)" srcSet={gif} />
+      {failed !== gif && motion === 'full' && (
+        <source srcSet={gif} />
       )}
       <img
         {...props}
