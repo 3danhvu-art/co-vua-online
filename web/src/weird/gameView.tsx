@@ -3,7 +3,7 @@ import { copyFor } from '../i18n/extended/copy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   envOf, weirdAttacks, type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isReviveAction, isSwapAction, type Loadout, loadoutErrors,
-  type MoveInput, nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
+  type MoveInput, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
   CARD_RULES_VERSION, type CardRulesVersion, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
 import { promotionSfx, skinMoveSfx } from '../audio/skinSfx';
@@ -326,11 +326,7 @@ function visibleEffectEvents(before: WeirdState, after: WeirdState, events: read
   return events.filter((event) => !eventHidden(before, after, event, viewer, unseen));
 }
 
-/** Nước bỏ lượt: nước thêm của Xe gửi ô Xe; bị thời tiết khống chế gửi ô Vua. */
-export function passMove(state: WeirdState): MoveInput | null {
-  const at = state.extra ?? state.board.findIndex((p) => p?.type === 'k' && p.color === state.turn);
-  return at >= 0 ? { from: nameOf(at), to: nameOf(at) } : null;
-}
+export { passMove } from './passMove';
 
 /**
  * Bàn cờ theo góc nhìn của viewer (ván có bài: ẩn quân trong sương, bóng giả, quân Trợ Quân giả dạng).

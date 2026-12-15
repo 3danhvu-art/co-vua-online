@@ -20,6 +20,7 @@ import {
   playWeird,
   stateFromHintSnapshot,
   toMoveInput,
+  weirdCanPass,
   weirdHintSnapshot,
   weirdLegalMoves,
   type WeirdAction,
@@ -27,6 +28,7 @@ import {
   weirdStatus,
 } from 'shared';
 import type { BotRequest, BotResponse } from './bot.worker';
+import { passMove } from './passMove';
 
 export interface BotWorker {
   onmessage: ((event: MessageEvent<BotResponse>) => void) | null;
@@ -82,6 +84,13 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
   ];
   for (const { move } of order) {
     const result = attempt(toMoveInput(move));
+    if (result) return result;
+  }
+  // Chỉ dùng quyền bỏ lượt đã hiện cho người chơi; không chọn nước thật từ quân/ô đang ẩn.
+  // Bóng giả hoặc sương có thể khiến góc nhìn của Worker không sinh nước bỏ lượt này.
+  if (weirdCanPass(state)) {
+    const pass = passMove(state);
+    const result = pass && attempt(pass);
     if (result) return result;
   }
   throw new Error('Weird bot: không có nước đi được (ván đã xong?)');
