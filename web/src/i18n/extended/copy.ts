@@ -1,5 +1,6 @@
 import type { Locale, Translate } from '../locale';
 import { localeOf } from '../locale';
+import { translateEventCopy } from './eventExperienceCopy';
 import sourceIndex from './index.json';
 import enUS from './en-US.json';
 import enGB from './en-GB.json';
@@ -17,7 +18,7 @@ const catalogs: Record<Locale, Readonly<Record<string, string>>> = {
 /** Legacy editorial copy is keyed by its original text in the inventory. Do not send IDs or paths here. */
 export function translateCopy(locale: Locale, source: string, ...values: readonly (number | string)[]): string {
   const key = Object.hasOwn(sourceKeys, source.trim()) ? sourceKeys[source.trim()] : undefined;
-  const translated = ((key && catalogs[locale][key]) || source)
+  const translated = ((key && catalogs[locale][key]) || translateEventCopy(locale, source.trim()) || source)
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   return translated.replace(/\{(\d+)\}/g, (full, i: string) => String(values[Number(i)] ?? full));
 }

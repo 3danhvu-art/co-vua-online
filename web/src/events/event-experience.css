@@ -1,0 +1,296 @@
+/* Only the new dedicated event experience; the event index and hub are untouched. */
+.wcex {
+  --wcex-accent: var(--wcev-stripe, var(--accent-deco));
+  --wcex-border: color-mix(in srgb, var(--wcex-accent) 48%, var(--edge));
+  --wcex-surface: color-mix(in srgb, var(--panel) 92%, var(--wcex-accent));
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.wcex[data-tone='crimson'],
+.wcev-detail-stage[data-tone='crimson'] {
+  /* The approved Horrorfic skin art uses blue spectral flames, not lava. */
+  --wcev-tint: color-mix(in srgb, var(--promo-bg) 71%, var(--ice-bg) 29%);
+  --wcev-stripe: var(--guide-great);
+}
+
+.wcex-tabs {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+}
+
+.wcex-tab {
+  min-width: 0;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font: 700 14px / 1.25 var(--font-pixel);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.wcex-tab[aria-pressed='true'] {
+  border-color: var(--wcex-border);
+  background: var(--wcex-surface);
+  box-shadow: inset 0 -3px var(--wcex-accent);
+  color: var(--text);
+}
+
+.wcex-tab:hover:not([aria-pressed='true']) {
+  color: var(--text);
+  border-color: var(--edge);
+}
+
+.wcex-tab:focus-visible,
+.wcex-select select:focus-visible {
+  outline: 2px solid var(--accent-deco);
+  outline-offset: 2px;
+}
+
+.wcex-icon {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+  fill: none;
+}
+
+.wcex-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.68fr) minmax(260px,1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.wcex-main,
+.wcex-side,
+.wcex-progress {
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+  justify-items: start;
+}
+
+.wcex-side {
+  justify-items: stretch;
+}
+
+.wcex-main > .wc-panel-title,
+.wcex-progress > .wc-panel-title {
+  margin-bottom: 0;
+}
+
+.wcex-main > :not(.wc-btn,.wcex-note) {
+  max-width: 100%;
+}
+
+.wcex-select {
+  display: grid;
+  justify-self: stretch;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.wcex-select select {
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 2px solid var(--wcex-border);
+  background: var(--wcex-surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.wcex .wc-btn:disabled {
+  cursor: not-allowed;
+  opacity: .67;
+}
+
+.wcex-note,
+.wcex-feedback,
+.wcex-wait p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.wcex-feedback:empty {
+  margin: 0;
+  position: absolute;
+}
+
+.wcex-feedback:not(:empty) {
+  border-left: 3px solid var(--wcex-accent);
+  padding-left: 9px;
+  color: var(--text);
+}
+
+.wcex-unavailable {
+  justify-self: stretch;
+  background: var(--wcex-surface);
+  border: 1px solid var(--wcex-border);
+  display: grid;
+  gap: 9px;
+  align-content: start;
+  justify-items: start;
+  padding: 17px;
+}
+
+.wcex-unavailable p {
+  margin: 0;
+}
+
+.wcex-pills,
+.wcex-balances {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wcex-balances b {
+  border: 1px solid var(--edge);
+  background: var(--page);
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wcex-wait {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+}
+
+.wcex-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: 14px;
+}
+
+.wcex-progress progress {
+  width: 100%;
+  min-width: 0;
+  height: 10px;
+  accent-color: var(--wcex-accent);
+}
+
+.wcex-odds {
+  width: 100%;
+}
+
+.wcex-odds summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.wcex-list {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wcex-odds .wcex-list {
+  margin-top: 8px;
+}
+
+.wcex-list li {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--edge);
+  background: var(--page);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.wcex-list li progress {
+  grid-column: 1 / -1;
+}
+
+.wcex-dates {
+  display: grid;
+  margin: 0;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.wcex-dates dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .wcex-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+@media (max-width: 630px) {
+  .wcex-tab {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    min-height: 56px;
+  }
+
+  .wcex-tab .wcex-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .wcex-tabs {
+    gap: 2px;
+  }
+
+  .wcex-select {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+.wcex-list li small {
+  display: block;
+  color: var(--text-2);
+}
+
+.wcex .wcex-mobile-phase {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .wcex .wcex-mobile-phase {
+    display: flex;
+  }
+}

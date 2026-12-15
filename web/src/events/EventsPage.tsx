@@ -1,4 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import EventArt from './EventArt';
+import EventExperience from './EventExperience';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useMemo, useState } from 'react';
@@ -16,7 +18,9 @@ import './events.css';
 import EventsModal from './EventsModal';
 import { markAllEventsRead, markEventRead } from './storage';
 
-export default function EventsPage() {
+type Props = { eventClient?: SupabaseClient | null; eventUserId?: string | null };
+
+export default function EventsPage({eventClient,eventUserId}: Props = {}) {
   const tr = useCopy();
   const { locale } = useLocale();
   const { eventId } = useParams<{ eventId?: string }>();
@@ -66,7 +70,6 @@ export default function EventsPage() {
             <div className="wcev-stage-heading">
               <div className="wcev-stage-meta">
                 <span className="wcev-pill">{detailEvent.badge}</span>
-                <span className="wcev-pill subtle">{detailEvent.statusText}</span>
               </div>
               <h1>
                 <span className="wcev-title-star" aria-hidden="true">✦</span>
@@ -116,42 +119,16 @@ export default function EventsPage() {
           </div>
         </header>
 
+        <EventExperience
+          key={JSON.stringify([detailEvent.id, eventUserId])}
+          event={detailEvent}
+          milestones={milestones}
+          eventClient={eventClient}
+          eventUserId={eventUserId}
+        />
+
         <div className="wcev-detail-grid">
           <div className="wcev-detail-col">
-            <section className="wc-panel">
-              <div className="wcev-stage-meta">
-                <span className="wcev-pill">{detailEvent.badge}</span>
-                <span className="wcev-pill subtle">{detailEvent.statusText}</span>
-              </div>
-              <p className="wcev-stage-desc" style={{ marginTop: 10 }}>
-                {detailEvent.summary}
-              </p>
-            </section>
-
-            {milestones.length > 0 && (
-              <section className="wc-panel">
-                <h2 className="wc-panel-title">{tr("Tiến độ thử thách của bạn")}</h2>
-                <div className="wcev-milestones">
-                  {milestones.map((ms) => {
-                    const pct = Math.round((ms.current / ms.target) * 100);
-                    return (
-                      <div key={ms.id} className="wcev-ms-item">
-                        <div className="wcev-ms-top">
-                          <span>{ms.label}</span>
-                          <b>
-                            {ms.current}/{ms.target} · {ms.reward}
-                          </b>
-                        </div>
-                        <div className="wcev-ms-track" aria-hidden="true">
-                          <div className="wcev-ms-fill" style={{ width: `${pct}%` }} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
             <section className="wc-panel">
               <h2 className="wc-panel-title">{tr("Thể lệ & Hướng dẫn tham gia")}</h2>
               <ol className="wcev-rules">
