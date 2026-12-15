@@ -110,7 +110,8 @@ describe('searchWeirdBot', () => {
     expect(result.candidates.every(({ move }) => playAction(root, move) !== null)).toBe(true);
   });
 
-  it.each([ghostBeforePush(0), ghostBeforePush(2, true)])('search: Ma đã hết hoặc tạm ngắt vẫn được đi quân thật (%#)', (root) => {
+  it.each([ghostBeforePush(0), ghostBeforePush(2, true)])('search: luật v2 Ma đã hết hoặc tạm ngắt vẫn được đi quân thật (%#)', (fixture) => {
+    const root = { ...fixture, cards: { ...fixture.cards!, rules: 2 as const } };
     const forced = child(root, push);
     expect(playAction(forced, { from: 'c6', to: 'e5' })).not.toBeNull();
     expect(searchWeirdBot(root, { maxDepth: 1, evaluate: pawnOnE5 }).candidates.find(({ move }) => move.to === 'e5')?.score).toBe(-400);

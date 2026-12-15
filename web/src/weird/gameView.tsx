@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   envOf, weirdAttacks, type AbilityCode, type Color, type Deck, deckErrors, hiddenFrom, isCardAction, isGhostAction, isMoveAction, isReviveAction, isSwapAction, type Loadout, loadoutErrors,
   type MoveInput, nameOf, type Played, type PieceType, newWeirdGame, replayWeird, type Status, type WeirdAction, weirdCheckHidden, type WeirdEvent,
-  type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
+  CARD_RULES_VERSION, type CardRulesVersion, type WeirdPiece, type WeirdState, weirdStatus, type WeirdStatus, weirdView,
 } from 'shared';
 import { promotionSfx, skinMoveSfx } from '../audio/skinSfx';
 import { outcomeSfx, playResultOrMove, useSfxSkin } from '../audio/chessSfx';
@@ -28,8 +28,7 @@ import { archiveBeforeReplacing, readStored } from './legacyStorage';
  * Phần bản lưu đủ để dựng lại ván: `moves` là danh sách hành động (nước đi, đánh bài, đổi bài, nước giả);
  * bản lưu cũ chỉ có nước đi và không có `decks` (ván không bài).
  */
-export const CARD_RULES_VERSION = 2;
-export type GameRecord = { cardRules?: typeof CARD_RULES_VERSION; white: Loadout; black: Loadout; seed?: number; decks?: Record<Color, Deck>; moves: readonly WeirdAction[] };
+export type GameRecord = { cardRules?: CardRulesVersion; white: Loadout; black: Loadout; seed?: number; decks?: Record<Color, Deck>; moves: readonly WeirdAction[] };
 
 export const loadoutsOf = ({ white, black }: Pick<GameRecord, 'white' | 'black'>): Record<Color, Loadout> => ({ w: white, b: black });
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
@@ -41,9 +40,9 @@ export function isPlayable(data: Partial<GameRecord>): data is GameRecord {
     if (!Array.isArray(data.moves) || !data.white || !data.black) return false;
     if (loadoutErrors('w', data.white).length || loadoutErrors('b', data.black).length) return false;
     // Even an old deck with only valid codes may produce a different match under the new rules.
-    if (data.decks && (data.cardRules !== CARD_RULES_VERSION
+    if (data.decks && ((data.cardRules !== 2 && data.cardRules !== CARD_RULES_VERSION)
       || deckErrors(data.decks.w ?? []).length || deckErrors(data.decks.b ?? []).length)) return false;
-    replayWeird(loadoutsOf(data as GameRecord), data.moves, data.seed, data.decks); // ném lỗi nếu hỏng
+    replayWeird(loadoutsOf(data as GameRecord), data.moves, data.seed, data.decks, data.cardRules); // ném lỗi nếu hỏng
     return true;
   } catch {
     return false;
@@ -137,9 +136,9 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   // Âm thanh kết ván theo phe của người chơi (đấu máy); hai người một máy thì không có phe riêng.
   const perspectiveColor = seenBy === 'turn' || seenBy === null ? undefined : seenBy;
   const { t } = useLocale();
-  const { white, black, seed, decks, moves } = record;
-  const { state, played } = useMemo(() => replayWeird({ w: white, b: black }, moves, seed, decks), [white, black, seed, decks, moves]);
-  const start = useMemo(() => newWeirdGame({ w: white, b: black }, { seed, decks }), [white, black, seed, decks]);
+  const { white, black, seed, decks, moves, cardRules } = record;
+  const { state, played } = useMemo(() => replayWeird({ w: white, b: black }, moves, seed, decks, cardRules), [white, black, seed, decks, moves, cardRules]);
+  const start = useMemo(() => newWeirdGame({ w: white, b: black }, { seed, decks, cardRules }), [white, black, seed, decks, cardRules]);
   const status = weirdStatus(state);
   const viewer = status.over ? null : seenBy === 'turn' ? state.turn : seenBy;
   const before = (i: number) => (i === 0 ? start : played[i - 1].state);

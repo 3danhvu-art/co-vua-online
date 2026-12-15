@@ -39,7 +39,7 @@ const store = (seed: number, actions: readonly WeirdAction[]) =>
 
 /** Chạy hành động, lá chỉ ghi mã (vị trí trên tay tìm lúc chạy); trả danh sách đầy đủ và thế cuối. */
 function run(seed: number, steps: readonly (WeirdAction | { play: CardCode; targets?: string[]; piece?: 'n' })[]) {
-  let state: WeirdState = newWeirdGame(LOADOUTS, { seed, decks: TRICK });
+  let state: WeirdState = newWeirdGame(LOADOUTS, { seed, decks: TRICK, cardRules: 2 });
   const actions: WeirdAction[] = [];
   for (const step of steps) {
     const action: WeirdAction = 'play' in step
@@ -197,7 +197,7 @@ describe('hai người một máy: màn chuyền máy và ẩn thông tin', () =
       { from: 'd7', to: 'd6' },
       { ghost: null },
     ]);
-    const { played } = replayWeird(LOADOUTS, revealed, rSeed, TRICK);
+    const { played } = replayWeird(LOADOUTS, revealed, rSeed, TRICK, 2);
     expect(played.at(-1)!.events).toContainEqual({ type: 'reveal', piece: expect.any(String), square: 'e3', as: 'n' });
     store(rSeed, revealed);
     render(<WeirdLocal />);

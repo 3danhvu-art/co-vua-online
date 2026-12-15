@@ -9,6 +9,7 @@ import { PixelDialog } from '../ui/components';
 import { CARD, cardIcon } from '../ui/game-data';
 import { EnergyBar, OpponentCards } from '../ui/weird';
 import type { WeirdCardSlots } from '../ui/weird-play';
+import { cardTextKey } from './cardCopy';
 import CardFan, { CardBackFace, CardBackFan, CardFace } from './CardFan';
 
 /** Chữ ngắn cho lý do lá không đánh được. */
@@ -96,7 +97,8 @@ export function useCardPlay(state: WeirdState, act: (action: CardInput) => void)
   function pick(square: string, piece?: CardInput['piece']) {
     if (!card || selected === null) return;
     const next = [...picked, square];
-    const matching = targets.filter((set) => next.every((sq, i) => set[i] === sq));
+    const available = card === 'reinforce' ? cardTargets(state, card, false, piece) : targets;
+    const matching = available.filter((set) => next.every((sq, i) => set[i] === sq));
     if (!matching.length) return;
     if (matching.some((set) => set.length === next.length)) {
       cancel();
@@ -107,7 +109,7 @@ export function useCardPlay(state: WeirdState, act: (action: CardInput) => void)
   function castOn(hand: number, square: string, piece?: CardInput['piece']): boolean {
     const code = state.cards?.[state.turn].hand[hand];
     if (!code || cardBlocked(state, code)) return false;
-    const sets = cardTargets(state, code);
+    const sets = cardTargets(state, code, false, piece);
     const matching = sets.filter((set) => set[0] === square);
     if (!matching.length) return false;
     if (matching.some((set) => set.length === 1)) {
@@ -189,7 +191,7 @@ export default function CardPanel({
       {children({
         energy: <EnergyBar points={mine.energy / 2} />,
         backs: <CardBackFan count={cards[enemy].hand.length} animate={animateMode === 'live'} />,
-        hand: <CardFan key={side} hand={mine.hand} reasons={reasons} side={side} selected={selected}
+        hand: <CardFan key={side} hand={mine.hand} reasons={reasons} side={side} selected={selected} cardRules={cards.rules}
           animateMode={animateMode}
           deckCount={mine.deck.length}
           playedCount={mine.played}
@@ -227,7 +229,7 @@ export default function CardPanel({
         illustration={previewed && (
           <div className="wcw-preview-face">
             <div className="wcw-preview-flipper" data-flipped={showBack}>
-              <CardFace code={previewed} variant="preview" active={!showBack} />
+              <CardFace code={previewed} cardRules={cards.rules} variant="preview" active={!showBack} />
               <CardBackFace category={CARD[previewed].category} active={showBack} />
             </div>
           </div>
@@ -244,7 +246,7 @@ export default function CardPanel({
       >
         {previewed && (
           <>
-            <p>{t(CARD[previewed].text)}</p>
+            <p>{t(cardTextKey(previewed, cards.rules))}</p>
             {previewIndex !== null && reasons[previewIndex] && <p>{reasons[previewIndex]}</p>}
           </>
         )}

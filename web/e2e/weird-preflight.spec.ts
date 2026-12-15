@@ -14,7 +14,7 @@ for (const level of ['easy', 'medium', 'hard'] as const satisfies readonly BotLe
     const black = presetFor('b', PRESETS[2]);
     const seed = 7;
     const decks = { w: DECK_PRESETS[0].deck, b: DECK_PRESETS[1].deck };
-    const saved = { v: 1, cardRules: 2, level, human: 'b', white, black, seed, decks, moves: [] };
+    const saved = { v: 1, cardRules: 3, level, human: 'b', white, black, seed, decks, moves: [] };
     await page.addInitScript(() => {
       const stats: Stats = { request: null, saved: null, reviewWorkers: 0 };
       Object.assign(window, { releasePreflightStats: stats });
@@ -66,7 +66,7 @@ for (const level of ['easy', 'medium', 'hard'] as const satisfies readonly BotLe
     const elapsed = observed.saved!.at - observed.request!.at;
     expect(elapsed).toBeGreaterThanOrEqual(490); // Startup is measured by the hook before postMessage.
     expect(elapsed).toBeLessThan(8_500); // Allow rendering and scheduler jitter on the runner.
-    const replay = replayWeird({ w: white, b: black }, observed.saved!.moves, seed, decks);
+    const replay = replayWeird({ w: white, b: black }, observed.saved!.moves, seed, decks, 3);
     expect(replay.played).toHaveLength(observed.saved!.moves.length);
     console.log(JSON.stringify({ preflight: 'bot-ui', level, elapsed: Math.round(elapsed), actions: observed.saved!.moves,
       reviewWorkers: observed.reviewWorkers }));

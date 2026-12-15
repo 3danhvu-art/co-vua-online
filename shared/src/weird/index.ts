@@ -8,6 +8,7 @@ export {
   cardBlocked,
   isCardAction,
   isGhostAction,
+  isGhostActive,
   isMoveAction,
   isReviveAction,
   isSwapAction,

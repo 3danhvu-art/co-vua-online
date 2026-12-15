@@ -1,3 +1,4 @@
+import type { CardRulesVersion } from 'shared';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useEffect, useId, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router';
@@ -25,14 +26,16 @@ export function QuickHelpModal({
   onClose,
   initialTab = 'ability',
   showWeirdTourReplay = false,
+  cardRules,
 }: {
   open: boolean;
   onClose: () => void;
   initialTab?: QuickHelpTab;
   showWeirdTourReplay?: boolean;
+  cardRules?: CardRulesVersion;
 }) {
   const tr = useCopy();
-  const { ABILITY_GUIDES, BOARD_MARKERS, CARD_ENERGY, CARD_GUIDES, MOVE_KIND_GUIDES, PIECE_TAG_GUIDES, WEATHER_GUIDES } = useGuideContent();
+  const { ABILITY_GUIDES, BOARD_MARKERS, CARD_ENERGY, CARD_GUIDES, MOVE_KIND_GUIDES, PIECE_TAG_GUIDES, WEATHER_GUIDES } = useGuideContent(cardRules);
   const { t } = useLocale();
   const inRouter = useInRouterContext();
   const [tab, setTab] = useState<QuickHelpTab>(initialTab);
@@ -247,11 +250,13 @@ export function QuickHelpButton({
   compact = false,
   className = '',
   showWeirdTourReplay = false,
+  cardRules,
 }: {
   initialTab?: QuickHelpTab;
   compact?: boolean;
   className?: string;
   showWeirdTourReplay?: boolean;
+  cardRules?: CardRulesVersion;
 }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
@@ -273,6 +278,7 @@ export function QuickHelpButton({
         onClose={() => setOpen(false)}
         initialTab={initialTab}
         showWeirdTourReplay={showWeirdTourReplay}
+        cardRules={cardRules}
       />
     </>
   );

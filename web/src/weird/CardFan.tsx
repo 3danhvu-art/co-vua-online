@@ -2,7 +2,7 @@ import {
   type CSSProperties, type PointerEvent, useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { CARD_INFO, type CardCode, type Color } from 'shared';
+import { CARD_INFO, type CardCode, type CardRulesVersion, type Color } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import { CARD, type CardCategory, cardBack, cardCostIcon, cardFrame, cardIcon } from '../ui/game-data';
 import '../ui/weird-card-table.css';
@@ -11,6 +11,7 @@ import {
   reconcileHandUids, snapshotSlotRects, spawnCastPing, spawnOverflowFlyers, springReturnCard,
 } from './cardMotion';
 import { type CardMode, NO_TARGET_CARDS } from './CardPanel';
+import { cardTextKey } from './cardCopy';
 
 const DRAG_THRESHOLD = 8;
 const TOUCH_AIM_OFFSET_Y = 46;
@@ -23,8 +24,9 @@ function fanStyle(index: number, count: number): CSSProperties {
   } as CSSProperties;
 }
 
-export function CardFace({ code, variant = 'hand', active = true }: {
+export function CardFace({ code, cardRules, variant = 'hand', active = true }: {
   code: CardCode;
+  cardRules?: CardRulesVersion;
   variant?: 'hand' | 'preview' | 'setup';
   active?: boolean;
 }) {
@@ -49,7 +51,7 @@ export function CardFace({ code, variant = 'hand', active = true }: {
       <span className="wcw-card-art-slot">
         <img className="wcw-card-emblem" src={cardIcon(code)} alt="" draggable={false} />
       </span>
-      <span className="wcw-card-effect">{t(CARD[code].text)}</span>
+      <span className="wcw-card-effect">{t(cardTextKey(code, cardRules))}</span>
     </span>
   );
 }
@@ -178,6 +180,7 @@ type DynamicOverlay =
 
 export default function CardFan({
   hand,
+  cardRules,
   side,
   reasons,
   selected,
@@ -193,6 +196,7 @@ export default function CardFan({
   onPreview,
 }: {
   hand: readonly CardCode[];
+  cardRules?: CardRulesVersion;
   side: Color;
   reasons: readonly (string | null)[];
   selected: number | null;
@@ -838,7 +842,7 @@ export default function CardFan({
             >
               <span className="wcw-card-motion">
                 <span className="wcw-card-flipper">
-                  <CardFace code={code} />
+                  <CardFace code={code} cardRules={cardRules} />
                   <CardBackFace category={CARD[code].category} active={false} />
                 </span>
               </span>
@@ -927,7 +931,7 @@ export default function CardFan({
             >
               {overlay.castReady && <span className="wcw-drag-cast-tag">{t('cards.dropToUse')}</span>}
               <div ref={ghostInnerRef} className="wcw-card-ghost-inner">
-                <CardFace code={overlay.code} />
+                <CardFace code={overlay.code} cardRules={cardRules} />
               </div>
             </div>
           )}

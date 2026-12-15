@@ -32,9 +32,12 @@ export function botCardActions(state: WeirdState, limit: number): CardInput[] {
     if (cardBlocked(state, card) !== null) continue;
     const effect = EFFECTS[card];
     const index = hand.indexOf(card);
-    const inputs = cardTargets(state, card)
+    const targets = cardTargets(state, card);
+    const pawns = card === 'reinforce' ? new Set(cardTargets(state, card, false, 'p').map((row) => row.join(' '))) : null;
+    const inputs = targets
       .flatMap((targets): CardInput[] =>
-        card === 'reinforce' ? PLACED.map((piece) => ({ card, hand: index, targets, piece })) : [{ card, hand: index, targets }])
+        card === 'reinforce' ? PLACED.filter((piece) => piece !== 'p' || pawns?.has(targets.join(' ')))
+          .map((piece) => ({ card, hand: index, targets, piece })) : [{ card, hand: index, targets }])
       .filter((input) => !effect.accepts || effect.accepts(state, input));
     const ranked = inputs.length <= limit ? inputs : inputs
       .map((input) => ({

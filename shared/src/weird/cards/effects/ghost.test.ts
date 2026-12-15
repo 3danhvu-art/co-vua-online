@@ -6,9 +6,13 @@ import { PRESETS, presetFor } from '../../loadout';
 import { at, setup } from '../../test-utils';
 import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from '../../view';
 import { cardTargets } from '../play';
-import { TEST_DECK, withHand } from '../test-utils';
+import { TEST_DECK, withCards, withHand as fixtureHand } from '../test-utils';
 import type { CardCode } from '../types';
 import { ghostMoves } from './ghost';
+
+// Pin the historical behaviors to v2; v3 has its own regression suite.
+const withHand = (state: WeirdState, ...args: Parameters<typeof fixtureHand> extends [WeirdState, ...infer T] ? T : never) =>
+  fixtureHand(withCards(state, (cards) => ({ ...cards, rules: 2 })), ...args);
 
 const sq = (name: string) => parseSquare(name)!;
 const ok = (state: WeirdState, action: WeirdAction): Played => {
@@ -287,9 +291,9 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     const LOADOUTS = { w: presetFor('w', PRESETS[0]), b: presetFor('b', PRESETS[0]) };
     const decks: Record<Color, readonly CardCode[]> = { w: TEST_DECK, b: TEST_DECK };
     const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((n) =>
-      newWeirdGame(LOADOUTS, { seed: n, decks }).cards!.w.hand.includes('reinforce'),
+      newWeirdGame(LOADOUTS, { seed: n, decks, cardRules: 2 }).cards!.w.hand.includes('reinforce'),
     )!;
-    const g = newWeirdGame(LOADOUTS, { seed, decks });
+    const g = newWeirdGame(LOADOUTS, { seed, decks, cardRules: 2 });
     const actions: WeirdAction[] = [
       { card: 'reinforce', hand: g.cards!.w.hand.indexOf('reinforce'), targets: ['a3'], piece: 'n' },
       { ghost: { from: 'g1', to: 'f3' } },
@@ -298,7 +302,7 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     ];
     let state = g;
     for (const a of actions) state = ok(state, a).state;
-    const replayed = replayWeird(LOADOUTS, actions, seed, decks);
+    const replayed = replayWeird(LOADOUTS, actions, seed, decks, 2);
     expect(replayed.state.cards!.ghost).toEqual({ color: 'w', turns: 1, at: { g1: sq('f3'), b1: sq('c3') }, pieceId: 'Rw1' });
     expect(replayed.state.cards).toEqual(state.cards);
     expect(replayed.state.seen).toEqual(state.seen);

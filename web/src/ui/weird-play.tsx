@@ -1,3 +1,4 @@
+import type { CardRulesVersion } from 'shared';
 import { copyFor } from '../i18n/extended/copy';
 /**
  * Weird local (two players, one screen): loadout setup and the play table.
@@ -268,7 +269,7 @@ export type WeirdCardSlots = { hand: ReactNode; backs: ReactNode; energy: ReactN
 
 export function WeirdTable({
   status, over, check, turn, moveNumber, names, board, piece, pieceSrc, log, blocked, moves, canUndo, onUndo, onNew, onFlip, children,
-  title, subtitle, undoLabel, sideLabels, facingToggle, squarePick, squareInfo, cards,
+  title, subtitle, undoLabel, sideLabels, facingToggle, squarePick, squareInfo, cards, cardRules, phaseAction,
 }: {
   /** Status line from the localized game status, e.g. "Lượt Trắng". Kept alone in the role="status" element. */
   status: string;
@@ -303,6 +304,9 @@ export function WeirdTable({
   squarePick?: { square: string } | null;
   squareInfo?: ReactNode;
   cards?: WeirdCardSlots;
+  cardRules?: CardRulesVersion;
+  /** Mandatory-turn action next to the board, never hidden in the mobile record tab. */
+  phaseAction?: ReactNode;
 }) {
   const { t } = useLocale();
   const [showMatch, setShowMatch] = useState(false);
@@ -372,6 +376,7 @@ export function WeirdTable({
         {cards
           ? <><div className="wcw-card-surface" ref={surface}>{board}</div>{cards.energy}</>
           : board}
+        {phaseAction && <div className="wcw-phase-action">{phaseAction}</div>}
       </div>
       {cards && <div className="wcw-card-bottom">{cards.hand}</div>}
       <div className="wcw-switch wc-board-tabs">
@@ -403,7 +408,7 @@ export function WeirdTable({
             {cards && <a className="wc-btn" href={`${import.meta.env.BASE_URL}menu`}>{t('back')}</a>}
             <button className={`wc-btn${over ? ' primary' : ''}`} onClick={onNew}><Icon name="plus" />{t('newGame')}</button>
           </div>
-          {cards && <div className="wcw-card-tools">{facingToggle}<QuickHelpButton initialTab="cards" compact className="wcw-help-btn" showWeirdTourReplay /></div>}
+          {cards && <div className="wcw-card-tools">{facingToggle}<QuickHelpButton initialTab="cards" cardRules={cardRules} compact className="wcw-help-btn" showWeirdTourReplay /></div>}
           {!cards && facingToggle}
           {cards?.info}
         </Panel>

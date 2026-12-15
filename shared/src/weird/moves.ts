@@ -106,7 +106,7 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
 export function attacks(board: Board, square: number, env: Env = NO_ENV): number[] {
   const piece = board[square]!;
   // Quân đóng băng không với tới đâu; Mã suy yếu không có nước; quân Trợ Quân đang chờ không chiếu, không ăn.
-  if (piece.masked || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0)) return [];
+  if (piece.masked || piece.decoyKing || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0)) return [];
   const range = limitOf(piece, square, env);
   const reach = reachOf(board, square, piece, range, env);
   if (env === NO_ENV && piece.weak === 0 && piece.chill === 0) return reach;
@@ -304,11 +304,14 @@ export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; r
  * và cho mọi Tốt bị Fear (R1). Gọi trước hiệu ứng nên buff / Fear vừa nhận trong nước này không giảm.
  * Quân Trợ Quân hết chờ thì hiện loại thật (sự kiện reveal vào events).
  */
-function upkeep(board: (Piece | null)[], color: Color, moved: number | null, events: WeirdEvent[]) {
+function upkeep(board: (Piece | null)[], state: WeirdState, moved: number | null, events: WeirdEvent[]) {
+  const color = state.turn;
+  const ghost = state.cards?.ghost;
+  const pausedRecruit = state.cards?.rules !== 2 && ghost?.color === color && ghost.paused ? ghost.pieceId : undefined;
   board.forEach((p, i) => {
     if (p?.color !== color || !(p.boost || p.wait || p.fear)) return;
     const fear = p.fear > 0 && (i === moved || p.type === 'p') ? p.fear - 1 : p.fear;
-    const next: Piece = { ...p, boost: Math.max(0, p.boost - 1), wait: Math.max(0, p.wait - 1), fear };
+    const next: Piece = { ...p, boost: Math.max(0, p.boost - 1), wait: p.id === pausedRecruit ? p.wait : Math.max(0, p.wait - 1), fear };
     if (next.masked && next.wait === 0) {
       delete next.masked;
       delete next.known;
@@ -328,7 +331,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
     draft.events.push({ type: 'ability', ability: used, piece: capturer.id, square: nameOf(move.from) });
   }
   shieldAbsorbs(draft, square, capturer.id, 'capture');
-  upkeep(draft.board, state.turn, null, draft.events);
+  upkeep(draft.board, state, null, draft.events);
   return {
     state: {
       board: draft.board,
@@ -432,7 +435,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     castling[`${turn}q`] = false;
   }
   clearCorner(move.from);
-  upkeep(board, turn, move.to, events);
+  upkeep(board, state, move.to, events);
 
   if (effects && capturing) {
     const draft: Draft = { board, castling, events, mover: turn, removed, walls: env.walls };
@@ -497,7 +500,7 @@ export function applyPass(state: WeirdState): Applied {
   const board = [...state.board];
   const king = board.find((p) => p?.color === state.turn && p.type === 'k');
   const events: WeirdEvent[] = [{ type: 'pass', piece: king?.id ?? '' }];
-  upkeep(board, state.turn, null, events);
+  upkeep(board, state, null, events);
   return {
     state: {
       board,
@@ -537,7 +540,7 @@ export function applyBump(state: WeirdState, from: number, stopAt: number, by: n
     events.push({ type: 'move', piece: piece.id, from: nameOf(from), to: nameOf(stopAt), kind: 'normal' });
   }
   events.push({ type: 'bump', piece: piece.id, at: nameOf(stopAt), by: nameOf(by) });
-  upkeep(board, state.turn, moves ? stopAt : null, events);
+  upkeep(board, state, moves ? stopAt : null, events);
   return {
     state: {
       board,

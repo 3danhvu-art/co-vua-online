@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-  ABILITY_KINDS, type AbilityCode, type CardInput, type Color, type GhostInput, ghostMoves, inFogZone, type MoveInput, type MoveKind, nameOf, type Promotion,
-  REINFORCE_WAIT, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
+  ABILITY_KINDS, type AbilityCode, type CardInput, cardTargets, type Color, type GhostInput, ghostMoves, inFogZone, isGhostActive, type MoveInput, type MoveKind, nameOf, type Promotion,
+  reinforceWait, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -53,7 +53,7 @@ type Props = {
 };
 
 /** Loại quân Trợ Quân và số lượt chờ (spec 3.1). */
-const REINFORCE = (['p', 'n', 'b', 'r', 'q'] as const).map((piece) => ({ piece, wait: REINFORCE_WAIT[piece] }));
+const REINFORCE = ['p', 'n', 'b', 'r', 'q'] as const;
 const PIECE_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' } as const;
 
 /** Nút cho từng kiểu nước khi một ô đến được bằng nhiều cách. */
@@ -109,7 +109,10 @@ function ghostsOf(state: WeirdState, viewer: Color): Record<string, PieceCode> {
   const out: Record<string, PieceCode> = {};
   for (const [id, fake] of Object.entries(ghost.at)) {
     const piece = state.board.find((p) => p?.id === id);
-    if (piece) out[squareName(fake)] = `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` as PieceCode;
+    if (piece) {
+      const fakePawn = state.cards?.rules !== 2 && piece.masked && piece.wait > 0 && piece.id === ghost.pieceId;
+      out[squareName(fake)] = `${piece.color}${fakePawn || piece.type === 'z' ? 'p' : piece.type}` as PieceCode;
+    }
   }
   return out;
 }
@@ -195,7 +198,7 @@ export default function WeirdBoard({
   const own = ownSide ?? state.turn;
   // Ván có bài: vẽ theo góc nhìn của phe mình (sương, bóng giả, quân Trợ Quân giả dạng của đối thủ).
   const shown = state.cards && !reveal ? weirdView(state, own) : state;
-  const ghostTurn = enabled && state.cards?.ghost?.color === state.turn && state.cards.ghost.turns > 0 && !state.cards.ghost.paused;
+  const ghostTurn = enabled && isGhostActive(state);
   const reviveTurn = enabled && state.cards?.pendingRevive?.color === state.turn ? state.cards.pendingRevive : null;
   const reviveSquares = reviveTurn ? reviveTurn.squares.map(nameOf) : [];
   const fakes = ghostTurn ? ghostMoves(state) : [];
@@ -260,10 +263,12 @@ export default function WeirdBoard({
   }
 
   // Ô bấm được cho lá bài (Trợ Quân: kéo preview hiện sẵn 3 hàng; khi bấm chọn thì sau khi chọn loại; Tốt không đặt ở hàng cuối bàn phía mình).
-  const backRank = state.turn === 'w' ? '1' : '8';
+  const choosingReinforce = cardMode?.card === 'reinforce' && !cardMode.previewing && !reinforce;
   const cardSquares = !cardMode || (cardMode.card === 'reinforce' && !cardMode.previewing && !reinforce)
     ? []
-    : nextSquares(cardMode).filter((sq) => !(cardMode.card === 'reinforce' && reinforce === 'p' && sq[1] === backRank));
+    : nextSquares(cardMode.card === 'reinforce' && reinforce
+      ? { ...cardMode, targets: cardTargets(state, 'reinforce', false, reinforce) }
+      : cardMode);
 
   function onSquare(square: string, alt = false) {
     if (reviveTurn) {
@@ -362,17 +367,21 @@ export default function WeirdBoard({
         </div>
       </PixelDialog>
       <PixelDialog
-        open={cardMode?.card === 'reinforce' && !cardMode.previewing && !reinforce}
+        open={choosingReinforce}
         title={t('cards.reinforceTitle')}
         onClose={() => onCardCancel?.()}
         actions={<button className="wc-btn ghost" onClick={() => onCardCancel?.()}>{t('cancel')}</button>}
       >
         <div className="wcw-options">
-          {REINFORCE.map(({ piece, wait }, i) => (
-            <button key={piece} className="wc-btn" onClick={() => setReinforce(piece)} {...(i === 0 ? { 'data-autofocus': true } : {})}>
-              {t('cards.reinforceOption', t(PIECE_NAME[piece]), wait)}
-            </button>
-          ))}
+          {choosingReinforce && REINFORCE.map((piece, i) => {
+            const wait = reinforceWait(piece, state.cards?.rules);
+            return (
+              <button key={piece} className="wc-btn" onClick={() => setReinforce(piece)}
+                disabled={cardTargets(state, 'reinforce', false, piece).length === 0} {...(i === 0 ? { 'data-autofocus': true } : {})}>
+                {wait === 0 ? t('cards.reinforceImmediate', t(PIECE_NAME[piece])) : t('cards.reinforceOption', t(PIECE_NAME[piece]), wait)}
+              </button>
+            );
+          })}
         </div>
       </PixelDialog>
       <PromotionPicker

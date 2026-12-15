@@ -22,7 +22,7 @@ import type { CardBlock, CardCode, CardInput } from './types';
 export type CardEffect = {
   costsMove: boolean;
   /** Lá tính nước nhưng chưa kết thúc lượt khi đánh (Trợ Quân: lượt kết thúc bằng nước giả). */
-  keepsTurn?: true;
+  keepsTurn?: true | ((state: WeirdState, input: CardInput) => boolean);
   /** Lý do riêng của lá, xét sau các điều kiện chung. */
   blocked?: (state: WeirdState, color: Color) => CardBlock | null;
   /** Mọi bộ mục tiêu theo góc nhìn `state` của color, chưa lọc luật chiếu. */
@@ -53,16 +53,20 @@ export const EFFECTS: Record<CardCode, CardEffect> = {
  * Phán quyết U: chiếu Vua đối thủ đang ẩn với người đánh thì không lọc (lọc là lộ vị trí Vua) — mục tiêu vẫn hiện,
  * đánh thì bị cấm (game.ts). real: lọc hết theo luật thật (xét còn hành động được, hết ván).
  */
-export function cardTargets(state: WeirdState, card: CardCode, real = false): readonly (readonly string[])[] {
+export function cardTargets(state: WeirdState, card: CardCode, real = false, piece?: CardInput['piece']): readonly (readonly string[])[] {
   if (!state.cards) return [];
   const color = state.turn;
   const effect = EFFECTS[card];
   const env = envOf(state);
   const mustEscape = effect.costsMove && inCheck(state.board, color, env);
   const enemyKing = state.board.findIndex((p) => p?.color === other(color) && p.type === 'k');
-  const kingHidden = !real && enemyKing >= 0 && hiddenFrom(state, color).has(enemyKing);
+  const ghost = state.cards.ghost;
+  const kingUncertain = state.cards.rules !== 2 && ghost?.color === other(color) && !ghost.paused;
+  const kingHidden = !real && enemyKing >= 0 && (kingUncertain || hiddenFrom(state, color).has(enemyKing));
   return effect.targets(weirdView(state, color), color).filter((targets) => {
-    const after = effect.apply(state, { card, hand: -1, targets }).state;
+    const input = { card, hand: -1, targets, piece };
+    if (piece && effect.accepts && !effect.accepts(state, input)) return false;
+    const after = effect.apply(state, input).state;
     const afterEnv = envOf(after);
     if (!kingHidden && inCheck(after.board, other(color), afterEnv)) return false;
     return !mustEscape || !inCheck(after.board, color, afterEnv);

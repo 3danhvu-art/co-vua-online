@@ -3,7 +3,7 @@ import { CARD_INFO } from './cards/catalog';
 import { ghostMoves } from './cards/effects/ghost';
 import { cardBlock, cardTargets } from './cards/play';
 import type { CardInput } from './cards/types';
-import { isCardAction, isGhostAction, isMoveAction, isReviveAction, legalMoves, viewMoves, type WeirdAction } from './game';
+import { isCardAction, isGhostAction, isGhostActive, isMoveAction, isReviveAction, legalMoves, viewMoves, type WeirdAction } from './game';
 import type { WeirdMove } from './moves';
 
 const REINFORCE: NonNullable<CardInput['piece']>[] = ['q', 'r', 'b', 'n', 'p'];
@@ -42,18 +42,20 @@ export function reviewSpecialActions(state: WeirdState): WeirdAction[] {
   if (cards.pendingRevive?.color === state.turn) {
     return [{ revive: null }, ...cards.pendingRevive.squares.map((sq) => ({ revive: nameOf(sq) }))];
   }
-  if (cards.ghost?.color === state.turn && cards.ghost.turns > 0 && !cards.ghost.paused) {
+  if (isGhostActive(state)) {
     return [{ ghost: null }, ...ghostMoves(state).map((ghost) => ({ ghost }))];
   }
   if (legalMoves(state).length) return [];
   const out: CardInput[] = [];
   for (const [hand, card] of cards[state.turn].hand.entries()) {
     if (!CARD_INFO[card].costsMove || cardBlock(state, card, true) !== null) continue;
-    for (const targets of cardTargets(state, card, true)) {
-      if (card === 'reinforce') {
-        for (const piece of REINFORCE) out.push({ card, hand, targets, piece });
-      } else out.push({ card, hand, targets });
-    }
+    if (card === 'reinforce') {
+      const targets = cardTargets(state, card, true);
+      const pawns = cardTargets(state, card, true, 'p');
+      for (const piece of REINFORCE) {
+        for (const target of piece === 'p' ? pawns : targets) out.push({ card, hand, targets: target, piece });
+      }
+    } else for (const targets of cardTargets(state, card, true)) out.push({ card, hand, targets });
   }
   return out;
 }

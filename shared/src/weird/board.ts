@@ -50,6 +50,8 @@ export type Piece = {
   masked?: true;
   /** Quân giả dạng đã bị Lộ Diện: đối thủ thấy loại thật và số chờ (vẫn đứng chờ). */
   known?: true;
+  /** Chỉ trong góc nhìn đối thủ: Vua chưa rõ thật/giả, không dùng để xét ô bị khống chế. */
+  decoyKing?: true;
 };
 
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };
