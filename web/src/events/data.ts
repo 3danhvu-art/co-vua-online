@@ -156,7 +156,7 @@ function sourceGameEvents(): readonly GameEvent[] {
       badge: 'SKIN HUYỀN THOẠI',
       status: 'active',
       statusText: 'Đang diễn ra',
-      duration: 'Còn 14 ngày · Mùa Nhật Nguyệt',
+      duration: 'Bộ skin Ngày & Đêm',
       icon: asset('art/skins/sun-moon-goddess/pieces/wk.png'),
       banner: asset('art/banners/update-news.png'),
       cover: asset('art/events/cover-sun-moon.png'),
