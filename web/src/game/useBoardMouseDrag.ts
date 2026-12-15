@@ -30,18 +30,85 @@ export function useBoardMouseDrag(position: string, enabled: boolean, onDrop: (f
     const { pointerId, clientX: x, clientY: y } = event;
     const controller = new AbortController();
     const options = { capture: true, signal: controller.signal };
-    let ghost: HTMLDivElement | undefined;
-    let hover: HTMLElement | undefined;
-    const moved = (e: PointerEvent) => Math.hypot(e.clientX - x, e.clientY - y) >= 3;
-    const squareAt = (e: PointerEvent) => {
-      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-square]');
-      return hit && board.contains(hit) ? hit : undefined;
+    // Prepare one lightweight copy while the pointer is down, before the first
+    // moving frame. Sprite-sheet skins keep their idle animation on the board.
+    const ghost = document.createElement('div');
+    ghost.className = 'wcc-pointer-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    const image = art.cloneNode(false) as HTMLElement;
+    const artImage = art.querySelector('img');
+    if (artImage) image.append(artImage.cloneNode(false));
+    image.style.rotate = getComputedStyle(art).rotate;
+    ghost.append(image);
+
+    // The 64 squares are in rendered row order, independent of orientation.
+    // Their bounds are read on press and when scrolling/resizing, never once
+    // per mouse event. This lookup is only for visual hover, not game moves.
+    const squares = Array.from(board.querySelectorAll<HTMLElement>('[data-square]'));
+    const measure = () => {
+      const first = squares[0]?.getBoundingClientRect();
+      const last = squares[63]?.getBoundingClientRect();
+      return first && last && { left: first.left, top: first.top, width: last.right - first.left, height: last.bottom - first.top };
     };
+    let bounds = measure();
+    let dirtyBounds = false;
+    const setSize = () => {
+      const size = bounds && bounds.width > 0 ? bounds.width / 8 : source.getBoundingClientRect().width;
+      ghost.style.width = ghost.style.height = size + 'px';
+    };
+    setSize();
+    let hover: HTMLElement | undefined;
+    let lifted = false;
+    let frame = 0;
+    let pointerX = x, pointerY = y;
+    let drawnX = NaN, drawnY = NaN;
+    const moved = (e: PointerEvent) => Math.hypot(e.clientX - x, e.clientY - y) >= 3;
+
+    const render = () => {
+      frame = 0;
+      if (dirtyBounds) {
+        bounds = measure();
+        setSize();
+        dirtyBounds = false;
+      }
+      if (pointerX !== drawnX || pointerY !== drawnY) {
+        ghost.style.transform = `translate3d(${pointerX}px,${pointerY}px,0) translate(-50%,-50%) scale(1.2)`;
+        drawnX = pointerX;
+        drawnY = pointerY;
+      }
+      const over = bounds && (() => {
+        const col = Math.floor((pointerX - bounds.left) * 8 / bounds.width);
+        const row = Math.floor((pointerY - bounds.top) * 8 / bounds.height);
+        return col >= 0 && col < 8 && row >= 0 && row < 8 ? squares[row * 8 + col] : undefined;
+      })();
+      if (hover !== over) {
+        hover?.removeAttribute('data-mouse-over');
+        hover = over;
+        hover?.setAttribute('data-mouse-over', '');
+      }
+      if (!ghost.isConnected) {
+        document.body.append(ghost);
+        source.setAttribute('data-mouse-lifted', '');
+      }
+    };
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(render);
+    };
+    const geometryChanged = () => {
+      dirtyBounds = true;
+      if (lifted) schedule();
+    };
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(geometryChanged);
+    observer?.observe(board);
 
     const cancel = () => {
       controller.abort();
+      observer?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
       active.current = null;
-      ghost?.remove();
+      ghost.remove();
+      if (lifted) document.body.removeAttribute('data-basic-mouse-drag');
       hover?.removeAttribute('data-mouse-over');
       source.removeAttribute('data-mouse-lifted');
       if (source.hasPointerCapture?.(pointerId)) source.releasePointerCapture(pointerId);
@@ -50,34 +117,23 @@ export function useBoardMouseDrag(position: string, enabled: boolean, onDrop: (f
     const move = (e: PointerEvent) => {
       if (e.pointerId !== pointerId) return;
       if (!(e.buttons & 1)) return cancel();
-      if (!ghost && !moved(e)) return;
-      const over = squareAt(e);
-      if (!ghost) {
-        suppressClick.current = true;
-        const size = source.getBoundingClientRect().width;
-        const image = art.cloneNode(true) as HTMLElement;
-        image.style.rotate = getComputedStyle(art).rotate;
-        ghost = document.createElement('div');
-        ghost.className = 'wcc-pointer-ghost';
-        ghost.setAttribute('aria-hidden', 'true');
-        ghost.style.width = ghost.style.height = size + 'px';
-        ghost.append(image);
-        document.body.append(ghost);
-        source.setAttribute('data-mouse-lifted', '');
+      if (!lifted) {
+        if (!moved(e)) return;
+        lifted = true;
+        document.body.setAttribute('data-basic-mouse-drag', '');
       }
-      if (hover !== over) {
-        hover?.removeAttribute('data-mouse-over');
-        hover = over;
-        hover?.setAttribute('data-mouse-over', '');
-      }
-      // No state update or queued animation frame for the moving piece.
-      ghost.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%) scale(1.2)`;
+      suppressClick.current = true;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      schedule();
     };
 
     const release = (e: PointerEvent) => {
       if (e.pointerId !== pointerId) return;
-      const dragging = !!ghost || moved(e);
-      const to = dragging && squareAt(e)?.dataset.square;
+      const dragging = lifted || moved(e);
+      // Hit-test the actual release, never the last frame or cached geometry.
+      const hit = dragging ? document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-square]') : null;
+      const to = hit && board.contains(hit) ? hit.dataset.square : undefined;
       suppressClick.current = dragging;
       cancel();
       if (to && to !== from) drop.current(from, to);
@@ -87,7 +143,9 @@ export function useBoardMouseDrag(position: string, enabled: boolean, onDrop: (f
     // Capture can already be unavailable after a queued press; window
     // listeners still handle the release inside the document.
     try { source.setPointerCapture?.(pointerId); } catch { /* no active pointer */ }
-    window.addEventListener('pointermove', move, options);
+    window.addEventListener('scroll', geometryChanged, { ...options, passive: true });
+    window.addEventListener('resize', geometryChanged, { ...options, passive: true });
+    window.addEventListener('pointermove', move, { ...options, passive: true });
     window.addEventListener('pointerup', release, options);
     window.addEventListener('pointercancel', e => { if (e.pointerId === pointerId) cancel(); }, options);
     // Chromium can release capture *before* dispatching the first fast move

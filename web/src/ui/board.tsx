@@ -4,7 +4,8 @@ import { useLocale } from '../i18n/LocaleProvider';
  * Pixel board view: top-down 8x8, whole-number sprite scale, click-click and drag-drop.
  * Presentational: the parent owns the rules and passes pieces, targets and the last move.
  */
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'react';
+import { usePixelBoardDrag } from './usePixelBoardDrag';
 import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
@@ -41,6 +42,11 @@ type Props = {
   onAltSquare?: (square: string) => void;
   /** Squares whose piece may be picked up now. */
   canDrag?: (square: string) => boolean;
+  /** A position/context change cancels any held pointer before the next frame. */
+  dragContext?: object;
+  onDragStart?: (square: string) => void;
+  /** Check the actual source and target even when React has not painted target dots yet. */
+  canDrop?: (from: string, to: string) => boolean;
   onSquare?: (square: string) => void;
   onSquareInspect?: (square: string) => void;
   onSquarePreview?: (square: string | null) => void;
@@ -91,7 +97,7 @@ function coords(square: string, orientation: Side) {
 
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
-  effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
+  effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, dragContext, onDragStart, canDrop, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
   label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, pickedSquares = [], horrorficMatch,
 }: Props) {
   const { t } = useLocale();
@@ -163,9 +169,13 @@ export default function PixelBoard({
 
   const [focus, setFocus] = useState(selected ?? (orientation === 'w' ? 'e2' : 'e7'));
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const press = useRef<{ square: string; x: number; y: number; id: number } | null>(null);
-  const [drag, setDrag] = useState<{ square: string; x: number; y: number; size: number } | null>(null);
-  const dragged = useRef(false);
+  const drag = usePixelBoardDrag({
+    context: dragContext, orientation, canDrag,
+    canDrop: canDrop ?? ((_from, to) => targets.includes(to) || captures.includes(to) || abilityTargets.includes(to)),
+    onLift: (square) => { if (selected !== square) (onDragStart ?? onSquare)?.(square); },
+    onDrop: (from, to) => onMove?.(from, to),
+    onIllegalDrop: () => playSfx('illegal'),
+  });
 
   function moveFocus(square: string, event: KeyboardEvent) {
     const { col, row } = coords(square, orientation);
@@ -180,34 +190,6 @@ export default function PixelBoard({
     refs.current[next]?.focus();
   }
 
-  function pointerDown(event: PointerEvent<HTMLButtonElement>, square: string) {
-    if (event.button !== 0 || !canDrag(square)) return;
-    press.current = { square, x: event.clientX, y: event.clientY, id: event.pointerId };
-    dragged.current = false;
-  }
-  function pointerMove(event: PointerEvent<HTMLButtonElement>) {
-    const p = press.current;
-    if (!p || p.id !== event.pointerId) return;
-    if (!drag && Math.hypot(event.clientX - p.x, event.clientY - p.y) < 6) return;
-    if (!drag) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-      if (selected !== p.square) onSquare?.(p.square);
-    }
-    dragged.current = true;
-    setDrag({ square: p.square, x: event.clientX, y: event.clientY, size: event.currentTarget.offsetWidth });
-  }
-  function pointerUp(event: PointerEvent<HTMLButtonElement>) {
-    const p = press.current;
-    press.current = null;
-    if (!p || !drag) return;
-    setDrag(null);
-    const over = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-sq]');
-    const to = over?.dataset.sq;
-    if (to && to !== p.square) {
-      if (targets.includes(to) || captures.includes(to) || abilityTargets.includes(to)) onMove?.(p.square, to);
-      else playSfx('illegal');
-    }
-  }
 
   return (
     <div className="wcb-frame" data-horrorfic={horrorfic || undefined} data-minimalist={own === 'minimalist' || undefined}>
@@ -240,7 +222,7 @@ export default function PixelBoard({
             'wcb-sq', light ? 'l' : 'd', isLast && 'last', selected === sq && 'sel',
             isTarget && 'tgt', isCapture && 'cap', isAbility && 'abt', fx?.check === sq && 'check',
             pickedSquares.includes(sq) && 'card-picked',
-            drag?.square === sq && 'lifted-away',
+            drag.dragSquare === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
           const pieceSkin = piece?.[0] === 'w' ? whiteSkin : blackSkin;
           const name = piece ? coloredPiece(piece, t) : '';
@@ -258,8 +240,8 @@ export default function PixelBoard({
               tabIndex={sq === focus ? 0 : -1}
               aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), fog[sq] && t(fog[sq] === 'thin' ? 'cards.fog' : 'cards.fogThick'), !piece && ghosts[sq] && t('cards.ghostOf', coloredPiece(ghosts[sq]!, t)), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
-              onClick={() => {
-                if (dragged.current) return void (dragged.current = false);
+              onClick={(event) => {
+                if (drag.consumeClick(event.detail)) return;
                 setFocus(sq);
                 onSquareInspect?.(sq);
                 onSquare?.(sq);
@@ -276,10 +258,12 @@ export default function PixelBoard({
                 if (event.currentTarget.matches(':focus-visible')) onSquarePreview(sq);
               })}
               onKeyDown={(e) => moveFocus(sq, e)}
-              onPointerDown={(e) => pointerDown(e, sq)}
-              onPointerMove={pointerMove}
-              onPointerUp={pointerUp}
-              onPointerCancel={() => { press.current = null; setDrag(null); }}
+              onPointerDown={(event) => {
+                const image = piece ? pieceSrc(piece) : undefined;
+                drag.onPointerDown(event, sq, image && horrorfic && piece?.[1] === 'p' && zombie
+                  ? image.replace(/p\.png$/, 'z.png')
+                  : image);
+              }}
             >
               {effect && <span className={`wcb-fx ${effect}`} aria-hidden>{EFFECT_MARK[effect]}</span>}
               <FxLayers effects={fxBySquare[sq]} moveToken={fx?.id} />
@@ -294,7 +278,7 @@ export default function PixelBoard({
                 <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
                   {pieceSkin === NGUYET_NHAT
                     ? <NguyetPiece code={piece} className="px" square={sq}
-                      motion={prefs.motion && !viewing && !result && nguyetShot?.to !== sq && drag?.square !== sq && fog[sq] !== 'thick'} />
+                      motion={prefs.motion && !viewing && !result && nguyetShot?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />
                     : horrorfic ? <HorrorficPiece code={piece} zombie={zombie} className="px" square={sq} motion={prefs.motion && !viewing && resultFx.outcome === undefined && arrival?.to !== sq} />
                     : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
@@ -325,17 +309,7 @@ export default function PixelBoard({
           );
         })}
       </div>
-      {drag && pieces[drag.square] && (
-        <img
-          className="wcb-ghost px"
-          data-far={pieces[drag.square]![0] !== orientation || undefined}
-          src={horrorfic && pieces[drag.square]?.[1] === 'p' && (zombiePawns?.has(drag.square) ?? drag.square[0] >= 'e')
-            ? pieceSrc(pieces[drag.square]!).replace(/p\.png$/, 'z.png')
-            : pieceSrc(pieces[drag.square]!)}
-          alt=""
-          style={{ left: drag.x - drag.size / 2, top: drag.y - drag.size * 0.6, width: drag.size, height: drag.size }}
-        />
-      )}
+
     </div>
   );
 }

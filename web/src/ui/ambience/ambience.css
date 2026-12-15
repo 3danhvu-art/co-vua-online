@@ -15,6 +15,15 @@
   :root:not([data-motion='full']) .wca-pet * { animation: none !important; }
 }
 
+/* Freeze the busy Minimalist scene while either board handles a drag.
+ * Resume from the same point; don't affect match effects or other scenes. */
+body:is([data-basic-mouse-drag], [data-weird-piece-drag]) .wca-min,
+body:is([data-basic-mouse-drag], [data-weird-piece-drag]) .wca-min *,
+body:is([data-basic-mouse-drag], [data-weird-piece-drag]) .wca-min *::before,
+body:is([data-basic-mouse-drag], [data-weird-piece-drag]) .wca-min *::after {
+  animation-play-state: paused !important;
+}
+
 /* ---------- Anh đào: gió ---------- */
 .wca-sakura { --land: 66px; }
 /* Ngọn cỏ cao đứng trên thảm cỏ của nền (bg-grass.png), ngả theo gió khi có cơn gió. */

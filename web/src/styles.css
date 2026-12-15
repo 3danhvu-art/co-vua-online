@@ -364,8 +364,7 @@ main .wcc-match { margin-bottom: 0; }
 /* Turn only the artwork. Square positions and slide paths stay in board coordinates. */
 .wcc-match:has(.wc-facing input:checked) .wcc-board-motion[data-orientation="white"] [data-piece^="b"] .wcc-piece,
 .wcc-match:has(.wc-facing input:checked) .wcc-board-motion[data-orientation="black"] [data-piece^="w"] .wcc-piece,
-.wcw-table:has(.wc-facing input:checked) .wcb-piece[data-far] > :is(.px, .wc-badges),
-.wcw-table:has(.wc-facing input:checked) .wcb-ghost[data-far] { rotate: 180deg; }
+.wcw-table:has(.wc-facing input:checked) .wcb-piece[data-far] > :is(.px, .wc-badges) { rotate: 180deg; }
 
 /* A phone in landscape has room for controls beside the board. */
 @media (min-width: 560px) and (max-height: 540px) and (orientation: landscape) {
