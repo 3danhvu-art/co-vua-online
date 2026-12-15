@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, replay } from 'shared';
@@ -8,7 +9,10 @@ import { explain } from './explain';
 import { moveFacts } from './facts';
 import { type Eval, type MoveKind, finalEval, toWhite } from './judge';
 import { type Book, bookInfo, bookKey, loadBook as defaultLoadBook, openingNarrationName } from './openings';
-import { BASIC_ANALYSIS, browserAnalysisDepth, loadAnalysisDepth, saveAnalysisDepth } from './settings';
+import {
+  type AnalysisDepth, BASIC_ANALYSIS, BROWSER_ANALYSIS_MAX_DEPTH, browserAnalysisDepth,
+  loadAnalysisDepth, positionDepth, saveAnalysisDepth,
+} from './settings';
 
 export type Reviewed = {
   kind: MoveKind;
@@ -35,18 +39,32 @@ type Options = {
   paused?: boolean;
   /** Coach/Analysis Board still need suggestions for the current book position. */
   analyzeCurrent?: boolean;
+  /** Only views that actually render the provisional PVs need progress updates. */
+  previewLines?: boolean;
   delayMs?: number;
-  /** Only the Analysis Board offers positional previews below rating depth. */
+  /** The analysis board can opt out of the extra ply for narrow positions. */
   selectableDepth?: boolean;
 };
 
 const EMPTY: Book = new Map();
+const PREVIEW_INTERVAL_MS = 180;
 
 /**
  * Đánh giá theo thế, dùng chung cho mọi hook (chỉ trong bộ nhớ). Khoá là cả chuỗi nước
  * đi nên không bao giờ dùng nhầm sau khi đi lại; cùng depth/MultiPV thì kết quả như nhau.
  */
-const evalCache = new Map<string, Eval>();
+// Each history has one entry. A narrow position can have two distinct searches.
+type CachedPosition = { adaptive: AnalysisDepth; scores: Partial<Record<AnalysisDepth, Eval>> };
+const evalCache = new Map<string, CachedPosition>();
+
+function cappedDepth(limit: AnalysisDepth, adaptive: AnalysisDepth) {
+  return limit < adaptive ? limit : adaptive;
+}
+
+function cachedEval(id: string, limit: AnalysisDepth) {
+  const entry = evalCache.get(id);
+  return entry?.scores[cappedDepth(limit, entry.adaptive)];
+}
 
 function evaluatedPosition(result: Analysis, turn: Color): Eval {
   const { score, best, lines, depth, wdl } = result;
@@ -73,33 +91,33 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
     fen, range = 'game', paused = false, analyzeCurrent = false, delayMs = 0, selectableDepth = false,
   } = options;
   const [preferredDepth, setDepth] = useState(loadAnalysisDepth);
-  const depth = selectableDepth ? preferredDepth : BASIC_ANALYSIS.depth;
-  const canGrade = depth === BASIC_ANALYSIS.depth;
+  const depthLimit = selectableDepth ? preferredDepth : BROWSER_ANALYSIS_MAX_DEPTH;
   const { lines } = BASIC_ANALYSIS;
   const engine = useRef<Engine | null>(null);
   const reviewedCache = useRef(new Map<string, {
     kind: MoveKind;
     facts: ReturnType<typeof moveFacts>;
   } | null>());
-  const [liveEval, setLiveEval] = useState<{ id: string; value: Eval } | null>(null);
+  const [liveEval, setLiveEval] = useState<{ id: string; target: number; value: Eval } | null>(null);
   const [version, setVersion] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   // null: chưa biết; Map rỗng: không tải được sách.
   const [book, setBook] = useState<Book | null>(null);
   const key = moves.join(' ');
-  const scope = `${depth}/${lines}/${fen ?? ''}|`;
-  const { verbose, turnAtEnd } = useMemo(() => {
+  const base = `/${lines}/${fen ?? ''}|`;
+  const scope = depthLimit + base;
+  const { verbose, turnAtEnd, currentFen } = useMemo(() => {
     const chess = replay(moves, fen);
-    return { verbose: chess.history({ verbose: true }), turnAtEnd: chess.turn() };
+    return { verbose: chess.history({ verbose: true }), turnAtEnd: chess.turn(), currentFen: chess.fen() };
   }, [key, fen]);
   const { plies, opening } = useMemo(() => bookInfo(book ?? EMPTY, moves, fen), [book, key, fen]);
   // Grade the first move OUT of book against the last book position. No score
   // is needed for an entirely book game, and no synthetic CP enters accuracy.
   const firstPosition = plies === moves.length && !analyzeCurrent ? plies + 1 : plies;
-  const start = !canGrade || range === 'position' ? moves.length : range === 'lastMove' ? moves.length - 1 : 0;
+  const start = range === 'position' ? moves.length : range === 'lastMove' ? moves.length - 1 : 0;
   const firstSearch = Math.max(firstPosition, start);
-  const preview = range !== 'game' || analyzeCurrent;
+  const preview = options.previewLines ?? false;
 
   // Đóng máy khi tắt phân tích (vd. đang xem lại ván) và khi unmount.
   useEffect(() => {
@@ -135,9 +153,14 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
       for (const length of lengths) {
         if (signal.aborted) return;
         const prefix = moves.slice(0, length);
-        const id = scope + prefix.join(' ');
-        if (evalCache.has(id)) continue;
+        const history = prefix.join(' ');
+        const id = base + history;
+        if (cachedEval(id, depthLimit)) continue;
         let result = finalEval(prefix, fen);
+        // Choose a target independently for each prefix, including in full game reviews.
+        const adaptive = evalCache.get(id)?.adaptive ?? (result ? BASIC_ANALYSIS.depth
+          : positionDepth(new Chess(verbose[length]?.before ?? currentFen)));
+        const depth = cappedDepth(depthLimit, adaptive);
         if (!result) {
           // A warm Stockfish hash can change PV1 even at the same fixed depth.
           // Reset search state, keeping the full game history in the position command.
@@ -148,9 +171,14 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
             engine.current = createEngine();
           }
           const turn = verbose[length]?.color ?? turnAtEnd;
+          let lastPreview = -Infinity;
           const onProgress = preview && length === moves.length
             ? (partial: Analysis) => {
-                if (!signal.aborted) setLiveEval({ id, value: evaluatedPosition(partial, turn) });
+                if (signal.aborted) return;
+                const now = performance.now();
+                if (now - lastPreview < PREVIEW_INTERVAL_MS) return;
+                lastPreview = now;
+                setLiveEval({ id: scope + history, target: depth, value: evaluatedPosition(partial, turn) });
               }
             : undefined;
           const found = await engine.current.analyse(
@@ -162,7 +190,9 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
           result = evaluatedPosition(found, turn);
         }
         if (signal.aborted) return;
-        if (!evalCache.has(id)) evalCache.set(id, result);
+        const entry: CachedPosition = evalCache.get(id) ?? { adaptive, scores: {} };
+        entry.scores[depth] ??= result;
+        evalCache.set(id, entry);
         setVersion((value) => value + 1);
       }
     }
@@ -177,7 +207,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
 
   const { finalEvals, reviewed } = useMemo(() => {
     const evals = Array.from({ length: moves.length + 1 }, (_, i) =>
-      i < firstPosition ? undefined : evalCache.get(scope + moves.slice(0, i).join(' ')));
+      i < firstPosition ? undefined : cachedEval(base + moves.slice(0, i).join(' '), depthLimit));
     if (firstPosition > moves.length && plies) {
       evals[moves.length] = finalEval(moves, fen) ?? undefined;
     }
@@ -185,7 +215,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
     const reviewed = verbose.map((move, i): Reviewed | undefined => {
       // A move that actually checkmated needs no scoring engine to prove it.
       const mate = move.san.endsWith('#');
-      const mateWithoutEngine = mate && (!canGrade || !evals[i] || !evals[i + 1] || !book);
+      const mateWithoutEngine = mate && (!evals[i] || !evals[i + 1] || !book);
       if (i < plies || mateWithoutEngine) {
         const name = i < plies ? book?.get(bookKey(move.after))?.name : undefined;
         const openingName = name ? openingNarrationName(name) : null;
@@ -199,7 +229,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
       }
       const before = evals[i];
       const after = evals[i + 1];
-      if (!canGrade || !before || !after || !book) {
+      if (!before || !after || !book) {
         quietStreak = 0;
         return undefined;
       }
@@ -234,7 +264,7 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
       };
     });
     return { finalEvals: evals, reviewed };
-  }, [key, scope, version, book, plies, firstPosition, canGrade, t, locale, dialogueSeed]);
+  }, [key, scope, version, book, plies, firstPosition, t, locale, dialogueSeed]);
 
   // Show provisional lines on the active board only. Move grades and shared caches use final evals.
   const previewEvals = enabled && !paused && !failed && preview && liveEval?.id === scope + key && !finalEvals[moves.length]
@@ -242,9 +272,9 @@ export function useAnalysis(moves: readonly string[], enabled: boolean, options:
     : finalEvals;
 
   return {
-    depth,
-    canGrade,
-    changeDepth(next: typeof depth) {
+    depthLimit,
+    depth: finalEvals[moves.length]?.depth ?? (liveEval?.id === scope + key ? liveEval.target : undefined),
+    changeDepth(next: typeof depthLimit) {
       if (!selectableDepth) return;
       const supported = browserAnalysisDepth(next);
       setDepth(supported);

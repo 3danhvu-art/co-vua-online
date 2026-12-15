@@ -6,7 +6,7 @@ import History from './History';
 
 vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
 vi.mock('../bot/engine', () => ({
-  loadStockfish: () => ({ analyse: async () => ({ depth: 20, score: { cp: 0 }, best: null, lines: [] }), stop() {}, close() {} }),
+  loadStockfish: () => ({ analyse: async () => ({ depth: 18, score: { cp: 0 }, best: null, lines: [] }), stop() {}, close() {} }),
 }));
 afterEach(cleanup);
 

@@ -42,7 +42,7 @@ describe('LocalGame', () => {
       createEngine={() => ({
         ...engine(),
         analyse: async (moves, depth) => {
-          expect(depth).toBe(16);
+          expect(depth).toBe(18);
           const best = moves.length === 4 ? 'f3d4' : 'e5d4';
           return { depth, score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
         },

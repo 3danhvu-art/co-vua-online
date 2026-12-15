@@ -26,7 +26,7 @@ export type LevelSettings = {
   limitStrength: boolean;
   uciElo?: number;
   /** Giới hạn kép: dừng khi đạt độ sâu mục tiêu hoặc hết ngân sách, tuỳ điều kiện nào đến trước. */
-  go: `go depth ${14 | 16} movetime ${number}`;
+  go: `go depth ${14 | 15} movetime ${number}`;
   multipv: number;
   /** Độ mất điểm centipawn tối đa chấp nhận khi chọn nước phụ ở Elo thấp. */
   maxCpLoss: number;
@@ -130,7 +130,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 16,
     limitStrength: true,
     uciElo: 1800,
-    go: 'go depth 14 movetime 2200',
+    go: 'go depth 15 movetime 2200',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -142,7 +142,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2200,
-    go: 'go depth 14 movetime 2200',
+    go: 'go depth 15 movetime 2200',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -155,7 +155,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2500,
-    go: 'go depth 14 movetime 2300',
+    go: 'go depth 15 movetime 2300',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -168,7 +168,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2800,
-    go: 'go depth 14 movetime 2500',
+    go: 'go depth 15 movetime 2500',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -180,7 +180,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo3200.tagline",
     skill: 20,
     limitStrength: false,
-    go: 'go depth 14 movetime 2700',
+    go: 'go depth 15 movetime 2700',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -192,7 +192,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo3600.tagline",
     skill: 20,
     limitStrength: false,
-    go: 'go depth 16 movetime 3000',
+    go: 'go depth 15 movetime 3000',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -353,10 +353,9 @@ function collectAnalysis(expected: number, onProgress?: (partial: Analysis) => v
   };
 }
 
-// A tactical browser move may raise d14 to d15, never above the d16 top profile.
-// Other overrides only set time or the benchmark's node budget.
+// Only a tactical request can increase a profile's normal depth.
 function playingCommand(level: LevelSettings, override?: string): string {
-  const depth = level.go.startsWith('go depth 16 ') ? 16 : /^go depth 15\b/.test(override ?? '') ? 15 : 14;
+  const depth = /^go depth 16\b/.test(override ?? '') ? 16 : level.go.startsWith('go depth 15 ') ? 15 : 14;
   const budget = override?.match(/\b(?:movetime|nodes)\s+\d+\b/)?.[0]
     ?? level.go.match(/\bmovetime \d+\b/)?.[0]
     ?? 'movetime 1800';

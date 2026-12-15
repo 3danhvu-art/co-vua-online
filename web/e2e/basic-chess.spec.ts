@@ -47,7 +47,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
     expect(searches[0]).toBe('go depth 14 movetime 1800');
   });
 
-  for (const [level, depth] of [['elo2200', 15], ['elo3600', 16]] as const) {
+  for (const [level, depth] of [['elo2200', 16], ['elo3600', 16]] as const) {
     test(`/bot: thế bị chiếu dùng độ sâu ${depth} ở mức ${level}`, async ({ page }) => {
       const readSearches = await trackStockfish(page);
       const fen = '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1';
@@ -170,11 +170,11 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await page.getByRole('button', { name: 'Chỉ mũi tên' }).click();
     await expect(page.getByText(/Nước tối ưu nhất lúc này/i)).toBeVisible();
     const searches = await readSearches();
-    expect(searches).toContain('go depth 16');
-    expect(searches.filter((search) => !search.includes(' movetime ')).every((search) => search === 'go depth 16')).toBe(true);
+    expect(searches).toContain('go depth 18');
+    expect(searches.filter((search) => !search.includes(' movetime ')).every((search) => search === 'go depth 18')).toBe(true);
   });
 
-  test('/bot: xem lại vẫn chấm d16 khi bàn phân tích chọn d14, không giải thế chiếu hết', async ({ page }) => {
+  test('/bot: xem lại chấm d18 khi còn lưu mức cũ d14, không giải thế chiếu hết', async ({ page }) => {
     const readSearches = await trackStockfish(page);
     await page.evaluate(() => {
       localStorage.setItem('co-vua:basic-analysis-depth', '14');
@@ -186,9 +186,9 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await page.goto('/bot');
     await page.getByRole('button', { name: 'Phân tích ván', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Phân tích ván', exact: true })).toBeVisible();
-    await expect.poll(readSearches).toEqual(['go depth 16']);
+    await expect.poll(readSearches).toEqual(['go depth 18']);
     await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 20_000 });
-    expect(await readSearches()).toEqual(['go depth 16']);
+    expect(await readSearches()).toEqual(['go depth 18']);
   });
 
   test('3. /puzzles: giải bài, Chuỗi bất bại và tab Ôn bài sai', async ({ page }) => {
@@ -234,7 +234,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
 
     await expect(page.locator('.wca-fen-out code')).toHaveText(customFen);
     await expect(page.locator('.wca-pv-item').first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('.wca-depth')).toHaveText(/Độ sâu \d+\/16/);
+    await expect(page.locator('.wca-depth')).toHaveText(/Độ sâu \d+\/18/);
     const firstVariation = page.locator('button.wca-pv-item').first();
     await firstVariation.hover();
     const bestArrow = page.locator('.wcc-board-arrows [data-rank="1"]');
@@ -252,34 +252,33 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await expect(page.locator('.wcc-board-motion')).toHaveAttribute('data-orientation', 'black');
   });
 
-  test('/analysis: mức cũ về d16, d14/d15 có điểm nhưng không có nhãn từ điểm', async ({ page }) => {
+  test('/analysis: bỏ mức cũ d24, dùng d19 khi bị bó hẹp, cho phép giới hạn d18', async ({ page }) => {
+    test.setTimeout(90_000);
     const readSearches = await trackStockfish(page);
     const fen = '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1';
     await page.evaluate(() => localStorage.setItem('co-vua:basic-analysis-depth', '24'));
     await page.goto('/analysis?fen=' + encodeURIComponent(fen));
     const selector = page.getByRole('combobox', { name: 'Độ sâu phân tích' });
-    await expect(selector).toHaveValue('16');
-    await expect(selector.locator('option')).toHaveText(['14', '15', '16']);
-    await expect(page.locator('.wca-pv-item [data-kind]').first()).toBeVisible({ timeout: 30_000 });
-    for (const depth of ['14', '15']) {
+    await expect(selector).toHaveValue('19');
+    await expect(selector.locator('option')).toHaveText(['18', '18–19']);
+    for (const depth of ['19', '18', '19']) {
       await selector.selectOption(depth);
-      await expect(page.locator('.wca-depth')).toHaveText(`Độ sâu ${depth}/${depth}`);
-      await expect(page.locator('.wca-pv-item')).toHaveCount(3);
-      await expect(page.locator('.wca-pv-item [data-kind]')).toHaveCount(0);
+      await expect(page.locator('.wca-depth')).toHaveText(`Độ sâu ${depth}/${depth}`, { timeout: 30_000 });
+      await expect(page.locator('.wca-pv-item [data-kind]').first()).toBeVisible();
       await expect(page.locator('.wca-pv-score').first()).not.toHaveText('…');
     }
-    expect(await readSearches()).toEqual(['go depth 16', 'go depth 14', 'go depth 15']);
-    await page.reload();
-    await expect(selector).toHaveValue('15');
-    await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 15/15');
+    expect(await readSearches()).toEqual(['go depth 19', 'go depth 18']);
     await page.locator('[data-square="e1"]').click();
     await page.locator('[data-square="d2"]').click();
-    await page.getByRole('tab', { name: 'Đánh giá nước đi' }).click();
-    await expect(page.locator('.wcr-verdict')).toContainText('Chưa có đánh giá');
-    await expect(page.locator('.wcr-verdict [data-kind]')).toHaveCount(0);
+    await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 18/18', { timeout: 30_000 });
+    expect(await readSearches()).toEqual(['go depth 19', 'go depth 18', 'go depth 18']);
+    await selector.selectOption('18');
+    await page.reload();
+    await expect(selector).toHaveValue('18');
+    await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 18/18', { timeout: 30_000 });
   });
 
-  test('/analysis: nước đầu của Stockfish ở độ sâu 16 khớp nhận xét cho cả hai bên', async ({ page }) => {
+  test('/analysis: nước đầu của Stockfish ở độ sâu 18 khớp nhận xét cho cả hai bên', async ({ page }) => {
     test.setTimeout(180_000);
     const fen = 'r1bqkb1r/pp2n1p1/n1p2p2/3pp2p/4PPP1/2NP3B/PPP1N2P/R1BQK2R w KQkq - 0 1';
     const chess = new Chess(fen);
@@ -290,7 +289,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
     for (let ply = 0; ply < 2; ply++) {
       await expect(page.locator('.wca-fen-out code')).toHaveText(chess.fen());
       await expect(first.locator('[data-kind]')).toBeVisible({ timeout: 60_000 });
-      await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 16/16');
+      await expect(page.locator('.wca-depth')).toHaveText('Độ sâu 18/18');
       const pv = await line.innerText();
       rootLines.push(pv);
       const move = chess.move(pv.split(' ')[0]);

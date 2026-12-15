@@ -49,7 +49,7 @@ it('shows provisional arrows without move-quality icons until the board search c
   expect(partial.kind).toBeNull();
   expect(partial.arrow).toMatchObject({ rank: 1, id: 'e2e4' });
   expect(partial.arrow?.kind).toBeUndefined();
-  expect(suggestedMoves(fen, { ...evaluation, depth: 16 }, null)[0].kind).toBe('best');
+  expect(suggestedMoves(fen, { ...evaluation, depth: 18 }, null)[0].kind).toBe('best');
 });
 
 it('gợi ý chiếu hết trùng nhãn xem lại kể cả khi nước đó có trong sách', () => {
@@ -58,7 +58,7 @@ it('gợi ý chiếu hết trùng nhãn xem lại kể cả khi nước đó có
   const fen = chess.fen();
   const book = new Map([fen, chess.move('Qh4#').after].map((f) => [bookKey(f), { eco: 'A00', name: 'Fool’s Mate' }]));
   const [mate] = suggestedMoves(fen, {
-    score: { mate: -1 }, best: 'd8h4', depth: 16, lines: [{ score: { mate: 1 }, moves: ['d8h4'] }],
+    score: { mate: -1 }, best: 'd8h4', depth: 18, lines: [{ score: { mate: 1 }, moves: ['d8h4'] }],
   }, book);
   expect(mate.kind).toBe('best');
   expect(mate.arrow?.kind).toBe('best');

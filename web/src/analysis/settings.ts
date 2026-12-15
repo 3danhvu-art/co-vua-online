@@ -1,24 +1,35 @@
+import type { Chess } from 'chess.js';
+
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 const KEY = 'co-vua:hien-danh-gia';
 const DEPTH_KEY = 'co-vua:basic-analysis-depth';
 
-export const BROWSER_ANALYSIS_MAX_DEPTH = 16;
-export const ANALYSIS_DEPTHS = [14, 15, BROWSER_ANALYSIS_MAX_DEPTH] as const;
-type AnalysisDepth = typeof ANALYSIS_DEPTHS[number];
-export const BASIC_ANALYSIS = { depth: BROWSER_ANALYSIS_MAX_DEPTH, lines: 3 } as const;
+export const BROWSER_ANALYSIS_MAX_DEPTH = 19;
+export const ANALYSIS_DEPTHS = [18, BROWSER_ANALYSIS_MAX_DEPTH] as const;
+export type AnalysisDepth = typeof ANALYSIS_DEPTHS[number];
+export const BASIC_ANALYSIS = { depth: ANALYSIS_DEPTHS[0], lines: 3 } as const;
+
+// Shared by the bot's clock budget and the judge. Forced moves need no extension.
+export function isConstrained(legalCount: number, inCheck: boolean): boolean {
+  return legalCount >= 2 && legalCount <= (inCheck ? 5 : 3);
+}
+
+export function positionDepth(chess: Chess): AnalysisDepth {
+  return isConstrained(chess.moves().length, chess.inCheck()) ? BROWSER_ANALYSIS_MAX_DEPTH : BASIC_ANALYSIS.depth;
+}
 
 export function browserAnalysisDepth(depth: unknown): AnalysisDepth {
-  return ANALYSIS_DEPTHS.find((value) => value === depth) ?? BASIC_ANALYSIS.depth;
+  return ANALYSIS_DEPTHS.find((value) => value === depth) ?? BROWSER_ANALYSIS_MAX_DEPTH;
 }
 
 export function loadAnalysisDepth(): AnalysisDepth {
   try {
     const saved = localStorage.getItem(DEPTH_KEY);
-    // Older 20/22/24 choices all become the strongest browser preset (16).
+    // Legacy values fall back to adaptive 18–19. The preference is a ceiling.
     const depth = ANALYSIS_DEPTHS.find((value) => String(value) === saved);
     return browserAnalysisDepth(depth);
   } catch {
-    return BASIC_ANALYSIS.depth;
+    return BROWSER_ANALYSIS_MAX_DEPTH;
   }
 }
 
