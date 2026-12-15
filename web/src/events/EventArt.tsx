@@ -1,5 +1,6 @@
-import { useState, type ImgHTMLAttributes } from 'react';
-import { reducedMotion, type Theme } from '../ui/theme';
+import { useContext, useState, type ImgHTMLAttributes } from 'react';
+import { MotionPreferenceContext } from '../app/settings';
+import type { Theme } from '../ui/theme';
 
 export type EventArtSet = '01-sun-moon' | '02-horrorfic' | '03-weird' | '04-puzzle';
 
@@ -9,6 +10,7 @@ type Props = Pick<ImgHTMLAttributes<HTMLImageElement>, 'className' | 'style' | '
 );
 
 export default function EventArt({ artSet, variant, fallback, theme, ...props }: Props) {
+  const motion = useContext(MotionPreferenceContext);
   const [failed, setFailed] = useState('');
   const banner = variant !== 'cover';
   const width = banner ? 800 : 640;
@@ -28,7 +30,7 @@ export default function EventArt({ artSet, variant, fallback, theme, ...props }:
 
   return (
     <picture className="wcev-art">
-      {failed !== gif && (variant !== 'overview' || !reducedMotion()) && (
+      {failed !== gif && motion !== 'reduce' && (
         <source media="(prefers-reduced-motion: no-preference)" srcSet={gif} />
       )}
       <img
