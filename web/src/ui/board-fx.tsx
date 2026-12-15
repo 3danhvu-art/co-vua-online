@@ -74,7 +74,7 @@ export function fxAttr(effects: readonly Fx[] | undefined): string | undefined {
 }
 
 export function FxLayers({ effects, moveToken }: { effects?: readonly Fx[]; moveToken?: number | null }) {
-  return <>{effects?.filter((fx) => !(fx.skin === HORRORFIC && (fx.side || fx.name.startsWith('result-')) || fx.skin === NGUYET_NHAT && fx.side)).map((fx) => (
+  return <>{effects?.filter((fx) => !(fx.skin === HORRORFIC && (fx.side || fx.name.startsWith('result-')) || fx.skin === NGUYET_NHAT && fx.side || fx.skin === 'minimalist' && fx.name === 'move')).map((fx) => (
     <span key={fx.side ? `${fx.name}-${moveToken}` : fx.name} className="wc-fx" data-fx={fx.name} data-skin={fx.skin} data-side={fx.side} aria-hidden />
   ))}</>;
 }
