@@ -10,9 +10,13 @@ import GameIcon from '../ui/GameIcon';
 import PromotionPicker from './PromotionPicker';
 import { useBoardMouseDrag } from './useBoardMouseDrag';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type Outcome, type SideSkins, useOneShot } from '../ui/board-fx';
-import { coloredPiece, type PieceCode } from '../ui/game-data';
+import { coloredPiece, pieceSrcFor, type PieceCode } from '../ui/game-data';
 import { useSkin } from '../ui/SkinProvider';
-import { HORRORFIC, NGUYET_NHAT } from '../ui/skin';
+import { HORRORFIC, NGUYET_NHAT, SKINS } from '../ui/skin';
+import { MinimalistIdleArt } from '../ui/skins/MinimalistIdleArt';
+import { MinimalistTrail, useMinimalistShot } from '../ui/skins/MinimalistTrail';
+import { quietTrail } from '../ui/skins/minimalist-trail-shape';
+
 import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficPawnFaces } from '../ui/HorrorficArt';
 import { HorrorficOutcome, HorrorficPieceEvent, horrorficSprite, useHorrorficPreferences, useHorrorficResult, useHorrorficWarmup, winnerOf,
   type HorrorficArrival, type HorrorficMatch } from '../ui/horrorfic-fx';
@@ -23,6 +27,7 @@ import '../ui/board-effects.css';
 
 const SELECTED: CSSProperties = { backgroundColor: 'var(--sq-sel)' };
 // Ô lát hình của skin (nếu có) phủ lên màu ô; skin vẽ cả bàn thì ô trong suốt (--board-light) để lộ ảnh bàn.
+const minimalistSprite = pieceSrcFor(SKINS.minimalist);
 const SQUARE_ART: CSSProperties = { backgroundSize: '100% 100%', imageRendering: 'pixelated' };
 const LIGHT_SQUARE: CSSProperties = { ...SQUARE_ART, backgroundColor: 'var(--board-light, var(--sq-light))', backgroundImage: 'var(--sq-light-img, none)' };
 const DARK_SQUARE: CSSProperties = { ...SQUARE_ART, backgroundColor: 'var(--board-dark, var(--sq-dark))', backgroundImage: 'var(--sq-dark-img, none)' };
@@ -31,11 +36,15 @@ const TARGET: CSSProperties = {
 };
 
 const boardPieces = (pieceSrc: (code: PieceCode) => string, zombiePawns: Set<string> | undefined, motion: boolean, pausedAt: string | undefined,
-  nguyetSides: SideSkins, nguyetMotion: boolean, nguyetPaused: string | undefined): ChessboardOptions['pieces'] => Object.fromEntries(
+  pieceSkins: SideSkins, nguyetMotion: boolean, nguyetPaused: string | undefined,
+  miniMotion: boolean, miniPaused: string | undefined, currentlyMoving: string | undefined): ChessboardOptions['pieces'] => Object.fromEntries(
   ['w', 'b'].flatMap((side) => ['p', 'n', 'b', 'r', 'q', 'k'].map((type) => {
     const code = `${side}${type}` as PieceCode;
-    return [side + type.toUpperCase(), ({ square }: { square?: string } = {}) => nguyetSides[side as FxSide] === NGUYET_NHAT
+    return [side + type.toUpperCase(), ({ square }: { square?: string } = {}) => pieceSkins[side as FxSide] === NGUYET_NHAT
       ? <NguyetPiece code={code} square={square} motion={nguyetMotion && square !== nguyetPaused} className="wcc-piece" />
+      : pieceSkins[side as FxSide] === 'minimalist'
+      ? <MinimalistIdleArt sprite={code} src={minimalistSprite(code)} square={square} className="wcc-piece"
+          active={miniMotion && square !== miniPaused && square !== currentlyMoving} />
       : zombiePawns
       ? <HorrorficPiece code={code} zombie={!!square && zombiePawns.has(square)} motion={motion && square !== pausedAt} square={square} className="wcc-piece" />
       : <img className="wcc-piece" src={pieceSrc(code)} alt="" draggable={false} />];
@@ -85,12 +94,14 @@ export default function GameBoard({
   const whiteSkin = sideSkins?.w ?? skin.id;
   const blackSkin = sideSkins?.b ?? skin.id;
   const nguyet = whiteSkin === NGUYET_NHAT || blackSkin === NGUYET_NHAT;
-  const prefs = useHorrorficPreferences(horrorficSkin || nguyet);
+  const minimalist = whiteSkin === 'minimalist' || blackSkin === 'minimalist';
+  const prefs = useHorrorficPreferences(horrorficSkin || nguyet || minimalist);
   useNguyetWarmup(nguyet && prefs.motion && !horrorficMatch?.review && !horrorficMatch?.historical);
   useHorrorficWarmup(horrorficSkin && prefs.motion && !horrorficMatch?.review);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string; mouse: boolean } | null>(null);
   const [mouseMoves, setMouseMoves] = useState<readonly string[]>();
+  const [handMoves, setHandMoves] = useState<readonly string[]>();
   const [visibleSide, setVisibleSide] = useState(orientation);
   const turning = !!animateOrientation && visibleSide !== orientation;
   const side = animateOrientation ? visibleSide : orientation;
@@ -114,6 +125,8 @@ export default function GameBoard({
 
   // A stable prefix, not merely a move count change, identifies an actual arriving move.
   const seen = useRef({ moves, key: horrorficMatch?.key, fen });
+  const sameSeries = seen.current.key === horrorficMatch?.key && seen.current.fen === fen;
+  const freshMove = sameSeries && moves.length === seen.current.moves.length + 1 && seen.current.moves.every((m, i) => m === moves[i]);
   const nextToken = useRef(0);
   const [arrivalToken, setArrivalToken] = useState<{ id: number; moves: readonly string[] } | null>(null);
   useEffect(() => {
@@ -151,7 +164,7 @@ export default function GameBoard({
   const targets = (square: string) => (enabled ? targetsFrom(safeMoves, square, fen) : []);
 
   /** Thử đi một nước; trả về true nếu nước đi được chấp nhận. */
-  function attempt(from: string, to: string, promotion?: Promotion, mouse = false): boolean {
+  function attempt(from: string, to: string, promotion?: Promotion, mouse = false, hand = mouse): boolean {
     setSelected(null);
     if (!enabled || turning || from === to) return false;
     if (!promotion && needsPromotion(safeMoves, from, to, fen)) {
@@ -164,6 +177,7 @@ export default function GameBoard({
       return false;
     }
     if (mouse) setMouseMoves(next);
+    if (hand && minimalist) setHandMoves(next);
     onMove(next, from, to, promotion);
     return true;
   }
@@ -227,11 +241,24 @@ export default function GameBoard({
         destination: `${lastMove.color}${lastMove.promotion ?? lastMove.piece}` as PieceCode,
         capture: !!lastMove.captured, promote: !!lastMove.promotion, travelMs: moves === mouseMoves ? 0 : NGUYET_SLIDE_MS,
       }) : undefined, prefs.motion && !landingLocked);
+  // Native click motion is bypassed on this single confirmed cue only; captures,
+  // castling, replay and all other skins retain their existing board behavior.
+  const miniCandidate = quietTrail(lastMove && sameSeries && (freshMove || samePosition) ? {
+    id: `${horrorficMatch?.key ?? ''}:${freshMove ? nextToken.current + 1 : moveToken}`,
+    from: lastMove.from, to: lastMove.to, sprite: `${lastMove.color}${lastMove.piece}`,
+    handDrop: handMoves?.length === moves.length && handMoves.every((move, i) => move === moves[i]),
+  } : undefined, !!lastMove && (lastMove.color === 'w' ? whiteSkin : blackSkin) === 'minimalist' &&
+    !lastMove.captured && !lastMove.promotion && !lastMove.isKingsideCastle() && !lastMove.isQueensideCastle() &&
+    !checkedKing && !outcome && !landingLocked);
+  const [activeTrail, endTrail] = useMinimalistShot(miniCandidate, prefs.motion && !turning, you);
   const kingSquare = kingOf(you);
   const pieces = useMemo(() => boardPieces(pieceSrc, horrorfic ? zombiePawns : undefined,
     prefs.motion && !landingLocked && resultFx.outcome === undefined, arrival?.to,
-    { w: whiteSkin, b: blackSkin }, prefs.motion && !landingLocked && !outcome, nguyetShot?.to),
-    [pieceSrc, horrorfic, zombiePawns, prefs.motion, landingLocked, resultFx.outcome, arrival?.to, whiteSkin, blackSkin, outcome, nguyetShot?.to]);
+    { w: whiteSkin, b: blackSkin }, prefs.motion && !landingLocked && !outcome, nguyetShot?.to,
+    prefs.motion && !landingLocked && !outcome && !turning,
+    activeTrail?.to, landing ? lastMove?.to : undefined),
+    [pieceSrc, horrorfic, zombiePawns, prefs.motion, landingLocked, resultFx.outcome, arrival?.to,
+      whiteSkin, blackSkin, outcome, nguyetShot?.to, activeTrail?.to, landing, lastMove?.to, turning]);
   const renderResult = (under: boolean) => horrorfic && prefs.enabled &&
     <HorrorficOutcome result={resultFx} square={kingSquare} perspective={you} facing={you} motion={prefs.motion && !landingLocked} under={under} />;
   const fxBySquare = boardFx({
@@ -276,6 +303,7 @@ export default function GameBoard({
             allowDragging: interactive,
             // A hand drag has already arrived. Preserve the upstream instant placement,
             // then start Nguyệt Nhật on the destination rather than replaying a flight.
+            showAnimations: !(miniCandidate && prefs.motion && !turning),
             animationDurationInMs: moves === mouseMoves ? 0 : horrorfic ? 180 : nguyet ? (prefs.motion ? NGUYET_SLIDE_MS : 0) : undefined,
             squareStyles,
             lightSquareStyle: LIGHT_SQUARE,
@@ -321,9 +349,11 @@ export default function GameBoard({
               );
             },
             onPieceDrop: ({ sourceSquare, targetSquare }) =>
-              targetSquare !== null && attempt(sourceSquare, targetSquare),
+              targetSquare !== null && attempt(sourceSquare, targetSquare, undefined, false, true),
           }}
         />
+        {activeTrail && <MinimalistTrail key={activeTrail.id} cue={activeTrail} facing={you} classic
+          onDone={endTrail} />}
         {renderResult(false)}
         {arrows && <BoardArrows arrows={arrows} orientation={side} activeArrow={activeArrow} />}
         {[...flashyArrows.values()].map((arrow) => (

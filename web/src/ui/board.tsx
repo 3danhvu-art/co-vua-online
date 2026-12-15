@@ -8,9 +8,12 @@ import { type CSSProperties, type KeyboardEvent, type ReactNode, useMemo, useRef
 import { usePixelBoardDrag } from './usePixelBoardDrag';
 import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
-import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
+import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, pieceSrcFor, type PieceCode, type Side } from './game-data';
 import { useSkin } from './SkinProvider';
-import { HORRORFIC, NGUYET_NHAT } from './skin';
+import { HORRORFIC, NGUYET_NHAT, SKINS } from './skin';
+import { MinimalistIdleArt } from './skins/MinimalistIdleArt';
+import { MinimalistTrail, useMinimalistShot } from './skins/MinimalistTrail';
+import { quietTrail, trailClearOfFog } from './skins/minimalist-trail-shape';
 import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece } from './HorrorficArt';
 import { HorrorficOutcome, HorrorficPieceEvent, horrorficSprite, useHorrorficPreferences, useHorrorficResult, useHorrorficWarmup, winnerOf,
   type HorrorficArrival, type HorrorficMatch, type HorrorficSprite } from './horrorfic-fx';
@@ -20,7 +23,7 @@ import './board.css';
 import './board-effects.css';
 
 export type Effect = 'lava' | 'ice' | 'portal' | 'wall' | 'chill' | 'carpet' | 'quake' | 'hole';
-export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null; promote?: boolean; sourceSprite?: HorrorficSprite; quiet?: boolean };
+export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null; promote?: boolean; sourceSprite?: HorrorficSprite; quiet?: boolean; trailSprite?: PieceCode };
 /** Short text that rises out of a square ("Chặn!", "+1,5 năng lượng"). The parent removes it after ~1.2 s. */
 export type FloatText = { id: number; square: string; text: string; tone?: 'good' | 'bad' | 'info' };
 
@@ -82,6 +85,7 @@ type Props = {
 };
 
 const FILES = 'abcdefgh';
+const minimalistSprite = pieceSrcFor(SKINS.minimalist);
 const EFFECT_NAME = {
   lava: 'lavaEffect', ice: 'frozen', portal: 'portal',
   wall: 'weather.fx.wall', chill: 'weather.fx.chill', carpet: 'weather.fx.carpet', quake: 'weather.fx.quake', hole: 'weather.fx.hole',
@@ -113,7 +117,8 @@ export default function PixelBoard({
   const whiteSkin = sideSkins?.w ?? own;
   const blackSkin = sideSkins?.b ?? own;
   const nguyet = whiteSkin === NGUYET_NHAT || blackSkin === NGUYET_NHAT;
-  const prefs = useHorrorficPreferences(horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC || nguyet);
+  const minimalist = whiteSkin === 'minimalist' || blackSkin === 'minimalist';
+  const prefs = useHorrorficPreferences(horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC || nguyet || minimalist);
   useNguyetWarmup(nguyet && prefs.motion && !horrorficMatch?.review && !horrorficMatch?.historical);
   useHorrorficWarmup(horrorfic && prefs.motion && !horrorficMatch?.review);
   const resultFx = useHorrorficResult({
@@ -169,13 +174,30 @@ export default function PixelBoard({
 
   const [focus, setFocus] = useState(selected ?? (orientation === 'w' ? 'e2' : 'e7'));
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const dragDrop = useRef<{ from: string; to: string; before: typeof pieces; at: number } | undefined>(undefined);
   const drag = usePixelBoardDrag({
     context: dragContext, orientation, canDrag,
     canDrop: canDrop ?? ((_from, to) => targets.includes(to) || captures.includes(to) || abilityTargets.includes(to)),
     onLift: (square) => { if (selected !== square) (onDragStart ?? onSquare)?.(square); },
-    onDrop: (from, to) => onMove?.(from, to),
+    onDrop: (from, to) => {
+      if (minimalist) dragDrop.current = { from, to, before: pieces, at: performance.now() };
+      onMove?.(from, to);
+    },
     onIllegalDrop: () => playSfx('illegal'),
   });
+
+  const disclosed = fx?.trailSprite ?? (showcaseSkin ? landedPiece : undefined);
+  const hand = dragDrop.current;
+  const handDrop = !!fx && hand?.from === fx.from && hand.to === fx.to && hand.before[fx.from] === disclosed &&
+    !pieces[fx.from] && performance.now() - hand.at < 700;
+  const miniCandidate = quietTrail(fx && disclosed && trailClearOfFog(fx.from, fx.to, disclosed, fog) ? {
+    id: `${resultFx.matchKey}:${fx.id}`, from: fx.from, to: fx.to, sprite: disclosed, handDrop,
+  } : undefined, !!mover && (mover === 'w' ? whiteSkin : blackSkin) === 'minimalist' &&
+    !!fx && !fx.capture && !fx.promote && !fx.check && fx.quiet !== false && !viewing && !result &&
+    disclosed === landedPiece);
+  const [activeTrail, endTrail] = useMinimalistShot(miniCandidate, prefs.motion && !drag.dragSquare, orientation);
+  const visibleSprite = (piece: PieceCode) =>
+    (piece[0] === 'w' ? whiteSkin : blackSkin) === 'minimalist' ? minimalistSprite(piece) : pieceSrc(piece);
 
   function moveFocus(square: string, event: KeyboardEvent) {
     const { col, row } = coords(square, orientation);
@@ -213,7 +235,7 @@ export default function PixelBoard({
           const isCapture = captures.includes(sq);
           const isAbility = abilityTargets.includes(sq);
           const effect = effects[sq];
-          const landingMove = landing && fx?.to === sq ? fx : null;
+          const landingMove = landing && fx?.to === sq && !(miniCandidate?.to === sq && (prefs.motion || miniCandidate.handDrop)) ? fx : null;
           const slide = landingMove ? (() => {
             const from = coords(landingMove.from, orientation);
             return { '--dx': from.col - col, '--dy': from.row - row } as CSSProperties;
@@ -242,6 +264,7 @@ export default function PixelBoard({
               aria-selected={selected === sq}
               onClick={(event) => {
                 if (drag.consumeClick(event.detail)) return;
+                dragDrop.current = undefined;
                 setFocus(sq);
                 onSquareInspect?.(sq);
                 onSquare?.(sq);
@@ -259,7 +282,7 @@ export default function PixelBoard({
               })}
               onKeyDown={(e) => moveFocus(sq, e)}
               onPointerDown={(event) => {
-                const image = piece ? pieceSrc(piece) : undefined;
+                const image = piece ? visibleSprite(piece) : undefined;
                 drag.onPointerDown(event, sq, image && horrorfic && piece?.[1] === 'p' && zombie
                   ? image.replace(/p\.png$/, 'z.png')
                   : image);
@@ -279,6 +302,10 @@ export default function PixelBoard({
                   {pieceSkin === NGUYET_NHAT
                     ? <NguyetPiece code={piece} className="px" square={sq}
                       motion={prefs.motion && !viewing && !result && nguyetShot?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />
+                    : pieceSkin === 'minimalist'
+                    ? <MinimalistIdleArt sprite={piece} src={visibleSprite(piece)} square={sq} className="px"
+                      active={prefs.motion && !viewing && !result && !(landing && (fx?.to === sq || fx?.check === sq)) &&
+                        activeTrail?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />
                     : horrorfic ? <HorrorficPiece code={piece} zombie={zombie} className="px" square={sq} motion={prefs.motion && !viewing && resultFx.outcome === undefined && arrival?.to !== sq} />
                     : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
@@ -294,6 +321,8 @@ export default function PixelBoard({
             </button>
           );
         })}
+        {activeTrail && <MinimalistTrail key={activeTrail.id} cue={activeTrail} facing={orientation}
+          onDone={endTrail} />}
         {renderResult(false)}
       </div>
       {horrorfic && <><HorrorficFrame env={env} /><HorrorficSceneAccent {...env} /></>}

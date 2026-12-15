@@ -14,6 +14,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, CARD, type PieceCode } from '../ui/game-data';
+import { disclosedTrail } from '../ui/skins/minimalist-trail-shape';
 import type { HorrorficSprite } from '../ui/horrorfic-fx';
 import type { LogEntry, PieceInfo } from '../ui/match';
 import { describe, pieceName, sideOf } from './events';
@@ -199,6 +200,16 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     ? (viewer !== null && previous.cards ? weirdView(previous, viewer) : previous).board[squareIndex(moved.from)]
     : null;
   const sourceSprite = fromPiece ? `${fromPiece.color}${fromPiece.type === 'p' && /^[e-h][1-8]$/.test(fromPiece.id) ? 'z' : fromPiece.type}` as HorrorficSprite : undefined;
+  // Read the actual before/after *view*, not the private mover's type. A
+  // concealed or changing visible identity never produces a V5 trail.
+  const shownArrival = last && moved && previous && fromPiece && !shown.over
+    ? (viewer !== null && state.cards ? weirdView(state, viewer) : state).board[squareIndex(moved.to)]
+    : undefined;
+  const visibleCode = (piece: WeirdPiece | null | undefined): PieceCode | undefined =>
+    piece ? `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` : undefined;
+  const trailSprite = shownArrival && fromPiece?.id === shownArrival.id
+    ? disclosedTrail(visibleCode(fromPiece), visibleCode(shownArrival))
+    : undefined;
   const fx = last && lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
     ? {
       id: moves.length,
@@ -209,6 +220,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
       quiet: !shown.over && !shown.check && (moved.kind === 'normal' || moved.kind === 'double'),
       promote: lastPlayed.events.some((e) => e.type === 'promote'),
       sourceSprite,
+      trailSprite,
     }
     : null;
 

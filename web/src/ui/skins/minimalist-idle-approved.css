@@ -1,0 +1,267 @@
+/* Approved full-body Minimalist idle sprites: 15 × 8 cells, 120 × 40 ms.
+   Backgrounds share one decoded atlas per piece type/side; hold identical images at
+   the same position (rather than repaint them in different atlas cells at rest).
+   Only replace the normal image when the full atlas is decoded. */
+.wc-mn-piece { display:block; position:relative; width:100%; aspect-ratio:1; pointer-events:none; }
+.wc-mn-piece > img, .wc-mn-piece > .wc-mn-idle-item {
+  position:absolute; inset:0; width:100%; height:100%; image-rendering:auto; pointer-events:none;
+}
+.wc-mn-piece > .wc-mn-idle-item { visibility:hidden; }
+.wc-mn-piece > .wc-mn-idle-item[data-ready='true'] {
+  visibility:visible;
+  background:var(--wc-mn-sheet) 0 0 / 1500% 800% no-repeat;
+  animation:var(--wc-mn-idle-name) 4800ms steps(1, end) var(--wc-mn-delay) infinite;
+}
+.wc-mn-piece:has(> .wc-mn-idle-item[data-ready='true']) > img { visibility:hidden; }
+
+/* Preference changes keep the stock art visible even before the board reconciles. */
+:root:is([data-motion='reduce'], [data-move-effects='off']) .wc-mn-piece > .wc-mn-idle-item { display:none; }
+:root:is([data-motion='reduce'], [data-move-effects='off']) .wc-mn-piece:has(> .wc-mn-idle-item) > img { visibility:visible; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-mn-piece > .wc-mn-idle-item { display:none; }
+  :root:not([data-motion='full']) .wc-mn-piece:has(> .wc-mn-idle-item) > img { visibility:visible; }
+}
+
+/* One keyframe per changed approved cell (deduplicated by decoded RGBA pixels).
+   White and Black have identical timing and read from their own atlases. */
+@keyframes wc-mn-idle-p {
+  0%, 49.1666667%, 100% { background-position:0% 0%; }
+  15% { background-position:21.4285714% 14.2857143%; }
+  15.8333333% { background-position:28.5714286% 14.2857143%; }
+  16.6666667% { background-position:35.7142857% 14.2857143%; }
+  17.5% { background-position:42.8571429% 14.2857143%; }
+  18.3333333% { background-position:50% 14.2857143%; }
+  19.1666667% { background-position:57.1428571% 14.2857143%; }
+  20% { background-position:64.2857143% 14.2857143%; }
+  20.8333333% { background-position:71.4285714% 14.2857143%; }
+  23.3333333% { background-position:92.8571429% 14.2857143%; }
+  25% { background-position:0% 28.5714286%; }
+  25.8333333% { background-position:7.1428571% 28.5714286%; }
+  27.5% { background-position:21.4285714% 28.5714286%; }
+  28.3333333% { background-position:28.5714286% 28.5714286%; }
+  29.1666667% { background-position:35.7142857% 28.5714286%; }
+  30% { background-position:42.8571429% 28.5714286%; }
+  32.5% { background-position:64.2857143% 28.5714286%; }
+  33.3333333% { background-position:71.4285714% 28.5714286%; }
+  34.1666667% { background-position:78.5714286% 28.5714286%; }
+  35% { background-position:85.7142857% 28.5714286%; }
+  35.8333333% { background-position:92.8571429% 28.5714286%; }
+  36.6666667% { background-position:100% 28.5714286%; }
+  37.5% { background-position:0% 42.8571429%; }
+  40.8333333% { background-position:28.5714286% 42.8571429%; }
+  43.3333333% { background-position:50% 42.8571429%; }
+  44.1666667% { background-position:57.1428571% 42.8571429%; }
+  45% { background-position:64.2857143% 42.8571429%; }
+  45.8333333% { background-position:71.4285714% 42.8571429%; }
+  46.6666667% { background-position:78.5714286% 42.8571429%; }
+  47.5% { background-position:85.7142857% 42.8571429%; }
+  48.3333333% { background-position:92.8571429% 42.8571429%; }
+}
+@keyframes wc-mn-idle-n {
+  0%, 58.3333333%, 100% { background-position:0% 0%; }
+  10.8333333% { background-position:92.8571429% 0%; }
+  11.6666667% { background-position:100% 0%; }
+  12.5% { background-position:0% 14.2857143%; }
+  13.3333333% { background-position:7.1428571% 14.2857143%; }
+  14.1666667% { background-position:14.2857143% 14.2857143%; }
+  15% { background-position:21.4285714% 14.2857143%; }
+  15.8333333% { background-position:28.5714286% 14.2857143%; }
+  16.6666667% { background-position:35.7142857% 14.2857143%; }
+  17.5% { background-position:42.8571429% 14.2857143%; }
+  18.3333333% { background-position:50% 14.2857143%; }
+  19.1666667% { background-position:57.1428571% 14.2857143%; }
+  20% { background-position:64.2857143% 14.2857143%; }
+  20.8333333% { background-position:71.4285714% 14.2857143%; }
+  21.6666667% { background-position:78.5714286% 14.2857143%; }
+  22.5% { background-position:85.7142857% 14.2857143%; }
+  23.3333333% { background-position:92.8571429% 14.2857143%; }
+  24.1666667% { background-position:100% 14.2857143%; }
+  25% { background-position:0% 28.5714286%; }
+  25.8333333% { background-position:7.1428571% 28.5714286%; }
+  26.6666667% { background-position:14.2857143% 28.5714286%; }
+  27.5% { background-position:21.4285714% 28.5714286%; }
+  28.3333333% { background-position:28.5714286% 28.5714286%; }
+  29.1666667% { background-position:35.7142857% 28.5714286%; }
+  30% { background-position:42.8571429% 28.5714286%; }
+  30.8333333% { background-position:50% 28.5714286%; }
+  31.6666667% { background-position:57.1428571% 28.5714286%; }
+  32.5% { background-position:64.2857143% 28.5714286%; }
+  33.3333333% { background-position:71.4285714% 28.5714286%; }
+  34.1666667% { background-position:78.5714286% 28.5714286%; }
+  35% { background-position:85.7142857% 28.5714286%; }
+  35.8333333% { background-position:92.8571429% 28.5714286%; }
+  36.6666667% { background-position:100% 28.5714286%; }
+  37.5% { background-position:0% 42.8571429%; }
+  38.3333333% { background-position:7.1428571% 42.8571429%; }
+  39.1666667% { background-position:14.2857143% 42.8571429%; }
+  40% { background-position:21.4285714% 42.8571429%; }
+  40.8333333% { background-position:28.5714286% 42.8571429%; }
+  41.6666667% { background-position:35.7142857% 42.8571429%; }
+  42.5% { background-position:42.8571429% 42.8571429%; }
+  43.3333333% { background-position:50% 42.8571429%; }
+  44.1666667% { background-position:57.1428571% 42.8571429%; }
+  45% { background-position:64.2857143% 42.8571429%; }
+  45.8333333% { background-position:71.4285714% 42.8571429%; }
+  46.6666667% { background-position:78.5714286% 42.8571429%; }
+  47.5% { background-position:85.7142857% 42.8571429%; }
+  48.3333333% { background-position:92.8571429% 42.8571429%; }
+  49.1666667% { background-position:100% 42.8571429%; }
+  50% { background-position:0% 57.1428571%; }
+  50.8333333% { background-position:7.1428571% 57.1428571%; }
+  51.6666667% { background-position:14.2857143% 57.1428571%; }
+  52.5% { background-position:21.4285714% 57.1428571%; }
+  53.3333333% { background-position:28.5714286% 57.1428571%; }
+  54.1666667% { background-position:35.7142857% 57.1428571%; }
+  55% { background-position:42.8571429% 57.1428571%; }
+  55.8333333% { background-position:50% 57.1428571%; }
+  56.6666667% { background-position:57.1428571% 57.1428571%; }
+  57.5% { background-position:64.2857143% 57.1428571%; }
+}
+@keyframes wc-mn-idle-b {
+  0%, 55%, 100% { background-position:0% 0%; }
+  15.8333333% { background-position:28.5714286% 14.2857143%; }
+  16.6666667% { background-position:35.7142857% 14.2857143%; }
+  17.5% { background-position:42.8571429% 14.2857143%; }
+  18.3333333% { background-position:50% 14.2857143%; }
+  19.1666667% { background-position:57.1428571% 14.2857143%; }
+  20% { background-position:64.2857143% 14.2857143%; }
+  20.8333333% { background-position:71.4285714% 14.2857143%; }
+  21.6666667% { background-position:78.5714286% 14.2857143%; }
+  22.5% { background-position:85.7142857% 14.2857143%; }
+  25.8333333% { background-position:7.1428571% 28.5714286%; }
+  26.6666667% { background-position:14.2857143% 28.5714286%; }
+  30% { background-position:42.8571429% 28.5714286%; }
+  30.8333333% { background-position:50% 28.5714286%; }
+  33.3333333% { background-position:71.4285714% 28.5714286%; }
+  34.1666667% { background-position:78.5714286% 28.5714286%; }
+  35% { background-position:85.7142857% 28.5714286%; }
+  35.8333333% { background-position:92.8571429% 28.5714286%; }
+  39.1666667% { background-position:14.2857143% 42.8571429%; }
+  40% { background-position:21.4285714% 42.8571429%; }
+  40.8333333% { background-position:28.5714286% 42.8571429%; }
+  41.6666667% { background-position:35.7142857% 42.8571429%; }
+  43.3333333% { background-position:50% 42.8571429%; }
+  44.1666667% { background-position:57.1428571% 42.8571429%; }
+  49.1666667% { background-position:100% 42.8571429%; }
+  50% { background-position:0% 57.1428571%; }
+  50.8333333% { background-position:7.1428571% 57.1428571%; }
+  51.6666667% { background-position:14.2857143% 57.1428571%; }
+  52.5% { background-position:21.4285714% 57.1428571%; }
+  53.3333333% { background-position:28.5714286% 57.1428571%; }
+  54.1666667% { background-position:35.7142857% 57.1428571%; }
+}
+@keyframes wc-mn-idle-r {
+  0%, 60.8333333%, 100% { background-position:0% 0%; }
+  14.1666667% { background-position:14.2857143% 14.2857143%; }
+  15% { background-position:21.4285714% 14.2857143%; }
+  15.8333333% { background-position:28.5714286% 14.2857143%; }
+  16.6666667% { background-position:35.7142857% 14.2857143%; }
+  17.5% { background-position:42.8571429% 14.2857143%; }
+  18.3333333% { background-position:50% 14.2857143%; }
+  19.1666667% { background-position:57.1428571% 14.2857143%; }
+  20% { background-position:64.2857143% 14.2857143%; }
+  20.8333333% { background-position:71.4285714% 14.2857143%; }
+  21.6666667% { background-position:78.5714286% 14.2857143%; }
+  22.5% { background-position:85.7142857% 14.2857143%; }
+  23.3333333% { background-position:92.8571429% 14.2857143%; }
+  24.1666667% { background-position:100% 14.2857143%; }
+  25% { background-position:0% 28.5714286%; }
+  25.8333333% { background-position:7.1428571% 28.5714286%; }
+  26.6666667% { background-position:14.2857143% 28.5714286%; }
+  27.5% { background-position:21.4285714% 28.5714286%; }
+  28.3333333% { background-position:28.5714286% 28.5714286%; }
+  29.1666667% { background-position:35.7142857% 28.5714286%; }
+  30% { background-position:42.8571429% 28.5714286%; }
+  30.8333333% { background-position:50% 28.5714286%; }
+  31.6666667% { background-position:57.1428571% 28.5714286%; }
+  32.5% { background-position:64.2857143% 28.5714286%; }
+  33.3333333% { background-position:71.4285714% 28.5714286%; }
+  34.1666667% { background-position:78.5714286% 28.5714286%; }
+  35% { background-position:85.7142857% 28.5714286%; }
+  35.8333333% { background-position:92.8571429% 28.5714286%; }
+  36.6666667% { background-position:100% 28.5714286%; }
+  37.5% { background-position:0% 42.8571429%; }
+  38.3333333% { background-position:7.1428571% 42.8571429%; }
+  39.1666667% { background-position:14.2857143% 42.8571429%; }
+  40% { background-position:21.4285714% 42.8571429%; }
+  40.8333333% { background-position:28.5714286% 42.8571429%; }
+  41.6666667% { background-position:35.7142857% 42.8571429%; }
+  42.5% { background-position:42.8571429% 42.8571429%; }
+  43.3333333% { background-position:50% 42.8571429%; }
+  44.1666667% { background-position:57.1428571% 42.8571429%; }
+  45% { background-position:64.2857143% 42.8571429%; }
+  45.8333333% { background-position:71.4285714% 42.8571429%; }
+  46.6666667% { background-position:78.5714286% 42.8571429%; }
+  47.5% { background-position:85.7142857% 42.8571429%; }
+  48.3333333% { background-position:92.8571429% 42.8571429%; }
+  49.1666667% { background-position:100% 42.8571429%; }
+  50% { background-position:0% 57.1428571%; }
+  50.8333333% { background-position:7.1428571% 57.1428571%; }
+  51.6666667% { background-position:14.2857143% 57.1428571%; }
+  52.5% { background-position:21.4285714% 57.1428571%; }
+  53.3333333% { background-position:28.5714286% 57.1428571%; }
+  54.1666667% { background-position:35.7142857% 57.1428571%; }
+  55% { background-position:42.8571429% 57.1428571%; }
+  55.8333333% { background-position:50% 57.1428571%; }
+  56.6666667% { background-position:57.1428571% 57.1428571%; }
+  57.5% { background-position:64.2857143% 57.1428571%; }
+  58.3333333% { background-position:71.4285714% 57.1428571%; }
+  59.1666667% { background-position:78.5714286% 57.1428571%; }
+  60% { background-position:85.7142857% 57.1428571%; }
+}
+@keyframes wc-mn-idle-q {
+  0%, 60.8333333%, 100% { background-position:0% 0%; }
+  20% { background-position:64.2857143% 14.2857143%; }
+  20.8333333% { background-position:71.4285714% 14.2857143%; }
+  21.6666667% { background-position:78.5714286% 14.2857143%; }
+  22.5% { background-position:85.7142857% 14.2857143%; }
+  23.3333333% { background-position:92.8571429% 14.2857143%; }
+  24.1666667% { background-position:100% 14.2857143%; }
+  25% { background-position:0% 28.5714286%; }
+  25.8333333% { background-position:7.1428571% 28.5714286%; }
+  26.6666667% { background-position:14.2857143% 28.5714286%; }
+  27.5%, 45.8333333% { background-position:21.4285714% 28.5714286%; }
+  37.5% { background-position:0% 42.8571429%; }
+  38.3333333% { background-position:7.1428571% 42.8571429%; }
+  39.1666667% { background-position:14.2857143% 42.8571429%; }
+  40% { background-position:21.4285714% 42.8571429%; }
+  42.5% { background-position:42.8571429% 42.8571429%; }
+  43.3333333% { background-position:50% 42.8571429%; }
+  44.1666667% { background-position:57.1428571% 42.8571429%; }
+  45% { background-position:64.2857143% 42.8571429%; }
+  55% { background-position:42.8571429% 57.1428571%; }
+  55.8333333% { background-position:50% 57.1428571%; }
+  56.6666667% { background-position:57.1428571% 57.1428571%; }
+  57.5% { background-position:64.2857143% 57.1428571%; }
+  58.3333333% { background-position:71.4285714% 57.1428571%; }
+  59.1666667% { background-position:78.5714286% 57.1428571%; }
+  60% { background-position:85.7142857% 57.1428571%; }
+}
+@keyframes wc-mn-idle-k {
+  0%, 65.8333333%, 100% { background-position:0% 0%; }
+  22.5% { background-position:85.7142857% 14.2857143%; }
+  23.3333333% { background-position:92.8571429% 14.2857143%; }
+  24.1666667% { background-position:100% 14.2857143%; }
+  25% { background-position:0% 28.5714286%; }
+  25.8333333% { background-position:7.1428571% 28.5714286%; }
+  26.6666667% { background-position:14.2857143% 28.5714286%; }
+  27.5% { background-position:21.4285714% 28.5714286%; }
+  28.3333333% { background-position:28.5714286% 28.5714286%; }
+  29.1666667% { background-position:35.7142857% 28.5714286%; }
+  30%, 49.1666667% { background-position:42.8571429% 28.5714286%; }
+  39.1666667% { background-position:14.2857143% 42.8571429%; }
+  40% { background-position:21.4285714% 42.8571429%; }
+  40.8333333% { background-position:28.5714286% 42.8571429%; }
+  41.6666667% { background-position:35.7142857% 42.8571429%; }
+  45.8333333% { background-position:71.4285714% 42.8571429%; }
+  46.6666667% { background-position:78.5714286% 42.8571429%; }
+  47.5% { background-position:85.7142857% 42.8571429%; }
+  48.3333333% { background-position:92.8571429% 42.8571429%; }
+  60% { background-position:85.7142857% 57.1428571%; }
+  60.8333333% { background-position:92.8571429% 57.1428571%; }
+  61.6666667% { background-position:100% 57.1428571%; }
+  62.5% { background-position:0% 71.4285714%; }
+  63.3333333% { background-position:7.1428571% 71.4285714%; }
+  64.1666667% { background-position:14.2857143% 71.4285714%; }
+  65% { background-position:21.4285714% 71.4285714%; }
+}
