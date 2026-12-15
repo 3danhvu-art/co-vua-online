@@ -567,6 +567,8 @@ export default {
   "weirdEngine.reviewLine": "Suggested line",
   "weirdEngine.ghostMove": "Decoy move: {0} → {1}",
   "weirdEngine.playedAction": "Played: {0}",
+  "weirdEngine.cardComparison": "Estimate for {0} (1 point ≈ 1 pawn): play the card {1} · hold it ({2}) {3}.",
+  "weirdEngine.cardEstimate": "This compares positions, not the full value of saving the card for later. No grade is assigned.",
   "weirdEngine.specialReview": "This line can be replayed. Ghost Turn or card choices are modeled only in part, so no grade is shown.",
   "weirdEngine.reviewNotice": "Review uses both players’ full loadouts. Taking back moves in this game will be unavailable.",
   "weirdLocal.overNote": "The remaining captures are all forbidden because the captured piece's effect would expose the King.",

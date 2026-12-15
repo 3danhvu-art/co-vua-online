@@ -565,6 +565,8 @@ const messages = {
   "weirdEngine.reviewLine": "Chuỗi đề xuất",
   "weirdEngine.ghostMove": "Nước giả: {0} → {1}",
   "weirdEngine.playedAction": "Đã chơi: {0}",
+  "weirdEngine.cardComparison": "Ước tính cho {0} (1 điểm ≈ 1 Tốt): đánh thẻ {1} · giữ thẻ ({2}) {3}.",
+  "weirdEngine.cardEstimate": "Chỉ so sánh thế cờ, chưa tính hết giá trị của lá ở các lượt sau nên không gắn nhãn.",
   "weirdEngine.specialReview": "Chuỗi này có thể phát lại, nhưng phần Lượt Ma hoặc thẻ chỉ được phân tích giới hạn nên không gắn nhãn.",
   "weirdEngine.reviewNotice": "Xem lại sẽ dùng toàn bộ kỹ năng của hai bên. Bạn sẽ không thể đi lại trong ván này.",
   "weirdLocal.overNote": "Các nước ăn còn lại đều bị cấm vì hiệu ứng của quân bị ăn sẽ làm lộ Vua.",

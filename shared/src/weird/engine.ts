@@ -1,6 +1,8 @@
 import type { Color } from '../rules';
 import { fileOf, live, nameOf, rankOf, type PieceType, type WeirdState } from './board';
-import { advanceWeird, isMoveAction, legalMoves, playAction, viewMoves, weirdHintPosition, weirdReviewLeaf, weirdStatus, weirdViewStatus,
+import type { GhostInput } from './cards/types';
+import { advanceWeird, isCardAction, isGhostAction, isGhostActive, isMoveAction, legalMoves, playAction, viewMoves,
+  weirdHintPosition, weirdReviewLeaf, weirdStatus, weirdViewStatus,
   type MoveInput, type WeirdAction } from './game';
 import { reviewBoardMoves, reviewSpecialActions, sameReviewAction } from './reviewActions';
 import type { WeirdMove } from './moves';
@@ -41,6 +43,8 @@ export type WeirdAnalysis = {
   depth: number;
   /** Điểm của nước đã đi tại cùng độ sâu, cùng thế gốc và góc nhìn với score. */
   playedScore?: number;
+  /** Review lá tự chọn: phương án tốt nhất khi giữ lá và đi ngay, cùng vòng với playedScore. */
+  keepCard?: { score: number; move: MoveInput | GhostInput };
   nodes: number;
 };
 
@@ -136,6 +140,18 @@ export function analyseWeird(
   // Gợi ý chạy trên góc nhìn: không xét hoà thiếu quân khi đối thủ đang giấu quân.
   const statusOf = (position: WeirdState) => (isHint ? weirdViewStatus(position, side) : weirdStatus(position));
 
+  // Only the recorded, legal cast competes with holding the card. Do not branch on
+  // every target in the deck. A free cast can also precede a required Ghost action.
+  const cast = !isHint && played && isCardAction(played) && root.cards?.[side].hand[played.hand] === played.card
+    && (isGhostActive(root) || legalMoves(root).length > 0) ? playAction(root, played) : null;
+  const afterCard = cast && cast !== 'forbidden' ? cast.state : undefined;
+  let keepCard: WeirdAnalysis['keepCard'];
+  // In this comparison count completed turns, not clicks. turnCard stays set for
+  // a free card and Reinforce until its decoy/pass. A skip may return the same
+  // side after a *completed* turn, so checking only next.turn would be wrong.
+  const plyCost = (next: WeirdState) => afterCard
+    && (next.cards?.turnCard || next.cards?.pendingRevive || next.extra !== null) ? 0 : 1;
+
   function search(position: WeirdState, depth: number, ply: number, alpha: number, beta: number,
     previous: readonly Step[]): Line | null {
     if (nodes >= maxNodes || (budget && nodes % 16 === 0 && now() >= deadline)) return null;
@@ -159,7 +175,7 @@ export function analyseWeird(
     };
     const legal = legalMoves(position);
     if (entry) entry.hasBoardMove = legal.length > 0;
-    const ghostOwner = Boolean(position.cards?.ghost?.color === position.turn && position.cards.ghost.turns > 0 && !position.cards.ghost.paused);
+    const ghostOwner = isGhostActive(position);
     const revivePending = position.cards?.pendingRevive?.color === position.turn;
     const forcedSpecial = ghostOwner || revivePending;
     if (!isHint && (ghostInPlay(position) || revivePending || legal.length === 0)) roundSpecial = true;
@@ -187,7 +203,7 @@ export function analyseWeird(
     const preferred = previousBest ?? entry?.priority;
     // Go first with the recorded action and a full alpha–beta window to obtain an exact score.
     let actual: Step | undefined;
-    if (ply === 0 && played) {
+    if (position === root && played && !afterCard) {
       const choices = moves.filter((step) => sameReviewAction(step.action, played));
       if (choices.length > 1 && isMoveAction(played) && !played.via) {
         const selected = [...viewMoves(position), ...legal].find((move) => sameReviewAction(toMoveInput(move), played));
@@ -217,7 +233,8 @@ export function analyseWeird(
         }
       }
       if (!next) continue;
-      const reply = search(next, depth - 1, ply + 1, alpha, beta,
+      const cost = plyCost(next);
+      const reply = search(next, depth - cost, ply + cost, alpha, beta,
         step === previousBest ? previous.slice(1) : []);
       if (!reply) return null;
       if (step === actual) roundScore = reply.score;
@@ -240,12 +257,30 @@ export function analyseWeird(
   if (isHint && legalMoves(root).length === 0) return noAnalysis('card');
   let line: Line = { score: evaluate(root, side), steps: [] };
   let depth = 0;
+  let previousHold: Step[] = [], previousCast: Step[] = [];
   for (let attempt = 1; attempt <= maxDepth; attempt++) {
     // Chỉ áp dụng ưu tiên đường chính cho worker tương tác. Các bộ huấn luyện ngoài ván giữ thứ tự cũ.
     roundScore = undefined;
     roundSpecial = false;
-    const completed = search(root, attempt, 0, -Infinity, Infinity, budget ? line.steps : []);
+    let completed = search(root, attempt, 0, -Infinity, Infinity, previousHold);
     if (!completed) break;
+    if (budget) previousHold = completed.steps;
+    if (afterCard && played) {
+      const move = completed.steps[0]?.action;
+      if (!move || !(isMoveAction(move) || isGhostAction(move))) break;
+      // Independent full windows, one clock and one node budget. A cutoff from
+      // the stronger line must never be published as the other line's score.
+      const cost = plyCost(afterCard);
+      const continuation = search(afterCard, attempt - cost, cost, -Infinity, Infinity, previousCast);
+      if (!continuation) break;
+      if (budget) previousCast = continuation.steps;
+      keepCard = { score: completed.score, move };
+      roundScore = continuation.score;
+      roundSpecial = true;
+      if (continuation.score > completed.score) {
+        completed = { score: continuation.score, steps: [{ action: played }, ...continuation.steps] };
+      }
+    }
     playedScore = roundScore;
     specialActions = roundSpecial;
     depth = attempt;
@@ -267,7 +302,7 @@ export function analyseWeird(
       best: boardPrefix[0] ?? null, line: boardPrefix, score: line.score, depth, nodes,
       ...(boardPrefix.length !== actions.length && { actionLine: actions }),
       ...(specialActions ? { specialActions: true } : {}),
-      ...(playedScore !== undefined && { playedScore }), ...(limitedBy && { limitedBy }),
+      ...(playedScore !== undefined && { playedScore }), ...(keepCard && { keepCard }), ...(limitedBy && { limitedBy }),
     };
   }
 }

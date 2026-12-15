@@ -567,6 +567,8 @@ export default {
   "weirdEngine.reviewLine": "Vorgeschlagene Zugfolge",
   "weirdEngine.ghostMove": "Täuschungszug: {0} → {1}",
   "weirdEngine.playedAction": "Gespielt: {0}",
+  "weirdEngine.cardComparison": "Schätzung für {0} (1 Punkt ≈ 1 Bauer): Karte spielen {1} · behalten ({2}) {3}.",
+  "weirdEngine.cardEstimate": "Verglichen werden die Stellungen, nicht der volle Wert der Karte in späteren Zügen. Daher gibt es keine Bewertung.",
   "weirdEngine.specialReview": "Diese Folge lässt sich nachspielen. Geisterzüge oder Kartenzüge werden nur teilweise analysiert; daher gibt es keine Bewertung.",
   "weirdEngine.reviewNotice": "Die Analyse nutzt die komplette Ausrüstung beider Seiten. Züge können danach nicht mehr zurückgenommen werden.",
   "weirdLocal.overNote": "Keiner der verbleibenden Schlagzüge ist erlaubt: Der Effekt der geschlagenen Figur würde den König ins Schach stellen.",
