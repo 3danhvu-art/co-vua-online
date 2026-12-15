@@ -4,6 +4,7 @@ import campusDayLive from './minimalist/campus-day-live.svg?raw';
 import campusNightBase from './minimalist/campus-night-base.svg?url';
 import campusNightLive from './minimalist/campus-night-live.svg?raw';
 import './minimalist-ambience.css';
+import { isBoardPieceDragging } from './boardDrag';
 
 /**
  * Hoạt ảnh nền skin Tối Giản (Minimalist): vector phẳng, chuyển động mượt kiểu giao diện hiện đại. Mỗi lần mở trang
@@ -108,7 +109,7 @@ function usePointer(scene: MinimalScene, mode: MinimalMode, stage: React.RefObje
     const timers: number[] = [];
     const run = () => {
       frame = 0;
-      if (!last) return;
+      if (!last || isBoardPieceDragging()) return;
       const { clientX, clientY } = last;
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -131,11 +132,13 @@ function usePointer(scene: MinimalScene, mode: MinimalMode, stage: React.RefObje
       }, POKE_MS));
     };
     const move = (e: PointerEvent) => {
+      if (isBoardPieceDragging()) return;
       last = e;
       if (!frame) frame = window.requestAnimationFrame(run);
     };
     const leave = () => {
       inside = null;
+      if (isBoardPieceDragging()) return;
       stage.current?.style.setProperty('--mx', '0');
       stage.current?.style.setProperty('--my', '0');
     };

@@ -324,7 +324,10 @@ export default function WeirdBoard({
         resultSide={resultSide}
         horrorficMatch={horrorficMatch}
         mated={mated}
-        canDrag={(sq) => !reviveTurn && targets(sq).length > 0}
+        canDrag={(sq) => targets(sq).length > 0}
+        canDrop={(from, to) => targets(from).some((target) => target.to === to)}
+        dragContext={state}
+        onDragStart={setSelected}
         onSquare={onSquare}
         onSquareInspect={onSquareInspect}
         onSquarePreview={onSquarePreview}
