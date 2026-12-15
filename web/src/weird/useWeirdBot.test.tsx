@@ -17,6 +17,8 @@ import {
   presetFor,
   type Played,
   type Weather,
+  viewMoves,
+  weirdCanPass,
   weirdFromFen,
   weirdHintSnapshot,
   type WeirdState,
@@ -161,6 +163,47 @@ describe('applyBotActions', () => {
     const played = applyBotActions(state, [{ card: 'revive', hand: 0, targets: ['e2'] }, { swap: 'drop' }], [candidate({ from: 'd2', to: 'd4' })]);
     expect(played.actions).toEqual([{ from: 'd2', to: 'd4' }]);
     expect(played.state.turn).toBe('b');
+  });
+
+  it('dùng nước bỏ lượt mà người chơi được phép đi nếu mọi nước thấy trong sương đều bị cấm', () => {
+    // Vua Đen ở c1: Hậu b3 (ẩn do sương của Trắng) khoá tất cả ô thoát,
+    // trừ d2 đã có Tốt Đen đang choáng. Không chiếu và Đen chỉ được bỏ lượt.
+    const base = setup('4K3/8/8/8/8/1Q6/3p4/2k5 b - - 0 1');
+    const board = [...base.board];
+    board[sq('d2')] = { ...board[sq('d2')]!, stun: 1 };
+    const state = { ...base, board, cards: { ...carded().cards!, fog: { color: 'w' as const, left: 2 } } };
+    const attempted = { from: 'c1', to: 'd1' };
+    expect(viewMoves(state).some(({ kind }) => kind === 'pass')).toBe(false);
+    expect(weirdCanPass(state)).toBe(true);
+    expect(playAction(state, attempted)).toBe('forbidden');
+
+    const pass = { from: 'c1', to: 'c1' };
+    const played = applyBotActions(state, [attempted], [candidate(attempted)]);
+    expect(played.actions).toEqual([pass]);
+    expect(played.state).toEqual((playAction(state, pass) as Played).state);
+    expect(played.state.turn).toBe('w');
+  });
+
+  it('không đoán nước đi từ bàn thật nếu đường dự phòng không được phép bỏ lượt', () => {
+    const base = setup('4K3/8/8/8/8/1Q6/8/2k5 b - - 0 1');
+    const state = { ...base, cards: { ...carded().cards!, fog: { color: 'w' as const, left: 2 } } };
+    const tried = vi.mocked(playWeird);
+    const real = tried.getMockImplementation()!;
+    // Giả lập luật ẩn từ chối mọi đích công khai ở lượt này.
+    tried.mockClear();
+    tried.mockReturnValue('forbidden');
+    try {
+      expect(weirdCanPass(state)).toBe(false);
+      expect(() => applyBotTurn(state, [])).toThrow(/không có nước đi/);
+      expect(tried).toHaveBeenCalled();
+      const visible = viewMoves(state);
+      for (const [, move] of tried.mock.calls) {
+        expect(move.from).not.toBe(move.to);
+        expect(visible.some(({ from, to, kind }) => nameOf(from) === move.from && nameOf(to) === move.to && kind === move.via)).toBe(true);
+      }
+    } finally {
+      tried.mockImplementation(real);
+    }
   });
 
   it('lá tính nước kết thúc lượt: không đi thêm nước', () => {

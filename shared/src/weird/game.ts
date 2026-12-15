@@ -318,6 +318,62 @@ function viewStuck(state: WeirdState): boolean {
   return stuck && !cardsCanAct(state);
 }
 
+/** Resolve exactly the candidate chosen on the projected board, without advancing the position. */
+function resolvedProjection(state: WeirdState, move: WeirdMove): { decoy: string | null; resolved: Resolved } {
+  const decoy = decoyAt(state, move.to);
+  const resolved = decoy || jumpsDecoy(state, move)
+    ? onDecoy(state, move)
+    : resolveMove(state, move, legalMoves(state));
+  return { decoy, resolved };
+}
+
+const canPlayProjectedMove = (state: WeirdState): boolean =>
+  viewMoves(state).some((move) => move.kind !== 'pass' && resolvedProjection(state, move).resolved.kind !== 'forbidden');
+
+/**
+ * A decoy can leave a geometric target which the real resolver rejects. Keep
+ * the illusion if the viewer can still act: do not reveal it merely because
+ * some targets are forbidden. Neither masked material nor Fog is changed.
+ */
+function rescueDecoyProjection(state: WeirdState): { state: WeirdState; events: WeirdEvent[] } {
+  const cards = state.cards;
+  const ghost = cards?.ghost;
+  const unchanged = { state, events: [] };
+  if (!cards || cards.rules === 2 || cards.fog || cards.pendingRevive || !ghost ||
+      ghost.color === state.turn || ghost.paused || state.weather?.lost) return unchanged;
+  const decoys = ghostPieces(state, state.turn);
+  if (!decoys.length || canPlayProjectedMove(state)) return unchanged;
+  const actual = legalMoves(state);
+  if (!actual.length || actual.some((move) => move.kind === 'pass')) return unchanged;
+
+  // An allowed cast or swap is still an escape route. Re-check after those
+  // same-turn actions, as they can spend the viewer's last available option.
+  const side = cards[state.turn];
+  if (side.queue.length || [...new Set(side.hand)].some((card) =>
+    cardBlock(state, card) === null && cardTargets(state, card).some((targets) =>
+      !cardGivesCheck(state, { card, hand: -1, targets })),
+  )) return unchanged;
+
+  const release = (pieces: typeof decoys) => {
+    const trial = pieces.reduce((position, { piece }) => dropDecoy(position, piece.id), state);
+    return canPlayProjectedMove(trial) ? {
+      state: trial,
+      events: pieces.map(({ piece, fake }): WeirdEvent => ({ type: 'ghostHit', piece: piece.id, square: nameOf(fake) })),
+    } : null;
+  };
+  // At most five decoys can coexist. Prefer one; only remove additional
+  // decoys if no smaller subset restores a genuinely applicable option.
+  for (let count = 1; count <= decoys.length; count++) {
+    for (let mask = 1; mask < (1 << decoys.length); mask++) {
+      const pieces = decoys.filter((_, i) => Boolean(mask & (1 << i)));
+      if (pieces.length !== count) continue;
+      const recovered = release(pieces);
+      if (recovered) return recovered;
+    }
+  }
+  return unchanged;
+}
+
 /**
  * Đầu lượt (sau turnChanged): quân Trợ Quân chết → kết thúc ngay; bỏ bóng giả của quân đã mất;
  * hết lượt chờ → ghostEnd; Vua chủ bị chiếu khi tới lượt chủ → tạm ngắt để giải chiếu;
@@ -366,7 +422,13 @@ function hiddenCheck<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; 
       return { state: { ...next, cards: { ...next.cards!, ghost: { ...ghost, paused: undefined } } }, events };
     }
   }
-  if (ghost?.paused || !viewStuck(full)) return { state: next, events };
+  if (ghost?.paused) return { state: next, events };
+  if (!viewStuck(full)) {
+    const rescued = rescueDecoyProjection(full);
+    return rescued.state === full ? { state: next, events } : {
+      state: { ...next, cards: rescued.state.cards }, events: [...events, ...rescued.events],
+    };
+  }
   if (ghost) {
     if (cards.rules !== 2) {
       // Relinquish only the misleading decoys. Turning an opponent's cramped
@@ -534,8 +596,7 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
     matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via);
   const chosen = viewMoves(state).find(wanted) ?? legalMoves(state).find(wanted);
   if (!chosen) return null;
-  const decoy = decoyAt(state, chosen.to);
-  const resolved = decoy || jumpsDecoy(state, chosen) ? onDecoy(state, chosen) : resolveMove(state, chosen, legalMoves(state));
+  const { decoy, resolved } = resolvedProjection(state, chosen);
   if (resolved.kind === 'forbidden') return 'forbidden';
   if (resolved.kind === 'bump') {
     let bumped = applyBump(state, chosen.from, resolved.stopAt, resolved.revealed);
@@ -613,9 +674,11 @@ export function cardBlocked(state: WeirdState, card: CardCode): CardBlock | null
   return cardBlock(state, card);
 }
 
-/** Thay khoá thế cờ cuối bằng khoá mới: hành động không đổi lượt (đổi bài, lá "không tính nước"). */
-const sameTurn = (state: WeirdState, { seen: _seen, ...next }: WeirdState): WeirdState =>
-  withSeen(next, state.seen.slice(0, -1));
+/** Hành động không đổi lượt: kiểm tra lại đường thoát, rồi thay khoá thế cờ cuối. */
+function sameTurn(state: WeirdState, next: WeirdState): { state: WeirdState; events: WeirdEvent[] } {
+  const { state: { seen: _seen, ...kept }, events } = rescueDecoyProjection(next);
+  return { state: withSeen(kept, state.seen.slice(0, -1)), events };
+}
 
 const sameTargets = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -640,7 +703,10 @@ function playCard(state: WeirdState, input: CardInput): Played | 'forbidden' | n
   const notation = `[${input.card}${targets.length ? ` ${targets.join(' ')}` : ''}]`;
   // Lá không tính nước, hoặc tính nước mà lượt kết thúc sau (Trợ Quân): chưa đổi lượt.
   const keepsTurn = typeof effect.keepsTurn === 'function' ? effect.keepsTurn(state, input) : effect.keepsTurn;
-  if (!effect.costsMove || keepsTurn) return { state: sameTurn(state, result.state), events, notation };
+  if (!effect.costsMove || keepsTurn) {
+    const settled = sameTurn(state, result.state);
+    return { state: settled.state, events: [...events, ...settled.events], notation };
+  }
 
   // Lá "tính nước" kết thúc lượt như bỏ lượt: bộ đếm của bên đi, đổi lượt, rồi như sau một nước.
   // Bỏ sự kiện pass (không phải bỏ lượt thật), giữ sự kiện của bộ đếm (quân Trợ Quân hiện).
@@ -703,7 +769,8 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
   if (isSwapAction(action)) {
     const cards = applySwap(state, action);
     if (!cards) return null;
-    return { state: sameTurn(state, { ...state, cards }), events: [{ type: 'swap', color: state.turn }], notation: '[swap]' };
+    const settled = sameTurn(state, { ...state, cards });
+    return { state: settled.state, events: [{ type: 'swap', color: state.turn }, ...settled.events], notation: '[swap]' };
   }
   if (isCardAction(action)) return playCard(state, action);
   if (isGhostAction(action)) return playGhost(state, action);
