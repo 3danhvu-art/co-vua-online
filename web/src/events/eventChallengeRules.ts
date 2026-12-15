@@ -15,11 +15,11 @@ const boardPieces = (chess: Chess): ChallengeState['pieces'] =>
   Object.fromEntries(chess.board().flatMap((rank) =>
     rank.flatMap((piece) => piece ? [[piece.square, `${piece.color}${piece.type}` as PieceCode]] : [])));
 
-export function initialChallengeState(challenge: ChallengeFixture): ChallengeState {
+export function initialChallengeState(challenge: Pick<ChallengeFixture, 'fen' | 'tiles'>): ChallengeState {
   return { fen: challenge.fen, pieces: boardPieces(new Chess(challenge.fen)), tiles: challenge.tiles ?? {}, actions: [], lastMove: null };
 }
 
-export function normalTargets(challenge: ChallengeFixture, state: ChallengeState, from: string): string[] {
+export function normalTargets(challenge: Pick<ChallengeFixture, 'mode'>, state: ChallengeState, from: string): string[] {
   if (!square(from) || challenge.mode === 'revive') return [];
   if (challenge.mode !== 'standard' && state.pieces[from] !== 'wk') return [];
   return new Chess(state.fen).moves({ square: from, verbose: true }).map((move) => move.to);
@@ -34,7 +34,7 @@ export function shiftTargets(state: ChallengeState, from: string): string[] {
 }
 
 /** Fixed local puzzles, not free play. The server independently matches exact solution actions. */
-export function applyChallengeAction(challenge: ChallengeFixture, state: ChallengeState, token: string): ChallengeState | null {
+export function applyChallengeAction(challenge: Pick<ChallengeFixture, 'solution' | 'mode' | 'reserve' | 'wards'>, state: ChallengeState, token: string): ChallengeState | null {
   if (state.actions.length >= challenge.solution.length || challenge.solution[state.actions.length] !== token) return null;
   const [kind, first, second] = token.split(':');
   const next: ChallengeState = { ...state, actions: [...state.actions, token] };

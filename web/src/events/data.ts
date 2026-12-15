@@ -1,4 +1,5 @@
 import type { EventArtSet } from './EventArt';
+import sunMoonCopy from './sunMoonPreviewCopy';
 import type { Locale } from '../i18n/locale';
 import { translateContent } from '../i18n/extended/copy';
 import { LESSONS } from '../courses/data';
@@ -451,7 +452,9 @@ export function getAllTrackableIds(): string[] {
 }
 
 export function getGameEvents(locale: Locale = 'vi'): readonly GameEvent[] {
-  return translateContent(locale, sourceGameEvents());
+  return translateContent(locale, sourceGameEvents()).map(event => event.id === 'sun-moon-launch'
+    ? { ...event, statusText: sunMoonCopy[locale].preview }
+    : event);
 }
 export function getGameNotices(locale: Locale = 'vi'): readonly GameNotice[] {
   return translateContent(locale, sourceGameNotices());
