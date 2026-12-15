@@ -148,3 +148,17 @@
   --ev-pixel-magic: #94d0b7;
   --ev-pixel-shine: #d5eac1;
 }
+
+/* Path colors are independent of the page's equipped day/night theme. */
+[data-event-style='sun-moon-launch'] [data-side='sun'] {
+  --sm-path-bg: #f7e8c6;
+  --sm-path-ink: #63330f;
+  --sm-path-edge: #8a5c36;
+  --sm-path-glow: #e2a330;
+}
+[data-event-style='sun-moon-launch'] [data-side='moon'] {
+  --sm-path-bg: #192745;
+  --sm-path-ink: #e8f9ff;
+  --sm-path-edge: #476999;
+  --sm-path-glow: #6eb9fa;
+}

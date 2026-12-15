@@ -20,7 +20,8 @@ for (const [size, theme] of [
     for (const event of events) {
       await page.goto('/events/' + event.id);
       const experience = page.locator('.wcex');
-      await expect(experience.getByRole('button', { name: 'Chơi đơn', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      const sunMoon = event.id === 'sun-moon-launch';
+      await expect(experience.getByRole('button', { name: sunMoon ? 'Giải đố' : 'Chơi đơn', exact: true })).toHaveAttribute('aria-pressed', 'true');
       await expect(experience.getByRole('grid')).toBeVisible();
       await expect(experience.getByRole('gridcell')).toHaveCount(64);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -28,6 +29,14 @@ for (const [size, theme] of [
       await expect.poll(() => page.locator('.wcev-detail-stage img.wcev-cover-img')
         .evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0 && image.currentSrc)).toContain(event.cover);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      if (sunMoon) {
+        await experience.getByRole('button', { name: 'Đấu mô phỏng', exact: true }).click();
+        await expect(experience).toContainText('không phải trận đấu thật');
+        await experience.getByRole('button', { name: 'Quay thử', exact: true }).click();
+        await expect(experience.getByRole('button', { name: 'Quay 1 Sao thử' })).toBeDisabled();
+        await expect(experience.locator('.wcsm-odds > div')).toHaveCount(8);
+        continue;
+      }
       await experience.getByRole('button', { name: 'Đấu online', exact: true }).click();
       await expect(experience).toContainText('Chưa có ghép trận sự kiện.');
       await experience.getByRole('button', { name: 'Vòng quay', exact: true }).click();
@@ -44,8 +53,8 @@ test('a guest can solve a practice board without submitting rewards', async ({ p
     if (request.url().includes('/rpc/event_')) requests.push(request.url());
   });
   await page.goto('/events/sun-moon-launch');
-  await page.locator('.event-challenge [data-sq=e1]').click();
-  await page.locator('.event-challenge [data-sq=e8]').click();
+  await page.locator('.event-challenge [data-sq=f3]').click();
+  await page.locator('.event-challenge [data-sq=h3]').click();
   await expect(page.locator('.event-challenge-feedback')).toHaveAttribute('data-result', 'won');
   expect(requests).toEqual([]);
 });
@@ -138,7 +147,7 @@ for (const theme of ['light', 'dark'] as const) {
     for (const {id,effect,[theme]:surface} of treatments) {
       await page.goto('/events/' + id);
       const experience = page.locator('.wcex');
-      const tab = experience.getByRole('button', {name:'Đấu online',exact:true});
+      const tab = experience.getByRole('button', {name:id === 'sun-moon-launch' ? 'Đấu mô phỏng' : 'Đấu online',exact:true});
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await tab.focus();
       await tab.press('Enter');
@@ -213,7 +222,10 @@ test('all four events show five distinct activity illustrations, with motion onl
 
     const selected = page.locator('.wcex-tabs .wcex-tab[aria-pressed=true]');
     const expectedAnimation = ['wc-tab-sunrise','wc-tab-wisp','wc-tab-spell','wc-tab-mark'][events.indexOf(event)];
-    for (const [name, action] of [['Đấu online','signal'],['Điểm danh','check'],['Vòng quay','turn'],['Đổi quà','unbox'],['Chơi đơn','hop']]) {
+    const controls = event.id === 'sun-moon-launch'
+      ? [['Đấu mô phỏng','signal'],['Điểm danh','check'],['Quay thử','turn'],['Đổi Sao','unbox'],['Giải đố','hop']]
+      : [['Đấu online','signal'],['Điểm danh','check'],['Vòng quay','turn'],['Đổi quà','unbox'],['Chơi đơn','hop']];
+    for (const [name, action] of controls) {
       const control = page.locator('.wcex-tabs').getByRole('button', {name,exact:true});
       await control.focus();
       await control.press('Enter');
