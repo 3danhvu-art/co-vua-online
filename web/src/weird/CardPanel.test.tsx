@@ -213,5 +213,11 @@ describe('CardPanel', () => {
     expect(weirdPlayCss).toContain('.wcw-table:not(.wcw-card-table) .wcw-board .wcb-frame');
     expect(weirdPlayCss).not.toMatch(/^\.wcw-table\s*\{[^}]*grid-template-columns/m);
     expect(weirdPlayCss).not.toMatch(/^\.wcw-table\s+\.wcw-board\s*\{/m);
+
+    const weirdCss = readFileSync('src/ui/weird.css', 'utf8');
+    expect(weirdCss).toContain('.wc-card:not(.wcw-gesture-card) img');
+    const cardTableCss = readFileSync('src/ui/weird-card-table.css', 'utf8');
+    expect(cardTableCss).toContain('.wcw-card-face .wcw-card-art-slot .wcw-card-emblem');
+    expect(cardTableCss).toContain('overflow: hidden;');
   });
 });

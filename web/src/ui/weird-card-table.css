@@ -218,6 +218,8 @@
   box-shadow: none;
   overflow: hidden;
 }
+.wcw-card-face .wcw-card-frame,
+.wcw-card-face .wcw-card-frame-bg,
 .wcw-card-frame,
 .wcw-card-frame-bg {
   position: absolute;
@@ -227,6 +229,7 @@
   object-fit: fill;
   image-rendering: pixelated;
   pointer-events: none;
+  outline: none;
 }
 .wcw-card-title {
   position: absolute;
@@ -257,28 +260,34 @@
   place-items: center;
   pointer-events: none;
 }
-.wcw-card-cost img {
+.wcw-card-face .wcw-card-cost img {
   width: 76%;
   height: 76%;
   object-fit: contain;
   image-rendering: pixelated;
+  outline: none;
 }
 .wcw-card-art-slot {
   position: absolute;
-  left: 9%;
-  right: 9%;
-  top: 20%;
-  height: 41%;
+  left: 11%;
+  right: 11%;
+  top: 21.5%;
+  height: 37.5%;
   display: grid;
   place-items: center;
+  overflow: hidden;
   pointer-events: none;
 }
-.wcw-card-emblem {
-  width: 42%;
-  height: auto;
+.wcw-card-face .wcw-card-art-slot .wcw-card-emblem {
+  display: block;
+  width: auto;
+  height: 78%;
+  max-width: 74%;
+  max-height: 78%;
   aspect-ratio: 1;
   object-fit: contain;
   image-rendering: pixelated;
+  outline: none;
 }
 .wcw-card-effect {
   position: absolute;
