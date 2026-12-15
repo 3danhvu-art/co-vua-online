@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { MoveKind } from '../analysis/judge';
-import { HORRORFIC } from './skin';
+import { HORRORFIC, NGUYET_NHAT } from './skin';
 
 export type FxSide = 'w' | 'b';
 export type Outcome = 'win' | 'lose' | 'draw';
@@ -54,7 +54,7 @@ export function boardFx({ own, sideSkins, landed, check, mate, judgement, result
   if (landed) {
     const skin = skinOf(landed.side);
     const name = landed.capture ? 'capture' : 'move';
-    if (skin === HORRORFIC) {
+    if (skin === HORRORFIC || skin === NGUYET_NHAT) {
       // A promotion uses its own ritual, including when the pawn captures to promote.
       out[landed.to] = [{ name: landed.promote ? 'promote' : name, skin, side: landed.side }];
     } else {
@@ -74,7 +74,7 @@ export function fxAttr(effects: readonly Fx[] | undefined): string | undefined {
 }
 
 export function FxLayers({ effects, moveToken }: { effects?: readonly Fx[]; moveToken?: number | null }) {
-  return <>{effects?.filter((fx) => !(fx.skin === HORRORFIC && (fx.side || fx.name.startsWith('result-')))).map((fx) => (
+  return <>{effects?.filter((fx) => !(fx.skin === HORRORFIC && (fx.side || fx.name.startsWith('result-')) || fx.skin === NGUYET_NHAT && fx.side)).map((fx) => (
     <span key={fx.side ? `${fx.name}-${moveToken}` : fx.name} className="wc-fx" data-fx={fx.name} data-skin={fx.skin} data-side={fx.side} aria-hidden />
   ))}</>;
 }

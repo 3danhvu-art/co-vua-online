@@ -1,0 +1,120 @@
+{
+  "skin": "sun-moon-goddess",
+  "targetTypes": [
+    "rook",
+    "bishop",
+    "knight"
+  ],
+  "event": "promotion-after-pawn-arrival",
+  "version": "v2-bishop-only",
+  "frames": 28,
+  "fps": 25,
+  "frameDurationMs": 40,
+  "durationMs": 1120,
+  "layout": {
+    "columns": 7,
+    "rows": 4,
+    "widthPx": 40,
+    "heightPx": 40
+  },
+  "order": [
+    "under",
+    "body",
+    "over"
+  ],
+  "loop": false,
+  "fallback": "exact original promoted piece static when effects off or reduced motion",
+  "factionFromMover": true,
+  "promotionRankByColor": {
+    "w": 8,
+    "b": 1
+  },
+  "firstBody": "exact unchanged original pawn PNG",
+  "terminalBody": "exact unchanged original selected piece PNG",
+  "assets": {
+    "wr": {
+      "under": {
+        "file": "promote-wr-under.png",
+        "sha256": "5ad23c96e52082ac930b261fd4ea856bff6f00e5c09b11775bedda040e6f3e9f"
+      },
+      "body": {
+        "file": "promote-wr-body.png",
+        "sha256": "879ac89627c609e07e5a09917b3f1ab9f082af114db2190474bc967372d392ad"
+      },
+      "over": {
+        "file": "promote-wr-over.png",
+        "sha256": "5cbfc1bd175d47fe2904044012974f8734941959fb4c6056e18ca1019daf21da"
+      }
+    },
+    "wb": {
+      "under": {
+        "file": "promote-wb-under.png",
+        "sha256": "f2c3b85682d6d65108264f1a54cf6ddb6d4cec28552f63b8f4ecddf5d1873466"
+      },
+      "body": {
+        "file": "promote-wb-body.png",
+        "sha256": "26709c0a8fe89adf7abd8d88a7ad28c555e9247b7ab185412f211676a3b07cb1"
+      },
+      "over": {
+        "file": "promote-wb-over.png",
+        "sha256": "37d14e5e992d6929a0a96c553c5974b797105fbdbcfb16a8e8eb842bf7dd24bd"
+      }
+    },
+    "wn": {
+      "under": {
+        "file": "promote-wn-under.png",
+        "sha256": "b18707ab308f80649fce3902bb34737ad5850397a683d050f000301f2e1c3af8"
+      },
+      "body": {
+        "file": "promote-wn-body.png",
+        "sha256": "74c3f7692c2338d4c5be05cda460ef5c932a5cd385df0d2380671d1908bb7051"
+      },
+      "over": {
+        "file": "promote-wn-over.png",
+        "sha256": "2d7ce2b3ad3f44e3f65ed722d96498311fee7b3d9c00d09e7f8e3cbfb41a5586"
+      }
+    },
+    "br": {
+      "under": {
+        "file": "promote-br-under.png",
+        "sha256": "4d2562e270a2fc82cf933209f68644a9d42c25d62504f367064bae8a50e0668d"
+      },
+      "body": {
+        "file": "promote-br-body.png",
+        "sha256": "aab9d6be505b83ddae3315a5357dd886420797599decaf612589747218660294"
+      },
+      "over": {
+        "file": "promote-br-over.png",
+        "sha256": "dae3d1fd8151c1424bca5eaf2a3425689226eb86946274e2a7c2cb06d579f75e"
+      }
+    },
+    "bb": {
+      "under": {
+        "file": "promote-bb-under.png",
+        "sha256": "c0fa14539d49f6803b74944c251b7d04ad869cf104d79b55d9eff6947f3c8639"
+      },
+      "body": {
+        "file": "promote-bb-body.png",
+        "sha256": "6322562a8735bc93d2cdecef341578028da6893249639992fd10a86fed3efe47"
+      },
+      "over": {
+        "file": "promote-bb-over.png",
+        "sha256": "f412b538dc4622cb888c4dbe21476d0fa452dfbd89857d0a465fd9466f8cdaad"
+      }
+    },
+    "bn": {
+      "under": {
+        "file": "promote-bn-under.png",
+        "sha256": "4dcb22aaba34139247835ac6bf9ec5d78d69a80587420ebd60cf039bbfb96652"
+      },
+      "body": {
+        "file": "promote-bn-body.png",
+        "sha256": "037eb64f903bd5bbddccafa0c6e2abe778dc2725f5ca865c3dffe9e3d2f0d4e6"
+      },
+      "over": {
+        "file": "promote-bn-over.png",
+        "sha256": "375b609a26871913a75a03351a85cc90e1e1e7e97c2b62ef8b0878aa6dda5214"
+      }
+    }
+  }
+}
