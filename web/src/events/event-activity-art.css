@@ -11,34 +11,36 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: color-mix(in srgb, var(--ev-panel) 62%, var(--ev-sub));
+  background: var(--ev-sub);
   box-shadow: inset 0 -1px color-mix(in srgb, var(--ev-line) 35%, transparent);
   pointer-events: none;
 }
 .wcex-tab:hover .wcex-tab-art,
 .wcex-tab[aria-pressed='true'] .wcex-tab-art {
-  background: var(--ev-sub);
+  background: color-mix(in srgb, var(--ev-sub) 78%, var(--ev-line));
 }
 .wcex-tab-art svg {
   width: 100%;
   height: 100%;
   min-height: 0;
-  stroke-linecap: square;
-  stroke-linejoin: bevel;
-  fill: none;
+  color: var(--ev-ink);
 }
 .wcex-art-scenery {
-  stroke: var(--ev-line);
-  stroke-width: 1.15;
-  opacity: .74;
+  --px-sky: color-mix(in srgb, var(--ev-panel) 72%, var(--ev-line));
 }
-.wcex-art-subject {
-  stroke: var(--ev-accent);
-  stroke-width: 1.45;
-}
-.wcex-art-solid { fill: var(--ev-panel); }
-.wcex-art-motion {
-  stroke: var(--ev-accent);
+.px-far { fill: var(--px-sky); }
+.px-ground { fill: color-mix(in srgb, var(--ev-edge) 50%, var(--ev-sub)); }
+.px-detail { fill: color-mix(in srgb, var(--ev-line) 68%, var(--ev-sub)); }
+.px-light { fill: color-mix(in srgb, var(--ev-spark) 70%, var(--ev-panel)); }
+
+.wcex-tab-art [data-ink='o'] { fill: var(--ev-pixel-outline); }
+.wcex-tab-art [data-ink='d'] { fill: var(--ev-pixel-shade); }
+.wcex-tab-art [data-ink='m'] { fill: var(--ev-pixel-body); }
+.wcex-tab-art [data-ink='l'] { fill: var(--ev-pixel-edge); }
+.wcex-tab-art [data-ink='a'] { fill: var(--ev-pixel-magic); }
+.wcex-tab-art [data-ink='h'] { fill: var(--ev-pixel-shine); }
+.wcex-art-motion,
+.wcex-art-action {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -49,16 +51,16 @@
 /* Enter once, then hold the clean illustration. Never animate inactive tabs.
    The game's explicit Motion/Move Effects settings take precedence. */
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex[data-event-style='sun-moon-launch'] .wcex-tab[aria-pressed='true'] .wcex-art-motion {
-  animation: wc-tab-sunrise 1050ms ease-out both;
+  animation: wc-tab-sunrise 1050ms steps(4, end) both;
 }
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex[data-event-style='horrorfic-night'] .wcex-tab[aria-pressed='true'] .wcex-art-motion {
-  animation: wc-tab-wisp 1300ms ease-out both;
+  animation: wc-tab-wisp 1300ms steps(5, end) both;
 }
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex[data-event-style='weird-mastery'] .wcex-tab[aria-pressed='true'] .wcex-art-motion {
   animation: wc-tab-spell 1000ms steps(8, end) both;
 }
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex[data-event-style='puzzle-course-sprint'] .wcex-tab[aria-pressed='true'] .wcex-art-motion {
-  animation: wc-tab-mark 950ms ease-out both;
+  animation: wc-tab-mark 950ms steps(4, end) both;
 }
 @keyframes wc-tab-sunrise {
   0% { opacity: .24; transform: scaleX(.83); }
@@ -71,7 +73,7 @@
   100% { opacity: 1; transform: none; }
 }
 @keyframes wc-tab-spell {
-  0% { opacity: .25; clip-path: inset(55% 0 0 0); transform: skewX(-13deg); }
+  0% { opacity: .25; clip-path: inset(55% 0 0 0); transform: translateX(-2px); }
   60%, 100% { opacity: 1; clip-path: inset(0); transform: none; }
 }
 @keyframes wc-tab-mark {
@@ -80,12 +82,8 @@
 }
 
 /* Motion on the illustrated object reads differently for each activity. */
-.wcex-art-action {
-  transform-box: fill-box;
-  transform-origin: center;
-}
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex-tab[aria-pressed='true'] .wcex-art-action {
-  animation: var(--activity-motion) 850ms ease-out both;
+  animation: var(--activity-motion) 850ms steps(4, end) both;
 }
 [data-activity-art='solo'] { --activity-motion: wc-tab-hop; }
 [data-activity-art='online'] { --activity-motion: wc-tab-signal; }
@@ -104,12 +102,13 @@
   100% { transform: none; }
 }
 @keyframes wc-tab-check {
-  from { stroke-dasharray: 14; stroke-dashoffset: 14; }
-  to { stroke-dasharray: 14; stroke-dashoffset: 0; }
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 @keyframes wc-tab-turn {
-  from { transform: rotate(-120deg); }
-  to { transform: none; }
+  0% { transform: scale(.45); opacity: .55; }
+  50% { transform: scale(1.12); opacity: 1; }
+  100% { transform: none; }
 }
 @keyframes wc-tab-unbox {
   0% { transform: translateY(0); }

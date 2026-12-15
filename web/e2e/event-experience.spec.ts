@@ -199,6 +199,14 @@ test('all four events show five distinct activity illustrations, with motion onl
     const tabs = page.locator('.wcex-tabs .wcex-tab');
     await expect(tabs).toHaveCount(5);
     await expect(page.locator('.wcex-tab-art')).toHaveCount(5);
+    await expect(page.locator('.wcex-tab-art svg[shape-rendering="crispEdges"]')).toHaveCount(5);
+    for (const subject of await page.locator('.wcex-art-subject').all()) {
+      // No stroked outlines: each sprite uses solid pixel cells in four or more shades.
+      const fills = await subject.locator('path[data-ink]').evaluateAll((paths) =>
+        paths.map((path) => ({fill:getComputedStyle(path).fill,stroke:getComputedStyle(path).stroke, d:path.getAttribute('d')})));
+      expect(new Set(fills.map(({fill}) => fill)).size).toBeGreaterThanOrEqual(4);
+      expect(fills.every(({stroke,d}) => stroke === 'none' && /^(M\d+ \d+h\d+v1h-\d+z)+$/.test(d ?? ''))).toBe(true);
+    }
     const subjects = await page.locator('.wcex-art-subject').evaluateAll((nodes) => nodes.map((node) => node.innerHTML));
     expect(new Set(subjects).size).toBe(5);
     environments.add(await page.locator('.wcex-art-scenery').first().evaluate((el) => el.innerHTML));

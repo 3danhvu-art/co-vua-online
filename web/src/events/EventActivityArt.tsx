@@ -1,81 +1,130 @@
 export type EventActivityId = 'solo' | 'online' | 'daily' | 'draw' | 'exchange';
 
+type Shade = 'o' | 'd' | 'm' | 'l' | 'a' | 'h';
+// A character is a pixel: outline, shadow, midtone, light, accent, or highlight.
+const sprites: Record<EventActivityId, readonly string[]> = {
+  solo: [
+    '......ooo', '.....olho', '....olhmoo', '...olmmhmooo',
+    '..olmmmmmmhmo', '.olhhhmmmllmo', '.ooooommmdmmo', '......omddmo',
+    '.....olmmdmo', '....olmmdmmo', '...olmmdddmo', '...odddddddo',
+    '..ooooooooooo', '..olllllllllo', '..ommmmmmmmmo', '..ooooooooooo',
+  ],
+  online: [
+    '......aa', '.....ahha', '......aa', '.ooo.....ooo',
+    'olhlo...oahao', 'omlmo...odado', '.omo.....odo', '.odo.....odo',
+    '..o.......o', '.omo.....oao', '.omo.....odo', 'olmmmo.odaaado',
+    'ommmdo.oddaado', 'oooooo.ooooooo', '.ddddd.ddddddd',
+  ],
+  daily: [
+    '...oo....oo', '...lo....lo', '.ooooooooooooo', 'olllllmllllllmo',
+    'ommmmmmmmmdmmmo', 'odddddddddddddo', 'olllllllllllldo',
+    'olmmllmmllmmldo', 'olmmllmmllmmldo', 'olllllllllllldo',
+    'olmmllmmllmmldo', 'olmmllmmllmmldo', 'olllllllllllldo',
+    'odddddddddddddo', '.ooooooooooooo',
+  ],
+  draw: [
+    '......ooo', '....oomhmoo', '..oolhmddmloo', '..olhmdaaamdo',
+    '.olmmdaaaaaado', '.ommdaaaaaaado', 'ommdmaaaadddddo', 'ommdmaaaadddddo',
+    'ommdmaaaadddddo', '.ommddaaddmmdo', '.odmmmddmmdddo', '..odmmmmmmddo',
+    '..ooddddddoo', '....ooooooo', '.....ddddd',
+  ],
+  exchange: [
+    '...ooooooooo', '..olhhhhhhhmo', '.olllllllllmmo', '.ommmmmmmmmddo',
+    'ommmmmmmmmmmmdo', 'ooooooooooooooo', 'oddddddlddddddo',
+    'olmmmdolodmmldo', 'olmmmdolodmmldo', 'olmmmdododmmldo',
+    'olmmmddddmmmldo', 'odddddddddddddo', 'odollldolllodo',
+    'ooooooooooooooo', '.ddddddddddddd',
+  ],
+};
+
+const shades: readonly Shade[] = ['o','d','m','l','a','h'];
+
+// Coalesce consecutive pixels of one color; emit only filled, integer-aligned cells.
+function paint(rows: readonly string[]): readonly {shade: Shade; d: string}[] {
+  return shades.map(shade => {
+    let d = '';
+    rows.forEach((row,y) => {
+      for (let x = 0; x < row.length;) {
+        if (row[x] !== shade) { x++; continue; }
+        const start = x;
+        while (row[x] === shade) x++;
+        const width = x - start;
+        d += `M${start} ${y}h${width}v1h-${width}z`;
+      }
+    });
+    return {shade,d};
+  }).filter(layer => layer.d);
+}
+
+const painted = {
+  solo: paint(sprites.solo),
+  online: paint(sprites.online),
+  daily: paint(sprites.daily),
+  draw: paint(sprites.draw),
+  exchange: paint(sprites.exchange.map((row,y) => y < 6 ? '' : row)),
+};
+const chestLid = paint(sprites.exchange.slice(0,6));
+const check = paint(['....aa','...aa','a.aa','aaa','.a']);
+const glint = paint(['..h','..h','hhhhh','..h','..h']);
+
+function Layers({data}: {data: ReturnType<typeof paint>}) {
+  return <>{data.map(({shade,d}) => <path key={shade} data-ink={shade} d={d} />)}</>;
+}
+
+/** Four low-contrast tilemaps, with silhouettes taken from each event's setting. */
 function Backdrop({eventId}: {eventId: string}) {
   switch (eventId) {
     case 'sun-moon-launch':
       return <>
-        <path d="M0 40h32V16h-4v-4H12v4H8v24m24-24h12v24M100 40V16h12v24m0-24h4v-4h16v4h4v24h8M12 36h12m96 0h12M6 39h132"/>
+        <path className="px-far" d="M0 21v-7h4v-3h4V8h8v3h4v3h4v7zm40 0v-6h3v-3h4V9h9v3h4v3h4v6z"/>
+        <path className="px-ground" d="M0 20h64v4H0zM3 13h17v2H3zm0 4h3v3H3zm7-2h3v5h-3zm8 0h3v5h-3zm25-2h16v2H43zm2 4h3v3h-3zm5-2h3v5h-3zm6 0h3v5h-3z"/>
+        <path className="px-detail" d="M1 21h62v1H1zM7 12h3v1H7zm41 0h5v1h-5z"/>
         <g className="wcex-art-motion">
-          <path className="wcex-art-day" d="M24 4h8m82 0h8M44 9l5 5m46 0 5-5M40 25h8m48 0h8"/>
-          <path className="wcex-art-night" d="M24 5h4m-2-2v4m90-2h4m-2-2v4M46 10h4m-2-2v4m48-2h4m-2-2v4"/>
+          <path className="wcex-art-day px-light" d="M11 2h5v4h-5zM9 3h1v2H9zm8 0h1v2h-1zm-4-3h1v1h-1zM46 5h2v1h-2z"/>
+          <path className="wcex-art-night px-light" d="M50 1h2v3h5v2h-2v1h-4V5h-1zM57 1h1v1h-1zM9 5h2v2H9zm9-2h1v1h-1z"/>
         </g>
       </>;
     case 'horrorfic-night':
       return <>
-        <path d="M0 40h24l6-5h14m56 0h14l6 5h24M9 39v-8l4-4h10l4 4v7m90 0v-7l4-4h10l4 4v8M29 35V19l6-8 6 8v12m62 0V19l6-8 6 8v16M33 21h4m-2-2v4m72-2h4m-2-2v4"/>
-        <g className="wcex-art-motion"><path d="M15 20v-3l3-4v4l-2 3zm111 0v-3l3-4v4l-2 3zM42 6h4m52 0h4m-79 3h2m94 0h2"/></g>
+        <path className="px-far" d="M0 20v-4h5v-3h5V9h6v3h2v8h6v4H0zm39 0h7v-7h2v-3h4v3h2v5h5v-4h3v2h2v8H39z"/>
+        <path className="px-ground" d="M0 21h64v3H0zM9 20V9h2V7h4v2h2v11zm39-1v-6h2v-2h3v2h2v6zM2 20v-4h4v4zm57 0v-3h3v3z"/>
+        <path className="px-detail" d="M12 10h1v5h-1zm-1 1h3v1h-3zm40 2h1v4h-1zm-1 1h3v1h-3zM6 22h3v1H6zm46 0h3v1h-3z"/>
+        <path className="wcex-art-motion px-light" d="M19 10h1V7h1v2h1v2h-3zm23-3h1V5h1v3h1v1h-3zM6 7h1v1H6zm50 1h1v1h-1z"/>
       </>;
     case 'weird-mastery':
       return <>
-        <path d="m5 35 12-24 16 8-11 22zm12 5 10-19 12 7-5 10m105-3-12-24-16 8 11 22zm-12 5-10-19-12 7 5 10M5 42h134"/>
-        <g className="wcex-art-motion"><path d="m40 6-5 8h5l-4 7m68-15 5 8h-5l4 7M8 15l4-7m120 0 4 7"/></g>
+        <path className="px-far" d="M0 19h8v-4h5v-4h6v4h4v9H0zm42-5h5v-4h6v4h5v5h6v5H42z"/>
+        <path className="px-ground" d="M4 21v-7h4v-4h8v2h4v9zm41 0v-7h4v-4h8v2h4v9zM0 22h64v2H0z"/>
+        <path className="px-detail" d="M8 13h8v1H8zm-2 2h2v4H6zm41-2h9v1h-9zm11 2h2v4h-2zM3 23h5v1H3zm48 0h5v1h-5z"/>
+        <path className="wcex-art-motion px-light" d="M15 4h2V2h4v2h-2v2h-2v2h-2zm31 1h4v2h-2v2h-2zm9-2h2v2h-2z"/>
       </>;
     case 'puzzle-course-sprint':
       return <>
-        <path d="M4 34h16V24h16V14h14m44 0h14v10h16v10h16M16 42V25m15 17V15m14 27V6m83 36V25m-15 17V15m-14 27V6M2 42h140"/>
-        <g className="wcex-art-motion"><path d="m17 13 3 3 6-6m91 3 3 3 6-6m-88 1h5m58 0h5M8 31h4m120 0h4"/></g>
+        <path className="px-far" d="M0 11h8v4h8v-4h8v4h16v-4h8v4h8v-4h8v13H0z"/>
+        <path className="px-ground" d="M0 20h8v-4h8v-4h7v3h-6v4H9v2H0zm42-8h6v4h8v4h8v2h-9v-3h-8v-4h-5zM0 22h64v2H0z"/>
+        <path className="px-detail" d="M4 20h4v1H4zm8-4h4v1h-4zm7-4h4v1h-4zm23 0h5v1h-5zm7 4h6v1h-6zm8 4h5v1h-5z"/>
+        <path className="wcex-art-motion px-light" d="M9 9h2V7h2v3h-2v1H9zm42 0h2V7h2v3h-2v1h-2zM5 14h1v1H5zm53 0h1v1h-1z"/>
       </>;
-    default:
-      return <path d="M4 37h44m48 0h44M16 31h24m64 0h24"/>;
+    default: return <path className="wcex-art-motion px-ground" d="M0 22h64v2H0z"/>;
   }
 }
 
-/** Distinct subject illustrations; labels remain untranslated HTML outside the art. */
 function Subject({activity}: {activity: EventActivityId}) {
-  switch (activity) {
-    case 'solo':
-      return <>
-        <path d="M1 26h30v5H1zm4-4h22v4H5zm3 4v5m6-5v5m8-5v5"/>
-        <g className="wcex-art-action">
-          <path className="wcex-art-solid" d="M9 22v-5l5-4 3-5-4-2V1l6 4 5 2 3 8v7z"/>
-          <path d="M9 22v-5l5-4 3-5-4-2V1l6 4 5 2 3 8v7zM21 9h2M9 19h10"/>
-        </g>
-      </>;
-    case 'online':
-      return <>
-        <path d="M2 25h12v5H2zm16 0h12v5H18zM6 25v-5h4v5m12 0v-5h4v5"/>
-        <path className="wcex-art-solid" d="M3 13 8 8l5 5v7H3zm16 0 5-5 5 5v7H19z"/>
-        <path className="wcex-art-action" d="m14 3 4 4-4 4m1 5h2m-2-2v4"/>
-      </>;
-    case 'daily':
-      return <>
-        <path className="wcex-art-solid" d="M4 6h24v24H4z"/>
-        <path d="M4 6h24v24H4zM4 13h24M10 3v6m12-6v6m-13 9h2m11 7h2M8 30v2m16-2v2"/>
-        <path className="wcex-art-action" d="m12 21 3 3 5-6"/>
-      </>;
-    case 'draw':
-      return <>
-        <path className="wcex-art-solid" d="m12 5-7 6v12l7 6h8l7-6V11l-7-6z"/>
-        <path d="m12 5-7 6v12l7 6h8l7-6V11l-7-6zM16 2v3m0 24v3M2 17h3m22 0h3"/>
-        <path className="wcex-art-action" d="m16 11 2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>
-      </>;
-    case 'exchange':
-      return <>
-        <path className="wcex-art-solid" d="M4 13h24v16H4z"/>
-        <path d="M4 15v14h24V15m-12 0v14m-7-8h2m10 0h2"/>
-        <g className="wcex-art-action">
-          <path className="wcex-art-solid" d="M2 9h28v6H2z"/>
-          <path d="M16 9l-7-7H6v4l6 3m4 0 7-7h3v4l-6 3m-4 0v6"/>
-        </g>
-      </>;
-  }
+  const stationary = activity === 'daily' || activity === 'draw' || activity === 'exchange';
+  return <>
+    <g className={stationary ? undefined : 'wcex-art-action'}><Layers data={painted[activity]}/></g>
+    {activity === 'exchange' && <g className="wcex-art-action"><Layers data={chestLid}/></g>}
+    {(activity === 'daily' || activity === 'draw') && <g transform={activity === 'daily' ? 'translate(5 8)' : 'translate(5 5)'}>
+      <g className="wcex-art-action"><Layers data={activity === 'daily' ? check : glint}/></g>
+    </g>}
+  </>;
 }
 
 export function EventActivityArt({eventId, activity}: {eventId: string; activity: EventActivityId}) {
   return <span className="wcex-tab-art" data-activity-art={activity} aria-hidden="true">
-    <svg viewBox="0 0 144 44" focusable="false">
+    <svg viewBox="0 0 64 24" shapeRendering="crispEdges" focusable="false">
       <g className="wcex-art-scenery"><Backdrop eventId={eventId}/></g>
-      <g transform="translate(56 5)" className="wcex-art-subject"><Subject activity={activity}/></g>
+      <g transform="translate(24 5)" className="wcex-art-subject"><Subject activity={activity}/></g>
     </svg>
   </span>;
 }
