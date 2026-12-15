@@ -59,6 +59,18 @@ function carded(white: Partial<CardSide> = {}): WeirdState {
 }
 
 describe('applyBotTurn', () => {
+  it('bỏ lượt hợp lệ khi bóng giả làm Vua tưởng còn ô đi (ván 1909)', () => {
+    const base = setup('3Q4/8/8/8/1PpP1B2/4N2k/8/R3K3 b - - 0 1');
+    const state = holes(base, [], { kind: 'ice', tiles: [{ skill: 'wall', squares: ['e7','b6','c4','h4'].map(sq), left: 6 }] });
+    const cards = carded().cards!;
+    state.cards = { ...cards, turnCard: true, ghost: { color: 'w', turns: 1, pieceId: 'a1',
+      at: { e3: sq('c2'), d8: sq('g6'), f4: sq('g5') } } };
+    expect(playWeird(state, { from: 'h3', to: 'g3' })).toBe('forbidden');
+    const played = applyBotActions(state, [], []);
+    expect(played.actions).toEqual([{ from: 'h3', to: 'h3', via: 'pass' }]);
+    expect(played.state.turn).toBe('w');
+  });
+
   it('bỏ qua ứng viên bị cấm', () => {
     // Tốt d5 của Đen có Pawn Boom ẩn: e4xd5 làm lộ Vua a4 trước Xe h4.
     const state = setup('7k/8/8/3p4/K1N1P2r/8/8/8 w - - 0 1', { d5: ['boom'] });

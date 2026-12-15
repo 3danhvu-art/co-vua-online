@@ -13,6 +13,7 @@ import {
   isMoveAction,
   isReviveAction,
   type MoveInput,
+  nameOf,
   type Played,
   playAction,
   playWeird,
@@ -81,6 +82,13 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
   for (const { move } of order) {
     const result = attempt(toMoveInput(move));
     if (result) return result;
+  }
+  // A decoy can make king moves look possible when the only real action is
+  // a weather pass. Try the same pass as the UI, without searching the hidden board.
+  const king = view.board.findIndex(p => p?.color === side && p.type === 'k');
+  if (king >= 0 && view.extra === null && (view.cards?.ghost || view.cards?.fog)) {
+    const pass = attempt({ from: nameOf(king), to: nameOf(king), via: 'pass' });
+    if (pass) return pass;
   }
   throw new Error('Weird bot: không có nước đi được (ván đã xong?)');
 }

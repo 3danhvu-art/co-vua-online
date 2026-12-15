@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { parseSquare, type WeirdState } from './board';
+import { nameOf, parseSquare, type WeirdState } from './board';
 import { CARD_CODES } from './cards/catalog';
 import { withCards, withHand } from './cards/test-utils';
 import type { CardCode, CardInput } from './cards/types';
+import { evaluateWeirdPosition } from './evaluate';
 import { analyseWeird, type WeirdAnalysis } from './engine';
 import { playAction, type WeirdAction } from './game';
 import { stateFromHintSnapshot, weirdPublicSnapshot } from './view';
@@ -177,4 +178,18 @@ it('lá miễn phí trước cùng đòn chiếu hết không bị tính thêm m
   const result = analyseWeird(state, { ...options, played });
   expect(result.keepCard?.move).toMatchObject({ from: 'a1', to: 'a8' });
   expect(result.playedScore).toBe(result.keepCard!.score);
+});
+
+it('không chốt điểm giữa nước ăn lại và chọn ô Phục Sinh ở cuối biến chiến thuật (ván 80)', () => {
+  const state = withCards(setup('r1r4k/8/8/8/8/5B2/8/6K1 w - - 0 1', {}, { a8: { revive: 1 } }));
+  const played = { from: 'f3', to: 'a8' };
+  const prompt = apply(apply(state, played), { from: 'c8', to: 'a8' });
+  const squares = prompt.cards!.pendingRevive!.squares.map(nameOf);
+  const outcomes = [null, ...squares].map(revive => evaluateWeirdPosition(apply(prompt, { revive }), 'w'));
+  const result = analyseWeird(state, { ...options, played, maxNodes: 4096 });
+  // Đen chọn phương án bất lợi nhất cho Trắng. Ăn Xe rồi mất Tượng không còn đứng đầu.
+  expect(result.playedScore).toBe(Math.min(...outcomes));
+  expect(result.score).toBeGreaterThan(result.playedScore!);
+  expect(result.specialActions).toBe(true);
+  expect(result.review).toBeUndefined();
 });

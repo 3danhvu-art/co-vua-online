@@ -1,0 +1,153 @@
+{
+  "actions": 811970,
+  "climates": {
+    "disaster": 1666,
+    "ice": 1668,
+    "lava": 1666
+  },
+  "completed": {
+    "b": 925,
+    "draw": 462,
+    "w": 911
+  },
+  "events": {
+    "ability.bash": 2979,
+    "ability.boom": 8000,
+    "ability.break": 848,
+    "ability.castle": 1040,
+    "ability.confident": 2605,
+    "ability.fear": 3309,
+    "ability.jump": 3259,
+    "ability.quick": 2110,
+    "ability.shield": 6961,
+    "ability.struggle": 39,
+    "ability.zombie": 6686,
+    "boom": 8000,
+    "boost": 2605,
+    "bump": 1810,
+    "burn": 4195,
+    "burned": 1119,
+    "capture": 140104,
+    "card.breakTile": 5763,
+    "card.cleanse": 3406,
+    "card.cool": 11438,
+    "card.expose": 13431,
+    "card.fog": 7980,
+    "card.reinforce": 10940,
+    "card.revive": 10564,
+    "card.shiftTile": 5007,
+    "card.shorten": 6134,
+    "card.stun": 13341,
+    "card.weaken": 3169,
+    "chilled": 10983,
+    "cool.burn": 394,
+    "crown": 39,
+    "expose": 26398,
+    "fake": 41320,
+    "fear": 3309,
+    "fell": 3162,
+    "ghostEnd": 11540,
+    "ghostHit": 11287,
+    "ignore": 848,
+    "move": 670703,
+    "onlyCard": 142,
+    "pass": 381,
+    "pause": 1396,
+    "placed.b": 2144,
+    "placed.n": 2843,
+    "placed.p": 1579,
+    "placed.q": 2186,
+    "placed.r": 2188,
+    "promote": 3468,
+    "push": 76,
+    "resume": 970,
+    "reveal": 8975,
+    "revive": 681,
+    "shield": 6961,
+    "skipTurn": 663,
+    "stunned": 24716,
+    "wave": 59605,
+    "weather.carpet": 10313,
+    "weather.chill": 9614,
+    "weather.collapse": 10717,
+    "weather.quake": 10712,
+    "weather.rock": 10327,
+    "weather.wall": 9633,
+    "zombie": 6686
+  },
+  "games": 5000,
+  "probes": {
+    "byClimate": {
+      "disaster": 66,
+      "ice": 68,
+      "lava": 64
+    },
+    "byDepth": {
+      "1": 49,
+      "2": 105,
+      "3": 44
+    },
+    "byKind": {
+      "board": 48,
+      "breakTile": 6,
+      "castle": 6,
+      "choice": 6,
+      "cleanse": 6,
+      "cool": 6,
+      "expose": 6,
+      "fog": 6,
+      "ghost": 6,
+      "horizon": 48,
+      "paused": 6,
+      "recapture": 6,
+      "reinforce": 6,
+      "revive": 6,
+      "shiftTile": 6,
+      "shorten": 6,
+      "skip": 6,
+      "stun": 6,
+      "weaken": 6
+    },
+    "bySide": {
+      "b": 97,
+      "w": 101
+    },
+    "cardComparison": {
+      "cast": 15,
+      "keep": 33,
+      "tie": 18
+    },
+    "grades": {
+      "best": 15,
+      "blunder": 4,
+      "excellent": 22,
+      "good": 9,
+      "inaccuracy": 2,
+      "miss": 2,
+      "mistake": 3
+    },
+    "previews": 42,
+    "publicDepth": {
+      "2": 7,
+      "3": 59
+    },
+    "top": {
+      "best": 57
+    },
+    "total": 198
+  },
+  "reasons": {
+    "cap": 2702,
+    "checkmate": 1803,
+    "fell": 33,
+    "fifty": 2,
+    "insufficient": 288,
+    "stalemate": 164,
+    "threefold": 8
+  },
+  "rejectedCandidates": 2596,
+  "sha256": {
+    "games": "bcc8943fbec07b37c85c34ef6563f81ea3fc203f939216e0cb1b9a4ad4a4e183",
+    "probes": "8631fa002dc27a139e4d29626e3032b845dec6140b481136d7c3bd143a8cc888"
+  }
+}

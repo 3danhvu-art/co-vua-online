@@ -204,7 +204,9 @@ export function analyseWeird(
     const special = !projectWeather && (forced || !!position.cards?.ghost || !!position.cards?.fog || !legal.length);
     if (suggest && (forced || !legal.length)) return null;
     if (special) roundSpecial = true;
-    if (depth === 0 && (extension === 0 || special) && position.extra === null) {
+    // A tactical recapture can open a revival prompt beyond the main depth.
+    // Finish that turn (including declining) before evaluating its consequences.
+    if (depth === 0 && (extension === 0 || special) && position.extra === null && !position.cards?.pendingRevive) {
       return staticLine();
     }
 
