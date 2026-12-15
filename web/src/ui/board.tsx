@@ -9,10 +9,11 @@ import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
 import { useSkin } from './SkinProvider';
-import { HORRORFIC } from './skin';
+import { HORRORFIC, NGUYET_NHAT } from './skin';
 import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece } from './HorrorficArt';
 import { HorrorficOutcome, HorrorficPieceEvent, horrorficSprite, useHorrorficPreferences, useHorrorficResult, useHorrorficWarmup, winnerOf,
   type HorrorficArrival, type HorrorficMatch, type HorrorficSprite } from './horrorfic-fx';
+import { NguyetEvent, NguyetPiece, nguyetCue, useNguyetShot, useNguyetWarmup } from './nguyet-fx';
 import { HorrorficSceneAccent, type HorrorficEnvironmentProps } from './HorrorficEnvironment';
 import './board.css';
 import './board-effects.css';
@@ -103,7 +104,11 @@ export default function PixelBoard({
   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
   const perspectiveKing = kingOf(resultSide);
   const resultSquare = result ? perspectiveKing : undefined;
-  const prefs = useHorrorficPreferences(horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC);
+  const whiteSkin = sideSkins?.w ?? own;
+  const blackSkin = sideSkins?.b ?? own;
+  const nguyet = whiteSkin === NGUYET_NHAT || blackSkin === NGUYET_NHAT;
+  const prefs = useHorrorficPreferences(horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC || nguyet);
+  useNguyetWarmup(nguyet && prefs.motion && !horrorficMatch?.review && !horrorficMatch?.historical);
   useHorrorficWarmup(horrorfic && prefs.motion && !horrorficMatch?.review);
   const resultFx = useHorrorficResult({
     active: horrorfic, contract: horrorficMatch, inferred: winnerOf(result, resultSide), perspective: resultSide,
@@ -121,6 +126,10 @@ export default function PixelBoard({
           : horrorficSprite(landedPiece, zombiePawns?.has(fx.to) ?? fx.to[0] >= 'e')),
         target: fx.promote ? landedPiece : undefined, capture: fx.capture, check: !!fx.check }
     : undefined;
+  const nguyetShot = useNguyetShot(fx && landedPiece && mover &&
+    (mover === 'w' ? whiteSkin : blackSkin) === NGUYET_NHAT
+    ? nguyetCue({ token: fx.id, from: fx.from, to: fx.to, source: fx.sourceSprite, destination: landedPiece, capture: fx.capture, promote: fx.promote })
+    : undefined, prefs.motion && !viewing && !!fx && fog[fx.to] !== 'thick' && fog[fx.from] !== 'thick');
   const quietMove = arrival && fx?.quiet !== false && !arrival.capture && !arrival.target && !arrival.check
     ? { id: `${resultFx.matchKey}:${arrival.token}`, to: arrival.to } : undefined;
   const env: HorrorficEnvironmentProps = {
@@ -233,6 +242,7 @@ export default function PixelBoard({
             pickedSquares.includes(sq) && 'card-picked',
             drag?.square === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
+          const pieceSkin = piece?.[0] === 'w' ? whiteSkin : blackSkin;
           const name = piece ? coloredPiece(piece, t) : '';
           const zombie = zombiePawns?.has(sq) ?? sq[0] >= 'e';
           return (
@@ -276,11 +286,16 @@ export default function PixelBoard({
               {arrival && sq === arrival.to && <HorrorficPieceEvent key={`shot:${arrival.token}`} arrival={arrival} facing={orientation} />}
               {arrival && !arrival.capture && !arrival.target && arrival.from !== arrival.to && sq === arrival.from &&
                 <HorrorficPieceEvent key={`origin:${arrival.token}`} arrival={arrival} facing={orientation} origin />}
+              {nguyetShot && sq === nguyetShot.to && <NguyetEvent key={`nguyet:${nguyetShot.token}`} shot={nguyetShot} facing={orientation} />}
+              {nguyetShot?.type === 'move' && sq === nguyetShot.from &&
+                <NguyetEvent key={`nguyet-origin:${nguyetShot.token}`} shot={nguyetShot} facing={orientation} origin />}
               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
                 <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
-                  {horrorfic
-                    ? <HorrorficPiece code={piece} zombie={zombie} className="px" square={sq} motion={prefs.motion && !viewing && resultFx.outcome === undefined && arrival?.to !== sq} />
+                  {pieceSkin === NGUYET_NHAT
+                    ? <NguyetPiece code={piece} className="px" square={sq}
+                      motion={prefs.motion && !viewing && !result && nguyetShot?.to !== sq && drag?.square !== sq && fog[sq] !== 'thick'} />
+                    : horrorfic ? <HorrorficPiece code={piece} zombie={zombie} className="px" square={sq} motion={prefs.motion && !viewing && resultFx.outcome === undefined && arrival?.to !== sq} />
                     : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>

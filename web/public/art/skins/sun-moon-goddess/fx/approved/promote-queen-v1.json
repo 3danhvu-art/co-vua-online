@@ -1,0 +1,60 @@
+{
+  "skin": "sun-moon-goddess",
+  "event": "promotion",
+  "version": "queen-preview-01",
+  "durationMs": 1120,
+  "width": 40,
+  "height": 40,
+  "frameMs": 40,
+  "frames": 28,
+  "columns": 7,
+  "rows": 4,
+  "loop": false,
+  "timing": "Start on confirmed promotion and arrival on the destination. Only pawn-to-queen. Source side picks motif, independently of board theme.",
+  "placement": "Render under/body/over on the confirmed destination together; hide the stock destination piece until the body sequence ends, then show true Queen. Each body starts as original Pawn and ends as original Queen. Use one visual event per move, no draw while history is replayed or after a replacement move.",
+  "accessibility": "Reduced motion/effects off: show true Queen immediately. This is cosmetic and must not hold the actual game state or piece choice. Do not trigger for underpromotions.",
+  "variants": {
+    "wp->wq": {
+      "source": "wp",
+      "target": "wq",
+      "assets": {
+        "under": {
+          "file": "promote-wq-under.png",
+          "sha256": "9315dced99484bd802335b5107748bb4c5f738da389ea8e380daca1f0ec46db7",
+          "sourceFile": "promote-wp-to-wq-under.png"
+        },
+        "body": {
+          "file": "promote-wq-body.png",
+          "sha256": "58faa86f096512125240764a337658e241e8c765303392787cf5b82fc239ad8c",
+          "sourceFile": "promote-wp-to-wq-body.png"
+        },
+        "over": {
+          "file": "promote-wq-over.png",
+          "sha256": "dd292aab161bcdaf8d2297a5a82fe2cafa7e250f2adb47b5a16a52ce89ce3506",
+          "sourceFile": "promote-wp-to-wq-over.png"
+        }
+      }
+    },
+    "bp->bq": {
+      "source": "bp",
+      "target": "bq",
+      "assets": {
+        "under": {
+          "file": "promote-bq-under.png",
+          "sha256": "cb5cc7abc133aa1742e664c854794addb5c9e4bddd10e3998960ebb7236f9d26",
+          "sourceFile": "promote-bp-to-bq-under.png"
+        },
+        "body": {
+          "file": "promote-bq-body.png",
+          "sha256": "b0b2e1e3c7394cd881719949df7103a94ec550cd94cc2cead56fd838d23164e7",
+          "sourceFile": "promote-bp-to-bq-body.png"
+        },
+        "over": {
+          "file": "promote-bq-over.png",
+          "sha256": "3a4e0256644a8c184a23aab37b3d135e17391c6b596428956c8a2b900891dfb7",
+          "sourceFile": "promote-bp-to-bq-over.png"
+        }
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ export type SkinDef = {
 };
 
 export const HORRORFIC = 'horrorfic-chess';
+export const NGUYET_NHAT = 'sun-moon-goddess';
 
 export const SKINS: Record<string, SkinDef> = {
   default: { id: 'default', baseTheme: null, pieces: false },
@@ -23,7 +24,7 @@ export const SKINS: Record<string, SkinDef> = {
   'pet-board': { id: 'pet-board', baseTheme: 'light', pieces: true, preview: true },
   // Huyền thoại: theo Ngày/Đêm (Ngày phe trắng, Đêm phe đen).
   [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true },
-  'sun-moon-goddess': { id: 'sun-moon-goddess', baseTheme: null, pieces: true, preview: true },
+  [NGUYET_NHAT]: { id: NGUYET_NHAT, baseTheme: null, pieces: true, preview: true },
   'minimalist': { id: 'minimalist', baseTheme: null, pieces: true, preview: true },
 };
 

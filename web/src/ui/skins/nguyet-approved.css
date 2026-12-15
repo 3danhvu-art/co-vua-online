@@ -1,0 +1,63 @@
+.wc-nguyet-piece {
+  display: block; position: relative; width: 100%; height: auto; aspect-ratio: 1;
+  pointer-events: none;
+}
+.wc-nguyet-piece > img, .wc-nguyet-idle, .wc-nguyet-event, .wc-nguyet-origin, .wc-nguyet-layer, .wc-nguyet-advance {
+  position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none;
+}
+.wc-nguyet-idle, .wc-nguyet-layer {
+  background: var(--wcn-sheet) 0 0 / calc(var(--wcn-cols) * 100%) calc(var(--wcn-rows) * 100%) no-repeat;
+}
+.wc-nguyet-idle:not([data-ready='true']) { visibility: hidden; }
+.wc-nguyet-piece:has(> .wc-nguyet-idle[data-ready='true']) > img { visibility: hidden; }
+.wc-nguyet-idle[data-ready='true'] {
+  animation: wcn-x 800ms steps(20, jump-none) var(--wcn-phase) infinite,
+    wcn-y 4800ms steps(6, jump-none) var(--wcn-phase) infinite;
+}
+.wc-nguyet-layer:is([data-layer='under'], [data-layer='arrival'], [data-layer='rider']),
+.wc-nguyet-origin { z-index: 0; }
+.wc-nguyet-layer[data-layer='body'], .wc-nguyet-advance { z-index: 4; }
+.wc-nguyet-layer[data-layer='over'] { z-index: 5; }
+.wc-nguyet-origin .wc-nguyet-layer {
+  animation: wcn-x 840ms steps(21, jump-none) var(--wcn-flight-delay) both;
+}
+.wc-nguyet-event[data-event='move'] [data-layer='rider'] {
+  animation: wcn-x 840ms steps(21, jump-none) var(--wcn-flight-delay) both,
+    wcn-follow var(--wcn-travel) ease var(--wcn-flight-delay) both;
+}
+.wc-nguyet-event[data-event='move'] [data-layer='arrival'] {
+  visibility: hidden;
+  animation: wcn-x 840ms steps(21, jump-none) var(--wcn-land-delay) both,
+    wcn-in 0ms var(--wcn-land-delay) forwards;
+}
+.wc-nguyet-event[data-event='capture'] .wc-nguyet-layer {
+  visibility: hidden;
+  animation: wcn-x 1120ms steps(28, jump-none) var(--wcn-land-delay) both,
+    wcn-in 0ms var(--wcn-land-delay) forwards;
+}
+.wc-nguyet-event[data-event='promote'] .wc-nguyet-layer {
+  visibility: hidden;
+  animation: wcn-x 280ms steps(7, jump-none) var(--wcn-land-delay) 4 forwards,
+    wcn-y 1120ms steps(4, jump-none) var(--wcn-land-delay) both,
+    wcn-in 0ms var(--wcn-land-delay) forwards;
+}
+.wc-nguyet-advance {
+  animation: wcn-follow var(--wcn-travel) ease var(--wcn-flight-delay) both,
+    wcn-out 0ms var(--wcn-land-delay) forwards;
+}
+/* Replacement is gated on all three promotion art layers being decoded. In either
+   board the real destination sprite stays the only one when loading fails. */
+:has(> .wc-nguyet-event[data-event='promote'][data-ready='true']) > :is(.wcb-piece, div) .wc-nguyet-piece {
+  visibility: hidden;
+}
+@keyframes wcn-x { to { background-position-x: 100%; } }
+@keyframes wcn-y { to { background-position-y: 100%; } }
+@keyframes wcn-follow { from { transform: translate(calc(var(--wcn-dx) * var(--wcn-travel-sign, 1)), calc(var(--wcn-dy) * var(--wcn-travel-sign, 1))); } to { transform: translate(0, 0); } }
+@keyframes wcn-in { to { visibility: visible; } }
+@keyframes wcn-out { to { visibility: hidden; } }
+
+/* The optional face-opponent control rotates sprite art, not the direction of travel. */
+.wcw-table:has(.wc-facing input:checked) :is(.wc-nguyet-event, .wc-nguyet-origin)[data-far] > :is(.wc-nguyet-layer, .wc-nguyet-advance) {
+  rotate: 180deg;
+  --wcn-travel-sign: -1;
+}
