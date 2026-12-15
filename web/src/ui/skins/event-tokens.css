@@ -82,3 +82,69 @@
   --ev-line: #84b498;
   --ev-spark: #92cb85;
 }
+
+/* Six-tone sprite ramps. Highlights are one-pixel accents, not strokes. */
+[data-event-style='sun-moon-launch'] {
+  --ev-pixel-outline: #592f21;
+  --ev-pixel-shade: #975228;
+  --ev-pixel-body: #da9747;
+  --ev-pixel-edge: #ffd184;
+  --ev-pixel-magic: #357d95;
+  --ev-pixel-shine: #fff0bb;
+}
+:root[data-theme='dark'] [data-event-style='sun-moon-launch'] {
+  --ev-pixel-outline: #080f25;
+  --ev-pixel-shade: #284b83;
+  --ev-pixel-body: #5799d0;
+  --ev-pixel-edge: #a4dbff;
+  --ev-pixel-magic: #e9b658;
+  --ev-pixel-shine: #f0f9ff;
+}
+[data-event-style='horrorfic-night'] {
+  --ev-pixel-outline: #423735;
+  --ev-pixel-shade: #766355;
+  --ev-pixel-body: #ac9479;
+  --ev-pixel-edge: #eee0be;
+  --ev-pixel-magic: #397e80;
+  --ev-pixel-shine: #f8ead0;
+}
+:root[data-theme='dark'] [data-event-style='horrorfic-night'] {
+  --ev-pixel-outline: #0a1220;
+  --ev-pixel-shade: #344557;
+  --ev-pixel-body: #567483;
+  --ev-pixel-edge: #9abbc3;
+  --ev-pixel-magic: #49aaa0;
+  --ev-pixel-shine: #c6e9d9;
+}
+[data-event-style='weird-mastery'] {
+  --ev-pixel-outline: #432e57;
+  --ev-pixel-shade: #6e4b89;
+  --ev-pixel-body: #9b6fba;
+  --ev-pixel-edge: #d8b4ea;
+  --ev-pixel-magic: #b24e79;
+  --ev-pixel-shine: #fbe2fb;
+}
+:root[data-theme='dark'] [data-event-style='weird-mastery'] {
+  --ev-pixel-outline: #170d22;
+  --ev-pixel-shade: #4c3167;
+  --ev-pixel-body: #8460a7;
+  --ev-pixel-edge: #cba7e9;
+  --ev-pixel-magic: #d278ad;
+  --ev-pixel-shine: #fae1f6;
+}
+[data-event-style='puzzle-course-sprint'] {
+  --ev-pixel-outline: #274840;
+  --ev-pixel-shade: #467265;
+  --ev-pixel-body: #78a583;
+  --ev-pixel-edge: #b4d3a6;
+  --ev-pixel-magic: #256f63;
+  --ev-pixel-shine: #e5f4cf;
+}
+:root[data-theme='dark'] [data-event-style='puzzle-course-sprint'] {
+  --ev-pixel-outline: #122017;
+  --ev-pixel-shade: #345c4e;
+  --ev-pixel-body: #5c9a78;
+  --ev-pixel-edge: #a2c49a;
+  --ev-pixel-magic: #94d0b7;
+  --ev-pixel-shine: #d5eac1;
+}
