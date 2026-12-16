@@ -10,7 +10,7 @@ import { audit, hasOnlyKeys, isObjectPayload, RateLimiter, validGameId, validSqu
 export type GameServerOptions = Partial<LobbyOptions> & {
   authenticate: (token: string) => Promise<PlayerInfo | null>;
   tickMs?: number;
-  corsOrigin?: string;
+  corsOrigin?: string | string[];
 };
 
 function parseMove(data: unknown): MoveRequest | null {
