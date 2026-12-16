@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { getAllTrackableIds } from '../events/data';
 import { loadReadEventIds, onEventsReadChange } from '../events/storage';
 import { useLocale } from '../i18n/LocaleProvider';
-import { PixelAvatar, PixelDialog } from '../ui/components';
+import { PixelDialog } from '../ui/components';
+import PlayerAvatar from './PlayerAvatar';
 import {
   type Friend, listFriends, listMatchInvites, type MatchInvite, respondFriendRequest, respondMatchInvite,
 } from './api';
@@ -125,7 +126,7 @@ function InboxDialog({ open, onClose, news, onOpenNotices }: {
           <ul className="wcs-list">
             {invites.map((invite) => (
               <li key={invite.id} className="wcs-row">
-                <PixelAvatar name={invite.fromName} size={36} />
+                <PlayerAvatar userId={invite.fromId} name={invite.fromName} size={36} />
                 <span className="wcs-row-main">
                   <strong>{t('social.invitedYou', invite.fromName)}</strong>
                   <small>{inviteDetails(t, invite)}</small>
@@ -167,7 +168,7 @@ function InboxDialog({ open, onClose, news, onOpenNotices }: {
           <ul className="wcs-list">
             {requests.map((person) => (
               <li key={person.userId} className="wcs-row">
-                <PixelAvatar name={person.name} size={36} />
+                <PlayerAvatar userId={person.userId} name={person.name} size={36} />
                 <span className="wcs-row-main">
                   <strong>{person.name}</strong>
                   <small>{t('social.rating', person.rating)}</small>
@@ -202,7 +203,7 @@ function InboxDialog({ open, onClose, news, onOpenNotices }: {
             {unread.map((person) => (
               <li key={person.userId}>
                 <Link className="wcs-row wcs-row-link" to={`/friends?chat=${person.userId}`} onClick={onClose}>
-                  <PixelAvatar name={person.name} size={36} />
+                  <PlayerAvatar userId={person.userId} name={person.name} size={36} />
                   <span className="wcs-row-main">
                     <strong>{person.name}</strong>
                     <small>{t('social.unreadFrom', person.unread)}</small>

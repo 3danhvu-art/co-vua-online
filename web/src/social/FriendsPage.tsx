@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
-import { PixelAvatar, PixelDialog } from '../ui/components';
+import { PixelDialog } from '../ui/components';
+import PlayerAvatar from './PlayerAvatar';
 import { PixelScroll } from '../ui/PixelScroll';
 import {
   type BlockedPlayer, blockUser, type Friend, isUserId, listBlocked, listFriends, type PlayerHit, removeFriend,
@@ -188,7 +189,7 @@ export default function FriendsPage() {
               <ul className="wcs-list">
                 {friends.map((f) => (
                   <li key={f.userId} className={`wcs-row${f.userId === chatId ? ' active' : ''}`}>
-                    <PixelAvatar name={f.name} size={36} />
+                    <PlayerAvatar userId={f.userId} name={f.name} size={36} />
                     <span className="wcs-row-main">
                       <strong>{f.name}</strong>
                       <small>{t('social.rating', f.rating)}</small>
@@ -215,7 +216,7 @@ export default function FriendsPage() {
               <ul className="wcs-list">
                 {incoming.map((p) => (
                   <li key={p.userId} className="wcs-row wcfr-wrap">
-                    <PixelAvatar name={p.name} size={36} />
+                    <PlayerAvatar userId={p.userId} name={p.name} size={36} />
                     <span className="wcs-row-main">
                       <strong>{p.name}</strong>
                       <small>{t('social.incoming')}</small>
@@ -229,7 +230,7 @@ export default function FriendsPage() {
                 ))}
                 {outgoing.map((p) => (
                   <li key={p.userId} className="wcs-row">
-                    <PixelAvatar name={p.name} size={36} />
+                    <PlayerAvatar userId={p.userId} name={p.name} size={36} />
                     <span className="wcs-row-main">
                       <strong>{p.name}</strong>
                       <small>{t('social.outgoing')}</small>
@@ -248,7 +249,7 @@ export default function FriendsPage() {
               <ul className="wcs-list">
                 {blocked.map((b) => (
                   <li key={b.userId} className="wcs-row">
-                    <PixelAvatar name={b.name} size={36} />
+                    <PlayerAvatar userId={b.userId} name={b.name} size={36} />
                     <span className="wcs-row-main"><strong>{b.name}</strong></span>
                     <span className="wcs-row-actions">
                       <button type="button" className="wc-btn" disabled={busy !== null} onClick={() => void run(b.userId, () => unblockUser(db, b.userId))}>{t('social.unblock')}</button>
@@ -297,7 +298,7 @@ export default function FriendsPage() {
               <ul className="wcs-list" aria-label={t('social.searchLabel')}>
                 {hits.map((hit) => (
                   <li key={hit.userId} className="wcs-row">
-                    <PixelAvatar name={hit.name} size={36} />
+                    <PlayerAvatar userId={hit.userId} name={hit.name} size={36} />
                     <span className="wcs-row-main">
                       <strong>{hit.name}</strong>
                       <small>{t('social.rating', hit.rating)}</small>

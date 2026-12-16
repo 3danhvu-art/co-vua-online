@@ -62,6 +62,7 @@ export default {
   "social.you": "Du",
   "social.unreadBadge": "{0} ungelesene Nachrichten",
   "social.inviteTitle": "Freunde in Raum {0} einladen",
+  "social.inviteFriends": "Freunde einladen",
   "social.invite": "Einladen",
   "social.invited": "Eingeladen",
   "social.inviteHint": "Einladungen laufen nach 10 Minuten ab.",

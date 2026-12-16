@@ -8,6 +8,8 @@ export type Args = {
   p_rated: boolean; p_integrity_reason: 'repeated_pair' | 'forfeit_streak' | null;
   p_engine_status: 'pending' | 'reviewed' | 'insufficient' | 'failed' | 'not_configured';
   p_engine_positions: number; p_engine_match_rate: number; p_engine_avg_cp_loss: number; p_engine_suspicious: boolean;
+  /** Omitted by old outbox entries; the RPC preserves unknown time as null. */
+  p_time_control?: string | null;
 };
 type Row = { white_before: number; white_after: number; black_before: number; black_after: number };
 
@@ -45,6 +47,7 @@ export function recordArguments(game: GameSnapshot): Args | null {
     p_engine_match_rate: review?.topMoveMatchRate ?? 0,
     p_engine_avg_cp_loss: review && Number.isFinite(review.avgCpLoss) ? review.avgCpLoss : -1,
     p_engine_suspicious: review?.suspicious ?? false,
+    p_time_control: game.timeControl ? `${game.timeControl.baseMinutes}+${game.timeControl.incrementSeconds}` : null,
   };
 }
 

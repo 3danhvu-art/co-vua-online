@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
-import { PixelAvatar, PixelDialog } from '../ui/components';
+import { PixelDialog } from '../ui/components';
+import PlayerAvatar from './PlayerAvatar';
 import { type Friend, listFriends, type MatchMode, sendMatchInvite } from './api';
+import { rememberRoomInvite } from './roomInvites';
 import { useSocial } from './SocialContext';
 import { inviteDetails, useSocialError } from './shared';
 import './social.css';
@@ -46,7 +48,8 @@ export default function InviteFriendsDialog({ open, onClose, roomCode, mode, rat
     setBusy(friend.userId);
     setError(null);
     try {
-      await sendMatchInvite(client, { to: friend.userId, roomCode, mode, rated, timeControl });
+      const id = await sendMatchInvite(client, { to: friend.userId, roomCode, mode, rated, timeControl });
+      if (typeof id === 'string') rememberRoomInvite(roomCode, id);
       setInvited((set) => new Set(set).add(friend.userId));
     } catch (e) {
       setError(errorText(e));
@@ -74,7 +77,7 @@ export default function InviteFriendsDialog({ open, onClose, roomCode, mode, rat
             const done = invited.has(f.userId);
             return (
               <li key={f.userId} className="wcs-row">
-                <PixelAvatar name={f.name} size={36} />
+                <PlayerAvatar userId={f.userId} name={f.name} size={36} />
                 <span className="wcs-row-main">
                   <strong>{f.name}</strong>
                   <small>{t('social.rating', f.rating)}</small>

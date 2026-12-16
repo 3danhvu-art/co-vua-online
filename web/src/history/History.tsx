@@ -51,6 +51,10 @@ function GameCard({ game, onOpen }: { game: PastGame; onOpen: () => void }) {
         <span className="wch-card-info">
           <span className="wch-side" data-side={game.you}>{t('playedSide', t(game.you === 'w' ? 'whiteColor' : 'blackColor'))}</span>
           <span>{t('movesCount', game.moves.length)}</span>
+          <span className="wch-kind" data-kind={game.kind}>
+            {t(game.kind === 'casual' ? 'online.casualTag' : 'history.ranked')}
+            {game.timeControl ? ` · ${game.timeControl}` : ''}
+          </span>
         </span>
         <time dateTime={game.finishedAt}>{date.format(new Date(game.finishedAt))}</time>
       </span>
@@ -59,8 +63,17 @@ function GameCard({ game, onOpen }: { game: PastGame; onOpen: () => void }) {
         <span>{endReasonText(game.result.reason, t)}</span>
       </span>
       <span className="wch-card-elo">
-        <span className="wch-elo-change" data-direction={Math.sign(game.delta)}>{signed(game.delta)} Elo</span>
-        <span>{game.rating - game.delta} → {game.rating}</span>
+        {game.kind === 'ranked' ? (
+          <>
+            <span className="wch-elo-change" data-direction={Math.sign(game.delta)}>{signed(game.delta)} Elo</span>
+            <span>{game.rating - game.delta} → {game.rating}</span>
+          </>
+        ) : (
+          <>
+            <span className="wch-elo-change" data-direction={0}>{t('history.unrated')}</span>
+            <span>{game.rating} Elo</span>
+          </>
+        )}
       </span>
       <span className="wch-card-action">{t('viewGame')} <span aria-hidden>›</span></span>
     </button>

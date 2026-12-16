@@ -956,6 +956,8 @@ const messages = {
   "room.error.busy": "Chủ phòng đang trong ván khác.",
   "room.error.unsupported": "Weird online chưa mở, phòng tạm chỉ chơi cờ cổ điển.",
   "online.casualTag": "Giao lưu",
+  "history.ranked": "Xếp hạng",
+  "history.unrated": "Không tính Elo",
   "online.roomTag": "Phòng {0}",
   "nav.playWithBot": "Chơi với bot",
   "nav.twoPlayer": "Chơi 2 người",
