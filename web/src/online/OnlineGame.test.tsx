@@ -223,3 +223,25 @@ describe('OnlineGame Wpoint', () => {
     expect(screen.getByText('Hôm nay bạn đã nhận đủ Wpoint từ 20 ván rank.')).toBeTruthy();
   });
 });
+
+describe('OnlineGame ván giao lưu và phòng riêng', () => {
+  const casual = {
+    ...game,
+    snapshot: {
+      ...game.snapshot,
+      mode: 'casual' as const,
+      room: 'K7P2QX',
+      timeControl: { baseMinutes: 5, incrementSeconds: 3 },
+      result: { winner: 'w' as const, reason: 'resign' as const },
+    },
+  };
+
+  it('ghi rõ giao lưu, thời gian, mã phòng; không hiện Elo; tìm trận mới ở hàng giao lưu', () => {
+    const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+    render(<OnlineGame game={casual} connected ratingChange={{ before: 1200, after: 1200 }} actions={actions} confirmResign />);
+    expect(document.body.textContent).toContain('Cổ điển online · Giao lưu · 5+3 · Phòng K7P2QX');
+    expect(screen.queryByText(/Elo của bạn|Điểm của bạn/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm trận mới' }));
+    expect(actions.search).toHaveBeenCalledWith('casual');
+  });
+});

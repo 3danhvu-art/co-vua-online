@@ -2,7 +2,7 @@ export type SecurityAudit =
   | { event: 'auth_rejected'; socketId: string }
   | { event: 'payload_rejected'; socketId: string; userId?: string; message: string }
   | { event: 'rate_limited'; socketId: string; userId: string; bucket: string }
-  | { event: 'suspicious_activity'; socketId: string; userId: string; category: 'draw_offer_spam' | 'reconnect_scan' | 'move_scan' | 'queue_spam'; count: number };
+  | { event: 'suspicious_activity'; socketId: string; userId: string; category: 'draw_offer_spam' | 'reconnect_scan' | 'move_scan' | 'queue_spam' | 'room_scan'; count: number };
 
 export function audit(entry: SecurityAudit): void {
   console.warn(JSON.stringify({ security: true, at: Date.now(), ...entry }));

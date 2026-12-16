@@ -201,10 +201,14 @@ function signedInClient(profile: () => unknown = () => PROFILE, signOutResult: {
 /** useOnline giả: test đổi state qua `set`. */
 function fakeOnline(initial: Partial<FakeState> = {}) {
   let push: (patch: Partial<FakeState>) => void = () => {};
-  const calls = { search: vi.fn(), cancel: vi.fn(), reconnect: vi.fn(), leaveGame: vi.fn() };
+  const calls = {
+    search: vi.fn(), cancel: vi.fn(), reconnect: vi.fn(), leaveGame: vi.fn(),
+    createRoom: vi.fn(), joinRoom: vi.fn(), cancelRoom: vi.fn(),
+  };
   const hook = (() => {
     const [state, setState] = useState<FakeState>({
-      connection: 'online', ready: true, searching: false, game: null, notice: null, rating: null, ...initial,
+      connection: 'online', ready: true, searching: false, searchMode: 'ranked', room: null, roomError: null,
+      game: null, notice: null, rating: null, ...initial,
     });
     push = (patch) => setState((old) => ({ ...old, ...patch }));
     return {
@@ -376,6 +380,17 @@ describe('App routes (signed in)', () => {
   it('shows the replaced message on signed-in pages', async () => {
     openSignedIn('/menu', fakeOnline({ connection: 'replaced' }));
     expect(await screen.findByText(/Bạn đã mở game ở tab hoặc thiết bị khác/)).toBeTruthy();
+  });
+
+  it('sảnh nối tìm trận Casual, mở phòng và link mời vào useOnline', async () => {
+    const online = openSignedIn('/menu?room=K7P2QX');
+    await menuShown();
+    expect(online.calls.joinRoom).toHaveBeenCalledWith('K7P2QX');
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm trận Casual' }));
+    expect(online.calls.search).toHaveBeenCalledWith('casual');
+    online.set({ room: { code: 'AB3K9Q', mode: 'casual', timeControl: { baseMinutes: 10, incrementSeconds: 0 }, color: 'random', style: 'classic' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ phòng' }));
+    expect(online.calls.cancelRoom).toHaveBeenCalled();
   });
 
   it('failed connection offers a retry', async () => {

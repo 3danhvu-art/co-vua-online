@@ -1,10 +1,16 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { type AuthSubmit, Landing, Login, Menu, type MenuProps } from './pages';
 
 afterEach(cleanup);
+
+beforeAll(() => {
+  // jsdom chưa có showModal/close cho <dialog>.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
+});
 
 function renderLogin(extra: { notice?: string | null; error?: string | null; busy?: boolean; onSubmit?: (data: AuthSubmit) => void }) {
   render(
@@ -56,7 +62,7 @@ describe('Login', () => {
   });
 });
 
-function renderMenu(extra: Partial<MenuProps> = {}) {
+function renderMenu(extra: Partial<MenuProps> = {}, entry = '/menu') {
   const props: MenuProps = {
     theme: 'dark',
     onToggleTheme: () => {},
@@ -68,11 +74,13 @@ function renderMenu(extra: Partial<MenuProps> = {}) {
     ...extra,
   };
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <Menu {...props} />
     </MemoryRouter>,
   );
 }
+
+const roomProps = () => ({ onCreateRoom: vi.fn(), onJoinRoom: vi.fn(), onCancelRoom: vi.fn() });
 
 describe('Menu', () => {
   it('menu: khung Chơi thường đứng trước Trận xếp hạng', () => {
@@ -83,10 +91,21 @@ describe('Menu', () => {
     expect(casual.closest('section')!.className).toContain('wcp-casual');
     expect(screen.getByText('Không tính điểm, chơi thử thoải mái.')).toBeTruthy();
   });
-  it('menu: Weird với máy dẫn tới /bot?mode=weird', () => {
-    renderMenu();
+  it('menu: Chơi thường chỉ còn Weird online và Casual online, Casual tìm hàng giao lưu', () => {
+    const onSearch = vi.fn();
+    renderMenu({ onSearch });
     const casual = screen.getByRole('heading', { name: 'Chơi thường' }).closest('section')!;
-    expect(within(casual).getByRole('link', { name: 'Weird với máy' }).getAttribute('href')).toBe('/bot?mode=weird');
+    expect(within(casual).queryByRole('link')).toBeNull();
+    const modes = casual.querySelectorAll('.wcp-casual-mode');
+    expect([...modes].map((mode) => mode.querySelector('b')!.textContent)).toEqual(['Weird online', 'Casual online']);
+    fireEvent.click(within(casual).getByRole('button', { name: 'Tìm trận Casual' }));
+    expect(onSearch).toHaveBeenCalledWith('casual');
+  });
+  it('đang tìm trận Casual thì hiện ở mục Chơi thường, nút xếp hạng bị khoá', () => {
+    renderMenu({ searching: 4, searchingMode: 'casual' });
+    const casual = screen.getByRole('heading', { name: 'Chơi thường' }).closest('section')!;
+    expect(within(casual).getByRole('status').textContent).toContain('Đang tìm đối thủ');
+    expect((screen.getByRole('button', { name: 'Tìm trận Cổ điển' }) as HTMLButtonElement).disabled).toBe(true);
   });
   it('menu: Weird online bị khoá', () => {
     renderMenu();
@@ -117,15 +136,96 @@ describe('Menu', () => {
     expect(onToggleTheme).toHaveBeenCalledOnce();
   });
 
-  it('Elo Weird hiện "—" khi chưa có', () => {
+  it('thẻ người chơi: Elo Cổ điển trên, Weird dưới, có bậc hạng; Weird chưa có thì "—"', () => {
     renderMenu();
-    expect(document.querySelector('.wcp-ratings')!.textContent).toBe('Weird —Cổ điển 1388');
+    const card = screen.getByRole('region', { name: 'Thẻ người chơi' });
+    expect(within(card).getByRole('heading', { level: 1 }).textContent).toBe('kimngan');
+    const rows = [...card.querySelectorAll('.wcp-ratings > div')].map((row) => row.textContent);
+    expect(rows).toEqual(['Cổ điển:1388', 'Weird:—']);
+    expect(within(card).getByRole('img', { name: 'Vàng' })).toBeTruthy();
+    expect(within(card).getByRole('img', { name: 'Chưa xếp hạng' })).toBeTruthy();
+    // Dòng biệt danh giữ chỗ, chưa có thì trống.
+    expect(card.querySelector('.wcp-title')!.getAttribute('aria-hidden')).toBe('true');
   });
-  it('nút tìm trận Cổ điển gọi onSearch', () => {
+  it('thẻ người chơi hiện biệt danh khi có', () => {
+    renderMenu({ profile: { name: 'kimngan', ratingWeird: 1650, ratingClassic: 1900, title: 'Vua Weird mùa 1' } });
+    const card = screen.getByRole('region', { name: 'Thẻ người chơi' });
+    expect(card.querySelector('.wcp-title')!.textContent).toBe('Vua Weird mùa 1');
+    expect(within(card).getByRole('img', { name: 'Cao thủ' })).toBeTruthy();
+    expect(within(card).getByRole('img', { name: 'Kim cương' })).toBeTruthy();
+  });
+  it('nút tìm trận Cổ điển gọi onSearch hàng xếp hạng', () => {
     const onSearch = vi.fn();
     renderMenu({ onSearch });
     fireEvent.click(screen.getByRole('button', { name: 'Tìm trận Cổ điển' }));
-    expect(onSearch).toHaveBeenCalledOnce();
+    expect(onSearch).toHaveBeenCalledWith('ranked');
+  });
+  it('không có phòng riêng thì không hiện nút +', () => {
+    renderMenu();
+    expect(screen.queryByRole('button', { name: 'Tạo trận giao lưu tuỳ chỉnh' })).toBeNull();
+  });
+  it('nút + của Rank mở trận xếp hạng tuỳ chỉnh và gửi thời gian, màu đã chọn', () => {
+    const props = roomProps();
+    renderMenu(props);
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo trận xếp hạng tuỳ chỉnh' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('Xếp hạng · tính Elo');
+    expect((within(dialog).getByRole('radio', { name: /Weird/ }) as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(within(dialog).getByRole('radio', { name: '3 phút' }));
+    fireEvent.click(within(dialog).getByRole('radio', { name: '+2 giây' }));
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Đen' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tạo phòng' }));
+    expect(props.onCreateRoom).toHaveBeenCalledWith({
+      mode: 'ranked', style: 'classic', color: 'b', timeControl: { baseMinutes: 3, incrementSeconds: 2 },
+    });
+  });
+  it('nút + của Chơi thường tạo phòng giao lưu, tab Nhập mã vào phòng', () => {
+    const props = roomProps();
+    renderMenu(props);
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo trận giao lưu tuỳ chỉnh' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('Giao lưu · không tính Elo');
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Nhập mã' }));
+    const input = within(dialog).getByRole('textbox', { name: 'Mã phòng' });
+    fireEvent.change(input, { target: { value: 'k7p-2qx' } });
+    expect((input as HTMLInputElement).value).toBe('K7P2QX');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Vào phòng' }));
+    expect(props.onJoinRoom).toHaveBeenCalledWith('K7P2QX');
+  });
+  it('ô "Có mã phòng?" ở Chơi thường chỉ bật khi mã đủ 6 ký tự hợp lệ', () => {
+    const props = roomProps();
+    renderMenu(props);
+    const casual = screen.getByRole('heading', { name: 'Chơi thường' }).closest('section')!;
+    const input = within(casual).getByRole('textbox', { name: 'Có mã phòng?' });
+    const join = within(casual).getByRole('button', { name: 'Vào phòng' }) as HTMLButtonElement;
+    fireEvent.change(input, { target: { value: 'O0I1AB' } });
+    expect(join.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: 'ab3k9q' } });
+    fireEvent.click(join);
+    expect(props.onJoinRoom).toHaveBeenCalledWith('AB3K9Q');
+  });
+  it('phòng đang mở hiện mã ở đúng mục và huỷ được', () => {
+    const props = roomProps();
+    const room = { code: 'K7P2QX', mode: 'ranked', timeControl: { baseMinutes: 5, incrementSeconds: 3 }, color: 'random', style: 'classic' } as const;
+    renderMenu({ ...props, room });
+    const ranked = screen.getByRole('heading', { name: 'Trận xếp hạng' }).closest('section')!;
+    expect(ranked.querySelector('.wcp-room-code b')!.textContent).toBe('K7P2QX');
+    expect(ranked.textContent).toContain('5+3');
+    expect(screen.queryByRole('button', { name: 'Tìm trận Cổ điển' })).toBeNull();
+    fireEvent.click(within(ranked).getByRole('button', { name: 'Huỷ phòng' }));
+    expect(props.onCancelRoom).toHaveBeenCalledOnce();
+  });
+  it('báo lỗi phòng', () => {
+    renderMenu({ ...roomProps(), roomError: 'not_found' });
+    expect(screen.getByRole('alert').textContent).toBe('Không tìm thấy phòng, hoặc phòng đã đóng.');
+  });
+  it('mở link mời /menu?room=MÃ thì tự vào phòng khi đã kết nối', () => {
+    const props = roomProps();
+    renderMenu({ ...props, connected: false }, '/menu?room=k7p2qx');
+    expect(props.onJoinRoom).not.toHaveBeenCalled();
+    cleanup();
+    renderMenu(props, '/menu?room=k7p2qx');
+    expect(props.onJoinRoom).toHaveBeenCalledExactlyOnceWith('K7P2QX');
   });
   it('điều hướng và khung Sự kiện & Cập nhật dẫn đúng đường dẫn', () => {
     renderMenu();

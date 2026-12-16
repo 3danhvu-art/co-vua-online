@@ -232,3 +232,135 @@ describe('engine review sau khi lưu ván', () => {
     expect(finished[0].engineReview?.status).toBe('pending');
   });
 });
+
+describe('ván giao lưu', () => {
+  it('chỉ ghép người cùng hàng giao lưu, ván không tính điểm', async () => {
+    const a = await connect('an');
+    const b = await connect('binh');
+    const c = await connect('chi');
+    a.socket.emit('queue:join', { mode: 'casual' });
+    b.socket.emit('queue:join');
+    await settle();
+    expect(a.states).toEqual([]);
+    c.socket.emit('queue:join', { mode: 'casual' });
+    await until(() => a.states.length > 0 && c.states.length > 0);
+    expect(b.states).toEqual([]);
+    const game = a.last().game;
+    expect(game.mode).toBe('casual');
+    const loser = a.last().you === 'w' ? a : c;
+    loser.socket.emit('game:move', { gameId: game.id, from: 'e2', to: 'e4' });
+    const other = loser === a ? c : a;
+    await until(() => other.last().game.moves.length === 1);
+    other.socket.emit('game:move', { gameId: game.id, from: 'e7', to: 'e5' });
+    await until(() => loser.last().game.moves.length === 2);
+    loser.socket.emit('game:resign', game.id);
+    await until(() => finished.length === 1);
+    expect(finished[0]).toMatchObject({ mode: 'casual', rated: false, integrityReason: null });
+  });
+
+  it('bỏ qua dữ liệu hàng chờ sai dạng', async () => {
+    const a = await connect('an');
+    const b = await connect('binh');
+    a.socket.emit('queue:join', { mode: 'blitz' });
+    b.socket.emit('queue:join', { mode: 'casual', extra: 1 });
+    await settle();
+    expect(a.events).not.toContain('queue:status');
+    expect(b.events).not.toContain('queue:status');
+  });
+});
+
+describe('phòng riêng', () => {
+  const options = { mode: 'casual', timeControl: { baseMinutes: 5, incrementSeconds: 3 }, color: 'b', style: 'classic' } as const;
+
+  async function openRoom(token = 'an', room: object = options) {
+    const host = await connect(token);
+    const rooms: { code: string }[] = [];
+    host.socket.on('room:created', (info) => rooms.push(info));
+    host.socket.emit('room:create', room);
+    await until(() => rooms.length === 1);
+    return { host, room: rooms[0] };
+  }
+
+  it('mở phòng, người khác vào bằng mã (không phân biệt hoa thường) và nhận đúng thời gian, màu', async () => {
+    const { host, room } = await openRoom();
+    expect(room).toEqual({ ...options, code: expect.stringMatching(/^[A-Z2-9]{6}$/) });
+    const guest = await connect('binh');
+    guest.socket.emit('room:join', ` ${room.code.toLowerCase()} `);
+    await until(() => host.states.length > 0 && guest.states.length > 0);
+    expect(host.last().you).toBe('b');
+    expect(guest.last().you).toBe('w');
+    expect(host.last().game).toMatchObject({
+      mode: 'casual',
+      room: room.code,
+      timeControl: { baseMinutes: 5, incrementSeconds: 3 },
+      clock: { w: 5 * 60_000, b: 5 * 60_000 },
+    });
+  });
+
+  it('phòng xếp hạng vẫn tính điểm', async () => {
+    const { room } = await openRoom('an', { ...options, mode: 'ranked', color: 'w' });
+    const guest = await connect('binh');
+    guest.socket.emit('room:join', room.code);
+    await until(() => guest.states.length > 0);
+    expect(guest.last().game.mode).toBe('ranked');
+    guest.socket.emit('game:resign', guest.last().game.id);
+    await until(() => finished.length === 1);
+    // Chưa đi nước nào nên ván bị huỷ, nhưng không bị ép thành ván giao lưu.
+    expect(finished[0].mode).toBe('ranked');
+  });
+
+  it('báo lỗi khi mã không có, tự vào phòng mình, hoặc mã sai dạng', async () => {
+    const { host, room } = await openRoom();
+    const errors: string[] = [];
+    host.socket.on('room:error', (reason) => errors.push(reason));
+    host.socket.emit('room:join', room.code);
+    const guest = await connect('binh');
+    guest.socket.on('room:error', (reason) => errors.push(reason));
+    guest.socket.emit('room:join', 'ZZZZZZ');
+    guest.socket.emit('room:join', 'O0I1');
+    await until(() => errors.length === 3);
+    expect(errors).toEqual(['self', 'not_found', 'not_found']);
+  });
+
+  it('chưa nhận kiểu Weird, và bỏ qua tuỳ chọn sai', async () => {
+    const host = await connect('an');
+    const errors: string[] = [];
+    host.socket.on('room:error', (reason) => errors.push(reason));
+    host.socket.emit('room:create', { ...options, style: 'weird' });
+    host.socket.emit('room:create', { ...options, timeControl: { baseMinutes: 7, incrementSeconds: 0 } });
+    host.socket.emit('room:create', { ...options, color: 'x' });
+    await settle();
+    expect(errors).toEqual(['unsupported']);
+    expect(host.events).not.toContain('room:created');
+  });
+
+  it('huỷ phòng, ngắt kết nối hoặc vào hàng chờ thì đóng phòng', async () => {
+    const first = await openRoom('an');
+    const closed: string[] = [];
+    first.host.socket.on('room:closed', () => closed.push('cancel'));
+    first.host.socket.emit('room:cancel');
+    await until(() => closed.length === 1);
+
+    const second = await openRoom('chi');
+    second.host.socket.close();
+    const third = await openRoom('dung');
+    third.host.socket.on('room:closed', () => closed.push('queue'));
+    third.host.socket.emit('queue:join', { mode: 'casual' });
+    await until(() => closed.length === 2);
+
+    const guest = await connect('binh');
+    const errors: string[] = [];
+    guest.socket.on('room:error', (reason) => errors.push(reason));
+    for (const { room } of [first, second, third]) guest.socket.emit('room:join', room.code);
+    await until(() => errors.length === 3);
+    expect(errors).toEqual(['not_found', 'not_found', 'not_found']);
+  });
+
+  it('phòng không ai vào thì tự đóng sau 30 phút', async () => {
+    const { host } = await openRoom();
+    const closed: string[] = [];
+    host.socket.on('room:closed', () => closed.push('ttl'));
+    clock = 30 * 60_000;
+    await until(() => closed.length === 1);
+  });
+});

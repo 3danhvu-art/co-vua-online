@@ -22,6 +22,10 @@ import { getLegalContent } from '../legal/localized';
 import { PixelScroll } from './PixelScroll';
 import { playEffect, startAmbient } from '../vfx';
 import { Link, NavLink } from 'react-router';
+import type { MatchMode, RoomError, RoomInfo, RoomOptions } from 'shared';
+import {
+  CreateMatchButton, CustomMatchDialog, JoinRoomInline, PlayerCard, ROOM_ERRORS, RoomWaiting, useRoomInvite,
+} from './LobbyParts';
 import './board.css';
 import './pages.css';
 
@@ -531,23 +535,41 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
 /* ================= Main menu ================= */
 
 export type MenuProps = Chrome & {
-  profile: { name: string; ratingWeird: number | null; ratingClassic: number };
+  profile: { name: string; ratingWeird: number | null; ratingClassic: number; title?: string | null };
   weirdRanked?: boolean;
   searching: number | null;
-  onSearch: () => void;
+  /** Hàng đang chờ, để hiện "đang tìm" đúng mục Casual hay Rank. */
+  searchingMode?: MatchMode;
+  onSearch: (mode?: MatchMode) => void;
   onCancel: () => void;
+  /** Phòng riêng đang mở (chờ người vào bằng mã) và lỗi phòng gần nhất. */
+  room?: RoomInfo | null;
+  roomError?: RoomError | null;
+  onCreateRoom?: (options: RoomOptions) => void;
+  onJoinRoom?: (code: string) => void;
+  onCancelRoom?: () => void;
   connected: boolean;
   onRetry?: () => void;
   notice?: string | null;
   onReplayOnboarding?: () => void;
 };
 
-export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searching, onSearch, onCancel, connected, onRetry, notice, onReplayOnboarding: _onReplayOnboarding }: MenuProps) {
+export function Menu({
+  theme, onToggleTheme, profile, weirdRanked = false, searching, searchingMode = 'ranked', onSearch, onCancel, connected, onRetry, notice,
+  room = null, roomError = null, onCreateRoom, onJoinRoom, onCancelRoom, onReplayOnboarding: _onReplayOnboarding,
+}: MenuProps) {
   const tr = useCopy();
   const { t } = useLocale();
   const { skin } = useSkin();
   const [picked, setPicked] = useState<'weird' | 'classic'>('classic');
   const [hideUi, setHideUi] = useState(false);
+  const [customMatch, setCustomMatch] = useState<MatchMode | null>(null);
+  const rooms = !!onCreateRoom && !!onJoinRoom;
+  useRoomInvite(connected && rooms, (code) => onJoinRoom?.(code));
+  // Phòng đã mở hoặc đã vào ván thì đóng hộp thoại.
+  useEffect(() => {
+    if (room) setCustomMatch(null);
+  }, [room]);
   const [eventsHub, setEventsHub] = useState<{ open: boolean; tab: 'events' | 'notices'; id?: string }>({
     open: false,
     tab: 'events',
@@ -594,28 +616,50 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
       />
       <main className="wcp-menu">
         <div className="wcp-ranked">
-          <section className="wc-panel wcp-profile">
-            <PixelAvatar name={profile.name} size={64} />
-            <div>
-              <h1 className="wcp-hello">{profile.name}</h1>
-              <p className="wcp-ratings">
-                <span>{tr("Weird") + ' '}<b>{profile.ratingWeird ?? '—'}</b></span>
-                <span>{t('classic')} <b>{profile.ratingClassic}</b></span>
-              </p>
-            </div>
-          </section>
+          <PlayerCard name={profile.name} title={profile.title} ratingClassic={profile.ratingClassic} ratingWeird={profile.ratingWeird} />
 
           <section className="wc-panel wcp-casual" aria-labelledby="casual-title">
-            <h2 id="casual-title">{t('casualPlay')}</h2>
-            <p className="wcp-mode-note">{t('casualNote')}</p>
-            <div className="wcp-casual-actions">
-              <Link className="wc-btn primary" to="/bot?mode=weird">{t('weirdBot.title')}</Link>
-              <button className="wc-btn" type="button" disabled>{t('casualWeirdOnline')} {t('comingSoon')}</button>
+            <div className="wcp-section-head">
+              <h2 id="casual-title">{t('casualPlay')}</h2>
+              {rooms && <CreateMatchButton label={t('room.createCasual')} onClick={() => setCustomMatch('casual')} />}
             </div>
+            <p className="wcp-mode-note">{t('casualNote')}</p>
+            {room?.mode === 'casual' ? (
+              <RoomWaiting room={room} onCancel={() => onCancelRoom?.()} />
+            ) : searching !== null && searchingMode === 'casual' ? (
+              <div className="wcp-searching" role="status">
+                <span className="wcp-dots" aria-hidden><i /><i /><i /></span>
+                <span>{t('searchingForAnOpponent')} {t('searchElapsed', searching)}</span>
+                <button className="wc-btn" onClick={onCancel}>{t('cancelSearch')}</button>
+              </div>
+            ) : (
+              <div className="wcp-casual-modes">
+                <button className="wcp-casual-mode" type="button" disabled>
+                  <b>{t('casualWeirdOnline')}</b>
+                  <small>{t('lobby.weirdOnlineDesc')}</small>
+                  <span className="wch-badge">{t('comingSoon').replace(/^·\s*/, '')}</span>
+                </button>
+                <button
+                  className="wcp-casual-mode primary"
+                  type="button"
+                  disabled={!connected || searching !== null}
+                  onClick={() => onSearch('casual')}
+                  aria-label={t('lobby.findCasual')}
+                >
+                  <b>{t('lobby.casualOnline')}</b>
+                  <small>{t('lobby.casualOnlineDesc')}</small>
+                </button>
+              </div>
+            )}
+            {rooms && !room && <JoinRoomInline onJoin={(code) => onJoinRoom?.(code)} disabled={!connected} />}
+            {roomError && !customMatch && <p className="wc-error" role="alert">{t(ROOM_ERRORS[roomError])}</p>}
           </section>
 
           <section className="wc-panel wcp-play" aria-labelledby="play-title">
-            <h2 id="play-title">{t('rankedMatch')}</h2>
+            <div className="wcp-section-head">
+              <h2 id="play-title">{t('rankedMatch')}</h2>
+              {rooms && <CreateMatchButton label={t('room.createRanked')} onClick={() => setCustomMatch('ranked')} />}
+            </div>
             {notice && <p className="wc-hint" role="status">{notice}</p>}
             <fieldset className="wc-seg" aria-label={t('mode')}>
               <label>
@@ -627,8 +671,10 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <p className="wcp-mode-note">
               {weird ? t('pages.abilitiesSpellCardsAndWeather') : t('standardChessWithoutSpells')}
             </p>
-            {searching === null ? (
-              <button className="wc-btn primary big wcp-search" onClick={onSearch} disabled={!connected}>
+            {room?.mode === 'ranked' ? (
+              <RoomWaiting room={room} onCancel={() => onCancelRoom?.()} />
+            ) : searching === null || searchingMode !== 'ranked' ? (
+              <button className="wc-btn primary big wcp-search" onClick={() => onSearch('ranked')} disabled={!connected || searching !== null}>
                 {t('findAMatch')} {weird ? 'Weird' : t('classic')}
               </button>
             ) : (
@@ -689,6 +735,17 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
 
         <LobbyShowcaseStrip />
       </main>
+      {rooms && (
+        <CustomMatchDialog
+          open={customMatch !== null}
+          mode={customMatch ?? 'casual'}
+          connected={connected}
+          error={roomError}
+          onClose={() => setCustomMatch(null)}
+          onCreate={(options) => onCreateRoom?.(options)}
+          onJoin={(code) => onJoinRoom?.(code)}
+        />
+      )}
       <EventsModal
         open={eventsHub.open}
         initialTab={eventsHub.tab}

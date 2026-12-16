@@ -1,5 +1,8 @@
 import { createServer } from 'node:http';
-import type { ClientEvents, MoveRequest, PlayerInfo, ServerEvents } from 'shared';
+import {
+  type ClientEvents, type MatchMode, type MoveRequest, normalizeRoomCode, type PlayerInfo, type RoomOptions, type ServerEvents,
+  validTimeControl,
+} from 'shared';
 import { Server } from 'socket.io';
 import { Lobby, type LobbyOptions } from './lobby';
 import { audit, hasOnlyKeys, isObjectPayload, RateLimiter, validGameId, validSquare, WindowCounter } from './security';
@@ -20,6 +23,23 @@ function parseMove(data: unknown): MoveRequest | null {
 
 function parseGameId(data: unknown): string | null {
   return typeof data === 'string' && validGameId(data) ? data : null;
+}
+
+/** Không gửi gì là hàng xếp hạng (client cũ). */
+function parseQueueMode(data: unknown): MatchMode | null {
+  if (data === undefined || data === null) return 'ranked';
+  if (!isObjectPayload(data) || !hasOnlyKeys(data, ['mode'])) return null;
+  return data.mode === 'ranked' || data.mode === 'casual' ? data.mode : null;
+}
+
+function parseRoomOptions(data: unknown): RoomOptions | null {
+  if (!isObjectPayload(data) || !hasOnlyKeys(data, ['mode', 'timeControl', 'color', 'style'])) return null;
+  const { mode, timeControl, color, style } = data;
+  if (mode !== 'ranked' && mode !== 'casual') return null;
+  if (!validTimeControl(timeControl)) return null;
+  if (color !== 'w' && color !== 'b' && color !== 'random') return null;
+  if (style !== 'classic' && style !== 'weird') return null;
+  return { mode, timeControl: { ...timeControl }, color, style };
 }
 
 const GAME_ACTION_LIMIT = 20;
@@ -74,18 +94,42 @@ export function createGameServer(options: GameServerOptions) {
         void socket.emit(event, ...(args as never)),
       close: () => void socket.disconnect(true),
     };
-    socket.on('queue:join', () => {
+    socket.on('queue:join', (data) => {
       if (!allowQueueAction()) {
         const count = suspicious.record(`${userId}:queue_spam`, now(), 10_000, 20);
         rejectRate('queue');
         if (count) audit({ event: 'suspicious_activity', socketId: socket.id, userId, category: 'queue_spam', count });
         return;
       }
-      lobby.joinQueue(userId);
+      const mode = parseQueueMode(data);
+      if (!mode) return rejectPayload('invalid queue payload', 'queue_spam');
+      lobby.joinQueue(userId, mode);
     });
     socket.on('queue:leave', () => {
       if (!allowQueueAction()) return rejectRate('queue');
       lobby.leaveQueue(userId);
+    });
+    socket.on('room:create', (data) => {
+      if (!allowQueueAction()) return rejectRate('queue');
+      const options = parseRoomOptions(data);
+      if (!options) return rejectPayload('invalid room payload', 'queue_spam');
+      lobby.createRoom(userId, options);
+    });
+    socket.on('room:join', (data) => {
+      if (!allowQueueAction()) return rejectRate('queue');
+      const code = normalizeRoomCode(data);
+      if (!code) {
+        // Mã sai dạng: báo như không có phòng, và đếm để bắt dò mã.
+        rejectPayload('invalid room code', 'queue_spam');
+        return connection.send('room:error', 'not_found');
+      }
+      const count = suspicious.record(`${userId}:room_join`, now(), 60_000, 20);
+      if (count) audit({ event: 'suspicious_activity', socketId: socket.id, userId, category: 'room_scan', count });
+      lobby.joinRoom(userId, code);
+    });
+    socket.on('room:cancel', () => {
+      if (!allowQueueAction()) return rejectRate('queue');
+      lobby.cancelRoom(userId);
     });
     socket.on('game:move', (data) => {
       if (!allowGameAction()) return rejectRate('game');

@@ -540,13 +540,87 @@
   line-height: 1.55;
   max-width: 24ch;
 }
-.wcp-profile { display: flex; align-items: center; gap: 16px; }
-.wc .wcp-hello { font-size: 30px; text-shadow: none; overflow-wrap: anywhere; }
-.wcp-ratings { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--text-2); font-size: 15px; }
-.wcp-ratings b { font-family: var(--font-pixel); color: var(--text); font-size: 18px; }
+.wcp-profile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 112px;
+}
+.wcp-id { min-width: 0; display: grid; gap: 4px; }
+.wc .wcp-hello { font-size: 36px; line-height: 1.05; text-shadow: none; overflow-wrap: anywhere; }
+/* Dòng biệt danh (để dành cho top rank): luôn giữ chiều cao một dòng để thẻ không nhảy. */
+.wcp-title { min-height: 1.4em; margin: 0; color: var(--accent-text); font: italic 600 14px/1.4 var(--font-body); }
+.wcp-ratings { display: grid; gap: 6px; margin: 0; padding-inline-start: 16px; border-inline-start: 2px solid var(--edge); }
+.wcp-ratings > div { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.wcp-ratings dt { color: var(--text-2); font: 600 14px/1 var(--font-body); }
+.wcp-ratings dd { display: flex; align-items: center; gap: 6px; margin: 0; }
+.wcp-ratings b { min-width: 4ch; text-align: end; font: 700 20px/1 var(--font-pixel); color: var(--text); }
+.wcp-rank { display: inline-grid; place-items: center; color: var(--rank-unranked); }
+.wcp-rank svg { display: block; image-rendering: pixelated; }
+.wcp-rank[data-tier='bronze'] { color: var(--rank-bronze); }
+.wcp-rank[data-tier='silver'] { color: var(--rank-silver); }
+.wcp-rank[data-tier='gold'] { color: var(--rank-gold); }
+.wcp-rank[data-tier='platinum'] { color: var(--rank-platinum); }
+.wcp-rank[data-tier='diamond'] { color: var(--rank-diamond); }
+.wcp-rank[data-tier='master'] { color: var(--rank-master); }
+@media (max-width: 520px) {
+  .wcp-profile { grid-template-columns: auto minmax(0, 1fr); }
+  .wcp-ratings { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; padding: 10px 0 0; border-inline-start: 0; border-block-start: 2px solid var(--edge); }
+  .wcp-ratings > div { justify-content: flex-start; }
+}
+/* Tiêu đề mục Casual / Rank với nút "+" tạo trận tuỳ chỉnh ở góc phải. */
+.wcp-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wcp-section-head h2 { margin: 0; }
+.wc .wcp-create-match { flex: none; }
 .wcp-casual { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 24px; }
-.wcp-casual-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.wcp-casual-actions .wc-btn { flex: 1 1 180px; text-align: center; }
+.wcp-casual-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wc .wcp-casual-mode {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 72px;
+  padding: 12px 14px;
+  text-align: start;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+  box-shadow: var(--btn-shadow);
+  cursor: pointer;
+}
+.wc .wcp-casual-mode b { font: 700 18px/1.1 var(--font-pixel); }
+.wc .wcp-casual-mode small { color: var(--text-2); font: 500 13px/1.35 var(--font-body); }
+.wc .wcp-casual-mode.primary { background: var(--accent); color: var(--accent-ink); }
+.wc .wcp-casual-mode.primary small { color: inherit; opacity: 0.85; }
+.wc .wcp-casual-mode:hover:not(:disabled) { transform: translate(-1px, -1px); }
+.wc .wcp-casual-mode:disabled { cursor: not-allowed; opacity: 0.65; box-shadow: none; }
+.wc .wcp-casual-mode .wch-badge { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+@media (max-width: 420px) { .wcp-casual-modes { grid-template-columns: 1fr; } }
+.wcp-join { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 10px; }
+.wcp-join label { grid-column: 1 / -1; color: var(--text-2); font: 600 14px/1.2 var(--font-body); }
+.wcp-join.compact { grid-template-columns: auto minmax(0, 9em) auto; align-items: center; }
+.wcp-join.compact label { grid-column: auto; }
+.wc .wcp-code-input {
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  font: 700 18px/1 var(--font-pixel);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+.wcp-room-wait { display: grid; gap: 8px; }
+.wcp-room-head { display: flex; align-items: center; gap: 12px; margin: 0; font: 500 18px/1.2 var(--font-pixel); }
+.wcp-room-code { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+.wcp-room-code b { font: 700 32px/1 var(--font-pixel); letter-spacing: 0.18em; color: var(--accent-text); user-select: all; }
+.wcp-room-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.wcp-room-dialog .wc-dialog-text { display: grid; gap: 12px; text-align: start; }
+.wcp-room-panel { display: grid; gap: 12px; }
+.wcp-room-choice { flex-wrap: wrap; }
+.wch-mode-tabs.wcp-room-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wcp-play { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px 24px; }
 .wcp-mode-note { color: var(--text-2); font-size: 15px; }
 .wcp-search { width: 100%; font-size: 24px; min-height: 64px; }
@@ -696,20 +770,25 @@
     gap: clamp(8px, 1.5vh, 18px);
   }
   .wc .wc-panel.wcp-profile {
-    padding: clamp(10px, 1.5vh, 16px) 18px;
-    gap: clamp(10px, 1.5vh, 16px);
+    padding: clamp(12px, 1.8vh, 20px) 18px;
+    gap: clamp(10px, 1.5vh, 18px);
+    min-height: clamp(88px, 12vh, 112px);
   }
   .wcp-profile .wc-avatar {
-    width: clamp(44px, 6.2vh, 64px);
-    height: clamp(44px, 6.2vh, 64px);
+    width: clamp(52px, 7.4vh, 72px);
+    height: clamp(52px, 7.4vh, 72px);
   }
   .wc .wcp-hello {
-    font-size: clamp(22px, 3vh, 30px);
+    font-size: clamp(26px, 3.6vh, 36px);
     line-height: 1.05;
   }
   .wc .wc-panel.wcp-casual {
     padding: clamp(10px, 1.7vh, 20px) 20px;
     gap: clamp(6px, 1.1vh, 12px);
+  }
+  .wc .wcp-casual-mode {
+    min-height: clamp(54px, 7.6vh, 72px);
+    padding-block: clamp(7px, 1.1vh, 12px);
   }
   .wc .wc-panel.wcp-play {
     padding: clamp(10px, 1.7vh, 20px) 20px;
