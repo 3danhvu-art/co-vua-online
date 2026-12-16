@@ -3,6 +3,7 @@ import { createSupabaseAuthenticator } from './auth';
 import { createEngineReviewQueue, startEngineReviewWorker } from './engineReviewWorker';
 import { createGameRecorder, supabaseRecordGame } from './recorder';
 import { createStockfishGameReviewer } from './stockfishReview';
+import { webOrigins } from './webOrigins';
 
 function required(name: string): string {
   const value = process.env[name];
@@ -21,8 +22,7 @@ const server = createGameServer({
   authenticate: createSupabaseAuthenticator(url, required('SUPABASE_PUBLISHABLE_KEY')),
   onFinished: secretKey ? createGameRecorder(supabaseRecordGame(url, secretKey)) : undefined,
   queueEngineReviews: !!reviewQueue,
-  // Trình duyệt gửi origin không có dấu / ở cuối.
-  corsOrigin: (process.env.WEB_ORIGIN ?? 'http://localhost:5173').replace(/\/+$/, ''),
+  corsOrigin: webOrigins(process.env.WEB_ORIGIN, process.env.WEB_ORIGINS),
 });
 
 server.httpServer.listen(port, () => {
