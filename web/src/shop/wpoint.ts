@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SKINS, type SkinDef } from '../ui/skin';
+import { isSunMoonPrizeSkin, sunMoonAccountEventConfigured } from '../events/sunMoonBuild';
 
 /** Đọc Wpoint và skin từ Supabase. Mọi thay đổi số dư nằm trong hàm SQL; trình duyệt chỉ đọc và gọi buy_skin, equip_skin. */
 
@@ -32,12 +33,13 @@ export async function loadShop(client: SupabaseClient, userId: string, registry:
   ]);
   if (skins.error) throw new Error(skins.error.message);
   if (owned.error) throw new Error(owned.error.message);
-  const drawable = ((skins.data ?? []) as SkinRow[]).filter((row) => Object.hasOwn(registry, row.id));
+  const visible = (id: string) => sunMoonAccountEventConfigured || !isSunMoonPrizeSkin(id);
+  const drawable = ((skins.data ?? []) as SkinRow[]).filter((row) => visible(row.id) && Object.hasOwn(registry, row.id));
   const equipped = (profile.data as { equipped_skin?: string } | null)?.equipped_skin;
   return {
     skins: drawable.map((row) => ({ id: row.id, baseTheme: row.base_theme, price: row.price_wp, source: row.source, rarity: row.rarity, sort: row.sort })),
-    owned: ((owned.data ?? []) as { skin_id: string }[]).map((row) => row.skin_id),
-    equipped: equipped && Object.hasOwn(registry, equipped) ? equipped : 'default',
+    owned: ((owned.data ?? []) as { skin_id: string }[]).map((row) => row.skin_id).filter(visible),
+    equipped: equipped && visible(equipped) && Object.hasOwn(registry, equipped) ? equipped : 'default',
   };
 }
 
@@ -52,12 +54,14 @@ export function cardState(skin: CatalogSkin, { owned, equipped, balance }: { own
 const BUY_ERRORS: Record<string, ShopError> = { P0001: 'notEnough', P0002: 'notForSale', P0003: 'owned' };
 
 export async function buySkin(client: SupabaseClient, skinId: string): Promise<{ balance: number } | { error: ShopError }> {
+  if (isSunMoonPrizeSkin(skinId)) return { error: 'notForSale' };
   const { data, error } = await client.rpc('buy_skin', { p_skin_id: skinId });
   if (error) return { error: BUY_ERRORS[error.code ?? ''] ?? 'failed' };
   return typeof data === 'number' ? { balance: data } : { error: 'failed' };
 }
 
 export async function equipSkin(client: SupabaseClient, skinId: string): Promise<boolean> {
+  if (!sunMoonAccountEventConfigured && isSunMoonPrizeSkin(skinId)) return false;
   const { error } = await client.rpc('equip_skin', { p_skin_id: skinId });
   return !error;
 }

@@ -43,6 +43,8 @@
 
 ## Kiểm tra trước khi mở
 
+- Bản build mặc định (kể cả workflow web chính) để `VITE_SUN_MOON_ACCOUNT_EVENT=false`: chỉ hiện bản thử, không gọi RPC mới, không đổi Shop đang dùng. Staging đặt `true` với đúng URL/key công khai của staging. Để mở thật, cần cả build bật **và** DB có danh mục sẵn sàng, mùa đã bật; một cờ không thể tự kích hoạt phần thưởng.
+
 - Chạy cả hai test mới trên DB dùng một lần. PostgREST cục bộ là HTTP thật
   với JWT thử, không phải project Supabase staging của team.
 - Test staging thêm bằng Supabase Auth thật và client web: hai tài khoản
@@ -71,7 +73,8 @@ npm install --prefix "$T" --no-audit --no-fund @electric-sql/pglite embedded-pos
 EVENT_TEST_PGLITE_PATH="$T/node_modules/@electric-sql/pglite" node --test supabase/tests/sun_moon_account_event.test.cjs
 # PostgREST 16.8 binary: dùng bản phát hành chính thức và kiểm SHA-256 trước.
 EVENT_TEST_POSTGRES_DEPS="$T" EVENT_TEST_POSTGREST=/path/to/postgrest node --test supabase/tests/sun_moon_postgrest.test.cjs
-npm run test:e2e -w web -- sun-moon-live.spec.ts sun-moon-preview.spec.ts sun-moon-qa.spec.ts
+npm run test:e2e -w web -- sun-moon-dormant.spec.ts sun-moon-preview.spec.ts sun-moon-qa.spec.ts
+VITE_SUN_MOON_ACCOUNT_EVENT=true npm run test:e2e -w web -- sun-moon-live.spec.ts
 ```
 
 ### Hồ sơ duyệt dành cho chủ dự án

@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { authOrigin,signInTestProfile } from './auth';
 import type { LiveState } from '../src/events/sunMoonLive';
 
+test.skip(process.env.VITE_SUN_MOON_ACCOUNT_EVENT !== 'true', 'Only run against the opted-in staging client.');
+
 const url='/events/sun-moon-launch';
 const createState=():LiveState=>({
   id:'sm-launch-v1',version:'sm-v1',phase:'earning',signedIn:true,today:'2026-12-16',

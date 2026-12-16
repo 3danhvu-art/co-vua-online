@@ -216,7 +216,7 @@ test('real HTTP/RPC: JWT, ranked Socket.IO settlement, concurrent spend and clos
   if(browserPort) {
     const webCwd=join(cwd,'web');
     web=spawn(process.execPath,[join(cwd,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port',String(browserPort),'--strictPort'],{
-      cwd:webCwd,env:{PATH:process.env.PATH,HOME:root,VITE_SUPABASE_URL:relayUrl,VITE_SUPABASE_PUBLISHABLE_KEY:'qa-publishable',VITE_SERVER_URL:backendUrl},
+      cwd:webCwd,env:{PATH:process.env.PATH,HOME:root,VITE_SUPABASE_URL:relayUrl,VITE_SUPABASE_PUBLISHABLE_KEY:'qa-publishable',VITE_SUN_MOON_ACCOUNT_EVENT:'true',VITE_SERVER_URL:backendUrl},
       stdio:['ignore','ignore','ignore'],
     });
     await until(async()=>{try{return (await fetch(webOrigin+'/events/sun-moon-launch')).ok;}catch{return false;}},'isolated web unavailable');

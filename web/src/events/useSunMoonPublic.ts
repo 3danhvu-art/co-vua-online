@@ -1,8 +1,10 @@
 import { useEffect,useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { SunMoonPublic } from './data';
+import { sunMoonAccountEventConfigured } from './sunMoonBuild';
 
-export function useSunMoonPublic(enabled=true) {
+export function useSunMoonPublic(open=true) {
+  const enabled = open && sunMoonAccountEventConfigured;
   const [state,setState]=useState<SunMoonPublic|null>(null);
   useEffect(()=>{
     if(!enabled||!supabase)return;

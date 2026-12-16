@@ -30,6 +30,7 @@ export default defineConfig({
       VITE_SUPABASE_URL: authOrigin,
       VITE_SUPABASE_PUBLISHABLE_KEY: 'e2e-publishable-key',
       VITE_SERVER_URL: 'http://localhost:5187',
+      VITE_SUN_MOON_ACCOUNT_EVENT: process.env.VITE_SUN_MOON_ACCOUNT_EVENT ?? 'false',
     },
     reuseExistingServer: false,
     timeout: 60_000,

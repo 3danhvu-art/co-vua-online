@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Banner } from './sunMoonPreview';
+import { sunMoonAccountEventConfigured } from './sunMoonBuild';
 type Phase = 'preview' | 'upcoming' | 'earning' | 'spend' | 'closed';
 type Odds = { item: string; label: string; weight_bp: number; duplicate_marks:number };
 export type Wallet = { marks:number; stars:number; misses:number; pulls:number; odds:Odds[] };
@@ -57,7 +58,8 @@ function saveIntent(key:string,x:Intent|null) {
   try { if(x) sessionStorage.setItem(key,JSON.stringify(x)); else sessionStorage.removeItem(key); } catch { /* in-memory retry remains available */ }
 }
 
-export function useSunMoonLive(client:SupabaseClient|null|undefined,user:string|null|undefined,enabled:boolean) {
+export function useSunMoonLive(client:SupabaseClient|null|undefined,user:string|null|undefined,show:boolean) {
+  const enabled = show && sunMoonAccountEventConfigured;
   const [current,setCurrent]=useState<{owner:typeof user;data:LiveState}|null>(null);
   const [intent,setIntent]=useState<Intent|null>(null);
   const [pending,setPending]=useState(false);
@@ -97,7 +99,7 @@ export function useSunMoonLive(client:SupabaseClient|null|undefined,user:string|
   },[user,live?.id]);
 
   async function send(action?:LiveAction):Promise<Outcome|null> {
-    if(!live||!client||!user||busy.current||!live.signedIn) return null;
+    if(!enabled||!live||!client||!user||busy.current||!live.signedIn) return null;
     const key=pendingKey(user,live.id);
     const old=intent??readIntent(key);
     if(old&&action) return null; // uncertain receipt: reconcile the same request before another debit

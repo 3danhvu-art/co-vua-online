@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MessageKey } from '../i18n/messages/vi';
+import { sunMoonAccountEventConfigured } from '../events/sunMoonBuild';
 
 /** Phải khớp CHECK trong migration 20261216000000_profile_look.sql. */
 export const AVATARS = ['auto', 'king', 'queen', 'rook', 'bishop', 'knight', 'pawn'] as const;
@@ -84,6 +85,7 @@ export function profileError(error: RpcError): ProfileError {
 }
 
 export async function loadEventFrames(client: SupabaseClient): Promise<EventFrame[]> {
+  if (!sunMoonAccountEventConfigured) return [];
   try {
     const {data,error}=await client.rpc('sun_moon_profile_frames', undefined, {get:true});
     return !error&&Array.isArray(data)? data.filter((id): id is EventFrame=>(EVENT_FRAMES as readonly unknown[]).includes(id)):[];
