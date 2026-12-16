@@ -349,4 +349,17 @@ describe('WeirdLocal cơ chế mới: Phục Sinh, Băng Lạnh, tạm ngắt đ
     render(<WeirdLocal />);
     expect(screen.getByText('Pha đi giả tạm ngắt vì đang bị chiếu: hãy giải chiếu trước.')).toBeTruthy();
   });
+  it('chung máy có bài: bàn và tay bài quay về bên tới lượt sau màn chuyền máy', () => {
+    const corner = () => screen.getAllByRole('gridcell')[0].getAttribute('aria-label') ?? '';
+    const fogSeed = seedWith(['fog'], TRICK);
+    store(fogSeed, run(fogSeed, [{ play: 'fog' }]).actions);
+    render(<WeirdLocal />);
+    expect(status()).toBe('Lượt Đen');
+    expect(corner()).toMatch(/^h1\b/);
+    fireEvent.click(cell('e7'));
+    fireEvent.click(cell('e5'));
+    ready('Trắng');
+    expect(status()).toBe('Lượt Trắng');
+    expect(corner()).toMatch(/^a8\b/);
+  });
 });

@@ -340,6 +340,7 @@ describe('useAnalysis', () => {
       expect(analyse.mock.calls.map(([, depth]) => depth)).toEqual([19, 18, 19]);
     } finally {
       localStorage.removeItem('co-vua:basic-analysis-depth');
+      localStorage.removeItem('co-vua:analysis-depth-v2');
     }
   });
 
@@ -366,6 +367,24 @@ describe('useAnalysis', () => {
     expect(result.current.meterEvals[0]).toBeUndefined();
   });
 
+  it('trần 14 và 16 là mức cố định, kể cả ở thế ít lựa chọn', async () => {
+    const analyse = vi.fn<Engine['analyse']>(async (_moves, depth) => ({ score: { cp: 0 }, best: 'e1d1', depth, lines: [] }));
+    try {
+      const { result } = renderHook(() => useAnalysis([], true, {
+        fen: '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1',
+        selectableDepth: true, analyzeCurrent: true, createEngine: () => fake(analyse), loadBook: async () => new Map(),
+      }));
+      act(() => result.current.changeDepth(14));
+      await waitFor(() => expect(result.current.currentFinal?.depth).toBe(14));
+      act(() => result.current.changeDepth(16));
+      await waitFor(() => expect(result.current.currentFinal?.depth).toBe(16));
+      expect(result.current.depthLimit).toBe(16);
+      expect(localStorage.getItem('co-vua:analysis-depth-v2')).toBe('16');
+    } finally {
+      localStorage.removeItem('co-vua:analysis-depth-v2');
+    }
+  });
+
   it('không tính lại thế thường khi đổi trần từ 19 xuống 18', async () => {
     const analyse = vi.fn<Engine['analyse']>(flat);
     try {
@@ -378,6 +397,7 @@ describe('useAnalysis', () => {
       expect(analyse).toHaveBeenCalledOnce();
     } finally {
       localStorage.removeItem('co-vua:basic-analysis-depth');
+      localStorage.removeItem('co-vua:analysis-depth-v2');
     }
   });
 
@@ -394,6 +414,7 @@ describe('useAnalysis', () => {
       expect(createEngine).not.toHaveBeenCalled();
     } finally {
       localStorage.removeItem('co-vua:basic-analysis-depth');
+      localStorage.removeItem('co-vua:analysis-depth-v2');
     }
   });
 
