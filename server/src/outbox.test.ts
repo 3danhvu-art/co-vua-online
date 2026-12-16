@@ -1,6 +1,6 @@
 import { Lobby, type Connection } from './lobby';
 import type { GameSnapshot } from 'shared';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
@@ -8,7 +8,7 @@ import { createMatchOutbox } from './outbox';
 import type { RecordGame } from './recorder';
 
 const args: Parameters<RecordGame>[0] = {
-  p_id:'00000000-0000-4000-8000-000000000001', p_white:'A', p_black:'B',
+  p_id:'00000000-0000-4000-8000-000000000001', p_white:'00000000-0000-4000-8000-00000000000a', p_black:'00000000-0000-4000-8000-00000000000b',
   p_moves:['e4','e5'], p_winner:'w', p_reason:'resign', p_rated:true,
   p_integrity_reason:null, p_engine_status:'pending', p_engine_positions:0,
   p_engine_match_rate:0, p_engine_avg_cp_loss:-1, p_engine_suspicious:false,
@@ -91,7 +91,7 @@ it('repeats the durability barrier for visible files after a directory sync erro
       white_before:1200, white_after:1200, black_before:1200, black_after:1200,
     });
     let writable = false;
-    const sync = vi.fn(() => { if (!writable) throw new Error('sync failed'); });
+    const sync = vi.fn((path:string) => { if (path===dir && !writable) throw new Error('sync failed'); });
     const outbox = createMatchOutbox(dir,save,async () => {},sync);
     expect(() => outbox.enqueue(args)).toThrow('sync failed');
     expect(readdirSync(dir)).toHaveLength(1);
@@ -101,8 +101,68 @@ it('repeats the durability barrier for visible files after a directory sync erro
     writable = true;
     outbox.enqueue(args);
     await outbox.flush();
-    expect(sync).toHaveBeenCalledTimes(5);
+    expect(sync.mock.calls).toEqual([[tmpdir()],[dir],[dir],[dir],[dir],[dir],[dir]]);
     expect(save).toHaveBeenCalledExactlyOnceWith(args);
+  } finally {
+    log.mockRestore();
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+it('syncs the pre-provisioned parent at creation and a restart', () => {
+  const parent=mkdtempSync(join(tmpdir(),'gate01-parent-'));
+  try {
+    const dir=join(parent,'results');
+    const sync=vi.fn();
+    const create=(path: string) => createMatchOutbox(path,vi.fn<RecordGame>(),async()=>{},sync);
+    create(dir);
+    create(dir);
+    expect(sync.mock.calls).toEqual([[parent],[parent]]);
+    expect(()=>create(join(parent,'missing','results'))).toThrow(/ENOENT/);
+  } finally { rmSync(parent,{recursive:true,force:true}); }
+});
+
+it('preserves interrupted and malformed records separately and delivers other games', async () => {
+  const dir=mkdtempSync(join(tmpdir(),'gate01-recovery-'));
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  try {
+    const bad='00000000-0000-4000-8000-000000000002.json';
+    const partial='00000000-0000-4000-8000-000000000003.json.tmp';
+    writeFileSync(join(dir,bad),'invalid-json');
+    writeFileSync(join(dir,partial),'incomplete-json');
+    const record=vi.fn<RecordGame>().mockResolvedValue({white_before:1200,white_after:1200,black_before:1200,black_after:1200});
+    const queue=createMatchOutbox(dir,record,async()=>{});
+    queue.enqueue(args);
+    await queue.flush();
+    await queue.flush();
+    const held=readdirSync(dir);
+    expect(held).toHaveLength(2);
+    for (const [name,reason,contents] of [[bad,'invalid','invalid-json'],[partial,'partial','incomplete-json']]) {
+      const file=held.find(f=>f.startsWith(name+'.held-'+reason));
+      expect(file).toBeDefined();
+      expect(readFileSync(join(dir,file!),'utf8')).toBe(contents);
+    }
+    expect(log).toHaveBeenCalledTimes(2);
+    expect(record).toHaveBeenCalledExactlyOnceWith(args);
+  } finally {
+    log.mockRestore();
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+it('does not acknowledge a conflicting existing result; can replace a malformed copy from the live snapshot', async () => {
+  const dir=mkdtempSync(join(tmpdir(),'gate01-live-recovery-'));
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  try {
+    const path=join(dir,args.p_id+'.json');
+    writeFileSync(path,'{"p_id":"'+args.p_id+'"}'); // incomplete but valid JSON
+    const record=vi.fn<RecordGame>().mockResolvedValue({white_before:1200,white_after:1200,black_before:1200,black_after:1200});
+    const queue=createMatchOutbox(dir,record,async()=>{});
+    queue.enqueue(args);
+    expect(()=>queue.enqueue({...args,p_moves:['d4','d5']})).toThrow('Conflicting outbox record');
+    await queue.flush();
+    expect(record).toHaveBeenCalledExactlyOnceWith(args);
+    expect(readdirSync(dir)).toEqual([expect.stringMatching(/\.held-invalid-/)]);
   } finally {
     log.mockRestore();
     rmSync(dir,{recursive:true,force:true});

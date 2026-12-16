@@ -99,3 +99,51 @@ it('dừng máy và bỏ kết quả khi mất quyền xử lý ván', async () 
   expect(await work).toBe(true);
   expect(store.complete).not.toHaveBeenCalled();
 });
+
+it('does not consume a lease while Stockfish cannot complete startup', async () => {
+  vi.useFakeTimers();
+  const store=queue(null);
+  const analyze=vi.fn();
+  const check=vi.fn().mockRejectedValueOnce(new Error('no Stockfish')).mockResolvedValue(undefined);
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  const stop=startEngineReviewWorker(store,analyze,check);
+  try {
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(store.claim).not.toHaveBeenCalled();
+    expect(analyze).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(store.claim).toHaveBeenCalledOnce();
+    expect(check).toHaveBeenCalledTimes(2);
+  } finally { stop(); log.mockRestore(); }
+});
+
+it('stops active analysis without committing a synthetic failure', async () => {
+  vi.useFakeTimers();
+  const store=queue();
+  let active: AbortSignal | undefined;
+  const analyze=vi.fn((_,signal?: AbortSignal)=>new Promise<typeof reviewed>((resolve)=>{
+    active=signal;
+    signal?.addEventListener('abort',()=>resolve(reviewed),{once:true});
+  }));
+  const stop=startEngineReviewWorker(store,analyze);
+  await vi.advanceTimersByTimeAsync(10);
+  expect(active?.aborted).toBe(false);
+  stop();
+  await vi.advanceTimersByTimeAsync(4_000);
+  expect(active?.aborted).toBe(true);
+  expect(store.claim).toHaveBeenCalledOnce();
+  expect(store.complete).not.toHaveBeenCalled();
+});
+
+it('waits for an in-flight renewal to confirm ownership before storing', async () => {
+  vi.useFakeTimers();
+  let confirm: (ok:boolean)=>void=()=>{};
+  const store={...queue(), renew:vi.fn(()=>new Promise<boolean>(resolve=>{ confirm=resolve; }))};
+  const work=processEngineReview(store,()=>new Promise(resolve=>setTimeout(()=>resolve(reviewed),26_000)));
+  await vi.advanceTimersByTimeAsync(27_000);
+  expect(store.renew).toHaveBeenCalledOnce();
+  expect(store.complete).not.toHaveBeenCalled();
+  confirm(false);
+  expect(await work).toBe(true);
+  expect(store.complete).not.toHaveBeenCalled();
+});

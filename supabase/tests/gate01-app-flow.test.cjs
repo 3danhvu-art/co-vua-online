@@ -43,12 +43,12 @@ async function startApp(t, api, disk, worker) {
   child.stderr.on('data',buf=>{stderr+=buf.toString();});
   const exited=once(child,'exit');
   const sockets = [];
-  const stop = async () => {
+  const stop = async (signal='SIGTERM') => {
     for (const socket of sockets) socket.close();
-    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+    if (child.exitCode === null && child.signalCode === null) child.kill(signal);
     await exited;
   };
-  t.after(stop);
+  t.after(()=>stop());
   let port;
   try {
     port = await waitFor(() => {
@@ -174,14 +174,17 @@ test('ranked 10/9 and 10/10 over Socket.IO, outbox, PostgreSQL, real Stockfish a
   assert.equal(await gameRow(db,enough.id),undefined);
   assert.deepEqual(await spoolEntries(disk),[enough.id+'.json']);
   assert.deepEqual(await dataSnapshots(db,players),initial);
-  await app.stop();
+  await app.stop('SIGKILL');
   db=await fixture.restart();
   await api.reinitialize();
 
   // Simulate an interrupted acknowledgement after a real commit. Neither the
   // service process nor its socket clients wait for acknowledgement.
   api.controls.recordMode='drop-ack';
-  app=await startApp(t,api,disk,binary);
+  api.controls.holdClaims=false;
+  const beforeUnavailable=api.controls.claims;
+  app=await startApp(t,api,disk,join(disk,'absent-stockfish'));
+  await waitFor(()=>app.logs().stderr.includes('Stockfish chưa sẵn sàng'), 'worker startup failure');
   await waitFor(()=>api.controls.attempts.some(row=>row.id===enough.id&&row.result==='committed-no-ack'),'database commit without response');
   const pending=await gameRow(db,enough.id);
   assert.equal(pending.settlement_status,'pending');
@@ -189,8 +192,10 @@ test('ranked 10/9 and 10/10 over Socket.IO, outbox, PostgreSQL, real Stockfish a
   assert.deepEqual(await dataSnapshots(db,players),initial);
   assert.deepEqual(await ledgerRows(db,enough.id),[]);
   assert.deepEqual(await spoolEntries(disk),[enough.id+'.json']);
-  await app.stop();
+  assert.equal(api.controls.claims,beforeUnavailable,'failed startup does not consume a job');
+  await app.stop('SIGKILL');
 
+  api.controls.holdClaims=true;
   api.controls.recordMode='normal';
   app=await startApp(t,api,disk,binary);
   const reconnected=await Promise.all(players.map(player=>app.client(player)));

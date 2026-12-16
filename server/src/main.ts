@@ -4,7 +4,7 @@ import { createGameServer } from './app';
 import { createSupabaseAuthenticator } from './auth';
 import { createEngineReviewQueue, startEngineReviewWorker } from './engineReviewWorker';
 import { recordArguments, settlementReader, supabaseRecordGame } from './recorder';
-import { createStockfishGameReviewer } from './stockfishReview';
+import { createStockfishGameReviewer, createStockfishReadinessCheck } from './stockfishReview';
 
 function required(name: string): string {
   const value = process.env[name];
@@ -55,8 +55,14 @@ function started() {
     server.httpServer.once('close', () => clearInterval(timer));
   }
   if (reviewQueue && stockfishPath) {
-    const stop = startEngineReviewWorker(reviewQueue, createStockfishGameReviewer(stockfishPath));
+    const stop = startEngineReviewWorker(reviewQueue, createStockfishGameReviewer(stockfishPath),createStockfishReadinessCheck(stockfishPath));
     server.httpServer.once('close', stop);
+    process.once('SIGTERM', closeOnSignal);
+    process.once('SIGINT', closeOnSignal);
+    function closeOnSignal() {
+      stop();
+      void server.close().catch(() => { process.exitCode = 1; });
+    }
   }
 }
 

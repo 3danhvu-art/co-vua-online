@@ -20,7 +20,7 @@ declare
   g1 uuid := gen_random_uuid();
   g2 uuid := gen_random_uuid();
   n integer;
-  v integer;
+  rejected boolean := false;
 begin
   select t.a, t.b, t.c into a, b, c from t_ids t;
 
@@ -30,38 +30,44 @@ begin
   end if;
 
   -- Công thức điểm kết quả.
-  if public.wp_game_result('win', 1500) <> 65 then raise exception 'FAIL: win@1500 = %', public.wp_game_result('win', 1500); end if;
-  if public.wp_game_result('win', 2600) <> 100 then raise exception 'FAIL: win cap = %', public.wp_game_result('win', 2600); end if;
-  if public.wp_game_result('loss', 1000) <> 10 then raise exception 'FAIL: loss@1000'; end if;
-  if public.wp_game_result('draw', 1299) <> 25 then raise exception 'FAIL: draw@1299'; end if;
+  if public.wp_game_result('win', 1500) is distinct from 65 then raise exception 'FAIL: win@1500 = %', public.wp_game_result('win', 1500); end if;
+  if public.wp_game_result('win', 2600) is distinct from 100 then raise exception 'FAIL: win cap = %', public.wp_game_result('win', 2600); end if;
+  if public.wp_game_result('loss', 1000) is distinct from 10 then raise exception 'FAIL: loss@1000'; end if;
+  if public.wp_game_result('draw', 1299) is distinct from 25 then raise exception 'FAIL: draw@1299'; end if;
 
   -- Ván rank: A (1500) thắng B (1200).
   perform public.record_game(g1, a, b, array['e4'], 'w', 'checkmate', true, null, 'not_configured', 0, 0, -1, false);
-  if (select balance from public.wallets where user_id = a) <> 65 then raise exception 'FAIL: winner balance'; end if;
-  if (select balance from public.wallets where user_id = b) <> 10 then raise exception 'FAIL: loser balance'; end if;
+  if (select balance from public.wallets where user_id = a) is distinct from 65 then raise exception 'FAIL: winner balance'; end if;
+  if (select balance from public.wallets where user_id = b) is distinct from 10 then raise exception 'FAIL: loser balance'; end if;
 
   -- Gọi lại cùng ván không cộng hai lần.
   perform public.record_game(g1, a, b, array['e4'], 'w', 'checkmate', true, null, 'not_configured', 0, 0, -1, false);
   select count(*) into n from public.wpoint_ledger where ref = g1::text;
-  if n <> 2 then raise exception 'FAIL: replay added rows (%)', n; end if;
+  if n is distinct from 2 then raise exception 'FAIL: replay added rows (%)', n; end if;
 
   -- Ván không rank và ván nghi dùng engine không có Wpoint.
   perform public.record_game(gen_random_uuid(), a, b, array['e4'], 'w', 'checkmate', false, null, 'not_configured', 0, 0, -1, false);
   perform public.record_game(gen_random_uuid(), a, b, array['e4'], 'w', 'checkmate', true, null, 'reviewed', 20, 0.9, 5, true);
-  if (select balance from public.wallets where user_id = a) <> 65 then raise exception 'FAIL: unrated or suspicious paid'; end if;
+  if (select balance from public.wallets where user_id = a) is distinct from 65 then raise exception 'FAIL: unrated or suspicious paid'; end if;
 
   -- Giới hạn ván có thưởng mỗi ngày.
   update public.wpoint_rules set value = 1 where key = 'daily_rewarded_games';
   perform public.record_game(g2, a, b, array['e4'], null, 'stalemate', true, null, 'not_configured', 0, 0, -1, false);
-  if (select balance from public.wallets where user_id = a) <> 65 then raise exception 'FAIL: daily cap ignored'; end if;
+  if (select balance from public.wallets where user_id = a) is distinct from 65 then raise exception 'FAIL: daily cap ignored'; end if;
   update public.wpoint_rules set value = 20 where key = 'daily_rewarded_games';
 
   -- Sổ không âm.
   begin
     perform public.wp_apply(c, -1, 'admin', 'neg');
-    raise exception 'FAIL: negative balance allowed';
-  exception when sqlstate 'P0001' then null;
+  exception when sqlstate 'P0001' then
+    if sqlerrm is distinct from 'not enough wpoint' then raise; end if;
+    rejected := true;
   end;
+  if not rejected then raise exception 'FAIL: negative balance allowed'; end if;
+  if (select balance from public.wallets where user_id = c) is distinct from 0
+     or exists (select 1 from public.wpoint_ledger where user_id = c) then
+    raise exception 'FAIL: rejected debit changed wallet or ledger';
+  end if;
 
   update public.skins set active = true where id = 'sakura-blossom';
   perform public.wp_apply(c, 3500, 'admin', 'seed');
@@ -72,19 +78,29 @@ $$;
 set local role authenticated;
 
 -- B (10 Wpoint) mua không đủ tiền.
+-- Chỉ bắt lỗi nghiệp vụ ngay quanh lời gọi; lỗi FAIL ở ngoài không thể bị nuốt.
 select set_config('request.jwt.claims', json_build_object('sub', (select b from t_ids), 'role', 'authenticated')::text, true);
 do $$
+declare
+  rejected boolean := false;
+  old_ledger_count bigint;
 begin
+  select count(*) into old_ledger_count from public.wpoint_ledger;
   begin
     perform public.buy_skin('sakura-blossom');
-    raise exception 'FAIL: bought without enough wpoint';
-  exception when sqlstate 'P0001' then null;
+  exception when sqlstate 'P0001' then
+    if sqlerrm is distinct from 'not enough wpoint' then raise; end if;
+    rejected := true;
   end;
-  if (select count(*) from public.user_skins) <> 0 then raise exception 'FAIL: skin given without payment'; end if;
-  if (select balance from public.wallets) <> 10 then raise exception 'FAIL: balance changed on failed buy'; end if;
+  if not rejected then raise exception 'FAIL: bought without enough wpoint'; end if;
+  if (select count(*) from public.wpoint_ledger) is distinct from old_ledger_count then
+    raise exception 'FAIL: failed purchase changed ledger';
+  end if;
+  if (select count(*) from public.user_skins) is distinct from 0 then raise exception 'FAIL: skin given without payment'; end if;
+  if (select balance from public.wallets) is distinct from 10 then raise exception 'FAIL: balance changed on failed buy'; end if;
 
   -- Chỉ thấy ví và sổ của mình.
-  if (select count(*) from public.wallets) <> 1 then raise exception 'FAIL: reads other wallets'; end if;
+  if (select count(*) from public.wallets) is distinct from 1 then raise exception 'FAIL: reads other wallets'; end if;
   if exists (select 1 from public.wpoint_ledger where user_id <> (select b from t_ids)) then
     raise exception 'FAIL: reads other ledger rows';
   end if;
@@ -112,7 +128,7 @@ $$;
 select set_config('request.jwt.claims', json_build_object('sub', (select c from t_ids), 'role', 'authenticated')::text, true);
 do $$
 begin
-  if public.buy_skin('sakura-blossom') <> 500 then raise exception 'FAIL: balance after buy'; end if;
+  if public.buy_skin('sakura-blossom') is distinct from 500 then raise exception 'FAIL: balance after buy'; end if;
   begin
     perform public.buy_skin('sakura-blossom');
     raise exception 'FAIL: bought twice';
@@ -124,7 +140,7 @@ begin
   exception when sqlstate 'P0002' then null;
   end;
   perform public.equip_skin('sakura-blossom');
-  if (select equipped_skin from public.profiles where id = (select c from t_ids)) <> 'sakura-blossom' then
+  if (select equipped_skin from public.profiles where id = (select c from t_ids)) is distinct from 'sakura-blossom' then
     raise exception 'FAIL: equip';
   end if;
   perform public.equip_skin('default');

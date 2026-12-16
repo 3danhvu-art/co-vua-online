@@ -119,3 +119,21 @@ test('a transaction rolled back mid-settlement can retry the same lease without 
   const latest = await worker.query('select * from public.latest_match_settlements($1)',[[a,b]]);
   assert.equal(latest.rowCount,2);
 });
+
+test('renews a pending lease with the database clock and preserves pending funds', async t => {
+  const {db,a,b,connect} = await freshDatabase(t);
+  const worker = await service(await connect());
+  const id=randomUUID();
+  await record(worker,id,a,b);
+  const job=await claim(worker);
+  // Move the synthetic lease close to expiration without waiting 75 seconds.
+  await db.query("update public.games set engine_review_ready_at=now()+interval '2 seconds' where id=$1",[id]);
+  const renewed=await one(worker,'select public.renew_engine_review($1,$2) ok',[id,job.lease_id]);
+  assert.equal(renewed.ok,true);
+  const state=await one(db,`select engine_review_ready_at > now() + interval '60 seconds' as valid,
+    settlement_status, engine_status from public.games where id=$1`,[id]);
+  assert.deepEqual(state,{valid:true,settlement_status:'pending',engine_status:'pending'});
+  assert.equal((await reward(db,id)).n,0);
+  assert.equal((await one(db,`select has_function_privilege('authenticated',
+    'public.renew_engine_review(uuid,uuid)','execute') allowed`)).allowed,false);
+});

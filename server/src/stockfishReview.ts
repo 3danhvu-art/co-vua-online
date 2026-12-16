@@ -7,6 +7,7 @@ import {
 // Long games can outlive the queue's initial lease. The worker renews it
 // during analysis. A timeout fails the job rather than accepting shallow scores.
 const MAX_REVIEW_MS = 10 * 60_000;
+const STARTUP_TIMEOUT_MS = 10_000;
 const SEARCH_DEPTH = 18;
 
 type UciScore = { cp: number } | { mate: number };
@@ -15,6 +16,7 @@ class StockfishSession {
   private readonly process: ChildProcessWithoutNullStreams;
   private readonly reader: ReturnType<typeof createInterface>;
   private readonly lines: AsyncIterator<string>;
+  private closed = false;
 
   constructor(executable: string, args: readonly string[]) {
     this.process = spawn(executable, args, { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -36,6 +38,13 @@ class StockfishSession {
   }
 
   async initialize() {
+    const timer = setTimeout(() => this.close(), STARTUP_TIMEOUT_MS);
+    try {
+      await this.handshake();
+    } finally { clearTimeout(timer); }
+  }
+
+  private async handshake() {
     this.send('uci');
     while (await this.read() !== 'uciok') { /* skip engine capabilities */ }
     this.send('setoption name Threads value 1');
@@ -82,10 +91,29 @@ class StockfishSession {
   }
 
   close() {
+    if (this.closed) return;
+    this.closed = true;
     this.reader.close();
     this.process.stdin.destroy();
     this.process.kill('SIGKILL');
   }
+}
+
+/** Bound the UCI startup handshake before consuming any database leases. */
+export function createStockfishReadinessCheck(executable: string, args: readonly string[] = []) {
+  return async (signal: AbortSignal): Promise<void> => {
+    signal.throwIfAborted();
+    const session = new StockfishSession(executable,args);
+    const close = () => session.close();
+    signal.addEventListener('abort',close,{once:true});
+    try {
+      await session.initialize();
+      signal.throwIfAborted();
+    } finally {
+      signal.removeEventListener('abort',close);
+      close();
+    }
+  };
 }
 
 /** The worker claims one game at a time before starting Stockfish. */

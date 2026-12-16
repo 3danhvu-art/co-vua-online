@@ -4,6 +4,7 @@ import { FAILED_ENGINE_REVIEW, type ReviewFinishedGame } from './engineReview';
 
 const POLL_MS = 2_000;
 const DATABASE_TIMEOUT_MS = 8_000;
+const READINESS_RETRY_MS = 30_000;
 const LEASE_MS = 75_000; // Same duration as claim_engine_review.
 const RENEW_MS = LEASE_MS / 3;
 const RETRY_DELAYS_SECONDS = [15, 60];
@@ -27,14 +28,12 @@ export function createEngineReviewQueue(url: string, secretKey: string, notify?:
       return data;
     },
     async renew(job) {
-      const now = Date.now();
-      const { count, error } = await client.from('games')
-        .update({ engine_review_ready_at: new Date(now + LEASE_MS).toISOString() }, { count: 'exact' })
-        .eq('id', job.game_id).eq('engine_status', 'pending').eq('engine_review_lease_id', job.lease_id)
-        .gt('engine_review_ready_at', new Date(now).toISOString())
-        .abortSignal(AbortSignal.timeout(DATABASE_TIMEOUT_MS));
+      const { data, error } = await client.rpc('renew_engine_review', {
+        p_game_id: job.game_id,
+        p_lease_id: job.lease_id,
+      }).abortSignal(AbortSignal.timeout(DATABASE_TIMEOUT_MS));
       if (error) throw new Error(error.message);
-      return count === 1;
+      return data === true;
     },
     async complete(job, result, retrySeconds) {
       const { data, error } = await client.rpc('complete_engine_review', {
@@ -52,30 +51,35 @@ export function createEngineReviewQueue(url: string, secretKey: string, notify?:
   };
 }
 
-export async function processEngineReview(queue: EngineReviewQueue, analyze: ReviewFinishedGame): Promise<boolean> {
+export async function processEngineReview(queue: EngineReviewQueue, analyze: ReviewFinishedGame, stop?: AbortSignal): Promise<boolean> {
+  if (stop?.aborted) return false;
   const job = await queue.claim();
-  if (!job) return false;
+  if (!job || stop?.aborted) return false;
 
   // Keep the existing job token. A stale worker must neither finish nor renew
   // a job that has been claimed by another worker.
   const controller = new AbortController();
+  const signal = stop ? AbortSignal.any([stop,controller.signal]) : controller.signal;
   const renew = queue.renew;
+  let renewing: Promise<void> | undefined;
   const timer = renew && setInterval(() => {
-    void renew(job).then((owned) => {
+    if (signal.aborted || renewing) return;
+    renewing = renew(job).then((owned) => {
       if (!owned) controller.abort();
-    }, () => controller.abort());
+    }, () => controller.abort()).finally(() => { renewing = undefined; });
   }, RENEW_MS);
   let review;
   try {
     review = job.attempts > MAX_ATTEMPTS
       ? FAILED_ENGINE_REVIEW
-      : await analyze(job.moves, controller.signal);
+      : await analyze(job.moves, signal);
   } catch {
     review = FAILED_ENGINE_REVIEW;
   } finally {
     clearInterval(timer);
   }
-  if (controller.signal.aborted) return true;
+  await renewing;
+  if (signal.aborted) return true;
   const retrySeconds = review.status === 'failed' && !review.permanentFailure
     ? RETRY_DELAYS_SECONDS[job.attempts - 1]
     : undefined;
@@ -85,23 +89,39 @@ export async function processEngineReview(queue: EngineReviewQueue, analyze: Rev
   return true;
 }
 
-export function startEngineReviewWorker(queue: EngineReviewQueue, analyze: ReviewFinishedGame) {
-  let stopped = false;
+type CheckEngine = (signal: AbortSignal) => Promise<void>;
+
+export function startEngineReviewWorker(queue: EngineReviewQueue, analyze: ReviewFinishedGame, checkEngine?: CheckEngine) {
+  const lifecycle = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let ready = !checkEngine;
 
   async function poll() {
+    if (!ready && checkEngine) {
+      try {
+        await checkEngine(lifecycle.signal);
+        ready = true;
+      } catch {
+        if (!lifecycle.signal.aborted) {
+          console.error('Stockfish chưa sẵn sàng; chưa nhận ván chờ chấm');
+          timer = setTimeout(poll, READINESS_RETRY_MS);
+        }
+        return;
+      }
+    }
+
     let processed = false;
     try {
-      processed = await processEngineReview(queue, analyze);
+      processed = await processEngineReview(queue, analyze, lifecycle.signal);
     } catch (error) {
       console.error('Không thể xử lý hàng đợi chấm ván', error);
     }
-    if (!stopped) timer = setTimeout(poll, processed ? 0 : POLL_MS);
+    if (!lifecycle.signal.aborted) timer = setTimeout(poll, processed ? 0 : POLL_MS);
   }
 
   void poll();
   return () => {
-    stopped = true;
+    lifecycle.abort();
     clearTimeout(timer);
   };
 }

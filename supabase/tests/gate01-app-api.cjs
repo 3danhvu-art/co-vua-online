@@ -19,7 +19,7 @@ async function createTestApi(t, ids, connect) {
     user = await connect();
   };
   await initialize();
-  const controls = { holdClaims: true, recordMode: 'normal', attempts: [], errors: [] };
+  const controls = { holdClaims: true, claims:0, recordMode: 'normal', attempts: [], errors: [] };
   const authIds = new Set(ids);
   const json = (res,body,status=200) => {
     res.writeHead(status, {'content-type':'application/json'});
@@ -70,14 +70,6 @@ async function createTestApi(t, ids, connect) {
           order by g.finished_at desc limit 50`));
       }
       assert.equal(token, serviceKey, 'synthetic service key required');
-      if (route === '/rest/v1/games' && req.method === 'PATCH') {
-        const args = await readJson(req);
-        const result = await service.query(`update public.games set engine_review_ready_at=$1
-          where id=$2 and engine_status='pending' and engine_review_lease_id=$3 and engine_review_ready_at > $4`,
-          [args.engine_review_ready_at,eq('id'),eq('engine_review_lease_id'),eq('engine_review_ready_at')]);
-        res.writeHead(204, {'content-range': `*/${result.rowCount}`}).end();
-        return;
-      }
       assert.equal(req.method,'POST');
       const args = await readJson(req);
       switch (route) {
@@ -98,6 +90,7 @@ async function createTestApi(t, ids, connect) {
           return json(res,row);
         }
         case '/rest/v1/rpc/claim_engine_review':
+          controls.claims++;
           return json(res,controls.holdClaims ? [] : (await service.query('select * from public.claim_engine_review()')).rows);
         case '/rest/v1/rpc/renew_engine_review':
           return json(res,(await service.query('select public.renew_engine_review($1,$2) ok',
