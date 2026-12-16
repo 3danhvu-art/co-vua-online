@@ -54,8 +54,9 @@ export function classifyChessMoveSfx(
 
 export function useSfxSkin() {
   const { skin } = useSkin();
-  useLayoutEffect(() => { void soundManager.preloadSkinSfx(skin.id); }, [skin.id]);
-  return skin.id;
+  const artId=skin.artId ?? skin.id;
+  useLayoutEffect(() => { void soundManager.preloadSkinSfx(artId); }, [artId]);
+  return artId;
 }
 
 export type UseMoveSfxOptions = Omit<ClassifyMoveSfxOptions, 'skinId'> & {
@@ -115,11 +116,11 @@ export function useOutcomeSfx(
 
     if (overrideSfx === null) return;
     const side = perspectiveColor ?? outcome.winner ?? 'w';
-    const cue = overrideSfx === 'game-win' ? resultSfx(skin.id, side, 'win')
-      : overrideSfx === 'game-lose' ? resultSfx(skin.id, side, 'lose')
-      : overrideSfx === 'game-draw' ? resultSfx(skin.id, side, 'draw')
-      : overrideSfx ?? outcomeSfx(outcome.winner, perspectiveColor, skin.id);
-    playResultOrMove(cue, skin.id, outcome.reason === 'checkmate');
+    const cue = overrideSfx === 'game-win' ? resultSfx(skin.artId ?? skin.id, side, 'win')
+      : overrideSfx === 'game-lose' ? resultSfx(skin.artId ?? skin.id, side, 'lose')
+      : overrideSfx === 'game-draw' ? resultSfx(skin.artId ?? skin.id, side, 'draw')
+      : overrideSfx ?? outcomeSfx(outcome.winner, perspectiveColor, skin.artId ?? skin.id);
+    playResultOrMove(cue, skin.artId ?? skin.id, outcome.reason === 'checkmate');
   }, [outcome, perspectiveColor, overrideSfx, skin.id]);
 }
 

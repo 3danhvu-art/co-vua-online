@@ -5,7 +5,8 @@ import { DUPLICATE_MARKS, type PreviewState, type Reward } from './sunMoonPrevie
 import type { Copy } from './sunMoonPreviewCopy';
 import './sun-moon-reveal.css';
 
-type Draw = NonNullable<PreviewState['lastDraw']>;
+type PreviewDraw = NonNullable<PreviewState['lastDraw']>;
+export type RevealDraw = Omit<PreviewDraw,'reward'> & { reward: Reward|'marks'; duplicateMarks?:number; marks?:number };
 type Phase = 'open' | 'loop' | 'still';
 const cue = { sun: 3.70, moon: 4.30 };
 const chestColors = { commonChest: '#d0a47a', rareChest: '#83c9ff', epicChest: '#dab0ff' };
@@ -33,8 +34,9 @@ function CategoryIcon({ reward }: { reward: Exclude<Reward, 'fullSkin'> }) {
   }
 }
 
-function RewardArt({ draw }: { draw: Draw }) {
-  if (draw.duplicate) return <span className="wcsm-refund">+{DUPLICATE_MARKS}</span>;
+function RewardArt({ draw }: { draw: RevealDraw }) {
+  if (draw.duplicate) return <span className="wcsm-refund">+{draw.duplicateMarks ?? DUPLICATE_MARKS}</span>;
+  if (draw.reward==='marks') return <span className="wcsm-refund">+{draw.marks}</span>;
   if (draw.reward === 'fullSkin') {
     const prefix = import.meta.env.BASE_URL + 'art/skins/sun-moon-goddess/pieces/' + (draw.banner === 'sun' ? 'w' : 'b');
     return <>{['n', 'q', 'k'].map(piece => <img key={piece} src={prefix + piece + '.png'} alt="" />)}</>;
@@ -44,7 +46,7 @@ function RewardArt({ draw }: { draw: Draw }) {
 }
 
 export default function SunMoonReveal({ draw, label, t, onDismiss }: {
-  draw: Draw; label: string; t: Copy; onDismiss: () => void;
+  draw: RevealDraw; label: string; t: Copy; onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLVideoElement>(null);

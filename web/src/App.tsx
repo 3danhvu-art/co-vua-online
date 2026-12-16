@@ -203,7 +203,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
               } : undefined}
               onResetWeirdTour={signed ? () => resetWeirdTours() : undefined}
               look={signed && profile ? { avatar: profile.avatar, frame: profile.frame, nameChangedAt: profile.nameChangedAt } : undefined}
-              profileActions={signed && profile ? { onSaveLook: account.updateLook, onRename: account.rename } : undefined}
+              profileActions={signed && profile ? { onSaveLook: account.updateLook, onRename: account.rename, loadEventFrames: account.eventFrames } : undefined}
             />
             </>,
           )}

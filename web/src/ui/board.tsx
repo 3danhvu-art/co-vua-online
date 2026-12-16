@@ -10,7 +10,7 @@ import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, pieceSrcFor, type PieceCode, type Side } from './game-data';
 import { useSkin } from './SkinProvider';
-import { HORRORFIC, NGUYET_NHAT, SKINS } from './skin';
+import { skinArt, HORRORFIC, NGUYET_NHAT, SKINS } from './skin';
 import { MinimalistIdleArt } from './skins/MinimalistIdleArt';
 import { MinimalistTrail, useMinimalistShot } from './skins/MinimalistTrail';
 import { quietTrail, trailClearOfFog } from './skins/minimalist-trail-shape';
@@ -107,7 +107,8 @@ export default function PixelBoard({
 }: Props) {
   const { t } = useLocale();
   const equippedSkin = useSkin().skin.id;
-  const own = showcaseSkin ?? equippedSkin;
+  const own = skinArt(showcaseSkin ?? equippedSkin);
+  const artSides = sideSkins ? {w:skinArt(sideSkins.w??own),b:skinArt(sideSkins.b??own)} : undefined;
   const horrorfic = own === HORRORFIC;
   const landing = useOneShot(fx?.id);
   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
@@ -115,8 +116,8 @@ export default function PixelBoard({
   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
   const perspectiveKing = kingOf(resultSide);
   const resultSquare = result ? perspectiveKing : undefined;
-  const whiteSkin = sideSkins?.w ?? own;
-  const blackSkin = sideSkins?.b ?? own;
+  const whiteSkin = artSides?.w ?? own;
+  const blackSkin = artSides?.b ?? own;
   const nguyet = whiteSkin === NGUYET_NHAT || blackSkin === NGUYET_NHAT;
   const minimalist = whiteSkin === 'minimalist' || blackSkin === 'minimalist';
   const prefs = useHorrorficPreferences(horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC || nguyet || minimalist);
@@ -155,7 +156,7 @@ export default function PixelBoard({
   const matedSquare = mated ? kingOf(mated) : undefined;
   const fxBySquare = boardFx({
     own,
-    sideSkins,
+    sideSkins:artSides,
     landed: landing && fx && mover ? { to: fx.to, side: mover, capture: fx.capture, promote: !!fx.promote } : null,
     check: fx?.check && checkedKing ? { square: fx.check, by: checkedKing[0] === 'w' ? 'b' : 'w' } : null,
     mate: mated && matedSquare ? { square: matedSquare, side: mated } : null,

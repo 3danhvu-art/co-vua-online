@@ -1,3 +1,4 @@
+import { useSunMoonPublic } from './useSunMoonPublic';
 import EventArt from './EventArt';
 import type { Theme } from '../ui/theme';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -52,7 +53,8 @@ export function LobbyEventsPanel({
 }) {
   const tr = useCopy();
   const { locale } = useLocale();
-  const events = useMemo(() => getGameEvents(locale), [locale]);
+  const sunMoonStatus = useSunMoonPublic();
+  const events = useMemo(() => getGameEvents(locale,sunMoonStatus), [locale,sunMoonStatus]);
   const notices = useMemo(() => getGameNotices(locale), [locale]);
   const { readIds, unreadCount } = useUnreadCount();
   const topNotice = notices[0];

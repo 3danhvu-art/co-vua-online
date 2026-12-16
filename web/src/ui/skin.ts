@@ -5,6 +5,8 @@
  */
 export type SkinDef = {
   id: string;
+  /** Fixed-theme event variants can reuse an approved art pack without sharing entitlement. */
+  artId?: string;
   /** Giao diện cố định của skin; null = theo nút Ngày/Đêm (skin default và skin huyền thoại). */
   baseTheme: 'dark' | 'light' | null;
   /** Có bộ quân riêng ở /art/skins/<id>/pieces/ không. */
@@ -25,6 +27,8 @@ export const SKINS: Record<string, SkinDef> = {
   // Huyền thoại: theo Ngày/Đêm (Ngày phe trắng, Đêm phe đen).
   [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true },
   [NGUYET_NHAT]: { id: NGUYET_NHAT, baseTheme: null, pieces: true, preview: true },
+  'sun-moon-day-prize': {id:'sun-moon-day-prize',artId:NGUYET_NHAT,baseTheme:'light',pieces:true},
+  'sun-moon-night-prize': {id:'sun-moon-night-prize',artId:NGUYET_NHAT,baseTheme:'dark',pieces:true},
   'minimalist': { id: 'minimalist', baseTheme: null, pieces: true, preview: true },
 };
 
@@ -54,9 +58,14 @@ export function saveSkinId(id: string, storage: Storage = localStorage, registry
   }
 }
 
+export function skinArt(id:string,registry:Record<string,SkinDef>=SKINS):string {
+  return registry[id]?.artId ?? id;
+}
+
 export function applySkin(id: string, root: HTMLElement = document.documentElement, registry: Record<string, SkinDef> = SKINS): void {
   const skin = getSkin(id, registry);
-  root.dataset.skin = skin.id;
+  root.dataset.skin = skin.artId ?? skin.id;
+  if (skin.artId) root.dataset.skinId = skin.id; else delete root.dataset.skinId;
   if (skin.baseTheme) root.dataset.theme = skin.baseTheme;
   pickMinimalScene(root);
 }
@@ -79,5 +88,5 @@ export function pickMinimalScene(root: HTMLElement = document.documentElement, r
 
 /** Giao diện cố định của skin đang gắn trên root, hoặc null nếu theo Ngày/Đêm. */
 export function skinTheme(root: HTMLElement = document.documentElement, registry: Record<string, SkinDef> = SKINS): 'dark' | 'light' | null {
-  return getSkin(root.dataset.skin, registry).baseTheme;
+  return getSkin(root.dataset.skinId ?? root.dataset.skin, registry).baseTheme;
 }

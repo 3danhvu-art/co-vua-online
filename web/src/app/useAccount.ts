@@ -1,7 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import { loadHistory as fetchHistory, type PastGame } from '../history/games';
-import { asAvatar, asFrame, type AvatarId, type FrameId, saveDisplayName, saveLook } from './profileLook';
+import { asAvatar, asFrame, type AvatarId, type FrameId, loadEventFrames, saveDisplayName, saveLook } from './profileLook';
 
 export type Profile = {
   name: string;
@@ -84,5 +84,7 @@ export function useAccount(client: SupabaseClient | null) {
     [client, userId],
   );
 
-  return { session, profile, profileFailed, retryProfile, setRating, updateLook, rename, getToken, signOut, loadHistory };
+  const eventFrames = useCallback(async () => client && userId ? loadEventFrames(client) : [], [client,userId]);
+
+  return { session, profile, eventFrames, profileFailed, retryProfile, setRating, updateLook, rename, getToken, signOut, loadHistory };
 }

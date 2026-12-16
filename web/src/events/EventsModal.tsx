@@ -1,3 +1,4 @@
+import { useSunMoonPublic } from './useSunMoonPublic';
 import EventArt from './EventArt';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useCopy } from '../i18n/extended/useCopy';
@@ -35,7 +36,8 @@ export default function EventsModal({
 }) {
   const tr = useCopy();
   const { locale } = useLocale();
-  const events = useMemo(() => getGameEvents(locale), [locale]);
+  const sunMoonStatus = useSunMoonPublic(open);
+  const events = useMemo(() => getGameEvents(locale,sunMoonStatus), [locale,sunMoonStatus]);
   const notices = useMemo(() => getGameNotices(locale), [locale]);
 
   const [tab, setTab] = useState<HubTab>(initialTab);

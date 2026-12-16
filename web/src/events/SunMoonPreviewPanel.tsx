@@ -31,8 +31,8 @@ const activity: Record<Section, EventActivityId> = {
 type Copy = (typeof copies)[keyof typeof copies];
 type Puzzle = (typeof SUN_MOON_PUZZLES)[number];
 
-function PuzzleRun({ puzzle, t, onSolve, next }: {
-  puzzle: Puzzle; t: Copy; onSolve: () => void; next?: () => void;
+export function PuzzleRun({ puzzle, t, onSolve, next }: {
+  puzzle: Puzzle; t: Copy; onSolve: (actions: readonly string[]) => void; next?: () => void;
 }) {
   const [state, setState] = useState(() => initialChallengeState(puzzle));
   const [selected, select] = useState<string>();
@@ -53,7 +53,7 @@ function PuzzleRun({ puzzle, t, onSolve, next }: {
       setState(updated);
       select(undefined);
       setWrong(false);
-      if (updated.actions.length === puzzle.solution.length) onSolve();
+      if (updated.actions.length === puzzle.solution.length) onSolve(updated.actions);
       return;
     }
     if (state.pieces[square]?.[0] === orientation) { select(square); setWrong(false); }
@@ -86,11 +86,11 @@ function starAmount(value: number, t: Copy) {
   return value + ' ' + (value === 1 ? t.star : t.stars);
 }
 
-function PathIcon({side}: {side: Banner}) {
+export function PathIcon({side}: {side: Banner}) {
   return <img src={art + 'target-' + side + '.png'} width="24" height="24" alt="" />;
 }
 
-function PuzzleMap({list, selected, solved, onSelect, t}: {
+export function PuzzleMap({list, selected, solved, onSelect, t}: {
   list: readonly Puzzle[]; selected: number; solved: string[]; onSelect: (n: number) => void; t: Copy;
 }) {
   const count = list.filter(p => solved.includes(p.id)).length;
@@ -136,7 +136,7 @@ function Calendar({state, n, t}: {state: PreviewState; n: Intl.NumberFormat; t: 
   </ol>;
 }
 
-function SkinStage({banner}: {banner: Banner}) {
+export function SkinStage({banner}: {banner: Banner}) {
   const color = banner === 'sun' ? 'w' : 'b';
   return <div className="wcsm-stage" aria-hidden="true">
     <img className="wcsm-scene" src={art + (banner === 'sun' ? 'bg-scene-day.png' : 'bg-scene-night.png')} alt="" />
