@@ -17,7 +17,7 @@ const playing: OnlineEvent = { type: 'game', game: game(), you: 'w', at: 0 };
 
 describe('reduce', () => {
   it('có ván thì thôi tìm trận', () => {
-    const state = run({ type: 'search' }, playing);
+    const state = run({ type: 'search', mode: 'ranked' }, playing);
     expect(state.searching).toBe(false);
     expect(state.game?.you).toBe('w');
   });
@@ -27,7 +27,7 @@ describe('reduce', () => {
     expect(state.game?.optimistic).toBeNull();
   });
   it('mất kết nối khi đang tìm vẫn nhớ là đang tìm', () => {
-    expect(run({ type: 'search' }, { type: 'connection', status: 'connecting' }).searching).toBe(true);
+    expect(run({ type: 'search', mode: 'ranked' }, { type: 'connection', status: 'connecting' }).searching).toBe(true);
   });
   it('kết nối lại mà không còn ván thì báo ván đã kết thúc', () => {
     const state = run(playing, { type: 'ready', hasGame: false });
@@ -44,6 +44,27 @@ describe('reduce', () => {
   });
   it('rời ván đã xong', () => {
     expect(run(playing, { type: 'leave' }).game).toBeNull();
+  });
+  it('nhớ hàng đang chờ là giao lưu hay xếp hạng', () => {
+    expect(run({ type: 'search', mode: 'casual' }).searchMode).toBe('casual');
+  });
+});
+
+describe('phòng riêng', () => {
+  const room = { code: 'ABC234', mode: 'casual', timeControl: { baseMinutes: 5, incrementSeconds: 3 }, color: 'random', style: 'classic' } as const;
+  it('mở phòng thì thôi tìm trận, có ván thì đóng phòng', () => {
+    const open = run({ type: 'search', mode: 'ranked' }, { type: 'room-request' }, { type: 'room-created', room });
+    expect(open.searching).toBe(false);
+    expect(open.room).toEqual(room);
+    expect(run({ type: 'room-created', room }, playing).room).toBeNull();
+  });
+  it('giữ lỗi phòng đến lần thử sau', () => {
+    const failed = run({ type: 'room-error', reason: 'not_found' });
+    expect(failed.roomError).toBe('not_found');
+    expect(run({ type: 'room-error', reason: 'not_found' }, { type: 'room-request' }).roomError).toBeNull();
+  });
+  it('kết nối lại thì phòng cũ không còn', () => {
+    expect(run({ type: 'room-created', room }, { type: 'ready', hasGame: false }).room).toBeNull();
   });
 });
 

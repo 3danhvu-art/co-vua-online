@@ -42,7 +42,7 @@ type Props = {
 export default function SignedIn({ userId, online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
   const { t } = useLocale();
   const online = useOnlineHook(serverUrl, getToken);
-  const { connection, ready, searching, game, notice, rating } = online.state;
+  const { connection, ready, searching, searchMode, room, roomError, game, notice, rating } = online.state;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const path = useRef(pathname);
@@ -105,8 +105,14 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
           {...chrome}
           profile={{ name: profile.name, ratingWeird: null, ratingClassic: profile.rating }}
           searching={searching ? (seconds ?? 0) : null}
+          searchingMode={searchMode}
           onSearch={online.search}
           onCancel={online.cancel}
+          room={room}
+          roomError={roomError}
+          onCreateRoom={online.createRoom}
+          onJoinRoom={online.joinRoom}
+          onCancelRoom={online.cancelRoom}
           connected={connected}
           onRetry={connection === 'failed' ? online.reconnect : undefined}
           notice={notice && t(notice)}

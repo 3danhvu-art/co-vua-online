@@ -169,3 +169,33 @@ describe('mất kết nối', () => {
     expect(match.result).toEqual({ winner: 'b', reason: 'timeout' });
   });
 });
+
+describe('thời gian tuỳ chọn', () => {
+  it('mặc định 10 phút, ván xếp hạng, không có mã phòng', () => {
+    const snapshot = fresh().snapshot(0);
+    expect(snapshot.timeControl).toEqual({ baseMinutes: 10, incrementSeconds: 0 });
+    expect(snapshot.mode).toBe('ranked');
+    expect(snapshot.room).toBeUndefined();
+  });
+  it('dùng thời gian của phòng và cộng giờ sau mỗi nước từ khi đồng hồ chạy', () => {
+    const match = new Match('g1', white, black, 0, undefined, {
+      timeControl: { baseMinutes: 3, incrementSeconds: 2 },
+      mode: 'casual',
+      room: 'ABC234',
+    });
+    match.move('w', { from: 'e2', to: 'e4' }, 0);
+    match.move('b', { from: 'e7', to: 'e5' }, 0);
+    expect(match.snapshot(0).clock).toEqual({ w: 3 * MINUTE, b: 3 * MINUTE });
+    match.move('w', { from: 'g1', to: 'f3' }, 5_000);
+    const snapshot = match.snapshot(5_000);
+    expect(snapshot.clock.w).toBe(3 * MINUTE - 5_000 + 2_000);
+    expect(snapshot).toMatchObject({ mode: 'casual', room: 'ABC234', timeControl: { baseMinutes: 3, incrementSeconds: 2 } });
+  });
+  it('hết giờ theo thời gian của phòng', () => {
+    const match = new Match('g1', white, black, 0, undefined, { timeControl: { baseMinutes: 1, incrementSeconds: 0 } });
+    match.move('w', { from: 'e2', to: 'e4' }, 0);
+    match.move('b', { from: 'e7', to: 'e5' }, 0);
+    expect(match.tick(MINUTE)).toBe(true);
+    expect(match.result).toEqual({ winner: 'b', reason: 'timeout' });
+  });
+});

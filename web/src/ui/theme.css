@@ -56,6 +56,14 @@
   --lava-bg: #2a0d08;
   --portal: #a24bff;
   --portal-bg: #1f1033;
+  /* Màu bậc hạng ở thẻ người chơi (ui/rank.ts). */
+  --rank-unranked: #8a8178;
+  --rank-bronze: #c27a45;
+  --rank-silver: #b8c2cc;
+  --rank-gold: #f2c23a;
+  --rank-platinum: #4fd1c1;
+  --rank-diamond: #6aa8ff;
+  --rank-master: #c46bff;
   --weather-ice: #6ec8ff;
   --weather-lava: #ff6e1e;
   --weather-portal: #a24bff;

@@ -1,17 +1,25 @@
 import { Chess } from 'chess.js';
-import { type Color, type GameSnapshot, type PlayerInfo, type Promotion, type Result, resolveTimeout, statusOf } from 'shared';
+import {
+  type Color, DEFAULT_TIME_CONTROL, type GameSnapshot, type MatchMode, type PlayerInfo, type Promotion, type Result,
+  resolveTimeout, statusOf, type TimeControl,
+} from 'shared';
 
-export const CLOCK_MS = 10 * 60_000;
+export const CLOCK_MS = DEFAULT_TIME_CONTROL.baseMinutes * 60_000;
 export const FIRST_MOVE_MS = 30_000;
 export const RECONNECT_MS = 60_000;
 
 const other = (color: Color): Color => (color === 'w' ? 'b' : 'w');
 
+export type MatchSettings = { timeControl?: TimeControl; mode?: MatchMode; room?: string };
+
 /** Một ván online. Mọi hàm nhận `now` (mili giây) để server là nơi duy nhất giữ giờ. */
 export class Match {
   result: Result | null = null;
   private readonly chess: Chess;
-  private readonly clock: Record<Color, number> = { w: CLOCK_MS, b: CLOCK_MS };
+  private readonly clock: Record<Color, number>;
+  readonly timeControl: TimeControl;
+  readonly mode: MatchMode;
+  readonly room: string | undefined;
   private readonly gone: Record<Color, number | null> = { w: null, b: null };
   private drawOffer: Color | null = null;
   /** Lúc bắt đầu lượt hiện tại. */
@@ -23,9 +31,15 @@ export class Match {
     readonly black: PlayerInfo,
     now: number,
     fen?: string,
+    settings: MatchSettings = {},
   ) {
     this.chess = new Chess(fen);
     this.turnStart = now;
+    this.timeControl = settings.timeControl ?? DEFAULT_TIME_CONTROL;
+    this.mode = settings.mode ?? 'ranked';
+    this.room = settings.room;
+    const base = this.timeControl.baseMinutes * 60_000;
+    this.clock = { w: base, b: base };
   }
 
   colorOf(userId: string): Color | null {
@@ -63,7 +77,8 @@ export class Match {
       .moves({ verbose: true })
       .find((m) => m.from === move.from && m.to === move.to && (!m.promotion || m.promotion === move.promotion));
     if (!found) return false;
-    if (this.started) this.clock[color] -= now - this.turnStart;
+    // Hai nước đầu không trừ giờ nên cũng không cộng giờ.
+    if (this.started) this.clock[color] += this.timeControl.incrementSeconds * 1000 - (now - this.turnStart);
     this.chess.move(found.san);
     this.turnStart = now;
     if (this.drawOffer === other(color)) this.drawOffer = null;
@@ -105,6 +120,9 @@ export class Match {
     if (!this.result && this.started) clock[turn] = Math.max(0, clock[turn] - (now - this.turnStart));
     return {
       id: this.id,
+      mode: this.mode,
+      timeControl: this.timeControl,
+      ...(this.room ? { room: this.room } : {}),
       white: this.white,
       black: this.black,
       moves: this.chess.history(),
