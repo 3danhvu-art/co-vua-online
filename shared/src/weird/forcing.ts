@@ -44,3 +44,13 @@ export function safeHintMoves(view: WeirdState, moves: WeirdMove[]): WeirdMove[]
     return !inCheck(applyMove({ ...view, board }, move).state.board, view.turn, env);
   });
 }
+
+/** Lửa cộng tầng khi đến lượt chủ quân, sau khi giảm thời hạn thảm.
+ * Cần xét cả nước rời thảm và nước đáp làm quân còn trên thảm bị cháy. */
+export function criticalBurn({ board, turn, weather }: WeirdState) {
+  return !!weather?.tiles.some(tile => tile.skill === 'carpet' && tile.left >= 2
+    && tile.squares.some(square => {
+      const p = board[square];
+      return p && p.burn >= 4 && tile.left > (p.color === turn ? 2 : 1);
+    }));
+}

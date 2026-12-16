@@ -258,6 +258,11 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
                     </>
                   ) : <> · {t('noEvaluation')}</>)}
                 </p>
+                {!proof && ready.playedActionLine && !progress?.searching && (
+                  <p className="wcw-note" data-played-continuation>
+                    {t('weirdReview.continuation')} · {sequence(ready.playedActionLine)}
+                  </p>
+                )}
                 {proof && (
                   <div data-turn-proof={proof.kind}>
                     <p>{proof.kind === 'continuation'
@@ -273,7 +278,7 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
                 {review && final && (
                   <>
                     {final.estimate && <p className="wcw-note">{t('weirdReview.estimate')}</p>}
-                    {grade && review.motif && <p className="wcw-note">{t(`weirdReview.${review.motif}`)}</p>}
+                    {review.motif && (grade || review.motif === 'compensation') && <p className="wcw-note">{t(`weirdReview.${review.motif}`)}</p>}
                     {review.weatherLoss && <p className="wcw-note">{t('weirdReview.weatherLoss', review.weatherLoss.join(', '))}</p>}
                     {review.escapedFrom && <p className="wcw-note">{t('weirdReview.escape', review.escapedFrom)}</p>}
                     {review.skipped?.map(color => <p key={color} className="wcw-note">

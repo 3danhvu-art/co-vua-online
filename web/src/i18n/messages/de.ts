@@ -576,6 +576,7 @@ export default {
   "weirdReview.white": "Positive Werte für Weiß",
   "weirdReview.depth": "Tiefe",
   "weirdReview.continuation": "Erwartete Fortsetzung",
+  "weirdReview.compensation": "In dieser Variante gibt die ziehende Seite zunächst Material und erzielt durch Rückschlagen einen Materialgewinn.",
   "weirdReview.sacrifice": "Dieses Opfer lohnt sich in der berechneten Variante.",
   "weirdReview.trap": "Der Materialgewinn erlaubt einen Gegenangriff.",
   "weirdReview.counter": "Der Gegner kann sofort kontern.",

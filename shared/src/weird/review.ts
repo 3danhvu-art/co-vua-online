@@ -11,7 +11,7 @@ type Grade = 'brilliant' | 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mista
 
 export type WeirdMoveReview = {
   kind: Grade;
-  motif?: 'sacrifice' | 'trap' | 'counter';
+  motif?: 'sacrifice' | 'compensation' | 'trap' | 'counter';
   /** Điểm theo bên đã đi. immediate tính đến hết lượt, kể cả nước Xe thêm tối ưu. */
   immediate: number;
   /** Sự kiện đã xảy ra trước nước đáp, kể cả lượt Xe thêm và lượt bị bỏ. */
@@ -74,13 +74,32 @@ export function reviewMove(root: WeirdState, best: number, score: number, moves:
     result.motif = 'sacrifice';
     return result;
   }
-  if (result.kind !== 'mistake' && result.kind !== 'blunder') return result;
+  const mistake = result.kind === 'mistake' || result.kind === 'blunder';
+  const offer = mover && moves[0].kind === 'normal' && ['q','r','n','b'].includes(mover.type)
+    && after.board[to]?.id === mover.id && moves[index].to === to;
+  if (!mistake && !offer) return result;
   const reply = advanceWeird(after, moves[index++]);
   let position = reply.state;
   if (position.extra !== null && moves[index]) position = advanceWeird(position, moves[index++]).state;
   // Only attribute new damage to the reply. A piece may already have fallen
   // or burned before the other side even had a chance to move.
   const beforeReply = material(after, side);
+  // Follow the full evaluated variation. A temporary material deficit
+  // alone does not show a trap, and recovery alone never proves brilliance.
+  if (offer && position.turn === side && material(position, side) < before
+    && reply.events.some(e => e.type === 'capture' && e.target === mover.id) && moves[index]) {
+    let end = position, recaptured = false;
+    for (const move of moves.slice(index)) {
+      const next = advanceWeird(end, move);
+      if (end.turn === side && next.events.some(e => e.type === 'capture')) recaptured = true;
+      end = next.state;
+    }
+    if (recaptured && material(end, side) > before && score > -MATE / 2 && !weirdStatus(end).over) {
+      result.motif = 'compensation';
+      return result;
+    }
+  }
+  if (!mistake) return result;
   const end = weirdStatus(position);
   if (material(position, side) < Math.min(before, beforeReply) || (end.over && end.winner && end.winner !== side)) {
     const captured = events.some(e => e.type === 'capture');

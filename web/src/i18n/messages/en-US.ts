@@ -576,6 +576,7 @@ export default {
   "weirdReview.white": "Positive scores favor White",
   "weirdReview.depth": "Depth",
   "weirdReview.continuation": "Expected continuation",
+  "weirdReview.compensation": "In this line, the player gives up material, then recaptures for a net material gain.",
   "weirdReview.sacrifice": "This sacrifice pays off in the predicted line.",
   "weirdReview.trap": "The material gain sets up a counterattack for the opponent.",
   "weirdReview.counter": "The opponent can counter immediately.",

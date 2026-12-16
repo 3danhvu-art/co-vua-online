@@ -213,3 +213,23 @@ it('phân biệt bỏ lỡ hòa với thế buộc thua và hiện đúng vị t
   expect(screen.queryByText(/Một biến thua/)).toBeNull();
   expect(page.container.querySelector('[data-grade]')).toBeNull();
 });
+
+it('phân biệt biến thực có thẻ đáp với nước tốt nhất và chỉ hiện sau khi tính xong', () => {
+  const action = {from:'b1',to:'c3'};
+  const actions = [action];
+  function Replay() { return useReviewPanel(start, start, actions, 0).panel; }
+  const page = render(<Replay />);
+  waitForSearch();
+  const result: WeirdReviewUpdate = {
+    best:{from:'b1',to:'d2'}, line:[{from:'b1',to:'d2'}], score:117, playedScore:-WEIRD_MATE+4,
+    depth:2, nodes:250, kind:null, specialActions:true,
+    playedActionLine:[action,{card:'shorten',hand:0,targets:['a5']},{from:'a8',to:'a1'}],
+  };
+  workers[0].reply({...result,searching:true});
+  expect(page.container.querySelector('[data-played-continuation]')).toBeNull();
+  workers[0].reply(result);
+  expect(screen.getByText(/b1 → d2/)).toBeTruthy();
+  expect(page.container.querySelector('[data-played-continuation]')?.textContent)
+    .toMatch(/b1 → c3.*Rút Ngắn.*a5.*a8 → a1/);
+  expect(page.container.querySelector('[data-grade]')).toBeNull();
+});

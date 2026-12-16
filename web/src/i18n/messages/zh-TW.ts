@@ -576,6 +576,7 @@ export default {
   "weirdReview.white": "正分表示白方佔優",
   "weirdReview.depth": "深度",
   "weirdReview.continuation": "預計後續",
+  "weirdReview.compensation": "在此變化中，行棋方暫時損失子力，隨後回吃，最終淨賺子力。",
   "weirdReview.sacrifice": "在此變化中，棄子能取得優勢。",
   "weirdReview.trap": "眼前的得子讓對手有機會反擊。",
   "weirdReview.counter": "對手可以立即反擊。",

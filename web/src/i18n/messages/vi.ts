@@ -574,6 +574,7 @@ const messages = {
   "weirdReview.white": "Điểm dương nghiêng về Trắng",
   "weirdReview.depth": "Độ sâu",
   "weirdReview.continuation": "Diễn biến dự kiến",
+  "weirdReview.compensation": "Trong biến này, bên đi tạm mất quân rồi ăn lại và lời quân so với ban đầu.",
   "weirdReview.sacrifice": "Thí quân để giành lợi thế trong biến này.",
   "weirdReview.trap": "Ăn được quân trước mắt nhưng mắc bẫy phản công.",
   "weirdReview.counter": "Đối thủ có thể phản công ngay.",
