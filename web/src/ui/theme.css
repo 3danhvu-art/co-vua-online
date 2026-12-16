@@ -50,6 +50,21 @@
   /* Colours below are the same in Night and Day; a skin overrides them in [data-skin='<id>']. */
   --ink-white: #fff;
   --pip-flash: #fff;
+  /* Sun/Moon reveal V7. Match the approved film grades in either site theme. */
+  --sm-reveal-moon-surface: #10182a;
+  --sm-reveal-moon-accent: #d4eaff;
+  --sm-reveal-sun-surface: #49220b;
+  --sm-reveal-sun-accent: #ffedb3;
+  --sm-reveal-backdrop: #06060b;
+  --sm-reveal-prize-shadow: #120e2066;
+  --sm-reveal-refund-shadow: #0008;
+  --sm-reveal-skin-shadow: #281921;
+  --sm-reveal-label-shadow: #08060aab;
+  --sm-reveal-top-scrim: #08060bd9;
+  --sm-reveal-button-edge: #ffffff70;
+  --sm-reveal-button-surface: #12111be0;
+  --sm-reveal-caption-scrim: #08060bf2;
+  --sm-reveal-portrait-vignette: #070711;
   --ice: #7fe3ff;
   --ice-bg: #0f2a33;
   --lava: #ff4a1c;
