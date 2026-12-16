@@ -5,6 +5,12 @@ export type EloPolicy = {
   reason: 'repeated_pair' | 'forfeit_streak' | null;
 };
 
+// SAN is the server's move history. A ply is one player's move.
+export function eligibleForRating(game: GameSnapshot): boolean {
+  return game.mode !== 'casual' && !!game.result && game.result.reason !== 'aborted'
+    && (game.result.reason !== 'agreement' || game.moves.length >= 20);
+}
+
 const PAIR_WINDOW_MS = 30 * 60_000;
 const PAIR_THRESHOLD = 3;
 const FORFEIT_WINDOW_MS = 10 * 60_000;
@@ -23,7 +29,7 @@ export class EloGuard {
   }
 
   evaluate(game: GameSnapshot, now: number): EloPolicy {
-    if (!game.result || game.result.reason === 'aborted') return { rated: false, reason: null };
+    if (!game.result || !eligibleForRating(game)) return { rated: false, reason: null };
 
     const pairKey = [game.white.userId, game.black.userId].sort().join(':');
     const pairRecent = (this.pairs.get(pairKey) ?? []).filter((at) => now - at <= PAIR_WINDOW_MS);

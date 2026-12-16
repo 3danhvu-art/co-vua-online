@@ -1,3 +1,4 @@
+import { eligibleForRating } from './eloGuard';
 import { createClient } from '@supabase/supabase-js';
 import type { GameSnapshot, RatingChanges } from 'shared';
 
@@ -38,7 +39,7 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
       p_moves: game.moves,
       p_winner: result.winner,
       p_reason: result.reason,
-      p_rated: game.rated !== false,
+      p_rated: game.rated !== false && !game.integrityReason && eligibleForRating(game),
       p_integrity_reason: game.integrityReason ?? null,
       p_engine_status: review?.status ?? 'not_configured',
       p_engine_positions: review?.positions ?? 0,
