@@ -1,0 +1,34 @@
+.wc .lab { max-width:1096px; padding:16px clamp(10px,2vw,22px) 36px; gap:12px; --wcex-gap:12px; }
+.lab .lab-top { display:flex; align-items:center; justify-content:space-between; min-width:0; gap:10px; position:relative; border:2px solid var(--ev-edge); overflow:hidden; padding:20px 22px; min-height:118px; background:#09122a url('/art/events/weirdchess-main/01-sun-moon/01-sun-moon-banner-800x120.gif') center/cover no-repeat; isolation:isolate; }
+.lab .lab-top:before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(5,11,30,.94) 0%,rgba(5,11,30,.8) 31%,rgba(5,11,30,.06) 72%); }
+.lab-brand > span { color:#a9deff; font:700 14px/1.3 var(--font-body); letter-spacing:.09em; }
+.lab-brand i { color:#ffda64; padding-inline:4px; font-style:normal; }
+.wc .lab h1 { margin-top:6px; font-size:clamp(27px,4.1vw,45px); line-height:1.12; color:#fff2be; text-shadow:2px 3px #20182c; }
+.wc .lab-theme { flex-shrink:0; padding:6px 7px; border:2px solid #95b7e7; color:#edf8ff; background:#101e3d; box-shadow:0 3px #071024; gap:7px; min-width:44px; align-self:flex-start; }
+.lab .lab-theme span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.lab-controls { display:grid; gap:10px; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; padding:14px 16px; border:2px solid var(--ev-edge); background:var(--ev-panel); }
+.lab-controls label { margin-right:5px; font-size:16px; font-weight:700; color:var(--ev-ink); }
+.lab-controls .wc-btn { background:var(--ev-sub); border:2px solid var(--ev-edge); color:var(--ev-ink); box-shadow:none; min-height:44px; padding:7px 14px; font-size:14px; }
+.lab-controls .wc-btn:hover:not(:disabled) { box-shadow:2px 2px 0 var(--shadow); }
+.lab-picker { position:relative; min-width:0; }
+.lab-picker::after { content:""; width:8px; height:8px; position:absolute; right:16px; top:calc(50% - 7px); transform:rotate(45deg); border-bottom:2px solid var(--ev-accent); border-right:2px solid var(--ev-accent); pointer-events:none; }
+.lab-controls select { display:block; width:100%; max-width:100%; min-height:44px; color:var(--ev-ink); background:var(--ev-sub); border:2px solid var(--ev-line); border-radius:0; appearance:none; padding:6px 32px 6px 12px; font:700 16px/1.4 var(--font-body); cursor:pointer; }
+.lab-controls .lab-note { grid-column:1/-1; color:var(--ev-muted); font-size:14px; }
+.lab-inventory { color:var(--ev-ink); border-top:1px solid var(--sm-rule); padding-top:8px; }
+.lab-inventory summary { font-weight:700; cursor:pointer; color:var(--ev-accent); }
+.lab-inventory p { padding-top:7px; }
+.lab footer { display:flex; justify-content:space-between; flex-wrap:wrap; background:var(--ev-panel); color:var(--ev-muted); font-size:13px; padding:10px 14px; gap:5px; border:1px solid var(--ev-edge); }
+@media (max-width:740px) {
+  .lab-controls { grid-template-columns:minmax(0,1fr) minmax(0,1fr); padding:11px; gap:8px; }
+  .lab-controls label, .lab-picker { grid-column:1/-1; }
+  .wc .lab .lab-top { padding:14px 12px; min-height:98px; }
+  .lab-brand > span { font-size:12px; letter-spacing:.03em; }
+  .lab-controls .wc-btn { padding-inline:8px; }
+  .lab-controls select { font-size:14px; padding-left:8px; }
+  .lab .lab-top:before { background:linear-gradient(90deg,rgba(5,11,30,.94),rgba(5,11,30,.74) 52%,rgba(5,11,30,.13)); }
+  .lab .lab-top { background-position:68% center; }
+  .lab .wcsm-grid button { padding-inline:1px; }
+}
+@media (prefers-reduced-motion:reduce) { .lab .lab-top { background-image:url('/art/events/weirdchess-main/01-sun-moon/01-sun-moon-banner-800x120.png'); } }
+
+.lab-brand .lab-disclaimer{font:700 14px/1.35 var(--font-body); color:#f6e3b6; margin-top:6px;}

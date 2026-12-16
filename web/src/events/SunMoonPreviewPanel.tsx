@@ -145,14 +145,16 @@ function SkinStage({banner}: {banner: Banner}) {
   </div>;
 }
 
-export default function SunMoonPreview() {
+type Rehearsal = Readonly<{initialState: PreviewState; initialSection: Section; openInventory: boolean}>;
+
+export default function SunMoonPreview({rehearsal}: {rehearsal?: Rehearsal} = {}) {
   const { locale } = useLocale();
   const tr = useCopy();
   const t = copies[locale];
   const n = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, {style:'percent', maximumFractionDigits:2});
-  const [state, dispatch] = useReducer(previewReducer, undefined, createPreview);
-  const [section, show] = useState<Section>('puzzles');
+  const [state, dispatch] = useReducer(previewReducer, rehearsal, initial => initial?.initialState ?? createPreview());
+  const [section, show] = useState<Section>(rehearsal?.initialSection ?? 'puzzles');
   const [banner, choose] = useState<Banner>('sun');
   const [puzzleNumber, choosePuzzle] = useState(1);
   const current = useRef<HTMLElement>(null);
@@ -285,7 +287,18 @@ export default function SunMoonPreview() {
             </div>)}
             <div><strong>{t.points}</strong><span>{n.format(state.wpoint)}</span></div>
           </div>
-          <p>{t.resetHint}</p>
+          {rehearsal && <details className="lab-inventory" open={rehearsal.openInventory}>
+            <summary>Túi đồ thử · {state.owned.length} vật phẩm · {Object.values(state.chests).reduce((a,b)=>a+b,0)} hòm</summary>
+            {banners.map(s => <p key={s}>
+              <strong>{t[s]}: </strong>
+              {state.owned.filter(item=>item.startsWith(s+':')).map(item=>{
+                const key = item.split(':')[1] as Reward;
+                return key==='fullSkin' ? fullSkin(s) : rewards[key];
+              }).join(', ') || 'Chưa có vật phẩm'}
+            </p>)}
+            <p>Hòm thường: {state.chests.commonChest} · Hiếm: {state.chests.rareChest} · Sử thi: {state.chests.epicChest}</p>
+          </details>}
+          <p>{rehearsal ? 'Đổi mẫu hoặc tải lại trang sẽ đặt lại tiến độ thử. Không ảnh hưởng đến tài khoản thật.' : t.resetHint}</p>
         </section>
         <section className="wc-panel wcex-info">
           {section === 'puzzles' && <PuzzleMap list={list} selected={puzzleNumber} solved={state.solved}

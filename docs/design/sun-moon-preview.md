@@ -12,3 +12,9 @@
 ## Ngoài phạm vi phát hành thử
 
 Chưa có lịch thật, Wpoint/skin/hòm thật, giá/giới hạn từng sản phẩm shop, kết quả trận được máy chủ xác minh hoặc thanh toán. Một phiên bản quốc tế chung; tại Việt Nam không có giao dịch tiền thật; ở nơi khác thanh toán mặc định tắt trước khi rà soát từng thị trường. Khi triển khai thật, tách nguồn mua/kiếm và kiểm tra cả lúc mua lẫn lúc tiêu. Không bật phần thưởng thật hoặc dịch vụ công khai chưa đủ điều kiện chỉ vì mã xem thử đã sẵn sàng.
+
+## Trang QA tách biệt
+
+`/qa/nhat-nguyet/` chạy 8 kịch bản từ `web/src/events/sunMoonPreview.test.ts`, qua cùng reducer và bố cục. Không có liên kết từ game, không index; ai có URL vẫn có thể xem vì dữ liệu mẫu vốn công khai trong Git. Trang là một entry HTML riêng, không tải khung đăng nhập hay truy cập tài khoản. Cloudflare áp CSP cấm request kết nối, form và nhúng iframe ở riêng đường dẫn QA. Không có giá tiền thật, API mua, vật phẩm thật hay lưu tiến độ. Trang sự kiện thường tiếp tục khởi tạo từ ví trống.
+
+Mẫu 14 ngày cho 61 Sao Nhật trước tái chế; mẫu lượt 70 cấp sẵn Sao để thử điều kiện bảo đảm. Đó không phải hai cách diễn giải của cùng một quỹ Sao. Trang QA không kiểm thử trạng thái tiêu nốt 24 giờ; kiểm thử SQL riêng kiểm chứng trạng thái đó trên schema thưởng hiện có.

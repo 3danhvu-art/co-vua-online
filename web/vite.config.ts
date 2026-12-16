@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -17,4 +18,11 @@ function introDevDirectoryIndexes(): Plugin {
     };
 }
 
-export default defineConfig({ plugins: [react(), introDevDirectoryIndexes()] });
+export default defineConfig({
+    plugins: [react(), introDevDirectoryIndexes()],
+    // QA is a self-contained HTML entry, not a route inside the signed-in app.
+    build: { rolldownOptions: { input: {
+        app: fileURLToPath(new URL('./index.html', import.meta.url)),
+        sunMoonQA: fileURLToPath(new URL('./qa/nhat-nguyet/index.html', import.meta.url)),
+    } } },
+});

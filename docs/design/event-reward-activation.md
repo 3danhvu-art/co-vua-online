@@ -29,3 +29,15 @@ EVENT_TEST_PGLITE_PATH="$test_dir/node_modules/@electric-sql/pglite" \
 ```
 
 PGlite không kiểm tra được hai kết nối ghi song song hoặc cấu hình PostgREST của dự án; kiểm tra hai mục đó trên staging.
+
+### Kiểm tra hai kết nối đồng thời (PostgreSQL chạy cục bộ)
+
+Một DB PostgreSQL mới trên loopback được khởi tạo và dọn sau mỗi lần chạy. Bài kiểm tra không nhận URL kết nối hoặc khóa Supabase; không thể chạy nhầm vào staging hay production.
+
+```sh
+test_dir=$(mktemp -d)
+npm install --prefix "$test_dir" --no-audit --no-fund embedded-postgres@19.0.0-beta.20
+EVENT_TEST_POSTGRES_DEPS="$test_dir" node --test supabase/tests/event_reward_concurrency.test.cjs
+```
+
+Kịch bản: hai phiên gửi cùng mã nhận mốc, rồi hai mã khác nhau tranh cùng một vé; kiểm tra cùng tài khoản, tài khoản khác và quyền truy cập bảng. Mã SQL này **không** kiểm tra lớp Supabase/PostgREST staging, không nối 40 câu Nhật Nguyệt vào kho thưởng, và không xác minh trận đấu. Ví dụ, `sun1` của bộ chơi thử có lời giải `f3h3`, không phải `e1e8` của registry cũ. Không nối hai bộ theo ID hiện tại.
