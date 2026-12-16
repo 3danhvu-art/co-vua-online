@@ -103,7 +103,7 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
       <>
         <Menu
           {...chrome}
-          profile={{ name: profile.name, ratingWeird: null, ratingClassic: profile.rating }}
+          profile={{ name: profile.name, avatar: profile.avatar, frame: profile.frame, ratingWeird: null, ratingClassic: profile.rating }}
           searching={searching ? (seconds ?? 0) : null}
           searchingMode={searchMode}
           onSearch={online.search}

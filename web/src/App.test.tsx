@@ -11,6 +11,10 @@ import type { useOnline } from './online/useOnline';
 
 vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
 
+// jsdom chưa có showModal/close cho <dialog>.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
+
 afterEach(cleanup);
 
 beforeEach(() => {
@@ -195,6 +199,7 @@ function signedInClient(profile: () => unknown = () => PROFILE, signOutResult: {
       }),
     },
     from: () => query,
+    rpc: vi.fn(async (_fn: string, args: Record<string, unknown>) => ({ data: args.p_name ?? null, error: null })),
   } as unknown as SupabaseClient;
 }
 
@@ -493,6 +498,21 @@ describe('App routes (signed in)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Đăng xuất/ }));
     expect(client.auth.signOut).toHaveBeenCalled();
     expect(await screen.findByRole('link', { name: 'Chơi thử, không cần tài khoản' })).toBeTruthy();
+  });
+
+  it('settings edits avatar, frame and display name; the lobby card follows', async () => {
+    const client = signedInClient(() => ({ data: { display_name: 'An', rating: 1234, avatar: 'rook', frame: 'silver', name_changed_at: null }, error: null }));
+    openSignedIn('/settings', fakeOnline(), client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Chỉnh hồ sơ' }));
+    expect((screen.getByRole('radio', { name: 'Xe' }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('radio', { name: 'Bạc' }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Hậu' }));
+    fireEvent.change(screen.getByLabelText('Tên hiển thị'), { target: { value: 'An Mới' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Lưu' })); });
+    const rpc = (client as unknown as { rpc: ReturnType<typeof vi.fn> }).rpc;
+    expect(rpc).toHaveBeenCalledWith('set_profile_look', { p_avatar: 'queen', p_frame: 'silver' });
+    expect(rpc).toHaveBeenCalledWith('set_display_name', { p_name: 'An Mới' });
+    expect(await screen.findByText('An Mới')).toBeTruthy();
   });
 
   it('hides sign-out while a game is unfinished', async () => {

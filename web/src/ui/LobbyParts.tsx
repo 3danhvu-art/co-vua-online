@@ -6,7 +6,8 @@ import {
 } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
-import { Icon, PixelAvatar, PixelDialog } from './components';
+import type { AvatarId, FrameId } from '../app/profileLook';
+import { Icon, PixelDialog, ProfileAvatar } from './components';
 import { RANK_LABELS, rankTier } from './rank';
 import './hubs.css';
 
@@ -26,8 +27,10 @@ export function RankBadge({ rating }: { rating: number | null }) {
   );
 }
 
-export function PlayerCard({ name, title, ratingClassic, ratingWeird }: {
+export function PlayerCard({ name, avatar, frame, title, ratingClassic, ratingWeird }: {
   name: string;
+  avatar?: AvatarId;
+  frame?: FrameId;
   /** Biệt danh riêng (dành cho top rank sau này). Chưa có thì giữ chỗ trống để thẻ không nhảy. */
   title?: string | null;
   ratingClassic: number;
@@ -36,7 +39,7 @@ export function PlayerCard({ name, title, ratingClassic, ratingWeird }: {
   const { t } = useLocale();
   return (
     <section className="wc-panel wcp-profile" aria-label={t('lobby.playerCard')}>
-      <PixelAvatar name={name} size={72} />
+      <ProfileAvatar name={name} avatar={avatar} frame={frame} size={72} />
       <div className="wcp-id">
         <h1 className="wcp-hello">{name}</h1>
         <p className="wcp-title" aria-hidden={title ? undefined : true}>{title || ' '}</p>

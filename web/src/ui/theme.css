@@ -64,6 +64,17 @@
   --rank-platinum: #4fd1c1;
   --rank-diamond: #6aa8ff;
   --rank-master: #c46bff;
+  /* Khung avatar (Cài đặt > Tài khoản) */
+  --frame-wood: #8b5a2b;
+  --frame-wood-hi: #c48a4f;
+  --frame-silver: #aeb8c2;
+  --frame-silver-hi: #eef3f7;
+  --frame-gold: #d9a21b;
+  --frame-gold-hi: #ffe27a;
+  --frame-ruby: #b3203a;
+  --frame-ruby-hi: #ff6b86;
+  --frame-neon: #29e0ff;
+  --frame-neon-hi: #b6f6ff;
   --weather-ice: #6ec8ff;
   --weather-lava: #ff6e1e;
   --weather-portal: #a24bff;
