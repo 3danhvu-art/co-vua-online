@@ -4,7 +4,7 @@ import { parseSquare, type WeirdState } from '../board';
 import { cardBlocked, newWeirdGame, playAction, type Played, type WeirdAction } from '../game';
 import { PRESETS, presetFor } from '../loadout';
 import { at, setup } from '../test-utils';
-import { weirdHintSnapshot, weirdPublicSnapshot, weirdView } from '../view';
+import { canShowWeirdPublicScore, weirdHintSnapshot, weirdPublicSnapshot, weirdView } from '../view';
 import { hiddenFrom, resolveMove } from './hidden';
 import { TEST_DECK, withCards, withHand } from './test-utils';
 
@@ -211,4 +211,21 @@ it('Engine Point công khai không gửi bài, quân ẩn, loại Trợ Quân ho
   expect(snapshot.cards).toBeNull();
   expect(snapshot.board[parseSquare('d4')!]).toBeNull();
   expect(snapshot.board[parseSquare('e6')!]).toMatchObject({ type: 'p', wait: 1, abilities: [] });
+});
+
+it('chỉ gửi thế đủ thông tin công khai cho thanh điểm', () => {
+  const fen = '7k/8/8/8/3N4/8/8/K7 w - - 0 1';
+  const base = setup(fen);
+  expect(canShowWeirdPublicScore(withCards(base))).toBe(true);
+  expect(canShowWeirdPublicScore(fogged(base))).toBe(false);
+  expect(canShowWeirdPublicScore(withCards(base, c => ({
+    ...c, ghost: { color: 'w', turns: 1, at: {}, pieceId: 'd4', paused: true },
+  })))).toBe(false);
+  expect(canShowWeirdPublicScore(withCards(base, c => ({
+    ...c, pendingRevive: { color: 'w', type: 'n', victimId: 'n', origin: 0, squares: [1] },
+  })))).toBe(false);
+  for (const known of [undefined, true] as const) {
+    const state = setup(fen, {}, { d4: { masked: true, known } });
+    expect(canShowWeirdPublicScore(withCards(state))).toBe(!!known);
+  }
 });

@@ -99,6 +99,12 @@ function analysisSnapshot(state: WeirdState, side?: WeirdState['turn']): WeirdHi
 }
 
 export const weirdHintSnapshot = (state: WeirdState) => analysisSnapshot(state, state.turn);
+/** Kiểm tra trên bàn thật trước khi bỏ thông tin riêng để gửi sang worker. */
+export function canShowWeirdPublicScore(state: WeirdState) {
+  return !(state.cards?.fog || state.cards?.ghost || state.cards?.pendingRevive
+    || state.board.some(piece => piece?.masked && !piece.known));
+}
+
 export const weirdPublicSnapshot = (state: WeirdState) => analysisSnapshot(state);
 
 export function stateFromHintSnapshot(snapshot: WeirdHintSnapshot): WeirdState {

@@ -225,7 +225,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
         {(slots) => (
           <WeirdTable
             cards={slots}
-            evaluation={showEval && <WeirdEngineBar result={analysis} status={boardStatus} orientation={orientation} review={step !== null} />}
+            evaluation={showEval && <WeirdEngineBar result={analysis} status={boardStatus} orientation={orientation}
+              review={step !== null} hasCards={!!boardState.cards} />}
             status={statusText(boardStatus, t)}
             over={boardStatus.over}
             check={!boardStatus.over && boardStatus.check}

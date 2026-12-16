@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isMoveAction, type WeirdAction, weirdStatus } from 'shared';
+import { canShowWeirdPublicScore, isMoveAction, type WeirdAction, weirdStatus } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { useWeirdGame } from './gameView';
 import { useWeirdAnalysis } from './useWeirdAnalysis';
@@ -17,8 +17,7 @@ export function useWeirdReview(
   const step = status.over && reviewUnlocked ? cursor : null;
   const boardState = step === null ? state : step === 0 ? start : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
-  const showEval = step !== null || boardStatus.over || !(boardState.cards?.fog || boardState.cards?.ghost || boardState.cards?.pendingRevive
-    || boardState.board.some(piece => piece?.masked && !piece.known));
+  const showEval = step !== null || boardStatus.over || canShowWeirdPublicScore(boardState);
   const previous = step === null ? undefined : moves[step - 1];
   const lastMove = step === null ? last : previous && isMoveAction(previous) ? previous : null;
   const live = useWeirdAnalysis(boardState, 'public', step === null && showEval && !boardStatus.over && !botTurn);

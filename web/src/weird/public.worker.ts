@@ -6,7 +6,9 @@ export type PublicRequest = { mode: 'public'; state: WeirdHintSnapshot };
 self.onmessage = ({ data }: MessageEvent<PublicRequest>) => {
   const result = analyseWeird(stateFromHintSnapshot(data.state), {
     mode: 'public', explain: true, ...WEIRD_ANALYSIS_LIMITS.public,
-    onPublicPreview: preview => self.postMessage({ ...preview, preview: true }),
+    onPublicPreview: preview => {
+      if (preview.depth > 0) self.postMessage({ ...preview, preview: true });
+    },
   });
   // During play a private card may be the only legal response. The board-only
   // projection cannot pronounce a terminal result. The game supplies actual results.

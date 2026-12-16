@@ -226,3 +226,18 @@ test('Weird Bot: chỉ so sánh thẻ với giữ thẻ trong Xem lại, tách n
   await page.getByRole('button', { name: 'Nước trước', exact: true }).click();
   await expect(comparison).toHaveText(saved);
 });
+
+test('Engine Point của ván thẻ phân biệt biến thắng công khai và kết quả thật', async ({ page }) => {
+  await open(page, 17, [{ from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' }, { from: 'g2', to: 'g4' }]);
+  const meter = page.getByRole('meter', { name: 'Đánh giá thế cờ' });
+  await expect(meter).toHaveAttribute('aria-busy', 'false');
+  await expect(meter).toHaveAttribute('aria-valuenow', '3');
+  await expect(meter).toHaveAttribute('aria-valuetext', /≈ −∞ · Độ sâu [1-3]/);
+  await page.getByRole('button', { name: 'Giải thích điểm' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Thẻ bài hoặc kỹ năng chưa lộ');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-sq="d8"]').click();
+  await page.locator('[data-sq="h4"]').click();
+  await expect(meter).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.locator('.wcw-engine-header strong')).toHaveText('0–1');
+});

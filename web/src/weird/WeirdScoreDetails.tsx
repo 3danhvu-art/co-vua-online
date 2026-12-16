@@ -75,7 +75,12 @@ function WeatherDetails({ data }: { data: WeirdBreakdown }) {
   );
 }
 
-export function WeirdScoreDetails({ data, hint = false }: { data: WeirdBreakdown; hint?: boolean }) {
+export function WeirdScoreDetails({ data, hint = false, publicCards = false, note }: {
+  data: WeirdBreakdown;
+  hint?: boolean;
+  publicCards?: boolean;
+  note?: string;
+}) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const title = t(hint ? 'weirdScore.skills' : 'weirdScore.title');
@@ -85,10 +90,12 @@ export function WeirdScoreDetails({ data, hint = false }: { data: WeirdBreakdown
       <PixelDialog open={open} className="wcw-score" title={title} onClose={() => setOpen(false)}
         actions={<button className="wc-btn" data-autofocus onClick={() => setOpen(false)}>{t('shop.show.close')}</button>}>
         {!hint && <section>
+          {note && <p className="wcw-note">{note}</p>}
           <p className="wcw-note">{t('weirdScore.sign')}</p>
+          {publicCards && <p className="wcw-note">{t('weirdEngine.cardMeter')}</p>}
           <Factors factors={data.factors} />
           <div className="wcw-score-total"><Row label={t('weirdScore.current')} value={data.current} /></div>
-          {data.forecast === null ? <p className="wcw-note">{t('weirdScore.decisive')}</p> : <>
+          {data.forecast === null ? !publicCards && <p className="wcw-note">{t('weirdScore.decisive')}</p> : <>
             <Row label={t('weirdScore.forecast')} value={data.forecast} />
             <div className="wcw-score-total"><Row label="Engine Point" value={data.current + data.forecast} /></div>
           </>}
