@@ -175,7 +175,7 @@ export default function SetupPage() {
           <p id="setup-intro" className="wc-hint">{t('setup.subtitle')}</p>
         </div>
         <div className="wcsu-head-actions">
-          <Link className="wc-btn primary" to="/weird-bot">{t('setup.playBot')}</Link>
+          <Link className="wc-btn primary" to="/bot?mode=weird">{t('setup.playBot')}</Link>
           <Link className="wc-btn" to="/weird">{t('setup.playLocal')}</Link>
         </div>
       </header>

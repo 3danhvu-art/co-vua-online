@@ -83,10 +83,10 @@ describe('Menu', () => {
     expect(casual.closest('section')!.className).toContain('wcp-casual');
     expect(screen.getByText('Không tính điểm, chơi thử thoải mái.')).toBeTruthy();
   });
-  it('menu: Weird với máy dẫn tới /weird-bot', () => {
+  it('menu: Weird với máy dẫn tới /bot?mode=weird', () => {
     renderMenu();
     const casual = screen.getByRole('heading', { name: 'Chơi thường' }).closest('section')!;
-    expect(within(casual).getByRole('link', { name: 'Weird với máy' }).getAttribute('href')).toBe('/weird-bot');
+    expect(within(casual).getByRole('link', { name: 'Weird với máy' }).getAttribute('href')).toBe('/bot?mode=weird');
   });
   it('menu: Weird online bị khoá', () => {
     renderMenu();
@@ -132,13 +132,13 @@ describe('Menu', () => {
     const navigation = within(screen.getByRole('navigation', { name: 'Điều hướng' }));
     const href = (name: string) => navigation.getByRole('link', { name }).getAttribute('href');
     expect(href('Sảnh xếp hạng')).toBe('/menu');
-    expect(href('Cờ thường chung máy')).toBe('/local');
+    expect(href('Chơi với bot')).toBe('/bot');
+    expect(href('Chơi 2 người')).toBe('/local');
     expect(href('Set up Weird')).toBe('/setup');
-    expect(href('Weird chung máy')).toBe('/weird');
-    expect(href('Chơi với máy')).toBe('/bot');
-    expect(href('Đấu cùng HLV')).toBe('/coach');
-    expect(href('Bài tập (Puzzle)')).toBe('/puzzles');
-    expect(href('Khóa học')).toBe('/courses');
+    expect(href('Học')).toBe('/learn');
+    expect(navigation.queryByRole('link', { name: 'Đấu cùng HLV' })).toBeNull();
+    expect(navigation.queryByRole('link', { name: 'Weird chung máy' })).toBeNull();
+    expect(navigation.queryByRole('link', { name: 'Bài tập (Puzzle)' })).toBeNull();
     expect(href('Bàn phân tích')).toBe('/analysis');
     expect(href('Xếp bàn cờ')).toBe('/editor');
     expect(href('Lịch sử')).toBe('/history');
