@@ -137,7 +137,7 @@ export function createMatchOutbox(dir: string, record: RecordGame, notify: (id:s
       const existing = readJob(file,name,uid);
       if (existing==='unknown-version') throw new Error('Outbox entry already has an unknown version');
       if (existing) {
-        const comparison = existing.format===0 ? {...existing.args,p_time_control:newArgs.p_time_control} : existing.args;
+        const comparison = existing.format===0 ? {...existing.args,p_time_control:null} : existing.args;
         if (!isDeepStrictEqual(comparison,newArgs)) throw new Error('Conflicting outbox record');
       } else preserve(name,'invalid');
     }

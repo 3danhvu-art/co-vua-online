@@ -205,6 +205,8 @@ it('keeps legacy bytes until ack, replays without a clock, and writes an explici
       white_before:1200,white_after:1200,black_before:1200,black_after:1200,
     });
     const previous=createMatchOutbox(dir,record,notify);
+    expect(()=>previous.enqueue({...args,p_time_control:'5+3'})).toThrow('Conflicting outbox record');
+    expect(readFileSync(join(dir,name),'utf8')).toBe(old);
     await previous.flush();
     expect(readFileSync(join(dir,name),'utf8')).toBe(old);
     const recovered=createMatchOutbox(dir,record,notify);

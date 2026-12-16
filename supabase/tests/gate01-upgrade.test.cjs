@@ -13,9 +13,10 @@ const r1Files=migrations.filter(file=>/^2026121616/.test(file));
 const mainClock=migrations.find(file=>file.startsWith('20261216180000_'));
 const correction=migrations.find(file=>file.startsWith('20261216181000_'));
 const defer=migrations.find(file=>file.startsWith('20261216182000_'));
-const previous=migrations.filter(file=>!r1Files.includes(file)&&file!==mainClock&&file!==correction&&file!==defer);
+const grants=migrations.find(file=>file.startsWith('20261216183000_'));
+const previous=migrations.filter(file=>!r1Files.includes(file)&&file!==mainClock&&file!==correction&&file!==defer&&file!==grants);
 assert.equal(r1Files.length,3);
-assert.ok(mainClock&&correction&&defer);
+assert.ok(mainClock&&correction&&defer&&grants);
 
 async function users(db,a,b) {
   await db.query(`insert into auth.users(id,raw_user_meta_data) values
@@ -34,7 +35,15 @@ async function assertCanonical(db) {
       where n.nspname='public' and p.proname='record_game'
   `)).rows;
   assert.deepEqual(signatures,[{pronargs:14,pronargdefaults:8,clock_arg:'p_time_control',
-    prosecdef:false,anon:false,authenticated:false,service:true,public_grant:false}]);
+    prosecdef:true,anon:false,authenticated:false,service:true,public_grant:false}]);
+  const writable=(await db.query(`select a.attname from pg_attribute a
+    where a.attrelid='public.games'::regclass and a.attnum>0 and not a.attisdropped
+      and (has_column_privilege('service_role','public.games',a.attname,'UPDATE')
+        or has_column_privilege('service_role','public.games',a.attname,'INSERT'))`)).rows;
+  assert.deepEqual(writable,[]);
+  assert.equal((await one(db,`select has_table_privilege('service_role','public.games','SELECT') read,
+    has_table_privilege('service_role','public.games','DELETE,TRUNCATE') destructive`)).destructive,false);
+  assert.equal((await one(db,`select has_table_privilege('service_role','public.games','SELECT') read`)).read,true);
   assert.equal((await one(db,`select count(*)::int n from pg_trigger
     where tgrelid='public.games'::regclass and tgname='apply_match_settlement'
       and tgenabled='O' and not tgisinternal`)).n,1);
@@ -76,7 +85,7 @@ test('R1 snapshot: a pending old-format game survives adding the incoming clock 
 test('main-only snapshot: a previously settled record is preserved when missing R1 versions are added', async t => {
   const [white,black,id]=[randomUUID(),randomUUID(),randomUUID()];
   let before,award;
-  const chain=[...previous,mainClock,...r1Files,correction,defer];
+  const chain=[...previous,mainClock,...r1Files,correction,defer,grants];
   const {db,connect,restart}=await freshDatabase(t,async (old,file)=>{
     if(file!==r1Files[0]) return;
     await users(old,white,black);
