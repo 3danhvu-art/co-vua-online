@@ -8,6 +8,7 @@ import {
   isUserId, loadConversation, respondMatchInvite, searchPlayers, sendMatchInvite, SocialError,
 } from './api';
 import FriendsPage from './FriendsPage';
+import { FriendsNavLink } from './FriendsNavLink';
 import { InboxButton } from './InboxButton';
 import InviteFriendsDialog from './InviteFriendsDialog';
 import { SocialProvider } from './SocialContext';
@@ -212,6 +213,18 @@ describe('FriendsPage', () => {
     expect(fake.calls.some((c) => c.name === 'mark_conversation_read')).toBe(true);
   });
 
+  it('shows the summary numbers and points to search when there are no friends yet', async () => {
+    open({
+      inbox_summary: [{ friend_requests: 1, match_invites: 0, unread_messages: 4 }],
+      list_friends: [friend(MINH, 'Minh', 'incoming')],
+    });
+    const stats = await screen.findByRole('list', { name: 'Tóm tắt' });
+    await waitFor(() => expect(within(stats).getByText('Lời mời chờ bạn').previousElementSibling?.textContent).toBe('1'));
+    expect(within(stats).getByText('Tin chưa đọc').previousElementSibling?.textContent).toBe('4');
+    expect(await screen.findByText('Kết bạn với ai đó trước, rồi hai bạn trò chuyện ở đây.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Chơi cùng bạn bè' })).toBeTruthy();
+  });
+
   it('asks before blocking and then calls the database', async () => {
     const fake = open({ block_user: null });
     await screen.findByText('Lan');
@@ -220,6 +233,32 @@ describe('FriendsPage', () => {
     expect(fake.calls.some((c) => c.name === 'block_user')).toBe(false);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Chặn' }));
     await waitFor(() => expect(fake.calls).toContainEqual({ name: 'block_user', args: { p_target: LAN } }));
+  });
+});
+
+describe('FriendsNavLink', () => {
+  it('links to the friends page and counts requests and unread messages', async () => {
+    const fake = fakeClient({ inbox_summary: [{ friend_requests: 2, match_invites: 5, unread_messages: 3 }] });
+    render(
+      <MemoryRouter>
+        <SocialProvider client={fake.client} userId={ME}>
+          <FriendsNavLink />
+        </SocialProvider>
+      </MemoryRouter>,
+    );
+    const link = await screen.findByRole('link', { name: 'Bạn bè, 5 mục mới' });
+    expect(link.getAttribute('href')).toBe('/friends');
+  });
+
+  it('shows a plain link when signed out', () => {
+    render(
+      <MemoryRouter>
+        <SocialProvider client={null} userId={null}>
+          <FriendsNavLink />
+        </SocialProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Bạn bè' }).getAttribute('href')).toBe('/friends');
   });
 });
 

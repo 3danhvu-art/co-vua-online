@@ -16,6 +16,19 @@ export function MailIcon() {
   );
 }
 
+/** Hai người pixel 16x16, cho mục Bạn bè ở thanh điều hướng. */
+export function FriendsIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden focusable="false">
+      <path
+        d="M10 1h3v1h1v3h-1v1h-3V5H9V2h1zM10 7h4v1h1v1h1v5h-5v-3h-1V9H9V8h1zM3 4h3v1h1v3H6v1H3V8H2V5h1zM2 10h5v1h1v1h1v3H0v-3h1v-1h1z"
+        fill="currentColor"
+        fillRule="evenodd"
+      />
+    </svg>
+  );
+}
+
 export function modeLabel(t: Translate, mode: MatchMode) {
   return mode === 'weird' ? t('social.mode.weird') : t('social.mode.classic');
 }
