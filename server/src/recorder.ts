@@ -2,7 +2,7 @@ import { eligibleForRating } from './eloGuard';
 import { createClient } from '@supabase/supabase-js';
 import type { GameSnapshot, RatingChanges } from 'shared';
 
-type Args = {
+export type Args = {
   p_id: string; p_white: string; p_black: string;
   p_moves: string[]; p_winner: 'w' | 'b' | null; p_reason: string;
   p_rated: boolean; p_integrity_reason: 'repeated_pair' | 'forfeit_streak' | null;
@@ -27,27 +27,33 @@ async function withRecordRetry<T>(operation: () => Promise<T>, wait = sleep): Pr
   }
 }
 
+export function recordArguments(game: GameSnapshot): Args | null {
+  const { result } = game;
+  if (!result || result.reason === 'aborted') return null;
+  const review = game.engineReview;
+  return {
+    p_id: game.id,
+    p_white: game.white.userId,
+    p_black: game.black.userId,
+    p_moves: game.moves,
+    p_winner: result.winner,
+    p_reason: result.reason,
+    p_rated: game.rated !== false && !game.integrityReason && eligibleForRating(game),
+    p_integrity_reason: game.integrityReason ?? null,
+    p_engine_status: review?.status ?? 'not_configured',
+    p_engine_positions: review?.positions ?? 0,
+    p_engine_match_rate: review?.topMoveMatchRate ?? 0,
+    p_engine_avg_cp_loss: review && Number.isFinite(review.avgCpLoss) ? review.avgCpLoss : -1,
+    p_engine_suspicious: review?.suspicious ?? false,
+  };
+}
+
 export function createGameRecorder(record: RecordGame, wait = sleep) {
   return async (game: GameSnapshot): Promise<RatingChanges | null> => {
-    const { result } = game;
-    if (!result || result.reason === 'aborted') return null;
-    const review = game.engineReview;
-    const args: Args = {
-      p_id: game.id,
-      p_white: game.white.userId,
-      p_black: game.black.userId,
-      p_moves: game.moves,
-      p_winner: result.winner,
-      p_reason: result.reason,
-      p_rated: game.rated !== false && !game.integrityReason && eligibleForRating(game),
-      p_integrity_reason: game.integrityReason ?? null,
-      p_engine_status: review?.status ?? 'not_configured',
-      p_engine_positions: review?.positions ?? 0,
-      p_engine_match_rate: review?.topMoveMatchRate ?? 0,
-      p_engine_avg_cp_loss: review && Number.isFinite(review.avgCpLoss) ? review.avgCpLoss : -1,
-      p_engine_suspicious: review?.suspicious ?? false,
-    };
+    const args = recordArguments(game);
+    if (!args) return null;
     const row = await withRecordRetry(() => record(args), wait);
+    if (args.p_engine_status === 'pending' || args.p_engine_status === 'failed' || args.p_engine_suspicious) return null;
     return {
       w: { before: row.white_before, after: row.white_after },
       b: { before: row.black_before, after: row.black_after },
@@ -58,8 +64,24 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
 export function supabaseRecordGame(url: string, secretKey: string): RecordGame {
   const client = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   return async (args) => {
-    const { data, error } = await client.rpc('record_game', args).single();
+    const { data, error } = await client.rpc('record_game', args).abortSignal(AbortSignal.timeout(8_000)).single();
     if (error) throw new Error(error.message);
     return data as Row;
+  };
+}
+
+export type Settlement = {
+  game_id: string; user_id: string; rating_before: number; rating_after: number; settlement_version: number;
+};
+export type ReadSettlements = (users: string[], gameId?: string) => Promise<Settlement[]>;
+
+export function settlementReader(url: string, secretKey: string): ReadSettlements {
+  const client = createClient(url, secretKey, { auth: { persistSession:false, autoRefreshToken:false } });
+  return async (users,gameId) => {
+    const { data, error } = await client.rpc('latest_match_settlements', {
+      p_users: users, p_game: gameId ?? null,
+    }).abortSignal(AbortSignal.timeout(8_000));
+    if (error) throw new Error(error.message);
+    return data as Settlement[];
   };
 }

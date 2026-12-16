@@ -51,6 +51,7 @@ export function createGameServer(options: GameServerOptions) {
   const lobby = new Lobby({
     now: options.now ?? Date.now,
     random: options.random ?? Math.random,
+    persistFinished: options.persistFinished,
     onFinished: options.onFinished ?? (() => {}),
     queueEngineReviews: options.queueEngineReviews,
   });
@@ -165,6 +166,7 @@ export function createGameServer(options: GameServerOptions) {
 
   return {
     httpServer,
+    refreshSettlements: lobby.refreshSettlements.bind(lobby),
     close: async () => {
       clearInterval(timer);
       await io.close();

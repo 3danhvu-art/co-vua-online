@@ -187,6 +187,10 @@ describe('rating:update', () => {
     const { white, black, gameId } = await pairUp();
     const updates: unknown[] = [];
     white.socket.on('rating:update', (...args) => updates.push(args));
+    white.socket.emit('game:move', { gameId, from: 'e2', to: 'e4' });
+    await until(() => black.last().game.moves.length === 1);
+    black.socket.emit('game:move', { gameId, from: 'e7', to: 'e5' });
+    await until(() => white.last().game.moves.length === 2);
     white.socket.emit('game:resign', gameId);
     white.socket.emit('game:move', { gameId, from: 'e2', to: 'e4' });
     await until(() => updates.length === 1);
@@ -208,7 +212,7 @@ describe('kiểm tra sức khoẻ', () => {
 });
 
 describe('engine review sau khi lưu ván', () => {
-  it('lưu trạng thái pending cùng ván và phát Elo trước bước chấm', async () => {
+  it('giữ Elo tới khi đã xác nhận và không áp dụng thông báo cũ', async () => {
     await server.close();
     server = createGameServer({
       authenticate: async (token) => ({ userId: token, name: token, rating: 1200 }),
@@ -227,9 +231,24 @@ describe('engine review sau khi lưu ván', () => {
     black.socket.emit('game:move', { gameId, from: 'e7', to: 'e5' });
     await until(() => white.last().game.moves.length === 2);
     white.socket.emit('game:resign', gameId);
-    await until(() => white.events.includes('rating:update'));
-    expect(finished).toHaveLength(1);
+    await until(() => finished.length === 1);
     expect(finished[0].engineReview?.status).toBe('pending');
+    await settle();
+    expect(white.events).not.toContain('rating:update');
+    const rows = [
+      {game_id:gameId, user_id:white.last().game.white.userId, rating_before:1200, rating_after:1184, settlement_version:2},
+      {game_id:gameId, user_id:black.last().game.black.userId, rating_before:1200, rating_after:1216, settlement_version:2},
+    ];
+    await server.refreshSettlements(async () => rows);
+    await server.refreshSettlements(async () => [{...rows[0], settlement_version:1,rating_after:1200}]);
+    await server.refreshSettlements(async () => rows);
+    await until(() => white.events.includes('rating:update'));
+    await settle();
+    expect(white.events.filter(event => event === 'rating:update')).toHaveLength(1);
+    white.socket.emit('queue:join');
+    black.socket.emit('queue:join');
+    await until(() => white.last().game.id !== gameId);
+    expect(white.last().game.white.rating).toBe(1184);
   });
 });
 

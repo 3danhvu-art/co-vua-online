@@ -1,3 +1,4 @@
+import type { ReadSettlements } from './recorder';
 import { randomInt, randomUUID } from 'node:crypto';
 import {
   type Color, type GameSnapshot, type MatchMode, type PlayerInfo, type RatingChanges, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH,
@@ -17,6 +18,7 @@ export type Connection = {
 export type LobbyOptions = {
   now: () => number;
   random: () => number;
+  persistFinished?: (game: GameSnapshot) => void;
   onFinished: (game: GameSnapshot) => void | Promise<RatingChanges | null | void>;
   queueEngineReviews?: boolean;
 };
@@ -33,7 +35,8 @@ export class Lobby {
   private readonly hosting = new Map<string, string>();
   private readonly eloGuard = new EloGuard();
   private readonly replacements = new WindowCounter();
-  private readonly online = new Map<string, { player: PlayerInfo; connection: Connection }>();
+  private readonly online = new Map<string, { player: PlayerInfo; connection: Connection; lastVersion?: number }>();
+  private readonly saving = new Map<Match,{game: GameSnapshot; retryAt: number}>();
   private readonly playing = new Map<string, Match>();
 
   constructor(private readonly options: LobbyOptions) {}
@@ -149,7 +152,7 @@ export class Lobby {
   tick(): void {
     const now = this.options.now();
     for (const match of new Set(this.playing.values())) {
-      if (match.tick(now)) this.finish(match);
+      if (match.tick(now) || this.saving.has(match)) this.finish(match);
     }
     for (const room of [...this.rooms.values()]) {
       if (now - room.createdAt >= ROOM_TTL_MS) this.closeRoom(room.host, true);
@@ -185,6 +188,26 @@ export class Lobby {
     }
   }
 
+  async refreshSettlements(read: ReadSettlements, gameId?: string): Promise<void> {
+    // A response for an old connection must never reset a new session's profile.
+    const pending = [...this.online.entries()];
+    for (let i=0; i<pending.length; i+=100) {
+      const sessions = new Map(pending.slice(i,i+100));
+      const updates = await read([...sessions.keys()],gameId);
+      for (const row of updates) {
+        const userId = row.user_id;
+        const entry = sessions.get(userId);
+        if (!entry || this.online.get(userId) !== entry || row.settlement_version <= (entry.lastVersion ?? 0)) continue;
+        entry.lastVersion = row.settlement_version;
+        const change = { before: row.rating_before, after: row.rating_after };
+        entry.player = { ...entry.player, rating: change.after };
+        this.queues.ranked.updateRating(userId, change.after);
+        this.queues.casual.updateRating(userId, change.after);
+        entry.connection.send('rating:update',row.game_id,change);
+      }
+    }
+  }
+
   private applyRatings(game: GameSnapshot, changes: RatingChanges): void {
     for (const color of ['w', 'b'] as const) {
       const { userId } = color === 'w' ? game.white : game.black;
@@ -215,6 +238,7 @@ export class Lobby {
   }
 
   private sendState(match: Match, userId: string): void {
+    if (this.saving.has(match)) return;
     this.online.get(userId)?.connection.send('game:state', match.snapshot(this.options.now()), match.colorOf(userId)!);
   }
 
@@ -224,22 +248,35 @@ export class Lobby {
   }
 
   private finish(match: Match): void {
+    const now = this.options.now();
+    const pending = this.saving.get(match);
+    if (pending && now < pending.retryAt) return;
+    let game = pending?.game;
+    if (!game) {
+      const snapshot = match.snapshot(now);
+      const policy = match.mode === 'casual' ? { rated:false, reason:null } : this.eloGuard.evaluate(snapshot, now);
+      const shouldReview = this.options.queueEngineReviews && snapshot.result?.reason !== 'aborted';
+      game = { ...snapshot, rated:policy.rated, integrityReason:policy.reason,
+        engineReview: shouldReview ? PENDING_ENGINE_REVIEW : NO_ENGINE_REVIEW };
+    }
+    try {
+      // The terminal state must not leave the lobby until the journal is durable.
+      this.options.persistFinished?.(game);
+    } catch {
+      this.saving.set(match,{game,retryAt:now+5_000});
+      console.error('Không thể ghi hàng đợi kết quả; đang thử lại',match.id);
+      return;
+    }
+    this.saving.delete(match);
     this.broadcast(match);
     this.playing.delete(match.white.userId);
     this.playing.delete(match.black.userId);
-    const now = this.options.now();
-    const snapshot = match.snapshot(now);
-    // Ván giao lưu không tính Elo và không đếm vào luật chống cày điểm.
-    const policy = match.mode === 'casual' ? { rated: false, reason: null } : this.eloGuard.evaluate(snapshot, now);
-    const baseGame = { ...snapshot, rated: policy.rated, integrityReason: policy.reason };
-    const shouldReview = this.options.queueEngineReviews && snapshot.result?.reason !== 'aborted';
-    const game = { ...baseGame, engineReview: shouldReview ? PENDING_ENGINE_REVIEW : NO_ENGINE_REVIEW };
-
+    const saved = game;
     Promise.resolve()
-      .then(() => this.options.onFinished(game))
+      .then(() => this.options.onFinished(saved))
       .then((changes) => {
-        if (changes) this.applyRatings(baseGame, changes);
+        if (changes && saved.rated && saved.engineReview?.status !== 'pending') this.applyRatings(saved, changes);
       })
-      .catch((error) => console.error('Không lưu được ván', game.id, error));
+      .catch((error) => console.error('Không lưu được ván', saved.id, error));
   }
 }

@@ -8,3 +8,5 @@ dist/
 web/public/stockfish/
 playwright-report/
 test-results/
+
+.game-outbox/

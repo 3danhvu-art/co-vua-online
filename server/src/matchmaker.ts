@@ -13,6 +13,11 @@ export class Matchmaker {
     if (!this.queue.has(player.userId)) this.queue.set(player.userId, { player, since: now });
   }
 
+  updateRating(userId: string, rating: number): void {
+    const waiting = this.queue.get(userId);
+    if (waiting) waiting.player = { ...waiting.player, rating };
+  }
+
   leave(userId: string): void {
     this.queue.delete(userId);
   }

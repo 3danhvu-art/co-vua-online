@@ -17,7 +17,7 @@ export type EngineReviewQueue = {
   complete: (job: ReviewJob, result: EngineReview | null, retrySeconds?: number) => Promise<boolean>;
 };
 
-export function createEngineReviewQueue(url: string, secretKey: string): EngineReviewQueue {
+export function createEngineReviewQueue(url: string, secretKey: string, notify?: (id: string) => Promise<void>): EngineReviewQueue {
   const client = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   return {
     async claim() {
@@ -44,6 +44,9 @@ export function createEngineReviewQueue(url: string, secretKey: string): EngineR
         p_retry_seconds: retrySeconds ?? null,
       }).abortSignal(AbortSignal.timeout(DATABASE_TIMEOUT_MS));
       if (error) throw new Error(error.message);
+      if (data === true && result && notify) {
+        try { await notify(job.game_id); } catch { console.error('Không thể đồng bộ Elo', job.game_id); }
+      }
       return data === true;
     },
   };
