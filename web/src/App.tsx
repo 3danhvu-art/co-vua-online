@@ -27,6 +27,8 @@ import PuzzleGame from './puzzles/PuzzleGame';
 import ShopPage from './shop/ShopPage';
 import SkinPicker from './shop/SkinPicker';
 import { WalletProvider } from './shop/WalletContext';
+import FriendsPage from './social/FriendsPage';
+import { SocialProvider } from './social/SocialContext';
 import { IconStyleContext } from './ui/GameIcon';
 import { useSkin } from './ui/SkinProvider';
 import { GuestLobby, Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
@@ -204,6 +206,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/events" element={route(<Shell {...chrome} back={back}><EventsPage eventClient={client} eventUserId={session === undefined ? undefined : userId} /></Shell>)} />
         <Route path="/events/:eventId" element={route(<Shell {...chrome} back="/events"><EventsPage eventClient={client} eventUserId={session === undefined ? undefined : userId} /></Shell>)} />
         <Route path="/shop" element={accountPage(<ShopPage />)} />
+        <Route path="/friends" element={accountPage(<FriendsPage />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route
@@ -223,6 +226,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
     <IconStyleContext.Provider value={settings.iconStyle}>
       <MotionPreferenceContext.Provider value={settings.motion}>
       <WalletProvider client={client} userId={userId}>
+      <SocialProvider client={client} userId={userId}>
       {session ? (
         <SignedIn
           key={session.user.id}
@@ -241,6 +245,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
           {routes}
         </SignedIn>
       ) : routes(null)}
+      </SocialProvider>
       </WalletProvider>
       </MotionPreferenceContext.Provider>
     </IconStyleContext.Provider>

@@ -16,7 +16,8 @@ import { useSkin } from './SkinProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { WpointChip } from '../shop/WalletContext';
 import EventsModal from '../events/EventsModal';
-import { EventsHubTrigger, LobbyEventsPanel } from '../events/LobbyEventsPanel';
+import { LobbyEventsPanel } from '../events/LobbyEventsPanel';
+import { InboxButton } from '../social/InboxButton';
 import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
 import { getLegalContent } from '../legal/localized';
 import { PixelScroll } from './PixelScroll';
@@ -574,7 +575,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
         actions={
           <>
             <WpointChip />
-            <EventsHubTrigger onOpen={() => setEventsHub({ open: true, tab: 'events' })} />
+            <InboxButton onOpenNotices={() => setEventsHub({ open: true, tab: 'notices' })} />
             <button
               type="button"
               className="wc-btn wcp-hide-ui-btn"

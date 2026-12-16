@@ -1,6 +1,8 @@
 import learning from './learning/vi';
+import social from './social/vi';
 const messages = {
   ...learning,
+  ...social,
   "settings.audio": "Âm thanh",
   "settings.soundPack": "Bộ hiệu ứng âm thanh",
   "soundPack.chess-electronic": "Điện tử",
