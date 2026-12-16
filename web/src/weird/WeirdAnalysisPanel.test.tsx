@@ -181,3 +181,27 @@ it.each([true, false])('chỉ báo thẻ đảo chiều sau vòng hoàn tất, c
   expect(screen.getByText(gain ? /từ bất lợi sang có lợi/ : /từ có lợi sang bất lợi/)).toBeTruthy();
   expect(page.container.querySelector('[data-grade]')).toBeNull();
 });
+
+it('phân biệt bỏ lỡ hòa với thế buộc thua và hiện đúng vị trí lá đổi', () => {
+  const swap = { swap: 1 };
+  const result: WeirdReviewUpdate = {
+    kind: null, depth: 2, score: 0, playedScore: -WEIRD_MATE + 2, nodes: 98, line: [], best: null, specialActions: true,
+    actionLine: [{ swap: 4 }],
+    turnProof: {
+      kind: 'missedDraw', defense: [swap, { card: 'stun', hand: 3, targets: ['h3'] }],
+      reply: [{ from: 'h6', to: 'g7' }], alternative: [{ swap: 4 }],
+    },
+  };
+  const page = render(<WeirdAnalysisPanel state={start} mode="review" played={swap} result={result} />);
+  expect(screen.getByText(/Đổi bài · #5/)).toBeTruthy();
+  expect(screen.getByText(/Đã bỏ lỡ cơ hội hòa/)).toBeTruthy();
+  expect(screen.getByText(/h6 → g7/)).toBeTruthy();
+  const forced: WeirdReviewUpdate = {
+    kind: null, best: played, line: [played], depth: 2, nodes: 12, specialActions: true,
+    score: -WEIRD_MATE + 2, playedScore: -WEIRD_MATE + 2,
+    turnProof: { kind: 'forcedLoss', defense: [played], reply: [{ from: 'f8', to: 'g8' }] },
+  };
+  page.rerender(<WeirdAnalysisPanel state={start} mode="review" played={played} result={forced} />);
+  expect(screen.getByText(/Dù chọn cách phòng thủ nào/)).toBeTruthy();
+  expect(page.container.querySelector('[data-grade]')).toBeNull();
+});

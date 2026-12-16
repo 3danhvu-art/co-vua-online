@@ -62,6 +62,7 @@ describe('Weird: chỉ chấm những gì chứng minh được', () => {
     expect(reviewKind({ ...sample, depth: 16 }, false)).toBe('blunder');
     expect(reviewKind({ ...sample, depth: 16, playedScore: 50 }, false)).toBe('best');
     expect(reviewKind({ ...sample, depth: 16, playedScore: undefined }, false)).toBeNull();
+    expect(reviewKind({ ...sample, depth: 16, score: -WEIRD_MATE + 5, playedScore: -WEIRD_MATE + 2 }, false)).toBeNull();
   });
 
   it('chỉ ước lượng sau hai vòng liên tiếp cùng nhãn và phân biệt bỏ lỡ thắng bắt buộc', () => {

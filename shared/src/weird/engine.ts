@@ -1,18 +1,19 @@
 import type { Color } from '../rules';
-import { nameOf, type WeirdState } from './board';
+import type { WeirdState } from './board';
 import type { GhostInput } from './cards/types';
-import { advanceWeird, isCardAction, isGhostAction, isGhostActive, isMoveAction, legalMoves, playAction, viewMoves, weirdHintPosition, weirdReviewLeaf, weirdStatus, weirdViewStatus, withSeen,
+import { advanceWeird, isCardAction, isGhostAction, isGhostActive, isMoveAction, legalMoves, playAction, toMoveInput, viewMoves, weirdHintPosition, weirdReviewLeaf, weirdStatus, weirdViewStatus, withSeen,
   type MoveInput, type WeirdAction } from './game';
 import { reviewBoardMoves, reviewSpecialActions, sameReviewAction } from './reviewActions';
 import type { WeirdMove } from './moves';
 import { evaluateWeirdPosition, PIECE_VALUE } from './evaluate';
 import { explainPosition, type WeirdBreakdown } from './explain';
 import { dangerousPush, imminent, safeHintMoves, tacticalMove, weatherEmergency } from './forcing';
+import { checkTurnLoss, type TurnProof } from './turnTactics';
 import { MATE, reviewMove, type WeirdMoveReview } from './review';
 import { stateFromHintSnapshot, weirdPublicSnapshot } from './view';
 
 export { evaluateWeirdBaseline } from './evaluate';
-export { MATE };
+export { MATE, toMoveInput };
 /** Worker giao diện chỉ dùng browser. Deep phải chọn tường minh ngoài UI; huấn luyện giữ trần mặc định. */
 export const WEIRD_JUDGE_PROFILES = {
   browser: {
@@ -59,6 +60,8 @@ export type WeirdAnalysis = {
   fallback?: true;
   breakdown?: WeirdBreakdown;
   review?: WeirdMoveReview;
+  /** Kiểm chứng riêng đến hết lượt đáp, chỉ khi xem lại. */
+  turnProof?: TurnProof;
 };
 
 export function orderValue(state: WeirdState, move: WeirdMove): number {
@@ -66,10 +69,6 @@ export function orderValue(state: WeirdState, move: WeirdMove): number {
   const capture = move.kind === 'pass' || (move.kind === 'bash' && !dangerousPush(state, move)) ? 0 : victim;
   const promotion = move.promotion ? PIECE_VALUE[move.promotion] - PIECE_VALUE.p : 0;
   return capture + promotion + (move.kind === 'castle' || move.kind === 'forceCastle' ? 20 : 0);
-}
-
-export function toMoveInput(move: WeirdMove): MoveInput {
-  return { from: nameOf(move.from), to: nameOf(move.to), via: move.kind, ...(move.promotion && { promotion: move.promotion }) };
 }
 
 type Line = { score: number; moves: WeirdMove[]; actions?: WeirdAction[] };
@@ -306,6 +305,33 @@ export function analyseWeird(
   };
   if (suggest && !legalMoves(root).length) return noAnalysis('card');
   const rootMoves = suggest ? safeHintMoves(root, legalMoves(root)) : legalMoves(root);
+  // Proofs use the real hands only in post-game Review. Charge every action
+  // to the same search budget. An incomplete probe gives no verdict.
+  let turnProof: TurnProof | undefined;
+  if (input && root.cards && !options.evaluate && rootMoves.length <= 4 && maxDepth >= 2 && maxNodes >= 1024) {
+    const cap = Math.min(4096, Math.floor(maxNodes / 4));
+    const until = budget ? Math.min(deadline, now() + Math.min(budget.ms, maxMs) * 0.15) : Infinity;
+    turnProof = checkTurnLoss(root, input, () => {
+      if (nodes >= cap || (budget && now() >= until)) return false;
+      nodes++;
+      return true;
+    });
+    if (turnProof && turnProof.kind !== 'escape') {
+      const { kind, defense, reply, alternative } = turnProof;
+      const sequence = alternative ?? [...defense, ...reply];
+      const firstCard = sequence.findIndex(a => !isMoveAction(a));
+      const prefix = (firstCard === -1 ? sequence : sequence.slice(0, firstCard)) as MoveInput[];
+      const distance = reply.length > 0 || (kind === 'forcedLoss' && alternative) ? 2 : 1;
+      const score = kind === 'forcedLoss' ? -MATE + distance : 0;
+      const result: WeirdAnalysis = {
+        turnProof, line: prefix, best: prefix[0] ?? null, score, nodes, depth: 2, specialActions: true,
+        playedScore: kind === 'savedDraw' ? 0 : -MATE + (reply.length ? 2 : 1),
+      };
+      if (firstCard !== -1) result.actionLine = sequence;
+      if (options.explain) result.breakdown = explainPosition(root, score === 0 ? 0 : null);
+      return result;
+    }
+  }
   let line: Line = { score: evaluate(root, side), moves: [] };
   if (suggest && !rootMoves.length) return { best: null, line: [], score: line.score, depth: 0, nodes: 1 };
   let depth = 0;
@@ -358,9 +384,10 @@ export function analyseWeird(
     if (!depth && actions.length) result.fallback = true;
     if (keepCard) result.keepCard = keepCard;
     if (line.actions) result.actionLine = line.actions;
+    if (turnProof) result.turnProof = turnProof;
     if (specialActions) result.specialActions = true;
     if (completedPlayed) result.playedScore = completedPlayed.score;
-    if (completedPlayed && !specialActions && !options.evaluate) {
+    if (completedPlayed && !specialActions && !turnProof && !options.evaluate) {
       const { score, moves } = completedPlayed;
       result.review = reviewMove(root, line.score, score, moves, moves.map(toMoveInput));
     }

@@ -19,8 +19,10 @@ function sameMove(a: MoveInput, b: MoveInput) {
 /** A top move and the played line must have the same score when they start with the same action. */
 function comparison(result: WeirdAnalysis) {
   const { best, review, score, playedScore } = result;
-  if (result.specialActions || result.limitedBy || result.depth < 1 || score === null
-    || playedScore === undefined || playedScore > score) return;
+  // A proven tactical outcome gets its own explanation. A mate score in
+  // both branches alone does not establish that the player made an error.
+  if (result.turnProof || result.specialActions || result.limitedBy || result.depth < 1 || score === null
+    || playedScore === undefined || playedScore > score || score < -WEIRD_MATE / 2) return;
   if (review && (review.score !== playedScore || !review.line[0]
     || (best && sameMove(best, review.line[0]) && score !== playedScore))) return;
   return weirdMoveGrade(score, playedScore);

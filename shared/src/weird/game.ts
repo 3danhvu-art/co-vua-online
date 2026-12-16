@@ -32,6 +32,10 @@ export function viewMoves(state: WeirdState): WeirdMove[] {
 }
 
 export type MoveInput = { from: string; to: string; promotion?: Promotion; via?: MoveKind };
+export function toMoveInput(move: WeirdMove): MoveInput {
+  return { from: nameOf(move.from), to: nameOf(move.to), via: move.kind, ...(move.promotion && { promotion: move.promotion }) };
+}
+
 /** Một hành động trong ván: nước đi, đánh bài, đổi bài, nước giả Trợ Quân, chọn ô phục sinh. */
 export type WeirdAction = MoveInput | CardInput | SwapInput | GhostInput | ReviveInput;
 export const isMoveAction = (a: WeirdAction): a is MoveInput => 'from' in a;

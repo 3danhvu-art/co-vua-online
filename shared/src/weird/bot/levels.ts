@@ -6,6 +6,7 @@ import type { CardInput } from '../cards/types';
 import { MATE } from '../engine';
 import { isCardAction, isGhostAction, isMoveAction, isReviveAction, legalMoves, playAction, weirdViewStatus, withSeen, type WeirdAction } from '../game';
 import { stateFromHintSnapshot, type WeirdHintSnapshot } from '../view';
+import { cardTactic } from './cardTactics';
 import { evaluateWeirdBot } from './evaluate';
 import { searchWeirdBot, type Candidate } from './search';
 
@@ -151,8 +152,22 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
     return { actions, candidates: [] };
   }
 
+  if (level !== 'easy') {
+    // Share the turn deadline. A node-limited run gets a deterministic cap.
+    const until = start + ms * 0.06;
+    let left = Math.min(512, (opts.maxNodes ?? 512) * 4);
+    const tactical = cardTactic(view, () => left-- > 0 && now() < until);
+    if (tactical) return tactical;
+  }
+
   // Đổi bài trước (mỗi lá chờ một lượt đổi), tới khi không còn đổi có lợi.
-  for (let swap = botSwap(view); swap && act(swap); swap = botSwap(view));
+  for (let swap = botSwap(view); swap; swap = botSwap(view)) {
+    // Never trade away the last playable card by accident.
+    const step = playAction(view, swap);
+    if (!step || step === 'forbidden' || weirdViewStatus(step.state, side).over) break;
+    actions.push(swap);
+    view = step.state;
+  }
 
   // Pha đi giả của máy (không bị ngắt vì chiếu): chỉ một nước giả.
   if (activeGhost(view, side)) {

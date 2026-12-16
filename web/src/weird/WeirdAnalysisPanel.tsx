@@ -93,7 +93,7 @@ function useReviewJudgment(request: ReviewRequest | null, target?: ReviewPositio
           // A scored comparison replaces the whole report, including the bar and variation.
           // Standalone proofs without a comparison can keep a deeper compatible suggestion.
           const suggestion = deeper && !previous.limitedBy && !analysis.limitedBy
-            && previous.specialActions === analysis.specialActions && !analysis.review ? previous : analysis;
+            && previous.specialActions === analysis.specialActions && !analysis.turnProof && !analysis.review ? previous : analysis;
           cache.delete(step);
           cache.set(step, { suggestion, final: searching ? undefined : { ...analysis, kind, estimate } });
           if (cache.size > REVIEW_CACHE_LIMIT) cache.delete(cache.keys().next().value!);
@@ -177,6 +177,7 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
     : limit === 'ghost' ? 'weirdEngine.limitGhost' : 'weirdEngine.limitCard') : undefined;
 
   const ready = result && result !== 'error' ? result : undefined;
+  const proof = mode === 'review' ? ready?.turnProof : undefined;
   const suggested = ready?.actionLine ?? ready?.line ?? [];
 
   // Both numbers come from the same completed iteration as the visible depth,
@@ -191,7 +192,7 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
   };
   const afterCastle = (previous?: WeirdAction) => previous
     ? isMoveAction(previous) && previous.via === 'forceCastle' : state.extra !== null;
-  const display = (action: WeirdAction, extra = state.extra !== null) => {
+  const display = (action: WeirdAction, extra = state.extra !== null, first = true) => {
     if (isGhostAction(action)) {
       return action.ghost ? t('weirdEngine.ghostMove', action.ghost.from, action.ghost.to) : t('cards.skipGhost');
     }
@@ -202,12 +203,19 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
       const tail = [action.piece && t(PIECE_KIND[action.piece]), ...(action.targets ?? [])].filter(Boolean);
       return t(CARD[action.card].name) + (tail.length ? ` · ${tail.join(' ')}` : '');
     }
-    if (!isMoveAction(action)) return t('cards.swapTitle');
+    if (!isMoveAction(action)) {
+      if (action.swap === 'drop') return t('cards.dropNew');
+      const card = first && state.cards?.[state.turn].hand[action.swap];
+      return `${t('cards.swapTitle')} · #${action.swap + 1}${card ? ' · ' + t(CARD[card].name) : ''}`;
+    }
     if (action.via === 'pass') return t(extra ? 'weirdLocal.skipExtraMove' : 'weather.passStunned');
     const ability = action.via ? MOVE_ABILITY[action.via] : undefined;
     const promotion = action.promotion ? `=${action.promotion.toUpperCase()}` : '';
     return `${action.from} → ${action.to}${promotion}${ability ? ` · ${ABILITY_INFO[ability].name}` : ''}`;
   };
+
+  const sequence = (actions: WeirdAction[]) =>
+    actions.map((a, i) => display(a, afterCastle(actions[i - 1]), i === 0)).join(' · ');
 
   return (
     <Panel title={t(mode === 'hint' ? 'puzzleGame.hint' : 'weirdEngine.reviewLine')}>
@@ -216,7 +224,7 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
         {result === 'error' ? t('analysisFailed') : result === undefined ? t('analysisInProgress')
           : suggested.length === 0 ? limitNote ?? t('weirdEngine.noSuggestion')
           : mode === 'hint' ? <strong>{display(suggested[0])}</strong>
-          : <ol className="wcw-analysis-line">{suggested.map((action, index) => <li key={index}>{display(action, afterCastle(suggested[index - 1]))}</li>)}</ol>}
+          : <ol className="wcw-analysis-line">{suggested.map((action, index) => <li key={index}>{display(action, afterCastle(suggested[index - 1]), index === 0)}</li>)}</ol>}
         {ready && (
           <>
             {suggested.length > 0 && <p className="wcw-note" data-review-search={mode === 'review'
@@ -239,17 +247,27 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
                   )}
                   <p className="wcw-note">{t('weirdEngine.cardEstimate')}</p>
                 </>
-              ) : ready.specialActions && <p className="wcw-note">{t('weirdEngine.specialReview')}</p>}
+              ) : !proof && ready.specialActions && <p className="wcw-note">{t('weirdEngine.specialReview')}</p>}
             {played && (
               <section className={isMoveAction(played) ? 'wcw-move-grade' : undefined} data-grade={grade}>
                 <p>
                   {t('weirdEngine.playedAction', display(played))}
-                  {isMoveAction(played) && !progress?.searching && (grade && final ? (
+                  {!proof && isMoveAction(played) && !progress?.searching && (grade && final ? (
                     <> · <MoveIcon kind={grade} /> {final.estimate && '≈ '}{t(KINDS[grade].label)}
                       {final.depth !== ready.depth && <> · d{final.depth}</>}
                     </>
                   ) : <> · {t('noEvaluation')}</>)}
                 </p>
+                {proof && (
+                  <div data-turn-proof={proof.kind}>
+                    <p>{proof.kind === 'escape'
+                      ? t('weirdReview.turnEscape', sequence(proof.alternative!))
+                      : t(`weirdReview.${proof.kind}`)}</p>
+                    {(proof.kind === 'missedDraw' || proof.kind === 'escape') && (
+                      <p className="wcw-note">{t('weirdReview.refutation', sequence([...proof.defense, ...proof.reply]))}</p>
+                    )}
+                  </div>
+                )}
                 {review && final && (
                   <>
                     {final.estimate && <p className="wcw-note">{t('weirdReview.estimate')}</p>}
