@@ -88,7 +88,8 @@
 .wce-fen-box {
   width: 100%;
   min-height: 44px;
-  font-family: monospace;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--edge);

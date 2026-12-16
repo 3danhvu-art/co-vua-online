@@ -271,6 +271,9 @@ describe('Menu', () => {
   it('ẩn UI để xem nền và khôi phục bằng nút Hiện UI hoặc phím Escape', () => {
     renderMenu();
     const hideBtn = screen.getByRole('button', { name: 'Ẩn giao diện để xem nền' });
+    // Chỉ còn icon, tên nút nằm ở aria-label và tooltip.
+    expect(hideBtn.textContent).toBe('');
+    expect(hideBtn.title).toBe('Ẩn giao diện để xem nền');
     expect(document.querySelector('.wc-shell')!.className).not.toContain('wcp-bg-view');
 
     fireEvent.click(hideBtn);

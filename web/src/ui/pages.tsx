@@ -601,7 +601,7 @@ export function Menu({
             <EventsHubTrigger onOpen={() => setEventsHub({ open: true, tab: 'events' })} />
             <button
               type="button"
-              className="wc-btn wcp-hide-ui-btn"
+              className="wc-btn icon wcp-hide-ui-btn"
               onClick={() => {
                 setEventsHub((prev) => ({ ...prev, open: false }));
                 setHideUi(true);
@@ -610,7 +610,6 @@ export function Menu({
               title={t('hideUiTitle')}
             >
               <Icon name="eyeOff" />
-              <span>{t('hideUi')}</span>
             </button>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </>
