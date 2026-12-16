@@ -144,8 +144,8 @@ export default function SunMoonLivePanel({controller,state}: {controller:LiveCon
         {section==='draw'&&<>
           <div className="wcsm-row"><h3>{t[banner]}</h3><strong>{wallet.stars} {t.stars}</strong></div>
           <SkinStage banner={banner}/>
-          <div className="wcsm-row"><span>{t.pull}: <b>{wallet.misses+1}/70</b></span><span>{t.draws}: <b>{wallet.pulls}</b></span></div>
-          <progress max={70} value={wallet.misses+1} aria-label={t.pull}/>
+          <div className="wcsm-row"><span>{t.pull}: <b>{wallet.misses+1}/{state.hardPull}</b></span><span>{t.draws}: <b>{wallet.pulls}</b></span></div>
+          <progress max={state.hardPull} value={wallet.misses+1} aria-label={t.pull}/>
           <button type="button" className="wc-btn primary" disabled={!canWrite||!spending||wallet.stars===0}
             onClick={()=>void send({kind:'draw',banner})}>{v.drawAction}</button>
           <h3>{v.inventory}</h3>
@@ -193,7 +193,7 @@ export default function SunMoonLivePanel({controller,state}: {controller:LiveCon
             <dl className="wcsm-odds">
               {wallet.odds.map(item=><div key={item.item}><dt>{item.label}{item.duplicate_marks>0&&<small> · {v.duplicate}: +{item.duplicate_marks} {t.marks}</small>}</dt><dd>{pc.format(item.weight_bp/10_000)}</dd></div>)}
             </dl>
-            <p>{v.drawOdds}</p>
+            <p>{v.drawOdds.replace('{hard}',n.format(state.hardPull))}</p>
             {state.chestOdds.length>0&&<details>
               <summary>{t.odds} · {v.open}</summary>
               <dl className="wcsm-odds">{state.chestOdds.map(row=><div key={row.chest+':'+row.label}><dt>{row.title}: {row.label}</dt><dd>{pc.format(row.bp/10_000)}</dd></div>)}</dl>

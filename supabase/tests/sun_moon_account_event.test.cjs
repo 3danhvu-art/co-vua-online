@@ -84,8 +84,10 @@ test('account-scoped season: real payouts, puzzle version, online authority, off
   await aid(db,b); assert.equal((await rpc(db,'online','sun',game)).ok,true);
 
   await db.exec('reset role');
-  await db.query("update sun_moon_private.wallets set misses=69 where (season,user_id,banner)=($1,$2,'moon')",[season,a]);
+  await db.query("update sun_moon_private.seasons set soft_start=45,hard_pull=50,pity_step_bp=50 where id=$1",[season]);
+  await db.query("update sun_moon_private.wallets set misses=49 where (season,user_id,banner)=($1,$2,'moon')",[season,a]);
   await aid(db,a);
+  assert.equal((await progress(db)).hardPull,50);
   assert.equal((await progress(db)).wallet.moon.odds.find(x=>x.item==='moon-skin').weight_bp,10000);
   const draw=await rpc(db,'draw','moon');
   assert.equal(draw.result.kind,'skin');

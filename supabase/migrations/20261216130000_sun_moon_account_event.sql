@@ -23,6 +23,10 @@ create table sun_moon_private.seasons (
   guarantee_points integer not null check(guarantee_points between 1 and 10000),
   guarantee_frame text not null check(guarantee_frame='event-sun-moon'),
   free_star boolean not null default true,
+  soft_start integer not null default 60 check(soft_start between 2 and 200),
+  hard_pull integer not null default 70 check(hard_pull between 2 and 200),
+  pity_step_bp integer not null default 100 check(pity_step_bp between 0 and 5000),
+  check(soft_start<=hard_pull),
   check(guarantee_points <= 40*points_per_solve),
   check(guarantee_points <= 15*online_daily_limit*points_per_online),
   check(not enabled or (starts_at is not null and earn_ends_at is not null and spend_ends_at is not null and
@@ -97,7 +101,7 @@ create table sun_moon_private.accounts (
 create table sun_moon_private.wallets (
   season text not null, user_id uuid not null, banner text not null check(banner in ('sun','moon')),
   marks integer not null default 0 check(marks>=0), stars integer not null default 0 check(stars>=0),
-  misses integer not null default 0 check(misses between 0 and 69), pulls integer not null default 0 check(pulls>=0),
+  misses integer not null default 0 check(misses between 0 and 199), pulls integer not null default 0 check(pulls>=0),
   primary key(season,user_id,banner),
   foreign key(season,user_id) references sun_moon_private.accounts(season,user_id) on delete cascade
 );
@@ -235,7 +239,7 @@ returns boolean language sql stable set search_path='' as $$
     and not exists (select 1 from (values ('sun'),('moon')) b(banner)
       where not exists (select 1 from sun_moon_private.draw_pool d where d.season=s.id and d.banner=b.banner
         group by d.banner having sum(d.weight_bp)=10000 and count(*) filter(where d.jackpot)=1
-          and coalesce(sum(d.weight_bp) filter(where d.funds_pity),0)>=1000))
+          and coalesce(sum(d.weight_bp) filter(where d.funds_pity),0)>=(s.hard_pull-s.soft_start)*s.pity_step_bp))
     and not exists (
       select 1 from sun_moon_private.catalog c where c.season=s.id and
       ((c.kind='chest' and (
@@ -249,21 +253,21 @@ returns boolean language sql stable set search_path='' as $$
       where p.season=s.id and (c.kind in ('marks','chest') or c.duplicate_marks>=p.cost_marks))
     and not exists (
       select 1 from sun_moon_private.draw_pool p join sun_moon_private.catalog c using(season,item)
-      where p.season=s.id and ((p.jackpot and (p.weight_bp<>100 or c.kind<>'skin' or c.target is distinct from
+      where p.season=s.id and ((p.jackpot and (c.kind<>'skin' or c.target is distinct from
         case p.banner when 'sun' then 'sun-moon-day-prize' else 'sun-moon-night-prize' end)) or
         (p.funds_pity and c.kind not in ('marks','chest'))))
     and not exists (select 1 from sun_moon_private.catalog c where c.season=s.id and c.kind='skin'
       and not exists(select 1 from public.skins k where k.id=c.target and k.active and k.source='event' and k.price_wp is null))
 $$;
 
-create function sun_moon_private.odds(p_season text,p_banner text,p_misses integer)
+create function sun_moon_private.odds(s sun_moon_private.seasons,p_banner text,p_misses integer)
 returns table(item text,label text,weight_bp integer,duplicate_marks integer,kind text)
 language sql stable set search_path='' as $$
-  select d.item,c.label,case when p_misses>=69 then case when d.jackpot then 10000 else 0 end
-    when d.jackpot then d.weight_bp+greatest(0,p_misses-58)*100
-    when d.funds_pity then d.weight_bp-greatest(0,p_misses-58)*100 else d.weight_bp end, c.duplicate_marks,c.kind
+  select d.item,c.label,case when p_misses>=s.hard_pull-1 then case when d.jackpot then 10000 else 0 end
+    when d.jackpot then d.weight_bp+greatest(0,p_misses+2-s.soft_start)*s.pity_step_bp
+    when d.funds_pity then d.weight_bp-greatest(0,p_misses+2-s.soft_start)*s.pity_step_bp else d.weight_bp end, c.duplicate_marks,c.kind
   from sun_moon_private.draw_pool d join sun_moon_private.catalog c using(season,item)
-  where d.season=p_season and d.banner=p_banner
+  where d.season=s.id and d.banner=p_banner
 $$;
 
 create function sun_moon_private.roll()
@@ -332,7 +336,7 @@ begin
     'start',s.starts_at,'earnEnds',s.earn_ends_at,'spendEnds',s.spend_ends_at,
     'cost',s.marks_per_star,'solveMarks',s.marks_per_solve,'solvePoints',s.points_per_solve,
     'onlinePoints',s.points_per_online,'onlineMarks',s.marks_per_online,'onlineCap',s.online_daily_limit,
-    'onlineMinPlies',s.online_min_plies,
+    'onlineMinPlies',s.online_min_plies,'softStart',s.soft_start,'hardPull',s.hard_pull,'pityStepBp',s.pity_step_bp,
     'activity',coalesce(a.activity,0),'goal',s.guarantee_points,'mainPrize',coalesce(a.main_prize,false),
     'freeAvailable',s.free_star and not coalesce(a.free_claimed,false),
     'wallet', (select jsonb_object_agg(b.banner,jsonb_build_object(
@@ -340,7 +344,7 @@ begin
        'stars',case when forfeited then 0 else coalesce(w.stars,0) end,
        'misses',coalesce(w.misses,0),'pulls',coalesce(w.pulls,0),
        'odds',coalesce((select jsonb_agg(to_jsonb(o) order by o.item)
-         from sun_moon_private.odds(s.id,b.banner,coalesce(w.misses,0)) o),'[]'::jsonb)))
+         from sun_moon_private.odds(s,b.banner,coalesce(w.misses,0)) o),'[]'::jsonb)))
        from (values ('sun'),('moon')) b(banner)
        left join sun_moon_private.wallets w on (w.season,w.user_id,w.banner)=(s.id,u,b.banner)),
     'solved',coalesce((select jsonb_agg(puzzle_id order by puzzle_id) from sun_moon_private.solves where (season,user_id)=(s.id,u)),'[]'::jsonb),
@@ -453,7 +457,7 @@ begin
     if w.stars<1 then return jsonb_build_object('ok',false,'code','insufficient_stars'); end if;
     r:=sun_moon_private.roll();
     select ranked.item into strict reward_item from (select o.item,sum(o.weight_bp) over (order by o.item) cumulative
-       from sun_moon_private.odds(s.id,b,w.misses) o where o.weight_bp>0) ranked where ranked.cumulative>r order by ranked.cumulative limit 1;
+       from sun_moon_private.odds(s,b,w.misses) o where o.weight_bp>0) ranked where ranked.cumulative>r order by ranked.cumulative limit 1;
     select p2.jackpot into jackpot from sun_moon_private.draw_pool p2 where (p2.season,p2.banner,p2.item)=(s.id,b,reward_item);
     update sun_moon_private.wallets set stars=stars-1,pulls=pulls+1,misses=case when jackpot then 0 else misses+1 end
       where (season,user_id,banner)=(s.id,u,b);

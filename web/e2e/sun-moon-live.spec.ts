@@ -7,7 +7,7 @@ const createState=():LiveState=>({
   id:'sm-launch-v1',version:'sm-v1',phase:'earning',signedIn:true,today:'2026-12-16',
   start:'2026-12-16T00:00+07:00',earnEnds:'2026-12-31T00:00+07:00',spendEnds:'2027-01-01T00:00+07:00',
   cost:150,solveMarks:30,solvePoints:15,onlinePoints:15,onlineMarks:15,onlineCap:3,onlineMinPlies:20,
-  activity:0,goal:300,mainPrize:false,freeAvailable:true,
+  softStart:60,hardPull:70,pityStepBp:100,activity:0,goal:300,mainPrize:false,freeAvailable:true,
   wallet:{sun:{marks:0,stars:0,misses:0,pulls:0,odds:[]},moon:{marks:0,stars:0,misses:0,pulls:0,odds:[]}},
   solved:[],checkins:[],calendar:[{step:1,sun_marks:0,moon_marks:100,sun_stars:0,moon_stars:1}],
   onlineUsed:0,online:[],inventory:[],shop:[],frames:[],chestOdds:[],

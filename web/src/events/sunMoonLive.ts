@@ -8,6 +8,7 @@ export type LiveState = {
   id:string; version:string; phase:Phase; signedIn:boolean; today:string;
   start:string|null; earnEnds:string|null; spendEnds:string|null;
   cost:number; solveMarks:number; solvePoints:number; onlinePoints:number; onlineMarks:number; onlineCap:number; onlineMinPlies:number;
+  softStart:number; hardPull:number; pityStepBp:number;
   activity:number; goal:number; mainPrize:boolean; freeAvailable:boolean; wallet:Record<Banner,Wallet>; solved:string[];
   checkins:string[]; calendar:{step:number; sun_marks:number; moon_marks:number; sun_stars:number; moon_stars:number}[];
   onlineUsed:number; online:{id:string;finished_at:string}[];
@@ -39,7 +40,7 @@ function asState(value:unknown): LiveState|null {
   if (!value || typeof value!=='object') return null;
   const v=value as Partial<LiveState>;
   if(typeof v.id!=='string'||v.version!=='sm-v1'||!v.phase||!['preview','upcoming','earning','spend','closed'].includes(v.phase)
-    || typeof v.signedIn!=='boolean'||typeof v.today!=='string'||typeof v.goal!=='number'
+    || typeof v.signedIn!=='boolean'||typeof v.today!=='string'||typeof v.goal!=='number'||typeof v.hardPull!=='number'||typeof v.softStart!=='number'
     ||!Array.isArray(v.solved)||!Array.isArray(v.checkins)||!Array.isArray(v.calendar)
     ||!Array.isArray(v.online)||!Array.isArray(v.inventory)||!Array.isArray(v.shop)||!Array.isArray(v.frames)||!Array.isArray(v.chestOdds)
     ||!v.wallet||(['sun','moon'] as const).some(k=>!v.wallet?.[k]||!Array.isArray(v.wallet[k].odds))) return null;
