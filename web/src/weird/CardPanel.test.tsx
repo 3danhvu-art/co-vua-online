@@ -152,6 +152,15 @@ describe('CardPanel', () => {
     expect(backs).toEqual(['/art/cards/back.png', '/art/cards/back.png', '/art/cards/back.png']);
   });
 
+  it('queue refill keeps all shifted survivor UIDs and flips only the new tail', () => {
+    const previous: CardCode[] = ['stun','cool','fog','revive','expose'];
+    const next: CardCode[] = ['stun','fog','revive','expose','shorten'];
+    expect(reconcileHandUids(
+      {hand:previous,deckCount:10,played:1,queueCount:1}, [1,2,3,4,5],
+      {hand:next,deckCount:10,played:2,queueCount:0}, ()=>6,true,
+    )).toEqual({uids:[1,3,4,5,6],drawnUids:[6],overflowCount:0});
+  });
+
   it('reconcileHandUids: giữ UID ổn định, chỉ đánh dấu lá mới rút khi ván chạy thật và không lặp lại khi Undo', () => {
     let seq = 1;
     const alloc = () => seq++;

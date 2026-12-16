@@ -50,8 +50,18 @@ export function reconcileHandUids(
     };
   }
 
-  // Đổi bài từ hàng chờ: thay đúng ô bị đổi bằng UID mới.
+  // A real queue replacement/auto-refill removes one slot and appends the new face.
+  // Preserve the shifted survivors instead of replaying a flip on every later slot.
   if (next.queueCount < prev.queueCount && next.hand.length === prev.hand.length) {
+    const unchanged=prev.hand.every((c,i)=>c===next.hand[i]);
+    if (!unchanged && next.hand.length>0) {
+      const index=prev.hand.findIndex((_,remove)=>prev.hand.filter((_,i)=>i!==remove)
+        .every((c,i)=>c===next.hand[i]));
+      if(index>=0&&prevUids.length===prev.hand.length) {
+        const drawn=allocUid();
+        return {uids:[...prevUids.filter((_,i)=>i!==index),drawn],drawnUids:allowAnimate?[drawn]:[],overflowCount:0};
+      }
+    }
     const uids: number[] = [];
     const drawnUids: number[] = [];
     for (let i = 0; i < next.hand.length; i++) {
@@ -270,16 +280,84 @@ export function spawnOverflowFlyers(
   }
 }
 
-/** Chớp khung pixel gọn tại điểm thả khi đánh lá thành công. */
-export function spawnCastPing(x: number, y: number, category: CardCategory): void {
-  if (isReducedMotion() || typeof document === 'undefined') return;
-  const ping = document.createElement('div');
-  ping.className = 'wcw-cast-ping';
-  ping.dataset.category = category;
-  ping.style.left = `${x}px`;
-  ping.style.top = `${y}px`;
-  document.body.appendChild(ping);
-  window.setTimeout(() => ping.remove(), 300);
+/** Accepted cast handoff; independent of targeting/drag feedback. Art from PR #80's stepped comet. */
+export const CARD_CAST_MS = 190;
+export type CardCastClock = { id: number; startAt: number };
+const castFallback: Record<CardCategory, string> = {
+  control: '#f2b738', debuff: '#b975ff', buff: '#4ac0ff', support: '#45de90', tile: '#f05b76', special: '#cfd6e2',
+};
+export function playConfirmedCardLaunch(
+  id: number, hand: number, code: CardCode, targets: readonly string[] | null, category: CardCategory,
+): { clock: CardCastClock; stop: () => void } | null {
+  if (isReducedMotion()) return null;
+  const slots=[...document.querySelectorAll<HTMLElement>(`.wcw-card-slot[data-hand-index="${hand}"]`)]
+    .filter(s => s.querySelector<HTMLElement>('.wcw-gesture-card')?.dataset.card===code && s.getClientRects().length > 0);
+  // Use an unambiguous active table only; don't borrow coordinates from another game/preview.
+  if(slots.length!==1)return null;
+  const slot=slots[0],table=slot.closest<HTMLElement>('.wcw-card-table');
+  const grid=table?.querySelector<HTMLElement>('.wcw-card-surface .wcb');
+  if(!table||!grid)return null;
+  const origin=slot.getBoundingClientRect(),r=grid.getBoundingClientRect();
+  if(!origin.width||!r.width)return null;
+  const mark=targets?.find(s=>/^[a-h][1-8]$/.test(s));
+  const chosen=mark ? grid.querySelector<HTMLElement>(`[data-sq="${mark}"]`)?.getBoundingClientRect() : null;
+  if(mark && !chosen?.width)return null;
+  const from={x:origin.left+origin.width/2,y:origin.top+origin.height*.32};
+  const end=targets===null ? {...from} : {
+    x: chosen ? chosen.left+chosen.width/2 : r.left+r.width/2,
+    y: chosen ? chosen.top+chosen.height/2 : r.top+r.height/2,
+  };
+  const mx=(from.x+end.x)/2,my=Math.min(from.y,end.y)-40;
+  const left=Math.max(0,Math.floor(Math.min(from.x,end.x)-36));
+  const top=Math.max(0,Math.floor(my-36));
+  const right=Math.min(window.innerWidth,Math.ceil(Math.max(from.x,end.x)+36));
+  const bottom=Math.min(window.innerHeight,Math.ceil(Math.max(from.y,end.y)+36));
+  if(right<=left||bottom<=top)return null;
+  const canvas=document.createElement('canvas');
+  canvas.className='wcw-cast-trail';
+  canvas.dataset.cardCastId=String(id);
+  canvas.setAttribute('aria-hidden','true');
+  canvas.width=right-left;canvas.height=bottom-top;
+  canvas.style.left=`${left}px`;canvas.style.top=`${top}px`;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return null;
+  document.body.appendChild(canvas);
+  const styles=getComputedStyle(table);
+  const accent=styles.getPropertyValue(`--card-cat-${category}`).trim()||castFallback[category];
+  const hi='#fff0b5', ink='#17110d';
+  const startAt=performance.now();
+  let raf=0;let timer=0;
+  const stop=()=>{if(raf)cancelAnimationFrame(raf);if(timer)window.clearTimeout(timer);canvas.remove();};
+  const p=(x:number,y:number,w:number,h:number,c:string,a=1)=>{
+    ctx.globalAlpha=a;ctx.fillStyle=c;ctx.fillRect(Math.round(x-left),Math.round(y-top),w,h);
+  };
+  const draw=(now:number)=>{
+    if(!canvas.isConnected||isReducedMotion()){stop();return;}
+    const u=Math.min(1,(now-startAt)/CARD_CAST_MS);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(u<.35 || targets===null) {
+      // An accepted without a presented outcome spends the card, but never "hits" a square.
+      const fade=1-u, w=Math.max(1,Math.round(7*fade));
+      p(from.x-w-1,from.y-2,w*2+2,4,ink,fade);p(from.x-w,from.y-1,w*2,2,targets===null?'#ccced1':hi,fade);
+    }
+    if(targets!==null) {
+      for(let t=6;t>=0;t--){
+        const q=Math.max(0,u-t*.055),i=1-q,sz=t===0?8:t<=2?6:4;
+        const x=Math.round((i*i*from.x+2*i*q*mx+q*q*end.x)/2)*2;
+        const y=Math.round((i*i*from.y+2*i*q*my+q*q*end.y)/2)*2;
+        const a=Math.max(.2,1-t*.14);
+        p(x-sz/2-2,y-sz/2-2,sz+4,sz+4,ink,a);
+        p(x-sz/2,y-sz/2,sz,sz,t<=1?hi:accent,a);
+        // Intentionally no second target square ping: approved board art starts at the same deadline.
+      }
+    }
+    ctx.globalAlpha=1;
+    if(u>=1){stop();return;}
+    raf=requestAnimationFrame(draw);
+  };
+  raf=requestAnimationFrame(draw);
+  timer=window.setTimeout(stop,CARD_CAST_MS+100);
+  return {clock:{id,startAt},stop};
 }
 
 /** Đàn hồi lá kéo về lại đúng khe tay bài nếu hủy hoặc thả sai ô. */

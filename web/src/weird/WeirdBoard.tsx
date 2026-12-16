@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ABILITY_KINDS, type AbilityCode, type CardInput, cardTargets, type Color, type GhostInput, ghostMoves, inFogZone, isGhostActive, type MoveInput, type MoveKind, nameOf, type Promotion,
   reinforceWait, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
@@ -18,6 +18,8 @@ import { weirdBoardView } from '../ui/weird-play';
 import { type CardMode, nextSquares } from './CardPanel';
 import { type Warning, warningsOf } from './vfxPlan';
 import WeirdVfx, { type VfxShots } from './WeirdVfx';
+import ApprovedCardFog from './ApprovedCardFog';
+import type { CardLoop } from './cardPresentation';
 
 type Props = {
   state: WeirdState;
@@ -29,6 +31,7 @@ type Props = {
   fx?: MoveFx | null;
   /** VFX một lần của nước cuối (AI 2); null khi đang xem lại nước cũ. */
   vfx?: VfxShots | null;
+  cardLoops?: readonly CardLoop[];
   playVfxOnMount?: boolean;
   /** Game result for `resultSide` (default: the side at the bottom of the board). */
   result?: Outcome;
@@ -51,6 +54,16 @@ type Props = {
   onSquareInspect?: (square: string) => void;
   onSquarePreview?: (square: string | null) => void;
 };
+
+function useLiveFogCast(vfx: VfxShots|null, onMount = false) {
+  const init=useRef((vfx?.id??0)-Number(onMount));
+  const id=useRef<number|undefined>(undefined);
+  const next=vfx?.id??0;
+  if(next<init.current)id.current=undefined;
+  if(next>init.current&&vfx?.fogEntrance)id.current=next;
+  init.current=next;
+  return id.current;
+}
 
 /** Loại quân Trợ Quân và số lượt chờ (spec 3.1). */
 const REINFORCE = ['p', 'n', 'b', 'r', 'q'] as const;
@@ -177,7 +190,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
 export default function WeirdBoard({
-  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
+  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, cardLoops = [], playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
   cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, reveal = false,
 }: Props) {
   const { t } = useLocale();
@@ -290,6 +303,9 @@ export default function WeirdBoard({
     setSelected(square !== selected && pickable ? square : null);
   }
 
+  const latestFogId=useLiveFogCast(vfx,playVfxOnMount);
+  const fogBoxes=reveal?{}:fogOf(state,own);
+  const ownFogSquares=Object.keys(fogBoxes).filter(s=>view.pieces[s]?.[0]===own);
   const reach = selected ? targets(selected) : [];
   const side = orientation === 'white' ? 'w' : 'b';
   const captureAt = (sq: string) => view.pieces[sq] !== undefined && view.pieces[sq]![0] !== state.turn;
@@ -306,7 +322,7 @@ export default function WeirdBoard({
         abilities={view.abilities}
         tags={tagsOf(shown, own, t, reveal)}
         effects={effectsOf(state)}
-        fog={reveal ? {} : fogOf(state, own)}
+        fog={fogBoxes}
         ghosts={reveal ? {} : ghostsOf(state, own)}
         pieceSrc={pieceSrc}
         zombiePawns={zombiePawns}
@@ -341,7 +357,10 @@ export default function WeirdBoard({
         onMove={(from, to) => attempt(from, to)}
         label={t('weirdChessboard')}
         // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
-        overlay={<WeirdVfx state={shown} shots={vfx} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />}
+        overlay={<>
+          <WeirdVfx state={shown} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
+          <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={vfx?.cardCastStart===undefined?0:Math.max(0,190-(performance.now()-vfx.cardCastStart))} />
+        </>}
       />
       <PixelDialog
         open={choice !== null}

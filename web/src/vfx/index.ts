@@ -1,3 +1,4 @@
+import { APPROVED_CARD_LOOPS, APPROVED_CARD_SHOTS } from './approvedCards';
 import { AMBIENT, ONE_SHOT, WARN, WARN_SKILLS, warnLevel } from './effects';
 import { emblem } from './pixelfx/fx/weird/warn-frame.js';
 import { BOARD, type Cell, CELL, type Effect, type Img, type Paint, type Sprite } from './pixels';
@@ -19,6 +20,7 @@ export type PlayOptions = {
    * redraw the piece, such as 'death.burned'. The caller removes the piece when the effect starts.
    */
   sprite?: CanvasImageSource;
+  signal?: AbortSignal;
 };
 
 export const ONE_SHOT_NAMES: readonly string[] = Object.keys(ONE_SHOT);
@@ -112,7 +114,8 @@ class Stage {
   }
 
   private animated() {
-    return [...this.layers].some((l) => !l.still || l.once);
+    const now=performance.now();
+    return [...this.layers].some((l) => !l.still || l.once || l.start+l.delay>now);
   }
 
   private kick() {
@@ -168,7 +171,7 @@ class Stage {
         }
         if (t < 0) continue;
         live.push({ layer, frame: layer.still ? effect.still : Math.floor((t * effect.fps) / 1000) });
-      } else {
+      } else if (t>=0) {
         live.push({ layer, frame: layer.still ? effect.still : Math.floor((Math.max(0, t) * effect.fps) / 1000) % effect.frames });
       }
     }
@@ -194,7 +197,7 @@ function cellsOf(squares: string[], board: Board): Cell[] {
 
 /** Warm a one-shot's baked artwork before synchronizing its first frame with sound. */
 export function prepareEffect(name: string, squares: string[], board: Board, image?: CanvasImageSource): void {
-  const effect = ONE_SHOT[name];
+  const effect = ONE_SHOT[name] ?? APPROVED_CARD_SHOTS[name];
   if (!effect || effectsOff()) return;
   const cells = cellsOf(squares, board);
   if (!cells.length) return;
@@ -213,17 +216,21 @@ function effectSprite(image: CanvasImageSource): Sprite | null {
 
 /** One-shot effect, e.g. 'ability.bash', 'weather.rock'. Unknown names are ignored. Resolves when it ends. */
 export function playEffect(target: Target, name: string, squares: string[], board: Board, options: PlayOptions = {}): Promise<void> {
-  const effect = ONE_SHOT[name];
-  if (!effect || effectsOff()) return Promise.resolve();
+  const effect = ONE_SHOT[name] ?? APPROVED_CARD_SHOTS[name];
+  if (!effect || effectsOff() || options.signal?.aborted) return Promise.resolve();
   const cells = cellsOf(squares, board);
   const stage = cells.length ? stageOf(target, board) : null;
   if (!stage) return Promise.resolve();
   const sprite = options.sprite ? effectSprite(options.sprite) ?? undefined : undefined;
   return new Promise<void>((resolve) => {
-    stage.add({
+    let stop: () => void = () => {};
+    const abort=()=>{stop();done();};
+    const done=()=>{options.signal?.removeEventListener('abort',abort);resolve();};
+    stop=stage.add({
       effect, cells, sprite, once: true, still: reducedMotion(),
-      start: options.startAt ?? performance.now(), delay: options.delayMs ?? 0, done: resolve,
+      start: options.startAt ?? performance.now(), delay: options.delayMs ?? 0, done,
     });
+    options.signal?.addEventListener('abort',abort,{once:true});
   });
 }
 
@@ -233,13 +240,13 @@ export function playEffect(target: Target, name: string, squares: string[], boar
  * leave it out for an empty square.
  */
 export function startAmbient(target: Target, name: string, squares: string[], board: Board, options: Pick<PlayOptions, 'sprite' | 'startAt'> = {}): () => void {
-  const effect = AMBIENT[name];
+  const effect = AMBIENT[name] ?? APPROVED_CARD_LOOPS[name];
   if (!effect || effectsOff()) return () => {};
   const cells = cellsOf(squares, board);
   const stage = cells.length ? stageOf(target, board) : null;
   if (!stage) return () => {};
   const sprite = options.sprite ? effectSprite(options.sprite) ?? undefined : undefined;
-  return stage.add({ effect, cells, sprite, once: false, still: reducedMotion(), start: options.startAt ?? performance.now(), delay: 0 });
+  return stage.add({ effect, cells, sprite, once: false, still: reducedMotion() || effect.frames===1, start: options.startAt ?? performance.now(), delay: 0 });
 }
 
 /**

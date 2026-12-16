@@ -187,3 +187,4 @@
 .wcb-vfx canvas { position: absolute; pointer-events: none; image-rendering: pixelated; }
 .wcb-vfx .wcb-vfx-under { z-index: 0; }
 .wcb-vfx .wcb-vfx-over { z-index: 4; }
+:root[data-move-effects='off'] .wcb-vfx canvas { visibility: hidden; }
