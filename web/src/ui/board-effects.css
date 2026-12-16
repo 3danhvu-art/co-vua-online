@@ -319,7 +319,9 @@
   50% { transform: scale(1.08); }
 }
 
-:is(:root, *)[data-skin='minimalist'] :is(.wcc-piece, .wcb-piece img, .wcb-sq, .wcb-sq.tgt::after) {
+:is(:root, *)[data-skin='minimalist'] :is(.wcc-piece, .wcb-piece img, .wcb-sq),
+/* Giả phần tử không được nằm trong :is(), nên ô đích phải có dòng riêng, nếu không nó vẫn nhận pixelated của bản gốc. */
+:is(:root, *)[data-skin='minimalist'] .wcb-sq.tgt::after {
   image-rendering: auto;
 }
 :is(:root, *)[data-skin='minimalist'] [data-piece] {

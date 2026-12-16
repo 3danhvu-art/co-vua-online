@@ -21,7 +21,9 @@
   width: calc(1440 * var(--S));
   height: calc(900 * var(--S));
 }
-.wcm-stage :is(i, .wcm-sail, .wcm-flock) {
+/* :where giữ độ ưu tiên ở mức một class, để quy tắc riêng của từng vật (cỡ ô lặp của vệt sáng mặt nước, hai nét chữ thập
+ * của tia tuyết loé, khung 0 x 0 của đàn hải âu) đè được cỡ mặc định này. :is() từng nâng nó lên hai class và đè mất. */
+.wcm-stage :where(i, .wcm-sail, .wcm-flock) {
   position: absolute;
   left: calc(var(--x, 0) * var(--S));
   top: calc(var(--y, 0) * var(--S));
