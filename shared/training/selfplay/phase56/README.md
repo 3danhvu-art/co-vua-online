@@ -41,9 +41,33 @@ Trong 289 thế còn lại, ở mức 96 nút có 40 thế cho phép đối th�
 | 12905 | Đen | a5–a4 | e6–a6 | a5–b5 |
 | 13872 | Trắng | b1–c2 | g3–d3 | b1–a1 |
 
-Các nước thay thế chỉ được xác minh là tránh thua ngay trước nước đáp trên bàn. Chưa biết có giữ hòa hoặc thắng được hay không. Việc thử thêm thẻ trong tay và hàng chờ ở các thế còn lại chưa tìm được đường tránh tương tự. Phép thử không vét cạn mọi hoán vị đổi bài, nước nối tiếp hoặc phản công bằng thẻ, nên chưa thể kết luận 37 thế đó đều thua bắt buộc.
+Lần kiểm tra đầu chỉ thử một số cách đổi thẻ. Lần kiểm tra bổ sung dưới đây xét trọn lượt của cả hai bên và giữ nguyên các ván gốc.
 
-Thế 13337 là ví dụ cần lưu ý. Ở 384 nút và trong lần đo bot Khó với ngân sách thật 2,8 giây, Trắng đánh Sương Mù. Đen vẫn có thể chiếu hết bằng f2–h2 hoặc a6–h6. Tệp `timing.json` ghi lại bốn lần chạy Node theo đồng hồ thực, mỗi thế một lần. Đây là kiểm tra chẩn đoán riêng, phụ thuộc phần cứng.
+### Kiểm tra bổ sung 5.6 · Có cách tránh thua ngay không?
+
+**Trong 40 thế ban đầu, 36 thế không có cách tránh thua trong lượt hiện tại hoặc lượt đáp kế tiếp.** Ba thế trong bảng có nước thoát. Thế 12946 có cách hòa ngay mà bot bỏ sót ở cả 96 nút, 384 nút và lần đo theo đồng hồ. Tăng ngân sách tìm kiếm không giải quyết được lỗi chọn thẻ này.
+
+| Nhóm phát hiện ở mức 96 nút | Số thế | Không tránh được | Thoát qua lượt đáp | Hòa ngay |
+| --- | ---: | ---: | ---: | ---: |
+| Nước đáp trên bàn, thế gốc không bị che | 40 | 36 | 3 | 1 |
+| Nước đáp trên bàn, thế gốc có thông tin ẩn (12503) | 1 | 1 | 0 | 0 |
+| Phải dùng thẻ rồi đi quân để thắng (13176) | 1 | 1 | 0 | 0 |
+| **Tổng** | **42** | **38** | **3** | **1** |
+
+- **12946** · Đen hết nước đi quân và không bị chiếu. Đổi lá Choáng ở vị trí thứ năm lấy Phục Sinh trong hàng chờ khiến Đen hết cả lá tính nước, ván hòa ngay. Bot đổi lá Thanh Tẩy ở vị trí thứ hai rồi đánh Choáng vào h3, để Trắng chiếu hết bằng h6–g7. Đây là đường hòa bằng đổi bài duy nhất tìm được trong 13 thế chỉ còn thẻ. Cả trên bàn thật lẫn góc nhìn riêng của bot, có 15 nhánh thua và 1 nhánh hòa sau khi gộp trạng thái trùng nhau. Hàm `botSwap` hiện ưu tiên giữ lá theo bảng giá trị trước khi tìm nước.
+- **12301** · Đen đang bị chiếu. Đổi mất lá Dời Ô ở vị trí thứ hai khiến Đen thua ngay. Cần phân biệt hai trường hợp trước khi cho bot chủ động đổi lá cuối cùng dùng được.
+- **13176** · Trắng chỉ có thể dùng Dời Ô từ h5 sang g7. Đen có thể dùng Rút Ngắn ở e1 rồi đi b4–c4 chiếu hết. Trong ván gốc, Đen đã chọn nước khác. Đây là phản công tìm thấy khi kiểm tra lại.
+- **13337** · Sau Sương Mù, Đen vẫn thấy hai nước chiếu hết f2–h2 và a6–h6. Cả 40 cách kết thúc lượt của Trắng đã kiểm tra đều cho phép đối thủ thắng ngay.
+
+**Cách kiểm tra.** Phát lại 304 thế khó và lượt đầu của bản mới. Với các thế chưa thấy nước thắng trực tiếp trên bàn, thử thêm một đường lấy thẻ trong hàng chờ bằng cách liên tục đổi ô đầu tiên. Phép sàng lọc tìm được 42 thế có đòn thắng cụ thể. 262 thế còn lại có thể vẫn có đòn thắng theo cách đổi bài khác.
+
+Trong 38 thế không tránh được thất bại, đã kiểm tra 809 nhánh phòng thủ sau khi gộp trạng thái trùng. Một nhánh tự thua ngay khi đổi bài, 807 nhánh bị bác bỏ bằng một hành động và một nhánh cần chuỗi hai hành động.
+
+Ở từng thế có đòn thắng, duyệt các cách phòng thủ đến hết lượt, gồm đổi hoặc bỏ thẻ chờ, chọn mục tiêu, năm loại quân tiếp viện, đi giả, nước nối tiếp và phục sinh. Xét cả nước trên bàn thật và nước nhìn thấy được cho bên thủ. Bên đáp chỉ đi theo góc nhìn của họ. Mọi hành động đều qua `playAction`, mọi kết quả đều qua `weirdStatus`. Gộp các trạng thái trung gian trùng nhau kể cả lịch sử lặp thế, bài và thời tiết. Dừng tại cách thoát đầu tiên hoặc sau khi đã bác bỏ tất cả cách phòng thủ. Nếu vượt giới hạn tìm kiếm, chương trình báo lỗi và không kết luận.
+
+Kết luận chỉ áp dụng với bộ bài và diễn biến thời tiết đã lưu. Một cách thoát qua lượt đáp chưa bảo đảm hòa hoặc thắng ván. Không dùng dữ liệu ẩn để lập lượt bot. Các phép thử này không cộng thêm ván vào 800 ván đối kháng.
+
+**Đo theo đồng hồ.** `timing.json` lưu bốn lần đo ban đầu. `pressure-clock.jsonl` lưu 61 lần đo mới trong Node, mỗi thế một lần với bot Khó và ngân sách 2,8 giây. Mẫu là hợp của 40 thế ban đầu, 13 thế chỉ còn thẻ và 15 thế gốc có thông tin ẩn, có 7 thế trùng nhóm. Còn 38/61 thế cho phép thắng ngay bằng nước trên bàn, gồm 37/40 thế ban đầu và thế 12503. Con số này chỉ tính nước đáp trực tiếp, chưa tính chuỗi thẻ ở 13176. Thời gian và lựa chọn có thể thay đổi theo máy. Chưa đo FPS trình duyệt trong phần bổ sung này.
 
 ## Sương Mù và Trợ Quân
 
@@ -68,4 +92,18 @@ P=shared/training/selfplay/phase56
 python3 -B "$P/report.py" --jobs 4
 python3 -B "$P/reproduce.py" "$(mktemp -d)" --jobs 4
 node_modules/.bin/tsx "$P/timing.ts" "$P/games.jsonl.gz"
+```
+
+Kiểm tra bổ sung dùng bản ghi đồng hồ đã lưu. Mỗi dòng trong `pressure.jsonl` ghi quyết định 96 nút, đòn thắng tìm được, quyết định 384 nút, nước đáp trực tiếp nếu có và kết quả duyệt các cách phòng thủ. `tested` đếm các nhánh phòng thủ đã bị bác bỏ trước khi tìm được đường thoát hoặc duyệt hết. `selfLoss` đếm các nhánh tự kết thúc bằng thua. `multi` đếm các nhánh mà chuỗi đáp tìm được có nhiều hành động.
+
+```sh
+P=shared/training/selfplay/phase56
+# Kiểm tra nhanh 13 thế chỉ còn thẻ và hai trường hợp đổi lá cuối
+node_modules/.bin/tsx "$P/pressure.ts" "$P/games.jsonl.gz" --swaps
+# Duyệt đủ 304 thế và so với kết quả đã lưu
+result=$(mktemp)
+node_modules/.bin/tsx "$P/pressure.ts" "$P/games.jsonl.gz" "$P/probes.jsonl.gz" "$P/pressure-clock.jsonl" > "$result" &&
+  cmp "$result" "$P/pressure.jsonl"
+# Đo lại riêng 61 thế nếu cần, không ghi đè dữ liệu gốc
+node_modules/.bin/tsx "$P/timing.ts" "$P/games.jsonl.gz" "$P/pressure-clock.jsonl"
 ```
