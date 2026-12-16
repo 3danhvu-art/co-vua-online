@@ -23,6 +23,8 @@ Cả hai hướng chính đều được dùng làm avatar. Với ảnh nhân v�
 
 - **Nhật:** đá ngà và vàng hổ phách; trâm mặt trời có cánh vàng. Hai file chính: `chibi-gon-nhat.png` và `it-nhat.png`. Bản chuẩn: `nu-than-nhat.png`.
 - **Nguyệt:** lam đêm và lam bạc; trâm trăng ôm tinh thể. Hai file chính: `chibi-gon-nguyet.png` và `it-nguyet.png`. Bản chuẩn: `nu-than-nguyet.png`.
-- **Khung:** lớp PNG riêng, bát giác; lam ở trên, vàng ở dưới theo [skin trong game](../../web/public/art/skins/sun-moon-goddess). Không đổi các mẫu Mã Hoàng Hôn, Ấn Nhật Nguyệt hoặc khung đã lưu khi phát triển thêm chân dung.
+- **Hai khung đã duyệt (VFX 2, ngày 16/12/2026):** Nhật và Nguyệt là hai lớp khung **vuông** độc lập, theo [skin Nhật Nguyệt trong game](../../web/public/art/skins/sun-moon-goddess). Nhật dùng phù điêu đền, cánh vàng, vệt lửa đi lên và huy hiệu tỏa tia. Nguyệt dùng dây bạc, trăng khuyết và các pha trăng, không dùng họa tiết máy móc.
+- **Tệp để tích hợp khi được duyệt đưa lên web:** trong gói `bo-khung-nhat-nguyet-vfx2.zip`, dùng `assets/khung-nhat-dong.webp` và `assets/khung-nguyet-dong.webp` cho Full Motion; dùng `assets/khung-nhat.png` và `assets/khung-nguyet.png` cho chế độ tĩnh/giảm chuyển động. Mặc định Theo hệ thống tôn trọng cài đặt giảm chuyển động. Mỗi khung là lớp trong suốt 192 × 192, vòng lặp 5,76 giây; giữ ảnh đại diện đứng yên bên dưới và kiểm tra không che mặt. `khung-nhat-nguyet-vfx2.gif` chỉ là ảnh minh họa ghép, không dùng làm lớp khung.
+- **Lưu trữ:** khung bát giác lam/vàng chung và cặp khung vuông VFX 1 là các bản thử cũ, không dùng mặc định. Giữ nguyên các mẫu Mã Hoàng Hôn, Ấn Nhật Nguyệt và hai phong cách avatar đã chốt.
 
 Tài liệu này chốt hướng mỹ thuật; không thay đổi avatar đang chạy trên web.
