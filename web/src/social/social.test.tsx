@@ -110,7 +110,7 @@ describe('InboxButton', () => {
       <MemoryRouter initialEntries={['/menu']}>
         <SocialProvider client={fake.client} userId={ME}>
           <Routes>
-            <Route path="/menu" element={<InboxButton onOpenNotices={onOpenNotices} />} />
+            <Route path="/menu" element={<><InboxButton onOpenNotices={onOpenNotices} /><Where /></>} />
             <Route path="*" element={<Where />} />
           </Routes>
         </SocialProvider>
@@ -134,7 +134,7 @@ describe('InboxButton', () => {
     expect(within(dialog).getByText('Minh')).toBeTruthy();
     expect(within(dialog).getByText('2 tin chưa đọc')).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Vào trận' }));
-    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/room/ABCD'));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/menu?room=ABCD'));
     expect(fake.calls).toContainEqual({ name: 'respond_match_invite', args: { p_invite: 'inv-1', p_accept: true } });
   });
 
