@@ -2,6 +2,7 @@ import { LanguagePicker, useLocale } from '../i18n/LocaleProvider';
 /** Shared WeirdChess chrome: icons, avatar, top bar, theme toggle. */
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router';
+import { AVATAR_PIECE, type AvatarId, type FrameId } from '../app/profileLook';
 import type { Theme } from './theme';
 import { useSkin } from './SkinProvider';
 
@@ -54,6 +55,25 @@ export function PixelAvatar({ name, size = 56, tone = 'var(--accent)' }: { name:
       <rect x="-1" y="-1" width="7" height="7" fill="var(--panel-2)" />
       {cells.map(([x, y], i) => <rect key={i} x={x} y={y} width="1" height="1" fill={tone} />)}
     </svg>
+  );
+}
+
+/**
+ * Avatar người chơi đã chọn trong Cài đặt, kèm khung. 'auto' giữ hoạ tiết sinh từ tên.
+ * Khung vẽ bằng CSS (`.wc-frame[data-frame]`), màu lấy từ token --frame-*.
+ */
+export function ProfileAvatar({ name, avatar = 'auto', frame = 'none', size = 56 }: {
+  name: string; avatar?: AvatarId; frame?: FrameId; size?: number;
+}) {
+  const { t } = useLocale();
+  return (
+    <span className="wc-frame" data-frame={frame}>
+      {avatar === 'auto' ? (
+        <PixelAvatar name={name} size={size} />
+      ) : (
+        <img className="wc-avatar wc-avatar-piece" src={`/art/pieces/w${AVATAR_PIECE[avatar]}.png`} width={size} height={size} alt={t('avatarFor0', name)} />
+      )}
+    </span>
   );
 }
 

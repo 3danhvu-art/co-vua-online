@@ -9,7 +9,9 @@ import { SOUND_PACK_LABELS, type SoundPackId } from '../audio/themes';
 import { GUEST_ELO_LIMIT } from '../bot/engine';
 import IconStylePicker from './IconStylePicker';
 import type { IconStyle } from './GameIcon';
-import { Icon, Panel, PixelAvatar, ThemeToggle, TopBar } from './components';
+import { Icon, Panel, ThemeToggle, TopBar } from './components';
+import { AccountPanelBody, type ProfileActions, type ProfileLook } from './ProfileEditor';
+import type { AvatarId, FrameId } from '../app/profileLook';
 import { ABILITY, type AbilityCode, type PieceCode } from './game-data';
 import type { Theme, ThemeChoice } from './theme';
 import { useSkin } from './SkinProvider';
@@ -535,7 +537,7 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
 /* ================= Main menu ================= */
 
 export type MenuProps = Chrome & {
-  profile: { name: string; ratingWeird: number | null; ratingClassic: number; title?: string | null };
+  profile: { name: string; ratingWeird: number | null; ratingClassic: number; title?: string | null; avatar?: AvatarId; frame?: FrameId };
   weirdRanked?: boolean;
   searching: number | null;
   /** Hàng đang chờ, để hiện "đang tìm" đúng mục Casual hay Rank. */
@@ -616,7 +618,7 @@ export function Menu({
       />
       <main className="wcp-menu">
         <div className="wcp-ranked">
-          <PlayerCard name={profile.name} title={profile.title} ratingClassic={profile.ratingClassic} ratingWeird={profile.ratingWeird} />
+          <PlayerCard name={profile.name} avatar={profile.avatar} frame={profile.frame} title={profile.title} ratingClassic={profile.ratingClassic} ratingWeird={profile.ratingWeird} />
 
           <section className="wc-panel wcp-casual" aria-labelledby="casual-title">
             <div className="wcp-section-head">
@@ -810,7 +812,7 @@ function SoundPackPicker() {
 
 export function SettingsPage({
   theme, onToggleTheme, themeChoice, onTheme, settings, onChange, name, onSignOut, backTo, skinPicker,
-  onReplayAccountTour, onResetWeirdTour,
+  onReplayAccountTour, onResetWeirdTour, look, profileActions,
 }: Chrome & {
   themeChoice: ThemeChoice;
   onTheme: (c: ThemeChoice) => void;
@@ -823,6 +825,9 @@ export function SettingsPage({
   skinPicker?: ReactNode;
   onReplayAccountTour?: () => void;
   onResetWeirdTour?: () => void;
+  /** Avatar, khung và lần đổi tên gần nhất; có cả `profileActions` thì hiện nút Chỉnh hồ sơ. */
+  look?: ProfileLook;
+  profileActions?: ProfileActions;
 }) {
   const tr = useCopy();
   const { t, locale } = useLocale();
@@ -934,8 +939,7 @@ export function SettingsPage({
 
           {name !== undefined && (
             <Panel title={t('account')}>
-              <p className="wcp-account"><PixelAvatar name={name} size={40} /> {t('signedInAs')} <b>{name}</b></p>
-              {onSignOut && <button className="wc-btn danger" onClick={onSignOut}>{t('signOut')}</button>}
+              <AccountPanelBody name={name} look={look} actions={profileActions} onSignOut={onSignOut} />
             </Panel>
           )}
         </div>
