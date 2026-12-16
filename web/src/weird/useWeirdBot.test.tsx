@@ -188,7 +188,7 @@ describe('applyBotActions', () => {
     const ghost = applyBotActions(state, [{ card: 'reinforce', hand: 0, targets: ['d3'], piece: 'n' }], [candidate({ from: 'e2', to: 'e4' })]);
     expect(ghost.actions).toEqual([{ card: 'reinforce', hand: 0, targets: ['d3'], piece: 'n' }, { ghost: null }]);
     expect(ghost.state.turn).toBe('b');
-    expect(ghost.state.cards!.ghost).toMatchObject({ color: 'w', turns: 2 });
+    expect(ghost.state.cards!.ghost).toMatchObject({ color: 'w', turns: 3 });
     expect(at(ghost.state, 'e2')?.type).toBe('p');
   });
 
@@ -297,8 +297,8 @@ describe('useWeirdBot', () => {
       return ghost.state;
     }
     const knight = stateFor('n'), queen = stateFor('q');
-    expect(knight.cards?.ghost?.turns).toBe(2);
-    expect(queen.cards?.ghost?.turns).toBe(7);
+    expect(knight.cards?.ghost?.turns).toBe(3);
+    expect(queen.cards?.ghost?.turns).toBe(8);
     const { create, workers } = fakeWorkers();
     const { rerender } = renderHook(({ state }) =>
       useWeirdBot({ state, botSide: 'b', level: 'medium', onPlayed: vi.fn(), createWorker: create }),
