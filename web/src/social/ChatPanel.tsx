@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
-import { PixelAvatar } from '../ui/components';
+import PlayerAvatar from './PlayerAvatar';
 import {
   type DirectMessage, type Friend, loadConversation, markConversationRead, MESSAGE_LIMIT, sendDirectMessage,
 } from './api';
@@ -108,7 +108,7 @@ export default function ChatPanel({ friend, onBack }: { friend: Friend; onBack?:
     <section className="wc-panel wcs-chat" aria-label={t('social.chatWith', friend.name)}>
       <header className="wcs-chat-head">
         {onBack && <button type="button" className="wc-btn wcs-chat-back" onClick={onBack}>{t('social.back')}</button>}
-        <PixelAvatar name={friend.name} size={40} />
+        <PlayerAvatar userId={friend.userId} name={friend.name} size={40} />
         <span className="wcs-row-main">
           <strong>{friend.name}</strong>
           <small>{t('social.rating', friend.rating)}</small>

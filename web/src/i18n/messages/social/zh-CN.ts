@@ -62,6 +62,7 @@ export default {
   "social.you": "你",
   "social.unreadBadge": "{0} 条未读消息",
   "social.inviteTitle": "邀请好友进入房间 {0}",
+  "social.inviteFriends": "邀请好友",
   "social.invite": "邀请",
   "social.invited": "已邀请",
   "social.inviteHint": "邀请 10 分钟后失效。",

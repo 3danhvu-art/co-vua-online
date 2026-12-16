@@ -84,6 +84,7 @@
   background: var(--panel);
 }
 .wcc-player > span { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.wcc-player .wcc-side-king { flex: none; margin-inline-end: -4px; }
 .wcc-player strong { font-variant-numeric: tabular-nums; }
 .wcc-player strong.wcc-clock-low { color: var(--danger); }
 .wcc-player.active strong { padding-inline: 6px; background: var(--band); color: var(--band-ink); }

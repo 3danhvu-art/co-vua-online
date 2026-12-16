@@ -61,6 +61,7 @@ export default {
   "social.you": "Bạn",
   "social.unreadBadge": "{0} tin chưa đọc",
   "social.inviteTitle": "Mời bạn vào phòng {0}",
+  "social.inviteFriends": "Mời bạn bè",
   "social.invite": "Mời",
   "social.invited": "Đã mời",
   "social.inviteHint": "Lời mời hết hạn sau 10 phút.",

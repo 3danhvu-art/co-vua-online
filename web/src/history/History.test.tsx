@@ -31,6 +31,16 @@ describe('lịch sử', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Về đầu' }));
     expect(screen.getByRole('status').textContent).toBe('Bắt đầu');
   });
+  it('ghi rõ ván giao lưu và thời gian trận, không hiện +0 Elo', async () => {
+    const casual = { ...row, id: 'g2', rated: false, integrity_reason: null, time_control: '10+5', white_after: 1200, black_after: 1200 };
+    expect(toPastGame(casual, 'me')).toMatchObject({ kind: 'casual', timeControl: '10+5', delta: 0 });
+    expect(toPastGame({ ...casual, integrity_reason: 'repeated_pair' }, 'me').kind).toBe('unrated');
+    expect(toPastGame(row, 'me')).toMatchObject({ kind: 'ranked', timeControl: null });
+    render(<History load={async () => [toPastGame(casual, 'me')]} onBack={() => {}} />);
+    expect(await screen.findByText('Giao lưu · 10+5')).toBeTruthy();
+    expect(screen.getByText('Không tính Elo')).toBeTruthy();
+    expect(screen.queryByText('+0 Elo')).toBeNull();
+  });
   it('chưa có ván nào', async () => {
     render(<History load={async () => []} onBack={() => {}} />);
     expect(await screen.findByText('Bạn chưa có ván online nào.')).toBeTruthy();

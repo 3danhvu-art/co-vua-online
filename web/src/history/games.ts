@@ -13,6 +13,11 @@ export type GameRow = {
   black_before: number;
   black_after: number;
   finished_at: string;
+  /** Có từ migration game_integrity; thiếu (dữ liệu cũ) thì coi là ván xếp hạng. */
+  rated?: boolean | null;
+  integrity_reason?: string | null;
+  /** Có từ migration game_time_control, ví dụ "10+5". */
+  time_control?: string | null;
   white: { display_name: string } | null;
   black: { display_name: string } | null;
 };
@@ -27,6 +32,9 @@ export type PastGame = {
   rating: number;
   delta: number;
   finishedAt: string;
+  /** casual: ván giao lưu; unrated: ván xếp hạng bị luật chống cày điểm bỏ tính Elo. */
+  kind: 'ranked' | 'casual' | 'unrated';
+  timeControl: string | null;
 };
 
 export function toPastGame(row: GameRow, userId: string): PastGame {
@@ -42,6 +50,8 @@ export function toPastGame(row: GameRow, userId: string): PastGame {
     rating: after,
     delta: after - before,
     finishedAt: row.finished_at,
+    kind: row.rated !== false ? 'ranked' : row.integrity_reason ? 'unrated' : 'casual',
+    timeControl: row.time_control ?? null,
   };
 }
 

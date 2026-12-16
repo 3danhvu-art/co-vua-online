@@ -1,6 +1,7 @@
 import type { Color, DrawReason, Promotion } from './rules';
 
-export type PlayerInfo = { userId: string; name: string; rating: number };
+/** avatar/frame là id hồ sơ (xem profile_look); null hoặc thiếu thì web vẽ avatar theo tên, không khung. */
+export type PlayerInfo = { userId: string; name: string; rating: number; avatar?: string | null; frame?: string | null };
 
 export type EndReason = 'checkmate' | DrawReason | 'timeout' | 'resign' | 'agreement' | 'abandon' | 'aborted';
 export type EngineReviewStatus = 'pending' | 'reviewed' | 'insufficient' | 'failed' | 'not_configured';

@@ -958,6 +958,8 @@ export default {
   "room.error.busy": "Der Gastgeber spielt gerade eine andere Partie.",
   "room.error.unsupported": "Weird online ist noch nicht offen, Räume sind vorerst nur klassisch.",
   "online.casualTag": "Casual",
+  "history.ranked": "Gewertet",
+  "history.unrated": "Nicht gewertet",
   "online.roomTag": "Raum {0}",
   "nav.playWithBot": "Gegen Bot spielen",
   "nav.twoPlayer": "2-Spieler-Partie",
