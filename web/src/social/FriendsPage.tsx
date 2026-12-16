@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
 import { PixelAvatar, PixelDialog } from '../ui/components';
+import { PixelScroll } from '../ui/PixelScroll';
 import {
   type BlockedPlayer, blockUser, type Friend, isUserId, listBlocked, listFriends, type PlayerHit, removeFriend,
   respondFriendRequest, searchPlayers, sendFriendRequest, unblockUser,
 } from './api';
 import ChatPanel from './ChatPanel';
 import { useSocial } from './SocialContext';
-import { useSocialError } from './shared';
+import { FriendsIcon, useSocialError } from './shared';
 import './social.css';
 
 type Tab = 'friends' | 'requests' | 'blocked';
@@ -136,59 +137,49 @@ export default function FriendsPage() {
     }
   }
 
-  return (
-    <div className={`wcs-page${chatting ? ' chatting' : ''}`}>
-      <div className="wcs-side">
-        <h1 className="wcs-title">{t('social.title')}</h1>
+  const listLabel = t('social.listTitle');
+  const stats = [
+    ['friends', friends.length, t('social.statFriends')],
+    ['requests', incoming.length, t('social.statRequests')],
+    ['unread', social.summary.unreadMessages, t('social.statUnread')],
+  ] as const;
 
-        <section className="wc-panel wcs-search" aria-labelledby="wcs-search-label">
-          <label className="wc-field" htmlFor="wcs-search-input">
-            <span id="wcs-search-label">{t('social.searchLabel')}</span>
-            <input
-              id="wcs-search-input"
-              type="search"
-              value={query}
-              maxLength={20}
-              autoComplete="off"
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          {query.trim().length < 2 && <p className="wc-hint">{t('social.searchHint')}</p>}
-          {searching && <p className="wc-hint" role="status">{t('social.searching')}</p>}
-          {!searching && hits?.length === 0 && <p className="wc-hint" role="status">{t('social.searchEmpty')}</p>}
-          {hits && hits.length > 0 && (
-            <ul className="wcs-list" aria-label={t('social.searchLabel')}>
-              {hits.map((hit) => (
-                <li key={hit.userId} className="wcs-row">
-                  <PixelAvatar name={hit.name} size={36} />
-                  <span className="wcs-row-main">
-                    <strong>{hit.name}</strong>
-                    <small>{t('social.rating', hit.rating)}</small>
-                  </span>
-                  <span className="wcs-row-actions">{relationAction(hit)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+  return (
+    <div className={`wcfr-page${chatting ? ' chatting' : ''}`}>
+      <header className="wcfr-head">
+        <div className="wcfr-head-copy">
+          <h1 className="wcfr-title"><FriendsIcon />{t('social.title')}</h1>
+          <p>{t('social.subtitle')}</p>
+        </div>
+        <ul className="wcfr-stats" aria-label={t('social.statsLabel')}>
+          {stats.map(([key, value, label]) => (
+            <li key={key} className={value > 0 && key !== 'friends' ? 'hot' : undefined}>
+              <strong>{value}</strong>
+              <span>{label}</span>
+            </li>
+          ))}
+        </ul>
+      </header>
+
+      <section className="wc-panel wcfr-people" aria-labelledby="wcfr-people-title">
+        <h2 className="wc-panel-title" id="wcfr-people-title">{listLabel}</h2>
+        <fieldset className="wc-seg wcs-tabs" aria-label={listLabel}>
+          {([
+            ['friends', t('social.tabFriends', friends.length)],
+            ['requests', t('social.tabRequests', incoming.length + outgoing.length)],
+            ['blocked', t('social.tabBlocked')],
+          ] as const).map(([value, label]) => (
+            <label key={value}>
+              <input type="radio" name="wcs-tab" checked={tab === value} onChange={() => setTab(value)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
 
         {notice && <p className="wc-hint wcs-notice" role="status">{notice}</p>}
         {error && <p className="wc-error" role="alert">{error}</p>}
 
-        <section className="wc-panel wcs-lists">
-          <fieldset className="wc-seg wcs-tabs" aria-label={t('social.title')}>
-            {([
-              ['friends', t('social.tabFriends', friends.length)],
-              ['requests', t('social.tabRequests', incoming.length + outgoing.length)],
-              ['blocked', t('social.tabBlocked')],
-            ] as const).map(([value, label]) => (
-              <label key={value}>
-                <input type="radio" name="wcs-tab" checked={tab === value} onChange={() => setTab(value)} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
-
+        <PixelScroll className="wcfr-scroll" label={listLabel}>
           {people === null && !error && <p className="wc-hint" role="status">{t('social.loading')}</p>}
 
           {people && tab === 'friends' && (friends.length === 0
@@ -223,7 +214,7 @@ export default function FriendsPage() {
             : (
               <ul className="wcs-list">
                 {incoming.map((p) => (
-                  <li key={p.userId} className="wcs-row">
+                  <li key={p.userId} className="wcs-row wcfr-wrap">
                     <PixelAvatar name={p.name} size={36} />
                     <span className="wcs-row-main">
                       <strong>{p.name}</strong>
@@ -266,14 +257,68 @@ export default function FriendsPage() {
                 ))}
               </ul>
             ))}
-        </section>
-      </div>
+        </PixelScroll>
+      </section>
 
-      <div className="wcs-main">
+      <div className="wcfr-main">
         {chatting
           ? <ChatPanel key={chatting.userId} friend={chatting} onBack={() => openChat(null)} />
-          : <section className="wc-panel wcs-chat wcs-chat-empty"><p className="wc-hint">{t('social.chatPick')}</p></section>}
+          : (
+            <section className="wc-panel wcs-chat wcfr-pick">
+              <div className="wcfr-pick-stage" aria-hidden>
+                <img src="/art/pieces/wn.png" alt="" />
+                <img src="/art/pieces/bq.png" alt="" />
+                <img src="/art/pieces/wb.png" alt="" />
+              </div>
+              <p className="wcfr-pick-title">{t('social.chatPick')}</p>
+              {people && friends.length === 0 && <p className="wc-hint">{t('social.chatPickNoFriends')}</p>}
+            </section>
+          )}
       </div>
+
+      <aside className="wcfr-aside">
+        <section className="wc-panel wcs-search wcfr-search" aria-labelledby="wcs-search-label">
+          <h2 className="wc-panel-title" id="wcs-search-label">{t('social.searchLabel')}</h2>
+          <label className="wcs-visually-hidden" htmlFor="wcs-search-input">{t('social.searchLabel')}</label>
+          <input
+            id="wcs-search-input"
+            className="wcfr-search-input"
+            type="search"
+            value={query}
+            maxLength={20}
+            autoComplete="off"
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query.trim().length < 2 && <p className="wc-hint">{t('social.searchHint')}</p>}
+          {searching && <p className="wc-hint" role="status">{t('social.searching')}</p>}
+          {!searching && hits?.length === 0 && <p className="wc-hint" role="status">{t('social.searchEmpty')}</p>}
+          {hits && hits.length > 0 && (
+            <PixelScroll className="wcfr-scroll" label={t('social.searchLabel')}>
+              <ul className="wcs-list" aria-label={t('social.searchLabel')}>
+                {hits.map((hit) => (
+                  <li key={hit.userId} className="wcs-row">
+                    <PixelAvatar name={hit.name} size={36} />
+                    <span className="wcs-row-main">
+                      <strong>{hit.name}</strong>
+                      <small>{t('social.rating', hit.rating)}</small>
+                    </span>
+                    <span className="wcs-row-actions">{relationAction(hit)}</span>
+                  </li>
+                ))}
+              </ul>
+            </PixelScroll>
+          )}
+        </section>
+
+        <section className="wc-panel wcfr-how" aria-labelledby="wcfr-how-title">
+          <h2 className="wc-panel-title" id="wcfr-how-title">{t('social.howTitle')}</h2>
+          <ol>
+            <li>{t('social.how1')}</li>
+            <li>{t('social.how2')}</li>
+            <li>{t('social.how3')}</li>
+          </ol>
+        </section>
+      </aside>
 
       <PixelDialog
         open={confirm !== null}

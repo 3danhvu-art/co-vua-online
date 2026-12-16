@@ -19,6 +19,7 @@ import type { MessageKey } from '../i18n/messages/vi';
 import { WpointChip } from '../shop/WalletContext';
 import EventsModal from '../events/EventsModal';
 import { LobbyEventsPanel } from '../events/LobbyEventsPanel';
+import { FriendsNavLink } from '../social/FriendsNavLink';
 import { InboxButton } from '../social/InboxButton';
 import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
 import { getLegalContent } from '../legal/localized';
@@ -621,7 +622,7 @@ export function Menu({
           <PlayerCard name={profile.name} avatar={profile.avatar} frame={profile.frame} title={profile.title} ratingClassic={profile.ratingClassic} ratingWeird={profile.ratingWeird} />
 
           <section className="wc-panel wcp-casual" aria-labelledby="casual-title">
-            <div className="wcp-section-head">
+            <div className="wcp-lobby-head">
               <h2 id="casual-title">{t('casualPlay')}</h2>
               {rooms && <CreateMatchButton label={t('room.createCasual')} onClick={() => setCustomMatch('casual')} />}
             </div>
@@ -658,7 +659,7 @@ export function Menu({
           </section>
 
           <section className="wc-panel wcp-play" aria-labelledby="play-title">
-            <div className="wcp-section-head">
+            <div className="wcp-lobby-head">
               <h2 id="play-title">{t('rankedMatch')}</h2>
               {rooms && <CreateMatchButton label={t('room.createRanked')} onClick={() => setCustomMatch('ranked')} />}
             </div>
@@ -703,6 +704,7 @@ export function Menu({
               <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
               <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('nav.playWithBot')}</Link>
               <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('nav.twoPlayer')}</Link>
+              <FriendsNavLink />
             </div>
             <div className="wcp-nav-group" role="group" aria-labelledby="lobby-weird-nav">
               <h3 id="lobby-weird-nav">{t('lobbyWeird')}</h3>

@@ -66,7 +66,7 @@ describe('App routes (signed out)', () => {
   it('/local is the 2 Player hub: Classic plays as a guest, Weird asks for an account', async () => {
     open('/local');
     expect(await screen.findByRole('heading', { name: 'Chơi 2 người' })).toBeTruthy();
-    const cards = [...document.querySelectorAll('.wch-card')].map((card) => card.getAttribute('href'));
+    const cards = [...document.querySelectorAll('.wch-hub-card')].map((card) => card.getAttribute('href'));
     expect(cards).toEqual(['/local/classic', '/login']);
     expect(screen.getByText('Cần tài khoản')).toBeTruthy();
     cleanup();
@@ -316,7 +316,7 @@ describe('App routes (signed in)', () => {
   it('/learn joins Puzzles and Courses, and both go back to /learn', async () => {
     openSignedIn('/learn');
     expect(await screen.findByRole('heading', { name: 'Học' })).toBeTruthy();
-    const cards = [...document.querySelectorAll('.wch-card')].map((card) => card.getAttribute('href'));
+    const cards = [...document.querySelectorAll('.wch-hub-card')].map((card) => card.getAttribute('href'));
     expect(cards).toEqual(['/puzzles', '/courses']);
     cleanup();
     openSignedIn('/puzzles');
