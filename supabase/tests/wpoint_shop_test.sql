@@ -1,7 +1,7 @@
 -- Kiểm tra migration shop skin và Wpoint. Chạy sau migration, trong một giao dịch rồi rollback:
 --   begin; <migration 20261211000000_create_wpoint_shop.sql> <file này> rollback;
 -- Lỗi đầu tiên dừng cả khối với thông báo "FAIL: ...".
--- record_game luôn gọi đủ 13 tham số như máy chủ Node, vì staging còn bản 6 và 8 tham số cũ.
+-- record_game luôn gọi đủ 13 tham số như máy chủ Node.
 
 create temp table t_ids as
 select gen_random_uuid() as a, gen_random_uuid() as b, gen_random_uuid() as c;
