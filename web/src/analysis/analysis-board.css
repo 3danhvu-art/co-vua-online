@@ -87,7 +87,8 @@ button.wca-pv-item { cursor: pointer; }
   border: 1px solid var(--edge);
   background: var(--panel-2);
   color: var(--text);
-  font-family: monospace;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8rem;
 }
 

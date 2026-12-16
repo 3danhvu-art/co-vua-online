@@ -386,6 +386,13 @@ body.wc {
   font: 400 16px/1.5 var(--font-body);
 }
 .wc-pixel { font-family: var(--font-pixel); font-weight: 500; letter-spacing: 0.02em; }
+/*
+ * Trình duyệt không cho nút, ô nhập, select, textarea và code/kbd thừa hưởng phông của trang:
+ * chúng rơi về phông hệ thống (Arial, Segoe UI, Courier...). Ép chúng về 2 bộ phông của web.
+ * :where() giữ độ ưu tiên bằng 0 nên mọi class đã đặt phông riêng (vd .wc-btn) vẫn thắng.
+ */
+:where(.wc) :where(button, input, select, textarea, optgroup) { font-family: inherit; }
+:where(.wc) :where(code, kbd, samp, pre, tt) { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .wc img.px, .wc .px img { image-rendering: pixelated; }
 
 .wc h1, .wc h2, .wc h3 { font-family: var(--font-pixel); font-weight: 700; margin: 0; line-height: 1.15; }
