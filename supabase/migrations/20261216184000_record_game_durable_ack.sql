@@ -16,6 +16,9 @@ begin
   -- Local to the *transaction*, not a SET clause restored on function exit.
   -- PostgreSQL must flush the WAL before acknowledging the transaction. This
   -- doesn't imply backup, replica failover, or durability before a commit.
+  if pg_catalog.current_setting('fsync') <> 'on' or pg_catalog.current_setting('full_page_writes') <> 'on' then
+    raise exception 'Database durability settings are not enabled' using errcode = '55000';
+  end if;
   perform pg_catalog.set_config('synchronous_commit','on',true);
   return query
     select p_id,r.white_before,r.white_after,r.black_before,r.black_after
