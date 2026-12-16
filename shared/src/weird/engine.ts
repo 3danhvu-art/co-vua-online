@@ -316,7 +316,7 @@ export function analyseWeird(
       nodes++;
       return true;
     });
-    if (turnProof && turnProof.kind !== 'escape') {
+    if (turnProof && turnProof.kind !== 'escape' && turnProof.kind !== 'continuation') {
       const { kind, defense, reply, alternative } = turnProof;
       const sequence = alternative ?? [...defense, ...reply];
       const firstCard = sequence.findIndex(a => !isMoveAction(a));

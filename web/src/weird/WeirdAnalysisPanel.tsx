@@ -260,7 +260,9 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
                 </p>
                 {proof && (
                   <div data-turn-proof={proof.kind}>
-                    <p>{proof.kind === 'escape'
+                    <p>{proof.kind === 'continuation'
+                      ? t('weirdReview.afterSwap', sequence(proof.defense.slice(1)))
+                      : proof.kind === 'escape'
                       ? t('weirdReview.turnEscape', sequence(proof.alternative!))
                       : t(`weirdReview.${proof.kind}`)}</p>
                     {(proof.kind === 'missedDraw' || proof.kind === 'escape') && (

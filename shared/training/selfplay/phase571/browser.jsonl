@@ -1,0 +1,16 @@
+{"browser":"156.0.8078.79","climate":"ice","id":12709,"step":125,"ply":115,"mode":"idle","ms":1501,"firstMs":null,"depth":null,"verdict":null,"nodes":null,"fps":60,"frames":91,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":12709,"step":125,"ply":115,"mode":"meter","ms":248,"firstMs":248,"depth":3,"verdict":null,"nodes":453,"fps":60,"frames":15,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":12709,"step":125,"ply":115,"mode":"bot","ms":2965,"firstMs":2965,"depth":null,"verdict":null,"nodes":null,"fps":59,"frames":175,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":12709,"step":125,"ply":115,"mode":"review","ms":4152,"firstMs":370,"depth":5,"verdict":"escape","nodes":42848,"fps":60,"frames":250,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"disaster","id":12730,"step":177,"ply":170,"mode":"idle","ms":1501,"firstMs":null,"depth":null,"verdict":null,"nodes":null,"fps":60,"frames":91,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"disaster","id":12730,"step":177,"ply":170,"mode":"meter","ms":167,"firstMs":167,"depth":2,"verdict":null,"nodes":76,"fps":60,"frames":11,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"disaster","id":12730,"step":177,"ply":170,"mode":"bot","ms":2952,"firstMs":2952,"depth":null,"verdict":null,"nodes":null,"fps":58.7,"frames":174,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"disaster","id":12730,"step":177,"ply":170,"mode":"review","ms":623,"firstMs":623,"depth":2,"verdict":"forcedLoss","nodes":971,"fps":60,"frames":38,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":13872,"step":190,"ply":176,"mode":"idle","ms":1500,"firstMs":null,"depth":null,"verdict":null,"nodes":null,"fps":59.3,"frames":90,"p95FrameMs":16.7,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":13872,"step":190,"ply":176,"mode":"meter","ms":170,"firstMs":170,"depth":3,"verdict":null,"nodes":188,"fps":60,"frames":11,"p95FrameMs":16.7,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":13872,"step":190,"ply":176,"mode":"bot","ms":2892,"firstMs":2892,"depth":null,"verdict":null,"nodes":null,"fps":60,"frames":174,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":13872,"step":190,"ply":176,"mode":"review","ms":4124,"firstMs":146,"depth":5,"verdict":"continuation","nodes":57968,"fps":59.5,"frames":246,"p95FrameMs":16.8,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":13872,"step":195,"ply":176,"mode":"idle","ms":1500,"firstMs":null,"depth":null,"verdict":null,"nodes":null,"fps":56.7,"frames":86,"p95FrameMs":16.8,"over50ms":1}
+{"browser":"156.0.8078.79","climate":"ice","id":13872,"step":195,"ply":176,"mode":"meter","ms":169,"firstMs":169,"depth":3,"verdict":null,"nodes":188,"fps":60,"frames":11,"p95FrameMs":16.7,"over50ms":0}
+{"browser":"156.0.8078.79","climate":"ice","id":13872,"step":195,"ply":176,"mode":"bot","ms":2901,"firstMs":2901,"depth":null,"verdict":null,"nodes":null,"fps":59.3,"frames":173,"p95FrameMs":16.8,"over50ms":1}
+{"browser":"156.0.8078.79","climate":"ice","id":13872,"step":195,"ply":176,"mode":"review","ms":4112,"firstMs":139,"depth":5,"verdict":"escape","nodes":46416,"fps":58.8,"frames":242,"p95FrameMs":16.7,"over50ms":2}

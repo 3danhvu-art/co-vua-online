@@ -204,4 +204,12 @@ it('phân biệt bỏ lỡ hòa với thế buộc thua và hiện đúng vị t
   page.rerender(<WeirdAnalysisPanel state={start} mode="review" played={played} result={forced} />);
   expect(screen.getByText(/Dù chọn cách phòng thủ nào/)).toBeTruthy();
   expect(page.container.querySelector('[data-grade]')).toBeNull();
+
+  const continued: WeirdReviewUpdate = {
+    ...result, turnProof: { kind: 'continuation', defense: [swap, {from:'b1',to:'a1'}], reply: [] },
+  };
+  page.rerender(<WeirdAnalysisPanel state={start} mode="review" played={swap} result={continued} />);
+  expect(screen.getByText(/Sau khi đổi bài.*b1 → a1/)).toBeTruthy();
+  expect(screen.queryByText(/Một biến thua/)).toBeNull();
+  expect(page.container.querySelector('[data-grade]')).toBeNull();
 });

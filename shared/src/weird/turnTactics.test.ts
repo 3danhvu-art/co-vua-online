@@ -59,6 +59,23 @@ describe('Phòng thủ trọn lượt', () => {
     expect(weirdStatus(result.actionLine!.reduce(apply,blocked))).toMatchObject({over:true,winner:'b'});
   });
 
+  it('vẫn tìm được lá Rút Ngắn phải đổi từ hàng chờ để chiếu hết', () => {
+    const state = withHand(withHand(ice,'w',['shiftTile'],{played:9, queue:[]}), 'b',
+      ['cleanse','revive','cleanse','revive','cleanse'], {queue:['shorten']});
+    const proof = checkTurnLoss(state, shift, () => true);
+    expect(proof?.kind).toBe('forcedLoss');
+    expect(proof?.reply).toMatchObject([{swap:0},{card:'shorten'},{from:'b4',to:'c4'}]);
+    expect(weirdStatus(proof!.reply.reduce(apply,apply(state,shift)))).toMatchObject({over:true,winner:'b'});
+  });
+
+  it('đổi bài khi đã dùng hết 10 lá vẫn có thể buộc thua', () => {
+    const state = withHand(withHand(setup('k7/3Q4/2K5/8/8/8/8/8 b - - 0 1'),
+      'b',['cleanse'],{played:10,queue:['revive']}),'w',[],{played:10,queue:[]});
+    const proof = checkTurnLoss(state, {swap:0}, () => true);
+    expect(proof?.kind).toBe('forcedLoss');
+    expect(weirdStatus([...proof!.defense,...proof!.reply].reduce(apply,state))).toMatchObject({over:true,winner:'w'});
+  });
+
   it('ngân sách dở dang không chứng minh thua bắt buộc, không chấm trong Hint hoặc thanh công khai', () => {
     let left = 2;
     expect(checkTurnLoss(trapped,{swap:1},() => left-- > 0)).toBeUndefined();

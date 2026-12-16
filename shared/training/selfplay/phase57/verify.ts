@@ -16,6 +16,8 @@ assert.equal(pairs.length,304);
 assert.equal(pressure.length,42);
 const missed: number[] = [], forced: number[] = [], escapes: number[] = [];
 const newThreats: number[] = [], avoided: number[] = [];
+const missedDraw: number[] = [];
+const visits: Record<number,number> = {};
 let changed = 0, before = 0, after = 0;
 for (const pair of pairs) {
   const root = replay(start(pair.id,3).state,pair.prefix);
@@ -41,14 +43,41 @@ for (const pair of pairs) {
   if (!reference) continue;
   assert.deepEqual(reference.regular,old);
   let count = 0;
-  const proof = checkTurnLoss(root,old[0],() => ++count <= 4096);
+  let proofRoot = root;
+  let proof = checkTurnLoss(root,old[0],() => ++count <= 4096);
+  if ([12709,12730,13872].includes(pair.id)) visits[pair.id] = count;
+  if (pair.id === 13872) {
+    const safe = {from:'b1',to:'a1',via:'normal'} as const;
+    assert.equal(proof?.kind,'continuation');
+    assert.deepEqual(proof?.defense,[old[0],safe]);
+    assert.equal(weirdStatus(replay(root,proof!.defense)).over,false);
+    proofRoot = replay(root,old.slice(0,-1));
+    count = 0;
+    proof = checkTurnLoss(proofRoot,old.at(-1)!,() => ++count <= 4096);
+    assert.equal(proof?.kind,'escape');
+    assert.deepEqual(proof?.alternative,[safe]);
+    assert.deepEqual(proof?.reply,reference.screen);
+  }
+  if (pair.id === 12709) {
+    assert.equal(proof?.kind,'escape');
+    assert.deepEqual(proof?.alternative,[{from:'g7',to:'g8',via:'normal'}]);
+    assert.deepEqual(proof?.reply,reference.screen);
+  }
   if (!proof) missed.push(pair.id);
   else {
-    const loss = replay(root,[...proof.defense,...proof.reply]);
+    const loss = replay(proofRoot,[...proof.defense,...proof.reply]);
     const end = weirdStatus(loss);
     assert(end.over && end.winner && end.winner !== root.turn);
     assert.equal(proof.kind === 'forcedLoss', reference.proof.kind === 'forced', String(pair.id));
-    (proof.kind === 'forcedLoss' ? forced : escapes).push(pair.id);
+    if (proof.kind === 'forcedLoss') forced.push(pair.id);
+    else if (proof.kind === 'missedDraw') missedDraw.push(pair.id);
+    else {
+      assert.equal(proof.kind, 'escape');
+      const safe = replay(proofRoot,proof.alternative!);
+      assert.equal(weirdStatus(safe).over,false);
+      assert.deepEqual(winningBoardReplies(proofRoot,safe),[]);
+      escapes.push(pair.id);
+    }
   }
   if (pair.id === 12946 || pair.id === 13176) {
     const review = analyseWeird(root,{mode:'review',played:old[0],profile:'browser',now:() => 0});
@@ -71,6 +100,7 @@ for (const pair of pairs) {
 assert.deepEqual(newThreats,[]);
 assert.deepEqual(avoided,[12946]);
 assert.equal(forced.length,38);
-assert.deepEqual(escapes,[12905,12946]);
-assert.deepEqual(missed,[12709,13872]);
-console.log(JSON.stringify({positions:pairs.length,changed,before,after,newThreats,avoided,forced,escapes,missed},null,2));
+assert.deepEqual(escapes,[12709,12905,13872]);
+assert.deepEqual(missedDraw,[12946]);
+assert.deepEqual(missed,[]);
+console.log(JSON.stringify({positions:pairs.length,changed,before,after,newThreats,avoided,forced,escapes,missedDraw,missed,visits},null,2));

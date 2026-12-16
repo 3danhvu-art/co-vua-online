@@ -567,6 +567,7 @@ export default {
   "weirdReview.forcedLoss": "无论如何防守，最迟在对手下个回合结束时都会输。",
   "weirdReview.missedDraw": "错过了立即和棋的机会。",
   "weirdReview.savedDraw": "成功保和，继续对局则会立即落败。",
+  "weirdReview.afterSwap": "换牌后仍可通过 {0} 避免立即落败。",
   "weirdReview.turnEscape": "可通过 {0} 避免在对手下个回合落败。",
   "weirdReview.refutation": "实战选择后的一个落败变化是 {0}。",
   "weirdReview.cardLoss": "在此变化中，与保留卡牌相比，打出这张牌使局面由优转劣。",

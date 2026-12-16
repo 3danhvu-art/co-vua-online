@@ -1,0 +1,38 @@
+{
+  "pairs": 400,
+  "overall": {
+    "win": 337,
+    "draw": 127,
+    "loss": 336
+  },
+  "hard": {
+    "win": 258,
+    "draw": 93,
+    "loss": 257
+  },
+  "points": 400.5,
+  "scorePct": 50.0625,
+  "better": [
+    12946
+  ],
+  "worse": [],
+  "tied": 399,
+  "differentLines": [
+    12781,
+    12946,
+    13176,
+    13298,
+    13767
+  ],
+  "reasons": {
+    "checkmate": 659,
+    "threefold": 106,
+    "fifty": 2,
+    "insufficient": 14,
+    "fell": 14,
+    "stalemate": 5
+  },
+  "setup": 47723,
+  "actions": 28443,
+  "cards": 1656
+}

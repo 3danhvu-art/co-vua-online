@@ -567,6 +567,7 @@ export default {
   "weirdReview.forcedLoss": "Jede Verteidigung verliert spätestens im nächsten gegnerischen Zug.",
   "weirdReview.missedDraw": "Ein sofortiges Remis wurde verpasst.",
   "weirdReview.savedDraw": "Dieser Zug sichert ein Remis. Weiterspielen hätte sofort verloren.",
+  "weirdReview.afterSwap": "Nach dem Tausch verhindert {0} noch die unmittelbare Niederlage.",
   "weirdReview.turnEscape": "Mit {0} lässt sich die unmittelbare Niederlage abwenden.",
   "weirdReview.refutation": "Eine Verlustvariante nach der gespielten Aktion ist {0}.",
   "weirdReview.cardLoss": "In dieser Variante wird aus einem Vorteil beim Behalten der Karte ein Nachteil beim Ausspielen.",

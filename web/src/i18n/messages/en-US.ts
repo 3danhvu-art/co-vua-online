@@ -567,6 +567,7 @@ export default {
   "weirdReview.forcedLoss": "Every defense loses by the end of the next opposing turn.",
   "weirdReview.missedDraw": "An immediate draw was available and missed.",
   "weirdReview.savedDraw": "This secured a draw when continuing play would lose immediately.",
+  "weirdReview.afterSwap": "After the swap, {0} still avoids immediate defeat.",
   "weirdReview.turnEscape": "One way to survive the reply is {0}.",
   "weirdReview.refutation": "One losing line after the played choice is {0}.",
   "weirdReview.cardLoss": "In this line, playing the card turns an advantage into a disadvantage compared with keeping it.",

@@ -565,6 +565,7 @@ const messages = {
   "weirdReview.forcedLoss": "Dù chọn cách phòng thủ nào, bên đi cũng thua chậm nhất vào lượt đáp của đối thủ.",
   "weirdReview.missedDraw": "Đã bỏ lỡ cơ hội hòa ngay trong lượt này.",
   "weirdReview.savedDraw": "Đã giữ hòa khi mọi cách tiếp tục đều dẫn đến thua ngay.",
+  "weirdReview.afterSwap": "Sau khi đổi bài, vẫn có thể tránh thua ngay bằng {0}.",
   "weirdReview.turnEscape": "Có thể tránh thua trong lượt đáp bằng {0}.",
   "weirdReview.refutation": "Một biến thua sau lựa chọn đã chơi là {0}.",
   "weirdReview.cardLoss": "Theo biến đang xét, đánh lá này chuyển từ có lợi sang bất lợi so với giữ lá.",
