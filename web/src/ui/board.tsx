@@ -80,6 +80,7 @@ type Props = {
   fog?: Partial<Record<string, 'thin' | 'thick'>>;
   /** Bóng giả (Lượt Ma của Weird): quân vẽ mờ trên ô trống, chỉ chủ thấy. */
   ghosts?: Partial<Record<string, PieceCode>>;
+  dragGhosts?: boolean;
   /** Ô bước 1 đã ghim khi đang nhắm lá bài 2 bước. */
   pickedSquares?: readonly string[];
 };
@@ -102,7 +103,7 @@ function coords(square: string, orientation: Side) {
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
   effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, dragContext, onDragStart, canDrop, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, pickedSquares = [], horrorficMatch,
+  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, dragGhosts = false, pickedSquares = [], horrorficMatch,
 }: Props) {
   const { t } = useLocale();
   const equippedSkin = useSkin().skin.id;
@@ -230,6 +231,7 @@ export default function PixelBoard({
           const { col, row } = coords(sq, orientation);
           const light = (col + row) % 2 === 0;
           const piece = pieces[sq];
+          const phantom = ghosts[sq];
           const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
           const isTarget = targets.includes(sq);
           const isCapture = captures.includes(sq);
@@ -260,7 +262,7 @@ export default function PixelBoard({
               data-fx={fxAttr(fxBySquare[sq])}
               data-outcome-king={horrorfic && sq === perspectiveKing || undefined}
               tabIndex={sq === focus ? 0 : -1}
-              aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), fog[sq] && t(fog[sq] === 'thin' ? 'cards.fog' : 'cards.fogThick'), !piece && ghosts[sq] && t('cards.ghostOf', coloredPiece(ghosts[sq]!, t)), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
+              aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), fog[sq] && t(fog[sq] === 'thin' ? 'cards.fog' : 'cards.fogThick'), phantom && t('cards.ghostOf', coloredPiece(phantom, t)), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
               onClick={(event) => {
                 if (drag.consumeClick(event.detail)) return;
@@ -282,8 +284,9 @@ export default function PixelBoard({
               })}
               onKeyDown={(e) => moveFocus(sq, e)}
               onPointerDown={(event) => {
-                const image = piece ? visibleSprite(piece) : undefined;
-                drag.onPointerDown(event, sq, image && horrorfic && piece?.[1] === 'p' && zombie
+                const moved = dragGhosts ? phantom ?? piece : piece;
+                const image = moved ? visibleSprite(moved) : undefined;
+                drag.onPointerDown(event, sq, image && horrorfic && !phantom && piece?.[1] === 'p' && zombie
                   ? image.replace(/p\.png$/, 'z.png')
                   : image);
               }}
@@ -311,8 +314,9 @@ export default function PixelBoard({
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
               )}
-              {!piece && ghosts[sq] && (
-                <span data-far={ghosts[sq]![0] !== orientation || undefined} className="wcb-piece ghost" aria-hidden><img className="px" src={pieceSrc(ghosts[sq]!)} alt="" draggable={false} /></span>
+              {phantom && (
+                <span data-far={phantom[0] !== orientation || undefined} data-shares-square={!!piece||undefined}
+                  className="wcb-piece ghost" aria-hidden><img className="px" src={visibleSprite(phantom)} alt="" draggable={false} /></span>
               )}
               {fog[sq] && <span className={`wcb-fog ${fog[sq]}`} aria-hidden />}
               {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}
