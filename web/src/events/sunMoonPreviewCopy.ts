@@ -12,6 +12,7 @@ const vi = {
   odds: 'Tỷ lệ lượt tới',
   limits: 'Giới hạn mỗi ngày',
   lastDraw: 'Lượt quay gần nhất',
+  skip: 'Bỏ qua', close: 'Đóng', mute: 'Tắt âm thanh', unmute: 'Bật âm thanh',
   sunGoal: 'Tuyến Nhật: Trắng đi trước, tìm cách chiếu hết.',
   moonGoal: 'Tuyến Nguyệt: Đen đang bị chiếu. Hãy thoát chiếu hoặc phản công.',
   shopIntro: 'Đổi Ấn hoặc Wpoint thử lấy 1 Sao của tuyến đang chọn.',
@@ -40,7 +41,7 @@ const vi = {
   resetHint: 'Tiến độ bản thử đặt lại khi rời trang hoặc tải lại.', source: 'Nguồn câu đố',
   noChest: 'Hòm chỉ để xem kết quả, chưa mở được trong bản thử.',
 };
-type Copy = { [Key in keyof typeof vi]: string };
+export type Copy = { [Key in keyof typeof vi]: string };
 const en: Copy = {
   intro: 'Solve 40 puzzles across the Sun and Moon paths. Collect Seals, exchange them for Stars and try each path’s skin draw.',
   wallet: 'Preview wallet',
@@ -53,6 +54,7 @@ const en: Copy = {
   odds: 'Next draw odds',
   limits: 'Daily limits',
   lastDraw: 'Last draw',
+  skip: 'Skip', close: 'Close', mute: 'Mute', unmute: 'Unmute',
   sunGoal: 'Sun: White moves first. Find checkmate.',
   moonGoal: 'Moon: Black starts in check. Escape or counterattack.',
   shopIntro: 'Trade Seals or Test Wpoint for one Star on the selected path.',
@@ -92,6 +94,7 @@ const de: Copy = {
   odds: 'Nächste Ziehung',
   limits: 'Tageslimits',
   lastDraw: 'Letzte Ziehung',
+  skip: 'Überspringen', close: 'Schließen', mute: 'Ton aus', unmute: 'Ton an',
   sunGoal: 'Sonne: Weiß zieht zuerst. Setze Schwarz matt.',
   moonGoal: 'Mond: Schwarz steht im Schach. Wehre es ab oder kontere.',
   shopIntro: 'Tausche Siegel oder Test-Wpoint gegen einen Stern für den gewählten Pfad.',
@@ -131,6 +134,7 @@ const cn: Copy = {
   odds: '下一抽概率',
   limits: '每日上限',
   lastDraw: '上次抽取',
+  skip: '跳过', close: '关闭', mute: '静音', unmute: '取消静音',
   sunGoal: '日线：白方先走，找出将杀。',
   moonGoal: '月线：黑方正被将军，解将或反击。',
   shopIntro: '用印或测试 Wpoint 兑换所选路线的 1 颗星。',
@@ -169,6 +173,7 @@ const tw: Copy = {
   odds: '下一抽機率',
   limits: '每日上限',
   lastDraw: '上次抽取',
+  skip: '略過', close: '關閉', mute: '靜音', unmute: '取消靜音',
   sunGoal: '日線：白方先走，找出將殺。',
   moonGoal: '月線：黑方正被將軍，解將或反擊。',
   shopIntro: '用印或測試 Wpoint 兌換所選路線的 1 顆星。',
