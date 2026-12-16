@@ -9,6 +9,7 @@ create table sun_moon_private.seasons (
   id text primary key,
   current boolean not null default false,
   enabled boolean not null default false,
+  tester_gate boolean not null default false, -- private staging rehearsals only
   puzzle_version text not null,
   starts_at timestamptz,
   earn_ends_at timestamptz,
@@ -34,6 +35,18 @@ create table sun_moon_private.seasons (
     spend_ends_at-earn_ends_at = interval '24 hours'))
 );
 create unique index sun_moon_current_season on sun_moon_private.seasons (current) where current;
+
+create table sun_moon_private.testers (
+  season text not null references sun_moon_private.seasons(id),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  primary key(season,user_id)
+);
+
+create function sun_moon_private.can_access(s sun_moon_private.seasons,u uuid)
+returns boolean language sql stable set search_path='' as $$
+  select not s.tester_gate or (u is not null and exists
+    (select 1 from sun_moon_private.testers t where (t.season,t.user_id)=(s.id,u)))
+$$;
 
 create table sun_moon_private.puzzles (
   version text not null, id text not null, banner text not null check(banner in ('sun','moon')),
@@ -368,7 +381,7 @@ end $$;
 create function public.sun_moon_progress()
 returns jsonb language sql stable security definer set search_path='' as $$
   select sun_moon_private.snapshot(s,auth.uid(),statement_timestamp())
-  from sun_moon_private.seasons s where s.current
+  from sun_moon_private.seasons s where s.current and sun_moon_private.can_access(s,auth.uid())
 $$;
 revoke all on function public.sun_moon_progress() from public, service_role;
 grant execute on function public.sun_moon_progress() to anon, authenticated;
@@ -380,6 +393,7 @@ returns jsonb language sql stable security definer set search_path='' as $$
     'start',s.starts_at,'spendEnds',s.spend_ends_at,'cost',s.marks_per_star,'solveMarks',s.marks_per_solve,
     'loginSteps',(select count(*) from sun_moon_private.login_calendar l where l.season=s.id))
   from sun_moon_private.seasons s where s.current and s.enabled and sun_moon_private.require_ready(s)
+    and sun_moon_private.can_access(s,auth.uid())
 $$;
 revoke all on function public.sun_moon_public() from public, service_role;
 grant execute on function public.sun_moon_public() to anon,authenticated;
@@ -403,7 +417,7 @@ begin
   if p_action in ('free','exchange','draw','buy','open','online') and b is null then
     return jsonb_build_object('ok',false,'code','invalid_action'); end if;
   select * into s from sun_moon_private.seasons where id=p_season and current for share;
-  if not found or not s.enabled or not sun_moon_private.require_ready(s) then
+  if not found or not s.enabled or not sun_moon_private.can_access(s,u) or not sun_moon_private.require_ready(s) then
     return jsonb_build_object('ok',false,'code','preview'); end if;
   if not exists(select 1 from public.profiles where id=u) then return jsonb_build_object('ok',false,'code','auth_required'); end if;
   payload:=jsonb_build_array(p_action,b,p_target,to_jsonb(p_moves));

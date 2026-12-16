@@ -42,6 +42,23 @@ test('account-scoped season: real payouts, puzzle version, online authority, off
   await assert.rejects(db.exec("select public.set_profile_look('auto','event-sun-moon')"),{code:'42501'});
 
   await db.exec('reset role'); await db.exec(readFileSync(join(__dirname,'fixtures/sun_moon_stage_seed.sql'),'utf8'));
+  // A hosted rehearsal can open only for individually admitted test accounts.
+  await db.query("update sun_moon_private.seasons set tester_gate=true where id=$1",[season]);
+  await db.query("insert into sun_moon_private.testers values ($1,$2)",[season,a]);
+  await db.exec("set role anon; select set_config('request.jwt.claim.sub','',false)");
+  assert.equal(await progress(db),null);
+  assert.equal((await db.query('select public.sun_moon_public() as value')).rows[0].value,null);
+  await aid(db,b);
+  assert.equal(await progress(db),null);
+  assert.equal((await rpc(db,'checkin')).code,'preview');
+  await db.exec('reset role');
+  assert.equal((await db.query('select count(*)::int as n from sun_moon_private.accounts')).rows[0].n,0);
+  await aid(db,a);
+  assert.equal((await progress(db)).phase,'earning');
+  assert.equal((await db.query('select public.sun_moon_public() as value')).rows[0].value.phase,'earning');
+  await assert.rejects(db.exec('select * from sun_moon_private.testers'),{code:'42501'});
+  await db.exec('reset role');
+  await db.query("update sun_moon_private.seasons set tester_gate=false where id=$1",[season]);
   await aid(db,a);
   assert.equal((await progress(db)).phase,'earning');
   assert.equal((await rpc(db,'solve',null,'sun1',['e1e8'])).code,'unknown_puzzle');

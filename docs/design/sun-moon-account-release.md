@@ -51,8 +51,13 @@
   quyền Ngày/Đêm và không mua được skin quà qua Shop. Chạy một trận Basic
   xếp hạng qua môi trường server staging, chờ review nếu bật, đối chiếu
   ván với phần thưởng. Chạy hết hai mốc giờ và kiểm chứng lưu quà cũ.
-- Trên staging mới dùng `supabase/tests/fixtures/sun_moon_stage_seed.sql`.
-  Trên production dùng cấu hình đã duyệt riêng. Mặc định migration chỉ
+- Trên staging mới dùng bảng thưởng trong `supabase/tests/fixtures/sun_moon_stage_seed.sql`. Không
+  chạy fixture này nguyên văn trên môi trường dùng chung: chạy trong một
+  giao dịch, bật `tester_gate` trước khi commit và chỉ cấp hàng áp dụng
+  trong `sun_moon_private.testers` cho các hồ sơ thử được xác nhận. Người
+  chưa đăng nhập hoặc ngoài danh sách không đọc được catalog staging hay
+  cấp quà; không dùng chung tài khoản với production, không dùng khóa
+  service role cho web. Trên production dùng cấu hình đã duyệt riêng. Mặc định migration chỉ
   tạo hạ tầng và giữ tắt; cập nhật catalog trong giao dịch có khoá row mùa,
   kiểm `require_ready`, set các SKU quà active và chỉ cuối cùng enable
   mùa. Với rollback hãy khóa earning/drain theo quyết định chủ dự án,
