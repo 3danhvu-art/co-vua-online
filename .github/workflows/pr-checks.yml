@@ -45,7 +45,7 @@ jobs:
         run: npm exec -w web -- playwright install --with-deps chromium
 
       - name: Run browser regression smoke tests
-        run: npm run test:e2e -w web -- --grep @pr-smoke --workers=2
+        run: npm run test:e2e -w web -- --grep @pr-smoke --workers=2 --forbid-only
 
       - name: Keep browser diagnostics on failure
         if: failure()

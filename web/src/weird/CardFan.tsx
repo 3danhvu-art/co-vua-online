@@ -8,7 +8,7 @@ import { CARD, type CardCategory, cardBack, cardCostIcon, cardFrame, cardIcon } 
 import '../ui/weird-card-table.css';
 import {
   animateDrawCard, applyFlipSlots, type HandSnapshot, isReducedMotion, pixelBezierDots,
-  reconcileHandUids, snapshotSlotRects, spawnCastPing, spawnOverflowFlyers, springReturnCard,
+  reconcileHandUids, snapshotSlotRects, spawnOverflowFlyers, springReturnCard,
 } from './cardMotion';
 import { type CardMode, NO_TARGET_CARDS } from './CardPanel';
 import { cardTextKey } from './cardCopy';
@@ -610,7 +610,6 @@ export default function CardFan({
       }
 
       if (NO_TARGET_CARDS.has(code)) {
-        spawnCastPing(aimX, aimY, CARD[code].category);
         onPlay(index);
         return;
       }
@@ -623,8 +622,6 @@ export default function CardFan({
       const sq = sqEl?.dataset.sq;
       const isValidSq = !!sq && !!sqEl && (sqEl.classList.contains('tgt') || sqEl.classList.contains('cap'));
       if (isValidSq && sq) {
-        const sr = sqEl.getBoundingClientRect();
-        spawnCastPing(sr.left + sr.width / 2, sr.top + sr.height / 2, CARD[code].category);
         if (onCastOn) {
           onCastOn(index, sq);
         } else {
@@ -813,6 +810,7 @@ export default function CardFan({
             ].filter(Boolean).join(' ')}
             key={uid}
             data-uid={uid}
+            data-hand-index={i}
             style={slotStyle}
             onPointerEnter={() => setHoveredUid(uid)}
             onPointerLeave={() => setHoveredUid((prev) => (prev === uid ? null : prev))}
@@ -873,8 +871,6 @@ export default function CardFan({
                     className="wcw-armed-btn wcw-armed-confirm"
                     onClick={(event) => {
                       event.stopPropagation();
-                      const r = event.currentTarget.getBoundingClientRect();
-                      spawnCastPing(r.left + r.width / 2, r.top, CARD[code].category);
                       setArmedUid(null);
                       onPlay(i);
                     }}

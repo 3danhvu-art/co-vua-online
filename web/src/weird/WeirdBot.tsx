@@ -24,6 +24,7 @@ import { publicEstimate } from './weirdJudging';
 import CardPanel, { useCardPlay } from './CardPanel';
 import { CARD, PIECE_KIND } from '../ui/game-data';
 import { loadSavedLoadout } from '../ui/setupStorage';
+import { useConfirmedCast } from './useConfirmedCast';
 import { LegacyStorageNotice } from './legacyStorage';
 
 /** `moves`: danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài. */
@@ -203,7 +204,8 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   const [inspect, setInspect] = useState<string | null>(null);
   const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
   const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame(saved, human);
+  const castPresentation = useConfirmedCast(saved.moves);
+  const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame(saved, human, castPresentation.clock);
   const startingState = useMemo(
     () => newWeirdGame(loadoutsOf(saved), { seed: saved.seed, decks: saved.decks, cardRules: saved.cardRules }),
     [saved.white, saved.black, saved.seed, saved.decks, saved.cardRules],
@@ -242,7 +244,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
     if (!myTurn) return;
     const result = playAction(state, action);
     if (result === 'forbidden') setForbidden(weirdForbiddenReason(state, action));
-    else if (result) onMoves((moves) => [...moves, action]);
+    else if (result) castPresentation.commit(state,action,result,human,false,()=>onMoves((moves) => [...moves, action]));
   }
   const cardPlay = useCardPlay(state, play);
 
@@ -295,6 +297,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
                 lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
                 fx={step === null && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !saved.reviewUnlocked ? vfx : null}
+                cardLoops={step === null && !status.over ? cardLoops : []}
                 result={boardStatus.over ? outcomeFor(boardStatus, human) : undefined}
                 resultSide={human}
                 onMove={play}

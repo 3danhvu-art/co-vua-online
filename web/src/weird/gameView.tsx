@@ -22,6 +22,8 @@ import { abilityEntries } from './LoadoutEditor';
 import { type Shot, shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
 import { turnSounds } from './weirdSfx';
+import { cardLoopsOf, cardStep } from './cardPresentation';
+import { type CardCastClock } from './cardMotion';
 import { archiveBeforeReplacing, readStored } from './legacyStorage';
 
 /**
@@ -132,7 +134,7 @@ function hiddenMove(before: WeirdState, after: WeirdState, action: WeirdAction, 
  * không lộ điều bên đó không thấy (nước trong sương, nước giả, loại quân Trợ Quân); null hoặc hết ván = hiện thật (spec mục 4).
  * Kêu âm thanh khi có đúng một nước mới (không kêu khi Đi lại hay tải lại trang).
  */
-export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null = null) {
+export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null = null, castClock?: { current: CardCastClock | null }) {
   // Âm thanh kết ván theo phe của người chơi (đấu máy); hai người một máy thì không có phe riêng.
   const perspectiveColor = seenBy === 'turn' || seenBy === null ? undefined : seenBy;
   const { t } = useLocale();
@@ -225,6 +227,8 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
 
   useEffect(() => { void soundManager.preloadWeirdSfx(); }, []);
 
+  const lastPresentedLength = useRef(moves.length);
+  const cardLoops = useMemo(()=>cardLoopsOf(start,played,viewer),[start,played,viewer]);
   // Thời tiết công khai ngay cả khi nước đi bị che hoặc do một lá bài làm đổi lượt.
   const vfx: VfxShots | null = useMemo(() => {
     if (!lastPlayed) return null;
@@ -233,8 +237,16 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
       ? visibleEffectEvents(previous, lastPlayed.state, lastPlayed.events, viewer)
       : lastPlayed.events.filter((event) => event.type === 'skill');
     const shots = shotsOf(previous, lastPlayed.state, last ?? { from: '', to: '' }, events);
-    return { id: moves.length, shots, sounds: turnSounds(events, previous.extra !== null) };
+    // Bot can append one card and its turn in the same render. Inspect only the newly
+    // accepted suffix, not earlier replay actions; each event gets an accurate projection.
+    const index = Math.min(lastPresentedLength.current,played.length-1);
+    const plans=played.slice(index).map((p,j)=>cardStep(before(index+j),p,moves[index+j],viewer));
+    const currentClock=castClock?.current?.id===moves.length ? castClock.current : null;
+    return { id: moves.length, shots:[...shots,...plans.flatMap(p=>p.shots)],
+      fogCast:plans.some(p=>p.fogCast),fogEntrance:plans.some(p=>p.fogEntrance),terrainDelay:plans.flatMap(p=>p.terrainDelay),
+      cardCastStart:currentClock?.startAt,sounds:turnSounds(events, previous.extra !== null) };
   }, [played, last, viewer]);
+  useEffect(()=>{lastPresentedLength.current=moves.length;},[moves.length]);
 
   const skinId = useSfxSkin();
   const prevLenRef = useRef(moves.length);
@@ -289,7 +301,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
       : action);
   }, [moves.length, lastPlayed, perspectiveColor]);
 
-  return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, shielded };
+  return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, cardLoops, shielded };
 }
 
 /**

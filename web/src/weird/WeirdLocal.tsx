@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   type Color, type Deck, CARD_RULES_VERSION, type CardRulesVersion, isGhostActive, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
   type WeirdAction, weirdCanPass, weirdForbiddenReason, weirdStatus,
@@ -23,6 +23,7 @@ import CardPanel, { useCardPlay } from './CardPanel';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
 import { loadSavedLoadout } from '../ui/setupStorage';
+import { useConfirmedCast } from './useConfirmedCast';
 import { LegacyStorageNotice } from './legacyStorage';
 
 /**
@@ -153,7 +154,7 @@ function Setup({ onStart }: { onStart: (white: Loadout, black: Loadout, decks: R
   );
 }
 
-function Playing({ saved, onChange, onReview, onNew }: {
+function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
   saved: Saved; onChange: (moves: WeirdAction[]) => void; onReview: () => void; onNew: () => void;
 }) {
   const { t } = useLocale();
@@ -164,11 +165,14 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
   const [hintMoves, setHintMoves] = useState<readonly WeirdAction[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);
+  const castPresentation = useConfirmedCast(committedSaved.moves);
+  const outgoing = useRef<Saved | null>(null);
+  const saved = castPresentation.holding ? outgoing.current ?? committedSaved : committedSaved;
   const seed = seedOf(saved);
   const decks = saved.v === 3 ? saved.decks : undefined;
   const cardRules = saved.v === 3 ? saved.cardRules : undefined;
   // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
-  const { state, played, status, log, notation, names, last, fx, vfx, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn');
+  const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn', castPresentation.clock);
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks, cardRules }), [saved.white, saved.black, seed, decks, cardRules]);
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
@@ -186,9 +190,10 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
   function play(action: WeirdAction) {
+    if (castPresentation.holding) return;
     const result = playAction(state, action);
     if (result === 'forbidden') setForbidden(weirdForbiddenReason(state, action));
-    else if (result) onChange([...saved.moves, action]);
+    else if (result) castPresentation.commit(state,action,result,state.turn,true,()=>onChange([...saved.moves, action]),()=>{outgoing.current=saved;});
   }
   const cardPlay = useCardPlay(state, play);
   const stepAction = step === null ? undefined : saved.moves[step - 1];
@@ -218,7 +223,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
         selected={step === null ? cardPlay.selected : null}
         onSelect={cardPlay.select}
         onSwap={play}
-        disabled={status.over || step !== null || !!reviveTurn}
+        disabled={status.over || step !== null || !!reviveTurn || castPresentation.holding}
         cardMode={!status.over && step === null && !reviveTurn ? cardPlay.mode : null}
         onCastOn={cardPlay.castOn}
         onDragPreview={cardPlay.previewDrag}
@@ -247,10 +252,11 @@ function Playing({ saved, onChange, onReview, onNew }: {
                   review: !!saved.reviewUnlocked || step !== null, historical: step !== null && step !== saved.moves.length }}
                 state={boardState}
                 orientation={orientation}
-                enabled={!status.over}
+                enabled={!status.over && !castPresentation.holding}
                 lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
                 fx={step === null && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !saved.reviewUnlocked ? vfx : null}
+                cardLoops={step === null && !status.over ? cardLoops : []}
                 playVfxOnMount={handoffStep !== undefined && handoffStep === vfx?.id}
                 result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
                 onMove={play}
@@ -273,8 +279,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
             log={log}
             blocked={step === null && shielded}
             moves={notation}
-            canUndo={saved.moves.length > 0 && !saved.reviewUnlocked}
-            onUndo={() => onChange(saved.moves.slice(0, -1))}
+            canUndo={saved.moves.length > 0 && !saved.reviewUnlocked && !castPresentation.holding}
+            onUndo={() => !castPresentation.holding && onChange(saved.moves.slice(0, -1))}
             onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
             facingToggle={<FacingToggle />}
             onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
