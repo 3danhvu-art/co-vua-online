@@ -14,7 +14,7 @@ import { MOVE_VOICE, suggestedMoves } from './guide';
 import MoveCard from './MoveCard';
 import MoveIcon from './MoveIcon';
 import { EngineError, EvalBar } from './parts';
-import { ANALYSIS_DEPTHS, BASIC_ANALYSIS } from './settings';
+import { ANALYSIS_DEPTHS, analysisDepthLabel, BASIC_ANALYSIS, loadShowArrows, saveShowArrows } from './settings';
 import { useAnalysis } from './useAnalysis';
 import { type Book, bookKey, loadBook as defaultLoadBook, type Opening } from './openings';
 import './analysis-board.css';
@@ -59,6 +59,7 @@ export default function AnalysisBoard({
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [autoAnalyze, setAutoAnalyze] = useState(() => loadDisplay(AUTO_KEY));
   const [showBar, setShowBar] = useState(() => loadDisplay(BAR_KEY));
+  const [showArrows, setShowArrows] = useState(() => loadShowArrows(localStorage));
   const [importOpen, setImportOpen] = useState(false);
   const [playedMove, setPlayedMove] = useState<string | null>(null);
   const [hoveredArrow, setHoveredArrow] = useState<string>();
@@ -206,8 +207,8 @@ export default function AnalysisBoard({
           orientation={orientation}
           enabled={!status.over}
           onMove={handleMove}
-          arrows={arrows}
-          activeArrow={activeArrow}
+          arrows={showArrows ? arrows : undefined}
+          activeArrow={showArrows ? activeArrow : undefined}
           animateOrientation
           lastMoveKind={reviewed?.kind}
           celebrateLastMove={reviewed?.kind === 'brilliant' && playedMove === shownMoves.join(' ')}
@@ -275,10 +276,19 @@ export default function AnalysisBoard({
             }}>
               {ANALYSIS_DEPTHS.map((value) => (
                 <option key={value} value={value}>
-                  {value === BASIC_ANALYSIS.depth ? value : `${BASIC_ANALYSIS.depth}–${value}`}
+                  {analysisDepthLabel(value)}
                 </option>
               ))}
             </select>
+          </label>
+
+          <label className="wc-switch">
+            <span>{t('analysisBoard.showArrows')}</span>
+            <input type="checkbox" role="switch" checked={showArrows} onChange={(e) => {
+              setShowArrows(e.target.checked);
+              saveShowArrows(localStorage, e.target.checked);
+            }} />
+            <span className="track" aria-hidden />
           </label>
 
           <label className="wc-switch">

@@ -151,6 +151,12 @@ export function cardStep(before: WeirdState, transition: Played, action: WeirdAc
     if(tracked) {
       const piece=where(now,tracked[0])?.p;
       if(piece) shots.push({name:'card.ghostMove',squares:[fromSq,toSq],sprite:registered(piece)? `${piece.color}p`:spriteOf(piece),pose:true});
+    } else {
+      // Returning to the real tile removes the phantom instead of creating a
+      // destination ghost in the owner's picture. Dissolve the old phantom there.
+      const returned=slot(now,toSq);
+      if(returned && prior?.at[returned.id]!==undefined &&
+        nameOf(prior.at[returned.id])===fromSq && gh.at[returned.id]===undefined) add('card.ghostEnd',fromSq);
     }
   }
   return {shots,fogCast,fogEntrance:fogCast&&!prev.cards?.fog,terrainDelay};

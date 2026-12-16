@@ -8,10 +8,11 @@ import { useAnalysis } from '../analysis/useAnalysis';
 import type { Engine } from '../bot/engine';
 import { useMoveSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
-import FacingToggle from '../ui/FacingToggle';
+import FacingToggle, { useLocalFacing } from '../ui/FacingToggle';
 import GameBoard from './GameBoard';
 import { couldBeLiveBrilliant } from './liveBrilliant';
 import { guestLocalStore } from './guestStorage';
+import { TURN_FLIP_DELAY_MS, useTurnOrientation } from './useTurnOrientation';
 import { clearMoves, loadMoves, saveMoves } from './storage';
 import ClassicMatch from '../ui/ClassicMatch';
 import GuestResultDialog from '../ui/GuestResultDialog';
@@ -25,7 +26,6 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
   const [round, setRound] = useState(0);
   const [moves, setMoves] = useState(() => loadMoves(guest ? guestLocalStore : localStorage));
   const [played, setPlayed] = useState(false);
-  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [reviewing, setReviewing] = useState(false);
   const showMoveEffects = !guest && moveEffects;
   const liveRating = useMemo(() => showMoveEffects && played && !reviewing &&
@@ -40,6 +40,9 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
   }, [guest, moves]);
 
   const status = getStatus(moves);
+  const facing = useLocalFacing();
+  // Hai người chung máy: bàn quay về bên tới lượt, trừ khi đang ngồi đối diện hoặc ván đã xong.
+  const [orientation, flipBoard] = useTurnOrientation(moves.length % 2 ? 'b' : 'w', !facing && !status.over, TURN_FLIP_DELAY_MS);
   const horrorficMatch = { key: `${gameId}:${round}`, winner: status.over ? status.winner : undefined };
   const statusLabel = chessStatus(status, t);
   useMoveSfx(moves);
@@ -69,6 +72,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
           moves={moves}
           horrorficMatch={horrorficMatch}
           orientation={orientation}
+          animateOrientation
           enabled={!status.over}
           onMove={(next) => { setPlayed(true); setMoves(next); }}
           lastMoveKind={brilliant ? 'brilliant' : undefined}
@@ -78,7 +82,7 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
       controls={
         <>
           <div className="wcc-actions">
-            <button className="wc-btn" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>
+            <button className="wc-btn" onClick={flipBoard}>
               <Icon name="flip" />{t('flipBoard')}
             </button>
             <button className="wc-btn" data-sfx={!moves.length || status.over ? 'game-start' : undefined} onClick={newGame}><Icon name="plus" />{t('newGame')}</button>
