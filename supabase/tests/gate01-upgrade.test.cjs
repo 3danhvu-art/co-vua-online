@@ -14,9 +14,10 @@ const mainClock=migrations.find(file=>file.startsWith('20261216180000_'));
 const correction=migrations.find(file=>file.startsWith('20261216181000_'));
 const defer=migrations.find(file=>file.startsWith('20261216182000_'));
 const grants=migrations.find(file=>file.startsWith('20261216183000_'));
-const previous=migrations.filter(file=>!r1Files.includes(file)&&file!==mainClock&&file!==correction&&file!==defer&&file!==grants);
+const durable=migrations.find(file=>file.startsWith('20261216184000_'));
+const previous=migrations.filter(file=>!r1Files.includes(file)&&file!==mainClock&&file!==correction&&file!==defer&&file!==grants&&file!==durable);
 assert.equal(r1Files.length,3);
-assert.ok(mainClock&&correction&&defer&&grants);
+assert.ok(mainClock&&correction&&defer&&grants&&durable);
 
 async function users(db,a,b) {
   await db.query(`insert into auth.users(id,raw_user_meta_data) values
@@ -85,7 +86,7 @@ test('R1 snapshot: a pending old-format game survives adding the incoming clock 
 test('main-only snapshot: a previously settled record is preserved when missing R1 versions are added', async t => {
   const [white,black,id]=[randomUUID(),randomUUID(),randomUUID()];
   let before,award;
-  const chain=[...previous,mainClock,...r1Files,correction,defer,grants];
+  const chain=[...previous,mainClock,...r1Files,correction,defer,grants,durable];
   const {db,connect,restart}=await freshDatabase(t,async (old,file)=>{
     if(file!==r1Files[0]) return;
     await users(old,white,black);

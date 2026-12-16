@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
-const { access, mkdtemp, readdir, readFile, rename, rm, writeFile } = require('node:fs/promises');
+const { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { resolve, join } = require('node:path');
 const { test } = require('node:test');
@@ -75,6 +75,8 @@ async function startApp(t, api, disk, worker) {
       sockets.push(socket);
       const states=[];
       const updates=[];
+      const readied=[];
+      socket.on('session:ready',hasGame=>readied.push(hasGame));
       socket.on('game:state',(game,you)=>states.push({game,you}));
       socket.on('rating:update',(id,rating)=>updates.push({id,rating}));
       const connected = new Promise((resolve,reject) => {
@@ -82,7 +84,7 @@ async function startApp(t, api, disk, worker) {
         socket.once('connect_error',reject);
       });
       await connected;
-      return {socket,latest:()=>states.at(-1),updates,id:player};
+      return {socket,states,readied,latest:()=>states.at(-1),updates,id:player};
     },
   };
 }
@@ -117,11 +119,7 @@ async function draw(app,a,b,plies,room=false) {
   white.socket.emit('game:draw-offer',id);
   await waitFor(()=>black.latest().game.drawOffer==='w','white draw offer');
   black.socket.emit('game:draw-offer',id);
-  await waitFor(()=>white.latest().game.result && black.latest().game.result,'terminal agreement');
-  for (const {latest} of [white,black]) {
-    assert.deepEqual(latest().game.result,{winner:null,reason:'agreement'});
-    assert.deepEqual(latest().game.moves,opening.slice(0,plies));
-  }
+  await waitFor(()=>[white,black].every(p=>p.states.some(s=>s.game.id===id&&s.game.savingResult)),'provisional agreement');
   return {id,fen:chess.fen(),white,black};
 }
 
@@ -133,20 +131,23 @@ function dataSnapshots(db, ids) {
 }
 const gameRow=(db,id)=>db.query('select * from public.games where id=$1',[id]).then(r=>r.rows[0]);
 const ledgerRows=(db,id)=>db.query("select user_id,delta from public.wpoint_ledger where ref=$1 and reason='game_result' order by user_id",[id]).then(r=>r.rows);
-const spoolEntries=async disk=>(await readdir(join(disk,'spool'))).filter(f=>f.endsWith('.json'));
 const shellArg = s => "'"+s.replaceAll("'","'\\''")+"'";
 
-test('ranked 10/9 and 10/10 over Socket.IO, outbox, PostgreSQL, real Stockfish and history', {timeout:180_000}, async t => {
+
+async function context(t) {
   const {replay} = loadTs('../../shared/src/index.ts',__filename);
   const {loadHistory} = loadTs('../../web/src/history/games.ts',__filename);
   const fixture=await freshDatabase(t);
-  let db=fixture.db;
-  const {a,b}=fixture;
+  const {a,b,db}=fixture;
   const players=[a,b];
   await db.query('update public.profiles set rating=1260 where id=$1',[a]);
   const initial=await dataSnapshots(db,players);
   assert.equal(initial.length,2);
   assert.deepEqual(initial.map(p=>p.balance),[0,0]);
+  const info=(await db.query(`select current_setting('fsync') fsync,current_setting('synchronous_commit') synchronous_commit,
+    current_setting('full_page_writes') full_page_writes`)).rows[0];
+  assert.deepEqual(info,{fsync:'on',synchronous_commit:'on',full_page_writes:'on'});
+  t.diagnostic('Local PostgreSQL durability settings: '+JSON.stringify(info));
   const disk=await mkdtemp(join(tmpdir(),'gate01-app-'));
   t.after(()=>rm(disk,{recursive:true,force:true}));
   const engine=join(root,'node_modules','stockfish','bin','stockfish-19-lite-single.js');
@@ -154,12 +155,11 @@ test('ranked 10/9 and 10/10 over Socket.IO, outbox, PostgreSQL, real Stockfish a
   const binary=join(disk,'stockfish-uci');
   await writeFile(binary,'#!/bin/sh\nexec '+shellArg(process.execPath)+' '+shellArg(engine)+'\n',{mode:0o700});
   const api=await createTestApi(t,players,fixture.connect);
+  const read=async user=>loadHistory(createClient(api.url,api.publishableKey,{
+    auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+user}},
+  }),user);
   const history=async (user,id,fen,plies,delta,timeControl,result={winner:null,reason:'agreement'}) => {
-    const client=createClient(api.url,api.publishableKey,{
-      auth:{persistSession:false,autoRefreshToken:false},
-      global:{headers:{Authorization:'Bearer '+user}},
-    });
-    const record=(await loadHistory(client,user)).find(row=>row.id===id);
+    const record=(await read(user)).find(row=>row.id===id);
     assert.ok(record,'game available via normal history client');
     assert.deepEqual(record.result,result);
     assert.equal(record.timeControl,timeControl);
@@ -167,85 +167,123 @@ test('ranked 10/9 and 10/10 over Socket.IO, outbox, PostgreSQL, real Stockfish a
     assert.equal(replay(record.moves).fen(),fen);
     assert.equal(record.delta,delta);
   };
+  return {fixture,players,initial,disk,binary,api,history,read,replay,a,b};
+}
 
-  let app=await startApp(t,api,disk,binary);
+async function terminal(game) {
+  await waitFor(()=>game.white.latest()?.game.result && game.black.latest()?.game.result,'database-confirmed terminal agreement');
+  for(const player of [game.white,game.black]) {
+    assert.deepEqual(player.latest().game.result,{winner:null,reason:'agreement'});
+    assert.equal(player.latest().game.savingResult,undefined);
+    assert.equal(player.states.filter(s=>s.game.id===game.id && s.game.result).length,1);
+  }
+}
+
+async function assertStillPending(game) {
+  for(const player of [game.white,game.black]) {
+    assert.equal(player.latest().game.result,null);
+    assert.equal(player.latest().game.savingResult,true);
+    assert.equal(player.states.some(s=>s.game.id===game.id && !!s.game.result),false);
+  }
+}
+
+async function confirmedOnce(t,db,ctx,id,{wait=110_000}={}) {
+  const confirmed=await waitFor(async()=>{
+    const row=await gameRow(db,id);
+    return row?.settlement_status==='confirmed'&&row;
+  },'actual engine and atomic settlement',wait);
+  assert.equal(confirmed.engine_status,'reviewed');
+  assert.ok(confirmed.engine_positions>=12);
+  assert.equal(confirmed.engine_suspicious,false);
+  assert.equal(confirmed.rated,true);
+  assert.ok(confirmed.white_after!==confirmed.white_before);
+  assert.equal(confirmed.white_after+confirmed.black_after,confirmed.white_before+confirmed.black_before);
+  const ledger=await ledgerRows(db,id);
+  assert.deepEqual(ledger.map(row=>row.delta),[25,25]);
+  const after=await dataSnapshots(db,ctx.players);
+  for(const row of after) {
+    assert.equal(row.balance,25);
+    assert.equal(row.balance,row.ledger_balance);
+    const side=confirmed.white_id===row.id?'white':'black';
+    assert.equal(row.rating,confirmed[side+'_after']);
+  }
+  assert.equal((await db.query('select count(*)::int n from public.games where id=$1',[id])).rows[0].n,1);
+  t.diagnostic('Actual Stockfish 19 lite WASM at depth 18: '+confirmed.engine_positions+' positions; one settled game, two ledger rows.');
+  return {confirmed,ledger,after};
+}
+
+test('R3-03/04/05/09: exact socket terminal boundary, PostgreSQL outage and stable-ID lost-ACK retry', {timeout:220_000}, async t=>{
+  const ctx=await context(t);
+  const {fixture,players,initial,disk,binary,api,history,a,b}=ctx;
+  let db=fixture.db;
+  api.controls.recordMode='hold-ack';
+  const app=await startApp(t,api,disk,binary);
   const early=await draw(app,a,b,19);
-  const below=await waitFor(()=>gameRow(db,early.id),'19-ply game in database');
-  assert.equal(below.settlement_status,'ineligible');
-  assert.equal(below.rated,false);
-  assert.equal(below.time_control,'10+0');
-  // Leave the ineligible job queued; the worker-availability check below
-  // explicitly follows the eligible result and its pending wallet.
-  await db.query("update public.games set engine_review_ready_at=now()+interval '1 hour' where id=$1",[early.id]);
+  await waitFor(()=>api.controls.attempts.some(r=>r.id===early.id&&r.result==='committed-awaiting-ack'),'hold response after actual SQL commit');
+  await assertStillPending(early);
+  assert.equal((await gameRow(db,early.id)).settlement_status,'ineligible');
+  assert.equal((await gameRow(db,early.id)).time_control,'10+0');
   assert.deepEqual(await ledgerRows(db,early.id),[]);
   assert.deepEqual(await dataSnapshots(db,players),initial);
+  api.controls.recordMode='normal';
+  api.controls.releaseAck();
+  await terminal(early);
   await history(a,early.id,early.fen,19,0,'10+0');
-  await waitFor(async()=>!(await spoolEntries(disk)).length,'19-ply record acknowledged');
+  // Leave the ineligible result's engine job pending; the eligible case below
+  // is the one expected to be reviewed and receive points.
+  await db.query("update public.games set engine_review_ready_at=now()+interval '1 hour' where id=$1",[early.id]);
   early.white.socket.close();
   early.black.socket.close();
 
-  // Transport unavailable, then actual PG restart. The terminal socket event
-  // came from the app after the durable local spool append.
+  // Play while the DB is reachable for Auth, temporarily hold the result
+  // before an SQL write, then physically stop the isolated PostgreSQL process.
   api.controls.recordMode='offline';
   const enough=await draw(app,a,b,20,true);
-  await waitFor(()=>api.controls.attempts.some(row=>row.id===enough.id),'initial record attempt');
+  await waitFor(()=>api.controls.attempts.some(r=>r.id===enough.id),'initial unavailable write attempt');
+  await assertStillPending(enough);
   assert.equal(await gameRow(db,enough.id),undefined);
-  assert.deepEqual(await spoolEntries(disk),[enough.id+'.json']);
-  assert.deepEqual(await dataSnapshots(db,players),initial);
-  await app.stop('SIGKILL');
-  const legacyId=randomUUID();
-  const legacyPath=join(disk,'spool',legacyId+'.json');
-  const legacy=JSON.stringify({
-    p_id:legacyId,p_white:a,p_black:b,p_moves:['e4','e5'],p_winner:'w',p_reason:'resign',
-    p_rated:false,p_integrity_reason:null,p_engine_status:'not_configured',p_engine_positions:0,
-    p_engine_match_rate:0,p_engine_avg_cp_loss:-1,p_engine_suspicious:false,
-  })+'\n';
-  await writeFile(legacyPath,legacy,{mode:0o600});
-  db=await fixture.restart();
+  await fixture.suspend();
+  const attemptsWhileDown=api.controls.attempts.filter(r=>r.id===enough.id).length;
+  await waitFor(()=>api.controls.attempts.filter(r=>r.id===enough.id).length>attemptsWhileDown,'same-ID retry while PostgreSQL stopped');
+  await assertStillPending(enough);
+  await assert.rejects(access(join(disk,'spool')),{code:'ENOENT'});
+  db=await fixture.resume();
   await api.reinitialize();
+  assert.equal(await gameRow(db,enough.id),undefined);
+  assert.deepEqual(await dataSnapshots(db,players),initial);
 
-  // Simulate an interrupted acknowledgement after a real commit. Neither the
-  // service process nor its socket clients wait for acknowledgement.
+  api.controls.recordMode='bad-receipt';
+  await waitFor(()=>api.controls.attempts.some(r=>r.id===enough.id&&r.result==='bad-receipt'),'wrong-ID protocol response');
+  await assertStillPending(enough);
+  assert.equal(await gameRow(db,enough.id),undefined);
+
   api.controls.recordMode='drop-ack';
-  api.controls.holdClaims=false;
-  const beforeUnavailable=api.controls.claims;
-  app=await startApp(t,api,disk,join(disk,'absent-stockfish'));
-  await waitFor(()=>app.logs().stderr.includes('Stockfish chưa sẵn sàng'), 'worker startup failure');
-  await waitFor(()=>api.controls.attempts.some(row=>row.id===enough.id&&row.result==='committed-no-ack'),'database commit without response');
-  const pending=await gameRow(db,enough.id);
-  assert.equal(pending.settlement_status,'pending');
-  assert.equal(pending.engine_status,'pending');
-  assert.equal(pending.time_control,'5+3');
+  await waitFor(()=>api.controls.attempts.some(r=>r.id===enough.id&&r.result==='committed-no-ack'),'actual commit, lost HTTP acknowledgement');
+  await assertStillPending(enough);
+  const row=await gameRow(db,enough.id);
+  assert.equal(row.settlement_status,'pending');
+  assert.equal(row.engine_status,'pending');
+  assert.equal(row.time_control,'5+3');
   assert.deepEqual(await dataSnapshots(db,players),initial);
   assert.deepEqual(await ledgerRows(db,enough.id),[]);
-  assert.ok((await spoolEntries(disk)).includes(enough.id+'.json'));
-  assert.equal(await readFile(legacyPath,'utf8'),legacy);
-  assert.ok(await app.ready('unavailable'));
-  assert.equal(api.controls.claims,beforeUnavailable,'failed startup does not consume a job');
-  await app.stop('SIGKILL');
-
-  api.controls.holdClaims=true;
+  enough.white=await app.client(enough.white.id);
+  await waitFor(()=>enough.white.latest()?.game.savingResult===true,'same frozen match after reconnect');
+  assert.equal(enough.white.latest().game.id,enough.id);
+  assert.deepEqual(enough.white.latest().game.moves,opening);
+  const attempts=api.controls.attempts.filter(r=>r.id===enough.id);
+  assert.ok(attempts.every(r=>r.clock==='5+3'));
   api.controls.recordMode='normal';
-  app=await startApp(t,api,disk,binary);
-  const reconnected=await Promise.all(players.map(player=>app.client(player)));
-  await waitFor(async()=>!(await spoolEntries(disk)).length,'same ID retry acknowledged');
-  assert.ok(api.controls.attempts.some(row=>row.id===enough.id&&row.result==='committed'&&row.clock==='5+3'));
-  assert.ok(api.controls.attempts.some(row=>row.id===legacyId&&row.result==='committed'&&!row.clockSent));
-  assert.deepEqual(await ledgerRows(db,legacyId),[]);
-  assert.equal((await gameRow(db,legacyId)).time_control,null);
-  await history(a,legacyId,replay(['e4','e5']).fen(),2,0,null,{winner:'w',reason:'resign'});
+  await terminal(enough);
+  assert.ok(api.controls.attempts.some(r=>r.id===enough.id&&r.result==='committed'));
   assert.deepEqual(await dataSnapshots(db,players),initial);
   assert.deepEqual(await ledgerRows(db,enough.id),[]);
 
-  // The 20-ply case goes through the actual worker + UCI engine. The earlier
-  // ineligible row can be reviewed first; it never acquires payout eligibility.
-  // After becoming ready, lose the engine executable. A legal pending match
-  // must be deferred (not marked suspicious, reported as failed, or paid).
+  // Preserve R2 worker recovery in the new delivery path.
   await waitFor(()=>app.ready('ready'),'Stockfish initially ready');
   const parked=binary+'.parked';
   await rename(binary,parked);
   api.controls.holdClaims=false;
-  await waitFor(()=>api.controls.deferrals.includes(enough.id),'a missing engine returned the eligible match lease');
+  await waitFor(()=>api.controls.deferrals.includes(enough.id),'a missing engine returned its eligible match lease');
   await waitFor(()=>app.ready('unavailable'),'readiness reflects a lost engine');
   const deferred=await gameRow(db,enough.id);
   assert.equal(deferred.engine_status,'pending');
@@ -254,39 +292,105 @@ test('ranked 10/9 and 10/10 over Socket.IO, outbox, PostgreSQL, real Stockfish a
   assert.deepEqual(await ledgerRows(db,enough.id),[]);
   await rename(parked,binary);
   await waitFor(()=>app.ready('ready'),'worker recovered without app restart',45_000);
-  let confirmed;
-  try {
-    confirmed=await waitFor(async()=>{
-      const row=await gameRow(db,enough.id);
-      return row.settlement_status==='confirmed'&&row;
-    },'actual engine and atomic settlement',115_000);
-  } catch (e) {
-    const row=await gameRow(db,enough.id);
-    assert.fail(`${e.message}; status=${row.settlement_status}/${row.engine_status}; API errors=${JSON.stringify(api.controls.errors)}; server=${app.logs().stderr}`);
+  const {confirmed,ledger}=await confirmedOnce(t,db,ctx,enough.id);
+  for(const user of players) {
+    const side=confirmed.white_id===user?'white':'black';
+    await history(user,enough.id,enough.fen,20,confirmed[side+'_after']-confirmed[side+'_before'],'5+3');
   }
-  assert.equal(confirmed.engine_status,'reviewed');
-  assert.ok(confirmed.engine_positions>=12);
-  assert.equal(confirmed.engine_suspicious,false);
-  assert.equal(confirmed.rated,true);
-  assert.ok(confirmed.white_after!==confirmed.white_before);
-  assert.equal(confirmed.white_after+confirmed.black_after,confirmed.white_before+confirmed.black_before);
-  const ledger=await ledgerRows(db,enough.id);
-  assert.deepEqual(ledger.map(row=>row.delta),[25,25]);
+  await waitFor(()=>[enough.white,enough.black].every(s=>s.updates.some(u=>u.id===enough.id)), 'authoritative rating after terminal receipt');
+  await assert.rejects(access(join(disk,'spool')),{code:'ENOENT'});
   assert.deepEqual(await ledgerRows(db,early.id),[]);
-  const after=await dataSnapshots(db,players);
-  for (const row of after) {
-    assert.equal(row.balance,25);
-    assert.equal(row.balance,row.ledger_balance);
-    const side=confirmed.white_id===row.id?'white':'black';
-    assert.equal(row.rating,confirmed[side+'_after']);
-    await history(row.id,enough.id,enough.fen,20,confirmed[side+'_after']-confirmed[side+'_before'],'5+3');
-  }
-  await waitFor(()=>reconnected.every(s=>s.updates.some(u=>u.id===enough.id)), 'authoritative socket rating refresh');
-  await app.stop();
-  db=await fixture.restart();
-  assert.deepEqual(await dataSnapshots(db,players),after);
-  assert.deepEqual(await ledgerRows(db,enough.id),ledger);
-  assert.equal((await db.query('select count(*)::int n from public.games where id=$1',[enough.id])).rows[0].n,1);
+  assert.equal(ledger.length,2);
   assert.deepEqual(api.controls.errors,[]);
-  t.diagnostic('Stockfish 19 lite single WASM; '+confirmed.engine_positions+' analyzed positions; one confirmed game and exactly two ledger entries after restart.');
+});
+
+test('R3-06: process loss before a DB commit is not presented as recoverable', {timeout:90_000}, async t=>{
+  const ctx=await context(t);
+  const {fixture,players,initial,disk,api,a,b}=ctx;
+  api.controls.recordMode='offline';
+  const app=await startApp(t,api,disk);
+  const lost=await draw(app,a,b,20,true);
+  await waitFor(()=>api.controls.attempts.some(r=>r.id===lost.id),'the gateway rejected the write');
+  await assertStillPending(lost);
+  await assert.rejects(access(join(disk,'spool')),{code:'ENOENT'});
+  await app.stop('SIGKILL');
+  const restored=await fixture.restart();
+  await api.reinitialize();
+  api.controls.recordMode='normal';
+  const next=await startApp(t,api,disk);
+  for(const user of [a,b]) {
+    const client=await next.client(user);
+    await waitFor(()=>client.readied.length,'session reply after restart');
+    assert.deepEqual(client.readied,[false]);
+    assert.equal((await ctx.read(user)).some(row=>row.id===lost.id),false);
+  }
+  assert.equal(await gameRow(restored,lost.id),undefined);
+  assert.deepEqual(await dataSnapshots(restored,players),initial);
+});
+
+test('R3-07/08: DB restores a committed game without a live spool; safe reads of v0 and v1', {timeout:150_000}, async t=>{
+  const ctx=await context(t);
+  const {fixture,initial,disk,binary,api,a,b,replay,history,players}=ctx;
+  api.controls.recordMode='drop-ack';
+  let app=await startApp(t,api,disk,binary);
+  const surviving=await draw(app,a,b,20);
+  await waitFor(()=>api.controls.attempts.some(r=>r.id===surviving.id&&r.result==='committed-no-ack'),'actual committed game before process loss');
+  await assertStillPending(surviving);
+  await assert.rejects(access(join(disk,'spool')),{code:'ENOENT'});
+  assert.deepEqual(await ledgerRows(fixture.db,surviving.id),[]);
+  await app.stop('SIGKILL');
+
+  const db=await fixture.restart();
+  await api.reinitialize();
+  assert.equal((await gameRow(db,surviving.id)).settlement_status,'pending');
+  assert.deepEqual(await dataSnapshots(db,players),initial);
+  await history(a,surviving.id,surviving.fen,20,0,'10+0');
+  await assert.rejects(access(join(disk,'spool')),{code:'ENOENT'});
+
+  // Files here represent an explicitly supplied, preserved spool from R2 or older,
+  // not the sole source of durability for the live game above.
+  const spool=join(disk,'spool');
+  await mkdir(spool,{mode:0o700});
+  const legacy=[0,1].map(format=>{
+    const id=randomUUID();
+    const payload={p_id:id,p_white:a,p_black:b,p_moves:['e4','e5'],p_winner:'w',p_reason:'resign',
+      p_rated:false,p_integrity_reason:null,p_engine_status:'not_configured',p_engine_positions:0,
+      p_engine_match_rate:0,p_engine_avg_cp_loss:-1,p_engine_suspicious:false};
+    const content=JSON.stringify(format===0?payload:{version:1,args:{...payload,p_time_control:'15+5'}})+'\n';
+    return {id,format,content,path:join(spool,id+'.json')};
+  });
+  for(const f of legacy) await writeFile(f.path,f.content,{mode:0o600});
+  api.controls.recordMode='offline';
+  app=await startApp(t,api,disk,binary);
+  for(const f of legacy) {
+    await waitFor(()=>api.controls.attempts.some(r=>r.id===f.id),'legacy drain unavailable');
+    assert.equal(await readFile(f.path,'utf8'),f.content);
+    assert.equal(await gameRow(db,f.id),undefined);
+  }
+  const sessions=await Promise.all(players.map(id=>app.client(id)));
+  for(const c of sessions) {
+    await waitFor(()=>c.readied.length,'session reply after restart');
+    assert.deepEqual(c.readied,[false]); // history recovered, not a live socket session
+  }
+  api.controls.recordMode='normal';
+  for(const f of legacy) {
+    await waitFor(async()=> {
+      try { await access(f.path); return false; } catch(error) { if(error.code==='ENOENT')return true; throw error; }
+    },'remove old spool only after verified durable receipt');
+    const restored=await gameRow(db,f.id);
+    assert.equal(restored.settlement_status,'ineligible');
+    assert.equal(restored.time_control,f.format===0?null:'15+5');
+    assert.equal(api.controls.attempts.find(r=>r.id===f.id&&r.result==='committed').clockSent,f.format===1);
+    assert.deepEqual(await ledgerRows(db,f.id),[]);
+    await history(a,f.id,replay(['e4','e5']).fen(),2,0,f.format===0?null:'15+5',{winner:'w',reason:'resign'});
+  }
+  assert.deepEqual(await ledgerRows(db,surviving.id),[]);
+  api.controls.holdClaims=false;
+  const {ledger,after}=await confirmedOnce(t,db,ctx,surviving.id);
+  await waitFor(()=>sessions.every(c=>c.updates.some(u=>u.id===surviving.id)),'confirmed rating delivered after reconnect');
+  await app.stop();
+  const restarted=await fixture.restart();
+  assert.deepEqual(await dataSnapshots(restarted,players),after);
+  assert.deepEqual(await ledgerRows(restarted,surviving.id),ledger);
+  assert.deepEqual(api.controls.errors,[]);
 });

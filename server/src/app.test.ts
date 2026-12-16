@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import type { Color, GameSnapshot } from 'shared';
 import { io, type Socket } from 'socket.io-client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGameServer } from './app';
 
 let server: ReturnType<typeof createGameServer>;
@@ -382,4 +382,51 @@ describe('phòng riêng', () => {
     clock = 30 * 60_000;
     await until(() => closed.length === 1);
   });
+});
+
+it('waits for a single persistence acknowledgement before notifying either terminal socket', async () => {
+  await server.close();
+  let acknowledge!: () => void;
+  const persist = vi.fn(async () => {
+    await new Promise<void>(resolve => { acknowledge=resolve; });
+  });
+  server = createGameServer({
+    authenticate: async token=>({userId:token,name:token,rating:1200}),
+    now:()=>clock, random:()=>0, persistFinished:persist, tickMs:10,
+    onFinished:game=>{ finished.push(game); }, queueEngineReviews:true,
+  });
+  await new Promise<void>(done=>server.httpServer.listen(0,'127.0.0.1',done));
+  url=`http://127.0.0.1:${(server.httpServer.address() as AddressInfo).port}`;
+  const {white,black,gameId}=await pairUp();
+  white.socket.emit('game:move',{gameId,from:'e2',to:'e4'});
+  await until(()=>black.last().game.moves.length===1);
+  black.socket.emit('game:move',{gameId,from:'e7',to:'e5'});
+  await until(()=>white.last().game.moves.length===2);
+  white.socket.emit('game:resign',gameId);
+  await until(()=>black.last().game.savingResult===true && persist.mock.calls.length===1);
+  expect(white.last().game.result).toBeNull();
+  expect(finished).toHaveLength(0);
+  clock=15_000;
+  const seen=black.states.length;
+  black.socket.emit('queue:join');
+  await until(()=>black.states.length>seen);
+  expect(black.last().game.id).toBe(gameId);
+  expect(black.last().game.savingResult).toBe(true);
+  expect(black.last().game.moves).toEqual(['e4','e5']);
+  expect(persist).toHaveBeenCalledTimes(1);
+  acknowledge();
+  await until(()=>white.last().game.result!==null&&black.last().game.result!==null);
+  expect(white.last().game).toMatchObject({id:gameId,result:{winner:'b',reason:'resign'}});
+  expect(white.states.filter(s=>s.game.result)).toHaveLength(1);
+  expect(black.states.filter(s=>s.game.result)).toHaveLength(1);
+  expect(finished).toHaveLength(1);
+});
+
+it('refuses durable online admission rather than claiming a final result when storage is unconfigured', async () => {
+  await server.close();
+  server=createGameServer({admitOnline:false,authenticate:async token=>({userId:token,name:token,rating:1200})});
+  await new Promise<void>(done=>server.httpServer.listen(0,'127.0.0.1',done));
+  url=`http://127.0.0.1:${(server.httpServer.address() as AddressInfo).port}`;
+  await expect(connect('an')).rejects.toThrow('match persistence unavailable');
+  expect((await fetch(url+'/health')).status).toBe(200);
 });

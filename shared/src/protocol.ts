@@ -76,6 +76,8 @@ export type GameSnapshot = {
   clock: Record<Color, number>;
   drawOffer: Color | null;
   result: Result | null;
+  /** Kết quả chưa được DB xác nhận; cố ý không gửi result, không còn nước để đi. */
+  savingResult?: true;
   rated?: boolean;
   integrityReason?: 'repeated_pair' | 'forfeit_streak' | null;
   engineReview?: EngineReview;

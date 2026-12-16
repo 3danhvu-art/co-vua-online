@@ -18,13 +18,15 @@ export type Connection = {
 export type LobbyOptions = {
   now: () => number;
   random: () => number;
-  persistFinished?: (game: GameSnapshot) => void;
+  persistFinished?: (game: GameSnapshot) => void | Promise<void>;
   onFinished: (game: GameSnapshot) => void | Promise<RatingChanges | null | void>;
   queueEngineReviews?: boolean;
 };
 
 /** Phòng chưa có ai vào thì tự đóng sau 30 phút. */
 export const ROOM_TTL_MS = 30 * 60_000;
+
+type PendingSave = { game: GameSnapshot; retryAt: number; inFlight: boolean };
 
 type Room = RoomInfo & { host: string; createdAt: number };
 
@@ -36,7 +38,7 @@ export class Lobby {
   private readonly eloGuard = new EloGuard();
   private readonly replacements = new WindowCounter();
   private readonly online = new Map<string, { player: PlayerInfo; connection: Connection; lastVersion?: number }>();
-  private readonly saving = new Map<Match,{game: GameSnapshot; retryAt: number}>();
+  private readonly saving = new Map<Match,PendingSave>();
   private readonly playing = new Map<string, Match>();
 
   constructor(private readonly options: LobbyOptions) {}
@@ -57,7 +59,7 @@ export class Lobby {
     connection.send('session:ready', match !== undefined);
     if (!match) return;
     match.reconnect(match.colorOf(player.userId)!, this.options.now());
-    if (match.result) this.finish(match);
+    if (match.result && !this.saving.has(match)) this.finish(match);
     else this.sendState(match, player.userId);
   }
 
@@ -138,6 +140,7 @@ export class Lobby {
   act(userId: string, gameId: string, action: (match: Match, color: Color, now: number) => void): void {
     const match = this.playing.get(userId);
     if (!match || match.id !== gameId) return;
+    if (this.saving.has(match)) return this.sendState(match,userId);
     const signature = () => {
       const { moves, drawOffer, result } = match.snapshot(this.options.now());
       return JSON.stringify([moves.length, drawOffer, result]);
@@ -152,7 +155,7 @@ export class Lobby {
   tick(): void {
     const now = this.options.now();
     for (const match of new Set(this.playing.values())) {
-      if (match.tick(now) || this.saving.has(match)) this.finish(match);
+      if (this.saving.has(match) || match.tick(now)) this.finish(match);
     }
     for (const room of [...this.rooms.values()]) {
       if (now - room.createdAt >= ROOM_TTL_MS) this.closeRoom(room.host, true);
@@ -198,6 +201,10 @@ export class Lobby {
         const userId = row.user_id;
         const entry = sessions.get(userId);
         if (!entry || this.online.get(userId) !== entry || row.settlement_version <= (entry.lastVersion ?? 0)) continue;
+        const match = this.playing.get(userId);
+        // A worker may finish while the first insert acknowledgement is lost.
+        // Send the confirmed rating only after the terminal snapshot.
+        if (match?.id === row.game_id && this.saving.has(match)) continue;
         entry.lastVersion = row.settlement_version;
         const change = { before: row.rating_before, after: row.rating_after };
         entry.player = { ...entry.player, rating: change.after };
@@ -237,46 +244,63 @@ export class Lobby {
     this.broadcast(match);
   }
 
-  private sendState(match: Match, userId: string): void {
-    if (this.saving.has(match)) return;
-    this.online.get(userId)?.connection.send('game:state', match.snapshot(this.options.now()), match.colorOf(userId)!);
+  private sendState(match: Match, userId: string, final?: GameSnapshot): void {
+    const saved = this.saving.get(match)?.game;
+    const game = final ?? (saved
+      ? {...saved,result:null,drawOffer:null,savingResult:true as const}
+      : match.snapshot(this.options.now()));
+    this.online.get(userId)?.connection.send('game:state', game, match.colorOf(userId)!);
   }
 
-  private broadcast(match: Match): void {
-    this.sendState(match, match.white.userId);
-    this.sendState(match, match.black.userId);
+  private broadcast(match: Match, final?: GameSnapshot): void {
+    this.sendState(match, match.white.userId, final);
+    this.sendState(match, match.black.userId, final);
   }
 
   private finish(match: Match): void {
     const now = this.options.now();
-    const pending = this.saving.get(match);
-    if (pending && now < pending.retryAt) return;
-    let game = pending?.game;
-    if (!game) {
+    const persist = this.options.persistFinished;
+    let pending = this.saving.get(match);
+    if (!pending) {
+      // Snapshot and rating policy are evaluated once, before any RPC can run.
       const snapshot = match.snapshot(now);
       const policy = match.mode === 'casual' ? { rated:false, reason:null } : this.eloGuard.evaluate(snapshot, now);
       const shouldReview = this.options.queueEngineReviews && snapshot.result?.reason !== 'aborted';
-      game = { ...snapshot, rated:policy.rated, integrityReason:policy.reason,
+      const game = { ...snapshot, rated:policy.rated, integrityReason:policy.reason,
         engineReview: shouldReview ? PENDING_ENGINE_REVIEW : NO_ENGINE_REVIEW };
+      // An aborted start is a cancellation, not a database-recorded result.
+      // No-persistence Lobby fixtures retain their synchronous behavior.
+      if (!persist || game.result?.reason === 'aborted') return this.complete(match,game);
+      pending = {game,retryAt:now,inFlight:false};
+      this.saving.set(match,pending);
+      this.broadcast(match);
     }
-    try {
-      // The terminal state must not leave the lobby until the journal is durable.
-      this.options.persistFinished?.(game);
-    } catch {
-      this.saving.set(match,{game,retryAt:now+5_000});
-      console.error('Không thể ghi hàng đợi kết quả; đang thử lại',match.id);
-      return;
-    }
-    this.saving.delete(match);
-    this.broadcast(match);
+    if (!persist || pending.inFlight || now < pending.retryAt) return;
+    const job = pending;
+    job.inFlight = true;
+    void Promise.resolve()
+      .then(() => persist(job.game))
+      .then(() => {
+        if (this.saving.get(match) !== job) return;
+        this.saving.delete(match);
+        this.complete(match,job.game);
+      }, () => {
+        if (this.saving.get(match) !== job) return;
+        job.inFlight = false;
+        job.retryAt = this.options.now() + 5_000;
+        console.error('Chưa nhận xác nhận ghi ván; đang thử lại',match.id);
+      });
+  }
+
+  private complete(match: Match, saved: GameSnapshot): void {
+    this.broadcast(match,saved);
     this.playing.delete(match.white.userId);
     this.playing.delete(match.black.userId);
-    const saved = game;
     Promise.resolve()
       .then(() => this.options.onFinished(saved))
       .then((changes) => {
         if (changes && saved.rated && saved.engineReview?.status !== 'pending') this.applyRatings(saved, changes);
       })
-      .catch((error) => console.error('Không lưu được ván', saved.id, error));
+      .catch(() => console.error('Không thể đồng bộ sau ván', saved.id));
   }
 }

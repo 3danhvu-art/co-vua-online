@@ -1,3 +1,4 @@
+import { lstatSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createMatchOutbox } from './outbox';
 import { createGameServer } from './app';
@@ -21,22 +22,36 @@ const readSettlement = secretKey ? settlementReader(url, secretKey) : undefined;
 async function notify(id?: string): Promise<void> {
   if (readSettlement) await server.refreshSettlements(readSettlement,id);
 }
-const outbox = secretKey ? createMatchOutbox(
-  resolve(process.env.GAME_OUTBOX_DIR || '.game-outbox'), supabaseRecordGame(url, secretKey), notify,
-) : undefined;
+const record = secretKey ? supabaseRecordGame(url,secretKey) : undefined;
+
+function openLegacyOutbox() {
+  if (!record) return undefined;
+  try {
+    const path = resolve(process.env.GAME_OUTBOX_DIR || '.game-outbox');
+    if (!lstatSync(path,{throwIfNoEntry:false})) return undefined;
+    return createMatchOutbox(path,record,notify);
+  } catch {
+    // Leave legacy files alone when storage cannot be verified. It isn't the
+    // write path for new matches; failure here must not block their DB writes.
+    console.error('Không thể mở hàng đợi cũ; giữ nguyên để đối soát');
+    return undefined;
+  }
+}
+
+const outbox = openLegacyOutbox();
 let reviewWorker: ReturnType<typeof startEngineReviewWorker> | undefined;
 const reviewQueue = secretKey && stockfishPath ? createEngineReviewQueue(url, secretKey, notify) : undefined;
-if (!secretKey) console.warn('CHƯA có SUPABASE_SECRET_KEY: ván đấu sẽ không được lưu và không tính điểm.');
+if (!secretKey) console.warn('Thiếu SUPABASE_SECRET_KEY: máy chủ không nhận ván online.');
 
 const server = createGameServer({
   authenticate: createSupabaseAuthenticator(url, required('SUPABASE_PUBLISHABLE_KEY')),
-  persistFinished: (game) => {
-    if (!outbox) return;
+  admitOnline: !!record,
+  persistFinished: async (game) => {
     const args = recordArguments(game);
-    if (!args) return;
-    outbox.enqueue(args);
+    if (!record || !args) throw new Error('Finished game cannot be stored');
+    await record(args);
   },
-  onFinished: () => { void outbox?.flush(); },
+  onFinished: (game) => game.result?.reason === 'aborted' ? undefined : notify(game.id),
   queueEngineReviews: !!secretKey,
   engineReadiness: () => reviewWorker?.readiness() ?? (reviewQueue ? 'checking' : 'disabled'),
   // Trình duyệt gửi origin không có dấu / ở cuối.
@@ -46,13 +61,15 @@ const server = createGameServer({
 function started() {
   const address = server.httpServer.address();
   console.log(`Server cờ vua chạy ở cổng ${typeof address === 'object' ? address?.port ?? port : port}`);
-  if (outbox) {
+  if (record) {
     if (!reviewQueue) console.warn('Thiếu STOCKFISH_PATH: kết quả xếp hạng chờ chấm, chưa cộng Elo hoặc Wpoint.');
-    void outbox.flush();
     const refresh = setInterval(() => {
       void notify().catch(() => console.error('Sẽ thử đồng bộ Elo lại'));
     }, 30_000);
     server.httpServer.once('close', () => clearInterval(refresh));
+  }
+  if (outbox) {
+    void outbox.flush();
     const timer = setInterval(() => void outbox.flush(), 5_000);
     server.httpServer.once('close', () => clearInterval(timer));
   }

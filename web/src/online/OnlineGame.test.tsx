@@ -255,3 +255,18 @@ it('hiện avatar và khung mà đối thủ đã chọn', () => {
   // Người chưa chọn thì vẫn là avatar sinh từ tên, không khung.
   expect(container.querySelectorAll('.wcc-player [data-frame="none"] svg.wc-avatar')).toHaveLength(1);
 });
+
+it('shows a frozen provisional state without result, rating, or game actions', () => {
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const play = vi.spyOn(sound,'playSfx').mockReturnValue(true);
+  const snapshot={...game.snapshot,moves:['e4','e5'],savingResult:true as const};
+  render(<OnlineGame game={{...game,at:Date.now()-20_000,snapshot}} connected
+    ratingChange={{before:1200,after:1230}} wpoint={{kind:'award',amount:25}} actions={actions} confirmResign/>);
+  expect(screen.getByText('Đang chờ xác nhận lưu kết quả…')).toBeTruthy();
+  expect(screen.getAllByText('5:00')).toHaveLength(2);
+  expect(screen.queryByRole('button',{name:'Đầu hàng'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'Tìm trận mới'})).toBeNull();
+  expect(screen.queryByText('1230')).toBeNull();
+  expect(board.allowDragging).toBe(false);
+  expect(play).not.toHaveBeenCalledWith('game-win');
+});

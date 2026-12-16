@@ -19,7 +19,7 @@ async function createTestApi(t, ids, connect) {
     user = await connect();
   };
   await initialize();
-  const controls = { holdClaims: true, claims:0, deferrals:[], recordMode: 'normal', attempts: [], errors: [] };
+  const controls = { holdClaims: true, claims:0, deferrals:[], recordMode: 'normal', attempts: [], errors: [], releaseAck:null };
   const authIds = new Set(ids);
   const json = (res,body,status=200) => {
     res.writeHead(status, {'content-type':'application/json'});
@@ -73,16 +73,27 @@ async function createTestApi(t, ids, connect) {
       assert.equal(req.method,'POST');
       const args = await readJson(req);
       switch (route) {
-        case '/rest/v1/rpc/record_game': {
+        case '/rest/v1/rpc/record_game_durable': {
           const attempt={id:args.p_id,result:'reached',clock:args.p_time_control,clockSent:Object.hasOwn(args,'p_time_control')};
           controls.attempts.push(attempt);
-          if (controls.recordMode === 'offline') return json(res,{message:'Synthetic DB unavailable'},503);
+          if (controls.recordMode === 'offline') return json(res,{message:'Local DB transport unavailable'},503);
+          if (controls.recordMode === 'bad-receipt') {
+            attempt.result='bad-receipt';
+            return json(res,{game_id:'00000000-0000-4000-8000-000000000001',white_before:1200,
+              white_after:1200,black_before:1200,black_after:1200});
+          }
+          const mode=controls.recordMode;
           const row=(await service.query(
-            'select * from public.record_game($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
+            'select * from public.record_game_durable($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
             recordKeys.map(key=>args[key]),
           )).rows[0];
           attempt.result='committed';
-          if (controls.recordMode === 'drop-ack') {
+          if (mode === 'hold-ack') {
+            attempt.result='committed-awaiting-ack';
+            await new Promise(resolve=>{controls.releaseAck=resolve;});
+            attempt.result='committed';
+          }
+          if (mode === 'drop-ack') {
             attempt.result='committed-no-ack';
             req.socket.destroy();
             return;
@@ -119,6 +130,7 @@ async function createTestApi(t, ids, connect) {
   api.listen(0,'127.0.0.1');
   await once(api,'listening');
   t.after(async () => {
+    controls.releaseAck?.();
     const closed = once(api,'close');
     api.close();
     api.closeAllConnections();

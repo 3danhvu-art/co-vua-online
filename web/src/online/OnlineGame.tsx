@@ -45,17 +45,17 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   const moves = optimistic ?? snapshot.moves;
   const confirmed = useMemo(() => replay(snapshot.moves), [snapshot.moves]);
   const turn = confirmed.turn();
-  const { result, drawOffer } = snapshot;
+  const { result, drawOffer, savingResult } = snapshot;
   const horrorficMatch = { key: snapshot.id, winner: result?.reason === 'aborted' ? undefined : result?.winner };
   const opponentOfferedDraw = drawOffer !== null && drawOffer !== you;
   const previousAlerts = useRef({ connected, opponentOfferedDraw });
   // Only grade the last acknowledged move by this player; never expose evals, lines or other grades in PvP.
-  const liveRating = useMemo(() => moveEffects && !optimistic && !reviewing && turn !== you &&
-    couldBeLiveBrilliant(confirmed.history({ verbose: true }).at(-1)), [moveEffects, optimistic, reviewing, turn, you, confirmed]);
+  const liveRating = useMemo(() => moveEffects && !savingResult && !optimistic && !reviewing && turn !== you &&
+    couldBeLiveBrilliant(confirmed.history({ verbose: true }).at(-1)), [moveEffects, optimistic, reviewing, savingResult, turn, you, confirmed]);
   const analysis = useAnalysis(snapshot.moves, liveRating, { range: 'lastMove' });
   const brilliant = liveRating && analysis.reviewed.at(-1)?.kind === 'brilliant';
-  const running = !result && snapshot.moves.length >= 2;
-  const myTurn = !result && !optimistic && turn === you;
+  const running = !result && !savingResult && snapshot.moves.length >= 2;
+  const myTurn = !result && !savingResult && !optimistic && turn === you;
   const myClockMs = snapshot.clock[you] - (running && turn === you ? Math.max(0, now - at) : 0);
   const startedRef = useRef(false);
 
@@ -67,7 +67,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   useEffect(() => {
     const previous = previousAlerts.current;
     previousAlerts.current = { connected, opponentOfferedDraw };
-    if (result) return;
+    if (result || savingResult) return;
 
     if (connected !== previous.connected) {
       playSfx(connected ? 'online-reconnected' : 'online-disconnected');
@@ -75,16 +75,16 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
     if (opponentOfferedDraw && !previous.opponentOfferedDraw) {
       playSfx('online-draw-offered');
     }
-  }, [connected, opponentOfferedDraw, result]);
+  }, [connected, opponentOfferedDraw, result, savingResult]);
 
   useEffect(() => {
-    if (!startedRef.current && !result && snapshot.moves.length === 0) {
+    if (!startedRef.current && !result && !savingResult && snapshot.moves.length === 0) {
       startedRef.current = true;
       playSfx('game-start');
     }
-  }, [result, snapshot.moves.length]);
+  }, [result, savingResult, snapshot.moves.length]);
 
-  useMoveSfx(moves, { perspectiveColor: you, skipOutcome: true, enabled: !result });
+  useMoveSfx(moves, { perspectiveColor: you, skipOutcome: true, enabled: !result && !savingResult });
   useOutcomeSfx(result, you, result?.reason === 'aborted' ? 'online-game-canceled' : undefined);
   useClockLowSfx(myClockMs, running && turn === you);
 
@@ -92,7 +92,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
     const info = color === 'w' ? snapshot.white : snapshot.black;
     const left = snapshot.clock[color] - (running && turn === color ? Math.max(0, now - at) : 0);
     return (
-      <div className={`wcc-player${!result && turn === color ? ' active' : ''}`}>
+      <div className={`wcc-player${!result && !savingResult && turn === color ? ' active' : ''}`}>
         <span>
           <ProfileAvatar name={info.name} avatar={asAvatar(info.avatar)} frame={asFrame(info.frame)} size={32} />
           <img className="px wcc-side-king" src={`/art/pieces/${color}k.png`} alt="" width={20} height={20} />
@@ -106,6 +106,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
 
   const orientation = you === 'w' ? 'white' : 'black';
   const status = result ? resultText(result, you, t)
+    : savingResult ? t('savingOnlineResult')
     : !connected ? (onReconnect ? t('disconnected') : t('disconnectedReconnecting'))
       : optimistic ? t('sendingMove')
         : turn === you ? t('yourTurn') : t('waitingForOpponent');
@@ -161,7 +162,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
                   <button className="wc-btn" onClick={actions.leaveGame}>{t('backToMenu')}</button>
                 </div>
               </>
-            ) : drawOffer && drawOffer !== you ? (
+            ) : savingResult ? null : drawOffer && drawOffer !== you ? (
               <>
                 <p>{t('yourOpponentOffersADraw')}</p>
                 <div className="wcc-actions">
@@ -183,7 +184,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
         }
       />
       <PixelDialog
-        open={asking && !result}
+        open={asking && !result && !savingResult}
         title={t('onlineGame.resign')}
         tone="danger"
         onClose={() => setAsking(false)}

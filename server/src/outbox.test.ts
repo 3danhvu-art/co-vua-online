@@ -66,12 +66,18 @@ it('never announces the end before a durable handoff; retry does not count a sec
   lobby.act('A',id,(m,c,t) => m.move(c,{from:'e2',to:'e4'},t));
   lobby.act('B',id,(m,c,t) => m.move(c,{from:'e7',to:'e5'},t));
   const log = vi.spyOn(console,'error').mockImplementation(() => {});
-  try { lobby.act('A',id,(m,c,t) => m.resign(c,t)); } finally { log.mockRestore(); }
+  try {
+    lobby.act('A',id,(m,c,t) => m.resign(c,t));
+    await Promise.resolve(); // begin attempt
+    await Promise.resolve(); // record failed attempt/retry deadline
+  } finally { log.mockRestore(); }
   lobby.joinQueue('A');
   expect(snapshots.some(s => s.result)).toBe(false);
+  expect(snapshots.at(-1)?.savingResult).toBe(true);
   now = 5000;
   lobby.tick();
-  await Promise.resolve();
+  // Let the acknowledgement and onFinished callbacks settle.
+  for(let i=0;i<4;i++) await Promise.resolve();
   expect(persist).toHaveBeenCalledTimes(2);
   expect(persist.mock.calls[0][0]).toBe(persist.mock.calls[1][0]);
   expect(onFinished).toHaveBeenCalledOnce();

@@ -22,7 +22,8 @@ async function freshDatabase(t, beforeMigration, chain=migrations) {
   const cluster = new EmbeddedPostgres({
     databaseDir:join(root,'data'), user:'postgres', password:randomUUID(), port,
     persistent:true, autoRehydrateSymlinks:true, initdbFlags:['--no-locale','--encoding=UTF8'],
-    postgresFlags:['-c','listen_addresses=127.0.0.1','-c','unix_socket_directories='],
+    postgresFlags:['-c','listen_addresses=127.0.0.1','-c','unix_socket_directories=',
+      '-c','fsync=on','-c','synchronous_commit=on','-c','full_page_writes=on'],
     onLog:()=>{},
   });
   const clients = new Set();
@@ -72,6 +73,7 @@ async function freshDatabase(t, beforeMigration, chain=migrations) {
   await db.query("insert into public.user_skins(user_id,skin_id,source) values ($1,'sakura-blossom','admin')",[c]);
   await db.query("insert into public.friendships(user_a,user_b,requested_by) values (least($1::uuid,$2::uuid),greatest($1::uuid,$2::uuid),$1)",[a,b]);
   await db.query("insert into event_engine.accounts(event_id,user_id,coins) values ('sun-moon-launch',$1,10)",[c]);
-  return {db,connect,a,b,c,restart:async () => { await stop(); await start(); return connect(); }};
+  return {db,connect,a,b,c,suspend:stop,resume:async () => { await start(); return connect(); },
+    restart:async () => { await stop(); await start(); return connect(); }};
 }
 module.exports = {migrations, freshDatabase};

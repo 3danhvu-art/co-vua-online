@@ -72,6 +72,7 @@ export function useOnline(serverUrl: string, getToken: () => Promise<string>) {
       live()?.emit('queue:leave');
     },
     move(moves: string[], from: string, to: string, promotion?: Promotion) {
+      if (state.game?.snapshot.savingResult) return;
       const socket = live();
       if (!socket) return;
       dispatch({ type: 'optimistic', moves });

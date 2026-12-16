@@ -13,6 +13,7 @@ export type GameServerOptions = Partial<LobbyOptions> & {
   tickMs?: number;
   corsOrigin?: string;
   engineReadiness?: () => EngineWorkerReadiness;
+  admitOnline?: boolean;
 };
 
 function parseMove(data: unknown): MoveRequest | null {
@@ -74,6 +75,7 @@ export function createGameServer(options: GameServerOptions) {
   });
 
   io.use(async (socket, next) => {
+    if (options.admitOnline === false) return next(new Error('match persistence unavailable'));
     const token: unknown = socket.handshake.auth.token;
     const player = typeof token === 'string' ? await options.authenticate(token).catch(() => null) : null;
     if (!player) {

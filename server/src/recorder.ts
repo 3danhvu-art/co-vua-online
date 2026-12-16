@@ -68,9 +68,14 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
 export function supabaseRecordGame(url: string, secretKey: string): RecordGame {
   const client = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   return async (args) => {
-    const { data, error } = await client.rpc('record_game', args).abortSignal(AbortSignal.timeout(8_000)).single();
+    const { data, error } = await client.rpc('record_game_durable', args).abortSignal(AbortSignal.timeout(8_000)).single();
     if (error) throw new Error(error.message);
-    return data as Row;
+    const row = data as (Partial<Row> & { game_id?: unknown }) | null;
+    if (!row || row.game_id !== args.p_id ||
+        ![row.white_before,row.white_after,row.black_before,row.black_after].every(Number.isSafeInteger)) {
+      throw new Error('Invalid database acknowledgement for game');
+    }
+    return row as Row;
   };
 }
 
