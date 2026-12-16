@@ -1,8 +1,10 @@
 import learning from './learning/zh-CN';
+import social from './social/zh-CN';
 import type { Messages } from './vi';
 
 export default {
   ...learning,
+  ...social,
   "settings.audio": "音频",
   "settings.soundPack": "音效包",
   "soundPack.chess-electronic": "电子音效",

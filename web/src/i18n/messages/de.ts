@@ -1,8 +1,10 @@
 import learning from './learning/de';
+import social from './social/de';
 import type { Messages } from './vi';
 
 export default {
   ...learning,
+  ...social,
   "settings.audio": "Audioeinstellungen",
   "settings.soundPack": "Soundeffekt-Paket",
   "soundPack.chess-electronic": "Elektronisch",
