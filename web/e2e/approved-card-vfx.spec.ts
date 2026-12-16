@@ -311,7 +311,7 @@ test('Weird Bot: ăn Xe rút đúng hai lá, lật từng lá mới và không p
   expect(new Set(after).size).toBe(5);
 });
 
-test('Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reload không làm mất nước', async ({ page }) => {
+test('Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reload không làm mất nước', { tag: '@pr-smoke' }, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, ['stun']);
   await page.evaluate(() => {
