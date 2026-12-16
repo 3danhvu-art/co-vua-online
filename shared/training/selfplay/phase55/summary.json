@@ -1,0 +1,53 @@
+{
+  "base": "c69f99465caceb1cdca181770fa5722c5765a34d",
+  "revision": "44a36cea0d49bfc78f3ffd5c5e3803fd889a10ad",
+  "node": "v24.22.3",
+  "pairs": 18,
+  "nodes": 96,
+  "jobs": 3,
+  "actions": 3087,
+  "outcomes": {
+    "win": 18,
+    "loss": 16,
+    "draw": 2,
+    "cap": 0
+  },
+  "paired": {
+    "better": 5,
+    "worse": 3,
+    "tied": 10,
+    "incomplete": 0
+  },
+  "climate": {
+    "ice": {
+      "win": 7,
+      "loss": 4,
+      "draw": 1,
+      "cap": 0
+    },
+    "lava": {
+      "win": 6,
+      "loss": 6,
+      "draw": 0,
+      "cap": 0
+    },
+    "disaster": {
+      "win": 5,
+      "loss": 6,
+      "draw": 1,
+      "cap": 0
+    }
+  },
+  "timing": {
+    "baseline": {
+      "count": 1322,
+      "medianMs": 106.69,
+      "p95Ms": 504.43
+    },
+    "current": {
+      "count": 1322,
+      "medianMs": 107.56,
+      "p95Ms": 517.46
+    }
+  }
+}
