@@ -569,10 +569,12 @@
   .wcp-ratings { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; padding: 10px 0 0; border-inline-start: 0; border-block-start: 2px solid var(--edge); }
   .wcp-ratings > div { justify-content: flex-start; }
 }
-/* Tiêu đề mục Casual / Rank với nút "+" tạo trận tuỳ chỉnh ở góc phải. */
-.wcp-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.wcp-section-head h2 { margin: 0; }
-.wc .wcp-create-match { flex: none; }
+/* Tiêu đề mục Casual / Rank: tên mục bên trái, nút "+" nhỏ ở góc phải cùng hàng, không chiếm thêm hàng nào.
+ * Tên lớp riêng (wcp-lobby-head) vì .wcp-section-head của trang chủ xếp dọc và sẽ đẩy nút xuống hàng dưới. */
+.wcp-lobby-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.wcp-lobby-head h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.wc .wc-btn.wcp-create-match { flex: none; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; box-shadow: 2px 2px 0 var(--shadow); }
+.wc .wc-btn.wcp-create-match svg { width: 14px; height: 14px; }
 .wcp-casual { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 24px; }
 .wcp-casual-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .wc .wcp-casual-mode {

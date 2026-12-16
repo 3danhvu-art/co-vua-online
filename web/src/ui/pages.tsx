@@ -621,7 +621,7 @@ export function Menu({
           <PlayerCard name={profile.name} avatar={profile.avatar} frame={profile.frame} title={profile.title} ratingClassic={profile.ratingClassic} ratingWeird={profile.ratingWeird} />
 
           <section className="wc-panel wcp-casual" aria-labelledby="casual-title">
-            <div className="wcp-section-head">
+            <div className="wcp-lobby-head">
               <h2 id="casual-title">{t('casualPlay')}</h2>
               {rooms && <CreateMatchButton label={t('room.createCasual')} onClick={() => setCustomMatch('casual')} />}
             </div>
@@ -658,7 +658,7 @@ export function Menu({
           </section>
 
           <section className="wc-panel wcp-play" aria-labelledby="play-title">
-            <div className="wcp-section-head">
+            <div className="wcp-lobby-head">
               <h2 id="play-title">{t('rankedMatch')}</h2>
               {rooms && <CreateMatchButton label={t('room.createRanked')} onClick={() => setCustomMatch('ranked')} />}
             </div>

@@ -66,14 +66,37 @@ export function BotModeSwitch({ current, guest = false, fen }: { current: BotMod
   );
 }
 
-function HubCard({ to, art, title, children, badge, state }: {
-  to: string; art: string; title: string; children: string; badge?: string; state?: unknown;
+/**
+ * Thẻ lớn của trang gộp chế độ: sân khấu hình minh họa ở trên, tên và mô tả bên dưới, nút hành động ở đáy.
+ * Dùng tiền tố riêng wch-hub-* để không đụng .wch-card của Lịch sử ván.
+ */
+function HubCard({ to, art, title, children, badge, progress, cta, state }: {
+  to: string;
+  art: readonly string[];
+  title: string;
+  children: string;
+  badge?: string;
+  progress?: { done: number; total: number; label: string };
+  cta: string;
+  state?: unknown;
 }) {
+  const percent = progress && progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
   return (
-    <Link className="wcp-mode wch-card" to={to} state={state}>
-      <img className="px" src={art} alt="" width={80} height={80} />
-      <b>{title}</b>
-      <span>{children}</span>
+    <Link className="wch-hub-card" to={to} state={state}>
+      <span className="wch-hub-stage" aria-hidden>
+        {art.map((src) => <img key={src} className="px" src={src} alt="" width={96} height={96} />)}
+      </span>
+      <span className="wch-hub-body">
+        <b className="wch-hub-title">{title}</b>
+        <span className="wch-hub-desc">{children}</span>
+        {progress && (
+          <span className="wch-hub-progress">
+            <span className="wch-hub-bar" aria-hidden><i style={{ width: `${percent}%` }} /></span>
+            <small>{progress.label}</small>
+          </span>
+        )}
+      </span>
+      <span className="wch-hub-cta">{cta} <span aria-hidden>→</span></span>
       {badge && <small className="wch-badge">{badge}</small>}
     </Link>
   );
@@ -88,16 +111,17 @@ export function TwoPlayerHub({ guest = false }: { guest?: boolean }) {
         <h1 id="two-player-title">{t('nav.twoPlayer')}</h1>
         <p>{t('hub.twoPlayerIntro')}</p>
       </header>
-      <div className="wcp-modes wch-grid">
-        <HubCard to="/local/classic" art="/art/pieces/wp.png" title={t('hub.modeClassic')}>
+      <div className="wch-grid">
+        <HubCard to="/local/classic" art={['/art/pieces/wk.png', '/art/pieces/bk.png']} title={t('hub.modeClassic')} cta={t('playNow')}>
           {t('hub.classicLocalDesc')}
         </HubCard>
         <HubCard
           to={guest ? '/login' : '/local/weird'}
           state={guest ? { from: '/local/weird' } : undefined}
-          art="/art/icons/weather/ice.png"
+          art={['/art/icons/weather/ice.png', '/art/icons/portal.png', '/art/icons/weather/lava.png']}
           title={t('hub.modeWeird')}
           badge={guest ? t('hub.accountNeeded') : undefined}
+          cta={t('playNow')}
         >
           {t('hub.weirdLocalDesc')}
         </HubCard>
@@ -128,20 +152,22 @@ export function LearnHub() {
         <h1 id="learn-title">{t('nav.learn')}</h1>
         <p>{t('hub.learnIntro')}</p>
       </header>
-      <div className="wcp-modes wch-grid">
+      <div className="wch-grid">
         <HubCard
           to="/puzzles"
-          art="/art/pieces/wn.png"
+          art={['/art/pieces/wn.png', '/art/pieces/bk.png']}
           title={t('puzzles')}
-          badge={t('hub.puzzlesProgress', progress.puzzles, PUZZLES.length)}
+          progress={{ done: progress.puzzles, total: PUZZLES.length, label: t('hub.puzzlesProgress', progress.puzzles, PUZZLES.length) }}
+          cta={t('start')}
         >
           {t('puzzlesDescription')}
         </HubCard>
         <HubCard
           to="/courses"
-          art="/art/pieces/wq.png"
+          art={['/art/pieces/wr.png', '/art/pieces/wq.png', '/art/pieces/wb.png']}
           title={t('beginnerCourse')}
-          badge={t('hub.coursesProgress', progress.lessons, LESSONS.length)}
+          progress={{ done: progress.lessons, total: LESSONS.length, label: t('hub.coursesProgress', progress.lessons, LESSONS.length) }}
+          cta={t('start')}
         >
           {t('courseDescription')}
         </HubCard>
