@@ -46,6 +46,9 @@ test('preview awards only disposable marks, exchanges Stars and never calls a re
   await expect(panel.getByText('Day skin set', { exact: true })).toHaveCount(2);
   await expect(panel.getByText('Night skin set', { exact: true })).toHaveCount(0);
   await panel.getByRole('button', { name: 'Spend 1 Test Star' }).click();
+  const reveal = page.getByRole('dialog', { name: 'Simulated draws · Sun' });
+  await reveal.getByRole('button', { name: /^(Skip|Close)$/ }).click();
+  if (await reveal.isVisible()) await reveal.getByRole('button', { name: 'Close' }).click();
   await expect(panel.getByRole('status')).toContainText('Sun');
   await expect(sun).toContainText('0 Stars');
   await page.reload();
