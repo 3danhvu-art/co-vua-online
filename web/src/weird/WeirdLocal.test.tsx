@@ -477,7 +477,7 @@ describe('WeirdLocal thẻ bài', () => {
     expect(square('e2').getAttribute('aria-label')).toContain('Tốt trắng');
   });
 
-  it('Trợ Quân: chọn loại quân rồi ô, đi nước giả toàn bàn; đối thủ thấy Tốt, chủ thấy loại thật và bóng giả', () => {
+  it('Trợ Quân: chọn loại quân rồi ô, đi nước giả toàn bàn; đối thủ thấy Tốt, chủ thấy loại thật và bóng giả', async () => {
     localStorage.setItem(KEY, withCards(seedWith(['reinforce']), DECKS));
     render(<WeirdLocal />);
     fireEvent.keyDown(card('Trợ Quân'), { key: ' ' });
@@ -491,7 +491,8 @@ describe('WeirdLocal thẻ bài', () => {
     expect(screen.getByText('Trợ Quân: đi một nước giả')).toBeTruthy();
     move('d2', 'd4');
     expect(saved().moves.at(-1)).toEqual({ ghost: { from: 'd2', to: 'd4' } });
-    handOff();
+    // The saved move precedes the outgoing owner-only animation.
+    fireEvent.click(await screen.findByRole('button', { name: 'Tôi là Đen, sẵn sàng' }));
     expect(text()).toBe('Lượt Đen');
     expect(saved().moves).toEqual(expect.arrayContaining([expect.objectContaining({ card: 'reinforce', targets: ['e3'], piece: 'n' })]));
     expect(square('e3').getAttribute('aria-label')).toContain('Tốt trắng');

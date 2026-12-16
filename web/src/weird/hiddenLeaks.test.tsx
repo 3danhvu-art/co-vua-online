@@ -105,7 +105,7 @@ describe('danh sách nước: tên lá theo ngôn ngữ', () => {
     expect(actionNotation({ card: 'reinforce', hand: 0, targets: ['d3'], piece: 'q' }, played, 'w', 'b', t)).toBe('[Trợ Quân d3]');
     expect(actionNotation({ card: 'fog', hand: 0 }, played, 'w', 'b', t)).toBe('[Sương Mù]');
     expect(actionNotation({ swap: 'drop' }, played, 'w', 'b', t)).toBe('[Đổi bài]');
-    expect(actionNotation({ ghost: { from: 'e2', to: 'e4' } }, played, 'w', 'b', t)).toBe('[Nước giả]');
+    expect(actionNotation({ ghost: { from: 'e2', to: 'e4' } }, played, 'w', 'b', t)).toBe('(nước ẩn)');
     expect(actionNotation({ ghost: { from: 'e2', to: 'e4' } }, played, 'w', 'w', t)).toBe('[Nước giả e2-e4]');
     expect(actionNotation({ ghost: null }, played, 'w', 'w', t)).toBe('[Nước giả]');
     const raised: Played = {

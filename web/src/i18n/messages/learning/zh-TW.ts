@@ -426,6 +426,7 @@ export default {
   "analysisBoard.autoAnalyzeSettings": "自動分析（{0} 條變化）",
   "analysisBoard.depthSetting": "分析深度",
   "analysisBoard.showEvaluationBar": "顯示評價欄",
+  "analysisBoard.showArrows": "顯示走法箭頭",
   "analysisBoard.optionsForTheNextTurn": "下一回合的備選走法",
   "analysisBoard.calculatingTheThreeBestLines": "正在計算三條最佳變化…",
   "analysisBoard.thePositionIsFinished": "對局已結束。",

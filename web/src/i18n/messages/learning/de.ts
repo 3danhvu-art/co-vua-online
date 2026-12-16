@@ -426,6 +426,7 @@ export default {
   "analysisBoard.autoAnalyzeSettings": "Automatisch analysieren ({0} Varianten)",
   "analysisBoard.depthSetting": "Analysetiefe",
   "analysisBoard.showEvaluationBar": "Bewertungsleiste anzeigen",
+  "analysisBoard.showArrows": "Pfeile anzeigen",
   "analysisBoard.optionsForTheNextTurn": "Möglichkeiten für den nächsten Zug",
   "analysisBoard.calculatingTheThreeBestLines": "Die drei besten Varianten werden berechnet …",
   "analysisBoard.thePositionIsFinished": "Die Partie ist beendet.",
