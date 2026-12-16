@@ -65,7 +65,7 @@ export function buildDefaultBanners(progress: {
       kicker: 'Chế độ mới',
       title: 'WeirdChess — 11 Kỹ năng ẩn, 11 Thẻ bài & 3 Thời tiết',
       subtitle: 'Lắp bộ kỹ năng bí mật, tích năng lượng rút bài và làm chủ thời tiết ngay trong thực chiến.',
-      to: '/weird-bot',
+      to: '/bot?mode=weird',
       ctaLabel: 'Chơi thử ngay →',
     },
     {

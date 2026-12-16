@@ -540,7 +540,7 @@ export default function GuidePage() {
         </div>
 
         <div className="wcg-hero-actions">
-          <Link className="wc-btn primary" to="/weird-bot">{tr("Đấu Bot Weird ngay")}</Link>
+          <Link className="wc-btn primary" to="/bot?mode=weird">{tr("Đấu Bot Weird ngay")}</Link>
           <Link className="wc-btn" to="/weird">{tr("Chơi Weird chung máy")}</Link>
           <Link className="wc-btn" to="/analysis">{tr("Mở bàn phân tích")}</Link>
         </div>

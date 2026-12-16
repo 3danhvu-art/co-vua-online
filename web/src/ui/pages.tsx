@@ -166,8 +166,8 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
           <div className="wcp-modes">
             <Mode href="/login" piece="wk" title={t('weirdRanked')} hot pieceSrc={pieceSrc}>{t('abilitiesSpellCardsAndWeather')}</Mode>
             <Mode href="/login" piece="wr" title={t('classicRanked')} pieceSrc={pieceSrc}>{t('regularChessAgainstOpponentsOf')}</Mode>
-            <Mode href="/local" piece="wp" title={t('playOnOneDevice')} pieceSrc={pieceSrc}>{t('landingLocalDescription')}</Mode>
-            <Mode href="/bot" piece="wb" title={t('playTheComputer')} pieceSrc={pieceSrc}>{t('practiceAgainstStockfishInClassic')}</Mode>
+            <Mode href="/local" piece="wp" title={t('nav.twoPlayer')} pieceSrc={pieceSrc}>{t('landingLocalDescription')}</Mode>
+            <Mode href="/bot" piece="wb" title={t('nav.playWithBot')} pieceSrc={pieceSrc}>{t('practiceAgainstStockfishInClassic')}</Mode>
             <Mode href="/puzzles" piece="wn" title={t('puzzles')} pieceSrc={pieceSrc}>{t('puzzlesDescription')}</Mode>
             <Mode href="/courses" piece="wq" title={t('beginnerCourse')} pieceSrc={pieceSrc}>{t('courseDescription')}</Mode>
           </div>
@@ -226,8 +226,8 @@ export function Landing({ theme, onToggleTheme, pieceSrc }: Chrome & Art) {
               <ul>
                 <li><Link to="/login">{t('weirdRanked')}</Link></li>
                 <li><Link to="/login">{t('classicRanked')}</Link></li>
-                <li><Link to="/bot">{t('playTheComputer')}</Link></li>
-                <li><Link to="/local">{t('playOnOneDevice')}</Link></li>
+                <li><Link to="/bot">{t('nav.playWithBot')}</Link></li>
+                <li><Link to="/local">{t('nav.twoPlayer')}</Link></li>
               </ul>
             </div>
             <div className="wcp-foot-col">
@@ -314,16 +314,16 @@ export function GuestLobby({ pieceSrc }: Art) {
         <p>{t('guest.temporaryMatch')}</p>
       </header>
       <div className="wcp-modes">
-        <Mode href="/bot" piece="bn" title={t('playTheComputer')} pieceSrc={pieceSrc}>
+        <Mode href="/bot" piece="bn" title={t('nav.playWithBot')} pieceSrc={pieceSrc}>
           {t('guest.botLimit', GUEST_ELO_LIMIT)}
         </Mode>
-        <Mode href="/local" piece="wk" title={t('playOnOneDevice')} pieceSrc={pieceSrc}>
+        <Mode href="/local" piece="wk" title={t('nav.twoPlayer')} pieceSrc={pieceSrc}>
           {t('landingLocalDescription')}
         </Mode>
       </div>
       <footer>
         <p>{t('guest.weirdAccountOnly')}</p>
-        <Link className="wc-btn" to="/login" state={{ from: '/weird' }}>{t('signIn')}</Link>
+        <Link className="wc-btn" to="/login" state={{ from: '/local/weird' }}>{t('signIn')}</Link>
         <nav className="wcp-guest-legal" aria-label={tr("Điều khoản và Quy tắc")}>
           {legal.sections.map((sec) => (
             <Link key={sec.id} to={`/terms?tab=${sec.id}`}>
@@ -609,7 +609,7 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <h2 id="casual-title">{t('casualPlay')}</h2>
             <p className="wcp-mode-note">{t('casualNote')}</p>
             <div className="wcp-casual-actions">
-              <Link className="wc-btn primary" to="/weird-bot">{t('weirdBot.title')}</Link>
+              <Link className="wc-btn primary" to="/bot?mode=weird">{t('weirdBot.title')}</Link>
               <button className="wc-btn" type="button" disabled>{t('casualWeirdOnline')} {t('comingSoon')}</button>
             </div>
           </section>
@@ -653,19 +653,16 @@ export function Menu({ theme, onToggleTheme, profile, weirdRanked = false, searc
             <div className="wcp-nav-group" role="group" aria-labelledby="lobby-play">
               <h3 id="lobby-play">{t('lobbyPlay')}</h3>
               <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
-              <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('localClassicChess')}</Link>
+              <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('nav.playWithBot')}</Link>
+              <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('nav.twoPlayer')}</Link>
             </div>
             <div className="wcp-nav-group" role="group" aria-labelledby="lobby-weird-nav">
               <h3 id="lobby-weird-nav">{t('lobbyWeird')}</h3>
               <Link to="/setup"><img src="/art/icons/shield.png" alt="" />{t('setup.navTitle')}</Link>
-              <Link to="/weird"><img src="/art/icons/weather/ice.png" alt="" />{t('lobbyWeirdLocal')}</Link>
             </div>
             <div className="wcp-nav-group" role="group" aria-labelledby="lobby-practice">
-              <h3 id="lobby-practice">{t('lobbyPractice')}</h3>
-              <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('playTheComputer')}</Link>
-              <Link to="/coach"><img src="/art/pieces/wk.png" alt="" />{t('playWithCoach')}</Link>
-              <Link to="/puzzles"><img src="/art/pieces/wn.png" alt="" />{t('puzzleMenu')}</Link>
-              <Link to="/courses"><img src="/art/pieces/wq.png" alt="" />{t('courses')}</Link>
+              <h3 id="lobby-practice">{t('nav.learnGroup')}</h3>
+              <Link to="/learn"><img src="/art/pieces/wn.png" alt="" />{t('nav.learn')}</Link>
             </div>
             <div className="wcp-nav-group" role="group" aria-labelledby="lobby-tools">
               <h3 id="lobby-tools">{t('lobbyTools')}</h3>

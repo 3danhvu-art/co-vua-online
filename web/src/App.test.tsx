@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
@@ -59,13 +59,33 @@ describe('App routes (signed out)', () => {
     expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
   });
 
+  it('/local is the 2 Player hub: Classic plays as a guest, Weird asks for an account', async () => {
+    open('/local');
+    expect(await screen.findByRole('heading', { name: 'Chơi 2 người' })).toBeTruthy();
+    const cards = [...document.querySelectorAll('.wch-card')].map((card) => card.getAttribute('href'));
+    expect(cards).toEqual(['/local/classic', '/login']);
+    expect(screen.getByText('Cần tài khoản')).toBeTruthy();
+    cleanup();
+    open('/local/classic');
+    expect((await screen.findByRole('link', { name: /Về/ })).getAttribute('href')).toBe('/local');
+  });
+
+  it('guest /bot shows the mode tabs; Weird and Coach lead to sign-in', async () => {
+    open('/bot');
+    const tabs = within(await screen.findByRole('navigation', { name: 'Chế độ' }));
+    expect(tabs.getByRole('link', { name: 'Cổ điển' }).getAttribute('aria-current')).toBe('page');
+    expect(tabs.getByRole('link', { name: 'Weird' }).getAttribute('href')).toBe('/login');
+    expect(tabs.getByRole('link', { name: 'Có HLV' }).getAttribute('href')).toBe('/login');
+    expect(screen.getByRole('heading', { name: 'Chơi với bot' })).toBeTruthy();
+  });
+
   it('/guide renders without login', async () => {
     open('/guide');
     expect(await screen.findByRole('heading', { name: 'Hướng dẫn chơi WeirdChess' })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
   });
 
-  it.each(['/weird', '/coach', '/puzzles', '/courses', '/analysis', '/editor', '/shop'])('%s requires an account', async (path) => {
+  it.each(['/weird', '/coach', '/local/weird', '/bot?mode=weird', '/bot?mode=coach', '/learn', '/puzzles', '/courses', '/analysis', '/editor', '/shop'])('%s requires an account', async (path) => {
     open(path);
     expect(await screen.findByRole('tab', { name: 'Đăng nhập' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Chơi với tư cách khách' }).getAttribute('href')).toBe('/guest');
@@ -260,6 +280,38 @@ describe('App routes (signed in)', () => {
   it('an account can open Weird', async () => {
     openSignedIn('/weird');
     expect(await screen.findByRole('button', { name: 'Tiếp: chọn bộ bài' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '← Về' }).getAttribute('href')).toBe('/local');
+  });
+
+  it('/bot?mode=weird opens the Weird bot setup under the same mode tabs', async () => {
+    openSignedIn('/bot?mode=weird');
+    const tabs = within(await screen.findByRole('navigation', { name: 'Chế độ' }));
+    expect(tabs.getByRole('link', { name: 'Weird' }).getAttribute('aria-current')).toBe('page');
+    expect(tabs.getByRole('link', { name: 'Có HLV' }).getAttribute('href')).toBe('/bot?mode=coach');
+    expect(tabs.getByRole('link', { name: 'Cổ điển' }).getAttribute('href')).toBe('/bot');
+    expect(screen.getByRole('button', { name: 'Tiếp: chọn bộ bài' })).toBeTruthy();
+  });
+
+  it.each([['/weird-bot', 'Weird'], ['/coach', 'Có HLV']])('old path %s opens /bot on that mode', async (path, tab) => {
+    openSignedIn(path);
+    const tabs = within(await screen.findByRole('navigation', { name: 'Chế độ' }));
+    expect(tabs.getByRole('link', { name: tab }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('/coach keeps a custom position', async () => {
+    openSignedIn('/coach?fen=8%2F8%2F8%2F8%2F8%2F8%2F4K3%2F4k3%20w%20-%20-%200%201');
+    const tabs = within(await screen.findByRole('navigation', { name: 'Chế độ' }));
+    expect(tabs.getByRole('link', { name: 'Cổ điển' }).getAttribute('href')).toContain('fen=');
+  });
+
+  it('/learn joins Puzzles and Courses, and both go back to /learn', async () => {
+    openSignedIn('/learn');
+    expect(await screen.findByRole('heading', { name: 'Học' })).toBeTruthy();
+    const cards = [...document.querySelectorAll('.wch-card')].map((card) => card.getAttribute('href'));
+    expect(cards).toEqual(['/puzzles', '/courses']);
+    cleanup();
+    openSignedIn('/puzzles');
+    expect((await screen.findByRole('link', { name: '← Về' })).getAttribute('href')).toBe('/learn');
   });
 
   it('menu has no back link and Weird ranked is coming soon', async () => {
