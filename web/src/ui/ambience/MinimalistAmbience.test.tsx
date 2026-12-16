@@ -233,3 +233,26 @@ it('mọi ảnh mà CSS và hoạt ảnh dùng đều có trong dự án', () =>
   for (const url of urls) expect(SCENE_FILES.has(url.split('/').pop()), url).toBe(true);
   expect(CAMPUS_FILES.sort()).toEqual(['day', 'night'].flatMap((m) => ['', '-base', '-live'].map((k) => `./minimalist/campus-${m}${k}.svg`)).sort());
 });
+
+/** Đọc thẳng tệp CSS: trong vitest, `?raw` của tệp .css trả về chuỗi rỗng. */
+const readCss = async (rel: string) => {
+  const { readFileSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as { readFileSync: (p: URL, e: 'utf8') => string };
+  return readFileSync(new URL(rel, import.meta.url), 'utf8');
+};
+
+it('cỡ mặc định của vật trong cảnh không đè cỡ riêng của vệt sáng, tia loé và đàn hải âu', async () => {
+  const ambienceCss = await readCss('./minimalist-ambience.css');
+  // :is() lấy độ ưu tiên của phần tử mạnh nhất (.wcm-sail), nên quy tắc gốc sẽ thắng .wcm-shimmer, .wcm-glint, .wcm-flock.
+  expect(ambienceCss).toMatch(/\.wcm-stage :where\(i, \.wcm-sail, \.wcm-flock\) \{/);
+  expect(ambienceCss).not.toMatch(/\.wcm-stage :is\(/);
+  expect(ambienceCss).toMatch(/\.wcm-shimmer \{\s*background: url\([^)]+\) 0 0 \/ calc\(520 \* var\(--S\)\) calc\(200 \* var\(--S\)\) repeat-x;/);
+  expect(ambienceCss).toMatch(/\.wcm-flock \{ width: 0; height: 0;/);
+});
+
+it('ô đích trên bàn Tối Giản vẽ mượt, không vỡ hạt', async () => {
+  const boardFxCss = await readCss('../board-effects.css');
+  // Giả phần tử (::after) trong :is() bị trình duyệt bỏ qua, nên ô đích cần một bộ chọn riêng ngoài :is().
+  expect(boardFxCss).not.toMatch(/:is\([^)]*::after[^)]*\)/);
+  const rule = boardFxCss.match(/\[data-skin='minimalist'\] \.wcb-sq\.tgt::after \{\s*image-rendering: auto;/);
+  expect(rule).not.toBeNull();
+});
