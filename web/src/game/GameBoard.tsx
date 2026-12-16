@@ -72,6 +72,8 @@ type Props = {
   sideSkins?: SideSkins;
   /** Result for the side at the bottom; without it, checkmate and draws are read from the position. */
   result?: Outcome;
+  /** Online: SAN can show a terminal position before its result is acknowledged. */
+  authoritativeResultOnly?: boolean;
   horrorficMatch?: HorrorficMatch;
 };
 
@@ -85,7 +87,7 @@ function squarePosition(square: string, orientation: Props['orientation']): CSSP
 
 export default function GameBoard({
   moves, fen, orientation, enabled, onMove, arrows, activeArrow, lastMoveKind, showCheckmate, celebrateLastMove, animateOrientation,
-  sideSkins, result, horrorficMatch,
+  sideSkins, result, authoritativeResultOnly, horrorficMatch,
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc, skin } = useSkin();
@@ -198,14 +200,16 @@ export default function GameBoard({
   }
 
   const lastMove = history.at(-1);
-  const markMate = showCheckmate && lastMove?.san.endsWith('#');
+  const mateConfirmed = chess.isCheckmate() && (!authoritativeResultOnly || result !== undefined);
+  const markMate = showCheckmate && (!authoritativeResultOnly || mateConfirmed) && lastMove?.san.endsWith('#');
   const celebrate = celebrateLastMove ?? lastMoveKind === 'brilliant';
   const you: FxSide = side === 'white' ? 'w' : 'b';
   const kingOf = (color: FxSide) => chess.board().flat().find((p) => p?.type === 'k' && p.color === color)?.square;
-  const outcome = result ?? (chess.isCheckmate() ? (chess.turn() === you ? 'lose' : 'win') : chess.isGameOver() ? 'draw' : undefined);
+  const outcome = result ?? (authoritativeResultOnly ? undefined :
+    chess.isCheckmate() ? (chess.turn() === you ? 'lose' : 'win') : chess.isGameOver() ? 'draw' : undefined);
   const resultSquare = outcome ? kingOf(you) : undefined;
   const checkedKing = chess.inCheck() ? kingOf(chess.turn()) : undefined;
-  const matedKing = chess.isCheckmate() ? checkedKing : undefined;
+  const matedKing = mateConfirmed ? checkedKing : undefined;
   const arrival: HorrorficArrival | undefined =
     prefs.motion && !horrorficMatch?.review && !horrorficMatch?.historical && landing && lastMove && moveToken != null &&
     (sideSkins?.[lastMove.color] ?? skin.id) === HORRORFIC

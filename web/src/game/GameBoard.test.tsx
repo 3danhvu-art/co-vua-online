@@ -149,3 +149,13 @@ it('đánh dấu chiếu, đánh giá nước đi và kết quả ván', () => {
   expect(fxOf('e4').layer('eval-great')).toBeTruthy();
   expect(fxOf('e8').fx).toBe('result-draw');
 });
+
+it('does not infer an online draw when the terminal position arrives before authoritative result', () => {
+  const moves=['Nf3','Nf6','Ng1','Ng8','Nf3','Nf6','Ng1','Ng8'];
+  const game=(result?:'draw')=><GameBoard moves={moves} orientation="white" enabled={false}
+    onMove={()=>{}} authoritativeResultOnly result={result}/>;
+  const {rerender}=render(game());
+  expect(fxOf('e1').fx).toBeUndefined();
+  rerender(game('draw'));
+  expect(fxOf('e1').fx).toBe('result-draw');
+});

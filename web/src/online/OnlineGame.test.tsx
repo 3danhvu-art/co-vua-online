@@ -270,3 +270,25 @@ it('shows a frozen provisional state without result, rating, or game actions', (
   expect(board.allowDragging).toBe(false);
   expect(play).not.toHaveBeenCalledWith('game-win');
 });
+
+it('holds a locally visible mate during optimistic play and pending save until the result arrives', () => {
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const mate=['f3','e5','g4','Qh4#'];
+  const current=(moves:string[], result:Result|null, savingResult?:true, optimistic:string[]|null=null) => (
+    <OnlineGame game={{...game,optimistic,snapshot:{...game.snapshot,moves,result,savingResult}}}
+      connected ratingChange={null} actions={actions} confirmResign/>
+  );
+  const kingEffect=()=>{
+    const marker=render(<>{board.squareRenderer!({square:'e1',children:null,piece:null})}</>);
+    const fx=(marker.container.firstChild as HTMLElement).dataset.fx;
+    marker.unmount();
+    return fx;
+  };
+  const {rerender}=render(current(mate.slice(0,-1),null,undefined,mate));
+  expect(kingEffect()).toBe('check');
+  rerender(current(mate,null,true));
+  expect(kingEffect()).toBe('check');
+  expect(screen.getByText('Đang chờ xác nhận lưu kết quả…')).toBeTruthy();
+  rerender(current(mate,{winner:'b',reason:'checkmate'}));
+  expect(kingEffect()).toBe('check mate result-lose');
+});

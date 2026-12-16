@@ -138,6 +138,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
             orientation={orientation}
             enabled={myTurn && connected}
             onMove={actions.move}
+            authoritativeResultOnly
             result={outcomeFor(result, you)}
             lastMoveKind={brilliant ? 'brilliant' : undefined}
             celebrateLastMove={brilliant}
