@@ -1,0 +1,240 @@
+// Run with: node --test supabase/tests/gate01-app-flow.test.cjs
+// Real app entry point, actual local PostgreSQL/Stockfish, synthetic identities.
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const { access, mkdtemp, readdir, rm, writeFile } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { resolve, join } = require('node:path');
+const { test } = require('node:test');
+const { setTimeout: sleep } = require('node:timers/promises');
+const { Chess } = require('chess.js');
+const { io } = require('socket.io-client');
+const { createClient } = require('@supabase/supabase-js');
+const { freshDatabase } = require('./gate01.cjs');
+const { createTestApi } = require('./gate01-app-api.cjs');
+const {require: loadTs} = require('tsx/cjs/api');
+
+const root = resolve(__dirname,'../..');
+const opening = 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8 d4 Nbd7'.split(' ');
+
+async function waitFor(predicate,label,timeout=12_000) {
+  const deadline = Date.now()+timeout;
+  do {
+    const value = await predicate();
+    if (value) return value;
+    await sleep(30);
+  } while (Date.now()<deadline);
+  assert.fail('Timed out waiting for '+label);
+}
+
+async function startApp(t, api, disk, worker) {
+  const child = spawn(process.execPath,['--import','tsx','server/src/main.ts'], {
+    cwd:root,
+    env:{ PATH:process.env.PATH, HOME:disk, TMPDIR:disk, TSX_DISABLE_CACHE:'1',
+      PORT:'0', BIND_HOST:'127.0.0.1', WEB_ORIGIN:'http://127.0.0.1',
+      SUPABASE_URL:api.url, SUPABASE_PUBLISHABLE_KEY:api.publishableKey,
+      SUPABASE_SECRET_KEY:api.serviceKey, GAME_OUTBOX_DIR:join(disk,'spool'),
+      ...(worker ? {STOCKFISH_PATH:worker} : {}) },
+    stdio:['ignore','pipe','pipe'],
+  });
+  let stdout='', stderr='';
+  child.stdout.on('data',buf=>{stdout+=buf.toString();});
+  child.stderr.on('data',buf=>{stderr+=buf.toString();});
+  const exited=once(child,'exit');
+  const sockets = [];
+  const stop = async () => {
+    for (const socket of sockets) socket.close();
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+    await exited;
+  };
+  t.after(stop);
+  let port;
+  try {
+    port = await waitFor(() => {
+      if (child.exitCode !== null || child.signalCode !== null) assert.fail('App exited: '+stderr);
+      return stdout.match(/ở cổng (\d+)/)?.[1];
+    },'real app to bind loopback');
+  } catch (e) {
+    throw new Error(`${e.message}\n${stderr}`,{cause:e});
+  }
+  const url = `http://127.0.0.1:${port}`;
+  assert.equal((await fetch(url+'/health')).status,200);
+  return {
+    stop,
+    logs:()=>({stdout,stderr}),
+    async client(player) {
+      const socket = io(url,{auth:{token:player},transports:['websocket'],reconnection:false,forceNew:true});
+      sockets.push(socket);
+      const states=[];
+      const updates=[];
+      socket.on('game:state',(game,you)=>states.push({game,you}));
+      socket.on('rating:update',(id,rating)=>updates.push({id,rating}));
+      const connected = new Promise((resolve,reject) => {
+        socket.once('connect',resolve);
+        socket.once('connect_error',reject);
+      });
+      await connected;
+      return {socket,latest:()=>states.at(-1),updates,id:player};
+    },
+  };
+}
+
+async function draw(app,a,b,plies,room=false) {
+  const [left,right]=await Promise.all([app.client(a),app.client(b)]);
+  if (room) {
+    const created = once(left.socket,'room:created');
+    left.socket.emit('room:create',{mode:'ranked',timeControl:{baseMinutes:5,incrementSeconds:3},color:'w',style:'classic'});
+    const [info]=await created;
+    right.socket.emit('room:join',info.code);
+  } else {
+    left.socket.emit('queue:join',{mode:'ranked'});
+    right.socket.emit('queue:join',{mode:'ranked'});
+  }
+  await waitFor(()=>left.latest()&&right.latest(),'ranked match');
+  const [white,black]=left.latest().you==='w'?[left,right]:[right,left];
+  const {id}=white.latest().game;
+  const chess = new Chess();
+  for (const [i,san] of opening.slice(0,plies).entries()) {
+    const move=chess.move(san);
+    const client=move.color==='w'?white:black;
+    client.socket.emit('game:move',{gameId:id,from:move.from,to:move.to});
+    await waitFor(()=>white.latest().game.moves.length===i+1 && black.latest().game.moves.length===i+1,'legal SAN at ply '+(i+1));
+  }
+  white.socket.emit('game:draw-offer',id);
+  await waitFor(()=>black.latest().game.drawOffer==='w','white draw offer');
+  black.socket.emit('game:draw-offer',id);
+  await waitFor(()=>white.latest().game.result && black.latest().game.result,'terminal agreement');
+  for (const {latest} of [white,black]) {
+    assert.deepEqual(latest().game.result,{winner:null,reason:'agreement'});
+    assert.deepEqual(latest().game.moves,opening.slice(0,plies));
+  }
+  return {id,fen:chess.fen(),white,black};
+}
+
+function dataSnapshots(db, ids) {
+  return db.query(`select p.id,p.rating,w.balance,
+      (coalesce((select sum(l.delta) from public.wpoint_ledger l where l.user_id=p.id),0))::int ledger_balance
+    from public.profiles p join public.wallets w on w.user_id=p.id
+    where p.id=any($1::uuid[]) order by p.id`,[ids]).then(r=>r.rows);
+}
+const gameRow=(db,id)=>db.query('select * from public.games where id=$1',[id]).then(r=>r.rows[0]);
+const ledgerRows=(db,id)=>db.query("select user_id,delta from public.wpoint_ledger where ref=$1 and reason='game_result' order by user_id",[id]).then(r=>r.rows);
+const spoolEntries=async disk=>(await readdir(join(disk,'spool'))).filter(f=>f.endsWith('.json'));
+const shellArg = s => "'"+s.replaceAll("'","'\\''")+"'";
+
+test('ranked 10/9 and 10/10 over Socket.IO, outbox, PostgreSQL, real Stockfish and history', {timeout:180_000}, async t => {
+  const {replay} = loadTs('../../shared/src/index.ts',__filename);
+  const {loadHistory} = loadTs('../../web/src/history/games.ts',__filename);
+  const fixture=await freshDatabase(t);
+  let db=fixture.db;
+  const {a,b}=fixture;
+  const players=[a,b];
+  await db.query('update public.profiles set rating=1260 where id=$1',[a]);
+  const initial=await dataSnapshots(db,players);
+  assert.equal(initial.length,2);
+  assert.deepEqual(initial.map(p=>p.balance),[0,0]);
+  const disk=await mkdtemp(join(tmpdir(),'gate01-app-'));
+  t.after(()=>rm(disk,{recursive:true,force:true}));
+  const engine=join(root,'node_modules','stockfish','bin','stockfish-19-lite-single.js');
+  await access(engine);
+  const binary=join(disk,'stockfish-uci');
+  await writeFile(binary,'#!/bin/sh\nexec '+shellArg(process.execPath)+' '+shellArg(engine)+'\n',{mode:0o700});
+  const api=await createTestApi(t,players,fixture.connect);
+  const history=async (user,id,fen,plies,delta) => {
+    const client=createClient(api.url,api.publishableKey,{
+      auth:{persistSession:false,autoRefreshToken:false},
+      global:{headers:{Authorization:'Bearer '+user}},
+    });
+    const record=(await loadHistory(client,user)).find(row=>row.id===id);
+    assert.ok(record,'game available via normal history client');
+    assert.deepEqual(record.result,{winner:null,reason:'agreement'});
+    assert.equal(record.moves.length,plies);
+    assert.equal(replay(record.moves).fen(),fen);
+    assert.equal(record.delta,delta);
+  };
+
+  let app=await startApp(t,api,disk,binary);
+  const early=await draw(app,a,b,19);
+  const below=await waitFor(()=>gameRow(db,early.id),'19-ply game in database');
+  assert.equal(below.settlement_status,'ineligible');
+  assert.equal(below.rated,false);
+  assert.deepEqual(await ledgerRows(db,early.id),[]);
+  assert.deepEqual(await dataSnapshots(db,players),initial);
+  await history(a,early.id,early.fen,19,0);
+  await waitFor(async()=>!(await spoolEntries(disk)).length,'19-ply record acknowledged');
+  early.white.socket.close();
+  early.black.socket.close();
+
+  // Transport unavailable, then actual PG restart. The terminal socket event
+  // came from the app after the durable local spool append.
+  api.controls.recordMode='offline';
+  const enough=await draw(app,a,b,20,true);
+  await waitFor(()=>api.controls.attempts.some(row=>row.id===enough.id),'initial record attempt');
+  assert.equal(await gameRow(db,enough.id),undefined);
+  assert.deepEqual(await spoolEntries(disk),[enough.id+'.json']);
+  assert.deepEqual(await dataSnapshots(db,players),initial);
+  await app.stop();
+  db=await fixture.restart();
+  await api.reinitialize();
+
+  // Simulate an interrupted acknowledgement after a real commit. Neither the
+  // service process nor its socket clients wait for acknowledgement.
+  api.controls.recordMode='drop-ack';
+  app=await startApp(t,api,disk,binary);
+  await waitFor(()=>api.controls.attempts.some(row=>row.id===enough.id&&row.result==='committed-no-ack'),'database commit without response');
+  const pending=await gameRow(db,enough.id);
+  assert.equal(pending.settlement_status,'pending');
+  assert.equal(pending.engine_status,'pending');
+  assert.deepEqual(await dataSnapshots(db,players),initial);
+  assert.deepEqual(await ledgerRows(db,enough.id),[]);
+  assert.deepEqual(await spoolEntries(disk),[enough.id+'.json']);
+  await app.stop();
+
+  api.controls.recordMode='normal';
+  app=await startApp(t,api,disk,binary);
+  const reconnected=await Promise.all(players.map(player=>app.client(player)));
+  await waitFor(async()=>!(await spoolEntries(disk)).length,'same ID retry acknowledged');
+  assert.ok(api.controls.attempts.some(row=>row.id===enough.id&&row.result==='committed'));
+  assert.deepEqual(await dataSnapshots(db,players),initial);
+  assert.deepEqual(await ledgerRows(db,enough.id),[]);
+
+  // The 20-ply case goes through the actual worker + UCI engine. The earlier
+  // ineligible row can be reviewed first; it never acquires payout eligibility.
+  api.controls.holdClaims=false;
+  let confirmed;
+  try {
+    confirmed=await waitFor(async()=>{
+      const row=await gameRow(db,enough.id);
+      return row.settlement_status==='confirmed'&&row;
+    },'actual engine and atomic settlement',115_000);
+  } catch (e) {
+    const row=await gameRow(db,enough.id);
+    assert.fail(`${e.message}; status=${row.settlement_status}/${row.engine_status}; API errors=${JSON.stringify(api.controls.errors)}; server=${app.logs().stderr}`);
+  }
+  assert.equal(confirmed.engine_status,'reviewed');
+  assert.ok(confirmed.engine_positions>=12);
+  assert.equal(confirmed.engine_suspicious,false);
+  assert.equal(confirmed.rated,true);
+  assert.ok(confirmed.white_after!==confirmed.white_before);
+  assert.equal(confirmed.white_after+confirmed.black_after,confirmed.white_before+confirmed.black_before);
+  const ledger=await ledgerRows(db,enough.id);
+  assert.deepEqual(ledger.map(row=>row.delta),[25,25]);
+  assert.deepEqual(await ledgerRows(db,early.id),[]);
+  const after=await dataSnapshots(db,players);
+  for (const row of after) {
+    assert.equal(row.balance,25);
+    assert.equal(row.balance,row.ledger_balance);
+    const side=confirmed.white_id===row.id?'white':'black';
+    assert.equal(row.rating,confirmed[side+'_after']);
+    await history(row.id,enough.id,enough.fen,20,confirmed[side+'_after']-confirmed[side+'_before']);
+  }
+  await waitFor(()=>reconnected.every(s=>s.updates.some(u=>u.id===enough.id)), 'authoritative socket rating refresh');
+  await app.stop();
+  db=await fixture.restart();
+  assert.deepEqual(await dataSnapshots(db,players),after);
+  assert.deepEqual(await ledgerRows(db,enough.id),ledger);
+  assert.equal((await db.query('select count(*)::int n from public.games where id=$1',[enough.id])).rows[0].n,1);
+  assert.deepEqual(api.controls.errors,[]);
+  t.diagnostic('Stockfish 19 lite single WASM; '+confirmed.engine_positions+' analyzed positions; one confirmed game and exactly two ledger entries after restart.');
+});

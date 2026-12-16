@@ -13,6 +13,7 @@ function required(name: string): string {
 }
 
 const port = Number(process.env.PORT ?? 3001);
+const bindHost = process.env.BIND_HOST?.trim();
 const url = required('SUPABASE_URL');
 const secretKey = process.env.SUPABASE_SECRET_KEY;
 const stockfishPath = process.env.STOCKFISH_PATH?.trim();
@@ -40,8 +41,9 @@ const server = createGameServer({
   corsOrigin: (process.env.WEB_ORIGIN ?? 'http://localhost:5173').replace(/\/+$/, ''),
 });
 
-server.httpServer.listen(port, () => {
-  console.log(`Server cờ vua chạy ở cổng ${port}`);
+function started() {
+  const address = server.httpServer.address();
+  console.log(`Server cờ vua chạy ở cổng ${typeof address === 'object' ? address?.port ?? port : port}`);
   if (outbox) {
     if (!reviewQueue) console.warn('Thiếu STOCKFISH_PATH: kết quả xếp hạng chờ chấm, chưa cộng Elo hoặc Wpoint.');
     void outbox.flush();
@@ -56,4 +58,7 @@ server.httpServer.listen(port, () => {
     const stop = startEngineReviewWorker(reviewQueue, createStockfishGameReviewer(stockfishPath));
     server.httpServer.once('close', stop);
   }
-});
+}
+
+if (bindHost) server.httpServer.listen(port, bindHost, started);
+else server.httpServer.listen(port, started);
