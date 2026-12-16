@@ -47,7 +47,7 @@ for (const bot of [false, true]) {
   });
 }
 
-test('Lượt Ma v3: Vua an toàn đi giả từ bàn thật, sang góc đối thủ chỉ hiện bóng Vua mới', async ({ page }) => {
+test('Lượt Ma v3: Vua an toàn đi giả từ bàn thật, sang góc đối thủ chỉ hiện bóng Vua mới', { tag: '@pr-smoke' }, async ({ page }) => {
   const moves = [{ from: 'e2', to: 'e3' }, { from: 'a7', to: 'a6' }, recruit] as const;
   const { state } = replayWeird(LOADOUTS, moves, seed, DECKS, 3);
   expect(state.cards?.ghost?.turns).toBe(2);
@@ -65,7 +65,7 @@ test('Lượt Ma v3: Vua an toàn đi giả từ bàn thật, sang góc đối t
   expect(replay.state.board[12]).toBeNull();
 });
 
-test('Vua bị chiếu thật: không có nút bỏ lượt giả, giải chiếu thật rồi lượt giả tiếp tục', async ({ page }) => {
+test('Vua bị chiếu thật: không có nút bỏ lượt giả, giải chiếu thật rồi lượt giả tiếp tục', { tag: '@pr-smoke' }, async ({ page }) => {
   const moves = [
     { from: 'e2', to: 'e3' }, { from: 'e7', to: 'e5' }, { from: 'f2', to: 'f3' }, { from: 'a7', to: 'a6' },
     recruit, { ghost: { from: 'e1', to: 'e2' } }, { from: 'd8', to: 'h4' },

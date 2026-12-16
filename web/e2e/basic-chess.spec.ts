@@ -26,7 +26,7 @@ test.describe('Basic Chess End-to-End Suite', () => {
     await signInTestProfile(page);
   });
 
-  test('1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish', async ({ page }) => {
+  test('1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish', { tag: '@pr-smoke' }, async ({ page }) => {
     const readSearches = await trackStockfish(page);
     await page.goto('/bot', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /Tập sự · 400/i }).click();

@@ -1,0 +1,59 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # Keep this name stable when it becomes a required check on main.
+    name: Build and regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Type-check and build shared, server and web
+        run: npm run build
+
+      - name: Run Vitest in all workspaces
+        run: npm test --workspaces -- --maxWorkers=2
+
+      - name: Install Chromium
+        run: npm exec -w web -- playwright install --with-deps chromium
+
+      - name: Run browser regression smoke tests
+        run: npm run test:e2e -w web -- --grep @pr-smoke --workers=2 --forbid-only
+
+      - name: Keep browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-browser-diagnostics
+          path: |
+            web/playwright-report
+            web/test-results
+          if-no-files-found: ignore
+          retention-days: 7

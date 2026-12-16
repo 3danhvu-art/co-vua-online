@@ -104,7 +104,8 @@ async function chooseMove(page: Page, from: string, to: string, input: 'click' |
 }
 
 for (const { skin, touch } of [{ skin: 'default', touch: false }, { skin: 'minimalist', touch: true }]) {
-  test(`Trợ Quân: ${skin} bên kia thấy nước giả giống nước thật, kể cả hoạt ảnh`, async ({ browser, baseURL }) => {
+  // Keep the desktop parity case in PR smoke; touch remains in the full suite.
+  test(`Trợ Quân: ${skin} bên kia thấy nước giả giống nước thật, kể cả hoạt ảnh`, { tag: touch ? [] : '@pr-smoke' }, async ({ browser, baseURL }) => {
     const config = { baseURL, ...(touch
       ? { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true }
       : { viewport: { width: 1440, height: 900 } }) };
