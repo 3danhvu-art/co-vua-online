@@ -1,6 +1,6 @@
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
-import { useId, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useId, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, getStatus, playMove, replay } from 'shared';
 import MoveCard from '../analysis/MoveCard';
 import { EngineError, EvalBar } from '../analysis/parts';
@@ -58,6 +58,8 @@ type Props = {
   moveEffects?: boolean;
   guest?: boolean;
   warmStart?: boolean;
+  /** Thanh chọn chế độ (Cổ điển / Weird / HLV) hiện ở đầu màn cài đặt. */
+  header?: ReactNode;
 };
 
 export default function BotGame({
@@ -70,6 +72,7 @@ export default function BotGame({
   moveEffects = false,
   guest = false,
   warmStart = createEngine === loadStockfish,
+  header,
 }: Props) {
   const checkedFen = !guest && initialFen ? sanitizeAndValidateFen(initialFen) : null;
   const customFen = checkedFen?.valid ? checkedFen.normalizedFen : undefined;
@@ -94,7 +97,7 @@ export default function BotGame({
 
   const coachSession = !guest && initialCoach !== undefined && initialCoach !== 'off';
 
-  if (!match) return <Setup random={random} initialFen={customFen} coachSession={coachSession} guest={guest} onStart={setMatch} />;
+  if (!match) return <Setup random={random} initialFen={customFen} coachSession={coachSession} guest={guest} header={header} onStart={setMatch} />;
   return (
     <Playing
       match={match}
@@ -133,12 +136,14 @@ function Setup({
   initialFen,
   coachSession,
   guest,
+  header,
   onStart,
 }: {
   random: () => number;
   initialFen?: string;
   coachSession: boolean;
   guest: boolean;
+  header?: ReactNode;
   onStart: (match: BotMatch) => void;
 }) {
   const { t } = useLocale();
@@ -166,8 +171,9 @@ function Setup({
       <Panel className="wcc-setup-options">
         <header className="wcc-setup-header">
           <img className="px" src="/art/pieces/bn.png" alt="" width={48} height={48} />
-          <h1 id="bot-setup-title">{t(coachSession ? 'playWithCoach' : 'playTheComputer')}</h1>
+          <h1 id="bot-setup-title">{t(coachSession ? 'playWithCoach' : header ? 'nav.playWithBot' : 'playTheComputer')}</h1>
         </header>
+        {header}
         <form onSubmit={(event) => {
           event.preventDefault();
           playSfx('game-start');
@@ -185,17 +191,30 @@ function Setup({
               <legend>{t('difficultyElo')}</legend>
               <div className="wcc-elo-groups">
                 {(guest ? GUEST_ELO_GROUPS : ELO_GROUPS).map((group) => (
-                  <div className="wcc-elo-group" key={group.title}>
+                  <div className="wcc-elo-group" key={group.title} data-active={(group.keys as readonly Level[]).includes(level) || undefined}>
                     <span className="wcc-elo-group-title">{t(group.title)}</span>
                     <div className="wcc-options wcc-options-elo">
-                      {group.keys.map((key) =>
-                        option(key, level, t(LEVELS[key].label), setLevel, LEVELS[key].elo),
-                      )}
+                      {group.keys.map((key) => (
+                        <button
+                          type="button"
+                          key={key}
+                          className={key === level ? 'wc-btn wc-choice wcc-elo-cell primary' : 'wc-btn wc-choice wcc-elo-cell'}
+                          aria-pressed={key === level}
+                          aria-label={`${t(LEVELS[key].label)} · ${LEVELS[key].elo}`}
+                          onClick={() => setLevel(key)}
+                        >
+                          <strong>{LEVELS[key].elo}</strong>
+                          <small>{t(LEVELS[key].label)}</small>
+                        </button>
+                      ))}
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="wc-hint">{t(currentLevel.label)} ({currentLevel.elo} Elo): {t(currentLevel.tagline)}</p>
+              <div className="wcc-elo-current" aria-live="polite">
+                <strong>{currentLevel.elo}</strong>
+                <span><b>{t(currentLevel.label)}</b> {t(currentLevel.tagline)}</span>
+              </div>
               {(level === 'elo3200' || level === 'elo3600') && (
                 <p className="wcc-full-engine-note">
                   {t('botGame.fullEngineModeStockfishSearches')}
@@ -236,7 +255,7 @@ function Setup({
   );
 }
 
-type PlayingProps = Required<Omit<Props, 'initialCoach' | 'initialFen'>> & {
+type PlayingProps = Required<Omit<Props, 'initialCoach' | 'initialFen' | 'header'>> & {
   initialCoach?: CoachMode;
   coachSession: boolean;
   engine: RefObject<Engine | null>;

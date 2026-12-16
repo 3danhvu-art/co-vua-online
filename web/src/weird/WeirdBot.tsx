@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { type ReactNode, useId, useMemo, useState } from 'react';
 import {
   type BotLevel, type Color, type Deck, CARD_RULES_VERSION, type CardRulesVersion, isGhostActive, DECK_PRESETS, isCardAction, isMoveAction, isSwapAction, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, newWeirdGame,
   type Played, playAction, PRESETS, presetFor, viewMoves, type WeirdAction, weirdCanPass, weirdForbiddenReason, type WeirdState, weirdStatus,
@@ -71,10 +71,12 @@ type Props = {
   createWorker?: () => BotWorker;
   /** Nguồn ngẫu nhiên cho màu "Ngẫu nhiên" và bộ đồ của máy. */
   random?: () => number;
+  /** Thanh chọn chế độ (Cổ điển / Weird / HLV) hiện ở đầu màn cài đặt. */
+  header?: ReactNode;
 };
 
 /** Weird đấu với máy: người lắp bộ đồ, máy lấy ngẫu nhiên một bộ mẫu. */
-export default function WeirdBot({ createWorker, random = Math.random }: Props) {
+export default function WeirdBot({ createWorker, random = Math.random, header }: Props) {
   const [saved, setSaved, blocked] = useStoredGame(KEY, load);
 
   if (!saved) {
@@ -82,6 +84,7 @@ export default function WeirdBot({ createWorker, random = Math.random }: Props) 
       <>
         <LegacyStorageNotice storageKey={KEY} kind="match" blocked={blocked} />
         <Setup
+          header={header}
           onStart={(level, color, loadout, deck, seed) => {
             const human = color === 'random' ? (random() < 0.5 ? 'w' : 'b') : color;
             const bot = presetFor(opponent(human), PRESETS[Math.floor(random() * PRESETS.length)]);
@@ -139,7 +142,7 @@ const botDeckOf = (seed: number): Deck => DECK_PRESETS[seed % DECK_PRESETS.lengt
 /**
  * Màn cài đặt: mức, màu, bộ đồ của người, rồi bộ bài của người. Bộ đồ giữ theo phía Trắng, đổi màu thì lật cho khớp.
  */
-function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random', loadout: Loadout, deck: Deck, seed: number) => void }) {
+function Setup({ header, onStart }: { header?: ReactNode; onStart: (level: BotLevel, color: Color | 'random', loadout: Loadout, deck: Deck, seed: number) => void }) {
   const { t } = useLocale();
   const [level, setLevel] = useState<BotLevel>('medium');
   const [color, setColor] = useState<Color | 'random'>('w');
@@ -165,6 +168,7 @@ function Setup({ onStart }: { onStart: (level: BotLevel, color: Color | 'random'
   }
   return (
     <div className="wc wcw wcw-setup">
+      {header}
       <div className="wc-panel wcw-hero-bar">
         <h2 className="wcw-title">{t('weirdBot.title')}</h2>
         <QuickHelpButton initialTab="ability" showWeirdTourReplay />

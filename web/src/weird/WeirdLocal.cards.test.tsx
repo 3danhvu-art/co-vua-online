@@ -216,14 +216,14 @@ describe('hai người một máy: màn chuyền máy và ẩn thông tin', () =
     expect(revealedOf(played, state, null).w.has('shield')).toBe(true);
   });
 
-  it('nước giả của Trợ Quân: đối thủ chỉ thấy [Nước giả], chủ thấy ô', () => {
+  it('nước giả của Trợ Quân: đối thủ thấy ký hiệu như nước Mã thường', () => {
     const ghostSeed = seedWith(['reinforce'], TRICK);
     const { actions: ghost } = run(ghostSeed, [{ play: 'reinforce', targets: ['c3'], piece: 'n' }, { ghost: { from: 'b1', to: 'a3' } }]);
     store(ghostSeed, ghost);
     render(<WeirdLocal />);
     expect(status()).toBe('Lượt Đen');
-    expect(movesText()).not.toContain('b1-a3');
-    expect(movesText()).toContain('[Nước giả]');
+    expect(movesText()).toContain('Nb1-a3');
+    expect(movesText()).not.toContain('[Nước giả]');
   });
 
   it('trong pha đi giả của bên đang đi: không có nút Gợi ý (gợi ý tìm nước thật)', () => {
@@ -348,5 +348,18 @@ describe('WeirdLocal cơ chế mới: Phục Sinh, Băng Lạnh, tạm ngắt đ
     store(rSeed, actions);
     render(<WeirdLocal />);
     expect(screen.getByText('Pha đi giả tạm ngắt vì đang bị chiếu: hãy giải chiếu trước.')).toBeTruthy();
+  });
+  it('chung máy có bài: bàn và tay bài quay về bên tới lượt sau màn chuyền máy', () => {
+    const corner = () => screen.getAllByRole('gridcell')[0].getAttribute('aria-label') ?? '';
+    const fogSeed = seedWith(['fog'], TRICK);
+    store(fogSeed, run(fogSeed, [{ play: 'fog' }]).actions);
+    render(<WeirdLocal />);
+    expect(status()).toBe('Lượt Đen');
+    expect(corner()).toMatch(/^h1\b/);
+    fireEvent.click(cell('e7'));
+    fireEvent.click(cell('e5'));
+    ready('Trắng');
+    expect(status()).toBe('Lượt Trắng');
+    expect(corner()).toMatch(/^a8\b/);
   });
 });

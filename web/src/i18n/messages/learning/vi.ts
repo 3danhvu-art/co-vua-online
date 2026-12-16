@@ -424,6 +424,7 @@ export default {
   "analysisBoard.autoAnalyzeSettings": "Tự động phân tích ({0} nhánh)",
   "analysisBoard.depthSetting": "Độ sâu phân tích",
   "analysisBoard.showEvaluationBar": "Hiện thanh đánh giá",
+  "analysisBoard.showArrows": "Hiện mũi tên gợi ý",
   "analysisBoard.optionsForTheNextTurn": "Gợi ý cho lượt tới",
   "analysisBoard.calculatingTheThreeBestLines": "Đang tính toán 3 nhánh tốt nhất…",
   "analysisBoard.thePositionIsFinished": "Thế cờ đã kết thúc.",

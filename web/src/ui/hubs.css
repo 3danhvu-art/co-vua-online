@@ -1,0 +1,55 @@
+/* Trang gộp chế độ (/local, /learn) và thanh chọn chế độ của /bot. */
+.wch-hub {
+  display: grid;
+  gap: clamp(20px, 4vw, 32px);
+  max-width: 780px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 56px) 16px 40px;
+}
+.wch-hub header { display: grid; gap: 10px; }
+.wch-hub h1 { font-size: clamp(30px, 5vw, 48px); color: var(--accent-text); overflow-wrap: anywhere; }
+.wch-hub header p { margin: 0; color: var(--text-2); }
+.wch-hub .wch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wch-card { position: relative; }
+.wch-card img { width: 64px; height: 64px; object-fit: contain; }
+.wch-badge {
+  align-self: flex-start;
+  padding: 3px 8px;
+  font: 500 13px/1.2 var(--font-pixel);
+  background: var(--band);
+  color: var(--band-ink);
+}
+
+.wch-mode { display: grid; gap: 6px; margin-bottom: 14px; }
+.wch-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 3px solid var(--edge);
+  background: var(--panel-2);
+}
+.wc .wch-mode-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 8px;
+  font: 600 16px/1.1 var(--font-pixel);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+.wch-mode-tab + .wch-mode-tab { border-left: 3px solid var(--edge); }
+.wch-mode-tab svg { width: 14px; height: 14px; flex: none; opacity: 0.7; }
+.wch-mode-tab:hover { background: var(--panel); }
+.wc .wch-mode-tab.on { background: var(--accent); color: var(--accent-ink); }
+.wch-mode-tab:focus-visible { outline: 3px solid var(--accent-text); outline-offset: -6px; }
+.wch-mode-hint { margin: 0; font-size: 14px; color: var(--text-2); }
+
+/* Thanh chọn chế độ trong màn cài đặt Weird đặt trong khung riêng. */
+.wcw-setup > .wch-mode { grid-column: 1 / -1; margin: 0; padding: 12px 14px; background: var(--panel); border: var(--panel-border); box-shadow: var(--panel-shadow); }
+
+@media (max-width: 559px) {
+  .wch-hub .wch-grid { grid-template-columns: minmax(0, 1fr); }
+  .wc .wch-mode-tab { min-height: 40px; font-size: 15px; }
+}

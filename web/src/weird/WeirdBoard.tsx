@@ -20,6 +20,7 @@ import { type Warning, warningsOf } from './vfxPlan';
 import WeirdVfx, { type VfxShots } from './WeirdVfx';
 import ApprovedCardFog from './ApprovedCardFog';
 import type { CardLoop } from './cardPresentation';
+import { canShowWait } from './ghostPresentation';
 
 type Props = {
   state: WeirdState;
@@ -150,7 +151,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
     if (p.type === 'z') parts.push({ text: 'Z', label: p.wait > 0 ? t('weirdBoard.zombieWaiting') : 'Zombie' });
     // Số chờ: chủ thấy; đối thủ thấy khi đã bị Lộ Diện (known, spec 3.5).
     if (p.masked && (reveal || p.color === viewer || p.known)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
-    else if (p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
+    else if (canShowWait(p,viewer) && p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
     if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
@@ -324,6 +325,7 @@ export default function WeirdBoard({
         effects={effectsOf(state)}
         fog={fogBoxes}
         ghosts={reveal ? {} : ghostsOf(state, own)}
+        dragGhosts={ghostTurn}
         pieceSrc={pieceSrc}
         zombiePawns={zombiePawns}
         orientation={side}
@@ -358,7 +360,7 @@ export default function WeirdBoard({
         label={t('weirdChessboard')}
         // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
         overlay={<>
-          <WeirdVfx state={shown} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
+          <WeirdVfx state={shown} viewer={reveal ? null : own} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
           <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={vfx?.cardCastStart===undefined?0:Math.max(0,190-(performance.now()-vfx.cardCastStart))} />
         </>}
       />

@@ -1,8 +1,16 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import { loadHistory as fetchHistory, type PastGame } from '../history/games';
+import { asAvatar, asFrame, type AvatarId, type FrameId, saveDisplayName, saveLook } from './profileLook';
 
-export type Profile = { name: string; rating: number };
+export type Profile = {
+  name: string;
+  rating: number;
+  avatar: AvatarId;
+  frame: FrameId;
+  /** Lần đổi tên gần nhất (ISO), null nếu chưa đổi lần nào. */
+  nameChangedAt: string | null;
+};
 
 /** Phiên đăng nhập và hồ sơ. session = undefined nghĩa là chưa biết (đang tải). */
 export function useAccount(client: SupabaseClient | null) {
@@ -29,11 +37,18 @@ export function useAccount(client: SupabaseClient | null) {
     let current = true;
     const fail = () => current && setProfileFailed(true);
     void Promise.resolve(
-      client.from('profiles').select('display_name, rating').eq('id', userId).maybeSingle(),
+      // '*' để web vẫn chạy khi database chưa có cột avatar/frame (chưa chạy migration).
+      client.from('profiles').select('*').eq('id', userId).maybeSingle(),
     ).then(({ data, error }) => {
       if (!current) return;
       if (error || !data) fail();
-      else setProfile({ name: data.display_name, rating: data.rating });
+      else setProfile({
+        name: data.display_name,
+        rating: data.rating,
+        avatar: asAvatar(data.avatar),
+        frame: asFrame(data.frame),
+        nameChangedAt: typeof data.name_changed_at === 'string' ? data.name_changed_at : null,
+      });
     }, fail);
     return () => void (current = false);
   }, [client, userId, profileAttempt]);
@@ -41,6 +56,20 @@ export function useAccount(client: SupabaseClient | null) {
   const retryProfile = useCallback(() => setProfileAttempt((n) => n + 1), []);
 
   const setRating = useCallback((rating: number) => setProfile((old) => old && { ...old, rating }), []);
+  const updateLook = useCallback(async (avatar: AvatarId, frame: FrameId) => {
+    if (!client) return { ok: false as const, error: 'profile.error.unavailable' as const };
+    const result = await saveLook(client, avatar, frame);
+    if (result.ok) setProfile((old) => old && { ...old, avatar, frame });
+    return result;
+  }, [client]);
+  const rename = useCallback(async (name: string) => {
+    if (!client) return { ok: false as const, error: 'profile.error.unavailable' as const };
+    const result = await saveDisplayName(client, name);
+    if (result.ok) {
+      setProfile((old) => old && (old.name === result.value ? old : { ...old, name: result.value, nameChangedAt: new Date().toISOString() }));
+    }
+    return result;
+  }, [client]);
   const getToken = useCallback(
     async () => (await client?.auth.getSession())?.data.session?.access_token ?? '',
     [client],
@@ -55,5 +84,5 @@ export function useAccount(client: SupabaseClient | null) {
     [client, userId],
   );
 
-  return { session, profile, profileFailed, retryProfile, setRating, getToken, signOut, loadHistory };
+  return { session, profile, profileFailed, retryProfile, setRating, updateLook, rename, getToken, signOut, loadHistory };
 }

@@ -56,6 +56,25 @@
   --lava-bg: #2a0d08;
   --portal: #a24bff;
   --portal-bg: #1f1033;
+  /* Màu bậc hạng ở thẻ người chơi (ui/rank.ts). */
+  --rank-unranked: #8a8178;
+  --rank-bronze: #c27a45;
+  --rank-silver: #b8c2cc;
+  --rank-gold: #f2c23a;
+  --rank-platinum: #4fd1c1;
+  --rank-diamond: #6aa8ff;
+  --rank-master: #c46bff;
+  /* Khung avatar (Cài đặt > Tài khoản) */
+  --frame-wood: #8b5a2b;
+  --frame-wood-hi: #c48a4f;
+  --frame-silver: #aeb8c2;
+  --frame-silver-hi: #eef3f7;
+  --frame-gold: #d9a21b;
+  --frame-gold-hi: #ffe27a;
+  --frame-ruby: #b3203a;
+  --frame-ruby-hi: #ff6b86;
+  --frame-neon: #29e0ff;
+  --frame-neon-hi: #b6f6ff;
   --weather-ice: #6ec8ff;
   --weather-lava: #ff6e1e;
   --weather-portal: #a24bff;
@@ -367,6 +386,13 @@ body.wc {
   font: 400 16px/1.5 var(--font-body);
 }
 .wc-pixel { font-family: var(--font-pixel); font-weight: 500; letter-spacing: 0.02em; }
+/*
+ * Trình duyệt không cho nút, ô nhập, select, textarea và code/kbd thừa hưởng phông của trang:
+ * chúng rơi về phông hệ thống (Arial, Segoe UI, Courier...). Ép chúng về 2 bộ phông của web.
+ * :where() giữ độ ưu tiên bằng 0 nên mọi class đã đặt phông riêng (vd .wc-btn) vẫn thắng.
+ */
+:where(.wc) :where(button, input, select, textarea, optgroup) { font-family: inherit; }
+:where(.wc) :where(code, kbd, samp, pre, tt) { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .wc img.px, .wc .px img { image-rendering: pixelated; }
 
 .wc h1, .wc h2, .wc h3 { font-family: var(--font-pixel); font-weight: 700; margin: 0; line-height: 1.15; }

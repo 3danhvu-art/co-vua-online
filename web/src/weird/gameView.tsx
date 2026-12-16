@@ -15,7 +15,6 @@ import type { Translate } from '../i18n/locale';
 import { PixelDialog } from '../ui/components';
 import { ABILITY, CARD, type PieceCode } from '../ui/game-data';
 import { disclosedTrail } from '../ui/skins/minimalist-trail-shape';
-import type { HorrorficSprite } from '../ui/horrorfic-fx';
 import type { LogEntry, PieceInfo } from '../ui/match';
 import { describe, pieceName, sideOf } from './events';
 import { abilityEntries } from './LoadoutEditor';
@@ -24,6 +23,7 @@ import type { VfxShots } from './WeirdVfx';
 import { turnSounds } from './weirdSfx';
 import { cardLoopsOf, cardStep } from './cardPresentation';
 import { type CardCastClock } from './cardMotion';
+import { apparentGhostMove, apparentMoveInput, apparentNotation, canShowWait, visibleHorrorfic, visibleSprite } from './ghostPresentation';
 import { archiveBeforeReplacing, readStored } from './legacyStorage';
 
 /**
@@ -132,9 +132,9 @@ function hiddenMove(before: WeirdState, after: WeirdState, action: WeirdAction, 
  * Dựng lại ván từ bản lưu và mọi thứ bảng chơi cần: nhật ký, danh sách nước, tên ability, hiệu ứng nước cuối.
  * viewer: bên đang nhìn màn hình ('turn' = bên đến lượt, hai người một máy) — nhật ký, danh sách nước, ô nước cuối
  * không lộ điều bên đó không thấy (nước trong sương, nước giả, loại quân Trợ Quân); null hoặc hết ván = hiện thật (spec mục 4).
- * Kêu âm thanh khi có đúng một nước mới (không kêu khi Đi lại hay tải lại trang).
+ * Kêu âm thanh cho nước mới (kể cả bot đánh bài + đi bóng trong một lần cập nhật), không kêu khi đi lại hoặc tải trang.
  */
-export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null = null, castClock?: { current: CardCastClock | null }) {
+export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null = null, castClock?: { current: CardCastClock | null }, privateViewer?: Color) {
   // Âm thanh kết ván theo phe của người chơi (đấu máy); hai người một máy thì không có phe riêng.
   const perspectiveColor = seenBy === 'turn' || seenBy === null ? undefined : seenBy;
   const { t } = useLocale();
@@ -142,7 +142,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   const { state, played } = useMemo(() => replayWeird({ w: white, b: black }, moves, seed, decks, cardRules), [white, black, seed, decks, moves, cardRules]);
   const start = useMemo(() => newWeirdGame({ w: white, b: black }, { seed, decks, cardRules }), [white, black, seed, decks, cardRules]);
   const status = weirdStatus(state);
-  const viewer = status.over ? null : seenBy === 'turn' ? state.turn : seenBy;
+  const viewer = status.over ? null : privateViewer ?? (seenBy === 'turn' ? state.turn : seenBy);
   const before = (i: number) => (i === 0 ? start : played[i - 1].state);
   const hidden = played.map((p, i) => hiddenMove(before(i), p.state, moves[i], viewer));
   const unseen = played.map((p, i) => unseenOf(before(i), p.state, viewer));
@@ -173,7 +173,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   // Nước thêm (hoặc bỏ) của Xe sau Force Castle ghi chung với nước nhập thành.
   // Với viewer: nước trong sương của bên kia ghi chung "(nước ẩn)".
   const shownNotation = (p: Played, i: number) =>
-    hidden[i] ? t('cards.hiddenMove') : actionNotation(moves[i], p, before(i).turn, viewer, t);
+    hidden[i] ? t('cards.hiddenMove') : actionNotation(moves[i], p, before(i).turn, viewer, t, before(i));
   const notation = played.reduce<string[]>((list, p, i) => {
     const text = shownNotation(p, i);
     return afterCastle(i) && list.length ? [...list.slice(0, -1), `${list.at(-1)} ${text}`] : [...list, text];
@@ -187,11 +187,14 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
       revealed[side].has(code) ? t('weirdLocal.revealedName', copyFor(t, name)) : copyFor(t, name),
     );
 
-  // Nước đi cuối để tô ô và chạy hiệu ứng; hành động cuối là bài (đánh, đổi, nước giả) thì không có.
-  // Nước cuối bị ẩn với viewer (trong sương): không tô ô, không hiệu ứng.
+  // A decoy is an ordinary-looking movement only for its non-owner, and only
+  // where the before/after viewer projections support that movement.
   const lastAction = moves.at(-1);
-  const last: MoveInput | null = lastAction && isMoveAction(lastAction) && !hidden.at(-1) ? lastAction : null;
   const lastPlayed = played.at(-1);
+  const prior = lastPlayed ? before(played.length - 1) : null;
+  const apparent = prior && lastPlayed ? apparentGhostMove(prior,lastPlayed.state,lastAction,viewer) : null;
+  const last: MoveInput | null = apparent ? apparentMoveInput(apparent) :
+    lastAction && isMoveAction(lastAction) && !hidden.at(-1) ? lastAction : null;
   const [animated, setAnimated] = useState<Played>();
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
   const moved = lastPlayed?.events.find((e) => e.type === 'move');
@@ -200,18 +203,18 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   const fromPiece = previous && moved
     ? (viewer !== null && previous.cards ? weirdView(previous, viewer) : previous).board[squareIndex(moved.from)]
     : null;
-  const sourceSprite = fromPiece ? `${fromPiece.color}${fromPiece.type === 'p' && /^[e-h][1-8]$/.test(fromPiece.id) ? 'z' : fromPiece.type}` as HorrorficSprite : undefined;
+  const sourceSprite = apparent?.sourceSprite ?? (fromPiece ? visibleHorrorfic(fromPiece) : undefined);
   // Read the actual before/after *view*, not the private mover's type. A
   // concealed or changing visible identity never produces a V5 trail.
   const shownArrival = last && moved && previous && fromPiece && !shown.over
     ? (viewer !== null && state.cards ? weirdView(state, viewer) : state).board[squareIndex(moved.to)]
     : undefined;
-  const visibleCode = (piece: WeirdPiece | null | undefined): PieceCode | undefined =>
-    piece ? `${piece.color}${piece.type === 'z' ? 'p' : piece.type}` : undefined;
-  const trailSprite = shownArrival && fromPiece?.id === shownArrival.id
-    ? disclosedTrail(visibleCode(fromPiece), visibleCode(shownArrival))
-    : undefined;
-  const fx = last && lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
+  const trailSprite = apparent?.sprite ?? (shownArrival && fromPiece?.id === shownArrival.id
+    ? disclosedTrail(visibleSprite(fromPiece), visibleSprite(shownArrival))
+    : undefined);
+  const fx = lastPlayed && animated===lastPlayed && apparent && !shown.over ? {
+    id:moves.length, from:apparent.from,to:apparent.to,capture:false,check:null,quiet:true,promote:false,sourceSprite,trailSprite,
+  } : last && lastPlayed && animated === lastPlayed && moved && state.board[squareIndex(moved.to)]?.id === moved.piece
     ? {
       id: moves.length,
       from: moved.from,
@@ -249,17 +252,30 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   useEffect(()=>{lastPresentedLength.current=moves.length;},[moves.length]);
 
   const skinId = useSfxSkin();
-  const prevLenRef = useRef(moves.length);
+  const priorActions = useRef(moves);
   useEffect(() => {
-    const steppedOne = moves.length === prevLenRef.current + 1;
-    prevLenRef.current = moves.length;
-    setAnimated(steppedOne ? lastPlayed : undefined);
-    if (!steppedOne) return;
+    const old = priorActions.current;
+    priorActions.current = moves;
+    if (old === moves) return;
+    const continued = moves.length > old.length && old.every((step,i)=>moves[i]===step);
+    const opponent = seenBy==='turn' ? state.turn : seenBy;
+    const ghostCue=prior&&lastPlayed ? apparentGhostMove(prior,lastPlayed.state,lastAction,opponent) : null;
+    // Bot callbacks may commit the card and its first apparent move together.
+    // Only live append changes animate, never a replay/undo/reload.
+    const live = continued && (moves.length===old.length+1 || ghostCue!==null);
+    setAnimated(live ? lastPlayed : undefined);
+    if (!live) return;
     if (status.over) {
       playResultOrMove(outcomeSfx(status.winner ?? null, perspectiveColor, skinId), skinId, status.reason === 'checkmate');
       return;
     }
-    // Đánh bài, đổi bài, nước giả: không phải nước đi nên không kêu tiếng đi quân (chưa có âm thanh riêng cho bài).
+    if(lastAction && isGhostAction(lastAction) && prior && lastPlayed) {
+      // At hotseat, listeners receive exactly the ordinary cue corresponding to
+      // the opponent's apparent piece, not the actor's private identity.
+      if(ghostCue)playSfx(skinMoveSfx(skinId,ghostCue.side,'move',ghostCue.type));
+      return;
+    }
+    // No movement cue for a card or a swap.
     if (!lastAction || !isMoveAction(lastAction) || lastPlayed?.events.some((e) => e.type === 'pass')) return;
     // Người đang ngồi trước máy lúc này: bên vừa đi (hai người một máy, màn chuyền máy chưa hiện) hoặc bên xem cố định.
     const listener = seenBy === 'turn' ? before(played.length - 1).turn : seenBy;
@@ -299,22 +315,26 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     playSfx(last && moved && landed?.id === moved.piece
       ? skinMoveSfx(skinId, landed.color, action, landed.type)
       : action);
-  }, [moves.length, lastPlayed, perspectiveColor]);
+  }, [moves, lastPlayed, perspectiveColor]);
 
   return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, cardLoops, shielded };
 }
 
 /**
  * Ký hiệu một hành động trong danh sách nước theo góc nhìn viewer (null = hiện thật); mover: bên làm hành động.
- * Lá bài, đổi bài, nước giả ghi tên lá theo ngôn ngữ; nước giả của bên kia không ghi ô;
+ * Lá bài và đổi bài ghi tên theo ngôn ngữ; đối thủ chỉ thấy ký hiệu nước đi theo bàn cờ biểu kiến;
  * dấu chiếu bỏ khi Vua bị chiếu đang ẩn với viewer.
  */
-export function actionNotation(action: WeirdAction, played: Played, mover: Color, viewer: Color | null, t: Translate): string {
+export function actionNotation(action: WeirdAction, played: Played, mover: Color, viewer: Color | null, t: Translate, before?: WeirdState): string {
   if (isCardAction(action)) return `[${t(CARD[action.card].name)}${action.targets?.length ? ` ${action.targets.join(' ')}` : ''}]`;
   if (isSwapAction(action)) return `[${t('cards.swapTitle')}]`;
   if (isGhostAction(action)) {
+    if(viewer!==null&&viewer!==mover) {
+      const apparent=before ? apparentGhostMove(before,played.state,action,viewer) : null;
+      return apparent ? apparentNotation(apparent) : t('cards.hiddenMove');
+    }
     const name = t('cards.ghostAction');
-    return action.ghost && (viewer === null || viewer === mover) ? `[${name} ${action.ghost.from}-${action.ghost.to}]` : `[${name}]`;
+    return action.ghost ? `[${name} ${action.ghost.from}-${action.ghost.to}]` : `[${name}]`;
   }
   if (isReviveAction(action)) {
     const placed = played.events.find((event) => event.type === 'revive');
@@ -365,7 +385,7 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewe
     status: [
       ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
       ...piece.spent.filter((a) => full || piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', copyFor(t, ABILITY[a].name))),
-      ...(waiting ? [t('cards.tag.waiting', piece.wait)] : piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
+      ...(waiting ? [t('cards.tag.waiting', piece.wait)] : canShowWait(piece,viewer) && piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
       ...(piece.chill > 0 ? [t('weather.tag.chill', piece.chill)] : []),

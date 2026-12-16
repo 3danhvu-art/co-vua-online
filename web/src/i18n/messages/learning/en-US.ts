@@ -426,6 +426,7 @@ export default {
   "analysisBoard.autoAnalyzeSettings": "Auto-analyze ({0} lines)",
   "analysisBoard.depthSetting": "Analysis depth",
   "analysisBoard.showEvaluationBar": "Show evaluation bar",
+  "analysisBoard.showArrows": "Show move arrows",
   "analysisBoard.optionsForTheNextTurn": "Candidate moves",
   "analysisBoard.calculatingTheThreeBestLines": "Calculating the three best lines…",
   "analysisBoard.thePositionIsFinished": "The game is over in this position.",
