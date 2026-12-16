@@ -22,6 +22,7 @@ type Props = {
   game: NonNullable<OnlineState['game']>;
   connected: boolean;
   onReconnect?: () => void;
+  onRetrySync?: () => void;
   /** Có sau khi server lưu xong ván này. */
   ratingChange: RatingChange | null;
   /** Wpoint điểm kết quả của ván này, đọc từ sổ sau khi có ratingChange. */
@@ -32,7 +33,7 @@ type Props = {
   moveEffects?: boolean;
 };
 
-export default function OnlineGame({ game: { snapshot, you, at, optimistic }, connected, onReconnect, ratingChange, wpoint = null, actions, confirmResign, moveEffects = false }: Props) {
+export default function OnlineGame({ game: { snapshot, you, at, optimistic, pending, issue }, connected, onReconnect, onRetrySync, ratingChange, wpoint = null, actions, confirmResign, moveEffects = false }: Props) {
   const { t } = useLocale();
   const [now, setNow] = useState(Date.now);
   const [asking, setAsking] = useState(false);
@@ -50,12 +51,13 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   const opponentOfferedDraw = drawOffer !== null && drawOffer !== you;
   const previousAlerts = useRef({ connected, opponentOfferedDraw });
   // Only grade the last acknowledged move by this player; never expose evals, lines or other grades in PvP.
-  const liveRating = useMemo(() => moveEffects && !optimistic && !reviewing && turn !== you &&
-    couldBeLiveBrilliant(confirmed.history({ verbose: true }).at(-1)), [moveEffects, optimistic, reviewing, turn, you, confirmed]);
+  const liveRating = useMemo(() => moveEffects && !optimistic && !pending && !reviewing && turn !== you &&
+    couldBeLiveBrilliant(confirmed.history({ verbose: true }).at(-1)), [moveEffects, optimistic, pending, reviewing, turn, you, confirmed]);
   const analysis = useAnalysis(snapshot.moves, liveRating, { range: 'lastMove' });
   const brilliant = liveRating && analysis.reviewed.at(-1)?.kind === 'brilliant';
   const running = !result && snapshot.moves.length >= 2;
-  const myTurn = !result && !optimistic && turn === you;
+  const myTurn = !result && !optimistic && !pending && turn === you;
+  const canAct = connected && !pending;
   const myClockMs = snapshot.clock[you] - (running && turn === you ? Math.max(0, now - at) : 0);
   const startedRef = useRef(false);
 
@@ -107,8 +109,10 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   const orientation = you === 'w' ? 'white' : 'black';
   const status = result ? resultText(result, you, t)
     : !connected ? (onReconnect ? t('disconnected') : t('disconnectedReconnecting'))
-      : optimistic ? t('sendingMove')
-        : turn === you ? t('yourTurn') : t('waitingForOpponent');
+      : pending?.phase === 'retry' ? t('online.syncFailed')
+        : pending?.phase === 'syncing' ? t('online.syncing')
+          : optimistic || pending ? t('sendingMove')
+            : turn === you ? t('yourTurn') : t('waitingForOpponent');
 
   if (result && reviewing) {
     return (
@@ -145,6 +149,10 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
         controls={
           <>
             {!connected && onReconnect && <button className="wc-btn" onClick={onReconnect}>{t('reconnect')}</button>}
+            {connected && pending?.phase === 'retry' && onRetrySync && (
+              <button className="wc-btn" onClick={onRetrySync}>{t('online.retrySync')}</button>
+            )}
+            {issue && !result && <p className="notice" role="status">{t(issue)}</p>}
             {result ? (
               <>
                 {ratingChange && snapshot.mode !== 'casual' && <p>{t('yourRating')} {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
@@ -165,16 +173,16 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
               <>
                 <p>{t('yourOpponentOffersADraw')}</p>
                 <div className="wcc-actions">
-                  <button className="wc-btn primary" disabled={!connected} onClick={actions.offerDraw}>{t('accept')}</button>
-                  <button className="wc-btn" disabled={!connected} onClick={actions.declineDraw}>{t('decline')}</button>
+                  <button className="wc-btn primary" disabled={!canAct} onClick={actions.offerDraw}>{t('accept')}</button>
+                  <button className="wc-btn" disabled={!canAct} onClick={actions.declineDraw}>{t('decline')}</button>
                 </div>
               </>
             ) : (
               <div className="wcc-actions">
-                <button className="wc-btn" disabled={!connected || drawOffer === you} onClick={actions.offerDraw}>
+                <button className="wc-btn" disabled={!canAct || drawOffer === you} onClick={actions.offerDraw}>
                   {drawOffer === you ? t('drawOffered') : t('offerDraw')}
                 </button>
-                <button className="wc-btn danger" disabled={!connected} onClick={() => (confirmResign ? setAsking(true) : actions.resign())}>
+                <button className="wc-btn danger" disabled={!canAct} onClick={() => (confirmResign ? setAsking(true) : actions.resign())}>
                   {t('resign')}
                 </button>
               </div>
@@ -192,7 +200,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
             <button className="wc-btn" onClick={() => setAsking(false)} data-autofocus>{t('keepPlaying')}</button>
             <button
               className="wc-btn danger"
-              disabled={!connected}
+              disabled={!canAct}
               onClick={() => {
                 setAsking(false);
                 actions.resign();

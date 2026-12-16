@@ -1,12 +1,13 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
-  type Color, type GameSnapshot, type MatchMode, type PlayerInfo, type RatingChanges, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH,
+  type ActionReceipt, type ActionRejectReason, type Color, type GameSnapshot, type GameSyncReply, type GameSyncRequest, type MoveAction, type MatchMode, type PlayerInfo, type RatingChanges, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH,
   type RoomInfo, type RoomOptions, type ServerEvents,
 } from 'shared';
 import { EloGuard } from './eloGuard';
 import { NO_ENGINE_REVIEW, PENDING_ENGINE_REVIEW } from './engineReview';
 import { Match, type MatchSettings } from './match';
 import { Matchmaker } from './matchmaker';
+import { ActionLedger } from './onlineActions';
 import { audit, WindowCounter } from './security';
 
 export type Connection = {
@@ -24,6 +25,10 @@ export type LobbyOptions = {
 /** Phòng chưa có ai vào thì tự đóng sau 30 phút. */
 export const ROOM_TTL_MS = 30 * 60_000;
 
+/** Reconnect can recover an unseen final state while this process still owns it. */
+export const RECENT_GAME_TTL_MS = 5 * 60_000;
+const MAX_RECENT_GAMES = 128;
+
 type Room = RoomInfo & { host: string; createdAt: number };
 
 export class Lobby {
@@ -35,10 +40,12 @@ export class Lobby {
   private readonly replacements = new WindowCounter();
   private readonly online = new Map<string, { player: PlayerInfo; connection: Connection }>();
   private readonly playing = new Map<string, Match>();
+  private readonly ledgers = new WeakMap<Match, ActionLedger>();
+  private readonly recent = new Map<string, { match: Match; until: number }>();
 
   constructor(private readonly options: LobbyOptions) {}
 
-  connect(player: PlayerInfo, connection: Connection): void {
+  connect(player: PlayerInfo, connection: Connection, resumeGameId?: string): void {
     const previous = this.online.get(player.userId);
     this.online.set(player.userId, { player, connection });
     if (previous) {
@@ -51,8 +58,12 @@ export class Lobby {
       previous.connection.close();
     }
     const match = this.playing.get(player.userId);
-    connection.send('session:ready', match !== undefined);
-    if (!match) return;
+    const completed = !match && resumeGameId ? this.recentGame(player.userId, resumeGameId) : undefined;
+    connection.send('session:ready', !!(match || completed));
+    if (!match) {
+      if (completed) this.sendState(completed, player.userId);
+      return;
+    }
     match.reconnect(match.colorOf(player.userId)!, this.options.now());
     if (match.result) this.finish(match);
     else this.sendState(match, player.userId);
@@ -135,19 +146,68 @@ export class Lobby {
   act(userId: string, gameId: string, action: (match: Match, color: Color, now: number) => void): void {
     const match = this.playing.get(userId);
     if (!match || match.id !== gameId) return;
-    const signature = () => {
-      const { moves, drawOffer, result } = match.snapshot(this.options.now());
-      return JSON.stringify([moves.length, drawOffer, result]);
-    };
-    const before = signature();
+    const before = match.revision;
     action(match, match.colorOf(userId)!, this.options.now());
     if (match.result) this.finish(match);
-    else if (signature() !== before) this.broadcast(match);
+    else if (match.revision !== before) this.broadcast(match);
     else this.sendState(match, userId);
+  }
+
+  submitMove(userId: string, connection: Connection, request: MoveAction): ActionReceipt {
+    const { gameId, actionId, expectedRevision } = request;
+    const scope = { gameId, actionId };
+    const reject = (reason: ActionRejectReason, revision: number | null = null): ActionReceipt =>
+      ({ ...scope, ok: false, reason, revision });
+    if (this.online.get(userId)?.connection !== connection) return reject('session_replaced');
+    const active = this.playing.get(userId);
+    const match = active?.id === gameId ? active : this.recentGame(userId, gameId);
+    if (!match) return reject('not_found');
+    const color = match.colorOf(userId)!;
+    const ledger = this.ledgers.get(match)!;
+    const prior = ledger.lookup(color, request);
+    if (prior === 'conflict') return reject('action_conflict', match.revision);
+    if (prior) return prior; // Same ID and payload wins over stale revision, even after checkmate.
+    if (!ledger.hasSpace(color)) return reject('action_limit', match.revision);
+
+    const now = this.options.now();
+    match.tick(now);
+    let receipt: ActionReceipt;
+    if (match.result) receipt = reject('game_finished', match.revision);
+    else if (!match.canUseMoveRevision(expectedRevision)) receipt = reject('stale_revision', match.revision);
+    else if (!match.move(color, request, now)) receipt = reject('illegal_move', match.revision);
+    else receipt = { ...scope, ok: true, revision: match.revision };
+    ledger.record(color, request, receipt);
+    if (match === active && match.result) this.finish(match);
+    else if (receipt.ok) this.broadcast(match);
+    return receipt;
+  }
+
+  syncGame(userId: string, connection: Connection, { gameId, actionId }: GameSyncRequest): GameSyncReply {
+    if (this.online.get(userId)?.connection !== connection) return { gameId, ok: false, reason: 'session_replaced' };
+    const active = this.playing.get(userId);
+    const match = active?.id === gameId ? active : this.recentGame(userId, gameId);
+    if (!match) return { gameId, ok: false, reason: 'not_found' };
+    const now = this.options.now();
+    if (match === active && match.tick(now)) this.finish(match);
+    const you = match.colorOf(userId)!;
+    return { gameId, ok: true, snapshot: match.snapshot(now), you, action: this.ledgers.get(match)!.receipt(you, actionId) };
+  }
+
+  private recentGame(userId: string, gameId: string): Match | undefined {
+    const item = this.recent.get(gameId);
+    if (!item) return undefined;
+    if (item.until <= this.options.now()) {
+      this.recent.delete(gameId);
+      return undefined;
+    }
+    return item.match.colorOf(userId) ? item.match : undefined;
   }
 
   tick(): void {
     const now = this.options.now();
+    for (const [id, item] of this.recent) {
+      if (item.until <= now) this.recent.delete(id);
+    }
     for (const match of new Set(this.playing.values())) {
       if (match.tick(now)) this.finish(match);
     }
@@ -209,6 +269,7 @@ export class Lobby {
     const now = this.options.now();
     if (settings.mode !== 'casual') this.eloGuard.markPair(white.userId, black.userId, now);
     const match = new Match(randomUUID(), white, black, now, undefined, settings);
+    this.ledgers.set(match, new ActionLedger());
     this.playing.set(white.userId, match);
     this.playing.set(black.userId, match);
     this.broadcast(match);
@@ -224,10 +285,12 @@ export class Lobby {
   }
 
   private finish(match: Match): void {
+    const now = this.options.now();
+    this.recent.set(match.id, { match, until: now + RECENT_GAME_TTL_MS });
+    if (this.recent.size > MAX_RECENT_GAMES) this.recent.delete(this.recent.keys().next().value!);
     this.broadcast(match);
     this.playing.delete(match.white.userId);
     this.playing.delete(match.black.userId);
-    const now = this.options.now();
     const snapshot = match.snapshot(now);
     // Ván giao lưu không tính Elo và không đếm vào luật chống cày điểm.
     const policy = match.mode === 'casual' ? { rated: false, reason: null } : this.eloGuard.evaluate(snapshot, now);
