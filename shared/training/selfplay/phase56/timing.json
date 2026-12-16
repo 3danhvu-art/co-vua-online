@@ -1,0 +1,80 @@
+[
+  {
+    "id": 12709,
+    "ms": 2804,
+    "budget": 2800,
+    "actions": [
+      {
+        "from": "g7",
+        "to": "g8",
+        "via": "normal"
+      }
+    ],
+    "winning": []
+  },
+  {
+    "id": 12905,
+    "ms": 2801,
+    "budget": 2800,
+    "actions": [
+      {
+        "from": "a5",
+        "to": "b5",
+        "via": "normal"
+      }
+    ],
+    "winning": []
+  },
+  {
+    "id": 13337,
+    "ms": 2814,
+    "budget": 2800,
+    "actions": [
+      {
+        "card": "fog",
+        "hand": 4,
+        "targets": []
+      }
+    ],
+    "winning": [
+      {
+        "from": "f2",
+        "to": "h2",
+        "via": "normal"
+      },
+      {
+        "from": "a6",
+        "to": "h6",
+        "via": "normal"
+      }
+    ]
+  },
+  {
+    "id": 13872,
+    "ms": 2801,
+    "budget": 2800,
+    "actions": [
+      {
+        "swap": 1
+      },
+      {
+        "swap": "drop"
+      },
+      {
+        "swap": 1
+      },
+      {
+        "swap": "drop"
+      },
+      {
+        "swap": 1
+      },
+      {
+        "from": "b1",
+        "to": "a1",
+        "via": "normal"
+      }
+    ],
+    "winning": []
+  }
+]

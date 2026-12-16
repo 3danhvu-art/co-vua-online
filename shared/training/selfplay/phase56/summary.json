@@ -1,0 +1,961 @@
+{
+  "botActions": 28338,
+  "byGroup": {
+    "cardOnly": {
+      "better": 0,
+      "loss": 13,
+      "pairs": 13,
+      "scorePct": 50.0,
+      "tied": 13,
+      "win": 13,
+      "worse": 0
+    },
+    "check": {
+      "better": 7,
+      "draw": 79,
+      "loss": 111,
+      "pairs": 152,
+      "scorePct": 50.493,
+      "tied": 140,
+      "win": 114,
+      "worse": 5
+    },
+    "fog": {
+      "better": 5,
+      "draw": 15,
+      "loss": 31,
+      "pairs": 40,
+      "scorePct": 51.875,
+      "tied": 32,
+      "win": 34,
+      "worse": 3
+    },
+    "limited": {
+      "better": 0,
+      "draw": 14,
+      "loss": 83,
+      "pairs": 88,
+      "scorePct": 48.864,
+      "tied": 84,
+      "win": 79,
+      "worse": 4
+    },
+    "opening": {
+      "better": 3,
+      "draw": 1,
+      "loss": 15,
+      "pairs": 16,
+      "scorePct": 51.562,
+      "tied": 10,
+      "win": 16,
+      "worse": 3
+    },
+    "reinforce": {
+      "better": 3,
+      "draw": 14,
+      "loss": 33,
+      "pairs": 40,
+      "scorePct": 50.0,
+      "tied": 35,
+      "win": 33,
+      "worse": 2
+    },
+    "single": {
+      "better": 2,
+      "draw": 2,
+      "loss": 49,
+      "pairs": 51,
+      "scorePct": 50.98,
+      "tied": 48,
+      "win": 51,
+      "worse": 1
+    }
+  },
+  "byWeather": {
+    "disaster": {
+      "better": 11,
+      "draw": 54,
+      "loss": 170,
+      "pairs": 200,
+      "scorePct": 50.75,
+      "tied": 181,
+      "win": 176,
+      "worse": 8
+    },
+    "ice": {
+      "better": 5,
+      "draw": 25,
+      "loss": 86,
+      "pairs": 100,
+      "scorePct": 50.75,
+      "tied": 92,
+      "win": 89,
+      "worse": 3
+    },
+    "lava": {
+      "better": 4,
+      "draw": 46,
+      "loss": 79,
+      "pairs": 100,
+      "scorePct": 49.0,
+      "tied": 89,
+      "win": 75,
+      "worse": 7
+    }
+  },
+  "cardEscapes": {},
+  "cardWindows": {
+    "b": {
+      "bumps": 5,
+      "casterFinal": {
+        "draw": 2,
+        "loss": 10,
+        "win": 4
+      },
+      "comparableMaterial": 14,
+      "fakeTurns": 70,
+      "gamesWithBumps": 4,
+      "lostBeforeReveal": 2,
+      "matched": 16,
+      "medianNetChangeCp": -520.0,
+      "revealed": 14,
+      "roots": 8,
+      "shortOutcomes": {
+        "live vs live": 14,
+        "live vs loss": 2
+      }
+    },
+    "fog": {
+      "bumps": 51,
+      "casterFinal": {
+        "draw": 15,
+        "loss": 28,
+        "win": 37
+      },
+      "comparableMaterial": 73,
+      "fakeTurns": 0,
+      "gamesWithBumps": 20,
+      "lostBeforeReveal": 0,
+      "matched": 80,
+      "medianNetChangeCp": 100,
+      "revealed": 0,
+      "roots": 40,
+      "shortOutcomes": {
+        "live vs live": 73,
+        "live vs win": 3,
+        "win vs win": 4
+      }
+    },
+    "n": {
+      "bumps": 6,
+      "casterFinal": {
+        "draw": 3,
+        "loss": 5,
+        "win": 8
+      },
+      "comparableMaterial": 16,
+      "fakeTurns": 40,
+      "gamesWithBumps": 2,
+      "lostBeforeReveal": 2,
+      "matched": 16,
+      "medianNetChangeCp": -470.0,
+      "revealed": 14,
+      "roots": 8,
+      "shortOutcomes": {
+        "live vs live": 16
+      }
+    },
+    "p": {
+      "bumps": 0,
+      "casterFinal": {
+        "draw": 5,
+        "loss": 4,
+        "win": 7
+      },
+      "comparableMaterial": 14,
+      "fakeTurns": 14,
+      "gamesWithBumps": 0,
+      "lostBeforeReveal": 0,
+      "matched": 16,
+      "medianNetChangeCp": 100.0,
+      "revealed": 16,
+      "roots": 8,
+      "shortOutcomes": {
+        "live vs live": 14,
+        "live vs win": 2
+      }
+    },
+    "q": {
+      "bumps": 0,
+      "casterFinal": {
+        "loss": 10,
+        "win": 6
+      },
+      "comparableMaterial": 10,
+      "fakeTurns": 73,
+      "gamesWithBumps": 0,
+      "lostBeforeReveal": 2,
+      "matched": 16,
+      "medianNetChangeCp": 0.0,
+      "revealed": 9,
+      "roots": 8,
+      "shortOutcomes": {
+        "live vs live": 10,
+        "live vs loss": 1,
+        "loss vs loss": 5
+      }
+    },
+    "r": {
+      "bumps": 2,
+      "casterFinal": {
+        "draw": 4,
+        "loss": 9,
+        "win": 3
+      },
+      "comparableMaterial": 10,
+      "fakeTurns": 47,
+      "gamesWithBumps": 2,
+      "lostBeforeReveal": 4,
+      "matched": 16,
+      "medianNetChangeCp": 100.0,
+      "revealed": 10,
+      "roots": 8,
+      "shortOutcomes": {
+        "live vs live": 10,
+        "live vs loss": 2,
+        "loss vs loss": 2,
+        "win vs win": 2
+      }
+    },
+    "reinforce": {
+      "bumps": 13,
+      "casterFinal": {
+        "draw": 14,
+        "loss": 38,
+        "win": 28
+      },
+      "comparableMaterial": 64,
+      "fakeTurns": 244,
+      "gamesWithBumps": 8,
+      "lostBeforeReveal": 10,
+      "matched": 80,
+      "medianNetChangeCp": -50.0,
+      "revealed": 63,
+      "roots": 40,
+      "shortOutcomes": {
+        "live vs live": 64,
+        "live vs loss": 5,
+        "live vs win": 2,
+        "loss vs loss": 7,
+        "win vs win": 2
+      }
+    }
+  },
+  "critical": [
+    {
+      "afterDeep": {
+        "kind": "exposed",
+        "reason": "checkmate",
+        "reply": {
+          "from": "c1",
+          "to": "h1",
+          "via": "normal"
+        }
+      },
+      "climate": "ice",
+      "deep": [
+        {
+          "from": "g8",
+          "to": "h8",
+          "via": "normal"
+        }
+      ],
+      "first": [
+        {
+          "card": "cool",
+          "hand": 1,
+          "targets": [
+            "b4"
+          ]
+        },
+        {
+          "from": "g8",
+          "to": "h8",
+          "via": "normal"
+        }
+      ],
+      "group": "single",
+      "id": 12325,
+      "response": {
+        "kind": "exposed",
+        "reason": "checkmate",
+        "reply": {
+          "from": "c1",
+          "to": "h1",
+          "via": "normal"
+        }
+      },
+      "side": "b"
+    },
+    {
+      "afterDeep": {
+        "kind": "clear"
+      },
+      "climate": "ice",
+      "deep": [
+        {
+          "from": "g7",
+          "to": "g8",
+          "via": "normal"
+        }
+      ],
+      "first": [
+        {
+          "from": "g7",
+          "to": "h6",
+          "via": "normal"
+        }
+      ],
+      "group": "check",
+      "id": 12709,
+      "response": {
+        "kind": "exposed",
+        "reason": "checkmate",
+        "reply": {
+          "from": "c7",
+          "to": "h7",
+          "via": "normal"
+        }
+      },
+      "side": "b"
+    },
+    {
+      "afterDeep": {
+        "kind": "clear"
+      },
+      "climate": "disaster",
+      "deep": [
+        {
+          "from": "a5",
+          "to": "b5",
+          "via": "normal"
+        }
+      ],
+      "first": [
+        {
+          "from": "a5",
+          "to": "a4",
+          "via": "normal"
+        }
+      ],
+      "group": "limited",
+      "id": 12905,
+      "response": {
+        "kind": "exposed",
+        "reason": "checkmate",
+        "reply": {
+          "from": "e6",
+          "to": "a6",
+          "via": "normal"
+        }
+      },
+      "side": "b"
+    },
+    {
+      "afterDeep": {
+        "kind": "exposed",
+        "reason": "checkmate",
+        "reply": {
+          "from": "f2",
+          "to": "h2",
+          "via": "normal"
+        }
+      },
+      "climate": "disaster",
+      "deep": [
+        {
+          "card": "fog",
+          "hand": 4,
+          "targets": []
+        }
+      ],
+      "first": [
+        {
+          "from": "h4",
+          "to": "h5",
+          "via": "normal"
+        }
+      ],
+      "group": "limited",
+      "id": 13337,
+      "response": {
+        "kind": "exposed",
+        "reason": "checkmate",
+        "reply": {
+          "from": "f2",
+          "to": "h2",
+          "via": "normal"
+        }
+      },
+      "side": "w"
+    },
+    {
+      "afterDeep": {
+        "kind": "clear"
+      },
+      "climate": "ice",
+      "deep": [
+        {
+          "swap": 1
+        },
+        {
+          "swap": "drop"
+        },
+        {
+          "swap": 1
+        },
+        {
+          "swap": "drop"
+        },
+        {
+          "swap": 1
+        },
+        {
+          "from": "b1",
+          "to": "a1",
+          "via": "normal"
+        }
+      ],
+      "first": [
+        {
+          "swap": 1
+        },
+        {
+          "swap": "drop"
+        },
+        {
+          "swap": 1
+        },
+        {
+          "swap": "drop"
+        },
+        {
+          "swap": 1
+        },
+        {
+          "from": "b1",
+          "to": "c2",
+          "via": "normal"
+        }
+      ],
+      "group": "limited",
+      "id": 13872,
+      "response": {
+        "kind": "exposed",
+        "reason": "checkmate",
+        "reply": {
+          "from": "g3",
+          "to": "d3",
+          "via": "normal"
+        }
+      },
+      "side": "w"
+    }
+  ],
+  "defense": {
+    "all": {
+      "baseline": {
+        "avoidable": {
+          "deeper": [],
+          "regular": [
+            12709,
+            12905,
+            13872
+          ]
+        },
+        "changedAt384": 77,
+        "drawn": 49,
+        "firstCard": {
+          "breakTile": 1,
+          "cleanse": 2,
+          "cool": 8,
+          "expose": 9,
+          "reinforce": 18,
+          "revive": 17,
+          "shiftTile": 2,
+          "shorten": 1,
+          "stun": 5,
+          "weaken": 1
+        },
+        "lost": 227,
+        "lostWithinTwoPlies": 40,
+        "risk384": {
+          "clear": 238,
+          "exposed": 37,
+          "hiddenRoot": 15,
+          "unknown": 14
+        },
+        "risk96": {
+          "clear": 234,
+          "exposed": 40,
+          "hiddenRoot": 15,
+          "unknown": 15
+        },
+        "won": 28
+      },
+      "current": {
+        "avoidable": {
+          "deeper": [],
+          "regular": [
+            12709,
+            12905,
+            13872
+          ]
+        },
+        "changedAt384": 78,
+        "drawn": 46,
+        "firstCard": {
+          "breakTile": 1,
+          "cleanse": 2,
+          "cool": 8,
+          "expose": 9,
+          "reinforce": 18,
+          "revive": 17,
+          "shiftTile": 2,
+          "shorten": 1,
+          "stun": 5,
+          "weaken": 1
+        },
+        "lost": 228,
+        "lostWithinTwoPlies": 40,
+        "risk384": {
+          "clear": 238,
+          "exposed": 37,
+          "hiddenRoot": 15,
+          "unknown": 14
+        },
+        "risk96": {
+          "clear": 234,
+          "exposed": 40,
+          "hiddenRoot": 15,
+          "unknown": 15
+        },
+        "won": 30
+      }
+    },
+    "cardOnly": {
+      "baseline": {
+        "avoidable": {
+          "deeper": [],
+          "regular": []
+        },
+        "changedAt384": 0,
+        "drawn": 0,
+        "firstCard": {
+          "breakTile": 1,
+          "reinforce": 7,
+          "shiftTile": 2,
+          "stun": 2,
+          "weaken": 1
+        },
+        "lost": 12,
+        "lostWithinTwoPlies": 6,
+        "risk384": {
+          "clear": 2,
+          "exposed": 7,
+          "unknown": 4
+        },
+        "risk96": {
+          "clear": 2,
+          "exposed": 7,
+          "unknown": 4
+        },
+        "won": 1
+      },
+      "current": {
+        "avoidable": {
+          "deeper": [],
+          "regular": []
+        },
+        "changedAt384": 0,
+        "drawn": 0,
+        "firstCard": {
+          "breakTile": 1,
+          "reinforce": 7,
+          "shiftTile": 2,
+          "stun": 2,
+          "weaken": 1
+        },
+        "lost": 12,
+        "lostWithinTwoPlies": 6,
+        "risk384": {
+          "clear": 2,
+          "exposed": 7,
+          "unknown": 4
+        },
+        "risk96": {
+          "clear": 2,
+          "exposed": 7,
+          "unknown": 4
+        },
+        "won": 1
+      }
+    },
+    "check": {
+      "baseline": {
+        "avoidable": {
+          "deeper": [],
+          "regular": [
+            12709
+          ]
+        },
+        "changedAt384": 46,
+        "drawn": 40,
+        "firstCard": {
+          "cleanse": 1,
+          "cool": 5,
+          "expose": 5,
+          "reinforce": 3,
+          "revive": 14,
+          "shorten": 1
+        },
+        "lost": 89,
+        "lostWithinTwoPlies": 2,
+        "risk384": {
+          "clear": 137,
+          "exposed": 1,
+          "hiddenRoot": 11,
+          "unknown": 3
+        },
+        "risk96": {
+          "clear": 136,
+          "exposed": 2,
+          "hiddenRoot": 11,
+          "unknown": 3
+        },
+        "won": 23
+      },
+      "current": {
+        "avoidable": {
+          "deeper": [],
+          "regular": [
+            12709
+          ]
+        },
+        "changedAt384": 47,
+        "drawn": 39,
+        "firstCard": {
+          "cleanse": 1,
+          "cool": 5,
+          "expose": 5,
+          "reinforce": 3,
+          "revive": 14,
+          "shorten": 1
+        },
+        "lost": 88,
+        "lostWithinTwoPlies": 2,
+        "risk384": {
+          "clear": 138,
+          "exposed": 1,
+          "hiddenRoot": 11,
+          "unknown": 2
+        },
+        "risk96": {
+          "clear": 136,
+          "exposed": 2,
+          "hiddenRoot": 11,
+          "unknown": 3
+        },
+        "won": 25
+      }
+    },
+    "disaster": {
+      "baseline": {
+        "avoidable": {
+          "deeper": [],
+          "regular": [
+            12905
+          ]
+        },
+        "changedAt384": 41,
+        "drawn": 21,
+        "firstCard": {
+          "breakTile": 1,
+          "cleanse": 1,
+          "cool": 3,
+          "expose": 4,
+          "reinforce": 11,
+          "revive": 10,
+          "stun": 5,
+          "weaken": 1
+        },
+        "lost": 116,
+        "lostWithinTwoPlies": 22,
+        "risk384": {
+          "clear": 116,
+          "exposed": 20,
+          "hiddenRoot": 9,
+          "unknown": 7
+        },
+        "risk96": {
+          "clear": 114,
+          "exposed": 21,
+          "hiddenRoot": 9,
+          "unknown": 8
+        },
+        "won": 15
+      },
+      "current": {
+        "avoidable": {
+          "deeper": [],
+          "regular": [
+            12905
+          ]
+        },
+        "changedAt384": 40,
+        "drawn": 19,
+        "firstCard": {
+          "breakTile": 1,
+          "cleanse": 1,
+          "cool": 3,
+          "expose": 4,
+          "reinforce": 11,
+          "revive": 10,
+          "stun": 5,
+          "weaken": 1
+        },
+        "lost": 116,
+        "lostWithinTwoPlies": 22,
+        "risk384": {
+          "clear": 116,
+          "exposed": 20,
+          "hiddenRoot": 9,
+          "unknown": 7
+        },
+        "risk96": {
+          "clear": 114,
+          "exposed": 21,
+          "hiddenRoot": 9,
+          "unknown": 8
+        },
+        "won": 17
+      }
+    },
+    "limited": {
+      "baseline": {
+        "avoidable": {
+          "deeper": [],
+          "regular": [
+            12905,
+            13872
+          ]
+        },
+        "changedAt384": 29,
+        "drawn": 8,
+        "firstCard": {
+          "cleanse": 1,
+          "cool": 1,
+          "expose": 3,
+          "reinforce": 6,
+          "revive": 3,
+          "stun": 3
+        },
+        "lost": 78,
+        "lostWithinTwoPlies": 10,
+        "risk384": {
+          "clear": 71,
+          "exposed": 7,
+          "hiddenRoot": 4,
+          "unknown": 6
+        },
+        "risk96": {
+          "clear": 68,
+          "exposed": 9,
+          "hiddenRoot": 4,
+          "unknown": 7
+        },
+        "won": 2
+      },
+      "current": {
+        "avoidable": {
+          "deeper": [],
+          "regular": [
+            12905,
+            13872
+          ]
+        },
+        "changedAt384": 29,
+        "drawn": 6,
+        "firstCard": {
+          "cleanse": 1,
+          "cool": 1,
+          "expose": 3,
+          "reinforce": 6,
+          "revive": 3,
+          "stun": 3
+        },
+        "lost": 81,
+        "lostWithinTwoPlies": 10,
+        "risk384": {
+          "clear": 70,
+          "exposed": 7,
+          "hiddenRoot": 4,
+          "unknown": 7
+        },
+        "risk96": {
+          "clear": 68,
+          "exposed": 9,
+          "hiddenRoot": 4,
+          "unknown": 7
+        },
+        "won": 1
+      }
+    },
+    "single": {
+      "baseline": {
+        "avoidable": {
+          "deeper": [],
+          "regular": []
+        },
+        "changedAt384": 2,
+        "drawn": 1,
+        "firstCard": {
+          "cool": 2,
+          "expose": 1,
+          "reinforce": 2
+        },
+        "lost": 48,
+        "lostWithinTwoPlies": 22,
+        "risk384": {
+          "clear": 28,
+          "exposed": 22,
+          "unknown": 1
+        },
+        "risk96": {
+          "clear": 28,
+          "exposed": 22,
+          "unknown": 1
+        },
+        "won": 2
+      },
+      "current": {
+        "avoidable": {
+          "deeper": [],
+          "regular": []
+        },
+        "changedAt384": 2,
+        "drawn": 1,
+        "firstCard": {
+          "cool": 2,
+          "expose": 1,
+          "reinforce": 2
+        },
+        "lost": 47,
+        "lostWithinTwoPlies": 22,
+        "risk384": {
+          "clear": 28,
+          "exposed": 22,
+          "unknown": 1
+        },
+        "risk96": {
+          "clear": 28,
+          "exposed": 22,
+          "unknown": 1
+        },
+        "won": 3
+      }
+    }
+  },
+  "events": {
+    "ability": 469,
+    "boom": 129,
+    "boost": 38,
+    "bump": 278,
+    "burn": 65,
+    "burned": 17,
+    "capture": 2348,
+    "card.breakTile": 25,
+    "card.cleanse": 82,
+    "card.cool": 127,
+    "card.expose": 238,
+    "card.fog": 103,
+    "card.reinforce": 359,
+    "card.revive": 378,
+    "card.shiftTile": 74,
+    "card.shorten": 20,
+    "card.stun": 272,
+    "card.weaken": 16,
+    "chilled": 116,
+    "crown": 2,
+    "expose": 460,
+    "fear": 49,
+    "fell": 142,
+    "ghostEnd": 507,
+    "ghostHit": 780,
+    "ignore": 4,
+    "move": 20506,
+    "pass": 27,
+    "promote": 463,
+    "reveal": 299,
+    "revive": 6,
+    "shield": 70,
+    "skill.carpet": 273,
+    "skill.chill": 228,
+    "skill.collapse": 570,
+    "skill.quake": 555,
+    "skill.rock": 282,
+    "skill.wall": 219,
+    "skipTurn": 8,
+    "stunned": 747,
+    "swap": 3268,
+    "wave": 2154,
+    "zombie": 97
+  },
+  "hard": {
+    "better": 9,
+    "bootstrap95Pct": [
+      49.342,
+      50.905
+    ],
+    "check": 212,
+    "differentFirst": 2,
+    "draw": 95,
+    "loss": 256,
+    "paidAvailable": 42,
+    "pairedSignP": 1,
+    "pairs": 304,
+    "scorePct": 50.082,
+    "tied": 285,
+    "visible": 289,
+    "win": 257,
+    "worse": 10
+  },
+  "overall": {
+    "better": 20,
+    "bootstrap95Pct": [
+      49.375,
+      51.25
+    ],
+    "draw": 125,
+    "loss": 335,
+    "pairedSignP": 0.8714,
+    "pairs": 400,
+    "scorePct": 50.312,
+    "tied": 362,
+    "win": 340,
+    "worse": 18
+  },
+  "prefixActions": 47723,
+  "reasons": {
+    "checkmate": 658,
+    "fell": 17,
+    "fifty": 1,
+    "insufficient": 13,
+    "stalemate": 4,
+    "threefold": 107
+  },
+  "sha256": {
+    "games.jsonl.gz": "8ff7388abc675fc1ac321f51832c25ff556b539710bff4c5200b25076b675e56",
+    "probes.jsonl.gz": "82b2c0da4490a1bcf9b6358f4d06c9f71d739813ea5c329ffaf2b76196fba9e2"
+  }
+}

@@ -115,8 +115,8 @@ function* choose(state: WeirdState, ply: number, pick: (n: number) => number): G
   }
 }
 
-export function generate(id: number) {
-  const { info, state: initial } = start(id);
+export function generate(id: number, cardRules: 2 | 3 = 2) {
+  const { info, state: initial } = start(id, cardRules);
   let state = initial, rng = info.seed ^ 0x72c3e7d;
   const pick = (n: number) => {
     const [v, next] = nextInt(rng, 0, n - 1);
