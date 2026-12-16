@@ -15,6 +15,9 @@ test('standalone rehearsal has independent seeds, no account/payment controls an
   await chooser.selectOption('pity');
   await expect(page.getByText('100%', {exact:true})).toBeVisible();
   await page.getByRole('button', {name:'Quay 1 Sao thử'}).click();
+  const reveal = page.getByRole('dialog', { name: 'Quay thử · Nhật' });
+  await reveal.getByRole('button', { name: /^(Bỏ qua|Đóng)$/ }).click();
+  if (await reveal.isVisible()) await reveal.getByRole('button', { name: 'Đóng' }).click();
   await expect(page.getByText('Lượt quay gần nhất: Nhật · Bộ trang phục Ngày')).toBeVisible();
   await expect(page.getByText('Đã quay: 70')).toBeVisible();
   await expect(page.locator('[data-balance="moon"]')).toHaveText(/1 Sao/);
