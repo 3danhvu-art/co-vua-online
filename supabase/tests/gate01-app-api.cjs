@@ -8,7 +8,7 @@ const { once } = require('node:events');
 const serviceKey = 'gate01-synthetic-service-key';
 const publishableKey = 'gate01-synthetic-publishable-key';
 const recordKeys = ['p_id','p_white','p_black','p_moves','p_winner','p_reason','p_rated','p_integrity_reason',
-  'p_engine_status','p_engine_positions','p_engine_match_rate','p_engine_avg_cp_loss','p_engine_suspicious'];
+  'p_engine_status','p_engine_positions','p_engine_match_rate','p_engine_avg_cp_loss','p_engine_suspicious','p_time_control'];
 
 async function createTestApi(t, ids, connect) {
   let service, user;
@@ -19,7 +19,7 @@ async function createTestApi(t, ids, connect) {
     user = await connect();
   };
   await initialize();
-  const controls = { holdClaims: true, claims:0, recordMode: 'normal', attempts: [], errors: [] };
+  const controls = { holdClaims: true, claims:0, deferrals:[], recordMode: 'normal', attempts: [], errors: [] };
   const authIds = new Set(ids);
   const json = (res,body,status=200) => {
     res.writeHead(status, {'content-type':'application/json'});
@@ -57,7 +57,7 @@ async function createTestApi(t, ids, connect) {
       if (route === '/rest/v1/profiles' && req.method === 'GET') {
         const id = asUser(token);
         assert.equal(eq('id'),id);
-        return json(res, await ownRows(id,'select display_name,rating from public.profiles where id=$1',[id]));
+        return json(res, await ownRows(id,'select display_name,rating,avatar,frame from public.profiles where id=$1',[id]));
       }
       if (route === '/rest/v1/games' && req.method === 'GET') {
         const id = asUser(token);
@@ -74,11 +74,11 @@ async function createTestApi(t, ids, connect) {
       const args = await readJson(req);
       switch (route) {
         case '/rest/v1/rpc/record_game': {
-          const attempt={id:args.p_id,result:'reached'};
+          const attempt={id:args.p_id,result:'reached',clock:args.p_time_control,clockSent:Object.hasOwn(args,'p_time_control')};
           controls.attempts.push(attempt);
           if (controls.recordMode === 'offline') return json(res,{message:'Synthetic DB unavailable'},503);
           const row=(await service.query(
-            'select * from public.record_game($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
+            'select * from public.record_game($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
             recordKeys.map(key=>args[key]),
           )).rows[0];
           attempt.result='committed';
@@ -95,6 +95,12 @@ async function createTestApi(t, ids, connect) {
         case '/rest/v1/rpc/renew_engine_review':
           return json(res,(await service.query('select public.renew_engine_review($1,$2) ok',
             [args.p_game_id,args.p_lease_id])).rows[0].ok);
+        case '/rest/v1/rpc/defer_engine_review': {
+          const row=(await service.query('select public.defer_engine_review($1,$2) ok',
+            [args.p_game_id,args.p_lease_id])).rows[0];
+          if (row.ok) controls.deferrals.push(args.p_game_id);
+          return json(res,row.ok);
+        }
         case '/rest/v1/rpc/complete_engine_review':
           return json(res,(await service.query('select public.complete_engine_review($1,$2,$3,$4) ok',
             [args.p_game_id,args.p_lease_id,args.p_result,args.p_retry_seconds])).rows[0].ok);

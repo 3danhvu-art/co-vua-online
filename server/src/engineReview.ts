@@ -14,7 +14,8 @@ export type PositionAnalysis = {
 };
 
 export type AnalyzePosition = (movesBefore: readonly string[], actualLan: string) => Promise<PositionAnalysis>;
-export type ReviewOutcome = EngineReview & { permanentFailure?: true };
+export class EngineUnavailableError extends Error {}
+export type ReviewOutcome = EngineReview & { permanentFailure?: true; engineUnavailable?: true };
 export type ReviewFinishedGame = (moves: readonly string[], signal?: AbortSignal) => Promise<ReviewOutcome>;
 
 export const NO_ENGINE_REVIEW: EngineReview = {
@@ -93,8 +94,10 @@ export async function reviewGame(
       const accuracy = moveAccuracy(matches ? 0 : beforeWin - winChance(actual));
       samples[color].push({ matches, cpLoss, accuracy, competitive: beforeWin > 10 && beforeWin < 90 });
     }
-  } catch {
-    return FAILED_ENGINE_REVIEW;
+  } catch (error) {
+    return error instanceof EngineUnavailableError
+      ? {...FAILED_ENGINE_REVIEW,engineUnavailable:true}
+      : FAILED_ENGINE_REVIEW;
   }
 
   const all = summarize([...samples.w, ...samples.b]);

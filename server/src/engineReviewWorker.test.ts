@@ -147,3 +147,42 @@ it('waits for an in-flight renewal to confirm ownership before storing', async (
   expect(await work).toBe(true);
   expect(store.complete).not.toHaveBeenCalled();
 });
+
+it('reports an engine lost after readiness, defers that job and pauses claims until recovery', async () => {
+  vi.useFakeTimers();
+  const unavailable={...FAILED_ENGINE_REVIEW,engineUnavailable:true} as const;
+  const store={...queue(),defer:vi.fn().mockResolvedValue(true)};
+  store.claim.mockResolvedValueOnce(job).mockResolvedValueOnce({...job,lease_id:'replacement'}).mockResolvedValue(null);
+  const check=vi.fn().mockResolvedValue(undefined);
+  const analyze=vi.fn().mockResolvedValueOnce(unavailable).mockResolvedValue(reviewed);
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  const stop=startEngineReviewWorker(store,analyze,check);
+  try {
+    await vi.advanceTimersByTimeAsync(1);
+    expect(stop.readiness()).toBe('unavailable');
+    expect(store.complete).not.toHaveBeenCalled();
+    expect(store.defer).toHaveBeenCalledExactlyOnceWith(job);
+    await vi.advanceTimersByTimeAsync(28_000);
+    expect(store.claim).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(stop.readiness()).toBe('ready');
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(store.complete).toHaveBeenCalledExactlyOnceWith({...job,lease_id:'replacement'},reviewed,undefined);
+  } finally { stop(); log.mockRestore(); }
+});
+
+it('rechecks an idle engine before renewing the readiness promise', async () => {
+  vi.useFakeTimers();
+  const store=queue(null);
+  const check=vi.fn().mockResolvedValueOnce(undefined).mockRejectedValue(new Error('binary unavailable'));
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  const stop=startEngineReviewWorker(store,vi.fn(),check);
+  try {
+    await vi.advanceTimersByTimeAsync(1);
+    expect(stop.readiness()).toBe('ready');
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(stop.readiness()).toBe('unavailable');
+  } finally { stop(); log.mockRestore(); }
+  expect(stop.readiness()).toBe('stopping');
+});

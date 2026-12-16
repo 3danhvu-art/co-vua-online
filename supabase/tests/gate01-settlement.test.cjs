@@ -23,7 +23,15 @@ test('pending → restart → parallel completions followed by parallel retries 
   assert.equal(early.white_before,early.white_after);
   assert.equal((await game(db,id)).settlement_status,'pending');
   assert.equal((await reward(db,id)).n,0);
-  const next = await record(first,randomUUID(),a,c,'not_configured','checkmate');
+  // Complete another ordinary match while the earlier job is deferred.
+  await db.query("update public.games set engine_review_ready_at=now()+interval '1 hour' where id=$1",[id]);
+  const nextId=randomUUID();
+  await record(first,nextId,a,c,'not_configured','checkmate');
+  const laterJob=await claim(first);
+  assert.equal(laterJob.game_id,nextId);
+  assert.ok(await finish(first,laterJob));
+  const next=await game(db,nextId);
+  await db.query('update public.games set engine_review_ready_at=now() where id=$1',[id]);
   const restored = await restart();
   const [x,y] = await Promise.all([connect().then(service),connect().then(service)]);
   const job = await claim(x);
@@ -65,9 +73,13 @@ test('failure and flags wait for a recorded human decision, without penalties or
 test('completed ranked pairs and forfeits persist across processes; daily cap still applies', async t => {
   const {db,a,b,c,restart,connect} = await freshDatabase(t);
   await db.query("update public.wpoint_rules set value=1 where key='daily_rewarded_games'");
-  await record(db,randomUUID(),a,b,'not_configured');
-  const second = randomUUID();
-  await record(db,second,a,b,'not_configured');
+  const first=randomUUID(), second=randomUUID();
+  for (const id of [first,second]) {
+    await record(db,id,a,b,'not_configured');
+    const job=await claim(db);
+    assert.equal(job.game_id,id);
+    assert.ok(await finish(db,job));
+  }
   assert.equal((await game(db,second)).settlement_status,'confirmed');
   assert.equal((await reward(db,second)).n,0);
   const restored = await restart(), client = await service(await connect());
@@ -90,7 +102,14 @@ test('a historical pending game already settled before the upgrade is never paid
     if (!file.endsWith('_atomic_game_settlement.sql')) return;
     await old.query(`insert into auth.users(id,raw_user_meta_data) values
       ($1,'{"display_name":"Old White"}'), ($2,'{"display_name":"Old Black"}')`,[white,black]);
-    await record(old,oldId,white,black);
+    // Seed an existing historical record and already-posted ledger, without
+    // invoking any superseded application settlement path.
+    await old.query(`insert into public.games(id,white_id,black_id,moves,winner,reason,
+      white_before,white_after,black_before,black_after,rated,engine_status)
+      values($1,$2,$3,array['e4','e5'],'w','resign',1200,1216,1200,1184,true,'pending')`,[oldId,white,black]);
+    await old.query('update public.profiles set rating=1216 where id=$1',[white]);
+    await old.query('update public.profiles set rating=1184 where id=$1',[black]);
+    await old.query("select public.wp_award_game($1,$3,'win',1200),public.wp_award_game($2,$3,'loss',1200)",[white,black,oldId]);
     assert.equal((await reward(old,oldId)).n,2);
   });
   const oldRating = (await game(db,oldId)).white_after;

@@ -10,7 +10,7 @@ const { pathToFileURL } = require('node:url');
 
 const dir = join(__dirname, '../migrations');
 const migrations = readdirSync(dir).filter(name => name.endsWith('.sql')).sort();
-async function freshDatabase(t, beforeMigration) {
+async function freshDatabase(t, beforeMigration, chain=migrations) {
   const deps = process.env.EVENT_TEST_POSTGRES_DEPS;
   assert.ok(deps && isAbsolute(deps), 'Set EVENT_TEST_POSTGRES_DEPS; see docs/reports/gate01-baseline.md');
   const { default: EmbeddedPostgres } = await import(pathToFileURL(require.resolve('embedded-postgres', {paths:[deps]})).href);
@@ -57,7 +57,7 @@ async function freshDatabase(t, beforeMigration) {
     $$;
     grant usage on schema auth to anon, authenticated, service_role;
   `);
-  for (const file of migrations) {
+  for (const file of chain) {
     if (beforeMigration) await beforeMigration(db,file);
     try { await db.query(readFileSync(join(dir, file), 'utf8')); }
     catch (e) { throw new Error(file + ': ' + e.message, {cause:e}); }

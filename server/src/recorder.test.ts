@@ -15,7 +15,7 @@ const row = { white_before: 1200, white_after: 1216, black_before: 1200, black_a
 const noWait = async () => {};
 
 describe('createGameRecorder', () => {
-  it('lưu ván và trả điểm mới', async () => {
+  it('lưu ván xếp hạng nhưng không thông báo điểm trước xác nhận', async () => {
     const record = vi.fn<RecordGame>(async () => row);
     const changes = await createGameRecorder(record, noWait)(game({ winner: 'w', reason: 'resign' }));
     expect(record).toHaveBeenCalledWith(expect.objectContaining({
@@ -24,7 +24,7 @@ describe('createGameRecorder', () => {
       p_engine_status: 'not_configured', p_engine_positions: 0, p_engine_match_rate: 0,
       p_engine_avg_cp_loss: -1, p_engine_suspicious: false, p_time_control: null,
     }));
-    expect(changes).toEqual({ w: { before: 1200, after: 1216 }, b: { before: 1200, after: 1184 } });
+    expect(changes).toBeNull();
   });
 
   it('lưu kết quả engine review cùng gameId', async () => {

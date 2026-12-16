@@ -56,7 +56,8 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
     const args = recordArguments(game);
     if (!args) return null;
     const row = await withRecordRetry(() => record(args), wait);
-    if (args.p_engine_status === 'pending' || args.p_engine_status === 'failed' || args.p_engine_suspicious) return null;
+    // Eligibility is not a confirmed score change. Only settlementReader emits it.
+    if (args.p_rated || args.p_engine_status === 'pending' || args.p_engine_status === 'failed' || args.p_engine_suspicious) return null;
     return {
       w: { before: row.white_before, after: row.white_after },
       b: { before: row.black_before, after: row.black_after },

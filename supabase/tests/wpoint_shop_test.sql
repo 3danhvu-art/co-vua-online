@@ -1,7 +1,7 @@
 -- Kiểm tra migration shop skin và Wpoint. Chạy sau migration, trong một giao dịch rồi rollback:
 --   begin; <migration 20261211000000_create_wpoint_shop.sql> <file này> rollback;
 -- Lỗi đầu tiên dừng cả khối với thông báo "FAIL: ...".
--- record_game luôn gọi đủ 13 tham số như máy chủ Node.
+-- Gọi record_game với giá trị thời gian mặc định như spool đời trước.
 
 create temp table t_ids as
 select gen_random_uuid() as a, gen_random_uuid() as b, gen_random_uuid() as c;
@@ -20,6 +20,9 @@ declare
   g1 uuid := gen_random_uuid();
   g2 uuid := gen_random_uuid();
   n integer;
+  lease uuid;
+  g_review uuid:=gen_random_uuid();
+  reviewed jsonb:='{"status":"insufficient","positions":2,"topMoveMatchRate":0,"avgCpLoss":0,"suspicious":false}'::jsonb;
   rejected boolean := false;
 begin
   select t.a, t.b, t.c into a, b, c from t_ids t;
@@ -37,6 +40,10 @@ begin
 
   -- Ván rank: A (1500) thắng B (1200).
   perform public.record_game(g1, a, b, array['e4'], 'w', 'checkmate', true, null, 'not_configured', 0, 0, -1, false);
+  if (select balance from public.wallets where user_id = a) is distinct from 0 then raise exception 'FAIL: winner paid before review'; end if;
+  if (select balance from public.wallets where user_id = b) is distinct from 0 then raise exception 'FAIL: loser paid before review'; end if;
+  select lease_id into strict lease from public.claim_engine_review() where game_id=g1;
+  if not public.complete_engine_review(g1,lease,reviewed) then raise exception 'FAIL: reviewed match not completed'; end if;
   if (select balance from public.wallets where user_id = a) is distinct from 65 then raise exception 'FAIL: winner balance'; end if;
   if (select balance from public.wallets where user_id = b) is distinct from 10 then raise exception 'FAIL: loser balance'; end if;
 
@@ -45,16 +52,22 @@ begin
   select count(*) into n from public.wpoint_ledger where ref = g1::text;
   if n is distinct from 2 then raise exception 'FAIL: replay added rows (%)', n; end if;
 
-  -- Ván không rank và ván nghi dùng engine không có Wpoint.
-  perform public.record_game(gen_random_uuid(), a, b, array['e4'], 'w', 'checkmate', false, null, 'not_configured', 0, 0, -1, false);
-  perform public.record_game(gen_random_uuid(), a, b, array['e4'], 'w', 'checkmate', true, null, 'reviewed', 20, 0.9, 5, true);
-  if (select balance from public.wallets where user_id = a) is distinct from 65 then raise exception 'FAIL: unrated or suspicious paid'; end if;
-
   -- Giới hạn ván có thưởng mỗi ngày.
   update public.wpoint_rules set value = 1 where key = 'daily_rewarded_games';
   perform public.record_game(g2, a, b, array['e4'], null, 'stalemate', true, null, 'not_configured', 0, 0, -1, false);
+  select lease_id into strict lease from public.claim_engine_review() where game_id=g2;
+  if not public.complete_engine_review(g2,lease,reviewed) then raise exception 'FAIL: second reviewed match not completed'; end if;
+  if (select settlement_status from public.games where id=g2) is distinct from 'confirmed' then raise exception 'FAIL: daily cap case did not settle'; end if;
   if (select balance from public.wallets where user_id = a) is distinct from 65 then raise exception 'FAIL: daily cap ignored'; end if;
   update public.wpoint_rules set value = 20 where key = 'daily_rewarded_games';
+
+  -- Ván không rank và ván nghi dùng engine không có Wpoint.
+  perform public.record_game(gen_random_uuid(), a, b, array['e4'], 'w', 'checkmate', false, null, 'not_configured', 0, 0, -1, false);
+  perform public.record_game(g_review, a, c, array['e4'], 'w', 'checkmate', true, null, 'pending', 0, 0, -1, false);
+  select lease_id into strict lease from public.claim_engine_review() where game_id=g_review;
+  if not public.complete_engine_review(g_review,lease,'{"status":"reviewed","positions":20,"topMoveMatchRate":0.9,"avgCpLoss":5,"suspicious":true}'::jsonb) then raise exception 'FAIL: flagged review not recorded'; end if;
+  if (select settlement_status from public.games where id=g_review) is distinct from 'review' then raise exception 'FAIL: flagged review status'; end if;
+  if (select balance from public.wallets where user_id = a) is distinct from 65 then raise exception 'FAIL: unrated or suspicious paid'; end if;
 
   -- Sổ không âm.
   begin

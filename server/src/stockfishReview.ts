@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import {
-  reviewGame, type PositionAnalysis, type ReviewFinishedGame,
+  EngineUnavailableError, reviewGame, type PositionAnalysis, type ReviewFinishedGame,
 } from './engineReview';
 
 // Long games can outlive the queue's initial lease. The worker renews it
@@ -17,6 +17,7 @@ class StockfishSession {
   private readonly reader: ReturnType<typeof createInterface>;
   private readonly lines: AsyncIterator<string>;
   private closed = false;
+  private deadlineExceeded = false;
 
   constructor(executable: string, args: readonly string[]) {
     this.process = spawn(executable, args, { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -32,9 +33,17 @@ class StockfishSession {
   }
 
   private async read(): Promise<string> {
-    const line = await this.lines.next();
-    if (line.done) throw new Error('Stockfish exited before completing its response');
-    return line.value;
+    try {
+      const line = await this.lines.next();
+      if (!line.done) return line.value;
+    } catch { /* Treat a lost UCI stream as an infrastructure failure. */ }
+    if (this.deadlineExceeded) throw new Error('Stockfish exceeded the per-game analysis budget');
+    throw new EngineUnavailableError('Stockfish stopped responding');
+  }
+
+  expireReview() {
+    this.deadlineExceeded = true;
+    this.close();
   }
 
   async initialize() {
@@ -121,7 +130,7 @@ export function createStockfishGameReviewer(executable: string, args: readonly s
   return async (moves, signal) => {
     let session: StockfishSession | undefined;
     const close = () => session?.close();
-    const timer = setTimeout(close, MAX_REVIEW_MS);
+    const timer = setTimeout(() => session?.expireReview(), MAX_REVIEW_MS);
     signal?.addEventListener('abort', close, { once: true });
     try {
       return await reviewGame(moves, async (prefix, lan) => {

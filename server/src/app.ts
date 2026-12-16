@@ -4,6 +4,7 @@ import {
   validTimeControl,
 } from 'shared';
 import { Server } from 'socket.io';
+import type { EngineWorkerReadiness } from './engineReviewWorker';
 import { Lobby, type LobbyOptions } from './lobby';
 import { audit, hasOnlyKeys, isObjectPayload, RateLimiter, validGameId, validSquare, WindowCounter } from './security';
 
@@ -11,6 +12,7 @@ export type GameServerOptions = Partial<LobbyOptions> & {
   authenticate: (token: string) => Promise<PlayerInfo | null>;
   tickMs?: number;
   corsOrigin?: string;
+  engineReadiness?: () => EngineWorkerReadiness;
 };
 
 function parseMove(data: unknown): MoveRequest | null {
@@ -56,6 +58,14 @@ export function createGameServer(options: GameServerOptions) {
     queueEngineReviews: options.queueEngineReviews,
   });
   const httpServer = createServer((request, response) => {
+    if (request.method === 'GET' && request.url === '/ready/engine') {
+      const state = options.engineReadiness?.() ?? 'disabled';
+      response.writeHead(state === 'ready' ? 200 : 503, {
+        'content-type':'application/json',
+        'cache-control':'no-store',
+      }).end(JSON.stringify({state}));
+      return;
+    }
     response.writeHead(request.url === '/health' ? 200 : 404).end();
   });
   const io = new Server<ClientEvents, ServerEvents, Record<string, never>, { player: PlayerInfo }>(httpServer, {

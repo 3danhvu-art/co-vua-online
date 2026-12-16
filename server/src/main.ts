@@ -24,6 +24,7 @@ async function notify(id?: string): Promise<void> {
 const outbox = secretKey ? createMatchOutbox(
   resolve(process.env.GAME_OUTBOX_DIR || '.game-outbox'), supabaseRecordGame(url, secretKey), notify,
 ) : undefined;
+let reviewWorker: ReturnType<typeof startEngineReviewWorker> | undefined;
 const reviewQueue = secretKey && stockfishPath ? createEngineReviewQueue(url, secretKey, notify) : undefined;
 if (!secretKey) console.warn('CHƯA có SUPABASE_SECRET_KEY: ván đấu sẽ không được lưu và không tính điểm.');
 
@@ -37,6 +38,7 @@ const server = createGameServer({
   },
   onFinished: () => { void outbox?.flush(); },
   queueEngineReviews: !!secretKey,
+  engineReadiness: () => reviewWorker?.readiness() ?? (reviewQueue ? 'checking' : 'disabled'),
   // Trình duyệt gửi origin không có dấu / ở cuối.
   corsOrigin: (process.env.WEB_ORIGIN ?? 'http://localhost:5173').replace(/\/+$/, ''),
 });
@@ -55,7 +57,7 @@ function started() {
     server.httpServer.once('close', () => clearInterval(timer));
   }
   if (reviewQueue && stockfishPath) {
-    const stop = startEngineReviewWorker(reviewQueue, createStockfishGameReviewer(stockfishPath),createStockfishReadinessCheck(stockfishPath));
+    const stop = reviewWorker = startEngineReviewWorker(reviewQueue, createStockfishGameReviewer(stockfishPath),createStockfishReadinessCheck(stockfishPath));
     server.httpServer.once('close', stop);
     process.once('SIGTERM', closeOnSignal);
     process.once('SIGINT', closeOnSignal);

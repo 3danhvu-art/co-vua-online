@@ -1,11 +1,18 @@
 import { Lobby, type Connection } from './lobby';
 import type { GameSnapshot } from 'shared';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import { createMatchOutbox } from './outbox';
 import type { RecordGame } from './recorder';
+
+function testSpool() {
+  const parent=mkdtempSync(join(tmpdir(),'gate01-spool-'));
+  const dir=join(parent,'results');
+  mkdirSync(dir,{mode:0o700});
+  return {dir,parent};
+}
 
 const args: Parameters<RecordGame>[0] = {
   p_id:'00000000-0000-4000-8000-000000000001', p_white:'00000000-0000-4000-8000-00000000000a', p_black:'00000000-0000-4000-8000-00000000000b',
@@ -15,7 +22,7 @@ const args: Parameters<RecordGame>[0] = {
 };
 
 it('keeps undelivered records through restart, replays the same game ID and removes only after acknowledgement', async () => {
-  const dir = mkdtempSync(join(tmpdir(),'gate01-outbox-'));
+  const {dir,parent} = testSpool();
   try {
     const offline = vi.fn<RecordGame>().mockRejectedValue(new Error('timeout'));
     const old = createMatchOutbox(dir,offline,async () => {});
@@ -24,7 +31,7 @@ it('keeps undelivered records through restart, replays the same game ID and remo
     expect(readdirSync(dir)).toHaveLength(1);
     const log = vi.spyOn(console,'error').mockImplementation(() => {});
     try { await old.flush(); } finally { log.mockRestore(); }
-    expect(offline).toHaveBeenCalledExactlyOnceWith(args);
+    expect(offline).toHaveBeenCalledExactlyOnceWith({...args,p_time_control:null});
     expect(readdirSync(dir)).toHaveLength(1);
     const resumed = vi.fn<RecordGame>().mockResolvedValue({
       white_before:1200, white_after:1200, black_before:1200, black_after:1200,
@@ -32,11 +39,11 @@ it('keeps undelivered records through restart, replays the same game ID and remo
     const notify = vi.fn(async () => {});
     const restarted = createMatchOutbox(dir,resumed,notify);
     await Promise.all([restarted.flush(), restarted.flush()]);
-    expect(resumed).toHaveBeenCalledExactlyOnceWith(args);
+    expect(resumed).toHaveBeenCalledExactlyOnceWith({...args,p_time_control:null});
     expect(readdirSync(dir)).toHaveLength(0);
     expect(notify).toHaveBeenCalledWith(args.p_id);
   } finally {
-    rmSync(dir,{recursive:true,force:true});
+    rmSync(parent,{recursive:true,force:true});
   }
 });
 
@@ -84,7 +91,7 @@ it('does not deliver an in-flight rating response to a replacement session', asy
 });
 
 it('repeats the durability barrier for visible files after a directory sync error', async () => {
-  const dir = mkdtempSync(join(tmpdir(),'gate01-sync-'));
+  const {dir,parent} = testSpool();
   const log = vi.spyOn(console,'error').mockImplementation(() => {});
   try {
     const save = vi.fn<RecordGame>().mockResolvedValue({
@@ -101,11 +108,11 @@ it('repeats the durability barrier for visible files after a directory sync erro
     writable = true;
     outbox.enqueue(args);
     await outbox.flush();
-    expect(sync.mock.calls).toEqual([[tmpdir()],[dir],[dir],[dir],[dir],[dir],[dir]]);
-    expect(save).toHaveBeenCalledExactlyOnceWith(args);
+    expect(sync.mock.calls).toEqual([[parent],[dir],[dir],[dir],[dir],[dir],[dir]]);
+    expect(save).toHaveBeenCalledExactlyOnceWith({...args,p_time_control:null});
   } finally {
     log.mockRestore();
-    rmSync(dir,{recursive:true,force:true});
+    rmSync(parent,{recursive:true,force:true});
   }
 });
 
@@ -123,13 +130,13 @@ it('syncs the pre-provisioned parent at creation and a restart', () => {
 });
 
 it('preserves interrupted and malformed records separately and delivers other games', async () => {
-  const dir=mkdtempSync(join(tmpdir(),'gate01-recovery-'));
+  const {dir,parent} = testSpool();
   const log=vi.spyOn(console,'error').mockImplementation(()=>{});
   try {
     const bad='00000000-0000-4000-8000-000000000002.json';
     const partial='00000000-0000-4000-8000-000000000003.json.tmp';
-    writeFileSync(join(dir,bad),'invalid-json');
-    writeFileSync(join(dir,partial),'incomplete-json');
+    writeFileSync(join(dir,bad),'invalid-json',{mode:0o600});
+    writeFileSync(join(dir,partial),'incomplete-json',{mode:0o600});
     const record=vi.fn<RecordGame>().mockResolvedValue({white_before:1200,white_after:1200,black_before:1200,black_after:1200});
     const queue=createMatchOutbox(dir,record,async()=>{});
     queue.enqueue(args);
@@ -143,28 +150,95 @@ it('preserves interrupted and malformed records separately and delivers other ga
       expect(readFileSync(join(dir,file!),'utf8')).toBe(contents);
     }
     expect(log).toHaveBeenCalledTimes(2);
-    expect(record).toHaveBeenCalledExactlyOnceWith(args);
+    expect(record).toHaveBeenCalledExactlyOnceWith({...args,p_time_control:null});
   } finally {
     log.mockRestore();
-    rmSync(dir,{recursive:true,force:true});
+    rmSync(parent,{recursive:true,force:true});
   }
 });
 
 it('does not acknowledge a conflicting existing result; can replace a malformed copy from the live snapshot', async () => {
-  const dir=mkdtempSync(join(tmpdir(),'gate01-live-recovery-'));
+  const {dir,parent} = testSpool();
   const log=vi.spyOn(console,'error').mockImplementation(()=>{});
   try {
     const path=join(dir,args.p_id+'.json');
-    writeFileSync(path,'{"p_id":"'+args.p_id+'"}'); // incomplete but valid JSON
+    writeFileSync(path,'{"p_id":"'+args.p_id+'"}',{mode:0o600}); // incomplete but valid JSON
     const record=vi.fn<RecordGame>().mockResolvedValue({white_before:1200,white_after:1200,black_before:1200,black_after:1200});
     const queue=createMatchOutbox(dir,record,async()=>{});
     queue.enqueue(args);
     expect(()=>queue.enqueue({...args,p_moves:['d4','d5']})).toThrow('Conflicting outbox record');
     await queue.flush();
-    expect(record).toHaveBeenCalledExactlyOnceWith(args);
+    expect(record).toHaveBeenCalledExactlyOnceWith({...args,p_time_control:null});
     expect(readdirSync(dir)).toEqual([expect.stringMatching(/\.held-invalid-/)]);
   } finally {
     log.mockRestore();
-    rmSync(dir,{recursive:true,force:true});
+    rmSync(parent,{recursive:true,force:true});
+  }
+});
+
+it('refuses an existing shared or wrong-owner directory without changing it', () => {
+  const parent=mkdtempSync(join(tmpdir(),'gate01-owned-'));
+  const dir=join(parent,'results');
+  mkdirSync(dir,{mode:0o755});
+  const start=()=>createMatchOutbox(dir,vi.fn<RecordGame>(),async()=>{});
+  try {
+    expect(start).toThrow(/mode-0700/);
+    expect(lstatSync(dir).mode & 0o777).toBe(0o755);
+    chmodSync(dir,0o700);
+    const actual=process.geteuid!();
+    const owner=vi.spyOn(process,'geteuid').mockReturnValue(actual+1);
+    try { expect(start).toThrow(/owned|trusted/); } finally { owner.mockRestore(); }
+    expect(lstatSync(dir).uid).toBe(actual);
+    expect(()=>start()).not.toThrow();
+  } finally { rmSync(parent,{recursive:true,force:true}); }
+});
+
+it('keeps legacy bytes until ack, replays without a clock, and writes an explicitly versioned new record', async () => {
+  const {dir,parent}=testSpool();
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  try {
+    const name=args.p_id+'.json';
+    const old=JSON.stringify(args)+'\n';
+    writeFileSync(join(dir,name),old,{mode:0o600});
+    const notify=vi.fn(async()=>{});
+    const record=vi.fn<RecordGame>().mockRejectedValueOnce(new Error('DB unavailable')).mockResolvedValue({
+      white_before:1200,white_after:1200,black_before:1200,black_after:1200,
+    });
+    const previous=createMatchOutbox(dir,record,notify);
+    await previous.flush();
+    expect(readFileSync(join(dir,name),'utf8')).toBe(old);
+    const recovered=createMatchOutbox(dir,record,notify);
+    await recovered.flush();
+    expect(record.mock.calls).toEqual([[args],[args]]);
+    expect(notify).toHaveBeenCalledOnce();
+    const updated={...args,p_time_control:'5+3'};
+    recovered.enqueue(updated);
+    expect(JSON.parse(readFileSync(join(dir,name),'utf8'))).toEqual({version:1,args:updated});
+    await recovered.flush();
+    expect(record).toHaveBeenLastCalledWith(updated);
+  } finally {
+    log.mockRestore();
+    rmSync(parent,{recursive:true,force:true});
+  }
+});
+
+it('retains an unfamiliar envelope and does not dispatch it', async () => {
+  const {dir,parent}=testSpool();
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  try {
+    const name=args.p_id+'.json';
+    const envelope=JSON.stringify({version:200,args});
+    writeFileSync(join(dir,name),envelope,{mode:0o600});
+    const record=vi.fn<RecordGame>();
+    const outbox=createMatchOutbox(dir,record,async()=>{});
+    expect(()=>outbox.enqueue(args)).toThrow('unknown version');
+    await outbox.flush();
+    const [held]=readdirSync(dir);
+    expect(held).toMatch(/\.held-unknown-version-/);
+    expect(readFileSync(join(dir,held),'utf8')).toBe(envelope);
+    expect(record).not.toHaveBeenCalled();
+  } finally {
+    log.mockRestore();
+    rmSync(parent,{recursive:true,force:true});
   }
 });
