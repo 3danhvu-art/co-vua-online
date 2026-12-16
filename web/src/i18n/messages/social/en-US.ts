@@ -62,6 +62,7 @@ export default {
   "social.you": "You",
   "social.unreadBadge": "{0} unread messages",
   "social.inviteTitle": "Invite friends to room {0}",
+  "social.inviteFriends": "Invite friends",
   "social.invite": "Invite",
   "social.invited": "Invited",
   "social.inviteHint": "Invites expire after 10 minutes.",

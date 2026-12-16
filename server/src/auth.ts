@@ -12,10 +12,16 @@ export function createSupabaseAuthenticator(url: string, publishableKey: string,
     if (error || !auth.user) return null;
     const { data: profile } = await client
       .from('profiles')
-      .select('display_name, rating')
+      .select('display_name, rating, avatar, frame')
       .eq('id', auth.user.id)
       .maybeSingle();
     if (!profile) return null;
-    return { userId: auth.user.id, name: profile.display_name, rating: profile.rating };
+    return {
+      userId: auth.user.id,
+      name: profile.display_name,
+      rating: profile.rating,
+      avatar: profile.avatar ?? null,
+      frame: profile.frame ?? null,
+    };
   };
 }

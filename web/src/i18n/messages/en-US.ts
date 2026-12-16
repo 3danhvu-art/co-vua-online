@@ -958,6 +958,8 @@ export default {
   "room.error.busy": "The host is in another game.",
   "room.error.unsupported": "Weird online isn't open yet, so rooms are classic only for now.",
   "online.casualTag": "Casual",
+  "history.ranked": "Ranked",
+  "history.unrated": "Not rated",
   "online.roomTag": "Room {0}",
   "nav.playWithBot": "Play with bot",
   "nav.twoPlayer": "2 Player game",

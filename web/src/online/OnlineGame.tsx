@@ -10,7 +10,8 @@ import { useAnalysis } from '../analysis/useAnalysis';
 import ClassicMatch from '../ui/ClassicMatch';
 import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { outcomeFor } from '../ui/board-fx';
-import { PixelDialog } from '../ui/components';
+import { PixelDialog, ProfileAvatar } from '../ui/components';
+import { asAvatar, asFrame } from '../app/profileLook';
 import type { GameWpoint } from '../shop/wpoint';
 import '../shop/shop.css';
 import { formatClock, type OnlineState, resultText } from './state';
@@ -93,7 +94,8 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
     return (
       <div className={`wcc-player${!result && turn === color ? ' active' : ''}`}>
         <span>
-          <img className="px" src={`/art/pieces/${color}k.png`} alt="" width={32} height={32} />
+          <ProfileAvatar name={info.name} avatar={asAvatar(info.avatar)} frame={asFrame(info.frame)} size={32} />
+          <img className="px wcc-side-king" src={`/art/pieces/${color}k.png`} alt="" width={20} height={20} />
           <b>{info.name}</b> ({info.rating})
           <PlayerResultIcons color={color} result={result} />
         </span>

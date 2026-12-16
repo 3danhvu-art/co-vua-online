@@ -958,6 +958,8 @@ export default {
   "room.error.busy": "房主正在另一局中。",
   "room.error.unsupported": "Weird 在线尚未开放，房间暂时只支持经典模式。",
   "online.casualTag": "休闲",
+  "history.ranked": "排位",
+  "history.unrated": "不计 Elo",
   "online.roomTag": "房间 {0}",
   "nav.playWithBot": "人机对战",
   "nav.twoPlayer": "双人对局",

@@ -5,6 +5,7 @@ import OnlineGame from '../online/OnlineGame';
 import AccountOnboarding from '../guide/AccountOnboarding';
 import { resetAccountTour } from '../guide/tourState';
 import type { useOnline } from '../online/useOnline';
+import { useRoomInviteCleanup } from '../social/roomInvites';
 import { useWallet } from '../shop/WalletContext';
 import type { GameWpoint } from '../shop/wpoint';
 import { Menu } from '../ui/pages';
@@ -47,6 +48,7 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
   const { pathname } = useLocation();
   const path = useRef(pathname);
   path.current = pathname;
+  useRoomInviteCleanup(room?.code ?? null);
 
   // Mỗi lần bắt đầu tìm trận thì đếm lại từ 0.
   const [seconds, setSeconds] = useState<number | null>(null);
@@ -63,6 +65,23 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
   useEffect(() => {
     if (rating) onRating(rating.after);
   }, [rating, onRating]);
+
+  // Server đọc tên, avatar và khung lúc kết nối. Đổi xong thì nối lại (khi đang rảnh) để trận sau
+  // đối thủ thấy bản mới; đang chờ phòng, tìm trận hay đang chơi thì đợi xong mới nối lại.
+  const look = profile ? `${profile.name}|${profile.avatar ?? ''}|${profile.frame ?? ''}` : null;
+  const sentLook = useRef(look);
+  const reconnect = online.reconnect;
+  const idle = !game && !searching && !room;
+  useEffect(() => {
+    if (look === null) return;
+    if (sentLook.current === null) {
+      sentLook.current = look;
+      return;
+    }
+    if (look === sentLook.current || !idle || connection !== 'online') return;
+    sentLook.current = look;
+    reconnect();
+  }, [look, idle, connection, reconnect]);
 
   // Ván rank xong: server đã cộng Wpoint cùng lúc ghi ván, nên tải lại số dư và xem ván này được bao nhiêu.
   const wallet = useWallet();

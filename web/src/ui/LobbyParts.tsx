@@ -9,6 +9,8 @@ import type { MessageKey } from '../i18n/messages/vi';
 import type { AvatarId, FrameId } from '../app/profileLook';
 import { Icon, PixelDialog, ProfileAvatar } from './components';
 import { RANK_LABELS, rankTier } from './rank';
+import InviteFriendsDialog from '../social/InviteFriendsDialog';
+import { useSocial } from '../social/SocialContext';
 import './hubs.css';
 
 /* ================= Thẻ người chơi ================= */
@@ -239,6 +241,8 @@ export function RoomWaiting({ room, onCancel }: { room: RoomInfo; onCancel: () =
     void navigator.clipboard?.writeText(text).then(() => setCopied(what), () => {});
   };
   const colorKey: Record<RoomColor, MessageKey> = { w: 'room.white', b: 'room.black', random: 'room.random' };
+  const social = useSocial();
+  const [inviting, setInviting] = useState(false);
   return (
     <div className="wcp-room-wait" role="status">
       <p className="wcp-room-head">
@@ -256,8 +260,23 @@ export function RoomWaiting({ room, onCancel }: { room: RoomInfo; onCancel: () =
       <div className="wcp-room-actions">
         <button className="wc-btn" type="button" onClick={() => copy('code')}>{copied === 'code' ? t('room.copied') : t('room.copyCode')}</button>
         <button className="wc-btn" type="button" onClick={() => copy('link')}>{copied === 'link' ? t('room.copied') : t('room.copyLink')}</button>
+        {social && (
+          <button className="wc-btn primary" type="button" onClick={() => setInviting(true)}>
+            <Icon name="user" />{t('social.inviteFriends')}
+          </button>
+        )}
         <button className="wc-btn danger" type="button" onClick={onCancel}>{t('room.cancel')}</button>
       </div>
+      {social && (
+        <InviteFriendsDialog
+          open={inviting}
+          onClose={() => setInviting(false)}
+          roomCode={room.code}
+          mode={room.style === 'weird' ? 'weird' : 'classic'}
+          rated={room.mode === 'ranked'}
+          timeControl={timeControlText(room.timeControl)}
+        />
+      )}
     </div>
   );
 }

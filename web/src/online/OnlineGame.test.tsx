@@ -245,3 +245,13 @@ describe('OnlineGame ván giao lưu và phòng riêng', () => {
     expect(actions.search).toHaveBeenCalledWith('casual');
   });
 });
+
+it('hiện avatar và khung mà đối thủ đã chọn', () => {
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const snapshot = { ...game.snapshot, black: { ...game.snapshot.black, avatar: 'knight', frame: 'ruby' } };
+  const { container } = render(<OnlineGame game={{ ...game, snapshot }} connected ratingChange={null} actions={actions} confirmResign />);
+  const framed = container.querySelector('.wcc-player [data-frame="ruby"] img.wc-avatar-piece');
+  expect(framed?.getAttribute('src')).toBe('/art/pieces/wn.png');
+  // Người chưa chọn thì vẫn là avatar sinh từ tên, không khung.
+  expect(container.querySelectorAll('.wcc-player [data-frame="none"] svg.wc-avatar')).toHaveLength(1);
+});
