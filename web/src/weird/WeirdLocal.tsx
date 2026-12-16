@@ -10,7 +10,8 @@ import { useSkin } from '../ui/SkinProvider';
 import { CARD, PIECE_KIND } from '../ui/game-data';
 import { QuickHelpButton } from '../guide/QuickHelpModal';
 import WeirdTour from '../guide/WeirdTour';
-import FacingToggle from '../ui/FacingToggle';
+import FacingToggle, { useLocalFacing } from '../ui/FacingToggle';
+import { TURN_FLIP_DELAY_MS, useTurnOrientation } from '../game/useTurnOrientation';
 import { WeirdTable } from '../ui/weird-play';
 import {
   ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
@@ -161,7 +162,6 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
 }) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
-  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [inspect, setInspect] = useState<string | null>(null);
   const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
   const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
@@ -183,6 +183,12 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
   // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
   const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn', castPresentation.clock, privateSide);
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks, cardRules }), [saved.white, saved.black, seed, decks, cardRules]);
+  const facing = useLocalFacing();
+  // Bàn và tay bài quay về bên tới lượt. Ván có bài luôn theo bên đi vì tay bài nằm dưới bàn;
+  // ván không bài thì "Ngồi đối diện" giữ bàn đứng yên. Hết ván thì giữ góc đang xem.
+  // Trong nhịp riêng sau nước giả, bàn vẫn nhìn từ phía người vừa đi.
+  const [orientation, flipBoard] = useTurnOrientation(privateSide ?? state.turn, !status.over && (!!state.cards || !facing),
+    state.cards ? 0 : TURN_FLIP_DELAY_MS);
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null ? status : weirdStatus(boardState);
@@ -301,7 +307,7 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
             onUndo={() => !locked && onChange(saved.moves.slice(0, -1))}
             onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
             facingToggle={<FacingToggle />}
-            onFlip={() => !locked && setOrientation(orientation === 'white' ? 'black' : 'white')}
+            onFlip={() => !locked && flipBoard()}
           >
             {boardState.weather && <WeatherBox weather={boardState.weather} />}
             {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}

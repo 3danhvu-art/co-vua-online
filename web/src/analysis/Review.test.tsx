@@ -93,6 +93,17 @@ describe('Review', () => {
     fireEvent.click(screen.getByRole('button', { name: '← Tóm tắt' }));
     expect(screen.getByRole('button', { name: 'Xem lại' })).toBeTruthy();
   });
+  it('tắt được mũi tên gợi ý và nhớ lựa chọn', async () => {
+    try {
+      await openBlunder();
+      expect(document.querySelector('[data-arrow="e2-e4"]')).toBeTruthy();
+      fireEvent.click(screen.getByRole('switch', { name: 'Hiện mũi tên gợi ý' }));
+      expect(document.querySelector('[data-arrow="e2-e4"]')).toBeNull();
+      expect(localStorage.getItem('co-vua:analysis-arrows')).toBe('0');
+    } finally {
+      localStorage.removeItem('co-vua:analysis-arrows');
+    }
+  });
   it('mũi tên xanh chỉ nước tốt hơn, dấu nằm trên ô đích', async () => {
     await openBlunder();
     expect(document.querySelector('[data-arrow="e2-e4"] line')?.getAttribute('stroke')).toBe('#4c9f50');
