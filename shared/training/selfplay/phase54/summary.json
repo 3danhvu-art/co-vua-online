@@ -1,0 +1,46 @@
+{
+  "cards": {
+    "better": 15,
+    "equal": 16,
+    "gain": 0,
+    "loss": 4,
+    "total": 66,
+    "worse": 35
+  },
+  "depths": {
+    "1": 4,
+    "2": 40,
+    "3": 244
+  },
+  "events": {
+    "escaped": 26,
+    "skipped": 35,
+    "weatherLoss": 37
+  },
+  "grades": {
+    "best": 66,
+    "blunder": 25,
+    "excellent": 58,
+    "good": 15,
+    "inaccuracy": 13,
+    "miss": 5,
+    "mistake": 8
+  },
+  "labels": {
+    "best": 53,
+    "blunder": 19,
+    "excellent": 42,
+    "good": 5,
+    "inaccuracy": 10,
+    "mistake": 4,
+    "withheld": 57
+  },
+  "top": {
+    "best": 190
+  },
+  "topLabels": {
+    "best": 130,
+    "withheld": 60
+  },
+  "total": 288
+}

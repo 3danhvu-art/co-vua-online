@@ -65,7 +65,8 @@ describe('Weird: chỉ chấm những gì chứng minh được', () => {
   });
 
   it('chỉ ước lượng sau hai vòng liên tiếp cùng nhãn và phân biệt bỏ lỡ thắng bắt buộc', () => {
-    const sample: WeirdAnalysis = { depth: 3, nodes: 500, best: offer, line: [offer], score: 900, playedScore: 100,
+    const sample: WeirdAnalysis = { depth: 3, nodes: 500, best: { from: 'h6', to: 'f7' },
+      line: [{ from: 'h6', to: 'f7' }], score: 180, playedScore: 100,
       review: { kind: 'inaccuracy', score: 100, immediate: 130, line: [offer] } };
     const prior = { ...sample, depth: 2 };
     expect(reviewEstimate(sample, prior)).toBe('inaccuracy');
@@ -75,4 +76,20 @@ describe('Weird: chỉ chấm những gì chứng minh được', () => {
     expect(reviewEstimate({ ...sample, specialActions: true }, prior)).toBeUndefined();
     expect(reviewKind({ ...sample, depth: 16, score: WEIRD_MATE - 3 }, false)).toBe('miss');
   });
+});
+
+it('đồng điểm ở hai vòng là tốt nhất, không dùng lại nhãn cũ hoặc điểm từ biến khác', () => {
+  const best = { from: 'e1', to: 'g1', via: 'castle' } as const;
+  const force = { ...best, via: 'forceCastle' } as const;
+  const round: WeirdAnalysis = { depth: 3, nodes: 451, best, line: [best], score: -250, playedScore: -250,
+    review: { kind: 'inaccuracy', immediate: -410, score: -250, line: [force] } };
+  const prior = { ...round, depth: 2 };
+  expect(reviewEstimate(round, prior)).toBe('best');
+  expect(reviewEstimate(round, { ...prior, review: { ...prior.review!, line: [best] } })).toBeUndefined();
+  expect(reviewEstimate({ ...round, score: 100 }, prior)).toBeUndefined();
+  expect(reviewEstimate({ ...round, playedScore: -500 }, prior)).toBeUndefined();
+  expect(reviewKind({ ...round, depth: 16, score: 100 }, false)).toBe('blunder');
+  expect(reviewKind({ ...round, depth: 16, best: force, score: 100 }, false)).toBeNull();
+  expect(reviewKind({ ...round, depth: 0 }, true)).toBeNull();
+  expect(reviewKind({ ...round, depth: 16, score: -251 }, false)).toBeNull();
 });

@@ -107,3 +107,27 @@ describe('Phản đòn bằng kỹ năng và thời tiết', () => {
     expect(tacticalMove(state, check)).toBe(true);
   });
 });
+
+describe('Đợt 5.4 – sự kiện trong lượt và nhãn cùng độ sâu', () => {
+  it('không phong Thiên tài khi ăn quân rồi bị bắt lại dù sau đó chiếu hết', () => {
+    const state = setup('5rnk/6pp/7N/8/2Q5/8/8/6K1 w - - 0 1');
+    const result = analyseWeird(state, { ...options, maxDepth: 3, played: { from: 'c4', to: 'g8' } });
+    expect(result.score).toBe(MATE - 3);
+    expect(result.playedScore).toBe(result.score);
+    expect(result.review?.kind).toBe('best');
+    expect(result.review?.motif).toBeUndefined();
+  });
+
+  it('phân biệt mất Xe trước nước đáp với đòn phản công và nhận ra nước né hố', () => {
+    const state = withWeather(setup('7k/7p/8/8/8/8/8/R6K w - - 0 1'), {
+      kind: 'disaster', pending: { skill: 'collapse', at: 1, squares: [parseSquare('a1')!] },
+    });
+    const loss = analyseWeird(state, { ...options, maxDepth: 2, played: { from: 'h1', to: 'g1' } });
+    expect(loss.review).toMatchObject({ weatherLoss: ['a1'], kind: 'blunder' });
+    expect(loss.review?.motif).toBeUndefined();
+    const escape = analyseWeird(state, { ...options, maxDepth: 2, played: loss.best! });
+    expect(escape.review).toMatchObject({ escapedFrom: 'a1', kind: 'best' });
+    expect(escape.playedScore).toBe(loss.score);
+    expect(escape.review?.weatherLoss).toBeUndefined();
+  });
+});

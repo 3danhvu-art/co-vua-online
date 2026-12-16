@@ -36,6 +36,6 @@ self.onmessage = ({ data }: MessageEvent<WeirdAnalysisRequest>) => {
     mode: data.mode, profile: 'browser', explain: true, played, onIteration: progress, now: () => performance.now(),
   });
   const kind = played && isMoveAction(played) && !result.limitedBy && !result.specialActions
-    ? reviewKind(result, forcedSacrifice(state, played, false)) : null;
+    ? reviewKind(result, result.review?.kind === 'brilliant') : null;
   self.postMessage({ ...result, kind, estimate: kind ? undefined : estimate } satisfies WeirdJudgment);
 };

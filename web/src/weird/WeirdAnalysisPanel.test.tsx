@@ -146,3 +146,38 @@ it('so sánh thẻ của Đen theo cùng một vòng, không biến điểm kế
   page.rerender(<WeirdHintPanel state={state} />);
   expect(compare()).toBeUndefined();
 });
+
+it('hiện chênh lệch cùng độ sâu và sự kiện trước khi đối thủ đáp lại', () => {
+  const actions = [played];
+  function Replay() {
+    return useReviewPanel(start, start, actions, 0).panel;
+  }
+  const page = render(<Replay />);
+  waitForSearch();
+  workers[0].reply({ best: played, line: [played], score: -105, depth: 3, nodes: 450, playedScore: -105,
+    review: { immediate: -320, score: -105, line: [played], kind: 'best', weatherLoss: ['c3'],
+      escapedFrom: 'd5', skipped: ['b'] }, kind: null, estimate: 'best' });
+  const section = page.container.querySelector('.wcw-move-grade')!;
+  expect(section.textContent).toContain('Chênh lệch với nước tốt nhất0,00');
+  expect(section.textContent).toContain('Mất quân ở c3');
+  expect(section.textContent).toContain('Quân ở d5 đã rời ô');
+  expect(section.textContent).toContain('Đen mất 1 lượt');
+  expect(section.getAttribute('data-grade')).toBe('best');
+});
+
+it.each([true, false])('chỉ báo thẻ đảo chiều sau vòng hoàn tất, có lợi %s', (gain) => {
+  const action = { card: 'reinforce', hand: 0, piece: 'n', targets: ['b3'] } as const;
+  const actions = [action];
+  function Replay() {
+    return useReviewPanel(start, start, actions, 0).panel;
+  }
+  const page = render(<Replay />);
+  waitForSearch();
+  const result = { best: null, line: [], nodes: 1000, depth: 3, kind: null, specialActions: true as const,
+    score: 182, playedScore: gain ? 182 : -94, keepCard: { score: gain ? -94 : 182, move: played } };
+  workers[0].reply({ ...result, searching: true });
+  expect(screen.queryByText(/Theo biến đang xét/)).toBeNull();
+  workers[0].reply(result);
+  expect(screen.getByText(gain ? /từ bất lợi sang có lợi/ : /từ có lợi sang bất lợi/)).toBeTruthy();
+  expect(page.container.querySelector('[data-grade]')).toBeNull();
+});

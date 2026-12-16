@@ -48,3 +48,4 @@ export type { WeatherThreat } from './weather/forecast';
 export { chooseBotMove, chooseBotTurn, LEVELS, pickCandidate, planBotTurn, type BotLevel, type BotTurn, type BotTurnOptions } from './bot/levels';
 export * from './cards';
 export { weirdMoveGrade, type WeirdMoveReview } from './review';
+export { forcedSacrifice, possibleOffer } from './sacrifice';

@@ -193,3 +193,26 @@ it('không chốt điểm giữa nước ăn lại và chọn ô Phục Sinh ở
   expect(result.specialActions).toBe(true);
   expect(result.review).toBeUndefined();
 });
+
+it('Trợ Quân đảo chiều điểm so với giữ lá, không gán nhãn nước bàn', () => {
+  const state = withHand(setup('7k/7p/8/8/8/8/8/K7 w - - 0 1'), 'w', ['reinforce']);
+  const played = { card: 'reinforce', hand: 0, piece: 'n', targets: ['b3'] } as const;
+  const config = { ...options, maxDepth: 3, maxNodes: 4096 };
+  const result = analyseWeird(state, { ...config, played });
+  expect(result.depth).toBe(3);
+  expect(result.keepCard?.score).toBe(analyseWeird(state, config).score);
+  expect(result.keepCard!.score).toBeLessThan(0);
+  expect(result.playedScore).toBeGreaterThan(0);
+  expect(result.score).toBe(result.playedScore);
+  expect(result.actionLine?.[0]).toEqual(played);
+  expect(result.review).toBeUndefined();
+});
+
+it('chỉ báo lượt thực sự phải bỏ sau Phục Sinh, không tính lượt giải chiếu', () => {
+  const board = setup('7k/7p/8/8/8/8/8/R6K w - - 0 1');
+  const state = withCards(board, c => ({ ...c, skipTurns: { w: false, b: true } }));
+  const move = (to: string) => analyseWeird(state, { ...options, played: { from: 'a1', to } });
+  expect(move('a2').review?.skipped).toEqual(['b']);
+  expect(move('a8').review?.skipped).toBeUndefined();
+  expect(move('a8').review).toBeDefined();
+});

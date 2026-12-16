@@ -1,8 +1,10 @@
 import { winChance } from '../evaluation';
-import type { WeirdState } from './board';
+import { nameOf, type WeirdState } from './board';
 import { evaluateWeirdPosition, PIECE_VALUE } from './evaluate';
 import { advanceWeird, weirdStatus, type MoveInput } from './game';
 import type { WeirdMove } from './moves';
+import { imminent } from './forcing';
+import { forcedSacrifice } from './sacrifice';
 
 export const MATE = 100_000;
 type Grade = 'brilliant' | 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'miss' | 'blunder';
@@ -12,6 +14,10 @@ export type WeirdMoveReview = {
   motif?: 'sacrifice' | 'trap' | 'counter';
   /** Điểm theo bên đã đi. immediate tính đến hết lượt, kể cả nước Xe thêm tối ưu. */
   immediate: number;
+  /** Sự kiện đã xảy ra trước nước đáp, kể cả lượt Xe thêm và lượt bị bỏ. */
+  weatherLoss?: string[];
+  escapedFrom?: string;
+  skipped?: WeirdState['turn'][];
   score: number;
   /** Nước đã chơi, sau đó là phương án tiếp diễn của máy. */
   line: MoveInput[];
@@ -33,31 +39,52 @@ function material(state: WeirdState, side: WeirdState['turn']) {
 export function reviewMove(root: WeirdState, best: number, score: number, moves: WeirdMove[], line: MoveInput[]): WeirdMoveReview {
   const side = root.turn;
   const before = material(root, side);
-  const moved = root.board[moves[0].from]?.id;
-  let after = advanceWeird(root, moves[0]).state;
+  const first = advanceWeird(root, moves[0]);
+  const events = [...first.events];
+  let after = first.state;
   let index = 1;
-  if (after.extra !== null && moves[index]) after = advanceWeird(after, moves[index++]).state;
+  if (after.extra !== null && moves[index]) {
+    const rook = advanceWeird(after, moves[index++]);
+    after = rook.state;
+    events.push(...rook.events);
+  }
   const immediate = weirdStatus(after).over ? score : evaluateWeirdPosition(after, side);
   const result: WeirdMoveReview = { kind: weirdMoveGrade(best, score), immediate, score, line };
+  for (const event of events) {
+    if (event.type === 'skipTurn') (result.skipped ??= []).push(event.color);
+    if ((event.type === 'fell' || event.type === 'burned')
+      && root.board.some(p => p?.id === event.piece && p.color === side)) {
+      (result.weatherLoss ??= []).push(event.square);
+    }
+  }
+  const warning = imminent(root);
+  const { from, to } = moves[0];
+  const mover = root.board[from];
+  if (warning && mover && mover.type !== 'k' && from !== to && warning.squares.includes(from)
+    && !warning.squares.includes(to) && after.board[to]?.id === mover.id
+    && events.some(e => e.type === 'skill' && e.skill === warning.skill && e.squares.includes(nameOf(from)))) {
+    result.escapedFrom = nameOf(from);
+  }
   if (after.turn === side || !moves[index]) return result;
 
+  // A favourable exchange in one line does not establish a forced sacrifice.
+  if (score > MATE / 2 && (result.kind === 'best' || result.kind === 'excellent')
+    && forcedSacrifice(root, line[0], false)) {
+    result.kind = 'brilliant';
+    result.motif = 'sacrifice';
+    return result;
+  }
+  if (result.kind !== 'mistake' && result.kind !== 'blunder') return result;
   const reply = advanceWeird(after, moves[index++]);
   let position = reply.state;
   if (position.extra !== null && moves[index]) position = advanceWeird(position, moves[index++]).state;
-  const lost = material(position, side) < before;
-  const punished = result.kind === 'mistake' || result.kind === 'blunder';
-  if (punished && (lost || score < -MATE / 2)) {
-    result.motif = material(after, side) > before ? 'trap' : 'counter';
-  }
-
-  const taken = reply.events.some((event) => event.type === 'capture' && event.target === moved);
-  if (lost && taken && position.turn === side && moves[index] && score >= 0
-      && (result.kind === 'best' || result.kind === 'excellent')) {
-    const follow = advanceWeird(position, moves[index]).state;
-    if (score > MATE / 2 || material(follow, side) > before) {
-      result.kind = 'brilliant';
-      result.motif = 'sacrifice';
-    }
+  // Only attribute new damage to the reply. A piece may already have fallen
+  // or burned before the other side even had a chance to move.
+  const beforeReply = material(after, side);
+  const end = weirdStatus(position);
+  if (material(position, side) < Math.min(before, beforeReply) || (end.over && end.winner && end.winner !== side)) {
+    const captured = events.some(e => e.type === 'capture');
+    result.motif = captured && beforeReply > before ? 'trap' : 'counter';
   }
   return result;
 }

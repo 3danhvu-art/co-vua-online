@@ -241,3 +241,22 @@ test('Engine Point của ván thẻ phân biệt biến thắng công khai và k
   await expect(meter).toHaveAttribute('aria-valuenow', '0');
   await expect(page.locator('.wcw-engine-header strong')).toHaveText('0–1');
 });
+
+test('Review xác minh thí Hậu và không chê nước cùng điểm với nước đứng đầu', async ({ page }) => {
+  const played = { from: 'c4', to: 'g8' };
+  const [offer, capture] = await runAnalysisWorker(page, ['5r1k', '5rnk'].map(rank => ({
+    state: weirdFromFen(rank + '/6pp/7N/8/2Q5/8/8/6K1 w - - 0 1'),
+    mode: 'review' as const, played, progress: true,
+  })));
+  for (const { updates, final } of [offer, capture]) {
+    expect(updates.every(r => r.kind === null && !r.estimate)).toBe(true);
+    expect(final.depth).toBeGreaterThanOrEqual(3);
+    expect(final.best).toMatchObject(played);
+    expect(final.playedScore).toBe(final.score);
+    expect(final.review?.score).toBe(final.score);
+  }
+  expect(offer.final.kind).toBe('brilliant');
+  expect(offer.final.review?.motif).toBe('sacrifice');
+  expect(capture.final.kind ?? capture.final.estimate).toBe('best');
+  expect(capture.final.review?.motif).toBeUndefined();
+});

@@ -168,6 +168,9 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
   const final = progress?.final;
   const grade = final?.kind ?? final?.estimate;
   const review = final?.review;
+  const gap = final && review && final.score !== null && final.playedScore === review.score
+    && Math.abs(final.score) < WEIRD_MATE / 2 && Math.abs(review.score) < WEIRD_MATE / 2
+    ? final.score - review.score : undefined;
   const points = (score: number) => weirdScoreLabel(state.turn === 'w' ? score : -score);
   const limit = result && result !== 'error' ? result.limitedBy : undefined;
   const limitNote = limit ? t(limit === 'fog' ? 'weirdEngine.limitFog'
@@ -231,6 +234,9 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
                     {t('weirdEngine.cardComparison', t(state.turn === 'w' ? 'white' : 'black'),
                       cardScore(ready.playedScore), display(ready.keepCard.move), cardScore(ready.keepCard.score))}
                   </p>
+                  {!progress?.searching && ready.playedScore * ready.keepCard.score < 0 && (
+                    <p className="wcw-note">{t(ready.playedScore > 0 ? 'weirdReview.cardGain' : 'weirdReview.cardLoss')}</p>
+                  )}
                   <p className="wcw-note">{t('weirdEngine.cardEstimate')}</p>
                 </>
               ) : ready.specialActions && <p className="wcw-note">{t('weirdEngine.specialReview')}</p>}
@@ -248,9 +254,17 @@ export default function WeirdAnalysisPanel({ state, mode, played, progress, resu
                   <>
                     {final.estimate && <p className="wcw-note">{t('weirdReview.estimate')}</p>}
                     {grade && review.motif && <p className="wcw-note">{t(`weirdReview.${review.motif}`)}</p>}
+                    {review.weatherLoss && <p className="wcw-note">{t('weirdReview.weatherLoss', review.weatherLoss.join(', '))}</p>}
+                    {review.escapedFrom && <p className="wcw-note">{t('weirdReview.escape', review.escapedFrom)}</p>}
+                    {review.skipped?.map(color => <p key={color} className="wcw-note">
+                      {t('events.skipTurn', t(color === 'w' ? 'white' : 'black'))}
+                    </p>)}
                     <dl>
                       <div><dt>{t('weirdReview.immediate')}</dt><dd>{points(review.immediate)}</dd></div>
                       <div><dt>{t('weirdReview.projected')}</dt><dd>{points(review.score)}</dd></div>
+                      {gap !== undefined && gap >= 0 && <div><dt>{t('weirdReview.gap')}</dt>
+                        <dd>{(gap / 100).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
+                      </div>}
                     </dl>
                     <small>{t('weirdReview.white')} · {t('weirdReview.depth')} {final.depth}</small>
                     {review.line.length > 1 && review.score !== final.score && (
