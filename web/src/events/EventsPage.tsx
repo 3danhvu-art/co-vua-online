@@ -1,6 +1,10 @@
+import { useSunMoonPublic } from './useSunMoonPublic';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import EventArt from './EventArt';
 import EventExperience from './EventExperience';
+import SunMoonLivePanel from './SunMoonLivePanel';
+import { useSunMoonLive } from './sunMoonLive';
+import { liveCopy } from './sunMoonLiveCopy';
 import SunMoonPreview from './SunMoonPreviewPanel';
 import sunMoonCopy from './sunMoonPreviewCopy';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -28,7 +32,8 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
   const { eventId } = useParams<{ eventId?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const events = useMemo(() => getGameEvents(locale), [locale]);
+  const sunMoonStatus = useSunMoonPublic(!eventId);
+  const events = useMemo(() => getGameEvents(locale,sunMoonStatus), [locale,sunMoonStatus]);
   const notices = useMemo(() => getGameNotices(locale), [locale]);
   const [progress, setProgress] = useState(() => readPlayerEventProgress());
   const [noticeFilter, setNoticeFilter] = useState<'all' | NoticeTag>('all');
@@ -39,6 +44,9 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
   }>({ open: false, tab: 'events' });
 
   const detailEvent = eventId ? events.find((e) => e.id === eventId) : undefined;
+  const liveController = useSunMoonLive(eventClient, eventUserId, detailEvent?.id === 'sun-moon-launch');
+  const live = liveController.live?.phase !== 'preview' ? liveController.live : null;
+  const liveText = liveCopy(locale);
   const activeTab = searchParams.get('tab') === 'notices' ? 'notices' : 'events';
 
   useEffect(() => {
@@ -75,15 +83,15 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
             <div className="wcev-stage-heading">
               <div className="wcev-stage-meta">
                 <span className="wcev-pill">{detailEvent.badge}</span>
-                {isSunMoon && <span className="wcev-pill subtle">{detailEvent.statusText}</span>}
+                {isSunMoon && <span className="wcev-pill subtle">{live ? liveText.event : detailEvent.statusText}</span>}
               </div>
               <h1>
                 <span className="wcev-title-star" aria-hidden="true">✦</span>
                 {isSunMoon ? sunMoonCopy[locale].title : detailEvent.title}
               </h1>
-              <p className="wcev-stage-time">{detailEvent.duration}</p>
+              <p className="wcev-stage-time">{isSunMoon && live ? liveText[live.phase==='preview'?'event':live.phase] : detailEvent.duration}</p>
               <p className="wcev-stage-blurb">{detailEvent.summary}</p>
-              {isSunMoon && <p className="wcev-stage-blurb">{sunMoonCopy[locale].brief}</p>}
+              {isSunMoon && <p className="wcev-stage-blurb">{live ? liveText.noCash : sunMoonCopy[locale].brief}</p>}
             </div>
 
             <button
@@ -126,7 +134,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
           </div>}
         </header>
 
-        {isSunMoon ? <SunMoonPreview /> : <EventExperience
+        {isSunMoon ? (live ? <SunMoonLivePanel key={JSON.stringify([live.id,eventUserId])} controller={liveController} state={live} /> : <SunMoonPreview />) : <EventExperience
           key={JSON.stringify([detailEvent.id, eventUserId])}
           event={detailEvent}
           milestones={milestones}

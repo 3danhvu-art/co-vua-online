@@ -107,7 +107,7 @@ export default function SkinShowcase({ skin, name, rarity, description, actions,
     <dialog
       ref={ref}
       className="wcs-show"
-      data-skin={skin.id}
+      data-skin={skin.artId ?? skin.id}
       data-theme={skin.baseTheme ?? chosenTheme()}
       data-trailer={trailer ? 'true' : undefined}
       data-step={step}

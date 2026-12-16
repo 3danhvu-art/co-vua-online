@@ -1,5 +1,6 @@
 import type { EventArtSet } from './EventArt';
 import sunMoonCopy from './sunMoonPreviewCopy';
+import { liveCopy } from './sunMoonLiveCopy';
 import { LOGIN_REWARDS, MARKS_PER_STAR, PUZZLE_MARKS, SEASON_DAYS } from './sunMoonPreview';
 import type { Locale } from '../i18n/locale';
 import { translateContent } from '../i18n/extended/copy';
@@ -452,16 +453,19 @@ export function getAllTrackableIds(): string[] {
   ];
 }
 
-export function getGameEvents(locale: Locale = 'vi'): readonly GameEvent[] {
+export type SunMoonPublic = {phase:'earning'|'upcoming'|'spend'|'closed'; earnEnds:string; start:string;spendEnds:string;cost:number;solveMarks:number;loginSteps:number};
+export function getGameEvents(locale: Locale = 'vi', sunMoon?:SunMoonPublic|null): readonly GameEvent[] {
   const t = sunMoonCopy[locale];
+  const live = liveCopy(locale);
   return translateContent(locale, sourceGameEvents()).map(event => event.id === 'sun-moon-launch'
     ? {
-      ...event, statusText: t.preview, summary: t.intro,
+      ...event, statusText: sunMoon ? live[sunMoon.phase] : t.preview, summary: t.intro,
+      ...(sunMoon ? {duration:event.duration+' · '+live.event, rules:[live.noCash,live.earnNote,live.onlineInfo]} : {}),
       highlights: [
         { icon: event.icon, label: t.puzzles, value: t.sun + ' 20 · ' + t.moon + ' 20' },
-        { icon: asset('art/icons/pixel/correct.png'), label: t.firstClear, value: '+' + PUZZLE_MARKS + ' ' + t.marks },
-        { icon: asset('art/skins/sun-moon-goddess/target-sun.png'), label: t.daily, value: LOGIN_REWARDS.length + ' / ' + SEASON_DAYS },
-        { icon: asset('art/skins/sun-moon-goddess/target-moon.png'), label: t.shop, value: MARKS_PER_STAR + ' ' + t.marks + " → 1 " + t.star },
+        { icon: asset('art/icons/pixel/correct.png'), label: t.firstClear, value: '+' + (sunMoon?.solveMarks??PUZZLE_MARKS) + ' ' + t.marks },
+        { icon: asset('art/skins/sun-moon-goddess/target-sun.png'), label: t.daily, value: sunMoon ? String(sunMoon.loginSteps) : LOGIN_REWARDS.length + ' / ' + SEASON_DAYS },
+        { icon: asset('art/skins/sun-moon-goddess/target-moon.png'), label: t.shop, value: (sunMoon?.cost??MARKS_PER_STAR) + ' ' + t.marks + " → 1 " + t.star },
       ],
     }
     : event);

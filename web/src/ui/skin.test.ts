@@ -26,6 +26,7 @@ const broken = {
 
 afterEach(() => {
   delete document.documentElement.dataset.skin;
+  delete document.documentElement.dataset.skinId;
   delete document.documentElement.dataset.theme;
   delete (SKINS as Record<string, SkinDef>).night;
 });
@@ -94,6 +95,23 @@ describe('applySkin', () => {
     expect(root.dataset.theme).toBe('dark');
   });
 
+  it('khóa từng skin quà ở đúng giao diện nhưng không khóa skin Shop gốc', () => {
+    const root=document.documentElement;
+    for (const [id,theme,next] of [['sun-moon-day-prize','light','dark'],['sun-moon-night-prize','dark','light']] as const) {
+      applySkin(id,root);
+      expect(root.dataset.skin).toBe('sun-moon-goddess');
+      expect(root.dataset.skinId).toBe(id);
+      expect(skinTheme(root)).toBe(theme);
+      applyTheme(next);
+      expect(root.dataset.theme).toBe(theme);
+    }
+    applySkin('sun-moon-goddess', root);
+    expect(root.dataset.skinId).toBeUndefined();
+    expect(skinTheme(root)).toBeNull();
+    applyTheme('light');
+    expect(root.dataset.theme).toBe('light');
+  });
+
   it('skin default vẫn đổi Ngày/Đêm như cũ', () => {
     const root = document.documentElement;
     applySkin('default', root);
@@ -122,7 +140,7 @@ it('skin có bộ quân riêng: đủ 12 hình quân trong web/public/art/skins/
   expect(SKINS['royal-crimson']).toEqual({ id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true });
   for (const skin of Object.values(SKINS).filter((s) => s.pieces)) {
     for (const c of ['w', 'b']) for (const p of 'pnbrqk') {
-      expect(existsSync(`public/art/skins/${skin.id}/pieces/${c}${p}.png`), `${skin.id} ${c}${p}`).toBe(true);
+      expect(existsSync(`public/art/skins/${skin.artId ?? skin.id}/pieces/${c}${p}.png`), `${skin.id} ${c}${p}`).toBe(true);
     }
   }
 });
@@ -134,7 +152,7 @@ it('skin khớp skin.json của AI 3: giao diện, bộ quân, ảnh shop, token
     existsSync: (p: string) => boolean; readFileSync: (p: string, e: 'utf8') => string;
   };
   const theme = readFileSync('src/ui/theme.css', 'utf8');
-  for (const skin of Object.values(SKINS).filter((s) => s.id !== 'default')) {
+  for (const skin of Object.values(SKINS).filter((s) => s.id !== 'default' && !s.artId)) {
     const json = JSON.parse(readFileSync(`public/art/skins/${skin.id}/skin.json`, 'utf8')) as SkinJson;
     expect(json.id).toBe(skin.id);
     // Skin huyền thoại theo nút Ngày/Đêm (Ngày phe trắng, Đêm phe đen) dù skin.json ghi một giao diện gốc.

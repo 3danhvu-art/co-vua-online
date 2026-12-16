@@ -1,11 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MessageKey } from '../i18n/messages/vi';
+import { sunMoonAccountEventConfigured } from '../events/sunMoonBuild';
 
 /** Phải khớp CHECK trong migration 20261216000000_profile_look.sql. */
 export const AVATARS = ['auto', 'king', 'queen', 'rook', 'bishop', 'knight', 'pawn'] as const;
 export const FRAMES = ['none', 'wood', 'silver', 'gold', 'ruby', 'neon'] as const;
 export type AvatarId = (typeof AVATARS)[number];
-export type FrameId = (typeof FRAMES)[number];
+export const EVENT_FRAMES = ['event-sun-moon','event-sun','event-moon'] as const;
+export type EventFrame = (typeof EVENT_FRAMES)[number];
+export type FrameId = (typeof FRAMES)[number] | EventFrame;
 
 export const NAME_MIN = 3;
 export const NAME_MAX = 20;
@@ -33,10 +36,13 @@ export const FRAME_LABELS: Record<FrameId, MessageKey> = {
   gold: 'profile.frame.gold',
   ruby: 'profile.frame.ruby',
   neon: 'profile.frame.neon',
+  'event-sun-moon': 'profile.frame.event-sun-moon',
+  'event-sun': 'profile.frame.event-sun',
+  'event-moon': 'profile.frame.event-moon',
 };
 
 export const asAvatar = (v: unknown): AvatarId => ((AVATARS as readonly unknown[]).includes(v) ? (v as AvatarId) : 'auto');
-export const asFrame = (v: unknown): FrameId => ((FRAMES as readonly unknown[]).includes(v) ? (v as FrameId) : 'none');
+export const asFrame = (v: unknown): FrameId => (([...FRAMES,...EVENT_FRAMES] as readonly unknown[]).includes(v) ? (v as FrameId) : 'none');
 
 /** Lần đổi tên kế tiếp được phép, hoặc null nếu đổi được ngay. */
 export function nextRenameAt(nameChangedAt: string | null, now = Date.now()): Date | null {
@@ -76,6 +82,14 @@ export function profileError(error: RpcError): ProfileError {
     default:
       return 'profile.error.failed';
   }
+}
+
+export async function loadEventFrames(client: SupabaseClient): Promise<EventFrame[]> {
+  if (!sunMoonAccountEventConfigured) return [];
+  try {
+    const {data,error}=await client.rpc('sun_moon_profile_frames', undefined, {get:true});
+    return !error&&Array.isArray(data)? data.filter((id): id is EventFrame=>(EVENT_FRAMES as readonly unknown[]).includes(id)):[];
+  } catch { return []; }
 }
 
 export type SaveResult<T> = { ok: true; value: T } | { ok: false; error: ProfileError; retryAt?: string };

@@ -20,6 +20,8 @@ const SKIN_NAMES: Record<string, MessageKey> = {
   'pet-board': 'skin.name.pet-board',
   [HORRORFIC]: 'skin.name.horrorfic-chess',
   'sun-moon-goddess': 'skin.name.sun-moon-goddess',
+  'sun-moon-day-prize': 'skin.name.sun-moon-day-prize',
+  'sun-moon-night-prize': 'skin.name.sun-moon-night-prize',
   'minimalist': 'skin.name.minimalist',
 };
 
@@ -35,6 +37,8 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
   'pet-board': 'skin.desc.pet-board',
   [HORRORFIC]: 'skin.desc.horrorfic-chess',
   'sun-moon-goddess': 'skin.desc.sun-moon-goddess',
+  'sun-moon-day-prize': 'skin.desc.sun-moon-day-prize',
+  'sun-moon-night-prize': 'skin.desc.sun-moon-night-prize',
   'minimalist': 'skin.desc.minimalist',
 };
 
@@ -64,7 +68,7 @@ export function SkinPreview({ skin, mini = false }: { skin: SkinDef; mini?: bool
   }
   const src = pieceSrcFor(skin);
   return (
-    <div className={`wcs-preview${mini ? ' mini' : ''}`} data-skin={skin.id} data-theme={skin.baseTheme ?? chosenTheme()} aria-hidden>
+    <div className={`wcs-preview${mini ? ' mini' : ''}`} data-skin={skin.artId ?? skin.id} data-theme={skin.baseTheme ?? chosenTheme()} aria-hidden>
       <div className="wcs-preview-board">
         {PREVIEW.map((piece, i) => (
           <span key={i} className={(Math.floor(i / 4) + i) % 2 ? 'dark' : 'light'}>
@@ -107,7 +111,7 @@ function SkinCard({ skin, def, state, onBuy, onEquip, onTry, busy }: {
         : state === 'preview' ? t('shop.trialBadge')
           : null;
   return (
-    <article className="wcs-card" aria-label={name} data-state={state} data-rarity={skin.rarity} data-skin={def.id} data-theme={def.baseTheme ?? chosenTheme()}>
+    <article className="wcs-card" aria-label={name} data-state={state} data-rarity={skin.rarity} data-skin={def.artId ?? def.id} data-theme={def.baseTheme ?? chosenTheme()}>
       <div className="wcs-stage">
         {stageBadge && <span className="wcs-tag" data-kind={state}>{stageBadge}</span>}
         {hasTrailer && <span className="wcs-trailer-pill">{t('shop.hasTrailer')}</span>}
@@ -140,7 +144,7 @@ function FeaturedBanner({ skin, def, state, busy, onBuy, onEquip, onTry }: {
   const desc = SKIN_DESCRIPTIONS[skin.id];
   const hasTrailer = getSkinTrailer(skin.id) !== null;
   return (
-    <section className="wcs-featured" aria-label={`${t('shop.featured')}: ${name}`} data-skin={def.id} data-theme={def.baseTheme ?? chosenTheme()}>
+    <section className="wcs-featured" aria-label={`${t('shop.featured')}: ${name}`} data-skin={def.artId ?? def.id} data-theme={def.baseTheme ?? chosenTheme()}>
       <div className="wcs-featured-art">
         <SkinPreview skin={def} />
       </div>

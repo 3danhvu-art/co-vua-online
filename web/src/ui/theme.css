@@ -90,6 +90,12 @@
   --frame-ruby-hi: #ff6b86;
   --frame-neon: #29e0ff;
   --frame-neon-hi: #b6f6ff;
+  --frame-event: #bd8839;
+  --frame-event-hi: #b7e0ff;
+  --frame-event-sun: #b66a25;
+  --frame-event-sun-hi: #ffdf81;
+  --frame-event-moon: #476999;
+  --frame-event-moon-hi: #cae9ff;
   --weather-ice: #6ec8ff;
   --weather-lava: #ff6e1e;
   --weather-portal: #a24bff;

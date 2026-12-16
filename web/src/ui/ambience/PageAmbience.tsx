@@ -260,7 +260,7 @@ export default function PageAmbience({ random = Math.random }: { random?: Random
   if (skin.id === 'sakura-blossom') return createPortal(<SakuraWind random={random} />, document.body);
   if (skin.id === 'royal-crimson') return createPortal(<CrimsonSparkle random={random} />, document.body);
   if (skin.id === 'horrorfic-chess') return createPortal(<Horrorfic random={random} />, document.body);
-  if (skin.id === 'sun-moon-goddess') return createPortal(<SunMoon random={random} />, document.body);
+  if ((skin.artId ?? skin.id) === 'sun-moon-goddess') return createPortal(<SunMoon random={random} />, document.body);
   if (skin.id === 'minimalist') return createPortal(<Minimalist random={random} />, document.body);
   return null;
 }

@@ -13,7 +13,10 @@
       // Skin đang dùng (mirrors ui/skin.ts). Skin có giao diện cố định thì ghi đè Ngày/Đêm.
       try {
         var k = localStorage.getItem('wc-skin');
-        document.documentElement.dataset.skin = k || 'default';
+        if (k === 'sun-moon-day-prize' || k === 'sun-moon-night-prize') {
+          document.documentElement.dataset.skin = 'sun-moon-goddess';
+          document.documentElement.dataset.skinId = k;
+        } else document.documentElement.dataset.skin = k || 'default';
         var kt = localStorage.getItem('wc-skin-theme');
         if (kt === 'dark' || kt === 'light') document.documentElement.dataset.theme = kt;
       } catch (e) {

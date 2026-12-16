@@ -253,6 +253,9 @@
 .wc-frame[data-frame='gold'] { --frame-c: var(--frame-gold); --frame-hi: var(--frame-gold-hi); }
 .wc-frame[data-frame='ruby'] { --frame-c: var(--frame-ruby); --frame-hi: var(--frame-ruby-hi); }
 .wc-frame[data-frame='neon'] { --frame-c: var(--frame-neon); --frame-hi: var(--frame-neon-hi); }
+.wc-frame[data-frame='event-sun-moon'] { --frame-c: var(--frame-event); --frame-hi: var(--frame-event-hi); }
+.wc-frame[data-frame='event-sun'] { --frame-c: var(--frame-event-sun); --frame-hi: var(--frame-event-sun-hi); }
+.wc-frame[data-frame='event-moon'] { --frame-c: var(--frame-event-moon); --frame-hi: var(--frame-event-moon-hi); }
 .wc-frame[data-frame='gold']::after,
 .wc-frame[data-frame='neon']::after {
   content: ''; position: absolute; inset: -4px; pointer-events: none;

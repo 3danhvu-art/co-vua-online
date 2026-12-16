@@ -1,0 +1,8 @@
+.wcsm-live-status { display:grid; gap:8px; color:var(--ev-ink); }
+.wcsm-live-status > .wc-btn { justify-self:start; }
+.wcsm-live-status .wcsm-row:first-child > strong { color:var(--ev-accent); }
+.wcsm-live-message { min-width:0; overflow-wrap:anywhere; border-inline-start:3px solid var(--ev-line); padding:8px; background:var(--ev-sub); }
+.wcsm-live-message .wc-btn { margin-inline-start:8px; }
+.wcsm-live-milestone { display:grid; gap:7px; border-top:1px solid var(--ev-edge); padding-top:8px; }
+.wcsm-live-milestone > small { color:var(--ev-muted); }
+.wcsm-live .wcex-main { min-width:0; }

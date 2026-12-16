@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import {
-  AVATAR_LABELS, AVATARS, type AvatarId, FRAME_LABELS, FRAMES, type FrameId, NAME_COOLDOWN_DAYS, NAME_MAX, NAME_MIN,
+  AVATAR_LABELS, AVATARS, type AvatarId, type EventFrame, FRAME_LABELS, FRAMES, type FrameId, NAME_COOLDOWN_DAYS, NAME_MAX, NAME_MIN,
   nextRenameAt, type ProfileError, type SaveResult, validName,
 } from '../app/profileLook';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -11,6 +11,7 @@ export type ProfileLook = { avatar: AvatarId; frame: FrameId; nameChangedAt: str
 export type ProfileActions = {
   onSaveLook: (avatar: AvatarId, frame: FrameId) => Promise<SaveResult<null>>;
   onRename: (name: string) => Promise<SaveResult<string>>;
+  loadEventFrames?: () => Promise<EventFrame[]>;
 };
 
 /** Phần Tài khoản trong Cài đặt: avatar + khung + tên, nút Chỉnh hồ sơ và Đăng xuất. */
@@ -57,6 +58,13 @@ export function ProfileEditor({ open, name, look, actions, onClose }: {
   const id = useId();
   const [avatar, setAvatar] = useState(look.avatar);
   const [frame, setFrame] = useState(look.frame);
+  const [rewardFrames, setRewardFrames] = useState<EventFrame[]>([]);
+  const loadEventFrames = actions.loadEventFrames;
+  useEffect(()=>{
+    let current=true;
+    if(open&&loadEventFrames) void loadEventFrames().then(v=>{if(current)setRewardFrames(v);},()=>{});
+    return ()=>{current=false;};
+  },[open,loadEventFrames]);
   const [draftName, setDraftName] = useState(name);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ key: ProfileError; retryAt?: string } | null>(null);
@@ -137,7 +145,7 @@ export function ProfileEditor({ open, name, look, actions, onClose }: {
 
         <fieldset className="wcp-pe-grid">
           <legend>{t('profile.frame')}</legend>
-          {FRAMES.map((f) => (
+          {[...new Set<FrameId>([...FRAMES, ...rewardFrames, look.frame])].map((f) => (
             <label key={f} className="wcp-pe-opt" title={t(FRAME_LABELS[f])}>
               <input type="radio" name={`${id}-frame`} aria-label={t(FRAME_LABELS[f])} checked={frame === f} onChange={() => setFrame(f)} />
               <ProfileAvatar name={name} avatar={avatar} frame={f} size={40} />
