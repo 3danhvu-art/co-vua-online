@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type Color, type Deck, CARD_RULES_VERSION, type CardRulesVersion, isGhostActive, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
+  type Color, type Deck, CARD_RULES_VERSION, type CardRulesVersion, isGhostAction, isGhostActive, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
   type WeirdAction, weirdCanPass, weirdForbiddenReason, weirdStatus,
 } from 'shared';
 import { playSfx } from '../audio/soundManager';
@@ -25,6 +25,8 @@ import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import HandOff from './HandOff';
 import { loadSavedLoadout } from '../ui/setupStorage';
 import { useConfirmedCast } from './useConfirmedCast';
+import { cardStep } from './cardPresentation';
+import { isReducedMotion } from './cardMotion';
 import { LegacyStorageNotice } from './legacyStorage';
 
 /**
@@ -168,16 +170,24 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
   const castPresentation = useConfirmedCast(committedSaved.moves);
   const outgoing = useRef<Saved | null>(null);
   const saved = castPresentation.holding ? outgoing.current ?? committedSaved : committedSaved;
+  const [privateCue, setPrivateCue] = useState<{ side: Color; step: number } | null>(null);
+  const cueTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => { if (cueTimer.current !== undefined) window.clearTimeout(cueTimer.current); }, []);
+  // The result is already saved. Keep only the departing player's visual projection
+  // for the private V5 shot, then restore the usual handoff/privacy screen.
+  const privateSide = privateCue?.step === saved.moves.length ? privateCue.side : undefined;
+  const locked = castPresentation.holding || privateSide !== undefined;
   const seed = seedOf(saved);
   const decks = saved.v === 3 ? saved.decks : undefined;
   const cardRules = saved.v === 3 ? saved.cardRules : undefined;
   // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
-  const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn', castPresentation.clock);
+  const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn', castPresentation.clock, privateSide);
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks, cardRules }), [saved.white, saved.black, seed, decks, cardRules]);
   const facing = useLocalFacing();
   // Bàn và tay bài quay về bên tới lượt. Ván có bài luôn theo bên đi vì tay bài nằm dưới bàn;
   // ván không bài thì "Ngồi đối diện" giữ bàn đứng yên. Hết ván thì giữ góc đang xem.
-  const [orientation, flipBoard] = useTurnOrientation(state.turn, !status.over && (!!state.cards || !facing),
+  // Trong nhịp riêng sau nước giả, bàn vẫn nhìn từ phía người vừa đi.
+  const [orientation, flipBoard] = useTurnOrientation(privateSide ?? state.turn, !status.over && (!!state.cards || !facing),
     state.cards ? 0 : TURN_FLIP_DELAY_MS);
   const step = status.over ? reviewStep : null;
   const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
@@ -189,16 +199,24 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
   const showHint = !status.over && !ghostTurn && !reviveTurn && hintMoves === saved.moves;
 
   // Ô đang xem theo góc nhìn bên đang đi (ván có bài: không lộ quân ẩn, loại thật của quân Trợ Quân đối thủ).
-  const piece = inspect ? seenBoard(boardState, boardState.turn, status.over)[squareIndex(inspect)] : null;
+  const displaySide = privateSide ?? boardState.turn;
+  const piece = inspect ? seenBoard(boardState, displaySide, status.over)[squareIndex(inspect)] : null;
   const canPass = !status.over && !ghostTurn && !reviveTurn && weirdCanPass(state);
   // Hết ván mà bên đi vẫn thấy nước ăn (luật thật cấm hết): giải thích, lúc này lộ cũng không sao.
   const onlyForbidden = status.over && (status.reason === 'checkmate' || status.reason === 'stalemate') && viewMoves(state).length > 0;
 
   function play(action: WeirdAction) {
-    if (castPresentation.holding) return;
+    if (locked || cueTimer.current !== undefined) return;
     const result = playAction(state, action);
     if (result === 'forbidden') setForbidden(weirdForbiddenReason(state, action));
-    else if (result) castPresentation.commit(state,action,result,state.turn,true,()=>onChange([...saved.moves, action]),()=>{outgoing.current=saved;});
+    else if (result) {
+      if (isGhostAction(action) && action.ghost && result.state.turn!==state.turn && !isReducedMotion() &&
+          cardStep(state,result,action,state.turn).shots.some(s => s.name==='card.ghostMove'||s.name==='card.ghostEnd')) {
+        setPrivateCue({side:state.turn,step:saved.moves.length+1});
+        cueTimer.current=window.setTimeout(()=>{cueTimer.current=undefined;setPrivateCue(null);},440);
+      }
+      castPresentation.commit(state,action,result,state.turn,true,()=>onChange([...saved.moves, action]),()=>{outgoing.current=saved;});
+    }
   }
   const cardPlay = useCardPlay(state, play);
   const stepAction = step === null ? undefined : saved.moves[step - 1];
@@ -212,7 +230,7 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
   // Tải lại trang hay vừa vào ván thì không che (màn chuẩn bị đã chuyền máy).
   const [readySide, setReadySide] = useState<Color>(state.turn);
   const [handoffStep, setHandoffStep] = useState<number>();
-  if (state.cards && !status.over && state.turn !== readySide) {
+  if (state.cards && !status.over && state.turn !== readySide && privateSide===undefined) {
     return <HandOff next={state.turn} onReady={() => {
       setHandoffStep(vfx?.id);
       setReadySide(state.turn);
@@ -224,12 +242,12 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
       <WeirdTour phase="weird-match" enabled={!status.over} />
       <CardPanel
         state={boardState}
-        side={boardState.turn}
+        side={displaySide}
         selected={step === null ? cardPlay.selected : null}
         onSelect={cardPlay.select}
         onSwap={play}
-        disabled={status.over || step !== null || !!reviveTurn || castPresentation.holding}
-        cardMode={!status.over && step === null && !reviveTurn ? cardPlay.mode : null}
+        disabled={status.over || step !== null || !!reviveTurn || locked}
+        cardMode={!status.over && step === null && !reviveTurn && !locked ? cardPlay.mode : null}
         onCastOn={cardPlay.castOn}
         onDragPreview={cardPlay.previewDrag}
         onCancel={cardPlay.cancel}
@@ -257,7 +275,8 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
                   review: !!saved.reviewUnlocked || step !== null, historical: step !== null && step !== saved.moves.length }}
                 state={boardState}
                 orientation={orientation}
-                enabled={!status.over && !castPresentation.holding}
+                enabled={!status.over && !locked}
+                ownSide={privateSide}
                 lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
                 fx={step === null && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !saved.reviewUnlocked ? vfx : null}
@@ -266,7 +285,7 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
                 result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
                 onMove={play}
                 onSelect={setInspect}
-                cardMode={!status.over && step === null && !reviveTurn ? cardPlay.mode : null}
+                cardMode={!status.over && step === null && !reviveTurn && !locked ? cardPlay.mode : null}
                 onCardPick={cardPlay.pick}
                 onCardCancel={cardPlay.cancel}
                 onGhost={play}
@@ -276,7 +295,7 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
               />
             }
             piece={
-              piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : boardState.turn) : null
+              piece && inspect ? pieceInfo(piece, inspect, t, status.over ? null : displaySide) : null
             }
             squarePick={picked}
             squareInfo={square && <WeatherSquareInfo state={boardState} square={square} announce={picked?.square === square} />}
@@ -284,11 +303,11 @@ function Playing({ saved: committedSaved, onChange, onReview, onNew }: {
             log={log}
             blocked={step === null && shielded}
             moves={notation}
-            canUndo={saved.moves.length > 0 && !saved.reviewUnlocked && !castPresentation.holding}
-            onUndo={() => !castPresentation.holding && onChange(saved.moves.slice(0, -1))}
+            canUndo={saved.moves.length > 0 && !saved.reviewUnlocked && !locked}
+            onUndo={() => !locked && onChange(saved.moves.slice(0, -1))}
             onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
             facingToggle={<FacingToggle />}
-            onFlip={flipBoard}
+            onFlip={() => !locked && flipBoard()}
           >
             {boardState.weather && <WeatherBox weather={boardState.weather} />}
             {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
