@@ -79,25 +79,156 @@
 .wcs-inbox-group { display: flex; flex-direction: column; gap: 8px; }
 .wcs-inbox-group h3 { margin: 0; font: 700 15px / 1.2 var(--font-pixel); color: var(--text); }
 
-/* ---------- Trang bạn bè ---------- */
-.wcs-page {
+/* ---------- Trang bạn bè ----------
+ * Lớp riêng của trang dùng tiền tố wcfr-: wcs- đã có nhiều lớp toàn cục của Shop (wcs-head, wcs-stage, wcs-card…).
+ * Màn rộng: tiêu đề + 3 ô số ở trên; dưới là 3 cột danh sách | khung chat | tìm người chơi, cao vừa một màn hình,
+ * danh sách dài thì cuộn bên trong bằng thanh cuộn pixel. */
+.wcfr-page {
   position: relative;
   z-index: 1;
-  max-width: 1200px;
+  width: min(100%, 1320px);
   margin: 0 auto;
-  padding: 10px 24px 24px;
+  padding: 4px 24px 20px;
   display: grid;
-  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 340px) minmax(0, 1fr) minmax(270px, 320px);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'head head head'
+    'people main aside';
   gap: 16px;
-  align-items: start;
   font-family: var(--font-body);
 }
-.wcs-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.wcs-title { margin: 0; font-family: var(--font-pixel); }
-.wcs-search, .wcs-lists { display: flex; flex-direction: column; gap: 10px; }
-.wcs-search input[type='search'] { width: 100%; }
-.wcs-tabs span { font-size: 14px; }
+.wcfr-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; min-width: 0; }
+.wcfr-head-copy { display: grid; gap: 4px; min-width: 0; }
+.wcfr-title { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-pixel); font-size: clamp(28px, 4.6svh, 42px); color: var(--accent-text); }
+.wcfr-title svg { width: 1em; height: 1em; flex: none; filter: drop-shadow(3px 3px 0 var(--shadow)); }
+.wcfr-head-copy p { margin: 0; color: var(--text-2); font-size: 15px; }
+.wcfr-stats { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; }
+.wcfr-stats li {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 104px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  color: var(--text);
+}
+.wcfr-stats strong { font: 700 24px / 1 var(--font-pixel); }
+.wcfr-stats span { font: 600 12px / 1.2 var(--font-body); color: var(--text-2); text-align: center; }
+.wcfr-stats li.hot strong { color: var(--accent-text); }
+
+/* Cột danh sách: tiêu đề và thẻ cố định, phần danh sách cuộn bên trong. */
+.wc .wc-panel.wcfr-people { grid-area: people; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.wc .wcfr-people .wc-panel-title, .wc .wcfr-aside .wc-panel-title { margin-bottom: 0; }
+.wcfr-scroll { flex: 1 1 auto; }
+.wcfr-scroll .wc-pscroll-view { padding: 2px 4px 6px 2px; }
+.wc-seg.wcs-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wc-seg.wcs-tabs span { width: 100%; justify-content: center; min-height: 40px; padding: 8px 4px; font-size: 13px; text-align: center; }
+.wc-seg.wcs-tabs input:checked + span::before { content: none; }
 .wcs-notice { color: var(--text); }
+.wcfr-people .wcs-row { flex-wrap: wrap; }
+.wcfr-people .wcs-row-actions .wc-btn { min-height: 34px; padding: 5px 9px; }
+.wcfr-people .wcfr-wrap .wcs-row-actions { width: 100%; justify-content: flex-start; padding-left: 46px; }
+
+/* Khung chat ở giữa, cao bằng cả cột. */
+.wcfr-main { grid-area: main; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.wcfr-main > .wcs-chat { flex: 1 1 auto; height: auto; min-height: 0; }
+.wcfr-pick { display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; }
+.wcfr-pick-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 22px);
+  width: min(100%, 360px);
+  padding: 14px 10px 10px;
+  border: 2px solid var(--edge);
+  background-color: var(--sq-light);
+  background-image:
+    linear-gradient(45deg, var(--sq-dark) 25%, transparent 25% 75%, var(--sq-dark) 75%),
+    linear-gradient(45deg, var(--sq-dark) 25%, transparent 25% 75%, var(--sq-dark) 75%);
+  background-size: 48px 48px;
+  background-position: 0 0, 24px 24px;
+}
+.wcfr-pick-stage img {
+  width: clamp(56px, 11svh, 96px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 var(--shadow));
+}
+.wcfr-pick-stage img:nth-child(2) { width: clamp(68px, 13svh, 116px); }
+.wcfr-pick-title { margin: 0; font: 700 18px / 1.3 var(--font-pixel); color: var(--text); }
+.wcfr-pick .wc-hint { margin: 0; max-width: 34ch; }
+
+/* Cột phải: tìm người chơi (kết quả cuộn bên trong) và cách chơi cùng bạn bè. */
+.wcfr-aside { grid-area: aside; display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+.wc .wc-panel.wcfr-search { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.wcfr-search .wc-hint { margin: 0; }
+.wc .wcfr-search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: 400 15px / 1.4 var(--font-body);
+  color: var(--text);
+  background: var(--panel);
+  border: 3px solid var(--edge);
+  border-radius: 0;
+  box-shadow: inset 3px 3px 0 var(--page-2);
+}
+.wc .wcfr-search-input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent-deco); }
+.wcfr-search .wcs-row { flex-wrap: wrap; }
+.wc .wc-panel.wcfr-how { flex: none; display: grid; gap: 10px; }
+.wcfr-how ol { margin: 0; padding: 0; list-style: none; counter-reset: wcfr-how; display: grid; gap: 8px; }
+.wcfr-how li { counter-increment: wcfr-how; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; line-height: 1.4; color: var(--text); }
+.wcfr-how li::before {
+  content: counter(wcfr-how);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--edge);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 14px / 1 var(--font-pixel);
+}
+
+/* Mục Bạn bè ở thanh điều hướng của sảnh. */
+.wcfr-nav-count {
+  margin-inline-start: auto;
+  min-width: 22px;
+  padding: 2px 5px;
+  border: 2px solid var(--edge);
+  background: var(--danger);
+  color: var(--on-danger);
+  font: 700 12px / 1 var(--font-pixel);
+  text-align: center;
+}
+
+/* Màn từ 860px: khung trang cao đúng phần còn lại dưới thanh trên cùng, không cuộn cả trang. */
+@media (min-width: 860px) {
+  .wc-shell:has(> main > .wcfr-page) { display: flex; flex-direction: column; height: max(100svh, 600px); }
+  .wc-shell:has(> main > .wcfr-page) > .wc-top { padding-block: clamp(8px, 1.6svh, 18px); }
+  .wc-shell:has(> main > .wcfr-page) > main { flex: 1 1 auto; min-height: 0; display: flex; }
+  .wcfr-page { flex: 1 1 auto; min-height: 0; }
+}
+
+/* 860–1179px: hai cột, tìm người chơi nằm trên danh sách, ẩn khối cách chơi. */
+@media (min-width: 860px) and (max-width: 1179px) {
+  .wcfr-page {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'aside main'
+      'people main';
+  }
+  .wc .wc-panel.wcfr-search { max-height: 42svh; }
+  .wcfr-how { display: none; }
+}
 
 .wcs-more { position: relative; }
 .wcs-more > summary { list-style: none; min-width: 36px; justify-content: center; }
@@ -118,7 +249,6 @@
 }
 
 /* ---------- Khung chat ---------- */
-.wcs-main { min-width: 0; position: sticky; top: 12px; }
 .wcs-chat {
   display: flex;
   flex-direction: column;
@@ -171,14 +301,22 @@
 .wcs-composer input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent-deco); }
 .wcs-counter { flex: none; font: 400 12px / 1 var(--font-body); color: var(--text-2); }
 
+/* Điện thoại: tiêu đề gọn, tìm người chơi rồi danh sách; mở chat thì chỉ còn khung chat. */
 @media (max-width: 859px) {
-  .wcs-page { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
-  .wcs-main { position: static; }
-  /* Điện thoại: chỉ hiện danh sách hoặc khung chat. */
-  .wcs-page:not(.chatting) .wcs-main { display: none; }
-  .wcs-page.chatting .wcs-side { display: none; }
+  .wcfr-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'head' 'aside' 'people' 'main';
+    padding-inline: 12px;
+    gap: 12px;
+  }
+  .wcfr-stats { width: 100%; }
+  .wcfr-stats li { flex: 1 1 0; min-width: 0; padding: 6px 4px; }
+  .wcfr-stats strong { font-size: 20px; }
+  .wcfr-how { display: none; }
+  .wcfr-page:not(.chatting) .wcfr-main { display: none; }
+  .wcfr-page.chatting :is(.wcfr-head, .wcfr-aside, .wcfr-people) { display: none; }
   .wcs-chat-back { display: inline-flex; }
-  .wcs-chat { height: calc(100dvh - 140px); }
-  .wcs-row { flex-wrap: wrap; }
+  .wcfr-main > .wcs-chat { height: calc(100dvh - 140px); flex: none; }
   .wcs-row-actions { width: 100%; justify-content: flex-start; padding-left: 46px; }
 }

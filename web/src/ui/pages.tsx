@@ -19,6 +19,7 @@ import type { MessageKey } from '../i18n/messages/vi';
 import { WpointChip } from '../shop/WalletContext';
 import EventsModal from '../events/EventsModal';
 import { LobbyEventsPanel } from '../events/LobbyEventsPanel';
+import { FriendsNavLink } from '../social/FriendsNavLink';
 import { InboxButton } from '../social/InboxButton';
 import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
 import { getLegalContent } from '../legal/localized';
@@ -703,6 +704,7 @@ export function Menu({
               <NavLink to="/menu" end><img src="/art/pieces/wk.png" alt="" />{t('rankedLobby')}</NavLink>
               <Link to="/bot"><img src="/art/pieces/wb.png" alt="" />{t('nav.playWithBot')}</Link>
               <Link to="/local"><img src="/art/pieces/wp.png" alt="" />{t('nav.twoPlayer')}</Link>
+              <FriendsNavLink />
             </div>
             <div className="wcp-nav-group" role="group" aria-labelledby="lobby-weird-nav">
               <h3 id="lobby-weird-nav">{t('lobbyWeird')}</h3>
