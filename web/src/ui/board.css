@@ -188,3 +188,6 @@
 .wcb-vfx .wcb-vfx-under { z-index: 0; }
 .wcb-vfx .wcb-vfx-over { z-index: 4; }
 :root[data-move-effects='off'] .wcb-vfx canvas { visibility: hidden; }
+
+/* Only the Trợ Quân owner can render a phantom. Keep both tokens legible if they overlap. */
+.wcb-piece.ghost[data-shares-square] { translate: 13% -12%; scale: .77; }
