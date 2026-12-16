@@ -13,6 +13,7 @@ import MoveIcon from './MoveIcon';
 import type { Book } from './openings';
 import { Chart, EngineError, EvalBar } from './parts';
 import ReviewSummary from './ReviewSummary';
+import { loadShowArrows, saveShowArrows } from './settings';
 import { useAnalysis } from './useAnalysis';
 import { tokenColor } from '../ui/token';
 
@@ -40,6 +41,7 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
   const [step, setStep] = useState<number | null>(null);
   // Số nước của đường tốt hơn đã hiện; null: không phát.
   const [played, setPlayed] = useState<number | null>(null);
+  const [showArrows, setShowArrows] = useState(() => loadShowArrows(localStorage));
   const moveList = useRef<HTMLOListElement>(null);
   const reviewId = useId();
   const end = useMemo(() => getStatus(moves, fen), [moves, fen]);
@@ -125,7 +127,7 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
 
   const lastPly = turnOffset + step - 1;
   const last = step > 0 ? `${startTurn + Math.floor(lastPly / 2)}${lastPly % 2 ? '…' : '.'} ${moves[step - 1]}` : t('start');
-  const arrow = !playing && current?.better && current.betterLan ? current.betterLan : null;
+  const arrow = showArrows && !playing && current?.better && current.betterLan ? current.betterLan : null;
   const turns = Array.from({ length: moves.length ? Math.ceil((moves.length + turnOffset) / 2) : 0 }, (_, row) => row * 2 - turnOffset);
 
   return (
@@ -165,6 +167,14 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
               <>
                 <h2 className="wc-panel-title">{t('moveEvaluation')}</h2>
                 <MoveCard san={moves[step - 1]} reviewed={current} failed={failed} />
+                <label className="wc-switch">
+                  <span>{t('analysisBoard.showArrows')}</span>
+                  <input type="checkbox" role="switch" checked={showArrows} onChange={(e) => {
+                    setShowArrows(e.target.checked);
+                    saveShowArrows(localStorage, e.target.checked);
+                  }} />
+                  <span className="track" aria-hidden />
+                </label>
                 {current?.better && line.length > 0 && (
                   <button className="wc-btn" onClick={() => setPlayed(playing ? null : 0)}>{playing ? t('stop') : t('showLine')}</button>
                 )}

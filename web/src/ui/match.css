@@ -242,3 +242,25 @@
   .wcm-player { padding: 10px 12px; }
   .wcm-log ol { max-height: 160px; }
 }
+
+/* ---------- Khung avatar (ProfileAvatar) ---------- */
+.wc-frame { position: relative; display: inline-grid; flex: none; line-height: 0; }
+.wc-frame .wc-avatar { display: block; }
+.wc-avatar-piece { object-fit: contain; background: var(--panel-2); image-rendering: pixelated; }
+.wc-frame[data-frame]:not([data-frame='none']) .wc-avatar { border-width: 3px; border-color: var(--frame-c); box-shadow: inset 0 0 0 1px var(--frame-hi), 0 0 0 2px var(--frame-hi); }
+.wc-frame[data-frame='wood'] { --frame-c: var(--frame-wood); --frame-hi: var(--frame-wood-hi); }
+.wc-frame[data-frame='silver'] { --frame-c: var(--frame-silver); --frame-hi: var(--frame-silver-hi); }
+.wc-frame[data-frame='gold'] { --frame-c: var(--frame-gold); --frame-hi: var(--frame-gold-hi); }
+.wc-frame[data-frame='ruby'] { --frame-c: var(--frame-ruby); --frame-hi: var(--frame-ruby-hi); }
+.wc-frame[data-frame='neon'] { --frame-c: var(--frame-neon); --frame-hi: var(--frame-neon-hi); }
+.wc-frame[data-frame='gold']::after,
+.wc-frame[data-frame='neon']::after {
+  content: ''; position: absolute; inset: -4px; pointer-events: none;
+  border-radius: calc(var(--radius) * 0.8);
+  box-shadow: 0 0 10px 1px var(--frame-c);
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wc-frame[data-frame='neon']::after { animation: wc-frame-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes wc-frame-pulse { 50% { opacity: 0.95; } }

@@ -34,11 +34,11 @@ describe('LobbyShowcaseStrip (Banner ảnh pixel nguyên khung, tối đa 10 ả
     expect(screen.getByRole('heading', { name: /Horrorfic Chess/ })).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/shop');
 
-    // Ảnh 2: Chế độ mới WeirdChess -> /weird-bot
+    // Ảnh 2: Chế độ mới WeirdChess -> /bot?mode=weird
     act(() => vi.advanceTimersByTime(LOBBY_STRIP_INTERVAL_MS));
     expect(dots()[1].getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('heading', { name: /WeirdChess/ })).toBeTruthy();
-    expect(screen.getByRole('link').getAttribute('href')).toBe('/weird-bot');
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/bot?mode=weird');
 
     // Ảnh 3: Khóa học & Puzzle -> /puzzles
     act(() => vi.advanceTimersByTime(LOBBY_STRIP_INTERVAL_MS));

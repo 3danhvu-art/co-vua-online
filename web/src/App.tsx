@@ -27,18 +27,22 @@ import PuzzleGame from './puzzles/PuzzleGame';
 import ShopPage from './shop/ShopPage';
 import SkinPicker from './shop/SkinPicker';
 import { WalletProvider } from './shop/WalletContext';
+import FriendsPage from './social/FriendsPage';
+import { SocialProvider } from './social/SocialContext';
 import { IconStyleContext } from './ui/GameIcon';
 import { useSkin } from './ui/SkinProvider';
 import { GuestLobby, Landing, Login, SettingsPage, type AuthSubmit } from './ui/pages';
+import { BotModeSwitch, botMode, botModeHref, LearnHub, TwoPlayerHub } from './ui/PlayHubs';
 import SetupPage from './ui/SetupPage';
 import { useTheme } from './ui/theme';
 import WeirdBot from './weird/WeirdBot';
 import WeirdLocal from './weird/WeirdLocal';
 
 
-function BotRoute({ initialCoach, moveEffects, guest = false }: { initialCoach?: 'off' | 'mistakes' | 'full'; moveEffects: boolean; guest?: boolean }) {
+/** Đường cũ (/coach, /weird-bot) dẫn về /bot với đúng chế độ, giữ ?fen= nếu có. */
+function LegacyBotRedirect({ mode }: { mode: 'coach' | 'weird' }) {
   const [params] = useSearchParams();
-  return <BotGame initialCoach={initialCoach} initialFen={params.get('fen') ?? undefined} moveEffects={moveEffects} guest={guest} />;
+  return <Navigate to={botModeHref(mode, params.get('fen'))} replace />;
 }
 
 function AnalysisRoute() {
@@ -123,12 +127,29 @@ export default function App({ client = supabase, online = useOnline }: Props) {
     const back = signed ? '/menu' : '/';
     const guarded = (element: (view: SignedInView) => ReactNode) =>
       signed ? route(signed.page(element(signed))) : <RequireAuth session={session}>{null}</RequireAuth>;
-    const accountPage = (element: ReactNode) => guarded(() => <Shell {...chrome} back="/menu">{element}</Shell>);
-    const classic = (element: ReactNode) => route(
-      <Shell {...chrome} back={signed ? '/menu' : '/guest'}>
+    const accountPage = (element: ReactNode, backTo = '/menu') => guarded(() => <Shell {...chrome} back={backTo}>{element}</Shell>);
+    const classic = (element: ReactNode, backTo?: string) => route(
+      <Shell {...chrome} back={backTo ?? (signed ? '/menu' : '/guest')}>
         {session === undefined ? <p className="wc-hint" role="status">{t('loading')}</p> : element}
       </Shell>,
     );
+
+    /** /bot gộp Chơi với máy, Đấu cùng HLV và Bot Weird; chế độ nằm ở ?mode=. Khách chỉ chơi Cổ điển. */
+    const botPage = (view: SignedInView | null) => {
+      const params = new URLSearchParams(location.search);
+      const mode = botMode(params.get('mode'));
+      const fen = params.get('fen');
+      const header = <BotModeSwitch current={mode} guest={!view} fen={fen} />;
+      if (mode === 'weird') return accountPage(<WeirdBot header={header} />);
+      if (mode === 'coach') {
+        return accountPage(
+          <BotGame key="coach" initialCoach="full" initialFen={fen ?? undefined} moveEffects={settings.moveEffects} header={header} />,
+        );
+      }
+      return classic(
+        <BotGame key="classic" initialFen={fen ?? undefined} moveEffects={settings.moveEffects} guest={!view} header={header} />,
+      );
+    };
 
     return (
       <Routes location={location}>
@@ -151,7 +172,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
                   onSubmit={(data) => void onSubmit(data)}
                   error={client ? (error && t(error)) : t('serverUnavailable')}
                   notice={notice && t(notice)}
-                  accessHint={from === '/weird' ? t('guest.weirdAccountOnly') : undefined}
+                  accessHint={from === '/weird' || from === '/local/weird' || from.includes('mode=weird') ? t('guest.weirdAccountOnly') : undefined}
                   busy={busy}
                 />,
               )
@@ -181,6 +202,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
                 navigate('/menu');
               } : undefined}
               onResetWeirdTour={signed ? () => resetWeirdTours() : undefined}
+              look={signed && profile ? { avatar: profile.avatar, frame: profile.frame, nameChangedAt: profile.nameChangedAt } : undefined}
+              profileActions={signed && profile ? { onSaveLook: account.updateLook, onRename: account.rename } : undefined}
             />
             </>,
           )}
@@ -188,14 +211,17 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/guest" element={signed ? <Navigate to="/menu" replace /> : route(
           <Shell {...chrome} back="/"><GuestLobby pieceSrc={pieceSrc} /></Shell>,
         )} />
-        <Route path="/local" element={classic(<LocalGame moveEffects={settings.moveEffects} guest={!signed} />)} />
-        <Route path="/bot" element={classic(<BotRoute moveEffects={settings.moveEffects} guest={!signed} />)} />
-        <Route path="/weird" element={accountPage(<WeirdLocal />)} />
-        <Route path="/weird-bot" element={accountPage(<WeirdBot />)} />
+        <Route path="/local" element={classic(<TwoPlayerHub guest={!signed} />)} />
+        <Route path="/local/classic" element={classic(<LocalGame moveEffects={settings.moveEffects} guest={!signed} />, '/local')} />
+        <Route path="/local/weird" element={accountPage(<WeirdLocal />, '/local')} />
+        <Route path="/bot" element={botPage(signed)} />
+        <Route path="/weird" element={<Navigate to="/local/weird" replace />} />
+        <Route path="/weird-bot" element={<LegacyBotRedirect mode="weird" />} />
         <Route path="/setup" element={accountPage(<SetupPage />)} />
-        <Route path="/coach" element={accountPage(<BotRoute initialCoach="full" moveEffects={settings.moveEffects} />)} />
-        <Route path="/puzzles" element={accountPage(<PuzzleGame userId={userId} client={client} />)} />
-        <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />)} />
+        <Route path="/coach" element={<LegacyBotRedirect mode="coach" />} />
+        <Route path="/learn" element={accountPage(<LearnHub />)} />
+        <Route path="/puzzles" element={accountPage(<PuzzleGame userId={userId} client={client} />, '/learn')} />
+        <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />, '/learn')} />
         <Route path="/analysis" element={accountPage(<AnalysisRoute />)} />
         <Route path="/editor" element={accountPage(<BoardEditor />)} />
         <Route path="/guide" element={route(<Shell {...chrome} back={back}><GuidePage /></Shell>)} />
@@ -204,6 +230,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
         <Route path="/events" element={route(<Shell {...chrome} back={back}><EventsPage eventClient={client} eventUserId={session === undefined ? undefined : userId} /></Shell>)} />
         <Route path="/events/:eventId" element={route(<Shell {...chrome} back="/events"><EventsPage eventClient={client} eventUserId={session === undefined ? undefined : userId} /></Shell>)} />
         <Route path="/shop" element={accountPage(<ShopPage />)} />
+        <Route path="/friends" element={accountPage(<FriendsPage />)} />
         <Route path="/menu" element={guarded((view) => view.menu)} />
         <Route path="/play" element={guarded((view) => view.play)} />
         <Route
@@ -223,6 +250,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
     <IconStyleContext.Provider value={settings.iconStyle}>
       <MotionPreferenceContext.Provider value={settings.motion}>
       <WalletProvider client={client} userId={userId}>
+      <SocialProvider client={client} userId={userId}>
       {session ? (
         <SignedIn
           key={session.user.id}
@@ -241,6 +269,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
           {routes}
         </SignedIn>
       ) : routes(null)}
+      </SocialProvider>
       </WalletProvider>
       </MotionPreferenceContext.Provider>
     </IconStyleContext.Provider>

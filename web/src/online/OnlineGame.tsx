@@ -14,6 +14,7 @@ import { PixelDialog } from '../ui/components';
 import type { GameWpoint } from '../shop/wpoint';
 import '../shop/shop.css';
 import { formatClock, type OnlineState, resultText } from './state';
+import { timeControlText } from '../ui/LobbyParts';
 import type { useOnline } from './useOnline';
 
 type Props = {
@@ -116,7 +117,12 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   return (
     <>
       <ClassicMatch
-        title={t('classicOnline')}
+        title={[
+          t('classicOnline'),
+          snapshot.mode === 'casual' ? t('online.casualTag') : null,
+          snapshot.timeControl ? timeControlText(snapshot.timeControl) : null,
+          snapshot.room ? t('online.roomTag', snapshot.room) : null,
+        ].filter(Boolean).join(' · ')}
         status={status}
         tone={result ? 'over' : !connected || !myTurn ? 'waiting' : undefined}
         moves={moves}
@@ -139,7 +145,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
             {!connected && onReconnect && <button className="wc-btn" onClick={onReconnect}>{t('reconnect')}</button>}
             {result ? (
               <>
-                {ratingChange && <p>{t('yourRating')} {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
+                {ratingChange && snapshot.mode !== 'casual' && <p>{t('yourRating')} {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
                 {wpoint && (
                   <p className="wcc-wpoint" data-kind={wpoint.kind}>
                     {wpoint.kind === 'award' ? t('wpoint.gameAward', wpoint.amount) : t('wpoint.dailyCap', wpoint.games)}
@@ -149,7 +155,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
                   <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('reviewGame')}</button>
                 )}
                 <div className="wcc-actions">
-                  <button className="wc-btn" disabled={!connected} onClick={actions.search}>{t('findANewMatch')}</button>
+                  <button className="wc-btn" disabled={!connected} onClick={() => actions.search(snapshot.mode === 'casual' ? 'casual' : 'ranked')}>{t('findANewMatch')}</button>
                   <button className="wc-btn" onClick={actions.leaveGame}>{t('backToMenu')}</button>
                 </div>
               </>

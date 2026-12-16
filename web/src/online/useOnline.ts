@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef } from 'react';
-import type { ClientEvents, Promotion, ServerEvents } from 'shared';
+import type { ClientEvents, MatchMode, Promotion, RoomOptions, ServerEvents } from 'shared';
 import { io, type Socket } from 'socket.io-client';
 import { initialState, reduce } from './state';
 
@@ -8,8 +8,8 @@ type GameSocket = Socket<ServerEvents, ClientEvents>;
 export function useOnline(serverUrl: string, getToken: () => Promise<string>) {
   const [state, dispatch] = useReducer(reduce, initialState);
   const socketRef = useRef<GameSocket | null>(null);
-  const searching = useRef(false);
-  searching.current = state.searching;
+  const searching = useRef<MatchMode | null>(null);
+  searching.current = state.searching ? state.searchMode : null;
 
   useEffect(() => {
     const socket: GameSocket = io(serverUrl, {
@@ -26,10 +26,13 @@ export function useOnline(serverUrl: string, getToken: () => Promise<string>) {
     socket.on('session:replaced', () => dispatch({ type: 'connection', status: 'replaced' }));
     socket.on('session:ready', (hasGame) => {
       dispatch({ type: 'ready', hasGame });
-      if (!hasGame && searching.current) socket.emit('queue:join');
+      if (!hasGame && searching.current) socket.emit('queue:join', { mode: searching.current });
     });
     socket.on('game:state', (game, you) => dispatch({ type: 'game', game, you, at: Date.now() }));
     socket.on('rating:update', (gameId, change) => dispatch({ type: 'rating', gameId, change }));
+    socket.on('room:created', (room) => dispatch({ type: 'room-created', room }));
+    socket.on('room:closed', () => dispatch({ type: 'room-closed' }));
+    socket.on('room:error', (reason) => dispatch({ type: 'room-error', reason }));
     return () => {
       socket.removeAllListeners();
       socket.close();
@@ -42,9 +45,27 @@ export function useOnline(serverUrl: string, getToken: () => Promise<string>) {
 
   return {
     state,
-    search() {
-      dispatch({ type: 'search' });
-      live()?.emit('queue:join');
+    /** Gọi thẳng từ onClick cũng được: tham số không phải 'casual' thì là hàng xếp hạng. */
+    search(mode?: unknown) {
+      const picked: MatchMode = mode === 'casual' ? 'casual' : 'ranked';
+      dispatch({ type: 'search', mode: picked });
+      live()?.emit('queue:join', { mode: picked });
+    },
+    createRoom(options: RoomOptions) {
+      const socket = live();
+      if (!socket) return;
+      dispatch({ type: 'room-request' });
+      socket.emit('room:create', options);
+    },
+    joinRoom(code: string) {
+      const socket = live();
+      if (!socket) return;
+      dispatch({ type: 'room-request' });
+      socket.emit('room:join', code);
+    },
+    cancelRoom() {
+      dispatch({ type: 'room-closed' });
+      live()?.emit('room:cancel');
     },
     cancel() {
       dispatch({ type: 'cancel' });

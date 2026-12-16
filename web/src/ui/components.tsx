@@ -2,6 +2,7 @@ import { LanguagePicker, useLocale } from '../i18n/LocaleProvider';
 /** Shared WeirdChess chrome: icons, avatar, top bar, theme toggle. */
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router';
+import { AVATAR_PIECE, type AvatarId, type FrameId } from '../app/profileLook';
 import type { Theme } from './theme';
 import { useSkin } from './SkinProvider';
 
@@ -19,6 +20,7 @@ const ICONS = {
   plus: 'M6 2h4v4h4v4h-4v4H6v-4H2V6h4z',
   help: 'M5 2h6v2H5zM4 4h2v2H4zM10 4h2v3h-2zM8 7h2v2H8zM7 8h2v3H7zM7 12h2v2H7z',
   eye: 'M5 4h6v1H5zM3 5h2v1H3zM11 5h2v1h-2zM2 6h1v1H2zM13 6h1v1h-1zM1 7h1v2H1zM14 7h1v2h-1zM2 9h1v1H2zM13 9h1v1h-1zM3 10h2v1H3zM11 10h2v1h-2zM5 11h6v1H5zM6 6h4v4H6zM7 7h1v1H7z',
+  lock: 'M5 1h6v1h1v5h-2V3H6v4H4V2h1zM3 7h10v8H3zM7 9h2v3H7z',
   eyeOff: 'M2 2h2v2H2zM4 4h2v2H4zM6 6h2v2H6zM8 8h2v2H8zM10 10h2v2h-2zM12 12h2v2h-2zM6 4h5v1H6zM11 5h2v1h-2zM13 6h1v1h-1zM14 7h1v2h-1zM13 9h1v1h-1zM1 7h1v2H1zM2 6h1v1H2zM2 9h1v1H2zM3 10h2v1H3zM5 11h5v1H5z',
 };
 export type IconName = keyof typeof ICONS;
@@ -53,6 +55,25 @@ export function PixelAvatar({ name, size = 56, tone = 'var(--accent)' }: { name:
       <rect x="-1" y="-1" width="7" height="7" fill="var(--panel-2)" />
       {cells.map(([x, y], i) => <rect key={i} x={x} y={y} width="1" height="1" fill={tone} />)}
     </svg>
+  );
+}
+
+/**
+ * Avatar người chơi đã chọn trong Cài đặt, kèm khung. 'auto' giữ hoạ tiết sinh từ tên.
+ * Khung vẽ bằng CSS (`.wc-frame[data-frame]`), màu lấy từ token --frame-*.
+ */
+export function ProfileAvatar({ name, avatar = 'auto', frame = 'none', size = 56 }: {
+  name: string; avatar?: AvatarId; frame?: FrameId; size?: number;
+}) {
+  const { t } = useLocale();
+  return (
+    <span className="wc-frame" data-frame={frame}>
+      {avatar === 'auto' ? (
+        <PixelAvatar name={name} size={size} />
+      ) : (
+        <img className="wc-avatar wc-avatar-piece" src={`/art/pieces/w${AVATAR_PIECE[avatar]}.png`} width={size} height={size} alt={t('avatarFor0', name)} />
+      )}
+    </span>
   );
 }
 

@@ -281,7 +281,7 @@ function sourceGameEvents(): readonly GameEvent[] {
         'Bước 2: Vào Weird với máy để thực chiến — chuột trái đi thường giữ kín kỹ năng, chuột phải (hoặc giữ lâu trên điện thoại) để kích hoạt kỹ năng.',
         'Bước 3: Theo dõi thanh thời tiết và năng lượng để tung thẻ bài lật ngược thế cờ.',
       ],
-      primaryAction: { label: 'Đấu Bot Weird ngay →', to: '/weird-bot', icon: asset('art/icons/shield.png') },
+      primaryAction: { label: 'Đấu Bot Weird ngay →', to: '/bot?mode=weird', icon: asset('art/icons/shield.png') },
       secondaryAction: { label: 'Mở Set up Weird', to: '/setup', icon: asset('art/cards/teleport.png') },
     },
     {

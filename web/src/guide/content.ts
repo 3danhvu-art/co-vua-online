@@ -589,7 +589,7 @@ export const WEB_FEATURES: readonly WebFeatureGuide[] = [
   {
     id: 'coach',
     title: 'Đấu cùng Huấn luyện viên (Coach Mode)',
-    route: '/coach',
+    route: '/bot?mode=coach',
     cta: 'Đấu cùng HLV',
     access: 'Tài khoản',
     piece: 'wk',

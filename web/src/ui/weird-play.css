@@ -290,7 +290,7 @@
  * ở góc ô (W C F Q H) để không chỉ dựa vào màu; nằm trên lớp VFX dưới quân. */
 .wcb-fx:is(.wall, .chill, .carpet, .quake, .hole) {
   display: flex; align-items: flex-start; justify-content: flex-start; padding: 2px 3px; z-index: 2;
-  font: 700 10px/1 monospace; color: var(--weather-mark); text-shadow: 0 0 2px var(--weather-hole); animation: none;
+  font: 700 10px/1 var(--font-pixel); color: var(--weather-mark); text-shadow: 0 0 2px var(--weather-hole); animation: none;
 }
 .wcw-weather { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 .wcw-weather h3, .wcw-weather p, .wcw-weather ul { margin: 0; }

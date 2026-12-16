@@ -131,4 +131,16 @@ describe('đánh giá khi chơi chung máy', () => {
     openEval();
     expect(screen.queryByRole('button', { name: 'Phân tích ván' })).toBeNull();
   });
+  it('chung máy: sang lượt Đen thì bàn quay về phía Đen, bật Ngồi đối diện thì bàn đứng yên', async () => {
+    render(<LocalGame />);
+    expect(board.boardOrientation).toBe('white');
+    drop('e2', 'e4');
+    await waitFor(() => expect(board.boardOrientation).toBe('black'));
+    drop('e7', 'e5');
+    await waitFor(() => expect(board.boardOrientation).toBe('white'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Ngồi đối diện' }));
+    drop('g1', 'f3');
+    await new Promise((done) => setTimeout(done, 800));
+    expect(board.boardOrientation).toBe('white');
+  });
 });

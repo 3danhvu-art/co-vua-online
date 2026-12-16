@@ -8,7 +8,7 @@ import { APPROVED_CARD_SHOTS, warmApprovedCard, warmApprovedCards } from '../vfx
 import { supportPose } from '../vfx/approvedCardsSupport';
 import type { CardLoop, CardShot } from './cardPresentation';
 import { CARD_CAST_MS, isReducedMotion } from './cardMotion';
-import type { WeirdState } from 'shared';
+import type { Color, WeirdState } from 'shared';
 import { soundManager } from '../audio/soundManager';
 import type { WeirdSfxName } from '../audio/themes';
 import type { PieceCode } from '../ui/game-data';
@@ -62,12 +62,13 @@ function sprite(src: string): Promise<HTMLImageElement | null> {
   return ready.decode().then(() => ready, () => null);
 }
 
-export default function WeirdVfx({ state, shots, orientation, pieceSrc, cardLoops = noLoops, playOnMount = false }: {
+export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer = null, cardLoops = noLoops, playOnMount = false }: {
   state: WeirdState;
   shots: VfxShots | null;
   orientation: Board['orientation'];
   playOnMount?: boolean;
   cardLoops?: readonly CardLoop[];
+  viewer?: Color | null;
   pieceSrc: (code: PieceCode) => string;
 }) {
   const anchor = useRef<HTMLSpanElement>(null);
@@ -211,7 +212,7 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, cardLoop
   }, [shots, ready]);
 
   // Ambient layers keep their phase when an unrelated turn changes the overlay list.
-  const stockLoops=loopsOf(state);
+  const stockLoops=loopsOf(state,viewer);
   const loops: (Loop|CardLoop)[]=[...stockLoops.filter(l=>quiet || !cardLoops.some(c=>
     c.squares[0]===l.squares[0] && ((l.name==='status.stun'&&c.name==='status.card.stun')||(l.name==='status.wait'&&c.name==='card.wait')))),
     ...cardLoops];

@@ -105,11 +105,27 @@
 .wcc-setup legend { font-weight: 700; margin-bottom: 6px; }
 .wcc-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .wcc-options .wc-btn { flex: 1; justify-content: center; padding-inline: 8px; white-space: normal; text-align: center; line-height: 1.25; }
-.wcc-elo-groups { display: grid; gap: 10px; }
-.wcc-elo-group { display: grid; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--edge); }
-.wcc-elo-group:first-child { padding-top: 0; border-top: 0; }
-.wcc-elo-group-title { font-size: 13px; font-weight: 700; color: var(--text-2); }
-.wcc-elo-group .wcc-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Thang Elo: mỗi nhóm một hàng (tên nhóm bên trái, 4 mức bên phải), mức đang chọn hiện to bên dưới. */
+.wcc-elo-groups { display: grid; gap: 8px; }
+.wcc-elo-group { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 10px; }
+.wcc-elo-group-title { font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--text-2); }
+.wcc-elo-group[data-active] .wcc-elo-group-title { color: var(--accent-text); }
+.wcc-elo-group .wcc-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.wc .wcc-elo-cell { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 4px; }
+.wcc-elo-cell strong { font: 600 18px/1 var(--font-pixel); font-variant-numeric: tabular-nums; }
+.wcc-elo-cell small { font-size: 11px; font-weight: 600; line-height: 1.15; opacity: 0.85; }
+.wcc-elo-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+.wcc-elo-current > strong { flex: none; font: 700 30px/1 var(--font-pixel); color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.wcc-elo-current > span { font-size: 14px; line-height: 1.35; color: var(--text-2); }
+.wcc-elo-current b { color: var(--text); }
 .wcc-full-engine-note { margin: 4px 0 0; font-size: 13px; color: var(--text-2); }
 .wcc-options-clock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .wcc-options-elo .wc-btn, .wcc-options-clock .wc-btn { min-width: 0; text-align: center; overflow-wrap: anywhere; }
@@ -145,6 +161,9 @@
   .wcc-options { gap: 6px; }
   .wcc-options .wc-btn { padding-block: 3px; }
   .wcc-options-clock .wc-btn { padding-inline: 4px; font-size: 14px; }
+  .wcc-elo-group { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .wcc-elo-cell small { font-size: 10px; }
+  .wcc-elo-current > strong { font-size: 24px; }
   .wcc-setup .wc-btn.big { min-height: 48px; padding-block: 8px; }
 }
 
