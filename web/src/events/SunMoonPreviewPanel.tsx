@@ -6,7 +6,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { applyChallengeAction, initialChallengeState, normalTargets } from './eventChallengeRules';
 import { SUN_MOON_PUZZLES } from './sunMoonPuzzles';
 import {
-  createPreview, LOGIN_REWARDS, nextOdds, previewReducer, PREVIEW_WPOINT_PRIZE, MARKS_PER_STAR,
+  LOGIN_REWARDS, nextOdds, PREVIEW_WPOINT_PRIZE, MARKS_PER_STAR,
   WPOINT_PER_STAR, WPOINT_STAR_CAP, DAILY_RANK_CAP, DAILY_BOT_CAP, SEASON_DAYS, PUZZLE_MARKS,
   BOT_WIN_MARKS, RANK_MIN_MARKS, RANK_MAX_MARKS, type Banner, type Reward, type PreviewState,
 } from './sunMoonPreview';
@@ -14,6 +14,8 @@ import { EventActivityArt, type EventActivityId } from './EventActivityArt';
 import { EventSeal } from './EventSeal';
 import { useCopy } from '../i18n/extended/useCopy';
 import copies from './sunMoonPreviewCopy';
+import { sessionReducer, startSession } from './sunMoonPreviewSession';
+import SunMoonReveal from './SunMoonReveal';
 import './sun-moon-preview.css';
 
 const skin = 'sun-moon-goddess';
@@ -153,11 +155,17 @@ export default function SunMoonPreview({rehearsal}: {rehearsal?: Rehearsal} = {}
   const t = copies[locale];
   const n = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, {style:'percent', maximumFractionDigits:2});
-  const [state, dispatch] = useReducer(previewReducer, rehearsal, initial => initial?.initialState ?? createPreview());
+  const [{ state, reveal }, dispatch] = useReducer(sessionReducer, rehearsal?.initialState, startSession);
   const [section, show] = useState<Section>(rehearsal?.initialSection ?? 'puzzles');
   const [banner, choose] = useState<Banner>('sun');
   const [puzzleNumber, choosePuzzle] = useState(1);
   const current = useRef<HTMLElement>(null);
+  const drawActions = useRef<HTMLDivElement>(null);
+  function dismissDraw() {
+    dispatch({ type: 'dismiss' });
+    // If that was the last Star, the trigger is disabled: focus the exchange shortcut.
+    requestAnimationFrame(() => drawActions.current?.querySelector<HTMLButtonElement>('button:enabled')?.focus());
+  }
   const list = SUN_MOON_PUZZLES.filter(entry => entry.side === banner);
   const puzzle = list.find(entry => entry.number === puzzleNumber);
   const fullSkin = (s: Banner) => s === 'sun' ? t.skinSun : t.skinMoon;
@@ -165,6 +173,8 @@ export default function SunMoonPreview({rehearsal}: {rehearsal?: Rehearsal} = {}
     avatarFrame:t.frames, avatar:t.avatar, keepsake:t.keepsake, commonChest:t.common,
     rareChest:t.rare, wpoint:`${n.format(PREVIEW_WPOINT_PRIZE)} ${t.points}`, epicChest:t.epic, fullSkin:fullSkin(banner),
   };
+  const drawLabel = (draw: NonNullable<PreviewState['lastDraw']>) =>
+    draw.reward === 'fullSkin' ? fullSkin(draw.banner) : rewards[draw.reward];
   const nextPull = Math.min(state.pity[banner] + 1, 70);
   const todayClaimed = state.loginDays.includes(state.day);
   const day = <span>{t.day} <b>{state.day}/{SEASON_DAYS}</b></span>;
@@ -249,13 +259,13 @@ export default function SunMoonPreview({rehearsal}: {rehearsal?: Rehearsal} = {}
             <span>{t.pull}: <b>{nextPull}/70</b></span><span>{t.draws}: <b>{state.pulls[banner]}</b></span>
           </div>
           <progress max="70" value={nextPull} aria-label={t.pull} />
-          <div className="wcsm-actions">
+          <div className="wcsm-actions" ref={drawActions}>
             <button type="button" className="wc-btn primary" disabled={state.stars[banner] < 1}
               onClick={() => dispatch({type:'draw',banner,roll:Math.random()})}>{t.roll}</button>
             {!state.stars[banner] && <button type="button" className="wc-btn" onClick={() => show('shop')}>{t.shop} →</button>}
           </div>
           <p className="wcsm-feedback" role="status">{state.lastDraw
-            ? `${t.lastDraw}: ${t[state.lastDraw.banner]} · ${state.lastDraw.reward === 'fullSkin' ? fullSkin(state.lastDraw.banner) : rewards[state.lastDraw.reward]}${state.lastDraw.duplicate ? ' · ' + t.duplicate : ''}`
+            ? `${t.lastDraw}: ${t[state.lastDraw.banner]} · ${drawLabel(state.lastDraw)}${state.lastDraw.duplicate ? ' · ' + t.duplicate : ''}`
             : t.noResult}</p>
           <p>{t.noChest}</p>
         </>}
@@ -341,5 +351,6 @@ export default function SunMoonPreview({rehearsal}: {rehearsal?: Rehearsal} = {}
         </section>
       </aside>
     </div>
+    {reveal && <SunMoonReveal draw={reveal} label={drawLabel(reveal)} t={t} onDismiss={dismissDraw} />}
   </section>;
 }
