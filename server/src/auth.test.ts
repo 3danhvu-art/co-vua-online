@@ -22,7 +22,11 @@ const make = (profiles: object[]) =>
 describe('createSupabaseAuthenticator', () => {
   it('trả về người chơi theo hồ sơ', async () => {
     const authenticate = make([{ display_name: 'An', rating: 1234 }]);
-    expect(await authenticate('good')).toEqual({ userId: 'user-1', name: 'An', rating: 1234 });
+    expect(await authenticate('good')).toEqual({ userId: 'user-1', name: 'An', rating: 1234, avatar: null, frame: null });
+  });
+  it('gửi kèm avatar và khung đã chọn', async () => {
+    const authenticate = make([{ display_name: 'An', rating: 1234, avatar: 'knight', frame: 'gold' }]);
+    expect(await authenticate('good')).toEqual({ userId: 'user-1', name: 'An', rating: 1234, avatar: 'knight', frame: 'gold' });
   });
   it('token sai thì null', async () => {
     expect(await make([{ display_name: 'An', rating: 1234 }])('bad')).toBeNull();

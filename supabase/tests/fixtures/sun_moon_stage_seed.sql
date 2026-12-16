@@ -19,7 +19,7 @@ cross join lateral (values (b.banner||'-skin',100,true,false),(b.banner||'-frame
 insert into sun_moon_private.shop values ('sm-launch-v1','sun','sun-frame',450),('sm-launch-v1','moon','moon-frame',450);
 insert into sun_moon_private.chest_pool values ('sm-launch-v1','chest','marks',8000),('sm-launch-v1','chest','art',2000);
 update public.skins set active=true where id in ('sun-moon-day-prize','sun-moon-night-prize');
-update sun_moon_private.seasons set enabled=true,
+update sun_moon_private.seasons set enabled=true,soft_start=8,hard_pull=12,pity_step_bp=500,
   starts_at=date_trunc('day',clock_timestamp())-interval '1 day',
   earn_ends_at=date_trunc('day',clock_timestamp())+interval '14 days',
   spend_ends_at=date_trunc('day',clock_timestamp())+interval '15 days'

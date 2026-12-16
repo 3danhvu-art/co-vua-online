@@ -7,6 +7,8 @@ type Args = {
   p_rated: boolean; p_integrity_reason: 'repeated_pair' | 'forfeit_streak' | null;
   p_engine_status: 'pending' | 'reviewed' | 'insufficient' | 'failed' | 'not_configured';
   p_engine_positions: number; p_engine_match_rate: number; p_engine_avg_cp_loss: number; p_engine_suspicious: boolean;
+  /** "phút+giây", ví dụ "10+5". */
+  p_time_control: string | null;
 };
 type Row = { white_before: number; white_after: number; black_before: number; black_after: number };
 
@@ -45,6 +47,7 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
       p_engine_match_rate: review?.topMoveMatchRate ?? 0,
       p_engine_avg_cp_loss: review && Number.isFinite(review.avgCpLoss) ? review.avgCpLoss : -1,
       p_engine_suspicious: review?.suspicious ?? false,
+      p_time_control: game.timeControl ? `${game.timeControl.baseMinutes}+${game.timeControl.incrementSeconds}` : null,
     };
     const row = await withRecordRetry(() => record(args), wait);
     return {
@@ -57,7 +60,12 @@ export function createGameRecorder(record: RecordGame, wait = sleep) {
 export function supabaseRecordGame(url: string, secretKey: string): RecordGame {
   const client = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   return async (args) => {
-    const { data, error } = await client.rpc('record_game', args).single();
+    let { data, error } = await client.rpc('record_game', args).single();
+    // Database chưa chạy migration game_time_control: gọi lại bản 13 tham số, chỉ thiếu thời gian trận.
+    if (error?.code === 'PGRST202') {
+      const { p_time_control: _skip, ...older } = args;
+      ({ data, error } = await client.rpc('record_game', older).single());
+    }
     if (error) throw new Error(error.message);
     return data as Row;
   };

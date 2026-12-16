@@ -68,3 +68,17 @@ EVENT_TEST_PGLITE_PATH="$T/node_modules/@electric-sql/pglite" node --test supaba
 EVENT_TEST_POSTGRES_DEPS="$T" EVENT_TEST_POSTGREST=/path/to/postgrest node --test supabase/tests/sun_moon_postgrest.test.cjs
 npm run test:e2e -w web -- sun-moon-live.spec.ts sun-moon-preview.spec.ts sun-moon-qa.spec.ts
 ```
+
+### Hồ sơ duyệt dành cho chủ dự án
+
+[Bảng thưởng đề xuất và checklist thao tác trên staging](sun-moon-staging-catalog.md).
+Bài test PostgREST còn tự ghép hai Socket.IO client với backend repo, phát 45
+nửa nước hợp lệ đến chiếu hết, đọc một bản ghi xếp hạng qua PostgreSQL và
+kiểm yêu cầu nhận thật của mỗi người. Một tài khoản ngoài ván bị từ chối.
+Chỉ nền đăng nhập Supabase Auth được thay bằng danh tính QA có JWT trên
+loopback; không coi đó là xác nhận của dịch vụ staging Supabase.
+
+Đặt thêm `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium` khi chạy test
+PostgREST để kiểm tiếp từ giao diện web thật ở độ rộng 390 px tới DB: giải
+câu đầu, thấy 30 Ấn, tải lại trang rồi đối chiếu tiến độ của tài khoản thử.
+Môi trường khởi tạo vòng lặp riêng, không chạm dữ liệu người chơi.

@@ -965,6 +965,8 @@ export default {
   "room.error.busy": "房主正在另一局中。",
   "room.error.unsupported": "Weird 線上尚未開放，房間暫時只支援經典模式。",
   "online.casualTag": "休閒",
+  "history.ranked": "排位",
+  "history.unrated": "不計 Elo",
   "online.roomTag": "房間 {0}",
   "nav.playWithBot": "人機對戰",
   "nav.twoPlayer": "雙人對局",
