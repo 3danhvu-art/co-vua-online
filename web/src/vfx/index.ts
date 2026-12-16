@@ -278,8 +278,8 @@ export function warningIcon(skill: string, scale = 1, glow = false): HTMLCanvasE
 }
 
 
-/** Counts a piece carries (the `Piece` fields of the same names); any missing field counts as 0. */
-export type StatusCounts = Partial<Record<'stun' | 'weak' | 'fear' | 'boost' | 'wait' | 'burn', number>>;
+/** Counts a piece carries (the `Piece` fields of the same names + active revive target flag); any missing field counts as 0. */
+export type StatusCounts = Partial<Record<'stun' | 'weak' | 'fear' | 'boost' | 'wait' | 'burn' | 'chill' | 'revive' | 'reviveKiller', number>>;
 
 /**
  * The status loops a piece should show, in drawing order: start each with startAmbient on the piece's square and
@@ -289,6 +289,8 @@ export function statusEffects(counts: StatusCounts): string[] {
   const out: string[] = [];
   const burn = Math.min(4, Math.max(0, Math.floor(counts.burn ?? 0)));
   if (burn > 0) out.push(`status.burn.${burn}`);
-  for (const k of ['wait', 'boost', 'weak', 'fear', 'stun'] as const) if ((counts[k] ?? 0) > 0) out.push(`status.${k}`);
+  for (const k of ['wait', 'boost', 'weak', 'fear', 'chill', 'revive', 'reviveKiller', 'stun'] as const) {
+    if ((counts[k] ?? 0) > 0) out.push(`status.${k}`);
+  }
   return out;
 }

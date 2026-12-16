@@ -178,10 +178,12 @@
 }
 @media (max-width: 767px) { .wcb-tag { top: 0; right: 0; padding: 0 2px; font-size: 9px; border-width: 1px; } }
 
-/* Sương Mù (Weird): sương của mình mỏng (vẫn thấy quân), sương đối thủ dày. Nằm trên quân, dưới nhãn góc. */
+/* Sương Mù (Weird): giữ lớp nền nhẹ + khôi phục đầy đủ khi tắt hiệu ứng; mây pixel Bayer từ WeirdVfx chạy bên trên/dưới. */
 .wcb-fog { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--text-dim); }
-.wcb-fog.thin { opacity: 0.25; }
-.wcb-fog.thick { opacity: 0.7; }
+.wcb-fog.thin { opacity: 0.08; }
+.wcb-fog.thick { opacity: 0.18; }
+:root[data-move-effects='off'] .wcb-fog.thin { opacity: 0.25; }
+:root[data-move-effects='off'] .wcb-fog.thick { opacity: 0.7; }
 
 /* Lớp VFX của Weird (web/src/weird/WeirdVfx.tsx): phủ đúng 8x8 ô. Lớp dưới nằm giữa ô và quân, lớp trên trên quân. */
 .wcb-vfx canvas { position: absolute; pointer-events: none; image-rendering: pixelated; }

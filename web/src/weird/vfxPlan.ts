@@ -2,7 +2,7 @@
  * Ghép sự kiện và trạng thái Weird với tên VFX của AI 2 (web/src/vfx, docs/design/vfx/yeu-cau.md mục 2).
  * Thuần dữ liệu, không đụng DOM: WeirdVfx.tsx gọi playEffect / startAmbient theo danh sách này.
  */
-import { type MoveInput, nameOf, type SkillCode, type WeirdEvent, type WeirdState } from 'shared';
+import { type MoveInput, nameOf, parseSquare, type SkillCode, type WeirdEvent, type WeirdState } from 'shared';
 import { statusEffects } from '../vfx';
 import type { PieceCode } from '../ui/game-data';
 
@@ -33,6 +33,25 @@ function between(from: string, to: string): string | null {
 
 const squaresOf = (ids: readonly string[], find: ReturnType<typeof finder>) =>
   ids.map((id) => find(id)?.square).filter((s): s is string => !!s);
+
+function weakenTargets(before: WeirdState, after: WeirdState): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < 64; i++) {
+    const prev = before.board[i];
+    const next = after.board[i];
+    if (!prev || !next) continue;
+    const changed =
+      prev.boost !== next.boost
+      || prev.revive !== next.revive
+      || prev.stun !== next.stun
+      || prev.weak !== next.weak
+      || prev.fear !== next.fear
+      || prev.chill !== next.chill
+      || prev.burn !== next.burn;
+    if (changed) out.push(nameOf(i));
+  }
+  return ['d4', ...out];
+}
 
 /** Hiệu ứng một lần cho một hành động: `before`/`after` là thế cờ trước và sau, `move` là nước đã đi. */
 export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, events: readonly WeirdEvent[]): Shot[] {
@@ -91,18 +110,56 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
       case 'skill':
         if (e.skill === 'rock') out.push({ name: 'weather.rock', squares: e.squares });
         break;
-      // Sự kiện bài: tên hiệu ứng đã đặt trong docs/design/vfx/yeu-cau.md (card.play, card.draw, card.fog, card.ghostEnd,
-      // card.reveal); AI 2 chưa làm nên chưa phát gì. Nước giả/lá bài không qua shotsOf (chỉ nước đi).
       case 'card':
+        switch (e.card) {
+          case 'stun':
+          case 'expose':
+          case 'cleanse':
+          case 'shorten':
+          case 'breakTile':
+          case 'reinforce':
+          case 'revive':
+            if (e.targets.length) out.push({ name: `card.${e.card}`, squares: [...e.targets] });
+            break;
+          case 'shiftTile':
+            if (e.targets.length >= 2) out.push({ name: 'card.shiftTile', squares: [...e.targets] });
+            break;
+          case 'weaken':
+            out.push({ name: 'card.weaken', squares: weakenTargets(before, after) });
+            break;
+          case 'fog':
+            out.push({ name: 'card.fog', squares: e.color === 'w' ? ['a1', 'h4'] : ['a8', 'h5'] });
+            break;
+          case 'cool': {
+            const sq = e.targets[0];
+            if (sq) {
+              const idx = parseSquare(sq);
+              const hadBurn = idx !== null && (before.board[idx]?.burn ?? 0) > 0;
+              out.push({ name: hadBurn ? 'card.cool.quench' : 'card.cool.chill', squares: [sq] });
+            }
+            break;
+          }
+        }
+        break;
+      case 'reveal':
+        out.push({ name: 'card.reveal', squares: [e.square] });
+        break;
+      case 'ghostHit':
+        out.push({ name: 'card.ghostHit', squares: [e.square] });
+        break;
+      case 'ghostEnd':
+        for (const p of e.pieces) out.push({ name: 'card.ghostEnd', squares: [p.from, p.to] });
+        break;
+      case 'bump':
+        out.push({ name: 'card.bump', squares: [e.at, e.by] });
+        break;
+      case 'revive':
+        out.push({ name: 'card.revived', squares: [e.square] });
+        break;
       case 'draw':
       case 'swap':
       case 'expose':
-      case 'reveal':
-      case 'bump':
-      case 'ghostHit':
-      case 'ghostEnd':
       case 'chilled':
-      case 'revive':
       case 'skipTurn':
         break;
       default:
@@ -115,8 +172,8 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
 /** Thứ tự ưu tiên khi một ô có nhiều tile (giống nhãn chữ trên ô): tường, hố, động đất, thảm lửa, băng lạnh. */
 const TILE_RANK = { wall: 0, collapse: 1, quake: 2, carpet: 3, chill: 4 } as const;
 
-/** Hiệu ứng lặp của cả bàn: tile thời tiết (mỗi ô một kiểu) và dấu trạng thái của từng quân. */
-export function loopsOf(state: WeirdState): Loop[] {
+/** Hiệu ứng lặp của cả bàn: tile thời tiết, dấu trạng thái (kể cả kẻ săn dấu Phục Sinh) và sương mù 2 góc nhìn. */
+export function loopsOf(state: WeirdState, fog?: Record<string, 'thin' | 'thick'>): Loop[] {
   const best = new Map<number, keyof typeof TILE_RANK>();
   for (const tile of state.weather?.tiles ?? []) {
     if (tile.skill === 'rock') continue;
@@ -131,10 +188,22 @@ export function loopsOf(state: WeirdState): Loop[] {
     const withPiece = skill === 'wall' || skill === 'chill';
     out.push({ name: `weather.${skill}`, squares: [nameOf(i)], ...(withPiece && piece ? { sprite: codeOf(piece) } : {}) });
   }
+  const killers = new Set((state.cards?.reviveWatches ?? []).map((w) => w.killerId));
   state.board.forEach((p, i) => {
     if (!p) return;
-    for (const name of statusEffects(p)) out.push({ name, squares: [nameOf(i)] });
+    const counts = killers.has(p.id) ? { ...p, reviveKiller: 1 } : p;
+    for (const name of statusEffects(counts)) out.push({ name, squares: [nameOf(i)] });
   });
+  if (fog) {
+    const thin: string[] = [];
+    const thick: string[] = [];
+    for (const [sq, kind] of Object.entries(fog)) {
+      if (kind === 'thin') thin.push(sq);
+      else thick.push(sq);
+    }
+    if (thin.length) out.push({ name: 'card.fog.thin', squares: thin });
+    if (thick.length) out.push({ name: 'card.fog.thick', squares: thick });
+  }
   return out;
 }
 

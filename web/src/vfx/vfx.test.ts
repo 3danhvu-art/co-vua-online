@@ -19,6 +19,12 @@ const MULTI_CELLS: Record<string, Cell[]> = {
   'ability.castle': [{ x: 280, y: 280 }, { x: 200, y: 280 }, { x: 240, y: 280 }],
   'ability.struggle': [{ x: 160, y: 160 }],
   'ability.fear': [{ x: 160, y: 160 }, { x: 200, y: 120 }, { x: 120, y: 200 }],
+  'card.weaken': [{ x: 120, y: 160 }, { x: 200, y: 120 }, { x: 80, y: 80 }],
+  'card.expose': [{ x: 120, y: 80 }, { x: 200, y: 120 }],
+  'card.shiftTile': [{ x: 80, y: 160 }, { x: 200, y: 120 }],
+  'card.fog': [{ x: 0, y: 280 }, { x: 280, y: 160 }],
+  'card.ghostEnd': [{ x: 160, y: 160 }, { x: 160, y: 240 }],
+  'card.bump': [{ x: 80, y: 120 }, { x: 120, y: 120 }],
 };
 const cellsFor = (name: string): Cell[] => MULTI_CELLS[name] ?? [{ x: 80, y: 200 }, { x: 240, y: 160 }];
 
@@ -27,7 +33,8 @@ const SPRITE = {
 };
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
-const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', 'status.burnout', ...Object.keys(STATUS)];
+const CARD_FX = Object.keys(ONE_SHOT).filter((n) => n.startsWith('card.'));
+const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', 'status.burnout', 'card.fog.thin', 'card.fog.thick', ...CARD_FX, ...Object.keys(STATUS)];
 const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n));
 
 function record(name: string, frame: number) {
@@ -172,7 +179,10 @@ describe('pixelfx weather', () => {
     expect(statusEffects({})).toEqual([]);
     expect(statusEffects({ burn: 2, stun: 1, weak: 2 })).toEqual(['status.burn.2', 'status.weak', 'status.stun']);
     expect(statusEffects({ burn: 9, boost: 1, fear: 2, wait: 1 })).toEqual(['status.burn.4', 'status.wait', 'status.boost', 'status.fear']);
-    for (const n of statusEffects({ burn: 3, stun: 1, weak: 1, fear: 1, boost: 1, wait: 1 })) expect(AMBIENT[n], n).toBeDefined();
+    expect(statusEffects({ chill: 3, revive: 2, reviveKiller: 1 })).toEqual(['status.chill', 'status.revive', 'status.reviveKiller']);
+    for (const n of statusEffects({ burn: 3, stun: 1, weak: 1, fear: 1, boost: 1, wait: 1, chill: 1, revive: 1, reviveKiller: 1 })) {
+      expect(AMBIENT[n], n).toBeDefined();
+    }
   });
   it('abilities across squares reach every square they name, and end empty', () => {
     for (const name of PIXELFX.filter((n) => n.startsWith('ability.'))) {
@@ -186,6 +196,32 @@ describe('pixelfx weather', () => {
       for (const c of cellsFor(name)) expect(near(c), `${name} never reaches ${c.x},${c.y}`).toBe(true);
       const last = record(name, e.frames - 1);
       expect(last.underPx.length + last.overPx.length, `${name} last frame`).toBeLessThan(80);
+    }
+  });
+  it('card effects reach every square they name and end cleanly within 1.2s', { timeout: 30_000 }, () => {
+    expect(CARD_FX.length).toBe(17);
+    for (const name of CARD_FX) {
+      const e = ONE_SHOT[name];
+      const all: [number, number][] = [];
+      for (let f = 0; f < e.frames; f++) {
+        const { underPx, overPx } = record(name, f);
+        all.push(...underPx, ...overPx);
+      }
+      const near = (c: Cell) => all.some(([x, y]) => x >= c.x - 4 && x < c.x + 44 && y >= c.y - 4 && y < c.y + 44);
+      for (const c of cellsFor(name)) expect(near(c), `${name} never reaches ${c.x},${c.y}`).toBe(true);
+      const last = record(name, e.frames - 1);
+      expect(last.underPx.length + last.overPx.length, `${name} last frame`).toBeLessThan(80);
+    }
+  });
+  it('two-perspective fog: thick obscures square deeply while thin leaves piece body clear', () => {
+    for (let f = 0; f < 16; f++) {
+      const thick = record('card.fog.thick', f);
+      expect(thick.underPx.length).toBeGreaterThan(1200);
+      const thin = record('card.fog.thin', f);
+      expect(thin.underPx.length).toBeGreaterThan(150);
+      const c = cellsFor('card.fog.thin')[0];
+      const body = thin.overPx.filter(([x, y]) => x - c.x > 9 && x - c.x < 31 && y - c.y > 8 && y - c.y < 30);
+      expect(body.length).toBe(0);
     }
   });
   it('fire rock starts at least three squares away from its target and lands on it', () => {

@@ -29,11 +29,12 @@ function sprite(src: string): Promise<HTMLImageElement | null> {
   return ready.decode().then(() => ready, () => null);
 }
 
-export default function WeirdVfx({ state, shots, orientation, pieceSrc, playOnMount = false }: {
+export default function WeirdVfx({ state, shots, orientation, pieceSrc, playOnMount = false, fog }: {
   state: WeirdState;
   shots: VfxShots | null;
   orientation: Board['orientation'];
   playOnMount?: boolean;
+  fog?: Record<string, 'thin' | 'thick'>;
   pieceSrc: (code: PieceCode) => string;
 }) {
   const anchor = useRef<HTMLSpanElement>(null);
@@ -130,7 +131,7 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, playOnMo
   }, [shots, ready]);
 
   // Ambient layers keep their phase when an unrelated turn changes the overlay list.
-  const loops = loopsOf(state);
+  const loops = loopsOf(state, fog);
   const warnings = warningsOf(state);
   const loopKey = JSON.stringify([loops, warnings]);
   const epochs = useRef(new Map<string, number>());

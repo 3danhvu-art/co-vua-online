@@ -18,6 +18,8 @@ import * as warnTile from './pixelfx/fx/weird/warn-tile.js';
 import * as pit from './pixelfx/fx/weird/pit.js';
 import * as pitFall from './pixelfx/fx/weird/pit-fall.js';
 import * as quakeFloor from './pixelfx/fx/weird/quake-floor.js';
+import * as cardFx from './pixelfx/fx/weird/card-fx.js';
+import * as fogTile from './pixelfx/fx/weird/fog-tile.js';
 import { pixelfx } from './bridge';
 import { ASH, CRUST, LAVA, STONE, WHITE } from './palette';
 import { dashes, diamond, type Effect, rnd, sign, type Sprite } from './pixels';
@@ -265,11 +267,21 @@ export const STATUS: Record<string, Effect> = {
   'status.fear': status('fear'),
   'status.boost': status('boost'),
   'status.wait': status('wait'),
+  'status.chill': status('chill'),
+  'status.revive': status('revive'),
+  'status.reviveKiller': status('reviveKiller'),
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [`status.burn.${n}`, status('burn', n)])),
 };
 
 // The fifth stack: the burn bar burns away. Play it together with death.burned on the same square.
 const burnout = pixelfx('status.burnout', burnOut, { fps: 12, frames: 10, still: 2, seeds: [3] });
+
+/* ---------- WeirdChess card cast & card-event one-shots and two-perspective fog ---------- */
+const card = (name: string, kind: string, frames: number, still: number, multi?: { margin: number }) =>
+  pixelfx(name, cardFx, { fps: 12, frames, still, seeds: [1, 4], options: { kind, frames }, ...(multi ? { multi } : {}) });
+
+const fogLoop = (mode: 'thin' | 'thick') =>
+  pixelfx(`card.fog.${mode}`, fogTile, { fps: 8, frames: 16, still: 0, seeds: [1, 2, 3, 4], clip: true, options: { mode } });
 
 /** One-shot effects by name. */
 export const ONE_SHOT: Record<string, Effect> = {
@@ -288,6 +300,23 @@ export const ONE_SHOT: Record<string, Effect> = {
   'ability.struggle': struggle,
   'ability.fear': fear,
   'status.burnout': burnout,
+  'card.stun': card('card.stun', 'stun', 12, 3),
+  'card.weaken': card('card.weaken', 'weaken', 13, 5, MULTI),
+  'card.expose': card('card.expose', 'expose', 12, 5, MULTI),
+  'card.cool.quench': card('card.cool.quench', 'coolQuench', 12, 4),
+  'card.cool.chill': card('card.cool.chill', 'coolChill', 12, 5),
+  'card.cleanse': card('card.cleanse', 'cleanse', 12, 5),
+  'card.shorten': card('card.shorten', 'shorten', 12, 5),
+  'card.breakTile': card('card.breakTile', 'breakTile', 12, 5),
+  'card.shiftTile': card('card.shiftTile', 'shiftTile', 14, 6, MULTI),
+  'card.fog': card('card.fog', 'fogCast', 13, 6, { margin: 24 }),
+  'card.reinforce': card('card.reinforce', 'reinforce', 12, 6),
+  'card.revive': card('card.revive', 'revive', 12, 6),
+  'card.reveal': card('card.reveal', 'reveal', 12, 5),
+  'card.ghostHit': card('card.ghostHit', 'ghostHit', 11, 3),
+  'card.ghostEnd': card('card.ghostEnd', 'ghostEnd', 12, 5, MULTI),
+  'card.bump': card('card.bump', 'bump', 10, 2, MULTI),
+  'card.revived': card('card.revived', 'revived', 14, 6),
 };
 /** Looping effects by name. */
 export const AMBIENT: Record<string, Effect> = {
@@ -296,6 +325,8 @@ export const AMBIENT: Record<string, Effect> = {
   'weather.chill': chill,
   'weather.quake': quake,
   'weather.collapse': collapse,
+  'card.fog.thin': fogLoop('thin'),
+  'card.fog.thick': fogLoop('thick'),
   ...STATUS,
 };
 

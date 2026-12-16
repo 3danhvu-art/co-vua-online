@@ -225,16 +225,20 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
 
   useEffect(() => { void soundManager.preloadWeirdSfx(); }, []);
 
-  // Thời tiết công khai ngay cả khi nước đi bị che hoặc do một lá bài làm đổi lượt.
+  // Thời tiết công khai và các hành động bài/nước giả/hiện hình/hồi sinh hợp lệ theo góc nhìn viewer.
+  const lastHidden = hidden.at(-1) ?? false;
   const vfx: VfxShots | null = useMemo(() => {
     if (!lastPlayed) return null;
     const previous = before(played.length - 1);
-    const events = last
-      ? visibleEffectEvents(previous, lastPlayed.state, lastPlayed.events, viewer)
-      : lastPlayed.events.filter((event) => event.type === 'skill');
-    const shots = shotsOf(previous, lastPlayed.state, last ?? { from: '', to: '' }, events);
+    const baseEvents = lastHidden
+      ? lastPlayed.events.filter((event) => PUBLIC_EVENTS.has(event.type))
+      : lastPlayed.events;
+    const events = visibleEffectEvents(previous, lastPlayed.state, baseEvents, viewer);
+    const seenPrev = viewer === null ? previous : weirdView(previous, viewer);
+    const seenNext = viewer === null ? lastPlayed.state : weirdView(lastPlayed.state, viewer);
+    const shots = shotsOf(seenPrev, seenNext, last ?? { from: '', to: '' }, events);
     return { id: moves.length, shots, sounds: turnSounds(events, previous.extra !== null) };
-  }, [played, last, viewer]);
+  }, [played, last, lastHidden, viewer]);
 
   const skinId = useSfxSkin();
   const prevLenRef = useRef(moves.length);
@@ -318,7 +322,9 @@ export function shownStatus(status: WeirdStatus, state: WeirdState, viewer: Colo
 
 /** Hiệu ứng một lần của nước cuối, bỏ sự kiện về quân / ô viewer không thấy (như nhật ký, eventHidden). */
 export function shownShots(before: WeirdState, after: WeirdState, move: MoveInput, events: readonly WeirdEvent[], viewer: Color | null): Shot[] {
-  return shotsOf(before, after, move, visibleEffectEvents(before, after, events, viewer));
+  const seenBefore = viewer === null ? before : weirdView(before, viewer);
+  const seenAfter = viewer === null ? after : weirdView(after, viewer);
+  return shotsOf(seenBefore, seenAfter, move, visibleEffectEvents(before, after, events, viewer));
 }
 
 function visibleEffectEvents(before: WeirdState, after: WeirdState, events: readonly WeirdEvent[], viewer: Color | null) {
