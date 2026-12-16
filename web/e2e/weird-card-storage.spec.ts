@@ -39,7 +39,7 @@ async function checkDownload(page: Page, key: string, raw: string) {
 for (const [route, key, fields, oldDeck] of [
   ['/weird', 'co-vua:weird-chung-may', { v: 3 }, legacy],
   ['/weird-bot', 'co-vua:weird-may', { v: 1, human: 'w', level: 'easy' }, compatibleCodes],
-] as const) test(`${route}: bảo toàn ván cũ, xuất bản sao và tiếp tục đúng v2`, async ({ page }) => {
+] as const) test(`${route}: bảo toàn ván cũ, xuất bản sao và tạo ván mới theo v3`, async ({ page }) => {
   // The second old record has a legal 20-card deck in both versions. It must still not be replayed under new rules.
   if (route === '/weird-bot') expect(deckErrors(oldDeck as Deck)).toEqual([]);
   const old = JSON.stringify({ ...fields, white: LOADOUTS.w, black: LOADOUTS.b, seed: 7,
@@ -60,7 +60,7 @@ for (const [route, key, fields, oldDeck] of [
     await button(page, 'Bắt đầu ván').click();
   } else await button(page, 'Bắt đầu').click();
 
-  await expect.poll(async () => JSON.parse((await read(page, key))!)).toMatchObject({ cardRules: 2 });
+  await expect.poll(async () => JSON.parse((await read(page, key))!)).toMatchObject({ cardRules: 3 });
   expect(JSON.parse((await read(page, archive(key)))!)).toEqual([old]);
   await page.reload();
   await expect(page.getByLabel('Bài trên tay')).toBeVisible();

@@ -53,19 +53,22 @@ describe('Hạ Nhiệt', () => {
     expect(reach).toContain('a3');
     expect(reach).not.toContain('a4');
 
-    // Hết lượt 1 của Trắng: chill 3→2.
+    // Hết lượt kích hoạt vẫn còn đủ 3 lượt.
     s = ok(s, { from: 'a1', to: 'a3' }).state;
-    expect(at(s, 'a3')!.chill).toBe(2);
+    expect(at(s, 'a3')!.chill).toBe(3);
     s = ok(s, { from: 'h7', to: 'h6' }).state;
-    // Lượt 2: vẫn tối đa 2 ô; đi hết lượt 2: 2→1.
+    // Lượt kế đầu tiên giảm từ 3 còn 2.
     expect(legalMoves(s).filter((m) => nameOf(m.from) === 'a3').map((m) => nameOf(m.to))).not.toContain('a6');
     s = ok(s, { from: 'a3', to: 'a5' }).state;
-    expect(at(s, 'a5')!.chill).toBe(1);
+    expect(at(s, 'a5')!.chill).toBe(2);
     s = ok(s, { from: 'h6', to: 'h5' }).state;
-    // Lượt 3: vẫn tối đa 2 ô; đi hết lượt 3: 1→0.
+    // Lượt kế thứ hai giảm từ 2 còn 1.
     expect(legalMoves(s).filter((m) => nameOf(m.from) === 'a5').map((m) => nameOf(m.to))).not.toContain('h5');
     s = ok(s, { from: 'a5', to: 'b5' }).state;
-    expect(at(s, 'b5')!.chill).toBe(0);
+    expect(at(s, 'b5')!.chill).toBe(1);
+    s = ok(s, { from: 'h5', to: 'h4' }).state;
+    s = ok(s, { from: 'b5', to: 'b4' }).state;
+    expect(at(s, 'b4')!.chill).toBe(0);
   });
 });
 

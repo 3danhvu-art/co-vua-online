@@ -1,5 +1,5 @@
 import {
-  type CSSProperties, type PointerEvent, useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
+  createContext, useContext, type CSSProperties, type PointerEvent, useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { CARD_INFO, type CardCode, type Color } from 'shared';
@@ -23,12 +23,18 @@ function fanStyle(index: number, count: number): CSSProperties {
   } as CSSProperties;
 }
 
+export const LegacyCardTiming = createContext(false);
+export const cardDescription = (code: CardCode, legacy?: boolean) =>
+  legacy && (code === 'fog' || code === 'reinforce' || code === 'cool' || code === 'revive')
+    ? `card.${code}.legacy` as const : CARD[code].text;
+
 export function CardFace({ code, variant = 'hand', active = true }: {
   code: CardCode;
   variant?: 'hand' | 'preview' | 'setup';
   active?: boolean;
 }) {
   const { t } = useLocale();
+  const legacy = useContext(LegacyCardTiming);
   const { category } = CARD[code];
   const { group, costsMove } = CARD_INFO[code];
   return (
@@ -49,7 +55,7 @@ export function CardFace({ code, variant = 'hand', active = true }: {
       <span className="wcw-card-art-slot">
         <img className="wcw-card-emblem" src={cardIcon(code)} alt="" draggable={false} />
       </span>
-      <span className="wcw-card-effect">{t(CARD[code].text)}</span>
+      <span className="wcw-card-effect">{t(cardDescription(code, legacy))}</span>
     </span>
   );
 }

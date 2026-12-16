@@ -25,7 +25,7 @@ export const revive: CardEffect = {
     const square = parseSquare(input.targets![0])!;
     const piece = state.board[square]!;
     const board = [...state.board];
-    board[square] = { ...piece, revive: REVIVE_MARK_TURNS };
+    board[square] = { ...piece, revive: REVIVE_MARK_TURNS, ...(!state.cards?.legacyTiming && { fresh: 'revive' as const }) };
     return { state: { ...state, board }, events: [] };
   },
 };

@@ -12,14 +12,14 @@ const ok = (state: WeirdState, action: WeirdAction): Played => {
 };
 
 describe('Suy Giảm', () => {
-  it('boost 2→1, revive 3→1, stun 1→2, chill 3→4, cháy 4 giữ 4 (không thiêu), quân không hiệu ứng giữ nguyên; tính nước', () => {
+  it('boost 2→1, revive 3→2, stun 1→2, chill 3→4, cháy 4 giữ 4 (không thiêu), quân không hiệu ứng giữ nguyên; tính nước', () => {
     const s = withHand(
       setup('k7/pppp4/8/8/8/8/8/4K3 w - - 0 1', {}, { a7: { boost: 2, revive: 3 }, b7: { stun: 1, weak: 1 }, c7: { burn: 4, fear: 2, chill: 3 } }),
       'w',
       ['weaken'],
     );
     const r = ok(s, { card: 'weaken', hand: 0, targets: [] });
-    expect(at(r.state, 'a7')).toMatchObject({ boost: 1, revive: 1, stun: 0 });
+    expect(at(r.state, 'a7')).toMatchObject({ boost: 1, revive: 2, stun: 0 });
     expect(at(r.state, 'b7')).toMatchObject({ stun: 2, weak: 2 });
     expect(at(r.state, 'c7')).toMatchObject({ burn: 4, fear: 3, chill: 4 });
     expect(at(r.state, 'd7')).toMatchObject({ boost: 0, revive: 0, stun: 0, weak: 0, fear: 0, burn: 0, chill: 0 });

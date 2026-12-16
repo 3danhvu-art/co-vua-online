@@ -20,9 +20,9 @@ import { nextInt } from '../../../src/weird/weather/rng';
 import { kits } from '../kits';
 
 export const LIMIT = 192;
-export const digest = (state: WeirdState) => createHash('sha256').update(JSON.stringify(state)).digest('hex');
+export const digest = (state: WeirdState) => createHash('sha256').update(JSON.stringify(state, (key, value) => key === 'legacyTiming' ? undefined : value)).digest('hex');
 
-export function start(id: number) {
+export function start(id: number, cardRules: 2 | 3 = 2) {
   const pair = Math.floor(id / 2);
   const climate = ['ice','lava','disaster'][pair % 3];
   let seed = 8100000 + pair * 1000;
@@ -37,7 +37,7 @@ export function start(id: number) {
     assert.deepEqual(loadoutErrors(c, load[c]), []);
     assert.deepEqual(deckErrors(decks[c]), []);
   }
-  const state = newWeirdGame(load, { seed, decks });
+  const state = newWeirdGame(load, { seed, decks, cardRules });
   return { info: { id, seed, climate, white, black, wDeck: w }, state };
 }
 

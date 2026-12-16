@@ -295,6 +295,9 @@ describe('Weird engine', () => {
     resumed = ok(resumed, { from: 'b8', to: 'a8' });
     resumed = ok(resumed, pass);
     resumed = ok(resumed, { from: 'a8', to: 'b8' });
+    expect(resumed.cards?.ghost?.turns).toBe(1);
+    resumed = ok(resumed, pass);
+    resumed = ok(resumed, { from: 'b8', to: 'a8' });
     expect(resumed.cards?.ghost).toBeNull();
     const after = analyseWeird(resumed, { mode: 'review', maxDepth: 2 });
     expect(after.specialActions).toBeUndefined();

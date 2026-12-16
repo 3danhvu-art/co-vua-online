@@ -107,7 +107,7 @@ describe('chooseBotTurn', () => {
       { card: 'reinforce', hand: 0, targets: ['d2'], piece: 'n' },
       { ghost: { from: 'g1', to: 'f3' } },
     ]);
-    for (let turn = 1; turn < 3; turn++) {
+    for (let turn = 1; turn <= 3; turn++) {
       expect(state.turn).toBe('b');
       state = ok(state, turn % 2 === 1 ? { from: 'a8', to: 'b8' } : { from: 'b8', to: 'a8' }).state;
       expect(state.cards!.ghost?.color).toBe('w');
@@ -119,7 +119,7 @@ describe('chooseBotTurn', () => {
       }
       state = applyAll(state, turnOf(state, 'medium'));
     }
-    state = ok(state, { from: 'a8', to: 'b8' }).state;
+    state = ok(state, { from: 'b8', to: 'a8' }).state;
     // Hết 3 lượt: pha đi giả kết thúc đầu lượt kế, máy đi nước thật.
     expect(state.cards!.ghost).toBeNull();
     expect(turnOf(state, 'medium').at(-1)).toSatisfy(isMoveAction);

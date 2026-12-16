@@ -27,7 +27,7 @@ const place = (state: WeirdState, targets: string[], piece: 'p' | 'n' | 'b' | 'r
   ok(ok(state, { card: 'reinforce', hand: 0, targets, piece }).state, { ghost: fake ?? null });
 
 describe('Trợ Quân', () => {
-  it('đặt Hậu ở d3: chờ 8 lượt, vào ngay lượt 1 đi giả; đối thủ thấy Tốt không có số chờ, chủ thấy Hậu', () => {
+  it('đặt Hậu ở d3: chờ 8 lượt, đi giả ngay khi đặt; đối thủ thấy Tốt không có số chờ, chủ thấy Hậu', () => {
     const s = withHand(setup(FEN), 'w', ['reinforce']);
     const cast = ok(s, { card: 'reinforce', hand: 0, targets: ['d3'], piece: 'q' });
     expect(cast.state.turn).toBe('w');
@@ -36,11 +36,11 @@ describe('Trợ Quân', () => {
 
     const r = ok(cast.state, { ghost: null });
     expect(r.state.turn).toBe('b');
-    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 7, at: {}, pieceId: 'Rw1' });
-    expect(at(r.state, 'd3')).toMatchObject({ id: 'Rw1', color: 'w', type: 'q', masked: true, wait: 7 });
-    // Đối thủ thấy Tốt đang chờ, số chờ cố định 1 (thật là 7).
+    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 8, at: {}, pieceId: 'Rw1' });
+    expect(at(r.state, 'd3')).toMatchObject({ id: 'Rw1', color: 'w', type: 'q', masked: true, wait: 8 });
+    // Đối thủ thấy Tốt đang chờ, số chờ cố định 1 (thật là 8).
     expect(at(weirdView(r.state, 'b'), 'd3')).toMatchObject({ id: 'Rw1', type: 'p', wait: 1, masked: true });
-    expect(at(weirdView(r.state, 'w'), 'd3')).toMatchObject({ type: 'q', wait: 7, masked: true });
+    expect(at(weirdView(r.state, 'w'), 'd3')).toMatchObject({ type: 'q', wait: 8, masked: true });
   });
 
   it('Hậu đang chờ không chiếu Vua dù đứng trên đường chéo', () => {
@@ -63,9 +63,12 @@ describe('Trợ Quân', () => {
   });
 
   it('thời gian chờ theo loại quân: Tốt 1, Mã 3, Tượng 5, Xe 5, Hậu 8; hết chờ hiện loại thật và đi được', () => {
-    // Mã: chờ 3 lượt (lượt 1 đặt + giả, lượt 2 giả, lượt 3 giả → hiện Mã).
+    // Mã chờ đủ 3 lượt sau lượt đặt.
     const s = withHand(setup(FEN), 'w', ['reinforce']);
-    let cur = place(s, ['d3'], 'n').state; // xong lượt 1, wait 2
+    let cur = place(s, ['d3'], 'n').state; // xong lượt đặt
+    expect(at(cur, 'd3')!.wait).toBe(3);
+    cur = ok(cur, { from: 'a7', to: 'a6' }).state;
+    cur = ok(cur, { ghost: null }).state;
     expect(at(cur, 'd3')).toMatchObject({ masked: true, wait: 2 });
     cur = ok(cur, { from: 'a8', to: 'b8' }).state;
     expect(legalMoves(cur).filter((m) => m.from === sq('d3'))).toEqual([]); // quân chờ đứng yên
@@ -142,14 +145,17 @@ describe('Trợ Quân', () => {
     expect(targetsOf(black)).toContain('b8');
     expect(targetsOf(black)).not.toContain('b3');
     expect(playAction(black, { card: 'reinforce', hand: 0, targets: ['b8'], piece: 'p' })).toBeNull();
-    expect(at(place(black, ['b8'], 'r').state, 'b8')).toMatchObject({ id: 'Rb1', wait: 4 });
+    expect(at(place(black, ['b8'], 'r').state, 'b8')).toMatchObject({ id: 'Rb1', wait: 5 });
   });
 
-  it('Tốt đặt ở hàng 2 chờ 1 lượt (ngay lượt đặt), hết lượt đó hiện Tốt và còn quyền đi 2 ô', () => {
+  it('Tốt đặt ở hàng 2 chờ 1 lượt (sau lượt đặt), hết lượt đó hiện Tốt và còn quyền đi 2 ô', () => {
     const s = withHand(setup(FEN), 'w', ['reinforce']);
     const cast = ok(s, { card: 'reinforce', hand: 0, targets: ['c2'], piece: 'p' }).state;
     expect(at(cast, 'c2')).toMatchObject({ type: 'p', moved: false, wait: 1, masked: true });
-    const revealed = ok(cast, { ghost: null });
+    const activation = ok(cast, { ghost: null });
+    expect(at(activation.state, 'c2')!.wait).toBe(1);
+    expect(activation.state.cards!.ghost?.turns).toBe(1);
+    const revealed = ok(ok(activation.state, { from: 'a7', to: 'a6' }).state, { ghost: null });
     expect(revealed.events).toContainEqual({ type: 'reveal', piece: 'Rw1', square: 'c2', as: 'p' });
     const after = ok(revealed.state, { from: 'a8', to: 'b8' }).state;
     expect(after.cards!.ghost).toBeNull();
@@ -160,8 +166,8 @@ describe('Trợ Quân', () => {
     const s = withHand(setup(FEN), 'w', ['reinforce']);
     const placed = place(s, ['d3'], 'q').state;
     const r = ok(withHand(placed, 'b', ['expose']), { card: 'expose', hand: 0, targets: ['e1', 'd3'] });
-    expect(at(r.state, 'd3')).toMatchObject({ type: 'q', masked: true, known: true, wait: 7 });
-    expect(at(weirdView(r.state, 'b'), 'd3')).toMatchObject({ type: 'q', wait: 7, masked: true });
+    expect(at(r.state, 'd3')).toMatchObject({ type: 'q', masked: true, known: true, wait: 8 });
+    expect(at(weirdView(r.state, 'b'), 'd3')).toMatchObject({ type: 'q', wait: 8, masked: true });
     // known nằm trong khoá thế cờ.
     const { seen: _seen, ...rest } = r.state;
     const unknown = withSeen({ ...rest, board: rest.board.map((p) => (p?.known ? { ...p, known: undefined } : p)) });

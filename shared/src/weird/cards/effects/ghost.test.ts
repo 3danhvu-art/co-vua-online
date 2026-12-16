@@ -32,7 +32,7 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
 
     const r = ok(card.state, { ghost: { from: 'g1', to: 'f3' } });
     expect(r.state.turn).toBe('b');
-    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 2, at: { g1: sq('f3') }, pieceId: 'Rw1' });
+    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 3, at: { g1: sq('f3') }, pieceId: 'Rw1' });
     const black = weirdView(r.state, 'b');
     expect(at(black, 'f3')).toMatchObject({ id: 'g1', type: 'n', color: 'w' });
     expect(at(black, 'g1')).toBeNull();
@@ -49,8 +49,8 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     const start = hands('k7/7p/8/8/8/8/7P/4K1N1 w - - 0 1', ['reinforce']);
     const knight = ghosted(start, 'g1', 'f3', 'a1', 'n').state;
     const queen = ghosted(start, 'g1', 'f3', 'a1', 'q').state;
-    expect(weirdView(knight, 'w').cards?.ghost?.turns).toBe(2);
-    expect(weirdView(queen, 'w').cards?.ghost?.turns).toBe(7);
+    expect(weirdView(knight, 'w').cards?.ghost?.turns).toBe(3);
+    expect(weirdView(queen, 'w').cards?.ghost?.turns).toBe(8);
     // shared build không nạp DOM lib, nhưng Worker dùng structured clone cho payload.
     const clone = (globalThis as typeof globalThis & { structuredClone<T>(value: T): T }).structuredClone;
     const seen = clone(weirdHintSnapshot(knight));
@@ -83,7 +83,7 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     expect(cardBlocked(exposed, 'cool')).toBe('turnCardUsed');
     const ended = ok(exposed, { ghost: null });
     expect(ended.state.turn).toBe('b');
-    expect(ended.state.cards!.ghost).toEqual({ color: 'w', turns: 1, at: { g1: sq('f3') }, pieceId: 'Rw1' });
+    expect(ended.state.cards!.ghost).toEqual({ color: 'w', turns: 2, at: { g1: sq('f3') }, pieceId: 'Rw1' });
     // Đối thủ không đi được nước giả.
     expect(playAction(ended.state, { ghost: null })).toBeNull();
   });
@@ -95,7 +95,10 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     r = ok(r.state, { ghost: null });
     r = ok(r.state, { from: 'b8', to: 'a8' });
     r = ok(r.state, { ghost: null });
-    // Nước giả thứ 3 xong: quân Trợ Quân đã hiện, bóng giả vẫn còn suốt lượt Đen.
+    expect(r.state.cards!.ghost?.turns).toBe(1);
+    r = ok(r.state, { from: 'h7', to: 'h6' });
+    r = ok(r.state, { ghost: null });
+    // Hết lượt chờ thứ 3: quân Trợ Quân đã hiện, bóng giả vẫn còn suốt lượt Đen.
     expect(r.events.some((e) => e.type === 'ghostEnd')).toBe(false);
     expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 0, at: { g1: sq('f3') }, pieceId: 'Rw1' });
     expect(r.state.turn).toBe('b');
@@ -186,7 +189,7 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     expect(at(r.state, 'g1')).toMatchObject({ id: 'g1', type: 'n' });
     expect(r.events).toContainEqual({ type: 'ghostHit', piece: 'g1', square: 'f3' });
     expect(r.events.some((e) => e.type === 'capture')).toBe(false);
-    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 2, at: {}, pieceId: 'Rw1' });
+    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 3, at: {}, pieceId: 'Rw1' });
     expect(at(weirdView(r.state, 'b'), 'g1')).toMatchObject({ id: 'g1' });
     expect(r.state.turn).toBe('w');
   });
@@ -198,7 +201,7 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     expect(at(r.state, 'g1')).toMatchObject({ type: 'r', color: 'b' });
     expect(r.events).toContainEqual(expect.objectContaining({ type: 'capture', target: 'g1', square: 'g1' }));
     expect(r.state.cards!.b.energy).toBe(before.cards!.b.energy + 3);
-    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 2, at: {}, pieceId: 'Rw1' });
+    expect(r.state.cards!.ghost).toEqual({ color: 'w', turns: 3, at: {}, pieceId: 'Rw1' });
   });
 
   it('quân Trợ Quân bị ăn: kết thúc pha đi giả ngay', () => {
@@ -215,28 +218,29 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     const s = hands('r6k/8/8/8/8/8/8/4K1N1 w - - 0 1', ['reinforce']);
     // Đặt Mã Trợ Quân ở d2 (chờ 3 lượt) rồi đi giả g1-f3.
     const t1 = ghosted(s, 'g1', 'f3', 'd2', 'n').state;
-    expect(t1.cards!.ghost).toEqual({ color: 'w', turns: 2, at: { g1: sq('f3') }, pieceId: 'Rw1' });
+    expect(t1.cards!.ghost).toEqual({ color: 'w', turns: 3, at: { g1: sq('f3') }, pieceId: 'Rw1' });
     // Đen Ra1 chiếu Vua Trắng e1 → pha đi giả tạm ngắt, bóng giả thu về.
     const checked = ok(t1, { from: 'a8', to: 'a1' });
     expect(checked.events).toContainEqual({ type: 'ghostEnd', color: 'w', pieces: [{ id: 'g1', from: 'f3', to: 'g1' }] });
-    expect(checked.state.cards!.ghost).toEqual({ color: 'w', turns: 2, at: {}, pieceId: 'Rw1', paused: true });
+    expect(checked.state.cards!.ghost).toEqual({ color: 'w', turns: 3, at: {}, pieceId: 'Rw1', paused: true });
     expect(weirdView(checked.state, 'b').cards?.ghost)
       .toEqual({ color: 'w', turns: Infinity, at: {}, pieceId: '', paused: true });
     expect(checked.state.turn).toBe('w');
     expect(playAction(checked.state, { ghost: null })).toBeNull();
-    // Trắng giải chiếu bằng nước thật (Ke1-e2): quân Trợ Quân vẫn đếm chờ (2→1), ghost mở lại để quay về pha đi giả!
+    // Trắng giải chiếu bằng nước thật (Ke1-e2): quân Trợ Quân vẫn đếm chờ (3→2), ghost mở lại để quay về pha đi giả!
     const escaped = ok(checked.state, { from: 'e1', to: 'e2' });
-    expect(at(escaped.state, 'd2')).toMatchObject({ masked: true, wait: 1 });
-    expect(escaped.state.cards!.ghost).toEqual({ color: 'w', turns: 1, at: {}, pieceId: 'Rw1' });
-    // Đen đi nước thường không chiếu: lượt kế của Trắng tiếp tục đi nước giả cuối!
+    expect(at(escaped.state, 'd2')).toMatchObject({ masked: true, wait: 2 });
+    expect(escaped.state.cards!.ghost).toEqual({ color: 'w', turns: 2, at: {}, pieceId: 'Rw1' });
+    // Đen đi nước thường không chiếu: lượt kế của Trắng tiếp tục đi nước giả.
     const blackQuiet = ok(escaped.state, { from: 'h8', to: 'g8' }).state;
     expect(blackQuiet.turn).toBe('w');
     expect(playAction(blackQuiet, { from: 'e2', to: 'e3' })).toBeNull();
-    const lastFake = ok(blackQuiet, { ghost: { from: 'g1', to: 'f3' } });
+    const second = ok(blackQuiet, { ghost: null }).state;
+    const lastFake = ok(ok(second, { from: 'g8', to: 'f8' }).state, { ghost: { from: 'g1', to: 'f3' } });
     expect(lastFake.events).toContainEqual({ type: 'reveal', piece: 'Rw1', square: 'd2', as: 'n' });
     expect(lastFake.state.cards!.ghost!.turns).toBe(0);
     // Đen đi thêm 1 nước → đầu lượt Trắng kết thúc hẳn pha đi giả.
-    const resumed = ok(lastFake.state, { from: 'g8', to: 'h8' });
+    const resumed = ok(lastFake.state, { from: 'f8', to: 'g8' });
     expect(resumed.state.cards!.ghost).toBeNull();
     expect(ok(resumed.state, { from: 'd2', to: 'e4' }).state.turn).toBe('b');
   });
@@ -330,8 +334,11 @@ describe('Trợ Quân đi giả (kết hợp Lượt Ma)', () => {
     let state = g;
     for (const a of actions) state = ok(state, a).state;
     const replayed = replayWeird(LOADOUTS, actions, seed, decks);
-    expect(replayed.state.cards!.ghost).toEqual({ color: 'w', turns: 1, at: { g1: sq('f3'), b1: sq('c3') }, pieceId: 'Rw1' });
+    expect(replayed.state.cards!.ghost).toEqual({ color: 'w', turns: 2, at: { g1: sq('f3'), b1: sq('c3') }, pieceId: 'Rw1' });
     expect(replayed.state.cards).toEqual(state.cards);
+    const legacy = replayWeird(LOADOUTS, actions, seed, decks, 2).state;
+    expect(legacy.cards!.ghost?.turns).toBe(1);
+    expect(at(legacy, 'a3')?.wait).toBe(1);
     expect(replayed.state.seen).toEqual(state.seen);
     const black = weirdView(replayed.state, 'b');
     expect(at(black, 'c3')).toMatchObject({ id: 'b1' });

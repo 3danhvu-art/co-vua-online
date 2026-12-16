@@ -3,7 +3,7 @@ import { crown } from './abilities/struggle';
 import { live, other, parseSquare, step, type Piece, type PieceType, type WeirdState } from './board';
 import { cardPotential, emptyFactors, total, type SideFactors, type WeirdFactors } from './factors';
 import { envOf, warnings } from './weather/env';
-import { isGhostActive, legalMoves } from './game';
+import { isGhostActive, legalMoves, placingReinforcement } from './game';
 import { abilityCandidates, applyMove, inCheck, type Applied, type WeirdMove } from './moves';
 
 export const PIECE_VALUE: Record<PieceType, number> = { p: 100, z: 65, n: 310, b: 330, r: 500, q: 900, k: 0 };
@@ -211,7 +211,7 @@ export function scoreTactics(state: WeirdState, { sides, reach, zones }: Positio
   if (ghost) scores[state.turn].tempo -= LOST_TURN;
   const phase = state.cards?.ghost;
   if (phase && !phase.paused && Number.isFinite(phase.turns)) {
-    const remaining = phase.turns - Number(ghost);
+    const remaining = phase.turns - Number(ghost && !placingReinforcement(state));
     scores[phase.color].tempo -= 4 * Math.min(3, Math.max(0, remaining));
   }
   // Bỏ lượt sau Phục Sinh đồng thời tiêu một lượt chờ. Không phạt trùng.

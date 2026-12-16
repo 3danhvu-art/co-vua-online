@@ -1,10 +1,26 @@
-import { other, type WeirdState } from '../board';
+import { other, type Piece, type WeirdState } from '../board';
 import type { WeirdEvent } from '../moves';
 import { nextInt } from './rng';
 import { fireSkill, frozen, kill, planSkill, type Tick } from './skills';
 import { SKILLS_OF } from './types';
 
 type State = Omit<WeirdState, 'seen'>;
+
+/** Chỉ chạy khi đã kết thúc cả lượt. Thời tiết mới sẽ được phát động sau bước này. */
+export function tickPiece(p: Piece, frozen: boolean, legacy = false): Piece {
+  const statuses = !frozen && (p.stun || p.weak || p.chill);
+  const mark = !legacy && p.revive > 0;
+  if (!statuses && !mark && !p.fresh) return p;
+  const next = { ...p };
+  if (statuses) {
+    next.stun = Math.max(0, p.stun - 1);
+    next.weak = Math.max(0, p.weak - 1);
+    if (p.fresh !== 'chill') next.chill = Math.max(0, p.chill - 1);
+  }
+  if (mark && p.fresh !== 'revive') next.revive--;
+  delete next.fresh;
+  return next;
+}
 
 /** Nhịp thời tiết giữa hai nước (gọi khi lượt vừa đổi bên và có thời tiết). */
 export function advanceWeather(state: State, project = false): { state: State; events: WeirdEvent[] } {
@@ -19,9 +35,7 @@ export function advanceWeather(state: State, project = false): { state: State; e
   // 1. Bộ đếm của bên vừa đi.
   let ice = frozen(tick.weather);
   tick.board.forEach((p, i) => {
-    if (p?.color === mover && !ice.has(i) && (p.stun || p.weak || p.chill)) {
-      tick.board[i] = { ...p, stun: Math.max(0, p.stun - 1), weak: Math.max(0, p.weak - 1), chill: Math.max(0, p.chill - 1) };
-    }
+    if (p?.color === mover) tick.board[i] = tickPiece(p, ice.has(i), state.cards?.legacyTiming);
   });
   // 2. Rơi hố.
   const holes = new Set(tick.weather.tiles.filter((t) => t.skill === 'collapse').flatMap((t) => t.squares));

@@ -83,7 +83,7 @@ function analysisSnapshot(state: WeirdState, side?: WeirdState['turn']): WeirdHi
   if (!side && state.cards && !state.cards.fog && !state.cards.ghost && !state.cards.pendingRevive) {
     const { w, b } = state.cards.skipTurns;
     if (w || b || view.board.some(p => p?.revive)) {
-      view.cards = { ...initCards({ w: [], b: [] }, 0), rng: 0, skipTurns: { w, b } };
+      view.cards = { ...initCards({ w: [], b: [] }, 0, state.cards.legacyTiming ? 2 : 3), rng: 0, skipTurns: { w, b } };
     }
   }
   const { seen: _seen, weather, ...visible } = view;

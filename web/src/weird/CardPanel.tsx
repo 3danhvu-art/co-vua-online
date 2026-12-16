@@ -9,7 +9,7 @@ import { PixelDialog } from '../ui/components';
 import { CARD, cardIcon } from '../ui/game-data';
 import { EnergyBar, OpponentCards } from '../ui/weird';
 import type { WeirdCardSlots } from '../ui/weird-play';
-import CardFan, { CardBackFace, CardBackFan, CardFace } from './CardFan';
+import CardFan, { CardBackFace, CardBackFan, CardFace, cardDescription, LegacyCardTiming } from './CardFan';
 
 /** Chữ ngắn cho lý do lá không đánh được. */
 export const blockText = (block: CardBlock, t: Translate) => t(`cards.block.${block}` as const);
@@ -185,7 +185,7 @@ export default function CardPanel({
   }
 
   return (
-    <>
+    <LegacyCardTiming.Provider value={!!cards.legacyTiming}>
       {children({
         energy: <EnergyBar points={mine.energy / 2} />,
         backs: <CardBackFan count={cards[enemy].hand.length} animate={animateMode === 'live'} />,
@@ -209,6 +209,13 @@ export default function CardPanel({
               <span>{t('cards.deckLeft', mine.deck.length)}</span>
               <span>{t('cards.played', mine.played, MAX_PLAYED)}</span>
             </p>
+            {cards.fog && (
+              <p className="wcw-card-counts">
+                {cards.legacyTiming
+                  ? t('weather.active', t('card.fog'), cards.fog.left)
+                  : t('cards.fogTurns', t(cards.fog.color === 'w' ? 'white' : 'black'), cards.fog.left)}
+              </p>
+            )}
             {mine.queue.length > 0 && (
               <button className="wc-btn" data-queue-btn="true" disabled={!canSwap} onClick={() => setSwapping(true)}>
                 {t('cards.queue', mine.queue.length)}
@@ -244,7 +251,7 @@ export default function CardPanel({
       >
         {previewed && (
           <>
-            <p>{t(CARD[previewed].text)}</p>
+            <p>{t(cardDescription(previewed, cards.legacyTiming))}</p>
             {previewIndex !== null && reasons[previewIndex] && <p>{reasons[previewIndex]}</p>}
           </>
         )}
@@ -266,7 +273,7 @@ export default function CardPanel({
           <button className="wc-btn" onClick={() => swap({ swap: 'drop' })}>{t('cards.dropNew')}</button>
         </div>
       </PixelDialog>
-    </>
+    </LegacyCardTiming.Provider>
   );
 }
 

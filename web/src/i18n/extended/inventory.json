@@ -1749,7 +1749,7 @@
   },
   {
     "id": "x0872ee766a62",
-    "source": "Trên bàn chỉ được có tối đa 1 hiệu ứng ẩn lớn (Sương Mù hoặc pha đi giả Trợ Quân) cùng lúc.",
+    "source": "Thẻ bài, kỹ năng và thời tiết có hiệu lực ngay. Thời hạn chỉ bắt đầu đếm sau lượt kích hoạt. Mỗi lần chỉ có thể có Sương Mù hoặc pha đi giả Trợ Quân trên bàn.",
     "locations": [
       "web/src/guide/content.ts:202"
     ]
@@ -2038,14 +2038,14 @@
   },
   {
     "id": "x36a4af8a9f03",
-    "source": "Che 4 hàng phía mình suốt 3 lượt",
+    "source": "Che 4 hàng phía mình trong 5 lượt tiếp theo",
     "locations": [
       "web/src/guide/content.ts:335"
     ]
   },
   {
     "id": "x13aac03d25c9",
-    "source": "Phủ sương 4 hàng phía mình suốt 3 lượt (6 nước): đối thủ không thấy quân của bạn nằm trong vùng sương dày.",
+    "source": "Sương che ngay 4 hàng phía bạn. Đối thủ không thấy quân bạn trong sương cho đến hết lượt thứ 5 của bạn sau lượt đánh lá.",
     "locations": [
       "web/src/guide/content.ts:336"
     ]
@@ -3853,7 +3853,7 @@
   },
   {
     "id": "x7613855332b5",
-    "source": "Thời gian chờ & đi giả: Tốt 1 · Mã 3 · Tượng 5 · Xe 5 · Hậu 8 lượt (Tốt không đặt ở hàng cuối).",
+    "source": "Đi giả ngay khi đặt quân. Từ lượt sau của bạn, chờ thêm Tốt 1 · Mã 3 · Tượng 5 · Xe 5 · Hậu 8 lượt. Không đặt Tốt ở hàng cuối.",
     "locations": [
       "web/src/guide/content.ts:317"
     ]
@@ -3874,7 +3874,7 @@
   },
   {
     "id": "x0ac74e92d50a",
-    "source": "Đánh thêm Sương Mù khi sương mình đang chạy sẽ đặt lại thời hạn 3 lượt.",
+    "source": "Đánh lại Sương Mù đặt lại đủ 5 lượt của bạn. Lượt đánh lại không tính.",
     "locations": [
       "web/src/guide/content.ts:337"
     ]

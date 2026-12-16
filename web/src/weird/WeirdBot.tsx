@@ -29,7 +29,7 @@ import { LegacyStorageNotice } from './legacyStorage';
 
 /** `moves`: danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài. */
 type Saved = {
-  v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: typeof CARD_RULES_VERSION; moves: WeirdAction[]; reviewUnlocked?: true;
+  v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: 2 | typeof CARD_RULES_VERSION; moves: WeirdAction[]; reviewUnlocked?: true;
 };
 const KEY = 'co-vua:weird-may';
 

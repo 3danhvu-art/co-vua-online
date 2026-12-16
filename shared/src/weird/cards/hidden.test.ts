@@ -15,7 +15,7 @@ const ok = (state: WeirdState, action: WeirdAction): Played => {
 };
 
 /** Thế cờ có sương của color với thời hạn left. */
-const fogged = (state: WeirdState, color: Color = 'w', left = 6) => withCards(state, (c) => ({ ...c, fog: { color, left } }));
+const fogged = (state: WeirdState, color: Color = 'w', left = 5) => withCards(state, (c) => ({ ...c, fog: { color, left } }));
 
 const move = (from: string, to: string) => ({ from: parseSquare(from)!, to: parseSquare(to)!, kind: 'normal' as const });
 
@@ -35,19 +35,20 @@ describe('Sương Mù: góc nhìn', () => {
     expect(hiddenFrom(s, 'w').size).toBe(0);
   });
 
-  it('Sương Mù hết sau 6 nước; đánh lại khi còn sương thì về 6', () => {
-    const s = withHand(setup('7k/p7/8/8/8/8/P7/7K w - - 0 1'), 'w', ['fog']);
+  it.each(['w', 'b'] as const)('Sương Mù của %s chỉ giảm cuối mỗi lượt trong 5 lượt kế của chủ, đánh lại đặt lại 5', color => {
+    const s = withHand(setup(`7k/p7/8/8/8/8/P7/7K ${color} - - 0 1`), color, ['fog']);
     let r = ok(s, { card: 'fog', hand: 0 });
-    // Lá tính nước là nước thứ nhất trong 6.
-    expect(r.state.cards!.fog).toEqual({ color: 'w', left: 5 });
-    expect(r.state.turn).toBe('b');
-    const plies: [string, string][] = [['h8', 'g8'], ['h1', 'g1'], ['g8', 'h8'], ['g1', 'h1']];
-    for (const [from, to] of plies) r = ok(r.state, { from, to });
-    expect(r.state.cards!.fog).toEqual({ color: 'w', left: 1 });
-    // Nước thứ 6 xoá sương.
-    expect(ok(r.state, { from: 'h8', to: 'g8' }).state.cards!.fog).toBeNull();
-
-    // Đánh lại khi còn sương của mình: đặt lại 6 (rồi nước đánh lá trừ 1 như lần đầu).
+    expect(r.state.cards!.fog).toEqual({ color, left: 5 });
+    const files = 'hgfedc';
+    for (let i = 0; i < 5; i++) {
+      for (const own of [false, true]) {
+        expect(r.state.turn === color).toBe(own);
+        const rank = r.state.turn === 'w' ? '1' : '8';
+        r = ok(r.state, { from: files[i] + rank, to: files[i + 1] + rank });
+        const left = 5 - i - Number(own);
+        expect(r.state.cards!.fog).toEqual(left ? { color, left } : null);
+      }
+    }
     const renew = withHand(fogged(setup('7k/p7/8/8/8/8/P7/7K w - - 0 1'), 'w', 2), 'w', ['fog']);
     expect(ok(renew, { card: 'fog', hand: 0 }).state.cards!.fog).toEqual({ color: 'w', left: 5 });
   });
@@ -180,7 +181,7 @@ describe('hiệu ứng ẩn làm góc nhìn hết nước', () => {
   it('giữ sương khi còn lá cứu lượt, kiểm tra lại sau thao tác không đổi lượt', () => {
     const before = withHand(trapped(), 'b', ['stun', 'cool'], { queue: ['cool'] });
     const { state } = ok(before, { from: 'h6', to: 'h5' });
-    expect(state.cards!.fog?.left).toBe(5);
+    expect(state.cards!.fog?.left).toBe(4);
     for (const to of ['b1', 'b2', 'a2']) expect(playAction(state, { from: 'a1', to })).toBe('forbidden');
     for (const action of [{ swap: 0 }, { card: 'cool', hand: 1, targets: ['a1'] }] as const) {
       const after = ok(state, action).state;

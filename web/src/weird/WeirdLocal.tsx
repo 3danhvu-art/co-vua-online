@@ -33,7 +33,7 @@ import { LegacyStorageNotice } from './legacyStorage';
  */
 type Saved =
   | { v: 2; white: Loadout; black: Loadout; moves: WeirdAction[]; reviewUnlocked?: true }
-  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: typeof CARD_RULES_VERSION; moves: WeirdAction[]; reviewUnlocked?: true };
+  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: 2 | typeof CARD_RULES_VERSION; moves: WeirdAction[]; reviewUnlocked?: true };
 const KEY = 'co-vua:weird-chung-may';
 
 const seedOf = (saved: Saved) => (saved.v === 3 ? saved.seed : undefined);

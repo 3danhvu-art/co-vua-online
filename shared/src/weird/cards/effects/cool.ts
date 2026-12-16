@@ -24,7 +24,8 @@ export const cool: CardEffect = {
       return { state: { ...state, board }, events: [] };
     }
     const chill = Math.max(piece.chill, 3);
-    board[square] = { ...piece, chill };
+    const fresh = piece.color === state.turn && piece.chill <= 3 && !state.cards?.legacyTiming;
+    board[square] = { ...piece, chill, ...(fresh && { fresh: 'chill' as const }) };
     return { state: { ...state, board }, events: [{ type: 'chilled', piece: piece.id, turns: chill }] };
   },
 };

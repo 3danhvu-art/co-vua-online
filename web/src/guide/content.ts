@@ -199,7 +199,7 @@ export const CARD_RULES: readonly string[] = [
   'Khi rút thêm mà tay đã đủ 5 lá, lá mới vào Hàng chờ đổi bài: chọn bỏ 1 lá trên tay để lấy hoặc bỏ lá mới.',
   'Mỗi lượt chỉ được đánh tối đa 1 lá, cả trận đánh tối đa 10 lá. Từ nước thứ 100 (và mỗi 20 nước sau đó), mỗi bên được thưởng thêm 1 lá.',
   'Lá "Không tính nước": đánh trước khi đi cờ và vẫn đi cờ bình thường trong lượt. Lá "Tính nước": thay cho nước đi cờ (không được tạo chiếu Vua đối thủ; khi đang bị chiếu phải giải chiếu).',
-  'Trên bàn chỉ được có tối đa 1 hiệu ứng ẩn lớn (Sương Mù hoặc pha đi giả Trợ Quân) cùng lúc.',
+  'Thẻ bài, kỹ năng và thời tiết có hiệu lực ngay. Thời hạn chỉ bắt đầu đếm sau lượt kích hoạt. Mỗi lần chỉ có thể có Sương Mù hoặc pha đi giả Trợ Quân trên bàn.',
 ];
 
 export const CARD_ENERGY: readonly { piece: PieceCode; name: string; points: string }[] = [
@@ -305,7 +305,7 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     group: 'Tăng viện',
     short: 'Thả 1 quân mới (ẩn Tốt chờ) và đi nước giả toàn bàn',
     text: 'Đặt 1 quân mới vào ô trống trong 3 hàng phía mình (đối thủ thấy như Tốt đang chờ) và đi nước giả toàn bàn suốt thời gian chờ. Nếu Vua bị chiếu ở đầu lượt, pha đi giả tạm ngắt để giải chiếu; quân Trợ Quân chết sẽ kết thúc ngay pha đi giả.',
-    note: 'Thời gian chờ & đi giả: Tốt 1 · Mã 3 · Tượng 5 · Xe 5 · Hậu 8 lượt (Tốt không đặt ở hàng cuối).',
+    note: 'Đi giả ngay khi đặt quân. Từ lượt sau của bạn, chờ thêm Tốt 1 · Mã 3 · Tượng 5 · Xe 5 · Hậu 8 lượt. Không đặt Tốt ở hàng cuối.',
   },
   {
     code: 'fog',
@@ -313,9 +313,9 @@ export const CARD_GUIDES: readonly CardGuideItem[] = [
     glyph: '≈',
     costsMove: true,
     group: 'Ẩn thông tin',
-    short: 'Che 4 hàng phía mình suốt 3 lượt',
-    text: 'Phủ sương 4 hàng phía mình suốt 3 lượt (6 nước): đối thủ không thấy quân của bạn nằm trong vùng sương dày.',
-    note: 'Đánh thêm Sương Mù khi sương mình đang chạy sẽ đặt lại thời hạn 3 lượt.',
+    short: 'Che 4 hàng phía mình trong 5 lượt tiếp theo',
+    text: 'Sương che ngay 4 hàng phía bạn. Đối thủ không thấy quân bạn trong sương cho đến hết lượt thứ 5 của bạn sau lượt đánh lá.',
+    note: 'Đánh lại Sương Mù đặt lại đủ 5 lượt của bạn. Lượt đánh lại không tính.',
   },
   {
     code: 'revive',

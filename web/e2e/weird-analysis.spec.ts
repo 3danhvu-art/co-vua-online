@@ -9,10 +9,10 @@ const white = presetFor('w', PRESETS[0]), black = presetFor('b', PRESETS[0]);
 const loadouts = { w: white, b: black };
 const decks = { w: DECK_PRESETS[1].deck, b: DECK_PRESETS[0].deck };
 
-async function open(page: Page, seed: number, moves: WeirdAction[]) {
+async function open(page: Page, seed: number, moves: WeirdAction[], cardRules = 3) {
   await page.goto('/');
   await signInTestProfile(page);
-  const save = { v: 3, cardRules: 2, white, black, decks, seed, moves };
+  const save = { v: 3, cardRules, white, black, decks, seed, moves };
   await page.evaluate((data) => {
     localStorage.setItem('wc-locale', 'vi');
     localStorage.setItem('wc:tour:weird-match', '1');
@@ -52,7 +52,7 @@ async function runAnalysisWorker(page: Page, requests: WeirdAnalysisRequest[]) {
   }, { workerUrl: '/src/weird/analysis.worker.ts?worker', requests });
 }
 
-test('Weird Review phát dần nước giả Trợ Quân và giữ kết quả khi tua lại', async ({ page }) => {
+test('Weird Review v2 phát dần nước giả Trợ Quân và giữ kết quả khi tua lại', async ({ page }) => {
   const seed = Array.from({ length: 100 }, (_, n) => n + 1).find((n) => handIndex(n, 'reinforce') >= 0)!;
   expect(seed).toBeDefined();
   const moves: WeirdAction[] = [
@@ -61,7 +61,7 @@ test('Weird Review phát dần nước giả Trợ Quân và giữ kết quả k
     { from: 'a5', to: 'a4' }, { from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' },
     { from: 'g2', to: 'g4' }, { from: 'd8', to: 'h4' },
   ];
-  const replay = replayWeird(loadouts, moves, seed, decks);
+  const replay = replayWeird(loadouts, moves, seed, decks, 2);
   expect(weirdStatus(replay.state)).toMatchObject({ over: true, reason: 'checkmate' });
   await page.addInitScript(() => {
     const native = window.Worker;
@@ -88,7 +88,7 @@ test('Weird Review phát dần nước giả Trợ Quân và giữ kết quả k
   const count = () => page.evaluate(() => (window as unknown as {
     weirdReviewWorkers: { created: number; stopped: number; selected: number };
   }).weirdReviewWorkers);
-  await open(page, seed, moves);
+  await open(page, seed, moves, 2);
   await page.getByRole('button', { name: 'Xem lại ván', exact: true }).click();
   await page.getByRole('button', { name: 'Nước sau', exact: true }).click();
   await expect(page.getByText('1 / 11', { exact: true })).toBeVisible();
@@ -127,6 +127,11 @@ test('Weird Hint không chấm điểm khi Sương Mù che đối thủ', async 
   const seed = Array.from({ length: 100 }, (_, n) => n + 1).find((n) => handIndex(n, 'fog') >= 0)!;
   expect(seed).toBeDefined();
   const moves: WeirdAction[] = [{ card: 'fog', hand: handIndex(seed, 'fog') }];
+  // Sáu nước sau khi đánh lá, v2 đã tan sương nhưng v3 vẫn còn 2 lượt Trắng.
+  for (const file of ['a', 'b', 'c']) {
+    moves.push({ from: file + '7', to: file + '6' }, { from: file + '2', to: file + '3' });
+  }
+  expect(replayWeird(loadouts, moves, seed, decks).state.cards?.fog?.left).toBe(2);
   const started = newWeirdGame(loadouts, { seed, decks });
   const p = playAction(started, moves[0]);
   expect(p && p !== 'forbidden' && p.state.cards?.fog?.color).toBe('w');
@@ -203,7 +208,7 @@ test('Weird Bot: chỉ so sánh thẻ với giữ thẻ trong Xem lại, tách n
   expect(weirdStatus(replay.state)).toMatchObject({ over: true, reason: 'checkmate' });
   await page.goto('/');
   await signInTestProfile(page);
-  const save = { v: 1, cardRules: 2, level: 'medium', human: 'b', white, black, decks, seed, moves };
+  const save = { v: 1, cardRules: 3, level: 'medium', human: 'b', white, black, decks, seed, moves };
   await page.evaluate((data) => {
     localStorage.setItem('wc-locale', 'vi');
     localStorage.setItem('wc:tour:weird-match', '1');

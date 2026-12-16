@@ -24,7 +24,7 @@ test('Horrorfic board still opens and completes a pending Revive after the card 
     localStorage.setItem('wc-skin', 'horrorfic-chess');
     localStorage.setItem('wc:tour:weird-match', '1');
     localStorage.setItem('wc:tour:account:e2e-player', '1');
-    localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 3, cardRules: 2, white, black, moves, seed, decks }));
+    localStorage.setItem('co-vua:weird-chung-may', JSON.stringify({ v: 3, cardRules: 3, white, black, moves, seed, decks }));
   }, { white: LOADOUTS.w, black: LOADOUTS.b, moves, seed, decks: DECKS });
 
   await page.goto('/weird');

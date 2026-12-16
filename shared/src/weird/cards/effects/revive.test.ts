@@ -25,12 +25,14 @@ describe('Phục Sinh', () => {
     expect(cast.state.turn).toBe('w');
     expect(at(cast.state, 'd1')!.revive).toBe(2);
 
-    // Lượt 1 Trắng đi, Đen đi → tới đầu lượt 2 Trắng còn 1.
+    // Lượt 1 Trắng đi, Đen đi → tới đầu lượt 2 Trắng còn 2.
     const t2w = ok(ok(cast.state, { from: 'e1', to: 'e2' }).state, { from: 'a8', to: 'b8' }).state;
-    expect(at(t2w, 'd1')!.revive).toBe(1);
-    // Lượt 2 Trắng đi, Đen đi → đầu lượt 3 Trắng hết dấu (0).
+    expect(at(t2w, 'd1')!.revive).toBe(2);
+    // Lượt 2 Trắng đi, Đen đi → đầu lượt 3 Trắng còn 1.
     const t3w = ok(ok(t2w, { from: 'e2', to: 'e1' }).state, { from: 'b8', to: 'a8' }).state;
-    expect(at(t3w, 'd1')!.revive).toBe(0);
+    expect(at(t3w, 'd1')!.revive).toBe(1);
+    const expired = ok(t3w, { from: 'e1', to: 'e2' }).state;
+    expect(at(expired, 'd1')!.revive).toBe(0);
   });
 
   it('ăn lại ĐÚNG quân địch vừa giết quân mang dấu trong 3 lượt → mở pendingRevive quanh ô chết, loại ô có quân/ô thời tiết/Tốt hàng 1&8/ô chiếu Vua địch, phục sinh và mất lượt', () => {

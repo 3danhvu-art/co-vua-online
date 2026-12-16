@@ -14,7 +14,7 @@ for (const level of ['easy', 'medium', 'hard'] as const satisfies readonly BotLe
     const black = presetFor('b', PRESETS[2]);
     const seed = 7;
     const decks = { w: DECK_PRESETS[0].deck, b: DECK_PRESETS[1].deck };
-    const saved = { v: 1, cardRules: 2, level, human: 'b', white, black, seed, decks, moves: [] };
+    const saved = { v: 1, cardRules: 3, level, human: 'b', white, black, seed, decks, moves: [] };
     await page.addInitScript(() => {
       const stats: Stats = { request: null, saved: null, reviewWorkers: 0 };
       Object.assign(window, { releasePreflightStats: stats });

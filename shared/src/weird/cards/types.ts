@@ -68,6 +68,8 @@ export type PendingRevive = {
 };
 
 export type Cards = {
+  /** Chỉ dành cho bản lưu v2, vốn tính cả lượt đánh lá. */
+  legacyTiming?: true;
   w: CardSide;
   b: CardSide;
   /** Bộ 20 lá gốc của mỗi bên, công khai. */
@@ -78,7 +80,7 @@ export type Cards = {
   turnCard: boolean;
   /** Ply của mốc thêm bài kế tiếp. */
   bonusAt: number;
-  fog: { color: Color; left: number } | null;
+  fog: { color: Color; left: number; fresh?: true } | null;
   ghost: Ghost | null;
   reviveWatches: readonly ReviveWatch[];
   pendingRevive: PendingRevive | null;

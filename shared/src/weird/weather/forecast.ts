@@ -1,7 +1,7 @@
 import type { Color } from '../../rules';
 import { live, nameOf, other, type Piece, type WeirdState } from '../board';
 import type { SideFactors } from '../factors';
-import { legalMoves } from '../game';
+import { legalMoves, placingReinforcement } from '../game';
 import { applyMove, attacks, hasExit, inCheck, upkeep, type WeirdMove } from '../moves';
 import { PIECE_VALUE } from '../tactics';
 import { advanceWeather } from './advance';
@@ -101,7 +101,7 @@ export function scoreWeather(state: WeirdState, scores: SideFactors, report?: We
   // Trong mô phỏng đứng yên, chỉ tính một đường thoát nếu bên đó còn
   // quyền đi quân. Không suy ra thời hạn thật từ bộ đếm ẩn của đối thủ.
   const phase = state.cards?.ghost;
-  let ghostTurns = phase && Number.isFinite(phase.turns) ? phase.turns : 0;
+  let ghostTurns = phase && Number.isFinite(phase.turns) ? phase.turns + Number(placingReinforcement(state)) : 0;
   const skip = state.cards && { ...state.cards.skipTurns };
   // Cảnh báo xa nhất 10 nước, Thảm Lửa kéo dài 8 nước.
   for (let ply = 1; ply <= Math.min(horizon, 10 + SKILL_INFO.carpet.duration); ply++) {

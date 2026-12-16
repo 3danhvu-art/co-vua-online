@@ -31,7 +31,7 @@ export function drawInto(side: CardSide, count: number): CardSide {
 }
 
 /** Khởi tạo bài: xáo mỗi bộ (Trắng trước) bằng RNG khởi từ hạt giống ván, phát START_HAND lá mỗi bên. */
-export function initCards(decks: Record<Color, Deck>, seed: number): Cards {
+export function initCards(decks: Record<Color, Deck>, seed: number, version: 2 | 3 = 3): Cards {
   let rng = (seed ^ 0x9e3779b9) >>> 0;
   const deal = (deck: Deck): CardSide => {
     const [order, next] = shuffle(deck, rng);
@@ -46,6 +46,7 @@ export function initCards(decks: Record<Color, Deck>, seed: number): Cards {
     lists: { w: decks.w, b: decks.b },
     rng,
     turnCard: false,
+    ...(version === 2 && { legacyTiming: true as const }),
     bonusAt: BONUS_FROM_PLY,
     fog: null,
     ghost: null,

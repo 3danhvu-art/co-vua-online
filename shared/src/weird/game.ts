@@ -3,7 +3,7 @@ import { type AbilityCode, boardFromFen, fileOf, initialBoard, makePiece, nameOf
 import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from './view';
 import { initWeather } from './weather';
 import { between, envOf } from './weather/env';
-import { advanceWeather } from './weather/advance';
+import { advanceWeather, tickPiece } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
 import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
@@ -53,7 +53,7 @@ function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather, cards } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.fresh ?? ''}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
@@ -67,7 +67,7 @@ function positionKey(state: WeirdState): string {
 function cardsKey(cards: Cards | null): string {
   if (!cards) return '-';
   const side = (c: Cards['w']) => `${c.hand.join('+')}/${c.queue.join('+')}/${c.deck.length}/${c.played}/${c.energy}`;
-  const fog = cards.fog ? `${cards.fog.color}${cards.fog.left}` : '-';
+  const fog = cards.fog ? `${cards.fog.color}${cards.fog.left}${cards.fog.fresh ? '+' : ''}` : '-';
   const ghost = cards.ghost
     ? `${cards.ghost.color}${cards.ghost.turns}${cards.ghost.paused ? 'P' : ''}/${cards.ghost.pieceId}:${Object.entries(cards.ghost.at).map(([id, sq]) => `${id}=${sq}`).sort().join('.')}`
     : '-';
@@ -90,8 +90,14 @@ export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[
 /** Khởi đầu tìm kiếm với thông tin bên đang đi được phép biết. */
 export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
+/** Lượt đi giả ngay khi đặt quân không tiêu thời gian chờ. */
+export function placingReinforcement(state: WeirdState): boolean {
+  const id = state.cards?.ghost?.pieceId;
+  return !!id && state.board.some(p => p?.fresh === 'wait' && p.id === id);
+}
+
 /** decks: bộ bài hai bên (cần seed); không truyền thì ván không có bài. */
-export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck> } = {}): WeirdState {
+export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { cardRules?: 2 | 3; seed?: number; decks?: Record<Color, Deck> } = {}): WeirdState {
   if (options.decks && options.seed === undefined) throw new Error('Ván có bộ bài cần hạt giống (seed).');
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
@@ -106,7 +112,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
     fullmove: 1,
     extra: null,
     weather: options.seed === undefined ? null : initWeather(options.seed),
-    cards: options.decks && options.seed !== undefined ? initCards(options.decks, options.seed) : null,
+    cards: options.decks && options.seed !== undefined ? initCards(options.decks, options.seed, options.cardRules) : null,
   });
 }
 
@@ -263,30 +269,25 @@ function energize(applied: Applied, mover: Color): Applied {
   return next === cards ? applied : { ...applied, state: { ...applied.state, cards: next } };
 }
 
-/** Giảm stun/weak/chill của bên vừa đi khi không bật thời tiết (bộ đếm giống advanceWeather bước 1). */
 function tickNoWeatherCounters(state: Omit<WeirdState, 'seen'>): Omit<WeirdState, 'seen'> {
   const mover = other(state.turn);
-  if (!state.board.some((p) => p?.color === mover && (p.stun || p.weak || p.chill))) return state;
-  const board = state.board.map((p) =>
-    p?.color === mover && (p.stun || p.weak || p.chill)
-      ? { ...p, stun: Math.max(0, p.stun - 1), weak: Math.max(0, p.weak - 1), chill: Math.max(0, p.chill - 1) }
-      : p,
-  );
+  if (!state.board.some(p => p?.color === mover && (p.stun || p.weak || p.chill || p.revive || p.fresh))) return state;
+  const board = state.board.map(p => p?.color === mover ? tickPiece(p, false, state.cards?.legacyTiming) : p);
   return { ...state, board };
 }
 
-/**
- * Lượt vừa đổi (một nước): bên mới chưa đánh lá nào, sương bớt 1 nước (về 0 thì tan),
- * giảm dấu Phục Sinh của bên vừa tới lượt, mở lại pha đi giả nếu vừa giải chiếu xong,
- * giảm cửa sổ trả thù của bên vừa đi hết lượt, rồi xét mốc thêm bài.
- */
+/** Kết thúc lượt của mover. V2 giảm sương sau mỗi nước và giảm dấu khi bắt đầu lượt. */
 function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
   if (!state.cards) return state;
   const cards = state.cards;
-  const left = cards.fog && cards.fog.left > 1 ? { ...cards.fog, left: cards.fog.left - 1 } : null;
   const mover = other(state.turn);
-  const board = state.board.some((p) => p?.color === state.turn && p.revive > 0)
-    ? state.board.map((p) => (p?.color === state.turn && p.revive > 0 ? { ...p, revive: p.revive - 1 } : p))
+  let fog = cards.fog;
+  if (fog?.fresh) fog = { color: fog.color, left: fog.left };
+  else if (fog && (cards.legacyTiming || fog.color === mover)) {
+    fog = fog.left > 1 ? { ...fog, left: fog.left - 1 } : null;
+  }
+  const board = cards.legacyTiming && state.board.some(p => p?.color === state.turn && p.revive > 0)
+    ? state.board.map(p => p?.color === state.turn && p.revive > 0 ? { ...p, revive: p.revive - 1 } : p)
     : state.board;
   let ghost = cards.ghost;
   if (ghost?.paused && ghost.color === mover) {
@@ -300,7 +301,7 @@ function turnChanged<S extends Omit<WeirdState, 'seen'>>(state: S): S {
   return bonusDraw({
     ...state,
     board,
-    cards: { ...cards, turnCard: false, fog: left, ghost, reviveWatches },
+    cards: { ...cards, turnCard: false, fog, ghost, reviveWatches },
   });
 }
 
@@ -708,7 +709,7 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
 
 /**
  * Nước giả kết thúc một lượt chờ của Trợ Quân (null = không đi nước giả):
- * ghi ô giả của quân, rồi kết thúc lượt như lượt bỏ (bộ đếm, thời tiết), turns − 1.
+ * ghi ô giả của quân, rồi kết thúc lượt như lượt bỏ (bộ đếm, thời tiết), chỉ trừ lượt sau lượt đặt quân.
  * Sau lượt cuối (turns = 0) bóng giả còn nguyên suốt lượt đối thủ; ghostEnd ở đầu lượt kế của chủ (hiddenCheck).
  */
 function playGhost(state: WeirdState, input: GhostInput, projectWeather = false): Played | null {
@@ -726,7 +727,7 @@ function playGhost(state: WeirdState, input: GhostInput, projectWeather = false)
     // Đi giả về đúng ô thật thì không còn là bóng giả.
     at = state.board[target]?.id === id ? rest : { ...rest, [id]: target };
   }
-  const marked: WeirdState = { ...state, cards: { ...cards, ghost: { ...ghost, turns: ghost.turns - 1, at } } };
+  const marked: WeirdState = { ...state, cards: { ...cards, ghost: { ...ghost, turns: ghost.turns - Number(!placingReinforcement(state)), at } } };
   // Như lá tính nước: bộ đếm của bên đi, đổi lượt; bỏ sự kiện pass (không phải bỏ lượt thật).
   const passed = applyPass(marked);
   const upkept = passed.events.filter((e) => e.type !== 'pass');
@@ -747,8 +748,9 @@ export function replayWeird(
   actions: readonly WeirdAction[],
   seed?: number,
   decks?: Record<Color, Deck>,
+  cardRules?: 2 | 3,
 ) {
-  let state = newWeirdGame(loadouts, { seed, decks });
+  let state = newWeirdGame(loadouts, { seed, decks, cardRules });
   const played: Played[] = [];
   for (const input of actions) {
     const result = playAction(state, input);

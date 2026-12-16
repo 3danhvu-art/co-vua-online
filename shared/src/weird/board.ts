@@ -36,6 +36,8 @@ export type Piece = {
   fear: number;
   /** Zombie: số nước của chủ phải đứng yên. */
   wait: number;
+  /** Một lá mỗi lượt. Dấu đi theo quân tới hết lượt kích hoạt, kể cả khi đổi ô. */
+  fresh?: 'wait' | 'chill' | 'revive';
   /** Lava: số nước đã cháy. */
   burn: number;
   /** Số nước bị choáng. */

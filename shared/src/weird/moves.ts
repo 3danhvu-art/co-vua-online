@@ -313,7 +313,7 @@ export function upkeep(board: (Piece | null)[], color: Color, moved: number | nu
   board.forEach((p, i) => {
     if (p?.color !== color || !(p.boost || p.wait || p.fear)) return;
     const fear = p.fear > 0 && (i === moved || p.type === 'p') ? p.fear - 1 : p.fear;
-    const next: Piece = { ...p, boost: Math.max(0, p.boost - 1), wait: Math.max(0, p.wait - 1), fear };
+    const next: Piece = { ...p, boost: Math.max(0, p.boost - 1), wait: p.fresh === 'wait' ? p.wait : Math.max(0, p.wait - 1), fear };
     if (next.masked && next.wait === 0) {
       delete next.masked;
       delete next.known;

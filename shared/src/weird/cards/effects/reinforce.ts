@@ -15,7 +15,7 @@ export const REINFORCE_WAIT: Record<Placed, number> = { p: 1, n: 3, b: 5, r: 5, 
 const ranksOf = (color: Color) => (color === 'w' ? [0, 1, 2] : [7, 6, 5]);
 
 /**
- * Trợ Quân: tính nước (nhưng vào ngay lượt 1 đi nước giả toàn bàn); 1 loại quân (input.piece) + 1 ô trống trong 3 hàng phía mình,
+ * Trợ Quân: tính nước (đi giả ngay, bắt đầu đếm từ lượt sau); 1 loại quân (input.piece) + 1 ô trống trong 3 hàng phía mình,
  * không phải ô thời tiết hay ô báo trước. Không đánh được khi đang có Sương Mù hoặc Trợ Quân khác đang chờ.
  */
 export const reinforce: CardEffect = {
@@ -46,6 +46,7 @@ export const reinforce: CardEffect = {
     board[square] = {
       ...makePiece(id, color, type),
       masked: true,
+      ...(!state.cards!.legacyTiming && { fresh: 'wait' as const }),
       wait,
       moved: !(type === 'p' && pawnHome),
     };

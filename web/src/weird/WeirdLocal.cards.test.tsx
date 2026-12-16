@@ -34,7 +34,7 @@ const cell = (sq: string) => screen.getByRole('gridcell', { name: new RegExp(`^$
 const label = (sq: string) => screen.getByRole('gridcell', { name: new RegExp(`^${sq}\\b`) }).getAttribute('aria-label') ?? '';
 const store = (seed: number, actions: readonly WeirdAction[]) =>
   localStorage.setItem(KEY, JSON.stringify({
-    v: 3, cardRules: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), seed, decks: TRICK, moves: actions,
+    v: 3, cardRules: 3, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), seed, decks: TRICK, moves: actions,
   }));
 
 /** Chạy hành động, lá chỉ ghi mã (vị trí trên tay tìm lúc chạy); trả danh sách đầy đủ và thế cuối. */
@@ -74,6 +74,7 @@ describe('WeirdLocal thẻ bài: xem lại sau ván, sương, âm thanh', () => 
   it('ván đang chơi: Đen thấy sương dày, không thấy quân Trắng trong sương', () => {
     store(fogSeed, fogActions);
     render(<WeirdLocal />);
+    expect(screen.getByText('Sương Mù còn 5 lượt của Trắng')).toBeTruthy();
     expect(label('e3')).toContain('sương dày');
     expect(label('e3')).not.toContain('Tốt trắng');
     expect(label('e2')).not.toContain('Tốt trắng');
@@ -195,6 +196,8 @@ describe('hai người một máy: màn chuyền máy và ẩn thông tin', () =
       { from: 'e7', to: 'e5' },
       { ghost: null },
       { from: 'd7', to: 'd6' },
+      { ghost: null },
+      { from: 'a7', to: 'a6' },
       { ghost: null },
     ]);
     const { played } = replayWeird(LOADOUTS, revealed, rSeed, TRICK);
