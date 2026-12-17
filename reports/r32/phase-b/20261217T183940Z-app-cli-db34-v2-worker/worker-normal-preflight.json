@@ -1,0 +1,29 @@
+{
+  "authority": "ffad9e0",
+  "scope": "Isolated Windows Docker DB34, ordinary authenticated Shop v2 API and real R3.2 Stockfish worker; no Chrome or live socket match.",
+  "budget": {
+    "fixtures": 1,
+    "bundle": 1,
+    "recheckMs": 10000
+  },
+  "pins": {
+    "candidateTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+    "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "appliedMigrations": 34,
+    "matchPlies": 20
+  },
+  "limit": "Ordinary review and purchase, no forced lock/lease or replay of historical failure. RPC windows are not SQL occupancy.",
+  "provenance": {
+    "count": 34,
+    "games": 0,
+    "version": 170012,
+    "definitionSha": "91c5db516ab842902bd342d54e629ea20d39b75c59e6ea4d5756aeaed921856b",
+    "internalNetwork": true,
+    "publishedPorts": 0
+  },
+  "outcome": "FAIL",
+  "stopped": {
+    "step": "guard",
+    "reason": "local QA bridge subprocess failed"
+  }
+}

@@ -1,0 +1,13 @@
+id,status,note
+"INPUT-PINS","PASS","Eight DB31 to DB34 raw patches plus DB30 and R3.2 verified"
+"V2-WORKER-BUNDLE-SEQUENTIAL","PASS","Actual R3.2 and Stockfish; one 32000 debit; 28025/25; 0 ms RPC overlap"
+"V2-WORKER-BUNDLE-NORMAL","PASS","Checkout inside claim-to-complete window; 28025/25; 0 ms checkout/completion RPC overlap"
+"V2-WORKER-ITEM","PASS","Actual 1400 Sakura avatar, 58625/25; 0 ms RPC overlap"
+"V2-WORKER-CHEST","PASS","Actual 5000 Common chest, no refund and one frame, 55025/25; 0 ms RPC overlap"
+"DB32-BUNDLE-HANDOFF","PASS","Real same-origin Chrome v1 pending, genuine ID read then explicit cancellation; no new purchases"
+"DB33-BUNDLE-HANDOFF","PASS","Real same-origin Chrome v1 pending, genuine ID read then explicit cancellation; no new purchases"
+"WORKER-REAL-SQL-OVERLAP","NOT RUN","0 ms observed write RPC overlap in all finite cases; SQL execution intervals not measured"
+"W04-40P01-NATURAL-RECOVERY","NOT RUN","No 40P01 observed; historical W04-W01 failure stands"
+"WORKER-WITH-CHROME-SHOP","NOT RUN","All worker checks used authentic owner Shop API; separate handoff Chrome is not this check"
+"LIVE-RANKED-MATCH-SOCKETS","NOT RUN","20-ply SAN fixture through real durable recorder; no live socket play"
+"V1-SINGLE-ITEM-HANDOFF","NOT RUN","Optional Chrome handoff covered bundles, not pending single items"

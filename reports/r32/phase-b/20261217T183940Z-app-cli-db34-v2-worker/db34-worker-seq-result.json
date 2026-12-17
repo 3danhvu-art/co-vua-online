@@ -1,0 +1,162 @@
+{
+  "authority": "ffad9e0ea333c63c04ae8dfa49c8cd80aea2756d",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "candidateTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "sql34Sha256": "d2c980c4c5fae2d503a0acf7adddea612cfcf283a4896455c5fdcac71690a7ce",
+  "scope": "Windows Docker, native PostgreSQL 17.12 DB34 34 verified migrations, GoTrue 2.199, PostgREST 16.7, actual Stockfish 19 lite single and exact R3.2 worker, authenticated Shop API rather than Chrome",
+  "fixture": "Known legal 20-ply draw through real native recorder, one ordinary v2 bundle purchase. Browser/match sockets not exercised.",
+  "observation": "Sequential: finish acknowledged purchase and independently observe debit before recording draw and starting exact worker. No forced locks, induced wait or DB29 replay.",
+  "timingScope": "Node performance.now monotonic separately for fixture client and isolated QA gateway. A DB snapshot is a committed observation, not an SQL-body interval or internal commit timestamp.",
+  "cases": [
+    {
+      "name": "20-ply-ordinary-v2-sequential",
+      "status": "PASS",
+      "phaseTimingClientMs": {
+        "checkoutSend": 2762.296,
+        "checkoutReceived": 2851.351,
+        "debitRead": 2926.046,
+        "durableRecordSend": 2926.253,
+        "durableRecordReceived": 2983.757,
+        "workerStarted": 3001.392,
+        "engineReady": 6934.295,
+        "settledRead": 29313.29
+      },
+      "baseline": [
+        60000,
+        0
+      ],
+      "initialPurchase": {
+        "http": 200,
+        "receiptDebit": 32000,
+        "receiptBalance": 28000,
+        "items": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ]
+      },
+      "record": {
+        "http": 200,
+        "exactIdentity": true
+      },
+      "worker": {
+        "gameAlias": "b4fe5efac305",
+        "claims": 1,
+        "attempts": 1,
+        "completions": 1,
+        "positions": 14
+      },
+      "gatewayIntervals": {
+        "status": "SEQUENTIAL RPC",
+        "overlapMs": 0,
+        "checkout": {
+          "startMs": 5570.536185999999,
+          "endMs": 5650.033877999999,
+          "http": 200
+        },
+        "workerCompletion": {
+          "startMs": 31261.375792,
+          "endMs": 31297.517989,
+          "http": 200
+        },
+        "source": "one gateway performance.now origin"
+      },
+      "final": {
+        "buyer": {
+          "balance": 28025,
+          "purchases": 1,
+          "debit": 32000,
+          "refunds": 0,
+          "refund": 0,
+          "rows": [
+            {
+              "reason": "admin",
+              "delta": 60000,
+              "refAlias": "9802a50a5e32"
+            },
+            {
+              "reason": "purchase",
+              "delta": -32000,
+              "refAlias": "d576f4c660d7"
+            },
+            {
+              "reason": "game_result",
+              "delta": 25,
+              "refAlias": "b4fe5efac305"
+            }
+          ],
+          "skins": [
+            "minimalist"
+          ],
+          "items": [
+            "avatar:minimal-king",
+            "frame:minimal",
+            "minimalist:background",
+            "minimalist:board",
+            "minimalist:frame",
+            "minimalist:pieces"
+          ]
+        },
+        "opponent": {
+          "balance": 25,
+          "purchases": 0,
+          "debit": 0,
+          "refunds": 0,
+          "refund": 0,
+          "rows": [
+            {
+              "reason": "game_result",
+              "delta": 25,
+              "refAlias": "b4fe5efac305"
+            }
+          ],
+          "skins": [],
+          "items": []
+        }
+      },
+      "history": {
+        "rows": 1,
+        "plies": 20,
+        "clock": "5+3",
+        "review": "reviewed",
+        "positions": 14,
+        "settlement": "confirmed",
+        "rated": true,
+        "elo": [
+          1200,
+          1200,
+          1200,
+          1200
+        ]
+      },
+      "sameCheckoutId": {
+        "http": 200,
+        "exactReceipt": true
+      },
+      "sameGameId": {
+        "http": 200,
+        "exactIdentity": true
+      },
+      "authenticatedLedgers": [
+        {
+          "wallet": 28025,
+          "ledgerRows": 3,
+          "items": 6,
+          "skins": 1
+        },
+        {
+          "wallet": 25,
+          "ledgerRows": 1,
+          "items": 0,
+          "skins": 0
+        }
+      ],
+      "stable10s": true,
+      "naturalDeadlockRecovery": "NOT RUN; 40P01 not observed in sequential control."
+    }
+  ],
+  "outcome": "PASS"
+}

@@ -1,0 +1,189 @@
+{
+  "authority": "ffad9e0",
+  "scope": "Isolated Windows Docker DB34, ordinary authenticated Shop v2 API and real R3.2 Stockfish worker; no Chrome or live socket match.",
+  "budget": {
+    "fixtures": 1,
+    "bundle": 1,
+    "recheckMs": 10000
+  },
+  "pins": {
+    "candidateTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+    "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "appliedMigrations": 34,
+    "matchPlies": 20
+  },
+  "limit": "Ordinary review and purchase, no forced lock/lease or replay of historical failure. RPC windows are not SQL occupancy.",
+  "provenance": {
+    "count": 34,
+    "games": 0,
+    "version": 170012,
+    "definitionSha": "91c5db516ab842902bd342d54e629ea20d39b75c59e6ea4d5756aeaed921856b",
+    "internalNetwork": true,
+    "publishedPorts": 0
+  },
+  "workerReady": true,
+  "record": {
+    "http": 200,
+    "exactIdentity": true
+  },
+  "checkoutHttp": {
+    "status": 200,
+    "code": null,
+    "outcome": "committed"
+  },
+  "timing": {
+    "clientSource": "Windows Node monotonic performance.now, relative only",
+    "client": {
+      "record": {
+        "startMs": 0,
+        "responseMs": 370
+      },
+      "quote": {
+        "startMs": 370,
+        "responseMs": 911
+      },
+      "checkout": {
+        "startMs": 912,
+        "responseMs": 1324
+      }
+    },
+    "gatewaySource": "Container Node monotonic performance.now; proxy observation; start before forwarding, complete after upstream response/body",
+    "gateway": [
+      {
+        "rpc": "record_game_durable",
+        "startMs": null,
+        "completeMs": 13377.962393,
+        "http": 200,
+        "code": null,
+        "positions": null,
+        "returned": null
+      },
+      {
+        "rpc": "claim_engine_review",
+        "startMs": 13836.314429,
+        "completeMs": 13844.898028,
+        "http": 200,
+        "code": null,
+        "positions": null,
+        "returned": true
+      },
+      {
+        "rpc": "get_shop_quote",
+        "startMs": 13904.118120000001,
+        "completeMs": 13920.644017,
+        "http": 200,
+        "code": null,
+        "positions": null,
+        "returned": null
+      },
+      {
+        "rpc": "checkout_shop_quote_v2",
+        "startMs": 14314.187262,
+        "completeMs": 14337.405959,
+        "http": 200,
+        "code": null,
+        "positions": null,
+        "returned": null
+      },
+      {
+        "rpc": "complete_engine_review",
+        "startMs": 31284.843788000002,
+        "completeMs": 31298.323487,
+        "http": 200,
+        "code": null,
+        "positions": 14,
+        "returned": true
+      }
+    ],
+    "checkoutAndWorkerCompletionRpcOverlapMs": 0,
+    "databaseStatementOverlap": "NOT RUN",
+    "dbCommittedObservation": "Independent psql snapshot after native worker response"
+  },
+  "final": {
+    "gameCount": 1,
+    "game": {
+      "settlement": "confirmed",
+      "engine": "reviewed",
+      "positions": 14,
+      "attempts": 1,
+      "rated": true,
+      "clock": "5+3",
+      "elo": [
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "hasLease": false,
+      "samePlayers": true,
+      "plies": 20
+    },
+    "players": [
+      {
+        "items": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ],
+        "skins": [
+          "minimalist"
+        ],
+        "ledger": [
+          [
+            "admin",
+            60000,
+            60000,
+            null
+          ],
+          [
+            "purchase",
+            -32000,
+            28000,
+            null
+          ],
+          [
+            "game_result",
+            25,
+            28025,
+            "same-match"
+          ]
+        ],
+        "rating": 1200,
+        "balance": 28025
+      },
+      {
+        "items": [],
+        "skins": [],
+        "ledger": [
+          [
+            "game_result",
+            25,
+            25,
+            "same-match"
+          ]
+        ],
+        "rating": 1200,
+        "balance": 25
+      }
+    ]
+  },
+  "receipt": {
+    "debit": 32000,
+    "items": 6,
+    "commitBalance": 28000
+  },
+  "sameGameReceipt": {
+    "http": 200,
+    "exactIdentity": true
+  },
+  "recheck": {
+    "ownerReceiptHttp": 200,
+    "sameIdCheckoutHttp": 200,
+    "unchangedAfterMs": 10000,
+    "participantHistoriesAgree": true
+  },
+  "outcome": "PASS"
+}
