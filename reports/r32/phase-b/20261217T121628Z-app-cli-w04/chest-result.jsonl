@@ -1,0 +1,2 @@
+{"case":"chest","step":"acknowledged-first-intent","request":"A1","sku":"chest:common","http":200,"ui":"status","buyerUiWallet":55000,"automaticSameIdRequests":0,"before":60000,"after":55000,"uiPrice":5000,"debit":-5000,"refund":0,"itemsAdded":["pet-board:frame"],"skinsAdded":[],"prize":"frame"}
+{"case":"chest","outcome":"FAIL","step":"A1-replay","reason":"same-ID replay did not report P0005"}

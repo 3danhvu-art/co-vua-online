@@ -1,0 +1,29 @@
+{
+  "caseId": "W04-W01",
+  "status": "FAIL",
+  "database": 29,
+  "method": "Authentic GoTrue Shop purchase and native PostgREST settlement; synthetic review metrics",
+  "expectedRewardWpointPerPlayer": 25,
+  "purchase": {
+    "http": 200,
+    "walletBefore": 60000,
+    "walletAfter": 28000,
+    "ledgerPurchaseRows": 1,
+    "debitWpoint": 32000,
+    "refundWpoint": 0,
+    "skinCount": 1,
+    "itemCount": 6
+  },
+  "rankedSettlement": {
+    "http": 500,
+    "sqlstate": "40P01",
+    "review": "pending",
+    "settlement": "pending",
+    "rewardRows": 0,
+    "opponentWalletBefore": 0,
+    "opponentWalletAfter": 0,
+    "eloUnchanged": true,
+    "durableLossProven": false
+  },
+  "normalRecovery": "NOT RUN; the exact fixture was no longer safely recoverable from the operator session"
+}

@@ -1,0 +1,10 @@
+{"case":"chest","step":"acknowledged-first-intent","request":"A1","sku":"chest:common","http":200,"ui":"status","buyerUiWallet":55000,"automaticSameIdRequests":0,"before":60000,"after":55000,"uiPrice":5000,"debit":-5000,"refund":0,"itemsAdded":["pet-board:frame"],"skinsAdded":[],"prize":"frame"}
+{"case":"chest","step":"same-id-replay","request":"A1","humanIntentsAdded":0,"status":500,"code":"P0005","before":55000,"after":55000,"debit":0,"refund":0,"itemsAdded":[],"skinsAdded":[]}
+{"case":"chest","step":"after-commit-response-lost","request":"A2","sku":"chest:common","http":500,"ui":"alert","buyerUiWallet":55000,"uiWalletMatchesDb":false,"automaticSameIdRequests":0,"upstreamHttp":200,"transportDropped":true,"before":55000,"after":51750,"uiPrice":5000,"debit":-5000,"refund":1750,"itemsAdded":[],"skinsAdded":[],"prize":null}
+{"case":"chest","step":"same-id-replay","request":"A2","humanIntentsAdded":0,"status":500,"code":"P0005","before":51750,"after":51750,"debit":0,"refund":0,"itemsAdded":[],"skinsAdded":[]}
+{"case":"chest","step":"reload-after-lost-response","request":"A2","wallet":51750,"sameIdReplayRpcCount":0,"historyRowsMatch":4,"resultMessageStillVisible":false,"canConfirmNewPurchase":true}
+{"case":"chest","step":"explicit-fresh-confirmation","request":"A3","sku":"chest:common","http":200,"ui":"status","buyerUiWallet":46750,"automaticSameIdRequests":0,"before":51750,"after":46750,"uiPrice":5000,"debit":-5000,"refund":0,"itemsAdded":["pet-board:board"],"skinsAdded":[],"prize":"board"}
+{"case":"chest","step":"guaranteed-duplicate","request":"B1","sku":"chest:common","http":200,"ui":"status","buyerUiWallet":56750,"automaticSameIdRequests":0,"before":60000,"after":56750,"uiPrice":5000,"debit":-5000,"refund":1750,"itemsAdded":[],"skinsAdded":[],"prize":"frame"}
+{"case":"chest","step":"same-id-replay","request":"B1","humanIntentsAdded":0,"status":500,"code":"P0005","before":56750,"after":56750,"debit":0,"refund":0,"itemsAdded":[],"skinsAdded":[]}
+{"case":"chest","step":"reload-after-duplicate","request":"B1","wallet":56750,"historyRowsMatch":3}
+{"case":"chest","outcome":"PASS","qaWeb":"main","qaDb":29}

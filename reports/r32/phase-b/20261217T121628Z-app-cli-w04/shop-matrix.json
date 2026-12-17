@@ -1,0 +1,646 @@
+{
+  "scope": "windows-chrome-disposable-shop-only",
+  "chromeVersion": "159.0.8154.60",
+  "runStartedAt": "2026-12-17T12:27:45.940Z",
+  "pins": {
+    "r32Tree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+    "main": "3ee0e95259cf0d43efb2e059c65d07918fbbbc94"
+  },
+  "results": [
+    {
+      "id": "r32-27",
+      "web": "r32",
+      "db": "27",
+      "diagnosticOnly": false,
+      "status": "PASS",
+      "featureCompatibility": "purchase-compatible-for-tested-sku",
+      "checks": {
+        "freshFundedFixture": true,
+        "realGoTrueSignIn": true,
+        "catalogDisplayed": true,
+        "buyControlCanOpenConfirmation": true,
+        "quotedPriceMatchesFixture": true,
+        "quotedWalletMatchesFixture": true,
+        "cancelDidNotSendPurchase": true,
+        "oneRealPurchaseForFixtureSku": true,
+        "purchaseAndSuccessNotice": true,
+        "oneMatchingDebitNoRefund": true,
+        "ownershipPersisted": true,
+        "walletPersistsAfterReload": true
+      },
+      "sku": {
+        "id": "horrorfic-chess",
+        "kind": "skin",
+        "fixtureCatalogPrice": 15000
+      },
+      "before": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": false,
+        "testSkinPartCount": 0,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "catalog": {
+        "cards": 5,
+        "loaded": true,
+        "message": null,
+        "wallet": 60000,
+        "hasSku": true,
+        "authStatus": 200,
+        "catalog": [
+          {
+            "kind": "skins",
+            "status": 200
+          },
+          {
+            "kind": "skins",
+            "status": 200
+          }
+        ],
+        "getShop": [],
+        "externalRequestsBlocked": 0
+      },
+      "offer": {
+        "enabled": true,
+        "price": 15000,
+        "cardPrice": 15000,
+        "wallet": 60000
+      },
+      "confirm": {
+        "visible": true,
+        "price": 15000,
+        "after": 45000,
+        "canSubmit": true
+      },
+      "result": {
+        "rpcs": [
+          {
+            "name": "buy_skin",
+            "sku": "horrorfic-chess",
+            "status": 200,
+            "code": null,
+            "balance": 45000,
+            "transportFailure": false
+          }
+        ],
+        "message": "purchased",
+        "wallet": 45000
+      },
+      "reload": {
+        "loaded": true,
+        "wallet": 45000,
+        "owned": true
+      },
+      "after": {
+        "balance": 45000,
+        "ownedSkinCount": 1,
+        "ownedItemCount": 0,
+        "ownsTestSkin": true,
+        "testSkinPartCount": 0,
+        "purchaseCount": 1,
+        "debit": 15000,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "change": {
+        "walletChange": -15000,
+        "charged": 15000,
+        "purchases": 1,
+        "refunds": 0,
+        "refundWpoint": 0,
+        "skinDelta": 1,
+        "itemDelta": 0,
+        "testSkinPartDelta": 0,
+        "acquiredTestSkin": true
+      },
+      "expectedBehavior": "expected-successful-single-purchase",
+      "durationMs": 5587
+    },
+    {
+      "id": "main-27",
+      "web": "main",
+      "db": "27",
+      "diagnosticOnly": false,
+      "status": "PASS",
+      "featureCompatibility": "catalog-unavailable-on-legacy-schema",
+      "checks": {
+        "freshFundedFixture": true,
+        "realGoTrueSignIn": true,
+        "catalogUnavailableNotice": true,
+        "realCatalogRpcFailed": true,
+        "noConfirmOrPurchase": true,
+        "walletLedgerOwnershipUnchanged": true
+      },
+      "sku": null,
+      "before": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": null,
+        "testSkinPartCount": null,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "catalog": {
+        "cards": 0,
+        "loaded": false,
+        "message": "catalog-unavailable",
+        "wallet": 60000,
+        "hasSku": null,
+        "authStatus": 200,
+        "catalog": [],
+        "getShop": [
+          {
+            "status": 404,
+            "code": "PGRST202",
+            "transportFailure": false
+          }
+        ],
+        "externalRequestsBlocked": 0
+      },
+      "reload": {
+        "loaded": false,
+        "wallet": 60000,
+        "owned": false
+      },
+      "after": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": null,
+        "testSkinPartCount": null,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "change": {
+        "walletChange": 0,
+        "charged": 0,
+        "purchases": 0,
+        "refunds": 0,
+        "refundWpoint": 0,
+        "skinDelta": 0,
+        "itemDelta": 0,
+        "testSkinPartDelta": 0,
+        "acquiredTestSkin": false
+      },
+      "expectedBehavior": "expected-no-catalog-no-purchase",
+      "durationMs": 2825
+    },
+    {
+      "id": "r32-28",
+      "web": "r32",
+      "db": "28",
+      "diagnosticOnly": true,
+      "status": "PASS",
+      "featureCompatibility": "legacy-offer-visible-but-purchase-rejected",
+      "checks": {
+        "freshFundedFixture": true,
+        "realGoTrueSignIn": true,
+        "catalogDisplayed": true,
+        "buyControlCanOpenConfirmation": true,
+        "quotedPriceMatchesFixture": true,
+        "quotedWalletMatchesFixture": true,
+        "cancelDidNotSendPurchase": true,
+        "oneRealPurchaseForFixtureSku": true,
+        "nativeLegacyRejection": true,
+        "notForSaleNotice": true,
+        "walletLedgerOwnershipUnchanged": true
+      },
+      "sku": {
+        "id": "horrorfic-chess",
+        "kind": "skin",
+        "fixtureCatalogPrice": 15000
+      },
+      "before": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": false,
+        "testSkinPartCount": 0,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "catalog": {
+        "cards": 5,
+        "loaded": true,
+        "message": null,
+        "wallet": 60000,
+        "hasSku": true,
+        "authStatus": 200,
+        "catalog": [
+          {
+            "kind": "skins",
+            "status": 200
+          },
+          {
+            "kind": "skins",
+            "status": 200
+          }
+        ],
+        "getShop": [],
+        "externalRequestsBlocked": 0
+      },
+      "offer": {
+        "enabled": true,
+        "price": 15000,
+        "cardPrice": 15000,
+        "wallet": 60000
+      },
+      "confirm": {
+        "visible": true,
+        "price": 15000,
+        "after": 45000,
+        "canSubmit": true
+      },
+      "result": {
+        "rpcs": [
+          {
+            "name": "buy_skin",
+            "sku": "horrorfic-chess",
+            "status": 500,
+            "code": "P0002",
+            "balance": null,
+            "transportFailure": false
+          }
+        ],
+        "message": "not-for-sale",
+        "wallet": 60000
+      },
+      "reload": {
+        "loaded": true,
+        "wallet": 60000,
+        "owned": false
+      },
+      "after": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": false,
+        "testSkinPartCount": 0,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "change": {
+        "walletChange": 0,
+        "charged": 0,
+        "purchases": 0,
+        "refunds": 0,
+        "refundWpoint": 0,
+        "skinDelta": 0,
+        "itemDelta": 0,
+        "testSkinPartDelta": 0,
+        "acquiredTestSkin": false
+      },
+      "expectedBehavior": "expected-legacy-purchase-refused-no-debit",
+      "durationMs": 5960
+    },
+    {
+      "id": "main-28",
+      "web": "main",
+      "db": "28",
+      "diagnosticOnly": true,
+      "status": "PASS",
+      "featureCompatibility": "purchase-compatible-diagnostic-schema-only",
+      "checks": {
+        "freshFundedFixture": true,
+        "realGoTrueSignIn": true,
+        "catalogDisplayed": true,
+        "buyControlCanOpenConfirmation": true,
+        "quotedPriceMatchesFixture": true,
+        "quotedWalletMatchesFixture": true,
+        "cancelDidNotSendPurchase": true,
+        "oneRealPurchaseForFixtureSku": true,
+        "purchaseAndSuccessNotice": true,
+        "oneMatchingDebitNoRefund": true,
+        "ownershipPersisted": true,
+        "walletPersistsAfterReload": true
+      },
+      "sku": {
+        "id": "minimalist",
+        "kind": "bundle",
+        "fixtureCatalogPrice": 12000
+      },
+      "before": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": false,
+        "testSkinPartCount": 0,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "catalog": {
+        "cards": 8,
+        "loaded": true,
+        "message": null,
+        "wallet": 60000,
+        "hasSku": true,
+        "authStatus": 200,
+        "catalog": [],
+        "getShop": [
+          {
+            "status": 200,
+            "code": null,
+            "transportFailure": false
+          }
+        ],
+        "externalRequestsBlocked": 0
+      },
+      "offer": {
+        "enabled": true,
+        "price": 12000,
+        "cardPrice": 12000,
+        "wallet": 60000
+      },
+      "confirm": {
+        "visible": true,
+        "price": 12000,
+        "after": 48000,
+        "canSubmit": true
+      },
+      "result": {
+        "rpcs": [
+          {
+            "name": "buy_bundle",
+            "sku": "minimalist",
+            "status": 200,
+            "code": null,
+            "balance": 48000,
+            "transportFailure": false
+          }
+        ],
+        "message": "purchased",
+        "wallet": 48000
+      },
+      "reload": {
+        "loaded": true,
+        "wallet": 48000,
+        "owned": true
+      },
+      "after": {
+        "balance": 48000,
+        "ownedSkinCount": 1,
+        "ownedItemCount": 4,
+        "ownsTestSkin": true,
+        "testSkinPartCount": 4,
+        "purchaseCount": 1,
+        "debit": 12000,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "change": {
+        "walletChange": -12000,
+        "charged": 12000,
+        "purchases": 1,
+        "refunds": 0,
+        "refundWpoint": 0,
+        "skinDelta": 1,
+        "itemDelta": 4,
+        "testSkinPartDelta": 4,
+        "acquiredTestSkin": true
+      },
+      "expectedBehavior": "expected-successful-single-purchase",
+      "durationMs": 5900
+    },
+    {
+      "id": "r32-29",
+      "web": "r32",
+      "db": "29",
+      "diagnosticOnly": false,
+      "status": "PASS",
+      "featureCompatibility": "legacy-offer-visible-but-purchase-rejected",
+      "checks": {
+        "freshFundedFixture": true,
+        "realGoTrueSignIn": true,
+        "catalogDisplayed": true,
+        "buyControlCanOpenConfirmation": true,
+        "quotedPriceMatchesFixture": true,
+        "quotedWalletMatchesFixture": true,
+        "cancelDidNotSendPurchase": true,
+        "oneRealPurchaseForFixtureSku": true,
+        "nativeLegacyRejection": true,
+        "notForSaleNotice": true,
+        "walletLedgerOwnershipUnchanged": true
+      },
+      "sku": {
+        "id": "horrorfic-chess",
+        "kind": "skin",
+        "fixtureCatalogPrice": 40000
+      },
+      "before": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": false,
+        "testSkinPartCount": 0,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "catalog": {
+        "cards": 5,
+        "loaded": true,
+        "message": null,
+        "wallet": 60000,
+        "hasSku": true,
+        "authStatus": 200,
+        "catalog": [
+          {
+            "kind": "skins",
+            "status": 200
+          },
+          {
+            "kind": "skins",
+            "status": 200
+          }
+        ],
+        "getShop": [],
+        "externalRequestsBlocked": 0
+      },
+      "offer": {
+        "enabled": true,
+        "price": 40000,
+        "cardPrice": 40000,
+        "wallet": 60000
+      },
+      "confirm": {
+        "visible": true,
+        "price": 40000,
+        "after": 20000,
+        "canSubmit": true
+      },
+      "result": {
+        "rpcs": [
+          {
+            "name": "buy_skin",
+            "sku": "horrorfic-chess",
+            "status": 500,
+            "code": "P0002",
+            "balance": null,
+            "transportFailure": false
+          }
+        ],
+        "message": "not-for-sale",
+        "wallet": 60000
+      },
+      "reload": {
+        "loaded": true,
+        "wallet": 60000,
+        "owned": false
+      },
+      "after": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": false,
+        "testSkinPartCount": 0,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "change": {
+        "walletChange": 0,
+        "charged": 0,
+        "purchases": 0,
+        "refunds": 0,
+        "refundWpoint": 0,
+        "skinDelta": 0,
+        "itemDelta": 0,
+        "testSkinPartDelta": 0,
+        "acquiredTestSkin": false
+      },
+      "expectedBehavior": "expected-legacy-purchase-refused-no-debit",
+      "durationMs": 3961
+    },
+    {
+      "id": "main-29",
+      "web": "main",
+      "db": "29",
+      "diagnosticOnly": false,
+      "status": "PASS",
+      "featureCompatibility": "purchase-compatible-for-tested-sku",
+      "checks": {
+        "freshFundedFixture": true,
+        "realGoTrueSignIn": true,
+        "catalogDisplayed": true,
+        "buyControlCanOpenConfirmation": true,
+        "quotedPriceMatchesFixture": true,
+        "quotedWalletMatchesFixture": true,
+        "cancelDidNotSendPurchase": true,
+        "oneRealPurchaseForFixtureSku": true,
+        "purchaseAndSuccessNotice": true,
+        "oneMatchingDebitNoRefund": true,
+        "ownershipPersisted": true,
+        "walletPersistsAfterReload": true
+      },
+      "sku": {
+        "id": "minimalist",
+        "kind": "bundle",
+        "fixtureCatalogPrice": 32000
+      },
+      "before": {
+        "balance": 60000,
+        "ownedSkinCount": 0,
+        "ownedItemCount": 0,
+        "ownsTestSkin": false,
+        "testSkinPartCount": 0,
+        "purchaseCount": 0,
+        "debit": 0,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "catalog": {
+        "cards": 8,
+        "loaded": true,
+        "message": null,
+        "wallet": 60000,
+        "hasSku": true,
+        "authStatus": 200,
+        "catalog": [],
+        "getShop": [
+          {
+            "status": 200,
+            "code": null,
+            "transportFailure": false
+          }
+        ],
+        "externalRequestsBlocked": 0
+      },
+      "offer": {
+        "enabled": true,
+        "price": 32000,
+        "cardPrice": 32000,
+        "wallet": 60000
+      },
+      "confirm": {
+        "visible": true,
+        "price": 32000,
+        "after": 28000,
+        "canSubmit": true
+      },
+      "result": {
+        "rpcs": [
+          {
+            "name": "buy_bundle",
+            "sku": "minimalist",
+            "status": 200,
+            "code": null,
+            "balance": 28000,
+            "transportFailure": false
+          }
+        ],
+        "message": "purchased",
+        "wallet": 28000
+      },
+      "reload": {
+        "loaded": true,
+        "wallet": 28000,
+        "owned": true
+      },
+      "after": {
+        "balance": 28000,
+        "ownedSkinCount": 1,
+        "ownedItemCount": 6,
+        "ownsTestSkin": true,
+        "testSkinPartCount": 4,
+        "purchaseCount": 1,
+        "debit": 32000,
+        "refundCount": 0,
+        "refund": 0
+      },
+      "change": {
+        "walletChange": -32000,
+        "charged": 32000,
+        "purchases": 1,
+        "refunds": 0,
+        "refundWpoint": 0,
+        "skinDelta": 1,
+        "itemDelta": 6,
+        "testSkinPartDelta": 4,
+        "acquiredTestSkin": true
+      },
+      "expectedBehavior": "expected-successful-single-purchase",
+      "durationMs": 4094
+    }
+  ],
+  "checksPass": 6,
+  "testSkuPurchasesCommitted": 3,
+  "expectedRefusalsObserved": 2,
+  "diagnosticSchemaNeverDeploy": true
+}

@@ -1,0 +1,3 @@
+{"case":"chest","step":"acknowledged-first-intent","request":"A1","sku":"chest:common","http":200,"ui":"status","buyerUiWallet":55000,"automaticSameIdRequests":0,"before":60000,"after":55000,"uiPrice":5000,"debit":-5000,"refund":0,"itemsAdded":["pet-board:board"],"skinsAdded":[],"prize":"board"}
+{"case":"chest","step":"same-id-replay","request":"A1","humanIntentsAdded":0,"status":500,"code":"P0005","before":55000,"after":55000,"debit":0,"refund":0,"itemsAdded":[],"skinsAdded":[]}
+{"case":"chest","outcome":"FAIL","step":"A2-after-commit-loss","reason":"QA gateway lacks successful-upstream and drop evidence"}

@@ -1,0 +1,15 @@
+{
+  "scope": "isolated Windows PostgreSQL catalogs, read-only; no permission changes",
+  "status": "PASS",
+  "rpc": ["record_game", "record_game_durable", "claim_engine_review", "renew_engine_review", "defer_engine_review", "complete_engine_review"],
+  "roles": ["PUBLIC", "anon", "authenticated", "service_role"],
+  "expectedExecute": {"PUBLIC":false,"anon":false,"authenticated":false,"service_role":true},
+  "checkpoints": [
+    {"db":27,"migrationCount":27,"last":"20261216184000","shopMigrations":0,"rpcPass":24,"tableWriteDenied":16,"columnWriteDenied":208,"columns":26,"rls":true,"overloads":0},
+    {"db":28,"migrationCount":28,"last":"20261217000000","shopMigrations":1,"rpcPass":24,"tableWriteDenied":16,"columnWriteDenied":208,"columns":26,"rls":true,"overloads":0},
+    {"db":29,"migrationCount":29,"last":"20261217010000","shopMigrations":2,"rpcPass":24,"tableWriteDenied":16,"columnWriteDenied":208,"columns":26,"rls":true,"overloads":0}
+  ],
+  "totals": {"rpcPass":72,"tableWriteDenied":48,"columnWriteDenied":624},
+  "tableCheck": ["INSERT","UPDATE","DELETE","TRUNCATE"],
+  "columnCheck": ["INSERT","UPDATE"]
+}

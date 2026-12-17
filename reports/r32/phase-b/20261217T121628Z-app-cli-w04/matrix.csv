@@ -1,0 +1,21 @@
+case,web,db,verification,product_observation,evidence
+shop-r32-27,r32,27,PASS,compatible buy_skin 200 one 15000 debit,shop-matrix.json
+shop-main-27,main,27,PASS,expected incompatibility get_shop 404 PGRST202 no writes,shop-matrix.json
+shop-r32-28,r32,28,PASS,expected incompatibility buy_skin 500 P0002 no writes diagnostic only,shop-matrix.json
+shop-main-28,main,28,PASS,purchase 200 one 12000 debit diagnostic only,shop-matrix.json
+shop-r32-29,r32,29,PASS,expected incompatibility buy_skin 500 P0002 no writes,shop-matrix.json
+shop-main-29,main,29,PASS,compatible sample buy_bundle 200 one 32000 debit,shop-matrix.json
+stale-quote-wallet,main,29,PASS,authoritative 28800 debit once and no excess charge,shop-stale-price.json
+stale-quote-ui,main,29,FAIL,open confirmation still shows 32000 after authoritative 28800 quote,shop-stale-price.json
+chest-ack,main,29,PASS,A1 one 5000 debit and one new frame,chest-result-final.jsonl
+chest-same-id,main,29,PASS,A1 A2 and B1 each P0005 no balance or ownership mutation,chest-result-final.jsonl
+chest-lost-response-wallet,main,29,PASS,A2 real upstream committed one 5000 debit and 1750 refund,chest-result-final.jsonl
+chest-lost-response-ui,main,29,FAIL,A2 generic failure and old displayed balance despite commit,chest-result-final.jsonl
+chest-reload,main,29,PASS,A2 balance and 4 history amounts match no auto repurchase result not restored,chest-result-final.jsonl
+chest-explicit-new-intent,main,29,PASS,A3 separate confirmation once,chest-result-final.jsonl
+chest-duplicate-refund,main,29,PASS,B1 35 percent refund once and no new entitlement,chest-result-final.jsonl
+concurrent-wallet,main,29,FAIL,Shop posted once but ranked settlement deadlock 40P01 pending no reward,wallet-concurrency.json
+concurrent-wallet-recovery,main,29,NOT RUN,exact fixture not safely recoverable from session,wallet-concurrency.json
+acl-27,,27,PASS,six RPCs and direct games write permissions,acl-summary.json
+acl-28,,28,PASS,six RPCs and direct games write permissions diagnostic only,acl-summary.json
+acl-29,,29,PASS,six RPCs and direct games write permissions,acl-summary.json

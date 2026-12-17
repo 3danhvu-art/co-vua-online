@@ -1,0 +1,73 @@
+{
+  "caseId": "W04-W01",
+  "database": 29,
+  "methods": {
+    "buyer": "GoTrue access token and PostgREST buy_shop_item",
+    "worker": "isolated server-only record/claim/complete RPC; synthetic non-suspicious review metrics, not an engine-quality test"
+  },
+  "status": "FAIL",
+  "fixtures": [
+    {
+      "number": 1,
+      "status": "FAIL",
+      "record": {
+        "receipt": "same synthetic ID",
+        "claim": "same 20-ply row",
+        "role": "service_role via QA gateway"
+      }
+    }
+  ],
+  "networkAttempts": [
+    {
+      "label": "trial-1-fixture",
+      "method": "POST",
+      "path": "/__qa/fixture",
+      "db": 29,
+      "startedMs": 1.292,
+      "finishedMs": 496.05,
+      "status": 200
+    },
+    {
+      "label": "trial-1-buyer-auth",
+      "method": "POST",
+      "path": "/auth/v1/token",
+      "db": 29,
+      "startedMs": 496.358,
+      "finishedMs": 672.059,
+      "status": 200
+    },
+    {
+      "label": "trial-1-real-record",
+      "method": "POST",
+      "path": "/__qa/service",
+      "db": 29,
+      "startedMs": 677.769,
+      "finishedMs": 701.289,
+      "status": 200
+    },
+    {
+      "label": "trial-1-real-claim",
+      "method": "POST",
+      "path": "/__qa/service",
+      "db": 29,
+      "startedMs": 701.347,
+      "finishedMs": 717.151,
+      "status": 200
+    },
+    {
+      "label": "trial-1-catalog",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_shop",
+      "db": 29,
+      "startedMs": 719.486,
+      "finishedMs": 753.677,
+      "status": 200
+    }
+  ],
+  "stalePriceEvidence": "NOT RUN (separate UI experiment)",
+  "migration29ExpectedSha256": "289b436eb234b1bb2da3a7c5e2f3c1154ffc1fb62f1dd959de7fb5b0ef3fa541",
+  "problem": {
+    "stage": "catalog-and-before-audit",
+    "detail": "real DB29 Chest/odds catalog missing"
+  }
+}
