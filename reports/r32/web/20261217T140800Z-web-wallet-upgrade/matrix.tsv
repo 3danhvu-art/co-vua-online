@@ -1,0 +1,12 @@
+lane	case	DB29	DB30	qualification
+adjusted_native	clean	PASS	PASS	applied exact commit bytes and effective trigger checked
+adjusted_native	R1_pending	PASS	PASS	verified after restart and after review
+adjusted_native	main106	PASS	PASS	20 history inputs and documented 2 extras without debit
+adjusted_native	main110	PASS	PASS	22 history inputs; exact entitlement and ledger carried
+adjusted_native	populated_29	PASS	PASS	control same schema and DB30 upgrade with pending match
+adjusted_native	whole_suite	15PASS+1FAIL	15PASS+1FAIL	only previously-known P0002 no skips
+original_native	whole_suite	13PASS+1FAIL	12PASS+2FAIL	preserved historical old-order main-only FAIL
+original_shop	pglite	15PASS	NOT_APPLICABLE	original ceiling at 29 on both organized trees
+supplemental_shop	pglite_full30	NOT_RUN	15PASS	30 hash-verified SQL and checked active trigger each setup
+defensive_native	WP01-WP13	NOT_RERUN	13PASS	PG17 synthetic RPC; not worker
+product_runtime	existing_W04_40P01	NOT_RUN	NOT_RUN	no deliberate reproduction and no proof of production behavior

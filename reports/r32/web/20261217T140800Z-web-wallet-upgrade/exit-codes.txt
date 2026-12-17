@@ -1,0 +1,1 @@
+adjusted_db29=1 adjusted_db30=1 full_db30_shop=15 db30_native=0

@@ -1,0 +1,2 @@
+
+Final SQL-only and fixture-only independently apply with index to same exact composed DB29.
