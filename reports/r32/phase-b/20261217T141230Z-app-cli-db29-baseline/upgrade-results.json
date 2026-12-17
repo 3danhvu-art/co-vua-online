@@ -1,0 +1,545 @@
+{
+  "runtime": {
+    "engine": "native PostgreSQL",
+    "versionNumber": 170012,
+    "supabaseImageTag": "17.12.0.006",
+    "imageId": "sha256:1fe65f6411963e7aee04b9bbf4dbec784879cf179e447ca54b040454bb01e6a7",
+    "network": "none"
+  },
+  "basis": "Exact Git history SQL file names and bytes, ordered per coordinator; not Supabase CLI migration ledger.",
+  "paths": [
+    {
+      "lane": "106",
+      "status": "PASS",
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "before": {
+        "items": [],
+        "people": [
+          {
+            "who": "black",
+            "skins": [],
+            "ledger": [
+              [
+                "game_result",
+                50,
+                50
+              ]
+            ],
+            "rating": 1216,
+            "balance": 50,
+            "equipped": "default",
+            "ledgerSameGame": true
+          },
+          {
+            "who": "shop",
+            "skins": [
+              "horrorfic-chess"
+            ],
+            "ledger": [
+              [
+                "admin",
+                60000,
+                60000
+              ],
+              [
+                "purchase",
+                -15000,
+                45000
+              ]
+            ],
+            "rating": 1200,
+            "balance": 45000,
+            "equipped": "horrorfic-chess",
+            "ledgerSameGame": null
+          },
+          {
+            "who": "white",
+            "skins": [],
+            "ledger": [
+              [
+                "game_result",
+                10,
+                10
+              ]
+            ],
+            "rating": 1184,
+            "balance": 10,
+            "equipped": "default",
+            "ledgerSameGame": true
+          }
+        ],
+        "status": null,
+        "version": null,
+        "gameCount": 1,
+        "savedGame": {
+          "elo": [
+            1200,
+            1184,
+            1200,
+            1216
+          ],
+          "clock": "15+10",
+          "moves": [
+            "f3",
+            "e5",
+            "g4",
+            "Qh4#"
+          ],
+          "rated": true,
+          "reason": "checkmate",
+          "winner": "b",
+          "engineStatus": "pending"
+        }
+      },
+      "shop": {
+        "id": "horrorfic-chess",
+        "price": 15000,
+        "ownedItems": [],
+        "after": 45000
+      },
+      "contract": {
+        "recorder": [
+          [
+            14,
+            8,
+            "p_time_control",
+            true,
+            false,
+            false,
+            true
+          ]
+        ],
+        "serviceGameWritableCols": 0,
+        "enabledSettlementTrigger": 1
+      },
+      "look": {
+        "loadout": [
+          "horrorfic-chess",
+          "horrorfic-chess",
+          "horrorfic-chess",
+          "horrorfic-chess"
+        ],
+        "ownedParts": true
+      },
+      "after": {
+        "items": [
+          "avatar:horrorfic-king",
+          "frame:horrorfic"
+        ],
+        "people": [
+          {
+            "who": "black",
+            "skins": [],
+            "ledger": [
+              [
+                "game_result",
+                50,
+                50
+              ]
+            ],
+            "rating": 1216,
+            "balance": 50,
+            "equipped": "default",
+            "ledgerSameGame": true
+          },
+          {
+            "who": "shop",
+            "skins": [
+              "horrorfic-chess"
+            ],
+            "ledger": [
+              [
+                "admin",
+                60000,
+                60000
+              ],
+              [
+                "purchase",
+                -15000,
+                45000
+              ]
+            ],
+            "rating": 1200,
+            "balance": 45000,
+            "equipped": "horrorfic-chess",
+            "ledgerSameGame": null
+          },
+          {
+            "who": "white",
+            "skins": [],
+            "ledger": [
+              [
+                "game_result",
+                10,
+                10
+              ]
+            ],
+            "rating": 1184,
+            "balance": 10,
+            "equipped": "default",
+            "ledgerSameGame": true
+          }
+        ],
+        "status": "legacy",
+        "version": null,
+        "gameCount": 1,
+        "savedGame": {
+          "elo": [
+            1200,
+            1184,
+            1200,
+            1216
+          ],
+          "clock": "15+10",
+          "moves": [
+            "f3",
+            "e5",
+            "g4",
+            "Qh4#"
+          ],
+          "rated": true,
+          "reason": "checkmate",
+          "winner": "b",
+          "engineStatus": "pending"
+        }
+      },
+      "sequential": {
+        "sameDurableGameId": true,
+        "sameReceiptElo": true,
+        "purchaseRpc": "buy_skin",
+        "purchaseRejectionSqlstate": "P0002",
+        "allStateUnchanged": true
+      },
+      "reconnect": {
+        "freshPsqlSessions": true,
+        "unchanged": true
+      },
+      "ownedCleanup": true
+    },
+    {
+      "lane": "110",
+      "status": "PASS",
+      "applied": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        28,
+        29,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        27
+      ],
+      "before": {
+        "items": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ],
+        "people": [
+          {
+            "who": "black",
+            "skins": [],
+            "ledger": [
+              [
+                "game_result",
+                50,
+                50
+              ]
+            ],
+            "rating": 1216,
+            "balance": 50,
+            "equipped": "default",
+            "ledgerSameGame": true
+          },
+          {
+            "who": "shop",
+            "skins": [
+              "minimalist"
+            ],
+            "ledger": [
+              [
+                "admin",
+                60000,
+                60000
+              ],
+              [
+                "purchase",
+                -32000,
+                28000
+              ]
+            ],
+            "rating": 1200,
+            "balance": 28000,
+            "equipped": "default",
+            "ledgerSameGame": null
+          },
+          {
+            "who": "white",
+            "skins": [],
+            "ledger": [
+              [
+                "game_result",
+                10,
+                10
+              ]
+            ],
+            "rating": 1184,
+            "balance": 10,
+            "equipped": "default",
+            "ledgerSameGame": true
+          }
+        ],
+        "status": null,
+        "version": null,
+        "gameCount": 1,
+        "savedGame": {
+          "elo": [
+            1200,
+            1184,
+            1200,
+            1216
+          ],
+          "clock": "15+10",
+          "moves": [
+            "f3",
+            "e5",
+            "g4",
+            "Qh4#"
+          ],
+          "rated": true,
+          "reason": "checkmate",
+          "winner": "b",
+          "engineStatus": "pending"
+        }
+      },
+      "shop": {
+        "id": "minimalist",
+        "price": 32000,
+        "ownedItems": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ],
+        "after": 28000
+      },
+      "contract": {
+        "recorder": [
+          [
+            14,
+            8,
+            "p_time_control",
+            true,
+            false,
+            false,
+            true
+          ]
+        ],
+        "serviceGameWritableCols": 0,
+        "enabledSettlementTrigger": 1
+      },
+      "look": {
+        "loadout": [
+          "default",
+          "default",
+          "default",
+          "default"
+        ],
+        "ownedParts": true
+      },
+      "after": {
+        "items": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ],
+        "people": [
+          {
+            "who": "black",
+            "skins": [],
+            "ledger": [
+              [
+                "game_result",
+                50,
+                50
+              ]
+            ],
+            "rating": 1216,
+            "balance": 50,
+            "equipped": "default",
+            "ledgerSameGame": true
+          },
+          {
+            "who": "shop",
+            "skins": [
+              "minimalist"
+            ],
+            "ledger": [
+              [
+                "admin",
+                60000,
+                60000
+              ],
+              [
+                "purchase",
+                -32000,
+                28000
+              ]
+            ],
+            "rating": 1200,
+            "balance": 28000,
+            "equipped": "default",
+            "ledgerSameGame": null
+          },
+          {
+            "who": "white",
+            "skins": [],
+            "ledger": [
+              [
+                "game_result",
+                10,
+                10
+              ]
+            ],
+            "rating": 1184,
+            "balance": 10,
+            "equipped": "default",
+            "ledgerSameGame": true
+          }
+        ],
+        "status": "legacy",
+        "version": null,
+        "gameCount": 1,
+        "savedGame": {
+          "elo": [
+            1200,
+            1184,
+            1200,
+            1216
+          ],
+          "clock": "15+10",
+          "moves": [
+            "f3",
+            "e5",
+            "g4",
+            "Qh4#"
+          ],
+          "rated": true,
+          "reason": "checkmate",
+          "winner": "b",
+          "engineStatus": "pending"
+        }
+      },
+      "sequential": {
+        "sameDurableGameId": true,
+        "sameReceiptElo": true,
+        "purchaseRpc": "buy_bundle",
+        "purchaseRejectionSqlstate": "P0003",
+        "allStateUnchanged": true
+      },
+      "reconnect": {
+        "freshPsqlSessions": true,
+        "unchanged": true
+      },
+      "ownedCleanup": true
+    }
+  ],
+  "retainedFirstRun106": {
+    "status": "FAIL (initial harness expectation)",
+    "applied": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      23,
+      20,
+      21,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "detail": "Initial harness expected an empty item list for the pre-Shop V2 skin owner; actual DB29 intentionally grants one avatar and one frame without a debit. The original SQL and prior observation were preserved; only the fixture expectation was corrected for a fresh #106 run.",
+    "cleanup": true
+  },
+  "wp08to10": "NOT RUN, no known same-wallet deadlock scenario staged",
+  "new40P01Recovery": "NOT RUN",
+  "db30": "NOT APPLIED"
+}

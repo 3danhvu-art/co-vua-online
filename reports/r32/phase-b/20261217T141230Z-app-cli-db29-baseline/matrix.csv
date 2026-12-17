@@ -1,0 +1,8 @@
+case,status,observed,evidence
+GIT-SOURCE,PASS,canonical DB29 hashes 29/29 and historical source blobs 20/20 and 22/22,source-audit.json
+WP08,NOT RUN,bundle plus settlement same-wallet overlap not executed,report.md
+WP09,NOT RUN,item plus settlement same-wallet overlap not executed,report.md
+WP10,NOT RUN,chest plus settlement same-wallet overlap not executed,report.md
+RECOVERY-40P01,NOT RUN,no new deadlock trial or recovery claimed,report.md
+UPGRADE-106,PASS,all 29 SQL; paid historical game and Shop preserved; expected avatar and frame backfilled; no repeat payment,upgrade-results.json
+UPGRADE-110,PASS,all 29 SQL; paid historical game and six owned Shop items preserved; no repeat payment,upgrade-results.json
