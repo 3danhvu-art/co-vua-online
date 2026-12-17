@@ -1,0 +1,65 @@
+{
+  "pins": {
+    "sql33": "218ef2242474880f7d103273df74ffc765018d69",
+    "sql34": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "web34": "9488e6029a32b4801474292bf529146c6e0e7b11"
+  },
+  "chrome": "159.0.8154.60",
+  "scope": "same-origin/profile browser upgrade at controlled quiet DB33 to DB34 on Windows Docker, genuine local GoTrue/PostgREST",
+  "rows": [
+    {
+      "case": "DB31 paid same-session",
+      "pass": true,
+      "initialCheckout": "open_chest_with_receipt",
+      "receiptInitiallyCommitted": true,
+      "sameStoredOriginalId": true,
+      "originalDebit": 5000,
+      "originalWallet": 55000,
+      "separateCredit": 321,
+      "after": {
+        "snapshotUnchanged": true,
+        "wallet": 55321,
+        "historyUiRows": 3,
+        "lockerOpened": true,
+        "expectedItemsVisible": 1,
+        "noEconomicOrResolveCalls": true,
+        "receiptReadCalls": 1,
+        "sameOrigin": true
+      }
+    },
+    {
+      "case": "112 same-session",
+      "pass": true,
+      "requestBoundReceiptNotSynthesized": true,
+      "oldChestGeneratedButBrowserDidNotPersist": true,
+      "oldRetiredSkinNoUuidAndNoCharge": false,
+      "after": {
+        "snapshotUnchanged": true,
+        "wallet": 55000,
+        "historyUiRows": 2,
+        "lockerOpened": true,
+        "expectedItemsVisible": 1,
+        "noEconomicOrResolveCalls": true,
+        "receiptReadCalls": 0,
+        "sameOrigin": true
+      }
+    },
+    {
+      "case": "R3.2 same-session",
+      "pass": true,
+      "requestBoundReceiptNotSynthesized": true,
+      "oldChestGeneratedButBrowserDidNotPersist": false,
+      "oldRetiredSkinNoUuidAndNoCharge": true,
+      "after": {
+        "snapshotUnchanged": true,
+        "wallet": 60000,
+        "historyUiRows": 1,
+        "lockerOpened": true,
+        "expectedItemsVisible": 0,
+        "noEconomicOrResolveCalls": true,
+        "receiptReadCalls": 0,
+        "sameOrigin": true
+      }
+    }
+  ]
+}

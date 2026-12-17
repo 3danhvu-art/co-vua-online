@@ -1,0 +1,58 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "id": "B3-no-reload-focus",
+      "status": "PASS",
+      "transitions": [
+        {
+          "mode": "paused",
+          "revision": 2,
+          "browserModeReads": 1,
+          "elapsedMs": 16975,
+          "events": [],
+          "oldDialogVisible": true,
+          "confirmDisabled": true,
+          "applicationCheckouts": 0
+        },
+        {
+          "mode": "quoted_only",
+          "revision": 3,
+          "browserModeReads": 1,
+          "elapsedMs": 17129,
+          "events": [],
+          "oldDialogVisible": true,
+          "confirmDisabled": true,
+          "applicationCheckouts": 0
+        }
+      ],
+      "noReload": true,
+      "oldWithinTime": true,
+      "appCounts": {
+        "get_shop_purchase_mode": 4,
+        "get_shop_quote": 2,
+        "checkout_shop_quote_v2": 1
+      },
+      "amount": 5000,
+      "walletBefore": 60000,
+      "walletAfter": 55000,
+      "debits": 1,
+      "refund": 0,
+      "items": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "B3-no-reload-focus",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "nativePostgreSQL": "17.12"
+}

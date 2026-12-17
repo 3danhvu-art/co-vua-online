@@ -1,0 +1,397 @@
+{
+  "coordinator": "46460d42f9280e3cb5c497abc96f62cf12f7a9d7",
+  "scope": "Real Chrome GoTrue PostgREST PostgreSQL 17.12; disposable Windows Docker loopback",
+  "chrome": "159.0.8154.60",
+  "db": 34,
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "webTrees": {
+    "main": "e0eeb2c09c0898e105c814933f465fcff9acd799",
+    "patch": "79b36a6d4847283786434a05d2cd00b4de270fe9"
+  },
+  "matrix": [
+    {
+      "mode": "paused",
+      "web": "main",
+      "kind": "bundle",
+      "status": "PASS",
+      "workflow": {
+        "select": "Minimalist",
+        "button": "Buy set · 32,000 Wpoint",
+        "confirmation": "Buy Minimalist bundle?",
+        "explicitConfirmations": 1,
+        "noWriterBeforeConfirm": true
+      },
+      "offer": {
+        "id": "minimalist",
+        "price": 32000
+      },
+      "wire": {
+        "rpc": "buy_bundle",
+        "http": 500,
+        "code": "P0B30",
+        "arguments": [
+          "p_skin_id"
+        ]
+      },
+      "upstream": {
+        "rpc": "buy_bundle",
+        "http": 500,
+        "code": "P0B30"
+      },
+      "browser": {
+        "writerCount": 1,
+        "otherWriterCount": 0,
+        "quoteRequests": 0,
+        "error": "That didn't work. Try again later."
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 60000,
+        "ledgerRowsBefore": 1,
+        "ledgerRowsAfter": 1,
+        "itemRowsBefore": 0,
+        "itemRowsAfter": 0,
+        "skinRowsBefore": 0,
+        "skinRowsAfter": 0,
+        "exactSnapshotEqual": true,
+        "independentDatabaseReconciled": true
+      }
+    },
+    {
+      "mode": "paused",
+      "web": "main",
+      "kind": "item",
+      "status": "PASS",
+      "workflow": {
+        "select": "Royal Crimson avatar frame",
+        "button": "Buy · 2,200 Wpoint",
+        "confirmation": "Buy Royal Crimson avatar frame?",
+        "explicitConfirmations": 1,
+        "noWriterBeforeConfirm": true
+      },
+      "offer": {
+        "id": "frame:crimson",
+        "price": 2200
+      },
+      "wire": {
+        "rpc": "buy_shop_item",
+        "http": 500,
+        "code": "P0B30",
+        "arguments": [
+          "p_item_id"
+        ]
+      },
+      "upstream": {
+        "rpc": "buy_shop_item",
+        "http": 500,
+        "code": "P0B30"
+      },
+      "browser": {
+        "writerCount": 1,
+        "otherWriterCount": 0,
+        "quoteRequests": 0,
+        "error": "That didn't work. Try again later."
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 60000,
+        "ledgerRowsBefore": 1,
+        "ledgerRowsAfter": 1,
+        "itemRowsBefore": 0,
+        "itemRowsAfter": 0,
+        "skinRowsBefore": 0,
+        "skinRowsAfter": 0,
+        "exactSnapshotEqual": true,
+        "independentDatabaseReconciled": true
+      }
+    },
+    {
+      "mode": "paused",
+      "web": "patch",
+      "kind": "bundle",
+      "status": "PASS",
+      "workflow": {
+        "select": "Minimalist",
+        "button": "Buy set · 32,000 Wpoint",
+        "confirmation": "Buy Minimalist bundle?",
+        "explicitConfirmations": 1,
+        "noWriterBeforeConfirm": true
+      },
+      "offer": {
+        "id": "minimalist",
+        "price": 32000
+      },
+      "wire": {
+        "rpc": "buy_bundle",
+        "http": 500,
+        "code": "P0B30",
+        "arguments": [
+          "p_skin_id"
+        ]
+      },
+      "upstream": {
+        "rpc": "buy_bundle",
+        "http": 500,
+        "code": "P0B30"
+      },
+      "browser": {
+        "writerCount": 1,
+        "otherWriterCount": 0,
+        "quoteRequests": 0,
+        "error": "That didn't work. Try again later."
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 60000,
+        "ledgerRowsBefore": 1,
+        "ledgerRowsAfter": 1,
+        "itemRowsBefore": 0,
+        "itemRowsAfter": 0,
+        "skinRowsBefore": 0,
+        "skinRowsAfter": 0,
+        "exactSnapshotEqual": true,
+        "independentDatabaseReconciled": true
+      }
+    },
+    {
+      "mode": "paused",
+      "web": "patch",
+      "kind": "item",
+      "status": "PASS",
+      "workflow": {
+        "select": "Pet Board Web background",
+        "button": "Buy · 800 Wpoint",
+        "confirmation": "Buy Pet Board Web background?",
+        "explicitConfirmations": 1,
+        "noWriterBeforeConfirm": true
+      },
+      "offer": {
+        "id": "pet-board:background",
+        "price": 800
+      },
+      "wire": {
+        "rpc": "buy_shop_item",
+        "http": 500,
+        "code": "P0B30",
+        "arguments": [
+          "p_item_id"
+        ]
+      },
+      "upstream": {
+        "rpc": "buy_shop_item",
+        "http": 500,
+        "code": "P0B30"
+      },
+      "browser": {
+        "writerCount": 1,
+        "otherWriterCount": 0,
+        "quoteRequests": 0,
+        "error": "That didn't work. Try again later."
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 60000,
+        "ledgerRowsBefore": 1,
+        "ledgerRowsAfter": 1,
+        "itemRowsBefore": 0,
+        "itemRowsAfter": 0,
+        "skinRowsBefore": 0,
+        "skinRowsAfter": 0,
+        "exactSnapshotEqual": true,
+        "independentDatabaseReconciled": true
+      }
+    },
+    {
+      "mode": "quoted_only",
+      "web": "main",
+      "kind": "bundle",
+      "status": "PASS",
+      "workflow": {
+        "select": "Minimalist",
+        "button": "Buy set · 32,000 Wpoint",
+        "confirmation": "Buy Minimalist bundle?",
+        "explicitConfirmations": 1,
+        "noWriterBeforeConfirm": true
+      },
+      "offer": {
+        "id": "minimalist",
+        "price": 32000
+      },
+      "wire": {
+        "rpc": "buy_bundle",
+        "http": 500,
+        "code": "P0B30",
+        "arguments": [
+          "p_skin_id"
+        ]
+      },
+      "upstream": {
+        "rpc": "buy_bundle",
+        "http": 500,
+        "code": "P0B30"
+      },
+      "browser": {
+        "writerCount": 1,
+        "otherWriterCount": 0,
+        "quoteRequests": 0,
+        "error": "That didn't work. Try again later."
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 60000,
+        "ledgerRowsBefore": 1,
+        "ledgerRowsAfter": 1,
+        "itemRowsBefore": 0,
+        "itemRowsAfter": 0,
+        "skinRowsBefore": 0,
+        "skinRowsAfter": 0,
+        "exactSnapshotEqual": true,
+        "independentDatabaseReconciled": true
+      }
+    },
+    {
+      "mode": "quoted_only",
+      "web": "main",
+      "kind": "item",
+      "status": "PASS",
+      "workflow": {
+        "select": "Minimalist Board frame",
+        "button": "Buy · 4,000 Wpoint",
+        "confirmation": "Buy Minimalist Board frame?",
+        "explicitConfirmations": 1,
+        "noWriterBeforeConfirm": true
+      },
+      "offer": {
+        "id": "minimalist:frame",
+        "price": 4000
+      },
+      "wire": {
+        "rpc": "buy_shop_item",
+        "http": 500,
+        "code": "P0B30",
+        "arguments": [
+          "p_item_id"
+        ]
+      },
+      "upstream": {
+        "rpc": "buy_shop_item",
+        "http": 500,
+        "code": "P0B30"
+      },
+      "browser": {
+        "writerCount": 1,
+        "otherWriterCount": 0,
+        "quoteRequests": 0,
+        "error": "That didn't work. Try again later."
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 60000,
+        "ledgerRowsBefore": 1,
+        "ledgerRowsAfter": 1,
+        "itemRowsBefore": 0,
+        "itemRowsAfter": 0,
+        "skinRowsBefore": 0,
+        "skinRowsAfter": 0,
+        "exactSnapshotEqual": true,
+        "independentDatabaseReconciled": true
+      }
+    },
+    {
+      "mode": "quoted_only",
+      "web": "patch",
+      "kind": "bundle",
+      "status": "PASS",
+      "workflow": {
+        "select": "Minimalist",
+        "button": "Buy set · 32,000 Wpoint",
+        "confirmation": "Buy Minimalist bundle?",
+        "explicitConfirmations": 1,
+        "noWriterBeforeConfirm": true
+      },
+      "offer": {
+        "id": "minimalist",
+        "price": 32000
+      },
+      "wire": {
+        "rpc": "buy_bundle",
+        "http": 500,
+        "code": "P0B30",
+        "arguments": [
+          "p_skin_id"
+        ]
+      },
+      "upstream": {
+        "rpc": "buy_bundle",
+        "http": 500,
+        "code": "P0B30"
+      },
+      "browser": {
+        "writerCount": 1,
+        "otherWriterCount": 0,
+        "quoteRequests": 0,
+        "error": "That didn't work. Try again later."
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 60000,
+        "ledgerRowsBefore": 1,
+        "ledgerRowsAfter": 1,
+        "itemRowsBefore": 0,
+        "itemRowsAfter": 0,
+        "skinRowsBefore": 0,
+        "skinRowsAfter": 0,
+        "exactSnapshotEqual": true,
+        "independentDatabaseReconciled": true
+      }
+    },
+    {
+      "mode": "quoted_only",
+      "web": "patch",
+      "kind": "item",
+      "status": "PASS",
+      "workflow": {
+        "select": "Pet Board avatar",
+        "button": "Buy · 800 Wpoint",
+        "confirmation": "Buy Pet Board avatar?",
+        "explicitConfirmations": 1,
+        "noWriterBeforeConfirm": true
+      },
+      "offer": {
+        "id": "avatar:pet-king",
+        "price": 800
+      },
+      "wire": {
+        "rpc": "buy_shop_item",
+        "http": 500,
+        "code": "P0B30",
+        "arguments": [
+          "p_item_id"
+        ]
+      },
+      "upstream": {
+        "rpc": "buy_shop_item",
+        "http": 500,
+        "code": "P0B30"
+      },
+      "browser": {
+        "writerCount": 1,
+        "otherWriterCount": 0,
+        "quoteRequests": 0,
+        "error": "That didn't work. Try again later."
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 60000,
+        "ledgerRowsBefore": 1,
+        "ledgerRowsAfter": 1,
+        "itemRowsBefore": 0,
+        "itemRowsAfter": 0,
+        "skinRowsBefore": 0,
+        "skinRowsAfter": 0,
+        "exactSnapshotEqual": true,
+        "independentDatabaseReconciled": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "coordinatorCommit": "46460d42f9280e3cb5c497abc96f62cf12f7a9d7",
+  "verification": [
+    "Windows GitHub API bytes and native SHA-256",
+    "GitHub original Git bytes checked independently"
+  ],
+  "patches": [
+    {
+      "path": "reports/r32/web/20261217T152619Z-web-chest-receipt/sql/db31-chest-receipts-sql.patch",
+      "sha256": "376d1226342a459b4a62cf15e5da03a6e8bdc776e3ddb73c7832e6e6e004ebfe",
+      "blob": "e90f8e8d00f778a020a4edef195772a26e27934b",
+      "bytes": 12190,
+      "sourceCommit": "2be694bf4eadf382ac6880a1be16e091bccc6929"
+    },
+    {
+      "path": "reports/r32/web/20261217T152619Z-web-chest-receipt/web/chest-receipt-web.patch",
+      "sha256": "5f7539eca8aa40ca63da09a845ec90e99e7154236b1e5c7c5d8f8019e854a15a",
+      "blob": "4133048eec210dcefa3db428eca78616dbff33aa",
+      "bytes": 50971,
+      "sourceCommit": "2be694bf4eadf382ac6880a1be16e091bccc6929"
+    },
+    {
+      "path": "reports/r32/web/20261217T161601Z-web-shop-quote/sql/db32-shop-quote-sql.patch",
+      "sha256": "1903b141bb9bd3ec84b873035e85587fd073294412475318b547670c5c1d4ade",
+      "blob": "9ffe2347ccefcada500adf3c18f44c722b696f7f",
+      "bytes": 21261,
+      "sourceCommit": "37587f4691bab36974284f3132872e6577e61202"
+    },
+    {
+      "path": "reports/r32/web/20261217T161601Z-web-shop-quote/web/shop-quote-web.patch",
+      "sha256": "2c84893d7f5d080a6ddd92a6b8381b752ce2e8c00e9398090347126e12d4e628",
+      "blob": "7f6feeec1ddcc2f57953a8d15d7ca37747f0d91f",
+      "bytes": 59735,
+      "sourceCommit": "37587f4691bab36974284f3132872e6577e61202"
+    },
+    {
+      "path": "reports/r32/web/20261217T165445Z-web-shop-pending-resolution/sql/db33-shop-resolution-sql.patch",
+      "sha256": "08311c0178dfbc1f805bc668f67d411786490c914a9759a72b1b14350432c2e4",
+      "blob": "e8cad3caae6cdec46694225035b7c63f1340ccf7",
+      "bytes": 13562,
+      "sourceCommit": "2b36f1e40573ba30712f06335b276ace70c0cdce"
+    },
+    {
+      "path": "reports/r32/web/20261217T165445Z-web-shop-pending-resolution/web/shop-pending-web.patch",
+      "sha256": "ff0ed5424d4e94081b6db8288327c601d7df5b420d136aeb51684b9ea9e58c6a",
+      "blob": "dc745f998cc0abe8de4dc16b381da70b87722fd7",
+      "bytes": 58374,
+      "sourceCommit": "2b36f1e40573ba30712f06335b276ace70c0cdce"
+    },
+    {
+      "path": "reports/r32/web/20261217T172546Z-web-shop-compatibility/sql/db34-shop-admission-sql.patch",
+      "sha256": "71a9c66c6e79018e66d58fe1441422a033f9518c00a7686f3e0e26d089d59dd2",
+      "blob": "0297bd58079bb17da3b6797714a0f93ee5681ab9",
+      "bytes": 17815,
+      "sourceCommit": "87442181fe231352d5061db53227f0dc83e8a045"
+    },
+    {
+      "path": "reports/r32/web/20261217T172546Z-web-shop-compatibility/web/shop-b3-web.patch",
+      "sha256": "aa9b2e436f2b139e7e5f6d98d4ba47ffdf6da944e11694892e025433b1ed652a",
+      "blob": "913da6a0f760dfbc2a7689b2ae7be1415b22026d",
+      "bytes": 42898,
+      "sourceCommit": "87442181fe231352d5061db53227f0dc83e8a045"
+    }
+  ]
+}

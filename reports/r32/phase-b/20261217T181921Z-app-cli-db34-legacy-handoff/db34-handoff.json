@@ -1,0 +1,68 @@
+{
+  "head": "46460d42f9280e3cb5c497abc96f62cf12f7a9d7",
+  "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "scope": "Windows Chrome and genuine GoTrue/PostgREST/PG on isolated loopback. Sequential ordinary same-ID retry only; no overlapped database operations. Browser storage read-only (no inserted or cleared request IDs).",
+  "chrome": "159.0.8154.60",
+  "matrix": [
+    {
+      "web": "patch",
+      "pass": true,
+      "oldRpc": "open_chest_with_receipt",
+      "oldMode": "paused",
+      "originalHttp": 200,
+      "originalStatus": "shop_paused",
+      "sameOwnerOriginProfile": true,
+      "browserStorageIdMatched": true,
+      "originalPurchaseCalls": 1,
+      "unownedBefore": true,
+      "afterUpdate": {
+        "reads": 1,
+        "checkout": 0,
+        "resolve": 0,
+        "quotes": 0,
+        "sameId": true
+      },
+      "pausedResolution": {
+        "twoUiSteps": true,
+        "markerBeforeConfirm": 0,
+        "markerAfterConfirm": 1,
+        "status": "cancelled",
+        "sameId": true
+      },
+      "afterReread": {
+        "reads": 1,
+        "checkout": 0,
+        "resolve": 0,
+        "quotes": 0,
+        "sameId": true
+      },
+      "reopenedSameOriginal": {
+        "http": 200,
+        "status": "cancelled",
+        "sameId": true,
+        "markerCount": 1
+      },
+      "revisions": [
+        0,
+        0,
+        1
+      ],
+      "balanceBefore": 60000,
+      "balanceAfter": 60000,
+      "ledgerAndInventoryUnchanged": true
+    },
+    {
+      "web": "quote",
+      "pass": false,
+      "stage": "original app send",
+      "error": "old browser did not retain authentic request ID"
+    },
+    {
+      "web": "pending",
+      "pass": false,
+      "stage": "original app send",
+      "error": "old browser did not retain authentic request ID"
+    }
+  ]
+}
