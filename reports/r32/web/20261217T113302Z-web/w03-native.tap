@@ -1,0 +1,52 @@
+(node:7) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:14) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: names and Pin check: distinct 27 R3 versions followed by the exact two Shop V2 filenames
+ok 1 - names and Pin check: distinct 27 R3 versions followed by the exact two Shop V2 filenames
+  ---
+  duration_ms: 1.361775
+  type: 'test'
+  ...
+# Subtest: fresh 27 from empty native DB: ACL, catalog and ordinary business contract
+ok 2 - fresh 27 from empty native DB: ACL, catalog and ordinary business contract
+  ---
+  duration_ms: 1170.13568
+  type: 'test'
+  ...
+# {"scenario":"clean","checkpoint":27,"postgres":"19.0","acl":"service-only recorder; own reads; Shop availability by version"}
+# Subtest: fresh 28 from empty native DB: ACL, catalog and ordinary business contract
+ok 3 - fresh 28 from empty native DB: ACL, catalog and ordinary business contract
+  ---
+  duration_ms: 879.603642
+  type: 'test'
+  ...
+# {"scenario":"clean","checkpoint":28,"postgres":"19.0","acl":"service-only recorder; own reads; Shop availability by version"}
+# Subtest: fresh 29 from empty native DB: ACL, catalog and ordinary business contract
+ok 4 - fresh 29 from empty native DB: ACL, catalog and ordinary business contract
+  ---
+  duration_ms: 1081.111819
+  type: 'test'
+  ...
+# {"scenario":"clean","checkpoint":29,"purchase":{"delta":-800,"ledgerRows":1,"ownershipRows":1},"gameRows":3,"payableGameLedgerRows":2,"unreviewedLedgerRows":0}
+# {"scenario":"clean","checkpoint":29,"postgres":"19.0","acl":"service-only recorder; own reads; Shop availability by version"}
+# Subtest: upgrade 27 -> 28 -> 29 on one populated R3 native database
+ok 5 - upgrade 27 -> 28 -> 29 on one populated R3 native database
+  ---
+  duration_ms: 829.117305
+  type: 'test'
+  ...
+# {"scenario":"upgrade","checkpoint":27,"postgres":"19.0","games":3,"ledger":5,"owned":2,"paidMatch":[32,25],"pending":"unpaid"}
+# {"scenario":"upgrade","checkpoint":28,"legacyOwnedAndEquipped":true,"existingEconomyIdentical":true,"replayUnchanged":true,"pending":"unpaid"}
+# {"scenario":"upgrade","checkpoint":29,"legacyOwnedAndEquipped":true,"existingEconomyIdentical":true,"replayUnchanged":true,"pending":"unpaid"}
+# {"scenario":"upgrade","final":29,"paidMatchRows":2,"resumedMatchRows":2,"allBalancesMatchLedger":true,"games":3,"purchase":{"delta":-800,"ledgerRows":1,"ownershipRows":1}}
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4073.735886

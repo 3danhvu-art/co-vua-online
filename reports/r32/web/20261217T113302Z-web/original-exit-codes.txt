@@ -1,0 +1,1 @@
+r3=0 shop_v2_pglite=0 post_shop_r3_originals=1

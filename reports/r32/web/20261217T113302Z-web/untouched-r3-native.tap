@@ -1,0 +1,108 @@
+(node:32) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:51) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: one migration per version
+ok 1 - one migration per version
+  ---
+  duration_ms: 2.050966
+  type: 'test'
+  ...
+# Subtest: empty PostgreSQL → every migration → synthetic fixtures → wallet and shop
+ok 2 - empty PostgreSQL → every migration → synthetic fixtures → wallet and shop
+  ---
+  duration_ms: 1917.334373
+  type: 'test'
+  ...
+# 27 migrations; 101 inventory rows
+# (node:54) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ranked agreements: preserve SAN at 10/9, settle once at 10/10
+ok 3 - ranked agreements: preserve SAN at 10/9, settle once at 10/10
+  ---
+  duration_ms: 1760.904264
+  type: 'test'
+  ...
+# (node:55) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R3 durable receipt pins identity and transaction-local synchronous commit with service-only executable rights
+ok 4 - R3 durable receipt pins identity and transaction-local synchronous commit with service-only executable rights
+  ---
+  duration_ms: 1798.322027
+  type: 'test'
+  ...
+# PostgreSQL fsync=on, full_page_writes=on, durable RPC synchronous_commit=on until COMMIT; separately verified same UUID after restart.
+# Subtest: R3 concurrent delivery and worker completion maintain one game and atomic Elo, wallet and ledger
+ok 5 - R3 concurrent delivery and worker completion maintain one game and atomic Elo, wallet and ledger
+  ---
+  duration_ms: 1236.879315
+  type: 'test'
+  ...
+# (node:56) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: pending → restart → parallel completions followed by parallel retries settle once
+ok 6 - pending → restart → parallel completions followed by parallel retries settle once
+  ---
+  duration_ms: 1994.831031
+  type: 'test'
+  ...
+# Subtest: failure and flags wait for a recorded human decision, without penalties or automatic payment
+ok 7 - failure and flags wait for a recorded human decision, without penalties or automatic payment
+  ---
+  duration_ms: 1122.337847
+  type: 'test'
+  ...
+# Subtest: completed ranked pairs and forfeits persist across processes; daily cap still applies
+ok 8 - completed ranked pairs and forfeits persist across processes; daily cap still applies
+  ---
+  duration_ms: 816.982485
+  type: 'test'
+  ...
+# Subtest: a historical pending game already settled before the upgrade is never paid twice
+ok 9 - a historical pending game already settled before the upgrade is never paid twice
+  ---
+  duration_ms: 784.543383
+  type: 'test'
+  ...
+# Subtest: a transaction rolled back mid-settlement can retry the same lease without a partial payment
+ok 10 - a transaction rolled back mid-settlement can retry the same lease without a partial payment
+  ---
+  duration_ms: 701.063429
+  type: 'test'
+  ...
+# Subtest: renews a pending lease with the database clock and preserves pending funds
+ok 11 - renews a pending lease with the database clock and preserves pending funds
+  ---
+  duration_ms: 596.326089
+  type: 'test'
+  ...
+# (node:62) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: clean integrated schema has one canonical service-only recorder
+ok 12 - clean integrated schema has one canonical service-only recorder
+  ---
+  duration_ms: 2046.243708
+  type: 'test'
+  ...
+# Subtest: R1 snapshot: a pending old-format game survives adding the incoming clock migration
+ok 13 - R1 snapshot: a pending old-format game survives adding the incoming clock migration
+  ---
+  duration_ms: 1253.305234
+  type: 'test'
+  ...
+# Subtest: main-only snapshot: a previously settled record is preserved when missing R1 versions are added
+ok 14 - main-only snapshot: a previously settled record is preserved when missing R1 versions are added
+  ---
+  duration_ms: 815.965091
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6166.613874
