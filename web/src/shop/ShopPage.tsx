@@ -200,7 +200,10 @@ function BuyButton({ price, balance, busy, label, onBuy }: { price: number; bala
   return <button type="button" className="wc-btn primary" onClick={onBuy} disabled={busy || balance === null}>{t(label, text)}</button>;
 }
 
-/** Thẻ bộ skin lớn: mặc chính skin đó, giá cả bộ đã giảm, 4 phần trong bộ. */
+/**
+ * Thẻ bộ skin lớn. Chỉ ô hình bên trái mặc màu của skin; phần chữ giữ màu của trang để luôn dễ đọc.
+ * Không dùng .wcs-tag (định vị tuyệt đối) trong thẻ này: nhãn "Đã có cả bộ" nằm ngay trong hàng mua.
+ */
 function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
   bundle: Bundle; discount: number; balance: number | null; busy: boolean; onBuy: () => void; onTry: () => void;
 }) {
@@ -211,46 +214,50 @@ function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
   const desc = SKIN_DESCRIPTIONS[bundle.skinId];
   const owned = bundle.missing === 0;
   return (
-    <article className="wcsv-bundle" aria-label={name} data-rarity={bundle.rarity} data-skin={skin.id} data-theme={skin.baseTheme ?? chosenTheme()}>
-      <div className="wcsv-bundle-art">
+    <article className="wcsv-bundle" aria-label={name} data-rarity={bundle.rarity} data-owned={owned || undefined}>
+      <div className="wcsv-bundle-stage" data-skin={skin.id} data-theme={skin.baseTheme ?? chosenTheme()}>
         {!owned && <span className="wcsv-sale">{t('shopv2.sale', Math.round(discount * 100))}</span>}
         <SkinPreview skin={skin} />
       </div>
       <div className="wcsv-bundle-copy">
-        <div className="wcsv-badges">
-          <span className="wcs-rarity" data-rarity={bundle.rarity}>{t(`rarity.${bundle.rarity}`)}</span>
-          <span className="wcsv-note">{t('shopv2.bundleOnly')}</span>
+        <div className="wcsv-bundle-head">
+          <div className="wcsv-badges">
+            <span className="wcs-rarity" data-rarity={bundle.rarity}>{t(`rarity.${bundle.rarity}`)}</span>
+            <span className="wcsv-note">{t('shopv2.bundleOnly')}</span>
+          </div>
+          <h3>{name}</h3>
+          {desc && <p className="wcs-desc">{t(desc)}</p>}
         </div>
-        <h3>{name}</h3>
-        {desc && <p className="wcs-desc">{t(desc)}</p>}
         <ul className="wcsv-parts" aria-label={t('shopv2.partsLabel')}>
           {bundle.parts.map((part) => (
             <li key={part.id} data-owned={part.owned || undefined}>
               <PartArt skin={skin} part={part.part} />
-              <span>{t(PART_NAMES[part.part])}</span>
-              {part.owned && <small>{t('shop.ownedBadge')}</small>}
+              <span className="wcsv-part-name">{t(PART_NAMES[part.part])}</span>
+              {part.owned && <small className="wcsv-part-state">{t('shop.ownedBadge')}</small>}
             </li>
           ))}
         </ul>
-        {bundle.extras && bundle.extras.length > 0 && (
-          <div className="wcsv-extras">
-            <small>{t('shopv2.extras')}</small>
-            <ul aria-label={t('shopv2.extras')}>
-              {bundle.extras.map((extra) => (
-                <li key={extra.id} data-owned={extra.owned || undefined}>
-                  <ItemArt item={{ kind: extra.kind, skinId: bundle.skinId, part: null, value: extra.value }} />
-                  <span>{t(KIND_NAMES[extra.kind])}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <div className="wcsv-buy-row">
-          {owned ? <span className="wcs-tag" data-kind="owned">{t('shopv2.ownedAll')}</span> : <Price value={bundle.price} was={bundle.fullPrice} />}
-          <div className="wcs-actions">
-            {!owned && <BuyButton price={bundle.price} balance={balance} busy={busy} label="shopv2.buyBundle" onBuy={onBuy} />}
-            <button type="button" className="wc-btn" aria-label={t('shop.tryOnLabel', name)} onClick={onTry}>{t('shop.tryOn')}</button>
-            {!owned && <Link className="wc-btn" to="/local" onClick={() => tryOn(skin.id)}>{t('shop.playTrial')}</Link>}
+        <div className="wcsv-bundle-foot">
+          {bundle.extras && bundle.extras.length > 0 && (
+            <div className="wcsv-extras">
+              <small>{t('shopv2.extras')}</small>
+              <ul aria-label={t('shopv2.extras')}>
+                {bundle.extras.map((extra) => (
+                  <li key={extra.id} data-owned={extra.owned || undefined}>
+                    <ItemArt item={{ kind: extra.kind, skinId: bundle.skinId, part: null, value: extra.value }} />
+                    <span>{t(KIND_NAMES[extra.kind])}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="wcsv-buy-row">
+            {owned ? <span className="wcsv-owned-all">{t('shopv2.ownedAll')}</span> : <Price value={bundle.price} was={bundle.fullPrice} />}
+            <div className="wcs-actions">
+              {!owned && <BuyButton price={bundle.price} balance={balance} busy={busy} label="shopv2.buyBundle" onBuy={onBuy} />}
+              <button type="button" className="wc-btn" aria-label={t('shop.tryOnLabel', name)} onClick={onTry}>{t('shop.tryOn')}</button>
+              {!owned && <Link className="wc-btn" to="/local" onClick={() => tryOn(skin.id)}>{t('shop.playTrial')}</Link>}
+            </div>
           </div>
         </div>
       </div>
@@ -258,6 +265,7 @@ function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
   );
 }
 
+/** Thẻ món lẻ nằm ngang: hình bên trái, tên và nút mua bên phải, để chữ to và dễ đọc. */
 function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: number | null; busy: boolean; onBuy: () => void }) {
   const { t } = useLocale();
   const name = useItemName()(item.id);
@@ -270,13 +278,17 @@ function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: num
           {item.placeholder && <span className="wcsv-placeholder">{t('shopv2.placeholderArt')}</span>}
         </div>
         <div className="wcsv-item-copy">
-          <span className="wcs-rarity" data-rarity={item.rarity}>{t(`rarity.${item.rarity}`)}</span>
+          <div className="wcsv-item-meta">
+            <span className="wcs-rarity" data-rarity={item.rarity}>{t(`rarity.${item.rarity}`)}</span>
+            <small>{chest && isChest(item.value) ? t('shopv2.chestHint', t(`rarity.${item.value}`)) : t(KIND_NAMES[item.kind])}</small>
+          </div>
           <h3>{name}</h3>
-          <small>{chest && isChest(item.value) ? t('shopv2.chestHint', t(`rarity.${item.value}`)) : t(KIND_NAMES[item.kind])}</small>
         </div>
-        {item.owned && !chest
-          ? <span className="wcs-tag" data-kind="owned">{t('shop.ownedBadge')}</span>
-          : <BuyButton price={item.price} balance={balance} busy={busy} label={chest ? 'shopv2.openChest' : 'shop.buy'} onBuy={onBuy} />}
+        <div className="wcsv-item-buy">
+          {item.owned && !chest
+            ? <span className="wcsv-owned-all">{t('shop.ownedBadge')}</span>
+            : <BuyButton price={item.price} balance={balance} busy={busy} label={chest ? 'shopv2.openChest' : 'shop.buy'} onBuy={onBuy} />}
+        </div>
       </article>
     </li>
   );
