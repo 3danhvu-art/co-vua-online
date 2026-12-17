@@ -676,6 +676,7 @@ export default {
   "rarity.rare": "稀有",
   "rarity.epic": "史诗",
   "rarity.legendary": "传说",
+  "rarity.special": "特别",
   "skin.name.default": "默认",
   "skin.name.sakura-blossom": "樱花",
   "skin.name.royal-crimson": "皇家绯红",

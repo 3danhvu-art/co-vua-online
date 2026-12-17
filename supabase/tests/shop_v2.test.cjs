@@ -10,7 +10,7 @@ const { PGlite } = require(process.env.EVENT_TEST_PGLITE_PATH || '@electric-sql/
 const DIR = join(__dirname, '../migrations');
 // Chạy tới hết shop v2 theo thứ tự tên file (giống Supabase).
 const MIGRATIONS = readdirSync(DIR).filter((f) => f.endsWith('.sql')).sort()
-  .filter((f) => f <= '20261217000000_shop_v2_bundles_singles.sql');
+  .filter((f) => f <= '20261217010000_shop_v2_prices_chests.sql');
 
 const A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -59,17 +59,24 @@ async function rejects(promise, code) {
   });
 }
 
-test('mỗi skin đang bán có đủ 4 phần, giá cộng lại bằng giá skin cũ', async (t) => {
+test('giá theo độ hiếm: skin gốc, 4 phần 50/30/10/10, avatar và khung 10%', async (t) => {
   const db = await setup(t);
-  const rows = (await db.query(`
-    select s.id, s.price_wp, count(i.*)::int as parts, sum(i.price_wp)::int as total
-    from public.skins s join public.shop_items i on i.skin_id = s.id and i.kind = 'skin_part'
-    group by s.id, s.price_wp order by s.id`)).rows;
-  assert.ok(rows.length >= 4);
-  for (const row of rows) {
-    assert.equal(row.parts, 4, row.id);
-    assert.ok(Math.abs(row.total - row.price_wp) <= 100, `${row.id}: ${row.total} vs ${row.price_wp}`);
+  const base = { common: 8000, rare: 14000, epic: 22000, legendary: 40000 };
+  const share = { pieces: 0.5, board: 0.3, frame: 0.1, background: 0.1 };
+  const skins = (await db.query(`select id, rarity, price_wp from public.skins where source = 'shop' and id <> 'default'`)).rows;
+  assert.ok(skins.length >= 4);
+  for (const skin of skins) {
+    assert.equal(skin.price_wp, base[skin.rarity], skin.id);
+    const items = (await db.query(`select kind, part, price_wp, active from public.shop_items where skin_id = $1`, [skin.id])).rows;
+    const parts = items.filter((i) => i.kind === 'skin_part');
+    assert.equal(parts.length, 4, skin.id);
+    for (const part of parts) assert.equal(part.price_wp, base[skin.rarity] * share[part.part], `${skin.id}:${part.part}`);
+    assert.equal(parts.reduce((sum, p) => sum + p.price_wp, 0), base[skin.rarity]);
+    for (const look of items.filter((i) => i.kind !== 'skin_part')) assert.equal(look.price_wp, base[skin.rarity] * 0.1, `${skin.id} ${look.kind}`);
   }
+  const chests = (await db.query(`select id, price_wp from public.shop_items where kind = 'chest' and active order by sort`)).rows;
+  assert.deepEqual(chests, [{ id: 'chest:common', price_wp: 5000 }, { id: 'chest:rare', price_wp: 10000 }, { id: 'chest:epic', price_wp: 18000 }]);
+  assert.equal(await value(db, `select count(*)::int as value from public.shop_items where kind = 'wallpaper' and active`), 0);
 });
 
 test('bộ skin: 2 bộ, giống nhau cho mọi người, giữ nguyên trong 7 ngày, đổi ở tuần sau', async (t) => {
@@ -105,8 +112,27 @@ test('món lẻ: 6 món, đổi lúc 00:00 giờ Việt Nam, mỗi người mộ
   assert.notDeepEqual(a3.map((r) => r.item_id), a1.map((r) => r.item_id));
   assert.notDeepEqual(b1.map((r) => r.item_id), a1.map((r) => r.item_id));
   assert.equal(new Date(a1[0].ends_at).toISOString(), '2026-12-17T17:00:00.000Z');
-  // Không có hòm quay trong 6 ô.
-  assert.ok(a1.every((r) => !r.item_id.startsWith('chest:')));
+});
+
+test('món lẻ: tỉ lệ theo loại món, hòm thường nhiều hơn hòm sử thi', async (t) => {
+  const db = await setup(t);
+  await admin(db);
+  const rows = (await db.query(`
+    select case when i.kind = 'skin_part' then i.part else i.kind end as type_key, i.id, count(*)::int as n
+    from generate_series(0, 299) d
+    cross join lateral public.shop_singles_at(null, '2026-12-14T01:00:00+07:00'::timestamptz + d * interval '1 day') s
+    join public.shop_items i on i.id = s.item_id
+    group by 1, 2`)).rows;
+  const by = (key) => rows.filter((r) => r.type_key === key).reduce((sum, r) => sum + r.n, 0);
+  const id = (key) => rows.find((r) => r.id === key)?.n ?? 0;
+  assert.equal(rows.reduce((sum, r) => sum + r.n, 0), 300 * 6);
+  // Trọng số loại: avatar 90 > nền web 35 > khung bàn cờ 25 > bàn cờ 15 > bộ quân 5.
+  assert.ok(by('avatar') > by('background'), JSON.stringify(rows));
+  assert.ok(by('background') > by('board'), JSON.stringify(rows));
+  assert.ok(by('frame') > by('pieces'), JSON.stringify(rows));
+  assert.ok(by('chest') > 0);
+  assert.ok(id('chest:common') > id('chest:epic'), JSON.stringify(rows));
+  assert.equal(by('wallpaper'), 0);
 });
 
 test('món lẻ: tần suất theo độ hiếm, thường nhiều hơn huyền thoại', async (t) => {
@@ -175,6 +201,9 @@ test('bộ skin: giảm 20%, chỉ mua cả bộ, có sẵn vài phần thì tr�
   const after = await value(db, 'select public.buy_bundle($1) as value', [bundle.skinId]);
   assert.equal(after, before - priced.price);
   assert.equal(await value(db, 'select count(*)::int as value from public.user_skins where skin_id = $1', [bundle.skinId]), 1);
+  // Tặng kèm avatar và khung avatar.
+  assert.equal(bundle.extras.length, 2);
+  assert.equal(await value(db, 'select count(*)::int as value from public.user_items where item_id = any($1)', [bundle.extras.map((e) => e.id)]), 2);
   await rejects(db.query('select public.buy_bundle($1)', [bundle.skinId]), 'P0003');
   // Bộ không có trên kệ tuần này.
   await admin(db);
@@ -223,11 +252,13 @@ test('gom đủ 4 phần lẻ thì có cả skin', async (t) => {
   await db.query(`insert into public.user_items (user_id, item_id, source)
     values ($1, 'pet-board:background', 'admin'), ($1, 'pet-board:board', 'admin'), ($1, 'pet-board:pieces', 'admin')`, [A]);
   // Đặt món cuối lên kệ của A bằng cách chỉ để mỗi nó trong vòng xoay.
-  await db.exec("update public.shop_items set in_rotation = (id = 'pet-board:frame') where kind <> 'chest'");
+  await db.exec("update public.shop_items set in_rotation = (id = 'pet-board:frame')");
   await give(db, A, 100000);
   await as(db, A);
   await db.query("select public.buy_shop_item('pet-board:frame')");
   assert.equal(await value(db, "select count(*)::int as value from public.user_skins where skin_id = 'pet-board'"), 1);
+  // Gom đủ không thưởng thêm: không có avatar, khung avatar.
+  assert.equal(await value(db, "select count(*)::int as value from public.user_items where item_id in ('avatar:pet-king', 'frame:pet')"), 0);
 });
 
 test('avatar và khung: loại miễn phí như cũ, loại trong shop phải mua', async (t) => {
@@ -249,22 +280,73 @@ test('avatar và khung: loại miễn phí như cũ, loại trong shop phải mu
   await db.query("select public.set_wallpaper('none')");
 });
 
-test('hòm quay chưa bán; bật lên thì mở được, trúng món chưa có, không trùng request', async (t) => {
+// Migration chỉ bật vài skin (prod bật thêm bằng dữ liệu). Bật hết skin shop để mỗi độ hiếm có skin.
+async function chestOnShelf(db, chest) {
+  await admin(db);
+  await db.exec(`update public.skins set active = true where source = 'shop';
+    update public.shop_items i set active = true from public.skins s
+    where s.id = i.skin_id and s.source = 'shop' and i.kind in ('skin_part', 'avatar', 'avatar_frame')`);
+  await db.query('update public.shop_items set in_rotation = (id = $1)', [chest]);
+}
+
+test('hòm: chỉ mở khi có trên kệ, ra skin cùng độ hiếm, không trùng request, mở lại được', async (t) => {
   const db = await setup(t);
-  await give(db, A, 100000);
+  await give(db, A, 1000000);
   await as(db, A);
   const req = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-  await rejects(db.query("select public.open_chest('chest:basic', $1)", [req]), 'P0002');
-  assert.deepEqual((await value(db, 'select public.get_shop() as value')).chests, []);
-  await admin(db);
-  await db.exec("update public.shop_items set active = true where id = 'chest:basic'");
+  await chestOnShelf(db, 'chest:rare');
   await as(db, A);
+  await rejects(db.query("select public.open_chest('chest:common', $1)", [req]), 'P0002');
+  await rejects(db.query("select public.buy_shop_item('chest:rare')"), 'P0002');
+  const shelf = await value(db, 'select public.get_shop() as value');
+  assert.equal(shelf.singles[0].id, 'chest:rare');
+  assert.equal(shelf.singles[0].owned, false);
+  assert.deepEqual(shelf.chestOdds, { frame: 0.69, board: 0.28, pieces: 0.021, set: 0.009, refund: 0.35 });
   const before = await value(db, 'select balance as value from public.wallets');
-  const won = await value(db, "select public.open_chest('chest:basic', $1) as value", [req]);
-  assert.ok(won.itemId);
-  assert.equal(won.balance, before - 1500);
-  assert.equal(await value(db, 'select count(*)::int as value from public.user_items where item_id = $1', [won.itemId]), 1);
-  await rejects(db.query("select public.open_chest('chest:basic', $1)", [req]), 'P0005');
+  const won = await value(db, "select public.open_chest('chest:rare', $1) as value", [req]);
+  assert.equal(won.chest, 'rare');
+  assert.equal(won.skinId, 'sakura-blossom');
+  assert.ok(['frame', 'board', 'pieces', 'set'].includes(won.prize));
+  assert.ok(won.items.length >= 1);
+  assert.equal(won.balance, before - 10000);
+  await rejects(db.query("select public.open_chest('chest:rare', $1)", [req]), 'P0005');
+  // Mở thêm nhiều lần: khung bàn cờ ra nhiều nhất, trùng thì hoàn 35%.
+  const prizes = {};
+  let refunds = 0;
+  for (let i = 0; i < 60; i += 1) {
+    const r = await value(db, 'select public.open_chest($1, gen_random_uuid()) as value', ['chest:rare']);
+    prizes[r.prize] = (prizes[r.prize] ?? 0) + 1;
+    if (r.refund > 0) { refunds += 1; assert.equal(r.refund, 3500); assert.deepEqual(r.items, []); }
+  }
+  assert.ok((prizes.frame ?? 0) > (prizes.pieces ?? 0), JSON.stringify(prizes));
+  assert.ok(refunds > 0);
+});
+
+test('hòm: người có cả skin chỉ được hoàn tiền; cả bộ chỉ nhận phần còn thiếu', async (t) => {
+  const db = await setup(t);
+  await give(db, A, 1000000);
+  await admin(db);
+  await db.query("insert into public.user_skins (user_id, skin_id, source) values ($1, 'pet-board', 'shop')", [A]);
+  await chestOnShelf(db, 'chest:common');
+  await as(db, A);
+  for (let i = 0; i < 5; i += 1) {
+    const r = await value(db, "select public.open_chest('chest:common', gen_random_uuid()) as value");
+    assert.equal(r.skinId, 'pet-board');
+    assert.equal(r.refund, 1750);
+    assert.deepEqual(r.items, []);
+  }
+  // Cả bộ khi đã có 1 phần: ép tỉ lệ ra cả bộ.
+  await admin(db);
+  await db.exec(`update public.shop_config set value = 0 where key in ('chest_odds_frame', 'chest_odds_board', 'chest_odds_pieces')`);
+  await db.query("insert into public.user_items (user_id, item_id, source) values ($1, 'sakura-blossom:board', 'admin')", [A]);
+  await chestOnShelf(db, 'chest:rare');
+  await as(db, A);
+  const set = await value(db, "select public.open_chest('chest:rare', gen_random_uuid()) as value");
+  assert.equal(set.prize, 'set');
+  assert.equal(set.refund, 0);
+  assert.deepEqual([...set.items].sort(), ['sakura-blossom:background', 'sakura-blossom:frame', 'sakura-blossom:pieces']);
+  assert.equal(await value(db, "select count(*)::int as value from public.user_skins where user_id = $1 and skin_id = 'sakura-blossom'", [A]), 1);
+  assert.equal(await value(db, "select count(*)::int as value from public.user_items where item_id = 'avatar:sakura-king'"), 0);
 });
 
 test('trình duyệt không ghi thẳng được bảng shop và không gọi hàm nội bộ', async (t) => {

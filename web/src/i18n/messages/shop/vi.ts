@@ -1,7 +1,7 @@
 /** Shop v2: bán theo bộ, bán lẻ, tủ đồ (web/src/shop/ShopPage.tsx). */
 export default {
   "shopv2.error.notForSale": "Món này không còn trên kệ. Kệ đã được tải lại.",
-  "shopv2.part.background": "Nền",
+  "shopv2.part.background": "Nền web",
   "shopv2.part.board": "Bàn cờ",
   "shopv2.part.pieces": "Bộ quân",
   "shopv2.part.frame": "Khung bàn cờ",
@@ -46,4 +46,16 @@ export default {
   "shopv2.tab.locker": "Tủ đồ",
   "shopv2.close": "Đóng",
   "shopv2.partialHint": "Bạn đã có {0} phần của bộ này, chỉ trả tiền phần còn thiếu.",
+  "shopv2.chest.common": "Hòm thường",
+  "shopv2.chest.rare": "Hòm hiếm",
+  "shopv2.chest.epic": "Hòm sử thi",
+  "shopv2.chestHint": "Ra 1 món của skin độ hiếm {0}",
+  "shopv2.openChest": "Mở · {0} Wpoint",
+  "shopv2.confirmOpen": "Mở",
+  "shopv2.chestOdds": "Khung bàn cờ {0} · Bàn cờ {1} · Bộ quân {2} · Cả bộ {3}. Trùng món đã có thì hoàn {4} giá hòm.",
+  "shopv2.chestTitle": "Mở {0}?",
+  "shopv2.won": "Bạn nhận được {0}.",
+  "shopv2.wonDuplicate": "{0} bạn đã có, hoàn {1} Wpoint.",
+  "shopv2.prize.set": "Cả bộ {0}",
+  "shopv2.extras": "Tặng kèm khi mua cả bộ",
 } as const;

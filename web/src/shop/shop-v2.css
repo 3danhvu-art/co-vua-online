@@ -50,7 +50,7 @@
   padding: 2px 8px;
   font: 700 12px/1.4 var(--font-pixel);
   color: var(--text-2);
-  border: 2px solid var(--panel-border);
+  border: 2px solid var(--edge);
   font-variant-numeric: tabular-nums;
 }
 .wcsv-rail-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; font-variant-numeric: tabular-nums; }
@@ -81,7 +81,7 @@
   color: var(--text);
   background: var(--page-art, none), linear-gradient(135deg, var(--panel) 0%, var(--panel-2) 100%);
   border: 4px solid var(--edge);
-  box-shadow: inset 0 0 0 2px var(--panel-border);
+  box-shadow: inset 0 0 0 2px var(--edge);
 }
 .wcsv-bundle[data-rarity='legendary'] { box-shadow: inset 0 0 0 3px var(--accent); }
 .wcsv-bundle-art {
@@ -110,7 +110,7 @@
   min-width: 0;
   padding: 10px 14px;
   background: var(--panel);
-  border: 2px solid var(--panel-border);
+  border: 2px solid var(--edge);
 }
 .wcsv-bundle-copy h3 { margin: 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.1; }
 .wcsv-bundle-copy .wcs-desc {
@@ -140,10 +140,18 @@
   font-weight: 700;
   text-align: center;
   background: var(--page);
-  border: 2px solid var(--panel-border);
+  border: 2px solid var(--edge);
 }
 .wcsv-parts li[data-owned] { opacity: 0.6; }
 .wcsv-parts small { font-size: 11px; color: var(--text-2); }
+/* Quà tặng kèm khi mua cả bộ: một hàng nhỏ, không chiếm thêm nhiều chỗ. */
+.wcsv-extras { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wcsv-extras > small { font-size: 12px; font-weight: 700; color: var(--text-2); }
+.wcsv-extras ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wcsv-extras li { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
+.wcsv-extras li[data-owned] { opacity: 0.6; }
+.wcsv-extras .wcsv-art { width: 28px; height: 28px; }
+.wcsv-extras .wcsv-art-avatar img { width: 24px; height: 24px; }
 
 .wcsv-buy-row {
   display: flex;
@@ -192,6 +200,8 @@
   background: repeating-linear-gradient(90deg, var(--accent) 0 8px, var(--accent-deco) 8px 16px);
   border: 3px solid var(--edge);
 }
+.wcsv-art-chest[data-chest='common'] { background: repeating-linear-gradient(90deg, var(--edge) 0 8px, var(--page) 8px 16px); }
+.wcsv-art-chest[data-chest='epic'] { border-width: 5px; box-shadow: inset 0 0 0 3px var(--accent); }
 
 /* 6 món lẻ: một hàng 6 trên màn rộng. */
 .wcsv-grid {
@@ -209,11 +219,11 @@
   gap: 6px;
   padding: 10px;
   background: var(--panel);
-  border: 3px solid var(--panel-border);
+  border: 3px solid var(--edge);
   box-shadow: 4px 4px 0 var(--shadow);
 }
 .wcsv-item[data-rarity='epic'] { border-color: var(--accent-deco); }
-.wcsv-item[data-rarity='legendary'] { border-color: var(--accent); }
+.wcsv-item:is([data-rarity='legendary'], [data-rarity='special']) { border-color: var(--accent); }
 .wcsv-item[data-owned] { opacity: 0.75; }
 .wcsv-item-art {
   position: relative;
@@ -221,7 +231,7 @@
   place-items: center;
   padding: 6px 0;
   background: var(--page);
-  border: 2px solid var(--panel-border);
+  border: 2px solid var(--edge);
 }
 .wcsv-item-art .wcsv-art { width: 64px; height: 64px; }
 .wcsv-placeholder {
@@ -255,7 +265,7 @@
   margin: 0;
   padding: 8px 12px 10px;
   background: var(--panel);
-  border: 2px solid var(--panel-border);
+  border: 2px solid var(--edge);
 }
 .wcsv-locker-row legend { padding: 0 6px; }
 .wcsv-locker-row legend small { color: var(--text-2); font-weight: 400; }
@@ -272,7 +282,7 @@
   font-size: 12px;
   text-align: center;
   background: var(--page);
-  border: 2px solid var(--panel-border);
+  border: 2px solid var(--edge);
   cursor: pointer;
 }
 .wcsv-locker-opt input { position: absolute; opacity: 0; pointer-events: none; }

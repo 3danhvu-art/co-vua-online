@@ -676,6 +676,7 @@ export default {
   "rarity.rare": "Rare",
   "rarity.epic": "Epic",
   "rarity.legendary": "Legendary",
+  "rarity.special": "Special",
   "skin.name.default": "Default",
   "skin.name.sakura-blossom": "Sakura Blossom",
   "skin.name.royal-crimson": "Royal Crimson",

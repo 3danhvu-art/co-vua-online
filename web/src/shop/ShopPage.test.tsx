@@ -87,7 +87,7 @@ describe('ShopPage', () => {
     expect(within(sakura).getByText('Chỉ bán cả bộ')).toBeTruthy();
     expect(within(sakura).getByText('3.000', { selector: 'del' })).toBeTruthy();
     expect(within(within(sakura).getByRole('list', { name: 'Các phần trong bộ' })).getAllByRole('listitem').map((li) => li.textContent))
-      .toEqual(['Nền', 'Bàn cờ', 'Bộ quân', 'Khung bàn cờ']);
+      .toEqual(['Nền web', 'Bàn cờ', 'Bộ quân', 'Khung bàn cờ']);
     // Không có nút mua lẻ từng phần trong bộ.
     expect(within(sakura).getAllByRole('button').map((b) => b.textContent)).toEqual(['Mua cả bộ · 2.400 Wpoint', 'Xem thử']);
 
@@ -141,6 +141,50 @@ describe('ShopPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Mua' }));
     expect((await screen.findByRole('status')).textContent).toContain('Đã mua Bộ Hoàng gia đỏ.');
     expect(fake.writes()).toEqual([['buy_bundle', { p_skin_id: 'royal-crimson' }]]);
+  });
+
+  it('shows the avatar and frame given free with a bundle', async () => {
+    open(wallet(5000), undefined, () => shelf({
+      bundles: [{ ...shelf().bundles[0]!, extras: [
+        { id: 'avatar:sakura-king', kind: 'avatar', value: 'sakura-king', owned: false },
+        { id: 'frame:sakura', kind: 'avatar_frame', value: 'sakura', owned: true },
+      ] }],
+    }));
+    const sakura = await screen.findByRole('article', { name: 'Anh đào' });
+    const extras = within(sakura).getByRole('list', { name: 'Tặng kèm khi mua cả bộ' });
+    expect(within(extras).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Ảnh avatar', 'Khung avatar']);
+  });
+
+  it('opens a chest from the shelf, shows the odds and what dropped', async () => {
+    const chest = { slot: 0, id: 'chest:rare', kind: 'chest' as const, skinId: null, part: null, value: 'rare', rarity: 'rare' as const, price: 10000, placeholder: true, owned: false };
+    let opens = 0;
+    const fake = open(wallet(30000), (name) => {
+      if (name !== 'open_chest') return { data: null };
+      opens += 1;
+      return opens === 1
+        ? { data: { chest: 'rare', skinId: 'sakura-blossom', prize: 'frame', items: ['sakura-blossom:frame'], refund: 0, balance: 20000 } }
+        : { data: { chest: 'rare', skinId: 'sakura-blossom', prize: 'frame', items: [], refund: 3500, balance: 13500 } };
+    }, () => shelf({ singles: [chest], chestOdds: { frame: 0.69, board: 0.28, pieces: 0.021, set: 0.009, refund: 0.35 } }));
+    const card = await screen.findByRole('article', { name: 'Hòm hiếm' });
+    expect(within(card).getByText('Ra 1 món của skin độ hiếm Hiếm')).toBeTruthy();
+    await waitFor(() => expect(within(card).getByRole('button', { name: 'Mở · 10.000 Wpoint' }).hasAttribute('disabled')).toBe(false));
+    fireEvent.click(within(card).getByRole('button', { name: 'Mở · 10.000 Wpoint' }));
+    const dialog = screen.getByRole('dialog', { name: 'Mở Hòm hiếm?' });
+    expect(dialog.textContent).toContain('Khung bàn cờ 69% · Bàn cờ 28% · Bộ quân 2,1% · Cả bộ 0,9%. Trùng món đã có thì hoàn 35% giá hòm.');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Mở' }));
+    expect((await screen.findByRole('status')).textContent).toContain('Bạn nhận được Khung bàn cờ Anh đào.');
+    const [[name, args]] = fake.writes() as [[string, { p_chest_id: string; p_request_id: string }]];
+    expect(name).toBe('open_chest');
+    expect(args.p_chest_id).toBe('chest:rare');
+    expect(args.p_request_id).toMatch(/^[0-9a-f-]{36}$/);
+
+    // Hòm vẫn trên kệ, mở lại được; trùng món thì báo hoàn tiền.
+    const again = await screen.findByRole('article', { name: 'Hòm hiếm' });
+    await waitFor(() => expect(within(again).getByRole('button', { name: 'Mở · 10.000 Wpoint' }).hasAttribute('disabled')).toBe(false));
+    fireEvent.click(within(again).getByRole('button', { name: 'Mở · 10.000 Wpoint' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Mở Hòm hiếm?' })).getByRole('button', { name: 'Mở' }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Khung bàn cờ Anh đào bạn đã có, hoàn 3.500 Wpoint.'));
+    expect(screen.getByText('13.500', { selector: '.wcsv-balance b' })).toBeTruthy();
   });
 
   it('cannot buy without enough Wpoint', async () => {
@@ -225,6 +269,8 @@ describe('ShopPage', () => {
     open({
       ...wallet(15),
       wpoint_ledger: [
+        { id: 5, user_id: 'u1', delta: 3500, balance_after: 2415, reason: 'refund', ref: 'chest:rare:cccccccc-cccc-4ccc-8ccc-cccccccccccc', created_at: '2026-12-17T05:00:00Z' },
+        { id: 4, user_id: 'u1', delta: -10000, balance_after: 15, reason: 'purchase', ref: 'chest:rare:cccccccc-cccc-4ccc-8ccc-cccccccccccc', created_at: '2026-12-17T04:00:00Z' },
         { id: 3, user_id: 'u1', delta: -2400, balance_after: 15, reason: 'purchase', ref: 'bundle:sakura-blossom', created_at: '2026-12-17T03:00:00Z' },
         { id: 2, user_id: 'u1', delta: -750, balance_after: 2415, reason: 'purchase', ref: 'item:royal-crimson:board', created_at: '2026-12-17T02:00:00Z' },
         { id: 1, user_id: 'u1', delta: 65, balance_after: 3165, reason: 'game_result', ref: 'g1', created_at: '2026-12-11T01:00:00Z' },
@@ -233,9 +279,12 @@ describe('ShopPage', () => {
     await screen.findByRole('article', { name: 'Anh đào' });
     fireEvent.click(screen.getByRole('button', { name: 'Lịch sử Wpoint' }));
     const rows = within(await screen.findByRole('list', { name: 'Lịch sử Wpoint' })).getAllByRole('listitem');
-    expect(rows[0]!.textContent).toContain('Mua Bộ Anh đào');
-    expect(rows[0]!.textContent).toContain('−2.400');
-    expect(rows[1]!.textContent).toContain('Mua Bàn cờ Hoàng gia đỏ');
-    expect(rows[2]!.textContent).toContain('Kết quả ván rank');
+    expect(rows[0]!.textContent).toContain('Hoàn Wpoint');
+    expect(rows[0]!.textContent).toContain('+3.500');
+    expect(rows[1]!.textContent).toContain('Mua Hòm hiếm');
+    expect(rows[2]!.textContent).toContain('Mua Bộ Anh đào');
+    expect(rows[2]!.textContent).toContain('−2.400');
+    expect(rows[3]!.textContent).toContain('Mua Bàn cờ Hoàng gia đỏ');
+    expect(rows[4]!.textContent).toContain('Kết quả ván rank');
   });
 });

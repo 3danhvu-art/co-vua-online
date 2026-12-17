@@ -676,6 +676,7 @@ export default {
   "rarity.rare": "Selten",
   "rarity.epic": "Episch",
   "rarity.legendary": "Legendär",
+  "rarity.special": "Besonders",
   "skin.name.default": "Standard",
   "skin.name.sakura-blossom": "Kirschblüte",
   "skin.name.royal-crimson": "Königliches Karmesin",

@@ -10,7 +10,8 @@ import { useSkin } from '../ui/SkinProvider';
 import { chosenTheme } from '../ui/theme';
 import SkinShowcase from './SkinShowcase';
 import {
-  type Bundle, buyBundle, buyItem, type Inventory, type ItemKind, loadInventory, loadShopV2, ownedByPart, ownedValues, type ShopV2, type Single, timeLeft,
+  type Bundle, buyBundle, buyItem, type ChestOdds, type ChestRarity, type ChestResult, type Inventory, type ItemKind, loadInventory, loadShopV2,
+  openChest, ownedByPart, ownedValues, type ShopV2, type Single, timeLeft,
 } from './shopV2';
 import { useWallet } from './WalletContext';
 import { type LedgerEntry, loadLedger, type ShopError } from './wpoint';
@@ -68,6 +69,12 @@ const KIND_NAMES: Record<ItemKind, MessageKey> = {
   wallpaper: 'shopv2.kind.wallpaper',
   chest: 'shopv2.kind.chest',
 };
+const CHEST_NAMES: Record<ChestRarity, MessageKey> = {
+  common: 'shopv2.chest.common',
+  rare: 'shopv2.chest.rare',
+  epic: 'shopv2.chest.epic',
+};
+const isChest = (value: string): value is ChestRarity => Object.hasOwn(CHEST_NAMES, value);
 const WALLPAPER_NAMES: Record<string, MessageKey> = {
   'dusk-grid': 'shopv2.wallpaper.dusk-grid',
   'moss-tiles': 'shopv2.wallpaper.moss-tiles',
@@ -88,7 +95,11 @@ export function useItemName() {
     const rest = id.slice(cut + 1);
     if (head === 'item') return nameOf(rest);
     if (head === 'bundle') return t('shopv2.bundleName', skinName(rest));
-    if (head === 'chest') return t('shopv2.kind.chest');
+    if (head === 'chest') {
+      // 'chest:rare' (món) hoặc 'chest:rare:<request>' (lịch sử); 'chest:<request>' là hòm thử cũ.
+      const kind = rest.split(':')[0];
+      return isChest(kind) ? t(CHEST_NAMES[kind]) : t('shopv2.kind.chest');
+    }
     if (head === 'wallpaper') return WALLPAPER_NAMES[rest] ? t(WALLPAPER_NAMES[rest]) : rest;
     if (head === 'avatar' && Object.hasOwn(SHOP_AVATAR_SKIN, rest)) {
       return t('shopv2.avatarName', skinName(SHOP_AVATAR_SKIN[rest as keyof typeof SHOP_AVATAR_SKIN]));
@@ -150,7 +161,7 @@ function ItemArt({ item }: { item: Pick<Single, 'kind' | 'skinId' | 'part' | 'va
     return <span className="wcsv-art wcsv-art-avatar" aria-hidden><ProfileAvatar name="?" avatar="king" frame={item.value as FrameId} size={44} /></span>;
   }
   if (item.kind === 'wallpaper') return <span className="wcsv-art wcsv-art-wallpaper" data-tile={item.value} aria-hidden />;
-  return <span className="wcsv-art wcsv-art-chest" aria-hidden />;
+  return <span className="wcsv-art wcsv-art-chest" data-chest={item.value} aria-hidden />;
 }
 
 /** Giờ hiện tại, đổi mỗi giây cho đồng hồ đếm ngược. */
@@ -221,6 +232,19 @@ function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
             </li>
           ))}
         </ul>
+        {bundle.extras && bundle.extras.length > 0 && (
+          <div className="wcsv-extras">
+            <small>{t('shopv2.extras')}</small>
+            <ul aria-label={t('shopv2.extras')}>
+              {bundle.extras.map((extra) => (
+                <li key={extra.id} data-owned={extra.owned || undefined}>
+                  <ItemArt item={{ kind: extra.kind, skinId: bundle.skinId, part: null, value: extra.value }} />
+                  <span>{t(KIND_NAMES[extra.kind])}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="wcsv-buy-row">
           {owned ? <span className="wcs-tag" data-kind="owned">{t('shopv2.ownedAll')}</span> : <Price value={bundle.price} was={bundle.fullPrice} />}
           <div className="wcs-actions">
@@ -237,6 +261,7 @@ function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
 function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: number | null; busy: boolean; onBuy: () => void }) {
   const { t } = useLocale();
   const name = useItemName()(item.id);
+  const chest = item.kind === 'chest';
   return (
     <li>
       <article className="wcsv-item" aria-label={name} data-rarity={item.rarity} data-owned={item.owned || undefined}>
@@ -247,11 +272,11 @@ function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: num
         <div className="wcsv-item-copy">
           <span className="wcs-rarity" data-rarity={item.rarity}>{t(`rarity.${item.rarity}`)}</span>
           <h3>{name}</h3>
-          <small>{t(KIND_NAMES[item.kind])}</small>
+          <small>{chest && isChest(item.value) ? t('shopv2.chestHint', t(`rarity.${item.value}`)) : t(KIND_NAMES[item.kind])}</small>
         </div>
-        {item.owned
+        {item.owned && !chest
           ? <span className="wcs-tag" data-kind="owned">{t('shop.ownedBadge')}</span>
-          : <BuyButton price={item.price} balance={balance} busy={busy} label="shop.buy" onBuy={onBuy} />}
+          : <BuyButton price={item.price} balance={balance} busy={busy} label={chest ? 'shopv2.openChest' : 'shop.buy'} onBuy={onBuy} />}
       </article>
     </li>
   );
@@ -323,6 +348,12 @@ function Ledger({ rows }: { rows: LedgerEntry[] }) {
   );
 }
 
+function ChestOddsLine({ odds }: { odds: ChestOdds }) {
+  const { t, locale } = useLocale();
+  const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+  return <p className="wc-hint">{t('shopv2.chestOdds', pct.format(odds.frame), pct.format(odds.board), pct.format(odds.pieces), pct.format(odds.set), pct.format(odds.refund))}</p>;
+}
+
 function LockerRow({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
     <fieldset className="wcsv-locker-row">
@@ -389,7 +420,7 @@ function Locker({ inv, registry, onChange }: { inv: Inventory; registry: Record<
           </label>
         ))}
       </LockerRow>
-      <LockerRow title={t('shopv2.kind.wallpaper')} hint={t('shopv2.locker.wallpaperHint')}>
+      {wallpapers.length > 0 && <LockerRow title={t('shopv2.kind.wallpaper')} hint={t('shopv2.locker.wallpaperHint')}>
         <label className="wcsv-locker-opt">
           <input type="radio" name="wallpaper" checked={inv.wallpaper === 'none'}
             onChange={() => void run(wallet.setWallpaper('none'), { ...inv, wallpaper: 'none' })} />
@@ -404,7 +435,7 @@ function Locker({ inv, registry, onChange }: { inv: Inventory; registry: Record<
             <span>{itemName(`wallpaper:${id}`)}</span>
           </label>
         ))}
-      </LockerRow>
+      </LockerRow>}
       {failed && <p className="wc-error" role="alert">{t('shop.error.failed')}</p>}
     </div>
   );
@@ -462,11 +493,28 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
   const balance = wallet.balance;
   const number = new Intl.NumberFormat(locale);
 
+  function chestMessage(result: ChestResult) {
+    const prize = result.prize === 'set' ? t('shopv2.prize.set', skinName(result.skinId)) : itemName(`${result.skinId}:${result.prize}`);
+    return result.items.length === 0 ? t('shopv2.wonDuplicate', prize, number.format(result.refund)) : t('shopv2.won', prize);
+  }
+
   async function buy(choice: Confirm) {
     if (!client) return;
     setConfirm(null);
     setBusy(true);
     setMessage(null);
+    if (choice.kind === 'item' && choice.item.kind === 'chest') {
+      const opened = await openChest(client, choice.item.id);
+      setBusy(false);
+      setAttempt((n) => n + 1);
+      if ('error' in opened) {
+        setMessage({ kind: 'alert', text: t(ERRORS[opened.error]) });
+        return;
+      }
+      wallet?.setBalance(opened.result.balance);
+      setMessage({ kind: 'status', text: chestMessage(opened.result) });
+      return;
+    }
     const result = choice.kind === 'bundle' ? await buyBundle(client, choice.bundle.skinId) : await buyItem(client, choice.item.id);
     setBusy(false);
     setAttempt((n) => n + 1);
@@ -481,6 +529,7 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
 
   const cost = confirm ? (confirm.kind === 'bundle' ? confirm.bundle.price : confirm.item.price) : 0;
   const confirmName = confirm ? (confirm.kind === 'bundle' ? t('shopv2.bundleName', skinName(confirm.bundle.skinId)) : itemName(confirm.item.id)) : '';
+  const confirmChest = confirm?.kind === 'item' && confirm.item.kind === 'chest';
 
   return (
     <div className="wcsv">
@@ -555,12 +604,12 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
 
       <PixelDialog
         open={confirm !== null}
-        title={t('shop.confirmTitle', confirmName)}
+        title={t(confirmChest ? 'shopv2.chestTitle' : 'shop.confirmTitle', confirmName)}
         onClose={() => setConfirm(null)}
         actions={
           <>
             <button type="button" className="wc-btn" data-autofocus onClick={() => setConfirm(null)}>{t('shop.later')}</button>
-            <button type="button" className="wc-btn primary" onClick={() => confirm && void buy(confirm)}>{t('shop.confirmBuy')}</button>
+            <button type="button" className="wc-btn primary" onClick={() => confirm && void buy(confirm)}>{t(confirmChest ? 'shopv2.confirmOpen' : 'shop.confirmBuy')}</button>
           </>
         }
       >
@@ -570,6 +619,7 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
             {confirm.kind === 'bundle' && confirm.bundle.missing < confirm.bundle.parts.length && (
               <p className="wc-hint">{t('shopv2.partialHint', confirm.bundle.parts.length - confirm.bundle.missing)}</p>
             )}
+            {confirmChest && ready?.chestOdds && <ChestOddsLine odds={ready.chestOdds} />}
           </>
         )}
       </PixelDialog>

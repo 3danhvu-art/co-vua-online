@@ -674,6 +674,7 @@ const messages = {
   "rarity.rare": "Hiếm",
   "rarity.epic": "Sử thi",
   "rarity.legendary": "Huyền thoại",
+  "rarity.special": "Đặc biệt",
   "skin.name.default": "Mặc định",
   "skin.name.sakura-blossom": "Anh đào",
   "skin.name.royal-crimson": "Hoàng gia đỏ",

@@ -18,6 +18,18 @@ export type Bundle = {
   /** Số phần chưa có; 0 = đã có cả bộ. */
   missing: number;
   parts: BundlePart[];
+  /** Avatar và khung avatar của skin, tặng kèm khi mua cả bộ. */
+  extras?: BundleExtra[];
+};
+export type BundleExtra = { id: string; kind: 'avatar' | 'avatar_frame'; value: string; owned: boolean };
+export type ChestRarity = 'common' | 'rare' | 'epic';
+/** Tỉ lệ trong hòm (0..1) và phần giá hòm hoàn lại khi trùng. */
+export type ChestOdds = { frame: number; board: number; pieces: number; set: number; refund: number };
+export type ChestPrize = 'frame' | 'board' | 'pieces' | 'set';
+export type ChestResult = {
+  chest: ChestRarity; skinId: string; prize: ChestPrize;
+  /** Món nhận được; rỗng = trùng món đã có, được hoàn refund. */
+  items: string[]; refund: number; balance: number;
 };
 export type Single = {
   slot: number; id: string; kind: ItemKind; skinId: string | null; part: SkinPart | null; value: string;
@@ -29,6 +41,7 @@ export type ShopV2 = {
   bundles: Bundle[]; bundlesEndAt: string;
   singles: Single[]; singlesEndAt: string;
   chests: Chest[];
+  chestOdds?: ChestOdds;
 };
 
 export type Inventory = {
@@ -44,6 +57,8 @@ export type Inventory = {
 
 const ERRORS: Record<string, ShopError> = { P0001: 'notEnough', P0002: 'notForSale', P0003: 'owned' };
 
+const newRequestId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(16).padStart(8, '0').slice(-8)}-0000-4000-8000-${Math.random().toString(16).slice(2, 14).padEnd(12, '0')}`);
+
 export async function loadShopV2(client: SupabaseClient): Promise<ShopV2> {
   const { data, error } = await client.rpc('get_shop');
   if (error || !data || typeof data !== 'object') throw new Error(error?.message ?? 'no shop');
@@ -58,6 +73,14 @@ async function spend(client: SupabaseClient, fn: string, args: Record<string, un
 
 export const buyItem = (client: SupabaseClient, itemId: string) => spend(client, 'buy_shop_item', { p_item_id: itemId });
 export const buyBundle = (client: SupabaseClient, skinId: string) => spend(client, 'buy_bundle', { p_skin_id: skinId });
+
+/** Mở hòm đang có trên kệ hôm nay. Máy chủ quay và trừ Wpoint; trùng món thì hoàn một phần. */
+export async function openChest(client: SupabaseClient, chestId: string): Promise<{ result: ChestResult } | { error: ShopError }> {
+  const { data, error } = await client.rpc('open_chest', { p_chest_id: chestId, p_request_id: newRequestId() });
+  if (error) return { error: ERRORS[error.code ?? ''] ?? 'failed' };
+  if (!data || typeof data !== 'object' || typeof (data as ChestResult).balance !== 'number') return { error: 'failed' };
+  return { result: data as ChestResult };
+}
 
 export async function equipPart(client: SupabaseClient, part: SkinPart, skinId: string): Promise<boolean> {
   const { error } = await client.rpc('equip_skin_part', { p_part: part, p_skin_id: skinId });

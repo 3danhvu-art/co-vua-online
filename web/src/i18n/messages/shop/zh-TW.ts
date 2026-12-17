@@ -2,7 +2,7 @@ import type vi from './vi';
 
 export default {
   "shopv2.error.notForSale": "該物品已下架，商店已重新整理。",
-  "shopv2.part.background": "背景",
+  "shopv2.part.background": "網頁背景",
   "shopv2.part.board": "棋盤",
   "shopv2.part.pieces": "棋子",
   "shopv2.part.frame": "棋盤邊框",
@@ -47,4 +47,16 @@ export default {
   "shopv2.tab.locker": "衣櫃",
   "shopv2.close": "關閉",
   "shopv2.partialHint": "你已擁有此套組中的 {0} 個部件，只需為其餘部件付費。",
+  "shopv2.chest.common": "普通寶箱",
+  "shopv2.chest.rare": "稀有寶箱",
+  "shopv2.chest.epic": "史詩寶箱",
+  "shopv2.chestHint": "開出 1 件{0}造型物品",
+  "shopv2.openChest": "開啟 · {0} Wpoint",
+  "shopv2.confirmOpen": "開啟",
+  "shopv2.chestOdds": "棋盤邊框 {0} · 棋盤 {1} · 棋子 {2} · 整套 {3}。開到已擁有的物品退還寶箱價格的 {4}。",
+  "shopv2.chestTitle": "開啟{0}？",
+  "shopv2.won": "你獲得了{0}。",
+  "shopv2.wonDuplicate": "你已擁有{0}，已退還 {1} Wpoint。",
+  "shopv2.prize.set": "{0}整套",
+  "shopv2.extras": "購買整套贈送",
 } satisfies Record<keyof typeof vi, string>;

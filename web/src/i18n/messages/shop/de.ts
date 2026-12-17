@@ -2,7 +2,7 @@ import type vi from './vi';
 
 export default {
   "shopv2.error.notForSale": "Dieser Artikel ist nicht mehr im Regal. Der Shop wurde neu geladen.",
-  "shopv2.part.background": "Hintergrund",
+  "shopv2.part.background": "Web-Hintergrund",
   "shopv2.part.board": "Brett",
   "shopv2.part.pieces": "Figurensatz",
   "shopv2.part.frame": "Brettrahmen",
@@ -47,4 +47,16 @@ export default {
   "shopv2.tab.locker": "Spind",
   "shopv2.close": "Schließen",
   "shopv2.partialHint": "Du besitzt schon {0} Teile dieses Sets und zahlst nur den Rest.",
+  "shopv2.chest.common": "Gewöhnliche Truhe",
+  "shopv2.chest.rare": "Seltene Truhe",
+  "shopv2.chest.epic": "Epische Truhe",
+  "shopv2.chestHint": "Enthält 1 Teil eines Skins der Seltenheit {0}",
+  "shopv2.openChest": "Öffnen · {0} Wpoint",
+  "shopv2.confirmOpen": "Öffnen",
+  "shopv2.chestOdds": "Brettrahmen {0} · Brett {1} · Figuren {2} · Komplettes Set {3}. Doppelte Teile erstatten {4} des Truhenpreises.",
+  "shopv2.chestTitle": "{0} öffnen?",
+  "shopv2.won": "Du hast {0} erhalten.",
+  "shopv2.wonDuplicate": "{0} hast du schon, {1} Wpoint wurden erstattet.",
+  "shopv2.prize.set": "Komplettes Set {0}",
+  "shopv2.extras": "Gratis beim kompletten Set",
 } satisfies Record<keyof typeof vi, string>;

@@ -291,7 +291,7 @@
   border: 2px solid currentColor;
   white-space: nowrap;
 }
-.wcs-rarity:is([data-rarity='rare'], [data-rarity='epic'], [data-rarity='legendary']) {
+.wcs-rarity:is([data-rarity='rare'], [data-rarity='epic'], [data-rarity='legendary'], [data-rarity='special']) {
   color: var(--accent-ink);
   background: var(--accent);
   border-color: var(--edge);

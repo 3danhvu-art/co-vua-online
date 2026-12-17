@@ -2,7 +2,7 @@ import type vi from './vi';
 
 export default {
   "shopv2.error.notForSale": "This item is no longer on the shelf. The shop was reloaded.",
-  "shopv2.part.background": "Background",
+  "shopv2.part.background": "Web background",
   "shopv2.part.board": "Board",
   "shopv2.part.pieces": "Piece set",
   "shopv2.part.frame": "Board frame",
@@ -47,4 +47,16 @@ export default {
   "shopv2.tab.locker": "Locker",
   "shopv2.close": "Close",
   "shopv2.partialHint": "You already own {0} parts of this set, so you only pay for the rest.",
+  "shopv2.chest.common": "Common chest",
+  "shopv2.chest.rare": "Rare chest",
+  "shopv2.chest.epic": "Epic chest",
+  "shopv2.chestHint": "Drops 1 item from a {0} skin",
+  "shopv2.openChest": "Open · {0} Wpoint",
+  "shopv2.confirmOpen": "Open",
+  "shopv2.chestOdds": "Board frame {0} · Board {1} · Pieces {2} · Full set {3}. Duplicates refund {4} of the chest price.",
+  "shopv2.chestTitle": "Open {0}?",
+  "shopv2.won": "You got {0}.",
+  "shopv2.wonDuplicate": "You already own {0}, so {1} Wpoint was refunded.",
+  "shopv2.prize.set": "Full {0} set",
+  "shopv2.extras": "Free with the full set",
 } satisfies Record<keyof typeof vi, string>;
