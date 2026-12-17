@@ -1,8 +1,8 @@
 # WeirdChess · Tiến độ tới khi mở công khai
 
-**Ước lượng toàn lộ trình 69/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
+**Ước lượng toàn lộ trình 70/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo e03d3ce](https://github.com/3danhvu-art/co-vua-online/commit/e03d3ce66580206155f1d52415dd73186126080c). [Phân công hiện tại](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo 7341df7](https://github.com/3danhvu-art/co-vua-online/commit/7341df794aadc9b64022856e4978d05a39ada47f). [Phân công hiện tại](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -21,10 +21,12 @@ Cập nhật ngày 18/12/2026 theo [mốc báo cáo e03d3ce](https://github.com/
 - [App xác nhận worker thật tự phục hồi trên DB30](r32/phase-b/20261217T152614Z-app-cli-chest-baseline/worker-rollback.json) sau rollback QA, đúng ván và một lần thưởng. Củng cố A2 đã tính. W04-W01 giữ FAIL, chưa xác nhận phục hồi sau deadlock 40P01.
 - [Đánh giá DB31](r32/coordinator/chest-receipt-review.md) ghi nhận giao diện #112 + DB30 báo sai ở cả hai nhánh mất phản hồi dù sổ đúng. Web đã kiểm SQL và Chromium với dịch vụ giả lập riêng. [App trên DB31 thật](r32/phase-b/20261217T161559Z-app-cli-db31-chest-independent/chrome-db31.json) sau đó đã khôi phục đúng biên nhận cả hai nhánh qua Chrome, GoTrue và PostgREST.
 - [Quyết định B1 và bàn giao DB32](r32/coordinator/shop-quote-review.md) cộng 2 điểm cho H02 và H03. Ví còn 56.750 khi trùng và 55.000 khi nhận mới, không mua thêm khi kiểm tra hoặc tải lại.
-- [Quyết định B2 và bàn giao DB33](r32/coordinator/shop-pending-review.md) cộng 2 điểm cho đường mua có báo giá. [App kiểm DB32](r32/phase-b/20261217T165447Z-app-cli-db32-quote-independent/report.md) đối chiếu đủ 7 tình huống đổi điều khoản trên Chrome và DB thật sau lượt bổ sung. Báo giá cũ không làm thay đổi ví, sổ hay kho. B3 còn mở vì R3.2 trả P0002 cả trên API và Chrome, các đường mua cũ khác vẫn thiếu kiểm báo giá.
+- [Quyết định B2 và bàn giao DB33](r32/coordinator/shop-pending-review.md) cộng 2 điểm cho đường mua có báo giá. [App kiểm DB32](r32/phase-b/20261217T165447Z-app-cli-db32-quote-independent/report.md) đối chiếu đủ 7 tình huống đổi điều khoản trên Chrome và DB thật sau lượt bổ sung. Báo giá cũ không làm thay đổi ví, sổ hay kho. Ở mốc DB32, B3 còn mở vì R3.2 trả P0002 cả trên API và Chrome, các đường mua cũ khác vẫn thiếu kiểm báo giá.
 - [H04 trên DB33](r32/phase-b/20261217T172544Z-app-cli-db33-pending-independent/report.md) đạt trong phạm vi thử độc lập. Lệnh đến muộn cùng chủ và mã sau hủy không ghi tiền. Giao dịch đã ghi trả đúng biên nhận. Giữ được hai biên nhận và một dấu hủy sau khởi động lại có kiểm soát. B2 đạt lại 8 tình huống. Web DB33 ghép DB32 vẫn thiếu API kết thúc chờ.
 - [Bàn giao DB34](r32/coordinator/shop-compatibility-review.md) ghi nhận 11/11 ca SQL. [Web kiểm lại Chromium](r32/web/20261217T174943Z-web-db34-browser-recheck/report.md) đạt 12/12 với RPC giả lập, giữ các lần lỗi trước đó.
-- [Đối chiếu DB34](r32/coordinator/db34-independent-review.md) giữ B3 mở. [App](r32/phase-b/20261217T174940Z-app-cli-db34-compatibility-independent/matrix.csv) có 27 PASS, 1 FAIL và 7 NOT RUN. Mười tổ hợp cũ giữ nguyên ví, sổ và kho trên các đường đã thử. R3.2 còn lỗi mua Horrorfic. Chờ kiểm đường mua bộ và món cũ cùng cách đối soát sau khi cập nhật trên chính trình duyệt đó. Chưa chứng minh giao dịch DB chạy chồng với lúc dừng qua gateway.
+- [Lượt DB34 đầu](r32/coordinator/db34-independent-review.md) có [27 PASS, 1 FAIL và 7 NOT RUN](r32/phase-b/20261217T174940Z-app-cli-db34-compatibility-independent/matrix.csv). Mười tổ hợp cũ giữ nguyên ví, sổ và kho trên các đường đã thử. Giữ FAIL mua Horrorfic ở R3.2.
+- [Nghiệm thu B3](r32/coordinator/db34-handoff-review.md) cộng 1 điểm. [App](r32/phase-b/20261217T181921Z-app-cli-db34-legacy-handoff/matrix.csv) đạt 16 PASS, 0 FAIL và 6 NOT RUN. Tám ca mua bộ và món cũ đều chặn ghi. Ba hòm chờ giữ đúng mã khi cập nhật. Biên nhận cũ không ghi đè số dư mới 55.321. Khi thiếu mã, người chơi tra được ví, lịch sử và kho.
+- [Đề xuất sửa thông báo](r32/web/20261217T181920Z-web-db34-copy-handoff/copy/copy-verification.txt) còn hai test dùng câu cũ. Đề xuất này tách khỏi web đã kiểm B3. W04 vẫn mở, chờ đối chiếu mua v2 và chốt thưởng cùng ví trên DB34. Chưa duyệt tích hợp hoặc phát hành.
 
 ## Phần việc còn lại và cách tính
 
@@ -33,7 +35,7 @@ Bảng phân bổ 40 điểm tính từ mốc 60. Cộng từng mục có bằng
 | Nhóm | Các mốc kiểm chứng và số điểm | Đã ghi nhận |
 | --- | --- | --- |
 | A · Ví và thưởng | A1 (3) kiểm độc lập chốt thưởng và Shop đồng thời trên cùng ví, không sai số dư hoặc trả lặp. A2 (2) xác minh xử lý giao dịch bị hủy, phục hồi hoặc đối soát an toàn | [5/5](r32/coordinator/db30-independent-review.md) |
-| B · Shop | B1 (2) đối soát hòm mất phản hồi, cả nhận mới và hoàn do trùng. B2 (2) xử lý điều khoản mua thay đổi tại lúc ghi. B3 (1) kiểm phiên bản web cũ với schema mới | [4/5](r32/coordinator/db34-independent-review.md) |
+| B · Shop | B1 (2) đối soát hòm mất phản hồi, cả nhận mới và hoàn do trùng. B2 (2) xử lý điều khoản mua thay đổi tại lúc ghi. B3 (1) kiểm phiên bản web cũ với schema mới | [5/5](r32/coordinator/db34-handoff-review.md) |
 | C · Bản tích hợp | C1 (2) bản tích hợp đã được phép chạy trên hai origin, giữ handshake và ACK. C2 (2) W05 cùng hồi quy rộng trên đúng bản. C3 (1) quyết định SEC-020 và xác minh cách xử lý đã chọn | 0/5 |
 | D · Tài khoản và quyền | D1 (2) đăng ký, xác nhận email, SMTP, khôi phục tài khoản. D2 (2) rà quyền và dữ liệu trên các chức năng công khai. D3 (1) kiểm chống spam, gian lận và tiếp nhận báo cáo | 0/5 |
 | E · Trải nghiệm | E1 (2) hành trình từ khách đến chơi online, lịch sử và Shop trên máy tính. E2 (2) kiểm mobile và trình duyệt mục tiêu. E3 (1) kiểm Bot, Weird, học tập, skin và hiệu ứng, xử lý hoặc phân loại lỗi tồn tại | 0/5 |
@@ -56,3 +58,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 69/100 | [Kiểm độc lập DB32](r32/coordinator/shop-pending-review.md). B2 +2 cho đường mua kiểm báo giá tại lúc ghi. B1 giữ nguyên. B3 +0 do còn lỗi tương thích. H04 và W04 vẫn mở. Gate 01 BLOCKED. |
 | 18/12/2026 | 69/100 | [Nghiệm thu H04 trên DB33](r32/coordinator/shop-compatibility-review.md). Củng cố B1 và B2, không cộng trùng. B3 +0, chờ kiểm DB34 độc lập. W04 vẫn mở. Gate 01 BLOCKED. |
 | 18/12/2026 | 69/100 | [Kiểm độc lập DB34](r32/coordinator/db34-independent-review.md). B3 +0, chờ mua bộ và món trên web cũ và chuyển sang bản hỗ trợ để đối soát. B1/B2 không cộng lại. W04 vẫn mở. Gate 01 BLOCKED. |
+| 18/12/2026 | 70/100 | [Nghiệm thu B3 trên DB34](r32/coordinator/db34-handoff-review.md). B3 +1, nhóm B đạt 5/5. Giữ A 5/5. Chưa cộng C–H. W04 còn mở, Gate 01 BLOCKED. |
