@@ -1,0 +1,8 @@
+# Ca gốc: giữ nguyên FAIL
+
+Nguồn: [bằng chứng Phase B đã công bố](https://github.com/3danhvu-art/co-vua-online/blob/317c41dc9e032c8859a5f3892973abb96aeea9ae/reports/r32/phase-b/20261217T105630Z-app-cli/windows-ranked-supplement.json). Đọc lại cả JSON Windows và runner log của đúng lượt, không đọc database đích.
+
+- Ca raw mang tên r32-ranked-20-retry, công bố là r32-ranked-20-retry-targeted; hòa thỏa thuận 20 lượt đơn, 5+3, làm mất receipt một lần. Phép kiểm tổng hợp FAIL vì mẫu engine duy nhất là **HTTP 503, body checking**. Mẫu không có mốc thời gian tương đối, không có mã tiến trình và không có mẫu 200 ready liên kết được với cùng lượt. HTTP 200 trong ca này là History. Runner log chỉ ghi thứ tự bước, không ghi thời gian.
+- Bằng chứng cùng ca vẫn cho thấy: trong lúc chờ ACK không báo kết quả; retry cùng UUID; một hàng; settlement confirmed; đúng hai khoản +25 Wpoint; reward hiện ở cả hai UI và History một ván. JSON gốc không ghi engine_status/engine_positions, vì vậy không suy riêng từ settlement rằng engine đã chấm bao nhiêu vị trí.
+- Một lần đo ready riêng có được nhắc trong báo cáo Phase B và tồn tại ở một ca khác, nhưng không đủ chứng minh trình tự cho ca này. Không xác định được mẫu gốc nằm ở startup hay recheck định kỳ, kéo dài bao lâu, có lỗi hay hồi phục như thế nào.
+- [Worker tại R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/engineReviewWorker.ts#L110-L156) chuyển checking ở startup hoặc khi poll đến sau ít nhất 30 giây kể từ probe thành công. Vòng kiểm định kỳ không phải timer tuyệt đối. Kiểm UCI có ngân sách khởi tạo riêng. Endpoint trả 200 chỉ ở ready, nên 503 checking tự nó không phải timeout, unavailable hay kết luận lỗi chấm.

@@ -1,0 +1,33 @@
+{
+  "total": 777,
+  "periodic": 776,
+  "counts": {
+    "200 ready": 771,
+    "503 checking": 6
+  },
+  "episodes": [
+    {
+      "previousReadyMs": 31986,
+      "firstCheckingMs": 32089,
+      "lastCheckingMs": 32305,
+      "nextReadyMs": 32411,
+      "samples": 3,
+      "observedLowerBoundMs": 216,
+      "bracketUpperBoundMs": 425
+    },
+    {
+      "previousReadyMs": 62314,
+      "firstCheckingMs": 62423,
+      "lastCheckingMs": 62636,
+      "nextReadyMs": 62742,
+      "samples": 3,
+      "observedLowerBoundMs": 213,
+      "bracketUpperBoundMs": 428
+    }
+  ],
+  "maxPeriodicGapMs": 512,
+  "maxResponseMs": 75,
+  "aliases": [
+    "74b24be560c0"
+  ]
+}

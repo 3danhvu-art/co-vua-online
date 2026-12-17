@@ -1,0 +1,17 @@
+{
+  "run": "SF-01",
+  "game": "G-01",
+  "method": "Read-only SQL in the disposable database after business settlement; only game in this fixture",
+  "rows": 1,
+  "timeControl": "5+3",
+  "plies": 20,
+  "engineStatus": "reviewed",
+  "positions": 14,
+  "engineSuspicious": false,
+  "settlement": "confirmed",
+  "walletBalances": [25, 25],
+  "ledger": [
+    {"reason": "game_result", "delta": 25},
+    {"reason": "game_result", "delta": 25}
+  ]
+}

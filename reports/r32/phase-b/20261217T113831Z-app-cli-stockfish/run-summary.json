@@ -1,0 +1,655 @@
+{
+  "run": "SF-01",
+  "game": "G-01",
+  "observation": {
+    "windowMs": 84000,
+    "gapMs": 100,
+    "maxSamples": 850,
+    "fetchTimeoutMs": 600
+  },
+  "scope": "exact R32 real isolated GoTrue/PostgREST, Chrome and Linux UCI worker",
+  "timeline": [
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 39,
+      "name": "fixture"
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 395,
+      "name": "fixture-baseline",
+      "baseline": {
+        "atMs": 2219,
+        "wallets": [
+          0,
+          0
+        ],
+        "ratings": [
+          1200,
+          1200
+        ]
+      }
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 1987,
+      "name": "real-browser-login"
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 5490,
+      "name": "ranked-5+3-start"
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 11161,
+      "name": "first-rpc-before-commit",
+      "gatewayMs": 12862,
+      "plies": 20
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 11182,
+      "name": "before-db",
+      "db": {
+        "gatewayMs": 12998,
+        "count": 0,
+        "wallets": [],
+        "ledger": []
+      },
+      "views": [
+        {
+          "phase": "saving",
+          "ply": 20,
+          "clock": {
+            "mine": "5:25",
+            "opponent": "5:25",
+            "mineActive": false,
+            "opponentActive": false
+          },
+          "terminalFx": [],
+          "mateMarks": 0,
+          "newMatch": false,
+          "review": false,
+          "reward": false,
+          "pageErrors": 0,
+          "endAudio": []
+        },
+        {
+          "phase": "saving",
+          "ply": 20,
+          "clock": {
+            "mine": "5:25",
+            "opponent": "5:25",
+            "mineActive": false,
+            "opponentActive": false
+          },
+          "terminalFx": [],
+          "mateMarks": 0,
+          "newMatch": false,
+          "review": false,
+          "reward": false,
+          "pageErrors": 0,
+          "endAudio": []
+        }
+      ]
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 11316,
+      "name": "first-commit",
+      "gatewayMs": 13020,
+      "http": 200
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 11334,
+      "name": "commit-with-held-ack",
+      "db": {
+        "gatewayMs": 13152,
+        "count": 1,
+        "wallets": [
+          0,
+          0
+        ],
+        "game": {
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "Nf6",
+            "O-O",
+            "Be7",
+            "Re1",
+            "b5",
+            "Bb3",
+            "d6",
+            "c3",
+            "O-O",
+            "h3",
+            "Nb8",
+            "d4",
+            "Nbd7"
+          ],
+          "reason": "agreement",
+          "clock": "5+3",
+          "rated": false,
+          "settlement": "pending",
+          "engineState": "pending",
+          "enginePositions": 0,
+          "elo": [
+            0,
+            0
+          ]
+        },
+        "ledger": []
+      },
+      "views": [
+        {
+          "phase": "saving",
+          "ply": 20,
+          "clock": {
+            "mine": "5:25",
+            "opponent": "5:25",
+            "mineActive": false,
+            "opponentActive": false
+          },
+          "terminalFx": [],
+          "mateMarks": 0,
+          "newMatch": false,
+          "review": false,
+          "reward": false,
+          "pageErrors": 0,
+          "endAudio": []
+        },
+        {
+          "phase": "saving",
+          "ply": 20,
+          "clock": {
+            "mine": "5:25",
+            "opponent": "5:25",
+            "mineActive": false,
+            "opponentActive": false
+          },
+          "terminalFx": [],
+          "mateMarks": 0,
+          "newMatch": false,
+          "review": false,
+          "reward": false,
+          "pageErrors": 0,
+          "endAudio": []
+        }
+      ]
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 11575,
+      "name": "first-receipt-dropped",
+      "gatewayMs": 13396
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 16719,
+      "name": "second-rpc-same-game",
+      "gatewayMs": 18456,
+      "plies": 20
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 16725,
+      "name": "retry-receipt-forwarded",
+      "gatewayMs": 18467
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 16778,
+      "name": "post-ack",
+      "db": {
+        "gatewayMs": 18596,
+        "count": 1,
+        "wallets": [
+          0,
+          0
+        ],
+        "game": {
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "Nf6",
+            "O-O",
+            "Be7",
+            "Re1",
+            "b5",
+            "Bb3",
+            "d6",
+            "c3",
+            "O-O",
+            "h3",
+            "Nb8",
+            "d4",
+            "Nbd7"
+          ],
+          "reason": "agreement",
+          "clock": "5+3",
+          "rated": false,
+          "settlement": "pending",
+          "engineState": "pending",
+          "enginePositions": 0,
+          "elo": [
+            0,
+            0
+          ]
+        },
+        "ledger": []
+      },
+      "views": [
+        {
+          "phase": "draw",
+          "ply": 20,
+          "clock": {
+            "mine": "5:25",
+            "opponent": "5:25",
+            "mineActive": false,
+            "opponentActive": false
+          },
+          "terminalFx": [
+            "result-draw"
+          ],
+          "mateMarks": 0,
+          "newMatch": true,
+          "review": true,
+          "reward": false,
+          "pageErrors": 0,
+          "endAudio": [
+            "game-draw"
+          ]
+        },
+        {
+          "phase": "draw",
+          "ply": 20,
+          "clock": {
+            "mine": "5:25",
+            "opponent": "5:25",
+            "mineActive": false,
+            "opponentActive": false
+          },
+          "terminalFx": [
+            "result-draw"
+          ],
+          "mateMarks": 0,
+          "newMatch": true,
+          "review": true,
+          "reward": false,
+          "pageErrors": 0,
+          "endAudio": [
+            "game-draw"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 16784,
+      "name": "original-composite-readiness",
+      "sampleSequence": 155,
+      "http": 200,
+      "body": {
+        "state": "ready"
+      },
+      "process": "74b24be560c0"
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 16978,
+      "name": "observed-review-settlement-wallet-ledger",
+      "db": {
+        "gatewayMs": 18800,
+        "count": 1,
+        "wallets": [
+          0,
+          0
+        ],
+        "game": {
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "Nf6",
+            "O-O",
+            "Be7",
+            "Re1",
+            "b5",
+            "Bb3",
+            "d6",
+            "c3",
+            "O-O",
+            "h3",
+            "Nb8",
+            "d4",
+            "Nbd7"
+          ],
+          "reason": "agreement",
+          "clock": "5+3",
+          "rated": false,
+          "settlement": "pending",
+          "engineState": "pending",
+          "enginePositions": 0,
+          "elo": [
+            0,
+            0
+          ]
+        },
+        "ledger": []
+      }
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 24333,
+      "name": "observed-review-settlement-wallet-ledger",
+      "db": {
+        "gatewayMs": 26157,
+        "count": 1,
+        "wallets": [
+          25,
+          25
+        ],
+        "game": {
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "Nf6",
+            "O-O",
+            "Be7",
+            "Re1",
+            "b5",
+            "Bb3",
+            "d6",
+            "c3",
+            "O-O",
+            "h3",
+            "Nb8",
+            "d4",
+            "Nbd7"
+          ],
+          "reason": "agreement",
+          "clock": "5+3",
+          "rated": true,
+          "settlement": "confirmed",
+          "engineState": "reviewed",
+          "enginePositions": 14,
+          "elo": [
+            0,
+            0
+          ]
+        },
+        "ledger": [
+          {
+            "delta": 25,
+            "reason": "game_result"
+          },
+          {
+            "delta": 25,
+            "reason": "game_result"
+          }
+        ]
+      }
+    },
+    {
+      "run": "SF-01",
+      "game": "G-01",
+      "runnerMs": 25461,
+      "name": "reward-ui-and-history",
+      "views": [
+        {
+          "phase": "draw",
+          "ply": 20,
+          "clock": {
+            "mine": "5:25",
+            "opponent": "5:25",
+            "mineActive": false,
+            "opponentActive": false
+          },
+          "terminalFx": [
+            "result-draw"
+          ],
+          "mateMarks": 0,
+          "newMatch": true,
+          "review": true,
+          "reward": true,
+          "pageErrors": 0,
+          "endAudio": [
+            "game-draw"
+          ]
+        },
+        {
+          "phase": "draw",
+          "ply": 20,
+          "clock": {
+            "mine": "5:25",
+            "opponent": "5:25",
+            "mineActive": false,
+            "opponentActive": false
+          },
+          "terminalFx": [
+            "result-draw"
+          ],
+          "mateMarks": 0,
+          "newMatch": true,
+          "review": true,
+          "reward": true,
+          "pageErrors": 0,
+          "endAudio": [
+            "game-draw"
+          ]
+        }
+      ],
+      "history": [
+        {
+          "status": 200,
+          "count": 1,
+          "reasons": [
+            {
+              "reason": "agreement",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "count": 1,
+          "reasons": [
+            {
+              "reason": "agreement",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "beforeNoRow": true,
+    "heldOneRow": true,
+    "noEarlyOutcome": true,
+    "savingBoth": true,
+    "clocksFrozen": true,
+    "sameId": true,
+    "retrySameId": true,
+    "storedOutcome": true,
+    "newMatchAfter": true,
+    "walletAndLedgerExact": true,
+    "reviewAndSettlement": true,
+    "historyAndRewardUi": true,
+    "eloCheckedNeutral": true,
+    "beforeAckNoWalletOrLedger": true,
+    "sameCandidateProcess": true,
+    "observedReadyCheckingReady": true
+  },
+  "immediateReadiness": {
+    "kind": "original-composite-point",
+    "sequence": 155,
+    "runnerMs": 16778,
+    "responseMs": 16784,
+    "gatewayMs": 18605,
+    "process": "74b24be560c0",
+    "http": 200,
+    "body": {
+      "state": "ready"
+    }
+  },
+  "originalComposite": {
+    "realReviewAndReward": true,
+    "expectedSinglePoint": "HTTP 200, ready at immediate post-ACK point",
+    "previousRunStatus": "FAIL; HTTP 503 checking, preserved",
+    "status": "PASS"
+  },
+  "settled": {
+    "gatewayMs": 26157,
+    "count": 1,
+    "wallets": [
+      25,
+      25
+    ],
+    "game": {
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Ba4",
+        "Nf6",
+        "O-O",
+        "Be7",
+        "Re1",
+        "b5",
+        "Bb3",
+        "d6",
+        "c3",
+        "O-O",
+        "h3",
+        "Nb8",
+        "d4",
+        "Nbd7"
+      ],
+      "reason": "agreement",
+      "clock": "5+3",
+      "rated": true,
+      "settlement": "confirmed",
+      "engineState": "reviewed",
+      "enginePositions": 14,
+      "elo": [
+        0,
+        0
+      ]
+    },
+    "ledger": [
+      {
+        "delta": 25,
+        "reason": "game_result"
+      },
+      {
+        "delta": 25,
+        "reason": "game_result"
+      }
+    ]
+  },
+  "status": "PASS",
+  "readiness": {
+    "processAliases": [
+      "74b24be560c0"
+    ],
+    "counts": {
+      "200 ready": 771,
+      "503 checking": 6
+    },
+    "spans": [
+      {
+        "key": "200 ready",
+        "firstRunnerMs": 2,
+        "lastRunnerMs": 30159,
+        "firstGatewayMs": 1876,
+        "lastGatewayMs": 31986,
+        "n": 280,
+        "firstSeq": 1,
+        "lastSeq": 280
+      },
+      {
+        "key": "503 checking",
+        "firstRunnerMs": 30262,
+        "lastRunnerMs": 30478,
+        "firstGatewayMs": 32089,
+        "lastGatewayMs": 32305,
+        "n": 3,
+        "firstSeq": 281,
+        "lastSeq": 283
+      },
+      {
+        "key": "200 ready",
+        "firstRunnerMs": 30583,
+        "lastRunnerMs": 60487,
+        "firstGatewayMs": 32411,
+        "lastGatewayMs": 62314,
+        "n": 277,
+        "firstSeq": 284,
+        "lastSeq": 560
+      },
+      {
+        "key": "503 checking",
+        "firstRunnerMs": 60596,
+        "lastRunnerMs": 60809,
+        "firstGatewayMs": 62423,
+        "lastGatewayMs": 62636,
+        "n": 3,
+        "firstSeq": 561,
+        "lastSeq": 563
+      },
+      {
+        "key": "200 ready",
+        "firstRunnerMs": 60915,
+        "lastRunnerMs": 83945,
+        "firstGatewayMs": 62742,
+        "lastGatewayMs": 85772,
+        "n": 214,
+        "firstSeq": 564,
+        "lastSeq": 777
+      }
+    ],
+    "periodicSamples": 776,
+    "finishedRunnerMs": 84007
+  }
+}
