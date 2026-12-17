@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 65/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 17/12/2026 theo [mốc báo cáo a42bb9b](https://github.com/3danhvu-art/co-vua-online/commit/a42bb9bd6ca7ca58b7aab1392c787b1f8deb0216). [Phân công hiện tại](README.md).
+Cập nhật ngày 17/12/2026 theo [mốc báo cáo f8723f7](https://github.com/3danhvu-art/co-vua-online/commit/f8723f729a6b65c7148386f5e48b647470999e54). [Phân công hiện tại](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -17,7 +17,9 @@ Cập nhật ngày 17/12/2026 theo [mốc báo cáo a42bb9b](https://github.com/
 - [Phase B](r32/coordinator/phase-b-review.md) và [Stockfish, W03](r32/coordinator/stockfish-w03-review.md) đã có bằng chứng staging cho ghi ván, tương thích và nâng cấp DB thử. [W02/W04](r32/coordinator/w02-w04-review.md) ghi nhận ba lỗi về giao dịch và giao diện Shop.
 - [Phục hồi 503](r32/coordinator/wallet-recovery-review.md) đã đạt trên cùng ván. [Đối chứng 2/2 ví riêng](r32/phase-b/20261217T132705Z-app-cli-wallet-overlap/report.md) có 0/2 cặp RPC ghi chồng nhau. App chưa chạy cùng ví trên DB29. Giữ W04 mở và W05/P04 tạm dừng.
 - [Đối chiếu DB30](r32/coordinator/wallet-db30-review.md) xác nhận hai patch khớp cây kiểm thử. Đã gỡ lỗi dựng lịch sử, DB29 và DB30 đều 15/16 trên suite đã chỉnh. Còn P0002 đã biết. [Shop DB30 chạy lại](r32/web/20261217T143923Z-web-db30-recovery/shop/shop-results.json) đạt 15/15, mã thoát 0. Mã thoát cũ chưa xác minh.
-- [Quyết định A1 và A2](r32/coordinator/db30-independent-review.md) ghi nhận 5 điểm ở mức giao dịch PostgreSQL trên DB30 dùng một lần. [App](r32/phase-b/20261217T144353Z-app-cli-db30-independent/report.md) xác nhận ba ca Shop cùng ví với chốt thưởng có chồng thời gian SQL. [Web](r32/web/20261217T143923Z-web-db30-recovery/report.md) xác nhận rollback rồi nhận lại cùng ván và chốt một lần. Worker thật có 0 ms chồng RPC và chưa đo tự phục hồi sau rollback. W04-W01 giữ FAIL. Hòm mất phản hồi và giá thay đổi vẫn chưa xử lý.
+- [Quyết định A1 và A2](r32/coordinator/db30-independent-review.md) ghi nhận 5 điểm ở mức giao dịch PostgreSQL trên DB30 dùng một lần. [App](r32/phase-b/20261217T144353Z-app-cli-db30-independent/report.md) xác nhận ba ca Shop cùng ví với chốt thưởng có chồng thời gian SQL. [Web](r32/web/20261217T143923Z-web-db30-recovery/report.md) xác nhận rollback rồi nhận lại cùng ván và chốt một lần. Worker thật trong lượt đó có 0 ms chồng RPC.
+- [App xác nhận worker thật tự phục hồi trên DB30](r32/phase-b/20261217T152614Z-app-cli-chest-baseline/worker-rollback.json) sau rollback QA, đúng ván và một lần thưởng. Củng cố A2 đã tính. W04-W01 giữ FAIL, chưa xác nhận phục hồi sau deadlock 40P01.
+- [Đánh giá DB31](r32/coordinator/chest-receipt-review.md) ghi nhận giao diện #112 + DB30 báo sai ở cả hai nhánh mất phản hồi dù sổ đúng. Web đã kiểm SQL và Chromium với dịch vụ giả lập riêng. Chờ kiểm xuyên suốt trên DB31 thật, tương thích và xác nhận lại khi báo giá thay đổi.
 
 ## Phần việc còn lại và cách tính
 
@@ -25,7 +27,7 @@ Bảng phân bổ 40 điểm tính từ mốc 60. Cộng từng mục có bằng
 
 | Nhóm | Các mốc kiểm chứng và số điểm | Đã ghi nhận |
 | --- | --- | --- |
-| A · Ví và thưởng | A1 (3) kiểm độc lập chốt thưởng và Shop đồng thời trên cùng ví, không sai số dư hoặc trả lặp. A2 (2) xác minh xử lý giao dịch bị hủy, phục hồi hoặc đối soát an toàn | [5/5 ở mức SQL](r32/coordinator/db30-independent-review.md) |
+| A · Ví và thưởng | A1 (3) kiểm độc lập chốt thưởng và Shop đồng thời trên cùng ví, không sai số dư hoặc trả lặp. A2 (2) xác minh xử lý giao dịch bị hủy, phục hồi hoặc đối soát an toàn | [5/5](r32/coordinator/db30-independent-review.md) |
 | B · Shop | B1 (2) đối soát hòm mất phản hồi, cả nhận mới và hoàn do trùng. B2 (2) xử lý điều khoản mua thay đổi tại lúc ghi. B3 (1) kiểm phiên bản web cũ với schema mới | 0/5 |
 | C · Bản tích hợp | C1 (2) bản tích hợp đã được phép chạy trên hai origin, giữ handshake và ACK. C2 (2) W05 cùng hồi quy rộng trên đúng bản. C3 (1) quyết định SEC-020 và xác minh cách xử lý đã chọn | 0/5 |
 | D · Tài khoản và quyền | D1 (2) đăng ký, xác nhận email, SMTP, khôi phục tài khoản. D2 (2) rà quyền và dữ liệu trên các chức năng công khai. D3 (1) kiểm chống spam, gian lận và tiếp nhận báo cáo | 0/5 |
@@ -44,3 +46,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 17/12/2026 | 60/100 | [Đối chiếu DB30](r32/coordinator/wallet-prototype-review.md). Giữ A1 và A2 mở, chưa đủ điều kiện cộng điểm. |
 | 17/12/2026 | 60/100 | [Bàn giao DB30](r32/coordinator/wallet-db30-review.md). A1 +0 vì chưa có đối chứng độc lập cùng ví. A2 +0 vì chưa xác minh phục hồi sau khi hủy giao dịch chốt. W04 giữ FAIL. |
 | 17/12/2026 | 65/100 | [Kiểm DB30](r32/coordinator/db30-independent-review.md). A1 +3 cho WP08–10 độc lập và A2 +2 cho rollback rồi nhận lại ván đúng một lần. Chưa xác minh phục hồi từ deadlock 40P01. Chưa cộng B1–B3. |
+| 17/12/2026 | 65/100 | [Bàn giao DB31](r32/coordinator/chest-receipt-review.md). A2 không tính trùng. B1 +0 do chưa có ca trình duyệt thật với DB31 đã vá. B2 và B3 còn mở. |

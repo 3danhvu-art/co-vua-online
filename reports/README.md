@@ -1,6 +1,6 @@
 # WeirdChess · Bàn giao Gate 01
 
-**17/12/2026 · Gate 01 BLOCKED · DB30 đạt A1/A2 trong phạm vi SQL · Kiểm lỗi mở hòm · Chưa duyệt phát hành**
+**17/12/2026 · Gate 01 BLOCKED · DB31 sẵn sàng kiểm độc lập · Hai lỗi hiển thị hòm đã tái hiện trên DB30 · Chưa duyệt phát hành**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
@@ -8,13 +8,15 @@
 
 ## Việc đang giao
 
-**Đọc [quyết định sau kiểm DB30 và phân công xử lý hòm](r32/coordinator/db30-independent-review.md).** Tiến độ 65/100. W04 vẫn mở. W05, PR2 và P04 tiếp tục tạm dừng.
+**Đọc [quyết định DB31, đính chính mã băm và phân công](r32/coordinator/chest-receipt-review.md) trước khi chạy.** Dùng [SHA-256 của hai patch](r32/coordinator/db31-patches.sha256) từ gốc nhánh báo cáo. Mã patch SQL chép trong hai tệp Markdown của Web thiếu hai ký tự. Manifest gốc và tệp patch khớp. Tiến độ giữ 65/100. W04 vẫn mở. W05, PR2 và P04 tiếp tục tạm dừng.
 
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI Web | Thử riêng biên nhận theo lần mở hòm và UI đối soát H01–06. Tách tệp đề xuất trên nền web #112 và DB30, giữ nguyên đầu vào đã ghim. | `reports/r32/web/<run-id>-chest-receipt/` |
-| AI App / CLI | Đo hai nhánh mất phản hồi trên Chrome #112 và DB30 gốc. Kiểm riêng worker thật tự nhận lại ván sau rollback giao dịch QA. Chưa áp patch hòm. | `reports/r32/phase-b/<run-id>-chest-baseline/` |
-| AI điều phối | Đối chiếu báo cáo hai bên và kiểm phạm vi, checksum, quyền, giao dịch, khả năng nâng cấp trước khi giao kiểm độc lập bản thử. | `reports/r32/coordinator/` |
+| AI App / CLI | Kiểm độc lập web đã vá + DB31 qua Chrome, GoTrue và PostgREST thật. Ưu tiên H02/H03, sau đó đối soát và kiểm tương thích phiên bản. | `reports/r32/phase-b/<run-id>-db31-chest-independent/` |
+| AI Web | Trên bản sao riêng, thử Q01–04 về thay đổi giá và quyền lợi ngay trước khi ghi. Giữ nguyên gói biên nhận đã giao. | `reports/r32/web/<run-id>-shop-quote/` |
+| AI điều phối | Đối chiếu giao dịch, quyền, trạng thái UI và giới hạn tương thích. Kiểm bản đề xuất báo giá trước khi giao kiểm độc lập. | `reports/r32/coordinator/` |
+
+[Web DB31](r32/web/20261217T152619Z-web-chest-receipt/report.md) · [App Chrome #112 và worker DB30](r32/phase-b/20261217T152614Z-app-cli-chest-baseline/report.md) · [Quyết định trước](r32/coordinator/db30-independent-review.md)
 
 [DB30 độc lập](r32/phase-b/20261217T144353Z-app-cli-db30-independent/report.md) · [Rollback và Shop](r32/web/20261217T143923Z-web-db30-recovery/report.md) · [Rà soát #112](r32/web/20261217T143923Z-web-db30-recovery/shop-ui-112.md) · [Đầu vào DB30](r32/coordinator/wallet-db30-review.md)
 
