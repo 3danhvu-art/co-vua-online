@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "title": "WeirdChess — Fixture QA luật và combo",
+  "notation": "nước cờ UCI; FEN mô tả riêng bàn cờ, cần gắn trạng thái WeirdChess bằng builder của build",
+  "baseline": {
+    "ref": "main@3ee0e95",
+    "commit": "3ee0e95259cf0d43efb2e059c65d07918fbbbc94",
+    "link": "https://github.com/3danhvu-art/co-vua-online/commit/3ee0e95259cf0d43efb2e059c65d07918fbbbc94",
+    "status": "đối chứng luật cũ; không chạy lại",
+    "method": "Engine WeirdChess local; 42 module được kiểm tra hash nguồn với commit; chess.js 1.4.0. Giữ kết quả từ lần chạy ban đầu.",
+    "cases": [
+      {
+        "id": "OLD-KHIEN-B",
+        "anchor": "K00-black",
+        "fen": "7k/8/8/3r4/8/2N5/8/K7 w - - 0 1",
+        "shield_square": "d5",
+        "rng_seed": null,
+        "rng_provenance": "Ca dựng FEN, không dùng RNG; không ghi seed.",
+        "played_uci": [
+          "c3d5"
+        ],
+        "next_move_queried": "d5d4",
+        "reference_without_shield_trigger": true,
+        "observed": {
+          "next_turn": "b",
+          "event_types": [
+            "ability",
+            "shield"
+          ],
+          "attacker_remains": "c3",
+          "shield_piece_remains": "d5",
+          "shield_spent": true,
+          "shield_piece_wait": 1,
+          "queried_move_legal": false,
+          "shield_piece_legal_moves": [],
+          "other_piece_legal_moves": [
+            "h8g8",
+            "h8h7",
+            "h8g7"
+          ]
+        },
+        "expected_legacy": "Quân mang Khiên đứng yên cả lượt kế; quân khác vẫn đi.",
+        "expected_candidate_only": "d5d4 được phép; không ăn, không chiếu."
+      },
+      {
+        "id": "OLD-KHIEN-W",
+        "anchor": "K00-white",
+        "fen": "k7/8/2n5/8/3R4/8/8/7K b - - 0 1",
+        "shield_square": "d4",
+        "rng_seed": null,
+        "rng_provenance": "Ca dựng FEN, không dùng RNG; không ghi seed.",
+        "played_uci": [
+          "c6d4"
+        ],
+        "next_move_queried": "d4d5",
+        "reference_without_shield_trigger": true,
+        "observed": {
+          "next_turn": "w",
+          "event_types": [
+            "ability",
+            "shield"
+          ],
+          "attacker_remains": "c6",
+          "shield_piece_remains": "d4",
+          "shield_spent": true,
+          "shield_piece_wait": 1,
+          "queried_move_legal": false,
+          "shield_piece_legal_moves": [],
+          "other_piece_legal_moves": [
+            "h1g1",
+            "h1h2",
+            "h1g2"
+          ]
+        },
+        "expected_legacy": "Quân mang Khiên đứng yên cả lượt kế; quân khác vẫn đi.",
+        "expected_candidate_only": "d4d5 được phép; không ăn, không chiếu."
+      }
+    ]
+  },
+  "anchors": {
+    "K00-black": "7k/8/8/3r4/8/2N5/8/K7 w - - 0 1",
+    "K00-white": "k7/8/2n5/8/3R4/8/8/7K b - - 0 1",
+    "K02": "7k/8/8/3rP3/8/2N5/8/K7 w - - 0 1",
+    "K03": "7k/8/8/3r4/K7/2N5/8/8 w - - 0 1",
+    "K04": "4k3/8/8/8/1N6/3n4/8/4K3 w - - 0 1",
+    "SET-simple": "8/7k/8/8/3Q4/8/8/K7 w - - 0 1",
+    "SET-scout": "8/7k/8/3pp3/3Q1r2/4p3/8/K7 w - - 0 1",
+    "SET-attack": "8/7k/8/8/3Qr3/8/8/K7 w - - 0 1",
+    "SET-two-kings": "7k/8/8/8/8/8/8/K7 w - - 0 1",
+    "GAME-opening": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "GAME-middle": "r1bq1rk1/ppp2ppp/2np1n2/4p3/2BPP3/2P2N2/PP3PPP/RNBQ1RK1 w - - 0 9",
+    "GAME-end": "8/5pk1/6p1/3R4/3P4/4K3/8/8 w - - 0 38"
+  },
+  "candidate": {
+    "branch_docs_only": "design/dot-weird-vfx-next",
+    "implementation_sha": null,
+    "status": "chờ build",
+    "notes": [
+      "Theo dõi bản đồ chiếu được engine xác nhận, chủ lượt và quân đối chứng.",
+      "Đảo màu bằng lật hạng (a1↔a8), đổi Trắng/Đen và bên tới lượt; ô nhập thành, tốt qua đường và ô trạng thái (nếu có) cũng phải đổi tương ứng."
+    ],
+    "first_run": [
+      {
+        "id": "S01",
+        "phase": "Khiên",
+        "difficulty": 1,
+        "anchor": "K00-black",
+        "mirror_anchor": "K00-white",
+        "setup": {
+          "d5": "Khiên"
+        },
+        "actions": [
+          "c3d5"
+        ],
+        "probes": [
+          "d5d4",
+          "d5d3",
+          "h8h7"
+        ],
+        "expected": "Đỡ đúng một lần; d5d4 hợp lệ; d5d3 không hợp lệ bởi giới hạn 1 ô; Vua vẫn đi; nếu chọn Vua thì giới hạn hết sau lượt phe mang Khiên.",
+        "planned_for": "candidate_sha_required",
+        "status": "chờ build"
+      },
+      {
+        "id": "S02",
+        "phase": "Khiên",
+        "difficulty": 2,
+        "anchor": "K02",
+        "mirror": true,
+        "setup": {
+          "d5": "Khiên"
+        },
+        "actions": [
+          "c3d5"
+        ],
+        "probes": [
+          "d5d4",
+          "d5e5"
+        ],
+        "expected": "Bước yên d5d4 được phép; d5xe5 không được phép; bảng trạng thái/nhật ký không ghi ăn khi thử thất bại.",
+        "planned_for": "candidate_sha_required",
+        "status": "chờ build"
+      },
+      {
+        "id": "S03",
+        "phase": "Khiên",
+        "difficulty": 2,
+        "anchor": "K03",
+        "mirror": true,
+        "setup": {
+          "d5": "Khiên"
+        },
+        "actions": [
+          "c3d5"
+        ],
+        "probes": [
+          "d5d4",
+          "d5d6"
+        ],
+        "expected": "d5d4 sẽ chiếu Vua a4 nên không được phép; bước yên d5d6 vẫn hợp lệ. Trong lượt hạn chế, Xe không tự phát chiếu.",
+        "planned_for": "candidate_sha_required",
+        "status": "chờ build"
+      },
+      {
+        "id": "S04",
+        "phase": "Khiên / bất biến giải chiếu",
+        "difficulty": 3,
+        "anchor": "K04",
+        "mirror": true,
+        "setup": {
+          "d3": "Khiên"
+        },
+        "actions": [
+          "b4d3"
+        ],
+        "expected": "Không được tiêu lượt rồi để Vua e1 vẫn bị chiếu. Nếu thứ tự giữa Khiên và đòn giải chiếu chưa có đặc tả, ghi luật chưa chốt, không ép một kết quả triển khai.",
+        "planned_for": "candidate_sha_required",
+        "status": "chờ build"
+      },
+      {
+        "id": "R01",
+        "phase": "Phản Chấn",
+        "difficulty": 1,
+        "anchor": "K00-black",
+        "mirror_anchor": "K00-white",
+        "setup": {
+          "d5": "Phản Chấn"
+        },
+        "actions": [
+          "c3d5",
+          "h8h7"
+        ],
+        "probes": [
+          "mọi nước rời c3",
+          "a1a2"
+        ],
+        "then": [
+          "a1a2",
+          "h7h8"
+        ],
+        "expected": "Đòn đầu bị đỡ; chỉ Mã c3 choáng ở lượt Trắng ngay sau nước Đen, Vua Trắng vẫn có nước; Mã hoạt động lại lượt Trắng kế sau.",
+        "planned_for": "candidate_sha_required",
+        "status": "chờ build"
+      },
+      {
+        "id": "B01",
+        "phase": "Break × Phản Chấn",
+        "difficulty": 2,
+        "anchor": "K00-black",
+        "mirror_anchor": "K00-white",
+        "setup": {
+          "d5": "Phản Chấn",
+          "c3": "Break"
+        },
+        "actions": [
+          "c3d5",
+          "h8h7"
+        ],
+        "probes": [
+          "mọi nước rời d5",
+          "a1a2"
+        ],
+        "then": [
+          "a1a2",
+          "h7h8"
+        ],
+        "expected": "Xe bị ăn, Mã đáp d5; chỉ Mã d5 choáng đúng lượt Trắng kế, Vua Trắng vẫn đi; Mã hồi sau đúng một lượt Trắng.",
+        "planned_for": "candidate_sha_required",
+        "status": "chờ build"
+      },
+      {
+        "id": "B02",
+        "phase": "Break × Phản Chấn / bất biến giải chiếu",
+        "difficulty": 3,
+        "anchor": "K04",
+        "mirror": true,
+        "setup": {
+          "d3": "Phản Chấn",
+          "b4": "Break"
+        },
+        "actions": [
+          "b4d3"
+        ],
+        "expected": "Ăn xuyên Phản Chấn và giải chiếu Vua e1, áp choáng đúng quân ăn ở lượt kế của nó; chưa tới lượt thì không tick nhầm.",
+        "planned_for": "candidate_sha_required",
+        "status": "chờ build"
+      }
+    ]
+  },
+  "proposed_native_seeds": [
+    17,
+    497,
+    2938,
+    8191,
+    16381,
+    32749,
+    65521,
+    104729
+  ],
+  "seed_note": "Chỉ là seed đề xuất cho bản ứng viên, không phải dữ liệu đã chạy. Seed 497/2938 ở đây là đầu vào mới cho runner, không đại diện cho ca lịch sử. Dùng đầu ra RNG cưỡng bức để kiểm nhánh nếu build có hook, sau đó xác nhận với RNG chuẩn và lưu state/draw index."
+}
