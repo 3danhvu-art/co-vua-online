@@ -1,0 +1,268 @@
+diff --git a/supabase/migrations/20261217050000_shop_pending_resolution.sql b/supabase/migrations/20261217050000_shop_pending_resolution.sql
+new file mode 100644
+index 0000000..9eca6b0
+--- /dev/null
++++ b/supabase/migrations/20261217050000_shop_pending_resolution.sql
+@@ -0,0 +1,262 @@
++-- DB33 H04 prototype: cancel an owner-scoped uncertain UUID only if not paid.
++-- The preceding 32 migrations remain byte-identical. No old unkeyed writer
++-- changes. Retain tombstones when pausing or rolling back the application.
++begin;
++create schema shop_pending_private;
++revoke all on schema shop_pending_private from public,anon,authenticated,service_role;
++
++create table shop_pending_private.cancelled_intents (
++  owner_id uuid not null,
++  request_id uuid not null,
++  cancelled_at timestamptz not null default clock_timestamp(),
++  primary key (owner_id,request_id)
++);
++alter table shop_pending_private.cancelled_intents enable row level security;
++revoke all on table shop_pending_private.cancelled_intents from public,anon,authenticated,service_role;
++
++create function shop_pending_private.require_current_snapshot()
++returns void language plpgsql stable set search_path = ''
++as $$
++begin
++  -- The immutable decision is a different row from the lock. After waiting for
++  -- that lock a new statement must see the winner's commit. With an older fixed
++  -- snapshot, fail closed rather than claim an outcome we cannot observe.
++  if current_setting('transaction_isolation') <> 'read committed' then
++    raise exception 'shop intent requires read committed isolation' using errcode='25000';
++  end if;
++end;
++$$;
++
++create function shop_pending_private.find_cancelled(p_owner uuid,p_request_id uuid)
++returns jsonb language sql stable set search_path = ''
++as $$
++  select jsonb_build_object('status','cancelled','requestId',c.request_id)
++    from shop_pending_private.cancelled_intents c
++    where c.owner_id=p_owner and c.request_id=p_request_id;
++$$;
++
++create function shop_pending_private.find_terminal(p_request_id uuid)
++returns jsonb language plpgsql stable set search_path = ''
++as $$
++declare
++  uid uuid:=auth.uid();
++  outcome jsonb;
++begin
++  if uid is null then raise exception 'not signed in' using errcode='42501'; end if;
++  if p_request_id is null then raise exception 'request id required' using errcode='22023'; end if;
++  select c.outcome into outcome from shop_quote_private.checkouts c
++    where c.owner_id=uid and c.request_id=p_request_id;
++  if found then return outcome; end if;
++  outcome:=shop_receipts_private.find_chest_receipt(p_request_id);
++  if outcome->>'status' is distinct from 'unknown' then return outcome; end if;
++  return coalesce(shop_pending_private.find_cancelled(uid,p_request_id),outcome);
++end;
++$$;
++
++create or replace function public.get_shop_checkout_receipt(p_request_id uuid)
++returns jsonb language sql stable security definer set search_path = ''
++as $$
++  select shop_pending_private.find_terminal(p_request_id);
++$$;
++
++create or replace function public.get_chest_receipt(p_request_id uuid)
++returns jsonb language plpgsql stable security definer set search_path = ''
++as $$
++declare
++  outcome jsonb:=shop_receipts_private.find_chest_receipt(p_request_id);
++begin
++  -- Do not change the chest-only reader to return ordinary product receipts.
++  if outcome->>'status' is distinct from 'unknown' then return outcome; end if;
++  return coalesce(shop_pending_private.find_cancelled(auth.uid(),p_request_id),outcome);
++end;
++$$;
++
++create function public.resolve_shop_pending(p_request_id uuid,p_expected_owner uuid)
++returns jsonb language plpgsql security definer set search_path = ''
++as $$
++declare
++  uid uuid:=auth.uid();
++  outcome jsonb;
++begin
++  if uid is null or p_expected_owner is distinct from uid then
++    raise exception 'account no longer matches purchase intent' using errcode='42501';
++  end if;
++  if p_request_id is null then raise exception 'request id required' using errcode='22023'; end if;
++  perform shop_pending_private.require_current_snapshot();
++
++  -- Same existing wallet lock, in the same order as every supported UUID
++  -- writer. Do not create or update a wallet simply to resolve an intent.
++  perform 1 from public.wallets w where w.user_id=uid for update;
++  if not found then return jsonb_build_object('status','unknown'); end if;
++  outcome:=shop_pending_private.find_terminal(p_request_id);
++  if outcome->>'status' is distinct from 'unknown' then return outcome; end if;
++  insert into shop_pending_private.cancelled_intents(owner_id,request_id)
++    values(uid,p_request_id);
++  return jsonb_build_object('status','cancelled','requestId',p_request_id);
++end;
++$$;
++
++-- Preserve the old successful response and its non-terminal error contract.
++-- A cancelled ID is a business rejection; old clients may not understand it.
++create or replace function public.open_chest(p_chest_id text,p_request_id uuid)
++returns jsonb language plpgsql security definer set search_path = ''
++as $$
++declare
++  uid uuid:=auth.uid();
++  outcome jsonb;
++begin
++  if uid is null then raise exception 'not signed in' using errcode='42501'; end if;
++  if p_request_id is null then raise exception 'request id required' using errcode='22023'; end if;
++  perform shop_pending_private.require_current_snapshot();
++  perform 1 from public.wallets w where w.user_id=uid for update;
++  if not found then raise exception 'wallet unavailable' using errcode='P0002'; end if;
++  outcome:=shop_pending_private.find_terminal(p_request_id);
++  if outcome->>'status'='cancelled' then
++    raise exception 'purchase intent cancelled' using errcode='P0H04';
++  end if;
++  if outcome->>'status' is distinct from 'unknown' then
++    raise exception 'request already used' using errcode='P0005';
++  end if;
++  return shop_receipts_private.open_and_capture(p_chest_id,p_request_id);
++end;
++$$;
++
++create or replace function public.open_chest_with_receipt(p_chest_id text,p_request_id uuid,p_expected_owner uuid)
++returns jsonb language plpgsql security definer set search_path = ''
++as $$
++declare
++  uid uuid:=auth.uid();
++  outcome jsonb;
++begin
++  if uid is null or p_expected_owner is distinct from uid then
++    raise exception 'account no longer matches opening intent' using errcode='42501';
++  end if;
++  if p_request_id is null then raise exception 'request id required' using errcode='22023'; end if;
++  if p_chest_id is null or nullif(btrim(p_chest_id),'') is null then
++    raise exception 'chest id required' using errcode='22023';
++  end if;
++  perform shop_pending_private.require_current_snapshot();
++  perform 1 from public.wallets w where w.user_id=uid for update;
++  if not found then return jsonb_build_object('status','unknown'); end if;
++  outcome:=shop_pending_private.find_terminal(p_request_id);
++  if outcome->>'status'='unknown' then
++    perform shop_receipts_private.open_and_capture(p_chest_id,p_request_id);
++    outcome:=shop_pending_private.find_terminal(p_request_id);
++    if outcome->>'status' is distinct from 'committed' then
++      raise exception 'chest receipt missing from opening transaction';
++    end if;
++  end if;
++  -- A paid ordinary product has no chestId, so cannot be presented as a chest
++  -- or be used to draw again through this older endpoint.
++  if outcome->>'status'='committed'
++     and (outcome->'receipt'->>'chestId') is distinct from p_chest_id then
++    raise exception 'opening intent already bound to a different product' using errcode='22023';
++  end if;
++  return outcome;
++end;
++$$;
++
++-- DB32 checkout preserved except the shared guarded admission below.
++create or replace function public.checkout_shop_quote(p_quote_id uuid,p_request_id uuid,p_expected_owner uuid)
++returns jsonb language plpgsql security definer set search_path = ''
++as $$
++declare
++  uid uuid:=auth.uid();
++  proposed shop_quote_private.quotes;
++  previous shop_quote_private.checkouts;
++  existing jsonb;
++  fresh jsonb;
++  as_of timestamptz;
++  price integer;
++  prior_balance integer;
++  after_balance integer;
++  expected_items jsonb;
++  actual_items jsonb;
++  old_item_ids text[];
++begin
++  if uid is null or p_expected_owner is distinct from uid then
++    raise exception 'account no longer matches checkout intent' using errcode='42501';
++  end if;
++  if p_request_id is null then raise exception 'request id required' using errcode='22023'; end if;
++  perform shop_pending_private.require_current_snapshot();
++  -- Order is wallet -> terminal decision -> quote/catalog -> ownership tables.
++  -- No wallet initialization, even when the protected request is rejected.
++  select w.balance into prior_balance from public.wallets w where w.user_id=uid for update;
++  if not found then return jsonb_build_object('status','unavailable'); end if;
++  existing:=shop_pending_private.find_cancelled(uid,p_request_id);
++  if existing is not null then return existing; end if;
++
++  select * into proposed from shop_quote_private.quotes q where q.owner_id=uid and q.quote_id=p_quote_id;
++  if not found then return jsonb_build_object('status','unavailable'); end if;
++  select * into previous from shop_quote_private.checkouts c where c.owner_id=uid and c.request_id=p_request_id;
++  if found then
++    if previous.kind is distinct from proposed.kind or previous.item_id is distinct from proposed.item_id then
++      raise exception 'opening intent already bound to a different product' using errcode='22023';
++    end if;
++    return previous.outcome;
++  end if;
++  existing:=shop_receipts_private.find_chest_receipt(p_request_id);
++  if existing->>'status'<>'unknown' then
++    if proposed.kind<>'chest' or (existing->>'status'='committed'
++       and (existing->'receipt'->>'chestId') is distinct from proposed.item_id) then
++      raise exception 'opening intent already bound to a different product' using errcode='22023';
++    end if;
++    return existing;  -- DB31 and earlier intent takes precedence over current terms.
++  end if;
++  if exists(select 1 from shop_quote_private.checkouts c where c.quote_id=p_quote_id) then
++    return jsonb_build_object('status','unavailable');
++  end if;
++
++  -- Conservative disposable prototype. Block catalog/ownership phantoms across
++  -- validation and execution, including absent rows, in a fixed order after
++  -- wallet. SHARE ROW EXCLUSIVE permits the same transaction to insert grants.
++  -- These table barriers require latency/global writer-order review before rollout.
++  lock table public.shop_config,public.skins,public.shop_items in share mode;
++  lock table public.user_items,public.user_skins in share row exclusive mode;
++  as_of:=clock_timestamp();
++  if as_of>=proposed.expires_at then return jsonb_build_object('status','quote_expired'); end if;
++  fresh:=shop_quote_private.terms_at(uid,proposed.kind,proposed.item_id,as_of);
++  if fresh is distinct from proposed.terms then return jsonb_build_object('status','quote_changed'); end if;
++  price:=(fresh->>'price')::integer;
++  expected_items:=(fresh->'items') || (fresh->'extras');
++  select coalesce(array_agg(i.item_id),array[]::text[]) into old_item_ids from public.user_items i where i.user_id=uid;
++
++  begin
++    if clock_timestamp()>=proposed.expires_at then raise exception 'quote expired' using errcode='P0Q02'; end if;
++    if proposed.kind='chest' then
++      perform shop_quote_private.capture_open_at(proposed.item_id,p_request_id,as_of);
++      existing:=shop_receipts_private.find_chest_receipt(p_request_id);
++      if existing->>'status' is distinct from 'committed' or (existing->'receipt'->>'debit')::integer is distinct from price then
++        raise exception 'checked outcome does not match charged chest' using errcode='P0Q03';
++      end if;
++    else
++      if proposed.kind='bundle' then
++        after_balance:=shop_quote_private.buy_bundle_at(proposed.item_id,as_of);
++      else
++        after_balance:=shop_quote_private.buy_item_at(proposed.item_id,as_of);
++      end if;
++      select coalesce(jsonb_agg(i.item_id order by i.item_id),'[]') into actual_items from public.user_items i
++        where i.user_id=uid and not(i.item_id=any(old_item_ids));
++      if after_balance is distinct from prior_balance-price or actual_items is distinct from
++        (select coalesce(jsonb_agg(x order by x),'[]') from jsonb_array_elements_text(expected_items) t(x)) then
++        raise exception 'checked outcome does not match charged items' using errcode='P0Q03';
++      end if;
++      existing:=jsonb_build_object('status','committed','receipt',jsonb_build_object(
++        'requestId',p_request_id,'kind',proposed.kind,'itemId',proposed.item_id,'debit',price,'items',actual_items,'balanceAfter',after_balance));
++    end if;
++    -- If expiry arrives during the short write, roll back this whole block,
++    -- including grants, ledger, and any DB31 receipt inserted by it.
++    if clock_timestamp()>=proposed.expires_at then raise exception 'quote expired' using errcode='P0Q02'; end if;
++    insert into shop_quote_private.checkouts(owner_id,request_id,quote_id,kind,item_id,outcome)
++      values(uid,p_request_id,p_quote_id,proposed.kind,proposed.item_id,existing);
++  exception when sqlstate 'P0Q02' then
++    return jsonb_build_object('status','quote_expired');
++  end;
++  return existing;
++end;
++$$;
++
++revoke all on all functions in schema shop_pending_private from public,anon,authenticated,service_role;
++revoke all on function public.resolve_shop_pending(uuid,uuid) from public,anon,authenticated,service_role;
++grant execute on function public.resolve_shop_pending(uuid,uuid) to authenticated;
++commit;

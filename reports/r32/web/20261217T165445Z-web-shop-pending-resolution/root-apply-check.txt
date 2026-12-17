@@ -1,0 +1,4 @@
+SQL apply-check: PASS, 33/33 SQL hashes verified, first 32 unchanged, tree=218ef2242474880f7d103273df74ffc765018d69
+Web apply-check on DB32 web/: PASS, resulting subtree=1772308688df7ee5ad4c52e6d9601fd41086134f, full source tree=8662ad67e54cbf1b47d6d451021e391722724014
+08311c0178dfbc1f805bc668f67d411786490c914a9759a72b1b14350432c2e4  db33-shop-resolution-sql.patch
+ff0ed5424d4e94081b6db8288327c601d7df5b420d136aeb51684b9ea9e58c6a  shop-pending-web.patch

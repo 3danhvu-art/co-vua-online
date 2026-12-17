@@ -1,0 +1,127 @@
+{
+  "chromium": "158.0.8127.0",
+  "fixture": "ordinary UI calls against isolated REST mock; no Postgres/locks/actual terminal proof",
+  "observations": [
+    {
+      "id": "H04-terminal-before-late-bundle",
+      "newExplicitIntentDistinct": true,
+      "lateFixtureWriteBlocked": true,
+      "quoteReads": 2,
+      "checkoutAttempts": [
+        "unknown",
+        "committed"
+      ],
+      "debits": 1,
+      "balance": 28000,
+      "grantedItems": 5,
+      "ledgerDeltas": [
+        -32000
+      ],
+      "legacyWrites": 0
+    },
+    {
+      "id": "H04-chest-terminal-response-unusable-reload",
+      "oneExplicitResolver": true,
+      "readRecoversTerminal": true,
+      "twoConfirmViewsOneResolver": true,
+      "secondTabReloadReadOnly": true,
+      "lateFixtureWriteBlocked": true,
+      "quoteReads": 1,
+      "checkoutAttempts": [
+        "unknown"
+      ],
+      "debits": 0,
+      "balance": 60000,
+      "grantedItems": 0,
+      "ledgerDeltas": [],
+      "legacyWrites": 0
+    },
+    {
+      "id": "H04-existing-committed-chest",
+      "paidPreserved": true,
+      "resolverDidNotCancel": true,
+      "quoteReads": 1,
+      "checkoutAttempts": [
+        "committed"
+      ],
+      "debits": 1,
+      "balance": 55000,
+      "grantedItems": 1,
+      "ledgerDeltas": [
+        -5000
+      ],
+      "legacyWrites": 0
+    },
+    {
+      "id": "H04-existing-committed-bundle",
+      "paidPreserved": true,
+      "resolverDidNotCancel": true,
+      "quoteReads": 1,
+      "checkoutAttempts": [
+        "committed"
+      ],
+      "debits": 1,
+      "balance": 28000,
+      "grantedItems": 5,
+      "ledgerDeltas": [
+        -32000
+      ],
+      "legacyWrites": 0
+    },
+    {
+      "id": "H04-stays-pending-unsupported",
+      "readDidNotUnlock": true,
+      "oneExplicitResolver": true,
+      "quoteReads": 1,
+      "checkoutAttempts": [
+        "unknown"
+      ],
+      "debits": 0,
+      "balance": 60000,
+      "grantedItems": 0,
+      "ledgerDeltas": [],
+      "legacyWrites": 0
+    },
+    {
+      "id": "H04-browser-account-isolation",
+      "noOldPendingOrLookupAfterSwitch": true,
+      "quoteReads": 1,
+      "checkoutAttempts": [
+        "unknown"
+      ],
+      "debits": 0,
+      "balance": 60000,
+      "grantedItems": 0,
+      "ledgerDeltas": [],
+      "legacyWrites": 0
+    },
+    {
+      "id": "H04-stays-pending-unknown",
+      "readDidNotUnlock": true,
+      "oneExplicitResolver": true,
+      "quoteReads": 1,
+      "checkoutAttempts": [
+        "unknown"
+      ],
+      "debits": 0,
+      "balance": 60000,
+      "grantedItems": 0,
+      "ledgerDeltas": [],
+      "legacyWrites": 0
+    },
+    {
+      "id": "H04-stays-pending-mismatched",
+      "readDidNotUnlock": true,
+      "oneExplicitResolver": true,
+      "quoteReads": 1,
+      "checkoutAttempts": [
+        "unknown"
+      ],
+      "debits": 0,
+      "balance": 60000,
+      "grantedItems": 0,
+      "ledgerDeltas": [],
+      "legacyWrites": 0
+    }
+  ]
+}

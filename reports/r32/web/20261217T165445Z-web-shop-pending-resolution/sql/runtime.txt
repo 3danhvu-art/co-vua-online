@@ -1,0 +1,7 @@
+COORDINATOR_SHA=df048e2e2d7340387f98216b09642d3c0c72df36
+v22.24.0
+postgres (PostgreSQL) 17.12
+17.12.0-beta.19
+17.12.0-beta.19
+0.6.3
+test_boundaries=isolated_Auth_role_fixtures_not_HTTP_or_production

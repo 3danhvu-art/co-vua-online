@@ -1,0 +1,9 @@
+id	result	observed	scope
+H04-NEW-TERMINAL	PASS_JS_DOM	Explicit separate confirmation resolves current ID; exact cancelled receipt alone allows later new purchase; reload of cancelled reads only.	Simulated trusted RPC; physical ordering verified separately in PostgreSQL
+H04-PAID-FIRST	PASS_JS_DOM	Authoritative paid chest receipt wins; content and current balance visible, no false cancellation.	Simulated trusted RPC
+H04-LOSS	PASS_JS_DOM	Lost cancellation response preserves pending; reload reads only; another explicit attempt sends same cancel ID, not a new purchase.	Simulated trusted RPC
+H04-MISSING	PASS_JS_DOM	Unsupported RPC, unknown, mismatched ID or unrecognized stored marker stay blocked; no generated replacement ID.	Simulated trusted RPC
+H04-TABS	PASS_JS_DOM	Two views same-ID cancel admit one browser request; other reads server. Shared fence prevents concurrent chest + bundle confirmations while a slot is pending.	Web Locks mock; real browser checked separately
+H04-OWNER	PASS_JS_DOM	Delayed old-account response cannot alter new-account UI.	Simulated auth transition; backend owner checks tested separately
+H04-NONTERMINAL-QUOTE	PASS_JS_DOM	Typed no-write rejection leaves intent pending; replacement quote read does not permit another purchase until exact terminal result.	Q and H regressions through mocked UI
+H04-SQL-E2E	NOT_RUN_IN_WEB_LANE	Full authentication/PostgREST/DB33 end-to-end not exercised in this Web component lane.	App/CLI can run independently

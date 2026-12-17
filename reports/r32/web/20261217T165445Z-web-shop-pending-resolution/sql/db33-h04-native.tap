@@ -1,0 +1,102 @@
+# qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: H04 resolve first for unreceived order: all three UUID writers preserve exact zero effects
+ok 1 - H04 resolve first for unreceived order: all three UUID writers preserve exact zero effects
+  ---
+  duration_ms: 858.115347
+  type: 'test'
+  ...
+# {"case":"H04-resolve-first","readMissDidNotWrite":true,"ownerResolveDurable":true,"allUuidWritersHeld":true,"purchases":0,"grants":0,"tombstones":1}
+# Subtest: H04 buy first across supported lanes retains exact paid records, never refunds or cancels
+    # Subtest: db31_chest
+    ok 1 - db31_chest
+      ---
+      duration_ms: 909.290417
+      type: 'test'
+      ...
+    # {"case":"H04-purchase-first","lane":"db31_chest","onePayment":true,"originalResult":true,"refundNew":0,"tombstones":0}
+    # Subtest: legacy_chest
+    ok 2 - legacy_chest
+      ---
+      duration_ms: 657.220392
+      type: 'test'
+      ...
+    # {"case":"H04-purchase-first","lane":"legacy_chest","onePayment":true,"originalResult":true,"refundNew":0,"tombstones":0}
+    # Subtest: db32_chest
+    ok 3 - db32_chest
+      ---
+      duration_ms: 680.644617
+      type: 'test'
+      ...
+    # {"case":"H04-purchase-first","lane":"db32_chest","onePayment":true,"originalResult":true,"refundNew":0,"tombstones":0}
+    # Subtest: bundle
+    ok 4 - bundle
+      ---
+      duration_ms: 651.233678
+      type: 'test'
+      ...
+    # {"case":"H04-purchase-first","lane":"bundle","onePayment":true,"originalResult":true,"refundNew":0,"tombstones":0}
+    # Subtest: item
+    ok 5 - item
+      ---
+      duration_ms: 641.856324
+      type: 'test'
+      ...
+    # {"case":"H04-purchase-first","lane":"item","onePayment":true,"originalResult":true,"refundNew":0,"tombstones":0}
+    1..5
+ok 2 - H04 buy first across supported lanes retains exact paid records, never refunds or cancels
+  ---
+  duration_ms: 3541.982853
+  type: 'test'
+  ...
+# Subtest: H04 quote expired or rejection response absent does not finalize until explicit resolve
+ok 3 - H04 quote expired or rejection response absent does not finalize until explicit resolve
+  ---
+  duration_ms: 689.223356
+  type: 'test'
+  ...
+# {"case":"H04-expiry","observation":"DB rejection/ignored response, not network fault","noAutoCancellation":true,"sameIntentHeld":true,"newIntentExplicit":true}
+# Subtest: H04 no final cancellation observed across independent session if explicit QA transaction rolls back
+ok 4 - H04 no final cancellation observed across independent session if explicit QA transaction rolls back
+  ---
+  duration_ms: 738.297553
+  type: 'test'
+  ...
+# {"case":"H04-cancel-ack-uncertain","separateSessionDoesNotSeeUncommitted":true,"rollbackRemainsUnknown":true,"sameResolveSafe":true,"restartReadable":true}
+# Subtest: H04 two genuine tabs, same-owner cancel and checkout natural overlap
+ok 5 - H04 two genuine tabs, same-owner cancel and checkout natural overlap
+  ---
+  duration_ms: 717.73715
+  type: 'test'
+  ...
+# {"case":"H04-two-tabs","oneOwnerDecision":true,"winner":"committed","sqlBodyOverlapMeasured":false}
+# Subtest: H04 existing ledger-only and DB32 product evidence survives populated upgrade
+ok 6 - H04 existing ledger-only and DB32 product evidence survives populated upgrade
+  ---
+  duration_ms: 681.250412
+  type: 'test'
+  ...
+# {"case":"H04-upgrade","originalLedgerOnlyKeys":["debit","refund","requestId","status"],"priorDb31PaidRestored":true,"priorDb32PaidRestored":true,"noWalletOrOwnershipChange":true,"catalogObjectsPreserved":true}
+# Subtest: H04 authorization, owner-only read, role and RLS metadata, isolation and absent wallet fail closed
+ok 7 - H04 authorization, owner-only read, role and RLS metadata, isolation and absent wallet fail closed
+  ---
+  duration_ms: 916.684121
+  type: 'test'
+  ...
+# {"case":"H04-guards","crossOwnerReadUnknown":true,"expectedOwnerMismatchDenied":true,"missingWalletNoRows":true,"readCommittedOnly":true,"rlsAndPrivateACL":true,"postgres":"17.12","durabilityFlags":"on"}
+# Subtest: H04 operational QA write freeze keeps owner reads and all evidence
+ok 8 - H04 operational QA write freeze keeps owner reads and all evidence
+  ---
+  duration_ms: 747.508967
+  type: 'test'
+  ...
+# {"case":"H04-write-freeze","disabledCheckoutAndResolverRpc":7,"readsLeftEnabled":true,"paidAndCancelledSurvive":true}
+1..8
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9008.162807

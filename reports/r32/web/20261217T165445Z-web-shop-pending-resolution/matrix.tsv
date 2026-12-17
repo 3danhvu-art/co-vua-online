@@ -1,0 +1,9 @@
+Case	DB33 native	Browser/UI scope	Boundary
+Unsent or unfinished request	PASS no write after exact-ID terminal cancellation	Pending held until confirmed on matching ID	UI/API integrated with DB33 NOT RUN
+Payment commits first	PASS original receipt; no second write across guarded routes	Displays server receipt and does not auto-buy	Legacy only records known amounts
+Cancel commits first	PASS late UUID writer cannot debit or grant	Explicit action then allows new confirmation	Does not cover old unkeyed purchases
+Lost cancel response	PASS atomic effect, read-only observation and restart	Read/reload only, manual same-ID cancel permitted	No forced network fault on native PG
+Two tabs / changed account	PASS owner isolation and one terminal result	Browser fences within same origin/profile	Do not generalize timing or cross-device UI behavior
+Expired quote or refused purchase	PASS status alone not terminal	Pending until exact server result	No timeout-based deletion or write
+Legacy cutover / locks	STATIC plus disposable freeze test	Compatibility notes only	B3, production latency and 40P01 recovery NOT RUN
+H and Q regressions	PASS H 7/7, Q 6/6; Shop PGlite 15/15	Final Web suite separate	No rollout approval

@@ -1,0 +1,17 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: H04 resolution on patched Shop, actual Chromium and loopback mock
+ok 1 - H04 resolution on patched Shop, actual Chromium and loopback mock
+  ---
+  duration_ms: 15352.59568
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16180.55582

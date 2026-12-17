@@ -1,0 +1,946 @@
+diff --git a/web/src/i18n/messages/shop/de.ts b/web/src/i18n/messages/shop/de.ts
+index 2e6682684b70e9709ce70e03062c1416f9017f98..ba262fc0c8ca3b8db9f06ab4233f9b1325358794 100644
+--- a/web/src/i18n/messages/shop/de.ts
++++ b/web/src/i18n/messages/shop/de.ts
+@@ -77,6 +77,15 @@ export default {
+   "shopv2.quotePending": "Dieser Kauf wird geprüft.",
+   "shopv2.quoteDebit": "Wpoint-Betrag: {0}.",
+   "shopv2.quoteBrowser": "Der Browser konnte den Kauf nicht speichern. Es wurde kein Kauf gesendet.",
++  "shopv2.resolveStorage": "Die gespeicherte Kauf-ID konnte nicht gelesen werden. Neue Käufe sind gesperrt; prüfe deinen Verlauf.",
++  "shopv2.resolveStart": "Warten beenden",
++  "shopv2.resolveTitle": "Warten auf diesen Kauf beenden?",
++  "shopv2.resolveConfirm": "Ende des Wartens bestätigen",
++  "shopv2.resolveBody": "Wenn der Kauf bereits abgeschlossen ist, gibt der Server den Beleg zurück. Andernfalls kann diese Anfrage später nicht mehr abgeschlossen werden. Es wird kein neuer Kauf gesendet.",
++  "shopv2.resolveCancelled": "Warten beendet. Für diese Anfrage wurden keine Wpoint abgebucht.",
++  "shopv2.resolveUnknown": "Das Ende des Wartens ist noch nicht bestätigt.",
++  "shopv2.resolveUnavailable": "Diese Version kann das Warten nicht beenden. Du kannst weiterhin nach einem Beleg suchen.",
++  "shopv2.resolveBeforeNew": "Schließe das Angebot, um vor einem neuen Kauf den offenen Kauf zu prüfen oder das Warten zu beenden.",
+   "shopv2.openChest": "Öffnen · {0} Wpoint",
+   "shopv2.confirmOpen": "Öffnen",
+   "shopv2.chestOdds": "Brettrahmen {0} · Brett {1} · Figuren {2} · Komplettes Set {3}. Doppelte Teile erstatten {4} des Truhenpreises.",
+diff --git a/web/src/i18n/messages/shop/en-US.ts b/web/src/i18n/messages/shop/en-US.ts
+index feae83d3645ee57b5a6464731643626a2acd8958..7dd03a30bd5f4d2a748e81d77ef0f32ad81de72d 100644
+--- a/web/src/i18n/messages/shop/en-US.ts
++++ b/web/src/i18n/messages/shop/en-US.ts
+@@ -77,6 +77,15 @@ export default {
+   "shopv2.quotePending": "Checking this purchase.",
+   "shopv2.quoteDebit": "Wpoint amount: {0}.",
+   "shopv2.quoteBrowser": "This browser could not save the purchase. No purchase was sent.",
++  "shopv2.resolveStorage": "The saved purchase ID could not be read. New purchases are blocked; check your history.",
++  "shopv2.resolveStart": "End waiting",
++  "shopv2.resolveTitle": "End waiting for this purchase?",
++  "shopv2.resolveConfirm": "Confirm end waiting",
++  "shopv2.resolveBody": "If the purchase completed, the server will return its receipt. Otherwise it will prevent this request from completing later. This does not send a new purchase.",
++  "shopv2.resolveCancelled": "Waiting ended. No Wpoint was charged for this request.",
++  "shopv2.resolveUnknown": "Ending this wait has not been confirmed.",
++  "shopv2.resolveUnavailable": "Ending the wait is unavailable in this version. You can still check for a receipt.",
++  "shopv2.resolveBeforeNew": "Close the quote to check the pending purchase or request to end the wait before buying again.",
+   "shopv2.openChest": "Open · {0} Wpoint",
+   "shopv2.confirmOpen": "Open",
+   "shopv2.chestOdds": "Board frame {0} · Board {1} · Pieces {2} · Full set {3}. Duplicates refund {4} of the chest price.",
+diff --git a/web/src/i18n/messages/shop/vi.ts b/web/src/i18n/messages/shop/vi.ts
+index dbd423048b6845388cf24ee9cb41674887161018..7269faa7135a32ae5f234a58847911e52978dd92 100644
+--- a/web/src/i18n/messages/shop/vi.ts
++++ b/web/src/i18n/messages/shop/vi.ts
+@@ -76,6 +76,15 @@ export default {
+   "shopv2.quotePending": "Đang đối soát lần mua này.",
+   "shopv2.quoteDebit": "Số Wpoint: {0}.",
+   "shopv2.quoteBrowser": "Không thể lưu lần mua trên trình duyệt này. Chưa gửi yêu cầu mua.",
++  "shopv2.resolveStorage": "Không đọc được mã giao dịch đã lưu. Chưa thể mua mới; hãy kiểm tra lịch sử.",
++  "shopv2.resolveStart": "Kết thúc chờ",
++  "shopv2.resolveTitle": "Kết thúc chờ giao dịch?",
++  "shopv2.resolveConfirm": "Xác nhận kết thúc chờ",
++  "shopv2.resolveBody": "Máy chủ sẽ trả lại biên nhận nếu giao dịch đã ghi. Nếu chưa ghi, máy chủ sẽ ngăn yêu cầu này ghi sau đó. Không gửi lần mua mới.",
++  "shopv2.resolveCancelled": "Đã kết thúc chờ. Lần này không bị trừ Wpoint.",
++  "shopv2.resolveUnknown": "Chưa xác nhận được việc kết thúc chờ.",
++  "shopv2.resolveUnavailable": "Chưa hỗ trợ kết thúc chờ ở phiên bản này. Vẫn có thể kiểm tra biên nhận.",
++  "shopv2.resolveBeforeNew": "Đóng báo giá để kiểm tra giao dịch đang chờ hoặc yêu cầu kết thúc chờ trước khi mua mới.",
+   "shopv2.openChest": "Mở · {0} Wpoint",
+   "shopv2.confirmOpen": "Mở",
+   "shopv2.chestOdds": "Khung bàn cờ {0} · Bàn cờ {1} · Bộ quân {2} · Cả bộ {3}. Trùng món đã có thì hoàn {4} giá hòm.",
+diff --git a/web/src/i18n/messages/shop/zh-CN.ts b/web/src/i18n/messages/shop/zh-CN.ts
+index 574b0589db60a586ddcf93ef07900e6c33c996e0..a373d0c195d61f4091dc731ddc13037ec37442d4 100644
+--- a/web/src/i18n/messages/shop/zh-CN.ts
++++ b/web/src/i18n/messages/shop/zh-CN.ts
+@@ -77,6 +77,15 @@ export default {
+   "shopv2.quotePending": "正在核对此次购买。",
+   "shopv2.quoteDebit": "Wpoint 金额：{0}。",
+   "shopv2.quoteBrowser": "此浏览器无法保存此次购买，未发送购买请求。",
++  "shopv2.resolveStorage": "无法读取已保存的购买编号。暂时不能购买，请检查交易历史。",
++  "shopv2.resolveStart": "结束等待",
++  "shopv2.resolveTitle": "结束对此次购买的等待？",
++  "shopv2.resolveConfirm": "确认结束等待",
++  "shopv2.resolveBody": "如果购买已经完成，服务器会返回凭证；否则会阻止该请求之后完成。不会发送新的购买请求。",
++  "shopv2.resolveCancelled": "等待已结束。此请求未扣除 Wpoint。",
++  "shopv2.resolveUnknown": "尚未确认结束等待。",
++  "shopv2.resolveUnavailable": "此版本不支持结束等待，仍可检查凭证。",
++  "shopv2.resolveBeforeNew": "请关闭报价，检查待定交易或结束等待后再购买。",
+   "shopv2.openChest": "开启 · {0} Wpoint",
+   "shopv2.confirmOpen": "开启",
+   "shopv2.chestOdds": "棋盘边框 {0} · 棋盘 {1} · 棋子 {2} · 整套 {3}。开到已拥有的物品退还宝箱价格的 {4}。",
+diff --git a/web/src/i18n/messages/shop/zh-TW.ts b/web/src/i18n/messages/shop/zh-TW.ts
+index ca2cc58a126a9c9a96484c777996f2441ce5a321..b5f76c584f0a6c4f626b6c17321593d1697b2ea3 100644
+--- a/web/src/i18n/messages/shop/zh-TW.ts
++++ b/web/src/i18n/messages/shop/zh-TW.ts
+@@ -77,6 +77,15 @@ export default {
+   "shopv2.quotePending": "正在核對這次購買。",
+   "shopv2.quoteDebit": "Wpoint 金額：{0}。",
+   "shopv2.quoteBrowser": "此瀏覽器無法儲存這次購買，未傳送購買請求。",
++  "shopv2.resolveStorage": "無法讀取已儲存的購買編號。暫時不能購買，請檢查交易紀錄。",
++  "shopv2.resolveStart": "結束等待",
++  "shopv2.resolveTitle": "結束對這次購買的等待？",
++  "shopv2.resolveConfirm": "確認結束等待",
++  "shopv2.resolveBody": "如果購買已完成，伺服器會傳回憑證；否則會阻止該請求之後完成。不會傳送新的購買請求。",
++  "shopv2.resolveCancelled": "等待已結束。此請求未扣除 Wpoint。",
++  "shopv2.resolveUnknown": "尚未確認結束等待。",
++  "shopv2.resolveUnavailable": "此版本不支援結束等待，仍可檢查憑證。",
++  "shopv2.resolveBeforeNew": "請關閉報價，檢查待定交易或結束等待後再購買。",
+   "shopv2.openChest": "開啟 · {0} Wpoint",
+   "shopv2.confirmOpen": "開啟",
+   "shopv2.chestOdds": "棋盤邊框 {0} · 棋盤 {1} · 棋子 {2} · 整套 {3}。開到已擁有的物品退還寶箱價格的 {4}。",
+diff --git a/web/src/shop/ShopPage.test.tsx b/web/src/shop/ShopPage.test.tsx
+index 7ecb8abba8a11a214367edf452552d9757fd6c52..eca0c143d3bdd4ead659dfcbea777f6a0b8b26ea 100644
+--- a/web/src/shop/ShopPage.test.tsx
++++ b/web/src/shop/ShopPage.test.tsx
+@@ -26,9 +26,14 @@ beforeAll(() => {
+ beforeEach(() => {
+   const queues = new Map<string, Promise<unknown>>();
+   Object.defineProperty(navigator, 'locks', { configurable: true, value: {
+-    request: (key: string, callback: () => unknown) => {
+-      const task = (queues.get(key) ?? Promise.resolve()).then(callback);
+-      queues.set(key, task.catch(() => {}));
++    request: (key: string, a: (() => unknown) | { ifAvailable?: boolean }, b?: (lock: object | null) => unknown) => {
++      if (typeof a !== 'function' && a.ifAvailable && queues.has(key)) return Promise.resolve(b?.(null));
++      const run = typeof a === 'function' ? a : () => b?.({ name: key });
++      const task = (queues.get(key) ?? Promise.resolve()).then(run);
++      const settled = task.catch(() => {}).finally(() => {
++        if (queues.get(key) === settled) queues.delete(key);
++      });
++      queues.set(key, settled);
+       return task;
+     },
+   }});
+@@ -100,20 +105,30 @@ function open(tables: Record<string, Record<string, unknown>[]>, rpc: Rpc = () =
+     (name, args) => name === 'get_shop' ? { data: shop() } : name === 'get_shop_quote'
+       ? (quoteRpc ? quoteRpc(name, args) : quoteFixture(shop(), args)) : rpc(name, args),
+   );
+-  const view = render(
++  const renderShop = (who: string) => (
+     <MemoryRouter>
+       <SkinProvider registry={registry}>
+-        <WalletProvider client={fake.client} userId={owner}>
++        <WalletProvider client={fake.client} userId={who}>
+           <ShopPage registry={registry} />
+         </WalletProvider>
+       </SkinProvider>
+-    </MemoryRouter>,
++    </MemoryRouter>
+   );
++  const view = render(renderShop(owner));
++  const switchOwner = (who: string) => view.rerender(renderShop(who));
+   const writes = () => fake.calls.rpc.filter(([name]) => name !== 'get_shop' && name !== 'get_shop_quote');
+-  return Object.assign(fake, { view, writes });
++  return Object.assign(fake, { view, writes, switchOwner });
+ }
+ 
+ const wallet = (balance: number) => ({ wallets: [{ user_id: 'u1', balance }] });
++const cancelled = (requestId: unknown) => ({ data: { status: 'cancelled', requestId } });
++const cancelConfirm = async (ui: Pick<typeof screen, 'getByRole' | 'findByRole'> = screen) => {
++  const button = await ui.findByRole('button', { name: 'Kết thúc chờ' }) as HTMLButtonElement;
++  await waitFor(() => expect(button.disabled).toBe(false));
++  fireEvent.click(button);
++  return within(ui.getByRole('dialog', { name: 'Kết thúc chờ giao dịch?' })).getByRole('button', { name: 'Xác nhận kết thúc chờ' });
++};
++const closeOffer = (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: 'Để sau' }));
+ 
+ describe('ShopPage', () => {
+   it('shows one large bundle at 20% off and six single items, each with a reset timer', async () => {
+@@ -325,15 +340,133 @@ describe('ShopPage', () => {
+     expect(fake.writes()).toEqual([]);
+   });
+ 
+-  it('H04: only a known SQL rejection releases the intent for another explicit confirmation', async () => {
+-    const fake = open(wallet(30000), () => ({ error: { code: 'P0001', message: 'not enough wpoint' } }), chestShelf);
++  it('H04: known SQL rejection is not terminal; explicit same-ID resolution is required', async () => {
++    const fake = open(wallet(30000), (name, args) =>
++      name === 'resolve_shop_pending' ? cancelled(args.p_request_id) : { error: { code: 'P0001', message: 'not enough wpoint' } }, chestShelf);
+     fireEvent.click(await confirmChest());
+-    await screen.findByRole('alert');
+-    expect(localStorage.getItem(chestIntentKey('u1'))).toBeNull();
++    await screen.findByText('Đang đối soát lần mở này.');
++    const id = JSON.parse(localStorage.getItem(chestIntentKey('u1'))!).requestId;
++    expect(fake.writes()).toHaveLength(1);
++    expect((screen.getByRole('button', { name: 'Mở · 10.000 Wpoint' }) as HTMLButtonElement).disabled).toBe(true);
++    const confirm = await cancelConfirm();
+     expect(fake.writes()).toHaveLength(1);
++    fireEvent.click(confirm);
++    expect(await screen.findByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toBeTruthy();
++    expect(fake.writes()[1]).toEqual(['resolve_shop_pending', { p_request_id: id, p_expected_owner: 'u1' }]);
+     fireEvent.click(await confirmChest());
+-    await waitFor(() => expect(fake.writes()).toHaveLength(2));
+-    expect(fake.writes()[0]![1].p_request_id).not.toEqual(fake.writes()[1]![1].p_request_id);
++    await waitFor(() => expect(fake.writes()).toHaveLength(3));
++    expect(fake.writes()[2]![1].p_request_id).not.toBe(id);
++  });
++
++  it('H04: lost cancel reply leaves pending; reload checks and manual retry sends only the same cancel ID', async () => {
++    const requestId = 'f38b817d-f4c3-4b34-9dd7-1b91abf95a1b';
++    localStorage.setItem(chestIntentKey('u1'), JSON.stringify({ requestId, chestId: chest.id }));
++    const before = open(wallet(30000), (name) => {
++      if (name === 'resolve_shop_pending') throw new Error('network');
++      return { data: { status: 'unknown' } };
++    }, chestShelf);
++    fireEvent.click(await cancelConfirm());
++    expect(await screen.findByText('Chưa xác nhận được việc kết thúc chờ.')).toBeTruthy();
++    before.view.unmount();
++    let cancelling = false;
++    const after = open(wallet(30000), (name, args) => {
++      expect(args.p_request_id).toBe(requestId);
++      if (name === 'resolve_shop_pending') { cancelling = true; return cancelled(requestId); }
++      return { data: { status: 'unknown' } };
++    }, chestShelf);
++    const button = await cancelConfirm();
++    expect(cancelling).toBe(false);
++    expect(after.writes()).toEqual([['get_chest_receipt', { p_request_id: requestId }]]);
++    fireEvent.click(button);
++    expect(await screen.findByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toBeTruthy();
++    expect(after.writes()[1]).toEqual(['resolve_shop_pending', { p_request_id: requestId, p_expected_owner: 'u1' }]);
++  });
++
++  it.each([
++    ['unsupported', { error: { code: 'PGRST202', message: 'function unavailable' } }, 'Chưa hỗ trợ kết thúc chờ ở phiên bản này. Vẫn có thể kiểm tra biên nhận.'],
++    ['unknown', { data: { status: 'unknown' } }, 'Chưa xác nhận được việc kết thúc chờ.'],
++    ['mismatch', cancelled('82c67b63-7ad0-419b-a549-725e17db1f61'), 'Chưa xác nhận được việc kết thúc chờ.'],
++  ])('H04: a %s resolution cannot unblock a fresh checkout', async (_case, response, message) => {
++    const requestId = '65912338-cff4-41d4-aefc-2a2b10599620';
++    localStorage.setItem(checkoutIntentKey('u1'), JSON.stringify({ requestId, kind: 'item', itemId: 'sakura-blossom:board' }));
++    const fake = open(wallet(30000), (name) => name === 'resolve_shop_pending' ? response : { data: { status: 'unknown' } }, chestShelf);
++    fireEvent.click(await cancelConfirm());
++    expect(await screen.findByText(message)).toBeTruthy();
++    expect(screen.queryByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toBeNull();
++    expect((screen.getByRole('button', { name: 'Mở · 10.000 Wpoint' }) as HTMLButtonElement).disabled).toBe(true);
++    expect((screen.getByRole('button', { name: 'Mua cả bộ · 2.400 Wpoint' }) as HTMLButtonElement).disabled).toBe(true);
++    expect(fake.writes()).toEqual([['get_shop_checkout_receipt', { p_request_id: requestId }], ['resolve_shop_pending', { p_request_id: requestId, p_expected_owner: 'u1' }]]);
++  });
++
++  it('H04: reload accepts a server-cancelled receipt without sending any cancellation or checkout', async () => {
++    const requestId = '75d80f88-06d6-45fb-8c7c-ee21f8628437';
++    localStorage.setItem(chestIntentKey('u1'), JSON.stringify({ requestId, chestId: chest.id }));
++    const fake = open(wallet(30000), (name, args) => {
++      expect(name).toBe('get_chest_receipt');
++      return cancelled(args.p_request_id);
++    }, chestShelf);
++    expect(await screen.findByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toBeTruthy();
++    expect(fake.writes()).toEqual([['get_chest_receipt', { p_request_id: requestId }]]);
++    await confirmChest();
++    expect(fake.writes()).toHaveLength(1);
++  });
++
++  it('H04: an unrecognized old marker cannot be declared cancelled or used for another purchase', async () => {
++    localStorage.setItem(chestIntentKey('u1'), JSON.stringify({ chestId: chest.id }));
++    const fake = open(wallet(30000), () => ({ data: null }), chestShelf);
++    expect(await screen.findByText('Không đọc được mã giao dịch đã lưu. Chưa thể mua mới; hãy kiểm tra lịch sử.')).toBeTruthy();
++    expect((await screen.findByRole('button', { name: 'Mở · 10.000 Wpoint' }) as HTMLButtonElement).disabled).toBe(true);
++    expect(screen.queryByRole('button', { name: 'Kết thúc chờ' })).toBeNull();
++    expect(fake.writes()).toEqual([]);
++  });
++
++  it('H04: resolve returns a previously paid chest receipt, not a cancellation', async () => {
++    const requestId = 'ae55fafc-3663-4efd-a92d-a0882bf26d1f';
++    localStorage.setItem(chestIntentKey('u1'), JSON.stringify({ requestId, chestId: chest.id }));
++    const fake = open(wallet(20025), (name) => name === 'resolve_shop_pending' ? { data: receipt(requestId) } : { data: { status: 'unknown' } }, chestShelf);
++    fireEvent.click(await cancelConfirm());
++    expect(await screen.findByText('Bạn nhận được Khung bàn cờ Anh đào.')).toBeTruthy();
++    expect(screen.queryByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toBeNull();
++    expect(await screen.findByText('20.025', { selector: '.wcsv-balance b' })).toBeTruthy();
++    expect(fake.writes()[1]).toEqual(['resolve_shop_pending', { p_request_id: requestId, p_expected_owner: 'u1' }]);
++  });
++
++  it('H04: cancellation and receipt are owner-scoped through a live account switch', async () => {
++    const requestId = '27c3a863-d442-4dca-837a-71863df8c28f';
++    localStorage.setItem(checkoutIntentKey('u1'), JSON.stringify({ requestId, kind: 'item', itemId: 'sakura-blossom:board' }));
++    let finish: () => void = () => {};
++    const pending = new Promise<ReturnType<typeof cancelled>>((resolve) => { finish = () => resolve(cancelled(requestId)); });
++    const fake = open({ wallets: [{ user_id: 'u1', balance: 30000 }, { user_id: 'u2', balance: 45000 }] }, (name) =>
++      name === 'resolve_shop_pending' ? pending : { data: { status: 'unknown' } });
++    fireEvent.click(await cancelConfirm());
++    await waitFor(() => expect(fake.writes().some(([n]) => n === 'resolve_shop_pending')).toBe(true));
++    fake.switchOwner('u2');
++    await act(async () => finish());
++    expect(await screen.findByText('45.000', { selector: '.wcsv-balance b' })).toBeTruthy();
++    expect(screen.queryByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toBeNull();
++    expect(screen.queryByText('Đang đối soát lần mua này.')).toBeNull();
++    expect(localStorage.getItem(checkoutIntentKey('u2'))).toBeNull();
++    expect(fake.writes()[1]).toEqual(['resolve_shop_pending', { p_request_id: requestId, p_expected_owner: 'u1' }]);
++  });
++
++  it('H04: two tabs ending the same wait get one admitted resolve and read-only follow-up', async () => {
++    const requestId = '1214d022-c727-45a1-b40b-306e732c5933';
++    localStorage.setItem(checkoutIntentKey('u1'), JSON.stringify({ requestId, kind: 'item', itemId: 'sakura-blossom:board' }));
++    let finish: () => void = () => {};
++    let terminal = false;
++    const wait = new Promise<ReturnType<typeof cancelled>>((resolve) => { finish = () => { terminal = true; resolve(cancelled(requestId)); }; });
++    const rpc: Rpc = (name) => name === 'resolve_shop_pending' ? wait : terminal ? cancelled(requestId) : { data: { status: 'unknown' } };
++    const left = open(wallet(30000), rpc, chestShelf);
++    const right = open(wallet(30000), rpc, chestShelf);
++    const a = await cancelConfirm(within(left.view.container));
++    const b = await cancelConfirm(within(right.view.container));
++    await act(async () => { fireEvent.click(a); fireEvent.click(b); });
++    expect([...left.writes(), ...right.writes()].filter(([n]) => n === 'resolve_shop_pending')).toHaveLength(1);
++    await act(async () => finish());
++    // jsdom has no separate Window storage broadcaster; notify the same handler Chromium exercises.
++    act(() => window.dispatchEvent(new StorageEvent('storage', { key: `${checkoutIntentKey('u1')}:read-notice` })));
++    await waitFor(() => expect(screen.getAllByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toHaveLength(2));
++    expect([...left.writes(), ...right.writes()].filter(([n]) => n === 'checkout_shop_quote')).toHaveLength(0);
+   });
+ 
+   it('H05: a storage event only checks the receipt owned by this account', async () => {
+@@ -361,6 +494,7 @@ describe('ShopPage', () => {
+     let quoteRead = 0;
+     let requests = 0;
+     const fake = open(tables, (name, args) => {
++      if (name === 'resolve_shop_pending') return cancelled(args.p_request_id);
+       expect(name).toBe('checkout_shop_quote');
+       requests += 1;
+       if (requests === 1) return { data: { status: 'quote_changed' } };
+@@ -375,10 +509,15 @@ describe('ShopPage', () => {
+     expect(await within(dialog).findByText(new RegExp(`Giá ${nextPrice.toLocaleString('vi-VN')} Wpoint`))).toBeTruthy();
+     expect(fake.writes()).toHaveLength(1);
+     expect(tables.wallets[0]!.balance).toBe(60000);
+-    fireEvent.click(await acceptButton(dialog));
++    expect((within(dialog).getByRole('button', { name: 'Mua' }) as HTMLButtonElement).disabled).toBe(true);
++    closeOffer(dialog);
++    fireEvent.click(await cancelConfirm());
++    await screen.findByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.');
++    fireEvent.click(await acceptButton(await beginBundle()));
+     await waitFor(() => expect(screen.getByText((60025-nextPrice).toLocaleString('vi-VN'), { selector: '.wcsv-balance b' })).toBeTruthy());
+-    expect(fake.writes()).toHaveLength(2);
+-    expect(fake.writes()[0]![1].p_quote_id).not.toBe(fake.writes()[1]![1].p_quote_id);
++    const writes = fake.writes().filter(([name]) => name === 'checkout_shop_quote');
++    expect(writes).toHaveLength(2);
++    expect(writes[0]![1].p_quote_id).not.toBe(writes[1]![1].p_quote_id);
+   });
+ 
+   it('Q02: same price with different grants still requires a new confirmation', async () => {
+@@ -423,7 +562,7 @@ describe('ShopPage', () => {
+     expect(await within(dialog).findByText('Điều khoản mua đã thay đổi. Hãy kiểm tra và xác nhận lại.')).toBeTruthy();
+     expect(await within(dialog).findByText('Hoàn 2.499 Wpoint nếu trùng.')).toBeTruthy();
+     expect(fake.writes()).toHaveLength(1);
+-    expect(localStorage.getItem(chestIntentKey('u1'))).toBeNull();
++    expect(localStorage.getItem(chestIntentKey('u1'))).not.toBeNull();
+   });
+ 
+   it('Q04: tabs confirming the same quote admit just one write with the stable quote ID', async () => {
+@@ -445,6 +584,16 @@ describe('ShopPage', () => {
+     expect(actions.filter(([n]) => n === 'buy_bundle')).toHaveLength(0);
+   });
+ 
++  it('H04/Q04: two tabs cannot admit distinct chest and bundle writes while either slot is pending', async () => {
++    const rpc: Rpc = (name) => name === 'checkout_shop_quote' ? { error: { code: 'NETWORK', message: 'QA network' } } : { data: { status: 'unknown' } };
++    const a = open(wallet(60000), rpc, chestShelf);
++    const b = open(wallet(60000), rpc, chestShelf);
++    const left = await confirmChest(within(a.view.container));
++    const right = await acceptButton(await beginBundle(within(b.view.container)));
++    await act(async () => { fireEvent.click(left); fireEvent.click(right); });
++    expect([...a.writes(), ...b.writes()].filter(([name]) => name === 'checkout_shop_quote')).toHaveLength(1);
++  });
++
+   it('Q04: uncertain bundle reload looks up the original receipt and never falls back or spends', async () => {
+     const tables = wallet(60000);
+     const source = open(tables, () => { throw new Error('lost confirmation'); });
+diff --git a/web/src/shop/ShopPage.tsx b/web/src/shop/ShopPage.tsx
+index dbe09267c4a83444dc3e37219c2d935740ffba43..53b14cbccdd6ec3be5a6cf80be1922965281f277 100644
+--- a/web/src/shop/ShopPage.tsx
++++ b/web/src/shop/ShopPage.tsx
+@@ -455,7 +455,29 @@ function Locker({ inv, registry, onChange }: { inv: Inventory; registry: Record<
+   );
+ }
+ 
+-type Confirm = ({ kind: 'bundle'; bundle: Bundle } | { kind: 'item'; item: Single }) & { previous: string | null };
++type Confirm = ({ kind: 'bundle'; bundle: Bundle } | { kind: 'item'; item: Single }) & { previous: string | null; previousOther: string | null };
++
++function PendingResolution({ requestId, checking, issue, onResolve }: {
++  requestId: string; checking: boolean; issue?: 'unavailable' | 'unknown'; onResolve: (id: string) => void;
++}) {
++  const { t } = useLocale();
++  const [ask, setAsk] = useState<string | null>(null);
++  return <>
++    {issue && <p role="status">{t(issue === 'unavailable' ? 'shopv2.resolveUnavailable' : 'shopv2.resolveUnknown')}</p>}
++    <button type="button" className="wc-btn" disabled={checking} onClick={() => setAsk(requestId)}>{t('shopv2.resolveStart')}</button>
++    <PixelDialog open={ask === requestId} onClose={() => setAsk(null)} title={t('shopv2.resolveTitle')}
++      actions={<>
++        <button type="button" className="wc-btn" data-autofocus onClick={() => setAsk(null)}>{t('shop.later')}</button>
++        <button type="button" className="wc-btn primary" disabled={checking} onClick={() => {
++          if (ask !== requestId || checking) return;
++          setAsk(null);
++          onResolve(requestId);
++        }}>{t('shopv2.resolveConfirm')}</button>
++      </>}>
++      <p>{t('shopv2.resolveBody')}</p>
++    </PixelDialog>
++  </>;
++}
+ type QuoteIssue = QuoteNoWrite | 'read_error';
+ 
+ export default function ShopPage({ registry = SKINS }: { registry?: Record<string, SkinDef> }) {
+@@ -504,6 +526,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+   }, [client, registry, userId, refreshBalance]);
+   const chest = useChestOpening(client, userId, refreshChestData);
+   const checkout = useShopCheckout(client, userId, refreshChestData);
++  const shopBlocked = chest.blocked || checkout.blocked;
+ 
+   useEffect(() => {
+     if (!client || !userId) return;
+@@ -573,44 +596,49 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+   }
+ 
+   function confirmBundle(bundle: Bundle) {
+-    void requestQuote({ kind: 'bundle', bundle, previous: checkout.expected }, null);
++    void requestQuote({ kind: 'bundle', bundle, previous: checkout.expected, previousOther: chest.expected }, null);
+   }
+   function confirmItem(item: Single) {
+-    void requestQuote({ kind: 'item', item, previous: item.kind === 'chest' ? chest.expected : checkout.expected }, null);
++    void requestQuote({ kind: 'item', item, previous: item.kind === 'chest' ? chest.expected : checkout.expected, previousOther: item.kind === 'chest' ? checkout.expected : chest.expected }, null);
+   }
+ 
+   async function buy(choice: Confirm, accepted: ShopQuote) {
+     if (checkoutBusy.current || quoteLoading || quote?.quoteId !== accepted.quoteId) return;
+     if (quoteExpired(accepted)) { void requestQuote(choice, 'quote_expired'); return; }
+     if (balance === null || balance < accepted.price ||
+-      (accepted.kind === 'chest' ? chest.blocked : checkout.blocked)) return;
++      shopBlocked) return;
+     checkoutBusy.current = true;
+     setBusy(true);
+     setMessage(null);
+     const ticket = quoteRead.current;
+     try {
+       const result = accepted.kind === 'chest'
+-        ? await chest.open(accepted.itemId, choice.previous, accepted.quoteId)
+-        : await checkout.accept(accepted, choice.previous);
++        ? await chest.open(accepted.itemId, choice.previous, accepted.quoteId, choice.previousOther)
++        : await checkout.accept(accepted, choice.previous, choice.previousOther);
+       if (ticket !== quoteRead.current) return;
+-      if (result === 'quote_changed' || result === 'quote_expired') {
+-        // Only read a replacement. This call cannot authorise a new write.
+-        await requestQuote(choice, result);
+-        return;
+-      }
+-      if (result === 'unavailable') {
+-        setQuote(null);
+-        setQuoteIssue('unavailable');
+-        setShelfAttempt((n) => n + 1);
++      if (typeof result === 'object' && result.status === 'needsResolution') {
++        if (result.reason === 'quote_changed' || result.reason === 'quote_expired') {
++          // Preview can be read, but the pending ID still blocks every purchase.
++          await requestQuote(choice, result.reason);
++          return;
++        }
++        if (result.reason === 'unavailable' || result.reason === 'notForSale') {
++          setQuote(null);
++          setQuoteIssue('unavailable');
++          setShelfAttempt((n) => n + 1);
++          return;
++        }
++        closeQuote();
++        setMessage({ kind: 'alert', text: t(ERRORS.notEnough) });
+         return;
+       }
+       closeQuote();
+       if (result === 'success') {
+         const name = choice.kind === 'bundle' ? t('shopv2.bundleName', skinName(choice.bundle.skinId)) : itemName(choice.item.id);
+         setMessage({ kind: 'status', text: t('shop.bought', name) });
+-      } else if (result === 'notEnough') {
+-        void refreshChestData();
+-        setMessage({ kind: 'alert', text: t(ERRORS.notEnough) });
++      } else if (result === 'fenced') {
++        chest.check();
++        checkout.check();
+       } else if (result === 'browser') {
+         setMessage({ kind: 'alert', text: t('shopv2.quoteBrowser') });
+       }
+@@ -649,14 +677,22 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+ 
+       {message && <p className={`wcsv-msg ${message.kind === 'alert' ? 'wc-error' : 'wc-hint'}`} role={message.kind}>{message.text}</p>}
+ 
++      {checkout.storageError && <p className="wcsv-msg wc-error" role="alert">{t('shopv2.resolveStorage')}</p>}
++
+       {checkout.state?.outcome.status === 'unknown' && (
+         <section className="wc-panel" aria-label={t('shopv2.quotePurchase')}>
+           <p role="status">{t('shopv2.quotePending')}</p>
+           {checkout.state.readFailed && <p>{t('shopv2.chestReadFailed')}</p>}
+           <button type="button" className="wc-btn" disabled={checkout.state.checking} onClick={checkout.check}>{t('shopv2.chestCheck')}</button>
++          <PendingResolution key={checkout.state.intent.requestId} requestId={checkout.state.intent.requestId} checking={checkout.state.checking}
++            issue={checkout.state.cancelIssue} onResolve={checkout.cancel} />
+         </section>
+       )}
+ 
++      {checkout.state?.outcome.status === 'cancelled' && (
++        <section className="wc-panel" aria-label={t('shopv2.quotePurchase')}><p role="status">{t('shopv2.resolveCancelled')}</p></section>
++      )}
++
+       {checkout.state?.outcome.status === 'committed' && (
+         <section className="wc-panel" aria-label={t('shopv2.quotePurchase')}>
+           <p>{t('shopv2.quoteDebit', number.format(checkout.state.outcome.receipt.debit))}</p>
+@@ -667,7 +703,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+       )}
+ 
+       {chest.problem && <p className="wcsv-msg wc-error" role="alert">
+-        {t(chest.problem === 'unavailable' ? 'shopv2.chestUnavailable' : ERRORS[chest.problem])}
++        {t(chest.problem === 'unavailable' ? 'shopv2.chestUnavailable' : chest.problem === 'legacyStorage' ? 'shopv2.resolveStorage' : ERRORS[chest.problem])}
+       </p>}
+       {chest.display && (
+         <section className="wc-panel" aria-label={t('shopv2.chestReceipt')}>
+@@ -675,7 +711,9 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+             ? t('shopv2.chestPending')
+             : chest.display.outcome.status === 'committed'
+               ? chestMessage(chest.display.outcome.receipt)
+-              : t('shopv2.chestLegacy', number.format(chest.display.outcome.debit), number.format(chest.display.outcome.refund))}</p>
++              : chest.display.outcome.status === 'cancelled'
++                ? t('shopv2.resolveCancelled')
++                : t('shopv2.chestLegacy', number.format(chest.display.outcome.debit), number.format(chest.display.outcome.refund))}</p>
+           {chest.display.outcome.status === 'committed' && <>
+             <p>{t('shopv2.chestRecorded', number.format(chest.display.outcome.receipt.debit), number.format(chest.display.outcome.receipt.refund))}</p>
+             {chest.display.outcome.receipt.items.length > 0 && (
+@@ -688,6 +726,8 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+           {chest.display.refreshFailed && <p>{t('shopv2.chestRefreshFailed')}</p>}
+           {(chest.display.outcome.status === 'unknown' || chest.display.readFailed || chest.display.refreshFailed) &&
+             <button type="button" className="wc-btn" disabled={chest.display.checking} onClick={chest.check}>{t('shopv2.chestCheck')}</button>}
++          {chest.display.outcome.status === 'unknown' && <PendingResolution key={chest.display.intent.requestId}
++            requestId={chest.display.intent.requestId} checking={chest.display.checking} issue={chest.display.cancelIssue} onResolve={chest.cancel} />}
+         </section>
+       )}
+ 
+@@ -701,7 +741,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+         inv ? <Locker inv={inv} registry={registry} onChange={setInv} /> : <p className="wc-hint" role="status">{t('loading')}</p>
+       ) : (
+         <div className="wcsv-store">
+-          <BundleRail shop={shop} balance={balance} busy={busy || checkout.blocked} now={now}
++          <BundleRail shop={shop} balance={balance} busy={busy || shopBlocked} now={now}
+             onBuy={confirmBundle} onTry={(bundle) => setShowing(bundle)} />
+           <section className="wcsv-singles" aria-label={t('shopv2.singles')}>
+             <div className="wcsv-sec-head">
+@@ -711,7 +751,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+             {shop.singles.length === 0 ? <p className="wc-hint">{t('shopv2.empty')}</p> : (
+               <ul className="wcsv-grid">
+                 {shop.singles.map((item) => (
+-                  <SingleCard key={item.id} item={item} balance={balance} busy={busy || (item.kind === 'chest' ? chest.blocked : checkout.blocked)} onBuy={() => confirmItem(item)} />
++                  <SingleCard key={item.id} item={item} balance={balance} busy={busy || shopBlocked} onBuy={() => confirmItem(item)} />
+                 ))}
+               </ul>
+             )}
+@@ -728,7 +768,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+           description={SKIN_DESCRIPTIONS[showing.skinId] ? t(SKIN_DESCRIPTIONS[showing.skinId]) : undefined}
+           onClose={() => setShowing(null)}
+           actions={showing.missing > 0 ? (
+-            <BuyButton price={showing.price} balance={balance} busy={busy || checkout.blocked} label="shopv2.buyBundle"
++            <BuyButton price={showing.price} balance={balance} busy={busy || shopBlocked} label="shopv2.buyBundle"
+               onBuy={() => { const bundle = showing; setShowing(null); confirmBundle(bundle); }} />
+           ) : null}
+         />
+@@ -750,7 +790,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+               <button type="button" className="wc-btn" onClick={() => void requestQuote(confirm, expired ? 'quote_expired' : null)}>{t('shopv2.quoteReload')}</button>
+             )}
+             <button type="button" className="wc-btn primary"
+-              disabled={busy || quoteLoading || !quote || expired || balance === null || balance < quote.price || (confirmChest ? chest.blocked : checkout.blocked)}
++              disabled={busy || quoteLoading || !quote || expired || balance === null || balance < quote.price || shopBlocked}
+               onClick={() => confirm && quote && void buy(confirm, quote)}>{t(confirmChest ? 'shopv2.confirmOpen' : 'shop.confirmBuy')}</button>
+           </>
+         }
+@@ -761,6 +801,8 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+               quoteError === 'unavailable' ? 'shopv2.quoteUnavailable' : 'shopv2.quoteReadError',
+         )}</p>}
+         {quoteLoading && <p role="status">{t('shopv2.quoteLoading')}</p>}
++        {(checkout.state?.outcome.status === 'unknown' || chest.display?.outcome.status === 'unknown') && !busy &&
++          <p className="wc-hint">{t('shopv2.resolveBeforeNew')}</p>}
+         {quote && !expired && (
+           <section aria-label={t('shopv2.quoteTerms')}>
+             {balance === null
+diff --git a/web/src/shop/chestReceipt.ts b/web/src/shop/chestReceipt.ts
+index 2ac27f7b9ad9a3899e431df24a8e0e5e35f33ccf..4ad5756cf74fa9eb0689097bdd671dc0d851943c 100644
+--- a/web/src/shop/chestReceipt.ts
++++ b/web/src/shop/chestReceipt.ts
+@@ -1,7 +1,10 @@
+ import type { SupabaseClient } from '@supabase/supabase-js';
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import type { ChestPrize, ChestRarity } from './shopV2';
+-import { type QuoteNoWrite, quoteNoWrite } from './shopQuote';
++import { quoteNoWrite } from './shopQuote';
++import { announceTerminal, type Cancelled, cancelledResult, checkoutIntentKey, chestIntentKey, pendingStorageEvent,
++  type PendingRejection, resolvePending, shopAdmissionKey, storedIntentId } from './shopPending';
++export { chestIntentKey } from './shopPending';
+ 
+ export type ChestIntent = { requestId: string; chestId: string };
+ export type ChestReceipt = ChestIntent & {
+@@ -11,18 +14,18 @@ export type ChestReceipt = ChestIntent & {
+ type Outcome =
+   | { status: 'committed'; receipt: ChestReceipt }
+   | { status: 'legacy'; requestId: string; debit: number; refund: number }
++  | Cancelled
+   | { status: 'unknown' };
+ type Display = {
+   intent: ChestIntent; outcome: Outcome; checking: boolean;
+-  readFailed: boolean; refreshFailed: boolean;
++  readFailed: boolean; refreshFailed: boolean; cancelIssue?: 'unavailable' | 'unknown';
+ };
+-type Problem = 'unavailable' | 'notEnough' | 'notForSale';
++type Problem = 'unavailable' | 'legacyStorage' | 'notEnough' | 'notForSale';
+ 
+ const unknown: Outcome = { status: 'unknown' };
+ const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+ const sku = /^chest:(common|rare|epic)$/;
+ const isMoney = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+-export const chestIntentKey = (owner: string) => `weirdchess:chest-intent:v1:${owner}`;
+ 
+ function stored(key: string): ChestIntent | null {
+   const value = localStorage.getItem(key);
+@@ -38,6 +41,8 @@ function decode(value: unknown, intent: ChestIntent): Outcome {
+   if (!value || typeof value !== 'object') throw new Error('Invalid chest response');
+   const o = value as Record<string, unknown>;
+   if (o.status === 'unknown') return unknown;
++  const cancelled = cancelledResult(o, intent.requestId);
++  if (cancelled) return cancelled;
+   if (o.status === 'legacy' && o.requestId === intent.requestId &&
+     isMoney(o.debit) && o.debit > 0 && isMoney(o.refund) && o.refund <= o.debit) {
+     return { status: 'legacy', requestId: intent.requestId, debit: o.debit, refund: o.refund };
+@@ -79,7 +84,10 @@ export function useChestOpening(client: SupabaseClient, owner: string, refreshCu
+ 
+   const show = useCallback(async (ticket: number, intent: ChestIntent, outcome: Outcome, failed: boolean) => {
+     if (!current(ticket, intent)) return;
+-    setDisplay({ intent, outcome, checking: true, readFailed: failed, refreshFailed: false });
++    setDisplay((old) => ({
++      intent, outcome: old?.intent.requestId === intent.requestId && old.outcome.status !== 'unknown' ? old.outcome : outcome,
++      checking: true, readFailed: failed, refreshFailed: false,
++    }));
+     let fresh = false;
+     try { fresh = await refreshCurrent(); } catch { /* Keep old data marked as not verified. */ }
+     if (current(ticket, intent)) setDisplay((d) => d?.intent.requestId === intent.requestId ? { ...d, checking: false, refreshFailed: !fresh } : d);
+@@ -120,14 +128,14 @@ export function useChestOpening(client: SupabaseClient, owner: string, refreshCu
+       }
+     } catch {
+       ++generation.current;
+-      setProblem('unavailable');
++      setProblem('legacyStorage');
+     }
+   }, [check, key]);
+ 
+   useEffect(() => {
+     alive.current = true;
+     restore();
+-    const sync = (e: StorageEvent) => { if (e.key === key || e.key === null) restore(); };
++    const sync = (e: StorageEvent) => { if (pendingStorageEvent(e, key) && !writing.current) restore(); };
+     window.addEventListener('storage', sync);
+     return () => {
+       alive.current = false;
+@@ -136,18 +144,18 @@ export function useChestOpening(client: SupabaseClient, owner: string, refreshCu
+     };
+   }, [key, restore]);
+ 
+-  async function open(chestId: string, expected: string | null, quoteId: string): Promise<QuoteNoWrite | void> {
++  async function open(chestId: string, expected: string | null, quoteId: string, expectedOther: string | null): Promise<PendingRejection | 'fenced' | void> {
+     if (writing.current || !alive.current || !sku.test(chestId) || !uuid.test(quoteId) || display?.outcome.status === 'unknown') return;
+     writing.current = true;
+-    const prior = display?.intent.requestId === expected ? display : null;
+     setStarting(true);
+     setProblem(null);
+     try {
+       let intent: ChestIntent | null;
+       try {
+-        intent = await lock(key, () => {
++        intent = await lock(shopAdmissionKey(owner), () => {
+           const previous = stored(key);
+-          if (!alive.current || (previous?.requestId ?? null) !== expected || previous?.requestId === quoteId) return null;
++          if (!alive.current || (previous?.requestId ?? null) !== expected || previous?.requestId === quoteId ||
++            storedIntentId(checkoutIntentKey(owner)) !== expectedOther) return null;
+           const value = { requestId: quoteId, chestId };
+           // Store only the routing identifiers, before making any debit request.
+           localStorage.setItem(key, JSON.stringify(value));
+@@ -160,7 +168,7 @@ export function useChestOpening(client: SupabaseClient, owner: string, refreshCu
+       }
+       if (!intent) {
+         if (alive.current) restore();
+-        return;
++        return 'fenced';
+       }
+       const ticket = ++generation.current;
+       if (!current(ticket, intent)) return;
+@@ -173,20 +181,9 @@ export function useChestOpening(client: SupabaseClient, owner: string, refreshCu
+           error?.code === 'P0002' && error.message === 'chest not for sale' ? 'notForSale' : null);
+         const noWrite = !error && quoteNoWrite(data);
+         if (reject || noWrite) {
+-          // These domain SQL exceptions roll back this sole write. Never infer that from a transport/read failure.
+-          const removed = await lock(key, () => {
+-            if (stored(key)?.requestId !== intent.requestId) return false;
+-            if (prior) localStorage.setItem(key, JSON.stringify(prior.intent));
+-            else localStorage.removeItem(key);
+-            return true;
+-          });
+-          if (removed && alive.current && ticket === generation.current) {
+-            setDisplay(prior);
+-            setProblem(reject || null);
+-            void refreshCurrent().catch(() => {});
+-          }
+-          if (removed && noWrite) return noWrite;
+-          return;
++          // This response attests this call did not buy. It does not prevent a delayed retry with the same ID.
++          await show(ticket, intent, unknown, false);
++          return { status: 'needsResolution', reason: reject || noWrite || 'unavailable' };
+         }
+         await show(ticket, intent, error ? unknown : decode(data, intent), !!error);
+       } catch { await show(ticket, intent, unknown, true); }
+@@ -196,10 +193,42 @@ export function useChestOpening(client: SupabaseClient, owner: string, refreshCu
+     }
+   }
+ 
++  async function cancel(requestId: string) {
++    const intent = display?.intent;
++    if (!intent || intent.requestId !== requestId || display?.outcome.status !== 'unknown' ||
++      display.checking || writing.current || !alive.current) return;
++    const ticket = ++generation.current;
++    if (!current(ticket, intent)) return;
++    writing.current = true;
++    setDisplay((old) => old && { ...old, checking: true, cancelIssue: undefined });
++    let needsRead = false;
++    try {
++      const r = await resolvePending(client, owner, requestId, () => current(ticket, intent));
++      if (!current(ticket, intent)) return;
++      if ('issue' in r) {
++        needsRead = r.issue === 'busy';
++        setDisplay((old) => old && { ...old, checking: false, cancelIssue: r.issue === 'unavailable' ? 'unavailable' : 'unknown' });
++        return;
++      }
++      const outcome = decode(r.data, intent);
++      if (outcome.status === 'unknown') {
++        setDisplay((old) => old && { ...old, checking: false, cancelIssue: 'unknown' });
++        return;
++      }
++      announceTerminal(key);
++      await show(ticket, intent, outcome, false);
++    } catch {
++      if (current(ticket, intent)) setDisplay((old) => old && { ...old, checking: false, cancelIssue: 'unknown' });
++    } finally {
++      writing.current = false;
++      if (needsRead && current(ticket, intent)) restore();
++    }
++  }
++
+   return {
+     display, problem,
+-    blocked: starting || display?.outcome.status === 'unknown' || !!display?.checking || problem === 'unavailable',
+-    open, expected: display?.intent.requestId ?? null,
++    blocked: starting || display?.outcome.status === 'unknown' || !!display?.checking || problem === 'unavailable' || problem === 'legacyStorage',
++    open, cancel, expected: display?.intent.requestId ?? null,
+     check: () => { if (!writing.current) restore(); },
+   };
+ }
+diff --git a/web/src/shop/shopPending.ts b/web/src/shop/shopPending.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..43d9319bf9b37db303e065052273676df6fed090
+--- /dev/null
++++ b/web/src/shop/shopPending.ts
+@@ -0,0 +1,54 @@
++import type { SupabaseClient } from '@supabase/supabase-js';
++
++export type Cancelled = { status: 'cancelled'; requestId: string };
++export type ResolveResult = { data: unknown } | { issue: 'unavailable' | 'unknown' | 'busy' };
++
++const chestKey = (owner: string) => `weirdchess:chest-intent:v1:${owner}`;
++const quoteKey = (owner: string) => `weirdchess:shop-quote-intent:v1:${owner}`;
++
++export const shopAdmissionKey = (owner: string) => `weirdchess:shop-admit:v1:${owner}`;
++export const chestIntentKey = chestKey;
++export const checkoutIntentKey = quoteKey;
++
++export function storedIntentId(key: string): string | null {
++  const raw = localStorage.getItem(key);
++  if (raw === null) return null;
++  const value = JSON.parse(raw);
++  if (typeof value?.requestId !== 'string') throw new Error('Unrecognized pending intent');
++  return value.requestId;
++}
++
++export function cancelledResult(value: unknown, requestId: string): Cancelled | null {
++  if (!value || typeof value !== 'object') return null;
++  const r = value as Record<string, unknown>;
++  return r.status === 'cancelled' && r.requestId === requestId ? { status: 'cancelled', requestId } : null;
++}
++
++export type PendingRejection = {
++  status: 'needsResolution';
++  reason: 'quote_changed' | 'quote_expired' | 'unavailable' | 'notEnough' | 'notForSale';
++};
++
++// Cross-tab notice is not evidence of any outcome and stores no receipt/economy data.
++const noticeKey = (slot: string) => `${slot}:read-notice`;
++export function announceTerminal(slot: string) {
++  try { localStorage.setItem(noticeKey(slot), crypto.randomUUID()); } catch { /* Reload/manual check still reads the server. */ }
++}
++export const pendingStorageEvent = (e: StorageEvent, slot: string) => e.key === slot || e.key === noticeKey(slot) || e.key === null;
++
++/** Only called after explicit confirmation; concurrent same-ID cancel is idempotent in DB. */
++export async function resolvePending(
++  client: SupabaseClient, owner: string, requestId: string, isCurrent: () => boolean,
++): Promise<ResolveResult> {
++  if (!navigator.locks) return { issue: 'unavailable' };
++  try {
++    return await navigator.locks.request(`${shopAdmissionKey(owner)}:resolve:${requestId}`, { ifAvailable: true }, async (lock) => {
++      if (!lock || !isCurrent()) return { issue: 'busy' } as const;
++      const { data, error } = await client.rpc('resolve_shop_pending', {
++        p_request_id: requestId, p_expected_owner: owner,
++      }).abortSignal(AbortSignal.timeout(10_000));
++      if (error) return { issue: error.code === 'PGRST202' || error.code === '42883' ? 'unavailable' : 'unknown' } as const;
++      return { data };
++    });
++  } catch { return { issue: 'unknown' }; }
++}
+diff --git a/web/src/shop/shopQuote.ts b/web/src/shop/shopQuote.ts
+index 0d01cf9638674348d0ac7f8438728f6d488ec9e0..fc6ae00c486fbd16d2927cdcd1149c6fd7c509ca 100644
+--- a/web/src/shop/shopQuote.ts
++++ b/web/src/shop/shopQuote.ts
+@@ -1,6 +1,9 @@
+ import type { SupabaseClient } from '@supabase/supabase-js';
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import type { ChestOdds, ChestRarity } from './shopV2';
++import { announceTerminal, type Cancelled, cancelledResult, checkoutIntentKey, chestIntentKey,
++  type PendingRejection, pendingStorageEvent, resolvePending, shopAdmissionKey, storedIntentId } from './shopPending';
++export { checkoutIntentKey } from './shopPending';
+ 
+ export type QuoteKind = 'bundle' | 'item' | 'chest';
+ export type QuoteTarget = { kind: QuoteKind; itemId: string };
+@@ -13,7 +16,7 @@ export type ShopQuote = QuoteTarget & {
+   discountBps: number | null; expiresAt: string; deadline: number; chestTerms?: ChestTerms;
+ };
+ export type QuoteNoWrite = 'quote_changed' | 'quote_expired' | 'unavailable';
+-type Outcome = { status: 'unknown' } | { status: 'committed'; receipt: Receipt };
++type Outcome = { status: 'unknown' } | { status: 'committed'; receipt: Receipt } | Cancelled;
+ 
+ const unresolved: Outcome = { status: 'unknown' };
+ const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+@@ -69,7 +72,7 @@ export async function loadQuote(client: SupabaseClient, owner: string, target: Q
+   return { ...target, quoteId: q.quoteId, price: q.price, items: q.items, extras: q.extras, discountBps: q.discountBps, expiresAt: q.expiresAt, deadline: performance.now() + ttl, chestTerms };
+ }
+ export const quoteExpired = (q: ShopQuote) => performance.now() >= q.deadline;
+-export const checkoutIntentKey = (owner: string) => `weirdchess:shop-quote-intent:v1:${owner}`;
++
+ 
+ function stored(key: string): CheckoutIntent | null {
+   const v = localStorage.getItem(key);
+@@ -82,12 +85,14 @@ function stored(key: string): CheckoutIntent | null {
+ function receipt(data: unknown, intent: CheckoutIntent): Outcome {
+   const r = record(data);
+   if (r?.status === 'unknown') return unresolved;
++  const cancelled = cancelledResult(r, intent.requestId);
++  if (cancelled) return cancelled;
+   const row = record(r?.receipt);
+   if (r?.status !== 'committed' || row?.itemId !== intent.itemId || row.kind !== intent.kind ||
+     row.requestId !== intent.requestId || !ids(row.items) || !amount(row.debit) || !amount(row.balanceAfter)) return unresolved;
+   return { status: 'committed', receipt: { ...intent, items: row.items, debit: row.debit, balanceAfter: row.balanceAfter } };
+ }
+-type CheckoutDisplay = { intent: CheckoutIntent; outcome: Outcome; checking: boolean; readFailed: boolean };
++type CheckoutDisplay = { intent: CheckoutIntent; outcome: Outcome; checking: boolean; readFailed: boolean; cancelIssue?: 'unavailable' | 'unknown' };
+ 
+ /** An uncertain write owns the browser fence until an owner-scoped read resolves it; never write on recovery. */
+ export function useShopCheckout(client: SupabaseClient, owner: string, refresh: () => Promise<boolean>) {
+@@ -116,30 +121,33 @@ export function useShopCheckout(client: SupabaseClient, owner: string, refresh:
+         if (!error) { outcome = receipt(data, intent); readFailed = false; }
+       } catch { /* Absent/outage is not terminal. */ }
+       if (!current(ticket, intent.requestId)) return;
+-      setState((old) => ({ intent, outcome: outcome.status === 'committed' ? outcome : old?.outcome ?? unresolved, checking: false, readFailed }));
+-      if (outcome.status === 'committed') void refresh();
++      setState((old) => ({
++        intent, outcome: old?.intent.requestId === intent.requestId && old.outcome.status !== 'unknown' ? old.outcome : outcome,
++        checking: false, readFailed,
++      }));
++      if (outcome.status !== 'unknown') void refresh();
+     } catch { setStorageError(true); }
+   }, [key, client, current, refresh]);
+   useEffect(() => {
+     active.current = true;
+     void restore();
+-    const sync = (e: StorageEvent) => { if (e.key === key || e.key === null) void restore(); };
++    const sync = (e: StorageEvent) => { if (pendingStorageEvent(e, key) && !writing.current) void restore(); };
+     window.addEventListener('storage', sync);
+     return () => { active.current = false; ++operation.current; window.removeEventListener('storage', sync); };
+   }, [key, restore]);
+ 
+-  async function accept(q: ShopQuote, expected: string | null): Promise<QuoteNoWrite | 'pending' | 'success' | 'browser' | 'fenced' | 'notEnough'> {
++  async function accept(q: ShopQuote, expected: string | null, expectedOther: string | null): Promise<PendingRejection | 'pending' | 'success' | 'browser' | 'fenced'> {
+     if (q.kind === 'chest' || !active.current || writing.current || state?.outcome.status === 'unknown') return 'fenced';
+     if (!navigator.locks) return 'browser';
+     writing.current = true;
+-    const prior = state?.intent.requestId === expected ? state : null;
+     const intent: CheckoutIntent = { requestId: q.quoteId, kind: q.kind, itemId: q.itemId };
+     try {
+       let admitted: boolean;
+       try {
+-        admitted = await navigator.locks.request(key, () => {
++        admitted = await navigator.locks.request(shopAdmissionKey(owner), () => {
+           const previous = stored(key);
+-          if (!active.current || (previous?.requestId ?? null) !== expected || previous?.requestId === intent.requestId) return false;
++          if (!active.current || (previous?.requestId ?? null) !== expected || previous?.requestId === intent.requestId ||
++            storedIntentId(chestIntentKey(owner)) !== expectedOther) return false;
+           localStorage.setItem(key, JSON.stringify(intent));
+           return stored(key)?.requestId === intent.requestId;
+         });
+@@ -156,17 +164,14 @@ export function useShopCheckout(client: SupabaseClient, owner: string, refresh:
+         const reject = error?.code === 'P0001' && error.message === 'not enough wpoint' && data === null ? 'notEnough' : null;
+         const noWrite = reject ?? (!error && quoteNoWrite(data));
+         if (noWrite) {
+-          await navigator.locks.request(key, () => {
+-            if (!current(ticket, intent.requestId)) return;
+-            if (prior) localStorage.setItem(key, JSON.stringify(prior.intent));
+-            else localStorage.removeItem(key);
+-            setState(prior);
+-          });
+-          return noWrite;
++          // Known no-write for this call is not a durable decision for the same ID.
++          setState({ intent, outcome: unresolved, checking: false, readFailed: false });
++          return { status: 'needsResolution', reason: noWrite };
+         }
+         const outcome = error ? unresolved : receipt(data, intent);
+         setState({ intent, outcome, checking: false, readFailed: !!error });
+         if (outcome.status === 'committed') { await refresh(); return 'success'; }
++        if (outcome.status === 'cancelled') void refresh();
+         return 'pending';
+       } catch {
+         if (current(ticket, intent.requestId)) setState({ intent, outcome: unresolved, checking: false, readFailed: true });
+@@ -174,6 +179,39 @@ export function useShopCheckout(client: SupabaseClient, owner: string, refresh:
+       }
+     } finally { writing.current = false; }
+   }
++  async function cancel(requestId: string) {
++    const intent = state?.intent;
++    if (!intent || intent.requestId !== requestId || state?.outcome.status !== 'unknown' ||
++      state.checking || writing.current || !active.current) return;
++    const ticket = ++operation.current;
++    if (!current(ticket, requestId)) return;
++    writing.current = true;
++    setState((old) => old && { ...old, checking: true, cancelIssue: undefined });
++    let needsRead = false;
++    try {
++      const r = await resolvePending(client, owner, requestId, () => current(ticket, requestId));
++      if (!current(ticket, requestId)) return;
++      if ('issue' in r) {
++        needsRead = r.issue === 'busy';
++        setState((old) => old && { ...old, checking: false, cancelIssue: r.issue === 'unavailable' ? 'unavailable' : 'unknown' });
++        return;
++      }
++      const outcome = receipt(r.data, intent);
++      if (outcome.status === 'unknown') {
++        setState((old) => old && { ...old, checking: false, cancelIssue: 'unknown' });
++        return;
++      }
++      setState({ intent, outcome, checking: false, readFailed: false });
++      announceTerminal(key);
++      void refresh();
++    } catch {
++      if (current(ticket, requestId)) setState((old) => old && { ...old, checking: false, cancelIssue: 'unknown' });
++    } finally {
++      writing.current = false;
++      if (needsRead && current(ticket, requestId)) void restore();
++    }
++  }
++
+   return { state, storageError, expected: state?.intent.requestId ?? null, blocked: !!state?.checking || state?.outcome.status === 'unknown' || storageError,
+-    accept, check: () => { if (!writing.current) void restore(); } };
++    accept, cancel, check: () => { if (!writing.current) void restore(); } };
+ }

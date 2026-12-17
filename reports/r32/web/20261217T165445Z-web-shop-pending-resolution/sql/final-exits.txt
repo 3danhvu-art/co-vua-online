@@ -1,0 +1,6 @@
+native_h04=0
+native_receipts=0
+native_quotes=0
+pglite_shop=0
+shop_child_node_test=0 (forwarded by Shop parent wrapper)
+sanitized_source=official final TAP; only experimental Node warnings removed; loopback marker prefixed as TAP comment

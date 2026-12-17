@@ -1,0 +1,16 @@
+case	scope	outcome	assertion
+H04-resolve-first	PG17.12	PASS	read-only miss; durable same-ID cancellation; DB31/candidate/preceding legacy chest no debit or grants
+H04-paid-first-DB31-chest	PG17.12	PASS	one write; exact committed receipt after resolve and repeated read
+H04-paid-first-legacy-chest	PG17.12	PASS	old success shape preserved; resolve sees original same-money outcome
+H04-paid-first-DB32-chest	PG17.12	PASS	quote checkout one write; exact receipt to both compatible readers
+H04-paid-first-DB32-bundle	PG17.12	PASS	quote checkout one write; no chest draw on same paid UUID
+H04-paid-first-DB32-item	PG17.12	PASS	quote checkout one write; no chest draw on same paid UUID
+H04-expiry	PG17.12	PASS	quote-expired absent/ignored response isn't terminal; owner resolve and new explicit unique ID; no induced lock timing
+H04-uncertain-resolution	PG17.12	PASS	read-only independent observation; intentional QA rollback; durable same-ID resolve and restart
+H04-two-tabs	PG17.12	PASS	ordinary independent calls; matched terminal state; exact economy; SQL-body overlap not measured
+H04-upgrade	PG17.12	PASS	legacy ledger keys only; DB31/32 receipts and preserved public OID/owner/grants/config
+H04-guards	PG17.12	PASS	owner ACLs; no wallet insertion; nondefault isolation denied; private RLS and no direct grants
+H04-freeze	PG17.12	PASS	disposable RPC freeze preserves owner reads and all payment/cancellation evidence
+H04-native-http	GoTrue/PostgREST	NOT RUN	SQL lane used real native database but synthetic Auth role fixture; no gateway fault injection
+H04-unkeyed-legacy	Source assessment	OUT OF SCOPE	no UUID or quote guarantees for buy_bundle/buy_shop_item; compatibility must keep stopped
+W04-recovery	Source assessment	NOT RUN	no deliberate deadlock, stress, lock schedule or production test
