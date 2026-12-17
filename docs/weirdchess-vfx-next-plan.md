@@ -66,6 +66,8 @@
 
 ## Phần 1: Kỹ năng của quân
 
+**Hạng mục cho mỗi kỹ năng:** icon chính dùng trong giao diện giới thiệu/chọn kỹ năng; icon nhỏ dùng trên quân hoặc dải trạng thái; VFX và phản hồi tương tác trực tiếp trên quân. Thể hiện các trạng thái thật sự có theo luật, như kích hoạt, đang duy trì, bị kích hoạt phản ứng và hết hiệu lực. Icon nhỏ và dấu trên quân phải đọc được ở kích thước chơi, không che quân.
+
 - **Khiên / Phản Chấn:** Hai cảnh đối chiếu. Khiên vỡ và có chỉ báo tạm hạn chế bước; Phản Chấn bật xung ngược và đặt dấu Choáng trên kẻ tấn công, cả khi Break xuyên được.
 - **Dịch Chuyển:** Hai dấu đầu/cuối và hai quỹ đạo hoán đổi có thể đọc trong một nhịp; không dùng tín hiệu ăn quân.
 - **Ban Phước:** Vòng ban phước quanh thân các quân hợp lệ; phân biệt gỡ ngay với dấu bảo lưu một lần.
@@ -75,10 +77,14 @@
 
 ## Phần 2: Thời tiết
 
+**Hạng mục cho mỗi thời tiết:** icon chính và icon nhỏ; VFX môi trường và VFX của từng kỹ năng; ô UI cho từng kỹ năng thời tiết; VFX và UI cảnh báo trước tác động; UI báo kỹ năng xuất hiện ở cấp **toàn bàn cờ**, tách với dấu cục bộ trên ô hoặc quân bị ảnh hưởng. Ô kỹ năng cho biết trạng thái/chờ/hết hiệu lực khi luật có các giai đoạn này. Cảnh báo phân biệt ô sắp tác động với ô đang chịu tác động; lớp toàn bàn không chặn tương tác hoặc che chỉ báo chiếu. Áp dụng bộ hạng mục này cho **cả thời tiết mới lẫn toàn bộ thời tiết cũ**; kiểm kê từng thời tiết đang có và bổ sung phần còn thiếu, không tự thay luật.
+
 - **Hư Không:** Cổng ghép cặp có ký hiệu riêng ngoài màu; một cảnh đáp thường và một cảnh kẹt/mất quân. Vết Rách tách rõ mặt vết đang hoạt động, đúng ô sẽ nở và nhịp đếm 2; không che dấu chiếu. Bóng có dấu trung lập và nhịp 4 lượt; phân biệt sinh định kỳ với sinh từ Vết Rách mà không cần nhìn nhật ký.
 - **Dịch Bệnh:** Mưa có cạnh vùng 2×2; axit báo giới hạn tầm, khói độc báo stack hướng tới 100 bằng ký hiệu khác. Vắc-xin có trạng thái ô riêng; làm hai cảnh cùng pha ăn 64 + 40 để thấy chết ở ô thường và hồi sạch ở ô cứu. Vua đạt 100 hiện khóa kỹ năng, không phát hoạt ảnh tử trận.
 
 ## Phần 3: Thẻ và phản hồi trên quân
+
+**Hạng mục cho mỗi thẻ:** icon của lá; VFX khi đánh bài (lá rời tay, chuyển tới vị trí liên quan nếu có); VFX hiệu ứng sau khi lá được xử lý; UI/VFX phát sinh khi chơi, như chọn mục tiêu, cảnh báo, dấu trạng thái, bộ đếm hoặc phản hồi hết hiệu lực nếu có. Tách rõ hoạt ảnh đánh bài với VFX áp hiệu ứng để người chơi biết lá nào đã được đánh và việc gì vừa xảy ra.
 
 - **Chống Đỡ:** Một vòng bảo hộ mỏng ôm thân quân; khi đỡ, vòng nứt một nhịp theo hướng tác động rồi tắt. Hình phải đủ khác Khiên, không nổ vòng khi bị ăn hoặc khi chiêu bỏ qua bảo hộ.
 - **Mù:** Dấu mắt bị che; cú ăn hụt có chuyển động chệch hướng, đi theo ô đáp hợp lệ. Không phát VFX trúng đòn, âm ăn quân hay dấu cộng năng lượng.
