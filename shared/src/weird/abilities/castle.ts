@@ -21,7 +21,7 @@ export function forceCastleMoves(state: WeirdState, kingSquare: number, env: Env
     const rook = board[rookSquare];
     if (!castling[`${turn}${side}` as keyof Castling] || !rook || rook.id !== nameOf(rookSquare)) continue;
     if (rook.color !== turn || rook.type !== 'r' || !live(rook, 'castle')) continue;
-    if (rook.stun > 0 || env.walls.has(rookSquare)) continue;
+    if (rook.stun > 0 || rook.recoilStun || rook.shieldLimited || env.walls.has(rookSquare)) continue;
     if (path.some((t) => board[t])) continue;
     out.push({ from: kingSquare, to: side === 'k' ? home + 2 : home - 2, kind: 'forceCastle' });
   }

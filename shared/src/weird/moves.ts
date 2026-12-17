@@ -1,5 +1,5 @@
 import type { Color, Promotion } from '../rules';
-import { breakIgnores, type Draft, MODULES, shieldAbsorbs } from './abilities';
+import { breakIgnores, type Draft, MODULES, shieldAbsorbs, spendShield } from './abilities';
 import { forceCastleMoves } from './abilities/castle';
 import {
   type AbilityCode,
@@ -42,6 +42,7 @@ export type WeirdEvent =
   | { type: 'promote'; piece: string; to: PieceType }
   | { type: 'ability'; ability: AbilityCode; piece: string; square: string } // kích hoạt = lộ
   | { type: 'shield'; piece: string; by: string; square: string; against: 'capture' | 'boom' | 'fear' | 'weather' }
+  | { type: 'recoil'; piece: string; target: string; square: string; at: string; pierced: boolean }
   | { type: 'ignore'; piece: string; target: string; abilities: AbilityCode[] }
   | { type: 'boom'; piece: string; removed: string[] }
   | { type: 'zombie'; piece: string; square: string }
@@ -106,7 +107,12 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
 export function attacks(board: Board, square: number, env: Env = NO_ENV): number[] {
   const piece = board[square]!;
   // Quân đóng băng không với tới đâu; Mã suy yếu không có nước; quân Trợ Quân đang chờ không chiếu, không ăn.
-  if (piece.masked || piece.decoyKing || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0)) return [];
+  if (piece.masked || piece.decoyKing || piece.shieldLimited || env.walls.has(square)) return [];
+  return normalReach(board, square, piece, env);
+}
+
+function normalReach(board: Board, square: number, piece: Piece, env: Env): number[] {
+  if (piece.type === 'n' && piece.weak > 0) return [];
   const range = limitOf(piece, square, env);
   const reach = reachOf(board, square, piece, range, env);
   if (env === NO_ENV && piece.weak === 0 && piece.chill === 0) return reach;
@@ -174,7 +180,7 @@ function castlingMoves(state: WeirdState, square: number, env: Env): WeirdMove[]
     const right = castling[`${turn}${side}` as keyof Castling];
     if (!right || board[rookSquare]?.id !== nameOf(rookSquare)) continue;
     if (path.some((t) => board[t] || env.walls.has(t))) continue;
-    if (board[rookSquare]!.stun > 0 || env.walls.has(rookSquare)) continue;
+    if (board[rookSquare]!.stun > 0 || board[rookSquare]!.recoilStun || board[rookSquare]!.shieldLimited || env.walls.has(rookSquare)) continue;
     if (through.some((t) => isAttacked(board, t, other(turn), env))) continue;
     out.push({ from: square, to: side === 'k' ? home + 2 : home - 2, kind: 'castle' });
   }
@@ -251,11 +257,11 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false): Weird
     // Zombie đang chờ và Tốt bị Fear không đi được.
     if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0)) continue;
     // Quân bị choáng hoặc đóng băng không đi.
-    if (piece.stun > 0 || env.walls.has(from)) continue;
+    if (piece.stun > 0 || piece.recoilStun || env.walls.has(from)) continue;
     const out: WeirdMove[] = [];
     const add = (to: number, kind: MoveKind) => out.push(...withPromotion({ from, to, kind }, piece));
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
-    const reach = attacks(board, from, env);
+    const reach = piece.shieldLimited ? normalReach(board, from, piece, env) : attacks(board, from, env);
     if (piece.type === 'p') {
       const dir = forward(piece.color);
       for (const t of reach) {
@@ -286,15 +292,26 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false): Weird
     }
     // Force Castle luôn cuối (R3) và luôn khác castle thường.
     if (piece.type === 'k') out.push(...forceCastleMoves(state, from, env));
-    const candidates = env === NO_ENV && piece.weak === 0 && piece.chill === 0
+    const ranged = env === NO_ENV && piece.weak === 0 && piece.chill === 0
       ? out
       : out.filter((m) => allowed(board, m, piece, env));
+    // Giữ hình đi hợp lệ vốn có (kể cả Quick Feet); không cấp bước Vua thay thế cho Mã.
+    const candidates = piece.shieldLimited
+      ? ranged.filter((m) => (m.kind === 'normal' || m.kind === 'quick') && !board[m.to] && distance(from, m.to) <= 1)
+      : ranged;
     if (firstLegalOnly) {
       const legal = candidates.find((move) => safeMove(state, move, env));
       if (legal) return [legal];
     } else all.push(...candidates);
   }
   return all;
+}
+
+function triggerRecoil(board: (Piece | null)[], events: WeirdEvent[], defender: Piece, square: number, at: number, attackerId: string, pierced: boolean) {
+  const attacker = board[at];
+  if (attacker?.id !== attackerId) return;
+  board[at] = { ...attacker, recoilStun: true };
+  events.push({ type: 'recoil', piece: defender.id, target: attackerId, square: nameOf(square), at: nameOf(at), pierced });
 }
 
 export type Applied = { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[]; removed: Piece[] };
@@ -309,9 +326,11 @@ function upkeep(board: (Piece | null)[], state: WeirdState, moved: number | null
   const ghost = state.cards?.ghost;
   const pausedRecruit = state.cards?.rules !== 2 && ghost?.color === color && ghost.paused ? ghost.pieceId : undefined;
   board.forEach((p, i) => {
-    if (p?.color !== color || !(p.boost || p.wait || p.fear)) return;
+    if (p?.color !== color || !(p.boost || p.wait || p.fear || p.shieldLimited || p.recoilStun)) return;
     const fear = p.fear > 0 && (i === moved || p.type === 'p') ? p.fear - 1 : p.fear;
     const next: Piece = { ...p, boost: Math.max(0, p.boost - 1), wait: p.id === pausedRecruit ? p.wait : Math.max(0, p.wait - 1), fear };
+    delete next.shieldLimited;
+    delete next.recoilStun;
     if (next.masked && next.wait === 0) {
       delete next.masked;
       delete next.known;
@@ -321,19 +340,26 @@ function upkeep(board: (Piece | null)[], state: WeirdState, moved: number | null
   });
 }
 
-/** Shield chặn nước ăn: quân ăn đứng yên, lượt sang bên bị ăn (quân mang Shield đứng yên lượt đó); bộ đếm vẫn chạy (R7). */
-function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number): Applied {
-  const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls };
+/** Khiên/Phản Chấn chặn nước ăn: quân ăn đứng yên, vẫn kết thúc lượt của bên ăn. */
+function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number, guard: 'shield' | 'recoil'): Applied {
+  const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls, guardRules: state.guardRules };
   // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
   const used = KIND_ABILITY[move.kind];
   if (used) {
     draft.board[move.from] = spend(capturer, used);
     draft.events.push({ type: 'ability', ability: used, piece: capturer.id, square: nameOf(move.from) });
   }
-  shieldAbsorbs(draft, square, capturer.id, 'capture');
+  if (guard === 'shield') shieldAbsorbs(draft, square, capturer.id, 'capture');
   upkeep(draft.board, state, null, draft.events);
+  if (guard === 'recoil') {
+    const target = draft.board[square]!;
+    draft.board[square] = spend(target, 'recoil');
+    draft.events.push({ type: 'ability', ability: 'recoil', piece: target.id, square: nameOf(square) });
+    triggerRecoil(draft.board, draft.events, target, square, move.from, capturer.id, false);
+  }
   return {
     state: {
+      ...(state.guardRules ? { guardRules: state.guardRules } : {}),
       board: draft.board,
       turn: other(state.turn),
       castling: draft.castling,
@@ -371,9 +397,11 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   // Chuỗi ăn (mục 5): Break bỏ qua hiệu ứng, nếu không thì Shield chặn.
   const breaking = effects && capturing && live(piece, 'break');
   const ignored = breaking ? breakIgnores(target!, inCheck(state.board, turn, env)) : [];
+  const recoil = effects && state.guardRules === 2 && capturing && live(target!, 'recoil');
   if (effects && capturing && !breaking && live(target!, 'shield') && !inCheck(state.board, turn, env)) {
-    return blocked(state, move, piece, targetSquare);
+    return blocked(state, move, piece, targetSquare, 'shield');
   }
+  if (recoil && !breaking) return blocked(state, move, piece, targetSquare, 'recoil');
 
   const removed: Piece[] = [];
   const clearCorner = (square: number) => {
@@ -384,7 +412,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   let moved: Piece = { ...piece, moved: true, boost: move.kind === 'boost' ? 0 : piece.boost };
   const used = KIND_ABILITY[move.kind];
   if (used) moved = spend(moved, used);
-  if (ignored.length) moved = spend(moved, 'break');
+  if (ignored.length || recoil && breaking) moved = spend(moved, 'break');
   const forced = move.kind === 'forceCastle';
   if (move.promotion) {
     moved = { ...moved, type: move.promotion };
@@ -400,7 +428,8 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   } else if (target) {
     board[targetSquare] = null;
     // Break làm lộ các ability bị bỏ qua của quân bị ăn.
-    removed.push(ignored.length ? reveal(target, ignored) : target);
+    const exposed = ignored.length ? reveal(target, ignored) : target;
+    removed.push(recoil && breaking ? spend(exposed, 'recoil') : exposed);
     clearCorner(targetSquare);
     events.unshift({
       type: 'capture',
@@ -413,7 +442,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   board[move.to] = moved;
   // Thứ tự: ability, move, rồi các hiệu ứng.
   events.unshift({ type: 'move', piece: piece.id, from: nameOf(move.from), to: nameOf(move.to), kind: move.kind });
-  if (ignored.length) events.unshift({ type: 'ability', ability: 'break', piece: piece.id, square: nameOf(move.from) });
+  if (ignored.length || recoil && breaking) events.unshift({ type: 'ability', ability: 'break', piece: piece.id, square: nameOf(move.from) });
   if (used) events.unshift({ type: 'ability', ability: used, piece: piece.id, square: nameOf(move.from) });
 
   let extra: number | null = null;
@@ -438,7 +467,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   upkeep(board, state, move.to, events);
 
   if (effects && capturing) {
-    const draft: Draft = { board, castling, events, mover: turn, removed, walls: env.walls };
+    const draft: Draft = { board, castling, events, mover: turn, removed, walls: env.walls, guardRules: state.guardRules };
     if (ignored.length) {
       events.push({ type: 'ignore', piece: piece.id, target: target!.id, abilities: ignored });
     } else if (!breaking) {
@@ -452,6 +481,11 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     }
   }
 
+  if (recoil && breaking) {
+    events.push({ type: 'ability', ability: 'recoil', piece: target!.id, square: nameOf(targetSquare) });
+    triggerRecoil(board, events, target!, targetSquare, move.to, piece.id, true);
+  }
+
   // Chuyển cháy bỏng: sau mọi hiệu ứng, chỉ khi quân ăn còn trên bàn.
   let weather = state.weather;
   if (capturing && target!.burn >= 1 && weather && board[move.to]?.id === piece.id) {
@@ -460,7 +494,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     events.push({ type: 'burn', piece: burnt.id, stacks });
     if (stacks >= 5 && live(burnt, 'shield')) {
       // Shield đỡ cái chết vì cháy: tiêu Shield, hết cháy bỏng, quân đứng yên lượt kế.
-      board[move.to] = { ...spend(burnt, 'shield'), burn: 0, wait: Math.max(burnt.wait, 1) };
+      board[move.to] = { ...spendShield(burnt, state.guardRules), burn: 0 };
       events.push(
         { type: 'ability', ability: 'shield', piece: burnt.id, square: nameOf(move.to) },
         { type: 'shield', piece: burnt.id, by: burnt.id, square: nameOf(move.to), against: 'weather' },
@@ -477,6 +511,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   const reset = piece.type === 'p' || removed.length > 0;
   return {
     state: {
+      ...(state.guardRules ? { guardRules: state.guardRules } : {}),
       board,
       turn: extra === null ? other(turn) : turn,
       castling,
@@ -503,6 +538,7 @@ export function applyPass(state: WeirdState): Applied {
   upkeep(board, state, null, events);
   return {
     state: {
+      ...(state.guardRules ? { guardRules: state.guardRules } : {}),
       board,
       turn: other(state.turn),
       castling: state.castling,
@@ -543,6 +579,7 @@ export function applyBump(state: WeirdState, from: number, stopAt: number, by: n
   upkeep(board, state, moves ? stopAt : null, events);
   return {
     state: {
+      ...(state.guardRules ? { guardRules: state.guardRules } : {}),
       board,
       turn: other(state.turn),
       castling,
@@ -573,6 +610,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
   }
   return {
     state: {
+      ...(state.guardRules ? { guardRules: state.guardRules } : {}),
       board,
       turn: other(state.turn),
       castling: state.castling,
@@ -601,7 +639,9 @@ function extraMoves(state: WeirdState): WeirdMove[] {
   const from = state.extra!;
   const rook = state.board[from]!;
   const env = envOf(state);
-  const moves: WeirdMove[] = attacks(state.board, from, env)
+  const moves: WeirdMove[] = (rook.recoilStun ? [] : rook.shieldLimited
+    ? normalReach(state.board, from, rook, env).filter((to) => distance(from, to) <= 1)
+    : attacks(state.board, from, env))
     .filter((to) => !state.board[to])
     .map((to) => ({ from, to, kind: 'normal' as const }))
     .filter((move) => {
@@ -612,14 +652,18 @@ function extraMoves(state: WeirdState): WeirdMove[] {
 }
 
 function safeMove(state: WeirdState, move: WeirdMove, env: Env): boolean {
-  const safe = (effects: boolean) => !inCheck(applyMove(state, move, effects).state.board, state.turn, env);
+  const safe = (effects: boolean) => {
+    const board = applyMove(state, move, effects).state.board;
+    if (inCheck(board, state.turn, env)) return false;
+    return !state.board[move.from]?.shieldLimited || !inCheck(board, other(state.turn), env);
+  };
   return safe(false) && (!effectful(state, move) || safe(true));
 }
 
 function weatherPass(state: WeirdState, env: Env): WeirdMove | undefined {
   if (inCheck(state.board, state.turn, env)) return;
   // Bị khống chế hết (thời tiết, hoặc quân phải đứng yên vì Shield / Zombie chờ) mà không bị chiếu: bỏ lượt.
-  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || p.chill > 0 || p.wait > 0 || env.walls.has(i)));
+  const held = state.board.some((p, i) => p?.color === state.turn && (p.stun > 0 || p.weak > 0 || p.chill > 0 || p.wait > 0 || p.shieldLimited || p.recoilStun || env.walls.has(i)));
   const king = state.board.findIndex((p) => p?.color === state.turn && p.type === 'k');
   return held && king >= 0 ? { from: king, to: king, kind: 'pass' } : undefined;
 }

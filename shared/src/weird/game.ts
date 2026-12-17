@@ -53,7 +53,7 @@ function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather, cards } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.shieldLimited ? "S" : ""}${p.recoilStun ? "R" : ""}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
@@ -91,13 +91,14 @@ export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[
 export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
 /** decks: bộ bài hai bên (cần seed); không truyền thì ván không có bài. */
-export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion } = {}): WeirdState {
+export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; guardRules?: WeirdState['guardRules'] } = {}): WeirdState {
   if (options.decks && options.seed === undefined) throw new Error('Ván có bộ bài cần hạt giống (seed).');
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
     return loadouts[color][id] ?? [];
   };
   return withSeen({
+    ...(options.guardRules ? { guardRules: options.guardRules } : {}),
     board: initialBoard(abilities),
     turn: 'w',
     castling: { wk: true, wq: true, bk: true, bq: true },

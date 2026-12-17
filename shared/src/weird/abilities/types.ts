@@ -9,6 +9,7 @@ export type Draft = {
   events: WeirdEvent[];
   mover: Color;
   removed: Piece[];
+  guardRules?: WeirdState['guardRules'];
   /** Ô tường: quân trên đó đóng băng, hiệu ứng bỏ qua. */
   walls: ReadonlySet<number>;
 };

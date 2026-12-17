@@ -94,6 +94,8 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
       return null; // kích hoạt đã có dòng riêng (move/boom/...), chỉ dùng để lộ ability
     case 'shield':
       return { text: t('events.shieldOf0Blocks1', name(event.piece), name(event.by)), kind: 'ability' };
+    case 'recoil':
+      return { text: t(event.pierced ? 'events.recoilPierced' : 'events.recoilBlocked', name(event.piece), name(event.target)), kind: 'ability' };
     case 'ignore':
       return {
         text: t('events.breakOf0Ignores1Of2', name(event.piece), event.abilities.map((a) => copyFor(t, ABILITY_INFO[a].name)).join(', '), name(event.target)),

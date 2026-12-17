@@ -55,6 +55,8 @@ type Props = {
   onSquarePreview?: (square: string | null) => void;
   onMove?: (from: string, to: string) => void;
   fx?: MoveFx | null;
+  /** External local FX handles the named landing's sprite motion. */
+  customLandingSquare?: string;
   floats?: readonly FloatText[];
   /** Small corner tag on a square, e.g. how many moves a slowed piece has left. */
   tags?: Partial<Record<string, { text: string; label: string }>>;
@@ -102,7 +104,7 @@ function coords(square: string, orientation: Side) {
 
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
-  effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, dragContext, onDragStart, canDrop, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
+  effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, dragContext, onDragStart, canDrop, onSquare, onMove, fx = null, customLandingSquare, floats = [], tags = {}, showCoords = true,
   label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, dragGhosts = false, pickedSquares = [], horrorficMatch,
 }: Props) {
   const { t } = useLocale();
@@ -310,7 +312,7 @@ export default function PixelBoard({
                 <NguyetEvent key={`nguyet-origin:${nguyetShot.token}`} shot={nguyetShot} facing={orientation} origin />}
               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
-                <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
+                <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove && customLandingSquare !== sq ? ' slide' : ''}`} style={customLandingSquare === sq ? undefined : slide} key={landingMove?.id ?? 'piece'}>
                   {pieceSkin === NGUYET_NHAT
                     ? <NguyetPiece code={piece} className="px" square={sq}
                       motion={prefs.motion && !viewing && !result && nguyetShot?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />

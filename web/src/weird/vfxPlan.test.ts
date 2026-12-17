@@ -20,6 +20,18 @@ describe('shotsOf', () => {
     expect(shots).toContainEqual({ name: 'ability.shield', squares: ['d5', 'e4'] });
   });
 
+  it('Break × Phản Chấn draws only a warm fracture and the landing stun; ordinary Break stays unchanged', () => {
+    const fen = '7k/8/8/3r4/3P4/2N5/R7/4K3 w - - 0 1';
+    const input = { from: 'c3', to: 'd5' };
+    const pierce = play({ ...setup(fen, { c3: ['break'], d5: ['recoil'] }), guardRules: 2 }, input);
+    expect(pierce.shots).toContainEqual({ name: 'ability.break.recoil', squares: ['d5', 'c3'] });
+    expect(pierce.shots).toContainEqual({ name: 'ability.recoil.pierced', squares: ['d5', 'c3'] });
+    expect(pierce.shots.some(({name}) => name === 'ability.break')).toBe(false);
+    const ordinary = play({ ...setup(fen, { c3: ['break'], d5: ['shield'] }), guardRules: 2 }, input);
+    expect(ordinary.shots).toContainEqual({ name: 'ability.break', squares: ['d5', 'c3'] });
+    expect(ordinary.shots.some(({name}) => name === 'ability.break.recoil')).toBe(false);
+  });
+
   it('Force Castle: ô Xe đi, ô Xe đến, ô Vua đến', () => {
     const state = setup('4k3/8/8/8/8/8/8/4K2R w K - 0 1', { h1: ['castle'] });
     const { shots } = play(state, { from: 'e1', to: 'g1', via: 'forceCastle' });

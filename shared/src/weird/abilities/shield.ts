@@ -1,15 +1,16 @@
-import { live, nameOf, spend } from '../board';
+import { live, nameOf, type Piece, spend, type WeirdState } from '../board';
 import type { Draft } from './types';
 
-/**
- * Shield đỡ một nước ăn, hoặc một hiệu ứng Pawn Boom / Fear, nhắm vào quân ở square.
- * Đỡ được thì Shield bị tiêu, lộ, có sự kiện shield, và quân mang Shield mất lượt kế của chủ nó
- * (đứng yên, quân khác vẫn đi; luật Turn control 2026-12-12).
- */
+// Save/replay cũ vẫn giữ wait; bản thử v2 dùng hạn chế riêng, không khóa trọn lượt.
+export function spendShield(piece: Piece, guardRules?: WeirdState['guardRules']): Piece {
+  const spent = spend(piece, 'shield');
+  return guardRules === 2 ? { ...spent, shieldLimited: true } : { ...spent, wait: Math.max(piece.wait, 1) };
+}
+
 export function shieldAbsorbs(draft: Draft, square: number, by: string, against: 'capture' | 'boom' | 'fear'): boolean {
   const piece = draft.board[square];
   if (!piece || !live(piece, 'shield')) return false;
-  draft.board[square] = { ...spend(piece, 'shield'), wait: Math.max(piece.wait, 1) };
+  draft.board[square] = spendShield(piece, draft.guardRules);
   const name = nameOf(square);
   draft.events.push(
     { type: 'ability', ability: 'shield', piece: piece.id, square: name },

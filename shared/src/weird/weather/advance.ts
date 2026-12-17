@@ -10,7 +10,7 @@ type State = Omit<WeirdState, 'seen'>;
 export function advanceWeather(state: State, project = false): { state: State; events: WeirdEvent[] } {
   const side = state.turn;
   const mover = other(side);
-  const tick: Tick = { board: [...state.board], weather: { ...state.weather!, ply: state.weather!.ply + 1 }, events: [], died: false };
+  const tick: Tick = { board: [...state.board], weather: { ...state.weather!, ply: state.weather!.ply + 1 }, events: [], died: false, guardRules: state.guardRules };
   const done = () => ({
     state: { ...state, board: tick.board, weather: tick.weather, halfmove: tick.died ? 0 : state.halfmove },
     events: tick.events,

@@ -6,13 +6,14 @@ import { shotTiming, turnSounds } from './weirdSfx';
 
 describe('Weird SFX', () => {
   it('maps the complete audition to the live effects without a second burnout sound', () => {
-    const fromShots = ONE_SHOT_NAMES.flatMap((name) => shotTiming(name).sound ?? []);
+    const fromShots = ONE_SHOT_NAMES.filter((name) => name !== 'ability.break.recoil').flatMap((name) => shotTiming(name).sound ?? []);
     const weather: SkillCode[] = ['wall', 'chill', 'carpet', 'quake', 'collapse', 'rock'];
     const fromWeather = turnSounds(weather.map((skill) => ({ type: 'skill', skill, squares: ['a1', 'a2'] })), false);
     const skippedTurn = [{ type: 'pass', piece: 'e1' }] as const;
     expect([...fromShots, ...fromWeather, ...turnSounds(skippedTurn, true), ...turnSounds(skippedTurn, false)].sort())
       .toEqual([...WEIRD_SFX_NAMES].sort());
     expect(shotTiming('status.burnout').sound).toBeUndefined();
+    expect(shotTiming('ability.break.recoil')).toEqual(shotTiming('ability.break'));
   });
 
   it('keeps each audio impact on its live animation frame', () => {

@@ -19,6 +19,7 @@ import * as pit from './pixelfx/fx/weird/pit.js';
 import * as pitFall from './pixelfx/fx/weird/pit-fall.js';
 import * as quakeFloor from './pixelfx/fx/weird/quake-floor.js';
 import { pixelfx } from './bridge';
+import { breakRecoilWard, guardShield, guardStep, recoilBlock, recoilBreak, recoilLock } from './guardPreview';
 import { ASH, CRUST, LAVA, STONE, WHITE } from './palette';
 import { dashes, diamond, type Effect, rnd, sign, type Sprite } from './pixels';
 
@@ -278,7 +279,11 @@ export const ONE_SHOT: Record<string, Effect> = {
   'ability.bash': bash,
   'death.fell': fell,
   'ability.shield': shield,
+  'ability.shield.step': guardShield,
+  'ability.recoil': recoilBlock,
+  'ability.recoil.pierced': recoilBreak,
   'ability.break': breakWard,
+  'ability.break.recoil': breakRecoilWard,
   'ability.jump': jump,
   'ability.quick': quick,
   'ability.boom': boom,
@@ -297,6 +302,8 @@ export const AMBIENT: Record<string, Effect> = {
   'weather.quake': quake,
   'weather.collapse': collapse,
   ...STATUS,
+  'status.shield.step': guardStep,
+  'status.recoil.lock': recoilLock,
 };
 
 /* ---------- Weather warnings on the squares about to be hit (pixelfx, under the pieces) ---------- */

@@ -11,6 +11,7 @@ const MULTI_CELLS: Record<string, Cell[]> = {
   'ability.bash': [{ x: 160, y: 120 }, { x: 160, y: 80 }],
   'ability.shield': [{ x: 160, y: 120 }, { x: 200, y: 160 }],
   'ability.break': [{ x: 160, y: 120 }, { x: 120, y: 160 }],
+  'ability.break.recoil': [{ x: 160, y: 120 }, { x: 120, y: 160 }],
   'ability.jump': [{ x: 40, y: 200 }, { x: 160, y: 200 }, { x: 80, y: 200 }],
   'ability.quick': [{ x: 160, y: 160 }, { x: 200, y: 120 }],
   'ability.boom': [{ x: 160, y: 160 }, { x: 120, y: 120 }, { x: 200, y: 120 }],
@@ -27,8 +28,10 @@ const SPRITE = {
 };
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
-const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', 'status.burnout', ...Object.keys(STATUS)];
-const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n));
+const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.break.recoil', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', 'status.burnout', ...Object.keys(STATUS)];
+const GUARD_SHOTS = ['ability.shield.step', 'ability.recoil', 'ability.recoil.pierced'];
+const GUARD_LOOPS = ['status.shield.step', 'status.recoil.lock'];
+const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n) && ![...GUARD_SHOTS, ...GUARD_LOOPS].includes(n));
 
 function record(name: string, frame: number) {
   const under: Call[] = [];
@@ -70,20 +73,38 @@ describe('all effects', () => {
       expect(effect.still).toBeLessThan(effect.frames);
     });
   }
-  it('one-shots last at most 1.2 s at 12 fps', () => {
-    for (const e of Object.values(ONE_SHOT)) {
+  it('one-shots last at most 1.2 s; guard preview runs natively at 25 fps', () => {
+    for (const [name,e] of Object.entries(ONE_SHOT)) {
       expect((e.frames * 1000) / e.fps).toBeLessThanOrEqual(1200);
-      expect(e.fps).toBe(12);
+      expect(e.fps).toBe(GUARD_SHOTS.includes(name) ? 25 : 12);
     }
   });
-  it('loops run at 8 fps', () => {
-    for (const e of Object.values(AMBIENT)) expect(e.fps).toBe(8);
+  it('keeps legacy loops at 8 fps and the new guard loops at 25 fps', () => {
+    for (const [name,e] of Object.entries(AMBIENT)) expect(e.fps).toBe(GUARD_LOOPS.includes(name) ? 25 : 8);
+  });
+  it('guard impacts have a drawn reduced-motion frame; persistent markers stay off the piece body', () => {
+    for (const name of GUARD_SHOTS) {
+      const frame=record(name,ONE_SHOT[name].still);
+      expect(frame.over.length+frame.overPx.length,name).toBeGreaterThan(0);
+    }
+    for (const name of GUARD_LOOPS) {
+      const at=cellsFor(name)[0];
+      for(let f=0;f<AMBIENT[name].frames;f++) {
+        const {over}=record(name,f);
+        expect(over.length,name).toBeGreaterThan(0);
+        for(const [x,y,w,h] of over) {
+          expect([x,y,w,h].every(Number.isInteger)).toBe(true);
+          expect(x>=at.x && x+w<=at.x+CELL && y>=at.y && y+h<=at.y+CELL).toBe(true);
+          expect(y+h<=at.y+11 || y>=at.y+30).toBe(true);
+        }
+      }
+    }
   });
 });
 
 describe('pixelfx weather', () => {
   it('loops draw something on every frame and stay inside their own square, on both layers', { timeout: 30_000 }, () => {
-    for (const name of Object.keys(AMBIENT)) {
+    for (const name of Object.keys(AMBIENT).filter((name) => !GUARD_LOOPS.includes(name))) {
       const e = AMBIENT[name];
       const cells = cellsFor(name);
       for (let frame = 0; frame < e.frames; frame++) {

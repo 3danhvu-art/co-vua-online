@@ -96,6 +96,14 @@ export function useStoredGame<T>(key: string, load: (raw: string | null) => T | 
 export function eventHidden(
   before: WeirdState, after: WeirdState, event: WeirdEvent, viewer: Color | null, unseen: ReadonlySet<number> = unseenOf(before, after, viewer),
 ): boolean {
+  if (viewer !== null && event.type === 'recoil') {
+    const seats = [{id: event.piece, fallback: event.square}, {id: event.target, fallback: event.at}];
+    return seats.some(({id, fallback}) => sideOf(id) !== viewer && [
+      before.board.findIndex((p) => p?.id === id),
+      after.board.findIndex((p) => p?.id === id),
+      squareIndex(fallback),
+    ].some((i) => unseen.has(i)));
+  }
   if (viewer === null || !('piece' in event) || event.type === 'ghostHit' || sideOf(event.piece) === viewer) return false;
   const at = [before.board.findIndex((p) => p?.id === event.piece), after.board.findIndex((p) => p?.id === event.piece)];
   if ('square' in event) at.push(squareIndex(event.square));
@@ -209,7 +217,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
   const [animated, setAnimated] = useState<Played>();
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
   const moved = lastPlayed?.events.find((e) => e.type === 'move');
-  const shielded = lastPlayed?.events.some((e) => e.type === 'shield') ?? false;
+  const shielded = lastPlayed?.events.some((e) => e.type === 'shield' || (e.type === 'recoil' && !e.pierced)) ?? false;
   const previous = lastPlayed && moved ? before(played.length - 1) : null;
   const fromPiece = previous && moved
     ? (viewer !== null && previous.cards ? weirdView(previous, viewer) : previous).board[squareIndex(moved.from)]
@@ -397,6 +405,8 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewe
       ...(piece.type === 'z' ? [t('weirdLocal.zombieStatus') + (piece.wait > 0 ? ` ${t('weirdLocal.zombieWaiting')}` : '')] : []),
       ...piece.spent.filter((a) => full || piece.shown.includes(a)).map((a) => t('weirdLocal.abilityUsed', copyFor(t, ABILITY[a].name))),
       ...(waiting ? [t('cards.tag.waiting', piece.wait)] : canShowWait(piece,viewer) && piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
+      ...(canShowWait(piece, viewer) && piece.shieldLimited ? [t('weirdGuard.shieldLimited')] : []),
+      ...(canShowWait(piece, viewer) && piece.recoilStun ? [t('weirdGuard.recoilStunned')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
       ...(piece.chill > 0 ? [t('weather.tag.chill', piece.chill)] : []),

@@ -6,6 +6,7 @@ import type { Weather } from './weather/types';
 export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k' | 'z';
 export type AbilityCode =
   | 'shield'
+  | 'recoil'
   | 'break'
   | 'jump'
   | 'boom'
@@ -40,6 +41,10 @@ export type Piece = {
   burn: number;
   /** Số nước bị choáng. */
   stun: number;
+  /** Guard v2: giữ kiểu bước hợp lệ, không ăn, không chiếu, tối đa 1 ô. */
+  shieldLimited?: true;
+  /** Phản Chấn khóa đi ở lượt kế của chủ; không sửa bản đồ tấn công của Choáng cũ. */
+  recoilStun?: true;
   /** Số nước bị yếu. */
   weak: number;
   /** Băng Lạnh từ lá Hạ Nhiệt: tầm đi tối đa 2 ô. */
@@ -57,6 +62,8 @@ export type Piece = {
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };
 
 export type WeirdState = {
+  /** Vắng mặt giữ đúng logic và replay cũ. V2 chỉ bật rõ ràng trong bản thử. */
+  guardRules?: 2;
   /** 64 ô, chỉ số = hàng × 8 + cột, a1 = 0, h8 = 63. */
   board: readonly (Piece | null)[];
   turn: Color;

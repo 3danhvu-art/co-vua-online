@@ -41,7 +41,7 @@ const SLIDE_MS = 180;
 const FRAME_MS = 1000 / 12;
 
 export function shotTiming(shot: string) {
-  const sound = shotSounds[shot];
+  const sound = shotSounds[shot === 'ability.break.recoil' ? 'ability.break' : shot];
   if (!sound) return { visualDelay: SLIDE_MS };
   const offset = sound.frame * FRAME_MS - sound.preview;
   // Allow the quiet lead-in to begin during the slide. Delay the first frame if the WAV needs more room.

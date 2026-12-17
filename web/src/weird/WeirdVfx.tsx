@@ -15,6 +15,7 @@ import type { PieceCode } from '../ui/game-data';
 import { type Board, playEffect, prepareEffect, startAmbient, startWarning } from '../vfx';
 import { type Loop, loopsOf, type Shot, warningsOf } from './vfxPlan';
 import { shotTiming } from './weirdSfx';
+import { guardImpactPose } from './guardImpactPose';
 
 export type VfxShots = { id: number; shots: readonly (Shot|CardShot)[]; sounds?: readonly WeirdSfxName[];
   cardCastAt?: number; fogCast?: boolean; fogEntrance?: boolean; terrainDelay?: readonly string[];
@@ -190,6 +191,14 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
         if (shot.sprite) prepareEffect(shot.name, shot.squares, view, img ?? undefined);
         const origin = shot.sprite ? performance.now() : startAt;
         if (timing.sound) schedule(timing.sound, timing.audioDelay, origin);
+        if (!quiet && shot.squares.length >= 2) {
+          const root=anchor.current?.parentElement;
+          const kind=shot.name==='ability.shield.step'?'block':shot.name==='ability.recoil'?'recoil':shot.name==='ability.break.recoil'?'break':null;
+          if (root && kind) {
+            const cleanup=guardImpactPose(root,kind,shot.squares[0],shot.squares[1],Math.max(0,origin+timing.visualDelay-performance.now()));
+            if(cleanup)poses.current.push(cleanup);
+          }
+        }
         if(approved){
           const root=anchor.current?.parentElement;
           if(root&&'pose'in shot&&shot.pose) {
@@ -236,6 +245,14 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
       const now=performance.now();
       let startAt = (fired ? undefined : previous.get(key)) ?? turnStart.current ?? now;
       if(loop.name.startsWith('weather.')) startAt=Math.max(startAt,delayedWeather.current.get(loop.squares[0])??0);
+      // Guard rule state commits immediately; its new halo enters after the corresponding contact.
+      if(!quiet && !previous.has(key) && turnStart.current!==undefined) {
+        const guard = shots?.shots.find((shot) =>
+          (loop.name==='status.shield.step' && shot.name==='ability.shield.step' && shot.squares[0]===loop.squares[0]) ||
+          (loop.name==='status.recoil.lock' && shot.name==='ability.recoil' && shot.squares[1]===loop.squares[0]) ||
+          (loop.name==='status.recoil.lock' && shot.name==='ability.recoil.pierced' && shot.squares[0]===loop.squares[0]));
+        if(guard) startAt=Math.max(startAt,turnStart.current + (guard.name==='ability.recoil'?440:360));
+      }
       if(approved && !previous.has(key) && loop.epoch===shots?.id && turnStart.current!==undefined) {
         const hold=loop.name==='status.card.stun'?1000:loop.name==='status.card.chill'?460:loop.name==='status.card.weaken'?1200:loop.name==='card.halo'?760:0;
         startAt=Math.max(startAt,shots?.cardCastAt??now)+hold;

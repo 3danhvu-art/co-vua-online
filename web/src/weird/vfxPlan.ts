@@ -44,9 +44,15 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
     switch (e.type) {
       case 'shield':
         // Đỡ thời tiết (cháy, rơi hố): không có quân tấn công, hiệu ứng đứng tại chỗ.
-        out.push({ name: 'ability.shield', squares: [e.square, e.against === 'weather' ? e.square : move.from] });
+        out.push({ name: after.guardRules === 2 ? 'ability.shield.step' : 'ability.shield', squares: [e.square, e.against === 'weather' ? e.square : move.from] });
+        break;
+      case 'recoil':
+        if (e.pierced) out.push({ name: 'ability.break.recoil', squares: [e.square, move.from] });
+        out.push({ name: e.pierced ? 'ability.recoil.pierced' : 'ability.recoil', squares: [e.square, e.pierced ? move.from : e.at] });
         break;
       case 'ignore': {
+        // The paired recoil event supplies the warm ward. Do not paint an ice-green ward beneath it.
+        if (events.some((other) => other.type === 'recoil' && other.pierced && other.piece === e.target && other.target === e.piece)) break;
         const target = beforeFirst(e.target)?.square ?? move.to;
         out.push({ name: 'ability.break', squares: [target, move.from] });
         break;
@@ -134,6 +140,8 @@ export function loopsOf(state: WeirdState, viewer: Color | null = null): Loop[] 
   }
   state.board.forEach((p, i) => {
     if (!p) return;
+    if (canShowWait(p, viewer) && p.shieldLimited) out.push({ name: 'status.shield.step', squares: [nameOf(i)] });
+    if (canShowWait(p, viewer) && p.recoilStun) out.push({ name: 'status.recoil.lock', squares: [nameOf(i)] });
     for (const name of statusEffects(canShowWait(p,viewer) ? p : {...p,wait:0})) out.push({ name, squares: [nameOf(i)] });
   });
   return out;

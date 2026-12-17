@@ -152,6 +152,8 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
     // Số chờ: chủ thấy; đối thủ thấy khi đã bị Lộ Diện (known, spec 3.5).
     if (p.masked && (reveal || p.color === viewer || p.known)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
     else if (canShowWait(p,viewer) && p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
+    if ((reveal || canShowWait(p, viewer)) && p.shieldLimited) parts.push({ text: '↔1', label: t('weirdGuard.shieldLimited') });
+    if ((reveal || canShowWait(p, viewer)) && p.recoilStun) parts.push({ text: '✦1', label: t('weirdGuard.recoilStunned') });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
     if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
@@ -343,6 +345,7 @@ export default function WeirdBoard({
         abilityTargets={reach.filter((target) => target.ability).map((target) => target.to)}
         lastMove={lastMove}
         fx={fx}
+        customLandingSquare={vfx?.shots.find((s) => s.name === 'ability.break.recoil')?.squares[0]}
         result={result}
         resultSide={resultSide}
         horrorficMatch={horrorficMatch}

@@ -52,6 +52,7 @@
 .wc-side-b .wc-badge[class*='wc-ab-'] { background: var(--icon) center / contain no-repeat; }
 .wcb .wc-badge[class*='wc-ab-'] { filter: none; }
 .wc-ab-shield { --icon: url('/art/icons/shield.png'); }
+.wc-ab-recoil { --icon: url('/art/icons/recoil.png'); }
 .wc-ab-break { --icon: url('/art/icons/break.png'); }
 .wc-ab-jump { --icon: url('/art/icons/jump.png'); }
 .wc-ab-boom { --icon: url('/art/icons/boom.png'); }
@@ -64,6 +65,7 @@
 .wc-ab-bash { --icon: url('/art/icons/bash.png'); }
 @media (max-width: 767px) {
   .wcb .wc-ab-shield { --icon: url('/art/icons/small/shield.png'); }
+  .wcb .wc-ab-recoil { --icon: url('/art/icons/small/recoil.png'); }
   .wcb .wc-ab-break { --icon: url('/art/icons/small/break.png'); }
   .wcb .wc-ab-jump { --icon: url('/art/icons/small/jump.png'); }
   .wcb .wc-ab-boom { --icon: url('/art/icons/small/boom.png'); }
