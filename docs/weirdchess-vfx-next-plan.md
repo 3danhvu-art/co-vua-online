@@ -62,9 +62,23 @@
 
 # 4. Thứ tự làm VFX và UI
 
-**Đề xuất bắt đầu với Chống Đỡ.** Hiệu ứng ngắn nhưng có đủ bốn trạng thái cần đọc: nhận dấu, còn lượt đỡ, đỡ thành công và hết dấu. Dùng làm mẫu chung cho việc phân biệt VFX khi phát sinh với dấu duy trì trên quân. Sau đó làm từng mẫu một để duyệt trước khi ráp cả nhóm.
+**Thứ tự đã chốt: 1. Kỹ năng quân → 2. Thời tiết → 3. Thẻ bài.** Làm từng mẫu một để duyệt trước khi ráp cả nhóm. Chống Đỡ nằm ở phần 3.
 
-## Đợt A: Thẻ và phản hồi trên quân
+## Phần 1: Kỹ năng của quân
+
+- **Khiên / Phản Chấn:** Hai cảnh đối chiếu. Khiên vỡ và có chỉ báo tạm hạn chế bước; Phản Chấn bật xung ngược và đặt dấu Choáng trên kẻ tấn công, cả khi Break xuyên được.
+- **Dịch Chuyển:** Hai dấu đầu/cuối và hai quỹ đạo hoán đổi có thể đọc trong một nhịp; không dùng tín hiệu ăn quân.
+- **Ban Phước:** Vòng ban phước quanh thân các quân hợp lệ; phân biệt gỡ ngay với dấu bảo lưu một lần.
+- **Nghỉ Cái Đã:** Quân rời bàn vào khay dự bị, có đếm lượt phe sở hữu; chỉ báo vị trí về hợp lệ khi tới hạn.
+- **Trinh Thám:** Khi chọn quân, tách ray đi khỏi dấu cộng cận thân dùng để ăn/chiếu; không biến các ray đi thành ô tấn công.
+- **Con Bạc:** Xúc xắc trên quân và hàng chờ đọc theo thứ tự, ví dụ 3 → 2. Nước dùng hết hạn mức làm mất đúng mục đầu; không nhầm với hai xúc xắc của May Rủi.
+
+## Phần 2: Thời tiết
+
+- **Hư Không:** Cổng ghép cặp có ký hiệu riêng ngoài màu; một cảnh đáp thường và một cảnh kẹt/mất quân. Vết Rách tách rõ mặt vết đang hoạt động, đúng ô sẽ nở và nhịp đếm 2; không che dấu chiếu. Bóng có dấu trung lập và nhịp 4 lượt; phân biệt sinh định kỳ với sinh từ Vết Rách mà không cần nhìn nhật ký.
+- **Dịch Bệnh:** Mưa có cạnh vùng 2×2; axit báo giới hạn tầm, khói độc báo stack hướng tới 100 bằng ký hiệu khác. Vắc-xin có trạng thái ô riêng; làm hai cảnh cùng pha ăn 64 + 40 để thấy chết ở ô thường và hồi sạch ở ô cứu. Vua đạt 100 hiện khóa kỹ năng, không phát hoạt ảnh tử trận.
+
+## Phần 3: Thẻ và phản hồi trên quân
 
 - **Chống Đỡ:** Một vòng bảo hộ mỏng ôm thân quân; khi đỡ, vòng nứt một nhịp theo hướng tác động rồi tắt. Hình phải đủ khác Khiên, không nổ vòng khi bị ăn hoặc khi chiêu bỏ qua bảo hộ.
 - **Mù:** Dấu mắt bị che; cú ăn hụt có chuyển động chệch hướng, đi theo ô đáp hợp lệ. Không phát VFX trúng đòn, âm ăn quân hay dấu cộng năng lượng.
@@ -75,20 +89,6 @@
 - **Thẻ Đôi:** Dấu hai thẻ trên cụm hành động để nhận ra quyền dùng đang chờ. Tách nó khỏi đồng hồ lượt và thanh năng lượng.
 - **May Rủi:** Hai xúc xắc tung một lần, hiện tổng trước phản hồi. Tách dấu Fear ở hàng mục tiêu, phần thưởng ở tay/thanh năng lượng, quyền đi thêm và chọn ô sinh quân; không giả lập kết quả chỉ bằng hoạt ảnh.
 - **Thẻ Ma:** Lá rời tay có hình của mẫu giả hợp lệ, không vẽ buff hay thẻ rút thật trên bàn/tay. Chỉ nhánh cộng năng lượng và lượt rút theo luật tài nguyên hiện có là thật.
-
-## Đợt B: Kỹ năng của quân
-
-- **Khiên / Phản Chấn:** Hai cảnh đối chiếu. Khiên vỡ và có chỉ báo tạm hạn chế bước; Phản Chấn bật xung ngược và đặt dấu Choáng trên kẻ tấn công, cả khi Break xuyên được.
-- **Dịch Chuyển:** Hai dấu đầu/cuối và hai quỹ đạo hoán đổi có thể đọc trong một nhịp; không dùng tín hiệu ăn quân.
-- **Ban Phước:** Vòng ban phước quanh thân các quân hợp lệ; phân biệt gỡ ngay với dấu bảo lưu một lần.
-- **Nghỉ Cái Đã:** Quân rời bàn vào khay dự bị, có đếm lượt phe sở hữu; chỉ báo vị trí về hợp lệ khi tới hạn.
-- **Trinh Thám:** Khi chọn quân, tách ray đi khỏi dấu cộng cận thân dùng để ăn/chiếu; không biến các ray đi thành ô tấn công.
-- **Con Bạc:** Xúc xắc trên quân và hàng chờ đọc theo thứ tự, ví dụ 3 → 2. Nước dùng hết hạn mức làm mất đúng mục đầu; không nhầm với hai xúc xắc của May Rủi.
-
-## Đợt C: Thời tiết
-
-- **Hư Không:** Cổng ghép cặp có ký hiệu riêng ngoài màu; một cảnh đáp thường và một cảnh kẹt/mất quân. Vết Rách tách rõ mặt vết đang hoạt động, đúng ô sẽ nở và nhịp đếm 2; không che dấu chiếu. Bóng có dấu trung lập và nhịp 4 lượt; phân biệt sinh định kỳ với sinh từ Vết Rách mà không cần nhìn nhật ký.
-- **Dịch Bệnh:** Mưa có cạnh vùng 2×2; axit báo giới hạn tầm, khói độc báo stack hướng tới 100 bằng ký hiệu khác. Vắc-xin có trạng thái ô riêng; làm hai cảnh cùng pha ăn 64 + 40 để thấy chết ở ô thường và hồi sạch ở ô cứu. Vua đạt 100 hiện khóa kỹ năng, không phát hoạt ảnh tử trận.
 
 ## Chuẩn duyệt mỗi mẫu
 
