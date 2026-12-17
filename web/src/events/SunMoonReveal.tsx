@@ -49,18 +49,22 @@ export default function SunMoonReveal({ draw, label, t, onDismiss }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLVideoElement>(null);
   const loop = useRef<HTMLVideoElement>(null);
+  const returnControl = useRef<HTMLButtonElement>(null);
   const { banner, duplicate } = draw;
   const base = import.meta.env.BASE_URL + 'art/events/sun-moon-reveal-v7/' + banner;
   const motion = useContext(MotionPreferenceContext);
   const [phase, setPhase] = useState<Phase>(motion === 'full' ? 'open' : 'still');
   const [shown, show] = useState(false);
+  const [loopPlaying, setLoopPlaying] = useState(false);
   const [audio] = useState(() => soundManager.getSettings());
-  const [muted, mute] = useState(!audio.sfxEnabled || audio.sfxVolume === 0);
-  const revealed = phase !== 'open' || shown;
+  const openerMuted = !audio.sfxEnabled || audio.sfxVolume === 0;
+  const complete = phase !== 'open';
+  const revealed = complete || shown;
 
-  function advance() {
-    if (revealed) onDismiss();
-    else setPhase('still');
+  // The draw was already accepted by the preview reducer; Skip advances only
+  // this presentation, even when the opener has reached the item cue.
+  function finishOpening() {
+    setPhase(current => current === 'open' ? 'loop' : current);
   }
 
   useLayoutEffect(() => {
@@ -70,8 +74,13 @@ export default function SunMoonReveal({ draw, label, t, onDismiss }: {
   }, []);
 
   useLayoutEffect(() => {
+    if (complete) returnControl.current?.focus({ preventScroll: true });
+  }, [complete]);
+
+  useLayoutEffect(() => {
     if (phase === 'still') return;
     const video = (phase === 'open' ? opener : loop).current!;
+    const element = dialog.current!;
     video.volume = phase === 'open' ? audio.sfxVolume : 0;
     let active = true;
     let timeout: number;
@@ -91,7 +100,6 @@ export default function SunMoonReveal({ draw, label, t, onDismiss }: {
         if (error instanceof DOMException && error.name === 'NotAllowedError' && !video.muted) {
           // Some browsers allow an inline film but deny its soundtrack.
           video.muted = true;
-          mute(true);
           try {
             await video.play();
             return;
@@ -99,19 +107,20 @@ export default function SunMoonReveal({ draw, label, t, onDismiss }: {
             if (!active || document.hidden) return;
           }
         }
-        setPhase('still');
+        setPhase(current => current === phase ? 'still' : current);
       }
     }
     function syncPlayback() {
       window.clearTimeout(timeout);
       cancelAnimationFrame(frame);
+      element.dataset.backgroundPaused = String(document.hidden);
       if (document.hidden) {
         video.pause();
         return;
       }
       if (phase === 'open') {
         frame = requestAnimationFrame(tick);
-        timeout = window.setTimeout(() => setPhase('still'), 12_000);
+        timeout = window.setTimeout(() => setPhase(current => current === 'open' ? 'still' : current), 12_000);
       }
       void play();
     }
@@ -127,31 +136,35 @@ export default function SunMoonReveal({ draw, label, t, onDismiss }: {
   }, [phase, banner, audio.sfxVolume]);
 
   return <dialog ref={dialog} className="wcsm-reveal" data-sfx="off" data-phase={phase} data-banner={banner}
-    aria-label={t.draw + ' · ' + t[banner]} onCancel={event => { event.preventDefault(); advance(); }}>
+    aria-label={t.draw + ' · ' + t[banner]}
+    onCancel={event => { event.preventDefault(); if (complete) onDismiss(); else finishOpening(); }}
+    onKeyDown={event => {
+      if (event.repeat && ['Enter', ' ', 'Escape'].includes(event.key)) event.preventDefault();
+    }}>
+    <img className="wcsm-film-fill" src={base + '-end.webp'} alt="" aria-hidden="true" />
     <div className="wcsm-film" aria-hidden="true">
       <img className="wcsm-poster" src={base + '-end.webp'} alt="" />
       {phase !== 'still' && <video ref={loop} src={base + '-loop.mp4'} playsInline loop muted
-        disablePictureInPicture preload="auto" onError={() => { if (phase === 'loop') setPhase('still'); }} />}
-      {phase === 'open' && <video ref={opener} src={base + '-open.mp4'} playsInline muted={muted}
-        disablePictureInPicture onEnded={() => setPhase('loop')} onError={() => setPhase('still')} />}
+        disablePictureInPicture preload="auto" data-playing={loopPlaying} onPlaying={() => setLoopPlaying(true)}
+        onError={() => setPhase(current => current === 'loop' ? 'still' : current)} />}
+      {phase === 'open' && <video ref={opener} src={base + '-open.mp4'} playsInline muted={openerMuted}
+        disablePictureInPicture onEnded={finishOpening}
+        onError={() => setPhase(current => current === 'open' ? 'still' : current)} />}
       {revealed && <div className="wcsm-prize"><RewardArt draw={draw} /></div>}
     </div>
     <div className="wcsm-film-bar">
       <span>{t.preview} · {t[banner]}</span>
-      <button type="button" onClick={advance}>{revealed ? t.close : t.skip}
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none"
-          stroke="currentColor" strokeWidth="1.6"><path d={revealed ? 'M3 3l10 10M13 3 3 13' : 'M2 3l5 5-5 5M9 3l5 5-5 5'} /></svg>
-      </button>
-      {phase === 'open' && audio.sfxEnabled && audio.sfxVolume > 0 &&
-        <button type="button" aria-label={muted ? t.unmute : t.mute} onClick={() => mute(!muted)}>
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none"
-            stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-            <path d="M2 7h4l5-4v14l-5-4H2Z" /><path d={muted ? 'M14 8l5 5m-5 0 5-5' : 'M14 7q3 3 0 6m2-9q6 6 0 12'} />
-          </svg>
-        </button>}
+      {!complete && <button type="button" onClick={event => { event.stopPropagation(); finishOpening(); }}>
+        {t.skip}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none"
+          stroke="currentColor" strokeWidth="1.6"><path d="M2 3l5 5-5 5M9 3l5 5-5 5" /></svg>
+      </button>}
     </div>
     <div className="wcsm-film-caption" role="status">
       {revealed && <><strong>{label}</strong>{duplicate && <span>{t.duplicate}</span>}</>}
     </div>
+    {complete && <button type="button" ref={returnControl} className="wcsm-film-return"
+      data-testid="sun-moon-reveal-return" onClick={event => { event.stopPropagation(); onDismiss(); }}>
+      <span>{t.tapToReturn}</span>
+    </button>}
   </dialog>;
 }

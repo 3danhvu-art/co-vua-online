@@ -1,16 +1,17 @@
-/* A native top-layer dialog keeps the site inert, even under the event shell's
-   transforms. Keep the entire 16:9 master in view, including the wing tips. */
+/* Native top layer: the scene occupies the viewport and the page is inert.
+   Crop the master gently rather than cutting off the reward frame on phones. */
 html:has(.wcsm-reveal[open]) { overflow: hidden; }
 .wcsm-reveal {
   --sm-reveal-surface: var(--sm-reveal-moon-surface);
   --sm-reveal-accent: var(--sm-reveal-moon-accent);
   position: fixed;
   inset: 0;
-  margin: auto;
+  margin: 0;
   padding: 0;
   border: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   overflow: hidden;
@@ -23,8 +24,29 @@ html:has(.wcsm-reveal[open]) { overflow: hidden; }
   --sm-reveal-accent: var(--sm-reveal-sun-accent);
 }
 .wcsm-reveal::backdrop { background: var(--sm-reveal-backdrop); }
+/* Extend with art-matched ambience instead of decoding a second visible film
+   or cropping the main shot past its central frame. */
+.wcsm-film-fill {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  object-fit: cover;
+  image-rendering: auto;
+  filter: blur(36px);
+  opacity: .4;
+  pointer-events: none;
+}
+.wcsm-reveal:not([data-phase='still']) .wcsm-film-fill {
+  animation: wcsm-ambient-drift 8s ease-in-out infinite alternate;
+}
+.wcsm-reveal[data-background-paused='true'] .wcsm-film-fill { animation-play-state: paused; }
+@keyframes wcsm-ambient-drift {
+  from { transform: scale(1.025) translate(-1.4%, -.7%); }
+  to { transform: scale(1.10) translate(1.4%, .7%); }
+}
 .wcsm-film {
-  width: min(100%, 177.77778dvh);
+  width: min(max(100%, 177.77778dvh), 132vw, 230dvh);
   aspect-ratio: 16 / 9;
   position: absolute;
   top: 50%;
@@ -34,7 +56,8 @@ html:has(.wcsm-reveal[open]) { overflow: hidden; }
 }
 .wcsm-film video, .wcsm-film .wcsm-poster { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wcsm-film .wcsm-poster { image-rendering: auto; }
-.wcsm-reveal[data-phase='open'] :is(.wcsm-poster, video[loop]) { opacity: 0; }
+.wcsm-reveal[data-phase='open'] :is(.wcsm-poster, video[loop]),
+.wcsm-film video[loop][data-playing='false'] { opacity: 0; }
 .wcsm-prize {
   position: absolute;
   top: 48.52%;
@@ -47,7 +70,7 @@ html:has(.wcsm-reveal[open]) { overflow: hidden; }
   place-items: center;
   filter: drop-shadow(0 .4cqw .45cqw var(--sm-reveal-prize-shadow));
 }
-.wcsm-reveal:not([data-phase='still']) .wcsm-prize { animation: wcsm-arrive .26s ease-out both; }
+.wcsm-reveal[data-phase='open'] .wcsm-prize { animation: wcsm-arrive .26s ease-out both; }
 @keyframes wcsm-arrive {
   from { transform: translate(-50%, -50%) scale(.78); opacity: 0; }
 }
@@ -69,6 +92,7 @@ html:has(.wcsm-reveal[open]) { overflow: hidden; }
   align-items: center;
   padding-inline: max(12px, env(safe-area-inset-left), env(safe-area-inset-right), 3vw);
   text-shadow: 0 1px 4px var(--sm-reveal-label-shadow);
+  pointer-events: none;
 }
 .wcsm-film-bar {
   top: 0;
@@ -80,6 +104,7 @@ html:has(.wcsm-reveal[open]) { overflow: hidden; }
 }
 .wcsm-film-bar span { margin-right: auto; }
 .wcsm-film-bar button {
+  pointer-events: auto;
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -98,7 +123,6 @@ html:has(.wcsm-reveal[open]) { overflow: hidden; }
   text-shadow: none;
   cursor: pointer;
 }
-.wcsm-film-bar button[aria-label] { order: -1; padding: 0; }
 .wcsm-film-bar button:is(:hover, :focus-visible) { color: var(--sm-reveal-accent); border-color: var(--sm-reveal-accent); }
 .wcsm-film-bar button:focus-visible { outline: 2px solid var(--ink-white); outline-offset: 2px; }
 .wcsm-film-caption {
@@ -106,14 +130,49 @@ html:has(.wcsm-reveal[open]) { overflow: hidden; }
   flex-direction: column;
   text-align: center;
   padding-top: 10dvh;
-  padding-bottom: max(12px, env(safe-area-inset-bottom), 5dvh);
+  padding-bottom: max(56px, calc(env(safe-area-inset-bottom) + 50px), 10dvh);
   background: linear-gradient(transparent, var(--sm-reveal-caption-scrim) 82%);
   font-size: clamp(14px, 1.4vw, 21px);
 }
 .wcsm-film-caption:empty { display: none; }
 .wcsm-film-caption strong { font-size: clamp(20px, min(4vw, 5dvh), 44px); }
 .wcsm-film-caption span { color: var(--sm-reveal-accent); }
+.wcsm-reveal .wcsm-film-return {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 16px max(12px, env(safe-area-inset-bottom), 2.5dvh);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  color: var(--ink-white);
+  font: inherit;
+  text-align: center;
+  letter-spacing: normal;
+  text-shadow: 0 1px 4px var(--sm-reveal-label-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: none;
+}
+.wcsm-reveal .wcsm-film-return span {
+  padding: 6px 14px;
+  border: 1px solid var(--sm-reveal-button-edge);
+  border-radius: 22px;
+  background: var(--sm-reveal-button-surface);
+  font-size: clamp(12px, 1.2vw, 16px);
+}
+.wcsm-reveal .wcsm-film-return:is(:hover, :active) { filter: none; transform: none; box-shadow: none; }
+.wcsm-reveal .wcsm-film-return:hover span { border-color: var(--sm-reveal-accent); }
+.wcsm-reveal .wcsm-film-return:focus-visible { outline: 0; }
+.wcsm-reveal .wcsm-film-return:focus-visible span { outline: 2px solid var(--ink-white); outline-offset: 2px; }
 @media (max-aspect-ratio: 4/3) {
   .wcsm-reveal { background: radial-gradient(ellipse, var(--sm-reveal-surface), var(--sm-reveal-portrait-vignette)); }
-  .wcsm-film-caption { bottom: max(0px, 50dvh - 28.125vw - 125px); background: none; }
+  .wcsm-film { mask-image: linear-gradient(transparent, var(--sm-reveal-backdrop) 10%, var(--sm-reveal-backdrop) 90%, transparent); }
+  .wcsm-film-caption { bottom: max(0px, 50dvh - 37.125vw - 120px); background: none; }
 }
