@@ -1,0 +1,34 @@
+# Gate 01 · Quyết định sau Stockfish và W03 · 17/12/2026
+
+**BLOCKED.** Đóng yêu cầu đo bổ sung Stockfish cho R3.2 trên staging. Chấp nhận kết quả W03 trong phạm vi SQL đã thử. Giữ nguyên candidate và hai FAIL lịch sử. Chưa duyệt tích hợp #108–110, chuyển hệ thống, PR2 hay P04.
+
+## Kết quả đối chiếu
+
+Đọc nhánh báo cáo tại `257625659d5840f78264f621557506e083a1cf0b`, commit cha `c38a90e2cde6fe20f2fcba225ef1312e71ba2dd8`. Điều phối đối chiếu Git blob, SHA-256, CSV, JSON, TAP, harness, SQL và mã nguồn. Không chạy lại test hoặc truy cập máy đích.
+
+- [App SF-01/G-01](../phase-b/20261217T113831Z-app-cli-stockfish/report.md) khớp 7/7 mục manifest. Tính lại từ [777 mẫu](../phase-b/20261217T113831Z-app-cli-stockfish/readiness-samples.csv) của cùng tiến trình được 771 ready và 6 checking. Hai đợt có cận theo mẫu 216–425 và 213–428 ms. Mẫu tại 18.605 ms sau ACK là 200 ready. [Đối chiếu DB](../phase-b/20261217T113831Z-app-cli-stockfish/independent-db-check.json) và [timeline](../phase-b/20261217T113831Z-app-cli-stockfish/run-summary.json) xác nhận ván 5+3 có 20 lượt đơn, retry cùng ID, một hàng, 14 vị trí được chấm, ví 25/25 và hai khoản +25. Không cần lặp lại phép đo này trên cùng tree.
+- [Web](../web/20261217T113302Z-web/report.md) khớp 10/10 mục manifest. Đối chiếu cả 35 ID và nhãn với [Phase B](../phase-b/20261217T105630Z-app-cli/matrix.csv) cho 33 PASS, 1 FAIL, 1 NOT RUN. Ca gốc không đủ timeline nên giữ FAIL. Đã chấp nhận đính chính 68 đường dẫn, 7 giao patch.
+- [W03](../web/20261217T113302Z-web/w03-db.md) khớp SHA-256 của cả 29 SQL với 27 tệp R3 và đúng hai SQL Shop V2 từ main. Native 5/5, legacy trước Shop 14/14, sau Shop 13/14, Shop V2 riêng trên PGlite 15/15. [Migration 28](https://github.com/3danhvu-art/co-vua-online/blob/3ee0e95259cf0d43efb2e059c65d07918fbbbc94/supabase/migrations/20261217000000_shop_v2_bundles_singles.sql#L612-L622) chủ đích trả P0002 cho buy_skin. [Test R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/supabase/tests/wpoint_shop_test.sql#L144) đòi mua thành công. Giữ FAIL này vì client cũ thực sự mất chức năng mua. Không khôi phục RPC cũ để làm xanh test. Không dùng mốc 28 để phát hành.
+- [Harness W03](../web/20261217T113302Z-web/w03-native.test.cjs#L19-L45) kiểm quyền recorder, claim và complete. Danh sách chưa bao gồm renew_engine_review và defer_engine_review. Bổ sung khi dựng DB cho W04. Không suy ra lỗi quyền từ khoảng trống bằng chứng.
+- Trên GitHub, [job Cloudflare của main 3ee0e95](https://github.com/3danhvu-art/co-vua-online/actions/runs/50023789003/job/154203674149) báo bước deploy thành công. [render.yaml](https://github.com/3danhvu-art/co-vua-online/blob/3ee0e95259cf0d43efb2e059c65d07918fbbbc94/render.yaml) chỉ định main. Các dấu vết này chưa xác minh phiên bản đang phục vụ ở mỗi frontend, backend, số replica hay DB. Không mặc định đích là R3.
+
+## Mốc dùng chung cho hai AI
+
+Dùng [định danh R3.2 đã ghim](review.md), tree `da0c1119c77e6cb381c0a1ec07481c92220bf996` và main `3ee0e95259cf0d43efb2e059c65d07918fbbbc94` làm hai bản độc lập. Nếu main thay đổi, ghi SHA mới riêng. Chỉ chạy trong môi trường dùng một lần, loopback, tài khoản giả, không nạp biến môi trường thật. Không gọi dịch vụ đang phục vụ người dùng. Nếu một bản có URL mặc định thật, cô lập egress và xác nhận endpoint thử trước khi chạy. Không ghép mã, tạo patch mới, sửa test hoặc thay đổi nhánh sản phẩm.
+
+### AI App / CLI · W04, kiểm Shop trên Docker Windows
+
+1. Dùng Chrome với GoTrue, PostgREST, PostgreSQL thật. Tách DB sạch 27/28/29 theo [provenance W03](../web/20261217T113302Z-web/migration-provenance.txt). Dùng bản web R3.2 và web main hiện tại, kiểm sáu cặp web × DB. Mỗi cặp ghi tải danh mục, giá, khả năng mở xác nhận, RPC thật, thông báo và thay đổi ví/ledger/ownership. Các thao tác chỉ với dữ liệu giả. DB 28 chỉ dùng chẩn đoán. Tách kỳ vọng từ chối đúng, UI cho phép thao tác sai và giao dịch đã ghi. Chọn SKU có thể mua tại mốc đối chứng.
+2. Ưu tiên hòm ở mốc 29. [Web tạo ID mỗi lần gọi](https://github.com/3danhvu-art/co-vua-online/blob/3ee0e95259cf0d43efb2e059c65d07918fbbbc94/web/src/shop/shopV2.ts#L74-L82) và [DB kiểm ID từng yêu cầu](https://github.com/3danhvu-art/co-vua-online/blob/3ee0e95259cf0d43efb2e059c65d07918fbbbc94/supabase/migrations/20261217010000_shop_v2_prices_chests.sql#L286-L324). Chưa kết luận trừ trùng. Tách phát lại cùng ID, làm mất phản hồi sau commit ở gateway QA, hành vi UI khi người chơi quay lại, và một lần chủ động mua mới. Kiểm cả giao dịch hoàn do trùng vật phẩm. Ghi từng ý định, ID ẩn danh, ví trước/sau, debit, refund, vật phẩm, UI và tình trạng khi tải lại. Không tự tính lần mua chủ động mới là lỗi trùng.
+3. Trên DB 29, thử Shop và chốt thưởng một ván đồng thời cho cùng ví giả bằng hai phiên phù hợp. Đối soát ledger và ví, từng khoản thưởng và ownership. Nếu có thể giữ hộp xác nhận qua đổi kệ/giá bằng fixture ngoài mã, so giá hiển thị với số thực trừ. Ghi NOT RUN nếu không tái lập được. Bổ sung quyền EXECUTE của cả sáu RPC recorder/worker tại các mốc DB, kiểm ghi trực tiếp bảng games cả cấp cột. Không lặp lại toàn bộ Phase B.
+4. Đăng ma trận, log và checksum vào `reports/r32/phase-b/<run-id>-w04/`. Báo ngay bằng chứng tổn thất hoặc sai lệch dữ liệu sau khi lọc, không tự sửa.
+
+### AI Web · W02, kiểm hai frontend và tương thích với main
+
+1. Bổ sung cặp binary main hiện tại ↔ R3.2 ở cả hai chiều, với cặp cùng bản làm đối chứng. Dùng origin giả trên loopback, chặn truy cập ra dịch vụ thật. Kiểm cấu hình primary/override, biến frontend đầy đủ, trống và thiếu một phần bằng fixture an toàn. Phân biệt cấu hình chọn endpoint, CORS polling, WebSocket và Auth/handshake. Ghi rõ trường hợp chỉ kiểm hàm hoặc adapter. Không lấy việc CORS thành công làm bằng chứng phiên được phép chơi.
+2. Thử tab main cũ, tab R3.2 và reconnect cùng tài khoản khi đang chơi hoặc chờ ACK. Ghi binary, transport, kết quả bắt tay, hành động vào hàng chờ/phòng, quyền giữ phiên và DB. Cặp lệch phải dừng trước khi tạo ván và không chiếm phiên đang chơi. Ghi rõ nếu cấu hình CORS che mất bước thử handshake. Không đổi server để buộc test qua.
+3. Từ dữ liệu, lập bảng tổ hợp frontend/backend có thể dùng cùng nhau, thứ tự chuyển, điều kiện giữ online đóng và phương án quay lui. Với main và R3, chỉ ra cách chứng minh ngừng nhận ván và đếm live/pending từng replica nếu có. Nếu không có, ghi rõ thiếu gì. Không dùng SIGUSR2 của R3.2 trên bản cũ. Đăng vào `reports/r32/web/<run-id>-w02/`. Không làm lại W03.
+
+## Điều kiện quyết định kế tiếp
+
+Điều phối sẽ đối chiếu W02/W04 để quyết định có cần sửa riêng trước khi đề xuất tích hợp hay không. Chưa duyệt thay tiến trình hay migration thật. Còn thiếu phiên bản đích, lịch sử DB thực, cách khóa tạo ván mà vẫn giữ reconnect, số live/pending trên từng replica, đối soát spool, review, ledger và phương án rollback khả thi. Giữ [quy tắc chung](../../README.md), PR2 tạm dừng và dừng trước P04.

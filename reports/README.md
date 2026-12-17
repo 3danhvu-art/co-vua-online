@@ -1,18 +1,20 @@
 # WeirdChess · Bàn giao Gate 01
 
-**17/12/2026 · Gate 01 BLOCKED · Đã nhận Phase B · Chờ bổ sung Stockfish và thử DB riêng · Chưa duyệt phát hành**
+**17/12/2026 · Gate 01 BLOCKED · Đã kiểm Stockfish và W03 · Đang giao W02 và W04 · Chưa duyệt phát hành**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
 ## Việc đang giao
 
-**Đọc [quyết định sau Phase B và phiếu giao việc](r32/coordinator/phase-b-review.md) trước khi bắt đầu.** Ma trận Phase B có 33 PASS, 1 FAIL và 1 NOT RUN. Giữ nguyên patch R3.2. Lượt mới chỉ kiểm tra có mục tiêu trên staging cô lập.
+**Đọc [quyết định sau Stockfish và W03](r32/coordinator/stockfish-w03-review.md) trước khi bắt đầu.** Đã đóng phép đo Stockfish bổ sung trong staging. Giữ FAIL Phase B gốc và FAIL legacy buy_skin sau Shop. Chưa thay candidate, chưa tích hợp main.
 
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI App / CLI | Bổ sung chuỗi thời gian Stockfish cho `r32-ranked-20-retry-targeted`. Dùng log gốc nếu đủ, nếu thiếu chạy lại riêng ca 5+3 mất ACK. | `reports/r32/phase-b/<run-id>/` |
-| AI Web | Phân loại Phase B, đối chiếu 68 đường dẫn và thử riêng phần DB của W03 trên PostgreSQL dùng một lần. Không tích hợp vào candidate. | `reports/r32/web/<run-id>/` |
-| AI điều phối | Đối chiếu hai báo cáo bổ sung theo SHA và công bố quyết định kế tiếp. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+| AI App / CLI | W04. Thử hai web với DB 27/28/29, hòm mất phản hồi, ví khi mua đồng thời nhận thưởng và các quyền RPC còn thiếu. | `reports/r32/phase-b/<run-id>-w04/` |
+| AI Web | W02. Kiểm hai origin giả, binary main và R3.2 hai chiều, session/reconnect và giới hạn chuyển phiên bản. | `reports/r32/web/<run-id>-w02/` |
+| AI điều phối | Đối chiếu kết quả, quyết định bước tiếp theo. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+
+[Stockfish SF-01](r32/phase-b/20261217T113831Z-app-cli-stockfish/report.md) · [Web bổ sung](r32/web/20261217T113302Z-web/report.md) · [W03](r32/web/20261217T113302Z-web/w03-db.md) · [Quyết định Phase B](r32/coordinator/phase-b-review.md)
 
 [Phase B](r32/phase-b/20261217T105630Z-app-cli/report.md) · [Ma trận](r32/phase-b/20261217T105630Z-app-cli/matrix.csv) · [Rà soát Web](r32/web/20261217T105539Z-web/report.md) · [Phase A bổ sung](r32/phase-a/20261217T105630Z-app-cli-supplement/README.md)
 
