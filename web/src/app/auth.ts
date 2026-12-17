@@ -1,7 +1,9 @@
 import type { MessageKey } from '../i18n/messages/vi';
 import type { AuthSubmit } from '../ui/pages';
 
-type AuthResult = { data: { session: unknown }; error: { message: string; code?: string } | null };
+type AuthResult = {
+  data: { session: unknown; user?: { identities?: unknown[] | null } | null };
+  error: { message: string; code?: string } | null };
 
 export type Auth = {
   signInWithPassword(input: { email: string; password: string }): Promise<AuthResult>;
@@ -38,6 +40,12 @@ export async function submitAuth(
           })
         : await auth.signInWithPassword({ email: data.email, password: data.password });
     if (error) return { error: ERRORS[error.code ?? ''] ?? 'authError', notice: null };
+    // Supabase không báo lỗi khi đăng ký lại một email đã xác nhận (chống dò email):
+    // trả về user giả với identities rỗng và KHÔNG gửi email nào. Báo cho người dùng
+    // thay vì bảo họ đi kiểm tra một email không bao giờ tới.
+    if (data.mode === 'signup' && Array.isArray(result.user?.identities) && result.user.identities.length === 0) {
+      return { error: 'thisEmailIsAlreadyRegistered', notice: null };
+    }
     if (!result.session) return { error: null, notice: 'verifyEmailNotice' };
     return { error: null, notice: null };
   } catch {

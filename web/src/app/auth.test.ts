@@ -26,6 +26,20 @@ describe('submitAuth', () => {
     });
     expect(result).toEqual({ error: null, notice: 'verifyEmailNotice' });
   });
+  it('đăng ký lại email đã có tài khoản thì báo email đã đăng ký, không bảo đi kiểm tra email', async () => {
+    const auth = fake({
+      signUp: vi.fn(async () => ({ data: { session: null, user: { identities: [] } }, error: null })),
+    });
+    const result = await submitAuth(auth, { mode: 'signup', name: 'Danh', email: 'a@example.test', password: SECRET });
+    expect(result).toEqual({ error: 'thisEmailIsAlreadyRegistered', notice: null });
+  });
+  it('đăng ký mới (có identity) vẫn nhắc xác nhận email', async () => {
+    const auth = fake({
+      signUp: vi.fn(async () => ({ data: { session: null, user: { identities: [{ provider: 'email' }] } }, error: null })),
+    });
+    const result = await submitAuth(auth, { mode: 'signup', name: 'Danh', email: 'a@example.test', password: SECRET });
+    expect(result).toEqual({ error: null, notice: 'verifyEmailNotice' });
+  });
   it('trả về khóa bản dịch khi thông tin đăng nhập sai', async () => {
     const auth = fake({
       signInWithPassword: vi.fn(async () => ({
