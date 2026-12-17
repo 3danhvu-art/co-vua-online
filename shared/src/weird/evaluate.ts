@@ -191,6 +191,8 @@ function activityScore(state: WeirdState, square: number, piece: Piece, position
   }
 }
 
+export const REVIVE_RESERVE = 15;
+
 function scoreEffects(state: WeirdState, square: number, piece: Piece, position: Position, scores: WeirdFactors) {
   const { zones } = position;
   const { color, type } = piece;
@@ -206,7 +208,7 @@ function scoreEffects(state: WeirdState, square: number, piece: Piece, position:
   if (!held && type !== 'p' && piece.fear > 1) scores.restriction -= type === 'n' ? 6 : 2;
 
   // Dấu chỉ là cơ hội. Cộng vào dự phòng trước khi áp trọng số của ván thẻ.
-  if (piece.revive > 0) scores.reserve += 15;
+  if (piece.revive > 0) scores.reserve += REVIVE_RESERVE;
   scores.weather -= currentBurn(piece);
 }
 
@@ -228,11 +230,16 @@ function sideScore(state: WeirdState, color: Color, position: Position) {
   return scores;
 }
 
-export function positionFactors(state: WeirdState, report?: WeatherThreat[], captureWeight?: number): SideFactors {
+function rawFactors(state: WeirdState, report?: WeatherThreat[], captureWeight?: number): SideFactors {
   const position = inspectBoard(state);
   const scores = { w: sideScore(state, 'w', position), b: sideScore(state, 'b', position) };
   const losses = scoreWeather(state, scores, report);
   scoreTactics(state, position, scores, losses, captureWeight);
+  return scores;
+}
+
+export function positionFactors(state: WeirdState, report?: WeatherThreat[], captureWeight?: number): SideFactors {
+  const scores = rawFactors(state, report, captureWeight);
   scores.w.reserve = cardPotential(state, scores.w.reserve);
   scores.b.reserve = cardPotential(state, scores.b.reserve);
   return scores;
@@ -242,4 +249,15 @@ export function positionFactors(state: WeirdState, report?: WeatherThreat[], cap
 export function evaluateWeirdPosition(state: WeirdState, side: Color): number {
   const scores = positionFactors(state);
   return total(scores[side]) - total(scores[other(side)]);
+}
+
+// A revive mark affects stand-pat only through the owner's reserve.
+// Keep its unrounded subtotal: round(0.75 * (skills + marks)) once.
+export function reviewReserve(state: WeirdState, side: Color) {
+  const scores = rawFactors(state);
+  const enemy = scores[other(side)];
+  enemy.reserve = cardPotential(state, enemy.reserve);
+  const reserve = scores[side].reserve;
+  scores[side].reserve = 0;
+  return { base: total(scores[side]) - total(enemy), reserve };
 }

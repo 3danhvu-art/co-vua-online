@@ -1,5 +1,5 @@
 import type { Color } from '../rules';
-import type { WeirdState } from './board';
+import { rankOf, type WeirdState } from './board';
 import type { GhostInput } from './cards/types';
 import { advanceWeird, isCardAction, isGhostAction, isGhostActive, isMoveAction, legalMoves, playAction, toMoveInput, viewMoves, weirdHintPosition, weirdReviewLeaf, weirdStatus, weirdViewStatus, withSeen,
   type MoveInput, type WeirdAction } from './game';
@@ -8,7 +8,8 @@ import type { WeirdMove } from './moves';
 import { evaluateWeirdPosition, PIECE_VALUE } from './evaluate';
 import { explainPosition, type WeirdBreakdown } from './explain';
 import { mateAfterDefense } from './reviewDanger';
-import { ghostLeafKey, staticProjection } from './reviewLeaves';
+import { distance } from './weather/env';
+import { ghostLeafKey, staticProjection, staticValue, staticScore, type StaticValue } from './reviewLeaves';
 import { tacticalCards } from './reviewCards';
 import { criticalBurn, dangerousPush, imminent, safeHintMoves, tacticalMove, weatherEmergency } from './forcing';
 import { checkTurnLoss, type TurnProof } from './turnTactics';
@@ -165,15 +166,19 @@ export function analyseWeird(
   // A free card may change very little of the resulting board. Share
   // only stand-pat scores, with bounded storage and bounded cache hits.
   const compareCard = reviewCards && input && isCardAction(input);
-  const sharedLeaves = compareCard && afterCard && ['cleanse', 'revive', 'expose'].includes(input.card)
-    ? new Map<string, number>() : undefined;
+  const wide = compareCard && legalMoves(root).length >= 24;
+  const paired = wide && !!afterCard;
+  const revival = paired && input.card === 'revive';
+  const loneKing = paired && root.board.every(p => !p || p.color === side || p.type === 'k');
+  const share = compareCard && !!afterCard && ['cleanse', 'revive', 'expose'].includes(input.card);
+  const sharedLeaves = afterCard && (share || (wide && ['cool', 'reinforce'].includes(input.card)))
+    ? new Map<string, StaticValue>() : undefined;
   const decoys = compareCard && input.card === 'reinforce' ? new Map<string, number>() : undefined;
   const reuseLimit = Math.min(maxNodes, 4096);
   let reused = 0;
-  const wide = compareCard && legalMoves(root).length >= 24;
   const pieces = wide ? root.board.filter(Boolean).length : 0;
   // In crowded positions a revival often leaves the same principal reply.
-  const replies = compareCard && (!sharedLeaves || (wide && pieces > 20 && input.card === 'revive'))
+  const replies = compareCard && (!share || (wide && pieces > 20 && input.card === 'revive'))
     ? new Map<number, Step>() : undefined;
   // Dùng lại trạng thái chiếu và danh sách nước đáp đã tính khi xét kết quả ở vòng đầu.
   // Cùng mốc tàn cuộc với bộ tự đấu. Giữ thứ tự cũ khi còn đông quân.
@@ -217,10 +222,10 @@ export function analyseWeird(
   ): Line | null {
     if (nodes >= limit || (budget && (nodes + reused) % 16 === 0 && now() >= deadline)) return null;
     if (adaptive && nodes === 768 && options.onPublicPreview) options.onPublicPreview(completedResult());
-    const projection = sharedLeaves && !depth && reused < reuseLimit ? staticProjection(position, side) : undefined;
+    const projection = sharedLeaves && !depth && reused < reuseLimit ? staticProjection(position, side, revival) : undefined;
     const saved = projection && sharedLeaves?.get(projection.key);
     if (projection && saved !== undefined) {
-      const hit = cachedLeaf(position, saved + projection.offset, alpha, beta);
+      const hit = cachedLeaf(position, staticScore(position, saved, projection), alpha, beta);
       if (hit) return hit;
     }
     const leaf = !projectWeather && options.evaluate && depth === 0 ? weirdReviewLeaf(position) : undefined;
@@ -256,8 +261,14 @@ export function analyseWeird(
       entry = cache.get(position);
       if (!entry) { entry = { next: new Map() }; cache.set(position, entry); }
     }
+    const standPat = () => {
+      if (!projection || !sharedLeaves) return evaluate(position, side);
+      const value = saved ?? staticValue(position, side, projection);
+      if (!saved && sharedLeaves.size + (decoys?.size ?? 0) < reuseLimit) sharedLeaves.set(projection.key, value);
+      return staticScore(position, value, projection);
+    };
     const staticLine = (): Line => ({
-      score: entry ? (entry.score ??= evaluate(position, side)) : evaluate(position, side), moves: [],
+      score: entry ? (entry.score ??= standPat()) : standPat(), moves: [],
     });
     if (leaf) {
       if (position.cards?.ghost || position.cards?.fog || position.cards?.pendingRevive || !leaf.hasBoardMove) roundSpecial = true;
@@ -272,7 +283,7 @@ export function analyseWeird(
     // Finish that turn (including declining) before evaluating its consequences.
     if (depth === 0 && (extension === 0 || special) && position.extra === null && !position.cards?.pendingRevive) {
       const result = staticLine();
-      if (decoy && decoys && decoys.size < reuseLimit) decoys.set(decoy, result.score);
+      if (decoy && decoys && decoys.size + (sharedLeaves?.size ?? 0) < reuseLimit) decoys.set(decoy, result.score);
       return result;
     }
 
@@ -291,6 +302,9 @@ export function analyseWeird(
     // giữ nước tốt vòng trước. Khi cây rộng và hơn ít nhất một Hậu, thử nước ép trước.
     const forcingMoves = thirdRound && position === root && line.score >= PIECE_VALUE.q
       && nodes + all.length ** 2 > PUBLIC_BASE_NODES ? forcing : undefined;
+    // Break ties by king opposition in lone-king endings. For a revival,
+    // try advanced destinations first without dropping any quiet defense.
+    const king = loneKing && !maximize ? position.board.findIndex(p => p?.type === 'k' && p.color === side) : -1;
     const priority = (move: WeirdMove) => {
       if (thirdRound && position === root && offers?.has(move)) return Infinity;
       if (forcingMoves?.has(move)) return Number.MAX_SAFE_INTEGER;
@@ -299,7 +313,9 @@ export function analyseWeird(
         && move.kind === defense.kind && move.promotion === defense.promotion) return Infinity;
       const rescue = danger && danger.includes(move.from) && !danger.includes(move.to)
         ? PIECE_VALUE[position.board[move.from]!.type] : 0;
-      return orderValue(position, move) + rescue;
+      const tie = king >= 0 ? -distance(move.to, king)
+        : revival ? (position.turn === 'w' ? 1 : -1) * rankOf(move.to) : 0;
+      return orderValue(position, move) + rescue + tie;
     };
     // Không lưu danh sách đã lọc ở lá tĩnh vì vòng sau phải duyệt cả nước yên.
     const choices = (): Step[] => {
@@ -330,7 +346,10 @@ export function analyseWeird(
       ? boardMove(m) && m.from === suggestion.from && m.to === suggestion.to
         && m.kind === suggestion.kind && m.promotion === suggestion.promotion
       : !boardMove(m) && sameReviewAction(m, suggestion));
-    const first = afterCard ? entry?.priority ?? matching : matching ?? entry?.priority;
+    // After a decoy the previous iteration often tries to take the waiting
+    // piece. Prefer the latest refutation only if regenerated on this board.
+    const preferReply = !afterCard || (paired && position.cards?.ghost && !maximize);
+    const first = preferReply ? matching ?? entry?.priority : entry?.priority ?? matching;
     // A wide endgame can hide a quiet mate among dozens of rook or queen moves.
     // Rank previously visited children once, preserving the actual and PV moves.
     let ordered = candidates;
@@ -352,9 +371,6 @@ export function analyseWeird(
       ...ordered.filter(m => m !== actual && m !== first),
     ] : ordered;
     let best = quiet ? staticLine() : undefined;
-    if (best && sharedLeaves && projection && saved === undefined && sharedLeaves.size < reuseLimit) {
-      sharedLeaves.set(projection.key, best.score - projection.offset);
-    }
     if (best) {
       if (maximize) alpha = Math.max(alpha, best.score);
       else beta = Math.min(beta, best.score);
@@ -378,17 +394,29 @@ export function analyseWeird(
       const cost = turnCost(next);
       // Free tactical cards do not advance the turn or the mate distance.
       const distance = afterCard || 'card' in step ? cost : 1;
-      let reply = search(next, Math.max(0, depth - cost), ply + distance, alpha, beta,
-        depth === 0 ? Math.max(0, extension - cost) : extension, position === root && depth === 1 ? move : undefined, turns + cost);
+      // Principal variation search at the two wide roots only. Both start
+      // with a full window. Re-search every improving probe before grading.
+      const probe = paired && (position === root || position === afterCard)
+        && !turns && maximize && !!best && alpha + 1 < beta;
+      const remaining = Math.max(0, depth - cost);
+      const extra = depth === 0 ? Math.max(0, extension - cost) : extension;
+      let reply = search(next, remaining, ply + distance, alpha, probe ? alpha + 1 : beta,
+        extra, position === root && depth === 1 ? move : undefined, turns + cost);
+      if (probe && reply && reply.score > alpha && reply.score < beta) {
+        reply = search(next, remaining, ply + distance, alpha, beta, extra, undefined, turns + cost);
+      }
       if (!reply) return null;
       // At the horizon, look one move further after a forced defense.
       // A mating reply only makes this choice worse for the mover. Skip the
       // probe when its ordinary score already loses the comparison.
       // When the root itself has few moves, check alternatives as well:
       // losing all of them is different from missing a safe escape.
-      if (reviewCards && depth === 1 && turns >= 2 && !forced
+      // Only a few decoys remain. Each changes the attacker's view, so
+      // probe the next check on its own state, including the pass.
+      const limitedGhost = forced && 'ghost' in step && candidates.length <= 4;
+      if (reviewCards && depth === 1 && turns >= 2 && (!forced || limitedGhost)
         && cost === 1 && next.turn !== position.turn
-        && ((!legal.length && 'card' in step) || (move && (legal.length === 1 || narrowRoot)
+        && (limitedGhost || (!legal.length && 'card' in step) || (move && (legal.length === 1 || narrowRoot)
           && (maximize ? -reply.score : reply.score) >= PIECE_VALUE.q))
         && (maximize ? reply.score > alpha : reply.score < beta) && Math.abs(reply.score) < MATE / 2) {
         const check = mateAfterDefense(next, visitCheck);

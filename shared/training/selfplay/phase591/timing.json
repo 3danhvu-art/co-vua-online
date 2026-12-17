@@ -1,0 +1,466 @@
+[
+  {
+    "pass": 0,
+    "version": "5.9",
+    "beforeMiB": 18.51,
+    "endMiB": 72.79,
+    "afterGCMiB": 18.48,
+    "gcMs": 228.2,
+    "rows": [
+      {
+        "id": 9037,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 0,
+        "wallMs": 1628,
+        "cpuMs": 1865
+      },
+      {
+        "id": 12268,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 30,
+        "wallMs": 738,
+        "cpuMs": 873
+      },
+      {
+        "id": 12514,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 1441,
+        "wallMs": 572,
+        "cpuMs": 693
+      },
+      {
+        "id": 12839,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 746,
+        "wallMs": 1220,
+        "cpuMs": 1517
+      },
+      {
+        "id": 12842,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 876,
+        "wallMs": 1253,
+        "cpuMs": 1509
+      },
+      {
+        "id": 12772,
+        "depth": 3,
+        "nodes": 1482,
+        "hits": 0,
+        "wallMs": 314,
+        "cpuMs": 344
+      }
+    ]
+  },
+  {
+    "pass": 0,
+    "version": "5.9.1",
+    "beforeMiB": 18.52,
+    "endMiB": 90.63,
+    "afterGCMiB": 18.59,
+    "gcMs": 237.1,
+    "rows": [
+      {
+        "id": 9037,
+        "depth": 3,
+        "nodes": 3851,
+        "hits": 793,
+        "wallMs": 1732,
+        "cpuMs": 2055
+      },
+      {
+        "id": 12268,
+        "depth": 3,
+        "nodes": 4053,
+        "hits": 1441,
+        "wallMs": 1477,
+        "cpuMs": 1615
+      },
+      {
+        "id": 12514,
+        "depth": 3,
+        "nodes": 4069,
+        "hits": 1892,
+        "wallMs": 635,
+        "cpuMs": 891
+      },
+      {
+        "id": 12839,
+        "depth": 3,
+        "nodes": 3347,
+        "hits": 2029,
+        "wallMs": 975,
+        "cpuMs": 1180
+      },
+      {
+        "id": 12842,
+        "depth": 3,
+        "nodes": 3204,
+        "hits": 2290,
+        "wallMs": 910,
+        "cpuMs": 1042
+      },
+      {
+        "id": 12772,
+        "depth": 3,
+        "nodes": 1703,
+        "hits": 0,
+        "wallMs": 218,
+        "cpuMs": 262
+      }
+    ]
+  },
+  {
+    "pass": 1,
+    "version": "5.9.1",
+    "beforeMiB": 18.64,
+    "endMiB": 120.94,
+    "afterGCMiB": 18.62,
+    "gcMs": 282.2,
+    "rows": [
+      {
+        "id": 9037,
+        "depth": 3,
+        "nodes": 3851,
+        "hits": 793,
+        "wallMs": 1573,
+        "cpuMs": 1803
+      },
+      {
+        "id": 12268,
+        "depth": 3,
+        "nodes": 4053,
+        "hits": 1441,
+        "wallMs": 1320,
+        "cpuMs": 1445
+      },
+      {
+        "id": 12514,
+        "depth": 3,
+        "nodes": 4069,
+        "hits": 1892,
+        "wallMs": 592,
+        "cpuMs": 781
+      },
+      {
+        "id": 12839,
+        "depth": 3,
+        "nodes": 3347,
+        "hits": 2029,
+        "wallMs": 956,
+        "cpuMs": 1246
+      },
+      {
+        "id": 12842,
+        "depth": 3,
+        "nodes": 3204,
+        "hits": 2290,
+        "wallMs": 954,
+        "cpuMs": 1059
+      },
+      {
+        "id": 12772,
+        "depth": 3,
+        "nodes": 1703,
+        "hits": 0,
+        "wallMs": 251,
+        "cpuMs": 326
+      }
+    ]
+  },
+  {
+    "pass": 1,
+    "version": "5.9",
+    "beforeMiB": 18.66,
+    "endMiB": 88.58,
+    "afterGCMiB": 18.82,
+    "gcMs": 230.7,
+    "rows": [
+      {
+        "id": 9037,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 0,
+        "wallMs": 1529,
+        "cpuMs": 1812
+      },
+      {
+        "id": 12268,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 30,
+        "wallMs": 749,
+        "cpuMs": 963
+      },
+      {
+        "id": 12514,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 1441,
+        "wallMs": 602,
+        "cpuMs": 682
+      },
+      {
+        "id": 12839,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 746,
+        "wallMs": 1066,
+        "cpuMs": 1358
+      },
+      {
+        "id": 12842,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 876,
+        "wallMs": 1165,
+        "cpuMs": 1387
+      },
+      {
+        "id": 12772,
+        "depth": 3,
+        "nodes": 1482,
+        "hits": 0,
+        "wallMs": 216,
+        "cpuMs": 277
+      }
+    ]
+  },
+  {
+    "pass": 2,
+    "version": "5.9",
+    "beforeMiB": 18.87,
+    "endMiB": 74.82,
+    "afterGCMiB": 18.94,
+    "gcMs": 219.6,
+    "rows": [
+      {
+        "id": 9037,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 0,
+        "wallMs": 1550,
+        "cpuMs": 1850
+      },
+      {
+        "id": 12268,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 30,
+        "wallMs": 820,
+        "cpuMs": 976
+      },
+      {
+        "id": 12514,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 1441,
+        "wallMs": 631,
+        "cpuMs": 753
+      },
+      {
+        "id": 12839,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 746,
+        "wallMs": 1111,
+        "cpuMs": 1428
+      },
+      {
+        "id": 12842,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 876,
+        "wallMs": 1224,
+        "cpuMs": 1413
+      },
+      {
+        "id": 12772,
+        "depth": 3,
+        "nodes": 1482,
+        "hits": 0,
+        "wallMs": 187,
+        "cpuMs": 234
+      }
+    ]
+  },
+  {
+    "pass": 2,
+    "version": "5.9.1",
+    "beforeMiB": 18.98,
+    "endMiB": 121.32,
+    "afterGCMiB": 18.88,
+    "gcMs": 245.9,
+    "rows": [
+      {
+        "id": 9037,
+        "depth": 3,
+        "nodes": 3851,
+        "hits": 793,
+        "wallMs": 1802,
+        "cpuMs": 2086
+      },
+      {
+        "id": 12268,
+        "depth": 3,
+        "nodes": 4053,
+        "hits": 1441,
+        "wallMs": 1445,
+        "cpuMs": 1630
+      },
+      {
+        "id": 12514,
+        "depth": 3,
+        "nodes": 4069,
+        "hits": 1892,
+        "wallMs": 618,
+        "cpuMs": 848
+      },
+      {
+        "id": 12839,
+        "depth": 3,
+        "nodes": 3347,
+        "hits": 2029,
+        "wallMs": 766,
+        "cpuMs": 1012
+      },
+      {
+        "id": 12842,
+        "depth": 3,
+        "nodes": 3204,
+        "hits": 2290,
+        "wallMs": 1000,
+        "cpuMs": 1129
+      },
+      {
+        "id": 12772,
+        "depth": 3,
+        "nodes": 1703,
+        "hits": 0,
+        "wallMs": 249,
+        "cpuMs": 316
+      }
+    ]
+  },
+  {
+    "pass": 3,
+    "version": "5.9.1",
+    "beforeMiB": 18.92,
+    "endMiB": 129.34,
+    "afterGCMiB": 19.05,
+    "gcMs": 230.3,
+    "rows": [
+      {
+        "id": 9037,
+        "depth": 3,
+        "nodes": 3851,
+        "hits": 793,
+        "wallMs": 1538,
+        "cpuMs": 1766
+      },
+      {
+        "id": 12268,
+        "depth": 3,
+        "nodes": 4053,
+        "hits": 1441,
+        "wallMs": 1317,
+        "cpuMs": 1410
+      },
+      {
+        "id": 12514,
+        "depth": 3,
+        "nodes": 4069,
+        "hits": 1892,
+        "wallMs": 581,
+        "cpuMs": 777
+      },
+      {
+        "id": 12839,
+        "depth": 3,
+        "nodes": 3347,
+        "hits": 2029,
+        "wallMs": 757,
+        "cpuMs": 1072
+      },
+      {
+        "id": 12842,
+        "depth": 3,
+        "nodes": 3204,
+        "hits": 2290,
+        "wallMs": 1049,
+        "cpuMs": 1191
+      },
+      {
+        "id": 12772,
+        "depth": 3,
+        "nodes": 1703,
+        "hits": 0,
+        "wallMs": 280,
+        "cpuMs": 387
+      }
+    ]
+  },
+  {
+    "pass": 3,
+    "version": "5.9",
+    "beforeMiB": 19.1,
+    "endMiB": 93.4,
+    "afterGCMiB": 19.11,
+    "gcMs": 216.6,
+    "rows": [
+      {
+        "id": 9037,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 0,
+        "wallMs": 1579,
+        "cpuMs": 1857
+      },
+      {
+        "id": 12268,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 30,
+        "wallMs": 805,
+        "cpuMs": 1044
+      },
+      {
+        "id": 12514,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 1441,
+        "wallMs": 602,
+        "cpuMs": 692
+      },
+      {
+        "id": 12839,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 746,
+        "wallMs": 990,
+        "cpuMs": 1270
+      },
+      {
+        "id": 12842,
+        "depth": 2,
+        "nodes": 4096,
+        "hits": 876,
+        "wallMs": 1085,
+        "cpuMs": 1293
+      },
+      {
+        "id": 12772,
+        "depth": 3,
+        "nodes": 1482,
+        "hits": 0,
+        "wallMs": 178,
+        "cpuMs": 226
+      }
+    ]
+  }
+]

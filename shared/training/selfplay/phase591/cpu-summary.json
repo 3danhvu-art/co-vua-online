@@ -1,0 +1,670 @@
+[
+  {
+    "rate": 1,
+    "workerRatios": [
+      0.97,
+      1.02
+    ],
+    "runs": 18,
+    "reachedThree": 18,
+    "fps": {
+      "min": 60,
+      "median": 60,
+      "max": 60
+    },
+    "firstMs": {
+      "min": 49,
+      "median": 143,
+      "max": 659
+    },
+    "elapsed": {
+      "min": 171,
+      "median": 4012.5,
+      "max": 4046
+    },
+    "worstP95": 16.8,
+    "worstP99": 16.8,
+    "over50": 0,
+    "positions": [
+      {
+        "id": 12711,
+        "firstMs": {
+          "min": 105,
+          "median": 141,
+          "max": 149
+        },
+        "ms": {
+          "min": 2230,
+          "median": 2314,
+          "max": 2512
+        },
+        "depth": {
+          "min": 16,
+          "median": 16,
+          "max": 16
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 12977,
+        "firstMs": {
+          "min": 539,
+          "median": 615,
+          "max": 659
+        },
+        "ms": {
+          "min": 4015,
+          "median": 4022,
+          "max": 4046
+        },
+        "depth": {
+          "min": 5,
+          "median": 5,
+          "max": 5
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 13383,
+        "firstMs": {
+          "min": 49,
+          "median": 63,
+          "max": 76
+        },
+        "ms": {
+          "min": 171,
+          "median": 196,
+          "max": 197
+        },
+        "depth": {
+          "min": 16,
+          "median": 16,
+          "max": 16
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 13457,
+        "firstMs": {
+          "min": 128,
+          "median": 145,
+          "max": 154
+        },
+        "ms": {
+          "min": 4011,
+          "median": 4012,
+          "max": 4015
+        },
+        "depth": {
+          "min": 5,
+          "median": 5,
+          "max": 5
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 12268,
+        "firstMs": {
+          "min": 83,
+          "median": 93,
+          "max": 102
+        },
+        "ms": {
+          "min": 4013,
+          "median": 4016,
+          "max": 4017
+        },
+        "depth": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 12772,
+        "firstMs": {
+          "min": 572,
+          "median": 600,
+          "max": 604
+        },
+        "ms": {
+          "min": 4012,
+          "median": 4015,
+          "max": 4016
+        },
+        "depth": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      }
+    ]
+  },
+  {
+    "rate": 2,
+    "workerRatios": [
+      1.94,
+      2.34
+    ],
+    "runs": 18,
+    "reachedThree": 18,
+    "fps": {
+      "min": 59.5,
+      "median": 60,
+      "max": 60
+    },
+    "firstMs": {
+      "min": 89,
+      "median": 272,
+      "max": 880
+    },
+    "elapsed": {
+      "min": 311,
+      "median": 4028.5,
+      "max": 4054
+    },
+    "worstP95": 16.8,
+    "worstP99": 16.8,
+    "over50": 1,
+    "positions": [
+      {
+        "id": 12711,
+        "firstMs": {
+          "min": 206,
+          "median": 254,
+          "max": 264
+        },
+        "ms": {
+          "min": 4030,
+          "median": 4038,
+          "max": 4043
+        },
+        "depth": {
+          "min": 3,
+          "median": 3,
+          "max": 3
+        },
+        "fps": {
+          "min": 59.5,
+          "median": 59.8,
+          "max": 60
+        }
+      },
+      {
+        "id": 12977,
+        "firstMs": {
+          "min": 809,
+          "median": 850,
+          "max": 880
+        },
+        "ms": {
+          "min": 4023,
+          "median": 4026,
+          "max": 4028
+        },
+        "depth": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 13383,
+        "firstMs": {
+          "min": 89,
+          "median": 117,
+          "max": 124
+        },
+        "ms": {
+          "min": 311,
+          "median": 359,
+          "max": 379
+        },
+        "depth": {
+          "min": 16,
+          "median": 16,
+          "max": 16
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 13457,
+        "firstMs": {
+          "min": 280,
+          "median": 315,
+          "max": 414
+        },
+        "ms": {
+          "min": 4025,
+          "median": 4029,
+          "max": 4034
+        },
+        "depth": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 12268,
+        "firstMs": {
+          "min": 193,
+          "median": 200,
+          "max": 232
+        },
+        "ms": {
+          "min": 4030,
+          "median": 4036,
+          "max": 4054
+        },
+        "depth": {
+          "min": 3,
+          "median": 3,
+          "max": 3
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 12772,
+        "firstMs": {
+          "min": 657,
+          "median": 658,
+          "max": 672
+        },
+        "ms": {
+          "min": 4025,
+          "median": 4027,
+          "max": 4031
+        },
+        "depth": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "fps": {
+          "min": 59.5,
+          "median": 60,
+          "max": 60
+        }
+      }
+    ]
+  },
+  {
+    "rate": 4,
+    "workerRatios": [
+      4.08,
+      4.07
+    ],
+    "runs": 18,
+    "reachedThree": 9,
+    "fps": {
+      "min": 58,
+      "median": 59.5,
+      "max": 60
+    },
+    "firstMs": {
+      "min": 271,
+      "median": 600.5,
+      "max": 1135
+    },
+    "elapsed": {
+      "min": 774,
+      "median": 4071,
+      "max": 4133
+    },
+    "worstP95": 16.8,
+    "worstP99": 33.4,
+    "over50": 1,
+    "positions": [
+      {
+        "id": 12711,
+        "firstMs": {
+          "min": 464,
+          "median": 472,
+          "max": 567
+        },
+        "ms": {
+          "min": 4073,
+          "median": 4105,
+          "max": 4114
+        },
+        "depth": {
+          "min": 2,
+          "median": 2,
+          "max": 2
+        },
+        "fps": {
+          "min": 59,
+          "median": 59.5,
+          "max": 60
+        }
+      },
+      {
+        "id": 12977,
+        "firstMs": {
+          "min": 969,
+          "median": 1021,
+          "max": 1135
+        },
+        "ms": {
+          "min": 4069,
+          "median": 4073,
+          "max": 4133
+        },
+        "depth": {
+          "min": 2,
+          "median": 2,
+          "max": 2
+        },
+        "fps": {
+          "min": 58.5,
+          "median": 59.8,
+          "max": 59.8
+        }
+      },
+      {
+        "id": 13383,
+        "firstMs": {
+          "min": 271,
+          "median": 298,
+          "max": 299
+        },
+        "ms": {
+          "min": 774,
+          "median": 812,
+          "max": 847
+        },
+        "depth": {
+          "min": 16,
+          "median": 16,
+          "max": 16
+        },
+        "fps": {
+          "min": 60,
+          "median": 60,
+          "max": 60
+        }
+      },
+      {
+        "id": 13457,
+        "firstMs": {
+          "min": 634,
+          "median": 659,
+          "max": 709
+        },
+        "ms": {
+          "min": 4053,
+          "median": 4063,
+          "max": 4078
+        },
+        "depth": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "fps": {
+          "min": 58,
+          "median": 59,
+          "max": 59.3
+        }
+      },
+      {
+        "id": 12268,
+        "firstMs": {
+          "min": 419,
+          "median": 444,
+          "max": 510
+        },
+        "ms": {
+          "min": 4055,
+          "median": 4084,
+          "max": 4094
+        },
+        "depth": {
+          "min": 2,
+          "median": 2,
+          "max": 2
+        },
+        "fps": {
+          "min": 59.3,
+          "median": 59.5,
+          "max": 59.8
+        }
+      },
+      {
+        "id": 12772,
+        "firstMs": {
+          "min": 703,
+          "median": 724,
+          "max": 741
+        },
+        "ms": {
+          "min": 4052,
+          "median": 4057,
+          "max": 4093
+        },
+        "depth": {
+          "min": 3,
+          "median": 3,
+          "max": 3
+        },
+        "fps": {
+          "min": 59.3,
+          "median": 59.5,
+          "max": 59.8
+        }
+      }
+    ]
+  },
+  {
+    "rate": 6,
+    "workerRatios": [
+      6.45,
+      7.08
+    ],
+    "runs": 18,
+    "reachedThree": 9,
+    "fps": {
+      "min": 39.6,
+      "median": 41.45,
+      "max": 44.2
+    },
+    "firstMs": {
+      "min": 426,
+      "median": 787,
+      "max": 1400
+    },
+    "elapsed": {
+      "min": 1171,
+      "median": 4107,
+      "max": 4233
+    },
+    "worstP95": 33.4,
+    "worstP99": 49.9,
+    "over50": 0,
+    "positions": [
+      {
+        "id": 12711,
+        "firstMs": {
+          "min": 751,
+          "median": 831,
+          "max": 963
+        },
+        "ms": {
+          "min": 4110,
+          "median": 4182,
+          "max": 4233
+        },
+        "depth": {
+          "min": 2,
+          "median": 2,
+          "max": 2
+        },
+        "fps": {
+          "min": 41.2,
+          "median": 41.5,
+          "max": 41.9
+        }
+      },
+      {
+        "id": 12977,
+        "firstMs": {
+          "min": 1299,
+          "median": 1339,
+          "max": 1400
+        },
+        "ms": {
+          "min": 4131,
+          "median": 4144,
+          "max": 4177
+        },
+        "depth": {
+          "min": 2,
+          "median": 2,
+          "max": 2
+        },
+        "fps": {
+          "min": 41.4,
+          "median": 41.8,
+          "max": 42.5
+        }
+      },
+      {
+        "id": 13383,
+        "firstMs": {
+          "min": 426,
+          "median": 428,
+          "max": 544
+        },
+        "ms": {
+          "min": 1171,
+          "median": 1328,
+          "max": 1353
+        },
+        "depth": {
+          "min": 16,
+          "median": 16,
+          "max": 16
+        },
+        "fps": {
+          "min": 41.5,
+          "median": 41.9,
+          "max": 44.2
+        }
+      },
+      {
+        "id": 13457,
+        "firstMs": {
+          "min": 764,
+          "median": 773,
+          "max": 806
+        },
+        "ms": {
+          "min": 4094,
+          "median": 4107,
+          "max": 4155
+        },
+        "depth": {
+          "min": 4,
+          "median": 4,
+          "max": 4
+        },
+        "fps": {
+          "min": 39.6,
+          "median": 40.2,
+          "max": 41.6
+        }
+      },
+      {
+        "id": 12268,
+        "firstMs": {
+          "min": 678,
+          "median": 684,
+          "max": 829
+        },
+        "ms": {
+          "min": 4107,
+          "median": 4107,
+          "max": 4176
+        },
+        "depth": {
+          "min": 2,
+          "median": 2,
+          "max": 2
+        },
+        "fps": {
+          "min": 40.1,
+          "median": 40.8,
+          "max": 41
+        }
+      },
+      {
+        "id": 12772,
+        "firstMs": {
+          "min": 771,
+          "median": 801,
+          "max": 837
+        },
+        "ms": {
+          "min": 4072,
+          "median": 4098,
+          "max": 4099
+        },
+        "depth": {
+          "min": 3,
+          "median": 3,
+          "max": 3
+        },
+        "fps": {
+          "min": 40.5,
+          "median": 40.9,
+          "max": 41.5
+        }
+      }
+    ]
+  }
+]

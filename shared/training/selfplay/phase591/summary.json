@@ -1,0 +1,180 @@
+{
+  "baseline": "d2f8042592b728ad130084a854db28d57c04fcb1",
+  "games": 800,
+  "pairs": 400,
+  "publicUnchanged": 393,
+  "review": {
+    "samples": 393,
+    "cards": 231,
+    "before": {
+      "depth": {
+        "1": 8,
+        "2": 42,
+        "3": 343
+      },
+      "nodes": 416395,
+      "hits": 73922,
+      "visits": 490317,
+      "over4096WithHits": 15
+    },
+    "after": {
+      "depth": {
+        "1": 8,
+        "2": 37,
+        "3": 348
+      },
+      "nodes": 397760,
+      "hits": 89673,
+      "visits": 487433,
+      "over4096WithHits": 11
+    },
+    "lower": [],
+    "immediate": 8,
+    "forcedLoss": 37,
+    "retained": [
+      12023,
+      12048,
+      12098,
+      12250,
+      12303,
+      12336,
+      12373,
+      12423,
+      12551,
+      12591,
+      12676,
+      12743,
+      12802,
+      12977,
+      12986,
+      13042,
+      13271,
+      13405,
+      13450,
+      13457,
+      13466,
+      13577,
+      13669,
+      13673,
+      13717,
+      13815
+    ],
+    "recovered": [
+      {
+        "id": 9037,
+        "card": "cool",
+        "oldNodes": 4413,
+        "depth": 3,
+        "nodes": 3851,
+        "hits": 793,
+        "score": 72,
+        "played": 72,
+        "hold": 36,
+        "best": null
+      },
+      {
+        "id": 12268,
+        "card": "reinforce",
+        "oldNodes": 9685,
+        "depth": 3,
+        "nodes": 4053,
+        "hits": 1441,
+        "score": 1890,
+        "played": 1890,
+        "hold": 1725,
+        "best": null
+      },
+      {
+        "id": 12514,
+        "card": "cleanse",
+        "oldNodes": 4527,
+        "depth": 3,
+        "nodes": 4069,
+        "hits": 1892,
+        "score": 2370,
+        "played": 2370,
+        "hold": 2364,
+        "best": null
+      },
+      {
+        "id": 12839,
+        "card": "revive",
+        "oldNodes": 4443,
+        "depth": 3,
+        "nodes": 3347,
+        "hits": 2029,
+        "score": 2104,
+        "played": 2104,
+        "hold": 2094,
+        "best": null
+      },
+      {
+        "id": 12842,
+        "card": "revive",
+        "oldNodes": 5787,
+        "depth": 3,
+        "nodes": 3204,
+        "hits": 2290,
+        "score": 2760,
+        "played": 2760,
+        "hold": 2760,
+        "best": {
+          "from": "b7",
+          "to": "b1",
+          "via": "normal"
+        }
+      }
+    ],
+    "changed": [
+      {
+        "id": 12442,
+        "before": -600,
+        "after": -99996,
+        "hold": -1280,
+        "control": -99996
+      },
+      {
+        "id": 12772,
+        "before": -2037,
+        "after": -99996,
+        "hold": -2267,
+        "control": -99996
+      },
+      {
+        "id": 13108,
+        "before": -1752,
+        "after": -99996,
+        "hold": -99996,
+        "control": -99996
+      },
+      {
+        "id": 13453,
+        "before": -1149,
+        "after": -99996,
+        "control": -99996
+      },
+      {
+        "id": 13535,
+        "before": -2185,
+        "after": -99996,
+        "hold": -2002,
+        "control": -99996
+      },
+      {
+        "id": 13601,
+        "before": -2654,
+        "after": -99996,
+        "hold": -2858,
+        "control": -99996
+      }
+    ],
+    "changedBestAtEqualDepth": [
+      12442,
+      12772,
+      13071,
+      13108,
+      13601,
+      13751
+    ]
+  }
+}

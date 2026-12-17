@@ -1,0 +1,263 @@
+[
+  {
+    "id": 50000,
+    "seed": 33100000,
+    "hash": "c999d8ed5fd7a9e439163b1bd511d3326de961f73750f781b4a3b0fad70542fd",
+    "ply": 4,
+    "played": {
+      "card": "revive",
+      "targets": [
+        "b2"
+      ],
+      "hand": 0
+    },
+    "before": 2,
+    "after": 2,
+    "matchedDepth": 2
+  },
+  {
+    "id": 50001,
+    "seed": 33100000,
+    "hash": "389f3562277b213440c34402f23135f0de816e726eded61249970607f7378e89",
+    "ply": 10,
+    "played": {
+      "card": "revive",
+      "targets": [
+        "d1"
+      ],
+      "hand": 0
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50002,
+    "seed": 33101004,
+    "hash": "ed32f7c4ad7ba073c25603daa31d42c229ae39e2d3bb88bae7b3846f67c3da04",
+    "ply": 9,
+    "played": {
+      "card": "cool",
+      "targets": [
+        "e8"
+      ],
+      "hand": 0
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50003,
+    "seed": 33101004,
+    "hash": "b9ead8755ecaae3d125bec98009ef11b37152098086a6ad5b22e6a6b86376ea5",
+    "ply": 5,
+    "played": {
+      "card": "cool",
+      "targets": [
+        "b8"
+      ],
+      "hand": 0
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50004,
+    "seed": 33102002,
+    "hash": "29da83da38017c26510483caed3d5d9a9dd2de8ac0745e83ab538e758406fa04",
+    "ply": 12,
+    "played": {
+      "card": "revive",
+      "targets": [
+        "a3"
+      ],
+      "hand": 2
+    },
+    "before": 2,
+    "after": 2,
+    "matchedDepth": 2
+  },
+  {
+    "id": 50005,
+    "seed": 33102002,
+    "hash": "a7c2effd96a53df1c303fc541e1353a5636093260a6c6403f4705fefce9f49bd",
+    "ply": 4,
+    "played": {
+      "card": "cool",
+      "targets": [
+        "e7"
+      ],
+      "hand": 1
+    },
+    "before": 2,
+    "after": 2,
+    "matchedDepth": 2
+  },
+  {
+    "id": 50006,
+    "seed": 33103003,
+    "hash": "c3b321e63e899e17947c412037db81fa43d108c4c40513019e17df2d535fb561",
+    "ply": 4,
+    "played": {
+      "card": "reinforce",
+      "targets": [
+        "h3"
+      ],
+      "hand": 2,
+      "piece": "r"
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50007,
+    "seed": 33103003,
+    "hash": "428c4212a62db898d465986e5ea0b4933613eda66808ad052b24cdf7f8e80323",
+    "ply": 4,
+    "played": {
+      "card": "reinforce",
+      "targets": [
+        "d3"
+      ],
+      "hand": 2,
+      "piece": "q"
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50008,
+    "seed": 33104003,
+    "hash": "cfa770a1e167937754ad2ef123342450e898fb73e6f248a65bf9f68fb0f24e12",
+    "ply": 7,
+    "played": {
+      "card": "reinforce",
+      "targets": [
+        "e7"
+      ],
+      "hand": 1,
+      "piece": "n"
+    },
+    "before": 2,
+    "after": 3,
+    "matchedDepth": 2
+  },
+  {
+    "id": 50009,
+    "seed": 33104003,
+    "hash": "3794283f2e16545cf8e227c3f227292c6a5f31d2d882fb5d0dc7c7e5d11f3041",
+    "ply": 5,
+    "played": {
+      "card": "reinforce",
+      "targets": [
+        "a6"
+      ],
+      "hand": 1,
+      "piece": "q"
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50010,
+    "seed": 33105000,
+    "hash": "b61030064ac30eb391e16a4e855fa87ad53f7f4d4fecb3120d805fee9af75fd2",
+    "ply": 5,
+    "played": {
+      "card": "cool",
+      "targets": [
+        "d8"
+      ],
+      "hand": 2
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50011,
+    "seed": 33105000,
+    "hash": "87c59e3fd796d1bfface4f715dd6a7c0a061861a08e7dbe0b03207612cb18a7a",
+    "ply": 7,
+    "played": {
+      "card": "cool",
+      "targets": [
+        "c8"
+      ],
+      "hand": 2
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50012,
+    "seed": 33106003,
+    "hash": "67da4e3b32d2694f3118f43e3522fc3740df93805b686612812e5451bfd8a2b1",
+    "ply": 4,
+    "played": {
+      "card": "revive",
+      "targets": [
+        "g1"
+      ],
+      "hand": 1
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50013,
+    "seed": 33106003,
+    "hash": "e6f04744edf21d9b64a18e6807fcf1fb46a93eab7196709d7b8503e92d8bba09",
+    "ply": 4,
+    "played": {
+      "card": "revive",
+      "targets": [
+        "g2"
+      ],
+      "hand": 1
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50014,
+    "seed": 33107000,
+    "hash": "3e6b9b35da58c98efc703aa0a0ee1a383e074803f6dfb6323b7f457e65e33eb6",
+    "ply": 10,
+    "played": {
+      "card": "reinforce",
+      "targets": [
+        "d3"
+      ],
+      "hand": 1,
+      "piece": "n"
+    },
+    "before": 3,
+    "after": 3,
+    "matchedDepth": 3
+  },
+  {
+    "id": 50015,
+    "seed": 33107000,
+    "hash": "5dc57571c5154eb65e7d2eb43e0438f1725039864aaa5d69bde9d38c62582516",
+    "ply": 4,
+    "played": {
+      "card": "cool",
+      "targets": [
+        "e8"
+      ],
+      "hand": 2
+    },
+    "before": 2,
+    "after": 2,
+    "matchedDepth": 2
+  }
+]

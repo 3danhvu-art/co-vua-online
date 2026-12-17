@@ -3,7 +3,7 @@ import { withCards, withHand } from './cards/test-utils';
 import { analyseWeird, type WeirdAnalysis } from './engine';
 import { evaluateWeirdPosition } from './evaluate';
 import { advanceWeird, legalMoves, playAction } from './game';
-import { staticProjection } from './reviewLeaves';
+import { staticProjection, staticValue, staticScore } from './reviewLeaves';
 import { setup, withWeather } from './test-utils';
 
 const fen = 'r6k/8/8/8/8/8/5PPP/1N4K1 w - - 0 1';
@@ -75,4 +75,15 @@ describe('Dùng lại điểm tĩnh khi so sánh thẻ', () => {
     expect(timed).toMatchObject({ depth: 2, score: rounds[1].score, keepCard: rounds[1].keepCard,
       playedScore: rounds[1].playedScore });
   });
+});
+
+it('làm tròn dự phòng sau khi cộng dấu Phục Sinh và kỹ năng của đúng phe', () => {
+  const make = (revive: number) => withCards(setup('r6k/8/8/8/8/8/5PPP/1N4K1 w - - 0 1',
+    { b1: ['boom'], a8: ['shield'] }, { b1: { revive }, f2: { revive: 1 }, a8: { revive: 1 } }));
+  const unmarked = make(0), marked = make(2);
+  const a = staticProjection(unmarked, 'w', true)!, b = staticProjection(marked, 'w', true)!;
+  expect(b.key).toEqual(a.key);
+  expect(staticProjection(marked, 'b', true)!.key).not.toBe(staticProjection(unmarked, 'b', true)!.key);
+  expect(staticScore(marked, staticValue(unmarked, 'w', a), b)).toBe(evaluateWeirdPosition(marked, 'w'));
+  expect(staticScore(unmarked, staticValue(marked, 'w', b), a)).toBe(evaluateWeirdPosition(unmarked, 'w'));
 });

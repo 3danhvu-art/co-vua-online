@@ -56,3 +56,19 @@ describe('Review ở giới hạn độ sâu', () => {
     expect(analyseWeird(repeated, opts).playedScore).toBe(0);
   });
 });
+
+it('Trợ Quân không che được chiếu hết sau một lượt chỉ có thể bỏ nước giả', () => {
+  const board = setup('3r4/8/1p6/1P6/3knn1p/6p1/r7/2K5 w - - 1 64',
+    { c1: ['quick'], b6: ['boom'], d8: ['castle'] });
+  const state = withHand(withHand(board, 'w', ['weaken','reinforce'], { queue: [], played: 8, energy: 5 }),
+    'b', [], { queue: [], played: 10 });
+  const played = { card: 'reinforce', hand: 1, targets: ['b2'], piece: 'q' } as const;
+  const opts = { mode: 'review', profile: 'browser', now: () => 0, played, maxDepth: 3, maxNodes: 4096 } as const;
+  const r = analyseWeird(state, opts);
+  expect(r.depth).toBe(3);
+  expect(r.playedScore).toBe(-99996);
+  expect(r.keepCard?.score).toBeGreaterThan(r.playedScore!);
+  expect(r.playedActionLine).toMatchObject([played, { ghost: null }, { from: 'd4', to: 'd3' },
+    { ghost: null }, { from: 'a2', to: 'a1' }]);
+  expect(weirdStatus(r.playedActionLine!.reduce(apply, state))).toEqual({over:true, reason:'checkmate', winner:'b'});
+});

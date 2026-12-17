@@ -12,8 +12,8 @@ assert(process.argv[2] && Number.isInteger(jobs) && jobs > 0, 'run.mjs scratch-d
 const folder = resolve(process.argv[2]);
 mkdirSync(folder, { recursive: true });
 const phase = process.argv[4] ?? '58';
-const base = { '58':'89f69b6', '581':'055dd89', '59':'b5c8fac' }[phase];
-assert(base && typeof base === 'string', 'Expected phase 58, 581 or 59');
+const base = { '58':'89f69b6', '581':'055dd89', '59':'b5c8fac', '591':'d2f8042592b728ad130084a854db28d57c04fcb1' }[phase];
+assert(base && typeof base === 'string', 'Expected phase 58, 581, 59 or 591');
 const old = {
   name: 'reference-engine',
   setup(builder) {
