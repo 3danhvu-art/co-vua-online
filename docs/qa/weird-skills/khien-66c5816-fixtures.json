@@ -1,0 +1,787 @@
+{
+  "build": "66c5816f698c1736cbdd3aca2d715dde9b5c8fdb",
+  "parent": "163138e932b6cef6f0a09942a07a4decc2a9441b",
+  "rng": "Không dùng RNG trong các thế Khiên; seed null là không áp dụng.",
+  "fixtures": [
+    {
+      "id": "S02",
+      "mirror": false,
+      "seed": null,
+      "fen": "7k/8/8/3rP3/8/2N5/3P4/K7 w - - 0 1",
+      "initialSkills": {
+        "d5": "shield"
+      },
+      "note": "Một ô cùng dùng cho đi và ăn; hai ô xa bị cấm; ăn Tốt e5.",
+      "results": [
+        {
+          "uci": "c3d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc3xd5 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d5d3",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d5d2",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d5e5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd5xe5",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "mirror": true,
+      "seed": null,
+      "fen": "k7/3p4/2n5/8/3Rp3/8/8/7K b - - 0 1",
+      "initialSkills": {
+        "d4": "shield"
+      },
+      "note": "Một ô cùng dùng cho đi và ăn; hai ô xa bị cấm; ăn Tốt e5.",
+      "results": [
+        {
+          "uci": "c6d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc6xd4 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d4d6",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d4d7",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d4e4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd4xe4",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "mirror": false,
+      "seed": null,
+      "fen": "7k/8/8/3rP3/8/2N5/3P4/K7 w - - 0 1",
+      "initialSkills": {
+        "d5": "shield"
+      },
+      "note": "Đổi sang ô trống kề d4 cũng hợp lệ.",
+      "results": [
+        {
+          "uci": "c3d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc3xd5 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d5d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd5-d4",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "mirror": true,
+      "seed": null,
+      "fen": "k7/3p4/2n5/8/3Rp3/8/8/7K b - - 0 1",
+      "initialSkills": {
+        "d4": "shield"
+      },
+      "note": "Đổi sang ô trống kề d4 cũng hợp lệ.",
+      "results": [
+        {
+          "uci": "c6d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc6xd4 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d4d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd4-d5",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "mirror": false,
+      "seed": null,
+      "fen": "7k/8/8/3r4/K7/2N5/8/8 w - - 0 1",
+      "initialSkills": {
+        "d5": "shield"
+      },
+      "note": "Xe đi được d4; dự báo, chưa chiếu. Nước Mã bị từ chối; Vua né được.",
+      "results": [
+        {
+          "uci": "c3d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc3xd5 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d5d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd5-d4",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": {
+            "king": "a4",
+            "sources": [
+              "d4"
+            ]
+          },
+          "result": null
+        },
+        {
+          "uci": "c3e2",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": {
+            "king": "a4",
+            "sources": [
+              "d4"
+            ]
+          },
+          "result": null
+        },
+        {
+          "uci": "a4a5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Ka4-a5",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "mirror": true,
+      "seed": null,
+      "fen": "8/8/2n5/k7/3R4/8/8/7K b - - 0 1",
+      "initialSkills": {
+        "d4": "shield"
+      },
+      "note": "Xe đi được d4; dự báo, chưa chiếu. Nước Mã bị từ chối; Vua né được.",
+      "results": [
+        {
+          "uci": "c6d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc6xd4 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d4d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd4-d5",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": {
+            "king": "a5",
+            "sources": [
+              "d5"
+            ]
+          },
+          "result": null
+        },
+        {
+          "uci": "c6e7",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": {
+            "king": "a5",
+            "sources": [
+              "d5"
+            ]
+          },
+          "result": null
+        },
+        {
+          "uci": "a5a4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Ka5-a4",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "mirror": false,
+      "seed": null,
+      "fen": "4k3/8/8/8/1N6/3n4/P7/4K3 w - - 0 1",
+      "initialSkills": {
+        "d3": "shield"
+      },
+      "note": "Chưa Break không Tiêu Khiên và không giải chiếu; Vua né.",
+      "results": [
+        {
+          "uci": "b4d3",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "w",
+          "currentCheck": true,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "e1e2",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Ke1-e2",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "mirror": true,
+      "seed": null,
+      "fen": "4k3/p7/3N4/1n6/8/8/8/4K3 b - - 0 1",
+      "initialSkills": {
+        "d6": "shield"
+      },
+      "note": "Chưa Break không Tiêu Khiên và không giải chiếu; Vua né.",
+      "results": [
+        {
+          "uci": "b5d6",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "b",
+          "currentCheck": true,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "e8e7",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Ke8-e7",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "mirror": false,
+      "seed": null,
+      "fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+      "initialSkills": {
+        "g6": "shield"
+      },
+      "note": "Không chiếu hết bằng Hậu còn Khiên; chiếu thường vẫn hợp lệ.",
+      "results": [
+        {
+          "uci": "g6g7",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "g6h6",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Qg6-h6+",
+          "nextTurn": "b",
+          "currentCheck": true,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "h8g8",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Kh8-g8",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "mirror": true,
+      "seed": null,
+      "fen": "8/8/8/8/8/5kq1/8/7K b - - 0 1",
+      "initialSkills": {
+        "g3": "shield"
+      },
+      "note": "Không chiếu hết bằng Hậu còn Khiên; chiếu thường vẫn hợp lệ.",
+      "results": [
+        {
+          "uci": "g3g2",
+          "expected": "reject",
+          "actual": "reject",
+          "notation": null,
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "g3h3",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Qg3-h3+",
+          "nextTurn": "w",
+          "currentCheck": true,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "h1g1",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Kh1-g1",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "mirror": false,
+      "seed": null,
+      "fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+      "initialSkills": {},
+      "note": "Không Khiên: chiếu hết ở g7.",
+      "results": [
+        {
+          "uci": "g6g7",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Qg6-g7#",
+          "nextTurn": "b",
+          "currentCheck": true,
+          "forecast": null,
+          "result": "Trắng thắng (chiếu hết)"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "mirror": true,
+      "seed": null,
+      "fen": "8/8/8/8/8/5kq1/8/7K b - - 0 1",
+      "initialSkills": {},
+      "note": "Không Khiên: chiếu hết ở g7.",
+      "results": [
+        {
+          "uci": "g3g2",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Qg3-g2#",
+          "nextTurn": "w",
+          "currentCheck": true,
+          "forecast": null,
+          "result": "Đen thắng (chiếu hết)"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "mirror": false,
+      "seed": null,
+      "fen": "7k/8/8/3r4/K7/1PN5/8/8 w - - 0 1",
+      "initialSkills": {
+        "d5": "shield"
+      },
+      "note": "Tốt chắn hợp lệ, Vua đứng nguyên.",
+      "results": [
+        {
+          "uci": "c3d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc3xd5 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d5d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd5-d4",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": {
+            "king": "a4",
+            "sources": [
+              "d4"
+            ]
+          },
+          "result": null
+        },
+        {
+          "uci": "b3b4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "b3-b4",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "mirror": true,
+      "seed": null,
+      "fen": "8/8/1pn5/k7/3R4/8/8/7K b - - 0 1",
+      "initialSkills": {
+        "d4": "shield"
+      },
+      "note": "Tốt chắn hợp lệ, Vua đứng nguyên.",
+      "results": [
+        {
+          "uci": "c6d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc6xd4 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d4d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd4-d5",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": {
+            "king": "a5",
+            "sources": [
+              "d5"
+            ]
+          },
+          "result": null
+        },
+        {
+          "uci": "b6b5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "b6-b5",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "mirror": false,
+      "seed": null,
+      "fen": "4k3/8/8/8/1N6/3n4/P7/4K3 w - - 0 1",
+      "initialSkills": {
+        "d3": "shield",
+        "b4": "break"
+      },
+      "note": "Break xuyên Khiên, thoát chiếu.",
+      "results": [
+        {
+          "uci": "b4d3",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nb4xd3",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "mirror": true,
+      "seed": null,
+      "fen": "4k3/p7/3N4/1n6/8/8/8/4K3 b - - 0 1",
+      "initialSkills": {
+        "d6": "shield",
+        "b5": "break"
+      },
+      "note": "Break xuyên Khiên, thoát chiếu.",
+      "results": [
+        {
+          "uci": "b5d6",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nb5xd6",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "mirror": false,
+      "seed": null,
+      "fen": "7k/8/6Q1/5K2/8/8/8/8 w - - 0 1",
+      "initialSkills": {
+        "g6": "shield",
+        "h8": "break"
+      },
+      "note": "Vua có Break nên vẫn có nước thoát; không chiếu hết.",
+      "results": [
+        {
+          "uci": "g6g7",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Qg6-g7+",
+          "nextTurn": "b",
+          "currentCheck": true,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "h8g7",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Kh8xg7",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": "Hòa: thiếu quân."
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "mirror": true,
+      "seed": null,
+      "fen": "8/8/8/8/5k2/6q1/8/7K b - - 0 1",
+      "initialSkills": {
+        "g3": "shield",
+        "h1": "break"
+      },
+      "note": "Vua có Break nên vẫn có nước thoát; không chiếu hết.",
+      "results": [
+        {
+          "uci": "g3g2",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Qg3-g2+",
+          "nextTurn": "w",
+          "currentCheck": true,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "h1g2",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Kh1xg2",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": "Hòa: thiếu quân."
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "mirror": false,
+      "seed": null,
+      "fen": "7k/8/8/3r4/K7/1PN5/4N3/8 w - - 0 1",
+      "initialSkills": {
+        "d5": "shield"
+      },
+      "note": "Ăn Xe đã tiêu Khiên giải được cảnh báo.",
+      "results": [
+        {
+          "uci": "c3d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc3xd5 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d5d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd5-d4",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": {
+            "king": "a4",
+            "sources": [
+              "d4"
+            ]
+          },
+          "result": null
+        },
+        {
+          "uci": "e2d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Ne2xd4",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "mirror": true,
+      "seed": null,
+      "fen": "8/4n3/1pn5/k7/3R4/8/8/7K b - - 0 1",
+      "initialSkills": {
+        "d4": "shield"
+      },
+      "note": "Ăn Xe đã tiêu Khiên giải được cảnh báo.",
+      "results": [
+        {
+          "uci": "c6d4",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Nc6xd4 (bị chặn) · Khiên đỡ đòn.",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        },
+        {
+          "uci": "d4d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Rd4-d5",
+          "nextTurn": "b",
+          "currentCheck": false,
+          "forecast": {
+            "king": "a5",
+            "sources": [
+              "d5"
+            ]
+          },
+          "result": null
+        },
+        {
+          "uci": "e7d5",
+          "expected": "accept",
+          "actual": "accept",
+          "notation": "Ne7xd5",
+          "nextTurn": "w",
+          "currentCheck": false,
+          "forecast": null,
+          "result": null
+        }
+      ]
+    }
+  ]
+}
