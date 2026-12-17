@@ -6,8 +6,10 @@ import { CARD_INFO, type CardCode, type CardRulesVersion, type Color } from 'sha
 import { useLocale } from '../i18n/LocaleProvider';
 import { CARD, type CardCategory, cardBack, cardCostIcon, cardFrame, cardIcon } from '../ui/game-data';
 import '../ui/weird-card-table.css';
+import './cardHandReview.css';
+import { DragLockCue, DragReturnCue, HandCue, type HandCueMode } from './cardHandReview';
 import {
-  animateDrawCard, applyFlipSlots, type HandSnapshot, isReducedMotion, pixelBezierDots,
+  animateDrawCard, applyFlipSlots, createHandReflow, HAND_DRAW_STAGGER_MS, type HandSnapshot, isReducedMotion, pixelBezierDots,
   reconcileHandUids, snapshotSlotRects, spawnOverflowFlyers, springReturnCard,
 } from './cardMotion';
 import { type CardMode, NO_TARGET_CARDS } from './CardPanel';
@@ -174,6 +176,7 @@ type DynamicOverlay =
     width: number;
     height: number;
     lockedSquare: string | null;
+    dragging: boolean;
     label: string;
     dots: ReturnType<typeof pixelBezierDots>;
   };
@@ -188,6 +191,7 @@ export default function CardFan({
   deckCount = 20,
   playedCount = 0,
   queueCount = 0,
+  handRemovedIndex,
   cardMode = null,
   onPlay,
   onCastOn,
@@ -204,6 +208,7 @@ export default function CardFan({
   deckCount?: number;
   playedCount?: number;
   queueCount?: number;
+  handRemovedIndex?: number;
   cardMode?: CardMode | null;
   onPlay(index: number): void;
   onCastOn?(index: number, square: string): boolean;
@@ -215,6 +220,7 @@ export default function CardFan({
   const help = useId();
   const fanRef = useRef<HTMLDivElement>(null);
   const ghostInnerRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLSpanElement>(null);
 
   // Giữ UID ổn định cho từng lá bài trong tay để phân biệt lá mới rút và lá giữ nguyên.
   const uidSeqRef = useRef(1);
@@ -225,7 +231,7 @@ export default function CardFan({
     drawnUids: number[];
     overflowCount: number;
   } | null>(null);
-  const prevRectsRef = useRef<Map<string, DOMRect>>(new Map());
+  const reflow = useRef<ReturnType<typeof createHandReflow> | null>(null);
   const drawCancelsRef = useRef<Map<number, () => void>>(new Map());
 
   const snapshot: HandSnapshot = { hand, deckCount, played: playedCount, queueCount };
@@ -238,6 +244,7 @@ export default function CardFan({
       snapshot,
       () => uidSeqRef.current++,
       animateMode !== 'none',
+      animateMode === 'live' ? handRemovedIndex : undefined,
     );
     currentSync = { key: nextKey, snapshot, ...result };
     syncRef.current = currentSync;
@@ -250,6 +257,39 @@ export default function CardFan({
   const [dragState, setDragState] = useState<{ uid: number; docked: boolean } | null>(null);
   const [overlay, setOverlay] = useState<DynamicOverlay | null>(null);
   const pointerRef = useRef<PointerSession | null>(null);
+  const [hold, setHold] = useState<{ uid: number; live: boolean } | null>(null);
+  const holdTimer = useRef<number | undefined>(undefined);
+  const [returnCue, setReturnCue] = useState<{ uid: number; rect: DOMRect } | null>(null);
+
+  const releaseHold = useCallback((bridge = false) => {
+    window.clearTimeout(holdTimer.current);
+    if (bridge && !isReducedMotion()) {
+      setHold((prev) => prev && { uid: prev.uid, live: false });
+      holdTimer.current = window.setTimeout(() => setHold(null), 65);
+    } else setHold(null);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(holdTimer.current), []);
+  useEffect(() => {
+    if (!returnCue) return;
+    const hide = () => setReturnCue(null);
+    const timer = window.setTimeout(hide, 340);
+    window.addEventListener('resize', hide, { once: true, passive: true });
+    window.addEventListener('scroll', hide, { once: true, capture: true, passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', hide);
+      window.removeEventListener('scroll', hide, true);
+    };
+  }, [returnCue]);
+
+  const returnToSlot = useCallback((source: HTMLElement | null, x: number, y: number, slot: HTMLElement, uid: number) => {
+    if (!source) return;
+    springReturnCard(source, x, y, slot);
+    const rect = slot.getBoundingClientRect();
+    if (slot.isConnected && rect.width && rect.height) setReturnCue({ uid, rect });
+  }, []);
+
 
   // Hủy chọn an toàn nếu tay bài đổi hoặc lá đang nhấc bị khóa.
   useEffect(() => {
@@ -263,48 +303,76 @@ export default function CardFan({
     }
   }, [selected, armedUid, uids, reasons]);
 
-  // Chạy hiệu ứng rút + lật 3D (Kiểu 1) & FLIP trượt ngang khi số lá đổi.
+  const placeDeck = useCallback(() => {
+    const fan = fanRef.current;
+    const deck = deckRef.current;
+    if (!fan || !deck) return null;
+    const rack = fan.parentElement?.getBoundingClientRect() ?? fan.getBoundingClientRect();
+    const area = fan.getBoundingClientRect();
+    const last = fan.querySelector<HTMLElement>('.wcw-card-slot:last-of-type')?.getBoundingClientRect();
+    const right = last?.right ?? area.left + area.width / 2;
+    const x = Math.max(4, Math.min(innerWidth - 36, right + 4));
+    const y = rack.top + 8 + (x < right ? (last?.height ?? 0) : 0);
+    Object.assign(deck.style, { left: `${x}px`, top: `${y}px` });
+    deck.toggleAttribute('data-positioned', x >= right || y + 37 <= innerHeight);
+    return { x: x + 13, y: y + 18 };
+  }, []);
+
   useLayoutEffect(() => {
     const fan = fanRef.current;
     if (!fan) return;
-
+    const slots = reflow.current ?? (reflow.current = createHandReflow());
+    const showMotion = animateMode !== 'none' && !isReducedMotion();
+    // Measure the neutral deck source on the final rack before applying slot FLIP.
+    const deckOrigin = placeDeck();
+    slots.update(fan, showMotion);
     const cancels = drawCancelsRef.current;
-    cancels.forEach((cancel) => cancel());
-    cancels.clear();
-
     const { drawnUids, overflowCount } = currentSync;
-    const tableEl = fan.closest<HTMLElement>('.wcw-card-table');
-
-    if (animateMode !== 'none' && !isReducedMotion()) {
-      applyFlipSlots(fan, 'data-uid', prevRectsRef.current);
-
+    if (showMotion) {
+      const table = fan.closest<HTMLElement>('.wcw-card-table');
       if (drawnUids.length) {
-        const originEl = tableEl?.querySelector<HTMLElement>('.wc-energy') ?? fan;
-        const originR = originEl.getBoundingClientRect();
-        const origin = {
-          x: originR.left + originR.width / 2,
-          y: originR.top + originR.height / 2,
-        };
+        // Newly allocated receiving slots are not part of the old-fan FLIP.
+        const rack = fan.getBoundingClientRect();
+        const origin = deckOrigin ?? { x: Math.min(innerWidth - 22, rack.right + 14), y: rack.top + 26 };
         drawnUids.forEach((uid, idx) => {
-          const slotEl = fan.querySelector<HTMLElement>(`.wcw-card-slot[data-uid="${uid}"]`);
-          const motionEl = slotEl?.querySelector<HTMLElement>('.wcw-card-motion') ?? null;
-          const flipperEl = slotEl?.querySelector<HTMLElement>('.wcw-card-flipper') ?? null;
-          const cancel = animateDrawCard(motionEl, flipperEl, slotEl, origin, idx * 80);
-          cancels.set(uid, cancel);
+          const slot = fan.querySelector<HTMLElement>(`.wcw-card-slot[data-uid="${uid}"]`);
+          const motion = slot?.querySelector<HTMLElement>('.wcw-card-motion') ?? null;
+          const flipper = slot?.querySelector<HTMLElement>('.wcw-card-flipper') ?? null;
+          cancels.set(uid, animateDrawCard(motion, flipper, slot, origin, idx * HAND_DRAW_STAGGER_MS, animateMode === 'live'));
         });
       }
-
-      if (overflowCount > 0) {
-        spawnOverflowFlyers(tableEl, cardBack(), overflowCount);
-      }
+      if (overflowCount > 0) spawnOverflowFlyers(table, cardBack(), overflowCount);
     }
-
-    prevRectsRef.current = snapshotSlotRects(fan, 'data-uid');
     return () => {
-      cancels.forEach((cancel) => cancel());
+      for (const cancel of cancels.values()) cancel();
       cancels.clear();
     };
-  }, [currentSync.key]);
+  }, [currentSync.key, placeDeck]);
+
+  useLayoutEffect(() => {
+    const fan = fanRef.current;
+    if (!fan) return;
+    const onViewport = () => {
+      for (const cancel of drawCancelsRef.current.values()) cancel();
+      drawCancelsRef.current.clear();
+      reflow.current?.stop();
+      reflow.current?.measure(fan);
+      placeDeck();
+    };
+    const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const onVisibility = () => { if (document.hidden) onViewport(); };
+    motionPreference?.addEventListener?.('change', onViewport);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('resize', onViewport, { passive: true });
+    window.addEventListener('scroll', onViewport, { capture: true, passive: true });
+    return () => {
+      reflow.current?.stop();
+      motionPreference?.removeEventListener?.('change', onViewport);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('resize', onViewport);
+      window.removeEventListener('scroll', onViewport, true);
+    };
+  }, [placeDeck]);
 
   const clearTableAttrs = useCallback((tableEl: HTMLElement | null) => {
     if (!tableEl) return;
@@ -475,6 +543,7 @@ export default function CardFan({
         width,
         height,
         lockedSquare: isValidSq ? sqName : null,
+        dragging: isDragging,
         label,
         dots: pixelBezierDots(ax, ay, tx, ty, phase, isValidSq),
       });
@@ -538,9 +607,10 @@ export default function CardFan({
     const active = pointerRef.current;
     if (!active) return;
     if (active.dragging) onDragPreview?.(null);
+    releaseHold();
     pointerRef.current = null;
     stopDynamic();
-  }, [onDragPreview, stopDynamic]);
+  }, [onDragPreview, releaseHold, stopDynamic]);
 
   useEffect(() => () => stopDynamic(), [stopDynamic]);
 
@@ -557,6 +627,7 @@ export default function CardFan({
 
       if (!active.dragging) {
         if (dist < DRAG_THRESHOLD) return;
+        releaseHold();
         const reason = reasons[active.index];
         if (reason) {
           triggerBlockedTip(active.slot, active.uid, reason);
@@ -587,6 +658,7 @@ export default function CardFan({
       pointerRef.current = null;
 
       if (!wasDragging) {
+        releaseHold(!reasons[index]);
         stopDynamic();
         handleSingleTap(index, uid, slot);
         return;
@@ -605,7 +677,7 @@ export default function CardFan({
       stopDynamic();
 
       if (reasons[index] || !inBoard) {
-        if (ghostSource) springReturnCard(ghostSource, aimX, aimY, slot);
+        returnToSlot(ghostSource, aimX, aimY, slot, uid);
         return;
       }
 
@@ -630,7 +702,7 @@ export default function CardFan({
         return;
       }
 
-      if (ghostSource) springReturnCard(ghostSource, aimX, aimY, slot);
+      returnToSlot(ghostSource, aimX, aimY, slot, uid);
     }
 
     function onWindowKey(event: KeyboardEvent) {
@@ -664,7 +736,7 @@ export default function CardFan({
     };
   }, [
     armedUid, cancelDrag, handleSingleTap, onCancel, onCastOn, onDragPreview, onPlay, reasons, scheduleDynamic, selected, stopDynamic,
-    triggerBlockedTip,
+    releaseHold, returnToSlot, triggerBlockedTip,
   ]);
 
   // Kích hoạt cùng một Tâm ngắm động khi người chơi bấm chọn lá cần mục tiêu rồi rê chuột trên bàn cờ.
@@ -734,6 +806,9 @@ export default function CardFan({
   function startPointer(event: PointerEvent<HTMLButtonElement>, index: number, uid: number) {
     if (event.button !== 0 || event.isPrimary === false) return;
     if (event.pointerType !== 'touch') event.preventDefault();
+    releaseHold();
+    setReturnCue(null);
+    if (!reasons[index]) setHold({ uid, live: true });
     drawCancelsRef.current.get(uid)?.();
     drawCancelsRef.current.delete(uid);
 
@@ -761,6 +836,10 @@ export default function CardFan({
     };
   }
 
+  const selectedUid = selected === null ? null : uids[selected] ?? null;
+  const cueUid = dragState ? null : hold?.live ? hold.uid : selectedUid ?? armedUid ?? hold?.uid ?? null;
+  const cueMode: HandCueMode | undefined = cueUid === null || !uids.includes(cueUid)
+    ? undefined : hold?.live ? 'press' : selectedUid !== null ? 'select' : armedUid !== null ? 'arm' : 'press';
   const targetingActive = selected !== null || armedUid !== null || dragState !== null;
   const hoverIdx = !targetingActive && !isReducedMotion() && typeof window !== 'undefined' && window.innerWidth > 1000
     ? uids.indexOf(hoveredUid ?? -1)
@@ -775,6 +854,11 @@ export default function CardFan({
       data-has-selection={selected !== null || armedUid !== null}
     >
       <span id={help} className="wc-sr">{t('cards.gestures')}</span>
+      {typeof document !== 'undefined' && createPortal(
+        <span ref={deckRef} className="wcw-review-deck" data-review-deck data-empty={deckCount === 0} aria-hidden="true">
+          {[0, 1, 2].map((idx) => <img key={idx} src={cardBack()} alt="" draggable={false} />)}
+        </span>, document.body,
+      )}
       {hand.length === 0 && <span className="wc-sr">{t('noCardsYetCapturePieces')}</span>}
       {hand.map((code, i) => {
         const uid = uids[i] ?? i;
@@ -841,7 +925,7 @@ export default function CardFan({
               <span className="wcw-card-motion">
                 <span className="wcw-card-flipper">
                   <CardFace code={code} cardRules={cardRules} />
-                  <CardBackFace category={CARD[code].category} active={false} />
+                  <CardBackFace active={false} />
                 </span>
               </span>
             </button>
@@ -914,6 +998,8 @@ export default function CardFan({
           </div>
         );
       })}
+      <HandCue mode={cueMode} uid={cueUid} fan={fanRef} />
+      {returnCue && uids.includes(returnCue.uid) && <DragReturnCue uid={returnCue.uid} rect={returnCue.rect} />}
       {overlay && typeof document !== 'undefined' && createPortal(
         <div className="wcw-dynamic-layer" aria-hidden="true">
           {overlay.kind === 'ghost' && (
@@ -966,6 +1052,8 @@ export default function CardFan({
                   <img src={cardIcon(overlay.code)} alt="" draggable={false} />
                 </span>
               </div>
+              {overlay.dragging && overlay.lockedSquare && <DragLockCue key={overlay.lockedSquare} square={overlay.lockedSquare}
+                rect={{ left: overlay.rectX + 3, top: overlay.rectY + 3, width: overlay.width - 6, height: overlay.height - 6 }} />}
             </>
           )}
         </div>,

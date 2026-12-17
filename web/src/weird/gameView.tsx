@@ -22,7 +22,7 @@ import { type Shot, shotsOf } from './vfxPlan';
 import type { VfxShots } from './WeirdVfx';
 import { turnSounds } from './weirdSfx';
 import { cardLoopsOf, cardStep } from './cardPresentation';
-import { type CardCastClock } from './cardMotion';
+import type { ReviewCastClock } from './reviewCastLaunch';
 import { apparentGhostMove, apparentMoveInput, apparentNotation, canShowWait, visibleHorrorfic, visibleSprite } from './ghostPresentation';
 import { archiveBeforeReplacing, readStored } from './legacyStorage';
 
@@ -49,6 +49,17 @@ export function isPlayable(data: Partial<GameRecord>): data is GameRecord {
   } catch {
     return false;
   }
+}
+
+/**
+ * Give the rack the exact index removed by the latest accepted own-side action.
+ * Deck and queue rules remain in the engine; other-side indices are private.
+ */
+export function ownRemovedCardIndex(action: WeirdAction|undefined, previous: WeirdState, viewer: Color) {
+  if(!action||previous.turn!==viewer)return undefined;
+  if(isCardAction(action))return action.hand;
+  if(isSwapAction(action)&&typeof action.swap==='number')return action.swap;
+  return undefined;
 }
 
 /** An incompatible record is not a new game and must never be deleted just by opening the route. */
@@ -134,7 +145,7 @@ function hiddenMove(before: WeirdState, after: WeirdState, action: WeirdAction, 
  * không lộ điều bên đó không thấy (nước trong sương, nước giả, loại quân Trợ Quân); null hoặc hết ván = hiện thật (spec mục 4).
  * Kêu âm thanh cho nước mới (kể cả bot đánh bài + đi bóng trong một lần cập nhật), không kêu khi đi lại hoặc tải trang.
  */
-export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null = null, castClock?: { current: CardCastClock | null }, privateViewer?: Color) {
+export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null = null, castClock?: { current: ReviewCastClock | null }, privateViewer?: Color) {
   // Âm thanh kết ván theo phe của người chơi (đấu máy); hai người một máy thì không có phe riêng.
   const perspectiveColor = seenBy === 'turn' || seenBy === null ? undefined : seenBy;
   const { t } = useLocale();
@@ -244,10 +255,10 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     // accepted suffix, not earlier replay actions; each event gets an accurate projection.
     const index = Math.min(lastPresentedLength.current,played.length-1);
     const plans=played.slice(index).map((p,j)=>cardStep(before(index+j),p,moves[index+j],viewer));
-    const currentClock=castClock?.current?.id===moves.length ? castClock.current : null;
+    const currentClock=castClock?.current?.id===moves.length && castClock.current.action===lastAction ? castClock.current : null;
     return { id: moves.length, shots:[...shots,...plans.flatMap(p=>p.shots)],
       fogCast:plans.some(p=>p.fogCast),fogEntrance:plans.some(p=>p.fogEntrance),terrainDelay:plans.flatMap(p=>p.terrainDelay),
-      cardCastStart:currentClock?.startAt,sounds:turnSounds(events, previous.extra !== null) };
+      cardCastAt:currentClock?.impactAt,sounds:turnSounds(events, previous.extra !== null) };
   }, [played, last, viewer]);
   useEffect(()=>{lastPresentedLength.current=moves.length;},[moves.length]);
 

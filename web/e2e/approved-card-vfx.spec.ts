@@ -173,7 +173,7 @@ test('Weird: giữ/chọn lá, xem chi tiết, rút + lật 3D và xếp tay r�
   await expect.poll(() => handOf(page).locator('.wcw-card-slot').evaluateAll((els) =>
     els.map((el) => el.getAttribute('data-uid')))).toEqual(before.slice(1));
   await expect.poll(async () => (await evidence(page)).animations.some((a) =>
-    a.duration === 220 && a.classes.includes('wcw-card-slot'))).toBe(true);
+    a.duration === 248 && a.classes.includes('wcw-card-slot') && a.frames.includes('translate'))).toBe(true);
 
   // Reopening the saved active game preserves the applied counter but must not launch.
   await page.reload();
@@ -235,8 +235,10 @@ test('Weird: Choáng và Sương Mù xác nhận một lần, không lặp vệt
   const readyBlack = page.getByRole('button', { name: 'Tôi là Đen, sẵn sàng' });
   await expect(readyBlack).toBeVisible();
   await expect(page.getByRole('gridcell')).toHaveCount(0);
-  await readyBlack.click();
   await singleFlight(page, /card\.stun/);
+  await readyBlack.click();
+  await expect(page.locator('.wcb-vfx[data-card-shots]')).toHaveCount(0);
+  expect((await evidence(page)).shots.filter(name => name.includes('card.stun'))).toHaveLength(1);
   await expect(square(page, 'g8')).toHaveAccessibleName(/choáng/i);
 
   await square(page, 'a7').click();
@@ -314,23 +316,23 @@ test('Weird Bot: ăn Xe rút đúng hai lá, lật từng lá mới và không p
 test('Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reload không làm mất nước', { tag: '@pr-smoke' }, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, ['stun']);
-  await page.evaluate(() => {
-    const schedule = window.setTimeout.bind(window);
-    window.setTimeout = ((handler: TimerHandler, delay?: number, ...args: unknown[]) => {
-      if (delay === 190 && document.querySelector('.wcw-cast-trail[data-card-cast-id]')) {
-        document.documentElement.dataset.qaHold = 'pending';
-        // Stretch only the visual hold; the game still owes immediate persistence.
-        return schedule(handler, 30_000, ...args);
-      }
-      return schedule(handler, delay, ...args);
-    }) as typeof window.setTimeout;
-  });
   await card(page, 'Choáng').click();
+  // Freeze the game's clock, not a guessed timeout: no wall-clock race between save and handoff.
+  const frozen = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: frozen });
+  await page.clock.pauseAt(new Date(frozen.getTime() + 1_000));
   await square(page, 'g8').click();
-  await expect(page.locator('html')).toHaveAttribute('data-qa-hold', 'pending');
+  const launch = page.locator('.wcw-cast-trail[data-card-cast-id="1"]');
+  await expect(launch).toHaveCount(1);
+  const arrival = Number(await launch.getAttribute('data-card-impact-ms'));
+  expect(arrival).toBeGreaterThan(0);
   await accepted(page, 'stun', ['g8']);
+  await page.clock.runFor(arrival - 1);
+  expect((await evidence(page)).shots).toEqual([]);
+  await expect(square(page, 'g8')).not.toHaveAccessibleName(/choáng/i);
   await expect(page.getByRole('button', { name: 'Tôi là Đen, sẵn sàng' })).toHaveCount(0);
   await page.reload();
+  await page.clock.resume();
   await expect(square(page, 'g8')).toHaveAccessibleName(/choáng/i);
   expect((await played(page))).toHaveLength(1);
   expect((await evidence(page)).cues.filter((c) => c.kind === 'flight')).toHaveLength(0);

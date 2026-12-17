@@ -12,7 +12,7 @@ import { WeirdTable } from '../ui/weird-play';
 import { QuickHelpButton } from '../guide/QuickHelpModal';
 import WeirdTour from '../guide/WeirdTour';
 import {
-  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
+  ForbiddenDialog, isPlayable, loadoutsOf, newSeed, ownRemovedCardIndex, passMove, pieceInfo, seenBoard, squareIndex, statusText, useStoredGame, useWeirdGame,
 } from './gameView';
 import DeckEditor, { DeckList, loadDeck } from './DeckEditor';
 import LoadoutEditor from './LoadoutEditor';
@@ -25,6 +25,7 @@ import CardPanel, { useCardPlay } from './CardPanel';
 import { CARD, PIECE_KIND } from '../ui/game-data';
 import { loadSavedLoadout } from '../ui/setupStorage';
 import { useConfirmedCast } from './useConfirmedCast';
+import { cardLoopsOf } from './cardPresentation';
 import { LegacyStorageNotice } from './legacyStorage';
 
 /** `moves`: danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài. */
@@ -216,12 +217,14 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   );
   const [hintMoves, setHintMoves] = useState<readonly WeirdAction[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);
-  const step = status.over ? reviewStep : null;
-  const boardState = step === null ? state : step === 0 ? startingState : played[step - 1].state;
-  const boardStatus = step === null ? status : weirdStatus(boardState);
+  const staged=castPresentation.stagedBoard;
+  const step = status.over && !staged ? reviewStep : null;
+  const boardState = step === null ? staged ?? state : step === 0 ? startingState : played[step - 1].state;
+  const boardStatus = step === null && !staged ? status : weirdStatus(boardState);
+  const stagedLoops=useMemo(()=>staged?cardLoopsOf(startingState,played.slice(0,-1),human):null,[staged,startingState,played,human]);
   const stepAction = step === null ? undefined : saved.moves[step - 1];
   const { thinking } = useWeirdBot({
-    state,
+    state:staged??state,
     botSide: opponent(human),
     level,
     // Lưu đủ hành động của máy (nước đi, bài, đổi bài, nước giả) để dựng lại đúng ván.
@@ -233,8 +236,8 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   // Đi lại được cả khi máy đang nghĩ: thế đổi thì yêu cầu cũ bị bỏ (useWeirdBot).
   const canUndo = undoAt !== null && !saved.reviewUnlocked;
   // Chỉ người đi quân của mình; lượt máy (kể cả khi máy hỏng, thôi nghĩ) thì bàn khoá.
-  const myTurn = !status.over && !thinking && state.turn === human;
-  const piece = inspect ? seenBoard(boardState, human, status.over)[squareIndex(inspect)] : null;
+  const myTurn = !status.over && !thinking && !castPresentation.holding && state.turn === human;
+  const piece = inspect ? seenBoard(boardState, human, boardStatus.over)[squareIndex(inspect)] : null;
   const ghostTurn = myTurn && !state.cards?.pendingRevive && isGhostActive(state);
   const ghostPaused = myTurn && state.cards?.ghost?.color === human && Boolean(state.cards.ghost.paused);
   const reviveTurn = myTurn && state.cards?.pendingRevive?.color === human ? state.cards.pendingRevive : null;
@@ -257,11 +260,12 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
     if (move) play(move);
   }
 
+  const lastHandAction=step===null ? ownRemovedCardIndex(saved.moves.at(-1),played.at(-2)?.state??startingState,human) : undefined;
   return (
     <>
       <WeirdTour phase="weird-match" enabled={!status.over} />
       <CardPanel
-        state={boardState}
+        state={step===null?state:boardState}
         side={human}
         selected={cardPlay.selected}
         onSelect={cardPlay.select}
@@ -272,6 +276,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
         onDragPreview={cardPlay.previewDrag}
         onCancel={cardPlay.cancel}
         liveStep={step === null && !saved.reviewUnlocked ? saved.moves.length : null}
+        handRemovedIndex={lastHandAction}
       >
         {(slots) => (
           <WeirdTable
@@ -290,7 +295,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
             names={names}
             board={
               <WeirdBoard
-                reveal={status.over}
+                reveal={status.over&&!staged}
                 horrorficMatch={{ key: `WeirdBot:${saved.seed}`, winner: status.over ? status.winner : undefined,
                   review: !!saved.reviewUnlocked || step !== null, historical: step !== null && step !== saved.moves.length }}
                 state={boardState}
@@ -298,10 +303,10 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
                 enabled={myTurn}
                 // Không ai khác nhìn màn hình: luôn hiện bộ đồ của người, không bao giờ của máy.
                 ownSide={human}
-                lastMove={step === null ? last : stepAction && isMoveAction(stepAction) ? stepAction : null}
-                fx={step === null && !saved.reviewUnlocked ? fx : null}
-                vfx={step === null && !saved.reviewUnlocked ? vfx : null}
-                cardLoops={step === null && !status.over ? cardLoops : []}
+                lastMove={step === null ? staged?null:last : stepAction && isMoveAction(stepAction) ? stepAction : null}
+                fx={step === null && !staged && !saved.reviewUnlocked ? fx : null}
+                vfx={step === null && !staged && !saved.reviewUnlocked ? vfx : null}
+                cardLoops={step === null && !boardStatus.over ? stagedLoops??cardLoops : []}
                 result={boardStatus.over ? outcomeFor(boardStatus, human) : undefined}
                 resultSide={human}
                 onMove={play}
@@ -325,7 +330,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
             canUndo={canUndo}
             onUndo={() => canUndo && onMoves((moves) => moves.slice(0, undoAt))}
             onNew={() => (!saved.moves.length || status.over || window.confirm(t('abandonTheCurrentGame'))) && onNew()}
-            onFlip={() => setOrientation(orientation === 'white' ? 'black' : 'white')}
+            onFlip={() => !staged && setOrientation(orientation === 'white' ? 'black' : 'white')}
             title={t('weirdBot.title')}
             subtitle={`${t('weirdBot.level')}: ${t(LEVEL_NAME[level])}`}
             undoLabel={t('weirdBot.undo')}

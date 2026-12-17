@@ -141,6 +141,14 @@
   --card-bar-bg: #17110d;
   --card-danger-bg: #361316;
   --card-danger-ink: #ffd9dc;
+  /* Approved local hand feedback, kept distinct from cast gold and board skin art. */
+  --review-hold-mint: #a8e6d3;
+  --review-hold-shadow: #1d2933;
+  --review-hold-bg: #263b43;
+  --review-hold-ink: #eafff7;
+  --review-hold-press-edge: #efc78c;
+  --review-hold-press-ink: #fff0c9;
+  --review-cast-card-bg: #1d212c;
   --side-w-fill: #fff4df;
   --side-w-edge: #665242;
   --side-b-fill: #26252c;
