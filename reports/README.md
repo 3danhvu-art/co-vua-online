@@ -1,6 +1,6 @@
 # WeirdChess · Bàn giao Gate 01
 
-**17/12/2026 · Gate 01 BLOCKED · B1 đạt trên bản thử DB31 · DB32 sẵn sàng kiểm độc lập · Chưa duyệt phát hành**
+**18/12/2026 · Gate 01 BLOCKED · B2 đạt trên đường báo giá DB32 · DB33 chờ kiểm độc lập · Chưa duyệt phát hành**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
@@ -8,13 +8,15 @@
 
 ## Việc đang giao
 
-**Đọc [quyết định B1, đầu vào DB32 và phân công chi tiết](r32/coordinator/shop-quote-review.md) trước khi chạy.** Tiến độ 67/100. B2, B3, H04 và W04 còn mở. W05, PR2 và P04 tiếp tục dừng. Áp [hai patch DB31](r32/coordinator/db31-patches.sha256) trước [hai patch DB32](r32/coordinator/db32-patches.sha256) trên hai bản sao SQL và web riêng. Dùng byte Git gốc và mã cây trong quyết định. Không lấy mã sản phẩm trên nhánh báo cáo làm gốc.
+**Xem [quyết định B2, đầu vào DB33 và phân công](r32/coordinator/shop-pending-review.md).** Tiến độ 69/100. B3, H04 và W04 còn mở. W05, PR2 và P04 tạm dừng. Kiểm mã băm và áp lần lượt [DB31](r32/coordinator/db31-patches.sha256), [DB32](r32/coordinator/db32-patches.sha256), [DB33](r32/coordinator/db33-patches.sha256) trên hai bản sao SQL và web riêng. Giữ nguyên cả sáu patch.
 
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI App / CLI | Kiểm độc lập Q01–Q04 với Chrome, GoTrue, PostgREST và DB32 thật. Kiểm lại mất phản hồi, hai tab và khả năng dùng client cũ. Giữ nguyên bản thử. | `reports/r32/phase-b/<run-id>-db32-quote-independent/` |
-| AI Web | Ưu tiên H04 trên bản sao riêng. Thử kết thúc chờ an toàn với yêu cầu đến muộn, rà các RPC mua cũ và thứ tự khóa. Giao đề xuất tách biệt. | `reports/r32/web/<run-id>-shop-pending-resolution/` |
-| AI điều phối | Đối chiếu từng giao dịch, mức bảo vệ báo giá cho từng phiên bản, đường kết thúc chờ và bằng chứng còn thiếu của B2/B3. | `reports/r32/coordinator/` |
+| AI App / CLI | Kiểm H04 với Chrome, GoTrue, PostgREST và DB33 thật. Kiểm hai thứ tự ghi và hủy, mất phản hồi, thao tác mua lại khi giá đổi, hai tab và đổi tài khoản. | `reports/r32/phase-b/<run-id>-db33-pending-independent/` |
+| AI Web | Kiểm B3 trên bản sao riêng. Thử tạm dừng mua, giữ đối soát và chỉ nhận giao dịch có báo giá khi mở lại. Kiểm tab cũ và quay lui frontend. | `reports/r32/web/<run-id>-shop-compatibility/` |
+| AI điều phối | Rà biên nhận và dấu hủy theo từng mã, hồi quy B2 và bằng chứng về các phiên bản cũ. | `reports/r32/coordinator/` |
+
+[App kiểm DB32](r32/phase-b/20261217T165447Z-app-cli-db32-quote-independent/report.md) · [Web H04 DB33](r32/web/20261217T165445Z-web-shop-pending-resolution/report.md) · [Quyết định DB32](r32/coordinator/shop-quote-review.md)
 
 [App kiểm DB31](r32/phase-b/20261217T161559Z-app-cli-db31-chest-independent/report.md) · [Web báo giá DB32](r32/web/20261217T161601Z-web-shop-quote/report.md) · [Quyết định DB31 và đính chính SHA-256](r32/coordinator/chest-receipt-review.md)
 
