@@ -1,0 +1,7 @@
+case,status,observed,evidence
+WD-1,PASS,distinct wallets; real worker confirmed and Shop posted once; valid gateway intervals no positive overlap,results.json
+WD-2,PASS,distinct wallets; real worker confirmed and Shop posted once; valid gateway intervals no positive overlap,results.json
+SAME-WALLET-OVERLAP,NOT RUN,no shared wallet tested,report.md
+DATABASE-TRANSACTION-OVERLAP,NOT RUN,no DB intervals measured; RPC intervals alone do not prove DB overlap,report.md
+RECOVERY-FROM-40P01,NOT RUN,known W04 failure remains; no new 40P01 test,report.md
+BROWSER-UI,NOT RUN,authenticated REST readback only,report.md

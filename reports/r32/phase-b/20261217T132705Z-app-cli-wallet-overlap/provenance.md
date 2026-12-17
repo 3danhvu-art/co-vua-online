@@ -1,0 +1,10 @@
+# Nguồn đầu vào · Đối chứng ví độc lập
+
+- Phân công App/CLI đọc tại `662427b0be4462e2c02ef8627d2313a1e7945d25` trên `reports/gate01`. Không áp patch Web, không chạy lại bài 503 hoặc audit catalog.
+- Windows Docker Desktop `desktop-linux`; PostgreSQL 17.12.0.006, GoTrue v2.199.0, PostgREST v16.7 thật. Dựng một DB dùng một lần, đối chiếu SHA-256 đủ 29/29 tệp từ manifest W03: 27 R3 + hai Shop main `3ee0e95259cf0d43efb2e059c65d07918fbbbc94`. Mốc cuối `20261217010000`; fsync/full_page_writes/synchronous_commit đều bật. Không áp migration mới.
+- Unmodified R3.2: base `6ba0e71b3dfab25d5df29201c4aead58c51c7d82`, tree `da0c1119c77e6cb381c0a1ec07481c92220bf996`, archive cục bộ của lượt này SHA-256 `8b881c638062f62b56bcaffef736e82bac301bf43eebd7af07799ffab0403f90`. Worker mặc định của server cùng Stockfish 19 lite single WASM; build đạt, readiness thật kiểm qua proxy loopback. App và DB trong mạng Docker nội bộ; relay chỉ bind loopback.
+- Giới hạn định trước: tối đa hai lượt độc lập; mỗi lượt dùng tài khoản Shop và cặp ranked giả khác nhau. Gateway từ chối mua từ ví ranked và chỉ cho một lượt mua mỗi tài khoản Shop của bài thử. Không căn thời điểm theo giai đoạn nội bộ worker, không ép khóa, không chèn lỗi. Cửa sổ RPC quan sát thụ động qua cùng đồng hồ gateway, không phải thời gian transaction ở DB. Không ghi đồ thị khóa hay trace thô.
+- Giao dịch Shop bằng GoTrue và PostgREST thật; trận 5+3 giả đủ điều kiện được ghi qua recorder nguyên bản để worker claim và Stockfish thật chấm. Không chạy trình duyệt, không quảng bá bằng chứng cho trải nghiệm UI. Bản công bố gồm kết quả đã lọc và checksum chính xác trên blob.
+- SHA-256 Stockfish gói JS: `ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a`; WASM: `ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de`. Kiểm tra lúc chạy thấy gateway không restart và chỉ kết nối một mạng nội bộ. Shopper dùng quyền authenticated; worker dùng quyền service đã giới hạn trong instance QA.
+
+- Sau lượt: đã gỡ 5 container và mạng riêng của lượt, không xóa volume. Staging sẵn có vẫn healthy. R3 sạch, candidate vẫn đúng cây đã ghim và không có thay đổi unstaged.

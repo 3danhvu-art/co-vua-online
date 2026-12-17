@@ -1,0 +1,275 @@
+{
+  "scope": "Independent wallet controls only; staged Windows Docker; no same-wallet workload",
+  "candidateTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "patchSha256": "4962eadfd17e96aaab315862a6cb269061c15ae26fd5363f70b97214f9bea44a",
+  "db29TopMigrationSha256": "289b436eb234b1bb2da3a7c5e2f3c1154ffc1fb62f1dd959de7fb5b0ef3fa541",
+  "health": {
+    "db": [
+      "29"
+    ],
+    "scope": "isolated",
+    "workerHttp": 200,
+    "workerReady": true
+  },
+  "observation": {
+    "settlementWaitMs": 150000,
+    "workerPollMs": 1000,
+    "stabilityReadAfterMs": 10000
+  },
+  "timings": {
+    "durableRecordRequest": {
+      "count": 2,
+      "minMs": 9,
+      "maxMs": 20,
+      "meanMs": 15
+    },
+    "shopPurchaseRequest": {
+      "count": 2,
+      "minMs": 10,
+      "maxMs": 68,
+      "meanMs": 39
+    },
+    "durableReceiptToFirstObservedConfirmedSettlement": {
+      "count": 2,
+      "minMs": 13566,
+      "maxMs": 14795,
+      "meanMs": 14181
+    }
+  },
+  "gatewayRpcOverlap": {
+    "casesWithBothIntervals": 2,
+    "casesWithoutBothIntervals": 0,
+    "casesWithPositiveOverlap": 0,
+    "totalOverlapMs": 0
+  },
+  "dbTransactionOverlap": "NOT MEASURED",
+  "cases": [
+    {
+      "id": "WD-1",
+      "status": "PASS",
+      "disjointEvidence": {
+        "distinctSyntheticAccounts": 4,
+        "noReuseAcrossAttempts": true,
+        "distinctFixtures": true
+      },
+      "ranked": {
+        "worker": {
+          "alias": "ef9ff0027cb3",
+          "claims": 1,
+          "completions": 1,
+          "positions": 14,
+          "attempts": 1,
+          "review": "reviewed",
+          "settlement": "confirmed",
+          "rated": true
+        },
+        "history": {
+          "http": 200,
+          "rows": 1,
+          "plies": 20,
+          "review": "reviewed",
+          "positions": 14,
+          "settlement": "confirmed",
+          "rated": true,
+          "elo": [
+            1200,
+            1200,
+            1200,
+            1200
+          ]
+        },
+        "audit": {
+          "buyer": {
+            "balance": 60025,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "9f545661ed94"
+              },
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "ef9ff0027cb3"
+              }
+            ],
+            "purchaseCount": 0,
+            "debit": 0,
+            "refundCount": 0,
+            "skins": [],
+            "items": []
+          },
+          "opponent": {
+            "balance": 25,
+            "entries": [
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "ef9ff0027cb3"
+              }
+            ]
+          }
+        },
+        "recordStatus": 200,
+        "pollErrors": 0
+      },
+      "shop": {
+        "purchaseHttp": 200,
+        "sku": "minimalist",
+        "price": 32000,
+        "audit": {
+          "buyer": {
+            "balance": 28000,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "9f545661ed94"
+              },
+              {
+                "reason": "purchase",
+                "delta": -32000,
+                "refAlias": "a78319100fac"
+              }
+            ],
+            "purchaseCount": 1,
+            "debit": 32000,
+            "refundCount": 0,
+            "skins": [
+              "minimalist"
+            ],
+            "items": [
+              "avatar:minimal-king",
+              "frame:minimal",
+              "minimalist:background",
+              "minimalist:board",
+              "minimalist:frame",
+              "minimalist:pieces"
+            ]
+          },
+          "opponent": {
+            "balance": 0,
+            "entries": []
+          }
+        }
+      },
+      "stable10s": true
+    },
+    {
+      "id": "WD-2",
+      "status": "PASS",
+      "disjointEvidence": {
+        "distinctSyntheticAccounts": 4,
+        "noReuseAcrossAttempts": true,
+        "distinctFixtures": true
+      },
+      "ranked": {
+        "worker": {
+          "alias": "45a7daad55e6",
+          "claims": 1,
+          "completions": 1,
+          "positions": 14,
+          "attempts": 1,
+          "review": "reviewed",
+          "settlement": "confirmed",
+          "rated": true
+        },
+        "history": {
+          "http": 200,
+          "rows": 1,
+          "plies": 20,
+          "review": "reviewed",
+          "positions": 14,
+          "settlement": "confirmed",
+          "rated": true,
+          "elo": [
+            1200,
+            1200,
+            1200,
+            1200
+          ]
+        },
+        "audit": {
+          "buyer": {
+            "balance": 60025,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "9f545661ed94"
+              },
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "45a7daad55e6"
+              }
+            ],
+            "purchaseCount": 0,
+            "debit": 0,
+            "refundCount": 0,
+            "skins": [],
+            "items": []
+          },
+          "opponent": {
+            "balance": 25,
+            "entries": [
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "45a7daad55e6"
+              }
+            ]
+          }
+        },
+        "recordStatus": 200,
+        "pollErrors": 0
+      },
+      "shop": {
+        "purchaseHttp": 200,
+        "sku": "minimalist",
+        "price": 32000,
+        "audit": {
+          "buyer": {
+            "balance": 28000,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "9f545661ed94"
+              },
+              {
+                "reason": "purchase",
+                "delta": -32000,
+                "refAlias": "a78319100fac"
+              }
+            ],
+            "purchaseCount": 1,
+            "debit": 32000,
+            "refundCount": 0,
+            "skins": [
+              "minimalist"
+            ],
+            "items": [
+              "avatar:minimal-king",
+              "frame:minimal",
+              "minimalist:background",
+              "minimalist:board",
+              "minimalist:frame",
+              "minimalist:pieces"
+            ]
+          },
+          "opponent": {
+            "balance": 0,
+            "entries": []
+          }
+        }
+      },
+      "stable10s": true
+    }
+  ],
+  "excluded": {
+    "sameWallet": "NOT RUN",
+    "recoveryFrom40P01": "NOT RUN",
+    "browserUi": "NOT RUN"
+  }
+}
