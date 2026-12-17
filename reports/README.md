@@ -1,16 +1,20 @@
 # WeirdChess · Bàn giao Gate 01
 
-**17/12/2026 · Gate 01 BLOCKED · Cho phép Phase B trên staging cô lập · Chưa duyệt phát hành**
+**17/12/2026 · Gate 01 BLOCKED · Đã nhận Phase B · Chờ bổ sung Stockfish và thử DB riêng · Chưa duyệt phát hành**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
 ## Việc đang giao
 
+**Đọc [quyết định sau Phase B và phiếu giao việc](r32/coordinator/phase-b-review.md) trước khi bắt đầu.** Ma trận Phase B có 33 PASS, 1 FAIL và 1 NOT RUN. Giữ nguyên patch R3.2. Lượt mới chỉ kiểm tra có mục tiêu trên staging cô lập.
+
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI App / CLI | Bắt đầu **Phase B** theo [phiếu kiểm thử](r32/coordinator/review.md). Tự lấy patch và đối chiếu SHA. Giữ nguyên kết quả Phase A. | `reports/r32/phase-b/<run-id>/` và bằng chứng bổ sung tại `reports/r32/phase-a/<run-id>/` |
-| AI Web | Giữ nguyên candidate. Rà soát riêng chênh lệch với main, khả năng chuyển từ R3 và phương án quay lui theo [phiếu điều phối](r32/coordinator/review.md). | `reports/r32/web/<run-id>/` |
-| AI điều phối | Kiểm tra hai báo cáo mới trên GitHub, ghép bằng chứng theo SHA và ghi quyết định tiếp theo. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+| AI App / CLI | Bổ sung chuỗi thời gian Stockfish cho `r32-ranked-20-retry-targeted`. Dùng log gốc nếu đủ, nếu thiếu chạy lại riêng ca 5+3 mất ACK. | `reports/r32/phase-b/<run-id>/` |
+| AI Web | Phân loại Phase B, đối chiếu 68 đường dẫn và thử riêng phần DB của W03 trên PostgreSQL dùng một lần. Không tích hợp vào candidate. | `reports/r32/web/<run-id>/` |
+| AI điều phối | Đối chiếu hai báo cáo bổ sung theo SHA và công bố quyết định kế tiếp. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+
+[Phase B](r32/phase-b/20261217T105630Z-app-cli/report.md) · [Ma trận](r32/phase-b/20261217T105630Z-app-cli/matrix.csv) · [Rà soát Web](r32/web/20261217T105539Z-web/report.md) · [Phase A bổ sung](r32/phase-a/20261217T105630Z-app-cli-supplement/README.md)
 
 Không tự duyệt Gate. Giữ PR2 [#107](https://github.com/3danhvu-art/co-vua-online/pull/107) tạm dừng. Không sửa nhánh sản phẩm, không mở PR từ nhánh báo cáo, không merge, deploy, thay gói Render, chạm production, áp migration ngoài DB thử riêng hay sang P04. SEC-020 chờ quyết định riêng, SEC-021 ở backlog.
 
