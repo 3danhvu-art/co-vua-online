@@ -1,0 +1,73 @@
+[
+  {
+    "browser": "158.0.8127.0",
+    "postgres": "19.0",
+    "network": "lo only, no routes",
+    "originOrder": "swapped"
+  },
+  {
+    "id": "W02-B01",
+    "web": "main",
+    "backend": "main",
+    "origin": "A",
+    "result": "PASS",
+    "queue": true,
+    "reconnectSameMatch": true,
+    "movesAfterReconnect": 2,
+    "rows": 0,
+    "pendingAck": "not applicable; no comparable main contract"
+  },
+  {
+    "id": "W02-B02",
+    "web": "r32",
+    "backend": "main",
+    "origin": "A",
+    "result": "PASS",
+    "sameAccountLivePreserved": true,
+    "rows": 0,
+    "refusal": "unauthorized",
+    "menuDisabled": true,
+    "privateRoomControlsDisabled": true,
+    "admissionCommands": 0,
+    "validInvitePreserved": true,
+    "pollingResponses": 3,
+    "webSocketConnections": 1
+  },
+  {
+    "id": "W02-B03",
+    "web": "main",
+    "backend": "r32",
+    "origin": "B",
+    "result": "PASS",
+    "sameAccountLivePreserved": true,
+    "sameAccountPendingPreserved": true,
+    "beforeAfterRows": 1,
+    "refusal": "ONLINE_CAPABILITY_REQUIRED",
+    "menuDisabled": true,
+    "privateRoomControlsDisabled": true,
+    "admissionCommands": 0,
+    "validInvitePreserved": true,
+    "pollingResponses": 3,
+    "webSocketConnections": 1,
+    "pendingRefusal": "ONLINE_CAPABILITY_REQUIRED"
+  },
+  {
+    "id": "W02-B04",
+    "web": "r32",
+    "backend": "r32",
+    "origin": "B",
+    "result": "PASS",
+    "roomAndInvite": true,
+    "reconnectLiveSameGame": true,
+    "reconnectPendingSameGame": true,
+    "bothUIsPendingBeforeAck": true,
+    "bothUIsTerminalAfterAck": true,
+    "rows": 1,
+    "ledgerRows": 0,
+    "plies": 2,
+    "casual": true,
+    "writes": 1,
+    "pollingResponses": 3,
+    "webSocketConnections": 1
+  }
+]

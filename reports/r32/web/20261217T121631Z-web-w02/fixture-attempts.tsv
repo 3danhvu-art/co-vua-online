@@ -1,0 +1,8 @@
+lane	attempt	measured_result	classification
+transport	1	20/32 groups	comparator assumed absent ACAO on mismatch; R3.2 emits fixed header A
+transport	2	32/32 groups; 8/8 namespace controls	corrected only external comparator; exact binary trees unchanged
+browser	preparation 1	FAIL	fixture returning-user onboarding overlay obscured action
+browser	preparation 2	FAIL	fixture rank gap prevented eligible pairing
+browser	preparation 3	FAIL	fixture ancillary inbox/learning requests not modeled; online assertions reached
+browser	final A/B	PASS	4/4 cells
+browser	final B/A	PASS	4/4 cells

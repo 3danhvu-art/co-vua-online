@@ -1,0 +1,74 @@
+(node:39) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+added 156 packages in 5s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+(node:36) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> build
+> npm run build --workspaces
+
+(node:114) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> shared@0.0.0 build
+> tsc --noEmit
+
+(node:140) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> server@0.0.0 build
+> tsc --noEmit
+
+(node:189) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> web@0.0.0 prebuild
+> node scripts/copy-stockfish.mjs
+
+(node:240) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> web@0.0.0 build
+> tsc --noEmit && vite build
+
+(node:258) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:361) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 488 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/qa/nhat-nguyet/index.html                  0.83 kB │ gzip:   0.45 kB
+dist/index.html                                 1.88 kB │ gzip:   0.76 kB
+dist/assets/campus-day-base-B3DvBQeC.svg       30.08 kB │ gzip:   5.56 kB
+dist/assets/campus-night-base-b3UnPORA.svg     32.49 kB │ gzip:   5.95 kB
+dist/assets/campus-day-CbjZUvrR.svg            54.44 kB │ gzip:   9.97 kB
+dist/assets/analysis.worker-BjE65s6D.js        62.04 kB
+dist/assets/bot.worker-CjuHd3nZ.js             63.41 kB
+dist/assets/campus-night-CCE62oF0.svg          68.00 kB │ gzip:  12.02 kB
+dist/assets/approvedTerrain-D-yJyU-l.png      427.08 kB
+dist/assets/approvedCardsB-DCNLBbHf.webp      597.57 kB
+dist/assets/sunMoonQA-Bv9kkOnD.css              3.42 kB │ gzip:   1.28 kB
+dist/assets/styles-DytkFoSH.css               146.02 kB │ gzip:  28.72 kB
+dist/assets/app-BZjN3xS0.css                  292.73 kB │ gzip:  55.47 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js        0.77 kB │ gzip:   0.44 kB
+dist/assets/sunMoonQA-ZIDeu2s9.js               5.35 kB │ gzip:   2.35 kB
+dist/assets/styles-CIz-JCwT.js              1,132.81 kB │ gzip: 410.23 kB
+dist/assets/app-DgI1wF_5.js                 1,215.39 kB │ gzip: 374.42 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.03s

@@ -1,0 +1,3 @@
+network isolation: only lo; no external interface/routes
+origin/transport groups: 32/32 expected observations
+namespace controls: 8/8 expected observations

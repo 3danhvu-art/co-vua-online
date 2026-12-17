@@ -1,0 +1,6 @@
+case_family	checks_passed	total	layer	covered
+main_frontend	17	17	pure_value_selection	two fake origins absent/empty/full/partial; exact Cloud Run origin inert absent/empty/space selects bundled tuple; explicit/partial/near-match/known Cloudflare no unwanted fallback
+r3_r32_frontend	5	5	source_branches_stub_no_io	explicit full or partial, omitted server, explicit empty server; absent auth values do not construct client
+main_backend	7	7	pure_origin_selection	single primary, normalization, recognized primary adds second, override replaces, trim/dedup, empty override
+r3_r32_backend	3	3	bootstrap_value_selection	WEB_ORIGIN absent/default vs exact empty; WEB_ORIGINS not consumed
+original_main_unit	3	3	pinned_unmodified_vitest	see frontend-original-tests.log; distinct from supplemental probes

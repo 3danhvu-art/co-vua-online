@@ -1,0 +1,9 @@
+server,handshake_shape,forced_transport,transport_open,expected_namespace_result,actual_namespace_result,fixture_auth_calls,namespace_granted,session_ready,result
+main,main,polling,polling,unauthorized,unauthorized,1,False,False,PASS
+main,main,websocket,websocket,unauthorized,unauthorized,1,False,False,PASS
+main,r32,polling,polling,unauthorized,unauthorized,0,False,False,PASS
+main,r32,websocket,websocket,unauthorized,unauthorized,0,False,False,PASS
+r32,r32,polling,polling,ONLINE_AUTH_REQUIRED,ONLINE_AUTH_REQUIRED,1,False,False,PASS
+r32,r32,websocket,websocket,ONLINE_AUTH_REQUIRED,ONLINE_AUTH_REQUIRED,1,False,False,PASS
+r32,main,polling,polling,ONLINE_CAPABILITY_REQUIRED,ONLINE_CAPABILITY_REQUIRED,0,False,False,PASS
+r32,main,websocket,websocket,ONLINE_CAPABILITY_REQUIRED,ONLINE_CAPABILITY_REQUIRED,0,False,False,PASS

@@ -1,0 +1,12 @@
+WeirdChess W02 isolated server transport evidence. Reports source 0fe26a175eebd8f58988c41b2b3ff18b72f9c816.
+Main #108–110: 3ee0e95259cf0d43efb2e059c65d07918fbbbc94, tree 62b279aa40b6fd935a241f4a9651d9d085dcac45.
+R3.2 frozen patch over 6ba0e71b3dfab25d5df29201c4aead58c51c7d82, tree da0c1119c77e6cb381c0a1ec07481c92220bf996.
+Node v22.24.0; Socket.IO server and client v4.8.4; tsx v4.23.15. Both package-lock.json SHA256 0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1.
+Both unmodified server main.ts entrypoints unpacked from pinned git archives. Preparation only retrieved exact GitHub sources.
+Execution has isolated Linux network namespace with only lo and no route; all addresses and identity fixture local; no production browsing, no secrets, no valid account.
+Origin fixture A and B are both 127.0.0.1 with distinct fake Origin ports; 'other' distinct; 'none' absent.
+Primary-only, override-full, override-empty, override-partial are server env cases, not frontend Vite builds.
+OPTIONS and raw GET header samples are separate from instrumented forced transports. Browser matches are header comparisons only; Node transport test does not test Browser enforcement.
+All 32 groups pass corrected observations. All 8 separately asserted namespace controls pass; unknown version shapes did not reach Auth; no tested namespace connected or emitted session:ready.
+First harness used a wrong comparator that expected header absence for a nonmatching origin on R3.2 string middleware. Preserved first output (20/32), corrected the external comparator, reran identical application trees, and reported the configured fixed header A explicitly. No change to code/product tests.
+No valid JWT, no earlier/continuing live session, no gameplay/DB or WS admission guarantee; those cases require other lanes.
