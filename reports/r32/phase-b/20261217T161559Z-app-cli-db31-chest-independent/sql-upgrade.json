@@ -1,0 +1,101 @@
+{
+  "lane": "independent native DB31 upgrade (no UI)",
+  "controllerCommit": "4182b854a8b02edf5a08a9ab9ccc5fb2adca776e",
+  "provenance": {
+    "db30Tree": "48fdd2ff4c8f5f39ec7cc9c6d68189a0ba02d6ca",
+    "db31Tree": "a80884fcc54f50c2f287c798fd8a094976ca805b",
+    "patchSha256": "376d1226342a459b4a62cf15e5da03a6e8bdc776e3ddb73c7832e6e6e004ebfe",
+    "migrationSha256": "82d070b20c2ed8401da0a9586caf8d301b496d2fca4364baac7fa73d918d16b7",
+    "gitApplyCheckIndex": true,
+    "manifestMatches": 31
+  },
+  "runtime": {
+    "host": "Windows Docker Desktop (desktop-linux)",
+    "postgres": "17.12",
+    "goTrue": "2.199.0",
+    "postgrest": "16.7",
+    "isolatedInternalNetwork": true,
+    "publishedPorts": 0,
+    "disposableDb": true,
+    "fsync": true,
+    "synchronousCommit": true,
+    "fullPageWrites": true
+  },
+  "cases": [
+    {
+      "id": "SQL-PROVENANCE",
+      "status": "PASS"
+    },
+    {
+      "id": "SQL-POPULATED-UPGRADE",
+      "status": "PASS",
+      "migrationVersionCountBefore": 30,
+      "migrationVersionCountAfter": 31,
+      "businessRowsFingerprintUnchanged": [
+        "wallets",
+        "wpoint_ledger",
+        "user_items",
+        "user_skins"
+      ],
+      "privateReceiptsImmediatelyAfterUpgrade": 0,
+      "db30LegacyOpen": {
+        "http": 200,
+        "price": 5000,
+        "refund": 1750,
+        "balance": 56750,
+        "previouslyOwnedItemRows": 4
+      }
+    },
+    {
+      "id": "SQL-LEGACY-RECEIPT",
+      "status": "PASS",
+      "realPasswordGrant": true,
+      "lookupHttp": 200,
+      "legacyStatus": "legacy",
+      "charged": 5000,
+      "refund": 1750,
+      "containsCompleteReceiptOrPrize": false,
+      "wallet": 56750
+    },
+    {
+      "id": "SQL-COMMITTED-OWNER",
+      "status": "PASS",
+      "realPasswordGrant": true,
+      "unusedOwnerLookup": "unknown",
+      "openStatus": "committed",
+      "sameOwnerLookupHttp": 200,
+      "inAppRetryEqualReceipt": true,
+      "retryPersistedSnapshotUnchanged": true,
+      "price": 5000,
+      "refund": 0,
+      "balanceBefore": 60000,
+      "balanceAfter": 55000,
+      "purchaseLedgerRowsAdded": 1,
+      "itemRowsAdded": 1
+    },
+    {
+      "id": "SQL-RECEIPT-POLICY",
+      "status": "PASS",
+      "privateRlsEnabledAndNoPolicy": true,
+      "schemaOrPrivateTableEffectiveGrants": 0,
+      "privateRoutineExecuteGrants": 0,
+      "expectedPublicRpcRoleMismatches": 0,
+      "ownerScopeInReceiptAndLegacyLookup": true,
+      "readsStableSecurityDefinerAndEmptySearchPath": true,
+      "crossOwnerRuntime": "NOT RUN"
+    }
+  ],
+  "setupNotes": [
+    "Public signup HTTP 500 on disposable fixture; no purchase or product behavior under test. Used GoTrue admin provisioning with a generated local key only to create synthetic accounts, then GoTrue password grant for all tested operations.",
+    "After successful upgrade and state fingerprint compare, Windows quoting caused a catalog harness error. Resumed against the same database, after rotating credentials of the two disposable test accounts; corrected assertions and owner flows exited 0."
+  ],
+  "limits": [
+    "No Chrome, intentional response loss, W04-W01 reproduction, or production in this lane."
+  ],
+  "cleanup": {
+    "remainingOwnedContainers": 0,
+    "remainingOwnedNetworks": 0,
+    "preExistingSupabase": "healthy",
+    "cleanupExit": 0
+  }
+}

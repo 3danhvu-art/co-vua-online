@@ -1,0 +1,77 @@
+{
+  "webTree": "79b36a6d4847283786434a05d2cd00b4de270fe9",
+  "webSubtree": "e4e757baaea2552c65643cf2f3687754ab32252b",
+  "dbTree": "a80884fcc54f50c2f287c798fd8a094976ca805b",
+  "db": 31,
+  "matrix": [
+    {
+      "id": "H02-fast",
+      "pass": true,
+      "gatewayAttempts": 2,
+      "held": 1,
+      "application": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1
+      },
+      "originalReplyWasSuccessful": true,
+      "accounting": {
+        "before": 60000,
+        "after": 56750,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 1750,
+        "itemsAdded": [],
+        "skinsAdded": [],
+        "prize": "frame"
+      }
+    },
+    {
+      "id": "H05-tabs-recheck",
+      "pass": true,
+      "stage": "wait-other-tab-storage-event",
+      "first": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "initiallyPending": false
+    },
+    {
+      "id": "H05-switch",
+      "pass": true,
+      "stage": "login-original-account",
+      "otherAccount": {
+        "wallet": 60000,
+        "observedNoPreviousReceipt": true,
+        "applicationReceiptRequests": 0
+      },
+      "returnToOriginal": {
+        "applicationWrites": 0,
+        "applicationReads": 2,
+        "distinctIds": 0
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "H05-tabs-recheck",
+      "status": "PASS",
+      "stage": "wait-other-tab-storage-event"
+    },
+    {
+      "id": "H05-switch",
+      "status": "PASS",
+      "stage": "login-original-account"
+    },
+    {
+      "id": "H02-fast",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}

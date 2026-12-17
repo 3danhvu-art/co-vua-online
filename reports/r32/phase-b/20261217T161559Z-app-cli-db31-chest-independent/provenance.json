@@ -1,0 +1,26 @@
+{
+  "coordinatorCommit": "4182b854a8b02edf5a08a9ab9ccc5fb2adca776e",
+  "webPackageCommit": "2be694bf4eadf382ac6880a1be16e091bccc6929",
+  "verifiedVia": [
+    "GitHub raw content bytes",
+    "Windows HTTPS GitHub API and native SHA-256"
+  ],
+  "patches": [
+    {
+      "path": "reports/r32/web/20261217T152619Z-web-chest-receipt/sql/db31-chest-receipts-sql.patch",
+      "bytes": 12190,
+      "gitBlob": "e90f8e8d00f778a020a4edef195772a26e27934b",
+      "expectedSha256": "376d1226342a459b4a62cf15e5da03a6e8bdc776e3ddb73c7832e6e6e004ebfe",
+      "actualSha256": "376d1226342a459b4a62cf15e5da03a6e8bdc776e3ddb73c7832e6e6e004ebfe",
+      "status": "PASS"
+    },
+    {
+      "path": "reports/r32/web/20261217T152619Z-web-chest-receipt/web/chest-receipt-web.patch",
+      "bytes": 50971,
+      "gitBlob": "4133048eec210dcefa3db428eca78616dbff33aa",
+      "expectedSha256": "5f7539eca8aa40ca63da09a845ec90e99e7154236b1e5c7c5d8f8019e854a15a",
+      "actualSha256": "5f7539eca8aa40ca63da09a845ec90e99e7154236b1e5c7c5d8f8019e854a15a",
+      "status": "PASS"
+    }
+  ]
+}

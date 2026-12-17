@@ -1,0 +1,195 @@
+{
+    "scope":  "Independent Windows Chrome and API compatibility; disposable native PostgreSQL 17.12, real GoTrue/PostgREST, synthetic fixtures; no other environment access",
+    "coordinator":  "4182b854a8b02edf5a08a9ab9ccc5fb2adca776e",
+    "pinnedInputs":  {
+                         "frontend112":  "19967977a38fafa9b2faffea4bf867ac34eb0462",
+                         "originalWebTree":  "e0eeb2c09c0898e105c814933f465fcff9acd799",
+                         "patchedTree":  "79b36a6d4847283786434a05d2cd00b4de270fe9",
+                         "patchedWebSubtree":  "e4e757baaea2552c65643cf2f3687754ab32252b",
+                         "db30Tree":  "48fdd2ff4c8f5f39ec7cc9c6d68189a0ba02d6ca",
+                         "db31Tree":  "a80884fcc54f50c2f287c798fd8a094976ca805b",
+                         "sqlPatchSha256":  "376d1226342a459b4a62cf15e5da03a6e8bdc776e3ddb73c7832e6e6e004ebfe",
+                         "webPatchSha256":  "5f7539eca8aa40ca63da09a845ec90e99e7154236b1e5c7c5d8f8019e854a15a",
+                         "appliedMigrationSha256":  "82d070b20c2ed8401da0a9586caf8d301b496d2fca4364baac7fa73d918d16b7",
+                         "postgresVersion":  "170012",
+                         "nativeVersionCountBefore":  30,
+                         "nativeVersionCountAfter":  31
+                     },
+    "actualExitCodes":  {
+                            "firstWebSetup":  1,
+                            "fixedWebSetup":  0,
+                            "firstPreBrowser":  1,
+                            "secondPreBrowser":  1,
+                            "verifiedPreBrowser":  0,
+                            "upgrade":  0,
+                            "verifiedPostBrowser":  0,
+                            "legacyR32APIDiagnostic":  0,
+                            "cleanup":  0
+                        },
+    "failedSetup":  {
+                        "firstWebSetup":  "QA patch mount absent; kept failed setup output; mounted patch read-only in own scratch and rebuilt",
+                        "firstPreBrowser":  "STOPPED during QA; not a product failure",
+                        "secondPreBrowser":  "STOPPED while accessing body of already observed get_shop browser response after navigation; kept output. Subsequent QA used an additional authenticated read-only get_shop check and still drove actual browser checkout flow.",
+                        "redundantPreApi":  "STOPPED; disposable extra test user had no naturally rotated chest; discarded as product evidence. Verified pre browser supersedes."
+                    },
+    "matrix":  [
+                   {
+                       "lane":  "patched-db30",
+                       "status":  "PASS (fail closed; not usable for chest checkout)",
+                       "chrome":  "159.0.8154.60",
+                       "balanceBefore":  60000,
+                       "balanceAfter":  60000,
+                       "dbLedgerUnchanged":  true,
+                       "dbInventoryUnchanged":  true,
+                       "humanConfirmations":  1,
+                       "browserWrites":  1,
+                       "readBacks":  2,
+                       "gateway":  [
+                                       {
+                                           "rpc":  "open_chest_with_receipt",
+                                           "http":  404,
+                                           "code":  "PGRST202",
+                                           "item":  "chest:common",
+                                           "elapsedMs":  51
+                                       },
+                                       {
+                                           "rpc":  "get_chest_receipt",
+                                           "http":  404,
+                                           "code":  "PGRST202",
+                                           "item":  null,
+                                           "elapsedMs":  8
+                                       },
+                                       {
+                                           "rpc":  "get_chest_receipt",
+                                           "http":  404,
+                                           "code":  "PGRST202",
+                                           "item":  null,
+                                           "elapsedMs":  42
+                                       }
+                                   ],
+                       "safety":  "no legacy fallback, pending and disabled after reload"
+                   },
+                   {
+                       "lane":  "legacy-db31",
+                       "status":  "PASS",
+                       "chrome":  "159.0.8154.60",
+                       "humanConfirmations":  1,
+                       "browserWrites":  1,
+                       "ui":  "Original result shown; no durable panel in #112",
+                       "legacyResultAfterReload":  false,
+                       "readOnlyOwnerHttp":  200,
+                       "before":  60000,
+                       "after":  56750,
+                       "uiPrice":  5000,
+                       "debit":  -5000,
+                       "refund":  1750,
+                       "itemsAdded":  [
+
+                                      ],
+                       "skinsAdded":  [
+
+                                      ],
+                       "prize":  "frame",
+                       "gateway":  [
+                                       {
+                                           "rpc":  "open_chest",
+                                           "http":  200,
+                                           "code":  null
+                                       },
+                                       {
+                                           "rpc":  "get_chest_receipt",
+                                           "http":  200,
+                                           "code":  null
+                                       }
+                                   ],
+                       "receipt":  {
+                                       "kind":  "common",
+                                       "prize":  "frame",
+                                       "items":  [
+
+                                                 ],
+                                       "debit":  5000,
+                                       "refund":  1750,
+                                       "balanceAfter":  56750
+                                   }
+                   },
+                   {
+                       "lane":  "patched-db31",
+                       "status":  "PASS",
+                       "chrome":  "159.0.8154.60",
+                       "humanConfirmations":  1,
+                       "browserWrites":  1,
+                       "ui":  "Committed receipt shown and restored on reload",
+                       "rollbackWeb":  {
+                                           "legacyWallet":  55000,
+                                           "legacyOwnsReceiptPanel":  false,
+                                           "postgresRetainsExactReceipt":  true,
+                                           "newWriteCount":  0
+                                       },
+                       "readOnlyOwnerHttp":  200,
+                       "before":  60000,
+                       "after":  55000,
+                       "uiPrice":  5000,
+                       "debit":  -5000,
+                       "refund":  0,
+                       "itemsAdded":  [
+                                          "pet-board:frame"
+                                      ],
+                       "skinsAdded":  [
+
+                                      ],
+                       "prize":  "frame",
+                       "gateway":  [
+                                       {
+                                           "rpc":  "open_chest_with_receipt",
+                                           "http":  200,
+                                           "code":  null
+                                       },
+                                       {
+                                           "rpc":  "get_chest_receipt",
+                                           "http":  200,
+                                           "code":  null
+                                       },
+                                       {
+                                           "rpc":  "get_chest_receipt",
+                                           "http":  200,
+                                           "code":  null
+                                       }
+                                   ],
+                       "receipt":  {
+                                       "kind":  "common",
+                                       "prize":  "frame",
+                                       "items":  [
+                                                     "pet-board:frame"
+                                                 ],
+                                       "debit":  5000,
+                                       "refund":  0,
+                                       "balanceAfter":  55000
+                                   }
+                   },
+                   {
+                       "lane":  "R3.2 legacy client contract + DB31",
+                       "method":  "API only, exact legacy browser buy_skin RPC; R3.2 web NOT RUN",
+                       "sku":  "horrorfic-chess",
+                       "visiblePrice":  40000,
+                       "http":  500,
+                       "code":  "P0002",
+                       "walletBefore":  60000,
+                       "walletAfter":  60000,
+                       "ledgerAndOwnershipUnchanged":  true,
+                       "result":  "FAIL (catalog advertised, old purchase rejected; no side effects)"
+                   }
+               ],
+    "exclusions":  [
+                       "No R3.2 browser claim",
+                       "No rollback of DB31 schema or deletion of receipts",
+                       "No production or Render access",
+                       "Neither W05 nor P04 started"
+                   ],
+    "cleanup":  {
+                    "ownedContainers":  0,
+                    "ownedNetworks":  0,
+                    "ownedHostListeners":  0,
+                    "existingLocalStaging":  "healthy"
+                }
+}

@@ -1,0 +1,216 @@
+{
+  "webTree": "79b36a6d4847283786434a05d2cd00b4de270fe9",
+  "webSubtree": "e4e757baaea2552c65643cf2f3687754ab32252b",
+  "dbTree": "a80884fcc54f50c2f287c798fd8a094976ca805b",
+  "db": 31,
+  "matrix": [
+    {
+      "id": "H01",
+      "pass": true,
+      "price": 5000,
+      "stage": "complete",
+      "browserInitialStatus": 200,
+      "writeBeforeRecovery": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1,
+        "gatewayAttempts": 1,
+        "droppedResponses": 0,
+        "confirmationClicks": 1
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 56750,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 1750,
+        "itemsAdded": [],
+        "skinsAdded": [],
+        "prize": "frame"
+      },
+      "historyMatches": 3,
+      "lockerItemsVerified": 1
+    },
+    {
+      "id": "H02",
+      "pass": true,
+      "price": 5000,
+      "stage": "complete",
+      "browserInitialStatus": null,
+      "beforeRecovery": {
+        "pending": true,
+        "buttonDisabled": true,
+        "balance": 60000,
+        "genericFailure": false
+      },
+      "writeBeforeRecovery": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1,
+        "gatewayAttempts": 2,
+        "droppedResponses": 2,
+        "confirmationClicks": 1
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 56750,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 1750,
+        "itemsAdded": [],
+        "skinsAdded": [],
+        "prize": "frame"
+      },
+      "manualTraffic": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "reloadTraffic": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "historyMatches": 3,
+      "lockerItemsVerified": 1
+    },
+    {
+      "id": "H03",
+      "pass": true,
+      "price": 5000,
+      "stage": "complete",
+      "browserInitialStatus": null,
+      "beforeRecovery": {
+        "pending": true,
+        "buttonDisabled": true,
+        "balance": 60000,
+        "genericFailure": false
+      },
+      "writeBeforeRecovery": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1,
+        "gatewayAttempts": 2,
+        "droppedResponses": 2,
+        "confirmationClicks": 1
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 55000,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 0,
+        "itemsAdded": [
+          "pet-board:frame"
+        ],
+        "skinsAdded": [],
+        "prize": "frame"
+      },
+      "reloadTraffic": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "historyMatches": 2,
+      "lockerItemsVerified": 1
+    },
+    {
+      "id": "H04",
+      "pass": true,
+      "gatewayForwarded": false,
+      "stage": "check",
+      "readTraffic": {
+        "applicationWrites": 0,
+        "applicationReads": 2,
+        "distinctIds": 0
+      },
+      "stillPending": true,
+      "balance": 60000
+    },
+    {
+      "id": "H05",
+      "pass": false,
+      "failure": "TimeoutError"
+    },
+    {
+      "id": "H06",
+      "pass": true,
+      "stage": "new purchase",
+      "reloadTraffic": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "firstReceipt": {
+        "balanceAfter": 56750,
+        "charge": 5000,
+        "refund": 1750
+      },
+      "currentAfterCredit": 57071,
+      "newConfirmationTraffic": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1
+      },
+      "secondPurchase": {
+        "before": 57071,
+        "after": 53821,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 1750,
+        "itemsAdded": [],
+        "skinsAdded": [],
+        "prize": "frame"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "H01",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H02",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H03",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H04",
+      "status": "PASS",
+      "stage": "check"
+    },
+    {
+      "id": "H05",
+      "status": "FAIL",
+      "reason": "TimeoutError"
+    },
+    {
+      "id": "H06",
+      "status": "PASS",
+      "stage": "new purchase"
+    }
+  ],
+  "visuals": [
+    "H01-ack-receipt.png",
+    "H01-after-reload-history.png",
+    "H02-pending.png",
+    "H02-manual-receipt.png",
+    "H02-reload-receipt.png",
+    "H02-after-reload-history.png",
+    "H03-pending.png",
+    "H03-reload-receipt.png",
+    "H03-after-reload-history.png",
+    "H04-unknown.png",
+    "H06-reload-receipt.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}
