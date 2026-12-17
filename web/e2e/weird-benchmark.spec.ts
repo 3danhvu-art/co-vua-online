@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { canShowWeirdPublicScore, playAction, weirdHintSnapshot, weirdPublicSnapshot, weirdStatus, type WeirdAction } from 'shared';
-import { start } from '../../shared/training/selfplay/phase51/games';
+import { digest, start } from '../../shared/training/selfplay/phase51/games';
 import { signInTestProfile } from './auth';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -8,14 +8,42 @@ import { resolve } from 'node:path';
 
 test('Đo nhịp khung hình và thời gian phản hồi các Worker Weird', async ({ browser, page }) => {
   const pressure = process.env.WEIRD_PRESSURE_BENCH === '1';
-  const tactics = process.env.WEIRD_TACTICS_BENCH === '1';
+  const danger = process.env.WEIRD_DANGER_BENCH === '1';
+  const tactics = danger || process.env.WEIRD_TACTICS_BENCH === '1';
   test.skip(!pressure && !tactics && process.env.WEIRD_BENCH !== '1', 'Đo riêng trên CPU rảnh');
   test.setTimeout(120_000);
   const folder = resolve(process.cwd(), '../shared/training/selfplay', tactics ? 'phase571' : pressure ? 'phase56' : 'phase55');
   const data = gunzipSync(readFileSync(resolve(folder, 'games.jsonl.gz'))).toString().trim().split('\n');
   type Sample = { id: number; actions: WeirdAction[]; climate: string; current?: string; cut?: number; expected?: string };
   const games: Sample[] = [];
-  if (tactics) {
+  if (danger) {
+    const ids = [12711, 12977, 13383, 13457];
+    const samples = gunzipSync(readFileSync(resolve(folder, '../phase581/samples.jsonl.gz'))).toString().trim()
+      .split('\n').map(line => JSON.parse(line));
+    for (const line of data) {
+      const { id, climate, prefix, games: pair }: {
+        id: number; climate: string; prefix: WeirdAction[]; games: Sample[];
+      } = JSON.parse(line);
+      if (!ids.includes(id)) continue;
+      const { hash, action } = samples.find(r => r.id === id).review;
+      // Use exactly the reviewed position, even when the same card was played earlier.
+      findPosition: for (const game of pair) {
+        let s = start(id, 3).state;
+        const actions = [...prefix, ...game.actions];
+        for (const [cut, move] of actions.entries()) {
+          if (cut >= prefix.length && digest(s) === hash) {
+            expect(move).toEqual(action);
+            games.push({ id, climate, actions, cut });
+            break findPosition;
+          }
+          const next = playAction(s, move);
+          if (!next || next === 'forbidden') throw Error('Invalid replay');
+          s = next.state;
+        }
+      }
+    }
+    expect(games).toHaveLength(ids.length);
+  } else if (tactics) {
     // Recheck a stun counter, a mate in three actions and a cleansing reply.
     const samples = new Map([[12781,'stun'],[12953,'breakTile'],[13431,'cleanse']]);
     for (const line of data) {
@@ -86,12 +114,12 @@ test('Đo nhịp khung hình và thời gian phản hồi các Worker Weird', as
     await page.waitForTimeout(2500);
     const tests = [
       { mode: 'idle', worker: '', request: null },
-      { mode: 'meter', worker: 'public', request: { mode: 'public', state: weirdPublicSnapshot(state) } },
+      { mode: 'meter', worker: 'public', cardOnly: danger && game.id === 12977, request: { mode: 'public', state: weirdPublicSnapshot(state) } },
       { mode: 'bot', worker: 'bot', request: { id: 1, level: 'hard', snapshot: weirdHintSnapshot(state) } },
       { mode: 'review', worker: 'analysis', request: { mode: 'review', state, played: game.actions[moves.length], progress: true } },
     ];
     for (const item of tests) {
-      const metrics = await page.evaluate(async ({ worker, request }) => {
+      const metrics = await page.evaluate(async ({ worker, request, cardOnly }) => {
         const ctor = worker && (await import('/src/weird/' + worker + '.worker.ts?worker')).default;
         const frames: number[] = [];
         let last = await new Promise<number>(resolve => requestAnimationFrame(resolve));
@@ -124,6 +152,13 @@ test('Đo nhịp khung hình và thời gian phản hồi các Worker Weird', as
               depth = data.depth ?? null;
               verdict = data.turnProof?.kind ?? null;
               nodes = data.nodes ?? null;
+              // A private card is the only defense. The public worker must
+              // withhold its score instead of calling the board terminal.
+              if (cardOnly) {
+                if (depth !== 0 || data.score !== null || data.best !== null) reject(Error('Expected hidden meter'));
+                else resolve();
+                return;
+              }
               if (worker === 'bot' ? !data.actions?.length && !data.candidates?.length : !depth) reject(Error('Empty result'));
               else resolve();
             };
@@ -140,6 +175,10 @@ test('Đo nhịp khung hình và thời gian phản hồi các Worker Weird', as
       console.log(JSON.stringify({ browser: browser.version(), climate, id: game.id, step: moves.length, ply: state.weather!.ply, mode: item.mode, ...metrics }));
       if (tactics && item.mode === 'review') {
         expect.soft(metrics.third).toBeTruthy();
+        if (danger) {
+          if ([12977, 13457].includes(game.id)) expect.soft(metrics.third?.playedScore).toBe(-99996);
+          else expect.soft(metrics.third?.score).toBe(99997);
+        }
         if (game.id === 12781) expect.soft(metrics.third?.reply).toBe('cleanse');
         if (game.id === 12953) expect.soft(metrics.third?.score).toBe(99997);
       }

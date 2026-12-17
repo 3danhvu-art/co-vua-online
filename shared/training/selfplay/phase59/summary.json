@@ -1,0 +1,150 @@
+{
+  "games": 800,
+  "pairs": 400,
+  "publicUnchanged": 393,
+  "review": {
+    "samples": 393,
+    "cards": 231,
+    "before": {
+      "depth": {
+        "1": 8,
+        "2": 50,
+        "3": 335
+      },
+      "nodes": 448668,
+      "hits": 37335,
+      "visits": 486003,
+      "over4096WithHits": 12
+    },
+    "after": {
+      "depth": {
+        "1": 8,
+        "2": 42,
+        "3": 343
+      },
+      "nodes": 416395,
+      "hits": 73922,
+      "visits": 490317,
+      "over4096WithHits": 15
+    },
+    "short": 58,
+    "immediate": 8,
+    "forcedLoss": 37,
+    "budget": [
+      9037,
+      9047,
+      12268,
+      12514,
+      12711,
+      12839,
+      12842,
+      13154,
+      13276,
+      13383,
+      13658,
+      13730,
+      13858
+    ],
+    "higher": [
+      9047,
+      12711,
+      13154,
+      13276,
+      13383,
+      13658,
+      13730,
+      13858
+    ],
+    "lower": [],
+    "remaining": [
+      {
+        "id": 9037,
+        "card": "cool",
+        "depth": 3,
+        "nodes": 4413
+      },
+      {
+        "id": 12268,
+        "card": "reinforce",
+        "depth": 3,
+        "nodes": 9685
+      },
+      {
+        "id": 12514,
+        "card": "cleanse",
+        "depth": 3,
+        "nodes": 4527
+      },
+      {
+        "id": 12839,
+        "card": "revive",
+        "depth": 3,
+        "nodes": 4443
+      },
+      {
+        "id": 12842,
+        "card": "revive",
+        "depth": 3,
+        "nodes": 5787
+      }
+    ],
+    "changedAtMatchedDepth": [
+      12023,
+      12048,
+      12098,
+      12209,
+      12250,
+      12303,
+      12336,
+      12373,
+      12423,
+      12551,
+      12578,
+      12591,
+      12647,
+      12676,
+      12743,
+      12757,
+      12772,
+      12802,
+      12818,
+      12905,
+      12977,
+      12986,
+      13042,
+      13090,
+      13104,
+      13271,
+      13311,
+      13405,
+      13450,
+      13457,
+      13466,
+      13577,
+      13669,
+      13673,
+      13717,
+      13802,
+      13815,
+      13872
+    ],
+    "deeperCompleted": 38,
+    "newlyLosingPosition": {
+      "count": 25,
+      "sameScoreAtFour": 25,
+      "exceptions": []
+    },
+    "newlyLosingAction": {
+      "count": 26,
+      "sameScoreAtFour": 26,
+      "exceptions": []
+    },
+    "newlyLosingHold": {
+      "count": 4,
+      "sameScoreAtFour": 4,
+      "exceptions": []
+    },
+    "newPlayedMateReplayed": 26,
+    "gradeConflict": []
+  }
+}

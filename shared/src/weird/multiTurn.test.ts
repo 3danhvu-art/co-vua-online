@@ -103,6 +103,10 @@ it('5.8.1 · thế 12977, khi hết nước bàn phải tính cả Thanh Tẩy v
   const root = withHand(withHand(storm, 'w', ['cleanse'], { queue: [], played: 8, energy: 1 }),
     'b', ['weaken', 'stun'], { queue: [], played: 5, energy: 5 });
   const played = { card: 'stun', hand: 1, targets: ['f7'] } as const;
+  const selective = analyseWeird(root, { ...review, played, maxDepth: 3 });
+  expect(selective.depth).toBe(3);
+  expect(selective.playedScore).toBe(-MATE + 4);
+  expect(weirdStatus(selective.playedActionLine!.reduce(apply, root))).toEqual({ over: true, reason: 'checkmate', winner: 'w' });
   const r = analyseWeird(root, { ...review, played, maxDepth: 4, maxNodes: 32768 });
   expect(r.depth).toBe(4);
   expect(r.keepCard).toBeUndefined();

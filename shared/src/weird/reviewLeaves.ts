@@ -25,3 +25,12 @@ export function staticProjection(state: WeirdState, side: Color) {
   });
   return { key: JSON.stringify([turn,castling,ep,weather,cards.legacyTiming,squares]), offset };
 }
+
+// The static evaluator uses real pieces, the reinforcement and its timer.
+// A decoy's displayed square matters to legal actions and repetition, so this
+// key is only usable at a depth-zero ghost leaf AFTER checking the real result.
+export function ghostLeafKey(state: WeirdState) {
+  const { board, turn, ep, castling, weather, cards } = state;
+  if (!cards?.ghost || cards.pendingRevive || state.extra !== null) return;
+  return JSON.stringify([board, turn, ep, castling, weather, { ...cards, ghost: { ...cards.ghost, at: null } }]);
+}
