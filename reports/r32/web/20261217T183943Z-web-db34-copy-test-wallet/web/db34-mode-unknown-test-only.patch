@@ -1,0 +1,13 @@
+diff --git a/web/src/shop/ShopPage.test.tsx b/web/src/shop/ShopPage.test.tsx
+index 373a524..c6c7c48 100644
+--- a/web/src/shop/ShopPage.test.tsx
++++ b/web/src/shop/ShopPage.test.tsx
+@@ -104,7 +104,7 @@ const purchaseMode = (mode: 'paused' | 'quoted_only' = 'quoted_only', revision =
+ });
+ const pausedText = 'Shop đang tạm dừng mua. Bạn vẫn có thể kiểm tra biên nhận.';
+ const updateText = 'Cần cập nhật để mua hàng. Bạn vẫn có thể tra cứu biên nhận.';
+-const unknownText = 'Chưa xác minh được chế độ mua. Shop hiện chỉ dùng để tra cứu.';
++const unknownText = 'Chưa xác minh được chế độ mua. Tạm thời không thể mua mới.';
+ const purchaseModeUI = () => screen.getByRole('region', { name: 'Chế độ mua Shop' });
+ function open(tables: Record<string, Record<string, unknown>[]>, rpc: Rpc = () => ({ data: null }), shop: () => ShopV2 = shelf, owner = 'u1', quoteRpc?: Rpc, modeRpc?: Rpc) {
+   const fake = fakeSupabase(

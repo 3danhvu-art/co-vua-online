@@ -1,0 +1,23 @@
+DB34 base tree: 9488e6029a32b4801474292bf529146c6e0e7b11
+Copy-only tree: f020bb3376b4ba57ae4f26dbdf2d5847630b8d26
+Final tree: 15af7511d2db3d0926220da6e632bd6c5240b0d0
+Final web subtree: cd0051bd5f4b0287c55c8d44941f55a0f5711e37
+Pinned copy patch SHA-256: 6ce38e2625b790fd3815f9d2044a30fc5384698536805baeeb95220dbd0c074f
+Proposed test patch SHA-256: ec6ee90e4f5faa7786609af6a27f7359b9eb322251efa492fbedee0debbf265a
+Both sequential index apply checks and staged whitespace checks: PASS
+Test-only diff: 1	1	web/src/shop/ShopPage.test.tsx
+Original B3 table and exact-text/same receipt/disabled purchase/receipt-only RPC/no quote assertions unchanged: PASS
+Web test assertions: line 107 is the only changed line
+
+DB34 to final full tracked diff (existing 5 locale literals + new test literal):
+1	1	web/src/i18n/messages/shop/de.ts
+1	1	web/src/i18n/messages/shop/en-US.ts
+1	1	web/src/i18n/messages/shop/vi.ts
+1	1	web/src/i18n/messages/shop/zh-CN.ts
+1	1	web/src/i18n/messages/shop/zh-TW.ts
+1	1	web/src/shop/ShopPage.test.tsx
+
+Copy-only proposal to final full tracked diff:
+1	1	web/src/shop/ShopPage.test.tsx
+
+Product paths outside the preapproved locales byte-identical to DB34; all product files byte-identical to the copy-only tree.

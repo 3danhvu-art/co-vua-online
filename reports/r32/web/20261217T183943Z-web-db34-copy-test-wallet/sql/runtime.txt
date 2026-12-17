@@ -1,0 +1,7 @@
+v22.24.0
+postgres (PostgreSQL) 17.12
+17.12.0-beta.19
+17.12.0-beta.19
+runtime flags validated inside every fixture: server_version_num=170012 fsync=on full_page_writes=on synchronous_commit=on
+network=Linux user/network namespace; lo only; no IPv4 routes; same-shot local TCP verified
+sanitized=TAP has opaque request/owner IDs omitted from outcomes; experimental Node warnings removed

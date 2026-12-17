@@ -1,0 +1,7 @@
+case	launch	result	client_stmt_overlap_us	db_sql_envelope_overlap_us	client_commit_cmd_overlap_us	debit	refund	new_items	new_skins	wallet_A	wallet_B	Elo_each	critical_lock_overlap
+WP08-S	serial	PASS	0	0	0	32000	0	6	1	28025	25	1200	NOT_MEASURED
+WP08-N	natural	PASS	8190	7562	0	32000	0	6	1	28025	25	1200	NOT_MEASURED
+WP09-S	serial	PASS	0	0	0	4000	0	1	0	56025	25	1200	NOT_MEASURED
+WP09-N	natural	PASS	11229	9684	0	4000	0	1	0	56025	25	1200	NOT_MEASURED
+WP10-S	serial	PASS	0	0	0	5000	0	1	0	55025	25	1200	NOT_MEASURED
+WP10-N	natural	PASS	12665	11987	0	5000	0	1	0	55025	25	1200	NOT_MEASURED

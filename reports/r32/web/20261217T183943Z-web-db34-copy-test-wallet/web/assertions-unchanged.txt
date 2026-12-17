@@ -1,0 +1,13 @@
+    ['wrong checkout API', { data: { ...purchaseMode().data, checkoutRpc: 'checkout_shop_quote' } }, updateText],
+    ['malformed response', { data: { mode: 'quoted_only' } }, unknownText],
+    ['network', { error: { code: 'NETWORK', message: 'unavailable' } }, unknownText],
+  ])('B3: %s fails closed but an exact paid receipt remains visible', async (_label, modeResult, notice) => {
+    const id = '8e4f925a-a1d3-447b-9231-3a74df2868be';
+    localStorage.setItem(chestIntentKey('u1'), JSON.stringify({ requestId: id, chestId: chest.id }));
+    const fake = open(wallet(20025), (_n, args) => ({ data: receipt(args.p_request_id) }), chestShelf, 'u1', undefined, () => modeResult);
+    expect(await screen.findByText(notice)).toBeTruthy();
+    expect(await screen.findByText('Bạn nhận được Khung bàn cờ Anh đào.')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Mở · 10.000 Wpoint' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(fake.writes()).toEqual([['get_chest_receipt', { p_request_id: id }]]);
+    expect(fake.calls.rpc.filter(([n]) => n === 'get_shop_quote')).toEqual([]);
+  });

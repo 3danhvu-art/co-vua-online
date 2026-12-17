@@ -1,0 +1,53 @@
+# qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: WP08-S bundle serial
+ok 1 - WP08-S bundle serial
+  ---
+  duration_ms: 1515.622405
+  type: 'test'
+  ...
+# WP_RESULT {"label":"WP08-S","kind":"bundle","launch":"serial","timing":{"clock":"relative us: Node monotonic (client), PostgreSQL wall clock (SQL envelope); zeros independent","shop":{"commit":"COMMIT","time":{"txnBeginUs":0,"txnBeginAckUs":164,"statementBeginUs":168,"statementAckUs":17131,"sqlStartedUs":0,"sqlEndedUs":15837,"commitBeginUs":17145,"commitAckUs":17703}},"review":{"commit":"COMMIT","time":{"txnBeginUs":17848,"txnBeginAckUs":18151,"statementBeginUs":18156,"statementAckUs":40861,"sqlStartedUs":18292,"sqlEndedUs":39673,"commitBeginUs":40869,"commitAckUs":41198}},"clientStatementOverlapUs":0,"dbStatementEnvelopeOverlapUs":0,"clientCommitAckEnvelopeOverlapUs":0,"sqlCriticalSectionOverlap":"NOT_MEASURED"},"money":{"charged":32000,"refund":0,"recordedBalanceAfter":28000,"newItems":6,"newSkins":1},"ledgerAfterA":[["admin",60000,60000],["purchase",-32000,28000],["game_result",25,28025]],"ledgerAfterB":[["game_result",25,25]],"wallet":[28025,25],"eloBefore":[1200,1200],"eloAfter":[1200,1200],"pendingUnpaid":true,"oneSettledGame":true,"replaySanCount":20,"timeControl":"5+3","correctOwnerAndIndependentReceiptRead":true,"sameCheckoutReceiptOnRetry":true,"sameGameOnRetry":true,"oldLeaseNoWrite":true}
+# Subtest: WP08-N bundle natural
+ok 2 - WP08-N bundle natural
+  ---
+  duration_ms: 1020.013227
+  type: 'test'
+  ...
+# WP_RESULT {"label":"WP08-N","kind":"bundle","launch":"natural","timing":{"clock":"relative us: Node monotonic (client), PostgreSQL wall clock (SQL envelope); zeros independent","shop":{"commit":"COMMIT","time":{"txnBeginUs":0,"txnBeginAckUs":159,"statementBeginUs":160,"statementAckUs":8450,"sqlStartedUs":0,"sqlEndedUs":7794,"commitBeginUs":8455,"commitAckUs":8654}},"review":{"commit":"COMMIT","time":{"txnBeginUs":64,"txnBeginAckUs":259,"statementBeginUs":260,"statementAckUs":10888,"sqlStartedUs":232,"sqlEndedUs":10347,"commitBeginUs":10892,"commitAckUs":11132}},"clientStatementOverlapUs":8190,"dbStatementEnvelopeOverlapUs":7562,"clientCommitAckEnvelopeOverlapUs":0,"sqlCriticalSectionOverlap":"NOT_MEASURED"},"money":{"charged":32000,"refund":0,"recordedBalanceAfter":28000,"newItems":6,"newSkins":1},"ledgerAfterA":[["admin",60000,60000],["purchase",-32000,28000],["game_result",25,28025]],"ledgerAfterB":[["game_result",25,25]],"wallet":[28025,25],"eloBefore":[1200,1200],"eloAfter":[1200,1200],"pendingUnpaid":true,"oneSettledGame":true,"replaySanCount":20,"timeControl":"5+3","correctOwnerAndIndependentReceiptRead":true,"sameCheckoutReceiptOnRetry":true,"sameGameOnRetry":true,"oldLeaseNoWrite":true}
+# Subtest: WP09-S item serial
+ok 3 - WP09-S item serial
+  ---
+  duration_ms: 1017.390198
+  type: 'test'
+  ...
+# WP_RESULT {"label":"WP09-S","kind":"item","launch":"serial","timing":{"clock":"relative us: Node monotonic (client), PostgreSQL wall clock (SQL envelope); zeros independent","shop":{"commit":"COMMIT","time":{"txnBeginUs":0,"txnBeginAckUs":223,"statementBeginUs":224,"statementAckUs":9521,"sqlStartedUs":0,"sqlEndedUs":8807,"commitBeginUs":9530,"commitAckUs":9764}},"review":{"commit":"COMMIT","time":{"txnBeginUs":9784,"txnBeginAckUs":10131,"statementBeginUs":10132,"statementAckUs":16822,"sqlStartedUs":10146,"sqlEndedUs":16178,"commitBeginUs":16827,"commitAckUs":17060}},"clientStatementOverlapUs":0,"dbStatementEnvelopeOverlapUs":0,"clientCommitAckEnvelopeOverlapUs":0,"sqlCriticalSectionOverlap":"NOT_MEASURED"},"money":{"charged":4000,"refund":0,"recordedBalanceAfter":56000,"newItems":1,"newSkins":0},"ledgerAfterA":[["admin",60000,60000],["purchase",-4000,56000],["game_result",25,56025]],"ledgerAfterB":[["game_result",25,25]],"wallet":[56025,25],"eloBefore":[1200,1200],"eloAfter":[1200,1200],"pendingUnpaid":true,"oneSettledGame":true,"replaySanCount":20,"timeControl":"5+3","correctOwnerAndIndependentReceiptRead":true,"sameCheckoutReceiptOnRetry":true,"sameGameOnRetry":true,"oldLeaseNoWrite":true}
+# Subtest: WP09-N item natural
+ok 4 - WP09-N item natural
+  ---
+  duration_ms: 853.976404
+  type: 'test'
+  ...
+# WP_RESULT {"label":"WP09-N","kind":"item","launch":"natural","timing":{"clock":"relative us: Node monotonic (client), PostgreSQL wall clock (SQL envelope); zeros independent","shop":{"commit":"COMMIT","time":{"txnBeginUs":0,"txnBeginAckUs":1050,"statementBeginUs":1052,"statementAckUs":12281,"sqlStartedUs":0,"sqlEndedUs":10011,"commitBeginUs":12311,"commitAckUs":12634}},"review":{"commit":"COMMIT","time":{"txnBeginUs":76,"txnBeginAckUs":767,"statementBeginUs":899,"statementAckUs":16712,"sqlStartedUs":327,"sqlEndedUs":14650,"commitBeginUs":16718,"commitAckUs":17007}},"clientStatementOverlapUs":11229,"dbStatementEnvelopeOverlapUs":9684,"clientCommitAckEnvelopeOverlapUs":0,"sqlCriticalSectionOverlap":"NOT_MEASURED"},"money":{"charged":4000,"refund":0,"recordedBalanceAfter":56000,"newItems":1,"newSkins":0},"ledgerAfterA":[["admin",60000,60000],["purchase",-4000,56000],["game_result",25,56025]],"ledgerAfterB":[["game_result",25,25]],"wallet":[56025,25],"eloBefore":[1200,1200],"eloAfter":[1200,1200],"pendingUnpaid":true,"oneSettledGame":true,"replaySanCount":20,"timeControl":"5+3","correctOwnerAndIndependentReceiptRead":true,"sameCheckoutReceiptOnRetry":true,"sameGameOnRetry":true,"oldLeaseNoWrite":true}
+# Subtest: WP10-S chest serial
+ok 5 - WP10-S chest serial
+  ---
+  duration_ms: 740.938296
+  type: 'test'
+  ...
+# WP_RESULT {"label":"WP10-S","kind":"chest","launch":"serial","timing":{"clock":"relative us: Node monotonic (client), PostgreSQL wall clock (SQL envelope); zeros independent","shop":{"commit":"COMMIT","time":{"txnBeginUs":0,"txnBeginAckUs":118,"statementBeginUs":119,"statementAckUs":10834,"sqlStartedUs":0,"sqlEndedUs":10050,"commitBeginUs":10840,"commitAckUs":11024}},"review":{"commit":"COMMIT","time":{"txnBeginUs":11044,"txnBeginAckUs":11295,"statementBeginUs":11296,"statementAckUs":15742,"sqlStartedUs":11293,"sqlEndedUs":15117,"commitBeginUs":15747,"commitAckUs":15943}},"clientStatementOverlapUs":0,"dbStatementEnvelopeOverlapUs":0,"clientCommitAckEnvelopeOverlapUs":0,"sqlCriticalSectionOverlap":"NOT_MEASURED"},"money":{"charged":5000,"refund":0,"recordedBalanceAfter":55000,"newItems":1,"newSkins":0},"ledgerAfterA":[["admin",60000,60000],["purchase",-5000,55000],["game_result",25,55025]],"ledgerAfterB":[["game_result",25,25]],"wallet":[55025,25],"eloBefore":[1200,1200],"eloAfter":[1200,1200],"pendingUnpaid":true,"oneSettledGame":true,"replaySanCount":20,"timeControl":"5+3","correctOwnerAndIndependentReceiptRead":true,"sameCheckoutReceiptOnRetry":true,"sameGameOnRetry":true,"oldLeaseNoWrite":true}
+# Subtest: WP10-N chest natural
+ok 6 - WP10-N chest natural
+  ---
+  duration_ms: 855.622956
+  type: 'test'
+  ...
+# WP_RESULT {"label":"WP10-N","kind":"chest","launch":"natural","timing":{"clock":"relative us: Node monotonic (client), PostgreSQL wall clock (SQL envelope); zeros independent","shop":{"commit":"COMMIT","time":{"txnBeginUs":0,"txnBeginAckUs":428,"statementBeginUs":429,"statementAckUs":13094,"sqlStartedUs":0,"sqlEndedUs":12150,"commitBeginUs":13102,"commitAckUs":13446}},"review":{"commit":"COMMIT","time":{"txnBeginUs":100,"txnBeginAckUs":307,"statementBeginUs":309,"statementAckUs":15849,"sqlStartedUs":163,"sqlEndedUs":15089,"commitBeginUs":15852,"commitAckUs":16016}},"clientStatementOverlapUs":12665,"dbStatementEnvelopeOverlapUs":11987,"clientCommitAckEnvelopeOverlapUs":0,"sqlCriticalSectionOverlap":"NOT_MEASURED"},"money":{"charged":5000,"refund":0,"recordedBalanceAfter":55000,"newItems":1,"newSkins":0},"ledgerAfterA":[["admin",60000,60000],["purchase",-5000,55000],["game_result",25,55025]],"ledgerAfterB":[["game_result",25,25]],"wallet":[55025,25],"eloBefore":[1200,1200],"eloAfter":[1200,1200],"pendingUnpaid":true,"oneSettledGame":true,"replaySanCount":20,"timeControl":"5+3","correctOwnerAndIndependentReceiptRead":true,"sameCheckoutReceiptOnRetry":true,"sameGameOnRetry":true,"oldLeaseNoWrite":true}
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6217.043269

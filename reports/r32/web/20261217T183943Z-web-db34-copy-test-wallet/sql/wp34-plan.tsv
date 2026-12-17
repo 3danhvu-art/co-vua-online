@@ -1,0 +1,7 @@
+id	kind	launch	starting_A	starting_B	Elo_A/Elo_B	clock	asserted_finals_A/B
+WP08-S	bundle-Minimalist	serial_shop_then_review	60000	0	1200/1200	5+3	28025/25
+WP08-N	bundle-Minimalist	ordinary_same_turn_two_sessions	60000	0	1200/1200	5+3	28025/25
+WP09-S	item-avatar-minimal-king	serial_shop_then_review	60000	0	1200/1200	5+3	56025/25
+WP09-N	item-avatar-minimal-king	ordinary_same_turn_two_sessions	60000	0	1200/1200	5+3	56025/25
+WP10-S	chest-common	serial_shop_then_review	60000	0	1200/1200	5+3	55025/25_if_refund_0_else_follow_receipt
+WP10-N	chest-common	ordinary_same_turn_two_sessions	60000	0	1200/1200	5+3	55025/25_if_refund_0_else_follow_receipt

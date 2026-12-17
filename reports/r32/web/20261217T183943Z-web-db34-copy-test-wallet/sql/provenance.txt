@@ -1,0 +1,49 @@
+coordinator=ffad9e0ea333c63c04ae8dfa49c8cd80aea2756d
+db34_exact_git_tree=80a38eae8251ca3435fd6af0d0e383e0adc9836c
+prior_manifest_sha256=a8f92f4c8e1111323395a0914d526b11ae22538b218b31148d71910b1250db8e
+reports/r32/web/20261217T152619Z-web-chest-receipt/sql/db31-chest-receipts-sql.patch: OK
+reports/r32/web/20261217T152619Z-web-chest-receipt/web/chest-receipt-web.patch: OK
+reports/r32/web/20261217T161601Z-web-shop-quote/sql/db32-shop-quote-sql.patch: OK
+reports/r32/web/20261217T161601Z-web-shop-quote/web/shop-quote-web.patch: OK
+reports/r32/web/20261217T165445Z-web-shop-pending-resolution/sql/db33-shop-resolution-sql.patch: OK
+reports/r32/web/20261217T165445Z-web-shop-pending-resolution/web/shop-pending-web.patch: OK
+reports/r32/web/20261217T172546Z-web-shop-compatibility/sql/db34-shop-admission-sql.patch: OK
+reports/r32/web/20261217T172546Z-web-shop-compatibility/web/shop-b3-web.patch: OK
+previous_DB30_manifest_exact_first_30_of_DB34=yes
+db30_sha256_manifest=babf9d19d032e1b3615b395d610317785200ce82ba998e6b9d0dd63cb523abde
+prior_patches_verified=8/8
+supabase/migrations/20261208000000_create_profiles.sql: OK
+supabase/migrations/20261208010000_create_games.sql: OK
+supabase/migrations/20261210000000_add_game_integrity.sql: OK
+supabase/migrations/20261210010000_add_engine_review.sql: OK
+supabase/migrations/20261210120000_create_learning_progress.sql: OK
+supabase/migrations/20261211000000_create_wpoint_shop.sql: OK
+supabase/migrations/20261211000001_harden_learning_progress.sql: OK
+supabase/migrations/20261211010000_add_engine_player_stats.sql: OK
+supabase/migrations/20261211020000_engine_review_queue.sql: OK
+supabase/migrations/20261212000000_add_pet_board_skin.sql: OK
+supabase/migrations/20261212010000_sakura_blossom_rare.sql: OK
+supabase/migrations/20261212020000_royal_crimson_epic.sql: OK
+supabase/migrations/20261213000000_horrorfic_chess_legendary.sql: OK
+supabase/migrations/20261214000000_sun_moon_goddess_legendary.sql: OK
+supabase/migrations/20261214100000_minimalist_legendary.sql: OK
+supabase/migrations/20261215080000_event_reward_engine.sql: OK
+supabase/migrations/20261216000000_profile_look.sql: OK
+supabase/migrations/20261216090000_friends_chat_inbox.sql: OK
+supabase/migrations/20261216090001_tighten_learning_grants_drop_old_record_game.sql: OK
+supabase/migrations/20261216160000_ranked_draw_eligibility.sql: OK
+supabase/migrations/20261216161000_atomic_game_settlement.sql: OK
+supabase/migrations/20261216162000_renew_engine_review.sql: OK
+supabase/migrations/20261216180000_game_time_control.sql: OK
+supabase/migrations/20261216181000_record_time_control_with_atomic_settlement.sql: OK
+supabase/migrations/20261216182000_defer_engine_review_unavailable.sql: OK
+supabase/migrations/20261216183000_scope_game_settlement_writes.sql: OK
+supabase/migrations/20261216184000_record_game_durable_ack.sql: OK
+supabase/migrations/20261217000000_shop_v2_bundles_singles.sql: OK
+supabase/migrations/20261217010000_shop_v2_prices_chests.sql: OK
+supabase/migrations/20261217020000_wallet_settlement_profile_lock.sql: OK
+supabase/migrations/20261217030000_shop_chest_receipts.sql: OK
+supabase/migrations/20261217040000_shop_checkout_quotes.sql: OK
+supabase/migrations/20261217050000_shop_pending_resolution.sql: OK
+supabase/migrations/20261217060000_shop_purchase_admission.sql: OK
+DB34_migrations_verified=34/34
