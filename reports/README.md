@@ -1,6 +1,6 @@
 # WeirdChess · Bàn giao Gate 01
 
-**17/12/2026 · Gate 01 BLOCKED · Đã đối chiếu hai patch DB30 · Chờ kiểm thử độc lập · Chưa duyệt phát hành**
+**17/12/2026 · Gate 01 BLOCKED · DB30 đạt A1/A2 trong phạm vi SQL · Kiểm lỗi mở hòm · Chưa duyệt phát hành**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
@@ -8,13 +8,15 @@
 
 ## Việc đang giao
 
-**Đọc [quyết định kiểm DB30](r32/coordinator/wallet-db30-review.md) trước khi chạy.** Được thử hai patch đã ghim trên DB dùng một lần. W04 vẫn FAIL. W05, PR2 và P04 tiếp tục tạm dừng.
+**Đọc [quyết định sau kiểm DB30 và phân công xử lý hòm](r32/coordinator/db30-independent-review.md).** Tiến độ 65/100. W04 vẫn mở. W05, PR2 và P04 tiếp tục tạm dừng.
 
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI App / CLI | Kiểm DB30 độc lập trên Windows Docker. Ưu tiên WP08–10 cùng ví, phân biệt SQL và worker thật, xác minh nâng cấp và quay lui. Không cần chủ động dựng lại deadlock DB29. | `reports/r32/phase-b/<run-id>-db30-independent/` |
-| AI Web | Làm rõ mã thoát Shop, kiểm rollback giao dịch chốt và nhận lại cùng ván trên DB30. Giữ nguyên hai patch. | `reports/r32/web/<run-id>-db30-recovery/` |
-| AI điều phối | Đối chiếu byte đầu vào, mức chồng thời gian, tính nguyên tử, số dư và giới hạn bằng chứng trước khi xét A1/A2. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+| AI Web | Thử riêng biên nhận theo lần mở hòm và UI đối soát H01–06. Tách tệp đề xuất trên nền web #112 và DB30, giữ nguyên đầu vào đã ghim. | `reports/r32/web/<run-id>-chest-receipt/` |
+| AI App / CLI | Đo hai nhánh mất phản hồi trên Chrome #112 và DB30 gốc. Kiểm riêng worker thật tự nhận lại ván sau rollback giao dịch QA. Chưa áp patch hòm. | `reports/r32/phase-b/<run-id>-chest-baseline/` |
+| AI điều phối | Đối chiếu báo cáo hai bên và kiểm phạm vi, checksum, quyền, giao dịch, khả năng nâng cấp trước khi giao kiểm độc lập bản thử. | `reports/r32/coordinator/` |
+
+[DB30 độc lập](r32/phase-b/20261217T144353Z-app-cli-db30-independent/report.md) · [Rollback và Shop](r32/web/20261217T143923Z-web-db30-recovery/report.md) · [Rà soát #112](r32/web/20261217T143923Z-web-db30-recovery/shop-ui-112.md) · [Đầu vào DB30](r32/coordinator/wallet-db30-review.md)
 
 [Hai patch và báo cáo Web](r32/web/20261217T140800Z-web-wallet-upgrade/report.md) · [Đối chứng App DB29](r32/phase-b/20261217T141230Z-app-cli-db29-baseline/report.md) · [Quyết định trước](r32/coordinator/wallet-prototype-review.md) · [Thứ tự SQL](r32/coordinator/db30-order.tsv)
 
