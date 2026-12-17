@@ -1,0 +1,801 @@
+{
+  "scope": "Windows Chrome, exact pinned binary builds, real disposable GoTrue/PostgREST; transport-specific faults controlled in harness, no raw frames",
+  "counts": {
+    "firstAttempt": [
+      {
+        "id": "old-on-r32",
+        "status": "FAIL",
+        "stage": "check-rejected"
+      },
+      {
+        "id": "r3-on-r32",
+        "status": "FAIL",
+        "stage": "check-rejected"
+      },
+      {
+        "id": "r32-on-old",
+        "status": "FAIL",
+        "stage": "check-rejected"
+      },
+      {
+        "id": "r32-on-r3",
+        "status": "FAIL",
+        "stage": "check-rejected"
+      },
+      {
+        "id": "mixed-host-white-incumbent",
+        "status": "FAIL",
+        "stage": "incompatible-invite"
+      },
+      {
+        "id": "mixed-host-black",
+        "status": "FAIL",
+        "stage": "incompatible-invite"
+      },
+      {
+        "id": "incumbent-live-and-saving",
+        "status": "FAIL",
+        "stage": "negative-same-account-live"
+      },
+      {
+        "id": "valid-invite",
+        "status": "PASS",
+        "stage": null
+      },
+      {
+        "id": "denied-login",
+        "status": "PASS",
+        "stage": null
+      },
+      {
+        "id": "missing-echo",
+        "status": "FAIL",
+        "stage": "browser-echo-held"
+      },
+      {
+        "id": "transport-timeout",
+        "status": "FAIL",
+        "stage": "hold-initial-transport"
+      },
+      {
+        "id": "reconnect-exhaustion",
+        "status": "FAIL",
+        "stage": "connect-then-break"
+      }
+    ],
+    "final": {
+      "PASS": 12
+    }
+  },
+  "results": [
+    {
+      "id": "old-on-r32",
+      "mode": "rejected-binary-pair",
+      "status": "PASS",
+      "expected": "Reject Old before Auth/admission",
+      "summary": "Exact ONLINE_CAPABILITY_REQUIRED; actual create/join unavailable; no lobby packets or game.",
+      "checks": {
+        "noQueueRoomBoard": true,
+        "noLobbyEventSent": true,
+        "expectedVersionNoticeOrLegacyFailure": true,
+        "serverNamespaceRefusalObserved": true,
+        "noPositiveEchoOnMismatch": true,
+        "noFinalRecordRequest": true,
+        "noVisibleGameRows": true
+      },
+      "guardedControls": [
+        {
+          "joinDisabled": true,
+          "createDisabled": true
+        },
+        {
+          "joinDisabled": true,
+          "createDisabled": true
+        }
+      ],
+      "history": [
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        },
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        }
+      ],
+      "before": [
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": false,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "ONLINE_CAPABILITY_REQUIRED"
+            ]
+          }
+        },
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": false,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "ONLINE_CAPABILITY_REQUIRED"
+            ]
+          }
+        }
+      ],
+      "after": [
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": false,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "ONLINE_CAPABILITY_REQUIRED"
+            ]
+          }
+        },
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": false,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "ONLINE_CAPABILITY_REQUIRED"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "r3-on-r32",
+      "mode": "rejected-binary-pair",
+      "status": "PASS",
+      "expected": "Reject R3 before Auth/admission",
+      "summary": "Exact ONLINE_CAPABILITY_REQUIRED; actual create/join unavailable; no lobby packets or game.",
+      "checks": {
+        "noQueueRoomBoard": true,
+        "noLobbyEventSent": true,
+        "expectedVersionNoticeOrLegacyFailure": true,
+        "serverNamespaceRefusalObserved": true,
+        "noPositiveEchoOnMismatch": true,
+        "noFinalRecordRequest": true,
+        "noVisibleGameRows": true
+      },
+      "guardedControls": [
+        {
+          "joinDisabled": true,
+          "createDisabled": true
+        },
+        {
+          "joinDisabled": true,
+          "createDisabled": true
+        }
+      ],
+      "history": [
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        },
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        }
+      ],
+      "before": [
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": false,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "ONLINE_CAPABILITY_REQUIRED"
+            ]
+          }
+        },
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": false,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "ONLINE_CAPABILITY_REQUIRED"
+            ]
+          }
+        }
+      ],
+      "after": [
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": false,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "ONLINE_CAPABILITY_REQUIRED"
+            ]
+          }
+        },
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": false,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "ONLINE_CAPABILITY_REQUIRED"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "r32-on-old",
+      "mode": "rejected-binary-pair",
+      "status": "PASS",
+      "expected": "Reject incompatible Old peer, no fallback",
+      "summary": "Legacy unauthorized; candidate update status; no outbound lobby action or game.",
+      "checks": {
+        "noQueueRoomBoard": true,
+        "noLobbyEventSent": true,
+        "expectedVersionNoticeOrLegacyFailure": true,
+        "serverNamespaceRefusalObserved": true,
+        "noPositiveEchoOnMismatch": true,
+        "noFinalRecordRequest": true,
+        "noVisibleGameRows": true
+      },
+      "guardedControls": [
+        {
+          "joinDisabled": true,
+          "createDisabled": true
+        },
+        {
+          "joinDisabled": true,
+          "createDisabled": true
+        }
+      ],
+      "history": [
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        },
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        }
+      ],
+      "before": [
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": true,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "LEGACY_UNAUTHORIZED"
+            ]
+          }
+        },
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": true,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "LEGACY_UNAUTHORIZED"
+            ]
+          }
+        }
+      ],
+      "after": [
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": true,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "LEGACY_UNAUTHORIZED"
+            ]
+          }
+        },
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": true,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "LEGACY_UNAUTHORIZED"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "r32-on-r3",
+      "mode": "rejected-binary-pair",
+      "status": "PASS",
+      "expected": "Reject incompatible R3 peer, no fallback",
+      "summary": "Legacy unauthorized; candidate update status; no outbound lobby action or game.",
+      "checks": {
+        "noQueueRoomBoard": true,
+        "noLobbyEventSent": true,
+        "expectedVersionNoticeOrLegacyFailure": true,
+        "serverNamespaceRefusalObserved": true,
+        "noPositiveEchoOnMismatch": true,
+        "noFinalRecordRequest": true,
+        "noVisibleGameRows": true
+      },
+      "guardedControls": [
+        {
+          "joinDisabled": true,
+          "createDisabled": true
+        },
+        {
+          "joinDisabled": true,
+          "createDisabled": true
+        }
+      ],
+      "history": [
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        },
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        }
+      ],
+      "before": [
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": true,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "LEGACY_UNAUTHORIZED"
+            ]
+          }
+        },
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": true,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "LEGACY_UNAUTHORIZED"
+            ]
+          }
+        }
+      ],
+      "after": [
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": true,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "LEGACY_UNAUTHORIZED"
+            ]
+          }
+        },
+        {
+          "path": "/menu",
+          "invitePending": false,
+          "hasBoard": false,
+          "searching": false,
+          "waitingRoom": false,
+          "updateRequired": true,
+          "transport": {
+            "opens": 1,
+            "echoSeen": 0,
+            "echoDropped": 0,
+            "matchingEcho": 0,
+            "rejectionCodes": [
+              "LEGACY_UNAUTHORIZED"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed-host-white-incumbent",
+      "mode": "rejected-mixed-invite",
+      "status": "PASS",
+      "expected": "Preserve compatible white room, reject mixed guest invite",
+      "summary": "Invite remains unconsumed; host session/room intact; no game or writes.",
+      "checks": {
+        "inviteNotConsumedAndNoGame": true,
+        "noIncompatibleLobbyEventSent": true,
+        "serverRefusedMixedPeer": true,
+        "incumbentRoomNotReplaced": true,
+        "incumbentStillOperates": true,
+        "noFinalRecordRequest": true,
+        "noVisibleGameRows": true
+      },
+      "guardedControls": {
+        "joinDisabled": true,
+        "createDisabled": true
+      },
+      "history": [
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        },
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        }
+      ],
+      "before": {
+        "path": "/menu",
+        "invitePending": false,
+        "hasBoard": false,
+        "searching": false,
+        "waitingRoom": true,
+        "updateRequired": false,
+        "transport": {
+          "opens": 1,
+          "echoSeen": 1,
+          "echoDropped": 0,
+          "matchingEcho": 1,
+          "rejectionCodes": []
+        }
+      },
+      "after": {},
+      "hostRequestedColor": "w"
+    },
+    {
+      "id": "mixed-host-black",
+      "mode": "rejected-mixed-invite",
+      "status": "PASS",
+      "expected": "Preserve compatible black room, reject mixed guest invite",
+      "summary": "Invite remains unconsumed; host session/room intact; no game or writes.",
+      "checks": {
+        "inviteNotConsumedAndNoGame": true,
+        "noIncompatibleLobbyEventSent": true,
+        "serverRefusedMixedPeer": true,
+        "incumbentRoomNotReplaced": true,
+        "incumbentStillOperates": true,
+        "noFinalRecordRequest": true,
+        "noVisibleGameRows": true
+      },
+      "guardedControls": {
+        "joinDisabled": true,
+        "createDisabled": true
+      },
+      "history": [
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        },
+        {
+          "status": 200,
+          "count": 0,
+          "reasons": []
+        }
+      ],
+      "before": {
+        "path": "/menu",
+        "invitePending": false,
+        "hasBoard": false,
+        "searching": false,
+        "waitingRoom": true,
+        "updateRequired": false,
+        "transport": {
+          "opens": 1,
+          "echoSeen": 1,
+          "echoDropped": 0,
+          "matchingEcho": 1,
+          "rejectionCodes": []
+        }
+      },
+      "after": {},
+      "hostRequestedColor": "b"
+    },
+    {
+      "id": "incumbent-live-and-saving",
+      "mode": "rejected-replacement-during-live-and-saving",
+      "status": "PASS",
+      "expected": "Reject same-account legacy tabs without evicting active/saving incumbent",
+      "summary": "Legacy tabs rejected during active and pending phases; one compatible control game completes on release.",
+      "checks": {
+        "compatibleIncumbentUnchangedLive": true,
+        "compatibleIncumbentUnchangedWhileSaving": true,
+        "sameLocalGameAfterCommit": true,
+        "onlyCompatibleControlGameCompleted": true
+      },
+      "rejectedWhileLive": {
+        "path": "/menu",
+        "invitePending": false,
+        "hasBoard": false,
+        "searching": false,
+        "waitingRoom": false,
+        "updateRequired": false,
+        "transport": {
+          "opens": 1,
+          "echoSeen": 0,
+          "echoDropped": 0,
+          "matchingEcho": 0,
+          "rejectionCodes": [
+            "ONLINE_CAPABILITY_REQUIRED"
+          ]
+        }
+      },
+      "rejectedWhileSaving": {
+        "path": "/menu",
+        "invitePending": false,
+        "hasBoard": false,
+        "searching": false,
+        "waitingRoom": false,
+        "updateRequired": false,
+        "transport": {
+          "opens": 1,
+          "echoSeen": 0,
+          "echoDropped": 0,
+          "matchingEcho": 0,
+          "rejectionCodes": [
+            "ONLINE_CAPABILITY_REQUIRED"
+          ]
+        }
+      },
+      "controlGameCompleted": true
+    },
+    {
+      "id": "valid-invite",
+      "mode": "accepted-r32-invite",
+      "status": "PASS",
+      "expected": "Compatible private invite enables genuine match",
+      "summary": "Completed 5+3 checkmate, Review opens and returns, authenticated History HTTP 200 / one record.",
+      "checks": {
+        "guestWhiteHostBlack": true,
+        "inviteConsumedWhenAccepted": true,
+        "privateBaseClock": true,
+        "confirmedOutcomeAndControls": true,
+        "reviewAndRealHistory200": true
+      },
+      "history": {
+        "status": 200,
+        "count": 1,
+        "reasons": [
+          {
+            "reason": "checkmate",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "denied-login",
+      "mode": "rejected-auth",
+      "status": "PASS",
+      "expected": "Reject invalid credentials with real Auth",
+      "summary": "Rejected negative login; no lobby admission and no game.",
+      "checks": {
+        "invalidFixturePasswordDoesNotReachLobby": true,
+        "validIndependentFixtureStillConnects": true
+      }
+    },
+    {
+      "id": "missing-echo",
+      "mode": "rejected-missing-echo",
+      "status": "PASS",
+      "expected": "A specifically withheld valid server echo closes admission without fallback",
+      "summary": "One matching echo was intercepted; UI update hint, no lobby sends, independent valid peer works.",
+      "checks": {
+        "serverEchoWasSeenAndSpecificallyDropped": true,
+        "missingEchoFailsClosed": true,
+        "noLobbyEventSent": true,
+        "noAutomaticFallback": true,
+        "independentValidEchoEnablesLobby": true
+      },
+      "before": {
+        "path": "/menu",
+        "invitePending": false,
+        "hasBoard": false,
+        "searching": false,
+        "waitingRoom": false,
+        "updateRequired": true,
+        "transport": {
+          "opens": 1,
+          "echoSeen": 1,
+          "echoDropped": 1,
+          "matchingEcho": 1,
+          "rejectionCodes": []
+        }
+      },
+      "after": {
+        "path": "/menu",
+        "invitePending": false,
+        "hasBoard": false,
+        "searching": false,
+        "waitingRoom": false,
+        "updateRequired": true,
+        "transport": {
+          "opens": 1,
+          "echoSeen": 1,
+          "echoDropped": 1,
+          "matchingEcho": 1,
+          "rejectionCodes": []
+        }
+      }
+    },
+    {
+      "id": "transport-timeout",
+      "mode": "initial-timeout-and-manual-retry",
+      "status": "PASS",
+      "expected": "Initial stalled transport times out then needs manual retry",
+      "summary": "No lobby action without echo; retry button appears; explicit retry successfully negotiates.",
+      "checks": {
+        "noGameplayWhileTransportUnverified": true,
+        "noLobbyEventSentBeforeManualRecovery": true,
+        "autoRetryStopsUntilManualRetry": true,
+        "negotiatedManualRecovery": true
+      },
+      "after": {
+        "path": "/menu",
+        "invitePending": false,
+        "hasBoard": false,
+        "searching": false,
+        "waitingRoom": false,
+        "updateRequired": false,
+        "transport": {
+          "opens": 2,
+          "echoSeen": 1,
+          "echoDropped": 0,
+          "matchingEcho": 1,
+          "rejectionCodes": []
+        }
+      },
+      "waitForManualRetryMs": 6242,
+      "waitMeasuredFrom": "pre-sign-in stall setup"
+    },
+    {
+      "id": "reconnect-exhaustion",
+      "mode": "reconnect-exhaustion-and-manual-retry",
+      "status": "PASS",
+      "expected": "Bounded transport retry, no lobby action while disconnected, manual recovery",
+      "summary": "One initial socket + four transport reconnections then stopped; manual retry succeeded.",
+      "checks": {
+        "noGameplayWhileTransportUnverified": true,
+        "noLobbyEventSentBeforeManualRecovery": true,
+        "autoRetryStopsUntilManualRetry": true,
+        "boundedReconnectPollingAttempts": true,
+        "negotiatedManualRecovery": true
+      },
+      "after": {
+        "path": "/menu",
+        "invitePending": false,
+        "hasBoard": false,
+        "searching": false,
+        "waitingRoom": false,
+        "updateRequired": false,
+        "transport": {
+          "opens": 6,
+          "echoSeen": 2,
+          "echoDropped": 0,
+          "matchingEcho": 2,
+          "rejectionCodes": []
+        }
+      },
+      "waitForManualRetryMs": 14126,
+      "waitMeasuredFrom": "disconnect injection",
+      "transportAttemptsAfterBreak": 4,
+      "beforeManualRetryTotalOpens": 5,
+      "afterManualRetryTotalOpens": 6
+    }
+  ]
+}

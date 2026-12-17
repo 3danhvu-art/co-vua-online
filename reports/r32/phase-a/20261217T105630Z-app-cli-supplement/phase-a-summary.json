@@ -1,0 +1,231 @@
+{
+  "gate": "Gate 01",
+  "phase": "A",
+  "run_label": "R32",
+  "environment": "local Docker",
+  "ack_scope": "settlement acknowledgement; not move acknowledgement",
+  "counts": {
+    "observed": 12,
+    "pass": 7,
+    "fail": 5
+  },
+  "scope_note": "The mixed screenshot pair proves the R3 viewer's transition in one failed compatibility case, not a mixed-pair pass. These are Phase A observations, not staging, production or Phase B results.",
+  "source_provenance": {
+    "counts": "Condensed Phase A results; 12 recorded observations.",
+    "screenshots": "Main compatibility matrix browser captures. Original opaque masks preserved; no PNG ancillary metadata or trailing data. File hash verified against original masked capture."
+  },
+  "scenarios": [
+    {
+      "scenario": "old-old-mate",
+      "backend": "old",
+      "frontends": {
+        "white": "old",
+        "black": "old"
+      },
+      "outcome": "checkmate",
+      "phase_a_result": "FAIL",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": [
+        "noEarlyOutcome",
+        "savingBoth"
+      ]
+    },
+    {
+      "scenario": "r3-old-mate",
+      "backend": "old",
+      "frontends": {
+        "white": "r3",
+        "black": "r3"
+      },
+      "outcome": "checkmate",
+      "phase_a_result": "FAIL",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": [
+        "noEarlyOutcome",
+        "savingBoth"
+      ]
+    },
+    {
+      "scenario": "old-r3-mate",
+      "backend": "r3",
+      "frontends": {
+        "white": "old",
+        "black": "old"
+      },
+      "outcome": "checkmate",
+      "phase_a_result": "FAIL",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": [
+        "noEarlyOutcome",
+        "savingBoth",
+        "clocksFrozen"
+      ]
+    },
+    {
+      "scenario": "r3-r3-mate",
+      "backend": "r3",
+      "frontends": {
+        "white": "r3",
+        "black": "r3"
+      },
+      "outcome": "checkmate",
+      "phase_a_result": "PASS",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "mixed-old-white-mate",
+      "backend": "r3",
+      "frontends": {
+        "white": "old",
+        "black": "r3"
+      },
+      "outcome": "checkmate",
+      "phase_a_result": "FAIL",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": [
+        "noEarlyOutcome",
+        "savingBoth",
+        "clocksFrozen"
+      ]
+    },
+    {
+      "scenario": "mixed-r3-white-mate",
+      "backend": "r3",
+      "frontends": {
+        "white": "r3",
+        "black": "old"
+      },
+      "outcome": "checkmate",
+      "phase_a_result": "FAIL",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": [
+        "noEarlyOutcome",
+        "savingBoth",
+        "clocksFrozen"
+      ]
+    },
+    {
+      "scenario": "r3-r3-draw",
+      "backend": "r3",
+      "frontends": {
+        "white": "r3",
+        "black": "r3"
+      },
+      "outcome": "agreement",
+      "phase_a_result": "PASS",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "r3-r3-resign",
+      "backend": "r3",
+      "frontends": {
+        "white": "r3",
+        "black": "r3"
+      },
+      "outcome": "resign",
+      "phase_a_result": "PASS",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "r3-r3-reload",
+      "backend": "r3",
+      "frontends": {
+        "white": "r3",
+        "black": "r3"
+      },
+      "outcome": "checkmate",
+      "phase_a_result": "PASS",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "r3-r3-timeout",
+      "backend": "r3",
+      "frontends": {
+        "white": "r3",
+        "black": "r3"
+      },
+      "outcome": "timeout",
+      "phase_a_result": "PASS",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "r3-ranked-19",
+      "backend": "r3",
+      "frontends": {
+        "white": "r3",
+        "black": "r3"
+      },
+      "outcome": "agreement",
+      "phase_a_result": "PASS",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": []
+    },
+    {
+      "scenario": "r3-ranked-20",
+      "backend": "r3",
+      "frontends": {
+        "white": "r3",
+        "black": "r3"
+      },
+      "outcome": "agreement",
+      "phase_a_result": "PASS",
+      "database_commit_observed_before_ack": true,
+      "receipt_id_consistent": true,
+      "failed_checks": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "images/r3-checkmate-before-ack.png",
+      "source_capture": "r3-r3-mate-before-ack-a.png",
+      "bytes": 29244,
+      "sha256": "3ff34dbd894bb1b8dc1a56b2463a6e404c10bafae344eebf8fcd82d52caad589",
+      "scenario": "r3-r3-mate",
+      "view": "white (R3)",
+      "point": "before settlement ACK"
+    },
+    {
+      "file": "images/r3-checkmate-after-ack.png",
+      "source_capture": "r3-r3-mate-after-ack-a.png",
+      "bytes": 32431,
+      "sha256": "cf27e8bd013ef22922d014bb3400b73ac0aafb885d1e76c2067458dce46546a9",
+      "scenario": "r3-r3-mate",
+      "view": "white (R3)",
+      "point": "after settlement ACK"
+    },
+    {
+      "file": "images/mixed-r3-view-before-ack.png",
+      "source_capture": "mixed-old-white-mate-before-ack-b.png",
+      "bytes": 28381,
+      "sha256": "e12311f40f5867d6a9743f420466a509504c55e6a88b4cef87ae87a7ca797e83",
+      "scenario": "mixed-old-white-mate",
+      "view": "black (R3); white used legacy frontend",
+      "point": "before settlement ACK"
+    },
+    {
+      "file": "images/mixed-r3-view-after-ack.png",
+      "source_capture": "mixed-old-white-mate-after-ack-b.png",
+      "bytes": 31915,
+      "sha256": "758f99d97314684b70db052540e21af88d9f9c31c9e2543fab57edd54027a5de",
+      "scenario": "mixed-old-white-mate",
+      "view": "black (R3); white used legacy frontend",
+      "point": "after settlement ACK"
+    }
+  ]
+}

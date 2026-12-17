@@ -1,0 +1,1113 @@
+{
+  "environment": "Windows Docker, Chrome, real GoTrue and PostgREST",
+  "run": "serial accepted",
+  "attempts": 8,
+  "results": [
+    {
+      "id": "r32-r32-mate",
+      "status": "PASS",
+      "backend": "r32",
+      "expected": "checkmate",
+      "checks": {
+        "beforeNoRow": true,
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "storedOutcome": true,
+        "noUnexpectedRewards": true,
+        "newMatchAfter": true
+      },
+      "receiptAfterCommit": true,
+      "sameReceipt": true,
+      "history": {
+        "http": 200,
+        "rows": 1
+      },
+      "review": {
+        "opened": true,
+        "returnedToGame": true
+      },
+      "before": {
+        "rows": 0,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "10:00",
+            "opponentClock": "10:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "10:00",
+            "opponentClock": "10:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "held": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "10:00",
+            "opponentClock": "10:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "10:00",
+            "opponentClock": "10:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "after": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "lose",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "10:00",
+            "opponentClock": "10:00",
+            "finalFx": [
+              "check mate result-lose",
+              "mate",
+              "result-lose"
+            ],
+            "endAudio": [
+              "game-lose"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "win",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "10:00",
+            "opponentClock": "10:00",
+            "finalFx": [
+              "check mate",
+              "mate",
+              "result-win"
+            ],
+            "endAudio": [
+              "game-win"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          }
+        ]
+      },
+      "finalDb": {
+        "result": "checkmate",
+        "clock": "10+0",
+        "plies": 4,
+        "rated": false,
+        "settlement": "ineligible",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      }
+    },
+    {
+      "id": "r32-r32-draw",
+      "status": "PASS",
+      "backend": "r32",
+      "expected": "agreement",
+      "checks": {
+        "beforeNoRow": true,
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "storedOutcome": true,
+        "noUnexpectedRewards": true,
+        "newMatchAfter": true
+      },
+      "receiptAfterCommit": true,
+      "sameReceipt": true,
+      "history": {
+        "http": 200,
+        "rows": 1
+      },
+      "before": {
+        "rows": 0,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "held": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "after": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "draw",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [
+              "result-draw"
+            ],
+            "endAudio": [
+              "game-draw"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "draw",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [
+              "result-draw"
+            ],
+            "endAudio": [
+              "game-draw"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          }
+        ]
+      },
+      "finalDb": {
+        "result": "agreement",
+        "clock": "5+0",
+        "plies": 4,
+        "rated": false,
+        "settlement": "ineligible",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      }
+    },
+    {
+      "id": "r32-r32-resign",
+      "status": "PASS",
+      "backend": "r32",
+      "expected": "resign",
+      "checks": {
+        "beforeNoRow": true,
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "storedOutcome": true,
+        "noUnexpectedRewards": true,
+        "newMatchAfter": true
+      },
+      "receiptAfterCommit": true,
+      "sameReceipt": true,
+      "history": {
+        "http": 200,
+        "rows": 1
+      },
+      "before": {
+        "rows": 0,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "held": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "after": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "lose",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [
+              "result-lose"
+            ],
+            "endAudio": [
+              "game-lose"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "win",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [
+              "result-win"
+            ],
+            "endAudio": [
+              "game-win"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          }
+        ]
+      },
+      "finalDb": {
+        "result": "resign",
+        "clock": "5+0",
+        "plies": 4,
+        "rated": false,
+        "settlement": "ineligible",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      }
+    },
+    {
+      "id": "r32-r32-reload",
+      "status": "PASS",
+      "backend": "r32",
+      "expected": "checkmate",
+      "checks": {
+        "beforeNoRow": true,
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "storedOutcome": true,
+        "noUnexpectedRewards": true,
+        "newMatchAfter": true,
+        "reconnectStillSaving": true
+      },
+      "receiptAfterCommit": true,
+      "sameReceipt": true,
+      "history": {
+        "http": 200,
+        "rows": 1
+      },
+      "review": {
+        "opened": true,
+        "returnedToGame": true
+      },
+      "before": {
+        "rows": 0,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "held": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "after": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "lose",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [
+              "check mate result-lose",
+              "mate",
+              "result-lose"
+            ],
+            "endAudio": [
+              "game-lose"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "win",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [
+              "check mate",
+              "mate",
+              "result-win"
+            ],
+            "endAudio": [
+              "game-win"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          }
+        ]
+      },
+      "finalDb": {
+        "result": "checkmate",
+        "clock": "5+0",
+        "plies": 4,
+        "rated": false,
+        "settlement": "ineligible",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      }
+    },
+    {
+      "id": "r32-r32-timeout",
+      "status": "PASS",
+      "backend": "r32",
+      "expected": "timeout",
+      "checks": {
+        "beforeNoRow": true,
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "storedOutcome": true,
+        "noUnexpectedRewards": true,
+        "newMatchAfter": true
+      },
+      "receiptAfterCommit": true,
+      "sameReceipt": true,
+      "history": {
+        "http": 200,
+        "rows": 1
+      },
+      "before": {
+        "rows": 0,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "0:00",
+            "opponentClock": "1:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "1:00",
+            "opponentClock": "0:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "held": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "0:00",
+            "opponentClock": "1:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "1:00",
+            "opponentClock": "0:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "after": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "lose",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "0:00",
+            "opponentClock": "1:00",
+            "finalFx": [
+              "result-lose"
+            ],
+            "endAudio": [
+              "game-lose"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "win",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "1:00",
+            "opponentClock": "0:00",
+            "finalFx": [
+              "result-win"
+            ],
+            "endAudio": [
+              "game-win"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          }
+        ]
+      },
+      "finalDb": {
+        "result": "timeout",
+        "clock": "1+0",
+        "plies": 4,
+        "rated": false,
+        "settlement": "ineligible",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      }
+    },
+    {
+      "id": "r32-ranked-19",
+      "status": "PASS",
+      "backend": "r32",
+      "expected": "agreement",
+      "checks": {
+        "beforeNoRow": true,
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "storedOutcome": true,
+        "noUnexpectedRewards": true,
+        "newMatchAfter": true
+      },
+      "receiptAfterCommit": true,
+      "sameReceipt": true,
+      "history": {
+        "http": 200,
+        "rows": 1
+      },
+      "before": {
+        "rows": 0,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "4:57",
+            "opponentClock": "4:57",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "4:57",
+            "opponentClock": "4:57",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "held": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "4:57",
+            "opponentClock": "4:57",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "4:57",
+            "opponentClock": "4:57",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "after": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "draw",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "4:57",
+            "opponentClock": "4:57",
+            "finalFx": [
+              "result-draw"
+            ],
+            "endAudio": [
+              "game-draw"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "draw",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "4:57",
+            "opponentClock": "4:57",
+            "finalFx": [
+              "result-draw"
+            ],
+            "endAudio": [
+              "game-draw"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          }
+        ]
+      },
+      "finalDb": {
+        "result": "agreement",
+        "clock": "5+0",
+        "plies": 19,
+        "rated": false,
+        "settlement": "ineligible",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      }
+    },
+    {
+      "id": "r32-lost-ack",
+      "status": "PASS",
+      "backend": "r32",
+      "expected": "checkmate",
+      "checks": {
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "retrySameId": true,
+        "storedOutcome": true,
+        "noUnexpectedRewards": true,
+        "newMatchAfter": true
+      },
+      "receiptAfterCommit": true,
+      "sameReceipt": true,
+      "history": {
+        "http": 200,
+        "rows": 1
+      },
+      "review": {
+        "opened": true,
+        "returnedToGame": true
+      },
+      "held": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "after": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "lose",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [
+              "check mate result-lose",
+              "mate",
+              "result-lose"
+            ],
+            "endAudio": [
+              "game-lose"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "win",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:00",
+            "opponentClock": "5:00",
+            "finalFx": [
+              "check mate",
+              "mate",
+              "result-win"
+            ],
+            "endAudio": [
+              "game-win"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          }
+        ]
+      },
+      "finalDb": {
+        "result": "checkmate",
+        "clock": "5+0",
+        "plies": 4,
+        "rated": false,
+        "settlement": "ineligible",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      }
+    },
+    {
+      "id": "r32-ranked-20",
+      "status": "PASS",
+      "backend": "r32",
+      "expected": "agreement",
+      "checks": {
+        "beforeNoRow": true,
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "storedOutcome": true,
+        "newMatchAfter": true,
+        "realReviewAndReward": true
+      },
+      "receiptAfterCommit": true,
+      "sameReceipt": true,
+      "history": {
+        "http": 200,
+        "rows": 1
+      },
+      "engine": {
+        "http": 200,
+        "state": "ready"
+      },
+      "before": {
+        "rows": 0,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:25",
+            "opponentClock": "5:25",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:25",
+            "opponentClock": "5:25",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "held": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "saving",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:25",
+            "opponentClock": "5:25",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "saving",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:25",
+            "opponentClock": "5:25",
+            "finalFx": [],
+            "endAudio": [],
+            "newMatch": false,
+            "review": false,
+            "reward": false
+          }
+        ]
+      },
+      "after": {
+        "rows": 1,
+        "views": [
+          {
+            "side": "a",
+            "phase": "draw",
+            "color": "w",
+            "clockActive": false,
+            "myClock": "5:25",
+            "opponentClock": "5:25",
+            "finalFx": [
+              "result-draw"
+            ],
+            "endAudio": [
+              "game-draw"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          },
+          {
+            "side": "b",
+            "phase": "draw",
+            "color": "b",
+            "clockActive": false,
+            "myClock": "5:25",
+            "opponentClock": "5:25",
+            "finalFx": [
+              "result-draw"
+            ],
+            "endAudio": [
+              "game-draw"
+            ],
+            "newMatch": true,
+            "review": true,
+            "reward": false
+          }
+        ]
+      },
+      "finalDb": {
+        "result": "agreement",
+        "clock": "5+3",
+        "plies": 20,
+        "rated": false,
+        "settlement": "pending",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      },
+      "settled": {
+        "rows": 1,
+        "status": "confirmed",
+        "rated": true,
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": [
+          {
+            "delta": 25,
+            "reason": "game_result"
+          },
+          {
+            "delta": 25,
+            "reason": "game_result"
+          }
+        ],
+        "rewardUIboth": true
+      }
+    }
+  ]
+}

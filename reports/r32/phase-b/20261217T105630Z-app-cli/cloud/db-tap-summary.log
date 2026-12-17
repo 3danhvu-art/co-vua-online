@@ -1,0 +1,46 @@
+ok 1 - separate database connections cannot double-credit or overspend event rewards
+ok 2 - all four events disabled; authenticated caller cannot read raw tables/config/answers or call hidden helpers
+ok 3 - timed resolve authenticates account, validates deterministic action, and caps shared daily progress
+ok 4 - spend-only draws/exchanges work; claims/solves stop; expiry hides unused balances but keeps prizes
+ok 5 - midnight phases use exact boundaries with deterministic date inspection
+ok 6 - weekly reset uses UTC Monday and grandfathered ownership, then grants a new weekly milestone
+ok 7 - permanent rewards use lifetime tiers and three personal days with long-gap attendance
+ok 8 - draw rejects both incomplete odds and overlap with guaranteed prize without consuming ticket
+ok 9 - timed completion flags reset daily while the cumulative score and earned prizes remain
+ok 10 - anon cannot call or read anything; signed-out authenticated gets auth_required
+ok 11 - browser cannot write tables or call internal helpers
+ok 12 - search finds by name, escapes wildcards and hides self
+ok 13 - request, accept, chat, read and unfriend
+ok 14 - crossed requests auto-accept; declined requests vanish silently
+ok 15 - blocking is two-way, cancels friendship and invites, and is not revealed
+ok 16 - match invites: friends only, validated, one pending per pair, accept returns the room
+ok 17 - rate limits for messages and invites
+ok 18 - R3-03/04/05/09: exact socket terminal boundary, PostgreSQL outage and stable-ID lost-ACK retry
+# Local PostgreSQL durability settings: {"fsync":"on","synchronous_commit":"on","full_page_writes":"on"}
+# Actual Stockfish 19 lite WASM at depth 18: 14 positions; one settled game, two ledger rows.
+ok 19 - R3-06: process loss before a DB commit is not presented as recoverable
+# Local PostgreSQL durability settings: {"fsync":"on","synchronous_commit":"on","full_page_writes":"on"}
+ok 20 - R3-07/08: DB restores a committed game without a live spool; safe reads of v0 and v1
+# Local PostgreSQL durability settings: {"fsync":"on","synchronous_commit":"on","full_page_writes":"on"}
+# Actual Stockfish 19 lite WASM at depth 18: 14 positions; one settled game, two ledger rows.
+ok 21 - one migration per version
+ok 22 - empty PostgreSQL → every migration → synthetic fixtures → wallet and shop
+ok 23 - ranked agreements: preserve SAN at 10/9, settle once at 10/10
+ok 24 - R3 durable receipt pins identity and transaction-local synchronous commit with service-only executable rights
+ok 25 - R3 concurrent delivery and worker completion maintain one game and atomic Elo, wallet and ledger
+ok 26 - pending → restart → parallel completions followed by parallel retries settle once
+ok 27 - failure and flags wait for a recorded human decision, without penalties or automatic payment
+ok 28 - completed ranked pairs and forfeits persist across processes; daily cap still applies
+ok 29 - a historical pending game already settled before the upgrade is never paid twice
+ok 30 - a transaction rolled back mid-settlement can retry the same lease without a partial payment
+ok 31 - renews a pending lease with the database clock and preserves pending funds
+ok 32 - clean integrated schema has one canonical service-only recorder
+ok 33 - R1 snapshot: a pending old-format game survives adding the incoming clock migration
+ok 34 - main-only snapshot: a previously settled record is preserved when missing R1 versions are added
+# tests 34
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133265.682225

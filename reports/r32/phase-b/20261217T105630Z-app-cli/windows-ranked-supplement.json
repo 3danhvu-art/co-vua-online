@@ -1,0 +1,118 @@
+{
+  "scope": "Targeted Windows actual Auth/DB. Preserves original composite result.",
+  "results": [
+    {
+      "id": "r32-ranked-19-targeted",
+      "expected": "agreement",
+      "status": "PASS",
+      "checks": {
+        "beforeNoRow": true,
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "storedOutcome": true,
+        "noUnexpectedRewards": true,
+        "newMatchAfter": true
+      },
+      "held": {
+        "rows": 1,
+        "phase": [
+          "saving",
+          "saving"
+        ],
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      },
+      "finalDb": {
+        "clock": "10+0",
+        "plies": 19
+      },
+      "engine": null,
+      "settled": null,
+      "history": {
+        "status": 200,
+        "count": 1,
+        "reasons": [
+          {
+            "reason": "agreement",
+            "count": 1
+          }
+        ]
+      },
+      "classification": "PASS"
+    },
+    {
+      "id": "r32-ranked-20-retry-targeted",
+      "expected": "agreement",
+      "status": "FAIL",
+      "checks": {
+        "heldOneRow": true,
+        "noEarlyOutcome": true,
+        "savingBoth": true,
+        "clocksFrozen": true,
+        "sameId": true,
+        "retrySameId": true,
+        "storedOutcome": true,
+        "newMatchAfter": true,
+        "realReviewAndReward": false
+      },
+      "held": {
+        "rows": 1,
+        "phase": [
+          "saving",
+          "saving"
+        ],
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": []
+      },
+      "finalDb": {
+        "clock": "5+3",
+        "plies": 20
+      },
+      "engine": {
+        "status": 503,
+        "state": {
+          "state": "checking"
+        }
+      },
+      "settled": {
+        "rows": 1,
+        "result": "confirmed",
+        "eloDelta": [
+          0,
+          0
+        ],
+        "ledger": [
+          {
+            "delta": 25,
+            "reason": "game_result"
+          },
+          {
+            "delta": 25,
+            "reason": "game_result"
+          }
+        ],
+        "rewardUIboth": true
+      },
+      "history": {
+        "status": 200,
+        "count": 1,
+        "reasons": [
+          {
+            "reason": "agreement",
+            "count": 1
+          }
+        ]
+      },
+      "classification": "Harness composite assertion: immediate readiness checking (503) while real play, same-ID retry, settlement, ledger, and reward UI succeeded. FAIL retained."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+Original full unit runner (inherited umask 077):
+Test Files  36 passed (36)
+Tests  411 passed (411)
+Duration  77.26s (tests 96%, import 2%, transform 2%)
+Test Files  1 failed | 11 passed (12)
+Tests  1 failed | 123 passed (124)
+Duration  3.75s (tests 67%, transform 21%, import 11%, worker 1%)
+Test Files  108 passed (108)
+Tests  1062 passed (1062)
+Duration  79.82s (tests 44%, environment 36%, import 14%, transform 6%)
+FAIL  src/outbox.test.ts > refuses an existing shared or wrong-owner directory without changing it
+AssertionError: expected [Function start] to throw an error
+
+Server rerun after moving to standard umask 022 (no test edits):
+Test Files  12 passed (12)
+Tests  124 passed (124)
+Duration  4.29s (tests 80%, import 11%, transform 8%, worker 1%)
+
+Targeted overlap regression:
+Test Files  3 passed (3)
+Tests  32 passed (32)
+Duration  3.96s (environment 51%, import 19%, tests 16%, transform 13%)
+
+Chromium fixture smoke:
+✓   2 [chromium] › e2e/approved-card-vfx.spec.ts:314:1 › Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reload không làm mất nước @pr-smoke (7.4s)
+✓   1 [chromium] › e2e/basic-chess.spec.ts:29:3 › Basic Chess End-to-End Suite › 1. /bot: chọn mức Elo, nhịp độ đồng hồ, đi quân và nhận phản hồi từ Stockfish @pr-smoke (7.8s)
+✓   3 [chromium] › e2e/reinforce-ghost-parity.spec.ts:108:3 › Trợ Quân: default bên kia thấy nước giả giống nước thật, kể cả hoạt ảnh @pr-smoke (13.0s)
+✓   4 [chromium] › e2e/weird-ci-regression.spec.ts:59:5 › Weird saved-game and turn regressions › v2 pinned replay opens the correct board and Review action @pr-smoke (14.4s)
+✓   5 [chromium] › e2e/weird-reinforce-rules.spec.ts:50:1 › Lượt Ma v3: Vua an toàn đi giả từ bàn thật, sang góc đối thủ chỉ hiện bóng Vua mới @pr-smoke (5.3s)
+✓   7 [chromium] › e2e/weird-reinforce-rules.spec.ts:68:1 › Vua bị chiếu thật: không có nút bỏ lượt giả, giải chiếu thật rồi lượt giả tiếp tục @pr-smoke (5.8s)
+✓   6 [chromium] › e2e/weird-ci-regression.spec.ts:59:5 › Weird saved-game and turn regressions › v3 pinned replay opens the correct board and Review action @pr-smoke (14.3s)
+✓   8 [chromium] › e2e/weird-ci-regression.spec.ts:99:7 › Weird saved-game and turn regressions › seed 497 resumes without losing its turn in local @pr-smoke (6.8s)
+✓   9 [chromium] › e2e/weird-ci-regression.spec.ts:99:7 › Weird saved-game and turn regressions › seed 2938 resumes without losing its turn in local @pr-smoke (5.6s)
+✓  10 [chromium] › e2e/weird-ci-regression.spec.ts:99:7 › Weird saved-game and turn regressions › seed 497 resumes without losing its turn in bot @pr-smoke (5.6s)
+✓  11 [chromium] › e2e/weird-ci-regression.spec.ts:99:7 › Weird saved-game and turn regressions › seed 2938 resumes without losing its turn in bot @pr-smoke (5.7s)
+11 passed (1.1m)

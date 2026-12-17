@@ -1,0 +1,36 @@
+case_id,lane,expected,status,observed,evidence
+r32-r32-mate,Windows Chrome / real stack,Authoritative checkmate only after receipt; exact DB,PASS,clock=10+0; plies=4; history HTTP 200; review opens and returns,windows-accepted.json
+r32-r32-draw,Windows Chrome / real stack,Authoritative agreement only after receipt; exact DB,PASS,clock=5+0; plies=4; history HTTP 200,windows-accepted.json
+r32-r32-resign,Windows Chrome / real stack,Authoritative resign only after receipt; exact DB,PASS,clock=5+0; plies=4; history HTTP 200,windows-accepted.json
+r32-r32-reload,Windows Chrome / real stack,Authoritative checkmate only after receipt; exact DB,PASS,clock=5+0; plies=4; history HTTP 200; review opens and returns,windows-accepted.json
+r32-r32-timeout,Windows Chrome / real stack,Authoritative timeout only after receipt; exact DB,PASS,clock=1+0; plies=4; history HTTP 200,windows-accepted.json
+r32-ranked-19,Windows Chrome / real stack,Authoritative agreement only after receipt; exact DB,PASS,clock=5+0; plies=19; history HTTP 200,windows-accepted.json
+r32-lost-ack,Windows Chrome / real stack,Authoritative checkmate only after receipt; exact DB,PASS,clock=5+0; plies=4; history HTTP 200; review opens and returns; same-ID retry verified,windows-accepted.json
+r32-ranked-20,Windows Chrome / real stack,Authoritative agreement only after receipt; exact DB,PASS,clock=5+3; plies=20; history HTTP 200; +25 × 2 exactly once,windows-accepted.json
+r32-ranked-19-targeted,Windows Chrome / real stack; targeted rank,Authoritative agreement only after receipt; exact DB,PASS,clock=10+0; plies=19; history HTTP 200,windows-ranked-supplement.json
+r32-ranked-20-retry-targeted,Windows Chrome / real stack; targeted rank,Authoritative agreement only after receipt; exact DB,FAIL,clock=5+3; plies=20; history HTTP 200; same-ID retry verified; +25 × 2 exactly once; Failed checks: realReviewAndReward,windows-ranked-supplement.json
+old-on-r32,Windows Chromium / binary or controlled fault,Reject Old before Auth/admission,PASS,Exact ONLINE_CAPABILITY_REQUIRED; actual create/join unavailable; no lobby packets or game.,windows-compatibility.json
+r3-on-r32,Windows Chromium / binary or controlled fault,Reject R3 before Auth/admission,PASS,Exact ONLINE_CAPABILITY_REQUIRED; actual create/join unavailable; no lobby packets or game.,windows-compatibility.json
+r32-on-old,Windows Chromium / binary or controlled fault,"Reject incompatible Old peer, no fallback",PASS,Legacy unauthorized; candidate update status; no outbound lobby action or game.,windows-compatibility.json
+r32-on-r3,Windows Chromium / binary or controlled fault,"Reject incompatible R3 peer, no fallback",PASS,Legacy unauthorized; candidate update status; no outbound lobby action or game.,windows-compatibility.json
+mixed-host-white-incumbent,Windows Chromium / binary or controlled fault,"Preserve compatible white room, reject mixed guest invite",PASS,Invite remains unconsumed; host session/room intact; no game or writes.,windows-compatibility.json
+mixed-host-black,Windows Chromium / binary or controlled fault,"Preserve compatible black room, reject mixed guest invite",PASS,Invite remains unconsumed; host session/room intact; no game or writes.,windows-compatibility.json
+incumbent-live-and-saving,Windows Chromium / binary or controlled fault,Reject same-account legacy tabs without evicting active/saving incumbent,PASS,Legacy tabs rejected during active and pending phases; one compatible control game completes on release.,windows-compatibility.json
+valid-invite,Windows Chromium / binary or controlled fault,Compatible private invite enables genuine match,PASS,"Completed 5+3 checkmate, Review opens and returns, authenticated History HTTP 200 / one record.",windows-compatibility.json
+denied-login,Windows Chromium / binary or controlled fault,Reject invalid credentials with real Auth,PASS,Rejected negative login; no lobby admission and no game.,windows-compatibility.json
+missing-echo,Windows Chromium / binary or controlled fault,A specifically withheld valid server echo closes admission without fallback,PASS,"One matching echo was intercepted; UI update hint, no lobby sends, independent valid peer works.",windows-compatibility.json
+transport-timeout,Windows Chromium / binary or controlled fault,Initial stalled transport times out then needs manual retry,PASS,No lobby action without echo; retry button appears; explicit retry successfully negotiates.,windows-compatibility.json
+reconnect-exhaustion,Windows Chromium / binary or controlled fault,"Bounded transport retry, no lobby action while disconnected, manual recovery",PASS,One initial socket + four transport reconnections then stopped; manual retry succeeded.,windows-compatibility.json
+DRAIN-PENDING-RECONNECT,Windows Docker Linux / real backend + Socket.IO,Drain safe at named boundary,PASS,Pending game retained across pre/post commit reconnect; one row and no duplicate live completion; live match still draining.,windows-drain.json
+DRAIN-ADMISSION,Windows Docker Linux / real backend + Socket.IO,Drain safe at named boundary,PASS,"Waiting queue received drain notification; waiting room closed; queue join, old invite code join and room create refused; new idle session not accepting.",windows-drain.json
+DRAIN-LIVE-MOVE,Windows Docker Linux / real backend + Socket.IO,Drain safe at named boundary,PASS,Existing active match reconnects with same ID and accepts two legal SAN moves after signal.,windows-drain.json
+DRAIN-FINAL-BOUNDARY,Windows Docker Linux / real backend + Socket.IO,Drain safe at named boundary,PASS,Draining while the last saved row lacked ACK; drained only after both final socket states and receipt.,windows-drain.json
+DRAIN-POST-ACK-SETTLEMENT,Windows Docker Linux / real backend + Socket.IO,Drain safe at named boundary,PASS,Independent ranked 20-ply fixture: confirmed and two +25 ledger rows once. Backlog snapshots saved separately.,windows-drain.json
+CLOUD-BUILD,Linux cloud,Install and build,PASS,exit 0,cloud/report.md
+CLOUD-UNITS,Linux cloud,All workspace unit tests,PASS,411/124/1062; original Server umask fixture failure retained,cloud/report.md
+CLOUD-STARTUP,Linux cloud,Root entrypoint smoke,PASS,1/1,cloud/report.md
+CLOUD-DB,Linux cloud,Disposable PostgreSQL recovery,PASS,34/34; Auth/REST adapter,cloud/report.md
+CLOUD-SMOKE,Linux cloud,Chromium PR smoke,PASS,11/11; fixture auth,cloud/report.md
+CLOUD-FOCUSED,Linux cloud,R3.1 result + R3.2 hook,PASS,32/32 overlapping unit coverage,cloud/report.md
+CLOUD-DRAIN,Linux cloud,POSIX entrypoint signal on exact Node child,PASS,1/1; actual PG with HTTP adapter,cloud/report.md
+PRODUCTION-ROLLOUT,Out of scope,Approved separate target verification,NOT RUN,Gate remains BLOCKED; no production operations,report.md

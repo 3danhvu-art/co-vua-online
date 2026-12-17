@@ -1,0 +1,85 @@
+{
+  "exit_codes": {
+    "install": 0,
+    "build": 0,
+    "startup": 0,
+    "db": 0,
+    "unit": 1,
+    "smoke": 0,
+    "server-rerun": 0,
+    "r31-targeted": 0,
+    "peer-drain": 0
+  },
+  "workspace_initial": [
+    "Test Files  36 passed (36)",
+    "Tests  411 passed (411)",
+    "Duration  77.26s (tests 96%, import 2%, transform 2%)",
+    "Test Files  1 failed | 11 passed (12)",
+    "Tests  1 failed | 123 passed (124)",
+    "Duration  3.75s (tests 67%, transform 21%, import 11%, worker 1%)",
+    "Test Files  108 passed (108)",
+    "Tests  1062 passed (1062)",
+    "Duration  79.82s (tests 44%, environment 36%, import 14%, transform 6%)"
+  ],
+  "server_standard_umask_rerun": [
+    "Test Files  12 passed (12)",
+    "Tests  124 passed (124)",
+    "Duration  4.29s (tests 80%, import 11%, transform 8%, worker 1%)"
+  ],
+  "targeted_r31_r32": [
+    "Test Files  3 passed (3)",
+    "Tests  32 passed (32)",
+    "Duration  3.96s (environment 51%, import 19%, tests 16%, transform 13%)"
+  ],
+  "db": {
+    "tests": 34,
+    "pass": 34,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "startup": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "peer-drain": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "smoke": {
+    "pass": 11,
+    "duration": "1.1m",
+    "auth": "fixture, not live GoTrue"
+  },
+  "source": {
+    "reports": "d11fa5cd731ae7515b4e1e4a097662ac9a938824",
+    "baseline": "6ba0e71b3dfab25d5df29201c4aead58c51c7d82",
+    "base_tree": "490357e7dd05c1a23489ae17b627cb2bed5b096b",
+    "candidate_tree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+    "patch_bytes": 46115,
+    "patch_sha256": "4962eadfd17e96aaab315862a6cb269061c15ae26fd5363f70b97214f9bea44a",
+    "staged_check": "pass",
+    "working_files_match_index": true
+  },
+  "runtime": {
+    "os": "Linux cloud disposable",
+    "node": "22.24.0",
+    "npm": "11.21.3",
+    "chromium_headless_shell": "159.0.8154.6"
+  },
+  "limitations": [
+    "Disposable PostgreSQL and Stockfish UCI, Auth and REST HTTP adapter vs real GoTrue/PostgREST",
+    "Chromium @pr-smoke uses fixture Auth and is not a full browser-vs-server version matrix",
+    "No Windows or production operations by this track",
+    "No release approval or P04"
+  ]
+}

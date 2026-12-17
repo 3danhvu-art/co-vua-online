@@ -1,0 +1,176 @@
+{
+  "durationMs": 35281,
+  "scope": "disposable loopback, real GoTrue/PostgREST, production Socket.IO protocol; no UI assertions",
+  "cases": [
+    {
+      "id": "DRAIN-PENDING-RECONNECT",
+      "status": "PASS",
+      "detail": "Pending game retained across pre/post commit reconnect; one row and no duplicate live completion; live match still draining."
+    },
+    {
+      "id": "DRAIN-ADMISSION",
+      "status": "PASS",
+      "detail": "Waiting queue received drain notification; waiting room closed; queue join, old invite code join and room create refused; new idle session not accepting."
+    },
+    {
+      "id": "DRAIN-LIVE-MOVE",
+      "status": "PASS",
+      "detail": "Existing active match reconnects with same ID and accepts two legal SAN moves after signal."
+    },
+    {
+      "id": "DRAIN-FINAL-BOUNDARY",
+      "status": "PASS",
+      "detail": "Draining while the last saved row lacked ACK; drained only after both final socket states and receipt."
+    },
+    {
+      "id": "DRAIN-POST-ACK-SETTLEMENT",
+      "status": "PASS",
+      "detail": "Independent ranked 20-ply fixture: confirmed and two +25 ledger rows once. Backlog snapshots saved separately."
+    }
+  ],
+  "backlog": {
+    "initial": {
+      "games": 14,
+      "settlement": {
+        "ineligible": 12,
+        "confirmed": 2
+      },
+      "review": {
+        "insufficient": 10,
+        "reviewed": 4
+      },
+      "ledger": {
+        "game_result": 4
+      },
+      "spoolPresent": false
+    },
+    "afterAck": {
+      "games": 16,
+      "settlement": {
+        "ineligible": 13,
+        "confirmed": 2,
+        "pending": 1
+      },
+      "review": {
+        "insufficient": 10,
+        "reviewed": 4,
+        "pending": 2
+      },
+      "ledger": {
+        "game_result": 4
+      },
+      "spoolPresent": false
+    },
+    "afterReview": {
+      "games": 16,
+      "settlement": {
+        "ineligible": 13,
+        "confirmed": 3
+      },
+      "review": {
+        "insufficient": 10,
+        "reviewed": 6
+      },
+      "ledger": {
+        "game_result": 6
+      },
+      "spoolPresent": false
+    }
+  },
+  "lastSettlement": {
+    "count": 1,
+    "game": {
+      "rated": true,
+      "reason": "agreement",
+      "winner": null,
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Ba4",
+        "Nf6",
+        "O-O",
+        "Be7",
+        "Re1",
+        "b5",
+        "Bb3",
+        "d6",
+        "c3",
+        "O-O",
+        "h3",
+        "Nb8",
+        "d4",
+        "Nbd7"
+      ],
+      "clock": "10+0",
+      "settlement": "confirmed",
+      "elo": [
+        0,
+        0
+      ]
+    },
+    "ledger": [
+      {
+        "delta": 25,
+        "reason": "game_result"
+      },
+      {
+        "delta": 25,
+        "reason": "game_result"
+      }
+    ]
+  },
+  "trace": [
+    {
+      "atMs": 187,
+      "key": "drain-state",
+      "state": "accepting",
+      "signaledExactPid": false
+    },
+    {
+      "atMs": 4768,
+      "key": "signal",
+      "state": null,
+      "signaledExactPid": true
+    },
+    {
+      "atMs": 4777,
+      "key": "drain-state",
+      "state": "draining",
+      "signaledExactPid": false
+    },
+    {
+      "atMs": 5027,
+      "key": "drain-state",
+      "state": "draining",
+      "signaledExactPid": false
+    },
+    {
+      "atMs": 5281,
+      "key": "drain-state",
+      "state": "draining",
+      "signaledExactPid": false
+    },
+    {
+      "atMs": 5863,
+      "key": "drain-state",
+      "state": "draining",
+      "signaledExactPid": false
+    },
+    {
+      "atMs": 5963,
+      "key": "drain-state",
+      "state": "draining",
+      "signaledExactPid": false
+    },
+    {
+      "atMs": 6025,
+      "key": "drain-state",
+      "state": "drained",
+      "signaledExactPid": false
+    }
+  ]
+}
