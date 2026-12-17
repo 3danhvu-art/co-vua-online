@@ -1,0 +1,678 @@
+diff --git a/web/src/i18n/messages/shop/de.ts b/web/src/i18n/messages/shop/de.ts
+index ba262fc0c8ca3b8db9f06ab4233f9b1325358794..a6d6a4ed7a014745a4c8e9c54e436e47a5a39cf3 100644
+--- a/web/src/i18n/messages/shop/de.ts
++++ b/web/src/i18n/messages/shop/de.ts
+@@ -77,6 +77,12 @@ export default {
+   "shopv2.quotePending": "Dieser Kauf wird geprüft.",
+   "shopv2.quoteDebit": "Wpoint-Betrag: {0}.",
+   "shopv2.quoteBrowser": "Der Browser konnte den Kauf nicht speichern. Es wurde kein Kauf gesendet.",
++  "shopv2.modeLabel": "Shop-Kaufmodus",
++  "shopv2.modePaused": "Käufe im Shop sind pausiert. Belege können weiterhin geprüft werden.",
++  "shopv2.modeUnknown": "Der Kaufmodus konnte nicht bestätigt werden. Der Shop ist vorerst nur zur Ansicht verfügbar.",
++  "shopv2.modeUpdateRequired": "Für Käufe ist ein Update erforderlich. Belege können weiterhin geprüft werden.",
++  "shopv2.modeChecking": "Der Kaufmodus wird geprüft.",
++  "shopv2.modeCheck": "Kaufmodus erneut prüfen",
+   "shopv2.resolveStorage": "Die gespeicherte Kauf-ID konnte nicht gelesen werden. Neue Käufe sind gesperrt; prüfe deinen Verlauf.",
+   "shopv2.resolveStart": "Warten beenden",
+   "shopv2.resolveTitle": "Warten auf diesen Kauf beenden?",
+diff --git a/web/src/i18n/messages/shop/en-US.ts b/web/src/i18n/messages/shop/en-US.ts
+index 7dd03a30bd5f4d2a748e81d77ef0f32ad81de72d..9e9358a9973084762b53d3b8513714845fe00bb3 100644
+--- a/web/src/i18n/messages/shop/en-US.ts
++++ b/web/src/i18n/messages/shop/en-US.ts
+@@ -77,6 +77,12 @@ export default {
+   "shopv2.quotePending": "Checking this purchase.",
+   "shopv2.quoteDebit": "Wpoint amount: {0}.",
+   "shopv2.quoteBrowser": "This browser could not save the purchase. No purchase was sent.",
++  "shopv2.modeLabel": "Shop purchase mode",
++  "shopv2.modePaused": "Shop purchases are paused. You can still check receipts.",
++  "shopv2.modeUnknown": "Purchase mode could not be verified. Shop is read-only for now.",
++  "shopv2.modeUpdateRequired": "An update is required for purchases. You can still check receipts.",
++  "shopv2.modeChecking": "Checking purchase mode.",
++  "shopv2.modeCheck": "Check purchase mode again",
+   "shopv2.resolveStorage": "The saved purchase ID could not be read. New purchases are blocked; check your history.",
+   "shopv2.resolveStart": "End waiting",
+   "shopv2.resolveTitle": "End waiting for this purchase?",
+diff --git a/web/src/i18n/messages/shop/vi.ts b/web/src/i18n/messages/shop/vi.ts
+index 7269faa7135a32ae5f234a58847911e52978dd92..257603c4d9ac406559e003af9ae496f4ae22f092 100644
+--- a/web/src/i18n/messages/shop/vi.ts
++++ b/web/src/i18n/messages/shop/vi.ts
+@@ -76,6 +76,12 @@ export default {
+   "shopv2.quotePending": "Đang đối soát lần mua này.",
+   "shopv2.quoteDebit": "Số Wpoint: {0}.",
+   "shopv2.quoteBrowser": "Không thể lưu lần mua trên trình duyệt này. Chưa gửi yêu cầu mua.",
++  "shopv2.modeLabel": "Chế độ mua Shop",
++  "shopv2.modePaused": "Shop đang tạm dừng mua. Bạn vẫn có thể kiểm tra biên nhận.",
++  "shopv2.modeUnknown": "Chưa xác minh được chế độ mua. Shop hiện chỉ dùng để tra cứu.",
++  "shopv2.modeUpdateRequired": "Cần cập nhật để mua hàng. Bạn vẫn có thể tra cứu biên nhận.",
++  "shopv2.modeChecking": "Đang kiểm tra chế độ mua.",
++  "shopv2.modeCheck": "Kiểm tra lại chế độ mua",
+   "shopv2.resolveStorage": "Không đọc được mã giao dịch đã lưu. Chưa thể mua mới; hãy kiểm tra lịch sử.",
+   "shopv2.resolveStart": "Kết thúc chờ",
+   "shopv2.resolveTitle": "Kết thúc chờ giao dịch?",
+diff --git a/web/src/i18n/messages/shop/zh-CN.ts b/web/src/i18n/messages/shop/zh-CN.ts
+index a373d0c195d61f4091dc731ddc13037ec37442d4..fe762a9db49a9ee83115cc2dad3a350aa5ceb5f7 100644
+--- a/web/src/i18n/messages/shop/zh-CN.ts
++++ b/web/src/i18n/messages/shop/zh-CN.ts
+@@ -77,6 +77,12 @@ export default {
+   "shopv2.quotePending": "正在核对此次购买。",
+   "shopv2.quoteDebit": "Wpoint 金额：{0}。",
+   "shopv2.quoteBrowser": "此浏览器无法保存此次购买，未发送购买请求。",
++  "shopv2.modeLabel": "商店购买模式",
++  "shopv2.modePaused": "商店已暂停购买，仍可查看交易凭证。",
++  "shopv2.modeUnknown": "无法确认购买模式，商店目前仅供查询。",
++  "shopv2.modeUpdateRequired": "购买前需更新，仍可查看交易凭证。",
++  "shopv2.modeChecking": "正在检查购买模式。",
++  "shopv2.modeCheck": "重新检查购买模式",
+   "shopv2.resolveStorage": "无法读取已保存的购买编号。暂时不能购买，请检查交易历史。",
+   "shopv2.resolveStart": "结束等待",
+   "shopv2.resolveTitle": "结束对此次购买的等待？",
+diff --git a/web/src/i18n/messages/shop/zh-TW.ts b/web/src/i18n/messages/shop/zh-TW.ts
+index b5f76c584f0a6c4f626b6c17321593d1697b2ea3..d03b395786f9cd8c3f60dd58c047817969cea2bc 100644
+--- a/web/src/i18n/messages/shop/zh-TW.ts
++++ b/web/src/i18n/messages/shop/zh-TW.ts
+@@ -77,6 +77,12 @@ export default {
+   "shopv2.quotePending": "正在核對這次購買。",
+   "shopv2.quoteDebit": "Wpoint 金額：{0}。",
+   "shopv2.quoteBrowser": "此瀏覽器無法儲存這次購買，未傳送購買請求。",
++  "shopv2.modeLabel": "商店購買模式",
++  "shopv2.modePaused": "商店已暫停購買，仍可查看交易憑證。",
++  "shopv2.modeUnknown": "無法確認購買模式，商店目前僅供查詢。",
++  "shopv2.modeUpdateRequired": "購買前須更新，仍可查看交易憑證。",
++  "shopv2.modeChecking": "正在檢查購買模式。",
++  "shopv2.modeCheck": "重新檢查購買模式",
+   "shopv2.resolveStorage": "無法讀取已儲存的購買編號。暫時不能購買，請檢查交易紀錄。",
+   "shopv2.resolveStart": "結束等待",
+   "shopv2.resolveTitle": "結束對這次購買的等待？",
+diff --git a/web/src/shop/ShopPage.test.tsx b/web/src/shop/ShopPage.test.tsx
+index eca0c143d3bdd4ead659dfcbea777f6a0b8b26ea..373a524e45a380bca7e391b7b42fdca8b92c6d7e 100644
+--- a/web/src/shop/ShopPage.test.tsx
++++ b/web/src/shop/ShopPage.test.tsx
+@@ -99,10 +99,18 @@ async function acceptButton(dialog: HTMLElement, label = 'Mua') {
+   return button;
+ }
+ 
+-function open(tables: Record<string, Record<string, unknown>[]>, rpc: Rpc = () => ({ data: null }), shop: () => ShopV2 = shelf, owner = 'u1', quoteRpc?: Rpc) {
++const purchaseMode = (mode: 'paused' | 'quoted_only' = 'quoted_only', revision = 1) => ({
++  data: { mode, checkoutRpc: 'checkout_shop_quote_v2', quotesEnabled: mode === 'quoted_only', resolveEnabled: true, revision },
++});
++const pausedText = 'Shop đang tạm dừng mua. Bạn vẫn có thể kiểm tra biên nhận.';
++const updateText = 'Cần cập nhật để mua hàng. Bạn vẫn có thể tra cứu biên nhận.';
++const unknownText = 'Chưa xác minh được chế độ mua. Shop hiện chỉ dùng để tra cứu.';
++const purchaseModeUI = () => screen.getByRole('region', { name: 'Chế độ mua Shop' });
++function open(tables: Record<string, Record<string, unknown>[]>, rpc: Rpc = () => ({ data: null }), shop: () => ShopV2 = shelf, owner = 'u1', quoteRpc?: Rpc, modeRpc?: Rpc) {
+   const fake = fakeSupabase(
+     { profiles: [{ id: owner, equipped_skin: 'default', avatar: 'auto', frame: 'none', wallpaper: 'none' }], ...tables },
+-    (name, args) => name === 'get_shop' ? { data: shop() } : name === 'get_shop_quote'
++    (name, args) => name === 'get_shop_purchase_mode' ? (modeRpc ? modeRpc(name, args) : purchaseMode()) :
++      name === 'get_shop' ? { data: shop() } : name === 'get_shop_quote'
+       ? (quoteRpc ? quoteRpc(name, args) : quoteFixture(shop(), args)) : rpc(name, args),
+   );
+   const renderShop = (who: string) => (
+@@ -116,7 +124,7 @@ function open(tables: Record<string, Record<string, unknown>[]>, rpc: Rpc = () =
+   );
+   const view = render(renderShop(owner));
+   const switchOwner = (who: string) => view.rerender(renderShop(who));
+-  const writes = () => fake.calls.rpc.filter(([name]) => name !== 'get_shop' && name !== 'get_shop_quote');
++  const writes = () => fake.calls.rpc.filter(([name]) => name !== 'get_shop' && name !== 'get_shop_quote' && name !== 'get_shop_purchase_mode');
+   return Object.assign(fake, { view, writes, switchOwner });
+ }
+ 
+@@ -171,7 +179,7 @@ describe('ShopPage', () => {
+   it('buys one single item after confirming', async () => {
+     const tables = wallet(5000);
+     const fake = open(tables, (name, args) => {
+-      expect(name).toBe('checkout_shop_quote');
++      expect(name).toBe('checkout_shop_quote_v2');
+       tables.wallets[0]!.balance = 4250;
+       return quotedReceipt(args, 'item', 'sakura-blossom:board', 750, ['sakura-blossom:board']);
+     });
+@@ -185,7 +193,7 @@ describe('ShopPage', () => {
+ 
+     fireEvent.click(await acceptButton(dialog));
+     expect((await screen.findByRole('status')).textContent).toContain('Đã mua Bàn cờ Anh đào.');
+-    expect(fake.writes()).toEqual([['checkout_shop_quote', { p_quote_id: fake.writes()[0]![1].p_request_id, p_request_id: fake.writes()[0]![1].p_request_id, p_expected_owner: 'u1' }]]);
++    expect(fake.writes()).toEqual([['checkout_shop_quote_v2', { p_quote_id: fake.writes()[0]![1].p_request_id, p_request_id: fake.writes()[0]![1].p_request_id, p_expected_owner: 'u1' }]]);
+     expect(screen.getByText('4.250', { selector: '.wcsv-balance b' })).toBeTruthy();
+     // Tải lại kệ sau khi mua.
+     await waitFor(() => expect(fake.calls.rpc.filter(([name]) => name === 'get_shop').length).toBe(2));
+@@ -194,7 +202,7 @@ describe('ShopPage', () => {
+   it('buys a whole bundle and says which parts are already owned', async () => {
+     const tables = wallet(9000);
+     const fake = open(tables, (name, args) => {
+-      expect(name).toBe('checkout_shop_quote');
++      expect(name).toBe('checkout_shop_quote_v2');
+       tables.wallets[0]!.balance = 4600;
+       return quotedReceipt(args, 'bundle', 'royal-crimson', 4400, ['royal-crimson:pieces', 'royal-crimson:frame']);
+     });
+@@ -208,7 +216,7 @@ describe('ShopPage', () => {
+     expect(within(lines).getAllByRole('listitem')).toHaveLength(2);
+     fireEvent.click(await acceptButton(dialog));
+     expect((await screen.findByRole('status')).textContent).toContain('Đã mua Bộ Hoàng gia đỏ.');
+-    expect(fake.writes().map(([name]) => name)).toEqual(['checkout_shop_quote']);
++    expect(fake.writes().map(([name]) => name)).toEqual(['checkout_shop_quote_v2']);
+   });
+ 
+   it('shows the avatar and frame given free with a bundle', async () => {
+@@ -243,7 +251,7 @@ describe('ShopPage', () => {
+     const tables = wallet(30000);
+     let opens = 0;
+     const fake = open(tables, (name, args) => {
+-      if (name !== 'checkout_shop_quote') return { data: null };
++      if (name !== 'checkout_shop_quote_v2') return { data: null };
+       const intent = JSON.parse(localStorage.getItem(chestIntentKey('u1'))!);
+       expect(intent).toEqual({ requestId: args.p_request_id, chestId: chest.id });
+       expect(args.p_expected_owner).toBe('u1');
+@@ -257,7 +265,7 @@ describe('ShopPage', () => {
+     fireEvent.click(await confirmChest());
+     expect((await screen.findByText('Khung bàn cờ Anh đào bạn đã có, hoàn 3.500 Wpoint.'))).toBeTruthy();
+     await waitFor(() => expect(screen.getByText('13.525', { selector: '.wcsv-balance b' })).toBeTruthy());
+-    const writes = fake.writes().filter(([name]) => name === 'checkout_shop_quote');
++    const writes = fake.writes().filter(([name]) => name === 'checkout_shop_quote_v2');
+     expect(writes).toHaveLength(2);
+     expect(writes[0]![1].p_request_id).not.toBe(writes[1]![1].p_request_id);
+   });
+@@ -266,7 +274,7 @@ describe('ShopPage', () => {
+     const tables = wallet(30000);
+     let id: unknown;
+     const transport = open(tables, (name, args) => {
+-      if (name !== 'checkout_shop_quote') return { data: null };
++      if (name !== 'checkout_shop_quote_v2') return { data: null };
+       id = args.p_request_id;
+       tables.wallets[0]!.balance = 20025 + refund;
+       throw new Error('QA transport failure');
+@@ -284,7 +292,7 @@ describe('ShopPage', () => {
+     expect(await screen.findByText(wording)).toBeTruthy();
+     await waitFor(() => expect(screen.getByText(refund ? '23.525' : '20.025', { selector: '.wcsv-balance b' })).toBeTruthy());
+     expect(restarted.writes()).toEqual([['get_chest_receipt', { p_request_id: id }]]);
+-    expect(transport.writes().filter(([n]) => n === 'checkout_shop_quote')).toHaveLength(1);
++    expect(transport.writes().filter(([n]) => n === 'checkout_shop_quote_v2')).toHaveLength(1);
+   });
+ 
+   it('H04: an absent or unavailable receipt never marks failure or automatically writes', async () => {
+@@ -312,7 +320,7 @@ describe('ShopPage', () => {
+     const b = await confirmChest(within(right.view.container));
+     await act(async () => { fireEvent.click(a); fireEvent.click(b); });
+     await waitFor(() => {
+-      const writes = [...left.writes(), ...right.writes()].filter(([n]) => n === 'checkout_shop_quote');
++      const writes = [...left.writes(), ...right.writes()].filter(([n]) => n === 'checkout_shop_quote_v2');
+       expect(writes).toHaveLength(1);
+       expect(JSON.parse(localStorage.getItem(chestIntentKey('u1'))!).requestId).toBe(writes[0]![1].p_request_id);
+     });
+@@ -466,7 +474,7 @@ describe('ShopPage', () => {
+     // jsdom has no separate Window storage broadcaster; notify the same handler Chromium exercises.
+     act(() => window.dispatchEvent(new StorageEvent('storage', { key: `${checkoutIntentKey('u1')}:read-notice` })));
+     await waitFor(() => expect(screen.getAllByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toHaveLength(2));
+-    expect([...left.writes(), ...right.writes()].filter(([n]) => n === 'checkout_shop_quote')).toHaveLength(0);
++    expect([...left.writes(), ...right.writes()].filter(([n]) => n === 'checkout_shop_quote_v2')).toHaveLength(0);
+   });
+ 
+   it('H05: a storage event only checks the receipt owned by this account', async () => {
+@@ -495,7 +503,7 @@ describe('ShopPage', () => {
+     let requests = 0;
+     const fake = open(tables, (name, args) => {
+       if (name === 'resolve_shop_pending') return cancelled(args.p_request_id);
+-      expect(name).toBe('checkout_shop_quote');
++      expect(name).toBe('checkout_shop_quote_v2');
+       requests += 1;
+       if (requests === 1) return { data: { status: 'quote_changed' } };
+       tables.wallets[0]!.balance = 60025 - nextPrice;
+@@ -515,7 +523,7 @@ describe('ShopPage', () => {
+     await screen.findByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.');
+     fireEvent.click(await acceptButton(await beginBundle()));
+     await waitFor(() => expect(screen.getByText((60025-nextPrice).toLocaleString('vi-VN'), { selector: '.wcsv-balance b' })).toBeTruthy());
+-    const writes = fake.writes().filter(([name]) => name === 'checkout_shop_quote');
++    const writes = fake.writes().filter(([name]) => name === 'checkout_shop_quote_v2');
+     expect(writes).toHaveLength(2);
+     expect(writes[0]![1].p_quote_id).not.toBe(writes[1]![1].p_quote_id);
+   });
+@@ -569,7 +577,7 @@ describe('ShopPage', () => {
+     const id = 'df468c2c-abc8-47a2-95a1-14108881825a';
+     const quoted: Rpc = (_name, args) => quoteFixture(shelf(), args, { quoteId: id });
+     const write: Rpc = (name, args) => {
+-      if (name !== 'checkout_shop_quote') return { data: { status: 'unknown' } };
++      if (name !== 'checkout_shop_quote_v2') return { data: { status: 'unknown' } };
+       expect(localStorage.getItem(checkoutIntentKey('u1'))).toContain(id);
+       expect(args).toEqual({ p_quote_id: id, p_request_id: id, p_expected_owner: 'u1' });
+       return quotedReceipt(args, 'bundle', 'sakura-blossom', 2400, ['sakura-blossom:frame']);
+@@ -580,18 +588,18 @@ describe('ShopPage', () => {
+     const second = await acceptButton(await beginBundle(within(b.view.container)));
+     await act(async () => { fireEvent.click(first); fireEvent.click(second); fireEvent.click(first); });
+     const actions = [...a.writes(), ...b.writes()];
+-    expect(actions.filter(([n]) => n === 'checkout_shop_quote')).toHaveLength(1);
++    expect(actions.filter(([n]) => n === 'checkout_shop_quote_v2')).toHaveLength(1);
+     expect(actions.filter(([n]) => n === 'buy_bundle')).toHaveLength(0);
+   });
+ 
+   it('H04/Q04: two tabs cannot admit distinct chest and bundle writes while either slot is pending', async () => {
+-    const rpc: Rpc = (name) => name === 'checkout_shop_quote' ? { error: { code: 'NETWORK', message: 'QA network' } } : { data: { status: 'unknown' } };
++    const rpc: Rpc = (name) => name === 'checkout_shop_quote_v2' ? { error: { code: 'NETWORK', message: 'QA network' } } : { data: { status: 'unknown' } };
+     const a = open(wallet(60000), rpc, chestShelf);
+     const b = open(wallet(60000), rpc, chestShelf);
+     const left = await confirmChest(within(a.view.container));
+     const right = await acceptButton(await beginBundle(within(b.view.container)));
+     await act(async () => { fireEvent.click(left); fireEvent.click(right); });
+-    expect([...a.writes(), ...b.writes()].filter(([name]) => name === 'checkout_shop_quote')).toHaveLength(1);
++    expect([...a.writes(), ...b.writes()].filter(([name]) => name === 'checkout_shop_quote_v2')).toHaveLength(1);
+   });
+ 
+   it('Q04: uncertain bundle reload looks up the original receipt and never falls back or spends', async () => {
+@@ -612,6 +620,122 @@ describe('ShopPage', () => {
+     expect(restored.writes()).toEqual([['get_shop_checkout_receipt', { p_request_id: id }]]);
+   });
+ 
++  it('B3: paused denies both purchase lanes without even fetching a quote, but history and pending resolution work', async () => {
++    const req = '034ea869-a278-445c-91bd-b6a615ace85c';
++    localStorage.setItem(chestIntentKey('u1'), JSON.stringify({ requestId: req, chestId: chest.id }));
++    const fake = open(wallet(30000), (name, args) => name === 'resolve_shop_pending' ? cancelled(args.p_request_id) : { data: { status: 'unknown' } },
++      chestShelf, 'u1', undefined, () => purchaseMode('paused'));
++    expect(await screen.findByText(pausedText)).toBeTruthy();
++    const chestButton = screen.getByRole('button', { name: 'Mở · 10.000 Wpoint' }) as HTMLButtonElement;
++    const bundleButton = screen.getByRole('button', { name: 'Mua cả bộ · 2.400 Wpoint' }) as HTMLButtonElement;
++    expect(chestButton.disabled && bundleButton.disabled).toBe(true);
++    fireEvent.click(chestButton);
++    fireEvent.click(bundleButton);
++    expect(fake.calls.rpc.filter(([n]) => n === 'get_shop_quote')).toEqual([]);
++    fireEvent.click(screen.getByRole('button', { name: 'Lịch sử Wpoint' }));
++    expect(screen.getByRole('dialog', { name: 'Lịch sử Wpoint' })).toBeTruthy();
++    fireEvent.click(within(screen.getByRole('dialog', { name: 'Lịch sử Wpoint' })).getByRole('button', { name: 'Đóng' }));
++    fireEvent.click(await cancelConfirm());
++    expect(await screen.findByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toBeTruthy();
++    expect(fake.writes()).toEqual([['get_chest_receipt', { p_request_id: req }], ['resolve_shop_pending', { p_request_id: req, p_expected_owner: 'u1' }]]);
++    expect(chestButton.disabled && bundleButton.disabled).toBe(true);
++  });
++
++  it.each([
++    ['missing reader', { error: { code: 'PGRST202', message: 'missing mode' } }, updateText],
++    ['wrong checkout API', { data: { ...purchaseMode().data, checkoutRpc: 'checkout_shop_quote' } }, updateText],
++    ['malformed response', { data: { mode: 'quoted_only' } }, unknownText],
++    ['network', { error: { code: 'NETWORK', message: 'unavailable' } }, unknownText],
++  ])('B3: %s fails closed but an exact paid receipt remains visible', async (_label, modeResult, notice) => {
++    const id = '8e4f925a-a1d3-447b-9231-3a74df2868be';
++    localStorage.setItem(chestIntentKey('u1'), JSON.stringify({ requestId: id, chestId: chest.id }));
++    const fake = open(wallet(20025), (_n, args) => ({ data: receipt(args.p_request_id) }), chestShelf, 'u1', undefined, () => modeResult);
++    expect(await screen.findByText(notice)).toBeTruthy();
++    expect(await screen.findByText('Bạn nhận được Khung bàn cờ Anh đào.')).toBeTruthy();
++    expect((screen.getByRole('button', { name: 'Mở · 10.000 Wpoint' }) as HTMLButtonElement).disabled).toBe(true);
++    expect(fake.writes()).toEqual([['get_chest_receipt', { p_request_id: id }]]);
++    expect(fake.calls.rpc.filter(([n]) => n === 'get_shop_quote')).toEqual([]);
++  });
++
++  it('B3: a quote already open at pause is discarded; reopening requires a new quote and explicit V2 confirmation', async () => {
++    let mode: 'paused' | 'quoted_only' = 'quoted_only';
++    let revision = 1;
++    const fake = open(wallet(60000), (name, args) => {
++      expect(name).toBe('checkout_shop_quote_v2');
++      return quotedReceipt(args, 'bundle', 'sakura-blossom', 2400, ['sakura-blossom:frame']);
++    }, shelf, 'u1', undefined, () => purchaseMode(mode, revision));
++    const dialog = await beginBundle();
++    const accept = await acceptButton(dialog);
++    mode = 'paused'; revision++;
++    act(() => window.dispatchEvent(new Event('focus')));
++    expect(await within(dialog).findByText(pausedText)).toBeTruthy();
++    expect((accept as HTMLButtonElement).disabled).toBe(true);
++    expect(within(dialog).queryByRole('region', { name: 'Điều khoản được báo giá' })).toBeNull();
++    expect(fake.writes()).toEqual([]);
++    mode = 'quoted_only'; revision++;
++    fireEvent.click(within(purchaseModeUI()).getByRole('button', { name: 'Kiểm tra lại chế độ mua' }));
++    const next = await within(dialog).findByRole('button', { name: 'Lấy báo giá mới' });
++    expect((accept as HTMLButtonElement).disabled).toBe(true);
++    fireEvent.click(next);
++    expect(await within(dialog).findByRole('region', { name: 'Điều khoản được báo giá' })).toBeTruthy();
++    expect(fake.writes()).toEqual([]);
++    fireEvent.click(await acceptButton(dialog));
++    expect(await screen.findByText('Đã mua Bộ Anh đào.')).toBeTruthy();
++    expect(fake.writes().map(([n]) => n)).toEqual(['checkout_shop_quote_v2']);
++  });
++
++  it('B3: authority denying quote issuance leaves no purchase intent and no fallback', async () => {
++    const fake = open(wallet(60000), () => ({ data: null }), shelf, 'u1', () => ({ data: { status: 'shop_paused' } }));
++    const dialog = await beginBundle();
++    expect(await within(dialog).findByText(pausedText)).toBeTruthy();
++    expect((within(dialog).getByRole('button', { name: 'Mua' }) as HTMLButtonElement).disabled).toBe(true);
++    expect(fake.writes()).toEqual([]);
++    expect(localStorage.getItem(checkoutIntentKey('u1'))).toBeNull();
++  });
++
++  it.each([
++    ['pause wins', { data: { status: 'shop_paused' } }, pausedText],
++    ['new writer removed', { error: { code: 'PGRST202', message: 'not supported' } }, updateText],
++  ])('B3: %s after an attempted write keeps the exact intent pending and never falls back', async (_label, answer, notice) => {
++    const fake = open(wallet(60000), (n) => n === 'checkout_shop_quote_v2' ? answer : { data: { status: 'unknown' } });
++    fireEvent.click(await acceptButton(await beginBundle()));
++    expect(await screen.findByText(notice)).toBeTruthy();
++    expect(await screen.findByText('Đang đối soát lần mua này.')).toBeTruthy();
++    const id = fake.writes()[0]![1].p_request_id;
++    expect(JSON.parse(localStorage.getItem(checkoutIntentKey('u1'))!).requestId).toBe(id);
++    const check = screen.getByRole('button', { name: 'Kiểm tra lại' }) as HTMLButtonElement;
++    await waitFor(() => expect(check.disabled).toBe(false));
++    fireEvent.click(check);
++    await waitFor(() => expect(fake.writes()).toHaveLength(2));
++    expect(fake.writes()[1]).toEqual(['get_shop_checkout_receipt', { p_request_id: id }]);
++    expect(screen.queryByText('Đã kết thúc chờ. Lần này không bị trừ Wpoint.')).toBeNull();
++    expect(fake.writes().filter(([n]) => n === 'checkout_shop_quote' || n === 'buy_bundle')).toEqual([]);
++  });
++
++  it('B3: a valid previously submitted receipt still updates the wallet and remains visible while paused', async () => {
++    let mode: 'paused' | 'quoted_only' = 'quoted_only';
++    let deliver: () => void = () => {};
++    const tables = wallet(60000);
++    const fake = open(tables, (n, args) => {
++      expect(n).toBe('checkout_shop_quote_v2');
++      return new Promise((ok) => { deliver = () => {
++        tables.wallets[0]!.balance = 57625;
++        ok(quotedReceipt(args, 'bundle', 'sakura-blossom', 2400, ['sakura-blossom:frame']));
++      }; });
++    }, shelf, 'u1', undefined, () => purchaseMode(mode));
++    fireEvent.click(await acceptButton(await beginBundle()));
++    await waitFor(() => expect(fake.writes()).toHaveLength(1));
++    mode = 'paused';
++    act(() => window.dispatchEvent(new Event('focus')));
++    const modePanel = await screen.findByRole('region', { name: 'Chế độ mua Shop' });
++    expect(within(modePanel).getByText(pausedText)).toBeTruthy();
++    expect(screen.queryByRole('dialog', { name: 'Mua Bộ Anh đào?' })).toBeNull();
++    await act(async () => deliver());
++    expect(await screen.findByText('Số Wpoint: 2.400.')).toBeTruthy();
++    expect(await screen.findByText('57.625', { selector: '.wcsv-balance b' })).toBeTruthy();
++    expect(fake.writes().map(([n]) => n)).toEqual(['checkout_shop_quote_v2']);
++  });
++
+   it('cannot buy without enough Wpoint', async () => {
+     open(wallet(700));
+     const board = await screen.findByRole('article', { name: 'Bàn cờ Anh đào' });
+diff --git a/web/src/shop/ShopPage.tsx b/web/src/shop/ShopPage.tsx
+index 53b14cbccdd6ec3be5a6cf80be1922965281f277..759ca8e070fdb9fb4da8ca660b1e655a56fa8cff 100644
+--- a/web/src/shop/ShopPage.tsx
++++ b/web/src/shop/ShopPage.tsx
+@@ -10,6 +10,7 @@ import { useSkin } from '../ui/SkinProvider';
+ import { chosenTheme } from '../ui/theme';
+ import SkinShowcase from './SkinShowcase';
+ import { type ChestReceipt, useChestOpening } from './chestReceipt';
++import { missingShopRpc, useShopPurchaseMode } from './shopAvailability';
+ import { loadQuote, quoteExpired, type QuoteNoWrite, type ShopQuote, useShopCheckout } from './shopQuote';
+ import {
+   type Bundle, type ChestOdds, type ChestRarity, type Inventory, type ItemKind, loadInventory, loadShopV2,
+@@ -478,7 +479,7 @@ function PendingResolution({ requestId, checking, issue, onResolve }: {
+     </PixelDialog>
+   </>;
+ }
+-type QuoteIssue = QuoteNoWrite | 'read_error';
++type QuoteIssue = Exclude<QuoteNoWrite, 'shop_paused'> | 'read_error';
+ 
+ export default function ShopPage({ registry = SKINS }: { registry?: Record<string, SkinDef> }) {
+   const wallet = useWallet();
+@@ -526,7 +527,21 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+   }, [client, registry, userId, refreshBalance]);
+   const chest = useChestOpening(client, userId, refreshChestData);
+   const checkout = useShopCheckout(client, userId, refreshChestData);
+-  const shopBlocked = chest.blocked || checkout.blocked;
++  const purchase = useShopPurchaseMode(client);
++  const shopBlocked = chest.blocked || checkout.blocked || !purchase.canBuy;
++  const quoteRevision = useRef<string | null>(null);
++  useEffect(() => {
++    if (purchase.mode !== 'quoted_only' || purchase.revision !== quoteRevision.current) {
++      ++quoteRead.current;
++      setQuote(null);
++      setQuoteLoading(false);
++      if (purchase.mode !== 'quoted_only' && checkoutBusy.current) setConfirm(null);
++    }
++    quoteRevision.current = purchase.revision;
++  }, [purchase.mode, purchase.revision]);
++  const modeMessage = purchase.mode === 'paused' ? 'shopv2.modePaused' :
++    purchase.mode === 'update_required' ? 'shopv2.modeUpdateRequired' :
++      purchase.mode === 'unknown' ? (purchase.checking ? 'shopv2.modeChecking' : 'shopv2.modeUnknown') : null;
+ 
+   useEffect(() => {
+     if (!client || !userId) return;
+@@ -577,6 +592,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+   }
+ 
+   async function requestQuote(choice: Confirm, issue: QuoteIssue | null) {
++    if (!purchase.canBuy) return;
+     const ticket = ++quoteRead.current;
+     setConfirm(choice);
+     setQuote(null);
+@@ -588,10 +604,14 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+         : { kind: choice.item.kind === 'chest' ? 'chest' as const : 'item' as const, itemId: choice.item.id };
+       const result = await loadQuote(client, userId, target);
+       if (ticket !== quoteRead.current) return;
+-      if (result) setQuote(result);
++      if (result === 'shop_paused') purchase.block('paused');
++      else if (result) setQuote(result);
+       else setQuoteIssue('unavailable');
+-    } catch {
+-      if (ticket === quoteRead.current) setQuoteIssue('read_error');
++    } catch (error) {
++      if (ticket === quoteRead.current) {
++        if (missingShopRpc(error)) purchase.block('update_required');
++        else setQuoteIssue('read_error');
++      }
+     } finally { if (ticket === quoteRead.current) setQuoteLoading(false); }
+   }
+ 
+@@ -615,6 +635,14 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+       const result = accepted.kind === 'chest'
+         ? await chest.open(accepted.itemId, choice.previous, accepted.quoteId, choice.previousOther)
+         : await checkout.accept(accepted, choice.previous, choice.previousOther);
++      if (typeof result === 'object' && result.status === 'needsResolution' &&
++          (result.reason === 'shop_paused' || result.reason === 'update_required')) {
++        // A closed dialog does not make an authoritative gate denial obsolete.
++        // The already-sent ID still requires paid/cancelled proof.
++        purchase.block(result.reason === 'shop_paused' ? 'paused' : 'update_required');
++        if (ticket === quoteRead.current) closeQuote();
++        return;
++      }
+       if (ticket !== quoteRead.current) return;
+       if (typeof result === 'object' && result.status === 'needsResolution') {
+         if (result.reason === 'quote_changed' || result.reason === 'quote_expired') {
+@@ -675,6 +703,13 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+         )}
+       </header>
+ 
++      {modeMessage && (
++        <section className="wc-panel" aria-label={t('shopv2.modeLabel')}>
++          <p role="status">{t(modeMessage)}</p>
++          <button type="button" className="wc-btn" disabled={purchase.checking} onClick={() => void purchase.read()}>{t('shopv2.modeCheck')}</button>
++        </section>
++      )}
++
+       {message && <p className={`wcsv-msg ${message.kind === 'alert' ? 'wc-error' : 'wc-hint'}`} role={message.kind}>{message.text}</p>}
+ 
+       {checkout.storageError && <p className="wcsv-msg wc-error" role="alert">{t('shopv2.resolveStorage')}</p>}
+@@ -786,7 +821,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+         actions={
+           <>
+             <button type="button" className="wc-btn" data-autofocus onClick={closeQuote}>{t('shop.later')}</button>
+-            {confirm && !quoteLoading && !busy && (expired || !quote) && (
++            {confirm && purchase.canBuy && !quoteLoading && !busy && (expired || !quote) && (
+               <button type="button" className="wc-btn" onClick={() => void requestQuote(confirm, expired ? 'quote_expired' : null)}>{t('shopv2.quoteReload')}</button>
+             )}
+             <button type="button" className="wc-btn primary"
+@@ -795,7 +830,8 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+           </>
+         }
+       >
+-        {quoteError && <p className="wc-hint" role="status">{t(
++        {modeMessage && <p className="wc-hint" role="status">{t(modeMessage)}</p>}
++        {purchase.canBuy && quoteError && <p className="wc-hint" role="status">{t(
+           quoteError === 'quote_changed' ? 'shopv2.quoteChanged' :
+             quoteError === 'quote_expired' ? 'shopv2.quoteExpired' :
+               quoteError === 'unavailable' ? 'shopv2.quoteUnavailable' : 'shopv2.quoteReadError',
+@@ -803,7 +839,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+         {quoteLoading && <p role="status">{t('shopv2.quoteLoading')}</p>}
+         {(checkout.state?.outcome.status === 'unknown' || chest.display?.outcome.status === 'unknown') && !busy &&
+           <p className="wc-hint">{t('shopv2.resolveBeforeNew')}</p>}
+-        {quote && !expired && (
++        {purchase.canBuy && quote && !expired && (
+           <section aria-label={t('shopv2.quoteTerms')}>
+             {balance === null
+               ? <p>{t('shopv2.quoteDebit', number.format(quote.price))}</p>
+diff --git a/web/src/shop/chestReceipt.ts b/web/src/shop/chestReceipt.ts
+index 4ad5756cf74fa9eb0689097bdd671dc0d851943c..a51811b850fde69cb2a2159b1d332b51aae0209e 100644
+--- a/web/src/shop/chestReceipt.ts
++++ b/web/src/shop/chestReceipt.ts
+@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import type { ChestPrize, ChestRarity } from './shopV2';
+ import { quoteNoWrite } from './shopQuote';
++import { missingShopRpc, SHOP_CHECKOUT_RPC } from './shopAvailability';
+ import { announceTerminal, type Cancelled, cancelledResult, checkoutIntentKey, chestIntentKey, pendingStorageEvent,
+   type PendingRejection, resolvePending, shopAdmissionKey, storedIntentId } from './shopPending';
+ export { chestIntentKey } from './shopPending';
+@@ -174,12 +175,12 @@ export function useChestOpening(client: SupabaseClient, owner: string, refreshCu
+       if (!current(ticket, intent)) return;
+       setDisplay({ intent, outcome: unknown, checking: true, readFailed: false, refreshFailed: false });
+       try {
+-        const { data, error } = await rpc(client, 'checkout_shop_quote', {
++        const { data, error } = await rpc(client, SHOP_CHECKOUT_RPC, {
+           p_quote_id: quoteId, p_request_id: intent.requestId, p_expected_owner: owner,
+         });
+         const reject = data === null && (error?.code === 'P0001' && error.message === 'not enough wpoint' ? 'notEnough' :
+           error?.code === 'P0002' && error.message === 'chest not for sale' ? 'notForSale' : null);
+-        const noWrite = !error && quoteNoWrite(data);
++        const noWrite = missingShopRpc(error) ? 'update_required' : !error && quoteNoWrite(data);
+         if (reject || noWrite) {
+           // This response attests this call did not buy. It does not prevent a delayed retry with the same ID.
+           await show(ticket, intent, unknown, false);
+diff --git a/web/src/shop/shopAvailability.ts b/web/src/shop/shopAvailability.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c3a1f93b75e5b99fa6b756b4b14f9a09597ff64
+--- /dev/null
++++ b/web/src/shop/shopAvailability.ts
+@@ -0,0 +1,68 @@
++import type { SupabaseClient } from '@supabase/supabase-js';
++import { useCallback, useEffect, useRef, useState } from 'react';
++
++export const SHOP_CHECKOUT_RPC = 'checkout_shop_quote_v2';
++type Mode = 'paused' | 'quoted_only' | 'unknown' | 'update_required';
++type Availability = { mode: Mode; checking: boolean; revision: string | null };
++
++export function missingShopRpc(error: unknown): boolean {
++  if (!error || typeof error !== 'object') return false;
++  const code = (error as { code?: unknown }).code;
++  return code === 'PGRST202' || code === '42883';
++}
++
++function decodeMode(data: unknown): Omit<Availability, 'checking'> {
++  if (!data || typeof data !== 'object') return { mode: 'unknown', revision: null };
++  const q = data as Record<string, unknown>;
++  if (typeof q.checkoutRpc === 'string' && q.checkoutRpc !== SHOP_CHECKOUT_RPC) return { mode: 'update_required', revision: null };
++  if (q.checkoutRpc !== SHOP_CHECKOUT_RPC || typeof q.quotesEnabled !== 'boolean' || q.resolveEnabled !== true) return { mode: 'unknown', revision: null };
++  const revision = typeof q.revision === 'string' || Number.isSafeInteger(q.revision) ? String(q.revision) : null;
++  if (q.mode === 'paused') return { mode: 'paused', revision };
++  if (q.mode === 'quoted_only' && q.quotesEnabled) return { mode: 'quoted_only', revision };
++  return { mode: 'unknown', revision: null };
++}
++
++/** Advisory UI control only. The versioned checkout RPC makes the actual write decision. */
++export function useShopPurchaseMode(client: SupabaseClient) {
++  const [state, setState] = useState<Availability>({ mode: 'unknown', checking: true, revision: null });
++  const latest = useRef(0);
++  const alive = useRef(false);
++  const read = useCallback(async () => {
++    if (!alive.current) return;
++    const ticket = ++latest.current;
++    setState((old) => ({ ...old, checking: true }));
++    let value: Omit<Availability, 'checking'> = { mode: 'unknown', revision: null };
++    try {
++      const { data, error } = await client.rpc('get_shop_purchase_mode', {}).abortSignal(AbortSignal.timeout(5_000));
++      value = error
++        ? { mode: missingShopRpc(error) ? 'update_required' : 'unknown', revision: null }
++        : decodeMode(data);
++    } catch { /* Cannot verify purchase mode. Keep checkout closed. */ }
++    if (alive.current && ticket === latest.current) setState({ ...value, checking: false });
++  }, [client]);
++
++  useEffect(() => {
++    alive.current = true;
++    void read();
++    const visible = () => { if (document.visibilityState !== 'hidden') void read(); };
++    window.addEventListener('focus', visible);
++    document.addEventListener('visibilitychange', visible);
++    const timer = window.setInterval(visible, 20_000);
++    return () => {
++      alive.current = false;
++      ++latest.current;
++      window.removeEventListener('focus', visible);
++      document.removeEventListener('visibilitychange', visible);
++      window.clearInterval(timer);
++    };
++  }, [read]);
++
++  function block(mode: 'paused' | 'update_required') {
++    if (!alive.current) return;
++    // An earlier in-flight capability read must not undo the later server denial.
++    ++latest.current;
++    setState({ mode, checking: false, revision: null });
++  }
++
++  return { ...state, canBuy: state.mode === 'quoted_only' && !state.checking, read, block };
++}
+diff --git a/web/src/shop/shopPending.ts b/web/src/shop/shopPending.ts
+index 43d9319bf9b37db303e065052273676df6fed090..2ac30236a7c7868a14432f68532afd775073cdbd 100644
+--- a/web/src/shop/shopPending.ts
++++ b/web/src/shop/shopPending.ts
+@@ -26,7 +26,7 @@ export function cancelledResult(value: unknown, requestId: string): Cancelled |
+ 
+ export type PendingRejection = {
+   status: 'needsResolution';
+-  reason: 'quote_changed' | 'quote_expired' | 'unavailable' | 'notEnough' | 'notForSale';
++  reason: 'quote_changed' | 'quote_expired' | 'unavailable' | 'notEnough' | 'notForSale' | 'shop_paused' | 'update_required';
+ };
+ 
+ // Cross-tab notice is not evidence of any outcome and stores no receipt/economy data.
+diff --git a/web/src/shop/shopQuote.ts b/web/src/shop/shopQuote.ts
+index fc6ae00c486fbd16d2927cdcd1149c6fd7c509ca..f9e3d31643bff091cc51f56e33c55ec7e617bfb2 100644
+--- a/web/src/shop/shopQuote.ts
++++ b/web/src/shop/shopQuote.ts
+@@ -1,6 +1,7 @@
+ import type { SupabaseClient } from '@supabase/supabase-js';
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import type { ChestOdds, ChestRarity } from './shopV2';
++import { missingShopRpc, SHOP_CHECKOUT_RPC } from './shopAvailability';
+ import { announceTerminal, type Cancelled, cancelledResult, checkoutIntentKey, chestIntentKey,
+   type PendingRejection, pendingStorageEvent, resolvePending, shopAdmissionKey, storedIntentId } from './shopPending';
+ export { checkoutIntentKey } from './shopPending';
+@@ -15,7 +16,7 @@ export type ShopQuote = QuoteTarget & {
+   quoteId: string; price: number; items: string[]; extras: string[];
+   discountBps: number | null; expiresAt: string; deadline: number; chestTerms?: ChestTerms;
+ };
+-export type QuoteNoWrite = 'quote_changed' | 'quote_expired' | 'unavailable';
++export type QuoteNoWrite = 'quote_changed' | 'quote_expired' | 'unavailable' | 'shop_paused';
+ type Outcome = { status: 'unknown' } | { status: 'committed'; receipt: Receipt } | Cancelled;
+ 
+ const unresolved: Outcome = { status: 'unknown' };
+@@ -31,16 +32,17 @@ export function shopQuoteRpc(client: SupabaseClient, name: string, args: Record<
+ }
+ export function quoteNoWrite(value: unknown): QuoteNoWrite | null {
+   const status = record(value)?.status;
+-  return status === 'quote_changed' || status === 'quote_expired' || status === 'unavailable' ? status : null;
++  return status === 'quote_changed' || status === 'quote_expired' || status === 'unavailable' || status === 'shop_paused' ? status : null;
+ }
+ 
+-export async function loadQuote(client: SupabaseClient, owner: string, target: QuoteTarget): Promise<ShopQuote | null> {
++export async function loadQuote(client: SupabaseClient, owner: string, target: QuoteTarget): Promise<ShopQuote | null | 'shop_paused'> {
+   const { data, error } = await shopQuoteRpc(client, 'get_shop_quote', {
+     p_kind: target.kind, p_item_id: target.itemId, p_expected_owner: owner,
+   });
+   if (error) throw error;
+   const result = record(data);
+   if (result?.status === 'unavailable') return null;
++  if (result?.status === 'shop_paused') return 'shop_paused';
+   const q = record(result?.quote);
+   if (result?.status !== 'quoted' || typeof result.serverNow !== 'string' || typeof q?.expiresAt !== 'string' ||
+     typeof q.quoteId !== 'string' || !UUID.test(q.quoteId) || q.kind !== target.kind || q.itemId !== target.itemId ||
+@@ -157,12 +159,12 @@ export function useShopCheckout(client: SupabaseClient, owner: string, refresh:
+       if (!current(ticket, intent.requestId)) return 'fenced';
+       setState({ intent, outcome: unresolved, checking: true, readFailed: false });
+       try {
+-        const { data, error } = await shopQuoteRpc(client, 'checkout_shop_quote', {
++        const { data, error } = await shopQuoteRpc(client, SHOP_CHECKOUT_RPC, {
+           p_quote_id: q.quoteId, p_request_id: intent.requestId, p_expected_owner: owner,
+         });
+         if (!current(ticket, intent.requestId)) return 'pending';
+         const reject = error?.code === 'P0001' && error.message === 'not enough wpoint' && data === null ? 'notEnough' : null;
+-        const noWrite = reject ?? (!error && quoteNoWrite(data));
++        const noWrite = reject ?? (missingShopRpc(error) ? 'update_required' : !error && quoteNoWrite(data));
+         if (noWrite) {
+           // Known no-write for this call is not a durable decision for the same ID.
+           setState({ intent, outcome: unresolved, checking: false, readFailed: false });

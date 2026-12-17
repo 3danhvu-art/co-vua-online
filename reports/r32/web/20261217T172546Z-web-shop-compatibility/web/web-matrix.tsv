@@ -1,0 +1,9 @@
+id	result	observation	scope
+B3-W01	PASS_JS_DOM	Authoritative paused blocks bundle/chest and prevents quote request; history, owner receipt reads and existing pending resolve remain usable.	Patched app with synthetic RPC
+B3-W02	PASS_JS_DOM	Missing mode RPC and wrong checkout API show update message; malformed/network mode stays unverified and read-only; paid chest receipt preserved in all four.	Patched app with synthetic RPC
+B3-W03	PASS_JS_DOM	An already-open quote is discarded when pause is observed; restoring quoted_only requires fresh quote and second separate explicit confirmation using only v2.	Patched app with synthetic RPC
+B3-W04	PASS_JS_DOM	Typed shop_paused during quote read writes no purchase and saves no intent.	Patched app with synthetic RPC
+B3-W05	PASS_JS_DOM	Pause or missing v2 after dispatch keeps the same pending UUID; Check makes a read-only lookup, never invokes legacy functions.	Patched app with synthetic RPC
+B3-W06	PASS_JS_DOM	Paid result for an already-sent request still visible while paused and refreshes current wallet; no new purchase.	Patched app with synthetic RPC
+H01-H06_Q01-Q04	PASS_REGRESSION_JS_DOM	Existing purchase, receipt, cancellation and price tests rerun with mode-enabled mock and versioned checkout.	Not real GoTrue/PostgREST/DB34
+B3-E2E	NOT_RUN_IN_WEB_LANE	Combined real Chrome/GoTrue/PostgREST and DB34 not run in this component lane.	Chromium mock and SQL verification are separate

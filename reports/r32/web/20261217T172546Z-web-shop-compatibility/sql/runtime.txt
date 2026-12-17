@@ -1,0 +1,6 @@
+v22.24.0
+postgres (PostgreSQL) 17.12
+17.12.0-beta.19
+17.12.0-beta.19
+checkout_business_body=byte-identical_DB33_body_with_private_name
+fences_sql=real_PG_transaction_commit_only_no_HTTP_assumption

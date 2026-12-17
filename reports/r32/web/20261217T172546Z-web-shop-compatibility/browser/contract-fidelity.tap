@@ -1,0 +1,28 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: Frozen B3 contract: exact status messages and zero hidden checkout
+not ok 1 - Frozen B3 contract: exact status messages and zero hidden checkout
+  ---
+  duration_ms: 8908.911134
+  type: 'test'
+  location: '<scratch>/contract-fidelity/b3-contract-fidelity.cjs:223:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    locator.click: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog').getByRole('button', { name: 'Later', exact: true })
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (<scratch>/contract-fidelity/b3-contract-fidelity.cjs:292:77)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9892.443005

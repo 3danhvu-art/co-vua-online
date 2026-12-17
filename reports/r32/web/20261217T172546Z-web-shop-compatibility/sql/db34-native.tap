@@ -1,0 +1,88 @@
+# qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: B3 clean DB34 starts paused; no quote issuance, legacy or newer purchases; separate reconciliation
+ok 1 - B3 clean DB34 starts paused; no quote issuance, legacy or newer purchases; separate reconciliation
+  ---
+  duration_ms: 1943.801591
+  type: 'test'
+  ...
+# {"scenario":"B3-paused","legacyAndOldQuoteRoutesStopped":5,"oldBuySkinUnchanged":true,"v2NoWrite":true,"noQuoteIssued":true,"ownerReceiptAndResolveActive":true}
+# Subtest: B3 quoted-only fences both old quote clients and four direct RPCs, admits only v2
+    # Subtest: chest
+    ok 1 - chest
+      ---
+      duration_ms: 1564.243442
+      type: 'test'
+      ...
+    # {"scenario":"B3-quoted-only","kind":"chest","oneV2Payment":true,"oldQuoteNoAdmission":true,"directUnquotedNoAdmission":true,"storedReceiptCanonical":true}
+    # Subtest: bundle
+    ok 2 - bundle
+      ---
+      duration_ms: 1315.303483
+      type: 'test'
+      ...
+    # {"scenario":"B3-quoted-only","kind":"bundle","oneV2Payment":true,"oldQuoteNoAdmission":true,"directUnquotedNoAdmission":true,"storedReceiptCanonical":true}
+    # Subtest: item
+    ok 3 - item
+      ---
+      duration_ms: 1576.301147
+      type: 'test'
+      ...
+    # {"scenario":"B3-quoted-only","kind":"item","oneV2Payment":true,"oldQuoteNoAdmission":true,"directUnquotedNoAdmission":true,"storedReceiptCanonical":true}
+    1..3
+ok 2 - B3 quoted-only fences both old quote clients and four direct RPCs, admits only v2
+  ---
+  duration_ms: 4456.988065
+  type: 'test'
+  ...
+# Subtest: B3 populated lineage DB30→33→34 preserves ledger-only, actual receipts, cancellation, and old OID
+ok 3 - B3 populated lineage DB30→33→34 preserves ledger-only, actual receipts, cancellation, and old OID
+  ---
+  duration_ms: 1597.502049
+  type: 'test'
+  ...
+# {"scenario":"B3-upgrade","ledgerOnlyNoInferredPrize":true,"db31AndDb33PaidExact":true,"cancelStillReadable":true,"catalogAndAclPreserved":true,"db33UnspentQuoteRetired":true,"pausedDefault":true,"restartVerified":true}
+# Subtest: B3 pre-pause valid quote is rejected on pause and still present but invalid after reopen
+ok 4 - B3 pre-pause valid quote is rejected on pause and still present but invalid after reopen
+  ---
+  duration_ms: 1677.858218
+  type: 'test'
+  ...
+# {"scenario":"B3-quote-revision","priorStillTimeValid":true,"oldRevisionRejected":true,"declineNotTombstone":true,"explicitResolveThenNewQuote":true,"sameOldIdRemainsCancelled":true}
+# Subtest: B3 pause waits for an admitted purchase commit; later purchase observes paused
+ok 5 - B3 pause waits for an admitted purchase commit; later purchase observes paused
+  ---
+  duration_ms: 1950.392437
+  type: 'test'
+  ...
+# {"scenario":"B3-drain","postgresObservedPauseWaitingForCheckout":true,"lateV2WaitedForPause":true,"standaloneReadSawPauseOnlyAfterCommit":true,"prePauseOrderVisibleAndPaidOnce":true,"lateOrderUnwritten":true}
+# Subtest: B3 grants, private writer isolation, owner checks and default snapshot
+ok 6 - B3 grants, private writer isolation, owner checks and default snapshot
+  ---
+  duration_ms: 1262.220787
+  type: 'test'
+  ...
+# {"scenario":"B3-roles","serviceOnlyModeSetter":true,"ownerCheck":true,"oldUnkeyedRoutesLockedDown":true,"privateBusinessBodyNoGrants":true,"policyTableRls":true,"readCommittedFence":true}
+# Subtest: B2 v2 regression uses immutable terms and explicit new intent after price change
+ok 7 - B2 v2 regression uses immutable terms and explicit new intent after price change
+  ---
+  duration_ms: 1469.075555
+  type: 'test'
+  ...
+# {"scenario":"B2-on-B3-v2","original":32000,"current":28800,"staleNoWrites":true,"explicitNewId":true,"onePayment":true}
+# Subtest: B3 pauses Shop only, not ordinary ranked worker settlement
+ok 8 - B3 pauses Shop only, not ordinary ranked worker settlement
+  ---
+  duration_ms: 1481.807179
+  type: 'test'
+  ...
+# {"scenario":"B3-paused-ranked","shopRemainsPaused":true,"dbWorkerCompletionFixture":true,"preReviewUnpaid":true,"walletLedgerBothPlus25":true,"timeControlRetained":true}
+1..8
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16155.663899

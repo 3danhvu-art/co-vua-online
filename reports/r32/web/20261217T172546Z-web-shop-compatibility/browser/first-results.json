@@ -1,0 +1,23 @@
+{
+  "chromium": "158.0.8127.0",
+  "fixture": "isolated loopback mocks; no actual purchase drain, DB/ACL or hosted impact",
+  "observations": [
+    {
+      "id": "B3-paused-first-view",
+      "disabledBoth": true,
+      "modeReads": [
+        "paused"
+      ],
+      "blockedQuoteAttempts": 0,
+      "receiptReads": 0,
+      "resolverRequests": 0,
+      "quoteReads": 0,
+      "checkoutAttempts": [],
+      "debits": 0,
+      "balance": 60000,
+      "grantedItems": 0,
+      "ledgerDeltas": [],
+      "legacyWrites": 0
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Case	PostgreSQL DB34	Web / operational boundary
+Paused	PASS: old writers and v2 cannot buy; quote issuance blocked; authentic owner reads and explicit resolve remain	Not strict read-only because explicit resolution may persist a tombstone
+Quoted-only	PASS: new chest/bundle/item spends only via v2, unchanged price guard and receipts	DB32/DB33 shared checkout is old wire; v2 is not proof of client binary
+Drain within DB34	PASS: pause waited for admitted transaction; later caller observed paused, no debit	First DB33 cutover NOT RUN; gateway requests not yet admitted not counted
+Old unused quote	PASS: pre-pause still-time-valid quote denied after reopening; paid receipt unchanged	Visible mode revision is advisory; authoritative generation checked in SQL
+Existing data	PASS: DB30 ledger-only, DB31 chest, DB33 item/cancel survive upgrade and restart	Old UI may not present outcome; compatible owner-only read support needed
+Ranked during pause	PASS: native settlement fixture +25/+25 and no reward before review	No real Stockfish/worker in this test
+Rollout and rollback	Proposal only: keep DB and terminal evidence when reverting frontend	Production, gateway drain, real Auth/REST/Chrome integration NOT RUN
+B3 and Gate 01	BLOCKED	No deployment or W05/P04

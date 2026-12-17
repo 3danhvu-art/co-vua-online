@@ -1,0 +1,4 @@
+DB34 apply-check: PASS; 34/34 SQL hashes; 33-file prefix unchanged; tree=80a38eae8251ca3435fd6af0d0e383e0adc9836c
+Web apply-check: PASS; full tree=9488e6029a32b4801474292bf529146c6e0e7b11; subtree=cf21953e0362ae4738cceab60f3cff101ff19fdd
+71a9c66c6e79018e66d58fe1441422a033f9518c00a7686f3e0e26d089d59dd2  sql/db34-shop-admission-sql.patch
+aa9b2e436f2b139e7e5f6d98d4ba47ffdf6da944e11694892e025433b1ed652a  web/shop-b3-web.patch

@@ -1,0 +1,22 @@
+environment: no external network; loopback only
+base_tree=8662ad67e54cbf1b47d6d451021e391722724014
+final_tree=9488e6029a32b4801474292bf529146c6e0e7b11
+node=v22.24.0
+tsc exit=0
+prebuild exit=0
+build exit=0
+web exit=0
+Test Files  111 passed (111)
+Tests  1119 passed (1119)
+
+B3 shop cases in final full run:
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: paused denies both purchase lanes without even fetching a quote, but history and pending resolution work
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: missing reader fails closed but an exact paid receipt remains visible
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: wrong checkout API fails closed but an exact paid receipt remains visible
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: malformed response fails closed but an exact paid receipt remains visible
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: network fails closed but an exact paid receipt remains visible
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: a quote already open at pause is discarded; reopening requires a new quote and explicit V2 confirmation
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: authority denying quote issuance leaves no purchase intent and no fallback
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: pause wins after an attempted write keeps the exact intent pending and never falls back
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: new writer removed after an attempted write keeps the exact intent pending and never falls back
+✓ src/shop/ShopPage.test.tsx > ShopPage > B3: a valid previously submitted receipt still updates the wallet and remains visible while paused

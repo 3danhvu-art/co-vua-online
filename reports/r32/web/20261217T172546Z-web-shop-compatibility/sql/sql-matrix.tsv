@@ -1,0 +1,13 @@
+case	lane	state	result	verified
+B3-PAUSED	PG17.12	paused	PASS	5 older writer addresses reject, buy_skin unchanged, v2/quote no write, resolve and read active
+B3-QUOTED-CHEST	PG17.12	quoted_only	PASS	v2 chest one original payment, other paths denied, old receipt canonical
+B3-QUOTED-BUNDLE	PG17.12	quoted_only	PASS	v2 bundle one original payment, other paths denied, old receipt canonical
+B3-QUOTED-ITEM	PG17.12	quoted_only	PASS	v2 item one original payment, other paths denied, old receipt canonical
+B3-UPGRADE	PG17.12	both	PASS	DB30 ledger-only, DB31 chest, DB33 item and cancel exact, ACL/OID intact, no inference, restart
+B3-REVISION	PG17.12	both	PASS	old time-valid quote unable to spend after reopen; exact new intent allowed after resolve
+B3-DRAIN	PG17.12	transition	PASS	pause waits for previously admitted checkout; later checkout waits and sees drained paused; one vs zero payment
+B3-ACL	PG17.12	both	PASS	service-only setter, owner guard, routine/table isolation, nondefault isolation blocked
+B2-V2-TERMS	PG17.12	quoted_only	PASS	32k to 28.8k still requires explicit new quote and confirm; old intent no financial changes
+B3-RANKED-NO-BLOCK	PG17.12	paused	PASS	SQL worker completion fixture, unreviewed no pay, once +25 each; no actual Stockfish
+B3-OLD-INIT-DRAIN	operational	pre-DB34	NOT RUN	no guarantee from DDL for old in-flight transactions; operational quiescence required
+B3-AUTH-HTTP-BROWSER	official services	both	NOT RUN	SQL lane has synthetic Auth only; no GoTrue/PostgREST/Chrome
