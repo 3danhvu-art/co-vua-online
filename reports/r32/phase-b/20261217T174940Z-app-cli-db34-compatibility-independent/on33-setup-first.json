@@ -1,0 +1,1 @@
+{"exitCode":1,"stage":"loopback readiness before Chrome","cause":"Copied QA tunnel peer and separately assigned internal gateway port disagreed. Corrected only own tunnel. Exact application build completed; Chrome did not run in this attempt."}

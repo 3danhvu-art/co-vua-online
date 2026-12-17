@@ -1,0 +1,109 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "218ef2242474880f7d103273df74ffc765018d69",
+  "db": 33,
+  "matrix": [
+    {
+      "id": "B3-DB34-on33-real-en",
+      "pass": true,
+      "stage": "complete",
+      "proof": {
+        "locale": "en-US",
+        "transport": "real DB33 PostgREST",
+        "modeRpc": {
+          "http": 404,
+          "code": "PGRST202"
+        },
+        "exactVisibleText": "An update is required for purchases. You can still check receipts.",
+        "ordinaryButtonDisabled": true,
+        "quoteOrEconomicOrResolveCalls": 0,
+        "ledgerAndInventoryUnchanged": true,
+        "balance": 55000,
+        "ownerReceipt": {
+          "priorContract": "checkout_shop_quote",
+          "priorHttp": 200,
+          "readHttp": 200,
+          "exactOwnerReceipt": true,
+          "accounting": {
+            "before": 60000,
+            "after": 55000,
+            "uiPrice": 5000,
+            "debit": -5000,
+            "refund": 0,
+            "itemsAdded": [
+              "pet-board:board"
+            ],
+            "skinsAdded": [],
+            "prize": null
+          }
+        },
+        "historyRowsVisible": 2
+      }
+    },
+    {
+      "id": "B3-DB34-on33-real-vi",
+      "pass": true,
+      "stage": "complete",
+      "proof": {
+        "locale": "vi",
+        "transport": "real DB33 PostgREST",
+        "modeRpc": {
+          "http": 404,
+          "code": "PGRST202"
+        },
+        "exactVisibleText": "Cần cập nhật để mua hàng. Bạn vẫn có thể tra cứu biên nhận.",
+        "ordinaryButtonDisabled": true,
+        "quoteOrEconomicOrResolveCalls": 0,
+        "ledgerAndInventoryUnchanged": true,
+        "balance": 60000,
+        "ownerReceipt": null,
+        "historyRowsVisible": null
+      }
+    },
+    {
+      "id": "B3-mode-transport-unverified-en",
+      "pass": true,
+      "stage": "complete",
+      "proof": {
+        "locale": "en-US",
+        "transport": "browser abort for mode read only",
+        "modeRpc": null,
+        "exactVisibleText": "Purchase mode could not be verified. Shop is read-only for now.",
+        "ordinaryButtonDisabled": true,
+        "quoteOrEconomicOrResolveCalls": 0,
+        "ledgerAndInventoryUnchanged": true,
+        "balance": 60000,
+        "ownerReceipt": null,
+        "historyRowsVisible": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "B3-DB34-on33-real-en",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "B3-DB34-on33-real-vi",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "B3-mode-transport-unverified-en",
+      "status": "PASS",
+      "stage": "complete"
+    }
+  ],
+  "visuals": [
+    "B3-DB34-on33-after-reload-history.png",
+    "B3-DB34-needs-update-en.png",
+    "B3-DB34-needs-update-vi.png",
+    "B3-DB34-network-unverified-en.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}

@@ -1,0 +1,62 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "id": "B3-policy-cycle-stable",
+      "status": "PASS",
+      "states": [
+        {
+          "mode": "paused",
+          "revision": 6
+        },
+        {
+          "mode": "quoted_only",
+          "revision": 7
+        },
+        {
+          "mode": "paused",
+          "revision": 8
+        },
+        {
+          "mode": "quoted_only",
+          "revision": 9
+        }
+      ],
+      "pausedQuote": "shop_paused",
+      "pausedQuoteRowsUnchanged": true,
+      "pausedOldCheckout": "shop_paused",
+      "oldReopenedCheckout": "quote_changed",
+      "oldReopenedReason": "purchase_mode_changed",
+      "oldStillTimeValid": true,
+      "oldNoEconomy": true,
+      "realDismissLabel": "Not now",
+      "freshDistinct": true,
+      "checkoutAfterFreshClicks": 1,
+      "amount": 5000,
+      "walletBefore": 60000,
+      "walletAfter": 55000,
+      "debits": 1,
+      "refund": 0,
+      "items": 1,
+      "applicationCounts": {
+        "get_shop_purchase_mode": 4,
+        "get_shop_quote": 2,
+        "checkout_shop_quote_v2": 1
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "B3-policy-cycle-stable",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "nativePostgreSQL": "17.12"
+}

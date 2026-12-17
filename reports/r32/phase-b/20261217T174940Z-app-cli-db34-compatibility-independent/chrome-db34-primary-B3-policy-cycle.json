@@ -1,0 +1,133 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "id": "B3-policy-cycle",
+      "status": "FAIL",
+      "stage": "reopen but old still-valid quote denied",
+      "reason": "TimeoutError"
+    },
+    {
+      "id": "B3-single-item",
+      "status": "PASS",
+      "kind": "item",
+      "amount": 4000,
+      "walletBefore": 60000,
+      "walletAfter": 56000,
+      "debits": 1,
+      "refund": 0,
+      "items": 1,
+      "applicationCounts": {
+        "get_shop_purchase_mode": 2,
+        "get_shop_quote": 1,
+        "checkout_shop_quote_v2": 1
+      }
+    },
+    {
+      "id": "Q01-drop",
+      "status": "PASS",
+      "initial": 32000,
+      "refreshed": 28800,
+      "staleDbStatus": "quote_changed",
+      "staleNoMutation": true,
+      "terminal": {
+        "result": "cancelled",
+        "appCounts": {
+          "get_shop_purchase_mode": 2,
+          "get_shop_quote": 2,
+          "checkout_shop_quote_v2": 1,
+          "resolve_shop_pending": 1
+        }
+      },
+      "freshDifferentIntent": true,
+      "expiryFixture": false,
+      "amount": 28800,
+      "walletBefore": 60000,
+      "walletAfter": 31200,
+      "debits": 1,
+      "refund": 0,
+      "items": 5,
+      "appCounts": {
+        "get_shop_purchase_mode": 2,
+        "get_shop_quote": 3,
+        "checkout_shop_quote_v2": 2,
+        "resolve_shop_pending": 1
+      },
+      "applicationCheckoutRequests": 2,
+      "distinctRequestIds": 2,
+      "gateway": [
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "checkout_shop_quote_v2",
+          "http": 200,
+          "status": "quote_changed"
+        },
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "resolve_shop_pending",
+          "http": 200,
+          "status": "cancelled"
+        },
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "checkout_shop_quote_v2",
+          "http": 200,
+          "status": "committed"
+        }
+      ],
+      "ledgerReconciled": true
+    },
+    {
+      "id": "B3-current-wallet",
+      "status": "FAIL",
+      "stage": "fixture setup",
+      "reason": "reload did not only read original checkout"
+    }
+  ],
+  "events": [
+    {
+      "id": "B3-policy-cycle",
+      "status": "FAIL",
+      "stage": "reopen but old still-valid quote denied",
+      "reason": "TimeoutError"
+    },
+    {
+      "id": "B3-single-item",
+      "status": "PASS"
+    },
+    {
+      "id": "Q01-drop",
+      "status": "PASS"
+    },
+    {
+      "id": "B3-current-wallet",
+      "status": "FAIL",
+      "stage": "fixture setup",
+      "reason": "reload did not only read original checkout"
+    }
+  ],
+  "visuals": [
+    "DB34-paused.png",
+    "Q01-initial.png",
+    "Q01-new-preview-blocked.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "nativePostgreSQL": "17.12"
+}

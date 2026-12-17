@@ -1,0 +1,53 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "id": "B3-policy-cycle-retry",
+      "status": "FAIL",
+      "stage": "open issue then pause with dialog",
+      "reason": "Error"
+    },
+    {
+      "id": "B3-current-wallet-retry",
+      "status": "PASS",
+      "amount": 5000,
+      "walletBefore": 60000,
+      "walletAfter": 56750,
+      "debits": 1,
+      "refund": 1750,
+      "items": 0,
+      "credit": 321,
+      "walletCurrent": 57071,
+      "reloadedCurrent": true,
+      "readCounts": {
+        "get_shop_purchase_mode": 3,
+        "get_shop_quote": 1,
+        "checkout_shop_quote_v2": 1,
+        "get_chest_receipt": 1
+      },
+      "checkoutWritesAfterReload": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "B3-policy-cycle-retry",
+      "status": "FAIL",
+      "stage": "open issue then pause with dialog",
+      "reason": "Error"
+    },
+    {
+      "id": "B3-current-wallet-retry",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [
+    "DB34-paused-confirmed.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "nativePostgreSQL": "17.12"
+}

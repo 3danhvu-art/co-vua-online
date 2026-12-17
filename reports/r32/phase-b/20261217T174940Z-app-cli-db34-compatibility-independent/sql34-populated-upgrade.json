@@ -1,0 +1,177 @@
+{
+  "lane": "Windows native populated DB33 to DB34, genuine authenticated GoTrue and PostgREST",
+  "coordinator": "869d3c83c0cfb312758e16c76207f03bddfa532f",
+  "pins": {
+    "db33Tree": "218ef2242474880f7d103273df74ffc765018d69",
+    "db34Tree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "sql34PatchSha256": "71a9c66c6e79018e66d58fe1441422a033f9518c00a7686f3e0e26d089d59dd2",
+    "appliedMigrationSha256": "d2c980c4c5fae2d503a0acf7adddea612cfcf283a4896455c5fdcac71690a7ce",
+    "gitApplyCheckIndex": true,
+    "migrationsMatched": 34
+  },
+  "runtime": {
+    "postgres": "17.12",
+    "goTrue": "2.199.0",
+    "postgrest": "16.7",
+    "disposableInternalDockerNetwork": true,
+    "publishedPorts": 0,
+    "syntheticFixtureIdentities": 2
+  },
+  "cases": [
+    {
+      "id": "SQL34-PROVENANCE",
+      "status": "PASS"
+    },
+    {
+      "id": "SQL34-DB33-KNOWN-REQUEST-DRAIN",
+      "status": "PASS"
+    },
+    {
+      "id": "SQL34-POPULATED-UPGRADE",
+      "status": "PASS"
+    },
+    {
+      "id": "SQL34-DEFAULT-PAUSE-AND-ACL",
+      "status": "PASS"
+    },
+    {
+      "id": "SQL34-OWNER-RECEIPTS-AND-CANCELLATION",
+      "status": "PASS"
+    },
+    {
+      "id": "SQL34-INDEPENDENT-MODE-COMMIT",
+      "status": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "stage": "AUTH-FIXTURES",
+      "genuineGoTrueSignup": 2
+    },
+    {
+      "stage": "DB33-DRAIN",
+      "accepted": 1,
+      "refused": 1,
+      "upstreamReply": 1,
+      "downstreamReply": 1,
+      "independentReceiptObservedWhileAckHeld": true,
+      "pendingAfterRelease": 0,
+      "verifiedNoAcceptedWorkOutstanding": true,
+      "oldDbWorkOverlapMeasured": false,
+      "unusedQuotePresent": true,
+      "chest": {
+        "balance": 55000,
+        "debit": 5000,
+        "grants": 1
+      },
+      "bundle": {
+        "balance": 28000,
+        "debit": 32000,
+        "grants": 6
+      },
+      "cancellation": "cancelled"
+    },
+    {
+      "stage": "UPGRADE",
+      "before": 33,
+      "after": 34,
+      "businessFingerprintUnchanged": true,
+      "unusedOldQuotes": 1,
+      "oldQuotesTagged": 0
+    },
+    {
+      "stage": "CATALOG",
+      "ownerRPCsGranted": true,
+      "serviceSetterOnly": true,
+      "anonymousAndPublicDenied": true,
+      "privateSchemaTableAndHelpersDenied": true,
+      "RLS": true,
+      "resolverStillGranted": true,
+      "durabilityOn": true,
+      "readCommitted": true
+    },
+    {
+      "stage": "DB34-OWNER-AND-MODE",
+      "mode": "paused",
+      "revision": 0,
+      "modeObservedThroughAuthenticatedRest": true,
+      "quotesEnabled": false,
+      "resolveEnabled": true,
+      "chestReceiptIntact": true,
+      "bundleReceiptIntact": true,
+      "markerIntact": true,
+      "noLedgerWalletInventoryMutation": true
+    },
+    {
+      "stage": "DB34-OWNER-AND-MODE",
+      "mode": "quoted_only",
+      "revision": 1,
+      "modeObservedThroughAuthenticatedRest": true,
+      "quotesEnabled": true,
+      "resolveEnabled": true,
+      "chestReceiptIntact": true,
+      "bundleReceiptIntact": true,
+      "markerIntact": true,
+      "noLedgerWalletInventoryMutation": true
+    },
+    {
+      "stage": "DB34-OWNER-AND-MODE",
+      "mode": "paused",
+      "revision": 2,
+      "modeObservedThroughAuthenticatedRest": true,
+      "quotesEnabled": false,
+      "resolveEnabled": true,
+      "chestReceiptIntact": true,
+      "bundleReceiptIntact": true,
+      "markerIntact": true,
+      "noLedgerWalletInventoryMutation": true
+    },
+    {
+      "stage": "DB34-OWNER-AND-MODE",
+      "mode": "quoted_only",
+      "revision": 3,
+      "modeObservedThroughAuthenticatedRest": true,
+      "quotesEnabled": true,
+      "resolveEnabled": true,
+      "chestReceiptIntact": true,
+      "bundleReceiptIntact": true,
+      "markerIntact": true,
+      "noLedgerWalletInventoryMutation": true
+    },
+    {
+      "stage": "MODE-COMMIT",
+      "observedIndependentAfterCommit": true,
+      "flow": [
+        "paused",
+        "quoted_only",
+        "paused",
+        "quoted_only"
+      ],
+      "economicsAndRowsUnchanged": true
+    }
+  ],
+  "controls": [
+    "The Node QA ingress wrapper closed admission after one ordinary DB33 checkout was forwarded to real PostgREST. One further attempt using the same logical request was rejected locally without reaching DB, independent of the eventual product gate.",
+    "A separate authenticated GoTrue session read the exact committed bundle receipt after its upstream response had arrived but before the wrapper delivered the delayed response to the caller. The known wrapper pending count reached zero after the held response was released; only then was the DB33 baseline hashed and migrated.",
+    "The populated migration compared one normalized fingerprint over wallets, ledger, user items, user skins, chest receipts, checkout receipts, quotes (excluding the newly added column), and cancellation markers. An unused DB33 quote was preserved. All old quote rows had null admission revision.",
+    "The mode setter ran via a local administrative DB session on the disposable instance. Separate PostgreSQL statements after each setter and authenticated PostgREST in another container observed the committed result. The JSON persisted neither request identifiers nor tokens."
+  ],
+  "limits": [
+    "The pre-upgrade drain measured one known request and one refused retry in the QA ingress wrapper, not the actual hosted gateway or its queues. It distinguishes delayed client acknowledgement from database work. Unobserved DB33 server-side active-work overlap and drain coverage of any other writer are NOT RUN.",
+    "Current mode and eligible owner receipts were tested through genuine PostgREST, not Chrome. No forced lock, artificial database contention, cross-account probe, or SQL downgrade.",
+    "No product refs, production, deploy, Render, W05, PR2, P04, or W04 retest."
+  ],
+  "exits": {
+    "provenanceAndStartup": 0,
+    "fullFixtureAndModeExercise": 0,
+    "cleanup": 0
+  },
+  "retainedSetupFailure": null,
+  "cleanup": {
+    "remainingContainers": 0,
+    "remainingNetworks": 0,
+    "remainingVolumes": 0,
+    "preExistingSupabase": "healthy",
+    "exitCode": 0
+  }
+}

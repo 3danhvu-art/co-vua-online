@@ -1,0 +1,109 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "id": "DB34-ACK-paused-terminal-replay",
+      "pass": true,
+      "stage": "complete",
+      "cancelCreation": {
+        "uiConfirmations": 2,
+        "noOriginalForward": true,
+        "terminal": "cancelled",
+        "matchingId": true,
+        "balance": 60000
+      },
+      "pausedReplays": [
+        {
+          "rpc": "checkout_shop_quote_v2",
+          "paid": 200,
+          "cancelled": 200,
+          "bothRequestIdsMatch": true,
+          "paidBodyStable": true
+        },
+        {
+          "rpc": "checkout_shop_quote",
+          "paid": 200,
+          "cancelled": 200,
+          "bothRequestIdsMatch": true,
+          "paidBodyStable": true
+        }
+      ],
+      "reopenedReplays": [
+        {
+          "rpc": "checkout_shop_quote_v2",
+          "paid": 200,
+          "cancelled": 200,
+          "bothRequestIdsMatch": true,
+          "paidBodyStable": true
+        },
+        {
+          "rpc": "checkout_shop_quote",
+          "paid": 200,
+          "cancelled": 200,
+          "bothRequestIdsMatch": true,
+          "paidBodyStable": true
+        }
+      ],
+      "revisions": {
+        "initial": 0,
+        "opened": 1,
+        "pause": 2,
+        "reopen": 3
+      },
+      "timingRelativeMs": {
+        "gatewayFetchStarted": 0,
+        "realRestResponseReturned": 3329,
+        "independentWalletAndLedgerVerified": 5599,
+        "pauseAdminResponse": 8038,
+        "pauseSeenIndependently": 9427,
+        "browserTransportFailed": 9536
+      },
+      "scope": {
+        "ackWithheldUntilAfterIndependentPause": true,
+        "serverWorkOverlapMeasured": false,
+        "physicalChromeActualSuccessfulResponseDelivered": false
+      },
+      "paid": {
+        "debit": 32000,
+        "refund": 0,
+        "grants": 6,
+        "balance": 28000,
+        "oneLedgerDebit": true
+      },
+      "pausedNew": {
+        "quote": "shop_paused",
+        "checkout": "shop_paused",
+        "balance": 60000
+      },
+      "oldQuoteAfterReopen": {
+        "deadlineStillValid": true,
+        "status": "quote_changed",
+        "reason": "purchase_mode_changed",
+        "balance": 60000
+      },
+      "ui": {
+        "pausedNotice": true,
+        "paidRestoreExact": true,
+        "cancelledStatePreserved": true
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "DB34-ACK-paused-terminal-replay",
+      "status": "PASS",
+      "stage": "complete"
+    }
+  ],
+  "visuals": [
+    "DB34-paused-notice.png",
+    "DB34-paused-recovered-bundle.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}
