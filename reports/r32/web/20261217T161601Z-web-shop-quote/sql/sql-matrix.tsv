@@ -1,0 +1,10 @@
+case	scope	verdict	observed
+Q01	native PostgreSQL 17.12	PASS	32000 then 28800 then 29600; stale no writes; explicit replacement debit
+Q02	native PostgreSQL 17.12	PASS	32000 unchanged; extras 2 to 1; stale no writes
+Q03	native PostgreSQL 17.12	PASS	shelf/odds/raw refund change rejected; expired by wall clock with older transaction clock
+Q04	native PostgreSQL 17.12	PASS	two routine same-intent submissions; one commit; old writers remain ungated; owner ACL
+H-Q-31/32	native PostgreSQL 17.12	PASS	both exact chest outcomes independent of expired quote and shelf
+Q04-ranked	native PostgreSQL 17.12	PASS	one checkout and two 25 awards; same-wallet final 28025 and 25; DB overlap not measured
+H-on-32	native PostgreSQL 17.12	PASS	7/7 receipt regressions
+SHOP32	PGlite 0.6.3	PASS	15/15 original Shop assertions, 32 SQL applied
+DEPLOY_REAL	runtime	NOT RUN	broad checkout lock and old quote-less endpoints remain rollout blockers

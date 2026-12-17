@@ -1,0 +1,129 @@
+{
+  "chromium": "158.0.8127.0",
+  "fixture": "loopback mock quote responses only; no database/auth proof",
+  "observations": [
+    {
+      "id": "Q01-drop",
+      "initialQuote": 32000,
+      "reconfirmedQuote": 28800,
+      "displayChanged": true,
+      "zeroBeforeSecondConfirmation": true,
+      "quoteReads": 2,
+      "checkoutAttempts": [
+        "quote_changed",
+        "committed"
+      ],
+      "debits": 1,
+      "balance": 31200,
+      "grantedItems": 4,
+      "ledgerDeltas": [
+        -28800
+      ],
+      "legacyWrites": 0
+    },
+    {
+      "id": "Q01-rise",
+      "initialQuote": 32000,
+      "reconfirmedQuote": 35200,
+      "displayChanged": true,
+      "zeroBeforeSecondConfirmation": true,
+      "quoteReads": 2,
+      "checkoutAttempts": [
+        "quote_changed",
+        "committed"
+      ],
+      "debits": 1,
+      "balance": 24800,
+      "grantedItems": 5,
+      "ledgerDeltas": [
+        -35200
+      ],
+      "legacyWrites": 0
+    },
+    {
+      "id": "Q02-equal-price-different-grant",
+      "initialQuote": 32000,
+      "reconfirmedQuote": 32000,
+      "displayChanged": true,
+      "zeroBeforeSecondConfirmation": true,
+      "quoteReads": 2,
+      "checkoutAttempts": [
+        "quote_changed",
+        "committed"
+      ],
+      "debits": 1,
+      "balance": 28000,
+      "grantedItems": 5,
+      "ledgerDeltas": [
+        -32000
+      ],
+      "legacyWrites": 0
+    },
+    {
+      "id": "Q03-expired",
+      "visibleRejectedState": true,
+      "quoteReads": 2,
+      "checkoutAttempts": [
+        "quote_expired"
+      ],
+      "debits": 0,
+      "balance": 60000,
+      "grantedItems": 0,
+      "ledgerDeltas": [],
+      "legacyWrites": 0
+    },
+    {
+      "id": "Q03-rotated",
+      "visibleRejectedState": true,
+      "quoteReads": 1,
+      "checkoutAttempts": [
+        "unavailable"
+      ],
+      "debits": 0,
+      "balance": 60000,
+      "grantedItems": 0,
+      "ledgerDeltas": [],
+      "legacyWrites": 0
+    },
+    {
+      "id": "Q04-two-tabs/duplicate-click",
+      "oneFixtureCommit": true,
+      "oneLaterCredit": 25,
+      "independentQuotesRead": true,
+      "quoteReads": 2,
+      "checkoutAttempts": [
+        "committed"
+      ],
+      "debits": 1,
+      "balance": 28025,
+      "grantedItems": 5,
+      "ledgerDeltas": [
+        25,
+        -32000
+      ],
+      "legacyWrites": 0
+    },
+    {
+      "id": "Q02-chest-terms/H03-browser-regression",
+      "unchangedPrice": 5000,
+      "unchangedPool": true,
+      "visibleGrantablePartsChanged": true,
+      "exactDuplicateRefundBefore": 1750,
+      "exactDuplicateRefundAfter": 1749,
+      "staleQuoteNoDebit": true,
+      "explicitReplacementReceiptAfterReload": true,
+      "quoteReads": 2,
+      "checkoutAttempts": [
+        "quote_changed",
+        "committed"
+      ],
+      "debits": 1,
+      "balance": 55000,
+      "grantedItems": 1,
+      "ledgerDeltas": [
+        -5000
+      ],
+      "legacyWrites": 0
+    }
+  ]
+}

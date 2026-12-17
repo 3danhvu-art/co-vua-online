@@ -1,0 +1,3 @@
+db32_quote_native=0
+db32_receipt_regression_native=0
+db32_shop_pglite=0

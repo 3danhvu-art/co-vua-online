@@ -1,0 +1,9 @@
+ID	Native DB32	Web/Chromium loopback mock	Limit
+Q01	PASS changed price/no write; reconfirm lower/higher	PASS visible revised 32,000→28,800 and separate increase fixture	No deployed DB/Web
+Q02	PASS equal price with different rights and precise chest terms	PASS changed extras and exact refund with matching rounded rate	SQL/browser use different fixtures
+Q03	PASS staged catalog/expiry rejects without economy change	PASS changed shelf and expiry no mutation	Not a production load or lock-wait benchmark
+Q04	PASS idempotent same accepted intent and ordinary ranked credit	PASS one mutating request across two tabs and credit retained	Not a statement-overlap or deadlock test
+H01–H06	PASS retained receipt regression suite	PASS tested mock cases with reload/read-only recovery	No full stack integration
+Legacy	UNGUARDED plain old write RPCs preserved	No new client fallback	Release gating required before universally promising guarded price
+Full stack	NOT RUN	NOT RUN	Independent GoTrue/PostgREST plus real DB32 not run
+W05/P04	NOT RUN	NOT RUN	Gate 01 BLOCKED

@@ -1,0 +1,2 @@
+shop-quote-web.patch 2c84893d7f5d080a6ddd92a6b8381b752ce2e8c00e9398090347126e12d4e628 apply-check=PASS resulting-tree=e8c8b1bf3c142b2805284d94850ba9aa716074bf
+db32-shop-quote-sql.patch 1903b141bb9bd3ec84b873035e85587fd073294412475318b547670c5c1d4ade apply-check=PASS resulting-tree=6cdcc03fc4f104916cc8fb739b0134d95d91c1f4

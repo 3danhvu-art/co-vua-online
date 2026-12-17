@@ -1,0 +1,57 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+(node:26) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:48) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Q01 bundle price down and up need explicit re-confirmation
+ok 1 - Q01 bundle price down and up need explicit re-confirmation
+  ---
+  duration_ms: 1440.521662
+  type: 'test'
+  ...
+# {"case":"Q01","first":32000,"lower":28800,"higher":29600,"staleAttemptsNoWrites":2,"committedExplicitReplacement":true}
+# Subtest: Q02 identical amount but changed entitlement invalidates prior quote
+ok 2 - Q02 identical amount but changed entitlement invalidates prior quote
+  ---
+  duration_ms: 858.558549
+  type: 'test'
+  ...
+# {"case":"Q02","samePrice":32000,"beforeExtras":2,"afterExtras":1,"staleNoWrites":true}
+# Subtest: Q03 shelf removal, chest odds/refund term change, and DB wall clock expiry
+ok 3 - Q03 shelf removal, chest odds/refund term change, and DB wall clock expiry
+  ---
+  duration_ms: 1228.014738
+  type: 'test'
+  ...
+# {"case":"Q03","shelfRejected":true,"oddsChangedRejected":true,"subBasisPointRefundChangeRejected":true,"expiredWallClockDespiteEarlierTransactionClock":true,"noWrites":true}
+# Subtest: Q04 single-item legitimate two-tab same-intent, quote one-use, independent owner reads and private ACL
+ok 4 - Q04 single-item legitimate two-tab same-intent, quote one-use, independent owner reads and private ACL
+  ---
+  duration_ms: 1070.704488
+  type: 'test'
+  ...
+# {"case":"Q04","twoOrdinarySameIntentCalls":true,"oneDebit":true,"oneReceipt":true,"oneUsePerQuote":true,"ownerBound":true,"privateTablesNoGrants":true,"oldCheckoutRoutesRemainUngated":true}
+# Subtest: DB31 populated upgrade and replay expired historical quote without opening again
+ok 5 - DB31 populated upgrade and replay expired historical quote without opening again
+  ---
+  duration_ms: 989.539154
+  type: 'test'
+  ...
+# {"case":"H-Q-31/32","sameIdOriginalDespiteExpiredQuoteAndShelf":true,"unquotedDb31ReceiptStillReadable":true,"oneQuotedDebit":true,"noRepeatDebit":true}
+# Subtest: Q04 normal purchase and ranked review for same wallet remain atomic
+ok 6 - Q04 normal purchase and ranked review for same wallet remain atomic
+  ---
+  duration_ms: 880.841967
+  type: 'test'
+  ...
+# {"case":"Q04-ranked","twoOrdinarySubmissions":true,"dbOverlapNotMeasured":true,"shopDebit":32000,"gameRewards":[25,25],"wallet":28025,"receiptRetryNoWrites":true}
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6603.26744

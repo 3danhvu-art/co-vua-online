@@ -1,0 +1,48 @@
+environment: no external network; loopback only
+base_tree=79b36a6d4847283786434a05d2cd00b4de270fe9
+final_tree=31dce51c085c834af462dfbcf3b3bcc23169a034
+node=v22.24.0
+tsc exit=0
+prebuild exit=0
+build exit=0
+
+first-web exit=1
+Test Files  1 failed | 110 passed (111)
+Tests  1 failed | 1098 passed (1099)
+
+app-db31-control exit=0
+Test Files  1 passed (1)
+Tests  58 passed (58)
+
+app-quote-focused exit=0
+Test Files  1 passed (1)
+Tests  58 passed (58)
+
+qh-focused exit=0
+Test Files  2 passed (2)
+Tests  29 passed (29)
+
+final-full-web exit=0
+Test Files  111 passed (111)
+Tests  1099 passed (1099)
+
+first-web old candidate tree=0a53d8e05752b2fd53fc16cab4c237c7616f4cb4
+First full run failure: src/App.test.tsx > App routes (signed in) > sảnh nối tìm trận Casual, mở phòng và link mời vào useOnline; expected invited room join was not called. Focused base and final plus final full suite did not reproduce; cause unclassified.
+
+Final H/Q cases in focused test:
+✓ src/shop/ShopPage.test.tsx > ShopPage > H01/H06: persists each explicitly confirmed opening, reports grants/refund and refreshes the real wallet
+✓ src/shop/ShopPage.test.tsx > ShopPage > H02/H03: a missing reply then reload finds the same intent (refund 0) without opening again
+✓ src/shop/ShopPage.test.tsx > ShopPage > H02/H03: a missing reply then reload finds the same intent (refund 3500) without opening again
+✓ src/shop/ShopPage.test.tsx > ShopPage > H04: an absent or unavailable receipt never marks failure or automatically writes
+✓ src/shop/ShopPage.test.tsx > ShopPage > H05: competing confirmations reserve one ID; a different account starts without that intent
+✓ src/shop/ShopPage.test.tsx > ShopPage > H05: a ledger-only record shows amounts but no guessed prize
+✓ src/shop/ShopPage.test.tsx > ShopPage > H04: unavailable cross-tab lock refuses to send a debit
+✓ src/shop/ShopPage.test.tsx > ShopPage > H04: only a known SQL rejection releases the intent for another explicit confirmation
+✓ src/shop/ShopPage.test.tsx > ShopPage > H05: a storage event only checks the receipt owned by this account
+✓ src/shop/ShopPage.test.tsx > ShopPage > Q01: reject old 32,000, show new 28800, wait for a fresh explicit acceptance
+✓ src/shop/ShopPage.test.tsx > ShopPage > Q01: reject old 32,000, show new 35200, wait for a fresh explicit acceptance
+✓ src/shop/ShopPage.test.tsx > ShopPage > Q02: same price with different grants still requires a new confirmation
+✓ src/shop/ShopPage.test.tsx > ShopPage > Q03: authoritative expiry and shelf changes never automatically dispatch
+✓ src/shop/ShopPage.test.tsx > ShopPage > Q03: validates quoted chest odds and exact refund, not the shelf preview or rounded terms
+✓ src/shop/ShopPage.test.tsx > ShopPage > Q04: tabs confirming the same quote admit just one write with the stable quote ID
+✓ src/shop/ShopPage.test.tsx > ShopPage > Q04: uncertain bundle reload looks up the original receipt and never falls back or spends

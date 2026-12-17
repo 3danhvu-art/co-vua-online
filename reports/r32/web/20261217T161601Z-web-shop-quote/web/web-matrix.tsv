@@ -1,0 +1,6 @@
+id	result	observed	scope
+Q01	PASS_JS_DOM	Quote 32000 then 28800 and 35200; each old confirmation gives no modeled debit; replacement requires distinct explicit confirmation.	Web UI with simulated trusted RPC, not DB
+Q02	PASS_JS_DOM	Equal-price grant change clearly displayed with no automatic purchase; exact chest refund visible even when rounded percent unchanged.	Web UI with simulated trusted RPC, not DB
+Q03	PASS_JS_DOM	Expired quote and unavailable shelf do not re-dispatch; chest odds / exact refund / availability come from bound quote rather than stale shelf preview.	Web UI with simulated trusted RPC, not DB
+Q04	PASS_JS_DOM	Competing confirmations and repeated click produce one application checkout, with quote ID as request ID; uncertain bundle reload retrieves supported receipt only; no fallback.	Web UI with simulated trusted RPC, not DB
+H01-H06	PASS_REGRESSION_JS_DOM	Nine existing scenarios adapted to quoted chest action: durable intent, both transported-loss cases, refresh/current wallet, receipt restoration, offline/legacy and owner-tab scope.	Not independent end-to-end DB31/32
