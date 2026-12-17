@@ -1,0 +1,909 @@
+diff --git a/server/src/app.test.ts b/server/src/app.test.ts
+index ace397c8bf8207ac15033d6d425f6428bad96ecd..0ba57bbed3b9a14eda71461dfbe16a78d8ecfadc 100644
+--- a/server/src/app.test.ts
++++ b/server/src/app.test.ts
+@@ -1,5 +1,5 @@
+ import type { AddressInfo } from 'node:net';
+-import type { Color, GameSnapshot } from 'shared';
++import { onlineAuth, ONLINE_CAPABILITY, type Color, type GameSnapshot } from 'shared';
+ import { io, type Socket } from 'socket.io-client';
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ import { createGameServer } from './app';
+@@ -33,7 +33,7 @@ afterEach(async () => {
+ type State = { game: GameSnapshot; you: Color };
+ 
+ async function connect(token: string) {
+-  const socket = io(url, { auth: { token }, transports: ['websocket'], reconnection: false });
++  const socket = io(url, { auth: onlineAuth(token), transports: ['websocket'], reconnection: false });
+   clients.push(socket);
+   const states: State[] = [];
+   const events: string[] = [];
+@@ -158,9 +158,13 @@ describe('session:ready', () => {
+   it('báo có hay không còn ván đang chơi', async () => {
+     const readies: boolean[] = [];
+     const open = async (token: string) => {
+-      const socket = io(url, { auth: { token }, transports: ['websocket'], reconnection: false });
++      const socket = io(url, { auth: onlineAuth(token), transports: ['websocket'], reconnection: false });
+       clients.push(socket);
+-      socket.on('session:ready', (hasGame) => readies.push(hasGame));
++      socket.on('session:ready', (hasGame, capability, accepting) => {
++        expect(capability).toBe(ONLINE_CAPABILITY);
++        expect(accepting).toBe(true);
++        readies.push(hasGame);
++      });
+       await until(() => socket.connected);
+       return socket;
+     };
+@@ -430,3 +434,101 @@ it('refuses durable online admission rather than claiming a final result when st
+   await expect(connect('an')).rejects.toThrow('match persistence unavailable');
+   expect((await fetch(url+'/health')).status).toBe(200);
+ });
++
++async function rejectedAuth(auth: object) {
++  const socket=io(url,{auth,transports:['websocket'],reconnection:false});
++  clients.push(socket);
++  return await new Promise<Error>((resolve,reject)=>{
++    socket.once('connect',()=>reject(new Error('incompatible socket connected')));
++    socket.once('connect_error',resolve);
++  });
++}
++
++describe('durable online capability',()=>{
++  it.each([
++    ['legacy metadata absent',{token:'an'}],
++    ['unsupported capability',{online:{capability:'older',token:'an'}}],
++    ['wrong type',{online:{capability:1,token:'an'}}],
++    ['malformed envelope',{online:['durable-result-v1','an']}],
++    ['mixed top-level fields',{online:onlineAuth('an').online,token:'an'}],
++  ])('rejects %s before authenticating or entering lobby',async(_name,auth)=>{
++    await server.close();
++    const authenticate=vi.fn(async (token:string)=>({userId:token,name:token,rating:1200}));
++    server=createGameServer({authenticate});
++    await new Promise<void>(done=>server.httpServer.listen(0,'127.0.0.1',done));
++    url=`http://127.0.0.1:${(server.httpServer.address() as AddressInfo).port}`;
++    const error=await rejectedAuth(auth);
++    expect(error).toMatchObject({data:{code:'ONLINE_CAPABILITY_REQUIRED'}});
++    expect(authenticate).not.toHaveBeenCalled();
++  });
++
++  it('keeps a compatible live session when the same user tries an incompatible connection',async()=>{
++    const {white,black,gameId}=await pairUp();
++    expect(await rejectedAuth({token:white.last().game.white.userId})).toMatchObject({data:{code:'ONLINE_CAPABILITY_REQUIRED'}});
++    expect(white.events).not.toContain('session:replaced');
++    expect(white.socket.connected).toBe(true);
++    white.socket.emit('game:move',{gameId,from:'e2',to:'e4'});
++    await until(()=>black.last().game.moves.length===1);
++  });
++
++  it('never pairs a waiting supported player with an unsupported connection',async()=>{
++    const waiting=await connect('an');
++    waiting.socket.emit('queue:join');
++    await until(()=>waiting.events.includes('queue:status'));
++    expect(await rejectedAuth({token:'binh'})).toMatchObject({data:{code:'ONLINE_CAPABILITY_REQUIRED'}});
++    expect(waiting.states).toHaveLength(0);
++    const supported=await connect('binh');
++    supported.socket.emit('queue:join');
++    await until(()=>waiting.states.length>0 && supported.states.length>0);
++    expect(waiting.last().game.id).toBe(supported.last().game.id);
++  });
++
++  it('advertises the exact capability before room starts and drains rooms without ending active matches',async()=>{
++    const host=await connect('host');
++    const joiner=await connect('joiner');
++    let invite='';
++    host.socket.on('room:created',room=>{invite=room.code;});
++    host.socket.emit('room:create',{mode:'ranked',timeControl:{baseMinutes:5,incrementSeconds:3},color:'w',style:'classic'});
++    await until(()=>invite.length===6);
++    const secondJoiner=await connect('spare');
++    server.beginDrain();
++    await until(()=>host.events.includes('online:draining')&&joiner.events.includes('online:draining'));
++    joiner.socket.emit('room:join',invite);
++    joiner.socket.emit('queue:join');
++    secondJoiner.socket.emit('queue:join');
++    await settle();
++    expect(joiner.states).toHaveLength(0);
++    expect(secondJoiner.states).toHaveLength(0);
++    expect(host.events).toContain('room:closed');
++    expect(await (await fetch(url+'/ready/drain')).json()).toEqual({state:'drained'});
++  });
++
++  it('allows compatible replacement during a pending ACK and does not declare drain complete too early',async()=>{
++    await server.close();
++    let acknowledge!:()=>void;
++    const persist=vi.fn(async()=>{await new Promise<void>(done=>{acknowledge=done;});});
++    server=createGameServer({
++      authenticate:async token=>({userId:token,name:token,rating:1200}),
++      random:()=>0,now:()=>clock,persistFinished:persist,queueEngineReviews:true,tickMs:10,
++    });
++    await new Promise<void>(done=>server.httpServer.listen(0,'127.0.0.1',done));
++    url=`http://127.0.0.1:${(server.httpServer.address() as AddressInfo).port}`;
++    const {white,black,gameId}=await pairUp();
++    white.socket.emit('game:move',{gameId,from:'e2',to:'e4'});
++    await until(()=>black.last().game.moves.length===1);
++    black.socket.emit('game:move',{gameId,from:'e7',to:'e5'});
++    await until(()=>white.last().game.moves.length===2);
++    white.socket.emit('game:resign',gameId);
++    await until(()=>black.last().game.savingResult===true && persist.mock.calls.length===1);
++    server.beginDrain();
++    const replacement=await connect(white.last().game.white.userId);
++    await until(()=>replacement.states.length>0 && white.events.includes('session:replaced'));
++    expect(replacement.last().game).toMatchObject({id:gameId,savingResult:true,result:null});
++    expect(white.events).toContain('session:replaced');
++    expect(await (await fetch(url+'/ready/drain')).json()).toEqual({state:'draining'});
++    expect(persist).toHaveBeenCalledTimes(1);
++    acknowledge();
++    await until(()=>replacement.last().game.result?.reason==='resign');
++    expect(await (await fetch(url+'/ready/drain')).json()).toEqual({state:'drained'});
++  });
++});
+diff --git a/server/src/app.ts b/server/src/app.ts
+index 157c88101e2397a2eab1c8af586a6d363184d848..029013d9040443b4e997ed801266adcdaa4eefcd 100644
+--- a/server/src/app.ts
++++ b/server/src/app.ts
+@@ -1,6 +1,6 @@
+ import { createServer } from 'node:http';
+ import {
+-  type ClientEvents, type MatchMode, type MoveRequest, normalizeRoomCode, type PlayerInfo, type RoomOptions, type ServerEvents,
++  type ClientEvents, type MatchMode, type MoveRequest, normalizeRoomCode, ONLINE_CAPABILITY, type PlayerInfo, type RoomOptions, type ServerEvents,
+   validTimeControl,
+ } from 'shared';
+ import { Server } from 'socket.io';
+@@ -59,6 +59,11 @@ export function createGameServer(options: GameServerOptions) {
+     queueEngineReviews: options.queueEngineReviews,
+   });
+   const httpServer = createServer((request, response) => {
++    if (request.method === 'GET' && request.url === '/ready/drain') {
++      response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'})
++        .end(JSON.stringify({state:lobby.drainState()}));
++      return;
++    }
+     if (request.method === 'GET' && request.url === '/ready/engine') {
+       const state = options.engineReadiness?.() ?? 'disabled';
+       response.writeHead(state === 'ready' ? 200 : 503, {
+@@ -75,12 +80,18 @@ export function createGameServer(options: GameServerOptions) {
+   });
+ 
+   io.use(async (socket, next) => {
+-    if (options.admitOnline === false) return next(new Error('match persistence unavailable'));
+-    const token: unknown = socket.handshake.auth.token;
+-    const player = typeof token === 'string' ? await options.authenticate(token).catch(() => null) : null;
++    const auth: unknown = socket.handshake.auth;
++    const online = isObjectPayload(auth) && hasOnlyKeys(auth, ['online']) ? auth.online : undefined;
++    if (!isObjectPayload(online) || !hasOnlyKeys(online,['capability','token'])
++        || online.capability !== ONLINE_CAPABILITY ||
++        typeof online.token !== 'string' || !online.token || online.token.length > 8_192) {
++      return next(Object.assign(new Error('online protocol incompatible'), {data:{code:'ONLINE_CAPABILITY_REQUIRED'}}));
++    }
++    if (options.admitOnline === false) return next(Object.assign(new Error('match persistence unavailable'), {data:{code:'ONLINE_UNAVAILABLE'}}));
++    const player = await options.authenticate(online.token).catch(() => null);
+     if (!player) {
+       audit({ event: 'auth_rejected', socketId: socket.id });
+-      return next(new Error('unauthorized'));
++      return next(Object.assign(new Error('unauthorized'), {data:{code:'ONLINE_AUTH_REQUIRED'}}));
+     }
+     socket.data.player = player;
+     next();
+@@ -92,8 +103,8 @@ export function createGameServer(options: GameServerOptions) {
+   io.on('connection', (socket) => {
+     const { userId } = socket.data.player;
+     const now = () => options.now?.() ?? Date.now();
+-    const allowGameAction = () => limiter.allow(`${userId}:game`, now(), GAME_ACTION_LIMIT, GAME_ACTION_WINDOW_MS);
+-    const allowQueueAction = () => limiter.allow(`${userId}:queue`, now(), QUEUE_ACTION_LIMIT, QUEUE_ACTION_WINDOW_MS);
++    const allowGameAction = () => lobby.isCurrent(userId,connection) && limiter.allow(`${userId}:game`, now(), GAME_ACTION_LIMIT, GAME_ACTION_WINDOW_MS);
++    const allowQueueAction = () => lobby.isCurrent(userId,connection) && limiter.allow(`${userId}:queue`, now(), QUEUE_ACTION_LIMIT, QUEUE_ACTION_WINDOW_MS);
+     const rejectPayload = (message: string, category: 'move_scan' | 'queue_spam' = 'move_scan') => {
+       audit({ event: 'payload_rejected', socketId: socket.id, userId, message });
+       const count = suspicious.record(`${userId}:${category}`, now(), 60_000, category === 'move_scan' ? 10 : 20);
+@@ -179,6 +190,7 @@ export function createGameServer(options: GameServerOptions) {
+   return {
+     httpServer,
+     refreshSettlements: lobby.refreshSettlements.bind(lobby),
++    beginDrain: () => lobby.beginDrain(),
+     close: async () => {
+       clearInterval(timer);
+       await io.close();
+diff --git a/server/src/lobby.ts b/server/src/lobby.ts
+index a8c1221bbb2cf30bd9e30fc30d84988483007429..5d0a5f084ba51a4b7236697a4b09dab0326a0fd0 100644
+--- a/server/src/lobby.ts
++++ b/server/src/lobby.ts
+@@ -2,7 +2,7 @@ import type { ReadSettlements } from './recorder';
+ import { randomInt, randomUUID } from 'node:crypto';
+ import {
+   type Color, type GameSnapshot, type MatchMode, type PlayerInfo, type RatingChanges, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH,
+-  type RoomInfo, type RoomOptions, type ServerEvents,
++  type RoomInfo, type RoomOptions, type ServerEvents, ONLINE_CAPABILITY,
+ } from 'shared';
+ import { EloGuard } from './eloGuard';
+ import { NO_ENGINE_REVIEW, PENDING_ENGINE_REVIEW } from './engineReview';
+@@ -41,8 +41,29 @@ export class Lobby {
+   private readonly saving = new Map<Match,PendingSave>();
+   private readonly playing = new Map<string, Match>();
+ 
++  private draining = false;
++
+   constructor(private readonly options: LobbyOptions) {}
+ 
++  isCurrent(userId: string, connection: Connection): boolean {
++    return this.online.get(userId)?.connection === connection;
++  }
++
++  drainState(): 'accepting' | 'draining' | 'drained' {
++    return !this.draining ? 'accepting' : this.playing.size ? 'draining' : 'drained';
++  }
++
++  beginDrain(): void {
++    if (this.draining) return;
++    this.draining = true;
++    for (const [userId,entry] of this.online) {
++      this.leaveQueues(userId);
++      this.closeRoom(userId,true);
++      entry.connection.send('online:draining');
++    }
++  }
++
++
+   connect(player: PlayerInfo, connection: Connection): void {
+     const previous = this.online.get(player.userId);
+     this.online.set(player.userId, { player, connection });
+@@ -56,7 +77,7 @@ export class Lobby {
+       previous.connection.close();
+     }
+     const match = this.playing.get(player.userId);
+-    connection.send('session:ready', match !== undefined);
++    connection.send('session:ready', match !== undefined, ONLINE_CAPABILITY, !this.draining);
+     if (!match) return;
+     match.reconnect(match.colorOf(player.userId)!, this.options.now());
+     if (match.result && !this.saving.has(match)) this.finish(match);
+@@ -78,6 +99,7 @@ export class Lobby {
+     const entry = this.online.get(userId);
+     if (!entry) return;
+     if (this.playing.has(userId)) return this.sendState(this.playing.get(userId)!, userId);
++    if (this.draining) return entry.connection.send('online:draining');
+     this.closeRoom(userId, true);
+     // Mỗi lúc chỉ chờ ở một hàng.
+     this.queues[mode === 'ranked' ? 'casual' : 'ranked'].leave(userId);
+@@ -96,6 +118,7 @@ export class Lobby {
+     const entry = this.online.get(userId);
+     if (!entry) return;
+     if (this.playing.has(userId)) return this.sendState(this.playing.get(userId)!, userId);
++    if (this.draining) return entry.connection.send('online:draining');
+     if (options.style !== 'classic') return entry.connection.send('room:error', 'unsupported');
+     this.leaveQueues(userId);
+     this.closeRoom(userId);
+@@ -113,6 +136,7 @@ export class Lobby {
+     const entry = this.online.get(userId);
+     if (!entry) return;
+     if (this.playing.has(userId)) return this.sendState(this.playing.get(userId)!, userId);
++    if (this.draining) return entry.connection.send('online:draining');
+     const room = this.rooms.get(code);
+     const host = room && this.online.get(room.host);
+     if (!room || !host) return entry.connection.send('room:error', 'not_found');
+@@ -226,6 +250,7 @@ export class Lobby {
+   }
+ 
+   private pair(): void {
++    if (this.draining) return;
+     const now = this.options.now();
+     for (const mode of ['ranked', 'casual'] as const) {
+       for (const pair of this.queues[mode].pair(now)) {
+diff --git a/server/src/main.ts b/server/src/main.ts
+index e13b065887597b075da1cf4fe8bace5677270de3..32e9861042ceaed43a75d3c5c94d27043c365918 100644
+--- a/server/src/main.ts
++++ b/server/src/main.ts
+@@ -58,6 +58,13 @@ const server = createGameServer({
+   corsOrigin: (process.env.WEB_ORIGIN ?? 'http://localhost:5173').replace(/\/+$/, ''),
+ });
+ 
++// One-way drain on the already-running process; no restart and no remote
++// mutation endpoint. Pending database ACKs count as active until completion.
++if (process.platform !== 'win32') {
++  process.on('SIGUSR2',server.beginDrain);
++  server.httpServer.once('close',()=>process.off('SIGUSR2',server.beginDrain));
++}
++
+ function started() {
+   const address = server.httpServer.address();
+   console.log(`Server cờ vua chạy ở cổng ${typeof address === 'object' ? address?.port ?? port : port}`);
+diff --git a/shared/src/protocol.ts b/shared/src/protocol.ts
+index c59e0d2850df2e67e4614f9caab7bcb44616842a..2d85ab566e441d4a2961a5fd7f9b6e8f56d6ea8c 100644
+--- a/shared/src/protocol.ts
++++ b/shared/src/protocol.ts
+@@ -87,6 +87,14 @@ export type RatingChange = { before: number; after: number };
+ export type RatingChanges = Record<Color, RatingChange>;
+ export type MoveRequest = { gameId: string; from: string; to: string; promotion?: Promotion };
+ 
++/** Wire format for online admission only; not proof of identity or result. */
++export const ONLINE_CAPABILITY = 'durable-result-v1' as const;
++export function onlineAuth(token: string) {
++  // Deliberately omit the legacy top-level token so old servers cannot
++  // authenticate this client or replace a session before discovering mismatch.
++  return { online: { capability: ONLINE_CAPABILITY, token } };
++}
++
+ export type ClientEvents = {
+   /** Không gửi gì: hàng chờ xếp hạng, như trước. */
+   'queue:join': (options?: QueueOptions) => void;
+@@ -105,7 +113,8 @@ export type ServerEvents = {
+   'game:state': (game: GameSnapshot, you: Color) => void;
+   'session:replaced': () => void;
+   'rating:update': (gameId: string, change: RatingChange) => void;
+-  'session:ready': (hasGame: boolean) => void;
++  'session:ready': (hasGame: boolean, capability: typeof ONLINE_CAPABILITY, acceptingMatches: boolean) => void;
++  'online:draining': () => void;
+   /** Phòng đã mở, chờ người vào bằng mã hoặc lời mời. */
+   'room:created': (room: RoomInfo) => void;
+   'room:closed': () => void;
+diff --git a/supabase/tests/gate01-app-flow.test.cjs b/supabase/tests/gate01-app-flow.test.cjs
+index bf11ea576bdd4e92105caa1c4e07212d7eb123ca..6462f484e742835686605f07eb5375f83f57ccf7 100644
+--- a/supabase/tests/gate01-app-flow.test.cjs
++++ b/supabase/tests/gate01-app-flow.test.cjs
+@@ -15,6 +15,7 @@ const { createClient } = require('@supabase/supabase-js');
+ const { freshDatabase } = require('./gate01.cjs');
+ const { createTestApi } = require('./gate01-app-api.cjs');
+ const {require: loadTs} = require('tsx/cjs/api');
++const {onlineAuth,ONLINE_CAPABILITY}=loadTs('../../shared/src/index.ts',__filename);
+ 
+ const root = resolve(__dirname,'../..');
+ const opening = 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8 d4 Nbd7'.split(' ');
+@@ -71,12 +72,16 @@ async function startApp(t, api, disk, worker) {
+     },
+     logs:()=>({stdout,stderr}),
+     async client(player) {
+-      const socket = io(url,{auth:{token:player},transports:['websocket'],reconnection:false,forceNew:true});
++      const socket = io(url,{auth:onlineAuth(player),transports:['websocket'],reconnection:false,forceNew:true});
+       sockets.push(socket);
+       const states=[];
+       const updates=[];
+       const readied=[];
+-      socket.on('session:ready',hasGame=>readied.push(hasGame));
++      socket.on('session:ready',(hasGame,capability,acceptingMatches)=>{
++        assert.equal(capability,ONLINE_CAPABILITY);
++        assert.equal(acceptingMatches,true);
++        readied.push(hasGame);
++      });
+       socket.on('game:state',(game,you)=>states.push({game,you}));
+       socket.on('rating:update',(id,rating)=>updates.push({id,rating}));
+       const connected = new Promise((resolve,reject) => {
+diff --git a/web/src/app/SignedIn.tsx b/web/src/app/SignedIn.tsx
+index de7929389e680f823fb34a99d179f16f6e15d50a..9accc27310d288ef6f8ccec756db6125c0051da7 100644
+--- a/web/src/app/SignedIn.tsx
++++ b/web/src/app/SignedIn.tsx
+@@ -43,7 +43,7 @@ type Props = {
+ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
+   const { t } = useLocale();
+   const online = useOnlineHook(serverUrl, getToken);
+-  const { connection, ready, searching, searchMode, room, roomError, game, notice, rating } = online.state;
++  const { connection, ready, acceptingMatches, searching, searchMode, room, roomError, game, notice, rating } = online.state;
+   const navigate = useNavigate();
+   const { pathname } = useLocation();
+   const path = useRef(pathname);
+@@ -107,12 +107,12 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
+   }, [gameId, navigate]);
+ 
+   const chrome = { theme, onToggleTheme };
+-  const connected = connection === 'online';
++  const connected = connection === 'online' && ready;
+   // Ván chưa xong: giữ người chơi ở /play, không cho về menu (bấm tìm trận ở menu sẽ bỏ ván đang chạy).
+   const unfinished = !!game && !game.snapshot.result;
+ 
+   // Chưa biết có ván đang chạy hay không (vừa tải lại trang): chờ thay vì đẩy về menu.
+-  const waiting = !game && !ready && connection !== 'failed' && connection !== 'replaced';
++  const waiting = !game && !ready && connection !== 'failed' && connection !== 'replaced' && connection !== 'incompatible';
+ 
+   const view: SignedInView = {
+     unfinished,
+@@ -132,7 +132,7 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
+           onCreateRoom={online.createRoom}
+           onJoinRoom={online.joinRoom}
+           onCancelRoom={online.cancelRoom}
+-          connected={connected}
++          connected={connected && acceptingMatches !== false}
+           onRetry={connection === 'failed' ? online.reconnect : undefined}
+           notice={notice && t(notice)}
+           onReplayOnboarding={() => resetAccountTour(userId)}
+@@ -150,6 +150,7 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
+     ),
+     play: game ? (
+       <Shell {...chrome} back={unfinished ? undefined : '/menu'}>
++        {connection === 'incompatible' && <p className="notice" role="alert">{t('onlineUpdateRequired')}</p>}
+         <OnlineGame
+           key={game.snapshot.id}
+           game={game}
+diff --git a/web/src/i18n/messages/de.ts b/web/src/i18n/messages/de.ts
+index 564f0bd2a4bb490a30c8b7f8ce52efa45bf438e8..7e07f8d935fffaa1a552121caa07c2ab628f13e9 100644
+--- a/web/src/i18n/messages/de.ts
++++ b/web/src/i18n/messages/de.ts
+@@ -155,6 +155,8 @@ export default {
+   "onlineGame.resign": "Aufgeben?",
+   "keepPlaying": "Weiterspielen",
+   "gameEndedWhileDisconnected": "Die laufende Partie ist nicht mehr verfügbar. Prüfe den Verlauf auf ein gespeichertes Ergebnis.",
++  "onlineUpdateRequired": "Die Online-Version konnte nicht bestätigt werden. Lade die Seite neu. Wenn der Hinweis bleibt, versuche es später erneut.",
++  "onlineDraining": "Der Server nimmt keine neuen Partien an.",
+   "savingOnlineResult": "Das Speichern des Ergebnisses wird bestätigt…",
+   "state.checkmate": "Schachmatt",
+   "stalemate": "Patt",
+diff --git a/web/src/i18n/messages/en-US.ts b/web/src/i18n/messages/en-US.ts
+index bdb0ea6948b0cd31e664aab69a5d41e0befd0683..17097fd5bdeb7b7e5b59ad041b78e435cc032397 100644
+--- a/web/src/i18n/messages/en-US.ts
++++ b/web/src/i18n/messages/en-US.ts
+@@ -155,6 +155,8 @@ export default {
+   "onlineGame.resign": "Resign?",
+   "keepPlaying": "Keep playing",
+   "gameEndedWhileDisconnected": "The active game is no longer available. Check History for a saved result.",
++  "onlineUpdateRequired": "This online version could not be verified. Reload to update. If this message remains, try again later.",
++  "onlineDraining": "The server is not accepting new games.",
+   "savingOnlineResult": "Waiting for the result to be saved…",
+   "state.checkmate": "checkmate",
+   "stalemate": "stalemate",
+diff --git a/web/src/i18n/messages/vi.ts b/web/src/i18n/messages/vi.ts
+index 522f3f5a70a3fed82403f115568855ae82d2cbe0..ef96f1116212411d07c83102c9570d8ea7187f76 100644
+--- a/web/src/i18n/messages/vi.ts
++++ b/web/src/i18n/messages/vi.ts
+@@ -153,6 +153,8 @@ const messages = {
+   "onlineGame.resign": "Đầu hàng?",
+   "keepPlaying": "Chơi tiếp",
+   "gameEndedWhileDisconnected": "Không còn thấy ván đang chơi. Hãy xem Lịch sử để kiểm tra kết quả đã lưu.",
++  "onlineUpdateRequired": "Chưa xác nhận được phiên bản chơi online. Hãy tải lại trang để cập nhật; nếu vẫn hiện thông báo, hãy thử lại sau.",
++  "onlineDraining": "Máy chủ đang ngừng nhận ván mới.",
+   "savingOnlineResult": "Đang chờ xác nhận lưu kết quả…",
+   "state.checkmate": "chiếu hết",
+   "stalemate": "hết nước đi",
+diff --git a/web/src/i18n/messages/zh-CN.ts b/web/src/i18n/messages/zh-CN.ts
+index c8bd91a1521cfa0ecce103c213c77c5951e224be..b3b79d1b361c9cda619c3220e609cadddd851a63 100644
+--- a/web/src/i18n/messages/zh-CN.ts
++++ b/web/src/i18n/messages/zh-CN.ts
+@@ -155,6 +155,8 @@ export default {
+   "onlineGame.resign": "确定认输？",
+   "keepPlaying": "继续对弈",
+   "gameEndedWhileDisconnected": "当前对局已无法继续。请在历史记录中查看是否已保存结果。",
++  "onlineUpdateRequired": "无法确认在线对弈版本。请刷新页面更新；若仍出现此提示，请稍后再试。",
++  "onlineDraining": "服务器暂不接受新对局。",
+   "savingOnlineResult": "正在等待对局结果保存确认…",
+   "state.checkmate": "将死",
+   "stalemate": "逼和",
+diff --git a/web/src/i18n/messages/zh-TW.ts b/web/src/i18n/messages/zh-TW.ts
+index 48663c6070096e651631de47fd2ab6703ef2938f..86a816ba3d19c343703d27ff093bbaf3f1990d0c 100644
+--- a/web/src/i18n/messages/zh-TW.ts
++++ b/web/src/i18n/messages/zh-TW.ts
+@@ -155,6 +155,8 @@ export default {
+   "onlineGame.resign": "確定認輸？",
+   "keepPlaying": "繼續對弈",
+   "gameEndedWhileDisconnected": "目前的對局已無法繼續。請在歷史紀錄中查看是否已儲存結果。",
++  "onlineUpdateRequired": "無法確認線上對弈版本。請重新載入頁面更新；若仍顯示此訊息，請稍後再試。",
++  "onlineDraining": "伺服器暫不接受新對局。",
+   "savingOnlineResult": "正在等待對局結果儲存確認…",
+   "state.checkmate": "將死",
+   "stalemate": "逼和",
+diff --git a/web/src/online/state.ts b/web/src/online/state.ts
+index bf7ec3e06c61a2083f79f109c1285b0271b9928b..45719432abcceebb439b32b3be6e61db8913af89 100644
+--- a/web/src/online/state.ts
++++ b/web/src/online/state.ts
+@@ -2,12 +2,13 @@ import { type Translate, vietnamese } from '../i18n/locale';
+ import type { MessageKey } from '../i18n/messages/vi';
+ import type { Color, EndReason, GameSnapshot, MatchMode, RatingChange, Result, RoomError, RoomInfo } from 'shared';
+ 
+-export type ConnectionStatus = 'connecting' | 'online' | 'replaced' | 'failed';
++export type ConnectionStatus = 'connecting' | 'online' | 'replaced' | 'failed' | 'incompatible';
+ 
+ export type OnlineState = {
+   connection: ConnectionStatus;
+   /** Đã nhận session:ready trên kết nối hiện tại, tức là đã biết có ván đang chạy hay không. */
+   ready: boolean;
++  acceptingMatches?: boolean;
+   searching: boolean;
+   /** Hàng đang chờ: xếp hạng hay giao lưu. */
+   searchMode: MatchMode;
+@@ -30,7 +31,8 @@ export type OnlineState = {
+ 
+ export type OnlineEvent =
+   | { type: 'connection'; status: ConnectionStatus }
+-  | { type: 'ready'; hasGame: boolean }
++  | { type: 'ready'; hasGame: boolean; acceptingMatches?: boolean }
++  | { type: 'draining' }
+   | { type: 'search'; mode: MatchMode }
+   | { type: 'room-request' }
+   | { type: 'room-created'; room: RoomInfo }
+@@ -51,14 +53,21 @@ export function reduce(state: OnlineState, event: OnlineEvent): OnlineState {
+   switch (event.type) {
+     case 'connection':
+       // Server ngắt kết nối cũ ngay sau khi báo "replaced"; giữ nguyên thông báo đó.
+-      if (state.connection === 'replaced') return state;
++      if (state.connection === 'replaced' || state.connection === 'incompatible') return state;
++      if (event.status === 'incompatible') return { ...state, connection: event.status, ready: false,
++        acceptingMatches:false, searching:false, room:null, roomError:null, notice:'onlineUpdateRequired' };
+       return { ...state, connection: event.status, ready: event.status === 'online' ? state.ready : false };
+     case 'ready': {
+       const lost = !event.hasGame && state.game !== null && !state.game.snapshot.result;
+       // Server đóng phòng khi mất kết nối, nên mã cũ không còn dùng được.
+-      const base = { ...state, ready: true, room: null };
++      const acceptingMatches = event.acceptingMatches !== false;
++      const notice = !acceptingMatches ? 'onlineDraining' : state.notice === 'onlineDraining' ? null : state.notice;
++      const base = { ...state, ready: true, room: null, acceptingMatches, notice,
++        searching: acceptingMatches && state.searching } as const;
+       return lost ? { ...base, game: null, notice: 'gameEndedWhileDisconnected' } : base;
+     }
++    case 'draining':
++      return {...state, acceptingMatches:false, searching:false, room:null, roomError:null, notice:'onlineDraining'};
+     case 'search':
+       return { ...state, searching: true, searchMode: event.mode, room: null, roomError: null, game: null, notice: null };
+     case 'room-request':
+@@ -77,7 +86,7 @@ export function reduce(state: OnlineState, event: OnlineEvent): OnlineState {
+         searching: false,
+         room: null,
+         roomError: null,
+-        notice: null,
++        notice: state.acceptingMatches === false ? 'onlineDraining' : null,
+         game: { snapshot: event.game, you: event.you, at: event.at, optimistic: null },
+       };
+     case 'optimistic':
+diff --git a/web/src/online/useOnline.test.tsx b/web/src/online/useOnline.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..d33cde83fac910b60d9b1c9332a7e901adac152c
+--- /dev/null
++++ b/web/src/online/useOnline.test.tsx
+@@ -0,0 +1,121 @@
++// @vitest-environment jsdom
++import { act, cleanup, renderHook } from '@testing-library/react';
++import { afterEach, expect, it, vi } from 'vitest';
++import { ONLINE_CAPABILITY } from 'shared';
++import { useOnline } from './useOnline';
++
++const mock=vi.hoisted(()=>({io:vi.fn()}));
++vi.mock('socket.io-client',()=>mock);
++
++function harness(getToken=async()=> 'synthetic-test-token'){
++  let auth!:(send:(data:unknown)=>void)=>void;
++  const events=new Map<string,(...args:unknown[])=>void>();
++  const send=vi.fn(), emit=vi.fn();
++  const fire=(event:string,...args:unknown[])=>events.get(event)?.(...args);
++  const socket={
++    connected:false,active:true,
++    io:{on:vi.fn(),off:vi.fn()},emit,
++    on:(event:string,fn:(...args:unknown[])=>void)=>{events.set(event,fn);return socket;},
++    connect:vi.fn(()=>{auth(send);return socket;}),
++    disconnect:vi.fn(()=>{socket.connected=false;fire('disconnect');return socket;}),
++    close:vi.fn(),removeAllListeners:()=>events.clear(),
++  };
++  mock.io.mockImplementation((_url,options)=>{auth=options.auth;return socket;});
++  const {result}=renderHook(()=>useOnline('http://127.0.0.1',getToken));
++  const connected=()=>{socket.connected=true;fire('connect');};
++  return {result,socket,send,emit,fire,connected};
++}
++const room={mode:'ranked',style:'classic',color:'w',timeControl:{baseMinutes:5,incrementSeconds:3}} as const;
++afterEach(()=>{cleanup();vi.useRealTimers();mock.io.mockReset();});
++
++it('uses no legacy token and blocks old-server metadata without emitting or reconnecting',async()=>{
++  const h=harness();
++  await act(async()=>{});
++  expect(h.send).toHaveBeenCalledExactlyOnceWith({online:{capability:ONLINE_CAPABILITY,token:'synthetic-test-token'}});
++  act(()=>{h.connected();h.fire('session:ready',false);});
++  act(()=>{
++    h.result.current.search('ranked');
++    h.result.current.createRoom(room);
++    expect(h.result.current.joinRoom('K7P2QX')).toBe(false);
++    h.result.current.reconnect();
++  });
++  expect(h.emit).not.toHaveBeenCalled();
++  expect(h.socket.disconnect).toHaveBeenCalledOnce();
++  expect(h.socket.connect).toHaveBeenCalledOnce();
++  expect(h.result.current.state).toMatchObject({connection:'incompatible',ready:false,notice:'onlineUpdateRequired'});
++});
++
++it('gates queue, room, invite and requeue until positive capability on each transport',async()=>{
++  const h=harness();
++  act(()=>h.connected());
++  act(()=>{
++    h.result.current.search();
++    h.result.current.createRoom(room);
++    expect(h.result.current.joinRoom('K7P2QX')).toBe(false);
++  });
++  expect(h.emit).not.toHaveBeenCalled();
++  act(()=>h.fire('session:ready',false,ONLINE_CAPABILITY,true));
++  act(()=>{
++    h.result.current.createRoom(room);
++    expect(h.result.current.joinRoom('K7P2QX')).toBe(true);
++    h.result.current.search('ranked');
++  });
++  expect(h.emit.mock.calls.map(c=>c[0])).toEqual(['room:create','room:join','queue:join']);
++  h.emit.mockClear();
++  act(()=>{h.socket.disconnect();h.connected();});
++  expect(h.result.current.state.ready).toBe(false);
++  act(()=>{expect(h.result.current.joinRoom('K7P2QX')).toBe(false);});
++  expect(h.emit).not.toHaveBeenCalled();
++  act(()=>h.fire('session:ready',false,ONLINE_CAPABILITY,true));
++  expect(h.emit).toHaveBeenCalledExactlyOnceWith('queue:join',{mode:'ranked'});
++  act(()=>h.fire('online:draining'));
++  expect(h.result.current.state.searching).toBe(false);
++  expect(h.result.current.joinRoom('K7P2QX')).toBe(false);
++});
++
++it('stops cleanly when a connected peer sends no positive acknowledgement',async()=>{
++  vi.useFakeTimers();
++  const h=harness();
++  act(h.connected);
++  act(()=>vi.advanceTimersByTime(5_000));
++  expect(h.socket.disconnect).toHaveBeenCalledOnce();
++  expect(h.result.current.state.connection).toBe('incompatible');
++  expect(h.emit).not.toHaveBeenCalled();
++});
++
++it('treats an untyped legacy auth refusal as incompatible instead of falling back',()=>{
++  const h=harness();
++  act(()=>{h.socket.active=false;h.fire('connect_error',new Error('unauthorized'));});
++  expect(h.result.current.state.connection).toBe('incompatible');
++  expect(h.socket.connect).toHaveBeenCalledOnce();
++  expect(h.emit).not.toHaveBeenCalled();
++});
++
++it('times out a stalled token request and ignores its completion after manual retry',async()=>{
++  vi.useFakeTimers();
++  let release!:(token:string)=>void;
++  const getToken=vi.fn<()=>Promise<string>>()
++    .mockImplementationOnce(()=>new Promise(resolve=>{release=resolve;}))
++    .mockResolvedValueOnce('current-synthetic-token');
++  const h=harness(getToken);
++  act(()=>vi.advanceTimersByTime(5_000));
++  expect(h.result.current.state.connection).toBe('failed');
++  expect(h.socket.connect).toHaveBeenCalledOnce();
++  act(()=>h.result.current.reconnect());
++  await act(async()=>{release('stale-synthetic-token');});
++  expect(h.send).toHaveBeenCalledExactlyOnceWith({online:{capability:ONLINE_CAPABILITY,token:'current-synthetic-token'}});
++  act(()=>{h.connected();h.fire('session:ready',false,ONLINE_CAPABILITY,true);});
++  expect(h.result.current.state).toMatchObject({connection:'online',ready:true});
++});
++
++it('does not spin forever when namespace authentication does not receive an answer',async()=>{
++  vi.useFakeTimers();
++  const h=harness();
++  await act(async()=>{});
++  expect(h.send).toHaveBeenCalledOnce();
++  act(()=>vi.advanceTimersByTime(5_000));
++  expect(h.result.current.state.connection).toBe('failed');
++  expect(h.socket.disconnect).toHaveBeenCalledOnce();
++  expect(h.socket.connect).toHaveBeenCalledOnce();
++  expect(h.emit).not.toHaveBeenCalled();
++});
+diff --git a/web/src/online/useOnline.ts b/web/src/online/useOnline.ts
+index 0cb598df8c2a9a70d40cc7c5dc50ca45d29184c9..780b8061373ba796cdf7fa88fe658c2f3ea930b1 100644
+--- a/web/src/online/useOnline.ts
++++ b/web/src/online/useOnline.ts
+@@ -1,5 +1,5 @@
+ import { useEffect, useReducer, useRef } from 'react';
+-import type { ClientEvents, MatchMode, Promotion, RoomOptions, ServerEvents } from 'shared';
++import { ONLINE_CAPABILITY, onlineAuth, type ClientEvents, type MatchMode, type Promotion, type RoomOptions, type ServerEvents } from 'shared';
+ import { io, type Socket } from 'socket.io-client';
+ import { initialState, reduce } from './state';
+ 
+@@ -8,32 +8,132 @@ type GameSocket = Socket<ServerEvents, ClientEvents>;
+ export function useOnline(serverUrl: string, getToken: () => Promise<string>) {
+   const [state, dispatch] = useReducer(reduce, initialState);
+   const socketRef = useRef<GameSocket | null>(null);
++  const negotiated = useRef(false);
++  const acceptingStarts = useRef(false);
++  const stopped = useRef(false);
++  const startConnection = useRef<(() => void) | null>(null);
+   const searching = useRef<MatchMode | null>(null);
+   searching.current = state.searching ? state.searchMode : null;
+ 
+   useEffect(() => {
++    negotiated.current = false;
++    acceptingStarts.current = false;
++    if (stopped.current) return;
++    let timer: ReturnType<typeof setTimeout> | undefined;
++    let disposed = false;
++    let generation = 0;
+     const socket: GameSocket = io(serverUrl, {
+-      // Hỏi lại token mỗi lần kết nối, vì token cũ có thể đã hết hạn.
+-      auth: (send) => void getToken().then((token) => send({ token })),
++      autoConnect:false,
++      reconnectionAttempts:4,
++      auth: send => {
++        if (disposed || stopped.current) return;
++        armConnectionDeadline();
++        const attempt = generation;
++        const current = () => !disposed && !stopped.current && generation===attempt;
++        void getToken().then(
++          token => { if (current()) send(onlineAuth(token)); },
++          () => { if (current()) send(onlineAuth('')); },
++        );
++      },
+     });
+     socketRef.current = socket;
+-    socket.on('connect', () => dispatch({ type: 'connection', status: 'online' }));
+-    socket.on('disconnect', () => dispatch({ type: 'connection', status: 'connecting' }));
+-    socket.on('connect_error', () =>
+-      // socket.active = false nghĩa là server từ chối, thư viện sẽ không tự thử lại.
+-      dispatch({ type: 'connection', status: socket.active ? 'connecting' : 'failed' }),
+-    );
+-    socket.on('session:replaced', () => dispatch({ type: 'connection', status: 'replaced' }));
+-    socket.on('session:ready', (hasGame) => {
+-      dispatch({ type: 'ready', hasGame });
+-      if (!hasGame && searching.current) socket.emit('queue:join', { mode: searching.current });
++    const reset = () => {
++      clearTimeout(timer);
++      generation++;
++      negotiated.current=false;
++      acceptingStarts.current=false;
++    };
++    const armConnectionDeadline = () => {
++      reset();
++      timer=setTimeout(() => {
++        reset();
++        socket.disconnect();
++        dispatch({type:'connection',status:'failed'}); // Manual retry; compatibility is unknown.
++      },5_000);
++    };
++    const connect = () => {
++      armConnectionDeadline();
++      socket.connect();
++    };
++    startConnection.current=() => {
++      socket.disconnect();
++      connect();
++    };
++    const incompatible = () => {
++      if (stopped.current) return;
++      stopped.current=true;
++      reset();
++      socket.disconnect();
++      dispatch({type:'connection',status:'incompatible'});
++    };
++    socket.on('connect', () => {
++      reset();
++      timer=setTimeout(incompatible,5_000);
++    });
++    socket.on('disconnect', () => {
++      reset();
++      if (!stopped.current) dispatch({ type:'connection',status:'connecting' });
++    });
++    socket.on('connect_error', error => {
++      reset();
++      if (stopped.current) return;
++      if (socket.active) return dispatch({type:'connection',status:'connecting'});
++      const code = (error as Error & {data?:{code?:unknown}}).data?.code;
++      if (code==='ONLINE_AUTH_REQUIRED'||code==='ONLINE_UNAVAILABLE') {
++        dispatch({type:'connection',status:'failed'});
++      } else incompatible(); // includes old-server rejection without a typed reason
++    });
++    const reconnectionFailed = () => {
++      reset();
++      if (!stopped.current) dispatch({type:'connection',status:'failed'});
++    };
++    socket.io.on('reconnect_attempt',armConnectionDeadline);
++    socket.io.on('reconnect_failed',reconnectionFailed);
++    socket.on('session:replaced', () => {
++      if (!negotiated.current) return;
++      stopped.current=true;
++      reset();
++      dispatch({ type:'connection',status:'replaced' });
++    });
++    socket.on('session:ready', (hasGame, capability, acceptingMatches) => {
++      if (!socket.connected || stopped.current) return;
++      if (capability!==ONLINE_CAPABILITY || typeof hasGame!=='boolean' || typeof acceptingMatches!=='boolean') return incompatible();
++      if (negotiated.current) return;
++      clearTimeout(timer);
++      negotiated.current=true;
++      acceptingStarts.current=acceptingMatches;
++      dispatch({type:'connection',status:'online'});
++      dispatch({type:'ready',hasGame,acceptingMatches});
++      if (acceptingMatches && !hasGame && searching.current) socket.emit('queue:join',{mode:searching.current});
+     });
+-    socket.on('game:state', (game, you) => dispatch({ type: 'game', game, you, at: Date.now() }));
+-    socket.on('rating:update', (gameId, change) => dispatch({ type: 'rating', gameId, change }));
+-    socket.on('room:created', (room) => dispatch({ type: 'room-created', room }));
+-    socket.on('room:closed', () => dispatch({ type: 'room-closed' }));
+-    socket.on('room:error', (reason) => dispatch({ type: 'room-error', reason }));
++    socket.on('online:draining', () => {
++      if (!negotiated.current) return;
++      acceptingStarts.current=false;
++      dispatch({type:'draining'});
++    });
++    socket.on('game:state', (game, you) => {
++      if (negotiated.current) dispatch({ type:'game',game,you,at:Date.now() });
++    });
++    socket.on('rating:update', (gameId, change) => {
++      if (negotiated.current) dispatch({ type:'rating',gameId,change });
++    });
++    socket.on('room:created', room => {
++      if (negotiated.current && acceptingStarts.current) dispatch({type:'room-created',room});
++    });
++    socket.on('room:closed', () => {
++      if (negotiated.current) dispatch({type:'room-closed'});
++    });
++    socket.on('room:error', reason => {
++      if (negotiated.current) dispatch({type:'room-error',reason});
++    });
++    connect();
+     return () => {
++      disposed=true;
++      startConnection.current=null;
++      reset();
++      socketRef.current=null;
++      socket.io.off('reconnect_attempt',armConnectionDeadline);
++      socket.io.off('reconnect_failed',reconnectionFailed);
+       socket.removeAllListeners();
+       socket.close();
+     };
+@@ -41,27 +141,31 @@ export function useOnline(serverUrl: string, getToken: () => Promise<string>) {
+ 
+   const gameId = state.game?.snapshot.id ?? '';
+   /** Chỉ gửi khi đang kết nối, để lệnh cũ không bị xếp hàng gửi muộn. */
+-  const live = () => (socketRef.current?.connected ? socketRef.current : null);
++  const live = () => (negotiated.current && socketRef.current?.connected ? socketRef.current : null);
++  const admission = () => acceptingStarts.current ? live() : null;
+ 
+   return {
+     state,
+     /** Gọi thẳng từ onClick cũng được: tham số không phải 'casual' thì là hàng xếp hạng. */
+     search(mode?: unknown) {
++      const socket = admission();
++      if (!socket) return;
+       const picked: MatchMode = mode === 'casual' ? 'casual' : 'ranked';
+       dispatch({ type: 'search', mode: picked });
+-      live()?.emit('queue:join', { mode: picked });
++      socket.emit('queue:join', { mode: picked });
+     },
+     createRoom(options: RoomOptions) {
+-      const socket = live();
++      const socket = admission();
+       if (!socket) return;
+       dispatch({ type: 'room-request' });
+       socket.emit('room:create', options);
+     },
+-    joinRoom(code: string) {
+-      const socket = live();
+-      if (!socket) return;
++    joinRoom(code: string): boolean {
++      const socket = admission();
++      if (!socket) return false;
+       dispatch({ type: 'room-request' });
+       socket.emit('room:join', code);
++      return true;
+     },
+     cancelRoom() {
+       dispatch({ type: 'room-closed' });
+@@ -83,8 +187,9 @@ export function useOnline(serverUrl: string, getToken: () => Promise<string>) {
+     declineDraw: () => void live()?.emit('game:draw-decline', gameId),
+     leaveGame: () => dispatch({ type: 'leave' }),
+     reconnect() {
++      if (stopped.current) return;
+       dispatch({ type: 'connection', status: 'connecting' });
+-      socketRef.current?.disconnect().connect();
++      startConnection.current?.();
+     },
+   };
+ }
+diff --git a/web/src/ui/LobbyParts.tsx b/web/src/ui/LobbyParts.tsx
+index 3ba1adf97b7fe156e3d46d192b51eebcac271877..a380a71e2be55e1859f1c2a1d90e0a62a1d1bbd2 100644
+--- a/web/src/ui/LobbyParts.tsx
++++ b/web/src/ui/LobbyParts.tsx
+@@ -80,14 +80,14 @@ export function roomInviteUrl(code: string, origin = typeof window === 'undefine
+  * Mở sảnh bằng link mời (`/menu?room=MÃ`) thì tự vào phòng khi đã kết nối, rồi bỏ mã khỏi địa chỉ
+  * để tải lại trang không vào lại. Đây là chỗ nối cho lời mời trực tiếp từ phần bạn bè.
+  */
+-export function useRoomInvite(enabled: boolean, join: (code: string) => void): void {
++export function useRoomInvite(enabled: boolean, join: (code: string) => void | boolean): void {
+   const [params, setParams] = useSearchParams();
+   const code = normalizeRoomCode(params.get('room'));
+   const joinRef = useRef(join);
+   joinRef.current = join;
+   useEffect(() => {
+     if (!enabled || !code) return;
+-    joinRef.current(code);
++    if (joinRef.current(code) === false) return;
+     setParams((current) => {
+       const next = new URLSearchParams(current);
+       next.delete('room');
+diff --git a/web/src/ui/pages.tsx b/web/src/ui/pages.tsx
+index 1ca42cd46c606a854f288fd628ebf9dc85b3fd1e..e07d948195102e7355d689e41f047332c656d183 100644
+--- a/web/src/ui/pages.tsx
++++ b/web/src/ui/pages.tsx
+@@ -550,7 +550,7 @@ export type MenuProps = Chrome & {
+   room?: RoomInfo | null;
+   roomError?: RoomError | null;
+   onCreateRoom?: (options: RoomOptions) => void;
+-  onJoinRoom?: (code: string) => void;
++  onJoinRoom?: (code: string) => void | boolean;
+   onCancelRoom?: () => void;
+   connected: boolean;
+   onRetry?: () => void;

@@ -1,0 +1,8 @@
+*.patch -text
+*.zip binary
+*.csv -text
+*.md -text
+*.json -text
+*.log -text
+*.tap -text
+SHA256SUMS -text
