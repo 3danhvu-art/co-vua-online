@@ -1,0 +1,102 @@
+# WeirdChess: Luật thiết kế và kế hoạch VFX đợt tiếp theo
+
+**Mốc thiết kế: 17/12/2026.** Đây là checkpoint để tiếp tục công việc khi đổi phiên. Nhánh này chỉ lưu tài liệu; không thay mã chạy, không có tài sản VFX mới và không xác nhận kết quả thử ván.
+
+- **Đã chốt về thiết kế:** luật lõi của sáu kỹ năng quân mới (kèm chỉnh Khiên), Hư Không và Dịch Bệnh; thẻ miễn lượt có thể nối tiếp, thẻ tốn lượt kết thúc lượt ngay; hai nhánh May Rủi đã làm rõ: 3–6 áp Fear ở hàng 3 và 4, 12 đặt Tốt/Mã/Tượng trong ba hàng sân nhà.
+- **Chưa chốt toàn bộ:** chín lá là bộ đề xuất làm mẫu; phần còn mở bên dưới không phải luật cuối. Các mô tả thị giác ở mục 4 cũng là hướng thử, chưa duyệt hình.
+- **Phân việc:** một nhánh công việc kiểm thử độc lập phụ trách ván hoàn chỉnh, combo và cân bằng. Dot phụ trách logic cơ bản, tích hợp thẻ vào bản thử, VFX và hoạt ảnh UI. Merge/lên web là bước riêng sau duyệt.
+
+# 1. Kỹ năng quân
+
+- **Khiên (sửa kỹ năng hiện có) / Phản Chấn (kỹ năng mới):** Khiên cơ bản đỡ một lần; trong lượt kế của quân mang Khiên, quân đó đi tối đa 1 ô, không ăn và không chiếu. Phản Chấn đỡ một lần và làm choáng đúng quân vừa tấn công trong lượt kế của phe nó; quân khác vẫn đi bình thường. Break ăn xuyên Phản Chấn nhưng quân ăn vẫn chịu choáng. Không dùng hiệu ứng chờ chung để vô tình khóa luôn bước 1 ô của Khiên.
+
+- **Dịch Chuyển:** Đổi chỗ với quân đồng minh trong phạm vi 2 ô xung quanh, tốn một lượt; đổi xong được tạo thế chiếu nếu Vua phe mình an toàn. Không coi swap là ăn quân. Chưa tự chốt ngoại lệ Vua, nhập thành, phong cấp hay tương tác với ô thời tiết trong swap.
+
+- **Ban Phước:** Có thể kích hoạt chủ động hoặc khi quân mang kỹ năng chết. Quân đồng minh trong vòng 1 ô đang dính hiệu ứng xấu được gỡ hết; quân chưa cần gỡ nhận một lần tự thanh tẩy một hiệu ứng xấu. Đây là cơ chế riêng, không phải lá Thanh Tẩy. Chờ chốt phí/lượt kích hoạt và thời hạn bảo lưu.
+
+- **Nghỉ Cái Đã:** Quân tạm rời bàn rồi trở lại sau lượt phe mình: Tốt 3, Mã 5, Xe 10, Hậu 20; chọn một ô hợp lệ trong hai hàng sân nhà. Không gắn chung với Zombie hoặc Phục Sinh. Chưa có mốc cho Tượng; kiểm tra tình huống một thẻ Phục Sinh tác động sau khi đã gắn kỹ năng và ván chỉ còn quân dự bị.
+
+- **Trinh Thám:** Đi như Hậu trên đường trống, không xuyên quân; chỉ ăn hoặc chiếu ở 1 ô liền kề theo hình dấu cộng. Ví dụ từ d4: d5 có thể ăn/chiếu, f4 có thể đi khi đường trống nhưng không thể ăn/chiếu, e5 không thể ăn/chiếu.
+
+- **Con Bạc:** Cơ bản đi/ăn như Vua 1 ô. Mỗi 5 lượt phe mình roll một lần; mỗi kết quả là một quyền đi riêng, giới hạn tầm đi/ăn/chiếu theo số đã roll. Roll 3 rồi 2 mà chưa dùng thì hai nước thực sự tiếp theo của quân phải dùng 3 rồi 2; không cộng thành 5, không ghi đè. Theo dõi mức tích lũy cuối ván thay vì tự đặt trần hàng chờ.
+
+# 2. Thời tiết
+
+## Hư Không
+
+- **Lỗ Sâu:** 10 lượt chung. Có 2 đầu cổng lúc đầu, 4 từ nước 45, 6 từ nước 80; ghép cặp cố định. Vua không đi cổng. Quân đã đứng trên ô khi cổng mở hoặc đi vào ô cổng sẽ kích hoạt dịch chuyển. Quân đáp ngẫu nhiên trong 8 ô kề đầu ra: loại ô có quân và ô có cổng khác, không lọc ô nguy hiểm. Không có ô đáp thì mất quân. Nếu cú đáp tạo chiếu thì chuyển ngay cho phe bị chiếu; chiếu hết vẫn xử thua. Một lần bàn giao không được đếm thêm một nước chung hay làm già trạng thái nhầm phe.
+
+- **Vết Rách:** 8 lượt chung, 1 vết lúc đầu, 2 từ nước 50, 3 từ nước 100. Quân trên vết bị nuốt; Vua bị nuốt thì thua. Mỗi quân chết tăng một nấc 1×1 → 1×2 → 2×2 → 2×3 → 3×3, làm mới kích thước ở đợt sau. Khi bắt đầu nở, báo đúng ô và chờ 2 lượt chung; các quân chết thêm trong cửa sổ đó tăng kích thước chờ nhưng không đặt lại đồng hồ. Nếu ô bị thêm sát hạn khiến phe bị đe dọa không có nước né, ghi riêng như một vấn đề cân bằng; không tự đổi mốc. Cảnh báo vị trí vết ban đầu vẫn là đề xuất, khác với cảnh báo ô nở đã chốt. Cần chốt trường hợp hai Vua chết cùng nhịp và lúc nở trùng hết hạn.
+
+- **Quân Bóng Tối:** Quân trung lập xuất hiện ở ô trống ngẫu nhiên trên hai hàng giữa, mỗi 20 nước chung và thêm một quân cho mỗi quân bị Vết Rách nuốt, tối đa 4 quân đang sống. Bắt đầu chờ 4 lượt chung từ lúc sinh và chỉ đi mỗi 4 lượt; không tự biến mất, chịu trạng thái và có thể bị ăn. Đi/ăn như Vua, ưu tiên quân gần nhất, nhưng không ăn hay chiếu Vua. Chỉ còn hai Vua và Bóng thì hòa. Kiểm tra lúc không còn ô trống, chạm trần 4, nhiều Bóng đến nhịp cùng lúc và tương tác với quân dự bị; không tự ghi thêm luật chọn mục tiêu nếu hòa khoảng cách.
+
+## Dịch Bệnh
+
+- **Mưa Axit:** Vùng 2×2, 12 lượt chung; 1 vùng lúc đầu, 2 từ 60, 3 từ 120. Mỗi nhịp quân đứng trong mưa nhận +1 axit, tối đa 6. Cứ 2 lượt của phe quân đó ở ngoài mưa giảm 1. Giảm tầm đi/ăn/chiếu của Xe, Tượng, Hậu xuống tối thiểu 1 ô; không làm đổi bước đơn của Tốt, Vua hay nước nhảy chữ L của Mã.
+
+- **Ăn Mòn:** Ô khói duy trì 10 lượt chung, 2 ô lúc đầu, 3 từ 30, 4 từ 70, 5 từ 100. Mỗi nhịp +4 độc; độc không tự giảm và tách riêng với stack axit. Khi ăn, quân ăn nhận toàn bộ độc đang có trên quân bị ăn; đạt 100 thì mất quân. Vua không chết, chỉ mất kỹ năng trong lúc còn ở ngưỡng; vẫn đi, ăn và giải chiếu bình thường. Không tự cho Khiên cũ chặn ngưỡng chết: đánh dấu tương tác này nếu chưa có luật.
+
+- **Vắc-xin:** 4 ô trong 6 lượt chung, 2 ô mỗi nửa bàn, không chồng mưa hay khói. Đứng trên ô được giải cả axit lẫn độc. Cú ăn chuyển độc rồi xét Vắc-xin ở ô đáp trước khi xét ngưỡng chết. Bài đối chứng: quân 64 ăn quân 40 trên ô thường thì quân ăn cũng mất; cùng cú ăn trên Vắc-xin thì quân ăn sống với 0 độc. Quân bị ăn mất trong cả hai trường hợp.
+
+# 3. Chín thẻ đề xuất và luật lượt
+
+**Luật chung:** Thẻ không tốn lượt được dùng liên tiếp. Thẻ tốn lượt kết thúc lượt ngay khi dùng hợp lệ, trừ khi có ngoại lệ được Vũ chốt. Thao tác hủy hoặc bị từ chối không tiêu tài nguyên, không chạy VFX thành công và không tăng bộ đếm. Phân biệt nước chung, lượt chủ quân, quyền đánh thẻ và điểm rút bài. Ở [bản mã đối chiếu](https://github.com/3danhvu-art/co-vua-online/blob/3ee0e95259cf0d43efb2e059c65d07918fbbbc94/shared/src/weird/cards/play.ts#L84-L107), cờ `turnCard` còn chặn lá thứ hai và vẫn có giới hạn số lá đã đánh cả ván. [Năng lượng](https://github.com/3danhvu-art/co-vua-online/blob/3ee0e95259cf0d43efb2e059c65d07918fbbbc94/shared/src/weird/cards/catalog.ts#L24-L32) là điểm đổi lá (3 điểm hiển thị = 1 lá), không phải phí đánh thẻ. Đừng dùng hàng đợi hoạt ảnh để quyết định quyền đánh. Chốt riêng việc lá miễn lượt có thể giải chiếu hay không trước khi đổi luật chiếu hết.
+
+- **Mù:** Chỉ định một quân địch; không tốn lượt, bản đề xuất là 4 lượt địch. Quân vẫn đi bình thường, không chiếu và không ăn thành công. Nút ăn vẫn hiện; khi thử ăn thì đi lệch sang ô kề, nếu bị chặn thì dừng trước mục tiêu. Kiểm tra nước lệch không ăn nhầm, không để Vua mình bị chiếu, không kích hoạt thưởng ăn. Đề xuất giảm còn 2 lượt nếu miễn lượt chưa được duyệt; cần chốt ô lệch nào, cách xử khi hết ô hợp lệ và với quân khác kiểu di chuyển.
+
+- **Tăng Cường:** Một vùng 3×3 trong 4 lượt phe dùng, không tốn lượt; +1 vào thời lượng, stack hoặc tầm của buff trên quân trong vùng, kể cả địch và quái. Kiểm tra đứng sẵn, ra/vào và vùng chồng nhau. Quy tắc cộng một lần cho mỗi buff và danh sách buff đủ điều kiện cần chốt; không mặc định cộng vô hạn.
+
+- **Đánh Cắp:** Không tốn lượt, chọn một lá úp của đối thủ và rút; không cho nhìn loại lá trước khi chọn. Kiểm tra tay địch rỗng, tay mình đủ 5 lá, hàng chờ, thẻ cùng tên và dữ liệu từ cả hai phía. Giới hạn dùng ngay lá vừa cướp vẫn là đề xuất.
+
+- **Cấm Chiếu:** Toàn bàn 6 lượt chung; quân chiếu chịu Choáng 2 lượt phe của quân đó. Cần chốt ưu tiên khi đang chiếu, chiếu hết, mở đường chiếu hoặc chiếu đôi. Phương án đang xét: giữ nước chiếu hợp lệ và phạt sau, không tự tắt bản đồ chiếu. Chưa chốt phí lượt.
+
+- **Thẻ Đôi:** Không tốn lượt; cấp thêm một lượt dùng thẻ cho lần dùng thẻ tốn lượt tiếp theo. Làm rõ có cho giữ lượt sau lá thứ nhất để dùng lá thứ hai hay không; nếu có, kiểm tra mỗi lá chỉ bị trừ khỏi tay một lần và cả chuỗi chỉ kết thúc lượt một lần. Không tự thêm phí năng lượng. Giới hạn cộng dồn chưa chốt.
+
+- **May Rủi:** Hai xúc xắc. Tổng 2: phe mình mất lượt kế tiếp. Tổng 3–6: hàng 3 và 4 nhận Fear; còn phải chốt hướng tính hàng, phe chịu và thời lượng. Tổng 7–9: thêm một lượt dùng thẻ và +2 năng lượng. Tổng 10–11: thêm một lượt đi quân ngay. Tổng 12: chọn Tốt, Mã hoặc Tượng, đặt vào một ô trống hợp lệ trong ba hàng sân nhà. Kiểm tra khi đang bị chiếu, nước đầu tạo chiếu, ô đặt bị chặn và tải lại không được roll lại. Chưa tự chốt thẻ có tốn lượt hay nước đi thêm bị hạn chế không. Với hai xúc xắc sáu mặt công bằng, nhóm 3–6 có 14/36 kết quả; 7–9 có 15/36; 10–11 có 5/36; 2 và 12 mỗi nhóm 1/36.
+
+- **Thẻ Ma:** Chọn giả đánh một lá loại buff hoặc thêm thẻ, không dùng mẫu khống chế, dời ô hay nhóm khác; +2 năng lượng thật. Phần giả không tạo buff/thẻ thật. Kiểm tra hoạt ảnh, nhật ký và quyền xem của hai phía không lộ tay hoặc dựng trạng thái giả tồn tại ngoài hiệu ứng.
+
+- **Cấm:** Phe địch không thể dùng thẻ trong 3 lượt của họ. Việc lá này tốn lượt và không cho làm mới thời hạn là đề xuất, chưa chốt. Kiểm tra không khóa nhầm đi quân và thống nhất hành vi rút/nhận/xếp thẻ.
+
+- **Chống Đỡ:** Chọn một quân để chặn một lần tác động thời tiết, hiệu ứng hoặc khống chế; không chặn bị ăn hoặc chết trực tiếp do chiêu. Kiểm tra tiêu đúng một lần; đừng tự coi nó là Khiên hoặc Thanh Tẩy. Cần chốt từng nguồn hợp lệ, thứ tự với Ban Phước/Khiên và phí đánh nếu chưa có.
+
+# 4. Thứ tự làm VFX và UI
+
+**Đề xuất bắt đầu với Chống Đỡ.** Hiệu ứng ngắn nhưng có đủ bốn trạng thái cần đọc: nhận dấu, còn lượt đỡ, đỡ thành công và hết dấu. Dùng làm mẫu chung cho việc phân biệt VFX khi phát sinh với dấu duy trì trên quân. Sau đó làm từng mẫu một để duyệt trước khi ráp cả nhóm.
+
+## Đợt A: Thẻ và phản hồi trên quân
+
+- **Chống Đỡ:** Một vòng bảo hộ mỏng ôm thân quân; khi đỡ, vòng nứt một nhịp theo hướng tác động rồi tắt. Hình phải đủ khác Khiên, không nổ vòng khi bị ăn hoặc khi chiêu bỏ qua bảo hộ.
+- **Mù:** Dấu mắt bị che; cú ăn hụt có chuyển động chệch hướng, đi theo ô đáp hợp lệ. Không phát VFX trúng đòn, âm ăn quân hay dấu cộng năng lượng.
+- **Tăng Cường:** Viền góc cho vùng 3×3, biểu tượng +1 chỉ trên quân có buff liên quan; đồ họa trung tính vì cả hai phe và quái đều hưởng được.
+- **Cấm Chiếu:** Dấu luật đang chạy ở viền bàn, không phủ toàn mặt cờ. Hậu cảnh báo phạt cho đúng quân sau khi chốt cách tính quân chiếu; giữ chỉ báo chiếu chính.
+- **Cấm:** Niêm phong ở cụm bài của phe bị khóa, hiện số lượt còn lại. Không dùng lớp phủ khiến người chơi tưởng bàn cờ hoặc kéo quân cũng bị khóa.
+- **Đánh Cắp:** Lá úp rời tay đối thủ; không hé mặt, nhãn hoặc vị trí thật khi chọn. Chủ mới chỉ thấy lá đã đến tay theo quyền hiển thị.
+- **Thẻ Đôi:** Dấu hai thẻ trên cụm hành động để nhận ra quyền dùng đang chờ. Tách nó khỏi đồng hồ lượt và thanh năng lượng.
+- **May Rủi:** Hai xúc xắc tung một lần, hiện tổng trước phản hồi. Tách dấu Fear ở hàng mục tiêu, phần thưởng ở tay/thanh năng lượng, quyền đi thêm và chọn ô sinh quân; không giả lập kết quả chỉ bằng hoạt ảnh.
+- **Thẻ Ma:** Lá rời tay có hình của mẫu giả hợp lệ, không vẽ buff hay thẻ rút thật trên bàn/tay. Chỉ nhánh cộng năng lượng và lượt rút theo luật tài nguyên hiện có là thật.
+
+## Đợt B: Kỹ năng của quân
+
+- **Khiên / Phản Chấn:** Hai cảnh đối chiếu. Khiên vỡ và có chỉ báo tạm hạn chế bước; Phản Chấn bật xung ngược và đặt dấu Choáng trên kẻ tấn công, cả khi Break xuyên được.
+- **Dịch Chuyển:** Hai dấu đầu/cuối và hai quỹ đạo hoán đổi có thể đọc trong một nhịp; không dùng tín hiệu ăn quân.
+- **Ban Phước:** Vòng ban phước quanh thân các quân hợp lệ; phân biệt gỡ ngay với dấu bảo lưu một lần.
+- **Nghỉ Cái Đã:** Quân rời bàn vào khay dự bị, có đếm lượt phe sở hữu; chỉ báo vị trí về hợp lệ khi tới hạn.
+- **Trinh Thám:** Khi chọn quân, tách ray đi khỏi dấu cộng cận thân dùng để ăn/chiếu; không biến các ray đi thành ô tấn công.
+- **Con Bạc:** Xúc xắc trên quân và hàng chờ đọc theo thứ tự, ví dụ 3 → 2. Nước dùng hết hạn mức làm mất đúng mục đầu; không nhầm với hai xúc xắc của May Rủi.
+
+## Đợt C: Thời tiết
+
+- **Hư Không:** Cổng ghép cặp có ký hiệu riêng ngoài màu; một cảnh đáp thường và một cảnh kẹt/mất quân. Vết Rách tách rõ mặt vết đang hoạt động, đúng ô sẽ nở và nhịp đếm 2; không che dấu chiếu. Bóng có dấu trung lập và nhịp 4 lượt; phân biệt sinh định kỳ với sinh từ Vết Rách mà không cần nhìn nhật ký.
+- **Dịch Bệnh:** Mưa có cạnh vùng 2×2; axit báo giới hạn tầm, khói độc báo stack hướng tới 100 bằng ký hiệu khác. Vắc-xin có trạng thái ô riêng; làm hai cảnh cùng pha ăn 64 + 40 để thấy chết ở ô thường và hồi sạch ở ô cứu. Vua đạt 100 hiện khóa kỹ năng, không phát hoạt ảnh tử trận.
+
+## Chuẩn duyệt mỗi mẫu
+
+1. Dựng trên bàn WeirdChess thật; xem toàn bàn và cận cảnh 360 px, ở tốc độ thường, clip/GIF tối thiểu 24 fps. Chừa mặt quân và mép bàn; trạng thái trên quân ôm thân hoặc gắn đúng vị trí, không vươn qua hai ô. Có tín hiệu tĩnh khi giảm/tắt chuyển động.
+2. Tách 4 thời điểm: **chọn/hủy → chấp nhận → tác động → trạng thái còn lại/hết hạn**. Không phát hoạt ảnh thành công cho yêu cầu lỗi. Cập nhật logic và lưu trước, không đợi hoạt ảnh kết thúc mới ghi nước; dùng thứ tự hiển thị đủ rõ khi đánh nhiều lá miễn lượt.
+3. So hai góc nhìn nếu có bí mật. Chỉ đọc dữ liệu bên được phép thấy, đặc biệt với tay úp, Sương Mù, Trợ Quân và hiệu ứng đánh hụt. Không cho dấu, âm, VFX hay nhật ký làm lộ kiểu quân/thẻ.
+4. Mỗi mẫu ghi phiên bản luật, cảnh, kết quả mong đợi và trạng thái duyệt; bổ sung link GitHub tới nguồn/tài sản sau khi có bản được duyệt. Không phụ thuộc đường dẫn chat hay tệp riêng.
+
+# 5. Điểm phối hợp với kiểm thử độc lập
+
+Ưu tiên báo lại các ca thay đổi lượt/chiếu, cộng dồn kinh tế, ngưỡng độc khi ăn, hồi sinh kép, hiệu ứng hết hạn và rò thông tin; thử riêng Dời Ô/Phá Ô/Rút Ngắn với cặp cổng hoặc vùng thời tiết để không sinh hiệu ứng mồ côi. Ghi commit, seed, trạng thái ban đầu, chuỗi bước, hai góc nhìn và mong đợi/thực tế. Quyết định chưa chốt là câu hỏi thiết kế, không phải kết quả đã đạt. Không dùng nhánh tài liệu này để chạy test ván hay phát hành ngay.
