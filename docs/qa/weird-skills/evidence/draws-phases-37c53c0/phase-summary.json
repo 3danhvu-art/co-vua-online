@@ -1,0 +1,31 @@
+{
+  "commit": "37c53c0dd139e76ad06e136dac90b10a5a257449",
+  "suite": "Force Castle, paid/free cards and portal clocks",
+  "portalByMethod": {
+    "regular": {
+      "total": 256,
+      "arrivals": 256,
+      "expiriesCorrect": 256
+    },
+    "force-pass": {
+      "total": 256,
+      "arrivals": 0,
+      "expiriesCorrect": 256
+    },
+    "force-onto": {
+      "total": 256,
+      "arrivals": 256,
+      "expiriesCorrect": 256
+    }
+  },
+  "clockPassed": 768,
+  "totalSingleGateProbes": 768,
+  "turnCounterControls": {
+    "total": 8,
+    "passed": 8
+  },
+  "checkHandoff": {
+    "total": 2,
+    "passed": 2
+  }
+}

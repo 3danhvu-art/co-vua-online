@@ -1,0 +1,358 @@
+[
+  {
+    "case": "forced-pass",
+    "fen": "7k/6pp/8/8/8/8/P7/4K2R w K - 0 1",
+    "weather": "ice",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "e1",
+        "to": "g1",
+        "via": "forceCastle"
+      },
+      {
+        "from": "f1",
+        "to": "f1",
+        "via": "pass"
+      }
+    ],
+    "progress": [
+      {
+        "turn": "w",
+        "ply": 21,
+        "waiting": true,
+        "markerOwn": 3,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 0,
+        "not": "O-O [Force Castle]"
+      },
+      {
+        "turn": "b",
+        "ply": 22,
+        "waiting": false,
+        "markerOwn": 2,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 0,
+        "not": "…"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "forced-move",
+    "fen": "7k/6pp/8/8/8/8/P7/4K2R w K - 0 1",
+    "weather": "ice",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "e1",
+        "to": "g1",
+        "via": "forceCastle"
+      },
+      {
+        "from": "f1",
+        "to": "f2",
+        "via": "normal"
+      }
+    ],
+    "progress": [
+      {
+        "turn": "w",
+        "ply": 21,
+        "waiting": true,
+        "markerOwn": 3,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 0,
+        "not": "O-O [Force Castle]"
+      },
+      {
+        "turn": "b",
+        "ply": 22,
+        "waiting": false,
+        "markerOwn": 2,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 0,
+        "not": "Rf1-f2"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "paid",
+    "fen": "7k/6pp/8/8/8/8/P7/4K2R w K - 0 1",
+    "weather": "ice",
+    "seed": 7,
+    "actions": [
+      {
+        "card": "fog",
+        "hand": 0,
+        "targets": []
+      }
+    ],
+    "progress": [
+      {
+        "turn": "b",
+        "ply": 22,
+        "waiting": false,
+        "markerOwn": 2,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 1,
+        "not": "[fog]"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "free-then-move",
+    "fen": "7k/6pp/8/8/8/8/P7/4K2R w K - 0 1",
+    "weather": "ice",
+    "seed": 7,
+    "actions": [
+      {
+        "card": "cool",
+        "hand": 1,
+        "targets": [
+          "g7"
+        ]
+      },
+      {
+        "from": "a2",
+        "to": "a3"
+      }
+    ],
+    "progress": [
+      {
+        "turn": "w",
+        "ply": 21,
+        "waiting": false,
+        "markerOwn": 3,
+        "markerEnemy": 3,
+        "turnCard": true,
+        "played": 1,
+        "not": "[cool g7]"
+      },
+      {
+        "turn": "b",
+        "ply": 22,
+        "waiting": false,
+        "markerOwn": 2,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 1,
+        "not": "a2-a3"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "forced-pass",
+    "fen": "4k2r/p7/8/8/8/8/6PP/7K b k - 0 1",
+    "weather": "ice",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "e8",
+        "to": "g8",
+        "via": "forceCastle"
+      },
+      {
+        "from": "f8",
+        "to": "f8",
+        "via": "pass"
+      }
+    ],
+    "progress": [
+      {
+        "turn": "b",
+        "ply": 21,
+        "waiting": true,
+        "markerOwn": 3,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 0,
+        "not": "O-O [Force Castle]"
+      },
+      {
+        "turn": "w",
+        "ply": 22,
+        "waiting": false,
+        "markerOwn": 2,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 0,
+        "not": "…"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "forced-move",
+    "fen": "4k2r/p7/8/8/8/8/6PP/7K b k - 0 1",
+    "weather": "ice",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "e8",
+        "to": "g8",
+        "via": "forceCastle"
+      },
+      {
+        "from": "f8",
+        "to": "f7",
+        "via": "normal"
+      }
+    ],
+    "progress": [
+      {
+        "turn": "b",
+        "ply": 21,
+        "waiting": true,
+        "markerOwn": 3,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 0,
+        "not": "O-O [Force Castle]"
+      },
+      {
+        "turn": "w",
+        "ply": 22,
+        "waiting": false,
+        "markerOwn": 2,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 0,
+        "not": "Rf8-f7"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "paid",
+    "fen": "4k2r/p7/8/8/8/8/6PP/7K b k - 0 1",
+    "weather": "ice",
+    "seed": 7,
+    "actions": [
+      {
+        "card": "fog",
+        "hand": 0,
+        "targets": []
+      }
+    ],
+    "progress": [
+      {
+        "turn": "w",
+        "ply": 22,
+        "waiting": false,
+        "markerOwn": 2,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 1,
+        "not": "[fog]"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "free-then-move",
+    "fen": "4k2r/p7/8/8/8/8/6PP/7K b k - 0 1",
+    "weather": "ice",
+    "seed": 7,
+    "actions": [
+      {
+        "card": "cool",
+        "hand": 1,
+        "targets": [
+          "g2"
+        ]
+      },
+      {
+        "from": "a7",
+        "to": "a6"
+      }
+    ],
+    "progress": [
+      {
+        "turn": "b",
+        "ply": 21,
+        "waiting": false,
+        "markerOwn": 3,
+        "markerEnemy": 3,
+        "turnCard": true,
+        "played": 1,
+        "not": "[cool g2]"
+      },
+      {
+        "turn": "w",
+        "ply": 22,
+        "waiting": false,
+        "markerOwn": 2,
+        "markerEnemy": 3,
+        "turnCard": false,
+        "played": 1,
+        "not": "a7-a6"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "portal-check-handoff",
+    "fen": "7k/6p1/8/3r4/8/8/1P6/K7 w - - 0 1",
+    "seed": 7,
+    "mirror": false,
+    "actions": [
+      "b2-b3",
+      "a1-a2"
+    ],
+    "first": {
+      "turn": "w",
+      "ply": 19,
+      "attack": {
+        "over": false,
+        "turn": "w",
+        "check": true
+      },
+      "whiteMarker": 1,
+      "blackMarker": 2
+    },
+    "second": {
+      "turn": "b",
+      "ply": 20,
+      "whiteMarker": 0,
+      "blackMarker": 2
+    },
+    "pass": true
+  },
+  {
+    "case": "portal-check-handoff",
+    "fen": "k7/1p6/8/8/3R4/8/6P1/7K b - - 0 1",
+    "seed": 7,
+    "mirror": true,
+    "actions": [
+      "b7-b6",
+      "a8-a7"
+    ],
+    "first": {
+      "turn": "b",
+      "ply": 19,
+      "attack": {
+        "over": false,
+        "turn": "b",
+        "check": true
+      },
+      "whiteMarker": 1,
+      "blackMarker": 2
+    },
+    "second": {
+      "turn": "w",
+      "ply": 20,
+      "whiteMarker": 0,
+      "blackMarker": 2
+    },
+    "pass": true
+  }
+]

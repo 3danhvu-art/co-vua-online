@@ -15,3 +15,6 @@ Cập nhật 18/12/2026 (UTC+7). Đây là **nhánh báo cáo**, không phải b
 | [Force Castle: nước phụ chiếu hết thật](evidence/force-castle-37c53c0/README.md) | Hai cánh, hai màu, Khiên, Trợ Quân và đồng hồ lượt; 208 thế/2.384 ứng viên. |
 
 **Mục tra nhanh:** [số liệu, hành động và kết quả để đối chiếu](evidence/README.md). Chạm trần chạy không đồng nghĩa hòa. Dừng vì luật Lỗ Sâu chưa quy định không phải crash. Không lấy số liệu từ các thế được chọn để gây lỗi làm tỷ lệ gặp trong game thật. Mục tiêu kế tiếp chỉ dùng các luật đã chốt: không tự quyết thứ tự kích hoạt đồng thời của Lỗ Sâu hay ưu tiên của Struggle Round.
+
+### Kiểm bổ sung sau Force Castle
+- [Lặp thế, 50 nước và Force Castle × Lỗ Sâu](evidence/draws-phases-37c53c0/README.md) · 5.000 ván chu kỳ, 560 ca Dịch Bệnh, 768 ca cổng; hai lỗi mở, không sửa mã.
