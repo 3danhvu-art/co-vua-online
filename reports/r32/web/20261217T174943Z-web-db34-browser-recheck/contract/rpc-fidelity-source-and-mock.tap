@@ -1,0 +1,72 @@
+TAP version 13
+# Subtest: SQL source provenance attests v2 and owner-quote product ordering (static only)
+ok 1 - SQL source provenance attests v2 and owner-quote product ordering (static only)
+  ---
+  duration_ms: 6.009934
+  type: 'test'
+  ...
+# {"status":"source-only","migration":"d2c980c4c5fae2d503a0acf7adddea612cfcf283a4896455c5fdcac71690a7ce","webTree":"9488e6029a32b4801474292bf529146c6e0e7b11","sqlTree":"80a38eae8251ca3435fd6af0d0e383e0adc9836c"}
+# Subtest: auth and valid same-owner expectation are checked before touching either fixture map
+ok 2 - auth and valid same-owner expectation are checked before touching either fixture map
+  ---
+  duration_ms: 1.811898
+  type: 'test'
+  ...
+# Subtest: same paid bundle returns exact original UUID, items and debit in pause and reopen
+ok 3 - same paid bundle returns exact original UUID, items and debit in pause and reopen
+  ---
+  duration_ms: 0.237228
+  type: 'test'
+  ...
+# 4 exact same-request replies; no path reached new-write admission
+# Subtest: same paid chest and historical ledger-only response remain exact
+ok 4 - same paid chest and historical ledger-only response remain exact
+  ---
+  duration_ms: 0.219822
+  type: 'test'
+  ...
+# Subtest: cancelled exact UUID wins with mismatched, expired, foreign or absent quote in both states
+ok 5 - cancelled exact UUID wins with mismatched, expired, foreign or absent quote in both states
+  ---
+  duration_ms: 0.494807
+  type: 'test'
+  ...
+# Subtest: different product kind or SKU is a protocol rejection even while paused or stale
+ok 6 - different product kind or SKU is a protocol rejection even while paused or stale
+  ---
+  duration_ms: 0.19851
+  type: 'test'
+  ...
+# Subtest: unknown, missing or other owner quote does not turn a historical receipt into a checkout success
+ok 7 - unknown, missing or other owner quote does not turn a historical receipt into a checkout success
+  ---
+  duration_ms: 0.539785
+  type: 'test'
+  ...
+# Subtest: actor B with matching own expectation does not receive actor A result for the same UUID
+ok 8 - actor B with matching own expectation does not receive actor A result for the same UUID
+  ---
+  duration_ms: 0.27197
+  type: 'test'
+  ...
+# Subtest: new request follows pause, presence, then policy revision before expiry or terms
+ok 9 - new request follows pause, presence, then policy revision before expiry or terms
+  ---
+  duration_ms: 0.474887
+  type: 'test'
+  ...
+# Subtest: test fixture rejects a malformed historical cancellation or paid requestId
+ok 10 - test fixture rejects a malformed historical cancellation or paid requestId
+  ---
+  duration_ms: 1.182086
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178.016022

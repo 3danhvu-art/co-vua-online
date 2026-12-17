@@ -1,0 +1,5 @@
+language	pending_lane	result	buy_enabled	receipt_reads	resolutions	quote_calls	purchase_calls
+vi	chest	PASS_JS_DOM	false	2	1	0	0
+vi	bundle	PASS_JS_DOM	false	2	1	0	0
+en-US	chest	PASS_JS_DOM	false	2	1	0	0
+en-US	bundle	PASS_JS_DOM	false	2	1	0	0

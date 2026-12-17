@@ -1,0 +1,90 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: DB34 frozen Web B3 browser recheck (Chromium + isolated corrected mock)
+    # Subtest: paused-first-view
+    ok 1 - paused-first-view
+      ---
+      duration_ms: 861.553785
+      type: 'test'
+      ...
+    # Subtest: receipt-only-missing
+    ok 2 - receipt-only-missing
+      ---
+      duration_ms: 496.118131
+      type: 'test'
+      ...
+    # Subtest: receipt-only-old_route
+    ok 3 - receipt-only-old_route
+      ---
+      duration_ms: 411.002018
+      type: 'test'
+      ...
+    # Subtest: receipt-only-malformed
+    ok 4 - receipt-only-malformed
+      ---
+      duration_ms: 372.545744
+      type: 'test'
+      ...
+    # Subtest: paused-legacy-amounts-no-prize
+    ok 5 - paused-legacy-amounts-no-prize
+      ---
+      duration_ms: 386.743773
+      type: 'test'
+      ...
+    # Subtest: paused-owner-resolve-and-reload
+    ok 6 - paused-owner-resolve-and-reload
+      ---
+      duration_ms: 1184.113525
+      type: 'test'
+      ...
+    # Subtest: repeat-quote-only-one-v2-confirmation
+    ok 7 - repeat-quote-only-one-v2-confirmation
+      ---
+      duration_ms: 1328.826787
+      type: 'test'
+      ...
+    # Subtest: pause-visible-discards-open-valid-quote-reopen
+    ok 8 - pause-visible-discards-open-valid-quote-reopen
+      ---
+      duration_ms: 1060.380877
+      type: 'test'
+      ...
+    # Subtest: still-valid-old-quote-server-rejects-after-cycle
+    ok 9 - still-valid-old-quote-server-rejects-after-cycle
+      ---
+      duration_ms: 770.709908
+      type: 'test'
+      ...
+    # Subtest: paid-before-pause-lost-response-and-newer-credit
+    ok 10 - paid-before-pause-lost-response-and-newer-credit
+      ---
+      duration_ms: 1134.21747
+      type: 'test'
+      ...
+    # Subtest: unknown-mode-pending-en-US
+    ok 11 - unknown-mode-pending-en-US
+      ---
+      duration_ms: 859.959326
+      type: 'test'
+      ...
+    # Subtest: unknown-mode-pending-vi
+    ok 12 - unknown-mode-pending-vi
+      ---
+      duration_ms: 853.053425
+      type: 'test'
+      ...
+    1..12
+ok 1 - DB34 frozen Web B3 browser recheck (Chromium + isolated corrected mock)
+  ---
+  duration_ms: 9870.551799
+  type: 'test'
+  ...
+1..1
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10392.634819

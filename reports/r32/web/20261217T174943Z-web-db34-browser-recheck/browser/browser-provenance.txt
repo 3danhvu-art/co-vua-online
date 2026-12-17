@@ -1,0 +1,10 @@
+ui_tree=9488e6029a32b4801474292bf529146c6e0e7b11
+node=22.24.0
+0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1  run-copy/package-lock.json
+
+web_patch_sha256=aa9b2e436f2b139e7e5f6d98d4ba47ffdf6da944e11694892e025433b1ed652a
+mock_checkout_contract_sha256=8efd45deccdab713e0d34f406e26a568f698a3408e23469693e9b15b51a6056b
+historical_run_20261217T172546Z=unchanged
+chromium=158.0.8127.0
+vitest_or_native_sql_in_this_browser_lane=not_run
+7e0b8497e0a8598db046e69132411592099d48094a27aa4644f48738c135da0a  run-copy/web/dist/assets/app-Dwq4zbmf.js

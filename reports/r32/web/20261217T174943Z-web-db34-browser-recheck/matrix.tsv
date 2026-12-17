@@ -1,0 +1,8 @@
+Case	Scope	Result
+Previous missing-RPC / Later checks	Historical Chromium	FAIL retained, see pinned prior TAP links
+First new paid-case locator	Chromium corrected fixture	TIMEOUT retained; no product failure inferred
+Final browsing groups	Chromium / Auth and RPC mock	12/12 subtests, exit 0 (13/13 including suite parent)
+Canonical committed / cancelled across mode transitions	Static SQL + Node fixture	10/10 inclusive of static SQL check
+Vietnamese / English pending with unknown mode	Focused component tests / mock	4/4; misleading read-only wording confirmed, no purchase
+Chrome through real GoTrue / PostgREST / DB34	Full stack	NOT RUN in AI Web; separate AI App lane
+B3 / W04 / Gate 01	Release	NOT APPROVED; Gate 01 BLOCKED

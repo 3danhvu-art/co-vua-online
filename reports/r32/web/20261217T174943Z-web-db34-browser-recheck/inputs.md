@@ -1,0 +1,6 @@
+# Đầu vào đã đối chiếu
+
+- Đọc [quyết định điều phối](https://github.com/3danhvu-art/co-vua-online/blob/869d3c83c0cfb312758e16c76207f03bddfa532f/reports/r32/coordinator/shop-compatibility-review.md) và README ở đầu nhánh `869d3c83c0cfb312758e16c76207f03bddfa532f`, tree `fdb54c65dacae1ea1710f978ce3b1a60601dd4c8`.
+- [Dựng bản sao](reproduce-pinned-web.sh) đã được đối chứng: bốn manifest của điều phối (tám patch), 40 SHA-256 gói B3, apply-check trên cả hai gốc và 34/34 SQL. Tree SQL DB34 `80a38eae8251ca3435fd6af0d0e383e0adc9836c` chỉ dùng làm chuẩn so hợp đồng; không chạy SQL ở lượt Chromium này.
+- Web gốc DB34 toàn repo `9488e6029a32b4801474292bf529146c6e0e7b11`, subtree web `cf21953e0362ae4738cceab60f3cff101ff19fdd`. Không chỉnh Web/SQL hoặc tám patch. Điều chỉnh chỉ ở bộ kiểm thử lượt mới.
+- [Lượt FAIL đầu](https://github.com/3danhvu-art/co-vua-online/blob/87442181fe231352d5061db53227f0dc83e8a045/reports/r32/web/20261217T172546Z-web-shop-compatibility/browser/first.tap) (thiếu RPC hiển thị cần cập nhật) và [lượt FAIL sau](https://github.com/3danhvu-art/co-vua-online/blob/87442181fe231352d5061db53227f0dc83e8a045/reports/r32/web/20261217T172546Z-web-shop-compatibility/browser/contract-fidelity.tap) (nút en-US `Not now`, không phải `Later`) giữ nguyên tại commit cũ, cả hai mã thoát 1.

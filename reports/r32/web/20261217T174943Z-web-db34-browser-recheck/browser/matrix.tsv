@@ -1,0 +1,13 @@
+id	status	modeReads	policyRevision	quoteReads	quoteIds	checkoutAttempts	checkoutRequestIds	debits	ledgerDeltas	balance	grantedItems	receiptReads	resolverCalls	postCancelCount	legacyWrites
+paused-first-view	PASS	1	1	0	0	[]	0	0	[]	60000	0	0	0	0	0
+receipt-only-missing	PASS	1	1	0	0	[]	0	0	[]	60000	0	0	0	0	0
+receipt-only-old_route	PASS	1	1	0	0	[]	0	0	[]	60000	0	0	0	0	0
+receipt-only-malformed	PASS	1	1	0	0	[]	0	0	[]	60000	0	0	0	0	0
+paused-legacy-amounts-no-prize	PASS	1	1	0	0	[]	0	0	[]	56750	0	1	0	0	0
+paused-owner-resolve-and-reload	PASS	2	1	0	0	[]	0	0	[]	60000	0	3	1	1	0
+repeat-quote-only-one-v2-confirmation	PASS	1	1	2	2	"[""committed""]"	1	1	[-32000]	28000	5	0	0	0	0
+pause-visible-discards-open-valid-quote-reopen	PASS	3	3	2	2	"[""committed""]"	1	1	[-32000]	28000	5	0	0	0	0
+still-valid-old-quote-server-rejects-after-cycle	PASS	1	3	2	2	"[""quote_changed""]"	1	0	[]	60000	0	0	0	0	0
+paid-before-pause-lost-response-and-newer-credit	PASS	2	2	1	1	"[""committed""]"	1	1	[-32000,25]	28025	5	1	0	0	0
+unknown-mode-pending-en-US	PASS	1	1	0	0	[]	0	0	[]	60000	0	2	1	1	0
+unknown-mode-pending-vi	PASS	1	1	0	0	[]	0	0	[]	60000	0	2	1	1	0

@@ -1,0 +1,13 @@
+reports_input=869d3c83c0cfb312758e16c76207f03bddfa532f
+web_tree=9488e6029a32b4801474292bf529146c6e0e7b11
+tracked_source_diff=none
+harness=new untracked test only
+node=v22.24.0
+exit=0
+network isolation: only lo; no external interface/routes
+✓ src/shop/db34-copy-review.qa.test.tsx > DB34 copy: vi > chest: read-only copy and explicit owner resolution coexist without permitting a buy
+✓ src/shop/db34-copy-review.qa.test.tsx > DB34 copy: vi > checkout: read-only copy and explicit owner resolution coexist without permitting a buy
+✓ src/shop/db34-copy-review.qa.test.tsx > DB34 copy: en-US > chest: read-only copy and explicit owner resolution coexist without permitting a buy
+✓ src/shop/db34-copy-review.qa.test.tsx > DB34 copy: en-US > checkout: read-only copy and explicit owner resolution coexist without permitting a buy
+Test Files  1 passed (1)
+Tests  4 passed (4)

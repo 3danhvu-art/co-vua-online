@@ -1,0 +1,101 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: DB34 frozen Web B3 browser recheck (Chromium + isolated corrected mock)
+    # Subtest: paused-first-view
+    ok 1 - paused-first-view
+      ---
+      duration_ms: 422.677718
+      type: 'test'
+      ...
+    # Subtest: receipt-only-missing
+    ok 2 - receipt-only-missing
+      ---
+      duration_ms: 362.488218
+      type: 'test'
+      ...
+    # Subtest: receipt-only-old_route
+    ok 3 - receipt-only-old_route
+      ---
+      duration_ms: 343.607382
+      type: 'test'
+      ...
+    # Subtest: receipt-only-malformed
+    ok 4 - receipt-only-malformed
+      ---
+      duration_ms: 416.302536
+      type: 'test'
+      ...
+    # Subtest: paused-legacy-amounts-no-prize
+    ok 5 - paused-legacy-amounts-no-prize
+      ---
+      duration_ms: 354.220822
+      type: 'test'
+      ...
+    # Subtest: paused-owner-resolve-and-reload
+    ok 6 - paused-owner-resolve-and-reload
+      ---
+      duration_ms: 1041.279502
+      type: 'test'
+      ...
+    # Subtest: repeat-quote-only-one-v2-confirmation
+    ok 7 - repeat-quote-only-one-v2-confirmation
+      ---
+      duration_ms: 1266.195708
+      type: 'test'
+      ...
+    # Subtest: pause-visible-discards-open-valid-quote-reopen
+    ok 8 - pause-visible-discards-open-valid-quote-reopen
+      ---
+      duration_ms: 1003.11979
+      type: 'test'
+      ...
+    # Subtest: still-valid-old-quote-server-rejects-after-cycle
+    ok 9 - still-valid-old-quote-server-rejects-after-cycle
+      ---
+      duration_ms: 788.621549
+      type: 'test'
+      ...
+    # Subtest: paid-before-pause-lost-response-and-newer-credit
+    not ok 10 - paid-before-pause-lost-response-and-newer-credit
+      ---
+      duration_ms: 20030.993484
+      type: 'test'
+      location: '<scratch>/browser-acceptance.cjs:289:11'
+      failureType: 'testTimeoutFailure'
+      error: 'test timed out after 20000ms'
+      code: 'ERR_TEST_FAILURE'
+      stack: |-
+        async run (<scratch>/browser-acceptance.cjs:289:3)
+        async TestContext.<anonymous> (<scratch>/browser-acceptance.cjs:396:3)
+      ...
+    # Subtest: unknown-mode-pending-en-US
+    ok 11 - unknown-mode-pending-en-US
+      ---
+      duration_ms: 1175.960925
+      type: 'test'
+      ...
+    # Subtest: unknown-mode-pending-vi
+    ok 12 - unknown-mode-pending-vi
+      ---
+      duration_ms: 1001.392556
+      type: 'test'
+      ...
+    1..12
+not ok 1 - DB34 frozen Web B3 browser recheck (Chromium + isolated corrected mock)
+  ---
+  duration_ms: 28356.421587
+  type: 'test'
+  location: '<scratch>/browser-acceptance.cjs:278:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 13
+# suites 0
+# pass 11
+# fail 1
+# cancelled 1
+# skipped 0
+# todo 0
+# duration_ms 29051.558819
