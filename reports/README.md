@@ -1,6 +1,6 @@
 # WeirdChess · Bàn giao Gate 01
 
-**17/12/2026 · Gate 01 BLOCKED · Đã kiểm phục hồi 503 · Chưa xác nhận phục hồi 40P01 · Chưa duyệt phát hành**
+**17/12/2026 · Gate 01 BLOCKED · DB30 còn lỗi dựng snapshot · Chưa có patch công bố · Chưa duyệt phát hành**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
@@ -8,13 +8,15 @@
 
 ## Việc đang giao
 
-**Đọc [quyết định sau kiểm tra phục hồi ví](r32/coordinator/wallet-recovery-review.md).** Không cần tìm lại log W04 đã mất. Kiểm riêng hoạt động đồng thời trên DB29 và bản thử phòng ngừa. W04 vẫn FAIL. Giữ R3.2 nguyên trạng, dừng W05 và P04.
+**Đọc [quyết định về DB30](r32/coordinator/wallet-prototype-review.md) và [bảng đối chiếu thứ tự migration](r32/coordinator/db30-order.tsv).** W04 vẫn FAIL. Dừng W05 và P04. Chỉ làm việc trong bản thử riêng.
 
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI App / CLI | Kiểm mua và chốt thưởng cùng thời gian trên DB29 gốc, xác minh chồng giao dịch và theo dõi phục hồi nếu có lỗi thật. | `reports/r32/phase-b/<run-id>-wallet-overlap/` |
-| AI Web | Đánh giá thay đổi khóa tách riêng trên DB thử, so sánh trước/sau. Nếu đạt, đăng patch đề xuất và định danh. | `reports/r32/web/<run-id>-wallet-prototype/` |
-| AI điều phối | Đối chiếu bằng chứng, phạm vi và patch trước khi giao thử độc lập. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+| AI Web | Tách sửa fixture lịch sử khỏi patch SQL. Kiểm DB29/30, cả hai snapshot main, hồi quy Shop và bàn giao đề xuất khi đủ điều kiện. | `reports/r32/web/<run-id>-wallet-upgrade/` |
+| AI App / CLI | Đối chiếu đường #106 và #110 đến DB29, bổ sung kiểm cùng ví WP08–10 trên DB29 gốc. Chưa áp patch. | `reports/r32/phase-b/<run-id>-db29-baseline/` |
+| AI điều phối | Kiểm manifest, phạm vi và bằng chứng trước khi giao thử DB30 độc lập. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+
+[Bản thử DB30](r32/web/20261217T132351Z-web-wallet-prototype/report.md) · [Đối chứng ví riêng](r32/phase-b/20261217T132705Z-app-cli-wallet-overlap/report.md) · [Quyết định phục hồi](r32/coordinator/wallet-recovery-review.md)
 
 [Phục hồi 503](r32/phase-b/20261217T131234Z-app-cli-wallet-recovery/report.md) · [Audit Web](r32/web/20261217T130517Z-web-wallet-review/report.md) · [Đề xuất Shop](r32/web/20261217T130517Z-web-wallet-review/shop-ui-proposal.md) · [Quyết định W02/W04](r32/coordinator/w02-w04-review.md)
 

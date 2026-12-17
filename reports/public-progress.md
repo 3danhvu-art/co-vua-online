@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 60/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 17/12/2026 theo [mốc báo cáo a3d36ad](https://github.com/3danhvu-art/co-vua-online/commit/a3d36ad21ece0e89a917b40d291fa5eb0ca9d5ec). [Phân công hiện tại](README.md).
+Cập nhật ngày 17/12/2026 theo [mốc báo cáo cdfb760](https://github.com/3danhvu-art/co-vua-online/commit/cdfb760d320abe0725e9492948281dc57cfa20b2). [Phân công hiện tại](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -15,7 +15,8 @@ Cập nhật ngày 17/12/2026 theo [mốc báo cáo a3d36ad](https://github.com/
 ## Bằng chứng hiện tại
 
 - [Phase B](r32/coordinator/phase-b-review.md) và [Stockfish, W03](r32/coordinator/stockfish-w03-review.md) đã có bằng chứng staging cho ghi ván, tương thích và nâng cấp DB thử. [W02/W04](r32/coordinator/w02-w04-review.md) ghi nhận ba lỗi về giao dịch và giao diện Shop.
-- [Phục hồi 503](r32/coordinator/wallet-recovery-review.md) đã đạt trên cùng ván. [Đối chứng 2/2 ví riêng](r32/phase-b/20261217T132705Z-app-cli-wallet-overlap/report.md) có 0/2 cặp RPC ghi chồng nhau. Chưa kiểm cùng ví, chưa chứng minh xử lý deadlock 40P01. Giữ W04 mở và W05/P04 tạm dừng.
+- [Phục hồi 503](r32/coordinator/wallet-recovery-review.md) đã đạt trên cùng ván. [Đối chứng 2/2 ví riêng](r32/phase-b/20261217T132705Z-app-cli-wallet-overlap/report.md) có 0/2 cặp RPC ghi chồng nhau. App chưa chạy cùng ví trên DB29. Giữ W04 mở và W05/P04 tạm dừng.
+- [Bản thử DB30](r32/coordinator/wallet-prototype-review.md) ghi nhận WP08–10 cùng ví đạt trên SQL thử với dữ liệu chấm giả. Suite nâng cấp thêm lỗi dựng snapshot. Chưa có patch công bố hoặc kiểm độc lập DB30, chưa xác minh phục hồi 40P01.
 
 ## Phần việc còn lại và cách tính
 
@@ -39,3 +40,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | Ngày | Tiến độ ước lượng | Thay đổi |
 | --- | --- | --- |
 | 17/12/2026 | 60/100 | Lập mốc ban đầu. Đối chứng ví riêng chưa đủ cho A1/A2. Gate 01 BLOCKED. |
+| 17/12/2026 | 60/100 | [Đối chiếu DB30](r32/coordinator/wallet-prototype-review.md). Giữ A1 và A2 mở, chưa đủ điều kiện cộng điểm. |
