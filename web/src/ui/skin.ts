@@ -81,3 +81,50 @@ export function pickMinimalScene(root: HTMLElement = document.documentElement, r
 export function skinTheme(root: HTMLElement = document.documentElement, registry: Record<string, SkinDef> = SKINS): 'dark' | 'light' | null {
   return getSkin(root.dataset.skin, registry).baseTheme;
 }
+
+/**
+ * Shop v2: skin bán lẻ theo 4 phần. Mỗi phần giữ hiệu ứng của nó (không tắt được):
+ *   background: ảnh nền trang, màu giao diện, hoạt ảnh nền (PageAmbience), nút Ngày/Đêm.
+ *   board: ô cờ, cảnh bàn (Horrorfic), hiệu ứng chiến thắng của bàn, hiệu ứng nền bàn (ambient).
+ *   pieces: hình quân, hiệu ứng đi, ăn, phong cấp, chiếu, chiếu hết, chờ (idle) và chiến thắng của quân.
+ *   frame: khung bàn cờ (--board-frame).
+ */
+export const SKIN_PARTS = ['background', 'board', 'pieces', 'frame'] as const;
+export type SkinPart = (typeof SKIN_PARTS)[number];
+export type Loadout = Record<SkinPart, string>;
+
+const PARTS_KEY = 'wc-skin-parts';
+
+export const uniformLoadout = (id: string): Loadout => ({ background: id, board: id, pieces: id, frame: id });
+
+/** Chuẩn hoá: phần lạ hoặc thiếu lấy theo nền, nền lạ thành default. */
+export function normalizeLoadout(value: Partial<Record<string, unknown>> | null | undefined, registry: Record<string, SkinDef> = SKINS): Loadout {
+  const pick = (v: unknown, fallback: string) => (typeof v === 'string' && Object.hasOwn(registry, v) ? v : fallback);
+  const background = pick(value?.background, 'default');
+  return {
+    background,
+    board: pick(value?.board, background),
+    pieces: pick(value?.pieces, background),
+    frame: pick(value?.frame, background),
+  };
+}
+
+export function loadLoadout(storage: Storage = localStorage, registry: Record<string, SkinDef> = SKINS): Loadout {
+  const background = loadSkinId(storage, registry);
+  try {
+    const raw = storage.getItem(PARTS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    return normalizeLoadout({ ...parsed, background }, registry);
+  } catch {
+    return uniformLoadout(background);
+  }
+}
+
+export function saveLoadout(loadout: Loadout, storage: Storage = localStorage, registry: Record<string, SkinDef> = SKINS): void {
+  saveSkinId(loadout.background, storage, registry);
+  try {
+    storage.setItem(PARTS_KEY, JSON.stringify(normalizeLoadout(loadout, registry)));
+  } catch {
+    // localStorage bị chặn.
+  }
+}

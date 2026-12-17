@@ -1,8 +1,10 @@
 import learning from './learning/vi';
 import social from './social/vi';
+import shop from './shop/vi';
 const messages = {
   ...learning,
   ...social,
+  ...shop,
   "settings.audio": "Âm thanh",
   "settings.soundPack": "Bộ hiệu ứng âm thanh",
   "soundPack.chess-electronic": "Điện tử",
@@ -705,7 +707,7 @@ const messages = {
   "ledger.balanceAfter": "Còn {0}",
   "ledger.reason.game_result": "Kết quả ván rank",
   "ledger.reason.game_analysis": "Chấm nước đi ván rank",
-  "ledger.reason.purchase": "Mua skin {0}",
+  "ledger.reason.purchase": "Mua {0}",
   "ledger.reason.event": "Sự kiện",
   "ledger.reason.topup": "Nạp Wpoint",
   "ledger.reason.refund": "Hoàn Wpoint",

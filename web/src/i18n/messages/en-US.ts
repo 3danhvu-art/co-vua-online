@@ -1,10 +1,12 @@
 import learning from './learning/en-US';
 import social from './social/en-US';
+import shop from './shop/en-US';
 import type { Messages } from './vi';
 
 export default {
   ...learning,
   ...social,
+  ...shop,
   "settings.audio": "Audio",
   "settings.soundPack": "Sound effects pack",
   "soundPack.chess-electronic": "Electronic",
@@ -707,7 +709,7 @@ export default {
   "ledger.balanceAfter": "Balance {0}",
   "ledger.reason.game_result": "Ranked game result",
   "ledger.reason.game_analysis": "Ranked game analysis",
-  "ledger.reason.purchase": "Bought skin {0}",
+  "ledger.reason.purchase": "Bought {0}",
   "ledger.reason.event": "Event",
   "ledger.reason.topup": "Wpoint top-up",
   "ledger.reason.refund": "Wpoint refund",

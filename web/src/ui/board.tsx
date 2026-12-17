@@ -9,7 +9,7 @@ import { usePixelBoardDrag } from './usePixelBoardDrag';
 import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
 import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, pieceSrcFor, type PieceCode, type Side } from './game-data';
-import { useSkin } from './SkinProvider';
+import { usePartAttrs, useSkin } from './SkinProvider';
 import { HORRORFIC, NGUYET_NHAT, SKINS } from './skin';
 import { MinimalistIdleArt } from './skins/MinimalistIdleArt';
 import { MinimalistTrail, useMinimalistShot } from './skins/MinimalistTrail';
@@ -106,9 +106,16 @@ export default function PixelBoard({
   label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, dragGhosts = false, pickedSquares = [], horrorficMatch,
 }: Props) {
   const { t } = useLocale();
-  const equippedSkin = useSkin().skin.id;
-  const own = showcaseSkin ?? equippedSkin;
-  const horrorfic = own === HORRORFIC;
+  const { parts } = useSkin();
+  // Phần bộ quân: hình quân và hiệu ứng của quân. Phần bàn: ô, cảnh bàn, chiến thắng của bàn. Phần khung: khung.
+  const own = showcaseSkin ?? parts.pieces.id;
+  const boardSkin = showcaseSkin ?? parts.board.id;
+  const frameSkin = showcaseSkin ?? parts.frame.id;
+  const boardAttrs = usePartAttrs(showcaseSkin ? parts.background : parts.board);
+  const frameAttrs = usePartAttrs(showcaseSkin ? parts.background : parts.frame);
+  const horrorfic = boardSkin === HORRORFIC;
+  const horrorficPieces = own === HORRORFIC;
+  const horrorficFrame = frameSkin === HORRORFIC;
   const landing = useOneShot(fx?.id);
   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
@@ -119,9 +126,9 @@ export default function PixelBoard({
   const blackSkin = sideSkins?.b ?? own;
   const nguyet = whiteSkin === NGUYET_NHAT || blackSkin === NGUYET_NHAT;
   const minimalist = whiteSkin === 'minimalist' || blackSkin === 'minimalist';
-  const prefs = useHorrorficPreferences(horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC || nguyet || minimalist);
+  const prefs = useHorrorficPreferences(horrorfic || horrorficPieces || horrorficFrame || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC || nguyet || minimalist);
   useNguyetWarmup(nguyet && prefs.motion && !horrorficMatch?.review && !horrorficMatch?.historical);
-  useHorrorficWarmup(horrorfic && prefs.motion && !horrorficMatch?.review);
+  useHorrorficWarmup((horrorfic || horrorficPieces) && prefs.motion && !horrorficMatch?.review);
   const resultFx = useHorrorficResult({
     active: horrorfic, contract: horrorficMatch, inferred: winnerOf(result, resultSide), perspective: resultSide,
     motion: prefs.motion, settleMs: fx?.promote ? 1200 : fx?.capture ? 1180 : fx ? 180 : 0,
@@ -155,6 +162,7 @@ export default function PixelBoard({
   const matedSquare = mated ? kingOf(mated) : undefined;
   const fxBySquare = boardFx({
     own,
+    board: boardSkin,
     sideSkins,
     landed: landing && fx && mover ? { to: fx.to, side: mover, capture: fx.capture, promote: !!fx.promote } : null,
     check: fx?.check && checkedKing ? { square: fx.check, by: checkedKing[0] === 'w' ? 'b' : 'w' } : null,
@@ -215,8 +223,9 @@ export default function PixelBoard({
 
 
   return (
-    <div className="wcb-frame" data-horrorfic={horrorfic || undefined} data-minimalist={own === 'minimalist' || undefined}>
+    <div className="wcb-frame" {...frameAttrs} data-horrorfic={horrorficFrame || undefined} data-board-horrorfic={horrorfic || undefined} data-minimalist={frameSkin === 'minimalist' || undefined}>
       <div
+        {...boardAttrs}
         className="wcb"
         onPointerLeave={onSquarePreview && (() => onSquarePreview(null))}
         onBlur={onSquarePreview && ((event) => {
@@ -286,7 +295,7 @@ export default function PixelBoard({
               onPointerDown={(event) => {
                 const moved = dragGhosts ? phantom ?? piece : piece;
                 const image = moved ? visibleSprite(moved) : undefined;
-                drag.onPointerDown(event, sq, image && horrorfic && !phantom && piece?.[1] === 'p' && zombie
+                drag.onPointerDown(event, sq, image && horrorficPieces && !phantom && piece?.[1] === 'p' && zombie
                   ? image.replace(/p\.png$/, 'z.png')
                   : image);
               }}
@@ -309,7 +318,7 @@ export default function PixelBoard({
                     ? <MinimalistIdleArt sprite={piece} src={visibleSprite(piece)} square={sq} className="px"
                       active={prefs.motion && !viewing && !result && !(landing && (fx?.to === sq || fx?.check === sq)) &&
                         activeTrail?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />
-                    : horrorfic ? <HorrorficPiece code={piece} zombie={zombie} className="px" square={sq} motion={prefs.motion && !viewing && resultFx.outcome === undefined && arrival?.to !== sq} />
+                    : horrorficPieces ? <HorrorficPiece code={piece} zombie={zombie} className="px" square={sq} motion={prefs.motion && !viewing && resultFx.outcome === undefined && arrival?.to !== sq} />
                     : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
@@ -329,9 +338,9 @@ export default function PixelBoard({
           onDone={endTrail} />}
         {renderResult(false)}
       </div>
-      {horrorfic && <><HorrorficFrame env={env} /><HorrorficSceneAccent {...env} /></>}
+      {horrorficFrame && <><HorrorficFrame env={env} /><HorrorficSceneAccent {...env} /></>}
       {overlay}
-      <AmbientLayer skin={own} />
+      <AmbientLayer skin={boardSkin} />
       <div className="wcb-floats" aria-hidden>
         {floats.map((f) => {
           const { col, row } = coords(f.square, orientation);

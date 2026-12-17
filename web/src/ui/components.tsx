@@ -2,7 +2,7 @@ import { LanguagePicker, useLocale } from '../i18n/LocaleProvider';
 /** Shared WeirdChess chrome: icons, avatar, top bar, theme toggle. */
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router';
-import { AVATAR_PIECE, type AvatarId, type FrameId } from '../app/profileLook';
+import { avatarSrc, type AvatarId, type FrameId, isShopFrame } from '../app/profileLook';
 import type { Theme } from './theme';
 import { useSkin } from './SkinProvider';
 
@@ -67,11 +67,11 @@ export function ProfileAvatar({ name, avatar = 'auto', frame = 'none', size = 56
 }) {
   const { t } = useLocale();
   return (
-    <span className="wc-frame" data-frame={frame}>
+    <span className="wc-frame" data-frame={frame} data-shop-frame={isShopFrame(frame) || undefined}>
       {avatar === 'auto' ? (
         <PixelAvatar name={name} size={size} />
       ) : (
-        <img className="wc-avatar wc-avatar-piece" src={`/art/pieces/w${AVATAR_PIECE[avatar]}.png`} width={size} height={size} alt={t('avatarFor0', name)} />
+        <img className="wc-avatar wc-avatar-piece" src={avatarSrc(avatar) ?? ''} width={size} height={size} alt={t('avatarFor0', name)} />
       )}
     </span>
   );
