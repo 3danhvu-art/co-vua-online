@@ -1,0 +1,1001 @@
+id	group	seed	flipped	treatment	result	winner	acceptedActions
+2000	PROMO	700001	false	false	checkmate	w	1
+2001	PROMO	700001	true	false	checkmate	b	1
+2002	PROMO	700001	false	true	insufficient		38
+2003	PROMO	700001	true	true	insufficient		38
+2004	PROMO	700002	false	false	checkmate	w	1
+2005	PROMO	700002	true	false	checkmate	b	1
+2006	PROMO	700002	false	true	cap64		64
+2007	PROMO	700002	true	true	cap64		64
+2008	PROMO	700003	false	false	cap64		64
+2009	PROMO	700003	true	false	cap64		64
+2010	PROMO	700003	false	true	cap64		64
+2011	PROMO	700003	true	true	cap64		64
+2012	PROMO	700004	false	false	cap64		64
+2013	PROMO	700004	true	false	cap64		64
+2014	PROMO	700004	false	true	cap64		64
+2015	PROMO	700004	true	true	cap64		64
+2016	PROMO	700005	false	false	checkmate	w	1
+2017	PROMO	700005	true	false	checkmate	b	1
+2018	PROMO	700005	false	true	cap64		64
+2019	PROMO	700005	true	true	cap64		64
+2020	PROMO	700006	false	false	checkmate	w	1
+2021	PROMO	700006	true	false	checkmate	b	1
+2022	PROMO	700006	false	true	cap64		64
+2023	PROMO	700006	true	true	cap64		64
+2024	PROMO	700007	false	false	cap64		64
+2025	PROMO	700007	true	false	cap64		64
+2026	PROMO	700007	false	true	cap64		64
+2027	PROMO	700007	true	true	cap64		64
+2028	PROMO	700008	false	false	cap64		64
+2029	PROMO	700008	true	false	cap64		64
+2030	PROMO	700008	false	true	cap64		64
+2031	PROMO	700008	true	true	cap64		64
+2032	PROMO	700009	false	false	checkmate	w	1
+2033	PROMO	700009	true	false	checkmate	b	1
+2034	PROMO	700009	false	true	cap64		64
+2035	PROMO	700009	true	true	cap64		64
+2036	PROMO	700010	false	false	checkmate	w	1
+2037	PROMO	700010	true	false	checkmate	b	1
+2038	PROMO	700010	false	true	cap64		64
+2039	PROMO	700010	true	true	cap64		64
+2040	PROMO	700011	false	false	cap64		64
+2041	PROMO	700011	true	false	cap64		64
+2042	PROMO	700011	false	true	cap64		64
+2043	PROMO	700011	true	true	cap64		64
+2044	PROMO	700012	false	false	cap64		64
+2045	PROMO	700012	true	false	cap64		64
+2046	PROMO	700012	false	true	cap64		64
+2047	PROMO	700012	true	true	cap64		64
+2048	PROMO	700013	false	false	checkmate	w	1
+2049	PROMO	700013	true	false	checkmate	b	1
+2050	PROMO	700013	false	true	insufficient		25
+2051	PROMO	700013	true	true	insufficient		25
+2052	PROMO	700014	false	false	checkmate	w	1
+2053	PROMO	700014	true	false	checkmate	b	1
+2054	PROMO	700014	false	true	checkmate	w	45
+2055	PROMO	700014	true	true	checkmate	b	45
+2056	PROMO	700015	false	false	cap64		64
+2057	PROMO	700015	true	false	cap64		64
+2058	PROMO	700015	false	true	cap64		64
+2059	PROMO	700015	true	true	cap64		64
+2060	PROMO	700016	false	false	cap64		64
+2061	PROMO	700016	true	false	cap64		64
+2062	PROMO	700016	false	true	cap64		64
+2063	PROMO	700016	true	true	cap64		64
+2064	PROMO	700017	false	false	checkmate	w	1
+2065	PROMO	700017	true	false	checkmate	b	1
+2066	PROMO	700017	false	true	insufficient		46
+2067	PROMO	700017	true	true	insufficient		46
+2068	PROMO	700018	false	false	checkmate	w	1
+2069	PROMO	700018	true	false	checkmate	b	1
+2070	PROMO	700018	false	true	cap64		64
+2071	PROMO	700018	true	true	cap64		64
+2072	PROMO	700019	false	false	cap64		64
+2073	PROMO	700019	true	false	cap64		64
+2074	PROMO	700019	false	true	cap64		64
+2075	PROMO	700019	true	true	cap64		64
+2076	PROMO	700020	false	false	cap64		64
+2077	PROMO	700020	true	false	cap64		64
+2078	PROMO	700020	false	true	cap64		64
+2079	PROMO	700020	true	true	cap64		64
+2080	PROMO	700021	false	false	checkmate	w	1
+2081	PROMO	700021	true	false	checkmate	b	1
+2082	PROMO	700021	false	true	cap64		64
+2083	PROMO	700021	true	true	cap64		64
+2084	PROMO	700022	false	false	checkmate	w	1
+2085	PROMO	700022	true	false	checkmate	b	1
+2086	PROMO	700022	false	true	cap64		64
+2087	PROMO	700022	true	true	cap64		64
+2088	PROMO	700023	false	false	cap64		64
+2089	PROMO	700023	true	false	cap64		64
+2090	PROMO	700023	false	true	cap64		64
+2091	PROMO	700023	true	true	cap64		64
+2092	PROMO	700024	false	false	cap64		64
+2093	PROMO	700024	true	false	cap64		64
+2094	PROMO	700024	false	true	cap64		64
+2095	PROMO	700024	true	true	cap64		64
+2096	PROMO	700025	false	false	checkmate	w	1
+2097	PROMO	700025	true	false	checkmate	b	1
+2098	PROMO	700025	false	true	cap64		64
+2099	PROMO	700025	true	true	cap64		64
+2100	PROMO	700026	false	false	checkmate	w	1
+2101	PROMO	700026	true	false	checkmate	b	1
+2102	PROMO	700026	false	true	insufficient		56
+2103	PROMO	700026	true	true	insufficient		56
+2104	PROMO	700027	false	false	cap64		64
+2105	PROMO	700027	true	false	cap64		64
+2106	PROMO	700027	false	true	cap64		64
+2107	PROMO	700027	true	true	cap64		64
+2108	PROMO	700028	false	false	cap64		64
+2109	PROMO	700028	true	false	cap64		64
+2110	PROMO	700028	false	true	cap64		64
+2111	PROMO	700028	true	true	cap64		64
+2112	PROMO	700029	false	false	checkmate	w	1
+2113	PROMO	700029	true	false	checkmate	b	1
+2114	PROMO	700029	false	true	insufficient		47
+2115	PROMO	700029	true	true	insufficient		47
+2116	PROMO	700030	false	false	checkmate	w	1
+2117	PROMO	700030	true	false	checkmate	b	1
+2118	PROMO	700030	false	true	cap64		64
+2119	PROMO	700030	true	true	cap64		64
+2120	PROMO	700031	false	false	cap64		64
+2121	PROMO	700031	true	false	cap64		64
+2122	PROMO	700031	false	true	cap64		64
+2123	PROMO	700031	true	true	cap64		64
+2124	PROMO	700032	false	false	cap64		64
+2125	PROMO	700032	true	false	cap64		64
+2126	PROMO	700032	false	true	cap64		64
+2127	PROMO	700032	true	true	cap64		64
+2128	PROMO	700033	false	false	checkmate	w	1
+2129	PROMO	700033	true	false	checkmate	b	1
+2130	PROMO	700033	false	true	cap64		64
+2131	PROMO	700033	true	true	cap64		64
+2132	PROMO	700034	false	false	checkmate	w	1
+2133	PROMO	700034	true	false	checkmate	b	1
+2134	PROMO	700034	false	true	cap64		64
+2135	PROMO	700034	true	true	cap64		64
+2136	PROMO	700035	false	false	insufficient		45
+2137	PROMO	700035	true	false	insufficient		45
+2138	PROMO	700035	false	true	insufficient		45
+2139	PROMO	700035	true	true	insufficient		45
+2140	PROMO	700036	false	false	cap64		64
+2141	PROMO	700036	true	false	cap64		64
+2142	PROMO	700036	false	true	cap64		64
+2143	PROMO	700036	true	true	cap64		64
+2144	PROMO	700037	false	false	checkmate	w	1
+2145	PROMO	700037	true	false	checkmate	b	1
+2146	PROMO	700037	false	true	cap64		64
+2147	PROMO	700037	true	true	cap64		64
+2148	PROMO	700038	false	false	checkmate	w	1
+2149	PROMO	700038	true	false	checkmate	b	1
+2150	PROMO	700038	false	true	cap64		64
+2151	PROMO	700038	true	true	cap64		64
+2152	PROMO	700039	false	false	cap64		64
+2153	PROMO	700039	true	false	cap64		64
+2154	PROMO	700039	false	true	cap64		64
+2155	PROMO	700039	true	true	cap64		64
+2156	PROMO	700040	false	false	cap64		64
+2157	PROMO	700040	true	false	cap64		64
+2158	PROMO	700040	false	true	cap64		64
+2159	PROMO	700040	true	true	cap64		64
+2160	PROMO	700041	false	false	checkmate	w	1
+2161	PROMO	700041	true	false	checkmate	b	1
+2162	PROMO	700041	false	true	cap64		64
+2163	PROMO	700041	true	true	cap64		64
+2164	PROMO	700042	false	false	checkmate	w	1
+2165	PROMO	700042	true	false	checkmate	b	1
+2166	PROMO	700042	false	true	cap64		64
+2167	PROMO	700042	true	true	cap64		64
+2168	PROMO	700043	false	false	cap64		64
+2169	PROMO	700043	true	false	cap64		64
+2170	PROMO	700043	false	true	cap64		64
+2171	PROMO	700043	true	true	cap64		64
+2172	PROMO	700044	false	false	insufficient		45
+2173	PROMO	700044	true	false	insufficient		45
+2174	PROMO	700044	false	true	insufficient		45
+2175	PROMO	700044	true	true	insufficient		45
+2176	PROMO	700045	false	false	checkmate	w	1
+2177	PROMO	700045	true	false	checkmate	b	1
+2178	PROMO	700045	false	true	cap64		64
+2179	PROMO	700045	true	true	cap64		64
+2180	PROMO	700046	false	false	checkmate	w	1
+2181	PROMO	700046	true	false	checkmate	b	1
+2182	PROMO	700046	false	true	cap64		64
+2183	PROMO	700046	true	true	cap64		64
+2184	PROMO	700047	false	false	insufficient		42
+2185	PROMO	700047	true	false	insufficient		42
+2186	PROMO	700047	false	true	insufficient		42
+2187	PROMO	700047	true	true	insufficient		42
+2188	PROMO	700048	false	false	cap64		64
+2189	PROMO	700048	true	false	cap64		64
+2190	PROMO	700048	false	true	cap64		64
+2191	PROMO	700048	true	true	cap64		64
+2192	PROMO	700049	false	false	checkmate	w	1
+2193	PROMO	700049	true	false	checkmate	b	1
+2194	PROMO	700049	false	true	cap64		64
+2195	PROMO	700049	true	true	cap64		64
+2196	PROMO	700050	false	false	checkmate	w	1
+2197	PROMO	700050	true	false	checkmate	b	1
+2198	PROMO	700050	false	true	cap64		64
+2199	PROMO	700050	true	true	cap64		64
+2200	PROMO	700051	false	false	cap64		64
+2201	PROMO	700051	true	false	cap64		64
+2202	PROMO	700051	false	true	cap64		64
+2203	PROMO	700051	true	true	cap64		64
+2204	PROMO	700052	false	false	cap64		64
+2205	PROMO	700052	true	false	cap64		64
+2206	PROMO	700052	false	true	cap64		64
+2207	PROMO	700052	true	true	cap64		64
+2208	PROMO	700053	false	false	checkmate	w	1
+2209	PROMO	700053	true	false	checkmate	b	1
+2210	PROMO	700053	false	true	cap64		64
+2211	PROMO	700053	true	true	cap64		64
+2212	PROMO	700054	false	false	checkmate	w	1
+2213	PROMO	700054	true	false	checkmate	b	1
+2214	PROMO	700054	false	true	cap64		64
+2215	PROMO	700054	true	true	cap64		64
+2216	PROMO	700055	false	false	cap64		64
+2217	PROMO	700055	true	false	cap64		64
+2218	PROMO	700055	false	true	cap64		64
+2219	PROMO	700055	true	true	cap64		64
+2220	PROMO	700056	false	false	cap64		64
+2221	PROMO	700056	true	false	cap64		64
+2222	PROMO	700056	false	true	cap64		64
+2223	PROMO	700056	true	true	cap64		64
+2224	PROMO	700057	false	false	checkmate	w	1
+2225	PROMO	700057	true	false	checkmate	b	1
+2226	PROMO	700057	false	true	cap64		64
+2227	PROMO	700057	true	true	cap64		64
+2228	PROMO	700058	false	false	checkmate	w	1
+2229	PROMO	700058	true	false	checkmate	b	1
+2230	PROMO	700058	false	true	threefold		34
+2231	PROMO	700058	true	true	threefold		34
+2232	PROMO	700059	false	false	cap64		64
+2233	PROMO	700059	true	false	cap64		64
+2234	PROMO	700059	false	true	cap64		64
+2235	PROMO	700059	true	true	cap64		64
+2236	PROMO	700060	false	false	cap64		64
+2237	PROMO	700060	true	false	cap64		64
+2238	PROMO	700060	false	true	cap64		64
+2239	PROMO	700060	true	true	cap64		64
+2240	PROMO	700061	false	false	checkmate	w	1
+2241	PROMO	700061	true	false	checkmate	b	1
+2242	PROMO	700061	false	true	cap64		64
+2243	PROMO	700061	true	true	cap64		64
+2244	PROMO	700062	false	false	checkmate	w	1
+2245	PROMO	700062	true	false	checkmate	b	1
+2246	PROMO	700062	false	true	insufficient		28
+2247	PROMO	700062	true	true	insufficient		28
+2248	PROMO	700063	false	false	cap64		64
+2249	PROMO	700063	true	false	cap64		64
+2250	PROMO	700063	false	true	cap64		64
+2251	PROMO	700063	true	true	cap64		64
+2252	PROMO	700064	false	false	cap64		64
+2253	PROMO	700064	true	false	cap64		64
+2254	PROMO	700064	false	true	cap64		64
+2255	PROMO	700064	true	true	cap64		64
+2256	PROMO	700065	false	false	checkmate	w	1
+2257	PROMO	700065	true	false	checkmate	b	1
+2258	PROMO	700065	false	true	cap64		64
+2259	PROMO	700065	true	true	cap64		64
+2260	PROMO	700066	false	false	checkmate	w	1
+2261	PROMO	700066	true	false	checkmate	b	1
+2262	PROMO	700066	false	true	cap64		64
+2263	PROMO	700066	true	true	cap64		64
+2264	PROMO	700067	false	false	cap64		64
+2265	PROMO	700067	true	false	cap64		64
+2266	PROMO	700067	false	true	cap64		64
+2267	PROMO	700067	true	true	cap64		64
+2268	PROMO	700068	false	false	cap64		64
+2269	PROMO	700068	true	false	cap64		64
+2270	PROMO	700068	false	true	cap64		64
+2271	PROMO	700068	true	true	cap64		64
+2272	PROMO	700069	false	false	checkmate	w	1
+2273	PROMO	700069	true	false	checkmate	b	1
+2274	PROMO	700069	false	true	insufficient		62
+2275	PROMO	700069	true	true	insufficient		62
+2276	PROMO	700070	false	false	checkmate	w	1
+2277	PROMO	700070	true	false	checkmate	b	1
+2278	PROMO	700070	false	true	insufficient		47
+2279	PROMO	700070	true	true	insufficient		47
+2280	PROMO	700071	false	false	cap64		64
+2281	PROMO	700071	true	false	cap64		64
+2282	PROMO	700071	false	true	cap64		64
+2283	PROMO	700071	true	true	cap64		64
+2284	PROMO	700072	false	false	insufficient		56
+2285	PROMO	700072	true	false	insufficient		56
+2286	PROMO	700072	false	true	insufficient		56
+2287	PROMO	700072	true	true	insufficient		56
+2288	PROMO	700073	false	false	checkmate	w	1
+2289	PROMO	700073	true	false	checkmate	b	1
+2290	PROMO	700073	false	true	cap64		64
+2291	PROMO	700073	true	true	cap64		64
+2292	PROMO	700074	false	false	checkmate	w	1
+2293	PROMO	700074	true	false	checkmate	b	1
+2294	PROMO	700074	false	true	cap64		64
+2295	PROMO	700074	true	true	cap64		64
+2296	PROMO	700075	false	false	cap64		64
+2297	PROMO	700075	true	false	cap64		64
+2298	PROMO	700075	false	true	cap64		64
+2299	PROMO	700075	true	true	cap64		64
+2300	PROMO	700076	false	false	insufficient		42
+2301	PROMO	700076	true	false	insufficient		42
+2302	PROMO	700076	false	true	insufficient		42
+2303	PROMO	700076	true	true	insufficient		42
+2304	PROMO	700077	false	false	checkmate	w	1
+2305	PROMO	700077	true	false	checkmate	b	1
+2306	PROMO	700077	false	true	insufficient		44
+2307	PROMO	700077	true	true	insufficient		44
+2308	PROMO	700078	false	false	checkmate	w	1
+2309	PROMO	700078	true	false	checkmate	b	1
+2310	PROMO	700078	false	true	cap64		64
+2311	PROMO	700078	true	true	cap64		64
+2312	PROMO	700079	false	false	cap64		64
+2313	PROMO	700079	true	false	cap64		64
+2314	PROMO	700079	false	true	cap64		64
+2315	PROMO	700079	true	true	cap64		64
+2316	PROMO	700080	false	false	cap64		64
+2317	PROMO	700080	true	false	cap64		64
+2318	PROMO	700080	false	true	cap64		64
+2319	PROMO	700080	true	true	cap64		64
+2320	PROMO	700081	false	false	checkmate	w	1
+2321	PROMO	700081	true	false	checkmate	b	1
+2322	PROMO	700081	false	true	cap64		64
+2323	PROMO	700081	true	true	cap64		64
+2324	PROMO	700082	false	false	checkmate	w	1
+2325	PROMO	700082	true	false	checkmate	b	1
+2326	PROMO	700082	false	true	checkmate	w	59
+2327	PROMO	700082	true	true	checkmate	b	59
+2328	PROMO	700083	false	false	cap64		64
+2329	PROMO	700083	true	false	cap64		64
+2330	PROMO	700083	false	true	cap64		64
+2331	PROMO	700083	true	true	cap64		64
+2332	PROMO	700084	false	false	threefold		30
+2333	PROMO	700084	true	false	threefold		30
+2334	PROMO	700084	false	true	threefold		30
+2335	PROMO	700084	true	true	threefold		30
+2336	PROMO	700085	false	false	checkmate	w	1
+2337	PROMO	700085	true	false	checkmate	b	1
+2338	PROMO	700085	false	true	insufficient		44
+2339	PROMO	700085	true	true	insufficient		44
+2340	PROMO	700086	false	false	checkmate	w	1
+2341	PROMO	700086	true	false	checkmate	b	1
+2342	PROMO	700086	false	true	cap64		64
+2343	PROMO	700086	true	true	cap64		64
+2344	PROMO	700087	false	false	cap64		64
+2345	PROMO	700087	true	false	cap64		64
+2346	PROMO	700087	false	true	cap64		64
+2347	PROMO	700087	true	true	cap64		64
+2348	PROMO	700088	false	false	cap64		64
+2349	PROMO	700088	true	false	cap64		64
+2350	PROMO	700088	false	true	cap64		64
+2351	PROMO	700088	true	true	cap64		64
+2352	PROMO	700089	false	false	checkmate	w	1
+2353	PROMO	700089	true	false	checkmate	b	1
+2354	PROMO	700089	false	true	threefold		47
+2355	PROMO	700089	true	true	threefold		47
+2356	PROMO	700090	false	false	checkmate	w	1
+2357	PROMO	700090	true	false	checkmate	b	1
+2358	PROMO	700090	false	true	cap64		64
+2359	PROMO	700090	true	true	cap64		64
+2360	PROMO	700091	false	false	cap64		64
+2361	PROMO	700091	true	false	cap64		64
+2362	PROMO	700091	false	true	cap64		64
+2363	PROMO	700091	true	true	cap64		64
+2364	PROMO	700092	false	false	cap64		64
+2365	PROMO	700092	true	false	cap64		64
+2366	PROMO	700092	false	true	cap64		64
+2367	PROMO	700092	true	true	cap64		64
+2368	PROMO	700093	false	false	checkmate	w	1
+2369	PROMO	700093	true	false	checkmate	b	1
+2370	PROMO	700093	false	true	cap64		64
+2371	PROMO	700093	true	true	cap64		64
+2372	PROMO	700094	false	false	checkmate	w	1
+2373	PROMO	700094	true	false	checkmate	b	1
+2374	PROMO	700094	false	true	cap64		64
+2375	PROMO	700094	true	true	cap64		64
+2376	PROMO	700095	false	false	cap64		64
+2377	PROMO	700095	true	false	cap64		64
+2378	PROMO	700095	false	true	cap64		64
+2379	PROMO	700095	true	true	cap64		64
+2380	PROMO	700096	false	false	cap64		64
+2381	PROMO	700096	true	false	cap64		64
+2382	PROMO	700096	false	true	cap64		64
+2383	PROMO	700096	true	true	cap64		64
+2384	PROMO	700097	false	false	checkmate	w	1
+2385	PROMO	700097	true	false	checkmate	b	1
+2386	PROMO	700097	false	true	cap64		64
+2387	PROMO	700097	true	true	cap64		64
+2388	PROMO	700098	false	false	checkmate	w	1
+2389	PROMO	700098	true	false	checkmate	b	1
+2390	PROMO	700098	false	true	cap64		64
+2391	PROMO	700098	true	true	cap64		64
+2392	PROMO	700099	false	false	cap64		64
+2393	PROMO	700099	true	false	cap64		64
+2394	PROMO	700099	false	true	cap64		64
+2395	PROMO	700099	true	true	cap64		64
+2396	PROMO	700100	false	false	cap64		64
+2397	PROMO	700100	true	false	cap64		64
+2398	PROMO	700100	false	true	cap64		64
+2399	PROMO	700100	true	true	cap64		64
+2400	PROMO	700101	false	false	checkmate	w	1
+2401	PROMO	700101	true	false	checkmate	b	1
+2402	PROMO	700101	false	true	cap64		64
+2403	PROMO	700101	true	true	cap64		64
+2404	PROMO	700102	false	false	checkmate	w	1
+2405	PROMO	700102	true	false	checkmate	b	1
+2406	PROMO	700102	false	true	cap64		64
+2407	PROMO	700102	true	true	cap64		64
+2408	PROMO	700103	false	false	insufficient		60
+2409	PROMO	700103	true	false	insufficient		60
+2410	PROMO	700103	false	true	insufficient		60
+2411	PROMO	700103	true	true	insufficient		60
+2412	PROMO	700104	false	false	cap64		64
+2413	PROMO	700104	true	false	cap64		64
+2414	PROMO	700104	false	true	cap64		64
+2415	PROMO	700104	true	true	cap64		64
+2416	PROMO	700105	false	false	checkmate	w	1
+2417	PROMO	700105	true	false	checkmate	b	1
+2418	PROMO	700105	false	true	insufficient		48
+2419	PROMO	700105	true	true	insufficient		48
+2420	PROMO	700106	false	false	checkmate	w	1
+2421	PROMO	700106	true	false	checkmate	b	1
+2422	PROMO	700106	false	true	cap64		64
+2423	PROMO	700106	true	true	cap64		64
+2424	PROMO	700107	false	false	insufficient		62
+2425	PROMO	700107	true	false	insufficient		62
+2426	PROMO	700107	false	true	insufficient		62
+2427	PROMO	700107	true	true	insufficient		62
+2428	PROMO	700108	false	false	cap64		64
+2429	PROMO	700108	true	false	cap64		64
+2430	PROMO	700108	false	true	cap64		64
+2431	PROMO	700108	true	true	cap64		64
+2432	PROMO	700109	false	false	checkmate	w	1
+2433	PROMO	700109	true	false	checkmate	b	1
+2434	PROMO	700109	false	true	cap64		64
+2435	PROMO	700109	true	true	cap64		64
+2436	PROMO	700110	false	false	checkmate	w	1
+2437	PROMO	700110	true	false	checkmate	b	1
+2438	PROMO	700110	false	true	cap64		64
+2439	PROMO	700110	true	true	cap64		64
+2440	PROMO	700111	false	false	cap64		64
+2441	PROMO	700111	true	false	cap64		64
+2442	PROMO	700111	false	true	cap64		64
+2443	PROMO	700111	true	true	cap64		64
+2444	PROMO	700112	false	false	cap64		64
+2445	PROMO	700112	true	false	cap64		64
+2446	PROMO	700112	false	true	cap64		64
+2447	PROMO	700112	true	true	cap64		64
+2448	PROMO	700113	false	false	checkmate	w	1
+2449	PROMO	700113	true	false	checkmate	b	1
+2450	PROMO	700113	false	true	cap64		64
+2451	PROMO	700113	true	true	cap64		64
+2452	PROMO	700114	false	false	checkmate	w	1
+2453	PROMO	700114	true	false	checkmate	b	1
+2454	PROMO	700114	false	true	cap64		64
+2455	PROMO	700114	true	true	cap64		64
+2456	PROMO	700115	false	false	cap64		64
+2457	PROMO	700115	true	false	cap64		64
+2458	PROMO	700115	false	true	cap64		64
+2459	PROMO	700115	true	true	cap64		64
+2460	PROMO	700116	false	false	cap64		64
+2461	PROMO	700116	true	false	cap64		64
+2462	PROMO	700116	false	true	cap64		64
+2463	PROMO	700116	true	true	cap64		64
+2464	PROMO	700117	false	false	checkmate	w	1
+2465	PROMO	700117	true	false	checkmate	b	1
+2466	PROMO	700117	false	true	cap64		64
+2467	PROMO	700117	true	true	cap64		64
+2468	PROMO	700118	false	false	checkmate	w	1
+2469	PROMO	700118	true	false	checkmate	b	1
+2470	PROMO	700118	false	true	cap64		64
+2471	PROMO	700118	true	true	cap64		64
+2472	PROMO	700119	false	false	cap64		64
+2473	PROMO	700119	true	false	cap64		64
+2474	PROMO	700119	false	true	cap64		64
+2475	PROMO	700119	true	true	cap64		64
+2476	PROMO	700120	false	false	cap64		64
+2477	PROMO	700120	true	false	cap64		64
+2478	PROMO	700120	false	true	cap64		64
+2479	PROMO	700120	true	true	cap64		64
+2480	PROMO	700121	false	false	checkmate	w	1
+2481	PROMO	700121	true	false	checkmate	b	1
+2482	PROMO	700121	false	true	cap64		64
+2483	PROMO	700121	true	true	cap64		64
+2484	PROMO	700122	false	false	checkmate	w	1
+2485	PROMO	700122	true	false	checkmate	b	1
+2486	PROMO	700122	false	true	cap64		64
+2487	PROMO	700122	true	true	cap64		64
+2488	PROMO	700123	false	false	cap64		64
+2489	PROMO	700123	true	false	cap64		64
+2490	PROMO	700123	false	true	cap64		64
+2491	PROMO	700123	true	true	cap64		64
+2492	PROMO	700124	false	false	cap64		64
+2493	PROMO	700124	true	false	cap64		64
+2494	PROMO	700124	false	true	cap64		64
+2495	PROMO	700124	true	true	cap64		64
+2496	PROMO	700125	false	false	checkmate	w	1
+2497	PROMO	700125	true	false	checkmate	b	1
+2498	PROMO	700125	false	true	cap64		64
+2499	PROMO	700125	true	true	cap64		64
+2500	PROMO	700126	false	false	checkmate	w	1
+2501	PROMO	700126	true	false	checkmate	b	1
+2502	PROMO	700126	false	true	insufficient		34
+2503	PROMO	700126	true	true	insufficient		34
+2504	PROMO	700127	false	false	cap64		64
+2505	PROMO	700127	true	false	cap64		64
+2506	PROMO	700127	false	true	cap64		64
+2507	PROMO	700127	true	true	cap64		64
+2508	PROMO	700128	false	false	cap64		64
+2509	PROMO	700128	true	false	cap64		64
+2510	PROMO	700128	false	true	cap64		64
+2511	PROMO	700128	true	true	cap64		64
+2512	PROMO	700129	false	false	checkmate	w	1
+2513	PROMO	700129	true	false	checkmate	b	1
+2514	PROMO	700129	false	true	cap64		64
+2515	PROMO	700129	true	true	cap64		64
+2516	PROMO	700130	false	false	checkmate	w	1
+2517	PROMO	700130	true	false	checkmate	b	1
+2518	PROMO	700130	false	true	cap64		64
+2519	PROMO	700130	true	true	cap64		64
+2520	PROMO	700131	false	false	cap64		64
+2521	PROMO	700131	true	false	cap64		64
+2522	PROMO	700131	false	true	cap64		64
+2523	PROMO	700131	true	true	cap64		64
+2524	PROMO	700132	false	false	insufficient		61
+2525	PROMO	700132	true	false	insufficient		61
+2526	PROMO	700132	false	true	insufficient		61
+2527	PROMO	700132	true	true	insufficient		61
+2528	PROMO	700133	false	false	checkmate	w	1
+2529	PROMO	700133	true	false	checkmate	b	1
+2530	PROMO	700133	false	true	cap64		64
+2531	PROMO	700133	true	true	cap64		64
+2532	PROMO	700134	false	false	checkmate	w	1
+2533	PROMO	700134	true	false	checkmate	b	1
+2534	PROMO	700134	false	true	cap64		64
+2535	PROMO	700134	true	true	cap64		64
+2536	PROMO	700135	false	false	cap64		64
+2537	PROMO	700135	true	false	cap64		64
+2538	PROMO	700135	false	true	cap64		64
+2539	PROMO	700135	true	true	cap64		64
+2540	PROMO	700136	false	false	cap64		64
+2541	PROMO	700136	true	false	cap64		64
+2542	PROMO	700136	false	true	cap64		64
+2543	PROMO	700136	true	true	cap64		64
+2544	PROMO	700137	false	false	checkmate	w	1
+2545	PROMO	700137	true	false	checkmate	b	1
+2546	PROMO	700137	false	true	cap64		64
+2547	PROMO	700137	true	true	cap64		64
+2548	PROMO	700138	false	false	checkmate	w	1
+2549	PROMO	700138	true	false	checkmate	b	1
+2550	PROMO	700138	false	true	insufficient		52
+2551	PROMO	700138	true	true	insufficient		52
+2552	PROMO	700139	false	false	cap64		64
+2553	PROMO	700139	true	false	cap64		64
+2554	PROMO	700139	false	true	cap64		64
+2555	PROMO	700139	true	true	cap64		64
+2556	PROMO	700140	false	false	cap64		64
+2557	PROMO	700140	true	false	cap64		64
+2558	PROMO	700140	false	true	cap64		64
+2559	PROMO	700140	true	true	cap64		64
+2560	PROMO	700141	false	false	checkmate	w	1
+2561	PROMO	700141	true	false	checkmate	b	1
+2562	PROMO	700141	false	true	insufficient		62
+2563	PROMO	700141	true	true	insufficient		62
+2564	PROMO	700142	false	false	checkmate	w	1
+2565	PROMO	700142	true	false	checkmate	b	1
+2566	PROMO	700142	false	true	cap64		64
+2567	PROMO	700142	true	true	cap64		64
+2568	PROMO	700143	false	false	cap64		64
+2569	PROMO	700143	true	false	cap64		64
+2570	PROMO	700143	false	true	cap64		64
+2571	PROMO	700143	true	true	cap64		64
+2572	PROMO	700144	false	false	cap64		64
+2573	PROMO	700144	true	false	cap64		64
+2574	PROMO	700144	false	true	cap64		64
+2575	PROMO	700144	true	true	cap64		64
+2576	PROMO	700145	false	false	checkmate	w	1
+2577	PROMO	700145	true	false	checkmate	b	1
+2578	PROMO	700145	false	true	cap64		64
+2579	PROMO	700145	true	true	cap64		64
+2580	PROMO	700146	false	false	checkmate	w	1
+2581	PROMO	700146	true	false	checkmate	b	1
+2582	PROMO	700146	false	true	cap64		64
+2583	PROMO	700146	true	true	cap64		64
+2584	PROMO	700147	false	false	insufficient		46
+2585	PROMO	700147	true	false	insufficient		46
+2586	PROMO	700147	false	true	insufficient		46
+2587	PROMO	700147	true	true	insufficient		46
+2588	PROMO	700148	false	false	insufficient		25
+2589	PROMO	700148	true	false	insufficient		25
+2590	PROMO	700148	false	true	insufficient		25
+2591	PROMO	700148	true	true	insufficient		25
+2592	PROMO	700149	false	false	checkmate	w	1
+2593	PROMO	700149	true	false	checkmate	b	1
+2594	PROMO	700149	false	true	insufficient		62
+2595	PROMO	700149	true	true	insufficient		62
+2596	PROMO	700150	false	false	checkmate	w	1
+2597	PROMO	700150	true	false	checkmate	b	1
+2598	PROMO	700150	false	true	cap64		64
+2599	PROMO	700150	true	true	cap64		64
+2600	PROMO	700151	false	false	cap64		64
+2601	PROMO	700151	true	false	cap64		64
+2602	PROMO	700151	false	true	cap64		64
+2603	PROMO	700151	true	true	cap64		64
+2604	PROMO	700152	false	false	cap64		64
+2605	PROMO	700152	true	false	cap64		64
+2606	PROMO	700152	false	true	cap64		64
+2607	PROMO	700152	true	true	cap64		64
+2608	PROMO	700153	false	false	checkmate	w	1
+2609	PROMO	700153	true	false	checkmate	b	1
+2610	PROMO	700153	false	true	cap64		64
+2611	PROMO	700153	true	true	cap64		64
+2612	PROMO	700154	false	false	checkmate	w	1
+2613	PROMO	700154	true	false	checkmate	b	1
+2614	PROMO	700154	false	true	cap64		64
+2615	PROMO	700154	true	true	cap64		64
+2616	PROMO	700155	false	false	cap64		64
+2617	PROMO	700155	true	false	cap64		64
+2618	PROMO	700155	false	true	cap64		64
+2619	PROMO	700155	true	true	cap64		64
+2620	PROMO	700156	false	false	cap64		64
+2621	PROMO	700156	true	false	cap64		64
+2622	PROMO	700156	false	true	cap64		64
+2623	PROMO	700156	true	true	cap64		64
+2624	PROMO	700157	false	false	checkmate	w	1
+2625	PROMO	700157	true	false	checkmate	b	1
+2626	PROMO	700157	false	true	cap64		64
+2627	PROMO	700157	true	true	cap64		64
+2628	PROMO	700158	false	false	checkmate	w	1
+2629	PROMO	700158	true	false	checkmate	b	1
+2630	PROMO	700158	false	true	cap64		64
+2631	PROMO	700158	true	true	cap64		64
+2632	PROMO	700159	false	false	cap64		64
+2633	PROMO	700159	true	false	cap64		64
+2634	PROMO	700159	false	true	cap64		64
+2635	PROMO	700159	true	true	cap64		64
+2636	PROMO	700160	false	false	cap64		64
+2637	PROMO	700160	true	false	cap64		64
+2638	PROMO	700160	false	true	cap64		64
+2639	PROMO	700160	true	true	cap64		64
+2640	PROMO	700161	false	false	checkmate	w	1
+2641	PROMO	700161	true	false	checkmate	b	1
+2642	PROMO	700161	false	true	cap64		64
+2643	PROMO	700161	true	true	cap64		64
+2644	PROMO	700162	false	false	checkmate	w	1
+2645	PROMO	700162	true	false	checkmate	b	1
+2646	PROMO	700162	false	true	cap64		64
+2647	PROMO	700162	true	true	cap64		64
+2648	PROMO	700163	false	false	insufficient		63
+2649	PROMO	700163	true	false	insufficient		63
+2650	PROMO	700163	false	true	insufficient		63
+2651	PROMO	700163	true	true	insufficient		63
+2652	PROMO	700164	false	false	insufficient		64
+2653	PROMO	700164	true	false	insufficient		64
+2654	PROMO	700164	false	true	insufficient		64
+2655	PROMO	700164	true	true	insufficient		64
+2656	PROMO	700165	false	false	checkmate	w	1
+2657	PROMO	700165	true	false	checkmate	b	1
+2658	PROMO	700165	false	true	cap64		64
+2659	PROMO	700165	true	true	cap64		64
+2660	PROMO	700166	false	false	checkmate	w	1
+2661	PROMO	700166	true	false	checkmate	b	1
+2662	PROMO	700166	false	true	insufficient		34
+2663	PROMO	700166	true	true	insufficient		34
+2664	PROMO	700167	false	false	cap64		64
+2665	PROMO	700167	true	false	cap64		64
+2666	PROMO	700167	false	true	cap64		64
+2667	PROMO	700167	true	true	cap64		64
+2668	PROMO	700168	false	false	cap64		64
+2669	PROMO	700168	true	false	cap64		64
+2670	PROMO	700168	false	true	cap64		64
+2671	PROMO	700168	true	true	cap64		64
+2672	PROMO	700169	false	false	checkmate	w	1
+2673	PROMO	700169	true	false	checkmate	b	1
+2674	PROMO	700169	false	true	cap64		64
+2675	PROMO	700169	true	true	cap64		64
+2676	PROMO	700170	false	false	checkmate	w	1
+2677	PROMO	700170	true	false	checkmate	b	1
+2678	PROMO	700170	false	true	insufficient		56
+2679	PROMO	700170	true	true	insufficient		56
+2680	PROMO	700171	false	false	cap64		64
+2681	PROMO	700171	true	false	cap64		64
+2682	PROMO	700171	false	true	cap64		64
+2683	PROMO	700171	true	true	cap64		64
+2684	PROMO	700172	false	false	cap64		64
+2685	PROMO	700172	true	false	cap64		64
+2686	PROMO	700172	false	true	cap64		64
+2687	PROMO	700172	true	true	cap64		64
+2688	PROMO	700173	false	false	checkmate	w	1
+2689	PROMO	700173	true	false	checkmate	b	1
+2690	PROMO	700173	false	true	cap64		64
+2691	PROMO	700173	true	true	cap64		64
+2692	PROMO	700174	false	false	checkmate	w	1
+2693	PROMO	700174	true	false	checkmate	b	1
+2694	PROMO	700174	false	true	insufficient		64
+2695	PROMO	700174	true	true	insufficient		64
+2696	PROMO	700175	false	false	insufficient		56
+2697	PROMO	700175	true	false	insufficient		56
+2698	PROMO	700175	false	true	insufficient		56
+2699	PROMO	700175	true	true	insufficient		56
+2700	PROMO	700176	false	false	cap64		64
+2701	PROMO	700176	true	false	cap64		64
+2702	PROMO	700176	false	true	cap64		64
+2703	PROMO	700176	true	true	cap64		64
+2704	PROMO	700177	false	false	checkmate	w	1
+2705	PROMO	700177	true	false	checkmate	b	1
+2706	PROMO	700177	false	true	cap64		64
+2707	PROMO	700177	true	true	cap64		64
+2708	PROMO	700178	false	false	checkmate	w	1
+2709	PROMO	700178	true	false	checkmate	b	1
+2710	PROMO	700178	false	true	cap64		64
+2711	PROMO	700178	true	true	cap64		64
+2712	PROMO	700179	false	false	insufficient		54
+2713	PROMO	700179	true	false	insufficient		54
+2714	PROMO	700179	false	true	insufficient		54
+2715	PROMO	700179	true	true	insufficient		54
+2716	PROMO	700180	false	false	cap64		64
+2717	PROMO	700180	true	false	cap64		64
+2718	PROMO	700180	false	true	cap64		64
+2719	PROMO	700180	true	true	cap64		64
+2720	PROMO	700181	false	false	checkmate	w	1
+2721	PROMO	700181	true	false	checkmate	b	1
+2722	PROMO	700181	false	true	insufficient		64
+2723	PROMO	700181	true	true	insufficient		64
+2724	PROMO	700182	false	false	checkmate	w	1
+2725	PROMO	700182	true	false	checkmate	b	1
+2726	PROMO	700182	false	true	cap64		64
+2727	PROMO	700182	true	true	cap64		64
+2728	PROMO	700183	false	false	cap64		64
+2729	PROMO	700183	true	false	cap64		64
+2730	PROMO	700183	false	true	cap64		64
+2731	PROMO	700183	true	true	cap64		64
+2732	PROMO	700184	false	false	cap64		64
+2733	PROMO	700184	true	false	cap64		64
+2734	PROMO	700184	false	true	cap64		64
+2735	PROMO	700184	true	true	cap64		64
+2736	PROMO	700185	false	false	checkmate	w	1
+2737	PROMO	700185	true	false	checkmate	b	1
+2738	PROMO	700185	false	true	insufficient		42
+2739	PROMO	700185	true	true	insufficient		42
+2740	PROMO	700186	false	false	checkmate	w	1
+2741	PROMO	700186	true	false	checkmate	b	1
+2742	PROMO	700186	false	true	insufficient		62
+2743	PROMO	700186	true	true	insufficient		62
+2744	PROMO	700187	false	false	cap64		64
+2745	PROMO	700187	true	false	cap64		64
+2746	PROMO	700187	false	true	cap64		64
+2747	PROMO	700187	true	true	cap64		64
+2748	PROMO	700188	false	false	insufficient		46
+2749	PROMO	700188	true	false	insufficient		46
+2750	PROMO	700188	false	true	insufficient		46
+2751	PROMO	700188	true	true	insufficient		46
+2752	PROMO	700189	false	false	checkmate	w	1
+2753	PROMO	700189	true	false	checkmate	b	1
+2754	PROMO	700189	false	true	cap64		64
+2755	PROMO	700189	true	true	cap64		64
+2756	PROMO	700190	false	false	checkmate	w	1
+2757	PROMO	700190	true	false	checkmate	b	1
+2758	PROMO	700190	false	true	cap64		64
+2759	PROMO	700190	true	true	cap64		64
+2760	PROMO	700191	false	false	cap64		64
+2761	PROMO	700191	true	false	cap64		64
+2762	PROMO	700191	false	true	cap64		64
+2763	PROMO	700191	true	true	cap64		64
+2764	PROMO	700192	false	false	cap64		64
+2765	PROMO	700192	true	false	cap64		64
+2766	PROMO	700192	false	true	cap64		64
+2767	PROMO	700192	true	true	cap64		64
+2768	PROMO	700193	false	false	checkmate	w	1
+2769	PROMO	700193	true	false	checkmate	b	1
+2770	PROMO	700193	false	true	cap64		64
+2771	PROMO	700193	true	true	cap64		64
+2772	PROMO	700194	false	false	checkmate	w	1
+2773	PROMO	700194	true	false	checkmate	b	1
+2774	PROMO	700194	false	true	cap64		64
+2775	PROMO	700194	true	true	cap64		64
+2776	PROMO	700195	false	false	cap64		64
+2777	PROMO	700195	true	false	cap64		64
+2778	PROMO	700195	false	true	cap64		64
+2779	PROMO	700195	true	true	cap64		64
+2780	PROMO	700196	false	false	cap64		64
+2781	PROMO	700196	true	false	cap64		64
+2782	PROMO	700196	false	true	cap64		64
+2783	PROMO	700196	true	true	cap64		64
+2784	PROMO	700197	false	false	checkmate	w	1
+2785	PROMO	700197	true	false	checkmate	b	1
+2786	PROMO	700197	false	true	cap64		64
+2787	PROMO	700197	true	true	cap64		64
+2788	PROMO	700198	false	false	checkmate	w	1
+2789	PROMO	700198	true	false	checkmate	b	1
+2790	PROMO	700198	false	true	cap64		64
+2791	PROMO	700198	true	true	cap64		64
+2792	PROMO	700199	false	false	cap64		64
+2793	PROMO	700199	true	false	cap64		64
+2794	PROMO	700199	false	true	cap64		64
+2795	PROMO	700199	true	true	cap64		64
+2796	PROMO	700200	false	false	insufficient		36
+2797	PROMO	700200	true	false	insufficient		36
+2798	PROMO	700200	false	true	insufficient		36
+2799	PROMO	700200	true	true	insufficient		36
+2800	PROMO	700201	false	false	checkmate	w	1
+2801	PROMO	700201	true	false	checkmate	b	1
+2802	PROMO	700201	false	true	checkmate	w	51
+2803	PROMO	700201	true	true	checkmate	b	51
+2804	PROMO	700202	false	false	checkmate	w	1
+2805	PROMO	700202	true	false	checkmate	b	1
+2806	PROMO	700202	false	true	cap64		64
+2807	PROMO	700202	true	true	cap64		64
+2808	PROMO	700203	false	false	cap64		64
+2809	PROMO	700203	true	false	cap64		64
+2810	PROMO	700203	false	true	cap64		64
+2811	PROMO	700203	true	true	cap64		64
+2812	PROMO	700204	false	false	cap64		64
+2813	PROMO	700204	true	false	cap64		64
+2814	PROMO	700204	false	true	cap64		64
+2815	PROMO	700204	true	true	cap64		64
+2816	PROMO	700205	false	false	checkmate	w	1
+2817	PROMO	700205	true	false	checkmate	b	1
+2818	PROMO	700205	false	true	cap64		64
+2819	PROMO	700205	true	true	cap64		64
+2820	PROMO	700206	false	false	checkmate	w	1
+2821	PROMO	700206	true	false	checkmate	b	1
+2822	PROMO	700206	false	true	cap64		64
+2823	PROMO	700206	true	true	cap64		64
+2824	PROMO	700207	false	false	insufficient		62
+2825	PROMO	700207	true	false	insufficient		62
+2826	PROMO	700207	false	true	insufficient		62
+2827	PROMO	700207	true	true	insufficient		62
+2828	PROMO	700208	false	false	cap64		64
+2829	PROMO	700208	true	false	cap64		64
+2830	PROMO	700208	false	true	cap64		64
+2831	PROMO	700208	true	true	cap64		64
+2832	PROMO	700209	false	false	checkmate	w	1
+2833	PROMO	700209	true	false	checkmate	b	1
+2834	PROMO	700209	false	true	cap64		64
+2835	PROMO	700209	true	true	cap64		64
+2836	PROMO	700210	false	false	checkmate	w	1
+2837	PROMO	700210	true	false	checkmate	b	1
+2838	PROMO	700210	false	true	cap64		64
+2839	PROMO	700210	true	true	cap64		64
+2840	PROMO	700211	false	false	cap64		64
+2841	PROMO	700211	true	false	cap64		64
+2842	PROMO	700211	false	true	cap64		64
+2843	PROMO	700211	true	true	cap64		64
+2844	PROMO	700212	false	false	cap64		64
+2845	PROMO	700212	true	false	cap64		64
+2846	PROMO	700212	false	true	cap64		64
+2847	PROMO	700212	true	true	cap64		64
+2848	PROMO	700213	false	false	checkmate	w	1
+2849	PROMO	700213	true	false	checkmate	b	1
+2850	PROMO	700213	false	true	insufficient		36
+2851	PROMO	700213	true	true	insufficient		36
+2852	PROMO	700214	false	false	checkmate	w	1
+2853	PROMO	700214	true	false	checkmate	b	1
+2854	PROMO	700214	false	true	insufficient		35
+2855	PROMO	700214	true	true	insufficient		35
+2856	PROMO	700215	false	false	insufficient		64
+2857	PROMO	700215	true	false	insufficient		64
+2858	PROMO	700215	false	true	insufficient		64
+2859	PROMO	700215	true	true	insufficient		64
+2860	PROMO	700216	false	false	cap64		64
+2861	PROMO	700216	true	false	cap64		64
+2862	PROMO	700216	false	true	cap64		64
+2863	PROMO	700216	true	true	cap64		64
+2864	PROMO	700217	false	false	checkmate	w	1
+2865	PROMO	700217	true	false	checkmate	b	1
+2866	PROMO	700217	false	true	cap64		64
+2867	PROMO	700217	true	true	cap64		64
+2868	PROMO	700218	false	false	checkmate	w	1
+2869	PROMO	700218	true	false	checkmate	b	1
+2870	PROMO	700218	false	true	cap64		64
+2871	PROMO	700218	true	true	cap64		64
+2872	PROMO	700219	false	false	cap64		64
+2873	PROMO	700219	true	false	cap64		64
+2874	PROMO	700219	false	true	cap64		64
+2875	PROMO	700219	true	true	cap64		64
+2876	PROMO	700220	false	false	cap64		64
+2877	PROMO	700220	true	false	cap64		64
+2878	PROMO	700220	false	true	cap64		64
+2879	PROMO	700220	true	true	cap64		64
+2880	PROMO	700221	false	false	checkmate	w	1
+2881	PROMO	700221	true	false	checkmate	b	1
+2882	PROMO	700221	false	true	cap64		64
+2883	PROMO	700221	true	true	cap64		64
+2884	PROMO	700222	false	false	checkmate	w	1
+2885	PROMO	700222	true	false	checkmate	b	1
+2886	PROMO	700222	false	true	cap64		64
+2887	PROMO	700222	true	true	cap64		64
+2888	PROMO	700223	false	false	insufficient		58
+2889	PROMO	700223	true	false	insufficient		58
+2890	PROMO	700223	false	true	insufficient		58
+2891	PROMO	700223	true	true	insufficient		58
+2892	PROMO	700224	false	false	cap64		64
+2893	PROMO	700224	true	false	cap64		64
+2894	PROMO	700224	false	true	cap64		64
+2895	PROMO	700224	true	true	cap64		64
+2896	PROMO	700225	false	false	checkmate	w	1
+2897	PROMO	700225	true	false	checkmate	b	1
+2898	PROMO	700225	false	true	cap64		64
+2899	PROMO	700225	true	true	cap64		64
+2900	PROMO	700226	false	false	checkmate	w	1
+2901	PROMO	700226	true	false	checkmate	b	1
+2902	PROMO	700226	false	true	cap64		64
+2903	PROMO	700226	true	true	cap64		64
+2904	PROMO	700227	false	false	cap64		64
+2905	PROMO	700227	true	false	cap64		64
+2906	PROMO	700227	false	true	cap64		64
+2907	PROMO	700227	true	true	cap64		64
+2908	PROMO	700228	false	false	cap64		64
+2909	PROMO	700228	true	false	cap64		64
+2910	PROMO	700228	false	true	cap64		64
+2911	PROMO	700228	true	true	cap64		64
+2912	PROMO	700229	false	false	checkmate	w	1
+2913	PROMO	700229	true	false	checkmate	b	1
+2914	PROMO	700229	false	true	cap64		64
+2915	PROMO	700229	true	true	cap64		64
+2916	PROMO	700230	false	false	checkmate	w	1
+2917	PROMO	700230	true	false	checkmate	b	1
+2918	PROMO	700230	false	true	cap64		64
+2919	PROMO	700230	true	true	cap64		64
+2920	PROMO	700231	false	false	cap64		64
+2921	PROMO	700231	true	false	cap64		64
+2922	PROMO	700231	false	true	cap64		64
+2923	PROMO	700231	true	true	cap64		64
+2924	PROMO	700232	false	false	insufficient		57
+2925	PROMO	700232	true	false	insufficient		57
+2926	PROMO	700232	false	true	insufficient		57
+2927	PROMO	700232	true	true	insufficient		57
+2928	PROMO	700233	false	false	checkmate	w	1
+2929	PROMO	700233	true	false	checkmate	b	1
+2930	PROMO	700233	false	true	cap64		64
+2931	PROMO	700233	true	true	cap64		64
+2932	PROMO	700234	false	false	checkmate	w	1
+2933	PROMO	700234	true	false	checkmate	b	1
+2934	PROMO	700234	false	true	insufficient		64
+2935	PROMO	700234	true	true	insufficient		64
+2936	PROMO	700235	false	false	cap64		64
+2937	PROMO	700235	true	false	cap64		64
+2938	PROMO	700235	false	true	cap64		64
+2939	PROMO	700235	true	true	cap64		64
+2940	PROMO	700236	false	false	insufficient		54
+2941	PROMO	700236	true	false	insufficient		54
+2942	PROMO	700236	false	true	insufficient		54
+2943	PROMO	700236	true	true	insufficient		54
+2944	PROMO	700237	false	false	checkmate	w	1
+2945	PROMO	700237	true	false	checkmate	b	1
+2946	PROMO	700237	false	true	cap64		64
+2947	PROMO	700237	true	true	cap64		64
+2948	PROMO	700238	false	false	checkmate	w	1
+2949	PROMO	700238	true	false	checkmate	b	1
+2950	PROMO	700238	false	true	cap64		64
+2951	PROMO	700238	true	true	cap64		64
+2952	PROMO	700239	false	false	insufficient		61
+2953	PROMO	700239	true	false	insufficient		61
+2954	PROMO	700239	false	true	insufficient		61
+2955	PROMO	700239	true	true	insufficient		61
+2956	PROMO	700240	false	false	cap64		64
+2957	PROMO	700240	true	false	cap64		64
+2958	PROMO	700240	false	true	cap64		64
+2959	PROMO	700240	true	true	cap64		64
+2960	PROMO	700241	false	false	checkmate	w	1
+2961	PROMO	700241	true	false	checkmate	b	1
+2962	PROMO	700241	false	true	cap64		64
+2963	PROMO	700241	true	true	cap64		64
+2964	PROMO	700242	false	false	checkmate	w	1
+2965	PROMO	700242	true	false	checkmate	b	1
+2966	PROMO	700242	false	true	insufficient		52
+2967	PROMO	700242	true	true	insufficient		52
+2968	PROMO	700243	false	false	cap64		64
+2969	PROMO	700243	true	false	cap64		64
+2970	PROMO	700243	false	true	cap64		64
+2971	PROMO	700243	true	true	cap64		64
+2972	PROMO	700244	false	false	cap64		64
+2973	PROMO	700244	true	false	cap64		64
+2974	PROMO	700244	false	true	cap64		64
+2975	PROMO	700244	true	true	cap64		64
+2976	PROMO	700245	false	false	checkmate	w	1
+2977	PROMO	700245	true	false	checkmate	b	1
+2978	PROMO	700245	false	true	cap64		64
+2979	PROMO	700245	true	true	cap64		64
+2980	PROMO	700246	false	false	checkmate	w	1
+2981	PROMO	700246	true	false	checkmate	b	1
+2982	PROMO	700246	false	true	cap64		64
+2983	PROMO	700246	true	true	cap64		64
+2984	PROMO	700247	false	false	cap64		64
+2985	PROMO	700247	true	false	cap64		64
+2986	PROMO	700247	false	true	cap64		64
+2987	PROMO	700247	true	true	cap64		64
+2988	PROMO	700248	false	false	cap64		64
+2989	PROMO	700248	true	false	cap64		64
+2990	PROMO	700248	false	true	cap64		64
+2991	PROMO	700248	true	true	cap64		64
+2992	PROMO	700249	false	false	checkmate	w	1
+2993	PROMO	700249	true	false	checkmate	b	1
+2994	PROMO	700249	false	true	cap64		64
+2995	PROMO	700249	true	true	cap64		64
+2996	PROMO	700250	false	false	checkmate	w	1
+2997	PROMO	700250	true	false	checkmate	b	1
+2998	PROMO	700250	false	true	cap64		64
+2999	PROMO	700250	true	true	cap64		64

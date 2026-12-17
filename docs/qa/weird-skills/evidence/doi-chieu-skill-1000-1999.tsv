@@ -1,0 +1,1001 @@
+group	id	fixture	seed	old_reason	new_reason	old_len	new_len	same_actions	same_record
+skill	1000	SK03 shield break	1	insufficient	insufficient	12	12	1	1
+skill	1001	SK03 shield break	1	insufficient	insufficient	12	12	1	1
+skill	1002	SK03 shield break	1	insufficient	insufficient	12	12	1	1
+skill	1003	SK03 shield break	1	insufficient	insufficient	12	12	1	1
+skill	1004	SK03 shield break	2	insufficient	insufficient	18	18	1	1
+skill	1005	SK03 shield break	2	insufficient	insufficient	18	18	1	1
+skill	1006	SK03 shield break	2	insufficient	insufficient	18	18	1	1
+skill	1007	SK03 shield break	2	insufficient	insufficient	18	18	1	1
+skill	1008	SK03 shield break	3	insufficient	insufficient	18	18	1	1
+skill	1009	SK03 shield break	3	insufficient	insufficient	18	18	1	1
+skill	1010	SK03 shield break	3	insufficient	insufficient	18	18	1	1
+skill	1011	SK03 shield break	3	insufficient	insufficient	18	18	1	1
+skill	1012	SK03 shield break	4	insufficient	insufficient	12	12	1	1
+skill	1013	SK03 shield break	4	insufficient	insufficient	12	12	1	1
+skill	1014	SK03 shield break	4	insufficient	insufficient	12	12	1	1
+skill	1015	SK03 shield break	4	insufficient	insufficient	12	12	1	1
+skill	1016	SK03 shield break	5	threefold	threefold	56	56	1	1
+skill	1017	SK03 shield break	5	threefold	threefold	56	56	1	1
+skill	1018	SK03 shield break	5	threefold	threefold	56	56	1	1
+skill	1019	SK03 shield break	5	threefold	threefold	56	56	1	1
+skill	1020	SK03 shield break	6	insufficient	insufficient	16	16	1	1
+skill	1021	SK03 shield break	6	insufficient	insufficient	16	16	1	1
+skill	1022	SK03 shield break	6	insufficient	insufficient	18	18	1	1
+skill	1023	SK03 shield break	6	insufficient	insufficient	18	18	1	1
+skill	1024	SK03 shield break	7	insufficient	insufficient	18	18	1	1
+skill	1025	SK03 shield break	7	insufficient	insufficient	18	18	1	1
+skill	1026	SK03 shield break	7	insufficient	insufficient	18	18	1	1
+skill	1027	SK03 shield break	7	insufficient	insufficient	18	18	1	1
+skill	1028	SK03 shield break	8	insufficient	insufficient	12	12	1	1
+skill	1029	SK03 shield break	8	insufficient	insufficient	12	12	1	1
+skill	1030	SK03 shield break	8	insufficient	insufficient	12	12	1	1
+skill	1031	SK03 shield break	8	insufficient	insufficient	12	12	1	1
+skill	1032	SK03 shield break	9	insufficient	insufficient	14	14	1	1
+skill	1033	SK03 shield break	9	insufficient	insufficient	14	14	1	1
+skill	1034	SK03 shield break	9	insufficient	insufficient	14	14	1	1
+skill	1035	SK03 shield break	9	insufficient	insufficient	14	14	1	1
+skill	1036	SK03 shield break	10	insufficient	insufficient	12	12	1	1
+skill	1037	SK03 shield break	10	insufficient	insufficient	12	12	1	1
+skill	1038	SK03 shield break	10	insufficient	insufficient	12	12	1	1
+skill	1039	SK03 shield break	10	insufficient	insufficient	12	12	1	1
+skill	1040	SK03 shield break	11	insufficient	insufficient	28	28	1	1
+skill	1041	SK03 shield break	11	insufficient	insufficient	28	28	1	1
+skill	1042	SK03 shield break	11	insufficient	insufficient	28	28	1	1
+skill	1043	SK03 shield break	11	insufficient	insufficient	28	28	1	1
+skill	1044	SK03 shield break	12	insufficient	insufficient	12	12	1	1
+skill	1045	SK03 shield break	12	insufficient	insufficient	12	12	1	1
+skill	1046	SK03 shield break	12	insufficient	insufficient	12	12	1	1
+skill	1047	SK03 shield break	12	insufficient	insufficient	12	12	1	1
+skill	1048	SK03 shield break	13	insufficient	insufficient	14	14	1	1
+skill	1049	SK03 shield break	13	insufficient	insufficient	14	14	1	1
+skill	1050	SK03 shield break	13	insufficient	insufficient	14	14	1	1
+skill	1051	SK03 shield break	13	insufficient	insufficient	14	14	1	1
+skill	1052	SK03 shield break	14	insufficient	insufficient	14	14	1	1
+skill	1053	SK03 shield break	14	insufficient	insufficient	14	14	1	1
+skill	1054	SK03 shield break	14	insufficient	insufficient	14	14	1	1
+skill	1055	SK03 shield break	14	insufficient	insufficient	14	14	1	1
+skill	1056	SK03 shield break	15	insufficient	insufficient	22	22	1	1
+skill	1057	SK03 shield break	15	insufficient	insufficient	22	22	1	1
+skill	1058	SK03 shield break	15	insufficient	insufficient	22	22	1	1
+skill	1059	SK03 shield break	15	insufficient	insufficient	22	22	1	1
+skill	1060	SK03 shield break	16	insufficient	insufficient	12	12	1	1
+skill	1061	SK03 shield break	16	insufficient	insufficient	12	12	1	1
+skill	1062	SK03 shield break	16	insufficient	insufficient	12	12	1	1
+skill	1063	SK03 shield break	16	insufficient	insufficient	12	12	1	1
+skill	1064	SK03 shield break	17	insufficient	insufficient	12	12	1	1
+skill	1065	SK03 shield break	17	insufficient	insufficient	12	12	1	1
+skill	1066	SK03 shield break	17	insufficient	insufficient	12	12	1	1
+skill	1067	SK03 shield break	17	insufficient	insufficient	12	12	1	1
+skill	1068	SK03 shield break	18	insufficient	insufficient	38	38	1	1
+skill	1069	SK03 shield break	18	insufficient	insufficient	38	38	1	1
+skill	1070	SK03 shield break	18	insufficient	insufficient	38	38	1	1
+skill	1071	SK03 shield break	18	insufficient	insufficient	38	38	1	1
+skill	1072	SK03 shield break	19	insufficient	insufficient	24	24	1	1
+skill	1073	SK03 shield break	19	insufficient	insufficient	24	24	1	1
+skill	1074	SK03 shield break	19	insufficient	insufficient	34	34	1	1
+skill	1075	SK03 shield break	19	insufficient	insufficient	34	34	1	1
+skill	1076	SK03 shield break	20	insufficient	insufficient	12	12	1	1
+skill	1077	SK03 shield break	20	insufficient	insufficient	12	12	1	1
+skill	1078	SK03 shield break	20	insufficient	insufficient	12	12	1	1
+skill	1079	SK03 shield break	20	insufficient	insufficient	12	12	1	1
+skill	1080	SK03 shield break	21	insufficient	insufficient	12	12	1	1
+skill	1081	SK03 shield break	21	insufficient	insufficient	12	12	1	1
+skill	1082	SK03 shield break	21	insufficient	insufficient	12	12	1	1
+skill	1083	SK03 shield break	21	insufficient	insufficient	12	12	1	1
+skill	1084	SK03 shield break	22	insufficient	insufficient	16	16	1	1
+skill	1085	SK03 shield break	22	insufficient	insufficient	16	16	1	1
+skill	1086	SK03 shield break	22	insufficient	insufficient	16	16	1	1
+skill	1087	SK03 shield break	22	insufficient	insufficient	16	16	1	1
+skill	1088	SK03 shield break	23	insufficient	insufficient	14	14	1	1
+skill	1089	SK03 shield break	23	insufficient	insufficient	14	14	1	1
+skill	1090	SK03 shield break	23	insufficient	insufficient	14	14	1	1
+skill	1091	SK03 shield break	23	insufficient	insufficient	14	14	1	1
+skill	1092	SK03 shield break	24	insufficient	insufficient	12	12	1	1
+skill	1093	SK03 shield break	24	insufficient	insufficient	12	12	1	1
+skill	1094	SK03 shield break	24	insufficient	insufficient	12	12	1	1
+skill	1095	SK03 shield break	24	insufficient	insufficient	12	12	1	1
+skill	1096	SK03 shield break	25	insufficient	insufficient	12	12	1	1
+skill	1097	SK03 shield break	25	insufficient	insufficient	12	12	1	1
+skill	1098	SK03 shield break	25	insufficient	insufficient	12	12	1	1
+skill	1099	SK03 shield break	25	insufficient	insufficient	12	12	1	1
+skill	1100	SK03 shield break	26	insufficient	insufficient	14	14	1	1
+skill	1101	SK03 shield break	26	insufficient	insufficient	14	14	1	1
+skill	1102	SK03 shield break	26	insufficient	insufficient	14	14	1	1
+skill	1103	SK03 shield break	26	insufficient	insufficient	14	14	1	1
+skill	1104	SK03 shield break	27	insufficient	insufficient	16	16	1	1
+skill	1105	SK03 shield break	27	insufficient	insufficient	16	16	1	1
+skill	1106	SK03 shield break	27	insufficient	insufficient	16	16	1	1
+skill	1107	SK03 shield break	27	insufficient	insufficient	16	16	1	1
+skill	1108	SK03 shield break	28	insufficient	insufficient	16	16	1	1
+skill	1109	SK03 shield break	28	insufficient	insufficient	16	16	1	1
+skill	1110	SK03 shield break	28	insufficient	insufficient	18	18	1	1
+skill	1111	SK03 shield break	28	insufficient	insufficient	18	18	1	1
+skill	1112	SK03 shield break	29	insufficient	insufficient	20	20	1	1
+skill	1113	SK03 shield break	29	insufficient	insufficient	20	20	1	1
+skill	1114	SK03 shield break	29	insufficient	insufficient	20	20	1	1
+skill	1115	SK03 shield break	29	insufficient	insufficient	20	20	1	1
+skill	1116	SK03 shield break	30	insufficient	insufficient	14	14	1	1
+skill	1117	SK03 shield break	30	insufficient	insufficient	14	14	1	1
+skill	1118	SK03 shield break	30	insufficient	insufficient	14	14	1	1
+skill	1119	SK03 shield break	30	insufficient	insufficient	14	14	1	1
+skill	1120	SK03 shield break	31	insufficient	insufficient	16	16	1	1
+skill	1121	SK03 shield break	31	insufficient	insufficient	16	16	1	1
+skill	1122	SK03 shield break	31	insufficient	insufficient	16	16	1	1
+skill	1123	SK03 shield break	31	insufficient	insufficient	16	16	1	1
+skill	1124	SK03 shield break	32	insufficient	insufficient	12	12	1	1
+skill	1125	SK03 shield break	32	insufficient	insufficient	12	12	1	1
+skill	1126	SK03 shield break	32	insufficient	insufficient	12	12	1	1
+skill	1127	SK03 shield break	32	insufficient	insufficient	12	12	1	1
+skill	1128	SK03 shield break	33	insufficient	insufficient	16	16	1	1
+skill	1129	SK03 shield break	33	insufficient	insufficient	16	16	1	1
+skill	1130	SK03 shield break	33	insufficient	insufficient	16	16	1	1
+skill	1131	SK03 shield break	33	insufficient	insufficient	16	16	1	1
+skill	1132	SK03 shield break	34	insufficient	insufficient	12	12	1	1
+skill	1133	SK03 shield break	34	insufficient	insufficient	12	12	1	1
+skill	1134	SK03 shield break	34	insufficient	insufficient	12	12	1	1
+skill	1135	SK03 shield break	34	insufficient	insufficient	12	12	1	1
+skill	1136	SK03 shield break	35	insufficient	insufficient	22	22	1	1
+skill	1137	SK03 shield break	35	insufficient	insufficient	22	22	1	1
+skill	1138	SK03 shield break	35	insufficient	insufficient	22	22	1	1
+skill	1139	SK03 shield break	35	insufficient	insufficient	22	22	1	1
+skill	1140	SK03 shield break	36	insufficient	insufficient	18	18	1	1
+skill	1141	SK03 shield break	36	insufficient	insufficient	18	18	1	1
+skill	1142	SK03 shield break	36	insufficient	insufficient	18	18	1	1
+skill	1143	SK03 shield break	36	insufficient	insufficient	18	18	1	1
+skill	1144	SK03 shield break	37	insufficient	insufficient	12	12	1	1
+skill	1145	SK03 shield break	37	insufficient	insufficient	12	12	1	1
+skill	1146	SK03 shield break	37	insufficient	insufficient	12	12	1	1
+skill	1147	SK03 shield break	37	insufficient	insufficient	12	12	1	1
+skill	1148	SK03 shield break	38	insufficient	insufficient	24	24	1	1
+skill	1149	SK03 shield break	38	insufficient	insufficient	24	24	1	1
+skill	1150	SK03 shield break	38	insufficient	insufficient	24	24	1	1
+skill	1151	SK03 shield break	38	insufficient	insufficient	24	24	1	1
+skill	1152	SK03 shield break	39	insufficient	insufficient	14	14	1	1
+skill	1153	SK03 shield break	39	insufficient	insufficient	14	14	1	1
+skill	1154	SK03 shield break	39	insufficient	insufficient	14	14	1	1
+skill	1155	SK03 shield break	39	insufficient	insufficient	14	14	1	1
+skill	1156	SK03 shield break	40	insufficient	insufficient	20	20	1	1
+skill	1157	SK03 shield break	40	insufficient	insufficient	20	20	1	1
+skill	1158	SK03 shield break	40	insufficient	insufficient	20	20	1	1
+skill	1159	SK03 shield break	40	insufficient	insufficient	20	20	1	1
+skill	1160	SK03 shield break	41	insufficient	insufficient	16	16	1	1
+skill	1161	SK03 shield break	41	insufficient	insufficient	16	16	1	1
+skill	1162	SK03 shield break	41	insufficient	insufficient	16	16	1	1
+skill	1163	SK03 shield break	41	insufficient	insufficient	16	16	1	1
+skill	1164	SK03 shield break	42	insufficient	insufficient	24	24	1	1
+skill	1165	SK03 shield break	42	insufficient	insufficient	24	24	1	1
+skill	1166	SK03 shield break	42	insufficient	insufficient	24	24	1	1
+skill	1167	SK03 shield break	42	insufficient	insufficient	24	24	1	1
+skill	1168	SK03 shield break	43	insufficient	insufficient	12	12	1	1
+skill	1169	SK03 shield break	43	insufficient	insufficient	12	12	1	1
+skill	1170	SK03 shield break	43	insufficient	insufficient	12	12	1	1
+skill	1171	SK03 shield break	43	insufficient	insufficient	12	12	1	1
+skill	1172	SK03 shield break	44	insufficient	insufficient	28	28	1	1
+skill	1173	SK03 shield break	44	insufficient	insufficient	28	28	1	1
+skill	1174	SK03 shield break	44	insufficient	insufficient	28	28	1	1
+skill	1175	SK03 shield break	44	insufficient	insufficient	28	28	1	1
+skill	1176	SK03 shield break	45	insufficient	insufficient	12	12	1	1
+skill	1177	SK03 shield break	45	insufficient	insufficient	12	12	1	1
+skill	1178	SK03 shield break	45	insufficient	insufficient	12	12	1	1
+skill	1179	SK03 shield break	45	insufficient	insufficient	12	12	1	1
+skill	1180	SK03 shield break	46	insufficient	insufficient	14	14	1	1
+skill	1181	SK03 shield break	46	insufficient	insufficient	14	14	1	1
+skill	1182	SK03 shield break	46	insufficient	insufficient	14	14	1	1
+skill	1183	SK03 shield break	46	insufficient	insufficient	14	14	1	1
+skill	1184	SK03 shield break	47	insufficient	insufficient	12	12	1	1
+skill	1185	SK03 shield break	47	insufficient	insufficient	12	12	1	1
+skill	1186	SK03 shield break	47	insufficient	insufficient	12	12	1	1
+skill	1187	SK03 shield break	47	insufficient	insufficient	12	12	1	1
+skill	1188	SK03 shield break	48	insufficient	insufficient	20	20	1	1
+skill	1189	SK03 shield break	48	insufficient	insufficient	20	20	1	1
+skill	1190	SK03 shield break	48	insufficient	insufficient	20	20	1	1
+skill	1191	SK03 shield break	48	insufficient	insufficient	20	20	1	1
+skill	1192	SK03 shield break	49	insufficient	insufficient	40	40	1	1
+skill	1193	SK03 shield break	49	insufficient	insufficient	40	40	1	1
+skill	1194	SK03 shield break	49	insufficient	insufficient	40	40	1	1
+skill	1195	SK03 shield break	49	insufficient	insufficient	40	40	1	1
+skill	1196	SK03 shield break	50	insufficient	insufficient	14	14	1	1
+skill	1197	SK03 shield break	50	insufficient	insufficient	14	14	1	1
+skill	1198	SK03 shield break	50	insufficient	insufficient	14	14	1	1
+skill	1199	SK03 shield break	50	insufficient	insufficient	14	14	1	1
+skill	1200	SK03 shield break	51	insufficient	insufficient	16	16	1	1
+skill	1201	SK03 shield break	51	insufficient	insufficient	16	16	1	1
+skill	1202	SK03 shield break	51	insufficient	insufficient	16	16	1	1
+skill	1203	SK03 shield break	51	insufficient	insufficient	16	16	1	1
+skill	1204	SK03 shield break	52	insufficient	insufficient	16	16	1	1
+skill	1205	SK03 shield break	52	insufficient	insufficient	16	16	1	1
+skill	1206	SK03 shield break	52	insufficient	insufficient	16	16	1	1
+skill	1207	SK03 shield break	52	insufficient	insufficient	16	16	1	1
+skill	1208	SK03 shield break	53	insufficient	insufficient	28	28	1	1
+skill	1209	SK03 shield break	53	insufficient	insufficient	28	28	1	1
+skill	1210	SK03 shield break	53	insufficient	insufficient	28	28	1	1
+skill	1211	SK03 shield break	53	insufficient	insufficient	28	28	1	1
+skill	1212	SK03 shield break	54	insufficient	insufficient	18	18	1	1
+skill	1213	SK03 shield break	54	insufficient	insufficient	18	18	1	1
+skill	1214	SK03 shield break	54	insufficient	insufficient	18	18	1	1
+skill	1215	SK03 shield break	54	insufficient	insufficient	18	18	1	1
+skill	1216	SK03 shield break	55	insufficient	insufficient	22	22	1	1
+skill	1217	SK03 shield break	55	insufficient	insufficient	22	22	1	1
+skill	1218	SK03 shield break	55	insufficient	insufficient	22	22	1	1
+skill	1219	SK03 shield break	55	insufficient	insufficient	22	22	1	1
+skill	1220	SK03 shield break	56	insufficient	insufficient	48	48	1	1
+skill	1221	SK03 shield break	56	insufficient	insufficient	48	48	1	1
+skill	1222	SK03 shield break	56	insufficient	insufficient	48	48	1	1
+skill	1223	SK03 shield break	56	insufficient	insufficient	48	48	1	1
+skill	1224	SK03 shield break	57	insufficient	insufficient	14	14	1	1
+skill	1225	SK03 shield break	57	insufficient	insufficient	14	14	1	1
+skill	1226	SK03 shield break	57	insufficient	insufficient	14	14	1	1
+skill	1227	SK03 shield break	57	insufficient	insufficient	14	14	1	1
+skill	1228	SK03 shield break	58	insufficient	insufficient	12	12	1	1
+skill	1229	SK03 shield break	58	insufficient	insufficient	12	12	1	1
+skill	1230	SK03 shield break	58	insufficient	insufficient	12	12	1	1
+skill	1231	SK03 shield break	58	insufficient	insufficient	12	12	1	1
+skill	1232	SK03 shield break	59	insufficient	insufficient	16	16	1	1
+skill	1233	SK03 shield break	59	insufficient	insufficient	16	16	1	1
+skill	1234	SK03 shield break	59	insufficient	insufficient	16	16	1	1
+skill	1235	SK03 shield break	59	insufficient	insufficient	16	16	1	1
+skill	1236	SK03 shield break	60	insufficient	insufficient	16	16	1	1
+skill	1237	SK03 shield break	60	insufficient	insufficient	16	16	1	1
+skill	1238	SK03 shield break	60	insufficient	insufficient	16	16	1	1
+skill	1239	SK03 shield break	60	insufficient	insufficient	16	16	1	1
+skill	1240	SK03 shield break	61	insufficient	insufficient	12	12	1	1
+skill	1241	SK03 shield break	61	insufficient	insufficient	12	12	1	1
+skill	1242	SK03 shield break	61	insufficient	insufficient	12	12	1	1
+skill	1243	SK03 shield break	61	insufficient	insufficient	12	12	1	1
+skill	1244	SK03 shield break	62	insufficient	insufficient	14	14	1	1
+skill	1245	SK03 shield break	62	insufficient	insufficient	14	14	1	1
+skill	1246	SK03 shield break	62	insufficient	insufficient	14	14	1	1
+skill	1247	SK03 shield break	62	insufficient	insufficient	14	14	1	1
+skill	1248	SK03 shield break	63	insufficient	insufficient	12	12	1	1
+skill	1249	SK03 shield break	63	insufficient	insufficient	12	12	1	1
+skill	1250	SK03 shield break	63	insufficient	insufficient	12	12	1	1
+skill	1251	SK03 shield break	63	insufficient	insufficient	12	12	1	1
+skill	1252	SK03 shield break	64	threefold	threefold	73	73	1	1
+skill	1253	SK03 shield break	64	threefold	threefold	73	73	1	1
+skill	1254	SK03 shield break	64	threefold	threefold	73	73	1	1
+skill	1255	SK03 shield break	64	threefold	threefold	73	73	1	1
+skill	1256	SK03 shield break	65	insufficient	insufficient	16	16	1	1
+skill	1257	SK03 shield break	65	insufficient	insufficient	16	16	1	1
+skill	1258	SK03 shield break	65	insufficient	insufficient	16	16	1	1
+skill	1259	SK03 shield break	65	insufficient	insufficient	16	16	1	1
+skill	1260	SK03 shield break	66	insufficient	insufficient	12	12	1	1
+skill	1261	SK03 shield break	66	insufficient	insufficient	12	12	1	1
+skill	1262	SK03 shield break	66	insufficient	insufficient	12	12	1	1
+skill	1263	SK03 shield break	66	insufficient	insufficient	12	12	1	1
+skill	1264	SK03 shield break	67	insufficient	insufficient	20	20	1	1
+skill	1265	SK03 shield break	67	insufficient	insufficient	20	20	1	1
+skill	1266	SK03 shield break	67	insufficient	insufficient	20	20	1	1
+skill	1267	SK03 shield break	67	insufficient	insufficient	20	20	1	1
+skill	1268	SK03 shield break	68	insufficient	insufficient	26	26	1	1
+skill	1269	SK03 shield break	68	insufficient	insufficient	26	26	1	1
+skill	1270	SK03 shield break	68	insufficient	insufficient	26	26	1	1
+skill	1271	SK03 shield break	68	insufficient	insufficient	26	26	1	1
+skill	1272	SK03 shield break	69	insufficient	insufficient	14	14	1	1
+skill	1273	SK03 shield break	69	insufficient	insufficient	14	14	1	1
+skill	1274	SK03 shield break	69	insufficient	insufficient	14	14	1	1
+skill	1275	SK03 shield break	69	insufficient	insufficient	14	14	1	1
+skill	1276	SK03 shield break	70	insufficient	insufficient	22	22	1	1
+skill	1277	SK03 shield break	70	insufficient	insufficient	22	22	1	1
+skill	1278	SK03 shield break	70	insufficient	insufficient	22	22	1	1
+skill	1279	SK03 shield break	70	insufficient	insufficient	22	22	1	1
+skill	1280	SK03 shield break	71	insufficient	insufficient	14	14	1	1
+skill	1281	SK03 shield break	71	insufficient	insufficient	14	14	1	1
+skill	1282	SK03 shield break	71	insufficient	insufficient	14	14	1	1
+skill	1283	SK03 shield break	71	insufficient	insufficient	14	14	1	1
+skill	1284	SK03 shield break	72	insufficient	insufficient	12	12	1	1
+skill	1285	SK03 shield break	72	insufficient	insufficient	12	12	1	1
+skill	1286	SK03 shield break	72	insufficient	insufficient	12	12	1	1
+skill	1287	SK03 shield break	72	insufficient	insufficient	12	12	1	1
+skill	1288	SK03 shield break	73	insufficient	insufficient	12	12	1	1
+skill	1289	SK03 shield break	73	insufficient	insufficient	12	12	1	1
+skill	1290	SK03 shield break	73	insufficient	insufficient	12	12	1	1
+skill	1291	SK03 shield break	73	insufficient	insufficient	12	12	1	1
+skill	1292	SK03 shield break	74	insufficient	insufficient	24	24	1	1
+skill	1293	SK03 shield break	74	insufficient	insufficient	24	24	1	1
+skill	1294	SK03 shield break	74	insufficient	insufficient	24	24	1	1
+skill	1295	SK03 shield break	74	insufficient	insufficient	24	24	1	1
+skill	1296	SK03 shield break	75	insufficient	insufficient	14	14	1	1
+skill	1297	SK03 shield break	75	insufficient	insufficient	14	14	1	1
+skill	1298	SK03 shield break	75	insufficient	insufficient	14	14	1	1
+skill	1299	SK03 shield break	75	insufficient	insufficient	14	14	1	1
+skill	1300	SK03 shield break	76	insufficient	insufficient	18	18	1	1
+skill	1301	SK03 shield break	76	insufficient	insufficient	18	18	1	1
+skill	1302	SK03 shield break	76	insufficient	insufficient	18	18	1	1
+skill	1303	SK03 shield break	76	insufficient	insufficient	18	18	1	1
+skill	1304	SK03 shield break	77	insufficient	insufficient	12	12	1	1
+skill	1305	SK03 shield break	77	insufficient	insufficient	12	12	1	1
+skill	1306	SK03 shield break	77	insufficient	insufficient	12	12	1	1
+skill	1307	SK03 shield break	77	insufficient	insufficient	12	12	1	1
+skill	1308	SK03 shield break	78	insufficient	insufficient	12	12	1	1
+skill	1309	SK03 shield break	78	insufficient	insufficient	12	12	1	1
+skill	1310	SK03 shield break	78	insufficient	insufficient	12	12	1	1
+skill	1311	SK03 shield break	78	insufficient	insufficient	12	12	1	1
+skill	1312	SK03 shield break	79	insufficient	insufficient	16	16	1	1
+skill	1313	SK03 shield break	79	insufficient	insufficient	16	16	1	1
+skill	1314	SK03 shield break	79	insufficient	insufficient	16	16	1	1
+skill	1315	SK03 shield break	79	insufficient	insufficient	16	16	1	1
+skill	1316	SK03 shield break	80	insufficient	insufficient	32	32	1	1
+skill	1317	SK03 shield break	80	insufficient	insufficient	32	32	1	1
+skill	1318	SK03 shield break	80	insufficient	insufficient	32	32	1	1
+skill	1319	SK03 shield break	80	insufficient	insufficient	32	32	1	1
+skill	1320	SK03 shield break	81	insufficient	insufficient	16	16	1	1
+skill	1321	SK03 shield break	81	insufficient	insufficient	16	16	1	1
+skill	1322	SK03 shield break	81	insufficient	insufficient	16	16	1	1
+skill	1323	SK03 shield break	81	insufficient	insufficient	16	16	1	1
+skill	1324	SK03 shield break	82	insufficient	insufficient	26	26	1	1
+skill	1325	SK03 shield break	82	insufficient	insufficient	26	26	1	1
+skill	1326	SK03 shield break	82	insufficient	insufficient	26	26	1	1
+skill	1327	SK03 shield break	82	insufficient	insufficient	26	26	1	1
+skill	1328	SK03 shield break	83	insufficient	insufficient	12	12	1	1
+skill	1329	SK03 shield break	83	insufficient	insufficient	12	12	1	1
+skill	1330	SK03 shield break	83	insufficient	insufficient	12	12	1	1
+skill	1331	SK03 shield break	83	insufficient	insufficient	12	12	1	1
+skill	1332	SK03 shield break	84	insufficient	insufficient	12	12	1	1
+skill	1333	SK03 shield break	84	insufficient	insufficient	12	12	1	1
+skill	1334	SK03 shield break	84	insufficient	insufficient	12	12	1	1
+skill	1335	SK03 shield break	84	insufficient	insufficient	12	12	1	1
+skill	1336	SK03 shield break	85	insufficient	insufficient	12	12	1	1
+skill	1337	SK03 shield break	85	insufficient	insufficient	12	12	1	1
+skill	1338	SK03 shield break	85	insufficient	insufficient	12	12	1	1
+skill	1339	SK03 shield break	85	insufficient	insufficient	12	12	1	1
+skill	1340	SK03 shield break	86	insufficient	insufficient	12	12	1	1
+skill	1341	SK03 shield break	86	insufficient	insufficient	12	12	1	1
+skill	1342	SK03 shield break	86	insufficient	insufficient	12	12	1	1
+skill	1343	SK03 shield break	86	insufficient	insufficient	12	12	1	1
+skill	1344	SK03 shield break	87	insufficient	insufficient	12	12	1	1
+skill	1345	SK03 shield break	87	insufficient	insufficient	12	12	1	1
+skill	1346	SK03 shield break	87	insufficient	insufficient	12	12	1	1
+skill	1347	SK03 shield break	87	insufficient	insufficient	12	12	1	1
+skill	1348	SK03 shield break	88	insufficient	insufficient	18	18	1	1
+skill	1349	SK03 shield break	88	insufficient	insufficient	18	18	1	1
+skill	1350	SK03 shield break	88	insufficient	insufficient	18	18	1	1
+skill	1351	SK03 shield break	88	insufficient	insufficient	18	18	1	1
+skill	1352	SK03 shield break	89	insufficient	insufficient	16	16	1	1
+skill	1353	SK03 shield break	89	insufficient	insufficient	16	16	1	1
+skill	1354	SK03 shield break	89	insufficient	insufficient	16	16	1	1
+skill	1355	SK03 shield break	89	insufficient	insufficient	16	16	1	1
+skill	1356	SK03 shield break	90	insufficient	insufficient	16	16	1	1
+skill	1357	SK03 shield break	90	insufficient	insufficient	16	16	1	1
+skill	1358	SK03 shield break	90	insufficient	insufficient	16	16	1	1
+skill	1359	SK03 shield break	90	insufficient	insufficient	16	16	1	1
+skill	1360	SK03 shield break	91	insufficient	insufficient	18	18	1	1
+skill	1361	SK03 shield break	91	insufficient	insufficient	18	18	1	1
+skill	1362	SK03 shield break	91	insufficient	insufficient	18	18	1	1
+skill	1363	SK03 shield break	91	insufficient	insufficient	18	18	1	1
+skill	1364	SK03 shield break	92	insufficient	insufficient	18	18	1	1
+skill	1365	SK03 shield break	92	insufficient	insufficient	18	18	1	1
+skill	1366	SK03 shield break	92	insufficient	insufficient	18	18	1	1
+skill	1367	SK03 shield break	92	insufficient	insufficient	18	18	1	1
+skill	1368	SK03 shield break	93	insufficient	insufficient	20	20	1	1
+skill	1369	SK03 shield break	93	insufficient	insufficient	20	20	1	1
+skill	1370	SK03 shield break	93	insufficient	insufficient	20	20	1	1
+skill	1371	SK03 shield break	93	insufficient	insufficient	20	20	1	1
+skill	1372	SK03 shield break	94	insufficient	insufficient	18	18	1	1
+skill	1373	SK03 shield break	94	insufficient	insufficient	18	18	1	1
+skill	1374	SK03 shield break	94	insufficient	insufficient	18	18	1	1
+skill	1375	SK03 shield break	94	insufficient	insufficient	18	18	1	1
+skill	1376	SK03 shield break	95	insufficient	insufficient	12	12	1	1
+skill	1377	SK03 shield break	95	insufficient	insufficient	12	12	1	1
+skill	1378	SK03 shield break	95	insufficient	insufficient	12	12	1	1
+skill	1379	SK03 shield break	95	insufficient	insufficient	12	12	1	1
+skill	1380	SK03 shield break	96	insufficient	insufficient	14	14	1	1
+skill	1381	SK03 shield break	96	insufficient	insufficient	14	14	1	1
+skill	1382	SK03 shield break	96	insufficient	insufficient	14	14	1	1
+skill	1383	SK03 shield break	96	insufficient	insufficient	14	14	1	1
+skill	1384	SK03 shield break	97	insufficient	insufficient	18	18	1	1
+skill	1385	SK03 shield break	97	insufficient	insufficient	18	18	1	1
+skill	1386	SK03 shield break	97	insufficient	insufficient	18	18	1	1
+skill	1387	SK03 shield break	97	insufficient	insufficient	18	18	1	1
+skill	1388	SK03 shield break	98	insufficient	insufficient	18	18	1	1
+skill	1389	SK03 shield break	98	insufficient	insufficient	18	18	1	1
+skill	1390	SK03 shield break	98	insufficient	insufficient	18	18	1	1
+skill	1391	SK03 shield break	98	insufficient	insufficient	18	18	1	1
+skill	1392	SK03 shield break	99	insufficient	insufficient	14	14	1	1
+skill	1393	SK03 shield break	99	insufficient	insufficient	14	14	1	1
+skill	1394	SK03 shield break	99	insufficient	insufficient	14	14	1	1
+skill	1395	SK03 shield break	99	insufficient	insufficient	14	14	1	1
+skill	1396	SK03 shield break	100	insufficient	insufficient	16	16	1	1
+skill	1397	SK03 shield break	100	insufficient	insufficient	16	16	1	1
+skill	1398	SK03 shield break	100	insufficient	insufficient	16	16	1	1
+skill	1399	SK03 shield break	100	insufficient	insufficient	16	16	1	1
+skill	1400	SK03 shield break	101	insufficient	insufficient	18	18	1	1
+skill	1401	SK03 shield break	101	insufficient	insufficient	18	18	1	1
+skill	1402	SK03 shield break	101	insufficient	insufficient	18	18	1	1
+skill	1403	SK03 shield break	101	insufficient	insufficient	18	18	1	1
+skill	1404	SK03 shield break	102	insufficient	insufficient	14	14	1	1
+skill	1405	SK03 shield break	102	insufficient	insufficient	14	14	1	1
+skill	1406	SK03 shield break	102	insufficient	insufficient	14	14	1	1
+skill	1407	SK03 shield break	102	insufficient	insufficient	14	14	1	1
+skill	1408	SK03 shield break	103	insufficient	insufficient	14	14	1	1
+skill	1409	SK03 shield break	103	insufficient	insufficient	14	14	1	1
+skill	1410	SK03 shield break	103	insufficient	insufficient	14	14	1	1
+skill	1411	SK03 shield break	103	insufficient	insufficient	14	14	1	1
+skill	1412	SK03 shield break	104	insufficient	insufficient	12	12	1	1
+skill	1413	SK03 shield break	104	insufficient	insufficient	12	12	1	1
+skill	1414	SK03 shield break	104	insufficient	insufficient	12	12	1	1
+skill	1415	SK03 shield break	104	insufficient	insufficient	12	12	1	1
+skill	1416	SK03 shield break	105	insufficient	insufficient	12	12	1	1
+skill	1417	SK03 shield break	105	insufficient	insufficient	12	12	1	1
+skill	1418	SK03 shield break	105	insufficient	insufficient	12	12	1	1
+skill	1419	SK03 shield break	105	insufficient	insufficient	12	12	1	1
+skill	1420	SK03 shield break	106	insufficient	insufficient	16	16	1	1
+skill	1421	SK03 shield break	106	insufficient	insufficient	16	16	1	1
+skill	1422	SK03 shield break	106	insufficient	insufficient	16	16	1	1
+skill	1423	SK03 shield break	106	insufficient	insufficient	16	16	1	1
+skill	1424	SK03 shield break	107	insufficient	insufficient	12	12	1	1
+skill	1425	SK03 shield break	107	insufficient	insufficient	12	12	1	1
+skill	1426	SK03 shield break	107	insufficient	insufficient	12	12	1	1
+skill	1427	SK03 shield break	107	insufficient	insufficient	12	12	1	1
+skill	1428	SK03 shield break	108	insufficient	insufficient	18	18	1	1
+skill	1429	SK03 shield break	108	insufficient	insufficient	18	18	1	1
+skill	1430	SK03 shield break	108	insufficient	insufficient	18	18	1	1
+skill	1431	SK03 shield break	108	insufficient	insufficient	18	18	1	1
+skill	1432	SK03 shield break	109	insufficient	insufficient	20	20	1	1
+skill	1433	SK03 shield break	109	insufficient	insufficient	20	20	1	1
+skill	1434	SK03 shield break	109	insufficient	insufficient	20	20	1	1
+skill	1435	SK03 shield break	109	insufficient	insufficient	20	20	1	1
+skill	1436	SK03 shield break	110	insufficient	insufficient	16	16	1	1
+skill	1437	SK03 shield break	110	insufficient	insufficient	16	16	1	1
+skill	1438	SK03 shield break	110	insufficient	insufficient	16	16	1	1
+skill	1439	SK03 shield break	110	insufficient	insufficient	16	16	1	1
+skill	1440	SK03 shield break	111	insufficient	insufficient	12	12	1	1
+skill	1441	SK03 shield break	111	insufficient	insufficient	12	12	1	1
+skill	1442	SK03 shield break	111	insufficient	insufficient	12	12	1	1
+skill	1443	SK03 shield break	111	insufficient	insufficient	12	12	1	1
+skill	1444	SK03 shield break	112	insufficient	insufficient	18	18	1	1
+skill	1445	SK03 shield break	112	insufficient	insufficient	18	18	1	1
+skill	1446	SK03 shield break	112	insufficient	insufficient	18	18	1	1
+skill	1447	SK03 shield break	112	insufficient	insufficient	18	18	1	1
+skill	1448	SK03 shield break	113	insufficient	insufficient	16	16	1	1
+skill	1449	SK03 shield break	113	insufficient	insufficient	16	16	1	1
+skill	1450	SK03 shield break	113	insufficient	insufficient	16	16	1	1
+skill	1451	SK03 shield break	113	insufficient	insufficient	16	16	1	1
+skill	1452	SK03 shield break	114	insufficient	insufficient	22	22	1	1
+skill	1453	SK03 shield break	114	insufficient	insufficient	22	22	1	1
+skill	1454	SK03 shield break	114	insufficient	insufficient	22	22	1	1
+skill	1455	SK03 shield break	114	insufficient	insufficient	22	22	1	1
+skill	1456	SK03 shield break	115	insufficient	insufficient	24	24	1	1
+skill	1457	SK03 shield break	115	insufficient	insufficient	24	24	1	1
+skill	1458	SK03 shield break	115	insufficient	insufficient	24	24	1	1
+skill	1459	SK03 shield break	115	insufficient	insufficient	24	24	1	1
+skill	1460	SK03 shield break	116	insufficient	insufficient	14	14	1	1
+skill	1461	SK03 shield break	116	insufficient	insufficient	14	14	1	1
+skill	1462	SK03 shield break	116	insufficient	insufficient	14	14	1	1
+skill	1463	SK03 shield break	116	insufficient	insufficient	14	14	1	1
+skill	1464	SK03 shield break	117	insufficient	insufficient	12	12	1	1
+skill	1465	SK03 shield break	117	insufficient	insufficient	12	12	1	1
+skill	1466	SK03 shield break	117	insufficient	insufficient	12	12	1	1
+skill	1467	SK03 shield break	117	insufficient	insufficient	12	12	1	1
+skill	1468	SK03 shield break	118	insufficient	insufficient	12	12	1	1
+skill	1469	SK03 shield break	118	insufficient	insufficient	12	12	1	1
+skill	1470	SK03 shield break	118	insufficient	insufficient	12	12	1	1
+skill	1471	SK03 shield break	118	insufficient	insufficient	12	12	1	1
+skill	1472	SK03 shield break	119	insufficient	insufficient	14	14	1	1
+skill	1473	SK03 shield break	119	insufficient	insufficient	14	14	1	1
+skill	1474	SK03 shield break	119	insufficient	insufficient	14	14	1	1
+skill	1475	SK03 shield break	119	insufficient	insufficient	14	14	1	1
+skill	1476	SK03 shield break	120	insufficient	insufficient	14	14	1	1
+skill	1477	SK03 shield break	120	insufficient	insufficient	14	14	1	1
+skill	1478	SK03 shield break	120	insufficient	insufficient	14	14	1	1
+skill	1479	SK03 shield break	120	insufficient	insufficient	14	14	1	1
+skill	1480	SK03 shield break	121	insufficient	insufficient	18	18	1	1
+skill	1481	SK03 shield break	121	insufficient	insufficient	18	18	1	1
+skill	1482	SK03 shield break	121	insufficient	insufficient	18	18	1	1
+skill	1483	SK03 shield break	121	insufficient	insufficient	18	18	1	1
+skill	1484	SK03 shield break	122	insufficient	insufficient	14	14	1	1
+skill	1485	SK03 shield break	122	insufficient	insufficient	14	14	1	1
+skill	1486	SK03 shield break	122	insufficient	insufficient	14	14	1	1
+skill	1487	SK03 shield break	122	insufficient	insufficient	14	14	1	1
+skill	1488	SK03 shield break	123	insufficient	insufficient	14	14	1	1
+skill	1489	SK03 shield break	123	insufficient	insufficient	14	14	1	1
+skill	1490	SK03 shield break	123	insufficient	insufficient	14	14	1	1
+skill	1491	SK03 shield break	123	insufficient	insufficient	14	14	1	1
+skill	1492	SK03 shield break	124	insufficient	insufficient	12	12	1	1
+skill	1493	SK03 shield break	124	insufficient	insufficient	12	12	1	1
+skill	1494	SK03 shield break	124	insufficient	insufficient	12	12	1	1
+skill	1495	SK03 shield break	124	insufficient	insufficient	12	12	1	1
+skill	1496	SK03 shield break	125	insufficient	insufficient	28	28	1	1
+skill	1497	SK03 shield break	125	insufficient	insufficient	28	28	1	1
+skill	1498	SK03 shield break	125	insufficient	insufficient	28	28	1	1
+skill	1499	SK03 shield break	125	insufficient	insufficient	28	28	1	1
+skill	1500	SK04 pure shield forecast	1	insufficient	insufficient	12	12	1	1
+skill	1501	SK04 pure shield forecast	1	insufficient	insufficient	12	12	1	1
+skill	1502	SK04 pure shield forecast	1	insufficient	insufficient	9	9	1	1
+skill	1503	SK04 pure shield forecast	1	insufficient	insufficient	9	9	1	1
+skill	1504	SK04 pure shield forecast	2	insufficient	insufficient	28	28	1	1
+skill	1505	SK04 pure shield forecast	2	insufficient	insufficient	28	28	1	1
+skill	1506	SK04 pure shield forecast	2	insufficient	insufficient	5	5	1	1
+skill	1507	SK04 pure shield forecast	2	insufficient	insufficient	5	5	1	1
+skill	1508	SK04 pure shield forecast	3	threefold	threefold	62	62	1	1
+skill	1509	SK04 pure shield forecast	3	threefold	threefold	62	62	1	1
+skill	1510	SK04 pure shield forecast	3	threefold	threefold	98	98	1	1
+skill	1511	SK04 pure shield forecast	3	threefold	threefold	98	98	1	1
+skill	1512	SK04 pure shield forecast	4	insufficient	insufficient	12	12	1	1
+skill	1513	SK04 pure shield forecast	4	insufficient	insufficient	12	12	1	1
+skill	1514	SK04 pure shield forecast	4	insufficient	insufficient	5	5	1	1
+skill	1515	SK04 pure shield forecast	4	insufficient	insufficient	5	5	1	1
+skill	1516	SK04 pure shield forecast	5	insufficient	insufficient	14	14	1	1
+skill	1517	SK04 pure shield forecast	5	insufficient	insufficient	14	14	1	1
+skill	1518	SK04 pure shield forecast	5	insufficient	insufficient	82	82	1	1
+skill	1519	SK04 pure shield forecast	5	insufficient	insufficient	82	82	1	1
+skill	1520	SK04 pure shield forecast	6	insufficient	insufficient	20	20	1	1
+skill	1521	SK04 pure shield forecast	6	insufficient	insufficient	20	20	1	1
+skill	1522	SK04 pure shield forecast	6	insufficient	insufficient	77	77	1	1
+skill	1523	SK04 pure shield forecast	6	insufficient	insufficient	77	77	1	1
+skill	1524	SK04 pure shield forecast	7	insufficient	insufficient	18	18	1	1
+skill	1525	SK04 pure shield forecast	7	insufficient	insufficient	18	18	1	1
+skill	1526	SK04 pure shield forecast	7	insufficient	insufficient	5	5	1	1
+skill	1527	SK04 pure shield forecast	7	insufficient	insufficient	5	5	1	1
+skill	1528	SK04 pure shield forecast	8	insufficient	insufficient	14	14	1	1
+skill	1529	SK04 pure shield forecast	8	insufficient	insufficient	14	14	1	1
+skill	1530	SK04 pure shield forecast	8	insufficient	insufficient	13	13	1	1
+skill	1531	SK04 pure shield forecast	8	insufficient	insufficient	13	13	1	1
+skill	1532	SK04 pure shield forecast	9	insufficient	insufficient	14	14	1	1
+skill	1533	SK04 pure shield forecast	9	insufficient	insufficient	14	14	1	1
+skill	1534	SK04 pure shield forecast	9	insufficient	insufficient	48	48	1	1
+skill	1535	SK04 pure shield forecast	9	insufficient	insufficient	48	48	1	1
+skill	1536	SK04 pure shield forecast	10	insufficient	insufficient	12	12	1	1
+skill	1537	SK04 pure shield forecast	10	insufficient	insufficient	12	12	1	1
+skill	1538	SK04 pure shield forecast	10	insufficient	insufficient	18	18	1	1
+skill	1539	SK04 pure shield forecast	10	insufficient	insufficient	18	18	1	1
+skill	1540	SK04 pure shield forecast	11	insufficient	insufficient	14	14	1	1
+skill	1541	SK04 pure shield forecast	11	insufficient	insufficient	14	14	1	1
+skill	1542	SK04 pure shield forecast	11	insufficient	insufficient	7	7	1	1
+skill	1543	SK04 pure shield forecast	11	insufficient	insufficient	7	7	1	1
+skill	1544	SK04 pure shield forecast	12	insufficient	insufficient	12	12	1	1
+skill	1545	SK04 pure shield forecast	12	insufficient	insufficient	12	12	1	1
+skill	1546	SK04 pure shield forecast	12	insufficient	insufficient	5	5	1	1
+skill	1547	SK04 pure shield forecast	12	insufficient	insufficient	5	5	1	1
+skill	1548	SK04 pure shield forecast	13	insufficient	insufficient	22	22	1	1
+skill	1549	SK04 pure shield forecast	13	insufficient	insufficient	22	22	1	1
+skill	1550	SK04 pure shield forecast	13	insufficient	insufficient	7	7	1	1
+skill	1551	SK04 pure shield forecast	13	insufficient	insufficient	7	7	1	1
+skill	1552	SK04 pure shield forecast	14	insufficient	insufficient	16	16	1	1
+skill	1553	SK04 pure shield forecast	14	insufficient	insufficient	16	16	1	1
+skill	1554	SK04 pure shield forecast	14	insufficient	insufficient	19	19	1	1
+skill	1555	SK04 pure shield forecast	14	insufficient	insufficient	19	19	1	1
+skill	1556	SK04 pure shield forecast	15	threefold	threefold	116	116	1	1
+skill	1557	SK04 pure shield forecast	15	threefold	threefold	116	116	1	1
+skill	1558	SK04 pure shield forecast	15	threefold	threefold	81	81	1	1
+skill	1559	SK04 pure shield forecast	15	threefold	threefold	81	81	1	1
+skill	1560	SK04 pure shield forecast	16	insufficient	insufficient	12	12	1	1
+skill	1561	SK04 pure shield forecast	16	insufficient	insufficient	12	12	1	1
+skill	1562	SK04 pure shield forecast	16	insufficient	insufficient	18	18	1	1
+skill	1563	SK04 pure shield forecast	16	insufficient	insufficient	18	18	1	1
+skill	1564	SK04 pure shield forecast	17	insufficient	insufficient	20	20	1	1
+skill	1565	SK04 pure shield forecast	17	insufficient	insufficient	20	20	1	1
+skill	1566	SK04 pure shield forecast	17	insufficient	insufficient	20	20	1	1
+skill	1567	SK04 pure shield forecast	17	insufficient	insufficient	20	20	1	1
+skill	1568	SK04 pure shield forecast	18	threefold	threefold	101	101	1	1
+skill	1569	SK04 pure shield forecast	18	threefold	threefold	101	101	1	1
+skill	1570	SK04 pure shield forecast	18	insufficient	insufficient	5	5	1	1
+skill	1571	SK04 pure shield forecast	18	insufficient	insufficient	5	5	1	1
+skill	1572	SK04 pure shield forecast	19	insufficient	insufficient	20	20	1	1
+skill	1573	SK04 pure shield forecast	19	insufficient	insufficient	20	20	1	1
+skill	1574	SK04 pure shield forecast	19	threefold	threefold	65	65	1	1
+skill	1575	SK04 pure shield forecast	19	threefold	threefold	65	65	1	1
+skill	1576	SK04 pure shield forecast	20	insufficient	insufficient	14	14	1	1
+skill	1577	SK04 pure shield forecast	20	insufficient	insufficient	14	14	1	1
+skill	1578	SK04 pure shield forecast	20	insufficient	insufficient	5	5	1	1
+skill	1579	SK04 pure shield forecast	20	insufficient	insufficient	5	5	1	1
+skill	1580	SK04 pure shield forecast	21	insufficient	insufficient	12	12	1	1
+skill	1581	SK04 pure shield forecast	21	insufficient	insufficient	12	12	1	1
+skill	1582	SK04 pure shield forecast	21	insufficient	insufficient	7	7	1	1
+skill	1583	SK04 pure shield forecast	21	insufficient	insufficient	7	7	1	1
+skill	1584	SK04 pure shield forecast	22	insufficient	insufficient	80	80	1	1
+skill	1585	SK04 pure shield forecast	22	insufficient	insufficient	80	80	1	1
+skill	1586	SK04 pure shield forecast	22	insufficient	insufficient	5	5	1	1
+skill	1587	SK04 pure shield forecast	22	insufficient	insufficient	5	5	1	1
+skill	1588	SK04 pure shield forecast	23	insufficient	insufficient	14	14	1	1
+skill	1589	SK04 pure shield forecast	23	insufficient	insufficient	14	14	1	1
+skill	1590	SK04 pure shield forecast	23	insufficient	insufficient	18	18	1	1
+skill	1591	SK04 pure shield forecast	23	insufficient	insufficient	18	18	1	1
+skill	1592	SK04 pure shield forecast	24	insufficient	insufficient	12	12	1	1
+skill	1593	SK04 pure shield forecast	24	insufficient	insufficient	12	12	1	1
+skill	1594	SK04 pure shield forecast	24	insufficient	insufficient	5	5	1	1
+skill	1595	SK04 pure shield forecast	24	insufficient	insufficient	5	5	1	1
+skill	1596	SK04 pure shield forecast	25	insufficient	insufficient	32	32	1	1
+skill	1597	SK04 pure shield forecast	25	insufficient	insufficient	32	32	1	1
+skill	1598	SK04 pure shield forecast	25	insufficient	insufficient	18	18	1	1
+skill	1599	SK04 pure shield forecast	25	insufficient	insufficient	18	18	1	1
+skill	1600	SK04 pure shield forecast	26	insufficient	insufficient	14	14	1	1
+skill	1601	SK04 pure shield forecast	26	insufficient	insufficient	14	14	1	1
+skill	1602	SK04 pure shield forecast	26	insufficient	insufficient	5	5	1	1
+skill	1603	SK04 pure shield forecast	26	insufficient	insufficient	5	5	1	1
+skill	1604	SK04 pure shield forecast	27	insufficient	insufficient	26	26	1	1
+skill	1605	SK04 pure shield forecast	27	insufficient	insufficient	26	26	1	1
+skill	1606	SK04 pure shield forecast	27	insufficient	insufficient	5	5	1	1
+skill	1607	SK04 pure shield forecast	27	insufficient	insufficient	5	5	1	1
+skill	1608	SK04 pure shield forecast	28	insufficient	insufficient	24	24	1	1
+skill	1609	SK04 pure shield forecast	28	insufficient	insufficient	24	24	1	1
+skill	1610	SK04 pure shield forecast	28	insufficient	insufficient	19	19	1	1
+skill	1611	SK04 pure shield forecast	28	insufficient	insufficient	19	19	1	1
+skill	1612	SK04 pure shield forecast	29	insufficient	insufficient	16	16	1	1
+skill	1613	SK04 pure shield forecast	29	insufficient	insufficient	16	16	1	1
+skill	1614	SK04 pure shield forecast	29	threefold	threefold	84	84	1	1
+skill	1615	SK04 pure shield forecast	29	threefold	threefold	84	84	1	1
+skill	1616	SK04 pure shield forecast	30	insufficient	insufficient	14	14	1	1
+skill	1617	SK04 pure shield forecast	30	insufficient	insufficient	14	14	1	1
+skill	1618	SK04 pure shield forecast	30	insufficient	insufficient	63	63	1	1
+skill	1619	SK04 pure shield forecast	30	insufficient	insufficient	63	63	1	1
+skill	1620	SK04 pure shield forecast	31	threefold	threefold	41	41	1	1
+skill	1621	SK04 pure shield forecast	31	threefold	threefold	41	41	1	1
+skill	1622	SK04 pure shield forecast	31	insufficient	insufficient	5	5	1	1
+skill	1623	SK04 pure shield forecast	31	insufficient	insufficient	5	5	1	1
+skill	1624	SK04 pure shield forecast	32	insufficient	insufficient	12	12	1	1
+skill	1625	SK04 pure shield forecast	32	insufficient	insufficient	12	12	1	1
+skill	1626	SK04 pure shield forecast	32	insufficient	insufficient	5	5	1	1
+skill	1627	SK04 pure shield forecast	32	insufficient	insufficient	5	5	1	1
+skill	1628	SK04 pure shield forecast	33	insufficient	insufficient	16	16	1	1
+skill	1629	SK04 pure shield forecast	33	insufficient	insufficient	16	16	1	1
+skill	1630	SK04 pure shield forecast	33	insufficient	insufficient	36	36	1	1
+skill	1631	SK04 pure shield forecast	33	insufficient	insufficient	36	36	1	1
+skill	1632	SK04 pure shield forecast	34	insufficient	insufficient	12	12	1	1
+skill	1633	SK04 pure shield forecast	34	insufficient	insufficient	12	12	1	1
+skill	1634	SK04 pure shield forecast	34	insufficient	insufficient	5	5	1	1
+skill	1635	SK04 pure shield forecast	34	insufficient	insufficient	5	5	1	1
+skill	1636	SK04 pure shield forecast	35	insufficient	insufficient	22	22	1	1
+skill	1637	SK04 pure shield forecast	35	insufficient	insufficient	22	22	1	1
+skill	1638	SK04 pure shield forecast	35	insufficient	insufficient	9	9	1	1
+skill	1639	SK04 pure shield forecast	35	insufficient	insufficient	9	9	1	1
+skill	1640	SK04 pure shield forecast	36	insufficient	insufficient	28	28	1	1
+skill	1641	SK04 pure shield forecast	36	insufficient	insufficient	28	28	1	1
+skill	1642	SK04 pure shield forecast	36	insufficient	insufficient	7	7	1	1
+skill	1643	SK04 pure shield forecast	36	insufficient	insufficient	7	7	1	1
+skill	1644	SK04 pure shield forecast	37	insufficient	insufficient	12	12	1	1
+skill	1645	SK04 pure shield forecast	37	insufficient	insufficient	12	12	1	1
+skill	1646	SK04 pure shield forecast	37	insufficient	insufficient	5	5	1	1
+skill	1647	SK04 pure shield forecast	37	insufficient	insufficient	5	5	1	1
+skill	1648	SK04 pure shield forecast	38	threefold	threefold	60	60	1	1
+skill	1649	SK04 pure shield forecast	38	threefold	threefold	60	60	1	1
+skill	1650	SK04 pure shield forecast	38	insufficient	insufficient	44	44	1	1
+skill	1651	SK04 pure shield forecast	38	insufficient	insufficient	44	44	1	1
+skill	1652	SK04 pure shield forecast	39	insufficient	insufficient	14	14	1	1
+skill	1653	SK04 pure shield forecast	39	insufficient	insufficient	14	14	1	1
+skill	1654	SK04 pure shield forecast	39	insufficient	insufficient	7	7	1	1
+skill	1655	SK04 pure shield forecast	39	insufficient	insufficient	7	7	1	1
+skill	1656	SK04 pure shield forecast	40	insufficient	insufficient	18	18	1	1
+skill	1657	SK04 pure shield forecast	40	insufficient	insufficient	18	18	1	1
+skill	1658	SK04 pure shield forecast	40	insufficient	insufficient	22	22	1	1
+skill	1659	SK04 pure shield forecast	40	insufficient	insufficient	22	22	1	1
+skill	1660	SK04 pure shield forecast	41	insufficient	insufficient	16	16	1	1
+skill	1661	SK04 pure shield forecast	41	insufficient	insufficient	16	16	1	1
+skill	1662	SK04 pure shield forecast	41	insufficient	insufficient	9	9	1	1
+skill	1663	SK04 pure shield forecast	41	insufficient	insufficient	9	9	1	1
+skill	1664	SK04 pure shield forecast	42	cap120	cap120	120	120	1	1
+skill	1665	SK04 pure shield forecast	42	cap120	cap120	120	120	1	1
+skill	1666	SK04 pure shield forecast	42	insufficient	insufficient	9	9	1	1
+skill	1667	SK04 pure shield forecast	42	insufficient	insufficient	9	9	1	1
+skill	1668	SK04 pure shield forecast	43	insufficient	insufficient	12	12	1	1
+skill	1669	SK04 pure shield forecast	43	insufficient	insufficient	12	12	1	1
+skill	1670	SK04 pure shield forecast	43	insufficient	insufficient	5	5	1	1
+skill	1671	SK04 pure shield forecast	43	insufficient	insufficient	5	5	1	1
+skill	1672	SK04 pure shield forecast	44	threefold	threefold	37	37	1	1
+skill	1673	SK04 pure shield forecast	44	threefold	threefold	37	37	1	1
+skill	1674	SK04 pure shield forecast	44	insufficient	insufficient	5	5	1	1
+skill	1675	SK04 pure shield forecast	44	insufficient	insufficient	5	5	1	1
+skill	1676	SK04 pure shield forecast	45	insufficient	insufficient	12	12	1	1
+skill	1677	SK04 pure shield forecast	45	insufficient	insufficient	12	12	1	1
+skill	1678	SK04 pure shield forecast	45	insufficient	insufficient	22	22	1	1
+skill	1679	SK04 pure shield forecast	45	insufficient	insufficient	22	22	1	1
+skill	1680	SK04 pure shield forecast	46	insufficient	insufficient	16	16	1	1
+skill	1681	SK04 pure shield forecast	46	insufficient	insufficient	16	16	1	1
+skill	1682	SK04 pure shield forecast	46	insufficient	insufficient	16	16	1	1
+skill	1683	SK04 pure shield forecast	46	insufficient	insufficient	16	16	1	1
+skill	1684	SK04 pure shield forecast	47	insufficient	insufficient	12	12	1	1
+skill	1685	SK04 pure shield forecast	47	insufficient	insufficient	12	12	1	1
+skill	1686	SK04 pure shield forecast	47	insufficient	insufficient	5	5	1	1
+skill	1687	SK04 pure shield forecast	47	insufficient	insufficient	5	5	1	1
+skill	1688	SK04 pure shield forecast	48	insufficient	insufficient	14	14	1	1
+skill	1689	SK04 pure shield forecast	48	insufficient	insufficient	14	14	1	1
+skill	1690	SK04 pure shield forecast	48	insufficient	insufficient	18	18	1	1
+skill	1691	SK04 pure shield forecast	48	insufficient	insufficient	18	18	1	1
+skill	1692	SK04 pure shield forecast	49	insufficient	insufficient	16	16	1	1
+skill	1693	SK04 pure shield forecast	49	insufficient	insufficient	16	16	1	1
+skill	1694	SK04 pure shield forecast	49	insufficient	insufficient	5	5	1	1
+skill	1695	SK04 pure shield forecast	49	insufficient	insufficient	5	5	1	1
+skill	1696	SK04 pure shield forecast	50	insufficient	insufficient	41	41	1	1
+skill	1697	SK04 pure shield forecast	50	insufficient	insufficient	41	41	1	1
+skill	1698	SK04 pure shield forecast	50	insufficient	insufficient	9	9	1	1
+skill	1699	SK04 pure shield forecast	50	insufficient	insufficient	9	9	1	1
+skill	1700	SK04 pure shield forecast	51	insufficient	insufficient	26	26	1	1
+skill	1701	SK04 pure shield forecast	51	insufficient	insufficient	26	26	1	1
+skill	1702	SK04 pure shield forecast	51	insufficient	insufficient	5	5	1	1
+skill	1703	SK04 pure shield forecast	51	insufficient	insufficient	5	5	1	1
+skill	1704	SK04 pure shield forecast	52	insufficient	insufficient	16	16	1	1
+skill	1705	SK04 pure shield forecast	52	insufficient	insufficient	16	16	1	1
+skill	1706	SK04 pure shield forecast	52	insufficient	insufficient	18	18	1	1
+skill	1707	SK04 pure shield forecast	52	insufficient	insufficient	18	18	1	1
+skill	1708	SK04 pure shield forecast	53	insufficient	insufficient	14	14	1	1
+skill	1709	SK04 pure shield forecast	53	insufficient	insufficient	14	14	1	1
+skill	1710	SK04 pure shield forecast	53	insufficient	insufficient	12	12	1	1
+skill	1711	SK04 pure shield forecast	53	insufficient	insufficient	12	12	1	1
+skill	1712	SK04 pure shield forecast	54	insufficient	insufficient	18	18	1	1
+skill	1713	SK04 pure shield forecast	54	insufficient	insufficient	18	18	1	1
+skill	1714	SK04 pure shield forecast	54	insufficient	insufficient	5	5	1	1
+skill	1715	SK04 pure shield forecast	54	insufficient	insufficient	5	5	1	1
+skill	1716	SK04 pure shield forecast	55	insufficient	insufficient	22	22	1	1
+skill	1717	SK04 pure shield forecast	55	insufficient	insufficient	22	22	1	1
+skill	1718	SK04 pure shield forecast	55	insufficient	insufficient	11	11	1	1
+skill	1719	SK04 pure shield forecast	55	insufficient	insufficient	11	11	1	1
+skill	1720	SK04 pure shield forecast	56	insufficient	insufficient	24	24	1	1
+skill	1721	SK04 pure shield forecast	56	insufficient	insufficient	24	24	1	1
+skill	1722	SK04 pure shield forecast	56	insufficient	insufficient	24	24	1	1
+skill	1723	SK04 pure shield forecast	56	insufficient	insufficient	24	24	1	1
+skill	1724	SK04 pure shield forecast	57	insufficient	insufficient	14	14	1	1
+skill	1725	SK04 pure shield forecast	57	insufficient	insufficient	14	14	1	1
+skill	1726	SK04 pure shield forecast	57	insufficient	insufficient	5	5	1	1
+skill	1727	SK04 pure shield forecast	57	insufficient	insufficient	5	5	1	1
+skill	1728	SK04 pure shield forecast	58	insufficient	insufficient	12	12	1	1
+skill	1729	SK04 pure shield forecast	58	insufficient	insufficient	12	12	1	1
+skill	1730	SK04 pure shield forecast	58	insufficient	insufficient	5	5	1	1
+skill	1731	SK04 pure shield forecast	58	insufficient	insufficient	5	5	1	1
+skill	1732	SK04 pure shield forecast	59	insufficient	insufficient	16	16	1	1
+skill	1733	SK04 pure shield forecast	59	insufficient	insufficient	16	16	1	1
+skill	1734	SK04 pure shield forecast	59	insufficient	insufficient	5	5	1	1
+skill	1735	SK04 pure shield forecast	59	insufficient	insufficient	5	5	1	1
+skill	1736	SK04 pure shield forecast	60	insufficient	insufficient	22	22	1	1
+skill	1737	SK04 pure shield forecast	60	insufficient	insufficient	22	22	1	1
+skill	1738	SK04 pure shield forecast	60	insufficient	insufficient	5	5	1	1
+skill	1739	SK04 pure shield forecast	60	insufficient	insufficient	5	5	1	1
+skill	1740	SK04 pure shield forecast	61	insufficient	insufficient	30	30	1	1
+skill	1741	SK04 pure shield forecast	61	insufficient	insufficient	30	30	1	1
+skill	1742	SK04 pure shield forecast	61	insufficient	insufficient	5	5	1	1
+skill	1743	SK04 pure shield forecast	61	insufficient	insufficient	5	5	1	1
+skill	1744	SK04 pure shield forecast	62	insufficient	insufficient	18	18	1	1
+skill	1745	SK04 pure shield forecast	62	insufficient	insufficient	18	18	1	1
+skill	1746	SK04 pure shield forecast	62	insufficient	insufficient	5	5	1	1
+skill	1747	SK04 pure shield forecast	62	insufficient	insufficient	5	5	1	1
+skill	1748	SK04 pure shield forecast	63	insufficient	insufficient	12	12	1	1
+skill	1749	SK04 pure shield forecast	63	insufficient	insufficient	12	12	1	1
+skill	1750	SK04 pure shield forecast	63	insufficient	insufficient	22	22	1	1
+skill	1751	SK04 pure shield forecast	63	insufficient	insufficient	22	22	1	1
+skill	1752	SK04 pure shield forecast	64	insufficient	insufficient	14	14	1	1
+skill	1753	SK04 pure shield forecast	64	insufficient	insufficient	14	14	1	1
+skill	1754	SK04 pure shield forecast	64	insufficient	insufficient	7	7	1	1
+skill	1755	SK04 pure shield forecast	64	insufficient	insufficient	7	7	1	1
+skill	1756	SK04 pure shield forecast	65	insufficient	insufficient	24	24	1	1
+skill	1757	SK04 pure shield forecast	65	insufficient	insufficient	24	24	1	1
+skill	1758	SK04 pure shield forecast	65	insufficient	insufficient	5	5	1	1
+skill	1759	SK04 pure shield forecast	65	insufficient	insufficient	5	5	1	1
+skill	1760	SK04 pure shield forecast	66	insufficient	insufficient	34	34	1	1
+skill	1761	SK04 pure shield forecast	66	insufficient	insufficient	34	34	1	1
+skill	1762	SK04 pure shield forecast	66	insufficient	insufficient	7	7	1	1
+skill	1763	SK04 pure shield forecast	66	insufficient	insufficient	7	7	1	1
+skill	1764	SK04 pure shield forecast	67	insufficient	insufficient	20	20	1	1
+skill	1765	SK04 pure shield forecast	67	insufficient	insufficient	20	20	1	1
+skill	1766	SK04 pure shield forecast	67	insufficient	insufficient	44	44	1	1
+skill	1767	SK04 pure shield forecast	67	insufficient	insufficient	44	44	1	1
+skill	1768	SK04 pure shield forecast	68	insufficient	insufficient	24	24	1	1
+skill	1769	SK04 pure shield forecast	68	insufficient	insufficient	24	24	1	1
+skill	1770	SK04 pure shield forecast	68	threefold	threefold	43	43	1	1
+skill	1771	SK04 pure shield forecast	68	threefold	threefold	43	43	1	1
+skill	1772	SK04 pure shield forecast	69	insufficient	insufficient	14	14	1	1
+skill	1773	SK04 pure shield forecast	69	insufficient	insufficient	14	14	1	1
+skill	1774	SK04 pure shield forecast	69	insufficient	insufficient	5	5	1	1
+skill	1775	SK04 pure shield forecast	69	insufficient	insufficient	5	5	1	1
+skill	1776	SK04 pure shield forecast	70	threefold	threefold	42	42	1	1
+skill	1777	SK04 pure shield forecast	70	threefold	threefold	42	42	1	1
+skill	1778	SK04 pure shield forecast	70	insufficient	insufficient	5	5	1	1
+skill	1779	SK04 pure shield forecast	70	insufficient	insufficient	5	5	1	1
+skill	1780	SK04 pure shield forecast	71	insufficient	insufficient	16	16	1	1
+skill	1781	SK04 pure shield forecast	71	insufficient	insufficient	16	16	1	1
+skill	1782	SK04 pure shield forecast	71	insufficient	insufficient	5	5	1	1
+skill	1783	SK04 pure shield forecast	71	insufficient	insufficient	5	5	1	1
+skill	1784	SK04 pure shield forecast	72	insufficient	insufficient	12	12	1	1
+skill	1785	SK04 pure shield forecast	72	insufficient	insufficient	12	12	1	1
+skill	1786	SK04 pure shield forecast	72	insufficient	insufficient	5	5	1	1
+skill	1787	SK04 pure shield forecast	72	insufficient	insufficient	5	5	1	1
+skill	1788	SK04 pure shield forecast	73	insufficient	insufficient	12	12	1	1
+skill	1789	SK04 pure shield forecast	73	insufficient	insufficient	12	12	1	1
+skill	1790	SK04 pure shield forecast	73	insufficient	insufficient	5	5	1	1
+skill	1791	SK04 pure shield forecast	73	insufficient	insufficient	5	5	1	1
+skill	1792	SK04 pure shield forecast	74	insufficient	insufficient	24	24	1	1
+skill	1793	SK04 pure shield forecast	74	insufficient	insufficient	24	24	1	1
+skill	1794	SK04 pure shield forecast	74	insufficient	insufficient	24	24	1	1
+skill	1795	SK04 pure shield forecast	74	insufficient	insufficient	24	24	1	1
+skill	1796	SK04 pure shield forecast	75	insufficient	insufficient	16	16	1	1
+skill	1797	SK04 pure shield forecast	75	insufficient	insufficient	16	16	1	1
+skill	1798	SK04 pure shield forecast	75	threefold	threefold	46	46	1	1
+skill	1799	SK04 pure shield forecast	75	threefold	threefold	46	46	1	1
+skill	1800	SK04 pure shield forecast	76	insufficient	insufficient	18	18	1	1
+skill	1801	SK04 pure shield forecast	76	insufficient	insufficient	18	18	1	1
+skill	1802	SK04 pure shield forecast	76	insufficient	insufficient	5	5	1	1
+skill	1803	SK04 pure shield forecast	76	insufficient	insufficient	5	5	1	1
+skill	1804	SK04 pure shield forecast	77	insufficient	insufficient	12	12	1	1
+skill	1805	SK04 pure shield forecast	77	insufficient	insufficient	12	12	1	1
+skill	1806	SK04 pure shield forecast	77	threefold	threefold	90	90	1	1
+skill	1807	SK04 pure shield forecast	77	threefold	threefold	90	90	1	1
+skill	1808	SK04 pure shield forecast	78	insufficient	insufficient	12	12	1	1
+skill	1809	SK04 pure shield forecast	78	insufficient	insufficient	12	12	1	1
+skill	1810	SK04 pure shield forecast	78	insufficient	insufficient	9	9	1	1
+skill	1811	SK04 pure shield forecast	78	insufficient	insufficient	9	9	1	1
+skill	1812	SK04 pure shield forecast	79	insufficient	insufficient	16	16	1	1
+skill	1813	SK04 pure shield forecast	79	insufficient	insufficient	16	16	1	1
+skill	1814	SK04 pure shield forecast	79	insufficient	insufficient	16	16	1	1
+skill	1815	SK04 pure shield forecast	79	insufficient	insufficient	16	16	1	1
+skill	1816	SK04 pure shield forecast	80	threefold	threefold	51	51	1	1
+skill	1817	SK04 pure shield forecast	80	threefold	threefold	51	51	1	1
+skill	1818	SK04 pure shield forecast	80	insufficient	insufficient	18	18	1	1
+skill	1819	SK04 pure shield forecast	80	insufficient	insufficient	18	18	1	1
+skill	1820	SK04 pure shield forecast	81	threefold	threefold	66	66	1	1
+skill	1821	SK04 pure shield forecast	81	threefold	threefold	66	66	1	1
+skill	1822	SK04 pure shield forecast	81	insufficient	insufficient	5	5	1	1
+skill	1823	SK04 pure shield forecast	81	insufficient	insufficient	5	5	1	1
+skill	1824	SK04 pure shield forecast	82	insufficient	insufficient	14	14	1	1
+skill	1825	SK04 pure shield forecast	82	insufficient	insufficient	14	14	1	1
+skill	1826	SK04 pure shield forecast	82	insufficient	insufficient	32	32	1	1
+skill	1827	SK04 pure shield forecast	82	insufficient	insufficient	32	32	1	1
+skill	1828	SK04 pure shield forecast	83	threefold	threefold	82	82	1	1
+skill	1829	SK04 pure shield forecast	83	threefold	threefold	82	82	1	1
+skill	1830	SK04 pure shield forecast	83	insufficient	insufficient	5	5	1	1
+skill	1831	SK04 pure shield forecast	83	insufficient	insufficient	5	5	1	1
+skill	1832	SK04 pure shield forecast	84	insufficient	insufficient	12	12	1	1
+skill	1833	SK04 pure shield forecast	84	insufficient	insufficient	12	12	1	1
+skill	1834	SK04 pure shield forecast	84	insufficient	insufficient	5	5	1	1
+skill	1835	SK04 pure shield forecast	84	insufficient	insufficient	5	5	1	1
+skill	1836	SK04 pure shield forecast	85	insufficient	insufficient	12	12	1	1
+skill	1837	SK04 pure shield forecast	85	insufficient	insufficient	12	12	1	1
+skill	1838	SK04 pure shield forecast	85	insufficient	insufficient	5	5	1	1
+skill	1839	SK04 pure shield forecast	85	insufficient	insufficient	5	5	1	1
+skill	1840	SK04 pure shield forecast	86	insufficient	insufficient	12	12	1	1
+skill	1841	SK04 pure shield forecast	86	insufficient	insufficient	12	12	1	1
+skill	1842	SK04 pure shield forecast	86	insufficient	insufficient	5	5	1	1
+skill	1843	SK04 pure shield forecast	86	insufficient	insufficient	5	5	1	1
+skill	1844	SK04 pure shield forecast	87	insufficient	insufficient	12	12	1	1
+skill	1845	SK04 pure shield forecast	87	insufficient	insufficient	12	12	1	1
+skill	1846	SK04 pure shield forecast	87	insufficient	insufficient	26	26	1	1
+skill	1847	SK04 pure shield forecast	87	insufficient	insufficient	26	26	1	1
+skill	1848	SK04 pure shield forecast	88	threefold	threefold	119	119	1	1
+skill	1849	SK04 pure shield forecast	88	threefold	threefold	119	119	1	1
+skill	1850	SK04 pure shield forecast	88	insufficient	insufficient	9	9	1	1
+skill	1851	SK04 pure shield forecast	88	insufficient	insufficient	9	9	1	1
+skill	1852	SK04 pure shield forecast	89	insufficient	insufficient	16	16	1	1
+skill	1853	SK04 pure shield forecast	89	insufficient	insufficient	16	16	1	1
+skill	1854	SK04 pure shield forecast	89	insufficient	insufficient	30	30	1	1
+skill	1855	SK04 pure shield forecast	89	insufficient	insufficient	30	30	1	1
+skill	1856	SK04 pure shield forecast	90	insufficient	insufficient	24	24	1	1
+skill	1857	SK04 pure shield forecast	90	insufficient	insufficient	24	24	1	1
+skill	1858	SK04 pure shield forecast	90	insufficient	insufficient	5	5	1	1
+skill	1859	SK04 pure shield forecast	90	insufficient	insufficient	5	5	1	1
+skill	1860	SK04 pure shield forecast	91	insufficient	insufficient	16	16	1	1
+skill	1861	SK04 pure shield forecast	91	insufficient	insufficient	16	16	1	1
+skill	1862	SK04 pure shield forecast	91	insufficient	insufficient	5	5	1	1
+skill	1863	SK04 pure shield forecast	91	insufficient	insufficient	5	5	1	1
+skill	1864	SK04 pure shield forecast	92	insufficient	insufficient	16	16	1	1
+skill	1865	SK04 pure shield forecast	92	insufficient	insufficient	16	16	1	1
+skill	1866	SK04 pure shield forecast	92	insufficient	insufficient	5	5	1	1
+skill	1867	SK04 pure shield forecast	92	insufficient	insufficient	5	5	1	1
+skill	1868	SK04 pure shield forecast	93	insufficient	insufficient	20	20	1	1
+skill	1869	SK04 pure shield forecast	93	insufficient	insufficient	20	20	1	1
+skill	1870	SK04 pure shield forecast	93	insufficient	insufficient	9	9	1	1
+skill	1871	SK04 pure shield forecast	93	insufficient	insufficient	9	9	1	1
+skill	1872	SK04 pure shield forecast	94	insufficient	insufficient	30	30	1	1
+skill	1873	SK04 pure shield forecast	94	insufficient	insufficient	30	30	1	1
+skill	1874	SK04 pure shield forecast	94	insufficient	insufficient	38	38	1	1
+skill	1875	SK04 pure shield forecast	94	insufficient	insufficient	38	38	1	1
+skill	1876	SK04 pure shield forecast	95	insufficient	insufficient	12	12	1	1
+skill	1877	SK04 pure shield forecast	95	insufficient	insufficient	12	12	1	1
+skill	1878	SK04 pure shield forecast	95	insufficient	insufficient	5	5	1	1
+skill	1879	SK04 pure shield forecast	95	insufficient	insufficient	5	5	1	1
+skill	1880	SK04 pure shield forecast	96	insufficient	insufficient	14	14	1	1
+skill	1881	SK04 pure shield forecast	96	insufficient	insufficient	14	14	1	1
+skill	1882	SK04 pure shield forecast	96	insufficient	insufficient	5	5	1	1
+skill	1883	SK04 pure shield forecast	96	insufficient	insufficient	5	5	1	1
+skill	1884	SK04 pure shield forecast	97	threefold	threefold	53	53	1	1
+skill	1885	SK04 pure shield forecast	97	threefold	threefold	53	53	1	1
+skill	1886	SK04 pure shield forecast	97	insufficient	insufficient	5	5	1	1
+skill	1887	SK04 pure shield forecast	97	insufficient	insufficient	5	5	1	1
+skill	1888	SK04 pure shield forecast	98	insufficient	insufficient	26	26	1	1
+skill	1889	SK04 pure shield forecast	98	insufficient	insufficient	26	26	1	1
+skill	1890	SK04 pure shield forecast	98	insufficient	insufficient	5	5	1	1
+skill	1891	SK04 pure shield forecast	98	insufficient	insufficient	5	5	1	1
+skill	1892	SK04 pure shield forecast	99	insufficient	insufficient	14	14	1	1
+skill	1893	SK04 pure shield forecast	99	insufficient	insufficient	14	14	1	1
+skill	1894	SK04 pure shield forecast	99	insufficient	insufficient	5	5	1	1
+skill	1895	SK04 pure shield forecast	99	insufficient	insufficient	5	5	1	1
+skill	1896	SK04 pure shield forecast	100	threefold	threefold	32	32	1	1
+skill	1897	SK04 pure shield forecast	100	threefold	threefold	32	32	1	1
+skill	1898	SK04 pure shield forecast	100	insufficient	insufficient	16	16	1	1
+skill	1899	SK04 pure shield forecast	100	insufficient	insufficient	16	16	1	1
+skill	1900	SK04 pure shield forecast	101	insufficient	insufficient	20	20	1	1
+skill	1901	SK04 pure shield forecast	101	insufficient	insufficient	20	20	1	1
+skill	1902	SK04 pure shield forecast	101	insufficient	insufficient	48	48	1	1
+skill	1903	SK04 pure shield forecast	101	insufficient	insufficient	48	48	1	1
+skill	1904	SK04 pure shield forecast	102	insufficient	insufficient	12	12	1	1
+skill	1905	SK04 pure shield forecast	102	insufficient	insufficient	12	12	1	1
+skill	1906	SK04 pure shield forecast	102	insufficient	insufficient	5	5	1	1
+skill	1907	SK04 pure shield forecast	102	insufficient	insufficient	5	5	1	1
+skill	1908	SK04 pure shield forecast	103	threefold	threefold	50	50	1	1
+skill	1909	SK04 pure shield forecast	103	threefold	threefold	50	50	1	1
+skill	1910	SK04 pure shield forecast	103	insufficient	insufficient	22	22	1	1
+skill	1911	SK04 pure shield forecast	103	insufficient	insufficient	22	22	1	1
+skill	1912	SK04 pure shield forecast	104	insufficient	insufficient	12	12	1	1
+skill	1913	SK04 pure shield forecast	104	insufficient	insufficient	12	12	1	1
+skill	1914	SK04 pure shield forecast	104	insufficient	insufficient	18	18	1	1
+skill	1915	SK04 pure shield forecast	104	insufficient	insufficient	18	18	1	1
+skill	1916	SK04 pure shield forecast	105	insufficient	insufficient	12	12	1	1
+skill	1917	SK04 pure shield forecast	105	insufficient	insufficient	12	12	1	1
+skill	1918	SK04 pure shield forecast	105	insufficient	insufficient	5	5	1	1
+skill	1919	SK04 pure shield forecast	105	insufficient	insufficient	5	5	1	1
+skill	1920	SK04 pure shield forecast	106	threefold	threefold	27	27	1	1
+skill	1921	SK04 pure shield forecast	106	threefold	threefold	27	27	1	1
+skill	1922	SK04 pure shield forecast	106	threefold	threefold	41	41	1	1
+skill	1923	SK04 pure shield forecast	106	threefold	threefold	41	41	1	1
+skill	1924	SK04 pure shield forecast	107	insufficient	insufficient	12	12	1	1
+skill	1925	SK04 pure shield forecast	107	insufficient	insufficient	12	12	1	1
+skill	1926	SK04 pure shield forecast	107	insufficient	insufficient	5	5	1	1
+skill	1927	SK04 pure shield forecast	107	insufficient	insufficient	5	5	1	1
+skill	1928	SK04 pure shield forecast	108	insufficient	insufficient	18	18	1	1
+skill	1929	SK04 pure shield forecast	108	insufficient	insufficient	18	18	1	1
+skill	1930	SK04 pure shield forecast	108	insufficient	insufficient	16	16	1	1
+skill	1931	SK04 pure shield forecast	108	insufficient	insufficient	16	16	1	1
+skill	1932	SK04 pure shield forecast	109	insufficient	insufficient	20	20	1	1
+skill	1933	SK04 pure shield forecast	109	insufficient	insufficient	20	20	1	1
+skill	1934	SK04 pure shield forecast	109	insufficient	insufficient	5	5	1	1
+skill	1935	SK04 pure shield forecast	109	insufficient	insufficient	5	5	1	1
+skill	1936	SK04 pure shield forecast	110	insufficient	insufficient	16	16	1	1
+skill	1937	SK04 pure shield forecast	110	insufficient	insufficient	16	16	1	1
+skill	1938	SK04 pure shield forecast	110	insufficient	insufficient	5	5	1	1
+skill	1939	SK04 pure shield forecast	110	insufficient	insufficient	5	5	1	1
+skill	1940	SK04 pure shield forecast	111	insufficient	insufficient	12	12	1	1
+skill	1941	SK04 pure shield forecast	111	insufficient	insufficient	12	12	1	1
+skill	1942	SK04 pure shield forecast	111	insufficient	insufficient	5	5	1	1
+skill	1943	SK04 pure shield forecast	111	insufficient	insufficient	5	5	1	1
+skill	1944	SK04 pure shield forecast	112	insufficient	insufficient	20	20	1	1
+skill	1945	SK04 pure shield forecast	112	insufficient	insufficient	20	20	1	1
+skill	1946	SK04 pure shield forecast	112	insufficient	insufficient	5	5	1	1
+skill	1947	SK04 pure shield forecast	112	insufficient	insufficient	5	5	1	1
+skill	1948	SK04 pure shield forecast	113	insufficient	insufficient	16	16	1	1
+skill	1949	SK04 pure shield forecast	113	insufficient	insufficient	16	16	1	1
+skill	1950	SK04 pure shield forecast	113	threefold	threefold	98	98	1	1
+skill	1951	SK04 pure shield forecast	113	threefold	threefold	98	98	1	1
+skill	1952	SK04 pure shield forecast	114	insufficient	insufficient	22	22	1	1
+skill	1953	SK04 pure shield forecast	114	insufficient	insufficient	22	22	1	1
+skill	1954	SK04 pure shield forecast	114	insufficient	insufficient	20	20	1	1
+skill	1955	SK04 pure shield forecast	114	insufficient	insufficient	20	20	1	1
+skill	1956	SK04 pure shield forecast	115	threefold	threefold	39	39	1	1
+skill	1957	SK04 pure shield forecast	115	threefold	threefold	39	39	1	1
+skill	1958	SK04 pure shield forecast	115	insufficient	insufficient	14	14	1	1
+skill	1959	SK04 pure shield forecast	115	insufficient	insufficient	14	14	1	1
+skill	1960	SK04 pure shield forecast	116	insufficient	insufficient	14	14	1	1
+skill	1961	SK04 pure shield forecast	116	insufficient	insufficient	14	14	1	1
+skill	1962	SK04 pure shield forecast	116	insufficient	insufficient	32	32	1	1
+skill	1963	SK04 pure shield forecast	116	insufficient	insufficient	32	32	1	1
+skill	1964	SK04 pure shield forecast	117	insufficient	insufficient	12	12	1	1
+skill	1965	SK04 pure shield forecast	117	insufficient	insufficient	12	12	1	1
+skill	1966	SK04 pure shield forecast	117	insufficient	insufficient	5	5	1	1
+skill	1967	SK04 pure shield forecast	117	insufficient	insufficient	5	5	1	1
+skill	1968	SK04 pure shield forecast	118	insufficient	insufficient	12	12	1	1
+skill	1969	SK04 pure shield forecast	118	insufficient	insufficient	12	12	1	1
+skill	1970	SK04 pure shield forecast	118	insufficient	insufficient	5	5	1	1
+skill	1971	SK04 pure shield forecast	118	insufficient	insufficient	5	5	1	1
+skill	1972	SK04 pure shield forecast	119	insufficient	insufficient	14	14	1	1
+skill	1973	SK04 pure shield forecast	119	insufficient	insufficient	14	14	1	1
+skill	1974	SK04 pure shield forecast	119	insufficient	insufficient	9	9	1	1
+skill	1975	SK04 pure shield forecast	119	insufficient	insufficient	9	9	1	1
+skill	1976	SK04 pure shield forecast	120	insufficient	insufficient	12	12	1	1
+skill	1977	SK04 pure shield forecast	120	insufficient	insufficient	12	12	1	1
+skill	1978	SK04 pure shield forecast	120	insufficient	insufficient	5	5	1	1
+skill	1979	SK04 pure shield forecast	120	insufficient	insufficient	5	5	1	1
+skill	1980	SK04 pure shield forecast	121	insufficient	insufficient	56	56	1	1
+skill	1981	SK04 pure shield forecast	121	insufficient	insufficient	56	56	1	1
+skill	1982	SK04 pure shield forecast	121	insufficient	insufficient	5	5	1	1
+skill	1983	SK04 pure shield forecast	121	insufficient	insufficient	5	5	1	1
+skill	1984	SK04 pure shield forecast	122	insufficient	insufficient	12	12	1	1
+skill	1985	SK04 pure shield forecast	122	insufficient	insufficient	12	12	1	1
+skill	1986	SK04 pure shield forecast	122	insufficient	insufficient	5	5	1	1
+skill	1987	SK04 pure shield forecast	122	insufficient	insufficient	5	5	1	1
+skill	1988	SK04 pure shield forecast	123	threefold	threefold	64	64	1	1
+skill	1989	SK04 pure shield forecast	123	threefold	threefold	64	64	1	1
+skill	1990	SK04 pure shield forecast	123	insufficient	insufficient	7	7	1	1
+skill	1991	SK04 pure shield forecast	123	insufficient	insufficient	7	7	1	1
+skill	1992	SK04 pure shield forecast	124	insufficient	insufficient	12	12	1	1
+skill	1993	SK04 pure shield forecast	124	insufficient	insufficient	12	12	1	1
+skill	1994	SK04 pure shield forecast	124	insufficient	insufficient	7	7	1	1
+skill	1995	SK04 pure shield forecast	124	insufficient	insufficient	7	7	1	1
+skill	1996	SK04 pure shield forecast	125	insufficient	insufficient	16	16	1	1
+skill	1997	SK04 pure shield forecast	125	insufficient	insufficient	16	16	1	1
+skill	1998	SK04 pure shield forecast	125	insufficient	insufficient	26	26	1	1
+skill	1999	SK04 pure shield forecast	125	insufficient	insufficient	26	26	1	1

@@ -1,0 +1,75 @@
+{
+  "build": "9e9b34b8e63d36fe0f6417d2d097952ed72b21b9",
+  "fixtures": [
+    {
+      "id": "D01",
+      "fen": "8/6pk/8/8/3Qr3/8/1P6/K7 w - - 0 1",
+      "seed": null,
+      "initial_state_and_expected": "Hậu 64 độc ăn Xe 40 độc ở ô thường. Cả hai rời bàn, vì Hậu lên 104.",
+      "steps": [
+        "Chọn Hậu d4, ăn Xe e4.",
+        "So với D02: giữ nguyên bàn và nước ăn."
+      ]
+    },
+    {
+      "id": "D02",
+      "fen": "8/6pk/8/8/3Qr3/8/1P6/K7 w - - 0 1",
+      "seed": null,
+      "initial_state_and_expected": "Cùng nước ăn nhưng e4 là Vắc-xin. Hậu sống, sạch cả độc lẫn axit; Xe vẫn bị ăn.",
+      "steps": [
+        "Chọn Hậu d4, ăn Xe e4.",
+        "Đọc chỉ số và nhật ký ở e4 sau nước ăn."
+      ]
+    },
+    {
+      "id": "D03",
+      "fen": "7k/6p1/8/8/8/8/2P5/Kr6 w - - 0 1",
+      "seed": null,
+      "initial_state_and_expected": "Vua ở ngưỡng 100 mất quyền dùng kỹ năng chứ không chết hay mất quyền đi/ăn.",
+      "steps": [
+        "Vua a1 đang bị Xe b1 chiếu.",
+        "Dùng Vua a1 ăn Xe b1 để giải chiếu."
+      ]
+    },
+    {
+      "id": "D04",
+      "fen": "8/6pk/8/8/3R4/2N5/1P6/K7 w - - 0 1",
+      "seed": null,
+      "initial_state_and_expected": "Xe bắt đầu 5 axit. Mưa đẩy lên 6; ra ngoài mưa giảm 1 sau hai lượt của phe Xe, không sau hai nước chung.",
+      "steps": [
+        "Vua a1 tới a2; Vua h7 tới h8.",
+        "Xe d4 tới d3; Vua h8 về h7; Xe d3 tới d2."
+      ]
+    },
+    {
+      "id": "D05",
+      "fen": "7k/6p1/8/8/3R4/8/1P6/K7 w - - 0 1",
+      "seed": null,
+      "initial_state_and_expected": "Xe 96 độc đứng trong khói sẽ đạt 100 sau một nhịp và rời bàn. Axit chưa bao giờ cộng vào mốc này.",
+      "steps": [
+        "Chọn Vua a1 tới a2 và xem Xe d4.",
+        "Không trộn ca này với Chống Đỡ hay Khiên."
+      ]
+    },
+    {
+      "id": "D06",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 61",
+      "seed": 417,
+      "initial_state_and_expected": "Ảnh chụp tái lập với seed 417: 3 vùng mưa, 5 ô khói, 4 ô Vắc-xin. Không tự mở đợt mới trong bản thử.",
+      "steps": [
+        "Chọn nước hợp lệ bất kỳ. Quan sát mốc 6/10/12.",
+        "Chơi lại rồi lặp đúng chuỗi để đối chiếu."
+      ]
+    },
+    {
+      "id": "D07",
+      "fen": "7k/6p1/8/8/8/8/1P6/K7 w - - 0 1",
+      "seed": null,
+      "initial_state_and_expected": "Khói đẩy Vua từ 96 lên 100. Ô Vắc-xin sau đó giải độc và mở lại kỹ năng.",
+      "steps": [
+        "Tốt b2 tới b3; Vua h8 tới h7.",
+        "Vua a1 tới a2 có Vắc-xin."
+      ]
+    }
+  ]
+}

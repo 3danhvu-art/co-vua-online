@@ -1,0 +1,1001 @@
+group	id	fixture	seed	old_reason	new_reason	old_len	new_len	same_actions	same_record
+skill	3000	SK07 queen sacrifice mate	1	insufficient	insufficient	12	12	1	1
+skill	3001	SK07 queen sacrifice mate	1	insufficient	insufficient	12	12	1	1
+skill	3002	SK07 queen sacrifice mate	1	insufficient	insufficient	12	12	1	1
+skill	3003	SK07 queen sacrifice mate	1	insufficient	insufficient	12	12	1	1
+skill	3004	SK07 queen sacrifice mate	2	threefold	threefold	60	60	1	1
+skill	3005	SK07 queen sacrifice mate	2	threefold	threefold	60	60	1	1
+skill	3006	SK07 queen sacrifice mate	2	threefold	threefold	39	39	1	1
+skill	3007	SK07 queen sacrifice mate	2	threefold	threefold	39	39	1	1
+skill	3008	SK07 queen sacrifice mate	3	threefold	threefold	17	17	1	1
+skill	3009	SK07 queen sacrifice mate	3	threefold	threefold	17	17	1	1
+skill	3010	SK07 queen sacrifice mate	3	threefold	threefold	17	17	1	1
+skill	3011	SK07 queen sacrifice mate	3	threefold	threefold	17	17	1	1
+skill	3012	SK07 queen sacrifice mate	4	fifty	fifty	100	100	1	1
+skill	3013	SK07 queen sacrifice mate	4	fifty	fifty	100	100	1	1
+skill	3014	SK07 queen sacrifice mate	4	insufficient	insufficient	18	18	1	1
+skill	3015	SK07 queen sacrifice mate	4	insufficient	insufficient	18	18	1	1
+skill	3016	SK07 queen sacrifice mate	5	insufficient	insufficient	36	36	1	1
+skill	3017	SK07 queen sacrifice mate	5	insufficient	insufficient	36	36	1	1
+skill	3018	SK07 queen sacrifice mate	5	threefold	threefold	63	63	1	1
+skill	3019	SK07 queen sacrifice mate	5	threefold	threefold	63	63	1	1
+skill	3020	SK07 queen sacrifice mate	6	threefold	threefold	11	11	1	1
+skill	3021	SK07 queen sacrifice mate	6	threefold	threefold	11	11	1	1
+skill	3022	SK07 queen sacrifice mate	6	threefold	threefold	13	13	1	1
+skill	3023	SK07 queen sacrifice mate	6	threefold	threefold	13	13	1	1
+skill	3024	SK07 queen sacrifice mate	7	insufficient	insufficient	12	12	1	1
+skill	3025	SK07 queen sacrifice mate	7	insufficient	insufficient	12	12	1	1
+skill	3026	SK07 queen sacrifice mate	7	insufficient	insufficient	16	16	1	1
+skill	3027	SK07 queen sacrifice mate	7	insufficient	insufficient	16	16	1	1
+skill	3028	SK07 queen sacrifice mate	8	insufficient	insufficient	20	20	1	1
+skill	3029	SK07 queen sacrifice mate	8	insufficient	insufficient	20	20	1	1
+skill	3030	SK07 queen sacrifice mate	8	threefold	threefold	22	22	1	1
+skill	3031	SK07 queen sacrifice mate	8	threefold	threefold	22	22	1	1
+skill	3032	SK07 queen sacrifice mate	9	insufficient	insufficient	82	82	1	1
+skill	3033	SK07 queen sacrifice mate	9	insufficient	insufficient	82	82	1	1
+skill	3034	SK07 queen sacrifice mate	9	insufficient	insufficient	18	18	1	1
+skill	3035	SK07 queen sacrifice mate	9	insufficient	insufficient	18	18	1	1
+skill	3036	SK07 queen sacrifice mate	10	threefold	threefold	39	39	1	1
+skill	3037	SK07 queen sacrifice mate	10	threefold	threefold	39	39	1	1
+skill	3038	SK07 queen sacrifice mate	10	insufficient	insufficient	14	14	1	1
+skill	3039	SK07 queen sacrifice mate	10	insufficient	insufficient	14	14	1	1
+skill	3040	SK07 queen sacrifice mate	11	threefold	threefold	39	39	1	1
+skill	3041	SK07 queen sacrifice mate	11	threefold	threefold	39	39	1	1
+skill	3042	SK07 queen sacrifice mate	11	insufficient	insufficient	38	38	1	1
+skill	3043	SK07 queen sacrifice mate	11	insufficient	insufficient	38	38	1	1
+skill	3044	SK07 queen sacrifice mate	12	insufficient	insufficient	14	14	1	1
+skill	3045	SK07 queen sacrifice mate	12	insufficient	insufficient	14	14	1	1
+skill	3046	SK07 queen sacrifice mate	12	insufficient	insufficient	14	14	1	1
+skill	3047	SK07 queen sacrifice mate	12	insufficient	insufficient	14	14	1	1
+skill	3048	SK07 queen sacrifice mate	13	insufficient	insufficient	2	2	1	1
+skill	3049	SK07 queen sacrifice mate	13	insufficient	insufficient	2	2	1	1
+skill	3050	SK07 queen sacrifice mate	13	insufficient	insufficient	20	20	1	1
+skill	3051	SK07 queen sacrifice mate	13	insufficient	insufficient	20	20	1	1
+skill	3052	SK07 queen sacrifice mate	14	insufficient	insufficient	60	60	1	1
+skill	3053	SK07 queen sacrifice mate	14	insufficient	insufficient	60	60	1	1
+skill	3054	SK07 queen sacrifice mate	14	insufficient	insufficient	60	60	1	1
+skill	3055	SK07 queen sacrifice mate	14	insufficient	insufficient	60	60	1	1
+skill	3056	SK07 queen sacrifice mate	15	insufficient	insufficient	98	98	1	1
+skill	3057	SK07 queen sacrifice mate	15	insufficient	insufficient	98	98	1	1
+skill	3058	SK07 queen sacrifice mate	15	threefold	threefold	19	19	1	1
+skill	3059	SK07 queen sacrifice mate	15	threefold	threefold	19	19	1	1
+skill	3060	SK07 queen sacrifice mate	16	insufficient	insufficient	20	20	1	1
+skill	3061	SK07 queen sacrifice mate	16	insufficient	insufficient	20	20	1	1
+skill	3062	SK07 queen sacrifice mate	16	threefold	threefold	44	44	1	1
+skill	3063	SK07 queen sacrifice mate	16	threefold	threefold	44	44	1	1
+skill	3064	SK07 queen sacrifice mate	17	stalemate	stalemate	33	33	1	1
+skill	3065	SK07 queen sacrifice mate	17	stalemate	stalemate	33	33	1	1
+skill	3066	SK07 queen sacrifice mate	17	insufficient	insufficient	24	24	1	1
+skill	3067	SK07 queen sacrifice mate	17	insufficient	insufficient	24	24	1	1
+skill	3068	SK07 queen sacrifice mate	18	insufficient	insufficient	36	36	1	1
+skill	3069	SK07 queen sacrifice mate	18	insufficient	insufficient	36	36	1	1
+skill	3070	SK07 queen sacrifice mate	18	checkmate	checkmate	7	7	1	1
+skill	3071	SK07 queen sacrifice mate	18	checkmate	checkmate	7	7	1	1
+skill	3072	SK07 queen sacrifice mate	19	checkmate	checkmate	9	9	1	1
+skill	3073	SK07 queen sacrifice mate	19	checkmate	checkmate	9	9	1	1
+skill	3074	SK07 queen sacrifice mate	19	insufficient	insufficient	24	24	1	1
+skill	3075	SK07 queen sacrifice mate	19	insufficient	insufficient	24	24	1	1
+skill	3076	SK07 queen sacrifice mate	20	insufficient	insufficient	12	12	1	1
+skill	3077	SK07 queen sacrifice mate	20	insufficient	insufficient	12	12	1	1
+skill	3078	SK07 queen sacrifice mate	20	checkmate	checkmate	1	1	1	1
+skill	3079	SK07 queen sacrifice mate	20	checkmate	checkmate	1	1	1	1
+skill	3080	SK07 queen sacrifice mate	21	fifty	fifty	100	100	1	1
+skill	3081	SK07 queen sacrifice mate	21	fifty	fifty	100	100	1	1
+skill	3082	SK07 queen sacrifice mate	21	checkmate	checkmate	1	1	1	1
+skill	3083	SK07 queen sacrifice mate	21	checkmate	checkmate	1	1	1	1
+skill	3084	SK07 queen sacrifice mate	22	insufficient	insufficient	24	24	1	1
+skill	3085	SK07 queen sacrifice mate	22	insufficient	insufficient	24	24	1	1
+skill	3086	SK07 queen sacrifice mate	22	threefold	threefold	19	19	1	1
+skill	3087	SK07 queen sacrifice mate	22	threefold	threefold	19	19	1	1
+skill	3088	SK07 queen sacrifice mate	23	threefold	threefold	95	95	1	1
+skill	3089	SK07 queen sacrifice mate	23	threefold	threefold	95	95	1	1
+skill	3090	SK07 queen sacrifice mate	23	threefold	threefold	19	19	1	1
+skill	3091	SK07 queen sacrifice mate	23	threefold	threefold	19	19	1	1
+skill	3092	SK07 queen sacrifice mate	24	insufficient	insufficient	62	62	1	1
+skill	3093	SK07 queen sacrifice mate	24	insufficient	insufficient	62	62	1	1
+skill	3094	SK07 queen sacrifice mate	24	threefold	threefold	81	81	1	1
+skill	3095	SK07 queen sacrifice mate	24	threefold	threefold	81	81	1	1
+skill	3096	SK07 queen sacrifice mate	25	insufficient	insufficient	6	6	1	1
+skill	3097	SK07 queen sacrifice mate	25	insufficient	insufficient	6	6	1	1
+skill	3098	SK07 queen sacrifice mate	25	checkmate	checkmate	1	1	1	1
+skill	3099	SK07 queen sacrifice mate	25	checkmate	checkmate	1	1	1	1
+skill	3100	SK07 queen sacrifice mate	26	insufficient	insufficient	20	20	1	1
+skill	3101	SK07 queen sacrifice mate	26	insufficient	insufficient	20	20	1	1
+skill	3102	SK07 queen sacrifice mate	26	insufficient	insufficient	44	44	1	1
+skill	3103	SK07 queen sacrifice mate	26	insufficient	insufficient	44	44	1	1
+skill	3104	SK07 queen sacrifice mate	27	insufficient	insufficient	12	12	1	1
+skill	3105	SK07 queen sacrifice mate	27	insufficient	insufficient	12	12	1	1
+skill	3106	SK07 queen sacrifice mate	27	insufficient	insufficient	56	56	1	1
+skill	3107	SK07 queen sacrifice mate	27	insufficient	insufficient	56	56	1	1
+skill	3108	SK07 queen sacrifice mate	28	insufficient	insufficient	22	22	1	1
+skill	3109	SK07 queen sacrifice mate	28	insufficient	insufficient	22	22	1	1
+skill	3110	SK07 queen sacrifice mate	28	insufficient	insufficient	22	22	1	1
+skill	3111	SK07 queen sacrifice mate	28	insufficient	insufficient	22	22	1	1
+skill	3112	SK07 queen sacrifice mate	29	insufficient	insufficient	38	38	1	1
+skill	3113	SK07 queen sacrifice mate	29	insufficient	insufficient	38	38	1	1
+skill	3114	SK07 queen sacrifice mate	29	threefold	threefold	19	19	1	1
+skill	3115	SK07 queen sacrifice mate	29	threefold	threefold	19	19	1	1
+skill	3116	SK07 queen sacrifice mate	30	insufficient	insufficient	12	12	1	1
+skill	3117	SK07 queen sacrifice mate	30	insufficient	insufficient	12	12	1	1
+skill	3118	SK07 queen sacrifice mate	30	checkmate	checkmate	7	7	1	1
+skill	3119	SK07 queen sacrifice mate	30	checkmate	checkmate	7	7	1	1
+skill	3120	SK07 queen sacrifice mate	31	threefold	threefold	11	11	1	1
+skill	3121	SK07 queen sacrifice mate	31	threefold	threefold	11	11	1	1
+skill	3122	SK07 queen sacrifice mate	31	threefold	threefold	54	54	1	1
+skill	3123	SK07 queen sacrifice mate	31	threefold	threefold	54	54	1	1
+skill	3124	SK07 queen sacrifice mate	32	insufficient	insufficient	2	2	1	1
+skill	3125	SK07 queen sacrifice mate	32	insufficient	insufficient	2	2	1	1
+skill	3126	SK07 queen sacrifice mate	32	insufficient	insufficient	14	14	1	1
+skill	3127	SK07 queen sacrifice mate	32	insufficient	insufficient	14	14	1	1
+skill	3128	SK07 queen sacrifice mate	33	checkmate	checkmate	1	1	1	1
+skill	3129	SK07 queen sacrifice mate	33	checkmate	checkmate	1	1	1	1
+skill	3130	SK07 queen sacrifice mate	33	insufficient	insufficient	20	20	1	1
+skill	3131	SK07 queen sacrifice mate	33	insufficient	insufficient	20	20	1	1
+skill	3132	SK07 queen sacrifice mate	34	insufficient	insufficient	14	14	1	1
+skill	3133	SK07 queen sacrifice mate	34	insufficient	insufficient	14	14	1	1
+skill	3134	SK07 queen sacrifice mate	34	insufficient	insufficient	12	12	1	1
+skill	3135	SK07 queen sacrifice mate	34	insufficient	insufficient	12	12	1	1
+skill	3136	SK07 queen sacrifice mate	35	threefold	threefold	92	92	1	1
+skill	3137	SK07 queen sacrifice mate	35	threefold	threefold	92	92	1	1
+skill	3138	SK07 queen sacrifice mate	35	threefold	threefold	92	92	1	1
+skill	3139	SK07 queen sacrifice mate	35	threefold	threefold	92	92	1	1
+skill	3140	SK07 queen sacrifice mate	36	threefold	threefold	11	11	1	1
+skill	3141	SK07 queen sacrifice mate	36	threefold	threefold	11	11	1	1
+skill	3142	SK07 queen sacrifice mate	36	insufficient	insufficient	14	14	1	1
+skill	3143	SK07 queen sacrifice mate	36	insufficient	insufficient	14	14	1	1
+skill	3144	SK07 queen sacrifice mate	37	insufficient	insufficient	12	12	1	1
+skill	3145	SK07 queen sacrifice mate	37	insufficient	insufficient	12	12	1	1
+skill	3146	SK07 queen sacrifice mate	37	insufficient	insufficient	14	14	1	1
+skill	3147	SK07 queen sacrifice mate	37	insufficient	insufficient	14	14	1	1
+skill	3148	SK07 queen sacrifice mate	38	insufficient	insufficient	32	32	1	1
+skill	3149	SK07 queen sacrifice mate	38	insufficient	insufficient	32	32	1	1
+skill	3150	SK07 queen sacrifice mate	38	insufficient	insufficient	52	52	1	1
+skill	3151	SK07 queen sacrifice mate	38	insufficient	insufficient	52	52	1	1
+skill	3152	SK07 queen sacrifice mate	39	threefold	threefold	15	15	1	1
+skill	3153	SK07 queen sacrifice mate	39	threefold	threefold	15	15	1	1
+skill	3154	SK07 queen sacrifice mate	39	insufficient	insufficient	48	48	1	1
+skill	3155	SK07 queen sacrifice mate	39	insufficient	insufficient	48	48	1	1
+skill	3156	SK07 queen sacrifice mate	40	insufficient	insufficient	62	62	1	1
+skill	3157	SK07 queen sacrifice mate	40	insufficient	insufficient	62	62	1	1
+skill	3158	SK07 queen sacrifice mate	40	insufficient	insufficient	68	68	1	1
+skill	3159	SK07 queen sacrifice mate	40	insufficient	insufficient	68	68	1	1
+skill	3160	SK07 queen sacrifice mate	41	checkmate	checkmate	5	5	1	1
+skill	3161	SK07 queen sacrifice mate	41	checkmate	checkmate	5	5	1	1
+skill	3162	SK07 queen sacrifice mate	41	insufficient	insufficient	18	18	1	1
+skill	3163	SK07 queen sacrifice mate	41	insufficient	insufficient	18	18	1	1
+skill	3164	SK07 queen sacrifice mate	42	checkmate	checkmate	1	1	1	1
+skill	3165	SK07 queen sacrifice mate	42	checkmate	checkmate	1	1	1	1
+skill	3166	SK07 queen sacrifice mate	42	checkmate	checkmate	61	61	1	1
+skill	3167	SK07 queen sacrifice mate	42	checkmate	checkmate	61	61	1	1
+skill	3168	SK07 queen sacrifice mate	43	insufficient	insufficient	12	12	1	1
+skill	3169	SK07 queen sacrifice mate	43	insufficient	insufficient	12	12	1	1
+skill	3170	SK07 queen sacrifice mate	43	insufficient	insufficient	14	14	1	1
+skill	3171	SK07 queen sacrifice mate	43	insufficient	insufficient	14	14	1	1
+skill	3172	SK07 queen sacrifice mate	44	threefold	threefold	52	52	1	1
+skill	3173	SK07 queen sacrifice mate	44	threefold	threefold	52	52	1	1
+skill	3174	SK07 queen sacrifice mate	44	insufficient	insufficient	68	68	1	1
+skill	3175	SK07 queen sacrifice mate	44	insufficient	insufficient	68	68	1	1
+skill	3176	SK07 queen sacrifice mate	45	insufficient	insufficient	38	38	1	1
+skill	3177	SK07 queen sacrifice mate	45	insufficient	insufficient	38	38	1	1
+skill	3178	SK07 queen sacrifice mate	45	threefold	threefold	72	72	1	1
+skill	3179	SK07 queen sacrifice mate	45	threefold	threefold	72	72	1	1
+skill	3180	SK07 queen sacrifice mate	46	stalemate	stalemate	53	53	1	1
+skill	3181	SK07 queen sacrifice mate	46	stalemate	stalemate	53	53	1	1
+skill	3182	SK07 queen sacrifice mate	46	checkmate	checkmate	7	7	1	1
+skill	3183	SK07 queen sacrifice mate	46	checkmate	checkmate	7	7	1	1
+skill	3184	SK07 queen sacrifice mate	47	threefold	threefold	15	15	1	1
+skill	3185	SK07 queen sacrifice mate	47	threefold	threefold	15	15	1	1
+skill	3186	SK07 queen sacrifice mate	47	stalemate	stalemate	47	47	1	1
+skill	3187	SK07 queen sacrifice mate	47	stalemate	stalemate	47	47	1	1
+skill	3188	SK07 queen sacrifice mate	48	insufficient	insufficient	12	12	1	1
+skill	3189	SK07 queen sacrifice mate	48	insufficient	insufficient	12	12	1	1
+skill	3190	SK07 queen sacrifice mate	48	insufficient	insufficient	76	76	1	1
+skill	3191	SK07 queen sacrifice mate	48	insufficient	insufficient	76	76	1	1
+skill	3192	SK07 queen sacrifice mate	49	threefold	threefold	45	45	1	1
+skill	3193	SK07 queen sacrifice mate	49	threefold	threefold	45	45	1	1
+skill	3194	SK07 queen sacrifice mate	49	insufficient	insufficient	78	78	1	1
+skill	3195	SK07 queen sacrifice mate	49	insufficient	insufficient	78	78	1	1
+skill	3196	SK07 queen sacrifice mate	50	insufficient	insufficient	2	2	1	1
+skill	3197	SK07 queen sacrifice mate	50	insufficient	insufficient	2	2	1	1
+skill	3198	SK07 queen sacrifice mate	50	insufficient	insufficient	16	16	1	1
+skill	3199	SK07 queen sacrifice mate	50	insufficient	insufficient	16	16	1	1
+skill	3200	SK07 queen sacrifice mate	51	checkmate	checkmate	1	1	1	1
+skill	3201	SK07 queen sacrifice mate	51	checkmate	checkmate	1	1	1	1
+skill	3202	SK07 queen sacrifice mate	51	threefold	threefold	81	81	1	1
+skill	3203	SK07 queen sacrifice mate	51	threefold	threefold	81	81	1	1
+skill	3204	SK07 queen sacrifice mate	52	threefold	threefold	57	57	1	1
+skill	3205	SK07 queen sacrifice mate	52	threefold	threefold	57	57	1	1
+skill	3206	SK07 queen sacrifice mate	52	threefold	threefold	92	92	1	1
+skill	3207	SK07 queen sacrifice mate	52	threefold	threefold	92	92	1	1
+skill	3208	SK07 queen sacrifice mate	53	insufficient	insufficient	12	12	1	1
+skill	3209	SK07 queen sacrifice mate	53	insufficient	insufficient	12	12	1	1
+skill	3210	SK07 queen sacrifice mate	53	checkmate	checkmate	1	1	1	1
+skill	3211	SK07 queen sacrifice mate	53	checkmate	checkmate	1	1	1	1
+skill	3212	SK07 queen sacrifice mate	54	insufficient	insufficient	56	56	1	1
+skill	3213	SK07 queen sacrifice mate	54	insufficient	insufficient	56	56	1	1
+skill	3214	SK07 queen sacrifice mate	54	insufficient	insufficient	34	34	1	1
+skill	3215	SK07 queen sacrifice mate	54	insufficient	insufficient	34	34	1	1
+skill	3216	SK07 queen sacrifice mate	55	insufficient	insufficient	12	12	1	1
+skill	3217	SK07 queen sacrifice mate	55	insufficient	insufficient	12	12	1	1
+skill	3218	SK07 queen sacrifice mate	55	threefold	threefold	23	23	1	1
+skill	3219	SK07 queen sacrifice mate	55	threefold	threefold	23	23	1	1
+skill	3220	SK07 queen sacrifice mate	56	threefold	threefold	100	100	1	1
+skill	3221	SK07 queen sacrifice mate	56	threefold	threefold	100	100	1	1
+skill	3222	SK07 queen sacrifice mate	56	threefold	threefold	17	17	1	1
+skill	3223	SK07 queen sacrifice mate	56	threefold	threefold	17	17	1	1
+skill	3224	SK07 queen sacrifice mate	57	insufficient	insufficient	64	64	1	1
+skill	3225	SK07 queen sacrifice mate	57	insufficient	insufficient	64	64	1	1
+skill	3226	SK07 queen sacrifice mate	57	insufficient	insufficient	34	34	1	1
+skill	3227	SK07 queen sacrifice mate	57	insufficient	insufficient	34	34	1	1
+skill	3228	SK07 queen sacrifice mate	58	checkmate	checkmate	9	9	1	1
+skill	3229	SK07 queen sacrifice mate	58	checkmate	checkmate	9	9	1	1
+skill	3230	SK07 queen sacrifice mate	58	insufficient	insufficient	30	30	1	1
+skill	3231	SK07 queen sacrifice mate	58	insufficient	insufficient	30	30	1	1
+skill	3232	SK07 queen sacrifice mate	59	insufficient	insufficient	12	12	1	1
+skill	3233	SK07 queen sacrifice mate	59	insufficient	insufficient	12	12	1	1
+skill	3234	SK07 queen sacrifice mate	59	insufficient	insufficient	72	72	1	1
+skill	3235	SK07 queen sacrifice mate	59	insufficient	insufficient	72	72	1	1
+skill	3236	SK07 queen sacrifice mate	60	checkmate	checkmate	1	1	1	1
+skill	3237	SK07 queen sacrifice mate	60	checkmate	checkmate	1	1	1	1
+skill	3238	SK07 queen sacrifice mate	60	threefold	threefold	18	18	1	1
+skill	3239	SK07 queen sacrifice mate	60	threefold	threefold	18	18	1	1
+skill	3240	SK07 queen sacrifice mate	61	insufficient	insufficient	12	12	1	1
+skill	3241	SK07 queen sacrifice mate	61	insufficient	insufficient	12	12	1	1
+skill	3242	SK07 queen sacrifice mate	61	threefold	threefold	15	15	1	1
+skill	3243	SK07 queen sacrifice mate	61	threefold	threefold	15	15	1	1
+skill	3244	SK07 queen sacrifice mate	62	insufficient	insufficient	52	52	1	1
+skill	3245	SK07 queen sacrifice mate	62	insufficient	insufficient	52	52	1	1
+skill	3246	SK07 queen sacrifice mate	62	insufficient	insufficient	22	22	1	1
+skill	3247	SK07 queen sacrifice mate	62	insufficient	insufficient	22	22	1	1
+skill	3248	SK07 queen sacrifice mate	63	threefold	threefold	33	33	1	1
+skill	3249	SK07 queen sacrifice mate	63	threefold	threefold	33	33	1	1
+skill	3250	SK07 queen sacrifice mate	63	threefold	threefold	41	41	1	1
+skill	3251	SK07 queen sacrifice mate	63	threefold	threefold	41	41	1	1
+skill	3252	SK07 queen sacrifice mate	64	insufficient	insufficient	10	10	1	1
+skill	3253	SK07 queen sacrifice mate	64	insufficient	insufficient	10	10	1	1
+skill	3254	SK07 queen sacrifice mate	64	insufficient	insufficient	10	10	1	1
+skill	3255	SK07 queen sacrifice mate	64	insufficient	insufficient	10	10	1	1
+skill	3256	SK07 queen sacrifice mate	65	insufficient	insufficient	12	12	1	1
+skill	3257	SK07 queen sacrifice mate	65	insufficient	insufficient	12	12	1	1
+skill	3258	SK07 queen sacrifice mate	65	insufficient	insufficient	14	14	1	1
+skill	3259	SK07 queen sacrifice mate	65	insufficient	insufficient	14	14	1	1
+skill	3260	SK07 queen sacrifice mate	66	threefold	threefold	53	53	1	1
+skill	3261	SK07 queen sacrifice mate	66	threefold	threefold	53	53	1	1
+skill	3262	SK07 queen sacrifice mate	66	checkmate	checkmate	1	1	1	1
+skill	3263	SK07 queen sacrifice mate	66	checkmate	checkmate	1	1	1	1
+skill	3264	SK07 queen sacrifice mate	67	insufficient	insufficient	78	78	1	1
+skill	3265	SK07 queen sacrifice mate	67	insufficient	insufficient	78	78	1	1
+skill	3266	SK07 queen sacrifice mate	67	insufficient	insufficient	24	24	1	1
+skill	3267	SK07 queen sacrifice mate	67	insufficient	insufficient	24	24	1	1
+skill	3268	SK07 queen sacrifice mate	68	threefold	threefold	13	13	1	1
+skill	3269	SK07 queen sacrifice mate	68	threefold	threefold	13	13	1	1
+skill	3270	SK07 queen sacrifice mate	68	insufficient	insufficient	98	98	1	1
+skill	3271	SK07 queen sacrifice mate	68	insufficient	insufficient	98	98	1	1
+skill	3272	SK07 queen sacrifice mate	69	insufficient	insufficient	66	66	1	1
+skill	3273	SK07 queen sacrifice mate	69	insufficient	insufficient	66	66	1	1
+skill	3274	SK07 queen sacrifice mate	69	insufficient	insufficient	54	54	1	1
+skill	3275	SK07 queen sacrifice mate	69	insufficient	insufficient	54	54	1	1
+skill	3276	SK07 queen sacrifice mate	70	insufficient	insufficient	38	38	1	1
+skill	3277	SK07 queen sacrifice mate	70	insufficient	insufficient	38	38	1	1
+skill	3278	SK07 queen sacrifice mate	70	insufficient	insufficient	24	24	1	1
+skill	3279	SK07 queen sacrifice mate	70	insufficient	insufficient	24	24	1	1
+skill	3280	SK07 queen sacrifice mate	71	insufficient	insufficient	12	12	1	1
+skill	3281	SK07 queen sacrifice mate	71	insufficient	insufficient	12	12	1	1
+skill	3282	SK07 queen sacrifice mate	71	threefold	threefold	47	47	1	1
+skill	3283	SK07 queen sacrifice mate	71	threefold	threefold	47	47	1	1
+skill	3284	SK07 queen sacrifice mate	72	insufficient	insufficient	12	12	1	1
+skill	3285	SK07 queen sacrifice mate	72	insufficient	insufficient	12	12	1	1
+skill	3286	SK07 queen sacrifice mate	72	fifty	fifty	100	100	1	1
+skill	3287	SK07 queen sacrifice mate	72	fifty	fifty	100	100	1	1
+skill	3288	SK07 queen sacrifice mate	73	insufficient	insufficient	10	10	1	1
+skill	3289	SK07 queen sacrifice mate	73	insufficient	insufficient	10	10	1	1
+skill	3290	SK07 queen sacrifice mate	73	checkmate	checkmate	1	1	1	1
+skill	3291	SK07 queen sacrifice mate	73	checkmate	checkmate	1	1	1	1
+skill	3292	SK07 queen sacrifice mate	74	insufficient	insufficient	38	38	1	1
+skill	3293	SK07 queen sacrifice mate	74	insufficient	insufficient	38	38	1	1
+skill	3294	SK07 queen sacrifice mate	74	insufficient	insufficient	38	38	1	1
+skill	3295	SK07 queen sacrifice mate	74	insufficient	insufficient	38	38	1	1
+skill	3296	SK07 queen sacrifice mate	75	insufficient	insufficient	52	52	1	1
+skill	3297	SK07 queen sacrifice mate	75	insufficient	insufficient	52	52	1	1
+skill	3298	SK07 queen sacrifice mate	75	threefold	threefold	68	68	1	1
+skill	3299	SK07 queen sacrifice mate	75	threefold	threefold	68	68	1	1
+skill	3300	SK07 queen sacrifice mate	76	threefold	threefold	62	62	1	1
+skill	3301	SK07 queen sacrifice mate	76	threefold	threefold	62	62	1	1
+skill	3302	SK07 queen sacrifice mate	76	insufficient	insufficient	30	30	1	1
+skill	3303	SK07 queen sacrifice mate	76	insufficient	insufficient	30	30	1	1
+skill	3304	SK07 queen sacrifice mate	77	insufficient	insufficient	36	36	1	1
+skill	3305	SK07 queen sacrifice mate	77	insufficient	insufficient	36	36	1	1
+skill	3306	SK07 queen sacrifice mate	77	insufficient	insufficient	12	12	1	1
+skill	3307	SK07 queen sacrifice mate	77	insufficient	insufficient	12	12	1	1
+skill	3308	SK07 queen sacrifice mate	78	threefold	threefold	10	10	1	1
+skill	3309	SK07 queen sacrifice mate	78	threefold	threefold	10	10	1	1
+skill	3310	SK07 queen sacrifice mate	78	threefold	threefold	39	39	1	1
+skill	3311	SK07 queen sacrifice mate	78	threefold	threefold	39	39	1	1
+skill	3312	SK07 queen sacrifice mate	79	insufficient	insufficient	12	12	1	1
+skill	3313	SK07 queen sacrifice mate	79	insufficient	insufficient	12	12	1	1
+skill	3314	SK07 queen sacrifice mate	79	threefold	threefold	63	63	1	1
+skill	3315	SK07 queen sacrifice mate	79	threefold	threefold	63	63	1	1
+skill	3316	SK07 queen sacrifice mate	80	threefold	threefold	51	51	1	1
+skill	3317	SK07 queen sacrifice mate	80	threefold	threefold	51	51	1	1
+skill	3318	SK07 queen sacrifice mate	80	insufficient	insufficient	14	14	1	1
+skill	3319	SK07 queen sacrifice mate	80	insufficient	insufficient	14	14	1	1
+skill	3320	SK07 queen sacrifice mate	81	insufficient	insufficient	82	82	1	1
+skill	3321	SK07 queen sacrifice mate	81	insufficient	insufficient	82	82	1	1
+skill	3322	SK07 queen sacrifice mate	81	insufficient	insufficient	18	18	1	1
+skill	3323	SK07 queen sacrifice mate	81	insufficient	insufficient	18	18	1	1
+skill	3324	SK07 queen sacrifice mate	82	threefold	threefold	43	43	1	1
+skill	3325	SK07 queen sacrifice mate	82	threefold	threefold	43	43	1	1
+skill	3326	SK07 queen sacrifice mate	82	threefold	threefold	40	40	1	1
+skill	3327	SK07 queen sacrifice mate	82	threefold	threefold	40	40	1	1
+skill	3328	SK07 queen sacrifice mate	83	insufficient	insufficient	2	2	1	1
+skill	3329	SK07 queen sacrifice mate	83	insufficient	insufficient	2	2	1	1
+skill	3330	SK07 queen sacrifice mate	83	insufficient	insufficient	14	14	1	1
+skill	3331	SK07 queen sacrifice mate	83	insufficient	insufficient	14	14	1	1
+skill	3332	SK07 queen sacrifice mate	84	insufficient	insufficient	12	12	1	1
+skill	3333	SK07 queen sacrifice mate	84	insufficient	insufficient	12	12	1	1
+skill	3334	SK07 queen sacrifice mate	84	insufficient	insufficient	14	14	1	1
+skill	3335	SK07 queen sacrifice mate	84	insufficient	insufficient	14	14	1	1
+skill	3336	SK07 queen sacrifice mate	85	checkmate	checkmate	9	9	1	1
+skill	3337	SK07 queen sacrifice mate	85	checkmate	checkmate	9	9	1	1
+skill	3338	SK07 queen sacrifice mate	85	insufficient	insufficient	72	72	1	1
+skill	3339	SK07 queen sacrifice mate	85	insufficient	insufficient	72	72	1	1
+skill	3340	SK07 queen sacrifice mate	86	insufficient	insufficient	12	12	1	1
+skill	3341	SK07 queen sacrifice mate	86	insufficient	insufficient	12	12	1	1
+skill	3342	SK07 queen sacrifice mate	86	insufficient	insufficient	14	14	1	1
+skill	3343	SK07 queen sacrifice mate	86	insufficient	insufficient	14	14	1	1
+skill	3344	SK07 queen sacrifice mate	87	insufficient	insufficient	10	10	1	1
+skill	3345	SK07 queen sacrifice mate	87	insufficient	insufficient	10	10	1	1
+skill	3346	SK07 queen sacrifice mate	87	threefold	threefold	39	39	1	1
+skill	3347	SK07 queen sacrifice mate	87	threefold	threefold	39	39	1	1
+skill	3348	SK07 queen sacrifice mate	88	insufficient	insufficient	18	18	1	1
+skill	3349	SK07 queen sacrifice mate	88	insufficient	insufficient	18	18	1	1
+skill	3350	SK07 queen sacrifice mate	88	insufficient	insufficient	42	42	1	1
+skill	3351	SK07 queen sacrifice mate	88	insufficient	insufficient	42	42	1	1
+skill	3352	SK07 queen sacrifice mate	89	insufficient	insufficient	16	16	1	1
+skill	3353	SK07 queen sacrifice mate	89	insufficient	insufficient	16	16	1	1
+skill	3354	SK07 queen sacrifice mate	89	insufficient	insufficient	66	66	1	1
+skill	3355	SK07 queen sacrifice mate	89	insufficient	insufficient	66	66	1	1
+skill	3356	SK07 queen sacrifice mate	90	insufficient	insufficient	32	32	1	1
+skill	3357	SK07 queen sacrifice mate	90	insufficient	insufficient	32	32	1	1
+skill	3358	SK07 queen sacrifice mate	90	stalemate	stalemate	25	25	1	1
+skill	3359	SK07 queen sacrifice mate	90	stalemate	stalemate	25	25	1	1
+skill	3360	SK07 queen sacrifice mate	91	threefold	threefold	55	55	1	1
+skill	3361	SK07 queen sacrifice mate	91	threefold	threefold	55	55	1	1
+skill	3362	SK07 queen sacrifice mate	91	threefold	threefold	75	75	1	1
+skill	3363	SK07 queen sacrifice mate	91	threefold	threefold	75	75	1	1
+skill	3364	SK07 queen sacrifice mate	92	insufficient	insufficient	32	32	1	1
+skill	3365	SK07 queen sacrifice mate	92	insufficient	insufficient	32	32	1	1
+skill	3366	SK07 queen sacrifice mate	92	threefold	threefold	54	54	1	1
+skill	3367	SK07 queen sacrifice mate	92	threefold	threefold	54	54	1	1
+skill	3368	SK07 queen sacrifice mate	93	insufficient	insufficient	14	14	1	1
+skill	3369	SK07 queen sacrifice mate	93	insufficient	insufficient	14	14	1	1
+skill	3370	SK07 queen sacrifice mate	93	threefold	threefold	27	27	1	1
+skill	3371	SK07 queen sacrifice mate	93	threefold	threefold	27	27	1	1
+skill	3372	SK07 queen sacrifice mate	94	insufficient	insufficient	32	32	1	1
+skill	3373	SK07 queen sacrifice mate	94	insufficient	insufficient	32	32	1	1
+skill	3374	SK07 queen sacrifice mate	94	insufficient	insufficient	18	18	1	1
+skill	3375	SK07 queen sacrifice mate	94	insufficient	insufficient	18	18	1	1
+skill	3376	SK07 queen sacrifice mate	95	insufficient	insufficient	2	2	1	1
+skill	3377	SK07 queen sacrifice mate	95	insufficient	insufficient	2	2	1	1
+skill	3378	SK07 queen sacrifice mate	95	insufficient	insufficient	14	14	1	1
+skill	3379	SK07 queen sacrifice mate	95	insufficient	insufficient	14	14	1	1
+skill	3380	SK07 queen sacrifice mate	96	insufficient	insufficient	2	2	1	1
+skill	3381	SK07 queen sacrifice mate	96	insufficient	insufficient	2	2	1	1
+skill	3382	SK07 queen sacrifice mate	96	insufficient	insufficient	14	14	1	1
+skill	3383	SK07 queen sacrifice mate	96	insufficient	insufficient	14	14	1	1
+skill	3384	SK07 queen sacrifice mate	97	insufficient	insufficient	12	12	1	1
+skill	3385	SK07 queen sacrifice mate	97	insufficient	insufficient	12	12	1	1
+skill	3386	SK07 queen sacrifice mate	97	checkmate	checkmate	1	1	1	1
+skill	3387	SK07 queen sacrifice mate	97	checkmate	checkmate	1	1	1	1
+skill	3388	SK07 queen sacrifice mate	98	threefold	threefold	11	11	1	1
+skill	3389	SK07 queen sacrifice mate	98	threefold	threefold	11	11	1	1
+skill	3390	SK07 queen sacrifice mate	98	checkmate	checkmate	1	1	1	1
+skill	3391	SK07 queen sacrifice mate	98	checkmate	checkmate	1	1	1	1
+skill	3392	SK07 queen sacrifice mate	99	threefold	threefold	33	33	1	1
+skill	3393	SK07 queen sacrifice mate	99	threefold	threefold	33	33	1	1
+skill	3394	SK07 queen sacrifice mate	99	threefold	threefold	13	13	1	1
+skill	3395	SK07 queen sacrifice mate	99	threefold	threefold	13	13	1	1
+skill	3396	SK07 queen sacrifice mate	100	fifty	fifty	100	100	1	1
+skill	3397	SK07 queen sacrifice mate	100	fifty	fifty	100	100	1	1
+skill	3398	SK07 queen sacrifice mate	100	fifty	fifty	100	100	1	1
+skill	3399	SK07 queen sacrifice mate	100	fifty	fifty	100	100	1	1
+skill	3400	SK07 queen sacrifice mate	101	threefold	threefold	25	25	1	1
+skill	3401	SK07 queen sacrifice mate	101	threefold	threefold	25	25	1	1
+skill	3402	SK07 queen sacrifice mate	101	threefold	threefold	21	21	1	1
+skill	3403	SK07 queen sacrifice mate	101	threefold	threefold	21	21	1	1
+skill	3404	SK07 queen sacrifice mate	102	insufficient	insufficient	2	2	1	1
+skill	3405	SK07 queen sacrifice mate	102	insufficient	insufficient	2	2	1	1
+skill	3406	SK07 queen sacrifice mate	102	insufficient	insufficient	46	46	1	1
+skill	3407	SK07 queen sacrifice mate	102	insufficient	insufficient	46	46	1	1
+skill	3408	SK07 queen sacrifice mate	103	insufficient	insufficient	26	26	1	1
+skill	3409	SK07 queen sacrifice mate	103	insufficient	insufficient	26	26	1	1
+skill	3410	SK07 queen sacrifice mate	103	insufficient	insufficient	28	28	1	1
+skill	3411	SK07 queen sacrifice mate	103	insufficient	insufficient	28	28	1	1
+skill	3412	SK07 queen sacrifice mate	104	insufficient	insufficient	2	2	1	1
+skill	3413	SK07 queen sacrifice mate	104	insufficient	insufficient	2	2	1	1
+skill	3414	SK07 queen sacrifice mate	104	insufficient	insufficient	14	14	1	1
+skill	3415	SK07 queen sacrifice mate	104	insufficient	insufficient	14	14	1	1
+skill	3416	SK07 queen sacrifice mate	105	threefold	threefold	30	30	1	1
+skill	3417	SK07 queen sacrifice mate	105	threefold	threefold	30	30	1	1
+skill	3418	SK07 queen sacrifice mate	105	threefold	threefold	38	38	1	1
+skill	3419	SK07 queen sacrifice mate	105	threefold	threefold	38	38	1	1
+skill	3420	SK07 queen sacrifice mate	106	threefold	threefold	11	11	1	1
+skill	3421	SK07 queen sacrifice mate	106	threefold	threefold	11	11	1	1
+skill	3422	SK07 queen sacrifice mate	106	checkmate	checkmate	1	1	1	1
+skill	3423	SK07 queen sacrifice mate	106	checkmate	checkmate	1	1	1	1
+skill	3424	SK07 queen sacrifice mate	107	threefold	threefold	32	32	1	1
+skill	3425	SK07 queen sacrifice mate	107	threefold	threefold	32	32	1	1
+skill	3426	SK07 queen sacrifice mate	107	insufficient	insufficient	14	14	1	1
+skill	3427	SK07 queen sacrifice mate	107	insufficient	insufficient	14	14	1	1
+skill	3428	SK07 queen sacrifice mate	108	insufficient	insufficient	2	2	1	1
+skill	3429	SK07 queen sacrifice mate	108	insufficient	insufficient	2	2	1	1
+skill	3430	SK07 queen sacrifice mate	108	threefold	threefold	74	74	1	1
+skill	3431	SK07 queen sacrifice mate	108	threefold	threefold	74	74	1	1
+skill	3432	SK07 queen sacrifice mate	109	threefold	threefold	45	45	1	1
+skill	3433	SK07 queen sacrifice mate	109	threefold	threefold	45	45	1	1
+skill	3434	SK07 queen sacrifice mate	109	insufficient	insufficient	26	26	1	1
+skill	3435	SK07 queen sacrifice mate	109	insufficient	insufficient	26	26	1	1
+skill	3436	SK07 queen sacrifice mate	110	threefold	threefold	19	19	1	1
+skill	3437	SK07 queen sacrifice mate	110	threefold	threefold	19	19	1	1
+skill	3438	SK07 queen sacrifice mate	110	threefold	threefold	13	13	1	1
+skill	3439	SK07 queen sacrifice mate	110	threefold	threefold	13	13	1	1
+skill	3440	SK07 queen sacrifice mate	111	insufficient	insufficient	12	12	1	1
+skill	3441	SK07 queen sacrifice mate	111	insufficient	insufficient	12	12	1	1
+skill	3442	SK07 queen sacrifice mate	111	insufficient	insufficient	14	14	1	1
+skill	3443	SK07 queen sacrifice mate	111	insufficient	insufficient	14	14	1	1
+skill	3444	SK07 queen sacrifice mate	112	threefold	threefold	35	35	1	1
+skill	3445	SK07 queen sacrifice mate	112	threefold	threefold	35	35	1	1
+skill	3446	SK07 queen sacrifice mate	112	checkmate	checkmate	1	1	1	1
+skill	3447	SK07 queen sacrifice mate	112	checkmate	checkmate	1	1	1	1
+skill	3448	SK07 queen sacrifice mate	113	insufficient	insufficient	16	16	1	1
+skill	3449	SK07 queen sacrifice mate	113	insufficient	insufficient	16	16	1	1
+skill	3450	SK07 queen sacrifice mate	113	insufficient	insufficient	34	34	1	1
+skill	3451	SK07 queen sacrifice mate	113	insufficient	insufficient	34	34	1	1
+skill	3452	SK07 queen sacrifice mate	114	threefold	threefold	32	32	1	1
+skill	3453	SK07 queen sacrifice mate	114	threefold	threefold	32	32	1	1
+skill	3454	SK07 queen sacrifice mate	114	checkmate	checkmate	1	1	1	1
+skill	3455	SK07 queen sacrifice mate	114	checkmate	checkmate	1	1	1	1
+skill	3456	SK07 queen sacrifice mate	115	insufficient	insufficient	34	34	1	1
+skill	3457	SK07 queen sacrifice mate	115	insufficient	insufficient	34	34	1	1
+skill	3458	SK07 queen sacrifice mate	115	threefold	threefold	16	16	1	1
+skill	3459	SK07 queen sacrifice mate	115	threefold	threefold	16	16	1	1
+skill	3460	SK07 queen sacrifice mate	116	insufficient	insufficient	12	12	1	1
+skill	3461	SK07 queen sacrifice mate	116	insufficient	insufficient	12	12	1	1
+skill	3462	SK07 queen sacrifice mate	116	insufficient	insufficient	14	14	1	1
+skill	3463	SK07 queen sacrifice mate	116	insufficient	insufficient	14	14	1	1
+skill	3464	SK07 queen sacrifice mate	117	insufficient	insufficient	32	32	1	1
+skill	3465	SK07 queen sacrifice mate	117	insufficient	insufficient	32	32	1	1
+skill	3466	SK07 queen sacrifice mate	117	insufficient	insufficient	46	46	1	1
+skill	3467	SK07 queen sacrifice mate	117	insufficient	insufficient	46	46	1	1
+skill	3468	SK07 queen sacrifice mate	118	insufficient	insufficient	12	12	1	1
+skill	3469	SK07 queen sacrifice mate	118	insufficient	insufficient	12	12	1	1
+skill	3470	SK07 queen sacrifice mate	118	insufficient	insufficient	14	14	1	1
+skill	3471	SK07 queen sacrifice mate	118	insufficient	insufficient	14	14	1	1
+skill	3472	SK07 queen sacrifice mate	119	threefold	threefold	13	13	1	1
+skill	3473	SK07 queen sacrifice mate	119	threefold	threefold	13	13	1	1
+skill	3474	SK07 queen sacrifice mate	119	insufficient	insufficient	36	36	1	1
+skill	3475	SK07 queen sacrifice mate	119	insufficient	insufficient	36	36	1	1
+skill	3476	SK07 queen sacrifice mate	120	threefold	threefold	77	77	1	1
+skill	3477	SK07 queen sacrifice mate	120	threefold	threefold	77	77	1	1
+skill	3478	SK07 queen sacrifice mate	120	threefold	threefold	49	49	1	1
+skill	3479	SK07 queen sacrifice mate	120	threefold	threefold	49	49	1	1
+skill	3480	SK07 queen sacrifice mate	121	threefold	threefold	11	11	1	1
+skill	3481	SK07 queen sacrifice mate	121	threefold	threefold	11	11	1	1
+skill	3482	SK07 queen sacrifice mate	121	insufficient	insufficient	16	16	1	1
+skill	3483	SK07 queen sacrifice mate	121	insufficient	insufficient	16	16	1	1
+skill	3484	SK07 queen sacrifice mate	122	threefold	threefold	10	10	1	1
+skill	3485	SK07 queen sacrifice mate	122	threefold	threefold	10	10	1	1
+skill	3486	SK07 queen sacrifice mate	122	insufficient	insufficient	22	22	1	1
+skill	3487	SK07 queen sacrifice mate	122	insufficient	insufficient	22	22	1	1
+skill	3488	SK07 queen sacrifice mate	123	stalemate	stalemate	59	59	1	1
+skill	3489	SK07 queen sacrifice mate	123	stalemate	stalemate	59	59	1	1
+skill	3490	SK07 queen sacrifice mate	123	threefold	threefold	25	25	1	1
+skill	3491	SK07 queen sacrifice mate	123	threefold	threefold	25	25	1	1
+skill	3492	SK07 queen sacrifice mate	124	threefold	threefold	67	67	1	1
+skill	3493	SK07 queen sacrifice mate	124	threefold	threefold	67	67	1	1
+skill	3494	SK07 queen sacrifice mate	124	threefold	threefold	67	67	1	1
+skill	3495	SK07 queen sacrifice mate	124	threefold	threefold	67	67	1	1
+skill	3496	SK07 queen sacrifice mate	125	threefold	threefold	11	11	1	1
+skill	3497	SK07 queen sacrifice mate	125	threefold	threefold	11	11	1	1
+skill	3498	SK07 queen sacrifice mate	125	insufficient	insufficient	28	28	1	1
+skill	3499	SK07 queen sacrifice mate	125	insufficient	insufficient	28	28	1	1
+skill	3500	SK08 pin and multiple abilities	1	insufficient	insufficient	11	11	1	1
+skill	3501	SK08 pin and multiple abilities	1	insufficient	insufficient	11	11	1	1
+skill	3502	SK08 pin and multiple abilities	1	insufficient	insufficient	73	73	1	1
+skill	3503	SK08 pin and multiple abilities	1	insufficient	insufficient	73	73	1	1
+skill	3504	SK08 pin and multiple abilities	2	insufficient	insufficient	18	18	1	1
+skill	3505	SK08 pin and multiple abilities	2	insufficient	insufficient	18	18	1	1
+skill	3506	SK08 pin and multiple abilities	2	insufficient	insufficient	18	18	1	1
+skill	3507	SK08 pin and multiple abilities	2	insufficient	insufficient	18	18	1	1
+skill	3508	SK08 pin and multiple abilities	3	threefold	threefold	43	43	1	1
+skill	3509	SK08 pin and multiple abilities	3	threefold	threefold	43	43	1	1
+skill	3510	SK08 pin and multiple abilities	3	insufficient	insufficient	34	34	1	1
+skill	3511	SK08 pin and multiple abilities	3	insufficient	insufficient	34	34	1	1
+skill	3512	SK08 pin and multiple abilities	4	insufficient	insufficient	24	24	1	1
+skill	3513	SK08 pin and multiple abilities	4	insufficient	insufficient	24	24	1	1
+skill	3514	SK08 pin and multiple abilities	4	insufficient	insufficient	24	24	1	1
+skill	3515	SK08 pin and multiple abilities	4	insufficient	insufficient	24	24	1	1
+skill	3516	SK08 pin and multiple abilities	5	insufficient	insufficient	89	89	1	1
+skill	3517	SK08 pin and multiple abilities	5	insufficient	insufficient	89	89	1	1
+skill	3518	SK08 pin and multiple abilities	5	insufficient	insufficient	48	48	1	1
+skill	3519	SK08 pin and multiple abilities	5	insufficient	insufficient	48	48	1	1
+skill	3520	SK08 pin and multiple abilities	6	insufficient	insufficient	30	30	1	1
+skill	3521	SK08 pin and multiple abilities	6	insufficient	insufficient	30	30	1	1
+skill	3522	SK08 pin and multiple abilities	6	insufficient	insufficient	30	30	1	1
+skill	3523	SK08 pin and multiple abilities	6	insufficient	insufficient	30	30	1	1
+skill	3524	SK08 pin and multiple abilities	7	insufficient	insufficient	24	24	1	1
+skill	3525	SK08 pin and multiple abilities	7	insufficient	insufficient	24	24	1	1
+skill	3526	SK08 pin and multiple abilities	7	insufficient	insufficient	24	24	1	1
+skill	3527	SK08 pin and multiple abilities	7	insufficient	insufficient	24	24	1	1
+skill	3528	SK08 pin and multiple abilities	8	insufficient	insufficient	22	22	1	1
+skill	3529	SK08 pin and multiple abilities	8	insufficient	insufficient	22	22	1	1
+skill	3530	SK08 pin and multiple abilities	8	insufficient	insufficient	22	22	1	1
+skill	3531	SK08 pin and multiple abilities	8	insufficient	insufficient	22	22	1	1
+skill	3532	SK08 pin and multiple abilities	9	insufficient	insufficient	22	22	1	1
+skill	3533	SK08 pin and multiple abilities	9	insufficient	insufficient	22	22	1	1
+skill	3534	SK08 pin and multiple abilities	9	insufficient	insufficient	78	78	1	1
+skill	3535	SK08 pin and multiple abilities	9	insufficient	insufficient	78	78	1	1
+skill	3536	SK08 pin and multiple abilities	10	threefold	threefold	44	44	1	1
+skill	3537	SK08 pin and multiple abilities	10	threefold	threefold	44	44	1	1
+skill	3538	SK08 pin and multiple abilities	10	threefold	threefold	44	44	1	1
+skill	3539	SK08 pin and multiple abilities	10	threefold	threefold	44	44	1	1
+skill	3540	SK08 pin and multiple abilities	11	insufficient	insufficient	42	42	1	1
+skill	3541	SK08 pin and multiple abilities	11	insufficient	insufficient	42	42	1	1
+skill	3542	SK08 pin and multiple abilities	11	insufficient	insufficient	42	42	1	1
+skill	3543	SK08 pin and multiple abilities	11	insufficient	insufficient	42	42	1	1
+skill	3544	SK08 pin and multiple abilities	12	threefold	threefold	87	87	1	1
+skill	3545	SK08 pin and multiple abilities	12	threefold	threefold	87	87	1	1
+skill	3546	SK08 pin and multiple abilities	12	threefold	threefold	87	87	1	1
+skill	3547	SK08 pin and multiple abilities	12	threefold	threefold	87	87	1	1
+skill	3548	SK08 pin and multiple abilities	13	insufficient	insufficient	28	28	1	1
+skill	3549	SK08 pin and multiple abilities	13	insufficient	insufficient	28	28	1	1
+skill	3550	SK08 pin and multiple abilities	13	insufficient	insufficient	28	28	1	1
+skill	3551	SK08 pin and multiple abilities	13	insufficient	insufficient	28	28	1	1
+skill	3552	SK08 pin and multiple abilities	14	insufficient	insufficient	32	32	1	1
+skill	3553	SK08 pin and multiple abilities	14	insufficient	insufficient	32	32	1	1
+skill	3554	SK08 pin and multiple abilities	14	insufficient	insufficient	83	83	1	1
+skill	3555	SK08 pin and multiple abilities	14	insufficient	insufficient	83	83	1	1
+skill	3556	SK08 pin and multiple abilities	15	threefold	threefold	73	73	1	1
+skill	3557	SK08 pin and multiple abilities	15	threefold	threefold	73	73	1	1
+skill	3558	SK08 pin and multiple abilities	15	insufficient	insufficient	114	114	1	1
+skill	3559	SK08 pin and multiple abilities	15	insufficient	insufficient	114	114	1	1
+skill	3560	SK08 pin and multiple abilities	16	insufficient	insufficient	28	28	1	1
+skill	3561	SK08 pin and multiple abilities	16	insufficient	insufficient	28	28	1	1
+skill	3562	SK08 pin and multiple abilities	16	insufficient	insufficient	28	28	1	1
+skill	3563	SK08 pin and multiple abilities	16	insufficient	insufficient	28	28	1	1
+skill	3564	SK08 pin and multiple abilities	17	threefold	threefold	33	33	1	1
+skill	3565	SK08 pin and multiple abilities	17	threefold	threefold	33	33	1	1
+skill	3566	SK08 pin and multiple abilities	17	threefold	threefold	33	33	1	1
+skill	3567	SK08 pin and multiple abilities	17	threefold	threefold	33	33	1	1
+skill	3568	SK08 pin and multiple abilities	18	threefold	threefold	30	30	1	1
+skill	3569	SK08 pin and multiple abilities	18	threefold	threefold	30	30	1	1
+skill	3570	SK08 pin and multiple abilities	18	threefold	threefold	30	30	1	1
+skill	3571	SK08 pin and multiple abilities	18	threefold	threefold	30	30	1	1
+skill	3572	SK08 pin and multiple abilities	19	threefold	threefold	50	50	1	1
+skill	3573	SK08 pin and multiple abilities	19	threefold	threefold	50	50	1	1
+skill	3574	SK08 pin and multiple abilities	19	threefold	threefold	50	50	1	1
+skill	3575	SK08 pin and multiple abilities	19	threefold	threefold	50	50	1	1
+skill	3576	SK08 pin and multiple abilities	20	threefold	threefold	31	31	1	1
+skill	3577	SK08 pin and multiple abilities	20	threefold	threefold	31	31	1	1
+skill	3578	SK08 pin and multiple abilities	20	insufficient	insufficient	19	19	1	1
+skill	3579	SK08 pin and multiple abilities	20	insufficient	insufficient	19	19	1	1
+skill	3580	SK08 pin and multiple abilities	21	insufficient	insufficient	24	24	1	1
+skill	3581	SK08 pin and multiple abilities	21	insufficient	insufficient	24	24	1	1
+skill	3582	SK08 pin and multiple abilities	21	insufficient	insufficient	38	38	1	1
+skill	3583	SK08 pin and multiple abilities	21	insufficient	insufficient	38	38	1	1
+skill	3584	SK08 pin and multiple abilities	22	insufficient	insufficient	40	40	1	1
+skill	3585	SK08 pin and multiple abilities	22	insufficient	insufficient	40	40	1	1
+skill	3586	SK08 pin and multiple abilities	22	insufficient	insufficient	40	40	1	1
+skill	3587	SK08 pin and multiple abilities	22	insufficient	insufficient	40	40	1	1
+skill	3588	SK08 pin and multiple abilities	23	insufficient	insufficient	20	20	1	1
+skill	3589	SK08 pin and multiple abilities	23	insufficient	insufficient	20	20	1	1
+skill	3590	SK08 pin and multiple abilities	23	insufficient	insufficient	67	67	1	1
+skill	3591	SK08 pin and multiple abilities	23	insufficient	insufficient	67	67	1	1
+skill	3592	SK08 pin and multiple abilities	24	insufficient	insufficient	62	62	1	1
+skill	3593	SK08 pin and multiple abilities	24	insufficient	insufficient	62	62	1	1
+skill	3594	SK08 pin and multiple abilities	24	insufficient	insufficient	62	62	1	1
+skill	3595	SK08 pin and multiple abilities	24	insufficient	insufficient	62	62	1	1
+skill	3596	SK08 pin and multiple abilities	25	insufficient	insufficient	24	24	1	1
+skill	3597	SK08 pin and multiple abilities	25	insufficient	insufficient	24	24	1	1
+skill	3598	SK08 pin and multiple abilities	25	threefold	threefold	34	34	1	1
+skill	3599	SK08 pin and multiple abilities	25	threefold	threefold	34	34	1	1
+skill	3600	SK08 pin and multiple abilities	26	insufficient	insufficient	44	44	1	1
+skill	3601	SK08 pin and multiple abilities	26	insufficient	insufficient	44	44	1	1
+skill	3602	SK08 pin and multiple abilities	26	insufficient	insufficient	44	44	1	1
+skill	3603	SK08 pin and multiple abilities	26	insufficient	insufficient	44	44	1	1
+skill	3604	SK08 pin and multiple abilities	27	insufficient	insufficient	16	16	1	1
+skill	3605	SK08 pin and multiple abilities	27	insufficient	insufficient	16	16	1	1
+skill	3606	SK08 pin and multiple abilities	27	insufficient	insufficient	16	16	1	1
+skill	3607	SK08 pin and multiple abilities	27	insufficient	insufficient	16	16	1	1
+skill	3608	SK08 pin and multiple abilities	28	insufficient	insufficient	22	22	1	1
+skill	3609	SK08 pin and multiple abilities	28	insufficient	insufficient	22	22	1	1
+skill	3610	SK08 pin and multiple abilities	28	insufficient	insufficient	28	28	1	1
+skill	3611	SK08 pin and multiple abilities	28	insufficient	insufficient	28	28	1	1
+skill	3612	SK08 pin and multiple abilities	29	threefold	threefold	82	82	1	1
+skill	3613	SK08 pin and multiple abilities	29	threefold	threefold	82	82	1	1
+skill	3614	SK08 pin and multiple abilities	29	insufficient	insufficient	26	26	1	1
+skill	3615	SK08 pin and multiple abilities	29	insufficient	insufficient	26	26	1	1
+skill	3616	SK08 pin and multiple abilities	30	insufficient	insufficient	46	46	1	1
+skill	3617	SK08 pin and multiple abilities	30	insufficient	insufficient	46	46	1	1
+skill	3618	SK08 pin and multiple abilities	30	insufficient	insufficient	46	46	1	1
+skill	3619	SK08 pin and multiple abilities	30	insufficient	insufficient	46	46	1	1
+skill	3620	SK08 pin and multiple abilities	31	threefold	threefold	44	44	1	1
+skill	3621	SK08 pin and multiple abilities	31	threefold	threefold	44	44	1	1
+skill	3622	SK08 pin and multiple abilities	31	threefold	threefold	44	44	1	1
+skill	3623	SK08 pin and multiple abilities	31	threefold	threefold	44	44	1	1
+skill	3624	SK08 pin and multiple abilities	32	threefold	threefold	93	93	1	1
+skill	3625	SK08 pin and multiple abilities	32	threefold	threefold	93	93	1	1
+skill	3626	SK08 pin and multiple abilities	32	threefold	threefold	93	93	1	1
+skill	3627	SK08 pin and multiple abilities	32	threefold	threefold	93	93	1	1
+skill	3628	SK08 pin and multiple abilities	33	insufficient	insufficient	28	28	1	1
+skill	3629	SK08 pin and multiple abilities	33	insufficient	insufficient	28	28	1	1
+skill	3630	SK08 pin and multiple abilities	33	insufficient	insufficient	28	28	1	1
+skill	3631	SK08 pin and multiple abilities	33	insufficient	insufficient	28	28	1	1
+skill	3632	SK08 pin and multiple abilities	34	threefold	threefold	91	91	1	1
+skill	3633	SK08 pin and multiple abilities	34	threefold	threefold	91	91	1	1
+skill	3634	SK08 pin and multiple abilities	34	insufficient	insufficient	46	46	1	1
+skill	3635	SK08 pin and multiple abilities	34	insufficient	insufficient	46	46	1	1
+skill	3636	SK08 pin and multiple abilities	35	threefold	threefold	55	55	1	1
+skill	3637	SK08 pin and multiple abilities	35	threefold	threefold	55	55	1	1
+skill	3638	SK08 pin and multiple abilities	35	threefold	threefold	55	55	1	1
+skill	3639	SK08 pin and multiple abilities	35	threefold	threefold	55	55	1	1
+skill	3640	SK08 pin and multiple abilities	36	insufficient	insufficient	16	16	1	1
+skill	3641	SK08 pin and multiple abilities	36	insufficient	insufficient	16	16	1	1
+skill	3642	SK08 pin and multiple abilities	36	insufficient	insufficient	16	16	1	1
+skill	3643	SK08 pin and multiple abilities	36	insufficient	insufficient	16	16	1	1
+skill	3644	SK08 pin and multiple abilities	37	insufficient	insufficient	37	37	1	1
+skill	3645	SK08 pin and multiple abilities	37	insufficient	insufficient	37	37	1	1
+skill	3646	SK08 pin and multiple abilities	37	insufficient	insufficient	37	37	1	1
+skill	3647	SK08 pin and multiple abilities	37	insufficient	insufficient	37	37	1	1
+skill	3648	SK08 pin and multiple abilities	38	insufficient	insufficient	60	60	1	1
+skill	3649	SK08 pin and multiple abilities	38	insufficient	insufficient	60	60	1	1
+skill	3650	SK08 pin and multiple abilities	38	insufficient	insufficient	60	60	1	1
+skill	3651	SK08 pin and multiple abilities	38	insufficient	insufficient	60	60	1	1
+skill	3652	SK08 pin and multiple abilities	39	insufficient	insufficient	20	20	1	1
+skill	3653	SK08 pin and multiple abilities	39	insufficient	insufficient	20	20	1	1
+skill	3654	SK08 pin and multiple abilities	39	insufficient	insufficient	20	20	1	1
+skill	3655	SK08 pin and multiple abilities	39	insufficient	insufficient	20	20	1	1
+skill	3656	SK08 pin and multiple abilities	40	threefold	threefold	68	68	1	1
+skill	3657	SK08 pin and multiple abilities	40	threefold	threefold	68	68	1	1
+skill	3658	SK08 pin and multiple abilities	40	threefold	threefold	68	68	1	1
+skill	3659	SK08 pin and multiple abilities	40	threefold	threefold	68	68	1	1
+skill	3660	SK08 pin and multiple abilities	41	insufficient	insufficient	36	36	1	1
+skill	3661	SK08 pin and multiple abilities	41	insufficient	insufficient	36	36	1	1
+skill	3662	SK08 pin and multiple abilities	41	insufficient	insufficient	36	36	1	1
+skill	3663	SK08 pin and multiple abilities	41	insufficient	insufficient	36	36	1	1
+skill	3664	SK08 pin and multiple abilities	42	insufficient	insufficient	34	34	1	1
+skill	3665	SK08 pin and multiple abilities	42	insufficient	insufficient	34	34	1	1
+skill	3666	SK08 pin and multiple abilities	42	insufficient	insufficient	34	34	1	1
+skill	3667	SK08 pin and multiple abilities	42	insufficient	insufficient	34	34	1	1
+skill	3668	SK08 pin and multiple abilities	43	insufficient	insufficient	36	36	1	1
+skill	3669	SK08 pin and multiple abilities	43	insufficient	insufficient	36	36	1	1
+skill	3670	SK08 pin and multiple abilities	43	insufficient	insufficient	36	36	1	1
+skill	3671	SK08 pin and multiple abilities	43	insufficient	insufficient	36	36	1	1
+skill	3672	SK08 pin and multiple abilities	44	insufficient	insufficient	32	32	1	1
+skill	3673	SK08 pin and multiple abilities	44	insufficient	insufficient	32	32	1	1
+skill	3674	SK08 pin and multiple abilities	44	insufficient	insufficient	32	32	1	1
+skill	3675	SK08 pin and multiple abilities	44	insufficient	insufficient	32	32	1	1
+skill	3676	SK08 pin and multiple abilities	45	insufficient	insufficient	30	30	1	1
+skill	3677	SK08 pin and multiple abilities	45	insufficient	insufficient	30	30	1	1
+skill	3678	SK08 pin and multiple abilities	45	insufficient	insufficient	30	30	1	1
+skill	3679	SK08 pin and multiple abilities	45	insufficient	insufficient	30	30	1	1
+skill	3680	SK08 pin and multiple abilities	46	insufficient	insufficient	20	20	1	1
+skill	3681	SK08 pin and multiple abilities	46	insufficient	insufficient	20	20	1	1
+skill	3682	SK08 pin and multiple abilities	46	insufficient	insufficient	20	20	1	1
+skill	3683	SK08 pin and multiple abilities	46	insufficient	insufficient	20	20	1	1
+skill	3684	SK08 pin and multiple abilities	47	threefold	threefold	56	56	1	1
+skill	3685	SK08 pin and multiple abilities	47	threefold	threefold	56	56	1	1
+skill	3686	SK08 pin and multiple abilities	47	threefold	threefold	56	56	1	1
+skill	3687	SK08 pin and multiple abilities	47	threefold	threefold	56	56	1	1
+skill	3688	SK08 pin and multiple abilities	48	insufficient	insufficient	14	14	1	1
+skill	3689	SK08 pin and multiple abilities	48	insufficient	insufficient	14	14	1	1
+skill	3690	SK08 pin and multiple abilities	48	insufficient	insufficient	14	14	1	1
+skill	3691	SK08 pin and multiple abilities	48	insufficient	insufficient	14	14	1	1
+skill	3692	SK08 pin and multiple abilities	49	insufficient	insufficient	28	28	1	1
+skill	3693	SK08 pin and multiple abilities	49	insufficient	insufficient	28	28	1	1
+skill	3694	SK08 pin and multiple abilities	49	insufficient	insufficient	28	28	1	1
+skill	3695	SK08 pin and multiple abilities	49	insufficient	insufficient	28	28	1	1
+skill	3696	SK08 pin and multiple abilities	50	insufficient	insufficient	32	32	1	1
+skill	3697	SK08 pin and multiple abilities	50	insufficient	insufficient	32	32	1	1
+skill	3698	SK08 pin and multiple abilities	50	insufficient	insufficient	32	32	1	1
+skill	3699	SK08 pin and multiple abilities	50	insufficient	insufficient	32	32	1	1
+skill	3700	SK08 pin and multiple abilities	51	insufficient	insufficient	26	26	1	1
+skill	3701	SK08 pin and multiple abilities	51	insufficient	insufficient	26	26	1	1
+skill	3702	SK08 pin and multiple abilities	51	insufficient	insufficient	26	26	1	1
+skill	3703	SK08 pin and multiple abilities	51	insufficient	insufficient	26	26	1	1
+skill	3704	SK08 pin and multiple abilities	52	insufficient	insufficient	52	52	1	1
+skill	3705	SK08 pin and multiple abilities	52	insufficient	insufficient	52	52	1	1
+skill	3706	SK08 pin and multiple abilities	52	insufficient	insufficient	52	52	1	1
+skill	3707	SK08 pin and multiple abilities	52	insufficient	insufficient	52	52	1	1
+skill	3708	SK08 pin and multiple abilities	53	insufficient	insufficient	24	24	1	1
+skill	3709	SK08 pin and multiple abilities	53	insufficient	insufficient	24	24	1	1
+skill	3710	SK08 pin and multiple abilities	53	insufficient	insufficient	18	18	1	1
+skill	3711	SK08 pin and multiple abilities	53	insufficient	insufficient	18	18	1	1
+skill	3712	SK08 pin and multiple abilities	54	insufficient	insufficient	18	18	1	1
+skill	3713	SK08 pin and multiple abilities	54	insufficient	insufficient	18	18	1	1
+skill	3714	SK08 pin and multiple abilities	54	insufficient	insufficient	18	18	1	1
+skill	3715	SK08 pin and multiple abilities	54	insufficient	insufficient	18	18	1	1
+skill	3716	SK08 pin and multiple abilities	55	insufficient	insufficient	24	24	1	1
+skill	3717	SK08 pin and multiple abilities	55	insufficient	insufficient	24	24	1	1
+skill	3718	SK08 pin and multiple abilities	55	insufficient	insufficient	24	24	1	1
+skill	3719	SK08 pin and multiple abilities	55	insufficient	insufficient	24	24	1	1
+skill	3720	SK08 pin and multiple abilities	56	insufficient	insufficient	62	62	1	1
+skill	3721	SK08 pin and multiple abilities	56	insufficient	insufficient	62	62	1	1
+skill	3722	SK08 pin and multiple abilities	56	insufficient	insufficient	62	62	1	1
+skill	3723	SK08 pin and multiple abilities	56	insufficient	insufficient	62	62	1	1
+skill	3724	SK08 pin and multiple abilities	57	insufficient	insufficient	42	42	1	1
+skill	3725	SK08 pin and multiple abilities	57	insufficient	insufficient	42	42	1	1
+skill	3726	SK08 pin and multiple abilities	57	insufficient	insufficient	42	42	1	1
+skill	3727	SK08 pin and multiple abilities	57	insufficient	insufficient	42	42	1	1
+skill	3728	SK08 pin and multiple abilities	58	threefold	threefold	51	51	1	1
+skill	3729	SK08 pin and multiple abilities	58	threefold	threefold	51	51	1	1
+skill	3730	SK08 pin and multiple abilities	58	threefold	threefold	51	51	1	1
+skill	3731	SK08 pin and multiple abilities	58	threefold	threefold	51	51	1	1
+skill	3732	SK08 pin and multiple abilities	59	threefold	threefold	41	41	1	1
+skill	3733	SK08 pin and multiple abilities	59	threefold	threefold	41	41	1	1
+skill	3734	SK08 pin and multiple abilities	59	threefold	threefold	41	41	1	1
+skill	3735	SK08 pin and multiple abilities	59	threefold	threefold	41	41	1	1
+skill	3736	SK08 pin and multiple abilities	60	insufficient	insufficient	36	36	1	1
+skill	3737	SK08 pin and multiple abilities	60	insufficient	insufficient	36	36	1	1
+skill	3738	SK08 pin and multiple abilities	60	insufficient	insufficient	36	36	1	1
+skill	3739	SK08 pin and multiple abilities	60	insufficient	insufficient	36	36	1	1
+skill	3740	SK08 pin and multiple abilities	61	insufficient	insufficient	18	18	1	1
+skill	3741	SK08 pin and multiple abilities	61	insufficient	insufficient	18	18	1	1
+skill	3742	SK08 pin and multiple abilities	61	insufficient	insufficient	18	18	1	1
+skill	3743	SK08 pin and multiple abilities	61	insufficient	insufficient	18	18	1	1
+skill	3744	SK08 pin and multiple abilities	62	insufficient	insufficient	26	26	1	1
+skill	3745	SK08 pin and multiple abilities	62	insufficient	insufficient	26	26	1	1
+skill	3746	SK08 pin and multiple abilities	62	insufficient	insufficient	26	26	1	1
+skill	3747	SK08 pin and multiple abilities	62	insufficient	insufficient	26	26	1	1
+skill	3748	SK08 pin and multiple abilities	63	insufficient	insufficient	14	14	1	1
+skill	3749	SK08 pin and multiple abilities	63	insufficient	insufficient	14	14	1	1
+skill	3750	SK08 pin and multiple abilities	63	insufficient	insufficient	16	16	1	1
+skill	3751	SK08 pin and multiple abilities	63	insufficient	insufficient	16	16	1	1
+skill	3752	SK08 pin and multiple abilities	64	insufficient	insufficient	66	66	1	1
+skill	3753	SK08 pin and multiple abilities	64	insufficient	insufficient	66	66	1	1
+skill	3754	SK08 pin and multiple abilities	64	insufficient	insufficient	66	66	1	1
+skill	3755	SK08 pin and multiple abilities	64	insufficient	insufficient	66	66	1	1
+skill	3756	SK08 pin and multiple abilities	65	insufficient	insufficient	16	16	1	1
+skill	3757	SK08 pin and multiple abilities	65	insufficient	insufficient	16	16	1	1
+skill	3758	SK08 pin and multiple abilities	65	insufficient	insufficient	16	16	1	1
+skill	3759	SK08 pin and multiple abilities	65	insufficient	insufficient	16	16	1	1
+skill	3760	SK08 pin and multiple abilities	66	stalemate	stalemate	59	59	1	1
+skill	3761	SK08 pin and multiple abilities	66	stalemate	stalemate	59	59	1	1
+skill	3762	SK08 pin and multiple abilities	66	insufficient	insufficient	28	28	1	1
+skill	3763	SK08 pin and multiple abilities	66	insufficient	insufficient	28	28	1	1
+skill	3764	SK08 pin and multiple abilities	67	insufficient	insufficient	64	64	1	1
+skill	3765	SK08 pin and multiple abilities	67	insufficient	insufficient	64	64	1	1
+skill	3766	SK08 pin and multiple abilities	67	insufficient	insufficient	64	64	1	1
+skill	3767	SK08 pin and multiple abilities	67	insufficient	insufficient	64	64	1	1
+skill	3768	SK08 pin and multiple abilities	68	fifty	fifty	106	106	1	1
+skill	3769	SK08 pin and multiple abilities	68	fifty	fifty	106	106	1	1
+skill	3770	SK08 pin and multiple abilities	68	insufficient	insufficient	50	50	1	1
+skill	3771	SK08 pin and multiple abilities	68	insufficient	insufficient	50	50	1	1
+skill	3772	SK08 pin and multiple abilities	69	insufficient	insufficient	36	36	1	1
+skill	3773	SK08 pin and multiple abilities	69	insufficient	insufficient	36	36	1	1
+skill	3774	SK08 pin and multiple abilities	69	insufficient	insufficient	36	36	1	1
+skill	3775	SK08 pin and multiple abilities	69	insufficient	insufficient	36	36	1	1
+skill	3776	SK08 pin and multiple abilities	70	threefold	threefold	94	94	1	1
+skill	3777	SK08 pin and multiple abilities	70	threefold	threefold	94	94	1	1
+skill	3778	SK08 pin and multiple abilities	70	threefold	threefold	94	94	1	1
+skill	3779	SK08 pin and multiple abilities	70	threefold	threefold	94	94	1	1
+skill	3780	SK08 pin and multiple abilities	71	insufficient	insufficient	24	24	1	1
+skill	3781	SK08 pin and multiple abilities	71	insufficient	insufficient	24	24	1	1
+skill	3782	SK08 pin and multiple abilities	71	insufficient	insufficient	24	24	1	1
+skill	3783	SK08 pin and multiple abilities	71	insufficient	insufficient	24	24	1	1
+skill	3784	SK08 pin and multiple abilities	72	insufficient	insufficient	54	54	1	1
+skill	3785	SK08 pin and multiple abilities	72	insufficient	insufficient	54	54	1	1
+skill	3786	SK08 pin and multiple abilities	72	insufficient	insufficient	54	54	1	1
+skill	3787	SK08 pin and multiple abilities	72	insufficient	insufficient	54	54	1	1
+skill	3788	SK08 pin and multiple abilities	73	insufficient	insufficient	22	22	1	1
+skill	3789	SK08 pin and multiple abilities	73	insufficient	insufficient	22	22	1	1
+skill	3790	SK08 pin and multiple abilities	73	insufficient	insufficient	29	29	1	1
+skill	3791	SK08 pin and multiple abilities	73	insufficient	insufficient	29	29	1	1
+skill	3792	SK08 pin and multiple abilities	74	insufficient	insufficient	35	35	1	1
+skill	3793	SK08 pin and multiple abilities	74	insufficient	insufficient	35	35	1	1
+skill	3794	SK08 pin and multiple abilities	74	insufficient	insufficient	66	66	1	1
+skill	3795	SK08 pin and multiple abilities	74	insufficient	insufficient	66	66	1	1
+skill	3796	SK08 pin and multiple abilities	75	insufficient	insufficient	26	26	1	1
+skill	3797	SK08 pin and multiple abilities	75	insufficient	insufficient	26	26	1	1
+skill	3798	SK08 pin and multiple abilities	75	insufficient	insufficient	26	26	1	1
+skill	3799	SK08 pin and multiple abilities	75	insufficient	insufficient	26	26	1	1
+skill	3800	SK08 pin and multiple abilities	76	insufficient	insufficient	42	42	1	1
+skill	3801	SK08 pin and multiple abilities	76	insufficient	insufficient	42	42	1	1
+skill	3802	SK08 pin and multiple abilities	76	insufficient	insufficient	42	42	1	1
+skill	3803	SK08 pin and multiple abilities	76	insufficient	insufficient	42	42	1	1
+skill	3804	SK08 pin and multiple abilities	77	insufficient	insufficient	71	71	1	1
+skill	3805	SK08 pin and multiple abilities	77	insufficient	insufficient	71	71	1	1
+skill	3806	SK08 pin and multiple abilities	77	threefold	threefold	55	55	1	1
+skill	3807	SK08 pin and multiple abilities	77	threefold	threefold	55	55	1	1
+skill	3808	SK08 pin and multiple abilities	78	insufficient	insufficient	46	46	1	1
+skill	3809	SK08 pin and multiple abilities	78	insufficient	insufficient	46	46	1	1
+skill	3810	SK08 pin and multiple abilities	78	insufficient	insufficient	46	46	1	1
+skill	3811	SK08 pin and multiple abilities	78	insufficient	insufficient	46	46	1	1
+skill	3812	SK08 pin and multiple abilities	79	insufficient	insufficient	26	26	1	1
+skill	3813	SK08 pin and multiple abilities	79	insufficient	insufficient	26	26	1	1
+skill	3814	SK08 pin and multiple abilities	79	insufficient	insufficient	46	46	1	1
+skill	3815	SK08 pin and multiple abilities	79	insufficient	insufficient	46	46	1	1
+skill	3816	SK08 pin and multiple abilities	80	threefold	threefold	89	89	1	1
+skill	3817	SK08 pin and multiple abilities	80	threefold	threefold	89	89	1	1
+skill	3818	SK08 pin and multiple abilities	80	threefold	threefold	89	89	1	1
+skill	3819	SK08 pin and multiple abilities	80	threefold	threefold	89	89	1	1
+skill	3820	SK08 pin and multiple abilities	81	insufficient	insufficient	47	47	1	1
+skill	3821	SK08 pin and multiple abilities	81	insufficient	insufficient	47	47	1	1
+skill	3822	SK08 pin and multiple abilities	81	insufficient	insufficient	47	47	1	1
+skill	3823	SK08 pin and multiple abilities	81	insufficient	insufficient	47	47	1	1
+skill	3824	SK08 pin and multiple abilities	82	threefold	threefold	57	57	1	1
+skill	3825	SK08 pin and multiple abilities	82	threefold	threefold	57	57	1	1
+skill	3826	SK08 pin and multiple abilities	82	threefold	threefold	57	57	1	1
+skill	3827	SK08 pin and multiple abilities	82	threefold	threefold	57	57	1	1
+skill	3828	SK08 pin and multiple abilities	83	threefold	threefold	81	81	1	1
+skill	3829	SK08 pin and multiple abilities	83	threefold	threefold	81	81	1	1
+skill	3830	SK08 pin and multiple abilities	83	threefold	threefold	81	81	1	1
+skill	3831	SK08 pin and multiple abilities	83	threefold	threefold	81	81	1	1
+skill	3832	SK08 pin and multiple abilities	84	threefold	threefold	64	64	1	1
+skill	3833	SK08 pin and multiple abilities	84	threefold	threefold	64	64	1	1
+skill	3834	SK08 pin and multiple abilities	84	threefold	threefold	64	64	1	1
+skill	3835	SK08 pin and multiple abilities	84	threefold	threefold	64	64	1	1
+skill	3836	SK08 pin and multiple abilities	85	insufficient	insufficient	32	32	1	1
+skill	3837	SK08 pin and multiple abilities	85	insufficient	insufficient	32	32	1	1
+skill	3838	SK08 pin and multiple abilities	85	insufficient	insufficient	32	32	1	1
+skill	3839	SK08 pin and multiple abilities	85	insufficient	insufficient	32	32	1	1
+skill	3840	SK08 pin and multiple abilities	86	insufficient	insufficient	40	40	1	1
+skill	3841	SK08 pin and multiple abilities	86	insufficient	insufficient	40	40	1	1
+skill	3842	SK08 pin and multiple abilities	86	insufficient	insufficient	40	40	1	1
+skill	3843	SK08 pin and multiple abilities	86	insufficient	insufficient	40	40	1	1
+skill	3844	SK08 pin and multiple abilities	87	insufficient	insufficient	28	28	1	1
+skill	3845	SK08 pin and multiple abilities	87	insufficient	insufficient	28	28	1	1
+skill	3846	SK08 pin and multiple abilities	87	insufficient	insufficient	16	16	1	1
+skill	3847	SK08 pin and multiple abilities	87	insufficient	insufficient	16	16	1	1
+skill	3848	SK08 pin and multiple abilities	88	threefold	threefold	22	22	1	1
+skill	3849	SK08 pin and multiple abilities	88	threefold	threefold	22	22	1	1
+skill	3850	SK08 pin and multiple abilities	88	insufficient	insufficient	72	72	1	1
+skill	3851	SK08 pin and multiple abilities	88	insufficient	insufficient	72	72	1	1
+skill	3852	SK08 pin and multiple abilities	89	stalemate	stalemate	41	41	1	1
+skill	3853	SK08 pin and multiple abilities	89	stalemate	stalemate	41	41	1	1
+skill	3854	SK08 pin and multiple abilities	89	stalemate	stalemate	41	41	1	1
+skill	3855	SK08 pin and multiple abilities	89	stalemate	stalemate	41	41	1	1
+skill	3856	SK08 pin and multiple abilities	90	insufficient	insufficient	32	32	1	1
+skill	3857	SK08 pin and multiple abilities	90	insufficient	insufficient	32	32	1	1
+skill	3858	SK08 pin and multiple abilities	90	insufficient	insufficient	32	32	1	1
+skill	3859	SK08 pin and multiple abilities	90	insufficient	insufficient	32	32	1	1
+skill	3860	SK08 pin and multiple abilities	91	insufficient	insufficient	22	22	1	1
+skill	3861	SK08 pin and multiple abilities	91	insufficient	insufficient	22	22	1	1
+skill	3862	SK08 pin and multiple abilities	91	insufficient	insufficient	22	22	1	1
+skill	3863	SK08 pin and multiple abilities	91	insufficient	insufficient	22	22	1	1
+skill	3864	SK08 pin and multiple abilities	92	insufficient	insufficient	40	40	1	1
+skill	3865	SK08 pin and multiple abilities	92	insufficient	insufficient	40	40	1	1
+skill	3866	SK08 pin and multiple abilities	92	insufficient	insufficient	40	40	1	1
+skill	3867	SK08 pin and multiple abilities	92	insufficient	insufficient	40	40	1	1
+skill	3868	SK08 pin and multiple abilities	93	insufficient	insufficient	30	30	1	1
+skill	3869	SK08 pin and multiple abilities	93	insufficient	insufficient	30	30	1	1
+skill	3870	SK08 pin and multiple abilities	93	insufficient	insufficient	30	30	1	1
+skill	3871	SK08 pin and multiple abilities	93	insufficient	insufficient	30	30	1	1
+skill	3872	SK08 pin and multiple abilities	94	threefold	threefold	42	42	1	1
+skill	3873	SK08 pin and multiple abilities	94	threefold	threefold	42	42	1	1
+skill	3874	SK08 pin and multiple abilities	94	threefold	threefold	42	42	1	1
+skill	3875	SK08 pin and multiple abilities	94	threefold	threefold	42	42	1	1
+skill	3876	SK08 pin and multiple abilities	95	insufficient	insufficient	20	20	1	1
+skill	3877	SK08 pin and multiple abilities	95	insufficient	insufficient	20	20	1	1
+skill	3878	SK08 pin and multiple abilities	95	insufficient	insufficient	20	20	1	1
+skill	3879	SK08 pin and multiple abilities	95	insufficient	insufficient	20	20	1	1
+skill	3880	SK08 pin and multiple abilities	96	insufficient	insufficient	22	22	1	1
+skill	3881	SK08 pin and multiple abilities	96	insufficient	insufficient	22	22	1	1
+skill	3882	SK08 pin and multiple abilities	96	insufficient	insufficient	22	22	1	1
+skill	3883	SK08 pin and multiple abilities	96	insufficient	insufficient	22	22	1	1
+skill	3884	SK08 pin and multiple abilities	97	insufficient	insufficient	19	19	1	1
+skill	3885	SK08 pin and multiple abilities	97	insufficient	insufficient	19	19	1	1
+skill	3886	SK08 pin and multiple abilities	97	threefold	threefold	57	57	1	1
+skill	3887	SK08 pin and multiple abilities	97	threefold	threefold	57	57	1	1
+skill	3888	SK08 pin and multiple abilities	98	insufficient	insufficient	16	16	1	1
+skill	3889	SK08 pin and multiple abilities	98	insufficient	insufficient	16	16	1	1
+skill	3890	SK08 pin and multiple abilities	98	threefold	threefold	95	95	1	1
+skill	3891	SK08 pin and multiple abilities	98	threefold	threefold	95	95	1	1
+skill	3892	SK08 pin and multiple abilities	99	insufficient	insufficient	50	50	1	1
+skill	3893	SK08 pin and multiple abilities	99	insufficient	insufficient	50	50	1	1
+skill	3894	SK08 pin and multiple abilities	99	insufficient	insufficient	50	50	1	1
+skill	3895	SK08 pin and multiple abilities	99	insufficient	insufficient	50	50	1	1
+skill	3896	SK08 pin and multiple abilities	100	threefold	threefold	80	80	1	1
+skill	3897	SK08 pin and multiple abilities	100	threefold	threefold	80	80	1	1
+skill	3898	SK08 pin and multiple abilities	100	insufficient	insufficient	40	40	1	1
+skill	3899	SK08 pin and multiple abilities	100	insufficient	insufficient	40	40	1	1
+skill	3900	SK08 pin and multiple abilities	101	insufficient	insufficient	30	30	1	1
+skill	3901	SK08 pin and multiple abilities	101	insufficient	insufficient	30	30	1	1
+skill	3902	SK08 pin and multiple abilities	101	insufficient	insufficient	30	30	1	1
+skill	3903	SK08 pin and multiple abilities	101	insufficient	insufficient	30	30	1	1
+skill	3904	SK08 pin and multiple abilities	102	insufficient	insufficient	32	32	1	1
+skill	3905	SK08 pin and multiple abilities	102	insufficient	insufficient	32	32	1	1
+skill	3906	SK08 pin and multiple abilities	102	insufficient	insufficient	32	32	1	1
+skill	3907	SK08 pin and multiple abilities	102	insufficient	insufficient	32	32	1	1
+skill	3908	SK08 pin and multiple abilities	103	threefold	threefold	50	50	1	1
+skill	3909	SK08 pin and multiple abilities	103	threefold	threefold	50	50	1	1
+skill	3910	SK08 pin and multiple abilities	103	threefold	threefold	50	50	1	1
+skill	3911	SK08 pin and multiple abilities	103	threefold	threefold	50	50	1	1
+skill	3912	SK08 pin and multiple abilities	104	insufficient	insufficient	26	26	1	1
+skill	3913	SK08 pin and multiple abilities	104	insufficient	insufficient	26	26	1	1
+skill	3914	SK08 pin and multiple abilities	104	insufficient	insufficient	26	26	1	1
+skill	3915	SK08 pin and multiple abilities	104	insufficient	insufficient	26	26	1	1
+skill	3916	SK08 pin and multiple abilities	105	insufficient	insufficient	22	22	1	1
+skill	3917	SK08 pin and multiple abilities	105	insufficient	insufficient	22	22	1	1
+skill	3918	SK08 pin and multiple abilities	105	insufficient	insufficient	22	22	1	1
+skill	3919	SK08 pin and multiple abilities	105	insufficient	insufficient	22	22	1	1
+skill	3920	SK08 pin and multiple abilities	106	threefold	threefold	99	99	1	1
+skill	3921	SK08 pin and multiple abilities	106	threefold	threefold	99	99	1	1
+skill	3922	SK08 pin and multiple abilities	106	insufficient	insufficient	24	24	1	1
+skill	3923	SK08 pin and multiple abilities	106	insufficient	insufficient	24	24	1	1
+skill	3924	SK08 pin and multiple abilities	107	insufficient	insufficient	34	34	1	1
+skill	3925	SK08 pin and multiple abilities	107	insufficient	insufficient	34	34	1	1
+skill	3926	SK08 pin and multiple abilities	107	insufficient	insufficient	34	34	1	1
+skill	3927	SK08 pin and multiple abilities	107	insufficient	insufficient	34	34	1	1
+skill	3928	SK08 pin and multiple abilities	108	insufficient	insufficient	32	32	1	1
+skill	3929	SK08 pin and multiple abilities	108	insufficient	insufficient	32	32	1	1
+skill	3930	SK08 pin and multiple abilities	108	insufficient	insufficient	32	32	1	1
+skill	3931	SK08 pin and multiple abilities	108	insufficient	insufficient	32	32	1	1
+skill	3932	SK08 pin and multiple abilities	109	insufficient	insufficient	36	36	1	1
+skill	3933	SK08 pin and multiple abilities	109	insufficient	insufficient	36	36	1	1
+skill	3934	SK08 pin and multiple abilities	109	insufficient	insufficient	36	36	1	1
+skill	3935	SK08 pin and multiple abilities	109	insufficient	insufficient	36	36	1	1
+skill	3936	SK08 pin and multiple abilities	110	threefold	threefold	75	75	1	1
+skill	3937	SK08 pin and multiple abilities	110	threefold	threefold	75	75	1	1
+skill	3938	SK08 pin and multiple abilities	110	threefold	threefold	75	75	1	1
+skill	3939	SK08 pin and multiple abilities	110	threefold	threefold	75	75	1	1
+skill	3940	SK08 pin and multiple abilities	111	insufficient	insufficient	24	24	1	1
+skill	3941	SK08 pin and multiple abilities	111	insufficient	insufficient	24	24	1	1
+skill	3942	SK08 pin and multiple abilities	111	insufficient	insufficient	24	24	1	1
+skill	3943	SK08 pin and multiple abilities	111	insufficient	insufficient	24	24	1	1
+skill	3944	SK08 pin and multiple abilities	112	insufficient	insufficient	20	20	1	1
+skill	3945	SK08 pin and multiple abilities	112	insufficient	insufficient	20	20	1	1
+skill	3946	SK08 pin and multiple abilities	112	insufficient	insufficient	35	35	1	1
+skill	3947	SK08 pin and multiple abilities	112	insufficient	insufficient	35	35	1	1
+skill	3948	SK08 pin and multiple abilities	113	insufficient	insufficient	60	60	1	1
+skill	3949	SK08 pin and multiple abilities	113	insufficient	insufficient	60	60	1	1
+skill	3950	SK08 pin and multiple abilities	113	insufficient	insufficient	60	60	1	1
+skill	3951	SK08 pin and multiple abilities	113	insufficient	insufficient	60	60	1	1
+skill	3952	SK08 pin and multiple abilities	114	insufficient	insufficient	22	22	1	1
+skill	3953	SK08 pin and multiple abilities	114	insufficient	insufficient	22	22	1	1
+skill	3954	SK08 pin and multiple abilities	114	fifty	fifty	114	114	1	1
+skill	3955	SK08 pin and multiple abilities	114	fifty	fifty	114	114	1	1
+skill	3956	SK08 pin and multiple abilities	115	insufficient	insufficient	58	58	1	1
+skill	3957	SK08 pin and multiple abilities	115	insufficient	insufficient	58	58	1	1
+skill	3958	SK08 pin and multiple abilities	115	insufficient	insufficient	58	58	1	1
+skill	3959	SK08 pin and multiple abilities	115	insufficient	insufficient	58	58	1	1
+skill	3960	SK08 pin and multiple abilities	116	threefold	threefold	35	35	1	1
+skill	3961	SK08 pin and multiple abilities	116	threefold	threefold	35	35	1	1
+skill	3962	SK08 pin and multiple abilities	116	threefold	threefold	35	35	1	1
+skill	3963	SK08 pin and multiple abilities	116	threefold	threefold	35	35	1	1
+skill	3964	SK08 pin and multiple abilities	117	threefold	threefold	74	74	1	1
+skill	3965	SK08 pin and multiple abilities	117	threefold	threefold	74	74	1	1
+skill	3966	SK08 pin and multiple abilities	117	insufficient	insufficient	39	39	1	1
+skill	3967	SK08 pin and multiple abilities	117	insufficient	insufficient	39	39	1	1
+skill	3968	SK08 pin and multiple abilities	118	threefold	threefold	34	34	1	1
+skill	3969	SK08 pin and multiple abilities	118	threefold	threefold	34	34	1	1
+skill	3970	SK08 pin and multiple abilities	118	threefold	threefold	34	34	1	1
+skill	3971	SK08 pin and multiple abilities	118	threefold	threefold	34	34	1	1
+skill	3972	SK08 pin and multiple abilities	119	threefold	threefold	61	61	1	1
+skill	3973	SK08 pin and multiple abilities	119	threefold	threefold	61	61	1	1
+skill	3974	SK08 pin and multiple abilities	119	threefold	threefold	61	61	1	1
+skill	3975	SK08 pin and multiple abilities	119	threefold	threefold	61	61	1	1
+skill	3976	SK08 pin and multiple abilities	120	threefold	threefold	48	48	1	1
+skill	3977	SK08 pin and multiple abilities	120	threefold	threefold	48	48	1	1
+skill	3978	SK08 pin and multiple abilities	120	threefold	threefold	48	48	1	1
+skill	3979	SK08 pin and multiple abilities	120	threefold	threefold	48	48	1	1
+skill	3980	SK08 pin and multiple abilities	121	threefold	threefold	64	64	1	1
+skill	3981	SK08 pin and multiple abilities	121	threefold	threefold	64	64	1	1
+skill	3982	SK08 pin and multiple abilities	121	threefold	threefold	64	64	1	1
+skill	3983	SK08 pin and multiple abilities	121	threefold	threefold	64	64	1	1
+skill	3984	SK08 pin and multiple abilities	122	threefold	threefold	61	61	1	1
+skill	3985	SK08 pin and multiple abilities	122	threefold	threefold	61	61	1	1
+skill	3986	SK08 pin and multiple abilities	122	threefold	threefold	61	61	1	1
+skill	3987	SK08 pin and multiple abilities	122	threefold	threefold	61	61	1	1
+skill	3988	SK08 pin and multiple abilities	123	insufficient	insufficient	34	34	1	1
+skill	3989	SK08 pin and multiple abilities	123	insufficient	insufficient	34	34	1	1
+skill	3990	SK08 pin and multiple abilities	123	insufficient	insufficient	34	34	1	1
+skill	3991	SK08 pin and multiple abilities	123	insufficient	insufficient	34	34	1	1
+skill	3992	SK08 pin and multiple abilities	124	insufficient	insufficient	32	32	1	1
+skill	3993	SK08 pin and multiple abilities	124	insufficient	insufficient	32	32	1	1
+skill	3994	SK08 pin and multiple abilities	124	insufficient	insufficient	32	32	1	1
+skill	3995	SK08 pin and multiple abilities	124	insufficient	insufficient	32	32	1	1
+skill	3996	SK08 pin and multiple abilities	125	insufficient	insufficient	30	30	1	1
+skill	3997	SK08 pin and multiple abilities	125	insufficient	insufficient	30	30	1	1
+skill	3998	SK08 pin and multiple abilities	125	insufficient	insufficient	30	30	1	1
+skill	3999	SK08 pin and multiple abilities	125	insufficient	insufficient	30	30	1	1

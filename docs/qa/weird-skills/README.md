@@ -1,11 +1,15 @@
-# QA WeirdChess: bộ kỹ năng mới
+# WeirdChess · Hồ sơ kiểm thử luật
+Cập nhật 18/12/2026 (UTC+7). Đây là **nhánh báo cáo**, không phải bản chơi, không trao quyền merge/deploy. SHA trong tên báo cáo là **build luật đã thử riêng**, không có nghĩa build đó nằm trong nhánh này. Không dùng dữ liệu tài khoản hay bàn người chơi.
 
-**Ngày lưu:** 2026-12-17 (UTC+7)  
-**Nguồn:** tài liệu bàn giao “WeirdChess: Bàn giao kiểm thử luật và combo”, yêu cầu QA cập nhật và hai ca đối chứng đã lưu tại [`main@3ee0e95`](https://github.com/3danhvu-art/co-vua-online/commit/3ee0e95259cf0d43efb2e059c65d07918fbbbc94).
+| Tài liệu theo thời gian | Dùng để làm gì |
+|---|---|
+| [Ma trận gốc](WeirdChess-QA-luat-va-combo.md) · [fixture](WeirdChess-QA-fixtures.json) | Hai màu trên `main@3ee0e95` là **đối chứng luật cũ**, không phải lỗi bản mới. |
+| [P0 và Dịch Bệnh](p0-dich-benh-9e9b34b.md) | Khiên/Phản Chấn/Break rồi độc, khói, axit, vắc-xin. |
+| [Lỗ Sâu 163138e](lo-sau-163138e.md) · [fixture](lo-sau-163138e-fixtures.json) | Cổng mở dưới quân, vào cổng và trao lượt khi chiếu, 48 ván smoke. |
+| [Khiên 66c5816](khien-66c5816.md) · [fixture](khien-66c5816-fixtures.json) | **Lịch sử**, quy định được ăn 1 ô sau vỡ đã bị thay thế. |
+| [Khiên 5312b1c](khien-5312b1c.md) · [fixture](khien-5312b1c-fixtures.json) | **Luật hiện hành trong lab:** sau vỡ chỉ đi ô trống theo dấu +; tự phá để chiếu là lựa chọn riêng. |
+| [15.000 ván trước sửa](swarm-15000-5312b1c.md) | Đối chứng, ba lỗi phân xử, tình huống chờ luật. |
+| [Chạy lại 15.000 trên 6890a14](rerun-15000-6890a14.md) | Sửa lỗi, đối chiếu cùng seed, 150 tiền tố lỗi, mở rộng 140 và timing. |
+| [5.000 ván thế đặc biệt + 816 ca thời tiết](the-dac-biet-6890a14.md) | Ba lỗi mới **chưa sửa** và quyết định còn mở. |
 
-- [Báo cáo luật và combo](WeirdChess-QA-luat-va-combo.md): đối chứng cũ, ma trận P0/P1 và quy trình đo cân bằng.
-- [Fixture có cấu trúc](WeirdChess-QA-fixtures.json): FEN, nước đi, trạng thái và tiêu chí riêng cho build ứng viên.
-
-**Trạng thái:** đối chứng Khiên là kết quả trên luật cũ; chưa có build ứng viên được xác nhận. Các kết quả tiếp theo sẽ lưu dưới tệp riêng theo SHA của build thử, không ghi đè đối chứng.
-
-**Phạm vi nhánh:** chỉ lưu tài liệu QA, không sửa game, không merge hay deploy.
+**Mục tra nhanh:** [số liệu, hành động và kết quả để đối chiếu](evidence/README.md). Chạm trần chạy không đồng nghĩa hòa. Dừng vì luật Lỗ Sâu chưa quy định không phải crash. Không lấy số liệu từ các thế được chọn để gây lỗi làm tỷ lệ gặp trong game thật. Mục tiêu kế tiếp chỉ dùng các luật đã chốt: không tự quyết thứ tự kích hoạt đồng thời của Lỗ Sâu hay ưu tiên của Struggle Round.
