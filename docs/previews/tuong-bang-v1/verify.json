@@ -1,0 +1,116 @@
+{
+  "gif": "WeirdChess-Ky-Bang-Ha-Tuong-Bang-V1.gif",
+  "sha256": "082fa47d4c724ed0058866ef331f43095a39e12864dff7e117a845cc070a6bed",
+  "size": 1117411,
+  "dimensions": [
+    360,
+    610
+  ],
+  "samples": 184,
+  "gifFrames": 184,
+  "fps": 25,
+  "durationMs": 7360,
+  "decodedPixelExact": true,
+  "untouchedBoardSquaresByteExact": 59,
+  "assetFixture": {
+    "main": "6079986",
+    "fen": "6k1/7p/8/3n4/2B5/8/P7/1K6 b - - 0 4",
+    "startWeather": {
+      "kind": "ice",
+      "rng": 16129,
+      "ply": 7,
+      "next": 16,
+      "warn": 8
+    },
+    "moves": [
+      "g8h8",
+      "b1a1",
+      "h7h6",
+      "a2a3",
+      "h6h5",
+      "a3a4",
+      "h5h4",
+      "a4a5",
+      "h4h3"
+    ],
+    "hit": [
+      "f7",
+      "d5",
+      "c4"
+    ],
+    "forecast": {
+      "ply": 8,
+      "before": 8,
+      "board": {
+        "b1": "wk",
+        "a2": "wp",
+        "c4": "wb",
+        "d5": "bn",
+        "h7": "bp",
+        "h8": "bk"
+      }
+    },
+    "imminent": {
+      "ply": 15,
+      "before": 1,
+      "board": {
+        "a1": "wk",
+        "c4": "wb",
+        "d5": "bn",
+        "a5": "wp",
+        "h4": "bp",
+        "h8": "bk"
+      }
+    },
+    "after": {
+      "ply": 16,
+      "left": 8,
+      "board": {
+        "a1": "wk",
+        "c4": "wb",
+        "d5": "bn",
+        "a5": "wp",
+        "h3": "bp",
+        "h8": "bk"
+      }
+    },
+    "nextSkillNotShown": {
+      "skill": "chill",
+      "label": "Băng Lạnh",
+      "ply": 20,
+      "squares": [
+        "e5",
+        "d4",
+        "f5"
+      ]
+    }
+  },
+  "proofFrames": [
+    18,
+    48,
+    92,
+    114,
+    139,
+    173
+  ],
+  "timing": {
+    "forecast": 0,
+    "nextObservedSnapshot": 35,
+    "legalMove": [
+      62,
+      76
+    ],
+    "waveAndWallSameLogicFrame": 76,
+    "boardVisualBuild": [
+      96,
+      122
+    ],
+    "noExpiryDepicted": true
+  },
+  "freezePieceInputs": {
+    "f7": null,
+    "d5": "bn",
+    "c4": "wb"
+  },
+  "scope": "Visual concept only. Timing is presentation of one committed engine event; no rules, countdown logic or integrated runtime changed."
+}
