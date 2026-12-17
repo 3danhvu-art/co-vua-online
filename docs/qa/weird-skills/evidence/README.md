@@ -8,3 +8,5 @@ Chỉ thông tin QA tổng hợp, thế dựng và các hành động trong ván
 - [560 đối chứng bắt qua đường](ep-560.tsv) và [256 cấu hình cổng đơn](portal-256.tsv): phân biệt kiểm chứng public API lỗi với phép chuyển và thế đối chứng có Tốt. Tệp [tóm tắt](weather-816-summary.json) dùng để kiểm tổng.
 - [100 ván nối tới 140](the-140.json) và [250 cặp đối chứng Zombie](zombie-180.json). Các nhóm này **ngoài** 15.000.
 - Số liệu gốc tổng hợp: [kỹ năng](5312b1c-ky-nang.json), [thẻ](5312b1c-the.json), [thời tiết](5312b1c-thoi-tiet.json), [chạy lại](6890a14-chay-lai.json), [thế đặc biệt](6890a14-the-dac-biet.json). Các chỉ số là phép đo của bộ thử, không phải thông số sản phẩm.
+
+- [Đối chứng sau khi sửa ba lỗi trên d9ad50f](fix-d9ad50f/README.md): 5.000 ván ghép ID, 26 ca và 816 ca thời tiết. Dữ liệu trước sửa giữ nguyên.

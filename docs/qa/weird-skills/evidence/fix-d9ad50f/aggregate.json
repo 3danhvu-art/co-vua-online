@@ -1,0 +1,124 @@
+{
+  "base": "6890a14fbca7932b515c98b685172137a6beb5b9",
+  "fixed": "d9ad50f6e09f5b0a4e89b4f2db0de96f66788fd2",
+  "groups": {
+    "CASTLE": {
+      "prior": {
+        "checkmate": 1000
+      },
+      "now": {
+        "checkmate": 506,
+        "cap64": 404,
+        "insufficient": 84,
+        "threefold": 6
+      },
+      "oldActions": 1000,
+      "newActions": 31162,
+      "identicalFull": 500,
+      "identicalActions": 500,
+      "identicalResultAndWinner": 500,
+      "newDistinctPaths": 502
+    },
+    "CROWN": {
+      "prior": {
+        "insufficient": 258,
+        "cap64": 716,
+        "threefold": 10,
+        "stalemate": 12,
+        "checkmate": 4
+      },
+      "now": {
+        "insufficient": 258,
+        "cap64": 716,
+        "threefold": 10,
+        "stalemate": 12,
+        "checkmate": 4
+      },
+      "oldActions": 58786,
+      "newActions": 58786,
+      "identicalFull": 1000,
+      "identicalActions": 1000,
+      "identicalResultAndWinner": 1000,
+      "newDistinctPaths": 1000
+    },
+    "PROMO": {
+      "prior": {
+        "checkmate": 258,
+        "insufficient": 138,
+        "cap64": 596,
+        "threefold": 8
+      },
+      "now": {
+        "checkmate": 258,
+        "insufficient": 138,
+        "cap64": 596,
+        "threefold": 8
+      },
+      "oldActions": 46032,
+      "newActions": 46032,
+      "identicalFull": 1000,
+      "identicalActions": 1000,
+      "identicalResultAndWinner": 1000,
+      "newDistinctPaths": 504
+    },
+    "EP": {
+      "prior": {
+        "insufficient": 372,
+        "cap64": 594,
+        "threefold": 14,
+        "checkmate": 6,
+        "stalemate": 14
+      },
+      "now": {
+        "insufficient": 372,
+        "cap64": 594,
+        "threefold": 14,
+        "checkmate": 6,
+        "stalemate": 14
+      },
+      "oldActions": 55576,
+      "newActions": 55576,
+      "identicalFull": 1000,
+      "identicalActions": 1000,
+      "identicalResultAndWinner": 1000,
+      "newDistinctPaths": 750
+    },
+    "FORCE": {
+      "prior": {
+        "cap64": 950,
+        "insufficient": 34,
+        "stalemate": 6,
+        "threefold": 10
+      },
+      "now": {
+        "cap64": 950,
+        "insufficient": 34,
+        "stalemate": 6,
+        "threefold": 10
+      },
+      "oldActions": 63476,
+      "newActions": 63476,
+      "identicalFull": 1000,
+      "identicalActions": 1000,
+      "identicalResultAndWinner": 1000,
+      "newDistinctPaths": 968
+    }
+  },
+  "old": {
+    "checkmate": 1268,
+    "insufficient": 802,
+    "cap64": 2856,
+    "threefold": 42,
+    "stalemate": 32
+  },
+  "now": {
+    "checkmate": 774,
+    "cap64": 3260,
+    "insufficient": 886,
+    "threefold": 48,
+    "stalemate": 32
+  },
+  "newAcceptedActions": 255032,
+  "newDistinctPaths": 3724,
+  "unexpectedGameIds": []
+}

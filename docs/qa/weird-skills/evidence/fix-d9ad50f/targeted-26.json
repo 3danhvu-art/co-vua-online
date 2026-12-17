@@ -1,0 +1,1006 @@
+[
+ {
+  "id": "WARD-CASTLE-k",
+  "seed": null,
+  "flip": false,
+  "fen": "4rkr1/4p1p1/8/8/8/8/8/4K2R w K - 0 1",
+  "proposed": [
+   {
+    "from": "e1",
+    "to": "g1",
+    "via": "castle"
+   }
+  ],
+  "expectedCategory": "known law",
+  "expected": "Shield bearer cannot give mate while still shielded; reject.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "DIRECT-ROOK-k",
+  "seed": null,
+  "flip": false,
+  "fen": "4rkr1/4p1p1/8/8/8/8/8/4K2R w K - 0 1",
+  "proposed": [
+   {
+    "from": "h1",
+    "to": "f1",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Reject direct shielded mate.",
+  "before": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "ORDINARY-CASTLE-k",
+  "seed": null,
+  "flip": false,
+  "fen": "4rkr1/4p1p1/8/8/8/8/8/4K2R w K - 0 1",
+  "proposed": [
+   {
+    "from": "e1",
+    "to": "g1",
+    "via": "castle"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Allow unshielded castle checkmate.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ]
+ },
+ {
+  "id": "FORCE-PASS-k",
+  "seed": null,
+  "flip": false,
+  "fen": "4rkr1/4p1p1/8/8/8/8/8/4K2R w K - 0 1",
+  "proposed": [
+   {
+    "from": "e1",
+    "to": "g1",
+    "via": "forceCastle"
+   },
+   {
+    "from": "f1",
+    "to": "f1",
+    "via": "pass"
+   }
+  ],
+  "expectedCategory": "known law",
+  "expected": "Multi-action turn must not end in mate from rook retaining ward; first component may allow alternative continuations.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O+ [Force Castle]",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": false
+    }
+   },
+   {
+    "accepted": true,
+    "notation": "…#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O+ [Force Castle]",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": false
+    }
+   },
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "WARD-CASTLE-q",
+  "seed": null,
+  "flip": false,
+  "fen": "2rkr3/2p1p3/8/8/8/8/8/R3K3 w Q - 0 1",
+  "proposed": [
+   {
+    "from": "e1",
+    "to": "c1",
+    "via": "castle"
+   }
+  ],
+  "expectedCategory": "known law",
+  "expected": "Shield bearer cannot give mate while still shielded; reject.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O-O#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "DIRECT-ROOK-q",
+  "seed": null,
+  "flip": false,
+  "fen": "2rkr3/2p1p3/8/8/8/8/8/R3K3 w Q - 0 1",
+  "proposed": [
+   {
+    "from": "a1",
+    "to": "d1",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Reject direct shielded mate.",
+  "before": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "ORDINARY-CASTLE-q",
+  "seed": null,
+  "flip": false,
+  "fen": "2rkr3/2p1p3/8/8/8/8/8/R3K3 w Q - 0 1",
+  "proposed": [
+   {
+    "from": "e1",
+    "to": "c1",
+    "via": "castle"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Allow unshielded castle checkmate.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O-O#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O-O#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ]
+ },
+ {
+  "id": "FORCE-PASS-q",
+  "seed": null,
+  "flip": false,
+  "fen": "2rkr3/2p1p3/8/8/8/8/8/R3K3 w Q - 0 1",
+  "proposed": [
+   {
+    "from": "e1",
+    "to": "c1",
+    "via": "forceCastle"
+   },
+   {
+    "from": "d1",
+    "to": "d1",
+    "via": "pass"
+   }
+  ],
+  "expectedCategory": "known law",
+  "expected": "Multi-action turn must not end in mate from rook retaining ward; first component may allow alternative continuations.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O-O+ [Force Castle]",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": false
+    }
+   },
+   {
+    "accepted": true,
+    "notation": "…#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O-O+ [Force Castle]",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": false
+    }
+   },
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "HAS-ESCAPE",
+  "seed": null,
+  "flip": false,
+  "fen": "4rk2/4p1p1/8/8/8/8/8/4K2R w K - 0 1",
+  "proposed": [
+   {
+    "from": "e1",
+    "to": "g1",
+    "via": "castle"
+   },
+   {
+    "from": "f8",
+    "to": "g8",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Ordinary check with one escape allowed.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O+",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": true
+    }
+   },
+   {
+    "accepted": true,
+    "notation": "Kf8-g8",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": false
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O+",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": true
+    }
+   },
+   {
+    "accepted": true,
+    "notation": "Kf8-g8",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": false
+    }
+   }
+  ]
+ },
+ {
+  "id": "STRUGGLE-NORMAL-OFF",
+  "seed": null,
+  "flip": false,
+  "fen": "6k1/5ppp/8/3n4/8/8/8/R5K1 w - - 0 1",
+  "proposed": [
+   {
+    "from": "a1",
+    "to": "a8",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Allow ordinary mate.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "Ra1-a8#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "Ra1-a8#",
+    "status": {
+     "over": true,
+     "winner": "w",
+     "reason": "checkmate"
+    }
+   }
+  ]
+ },
+ {
+  "id": "STRUGGLE-NORMAL-ACTIVE",
+  "seed": null,
+  "flip": false,
+  "fen": "6k1/5ppp/8/3n4/8/8/8/R5K1 w - - 0 1",
+  "proposed": [
+   {
+    "from": "a1",
+    "to": "a8",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Allow move, crown and continue.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "Ra1-a8+",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": false
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "Ra1-a8+",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": false
+    }
+   }
+  ]
+ },
+ {
+  "id": "STRUGGLE-SHIELD-OFF",
+  "seed": null,
+  "flip": false,
+  "fen": "6k1/5ppp/8/3n4/8/8/8/R5K1 w - - 0 1",
+  "proposed": [
+   {
+    "from": "a1",
+    "to": "a8",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Reject shielded mate.",
+  "before": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "STRUGGLE-SHIELD-ACTIVE",
+  "seed": null,
+  "flip": false,
+  "fen": "6k1/5ppp/8/3n4/8/8/8/R5K1 w - - 0 1",
+  "proposed": [
+   {
+    "from": "a1",
+    "to": "a8",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "priority open",
+  "expected": "Should Shield prohibit geometric mate before Struggle promotes, or allow the non-terminal result after Struggle?",
+  "before": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "WARD-CASTLE-k",
+  "seed": null,
+  "flip": true,
+  "fen": "4k2r/8/8/8/8/8/4P1P1/4RKR1 b k - 0 1",
+  "proposed": [
+   {
+    "from": "e8",
+    "to": "g8",
+    "via": "castle"
+   }
+  ],
+  "expectedCategory": "known law",
+  "expected": "Shield bearer cannot give mate while still shielded; reject.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "DIRECT-ROOK-k",
+  "seed": null,
+  "flip": true,
+  "fen": "4k2r/8/8/8/8/8/4P1P1/4RKR1 b k - 0 1",
+  "proposed": [
+   {
+    "from": "h8",
+    "to": "f8",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Reject direct shielded mate.",
+  "before": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "ORDINARY-CASTLE-k",
+  "seed": null,
+  "flip": true,
+  "fen": "4k2r/8/8/8/8/8/4P1P1/4RKR1 b k - 0 1",
+  "proposed": [
+   {
+    "from": "e8",
+    "to": "g8",
+    "via": "castle"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Allow unshielded castle checkmate.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ]
+ },
+ {
+  "id": "FORCE-PASS-k",
+  "seed": null,
+  "flip": true,
+  "fen": "4k2r/8/8/8/8/8/4P1P1/4RKR1 b k - 0 1",
+  "proposed": [
+   {
+    "from": "e8",
+    "to": "g8",
+    "via": "forceCastle"
+   },
+   {
+    "from": "f8",
+    "to": "f8",
+    "via": "pass"
+   }
+  ],
+  "expectedCategory": "known law",
+  "expected": "Multi-action turn must not end in mate from rook retaining ward; first component may allow alternative continuations.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O+ [Force Castle]",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": false
+    }
+   },
+   {
+    "accepted": true,
+    "notation": "…#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O+ [Force Castle]",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": false
+    }
+   },
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "WARD-CASTLE-q",
+  "seed": null,
+  "flip": true,
+  "fen": "r3k3/8/8/8/8/8/2P1P3/2RKR3 b q - 0 1",
+  "proposed": [
+   {
+    "from": "e8",
+    "to": "c8",
+    "via": "castle"
+   }
+  ],
+  "expectedCategory": "known law",
+  "expected": "Shield bearer cannot give mate while still shielded; reject.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O-O#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "DIRECT-ROOK-q",
+  "seed": null,
+  "flip": true,
+  "fen": "r3k3/8/8/8/8/8/2P1P3/2RKR3 b q - 0 1",
+  "proposed": [
+   {
+    "from": "a8",
+    "to": "d8",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Reject direct shielded mate.",
+  "before": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "ORDINARY-CASTLE-q",
+  "seed": null,
+  "flip": true,
+  "fen": "r3k3/8/8/8/8/8/2P1P3/2RKR3 b q - 0 1",
+  "proposed": [
+   {
+    "from": "e8",
+    "to": "c8",
+    "via": "castle"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Allow unshielded castle checkmate.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O-O#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O-O#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ]
+ },
+ {
+  "id": "FORCE-PASS-q",
+  "seed": null,
+  "flip": true,
+  "fen": "r3k3/8/8/8/8/8/2P1P3/2RKR3 b q - 0 1",
+  "proposed": [
+   {
+    "from": "e8",
+    "to": "c8",
+    "via": "forceCastle"
+   },
+   {
+    "from": "d8",
+    "to": "d8",
+    "via": "pass"
+   }
+  ],
+  "expectedCategory": "known law",
+  "expected": "Multi-action turn must not end in mate from rook retaining ward; first component may allow alternative continuations.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O-O+ [Force Castle]",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": false
+    }
+   },
+   {
+    "accepted": true,
+    "notation": "…#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O-O+ [Force Castle]",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": false
+    }
+   },
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "HAS-ESCAPE",
+  "seed": null,
+  "flip": true,
+  "fen": "4k2r/8/8/8/8/8/4P1P1/4RK2 b k - 0 1",
+  "proposed": [
+   {
+    "from": "e8",
+    "to": "g8",
+    "via": "castle"
+   },
+   {
+    "from": "f1",
+    "to": "g1",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Ordinary check with one escape allowed.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "O-O+",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": true
+    }
+   },
+   {
+    "accepted": true,
+    "notation": "Kf1-g1",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": false
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "O-O+",
+    "status": {
+     "over": false,
+     "turn": "w",
+     "check": true
+    }
+   },
+   {
+    "accepted": true,
+    "notation": "Kf1-g1",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": false
+    }
+   }
+  ]
+ },
+ {
+  "id": "STRUGGLE-NORMAL-OFF",
+  "seed": null,
+  "flip": true,
+  "fen": "r5k1/8/8/8/3N4/8/5PPP/6K1 b - - 0 1",
+  "proposed": [
+   {
+    "from": "a8",
+    "to": "a1",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Allow ordinary mate.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "Ra8-a1#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "Ra8-a1#",
+    "status": {
+     "over": true,
+     "winner": "b",
+     "reason": "checkmate"
+    }
+   }
+  ]
+ },
+ {
+  "id": "STRUGGLE-NORMAL-ACTIVE",
+  "seed": null,
+  "flip": true,
+  "fen": "r5k1/8/8/8/3N4/8/5PPP/6K1 b - - 0 1",
+  "proposed": [
+   {
+    "from": "a8",
+    "to": "a1",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Allow move, crown and continue.",
+  "before": [
+   {
+    "accepted": true,
+    "notation": "Ra8-a1+",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": false
+    }
+   }
+  ],
+  "after": [
+   {
+    "accepted": true,
+    "notation": "Ra8-a1+",
+    "status": {
+     "over": false,
+     "turn": "b",
+     "check": false
+    }
+   }
+  ]
+ },
+ {
+  "id": "STRUGGLE-SHIELD-OFF",
+  "seed": null,
+  "flip": true,
+  "fen": "r5k1/8/8/8/3N4/8/5PPP/6K1 b - - 0 1",
+  "proposed": [
+   {
+    "from": "a8",
+    "to": "a1",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "paired control",
+  "expected": "Reject shielded mate.",
+  "before": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ },
+ {
+  "id": "STRUGGLE-SHIELD-ACTIVE",
+  "seed": null,
+  "flip": true,
+  "fen": "r5k1/8/8/8/3N4/8/5PPP/6K1 b - - 0 1",
+  "proposed": [
+   {
+    "from": "a8",
+    "to": "a1",
+    "via": "normal"
+   }
+  ],
+  "expectedCategory": "priority open",
+  "expected": "Should Shield prohibit geometric mate before Struggle promotes, or allow the non-terminal result after Struggle?",
+  "before": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ],
+  "after": [
+   {
+    "accepted": false,
+    "notation": null,
+    "status": {}
+   }
+  ]
+ }
+]
