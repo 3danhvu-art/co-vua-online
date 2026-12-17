@@ -1,0 +1,6 @@
+case,status,observed,evidence
+WR-CONTROL,PASS,original worker confirmed on claim 1 and each player received one 25 Wpoint reward; sequential purchase left 28025 and 25,timeline.json
+WR-503-PRECOMMIT,PASS,same ván confirmed by original worker on claim 2 after injected pre-commit HTTP 503; two rewards and one later purchase; no duplication,timeline.json
+ORIGINAL-W04-40P01-RECOVERY,NOT RUN,original W04 fixture removed; old deadlock FAIL preserved,timeline.json
+NEW-40P01-OR-SHOP-ABORT,NOT RUN,no intentional overlap or new deadlock test; no Shop-abort conclusion,report.md
+BROWSER-UI,NOT RUN,authenticated REST history checked; no Chrome result or UI behavior inferred,report.md

@@ -1,0 +1,621 @@
+{
+  "observation": {
+    "windowMs": 150000,
+    "pollMs": 1000,
+    "recheckAfterConfirmedMs": 10000,
+    "requestTimeoutMs": 6500
+  },
+  "previousW04": {
+    "buyRpc": "buy_bundle",
+    "purchaseHttp": 200,
+    "settlementHttp": 500,
+    "sqlstate": "40P01",
+    "settlement": "pending",
+    "oldFixtureRecovery": "NOT RUN",
+    "lockGraph": "not retained"
+  },
+  "cases": [
+    {
+      "id": "WR-CONTROL",
+      "status": "PASS",
+      "baseline": {
+        "buyer": {
+          "balance": 60000,
+          "entries": [
+            {
+              "reason": "admin",
+              "delta": 60000,
+              "refAlias": "1956bd6f708a"
+            }
+          ],
+          "purchaseCount": 0,
+          "debit": 0,
+          "refundCount": 0,
+          "skins": [],
+          "items": []
+        },
+        "opponent": {
+          "balance": 0,
+          "entries": []
+        }
+      },
+      "precommitFailure": null,
+      "leaseTransition": null,
+      "confirmed": {
+        "sampledAtUtc": "2026-12-17T13:12:52.724Z",
+        "game": {
+          "gameAlias": "77819f2d2cad",
+          "attempts": 1,
+          "readyAt": "2026-12-17T13:13:51.422Z",
+          "leaseAlias": null,
+          "review": "reviewed",
+          "settlement": "confirmed",
+          "positions": 14,
+          "rated": true,
+          "elo": [
+            1200,
+            1200,
+            1200,
+            1200
+          ]
+        },
+        "audit": {
+          "buyer": {
+            "balance": 60025,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "1956bd6f708a"
+              },
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "77819f2d2cad"
+              }
+            ],
+            "purchaseCount": 0,
+            "debit": 0,
+            "refundCount": 0,
+            "skins": [],
+            "items": []
+          },
+          "opponent": {
+            "balance": 25,
+            "entries": [
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "77819f2d2cad"
+              }
+            ]
+          }
+        },
+        "events": [
+          {
+            "rpc": "record_game_durable",
+            "gameAlias": "77819f2d2cad",
+            "leaseAlias": null,
+            "attempts": null,
+            "http": 200,
+            "code": null,
+            "sqlstate": null,
+            "returned": null,
+            "atMs": 92808,
+            "forwarded": true,
+            "positions": null
+          },
+          {
+            "rpc": "claim_engine_review",
+            "gameAlias": "77819f2d2cad",
+            "leaseAlias": "a8ec921db583",
+            "attempts": 1,
+            "http": 200,
+            "code": null,
+            "sqlstate": null,
+            "returned": true,
+            "atMs": 93482,
+            "forwarded": true,
+            "positions": null
+          },
+          {
+            "rpc": "complete_engine_review",
+            "gameAlias": "77819f2d2cad",
+            "leaseAlias": "a8ec921db583",
+            "attempts": null,
+            "http": 200,
+            "code": null,
+            "sqlstate": null,
+            "returned": true,
+            "atMs": 109098,
+            "forwarded": true,
+            "positions": 14
+          }
+        ]
+      },
+      "stableAfter10s": {
+        "sampledAtUtc": "2026-12-17T13:13:02.810Z",
+        "game": {
+          "gameAlias": "77819f2d2cad",
+          "attempts": 1,
+          "readyAt": "2026-12-17T13:13:51.422Z",
+          "leaseAlias": null,
+          "review": "reviewed",
+          "settlement": "confirmed",
+          "positions": 14,
+          "rated": true,
+          "elo": [
+            1200,
+            1200,
+            1200,
+            1200
+          ]
+        },
+        "audit": {
+          "buyer": {
+            "balance": 60025,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "1956bd6f708a"
+              },
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "77819f2d2cad"
+              }
+            ],
+            "purchaseCount": 0,
+            "debit": 0,
+            "refundCount": 0,
+            "skins": [],
+            "items": []
+          },
+          "opponent": {
+            "balance": 25,
+            "entries": [
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "77819f2d2cad"
+              }
+            ]
+          }
+        }
+      },
+      "authenticatedHistory": {
+        "http": 200,
+        "rows": 1,
+        "clock": "5+3",
+        "reason": "agreement",
+        "winner": null,
+        "rated": true,
+        "review": "reviewed",
+        "positions": 14,
+        "settlement": "confirmed",
+        "elo": [
+          1200,
+          1200,
+          1200,
+          1200
+        ],
+        "sanCount": 20
+      },
+      "shop": {
+        "sku": "minimalist",
+        "rpc": "buy_bundle",
+        "price": 32000,
+        "rpcBalance": 28025,
+        "audit": {
+          "buyer": {
+            "balance": 28025,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "1956bd6f708a"
+              },
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "77819f2d2cad"
+              },
+              {
+                "reason": "purchase",
+                "delta": -32000,
+                "refAlias": "63a20b968c6d"
+              }
+            ],
+            "purchaseCount": 1,
+            "debit": 32000,
+            "refundCount": 0,
+            "skins": [
+              "minimalist"
+            ],
+            "items": [
+              "avatar:minimal-king",
+              "frame:minimal",
+              "minimalist:background",
+              "minimalist:board",
+              "minimalist:frame",
+              "minimalist:pieces"
+            ]
+          },
+          "opponent": {
+            "balance": 25,
+            "entries": [
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "77819f2d2cad"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "WR-503-PRECOMMIT",
+      "status": "PASS",
+      "baseline": {
+        "buyer": {
+          "balance": 60000,
+          "entries": [
+            {
+              "reason": "admin",
+              "delta": 60000,
+              "refAlias": "1956bd6f708a"
+            }
+          ],
+          "purchaseCount": 0,
+          "debit": 0,
+          "refundCount": 0,
+          "skins": [],
+          "items": []
+        },
+        "opponent": {
+          "balance": 0,
+          "entries": []
+        }
+      },
+      "precommitFailure": {
+        "sampledAtUtc": "2026-12-17T13:13:18.325Z",
+        "game": {
+          "gameAlias": "fc60ad585794",
+          "attempts": 1,
+          "readyAt": "2026-12-17T13:14:19.113Z",
+          "leaseAlias": "738daffc45d9",
+          "review": "pending",
+          "settlement": "pending",
+          "positions": 0,
+          "rated": false,
+          "elo": [
+            1200,
+            1200,
+            1200,
+            1200
+          ]
+        },
+        "audit": {
+          "buyer": {
+            "balance": 60000,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "1956bd6f708a"
+              }
+            ],
+            "purchaseCount": 0,
+            "debit": 0,
+            "refundCount": 0,
+            "skins": [],
+            "items": []
+          },
+          "opponent": {
+            "balance": 0,
+            "entries": []
+          }
+        }
+      },
+      "leaseTransition": {
+        "sameGameAlias": "fc60ad585794",
+        "first": {
+          "rpc": "claim_engine_review",
+          "gameAlias": "fc60ad585794",
+          "leaseAlias": "738daffc45d9",
+          "attempts": 1,
+          "http": 200,
+          "code": null,
+          "sqlstate": null,
+          "returned": true,
+          "atMs": 121174,
+          "forwarded": true,
+          "positions": null
+        },
+        "fault": {
+          "rpc": "complete_engine_review",
+          "gameAlias": "fc60ad585794",
+          "leaseAlias": "738daffc45d9",
+          "attempts": null,
+          "http": 503,
+          "code": "QA_PRECOMMIT_UNAVAILABLE",
+          "sqlstate": null,
+          "returned": null,
+          "atMs": 135255,
+          "forwarded": false,
+          "positions": 14
+        },
+        "lastRenewal": null,
+        "reclaim": {
+          "rpc": "claim_engine_review",
+          "gameAlias": "fc60ad585794",
+          "leaseAlias": "d55f5e650a25",
+          "attempts": 2,
+          "http": 200,
+          "code": null,
+          "sqlstate": null,
+          "returned": true,
+          "atMs": 196388,
+          "forwarded": true,
+          "positions": null
+        },
+        "successfulCompletion": {
+          "rpc": "complete_engine_review",
+          "gameAlias": "fc60ad585794",
+          "leaseAlias": "d55f5e650a25",
+          "attempts": null,
+          "http": 200,
+          "code": null,
+          "sqlstate": null,
+          "returned": true,
+          "atMs": 209251,
+          "forwarded": true,
+          "positions": 14
+        },
+        "claimGapMs": 75214,
+        "priorLeaseReadyAt": "2026-12-17T13:14:19.113Z"
+      },
+      "confirmed": {
+        "sampledAtUtc": "2026-12-17T13:14:32.752Z",
+        "game": {
+          "gameAlias": "fc60ad585794",
+          "attempts": 2,
+          "readyAt": "2026-12-17T13:15:34.326Z",
+          "leaseAlias": null,
+          "review": "reviewed",
+          "settlement": "confirmed",
+          "positions": 14,
+          "rated": true,
+          "elo": [
+            1200,
+            1200,
+            1200,
+            1200
+          ]
+        },
+        "audit": {
+          "buyer": {
+            "balance": 60025,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "1956bd6f708a"
+              },
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "fc60ad585794"
+              }
+            ],
+            "purchaseCount": 0,
+            "debit": 0,
+            "refundCount": 0,
+            "skins": [],
+            "items": []
+          },
+          "opponent": {
+            "balance": 25,
+            "entries": [
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "fc60ad585794"
+              }
+            ]
+          }
+        },
+        "events": [
+          {
+            "rpc": "record_game_durable",
+            "gameAlias": "fc60ad585794",
+            "leaseAlias": null,
+            "attempts": null,
+            "http": 200,
+            "code": null,
+            "sqlstate": null,
+            "returned": null,
+            "atMs": 120718,
+            "forwarded": true,
+            "positions": null
+          },
+          {
+            "rpc": "claim_engine_review",
+            "gameAlias": "fc60ad585794",
+            "leaseAlias": "738daffc45d9",
+            "attempts": 1,
+            "http": 200,
+            "code": null,
+            "sqlstate": null,
+            "returned": true,
+            "atMs": 121174,
+            "forwarded": true,
+            "positions": null
+          },
+          {
+            "rpc": "complete_engine_review",
+            "gameAlias": "fc60ad585794",
+            "leaseAlias": "738daffc45d9",
+            "attempts": null,
+            "http": 503,
+            "code": "QA_PRECOMMIT_UNAVAILABLE",
+            "sqlstate": null,
+            "returned": null,
+            "atMs": 135255,
+            "forwarded": false,
+            "positions": 14
+          },
+          {
+            "rpc": "claim_engine_review",
+            "gameAlias": "fc60ad585794",
+            "leaseAlias": "d55f5e650a25",
+            "attempts": 2,
+            "http": 200,
+            "code": null,
+            "sqlstate": null,
+            "returned": true,
+            "atMs": 196388,
+            "forwarded": true,
+            "positions": null
+          },
+          {
+            "rpc": "complete_engine_review",
+            "gameAlias": "fc60ad585794",
+            "leaseAlias": "d55f5e650a25",
+            "attempts": null,
+            "http": 200,
+            "code": null,
+            "sqlstate": null,
+            "returned": true,
+            "atMs": 209251,
+            "forwarded": true,
+            "positions": 14
+          }
+        ]
+      },
+      "stableAfter10s": {
+        "sampledAtUtc": "2026-12-17T13:14:42.796Z",
+        "game": {
+          "gameAlias": "fc60ad585794",
+          "attempts": 2,
+          "readyAt": "2026-12-17T13:15:34.326Z",
+          "leaseAlias": null,
+          "review": "reviewed",
+          "settlement": "confirmed",
+          "positions": 14,
+          "rated": true,
+          "elo": [
+            1200,
+            1200,
+            1200,
+            1200
+          ]
+        },
+        "audit": {
+          "buyer": {
+            "balance": 60025,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "1956bd6f708a"
+              },
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "fc60ad585794"
+              }
+            ],
+            "purchaseCount": 0,
+            "debit": 0,
+            "refundCount": 0,
+            "skins": [],
+            "items": []
+          },
+          "opponent": {
+            "balance": 25,
+            "entries": [
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "fc60ad585794"
+              }
+            ]
+          }
+        }
+      },
+      "authenticatedHistory": {
+        "http": 200,
+        "rows": 1,
+        "clock": "5+3",
+        "reason": "agreement",
+        "winner": null,
+        "rated": true,
+        "review": "reviewed",
+        "positions": 14,
+        "settlement": "confirmed",
+        "elo": [
+          1200,
+          1200,
+          1200,
+          1200
+        ],
+        "sanCount": 20
+      },
+      "shop": {
+        "sku": "minimalist",
+        "rpc": "buy_bundle",
+        "price": 32000,
+        "rpcBalance": 28025,
+        "audit": {
+          "buyer": {
+            "balance": 28025,
+            "entries": [
+              {
+                "reason": "admin",
+                "delta": 60000,
+                "refAlias": "1956bd6f708a"
+              },
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "fc60ad585794"
+              },
+              {
+                "reason": "purchase",
+                "delta": -32000,
+                "refAlias": "63a20b968c6d"
+              }
+            ],
+            "purchaseCount": 1,
+            "debit": 32000,
+            "refundCount": 0,
+            "skins": [
+              "minimalist"
+            ],
+            "items": [
+              "avatar:minimal-king",
+              "frame:minimal",
+              "minimalist:background",
+              "minimalist:board",
+              "minimalist:frame",
+              "minimalist:pieces"
+            ]
+          },
+          "opponent": {
+            "balance": 25,
+            "entries": [
+              {
+                "reason": "game_result",
+                "delta": 25,
+                "refAlias": "fc60ad585794"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
