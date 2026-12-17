@@ -1,0 +1,11 @@
+id	status	scope	observation
+W04-W01	FAIL	App_W04_historical	shop debit once 32000; ranked complete 40P01; pending; zero reward rows
+W04-W01-recovery	NOT RUN	App_W04_historical	exact retired fixture not rechecked
+W04-W01-lock-graph	UNVERIFIED	App_W04_historical	final published trace does not establish exact purchase RPC or wait graph
+W04-first-fixture	FAIL_HARNESS	App_W04_historical	stopped before actual purchase; method label cannot identify final RPC
+WEB-INPUTS	PASS	read_only	published W04 checksums 11 of 11; DB29 SQL checksums 29 of 29
+WEB-CATALOG	PASS	disposable_DB29	8 assertions in 1 test; read-only after bootstrap; no concurrent transaction run
+WEB-DB-PATCH	NOT PRODUCED	Web_review	root-cause proof not available; no before-after test claimed
+W04-A2-UI	FAIL	App_W04_historical	committed duplicate-refund chest displayed generic error and stale wallet
+W04-QUOTE-UI	FAIL	App_W04_historical	changed terms not reconfirmed; correct lower debit, once
+WEB-UI-ACCEPTANCE	NOT RUN	proposal_only	10 proposed cases; no UI migration or code change

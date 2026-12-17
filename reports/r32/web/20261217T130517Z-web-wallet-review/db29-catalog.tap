@@ -1,0 +1,20 @@
+qa_network=loopback-only; ipv4_routes=0; bind_check=ok
+TAP version 13
+# [node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: DB29 defensive catalog audit; no concurrent writes or failed operations
+ok 1 - DB29 defensive catalog audit; no concurrent writes or failed operations
+  ---
+  duration_ms: 1187.156547
+  type: 'test'
+  ...
+# {"nativePostgreSQL":"19.0","queryMode":"read-only after fixture setup","migrationCount":29,"result":[{"check":"exact-29-unique-migration-versions","status":"PASS","observed":[29,29]},{"check":"validated-immediate-user-id-references-profiles","status":"PASS","observed":["user_items","user_skins","wallets","wpoint_ledger"]},{"check":"games-settlement-trigger-enabled","status":"PASS","observed":[{"state":"O","name":"apply_match_settlement"}]},{"check":"unique-effective-path-definitions","status":"PASS","observed":7},{"check":"settlement-profile-lock-precedes-award","status":"PASS","observed":true},{"check":"award-wallet-lock-precedes-wallet-mutation-helper","status":"PASS","observed":true},{"check":"wallet-helper-wallet-lock-precedes-ledger-insert","status":"PASS","observed":true},{"check":"paid-shop-paths-use-wallet-before-helper","status":"PASS","observed":true}]}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1305.229284
