@@ -361,7 +361,7 @@ export default function WeirdBoard({
         // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
         overlay={<>
           <WeirdVfx state={shown} viewer={reveal ? null : own} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
-          <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={vfx?.cardCastStart===undefined?0:Math.max(0,190-(performance.now()-vfx.cardCastStart))} />
+          <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={Math.max(0,(vfx?.cardCastAt??0)-performance.now())} />
         </>}
       />
       <PixelDialog

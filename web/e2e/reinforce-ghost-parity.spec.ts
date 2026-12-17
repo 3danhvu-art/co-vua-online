@@ -140,10 +140,18 @@ test('Trợ Quân: chỉ phe chủ thấy Hậu, dấu chờ và vệt nước g
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, [recruit]);
   await expect(square(page, 'd3')).toHaveAccessibleName(/Hậu trắng.*Trợ Quân chờ 5/);
+  // Inspect the browser's real owner-only interval before releasing the exact
+  // scheduled handoff. CI load can outlast the original 440ms window.
+  await observePrivateHold(page, true);
   await chooseMove(page, 'd3', 'd4');
   // Expected owner-only one-shot; the saved action is already durable before handoff.
   await expect.poll(async () => (await moves(page)).length).toBe(2);
   await expect(shot(page)).toHaveAttribute('data-card-shots', /card\.ghostMove/);
+  await page.evaluate(() => {
+    const qa=window as Window & { __releaseGhostHandoff?:()=>void };
+    if(!qa.__releaseGhostHandoff)throw new Error('No native 440ms ghost handoff was scheduled');
+    qa.__releaseGhostHandoff();
+  });
   await ready(page, 'Đen');
   await expect(square(page, 'd3').locator('.wcb-piece')).toHaveCount(0);
   await expect(square(page, 'd4')).toHaveAccessibleName(/Tốt trắng/);
@@ -173,7 +181,18 @@ async function observePrivateHold(page: Page, extend: boolean) {
     window.setTimeout = ((handler: TimerHandler, delay?: number, ...args: unknown[]) => {
       if (delay === 440) {
         document.documentElement.dataset.qaGhostHold = 'requested';
-        if (extend) return schedule(handler, 30_000, ...args);
+        if (extend && typeof handler==='function') {
+          const qa=window as Window & { __releaseGhostHandoff?:()=>void };
+          const release=() => {
+            delete qa.__releaseGhostHandoff;
+            window.setTimeout=schedule;
+            window.clearTimeout(id);
+            handler(...args);
+          };
+          const id=schedule(release,30_000);
+          qa.__releaseGhostHandoff=release;
+          return id;
+        }
       }
       return schedule(handler, delay, ...args);
     }) as typeof window.setTimeout;

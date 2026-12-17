@@ -40,6 +40,7 @@ export function reconcileHandUids(
   next: HandSnapshot,
   allocUid: () => number,
   allowAnimate: boolean,
+  removedIndex?: number,
 ): HandReconcile {
   if (!prev) {
     const uids = next.hand.map(() => allocUid());
@@ -48,6 +49,20 @@ export function reconcileHandUids(
       drawnUids: allowAnimate ? [...uids] : [],
       overflowCount: 0,
     };
+  }
+
+  // The local committed action identifies the physical slot even when adjacent cards share a code.
+  if (removedIndex !== undefined && Number.isInteger(removedIndex) && removedIndex >= 0 &&
+      removedIndex < prev.hand.length && prevUids.length === prev.hand.length) {
+    const kept = prev.hand.filter((_, index) => index !== removedIndex);
+    if (kept.length <= next.hand.length && kept.every((code, index) => code === next.hand[index])) {
+      const arrivals = next.hand.slice(kept.length).map(() => allocUid());
+      return {
+        uids: [...prevUids.filter((_, index) => index !== removedIndex), ...arrivals],
+        drawnUids: allowAnimate ? arrivals : [],
+        overflowCount: allowAnimate ? Math.max(0, next.queueCount - prev.queueCount) : 0,
+      };
+    }
   }
 
   // A real queue replacement/auto-refill removes one slot and appends the new face.
@@ -182,50 +197,164 @@ export function applyFlipSlots(
   }
 }
 
-/** Hoạt ảnh Kiểu 1: lá mới bay từ góc bộ bài kèm lật 3D trục Y từ mặt sau sang mặt trước. */
+/** Own-hand FLIP keeps native hover transform and starts again at the currently painted position. */
+export function createHandReflow() {
+  let painted = new Map<string, DOMRect>();
+  const active = new Map<string, Animation>();
+  let raf = 0;
+  const read = (container: HTMLElement) => snapshotSlotRects(container, 'data-uid');
+  const stop = () => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    for (const animation of active.values()) animation.cancel();
+    active.clear();
+  };
+  const measure = (container: HTMLElement) => { painted = read(container); };
+  return {
+    measure,
+    stop,
+    update(container: HTMLElement, animate: boolean) {
+      const before = painted;
+      stop();
+      if (animate && !isReducedMotion()) {
+        for (const node of container.querySelectorAll<HTMLElement>('.wcw-card-slot[data-uid]')) {
+          const uid = node.dataset.uid!;
+          const old = before.get(uid);
+          if (!old || !canAnimate(node)) continue;
+          const end = node.getBoundingClientRect();
+          const dx = old.left - end.left;
+          const dy = old.top - end.top;
+          if (Math.hypot(dx, dy) < .5) continue;
+          const animation = node.animate([
+            { translate: `${dx}px ${dy}px` }, { translate: '0px 0px' },
+          ], { duration: 248, easing: 'cubic-bezier(.31,.61,.35,1)', fill: 'backwards' });
+          active.set(uid, animation);
+          animation.onfinish = () => {
+            if (active.get(uid) === animation) {
+              active.delete(uid);
+              measure(container);
+            }
+          };
+        }
+      }
+      measure(container);
+      const sample = () => {
+        raf = 0;
+        if (!container.isConnected || isReducedMotion()) { stop(); return; }
+        measure(container);
+        if (active.size) raf = requestAnimationFrame(sample);
+      };
+      if (active.size) raf = requestAnimationFrame(sample);
+    },
+  };
+}
+
+export const HAND_DRAW_MS = 340;
+export const HAND_DRAW_STAGGER_MS = 80;
+
+const svgNS = 'http://www.w3.org/2000/svg';
+function svgNode<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) {
+  const node = document.createElementNS(svgNS, tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+  return node;
+}
+
+/** A receiving cue only exists for a real newly received own slot. */
+function receivingSlot(slot: HTMLElement, box: DOMRect, delay: number): () => void {
+  const pad = 3;
+  const width = Math.round(box.width) + 2 * pad;
+  const height = Math.round(box.height) + 2 * pad + 5;
+  const left = 1, right = width - 2, top = 1, bottom = height - 7, mid = Math.floor(width / 2);
+  const layer = svgNode('svg', { viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true', focusable: 'false',
+    'data-receiving-slot': slot.dataset.uid ?? '', 'data-receiving-delay': delay, 'shape-rendering': 'crispEdges' });
+  layer.classList.add('wcw-receiving-slot');
+  Object.assign(layer.style, { position: 'fixed', left: `${Math.round(box.left) - pad}px`, top: `${Math.round(box.top) - pad}px`,
+    width: `${width}px`, height: `${height}px`, zIndex: '40', pointerEvents: 'none', overflow: 'visible', opacity: '0' });
+  const d = `M ${left} ${top + 7} V ${top} H ${left + 7} M ${right - 7} ${top} H ${right} V ${top + 7}
+    M ${left} ${bottom - 9} V ${bottom} H ${left + 8} M ${right - 8} ${bottom} H ${right} V ${bottom - 9}
+    M ${mid - 13} ${height - 5} H ${mid + 13}`;
+  layer.append(svgNode('path', { d, fill: 'none', stroke: '#183e4a', 'stroke-width': 3 }),
+    svgNode('path', { d, fill: 'none', stroke: '#79c9c9', 'stroke-width': 1 }),
+    svgNode('rect', { x: mid - 12, y: height - 5, width: 24, height: 1, fill: '#a9eee4' }));
+  const pips = [-1, 1].map((dir) => {
+    const pixel = svgNode('rect', { x: mid + dir * 11 - 1, y: height - 6, width: 3, height: 3, fill: '#cff8eb' });
+    layer.append(pixel);
+    return { dir, pixel };
+  });
+  if (typeof layer.animate !== 'function') return () => {};
+  document.body.append(layer);
+  const arrive = HAND_DRAW_MS;
+  const duration = arrive + 124;
+  const timing: KeyframeAnimationOptions = { duration, delay, fill: 'both', easing: 'linear' };
+  const anim = layer.animate([
+    { opacity: 0, offset: 0, easing: 'cubic-bezier(.24,.55,.37,1)' },
+    { opacity: .94, offset: 86 / duration },
+    { opacity: .81, offset: (arrive - 34) / duration },
+    { opacity: 1, offset: (arrive + 12) / duration, easing: 'cubic-bezier(.27,.63,.33,1)' },
+    { opacity: 0, offset: 1 },
+  ], timing);
+  const close = pips.map(({ dir, pixel }) => pixel.animate([
+    { opacity: 0, transform: 'translateX(0px)', offset: 0 },
+    { opacity: 0, transform: 'translateX(0px)', offset: (arrive - 55) / duration },
+    { opacity: 1, transform: 'translateX(0px)', offset: (arrive - 26) / duration, easing: 'cubic-bezier(.18,.52,.33,1)' },
+    { opacity: 1, transform: `translateX(${dir * -10}px)`, offset: (arrive + 28) / duration },
+    { opacity: 0, transform: `translateX(${dir * -10}px)`, offset: 1 },
+  ], timing));
+  const clear = () => {
+    window.removeEventListener('resize', clear);
+    window.removeEventListener('scroll', clear, true);
+    layer.remove();
+    for (const running of [anim, ...close]) if (running.playState !== 'finished' && running.playState !== 'idle') running.cancel();
+  };
+  anim.onfinish = clear;
+  window.addEventListener('resize', clear, { once: true, passive: true });
+  window.addEventListener('scroll', clear, { once: true, capture: true, passive: true });
+  return clear;
+}
+
+/** Physical deck pickup, short lift, neutral back → face, and final seating. */
 export function animateDrawCard(
   motionEl: HTMLElement | null,
   flipperEl: HTMLElement | null,
   slotEl: HTMLElement | null,
   origin: { x: number; y: number },
   delayMs: number,
+  receive = true,
 ): () => void {
   if (!canAnimate(motionEl) || !canAnimate(flipperEl) || !slotEl) return () => {};
   const dest = slotEl.getBoundingClientRect();
   if (!dest.width || !dest.height) return () => {};
   const dx = origin.x - (dest.left + dest.width / 2);
   const dy = origin.y - (dest.top + dest.height / 2);
-
-  const flyAnim = motionEl.animate(
-    [
-      { transform: `translate(${dx}px, ${dy}px) scale(0.42)`, opacity: 0 },
-      { transform: `translate(${dx * 0.52}px, ${dy * 0.45 - 40}px) scale(0.84)`, opacity: 1, offset: 0.45 },
-      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-    ],
-    { duration: 340, delay: delayMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
-  );
-
-  const flipAnim = flipperEl.animate(
-    [
-      { transform: 'rotateY(180deg)' },
-      { transform: 'rotateY(180deg)', offset: 0.34 },
-      { transform: 'rotateY(0deg)', offset: 0.85 },
-      { transform: 'rotateY(0deg)' },
-    ],
-    { duration: 340, delay: delayMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
-  );
-
-  let timer: number | undefined;
-  flyAnim.onfinish = () => {
-    slotEl.classList.add('wcw-card-landed');
-    timer = window.setTimeout(() => slotEl.classList.remove('wcw-card-landed'), 280);
-  };
-
+  const at = (x: number, y: number, scale: number, angle: number) => `translate(${x}px, ${y}px) scale(${scale}) rotate(${angle}deg)`;
+  const options: KeyframeAnimationOptions = { duration: HAND_DRAW_MS, delay: delayMs, easing: 'linear', fill: 'backwards' };
+  slotEl.setAttribute('data-review-drawing', '');
+  const flight = motionEl.animate([
+    { transform: at(dx, dy, .56, 0), opacity: delayMs ? 0 : 1, offset: 0 },
+    // A later card stays in the existing deck stack until its own takeoff.
+    { transform: at(dx, dy, .56, 0), opacity: 1, offset: .012 },
+    { transform: at(dx - 4, dy - 12, .66, -3), opacity: 1, offset: .22, easing: 'cubic-bezier(.18,.68,.36,1)' },
+    { transform: at(dx * .38, dy - 17, .98, 2), opacity: 1, offset: .52, easing: 'cubic-bezier(.19,.68,.28,1)' },
+    { transform: at(1, -8, 1.06, -1), opacity: 1, offset: .75, easing: 'cubic-bezier(.24,.73,.30,1)' },
+    { transform: at(0, 2, 1.01, 0), opacity: 1, offset: .91 },
+    { transform: at(0, 0, 1, 0), opacity: 1, offset: 1 },
+  ], options);
+  const flip = flipperEl.animate([
+    { transform: 'rotateY(180deg)', offset: 0 },
+    { transform: 'rotateY(180deg)', offset: .34, easing: 'cubic-bezier(.24,.5,.7,1)' },
+    { transform: 'rotateY(94deg)', offset: .53 },
+    { transform: 'rotateY(0deg)', offset: .73 },
+    { transform: 'rotateY(0deg)', offset: 1 },
+  ], options);
+  const clearCue = receive ? receivingSlot(slotEl, dest, delayMs) : () => {};
+  const landed = () => slotEl.removeAttribute('data-review-drawing');
+  flight.onfinish = landed;
   return () => {
-    flyAnim.cancel();
-    flipAnim.cancel();
-    if (timer !== undefined) window.clearTimeout(timer);
-    slotEl.classList.remove('wcw-card-landed');
+    flight.onfinish = null;
+    flight.cancel();
+    flip.cancel();
+    clearCue();
+    landed();
   };
 }
 

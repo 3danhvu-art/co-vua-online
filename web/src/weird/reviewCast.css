@@ -1,0 +1,29 @@
+.wcw-review-cast {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 103;
+  isolation: isolate;
+  user-select: none;
+}
+.wcw-review-cast .wcw-review-cast-art {
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.wcw-review-cast-face {
+  position: fixed;
+  pointer-events: none;
+  transform-origin: center;
+  backface-visibility: hidden;
+  z-index: 1;
+  will-change: transform, opacity;
+}
+.wcw-review-cast-face .wcw-card-face {
+  animation: none !important;
+  box-sizing: border-box;
+  background: var(--review-cast-card-bg);
+  border-radius: 2px;
+  transform: none;
+}

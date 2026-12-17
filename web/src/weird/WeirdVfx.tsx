@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { APPROVED_CARD_SHOTS, warmApprovedCard, warmApprovedCards } from '../vfx/approvedCards';
 import { supportPose } from '../vfx/approvedCardsSupport';
 import type { CardLoop, CardShot } from './cardPresentation';
-import { CARD_CAST_MS, isReducedMotion } from './cardMotion';
+import { isReducedMotion } from './cardMotion';
 import type { Color, WeirdState } from 'shared';
 import { soundManager } from '../audio/soundManager';
 import type { WeirdSfxName } from '../audio/themes';
@@ -17,7 +17,7 @@ import { type Loop, loopsOf, type Shot, warningsOf } from './vfxPlan';
 import { shotTiming } from './weirdSfx';
 
 export type VfxShots = { id: number; shots: readonly (Shot|CardShot)[]; sounds?: readonly WeirdSfxName[];
-  cardCastStart?: number; fogCast?: boolean; fogEntrance?: boolean; terrainDelay?: readonly string[];
+  cardCastAt?: number; fogCast?: boolean; fogEntrance?: boolean; terrainDelay?: readonly string[];
 };
 const noLoops: readonly CardLoop[]=[];
 const cardName=(name:string)=>Object.hasOwn(APPROVED_CARD_SHOTS,name);
@@ -163,7 +163,7 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
     const currentGeneration = generation.current;
     const cardAbort=new AbortController();
     activeCards.current=cardAbort;
-    const cardAt=Math.max(startAt,(shots.cardCastStart??(startAt-CARD_CAST_MS))+CARD_CAST_MS);
+    const cardAt=Math.max(startAt,shots.cardCastAt??startAt);
     const names=shots.shots.filter(s=>cardName(s.name)).map(s=>s.name);
     if(!quiet && (names.length||shots.fogCast))setCardDebug([...new Set([...names,...(shots.fogCast?['card.fog']:[])])].join(' '));
     turnStart.current = startAt;
@@ -238,7 +238,7 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
       if(loop.name.startsWith('weather.')) startAt=Math.max(startAt,delayedWeather.current.get(loop.squares[0])??0);
       if(approved && !previous.has(key) && loop.epoch===shots?.id && turnStart.current!==undefined) {
         const hold=loop.name==='status.card.stun'?1000:loop.name==='status.card.chill'?460:loop.name==='status.card.weaken'?1200:loop.name==='card.halo'?760:0;
-        startAt=Math.max(startAt,(shots?.cardCastStart??(now-CARD_CAST_MS))+CARD_CAST_MS)+hold;
+        startAt=Math.max(startAt,shots?.cardCastAt??now)+hold;
       }
       next.set(key, startAt);
       if (!loop.sprite) return void stops.push(startAmbient(t, loop.name, loop.squares, board(box), { startAt }));

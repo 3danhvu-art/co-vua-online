@@ -140,12 +140,13 @@ type Props = {
   onDragPreview?(hand: number | null): void;
   onCancel?(): void;
   liveStep?: number | null;
+  handRemovedIndex?: number;
   children(slots?: WeirdCardSlots): ReactNode;
 };
 
 /** Tay bài (tối đa 5) + năng lượng x/3, bộ còn N, đã đánh x/10, hàng chờ đổi, bài đối thủ (số lá, danh sách 20 lá). */
 export default function CardPanel({
-  state, side, selected, onSelect, onSwap, disabled, cardMode = null, onCastOn, onDragPreview, onCancel, liveStep = null, children,
+  state, side, selected, onSelect, onSwap, disabled, cardMode = null, onCastOn, onDragPreview, onCancel, liveStep = null, handRemovedIndex, children,
 }: Props) {
   const { t } = useLocale();
   const [swapping, setSwapping] = useState(false);
@@ -196,6 +197,7 @@ export default function CardPanel({
           deckCount={mine.deck.length}
           playedCount={mine.played}
           queueCount={mine.queue.length}
+          handRemovedIndex={handRemovedIndex}
           cardMode={cardMode}
           onPlay={(i) => { if (!reasons[i]) onSelect(i); }}
           onCastOn={onCastOn}
