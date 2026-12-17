@@ -1,0 +1,94 @@
+{
+  "scope": "auxiliary Linux native PostgreSQL 17.12 SQL; DB30 only; Node 22.24.0; 30/30 migration hashes",
+  "firstRun": {
+    "exit": 1,
+    "qualified": [
+      "WP08"
+    ],
+    "setupStops": {
+      "WP09": "23505 duplicate synthetic display name before business calls",
+      "WP10": "23505 duplicate synthetic display name before business calls"
+    }
+  },
+  "continuation": {
+    "exit": 0,
+    "qualified": [
+      "WP09",
+      "WP10"
+    ],
+    "WP08Repeated": false
+  },
+  "shared": {
+    "startWallets": [
+      60000,
+      0
+    ],
+    "gameRewards": [
+      25,
+      25
+    ],
+    "eloBeforeAfter": [
+      1200,
+      1200
+    ],
+    "gameRows": 1,
+    "clock": "20 ply agreement 5+3 retained",
+    "review": "synthetic SQL result with 14 positions; no actual Stockfish",
+    "walletMatchesLedger": true,
+    "unchangedSameIdReceiptAndState": true
+  },
+  "cases": [
+    {
+      "id": "WP08",
+      "kind": "bundle",
+      "status": "PASS",
+      "statementBodyOverlap": true,
+      "clientOverlap": true,
+      "debit": -32000,
+      "refund": 0,
+      "wallets": [
+        28025,
+        25
+      ],
+      "items": 6,
+      "skins": 1
+    },
+    {
+      "id": "WP09",
+      "kind": "item",
+      "status": "PASS",
+      "statementBodyOverlap": true,
+      "clientOverlap": true,
+      "debit": -4000,
+      "refund": 0,
+      "wallets": [
+        56025,
+        25
+      ],
+      "items": 1,
+      "skins": 0
+    },
+    {
+      "id": "WP10",
+      "kind": "chest",
+      "status": "PASS",
+      "statementBodyOverlap": true,
+      "clientOverlap": true,
+      "debit": -5000,
+      "refund": 0,
+      "wallets": [
+        55025,
+        25
+      ],
+      "items": 1,
+      "skins": 0
+    }
+  ],
+  "limits": "Statement body overlap is not a lock graph or overlapping commits. No positive refund, GoTrue, PostgREST, Stockfish or browser in this lane. Not a historical deadlock recovery.",
+  "sourceLogsSha256": {
+    "initial": "b2e223a9280da8a10c46ac81b03db9ce740c06455b40f522d701233865dbd138",
+    "continuation": "5e8b841a9d8c16705f920e19474440321bf846338e321a4a38f8c08b8cf0c74f",
+    "combinedSanitized": "20301afc40059298c72001cdbf4ac741d4bbca82f203f6886b0ecf2096e0996c"
+  },
+  "ownedCleanup": true
+}

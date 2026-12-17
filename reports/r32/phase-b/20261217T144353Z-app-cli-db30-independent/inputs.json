@@ -1,0 +1,172 @@
+{
+  "coordinator": "b73a2dccb136ed398f52a5c290b5c1c13ed77b9e",
+  "sourceReport": "e5b2e69e70f711cce5d00ea3f8ba964720e84547",
+  "publishedArtifacts": [
+    {
+      "file": "adjusted-db29-native.tap",
+      "sha256": "b04eee9101cdfd47393709822d031558d904ed6563e0d5c44468be398c59da35",
+      "matched": true,
+      "gitBlob": "c439cdbbfad7f81d66fcfede4c48ef611a21fc06"
+    },
+    {
+      "file": "adjusted-db30-native.tap",
+      "sha256": "ffc3f286d17789367de56784309bf864fcb97efb4f4b0535c84e20c72bf8cc0f",
+      "matched": true,
+      "gitBlob": "21cf652951b50e1c39718b35805344aea2bd1df2"
+    },
+    {
+      "file": "combined-apply-check.txt",
+      "sha256": "a0ed305056feb3a2cab7dfa24f47c77ba9e6a6bce940219d46b9f9f7576498ec",
+      "matched": true,
+      "gitBlob": "6e127e66208ef0c1dbe17e25a215158d0929d267"
+    },
+    {
+      "file": "db29.sha256",
+      "sha256": "4ef5633eb35f4ff4715ef777c66b503304b79970b1fc32404de81f6783d372c4",
+      "matched": true,
+      "gitBlob": "732ad4049d55f590a2c65d402ac1cde8b90fb1c8"
+    },
+    {
+      "file": "db30-native-ordinary.tap",
+      "sha256": "090aba68f791aa9ed5c16a5c8a3302a5a7dd7f078244704357e6a67252533056",
+      "matched": true,
+      "gitBlob": "1641516897a2ce7c2eca35713cdb4b15671f44fe"
+    },
+    {
+      "file": "db30-shop-full-pglite.tap",
+      "sha256": "cdc57daa6768d794f4a0db26baaad2ef080650de708047a700e4d1737b5d95e6",
+      "matched": true,
+      "gitBlob": "9ca5d59d7975573c9e34ec55283dd211719f4980"
+    },
+    {
+      "file": "db30.sha256",
+      "sha256": "babf9d19d032e1b3615b395d610317785200ce82ba998e6b9d0dd63cb523abde",
+      "matched": true,
+      "gitBlob": "a90085d1f5c296492aa0c093134a06e5f908d5d8"
+    },
+    {
+      "file": "exit-codes.txt",
+      "sha256": "2a50f5e6b87b641d9d26c537e58c4d6449815617942a53924fa571963bd2325d",
+      "matched": true,
+      "gitBlob": "afd3080345bf823709ecf01564ef956791a303f3"
+    },
+    {
+      "file": "final-artifact-hashes.txt",
+      "sha256": "f6ed449c1ce11efb71cfc887c99dab47751c970f28f49bddf168c95ed9b895f6",
+      "matched": true,
+      "gitBlob": "957783cde13eca88579bf196912d56a9a72523ec"
+    },
+    {
+      "file": "gate01-upgrade-lineages.json",
+      "sha256": "fa6e6c6ca3ccbabaf111004e6a5b85a6cbce5fcc0e791ae7c6f5c1744c32db5d",
+      "matched": true,
+      "gitBlob": "720c915b4b95052d2eb477cc01af483e57decc11"
+    },
+    {
+      "file": "loopback-only.py",
+      "sha256": "c88a7ccf23ba3e37e73bf04e580659ad04041c0f9f975eea6ad905d6019c9d3b",
+      "matched": true,
+      "gitBlob": "25bec400cd1c035d9a54c5dfe4a6c9981ca4fbed"
+    },
+    {
+      "file": "matrix.tsv",
+      "sha256": "a5d8034d430cc866ad5e5a45b74351acd35e8b4a7c65e2eddc61dd3a6b41fdf1",
+      "matched": true,
+      "gitBlob": "0d927f2d448d1c75a15ce5720250d307bb91ce00"
+    },
+    {
+      "file": "original-db29-native.tap",
+      "sha256": "cbc94587afdbf242adce215970e6433ceeabda26ca6469873c081fad01c1864b",
+      "matched": true,
+      "gitBlob": "7b83007e7059d6f18b70838092a7b0088bc2d149"
+    },
+    {
+      "file": "original-db29-shop-pglite.tap",
+      "sha256": "86b1fc59ea6db7ab4dab4be3f91e2892b2bd5c3a681d08dfdf90f583fe69276c",
+      "matched": true,
+      "gitBlob": "bfc4a812f7e7f53a5d70e29c205f39a93fd283b3"
+    },
+    {
+      "file": "original-db30-native.tap",
+      "sha256": "dc590a35a3f5c5350d2d6a663673536408bea29eabce57b36815182467a01033",
+      "matched": true,
+      "gitBlob": "e3d78e22dede1e9f97926c1f504dc54094be3254"
+    },
+    {
+      "file": "original-db30-shop-pglite.tap",
+      "sha256": "e798592877095e2e2aa962493f936251778e35be5d527986750725510259bfc2",
+      "matched": true,
+      "gitBlob": "e8f59110c0e6c8bdce98932184eb9f8f9fee6fb9"
+    },
+    {
+      "file": "patch-apply-check.txt",
+      "sha256": "057443d8b1a1a34856daf9c32d2fff1bb6729b4bb11c59dfa4a8c800ea788fd9",
+      "matched": true,
+      "gitBlob": "dc85c3148b83bba176bf20116e2b4b6942406c6d"
+    },
+    {
+      "file": "report.md",
+      "sha256": "587849e0bce85abec4c66b5d4d9c71d4492470ad42c54194922b00f7c22986ed",
+      "matched": true,
+      "gitBlob": "6a1987288f5bf7af49471a88e435b76fe5a09833"
+    },
+    {
+      "file": "rollback-trigger.qa.sql",
+      "sha256": "5321eb4fb19e8de298737214c9a073cc4c9010b2b5782a182b5322f4e5216dbf",
+      "matched": true,
+      "gitBlob": "9161e33222e16fae8d45d4160feed0006951aa2c"
+    },
+    {
+      "file": "runtime.txt",
+      "sha256": "b14dc975f4a2e25581d514e33e8840dd87e3809167955f4eaf491dd889d7f0a1",
+      "matched": true,
+      "gitBlob": "6230d1e3dc18beea9802713ae168214c66c6d049"
+    },
+    {
+      "file": "shop-full-chain.qa.cjs",
+      "sha256": "ef5f0a0709348bef06e537430605c019c9cc25a127a3f3a0a7ba819195cb6bc7",
+      "matched": true,
+      "gitBlob": "f7bfc222cb8ae1d082dd94e7a4ffdef28960624c"
+    },
+    {
+      "file": "verify-wallet.qa.cjs",
+      "sha256": "c06e4aff5cf5d5445d22356d75828b695d97b9b3f2a93f57362626d53d0acf0e",
+      "matched": true,
+      "gitBlob": "4d67b1affc74767e76718ed7e61eb2b39a8ed857"
+    },
+    {
+      "file": "wallet-lock-proposal.patch",
+      "sha256": "380710cafa9eb07a8140eb658ae692707956691e915238c3a56849659c6008e3",
+      "matched": true,
+      "gitBlob": "a4d0d823f618874e60006328c10541b838ae1199"
+    },
+    {
+      "file": "wallet-upgrade-fixture-only.patch",
+      "sha256": "ac6fa4bb7bd83625cfa7ab00160e646228691b0ae0d35f6f00921f7f311dcc1a",
+      "matched": true,
+      "gitBlob": "278e32922581796ab88c0a5daf91f1ed6c39d033"
+    }
+  ],
+  "scratchTree": {
+    "trees": [
+      "8d52f57c4cbf12544d05133ce9c9e765b29b46d9",
+      "a3071df28f64d4872b6010f31ce6ca1bd755ef8f",
+      "48fdd2ff4c8f5f39ec7cc9c6d68189a0ba02d6ca"
+    ],
+    "sql30Blob": "a6e950f211a040e648f66473f7a146055f76c420",
+    "ordinaryInputFiles": 42,
+    "migrationHashes": 30,
+    "patchChecks": "separate and sequential PASS",
+    "changes": [
+      "A\tsupabase/migrations/20261217020000_wallet_settlement_profile_lock.sql",
+      "A\tsupabase/tests/gate01-upgrade-lineages.json",
+      "M\tsupabase/tests/gate01-upgrade.test.cjs"
+    ]
+  },
+  "routine": {
+    "oldAndRollbackEqual": true,
+    "bodyDiffOnlyDefensiveLock": true
+  },
+  "sql30Sha256": "314eeb546f2f5cdb7b9a6b6b8e2602c3d00b3b14ba327444d91c2a59d811fbee",
+  "limitations": "Test-only objects. Windows archive initially produced different blob IDs due to line ending checkout, rejected before any application; rebuilt using Git raw blob bytes. Git verification is not environment migration-ledger verification."
+}

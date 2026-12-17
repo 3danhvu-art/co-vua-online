@@ -1,0 +1,201 @@
+{
+  "candidateTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "sql30Sha256": "314eeb546f2f5cdb7b9a6b6b8e2602c3d00b3b14ba327444d91c2a59d811fbee",
+  "scope": "Windows Docker, DB30 isolated, native Postgres, GoTrue, PostgREST, exact R3.2 server worker, actual Stockfish",
+  "fixture": "Known legal draw SAN via native recorder, authenticated history and wallet readbacks, one ordinary bundle purchase. Browser/match sockets not exercised.",
+  "observation": "A single purchase after the durable intake acknowledgment; no worker-state observation before purchase, barriers, induced delays, locks, retries to obtain overlap, fault injection or DB29 tests.",
+  "concurrency": "Gateway RPC windows are measured passively. Database SQL/transaction overlap is not measured.",
+  "cases": [
+    {
+      "name": "19-ply-draw",
+      "status": "PASS",
+      "ref": "17115031aaa1",
+      "receipt": {
+        "http": 200,
+        "exactIdentity": true
+      },
+      "history": {
+        "rows": 1,
+        "plies": 19,
+        "clock": "5+3",
+        "review": "pending",
+        "positions": 0,
+        "settlement": "ineligible",
+        "rated": false,
+        "elo": [
+          1200,
+          1200,
+          1200,
+          1200
+        ]
+      },
+      "wallets": [
+        0,
+        0
+      ],
+      "rewards": 0,
+      "sameId": {
+        "http": 200,
+        "exactIdentity": true
+      },
+      "authenticatedLedgers": [
+        {
+          "wallet": 0,
+          "ledgerRows": 0,
+          "items": 0,
+          "skins": 0
+        },
+        {
+          "wallet": 0,
+          "ledgerRows": 0,
+          "items": 0,
+          "skins": 0
+        }
+      ],
+      "historyAfterRetry": {
+        "rows": 1,
+        "plies": 19,
+        "clock": "5+3",
+        "review": "reviewed",
+        "positions": 13,
+        "settlement": "ineligible",
+        "rated": false,
+        "elo": [
+          1200,
+          1200,
+          1200,
+          1200
+        ]
+      },
+      "stableThroughWholeRun": true
+    },
+    {
+      "name": "20-ply-draw-same-wallet-bundle",
+      "status": "PASS",
+      "sku": "minimalist",
+      "price": 32000,
+      "before": [
+        60000,
+        0
+      ],
+      "receipt": {
+        "http": 200,
+        "exactIdentity": true
+      },
+      "purchase": {
+        "http": 200,
+        "returnedWallet": 28000
+      },
+      "worker": {
+        "gameAlias": "fa08bea63851",
+        "claims": 1,
+        "attempts": 1,
+        "completions": 1,
+        "positions": 14
+      },
+      "gatewayIntervals": {
+        "status": "SEQUENTIAL RPC",
+        "overlapMs": 0,
+        "dbStatementOverlap": "NOT MEASURED"
+      },
+      "polls": 29,
+      "final": {
+        "buyer": {
+          "balance": 28025,
+          "purchases": 1,
+          "debit": 32000,
+          "refunds": 0,
+          "refund": 0,
+          "rows": [
+            {
+              "reason": "admin",
+              "delta": 60000,
+              "refAlias": "93970e5d6b9c"
+            },
+            {
+              "reason": "purchase",
+              "delta": -32000,
+              "refAlias": "ff6d901b7af9"
+            },
+            {
+              "reason": "game_result",
+              "delta": 25,
+              "refAlias": "fa08bea63851"
+            }
+          ],
+          "skins": [
+            "minimalist"
+          ],
+          "items": [
+            "avatar:minimal-king",
+            "frame:minimal",
+            "minimalist:background",
+            "minimalist:board",
+            "minimalist:frame",
+            "minimalist:pieces"
+          ]
+        },
+        "opponent": {
+          "balance": 25,
+          "purchases": 0,
+          "debit": 0,
+          "refunds": 0,
+          "refund": 0,
+          "rows": [
+            {
+              "reason": "game_result",
+              "delta": 25,
+              "refAlias": "fa08bea63851"
+            }
+          ],
+          "skins": [],
+          "items": []
+        }
+      },
+      "history": {
+        "rows": 1,
+        "plies": 20,
+        "clock": "5+3",
+        "review": "reviewed",
+        "positions": 14,
+        "settlement": "confirmed",
+        "rated": true,
+        "elo": [
+          1200,
+          1200,
+          1200,
+          1200
+        ]
+      },
+      "sameIdAfterSettlement": {
+        "http": 200,
+        "exactIdentity": true
+      },
+      "authenticatedLedgers": [
+        {
+          "wallet": 28025,
+          "ledgerRows": 3,
+          "items": 6,
+          "skins": 1
+        },
+        {
+          "wallet": 25,
+          "ledgerRows": 1,
+          "items": 0,
+          "skins": 0
+        }
+      ],
+      "stable10s": true
+    }
+  ],
+  "health": {
+    "db": 30,
+    "scope": "isolated",
+    "workerReady": true
+  },
+  "naturalDeadlockRecovery": "NOT RUN; no observed 40P01. No fault or overlap was induced.",
+  "outcome": "PASS",
+  "sourceLogSha256": "7ecfc61dc1a6c25e941aa94dbe1ac8447c25e7e451fa6a6a3cc22c7650cb8d96",
+  "runtime": "Windows Docker internal network, CLI under in-container loopback, no host-published ports",
+  "wsUi": "NOT RUN"
+}

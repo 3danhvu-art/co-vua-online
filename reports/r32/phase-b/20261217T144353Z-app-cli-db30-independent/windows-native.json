@@ -1,0 +1,875 @@
+{
+  "runtime": {
+    "image": "public.ecr.aws/supabase/postgres:17.12.0.006",
+    "imageId": "sha256:1fe65f6411963e7aee04b9bbf4dbec784879cf179e447ca54b040454bb01e6a7",
+    "serverVersion": 170012,
+    "fsync": true,
+    "fullPageWrites": true,
+    "synchronousCommit": true
+  },
+  "scope": "Native PostgreSQL SQL procedures + review fixture with real database roles; no Worker, UI, HTTP auth, concurrency or incident reproduction.",
+  "isolation": "Windows Docker desktop-linux, owned labeled named volumes and containers, network none, no ports; synthetic users only.",
+  "cases": [
+    {
+      "lane": "clean",
+      "status": "PASS",
+      "appliedCount": 30,
+      "roles": {
+        "rls": {
+          "games": true,
+          "wallets": true,
+          "profiles": true,
+          "user_items": true,
+          "user_skins": true,
+          "wpoint_ledger": true
+        },
+        "rpc": [
+          [
+            "claim_engine_review",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "complete_engine_review",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "defer_engine_review",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "record_game",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "record_game_durable",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "renew_engine_review",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "resolve_match_reward",
+            false,
+            false,
+            true,
+            false
+          ]
+        ],
+        "tables": [
+          [
+            "anon",
+            false,
+            false
+          ],
+          [
+            "authenticated",
+            true,
+            false
+          ],
+          [
+            "service_role",
+            true,
+            false
+          ]
+        ],
+        "gameWriteCols": {
+          "anon": 0,
+          "service_role": 0,
+          "authenticated": 0
+        }
+      },
+      "initialFunction": {
+        "acl": "{supabase_admin=X/supabase_admin,postgres=X/supabase_admin}",
+        "owner": "supabase_admin",
+        "config": [
+          "search_path=\"\""
+        ],
+        "trigger": "CREATE TRIGGER apply_match_settlement BEFORE INSERT OR UPDATE OF engine_status, settlement_status ON public.games FOR EACH ROW EXECUTE FUNCTION apply_match_settlement()",
+        "triggerOn": "O",
+        "securityDefiner": true,
+        "rawDefinitionSha256": "91c5db516ab842902bd342d54e629ea20d39b75c59e6ea4d5756aeaed921856b",
+        "bodySha256": "fb267be2a36fd217ae99c8909bf28376f399c84cb73439e5cfc78823296ccd0d"
+      },
+      "shop": {
+        "sku": "minimalist",
+        "price": 32000,
+        "balance": 28000,
+        "entitlements": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ]
+      },
+      "paidBefore": null,
+      "before": {
+        "games": {
+          "B": {
+            "elo": [
+              1200,
+              1200,
+              1200,
+              1200
+            ],
+            "clock": "5+3",
+            "moves": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bb5",
+              "a6",
+              "Ba4",
+              "Nf6",
+              "O-O",
+              "Be7",
+              "Re1",
+              "b5",
+              "Bb3",
+              "d6",
+              "c3",
+              "O-O",
+              "h3",
+              "Nb8",
+              "d4",
+              "Nbd7"
+            ],
+            "rated": false,
+            "engine": "pending",
+            "reason": "agreement",
+            "status": "pending",
+            "winner": null,
+            "attempts": 0,
+            "positions": 0
+          }
+        },
+        "people": {
+          "ab": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          },
+          "aw": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          },
+          "bb": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          },
+          "bw": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          },
+          "shop": {
+            "rows": [
+              [
+                "admin",
+                60000,
+                60000,
+                null
+              ],
+              [
+                "purchase",
+                -32000,
+                28000,
+                null
+              ]
+            ],
+            "skins": [
+              "minimalist"
+            ],
+            "rating": 1200,
+            "balance": 28000,
+            "entitlements": [
+              "avatar:minimal-king",
+              "frame:minimal",
+              "minimalist:background",
+              "minimalist:board",
+              "minimalist:frame",
+              "minimalist:pieces"
+            ]
+          },
+          "outsider": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          }
+        },
+        "gameCount": 1
+      },
+      "upgrade": null,
+      "restart": {
+        "containerRestartObserved": true,
+        "newPostmasterStarted": true,
+        "persistentOwnedVolume": true
+      },
+      "rlsActual": {
+        "participantGames": 1,
+        "outsiderGames": 0,
+        "walletsOwnOnly": true
+      },
+      "retryPendingUnchanged": true,
+      "confirmed": {
+        "games": {
+          "B": {
+            "elo": [
+              1200,
+              1200,
+              1200,
+              1200
+            ],
+            "clock": "5+3",
+            "moves": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bb5",
+              "a6",
+              "Ba4",
+              "Nf6",
+              "O-O",
+              "Be7",
+              "Re1",
+              "b5",
+              "Bb3",
+              "d6",
+              "c3",
+              "O-O",
+              "h3",
+              "Nb8",
+              "d4",
+              "Nbd7"
+            ],
+            "rated": true,
+            "engine": "reviewed",
+            "reason": "agreement",
+            "status": "confirmed",
+            "winner": null,
+            "attempts": 1,
+            "positions": 14
+          }
+        },
+        "people": {
+          "ab": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          },
+          "aw": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          },
+          "bb": {
+            "rows": [
+              [
+                "game_result",
+                25,
+                25,
+                "B"
+              ]
+            ],
+            "skins": [],
+            "rating": 1200,
+            "balance": 25,
+            "entitlements": []
+          },
+          "bw": {
+            "rows": [
+              [
+                "game_result",
+                25,
+                25,
+                "B"
+              ]
+            ],
+            "skins": [],
+            "rating": 1200,
+            "balance": 25,
+            "entitlements": []
+          },
+          "shop": {
+            "rows": [
+              [
+                "admin",
+                60000,
+                60000,
+                null
+              ],
+              [
+                "purchase",
+                -32000,
+                28000,
+                null
+              ]
+            ],
+            "skins": [
+              "minimalist"
+            ],
+            "rating": 1200,
+            "balance": 28000,
+            "entitlements": [
+              "avatar:minimal-king",
+              "frame:minimal",
+              "minimalist:background",
+              "minimalist:board",
+              "minimalist:frame",
+              "minimalist:pieces"
+            ]
+          },
+          "outsider": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          }
+        },
+        "gameCount": 1
+      },
+      "retryConfirmedUnchanged": true,
+      "rollback": null,
+      "ownedCleanup": true
+    },
+    {
+      "lane": "populated",
+      "status": "PASS",
+      "appliedCount": 30,
+      "roles": {
+        "rls": {
+          "games": true,
+          "wallets": true,
+          "profiles": true,
+          "user_items": true,
+          "user_skins": true,
+          "wpoint_ledger": true
+        },
+        "rpc": [
+          [
+            "claim_engine_review",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "complete_engine_review",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "defer_engine_review",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "record_game",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "record_game_durable",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "renew_engine_review",
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            "resolve_match_reward",
+            false,
+            false,
+            true,
+            false
+          ]
+        ],
+        "tables": [
+          [
+            "anon",
+            false,
+            false
+          ],
+          [
+            "authenticated",
+            true,
+            false
+          ],
+          [
+            "service_role",
+            true,
+            false
+          ]
+        ],
+        "gameWriteCols": {
+          "anon": 0,
+          "service_role": 0,
+          "authenticated": 0
+        }
+      },
+      "initialFunction": {
+        "acl": "{supabase_admin=X/supabase_admin,postgres=X/supabase_admin}",
+        "owner": "supabase_admin",
+        "config": [
+          "search_path=\"\""
+        ],
+        "trigger": "CREATE TRIGGER apply_match_settlement BEFORE INSERT OR UPDATE OF engine_status, settlement_status ON public.games FOR EACH ROW EXECUTE FUNCTION apply_match_settlement()",
+        "triggerOn": "O",
+        "securityDefiner": true,
+        "rawDefinitionSha256": "108fa672b700c184eb19489e73aa7ee0dca059bd2c6c778ca65a8129fa6a66b9",
+        "bodySha256": "02cd7ba1d1b9c1752981c94ae186ba91cc904f0c5e280e0f480fd34b830a0029"
+      },
+      "shop": {
+        "sku": "minimalist",
+        "price": 32000,
+        "balance": 28000,
+        "entitlements": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ]
+      },
+      "paidBefore": {
+        "sameGame": true,
+        "claimAttempts": 1,
+        "positions": 14,
+        "reviewSource": "fixed synthetic SQL fixture, not Stockfish"
+      },
+      "before": {
+        "games": {
+          "A": {
+            "elo": [
+              1200,
+              1216,
+              1200,
+              1184
+            ],
+            "clock": "5+3",
+            "moves": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bb5",
+              "a6",
+              "Ba4",
+              "Nf6",
+              "O-O",
+              "Be7",
+              "Re1",
+              "b5",
+              "Bb3",
+              "d6",
+              "c3",
+              "O-O",
+              "h3",
+              "Nb8",
+              "d4",
+              "Nbd7"
+            ],
+            "rated": true,
+            "engine": "reviewed",
+            "reason": "resign",
+            "status": "confirmed",
+            "winner": "w",
+            "attempts": 1,
+            "positions": 14
+          },
+          "B": {
+            "elo": [
+              1200,
+              1200,
+              1200,
+              1200
+            ],
+            "clock": "5+3",
+            "moves": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bb5",
+              "a6",
+              "Ba4",
+              "Nf6",
+              "O-O",
+              "Be7",
+              "Re1",
+              "b5",
+              "Bb3",
+              "d6",
+              "c3",
+              "O-O",
+              "h3",
+              "Nb8",
+              "d4",
+              "Nbd7"
+            ],
+            "rated": false,
+            "engine": "pending",
+            "reason": "agreement",
+            "status": "pending",
+            "winner": null,
+            "attempts": 0,
+            "positions": 0
+          }
+        },
+        "people": {
+          "ab": {
+            "rows": [
+              [
+                "game_result",
+                10,
+                10,
+                "A"
+              ]
+            ],
+            "skins": [],
+            "rating": 1184,
+            "balance": 10,
+            "entitlements": []
+          },
+          "aw": {
+            "rows": [
+              [
+                "game_result",
+                50,
+                50,
+                "A"
+              ]
+            ],
+            "skins": [],
+            "rating": 1216,
+            "balance": 50,
+            "entitlements": []
+          },
+          "bb": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          },
+          "bw": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          },
+          "shop": {
+            "rows": [
+              [
+                "admin",
+                60000,
+                60000,
+                null
+              ],
+              [
+                "purchase",
+                -32000,
+                28000,
+                null
+              ]
+            ],
+            "skins": [
+              "minimalist"
+            ],
+            "rating": 1200,
+            "balance": 28000,
+            "entitlements": [
+              "avatar:minimal-king",
+              "frame:minimal",
+              "minimalist:background",
+              "minimalist:board",
+              "minimalist:frame",
+              "minimalist:pieces"
+            ]
+          },
+          "outsider": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          }
+        },
+        "gameCount": 2
+      },
+      "upgrade": {
+        "acl": "{supabase_admin=X/supabase_admin,postgres=X/supabase_admin}",
+        "owner": "supabase_admin",
+        "config": [
+          "search_path=\"\""
+        ],
+        "trigger": "CREATE TRIGGER apply_match_settlement BEFORE INSERT OR UPDATE OF engine_status, settlement_status ON public.games FOR EACH ROW EXECUTE FUNCTION apply_match_settlement()",
+        "triggerOn": "O",
+        "securityDefiner": true,
+        "rawDefinitionSha256": "91c5db516ab842902bd342d54e629ea20d39b75c59e6ea4d5756aeaed921856b",
+        "bodySha256": "fb267be2a36fd217ae99c8909bf28376f399c84cb73439e5cfc78823296ccd0d",
+        "onlyExpectedBodyChanged": true,
+        "oidOwnerAclTriggerPreserved": true,
+        "roleAndRlsUnchanged": true,
+        "exactDataUnchanged": true
+      },
+      "restart": {
+        "containerRestartObserved": true,
+        "newPostmasterStarted": true,
+        "persistentOwnedVolume": true
+      },
+      "rlsActual": {
+        "participantGames": 1,
+        "outsiderGames": 0,
+        "walletsOwnOnly": true
+      },
+      "retryPendingUnchanged": true,
+      "confirmed": {
+        "games": {
+          "A": {
+            "elo": [
+              1200,
+              1216,
+              1200,
+              1184
+            ],
+            "clock": "5+3",
+            "moves": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bb5",
+              "a6",
+              "Ba4",
+              "Nf6",
+              "O-O",
+              "Be7",
+              "Re1",
+              "b5",
+              "Bb3",
+              "d6",
+              "c3",
+              "O-O",
+              "h3",
+              "Nb8",
+              "d4",
+              "Nbd7"
+            ],
+            "rated": true,
+            "engine": "reviewed",
+            "reason": "resign",
+            "status": "confirmed",
+            "winner": "w",
+            "attempts": 1,
+            "positions": 14
+          },
+          "B": {
+            "elo": [
+              1200,
+              1200,
+              1200,
+              1200
+            ],
+            "clock": "5+3",
+            "moves": [
+              "e4",
+              "e5",
+              "Nf3",
+              "Nc6",
+              "Bb5",
+              "a6",
+              "Ba4",
+              "Nf6",
+              "O-O",
+              "Be7",
+              "Re1",
+              "b5",
+              "Bb3",
+              "d6",
+              "c3",
+              "O-O",
+              "h3",
+              "Nb8",
+              "d4",
+              "Nbd7"
+            ],
+            "rated": true,
+            "engine": "reviewed",
+            "reason": "agreement",
+            "status": "confirmed",
+            "winner": null,
+            "attempts": 1,
+            "positions": 14
+          }
+        },
+        "people": {
+          "ab": {
+            "rows": [
+              [
+                "game_result",
+                10,
+                10,
+                "A"
+              ]
+            ],
+            "skins": [],
+            "rating": 1184,
+            "balance": 10,
+            "entitlements": []
+          },
+          "aw": {
+            "rows": [
+              [
+                "game_result",
+                50,
+                50,
+                "A"
+              ]
+            ],
+            "skins": [],
+            "rating": 1216,
+            "balance": 50,
+            "entitlements": []
+          },
+          "bb": {
+            "rows": [
+              [
+                "game_result",
+                25,
+                25,
+                "B"
+              ]
+            ],
+            "skins": [],
+            "rating": 1200,
+            "balance": 25,
+            "entitlements": []
+          },
+          "bw": {
+            "rows": [
+              [
+                "game_result",
+                25,
+                25,
+                "B"
+              ]
+            ],
+            "skins": [],
+            "rating": 1200,
+            "balance": 25,
+            "entitlements": []
+          },
+          "shop": {
+            "rows": [
+              [
+                "admin",
+                60000,
+                60000,
+                null
+              ],
+              [
+                "purchase",
+                -32000,
+                28000,
+                null
+              ]
+            ],
+            "skins": [
+              "minimalist"
+            ],
+            "rating": 1200,
+            "balance": 28000,
+            "entitlements": [
+              "avatar:minimal-king",
+              "frame:minimal",
+              "minimalist:background",
+              "minimalist:board",
+              "minimalist:frame",
+              "minimalist:pieces"
+            ]
+          },
+          "outsider": {
+            "rows": [],
+            "skins": [],
+            "rating": 1200,
+            "balance": 0,
+            "entitlements": []
+          }
+        },
+        "gameCount": 2
+      },
+      "retryConfirmedUnchanged": true,
+      "rollback": {
+        "restoredExactOriginalDefinition": true,
+        "keptOwnerAclTriggerOid": true,
+        "unchangedRowsAndLedger": true,
+        "sameIdRetriesUnchanged": true,
+        "restartAfter": {
+          "containerRestartObserved": true,
+          "newPostmasterStarted": true,
+          "persistentOwnedVolume": true
+        }
+      },
+      "ownedCleanup": true
+    }
+  ],
+  "priorHarnessStop": "Initial run stopped on its own test expectation for pending rated flag; this schema records pending as not rated, then marks eligible on confirmation. Original fixture logs retained. SQL unchanged.",
+  "sourceLogsSha256": {
+    "qualified": "6c24b95c71e3dbab80cdf4456eefa3e19a8429616387565b799a0a0ed3669658",
+    "retainedHarnessStop": "5be7f203bec02b4dbb341b4797b35d20d6ae899c21cc0ca864cd5d13d2e4700c"
+  }
+}

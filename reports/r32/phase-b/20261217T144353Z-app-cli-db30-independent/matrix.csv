@@ -1,0 +1,14 @@
+case,status,overlap,observed,evidence
+INPUTS,PASS,NA,24/24 artifacts and all 30 SQL bytes plus exact Git trees,inputs.json
+DB30-CLEAN-WINDOWS,PASS,sequential,clean rebuild plus real database restart and persisted fixture,windows-native.json
+DB29-DB30-POPULATED-WINDOWS,PASS,sequential,paid and pending games and Shop data unchanged through migration and restart,windows-native.json
+ROUTINE-ROLLBACK-WINDOWS,PASS,sequential,exact old function restored and committed data and retries preserved after restart,windows-native.json
+WP08-NATIVE-SQL,PASS,statement-body overlap,one -32000 debit and two +25 game rewards wallet 28025/25,native-overlap.json
+WP09-NATIVE-SQL,PASS,statement-body overlap,one -4000 debit and two +25 game rewards wallet 56025/25,native-overlap.json
+WP10-NATIVE-SQL,PASS,statement-body overlap,one -5000 debit and two +25 game rewards wallet 55025/25 no refund drawn,native-overlap.json
+WORKER-19-WINDOWS,PASS,sequential,true Stockfish 13 positions ineligible no reward,windows-worker.json
+WORKER-20-SAME-WALLET-WINDOWS,PASS,sequential RPC,true Stockfish 14 positions one buy and two rewards wallet 28025/25,windows-worker.json
+WORKER-SAME-WALLET-CONCURRENT,NOT RUN,no qualified overlapping pair,observed RPC overlap 0 ms and DB interval unmeasured,windows-worker.json
+POSITIVE-CHEST-REFUND-DB30,NOT RUN,NA,observed a new item only; no new trial/narrow scope,native-overlap.json
+HISTORICAL-40P01-RECOVERY,NOT RUN,NA,W04 failure kept; no targeted reproduction or new 40P01,report.md
+BROWSER-UI-SOCKET,NOT RUN,NA,CLI verified real Auth and PostgREST; no UI/socket trace,windows-worker.json
