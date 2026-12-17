@@ -42,6 +42,7 @@ export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: s
   shield: entry('shield', 'Shield', 'S'),
   recoil: entry('recoil', 'Phản Chấn', 'R'),
   break: entry('break', 'Break', 'Br'),
+  transpose: entry('transpose', 'Dịch Chuyển', 'DC'),
   jump: entry('jump', 'Jump', 'J'),
   boom: entry('boom', 'Pawn Boom', 'B'),
   confident: entry('confident', 'Pushing Confident', 'P'),

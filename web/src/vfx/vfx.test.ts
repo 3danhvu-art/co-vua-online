@@ -29,7 +29,7 @@ const SPRITE = {
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
 const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.break.recoil', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', 'status.burnout', ...Object.keys(STATUS)];
-const GUARD_SHOTS = ['ability.shield.step', 'ability.recoil', 'ability.recoil.pierced'];
+const GUARD_SHOTS = ['ability.shield.step', 'ability.recoil', 'ability.recoil.pierced', 'ability.transpose'];
 const GUARD_LOOPS = ['status.shield.step', 'status.recoil.lock'];
 const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n) && ![...GUARD_SHOTS, ...GUARD_LOOPS].includes(n));
 

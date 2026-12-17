@@ -79,7 +79,9 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
   const list = (ids: readonly string[]) => ids.map(name).join(', ');
   switch (event.type) {
     case 'move':
-      return moveText(event, t);
+      return event.kind === 'transpose' ? null : moveText(event, t);
+    case 'transpose':
+      return { text: t('events.transpose', name(event.piece), name(event.target), event.from, event.to), kind: 'ability' };
     case 'capture':
       // Quân Trợ Quân bị ăn khi đang giả dạng: lộ loại thật (spec 3.1).
       return {

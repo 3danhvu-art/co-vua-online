@@ -72,6 +72,7 @@ const PIECE_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' 
 
 /** Nút cho từng kiểu nước khi một ô đến được bằng nhiều cách. */
 const KIND_LABEL: Partial<Record<MoveKind, MessageKey>> = {
+  transpose: 'weirdBoard.kindTranspose',
   castle: 'weirdBoard.kindCastle',
   forceCastle: 'weirdBoard.kindForceCastle',
   bash: 'weirdBoard.kindBash',
@@ -268,9 +269,9 @@ export default function WeirdBoard({
         setChoice({ from, to, kinds: group });
         return false;
       }
-      if (group.length === 1 && kinds.length > 1) via = group[0];
+      if (group.length === 1 && (kinds.length > 1 || group[0] === 'transpose')) via = group[0];
     }
-    if (!promotion && weirdNeedsPromotion(state, from, to)) {
+    if (via !== 'transpose' && !promotion && weirdNeedsPromotion(state, from, to)) {
       setPending({ from, to, via });
       return false;
     }

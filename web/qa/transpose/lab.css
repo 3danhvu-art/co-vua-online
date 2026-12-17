@@ -1,0 +1,9 @@
+.swap-lab{width:min(100%,400px);margin:auto;padding:10px 6px 20px;color:#eff5fc}
+.swap-lab h1{font-size:22px;margin:3px 0 7px}
+.swap-lab header small{color:#aecaed;font-size:10px}
+.swap-lab button{min-height:30px;padding:4px 7px;margin-right:5px;font-size:12px;cursor:pointer;border:1px solid #7663a2;border-radius:4px;background:#231d3c;color:#eff5fc}
+.swap-lab nav button[aria-pressed=true]{border-color:#d9bbff;background:#443162}
+.swap-icon{display:flex;align-items:center;gap:5px;margin:7px 0;font-size:12px}
+.swap-icon img{image-rendering:pixelated}
+.swap-info{min-height:34px;margin:7px 0 0;font-size:13px}
+.swap-meta{font-size:12px;color:#decdec;margin:4px 0 8px}

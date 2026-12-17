@@ -42,6 +42,9 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
   const out: Shot[] = [];
   for (const e of events) {
     switch (e.type) {
+      case 'transpose':
+        out.push({ name: 'ability.transpose', squares: [e.from,e.to] });
+        break;
       case 'shield':
         // Đỡ thời tiết (cháy, rơi hố): không có quân tấn công, hiệu ứng đứng tại chỗ.
         out.push({ name: after.guardRules === 2 ? 'ability.shield.step' : 'ability.shield', squares: [e.square, e.against === 'weather' ? e.square : move.from] });

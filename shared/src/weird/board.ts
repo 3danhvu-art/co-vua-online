@@ -6,6 +6,7 @@ import type { Weather } from './weather/types';
 export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k' | 'z';
 export type AbilityCode =
   | 'shield'
+  | 'transpose'
   | 'recoil'
   | 'break'
   | 'jump'
@@ -62,6 +63,8 @@ export type Piece = {
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };
 
 export type WeirdState = {
+  /** V1 chỉ bật trong ca thử Dịch Chuyển; vắng mặt giữ luật phát hành. */
+  swapRules?: 1;
   /** Vắng mặt giữ đúng logic và replay cũ. V2 chỉ bật rõ ràng trong bản thử. */
   guardRules?: 2;
   /** 64 ô, chỉ số = hàng × 8 + cột, a1 = 0, h8 = 63. */

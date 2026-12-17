@@ -19,6 +19,7 @@ import * as pit from './pixelfx/fx/weird/pit.js';
 import * as pitFall from './pixelfx/fx/weird/pit-fall.js';
 import * as quakeFloor from './pixelfx/fx/weird/quake-floor.js';
 import { pixelfx } from './bridge';
+import * as transposeSprite from './pixelfx/fx/weird/ab-transpose.js';
 import { breakRecoilWard, guardShield, guardStep, recoilBlock, recoilBreak, recoilLock } from './guardPreview';
 import { ASH, CRUST, LAVA, STONE, WHITE } from './palette';
 import { dashes, diamond, type Effect, rnd, sign, type Sprite } from './pixels';
@@ -274,6 +275,7 @@ const burnout = pixelfx('status.burnout', burnOut, { fps: 12, frames: 10, still:
 
 /** One-shot effects by name. */
 export const ONE_SHOT: Record<string, Effect> = {
+  'ability.transpose': pixelfx('ability.transpose', transposeSprite, { fps: 25, frames: 22, still: 13, multi: {margin:48} }),
   'weather.rock': rock,
   'death.burned': burned,
   'ability.bash': bash,

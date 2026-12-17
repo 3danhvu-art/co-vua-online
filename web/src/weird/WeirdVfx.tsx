@@ -15,6 +15,7 @@ import type { PieceCode } from '../ui/game-data';
 import { type Board, playEffect, prepareEffect, startAmbient, startWarning } from '../vfx';
 import { type Loop, loopsOf, type Shot, warningsOf } from './vfxPlan';
 import { shotTiming } from './weirdSfx';
+import { transposePose } from './transposePose';
 import { guardImpactPose } from './guardImpactPose';
 
 export type VfxShots = { id: number; shots: readonly (Shot|CardShot)[]; sounds?: readonly WeirdSfxName[];
@@ -191,6 +192,12 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
         if (shot.sprite) prepareEffect(shot.name, shot.squares, view, img ?? undefined);
         const origin = shot.sprite ? performance.now() : startAt;
         if (timing.sound) schedule(timing.sound, timing.audioDelay, origin);
+        if (!quiet && shot.name==='ability.transpose' && shot.squares.length===2) {
+          const root=anchor.current?.parentElement;
+          const cleanup=root && transposePose(root,shot.squares[0],shot.squares[1],
+            Math.max(0,origin+timing.visualDelay-performance.now()));
+          if(cleanup)poses.current.push(cleanup);
+        }
         if (!quiet && shot.squares.length >= 2) {
           const root=anchor.current?.parentElement;
           const kind=shot.name==='ability.shield.step'?'block':shot.name==='ability.recoil'?'recoil':shot.name==='ability.break.recoil'?'break':null;

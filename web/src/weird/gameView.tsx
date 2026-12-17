@@ -104,6 +104,9 @@ export function eventHidden(
       squareIndex(fallback),
     ].some((i) => unseen.has(i)));
   }
+  if (viewer !== null && event.type === 'transpose' && sideOf(event.piece) !== viewer) {
+    return unseen.has(squareIndex(event.from)) || unseen.has(squareIndex(event.to));
+  }
   if (viewer === null || !('piece' in event) || event.type === 'ghostHit' || sideOf(event.piece) === viewer) return false;
   const at = [before.board.findIndex((p) => p?.id === event.piece), after.board.findIndex((p) => p?.id === event.piece)];
   if ('square' in event) at.push(squareIndex(event.square));
@@ -216,7 +219,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     lastAction && isMoveAction(lastAction) && !hidden.at(-1) ? lastAction : null;
   const [animated, setAnimated] = useState<Played>();
   // Shield chặn: không có sự kiện move nên quân ăn đứng yên, cũng không có capture.
-  const moved = lastPlayed?.events.find((e) => e.type === 'move');
+  const moved = lastPlayed?.events.find((e): e is Extract<WeirdEvent, {type: 'move'}> => e.type === 'move' && e.kind !== 'transpose');
   const shielded = lastPlayed?.events.some((e) => e.type === 'shield' || (e.type === 'recoil' && !e.pierced)) ?? false;
   const previous = lastPlayed && moved ? before(played.length - 1) : null;
   const fromPiece = previous && moved

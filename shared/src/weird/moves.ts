@@ -1,6 +1,7 @@
 import type { Color, Promotion } from '../rules';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, spendShield } from './abilities';
 import { forceCastleMoves } from './abilities/castle';
+import { transposeMoves } from './abilities/transpose';
 import {
   type AbilityCode,
   type Castling,
@@ -31,9 +32,10 @@ export type MoveKind =
   | 'jump'
   | 'bash'
   | 'forceCastle'
+  | 'transpose'
   | 'pass';
 /** Các kiểu nước chỉ có nhờ ability (tiêu một ability). */
-export const ABILITY_KINDS: readonly MoveKind[] = ['boost', 'quick', 'jump', 'bash', 'forceCastle'];
+export const ABILITY_KINDS: readonly MoveKind[] = ['boost', 'quick', 'jump', 'bash', 'forceCastle', 'transpose'];
 export type WeirdMove = { from: number; to: number; kind: MoveKind; promotion?: Promotion };
 
 export type WeirdEvent =
@@ -48,6 +50,7 @@ export type WeirdEvent =
   | { type: 'zombie'; piece: string; square: string }
   | { type: 'fear'; piece: string; affected: string[] }
   | { type: 'boost'; piece: string; affected: string[] }
+  | { type: 'transpose'; piece: string; target: string; from: string; to: string }
   | { type: 'push'; piece: string; target: string; from: string; to: string }
   | { type: 'crown'; piece: string; square: string }
   | { type: 'pass'; piece: string }
@@ -234,6 +237,8 @@ function withPromotion(move: WeirdMove, piece: Piece): WeirdMove[] {
  */
 function allowed(board: Board, move: WeirdMove, piece: Piece, env: Env): boolean {
   const { from, to, kind } = move;
+  // Hai đầu đã được kiểm tra; dịch chuyển không đi qua các ô ở giữa.
+  if (kind === 'transpose') return true;
   if (env.walls.has(to) || distance(from, to) > limitOf(piece, from, env)) return false;
   if (kind === 'castle' || kind === 'forceCastle') {
     const rook = to > from ? from + 3 : from - 4;
@@ -292,6 +297,7 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false): Weird
     }
     // Force Castle luôn cuối (R3) và luôn khác castle thường.
     if (piece.type === 'k') out.push(...forceCastleMoves(state, from, env));
+    if (state.swapRules === 1 && live(piece, 'transpose')) out.push(...transposeMoves(state, from, env));
     const ranged = env === NO_ENV && piece.weak === 0 && piece.chill === 0
       ? out
       : out.filter((m) => allowed(board, m, piece, env));
@@ -360,6 +366,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.swapRules ? { swapRules: state.swapRules } : {}),
       board: draft.board,
       turn: other(state.turn),
       castling: draft.castling,
@@ -382,6 +389,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
 export function applyMove(state: WeirdState, move: WeirdMove, effects = true): Applied {
   if (state.extra !== null) return applyExtra(state, move);
   if (move.kind === 'pass') return applyPass(state);
+  if (move.kind === 'transpose') return applyTranspose(state, move);
   const board = [...state.board];
   const { turn } = state;
   const env = envOf(state);
@@ -512,6 +520,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.swapRules ? { swapRules: state.swapRules } : {}),
       board,
       turn: extra === null ? other(turn) : turn,
       castling,
@@ -528,6 +537,44 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
 }
 
 /**
+ * Dịch Chuyển đã qua legalMoves: hoán đổi cả hai ô đồng thời. Không gọi nhánh ăn
+ * (không bật Shield/Break, không thưởng năng lượng). Nhịp chung chạy ở finishTurn.
+ */
+function applyTranspose(state: WeirdState, move: WeirdMove): Applied {
+  const board = [...state.board];
+  const actor = board[move.from]!;
+  const ally = board[move.to]!;
+  const from = nameOf(move.from);
+  const to = nameOf(move.to);
+  board[move.from] = { ...ally, moved: true };
+  board[move.to] = { ...spend(actor, 'transpose'), moved: true };
+  const castling = { ...state.castling };
+  for (const square of [from, to]) {
+    const right = CORNERS[square];
+    if (right) castling[right] = false;
+  }
+  const events: WeirdEvent[] = [
+    { type: 'ability', ability: 'transpose', piece: actor.id, square: from },
+    { type: 'move', piece: actor.id, from, to, kind: 'transpose' },
+    { type: 'transpose', piece: actor.id, target: ally.id, from, to },
+  ];
+  upkeep(board, state, move.to, events);
+  return {
+    state: {
+      ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.swapRules ? { swapRules: state.swapRules } : {}),
+      board, castling, turn: other(state.turn), ep: null,
+      weather: state.weather, cards: state.cards,
+      halfmove: actor.type === 'p' || ally.type === 'p' ? 0 : state.halfmove + 1,
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+    },
+    events,
+    removed: [],
+  };
+}
+
+/**
  * Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt.
  * Lá bài "tính nước" cũng kết thúc lượt qua đây.
  */
@@ -539,6 +586,7 @@ export function applyPass(state: WeirdState): Applied {
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.swapRules ? { swapRules: state.swapRules } : {}),
       board,
       turn: other(state.turn),
       castling: state.castling,
@@ -580,6 +628,7 @@ export function applyBump(state: WeirdState, from: number, stopAt: number, by: n
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.swapRules ? { swapRules: state.swapRules } : {}),
       board,
       turn: other(state.turn),
       castling,
@@ -611,6 +660,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.swapRules ? { swapRules: state.swapRules } : {}),
       board,
       turn: other(state.turn),
       castling: state.castling,
@@ -628,6 +678,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
 
 /** Nước ăn có ability nào có thể tác động (cần chạy thêm applyMove với hiệu ứng). */
 function effectful(state: WeirdState, move: WeirdMove): boolean {
+  if (move.kind === 'transpose') return false;
   const piece = state.board[move.from]!;
   const target = move.kind === 'enpassant' ? state.board[step(move.to, 0, -forward(state.turn))] : state.board[move.to];
   if (!target || move.kind === 'bash') return false;

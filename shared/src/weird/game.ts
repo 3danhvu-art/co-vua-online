@@ -60,7 +60,7 @@ function positionKey(state: WeirdState): string {
   const wx = weather
     ? [weather.kind, weather.tiles.map((t) => `${t.skill}:${t.squares.join('.')}:${t.left}`).join(';'), weather.lost ? `${weather.lost.color}${weather.lost.reason}` : '-'].join('|')
     : '-';
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards)].join(' ');
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards), ...(state.swapRules === 1 ? ['TS1'] : [])].join(' ');
 }
 
 /** Phần bài của khoá thế cờ: tay, chờ, số lá còn trong bộ, số lá đã đánh, năng lượng, đã đánh lá lượt này, sương, pha đi giả, phục sinh. */
@@ -91,7 +91,7 @@ export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[
 export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
 /** decks: bộ bài hai bên (cần seed); không truyền thì ván không có bài. */
-export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; guardRules?: WeirdState['guardRules'] } = {}): WeirdState {
+export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; guardRules?: WeirdState['guardRules']; swapRules?: WeirdState['swapRules'] } = {}): WeirdState {
   if (options.decks && options.seed === undefined) throw new Error('Ván có bộ bài cần hạt giống (seed).');
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
@@ -99,6 +99,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
   };
   return withSeen({
     ...(options.guardRules ? { guardRules: options.guardRules } : {}),
+    ...(options.swapRules ? { swapRules: options.swapRules } : {}),
     board: initialBoard(abilities),
     turn: 'w',
     castling: { wk: true, wq: true, bk: true, bq: true },
@@ -211,6 +212,7 @@ const TAG: Partial<Record<MoveKind, AbilityCode>> = {
   jump: 'jump',
   bash: 'bash',
   forceCastle: 'castle',
+  transpose: 'transpose',
 };
 
 /**
@@ -227,7 +229,7 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
       ? '…'
       : move.kind === 'castle' || move.kind === 'forceCastle'
         ? move.to > move.from ? 'O-O' : 'O-O-O'
-        : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
+        : `${LETTER[piece.type]}${nameOf(move.from)}${move.kind === 'transpose' ? '↔' : capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
   let mark: string;
   if (crowned) mark = '+';
   else if (after.cards?.pendingRevive) mark = '';
@@ -321,6 +323,8 @@ function viewStuck(state: WeirdState): boolean {
 
 /** Resolve exactly the candidate chosen on the projected board, without advancing the position. */
 function resolvedProjection(state: WeirdState, move: WeirdMove): { decoy: string | null; resolved: Resolved } {
+  // Swap only real allied endpoints. Never reinterpret as a decoy capture or fog bump.
+  if (move.kind === 'transpose') return { decoy: null, resolved: resolveMove(state, move, legalMoves(state)) };
   const decoy = decoyAt(state, move.to);
   const resolved = decoy || jumpsDecoy(state, move)
     ? onDecoy(state, move)
@@ -820,8 +824,9 @@ export function replayWeird(
   seed?: number,
   decks?: Record<Color, Deck>,
   cardRules?: CardRulesVersion,
+  modeRules?: Pick<WeirdState, 'guardRules' | 'swapRules'>,
 ) {
-  let state = newWeirdGame(loadouts, { seed, decks, cardRules });
+  let state = newWeirdGame(loadouts, { seed, decks, cardRules, ...modeRules });
   const played: Played[] = [];
   for (const input of actions) {
     const result = playAction(state, input);

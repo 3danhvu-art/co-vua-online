@@ -20,6 +20,7 @@ export type AbilityCategory = 'buff' | 'turn' | 'attack' | 'range';
 export const ABILITY_INFO: Record<AbilityCode, { name: string; category: AbilityCategory; text: string }> = {
   shield: { name: 'Shield', category: 'turn', text: 'Chặn một lần bị ăn: quân ăn đứng yên và người ăn mất lượt.' },
   recoil: { name: 'Phản Chấn', category: 'turn', text: 'Chặn lần bị ăn đầu và làm quân ăn không đi được ở lượt kế. Break vẫn xuyên nhưng chịu Phản Chấn.' },
+  transpose: { name: 'Dịch Chuyển', category: 'turn', text: 'Đổi chỗ với quân mình trong phạm vi 2 ô, tính một lượt. Có thể tạo chiếu.' },
   break: { name: 'Break', category: 'attack', text: 'Lần ăn đầu có hiệu ứng: bỏ qua mọi hiệu ứng của quân bị ăn.' },
   jump: { name: 'Jump', category: 'range', text: 'Một lần, trượt qua đúng 1 quân chắn đường (không phải Vua) rồi đi tiếp.' },
   boom: { name: 'Pawn Boom', category: 'attack', text: 'Khi bị ăn: loại quân địch ở 2 ô chéo phía trước.' },
