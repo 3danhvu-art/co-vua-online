@@ -1,0 +1,140 @@
+{
+  "lane": "Windows native populated DB32→DB33, authenticated GoTrue/PostgREST",
+  "coordinator": "11e08326ec4d1300abac4052861753917640d561",
+  "pin": {
+    "db32GitTree": "6cdcc03fc4f104916cc8fb739b0134d95d91c1f4",
+    "db33GitTree": "218ef2242474880f7d103273df74ffc765018d69",
+    "sql33PatchSha256": "08311c0178dfbc1f805bc668f67d411786490c914a9759a72b1b14350432c2e4",
+    "sql33AppliedSha256": "bc106aa65ef3d20c975562ec029d84b374d0aa10250682a92b482bffe967e570",
+    "gitApplyCheckIndex": true,
+    "migrationFileChecksumsMatched": 33
+  },
+  "versions": {
+    "pg": "17.12",
+    "goTrue": "2.199.0",
+    "postgrest": "16.7",
+    "dockerContext": "desktop-linux",
+    "client": "Node in owned internal Docker network",
+    "publishedPorts": 0
+  },
+  "cases": [
+    {
+      "id": "INPUT",
+      "status": "PASS"
+    },
+    {
+      "id": "POPULATED-UPGRADE",
+      "status": "PASS"
+    },
+    {
+      "id": "DB32-MISSING-RPC",
+      "status": "PASS"
+    },
+    {
+      "id": "CATALOG-AND-LIVE-GUARD",
+      "status": "PASS"
+    },
+    {
+      "id": "OWNER-RECEIPTS",
+      "status": "PASS"
+    },
+    {
+      "id": "CANCELLATION-RESTART",
+      "status": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "stage": "DB32-FIXTURES",
+      "chest": {
+        "debit": 5000,
+        "items": 1,
+        "balance": 55000
+      },
+      "bundle": {
+        "debit": 32000,
+        "items": 6,
+        "balance": 28000
+      },
+      "beforeUpgradeResolution": {
+        "http": 404,
+        "code": "PGRST202",
+        "noLedgerOrWalletOrInventoryMutation": true
+      }
+    },
+    {
+      "stage": "UPGRADE",
+      "migrationsBefore": 32,
+      "migrationsAfter": 33,
+      "walletLedgerOwnershipReceiptsAndQuotesUnchanged": true,
+      "cancellationsAtCutover": 0
+    },
+    {
+      "stage": "CATALOG",
+      "transactionIsolation": "read committed",
+      "defaultIsolation": "read committed",
+      "fsync": true,
+      "fullPageWrites": true,
+      "synchronousCommit": true,
+      "rlsTables": 1,
+      "policies": 0,
+      "effectiveClientPrivateGrants": 0,
+      "effectivePrivateExecute": 0,
+      "publicRoleMismatches": 0,
+      "ownerScopingAndEmptySearchPath": true,
+      "runtimeResolverGuardInvoked": true
+    },
+    {
+      "stage": "DB33-FIRST-READ-RESOLVE",
+      "chestReceiptSameAcrossReadRoutes": true,
+      "bundleReceiptIdenticalToResolution": true,
+      "chestReceiptIdenticalToResolution": true,
+      "cancelReadBeforeResolve": "unknown",
+      "cancelReadAfterResolve": "cancelled",
+      "secondResolveIdentical": true,
+      "ownerWalletLedgerOwnershipUnchanged": true,
+      "chestWallet": 55000,
+      "bundleWallet": 28000
+    },
+    {
+      "stage": "DB33-AFTER-RESTART",
+      "chestReceiptSameAcrossReadRoutes": true,
+      "bundleReceiptIdenticalToResolution": true,
+      "chestReceiptIdenticalToResolution": true,
+      "cancelReadBeforeResolve": "cancelled",
+      "cancelReadAfterResolve": "cancelled",
+      "secondResolveIdentical": true,
+      "ownerWalletLedgerOwnershipUnchanged": true,
+      "chestWallet": 55000,
+      "bundleWallet": 28000
+    },
+    {
+      "stage": "RESTART",
+      "verifiedActualPostgresNewStart": true,
+      "restartedGoTrueAndPostgREST": true,
+      "persistedSingleStableCancellationMarker": true,
+      "persistedTwoReceipts": true,
+      "repeatNoWrites": true
+    }
+  ],
+  "exits": {
+    "setup": 0,
+    "initialHarness": 1,
+    "continuedHarness": 0
+  },
+  "retainedSetupFailure": "First harness stopped after the real DB32 chest committed and a bundle quote was created. It expected a nested price where this response supplied a top-level price. Independent database observation confirmed one chest receipt and no bundle checkout. Fixed only QA quote parser and resumed existing DB32 state without re-running the chest purchase; bundle was confirmed once using a newly fetched quote.",
+  "limits": [
+    "SQL/API only, not Chrome",
+    "No runtime cross-owner probe; static effective permissions plus authenticated owner routes only",
+    "No authorization-mismatch, alternate isolation level, simultaneous confirms, forced locks, or replay exploit probes",
+    "Graceful stack restart (not crash/power loss) using a disposable owned labelled Docker volume",
+    "No production, product branches, deployment, downgrade or W04 retest"
+  ],
+  "cleanup": {
+    "remainingContainers": 0,
+    "remainingNetworks": 0,
+    "remainingVolumes": 0,
+    "preExistingSupabase": "healthy",
+    "exitCode": 0
+  }
+}

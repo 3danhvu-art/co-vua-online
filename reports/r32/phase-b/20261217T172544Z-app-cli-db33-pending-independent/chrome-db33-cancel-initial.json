@@ -1,0 +1,129 @@
+{
+  "webTree": "8662ad67e54cbf1b47d6d451021e391722724014",
+  "webSubtree": "1772308688df7ee5ad4c52e6d9601fd41086134f",
+  "dbTree": "218ef2242474880f7d103273df74ffc765018d69",
+  "db": 33,
+  "matrix": [
+    {
+      "id": "H04-pre-chest",
+      "pass": false,
+      "stage": "two deliberate cancellation buttons",
+      "buy": {
+        "classification": "pre",
+        "app": 1,
+        "gatewayForwarded": 0,
+        "distinctIds": 1,
+        "observed": []
+      },
+      "readBefore": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "failure": "server did not cancel"
+    },
+    {
+      "id": "H04-pre-bundle",
+      "pass": false,
+      "stage": "two deliberate cancellation buttons",
+      "buy": {
+        "classification": "pre",
+        "app": 1,
+        "gatewayForwarded": 0,
+        "distinctIds": 1,
+        "observed": []
+      },
+      "readBefore": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "failure": "true server cancellation reply was not suppressed"
+    },
+    {
+      "id": "H04-reject-chest",
+      "pass": false,
+      "stage": "two deliberate cancellation buttons",
+      "buy": {
+        "classification": "reject",
+        "app": 1,
+        "gatewayForwarded": 1,
+        "distinctIds": 1,
+        "observed": [
+          {
+            "http": 400,
+            "code": "P0001"
+          }
+        ]
+      },
+      "readBefore": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "failure": "server did not cancel"
+    },
+    {
+      "id": "H04-reject-bundle",
+      "pass": false,
+      "stage": "two deliberate cancellation buttons",
+      "buy": {
+        "classification": "reject",
+        "app": 1,
+        "gatewayForwarded": 1,
+        "distinctIds": 1,
+        "observed": [
+          {
+            "http": 400,
+            "code": "P0001"
+          }
+        ]
+      },
+      "readBefore": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "failure": "server did not cancel"
+    }
+  ],
+  "events": [
+    {
+      "id": "H04-pre-chest",
+      "status": "FAIL",
+      "stage": "two deliberate cancellation buttons",
+      "reason": "server did not cancel"
+    },
+    {
+      "id": "H04-pre-bundle",
+      "status": "FAIL",
+      "stage": "two deliberate cancellation buttons",
+      "reason": "true server cancellation reply was not suppressed"
+    },
+    {
+      "id": "H04-reject-chest",
+      "status": "FAIL",
+      "stage": "two deliberate cancellation buttons",
+      "reason": "server did not cancel"
+    },
+    {
+      "id": "H04-reject-bundle",
+      "status": "FAIL",
+      "stage": "two deliberate cancellation buttons",
+      "reason": "server did not cancel"
+    }
+  ],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}

@@ -1,0 +1,46 @@
+{
+  "webTree": "8662ad67e54cbf1b47d6d451021e391722724014",
+  "webSubtree": "1772308688df7ee5ad4c52e6d9601fd41086134f",
+  "dbTree": "6cdcc03fc4f104916cc8fb739b0134d95d91c1f4",
+  "db": 32,
+  "matrix": [
+    {
+      "id": "H04-resolver-unavailable-DB32",
+      "pass": true,
+      "stage": "complete",
+      "proof": {
+        "web": 33,
+        "db": 32,
+        "actualResolver": {
+          "http": 404,
+          "code": "PGRST202"
+        },
+        "checkoutApplicationRequests": 1,
+        "checkoutForwarded": 0,
+        "legacyWriterRequests": 0,
+        "reload": {
+          "sameIntent": true,
+          "status": "unknown",
+          "reads": 1,
+          "writes": 0
+        },
+        "endWaitingStillVisible": true,
+        "balance": 60000,
+        "ledgerUnchanged": true,
+        "inventoryUnchanged": true
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "H04-resolver-unavailable-DB32",
+      "status": "PASS",
+      "stage": "complete"
+    }
+  ],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}

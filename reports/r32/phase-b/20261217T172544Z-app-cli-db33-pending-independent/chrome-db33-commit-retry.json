@@ -1,0 +1,246 @@
+{
+  "webTree": "8662ad67e54cbf1b47d6d451021e391722724014",
+  "webSubtree": "1772308688df7ee5ad4c52e6d9601fd41086134f",
+  "dbTree": "218ef2242474880f7d103273df74ffc765018d69",
+  "db": 33,
+  "matrix": [
+    {
+      "id": "H04-committed-duplicate",
+      "pass": true,
+      "stage": "complete",
+      "original": {
+        "walletBefore": 60000,
+        "walletAfter": 56750,
+        "debit": 5000,
+        "refund": 1750,
+        "grants": [],
+        "ledgerRows": 2,
+        "checkout": {
+          "quotes": 1,
+          "checkout": 1,
+          "reads": 0,
+          "resolve": 0,
+          "legacy": 0,
+          "sameId": true
+        }
+      },
+      "beforeConfirmation": {
+        "quotes": 0,
+        "checkout": 0,
+        "reads": 0,
+        "resolve": 0,
+        "legacy": 0,
+        "sameId": true
+      },
+      "observedResolve": [
+        {
+          "http": 200,
+          "status": "committed",
+          "code": null
+        }
+      ],
+      "resolution": {
+        "quotes": 0,
+        "checkout": 0,
+        "reads": 0,
+        "resolve": 1,
+        "legacy": 0,
+        "sameId": true,
+        "http": 200,
+        "status": "committed",
+        "receiptExactlySame": true,
+        "responseDeliberatelyDropped": false
+      },
+      "noNewCancellation": true,
+      "accountingUnchanged": true
+    },
+    {
+      "id": "H04-committed-new-chest",
+      "pass": true,
+      "stage": "complete",
+      "original": {
+        "walletBefore": 60000,
+        "walletAfter": 55000,
+        "debit": 5000,
+        "refund": 0,
+        "grants": [
+          "pet-board:frame"
+        ],
+        "ledgerRows": 1,
+        "checkout": {
+          "quotes": 1,
+          "checkout": 1,
+          "reads": 0,
+          "resolve": 0,
+          "legacy": 0,
+          "sameId": true
+        }
+      },
+      "beforeConfirmation": {
+        "quotes": 0,
+        "checkout": 0,
+        "reads": 0,
+        "resolve": 0,
+        "legacy": 0,
+        "sameId": true
+      },
+      "observedResolve": [
+        {
+          "http": 200,
+          "status": "committed",
+          "code": null
+        }
+      ],
+      "resolution": {
+        "quotes": 0,
+        "checkout": 0,
+        "reads": 0,
+        "resolve": 1,
+        "legacy": 0,
+        "sameId": true,
+        "http": 200,
+        "status": "committed",
+        "receiptExactlySame": true,
+        "responseDeliberatelyDropped": false
+      },
+      "noNewCancellation": true,
+      "accountingUnchanged": true
+    },
+    {
+      "id": "H04-committed-bundle-lost-resolution",
+      "pass": true,
+      "stage": "complete",
+      "original": {
+        "walletBefore": 60000,
+        "walletAfter": 28000,
+        "debit": 32000,
+        "refund": 0,
+        "grants": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ],
+        "ledgerRows": 1,
+        "checkout": {
+          "quotes": 1,
+          "checkout": 1,
+          "reads": 0,
+          "resolve": 0,
+          "legacy": 0,
+          "sameId": true
+        }
+      },
+      "beforeConfirmation": {
+        "quotes": 0,
+        "checkout": 0,
+        "reads": 0,
+        "resolve": 0,
+        "legacy": 0,
+        "sameId": true
+      },
+      "observedResolve": [
+        {
+          "http": 200,
+          "status": "committed",
+          "code": null
+        }
+      ],
+      "resolution": {
+        "quotes": 0,
+        "checkout": 0,
+        "reads": 0,
+        "resolve": 1,
+        "legacy": 0,
+        "sameId": true,
+        "http": 200,
+        "status": "committed",
+        "receiptExactlySame": true,
+        "responseDeliberatelyDropped": true
+      },
+      "reload": {
+        "quotes": 0,
+        "checkout": 0,
+        "reads": 1,
+        "resolve": 0,
+        "legacy": 0,
+        "sameId": true
+      },
+      "noNewCancellation": true,
+      "accountingUnchanged": true
+    },
+    {
+      "id": "H05-same-profile",
+      "pass": true,
+      "stage": "complete",
+      "B": {
+        "wallet": 60000,
+        "receiptAbsent": true,
+        "trackedRequests": 0
+      },
+      "A": {
+        "receiptRestored": true,
+        "readCount": 2,
+        "writeCount": 0
+      }
+    },
+    {
+      "id": "Q04-two-tabs",
+      "pass": true,
+      "second": {
+        "preopened": true,
+        "enabledAtAttempt": false,
+        "clicked": false,
+        "deliveredCheckout": 0,
+        "readCount": 1
+      },
+      "first": {
+        "deliveredCheckout": 1
+      },
+      "accounting": {
+        "debit": 5000,
+        "refund": 1750,
+        "balance": 56750,
+        "ledgerRows": 2
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "H04-committed-duplicate",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H04-committed-new-chest",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H04-committed-bundle-lost-resolution",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H05-same-profile",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "Q04-two-tabs",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [
+    "H04-committed-confirm.png",
+    "H04-committed-duplicate-receipt.png",
+    "H04-committed-new-chest-receipt.png",
+    "H04-committed-bundle-lost-resolution-receipt.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}

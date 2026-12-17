@@ -1,0 +1,210 @@
+{
+  "webTree": "8662ad67e54cbf1b47d6d451021e391722724014",
+  "webSubtree": "1772308688df7ee5ad4c52e6d9601fd41086134f",
+  "dbTree": "218ef2242474880f7d103273df74ffc765018d69",
+  "db": 33,
+  "matrix": [
+    {
+      "id": "H04-pre-chest",
+      "pass": true,
+      "stage": "complete",
+      "buy": {
+        "classification": "pre",
+        "app": 1,
+        "gatewayForwarded": 0,
+        "distinctIds": 1,
+        "observed": []
+      },
+      "readBefore": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "resolver": {
+        "uiClicks": 2,
+        "sent": 1,
+        "realHttp": 200,
+        "realStatus": "cancelled",
+        "replyDelivered": true
+      },
+      "laterArrival": {
+        "sameOriginalCheckout": true,
+        "http": 200,
+        "status": "cancelled"
+      },
+      "sameResolutionRepeated": {
+        "http": 200,
+        "status": "cancelled"
+      },
+      "balanceBefore": 60000,
+      "balanceAfter": 60000,
+      "debitRows": 0,
+      "refundRows": 0,
+      "newGrants": 0
+    },
+    {
+      "id": "H04-pre-bundle",
+      "pass": true,
+      "stage": "complete",
+      "buy": {
+        "classification": "pre",
+        "app": 1,
+        "gatewayForwarded": 0,
+        "distinctIds": 1,
+        "observed": []
+      },
+      "readBefore": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "resolver": {
+        "uiClicks": 2,
+        "sent": 1,
+        "realHttp": 200,
+        "realStatus": "cancelled",
+        "replyDelivered": false
+      },
+      "afterLostReply": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "laterArrival": {
+        "sameOriginalCheckout": true,
+        "http": 200,
+        "status": "cancelled"
+      },
+      "sameResolutionRepeated": {
+        "http": 200,
+        "status": "cancelled"
+      },
+      "balanceBefore": 60000,
+      "balanceAfter": 60000,
+      "debitRows": 0,
+      "refundRows": 0,
+      "newGrants": 0,
+      "freshConsent": {
+        "distinctId": true,
+        "oneDebit": 32000,
+        "wallet": 28000,
+        "grants": 6
+      }
+    },
+    {
+      "id": "H04-reject-chest",
+      "pass": true,
+      "stage": "complete",
+      "buy": {
+        "classification": "reject",
+        "app": 1,
+        "gatewayForwarded": 1,
+        "distinctIds": 1,
+        "observed": [
+          {
+            "http": 400,
+            "code": "P0001"
+          }
+        ]
+      },
+      "readBefore": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "resolver": {
+        "uiClicks": 2,
+        "sent": 1,
+        "realHttp": 200,
+        "realStatus": "cancelled",
+        "replyDelivered": true
+      },
+      "sameResolutionRepeated": {
+        "http": 200,
+        "status": "cancelled"
+      },
+      "balanceBefore": 1,
+      "balanceAfter": 1,
+      "debitRows": 0,
+      "refundRows": 0,
+      "newGrants": 0
+    },
+    {
+      "id": "H04-reject-bundle",
+      "pass": true,
+      "stage": "complete",
+      "buy": {
+        "classification": "reject",
+        "app": 1,
+        "gatewayForwarded": 1,
+        "distinctIds": 1,
+        "observed": [
+          {
+            "http": 400,
+            "code": "P0001"
+          }
+        ]
+      },
+      "readBefore": {
+        "quote": 0,
+        "checkout": 0,
+        "read": 1,
+        "resolve": 0,
+        "other": 0
+      },
+      "resolver": {
+        "uiClicks": 2,
+        "sent": 1,
+        "realHttp": 200,
+        "realStatus": "cancelled",
+        "replyDelivered": true
+      },
+      "sameResolutionRepeated": {
+        "http": 200,
+        "status": "cancelled"
+      },
+      "balanceBefore": 1,
+      "balanceAfter": 1,
+      "debitRows": 0,
+      "refundRows": 0,
+      "newGrants": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "H04-pre-chest",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H04-pre-bundle",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H04-reject-chest",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H04-reject-bundle",
+      "status": "PASS",
+      "stage": "complete"
+    }
+  ],
+  "visuals": [
+    "H04-cancel-visible.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}
