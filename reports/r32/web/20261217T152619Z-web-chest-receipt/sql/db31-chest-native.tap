@@ -1,0 +1,65 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+(node:9) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:16) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: H01–H03 fresh and duplicate: exact committed outcome through a new owner session
+ok 1 - H01–H03 fresh and duplicate: exact committed outcome through a new owner session
+  ---
+  duration_ms: 986.492994
+  type: 'test'
+  ...
+# {"case":"H01/H03-SQL","debit":10000,"refund":0,"grants":1,"reloadedExact":true,"receiptCount":1}
+# {"case":"H02-SQL","debit":10000,"refund":3500,"grants":0,"reloadedExact":true,"receiptCount":1}
+# Subtest: H04 ordinary QA rollback: isolated owner lookup remains unknown
+ok 2 - H04 ordinary QA rollback: isolated owner lookup remains unknown
+  ---
+  duration_ms: 747.146203
+  type: 'test'
+  ...
+# {"case":"H04-SQL","unknownInIndependentSession":true,"receiptRowsAfterRollback":0,"partialSpend":false,"partialGrant":false}
+# Subtest: H05 two legitimate tabs, shelf change, expected account assertion, exact intent binding
+ok 3 - H05 two legitimate tabs, shelf change, expected account assertion, exact intent binding
+  ---
+  duration_ms: 777.518448
+  type: 'test'
+  ...
+# {"case":"H05-SQL","simultaneousNormalCalls":2,"oneCommittedPurchase":true,"sameReceiptAfterShelfChange":true,"otherOwnerUnknown":true,"staleAccountNoWrite":true,"differentSkuNoWrite":true}
+# Subtest: H05 cross-version normal same-ID submissions still have one draw
+ok 4 - H05 cross-version normal same-ID submissions still have one draw
+  ---
+  duration_ms: 885.776447
+  type: 'test'
+  ...
+# {"case":"H05-MIXED","oneDebit":true,"oneReceipt":true,"legacySubmission":"legacy success shape"}
+# Subtest: H06 explicit second intention and restart: historical balance is not a current balance
+ok 5 - H06 explicit second intention and restart: historical balance is not a current balance
+  ---
+  duration_ms: 1119.199282
+  type: 'test'
+  ...
+# {"case":"H06-SQL","distinctUserIntentIds":2,"debits":2,"receipts":2,"laterWalletCredit":25,"sameOriginalOutcomeAfterRestart":true}
+# Subtest: DB30 populated upgrade: legacy ledger-only projection; old writer API preserved on DB31
+ok 6 - DB30 populated upgrade: legacy ledger-only projection; old writer API preserved on DB31
+  ---
+  duration_ms: 860.658091
+  type: 'test'
+  ...
+# {"case":"H05-LEGACY","db30BeforeUpgrade":"ledger only","db31LegacyLookupHasNoPrize":true,"legacyReadAndV2ReuseNoWrites":true,"newOldApiIntentCapturesReceipt":true,"legacyOidOwnerAndAclStable":true}
+# Subtest: rollback boundary in QA: pause both writer routes without losing owned receipts
+ok 7 - rollback boundary in QA: pause both writer routes without losing owned receipts
+  ---
+  duration_ms: 706.289305
+  type: 'test'
+  ...
+# {"case":"H05-QA-WRITE-PAUSE","bothWriterEntryPointsPaused":true,"receiptStillReadableByOwner":true,"otherOwnerUnknown":true,"noDataReversal":true}
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6199.035507

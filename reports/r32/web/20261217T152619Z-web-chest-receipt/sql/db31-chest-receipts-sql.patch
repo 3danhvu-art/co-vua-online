@@ -1,0 +1,260 @@
+diff --git a/supabase/migrations/20261217030000_shop_chest_receipts.sql b/supabase/migrations/20261217030000_shop_chest_receipts.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..02a9132a35da20921395ac80c9230d3505a08f95
+--- /dev/null
++++ b/supabase/migrations/20261217030000_shop_chest_receipts.sql
+@@ -0,0 +1,254 @@
++-- DB31 proposal: owner-scoped durable chest receipts. Apply only after reviewed DB30.
++-- The pinned 30 migrations, draw rules, prices, legacy RPC shape and wallet writes are unchanged.
++begin;
++
++create schema shop_receipts_private;
++revoke all on schema shop_receipts_private from public, anon, authenticated, service_role;
++
++-- Insert-only application data. Do not put these outcomes on a public REST table.
++-- owner_id is derived from auth.uid(), not from a caller-chosen target. No retention
++-- or delete/cascade policy is introduced here; receipt lifecycle needs separate review.
++create table shop_receipts_private.chest_receipts (
++  owner_id uuid not null,
++  request_id uuid not null,
++  chest_id text not null,
++  chest_kind text not null,
++  skin_id text not null,
++  prize text not null check (prize in ('frame','board','pieces','set')),
++  items jsonb not null check (jsonb_typeof(items) = 'array'),
++  debit integer not null check (debit > 0),
++  refund integer not null check (refund >= 0 and refund <= debit),
++  balance_after integer not null check (balance_after >= 0),
++  recorded_at timestamptz not null default statement_timestamp(),
++  primary key (owner_id, request_id)
++);
++alter table shop_receipts_private.chest_receipts enable row level security;
++revoke all on table shop_receipts_private.chest_receipts from public, anon, authenticated, service_role;
++
++-- Original DB30 routine, unchanged except its private name. Both public writers
++-- below call this one draw path. Retain its existing wallet lock and ledger check.
++create function shop_receipts_private.open_chest_draw(p_chest_id text, p_request_id uuid)
++returns jsonb
++language plpgsql
++security definer
++set search_path = ''
++as $$
++declare
++  uid uuid := auth.uid();
++  chest public.shop_items;
++  ref text;
++  roll double precision;
++  total double precision;
++  prize text;
++  skin text;
++  parts text[];
++  missing text[];
++  new_balance integer;
++  refund integer := 0;
++begin
++  if uid is null then raise exception 'not signed in' using errcode = '42501'; end if;
++  insert into public.wallets (user_id) values (uid) on conflict do nothing;
++  perform 1 from public.wallets w where w.user_id = uid for update;
++
++  select * into chest from public.shop_items i
++    where i.id = p_chest_id and i.kind = 'chest' and i.active and i.price_wp is not null;
++  if not found or not exists (select 1 from public.shop_singles_at(uid, now()) s where s.item_id = p_chest_id) then
++    raise exception 'chest not for sale' using errcode = 'P0002';
++  end if;
++  if exists (select 1 from public.wpoint_ledger l where l.user_id = uid and l.reason = 'purchase'
++             and l.ref like 'chest:%:' || p_request_id::text) then
++    raise exception 'request already used' using errcode = 'P0005';
++  end if;
++
++  ref := 'chest:' || chest.value || ':' || p_request_id::text;
++  new_balance := public.wp_apply(uid, -chest.price_wp, 'purchase', ref);
++
++  -- Skin: chia đều trong các skin cùng độ hiếm với hòm.
++  select p.id into skin from public.shop_skin_pool(chest.value) as p (id) order by random() limit 1;
++  if skin is null then raise exception 'chest not for sale' using errcode = 'P0002'; end if;
++
++  -- Món: khung bàn cờ / bàn cờ / bộ quân / cả bộ theo tỉ lệ trong hòm.
++  total := public.shop_cfg('chest_odds_frame') + public.shop_cfg('chest_odds_board')
++    + public.shop_cfg('chest_odds_pieces') + public.shop_cfg('chest_odds_set');
++  roll := random() * total;
++  prize := case
++    when roll < public.shop_cfg('chest_odds_frame') then 'frame'
++    when roll < public.shop_cfg('chest_odds_frame') + public.shop_cfg('chest_odds_board') then 'board'
++    when roll < public.shop_cfg('chest_odds_frame') + public.shop_cfg('chest_odds_board') + public.shop_cfg('chest_odds_pieces') then 'pieces'
++    else 'set'
++  end;
++
++  parts := case when prize = 'set' then array['background', 'board', 'pieces', 'frame'] else array[prize] end;
++  select coalesce(array_agg(i.id order by i.sort), '{}') into missing
++  from public.shop_items i
++  where i.kind = 'skin_part' and i.skin_id = skin and i.active and i.part = any (parts)
++    and not public.shop_owns_part(uid, skin, i.part);
++
++  if cardinality(missing) = 0 then
++    refund := floor(chest.price_wp * public.shop_cfg('chest_duplicate_refund'))::integer;
++    if refund > 0 then new_balance := public.wp_apply(uid, refund, 'refund', ref); end if;
++  else
++    insert into public.user_items (user_id, item_id, source)
++    select uid, unnest(missing), 'chest' on conflict do nothing;
++    if not exists (
++      select 1 from public.shop_items i
++      where i.kind = 'skin_part' and i.skin_id = skin and i.active and not public.shop_owns_part(uid, skin, i.part)
++    ) then
++      insert into public.user_skins (user_id, skin_id, source) values (uid, skin, 'shop') on conflict do nothing;
++    end if;
++  end if;
++  return jsonb_build_object('chest', chest.value, 'skinId', skin, 'prize', prize, 'items', to_jsonb(missing),
++    'refund', refund, 'balance', new_balance);
++end;
++$$;
++
++create function shop_receipts_private.open_and_capture(p_chest_id text, p_request_id uuid)
++returns jsonb
++language plpgsql
++set search_path = ''
++as $$
++declare
++  uid uuid := auth.uid();
++  outcome jsonb;
++  ledger_ref text;
++  charged integer;
++  credited integer;
++begin
++  outcome := shop_receipts_private.open_chest_draw(p_chest_id, p_request_id);
++  ledger_ref := 'chest:' || (outcome->>'chest') || ':' || p_request_id::text;
++  select -l.delta into strict charged from public.wpoint_ledger l
++    where l.user_id = uid and l.reason = 'purchase' and l.ref = ledger_ref;
++  select coalesce(sum(l.delta),0)::integer into credited from public.wpoint_ledger l
++    where l.user_id = uid and l.reason = 'refund' and l.ref = ledger_ref;
++  if credited is distinct from (outcome->>'refund')::integer then
++    raise exception 'chest receipt inconsistent with transaction';
++  end if;
++
++  insert into shop_receipts_private.chest_receipts
++    (owner_id, request_id, chest_id, chest_kind, skin_id, prize, items, debit, refund, balance_after)
++  values (uid,p_request_id,p_chest_id,outcome->>'chest',outcome->>'skinId',outcome->>'prize',outcome->'items',
++    charged,credited,(outcome->>'balance')::integer);
++  return outcome;
++end;
++$$;
++
++create function shop_receipts_private.find_chest_receipt(p_request_id uuid)
++returns jsonb
++language plpgsql
++stable
++set search_path = ''
++as $$
++declare
++  uid uuid := auth.uid();
++  paid shop_receipts_private.chest_receipts;
++  match_count integer;
++  legacy_ref text;
++  charged integer;
++  credited integer;
++begin
++  if uid is null then raise exception 'not signed in' using errcode = '42501'; end if;
++  if p_request_id is null then raise exception 'request id required' using errcode = '22023'; end if;
++
++  select * into paid from shop_receipts_private.chest_receipts r
++    where r.owner_id = uid and r.request_id = p_request_id;
++  if found then
++    return jsonb_build_object('status','committed','receipt',jsonb_build_object(
++      'requestId',paid.request_id,'chestId',paid.chest_id,'chest',paid.chest_kind,'skinId',paid.skin_id,
++      'prize',paid.prize,'items',paid.items,'debit',paid.debit,'refund',paid.refund,'balanceAfter',paid.balance_after
++    ));
++  end if;
++
++  -- Older transactions may only have ledger entries. Do not infer a SKU,
++  -- prize, grants or present balance from them. Inconsistent legacy data is
++  -- an error requiring reconciliation, never permission to buy again.
++  select count(*)::integer,min(l.ref)
++    into match_count,legacy_ref from public.wpoint_ledger l
++    where l.user_id = uid and l.reason = 'purchase' and l.ref like 'chest:%:' || p_request_id::text;
++  if match_count = 0 then return jsonb_build_object('status','unknown'); end if;
++  if match_count <> 1 then raise exception 'historical opening needs reconciliation' using errcode = '22023'; end if;
++  select -l.delta into strict charged from public.wpoint_ledger l
++    where l.user_id = uid and l.reason = 'purchase' and l.ref = legacy_ref;
++  select coalesce(sum(l.delta),0)::integer into credited from public.wpoint_ledger l
++    where l.user_id = uid and l.reason = 'refund' and l.ref = legacy_ref;
++  return jsonb_build_object('status','legacy','requestId',p_request_id,'debit',charged,'refund',credited);
++end;
++$$;
++
++-- Keep the existing entry point, result shape, grant and business rejection
++-- contract. New calls through it also get durable receipts, invisibly to old UI.
++create or replace function public.open_chest(p_chest_id text, p_request_id uuid)
++returns jsonb
++language sql
++security definer
++set search_path = ''
++as $$
++  select shop_receipts_private.open_and_capture(p_chest_id,p_request_id);
++$$;
++
++-- Read-only lookup; an absent/uncommitted row means unknown, not "no charge".
++create function public.get_chest_receipt(p_request_id uuid)
++returns jsonb
++language sql
++stable
++security definer
++set search_path = ''
++as $$
++  select shop_receipts_private.find_chest_receipt(p_request_id);
++$$;
++
++create function public.open_chest_with_receipt(p_chest_id text, p_request_id uuid, p_expected_owner uuid)
++returns jsonb
++language plpgsql
++security definer
++set search_path = ''
++as $$
++declare
++  uid uuid := auth.uid();
++  observed jsonb;
++begin
++  -- Expected owner is a continuity assertion, never an authorization target.
++  if uid is null or p_expected_owner is distinct from uid then
++    raise exception 'account no longer matches opening intent' using errcode = '42501';
++  end if;
++  if p_chest_id is null or nullif(btrim(p_chest_id),'') is null then
++    raise exception 'chest id required' using errcode = '22023';
++  end if;
++
++  observed := shop_receipts_private.find_chest_receipt(p_request_id);
++  if observed->>'status' = 'unknown' then
++    insert into public.wallets (user_id) values (uid) on conflict do nothing;
++    perform 1 from public.wallets w where w.user_id = uid for update;
++
++    -- Re-read after taking the same existing wallet lock as the old writer.
++    -- A concurrent old or new opener can have committed while this one waited.
++    observed := shop_receipts_private.find_chest_receipt(p_request_id);
++    if observed->>'status' = 'unknown' then
++      perform shop_receipts_private.open_and_capture(p_chest_id,p_request_id);
++      observed := shop_receipts_private.find_chest_receipt(p_request_id);
++      if observed->>'status' is distinct from 'committed' then
++        raise exception 'chest receipt missing from opening transaction';
++      end if;
++    end if;
++  end if;
++
++  -- Existing outcomes are checked before today's shelf or draw. A legacy
++  -- ledger entry without a receipt is returned without ever reopening it.
++  if observed->>'status' = 'committed'
++    and (observed->'receipt'->>'chestId') is distinct from p_chest_id then
++    raise exception 'opening intent already bound to a different chest' using errcode = '22023';
++  end if;
++  return observed;
++end;
++$$;
++
++revoke all on function shop_receipts_private.open_chest_draw(text,uuid) from public,anon,authenticated,service_role;
++revoke all on function shop_receipts_private.open_and_capture(text,uuid) from public,anon,authenticated,service_role;
++revoke all on function shop_receipts_private.find_chest_receipt(uuid) from public,anon,authenticated,service_role;
++revoke all on function public.open_chest(text,uuid) from public,anon,service_role;
++revoke all on function public.get_chest_receipt(uuid) from public,anon,service_role;
++revoke all on function public.open_chest_with_receipt(text,uuid,uuid) from public,anon,service_role;
++grant execute on function public.open_chest(text,uuid) to authenticated;
++grant execute on function public.get_chest_receipt(uuid) to authenticated;
++grant execute on function public.open_chest_with_receipt(text,uuid,uuid) to authenticated;
++
++commit;

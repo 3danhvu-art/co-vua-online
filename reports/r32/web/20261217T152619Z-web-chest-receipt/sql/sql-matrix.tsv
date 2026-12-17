@@ -1,0 +1,12 @@
+case	scope	verdict	observation
+H01-H03-new	native PG17 SQL	PASS	10000 debit; 1 grant; 0 refund; same exact outcome from independent owner read
+H02-duplicate	native PG17 SQL	PASS	10000 debit; 3500 refund; no new grants; same exact outcome read
+H04	native PG17 SQL	PASS	unknown to other session before and after QA rollback; no partial writes
+H05-new/new	native PG17 SQL	PASS	two routine submissions; one receipt; shelf change; wrong account and SKU rejected
+H05-old/new	native PG17 SQL	PASS	one draw/purchase/receipt; legacy response compatible
+H05-legacy	native PG17 SQL	PASS	populated DB30 to 31; ledger-only no inference; new legacy writer captures receipt
+H05-QA-pause	native PG17 SQL	PASS	pause both write paths; owner read remains; ledger/receipt stay intact
+H06	native PG17 SQL	PASS	separate intent debit; current credit does not change original receipt; restart durable
+SHOP31	PGlite full 31	PASS	15/15 original assert bytes; 31 SQL; receipt RPC and DB30 trigger effective
+RANKED31	native PG17 SQL	PASS	9/9 selected draw/durable/settlement modules
+NET-UI	Integrated browser+DB31	NOT RUN	separate lane; no HTTP loss or W04 reproduction in SQL lane

@@ -1,0 +1,8 @@
+id	frontend_evidence	verification_limit
+H01	PASS_JS_DOM	Mock production entry point shows real receipt new grants and duplicate refund; DB effects come from separate SQL evidence
+H02	PASS_JS_DOM	Refund response lost after modeled commit; reload same intent, read only, current wallet refreshed; not native PostgREST
+H03	PASS_JS_DOM	New-item response lost after modeled commit; reload same intent even after modeled shelf rotation, grants displayed, no second write
+H04	PASS_JS_DOM	Missing and unavailable receipt remain pending; no lock means no write; structured P0001 clears the matching attempt only
+H05	PASS_JS_DOM	Two stale confirms dispatch one; account storage isolated; receipt read after shelf removal; legacy amounts without guessed prize
+H06	PASS_JS_DOM	New confirm makes distinct ID; wallet retains subsequent reward by reading current values rather than receipt snapshot
+Q01-Q04	NOT_RUN	Not in this patch

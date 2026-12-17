@@ -1,0 +1,74 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+(node:21) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:48) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ranked agreements: preserve SAN at 10/9, settle once at 10/10
+ok 1 - ranked agreements: preserve SAN at 10/9, settle once at 10/10
+  ---
+  duration_ms: 1035.2181
+  type: 'test'
+  ...
+# (node:54) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R3 durable receipt pins identity and transaction-local synchronous commit with service-only executable rights
+ok 2 - R3 durable receipt pins identity and transaction-local synchronous commit with service-only executable rights
+  ---
+  duration_ms: 1232.066944
+  type: 'test'
+  ...
+# PostgreSQL fsync=on, full_page_writes=on, durable RPC synchronous_commit=on until COMMIT; separately verified same UUID after restart.
+# Subtest: R3 concurrent delivery and worker completion maintain one game and atomic Elo, wallet and ledger
+ok 3 - R3 concurrent delivery and worker completion maintain one game and atomic Elo, wallet and ledger
+  ---
+  duration_ms: 904.338229
+  type: 'test'
+  ...
+# (node:55) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: pending → restart → parallel completions followed by parallel retries settle once
+ok 4 - pending → restart → parallel completions followed by parallel retries settle once
+  ---
+  duration_ms: 1077.328585
+  type: 'test'
+  ...
+# Subtest: failure and flags wait for a recorded human decision, without penalties or automatic payment
+ok 5 - failure and flags wait for a recorded human decision, without penalties or automatic payment
+  ---
+  duration_ms: 864.996647
+  type: 'test'
+  ...
+# Subtest: completed ranked pairs and forfeits persist across processes; daily cap still applies
+ok 6 - completed ranked pairs and forfeits persist across processes; daily cap still applies
+  ---
+  duration_ms: 882.754336
+  type: 'test'
+  ...
+# Subtest: a historical pending game already settled before the upgrade is never paid twice
+ok 7 - a historical pending game already settled before the upgrade is never paid twice
+  ---
+  duration_ms: 812.467031
+  type: 'test'
+  ...
+# Subtest: a transaction rolled back mid-settlement can retry the same lease without a partial payment
+ok 8 - a transaction rolled back mid-settlement can retry the same lease without a partial payment
+  ---
+  duration_ms: 696.452788
+  type: 'test'
+  ...
+# Subtest: renews a pending lease with the database clock and preserves pending funds
+ok 9 - renews a pending lease with the database clock and preserves pending funds
+  ---
+  duration_ms: 737.936528
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5173.733727

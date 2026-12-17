@@ -1,0 +1,17 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: patched Shop actual Chromium with loopback REST fixture
+ok 1 - patched Shop actual Chromium with loopback REST fixture
+  ---
+  duration_ms: 15722.112643
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16138.967762

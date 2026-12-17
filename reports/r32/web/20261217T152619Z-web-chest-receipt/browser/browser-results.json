@@ -1,0 +1,133 @@
+{
+  "chromium": "158.0.8127.0",
+  "fixture": "loopback REST mock; no PostgreSQL/Auth/RLS proof",
+  "observations": [
+    {
+      "ids": [
+        "H01"
+      ],
+      "kind": "browser-mock",
+      "newItem": true,
+      "oneConfirmation": true,
+      "balance": 55000,
+      "debits": 1,
+      "refunds": 0,
+      "items": 1,
+      "receiptCount": 1
+    },
+    {
+      "ids": [
+        "H02",
+        "H05-read"
+      ],
+      "kind": "browser-mock",
+      "duplicate": true,
+      "lostResponseFixture": true,
+      "restoredAfterReload": true,
+      "secondTabStayedReadOnly": true,
+      "historyDisplayedExactly": true,
+      "receiptGrantsDisplayedExactly": true,
+      "shelfHidden": true,
+      "balance": 56750,
+      "debits": 1,
+      "refunds": 1,
+      "items": 1,
+      "receiptCount": 1
+    },
+    {
+      "ids": [
+        "H03",
+        "H05-read"
+      ],
+      "kind": "browser-mock",
+      "duplicate": false,
+      "lostResponseFixture": true,
+      "restoredAfterReload": true,
+      "secondTabStayedReadOnly": true,
+      "historyDisplayedExactly": true,
+      "receiptGrantsDisplayedExactly": true,
+      "shelfHidden": false,
+      "balance": 55000,
+      "debits": 1,
+      "refunds": 0,
+      "items": 1,
+      "receiptCount": 1
+    },
+    {
+      "ids": [
+        "H06"
+      ],
+      "kind": "browser-mock",
+      "laterCredit": 25,
+      "distinctExplicitIntent": true,
+      "balance": 51775,
+      "debits": 2,
+      "refunds": 1,
+      "items": 1,
+      "receiptCount": 2
+    },
+    {
+      "ids": [
+        "H05-two-tab-confirm"
+      ],
+      "kind": "browser-mock",
+      "oneAcceptedAcrossTwoConfirmViews": true,
+      "balance": 55000,
+      "debits": 1,
+      "refunds": 0,
+      "items": 1,
+      "receiptCount": 1
+    },
+    {
+      "ids": [
+        "H04"
+      ],
+      "kind": "browser-mock",
+      "readUnavailableThenUnknown": true,
+      "noNewOpen": true,
+      "balance": 60000,
+      "debits": 0,
+      "refunds": 0,
+      "items": 0,
+      "receiptCount": 0
+    },
+    {
+      "ids": [
+        "H05-account-switch"
+      ],
+      "kind": "browser-mock",
+      "oldOwnerPendingHidden": true,
+      "otherOwnerReceiptCalls": 0,
+      "balance": 60000,
+      "debits": 0,
+      "refunds": 0,
+      "items": 0,
+      "receiptCount": 0
+    },
+    {
+      "ids": [
+        "H05-legacy-ledger"
+      ],
+      "kind": "browser-mock",
+      "noReceiptPrizeInvented": true,
+      "noWrite": true,
+      "balance": 56750,
+      "debits": 1,
+      "refunds": 1,
+      "items": 0,
+      "receiptCount": 1
+    },
+    {
+      "ids": [
+        "compat-new-ui-old-schema"
+      ],
+      "kind": "browser-mock",
+      "noLegacyWriteFallback": true,
+      "balance": 60000,
+      "debits": 0,
+      "refunds": 0,
+      "items": 0,
+      "receiptCount": 0
+    }
+  ]
+}

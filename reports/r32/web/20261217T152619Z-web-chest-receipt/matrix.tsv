@@ -1,0 +1,9 @@
+ID	SQL DB31	Web Vitest/Chromium mock	Limitation
+H01	PASS	PASS	Both outcomes checked separately, no production data
+H02	PASS ledger and refund replay	PASS Chromium mocked uncertain response after fixture commit	Real HTTP + native DB not combined
+H03	PASS exact grants and replay	PASS Chromium mocked uncertain response after fixture commit	Real HTTP + native DB not combined
+H04	PASS explicit QA rollback / no partial effects	PASS unresolved and read-only; mock transport and stale data	Missing receipt is not terminal cancellation
+H05	PASS owner only, SKU lock-in, mixed RPC and shelf change	PASS account separation, competing tabs and read-only recovery	Independent GoTrue/PostgREST not run
+H06	PASS preserved receipt and separately accepted new SQL write	PASS explicit second confirmation and preserved +25	Mock UI uses later wallet value, not receipt balance
+Q01–Q04	NOT RUN	NOT RUN	Separate assignment, no quote change
+W05/P04	NOT RUN	NOT RUN	Gate 01 BLOCKED

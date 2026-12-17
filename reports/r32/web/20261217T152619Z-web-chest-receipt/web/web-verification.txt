@@ -1,0 +1,16 @@
+network isolation: only lo; no external interface/routes
+TypeScript check exit=0 (Node v24.24.0)
+Stockfish asset preflight exit=0
+Vite build exit=0 (Node v22.24.0)
+Vitest full web exit=0
+✓ src/shop/ShopPage.test.tsx > ShopPage > H01/H06: persists each explicitly confirmed opening, reports grants/refund and refreshes the real wallet
+✓ src/shop/ShopPage.test.tsx > ShopPage > H02/H03: a missing reply then reload finds the same intent (refund 0) without opening again
+✓ src/shop/ShopPage.test.tsx > ShopPage > H02/H03: a missing reply then reload finds the same intent (refund 3500) without opening again
+✓ src/shop/ShopPage.test.tsx > ShopPage > H04: an absent or unavailable receipt never marks failure or automatically writes
+✓ src/shop/ShopPage.test.tsx > ShopPage > H05: competing confirmations reserve one ID; a different account starts without that intent
+✓ src/shop/ShopPage.test.tsx > ShopPage > H05: a ledger-only record shows amounts but no guessed prize
+✓ src/shop/ShopPage.test.tsx > ShopPage > H04: unavailable cross-tab lock refuses to send a debit
+✓ src/shop/ShopPage.test.tsx > ShopPage > H04: only a known SQL rejection releases the intent for another explicit confirmation
+✓ src/shop/ShopPage.test.tsx > ShopPage > H05: a storage event only checks the receipt owned by this account
+Test Files  111 passed (111)
+Tests  1092 passed (1092)
