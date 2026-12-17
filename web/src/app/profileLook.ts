@@ -7,7 +7,7 @@ export const FRAMES = ['none', 'wood', 'silver', 'gold', 'ruby', 'neon'] as cons
 
 /**
  * Avatar và khung bán trong shop (shop_items 'avatar:<id>', 'frame:<id>', migration 20261217000000).
- * Avatar = quân Vua trắng của skin. Khung = khung bàn cờ của skin thu nhỏ (hình tạm, chờ AI art vẽ khung avatar riêng).
+ * Các ID này giữ nguyên khi thay hình; hình Vua và khung bàn cờ cũ dùng làm dự phòng.
  */
 export const SHOP_AVATAR_SKIN = {
   'pet-king': 'pet-board',
@@ -32,7 +32,42 @@ export type FrameId = (typeof FRAMES)[number] | ShopFrameId;
 export const isShopAvatar = (v: string): v is ShopAvatarId => Object.hasOwn(SHOP_AVATAR_SKIN, v);
 export const isShopFrame = (v: string): v is ShopFrameId => Object.hasOwn(SHOP_FRAME_SKIN, v);
 
-/** Đường dẫn hình avatar (quân trắng). auto không có hình. */
+// Keep the art mapping separate from purchase/ownership and database rarity.
+const SHOP_AVATAR_ART_FRAME = {
+  'pet-king': 'pet',
+  'sakura-king': 'sakura',
+  'crimson-king': 'crimson',
+  'horrorfic-king': 'horrorfic',
+  'sunmoon-king': 'sunmoon',
+  'minimal-king': 'minimal',
+} as const satisfies Record<ShopAvatarId, ShopFrameId>;
+
+const ANIMATED_SHOP_ART = new Set<ShopFrameId>(['horrorfic', 'sunmoon', 'minimal']);
+
+export function shopFrameAvatar(frame: FrameId): AvatarId {
+  return (Object.entries(SHOP_AVATAR_ART_FRAME) as [ShopAvatarId, ShopFrameId][])
+    .find(([, artId]) => artId === frame)?.[0] ?? 'king';
+}
+
+export function shopAvatarSources(avatar: ShopAvatarId, animate: boolean): string[] {
+  const id = SHOP_AVATAR_ART_FRAME[avatar];
+  const base = `/art/shop/profile/${id}`;
+  return [
+    ...(animate && ANIMATED_SHOP_ART.has(id) ? [`${base}/avatar-motion.webp`] : []),
+    `${base}/avatar.webp`,
+    `/art/skins/${SHOP_AVATAR_SKIN[avatar]}/pieces/wk.png`,
+  ];
+}
+
+export function shopFrameSources(frame: ShopFrameId, animate: boolean): string[] {
+  const base = `/art/shop/profile/${frame}`;
+  return [
+    ...(animate && ANIMATED_SHOP_ART.has(frame) ? [`${base}/frame-motion.webp`] : []),
+    `${base}/frame.png`,
+  ];
+}
+
+/** Đường dẫn hình quân cờ mặc định hoặc dự phòng. auto không có hình. */
 export function avatarSrc(avatar: AvatarId): string | null {
   if (avatar === 'auto') return null;
   if (isShopAvatar(avatar)) return `/art/skins/${SHOP_AVATAR_SKIN[avatar]}/pieces/wk.png`;

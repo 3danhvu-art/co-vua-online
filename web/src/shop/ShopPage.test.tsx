@@ -8,6 +8,7 @@ import ShopPage from './ShopPage';
 import type { ShopV2 } from './shopV2';
 import { WalletProvider } from './WalletContext';
 import { SkinProvider } from '../ui/SkinProvider';
+import { MotionPreferenceContext } from '../app/settings';
 
 afterEach(() => {
   cleanup();
@@ -57,7 +58,7 @@ function shelf(overrides: Partial<ShopV2> = {}): ShopV2 {
 
 type Rpc = NonNullable<Parameters<typeof fakeSupabase>[1]>;
 
-function open(tables: Record<string, Record<string, unknown>[]>, rpc: Rpc = () => ({ data: null }), shop: () => ShopV2 = shelf) {
+function open(tables: Record<string, Record<string, unknown>[]>, rpc: Rpc = () => ({ data: null }), shop: () => ShopV2 = shelf, motion: 'full' | 'reduce' = 'full') {
   const fake = fakeSupabase(
     { profiles: [{ id: 'u1', equipped_skin: 'default', avatar: 'auto', frame: 'none', wallpaper: 'none' }], ...tables },
     (name, args) => (name === 'get_shop' ? { data: shop() } : rpc(name, args)),
@@ -66,7 +67,9 @@ function open(tables: Record<string, Record<string, unknown>[]>, rpc: Rpc = () =
     <MemoryRouter>
       <SkinProvider registry={registry}>
         <WalletProvider client={fake.client} userId="u1">
-          <ShopPage registry={registry} />
+          <MotionPreferenceContext.Provider value={motion}>
+            <ShopPage registry={registry} />
+          </MotionPreferenceContext.Provider>
         </WalletProvider>
       </SkinProvider>
     </MemoryRouter>,
@@ -98,11 +101,58 @@ describe('ShopPage', () => {
     expect(singles.getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual([
       'Bàn cờ Anh đào', 'Avatar Pet Board', 'Khung avatar Anh đào', 'Lưới hoàng hôn', 'Bộ quân Hoàng gia đỏ', 'Khung bàn cờ Anh đào',
     ]);
-    expect(within(singles.getByRole('article', { name: 'Khung avatar Anh đào' })).getByText('Hình tạm')).toBeTruthy();
+    expect(within(singles.getByRole('article', { name: 'Khung avatar Anh đào' })).queryByText('Hình tạm')).toBeNull();
+    expect(within(singles.getByRole('article', { name: 'Lưới hoàng hôn' })).getByText('Hình tạm')).toBeTruthy();
     expect(within(singles.getByRole('article', { name: 'Lưới hoàng hôn' })).getByText('Đã có')).toBeTruthy();
     expect(screen.getByText('Đổi sau 2 ngày 2 giờ')).toBeTruthy();
     expect(screen.getByText('Đổi sau 5 giờ 7 phút')).toBeTruthy();
     expect(fake.writes()).toEqual([]);
+  });
+
+  const legendary = [
+    ['horrorfic', 'horrorfic-chess', 'Horrorfic Chess'],
+    ['sunmoon', 'sun-moon-goddess', 'Nhật Nguyệt Thần Điện'],
+    ['minimal', 'minimalist', 'Tối Giản (Minimalist)'],
+  ] as const;
+  const legendaryShelf = () => shelf({ singles: legendary.flatMap(([id, skinId], index) => [
+    { slot: index * 2, id: `avatar:${id}-king`, kind: 'avatar', skinId, part: null, value: `${id}-king`, rarity: 'legendary', price: 3500, placeholder: false, owned: false },
+    { slot: index * 2 + 1, id: `frame:${id}`, kind: 'avatar_frame', skinId, part: null, value: id, rarity: 'legendary', price: 3000, placeholder: true, owned: false },
+  ]) });
+
+  it.each(['full', 'reduce'] as const)('uses the correct portrait and frame for Legendary in %s mode by default', async (motion) => {
+    const fake = open(wallet(5000), undefined, legendaryShelf, motion);
+    for (const [id, , label] of legendary) {
+      const avatar = await screen.findByRole('article', { name: `Avatar ${label}` });
+      const frame = screen.getByRole('article', { name: `Khung avatar ${label}` });
+      const base = `/art/shop/profile/${id}`;
+      const portrait = `${base}/avatar${motion === 'full' ? '-motion' : ''}.webp`;
+      expect(avatar.querySelector('img.wc-avatar')?.getAttribute('src')).toBe(portrait);
+      expect(frame.querySelector('img.wc-avatar')?.getAttribute('src')).toBe(portrait);
+      expect(frame.querySelector('img.wc-avatar-art-frame')?.getAttribute('src')).toBe(`${base}/${motion === 'full' ? 'frame-motion.webp' : 'frame.png'}`);
+      expect(within(frame).queryByText('Hình tạm')).toBeNull();
+    }
+    expect(fake.writes()).toEqual([]);
+  });
+
+  it('keeps other sets still and recovers from failed animation or artwork requests', async () => {
+    open(wallet(5000));
+    const still = await screen.findByRole('article', { name: 'Khung avatar Anh đào' });
+    expect(still.querySelector('.wc-avatar-art-frame')?.getAttribute('src')).toBe('/art/shop/profile/sakura/frame.png');
+    fireEvent.error(still.querySelector('.wc-avatar-art-frame')!);
+    expect(still.querySelector('.wc-frame')?.hasAttribute('data-art-frame')).toBe(false);
+    expect(still.querySelector('.wc-frame')?.hasAttribute('data-shop-frame')).toBe(true);
+    const pet = screen.getByRole('article', { name: 'Avatar Pet Board' });
+    expect(pet.querySelector('img.wc-avatar')?.getAttribute('src')).toBe('/art/shop/profile/pet/avatar.webp');
+    fireEvent.error(pet.querySelector('img.wc-avatar')!);
+    expect(pet.querySelector('img.wc-avatar')?.getAttribute('src')).toBe('/art/skins/pet-board/pieces/wk.png');
+    cleanup();
+
+    open(wallet(5000), undefined, legendaryShelf);
+    const card = await screen.findByRole('article', { name: 'Khung avatar Horrorfic Chess' });
+    fireEvent.error(card.querySelector('img.wc-avatar')!);
+    fireEvent.error(card.querySelector('img.wc-avatar-art-frame')!);
+    expect(card.querySelector('img.wc-avatar')?.getAttribute('src')).toBe('/art/shop/profile/horrorfic/avatar.webp');
+    expect(card.querySelector('img.wc-avatar-art-frame')?.getAttribute('src')).toBe('/art/shop/profile/horrorfic/frame.png');
   });
 
   it('slides to the next bundle', async () => {
