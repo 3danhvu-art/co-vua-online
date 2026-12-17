@@ -257,8 +257,9 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
     const previous = before(played.length - 1);
     const events = last
       ? visibleEffectEvents(previous, lastPlayed.state, lastPlayed.events, viewer)
-      : lastPlayed.events.filter((event) => event.type === 'skill');
-    const shots = shotsOf(previous, lastPlayed.state, last ?? { from: '', to: '' }, events);
+      : visibleEffectEvents(previous,lastPlayed.state,lastPlayed.events,viewer).filter(event => event.type==='skill' || event.type==='blessWard');
+    const viewed = viewer !== null && lastPlayed.state.cards ? weirdView(lastPlayed.state,viewer) : lastPlayed.state;
+    const shots = shotsOf(previous, lastPlayed.state, last ?? { from: '', to: '' }, events, viewed);
     // Bot can append one card and its turn in the same render. Inspect only the newly
     // accepted suffix, not earlier replay actions; each event gets an accurate projection.
     const index = Math.min(lastPresentedLength.current,played.length-1);
@@ -407,6 +408,7 @@ export function pieceInfo(piece: WeirdPiece, square: string, t: Translate, viewe
       ...(waiting ? [t('cards.tag.waiting', piece.wait)] : canShowWait(piece,viewer) && piece.type !== 'z' && piece.wait > 0 ? [t('weirdLocal.restStatus')] : []),
       ...(canShowWait(piece, viewer) && piece.shieldLimited ? [t('weirdGuard.shieldLimited')] : []),
       ...(canShowWait(piece, viewer) && piece.recoilStun ? [t('weirdGuard.recoilStunned')] : []),
+      ...(piece.blessWard && canShowWait(piece,viewer) ? [t('weirdBless.ward')] : []),
       ...(piece.boost > 0 ? [t('weirdLocal.boostStatus', piece.boost)] : []),
       ...(piece.fear > 0 ? [t('weirdLocal.fearStatus', piece.fear)] : []),
       ...(piece.chill > 0 ? [t('weather.tag.chill', piece.chill)] : []),

@@ -36,12 +36,23 @@ const squaresOf = (ids: readonly string[], find: ReturnType<typeof finder>) =>
   ids.map((id) => find(id)?.square).filter((s): s is string => !!s);
 
 /** Hiệu ứng một lần cho một hành động: `before`/`after` là thế cờ trước và sau, `move` là nước đã đi. */
-export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, events: readonly WeirdEvent[]): Shot[] {
+export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, events: readonly WeirdEvent[], visibleAfter: WeirdState = after): Shot[] {
   const beforeFirst = finder(before, after);
   const afterFirst = finder(after, before);
   const out: Shot[] = [];
   for (const e of events) {
     switch (e.type) {
+      case 'bless': {
+        const visible = finder(visibleAfter);
+        const cleansed = squaresOf(e.cleansed,visible), warded=squaresOf(e.warded,visible);
+        if(cleansed.length+warded.length) out.push({ name:e.trigger==='death'?'ability.bless.death':'ability.bless.origin', squares:[e.square,...cleansed,...warded] });
+        out.push(...cleansed.map(sq=>({name:'ability.bless.cleanse',squares:[sq]})),
+          ...warded.map(sq=>({name:'ability.bless.ward',squares:[sq]})));
+        break;
+      }
+      case 'blessWard':
+        out.push({name:'ability.bless.spent',squares:[e.square]});
+        break;
       case 'shield':
         // Đỡ thời tiết (cháy, rơi hố): không có quân tấn công, hiệu ứng đứng tại chỗ.
         out.push({ name: after.guardRules === 2 ? 'ability.shield.step' : 'ability.shield', squares: [e.square, e.against === 'weather' ? e.square : move.from] });

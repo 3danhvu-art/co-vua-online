@@ -1,4 +1,6 @@
 import { nameOf, other, parseSquare } from '../../board';
+import { blockAffliction } from '../../abilities/bless';
+import type { WeirdEvent } from '../../moves';
 import { envOf } from '../../weather/env';
 import { decoyAt, dropDecoy } from '../hidden';
 import type { CardEffect } from '../play';
@@ -20,8 +22,10 @@ export const stun: CardEffect = {
     const decoy = decoyAt(state, square);
     if (decoy) return { state: dropDecoy(state, decoy), events: [{ type: 'ghostHit', piece: decoy, square: input.targets![0] }] };
     const piece = state.board[square]!;
-    const hit = { ...piece, stun: Math.max(piece.stun, 2) };
     const board = [...state.board];
+    const events: WeirdEvent[] = [];
+    if (blockAffliction(board, square, 'stun', events)) return { state: { ...state, board }, events };
+    const hit = { ...piece, stun: Math.max(piece.stun, 2) };
     board[square] = hit;
     return { state: { ...state, board }, events: [{ type: 'stunned', piece: piece.id, turns: hit.stun }] };
   },

@@ -1,6 +1,7 @@
 import type { Color, Promotion } from '../rules';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, spendShield } from './abilities';
 import { forceCastleMoves } from './abilities/castle';
+import { type Affliction, canBless, giveBless } from './abilities/bless';
 import {
   type AbilityCode,
   type Castling,
@@ -31,9 +32,10 @@ export type MoveKind =
   | 'jump'
   | 'bash'
   | 'forceCastle'
+  | 'bless'
   | 'pass';
 /** Các kiểu nước chỉ có nhờ ability (tiêu một ability). */
-export const ABILITY_KINDS: readonly MoveKind[] = ['boost', 'quick', 'jump', 'bash', 'forceCastle'];
+export const ABILITY_KINDS: readonly MoveKind[] = ['boost', 'quick', 'jump', 'bash', 'forceCastle', 'bless'];
 export type WeirdMove = { from: number; to: number; kind: MoveKind; promotion?: Promotion };
 
 export type WeirdEvent =
@@ -48,6 +50,8 @@ export type WeirdEvent =
   | { type: 'zombie'; piece: string; square: string }
   | { type: 'fear'; piece: string; affected: string[] }
   | { type: 'boost'; piece: string; affected: string[] }
+  | { type: 'bless'; piece: string; square: string; trigger: 'manual' | 'death'; cleansed: readonly string[]; warded: readonly string[] }
+  | { type: 'blessWard'; piece: string; square: string; effect: Affliction }
   | { type: 'push'; piece: string; target: string; from: string; to: string }
   | { type: 'crown'; piece: string; square: string }
   | { type: 'pass'; piece: string }
@@ -234,6 +238,7 @@ function withPromotion(move: WeirdMove, piece: Piece): WeirdMove[] {
  */
 function allowed(board: Board, move: WeirdMove, piece: Piece, env: Env): boolean {
   const { from, to, kind } = move;
+  if (kind === 'bless') return true;
   if (env.walls.has(to) || distance(from, to) > limitOf(piece, from, env)) return false;
   if (kind === 'castle' || kind === 'forceCastle') {
     const rook = to > from ? from + 3 : from - 4;
@@ -292,6 +297,7 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false): Weird
     }
     // Force Castle luôn cuối (R3) và luôn khác castle thường.
     if (piece.type === 'k') out.push(...forceCastleMoves(state, from, env));
+    if (state.blessRules === 1 && canBless(board, from)) out.push({ from, to: from, kind: 'bless' });
     const ranged = env === NO_ENV && piece.weak === 0 && piece.chill === 0
       ? out
       : out.filter((m) => allowed(board, m, piece, env));
@@ -360,6 +366,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.blessRules ? { blessRules: state.blessRules } : {}),
       board: draft.board,
       turn: other(state.turn),
       castling: draft.castling,
@@ -382,6 +389,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
 export function applyMove(state: WeirdState, move: WeirdMove, effects = true): Applied {
   if (state.extra !== null) return applyExtra(state, move);
   if (move.kind === 'pass') return applyPass(state);
+  if (move.kind === 'bless') return applyBless(state, move.from);
   const board = [...state.board];
   const { turn } = state;
   const env = envOf(state);
@@ -481,6 +489,12 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     }
   }
 
+  if (effects && state.blessRules === 1 && capturing && live(target!, 'bless')) {
+    const idx = removed.findIndex((p) => p.id === target!.id);
+    if (idx >= 0) removed[idx] = spend(removed[idx], 'bless');
+    giveBless(board, events, target!, targetSquare, 'death');
+  }
+
   if (recoil && breaking) {
     events.push({ type: 'ability', ability: 'recoil', piece: target!.id, square: nameOf(targetSquare) });
     triggerRecoil(board, events, target!, targetSquare, move.to, piece.id, true);
@@ -512,6 +526,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.blessRules ? { blessRules: state.blessRules } : {}),
       board,
       turn: extra === null ? other(turn) : turn,
       castling,
@@ -527,6 +542,17 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   };
 }
 
+/** Bản thử: một lần, kích hoạt chủ động kết thúc lượt. */
+function applyBless(state: WeirdState, square: number): Applied {
+  const board = [...state.board];
+  const bearer = board[square]!;
+  board[square] = spend(bearer, 'bless');
+  const events: WeirdEvent[] = [];
+  giveBless(board, events, bearer, square, 'manual');
+  const passed = applyPass({ ...state, board });
+  return { ...passed, events: [...events, ...passed.events.filter((event) => event.type !== 'pass')] };
+}
+
 /**
  * Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt.
  * Lá bài "tính nước" cũng kết thúc lượt qua đây.
@@ -539,6 +565,7 @@ export function applyPass(state: WeirdState): Applied {
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.blessRules ? { blessRules: state.blessRules } : {}),
       board,
       turn: other(state.turn),
       castling: state.castling,
@@ -580,6 +607,7 @@ export function applyBump(state: WeirdState, from: number, stopAt: number, by: n
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.blessRules ? { blessRules: state.blessRules } : {}),
       board,
       turn: other(state.turn),
       castling,
@@ -611,6 +639,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.blessRules ? { blessRules: state.blessRules } : {}),
       board,
       turn: other(state.turn),
       castling: state.castling,

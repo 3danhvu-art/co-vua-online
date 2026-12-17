@@ -1,5 +1,6 @@
 import { nameOf, spend, step } from '../board';
 import { shieldAbsorbs } from './shield';
+import { blockAffliction } from './bless';
 import type { AbilityModule } from './types';
 
 /** Khi bị ăn: mọi quân bên ăn trong 8 ô quanh (và quân ăn ở chính ô đó) bị giảm tầm 2 nước. Bỏ qua Vua và Zombie. */
@@ -16,6 +17,7 @@ export const fear: AbilityModule = {
         const hit = t >= 0 ? draft.board[t] : null;
         if (!hit || draft.walls.has(t) || hit.color !== draft.mover || hit.type === 'k' || hit.type === 'z') continue;
         if (shieldAbsorbs(draft, t, victim.id, 'fear')) continue;
+        if (blockAffliction(draft.board, t, 'fear', draft.events)) continue;
         draft.board[t] = { ...draft.board[t]!, fear: 2 };
         affected.push(hit.id);
       }

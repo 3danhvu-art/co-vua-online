@@ -19,6 +19,8 @@ import * as pit from './pixelfx/fx/weird/pit.js';
 import * as pitFall from './pixelfx/fx/weird/pit-fall.js';
 import * as quakeFloor from './pixelfx/fx/weird/quake-floor.js';
 import { pixelfx } from './bridge';
+import * as blessOrigin from './pixelfx/fx/weird/ab-bless-origin.js';
+import * as blessTarget from './pixelfx/fx/weird/ab-bless-target.js';
 import { breakRecoilWard, guardShield, guardStep, recoilBlock, recoilBreak, recoilLock } from './guardPreview';
 import { ASH, CRUST, LAVA, STONE, WHITE } from './palette';
 import { dashes, diamond, type Effect, rnd, sign, type Sprite } from './pixels';
@@ -279,6 +281,11 @@ export const ONE_SHOT: Record<string, Effect> = {
   'ability.bash': bash,
   'death.fell': fell,
   'ability.shield': shield,
+  'ability.bless.origin': pixelfx('ability.bless.origin',blessOrigin,{fps:25,frames:17,still:7,multi:{margin:72}}),
+  'ability.bless.death': pixelfx('ability.bless.death',blessOrigin,{fps:25,frames:17,still:7,multi:{margin:72},options:{death:true}}),
+  ...Object.fromEntries(['cleanse','ward','spent'].map(kind=>[
+    'ability.bless.'+kind,pixelfx('ability.bless.'+kind,blessTarget,{fps:25,frames:16,still:5,options:{kind}}),
+  ])),
   'ability.shield.step': guardShield,
   'ability.recoil': recoilBlock,
   'ability.recoil.pierced': recoilBreak,

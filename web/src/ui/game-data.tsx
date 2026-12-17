@@ -41,6 +41,7 @@ const entry = (code: AbilityCode, name: string, mark: string) => ({
 export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: string; category: AbilityCategory; text: string }> = {
   shield: entry('shield', 'Shield', 'S'),
   recoil: entry('recoil', 'Phản Chấn', 'R'),
+  bless: entry('bless', 'Ban Phước', 'BP'),
   break: entry('break', 'Break', 'Br'),
   jump: entry('jump', 'Jump', 'J'),
   boom: entry('boom', 'Pawn Boom', 'B'),

@@ -39,6 +39,7 @@
 .wcb-sq.lifted-away .wcb-piece img { opacity: 0.3; }
 /* Bóng giả Lượt Ma (Weird): chủ thấy quân mờ ở ô giả. */
 .wcb-piece.ghost { opacity: 0.45; }
+.wcb-tag-icon { width:12px; height:12px; image-rendering:pixelated; vertical-align:middle; }
 .wcb-piece[data-guard-pose] { z-index: 4; }
 
 /* Reachable: small square dot. Capturable: 4px ring. */

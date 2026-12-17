@@ -41,6 +41,8 @@ const SLIDE_MS = 180;
 const FRAME_MS = 1000 / 12;
 
 export function shotTiming(shot: string) {
+  // Recipient response starts just as the cast/death wave reaches the ally.
+  if (shot === 'ability.bless.cleanse' || shot === 'ability.bless.ward') return {visualDelay:420};
   const sound = shotSounds[shot === 'ability.break.recoil' ? 'ability.break' : shot];
   if (!sound) return { visualDelay: SLIDE_MS };
   const offset = sound.frame * FRAME_MS - sound.preview;

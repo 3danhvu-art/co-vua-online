@@ -1,4 +1,6 @@
 import { nameOf, parseSquare } from '../../board';
+import { blockAffliction } from '../../abilities/bless';
+import type { WeirdEvent } from '../../moves';
 import { envOf } from '../../weather/env';
 import { decoyAt, dropDecoy } from '../hidden';
 import type { CardEffect } from '../play';
@@ -23,6 +25,8 @@ export const cool: CardEffect = {
       board[square] = { ...piece, burn: Math.max(0, piece.burn - 2) };
       return { state: { ...state, board }, events: [] };
     }
+    const events: WeirdEvent[] = [];
+    if (blockAffliction(board, square, 'chill', events)) return { state: { ...state, board }, events };
     const chill = Math.max(piece.chill, 3);
     board[square] = { ...piece, chill };
     return { state: { ...state, board }, events: [{ type: 'chilled', piece: piece.id, turns: chill }] };

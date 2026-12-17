@@ -12,6 +12,8 @@ const MULTI_CELLS: Record<string, Cell[]> = {
   'ability.shield': [{ x: 160, y: 120 }, { x: 200, y: 160 }],
   'ability.break': [{ x: 160, y: 120 }, { x: 120, y: 160 }],
   'ability.break.recoil': [{ x: 160, y: 120 }, { x: 120, y: 160 }],
+  'ability.bless.origin': [{ x: 160, y: 120 }, { x: 160, y: 80 }, { x: 200, y: 160 }],
+  'ability.bless.death': [{ x: 160, y: 120 }, { x: 160, y: 80 }, { x: 200, y: 160 }],
   'ability.jump': [{ x: 40, y: 200 }, { x: 160, y: 200 }, { x: 80, y: 200 }],
   'ability.quick': [{ x: 160, y: 160 }, { x: 200, y: 120 }],
   'ability.boom': [{ x: 160, y: 160 }, { x: 120, y: 120 }, { x: 200, y: 120 }],
@@ -29,7 +31,7 @@ const SPRITE = {
 type Call = [number, number, number, number, string];
 type Pix = [number, number]; // an opaque-ish pixel in board coordinates
 const PIXELFX = ['weather.rock', 'weather.carpet', 'weather.wall', 'weather.chill', 'weather.quake', 'weather.collapse', 'death.fell', 'ability.shield', 'ability.break', 'ability.break.recoil', 'ability.jump', 'ability.quick', 'ability.boom', 'ability.confident', 'ability.zombie', 'ability.castle', 'ability.struggle', 'ability.fear', 'status.burnout', ...Object.keys(STATUS)];
-const GUARD_SHOTS = ['ability.shield.step', 'ability.recoil', 'ability.recoil.pierced'];
+const GUARD_SHOTS = ['ability.shield.step', 'ability.recoil', 'ability.recoil.pierced', 'ability.bless.origin', 'ability.bless.death', 'ability.bless.cleanse', 'ability.bless.ward', 'ability.bless.spent'];
 const GUARD_LOOPS = ['status.shield.step', 'status.recoil.lock'];
 const PAINTER = Object.keys(ALL).filter((n) => !PIXELFX.includes(n) && ![...GUARD_SHOTS, ...GUARD_LOOPS].includes(n));
 
@@ -82,10 +84,37 @@ describe('all effects', () => {
   it('keeps legacy loops at 8 fps and the new guard loops at 25 fps', () => {
     for (const [name,e] of Object.entries(AMBIENT)) expect(e.fps).toBe(GUARD_LOOPS.includes(name) ? 25 : 8);
   });
+  it('Ban Phước has a visible 3×3-footprint pulse on the under layer without a board wash', () => {
+    for (const name of ['ability.bless.origin','ability.bless.death']) {
+      const cell=cellsFor(name)[0];
+      let reach=0, peak=0;
+      for (let f=0; f<ONE_SHOT[name].frames; f++) {
+        const {underPx}=record(name,f);
+        peak=Math.max(peak,underPx.length);
+        for(const [x,y] of underPx) reach=Math.max(reach,Math.hypot(x-cell.x-20,y-cell.y-20));
+      }
+      expect(reach,name).toBeGreaterThanOrEqual(54);
+      expect(peak,name).toBeLessThan(CELL*CELL*6);
+    }
+  });
+  it('Ban Phước death circle has the same captured-tile centre as the manual circle', () => {
+    for(const name of ['ability.bless.origin','ability.bless.death']){
+      const at=cellsFor(name)[0], ps=record(name,7).underPx;
+      expect(ps.length,name).toBeGreaterThan(250);
+      const xs=ps.map(([x])=>x),ys=ps.map(([,y])=>y);
+      expect(Math.abs((Math.min(...xs)+Math.max(...xs))/2-(at.x+20)),name).toBeLessThanOrEqual(2);
+      expect(Math.abs((Math.min(...ys)+Math.max(...ys))/2-(at.y+20)),name).toBeLessThanOrEqual(2);
+    }
+  });
   it('guard impacts have a drawn reduced-motion frame; persistent markers stay off the piece body', () => {
     for (const name of GUARD_SHOTS) {
       const frame=record(name,ONE_SHOT[name].still);
-      expect(frame.over.length+frame.overPx.length,name).toBeGreaterThan(0);
+      if(name==='ability.bless.death'){
+        expect(frame.underPx.length,name).toBeGreaterThan(250);
+        expect(frame.over.length+frame.overPx.length,name).toBe(0);
+      } else {
+        expect(frame.over.length+frame.overPx.length,name).toBeGreaterThan(0);
+      }
     }
     for (const name of GUARD_LOOPS) {
       const at=cellsFor(name)[0];

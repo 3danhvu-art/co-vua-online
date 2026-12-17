@@ -72,6 +72,7 @@ const PIECE_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' 
 
 /** Nút cho từng kiểu nước khi một ô đến được bằng nhiều cách. */
 const KIND_LABEL: Partial<Record<MoveKind, MessageKey>> = {
+  bless: 'weirdBoard.kindBless',
   castle: 'weirdBoard.kindCastle',
   forceCastle: 'weirdBoard.kindForceCastle',
   bash: 'weirdBoard.kindBash',
@@ -136,7 +137,7 @@ function ghostsOf(state: WeirdState, viewer: Color): Record<string, PieceCode> {
  * quân Trợ Quân đang chờ (số lượt: chủ thấy, đối thủ thấy khi đã bị Lộ Diện), bóng giả Lượt Ma của viewer.
  */
 function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) {
-  const tags: Record<string, { text: string; label: string }> = {};
+  const tags: Record<string, { text: string; label: string; icon?: string }> = {};
   const frozen = new Set((state.weather?.tiles ?? []).filter((tile) => tile.skill === 'wall').flatMap((tile) => tile.squares));
   // Ô sắp dính kỹ năng (luật 2026-12-12): ghi chữ, không chỉ dựa vào khung màu của VFX; ô trống cũng có.
   const warned = new Map<number, Warning[]>();
@@ -168,8 +169,11 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
     }
     if (frozen.has(i)) parts.push({ text: '❄', label: t('weather.tag.frozen') });
     for (const w of warned.get(i) ?? []) parts.push({ text: '!', label: t('weather.tag.warn', t(`weather.skill.${w.skill}` as const), w.movesLeft) });
+    const ward = p.blessWard && (reveal || canShowWait(p,viewer));
+    if (ward) parts.push({ text:'', label:t('weirdBless.ward') });
     if (parts.length) {
       tags[squareName(i)] = {
+        ...(ward ? {icon: '/art/icons/small/bless-ward.png'} : {}),
         text: parts.map((part) => part.text).join(' '),
         label: parts.map((part) => part.label).join(', '),
       };
@@ -268,7 +272,7 @@ export default function WeirdBoard({
         setChoice({ from, to, kinds: group });
         return false;
       }
-      if (group.length === 1 && kinds.length > 1) via = group[0];
+      if (group.length === 1 && (kinds.length > 1 || group[0] === 'bless')) via = group[0];
     }
     if (!promotion && weirdNeedsPromotion(state, from, to)) {
       setPending({ from, to, via });

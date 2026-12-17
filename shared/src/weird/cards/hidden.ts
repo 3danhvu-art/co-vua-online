@@ -69,7 +69,7 @@ export function resolveMove(state: WeirdState, viewMove: WeirdMove, legal: reado
   const { from, to, kind } = viewMove;
   const { board, turn } = state;
   const piece = board[from];
-  if (!piece || kind === 'castle' || kind === 'forceCastle' || kind === 'enpassant' || kind === 'pass' || state.extra !== null) {
+  if (!piece || kind === 'castle' || kind === 'forceCastle' || kind === 'enpassant' || kind === 'bless' || kind === 'pass' || state.extra !== null) {
     return { kind: 'forbidden' };
   }
   const env = envOf(state);

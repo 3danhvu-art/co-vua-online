@@ -14,6 +14,21 @@ function play(state: WeirdState, move: MoveInput) {
 const sq = (s: string) => parseSquare(s)!;
 
 describe('shotsOf', () => {
+  it('Ban Phước sends distinct local cleanse and ward cues and excludes undisclosed recipients', () => {
+    const state = setup('7k/8/8/8/3NBR2/8/8/K7 w - - 0 1');
+    const visible = {...state, board:state.board.map(p=>p?.id==='f4'?null:p)};
+    const move={from:'e4',to:'e4'};
+    const events=[{type:'bless',piece:'e4',square:'e4',trigger:'manual',cleansed:['d4'],warded:['f4']}] as const;
+    expect(shotsOf(state,state,move,events)).toEqual([
+      {name:'ability.bless.origin',squares:['e4','d4','f4']},
+      {name:'ability.bless.cleanse',squares:['d4']},
+      {name:'ability.bless.ward',squares:['f4']},
+    ]);
+    expect(shotsOf(state,state,move,events,visible)).toEqual([
+      {name:'ability.bless.origin',squares:['e4','d4']},
+      {name:'ability.bless.cleanse',squares:['d4']},
+    ]);
+  });
   it('Shield chặn: ô quân được che rồi ô quân tấn công', () => {
     const state = setup('4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1', { d5: ['shield'] });
     const { shots } = play(state, { from: 'e4', to: 'd5' });
@@ -32,6 +47,20 @@ describe('shotsOf', () => {
     expect(ordinary.shots.some(({name}) => name === 'ability.break.recoil')).toBe(false);
   });
 
+  it('Ban Phước death circle starts on the captured square, never on the attacking source', () => {
+    const before={...setup('7k/8/5n2/8/3NBR2/8/8/K7 b - - 0 1',{e4:['bless']}),blessRules:1 as const};
+    const {played,shots}=play(before,{from:'f6',to:'e4'});
+    expect(played.state.board[sq('e4')]?.id).toBe('f6');
+    expect(played.state.board[sq('f6')]).toBeNull();
+    expect(shots).toContainEqual({name:'ability.bless.death',squares:['e4','d4','f4']});
+  });
+  it('Ban Phước follows the victim square in en passant, not the landing of the surviving capturer', () => {
+    const before={...setup('7k/8/8/3pP3/2p5/8/8/K7 w - d6 0 2',{d5:['bless']}),blessRules:1 as const};
+    const {played,shots}=play(before,{from:'e5',to:'d6'});
+    expect(played.state.board[sq('d6')]?.id).toBe('e5');
+    expect(played.state.board[sq('d5')]).toBeNull();
+    expect(shots).toContainEqual({name:'ability.bless.death',squares:['d5','c4']});
+  });
   it('Force Castle: ô Xe đi, ô Xe đến, ô Vua đến', () => {
     const state = setup('4k3/8/8/8/8/8/8/4K2R w K - 0 1', { h1: ['castle'] });
     const { shots } = play(state, { from: 'e1', to: 'g1', via: 'forceCastle' });

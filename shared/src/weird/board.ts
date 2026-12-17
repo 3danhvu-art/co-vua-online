@@ -6,6 +6,7 @@ import type { Weather } from './weather/types';
 export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k' | 'z';
 export type AbilityCode =
   | 'shield'
+  | 'bless'
   | 'recoil'
   | 'break'
   | 'jump'
@@ -43,6 +44,8 @@ export type Piece = {
   stun: number;
   /** Guard v2: giữ kiểu bước hợp lệ, không ăn, không chiếu, tối đa 1 ô. */
   shieldLimited?: true;
+  /** Dấu Ban Phước: đỡ một lần áp một bất lợi, không phải Thanh Tẩy. */
+  blessWard?: true;
   /** Phản Chấn khóa đi ở lượt kế của chủ; không sửa bản đồ tấn công của Choáng cũ. */
   recoilStun?: true;
   /** Số nước bị yếu. */
@@ -62,6 +65,8 @@ export type Piece = {
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };
 
 export type WeirdState = {
+  /** V1 chỉ bật trong ca thử Ban Phước; vắng mặt giữ luật phát hành. */
+  blessRules?: 1;
   /** Vắng mặt giữ đúng logic và replay cũ. V2 chỉ bật rõ ràng trong bản thử. */
   guardRules?: 2;
   /** 64 ô, chỉ số = hàng × 8 + cột, a1 = 0, h8 = 63. */

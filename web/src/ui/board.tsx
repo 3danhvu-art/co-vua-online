@@ -59,7 +59,7 @@ type Props = {
   customLandingSquare?: string;
   floats?: readonly FloatText[];
   /** Small corner tag on a square, e.g. how many moves a slowed piece has left. */
-  tags?: Partial<Record<string, { text: string; label: string }>>;
+  tags?: Partial<Record<string, { text: string; label: string; icon?: string }>>;
   showCoords?: boolean;
   label?: string;
   /** Skin per side when the opponent's skin is shown; a missing side uses your own skin. */
@@ -330,7 +330,7 @@ export default function PixelBoard({
                   className="wcb-piece ghost" aria-hidden><img className="px" src={visibleSprite(phantom)} alt="" draggable={false} /></span>
               )}
               {fog[sq] && <span className={`wcb-fog ${fog[sq]}`} aria-hidden />}
-              {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}
+              {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.icon && <img className="wcb-tag-icon" src={tags[sq]!.icon} alt="" />}{tags[sq]!.text}</span>}
               {showCoords && col === 0 && <span className="wcb-rank" aria-hidden>{sq[1]}</span>}
               {showCoords && row === 7 && <span className="wcb-file" aria-hidden>{sq[0]}</span>}
             </button>
