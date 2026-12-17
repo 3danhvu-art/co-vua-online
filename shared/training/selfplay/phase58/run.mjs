@@ -11,11 +11,13 @@ const jobs = Number(process.argv[3] ?? 4);
 assert(process.argv[2] && Number.isInteger(jobs) && jobs > 0, 'run.mjs scratch-directory [jobs]');
 const folder = resolve(process.argv[2]);
 mkdirSync(folder, { recursive: true });
+const paired = process.argv[4] === '581';
+const base = paired ? '055dd89' : '89f69b6';
 const old = {
-  name: 'engine571',
+  name: 'reference-engine',
   setup(builder) {
     builder.onLoad({ filter: /shared\/src\/.*\.ts$/ }, ({ path }) => ({
-      contents: execFileSync('git', ['show', '89f69b6:' + relative(root, path)], { cwd: root, encoding: 'utf8' }),
+      contents: execFileSync('git', ['show', base + ':' + relative(root, path)], { cwd: root, encoding: 'utf8' }),
       loader: 'ts',
     }));
   },
@@ -23,7 +25,7 @@ const old = {
 const bundle = (entry, output, config) => build({ entryPoints: [entry], outfile: join(folder, output),
   platform: 'node', bundle: true, logOverride: { 'empty-import-meta': 'silent' }, ...config });
 await bundle(join(root,'shared/src/weird/engine.ts'), 'baseline.cjs', { plugins: [old] });
-await bundle(join(here,'audit.ts'), 'audit.cjs', { external: ['./baseline.cjs'] });
+await bundle(join(here,paired ? '../phase581/audit.ts' : 'audit.ts'), 'audit.cjs', { external: ['./baseline.cjs'] });
 await Promise.all(Array.from({length: jobs}, (_, i) => new Promise((ok, fail) => {
   const child = spawn(process.execPath, [join(folder,'audit.cjs'),join(here,'../phase571/games.jsonl.gz'),folder,i,jobs], {stdio:'inherit'});
   child.on('error',fail);

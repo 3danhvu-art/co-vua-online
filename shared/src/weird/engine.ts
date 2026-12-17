@@ -7,6 +7,7 @@ import { reviewBoardMoves, reviewSpecialActions, sameReviewAction } from './revi
 import type { WeirdMove } from './moves';
 import { evaluateWeirdPosition, PIECE_VALUE } from './evaluate';
 import { explainPosition, type WeirdBreakdown } from './explain';
+import { staticProjection } from './reviewLeaves';
 import { tacticalCards } from './reviewCards';
 import { criticalBurn, dangerousPush, imminent, safeHintMoves, tacticalMove, weatherEmergency } from './forcing';
 import { checkTurnLoss, type TurnProof } from './turnTactics';
@@ -59,6 +60,8 @@ export type WeirdAnalysis = {
   playedScore?: number;
   keepCard?: { score: number; move: MoveInput | GhostInput };
   nodes: number;
+  /** Điểm tĩnh đã có sẵn, không cần mở nút. Đếm riêng để kiểm tra chi phí. */
+  reusedLeaves?: number;
   /** Đã chấm hết một lượt, kể cả bước Xe thêm, nhưng chưa kiểm tra các đòn đáp trả. */
   fallback?: true;
   breakdown?: WeirdBreakdown;
@@ -158,6 +161,14 @@ export function analyseWeird(
   // needs one further turn to distinguish a sacrifice from a hanging piece.
   const offers = adaptive && !options.evaluate ? new Set<WeirdMove>() : undefined;
   const reviewCards = !projectWeather && !options.evaluate && !!root.cards && maxNodes >= 1024;
+  // A free card may change very little of the resulting board. Share
+  // only stand-pat scores, with bounded storage and bounded cache hits.
+  const compareCard = reviewCards && input && isCardAction(input);
+  const sharedLeaves = compareCard && afterCard && ['cleanse', 'revive', 'expose'].includes(input.card)
+    ? new Map<string, number>() : undefined;
+  const reuseLimit = Math.min(maxNodes, 4096);
+  let reused = 0;
+  const replies = compareCard && !sharedLeaves ? new Map<number, Step>() : undefined;
   // Dùng lại trạng thái chiếu và danh sách nước đáp đã tính khi xét kết quả ở vòng đầu.
   // Cùng mốc tàn cuộc với bộ tự đấu. Giữ thứ tự cũ khi còn đông quân.
   const forcing = adaptive && !options.evaluate && root.board.filter(Boolean).length <= 12
@@ -175,12 +186,31 @@ export function analyseWeird(
   let completedPlayed: Line | undefined;
   const extensions = maxNodes >= 1024 && (root.weather || root.board.some((p) => p?.abilities.length)) ? 4 : 2;
 
+  // Probe before expanding a leaf. Even identical static boards can
+  // differ in repetition, forced moves, card defenses or weather outcomes.
+  function cachedLeaf(next: WeirdState, score: number, alpha: number, beta: number): Line | undefined {
+    const status = weirdStatus(next);
+    if (status.over || status.check || weatherEmergency(next) || criticalBurn(next)) return;
+    const moves = legalMoves(next);
+    if (!moves.some(m => m.kind !== 'pass')) return;
+    const cutoff = next.turn === side ? score >= beta : score <= alpha;
+    if (!cutoff && moves.some(m => tacticalMove(next, m))) return;
+    reused++;
+    return { score, moves: [] };
+  }
+
   function search(
     position: WeirdState, depth: number, ply: number, alpha: number, beta: number,
     extension = extensions, rootMove?: WeirdMove, turns = ply,
   ): Line | null {
-    if (nodes >= limit || (budget && nodes % 16 === 0 && now() >= deadline)) return null;
+    if (nodes >= limit || (budget && (nodes + reused) % 16 === 0 && now() >= deadline)) return null;
     if (adaptive && nodes === 768 && options.onPublicPreview) options.onPublicPreview(completedResult());
+    const projection = sharedLeaves && !depth && reused < reuseLimit ? staticProjection(position, side) : undefined;
+    const saved = projection && sharedLeaves?.get(projection.key);
+    if (projection && saved !== undefined) {
+      const hit = cachedLeaf(position, saved + projection.offset, alpha, beta);
+      if (hit) return hit;
+    }
     nodes++;
     const leaf = !projectWeather && options.evaluate && depth === 0 ? weirdReviewLeaf(position) : undefined;
     const status = leaf?.status ?? statusOf(position);
@@ -267,13 +297,24 @@ export function analyseWeird(
       actual = candidates.find(m => sameReviewAction(boardMove(m) ? toMoveInput(m) : m, target));
     }
     // Chấm hành động thực trước với cửa sổ đầy. Dùng lại biến tốt vòng trước nếu vẫn hợp lệ.
-    const first = entry?.priority;
+    // Reorder only candidates the engine generated in this exact position.
+    // Preserve the actual move's full window, even when a sibling cut off.
+    const slot = turns * 4 + (maximize ? 2 : 0) + (position.cards?.turnCard ? 1 : 0);
+    const suggestion = turns > 0 ? replies?.get(slot) : undefined;
+    const matching = suggestion && candidates.find(m => boardMove(suggestion)
+      ? boardMove(m) && m.from === suggestion.from && m.to === suggestion.to
+        && m.kind === suggestion.kind && m.promotion === suggestion.promotion
+      : !boardMove(m) && sameReviewAction(m, suggestion));
+    const first = afterCard ? entry?.priority ?? matching : matching ?? entry?.priority;
     const moves = actual || first ? [
       ...(actual ? [actual] : []),
       ...(first && first !== actual && candidates.includes(first) ? [first] : []),
       ...candidates.filter(m => m !== actual && m !== first),
     ] : candidates;
     let best = quiet ? staticLine() : undefined;
+    if (best && sharedLeaves && projection && saved === undefined && sharedLeaves.size < reuseLimit) {
+      sharedLeaves.set(projection.key, best.score - projection.offset);
+    }
     if (best) {
       if (maximize) alpha = Math.max(alpha, best.score);
       else beta = Math.min(beta, best.score);
@@ -307,6 +348,11 @@ export function analyseWeird(
       }
       if (maximize) alpha = Math.max(alpha, best.score);
       else beta = Math.min(beta, best.score);
+      // Compare card and hold using the previous principal reply when
+      // available. At card-only roots prefer a proven sibling cutoff.
+      if (replies && turns > 0 && (afterCard ? step === entry?.priority : alpha >= beta)) {
+        replies.set(slot, step);
+      }
       if (alpha >= beta) break;
       // A win at the next completed turn cannot be improved. At the root
       // we must still search the move being graded with a full window.
@@ -405,6 +451,7 @@ export function analyseWeird(
     const actions = line.moves.map(toMoveInput);
     const result: WeirdAnalysis = { best: actions[0] ?? null, line: actions, score: line.score, depth, nodes };
     if (!depth && actions.length) result.fallback = true;
+    if (reused) result.reusedLeaves = reused;
     if (keepCard) result.keepCard = keepCard;
     if (line.actions) result.actionLine = line.actions;
     if (completedPlayed?.actions && completedPlayed.actions.slice(1).some(isCardAction)

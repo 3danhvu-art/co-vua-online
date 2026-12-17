@@ -94,3 +94,21 @@ describe('Đối đáp chiến thuật Weird 5.8', () => {
     ]});
   });
 });
+
+it('5.8.1 · thế 12977, khi hết nước bàn phải tính cả Thanh Tẩy và Suy Giảm', () => {
+  const board = setup('7k/5Q2/8/8/P7/8/8/R5K1 b - - 0 1', { g1: ['quick'] }, { g1: { chill: 2 } });
+  const storm = withWeather(board, { kind: 'disaster', ply: 83,
+    pending: { skill: 'collapse', at: 85, squares: [44, 51, 30, 25] },
+    tiles: [{ skill: 'quake', squares: [47, 43, 51, 30], left: 3 }] });
+  const root = withHand(withHand(storm, 'w', ['cleanse'], { queue: [], played: 8, energy: 1 }),
+    'b', ['weaken', 'stun'], { queue: [], played: 5, energy: 5 });
+  const played = { card: 'stun', hand: 1, targets: ['f7'] } as const;
+  const r = analyseWeird(root, { ...review, played, maxDepth: 4, maxNodes: 32768 });
+  expect(r.depth).toBe(4);
+  expect(r.keepCard).toBeUndefined();
+  expect(r.playedScore).toBe(-MATE + 4);
+  expect(r.score).toBeGreaterThan(r.playedScore!);
+  expect(r.playedActionLine).toMatchObject([played, { card: 'cleanse' }, { from: 'a1' },
+    { card: 'weaken' }, { to: expect.stringMatching(/8$/) }]);
+  expect(weirdStatus(r.playedActionLine!.reduce(apply, root))).toEqual({ over: true, reason: 'checkmate', winner: 'w' });
+});

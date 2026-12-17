@@ -1,0 +1,252 @@
+{
+  "games": 800,
+  "pairs": 400,
+  "samePublic": 393,
+  "review": {
+    "samples": 393,
+    "cardSamples": 231,
+    "before": {
+      "depth": {
+        "1": 8,
+        "2": 64,
+        "3": 321
+      },
+      "nodes": 496330,
+      "hits": 0,
+      "visits": 496330
+    },
+    "after": {
+      "depth": {
+        "1": 8,
+        "2": 50,
+        "3": 335
+      },
+      "nodes": 448668,
+      "hits": 37335,
+      "visits": 486003
+    },
+    "higher": [
+      9039,
+      12263,
+      12399,
+      12418,
+      12610,
+      12898,
+      12977,
+      12999,
+      13223,
+      13265,
+      13431,
+      13562,
+      13669,
+      13828
+    ],
+    "lower": [],
+    "mismatchedAtMatchedDepth": [],
+    "changedBestAtSameDepth": [],
+    "withReuse": 80,
+    "over4096IncludingHits": [
+      9039,
+      9047,
+      12418,
+      12514,
+      12839,
+      12842,
+      12999,
+      13223,
+      13383,
+      13431,
+      13562,
+      13828
+    ],
+    "playedLines": [
+      12735,
+      12781,
+      12977,
+      13130,
+      13228,
+      13431,
+      13457,
+      13828
+    ],
+    "recovered": [
+      {
+        "id": 12263,
+        "card": "cool",
+        "nodes": 3700,
+        "hits": 0,
+        "visits": 3700,
+        "score": -386,
+        "played": -386,
+        "hold": -504
+      },
+      {
+        "id": 12399,
+        "card": "reinforce",
+        "nodes": 3224,
+        "hits": 0,
+        "visits": 3224,
+        "score": 2178,
+        "played": 2178,
+        "hold": 1568
+      },
+      {
+        "id": 12898,
+        "card": "shiftTile",
+        "nodes": 3749,
+        "hits": 0,
+        "visits": 3749,
+        "score": 99998,
+        "played": 99998,
+        "hold": 99996
+      },
+      {
+        "id": 12977,
+        "card": "stun",
+        "nodes": 2604,
+        "hits": 0,
+        "visits": 2604,
+        "score": -1545,
+        "played": -1614
+      },
+      {
+        "id": 13223,
+        "card": "revive",
+        "nodes": 3081,
+        "hits": 1418,
+        "visits": 4499,
+        "score": 1388,
+        "played": 1388,
+        "hold": 1379
+      },
+      {
+        "id": 13431,
+        "card": "cleanse",
+        "nodes": 3439,
+        "hits": 1952,
+        "visits": 5391,
+        "score": 383,
+        "played": 377,
+        "hold": 383
+      },
+      {
+        "id": 13828,
+        "card": "expose",
+        "nodes": 3295,
+        "hits": 3453,
+        "visits": 6748,
+        "score": 1191,
+        "played": 1191,
+        "hold": 1191
+      }
+    ],
+    "extended": [
+      {
+        "id": 12263,
+        "depth": 4,
+        "score": -403,
+        "played": -403,
+        "hold": -522,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 12399,
+        "depth": 4,
+        "score": 2111,
+        "played": 2111,
+        "hold": 1689,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 12735,
+        "depth": 4,
+        "score": -1593,
+        "played": -1593,
+        "hold": -1593,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 12781,
+        "depth": 4,
+        "score": -2201,
+        "played": -99996,
+        "hold": -2201,
+        "changedScore": true,
+        "changedPlayed": false
+      },
+      {
+        "id": 12898,
+        "depth": 4,
+        "score": 99998,
+        "played": 99998,
+        "hold": 99996,
+        "changedScore": false,
+        "changedPlayed": false
+      },
+      {
+        "id": 12977,
+        "depth": 4,
+        "score": -1611,
+        "played": -99996,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 13130,
+        "depth": 4,
+        "score": 1517,
+        "played": 1506,
+        "hold": 1517,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 13223,
+        "depth": 4,
+        "score": 1398,
+        "played": 1398,
+        "hold": 1396,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 13228,
+        "depth": 4,
+        "score": -1337,
+        "played": -1346,
+        "hold": -1337,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 13431,
+        "depth": 4,
+        "score": 407,
+        "played": 407,
+        "hold": 407,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 13457,
+        "depth": 4,
+        "score": -99996,
+        "played": -99996,
+        "changedScore": true,
+        "changedPlayed": true
+      },
+      {
+        "id": 13828,
+        "depth": 4,
+        "score": 1185,
+        "played": 1185,
+        "hold": 1185,
+        "changedScore": true,
+        "changedPlayed": true
+      }
+    ]
+  }
+}

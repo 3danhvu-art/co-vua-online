@@ -1,0 +1,27 @@
+import type { Color } from '../rules';
+import type { WeirdState } from './board';
+import { currentBurn } from './weather/forecast';
+
+// Per-review static evaluation only. Never cache a legal move, a search
+// bound, or a terminal result by this key. The full state's status, check,
+// and tactical extensions must still be tested independently.
+export function staticProjection(state: WeirdState, side: Color) {
+  const { cards, weather, turn, castling, ep, board } = state;
+  if (!cards || cards.pendingRevive || cards.ghost || cards.fog || state.extra !== null
+    || cards.skipTurns.w || cards.skipTurns.b || board.some(p => p?.masked)) return;
+
+  // Without terrain or a forecast, burn contributes only currentBurn if
+  // no capture can reach five stacks (at most 3 + 1 in applyMove).
+  const passive = !weather?.tiles.length && !weather?.pending && !weather?.plan
+    && board.every(p => !p || p.burn <= 3);
+  let offset = 0;
+  // Both hands are private. Neither their contents nor "shown" enters
+  // the static evaluation of a fully visible board in post-game Review.
+  const squares = board.map(p => {
+    if (!p) return null;
+    if (passive && p.burn) offset += (p.color === side ? -1 : 1) * currentBurn(p);
+    return [p.id,p.color,p.type,p.abilities,p.spent,p.moved,p.boost,p.fear,p.wait,p.stun,
+      p.weak,p.chill,p.revive,p.fresh,passive ? 0 : p.burn];
+  });
+  return { key: JSON.stringify([turn,castling,ep,weather,cards.legacyTiming,squares]), offset };
+}
