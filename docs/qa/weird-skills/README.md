@@ -12,5 +12,6 @@ Cập nhật 18/12/2026 (UTC+7). Đây là **nhánh báo cáo**, không phải b
 | [Chạy lại 15.000 trên 6890a14](rerun-15000-6890a14.md) | Sửa lỗi, đối chiếu cùng seed, 150 tiền tố lỗi, mở rộng 140 và timing. |
 | [5.000 ván thế đặc biệt + 816 ca thời tiết](the-dac-biet-6890a14.md) | Trạng thái **trước sửa**; dùng làm đối chứng cho bản d9ad50f. |
 | [Sửa ba lỗi và đối chứng d9ad50f](evidence/fix-d9ad50f/README.md) | 5.000 ván cùng seed + 26 ca nhập thành/Struggle + 816 ca Dịch Bệnh/Lỗ Sâu; hai điểm thứ tự còn chờ luật. |
+| [Force Castle: nước phụ chiếu hết thật](evidence/force-castle-37c53c0/README.md) | Hai cánh, hai màu, Khiên, Trợ Quân và đồng hồ lượt; 208 thế/2.384 ứng viên. |
 
 **Mục tra nhanh:** [số liệu, hành động và kết quả để đối chiếu](evidence/README.md). Chạm trần chạy không đồng nghĩa hòa. Dừng vì luật Lỗ Sâu chưa quy định không phải crash. Không lấy số liệu từ các thế được chọn để gây lỗi làm tỷ lệ gặp trong game thật. Mục tiêu kế tiếp chỉ dùng các luật đã chốt: không tự quyết thứ tự kích hoạt đồng thời của Lỗ Sâu hay ưu tiên của Struggle Round.

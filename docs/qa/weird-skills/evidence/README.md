@@ -10,3 +10,4 @@ Chỉ thông tin QA tổng hợp, thế dựng và các hành động trong ván
 - Số liệu gốc tổng hợp: [kỹ năng](5312b1c-ky-nang.json), [thẻ](5312b1c-the.json), [thời tiết](5312b1c-thoi-tiet.json), [chạy lại](6890a14-chay-lai.json), [thế đặc biệt](6890a14-the-dac-biet.json). Các chỉ số là phép đo của bộ thử, không phải thông số sản phẩm.
 
 - [Đối chứng sau khi sửa ba lỗi trên d9ad50f](fix-d9ad50f/README.md): 5.000 ván ghép ID, 26 ca và 816 ca thời tiết. Dữ liệu trước sửa giữ nguyên.
+- [Force Castle: chiếu hết bằng bước Xe phụ](force-castle-37c53c0/README.md) · [208 thế](force-castle-37c53c0/matrix.tsv).
