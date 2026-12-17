@@ -1,0 +1,41 @@
+# WeirdChess · Tiến độ tới khi mở công khai
+
+**Ước lượng toàn lộ trình 60/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
+
+Cập nhật ngày 17/12/2026 theo [mốc báo cáo a3d36ad](https://github.com/3danhvu-art/co-vua-online/commit/a3d36ad21ece0e89a917b40d291fa5eb0ca9d5ec). [Phân công hiện tại](README.md).
+
+| Thước đo | Mốc ban đầu | Cách sử dụng |
+| --- | --- | --- |
+| Đưa bản nâng cấp lên web chính | Ước lượng 70–75% | Theo dõi riêng tình trạng tích hợp, kiểm thử và chuyển phiên bản |
+| Toàn lộ trình mở công khai | Ước lượng 55–65% | Lấy trung điểm 60 làm mốc kế hoạch để theo dõi thay đổi |
+| Nhắc tiến độ | 90% và 95% | Mỗi ngưỡng thông báo một lần. Nếu vượt cả hai trong cùng lượt thì gộp một tin. Nêu cả các mục còn thiếu và trạng thái Gate. |
+
+Điểm là ước lượng quản lý dự án. Số lượng test đạt, số commit, thời gian trôi qua và việc hoàn thành một Gate riêng lẻ không quyết định tỷ lệ này. Đạt ngưỡng không cho phép tự merge, deploy, đổi hạ tầng hay mở public.
+
+## Bằng chứng hiện tại
+
+- [Phase B](r32/coordinator/phase-b-review.md) và [Stockfish, W03](r32/coordinator/stockfish-w03-review.md) đã có bằng chứng staging cho ghi ván, tương thích và nâng cấp DB thử. [W02/W04](r32/coordinator/w02-w04-review.md) ghi nhận ba lỗi về giao dịch và giao diện Shop.
+- [Phục hồi 503](r32/coordinator/wallet-recovery-review.md) đã đạt trên cùng ván. [Đối chứng 2/2 ví riêng](r32/phase-b/20261217T132705Z-app-cli-wallet-overlap/report.md) có 0/2 cặp RPC ghi chồng nhau. Chưa kiểm cùng ví, chưa chứng minh xử lý deadlock 40P01. Giữ W04 mở và W05/P04 tạm dừng.
+
+## Phần việc còn lại và cách tính
+
+Bảng theo dõi đề xuất gồm 40 điểm còn lại. Cộng từng mục có bằng chứng được đối chiếu đúng phiên bản, mỗi mục một lần. Nếu có hồi quy, rút lại điểm mục tương ứng và ghi lý do. Không cộng khi chỉ có kế hoạch, mô phỏng ngoài phạm vi cần chứng minh hoặc NOT RUN. Không tự thay trọng số khi thay đổi phạm vi. Bảng giúp theo dõi tiến độ và không thiết lập thêm điều kiện bắt buộc cho việc phát hành.
+
+| Nhóm | Các mốc kiểm chứng và số điểm | Đã ghi nhận |
+| --- | --- | --- |
+| A · Ví và thưởng | A1 (3) kiểm độc lập chốt thưởng và Shop đồng thời trên cùng ví, không sai số dư hoặc trả lặp. A2 (2) xác minh xử lý giao dịch bị hủy, phục hồi hoặc đối soát an toàn | 0/5 |
+| B · Shop | B1 (2) đối soát hòm mất phản hồi, cả nhận mới và hoàn do trùng. B2 (2) xử lý điều khoản mua thay đổi tại lúc ghi. B3 (1) kiểm phiên bản web cũ với schema mới | 0/5 |
+| C · Bản tích hợp | C1 (2) bản tích hợp đã được phép chạy trên hai origin, giữ handshake và ACK. C2 (2) W05 cùng hồi quy rộng trên đúng bản. C3 (1) quyết định SEC-020 và xác minh cách xử lý đã chọn | 0/5 |
+| D · Tài khoản và quyền | D1 (2) đăng ký, xác nhận email, SMTP, khôi phục tài khoản. D2 (2) rà quyền và dữ liệu trên các chức năng công khai. D3 (1) kiểm chống spam, gian lận và tiếp nhận báo cáo | 0/5 |
+| E · Trải nghiệm | E1 (2) hành trình từ khách đến chơi online, lịch sử và Shop trên máy tính. E2 (2) kiểm mobile và trình duyệt mục tiêu. E3 (1) kiểm Bot, Weird, học tập, skin và hiệu ứng, xử lý hoặc phân loại lỗi tồn tại | 0/5 |
+| F · Khả năng vận hành | F1 (2) đo tải và xác định quy mô mở phù hợp. F2 (2) theo dõi lỗi, độ trễ, ván chờ và giao dịch. F3 (1) kiểm cảnh báo và quy trình xử lý sự cố | 0/5 |
+| G · Chuyển phiên bản | G1 (2) xác minh bản chạy, lịch sử DB và dịch vụ đích được phép. G2 (2) W06, giữ ván khi dừng ghép, sao lưu, phục hồi và quay lui. G3 (1) nghiệm thu bản nâng cấp sau triển khai được duyệt | 0/5 |
+| H · Mở công khai | H1 (1) điều khoản, dữ liệu, giấy phép và hỗ trợ. H2 (2) thử với nhóm giới hạn, đối chiếu phản hồi và lỗi. H3 (2) kiểm vận hành khi mở rộng Beta và tổng kết mức sẵn sàng public | 0/5 |
+
+Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc đã phản ánh trong mốc ban đầu không được cộng lần nữa. Khi cập nhật, ghi mã mục, số điểm thay đổi, liên kết bằng chứng và điểm chặn còn lại. Nếu phạm vi hoặc nền tảng ban đầu thay đổi lớn, cần ghi nhận để điều phối đánh giá lại.
+
+## Nhật ký
+
+| Ngày | Tiến độ ước lượng | Thay đổi |
+| --- | --- | --- |
+| 17/12/2026 | 60/100 | Lập mốc ban đầu. Đối chứng ví riêng chưa đủ cho A1/A2. Gate 01 BLOCKED. |

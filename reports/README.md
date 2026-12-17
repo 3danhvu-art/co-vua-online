@@ -4,6 +4,8 @@
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
+[Theo dõi tiến độ mở công khai và mốc 90% / 95%](public-progress.md)
+
 ## Việc đang giao
 
 **Đọc [quyết định sau kiểm tra phục hồi ví](r32/coordinator/wallet-recovery-review.md).** Không cần tìm lại log W04 đã mất. Kiểm riêng hoạt động đồng thời trên DB29 và bản thử phòng ngừa. W04 vẫn FAIL. Giữ R3.2 nguyên trạng, dừng W05 và P04.
