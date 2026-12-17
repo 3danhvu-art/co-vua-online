@@ -1,0 +1,154 @@
+[
+  {
+    "elapsedMs": 906,
+    "phase": "pinned-db30",
+    "pg": "17.12/170012",
+    "migrations": 30,
+    "isolated": true,
+    "review": "SQL fixture; no worker"
+  },
+  {
+    "elapsedMs": 947,
+    "phase": "shop-and-game-committed",
+    "game": "G1",
+    "shopIntent": "S1",
+    "plies": 20,
+    "clock": "5+3",
+    "debit": -32000,
+    "items": 6,
+    "skin": 1,
+    "wallets": [
+      28000,
+      0
+    ],
+    "ratings": [
+      1500,
+      1200
+    ],
+    "rewardRows": 0
+  },
+  {
+    "elapsedMs": 951,
+    "phase": "claim-a-committed",
+    "game": "G1",
+    "lease": "A",
+    "attempt": 1,
+    "leaseRemainingAtObservationMs": 74996,
+    "independentVisibility": true
+  },
+  {
+    "elapsedMs": 964,
+    "phase": "valid-complete-visible-only-inside-qa-transaction",
+    "game": "G1",
+    "inside": {
+      "settlement": "confirmed",
+      "ratings": [
+        1489,
+        1211
+      ],
+      "wallets": [
+        28032,
+        25
+      ],
+      "rewardRows": 2
+    },
+    "outside": {
+      "settlement": "pending",
+      "ratings": [
+        1500,
+        1200
+      ],
+      "wallets": [
+        28000,
+        0
+      ],
+      "rewardRows": 0
+    }
+  },
+  {
+    "elapsedMs": 966,
+    "phase": "qa-rollback-observed",
+    "game": "G1",
+    "lease": "A",
+    "attempt": 1,
+    "status": "pending",
+    "wallets": [
+      28000,
+      0
+    ],
+    "ratings": [
+      1500,
+      1200
+    ],
+    "rewardRows": 0,
+    "shopPreserved": true,
+    "leaseUnchanged": true
+  },
+  {
+    "elapsedMs": 76154,
+    "phase": "natural-expiry-observed",
+    "game": "G1",
+    "millisPastDeadline": 203,
+    "unchangedSinceRollback": true
+  },
+  {
+    "elapsedMs": 76162,
+    "phase": "claim-b-committed",
+    "game": "G1",
+    "lease": "B",
+    "attempt": 2,
+    "sameUuid": true,
+    "elapsedSinceClaimAMs": 75211
+  },
+  {
+    "elapsedMs": 76165,
+    "phase": "stale-lease-a-rejected",
+    "game": "G1",
+    "returned": false,
+    "walletsUnchanged": true,
+    "rewardRows": 0
+  },
+  {
+    "elapsedMs": 76184,
+    "phase": "new-lease-settlement-final",
+    "game": "G1",
+    "status": "confirmed",
+    "games": 1,
+    "bundleDebits": 1,
+    "ownershipItems": 6,
+    "skin": 1,
+    "rewards": [
+      32,
+      25
+    ],
+    "wallets": [
+      28032,
+      25
+    ],
+    "ratings": [
+      1489,
+      1211
+    ],
+    "duplicateReceiptSameUuid": true,
+    "replayPlies": 20
+  },
+  {
+    "elapsedMs": 86208,
+    "phase": "stable-reread",
+    "game": "G1",
+    "observationMs": 10024,
+    "snapshotUnchanged": true,
+    "wallets": [
+      28032,
+      25
+    ],
+    "ratings": [
+      1489,
+      1211
+    ],
+    "rewards": [
+      32,
+      25
+    ]
+  }
+]

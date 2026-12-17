@@ -1,0 +1,32 @@
+{
+  "historical_aggregate_value": 15,
+  "historical_tap_summary": {
+    "tests": 15,
+    "suites": 0,
+    "pass": 15,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "historical_exit_observed": false,
+  "new_runner_status": 0,
+  "new_child": {
+    "test_command": "node --test",
+    "status": 0,
+    "signal": null,
+    "spawn_error": null
+  },
+  "new_tap_summary": {
+    "tests": 15,
+    "suites": 0,
+    "pass": 15,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "new_same_case_names_and_order": true,
+  "new_all30_and_effective_function_guard": true,
+  "new_loopback_namespace_receipt": true
+}

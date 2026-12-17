@@ -1,0 +1,13 @@
+# Shop #112: đối chiếu tĩnh với tiêu chí H01–06 / Q01–04
+
+Đọc [#110 → #112](https://github.com/3danhvu-art/co-vua-online/compare/3ee0e95259cf0d43efb2e059c65d07918fbbbc94...19967977a38fafa9b2faffea4bf867ac34eb0462) theo commit `19967977a38fafa9b2faffea4bf867ac34eb0462` và [đề xuất gốc](../20261217T130517Z-web-wallet-review/shop-ui-proposal.md). #112 chỉ đổi ShopPage, CSS và test ShopPage; hai tệp còn lại trong so sánh thuộc #111, ngoài phạm vi. #112 làm rõ nhóm món, phần thưởng thêm và nhãn đã sở hữu. Khối điều phối mua/đồng bộ, hộp xác nhận và test hòm hiện có không đổi. Git blob của RPC client, WalletContext, đọc ledger và hai SQL Shop không đổi.
+
+| Tiêu chí | Ảnh hưởng của #112 |
+| --- | --- |
+| H01, H06 | [Test giao diện mock hiện có](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/shop/ShopPage.test.tsx#L161-L190) kiểm kết quả hòm có món mới, có hoàn và nút mở tiếp. Không chứng minh ledger, biên nhận lâu bền hay ý định mua mới sau đối soát. |
+| H02–H04 | [Cập nhật trạng thái Shop/ví](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/shop/ShopPage.tsx#L479-L527) vẫn không có trạng thái giao dịch cần đối soát hoặc đọc biên nhận theo ý định; [ledger hiện đọc giao dịch gần đây](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/shop/wpoint.ts#L65-L74) chứ không thay thế biên nhận. |
+| H05 | [Client tạo ID mới khi gọi mở hòm](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/shop/shopV2.ts#L58-L82). [RPC](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/supabase/migrations/20261217010000_shop_v2_prices_chests.sql#L289-L360) vẫn kiểm tình trạng hòm trước nhánh cùng ID và chưa có biên nhận bất biến. |
+| Q01–Q03 | [Hộp xác nhận](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/shop/ShopPage.tsx#L617-L635) giữ giá đã chụp nhưng có thể hiển thị tỷ lệ hòm từ dữ liệu mới hơn. [RPC](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/supabase/migrations/20261217010000_shop_v2_prices_chests.sql#L217-L284) vẫn tính theo dữ liệu hiện hành, không nhận điều kiện báo giá đã xác nhận. Không có luồng xác nhận lại hoặc ràng buộc phiên bản nội dung. |
+| Q04 | Test mock một lượt mua hiện có không chứng minh chống lặp cùng ý định khi bấm ở hai tab hoặc đối soát sau lỗi phản hồi. |
+
+Cả 10 tiêu chí là **NOT RUN trên #112**; đây chỉ là rà soát mã. Không thay hai kết quả FAIL giao diện lịch sử của W04, không sửa UI.

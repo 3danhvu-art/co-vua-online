@@ -1,0 +1,11 @@
+id	status	surface	evidence
+SHOP-OLD-EXIT	UNVERIFIED	historical process status	15 was the TAP PASS count; old process status not retained
+SHOP-NEW	PASS	PGlite DB30	15 PASS, 0 FAIL, 0 SKIP; test child, outer runner and parser each exit 0
+REC-01	PASS	PostgreSQL DB30 / SQL review fixture	Committed claim A visible from independent reader; valid completion visible only inside QA transaction
+REC-02	PASS	PostgreSQL DB30 / SQL review fixture	ROLLBACK preserves pending game, Elo, balances, ledger, Shop debit and ownership
+REC-03	PASS	PostgreSQL DB30 / SQL review fixture	Natural expiry; claim B for same game; old claim cannot complete
+REC-04	PASS	PostgreSQL DB30 / SQL review fixture	One settlement and durable receipt; retry and stable reread add no writes
+REC-WORKER	NOT RUN	DB30 worker/PostgREST/Stockfish	QA transaction uses SQL fixture, not integrated worker; App/CLI owns separate lane
+W04-W01	FAIL	original W04 evidence	Historical finding retained; this is not a retest
+W04-REC	NOT RUN	original 40P01 recovery	No reenactment; no evidence this finding is fixed
+UI-H01-06/Q01-04	NOT RUN	main #112	Source comparison only; prior UI findings kept
