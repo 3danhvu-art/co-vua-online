@@ -1,0 +1,154 @@
+{
+  "webTree": "31dce51c085c834af462dfbcf3b3bcc23169a034",
+  "webSubtree": "e8c8b1bf3c142b2805284d94850ba9aa716074bf",
+  "dbTree": "6cdcc03fc4f104916cc8fb739b0134d95d91c1f4",
+  "db": 32,
+  "matrix": [
+    {
+      "id": "Q03-refund",
+      "status": "PASS",
+      "change": "refund",
+      "initial": 5000,
+      "staleDbStatus": "quote_changed",
+      "staleNoMutation": true,
+      "quoteRefreshWasReadOnly": true,
+      "explicitReplacement": {
+        "amount": 5000,
+        "walletBefore": 60000,
+        "walletAfter": 55000,
+        "debits": 1,
+        "refund": 0,
+        "items": 1
+      },
+      "applicationWrites": 2,
+      "distinctChromeIds": 2,
+      "gateway": [
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "checkout_shop_quote",
+          "http": 200,
+          "status": "quote_changed"
+        },
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "checkout_shop_quote",
+          "http": 200,
+          "status": "committed"
+        }
+      ],
+      "ledgerReconciled": true
+    },
+    {
+      "id": "Q03-odds",
+      "status": "PASS",
+      "change": "odds",
+      "initial": 5000,
+      "staleDbStatus": "quote_changed",
+      "staleNoMutation": true,
+      "quoteRefreshWasReadOnly": true,
+      "explicitReplacement": {
+        "amount": 5000,
+        "walletBefore": 60000,
+        "walletAfter": 55000,
+        "debits": 1,
+        "refund": 0,
+        "items": 1
+      },
+      "applicationWrites": 2,
+      "distinctChromeIds": 2,
+      "gateway": [
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "checkout_shop_quote",
+          "http": 200,
+          "status": "quote_changed"
+        },
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "checkout_shop_quote",
+          "http": 200,
+          "status": "committed"
+        }
+      ],
+      "ledgerReconciled": true
+    },
+    {
+      "id": "Q03-expiry",
+      "status": "PASS",
+      "change": "expiry",
+      "initial": 5000,
+      "staleDbStatus": "quote_expired",
+      "staleNoMutation": true,
+      "quoteRefreshWasReadOnly": true,
+      "explicitReplacement": {
+        "amount": 5000,
+        "walletBefore": 60000,
+        "walletAfter": 55000,
+        "debits": 1,
+        "refund": 0,
+        "items": 1
+      },
+      "expiryMode": "synthetic isolated deadline change; authoritative DB wall clock, not natural TTL",
+      "applicationWrites": 2,
+      "distinctChromeIds": 2,
+      "gateway": [
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "checkout_shop_quote",
+          "http": 200,
+          "status": "quote_expired"
+        },
+        {
+          "rpc": "get_shop_quote",
+          "http": 200,
+          "status": "quoted"
+        },
+        {
+          "rpc": "checkout_shop_quote",
+          "http": 200,
+          "status": "committed"
+        }
+      ],
+      "ledgerReconciled": true
+    }
+  ],
+  "events": [
+    {
+      "id": "Q03-refund",
+      "status": "PASS"
+    },
+    {
+      "id": "Q03-odds",
+      "status": "PASS"
+    },
+    {
+      "id": "Q03-expiry",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "nativePostgreSQL": "17.12"
+}

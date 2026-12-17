@@ -1,0 +1,294 @@
+{
+  "webTree": "31dce51c085c834af462dfbcf3b3bcc23169a034",
+  "webSubtree": "e8c8b1bf3c142b2805284d94850ba9aa716074bf",
+  "dbTree": "6cdcc03fc4f104916cc8fb739b0134d95d91c1f4",
+  "db": 32,
+  "matrix": [
+    {
+      "id": "H01",
+      "pass": false,
+      "failure": "fixture shelf missing requested chest"
+    },
+    {
+      "id": "H02",
+      "pass": false,
+      "price": 5000,
+      "stage": "confirm",
+      "browserInitialStatus": 409,
+      "beforeRecovery": {
+        "pending": true,
+        "buttonDisabled": true,
+        "balance": 60000,
+        "genericFailure": false
+      },
+      "writeBeforeRecovery": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1,
+        "gatewayAttempts": 6,
+        "droppedResponses": 6,
+        "confirmationClicks": 1
+      },
+      "failure": "Error"
+    },
+    {
+      "id": "H03",
+      "pass": true,
+      "price": 5000,
+      "stage": "complete",
+      "browserInitialStatus": 409,
+      "beforeRecovery": {
+        "pending": true,
+        "buttonDisabled": true,
+        "balance": 60000,
+        "genericFailure": false
+      },
+      "writeBeforeRecovery": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1,
+        "gatewayAttempts": 6,
+        "droppedResponses": 6,
+        "confirmationClicks": 1
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 55000,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 0,
+        "itemsAdded": [
+          "pet-board:frame"
+        ],
+        "skinsAdded": [],
+        "prize": "frame"
+      },
+      "reloadTraffic": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "historyMatches": 2,
+      "lockerItemsVerified": 1
+    },
+    {
+      "id": "H06-independent-consent",
+      "pass": false,
+      "failure": "H02 must complete first"
+    },
+    {
+      "id": "H04-pre",
+      "pass": true,
+      "gatewayForwarded": false,
+      "stage": "check",
+      "readTraffic": {
+        "applicationWrites": 0,
+        "applicationReads": 2,
+        "distinctIds": 0
+      },
+      "stillPending": true,
+      "balance": 60000
+    },
+    {
+      "id": "H04-rejection",
+      "pass": true,
+      "reload": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "rejections": [
+        {
+          "http": 400,
+          "code": "P0001"
+        },
+        {
+          "http": 400,
+          "code": "P0001"
+        },
+        {
+          "http": 400,
+          "code": "P0001"
+        },
+        {
+          "http": 400,
+          "code": "P0001"
+        },
+        {
+          "http": 400,
+          "code": "P0001"
+        }
+      ],
+      "pending": true,
+      "balance": 1,
+      "noNewLedgerOrItems": true
+    },
+    {
+      "id": "Q04-bundle-after-commit",
+      "pass": true,
+      "beforeRecovery": {
+        "wallet": 60000,
+        "pending": true
+      },
+      "write": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1,
+        "gatewayAttempts": 4,
+        "held": 4,
+        "confirmations": 1
+      },
+      "reload": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 28000,
+        "charged": 32000,
+        "ledgerRows": 1,
+        "newItems": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ]
+      }
+    },
+    {
+      "id": "Q04-double-click",
+      "pass": true,
+      "accounting": {
+        "before": 60000,
+        "after": 56750,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 1750,
+        "itemsAdded": [],
+        "skinsAdded": [],
+        "prize": "frame"
+      },
+      "application": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1
+      },
+      "gatewayAttempts": 1
+    },
+    {
+      "id": "H02-fast",
+      "pass": true,
+      "gatewayAttempts": 2,
+      "held": 1,
+      "application": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1
+      },
+      "originalReplyWasSuccessful": true,
+      "accounting": {
+        "before": 60000,
+        "after": 56750,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 1750,
+        "itemsAdded": [],
+        "skinsAdded": [],
+        "prize": "frame"
+      }
+    },
+    {
+      "id": "H05-tabs-recheck",
+      "pass": true,
+      "stage": "read-only-manual-peer-recovery",
+      "first": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "initiallyPending": true,
+      "manual": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      }
+    },
+    {
+      "id": "H05-switch",
+      "pass": false,
+      "stage": "login-different-account",
+      "failure": "Error"
+    }
+  ],
+  "events": [
+    {
+      "id": "H01",
+      "status": "FAIL",
+      "reason": "fixture shelf missing requested chest"
+    },
+    {
+      "id": "H02",
+      "status": "FAIL",
+      "stage": "confirm",
+      "reason": "Error"
+    },
+    {
+      "id": "H03",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H06-independent-consent",
+      "status": "FAIL",
+      "reason": "H02 must complete first"
+    },
+    {
+      "id": "H04-pre",
+      "status": "PASS",
+      "stage": "check"
+    },
+    {
+      "id": "H04-rejection",
+      "status": "PASS"
+    },
+    {
+      "id": "Q04-bundle-after-commit",
+      "status": "PASS"
+    },
+    {
+      "id": "Q04-double-click",
+      "status": "PASS"
+    },
+    {
+      "id": "H05-tabs-recheck",
+      "status": "PASS",
+      "stage": "read-only-manual-peer-recovery"
+    },
+    {
+      "id": "H05-switch",
+      "status": "FAIL",
+      "stage": "login-different-account",
+      "reason": "Error"
+    },
+    {
+      "id": "H02-fast",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [
+    "H02-pending.png",
+    "H03-pending.png",
+    "H03-reload-receipt.png",
+    "H03-after-reload-history.png",
+    "H04-pre-unknown.png",
+    "BUNDLE-pending.png",
+    "BUNDLE-reload.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}

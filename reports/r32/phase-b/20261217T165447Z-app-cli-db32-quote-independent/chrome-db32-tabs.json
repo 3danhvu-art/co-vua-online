@@ -1,0 +1,47 @@
+{
+  "webTree": "31dce51c085c834af462dfbcf3b3bcc23169a034",
+  "webSubtree": "e8c8b1bf3c142b2805284d94850ba9aa716074bf",
+  "dbTree": "6cdcc03fc4f104916cc8fb739b0134d95d91c1f4",
+  "db": 32,
+  "matrix": [
+    {
+      "id": "Q04-two-preopened-tabs",
+      "pass": true,
+      "secondConfirmAttempted": false,
+      "quotes": 2,
+      "confirmationClicks": 1,
+      "firstTab": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1
+      },
+      "secondTab": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "gatewayAttempts": 1,
+      "accounting": {
+        "before": 60000,
+        "after": 56750,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 1750,
+        "itemsAdded": [],
+        "skinsAdded": [],
+        "prize": "frame"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "Q04-two-preopened-tabs",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}

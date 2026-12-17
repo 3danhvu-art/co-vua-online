@@ -1,0 +1,76 @@
+{
+  "webTree": "31dce51c085c834af462dfbcf3b3bcc23169a034",
+  "webSubtree": "e8c8b1bf3c142b2805284d94850ba9aa716074bf",
+  "dbTree": "6cdcc03fc4f104916cc8fb739b0134d95d91c1f4",
+  "db": 32,
+  "matrix": [
+    {
+      "id": "H03-clean-transport",
+      "pass": true,
+      "price": 5000,
+      "stage": "complete",
+      "browserInitialStatus": null,
+      "beforeRecovery": {
+        "pending": true,
+        "buttonDisabled": true,
+        "balance": 55000,
+        "genericFailure": false
+      },
+      "writeBeforeRecovery": {
+        "applicationWrites": 1,
+        "applicationReads": 0,
+        "distinctIds": 1,
+        "gatewayAttempts": 1,
+        "droppedResponses": 1,
+        "confirmationClicks": 1,
+        "interceptedAt": "browser network harness after real gateway"
+      },
+      "accounting": {
+        "before": 60000,
+        "after": 55000,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 0,
+        "itemsAdded": [
+          "pet-board:frame"
+        ],
+        "skinsAdded": [],
+        "prize": "frame"
+      },
+      "reloadTraffic": {
+        "applicationWrites": 0,
+        "applicationReads": 1,
+        "distinctIds": 0
+      },
+      "historyMatches": 2,
+      "lockerItemsVerified": 1
+    },
+    {
+      "id": "H05-separate-account",
+      "pass": true,
+      "wallet": 60000,
+      "visibleReceipt": false,
+      "receiptTraffic": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "H03-clean-transport",
+      "status": "PASS",
+      "stage": "complete"
+    },
+    {
+      "id": "H05-separate-account",
+      "status": "PASS"
+    }
+  ],
+  "visuals": [
+    "H03-clean-transport-pending.png",
+    "H03-clean-transport-reload-receipt.png",
+    "H03-clean-transport-after-reload-history.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "real GoTrue",
+  "rest": "real PostgREST",
+  "execution": "COMPLETED"
+}

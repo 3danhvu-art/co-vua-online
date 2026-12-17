@@ -1,0 +1,106 @@
+{
+  "lane": "independent native upgrade and authenticated Shop RPC",
+  "coordinator": "df048e2",
+  "provenance": {
+    "db30Tree": "48fdd2ff4c8f5f39ec7cc9c6d68189a0ba02d6ca",
+    "db31Tree": "a80884fcc54f50c2f287c798fd8a094976ca805b",
+    "db32Tree": "6cdcc03fc4f104916cc8fb739b0134d95d91c1f4",
+    "sql31PatchSha256": "376d1226342a459b4a62cf15e5da03a6e8bdc776e3ddb73c7832e6e6e004ebfe",
+    "sql32PatchSha256": "1903b141bb9bd3ec84b873035e85587fd073294412475318b547670c5c1d4ade",
+    "appliedSql31Sha256": "82d070b20c2ed8401da0a9586caf8d301b496d2fca4364baac7fa73d918d16b7",
+    "appliedSql32Sha256": "5a144dbddf0740f0f1d70e706271d6149c4d4aa36cb843afa818b0a7f4ab301c",
+    "gitApplyCheckIndexSql32": true,
+    "sql32ManifestMatches": 32
+  },
+  "runtime": {
+    "host": "Windows Docker Desktop (desktop-linux)",
+    "postgres": "17.12",
+    "goTrue": "2.199.0",
+    "postgrest": "16.7",
+    "disposableInternalNetwork": true,
+    "publishedPorts": 0,
+    "fsync": true,
+    "fullPageWrites": true,
+    "synchronousCommit": true,
+    "syntheticAccounts": 2,
+    "goTruePasswordGrant": true
+  },
+  "cases": [
+    {
+      "id": "SQL32-INPUT",
+      "status": "PASS"
+    },
+    {
+      "id": "SQL32-POPULATED-UPGRADE",
+      "status": "PASS",
+      "migrationVersionCountBefore": 31,
+      "migrationVersionCountAfter": 32,
+      "fixtureDb31WalletBefore": 60000,
+      "fixtureDb31WalletAfter": 55000,
+      "fixtureDb31Price": 5000,
+      "fixtureDb31Refund": 0,
+      "fixtureDb31ItemRowsAdded": 1,
+      "preservedRowFingerprints": [
+        "wallets",
+        "wpoint_ledger",
+        "user_items",
+        "user_skins",
+        "chest_receipts"
+      ],
+      "newCheckoutRowsAtCutover": 0
+    },
+    {
+      "id": "SQL32-OWNER-RECEIPT",
+      "status": "PASS",
+      "oldReceiptOwnerHttp": 200,
+      "newCheckoutReceiptOwnerHttp": 200,
+      "identicalCompleteReceipt": true,
+      "ownerWalletAfterUpgrade": 55000,
+      "lookupDidNotMutate": true
+    },
+    {
+      "id": "SQL32-POLICY",
+      "status": "PASS",
+      "privateRlsTables": 2,
+      "privatePolicies": 0,
+      "schemaAndTableEffectiveGrantCount": 0,
+      "privateExecuteGrantCount": 0,
+      "publicRpcRoleMismatchCount": 0,
+      "ownerFromAuthUid": true
+    },
+    {
+      "id": "Q01-API",
+      "status": "PASS",
+      "originalQuote": 32000,
+      "afterFixtureGrantQuote": 28800,
+      "fixtureEntitlementGrants": 1,
+      "fixtureEntitlementDebits": 0,
+      "oldCheckoutStatus": "quote_changed",
+      "oldCheckoutWalletLedgerInventoryUnchanged": true,
+      "freshExplicitCheckoutDebit": 28800,
+      "freshGrantCount": 5,
+      "freshDebitRows": 1,
+      "finalWallet": 31200,
+      "sameRequestRetryUnchanged": true
+    }
+  ],
+  "setupAndExitNotes": [
+    "Native setup and patch verification exited 0. Startup used the pre-verified DB31 tree and exact unchanged first 31 migrations; actual Git write-tree also confirmed independently after apply.",
+    "The first full harness printed successful populated migration, owner HTTP receipt lookups and catalog assertions, then exited 1 when the optional API parser incorrectly expected a top-level quote. This is not a measured checkout failure. Corrected the QA parser to read the response envelope and continued on the same DB32 instance without rerunning the migration or DB31 chest purchase.",
+    "Optional Q01 authenticated API continuation exited 0. Fixed the test shelf to expose Minimalist before taking the first quote; between quote and checkout the only fixture change was one owner-local frame grant without a debit. Recorded rollback/no-mutation against the post-fixture state."
+  ],
+  "notRun": [
+    "Chrome",
+    "Unauthorized cross-owner runtime",
+    "Transport failure",
+    "Concurrency/deadlock",
+    "Production",
+    "DB downgrade"
+  ],
+  "cleanup": {
+    "ownedContainersRemaining": 0,
+    "ownedNetworksRemaining": 0,
+    "preExistingSupabase": "healthy",
+    "exitCode": 0
+  }
+}

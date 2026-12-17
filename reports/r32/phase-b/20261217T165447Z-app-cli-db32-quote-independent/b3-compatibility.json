@@ -1,0 +1,197 @@
+{
+    "scope":  "B3 native Windows Chrome and one exact R3.2 API flow. Disposable Docker/PostgreSQL 17.12, real GoTrue 2.199.0 and PostgREST 16.7.",
+    "coordinator":  "df048e2e2d7340387f98216b09642d3c0c72df36",
+    "provenance":  {
+                       "originalWebTree":  "e0eeb2c09c0898e105c814933f465fcff9acd799",
+                       "receiptWebTree":  "79b36a6d4847283786434a05d2cd00b4de270fe9",
+                       "quoteWebTree":  "31dce51c085c834af462dfbcf3b3bcc23169a034",
+                       "quoteWebSubtree":  "e8c8b1bf3c142b2805284d94850ba9aa716074bf",
+                       "db31Tree":  "a80884fcc54f50c2f287c798fd8a094976ca805b",
+                       "db32Tree":  "6cdcc03fc4f104916cc8fb739b0134d95d91c1f4",
+                       "sqlPatchSha256":  "1903b141bb9bd3ec84b873035e85587fd073294412475318b547670c5c1d4ade",
+                       "webPatchSha256":  "2c84893d7f5d080a6ddd92a6b8381b752ce2e8c00e9398090347126e12d4e628",
+                       "migrationSha256":  "5a144dbddf0740f0f1d70e706271d6149c4d4aa36cb843afa818b0a7f4ab301c",
+                       "isolatedNetwork":  true,
+                       "loopbackBridge":  true,
+                       "publishedDockerPorts":  0
+                   },
+    "matrix":  [
+                   {
+                       "lane":  "quote-web+DB31",
+                       "status":  "PASS_FAIL_CLOSED_NOT_USABLE",
+                       "chrome":  "159.0.8154.60",
+                       "quoteStatus":  404,
+                       "errorCode":  "PGRST202",
+                       "zeroApplicationPurchaseRequests":  true,
+                       "humanConfirmations":  0,
+                       "balance":  60000,
+                       "ledgerAndOwnershipUnchanged":  true,
+                       "uiExplainsNoPurchase":  true
+                   },
+                   {
+                       "lane":  "original-web+DB32",
+                       "status":  "PASS",
+                       "chrome":  "159.0.8154.60",
+                       "humanConfirmations":  1,
+                       "browserWrites":  1,
+                       "ui":  "Original result shown; no durable panel in #112",
+                       "legacyResultAfterReload":  false,
+                       "readOnlyOwnerHttp":  200,
+                       "before":  60000,
+                       "after":  56750,
+                       "uiPrice":  5000,
+                       "debit":  -5000,
+                       "refund":  1750,
+                       "itemsAdded":  [
+
+                                      ],
+                       "skinsAdded":  [
+
+                                      ],
+                       "prize":  "board",
+                       "gateway":  [
+                                       {
+                                           "rpc":  "open_chest",
+                                           "http":  200,
+                                           "code":  null
+                                       },
+                                       {
+                                           "rpc":  "get_chest_receipt",
+                                           "http":  200,
+                                           "code":  null
+                                       }
+                                   ],
+                       "receipt":  {
+                                       "kind":  "common",
+                                       "prize":  "board",
+                                       "items":  [
+
+                                                 ],
+                                       "debit":  5000,
+                                       "refund":  1750,
+                                       "balanceAfter":  56750
+                                   }
+                   },
+                   {
+                       "lane":  "receipt-web+DB32",
+                       "status":  "PASS",
+                       "chrome":  "159.0.8154.60",
+                       "humanConfirmations":  1,
+                       "browserWrites":  1,
+                       "ui":  "Committed receipt shown and restored on reload",
+                       "rollbackWeb":  {
+                                           "legacyWallet":  55000,
+                                           "legacyOwnsReceiptPanel":  false,
+                                           "postgresRetainsExactReceipt":  true,
+                                           "newWriteCount":  0
+                                       },
+                       "readOnlyOwnerHttp":  200,
+                       "before":  60000,
+                       "after":  55000,
+                       "uiPrice":  5000,
+                       "debit":  -5000,
+                       "refund":  0,
+                       "itemsAdded":  [
+                                          "pet-board:frame"
+                                      ],
+                       "skinsAdded":  [
+
+                                      ],
+                       "prize":  "frame",
+                       "gateway":  [
+                                       {
+                                           "rpc":  "open_chest_with_receipt",
+                                           "http":  200,
+                                           "code":  null
+                                       },
+                                       {
+                                           "rpc":  "get_chest_receipt",
+                                           "http":  200,
+                                           "code":  null
+                                       },
+                                       {
+                                           "rpc":  "get_chest_receipt",
+                                           "http":  200,
+                                           "code":  null
+                                       }
+                                   ],
+                       "receipt":  {
+                                       "kind":  "common",
+                                       "prize":  "frame",
+                                       "items":  [
+                                                     "pet-board:frame"
+                                                 ],
+                                       "debit":  5000,
+                                       "refund":  0,
+                                       "balanceAfter":  55000
+                                   }
+                   },
+                   {
+                       "lane":  "quote-web+DB32 rollback",
+                       "status":  "PASS",
+                       "chrome":  "159.0.8154.60",
+                       "confirmationCount":  1,
+                       "writeCount":  1,
+                       "quoteReads":  1,
+                       "receiptReadbacks":  1,
+                       "oldUIReceiptPanel":  false,
+                       "receiptWebRecoveredSameResult":  true,
+                       "ledgerAndOwnershipPreservedOnRollback":  true,
+                       "before":  60000,
+                       "after":  56750,
+                       "uiPrice":  5000,
+                       "debit":  -5000,
+                       "refund":  1750,
+                       "itemsAdded":  [
+
+                                      ],
+                       "skinsAdded":  [
+
+                                      ],
+                       "prize":  "frame"
+                   },
+                   {
+                       "lane":  "R3.2 legacy client contract + DB32",
+                       "method":  "API only, exact legacy browser buy_skin RPC; R3.2 web NOT RUN",
+                       "sku":  "horrorfic-chess",
+                       "visiblePrice":  40000,
+                       "http":  500,
+                       "code":  "P0002",
+                       "walletBefore":  60000,
+                       "walletAfter":  60000,
+                       "ledgerAndOwnershipUnchanged":  true,
+                       "result":  "FAIL (catalog advertised, old purchase rejected; no side effects)"
+                   },
+                   {
+                       "lane":  "R3.2 web+DB32",
+                       "tree":  "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+                       "status":  "FAIL",
+                       "chrome":  "159.0.8154.60",
+                       "endpoint":  "buy_skin",
+                       "checkoutHttp":  500,
+                       "code":  "P0002",
+                       "priceShown":  40000,
+                       "confirmationCount":  1,
+                       "browserWrites":  1,
+                       "balanceBefore":  60000,
+                       "balanceAfter":  60000,
+                       "ledgerAndOwnershipUnchanged":  true,
+                       "errorVisible":  true
+                   }
+               ],
+    "setupNotes":  [
+                       "Initial upgrade command refused before the application container existed; no SQL applied. Repeated after the correct guard verified the scoped container.",
+                       "An intermediate invocation ran an empty QA wrapper and produced no result; wrapper restored. Verified SQL31 applied afterward.",
+                       "First optional R3.2 build failed because QA archive lacked tracked tsconfig.base.json; added exact pinned tracked config and retried the build. Chrome harness then exited 0 and confirmed a product compatibility FAIL."
+                   ],
+    "exclusions":  [
+                       "No DB downgrade",
+                       "No production, Render, or product refs"
+                   ],
+    "cleanup":  {
+                    "ownedContainers":  0,
+                    "ownedNetworks":  0,
+                    "ownedLoopbackListeners":  0,
+                    "existingStaging":  "healthy"
+                }
+}
