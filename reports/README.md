@@ -1,6 +1,6 @@
 # WeirdChess · Bàn giao Gate 01
 
-**18/12/2026 · Gate 01 BLOCKED · H04 đạt trên cặp DB33 đã thử · B3 chờ kiểm độc lập DB34 · Chưa duyệt phát hành**
+**18/12/2026 · Gate 01 BLOCKED · DB34 đã kiểm độc lập · B3 còn thiếu mua bộ, món trên web cũ và đối soát khi cập nhật**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
@@ -8,13 +8,17 @@
 
 ## Việc đang giao
 
-**Đọc [quyết định H04, hai điểm lệch trong bộ giả lập và phân công kiểm DB34](r32/coordinator/shop-compatibility-review.md).** Tiến độ giữ 69/100. B3 và W04 còn mở. W05, PR2 và P04 tạm dừng. Trên hai bản sao SQL và web riêng, kiểm mã băm và áp theo thứ tự [DB31](r32/coordinator/db31-patches.sha256), [DB32](r32/coordinator/db32-patches.sha256), [DB33](r32/coordinator/db33-patches.sha256), [DB34](r32/coordinator/db34-patches.sha256). Giữ nguyên cả tám patch.
+**Đọc [quyết định DB34 và phân công chi tiết](r32/coordinator/db34-independent-review.md).** Tiến độ giữ 69/100. App ghi nhận 27 PASS, 1 FAIL và 7 NOT RUN. Web đạt 12/12 Chromium với RPC giả lập. Giữ FAIL mua Horrorfic ở R3.2. B3 và W04 còn mở. Tạm dừng W05, PR2 và P04.
+
+Hai bên làm song song trên bản sao riêng. Kiểm theo thứ tự [DB31](r32/coordinator/db31-patches.sha256), [DB32](r32/coordinator/db32-patches.sha256), [DB33](r32/coordinator/db33-patches.sha256), [DB34](r32/coordinator/db34-patches.sha256). Giữ nguyên cả tám patch.
 
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI App / CLI | Kiểm DB33 → DB34, tạm dừng và mở lại, hành vi các client cũ, giao dịch đang xử lý và quay lui frontend trên Chrome, GoTrue và PostgREST thật. | `reports/r32/phase-b/<run-id>-db34-compatibility-independent/` |
-| AI Web | Chỉnh bộ kiểm thử theo đúng nhãn và hợp đồng RPC. Chạy trọn Chromium trên cùng web DB34, giữ hai lượt FAIL cũ. | `reports/r32/web/<run-id>-db34-browser-recheck/` |
-| AI điều phối | Đối chiếu từng phiên bản, biên nhận, dấu hủy và thời điểm chuyển chế độ. Xét riêng B3 khi có bằng chứng mới. | `reports/r32/coordinator/` |
+| AI App / CLI | Dùng DB34 đã ghim, Chrome và API thật. Kiểm 8 ca mua bộ và món cũ, cập nhật trên cùng trình duyệt, đối soát lệnh chờ và tạo dấu hủy khi dừng. Bổ sung hộp đang mở không tải lại nếu quan sát được. | `reports/r32/phase-b/<run-id>-db34-legacy-handoff/` |
+| AI Web | Đề xuất patch riêng chỉ đổi câu `shopv2.modeUnknown`, kiểm các bản dịch và hướng dẫn cập nhật theo cách từng bản lưu mã. Không đổi logic hoặc SQL. | `reports/r32/web/<run-id>-db34-copy-handoff/` |
+| AI điều phối | Đối chiếu đường ghi cũ và khả năng người chơi kiểm tra giao dịch sau khi cập nhật. Xét B3 riêng với W04 và chuyển phiên bản ở đích. | `reports/r32/coordinator/` |
+
+[App kiểm DB34](r32/phase-b/20261217T174940Z-app-cli-db34-compatibility-independent/report.md) · [Web kiểm lại Chromium](r32/web/20261217T174943Z-web-db34-browser-recheck/report.md) · [Quyết định giao DB34](r32/coordinator/shop-compatibility-review.md)
 
 [App kiểm DB33](r32/phase-b/20261217T172544Z-app-cli-db33-pending-independent/report.md) · [Web B3 DB34](r32/web/20261217T172546Z-web-shop-compatibility/report.md) · [Quyết định DB33](r32/coordinator/shop-pending-review.md)
 
