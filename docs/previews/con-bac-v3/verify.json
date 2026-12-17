@@ -1,0 +1,115 @@
+{
+  "size": [
+    360,
+    574
+  ],
+  "fps": 25,
+  "samples": 263,
+  "durationMs": 10520,
+  "storedFrames": 263,
+  "FEN": "7k/ppp1pp1p/8/8/3P4/8/PPP1PP2/K7 w - - 0 1",
+  "turnClock": "completed White turns",
+  "rolls": [
+    [
+      5,
+      3
+    ],
+    [
+      10,
+      4
+    ]
+  ],
+  "FIFO": [
+    [
+      0,
+      []
+    ],
+    [
+      78,
+      []
+    ],
+    [
+      79,
+      [
+        3
+      ]
+    ],
+    [
+      143,
+      [
+        3
+      ]
+    ],
+    [
+      144,
+      [
+        3,
+        4
+      ]
+    ],
+    [
+      188,
+      [
+        3,
+        4
+      ]
+    ],
+    [
+      189,
+      [
+        4
+      ]
+    ],
+    [
+      231,
+      [
+        4
+      ]
+    ],
+    [
+      232,
+      []
+    ]
+  ],
+  "moveExamples": [
+    "d4d7",
+    "h7h6",
+    "d7d3"
+  ],
+  "previewOnly": true,
+  "stockSprites": true,
+  "icons": [
+    [
+      24,
+      24
+    ],
+    [
+      12,
+      12
+    ]
+  ],
+  "renderer": "fixed-face 3D projected white ceramic die, red pips",
+  "rollFrameWindows": [
+    [
+      50,
+      88
+    ],
+    [
+      115,
+      153
+    ]
+  ],
+  "checks": {
+    "auraSamples": 187,
+    "rollSamples": 76,
+    "strongRedPipSamples": 64,
+    "goldSamples": 43,
+    "charcoalSamples": 63,
+    "neutralSamples": 81
+  },
+  "persistentAuraByHead": {
+    "neutral": "no pending result",
+    "charcoal": "1\u20133",
+    "gold cream": "4\u20136"
+  }
+}
