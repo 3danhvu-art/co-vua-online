@@ -1,0 +1,53 @@
+{
+  "size": [
+    360,
+    600
+  ],
+  "fps": 25,
+  "durationMs": 11360,
+  "clockSamples": 284,
+  "storedFrames": 258,
+  "previewOnly": true,
+  "fixtureFEN": "7k/7p/8/4p3/8/8/P7/K3R3 b - - 0 10",
+  "source": "one periodic spawn; other triggers not modeled",
+  "updates": [
+    [
+      20,
+      "h7h6",
+      "spawn d4 (rank 4) wait 4"
+    ],
+    [
+      21,
+      "a2a3",
+      "wait 3"
+    ],
+    [
+      22,
+      "h6h5",
+      "wait 2"
+    ],
+    [
+      23,
+      "a3a4",
+      "wait 1"
+    ],
+    [
+      24,
+      "h5h4",
+      "neutral d4xe5 on same shared count, unique nearest target"
+    ],
+    [
+      25,
+      "e1xe5",
+      "Shadow lost to White Rook capture"
+    ]
+  ],
+  "bothKingsPixelStableAllSamples": true,
+  "noTimedDespawn": true,
+  "noExtraSharedTurnFromShadow": true,
+  "icons": [
+    24,
+    12
+  ],
+  "weatherIconHash": "ce0f8e57291ab5fcd12dacba96c817015f1ee70bb807bccc3e4b96696c1342d0"
+}
