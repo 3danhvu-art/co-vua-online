@@ -1,0 +1,17 @@
+case	db29	db30	db29_statement_body_overlap	db30_statement_body_overlap	scope
+WP01	PASS	PASS	NA	NA	PG17 roles RLS 19/20 and pending before review
+WP02	PASS	PASS	NA	NA	same wallet sequential bundle settlement
+WP03	PASS	PASS	NA	NA	same wallet sequential item settlement
+WP04	PASS	PASS	NA	NA	same wallet sequential chest settlement
+WP05	PASS	PASS	YES	YES	different wallets bundle settlement
+WP06	PASS	PASS	YES	YES	different wallets item settlement
+WP07	PASS	PASS	YES	YES	different wallets chest settlement
+WP08	NOT RUN	PASS	NA	YES	same wallet normal bundle after only
+WP09	NOT RUN	PASS	NA	YES	same wallet normal item after only
+WP10	NOT RUN	PASS	NA	YES	same wallet normal chest after only
+WP11	PASS	PASS	YES	YES	shared player swapped colors legal serial nonzero Elo
+WP12	PASS	PASS	NA	NA	insufficient funds no mutation and transaction rollback
+WP13	NA	PASS	NA	NA	upgrade populated DB and restore prior exact routine while preserving history
+native_original	13/14	12/14	NA	NA	legacy P0002 both; snapshot fixture duplicate-function error on DB30 only
+shop_original	15/15	15/15	NA	NA	both PGlite suites use DB29 migration ceiling
+historical_W04_recovery	NOT RUN	NOT RUN	NA	NA	cannot change historical W04 FAIL or assert recovery from 40P01

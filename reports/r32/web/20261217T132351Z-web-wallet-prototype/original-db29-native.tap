@@ -1,0 +1,120 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+[node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# [node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: one migration per version
+ok 1 - one migration per version
+  ---
+  duration_ms: 6.186506
+  type: 'test'
+  ...
+# Subtest: empty PostgreSQL → every migration → synthetic fixtures → wallet and shop
+not ok 2 - empty PostgreSQL → every migration → synthetic fixtures → wallet and shop
+  ---
+  duration_ms: 1778.96495
+  type: 'test'
+  location: '[local-path-redacted]:15:1'
+  failureType: 'testCodeFailure'
+  error: 'skin not for sale'
+  code: 'P0002'
+  name: 'error'
+  stack: |-
+    [local-path-redacted]:694:17
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> ([local-path-redacted]:42:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# 29 migrations; 128 inventory rows
+# [node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ranked agreements: preserve SAN at 10/9, settle once at 10/10
+ok 3 - ranked agreements: preserve SAN at 10/9, settle once at 10/10
+  ---
+  duration_ms: 1957.085924
+  type: 'test'
+  ...
+# [node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R3 durable receipt pins identity and transaction-local synchronous commit with service-only executable rights
+ok 4 - R3 durable receipt pins identity and transaction-local synchronous commit with service-only executable rights
+  ---
+  duration_ms: 1915.66511
+  type: 'test'
+  ...
+# PostgreSQL fsync=on, full_page_writes=on, durable RPC synchronous_commit=on until COMMIT; separately verified same UUID after restart.
+# Subtest: R3 concurrent delivery and worker completion maintain one game and atomic Elo, wallet and ledger
+ok 5 - R3 concurrent delivery and worker completion maintain one game and atomic Elo, wallet and ledger
+  ---
+  duration_ms: 1334.063091
+  type: 'test'
+  ...
+# [node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: pending → restart → parallel completions followed by parallel retries settle once
+ok 6 - pending → restart → parallel completions followed by parallel retries settle once
+  ---
+  duration_ms: 1597.93873
+  type: 'test'
+  ...
+# Subtest: failure and flags wait for a recorded human decision, without penalties or automatic payment
+ok 7 - failure and flags wait for a recorded human decision, without penalties or automatic payment
+  ---
+  duration_ms: 1307.128551
+  type: 'test'
+  ...
+# Subtest: completed ranked pairs and forfeits persist across processes; daily cap still applies
+ok 8 - completed ranked pairs and forfeits persist across processes; daily cap still applies
+  ---
+  duration_ms: 1324.836228
+  type: 'test'
+  ...
+# Subtest: a historical pending game already settled before the upgrade is never paid twice
+ok 9 - a historical pending game already settled before the upgrade is never paid twice
+  ---
+  duration_ms: 914.34521
+  type: 'test'
+  ...
+# Subtest: a transaction rolled back mid-settlement can retry the same lease without a partial payment
+ok 10 - a transaction rolled back mid-settlement can retry the same lease without a partial payment
+  ---
+  duration_ms: 749.772877
+  type: 'test'
+  ...
+# Subtest: renews a pending lease with the database clock and preserves pending funds
+ok 11 - renews a pending lease with the database clock and preserves pending funds
+  ---
+  duration_ms: 803.948157
+  type: 'test'
+  ...
+# [node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: clean integrated schema has one canonical service-only recorder
+ok 12 - clean integrated schema has one canonical service-only recorder
+  ---
+  duration_ms: 1925.467649
+  type: 'test'
+  ...
+# Subtest: R1 snapshot: a pending old-format game survives adding the incoming clock migration
+ok 13 - R1 snapshot: a pending old-format game survives adding the incoming clock migration
+  ---
+  duration_ms: 1469.550495
+  type: 'test'
+  ...
+# Subtest: main-only snapshot: a previously settled record is preserved when missing R1 versions are added
+ok 14 - main-only snapshot: a previously settled record is preserved when missing R1 versions are added
+  ---
+  duration_ms: 1042.466848
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6917.527781

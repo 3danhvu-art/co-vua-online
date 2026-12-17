@@ -1,0 +1,113 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+[node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# [node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: WP01 pinned PostgreSQL/roles and 19/20/review invariants
+ok 1 - WP01 pinned PostgreSQL/roles and 19/20/review invariants
+  ---
+  duration_ms: 1310.742265
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP01","pg":"17.12/170012","roles":"six service-only and RLS","eligibility":"19/20"}
+# Subtest: WP02 legal bundle with settlement: same sequential
+ok 2 - WP02 legal bundle with settlement: same sequential
+  ---
+  duration_ms: 1004.340345
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP02","kind":"bundle","relation":"same","purchaseDelta":-32000,"refund":0,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP03 legal item with settlement: same sequential
+ok 3 - WP03 legal item with settlement: same sequential
+  ---
+  duration_ms: 864.40947
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP03","kind":"item","relation":"same","purchaseDelta":-800,"refund":0,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP04 legal chest with settlement: same sequential
+ok 4 - WP04 legal chest with settlement: same sequential
+  ---
+  duration_ms: 963.003225
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP04","kind":"chest","relation":"same","purchaseDelta":-10000,"refund":0,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP05 legal bundle with settlement: different overlap submitted
+ok 5 - WP05 legal bundle with settlement: different overlap submitted
+  ---
+  duration_ms: 786.035993
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP05","clientOverlap":true,"dbStatementBodyOverlap":true}
+# {"arm":"db30","id":"WP05","kind":"bundle","relation":"different","purchaseDelta":-32000,"refund":0,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP06 legal item with settlement: different overlap submitted
+ok 6 - WP06 legal item with settlement: different overlap submitted
+  ---
+  duration_ms: 890.139848
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP06","clientOverlap":true,"dbStatementBodyOverlap":true}
+# {"arm":"db30","id":"WP06","kind":"item","relation":"different","purchaseDelta":-800,"refund":0,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP07 legal chest with settlement: different overlap submitted
+ok 7 - WP07 legal chest with settlement: different overlap submitted
+  ---
+  duration_ms: 854.202727
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP07","clientOverlap":true,"dbStatementBodyOverlap":true}
+# {"arm":"db30","id":"WP07","kind":"chest","relation":"different","purchaseDelta":-10000,"refund":3500,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP08 legal bundle with settlement: same overlap submitted
+ok 8 - WP08 legal bundle with settlement: same overlap submitted
+  ---
+  duration_ms: 779.416507
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP08","clientOverlap":true,"dbStatementBodyOverlap":true}
+# {"arm":"db30","id":"WP08","kind":"bundle","relation":"same","purchaseDelta":-32000,"refund":0,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP09 legal item with settlement: same overlap submitted
+ok 9 - WP09 legal item with settlement: same overlap submitted
+  ---
+  duration_ms: 779.006628
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP09","clientOverlap":true,"dbStatementBodyOverlap":true}
+# {"arm":"db30","id":"WP09","kind":"item","relation":"same","purchaseDelta":-2200,"refund":0,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP10 legal chest with settlement: same overlap submitted
+ok 10 - WP10 legal chest with settlement: same overlap submitted
+  ---
+  duration_ms: 752.554424
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP10","clientOverlap":true,"dbStatementBodyOverlap":true}
+# {"arm":"db30","id":"WP10","kind":"chest","relation":"same","purchaseDelta":-10000,"refund":0,"rewards":[32,25],"retainedRows":1,"purchaseIntentCount":1}
+# Subtest: WP11 two ordinary settlements, shared player opposite colors and changing Elo
+ok 11 - WP11 two ordinary settlements, shared player opposite colors and changing Elo
+  ---
+  duration_ms: 807.455275
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP11","clientOverlap":true,"dbStatementBodyOverlap":true}
+# {"arm":"db30","id":"WP11","oppositeColors":true,"changingElo":true,"legalSerialOutcome":true,"twoGames":true,"totalGameAwardLedgerRows":4}
+# Subtest: WP12 insufficient funds and uncommitted purchase rollback
+ok 12 - WP12 insufficient funds and uncommitted purchase rollback
+  ---
+  duration_ms: 861.750326
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP12","insufficientFunds":"P0001 no mutation","rollbackMutationRows":0}
+# Subtest: WP13 upgrade on populated DB and restore exact previous routine in QA
+ok 13 - WP13 upgrade on populated DB and restore exact previous routine in QA
+  ---
+  duration_ms: 751.833094
+  type: 'test'
+  ...
+# {"arm":"db30","id":"WP13","originalFunctionRestored":true,"aclOwnerTriggerAndPathIdentical":true,"committedHistoryRetained":true}
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11540.036261

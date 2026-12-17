@@ -1,0 +1,105 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+[node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# [node] [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: giá theo độ hiếm: skin gốc, 4 phần 50/30/10/10, avatar và khung 10%
+ok 1 - giá theo độ hiếm: skin gốc, 4 phần 50/30/10/10, avatar và khung 10%
+  ---
+  duration_ms: 4314.36784
+  type: 'test'
+  ...
+# Subtest: bộ skin: 2 bộ, giống nhau cho mọi người, giữ nguyên trong 7 ngày, đổi ở tuần sau
+ok 2 - bộ skin: 2 bộ, giống nhau cho mọi người, giữ nguyên trong 7 ngày, đổi ở tuần sau
+  ---
+  duration_ms: 1690.969098
+  type: 'test'
+  ...
+# Subtest: món lẻ: 6 món, đổi lúc 00:00 giờ Việt Nam, mỗi người một kệ, tải lại không đổi
+ok 3 - món lẻ: 6 món, đổi lúc 00:00 giờ Việt Nam, mỗi người một kệ, tải lại không đổi
+  ---
+  duration_ms: 1849.293149
+  type: 'test'
+  ...
+# Subtest: món lẻ: tỉ lệ theo loại món, hòm thường nhiều hơn hòm sử thi
+ok 4 - món lẻ: tỉ lệ theo loại món, hòm thường nhiều hơn hòm sử thi
+  ---
+  duration_ms: 2350.417055
+  type: 'test'
+  ...
+# Subtest: món lẻ: tần suất theo độ hiếm, thường nhiều hơn huyền thoại
+ok 5 - món lẻ: tần suất theo độ hiếm, thường nhiều hơn huyền thoại
+  ---
+  duration_ms: 2853.787486
+  type: 'test'
+  ...
+# Subtest: mua món lẻ: chỉ món trên kệ của mình, trừ Wpoint một lần, không mua lại
+ok 6 - mua món lẻ: chỉ món trên kệ của mình, trừ Wpoint một lần, không mua lại
+  ---
+  duration_ms: 2358.659204
+  type: 'test'
+  ...
+# Subtest: mua món lẻ không đủ Wpoint thì không đổi gì
+ok 7 - mua món lẻ không đủ Wpoint thì không đổi gì
+  ---
+  duration_ms: 1815.063386
+  type: 'test'
+  ...
+# Subtest: bộ skin: giảm 20%, chỉ mua cả bộ, có sẵn vài phần thì trả phần còn lại
+ok 8 - bộ skin: giảm 20%, chỉ mua cả bộ, có sẵn vài phần thì trả phần còn lại
+  ---
+  duration_ms: 1633.065117
+  type: 'test'
+  ...
+# Subtest: buy_skin cũ không bán nữa
+ok 9 - buy_skin cũ không bán nữa
+  ---
+  duration_ms: 1682.787341
+  type: 'test'
+  ...
+# Subtest: trang bị theo phần: chỉ phần đã có; người có cả skin cũ trang bị được mọi phần
+ok 10 - trang bị theo phần: chỉ phần đã có; người có cả skin cũ trang bị được mọi phần
+  ---
+  duration_ms: 1758.863516
+  type: 'test'
+  ...
+# Subtest: gom đủ 4 phần lẻ thì có cả skin
+ok 11 - gom đủ 4 phần lẻ thì có cả skin
+  ---
+  duration_ms: 2792.547722
+  type: 'test'
+  ...
+# Subtest: avatar và khung: loại miễn phí như cũ, loại trong shop phải mua
+ok 12 - avatar và khung: loại miễn phí như cũ, loại trong shop phải mua
+  ---
+  duration_ms: 2844.571267
+  type: 'test'
+  ...
+# Subtest: hòm: chỉ mở khi có trên kệ, ra skin cùng độ hiếm, không trùng request, mở lại được
+ok 13 - hòm: chỉ mở khi có trên kệ, ra skin cùng độ hiếm, không trùng request, mở lại được
+  ---
+  duration_ms: 2082.700195
+  type: 'test'
+  ...
+# Subtest: hòm: người có cả skin chỉ được hoàn tiền; cả bộ chỉ nhận phần còn thiếu
+ok 14 - hòm: người có cả skin chỉ được hoàn tiền; cả bộ chỉ nhận phần còn thiếu
+  ---
+  duration_ms: 2166.248189
+  type: 'test'
+  ...
+# Subtest: trình duyệt không ghi thẳng được bảng shop và không gọi hàm nội bộ
+ok 15 - trình duyệt không ghi thẳng được bảng shop và không gọi hàm nội bộ
+  ---
+  duration_ms: 2360.204747
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34840.274824

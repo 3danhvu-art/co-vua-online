@@ -1,0 +1,5 @@
+baseline source: R3 6ba0e71 + main Shop SQL 3ee0e95
+Node:
+v22.24.0
+postgres (PostgreSQL) 17.12
+{'node_modules/@embedded-postgres/linux-x64': {'version': '17.12.0-beta.19', 'integrity': 'sha512-8N6O9R9fadbb8Fnab2DUwhjVr4zKck8+Z1kTuEKiMdPvlzySv1vVNZLCttsv3ErkIkDwvHq0eWBNi9kAmfrPcw=='}, 'node_modules/embedded-postgres': {'version': '17.12.0-beta.19', 'integrity': 'sha512-EcUjFpjOpPK+bD4KSaLcheftEL63mFwcTT/hwMepNRxqjVpxZFR+GpUez5wevyNM6uP6qJEXLq494u3x+PX/wg=='}}
