@@ -94,6 +94,12 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
       return null; // kích hoạt đã có dòng riêng (move/boom/...), chỉ dùng để lộ ability
     case 'shield':
       return { text: t('events.shieldOf0Blocks1', name(event.piece), name(event.by)), kind: 'ability' };
+    case 'restStart':
+      return { text:t('events.restStart',name(event.piece),event.turns),kind:'ability' };
+    case 'restReady':
+      return { text:t('events.restReady',name(event.piece)),kind:'ability' };
+    case 'restReturn':
+      return { text:t('events.restReturn',name(event.piece),event.square),kind:'ability' };
     case 'recoil':
       return { text: t(event.pierced ? 'events.recoilPierced' : 'events.recoilBlocked', name(event.piece), name(event.target)), kind: 'ability' };
     case 'ignore':

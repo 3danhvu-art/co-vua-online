@@ -1,6 +1,7 @@
 import type { Color, Promotion } from '../rules';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, spendShield } from './abilities';
 import { forceCastleMoves } from './abilities/castle';
+import { reserveOnCapture } from './abilities/rest';
 import {
   type AbilityCode,
   type Castling,
@@ -63,6 +64,9 @@ export type WeirdEvent =
   | { type: 'swap'; color: Color }
   | { type: 'expose'; piece: string; square: string; abilities: readonly AbilityCode[] }
   | { type: 'reveal'; piece: string; square: string; as: PieceType } // quân Trợ Quân hết chờ, hiện loại thật
+  | { type: 'restStart'; piece: string; square: string; turns: number }
+  | { type: 'restReady'; piece: string; color: Color }
+  | { type: 'restReturn'; piece: string; square: string }
   | { type: 'revive'; piece: string; square: string; kind: PieceType } // phục sinh quân mang dấu
   | { type: 'skipTurn'; color: Color } // mất 1 lượt sau khi phục sinh
   | { type: 'bump'; piece: string; at: string; by: string } // va chạm quân ẩn: quân dừng ở `at`, `by` là ô quân ẩn (lộ cho người đi)
@@ -360,6 +364,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.restRules ? { restRules: state.restRules, restReserves: state.restReserves ?? [] } : {}),
       board: draft.board,
       turn: other(state.turn),
       castling: draft.castling,
@@ -508,10 +513,24 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     }
   }
 
+  let restReserves = state.restReserves;
+  if (effects && state.restRules === 1 && capturing && target && !restReserves?.some((item) => item.piece.id === target.id)) {
+    const index = removed.findIndex((p) => p.id === target.id);
+    const reserve = index < 0 ? null : reserveOnCapture(removed[index]);
+    if (reserve && !board.some((p) => p?.id === target.id)) {
+      removed[index] = reserve.piece;
+      restReserves = [...(restReserves ?? []), reserve];
+      events.push(
+        { type: 'ability', ability: 'rest', piece: target.id, square: nameOf(targetSquare) },
+        { type: 'restStart', piece: target.id, square: nameOf(targetSquare), turns: reserve.left },
+      );
+    }
+  }
   const reset = piece.type === 'p' || removed.length > 0;
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.restRules === 1 ? { restRules: state.restRules, restReserves: restReserves ?? [] } : {}),
       board,
       turn: extra === null ? other(turn) : turn,
       castling,
@@ -539,6 +558,7 @@ export function applyPass(state: WeirdState): Applied {
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.restRules ? { restRules: state.restRules, restReserves: state.restReserves ?? [] } : {}),
       board,
       turn: other(state.turn),
       castling: state.castling,
@@ -580,6 +600,7 @@ export function applyBump(state: WeirdState, from: number, stopAt: number, by: n
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.restRules ? { restRules: state.restRules, restReserves: state.restReserves ?? [] } : {}),
       board,
       turn: other(state.turn),
       castling,
@@ -611,6 +632,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
   return {
     state: {
       ...(state.guardRules ? { guardRules: state.guardRules } : {}),
+      ...(state.restRules ? { restRules: state.restRules, restReserves: state.restReserves ?? [] } : {}),
       board,
       turn: other(state.turn),
       castling: state.castling,

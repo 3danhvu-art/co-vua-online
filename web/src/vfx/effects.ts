@@ -19,6 +19,7 @@ import * as pit from './pixelfx/fx/weird/pit.js';
 import * as pitFall from './pixelfx/fx/weird/pit-fall.js';
 import * as quakeFloor from './pixelfx/fx/weird/quake-floor.js';
 import { pixelfx } from './bridge';
+import * as restSprite from './pixelfx/fx/weird/ab-rest.js';
 import { breakRecoilWard, guardShield, guardStep, recoilBlock, recoilBreak, recoilLock } from './guardPreview';
 import { ASH, CRUST, LAVA, STONE, WHITE } from './palette';
 import { dashes, diamond, type Effect, rnd, sign, type Sprite } from './pixels';
@@ -278,6 +279,8 @@ export const ONE_SHOT: Record<string, Effect> = {
   'death.burned': burned,
   'ability.bash': bash,
   'death.fell': fell,
+  'ability.rest.leave': pixelfx('ability.rest.leave',restSprite,{fps:25,frames:18,still:5,options:{kind:'leave'}}),
+  'ability.rest.return': pixelfx('ability.rest.return',restSprite,{fps:25,frames:18,still:5,options:{kind:'return'}}),
   'ability.shield': shield,
   'ability.shield.step': guardShield,
   'ability.recoil': recoilBlock,

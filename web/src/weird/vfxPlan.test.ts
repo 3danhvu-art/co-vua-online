@@ -32,6 +32,15 @@ describe('shotsOf', () => {
     expect(ordinary.shots.some(({name}) => name === 'ability.break.recoil')).toBe(false);
   });
 
+  it('Nghỉ Cái Đã keeps the departure at the captured tile and return at the selected home tile', () => {
+    const before = {...setup('7k/8/1n6/8/2P5/8/8/K7 b - - 0 1',{c4:['rest']}),restRules:1 as const,restReserves:[]};
+    const {played,shots}=play(before,{from:'b6',to:'c4'});
+    expect(played.state.board[sq('c4')]?.id).toBe('b6');
+    expect(shots).toContainEqual({name:'ability.rest.leave',squares:['c4']});
+    expect(shotsOf(played.state,played.state,{from:'',to:''},[{type:'restReturn',piece:'c4',square:'b2'}])).toEqual([
+      {name:'ability.rest.return',squares:['b2']},
+    ]);
+  });
   it('Force Castle: ô Xe đi, ô Xe đến, ô Vua đến', () => {
     const state = setup('4k3/8/8/8/8/8/8/4K2R w K - 0 1', { h1: ['castle'] });
     const { shots } = play(state, { from: 'e1', to: 'g1', via: 'forceCastle' });

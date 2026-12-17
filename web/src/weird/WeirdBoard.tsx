@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ABILITY_KINDS, type AbilityCode, type CardInput, cardTargets, type Color, type GhostInput, ghostMoves, inFogZone, isGhostActive, type MoveInput, type MoveKind, nameOf, type Promotion,
   reinforceWait, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
@@ -34,6 +34,10 @@ type Props = {
   vfx?: VfxShots | null;
   cardLoops?: readonly CardLoop[];
   playVfxOnMount?: boolean;
+  /** Explicit opt-in lab: pick a legal home tile for an off-board unit. */
+  restSelection?: {squares: readonly string[]; onPick:(square:string)=>void};
+  /** Optional art on the existing board frame, outside the playable grid. */
+  restRail?: ReactNode;
   /** Game result for `resultSide` (default: the side at the bottom of the board). */
   result?: Outcome;
   resultSide?: Color;
@@ -194,7 +198,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  */
 export default function WeirdBoard({
   state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, cardLoops = [], playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
-  cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, reveal = false,
+  restSelection, restRail, cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, reveal = false,
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
@@ -219,7 +223,7 @@ export default function WeirdBoard({
   const reviveSquares = reviveTurn ? reviveTurn.squares.map(nameOf) : [];
   const fakes = ghostTurn ? ghostMoves(state) : [];
   const targets = (square: string) => {
-    if (!enabled || cardMode || reviveTurn) return [];
+    if (!enabled || cardMode || reviveTurn || restSelection) return [];
     if (ghostTurn) return fakes.filter((m) => m.from === square).map((m) => ({ to: m.to, ability: false }));
     return weirdTargets(state, square);
   };
@@ -287,6 +291,7 @@ export default function WeirdBoard({
       : cardMode);
 
   function onSquare(square: string, alt = false) {
+    if(restSelection){if(restSelection.squares.includes(square))restSelection.onPick(square);return;}
     if (reviveTurn) {
       if (reviveSquares.includes(square)) onRevive?.({ revive: square });
       return;
@@ -337,6 +342,7 @@ export default function WeirdBoard({
           ...reach.filter((target) => !target.ability && !view.pieces[target.to]).map((target) => target.to),
           ...cardSquares.filter((sq) => !view.pieces[sq]),
           ...reviveSquares,
+          ...(restSelection?.squares??[]),
         ]}
         captures={[
           ...reach.filter((target) => !target.ability && view.pieces[target.to]).map((target) => target.to),
@@ -365,6 +371,7 @@ export default function WeirdBoard({
         overlay={<>
           <WeirdVfx state={shown} viewer={reveal ? null : own} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
           <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={Math.max(0,(vfx?.cardCastAt??0)-performance.now())} />
+          {restRail}
         </>}
       />
       <PixelDialog

@@ -8,7 +8,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { CARD, type CardCode, cardIcon } from './game-data';
 import './weird.css';
 
-export type AbilityCode = 'shield' | 'recoil' | 'break' | 'jump' | 'boom' | 'confident' | 'zombie' | 'castle' | 'struggle' | 'quick' | 'fear' | 'bash';
+export type AbilityCode = 'rest' | 'shield' | 'recoil' | 'break' | 'jump' | 'boom' | 'confident' | 'zombie' | 'castle' | 'struggle' | 'quick' | 'fear' | 'bash';
 export type { CardCode };
 export type WeatherCode = 'ice' | 'lava' | 'portal';
 export type SkillCode = 'fur' | 'boots' | 'blizzard';
@@ -17,6 +17,7 @@ export type Side = 'w' | 'b';
 export const ABILITY: Record<AbilityCode, { name: string; mark: string; hint: MessageKey }> = {
   shield: { name: 'Shield', mark: 'S', hint: 'abilityHint.shield' },
   recoil: { name: 'Phản Chấn', mark: 'R', hint: 'abilityHint.recoil' },
+  rest: { name: 'Nghỉ Cái Đã', mark: 'N', hint: 'abilityHint.rest' },
   break: { name: 'Break', mark: 'Br', hint: 'abilityHint.break' },
   jump: { name: 'Jump', mark: 'J', hint: 'abilityHint.jump' },
   boom: { name: 'Pawn Boom', mark: 'B', hint: 'abilityHint.boom' },

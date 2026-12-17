@@ -1,0 +1,49 @@
+.rest-lab{width:min(100%,400px);margin:auto;padding:10px 6px 20px;color:#eff5fc}
+.rest-lab h1{font-size:22px;margin:3px 0 7px}
+.rest-lab header small{color:#aecaed;font-size:10px}
+.rest-lab button{min-height:30px;padding:4px 7px;margin-right:5px;font-size:12px;cursor:pointer;border:1px solid #7663a2;border-radius:4px;background:#231d3c;color:#eff5fc}
+.rest-lab nav button[aria-pressed=true]{border-color:#d9bbff;background:#443162}
+.rest-icon{display:flex;align-items:center;gap:5px;margin:7px 0;font-size:12px}
+.rest-icon img{image-rendering:pixelated}
+.rest-info{min-height:34px;margin:7px 0 0;font-size:13px}
+.rest-meta{font-size:12px;color:#decdec;margin:4px 0 8px}
+.rest-lab{position:relative;isolation:isolate}
+.rest-flight{position:absolute;left:0;top:0;z-index:7;pointer-events:none;width:18px;height:18px;image-rendering:pixelated;opacity:0}
+@keyframes rest-counter-pop{0%{transform:scale(1.21)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.rest-count{animation:none}}
+.rest-flight{display:block;width:40px;height:40px}
+.rest-flight>img{position:absolute;inset:0;width:40px;height:40px;image-rendering:pixelated}
+.rest-crack{position:absolute;inset:0;width:40px;height:40px;fill:none;stroke:#69463c;stroke-width:1.45;opacity:0}
+.rest-lab[data-running=leave] .rest-crack{animation:rest-bump-crack 230ms steps(5,end) 130ms both}
+.rest-slot{position:relative}
+.rest-slot[data-mini=true] img{width:21px;height:21px;align-self:end;padding-bottom:3px}
+.rest-plus{position:absolute;top:-7px;right:-4px;z-index:2;font:900 17px/1 system-ui;color:#a9ff9c;text-shadow:0 0 3px #317744,0 0 8px #4ada86}
+.rest-plus::before,.rest-plus::after{content:'+';position:absolute;font-size:10px;color:#62de8a;left:-13px;top:4px}
+.rest-plus::after{left:-4px;top:16px}
+@keyframes rest-bump-crack{0%{opacity:0}26%,77%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rest-crack{animation:none}}
+.rest-slot[data-mini=true] img{animation:rest-mini-bob 1.45s ease-in-out infinite;transform-origin:50% 92%}
+.rest-slot[data-mini=true]::before,.rest-slot[data-mini=true]::after{content:'';position:absolute;bottom:3px;width:3px;height:2px;background:#edd5b4;border-radius:1px}
+.rest-slot[data-mini=true]::before{left:11px}
+.rest-slot[data-mini=true]::after{right:11px}
+.rest-lab[data-running=leave] .rest-slot[data-mini=true]::before,.rest-lab[data-running=leave] .rest-slot[data-mini=true]::after{visibility:hidden}
+@keyframes rest-mini-bob{0%,65%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-2px) rotate(-4deg)}49%{transform:translateY(-1px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.rest-slot[data-mini=true] img{animation:none}}
+:root[data-motion='reduce'] .rest-slot[data-mini=true] img{animation:none}
+.rest-flight::before,.rest-flight::after{content:'';position:absolute;z-index:1;bottom:1px;width:5px;height:3px;border:1px solid #a68a73;border-radius:1px;background:#f6e7c7}
+.rest-flight::before{left:13px}
+.rest-flight::after{right:13px}
+.rest-lab[data-running] .rest-flight::before{animation:rest-stride 126ms steps(2,end) infinite}
+.rest-lab[data-running] .rest-flight::after{animation:rest-stride 126ms 63ms steps(2,end) infinite}
+@keyframes rest-stride{0%,100%{transform:translate(-2px,1px)}50%{transform:translate(2px,-2px)}}
+@media(prefers-reduced-motion:reduce){.rest-flight::before,.rest-flight::after{animation:none!important}}
+
+.rest-lab .wcb-frame > .wcb{border-bottom-width:clamp(12px,calc(var(--sq) * .32),22px)}
+.rest-rail-marker{position:absolute;left:calc(var(--sq)*1.35);bottom:3px;z-index:7;display:flex;align-items:flex-end;gap:3px;pointer-events:none;height:22px}
+.rest-slot{position:relative;display:inline-grid;place-items:end center;height:22px;width:23px;flex:none}
+.rest-slot[data-mini=true] img{height:19px;width:19px;image-rendering:pixelated;align-self:end;padding-bottom:2px}
+.rest-lab[data-running=leave] .rest-rail-marker[data-mini=true]{visibility:hidden}
+.rest-count{color:#fff1cd;background:#302325;border:1px solid #ce9a72;border-radius:3px;font:700 11px/1 system-ui;min-width:14px;text-align:center;padding:2px;align-self:center;animation:rest-counter-pop 210ms ease-out}
+.rest-rail-marker[data-ready=true] .rest-count{color:#c0ffac;border-color:#7bd88c}
+.rest-rail-marker .rest-slot:has(.rest-plus){filter:drop-shadow(0 0 4px #62df91)}
+.rest-lab .rest-info{margin-top:9px}

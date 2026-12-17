@@ -46,6 +46,12 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
         // Đỡ thời tiết (cháy, rơi hố): không có quân tấn công, hiệu ứng đứng tại chỗ.
         out.push({ name: after.guardRules === 2 ? 'ability.shield.step' : 'ability.shield', squares: [e.square, e.against === 'weather' ? e.square : move.from] });
         break;
+      case 'restStart':
+        out.push({name:'ability.rest.leave',squares:[e.square]});
+        break;
+      case 'restReturn':
+        out.push({name:'ability.rest.return',squares:[e.square]});
+        break;
       case 'recoil':
         if (e.pierced) out.push({ name: 'ability.break.recoil', squares: [e.square, move.from] });
         out.push({ name: e.pierced ? 'ability.recoil.pierced' : 'ability.recoil', squares: [e.square, e.pierced ? move.from : e.at] });

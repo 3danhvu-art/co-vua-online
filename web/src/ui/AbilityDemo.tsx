@@ -17,6 +17,10 @@ const examples: Record<AbilityCode, { actors: Actor[]; effects: Effect[] }> = {
     actors: [['br', 2, 12, 'rebound'], ['wr', 12]],
     effects: [[12, 'guard'], [2, 'shock', '1']],
   },
+  rest: {
+    actors: [['br', 2, 12], ['wp', 12, 12, 'remove'], ['wp', 11, 11, 'appear']],
+    effects: [[12, 'burst'],[11, 'aura','3']],
+  },
   break: {
     actors: [['bp', 2, 2, 'remove'], ['wr', 12, 2]],
     effects: [[2, 'burst']],

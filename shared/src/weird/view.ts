@@ -74,6 +74,9 @@ export function weirdView(state: WeirdState, side: Color): WeirdState {
   return {
     ...state,
     board,
+    ...(state.restRules === 1 ? { restReserves: state.restReserves?.map((item) => item.piece.color === enemy
+      ? { ...item, piece: { ...item.piece, abilities: item.piece.abilities.filter((code) => item.piece.shown.includes(code)) } }
+      : item) } : {}),
     ep,
     weather: state.weather ? { ...state.weather, rng: 0 } : null,
     cards: state.cards ? cardsView(state.cards, side) : null,
