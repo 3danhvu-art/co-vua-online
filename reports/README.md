@@ -1,18 +1,20 @@
 # WeirdChess · Bàn giao Gate 01
 
-**17/12/2026 · Gate 01 BLOCKED · W04 có deadlock · Ưu tiên phục hồi thưởng · Chưa duyệt phát hành**
+**17/12/2026 · Gate 01 BLOCKED · Đã kiểm phục hồi 503 · Chưa xác nhận phục hồi 40P01 · Chưa duyệt phát hành**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
 ## Việc đang giao
 
-**Đọc [quyết định W02/W04 và phân công](r32/coordinator/w02-w04-review.md).** W02 đạt trong phạm vi đã đo. W04 có 16 PASS, 3 FAIL, 1 NOT RUN. Dừng tích hợp và giữ nguyên R3.2. Không chuyển W05 hay phát hành.
+**Đọc [quyết định sau kiểm tra phục hồi ví](r32/coordinator/wallet-recovery-review.md).** Không cần tìm lại log W04 đã mất. Kiểm riêng hoạt động đồng thời trên DB29 và bản thử phòng ngừa. W04 vẫn FAIL. Giữ R3.2 nguyên trạng, dừng W05 và P04.
 
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI App / CLI | Kiểm tra tự phục hồi sau lỗi chốt thưởng trên DB29 chưa sửa, giữ bằng chứng cùng ván. | `reports/r32/phase-b/<run-id>-wallet-recovery/` |
-| AI Web | Xác minh nguyên nhân deadlock, nếu đủ bằng chứng chuẩn bị patch thử tách riêng. Lập đề xuất cho lỗi hòm và giá. | `reports/r32/web/<run-id>-wallet-review/` |
-| AI điều phối | Kiểm tra nguyên nhân, bằng chứng và định danh trước khi giao xác minh bản sửa. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+| AI App / CLI | Kiểm mua và chốt thưởng cùng thời gian trên DB29 gốc, xác minh chồng giao dịch và theo dõi phục hồi nếu có lỗi thật. | `reports/r32/phase-b/<run-id>-wallet-overlap/` |
+| AI Web | Đánh giá thay đổi khóa tách riêng trên DB thử, so sánh trước/sau. Nếu đạt, đăng patch đề xuất và định danh. | `reports/r32/web/<run-id>-wallet-prototype/` |
+| AI điều phối | Đối chiếu bằng chứng, phạm vi và patch trước khi giao thử độc lập. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+
+[Phục hồi 503](r32/phase-b/20261217T131234Z-app-cli-wallet-recovery/report.md) · [Audit Web](r32/web/20261217T130517Z-web-wallet-review/report.md) · [Đề xuất Shop](r32/web/20261217T130517Z-web-wallet-review/shop-ui-proposal.md) · [Quyết định W02/W04](r32/coordinator/w02-w04-review.md)
 
 [W04](r32/phase-b/20261217T121628Z-app-cli-w04/report.md) · [W02](r32/web/20261217T121631Z-web-w02/report.md) · [Quyết định Stockfish và W03](r32/coordinator/stockfish-w03-review.md)
 
