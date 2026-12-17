@@ -1,0 +1,78 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: DB34 proposed copy only: Chromium synthetic UI acceptance
+    # Subtest: network-en-US
+    ok 1 - network-en-US
+      ---
+      duration_ms: 1902.17361
+      type: 'test'
+      ...
+    # Subtest: network-vi
+    ok 2 - network-vi
+      ---
+      duration_ms: 1631.967741
+      type: 'test'
+      ...
+    # Subtest: network-de
+    ok 3 - network-de
+      ---
+      duration_ms: 383.088781
+      type: 'test'
+      ...
+    # Subtest: network-zh-CN
+    ok 4 - network-zh-CN
+      ---
+      duration_ms: 370.060702
+      type: 'test'
+      ...
+    # Subtest: network-zh-TW
+    ok 5 - network-zh-TW
+      ---
+      duration_ms: 379.422901
+      type: 'test'
+      ...
+    # Subtest: network-en-GB
+    ok 6 - network-en-GB
+      ---
+      duration_ms: 416.262805
+      type: 'test'
+      ...
+    # Subtest: missing-en-US
+    ok 7 - missing-en-US
+      ---
+      duration_ms: 609.945482
+      type: 'test'
+      ...
+    # Subtest: missing-vi
+    ok 8 - missing-vi
+      ---
+      duration_ms: 458.555019
+      type: 'test'
+      ...
+    # Subtest: paused-en-US
+    ok 9 - paused-en-US
+      ---
+      duration_ms: 476.243633
+      type: 'test'
+      ...
+    # Subtest: paused-vi
+    ok 10 - paused-vi
+      ---
+      duration_ms: 423.888302
+      type: 'test'
+      ...
+    1..10
+ok 1 - DB34 proposed copy only: Chromium synthetic UI acceptance
+  ---
+  duration_ms: 7194.272864
+  type: 'test'
+  ...
+1..1
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7565.597829

@@ -1,0 +1,11 @@
+id	status	locale	transport	exactNotice	networkAborts	capabilityHTTP	receiptReads	resolveCalls	quoteAndPurchaseCalls	mockWallet	mockLedgerRows	mockGrants
+network-en-US	PASS	en-US	network	Purchase mode could not be verified. New purchases are unavailable for now.	2	0	3	1	0	60000	0	0
+network-vi	PASS	vi	network	Chưa xác minh được chế độ mua. Tạm thời không thể mua mới.	2	0	3	1	0	60000	0	0
+network-de	PASS	de	network	Der Kaufmodus konnte nicht bestätigt werden. Neue Käufe sind vorerst nicht möglich.	1	0	0	0	0	60000	0	0
+network-zh-CN	PASS	zh-CN	network	无法确认购买模式，暂时无法进行新的购买。	1	0	0	0	0	60000	0	0
+network-zh-TW	PASS	zh-TW	network	無法確認購買模式，暫時無法進行新的購買。	1	0	0	0	0	60000	0	0
+network-en-GB	PASS	en-GB	network	Purchase mode could not be verified. New purchases are unavailable for now.	1	0	0	0	0	60000	0	0
+missing-en-US	PASS	en-US	missing	An update is required for purchases. You can still check receipts.	0	1	0	0	0	60000	0	0
+missing-vi	PASS	vi	missing	Cần cập nhật để mua hàng. Bạn vẫn có thể tra cứu biên nhận.	0	1	0	0	0	60000	0	0
+paused-en-US	PASS	en-US	paused	Shop purchases are paused. You can still check receipts.	0	1	0	0	0	60000	0	0
+paused-vi	PASS	vi	paused	Shop đang tạm dừng mua. Bạn vẫn có thể kiểm tra biên nhận.	0	1	0	0	0	60000	0	0

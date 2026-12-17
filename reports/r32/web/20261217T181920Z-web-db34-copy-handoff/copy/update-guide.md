@@ -1,0 +1,15 @@
+# Hướng dẫn đối soát khi cập nhật từ tab Shop cũ
+
+**Dùng khi đã có đường phục vụ bản tương thích do điều phối duyệt.** Không phải lệnh chuyển phiên bản trên production. Không xóa dữ liệu trình duyệt, không tạo mã thay thế hoặc bấm mua lại để thử.
+
+Trước hết, giữ **cùng origin (giao thức, tên miền và cổng), cùng hồ sơ trình duyệt và cùng tài khoản**. Mở hoặc tải lại bản Web tương thích tại đó. Cùng tài khoản trên tên miền hay hồ sơ khác không mang theo kho cục bộ của tab cũ. Xem **ví hiện tại, lịch sử Wpoint và tủ đồ**. Nếu có giao dịch đang chờ, dùng **Kiểm tra lại** trước; thao tác này chỉ đọc. Nếu cần **Kết thúc chờ**, chỉ xác nhận sau khi hiểu server sẽ trả biên nhận đã ghi hoặc ngăn đúng mã đó ghi sau này. Lỗi đọc, hết hạn hoặc chưa thấy biên nhận không chứng minh đã hủy. Tuyệt đối không mở thêm hòm để “thử lại”.
+
+| Phiên bản trước khi cập nhật | Mã còn dùng được sau tải lại? | Sau cập nhật |
+| --- | --- | --- |
+| R3.2 | [Mua skin gửi SKU, không gửi mã ý định](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/web/src/shop/wpoint.ts#L50-L60). | Kiểm ví, sổ và kho. Không có ID để gọi hủy/đối soát đúng ý định. Không bật lại `buy_skin`. |
+| #112 nguyên bản | [Bộ/món không nhận UUID; mở hòm tạo UUID ở mỗi lần gọi](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/shop/shopV2.ts#L58-L82), không lưu UUID đó qua reload. | Nếu mất phản hồi, vẫn kiểm ví, sổ và kho; không tự gán khoản tiền/giờ thành phần thưởng hay mã yêu cầu. Nếu chưa rõ, dùng quy trình hỗ trợ đã duyệt. |
+| Web biên nhận DB31 | [Hòm lưu ID trước khi gọi](https://github.com/3danhvu-art/co-vua-online/blob/2be694bf4eadf382ac6880a1be16e091bccc6929/reports/r32/web/20261217T152619Z-web-chest-receipt/web/chest-receipt-web.patch#L725-L755); bộ/món cũ vẫn không có UUID. | Nếu ID hòm còn lưu, bản tương thích đọc đúng ID. Nếu chỉ còn sổ cũ thì chỉ báo số ghi/hoàn có thể đối soát, không đoán món. Bộ/món theo đường không mã ở trên. |
+| Web báo giá DB32 | [Lưu ID theo chủ trước khi gửi bộ/món](https://github.com/3danhvu-art/co-vua-online/blob/37587f4691bab36974284f3132872e6577e61202/reports/r32/web/20261217T161601Z-web-shop-quote/web/shop-quote-web.patch#L926-L960); hòm tiếp tục lưu ID, có nhánh DB32 có thể đã giải phóng mã sau phản hồi từ chối đã nhận. | Mã nào còn lưu thì đọc đúng mã; nếu không còn, chỉ xem ví/sổ/kho, không tạo mã để khôi phục. |
+| Web H04 DB33 | [Giữ hai khóa lưu riêng theo chủ, hòm và bộ/món](https://github.com/3danhvu-art/co-vua-online/blob/2b36f1e40573ba30712f06335b276ace70c0cdce/reports/r32/web/20261217T165445Z-web-shop-pending-resolution/web/shop-pending-web.patch#L735-L767). | Tải lại bản tương thích chỉ đọc ID còn lưu; chỉ mở mua mới khi điều kiện chế độ và ý định đang chờ đều đã được giải quyết. |
+
+Tab cũ đã mở không tự đổi câu chữ hoặc hiện hướng dẫn này. Tạm dừng mua phải được bảo đảm ở server, không dựa vào thao tác tải lại. Mọi đường chưa xác minh ở môi trường đích vẫn giữ riêng trong nghiệm thu B3.

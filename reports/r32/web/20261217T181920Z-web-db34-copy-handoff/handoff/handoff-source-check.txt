@@ -1,0 +1,42 @@
+coordinator_commit=46460d42f9280e3cb5c497abc96f62cf12f7a9d7
+method=compare all eight staged read-only patch bytes to published Git manifest; inspect pinned Git tree blobs
+reports/r32/web/20261217T152619Z-web-chest-receipt/sql/db31-chest-receipts-sql.patch: OK
+reports/r32/web/20261217T152619Z-web-chest-receipt/web/chest-receipt-web.patch: OK
+reports/r32/web/20261217T161601Z-web-shop-quote/sql/db32-shop-quote-sql.patch: OK
+reports/r32/web/20261217T161601Z-web-shop-quote/web/shop-quote-web.patch: OK
+reports/r32/web/20261217T165445Z-web-shop-pending-resolution/sql/db33-shop-resolution-sql.patch: OK
+reports/r32/web/20261217T165445Z-web-shop-pending-resolution/web/shop-pending-web.patch: OK
+reports/r32/web/20261217T172546Z-web-shop-compatibility/sql/db34-shop-admission-sql.patch: OK
+reports/r32/web/20261217T172546Z-web-shop-compatibility/web/shop-b3-web.patch: OK
+prior_patch_checks=8/8
+R32_shop_directory_unchanged_by_R32_patch=yes
+original_112=19967977a38fafa9b2faffea4bf867ac34eb0462; retailer_shopV2_blob=bc64ce1caabd1f6f89097149b79cd6273d034678; retailer_ShopPage_blob=e8790d6ec01c4aefcde52159c96c8db7c3f0ff4f; exact_GitHub_contents_API
+git_tree=da0c1119c77e6cb381c0a1ec07481c92220bf996
+100644 blob 76b5d00df729fe4374e516a15355a8ab271ea9cd	web/src/shop/ShopPage.tsx
+100644 blob 0cd45fbab142c9d473bcf920030214b51e4c7e23	web/src/shop/wpoint.ts
+git_tree=79b36a6d4847283786434a05d2cd00b4de270fe9
+100644 blob 7773f9161190462bafc124c81d3457e82b96b95a	web/src/shop/ShopPage.tsx
+100644 blob f7201d0011cb9b2ac9545f86c62853cb19f635bb	web/src/shop/chestReceipt.ts
+100644 blob 884db4f44c28a4e524e334c865c009e3de75f408	web/src/shop/shopV2.ts
+100644 blob 238f687fac2f8b1c356a10b7eafa765facc26d71	web/src/shop/wpoint.ts
+git_tree=31dce51c085c834af462dfbcf3b3bcc23169a034
+100644 blob dbe09267c4a83444dc3e37219c2d935740ffba43	web/src/shop/ShopPage.tsx
+100644 blob 2ac27f7b9ad9a3899e431df24a8e0e5e35f33ccf	web/src/shop/chestReceipt.ts
+100644 blob 0d01cf9638674348d0ac7f8438728f6d488ec9e0	web/src/shop/shopQuote.ts
+100644 blob 884db4f44c28a4e524e334c865c009e3de75f408	web/src/shop/shopV2.ts
+100644 blob 238f687fac2f8b1c356a10b7eafa765facc26d71	web/src/shop/wpoint.ts
+git_tree=8662ad67e54cbf1b47d6d451021e391722724014
+100644 blob 53b14cbccdd6ec3be5a6cf80be1922965281f277	web/src/shop/ShopPage.tsx
+100644 blob 4ad5756cf74fa9eb0689097bdd671dc0d851943c	web/src/shop/chestReceipt.ts
+100644 blob 43d9319bf9b37db303e065052273676df6fed090	web/src/shop/shopPending.ts
+100644 blob fc6ae00c486fbd16d2927cdcd1149c6fd7c509ca	web/src/shop/shopQuote.ts
+100644 blob 884db4f44c28a4e524e334c865c009e3de75f408	web/src/shop/shopV2.ts
+100644 blob 238f687fac2f8b1c356a10b7eafa765facc26d71	web/src/shop/wpoint.ts
+git_tree=9488e6029a32b4801474292bf529146c6e0e7b11
+100644 blob 759ca8e070fdb9fb4da8ca660b1e655a56fa8cff	web/src/shop/ShopPage.tsx
+100644 blob a51811b850fde69cb2a2159b1d332b51aae0209e	web/src/shop/chestReceipt.ts
+100644 blob 2ac30236a7c7868a14432f68532afd775073cdbd	web/src/shop/shopPending.ts
+100644 blob f9e3d31643bff091cc51f56e33c55ec7e617bfb2	web/src/shop/shopQuote.ts
+100644 blob 884db4f44c28a4e524e334c865c009e3de75f408	web/src/shop/shopV2.ts
+100644 blob 238f687fac2f8b1c356a10b7eafa765facc26d71	web/src/shop/wpoint.ts
+tests_run=static_source_and_provenance_only; no browser/API/SQL execution or state mutation

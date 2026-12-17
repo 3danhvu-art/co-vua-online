@@ -1,0 +1,9 @@
+base_tree=9488e6029a32b4801474292bf529146c6e0e7b11
+final_tree=f020bb3376b4ba57ae4f26dbdf2d5847630b8d26
+apply_index=PASS
+staged_whitespace_check=PASS
+web/src/i18n/messages/shop/de.ts exactly modeUnknown only
+web/src/i18n/messages/shop/en-US.ts exactly modeUnknown only
+web/src/i18n/messages/shop/vi.ts exactly modeUnknown only
+web/src/i18n/messages/shop/zh-CN.ts exactly modeUnknown only
+web/src/i18n/messages/shop/zh-TW.ts exactly modeUnknown only

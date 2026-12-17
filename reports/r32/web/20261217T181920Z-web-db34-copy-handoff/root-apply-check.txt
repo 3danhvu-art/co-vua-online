@@ -1,0 +1,7 @@
+clean apply-check=PASS; subtree DB34=cf21953e0362ae4738cceab60f3cff101ff19fdd new=d79426a7b120eb6654f7d357ca937e1af5232b10; full source f020bb3376b4ba57ae4f26dbdf2d5847630b8d26
+1	1	web/src/i18n/messages/shop/de.ts
+1	1	web/src/i18n/messages/shop/en-US.ts
+1	1	web/src/i18n/messages/shop/vi.ts
+1	1	web/src/i18n/messages/shop/zh-CN.ts
+1	1	web/src/i18n/messages/shop/zh-TW.ts
+6ce38e2625b790fd3815f9d2044a30fc5384698536805baeeb95220dbd0c074f  db34-mode-unknown-copy.patch

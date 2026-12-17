@@ -1,0 +1,10 @@
+Case	Scope	Result
+Exact approved key and five dictionaries	Git byte comparison	PASS, only 5 changed lines and values
+Build and TypeScript	Exact copy-only Web tree	PASS
+Localized copy and fallback	Supplemental component suite with mock	PASS 8/8; matched fallback and pending conduct
+Original Shop tests baseline	Unmodified DB34 suite	PASS 47/47
+Original Shop tests after proposal	Same unmodified suite	45 PASS, 2 FAIL; obsolete exact-text assertions retained
+Network failure / missing RPC / paused	Chromium and mock	PASS 10/10; 5 languages, en-GB fallback, old labels and matching explicit resolver
+Version and storage handoff	Pinned source / prior evidence	STATIC; no guessing receipt or recreating ID
+Same-profile real update	App/CLI lane	NOT RUN by Web copy check
+B3 and Gate 01	Release	Not approved; no SQL or W05/P04

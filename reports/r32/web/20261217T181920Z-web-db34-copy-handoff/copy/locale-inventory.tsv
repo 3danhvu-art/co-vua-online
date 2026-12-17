@@ -1,0 +1,8 @@
+locale	source	next_text
+vi	web/src/i18n/messages/shop/vi.ts	Chưa xác minh được chế độ mua. Tạm thời không thể mua mới.
+en-US	web/src/i18n/messages/shop/en-US.ts	Purchase mode could not be verified. New purchases are unavailable for now.
+de	web/src/i18n/messages/shop/de.ts	Der Kaufmodus konnte nicht bestätigt werden. Neue Käufe sind vorerst nicht möglich.
+zh-CN	web/src/i18n/messages/shop/zh-CN.ts	无法确认购买模式，暂时无法进行新的购买。
+zh-TW	web/src/i18n/messages/shop/zh-TW.ts	無法確認購買模式，暫時無法進行新的購買。
+en-GB	Composed from en-US; no override for this key	Inherits en-US
+absent-invalid-unavailable-storage	Default locale is en-US	Uses en-US

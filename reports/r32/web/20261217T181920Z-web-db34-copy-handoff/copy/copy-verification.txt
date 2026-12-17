@@ -1,0 +1,32 @@
+reports_input=46460d42f9280e3cb5c497abc96f62cf12f7a9d7
+base_tree=9488e6029a32b4801474292bf529146c6e0e7b11
+proposal_tree=f020bb3376b4ba57ae4f26dbdf2d5847630b8d26
+environment=no external network; loopback only
+node=v22.24.0
+tsc exit=0
+prebuild exit=0
+build exit=0
+
+baseline-suite exit=0
+Test Files  1 passed (1)
+Tests  47 passed (47)
+
+unchanged-suite exit=1
+FAIL  src/shop/ShopPage.test.tsx > ShopPage > B3: malformed response fails closed but an exact paid receipt remains visible
+FAIL  src/shop/ShopPage.test.tsx > ShopPage > B3: network fails closed but an exact paid receipt remains visible
+Test Files  1 failed (1)
+Tests  2 failed | 45 passed (47)
+
+supplement exit=0
+Test Files  1 passed (1)
+Tests  8 passed (8)
+
+Both failures expect the former Vietnamese modeUnknown copy; no original product test was edited.
+✓ src/shop/db34-copy-supplement.qa.test.tsx > DB34 copy-only supplement: vi > missing capability still says update required, without purchase or resolve
+✓ src/shop/db34-copy-supplement.qa.test.tsx > DB34 copy-only supplement: vi > chest: unknown purchase copy and explicit owner resolution coexist without permitting a buy
+✓ src/shop/db34-copy-supplement.qa.test.tsx > DB34 copy-only supplement: vi > checkout: unknown purchase copy and explicit owner resolution coexist without permitting a buy
+✓ src/shop/db34-copy-supplement.qa.test.tsx > DB34 copy-only supplement: en-US > missing capability still says update required, without purchase or resolve
+✓ src/shop/db34-copy-supplement.qa.test.tsx > DB34 copy-only supplement: en-US > chest: unknown purchase copy and explicit owner resolution coexist without permitting a buy
+✓ src/shop/db34-copy-supplement.qa.test.tsx > DB34 copy-only supplement: en-US > checkout: unknown purchase copy and explicit owner resolution coexist without permitting a buy
+✓ src/shop/db34-copy-supplement.qa.test.tsx > all five texts distinguish unavailable new purchases, while en-GB inherits en-US
+✓ src/shop/db34-copy-supplement.qa.test.tsx > missing, unknown and unavailable stored locale all fall back to English US
