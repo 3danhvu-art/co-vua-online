@@ -1,0 +1,12 @@
+case,status,layer,observed,evidence
+H01-ACK,PASS,Chrome+DB,duplicate acknowledged accurate UI and balance 56750,chrome-chest.json
+H02-ACCOUNTING,PASS,DB,commit one -5000 plus 1750 refund no new entitlement,chrome-chest.json
+H02-UI,FAIL,Chrome,generic failure and old balance despite committed refund branch,chrome-chest.json
+H03-ACCOUNTING,PASS,DB,commit one -5000 no refund one new frame,chrome-chest.json
+H03-UI,FAIL,Chrome,generic failure and old balance despite committed new ownership,chrome-chest.json
+H02-H03-SAME-ID,PASS,Gateway+DB,same-ID repeater and probe no economic mutation,chrome-chest.json
+H02-H03-RELOAD,PASS,Chrome+DB,ledger balance and Locker restored no new open original message not restored,chrome-chest.json
+DB30-WORKER-AFTER-QA-ROLLBACK,PASS,Native+Stockfish,same game renewed lease after natural expiry exact rewards and Shop preserved,worker-rollback.json
+Q01-STALE-PRICE,NOT RUN,Chrome,kept quote work separate,report.md
+CHEST-TWO-TAB,NOT RUN,Chrome,no extra checkout test,report.md
+HISTORICAL-40P01-RECOVERY,NOT RUN,Native,only normal worker recovery from explicit QA rollback was tested,report.md

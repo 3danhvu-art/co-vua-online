@@ -1,0 +1,41 @@
+{
+  "version": "19967977a38fafa9b2faffea4bf867ac34eb0462",
+  "mainTree": "e0eeb2c09c0898e105c814933f465fcff9acd799",
+  "checkedBlobEquality": [
+    {
+      "path": "web/src/shop/shopV2.ts",
+      "old": "bc64ce1caabd1f6f89097149b79cd6273d034678",
+      "now": "bc64ce1caabd1f6f89097149b79cd6273d034678",
+      "byteEqual": true
+    },
+    {
+      "path": "web/src/shop/WalletContext.tsx",
+      "old": "d30fc86eaf9edb7172f2af54664e7e858e6bcdfc",
+      "now": "d30fc86eaf9edb7172f2af54664e7e858e6bcdfc",
+      "byteEqual": true
+    },
+    {
+      "path": "web/src/shop/wpoint.ts",
+      "old": "238f687fac2f8b1c356a10b7eafa765facc26d71",
+      "now": "238f687fac2f8b1c356a10b7eafa765facc26d71",
+      "byteEqual": true
+    },
+    {
+      "path": "supabase/migrations/20261217010000_shop_v2_prices_chests.sql",
+      "old": "13b62d6d47ad2cc8489dcea84ba748be18c8c513",
+      "now": "13b62d6d47ad2cc8489dcea84ba748be18c8c513",
+      "byteEqual": true
+    }
+  ],
+  "mainChangedFilesFrom110": {
+    "ahead": 2,
+    "files": [
+      "web/src/app/auth.test.ts",
+      "web/src/app/auth.ts",
+      "web/src/shop/ShopPage.test.tsx",
+      "web/src/shop/ShopPage.tsx",
+      "web/src/shop/shop-v2.css"
+    ]
+  },
+  "scope": "Source comparison only; no production/browser observation inferred"
+}

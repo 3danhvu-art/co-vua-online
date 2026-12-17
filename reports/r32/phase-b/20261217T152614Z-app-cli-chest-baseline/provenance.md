@@ -1,0 +1,7 @@
+# Nguồn đầu vào · Chest baseline và worker sau rollback
+
+- Chỉ định App/CLI đọc tại `eddfee297aee32e79d60e2bf51281bf4c0272c05` trên `reports/gate01`. DB30 là bản đã ghim trước bản sửa hòm; không áp đề xuất H01–H06. Migration số 30 SHA-256 `314eeb546f2f5cdb7b9a6b6b8e2602c3d00b3b14ba327444d91c2a59d811fbee`, cộng 29 byte gốc.
+- Shop Chrome dùng source #112 `19967977a38fafa9b2faffea4bf867ac34eb0462`. Tải archive đúng GitHub commit, dựng lại tree và đối chiếu với GitHub: `e0eeb2c09c0898e105c814933f465fcff9acd799`. Codeload SHA-256 `81bf0dd09cc601ca0e9425ce7b286bb9ede3b3664183bce78a899d804ef7c684`; archive chuyển vào kho thử SHA-256 `62153bc411441f044cec6e61f6946203cbd6e701c513b5af2852ff4e5214d3ff`; package lock Git blob `5686e134eefbafc8da68de7d7e3afe1e96314cc2`. Git blob không đổi của wrapper Shop, WalletContext, truy vấn sổ và SQL Shop được đối chiếu với #110; không dùng rà tĩnh làm thay thế phép đo UI.
+- Worker dùng R3.2 tree `da0c1119c77e6cb381c0a1ec07481c92220bf996` riêng. Không ghép R3.2 với web main, không chạm production.
+
+- Lane worker rollback: Windows Docker, private internal network, published ports 0; PostgreSQL 17.12 (170012), 30 migrations, GoTrue/PostgREST thật và Stockfish 19 lite single. Archive R3.2 SHA-256 `3fc71c7934e28f9df803cc1d6063bd017a8449ce6e12e10f8431012413486336`. Kiểm sau cleanup: 0 container, network, volume của lượt còn lại. Không sửa lease hoặc dùng lỗi gateway đối với lane này.

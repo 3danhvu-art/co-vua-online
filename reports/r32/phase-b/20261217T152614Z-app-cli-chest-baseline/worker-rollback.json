@@ -1,0 +1,401 @@
+{
+  "authority": "eddfee2",
+  "scope": "Private Windows Docker QA, original R3.2 app plus native PostgreSQL 17.12 DB30 with pinned proposal, real GoTrue and PostgREST; Stockfish 19 lite single worker after QA rollback.",
+  "candidateTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "frozenPatchSha256": "4962eadfd17e96aaab315862a6cb269061c15ae26fd5363f70b97214f9bea44a",
+  "sqlManifestSha256": "babf9d19d032e1b3615b395d610317785200ce82ba998e6b9d0dd63cb523abde",
+  "lastSqlSha256": "314eeb546f2f5cdb7b9a6b6b8e2602c3d00b3b14ba327444d91c2a59d811fbee",
+  "budget": {
+    "cases": 1,
+    "observationMsAfterWorkerActivation": 150000,
+    "recheckMsAfterConfirmed": 10000
+  },
+  "claims": "QA native first claim only; no lease edits, forced waits or manual completion after rollback. No gateway fault or concurrent writes.",
+  "limitations": "Browser/socket gameplay, SQL/RPC overlap, real historical 40P01 and incident recovery NOT RUN. This restores a deliberately rolled-back QA transaction, not the published W04 failure.",
+  "provenance": {
+    "count": 30,
+    "games": 0,
+    "version": 170012,
+    "definitionSha": "91c5db516ab842902bd342d54e629ea20d39b75c59e6ea4d5756aeaed921856b",
+    "internalNetwork": true,
+    "publishedPorts": 0
+  },
+  "workerBeforeNativeClaim": "disabled",
+  "fixtureRatings": {
+    "white": 1500,
+    "black": 1200,
+    "origin": "synthetic fixture seed before any Shop or gameplay action"
+  },
+  "purchase": {
+    "status": 200,
+    "sku": "minimalist",
+    "price": 32000,
+    "committedBeforeGame": true,
+    "after": {
+      "gameCount": 0,
+      "game": null,
+      "players": [
+        {
+          "items": [
+            "avatar:minimal-king",
+            "frame:minimal",
+            "minimalist:background",
+            "minimalist:board",
+            "minimalist:frame",
+            "minimalist:pieces"
+          ],
+          "skins": [
+            "minimalist"
+          ],
+          "ledger": [
+            [
+              "admin",
+              60000,
+              60000,
+              null
+            ],
+            [
+              "purchase",
+              -32000,
+              28000,
+              null
+            ]
+          ],
+          "rating": 1500,
+          "balance": 28000
+        },
+        {
+          "items": [],
+          "skins": [],
+          "ledger": [],
+          "rating": 1200,
+          "balance": 0
+        }
+      ]
+    }
+  },
+  "receipt": {
+    "http": 200,
+    "exactIdentity": true
+  },
+  "initialCommitted": {
+    "leaseAlias": "6b80a6b431ea",
+    "sameGameAlias": "0bba1821986e",
+    "snapshot": {
+      "gameCount": 1,
+      "game": {
+        "settlement": "pending",
+        "engine": "pending",
+        "positions": 0,
+        "attempts": 1,
+        "rated": false,
+        "clock": "5+3",
+        "elo": [
+          1500,
+          1500,
+          1200,
+          1200
+        ],
+        "hasLease": true,
+        "samePlayers": true,
+        "plies": 20
+      },
+      "players": [
+        {
+          "items": [
+            "avatar:minimal-king",
+            "frame:minimal",
+            "minimalist:background",
+            "minimalist:board",
+            "minimalist:frame",
+            "minimalist:pieces"
+          ],
+          "skins": [
+            "minimalist"
+          ],
+          "ledger": [
+            [
+              "admin",
+              60000,
+              60000,
+              null
+            ],
+            [
+              "purchase",
+              -32000,
+              28000,
+              null
+            ]
+          ],
+          "rating": 1500,
+          "balance": 28000
+        },
+        {
+          "items": [],
+          "skins": [],
+          "ledger": [],
+          "rating": 1200,
+          "balance": 0
+        }
+      ]
+    }
+  },
+  "rollback": {
+    "inside": {
+      "gameCount": 1,
+      "game": {
+        "settlement": "confirmed",
+        "engine": "reviewed",
+        "positions": 14,
+        "attempts": 1,
+        "rated": true,
+        "clock": "5+3",
+        "elo": [
+          1500,
+          1489,
+          1200,
+          1211
+        ],
+        "hasLease": false,
+        "samePlayers": true,
+        "plies": 20
+      },
+      "players": [
+        {
+          "items": [
+            "avatar:minimal-king",
+            "frame:minimal",
+            "minimalist:background",
+            "minimalist:board",
+            "minimalist:frame",
+            "minimalist:pieces"
+          ],
+          "skins": [
+            "minimalist"
+          ],
+          "ledger": [
+            [
+              "admin",
+              60000,
+              60000,
+              null
+            ],
+            [
+              "purchase",
+              -32000,
+              28000,
+              null
+            ],
+            [
+              "game_result",
+              32,
+              28032,
+              "same-match"
+            ]
+          ],
+          "rating": 1489,
+          "balance": 28032
+        },
+        {
+          "items": [],
+          "skins": [],
+          "ledger": [
+            [
+              "game_result",
+              25,
+              25,
+              "same-match"
+            ]
+          ],
+          "rating": 1211,
+          "balance": 25
+        }
+      ]
+    },
+    "outside": {
+      "gameCount": 1,
+      "game": {
+        "settlement": "pending",
+        "engine": "pending",
+        "positions": 0,
+        "attempts": 1,
+        "rated": false,
+        "clock": "5+3",
+        "elo": [
+          1500,
+          1500,
+          1200,
+          1200
+        ],
+        "hasLease": true,
+        "samePlayers": true,
+        "plies": 20
+      },
+      "players": [
+        {
+          "items": [
+            "avatar:minimal-king",
+            "frame:minimal",
+            "minimalist:background",
+            "minimalist:board",
+            "minimalist:frame",
+            "minimalist:pieces"
+          ],
+          "skins": [
+            "minimalist"
+          ],
+          "ledger": [
+            [
+              "admin",
+              60000,
+              60000,
+              null
+            ],
+            [
+              "purchase",
+              -32000,
+              28000,
+              null
+            ]
+          ],
+          "rating": 1500,
+          "balance": 28000
+        },
+        {
+          "items": [],
+          "skins": [],
+          "ledger": [],
+          "rating": 1200,
+          "balance": 0
+        }
+      ]
+    },
+    "validCompletionReturnedTrue": true,
+    "explicitRollbackCompleted": true,
+    "independentConnectionAfterRollbackExactEquality": true,
+    "shopCommitPreserved": true,
+    "leaseAStillOriginal": true
+  },
+  "worker": {
+    "realReady": true,
+    "polls": 58,
+    "adminClaimCount": 1,
+    "workerClaimCount": 1,
+    "completed": true,
+    "gameAlias": "0bba1821986e",
+    "oldLeaseAlias": "6b80a6b431ea",
+    "newLeaseAlias": "f1fd80435adb",
+    "naturalLeaseMs": 75000,
+    "reclaimDelayAfterOldExpiryMs": 1134,
+    "observedInitialPendingDuringWorkerWindow": true,
+    "positions": 14,
+    "workerClaimResponseToCompletionMs": 13857
+  },
+  "final": {
+    "gameCount": 1,
+    "game": {
+      "settlement": "confirmed",
+      "engine": "reviewed",
+      "positions": 14,
+      "attempts": 2,
+      "rated": true,
+      "clock": "5+3",
+      "elo": [
+        1500,
+        1489,
+        1200,
+        1211
+      ],
+      "hasLease": false,
+      "samePlayers": true,
+      "plies": 20
+    },
+    "players": [
+      {
+        "items": [
+          "avatar:minimal-king",
+          "frame:minimal",
+          "minimalist:background",
+          "minimalist:board",
+          "minimalist:frame",
+          "minimalist:pieces"
+        ],
+        "skins": [
+          "minimalist"
+        ],
+        "ledger": [
+          [
+            "admin",
+            60000,
+            60000,
+            null
+          ],
+          [
+            "purchase",
+            -32000,
+            28000,
+            null
+          ],
+          [
+            "game_result",
+            32,
+            28032,
+            "same-match"
+          ]
+        ],
+        "rating": 1489,
+        "balance": 28032
+      },
+      {
+        "items": [],
+        "skins": [],
+        "ledger": [
+          [
+            "game_result",
+            25,
+            25,
+            "same-match"
+          ]
+        ],
+        "rating": 1211,
+        "balance": 25
+      }
+    ]
+  },
+  "history": {
+    "rows": 1,
+    "plies": 20,
+    "clock": "5+3",
+    "review": "reviewed",
+    "positions": 14,
+    "settlement": "confirmed",
+    "rated": true,
+    "elo": [
+      1500,
+      1489,
+      1200,
+      1211
+    ]
+  },
+  "authenticatedLedgers": {
+    "white": {
+      "wallet": 28032,
+      "ledgerRows": 3,
+      "items": 6,
+      "skins": 1
+    },
+    "black": {
+      "wallet": 25,
+      "ledgerRows": 1,
+      "items": 0,
+      "skins": 0
+    }
+  },
+  "sameIdAfterConfirmation": {
+    "http": 200,
+    "exactIdentity": true
+  },
+  "stable10s": true,
+  "outcome": "PASS",
+  "sourceSha256": "bc144ce2a745e5a5a8675abf166f1ac73a4e63278b34cc5da5fa798183a8fa73"
+}

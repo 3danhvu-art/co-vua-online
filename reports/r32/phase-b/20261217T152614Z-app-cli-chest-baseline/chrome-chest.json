@@ -1,0 +1,410 @@
+{
+  "chromeVersion": "159.0.8154.60",
+  "web": "19967977a38fafa9b2faffea4bf867ac34eb0462",
+  "db": 30,
+  "sql30Sha256": "314eeb546f2f5cdb7b9a6b6b8e2602c3d00b3b14ba327444d91c2a59d811fbee",
+  "firstRun": {
+    "qualified": [
+      {
+        "id": "H01",
+        "account": "B",
+        "loss": false,
+        "branch": "duplicate-refund",
+        "accounting": "PASS",
+        "ui": "PASS",
+        "before": {
+          "balance": 60000,
+          "ledgerRows": 1,
+          "itemCount": 4,
+          "skinCount": 0
+        },
+        "offer": "chest:common",
+        "accountingProof": {
+          "before": 60000,
+          "after": 56750,
+          "uiPrice": 5000,
+          "debit": -5000,
+          "refund": 1750,
+          "itemsAdded": [],
+          "skinsAdded": [],
+          "prize": "frame"
+        },
+        "upstream": {
+          "http": 200,
+          "dropped": false,
+          "prize": "frame"
+        },
+        "requestAlias": "a45072b88dd7",
+        "browser": {
+          "http": 200,
+          "notice": "duplicate-refund-shown",
+          "balance": 56750,
+          "matchesDb": true,
+          "automaticSameIdRequests": 0
+        },
+        "sameId": {
+          "http": 500,
+          "code": "P0005",
+          "changed": false,
+          "originalOutcomeReturned": false
+        },
+        "reload": {
+          "balance": 56750,
+          "walletMatchesDb": true,
+          "autoPurchaseRpcCount": 0,
+          "resultMessageVisible": false,
+          "newPurchaseButtonEnabled": true,
+          "historyRowsMatch": 3,
+          "lockerItemsVerified": 1
+        }
+      }
+    ],
+    "partialH02": {
+      "id": "H02",
+      "account": "B",
+      "loss": true,
+      "branch": "duplicate-refund",
+      "accounting": "PASS",
+      "ui": "FAIL",
+      "before": {
+        "balance": 56750,
+        "ledgerRows": 3,
+        "itemCount": 4,
+        "skinCount": 0
+      },
+      "offer": "chest:common",
+      "accountingProof": {
+        "before": 56750,
+        "after": 53500,
+        "uiPrice": 5000,
+        "debit": -5000,
+        "refund": 1750,
+        "itemsAdded": [],
+        "skinsAdded": [],
+        "prize": "board"
+      },
+      "upstream": {
+        "http": 200,
+        "dropped": true,
+        "prize": "board"
+      },
+      "requestAlias": "57ce999d1400",
+      "browser": {
+        "http": 500,
+        "notice": "generic-failure",
+        "balance": 56750,
+        "matchesDb": false,
+        "automaticSameIdRequests": 0
+      }
+    },
+    "stop": "The exact-ID verification route hit isolated harness HTTP 409 after transport-level same-ID repeat; product did not return 409. Initial results and accounting retained; final reload was not executed for this fixture."
+  },
+  "continuation": {
+    "qualified": [
+      {
+        "id": "H02",
+        "account": "B",
+        "loss": true,
+        "branch": "duplicate-refund",
+        "accounting": "PASS",
+        "ui": "FAIL",
+        "before": {
+          "balance": 60000,
+          "ledgerRows": 1,
+          "itemCount": 4,
+          "skinCount": 0
+        },
+        "offer": "chest:common",
+        "accountingProof": {
+          "before": 60000,
+          "after": 56750,
+          "uiPrice": 5000,
+          "debit": -5000,
+          "refund": 1750,
+          "itemsAdded": [],
+          "skinsAdded": [],
+          "prize": "frame"
+        },
+        "upstream": {
+          "http": 200,
+          "dropped": true,
+          "prize": "frame",
+          "observedResponsesBeforeManualSameId": [
+            {
+              "http": 200,
+              "code": null
+            },
+            {
+              "http": 500,
+              "code": "P0005"
+            }
+          ]
+        },
+        "requestAlias": "ff790dfd8d0f",
+        "browser": {
+          "http": 500,
+          "notice": "generic-failure",
+          "balance": 60000,
+          "matchesDb": false,
+          "automaticSameIdRequests": 0
+        },
+        "sameId": {
+          "http": 500,
+          "code": "P0005",
+          "changed": false,
+          "originalOutcomeReturned": false
+        },
+        "reload": {
+          "balance": 56750,
+          "walletMatchesDb": true,
+          "autoPurchaseRpcCount": 0,
+          "resultMessageVisible": false,
+          "newPurchaseButtonEnabled": true,
+          "historyRowsMatch": 3,
+          "lockerItemsVerified": 1
+        }
+      },
+      {
+        "id": "H03",
+        "account": "A",
+        "loss": true,
+        "branch": "new-item",
+        "accounting": "PASS",
+        "ui": "FAIL",
+        "before": {
+          "balance": 60000,
+          "ledgerRows": 1,
+          "itemCount": 0,
+          "skinCount": 0
+        },
+        "offer": "chest:common",
+        "accountingProof": {
+          "before": 60000,
+          "after": 55000,
+          "uiPrice": 5000,
+          "debit": -5000,
+          "refund": 0,
+          "itemsAdded": [
+            "pet-board:frame"
+          ],
+          "skinsAdded": [],
+          "prize": "frame"
+        },
+        "upstream": {
+          "http": 200,
+          "dropped": true,
+          "prize": "frame",
+          "observedResponsesBeforeManualSameId": [
+            {
+              "http": 200,
+              "code": null
+            },
+            {
+              "http": 500,
+              "code": "P0005"
+            }
+          ]
+        },
+        "requestAlias": "42a064f88c6a",
+        "browser": {
+          "http": 500,
+          "notice": "generic-failure",
+          "balance": 60000,
+          "matchesDb": false,
+          "automaticSameIdRequests": 0
+        },
+        "sameId": {
+          "http": 500,
+          "code": "P0005",
+          "changed": false,
+          "originalOutcomeReturned": false
+        },
+        "reload": {
+          "balance": 55000,
+          "walletMatchesDb": true,
+          "autoPurchaseRpcCount": 0,
+          "resultMessageVisible": false,
+          "newPurchaseButtonEnabled": true,
+          "historyRowsMatch": 2,
+          "lockerItemsVerified": 1
+        }
+      }
+    ],
+    "execution": "COMPLETED",
+    "checkoutEvents": [
+      {
+        "id": "H02",
+        "stage": "committed",
+        "account": "B",
+        "loss": true,
+        "branch": "duplicate-refund",
+        "accounting": "PASS",
+        "ui": "FAIL",
+        "before": {
+          "balance": 60000,
+          "ledgerRows": 1,
+          "itemCount": 4,
+          "skinCount": 0
+        },
+        "offer": "chest:common",
+        "accountingProof": {
+          "before": 60000,
+          "after": 56750,
+          "uiPrice": 5000,
+          "debit": -5000,
+          "refund": 1750,
+          "itemsAdded": [],
+          "skinsAdded": [],
+          "prize": "frame"
+        },
+        "upstream": {
+          "http": 200,
+          "dropped": true,
+          "prize": "frame",
+          "observedResponsesBeforeManualSameId": [
+            {
+              "http": 200,
+              "code": null
+            },
+            {
+              "http": 500,
+              "code": "P0005"
+            }
+          ]
+        },
+        "requestAlias": "ff790dfd8d0f",
+        "browser": {
+          "http": 500,
+          "notice": "generic-failure",
+          "balance": 60000,
+          "matchesDb": false,
+          "automaticSameIdRequests": 0
+        }
+      },
+      {
+        "case": "chest",
+        "step": "same-id-replay",
+        "request": "H02",
+        "humanIntentsAdded": 0,
+        "status": 500,
+        "code": "P0005",
+        "before": 56750,
+        "after": 56750,
+        "debit": 0,
+        "refund": 0,
+        "itemsAdded": [],
+        "skinsAdded": []
+      },
+      {
+        "id": "H02",
+        "stage": "completed",
+        "accounting": "PASS",
+        "ui": "FAIL",
+        "reload": {
+          "balance": 56750,
+          "walletMatchesDb": true,
+          "autoPurchaseRpcCount": 0,
+          "resultMessageVisible": false,
+          "newPurchaseButtonEnabled": true,
+          "historyRowsMatch": 3,
+          "lockerItemsVerified": 1
+        }
+      },
+      {
+        "id": "H03",
+        "stage": "committed",
+        "account": "A",
+        "loss": true,
+        "branch": "new-item",
+        "accounting": "PASS",
+        "ui": "FAIL",
+        "before": {
+          "balance": 60000,
+          "ledgerRows": 1,
+          "itemCount": 0,
+          "skinCount": 0
+        },
+        "offer": "chest:common",
+        "accountingProof": {
+          "before": 60000,
+          "after": 55000,
+          "uiPrice": 5000,
+          "debit": -5000,
+          "refund": 0,
+          "itemsAdded": [
+            "pet-board:frame"
+          ],
+          "skinsAdded": [],
+          "prize": "frame"
+        },
+        "upstream": {
+          "http": 200,
+          "dropped": true,
+          "prize": "frame",
+          "observedResponsesBeforeManualSameId": [
+            {
+              "http": 200,
+              "code": null
+            },
+            {
+              "http": 500,
+              "code": "P0005"
+            }
+          ]
+        },
+        "requestAlias": "42a064f88c6a",
+        "browser": {
+          "http": 500,
+          "notice": "generic-failure",
+          "balance": 60000,
+          "matchesDb": false,
+          "automaticSameIdRequests": 0
+        }
+      },
+      {
+        "case": "chest",
+        "step": "same-id-replay",
+        "request": "H03",
+        "humanIntentsAdded": 0,
+        "status": 500,
+        "code": "P0005",
+        "before": 55000,
+        "after": 55000,
+        "debit": 0,
+        "refund": 0,
+        "itemsAdded": [],
+        "skinsAdded": []
+      },
+      {
+        "id": "H03",
+        "stage": "completed",
+        "accounting": "PASS",
+        "ui": "FAIL",
+        "reload": {
+          "balance": 55000,
+          "walletMatchesDb": true,
+          "autoPurchaseRpcCount": 0,
+          "resultMessageVisible": false,
+          "newPurchaseButtonEnabled": true,
+          "historyRowsMatch": 2,
+          "lockerItemsVerified": 1
+        }
+      },
+      {
+        "run": "completed",
+        "accounting": [
+          "PASS",
+          "PASS"
+        ],
+        "product": {
+          "h01Acknowledged": "PASS FROM RETAINED FIRST RUN",
+          "h02LostDuplicate": "FAIL",
+          "h03LostNewGrant": "FAIL"
+        }
+      }
+    ]
+  },
+  "interpretation": "Only one browser-observed application request per lost-response checkout. Gateway saw a second wire request carrying the same ID before the manually driven same-ID verification; it did not create another checkout ID or mutate wallet/ownership. No auto-open after reload.",
+  "continuationSourceSha256": "098f04b7631303634ccc063d42a6ee404795818be270a6b9e80366bd7033ac50",
+  "q01": "NOT RUN; separate quote scope"
+}
