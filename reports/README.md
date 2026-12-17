@@ -1,6 +1,6 @@
 # WeirdChess · Bàn giao Gate 01
 
-**17/12/2026 · Gate 01 BLOCKED · DB30 còn lỗi dựng snapshot · Chưa có patch công bố · Chưa duyệt phát hành**
+**17/12/2026 · Gate 01 BLOCKED · Đã đối chiếu hai patch DB30 · Chờ kiểm thử độc lập · Chưa duyệt phát hành**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
@@ -8,13 +8,15 @@
 
 ## Việc đang giao
 
-**Đọc [quyết định về DB30](r32/coordinator/wallet-prototype-review.md) và [bảng đối chiếu thứ tự migration](r32/coordinator/db30-order.tsv).** W04 vẫn FAIL. Dừng W05 và P04. Chỉ làm việc trong bản thử riêng.
+**Đọc [quyết định kiểm DB30](r32/coordinator/wallet-db30-review.md) trước khi chạy.** Được thử hai patch đã ghim trên DB dùng một lần. W04 vẫn FAIL. W05, PR2 và P04 tiếp tục tạm dừng.
 
 | Bên | Phần việc | Thư mục ghi |
 | --- | --- | --- |
-| AI Web | Tách sửa fixture lịch sử khỏi patch SQL. Kiểm DB29/30, cả hai snapshot main, hồi quy Shop và bàn giao đề xuất khi đủ điều kiện. | `reports/r32/web/<run-id>-wallet-upgrade/` |
-| AI App / CLI | Đối chiếu đường #106 và #110 đến DB29, bổ sung kiểm cùng ví WP08–10 trên DB29 gốc. Chưa áp patch. | `reports/r32/phase-b/<run-id>-db29-baseline/` |
-| AI điều phối | Kiểm manifest, phạm vi và bằng chứng trước khi giao thử DB30 độc lập. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+| AI App / CLI | Kiểm DB30 độc lập trên Windows Docker. Ưu tiên WP08–10 cùng ví, phân biệt SQL và worker thật, xác minh nâng cấp và quay lui. Không cần chủ động dựng lại deadlock DB29. | `reports/r32/phase-b/<run-id>-db30-independent/` |
+| AI Web | Làm rõ mã thoát Shop, kiểm rollback giao dịch chốt và nhận lại cùng ván trên DB30. Giữ nguyên hai patch. | `reports/r32/web/<run-id>-db30-recovery/` |
+| AI điều phối | Đối chiếu byte đầu vào, mức chồng thời gian, tính nguyên tử, số dư và giới hạn bằng chứng trước khi xét A1/A2. Chỉ điều phối cập nhật trang này. | `reports/r32/coordinator/` |
+
+[Hai patch và báo cáo Web](r32/web/20261217T140800Z-web-wallet-upgrade/report.md) · [Đối chứng App DB29](r32/phase-b/20261217T141230Z-app-cli-db29-baseline/report.md) · [Quyết định trước](r32/coordinator/wallet-prototype-review.md) · [Thứ tự SQL](r32/coordinator/db30-order.tsv)
 
 [Bản thử DB30](r32/web/20261217T132351Z-web-wallet-prototype/report.md) · [Đối chứng ví riêng](r32/phase-b/20261217T132705Z-app-cli-wallet-overlap/report.md) · [Quyết định phục hồi](r32/coordinator/wallet-recovery-review.md)
 

@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 60/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 17/12/2026 theo [mốc báo cáo cdfb760](https://github.com/3danhvu-art/co-vua-online/commit/cdfb760d320abe0725e9492948281dc57cfa20b2). [Phân công hiện tại](README.md).
+Cập nhật ngày 17/12/2026 theo [mốc báo cáo e5b2e69](https://github.com/3danhvu-art/co-vua-online/commit/e5b2e69e70f711cce5d00ea3f8ba964720e84547). [Phân công hiện tại](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Cập nhật ngày 17/12/2026 theo [mốc báo cáo cdfb760](https://github.com/
 
 - [Phase B](r32/coordinator/phase-b-review.md) và [Stockfish, W03](r32/coordinator/stockfish-w03-review.md) đã có bằng chứng staging cho ghi ván, tương thích và nâng cấp DB thử. [W02/W04](r32/coordinator/w02-w04-review.md) ghi nhận ba lỗi về giao dịch và giao diện Shop.
 - [Phục hồi 503](r32/coordinator/wallet-recovery-review.md) đã đạt trên cùng ván. [Đối chứng 2/2 ví riêng](r32/phase-b/20261217T132705Z-app-cli-wallet-overlap/report.md) có 0/2 cặp RPC ghi chồng nhau. App chưa chạy cùng ví trên DB29. Giữ W04 mở và W05/P04 tạm dừng.
-- [Bản thử DB30](r32/coordinator/wallet-prototype-review.md) ghi nhận WP08–10 cùng ví đạt trên SQL thử với dữ liệu chấm giả. Suite nâng cấp thêm lỗi dựng snapshot. Chưa có patch công bố hoặc kiểm độc lập DB30, chưa xác minh phục hồi 40P01.
+- [Đối chiếu DB30](r32/coordinator/wallet-db30-review.md) xác nhận hai patch khớp cây kiểm thử. Đã gỡ lỗi dựng lịch sử, DB29 và DB30 đều 15/16 trên suite đã chỉnh. Còn P0002 đã biết. TAP Shop đủ 30 SQL đạt 15/15, mã thoát cần làm rõ. App xác nhận hai lịch sử đến DB29. Web đã đo WP08–10 cùng ví trên DB30 với kết quả review giả. Chờ kiểm độc lập DB30 và kiểm giao dịch chốt bị hủy.
 
 ## Phần việc còn lại và cách tính
 
@@ -41,3 +41,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | --- | --- | --- |
 | 17/12/2026 | 60/100 | Lập mốc ban đầu. Đối chứng ví riêng chưa đủ cho A1/A2. Gate 01 BLOCKED. |
 | 17/12/2026 | 60/100 | [Đối chiếu DB30](r32/coordinator/wallet-prototype-review.md). Giữ A1 và A2 mở, chưa đủ điều kiện cộng điểm. |
+| 17/12/2026 | 60/100 | [Bàn giao DB30](r32/coordinator/wallet-db30-review.md). A1 +0 vì chưa có đối chứng độc lập cùng ví. A2 +0 vì chưa xác minh phục hồi sau khi hủy giao dịch chốt. W04 giữ FAIL. |
