@@ -81,8 +81,11 @@ describe('ShopPage', () => {
   it('shows one large bundle at 20% off and six single items, each with a reset timer', async () => {
     const fake = open(wallet(5000));
     const sakura = await screen.findByRole('article', { name: 'Anh đào' });
-    expect(sakura.dataset.skin).toBe('sakura-blossom');
-    expect(sakura.dataset.theme).toBe('light');
+    // Chỉ ô hình mặc màu của skin; phần chữ giữ màu của trang.
+    const stage = sakura.querySelector<HTMLElement>('.wcsv-bundle-stage')!;
+    expect(stage.dataset.skin).toBe('sakura-blossom');
+    expect(stage.dataset.theme).toBe('light');
+    expect(sakura.dataset.skin).toBeUndefined();
     expect(within(sakura).getByText('−20%')).toBeTruthy();
     expect(within(sakura).getByText('Chỉ bán cả bộ')).toBeTruthy();
     expect(within(sakura).getByText('3.000', { selector: 'del' })).toBeTruthy();
@@ -210,7 +213,10 @@ describe('ShopPage', () => {
         parts: parts('sakura-blossom', [900, 750, 1050, 300], ['background', 'board', 'pieces', 'frame']) }],
     }));
     const sakura = await screen.findByRole('article', { name: 'Anh đào' });
-    expect(within(sakura).getByText('Đã có cả bộ')).toBeTruthy();
+    // Nhãn nằm trong hàng mua của thẻ, không dùng .wcs-tag (định vị tuyệt đối, từng bay lên góc màn hình).
+    const ownedAll = within(sakura).getByText('Đã có cả bộ');
+    expect(ownedAll.closest('.wcsv-buy-row')).toBeTruthy();
+    expect(ownedAll.classList.contains('wcs-tag')).toBe(false);
     expect(within(sakura).queryByText('−20%')).toBeNull();
     expect(within(sakura).getAllByRole('button').map((b) => b.textContent)).toEqual(['Xem thử']);
     expect(screen.queryByRole('button', { name: 'Bộ sau' })).toBeNull();
