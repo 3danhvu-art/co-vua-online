@@ -189,4 +189,15 @@ Chủ dự án đã duyệt trọn bộ Art (v6 dáng quân cờ đường cong 
 - **Icon ô đi (`target-white.png` & `target-black.png`):** Hình vuông 4 cạnh đều nhau xoay 45°, 2 lớp tách rời không viền (lõi đặc + khung ngoài không nền, màu tương phản theo phe), tự giãn-thu chậm `2.6s` và tự đổi màu theo phe đang chọn trên cả `PixelBoard` & `GameBoard`.
 - **Script tái tạo:** `web/scripts/skin-decor/minimalist_skin.py`.
 
+## Skin mới: Picasso (`picasso`, Common — Pixel Art 40×40 + Lập thể Cubism, Art-only)
+
+- **Phạm vi:** Art tĩnh (nền/bàn cờ, 12 quân, khung tranh, ảnh nền trang tĩnh, Shop preview), **không VFX / hoạt ảnh** (`fx: []`). Ảnh preview & tài liệu bàn giao lưu tại `docs/design/art/skins/picasso/`.
+- **Bảng màu (`web/public/art/skins/picasso/skin.json`, `rarity: "common"`, `baseTheme: "light"`):**
+  - `--sq-light`: `#d8cdb8` (vải toan ngà) | `--sq-dark`: `#3f6a7a` (xanh lam-mòng két trầm; chênh **38 L\***)
+  - `--sq-sel`: `#e2a832` | `--last-light`: `#cfc096` | `--last-dark`: `#34787d`
+  - Phe Trắng: `#fffaf0`/`#f5edd8`/`#f4cb66`/`#a8d1e7`/`#f2a68d` (viền `#1c1726`); Phe Đen: `#21385e`/`#152238`/`#8f2c36`/`#235463`/`#3e244a` (viền `#0a080f`).
+- **Tài sản:** 12 quân `40×40px` (mảng bất đối xứng 2 góc nhìn, Mã *Guernica*, chữ thập Vua tách viền), `light.png`/`dark.png` (`40×40px`), `board.png` (`320×320px`, 6 biến thể cắt mảng lập thể nhạt + hạt vải toan), `frame.png` (`360×360px`, viền `20px` ghép mảng hình thang cắt chéo), `bg-atelier.png` (`480×270px` nền trang tĩnh), `preview.png` (`180×180px`). Script: `web/scripts/skin-decor/picasso_skin.py`.
+- **Kiểm định `verify-skin.mjs picasso`:** **17/17 PASS** (`k: 40`, `q: 42`, `r: 45`, `b: 41`, `n: 44`, `p: 43 L*`; ô sáng/tối `38 L*`).
+
+
 
