@@ -1,5 +1,5 @@
 .wcc-board-motion[data-horrorfic],
-.wcb-frame[data-horrorfic] > .wcb {
+.wcb-frame[data-board-horrorfic] > .wcb {
   position: relative;
   isolation: isolate;
   background: none;

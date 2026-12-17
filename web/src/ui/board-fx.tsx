@@ -34,7 +34,10 @@ export function useOneShot(token: number | null | undefined) {
 }
 
 type Board = {
+  /** Skin của phần bộ quân (hiệu ứng của quân). */
   own: string;
+  /** Skin của phần bàn cờ; thiếu = như own. Chiến thắng chạy cả hiệu ứng của quân và của bàn. */
+  board?: string;
   sideSkins?: SideSkins;
   /** The move that just landed, while its one-shot effect plays. */
   landed?: { to: string; side: FxSide; capture: boolean; promote: boolean } | null;
@@ -47,7 +50,7 @@ type Board = {
 };
 
 /** Effects per square, in a fixed order. */
-export function boardFx({ own, sideSkins, landed, check, mate, judgement, result }: Board): Record<string, Fx[]> {
+export function boardFx({ own, board = own, sideSkins, landed, check, mate, judgement, result }: Board): Record<string, Fx[]> {
   const skinOf = (side: FxSide) => sideSkins?.[side] ?? own;
   const out: Record<string, Fx[]> = {};
   const add = (square: string, name: string, skin: string) => (out[square] ??= []).push({ name, skin });
@@ -65,7 +68,10 @@ export function boardFx({ own, sideSkins, landed, check, mate, judgement, result
   if (check) add(check.square, 'check', skinOf(check.by));
   if (mate) add(mate.square, 'mate', skinOf(mate.side));
   if (judgement) add(judgement.square, `eval-${judgement.kind}`, own);
-  if (result) add(result.square, `result-${result.outcome}`, own);
+  if (result) {
+    add(result.square, `result-${result.outcome}`, own);
+    if (board !== own) add(result.square, `result-${result.outcome}`, board);
+  }
   return out;
 }
 
@@ -75,7 +81,7 @@ export function fxAttr(effects: readonly Fx[] | undefined): string | undefined {
 
 export function FxLayers({ effects, moveToken }: { effects?: readonly Fx[]; moveToken?: number | null }) {
   return <>{effects?.filter((fx) => !(fx.skin === HORRORFIC && (fx.side || fx.name.startsWith('result-')) || fx.skin === NGUYET_NHAT && fx.side || fx.skin === 'minimalist' && fx.name === 'move')).map((fx) => (
-    <span key={fx.side ? `${fx.name}-${moveToken}` : fx.name} className="wc-fx" data-fx={fx.name} data-skin={fx.skin} data-side={fx.side} aria-hidden />
+    <span key={fx.side ? `${fx.name}-${moveToken}` : `${fx.name}:${fx.skin}`} className="wc-fx" data-fx={fx.name} data-skin={fx.skin} data-side={fx.side} aria-hidden />
   ))}</>;
 }
 

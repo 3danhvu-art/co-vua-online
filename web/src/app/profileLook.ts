@@ -4,19 +4,51 @@ import type { MessageKey } from '../i18n/messages/vi';
 /** Phải khớp CHECK trong migration 20261216000000_profile_look.sql. */
 export const AVATARS = ['auto', 'king', 'queen', 'rook', 'bishop', 'knight', 'pawn'] as const;
 export const FRAMES = ['none', 'wood', 'silver', 'gold', 'ruby', 'neon'] as const;
-export type AvatarId = (typeof AVATARS)[number];
-export type FrameId = (typeof FRAMES)[number];
+
+/**
+ * Avatar và khung bán trong shop (shop_items 'avatar:<id>', 'frame:<id>', migration 20261217000000).
+ * Avatar = quân Vua trắng của skin. Khung = khung bàn cờ của skin thu nhỏ (hình tạm, chờ AI art vẽ khung avatar riêng).
+ */
+export const SHOP_AVATAR_SKIN = {
+  'pet-king': 'pet-board',
+  'sakura-king': 'sakura-blossom',
+  'crimson-king': 'royal-crimson',
+  'horrorfic-king': 'horrorfic-chess',
+  'sunmoon-king': 'sun-moon-goddess',
+  'minimal-king': 'minimalist',
+} as const;
+export const SHOP_FRAME_SKIN = {
+  pet: 'pet-board',
+  sakura: 'sakura-blossom',
+  crimson: 'royal-crimson',
+  horrorfic: 'horrorfic-chess',
+  sunmoon: 'sun-moon-goddess',
+  minimal: 'minimalist',
+} as const;
+export type ShopAvatarId = keyof typeof SHOP_AVATAR_SKIN;
+export type ShopFrameId = keyof typeof SHOP_FRAME_SKIN;
+export type AvatarId = (typeof AVATARS)[number] | ShopAvatarId;
+export type FrameId = (typeof FRAMES)[number] | ShopFrameId;
+export const isShopAvatar = (v: string): v is ShopAvatarId => Object.hasOwn(SHOP_AVATAR_SKIN, v);
+export const isShopFrame = (v: string): v is ShopFrameId => Object.hasOwn(SHOP_FRAME_SKIN, v);
+
+/** Đường dẫn hình avatar (quân trắng). auto không có hình. */
+export function avatarSrc(avatar: AvatarId): string | null {
+  if (avatar === 'auto') return null;
+  if (isShopAvatar(avatar)) return `/art/skins/${SHOP_AVATAR_SKIN[avatar]}/pieces/wk.png`;
+  return `/art/pieces/w${AVATAR_PIECE[avatar]}.png`;
+}
 
 export const NAME_MIN = 3;
 export const NAME_MAX = 20;
 /** Đổi tên tối đa 1 lần mỗi chừng này ngày (server kiểm tra lại). */
 export const NAME_COOLDOWN_DAYS = 7;
 
-export const AVATAR_PIECE: Record<Exclude<AvatarId, 'auto'>, string> = {
+export const AVATAR_PIECE: Record<Exclude<(typeof AVATARS)[number], 'auto'>, string> = {
   king: 'k', queen: 'q', rook: 'r', bishop: 'b', knight: 'n', pawn: 'p',
 };
 
-export const AVATAR_LABELS: Record<AvatarId, MessageKey> = {
+export const AVATAR_LABELS: Record<(typeof AVATARS)[number], MessageKey> = {
   auto: 'profile.avatar.auto',
   king: 'profile.avatar.king',
   queen: 'profile.avatar.queen',
@@ -26,7 +58,7 @@ export const AVATAR_LABELS: Record<AvatarId, MessageKey> = {
   pawn: 'profile.avatar.pawn',
 };
 
-export const FRAME_LABELS: Record<FrameId, MessageKey> = {
+export const FRAME_LABELS: Record<(typeof FRAMES)[number], MessageKey> = {
   none: 'profile.frame.none',
   wood: 'profile.frame.wood',
   silver: 'profile.frame.silver',
@@ -35,8 +67,10 @@ export const FRAME_LABELS: Record<FrameId, MessageKey> = {
   neon: 'profile.frame.neon',
 };
 
-export const asAvatar = (v: unknown): AvatarId => ((AVATARS as readonly unknown[]).includes(v) ? (v as AvatarId) : 'auto');
-export const asFrame = (v: unknown): FrameId => ((FRAMES as readonly unknown[]).includes(v) ? (v as FrameId) : 'none');
+export const asAvatar = (v: unknown): AvatarId =>
+  (AVATARS as readonly unknown[]).includes(v) || (typeof v === 'string' && isShopAvatar(v)) ? (v as AvatarId) : 'auto';
+export const asFrame = (v: unknown): FrameId =>
+  (FRAMES as readonly unknown[]).includes(v) || (typeof v === 'string' && isShopFrame(v)) ? (v as FrameId) : 'none';
 
 /** Lần đổi tên kế tiếp được phép, hoặc null nếu đổi được ngay. */
 export function nextRenameAt(nameChangedAt: string | null, now = Date.now()): Date | null {

@@ -1,10 +1,12 @@
 import learning from './learning/de';
 import social from './social/de';
+import shop from './shop/de';
 import type { Messages } from './vi';
 
 export default {
   ...learning,
   ...social,
+  ...shop,
   "settings.audio": "Audioeinstellungen",
   "settings.soundPack": "Soundeffekt-Paket",
   "soundPack.chess-electronic": "Elektronisch",
@@ -674,6 +676,7 @@ export default {
   "rarity.rare": "Selten",
   "rarity.epic": "Episch",
   "rarity.legendary": "Legendär",
+  "rarity.special": "Besonders",
   "skin.name.default": "Standard",
   "skin.name.sakura-blossom": "Kirschblüte",
   "skin.name.royal-crimson": "Königliches Karmesin",
@@ -707,7 +710,7 @@ export default {
   "ledger.balanceAfter": "Stand {0}",
   "ledger.reason.game_result": "Ergebnis gewertete Partie",
   "ledger.reason.game_analysis": "Analyse gewertete Partie",
-  "ledger.reason.purchase": "Skin {0} gekauft",
+  "ledger.reason.purchase": "{0} gekauft",
   "ledger.reason.event": "Veranstaltung",
   "ledger.reason.topup": "Wpoint aufgeladen",
   "ledger.reason.refund": "Wpoint erstattet",

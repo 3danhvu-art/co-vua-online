@@ -1,0 +1,308 @@
+/* Shop v2: một bộ skin lớn (kệ vuốt ngang) và 6 món lẻ bên dưới, gọn trong một màn hình. Chỉ dùng token. */
+
+.wcsv {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 12px 16px 16px;
+}
+
+.wcsv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 16px;
+}
+.wcsv-head h1 { margin: 0 auto 0 0; font-size: clamp(22px, 3vw, 30px); line-height: 1.1; }
+.wcsv-tabs { display: flex; gap: 6px; }
+.wcsv-balance {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 12px;
+  background: var(--page);
+  border: 2px solid var(--edge);
+  font-variant-numeric: tabular-nums;
+}
+.wcsv-balance b { font: 700 18px/1 var(--font-pixel); }
+.wcsv-msg { margin: 0; }
+
+.wcsv-store, .wcsv-locker { flex: 1 1 auto; min-height: 0; }
+.wcsv-store {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.wcsv-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+.wcsv-sec-head h2 { margin: 0; font-size: 18px; }
+.wcsv-timer {
+  padding: 2px 8px;
+  font: 700 12px/1.4 var(--font-pixel);
+  color: var(--text-2);
+  border: 2px solid var(--edge);
+  font-variant-numeric: tabular-nums;
+}
+.wcsv-rail-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; font-variant-numeric: tabular-nums; }
+.wcsv-rail-nav .wc-btn { min-width: 36px; padding-inline: 8px; }
+
+/* Kệ bộ skin: mỗi bộ chiếm trọn chiều rộng, vuốt hoặc bấm mũi tên. */
+.wcsv-bundles { display: flex; flex-direction: column; min-height: 0; }
+.wcsv-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.wcsv-rail::-webkit-scrollbar { display: none; }
+
+.wcsv-bundle {
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  min-height: 0;
+  padding: 14px 18px;
+  color: var(--text);
+  background: var(--page-art, none), linear-gradient(135deg, var(--panel) 0%, var(--panel-2) 100%);
+  border: 4px solid var(--edge);
+  box-shadow: inset 0 0 0 2px var(--edge);
+}
+.wcsv-bundle[data-rarity='legendary'] { box-shadow: inset 0 0 0 3px var(--accent); }
+.wcsv-bundle-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+}
+.wcsv-bundle-art .wcs-preview-art,
+.wcsv-bundle-art .wcs-preview { width: clamp(150px, 24svh, 240px); height: auto; aspect-ratio: 1; }
+.wcsv-sale {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  z-index: 1;
+  padding: 4px 8px;
+  font: 700 15px/1 var(--font-pixel);
+  color: var(--on-danger);
+  background: var(--danger);
+  border: 2px solid var(--edge);
+}
+.wcsv-bundle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+}
+.wcsv-bundle-copy h3 { margin: 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.1; }
+.wcsv-bundle-copy .wcs-desc {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wcsv-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wcsv-note { font-size: 13px; font-weight: 700; color: var(--text-2); }
+
+.wcsv-parts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wcsv-parts li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  background: var(--page);
+  border: 2px solid var(--edge);
+}
+.wcsv-parts li[data-owned] { opacity: 0.6; }
+.wcsv-parts small { font-size: 11px; color: var(--text-2); }
+/* Quà tặng kèm khi mua cả bộ: một hàng nhỏ, không chiếm thêm nhiều chỗ. */
+.wcsv-extras { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wcsv-extras > small { font-size: 12px; font-weight: 700; color: var(--text-2); }
+.wcsv-extras ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wcsv-extras li { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
+.wcsv-extras li[data-owned] { opacity: 0.6; }
+.wcsv-extras .wcsv-art { width: 28px; height: 28px; }
+.wcsv-extras .wcsv-art-avatar img { width: 24px; height: 24px; }
+
+.wcsv-buy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: auto;
+}
+.wcsv-buy-row .wcs-actions { flex: 1 1 280px; justify-content: flex-end; }
+.wcsv-price { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.wcsv-price b { font: 700 20px/1 var(--font-pixel); }
+.wcsv-price del { color: var(--text-2); font-size: 14px; }
+
+/* Hình nhỏ của từng loại món. */
+.wcsv-art {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  image-rendering: pixelated;
+}
+.wcsv-art-board .wcs-preview { width: 100%; height: 100%; box-shadow: none; }
+.wcsv-art-board .wcs-preview-board { border-width: 2px; }
+.wcsv-art-bg {
+  background: var(--page-art, none), var(--page);
+  border: 2px solid var(--edge);
+}
+.wcsv-art-pieces { grid-auto-flow: column; gap: 0; }
+.wcsv-art-pieces img { width: 28px; height: auto; }
+.wcsv-art-frame i {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border: 8px solid transparent;
+  border-image: var(--board-frame);
+  background: var(--sq-light);
+}
+.wcsv-art-avatar img { width: 48px; height: 48px; }
+.wcsv-art-wallpaper { border: 2px solid var(--edge); background-color: var(--page); }
+.wcsv-art-wallpaper[data-tile='dusk-grid'] { background-image: url('/art/wallpapers/dusk-grid.png'); background-size: 32px; }
+.wcsv-art-wallpaper[data-tile='moss-tiles'] { background-image: url('/art/wallpapers/moss-tiles.png'); background-size: 48px; }
+.wcsv-art-wallpaper[data-tile='star-field'] { background-image: url('/art/wallpapers/star-field.png'); background-size: 56px; }
+.wcsv-art-chest {
+  background: repeating-linear-gradient(90deg, var(--accent) 0 8px, var(--accent-deco) 8px 16px);
+  border: 3px solid var(--edge);
+}
+.wcsv-art-chest[data-chest='common'] { background: repeating-linear-gradient(90deg, var(--edge) 0 8px, var(--page) 8px 16px); }
+.wcsv-art-chest[data-chest='epic'] { border-width: 5px; box-shadow: inset 0 0 0 3px var(--accent); }
+
+/* 6 món lẻ: một hàng 6 trên màn rộng. */
+.wcsv-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wcsv-grid > li { display: contents; }
+.wcsv-item {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  padding: 10px;
+  background: var(--panel);
+  border: 3px solid var(--edge);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+.wcsv-item[data-rarity='epic'] { border-color: var(--accent-deco); }
+.wcsv-item:is([data-rarity='legendary'], [data-rarity='special']) { border-color: var(--accent); }
+.wcsv-item[data-owned] { opacity: 0.75; }
+.wcsv-item-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+  background: var(--page);
+  border: 2px solid var(--edge);
+}
+.wcsv-item-art .wcsv-art { width: 64px; height: 64px; }
+.wcsv-placeholder {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 1px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--band-ink);
+  background: var(--band);
+}
+.wcsv-item-copy { display: grid; gap: 4px; align-content: start; justify-items: start; min-width: 0; }
+.wcsv-item-copy h3 { margin: 0; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.wcsv-item-copy small { color: var(--text-2); font-size: 12px; }
+.wcsv-item-copy .wcs-rarity { padding: 2px 6px; font-size: 11px; }
+.wcsv-item .wc-btn { width: 100%; padding-inline: 6px; font-size: 13px; }
+.wcsv-item .wcs-tag { position: static; justify-self: start; }
+
+/* Tủ đồ: mỗi hàng là một phần, cuộn ngang khi có nhiều món. */
+.wcsv-locker {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+}
+.wcsv-locker > .wc-hint { margin: 0; }
+.wcsv-locker-row {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 10px;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+}
+.wcsv-locker-row legend { padding: 0 6px; }
+.wcsv-locker-row legend small { color: var(--text-2); font-weight: 400; }
+.wcsv-locker-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.wcsv-locker-list > .wc-hint { margin: 0; }
+.wcsv-locker-opt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 92px;
+  flex: none;
+  padding: 6px;
+  font-size: 12px;
+  text-align: center;
+  background: var(--page);
+  border: 2px solid var(--edge);
+  cursor: pointer;
+}
+.wcsv-locker-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.wcsv-locker-opt:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.wcsv-locker-opt:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wcsv-ledger-dialog .wcs-ledger { max-height: 60svh; overflow-y: auto; }
+
+/* Màn rộng và đủ cao: cả trang nằm trong một màn hình, không cuộn. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .wcsv { height: calc(100svh - 72px); }
+  .wcsv-bundle { height: 100%; }
+}
+
+@media (max-width: 1000px) {
+  .wcsv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .wcsv-bundle { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .wcsv-bundle-art .wcs-preview-art, .wcsv-bundle-art .wcs-preview { width: 140px; }
+  .wcsv-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wcsv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

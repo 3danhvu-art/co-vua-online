@@ -1,17 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { avatarSrc, type AvatarId, type FrameId, saveLook, SHOP_AVATAR_SKIN, SHOP_FRAME_SKIN } from '../app/profileLook';
 import type { MessageKey } from '../i18n/messages/vi';
 import { useLocale } from '../i18n/LocaleProvider';
-import { Panel, PixelDialog } from '../ui/components';
+import { PixelDialog, ProfileAvatar } from '../ui/components';
 import { pieceSrcFor, type PieceCode } from '../ui/game-data';
-import { getSkin, HORRORFIC, SKINS, type SkinDef } from '../ui/skin';
+import { getSkin, HORRORFIC, SKIN_PARTS, type SkinDef, type SkinPart, SKINS } from '../ui/skin';
 import { useSkin } from '../ui/SkinProvider';
 import { chosenTheme } from '../ui/theme';
-import { getSkinTrailer } from './cutscenes/trailers';
 import SkinShowcase from './SkinShowcase';
+import {
+  type Bundle, buyBundle, buyItem, type ChestOdds, type ChestRarity, type ChestResult, type Inventory, type ItemKind, loadInventory, loadShopV2,
+  openChest, ownedByPart, ownedValues, type ShopV2, type Single, timeLeft,
+} from './shopV2';
 import { useWallet } from './WalletContext';
-import { buySkin, type CardState, type CatalogSkin, cardState, type LedgerEntry, loadLedger, loadShop, type ShopError, type ShopState } from './wpoint';
+import { type LedgerEntry, loadLedger, type ShopError } from './wpoint';
 import './shop.css';
+import './shop-v2.css';
 
 const SKIN_NAMES: Record<string, MessageKey> = {
   default: 'skin.name.default',
@@ -38,27 +43,80 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
   'minimalist': 'skin.desc.minimalist',
 };
 
-const RARITY_ORDER: readonly CatalogSkin['rarity'][] = ['common', 'rare', 'epic', 'legendary'];
-const RARITY_RANK: Record<CatalogSkin['rarity'], number> = { common: 0, rare: 1, epic: 2, legendary: 3 };
-
-type OwnershipFilter = 'all' | 'owned' | 'available';
-type RarityFilter = 'all' | CatalogSkin['rarity'];
-
-/** A shop preview stays independent of the paid Wpoint catalogue until a paid release is configured. */
-const HORRORFIC_TRIAL: CatalogSkin = { id: HORRORFIC, baseTheme: null, price: null, source: 'shop', rarity: 'legendary', sort: 40 };
-
 const ERRORS: Record<ShopError, MessageKey> = {
   notEnough: 'shop.error.notEnough',
   owned: 'shop.error.owned',
-  notForSale: 'shop.error.notForSale',
+  notForSale: 'shopv2.error.notForSale',
   failed: 'shop.error.failed',
 };
+
+const PART_NAMES: Record<SkinPart, MessageKey> = {
+  background: 'shopv2.part.background',
+  board: 'shopv2.part.board',
+  pieces: 'shopv2.part.pieces',
+  frame: 'shopv2.part.frame',
+};
+const PART_EFFECTS: Record<SkinPart, MessageKey> = {
+  background: 'shopv2.effects.background',
+  board: 'shopv2.effects.board',
+  pieces: 'shopv2.effects.pieces',
+  frame: 'shopv2.effects.frame',
+};
+const KIND_NAMES: Record<ItemKind, MessageKey> = {
+  skin_part: 'shopv2.kind.skin_part',
+  avatar: 'shopv2.kind.avatar',
+  avatar_frame: 'shopv2.kind.avatar_frame',
+  wallpaper: 'shopv2.kind.wallpaper',
+  chest: 'shopv2.kind.chest',
+};
+const CHEST_NAMES: Record<ChestRarity, MessageKey> = {
+  common: 'shopv2.chest.common',
+  rare: 'shopv2.chest.rare',
+  epic: 'shopv2.chest.epic',
+};
+const isChest = (value: string): value is ChestRarity => Object.hasOwn(CHEST_NAMES, value);
+const WALLPAPER_NAMES: Record<string, MessageKey> = {
+  'dusk-grid': 'shopv2.wallpaper.dusk-grid',
+  'moss-tiles': 'shopv2.wallpaper.moss-tiles',
+  'star-field': 'shopv2.wallpaper.star-field',
+};
+
+/**
+ * Tên hiển thị của một món: 'sakura-blossom:board', 'avatar:pet-king', 'frame:sakura', 'wallpaper:dusk-grid', 'chest:basic',
+ * và ref trong lịch sử Wpoint ('item:…', 'bundle:<skin>', 'chest:<request>', hoặc id skin cũ).
+ */
+export function useItemName() {
+  const { t } = useLocale();
+  const skinName = useSkinName();
+  return useCallback(function nameOf(id: string): string {
+    const cut = id.indexOf(':');
+    if (cut < 0) return skinName(id);
+    const head = id.slice(0, cut);
+    const rest = id.slice(cut + 1);
+    if (head === 'item') return nameOf(rest);
+    if (head === 'bundle') return t('shopv2.bundleName', skinName(rest));
+    if (head === 'chest') {
+      // 'chest:rare' (món) hoặc 'chest:rare:<request>' (lịch sử); 'chest:<request>' là hòm thử cũ.
+      const kind = rest.split(':')[0];
+      return isChest(kind) ? t(CHEST_NAMES[kind]) : t('shopv2.kind.chest');
+    }
+    if (head === 'wallpaper') return WALLPAPER_NAMES[rest] ? t(WALLPAPER_NAMES[rest]) : rest;
+    if (head === 'avatar' && Object.hasOwn(SHOP_AVATAR_SKIN, rest)) {
+      return t('shopv2.avatarName', skinName(SHOP_AVATAR_SKIN[rest as keyof typeof SHOP_AVATAR_SKIN]));
+    }
+    if (head === 'frame' && Object.hasOwn(SHOP_FRAME_SKIN, rest)) {
+      return t('shopv2.frameName', skinName(SHOP_FRAME_SKIN[rest as keyof typeof SHOP_FRAME_SKIN]));
+    }
+    if ((SKIN_PARTS as readonly string[]).includes(rest)) return t('shopv2.partName', t(PART_NAMES[rest as SkinPart]), skinName(head));
+    return id;
+  }, [t, skinName]);
+}
 
 /** Góc bàn cờ nhỏ vẽ bằng token và bộ quân của skin, cho skin chưa có ảnh shop và ô chọn trong cài đặt. */
 const PREVIEW: (PieceCode | null)[] = ['br', 'bn', null, 'bk', 'bp', null, 'bp', null, null, 'wp', null, null, 'wq', null, 'wn', 'wk'];
 
-/** Ảnh skin: preview.png của AI 3 (180x180, vẽ từ chính bộ hình) hoặc góc bàn vẽ bằng token. mini = luôn vẽ bằng token. */
-export function SkinPreview({ skin, mini = false }: { skin: SkinDef; mini?: boolean }) {
+/** Ảnh skin: preview.png của AI 3 (180x180, vẽ từ chính bộ hình) hoặc góc bàn vẽ bằng token. mini = luôn vẽ bằng token; empty = bàn không quân. */
+export function SkinPreview({ skin, mini = false, empty = false }: { skin: SkinDef; mini?: boolean; empty?: boolean }) {
   if (skin.preview && !mini) {
     return <img className="wcs-preview-art" src={`${import.meta.env.BASE_URL}art/skins/${skin.id}/preview.png`} alt="" width={180} height={180} />;
   }
@@ -68,7 +126,7 @@ export function SkinPreview({ skin, mini = false }: { skin: SkinDef; mini?: bool
       <div className="wcs-preview-board">
         {PREVIEW.map((piece, i) => (
           <span key={i} className={(Math.floor(i / 4) + i) % 2 ? 'dark' : 'light'}>
-            {piece && <img src={src(piece)} alt="" width={40} height={40} />}
+            {piece && !empty && <img src={src(piece)} alt="" width={40} height={40} />}
           </span>
         ))}
       </div>
@@ -76,96 +134,203 @@ export function SkinPreview({ skin, mini = false }: { skin: SkinDef; mini?: bool
   );
 }
 
-function SkinAction({ skin, state, busy, onBuy, onEquip }: {
-  skin: CatalogSkin; state: CardState; busy: boolean; onBuy: () => void; onEquip: () => void;
-}) {
-  const { t, locale } = useLocale();
-  const { tryOn } = useSkin();
-  const price = skin.price === null ? '' : new Intl.NumberFormat(locale).format(skin.price);
-  if (state === 'equipped') return null;
-  if (state === 'owned') return <button type="button" className="wc-btn primary" onClick={onEquip} disabled={busy}>{t('shop.equip')}</button>;
-  if (state === 'eventOnly') return <p className="wcs-card-state">{t('shop.eventOnly')}</p>;
-  if (state === 'preview') return (
-    <Link className="wc-btn primary" to="/local" onClick={() => tryOn(skin.id)}>{t('shop.playTrial')}</Link>
-  );
-  if (state === 'buy') return <button type="button" className="wc-btn primary" onClick={onBuy} disabled={busy}>{t('shop.buy', price)}</button>;
-  return <button type="button" className="wc-btn" disabled>{t('shop.notEnough', price)}</button>;
+/** Hình một phần skin, vẽ bằng chính token và hình của skin đó. */
+function PartArt({ skin, part }: { skin: SkinDef; part: SkinPart }) {
+  const theme = skin.baseTheme ?? chosenTheme();
+  if (part === 'board') return <span className="wcsv-art wcsv-art-board" aria-hidden><SkinPreview skin={skin} mini empty /></span>;
+  if (part === 'pieces') {
+    const src = pieceSrcFor(skin);
+    return (
+      <span className="wcsv-art wcsv-art-pieces" data-skin={skin.id} data-theme={theme} aria-hidden>
+        <img src={src('wk')} alt="" width={40} height={40} />
+        <img src={src('bq')} alt="" width={40} height={40} />
+      </span>
+    );
+  }
+  if (part === 'frame') return <span className="wcsv-art wcsv-art-frame" data-skin={skin.id} data-theme={theme} aria-hidden><i /></span>;
+  return <span className="wcsv-art wcsv-art-bg" data-skin={skin.id} data-theme={theme} aria-hidden />;
 }
 
-/** Thẻ skin mặc chính skin đó (data-skin, data-theme): nền, khung, chữ và nút đều là của skin. */
-function SkinCard({ skin, def, state, onBuy, onEquip, onTry, busy }: {
-  skin: CatalogSkin; def: SkinDef; state: CardState;
-  onBuy: () => void; onEquip: () => void; onTry: () => void; busy: boolean;
+function ItemArt({ item }: { item: Pick<Single, 'kind' | 'skinId' | 'part' | 'value'> }) {
+  if (item.kind === 'skin_part' && item.skinId && item.part) return <PartArt skin={getSkin(item.skinId)} part={item.part} />;
+  if (item.kind === 'avatar') {
+    const src = avatarSrc(item.value as AvatarId);
+    return <span className="wcsv-art wcsv-art-avatar" aria-hidden>{src && <img src={src} alt="" width={48} height={48} />}</span>;
+  }
+  if (item.kind === 'avatar_frame') {
+    return <span className="wcsv-art wcsv-art-avatar" aria-hidden><ProfileAvatar name="?" avatar="king" frame={item.value as FrameId} size={44} /></span>;
+  }
+  if (item.kind === 'wallpaper') return <span className="wcsv-art wcsv-art-wallpaper" data-tile={item.value} aria-hidden />;
+  return <span className="wcsv-art wcsv-art-chest" data-chest={item.value} aria-hidden />;
+}
+
+/** Giờ hiện tại, đổi mỗi giây cho đồng hồ đếm ngược. */
+function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
+function Countdown({ endsAt, now }: { endsAt: string; now: number }) {
+  const { t } = useLocale();
+  const { d, h, m, s } = timeLeft(endsAt, now);
+  const text = d > 0 ? t('shopv2.time.dh', d, h) : h > 0 ? t('shopv2.time.hm', h, m) : t('shopv2.time.ms', m, s);
+  return <time className="wcsv-timer" dateTime={endsAt}>{t('shopv2.resetIn', text)}</time>;
+}
+
+function Price({ value, was }: { value: number; was?: number }) {
+  const { locale } = useLocale();
+  const number = new Intl.NumberFormat(locale);
+  return (
+    <span className="wcsv-price">
+      {was !== undefined && was > value && <del>{number.format(was)}</del>}
+      <span className="wc-wpoint-coin" aria-hidden>W</span>
+      <b>{number.format(value)}</b>
+    </span>
+  );
+}
+
+function BuyButton({ price, balance, busy, label, onBuy }: { price: number; balance: number | null; busy: boolean; label: MessageKey; onBuy: () => void }) {
+  const { t, locale } = useLocale();
+  const text = new Intl.NumberFormat(locale).format(price);
+  if (balance !== null && balance < price) return <button type="button" className="wc-btn" disabled>{t('shop.notEnough', text)}</button>;
+  return <button type="button" className="wc-btn primary" onClick={onBuy} disabled={busy || balance === null}>{t(label, text)}</button>;
+}
+
+/** Thẻ bộ skin lớn: mặc chính skin đó, giá cả bộ đã giảm, 4 phần trong bộ. */
+function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
+  bundle: Bundle; discount: number; balance: number | null; busy: boolean; onBuy: () => void; onTry: () => void;
 }) {
   const { t } = useLocale();
-  const name = useSkinName()(skin.id);
-  const desc = SKIN_DESCRIPTIONS[skin.id];
-  const hasTrailer = getSkinTrailer(skin.id) !== null;
-  const stageBadge =
-    state === 'equipped' ? t('shop.equipped')
-      : state === 'owned' ? t('shop.ownedBadge')
-        : state === 'preview' ? t('shop.trialBadge')
-          : null;
+  const { tryOn } = useSkin();
+  const name = useSkinName()(bundle.skinId);
+  const skin = getSkin(bundle.skinId);
+  const desc = SKIN_DESCRIPTIONS[bundle.skinId];
+  const owned = bundle.missing === 0;
   return (
-    <article className="wcs-card" aria-label={name} data-state={state} data-rarity={skin.rarity} data-skin={def.id} data-theme={def.baseTheme ?? chosenTheme()}>
-      <div className="wcs-stage">
-        {stageBadge && <span className="wcs-tag" data-kind={state}>{stageBadge}</span>}
-        {hasTrailer && <span className="wcs-trailer-pill">{t('shop.hasTrailer')}</span>}
-        <SkinPreview skin={def} />
+    <article className="wcsv-bundle" aria-label={name} data-rarity={bundle.rarity} data-skin={skin.id} data-theme={skin.baseTheme ?? chosenTheme()}>
+      <div className="wcsv-bundle-art">
+        {!owned && <span className="wcsv-sale">{t('shopv2.sale', Math.round(discount * 100))}</span>}
+        <SkinPreview skin={skin} />
       </div>
-      <div className="wcs-card-body">
-        <div className="wcs-card-info">
-          <h3>{name}</h3>
-          <span className="wcs-rarity" data-rarity={skin.rarity}>{t(`rarity.${skin.rarity}`)}</span>
+      <div className="wcsv-bundle-copy">
+        <div className="wcsv-badges">
+          <span className="wcs-rarity" data-rarity={bundle.rarity}>{t(`rarity.${bundle.rarity}`)}</span>
+          <span className="wcsv-note">{t('shopv2.bundleOnly')}</span>
         </div>
+        <h3>{name}</h3>
         {desc && <p className="wcs-desc">{t(desc)}</p>}
-        <div className="wcs-actions">
-          <SkinAction skin={skin} state={state} busy={busy} onBuy={onBuy} onEquip={onEquip} />
-          <button type="button" className="wc-btn" aria-label={t('shop.tryOnLabel', name)} onClick={onTry}>
-            {t('shop.tryOn')}
-          </button>
+        <ul className="wcsv-parts" aria-label={t('shopv2.partsLabel')}>
+          {bundle.parts.map((part) => (
+            <li key={part.id} data-owned={part.owned || undefined}>
+              <PartArt skin={skin} part={part.part} />
+              <span>{t(PART_NAMES[part.part])}</span>
+              {part.owned && <small>{t('shop.ownedBadge')}</small>}
+            </li>
+          ))}
+        </ul>
+        {bundle.extras && bundle.extras.length > 0 && (
+          <div className="wcsv-extras">
+            <small>{t('shopv2.extras')}</small>
+            <ul aria-label={t('shopv2.extras')}>
+              {bundle.extras.map((extra) => (
+                <li key={extra.id} data-owned={extra.owned || undefined}>
+                  <ItemArt item={{ kind: extra.kind, skinId: bundle.skinId, part: null, value: extra.value }} />
+                  <span>{t(KIND_NAMES[extra.kind])}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="wcsv-buy-row">
+          {owned ? <span className="wcs-tag" data-kind="owned">{t('shopv2.ownedAll')}</span> : <Price value={bundle.price} was={bundle.fullPrice} />}
+          <div className="wcs-actions">
+            {!owned && <BuyButton price={bundle.price} balance={balance} busy={busy} label="shopv2.buyBundle" onBuy={onBuy} />}
+            <button type="button" className="wc-btn" aria-label={t('shop.tryOnLabel', name)} onClick={onTry}>{t('shop.tryOn')}</button>
+            {!owned && <Link className="wc-btn" to="/local" onClick={() => tryOn(skin.id)}>{t('shop.playTrial')}</Link>}
+          </div>
         </div>
       </div>
     </article>
   );
 }
 
-/** Banner nổi bật cho skin hiếm/mới nhất trên kệ; giữ thẻ <section> để không trùng role="article" với kệ skin. */
-function FeaturedBanner({ skin, def, state, busy, onBuy, onEquip, onTry }: {
-  skin: CatalogSkin; def: SkinDef; state: CardState; busy: boolean;
-  onBuy: () => void; onEquip: () => void; onTry: () => void;
+function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: number | null; busy: boolean; onBuy: () => void }) {
+  const { t } = useLocale();
+  const name = useItemName()(item.id);
+  const chest = item.kind === 'chest';
+  return (
+    <li>
+      <article className="wcsv-item" aria-label={name} data-rarity={item.rarity} data-owned={item.owned || undefined}>
+        <div className="wcsv-item-art">
+          <ItemArt item={item} />
+          {item.placeholder && <span className="wcsv-placeholder">{t('shopv2.placeholderArt')}</span>}
+        </div>
+        <div className="wcsv-item-copy">
+          <span className="wcs-rarity" data-rarity={item.rarity}>{t(`rarity.${item.rarity}`)}</span>
+          <h3>{name}</h3>
+          <small>{chest && isChest(item.value) ? t('shopv2.chestHint', t(`rarity.${item.value}`)) : t(KIND_NAMES[item.kind])}</small>
+        </div>
+        {item.owned && !chest
+          ? <span className="wcs-tag" data-kind="owned">{t('shop.ownedBadge')}</span>
+          : <BuyButton price={item.price} balance={balance} busy={busy} label={chest ? 'shopv2.openChest' : 'shop.buy'} onBuy={onBuy} />}
+      </article>
+    </li>
+  );
+}
+
+/** Kệ bộ skin: một bộ lớn mỗi lần, vuốt ngang hoặc bấm mũi tên để xem bộ khác. */
+function BundleRail({ shop, balance, busy, now, onBuy, onTry }: {
+  shop: ShopV2; balance: number | null; busy: boolean; now: number; onBuy: (b: Bundle) => void; onTry: (b: Bundle) => void;
 }) {
   const { t } = useLocale();
-  const name = useSkinName()(skin.id);
-  const desc = SKIN_DESCRIPTIONS[skin.id];
-  const hasTrailer = getSkinTrailer(skin.id) !== null;
+  const rail = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const count = shop.bundles.length;
+  const go = (next: number) => {
+    const target = Math.max(0, Math.min(count - 1, next));
+    setIndex(target);
+    const el = rail.current;
+    el?.scrollTo?.({ left: target * el.clientWidth, behavior: 'smooth' });
+  };
   return (
-    <section className="wcs-featured" aria-label={`${t('shop.featured')}: ${name}`} data-skin={def.id} data-theme={def.baseTheme ?? chosenTheme()}>
-      <div className="wcs-featured-art">
-        <SkinPreview skin={def} />
+    <section className="wcsv-bundles" aria-label={t('shopv2.bundles')}>
+      <div className="wcsv-sec-head">
+        <h2>{t('shopv2.bundles')}</h2>
+        <Countdown endsAt={shop.bundlesEndAt} now={now} />
+        {count > 1 && (
+          <div className="wcsv-rail-nav">
+            <button type="button" className="wc-btn" aria-label={t('shopv2.prev')} disabled={index === 0} onClick={() => go(index - 1)}>‹</button>
+            <span aria-live="polite">{t('shopv2.slide', index + 1, count)}</span>
+            <button type="button" className="wc-btn" aria-label={t('shopv2.next')} disabled={index >= count - 1} onClick={() => go(index + 1)}>›</button>
+          </div>
+        )}
       </div>
-      <div className="wcs-featured-copy">
-        <div className="wcs-featured-badges">
-          <span className="wcs-tag" data-kind="featured">{t('shop.featured')}</span>
-          <span className="wcs-rarity" data-rarity={skin.rarity}>{t(`rarity.${skin.rarity}`)}</span>
-          {hasTrailer && <span className="wcs-trailer-pill inline">{t('shop.hasTrailer')}</span>}
+      {count === 0 ? <p className="wc-hint">{t('shopv2.empty')}</p> : (
+        <div
+          className="wcsv-rail"
+          ref={rail}
+          onScroll={(event) => {
+            const el = event.currentTarget;
+            if (el.clientWidth > 0) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+          }}
+        >
+          {shop.bundles.map((bundle) => (
+            <BundleCard key={bundle.skinId} bundle={bundle} discount={shop.discount} balance={balance} busy={busy}
+              onBuy={() => onBuy(bundle)} onTry={() => onTry(bundle)} />
+          ))}
         </div>
-        <h2>{name}</h2>
-        {desc && <p className="wcs-desc">{t(desc)}</p>}
-        <div className="wcs-actions">
-          <SkinAction skin={skin} state={state} busy={busy} onBuy={onBuy} onEquip={onEquip} />
-          <button type="button" className="wc-btn" onClick={onTry}>
-            {t('shop.tryOn')}
-          </button>
-        </div>
-      </div>
+      )}
     </section>
   );
 }
 
 function Ledger({ rows }: { rows: LedgerEntry[] }) {
   const { t, locale } = useLocale();
-  const name = useSkinName();
+  const name = useItemName();
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' });
   const number = new Intl.NumberFormat(locale);
   if (rows.length === 0) return <p className="wc-hint">{t('ledger.empty')}</p>;
@@ -183,130 +348,211 @@ function Ledger({ rows }: { rows: LedgerEntry[] }) {
   );
 }
 
+function ChestOddsLine({ odds }: { odds: ChestOdds }) {
+  const { t, locale } = useLocale();
+  const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+  return <p className="wc-hint">{t('shopv2.chestOdds', pct.format(odds.frame), pct.format(odds.board), pct.format(odds.pieces), pct.format(odds.set), pct.format(odds.refund))}</p>;
+}
+
+function LockerRow({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+  return (
+    <fieldset className="wcsv-locker-row">
+      <legend><b>{title}</b> <small>{hint}</small></legend>
+      <div className="wcsv-locker-list">{children}</div>
+    </fieldset>
+  );
+}
+
+/** Tủ đồ: trang bị từng phần skin, avatar, khung avatar và ảnh nền web đã có. */
+function Locker({ inv, registry, onChange }: { inv: Inventory; registry: Record<string, SkinDef>; onChange: (inv: Inventory) => void }) {
+  const { t } = useLocale();
+  const wallet = useWallet();
+  const skinName = useSkinName();
+  const itemName = useItemName();
+  const [failed, setFailed] = useState(false);
+  if (!wallet) return null;
+  const byPart = ownedByPart(inv, registry);
+  const avatars = ownedValues(inv, 'avatar');
+  const frames = ownedValues(inv, 'frame');
+  const wallpapers = ownedValues(inv, 'wallpaper');
+  const look = (avatar: string, frame: string) => saveLook(wallet.client, avatar as AvatarId, frame as FrameId).then((r) => r.ok);
+
+  async function run(task: Promise<boolean>, next: Inventory) {
+    setFailed(false);
+    if (await task) onChange(next);
+    else setFailed(true);
+  }
+
+  return (
+    <div className="wcsv-locker">
+      <p className="wc-hint">{t('shopv2.locker.hint')}</p>
+      {SKIN_PARTS.map((part) => (
+        <LockerRow key={part} title={t(PART_NAMES[part])} hint={t(PART_EFFECTS[part])}>
+          {byPart[part].map((id) => (
+            <label key={id} className="wcsv-locker-opt">
+              <input type="radio" name={`part-${part}`} checked={inv.loadout[part] === id}
+                onChange={() => void run(wallet.equipPart(part, id), { ...inv, loadout: { ...inv.loadout, [part]: id } })} />
+              <PartArt skin={getSkin(id, registry)} part={part} />
+              <span>{skinName(id)}</span>
+            </label>
+          ))}
+        </LockerRow>
+      ))}
+      <LockerRow title={t('shopv2.kind.avatar')} hint={t('shopv2.locker.avatarHint')}>
+        {avatars.length === 0 && <p className="wc-hint">{t('shopv2.locker.none')}</p>}
+        {avatars.map((id) => (
+          <label key={id} className="wcsv-locker-opt">
+            <input type="radio" name="avatar" checked={inv.avatar === id}
+              onChange={() => void run(look(id, inv.frame), { ...inv, avatar: id })} />
+            <ItemArt item={{ kind: 'avatar', skinId: null, part: null, value: id }} />
+            <span>{itemName(`avatar:${id}`)}</span>
+          </label>
+        ))}
+      </LockerRow>
+      <LockerRow title={t('shopv2.kind.avatar_frame')} hint={t('shopv2.locker.avatarHint')}>
+        {frames.length === 0 && <p className="wc-hint">{t('shopv2.locker.none')}</p>}
+        {frames.map((id) => (
+          <label key={id} className="wcsv-locker-opt">
+            <input type="radio" name="frame" checked={inv.frame === id}
+              onChange={() => void run(look(inv.avatar, id), { ...inv, frame: id })} />
+            <ItemArt item={{ kind: 'avatar_frame', skinId: null, part: null, value: id }} />
+            <span>{itemName(`frame:${id}`)}</span>
+          </label>
+        ))}
+      </LockerRow>
+      {wallpapers.length > 0 && <LockerRow title={t('shopv2.kind.wallpaper')} hint={t('shopv2.locker.wallpaperHint')}>
+        <label className="wcsv-locker-opt">
+          <input type="radio" name="wallpaper" checked={inv.wallpaper === 'none'}
+            onChange={() => void run(wallet.setWallpaper('none'), { ...inv, wallpaper: 'none' })} />
+          <span className="wcsv-art wcsv-art-bg" aria-hidden />
+          <span>{t('shopv2.locker.wallpaperNone')}</span>
+        </label>
+        {wallpapers.map((id) => (
+          <label key={id} className="wcsv-locker-opt">
+            <input type="radio" name="wallpaper" checked={inv.wallpaper === id}
+              onChange={() => void run(wallet.setWallpaper(id), { ...inv, wallpaper: id })} />
+            <ItemArt item={{ kind: 'wallpaper', skinId: null, part: null, value: id }} />
+            <span>{itemName(`wallpaper:${id}`)}</span>
+          </label>
+        ))}
+      </LockerRow>}
+      {failed && <p className="wc-error" role="alert">{t('shop.error.failed')}</p>}
+    </div>
+  );
+}
+
+type Confirm = { kind: 'bundle'; bundle: Bundle } | { kind: 'item'; item: Single };
+
 export default function ShopPage({ registry = SKINS }: { registry?: Record<string, SkinDef> }) {
   const { t, locale } = useLocale();
   const wallet = useWallet();
   const skinName = useSkinName();
-  const [shop, setShop] = useState<ShopState | 'error' | null>(null);
+  const itemName = useItemName();
+  const [shop, setShop] = useState<ShopV2 | 'error' | null>(null);
+  const [inv, setInv] = useState<Inventory | null>(null);
   const [ledger, setLedger] = useState<LedgerEntry[] | null>(null);
+  const [showLedger, setShowLedger] = useState(false);
+  const [tab, setTab] = useState<'store' | 'locker'>('store');
   const [attempt, setAttempt] = useState(0);
-  const [confirm, setConfirm] = useState<CatalogSkin | null>(null);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'status' | 'alert'; text: string } | null>(null);
-  const [ownerFilter, setOwnerFilter] = useState<OwnershipFilter>('all');
-  const [rarityFilter, setRarityFilter] = useState<RarityFilter>('all');
-  // Skin đang chiếu đoạn giới thiệu (nút Xem thử); trang giữ nguyên skin của bạn.
-  const [showing, setShowing] = useState<string | null>(null);
+  // Bộ đang chiếu đoạn giới thiệu (nút Xem thử); trang giữ nguyên skin của bạn.
+  const [showing, setShowing] = useState<Bundle | null>(null);
+  const [reloadedFor, setReloadedFor] = useState(0);
+  const now = useNow();
   const client = wallet?.client;
   const userId = wallet?.userId;
 
   useEffect(() => {
     if (!client || !userId) return;
     let current = true;
-    setShop(null);
-    loadShop(client, userId, registry).then((value) => current && setShop(value), () => current && setShop('error'));
-    loadLedger(client).then((value) => current && setLedger(value), () => current && setLedger([]));
+    loadShopV2(client).then((value) => current && setShop(value), () => current && setShop('error'));
+    loadInventory(client, userId, registry).then((value) => current && setInv(value), () => {});
     return () => void (current = false);
   }, [client, userId, registry, attempt]);
 
-  const catalog = shop && shop !== 'error' ? shop.skins : [];
-  const preview = Object.hasOwn(registry, HORRORFIC) && !catalog.some((skin) => skin.id === HORRORFIC) ? HORRORFIC_TRIAL : null;
-  const cards = useMemo(() => (preview ? [...catalog, preview] : catalog), [catalog, preview]);
-  const balance = wallet?.balance ?? null;
-  const stateOf = useCallback(
-    (skin: CatalogSkin, ready: ShopState) => cardState(skin, { owned: ready.owned, equipped: ready.equipped, balance }),
-    [balance],
-  );
+  useEffect(() => {
+    if (!client || !showLedger) return;
+    let current = true;
+    loadLedger(client).then((value) => current && setLedger(value), () => current && setLedger([]));
+    return () => void (current = false);
+  }, [client, showLedger]);
 
-  const ownedCount = useMemo(() => {
-    if (!shop || shop === 'error') return 0;
-    return cards.filter((skin) => {
-      const s = stateOf(skin, shop);
-      return s === 'owned' || s === 'equipped';
-    }).length;
-  }, [cards, shop, stateOf]);
-
-  const presentRarities = useMemo(
-    () => RARITY_ORDER.filter((r) => cards.some((skin) => skin.rarity === r)),
-    [cards],
-  );
-
-  const featured = useMemo(() => {
-    const nonDefault = cards.filter((skin) => skin.id !== 'default');
-    if (nonDefault.length < 2) return null;
-    return [...nonDefault].sort((a, b) => RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity] || b.sort - a.sort)[0] ?? null;
-  }, [cards]);
-
-  const filteredCards = useMemo(() => {
-    return cards.filter((skin) => {
-      if (rarityFilter !== 'all' && skin.rarity !== rarityFilter) return false;
-      if (ownerFilter !== 'all' && shop && shop !== 'error') {
-        const s = stateOf(skin, shop);
-        const isOwned = s === 'owned' || s === 'equipped';
-        if (ownerFilter === 'owned' && !isOwned) return false;
-        if (ownerFilter === 'available' && isOwned) return false;
-      }
-      return true;
-    });
-  }, [cards, ownerFilter, rarityFilter, shop, stateOf]);
+  // Hết giờ thì tải kệ mới từ máy chủ (một lần cho mỗi mốc).
+  const ready = shop && shop !== 'error' ? shop : null;
+  const nextReset = ready ? Math.min(Date.parse(ready.singlesEndAt), Date.parse(ready.bundlesEndAt)) : Infinity;
+  useEffect(() => {
+    if (now >= nextReset && reloadedFor !== nextReset) {
+      setReloadedFor(nextReset);
+      setAttempt((n) => n + 1);
+    }
+  }, [now, nextReset, reloadedFor]);
 
   if (!wallet) return null;
+  const balance = wallet.balance;
   const number = new Intl.NumberFormat(locale);
 
-  async function buy(skin: CatalogSkin) {
-    if (!client || shop === null || shop === 'error') return;
+  function chestMessage(result: ChestResult) {
+    const prize = result.prize === 'set' ? t('shopv2.prize.set', skinName(result.skinId)) : itemName(`${result.skinId}:${result.prize}`);
+    return result.items.length === 0 ? t('shopv2.wonDuplicate', prize, number.format(result.refund)) : t('shopv2.won', prize);
+  }
+
+  async function buy(choice: Confirm) {
+    if (!client) return;
     setConfirm(null);
     setBusy(true);
     setMessage(null);
-    const result = await buySkin(client, skin.id);
+    if (choice.kind === 'item' && choice.item.kind === 'chest') {
+      const opened = await openChest(client, choice.item.id);
+      setBusy(false);
+      setAttempt((n) => n + 1);
+      if ('error' in opened) {
+        setMessage({ kind: 'alert', text: t(ERRORS[opened.error]) });
+        return;
+      }
+      wallet?.setBalance(opened.result.balance);
+      setMessage({ kind: 'status', text: chestMessage(opened.result) });
+      return;
+    }
+    const result = choice.kind === 'bundle' ? await buyBundle(client, choice.bundle.skinId) : await buyItem(client, choice.item.id);
     setBusy(false);
+    setAttempt((n) => n + 1);
     if ('error' in result) {
       setMessage({ kind: 'alert', text: t(ERRORS[result.error]) });
-      if (result.error === 'owned') setAttempt((n) => n + 1);
       return;
     }
     wallet?.setBalance(result.balance);
-    setShop({ ...shop, owned: [...shop.owned, skin.id] });
-    setMessage({ kind: 'status', text: t('shop.bought', skinName(skin.id)) });
-    loadLedger(client).then(setLedger, () => {});
+    const name = choice.kind === 'bundle' ? t('shopv2.bundleName', skinName(choice.bundle.skinId)) : itemName(choice.item.id);
+    setMessage({ kind: 'status', text: t('shop.bought', name) });
   }
 
-  async function equip(skin: CatalogSkin) {
-    if (!wallet || shop === null || shop === 'error') return;
-    setBusy(true);
-    setMessage(null);
-    const ok = await wallet.equip(skin.id);
-    setBusy(false);
-    if (ok) setShop({ ...shop, equipped: skin.id });
-    else setMessage({ kind: 'alert', text: t('shop.error.failed') });
-  }
-
-  const shown = showing ? cards.find((skin) => skin.id === showing) : undefined;
-  const availableCount = Math.max(0, cards.length - ownedCount);
+  const cost = confirm ? (confirm.kind === 'bundle' ? confirm.bundle.price : confirm.item.price) : 0;
+  const confirmName = confirm ? (confirm.kind === 'bundle' ? t('shopv2.bundleName', skinName(confirm.bundle.skinId)) : itemName(confirm.item.id)) : '';
+  const confirmChest = confirm?.kind === 'item' && confirm.item.kind === 'chest';
 
   return (
-    <div className="wcs-shop">
-      <header className="wc-panel wcs-head">
-        <div className="wcs-head-copy">
-          <h1>{t('shop.title')}</h1>
-          <p className="wc-hint">{t('shop.intro')}</p>
-          {shop && shop !== 'error' && cards.length > 0 && (
-            <span className="wc-chip wcs-collection-pill">{t('shop.collection', ownedCount, cards.length)}</span>
-          )}
+    <div className="wcsv">
+      <header className="wc-panel wcsv-head">
+        <h1>{t('shop.title')}</h1>
+        <div className="wcsv-tabs" role="tablist" aria-label={t('shop.title')}>
+          {(['store', 'locker'] as const).map((key) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key}
+              className={`wcs-pill${tab === key ? ' is-active' : ''}`} onClick={() => setTab(key)}>
+              {t(`shopv2.tab.${key}`)}
+            </button>
+          ))}
         </div>
+        <button type="button" className="wc-btn" onClick={() => { setLedger(null); setShowLedger(true); }}>{t('ledger.title')}</button>
         {balance !== null && (
-          <p className="wc-panel wcs-balance">
-            <span>{t('shop.balance')}</span>
-            <span className="wcs-balance-row">
-              <span className="wc-wpoint-coin" aria-hidden>W</span>
-              <b>{number.format(balance)}</b>
-              <small>Wpoint</small>
-            </span>
+          <p className="wcsv-balance" aria-label={t('shop.balance')}>
+            <span className="wc-wpoint-coin" aria-hidden>W</span>
+            <b>{number.format(balance)}</b>
           </p>
         )}
       </header>
 
-      {message && <p className={message.kind === 'alert' ? 'wc-error' : 'wc-hint'} role={message.kind}>{message.text}</p>}
+      {message && <p className={`wcsv-msg ${message.kind === 'alert' ? 'wc-error' : 'wc-hint'}`} role={message.kind}>{message.text}</p>}
 
       {shop === null ? (
         <p className="wc-hint" role="status">{t('loading')}</p>
@@ -314,124 +560,67 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
         <p className="wc-error" role="alert">
           {t('shop.loadFailed')} <button type="button" className="wc-btn" onClick={() => setAttempt((n) => n + 1)}>{t('tryAgain')}</button>
         </p>
-      ) : null}
-
-      {featured && ownerFilter === 'all' && rarityFilter === 'all' && (
-        <FeaturedBanner
-          skin={featured}
-          def={getSkin(featured.id, registry)}
-          state={shop && shop !== 'error' ? stateOf(featured, shop) : 'preview'}
-          busy={busy}
-          onBuy={() => setConfirm(featured)}
-          onEquip={() => void equip(featured)}
-          onTry={() => setShowing(featured.id)}
-        />
-      )}
-
-      {cards.length > 1 && (
-        <div className="wcs-toolbar" role="region" aria-label={t('shop.title')}>
-          <div className="wcs-filter-group" role="group" aria-label={t('shop.filter.all')}>
-            {([
-              ['all', `${t('shop.filter.all')} (${cards.length})`],
-              ['owned', `${t('shop.filter.owned')} (${ownedCount})`],
-              ['available', `${t('shop.filter.available')} (${availableCount})`],
-            ] as const).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                className={`wcs-pill${ownerFilter === key ? ' is-active' : ''}`}
-                aria-pressed={ownerFilter === key}
-                onClick={() => setOwnerFilter(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          {presentRarities.length > 1 && (
-            <div className="wcs-filter-group">
-              <button
-                type="button"
-                className={`wcs-pill${rarityFilter === 'all' ? ' is-active' : ''}`}
-                aria-pressed={rarityFilter === 'all'}
-                onClick={() => setRarityFilter('all')}
-              >
-                {t('shop.filter.all')}
-              </button>
-              {presentRarities.map((rarity) => (
-                <button
-                  key={rarity}
-                  type="button"
-                  className={`wcs-pill${rarityFilter === rarity ? ' is-active' : ''}`}
-                  aria-pressed={rarityFilter === rarity}
-                  onClick={() => setRarityFilter(rarity)}
-                >
-                  {t(`rarity.${rarity}`)}
-                </button>
-              ))}
+      ) : tab === 'locker' ? (
+        inv ? <Locker inv={inv} registry={registry} onChange={setInv} /> : <p className="wc-hint" role="status">{t('loading')}</p>
+      ) : (
+        <div className="wcsv-store">
+          <BundleRail shop={shop} balance={balance} busy={busy} now={now}
+            onBuy={(bundle) => setConfirm({ kind: 'bundle', bundle })} onTry={(bundle) => setShowing(bundle)} />
+          <section className="wcsv-singles" aria-label={t('shopv2.singles')}>
+            <div className="wcsv-sec-head">
+              <h2>{t('shopv2.singles')}</h2>
+              <Countdown endsAt={shop.singlesEndAt} now={now} />
             </div>
-          )}
+            {shop.singles.length === 0 ? <p className="wc-hint">{t('shopv2.empty')}</p> : (
+              <ul className="wcsv-grid">
+                {shop.singles.map((item) => (
+                  <SingleCard key={item.id} item={item} balance={balance} busy={busy} onBuy={() => setConfirm({ kind: 'item', item })} />
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       )}
 
-      {cards.length > 0 && (
-        filteredCards.length > 0 ? (
-          <div className="wcs-grid">
-            {filteredCards.map((skin) => (
-              <SkinCard
-                key={skin.id}
-                skin={skin}
-                def={getSkin(skin.id, registry)}
-                state={shop && shop !== 'error' ? stateOf(skin, shop) : 'preview'}
-                busy={busy}
-                onBuy={() => setConfirm(skin)}
-                onEquip={() => void equip(skin)}
-                onTry={() => setShowing(skin.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="wc-hint">{t('shop.filter.noMatch')}</p>
-        )
-      )}
-      {shop && shop !== 'error' && !cards.some((skin) => skin.id !== 'default') && <p className="wc-hint">{t('shop.empty')}</p>}
-
-      {shown && (
+      {showing && (
         <SkinShowcase
-          key={shown.id}
-          skin={getSkin(shown.id, registry)}
-          name={skinName(shown.id)}
-          rarity={shown.rarity}
-          description={SKIN_DESCRIPTIONS[shown.id] ? t(SKIN_DESCRIPTIONS[shown.id]) : undefined}
+          key={showing.skinId}
+          skin={getSkin(showing.skinId, registry)}
+          name={skinName(showing.skinId)}
+          rarity={showing.rarity}
+          description={SKIN_DESCRIPTIONS[showing.skinId] ? t(SKIN_DESCRIPTIONS[showing.skinId]) : undefined}
           onClose={() => setShowing(null)}
-          actions={
-            <SkinAction
-              skin={shown}
-              state={shop && shop !== 'error' ? stateOf(shown, shop) : 'preview'}
-              busy={busy}
-              onBuy={() => { setShowing(null); setConfirm(shown); }}
-              onEquip={() => void equip(shown)}
-            />
-          }
+          actions={showing.missing > 0 ? (
+            <BuyButton price={showing.price} balance={balance} busy={busy} label="shopv2.buyBundle"
+              onBuy={() => { const bundle = showing; setShowing(null); setConfirm({ kind: 'bundle', bundle }); }} />
+          ) : null}
         />
       )}
 
-      <Panel title={t('ledger.title')} className="wcs-history">
+      <PixelDialog open={showLedger} title={t('ledger.title')} onClose={() => setShowLedger(false)} className="wcsv-ledger-dialog"
+        actions={<button type="button" className="wc-btn" data-autofocus onClick={() => setShowLedger(false)}>{t('shopv2.close')}</button>}>
         {ledger === null ? <p className="wc-hint">{t('loading')}</p> : <Ledger rows={ledger} />}
-      </Panel>
+      </PixelDialog>
 
       <PixelDialog
         open={confirm !== null}
-        title={confirm ? t('shop.confirmTitle', skinName(confirm.id)) : ''}
+        title={t(confirmChest ? 'shopv2.chestTitle' : 'shop.confirmTitle', confirmName)}
         onClose={() => setConfirm(null)}
         actions={
           <>
             <button type="button" className="wc-btn" data-autofocus onClick={() => setConfirm(null)}>{t('shop.later')}</button>
-            <button type="button" className="wc-btn primary" onClick={() => confirm && void buy(confirm)}>{t('shop.confirmBuy')}</button>
+            <button type="button" className="wc-btn primary" onClick={() => confirm && void buy(confirm)}>{t(confirmChest ? 'shopv2.confirmOpen' : 'shop.confirmBuy')}</button>
           </>
         }
       >
-        {confirm && confirm.price !== null && balance !== null && (
-          <p>{t('shop.confirmBody', number.format(confirm.price), number.format(balance - confirm.price))}</p>
+        {confirm && balance !== null && (
+          <>
+            <p>{t('shop.confirmBody', number.format(cost), number.format(balance - cost))}</p>
+            {confirm.kind === 'bundle' && confirm.bundle.missing < confirm.bundle.parts.length && (
+              <p className="wc-hint">{t('shopv2.partialHint', confirm.bundle.parts.length - confirm.bundle.missing)}</p>
+            )}
+            {confirmChest && ready?.chestOdds && <ChestOddsLine odds={ready.chestOdds} />}
+          </>
         )}
       </PixelDialog>
     </div>

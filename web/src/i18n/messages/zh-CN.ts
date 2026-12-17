@@ -1,10 +1,12 @@
 import learning from './learning/zh-CN';
 import social from './social/zh-CN';
+import shop from './shop/zh-CN';
 import type { Messages } from './vi';
 
 export default {
   ...learning,
   ...social,
+  ...shop,
   "settings.audio": "音频",
   "settings.soundPack": "音效包",
   "soundPack.chess-electronic": "电子音效",
@@ -674,6 +676,7 @@ export default {
   "rarity.rare": "稀有",
   "rarity.epic": "史诗",
   "rarity.legendary": "传说",
+  "rarity.special": "特别",
   "skin.name.default": "默认",
   "skin.name.sakura-blossom": "樱花",
   "skin.name.royal-crimson": "皇家绯红",
@@ -707,7 +710,7 @@ export default {
   "ledger.balanceAfter": "余额 {0}",
   "ledger.reason.game_result": "排位赛结果",
   "ledger.reason.game_analysis": "排位赛分析",
-  "ledger.reason.purchase": "购买皮肤 {0}",
+  "ledger.reason.purchase": "购买 {0}",
   "ledger.reason.event": "活动",
   "ledger.reason.topup": "充值 Wpoint",
   "ledger.reason.refund": "退还 Wpoint",

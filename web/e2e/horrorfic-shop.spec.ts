@@ -15,6 +15,15 @@ test.beforeEach(async ({ page }) => {
   ] }));
   await page.route(`${authOrigin}/rest/v1/user_skins?*`, (route) => route.fulfill({ json: [] }));
   await page.route(`${authOrigin}/rest/v1/wpoint_ledger?*`, (route) => route.fulfill({ json: [] }));
+  await page.route(`${authOrigin}/rest/v1/user_items?*`, (route) => route.fulfill({ json: [] }));
+  const later = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
+  await page.route(`${authOrigin}/rest/v1/rpc/get_shop`, (route) => route.fulfill({ json: {
+    now: new Date().toISOString(), discount: 0.2, chests: [], singles: [], singlesEndAt: later(5), bundlesEndAt: later(50),
+    bundles: [{
+      slot: 0, skinId: 'horrorfic-chess', rarity: 'legendary', endsAt: later(50), fullPrice: 15000, price: 12000, missing: 4,
+      parts: ['background', 'board', 'pieces', 'frame'].map((part) => ({ id: `horrorfic-chess:${part}`, part, price: 3750, owned: false })),
+    }],
+  } }));
 });
 
 async function trial(page: Page, moves: readonly string[]) {

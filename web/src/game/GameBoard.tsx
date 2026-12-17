@@ -11,7 +11,7 @@ import PromotionPicker from './PromotionPicker';
 import { useBoardMouseDrag } from './useBoardMouseDrag';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, type FxSide, IdleLayer, type Outcome, type SideSkins, useOneShot } from '../ui/board-fx';
 import { coloredPiece, pieceSrcFor, type PieceCode } from '../ui/game-data';
-import { useSkin } from '../ui/SkinProvider';
+import { usePartAttrs, useSkin } from '../ui/SkinProvider';
 import { HORRORFIC, NGUYET_NHAT, SKINS } from '../ui/skin';
 import { MinimalistIdleArt } from '../ui/skins/MinimalistIdleArt';
 import { MinimalistTrail, useMinimalistShot } from '../ui/skins/MinimalistTrail';
@@ -88,9 +88,15 @@ export default function GameBoard({
   sideSkins, result, horrorficMatch,
 }: Props) {
   const { t } = useLocale();
-  const { pieceSrc, skin } = useSkin();
-  const horrorfic = skin.id === HORRORFIC;
-  const horrorficSkin = horrorfic || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC;
+  const { pieceSrc, parts } = useSkin();
+  // Phần bộ quân: hình và hiệu ứng của quân. Phần bàn: ô, cảnh bàn, chiến thắng của bàn. Phần khung: khung.
+  const skin = parts.pieces;
+  const boardSkin = parts.board.id;
+  const boardAttrs = usePartAttrs(parts.board);
+  const frameAttrs = usePartAttrs(parts.frame);
+  const horrorfic = boardSkin === HORRORFIC;
+  const horrorficPieces = skin.id === HORRORFIC;
+  const horrorficSkin = horrorfic || horrorficPieces || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC;
   const whiteSkin = sideSkins?.w ?? skin.id;
   const blackSkin = sideSkins?.b ?? skin.id;
   const nguyet = whiteSkin === NGUYET_NHAT || blackSkin === NGUYET_NHAT;
@@ -252,17 +258,18 @@ export default function GameBoard({
     !checkedKing && !outcome && !landingLocked);
   const [activeTrail, endTrail] = useMinimalistShot(miniCandidate, prefs.motion && !turning, you);
   const kingSquare = kingOf(you);
-  const pieces = useMemo(() => boardPieces(pieceSrc, horrorfic ? zombiePawns : undefined,
+  const pieces = useMemo(() => boardPieces(pieceSrc, horrorficPieces ? zombiePawns : undefined,
     prefs.motion && !landingLocked && resultFx.outcome === undefined, arrival?.to,
     { w: whiteSkin, b: blackSkin }, prefs.motion && !landingLocked && !outcome, nguyetShot?.to,
     prefs.motion && !landingLocked && !outcome && !turning,
     activeTrail?.to, landing ? lastMove?.to : undefined),
-    [pieceSrc, horrorfic, zombiePawns, prefs.motion, landingLocked, resultFx.outcome, arrival?.to,
+    [pieceSrc, horrorficPieces, zombiePawns, prefs.motion, landingLocked, resultFx.outcome, arrival?.to,
       whiteSkin, blackSkin, outcome, nguyetShot?.to, activeTrail?.to, landing, lastMove?.to, turning]);
   const renderResult = (under: boolean) => horrorfic && prefs.enabled &&
     <HorrorficOutcome result={resultFx} square={kingSquare} perspective={you} facing={you} motion={prefs.motion && !landingLocked} under={under} />;
   const fxBySquare = boardFx({
     own: skin.id,
+    board: boardSkin,
     sideSkins,
     landed: landing && lastMove
       ? { to: lastMove.to, side: lastMove.color, capture: !!lastMove.captured, promote: !!lastMove.promotion }
@@ -283,9 +290,10 @@ export default function GameBoard({
   const board = (
       <div
         {...mouse}
+        {...boardAttrs}
         className="wcc-board-motion"
         data-horrorfic={horrorfic || undefined}
-        data-minimalist={skin.id === 'minimalist' || undefined}
+        data-minimalist={parts.frame.id === 'minimalist' || undefined}
         data-turning={turning || undefined}
         data-orientation={side}
         inert={turning || undefined}
@@ -304,7 +312,7 @@ export default function GameBoard({
             // A hand drag has already arrived. Preserve the upstream instant placement,
             // then start Nguyệt Nhật on the destination rather than replaying a flight.
             showAnimations: !(miniCandidate && prefs.motion && !turning),
-            animationDurationInMs: moves === mouseMoves ? 0 : horrorfic ? 180 : nguyet ? (prefs.motion ? NGUYET_SLIDE_MS : 0) : undefined,
+            animationDurationInMs: moves === mouseMoves ? 0 : horrorficPieces ? 180 : nguyet ? (prefs.motion ? NGUYET_SLIDE_MS : 0) : undefined,
             squareStyles,
             lightSquareStyle: LIGHT_SQUARE,
             darkSquareStyle: DARK_SQUARE,
@@ -366,13 +374,13 @@ export default function GameBoard({
             aria-hidden
           ><i /><i /><i /></span>
         ))}
-        <AmbientLayer skin={skin.id} />
+        <AmbientLayer skin={boardSkin} />
       </div>
   );
 
   return (
-    <div className="board" role="group" aria-label={t('chessboard')}>
-      {horrorfic ? <div className="wc-horror-classic-frame">{board}<HorrorficFrame env={env} /><HorrorficSceneAccent {...env} /></div> : board}
+    <div {...frameAttrs} className="board" role="group" aria-label={t('chessboard')}>
+      {parts.frame.id === HORRORFIC ? <div className="wc-horror-classic-frame">{board}<HorrorficFrame env={env} /><HorrorficSceneAccent {...env} /></div> : board}
       <PromotionPicker
         side={chess.turn()}
         to={pending?.to}

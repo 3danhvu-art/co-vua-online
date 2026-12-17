@@ -3,7 +3,9 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { Link } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useSkin } from '../ui/SkinProvider';
-import { equipSkin, type GameWpoint, loadBalance, loadGameWpoint, loadShop } from './wpoint';
+import type { SkinPart } from '../ui/skin';
+import { equipPart, loadInventory, saveWallpaper } from './shopV2';
+import { equipSkin, type GameWpoint, loadBalance, loadGameWpoint } from './wpoint';
 
 export type Wallet = {
   client: SupabaseClient;
@@ -15,13 +17,17 @@ export type Wallet = {
   gameWpoint: (gameId: string) => Promise<GameWpoint>;
   /** Lưu lên tài khoản rồi đổi skin trên máy này. false khi database từ chối. */
   equip: (skinId: string) => Promise<boolean>;
+  /** Trang bị một phần skin (nền, bàn, bộ quân, khung). */
+  equipPart: (part: SkinPart, skinId: string) => Promise<boolean>;
+  /** Ảnh nền web ('none' = theo skin). */
+  setWallpaper: (id: string) => Promise<boolean>;
 };
 
 const Ctx = createContext<Wallet | null>(null);
 
 /** Ví của người đã đăng nhập (null khi chưa đăng nhập). Cũng đưa skin đang dùng của tài khoản về máy này. */
 export function WalletProvider({ client, userId, children }: { client: SupabaseClient | null; userId: string | null; children: ReactNode }) {
-  const { setSkin } = useSkin();
+  const { setSkin, setLoadout, setWallpaper: showWallpaper } = useSkin();
   const [balance, setBalance] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -38,9 +44,13 @@ export function WalletProvider({ client, userId, children }: { client: SupabaseC
   useEffect(() => {
     if (!client || !userId) return;
     let current = true;
-    void loadShop(client, userId).then(({ equipped }) => current && setSkin(equipped, true), () => {});
+    void loadInventory(client, userId).then((inv) => {
+      if (!current) return;
+      setLoadout(inv.loadout, true);
+      showWallpaper(inv.wallpaper);
+    }, () => {});
     return () => void (current = false);
-  }, [client, userId, setSkin]);
+  }, [client, userId, setLoadout, showWallpaper]);
 
   const refresh = useCallback(() => setAttempt((n) => n + 1), []);
   const gameWpoint = useCallback(
@@ -52,10 +62,22 @@ export function WalletProvider({ client, userId, children }: { client: SupabaseC
     if (ok) setSkin(skinId);
     return ok;
   }, [client, setSkin]);
+  const equipOnePart = useCallback(async (part: SkinPart, skinId: string) => {
+    const ok = !!client && await equipPart(client, part, skinId);
+    if (ok) setLoadout({ [part]: skinId });
+    return ok;
+  }, [client, setLoadout]);
+  const setWallpaper = useCallback(async (id: string) => {
+    const ok = !!client && await saveWallpaper(client, id);
+    if (ok) showWallpaper(id);
+    return ok;
+  }, [client, showWallpaper]);
 
   const value = useMemo<Wallet | null>(
-    () => (client && userId ? { client, userId, balance, setBalance, refresh, gameWpoint, equip } : null),
-    [client, userId, balance, refresh, gameWpoint, equip],
+    () => (client && userId
+      ? { client, userId, balance, setBalance, refresh, gameWpoint, equip, equipPart: equipOnePart, setWallpaper }
+      : null),
+    [client, userId, balance, refresh, gameWpoint, equip, equipOnePart, setWallpaper],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

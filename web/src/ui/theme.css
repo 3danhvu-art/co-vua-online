@@ -820,3 +820,9 @@ body.wc {
   --font-pixel: 'Pixelify Sans', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', sans-serif;
   --font-body: 'Be Vietnam Pro', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', sans-serif;
 }
+
+/* Ảnh nền web mua trong shop (profiles.wallpaper, migration 20261217000000): chỉ thay lớp lặp --page-art của trang.
+ * Màu, họa tiết cố định (--page-decor) và hoạt ảnh nền vẫn theo phần nền của skin. Hình tạm, chờ AI art. */
+:root:root[data-wallpaper='dusk-grid'][data-theme] { --page-art: url('/art/wallpapers/dusk-grid.png') 0 0 / 64px 64px; }
+:root:root[data-wallpaper='moss-tiles'][data-theme] { --page-art: url('/art/wallpapers/moss-tiles.png') 0 0 / 96px 96px; }
+:root:root[data-wallpaper='star-field'][data-theme] { --page-art: url('/art/wallpapers/star-field.png') 0 0 / 128px 128px; }
