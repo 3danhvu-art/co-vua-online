@@ -172,7 +172,6 @@
 .wcsv-extras li { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
 .wcsv-extras li[data-owned] { opacity: 0.6; }
 .wcsv-extras .wcsv-art { width: 28px; height: 28px; }
-.wcsv-extras .wcsv-art-avatar img { width: 24px; height: 24px; }
 
 .wcsv-buy-row {
   display: flex;
@@ -225,7 +224,6 @@
   border-image: var(--board-frame);
   background: var(--sq-light);
 }
-.wcsv-art-avatar img { width: 48px; height: 48px; }
 .wcsv-art-wallpaper { border: 2px solid var(--edge); background-color: var(--page); }
 .wcsv-art-wallpaper[data-tile='dusk-grid'] { background-image: url('/art/wallpapers/dusk-grid.png'); background-size: 32px; }
 .wcsv-art-wallpaper[data-tile='moss-tiles'] { background-image: url('/art/wallpapers/moss-tiles.png'); background-size: 48px; }
