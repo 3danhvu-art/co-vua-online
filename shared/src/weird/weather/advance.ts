@@ -48,9 +48,9 @@ export function advanceWeather(state: State, project = false, before?: Pick<Weir
     const has=(src:readonly typeof tiles[number][], i:number, skill:'chill'|'wall'|'snow')=>src.some(t=>t.skill===skill && t.squares.includes(i));
     const prev=before.weather?.tiles??[];
     tick.board.forEach((p,i)=>{
-      if(!p?.snowRapid) return;
+      if(!p || (!p.snowRapid && !p.snowDeficit)) return;
       for(const skill of ['wall','chill','snow'] as const) {
-        if(has(tiles,i,skill) && (before.board[i]?.id!==p.id || !has(prev,i,skill))) {
+        if((p.snowRapid || skill==='chill') && has(tiles,i,skill) && (before.board[i]?.id!==p.id || !has(prev,i,skill))) {
           if(skill==='wall' || !ice.has(i)) naturalCold(tick,i,skill,before.weather?.ply??state.weather!.ply);
           break;
         }

@@ -3,9 +3,22 @@ import type { WeirdEvent } from '../moves';
 import type { Tick } from './skills';
 
 type Source = 'snow'|'wall'|'chill'|'card';
+// Share the threshold transition: a converted stack is never counted as a second exposure.
+function withDeficit(piece: Piece, next: number, ply: number): Piece {
+  if (next < 5) return {...piece, snowDeficit: next || undefined};
+  return {...piece, snowDeficit: undefined, snowRapid: 1, snowRapidAt: ply,
+    ...(piece.type !== 'k' ? {snowFrozen: true as const} : {})};
+}
 export function appliedCold(piece:Piece, source:Source, ply:number):Piece {
   const n=piece.snowRapid??0;
-  if(n===0 || n>=3 || piece.snowRapidAt===ply || (source==='card' && n!==1)) return piece;
+  if(n===0) {
+    // Only a fresh Hạ Nhiệt / Băng Lạnh application adds to a pre-existing deficit.
+    // Snow owns its per-owner pulse; a wall by itself is not a new chill application.
+    const deficit=piece.snowDeficit??0;
+    return deficit>0 && (source==='card' || source==='chill')
+      ? withDeficit(piece,deficit+1,ply) : piece;
+  }
+  if(n>=3 || piece.snowRapidAt===ply || (source==='card' && n!==1)) return piece;
   return {...piece,snowRapid:n+1,snowRapidAt:ply};
 }
 export function coldEvent(p:Piece, sq:number, source:Source): WeirdEvent {
@@ -26,8 +39,7 @@ export function snowOwner(tick:Tick, sq:number, inSnow:boolean) {
   if(p.snowRapid) { if(inSnow) naturalCold(tick,sq,'snow'); return; }
   const old=p.snowDeficit??0, next=inSnow?old+1:Math.max(0,old-1);
   if(next===old) return;
-  const after:Piece=next>=5 ? {...p,snowDeficit:undefined,snowRapid:1,snowRapidAt:tick.weather.ply,
-    ...(p.type!=='k'?{snowFrozen:true}:{})} : {...p,snowDeficit:next||undefined};
+  const after=withDeficit(p,next,tick.weather.ply);
   tick.board[sq]=after;
   tick.events.push(coldEvent(after,sq,'snow'));
 }
