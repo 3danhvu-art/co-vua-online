@@ -1,0 +1,132 @@
+{
+  "coordinator": "73573318e7031da912698d596f1208331e3caf1d",
+  "r32Tree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "db34Tree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "case": "one legal 20-ply 5+3 ranked agreement via actual R3.2 recorder; actual worker/Stockfish; coordinated QA-only SIGTERM",
+  "platform": "Isolated Linux cloud fallback, not Windows Docker",
+  "stages": {
+    "queued": {
+      "gameAlias": "704d286963b1",
+      "settlement": "pending",
+      "attempts": 0,
+      "wallets": [
+        {
+          "n": 1,
+          "rating": 1200,
+          "balance": 0,
+          "rewards": []
+        },
+        {
+          "n": 2,
+          "rating": 1200,
+          "balance": 0,
+          "rewards": []
+        }
+      ]
+    },
+    "activeBeforeRestart": {
+      "id": "704d286963b1",
+      "engine": "pending",
+      "settlement": "pending",
+      "attempts": 1,
+      "deadline": "2026-12-18T11:54:56.384636+07:00",
+      "observed": "2026-12-18T11:53:41.469165+07:00",
+      "positions": 0,
+      "white_before": 1200,
+      "white_after": 1200,
+      "black_before": 1200,
+      "black_after": 1200,
+      "ply": 20,
+      "time_control": "5+3",
+      "leasePresent": true,
+      "estimatedClaimStatementUtc": "2026-12-18T04:53:41.384Z",
+      "shutdownRequestedUtc": "2026-12-18T04:53:41.472Z",
+      "afterStop": true,
+      "wallets": [
+        {
+          "n": 1,
+          "rating": 1200,
+          "balance": 0,
+          "rewards": []
+        },
+        {
+          "n": 2,
+          "rating": 1200,
+          "balance": 0,
+          "rewards": []
+        }
+      ]
+    },
+    "restartWhilePriorLeaseEffective": {
+      "id": "704d286963b1",
+      "engine": "pending",
+      "settlement": "pending",
+      "attempts": 1,
+      "deadline": "2026-12-18T11:54:56.384636+07:00",
+      "observed": "2026-12-18T11:53:44.220265+07:00",
+      "positions": 0,
+      "white_before": 1200,
+      "white_after": 1200,
+      "black_before": 1200,
+      "black_after": 1200,
+      "ply": 20,
+      "time_control": "5+3",
+      "leasePresent": true
+    },
+    "observedNaturalReclaim": {
+      "id": "704d286963b1",
+      "engine": "pending",
+      "settlement": "pending",
+      "attempts": 2,
+      "deadline": "2026-12-18T11:56:12.304719+07:00",
+      "observed": "2026-12-18T11:54:57.656763+07:00",
+      "positions": 0,
+      "white_before": 1200,
+      "white_after": 1200,
+      "black_before": 1200,
+      "black_after": 1200,
+      "ply": 20,
+      "time_control": "5+3",
+      "leasePresent": true,
+      "differentLease": true,
+      "oldDeadline": "2026-12-18T11:54:56.384636+07:00",
+      "observedMsAfterOldDeadline": 1272
+    },
+    "settledAndStable10s": {
+      "id": "704d286963b1",
+      "engine": "reviewed",
+      "settlement": "confirmed",
+      "attempts": 2,
+      "deadline": "2026-12-18T11:56:12.304719+07:00",
+      "observed": "2026-12-18T11:55:05.303079+07:00",
+      "positions": 14,
+      "white_before": 1200,
+      "white_after": 1200,
+      "black_before": 1200,
+      "black_after": 1200,
+      "ply": 20,
+      "time_control": "5+3",
+      "leasePresent": false,
+      "wallets": [
+        {
+          "n": 1,
+          "rating": 1200,
+          "balance": 25,
+          "rewards": [
+            25
+          ]
+        },
+        {
+          "n": 2,
+          "rating": 1200,
+          "balance": 25,
+          "rewards": [
+            25
+          ]
+        }
+      ],
+      "historyRows": 1
+    }
+  },
+  "status": "PASS"
+}

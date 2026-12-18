@@ -1,0 +1,97 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "runner": "Linux Chromium; real auth/rest required",
+  "cases": [
+    {
+      "case": "new",
+      "stage": "finished",
+      "checkoutRequests": 1,
+      "writesForwarded": 1,
+      "unexpectedWrites": 0,
+      "quoteRequests": 1,
+      "receiptRequests": 1,
+      "postReload": {
+        "writes": 0,
+        "quotes": 0,
+        "lookups": 1
+      },
+      "goTrueHttp": 200,
+      "checkoutHttp": 200,
+      "checkoutStatus": "committed",
+      "checkoutReceiptIdMatches": true,
+      "replyDropped": true,
+      "nativeCheckout": {
+        "debit": 5000,
+        "refund": 0,
+        "itemCount": 1,
+        "items": [
+          "pet-board:frame"
+        ],
+        "receiptWallet": 55000
+      },
+      "pendingObserved": true,
+      "nativeReload": {
+        "http": 200,
+        "sameOriginalId": true,
+        "exactOriginalReceipt": true
+      },
+      "currentWallet": "55,000",
+      "ui": {
+        "namedRegion": true,
+        "correctCharges": true,
+        "ax": "- region \"Chest receipt\":\n  - status: You got Pet Board Board frame.\n  - paragraph: Charged 5,000 Wpoint; refunded 0 Wpoint.\n  - list \"Items received\":\n    - listitem: Pet Board Board frame",
+        "status": "You got Pet Board Board frame.",
+        "items": [
+          "Pet Board Board frame"
+        ],
+        "resultCorrect": true
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "duplicate",
+      "stage": "finished",
+      "checkoutRequests": 1,
+      "writesForwarded": 1,
+      "unexpectedWrites": 0,
+      "quoteRequests": 1,
+      "receiptRequests": 1,
+      "postReload": {
+        "writes": 0,
+        "quotes": 0,
+        "lookups": 1
+      },
+      "goTrueHttp": 200,
+      "checkoutHttp": 200,
+      "checkoutStatus": "committed",
+      "checkoutReceiptIdMatches": true,
+      "replyDropped": true,
+      "nativeCheckout": {
+        "debit": 5000,
+        "refund": 1750,
+        "itemCount": 0,
+        "items": [],
+        "receiptWallet": 56750
+      },
+      "pendingObserved": true,
+      "nativeReload": {
+        "http": 200,
+        "sameOriginalId": true,
+        "exactOriginalReceipt": true
+      },
+      "currentWallet": "56,750",
+      "ui": {
+        "namedRegion": true,
+        "correctCharges": true,
+        "ax": "- region \"Chest receipt\":\n  - status: You already own Pet Board Board frame, so 1,750 Wpoint was refunded.\n  - paragraph: Charged 5,000 Wpoint; refunded 1,750 Wpoint.",
+        "status": "You already own Pet Board Board frame, so 1,750 Wpoint was refunded.",
+        "items": [],
+        "resultCorrect": true
+      },
+      "status": "PASS"
+    }
+  ],
+  "webBuildExit": 0,
+  "chrome": "142.0.7444.175"
+}

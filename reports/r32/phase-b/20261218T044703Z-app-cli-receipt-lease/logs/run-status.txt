@@ -1,0 +1,5 @@
+Chest DB: 34 pinned SQL migrations applied; native Auth and REST ready.
+Lease DB: 34 pinned SQL migrations applied; native Auth and REST ready.
+Chest browser runner: exit 0.
+Lease worker runner: exit 0.
+QA services were stopped after the runs; PostgreSQL PID file cleared.

@@ -1,0 +1,12 @@
+{
+  "coordinatorCommit": "73573318e7031da912698d596f1208331e3caf1d",
+  "frozenWebTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "frozenWebSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "frozenSqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "frozenR32WorkerTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "productMigrationsApplied": {"chestDatabase":34,"leaseDatabase":34},
+  "checks": ["Rebuilt and checked exact Git tree identities", "Verified patch SHA-256 before applying", "Verified native PostgreSQL package hashes against the package index", "Auth and REST processes passed native readiness"],
+  "platform": "Disposable Linux cloud fallback. Windows QA was offline. All test services bound to loopback; two separate PostgreSQL databases; synthetic accounts only.",
+  "versions": {"postgresql":"17.12","gotrue":"2.199.0","postgrest":"16.7","chrome":"142.0.7444.175","engine":"Stockfish 19 Lite WASM Single from locked stockfish 19.0.1"},
+  "bootstrapHistory": "Early cloud preflights showed no container engine, a restricted Unix socket and a missing GoTrue database configuration variable. No business checkout, game or lease occurred in those attempts; corrected in a freshly initialized disposable cluster using native loopback services."
+}

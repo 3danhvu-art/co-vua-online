@@ -1,0 +1,7 @@
+id,status,scope,key_evidence
+CHEST-NEW,PASS,Chrome and native DB34,"Named receipt region; debit 5000; refund 0; one Pet Board frame; current wallet 55000; one native checkout; one receipt-only reload"
+CHEST-DUPLICATE,PASS,Chrome and native DB34,"Named receipt region; debit 5000; refund 1750; no new item; current wallet 56750; one native checkout; one receipt-only reload"
+LEASE-ACTIVE-RECLAIM,PASS,Native DB34 plus R3.2 recorder and real worker Stockfish,"Prior live lease; natural expiry; same game reclaimed; 14 positions; 25 per owner once; stable at 10 seconds"
+WINDOWS-FOLLOWUP,NOT RUN,Platform coverage,Windows QA offline; verified native Linux fallback instead
+PAUSED-CREDIT-UI,NOT RUN,Chest UI variant,Older paused with extra credit not repeated; preserve prior evidence
+W04-40P01-SQL-OVERLAP,NOT RUN,W04 historical issue,No forced deadlock or concurrent SQL claim
