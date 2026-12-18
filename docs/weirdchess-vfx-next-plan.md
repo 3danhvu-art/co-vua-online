@@ -25,7 +25,9 @@
 
 **Đã duyệt:** [Icon Mưa Tuyết 32/16 px và cảnh báo viền Kỷ Băng Hà](https://github.com/3danhvu-art/co-vua-online/tree/a81e955d76a7c49a03b0c6bc42eaf37e2cbb3322/docs/previews/ky-bang-ha-khung-icon-v1). Hiệu ứng viền gọn, chuyển tiếp khi hiệu ứng ô đã xuất hiện; phần ô giữ nguyên.
 
-**Đang làm:** rà Cột Lửa, kỹ năng thứ ba của Dung Nham. Kỹ năng thứ ba của Thảm Hoạ chưa có đặc tả. Thẻ bài vẫn làm sau thời tiết.
+**Đã duyệt:** [Cột Lửa V3](https://github.com/3danhvu-art/co-vua-online/tree/a30d24f51c01111ee9189830c5b9c0600aecafaf/docs/previews/cot-lua-v3) giữ thanh Cháy dọc gốc, đồng hồ riêng ở góc và quầng âm ỉ cho Bỏng Suy Giảm. Đã lưu GIF và nguồn dựng, chưa tích hợp.
+
+**Đang làm:** mẫu Đá Lở cho Thiên Tai (Thảm Hoạ). Thẻ bài vẫn làm sau thời tiết.
 
 **Bản chạy kiểm thử luật:** Chưa có ref chạy được xác minh trong repo cho báo cáo mới nhất. [Nhánh QA chỉ lưu báo cáo và fixture](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/README.md). Khi có bản chạy, chạy lại hai ca trong [báo cáo 37c53c0](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/evidence/draws-phases-37c53c0/README.md): quân thực sự chết vì Dịch Bệnh nhưng đồng hồ 50 nước không đặt lại, và Xe vào Lỗ Sâu ở pha đầu Force Castle nhưng không dịch chuyển khi bỏ nước phụ. Đây là kết quả phía kiểm thử báo trên bản riêng, không phải lỗi đã xác nhận trên web.
 
@@ -63,7 +65,15 @@
 
 - Bốn ô 1×1 ngẫu nhiên khác nhau. Cột lửa bùng từ mặt ô rồi tắt ngay, không để lại ô thời tiết duy trì. Quân trúng nhận ngay +4 Cháy, kèm **Bỏng Suy Giảm** trong 10 lượt của phe quân đó. Thay vì tự −1 Cháy mỗi lượt, giảm −1 mỗi 3 lượt. Không tự thêm Choáng hay suy giảm tầm đi.
 - **Đã chốt: giữ +4 và cho phép nhắm vào ô Thảm Lửa.** Mã hiện có xử tử trận ở 5 Cháy; quân có sẵn 1 Cháy chạm ngưỡng ngay khi trúng. Quân phe sắp đi chưa cháy nhưng đứng trên Thảm Lửa còn hiệu lực có thể lên 5 cùng nhịp (+4 từ Cột Lửa rồi +1 nền). Dựng ca đối chứng: quân trên ô thường sống ở 4; Cột Lửa biến mất ngay, không làm mất Thảm Lửa đang có sẵn. Chưa tự chốt luật chọn ô có Vua, mốc công bố riêng, thứ tự với Thanh Tẩy/Khiên, làm mới thời hạn hoặc cách tính khi hết hạn. Mô phỏng giảm tự nhiên ở lượt phe quân thứ 3/6/9; Hạ Nhiệt vẫn giảm trực tiếp theo hướng đã nêu.
-- Hướng VFX: miệng phun từ nền, cột lửa bật thẳng một lần, dấu Cháy/Bỏng Suy Giảm đi theo quân và bộ đếm nhịp 3. Không vẽ đá rơi, không tạo hiệu ứng Thảm Lửa giả.
+- VFX đã duyệt V3: miệng phun từ nền và cột lửa bật thẳng một lần, không tạo Thảm Lửa giả. Stack dùng thanh Cháy dọc gốc ở mép trái; góc trên phải dùng đồng hồ riêng cho Bỏng Suy Giảm, có quầng âm ỉ. Khi hết Bỏng Suy Giảm, đồng hồ và quầng biến mất nhưng thanh Cháy hiển thị tiếp nếu còn Cháy.
+
+## Thiên Tai (Thảm Hoạ trong UI hiện tại) · Đá Lở (kỹ năng 3)
+
+- Khởi đầu ngẫu nhiên 1 hàng ngang hoặc 1 cột dọc; đá tảng lăn hết dải. Các dải trong cùng lần có thể khác hướng và giao nhau; không ép cùng trục.
+- Quân trúng mà chưa Choáng nhận Choáng 3. Quân đã Choáng trúng Đá Lở chịu Đá Đè và mất quân; Đá Đè không giết Vua. Ở giao điểm, quân thường ban đầu chưa Choáng chịu lượt trúng thứ nhất (Choáng), rồi lượt trúng thứ hai (Đá Đè) trong cùng đợt. Không gộp hai dải thành tập hợp ô độc nhất khi xử lý trúng.
+- Mỗi 2 quân chết thực sự do Hố Sụt hoặc Đá Đè làm tăng thêm 1 dải. Không tính quân chỉ choáng, Vua sống hoặc quân được cứu. Thời điểm chụp bộ đếm, giới hạn dải, Vua có nhận Choáng hay không, và thứ tự với Khiên/Chống Đỡ cần chốt trước khi triển khai.
+- Mẫu VFX dùng 3 mức cảnh báo toàn dải, viền khít cạnh ô và chỉ hướng lăn. Đá nảy/lăn sát nền, đất vụn và bụi cục bộ; quân sống giữ chỉ báo Choáng gốc; quân chết có nhịp đá đè riêng. Hai dải ở mẫu phát nối tiếp trong cùng đợt để nhìn rõ hai lần va. Mẫu minh họa số dải tăng ở lần phát động sau, không sinh thêm dải giữa hoạt ảnh.
+- Rủi ro cân bằng: 3 lượt Choáng làm giao điểm và Động Đất dễ dồn thành chuỗi mất quân. Đề xuất thử trần 3 dải và cố định các dải từ khi cảnh báo, không phải thay đổi luật đã duyệt.
 
 ## Hư Không
 
