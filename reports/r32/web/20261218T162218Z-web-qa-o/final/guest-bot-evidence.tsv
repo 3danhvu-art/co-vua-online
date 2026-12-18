@@ -1,0 +1,10 @@
+phase	method	viewport	status	process_exit	evidence
+initial launcher	setup	–	FAIL_RETAINED	1	Chromium package directory lookup; before app; fixed private launcher only
+release build	pinned offline Node 22.24.0	–	PASS	0	1,235 identical built files for baseline/patched harness
+baseline	real Chromium	1366	PASS_LEGACY_ASSERTION	0	1.e4 square and turn label; no second-ply proof
+baseline	real Chromium	375	PASS_LEGACY_ASSERTION	0	1.e4 square and turn label; no second-ply proof
+patched	real Chromium	1366	PASS	0	observed b6; two legal plies, move list and 64 squares match, White to play
+patched	real Chromium	375	PASS	0	observed c5; two legal plies, move list and 64 squares match, White to play
+mock positive	Node	–	PASS_MOCK	0	2 of 2 distinct valid replies accepted
+mock negative	Node	–	PASS_MOCK	0	4 of 4 negative checks (one ply and misleading label, stale board, illegal SAN, missing visible Black move)
+out of scope	real mobile/device matrix; online/auth/services	–	NOT RUN	–	this artifact covers Bot proof only

@@ -1,0 +1,8 @@
+authorization_handoff=44c5bfd4eee678dc72c8ff68023de2a7cd399f11
+reports_head_read=44c5bfd4eee678dc72c8ff68023de2a7cd399f11
+N_report_reference=8e8838745edb8c48ffc2317d66de0a0248aee29c
+candidate=1f3d99d4d8eff01aaa9d341870ea514afe8812ef
+candidate_tree=0f620627e0453c221d69d72d4f3fb9106509ca99
+direct_parent=635a3cec8cd6da66dddd7a30c64981f5c8ece61f
+source_method=Git object verifies direct parent and tool patch supplies the 17 changed paths; older shared source compared statically only
+scope=guest UI independent from account QA, APP-N2, backend, R3.2, or the separate Bot test patch

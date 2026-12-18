@@ -1,0 +1,6 @@
+scope	exit	verdict	meaning
+exact archive build 01	1	SETUP FAIL	Unmodified packager uses git rev-parse HEAD for build stamp; initial archive had only index.
+exact detached HEAD build 02	0	PASS	Exact existing #118 Git object provided; TypeScript, root Vite, guest bundle, packaging all pass. No source edit.
+84 primary UI checks	1	80 PASS / 4 FAIL	One pass across 6 profiles, no result replaced. All four FAIL are manual flip after early normal navigation.
+separate early/late local diagnostic	0	OBSERVATION	Recorder exited 0; early flip overwritten, delayed control held. Does not convert original FAIL.
+635a3ce older browser runtime	n/a	NOT RUN	Static direct parent comparison only.

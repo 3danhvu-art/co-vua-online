@@ -1,0 +1,8 @@
+area	test plan
+profiles	Fresh Chromium VI and en-US at desktop 1366x850, simulated touch 375x850 and 320x850; all 6 combinations on exact #118. No actual mobile device/iOS.
+local	Open normal guest UI; identify orientation and flip/restoration; play local Fool’s Mate by ordinary mouse/touch, use one real drag; check turn/checkmate, four legal plies, no account prompt, reload.
+bot	Choose classic Bot through guest UI, default 800, White, first e4; require two plies, legal varied reply and White again independently of status text; reload observes current game if supported. Keep test patch lane separate.
+routes	From direct held login, Shop, events, play, Weird local, Weird Bot verify localized notice and visible return link only; go back using UI. No disabled action forced; no access-control or online claims.
+preferences	Move between guide, settings, lobby and game; confirm local reduced-motion preference after reload, then return it; main fixture keys remain byte-identical.
+layout	Measure horizontal overflow on each surface and candidates where text is clipped by a containing control; test standard taps/clicks/drags, no injected app state besides isolated original guest/main preference fixture.
+safety	All artifacts filtered; no backend, production, staging, account, mail or external URLs. Build with no Vite endpoints. Keep setup and any product FAIL; no branch edits/push.

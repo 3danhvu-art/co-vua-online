@@ -1,0 +1,14 @@
+candidate_commit=1f3d99d4d8eff01aaa9d341870ea514afe8812ef
+candidate_tree=0f620627e0453c221d69d72d4f3fb9106509ca99
+node=22.24.0
+chromium=158.0.8127.0; actual local headless executable
+package_lock_sha256=0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+build_commands=copy-stockfish; TypeScript --noEmit; Vite root build; unmodified build-public-guest.mjs
+build_stamp_matches_approved_source=true
+working_tree_changed=false
+first_matrix_profiles=6
+network=loopback only, no external IPv4 routes, guest CSP applied on local static server
+devices=desktop 1366x850; touch simulated 375x850 and 320x850; vi and en-US per width
+run_matrix_harness_sha256=3751a1d71e9a75a20ce53dd036af2d6411e115ef648745948c96d62e4ca4aa2f
+flip_diagnostic_harness_sha256=945a17c7c0cafa831fc6ed43400ac50756131c6ea59b6dae94bdd709a90b32be
+unavailable=real phones and iOS, actual production and actual old 635a3ce browser runtime

@@ -1,0 +1,60 @@
+{
+  "scope": "only isolated synthetic guest browser and mock verifier",
+  "report_assignment": "44c5bfd4eee678dc72c8ff68023de2a7cd399f11",
+  "base_commit": "1f3d99d4d8eff01aaa9d341870ea514afe8812ef",
+  "base_tree": "0f620627e0453c221d69d72d4f3fb9106509ca99",
+  "test_patch_tree": "2dfb6bdafe872bf34542a5d97a2415f092153560",
+  "test_patch_apply_check": "pass against clean base",
+  "test_patch_files": [
+    "web/scripts/check-public-guest.cjs",
+    "web/scripts/guest-bot-proof.cjs",
+    "web/scripts/guest-bot-proof.test.cjs"
+  ],
+  "runtime_versions": {
+    "node": "22.24.0",
+    "chromium": "158.0.8127.0",
+    "playwright": "1.65.2",
+    "chess.js": "1.4.0",
+    "stockfish_package": "19.0.1",
+    "serve-handler": "6.1.6",
+    "vite": "8.4.2"
+  },
+  "exact_lock_sha256": "0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1",
+  "identical_dist_files": 1235,
+  "dist_internal_manifest_sha256": "a417ad43c8d713cac5df9b66f19fcae3b520c654e81997e006b4cfb172a41b98",
+  "process_exits": {
+    "setup-entrypoint-first": 1,
+    "build": 0,
+    "baseline": 0,
+    "patched": 0,
+    "mock": 0
+  },
+  "initial_failure": "browser package directory entry lookup failed before app launch; actual executable entry recovered",
+  "baseline": {
+    "1366": "PASS_LEGACY_ASSERTION",
+    "375": "PASS_LEGACY_ASSERTION",
+    "legal_second_ply_observed_by_original_assertion": false
+  },
+  "candidate": {
+    "1366": {
+      "plies": 2,
+      "reply": "b6",
+      "fen": "rnbqkbnr/p1pppppp/1p6/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "turn": "w"
+    },
+    "375": {
+      "plies": 2,
+      "reply": "c5",
+      "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "turn": "w"
+    },
+    "visible_history_and_board": "both viewports match independently replayed two plies",
+    "expected_black_reply_fixed": false
+  },
+  "mock": {
+    "pass": 6,
+    "fail": 0,
+    "skip": 0,
+    "rejects_legacy_false_positive": true
+  }
+}

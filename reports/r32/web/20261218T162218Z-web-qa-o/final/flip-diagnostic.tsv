@@ -1,0 +1,9 @@
+scenario	tap_ms_after_mount	observer_ms_after_mount	orientation	animating	final_orientation	same_initial_turn
+early_after_route	79	0	white	false	white	true
+early_after_route	79	87	white	true	white	true
+early_after_route	79	386	black	false	white	true
+early_after_route	79	482	black	true	white	true
+early_after_route	79	800	white	false	white	true
+late_after_route	905	0	white	false	black	true
+late_after_route	905	924	white	true	black	true
+late_after_route	905	1240	black	false	black	true

@@ -1,0 +1,88 @@
+width_css_px	lang	device_type	check	result	observation
+1366	vi	desktop	home_lobby	PASS	Localized home, guest lobby and classic entry operated.
+1366	vi	desktop	turn_and_flip	FAIL	Manual flip did not stay in requested orientation during the initial normal entry; see separate timing diagnostic.
+1366	vi	desktop	tap_or_click	PASS	First legal move by native click/tap; confirmed black turn and auto orientation.
+1366	vi	desktop	drag	PASS	Native mouse or simulated touchscreen drag made the second legal ply.
+1366	vi	desktop	local_mate_history	PASS	Four legal plies, full piece labels match replay, Black wins, displayed list, no login invitation.
+1366	vi	desktop	local_reload	PASS	Still Black wins and four stored plies, no login invitation on reload.
+1366	vi	desktop	settings_guide_switch	PASS	Guide and settings/back routes worked; motion survives reload, audio checkbox operates, local mate retained.
+1366	vi	desktop	bot_setup	PASS	800 default, chose White and started classic Bot game.
+1366	vi	desktop	bot_move_board	PASS	Exactly two plies after 1.e4, legal independently replayed, 64 square labels agree, visible move list and White turn.
+1366	vi	desktop	bot_reload	PASS	Same two plies and legal position visible after reload.
+1366	vi	desktop	held_routes	PASS	All six scoped routes show unavailable notice, no action form/board, and link returns to guest lobby.
+1366	vi	desktop	main_storage	PASS	Five normal preference keys and ordinary guest match sentinel unchanged; guest-prefixed match and prefs present.
+1366	vi	desktop	layout	PASS	Matched viewport, no horizontal overflow or clipping flags on measured panels/buttons/links.
+1366	vi	desktop	network_assets	PASS	No denied requests, WebSocket, 4xx/5xx or page errors; Stockfish JS and WASM loaded.
+1366	en-US	desktop	home_lobby	PASS	Localized home, guest lobby and classic entry operated.
+1366	en-US	desktop	turn_and_flip	FAIL	Manual flip did not stay in requested orientation during the initial normal entry; see separate timing diagnostic.
+1366	en-US	desktop	tap_or_click	PASS	First legal move by native click/tap; confirmed black turn and auto orientation.
+1366	en-US	desktop	drag	PASS	Native mouse or simulated touchscreen drag made the second legal ply.
+1366	en-US	desktop	local_mate_history	PASS	Four legal plies, full piece labels match replay, Black wins, displayed list, no login invitation.
+1366	en-US	desktop	local_reload	PASS	Still Black wins and four stored plies, no login invitation on reload.
+1366	en-US	desktop	settings_guide_switch	PASS	Guide and settings/back routes worked; motion survives reload, audio checkbox operates, local mate retained.
+1366	en-US	desktop	bot_setup	PASS	800 default, chose White and started classic Bot game.
+1366	en-US	desktop	bot_move_board	PASS	Exactly two plies after 1.e4, legal independently replayed, 64 square labels agree, visible move list and White turn.
+1366	en-US	desktop	bot_reload	PASS	Same two plies and legal position visible after reload.
+1366	en-US	desktop	held_routes	PASS	All six scoped routes show unavailable notice, no action form/board, and link returns to guest lobby.
+1366	en-US	desktop	main_storage	PASS	Five normal preference keys and ordinary guest match sentinel unchanged; guest-prefixed match and prefs present.
+1366	en-US	desktop	layout	PASS	Matched viewport, no horizontal overflow or clipping flags on measured panels/buttons/links.
+1366	en-US	desktop	network_assets	PASS	No denied requests, WebSocket, 4xx/5xx or page errors; Stockfish JS and WASM loaded.
+375	vi	touch simulated	home_lobby	PASS	Localized home, guest lobby and classic entry operated.
+375	vi	touch simulated	turn_and_flip	PASS	Both manual orientations settled without changing turn.
+375	vi	touch simulated	tap_or_click	PASS	First legal move by native click/tap; confirmed black turn and auto orientation.
+375	vi	touch simulated	drag	PASS	Native mouse or simulated touchscreen drag made the second legal ply.
+375	vi	touch simulated	local_mate_history	PASS	Four legal plies, full piece labels match replay, Black wins, displayed list, no login invitation.
+375	vi	touch simulated	local_reload	PASS	Still Black wins and four stored plies, no login invitation on reload.
+375	vi	touch simulated	settings_guide_switch	PASS	Guide and settings/back routes worked; motion survives reload, audio checkbox operates, local mate retained.
+375	vi	touch simulated	bot_setup	PASS	800 default, chose White and started classic Bot game.
+375	vi	touch simulated	bot_move_board	PASS	Exactly two plies after 1.e4, legal independently replayed, 64 square labels agree, visible move list and White turn.
+375	vi	touch simulated	bot_reload	PASS	Same two plies and legal position visible after reload.
+375	vi	touch simulated	held_routes	PASS	All six scoped routes show unavailable notice, no action form/board, and link returns to guest lobby.
+375	vi	touch simulated	main_storage	PASS	Five normal preference keys and ordinary guest match sentinel unchanged; guest-prefixed match and prefs present.
+375	vi	touch simulated	layout	PASS	Matched viewport, no horizontal overflow or clipping flags on measured panels/buttons/links.
+375	vi	touch simulated	network_assets	PASS	No denied requests, WebSocket, 4xx/5xx or page errors; Stockfish JS and WASM loaded.
+375	en-US	touch simulated	home_lobby	PASS	Localized home, guest lobby and classic entry operated.
+375	en-US	touch simulated	turn_and_flip	FAIL	Manual flip did not stay in requested orientation during the initial normal entry; see separate timing diagnostic.
+375	en-US	touch simulated	tap_or_click	PASS	First legal move by native click/tap; confirmed black turn and auto orientation.
+375	en-US	touch simulated	drag	PASS	Native mouse or simulated touchscreen drag made the second legal ply.
+375	en-US	touch simulated	local_mate_history	PASS	Four legal plies, full piece labels match replay, Black wins, displayed list, no login invitation.
+375	en-US	touch simulated	local_reload	PASS	Still Black wins and four stored plies, no login invitation on reload.
+375	en-US	touch simulated	settings_guide_switch	PASS	Guide and settings/back routes worked; motion survives reload, audio checkbox operates, local mate retained.
+375	en-US	touch simulated	bot_setup	PASS	800 default, chose White and started classic Bot game.
+375	en-US	touch simulated	bot_move_board	PASS	Exactly two plies after 1.e4, legal independently replayed, 64 square labels agree, visible move list and White turn.
+375	en-US	touch simulated	bot_reload	PASS	Same two plies and legal position visible after reload.
+375	en-US	touch simulated	held_routes	PASS	All six scoped routes show unavailable notice, no action form/board, and link returns to guest lobby.
+375	en-US	touch simulated	main_storage	PASS	Five normal preference keys and ordinary guest match sentinel unchanged; guest-prefixed match and prefs present.
+375	en-US	touch simulated	layout	PASS	Matched viewport, no horizontal overflow or clipping flags on measured panels/buttons/links.
+375	en-US	touch simulated	network_assets	PASS	No denied requests, WebSocket, 4xx/5xx or page errors; Stockfish JS and WASM loaded.
+320	vi	touch simulated	home_lobby	PASS	Localized home, guest lobby and classic entry operated.
+320	vi	touch simulated	turn_and_flip	FAIL	Manual flip did not stay in requested orientation during the initial normal entry; see separate timing diagnostic.
+320	vi	touch simulated	tap_or_click	PASS	First legal move by native click/tap; confirmed black turn and auto orientation.
+320	vi	touch simulated	drag	PASS	Native mouse or simulated touchscreen drag made the second legal ply.
+320	vi	touch simulated	local_mate_history	PASS	Four legal plies, full piece labels match replay, Black wins, displayed list, no login invitation.
+320	vi	touch simulated	local_reload	PASS	Still Black wins and four stored plies, no login invitation on reload.
+320	vi	touch simulated	settings_guide_switch	PASS	Guide and settings/back routes worked; motion survives reload, audio checkbox operates, local mate retained.
+320	vi	touch simulated	bot_setup	PASS	800 default, chose White and started classic Bot game.
+320	vi	touch simulated	bot_move_board	PASS	Exactly two plies after 1.e4, legal independently replayed, 64 square labels agree, visible move list and White turn.
+320	vi	touch simulated	bot_reload	PASS	Same two plies and legal position visible after reload.
+320	vi	touch simulated	held_routes	PASS	All six scoped routes show unavailable notice, no action form/board, and link returns to guest lobby.
+320	vi	touch simulated	main_storage	PASS	Five normal preference keys and ordinary guest match sentinel unchanged; guest-prefixed match and prefs present.
+320	vi	touch simulated	layout	PASS	Matched viewport, no horizontal overflow or clipping flags on measured panels/buttons/links.
+320	vi	touch simulated	network_assets	PASS	No denied requests, WebSocket, 4xx/5xx or page errors; Stockfish JS and WASM loaded.
+320	en-US	touch simulated	home_lobby	PASS	Localized home, guest lobby and classic entry operated.
+320	en-US	touch simulated	turn_and_flip	PASS	Both manual orientations settled without changing turn.
+320	en-US	touch simulated	tap_or_click	PASS	First legal move by native click/tap; confirmed black turn and auto orientation.
+320	en-US	touch simulated	drag	PASS	Native mouse or simulated touchscreen drag made the second legal ply.
+320	en-US	touch simulated	local_mate_history	PASS	Four legal plies, full piece labels match replay, Black wins, displayed list, no login invitation.
+320	en-US	touch simulated	local_reload	PASS	Still Black wins and four stored plies, no login invitation on reload.
+320	en-US	touch simulated	settings_guide_switch	PASS	Guide and settings/back routes worked; motion survives reload, audio checkbox operates, local mate retained.
+320	en-US	touch simulated	bot_setup	PASS	800 default, chose White and started classic Bot game.
+320	en-US	touch simulated	bot_move_board	PASS	Exactly two plies after 1.e4, legal independently replayed, 64 square labels agree, visible move list and White turn.
+320	en-US	touch simulated	bot_reload	PASS	Same two plies and legal position visible after reload.
+320	en-US	touch simulated	held_routes	PASS	All six scoped routes show unavailable notice, no action form/board, and link returns to guest lobby.
+320	en-US	touch simulated	main_storage	PASS	Five normal preference keys and ordinary guest match sentinel unchanged; guest-prefixed match and prefs present.
+320	en-US	touch simulated	layout	PASS	Matched viewport, no horizontal overflow or clipping flags on measured panels/buttons/links.
+320	en-US	touch simulated	network_assets	PASS	No denied requests, WebSocket, 4xx/5xx or page errors; Stockfish JS and WASM loaded.
+n/a	n/a	outside matrix	real_mobile_hardware	NOT RUN	No Android/iOS device; mobile here is Chromium touch/viewport simulation.
+n/a	n/a	outside matrix	previous_runtime	NOT RUN	635a3ce shared code compared statically; no before/after desktop app browser run.
+n/a	n/a	outside matrix	real_services	NOT RUN	No Cloudflare target, Online, Weird, Shop, account, mail or backend validation.

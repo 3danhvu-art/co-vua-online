@@ -1,0 +1,144 @@
+diff --git a/web/scripts/check-public-guest.cjs b/web/scripts/check-public-guest.cjs
+index 2ba4fe9..130be52 100644
+--- a/web/scripts/check-public-guest.cjs
++++ b/web/scripts/check-public-guest.cjs
+@@ -3,6 +3,7 @@ const { createServer } = require('node:http');
+ const { resolve } = require('node:path');
+ const serve = require('serve-handler');
+ const { chromium } = require('playwright');
++const { guestBotStorageKey, readBotSnapshot, verifyGuestBotResponse } = require('./guest-bot-proof.cjs');
+ 
+ const root = resolve(__dirname, '../dist');
+ const beta = '/beta-khach/';
+@@ -97,7 +98,20 @@ async function main() {
+       try {
+         await page.getByText('Your turn',{exact:true}).waitFor();
+         await move('e2','e4');
+-        await page.waitForFunction(() => /Your turn|You are in check/.test(document.querySelector('.wcc-status')?.textContent || '') && document.querySelector('[aria-label^="Square e4,"]'), {}, {timeout:20000});
++        await page.getByRole('tab', {name:'Move list',exact:true}).click();
++        await page.waitForFunction(storageKey => {
++          try {
++            const saved = JSON.parse(sessionStorage.getItem(storageKey));
++            const moves = saved?.mode === 'bot' ? JSON.parse(saved.value).moves : undefined;
++            const status = document.querySelector('.wcc-match .wcc-status')?.textContent?.trim();
++            return moves?.length >= 2 && ['Your turn', 'You are in check'].includes(status);
++          } catch {
++            return false;
++          }
++        }, guestBotStorageKey, {timeout:20000});
++        await page.getByRole('list', {name:'Move list',exact:true}).waitFor({state:'visible'});
++        const proof = verifyGuestBotResponse(await page.evaluate(readBotSnapshot, guestBotStorageKey));
++        console.log(width + 'px Bot proof: ' + JSON.stringify(proof));
+       } catch (error) {
+         console.error({width, status:await page.locator('.wcc-status').textContent(), e4:await square('e4').getAttribute('aria-label'), bad,errors,missing,workers});
+         throw error;
+diff --git a/web/scripts/guest-bot-proof.cjs b/web/scripts/guest-bot-proof.cjs
+new file mode 100644
+index 0000000..527c130
+--- /dev/null
++++ b/web/scripts/guest-bot-proof.cjs
+@@ -0,0 +1,53 @@
++const assert = require('node:assert/strict');
++const { Chess } = require('chess.js');
++
++const guestBotStorageKey = 'wc-public-guest:co-vua:van-khach';
++const kinds = {p:'Pawn', n:'Knight', b:'Bishop', r:'Rook', q:'Queen', k:'King'};
++
++function expectedSquareLabels(chess) {
++  return 'abcdefgh'.split('').flatMap(file => Array.from({length:8}, (_, i) => {
++    const square = file + (i + 1);
++    const piece = chess.get(square);
++    return 'Square ' + square + (piece ? ', ' + (piece.color === 'w' ? 'white ' : 'black ') + kinds[piece.type] : '');
++  })).sort();
++}
++
++// Playwright serializes this function; keep it independent of Node closures.
++function readBotSnapshot(storageKey) {
++  const match = document.querySelector('.wcc-match');
++  return {
++    status: match?.querySelector('.wcc-status')?.textContent?.trim(),
++    persisted: sessionStorage.getItem(storageKey),
++    moves: [...(match?.querySelectorAll('ol.moves > li > span') ?? [])].map(node => node.textContent.trim()),
++    last: match?.querySelector('ol.moves [aria-current="step"]')?.textContent?.trim(),
++    squares: [...(match?.querySelectorAll('.wcc-board-motion [aria-label^="Square "]') ?? [])]
++      .map(node => node.getAttribute('aria-label')),
++  };
++}
++
++function verifyGuestBotResponse(snapshot) {
++  const record = JSON.parse(snapshot.persisted);
++  assert.equal(record?.mode, 'bot', 'guest Bot history must exist');
++  const match = JSON.parse(record.value);
++  assert.equal(match.you, 'w', 'fixture must play White');
++  assert.equal(match.fen, undefined, 'fixture must start from the standard position');
++  assert.ok(Array.isArray(match.moves), 'Bot history must contain moves');
++  assert.equal(match.moves.length, 2, 'expected 1.e4 and one actual Bot reply (exactly two plies)');
++  assert.equal(match.moves[0], 'e4', 'White must have played 1.e4');
++
++  const chess = new Chess();
++  const white = chess.move(match.moves[0], {strict:true});
++  const black = chess.move(match.moves[1], {strict:true});
++  assert.equal(white.lan, 'e2e4');
++  assert.equal(black.color, 'b');
++  assert.equal(chess.turn(), 'w', 'position after the reply must be White to play');
++  assert.equal(chess.isGameOver(), false);
++  assert.equal(snapshot.status, chess.inCheck() ? 'You are in check' : 'Your turn');
++  assert.deepEqual(snapshot.moves, [white.san, black.san], 'visible move list must show the two legal moves');
++  assert.equal(snapshot.last, black.san, 'last visible history step must be Black’s reply');
++  assert.deepEqual(snapshot.squares.slice().sort(), expectedSquareLabels(chess), 'rendered board must match the replay on all 64 squares');
++
++  return { plies:chess.history().length, reply:black.san, fen:chess.fen(), turn:chess.turn() };
++}
++
++module.exports = { expectedSquareLabels, guestBotStorageKey, readBotSnapshot, verifyGuestBotResponse };
+diff --git a/web/scripts/guest-bot-proof.test.cjs b/web/scripts/guest-bot-proof.test.cjs
+new file mode 100644
+index 0000000..0067d2d
+--- /dev/null
++++ b/web/scripts/guest-bot-proof.test.cjs
+@@ -0,0 +1,45 @@
++const assert = require('node:assert/strict');
++const test = require('node:test');
++const { Chess } = require('chess.js');
++const { expectedSquareLabels, verifyGuestBotResponse } = require('./guest-bot-proof.cjs');
++
++function snapshot(moves, displayedPosition = moves) {
++  const chess = new Chess();
++  for (const move of displayedPosition) chess.move(move, {strict:true});
++  return {
++    status: 'Your turn',
++    persisted: JSON.stringify({mode:'bot', value:JSON.stringify({you:'w', moves})}),
++    moves: moves.slice(),
++    last: moves.at(-1),
++    squares: expectedSquareLabels(chess),
++  };
++}
++
++// Distinct synthetic valid replies keep the test independent of Stockfish's choice.
++for (const reply of ['e5', 'a6']) test('accepts a legal Black reply ' + reply, () => {
++  const proof = verifyGuestBotResponse(snapshot(['e4', reply]));
++  assert.equal(proof.plies, 2);
++  assert.equal(proof.reply, reply);
++  assert.equal(proof.turn, 'w');
++});
++
++test('rejects the legacy false positive: e4 on the board and Your turn without a Bot move', () => {
++  const stale = snapshot(['e4']);
++  assert.match(stale.status, /Your turn|You are in check/);
++  assert.ok(stale.squares.some(label => label.startsWith('Square e4,')));
++  assert.throws(() => verifyGuestBotResponse(stale), /one actual Bot reply/);
++});
++
++test('rejects legal recorded replies when the rendered board still shows only e4', () => {
++  assert.throws(() => verifyGuestBotResponse(snapshot(['e4', 'e5'], ['e4'])), /rendered board/);
++});
++
++test('rejects an impossible Black move even when the second list entry and White label exist', () => {
++  assert.throws(() => verifyGuestBotResponse(snapshot(['e4', 'Ke7'], ['e4'])), /Invalid move/);
++});
++
++test('rejects a visible list with no displayed Black reply despite two legal saved plies', () => {
++  const hidden = snapshot(['e4', 'e5']);
++  hidden.moves.pop();
++  assert.throws(() => verifyGuestBotResponse(hidden), /visible move list/);
++});

@@ -1,0 +1,7 @@
+lane	method	result	evidence	release_claim
+WEB-O1	static exact GoTrue and DB34 source; prior QA evidence	BLOCKED_RUNTIME_AUTHORITY	../early/authority-web.tsv	no
+WEB-O2	static design	COMPLETED_DESIGN_ONLY	../early/recovery-states.md	no
+GUEST-BOT	exact #118 Chromium baseline and test-only patch; Node negative and positive mock	PASS_TEST_PROOF	guest-bot-report.md	no
+GUEST-UI	exact #118 Chromium six simulated locale/size profiles	SEE_FAIL_AND_CONTROLS	guest-ui.tsv	no
+GCP-WEB-0	static exact refs and official vendor docs	STATIC_DONE_TARGET_NOT_RUN	gcp-origins.tsv; gcp-protocol.tsv	no
+APP-N2 / REC-09	not reopened in QA O Web	BLOCKED / FAIL_HISTORY	../early/report.md	no
