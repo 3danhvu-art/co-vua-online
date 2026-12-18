@@ -1,9 +1,10 @@
-/* Skin Picasso: tường ô lập thể. Theo nút Ngày/Đêm như skin huyền thoại, mỗi chế độ lấy màu một phe:
+/* Skin Picasso: hai bức tranh lập thể. Theo nút Ngày/Đêm như skin huyền thoại, mỗi chế độ lấy màu một phe:
  * Ngày theo phe trắng (kem toan, vàng nắng, xanh trời, đào), Đêm theo phe đen (xanh chàm, đỏ gạch, mòng két, tím than).
  * Bàn, quân, khung từ AI 3 (web/public/art/skins/picasso/skin.json); trang, bảng và nền do Claude (code) thiết kế.
- * Nền trang "Tường ô lập thể" vẽ bằng web/scripts/skin-decor/picasso_page.py (640x360 điểm ảnh, lưu 3x):
- * tường là lưới ô lấy từ chính light.png / dark.png của bàn, đổi tông và giảm tương phản; một vệt nắng (Ngày)
- * hoặc vệt trăng (Đêm) chéo từ góc trái; dải harlequin sát đáy cắt từ frame.png. Bảng và nút theo màu mực và mòng két.
+ * Nền trang là hai bức tranh tự vẽ (không chép tranh nào), bằng web/scripts/skin-decor/picasso_page.py và
+ * picasso_page_night.py: Ngày có Harlequin ôm đàn, người phụ nữ cầm hoa, cửa sổ mặt trời và bàn tĩnh vật;
+ * Đêm có người ngủ gục bên bàn, cửa sổ nhìn ra mái nhà và trăng khuyết, con cú trên lưng ghế cạnh ngọn nến.
+ * Viền mực đậm, nét cong mượt; hai bên chừa chỗ cho bàn cờ và bảng ở giữa.
  * :is(:root, *) nâng độ ưu tiên lên trên khối Ngày/Đêm của theme.css; khối này cũng áp cho thẻ và ảnh xem trước trong shop. */
 
 /* Chung cho Ngày và Đêm: bàn cờ của AI 3. --sq-light, --sq-dark là màu đặc cho chỗ nhỏ ngoài bàn;
