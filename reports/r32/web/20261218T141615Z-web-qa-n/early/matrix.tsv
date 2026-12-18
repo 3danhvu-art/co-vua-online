@@ -1,0 +1,7 @@
+case	scope	evidence	expected_and_observed
+N1-01	Đọc tiến độ, lưu tiến độ, RPC inbox chỉ đọc; 3 ca dương	PASS_MOCK	Đúng danh tính và phiên; mỗi ca chuyển một lần giữ nguyên yêu cầu.
+N1-02	Phiên không còn hiệu lực và recovery-only	PASS_MOCK	Không chuyển ba đường riêng nếu phiên đã thu hồi; recovery không được coi là phiên chơi.
+N1-03	Thiếu nguồn, gián đoạn, kết quả muộn hoặc không rõ	PASS_MOCK	Từ chối, không chuyển khi hết ngân sách hoặc thiếu bằng chứng; không dùng phép cho phép cũ.
+N1-04	Binding chủ/phiên, sai origin/path/metadata	PASS_MOCK	Trạng thái của chủ/phiên khác không cho phép; không bổ sung đường fallback.
+N1-05	A đăng nhập mới và B độc lập	PASS_MOCK	Cả hai đối chứng hợp lệ được chuyển; trạng thái cũ không thay quyền của B.
+N1-06	Nguồn hiệu lực thật và tích hợp PostgREST	BLOCKED / NOT RUN	Chưa có bằng chứng nguồn được phép trả kết luận live đầy đủ; không dùng /user hoặc mock thay.

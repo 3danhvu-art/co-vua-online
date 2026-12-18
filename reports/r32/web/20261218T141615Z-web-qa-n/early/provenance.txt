@@ -1,0 +1,9 @@
+Repository: 3danhvu-art/co-vua-online
+Branch: reports/gate01
+Assignment and initial reporting HEAD: 8c5ba12997befe98859a8c675029fe077d10c714
+Initial reporting tree: f6e0fcbb28432254d2eb206461fb98ff7fa9e437
+Section: reports/public-progress.md, QA 18-12-2026 N
+Target QA Web K1 tree: 29b7207c1abb4fc0e5f5de3275ba73ae755785e2
+Target QA DB34 tree: 80a38eae8251ca3435fd6af0d0e383e0adc9836c
+GoTrue tag v2.199.0 resolves to 0725a1d90cd9fbbb2a26f3baf18afd400a436f66.
+No product tree was changed or application/real services run by Web. QA-only gateway guard is not an integration release.
