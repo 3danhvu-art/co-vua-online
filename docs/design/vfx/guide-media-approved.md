@@ -10,6 +10,7 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Hạ Nhiệt](../../../web/public/art/guide/cool-v1.gif) | Hai lần dùng riêng: Cháy 3 còn 1, hoặc quân chưa cháy nhận Băng Lạnh và quầng sương cho tới hết hiệu lực. | Nhánh hơi nước V2 giữ nguyên trong V4, nhánh sương giá V4; 7dd4bb53. |
 | [Choáng](../../../web/public/art/guide/stun-v1.gif) | Mã đen f5 bị khóa trong hai lượt Đen rồi mới đi h6; các quân khác vẫn đi được. | VFX Choáng V5, 7dd4bb53. |
 | [Rút Ngắn](../../../web/public/art/guide/shorten-v1.gif) | Cả nhóm bớt bốn nước: Thảm Lửa 6 còn 2 hoặc Tường Băng 3 về 0; ô độc lập không đổi. | VFX Rút Ngắn V2, 7dd4bb53. |
+| [Phá Ô](../../../web/public/art/guide/break-tile-v1.gif) | Phá riêng Tường Băng hoặc Thảm Lửa ở d4; d5 cùng nhóm vẫn còn, giảm thời lượng một nước như thường. | VFX Phá Ô V2, 7dd4bb53. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -26,4 +27,6 @@ c73f6f82bed3d2e26ea5b35482f786c6d3d2c6b2f976dda1ab85a5d32f3b1d0e  cool-v1-poster
 d6635d95a097107a5f041db94af86884b470377ef6df652c007159f0c799c2b8  stun-v1.gif
 944d6b81710371b9fddd2a8af3f6e1f72b9f7ef1e02998947913133854c1b20c  shorten-v1-poster.png
 41e27fa3b16bf82d86f38ce7276f32df85c102f9eac144a684af1ea85407934c  shorten-v1.gif
+dd02acaf983468024b43754bd77f89ad4aabd693e9b7f1fc4bbe1d444e01fb0a  break-tile-v1-poster.png
+2784442747a19db00f66c57dc94f0a384ab4baf623e7443ef492267b10efd2bf  break-tile-v1.gif
 ```
