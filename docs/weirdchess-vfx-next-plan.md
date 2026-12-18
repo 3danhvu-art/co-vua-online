@@ -155,7 +155,7 @@
 - **Cấm:** Niêm phong ở cụm bài của phe bị khóa, hiện số lượt còn lại. Không dùng lớp phủ khiến người chơi tưởng bàn cờ hoặc kéo quân cũng bị khóa.
 - **Đánh Cắp V2 đã duyệt:** [GIF, icon và nguồn dựng](https://github.com/3danhvu-art/co-vua-online/blob/95e9d6ebd839f519923e3cd9387e18d66cc28300/docs/previews/the-danh-cap-v2/README.md). Khi được xác nhận, đúng một lá úp ẩn danh lướt theo đường cong và giảm tốc khi đến tay; chỉ người nhận thấy mặt sau khi đã nhận. Bản mẫu có chỗ trống trong tay, chưa chốt đích tay/hàng chờ khi đầy, rút bù từ hàng chờ, hay quy tắc dùng lá vừa lấy.
 - **Thẻ Đôi V1 đã duyệt:** [GIF, icon và nguồn dựng](https://github.com/3danhvu-art/co-vua-online/blob/72652706dda8877efe1e1363b5d281b314127d5d/docs/previews/the-doi-v1/README.md). Hai dấu vé nhập vào nhãn +1 quyền dùng thẻ ở cạnh tay; không biến thành lượt đi quân hay năng lượng. Mẫu chỉ xem trước lá đủ điều kiện, không chốt cách nối hai lá hoặc giới hạn cộng dồn.
-- **May Rủi:** Hai xúc xắc tung một lần, hiện tổng trước phản hồi. Tách dấu Fear ở hàng mục tiêu, phần thưởng ở tay/thanh năng lượng, quyền đi thêm và chọn ô sinh quân; không giả lập kết quả chỉ bằng hoạt ảnh.
+- **May Rủi V2 (VFX đã duyệt):** Hai viên đổ từ phía người đánh, nảy và lăn thẳng vào giữa bàn, không có khay; cả hai góc Trắng/Đen thấy cùng mặt, cùng tổng sau khi dừng. Giữ năm nhánh minh họa độc lập; không thay luật. [GIF, nguồn và đối chiếu](https://github.com/3danhvu-art/co-vua-online/blob/0a46d913aac9ce2e1f11f99bef883764f778ba85/docs/previews/the-may-rui-v2/README.md). Chưa tích hợp game.
 - **Thẻ Ma:** Lá rời tay có hình của mẫu giả hợp lệ, không vẽ buff hay thẻ rút thật trên bàn/tay. Chỉ nhánh cộng năng lượng và lượt rút theo luật tài nguyên hiện có là thật.
 
 ## Chuẩn duyệt mỗi mẫu
