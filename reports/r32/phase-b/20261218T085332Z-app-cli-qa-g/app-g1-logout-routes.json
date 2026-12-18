@@ -1,0 +1,192 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "checks": [
+    {
+      "id": "DB-fixtures",
+      "status": "PASS",
+      "before": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "native": true
+    },
+    {
+      "id": "open-route-signout-menu",
+      "status": "PASS",
+      "path": "/login",
+      "pre": 1,
+      "after": [],
+      "privateUi": false,
+      "redirectOrGuestSettled": true,
+      "readsOrWritesAfterCheckpoint": 0
+    },
+    {
+      "id": "open-route-signout-events",
+      "status": "PASS",
+      "path": "/events",
+      "pre": 2,
+      "after": [
+        {
+          "key": "events",
+          "value": [
+            4,
+            26,
+            7
+          ],
+          "ms": 6766
+        }
+      ],
+      "privateUi": false,
+      "redirectOrGuestSettled": true,
+      "readsOrWritesAfterCheckpoint": 0
+    },
+    {
+      "id": "open-route-signout-learn",
+      "status": "PASS",
+      "path": "/login",
+      "pre": 1,
+      "after": [],
+      "privateUi": false,
+      "redirectOrGuestSettled": true,
+      "readsOrWritesAfterCheckpoint": 0
+    },
+    {
+      "id": "open-route-signout-courses",
+      "status": "PASS",
+      "path": "/login",
+      "pre": 1,
+      "after": [],
+      "privateUi": false,
+      "redirectOrGuestSettled": true,
+      "readsOrWritesAfterCheckpoint": 0
+    },
+    {
+      "id": "open-route-signout-puzzles",
+      "status": "PASS",
+      "path": "/login",
+      "pre": 1,
+      "after": [],
+      "privateUi": false,
+      "redirectOrGuestSettled": true,
+      "readsOrWritesAfterCheckpoint": 0
+    },
+    {
+      "id": "logout-route-control-scope",
+      "status": "PASS",
+      "legacyUnchanged": true,
+      "guestUnchanged": true,
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "writeAttempts": 0
+    }
+  ],
+  "plan": {
+    "authAccounts": 3,
+    "chromeContexts": 4,
+    "ordinarySameProfileTransfers": 1,
+    "plannedIfSafeReturn": 1,
+    "cleanReloads": 2,
+    "ordinaryGuestChecks": 2,
+    "artificialBrowserWrites": 0
+  },
+  "environment": {
+    "sourceTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+    "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "migrations": 34,
+    "kind": "Windows Docker Desktop, Chrome headless, real GoTrue/PostgREST/PostgreSQL"
+  },
+  "chromeVersion": "159.0.8154.60",
+  "step": "shop shell",
+  "writeScope": {
+    "nativeSavesForwarded": 0,
+    "blockedAttempts": 0,
+    "attempts": []
+  },
+  "finalNativeDb": {
+    "A": {
+      "available": true,
+      "lessons": 1,
+      "puzzles": 1,
+      "lessonFromA": 1,
+      "lessonFromB": 0,
+      "puzzleFromA": 1,
+      "puzzleFromB": 0,
+      "exactA": true,
+      "exactB": false,
+      "defaultStats": false,
+      "puzzleStatsMatchA": true,
+      "puzzleStatsMatchB": false
+    },
+    "B": {
+      "available": true,
+      "lessons": 2,
+      "puzzles": 2,
+      "lessonFromA": 0,
+      "lessonFromB": 2,
+      "puzzleFromA": 0,
+      "puzzleFromB": 2,
+      "exactA": false,
+      "exactB": true,
+      "defaultStats": false,
+      "puzzleStatsMatchA": false,
+      "puzzleStatsMatchB": true
+    }
+  },
+  "finished": true
+}

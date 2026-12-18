@@ -1,0 +1,42 @@
+group,run,check,status,evidence
+APP-G1,final,DB-fixtures,PASS,app-g1-filtered.json
+APP-G1,final,guest-clean,PASS,app-g1-filtered.json
+APP-G1,final,B-clean,PASS,app-g1-filtered.json
+APP-G1,final,B-clean-reload,PASS,app-g1-filtered.json
+APP-G1,final,A-before-switch,PASS,app-g1-filtered.json
+APP-G1,final,A-reload,PASS,app-g1-filtered.json
+APP-G1,final,observer-tab-A,PASS,app-g1-filtered.json
+APP-G1,final,guest-after-A-signout,PASS,app-g1-filtered.json
+APP-G1,final,observer-tab-signout,PASS,app-g1-filtered.json
+APP-G1,final,B-after-switch,PASS,app-g1-filtered.json
+APP-G1,final,B-after-switch-reload,PASS,app-g1-filtered.json
+APP-G1,final,B-RENDER-FROM-START,PASS,app-g1-filtered.json
+APP-G1,final,observer-tab-B,PASS,app-g1-filtered.json
+APP-G1,final,A-return,PASS,app-g1-filtered.json
+APP-G1,final,observer-tab-A-return,PASS,app-g1-filtered.json
+APP-G1,final,LEGITIMATE-OWNER-SAVE,PASS,app-g1-filtered.json
+APP-G1,five-open-routes,DB-fixtures,PASS,app-g1-logout-routes.json
+APP-G1,five-open-routes,open-route-signout-menu,PASS,app-g1-logout-routes.json
+APP-G1,five-open-routes,open-route-signout-events,PASS,app-g1-logout-routes.json
+APP-G1,five-open-routes,open-route-signout-learn,PASS,app-g1-logout-routes.json
+APP-G1,five-open-routes,open-route-signout-courses,PASS,app-g1-logout-routes.json
+APP-G1,five-open-routes,open-route-signout-puzzles,PASS,app-g1-logout-routes.json
+APP-G1,five-open-routes,logout-route-control-scope,PASS,app-g1-logout-routes.json
+APP-G2,first,G2-form-before-session,PASS,app-g2-first.json
+APP-G2,first,G2-form-after-session,FAIL,app-g2-first.json
+APP-G2,first,G2-submit,NOT RUN,app-g2-first.json
+APP-G2,final,G2-form-before-session,PASS,app-g2.json
+APP-G2,final,G2-form-after-session,PASS,app-g2.json
+APP-G2,final,G2-submit,PASS,app-g2.json
+APP-G1,retained,B-clean and later cases,NOT RUN,app-g1-first.json
+APP-G1,retained,B-clean and later cases,NOT RUN,app-g1-second.json
+APP-G1,retained,B-clean and later cases,NOT RUN,app-g1-third.json
+APP-G1,retained,Bridge scope prevented browser startup,NOT RUN,app-g1-initial-bridge.txt
+APP-G3,final,initial-economy,PASS,app-g3.json
+APP-G3,final,original-quote,PASS,app-g3.json
+APP-G3,final,only-price-changed,PASS,app-g3.json
+APP-G3,final,fresh-quote,PASS,app-g3.json
+APP-G3,final,pre-submit-observer-ready,PASS,app-g3.json
+APP-G3,final,fresh-checkout,PASS,app-g3.json
+APP-G3,final,receipt-once,PASS,app-g3.json
+APP-G3,final,same-document-post-checkout-dom,PASS,app-g3.json

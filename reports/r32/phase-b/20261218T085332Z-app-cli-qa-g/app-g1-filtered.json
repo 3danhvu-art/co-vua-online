@@ -1,0 +1,1346 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "checks": [
+    {
+      "id": "DB-fixtures",
+      "status": "PASS",
+      "before": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "native": true
+    },
+    {
+      "id": "guest-clean",
+      "status": "PASS",
+      "eventFrames": [
+        {
+          "key": "events",
+          "value": [
+            0,
+            26,
+            0
+          ],
+          "ms": 627
+        }
+      ],
+      "gatedRoutes": 3,
+      "noGuestLearningServiceCalls": true,
+      "privateUiAbsent": true,
+      "legacyFixtureUnchanged": false,
+      "courseKey": false,
+      "puzzleKey": false,
+      "lastUpdateKey": false,
+      "browser": {
+        "available": false
+      }
+    },
+    {
+      "id": "B-clean",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "lobby": [
+          2,
+          26,
+          2,
+          2,
+          18
+        ],
+        "events": [
+          2,
+          26,
+          2
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              2,
+              26,
+              2,
+              2,
+              18
+            ],
+            "ms": 1255
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 280
+          },
+          {
+            "key": "events",
+            "value": [
+              2,
+              26,
+              2
+            ],
+            "ms": 589
+          },
+          {
+            "key": "learn",
+            "value": [
+              2,
+              2
+            ],
+            "ms": 319
+          },
+          {
+            "key": "courses",
+            "value": [
+              false,
+              true,
+              true
+            ],
+            "ms": 709
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              1050,
+              2,
+              2
+            ],
+            "ms": 409
+          }
+        ],
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeReads": 6,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": false,
+      "networkAggregate": {
+        "population": 6,
+        "nativeOwnRead": 6,
+        "postAttempts": 0,
+        "roles": [
+          "B"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 5
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "B-clean-reload",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "lobby": [
+          2,
+          26,
+          2,
+          2,
+          18
+        ],
+        "events": [
+          2,
+          26,
+          2
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              2,
+              26,
+              2,
+              2,
+              18
+            ],
+            "ms": 786
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 262
+          },
+          {
+            "key": "events",
+            "value": [
+              2,
+              26,
+              2
+            ],
+            "ms": 396
+          },
+          {
+            "key": "learn",
+            "value": [
+              2,
+              2
+            ],
+            "ms": 268
+          },
+          {
+            "key": "courses",
+            "value": [
+              false,
+              true,
+              true
+            ],
+            "ms": 721
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              1050,
+              2,
+              2
+            ],
+            "ms": 402
+          }
+        ],
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeReads": 5,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": false,
+      "networkAggregate": {
+        "population": 5,
+        "nativeOwnRead": 5,
+        "postAttempts": 0,
+        "roles": [
+          "B"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 4
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "A-before-switch",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "lobby": [
+          1,
+          26,
+          1,
+          1,
+          18
+        ],
+        "events": [
+          1,
+          26,
+          1
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              1,
+              26,
+              1,
+              1,
+              18
+            ],
+            "ms": 897
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 223
+          },
+          {
+            "key": "events",
+            "value": [
+              1,
+              26,
+              1
+            ],
+            "ms": 438
+          },
+          {
+            "key": "learn",
+            "value": [
+              1,
+              1
+            ],
+            "ms": 279
+          },
+          {
+            "key": "courses",
+            "value": [
+              true,
+              false,
+              false
+            ],
+            "ms": 429
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              872,
+              1,
+              1
+            ],
+            "ms": 528
+          }
+        ],
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeReads": 6,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true,
+      "networkAggregate": {
+        "population": 6,
+        "nativeOwnRead": 6,
+        "postAttempts": 0,
+        "roles": [
+          "A"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 6
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "A-reload",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "lobby": [
+          1,
+          26,
+          1,
+          1,
+          18
+        ],
+        "events": [
+          1,
+          26,
+          1
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              1,
+              26,
+              1,
+              1,
+              18
+            ],
+            "ms": 818
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 214
+          },
+          {
+            "key": "events",
+            "value": [
+              1,
+              26,
+              1
+            ],
+            "ms": 357
+          },
+          {
+            "key": "learn",
+            "value": [
+              1,
+              1
+            ],
+            "ms": 275
+          },
+          {
+            "key": "courses",
+            "value": [
+              true,
+              false,
+              false
+            ],
+            "ms": 429
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              872,
+              1,
+              1
+            ],
+            "ms": 274
+          }
+        ],
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeReads": 5,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true,
+      "networkAggregate": {
+        "population": 5,
+        "nativeOwnRead": 5,
+        "postAttempts": 0,
+        "roles": [
+          "A"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 4
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "observer-tab-A",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "lobby": [
+          1,
+          26,
+          1,
+          1,
+          18
+        ],
+        "events": [
+          1,
+          26,
+          1
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              1,
+              26,
+              1,
+              1,
+              18
+            ],
+            "ms": 958
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 221
+          },
+          {
+            "key": "events",
+            "value": [
+              1,
+              26,
+              1
+            ],
+            "ms": 456
+          },
+          {
+            "key": "learn",
+            "value": [
+              1,
+              1
+            ],
+            "ms": 249
+          },
+          {
+            "key": "courses",
+            "value": [
+              true,
+              false,
+              false
+            ],
+            "ms": 298
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              872,
+              1,
+              1
+            ],
+            "ms": 694
+          }
+        ],
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeReads": 5,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true,
+      "networkAggregate": {
+        "population": 5,
+        "nativeOwnRead": 5,
+        "postAttempts": 0,
+        "roles": [
+          "A"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 5
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "guest-after-A-signout",
+      "status": "PASS",
+      "eventFrames": [
+        {
+          "key": "events",
+          "value": [
+            0,
+            26,
+            0
+          ],
+          "ms": 475
+        },
+        {
+          "key": "events",
+          "value": [
+            4,
+            26,
+            7
+          ],
+          "ms": 611
+        }
+      ],
+      "gatedRoutes": 3,
+      "noGuestLearningServiceCalls": true,
+      "privateUiAbsent": true,
+      "legacyFixtureUnchanged": true,
+      "courseKey": true,
+      "puzzleKey": true,
+      "lastUpdateKey": true,
+      "browser": {
+        "available": false
+      }
+    },
+    {
+      "id": "observer-tab-signout",
+      "status": "PASS",
+      "secondTabGated": true
+    },
+    {
+      "id": "B-after-switch",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "lobby": [
+          2,
+          26,
+          2,
+          2,
+          18
+        ],
+        "events": [
+          2,
+          26,
+          2
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              2,
+              26,
+              2,
+              2,
+              18
+            ],
+            "ms": 6453
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 656
+          },
+          {
+            "key": "events",
+            "value": [
+              2,
+              26,
+              2
+            ],
+            "ms": 757
+          },
+          {
+            "key": "learn",
+            "value": [
+              2,
+              2
+            ],
+            "ms": 282
+          },
+          {
+            "key": "courses",
+            "value": [
+              false,
+              true,
+              true
+            ],
+            "ms": 336
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              1050,
+              2,
+              2
+            ],
+            "ms": 659
+          }
+        ],
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeReads": 6,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true,
+      "networkAggregate": {
+        "population": 6,
+        "nativeOwnRead": 6,
+        "postAttempts": 0,
+        "roles": [
+          "B"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 6
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "B-after-switch-reload",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "lobby": [
+          2,
+          26,
+          2,
+          2,
+          18
+        ],
+        "events": [
+          2,
+          26,
+          2
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              2,
+              26,
+              2,
+              2,
+              18
+            ],
+            "ms": 2734
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 184
+          },
+          {
+            "key": "events",
+            "value": [
+              2,
+              26,
+              2
+            ],
+            "ms": 312
+          },
+          {
+            "key": "learn",
+            "value": [
+              2,
+              2
+            ],
+            "ms": 221
+          },
+          {
+            "key": "courses",
+            "value": [
+              false,
+              true,
+              true
+            ],
+            "ms": 320
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              1050,
+              2,
+              2
+            ],
+            "ms": 361
+          }
+        ],
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeReads": 5,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true,
+      "networkAggregate": {
+        "population": 5,
+        "nativeOwnRead": 5,
+        "postAttempts": 0,
+        "roles": [
+          "B"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 5
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "B-RENDER-FROM-START",
+      "status": "PASS",
+      "role": "B",
+      "observedSamples": 1,
+      "precedingOwnerFrameCount": 0,
+      "expectedOwnerFrameCount": 1
+    },
+    {
+      "id": "observer-tab-B",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "lobby": [
+          2,
+          26,
+          2,
+          2,
+          18
+        ],
+        "events": [
+          2,
+          26,
+          2
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              2,
+              26,
+              2,
+              2,
+              18
+            ],
+            "ms": 962
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 207
+          },
+          {
+            "key": "events",
+            "value": [
+              2,
+              26,
+              2
+            ],
+            "ms": 333
+          },
+          {
+            "key": "learn",
+            "value": [
+              2,
+              2
+            ],
+            "ms": 373
+          },
+          {
+            "key": "courses",
+            "value": [
+              false,
+              true,
+              true
+            ],
+            "ms": 842
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              1050,
+              2,
+              2
+            ],
+            "ms": 316
+          }
+        ],
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeReads": 5,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true,
+      "networkAggregate": {
+        "population": 5,
+        "nativeOwnRead": 5,
+        "postAttempts": 0,
+        "roles": [
+          "B"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 4
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "A-return",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "lobby": [
+          1,
+          26,
+          1,
+          1,
+          18
+        ],
+        "events": [
+          1,
+          26,
+          1
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              1,
+              26,
+              1,
+              1,
+              18
+            ],
+            "ms": 2465
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 246
+          },
+          {
+            "key": "events",
+            "value": [
+              1,
+              26,
+              1
+            ],
+            "ms": 462
+          },
+          {
+            "key": "learn",
+            "value": [
+              1,
+              1
+            ],
+            "ms": 259
+          },
+          {
+            "key": "courses",
+            "value": [
+              true,
+              false,
+              false
+            ],
+            "ms": 312
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              872,
+              1,
+              1
+            ],
+            "ms": 314
+          }
+        ],
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeReads": 6,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true,
+      "networkAggregate": {
+        "population": 6,
+        "nativeOwnRead": 6,
+        "postAttempts": 0,
+        "roles": [
+          "A"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 6
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "observer-tab-A-return",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "lobby": [
+          1,
+          26,
+          1,
+          1,
+          18
+        ],
+        "events": [
+          1,
+          26,
+          1
+        ],
+        "frames": [
+          {
+            "key": "lobby",
+            "value": [
+              1,
+              26,
+              1,
+              1,
+              18
+            ],
+            "ms": 676
+          },
+          {
+            "key": "events",
+            "value": [
+              0,
+              26,
+              0
+            ],
+            "ms": 291
+          },
+          {
+            "key": "events",
+            "value": [
+              1,
+              26,
+              1
+            ],
+            "ms": 427
+          },
+          {
+            "key": "learn",
+            "value": [
+              1,
+              1
+            ],
+            "ms": 251
+          },
+          {
+            "key": "courses",
+            "value": [
+              true,
+              false,
+              false
+            ],
+            "ms": 266
+          },
+          {
+            "key": "puzzles",
+            "value": [
+              872,
+              1,
+              1
+            ],
+            "ms": 276
+          }
+        ],
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeReads": 5,
+      "nativeWrites": 0,
+      "expectedUI": true,
+      "foreignFrames": 0,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true,
+      "networkAggregate": {
+        "population": 5,
+        "nativeOwnRead": 5,
+        "postAttempts": 0,
+        "roles": [
+          "A"
+        ],
+        "http": [
+          200
+        ],
+        "readOwnExact": 5
+      },
+      "nativeDbAccountRowsUnchanged": true
+    },
+    {
+      "id": "LEGITIMATE-OWNER-SAVE",
+      "status": "PASS",
+      "http": 201,
+      "nativeSavesForwarded": 1,
+      "expectedRowCount": 1,
+      "otherFixturesUnchanged": true
+    }
+  ],
+  "plan": {
+    "authAccounts": 3,
+    "chromeContexts": 4,
+    "ordinarySameProfileTransfers": 1,
+    "plannedIfSafeReturn": 1,
+    "cleanReloads": 2,
+    "ordinaryGuestChecks": 2,
+    "artificialBrowserWrites": 0
+  },
+  "environment": {
+    "sourceTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+    "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "migrations": 34,
+    "kind": "Windows Docker Desktop, Chrome headless, real GoTrue/PostgREST/PostgreSQL"
+  },
+  "chromeVersion": "159.0.8154.60",
+  "step": "shop shell",
+  "menuDiag": {
+    "path": "/menu",
+    "menu": 4,
+    "gate": 0
+  },
+  "writeScope": {
+    "nativeSavesForwarded": 1,
+    "blockedAttempts": 0,
+    "attempts": [
+      {
+        "purpose": "own-control",
+        "ownSession": true,
+        "exactAllowedFixture": true
+      }
+    ]
+  },
+  "finalNativeDb": {
+    "A": {
+      "available": true,
+      "lessons": 1,
+      "puzzles": 1,
+      "lessonFromA": 1,
+      "lessonFromB": 0,
+      "puzzleFromA": 1,
+      "puzzleFromB": 0,
+      "exactA": true,
+      "exactB": false,
+      "defaultStats": false,
+      "puzzleStatsMatchA": true,
+      "puzzleStatsMatchB": false
+    },
+    "B": {
+      "available": true,
+      "lessons": 2,
+      "puzzles": 2,
+      "lessonFromA": 0,
+      "lessonFromB": 2,
+      "puzzleFromA": 0,
+      "puzzleFromB": 2,
+      "exactA": false,
+      "exactB": true,
+      "defaultStats": false,
+      "puzzleStatsMatchA": false,
+      "puzzleStatsMatchB": true
+    }
+  },
+  "finished": true
+}

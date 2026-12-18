@@ -1,0 +1,43 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "auth": "GoTrue 2.199.0 native",
+  "inbox": "Mailpit 1.31.3 local only",
+  "checks": [
+    {
+      "id": "G2-form-before-session",
+      "status": "PASS",
+      "refreshSeen": 1,
+      "refreshHeld": true,
+      "enabled": true,
+      "signupRequests": 0
+    },
+    {
+      "id": "G2-form-after-session",
+      "status": "PASS",
+      "displayNameKept": true,
+      "emailKept": true,
+      "passwordKept": true,
+      "focusKept": true,
+      "submitEnabled": true,
+      "signupRequests": 0,
+      "nativeRefreshHttp": 400,
+      "nativeSessionCleared": true
+    },
+    {
+      "id": "G2-submit",
+      "status": "PASS",
+      "signupRequests": 1,
+      "signupToNative": 1,
+      "disabledDuringSubmit": true,
+      "nativeHttp": 200,
+      "localInboxTotal": 1,
+      "exactRecipientCount": 1,
+      "nativeAccountCount": 1,
+      "unconfirmedCount": 1,
+      "confirmationNotice": true
+    }
+  ],
+  "chrome": "159.0.8154.60",
+  "finished": true
+}

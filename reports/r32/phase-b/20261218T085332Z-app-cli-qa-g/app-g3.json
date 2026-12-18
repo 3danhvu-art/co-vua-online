@@ -1,0 +1,198 @@
+{
+  "planned": "one authorized, fresh UI confirmation at fixture price 32,800; no replay or reload",
+  "scope": "Windows isolated disposable DB34 Chrome",
+  "webTree": "ee62e09515a504e26c1ea681a9da364629c75223",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "checks": [
+    {
+      "name": "initial-economy",
+      "status": "PASS",
+      "wallet": 60000,
+      "ledgerRows": 1,
+      "itemRows": 0,
+      "skinRows": 0
+    },
+    {
+      "name": "original-quote",
+      "status": "PASS",
+      "quoteHttp": 200,
+      "originalPrice": 32000,
+      "revision": 1,
+      "valid": true,
+      "confirmationEnabled": true
+    },
+    {
+      "name": "only-price-changed",
+      "status": "PASS",
+      "itemsChanged": 1,
+      "priceAdjustment": 1000,
+      "oldPrice": 32000,
+      "freshPrice": 32800,
+      "quoteCurrent": true,
+      "entitlementsUnchanged": true,
+      "modeUnchanged": true
+    },
+    {
+      "name": "fresh-quote",
+      "status": "PASS",
+      "freshPrice": 32800,
+      "displayedFreshPrice": true,
+      "quoteCurrent": true,
+      "readOnly": true,
+      "sameRevision": true
+    },
+    {
+      "name": "pre-submit-observer-ready",
+      "status": "PASS",
+      "wallet": 60000,
+      "bundleOwned": false,
+      "ownedParts": 0,
+      "ownedExtras": 0,
+      "receiptVisible": false,
+      "receiptDebit": 0,
+      "receiptAmountNotice": false,
+      "receiptGrants": 0,
+      "purchaseError": false
+    },
+    {
+      "name": "fresh-checkout",
+      "status": "PASS",
+      "http": 200,
+      "receiptStatus": "committed",
+      "receiptMatched": true,
+      "wallet": 27200,
+      "ledgerRowsAdded": 1,
+      "debit": -32800,
+      "itemRows": 6,
+      "skinRows": 1,
+      "newCheckoutRows": 1
+    },
+    {
+      "name": "receipt-once",
+      "status": "PASS",
+      "nativeReceiptRows": 1,
+      "checkoutRequests": 1
+    },
+    {
+      "name": "same-document-post-checkout-dom",
+      "status": "PASS",
+      "wallet": 27200,
+      "bundleOwned": true,
+      "ownedParts": 4,
+      "ownedExtras": 2,
+      "receiptVisible": true,
+      "receiptDebit": 32800,
+      "receiptAmountNotice": true,
+      "receiptGrants": 6,
+      "purchaseError": false
+    }
+  ],
+  "finished": true,
+  "chrome": "159.0.8154.60",
+  "preSubmitDom": {
+    "wallet": 60000,
+    "bundleOwned": false,
+    "ownedParts": 0,
+    "ownedExtras": 0,
+    "receiptVisible": false,
+    "receiptDebit": 0,
+    "receiptAmountNotice": false,
+    "receiptGrants": 0,
+    "purchaseError": false
+  },
+  "browser": {
+    "atRest": {
+      "wallet": 27200,
+      "bundleOwned": true,
+      "ownedParts": 4,
+      "ownedExtras": 2,
+      "receiptVisible": true,
+      "receiptDebit": 32800,
+      "receiptAmountNotice": true,
+      "receiptGrants": 6,
+      "purchaseError": false
+    },
+    "samples": [
+      {
+        "offsetMs": 0,
+        "wallet": 60000,
+        "bundleOwned": false,
+        "ownedParts": 0,
+        "ownedExtras": 0,
+        "receiptVisible": false,
+        "receiptDebit": 0,
+        "receiptAmountNotice": false,
+        "receiptGrants": 0,
+        "purchaseError": false
+      },
+      {
+        "offsetMs": 42,
+        "wallet": 60000,
+        "bundleOwned": false,
+        "ownedParts": 0,
+        "ownedExtras": 0,
+        "receiptVisible": true,
+        "receiptDebit": 0,
+        "receiptAmountNotice": false,
+        "receiptGrants": 0,
+        "purchaseError": false
+      },
+      {
+        "offsetMs": 92,
+        "wallet": 60000,
+        "bundleOwned": false,
+        "ownedParts": 0,
+        "ownedExtras": 0,
+        "receiptVisible": true,
+        "receiptDebit": 32800,
+        "receiptAmountNotice": true,
+        "receiptGrants": 6,
+        "purchaseError": false
+      },
+      {
+        "offsetMs": 115,
+        "wallet": 27200,
+        "bundleOwned": false,
+        "ownedParts": 0,
+        "ownedExtras": 0,
+        "receiptVisible": true,
+        "receiptDebit": 32800,
+        "receiptAmountNotice": true,
+        "receiptGrants": 6,
+        "purchaseError": false
+      },
+      {
+        "offsetMs": 195,
+        "wallet": 27200,
+        "bundleOwned": true,
+        "ownedParts": 4,
+        "ownedExtras": 2,
+        "receiptVisible": true,
+        "receiptDebit": 32800,
+        "receiptAmountNotice": true,
+        "receiptGrants": 6,
+        "purchaseError": false
+      }
+    ],
+    "navigationCount": 0,
+    "originalPage": true,
+    "observationWindowMs": 8000
+  },
+  "requests": [
+    {
+      "route": "get_shop_quote",
+      "http": 200,
+      "status": "quoted"
+    },
+    {
+      "route": "get_shop_quote",
+      "http": 200,
+      "status": "quoted"
+    },
+    {
+      "route": "checkout_shop_quote_v2",
+      "http": 200,
+      "status": "committed"
+    }
+  ]
+}
