@@ -1,0 +1,10 @@
+fixture	move	actual_plies	grid_identity_count	animation	target	square	board_identity	target_identity
+weird-diag	e2-e4	1	1	wcb-slide	SPAN:wcb-piece slide	e4	1	2
+weird-diag	e2-e4	1	1	wcb-slide	SPAN:wcb-piece slide	e4	1	2
+weird-diag	d7-d5	2	1	wcb-slide	SPAN:wcb-piece slide	d5	1	3
+weird-diag	d7-d5	2	1	wcb-slide	SPAN:wcb-piece slide	d5	1	3
+weird-diag	e4-d5	3	1	wcb-slide	SPAN:wcb-piece slide	d5	1	4
+weird-diag	e4-d5	3	1	wcb-slide	SPAN:wcb-piece slide	d5	1	4
+weird-locked	e2-e4	1	1	wcb-slide	SPAN:wcb-piece slide	e4	1	2
+weird-locked	d7-d5	2	1	wcb-slide	SPAN:wcb-piece slide	d5	1	3
+weird-locked	e4-d5	3	1	wcb-slide	SPAN:wcb-piece slide	d5	1	4

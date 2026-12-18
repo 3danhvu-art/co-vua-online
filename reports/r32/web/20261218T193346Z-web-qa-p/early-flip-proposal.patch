@@ -1,0 +1,57 @@
+diff --git a/web/src/game/useTurnOrientation.test.ts b/web/src/game/useTurnOrientation.test.ts
+index aa7cdaf..6fb0a95 100644
+--- a/web/src/game/useTurnOrientation.test.ts
++++ b/web/src/game/useTurnOrientation.test.ts
+@@ -36,4 +36,16 @@ describe('useTurnOrientation', () => {
+     view.rerender({ turn: 'b' });
+     expect(view.result.current[0]).toBe('white');
+   });
++  it('keeps an early manual flip across the outstanding follow timer; subsequent real turns still follow', () => {
++    vi.useFakeTimers();
++    const hook = renderHook(({ turn }) => useTurnOrientation(turn, true, 450), { initialProps: { turn: 'w' as 'w' | 'b' } });
++    act(() => { vi.advanceTimersByTime(60); hook.result.current[1](); });
++    act(() => vi.advanceTimersByTime(500));
++    expect(hook.result.current[0]).toBe('black');
++    hook.rerender({ turn: 'b' });
++    act(() => vi.advanceTimersByTime(450));
++    hook.rerender({ turn: 'w' });
++    act(() => vi.advanceTimersByTime(450));
++    expect(hook.result.current[0]).toBe('white');
++  });
+ });
+diff --git a/web/src/game/useTurnOrientation.ts b/web/src/game/useTurnOrientation.ts
+index 33b04fe..f0f70f4 100644
+--- a/web/src/game/useTurnOrientation.ts
++++ b/web/src/game/useTurnOrientation.ts
+@@ -1,4 +1,4 @@
+-import { useCallback, useEffect, useState } from 'react';
++import { useCallback, useEffect, useRef, useState } from 'react';
+ 
+ export type Orientation = 'white' | 'black';
+ type Side = 'w' | 'b';
+@@ -15,16 +15,22 @@ export function useTurnOrientation(turn: Side, follow: boolean, delayMs = 0) {
+   const target: Orientation = turn === 'w' ? 'white' : 'black';
+   const [orientation, setOrientation] = useState<Orientation>(() => (follow ? target : 'white'));
+ 
++  const pending = useRef<number | undefined>(undefined);
+   useEffect(() => {
+     if (!follow) return;
+     if (delayMs <= 0) {
+       setOrientation(target);
+       return;
+     }
+-    const timer = window.setTimeout(() => setOrientation(target), delayMs);
+-    return () => window.clearTimeout(timer);
++    const timer = window.setTimeout(() => { pending.current = undefined; setOrientation(target); }, delayMs);
++    pending.current = timer;
++    return () => { window.clearTimeout(timer); pending.current = undefined; };
+   }, [target, follow, delayMs]);
+ 
+-  const flip = useCallback(() => setOrientation((side) => (side === 'white' ? 'black' : 'white')), []);
++  const flip = useCallback(() => {
++    window.clearTimeout(pending.current);
++    pending.current = undefined;
++    setOrientation((side) => (side === 'white' ? 'black' : 'white'));
++  }, []);
+   return [orientation, flip] as const;
+ }

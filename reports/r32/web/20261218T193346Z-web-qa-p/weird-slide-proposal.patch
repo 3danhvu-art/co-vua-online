@@ -1,0 +1,29 @@
+diff --git a/web/src/ui/board.tsx b/web/src/ui/board.tsx
+index 0cafdfd..d5b996f 100644
+--- a/web/src/ui/board.tsx
++++ b/web/src/ui/board.tsx
+@@ -1,3 +1,4 @@
++import { useEffect } from 'react';
+ import { playSfx } from '../audio/soundManager';
+ import { useLocale } from '../i18n/LocaleProvider';
+ /**
+@@ -117,6 +118,8 @@ export default function PixelBoard({
+   const horrorficPieces = own === HORRORFIC;
+   const horrorficFrame = frameSkin === HORRORFIC;
+   const landing = useOneShot(fx?.id);
++  const [finishedSlide, setFinishedSlide] = useState<number | null>(null);
++  useEffect(() => { if (fx == null) setFinishedSlide(null); }, [fx]);
+   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
+   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
+   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
+@@ -310,7 +313,9 @@ export default function PixelBoard({
+                 <NguyetEvent key={`nguyet-origin:${nguyetShot.token}`} shot={nguyetShot} facing={orientation} origin />}
+               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
+               {piece && (
+-                <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
++                <span data-far={piece[0] !== orientation || undefined} onAnimationEnd={(event) => {
++                  if (landingMove && event.target === event.currentTarget && event.animationName === 'wcb-slide') setFinishedSlide(landingMove.id);
++                }} className={`wcb-piece${landingMove && finishedSlide !== landingMove.id ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
+                   {pieceSkin === NGUYET_NHAT
+                     ? <NguyetPiece code={piece} className="px" square={sq}
+                       motion={prefs.motion && !viewing && !result && nguyetShot?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />

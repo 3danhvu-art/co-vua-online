@@ -1,0 +1,39 @@
+run	method	exit	filtered_result
+base-ctrl-65	local Chromium	1	Controlled DOM click: {"click":132,"orientation":[[0,"white"],[562,"black"],[970,"white"],[1565,"white"]],"done":true}
+base-ctrl-950-recover	local Chromium	0	Controlled DOM click: {"click":950,"orientation":[[0,"white"],[1496,"black"],[2459,"black"]],"done":true}
+base-ctrl-950	local Chromium	1	SETUP FAIL: another Vite process held same checkout; separate trace preserved
+classic-base-unit	Vitest/jsdom	1	FAIL 1/5: manual early flip reverts; 4 existing tests PASS
+classic-fix-fast	local Chromium	0	1 passed (8.7s)
+classic-fix-settled	local Chromium	1	SETUP FAIL: another Vite process held same checkout; separate trace preserved
+classicfix-build	build	0	build completed
+classicfix-ctrl-65-recover	local Chromium	0	Controlled DOM click: {"click":204,"orientation":[[0,"white"],[1498,"black"],[1580,"black"]],"done":true}
+classicfix-ctrl-65	local Chromium	1	SETUP FAIL: another Vite process held same checkout; separate trace preserved
+classicfix-ctrl-950	local Chromium	0	Controlled DOM click: {"click":951,"orientation":[[0,"white"],[1352,"black"],[2456,"black"]],"done":true}
+classicfix-unit	Vitest/jsdom	0	5 passed (5)
+d2-build	build	0	build completed
+d2-guide-full	local Chromium	0	1 passed (21.6s)
+d2-guide-simple	local Chromium	0	1 passed (16.0s)
+d2-supp-v2	Node synthetic table	0	PASS before/after latest 50, 25 per color, 4-ply replay, error vs empty
+d2-supp	Node synthetic table	1	FAIL fixture builder: missing type-only terminal chain; supplemental v2 retained separately
+d2-surfaces	local Chromium	1	FAIL supplemental navigator expected 28 across all categories; received 34; neither candidate guest hub failed; original Guide tests run separately
+d2-tests	Vitest/jsdom	0	11 passed (11)
+f1-build	build	0	build completed
+f1-guide-full	local Chromium	0	1 passed (22.0s)
+f1-guide-simple	local Chromium	0	1 passed (16.2s)
+f1-surfaces	local Chromium	1	FAIL supplemental navigator expected 28 across all categories; received 34; neither candidate guest hub failed; original Guide tests run separately
+f1-tests	Vitest/jsdom	0	85 passed (85)
+flip-base-settled	local Chromium	1	SETUP FAIL: another Vite process held same checkout; separate trace preserved
+flip-diag	local Chromium	1	delayed real Playwright click landed +715 ms and held Black; second context setup failed
+guest	local Chromium	0	1 passed (19.8s)
+guide-full-desktop	local Chromium	0	1 passed (27.9s)
+guide-simple-desktop	local Chromium	0	1 passed (15.1s)
+guide	local Chromium	1	2 PASS at 360; 2 setup FAIL at 1080 (browser closed after prior context); each desktop case separately executed
+weird-diag	local Chromium	0	See motion-events.tsv, separate directory for this trace
+weird-fix-final	local Chromium	0	1 passed (22.1s)
+weird-fix-stock	local Chromium	1	FAIL first proposal draft: missing import; final revision separate
+weird-locked	local Chromium	0	See motion-events.tsv, separate directory for this trace
+weird-original	local Chromium	1	FAIL original assertion at second move: two expected vs four wcb-slide starts
+weirdfix-build	build	0	build completed
+loopback setup first	environment	1	netlink setup refused; subsequently verified loopback-only with no external IPv4 route
+target schema / real PostgREST / mixed version remote write	Web lane	NOT RUN	needs separate target authorization and independent App evidence
+fresh full Vitest suite for each release candidate	coordinator previously ran, not repeated	NOT RUN	see pinned review for prior totals; Web ran focused and additional checks only

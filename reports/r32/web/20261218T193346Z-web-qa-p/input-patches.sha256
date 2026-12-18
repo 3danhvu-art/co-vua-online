@@ -1,0 +1,8 @@
+c54fe8d80b470266f12fd3d73f511c60e47db3aef36481d2d1612ce3a6f27f76  d2-history-projection-test-only.patch
+2e429fabb901f931ce0bd0b34e199490a25b6c4e2b6e6222c94980e3fc6a26ca  d2-history-projection-web.patch
+63c5c12b9b87c6034637c6ceee742a44024fe5e688c99e091fe8bb1eb471e805  web-f1-learning-scope-test-only.patch
+797a39ef3947000a95ba3ae52e9fa0ee9247fa292473f0d39d6323ad822b0ace  web-f1-learning-scope.patch
+b0ba2d7d6e401d98328d55084fea3c105dd49df1abfbd8773475476d057b3702  web-f1a-auth-shell-test-only.patch
+9e26251e4b1331a404d83966e05426fba629b7baba5c8b1ad4bb8def9ac0e57a  web-f1a-auth-shell.patch
+b497cc92564b1e6e032abcd344db3d047d26719b4ba3533a348ff49b9cc954b7  web-g1-owned-fixture-test-only.patch
+48da2e418f33e92636dfdff1158011c177bf9a6f961830e8cd89a2c24680e324  web-g2-learning-surfaces-test-only.patch
