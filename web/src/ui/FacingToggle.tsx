@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
 
-const key = 'wc-local-facing';
+import { browserStorageKey } from '../beta/storageScope';
+
+const key = browserStorageKey('wc-local-facing');
 const listeners = new Set<() => void>();
 // Used only when the browser blocks storage, so the switch still works for this visit.
 let fallback = false;

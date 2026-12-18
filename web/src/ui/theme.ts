@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { skinTheme } from './skin';
+import { browserStorageKey } from '../beta/storageScope';
 
 export type Theme = 'dark' | 'light';
 export type ThemeChoice = Theme | 'system';
 
-const KEY = 'wc-theme';
+const KEY = browserStorageKey('wc-theme');
 
 export function systemTheme(): Theme {
   return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
