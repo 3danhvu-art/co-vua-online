@@ -1,0 +1,10 @@
+Chromium 158.0.8127.0; Node 22.24.0; Playwright 1.65.2; one sequential Chromium per batch, new browser context per case.
+paired: 24 scenarios completed, 0 setup errors, exit 0. Exit reflects completion, not that all UI criteria passed.
+  base chest: n=8, opener native close=4, first closed=4, +250ms=4, legacy both actions=4, raw directional PASS=0.
+  base ledger: n=4, opener native close=4, first closed=4, +250ms=4, legacy both actions=4, raw directional PASS=4.
+  proposal chest: n=8, opener native close=6, first closed=6, +250ms=8, legacy both actions=4, raw directional PASS=0.
+  proposal ledger: n=4, opener native close=4, first closed=4, +250ms=4, legacy both actions=4, raw directional PASS=4.
+semantic: 8 scenarios completed, 0 setup errors, exit 0. Exit reflects completion, not that all UI criteria passed.
+  base chest: n=4, opener native close=4, first closed=4, +250ms=4, legacy both actions=4, raw directional PASS=4.
+  proposal chest: n=4, opener native close=4, first closed=4, +250ms=4, legacy both actions=1, raw directional PASS=4.
+QA A six-step original 26/28 on both trees, both exit 1. Original evidence not rerun or modified during WEB-B1.

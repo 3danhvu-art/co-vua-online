@@ -1,0 +1,354 @@
+{
+  "chromium": "158.0.8127.0",
+  "tree": "5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7",
+  "attempts": [
+    {
+      "attempt": 1,
+      "controlled_order": "PASS",
+      "immediate_original_style_checkpoint": "PASS",
+      "first_mutation_snapshot_open_at_pause": true,
+      "first_mutation_snapshot_disabled_when_open": true,
+      "pause_to_close_dom_ms": 24.5,
+      "close_to_receipt_dom_ms": 64.1,
+      "quotes": 1,
+      "checkout": 1,
+      "read_receipt_rpc": 0,
+      "legacy_or_resolver": 0,
+      "grants": 1,
+      "owner_quote_request_match": true,
+      "ledger": [
+        -2400,
+        25
+      ],
+      "wallet": 57625,
+      "fixture_trace": [
+        {
+          "event": "ordinary_checkout_mock_committed_response_held",
+          "ms": 1539.48
+        },
+        {
+          "event": "pause_selected",
+          "ms": 1591.74
+        },
+        {
+          "event": "paused_rpc_sent",
+          "ms": 1649.35
+        },
+        {
+          "event": "browser_verified_paused_modal_closed_reply_held",
+          "ms": 1797.66
+        },
+        {
+          "event": "separate_fixture_credit",
+          "ms": 1797.73
+        },
+        {
+          "event": "checkout_response_sent",
+          "ms": 1798.1
+        },
+        {
+          "event": "browser_verified_original_receipt_and_current_wallet",
+          "ms": 1868.81
+        }
+      ],
+      "dom_trace": [
+        {
+          "ms": 1.1,
+          "pause": false,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 164,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 246.2,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": false,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 369.4,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 596.6,
+          "pause": true,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 621.1,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 685.2,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": true,
+          "wallet": false
+        },
+        {
+          "ms": 717.2,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": true,
+          "wallet": true
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "controlled_order": "PASS",
+      "immediate_original_style_checkpoint": "PASS",
+      "first_mutation_snapshot_open_at_pause": true,
+      "first_mutation_snapshot_disabled_when_open": true,
+      "pause_to_close_dom_ms": 1.6,
+      "close_to_receipt_dom_ms": 171.6,
+      "quotes": 1,
+      "checkout": 1,
+      "read_receipt_rpc": 0,
+      "legacy_or_resolver": 0,
+      "grants": 1,
+      "owner_quote_request_match": true,
+      "ledger": [
+        -2400,
+        25
+      ],
+      "wallet": 57625,
+      "fixture_trace": [
+        {
+          "event": "ordinary_checkout_mock_committed_response_held",
+          "ms": 1561.55
+        },
+        {
+          "event": "pause_selected",
+          "ms": 1587.41
+        },
+        {
+          "event": "paused_rpc_sent",
+          "ms": 1640.7
+        },
+        {
+          "event": "browser_verified_paused_modal_closed_reply_held",
+          "ms": 1808.69
+        },
+        {
+          "event": "separate_fixture_credit",
+          "ms": 1808.69
+        },
+        {
+          "event": "checkout_response_sent",
+          "ms": 1809.05
+        },
+        {
+          "event": "browser_verified_original_receipt_and_current_wallet",
+          "ms": 1876.19
+        }
+      ],
+      "dom_trace": [
+        {
+          "ms": 0.7,
+          "pause": false,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 84.6,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 106.3,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": false,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 405.7,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 547.2,
+          "pause": true,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 548.8,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 720.4,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": true,
+          "wallet": false
+        },
+        {
+          "ms": 746.9,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": true,
+          "wallet": true
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "controlled_order": "PASS",
+      "immediate_original_style_checkpoint": "PASS",
+      "first_mutation_snapshot_open_at_pause": true,
+      "first_mutation_snapshot_disabled_when_open": true,
+      "pause_to_close_dom_ms": 2.6,
+      "close_to_receipt_dom_ms": 145.6,
+      "quotes": 1,
+      "checkout": 1,
+      "read_receipt_rpc": 0,
+      "legacy_or_resolver": 0,
+      "grants": 1,
+      "owner_quote_request_match": true,
+      "ledger": [
+        -2400,
+        25
+      ],
+      "wallet": 57625,
+      "fixture_trace": [
+        {
+          "event": "ordinary_checkout_mock_committed_response_held",
+          "ms": 1802.08
+        },
+        {
+          "event": "pause_selected",
+          "ms": 1842.33
+        },
+        {
+          "event": "paused_rpc_sent",
+          "ms": 1887.59
+        },
+        {
+          "event": "browser_verified_paused_modal_closed_reply_held",
+          "ms": 2093.68
+        },
+        {
+          "event": "separate_fixture_credit",
+          "ms": 2093.69
+        },
+        {
+          "event": "checkout_response_sent",
+          "ms": 2093.93
+        },
+        {
+          "event": "browser_verified_original_receipt_and_current_wallet",
+          "ms": 2177.33
+        }
+      ],
+      "dom_trace": [
+        {
+          "ms": 3.1,
+          "pause": false,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 132.9,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 158.9,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": false,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 451,
+          "pause": false,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 643.7,
+          "pause": true,
+          "dialogOpen": true,
+          "dialogBuyDisabled": true,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 646.3,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": false,
+          "wallet": false
+        },
+        {
+          "ms": 791.9,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": true,
+          "wallet": false
+        },
+        {
+          "ms": 850,
+          "pause": true,
+          "dialogOpen": false,
+          "dialogBuyDisabled": null,
+          "receipt": true,
+          "wallet": true
+        }
+      ]
+    }
+  ]
+}

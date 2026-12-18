@@ -1,0 +1,18 @@
+baseline_tree=15af7511d2db3d0926220da6e632bd6c5240b0d0
+proposal_tree=5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7
+baseline and final published inputs reused read-only from QA A, both built with identical loopback config, previous build exits 0/0.
+baseline asset manifests (index and main entry):
+c8d0988434e6c92cb74db235d7794ed980a6b5c4836783d10d56557d2d4af20c  index.html
+ddf88fb9d3a935b0a5d77ed3d0362e8f62bcf5f00556027ea39ca27a23edbe13  assets/app-CV8p7e3b.js
+final asset manifests (index and main entry):
+14f60f773d1daee8161ebc452aec3a13cac5b6c3136f2284e076ba7cb7cb717f  index.html
+e12b67069244346b49d7c0c93d62c4c5dd243aec64c7f20d22eb4da0efeadbd3  assets/app-BHixAjD_.js
+Archived six-step/diagnostic harness hashes unchanged (not run or edited in WEB-B1):
+e00a5dfcc784d099a16f31a397924de3149d111a9ffa86b117dbf2b9d861ecd2  responsive-first.qa.cjs
+acfc85f7e682f2e434844e47e0674943eb808ceda3786cc7c25cd184dcb4eb65  responsive.qa.cjs
+Prior original archived browser 25/28 (exit 1); prior QA A initial recheck 26/28 base and candidate, both exit 1; prior QA A diagnostic 28/28 proposal exit 0. Preserve independently.
+WEB-B1 plan and independent harness SHA-256 before execution:
+6aa3f53652471afbc3e934cae5315370aadca1d440d7583895bced6683183f98  plan.tsv
+492b33f61f995ad2515f8e5802be5e246ea82fecd18ec9471982fab71d9434b1  web-b1-focus.qa.cjs
+33120d69ae5504e716fc3adb025d4c37c39d03904b96a11220caff55217c28eb  semantic-diagnostic-plan.tsv
+eb0c0ca441ff1fcac7d3e8d82221b18cc31dcbd10f06a049a05ee8e61c769e20  web-b1-semantic.qa.cjs

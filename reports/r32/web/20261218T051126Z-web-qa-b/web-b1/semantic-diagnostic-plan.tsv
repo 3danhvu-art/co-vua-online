@@ -1,0 +1,6 @@
+property	fixed_diagnostic
+reason	first 24 cases reached both actions, but the captured summary DOM identity could expire during a normal reread; clarify whether OTHER_DIALOG_ELEMENT was the replacement summary
+scope	4 pairs: vi/de × expanded/collapsed × baseline/proposal; Escape only; one run each, distinct from first 24
+classification	Use whether active node matches current modal details > summary; retain original reference equality and connected flag separately
+actions	Run the same directional sample, then directly sample one Shift+Tab from verified dismiss anchor, reset the anchor and sample one Tab; do not click purchase or create a receipt
+limits	Unchanged pinned builds, same locale/viewport/mock and entirely loopback; no retries or new product criteria if the distinct measurement still misses the summary

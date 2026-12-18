@@ -1,0 +1,51 @@
+# qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: D2 native roles: profile communal, economic owner rows, participant-only replay
+ok 1 - D2 native roles: profile communal, economic owner rows, participant-only replay
+  ---
+  duration_ms: 1917.044499
+  type: 'test'
+  ...
+# D2_EVIDENCE {"paths":"read-only native fixture rows","result":{"profiles":{"selectedFields":["id","display_name","rating","created_at","name_changed_at","avatar","frame"],"seen":{"guest":"ACL_DENY","subject":1,"related":1,"unrelated":1}},"wallets":{"selectedFields":["user_id","balance","updated_at"],"seen":{"guest":"ACL_DENY","subject":1,"related":0,"unrelated":0}},"wpoint_ledger":{"selectedFields":["user_id","delta","balance_after","reason","ref","created_at"],"seen":{"guest":"ACL_DENY","subject":1,"related":0,"unrelated":0}},"user_skins":{"selectedFields":["user_id","skin_id","source"],"seen":{"guest":"ACL_DENY","subject":1,"related":0,"unrelated":0}},"user_items":{"selectedFields":["user_id","item_id","source"],"seen":{"guest":"ACL_DENY","subject":1,"related":0,"unrelated":0}},"games":{"selectedFields":["id","white_id","black_id","moves","reason","time_control","rated","settlement_status"],"seen":{"guest":"ACL_DENY","subject":1,"related":1,"unrelated":0}}}}
+# Subtest: D2 native social data: pair, chat, invite, block owner, event recipient
+ok 2 - D2 native social data: pair, chat, invite, block owner, event recipient
+  ---
+  duration_ms: 1454.881867
+  type: 'test'
+  ...
+# D2_EVIDENCE {"paths":"read-only native fixture rows","result":{"friendships":{"selectedFields":["user_a","user_b","requested_by","status","created_at","accepted_at"],"seen":{"guest":"ACL_DENY","subject":1,"related":1,"unrelated":0}},"direct_messages":{"selectedFields":["id","sender","recipient","body","created_at","read_at"],"seen":{"guest":"ACL_DENY","subject":1,"related":1,"unrelated":0}},"match_invites":{"selectedFields":["id","from_id","to_id","room_code","mode","rated","time_control","status","created_at","expires_at","responded_at"],"seen":{"guest":"ACL_DENY","subject":1,"related":1,"unrelated":0}},"user_blocks":{"selectedFields":["blocker","blocked","created_at"],"seen":{"guest":"ACL_DENY","subject":1,"related":0,"unrelated":0}},"social_events":{"selectedFields":["user_id","kind","actor_id","ref","created_at"],"seen":{"guest":"ACL_DENY","subject":1,"related":0,"unrelated":0}}}}
+# Subtest: D2 native social read RPCs: owner inbox, friend roster, recipient invite, search projection
+ok 3 - D2 native social read RPCs: owner inbox, friend roster, recipient invite, search projection
+  ---
+  duration_ms: 1616.198652
+  type: 'test'
+  ...
+# D2_EVIDENCE {"paths":"native RPC reads only","friendRoster":"related only","invites":"recipient pending and not expired","inboxCounts":"recipient only","blockedList":"blocker only","searchColumns":["user_id","display_name","rating","relation"],"searchRelated":"friend","searchUnrelated":"none","searchBothDirectionsExcludeBlockPair":true}
+# Subtest: D2 native ACL catalog: no anon/Auth application DML and distinguish row-wide column grants
+not ok 4 - D2 native ACL catalog: no anon/Auth application DML and distinguish row-wide column grants
+  ---
+  duration_ms: 1370.655118
+  type: 'test'
+  location: 'QA/publish/verify-d2-read.qa.cjs:102:1'
+  failureType: 'testCodeFailure'
+  error: 'function "public.social_emit(uuid,text,uuid)" does not exist'
+  code: '42883'
+  name: 'error'
+  stack: |-
+    QA/deps17/node_modules/pg/lib/client.js:694:17
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async rows (QA/publish/d2-qa-bootstrap.cjs:20:32)
+    async val (QA/publish/d2-qa-bootstrap.cjs:21:31)
+    async TestContext.<anonymous> (QA/publish/verify-d2-read.qa.cjs:152:16)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6591.622546

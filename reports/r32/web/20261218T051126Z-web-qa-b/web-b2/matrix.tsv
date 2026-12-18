@@ -1,0 +1,7 @@
+tree_label	tree	attempt	controlled_order	immediate_original_style_checkpoint	first_mutation_snapshot_open_at_pause	first_mutation_snapshot_disabled_when_open	pause_to_close_dom_ms	close_to_receipt_dom_ms	quotes	checkout	read_receipt_rpc	legacy_or_resolver	grants	ledger	wallet
+base	15af7511d2db3d0926220da6e632bd6c5240b0d0	1	PASS	PASS	True	True	1.1	67.7	1	1	0	0	1	[-2400, 25]	57625
+base	15af7511d2db3d0926220da6e632bd6c5240b0d0	2	PASS	PASS	True	True	1	125.5	1	1	0	0	1	[-2400, 25]	57625
+base	15af7511d2db3d0926220da6e632bd6c5240b0d0	3	PASS	PASS	True	True	3.3	61.6	1	1	0	0	1	[-2400, 25]	57625
+proposed	5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7	1	PASS	PASS	True	True	24.5	64.1	1	1	0	0	1	[-2400, 25]	57625
+proposed	5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7	2	PASS	PASS	True	True	1.6	171.6	1	1	0	0	1	[-2400, 25]	57625
+proposed	5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7	3	PASS	PASS	True	True	2.6	145.6	1	1	0	0	1	[-2400, 25]	57625

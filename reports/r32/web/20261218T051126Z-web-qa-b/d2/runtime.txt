@@ -1,0 +1,5 @@
+v22.24.0
+postgres (PostgreSQL) 17.12
+server_version_num=170012 (native assertions)
+durability=fsync/on synchronous_commit/on full_page_writes/on
+mode=isolated synthetic PG fixture; no Auth server/transport

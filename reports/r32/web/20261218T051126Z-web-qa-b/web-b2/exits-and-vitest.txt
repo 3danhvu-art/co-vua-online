@@ -1,0 +1,5 @@
+Historical FAIL remains recorded separately; these are new unmodified full Shop reruns.
+base: build_exit=0; shop_full_exit=0; shop_full=47/47; browser_exit=0; browser_attempts=3/3
+  ✓ src/shop/ShopPage.test.tsx > ShopPage > B3: a valid previously submitted receipt still updates the wallet and remains visible while paused 130ms
+proposed: build_exit=0; shop_full_exit=0; shop_full=55/55; browser_exit=0; browser_attempts=3/3
+  ✓ src/shop/ShopPage.test.tsx > ShopPage > B3: a valid previously submitted receipt still updates the wallet and remains visible while paused 109ms

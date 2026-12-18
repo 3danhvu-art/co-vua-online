@@ -1,0 +1,20 @@
+id	surface	guest	subject_or_owner	person_related	unrelated	fields_and_boundary	evidence
+D2-PROFILE	profiles	ACL_DENY	VISIBLE	VISIBLE	VISIBLE	13 readable columns incl ID/name/rating/equipment and created/name-change dates; no Auth email field	NATIVE_READ + ACL
+D2-WALLET	wallets	ACL_DENY	VISIBLE	NO_ROW	NO_ROW	owner ID/balance/update time; friend sharing not granted	NATIVE_READ + ACL
+D2-LEDGER	wpoint_ledger	ACL_DENY	VISIBLE	NO_ROW	NO_ROW	ledger ID/owner/amount/balance/reason/ref/time; private	NATIVE_READ + ACL
+D2-SKINS	user_skins	ACL_DENY	VISIBLE	NO_ROW	NO_ROW	owner/skin/source/grant time; distinct from visible profile equipped cosmetic	NATIVE_READ + ACL
+D2-ITEMS	user_items	ACL_DENY	VISIBLE	NO_ROW	NO_ROW	owner/item/source/acquisition time; distinct from communal catalogue	NATIVE_READ + ACL
+D2-REPLAY	games	ACL_DENY	VISIBLE	VISIBLE_IF_PLAYER	NO_ROW	26 columns allowed after row membership; projected fixture verifies SAN/clock/status, not internal values	NATIVE_READ + ACL
+D2-FRIEND	friendships	ACL_DENY	VISIBLE_IF_PAIR	VISIBLE_IF_PAIR	NO_ROW	pair/requester, status, dates	NATIVE_READ + ACL
+D2-DM	direct_messages	ACL_DENY	VISIBLE_IF_PARTY	VISIBLE_IF_PARTY	NO_ROW	message content and send/read metadata; past row access not conditioned on being a current friend	NATIVE_READ + ACL/source
+D2-INVITE	match_invites	ACL_DENY	VISIBLE_IF_PARTY	VISIBLE_IF_PARTY	NO_ROW	room code/settings/status/lifecycle; list RPC pending separately, no Socket.IO admission assertion	NATIVE_READ + ACL
+D2-BLOCK	user_blocks	ACL_DENY	VISIBLE_IF_BLOCKER	NO_ROW	NO_ROW	blocker and target, creation time; target cannot see blocker record	NATIVE_READ + ACL
+D2-EVENT	social_events	ACL_DENY	VISIBLE_IF_ADDRESSEE	NO_ROW	NO_ROW	event kind, actor/ref and time; actor alone not entitled	NATIVE_READ + ACL
+D2-SEARCH	search_players	ACL_DENY	SELF_EXCLUDED	COMMUNITY_SUMMARY_IF_NOT_BLOCKED	COMMUNITY_SUMMARY_IF_NOT_BLOCKED	ID/display name/rating/relation only; two-way block excluded in search RPC	NATIVE_RPC_READ + ACL
+D2-ROSTER	list_friends	ACL_DENY	OWN_ROSTER	OWN_ROSTER	OWN_EMPTY_FIXTURE	roster per signed-in caller; narrowed read assertions	NATIVE_RPC_READ + ACL
+D2-LIST-BLOCK	list_blocked	ACL_DENY	OWN_BLOCKS	NO_SUBJECT_ROW	NO_SUBJECT_ROW	block list per caller; blocked target not shown source block list	NATIVE_RPC_READ + ACL
+D2-LIST-INVITE	list_match_invites	ACL_DENY	RECIPIENT_ONLY	RECIPIENT_ONLY	NO_ROW	pending/unexpired/inbound & block filter; A sender does not see the fixture in this list	NATIVE_RPC_READ + STATIC_FILTER
+D2-INBOX	inbox_summary	ACL_DENY	OWN_COUNTS	OWN_COUNTS	NO_SUBJECT_COUNTS	counts for caller; positive recipient sees own 1 invite and 1 unread DM, unrelated sees own empty counts	NATIVE_RPC_READ + ACL
+D2-PERMS	client data modifications	ACL_DENY	NO_DIRECT_DML	NO_DIRECT_DML	NO_DIRECT_DML	11-table column/table ACL; function EXECUTE baseline only, no mutation behavior from client roles tested	NATIVE_CATALOG
+D2-REALTIME	actual publication and subscriber delivery	NOT_RUN	NOT_RUN	NOT_RUN	NOT_RUN	SQL publication conditional and client filters source-only; actual subscriber isolation NOT RUN	STATIC / NOT RUN
+D2-API-UI	GoTrue/PostgREST/Browser/Sockets	NOT_RUN	NOT_RUN	NOT_RUN	NOT_RUN	no inference from native row scope to exposed API/schema/production, App lane separate	NOT RUN

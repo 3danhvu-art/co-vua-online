@@ -1,0 +1,517 @@
+{
+  "first_run_pass_results": [
+    {
+      "paths": "read-only native fixture rows",
+      "result": {
+        "profiles": {
+          "selectedFields": [
+            "id",
+            "display_name",
+            "rating",
+            "created_at",
+            "name_changed_at",
+            "avatar",
+            "frame"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 1,
+            "unrelated": 1
+          }
+        },
+        "wallets": {
+          "selectedFields": [
+            "user_id",
+            "balance",
+            "updated_at"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 0,
+            "unrelated": 0
+          }
+        },
+        "wpoint_ledger": {
+          "selectedFields": [
+            "user_id",
+            "delta",
+            "balance_after",
+            "reason",
+            "ref",
+            "created_at"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 0,
+            "unrelated": 0
+          }
+        },
+        "user_skins": {
+          "selectedFields": [
+            "user_id",
+            "skin_id",
+            "source"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 0,
+            "unrelated": 0
+          }
+        },
+        "user_items": {
+          "selectedFields": [
+            "user_id",
+            "item_id",
+            "source"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 0,
+            "unrelated": 0
+          }
+        },
+        "games": {
+          "selectedFields": [
+            "id",
+            "white_id",
+            "black_id",
+            "moves",
+            "reason",
+            "time_control",
+            "rated",
+            "settlement_status"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 1,
+            "unrelated": 0
+          }
+        }
+      }
+    },
+    {
+      "paths": "read-only native fixture rows",
+      "result": {
+        "friendships": {
+          "selectedFields": [
+            "user_a",
+            "user_b",
+            "requested_by",
+            "status",
+            "created_at",
+            "accepted_at"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 1,
+            "unrelated": 0
+          }
+        },
+        "direct_messages": {
+          "selectedFields": [
+            "id",
+            "sender",
+            "recipient",
+            "body",
+            "created_at",
+            "read_at"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 1,
+            "unrelated": 0
+          }
+        },
+        "match_invites": {
+          "selectedFields": [
+            "id",
+            "from_id",
+            "to_id",
+            "room_code",
+            "mode",
+            "rated",
+            "time_control",
+            "status",
+            "created_at",
+            "expires_at",
+            "responded_at"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 1,
+            "unrelated": 0
+          }
+        },
+        "user_blocks": {
+          "selectedFields": [
+            "blocker",
+            "blocked",
+            "created_at"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 0,
+            "unrelated": 0
+          }
+        },
+        "social_events": {
+          "selectedFields": [
+            "user_id",
+            "kind",
+            "actor_id",
+            "ref",
+            "created_at"
+          ],
+          "seen": {
+            "guest": "ACL_DENY",
+            "subject": 1,
+            "related": 0,
+            "unrelated": 0
+          }
+        }
+      }
+    },
+    {
+      "paths": "native RPC reads only",
+      "friendRoster": "related only",
+      "invites": "recipient pending and not expired",
+      "inboxCounts": "recipient only",
+      "blockedList": "blocker only",
+      "searchColumns": [
+        "user_id",
+        "display_name",
+        "rating",
+        "relation"
+      ],
+      "searchRelated": "friend",
+      "searchUnrelated": "none",
+      "searchBothDirectionsExcludeBlockPair": true
+    }
+  ],
+  "targeted_catalog_result": {
+    "tables": [
+      {
+        "table": "profiles",
+        "rls": true,
+        "readPolicies": [
+          "profiles are readable by signed-in users"
+        ],
+        "authenticatedReadableColumnCount": 13,
+        "profileCatalogColumns": [
+          "id",
+          "display_name",
+          "rating",
+          "created_at",
+          "equipped_skin",
+          "avatar",
+          "frame",
+          "name_changed_at",
+          "equipped_background",
+          "equipped_board",
+          "equipped_pieces",
+          "equipped_frame",
+          "wallpaper"
+        ],
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [
+              "UPDATE"
+            ],
+            "writableColumns": 13
+          }
+        }
+      },
+      {
+        "table": "wallets",
+        "rls": true,
+        "readPolicies": [
+          "owners read their wallet"
+        ],
+        "authenticatedReadableColumnCount": 3,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "wpoint_ledger",
+        "rls": true,
+        "readPolicies": [
+          "owners read their ledger"
+        ],
+        "authenticatedReadableColumnCount": 7,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "user_skins",
+        "rls": true,
+        "readPolicies": [
+          "owners read their skins"
+        ],
+        "authenticatedReadableColumnCount": 4,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "user_items",
+        "rls": true,
+        "readPolicies": [
+          "owners read their items"
+        ],
+        "authenticatedReadableColumnCount": 4,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "games",
+        "rls": true,
+        "readPolicies": [
+          "players can read their own games"
+        ],
+        "authenticatedReadableColumnCount": 26,
+        "includesInternalReviewBookkeeping": true,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "friendships",
+        "rls": true,
+        "readPolicies": [
+          "friendships: own pairs"
+        ],
+        "authenticatedReadableColumnCount": 6,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "direct_messages",
+        "rls": true,
+        "readPolicies": [
+          "direct_messages: participants"
+        ],
+        "authenticatedReadableColumnCount": 6,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "match_invites",
+        "rls": true,
+        "readPolicies": [
+          "match_invites: participants"
+        ],
+        "authenticatedReadableColumnCount": 11,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "user_blocks",
+        "rls": true,
+        "readPolicies": [
+          "user_blocks: own blocks"
+        ],
+        "authenticatedReadableColumnCount": 3,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      },
+      {
+        "table": "social_events",
+        "rls": true,
+        "readPolicies": [
+          "social_events: own"
+        ],
+        "authenticatedReadableColumnCount": 6,
+        "writeByRole": {
+          "anon": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "authenticated": {
+            "table": [],
+            "writableColumns": 0
+          },
+          "service_role": {
+            "table": [],
+            "writableColumns": 0
+          }
+        }
+      }
+    ],
+    "rpcScopes": [
+      [
+        "public.search_players(text)",
+        "authenticated"
+      ],
+      [
+        "public.list_friends()",
+        "authenticated"
+      ],
+      [
+        "public.list_blocked()",
+        "authenticated"
+      ],
+      [
+        "public.list_match_invites()",
+        "authenticated"
+      ],
+      [
+        "public.inbox_summary()",
+        "authenticated"
+      ],
+      [
+        "public.send_direct_message(uuid,text)",
+        "authenticated"
+      ],
+      [
+        "public.send_friend_request(uuid)",
+        "authenticated"
+      ],
+      [
+        "public.send_match_invite(uuid,text,text,boolean,text)",
+        "authenticated"
+      ],
+      [
+        "public.mark_conversation_read(uuid)",
+        "authenticated"
+      ],
+      [
+        "public.set_display_name(text)",
+        "authenticated"
+      ],
+      [
+        "public.get_shop_checkout_receipt(uuid)",
+        "authenticated"
+      ],
+      [
+        "public.set_shop_purchase_mode(text)",
+        "service_role"
+      ]
+    ],
+    "realtimePublicationExistsInNativeFixture": false,
+    "classification": "catalog ACL and RLS definitions; no app client DML or actual subscription"
+  }
+}
