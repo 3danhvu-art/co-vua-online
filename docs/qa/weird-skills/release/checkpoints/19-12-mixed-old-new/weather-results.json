@@ -1,0 +1,5322 @@
+{
+  "commit": "7033b55d910241110c26567e7fc1e34aa8a5b473",
+  "groups": {
+    "cold-castling": {
+      "cases": 32,
+      "pass": 20,
+      "fail": 12
+    },
+    "wall-snow-expiry": {
+      "cases": 28,
+      "pass": 28,
+      "fail": 0
+    },
+    "cold-en-passant": {
+      "cases": 60,
+      "pass": 52,
+      "fail": 8
+    }
+  },
+  "rows": [
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "q",
+      "src": "snow",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "a1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "q",
+      "src": "snow",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "a1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": false,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "q",
+      "src": "wall",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "a1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "q",
+      "src": "wall",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "a1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": false,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "q",
+      "src": "chill",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "a1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "q",
+      "src": "chill",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "a1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": false,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "q",
+      "src": "dry",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "a1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "q",
+      "src": "dry",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "a1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "k",
+      "src": "snow",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "h1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "k",
+      "src": "snow",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "h1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": false,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "k",
+      "src": "wall",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "h1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "k",
+      "src": "wall",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "h1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": false,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "k",
+      "src": "chill",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "h1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "k",
+      "src": "chill",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "h1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": false,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "k",
+      "src": "dry",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "h1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "w",
+      "wing": "k",
+      "src": "dry",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R b KQkq - 17 9",
+      "q": "h1",
+      "actions": [
+        {
+          "from": "b7",
+          "to": "b6"
+        }
+      ],
+      "events": [
+        "move"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": false,
+      "wallLeft": 0,
+      "shorten": false,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": false,
+      "wallLeft": 2,
+      "shorten": false,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": false,
+      "wallLeft": 2,
+      "shorten": true,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d4"
+          ]
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": false,
+      "wallLeft": 5,
+      "shorten": false,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": false,
+      "wallLeft": 5,
+      "shorten": true,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d4"
+          ]
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": false,
+      "wallLeft": 8,
+      "shorten": false,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": false,
+      "wallLeft": 8,
+      "shorten": true,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d4"
+          ]
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": true,
+      "wallLeft": 0,
+      "shorten": false,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": true,
+      "wallLeft": 2,
+      "shorten": false,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": true,
+      "wallLeft": 2,
+      "shorten": true,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d4"
+          ]
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": true,
+      "wallLeft": 5,
+      "shorten": false,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": true,
+      "wallLeft": 5,
+      "shorten": true,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d4"
+          ]
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": true,
+      "wallLeft": 8,
+      "shorten": false,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "w",
+      "seed": 7,
+      "fen": "7k/pp6/8/8/3R4/8/PP6/K7 b - - 12 4",
+      "snowy": true,
+      "wallLeft": 8,
+      "shorten": true,
+      "q": "d4",
+      "actions": [
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d4"
+          ]
+        },
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a6",
+          "to": "a5"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "q",
+      "src": "snow",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "a8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "q",
+      "src": "snow",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "a8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": false
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "q",
+      "src": "wall",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "a8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "q",
+      "src": "wall",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "a8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": false
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "q",
+      "src": "chill",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "a8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "q",
+      "src": "chill",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "a8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": false
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "q",
+      "src": "dry",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "a8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "q",
+      "src": "dry",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "a8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "k",
+      "src": "snow",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "h8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "k",
+      "src": "snow",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "h8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": false,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "k",
+      "src": "wall",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "h8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "k",
+      "src": "wall",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "h8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": false,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "k",
+      "src": "chill",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "h8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "k",
+      "src": "chill",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "h8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move",
+        "skill",
+        "snowCold",
+        "coldDeath"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": false,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": true,
+        "deadEvents": 1,
+        "affectedCastle": false,
+        "otherCastle": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "k",
+      "src": "dry",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "h8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-castling",
+      "side": "b",
+      "wing": "k",
+      "src": "dry",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "r3k2r/pp4pp/8/8/8/8/PP4PP/R3K2R w KQkq - 17 9",
+      "q": "h8",
+      "actions": [
+        {
+          "from": "b2",
+          "to": "b3"
+        }
+      ],
+      "events": [
+        "move"
+      ],
+      "expected": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "actual": {
+        "rights": {
+          "wk": true,
+          "wq": true,
+          "bk": true,
+          "bq": true
+        },
+        "died": false,
+        "deadEvents": 0,
+        "affectedCastle": true,
+        "otherCastle": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": false,
+      "wallLeft": 0,
+      "shorten": false,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": false,
+      "wallLeft": 2,
+      "shorten": false,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": false,
+      "wallLeft": 2,
+      "shorten": true,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d5"
+          ]
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": false,
+      "wallLeft": 5,
+      "shorten": false,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": false,
+      "wallLeft": 5,
+      "shorten": true,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d5"
+          ]
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": false,
+      "wallLeft": 8,
+      "shorten": false,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": false,
+      "wallLeft": 8,
+      "shorten": true,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d5"
+          ]
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": true,
+      "wallLeft": 0,
+      "shorten": false,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": true,
+      "wallLeft": 2,
+      "shorten": false,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": true,
+      "wallLeft": 2,
+      "shorten": true,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d5"
+          ]
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": true,
+      "wallLeft": 5,
+      "shorten": false,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": true,
+      "wallLeft": 5,
+      "shorten": true,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d5"
+          ]
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": false,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": false,
+          "offered": true,
+          "accepted": true
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": true,
+      "wallLeft": 8,
+      "shorten": false,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "wall-snow-expiry",
+      "side": "b",
+      "seed": 7,
+      "fen": "k7/pp6/8/3r4/8/8/PP6/7K w - - 12 4",
+      "snowy": true,
+      "wallLeft": 8,
+      "shorten": true,
+      "q": "d5",
+      "actions": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "card": "shorten",
+          "hand": 0,
+          "targets": [
+            "d5"
+          ]
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ],
+      "expected": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "actual": {
+        "before": {
+          "frozen": true,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "after": {
+          "frozen": false,
+          "wall": true,
+          "offered": false,
+          "accepted": false
+        },
+        "plyBefore": 11,
+        "plyAfter": 13
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "dry",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "dry",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "dry",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "snow-tile",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "snow-tile",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "snow-tile",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "chill-tile",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "chill-tile",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "chill-tile",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "wall-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "wall-wave",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "wall-wave",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "chill-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "chill-wave",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "chill-wave",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "dry",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "dry",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "dry",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "snow-tile",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "snow-tile",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "snow-tile",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "chill-tile",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "chill-tile",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "chill-tile",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "wall-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "wall-wave",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "wall-wave",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "chill-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "chill-wave",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "chill-wave",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "dry",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "dry",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "dry",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "snow-tile",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "snow-tile",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "snow-tile",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "chill-tile",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "chill-tile",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "chill-tile",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "wall-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "wall-wave",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "wall-wave",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "chill-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "chill-wave",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "chill-wave",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "dry",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "dry",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "dry",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "snow-tile",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "snow-tile",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "snow-tile",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "chill-tile",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "chill-tile",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "chill-tile",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "wall-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "wall-wave",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "wall-wave",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "chill-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "chill-wave",
+      "rapid": 1,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "chill-wave",
+      "rapid": 2,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": true,
+        "deadEvents": 1,
+        "epSquare": null,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "pass": true
+    }
+  ]
+}

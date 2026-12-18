@@ -1,0 +1,454 @@
+{
+  "commit": "71365da0051abb8813c9983d6a8e5791b2f1182e",
+  "groups": {
+    "cold-castling": {
+      "cases": 0,
+      "pass": 0,
+      "fail": 0
+    },
+    "wall-snow-expiry": {
+      "cases": 0,
+      "pass": 0,
+      "fail": 0
+    },
+    "cold-en-passant": {
+      "cases": 12,
+      "pass": 8,
+      "fail": 4
+    }
+  },
+  "rows": [
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "dry",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "wall-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "d",
+      "source": "chill-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/3p4/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "d4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "dry",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "wall-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "w",
+      "adjacent": "f",
+      "source": "chill-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "7k/p7/8/8/5p2/8/4P3/K7 w - - 12 4",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "e3"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 20,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "dry",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "wall-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "d",
+      "source": "chill-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/3P4/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "d5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "dry",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "wall-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": false,
+        "accepted": false,
+        "captured": false
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": false
+    },
+    {
+      "kind": "cold-en-passant",
+      "side": "b",
+      "adjacent": "f",
+      "source": "chill-wave",
+      "rapid": 0,
+      "seed": 7,
+      "fen": "k7/4p3/8/5P2/8/8/P7/7K b - - 12 4",
+      "actions": [
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "f5",
+          "to": "e6"
+        }
+      ],
+      "expected": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "actual": {
+        "died": false,
+        "deadEvents": 0,
+        "epSquare": 44,
+        "offered": true,
+        "accepted": true,
+        "captured": true
+      },
+      "pass": true
+    }
+  ]
+}

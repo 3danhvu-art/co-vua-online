@@ -1,0 +1,38 @@
+{
+  "games": 144,
+  "cap": 32,
+  "firstAccepted": 144,
+  "actions": 4056,
+  "initialMatches": 144,
+  "initialMismatches": 0,
+  "falseFiftyAtFirstAction": 0,
+  "poisonDeathsAtFirstAction": 0,
+  "incorrectCastlingRights": 0,
+  "tailDeathClockAnomalies": 0,
+  "actualCastlesInTail": 94,
+  "terminal": 18,
+  "capped": 126,
+  "noAcceptedContinuation": 0,
+  "errors": {},
+  "groups": {
+    "bare": {
+      "n": 48,
+      "mismatch": 0,
+      "falseFifty": 0,
+      "poisonDeaths": 0
+    },
+    "oldShield": {
+      "n": 48,
+      "mismatch": 0,
+      "falseFifty": 0,
+      "poisonDeaths": 0
+    },
+    "oldShieldBreak": {
+      "n": 48,
+      "mismatch": 0,
+      "falseFifty": 0,
+      "poisonDeaths": 0
+    }
+  },
+  "rowDigest": "0de934e0139154fcf373a5699c9f63537c80df6cc4b1ab1a52b4365fd9859642"
+}

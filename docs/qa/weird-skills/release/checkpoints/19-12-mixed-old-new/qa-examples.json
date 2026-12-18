@@ -1,0 +1,3634 @@
+[
+  {
+    "id": 0,
+    "seed": 194003,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {},
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 1,
+    "seed": 194003,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {},
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 2,
+    "seed": 194004,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ]
+    },
+    "patch": {},
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "against": "capture"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 3,
+    "seed": 194004,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ]
+    },
+    "patch": {},
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "against": "capture"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 4,
+    "seed": 194005,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      }
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 5,
+    "seed": 194005,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      }
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 6,
+    "seed": 194006,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      }
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 7,
+    "seed": 194006,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      }
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 8,
+    "seed": 194007,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ],
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {},
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "ignore",
+          "piece": "c3",
+          "target": "d5",
+          "abilities": [
+            "shield"
+          ]
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 9,
+    "seed": 194007,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ],
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {},
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "ignore",
+          "piece": "c6",
+          "target": "d4",
+          "abilities": [
+            "shield"
+          ]
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 10,
+    "seed": 194008,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      }
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 11,
+    "seed": 194008,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      }
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 12,
+    "seed": 194009,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      }
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": false
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 13,
+    "seed": 194009,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      }
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": false
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 14,
+    "seed": 194010,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 15,
+    "seed": 194010,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 16,
+    "seed": 194011,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ]
+    },
+    "patch": {
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "against": "capture"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 17,
+    "seed": 194011,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ]
+    },
+    "patch": {
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "against": "capture"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 18,
+    "seed": 194012,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      },
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 19,
+    "seed": 194012,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      },
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 20,
+    "seed": 194013,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      },
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 21,
+    "seed": 194013,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      },
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "fifty": false,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 22,
+    "seed": 194014,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ],
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "ignore",
+          "piece": "c3",
+          "target": "d5",
+          "abilities": [
+            "shield"
+          ]
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 23,
+    "seed": 194014,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ],
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "ignore",
+          "piece": "c6",
+          "target": "d4",
+          "abilities": [
+            "shield"
+          ]
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 24,
+    "seed": 194015,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      },
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 25,
+    "seed": 194015,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      },
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 26,
+    "seed": 194016,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      },
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": false
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 27,
+    "seed": 194016,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      },
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": false
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 28,
+    "seed": 194017,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 29,
+    "seed": 194017,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 30,
+    "seed": 194018,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ]
+    },
+    "patch": {
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "against": "capture"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock"
+    ]
+  },
+  {
+    "id": 31,
+    "seed": 194018,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ]
+    },
+    "patch": {
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "against": "capture"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock"
+    ]
+  },
+  {
+    "id": 32,
+    "seed": 194019,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      },
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock"
+    ]
+  },
+  {
+    "id": 33,
+    "seed": 194019,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      },
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock"
+    ]
+  },
+  {
+    "id": 34,
+    "seed": 194020,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      },
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock"
+    ]
+  },
+  {
+    "id": 35,
+    "seed": 194020,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      },
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 1,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock"
+    ]
+  },
+  {
+    "id": 36,
+    "seed": 194021,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ],
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "ignore",
+          "piece": "c3",
+          "target": "d5",
+          "abilities": [
+            "shield"
+          ]
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 37,
+    "seed": 194021,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ],
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "ignore",
+          "piece": "c6",
+          "target": "d4",
+          "abilities": [
+            "shield"
+          ]
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 38,
+    "seed": 194022,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      },
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 39,
+    "seed": 194022,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      },
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 40,
+    "seed": 194023,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 0 64",
+    "abilities": {
+      "c3": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      },
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c3",
+          "square": "c3"
+        },
+        {
+          "type": "move",
+          "piece": "c3",
+          "from": "c3",
+          "to": "d5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c3",
+          "target": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": false
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 41,
+    "seed": 194023,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 0 64",
+    "abilities": {
+      "c6": [
+        "break"
+      ]
+    },
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      },
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": false,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "reason": "ongoing",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "break",
+          "piece": "c6",
+          "square": "c6"
+        },
+        {
+          "type": "move",
+          "piece": "c6",
+          "from": "c6",
+          "to": "d4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c6",
+          "target": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": false
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 128,
+    "seed": 194067,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 99 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ]
+    },
+    "patch": {},
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "against": "capture"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 129,
+    "seed": 194067,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 99 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ]
+    },
+    "patch": {},
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "against": "capture"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 130,
+    "seed": 194068,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      }
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 131,
+    "seed": 194068,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      }
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 132,
+    "seed": 194069,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      }
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 133,
+    "seed": 194069,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      }
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 142,
+    "seed": 194074,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 99 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ]
+    },
+    "patch": {
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "against": "capture"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 143,
+    "seed": 194074,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 99 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ]
+    },
+    "patch": {
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "against": "capture"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 144,
+    "seed": 194075,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      },
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 145,
+    "seed": 194075,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      },
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 146,
+    "seed": 194076,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      },
+      "a1": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 147,
+    "seed": 194076,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      },
+      "a8": {
+        "labPoison": 95
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "fifty": true,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": true,
+      "disabledCastling": [],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": 156,
+    "seed": 194081,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 99 64",
+    "abilities": {
+      "d5": [
+        "shield"
+      ]
+    },
+    "patch": {
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "against": "capture"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock",
+      "C8-status"
+    ]
+  },
+  {
+    "id": 157,
+    "seed": 194081,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 99 64",
+    "abilities": {
+      "d4": [
+        "shield"
+      ]
+    },
+    "patch": {
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "ability",
+          "ability": "shield",
+          "piece": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "against": "capture"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock",
+      "C8-status"
+    ]
+  },
+  {
+    "id": 158,
+    "seed": 194082,
+    "fen": "r3k2r/1pp3p1/8/3p4/8/2N5/1P3PP1/R3K2R w KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "shield"
+      },
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock",
+      "C8-status"
+    ]
+  },
+  {
+    "id": 159,
+    "seed": 194082,
+    "fen": "r3k2r/1p3pp1/2n5/8/3P4/8/1PP3P1/R3K2R b KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "shield"
+      },
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": false
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "shield",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock",
+      "C8-status"
+    ]
+  },
+  {
+    "id": 160,
+    "seed": 194083,
+    "fen": "r3k2r/1p4p1/8/3p4/8/2N5/1P4P1/R3K2R w KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d5": {
+        "labWard": "rebound"
+      },
+      "a1": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 0,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c3",
+      "to": "d5"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "wq"
+      ],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d5",
+          "by": "c3",
+          "square": "d5",
+          "blocked": true
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a1",
+          "square": "a1",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock",
+      "C8-status"
+    ]
+  },
+  {
+    "id": 161,
+    "seed": 194083,
+    "fen": "r3k2r/1p4p1/2n5/8/3P4/8/1P4P1/R3K2R b KQkq - 99 64",
+    "abilities": {},
+    "patch": {
+      "d4": {
+        "labWard": "rebound"
+      },
+      "a8": {
+        "labPoison": 96
+      }
+    },
+    "labDisease": {
+      "ply": 64,
+      "tiles": [
+        {
+          "kind": "corrosion",
+          "square": 56,
+          "left": 1
+        }
+      ]
+    },
+    "action": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "expected": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 0,
+      "fifty": false,
+      "blocked": true,
+      "stun": true
+    },
+    "actual": {
+      "cornerLive": false,
+      "disabledCastling": [
+        "bq"
+      ],
+      "halfmove": 100,
+      "reason": "fifty",
+      "events": [
+        {
+          "type": "labWard",
+          "ward": "rebound",
+          "piece": "d4",
+          "by": "c6",
+          "square": "d4",
+          "blocked": true
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "a8",
+          "square": "a8",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "errors": [
+      "C8-clock",
+      "C8-status"
+    ]
+  }
+]
