@@ -23,7 +23,9 @@
 
 **Đã duyệt:** [Mưa Tuyết V3](https://github.com/3danhvu-art/co-vua-online/tree/9d226f0417d2e4cf9fbf2d442d9e783dbc805f18/docs/previews/mua-tuyet-v3) giữ mây, tuyết nặng và ụ tuyết dưới chân; tại Thiếu Nhiệt 5 tạo Tường Băng trên ô. Nhánh chỉ lưu GIF và nguồn dựng.
 
-**Đang làm:** icon Mưa Tuyết 32/16 px và cảnh báo gọn trên viền bàn cho Kỷ Băng Hà đã có bản xem thử, chưa duyệt. Hai kỹ năng thứ ba còn lại của thời tiết cũ chưa có đặc tả. Thẻ bài vẫn làm sau phần thời tiết.
+**Đã duyệt:** [Icon Mưa Tuyết 32/16 px và cảnh báo viền Kỷ Băng Hà](https://github.com/3danhvu-art/co-vua-online/tree/a81e955d76a7c49a03b0c6bc42eaf37e2cbb3322/docs/previews/ky-bang-ha-khung-icon-v1). Hiệu ứng viền gọn, chuyển tiếp khi hiệu ứng ô đã xuất hiện; phần ô giữ nguyên.
+
+**Đang làm:** rà Cột Lửa, kỹ năng thứ ba của Dung Nham. Kỹ năng thứ ba của Thảm Hoạ chưa có đặc tả. Thẻ bài vẫn làm sau thời tiết.
 
 **Bản chạy kiểm thử luật:** Chưa có ref chạy được xác minh trong repo cho báo cáo mới nhất. [Nhánh QA chỉ lưu báo cáo và fixture](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/README.md). Khi có bản chạy, chạy lại hai ca trong [báo cáo 37c53c0](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/evidence/draws-phases-37c53c0/README.md): quân thực sự chết vì Dịch Bệnh nhưng đồng hồ 50 nước không đặt lại, và Xe vào Lỗ Sâu ở pha đầu Force Castle nhưng không dịch chuyển khi bỏ nước phụ. Đây là kết quả phía kiểm thử báo trên bản riêng, không phải lỗi đã xác nhận trên web.
 
@@ -56,6 +58,12 @@
 **VFX:** Dự báo ba ô bằng vệt gió trắng và gờ tuyết ở mép → mây xám, tuyết dày và ụ tuyết chèn chân → Tường Băng trên ô tại ngưỡng 5, tan tại chỗ sau một lượt phe quân → vết rạn xanh trắng và chỉ báo 1/2 → vỡ lạnh tại sự kiện chết thật. Mưa Tuyết không dùng viền tinh thể của Băng Lạnh hoặc aura thẻ Hạ Nhiệt. Bản xem thử không phải mã chơi.
 
 **Kiểm thử cần chốt:** thứ tự đếm nhịp cuối với hết hạn vùng, xử lý Vua ở ngưỡng 5, nguồn nào được tính là nhiễm lạnh mới và tương tác Thanh Tẩy, Ban Phước, Chống Đỡ/Khiên. Không suy ra rằng một đợt 10 lượt tự chạy đủ cả chuỗi tới tử trận.
+
+## Dung Nham · Cột Lửa (kỹ năng 3, đề xuất)
+
+- Bốn ô 1×1 ngẫu nhiên khác nhau. Cột lửa bùng từ mặt ô rồi tắt ngay, không để lại ô thời tiết duy trì. Quân trúng nhận ngay +4 Cháy theo đề xuất gốc, kèm **Bỏng Suy Giảm** trong 10 lượt của phe quân đó. Thay vì tự −1 Cháy mỗi lượt, giảm −1 mỗi 3 lượt. Không tự thêm Choáng hay suy giảm tầm đi.
+- Cần chốt +4 hay +3 và ô hợp lệ. Mã hiện có xử tử trận ở 5 Cháy; quân có sẵn 1 Cháy gặp +4 chạm ngưỡng. Quân chưa cháy nhưng ở Thảm Lửa có thể nhận +1 ngay cùng nhịp. Đề xuất giữ +4, loại Vua/Thảm Lửa đang hoạt động, công bố ô trước và không tự nguội ngay tại nhịp trúng. Đề xuất Hạ Nhiệt vẫn giảm Cháy trực tiếp như cũ; xử lý Thanh Tẩy và Khiên cần chốt riêng.
+- Hướng VFX: miệng phun từ nền, cột lửa bật thẳng một lần, dấu Cháy/Bỏng Suy Giảm đi theo quân và bộ đếm nhịp 3. Không vẽ đá rơi, không tạo hiệu ứng Thảm Lửa giả.
 
 ## Hư Không
 
