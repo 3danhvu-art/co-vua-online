@@ -1,4 +1,4 @@
-import { ABILITY_CODES, ABILITY_INFO, CARD_CODES } from 'shared';
+import { ABILITY_CODES, ABILITY_INFO, CARD_CODES, LEGACY_ABILITY_CODES } from 'shared';
 import { describe, expect, it } from 'vitest';
 import { ABILITY, CARD, CARD_CATEGORIES, CARD_CATEGORY_PIECE } from './game-data';
 
@@ -75,7 +75,7 @@ describe('ABILITY display data', () => {
     for (const code of ABILITY_CODES) expect(ABILITY[code].name).toBe(ABILITY_INFO[code].name);
   });
   it('mỗi ability có ký hiệu riêng', () => {
-    const marks = ABILITY_CODES.map((c) => ABILITY[c].mark);
+    const marks = LEGACY_ABILITY_CODES.map((c) => ABILITY[c].mark);
     expect(new Set(marks).size).toBe(11);
     expect(marks).toEqual(['S', 'Br', 'J', 'B', 'P', 'Z', 'FC', 'SR', 'Q', 'F', 'BP']);
   });

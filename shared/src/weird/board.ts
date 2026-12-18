@@ -17,7 +17,13 @@ export type AbilityCode =
   | 'struggle'
   | 'quick'
   | 'fear'
-  | 'bash';
+  | 'bash'
+  | 'rebound'
+  | 'swap'
+  | 'bless'
+  | 'rest'
+  | 'scout'
+  | 'gambler';
 
 export type Piece = {
   /** Ô xuất phát (e2, g8…): định danh cố định của quân, kể cả khi phong cấp. */

@@ -50,6 +50,13 @@ export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: s
   quick: entry('quick', 'Quick Feet', 'Q'),
   fear: entry('fear', 'Fear Sacrifice', 'F'),
   bash: entry('bash', 'Bash Push', 'BP'),
+  // Luật mới (ruleset 4): chưa chọn được trong giao diện cho tới Task 12; biểu tượng tạm.
+  rebound: entry('rebound', 'Phản Chấn', 'RB'),
+  swap: entry('swap', 'Dịch Chuyển', 'SW'),
+  bless: entry('bless', 'Ban Phước', 'BL'),
+  rest: entry('rest', 'Nghỉ Cái Đã', 'RS'),
+  scout: entry('scout', 'Trinh Thám', 'SC'),
+  gambler: entry('gambler', 'Con Bạc', 'GM'),
 };
 
 export type CardCategory = 'control' | 'debuff' | 'buff' | 'support' | 'tile' | 'special';

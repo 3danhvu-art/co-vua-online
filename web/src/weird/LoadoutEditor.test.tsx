@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ABILITY_CODES, ABILITY_INFO, type Loadout, presetFor, PRESETS } from 'shared';
+import { LEGACY_ABILITY_CODES, ABILITY_INFO, type Loadout, presetFor, PRESETS } from 'shared';
 import LoadoutEditor, { abilityNames } from './LoadoutEditor';
 
 afterEach(cleanup);
@@ -54,21 +54,21 @@ describe('LoadoutEditor', () => {
     expect(screen.getByText('Đã lắp 1/8')).toBeTruthy();
   });
 
-  it('abilityNames không phụ thuộc vị trí, theo thứ tự ABILITY_CODES', () => {
+  it('abilityNames không phụ thuộc vị trí, theo thứ tự LEGACY_ABILITY_CODES', () => {
     const a = abilityNames({ e2: ['bash'], d2: ['shield'], e1: ['quick'] });
     const b = abilityNames({ a2: ['quick'], b2: ['bash'], c2: ['shield'] });
     expect(a).toEqual(b);
     expect(a).toEqual(['Shield', 'Bash Push', 'Quick Feet'].sort((x, y) => {
-      const idx = (n: string) => ABILITY_CODES.findIndex((c) => ABILITY_INFO[c].name === n);
+      const idx = (n: string) => LEGACY_ABILITY_CODES.findIndex((c) => ABILITY_INFO[c].name === n);
       return idx(x) - idx(y);
     }));
   });
 
-  it('bên Đen thấy tên ability của Trắng theo thứ tự ABILITY_CODES', () => {
+  it('bên Đen thấy tên ability của Trắng theo thứ tự LEGACY_ABILITY_CODES', () => {
     const white = presetFor('w', PRESETS[0]);
     render(<LoadoutEditor side="b" value={presetFor('b', PRESETS[0])} onChange={() => {}} opponentNames={abilityNames(white)} />);
     const items = screen.getAllByRole('listitem').map((li) => li.textContent);
     expect(items).toHaveLength(8);
-    expect(items).toEqual(ABILITY_CODES.map((c) => ABILITY_INFO[c].name).filter((n) => items.includes(n)));
+    expect(items).toEqual(LEGACY_ABILITY_CODES.map((c) => ABILITY_INFO[c].name).filter((n) => items.includes(n)));
   });
 });

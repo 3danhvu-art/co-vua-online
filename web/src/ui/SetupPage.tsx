@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ABILITIES_PER_SIDE,
-  ABILITY_CODES,
+  LEGACY_ABILITY_CODES,
   ABILITY_INFO,
   type AbilityCategory,
   type AbilityCode,
@@ -152,8 +152,8 @@ export default function SetupPage() {
   }
 
   const visibleAbilities = abilityCat === 'all'
-    ? ABILITY_CODES
-    : ABILITY_CODES.filter((code) => ABILITY_INFO[code].category === abilityCat);
+    ? LEGACY_ABILITY_CODES
+    : LEGACY_ABILITY_CODES.filter((code) => ABILITY_INFO[code].category === abilityCat);
 
   const visibleCards = cardCategory === 'all'
     ? CARD_CODES

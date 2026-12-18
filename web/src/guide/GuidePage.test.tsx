@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ABILITY_CODES, CARD_CODES, SKILLS_OF } from 'shared';
+import { LEGACY_ABILITY_CODES, CARD_CODES, SKILLS_OF } from 'shared';
 import GuidePage from './GuidePage';
 import { QuickHelpButton } from './QuickHelpModal';
 import { ABILITY_GUIDES, CARD_GUIDES, WEATHER_GUIDES } from './content';
@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 describe('GuidePage', () => {
   it('phủ đủ 11 ability, 11 thẻ bài và 6 kỹ năng thời tiết khớp hoàn toàn với shared/', () => {
-    expect(ABILITY_GUIDES.map((a) => a.code).sort()).toEqual([...ABILITY_CODES].sort());
+    expect(ABILITY_GUIDES.map((a) => a.code).sort()).toEqual([...LEGACY_ABILITY_CODES].sort());
     expect(CARD_GUIDES.map((c) => c.code).sort()).toEqual([...CARD_CODES].sort());
     const weatherSkills = WEATHER_GUIDES.flatMap((w) => w.skills.map((s) => s.code)).sort();
     const sharedSkills = Object.values(SKILLS_OF).flat().sort();

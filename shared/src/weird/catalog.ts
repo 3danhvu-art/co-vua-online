@@ -1,7 +1,7 @@
 import type { AbilityCode } from './board';
 
-/** Thứ tự cố định của 11 ability. */
-export const ABILITY_CODES: readonly AbilityCode[] = [
+/** 11 ability của luật cũ, thứ tự cố định: những gì người chơi được chọn cho tới khi luật mới (ruleset 4) mở. */
+export const LEGACY_ABILITY_CODES: readonly AbilityCode[] = [
   'shield',
   'break',
   'jump',
@@ -13,6 +13,17 @@ export const ABILITY_CODES: readonly AbilityCode[] = [
   'quick',
   'fear',
   'bash',
+];
+
+/** Toàn bộ 17 mã: 11 mã cũ đứng đầu, 6 mã của luật mới theo sau. */
+export const ABILITY_CODES: readonly AbilityCode[] = [
+  ...LEGACY_ABILITY_CODES,
+  'rebound',
+  'swap',
+  'bless',
+  'rest',
+  'scout',
+  'gambler',
 ];
 
 export type AbilityCategory = 'buff' | 'turn' | 'attack' | 'range';
@@ -29,7 +40,22 @@ export const ABILITY_INFO: Record<AbilityCode, { name: string; category: Ability
   quick: { name: 'Quick Feet', category: 'range', text: 'Một lần, đi hoặc ăn sang 1 trong 8 ô xung quanh.' },
   fear: { name: 'Fear Sacrifice', category: 'buff', text: 'Khi bị ăn: quân địch quanh đó bị giảm tầm trong 2 nước kế tiếp.' },
   bash: { name: 'Bash Push', category: 'attack', text: 'Một lần, bước lên 1 trong 3 ô phía trước, đẩy lùi quân địch ở ô đó.' },
+  rebound: { name: 'Phản Chấn', category: 'turn', text: 'Luật mới: quân bị ăn bật lại kẻ ăn (chi tiết cài ở các bước sau).' },
+  swap: { name: 'Dịch Chuyển', category: 'range', text: 'Luật mới: đổi chỗ với quân mình (chi tiết cài ở các bước sau).' },
+  bless: { name: 'Ban Phước', category: 'buff', text: 'Luật mới: một lần, thanh tẩy hiệu ứng xấu quanh quân này (bán kính 1 ô).' },
+  rest: { name: 'Nghỉ Cái Đã', category: 'turn', text: 'Luật mới: bị ăn thì nghỉ vài lượt rồi quay về sân nhà.' },
+  scout: { name: 'Trinh Thám', category: 'range', text: 'Luật mới: quân đi theo cách thám hiểm (chi tiết cài ở các bước sau).' },
+  gambler: { name: 'Con Bạc', category: 'range', text: 'Luật mới: cứ 5 lượt roll xúc xắc, kết quả cho tầm đi (chi tiết cài ở các bước sau).' },
 };
 
 /** Vua chỉ được lắp ability thuộc các nhóm này. */
 export const KING_CATEGORIES: readonly AbilityCategory[] = ['buff', 'range'];
+
+/** Cặp kỹ năng không lắp chung một quân (ruleset 4). */
+export const EXCLUSIVE: readonly (readonly [AbilityCode, AbilityCode])[] = [
+  ['rest', 'zombie'],
+  ['scout', 'gambler'],
+];
+
+/** Kỹ năng Vua không lắp được (ruleset 4), ngoài luật nhóm Buff và Range. */
+export const NOT_ON_KING: readonly AbilityCode[] = ['scout', 'gambler', 'swap'];

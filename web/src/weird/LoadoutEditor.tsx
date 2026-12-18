@@ -1,7 +1,7 @@
 import { copyFor } from '../i18n/extended/copy';
 import { type PointerEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, KING_CATEGORIES, type Loadout, loadoutErrors, PRESETS, presetFor } from 'shared';
+import { LEGACY_ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, KING_CATEGORIES, type Loadout, loadoutErrors, PRESETS, presetFor } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { CATEGORY_NAME, type PieceCode, pieceSrc, SIDE_NAME } from '../ui/game-data';
@@ -36,10 +36,10 @@ function homeSquares(side: Color): { square: string; type: string }[] {
   ];
 }
 
-/** Ability của một bộ kèm tên, xếp theo ABILITY_CODES nên không lộ ability nằm ở quân nào. */
+/** Ability của một bộ kèm tên, xếp theo LEGACY_ABILITY_CODES nên không lộ ability nằm ở quân nào. */
 export function abilityEntries(loadout: Loadout): { code: AbilityCode; name: string }[] {
   const used = new Set(Object.values(loadout).flat());
-  return ABILITY_CODES.filter((c) => used.has(c)).map((code) => ({ code, name: ABILITY_INFO[code].name }));
+  return LEGACY_ABILITY_CODES.filter((c) => used.has(c)).map((code) => ({ code, name: ABILITY_INFO[code].name }));
 }
 
 /** Tên ability của một bộ (thứ tự như abilityEntries). */
@@ -195,7 +195,7 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
         <h3>{selected ? t('weirdPlay.abilitiesOf', pieceName(selected, t)) : t('abilitySymbols')}</h3>
         <p aria-live="polite">{notice || (armed ? t('kit.target', copyFor(t, ABILITY_INFO[armed].name)) : t('kit.help'))}</p>
         <div className="wcw-skills">
-          {ABILITY_CODES.map((code) => {
+          {LEGACY_ABILITY_CODES.map((code) => {
             const current = owner(code);
             const name = copyFor(t, ABILITY_INFO[code].name);
             return (

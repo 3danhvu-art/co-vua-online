@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ABILITY_CODES, ABILITY_INFO, DECK_PRESETS, newWeirdGame, PRESETS, presetFor } from 'shared';
+import { LEGACY_ABILITY_CODES, ABILITY_INFO, DECK_PRESETS, newWeirdGame, PRESETS, presetFor } from 'shared';
 import { seedWith } from './cards.test-utils';
 import { describe as describeEvent, pieceName } from './events';
 import WeirdLocal from './WeirdLocal';
@@ -43,7 +43,7 @@ const vsDefense = (moves: unknown[] = []) =>
   JSON.stringify({ v: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[2]), moves });
 const saved = () => JSON.parse(localStorage.getItem(KEY)!);
 const badges = (sq: string) => square(sq).querySelectorAll('.wc-badge').length;
-const NAMES = ABILITY_CODES.map((c) => ABILITY_INFO[c].name);
+const NAMES = LEGACY_ABILITY_CODES.map((c) => ABILITY_INFO[c].name);
 
 /**
  * Tên ability xuất hiện ở đâu đó trên trang (chữ, aria-label, title), trừ hai danh sách tên và bảng ký hiệu 11 ability;
