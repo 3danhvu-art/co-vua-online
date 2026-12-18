@@ -1,0 +1,92 @@
+{
+  "tree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "db": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "mailpit": "1.31.3",
+  "gotrue": "2.199.0",
+  "postgrest": "16.7",
+  "postgres": "17.12",
+  "records": [
+    {
+      "id": "APP04-SIGNUP",
+      "status": "FAIL",
+      "http": 200,
+      "code": null,
+      "accessTokenReturned": false,
+      "identitiesCount": 1,
+      "mailCaptured": true,
+      "verifyNotice": false
+    },
+    {
+      "id": "APP04-BEFORE-CONFIRM",
+      "status": "PASS",
+      "http": 400,
+      "code": "email_not_confirmed",
+      "accessTokenReturned": false,
+      "identitiesCount": null,
+      "verifyNotice": true
+    },
+    {
+      "id": "APP04-CONFIRM",
+      "status": "PASS",
+      "redirectHttp": 303,
+      "signedInLanding": true
+    },
+    {
+      "id": "APP04-RELOAD",
+      "status": "PASS",
+      "signedInMenu": true,
+      "authenticatedPostgrestProfile": true
+    },
+    {
+      "id": "APP04-LOGOUT",
+      "status": "PASS",
+      "http": 204,
+      "guestAfterReload": true
+    },
+    {
+      "id": "APP04-REPEAT-SIGNUP",
+      "status": "PASS",
+      "http": 200,
+      "code": null,
+      "accessTokenReturned": false,
+      "identitiesCount": 0,
+      "newMessages": 0,
+      "explicitAlreadyRegistered": true,
+      "verifyNotice": false
+    },
+    {
+      "id": "APP04-SIGNIN",
+      "status": "PASS",
+      "http": 200,
+      "signedInMenu": true
+    }
+  ],
+  "network": [
+    {
+      "kind": "profiles",
+      "http": 200
+    },
+    {
+      "kind": "profiles",
+      "http": 200
+    },
+    {
+      "kind": "profiles",
+      "http": 200
+    },
+    {
+      "kind": "profiles",
+      "http": 200
+    },
+    {
+      "kind": "profiles",
+      "http": 200
+    }
+  ],
+  "chrome": "159.0.8154.60",
+  "signupInputTypes": [
+    "text",
+    "email",
+    "password"
+  ]
+}

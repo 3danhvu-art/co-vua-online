@@ -1,0 +1,14 @@
+{
+    "group":  "APP-03",
+    "baseline":  "841ab9e3ca04c3e2145c6e5c822c8c4a6e6da22a",
+    "verdicts":  [
+                     "APP03-01 PASS same-account two tabs UI locks, not two writes",
+                     "APP03-02 PASS B isolation after A logout and B own reload",
+                     "APP03-03 BLOCKED early tester assertion on resolver receipt shape",
+                     "APP03-04 NOT RUN A post-resolution read-only reload; separate uncommitted cancellation"
+                 ],
+    "observation":  "After B logout, A original GoTrue owner verified and explicit two-step End waiting got HTTP 200. Harness checked top-level requestId even though native committed outcome uses receipt.requestId. Response body not retained; exact response and post-resolution browser wallet not verified. No resolver retry.",
+    "transport":  "One owner-confirmed bundle checkout forwarded; successful upstream response dropped at local test transport. The browser test paused automatic receipt reads for that same original request until the intended post-switch reconciling step; one tab-2 lookup was observed at browser scope, not counted as a native read.",
+    "accounting":  "Read-only PostgreSQL after resolver found one paid original checkout, matching nested receipt ID, no cancellation marker, one debit. A=28000/six items/two ledger rows; B=60000/no items/one ledger row. No keys or identities captured.",
+    "artifact":  "app03-tabs.json retains the initial harness FAIL label, which is not a confirmed product defect."
+}

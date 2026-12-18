@@ -1,0 +1,120 @@
+{
+  "samples": [
+    {
+      "mark": "R19-100-before-game",
+      "databaseBytes": 12408499,
+      "sample": [
+        "0.91% 246.2MiB / 7.683GiB",
+        "0.54% 188.7MiB / 7.683GiB",
+        "8.34% 133.2MiB / 7.683GiB",
+        "0.03% 10.28MiB / 7.683GiB",
+        "0.14% 19.79MiB / 7.683GiB"
+      ]
+    },
+    {
+      "mark": "R19-100-midgame",
+      "databaseBytes": 12424883,
+      "sample": [
+        "2.02% 370.4MiB / 7.683GiB",
+        "0.01% 188.5MiB / 7.683GiB",
+        "15.68% 135.2MiB / 7.683GiB",
+        "0.05% 11.73MiB / 7.683GiB",
+        "0.17% 23.26MiB / 7.683GiB"
+      ]
+    },
+    {
+      "mark": "R19-100-after-settlement",
+      "databaseBytes": 12482227,
+      "sample": [
+        "99.39% 405.7MiB / 7.683GiB",
+        "0.00% 188.5MiB / 7.683GiB",
+        "0.00% 135.3MiB / 7.683GiB",
+        "0.00% 11.73MiB / 7.683GiB",
+        "0.15% 24.73MiB / 7.683GiB"
+      ]
+    },
+    {
+      "mark": "R20-100-before-game",
+      "databaseBytes": 12482227,
+      "sample": [
+        "100.67% 360.2MiB / 7.683GiB",
+        "0.00% 191.5MiB / 7.683GiB",
+        "16.14% 141.6MiB / 7.683GiB",
+        "0.04% 11.84MiB / 7.683GiB",
+        "0.23% 36.3MiB / 7.683GiB"
+      ]
+    },
+    {
+      "mark": "R20-100-midgame",
+      "databaseBytes": 12482227,
+      "sample": [
+        "2.91% 378.9MiB / 7.683GiB",
+        "0.00% 191.4MiB / 7.683GiB",
+        "10.42% 142.1MiB / 7.683GiB",
+        "0.00% 13.08MiB / 7.683GiB",
+        "0.36% 37.53MiB / 7.683GiB"
+      ]
+    },
+    {
+      "mark": "R20-100-after-settlement",
+      "databaseBytes": 12498611,
+      "sample": [
+        "0.89% 330.9MiB / 7.683GiB",
+        "0.00% 191.4MiB / 7.683GiB",
+        "0.14% 142.9MiB / 7.683GiB",
+        "0.00% 12.58MiB / 7.683GiB",
+        "0.29% 38.17MiB / 7.683GiB"
+      ]
+    },
+    {
+      "mark": "R20-53-before-game",
+      "databaseBytes": 12498611,
+      "sample": [
+        "0.30% 272.4MiB / 7.683GiB",
+        "0.07% 192.3MiB / 7.683GiB",
+        "0.03% 144.9MiB / 7.683GiB",
+        "0.00% 12.68MiB / 7.683GiB",
+        "0.47% 40.08MiB / 7.683GiB"
+      ]
+    },
+    {
+      "mark": "R20-53-midgame",
+      "databaseBytes": 12498611,
+      "sample": [
+        "119.19% 388.5MiB / 7.683GiB",
+        "0.02% 192MiB / 7.683GiB",
+        "1.82% 145.3MiB / 7.683GiB",
+        "0.00% 12.89MiB / 7.683GiB",
+        "0.53% 40.6MiB / 7.683GiB"
+      ]
+    },
+    {
+      "mark": "R20-53-after-settlement",
+      "databaseBytes": 12498611,
+      "sample": [
+        "0.33% 324.6MiB / 7.683GiB",
+        "0.00% 192MiB / 7.683GiB",
+        "0.03% 146.1MiB / 7.683GiB",
+        "0.00% 12.62MiB / 7.683GiB",
+        "0.34% 40.99MiB / 7.683GiB"
+      ]
+    }
+  ],
+  "limits": "Shared Windows Docker host; one point samples around normal cases; no capacity / production inference; DB size is appliance fixture with 34 migrations.",
+  "backlog": {
+    "games": 3,
+    "settlement": {
+      "ineligible": 1,
+      "confirmed": 2
+    },
+    "review": {
+      "reviewed": 3
+    },
+    "ledger": {
+      "admin": 3,
+      "purchase": 2,
+      "game_result": 4
+    },
+    "spoolPresent": false
+  }
+}

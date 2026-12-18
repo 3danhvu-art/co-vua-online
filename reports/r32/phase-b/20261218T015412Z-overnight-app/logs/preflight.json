@@ -1,0 +1,16 @@
+{
+  "phase": "preflight",
+  "readHead": "841ab9e3ca04c3e2145c6e5c822c8c4a6e6da22a",
+  "r3Tree": "490357e7dd05c1a23489ae17b627cb2bed5b096b",
+  "r32FrozenTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "webDb34FrozenTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "sqlDb34Tree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "hostWindowsGiB": 15.85,
+  "dockerCpuCount": 8,
+  "dockerBytes": 8249827328,
+  "stagingPreexisting": "healthy at startup, excluded",
+  "localMail": "cached Mailpit 1.31.3 confirmed",
+  "plan": "APP-01 | RANKED-19 | 10+0, 19 lượt đơn; một bộ trước ghép; tài khoản giả mới\nAPP-01 | RANKED-20 | 10+0, 20 lượt đơn; một món trước ghép; tài khoản giả mới\nAPP-01 | RANKED-5+3 | 5+3, 20 lượt đơn; một hòm nếu kệ có; tài khoản giả mới\nAPP-02 | RESTART | Hai ván recorder 20 lượt đơn 5+3: một chốt, một pending chưa nhận; biên nhận mua và dấu hủy\nAPP-03 | TABS | Hai tab cùng A, A→B→A, mất ACK qua giao diện bình thường, đọc lại\nAPP-04 | ACCOUNT | Một đăng ký local/mail recovery, mail catcher riêng, không SMTP ngoài\nAPP-05 | ITEM-HANDOFF | Hai lần chuyển client DB32/33 qua DB34, kiểm thêm schema nếu có luồng hợp lệ\nAPP-05 | CHEST-ACK | Tối đa một checkout cho mỗi ca hòm mới/trùng, không reroll\nAPP-06 | OPS | Quan sát tài nguyên và backlog trong ca giới hạn; không tải nhân tạo",
+  "scope": "isolated, bounded, report-only",
+  "observation": "only approval already given; no new actions outside scope"
+}

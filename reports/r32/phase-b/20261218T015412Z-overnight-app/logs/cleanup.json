@@ -1,0 +1,8 @@
+{
+    "utc":  "2026-12-18T02:22:36.0653203Z",
+    "knownQaContainersRemaining":  0,
+    "knownQaNetworksRemaining":  0,
+    "knownNamedQaVolumesRemaining":  0,
+    "existingStagingDbHealth":  "healthy",
+    "verification":  "Read-only lookup of the known QA resource prefixes in Docker; per-lane cleanup checked own listeners"
+}

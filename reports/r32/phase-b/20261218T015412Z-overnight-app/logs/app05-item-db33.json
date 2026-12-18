@@ -1,0 +1,70 @@
+{
+  "head": "841ab9e3ca04c3e2145c6e5c822c8c4a6e6da22a",
+  "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "scope": "Windows Chrome, native GoTrue/PostgREST/PG; one ordinary old Web item checkout withheld before forwarding, then same quiet SQL instance upgraded to DB34 and same origin/profile switched to Web DB34. Browser storage read-only.",
+  "chrome": "159.0.8154.60",
+  "matrix": [
+    {
+      "web": "pending",
+      "pass": true,
+      "oldRpc": "checkout_shop_quote",
+      "oldMode": "legacy-open-transport-withheld",
+      "originalHttp": null,
+      "originalStatus": "QA_NO_FORWARD",
+      "actualStartingSchema": 33,
+      "sameOwnerOriginProfile": true,
+      "browserStorageIdMatched": true,
+      "separateNonChestSlot": true,
+      "skuType": "single-item",
+      "catalogItem": "frame:pet",
+      "quotedPrice": 800,
+      "originalPurchaseCalls": 1,
+      "unownedBefore": true,
+      "afterUpdate": {
+        "reads": 1,
+        "checkout": 0,
+        "resolve": 0,
+        "quotes": 0,
+        "sameId": true
+      },
+      "pausedResolution": {
+        "twoUiSteps": true,
+        "markerBeforeConfirm": 0,
+        "markerAfterConfirm": 1,
+        "status": "cancelled",
+        "sameId": true
+      },
+      "afterReread": {
+        "reads": 1,
+        "checkout": 0,
+        "resolve": 0,
+        "quotes": 0,
+        "sameId": true
+      },
+      "reopenReadOnly": {
+        "http": 200,
+        "status": "cancelled",
+        "sameId": true,
+        "markerCount": 1,
+        "reads": 1,
+        "checkout": 0,
+        "resolve": 0,
+        "quotes": 0
+      },
+      "revisions": [
+        null,
+        0,
+        1
+      ],
+      "balanceBefore": 60000,
+      "balanceAfter": 60000,
+      "ledgerAndInventoryUnchanged": true,
+      "ledgerRows": 1,
+      "ownedItems": 0,
+      "ownedSkins": 0,
+      "expectedNoForward": true,
+      "confirmedWritesOrDebits": 0
+    }
+  ]
+}

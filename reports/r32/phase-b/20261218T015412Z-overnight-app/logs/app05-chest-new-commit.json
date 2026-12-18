@@ -1,0 +1,21 @@
+{
+  "id": "APP05-chest-new",
+  "stage": "native_committed_before_browser_reply_drop",
+  "checkoutHttp": 200,
+  "receipt": {
+    "debit": 5000,
+    "refund": 0,
+    "grants": 1
+  },
+  "wallet": 55000,
+  "ledger": [
+    {
+      "reason": "admin",
+      "delta": 60000
+    },
+    {
+      "reason": "purchase",
+      "delta": -5000
+    }
+  ]
+}

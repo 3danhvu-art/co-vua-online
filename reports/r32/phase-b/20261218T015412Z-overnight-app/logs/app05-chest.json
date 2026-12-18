@@ -1,0 +1,112 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "id": "APP05-chest-new",
+      "status": "PASS",
+      "fixtureOwnedParts": 0,
+      "writesForwarded": 1,
+      "receiptsSuppressedBeforeReload": 0,
+      "writesSuppressed": 0,
+      "checkoutHttp": 200,
+      "checkoutStatus": "committed",
+      "sameAuthenticatedOwner": true,
+      "netErrorInducedAfterDatabaseRead": true,
+      "pendingUiBeforeReload": true,
+      "nativeReceipt": {
+        "debit": 5000,
+        "refund": 0,
+        "items": 1
+      },
+      "walletAfterCommit": 55000,
+      "targetOutcome": "new_grant",
+      "observedOutcome": "new_grant",
+      "targetMatched": true,
+      "receiptUiAfterReload": false,
+      "walletUiPaused": 55321,
+      "receiptReloadHttp": 200,
+      "receiptSameActualRequest": true,
+      "receiptReloadRpc": "get_chest_receipt",
+      "purchase": 5000,
+      "refund": 0,
+      "walletCurrent": 55321,
+      "ledgersAdded": 1,
+      "ownershipGranted": [
+        "pet-board:board"
+      ],
+      "credit": 321,
+      "revisionPaused": 2,
+      "revisionReopened": 3,
+      "checkoutAppRequests": 1,
+      "checkoutWritesAfterReload": 0,
+      "quoteWritesAfterReload": 0,
+      "appRpcCalls": {
+        "get_shop_purchase_mode": 4,
+        "get_shop_quote": 1,
+        "checkout_shop_quote_v2": 1,
+        "get_chest_receipt": 2
+      },
+      "reconciled": true
+    },
+    {
+      "id": "APP05-chest-duplicate",
+      "status": "PASS",
+      "fixtureOwnedParts": 4,
+      "writesForwarded": 1,
+      "receiptsSuppressedBeforeReload": 0,
+      "writesSuppressed": 0,
+      "checkoutHttp": 200,
+      "checkoutStatus": "committed",
+      "sameAuthenticatedOwner": true,
+      "netErrorInducedAfterDatabaseRead": true,
+      "pendingUiBeforeReload": true,
+      "nativeReceipt": {
+        "debit": 5000,
+        "refund": 1750,
+        "items": 0
+      },
+      "walletAfterCommit": 56750,
+      "targetOutcome": "duplicate_refund",
+      "observedOutcome": "duplicate_refund",
+      "targetMatched": true,
+      "receiptUiAfterReload": false,
+      "walletUiPaused": 57071,
+      "receiptReloadHttp": 200,
+      "receiptSameActualRequest": true,
+      "receiptReloadRpc": "get_chest_receipt",
+      "purchase": 5000,
+      "refund": 1750,
+      "walletCurrent": 57071,
+      "ledgersAdded": 2,
+      "ownershipGranted": [],
+      "credit": 321,
+      "revisionPaused": 4,
+      "revisionReopened": 5,
+      "checkoutAppRequests": 1,
+      "checkoutWritesAfterReload": 0,
+      "quoteWritesAfterReload": 0,
+      "appRpcCalls": {
+        "get_shop_purchase_mode": 3,
+        "get_shop_quote": 1,
+        "checkout_shop_quote_v2": 1,
+        "get_chest_receipt": 2
+      },
+      "reconciled": true
+    }
+  ],
+  "events": [],
+  "visuals": [
+    "APP05-chest-new-before-receipt.png",
+    "APP05-chest-new-paused-wallet.png",
+    "APP05-chest-duplicate-before-receipt.png",
+    "APP05-chest-duplicate-paused-wallet.png"
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "auth": "native GoTrue",
+  "rest": "native PostgREST",
+  "nativePostgreSQL": "17.12",
+  "method": "Owner creates actual v2 checkout through Chrome. Disposable shelf is limited to Common chest to pin the tested SKU; the draw and odds are unmodified. Duplicate owner preowns all eligible parts. One isolated post-commit +321 credit via ordinary wallet RPC. Browser-only response fault after native response and authoritative owner read."
+}

@@ -1,0 +1,56 @@
+{
+  "authority": "841ab9e3ca04c3e2145c6e5c822c8c4a6e6da22a",
+  "plan": "2 legal 20-ply 5+3 ranked-agreement recorder fixtures; one normal bundle checkout, one authenticated cancellation of a real unsubmitted quote; graceful restart when no lease is active",
+  "scope": "Durable fixture recording (not browser or live lobby), native GoTrue/PostgREST/PostgreSQL DB34 and exact R3.2 worker with Stockfish 19 Lite",
+  "candidateTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "openClaimsRestarted": false,
+  "checks": {
+    "confirmedBefore": {
+      "history": {
+        "rows": 1,
+        "plies": 20,
+        "clock": "5+3",
+        "review": "reviewed",
+        "positions": 14,
+        "settlement": "confirmed",
+        "rated": true,
+        "elo": [
+          1200,
+          1200,
+          1200,
+          1200
+        ]
+      },
+      "worker": {
+        "gameAlias": "d50492b26e6c",
+        "claims": 1,
+        "attempts": 1,
+        "completions": 1,
+        "positions": 14
+      },
+      "wallets": [
+        28025,
+        25
+      ],
+      "buyerLedgerRows": 3,
+      "opponentLedgerRows": 1,
+      "items": 6,
+      "paidReceiptHttp": 200
+    },
+    "idleWorkerStop": "PASS",
+    "pendingBefore": {
+      "settlement": "pending",
+      "review": "pending",
+      "attempts": 0,
+      "leaseActive": false,
+      "cancelReceiptHttp": 200,
+      "wallets": [
+        60000,
+        0
+      ]
+    }
+  },
+  "phase": "pre",
+  "outcome": "PASS"
+}

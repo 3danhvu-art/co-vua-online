@@ -1,0 +1,12 @@
+{
+  "id": "APP04-SIGNUP",
+  "status": "PASS",
+  "http": 200,
+  "code": null,
+  "accessTokenReturned": false,
+  "identitiesCount": 1,
+  "noticeVisible": true,
+  "noticeText": "Open the email and follow the confirmation link, then sign in.",
+  "mailCaptured": true,
+  "original": "FAIL on initial harness text filter preserved"
+}

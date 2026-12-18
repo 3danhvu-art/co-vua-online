@@ -1,0 +1,72 @@
+{
+  "suite": "APP-03",
+  "baseReport": "427d35705cc304ab8f7c3d802306b4bbde878c7f",
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "sample": {
+    "accounts": 2,
+    "tabs": 1,
+    "checkoutConsents": 1,
+    "resolverConsents": 1
+  },
+  "stage": "complete",
+  "followup": "single check of previously blocked paid receipt and reload; two-tab case not repeated",
+  "cases": [
+    {
+      "id": "APP03-02",
+      "status": "PASS",
+      "goTrueLogout": true,
+      "goTrueLogin": true,
+      "bOwnerDistinct": true,
+      "bBalance": 60000,
+      "bLedgerRows": 1,
+      "bItems": 0,
+      "bReceiptReads": 0
+    },
+    {
+      "id": "APP03-03",
+      "status": "PASS",
+      "sameOriginalId": true,
+      "ownerReceiptReadsAfterReturn": 3,
+      "confirmedByPostgREST": 1,
+      "withheldReadAttemptsBeforeSwitch": 2,
+      "appCheckoutAttempts": 1,
+      "distinctAppCheckoutIds": 1,
+      "transportRetriesHeld": 0,
+      "nativeCheckoutWrites": 1,
+      "explicitResolveRequests": 1,
+      "resolverStatus": "committed",
+      "exactCommittedReceipt": true,
+      "reloadReadOnly": true,
+      "reloadReceiptExact": true,
+      "reloadTraffic": {
+        "lookup": 1,
+        "checkout": 0,
+        "resolve": 0,
+        "quote": 0
+      },
+      "nativeResolveRequests": 1,
+      "wallet": 28000,
+      "ledgerRows": 2,
+      "items": 6
+    }
+  ],
+  "policyRevision": 1,
+  "chrome": "159.0.8154.60",
+  "auth": "GoTrue v2.199.0",
+  "rest": "PostgREST v16.7",
+  "sql": "PostgreSQL 17.12",
+  "transport": {
+    "checkoutForwarded": 1,
+    "httpUpstream": 200,
+    "upstreamResult": "committed",
+    "successfulReplyDropped": true
+  },
+  "resolver": {
+    "http": 200,
+    "status": "committed",
+    "matchingNestedId": true,
+    "committedReceiptEqual": true
+  }
+}

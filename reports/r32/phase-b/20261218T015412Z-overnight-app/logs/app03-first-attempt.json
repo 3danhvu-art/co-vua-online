@@ -1,0 +1,63 @@
+{
+  "suite": "APP-03",
+  "baseReport": "427d35705cc304ab8f7c3d802306b4bbde878c7f",
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "webSubtree": "cf21953e0362ae4738cceab60f3cff101ff19fdd",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "sample": {
+    "accounts": 2,
+    "tabs": 2,
+    "checkoutConsents": 1
+  },
+  "stage": "B logout, A login and same-request recovery",
+  "cases": [
+    {
+      "id": "APP03-01",
+      "status": "PASS",
+      "bothQuotesInitiallyEnabled": true,
+      "peerEnabledAfterCheckout": false,
+      "peerClicked": false,
+      "tab1": {
+        "checkout": 1,
+        "lookup": 0,
+        "resolve": 0,
+        "quote": 1
+      },
+      "tab2": {
+        "checkout": 0,
+        "lookup": 1,
+        "resolve": 0,
+        "quote": 1
+      },
+      "tab2CheckoutRequests": 0,
+      "ownerBalance": 28000,
+      "debited": 32000,
+      "addedItems": 6,
+      "twoWriterOverlap": "NOT RUN"
+    },
+    {
+      "id": "APP03-02",
+      "status": "PASS",
+      "goTrueLogout": true,
+      "goTrueLogin": true,
+      "bOwnerDistinct": true,
+      "bBalance": 60000,
+      "bLedgerRows": 1,
+      "bItems": 0,
+      "bReceiptReads": 0
+    }
+  ],
+  "policyRevision": 1,
+  "chrome": "159.0.8154.60",
+  "auth": "GoTrue v2.199.0",
+  "rest": "PostgREST v16.7",
+  "sql": "PostgreSQL 17.12",
+  "transport": {
+    "checkoutForwarded": 1,
+    "httpUpstream": 200,
+    "upstreamResult": "committed",
+    "successfulReplyDropped": true
+  },
+  "error": "stop: end waiting did not return original committed request",
+  "status": "FAIL"
+}

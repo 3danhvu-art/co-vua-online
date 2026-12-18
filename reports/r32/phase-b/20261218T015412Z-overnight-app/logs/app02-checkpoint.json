@@ -1,0 +1,31 @@
+{
+  "group": "APP-02",
+  "phase": "preflight",
+  "database": "PostgreSQL 17.12 / DB34, 34/34 migration hashes verified",
+  "authority": "841ab9e3ca04c3e2145c6e5c822c8c4a6e6da22a",
+  "workerTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "scope": "Windows Docker; temporary internal network, named volume, no published ports",
+  "plan": {
+    "rankedRecorderGames": 2,
+    "terminalBeforeRestart": 1,
+    "pendingUnclaimedBeforeRestart": 1,
+    "shopPaidReceipt": 1,
+    "shopCancellation": 1,
+    "controlledServiceRestarts": 1
+  },
+  "setupIssues": [
+    {
+      "operation": "initial database preflight",
+      "detail": "Docker mount argument format invalid before container creation",
+      "businessOperations": 0,
+      "resolved": true
+    },
+    {
+      "operation": "initial gateway preflight",
+      "detail": "Guard refused startup before PostgREST existed",
+      "businessOperations": 0,
+      "resolved": true
+    }
+  ],
+  "status": "READY; waiting for sole-stack resource slot"
+}

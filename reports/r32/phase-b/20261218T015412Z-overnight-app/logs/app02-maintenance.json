@@ -1,0 +1,12 @@
+{
+    "status":  "PASS",
+    "phase":  "completed",
+    "restart":  "PASS",
+    "settledAndPendingPlan":  "2 legal 20-ply 5+3 native recorder games",
+    "hostPortsPublished":  0,
+    "directoryOwnsVolume":  true,
+    "lab":  "disposable Windows Docker",
+    "stoppedServices":  3,
+    "restartMs":  5088,
+    "serviceStartsChanged":  3
+}

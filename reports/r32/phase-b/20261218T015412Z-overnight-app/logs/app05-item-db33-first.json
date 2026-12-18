@@ -1,0 +1,15 @@
+{
+  "head": "841ab9e3ca04c3e2145c6e5c822c8c4a6e6da22a",
+  "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "scope": "Windows Chrome, native GoTrue/PostgREST/PG; one ordinary old Web item checkout withheld before forwarding, then same quiet SQL instance upgraded to DB34 and same origin/profile switched to Web DB34. Browser storage read-only.",
+  "chrome": "159.0.8154.60",
+  "matrix": [
+    {
+      "web": "pending",
+      "pass": false,
+      "stage": "original app send",
+      "error": "original action not single-item"
+    }
+  ]
+}

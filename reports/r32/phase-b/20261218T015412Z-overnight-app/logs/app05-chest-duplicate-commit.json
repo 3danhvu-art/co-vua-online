@@ -1,0 +1,25 @@
+{
+  "id": "APP05-chest-duplicate",
+  "stage": "native_committed_before_browser_reply_drop",
+  "checkoutHttp": 200,
+  "receipt": {
+    "debit": 5000,
+    "refund": 1750,
+    "grants": 0
+  },
+  "wallet": 56750,
+  "ledger": [
+    {
+      "reason": "admin",
+      "delta": 60000
+    },
+    {
+      "reason": "purchase",
+      "delta": -5000
+    },
+    {
+      "reason": "refund",
+      "delta": 1750
+    }
+  ]
+}

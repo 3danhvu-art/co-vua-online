@@ -1,0 +1,89 @@
+[
+  {
+    "utc": "2026-12-18T01:59:14.5076632Z",
+    "windowsFreeGiB": 0.601,
+    "freeDiskBytes": 39194124288,
+    "units": "single Docker stats observation; CPU fraction over Docker measure interval",
+    "sharedHost": true,
+    "samples": [
+      {
+        "component": "web",
+        "cpu": "10.90%",
+        "memory": "3.457MiB / 7.683GiB",
+        "pids": "2"
+      },
+      {
+        "component": "ranked",
+        "cpu": "9.38%",
+        "memory": "3.93MiB / 7.683GiB",
+        "pids": "2"
+      },
+      {
+        "component": "34-rest",
+        "cpu": "0.12%",
+        "memory": "6.238MiB / 7.683GiB",
+        "pids": "21"
+      },
+      {
+        "component": "34-auth",
+        "cpu": "0.02%",
+        "memory": "9.688MiB / 7.683GiB",
+        "pids": "12"
+      },
+      {
+        "component": "34-db",
+        "cpu": "0.01%",
+        "memory": "111.1MiB / 7.683GiB",
+        "pids": "10"
+      }
+    ]
+  },
+  {
+    "utc": "2026-12-18T02:04:52.6370934Z",
+    "phase": "ranked lane, exact game phase not synchronized",
+    "windowsFreeGiB": 1.368,
+    "samples": [
+      {
+        "component": "web",
+        "cpu": "0.00%",
+        "memory": "191.4MiB / 7.683GiB",
+        "pids": "11"
+      },
+      {
+        "component": "ranked",
+        "cpu": "98.43%",
+        "memory": "381.5MiB / 7.683GiB",
+        "pids": "62"
+      },
+      {
+        "component": "34-rest",
+        "cpu": "0.18%",
+        "memory": "38.39MiB / 7.683GiB",
+        "pids": "29"
+      },
+      {
+        "component": "34-auth",
+        "cpu": "0.00%",
+        "memory": "12.58MiB / 7.683GiB",
+        "pids": "12"
+      },
+      {
+        "component": "34-db",
+        "cpu": "8.94%",
+        "memory": "143.2MiB / 7.683GiB",
+        "pids": "15"
+      }
+    ]
+  },
+  {
+    "source": "APP04 idle after activity",
+    "cpuMem": {
+      "web": "0.00%/343.6MiB",
+      "postgrest": "0.17%/16.23MiB",
+      "gotrue": "0.03%/13.32MiB",
+      "mailpit": "0%/9.676MiB",
+      "postgres": "0.46%/121.4MiB"
+    },
+    "databaseBytes": 12334771
+  }
+]
