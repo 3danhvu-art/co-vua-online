@@ -1,0 +1,37 @@
+{
+  "v1": "c70756b271670cb8bc947cde9e45d9a2d037d1e7662754275a6869e12d0cb18c",
+  "v2": "67ed0a90e1822a2c876ad536acff8551728c27a8ce904af80912227faa414401",
+  "decoded": 305,
+  "region": [
+    140,
+    187,
+    260,
+    307
+  ],
+  "changedOnlyInRegion": true,
+  "unchangedFrames": 27,
+  "changedFrames": 278,
+  "kept": [
+    "badge",
+    "state",
+    "receipt",
+    "basebuff",
+    "loop_buff",
+    "hud",
+    "impact",
+    "launch",
+    "render",
+    "symbol",
+    "icon",
+    "card",
+    "cardat",
+    "cubic"
+  ],
+  "numCount": [
+    4,
+    3,
+    2,
+    1,
+    0
+  ]
+}

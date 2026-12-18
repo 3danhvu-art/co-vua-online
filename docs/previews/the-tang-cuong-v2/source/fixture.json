@@ -1,0 +1,17 @@
+{
+ "scope":"offline visual fixture; never production game events",
+ "fen":"7k/7p/5b2/3R4/4P1N1/8/P7/1K6 w - - 0 1",
+ "neutralAt":"e6",
+ "zone":["d6","e6","f6","d5","e5","f5","d4","e4","f4"],
+ "center":"e5",
+ "castFrame":46,
+ "castSpendsTurn":false,
+ "moves":[[145,"a2","a3","w"],[161,"h7","h6","b"],[177,"a3","a4","w"],[192,"h6","h5","b"],[209,"a4","a5","w"],[223,"h5","h4","b"],[267,"a5","a6","w"]],
+ "buffs":[
+   {"frame":100,"square":"d5","side":"w","stat":"duration","base":2,"result":3,"expiresFrame":209},
+   {"frame":100,"square":"g4","side":"w","stat":"duration","base":2,"result":2,"expiresFrame":177},
+   {"frame":227,"square":"f6","side":"b","stat":"duration","base":2,"result":3,"expiresFrame":null}
+ ],
+ "frames":305,
+ "fps":25
+}

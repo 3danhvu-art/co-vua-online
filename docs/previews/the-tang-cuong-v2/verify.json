@@ -1,0 +1,51 @@
+{
+  "name": "WeirdChess-The-Tang-Cuong-V2.gif",
+  "sha256": "67ed0a90e1822a2c876ad536acff8551728c27a8ce904af80912227faa414401",
+  "bytes": 1439592,
+  "size": [
+    360,
+    633
+  ],
+  "fps": 25,
+  "durationMs": 12200,
+  "samples": 305,
+  "encodedFrames": 303,
+  "scope": "offline visual only",
+  "count": [
+    4,
+    3,
+    2,
+    1,
+    0
+  ],
+  "allZoneLayerSampleBoundariesVerified": 305,
+  "buffs": [
+    {
+      "frame": 100,
+      "square": "d5",
+      "side": "w",
+      "stat": "duration",
+      "base": 2,
+      "result": 3,
+      "expiresFrame": 209
+    },
+    {
+      "frame": 100,
+      "square": "g4",
+      "side": "w",
+      "stat": "duration",
+      "base": 2,
+      "result": 2,
+      "expiresFrame": 177
+    },
+    {
+      "frame": 227,
+      "square": "f6",
+      "side": "b",
+      "stat": "duration",
+      "base": 2,
+      "result": 3,
+      "expiresFrame": null
+    }
+  ]
+}
