@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo 8d291b2](https://github.com/3danhvu-art/co-vua-online/commit/8d291b2e6c2c5ca196a1a720326e032f9bb8cf31). [Phân công QA L](#qa-18-12-2026-l) · [Đối chiếu QA K](#đối-chiếu-qa-k) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo aee65b7](https://github.com/3danhvu-art/co-vua-online/commit/aee65b70321ace73318b3ef69c5293742c370b8d). [Phân công QA M](#qa-18-12-2026-m) · [Đối chiếu QA L](#đối-chiếu-qa-l) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -393,6 +393,35 @@ Tiếp tục đúng [hai đầu việc đã bàn giao](r32/coordinator/qa-l-reco
 
 Mỗi bên chỉ thêm báo cáo, ma trận và bằng chứng đã lọc kèm SHA-256 vào thư mục riêng mới trên `reports/gate01` bằng fast-forward. Giữ mọi FAIL, BLOCKED và NOT RUN. Không đăng thông tin phiên, địa chỉ, liên kết thư hay log thô. Không sửa nhánh sản phẩm, quyền hoặc lược đồ DB, tạo DB35, chạm production hoặc Render, gửi thư ra ngoài, mở PR, merge, deploy hay duyệt Gate. W05, W06, PR2 và P04 vẫn dừng.
 
+## QA 18-12-2026 M
+
+**72/100 · Thay đổi 0 điểm · D1 0/2 · Gate 01 BLOCKED.** Giữ 60 điểm nền, A 5, B 5 và [D2 2](#đối-chiếu-qa-i). Đã xác minh từ chối thư hết hạn. D1 còn thiếu bước quay lại yêu cầu thư mới, hiệu lực thu hồi phiên và xác minh SMTP ngoài QA. Chưa có bằng chứng hồi quy ở các mục đã tính. W04-W01 vẫn mở. Chưa duyệt phát hành.
+
+### Đối chiếu QA L
+
+Sau [phân công L](https://github.com/3danhvu-art/co-vua-online/commit/9205c9aaf4f10ef8811f9adc129d16271c5e0df4), hai commit [Web efe7e01](r32/web/20261218T132925Z-web-qa-l/report.md) và [App aee65b7](r32/phase-b/20261218T132920Z-app-cli-qa-l/report.md) chỉ thêm 13 tệp. Điều phối kiểm lại 13 blob Git, [5/5 SHA-256 Web](r32/web/20261218T132925Z-web-qa-l/SHA256SUMS), [6/6 App](r32/phase-b/20261218T132920Z-app-cli-qa-l/SHA256SUMS) và SHA-256 [bản Web K1](r32/web/20261218T123950Z-web-qa-k/early/web-k1-password-recovery.patch) theo [đầu vào App](r32/phase-b/20261218T132920Z-app-cli-qa-l/provenance.json). Đã đối chiếu log và mã, không chạy lại ứng dụng.
+
+**REC-06 · Đạt phần hết hạn, còn thiếu bước điều hướng.** [Hai ca cùng hồ sơ yêu cầu của từng tài khoản giả](r32/phase-b/20261218T132920Z-app-cli-qa-l/app-l1.json) đều nhận HTTP 303. Thư còn hạn có mã chuyển tiếp, trao đổi PKCE trả 200 và mở được biểu mẫu. Thư thứ hai mở sau **97,009 giây** tính từ khi quan sát thấy thư, với hạn QA 90 giây. GoTrue trả `otp_expired`, không cấp mã chuyển tiếp, không mở biểu mẫu đặt lại, không ghi mật khẩu và không quan sát thấy lượt đọc riêng thành công. Mật khẩu gốc vẫn đăng nhập được.
+
+[Ma trận App](r32/phase-b/20261218T132920Z-app-cli-qa-l/matrix.csv) giữ NOT RUN cho đích của liên kết yêu cầu thư mới. Đã thấy liên kết và App báo đã bấm, nhưng chưa xác minh được biểu mẫu đích. Chưa đủ căn cứ kết luận lỗi điều hướng. Giữ nguyên [lượt đầu](r32/phase-b/20261218T132920Z-app-cli-qa-l/app-l1-first.json), dòng gộp NOT RUN và kết quả K. [Dọn QA](r32/phase-b/20261218T132920Z-app-cli-qa-l/cleanup.json) ghi nhận không còn container hay mạng thuộc lượt này.
+
+**REC-09 · FAIL từ K, chưa chạy lại ở L.** [Hai mẫu PostgREST 200 của hồ sơ cũ](r32/phase-b/20261218T123945Z-app-cli-qa-k/app-k2-session-supplement.json) khớp [bảng thời gian Web](r32/web/20261218T132925Z-web-qa-l/rec09-evidence.tsv) tại +1,874 và +33,474 giây sau đổi mật khẩu. Chưa biết thời điểm nhận 204, lần làm mới tự nhiên hoặc lúc quyền cũ bị chặn. Không lấy 33,474 giây làm thời hạn tối đa hay khoảng chờ được duyệt. [11 ca Web L](r32/web/20261218T132925Z-web-qa-l/matrix.tsv) đều đang ở mức thiết kế.
+
+### Phân công QA M
+
+Hai bên làm độc lập. Giữ yêu cầu đăng nhập lại trên tất cả thiết bị, kể cả máy vừa đặt lại. Mục tiêu của M là hoàn tất phép đo còn thiếu của [REC-06](r32/web/20261218T044707Z-web-qa-followup/auth/mailpit-recovery-plan.md) và kiểm tính khả thi của [đề xuất REC-09](r32/web/20261218T132925Z-web-qa-l/report.md) trước khi chọn bản sửa. Chưa giao áp bản sửa REC-09 vào dịch vụ.
+
+**App · APP-M1 — Xác nhận trang yêu cầu thư mới.** Dùng đúng Web K1 `29b7207c1abb4fc0e5f5de3275ba73ae755785e2` và DB34 `80a38eae8251ca3435fd6af0d0e383e0adc9836c` như L. Trên Chrome và dịch vụ thật trong QA cô lập, dùng một tài khoản giả mới, một thư khôi phục và đúng hồ sơ yêu cầu. Lấy trạng thái trang yêu cầu lúc đầu làm đối chứng. Giữ hạn 90 giây, chờ hết hạn tự nhiên, xác nhận `otp_expired` rồi bấm liên kết một lần. Không sửa thư hoặc đồng hồ, không tải lại hay nhập đường dẫn để thay thao tác bấm.
+
+- Chờ trang đích sẵn sàng theo [biểu mẫu K1](r32/web/20261218T123950Z-web-qa-k/early/web-k1-password-recovery.patch#L130-L147) và [liên kết](r32/web/20261218T123950Z-web-qa-k/early/web-k1-password-recovery.patch#L178). Xác nhận đúng đường `/forgot-password` trên origin QA, tiêu đề đúng ngôn ngữ, ô email hiển thị và nhập được, nút gửi có thể dùng. Không bấm gửi lần hai. Ghi số yêu cầu khôi phục, số lệnh đổi mật khẩu và tình trạng phiên. Không dùng chỉ dấu của màn hình đăng nhập làm điều kiện duy nhất.
+- Tách mốc bấm, chuyển trang và biểu mẫu sẵn sàng. Nếu bước đích không đạt, ghi riêng lỗi ứng dụng quan sát được hoặc giới hạn bộ đo. Không suy từ một mẫu sớm và không chạy lặp đến khi đạt. Không lặp ca thư còn hạn đã đủ bằng chứng.
+
+**Web · WEB-M1 — Kiểm mô hình thu hồi phiên.** Dựng mô hình độc lập chạy cục bộ với dịch vụ giả, không kết nối tài khoản thật hoặc sửa sản phẩm. Chạy các tình huống L-01, L-02, L-09 và đối chứng L-10 ở mức mô hình. Tách trạng thái đổi mật khẩu, nhận phản hồi đăng xuất, quyền truy cập thực sự bị chặn và thông báo hoàn tất. Kiểm mất phản hồi, khởi động lại khi kết quả chưa rõ, xác nhận trễ hoặc lặp, một nơi chưa xác nhận, đăng nhập mới và tài khoản B độc lập. Ghi số lần đổi, trạng thái trước/sau và kết quả từng nơi. Không cho phép thao tác cũ hủy nhầm phiên mới, tự mở lại quyền cũ hay báo hoàn tất khi còn thiếu bằng chứng. Bàn giao cách tái lập và các điều kiện còn cần dịch vụ thật. Giữ nguyên ma trận L gốc.
+
+**Web · WEB-M2 — Đối chiếu phạm vi thực tế.** Gắn từng nhóm trong ma trận L với phiên bản, đường đọc/ghi hoặc nhận sự kiện, nơi kiểm quyền và phép kiểm độc lập tiếp theo. Phân biệt [Data API](https://supabase.com/docs/guides/api/securing-your-api), [sự kiện xã hội](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/social/SocialContext.tsx#L50-L74), [đăng ký Realtime đã kiểm ở C](r32/phase-b/20261218T054411Z-app-cli-qa-c/report.md) và [kết nối Socket.IO trên bản nền](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/server/src/app.ts#L65-L96). Phân biệt cây K1 và R3.2. Không mặc định Broadcast/Presence hoặc nhiều máy chủ đang được dùng. Nêu phương án tối thiểu có thể kiểm ở QA, cách giữ ván đang chơi, xử lý khi chưa biết kết quả và điểm cần chủ dự án chốt. Chưa ghép bản tích hợp. Mô phỏng không đóng REC-09.
+
+Nếu đã thực hiện một phần M trên cùng đầu vào, đối chiếu trước khi làm tiếp. Chỉ dùng dữ liệu giả, SMTP nội bộ Mailpit, không chuyển tiếp, không kết nối dịch vụ ngoài QA. Dọn môi trường riêng. Mỗi bên chỉ thêm báo cáo, ma trận, bằng chứng đã lọc và SHA-256 vào thư mục mới của mình trên `reports/gate01` bằng fast-forward. Không công bố định danh, nội dung hoặc liên kết thư, mã đăng nhập, token, cookie hay log thô. Giữ mọi FAIL, BLOCKED và NOT RUN. Không sửa nhánh sản phẩm, quyền hoặc lược đồ DB, tạo DB35, chạm production hoặc Render, mở PR, merge, deploy hay tự duyệt Gate. W05, W06, PR2 và P04 vẫn dừng. Báo cáo xong thì dừng.
+
 ## Phần việc còn lại và cách tính
 
 Bảng phân bổ 40 điểm tính từ mốc 60. Cộng từng mục có bằng chứng được đối chiếu đúng phiên bản, mỗi mục một lần. Nếu có hồi quy, rút lại điểm mục tương ứng và ghi lý do. Không cộng khi chỉ có kế hoạch, mô phỏng ngoài phạm vi cần chứng minh hoặc NOT RUN. Không tự thay trọng số khi thay đổi phạm vi. Bảng giúp theo dõi tiến độ và không thiết lập thêm điều kiện bắt buộc cho việc phát hành.
@@ -438,3 +467,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 72/100 | [Đối chiếu QA I và bàn giao J](#qa-18-12-2026-j). D2 +2 cho phạm vi quyền và dữ liệu QA B–I. I1 xác minh chặn cả hai chiều tại dịch vụ. Không cộng lại A/B. Giữ I2 chưa xác minh ví trên cùng trang, W04 mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 72/100 | [Đối chiếu QA J và bàn giao K](#qa-18-12-2026-k). Thay đổi 0 điểm. J1 xác nhận ví tự cập nhật trong ca mới. J2 mô phỏng lỗi trước DB, W04 mở. Chốt tiêu chí D1 đăng nhập lại trên mọi thiết bị sau đặt lại mật khẩu. Gate 01 BLOCKED. |
 | 18/12/2026 | 72/100 | [Đối chiếu QA K và bàn giao L](#qa-18-12-2026-l). Thay đổi 0 điểm. D1 còn mở. REC-09 FAIL do phiên cũ còn đọc được dữ liệu. REC-06 thiếu đối chứng cùng hồ sơ. Giữ W04 mở và Gate 01 BLOCKED. |
+| 18/12/2026 | 72/100 | [Đối chiếu QA L và bàn giao M](#qa-18-12-2026-m). Thay đổi 0 điểm. REC-06 xác nhận thư hết hạn bị từ chối, còn bước quay về biểu mẫu. REC-09 giữ FAIL. W04 mở, Gate 01 BLOCKED. |
