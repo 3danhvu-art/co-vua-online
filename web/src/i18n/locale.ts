@@ -1,4 +1,3 @@
-import { browserStorageKey } from '../beta/storageScope';
 import vi, { type MessageKey, type Messages } from './messages/vi';
 import enUS from './messages/en-US';
 import learningEnGB from './messages/learning/en-GB';
@@ -18,7 +17,7 @@ export const languages = {
 
 export type Locale = keyof typeof languages;
 export const defaultLocale: Locale = 'en-US';
-export const localeStorageKey = browserStorageKey('wc-locale');
+export const localeStorageKey = 'wc-locale';
 
 const enGB = {
   ...enUS,

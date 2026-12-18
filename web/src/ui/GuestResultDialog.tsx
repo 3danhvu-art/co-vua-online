@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { dismissGuestResultPrompt, isGuestResultPromptDismissed, type GuestMode } from '../game/guestStorage';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -32,14 +32,7 @@ function GuestReviewIllustration() {
   );
 }
 
-export const GuestAccountPromptContext = createContext(true);
-
-export default function GuestResultDialog(props: { mode: GuestMode; result: string }) {
-  const enabled = useContext(GuestAccountPromptContext);
-  return enabled ? <AccountPrompt {...props} /> : null;
-}
-
-function AccountPrompt({ mode, result }: { mode: GuestMode; result: string }) {
+export default function GuestResultDialog({ mode, result }: { mode: GuestMode; result: string }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(() => !isGuestResultPromptDismissed(mode));
 
