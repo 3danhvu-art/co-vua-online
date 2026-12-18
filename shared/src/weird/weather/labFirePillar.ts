@@ -4,6 +4,7 @@
  */
 import {live, nameOf, type Piece} from '../board';
 import {pickSquares} from './rng';
+import {wardOf} from '../abilities/shield';
 import {kill, type Tick} from './skills';
 
 interface Hold {ok: false; reason: string}
@@ -24,7 +25,7 @@ export function applyFirePillar(tick:Tick, squares:readonly number[]):CastResult
     const p=tick.board[s]; if(!p) continue;
     if(p.type==='k') return {ok:false,reason:'pillar:king-target'};
     if(getPillar(p)!==null) return {ok:false,reason:'pillar:duration-refresh'};
-    if(live(p,'shield') || p.labWard || p.revive) return {ok:false,reason:'pillar:protection-priority'};
+    if(live(p,'shield') || wardOf(tick,p) || p.revive) return {ok:false,reason:'pillar:protection-priority'};
     if(ice.has(s) || p.snowFrozen) return {ok:false,reason:'pillar:frozen-overlap'};
   }
   for(const s of squares) {

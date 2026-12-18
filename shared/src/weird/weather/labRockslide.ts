@@ -1,6 +1,7 @@
 /** Đá Lở V2 — isolated rules fixture. No production scheduler or unresolved tie-breaks. */
 import { enPassantVictim, live, nameOf, type WeirdState } from '../board';
 import { withSeen } from '../game';
+import { wardOf } from '../abilities/shield';
 import { nextInt } from './rng';
 
 export type RockLane = { axis: 'rank' | 'file'; index: number }; // 0=a/1
@@ -52,7 +53,7 @@ export function applyRockslide(state:WeirdState, lanes:readonly RockLane[], crus
       const p=board[square];
       if(!p)continue;
       if(p.type==='k')return hold('king-stun-unset',square); // never kill the king
-      if(p.labWard || live(p,'shield') || p.revive || p.snowFrozen || protectedSquares.has(square)
+      if(wardOf(state,p) || live(p,'shield') || p.revive || p.snowFrozen || protectedSquares.has(square)
            || w.tiles.some(t=>t.skill==='wall'&&t.squares.includes(square)))return hold('protection-order-unset',square);
       if(p.stun>0||p.labStun){
         board[square]=null; killed++;
