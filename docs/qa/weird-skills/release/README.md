@@ -4,6 +4,8 @@
 
 **Đủ giữ làm chuẩn:** C11/C12 ở các thế Khiên/nhập thành đã thử và C13 ở các thế hòa thiếu quân/cổng đã thử, trên đúng build bàn giao. **Chưa đủ duyệt phát hành:** cắt hai bản vá áp thẳng vào main không thành công; baseline còn lỗi kết thúc ván, cổng, đọc ván cũ và thiếu luật bài/thời tiết mới. Không có PR tích hợp spec mới trong 7 PR mở khi rà danh sách nhánh/PR. PR #80 là VFX lá bài, #107 là Basic Online, không phải ứng viên này. Đây không phải tuyên bố về công việc chưa push của dev.
 
+**19/12 – [Hạ Nhiệt × Khiên × nhập thành](checkpoints/19-12-c4-shield-castling/README.md):** trên `7033b55`, 40/100 ca lệch khi Hạ Nhiệt là cách giải và không còn nước đi bàn; 10/10 đối chứng chơi lá từ trước xác nhận giảm tầm. Chưa đạt đường kết hợp C4 với C11/C12, kể cả Force Castle rồi bỏ nước phụ. Không phải kết quả của bản dev mới.
+
 | Vai trò | Mốc nguồn để đối chiếu |
 |---|---|
 | Nền luật cũ | [main tại lúc rà](https://github.com/3danhvu-art/co-vua-online/tree/6079986e564e3c475c0de917c79f7b83322b1673). `3ee0e95` chỉ là đối chứng cũ, không rerun ca Khiên cũ trên main. |
