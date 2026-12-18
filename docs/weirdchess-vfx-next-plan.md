@@ -21,7 +21,9 @@
 
 **Đã duyệt:** [Động Đất V2](https://github.com/3danhvu-art/co-vua-online/tree/2c1a49f91a71ce43aef30f5a361f0fc5c313e6fd/docs/previews/dong-dat-v2) thêm rung nhẹ khi ô đang hoạt động giữa lượt, giữ cú giật mạnh khi qua lượt. [Băng Lạnh V2](https://github.com/3danhvu-art/co-vua-online/tree/b2a3a09fe850daf1ff5ea873e0d8211093c4189a/docs/previews/bang-lanh-v2) có tinh thể níu chân, gãy tại ô gốc khi rời ô. Cả hai chỉ lưu mẫu, chưa tích hợp.
 
-**Đang làm:** kỹ năng thứ ba cho từng thời tiết cũ. Bắt đầu Mưa Tuyết (Kỷ Băng Hà); hai kỹ năng còn lại chưa có đặc tả. Thẻ bài vẫn làm sau phần thời tiết.
+**Đã duyệt:** [Mưa Tuyết V3](https://github.com/3danhvu-art/co-vua-online/tree/9d226f0417d2e4cf9fbf2d442d9e783dbc805f18/docs/previews/mua-tuyet-v3) giữ mây, tuyết nặng và ụ tuyết dưới chân; tại Thiếu Nhiệt 5 tạo Tường Băng trên ô. Nhánh chỉ lưu GIF và nguồn dựng.
+
+**Đang làm:** icon Mưa Tuyết 32/16 px và cảnh báo gọn trên viền bàn cho Kỷ Băng Hà đã có bản xem thử, chưa duyệt. Hai kỹ năng thứ ba còn lại của thời tiết cũ chưa có đặc tả. Thẻ bài vẫn làm sau phần thời tiết.
 
 **Bản chạy kiểm thử luật:** Chưa có ref chạy được xác minh trong repo cho báo cáo mới nhất. [Nhánh QA chỉ lưu báo cáo và fixture](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/README.md). Khi có bản chạy, chạy lại hai ca trong [báo cáo 37c53c0](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/evidence/draws-phases-37c53c0/README.md): quân thực sự chết vì Dịch Bệnh nhưng đồng hồ 50 nước không đặt lại, và Xe vào Lỗ Sâu ở pha đầu Force Castle nhưng không dịch chuyển khi bỏ nước phụ. Đây là kết quả phía kiểm thử báo trên bản riêng, không phải lỗi đã xác nhận trên web.
 
