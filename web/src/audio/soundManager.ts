@@ -1,7 +1,9 @@
 import { skinSounds } from './skinSfx';
 import { isSoundPackId, ONLINE_SFX_NAMES, SFX_NAMES, WEIRD_SFX_NAMES, type SfxName, type SoundPackId, type WeirdSfxName } from './themes';
 
-export const AUDIO_SETTINGS_KEY = 'co-vua:audio-settings';
+import { browserStorageKey } from '../beta/storageScope';
+
+export const AUDIO_SETTINGS_KEY = browserStorageKey('co-vua:audio-settings');
 const DEDUP_WINDOW_MS = 35;
 const DEFAULT_FETCH_TIMEOUT_MS = 4000;
 const DEFAULT_RESUME_CUTOFF_MS = 250;

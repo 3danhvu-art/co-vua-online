@@ -1,5 +1,8 @@
 import { createContext, useLayoutEffect, useState } from 'react';
 import type { Settings } from '../ui/pages';
+import { browserStorageKey } from '../beta/storageScope';
+
+const SETTINGS_KEY = browserStorageKey('wc-settings');
 
 export const DEFAULT_SETTINGS: Settings = { motion: 'full', coords: true, confirmResign: true, iconStyle: 'pixel', moveEffects: true };
 
@@ -7,7 +10,7 @@ export const MotionPreferenceContext = createContext<Settings['motion']>(DEFAULT
 
 export function loadSettings(storage?: Storage): Settings {
   try {
-    const { shake: _retiredShake, ...saved } = JSON.parse((storage ?? localStorage).getItem('wc-settings') ?? '{}') ?? {};
+    const { shake: _retiredShake, ...saved } = JSON.parse((storage ?? localStorage).getItem(SETTINGS_KEY) ?? '{}') ?? {};
     return {
       ...DEFAULT_SETTINGS,
       ...saved,
@@ -24,7 +27,7 @@ export function useSettings() {
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   useLayoutEffect(() => {
     try {
-      localStorage.setItem('wc-settings', JSON.stringify(settings));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     } catch {
       // Bộ nhớ bị chặn: vẫn dùng cài đặt trong phiên này.
     }
