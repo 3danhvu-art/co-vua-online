@@ -1,0 +1,37 @@
+{
+  "id": "APP-N1",
+  "status": "PASS",
+  "scope": "native services; two independent A profiles and separate B fixture; normal UI; no reset before candidate",
+  "checks": {
+    "isolation": {
+      "eligible": true,
+      "allServicesOwned": true,
+      "internalNetwork": true,
+      "loopbackRedirectConfig": true,
+      "mailpitOnly": true,
+      "ttlConfiguration": true,
+      "otpTtlS": 90,
+      "sessionTtlS": 3600,
+      "tree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2"
+    },
+    "signin": 200,
+    "before": [
+      0,
+      0
+    ],
+    "save": {
+      "http": 201,
+      "appearsSuccessful": true,
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        1,
+        1
+      ]
+    }
+  },
+  "chrome": "159.0.8154.60",
+  "finished": "2026-12-18T14:20:50.097Z"
+}

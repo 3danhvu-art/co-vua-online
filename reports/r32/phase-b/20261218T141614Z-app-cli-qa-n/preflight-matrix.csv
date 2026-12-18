@@ -1,0 +1,7 @@
+id,status,surface,observation
+N1-A-old,PASS,native UI HTTP,Learning GET200 and inbox_summary POST200 in independent A browser
+N1-A-reset,PASS,native UI HTTP,Learning GET200 and inbox_summary POST200 in separate A browser
+N1-B,PASS,native UI HTTP,Learning GET200 and inbox_summary POST200 in independent B browser
+N1-write-initial,NOT RUN,original harness,Timed out during board UI action; no completed write recorded
+N1-write-supplement,PASS,native UI and read-only SQL,New synthetic account; ordinary castling lesson; HTTP201 and one row with marker
+

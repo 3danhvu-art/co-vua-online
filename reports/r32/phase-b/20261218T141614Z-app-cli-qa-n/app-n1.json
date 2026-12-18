@@ -1,0 +1,114 @@
+{
+  "id": "APP-N1",
+  "status": "NOT RUN",
+  "scope": "native services; two independent A profiles and separate B fixture; normal UI; no reset before candidate",
+  "checks": {
+    "isolation": {
+      "eligible": true,
+      "allServicesOwned": true,
+      "internalNetwork": true,
+      "loopbackRedirectConfig": true,
+      "mailpitOnly": true,
+      "ttlConfiguration": true,
+      "otpTtlS": 90,
+      "sessionTtlS": 3600,
+      "tree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2",
+      "isolated": true,
+      "emptyMailpit": true
+    },
+    "accounts": {
+      "count": 2,
+      "mailpitConfirmation": true
+    },
+    "A_old": {
+      "signin": 200,
+      "requests": [
+        {
+          "op": "inbox",
+          "http": 200,
+          "utc": "2026-12-18T14:18:38.871Z"
+        },
+        {
+          "op": "read",
+          "http": 200,
+          "utc": "2026-12-18T14:18:38.909Z"
+        },
+        {
+          "op": "inbox",
+          "http": 200,
+          "utc": "2026-12-18T14:18:39.880Z"
+        },
+        {
+          "op": "read",
+          "http": 200,
+          "utc": "2026-12-18T14:18:39.959Z"
+        }
+      ]
+    },
+    "A_reset": {
+      "signin": 200,
+      "requests": [
+        {
+          "op": "inbox",
+          "http": 200,
+          "utc": "2026-12-18T14:18:42.433Z"
+        },
+        {
+          "op": "read",
+          "http": 200,
+          "utc": "2026-12-18T14:18:42.433Z"
+        },
+        {
+          "op": "inbox",
+          "http": 200,
+          "utc": "2026-12-18T14:18:45.037Z"
+        },
+        {
+          "op": "read",
+          "http": 200,
+          "utc": "2026-12-18T14:18:45.115Z"
+        }
+      ]
+    },
+    "B": {
+      "signin": 200,
+      "requests": [
+        {
+          "op": "inbox",
+          "http": 200,
+          "utc": "2026-12-18T14:18:48.063Z"
+        },
+        {
+          "op": "read",
+          "http": 200,
+          "utc": "2026-12-18T14:18:48.067Z"
+        },
+        {
+          "op": "inbox",
+          "http": 200,
+          "utc": "2026-12-18T14:18:52.685Z"
+        },
+        {
+          "op": "read",
+          "http": 200,
+          "utc": "2026-12-18T14:18:52.812Z"
+        }
+      ]
+    },
+    "save": {
+      "before": {
+        "A": [
+          0,
+          0
+        ],
+        "B": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "chrome": "159.0.8154.60",
+  "stage": "one normal B lesson completion with native verification",
+  "errorType": "TimeoutError"
+}
