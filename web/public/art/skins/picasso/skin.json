@@ -1,0 +1,25 @@
+{
+  "id": "picasso",
+  "rarity": "common",
+  "baseTheme": "light",
+  "pieces": true,
+  "tiles": true,
+  "board": {
+    "--sq-light": "#d8cdb8",
+    "--sq-dark": "#3f6a7a",
+    "--sq-sel": "#e2a832",
+    "--last-light": "#cfc096",
+    "--last-dark": "#34787d",
+    "--board-frame": "url('/art/skins/picasso/frame.png')"
+  },
+  "boardImage": "board.png",
+  "boardImageTokens": {
+    "--sq-light": "transparent",
+    "--sq-dark": "transparent",
+    "--sq-sel": "rgba(226, 168, 50, 0.52)",
+    "--last-light": "rgba(207, 192, 150, 0.55)",
+    "--last-dark": "rgba(52, 120, 125, 0.55)"
+  },
+  "fx": [],
+  "preview": "preview.png"
+}

@@ -43,3 +43,12 @@ Chủ dự án đã duyệt bản nền tảng Art + VFX của skin **`minimalis
 2. **Người đảm nhận tiếp phần nền trang & nâng cấp bàn cờ Legendary:**
    - Tham khảo trọn bộ ảnh preview & hệ màu tại `docs/design/art/skins/minimalist/README.md` và script sinh `web/scripts/skin-decor/minimalist_skin.py`.
 
+## 8. Đưa `picasso` (common) vào Shop (2026-12-17, gửi Dev / Role 1)
+
+Chủ dự án đã duyệt bộ Art tĩnh skin **`picasso`** (xếp loại **`common`**, không VFX/hoạt ảnh):
+
+- Đăng ký `picasso` vào `SKINS` (`web/src/ui/skin.ts`) dựa trên `web/public/art/skins/picasso/skin.json` (`rarity: "common"`, `baseTheme: "light"`, `pieces: true`, `tiles: true`, `boardImage: "board.png"`, `preview: "preview.png"`, `fx: []`).
+- Tạo file token `web/src/ui/skins/picasso.css` bám theo bảng màu tại `docs/design/art/skins/picasso/README.md` (`--sq-light: #d8cdb8`, `--sq-dark: #3f6a7a`, `--sq-sel: #e2a832`, `--board-img` / `--board-frame`, và tùy chọn nền trang tĩnh `bg-atelier.png`).
+- Thêm dòng `picasso` (`rarity = 'common'`) vào bảng `skins` trên Supabase (migration).
+
+
