@@ -1,0 +1,20 @@
+# WEB-C1 · Giữ phần điều khoản hòm đang mở trong lúc kiểm lại chế độ
+
+**Tái hiện trên cây gốc. Bản đề xuất đạt 9/9 ca Chromium giả lập; chưa tích hợp. Gate 01 vẫn BLOCKED.** Theo [QA C](https://github.com/3danhvu-art/co-vua-online/blob/4be0b51d8758abff82efe548fafcc9bdf9e7ae71/reports/public-progress.md#qa-18-12-2026-c), dùng đúng cây `5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7`. Tách [patch ShopPage](shop-terms-retention.patch) và [patch chỉ thêm test](shop-terms-retention-tests.patch). [Mã cây, SHA-256 và kiểm áp tuần tự](apply-check.txt).
+
+### Đo và đối chiếu
+
+- **Gốc 0/4 về tiêu chí giữ điều khoản, exit 1.** Ở tiếng Việt 390×844 và tiếng Đức 320×640, mở thật mục chi tiết bằng Enter rồi giữ phản hồi của lần kiểm chế độ kích hoạt qua sự kiện focus cục bộ. Lúc đọc, nút mua khóa và node điều khoản mất. Khi trả lời cùng chế độ/phiên bản và báo giá còn hạn, node khác hiện ra đã gập, tiêu điểm không còn tại mục. Escape và Để sau vẫn về nút mở. Một lần xin báo giá mỗi ca; không ghi.
+- **Đề xuất 4/4 cùng ca.** Cùng node giữ mở và giữ tiêu điểm trước, trong lúc chờ và sau phản hồi khớp. Nút xác nhận khóa suốt lúc đang kiểm, kể cả khi người chơi đọc điều khoản. Escape hoặc Để sau trả tiêu điểm về nút mở; 0 mua.
+- **Năm kiểm tra không dùng lại báo giá cũ đều đạt:** đổi phiên bản và giá, tạm dừng rồi mở lại, trạng thái chưa xác minh rồi cho phép lại, hết hạn tự nhiên lúc còn chờ phản hồi và thiếu phiên bản so sánh. Điều khoản cũ bị gỡ, nút xác nhận khóa; chỉ khi người chơi yêu cầu một báo giá mới mới đọc báo giá mới. Mục mới mặc định gập; ca đổi giá hiển thị 6.000 Wpoint. Không gửi checkout, không tra biên nhận, không gọi kết thúc chờ và không đổi ví/sổ/kho giả.
+- **Component 4/4 ca bổ sung**, gồm đổi tài khoản khi phản hồi của tài khoản trước còn chờ: không giữ nội dung, nút xác nhận hoặc trạng thái mở qua tài khoản. Tài khoản thứ hai cần báo giá riêng. Không tùy biến hay bỏ assertion cũ. [Ma trận Chromium](matrix.tsv), [các mốc DOM/tiêu điểm](terms-timeline.tsv), [mã thoát và kết quả bộ Web](verification.txt). **Web đầy đủ: 1.130/1.131, exit 1; Shop 59/59.** Ca tài nguyên ảnh `src/ui/game-data.test.ts:96` vượt timeout 5 giây. Cùng tệp chạy riêng gốc và đề xuất đều 4/4 theo một lượt đối chứng đã chốt; không tăng timeout, không chạy lại trọn bộ và không đổi kết quả FAIL.
+
+### Giới hạn quyền và bằng chứng
+
+Chỉ giữ phần **trình bày** của đúng báo giá bất biến, theo chủ hiện tại và phiên bản chế độ số đã biết, chưa hết hạn. Trong lúc chưa xác minh, purchase guard vẫn tắt và chỉ báo đang kiểm. Nếu phản hồi đổi phiên bản/chế độ, hoặc không có phiên bản để đối chiếu qua hai lần đọc, không dùng lại báo giá cũ. Quy tắc đổi tài khoản, chốt theo báo giá, hạn, mã giao dịch, nhận lại biên nhận, chặn tạm dừng và xác nhận v2 không đổi. Đọc chế độ không tự chứng minh giá phía server chưa đổi; kiểm giá/điều khoản có thẩm quyền vẫn nằm ở checkout v2. Ca giá mới ở đây chủ động xin báo giá mới, không chạy checkout. 
+
+Giữ [WEB-B1 26/28 và reset ở hai cây](https://github.com/3danhvu-art/co-vua-online/blob/4be0b51d8758abff82efe548fafcc9bdf9e7ae71/reports/r32/web/20261218T051126Z-web-qa-b/web-b1/checkpoint.md) và FAIL tiếng Việt ở [App](https://github.com/3danhvu-art/co-vua-online/blob/4be0b51d8758abff82efe548fafcc9bdf9e7ae71/reports/public-progress.md#qa-18-12-2026-c). Lượt này không quy nguyên nhân cho lần FAIL Windows, không chạy DB thật, GoTrue/PostgREST hoặc thiết bị thật, không sửa SQL, nhánh sản phẩm hay bản đang phát hành. Không có quyết định Gate mới.
+
+### Tái kiểm
+
+[Kế hoạch chốt trước](plan.tsv), [đầu vào](provenance.txt) và [harness Chromium](web-c1-terms.qa.cjs). Dùng Node 22.24.0, Chromium 158/Playwright 1.65.2 và hai bản build cùng cấu hình: auth/server mock cổng 43962, web cổng 43961. Cài phụ thuộc lockfile, chạy prebuild Stockfish + TypeScript + Vite trong `web/`. Chạy `unshare --user --map-root-user --net python3 loopback-only.py node web-c1-terms.qa.cjs` với `QA_PHASE=base` hoặc `candidate`, cùng `QA_WEB_DIST`, `QA_PLAYWRIGHT`, `QA_STATIC`, `QA_CHROMIUM`, `QA_OUTPUT`. Không dùng endpoint nào ngoài loopback.

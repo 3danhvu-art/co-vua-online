@@ -1,0 +1,13 @@
+field_or_group	Web_after_patch	why_needed	limit
+id	requested	History row key, selection and return to row after Review	Not a public-game grant
+white_id	requested	Determine account side/orientation, choose Elo and opposite name	Never shown as opponent profile field
+moves	requested	SAN preview Replay and Review engine input	Only the previously authorized game
+winner,reason	requested	Result labels, win/draw/loss filters and end-reason text	No settlement record needed
+white_before,white_after,black_before,black_after	requested	Show own Elo delta and retained opponent before-rating from either side using one query	No live wallet or unrelated player rating lookup
+finished_at	requested	History order desc and visible time	Not a worker scheduling timestamp
+rated,integrity_reason	requested	Existing ranked/casual/unrated distinction; old null accepted	Raw reason is used only for truthiness; future API should return sufficient classification instead
+time_control	requested	Show match clock if present; old null works	No default inferred from null
+joined white.display_name,black.display_name	requested	Opposite name for both colors; deleted opponent fallback	Only display_name in each join
+black_id	not requested	Existing orientation uses white_id; relation alias uses FK name but not raw value	No raw black ID output
+worker/review operational and settlement fields	not requested	Replay Review uses SAN and orientation, derives local analysis	Data-layer ACL untouched
+other profile information and Shop data	not requested	No need to show contact, inventory, wallet or profile metadata in History/Replay	No inference about other routes

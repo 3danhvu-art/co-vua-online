@@ -1,0 +1,39 @@
+Chromium 158.0.8127.0; Playwright 1.65.2; Node 22.24.0; Vitest 5.1.2; network namespace verified loopback only.
+Chromium baseline: retention 0/4, 4 observed FAIL, no QA errors; exit 1.
+FAIL vi-same-escape 
+FAIL vi-same-later 
+FAIL de-same-escape 
+FAIL de-same-later 
+Chromium candidate: 9/9, no QA errors; exit 0.
+PASS vi-same-escape 
+PASS vi-same-later 
+PASS de-same-escape 
+PASS de-same-later 
+PASS vi-revision-price 
+PASS de-pause-reopen 
+PASS vi-unknown 
+PASS de-expiry 
+PASS de-missing-revision 
+Component QA: first preparation stopped before launching Vitest (unbound wrapper variable); corrected wrapper only. Real component process exit 0.
+ Test Files  1 passed (1)
+      Tests  4 passed | 55 skipped (59)
+Build prebuild+TypeScript+Vite exit 0.
+vite v8.4.2 building client environment for production...
+✓ 507 modules transformed.
+✓ built in 1.24s
+Full Web first and only run, exit 1; Shop 59/59 in same run.
+ ✓ src/shop/ShopPage.test.tsx (59 tests) 6263ms
+ FAIL  src/ui/game-data.test.ts > CARD display data & pixel art assets > mọi ảnh mặt trước, mặt sau, icon chi phí và icon lá bài tồn tại đúng kích cỡ và alpha 0/255
+TestTimeoutError: Test timed out in 5000ms.
+ Test Files  1 failed | 110 passed (111)
+      Tests  1 failed | 1130 passed (1131)
+Targeted follow-up, exact same unchanged asset test file checked byte-for-byte. One baseline run and one candidate run, sequential, same unchanged 5s timeout. No full rerun.
+control exit=0
+ ✓ src/ui/game-data.test.ts > CARD display data & pixel art assets > mọi ảnh mặt trước, mặt sau, icon chi phí và icon lá bài tồn tại đúng kích cỡ và alpha 0/255 1467ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+repo exit=0
+ ✓ src/ui/game-data.test.ts > CARD display data & pixel art assets > mọi ảnh mặt trước, mặt sau, icon chi phí và icon lá bài tồn tại đúng kích cỡ và alpha 0/255 1659ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+Interpretation: isolated controls did not reproduce the full-run timeout; its full-run failure remains. No cause inferred.

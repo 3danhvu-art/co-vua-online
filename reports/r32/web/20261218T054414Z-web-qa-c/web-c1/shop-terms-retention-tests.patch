@@ -1,0 +1,105 @@
+diff --git a/web/src/shop/ShopPage.test.tsx b/web/src/shop/ShopPage.test.tsx
+index f5b5c7a..03f9a87 100644
+--- a/web/src/shop/ShopPage.test.tsx
++++ b/web/src/shop/ShopPage.test.tsx
+@@ -904,3 +904,100 @@ describe('Shop quote dismissal focus', () => {
+     expect(fake.writes()).toEqual([]);
+   });
+ });
++
++describe('Shop chest quote disclosure during mode verification', () => {
++  const disclosureShelf = () => shelf({
++    singles: [{
++      slot: 0, id: 'chest:rare', kind: 'chest', skinId: null, part: null, value: 'rare', rarity: 'rare',
++      price: 10000, placeholder: true, owned: false,
++    }],
++  });
++  const terms = {
++    chest: 'rare', pool: ['sakura-blossom'],
++    odds: { frame: 0.69, board: 0.28, pieces: 0.021, set: 0.009 },
++    duplicateRefundBps: 3500, duplicateRefundWp: 3500, grantableParts: ['sakura-blossom:frame'], ownedParts: [],
++  };
++  const modeReply = (revision: number | null) => ({ data: { ...purchaseMode().data, revision } });
++  const begin = async () => {
++    const entry = await screen.findByRole('button', { name: 'Mở · 10.000 Wpoint' }) as HTMLButtonElement;
++    await waitFor(() => expect(entry.disabled).toBe(false));
++    entry.focus();
++    fireEvent.click(entry);
++    const dialog = await screen.findByRole('dialog', { name: 'Mở Hòm hiếm?' });
++    const accept = await acceptButton(dialog, 'Mở');
++    const region = within(dialog).getByRole('region', { name: 'Điều khoản được báo giá' });
++    const summary = region.querySelector('summary')!;
++    summary.focus();
++    fireEvent.click(summary);
++    expect(summary.parentElement).toHaveProperty('open', true);
++    return { dialog, accept, region, summary };
++  };
++
++  it('keeps the same expanded and focused disclosure while buying stays blocked on a matching mode reread', async () => {
++    let hold = false;
++    let reply: (value: ReturnType<typeof modeReply>) => void = () => {};
++    const fake = open(wallet(60000), undefined, disclosureShelf, 'u1',
++      (_n, args) => quoteFixture(disclosureShelf(), args, { terms }),
++      () => hold ? new Promise((resolve) => { reply = resolve; }) : modeReply(1));
++    const { accept, region, summary } = await begin();
++    hold = true;
++    act(() => window.dispatchEvent(new Event('focus')));
++    await waitFor(() => expect(accept.disabled).toBe(true));
++    expect(summary.isConnected).toBe(true);
++    expect(summary.parentElement).toHaveProperty('open', true);
++    expect(document.activeElement).toBe(summary);
++    expect(region.getAttribute('aria-busy')).toBe('true');
++    await act(async () => reply(modeReply(1)));
++    expect(await acceptButton(screen.getByRole('dialog'), 'Mở')).toBe(accept);
++    expect(region.getAttribute('aria-busy')).toBe('false');
++    expect(summary.parentElement).toHaveProperty('open', true);
++    expect(document.activeElement).toBe(summary);
++    expect(fake.calls.rpc.filter(([n]) => n === 'get_shop_quote')).toHaveLength(1);
++    expect(fake.writes()).toEqual([]);
++  });
++
++  it.each([2, null])('requires a fresh explicit quote when comparable revision is lost or changed to %s', async (revision) => {
++    let modeRevision: number | null = 1;
++    let price = 10000;
++    const fake = open(wallet(60000), undefined, disclosureShelf, 'u1',
++      (_n, args) => quoteFixture(disclosureShelf(), args, { terms, price }), () => modeReply(modeRevision));
++    const { dialog, accept, summary } = await begin();
++    modeRevision = revision;
++    act(() => window.dispatchEvent(new Event('focus')));
++    const reload = await within(dialog).findByRole('button', { name: 'Lấy báo giá mới' });
++    expect(accept.disabled).toBe(true);
++    expect(summary.isConnected).toBe(false);
++    expect(fake.calls.rpc.filter(([n]) => n === 'get_shop_quote')).toHaveLength(1);
++    price = 11000;
++    fireEvent.click(reload);
++    const current = await within(dialog).findByRole('region', { name: 'Điều khoản được báo giá' });
++    expect(current.querySelector('details')?.open).toBe(false);
++    expect(current.textContent).toContain('11.000');
++    expect(current.contains(summary)).toBe(false);
++    expect(fake.writes()).toEqual([]);
++  });
++
++  it('does not restore an expanded quote after a different account mounts while verification is in flight', async () => {
++    let hold = false;
++    let release: (value: ReturnType<typeof modeReply>) => void = () => {};
++    const fake = open({wallets: [{ user_id: 'u1', balance: 60000 }, { user_id: 'u2', balance: 60000 }]},
++      undefined, disclosureShelf, 'u1', (_n, args) => quoteFixture(disclosureShelf(), args, { terms }),
++      () => hold ? new Promise((resolve) => { release = resolve; }) : modeReply(1));
++    const { accept, summary } = await begin();
++    hold = true;
++    act(() => window.dispatchEvent(new Event('focus')));
++    await waitFor(() => expect(accept.disabled).toBe(true));
++    hold = false;
++    fake.switchOwner('u2');
++    await act(async () => release(modeReply(1)));
++    expect(summary.isConnected).toBe(false);
++    expect(screen.queryByRole('dialog', { name: 'Mở Hòm hiếm?' })).toBeNull();
++    const second = await screen.findByRole('button', { name: 'Mở · 10.000 Wpoint' }) as HTMLButtonElement;
++    await waitFor(() => expect(second.disabled).toBe(false));
++    fireEvent.click(second);
++    const newTerms = await screen.findByRole('region', { name: 'Điều khoản được báo giá' });
++    expect(newTerms.querySelector('details')?.open).toBe(false);
++    expect(fake.calls.rpc.filter(([n]) => n === 'get_shop_quote').map(([, a]) => a.p_expected_owner)).toEqual(['u1', 'u2']);
++    expect(fake.writes()).toEqual([]);
++  });
++});

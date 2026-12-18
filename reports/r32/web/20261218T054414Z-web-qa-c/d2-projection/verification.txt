@@ -1,0 +1,85 @@
+Sanitized QA summaries. Raw runner logs retained privately; excerpt includes only status and diagnostics.
+Node 22.24.0; vitest 5.1.2; Supabase JS 2.120.0; pinned unchanged lockfile; Linux loopback-only namespace.
+
+[EXACT UNPATCHED: original History/Review only] exit=0
+Test Files  2 passed (2)
+Tests  22 passed (22)
+Duration  4.79s (transform 34%, environment 29%, tests 22%, import 14%)
+
+[EXACT UNPATCHED: first quality-gate negative control] exit=1
+FAIL  src/history/History.projection.test.tsx > D2 · lịch sử chỉ lấy dữ liệu để hiển thị và xem lại > chỉ lấy 13 cột ván, hai tên hiển thị; không lấy wildcard hay metadata worker
+AssertionError: expected [ '*', …(2) ] to deeply equal [ 'id', 'white_id', 'moves', …(12) ]
+Test Files  1 failed (1)
+Tests  1 failed | 4 passed (5)
+Duration  2.41s (environment 40%, transform 23%, import 21%, tests 16%)
+
+[DRAFT JOIN-STRING TARGETED] exit=1
+FAIL  src/history/History.projection.test.tsx > D2 · lịch sử chỉ lấy dữ liệu để hiển thị và xem lại > chỉ lấy 13 cột ván, hai tên hiển thị; không lấy wildcard hay metadata worker
+AssertionError: expected 'id, white_id, moves, winner, reason, …' not to match /\*|engine_|lease|settlement_|black_id…/
+Test Files  1 failed | 2 passed (3)
+Tests  1 failed | 26 passed (27)
+Duration  4.04s (tests 35%, environment 28%, import 20%, transform 17%)
+
+[DRAFT JOIN-STRING FULL] exit=1
+FAIL  src/history/History.projection.test.tsx > D2 · lịch sử chỉ lấy dữ liệu để hiển thị và xem lại > chỉ lấy 13 cột ván, hai tên hiển thị; không lấy wildcard hay metadata worker
+AssertionError: expected 'id, white_id, moves, winner, reason, …' not to match /\*|engine_|lease|settlement_|black_id…/
+FAIL  src/shop/ShopPage.test.tsx > ShopPage > B3: a valid previously submitted receipt still updates the wallet and remains visible while paused
+AssertionError: expected <dialog …(3)>…(1)</dialog> to be null
+Test Files  2 failed | 110 passed (112)
+Tests  2 failed | 1122 passed (1124)
+Duration  69.77s (tests 47%, environment 24%, import 17%, transform 12%)
+
+[DRAFT JOIN-STRING BUILD] exit=1
+src/history/games.ts(77,11): error TS2352: Conversion of type 'GenericStringError[]' to type 'HistoryRow[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+
+[DRAFT TYPED-LITERAL TARGETED] exit=0
+Test Files  3 passed (3)
+Tests  27 passed (27)
+Duration  5.61s (environment 36%, tests 34%, import 17%, transform 12%)
+
+[DRAFT TYPED-LITERAL BUILD] exit=1
+src/history/games.ts(72,11): error TS2352: Conversion of type '{ black: { display_name: any; }[]; black_after: any; black_before: any; finished_at: any; id: any; integrity_reason: any; moves: any; rated: any; reason: any; time_control: any; white: { display_name: any; }[]; white_after: any; white_before: any; white_id: any; winner: any; }[]' to type 'HistoryRow[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+
+[EXACT UNPATCHED: corrected pre-override fixture negative control] exit=1
+FAIL  src/history/History.projection.test.tsx > D2 · lịch sử chỉ lấy dữ liệu để hiển thị và xem lại > chỉ lấy 13 cột ván, hai tên hiển thị; không lấy wildcard hay metadata worker
+AssertionError: expected [ '*', …(2) ] to deeply equal [ 'id', 'white_id', 'moves', …(12) ]
+Test Files  1 failed (1)
+Tests  1 failed | 4 passed (5)
+Duration  4.21s (transform 44%, tests 23%, environment 17%, import 15%)
+
+[EXACT UNPATCHED: isolated Shop suite] exit=0
+Test Files  1 passed (1)
+Tests  47 passed (47)
+Duration  6.94s (tests 68%, transform 12%, import 11%, environment 9%)
+
+[DRAFT TYPED-LITERAL: same isolated Shop suite] exit=0
+Test Files  1 passed (1)
+Tests  47 passed (47)
+Duration  7.42s (tests 69%, environment 18%, transform 6%, import 6%)
+
+[DRAFT TYPED-LITERAL FULL, not final applied tree] exit=0
+Test Files  112 passed (112)
+Tests  1124 passed (1124)
+Duration  43.80s (tests 50%, environment 28%, import 18%, transform 4%)
+
+[EXACT FINAL b585522f97591b86e1d5612f963bd899bdcdefb6: History + Review] exit=0
+Test Files  3 passed (3)
+Tests  27 passed (27)
+Duration  5.29s (transform 45%, tests 21%, environment 19%, import 15%)
+
+[EXACT FINAL b585522f97591b86e1d5612f963bd899bdcdefb6: tsc/Vite build] exit=0
+✓ built in 1.71s
+
+[EXACT UNPATCHED BASE + FINAL test only: expected baseline wildcard failure] exit=1
+FAIL  src/history/History.projection.test.tsx > D2 · lịch sử chỉ lấy dữ liệu để hiển thị và xem lại > chỉ lấy 13 cột ván, hai tên hiển thị; không lấy wildcard hay metadata worker
+AssertionError: expected [ '*', …(2) ] to deeply equal [ 'id', 'white_id', 'moves', …(12) ]
+Test Files  1 failed (1)
+Tests  1 failed | 4 passed (5)
+Duration  3.04s (environment 36%, tests 25%, transform 20%, import 19%)
+
+[EXACT FINAL b585522f97591b86e1d5612f963bd899bdcdefb6: full Web] exit=1
+FAIL  src/shop/ShopPage.test.tsx > ShopPage > B3: a valid previously submitted receipt still updates the wallet and remains visible while paused
+AssertionError: expected <dialog …(3)>…(1)</dialog> to be null
+Test Files  1 failed | 111 passed (112)
+Tests  1 failed | 1123 passed (1124)
+Duration  46.40s (tests 48%, environment 24%, import 17%, transform 11%)

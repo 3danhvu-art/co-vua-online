@@ -1,0 +1,12 @@
+id	case	method	result	check
+D2-PROJECTION	minimum wire selection	mock RPC plus exact query spy	PASS	13 scalar fields / two display-name joins, no wildcard or operational values
+D2-OLD-WHITE	legacy nullable row and deleted opponent	History→Replay→Review DOM fixture	PASS	White orientation, Elo at game, original SAN navigation and fallback
+D2-NEW-BLACK	new recorded row (5+3)	History→Replay→Review DOM fixture	PASS	Black orientation, exact opponent name/prior Elo and own delta, original SAN navigation
+D2-CLASS	casual and unrated categorization	mock loader	PASS	Recognize when no rating; existing integrity indicator still requested
+D2-ERROR	PostgREST-shaped error response	mock loader	PASS	Fails without selection widening or retry
+D2-PREPATCH	final test applied without source patch	mock query negative control	FAIL_EXPECTED	4/5 intentionally fails explicit column allowlist on wildcard baseline
+D2-REGRESSION	History + Review + new test	fixture DOM	PASS	27/27 on final tree; original suites unchanged
+D2-BUILD	Web build final tree	TypeScript and Vite	PASS	SDK embed typing follows DB relation, no wire differences
+D2-BLOCKED-HISTORY	already blocked opponent and historic conversation	static only	NOT_RUN_RUNTIME	FriendsPage uses roster as the source of open conversations; App independent
+D2-TARGET	API/ACL/Realtime/Browser on target	outside lane	NOT_RUN	No schema permission change or claim
+D2-WEB-FULL	full Web final exact tree	workspace unit suite	FAIL	1123/1124; one Shop B3 dialog assertion, no confirmed causation; preserved

@@ -1,0 +1,11 @@
+base_tree=5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7
+runtime_tree=139b0d32b385010ef032800ece681d90cf1bb613
+combined_tree=ee62e09515a504e26c1ea681a9da364629c75223
+combined_web_tree=6bc0fd78463ccaf3e3fa8e489fe8c165dd24882d
+Runtime patch paths and line counts:
+17	4	web/src/shop/ShopPage.tsx
+Test patch paths and line counts (additive only):
+97	0	web/src/shop/ShopPage.test.tsx
+9fd5446bf575b8df2a858658c6d8c3b0785673b3be22e1b0fe343d9afef30b72  shop-terms-retention.patch
+cf5b7ca61e84d762dba670955f42d56f82229ebcd577677ec0b2fe7c2926e526  shop-terms-retention-tests.patch
+Verified both patches sequentially: git apply --check --index, exact tree equality, whitelist-only paths and whitespace check. No existing test lines removed.

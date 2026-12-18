@@ -1,0 +1,10 @@
+Exact base tree 5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7 and Web b507862b3dff3222fcea45601e7ab9fa4522aad8; verified clean tracked bytes.
+14f60f773d1daee8161ebc452aec3a13cac5b6c3136f2284e076ba7cb7cb717f  index.html
+e12b67069244346b49d7c0c93d62c4c5dd243aec64c7f20d22eb4da0efeadbd3  assets/app-BHixAjD_.js
+8a0ffa2d9abae0e3835530b96c9cde6b2576a8758d77430bad561281e2103455  plan.tsv
+f31df4b79b053cf838a137c8e8f93f072a6f866b57ca67c8736e7ee7e1ba0bf5  web-c1-terms.qa.cjs
+Coordinator ref: 4be0b51d8758abff82efe548fafcc9bdf9e7ae71.
+Candidate Web build main bundle and index:
+dafd2c3a9e7302026bc19b46e68164f2e17f04e255150bcd19697f990df87296  index.html
+f9834d6d4a71dd160f4ec9c994040cb685c9bd0d53dbc2387072606ef8ca71e5  assets/app-BKTCiKWP.js
+Harness frozen once for both phases; baseline and candidate share the same mocked API and loopback config.

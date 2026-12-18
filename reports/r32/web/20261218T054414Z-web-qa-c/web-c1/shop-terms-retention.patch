@@ -1,0 +1,67 @@
+diff --git a/web/src/shop/ShopPage.tsx b/web/src/shop/ShopPage.tsx
+index 0b6965d..594b3c5 100644
+--- a/web/src/shop/ShopPage.tsx
++++ b/web/src/shop/ShopPage.tsx
+@@ -499,7 +499,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+   const [shelfAttempt, setShelfAttempt] = useState(0);
+   const [confirm, setConfirm] = useState<Confirm | null>(null);
+   const [busy, setBusy] = useState(false);
+-  const [quote, setQuote] = useState<ShopQuote | null>(null);
++  const [offeredQuote, setQuote] = useState<{ value: ShopQuote; owner: string; revision: string | null } | null>(null);
+   const [quoteIssue, setQuoteIssue] = useState<QuoteIssue | null>(null);
+   const [quoteLoading, setQuoteLoading] = useState(false);
+   const shopTitle = useRef<HTMLHeadingElement>(null);
+@@ -532,6 +532,9 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+   const chest = useChestOpening(client, userId, refreshChestData);
+   const checkout = useShopCheckout(client, userId, refreshChestData);
+   const purchase = useShopPurchaseMode(client);
++  const knownQuoteEpoch = purchase.revision !== null && /^(0|[1-9]\d*)$/.test(purchase.revision);
++  const quote = offeredQuote && offeredQuote.owner === userId && purchase.mode === 'quoted_only' &&
++    offeredQuote.revision === purchase.revision ? offeredQuote.value : null;
+   const shopBlocked = chest.blocked || checkout.blocked || !purchase.canBuy;
+   const quoteRevision = useRef<string | null>(null);
+   useEffect(() => {
+@@ -543,6 +546,13 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+     }
+     quoteRevision.current = purchase.revision;
+   }, [purchase.mode, purchase.revision]);
++  useEffect(() => {
++    // Without a comparable epoch a mode reread cannot confirm this offer is still current.
++    if (!purchase.checking || purchase.mode !== 'quoted_only' || knownQuoteEpoch) return;
++    ++quoteRead.current;
++    setQuote(null);
++    setQuoteLoading(false);
++  }, [knownQuoteEpoch, purchase.checking, purchase.mode]);
+   const modeMessage = purchase.mode === 'paused' ? 'shopv2.modePaused' :
+     purchase.mode === 'update_required' ? 'shopv2.modeUpdateRequired' :
+       purchase.mode === 'unknown' ? (purchase.checking ? 'shopv2.modeChecking' : 'shopv2.modeUnknown') : null;
+@@ -649,7 +659,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+       const result = await loadQuote(client, userId, target);
+       if (ticket !== quoteRead.current) return;
+       if (result === 'shop_paused') purchase.block('paused');
+-      else if (result) setQuote(result);
++      else if (result) setQuote({ value: result, owner: userId, revision: purchase.revision });
+       else setQuoteIssue('unavailable');
+     } catch (error) {
+       if (ticket === quoteRead.current) {
+@@ -880,6 +890,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+         }
+       >
+         {modeMessage && <p className="wc-hint" role="status">{t(modeMessage)}</p>}
++        {purchase.checking && purchase.mode === 'quoted_only' && <p className="wc-hint" role="status">{t('shopv2.modeChecking')}</p>}
+         {purchase.canBuy && quoteError && <p className="wc-hint" role="status">{t(
+           quoteError === 'quote_changed' ? 'shopv2.quoteChanged' :
+             quoteError === 'quote_expired' ? 'shopv2.quoteExpired' :
+@@ -888,8 +899,10 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+         {quoteLoading && <p role="status">{t('shopv2.quoteLoading')}</p>}
+         {(checkout.state?.outcome.status === 'unknown' || chest.display?.outcome.status === 'unknown') && !busy &&
+           <p className="wc-hint">{t('shopv2.resolveBeforeNew')}</p>}
+-        {purchase.canBuy && quote && !expired && (
+-          <section aria-label={t('shopv2.quoteTerms')}>
++        {/* Keep the same disclosure DOM during a read-only check of this owner/quote/epoch.
++            Checkout still requires purchase.canBuy and a live quote. */}
++        {quote && !expired && (purchase.canBuy || (purchase.checking && knownQuoteEpoch)) && (
++          <section key={quote.quoteId} aria-label={t('shopv2.quoteTerms')} aria-busy={purchase.checking}>
+             {balance === null
+               ? <p>{t('shopv2.quoteDebit', number.format(quote.price))}</p>
+               : <p>{t('shop.confirmBody', number.format(quote.price), number.format(balance - quote.price))}</p>}

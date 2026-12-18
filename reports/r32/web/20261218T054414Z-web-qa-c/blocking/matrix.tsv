@@ -1,0 +1,11 @@
+id	thanh_phan	trang_thai_tinh	quan_sat_va_gioi_han	bang_chung
+D2C-01	Tìm người chơi hai chiều	MATCH_STATIC	RPC lọc đối xứng; Web dùng RPC. Độ trễ UI và ẩn hồ sơ ngoài chức năng tìm chưa kiểm.	S:132–142,185–218; web/src/social/FriendsPage.tsx:54–74; api.ts:66–75
+D2C-02	Kết bạn và tin nhắn mới	MATCH_STATIC	Chặn hai chiều; gửi DM còn yêu cầu quan hệ bạn. Không suy bằng chứng đồng thời.	S:222–244,341–366,382–415,432–466; web/src/social/ChatPanel.tsx:79–96
+D2C-03	Lời mời mới	MATCH_STATIC	RPC cần quan hệ bạn và không chặn. Hộp mời đã mở có thể chưa cập nhật danh sách; không coi là quyền gửi.	S:494–538; web/src/social/InviteFriendsDialog.tsx:33–55
+D2C-04	Lời mời pending và badge	PARTIAL_STATIC	Block hủy cả hai chiều; danh sách có lọc. Phản hồi kiểm người nhận/pending/hạn; thời điểm chặn so với trả lời, badge, quyền vào phòng chưa xác minh.	S:341–366,541–565,587–625; web/src/social/InboxButton.tsx:76–105,123–154
+D2C-05	Tin nhắn cũ	MATCH_DB_GAP_UI	Chỉ hai người tham gia còn SELECT. UI khép chat và mất lối vào khi quan hệ không còn; không có lối chỉ đọc.	S:97–104,341–366,382–426,616–624; web/src/social/FriendsPage.tsx:94–103,246–275,335–340; InboxButton.tsx:199–212
+D2C-06	Replay cũ	MATCH_STATIC	Quyền theo người trong ván, không phụ thuộc kết bạn hay block. Chưa thử cặp thật đã chặn.	G:18–23; web/src/history/games.ts:40–67; History.tsx:83–108; Replay.tsx:8–19
+D2C-07	Thông tin đối thủ trong lịch sử	MATCH_UI_GAP_PROJECTION	Tên/Elo trong ván được hiển thị. Loader rộng hơn nhu cầu UI/Review; không suy người ngoài đọc ván.	web/src/history/games.ts:40–66; History.tsx:39–78; Replay.tsx:15–19; web/src/analysis/Review.tsx:38–55; catalog QA B
+D2C-08	Hồ sơ cộng đồng	PARTIAL_STATIC	Khách không đọc; hồ sơ được quyền bảng cấp đọc cho người đăng nhập, khác RPC tìm đã lọc. Không suy dữ liệu Auth.	P:1–16; S:185–218; catalog QA B
+D2C-09	Khách, C và dữ liệu riêng	MATCH_STATIC	Không có quyền lịch sử/tin/mời của cặp A–B nếu không tham gia; sự kiện theo người nhận, block theo người chặn; ví, sổ, kho theo chủ.	G:18–23; S:84–105,630–644; 20261211000000_create_wpoint_shop.sql:47–91; 20261217000000_shop_v2_bundles_singles.sql:129–142
+D2C-10	Đồng thời/Realtime	NOT_RUN	Không kiểm chặn đồng thời với thao tác khác, UI cũ, đăng xuất, đổi tài khoản, nối lại hay tách Realtime khỏi polling.	S:103–111,171–177,341–366; web/src/social/SocialContext.tsx:34–75

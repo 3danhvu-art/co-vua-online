@@ -1,0 +1,36 @@
+diff --git a/web/src/history/games.ts b/web/src/history/games.ts
+index 95d1d0f..28c5a22 100644
+--- a/web/src/history/games.ts
++++ b/web/src/history/games.ts
+@@ -37,7 +37,13 @@ export type PastGame = {
+   timeControl: string | null;
+ };
+ 
+-export function toPastGame(row: GameRow, userId: string): PastGame {
++// A fixed projection serves both colors: white_id determines the side, and
++// both Elo pairs are needed to display either player's rating and opponent.
++type HistoryRow = Omit<GameRow, 'black_id'>;
++// A literal keeps the Supabase select parser typed; joining strings widens it.
++const HISTORY_PROJECTION = 'id, white_id, moves, winner, reason, white_before, white_after, black_before, black_after, finished_at, rated, integrity_reason, time_control, white:profiles!games_white_id_fkey(display_name), black:profiles!games_black_id_fkey(display_name)';
++
++export function toPastGame(row: HistoryRow, userId: string): PastGame {
+   const you: Color = row.white_id === userId ? 'w' : 'b';
+   const [before, after] = you === 'w' ? [row.white_before, row.white_after] : [row.black_before, row.black_after];
+   return {
+@@ -59,11 +65,13 @@ export function toPastGame(row: GameRow, userId: string): PastGame {
+ export async function loadHistory(client: SupabaseClient, userId: string): Promise<PastGame[]> {
+   const { data, error } = await client
+     .from('games')
+-    .select('*, white:profiles!games_white_id_fkey(display_name), black:profiles!games_black_id_fkey(display_name)')
++    .select(HISTORY_PROJECTION)
+     .order('finished_at', { ascending: false })
+-    .limit(50);
++    .limit(50)
++    // games → profiles are nullable to-one FKs; the generic client lacks that schema metadata.
++    .overrideTypes<HistoryRow[], { merge: false }>();
+   if (error) throw new Error(error.message);
+-  return (data as GameRow[]).map((row) => toPastGame(row, userId));
++  return data.map((row) => toPastGame(row, userId));
+ }
+ 
+ export const signed = (delta: number) => (delta > 0 ? `+${delta}` : String(delta));
