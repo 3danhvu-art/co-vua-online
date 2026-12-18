@@ -189,6 +189,19 @@ describe.each([false, true])('Ban Phước (ruleset 4) • đảo màu %s', (fli
     expect(snowy.board[idx(c('d4'))]?.blessed).toBeUndefined();
   });
 
+  it('Struggle: chiếu hết giả mà Ban Phước gỡ choáng quân chắn được → không tự lên ngôi; không có Ban Phước → lên ngôi', () => {
+    const fen = 'k7/8/8/3N4/8/8/1r3RPP/7K b - - 0 1';
+    const s = build(fen, { g2: ['bless'], d5: ['struggle'] }, { f2: { stun: 2 } });
+    const r = ok(playWeird(s, { from: c('b2'), to: c('b1') }));
+    expect(at(r.state, 'd5')).toMatchObject({ type: 'n' });
+    expect(r.events.some((e) => e.type === 'crown')).toBe(false);
+    expect(weirdStatus(r.state)).toMatchObject({ over: false, check: true });
+    const blessed = ok(playAction(r.state, { bless: c('g2') }));
+    expect(ok(playWeird(blessed.state, { from: c('f2'), to: c('f1') })).state.turn).toBe(foe);
+    const control = ok(playWeird(build(fen, { d5: ['struggle'] }, { f2: { stun: 2 } }), { from: c('b2'), to: c('b1') }));
+    expect(at(control.state, 'd5')).toMatchObject({ type: 'k' });
+  });
+
   it('chiếu hết giả: lối thoát duy nhất cần Ban Phước gỡ choáng quân chắn → chưa hết ván; ban xong chắn được', () => {
     const fen = 'k7/8/8/8/8/8/5RPP/r6K w - - 0 1';
     const s = build(fen, { g2: ['bless'] }, { f2: { stun: 2 } });

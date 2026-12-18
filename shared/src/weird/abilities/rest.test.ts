@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { type AbilityCode, makePiece, nameOf, parseSquare, type PieceType, type WeirdState } from '../board';
 import { playAction, playWeird, weirdFromFen, weirdStatus, withSeen } from '../game';
 import { REST_TURNS, returnSquares } from './rest';
+import { withWeather } from '../test-utils';
+import { withCards } from '../cards/test-utils';
 
 const idx = (s: string) => parseSquare(s)!;
 const mirrorSquare = (s: string) => s[0] + (9 - Number(s[1]));
@@ -135,6 +137,44 @@ describe.each([false, true])('Nghỉ Cái Đã (ruleset 4) • đảo màu %s', 
     expect(weirdStatus(build(fen, {}, { resting: [{ id: 'b1', type: 'n', left: 1 }] }))).toMatchObject({ over: true, reason: 'checkmate', winner: foe });
     expect(weirdStatus(build(fen))).toMatchObject({ over: true, reason: 'checkmate', winner: foe });
     expect(weirdStatus(build(fen, {}, { resting: [{ id: 'b1', type: 'n', left: 0 }], ruleset: 'legacy' }))).toMatchObject({ over: true, reason: 'checkmate' });
+  });
+
+  it('Struggle: chiếu hết giả mà còn đặt quân nghỉ về chắn được → không tự lên ngôi; không có quân nghỉ → lên ngôi như cũ', () => {
+    // Xe đen b2-b1 chiếu Vua h1 (Tốt g2 h2 chặn lối); Mã trắng d5 mang Struggle, không bị tấn công.
+    const fen = 'k7/8/8/3N4/8/8/1r4PP/7K b - - 0 1';
+    const due = build(fen, { d5: ['struggle'] }, { resting: [{ id: 'b1', type: 'n', left: 0 }] });
+    const r = ok(playWeird(due, { from: c('b2'), to: c('b1') }));
+    expect(at(r.state, 'd5')).toMatchObject({ type: 'n' });
+    expect(at(r.state, 'h1')).toMatchObject({ type: 'k' });
+    expect(r.events.some((e) => e.type === 'crown')).toBe(false);
+    expect(weirdStatus(r.state)).toMatchObject({ over: false, check: true });
+    const back = ok(playAction(r.state, { returnId: c('b1'), to: c('f1') }));
+    expect(move(back.state, 'h2', 'h3').turn).toBe(foe);
+    // Đối chứng: không có quân nghỉ → Struggle lên ngôi.
+    const crowned = ok(playWeird(build(fen, { d5: ['struggle'] }), { from: c('b2'), to: c('b1') }));
+    expect(at(crowned.state, 'd5')).toMatchObject({ type: 'k' });
+    expect(crowned.events).toContainEqual({ type: 'crown', piece: c('d5'), square: c('d5') });
+  });
+
+  it('quân mang dấu Phục Sinh bị ăn mà đi nghỉ: không tạo lượt trả thù phục sinh', () => {
+    const base = withCards(build(A, { e2: ['rest'] }));
+    const s = withSeen({ ...base, board: base.board.map((p) => (p?.id === c('e2') ? { ...p, revive: 2 } : p)) });
+    const r = ok(playWeird(s, { from: c('d4'), to: c('e2') }));
+    expect(r.state.resting).toMatchObject([{ piece: { id: c('e2') } }]);
+    expect(r.state.cards!.reviveWatches).toEqual([]);
+    // Đối chứng: không có Nghỉ Cái Đã thì vẫn ghi lượt trả thù.
+    const plain = withSeen({ ...base, board: base.board.map((p) => (p?.id === c('e2') ? { ...p, abilities: [], revive: 2 } : p)) });
+    expect(ok(playWeird(plain, { from: c('d4'), to: c('e2') })).state.cards!.reviveWatches).toHaveLength(1);
+  });
+
+  it('không đặt về ô tường; ô thời tiết khác vẫn được', () => {
+    const s0 = build('7k/8/8/8/8/8/1P6/K7 w - - 0 1', {}, { resting: [{ id: 'g1', type: 'n', left: 0 }] });
+    const s = withWeather(s0, { kind: 'disaster', tiles: [{ skill: 'wall', squares: [idx(c('e2'))], left: 5 }, { skill: 'carpet', squares: [idx(c('d2'))], left: 5 }] });
+    const squares = returnSquares(s, c('g1'));
+    expect(squares).not.toContain(idx(c('e2')));
+    expect(squares).toContain(idx(c('d2')));
+    expect(playAction(s, { returnId: c('g1'), to: c('e2') })).toBeNull();
+    expect(ok(playAction(s, { returnId: c('g1'), to: c('d2') })).state.board[idx(c('d2'))]).toMatchObject({ type: 'n' });
   });
 
   it('Break ăn → quân chết hẳn, Break bị tiêu', () => {

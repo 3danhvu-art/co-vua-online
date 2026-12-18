@@ -537,6 +537,8 @@ function processReviveCapture(before: WeirdState, applied: Applied, projectWeath
     if (event.type !== 'capture') continue;
     const victim = applied.removed.find((p) => p.id === event.target);
     if (!victim || victim.color === mover || victim.revive <= 0 || !alive.has(event.piece)) continue;
+    // Nghỉ Cái Đã: quân không chết mà đi nghỉ rồi quay về, không cho phục sinh thêm lần nữa.
+    if (applied.state.resting?.some((r) => r.piece.id === victim.id)) continue;
     const square = parseSquare(event.square);
     if (square === null) continue;
     watches = [...watches, { color: victim.color, type: victim.type, victimId: victim.id, killerId: event.piece, square, turns: REVIVE_WINDOW_TURNS }];
@@ -617,6 +619,7 @@ function finishTurn(state: WeirdState, rawApplied: Applied, projectWeather: bool
   }
 
   const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 && !labShieldSacrificeMoves(next).length && !cardsCanAct(next)
+    && !blessCanAct(next) && !returnCanAct(next) // Ruleset 4: hành động không tốn lượt còn giải được chiếu thì chưa lên ngôi.
     ? crown(next)
     : null;
   if (!crowned) return { state: next, events, crowned: false };

@@ -22,7 +22,7 @@ export function returned(piece: Piece, square: number): Piece {
 }
 
 /**
- * Ô đặt về được của quân đang nghỉ `id`: ô trống trong 2 hàng sân nhà của chủ, đặt vào mà Vua mình không bị chiếu.
+ * Ô đặt về được của quân đang nghỉ `id`: ô trống, không phải ô tường, trong 2 hàng sân nhà của chủ, đặt vào mà Vua mình không bị chiếu.
  * Như lá không tốn lượt, việc đặt về cũng không được tạo chiếu Vua địch (bên đặt còn nguyên nước đi, có thể ăn Vua).
  * Không xét left (playAction xét); không có quân đó thì rỗng.
  */
@@ -31,10 +31,12 @@ export function returnSquares(state: WeirdState, id: string): number[] {
   if (!entry) return [];
   const color = entry.piece.color;
   const out: number[] = [];
+  // Ô tường: nước thường không vào được thì quân về cũng không. Ô thời tiết khác vẫn đặt được.
+  const walls = envOf(state).walls;
   for (const rank of color === 'w' ? [0, 1] : [7, 6]) {
     for (let file = 0; file < 8; file++) {
       const square = rank * 8 + file;
-      if (state.board[square]) continue;
+      if (state.board[square] || walls.has(square)) continue;
       const board = [...state.board];
       board[square] = returned(entry.piece, square);
       const env = envOf({ ...state, board });
