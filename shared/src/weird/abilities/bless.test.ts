@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { type AbilityCode, nameOf, parseSquare, type Piece, type WeirdState } from '../board';
-import { playAction, playWeird, weirdFromFen, withSeen } from '../game';
+import { playAction, playWeird, weirdFromFen, weirdStatus, withSeen } from '../game';
+import type { WeirdEvent } from '../moves';
+import { withWeather } from '../test-utils';
+import { tickLabDisease } from '../weather/diseaseLab';
+import { playWeatherTrial } from '../weather/thirdTrial';
 import { withHand } from '../cards/test-utils';
 import { initWeather } from '../weather';
 import { applyFirePillar } from '../weather/labFirePillar';
-import { fireSkill, type Tick } from '../weather/skills';
-import { snowOwner } from '../weather/snow';
+import { fireSkill, kill, type Tick } from '../weather/skills';
+import { naturalCold, snowOwner } from '../weather/snow';
 
 const idx = (s: string) => parseSquare(s)!;
 const mirrorSquare = (s: string) => s[0] + (9 - Number(s[1]));
@@ -183,5 +187,66 @@ describe.each([false, true])('Ban Phước (ruleset 4) • đảo màu %s', (fli
     snowOwner(snowy, idx(c('d4')), true);
     expect(snowy.board[idx(c('d4'))]?.snowDeficit).toBeUndefined();
     expect(snowy.board[idx(c('d4'))]?.blessed).toBeUndefined();
+  });
+
+  it('chiếu hết giả: lối thoát duy nhất cần Ban Phước gỡ choáng quân chắn → chưa hết ván; ban xong chắn được', () => {
+    const fen = 'k7/8/8/8/8/8/5RPP/r6K w - - 0 1';
+    const s = build(fen, { g2: ['bless'] }, { f2: { stun: 2 } });
+    expect(weirdStatus(s)).toMatchObject({ over: false, check: true });
+    const r = ok(playAction(s, { bless: c('g2') }));
+    expect(at(r.state, 'f2')?.stun).toBe(0);
+    expect(ok(playWeird(r.state, { from: c('f2'), to: c('f1') })).state.turn).toBe(foe);
+    // Đối chứng: không có Ban Phước → chiếu hết; ván luật cũ cũng vậy.
+    expect(weirdStatus(build(fen, {}, { f2: { stun: 2 } }))).toMatchObject({ over: true, reason: 'checkmate', winner: foe });
+    expect(weirdStatus(build(fen, { g2: ['bless'] }, { f2: { stun: 2 } }, 'legacy'))).toMatchObject({ over: true, reason: 'checkmate', winner: foe });
+    // Ban Phước đã dùng: chiếu hết.
+    expect(weirdStatus(build(fen, { g2: ['bless'] }, { f2: { stun: 2 }, g2: { spent: ['bless'] } }))).toMatchObject({ over: true, reason: 'checkmate' });
+  });
+
+  it('Đá Lở đè chết quân mang Ban Phước chưa dùng → tự kích hoạt tại ô đó', () => {
+    const s0 = build('7k/p7/2b5/3n4/8/8/P7/K7 w - - 0 1', { d5: ['bless'] }, { d5: { stun: 1 } });
+    const s = withWeather(s0, { kind: 'disaster', ply: 12, next: 999, rng: 17 });
+    const lane = { axis: 'rank' as const, index: Number(c('d5')[1]) - 1 };
+    const r = playWeatherTrial(s, { from: c('a2'), to: c('a3') }, { kind: 'slide', lanes: [lane] });
+    if (!r.ok) throw Error(r.reason);
+    expect(at(r.played.state, 'd5')).toBeNull();
+    expect(at(r.played.state, 'c6')?.blessed).toBe(true);
+    expect(r.played.events).toContainEqual({ type: 'bless', piece: at(s, 'd5')!.id, square: c('d5'), cleansed: [], reserved: [at(s, 'c6')!.id] });
+  });
+
+  describe('tự kích hoạt khi chết không do bị ăn', () => {
+    const fen = '7k/8/8/2n5/3n4/8/8/K7 b - - 0 1';
+    const carrier = (patch: Partial<Piece>) => build(fen, { d4: ['bless'] }, { d4: patch });
+    const expectBlessed = (board: readonly (Piece | null)[], events: readonly WeirdEvent[], s: WeirdState) => {
+      expect(board[idx(c('d4'))]).toBeNull();
+      expect(board[idx(c('c5'))]?.blessed).toBe(true);
+      expect(events).toContainEqual({ type: 'bless', piece: at(s, 'd4')!.id, square: c('d4'), cleansed: [], reserved: [at(s, 'c5')!.id] });
+    };
+    it('chết cháy', () => {
+      const s = carrier({ burn: 5 });
+      const tick: Tick = { board: [...s.board], weather: initWeather(1), events: [], died: false, ruleset: 4 };
+      expect(kill(tick, idx(c('d4')), 'burned')).toBe(true);
+      expectBlessed(tick.board, tick.events, s);
+    });
+    it('chết lạnh (Cấp Tốc 3)', () => {
+      const s = carrier({ snowRapid: 2, snowRapidAt: -1 });
+      const tick: Tick = { board: [...s.board], weather: initWeather(1), events: [], died: false, ruleset: 4 };
+      naturalCold(tick, idx(c('d4')), 'snow');
+      expectBlessed(tick.board, tick.events, s);
+    });
+    it('chết độc 100', () => {
+      const s = carrier({ labPoison: 100 });
+      const board = [...s.board];
+      const events: WeirdEvent[] = [];
+      tickLabDisease(board, { ...s, labDisease: { ply: 0, tiles: [] } }, { ...s.castling }, events);
+      expectBlessed(board, events, s);
+    });
+  });
+
+  it('Fear bị Ban Phước chặn không ghi vào affected, kể cả quân đã sẵn Fear', () => {
+    const s = build('7k/8/8/3n4/8/8/8/K2R4 w - - 0 1', { d5: ['fear'] }, { d1: { blessed: true, fear: 2 } });
+    const r = ok(playWeird(s, { from: c('d1'), to: c('d5') }));
+    expect(r.events).toContainEqual({ type: 'fear', piece: at(s, 'd5')!.id, affected: [] });
+    expect(at(r.state, 'd5')?.blessed).toBeUndefined();
   });
 });

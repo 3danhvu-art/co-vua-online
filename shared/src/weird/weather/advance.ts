@@ -1,5 +1,5 @@
-import { enPassantVictim, other, type WeirdState } from '../board';
-import { blessGuard } from '../abilities/bless';
+import { enPassantVictim, other, parseSquare, type WeirdState } from '../board';
+import { blessGuard, blessOnDeath } from '../abilities/bless';
 import type { WeirdEvent } from '../moves';
 import { snowOwner, naturalCold } from './snow';
 import { nextInt } from './rng';
@@ -96,11 +96,16 @@ export function advanceWeather(state: State, project = false, before?: Pick<Weir
     } else {
       const r=applyRockslide({...state,board:tick.board,weather:tick.weather,seen:[]},staged.lanes,tick.weather.thirdCrushed??0,false);
       if(!r.ok)throw new WeatherDecision(r.reason+(r.square?'@'+r.square:''));
+      const pre=tick.board;
       tick.board=[...r.state.board]; rights=r.state.castling;ep=r.state.ep;
       if(r.crushed)tick.weather={...tick.weather,thirdCrushed:r.crushed};
       for(const e of r.events) {
         if(e.type==='crush')tick.died=true;
         tick.events.push({type:'labSlideHit',effect:e.type,lane:e.lane,square:e.square,piece:e.id});
+        // Ruleset 4: quân mang Ban Phước chưa dùng bị Đá Đè thì tự kích hoạt tại ô đó.
+        // C7: Khiên không bao giờ tới đây (applyRockslide giữ 'protection-order-unset' khi có Khiên).
+        const s=parseSquare(e.square)!;
+        if(e.type==='crush' && tick.ruleset===4 && pre[s]) blessOnDeath(tick.board,s,pre[s]!,tick.events);
       }
     }
   }

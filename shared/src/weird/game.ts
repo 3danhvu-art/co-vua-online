@@ -18,7 +18,7 @@ import type { CardBlock, CardCode, CardInput, CardRulesVersion, Cards, Deck, Gho
 import { decoyAt, dropDecoy, ghostPieces, hiddenFrom, resolveMove, type Resolved } from './cards/hidden';
 import { endGhost, ghostMoves, pauseGhost } from './cards/effects/ghost';
 import { REVIVE_WINDOW_TURNS, reviveSquares } from './cards/effects/revive';
-import { ABILITY_KINDS, type Applied, attacks, applyBump, applyMove, applyPass, hasLegalMove, inCheck, shieldForecast, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { ABILITY_KINDS, type Applied, attacks, applyBump, applyMove, applyPass, blessCanAct, hasLegalMove, inCheck, shieldForecast, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -179,7 +179,7 @@ function statusOf(state: WeirdState, judgeMaterial: boolean, hasBoardMove = () =
   if (state.cards?.pendingRevive) return { over: false, turn: state.turn, check: false };
   const check = weirdInCheck(state);
   // Đang đi nước giả hoặc còn lá "tính nước" đánh được thì chưa hết nước.
-  if (!isGhostActive(state) && !hasBoardMove() && !labShieldSacrificeMoves(state).length && !cardsCanAct(state)) {
+  if (!isGhostActive(state) && !hasBoardMove() && !labShieldSacrificeMoves(state).length && !cardsCanAct(state) && !blessCanAct(state)) {
     return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
   }
   const draw = (reason: 'insufficient' | 'threefold' | 'fifty'): Status => ({ over: true, winner: null, reason });
@@ -517,7 +517,7 @@ function processReviveCapture(before: WeirdState, applied: Applied, projectWeath
         // Resolve a terminal position after the choice instead when such an effect is active.
         const enemy = other(mover);
         const enemyHidden = cards.fog?.color === enemy || cards.ghost?.color === enemy;
-        const noReply = !enemyHidden && !hasLegalMove(probe) && !cardsCanAct(probe) && (!weirdInCheck(probe) || crown(probe) === null);
+        const noReply = !enemyHidden && !hasLegalMove(probe) && !cardsCanAct(probe) && !blessCanAct(probe) && (!weirdInCheck(probe) || crown(probe) === null);
         if (squares.length > 0 && !lost && !noReply) {
           pendingRevive = { color: mover, type: watch.type, victimId: watch.victimId, origin: watch.square, squares };
         }

@@ -2,7 +2,7 @@ import type { Color, Promotion } from '../rules';
 import { advanceWeird, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, wardOf } from './abilities';
 import { isV4 } from './ruleset';
-import { blessGuard, blessOnDeath } from './abilities/bless';
+import { applyBless, blessGuard, blessOnDeath } from './abilities/bless';
 import { forceCastleMoves } from './abilities/castle';
 import { crown } from './abilities/struggle';
 import {
@@ -810,6 +810,8 @@ function forbiddenShieldMate(before: WeirdState, after: Omit<WeirdState, 'seen'>
   if (pseudoMoves(next, env, true, true).length) return false;
   // Reset only the last mover's card-use flag for the defender.
   if (next.cards && cardsCanAct({ ...next, cards: { ...next.cards, turnCard: false } })) return false;
+  // Ban Phước (ruleset 4) không tốn lượt: mở được nước thì chưa phải chiếu hết.
+  if (blessCanAct(next)) return false;
   // C11/C12: geometric mate is not final if the defender can succeed its king.
   // Use the same pure Struggle eligibility as finishTurn; a forecast alone never crowns.
   if (direct && inCheck(next.board, next.turn, envOf(next)) && crown(next)) return false;
@@ -874,6 +876,21 @@ export function legalMoves(state: WeirdState): WeirdMove[] {
 }
 
 /** Exact existence check for search leaves, without generating every legal move. */
+/**
+ * Ruleset 4 (như C4 với lá không tốn lượt): bên đi còn Ban Phước chưa dùng mà ban xong có ít nhất một nước hợp lệ
+ * thì chưa hết nước (không chiếu hết, không hết nước). Chỉ gọi khi không còn nước thường.
+ */
+export function blessCanAct(state: WeirdState): boolean {
+  if (!isV4(state) || state.extra !== null || state.labPortal?.hold) return false;
+  return state.board.some((p, square) => {
+    if (!p || p.color !== state.turn || !live(p, 'bless')) return false;
+    const board = [...state.board];
+    board[square] = spend(p, 'bless');
+    applyBless(board, square, []);
+    return hasLegalMove({ ...state, board });
+  });
+}
+
 export function hasLegalMove(state: WeirdState): boolean {
   if (state.extra !== null) {
     const rook = state.board[state.extra];

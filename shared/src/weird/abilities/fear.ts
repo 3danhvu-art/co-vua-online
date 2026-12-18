@@ -18,9 +18,10 @@ export const fear: AbilityModule = {
         if (!hit || draft.walls.has(t) || hit.color !== draft.mover || hit.type === 'k' || hit.type === 'z') continue;
         if (shieldAbsorbs(draft, t, victim.id, 'fear')) continue;
         // C7: sau Khiên là Ban Phước (chỉ ruleset 4 mới có `blessed`).
-        const after = blessGuard(hit, { ...hit, fear: 2 });
+        const feared = { ...hit, fear: 2 };
+        const after = blessGuard(hit, feared);
         draft.board[t] = after;
-        if (after.fear) affected.push(hit.id);
+        if (after === feared) affected.push(hit.id);
       }
     }
     draft.events.push({ type: 'fear', piece: victim.id, affected });
