@@ -59,10 +59,10 @@
 
 **Kiểm thử cần chốt:** thứ tự đếm nhịp cuối với hết hạn vùng, xử lý Vua ở ngưỡng 5, nguồn nào được tính là nhiễm lạnh mới và tương tác Thanh Tẩy, Ban Phước, Chống Đỡ/Khiên. Không suy ra rằng một đợt 10 lượt tự chạy đủ cả chuỗi tới tử trận.
 
-## Dung Nham · Cột Lửa (kỹ năng 3, đề xuất)
+## Dung Nham · Cột Lửa (kỹ năng 3, bản thử)
 
-- Bốn ô 1×1 ngẫu nhiên khác nhau. Cột lửa bùng từ mặt ô rồi tắt ngay, không để lại ô thời tiết duy trì. Quân trúng nhận ngay +4 Cháy theo đề xuất gốc, kèm **Bỏng Suy Giảm** trong 10 lượt của phe quân đó. Thay vì tự −1 Cháy mỗi lượt, giảm −1 mỗi 3 lượt. Không tự thêm Choáng hay suy giảm tầm đi.
-- Cần chốt +4 hay +3 và ô hợp lệ. Mã hiện có xử tử trận ở 5 Cháy; quân có sẵn 1 Cháy gặp +4 chạm ngưỡng. Quân chưa cháy nhưng ở Thảm Lửa có thể nhận +1 ngay cùng nhịp. Đề xuất giữ +4, loại Vua/Thảm Lửa đang hoạt động, công bố ô trước và không tự nguội ngay tại nhịp trúng. Đề xuất Hạ Nhiệt vẫn giảm Cháy trực tiếp như cũ; xử lý Thanh Tẩy và Khiên cần chốt riêng.
+- Bốn ô 1×1 ngẫu nhiên khác nhau. Cột lửa bùng từ mặt ô rồi tắt ngay, không để lại ô thời tiết duy trì. Quân trúng nhận ngay +4 Cháy, kèm **Bỏng Suy Giảm** trong 10 lượt của phe quân đó. Thay vì tự −1 Cháy mỗi lượt, giảm −1 mỗi 3 lượt. Không tự thêm Choáng hay suy giảm tầm đi.
+- **Đã chốt: giữ +4 và cho phép nhắm vào ô Thảm Lửa.** Mã hiện có xử tử trận ở 5 Cháy; quân có sẵn 1 Cháy chạm ngưỡng ngay khi trúng. Quân phe sắp đi chưa cháy nhưng đứng trên Thảm Lửa còn hiệu lực có thể lên 5 cùng nhịp (+4 từ Cột Lửa rồi +1 nền). Dựng ca đối chứng: quân trên ô thường sống ở 4; Cột Lửa biến mất ngay, không làm mất Thảm Lửa đang có sẵn. Chưa tự chốt luật chọn ô có Vua, mốc công bố riêng, thứ tự với Thanh Tẩy/Khiên, làm mới thời hạn hoặc cách tính khi hết hạn. Mô phỏng giảm tự nhiên ở lượt phe quân thứ 3/6/9; Hạ Nhiệt vẫn giảm trực tiếp theo hướng đã nêu.
 - Hướng VFX: miệng phun từ nền, cột lửa bật thẳng một lần, dấu Cháy/Bỏng Suy Giảm đi theo quân và bộ đếm nhịp 3. Không vẽ đá rơi, không tạo hiệu ứng Thảm Lửa giả.
 
 ## Hư Không
