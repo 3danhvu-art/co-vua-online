@@ -1,0 +1,124 @@
+{
+  "id": "APP-M1",
+  "scope": "one new synthetic fixture, one naturally expired recovery email, original browser page; native internal services",
+  "pins": {
+    "commit": "b1ac0b3741fc45fd3c738d53da13609b9fcfc378",
+    "baseline": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+    "finalTree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2",
+    "steps": [
+      {
+        "path": "reports/r32/web/20261218T123950Z-web-qa-k/early/web-k1-password-recovery.patch",
+        "sha": "3cb1ce5120fa7e00f264483d3c2362e1544fd8a67ddab1c64e322a5de9410209",
+        "tree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2"
+      }
+    ]
+  },
+  "status": "PASS",
+  "checks": {
+    "isolation": {
+      "eligible": true,
+      "allServicesOwned": true,
+      "internalNetwork": true,
+      "loopbackRedirectConfig": true,
+      "mailpitOnly": true,
+      "ttlConfiguration": true,
+      "otpTtlS": 90,
+      "sessionTtlS": 3600,
+      "tree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2",
+      "disposable": true,
+      "mailboxEmptyAtStart": true
+    },
+    "syntheticAccount": {
+      "created": true,
+      "confirmed": true,
+      "confirmationLoopback": true
+    },
+    "initialForm": {
+      "sameOrigin": true,
+      "expectedPath": true,
+      "exactEnglishHeading": true,
+      "emailVisible": true,
+      "submitVisible": true,
+      "submitEnabled": true,
+      "emailEditWorked": true
+    },
+    "request": {
+      "http": 200,
+      "utc": "2026-12-18T14:02:56.715Z"
+    },
+    "recoveryMail": {
+      "utc": "2026-12-18T14:02:58.040Z",
+      "count": 1,
+      "validatedLocalAndUnmodified": true,
+      "sameRequesterPageAndProfile": true
+    },
+    "opening": {
+      "utc": "2026-12-18T14:04:35.051Z",
+      "waitAfterObservationMs": 97012
+    },
+    "nativeVerify": {
+      "utc": "2026-12-18T14:04:35.420Z",
+      "http": 303,
+      "validLocalRedirect": true,
+      "error": "otp_expired",
+      "codeIssued": false
+    },
+    "verifyNavigation": {
+      "http": 303,
+      "nav": true,
+      "localFinal": true,
+      "chainOnlyLoopback": true,
+      "outOfScopeBlocked": 0
+    },
+    "beforeClick": {
+      "expiredNotice": true,
+      "resetFormVisible": false,
+      "hasExactLocalLink": true,
+      "recoverPosts": 1
+    },
+    "click": {
+      "utc": "2026-12-18T14:04:36.463Z",
+      "singleNormalLinkClick": true
+    },
+    "arrival": {
+      "utc": "2026-12-18T14:04:36.567Z",
+      "afterClickMs": 104,
+      "localForgotRoute": true
+    },
+    "destinationObserved": true,
+    "destinationForm": {
+      "sameOrigin": true,
+      "expectedPath": true,
+      "exactEnglishHeading": true,
+      "emailVisible": true,
+      "submitVisible": true,
+      "submitEnabled": true,
+      "emailEditWorked": true,
+      "utc": "2026-12-18T14:04:37.139Z",
+      "afterClickMs": 676,
+      "sameContractAsInitial": true
+    },
+    "writesAndSessionBeforeProbe": {
+      "recoverPosts": 1,
+      "passwordWrites": 0,
+      "pkcePosts": 0,
+      "privateRead200": 0
+    },
+    "protectedUi": {
+      "screen": "login",
+      "privateProgressCards": 0,
+      "nativeReadStatuses": [],
+      "nativeFreshRead": false,
+      "utc": "2026-12-18T14:04:38.867Z"
+    },
+    "finalNetwork": {
+      "recoverPosts": 1,
+      "passwordWrites": 0,
+      "pkcePosts": 0,
+      "privateRead200": 0,
+      "outOfScopeBlocked": 0
+    }
+  },
+  "chrome": "159.0.8154.60",
+  "completedUtc": "2026-12-18T14:04:38.870Z"
+}

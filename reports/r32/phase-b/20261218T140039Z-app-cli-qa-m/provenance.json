@@ -1,0 +1,19 @@
+{
+    "coordinator":  "7695fbbb0a8eff79e0748196bf1aa0cabe5b15e5",
+    "dbTree":  "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "sqlMigrationFiles":  34,
+    "webPatchSha256":  "3cb1ce5120fa7e00f264483d3c2362e1544fd8a67ddab1c64e322a5de9410209",
+    "runtimeVerification":  [
+                                "QAG_VERIFIED_TREE=443e17b410d0d22b09763f71a4798e402f466b44",
+                                "QAG_VERIFIED_TREE=049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+                                "QAK_VERIFIED_TREE=29b7207c1abb4fc0e5f5de3275ba73ae755785e2"
+                            ],
+    "runtimeImages":  [
+                          "public.ecr.aws/supabase/gotrue:v2.199.0",
+                          "weirdchess-r3:6ba0e71",
+                          "public.ecr.aws/supabase/mailpit:v1.31.3",
+                          "public.ecr.aws/supabase/postgrest:v16.7",
+                          "public.ecr.aws/supabase/postgres:17.12.0.006"
+                      ],
+    "startupContext":  "desktop-linux"
+}

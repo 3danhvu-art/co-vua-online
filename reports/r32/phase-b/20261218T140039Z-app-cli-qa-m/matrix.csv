@@ -1,0 +1,9 @@
+id,status,source,observation
+M1-baseline,PASS,Windows Chrome and native services,Correct entry route and English heading; editable email and enabled submit
+M1-expiry,PASS,Native GoTrue and Chrome,One original recovery email opened in same profile after 97012 ms; otp_expired; no authorization code or reset form
+M1-return,PASS,Windows Chrome,One link click; same origin route observed after 104 ms; matching editable and enabled form after 676 ms
+M1-effects,PASS,Native service and UI observations,One total recovery POST; zero password writes and PKCE posts; signed-out protected route and zero private read HTTP200
+L-original-CTA,NOT RUN,historical immutable,Original QA L evidence not changed; this is a separate QA M fixture
+REC-09-K,FAIL,historical immutable,Not repeated; remains open
+REC-06-fresh-M,NOT RUN,intentionally out of scope,Earlier QA L positive control unchanged
+
