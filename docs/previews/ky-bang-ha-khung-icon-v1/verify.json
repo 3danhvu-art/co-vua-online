@@ -1,0 +1,43 @@
+{
+  "sha256": "2dc50e6839a783fa1ce017c6ac41d4c2c58bb0a8d5b3150ee39357ff1378143e",
+  "bytes": 2449429,
+  "size": [
+    360,
+    582
+  ],
+  "fps": 25,
+  "sampleMs": 40,
+  "samples": 245,
+  "encoded": 245,
+  "durationMs": 9800,
+  "decodedExact": true,
+  "originalTilesUnchangedByFrame": true,
+  "familyCueGoneAfterActiveSample": 17,
+  "handOffActualSquares": {
+    "snow": [
+      "b3",
+      "d4",
+      "f6"
+    ],
+    "oldChill": [
+      "f3",
+      "c3",
+      "d5"
+    ]
+  },
+  "independentSkillScenes": [
+    "Mưa Tuyết",
+    "Băng Lạnh"
+  ],
+  "iconRgba": {
+    "main": [
+      32,
+      32
+    ],
+    "small": [
+      16,
+      16
+    ]
+  },
+  "illustrativeOnly": true
+}
