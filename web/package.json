@@ -6,7 +6,7 @@
     "dev": "vite",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "build": "tsc --noEmit && vite build && node scripts/build-public-guest.mjs",
+    "build": "tsc --noEmit && vite build",
     "predev": "node scripts/copy-stockfish.mjs",
     "prebuild": "node scripts/copy-stockfish.mjs"
   },

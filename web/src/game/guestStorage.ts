@@ -1,6 +1,4 @@
-import { browserStorageKey } from '../beta/storageScope';
-
-const KEY = browserStorageKey('co-vua:van-khach');
+const KEY = 'co-vua:van-khach';
 export type GuestMode = 'bot' | 'local';
 type GuestMatch = { mode: GuestMode; value: string; resultPromptDismissed?: boolean };
 
