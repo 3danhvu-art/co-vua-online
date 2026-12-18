@@ -63,7 +63,7 @@ function layer(ctx: FxCtx, cell: Cell, name: Strip, front = false) {
   let y = cell.y + dy;
   if (cell.y === 0) {
     if (name === 'stun') y += Math.min(14, Math.max(0, ctx.frame - 7) * 3);
-    if (name === 'stunLoop' || name === 'release') y += 14;
+    if (name === 'release') y += 14;
   }
   draw(img, cell.x + dx, y);
 }
@@ -160,10 +160,6 @@ export const approvedCardShotsB: Record<string, Effect> = {
 };
 
 export const approvedCardLoopsB: Record<string, Effect> = {
-  'status.card.stun': strip('stunLoop', 0, LAVA, (ctx, cell) => {
-    // The first 25 samples of this orbit are already in the one-shot.
-    layer({ ...ctx, frame: (ctx.frame + 25) % strips.stunLoop.frames }, cell, 'stunLoop');
-  }),
   'status.card.weaken': strip('weakenLoop', 5, STONE),
   'status.card.chill': strip('chillLoop', 18, ICE),
 };

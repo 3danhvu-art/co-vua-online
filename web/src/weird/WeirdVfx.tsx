@@ -21,6 +21,7 @@ export type VfxShots = { id: number; shots: readonly (Shot|CardShot)[]; sounds?:
 };
 const noLoops: readonly CardLoop[]=[];
 const cardName=(name:string)=>Object.hasOwn(APPROVED_CARD_SHOTS,name);
+const STUN_CONTACT_MS = 160;
 function isCardLoop(loop: Loop|CardLoop): loop is CardLoop { return 'identity' in loop; }
 function useCastMotion() {
   const [quiet,setQuiet]=useState(isReducedMotion);
@@ -39,7 +40,7 @@ function stunPose(board:HTMLElement,square:string,delay:number,scale:number) {
   if(!node?.animate)return undefined;
   const translate=(x:number,y:number)=>'translate('+(x*scale)+'px,'+(y*scale)+'px)';
   const frames=[
-    {transform:'none',offset:0},{transform:'none',offset:.56},{transform:translate(0,3),offset:160/280},
+    {transform:'none',offset:0},{transform:'none',offset:.56},{transform:translate(0,3),offset:STUN_CONTACT_MS/280},
     {transform:translate(2,-1),offset:200/280},{transform:translate(-1,1),offset:240/280},{transform:'none',offset:1},
   ];
   const anim=node.animate(frames.map(frame=>({...frame,easing:'steps(1,end)'})),{duration:280,delay});
@@ -213,9 +214,10 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
 
   // Ambient layers keep their phase when an unrelated turn changes the overlay list.
   const stockLoops=loopsOf(state,viewer);
-  const loops: (Loop|CardLoop)[]=[...stockLoops.filter(l=>quiet || !cardLoops.some(c=>
-    c.squares[0]===l.squares[0] && ((l.name==='status.stun'&&c.name==='status.card.stun')||(l.name==='status.wait'&&c.name==='card.wait')))),
-    ...cardLoops];
+  // Only the card-specific Trợ Quân art replaces its stock counterpart.
+  // Choáng is a single stock loop for all sources, including the Choáng card.
+  const loops: (Loop|CardLoop)[]=[...stockLoops.filter(l=>quiet || l.name!=='status.wait' ||
+    !cardLoops.some(c=>c.name==='card.wait' && c.squares[0]===l.squares[0])), ...cardLoops];
 
   const warnings = warningsOf(state);
   const loopKey = JSON.stringify([loops, warnings]);
@@ -236,8 +238,14 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
       const now=performance.now();
       let startAt = (fired ? undefined : previous.get(key)) ?? turnStart.current ?? now;
       if(loop.name.startsWith('weather.')) startAt=Math.max(startAt,delayedWeather.current.get(loop.squares[0])??0);
+      if (loop.name === 'status.stun' && !quiet && !previous.has(key) && turnStart.current !== undefined &&
+          shots?.shots.some((shot) => shot.name === 'card.stun' && shot.squares.includes(loop.squares[0]))) {
+        // A newly applied marker starts on contact, not ahead of the lightning.
+        // Refreshing an existing stun retains its orbit and phase.
+        startAt = Math.max(startAt, shots.cardCastAt ?? startAt) + STUN_CONTACT_MS;
+      }
       if(approved && !previous.has(key) && loop.epoch===shots?.id && turnStart.current!==undefined) {
-        const hold=loop.name==='status.card.stun'?1000:loop.name==='status.card.chill'?460:loop.name==='status.card.weaken'?1200:loop.name==='card.halo'?760:0;
+        const hold=loop.name==='status.card.chill'?460:loop.name==='status.card.weaken'?1200:loop.name==='card.halo'?760:0;
         startAt=Math.max(startAt,shots?.cardCastAt??now)+hold;
       }
       next.set(key, startAt);

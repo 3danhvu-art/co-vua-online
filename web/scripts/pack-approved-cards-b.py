@@ -1,6 +1,9 @@
 """Build browser art from the five approved source.zip archives. Requires Pillow."""
 from io import BytesIO
 from pathlib import Path
+from subprocess import check_output
+import sys
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from PIL import Image
@@ -22,10 +25,11 @@ def strip(pack, name, layout, folder='out/fx'):
             for x, y in [(n % cols * w, n // cols * h)]]
 
 
-def add(key, frames, layout):
+def add(key, frames, layout, reference=None):
     _, _, count, ax, ay = layout
     assert count == len(frames)
-    boxes = [frame.getbbox() for frame in frames if frame.getbbox()]
+    # Preserve the original atlas slots when separating layers.
+    boxes = [frame.getbbox() for frame in (reference or frames) if frame.getbbox()]
     left, top, right, bottom = zip(*boxes)
     rect = min(left), min(top), max(right), max(bottom)
     clips[key] = ([frame.crop(rect) for frame in frames], rect[0] - ax, rect[1] - ay)
@@ -47,7 +51,30 @@ def split(frames, rect):
     return behind, front
 
 
-regular('stun', 'choang', 'choang-v5-hit-under', (84, 120, 25, 22, 67))
+def stun_contact():
+    """Keep the approved V5 impact, omitting the old orbit drawn into its samples."""
+    layout = (84, 120, 25, 22, 67)
+    w, h, count, _, _ = layout
+    old = strip('choang', 'choang-v5-hit-under', layout)
+    with TemporaryDirectory() as tmp, ZipFile(ARCHIVES / 'choang' / 'source.zip') as archive:
+        for name in ('art_v4.py', 'art_v5.py', 'out/ab-bake.json'):
+            archive.extract(name, tmp)
+        contact = check_output([sys.executable, '-c', '''
+import sys
+import art_v5 as hit
+hit.v4.orbit = lambda *_: None
+sys.stdout.buffer.write(b"".join(hit.frame(i).tobytes() for i in range(hit.HIT)))
+'''], cwd=tmp)
+    stride = w * h * 4
+    assert len(contact) == stride * count
+    transparent = Image.new('RGBA', (w, h))
+    frames = [Image.alpha_composite(transparent, Image.frombytes('RGBA', (w, h), contact[i:i + stride]))
+              for i in range(0, len(contact), stride)]
+    assert all(frame.tobytes() == original.tobytes() for frame, original in zip(frames[:5], old[:5]))
+    add('stun', frames, layout, reference=old)
+
+
+stun_contact()
 regular('stunLoop', 'choang', 'choang-v4-loop-under', (84, 120, 50, 22, 67))
 # Release also has an empty final keyframe; the web stage clears it at 240 ms.
 regular('release', 'choang', 'choang-v4-release-under', (84, 120, 6, 22, 67))

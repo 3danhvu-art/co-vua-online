@@ -3,6 +3,7 @@ import { CARD_CODES, playAction, parseSquare, type CardCode, type CardInput, typ
 import { withCards, withHand } from '../../../shared/src/weird/cards/test-utils';
 import { setup, withWeather } from '../../../shared/src/weird/test-utils';
 import { cardLaunchTargets, cardLoopsOf, cardStep } from './cardPresentation';
+import { loopsOf } from './vfxPlan';
 
 const inputs: Record<CardCode, Omit<CardInput, 'card' | 'hand'>> = {
   cool: { targets: ['h7'] }, shorten: { targets: ['d4'] }, weaken: {}, cleanse: { targets: ['h2'] },
@@ -86,5 +87,46 @@ describe('Approved card VFX from actual WeirdChess outcomes', () => {
     expect(cardLoopsOf(start, [placement, illusion], 'w').filter((l) => before.includes(l.name))).toEqual([]);
     expect(cardLoopsOf(start, [placement, illusion, exposed], 'w').filter((l) => before.includes(l.name))).toEqual([]);
     expect(cardLoopsOf(start, [placement, illusion, exposed], 'b').map((l) => l.name)).toContain('card.wait');
+  });
+});
+
+describe('One state-driven Choáng marker', () => {
+  const stunLoops = (state: WeirdState) => loopsOf(state).filter((l) => l.name === 'status.stun');
+
+  it('uses one stock marker for a real card, not a separate overlay from card history', () => {
+    const before = withHand(base, 'w', ['stun']);
+    const action = { card: 'stun', hand: 0, targets: ['h7'] } as const;
+    const accepted = apply(before, action);
+    expect(cardStep(before, accepted, action, 'w').shots).toContainEqual({
+      name: 'card.stun', squares: ['h7'], pose: true,
+    });
+    expect(cardLoopsOf(before, [accepted], 'w').some((l) => /stun/.test(l.name))).toBe(false);
+    expect(stunLoops(accepted.state)).toEqual([{ name: 'status.stun', squares: ['h7'] }]);
+    expect(stunLoops(JSON.parse(JSON.stringify(accepted.state)))).toEqual(stunLoops(accepted.state));
+  });
+
+  it('a real Choáng card targeting a decoy shows only the decoy hit', () => {
+    const state = setup('r2b1rk1/1p1p3p/8/p1n5/4P3/1PN2N2/P4PPP/R2Q2K1 b - - 0 1');
+    const start = withHand(withHand(state, 'b', ['reinforce']), 'w', ['stun']);
+    const placement = apply(start, { card: 'reinforce', hand: 0, targets: ['f6'], piece: 'q' });
+    const illusion = apply(placement.state, { ghost: { from: 'f6', to: 'f5' } });
+    const action = { card: 'stun', hand: 0, targets: ['f5'] } as const;
+    const result = apply(illusion.state, action);
+    expect(result.events.some((e) => e.type === 'ghostHit')).toBe(true);
+    expect(result.events.some((e) => e.type === 'stunned')).toBe(false);
+    expect(cardStep(illusion.state, result, action, 'w').shots).toEqual([
+      { name: 'card.ghostHit', squares: ['f5'] },
+    ]);
+    expect(stunLoops(result.state)).toEqual([]);
+  });
+
+  it('Thanh Tẩy removes the stars but keeps the separate wait status', () => {
+    const state = setup('k7/7p/8/8/8/8/7P/4K3 w - - 0 1', {}, { h2: { stun: 2, wait: 2 } });
+    const before = withHand(state, 'w', ['cleanse']);
+    const accepted = apply(before, { card: 'cleanse', hand: 0, targets: ['h2'] });
+    expect(stunLoops(before)).toEqual([{ name: 'status.stun', squares: ['h2'] }]);
+    expect(stunLoops(accepted.state)).toEqual([]);
+    expect(accepted.state.board[square('h2')]?.wait).toBe(2);
+    expect(loopsOf(accepted.state)).toContainEqual({ name: 'status.wait', squares: ['h2'] });
   });
 });

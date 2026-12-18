@@ -170,12 +170,11 @@ export function cardLaunchTargets(plan: StepPlan, action: CardInput): string[] |
   return exact.squares.slice(0,1);
 }
 
-/** Reconstruct confirmed visible persistent effects, keeping keys when the subject moves. */
+/** Reconstruct card-specific persistent effects. Choáng is always rendered from the presented board state. */
 export function cardLoopsOf(start: WeirdState, played: readonly Played[], viewer: Color | null): CardLoop[] {
   if(!played.length || !start.cards)return [];
   const local = new Map<string, Map<Status,number>>();
   const halos = new Map<string,number>();
-  const stunned = new Map<string,number>();
   const chilled = new Map<string,number>();
   let previous=start;
   played.forEach((step,i)=>{
@@ -198,10 +197,8 @@ export function cardLoopsOf(start: WeirdState, played: readonly Played[], viewer
     });
     for(const e of step.events) {
       if(e.type==='revive')halos.set(e.piece,i+1);
-      if(cast?.card==='stun'&&e.type==='stunned'&&where(from,e.piece)&&where(to,e.piece))stunned.set(e.piece,i+1);
       if(cast?.card==='cool'&&e.type==='chilled'&&where(from,e.piece)&&where(to,e.piece))chilled.set(e.piece,i+1);
     }
-    for(const id of stunned.keys())if(!where(to,id)?.p.stun)stunned.delete(id);
     for(const id of chilled.keys())if(!where(to,id)?.p.chill)chilled.delete(id);
     // Remove on real capture, not simply when an already public revived piece is obscured.
     for(const id of halos.keys())if(!where(step.state,id))halos.delete(id);
@@ -215,7 +212,6 @@ export function cardLoopsOf(start: WeirdState, played: readonly Played[], viewer
     const square=nameOf(i), code=spriteOf(p);
     const weak=local.get(p.id);
     if(weak?.size) add('status.card.weaken',p.id,square,undefined,Math.min(...weak.values()));
-    if(stunned.has(p.id))add('status.card.stun',p.id,square,undefined,stunned.get(p.id));
     if(chilled.has(p.id))add('status.card.chill',p.id,square,undefined,chilled.get(p.id));
     if(halos.has(p.id))add('card.halo',p.id,square,code,halos.get(p.id));
     if(viewer===p.color&&registered(p))add('card.wait',p.id,square);

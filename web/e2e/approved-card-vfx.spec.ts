@@ -336,4 +336,5 @@ test('Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reloa
   await expect(square(page, 'g8')).toHaveAccessibleName(/choáng/i);
   expect((await played(page))).toHaveLength(1);
   expect((await evidence(page)).cues.filter((c) => c.kind === 'flight')).toHaveLength(0);
+  expect((await evidence(page)).shots).toEqual([]);
 });
