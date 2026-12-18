@@ -1,0 +1,4 @@
+APP-E1 label-specific cleanup: five owned disposable containers removed; internal network absent; own loopback listener absent.
+Existing staging PostgreSQL healthy. Candidate, schema/migrations and existing staging untouched.
+Friend positive send original selector omitted implicit text input. Supplemental setup name was too long; short name approved by fixture, but ordinary control not completed. Aggregate disposable SQL before cleanup: one seeded positive-control row, zero supplemental sends. NOT RUN; not proven product failure.
+E1 allowlist observed only social writes; general application load sync and native learning_progress traffic were not measured.

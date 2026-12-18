@@ -1,0 +1,14 @@
+{
+  "webTree": "16aca43de6ac58bdf75bf0ea5d27d7c4200df70f",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "nativeUsers": 2,
+    "existingSyntheticMessages": 1,
+    "ordinarySends": 1
+  },
+  "checks": [],
+  "chrome": "159.0.8154.60",
+  "finished": false,
+  "blockedAt": "Windows Chrome login and ordinary chat"
+}

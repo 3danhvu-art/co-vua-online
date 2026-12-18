@@ -1,0 +1,26 @@
+group,run,case,status,note,evidence
+APP-E1,main,FRIEND-CONTROL,NOT RUN,Regular UI send or its native acknowledgement not reached,app-e1/app-e1.json
+APP-E1,main,BEFORE-BLOCK-A,PASS,,app-e1/app-e1.json
+APP-E1,main,BEFORE-BLOCK-B,PASS,,app-e1/app-e1.json
+APP-E1,main,BLOCK-OPEN,PASS,,app-e1/app-e1.json
+APP-E1,main,BLOCK-REALTIME,PASS,,app-e1/app-e1.json
+APP-E1,main,ARCHIVE-A,PASS,,app-e1/app-e1.json
+APP-E1,main,ARCHIVE-B,PASS,,app-e1/app-e1.json
+APP-E1,main,ARCHIVE-NO-READ-WRITES,PASS,,app-e1/app-e1.json
+APP-E1,main,C-SEPARATION,PASS,,app-e1/app-e1.json
+APP-E1,main,GUEST-SEPARATION,PASS,,app-e1/app-e1.json
+APP-E1,main,ACCOUNT-SWITCH,PASS,,app-e1/app-e1.json
+APP-E1,main,PERIODIC-REFRESH,PASS,,app-e1/app-e1.json
+APP-E2,main,DB-fixtures,PASS,,app-e2/app-e2.json
+APP-E2,main,guest-clean,PASS,,app-e2/app-e2.json
+APP-E2,main,B-clean,PASS,,app-e2/app-e2.json
+APP-E2,main,B-clean-reload,PASS,,app-e2/app-e2.json
+APP-E2,main,A-before-switch,PASS,,app-e2/app-e2.json
+APP-E2,main,A-reload,PASS,,app-e2/app-e2.json
+APP-E2,main,guest-after-A-signout,PASS,,app-e2/app-e2.json
+APP-E2,main,B-after-switch,FAIL,Mixed progress in UI and browser; GET B-only; no PostgREST writes observed because isolated gateway denied both POSTs,app-e2/app-e2.json
+APP-E2,main,B-after-switch-reload,NOT RUN,stopped shared context after unexpected isolation result; B-clean reload already covered,app-e2/app-e2.json
+APP-E2,main,A-return,NOT RUN,stopped to avoid carrying changed state back into A,app-e2/app-e2.json
+APP-E1,supplement setup,FRIEND-CONTROL,NOT RUN,Fixture name constraint,app-e1/app-e1-friend-setup.json
+APP-E1,supplement,FRIEND-CONTROL,NOT RUN,No confirmed regular send,app-e1/app-e1-friend.json
+APP-E2,setup,STARTUP,NOT RUN,Web build had not made gateway ready,app-e2/setup-and-scope.txt

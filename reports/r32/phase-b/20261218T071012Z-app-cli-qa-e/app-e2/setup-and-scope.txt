@@ -1,0 +1,6 @@
+APP-E2 clean baseline tree 9488e6029a32b4801474292bf529146c6e0e7b11.
+DB34 SQL tree measured 80a38eae8251ca3435fd6af0d0e383e0adc9836c; 34 migrations.
+First harness startup before gateway readiness: NOT RUN; no browser observations.
+Read-only check: learning_progress row-level security enabled, 8 columns.
+GET was forwarded upstream; POST to learning_progress was denied by the isolated gateway, not a measured native database refusal.
+Owned app/db/auth/rest containers and network removed, loopback listener absent. Existing staging PostgreSQL remains healthy.

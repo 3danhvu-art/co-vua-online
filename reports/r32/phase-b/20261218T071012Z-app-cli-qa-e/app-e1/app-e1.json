@@ -1,0 +1,269 @@
+{
+  "webTree": "16aca43de6ac58bdf75bf0ea5d27d7c4200df70f",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "actors": 4,
+    "guest": 1,
+    "contexts": 5,
+    "archiveSides": 2,
+    "archivePageSizes": [
+      50,
+      61,
+      50
+    ],
+    "syntheticPairMessages": 61,
+    "otherFriendMessagesSeeded": 1,
+    "normalControlSends": 1,
+    "blocks": 1,
+    "accountSwitches": 2,
+    "pollObservationMs": 65000
+  },
+  "checks": [
+    {
+      "id": "FRIEND-CONTROL",
+      "status": "NOT RUN",
+      "reason": "Regular UI send or its native acknowledgement not reached"
+    },
+    {
+      "id": "BEFORE-BLOCK-A",
+      "status": "PASS",
+      "rows": 50,
+      "unique": 50,
+      "inExpectedOrder": true,
+      "composerPresent": true
+    },
+    {
+      "id": "BEFORE-BLOCK-B",
+      "status": "PASS",
+      "normalRosterHasCounterparty": true,
+      "readableUnreadBaseline": true
+    },
+    {
+      "id": "BLOCK-OPEN",
+      "status": "PASS",
+      "http": 204,
+      "composerGone": true,
+      "after": {
+        "count": 61,
+        "unreadA": 0,
+        "unreadB": 25,
+        "events": 3,
+        "blocks": 1
+      }
+    },
+    {
+      "id": "BLOCK-REALTIME",
+      "status": "PASS",
+      "subscribed": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true
+      },
+      "blockFrameCount": 2,
+      "otherContextFrames": 0
+    },
+    {
+      "id": "ARCHIVE-A",
+      "status": "PASS",
+      "first": {
+        "rows": 50,
+        "unique": 50,
+        "inExpectedOrder": true
+      },
+      "paginated": {
+        "rows": 61,
+        "unique": 61,
+        "inExpectedOrder": true
+      },
+      "reloaded": {
+        "rows": 50,
+        "unique": 50,
+        "inExpectedOrder": true
+      },
+      "normalMenu": true,
+      "composerAbsent": true,
+      "socialWriteAttempts": [],
+      "messagesReadBeforeReload": 3,
+      "messagesReadAfterReload": 2,
+      "unrelatedRequests": {
+        "list_friends": 2,
+        "list_blocked": 2,
+        "inbox_summary": 2
+      }
+    },
+    {
+      "id": "ARCHIVE-B",
+      "status": "PASS",
+      "first": {
+        "rows": 50,
+        "unique": 50,
+        "inExpectedOrder": true
+      },
+      "paginated": {
+        "rows": 61,
+        "unique": 61,
+        "inExpectedOrder": true
+      },
+      "reloaded": {
+        "rows": 50,
+        "unique": 50,
+        "inExpectedOrder": true
+      },
+      "normalMenu": true,
+      "composerAbsent": true,
+      "socialWriteAttempts": [],
+      "messagesReadBeforeReload": 3,
+      "messagesReadAfterReload": 2,
+      "unrelatedRequests": {
+        "list_friends": 2,
+        "list_blocked": 2,
+        "inbox_summary": 2
+      }
+    },
+    {
+      "id": "ARCHIVE-NO-READ-WRITES",
+      "status": "PASS",
+      "dbBefore": {
+        "count": 61,
+        "unreadA": 0,
+        "unreadB": 25,
+        "events": 3,
+        "blocks": 1
+      },
+      "dbAfter": {
+        "count": 61,
+        "unreadA": 0,
+        "unreadB": 25,
+        "events": 3,
+        "blocks": 1
+      },
+      "unchanged": true
+    },
+    {
+      "id": "C-SEPARATION",
+      "status": "PASS",
+      "ownPeerPresent": true,
+      "foreignPeerCards": 0
+    },
+    {
+      "id": "GUEST-SEPARATION",
+      "status": "PASS",
+      "loginForm": true,
+      "messageTraffic": 0
+    },
+    {
+      "id": "ACCOUNT-SWITCH",
+      "status": "PASS",
+      "bothActualLogouts": true,
+      "switchedOwnPeer": 1,
+      "switchedForeignPeer": 0,
+      "foreignMessagesMounted": 0,
+      "returnOwnPeer": 1,
+      "returnForeignPeer": 0,
+      "unchangedArchiveCounters": true
+    },
+    {
+      "id": "PERIODIC-REFRESH",
+      "status": "PASS",
+      "separateFromRealtime": true,
+      "intervalMs": 60009
+    }
+  ],
+  "timeline": {
+    "seed": {
+      "count": 61,
+      "unreadA": 24,
+      "unreadB": 25,
+      "events": 0,
+      "blocks": 0
+    },
+    "preBlockSubscribed": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "D": true
+    },
+    "preBlock": {
+      "count": 61,
+      "unreadA": 0,
+      "unreadB": 25,
+      "events": 1,
+      "blocks": 0
+    },
+    "block": {
+      "atMs": 33504,
+      "http": 204,
+      "after": {
+        "count": 61,
+        "unreadA": 0,
+        "unreadB": 25,
+        "events": 3,
+        "blocks": 1
+      },
+      "nativeFrames": {
+        "A": [
+          {
+            "ms": 34009,
+            "target": "A",
+            "kind": "friends_changed"
+          }
+        ],
+        "B": [
+          {
+            "ms": 34010,
+            "target": "B",
+            "kind": "friends_changed"
+          }
+        ],
+        "C": [],
+        "D": []
+      }
+    },
+    "postArchive": {
+      "count": 61,
+      "unreadA": 0,
+      "unreadB": 25,
+      "events": 3,
+      "blocks": 1
+    },
+    "refresh": {
+      "observedFromMs": 50172,
+      "observedToMs": 99155,
+      "bInboxReqMs": [
+        11533,
+        18029,
+        34017,
+        37347,
+        38756,
+        98765
+      ],
+      "bRealtime": [
+        {
+          "ms": 34010,
+          "target": "B",
+          "kind": "friends_changed"
+        }
+      ],
+      "bRealtimeSubscribeMs": [
+        12340,
+        12359,
+        19948,
+        19952,
+        37819,
+        37829,
+        39299,
+        39299
+      ]
+    }
+  },
+  "runtime": {
+    "postgresRealtime": "17.12|logical|t",
+    "goTrue": "2.199.0",
+    "postgrest": "16.7",
+    "realtime": "2.190.3"
+  },
+  "chrome": "159.0.8154.60",
+  "finished": true
+}
