@@ -249,6 +249,7 @@ const TAG: Partial<Record<MoveKind, AbilityCode>> = {
   jump: 'jump',
   bash: 'bash',
   forceCastle: 'castle',
+  swap: 'swap',
 };
 
 /**
@@ -265,6 +266,8 @@ function notation(before: WeirdState, move: WeirdMove, events: WeirdEvent[], aft
       ? '…'
       : move.kind === 'castle' || move.kind === 'forceCastle'
         ? move.to > move.from ? 'O-O' : 'O-O-O'
+        : move.kind === 'swap'
+          ? `${LETTER[piece.type]}${nameOf(move.from)}⇄${nameOf(move.to)}`
         : `${LETTER[piece.type]}${nameOf(move.from)}${capture ? 'x' : '-'}${nameOf(move.to)}${move.promotion ? `=${move.promotion.toUpperCase()}` : ''}`;
   let mark: string;
   if (crowned) mark = '+';

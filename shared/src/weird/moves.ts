@@ -38,9 +38,10 @@ export type MoveKind =
   | 'jump'
   | 'bash'
   | 'forceCastle'
+  | 'swap'
   | 'pass';
 /** Các kiểu nước chỉ có nhờ ability (tiêu một ability). */
-export const ABILITY_KINDS: readonly MoveKind[] = ['boost', 'quick', 'jump', 'bash', 'forceCastle'];
+export const ABILITY_KINDS: readonly MoveKind[] = ['boost', 'quick', 'jump', 'bash', 'forceCastle', 'swap'];
 export type WeirdMove = { from: number; to: number; kind: MoveKind; promotion?: Promotion };
 
 export type WeirdEvent =
@@ -88,6 +89,7 @@ const KIND_ABILITY: Partial<Record<MoveKind, AbilityCode>> = {
   quick: 'quick',
   jump: 'jump',
   bash: 'bash',
+  swap: 'swap',
 };
 
 type Board = readonly (Piece | null)[];
@@ -422,6 +424,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
 export function applyMove(state: WeirdState, move: WeirdMove, effects = true): Applied {
   if (state.extra !== null) return applyExtra(state, move);
   if (move.kind === 'pass') return applyPass(state);
+  if (move.kind === 'swap') return applySwap(state, move);
   const board = [...state.board];
   const { turn } = state;
   const env = envOf(state);
@@ -575,6 +578,48 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
 }
 
 /**
+ * Dịch Chuyển (ruleset 4): hai quân mình đổi chỗ, tiêu kỹ năng của quân mang. Không phải nước ăn.
+ * Đi như một nước thường cho mọi bộ đếm (đổi lượt, halfmove +1); Xe rời góc thì mất quyền nhập thành cánh đó.
+ * Hiệu ứng thời tiết theo ô do nhịp thời tiết xử lý: mỗi quân coi như vừa đi vào ô mới.
+ */
+function applySwap(state: WeirdState, move: WeirdMove): Applied {
+  const board = [...state.board];
+  const castling = { ...state.castling };
+  const carrier = board[move.from]!;
+  const partner = board[move.to]!;
+  board[move.from] = { ...partner, moved: true };
+  board[move.to] = { ...spend(carrier, 'swap'), moved: true };
+  for (const square of [move.from, move.to]) {
+    const right = CORNERS[nameOf(square)];
+    if (right) castling[right] = false;
+  }
+  const events: WeirdEvent[] = [
+    { type: 'ability', ability: 'swap', piece: carrier.id, square: nameOf(move.from) },
+    { type: 'move', piece: carrier.id, from: nameOf(move.from), to: nameOf(move.to), kind: 'swap' },
+    { type: 'move', piece: partner.id, from: nameOf(move.to), to: nameOf(move.from), kind: 'swap' },
+  ];
+  upkeep(board, state, move.to, events);
+  const labDisease = tickLabDisease(board, state, castling, events);
+  return {
+    state: {
+      board,
+      turn: other(state.turn),
+      castling,
+      ...(labDisease && { labDisease }),
+      ep: null,
+      halfmove: state.halfmove + 1,
+      fullmove: state.fullmove + (state.turn === 'b' ? 1 : 0),
+      extra: null,
+      weather: state.weather,
+      cards: state.cards,
+      ...(state.ruleset && { ruleset: state.ruleset }),
+    },
+    events,
+    removed: [],
+  };
+}
+
+/**
  * Bỏ lượt vì thời tiết (mọi quân bị khống chế, không bị chiếu): chỉ chạy bộ đếm, đổi lượt.
  * Lá bài "tính nước" cũng kết thúc lượt qua đây.
  */
@@ -685,7 +730,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
 function effectful(state: WeirdState, move: WeirdMove): boolean {
   const piece = state.board[move.from]!;
   const target = move.kind === 'enpassant' ? state.board[step(move.to, 0, -forward(state.turn))] : state.board[move.to];
-  if (!target || move.kind === 'bash') return false;
+  if (!target || move.kind === 'bash' || move.kind === 'swap') return false;
   return piece.abilities.length > piece.spent.length || target.abilities.length > target.spent.length || !!wardOf(state, target);
 }
 
@@ -771,7 +816,7 @@ function safeMove(state: WeirdState, move: WeirdMove, env: Env, probeReply = fal
   };
   const mover=state.board[move.from]!;
   const target=move.kind==='enpassant'?state.board[step(move.to,0,-forward(state.turn))]:state.board[move.to];
-  if(move.kind!=='bash'&&target&&(wardOf(state,target)==='shield'||(isV4(state)&&wardOf(state,target)==='rebound'))&&!live(mover,'break')&&inCheck(state.board,state.turn,env))return false;
+  if(move.kind!=='bash'&&move.kind!=='swap'&&target&&(wardOf(state,target)==='shield'||(isV4(state)&&wardOf(state,target)==='rebound'))&&!live(mover,'break')&&inCheck(state.board,state.turn,env))return false;
   const ordinary=project(false);
   if (inCheck(ordinary.board,state.turn,env)) return false;
   const raw=effectful(state,move)?project(true):ordinary;
