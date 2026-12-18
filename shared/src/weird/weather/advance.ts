@@ -14,7 +14,7 @@ type State = Omit<WeirdState, 'seen'>;
 /** Uniform pick without replacement. No RNG draw for a sole remaining skill:
  * Lava/Disaster keep their original warning, second skill, exact seeded squares and next wave. */
 function pickWaveSkill(tick: Tick, exclude?: SkillCode): SkillCode {
-  const choices = SKILLS_OF[tick.weather.kind].filter((s) => s !== exclude);
+  const choices = SKILLS_OF[tick.weather.kind].filter((s) => s !== exclude && (s !== 'snow' || tick.weather.snowWave));
   if (choices.length === 1) return choices[0];
   const [idx, rng] = nextInt(tick.weather.rng, 0, choices.length - 1);
   tick.weather = { ...tick.weather, rng };

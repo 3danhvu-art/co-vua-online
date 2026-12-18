@@ -7,7 +7,7 @@ import type { SkillCode, WeatherKind } from './types';
 
 const captureWave = (kind:WeatherKind, rng:number, ply:number, warned:boolean) => {
   const next=ply+(warned?9:1);
-  let s: Omit<WeirdState,'seen'>=withWeather(setup('7k/8/8/8/8/8/8/K7 w - - 0 1'), { kind, rng, ply, next, warn:8 });
+  let s: Omit<WeirdState,'seen'>=withWeather(setup('7k/8/8/8/8/8/8/K7 w - - 0 1'), { kind, rng, ply, next, warn:8, ...(kind==='ice'?{snowWave:true as const}:{}) });
   const casts: {skill:SkillCode; at:number; squares:readonly string[]}[] = [];
   const ages:number[]=[];
   let firstPlan: typeof casts[number] | null=null;
