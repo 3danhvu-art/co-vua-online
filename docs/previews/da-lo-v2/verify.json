@@ -1,0 +1,142 @@
+{
+  "name": "WeirdChess-Da-Lo-V2.gif",
+  "sha256": "73405e293a0a7adb82d953471f6ba65c098db07db361918fdbbf535b6dc4f2f2",
+  "size": [
+    360,
+    596
+  ],
+  "bytes": 1474097,
+  "fps": 25,
+  "samples": 309,
+  "frames": 308,
+  "durationMs": 12360,
+  "decodedExact": true,
+  "forecastLaneClippingSamplesVerified": 112,
+  "noKingInteractionDeduced": true,
+  "draftNotIntegrated": true,
+  "allHits": [
+    [
+      {
+        "frame": 69,
+        "lane": 0,
+        "square": "c5",
+        "outcome": "stun",
+        "piece": "wb",
+        "laterStun": 3
+      },
+      {
+        "frame": 80,
+        "lane": 0,
+        "square": "f5",
+        "outcome": "crush",
+        "piece": "bn",
+        "previousStun": 1
+      }
+    ],
+    [
+      {
+        "frame": 69,
+        "lane": 0,
+        "square": "c5",
+        "outcome": "stun",
+        "piece": "wb",
+        "laterStun": 3
+      },
+      {
+        "frame": 76,
+        "lane": 0,
+        "square": "e5",
+        "outcome": "stun",
+        "piece": "wr",
+        "laterStun": 3
+      },
+      {
+        "frame": 82,
+        "lane": 1,
+        "square": "e3",
+        "outcome": "stun",
+        "piece": "bp",
+        "laterStun": 3
+      },
+      {
+        "frame": 84,
+        "lane": 0,
+        "square": "g5",
+        "outcome": "stun",
+        "piece": "bn",
+        "laterStun": 3
+      },
+      {
+        "frame": 91,
+        "lane": 1,
+        "square": "e5",
+        "outcome": "crush",
+        "piece": "wr",
+        "previousStun": 3
+      }
+    ]
+  ],
+  "scenes": [
+    {
+      "name": "Sóng đầu · một hàng ngang",
+      "fen": "7k/7p/8/2B2n2/8/8/P7/K7 w - - 0 1",
+      "lanes": [
+        [
+          "row",
+          "5",
+          "east",
+          0
+        ]
+      ],
+      "board": {
+        "h8": "bk",
+        "h7": "bp",
+        "a2": "wp",
+        "a1": "wk",
+        "c5": "wb",
+        "f5": "bn"
+      },
+      "stunnedAtStart": {
+        "f5": 1
+      },
+      "historicalPit": 0,
+      "historicalCrush": 0
+    },
+    {
+      "name": "Đợt sau · hai đường giao nhau",
+      "fen": "7k/7p/8/2B1R1n1/8/4p3/P7/K7 w - - 0 1",
+      "lanes": [
+        [
+          "row",
+          "5",
+          "east",
+          0
+        ],
+        [
+          "file",
+          "e",
+          "north",
+          14
+        ]
+      ],
+      "board": {
+        "h8": "bk",
+        "h7": "bp",
+        "a2": "wp",
+        "a1": "wk",
+        "c5": "wb",
+        "e5": "wr",
+        "g5": "bn",
+        "e3": "bp"
+      },
+      "stunnedAtStart": {},
+      "historicalPit": 1,
+      "historicalCrush": 1
+    }
+  ],
+  "recordedDeathsForFollowingWave": [
+    "1 historical pit",
+    "1 historical crush"
+  ],
+  "fixedLaneCountInWave": true
+}

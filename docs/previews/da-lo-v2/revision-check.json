@@ -1,0 +1,10 @@
+{
+  "sourceV1Sha256": "d2943df7e02b5245663703ef32b65f7cf2b3ebfc22223ee15611f904b6b658ed",
+  "outputV2Sha256": "73405e293a0a7adb82d953471f6ba65c098db07db361918fdbbf535b6dc4f2f2",
+  "outsideLanesMatchesNativeAndHUDMatchesV1Samples": 309,
+  "retainedContactFramesAndFixtures": true,
+  "iconsByteIdentical": true,
+  "groundBehindBoulderChecks": 654,
+  "crushFootprintClearsAndRestoresSquare": true,
+  "canonicalStunShared": true
+}
