@@ -8,6 +8,7 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Tường Băng](../../../web/public/art/guide/ice-wall-v1.gif) | Ba mốc báo, dựng tường tại c4, sau 8 nước chung Tượng có thể đi. | Cảnh báo gốc 4a608ea5; Tường Băng V1 68dc814f. |
 | [Dời Ô](../../../web/public/art/guide/shift-tile-v1.gif) | Tường rời c4 và xuất hiện trên e5; Mã không di chuyển. | VFX Dời Ô V3 7dd4bb53. |
 | [Hạ Nhiệt](../../../web/public/art/guide/cool-v1.gif) | Hai lần dùng riêng: Cháy 3 còn 1, hoặc quân chưa cháy nhận Băng Lạnh và quầng sương cho tới hết hiệu lực. | Nhánh hơi nước V2 giữ nguyên trong V4, nhánh sương giá V4; 7dd4bb53. |
+| [Choáng](../../../web/public/art/guide/stun-v1.gif) | Mã đen f5 bị khóa trong hai lượt Đen rồi mới đi h6; các quân khác vẫn đi được. | VFX Choáng V5, 7dd4bb53. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -20,4 +21,6 @@ d8039e8b2e6a7020454f2774acda9f8cddb136e00ad5cccc912c739592583d4c  shift-tile-v1-
 c6d2f91b5c375c9952dd6431ee265e9c25d823917261cb601658d873fa8fe926  shift-tile-v1.gif
 c73f6f82bed3d2e26ea5b35482f786c6d3d2c6b2f976dda1ab85a5d32f3b1d0e  cool-v1-poster.png
 172b460d6c7808cfb003eee49815d5dbb69fd11308eb7bea13aaf8bfd99754c5  cool-v1.gif
+246f39a2da43144bdb571f829e1b985aeb87b6a26eadebcd8c9fc5ada267b6fe  stun-v1-poster.png
+d6635d95a097107a5f041db94af86884b470377ef6df652c007159f0c799c2b8  stun-v1.gif
 ```
