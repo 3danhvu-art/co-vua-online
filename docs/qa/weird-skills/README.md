@@ -23,3 +23,6 @@ Cập nhật 18/12/2026 (UTC+7). Đây là **nhánh báo cáo**, không phải b
 - [Mưa Tuyết: ba ô, chuỗi lạnh và 5.000 ván native](evidence/mua-tuyet-407f809/README.md) · build thử `407f809`, chưa đưa lên web.
 - [Hạ Nhiệt: cộng theo trạng thái sẵn có](evidence/ha-nhiet-4725209/README.md) · điều chỉnh sau Mưa Tuyết, build `4725209`.
 - [Nguồn thời tiết ngoài: Băng Lạnh và Đóng Băng cộng stack](evidence/lanh-tu-thoi-tiet-00316e9/README.md) · `00316e9`; thay quy định cũ cho Tường Băng.
+
+### Cột Lửa và Đá Lở
+- [Hai kỹ năng thứ ba: luật đã chạy, kết quả đối chứng và hồ sơ tái hiện](evidence/cot-lua-da-lo-5b55afa/README.md) · bản nháp riêng, không đổi lịch tự động hoặc web.

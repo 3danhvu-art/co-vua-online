@@ -1,0 +1,443 @@
+{
+  "integratedCommit": "5b55afa11cc2eaa1e481fad5c3df98bd2cd40364",
+  "maxBoardHandoffs": 48,
+  "total": {
+    "games": 5000,
+    "gamesWithCastAttempt": 4898,
+    "gamesWithNoCastAttempt": 102,
+    "gamesWithActualCast": 3954,
+    "castAttempts": 5410,
+    "acceptedCastCount": 4036,
+    "castGateCount": 1374,
+    "allHolds": 2796,
+    "outcomes": {
+      "cap": 1230,
+      "hold:pillar:duration-refresh": 420,
+      "hold:pillar:king-target": 488,
+      "hold:pillar:protection-priority": 466,
+      "hold:pillar:residual-burn-at-expiry": 1422,
+      "term:checkmate": 226,
+      "term:insufficient": 442,
+      "term:stalemate": 304,
+      "term:threefold": 2
+    },
+    "metrics": {
+      "transitions": 98770,
+      "expiry": 288,
+      "decays": 8424,
+      "emberOwners": 29894,
+      "carpetHits": 196,
+      "cool": 785,
+      "overlapHolds": 420,
+      "cardEscapes": 1,
+      "actualHits": 5646,
+      "actualDeaths": 634,
+      "empty": 1208
+    }
+  },
+  "byMode": {
+    "cool": {
+      "games": 624,
+      "gamesWithCastAttempt": 624,
+      "gamesWithNoCastAttempt": 0,
+      "gamesWithActualCast": 552,
+      "castAttempts": 624,
+      "acceptedCastCount": 552,
+      "castGateCount": 72,
+      "allHolds": 196,
+      "outcomes": {
+        "cap": 308,
+        "hold:pillar:king-target": 72,
+        "hold:pillar:residual-burn-at-expiry": 124,
+        "term:checkmate": 30,
+        "term:insufficient": 66,
+        "term:stalemate": 24
+      },
+      "metrics": {
+        "transitions": 18468,
+        "expiry": 288,
+        "decays": 1472,
+        "emberOwners": 6656,
+        "carpetHits": 0,
+        "cool": 785,
+        "overlapHolds": 0,
+        "cardEscapes": 1,
+        "actualHits": 882,
+        "actualDeaths": 0,
+        "empty": 132
+      }
+    },
+    "fire-carpet": {
+      "games": 624,
+      "gamesWithCastAttempt": 624,
+      "gamesWithNoCastAttempt": 0,
+      "gamesWithActualCast": 578,
+      "castAttempts": 624,
+      "acceptedCastCount": 578,
+      "castGateCount": 46,
+      "allHolds": 282,
+      "outcomes": {
+        "cap": 196,
+        "hold:pillar:king-target": 46,
+        "hold:pillar:residual-burn-at-expiry": 236,
+        "term:checkmate": 32,
+        "term:insufficient": 68,
+        "term:stalemate": 46
+      },
+      "metrics": {
+        "transitions": 15200,
+        "expiry": 0,
+        "decays": 1134,
+        "emberOwners": 3964,
+        "carpetHits": 196,
+        "cool": 0,
+        "overlapHolds": 0,
+        "cardEscapes": 0,
+        "actualHits": 900,
+        "actualDeaths": 196,
+        "empty": 110
+      }
+    },
+    "preburn": {
+      "games": 624,
+      "gamesWithCastAttempt": 624,
+      "gamesWithNoCastAttempt": 0,
+      "gamesWithActualCast": 558,
+      "castAttempts": 624,
+      "acceptedCastCount": 558,
+      "castGateCount": 66,
+      "allHolds": 284,
+      "outcomes": {
+        "cap": 204,
+        "hold:pillar:king-target": 66,
+        "hold:pillar:residual-burn-at-expiry": 218,
+        "term:checkmate": 26,
+        "term:insufficient": 74,
+        "term:stalemate": 36
+      },
+      "metrics": {
+        "transitions": 14836,
+        "expiry": 0,
+        "decays": 1054,
+        "emberOwners": 3358,
+        "carpetHits": 0,
+        "cool": 0,
+        "overlapHolds": 0,
+        "cardEscapes": 0,
+        "actualHits": 900,
+        "actualDeaths": 438,
+        "empty": 110
+      }
+    },
+    "reapply": {
+      "games": 624,
+      "gamesWithCastAttempt": 624,
+      "gamesWithNoCastAttempt": 0,
+      "gamesWithActualCast": 558,
+      "castAttempts": 1136,
+      "acceptedCastCount": 640,
+      "castGateCount": 496,
+      "allHolds": 500,
+      "outcomes": {
+        "cap": 16,
+        "hold:pillar:duration-refresh": 420,
+        "hold:pillar:king-target": 76,
+        "hold:pillar:residual-burn-at-expiry": 4,
+        "term:checkmate": 20,
+        "term:insufficient": 48,
+        "term:stalemate": 40
+      },
+      "metrics": {
+        "transitions": 2632,
+        "expiry": 0,
+        "decays": 12,
+        "emberOwners": 980,
+        "carpetHits": 0,
+        "cool": 0,
+        "overlapHolds": 420,
+        "cardEscapes": 0,
+        "actualHits": 950,
+        "actualDeaths": 0,
+        "empty": 204
+      }
+    },
+    "shield": {
+      "games": 624,
+      "gamesWithCastAttempt": 624,
+      "gamesWithNoCastAttempt": 0,
+      "gamesWithActualCast": 142,
+      "castAttempts": 624,
+      "acceptedCastCount": 142,
+      "castGateCount": 482,
+      "allHolds": 502,
+      "outcomes": {
+        "cap": 28,
+        "hold:pillar:king-target": 16,
+        "hold:pillar:protection-priority": 466,
+        "hold:pillar:residual-burn-at-expiry": 20,
+        "term:checkmate": 24,
+        "term:insufficient": 38,
+        "term:stalemate": 32
+      },
+      "metrics": {
+        "transitions": 2896,
+        "expiry": 0,
+        "decays": 88,
+        "emberOwners": 300,
+        "carpetHits": 0,
+        "cool": 0,
+        "overlapHolds": 0,
+        "cardEscapes": 0,
+        "actualHits": 56,
+        "actualDeaths": 0,
+        "empty": 110
+      }
+    },
+    "uniform": {
+      "games": 1880,
+      "gamesWithCastAttempt": 1778,
+      "gamesWithNoCastAttempt": 102,
+      "gamesWithActualCast": 1566,
+      "castAttempts": 1778,
+      "acceptedCastCount": 1566,
+      "castGateCount": 212,
+      "allHolds": 1032,
+      "outcomes": {
+        "cap": 478,
+        "hold:pillar:king-target": 212,
+        "hold:pillar:residual-burn-at-expiry": 820,
+        "term:checkmate": 94,
+        "term:insufficient": 148,
+        "term:stalemate": 126,
+        "term:threefold": 2
+      },
+      "metrics": {
+        "transitions": 44738,
+        "expiry": 0,
+        "decays": 4664,
+        "emberOwners": 14636,
+        "carpetHits": 0,
+        "cool": 0,
+        "overlapHolds": 0,
+        "cardEscapes": 0,
+        "actualHits": 1958,
+        "actualDeaths": 0,
+        "empty": 542
+      }
+    }
+  },
+  "byPhase": {
+    "end": {
+      "games": 1250,
+      "gamesWithCastAttempt": 1250,
+      "gamesWithNoCastAttempt": 0,
+      "gamesWithActualCast": 982,
+      "castAttempts": 1388,
+      "acceptedCastCount": 988,
+      "castGateCount": 400,
+      "allHolds": 678,
+      "outcomes": {
+        "cap": 568,
+        "hold:pillar:duration-refresh": 132,
+        "hold:pillar:king-target": 128,
+        "hold:pillar:protection-priority": 140,
+        "hold:pillar:residual-burn-at-expiry": 278,
+        "term:checkmate": 2,
+        "term:insufficient": 2
+      },
+      "metrics": {
+        "transitions": 33248,
+        "expiry": 61,
+        "decays": 1355,
+        "emberOwners": 5137,
+        "carpetHits": 66,
+        "cool": 221,
+        "overlapHolds": 132,
+        "cardEscapes": 0,
+        "actualHits": 1158,
+        "actualDeaths": 196,
+        "empty": 200
+      }
+    },
+    "mate-net": {
+      "games": 1250,
+      "gamesWithCastAttempt": 1148,
+      "gamesWithNoCastAttempt": 102,
+      "gamesWithActualCast": 992,
+      "castAttempts": 1236,
+      "acceptedCastCount": 1068,
+      "castGateCount": 168,
+      "allHolds": 186,
+      "outcomes": {
+        "cap": 132,
+        "hold:pillar:duration-refresh": 4,
+        "hold:pillar:king-target": 128,
+        "hold:pillar:protection-priority": 36,
+        "hold:pillar:residual-burn-at-expiry": 18,
+        "term:checkmate": 188,
+        "term:insufficient": 438,
+        "term:stalemate": 304,
+        "term:threefold": 2
+      },
+      "metrics": {
+        "transitions": 16452,
+        "expiry": 2,
+        "decays": 70,
+        "emberOwners": 276,
+        "carpetHits": 0,
+        "cool": 4,
+        "overlapHolds": 4,
+        "cardEscapes": 0,
+        "actualHits": 120,
+        "actualDeaths": 38,
+        "empty": 948
+      }
+    },
+    "middle": {
+      "games": 1250,
+      "gamesWithCastAttempt": 1250,
+      "gamesWithNoCastAttempt": 0,
+      "gamesWithActualCast": 1002,
+      "castAttempts": 1402,
+      "acceptedCastCount": 1002,
+      "castGateCount": 400,
+      "allHolds": 924,
+      "outcomes": {
+        "cap": 301,
+        "hold:pillar:duration-refresh": 150,
+        "hold:pillar:king-target": 112,
+        "hold:pillar:protection-priority": 138,
+        "hold:pillar:residual-burn-at-expiry": 524,
+        "term:checkmate": 23,
+        "term:insufficient": 2
+      },
+      "metrics": {
+        "transitions": 25680,
+        "expiry": 85,
+        "decays": 3175,
+        "emberOwners": 11383,
+        "carpetHits": 58,
+        "cool": 303,
+        "overlapHolds": 150,
+        "cardEscapes": 1,
+        "actualHits": 2210,
+        "actualDeaths": 198,
+        "empty": 26
+      }
+    },
+    "opening": {
+      "games": 1250,
+      "gamesWithCastAttempt": 1250,
+      "gamesWithNoCastAttempt": 0,
+      "gamesWithActualCast": 978,
+      "castAttempts": 1384,
+      "acceptedCastCount": 978,
+      "castGateCount": 406,
+      "allHolds": 1008,
+      "outcomes": {
+        "cap": 229,
+        "hold:pillar:duration-refresh": 134,
+        "hold:pillar:king-target": 120,
+        "hold:pillar:protection-priority": 152,
+        "hold:pillar:residual-burn-at-expiry": 602,
+        "term:checkmate": 13
+      },
+      "metrics": {
+        "transitions": 23390,
+        "expiry": 140,
+        "decays": 3824,
+        "emberOwners": 13098,
+        "carpetHits": 72,
+        "cool": 257,
+        "overlapHolds": 134,
+        "cardEscapes": 0,
+        "actualHits": 2158,
+        "actualDeaths": 202,
+        "empty": 34
+      }
+    }
+  },
+  "byColor": {
+    "w": {
+      "games": 2500,
+      "gamesWithCastAttempt": 2449,
+      "gamesWithNoCastAttempt": 51,
+      "gamesWithActualCast": 1977,
+      "castAttempts": 2705,
+      "acceptedCastCount": 2018,
+      "castGateCount": 687,
+      "allHolds": 1409,
+      "outcomes": {
+        "cap": 603,
+        "hold:pillar:duration-refresh": 210,
+        "hold:pillar:king-target": 244,
+        "hold:pillar:protection-priority": 233,
+        "hold:pillar:residual-burn-at-expiry": 722,
+        "term:checkmate": 114,
+        "term:insufficient": 221,
+        "term:stalemate": 152,
+        "term:threefold": 1
+      },
+      "metrics": {
+        "transitions": 49050,
+        "expiry": 121,
+        "decays": 4221,
+        "emberOwners": 14924,
+        "carpetHits": 98,
+        "cool": 367,
+        "overlapHolds": 210,
+        "cardEscapes": 0,
+        "actualHits": 2823,
+        "actualDeaths": 317,
+        "empty": 604
+      }
+    },
+    "b": {
+      "games": 2500,
+      "gamesWithCastAttempt": 2449,
+      "gamesWithNoCastAttempt": 51,
+      "gamesWithActualCast": 1977,
+      "castAttempts": 2705,
+      "acceptedCastCount": 2018,
+      "castGateCount": 687,
+      "allHolds": 1387,
+      "outcomes": {
+        "cap": 627,
+        "hold:pillar:duration-refresh": 210,
+        "hold:pillar:king-target": 244,
+        "hold:pillar:protection-priority": 233,
+        "hold:pillar:residual-burn-at-expiry": 700,
+        "term:checkmate": 112,
+        "term:insufficient": 221,
+        "term:stalemate": 152,
+        "term:threefold": 1
+      },
+      "metrics": {
+        "transitions": 49720,
+        "expiry": 167,
+        "decays": 4203,
+        "emberOwners": 14970,
+        "carpetHits": 98,
+        "cool": 418,
+        "overlapHolds": 210,
+        "cardEscapes": 1,
+        "actualHits": 2823,
+        "actualDeaths": 317,
+        "empty": 604
+      }
+    }
+  },
+  "pairMatching": {
+    "same-outcome": 2465,
+    "same-moves": 2351,
+    "different-outcome": 35,
+    "different-moves": 149
+  },
+  "mirrorDivergenceIds": {
+    "cool": [
+      32,
+      33
+    ]
+  },
+  "anomalies": []
+}

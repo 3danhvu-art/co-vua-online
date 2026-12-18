@@ -1,0 +1,698 @@
+{
+  "draft": "5b55afa11cc2eaa1e481fad5c3df98bd2cd40364",
+  "coordinates": "a1=0, h8=63; rank1/fileA index=0",
+  "fixtures": [
+    {
+      "id": "W-floor",
+      "seed": 17,
+      "fen": "7k/p7/8/8/3R4/8/P7/K7 b - - 15 7",
+      "focus": "d4",
+      "parameters": {
+        "kind": "lava",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "pillar",
+        "squares": [
+          27,
+          26,
+          28,
+          29
+        ]
+      },
+      "nativeAction": {
+        "from": "a7",
+        "to": "a6"
+      },
+      "expected": "burn=4;age=1",
+      "actual": "burn=4;age=1",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a7",
+          "from": "a7",
+          "to": "a6",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "pillar",
+            "squares": [
+              27,
+              26,
+              28,
+              29
+            ]
+          }
+        },
+        {
+          "type": "burn",
+          "piece": "d4",
+          "stacks": 4
+        }
+      ]
+    },
+    {
+      "id": "W-carpet",
+      "seed": 17,
+      "fen": "7k/p7/8/8/3R4/8/P7/K7 b - - 15 7",
+      "focus": "d4",
+      "parameters": {
+        "kind": "lava",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": [
+          {
+            "skill": "carpet",
+            "left": 6,
+            "squares": [
+              27
+            ]
+          }
+        ]
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "pillar",
+        "squares": [
+          27,
+          26,
+          28,
+          29
+        ]
+      },
+      "nativeAction": {
+        "from": "a7",
+        "to": "a6"
+      },
+      "expected": "burned=1;absent",
+      "actual": "burned=1;absent",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a7",
+          "from": "a7",
+          "to": "a6",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "pillar",
+            "squares": [
+              27,
+              26,
+              28,
+              29
+            ]
+          }
+        },
+        {
+          "type": "burn",
+          "piece": "d4",
+          "stacks": 4
+        },
+        {
+          "type": "burned",
+          "piece": "d4",
+          "square": "d4"
+        }
+      ]
+    },
+    {
+      "id": "W-prior",
+      "seed": 17,
+      "fen": "7k/p7/8/8/3R4/8/P7/K7 b - - 15 7",
+      "focus": "d4",
+      "parameters": {
+        "kind": "lava",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {
+        "d4": {
+          "burn": 1
+        }
+      },
+      "plan": {
+        "kind": "pillar",
+        "squares": [
+          27,
+          26,
+          28,
+          29
+        ]
+      },
+      "nativeAction": {
+        "from": "a7",
+        "to": "a6"
+      },
+      "expected": "burned=1;absent",
+      "actual": "burned=1;absent",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a7",
+          "from": "a7",
+          "to": "a6",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "pillar",
+            "squares": [
+              27,
+              26,
+              28,
+              29
+            ]
+          }
+        },
+        {
+          "type": "burn",
+          "piece": "d4",
+          "stacks": 5
+        },
+        {
+          "type": "burned",
+          "piece": "d4",
+          "square": "d4"
+        }
+      ]
+    },
+    {
+      "id": "W-stun",
+      "seed": 17,
+      "fen": "7k/p7/8/8/3R4/8/P7/K7 b - - 15 7",
+      "focus": "d4",
+      "parameters": {
+        "kind": "disaster",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "slide",
+        "lanes": [
+          {
+            "axis": "rank",
+            "index": 3
+          }
+        ]
+      },
+      "nativeAction": {
+        "from": "a7",
+        "to": "a6"
+      },
+      "expected": "stun=3",
+      "actual": "stun=3",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a7",
+          "from": "a7",
+          "to": "a6",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "slide",
+            "lanes": [
+              {
+                "axis": "rank",
+                "index": 3
+              }
+            ]
+          }
+        },
+        {
+          "type": "labSlideHit",
+          "effect": "stun",
+          "lane": 0,
+          "square": "d4",
+          "piece": "d4"
+        }
+      ]
+    },
+    {
+      "id": "W-crush",
+      "seed": 17,
+      "fen": "7k/p7/8/8/3R4/8/P7/K7 b - - 15 7",
+      "focus": "d4",
+      "parameters": {
+        "kind": "disaster",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "slide",
+        "lanes": [
+          {
+            "axis": "rank",
+            "index": 3
+          },
+          {
+            "axis": "file",
+            "index": 3
+          }
+        ]
+      },
+      "nativeAction": {
+        "from": "a7",
+        "to": "a6"
+      },
+      "expected": "stun/crush;crushed=1;absent",
+      "actual": "stun/crush;crushed=1;absent",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a7",
+          "from": "a7",
+          "to": "a6",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "slide",
+            "lanes": [
+              {
+                "axis": "rank",
+                "index": 3
+              },
+              {
+                "axis": "file",
+                "index": 3
+              }
+            ]
+          }
+        },
+        {
+          "type": "labSlideHit",
+          "effect": "stun",
+          "lane": 0,
+          "square": "d4",
+          "piece": "d4"
+        },
+        {
+          "type": "labSlideHit",
+          "effect": "crush",
+          "lane": 1,
+          "square": "d4",
+          "piece": "d4"
+        }
+      ]
+    },
+    {
+      "id": "W-king",
+      "seed": 17,
+      "fen": "7k/p7/8/8/3R4/8/P7/K7 b - - 15 7",
+      "focus": "d4",
+      "parameters": {
+        "kind": "disaster",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "slide",
+        "lanes": [
+          {
+            "axis": "rank",
+            "index": 0
+          }
+        ]
+      },
+      "nativeAction": {
+        "from": "a7",
+        "to": "a6"
+      },
+      "expected": "hold:king-stun-unset@a1",
+      "actual": "hold:king-stun-unset@a1",
+      "keptInput": true
+    },
+    {
+      "id": "B-floor",
+      "seed": 17,
+      "fen": "7k/p7/8/3r4/8/8/P7/K7 w - - 15 7",
+      "focus": "d5",
+      "parameters": {
+        "kind": "lava",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "pillar",
+        "squares": [
+          35,
+          26,
+          28,
+          29
+        ]
+      },
+      "nativeAction": {
+        "from": "a2",
+        "to": "a3"
+      },
+      "expected": "burn=4;age=1",
+      "actual": "burn=4;age=1",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a2",
+          "from": "a2",
+          "to": "a3",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "pillar",
+            "squares": [
+              35,
+              26,
+              28,
+              29
+            ]
+          }
+        },
+        {
+          "type": "burn",
+          "piece": "d5",
+          "stacks": 4
+        }
+      ]
+    },
+    {
+      "id": "B-carpet",
+      "seed": 17,
+      "fen": "7k/p7/8/3r4/8/8/P7/K7 w - - 15 7",
+      "focus": "d5",
+      "parameters": {
+        "kind": "lava",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": [
+          {
+            "skill": "carpet",
+            "left": 6,
+            "squares": [
+              35
+            ]
+          }
+        ]
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "pillar",
+        "squares": [
+          35,
+          26,
+          28,
+          29
+        ]
+      },
+      "nativeAction": {
+        "from": "a2",
+        "to": "a3"
+      },
+      "expected": "burned=1;absent",
+      "actual": "burned=1;absent",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a2",
+          "from": "a2",
+          "to": "a3",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "pillar",
+            "squares": [
+              35,
+              26,
+              28,
+              29
+            ]
+          }
+        },
+        {
+          "type": "burn",
+          "piece": "d5",
+          "stacks": 4
+        },
+        {
+          "type": "burned",
+          "piece": "d5",
+          "square": "d5"
+        }
+      ]
+    },
+    {
+      "id": "B-prior",
+      "seed": 17,
+      "fen": "7k/p7/8/3r4/8/8/P7/K7 w - - 15 7",
+      "focus": "d5",
+      "parameters": {
+        "kind": "lava",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {
+        "d5": {
+          "burn": 1
+        }
+      },
+      "plan": {
+        "kind": "pillar",
+        "squares": [
+          35,
+          26,
+          28,
+          29
+        ]
+      },
+      "nativeAction": {
+        "from": "a2",
+        "to": "a3"
+      },
+      "expected": "burned=1;absent",
+      "actual": "burned=1;absent",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a2",
+          "from": "a2",
+          "to": "a3",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "pillar",
+            "squares": [
+              35,
+              26,
+              28,
+              29
+            ]
+          }
+        },
+        {
+          "type": "burn",
+          "piece": "d5",
+          "stacks": 5
+        },
+        {
+          "type": "burned",
+          "piece": "d5",
+          "square": "d5"
+        }
+      ]
+    },
+    {
+      "id": "B-stun",
+      "seed": 17,
+      "fen": "7k/p7/8/3r4/8/8/P7/K7 w - - 15 7",
+      "focus": "d5",
+      "parameters": {
+        "kind": "disaster",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "slide",
+        "lanes": [
+          {
+            "axis": "rank",
+            "index": 4
+          }
+        ]
+      },
+      "nativeAction": {
+        "from": "a2",
+        "to": "a3"
+      },
+      "expected": "stun=3",
+      "actual": "stun=3",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a2",
+          "from": "a2",
+          "to": "a3",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "slide",
+            "lanes": [
+              {
+                "axis": "rank",
+                "index": 4
+              }
+            ]
+          }
+        },
+        {
+          "type": "labSlideHit",
+          "effect": "stun",
+          "lane": 0,
+          "square": "d5",
+          "piece": "d5"
+        }
+      ]
+    },
+    {
+      "id": "B-crush",
+      "seed": 17,
+      "fen": "7k/p7/8/3r4/8/8/P7/K7 w - - 15 7",
+      "focus": "d5",
+      "parameters": {
+        "kind": "disaster",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "slide",
+        "lanes": [
+          {
+            "axis": "rank",
+            "index": 4
+          },
+          {
+            "axis": "file",
+            "index": 3
+          }
+        ]
+      },
+      "nativeAction": {
+        "from": "a2",
+        "to": "a3"
+      },
+      "expected": "stun/crush;crushed=1;absent",
+      "actual": "stun/crush;crushed=1;absent",
+      "completeReplay": [
+        {
+          "type": "move",
+          "piece": "a2",
+          "from": "a2",
+          "to": "a3",
+          "kind": "normal"
+        },
+        {
+          "type": "labThirdCast",
+          "plan": {
+            "kind": "slide",
+            "lanes": [
+              {
+                "axis": "rank",
+                "index": 4
+              },
+              {
+                "axis": "file",
+                "index": 3
+              }
+            ]
+          }
+        },
+        {
+          "type": "labSlideHit",
+          "effect": "stun",
+          "lane": 0,
+          "square": "d5",
+          "piece": "d5"
+        },
+        {
+          "type": "labSlideHit",
+          "effect": "crush",
+          "lane": 1,
+          "square": "d5",
+          "piece": "d5"
+        }
+      ]
+    },
+    {
+      "id": "B-king",
+      "seed": 17,
+      "fen": "7k/p7/8/3r4/8/8/P7/K7 w - - 15 7",
+      "focus": "d5",
+      "parameters": {
+        "kind": "disaster",
+        "rng": 17,
+        "ply": 12,
+        "next": 999,
+        "tiles": []
+      },
+      "piecePatch": {},
+      "plan": {
+        "kind": "slide",
+        "lanes": [
+          {
+            "axis": "rank",
+            "index": 0
+          }
+        ]
+      },
+      "nativeAction": {
+        "from": "a2",
+        "to": "a3"
+      },
+      "expected": "hold:king-stun-unset@a1",
+      "actual": "hold:king-stun-unset@a1",
+      "keptInput": true
+    }
+  ]
+}
