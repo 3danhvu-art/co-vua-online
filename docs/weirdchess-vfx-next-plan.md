@@ -17,7 +17,9 @@
 
 **Đã duyệt:** [Khung cảnh báo thời tiết mới V2](https://github.com/3danhvu-art/co-vua-online/tree/95cda4a238734e9e27d5d8c79d1fe07953fbcbb3/docs/previews/khung-o-thoi-tiet-moi-v2) cho sáu hiệu ứng Hư Không/Dịch Bệnh. Ba mức cảnh báo rõ dần, không thêm lượt; Vết Rách giữ nhịp nở 2 → 1.
 
-**Đang làm:** Sửa cảnh báo cho sáu kỹ năng của ba thời tiết cũ, giữ mốc lượt chung của game. Sau khi duyệt bộ cảnh báo, quay lại **Băng Lạnh** và các VFX thời tiết cũ còn lại trước khi chuyển sang thẻ.
+**Đã duyệt:** [Khung cảnh báo thời tiết cũ V3](https://github.com/3danhvu-art/co-vua-online/tree/4a608ea5e75f458bc650e4b3fa44fb8ae7c17e63/docs/previews/khung-o-thoi-tiet-cu-v3) cho sáu kỹ năng. Khung bám đúng cạnh ô; Sụp Đổ dùng mép đất sứt với tông của hố thật. Mốc lượt giữ nguyên.
+
+**Đang làm:** Động Đất V1 và Băng Lạnh V1 đã có bản xem thử 25 FPS, chưa duyệt hay tích hợp. Động Đất ưu tiên lực chấn động, giữ bàn ổn định và phân biệt Choáng/Suy Yếu; Băng Lạnh bám ô, không bám vào quân khi rời ô. Thẻ bài vẫn làm sau phần thời tiết.
 
 **Bản chạy kiểm thử luật:** Chưa có ref chạy được xác minh trong repo cho báo cáo mới nhất. [Nhánh QA chỉ lưu báo cáo và fixture](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/README.md). Khi có bản chạy, chạy lại hai ca trong [báo cáo 37c53c0](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/evidence/draws-phases-37c53c0/README.md): quân thực sự chết vì Dịch Bệnh nhưng đồng hồ 50 nước không đặt lại, và Xe vào Lỗ Sâu ở pha đầu Force Castle nhưng không dịch chuyển khi bỏ nước phụ. Đây là kết quả phía kiểm thử báo trên bản riêng, không phải lỗi đã xác nhận trên web.
 
