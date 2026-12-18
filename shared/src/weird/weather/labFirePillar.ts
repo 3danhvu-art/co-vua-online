@@ -46,8 +46,8 @@ export function pillarBurnStep(p:Piece,{carpet,fresh}:{carpet:boolean;fresh:bool
   if(age===null) return {ok:true,piece:{...p,burn:carpet?p.burn+1:fresh?p.burn:Math.max(0,p.burn-1)}};
   if(!Number.isInteger(age)||age<0||age>9) return {ok:false,reason:'pillar:invalid-age'};
   const count=age+1;
-  if(count===10 && p.burn>0 && !carpet && !fresh)
-    return {ok:false,reason:'pillar:residual-burn-at-expiry'};
+  // Owner turn 10 is still covered. Remove only the modifier after processing;
+  // normal decay starts at owner turn 11, and existing carpet still adds burn.
   const burn=carpet?p.burn+1:fresh?p.burn:Math.max(0,p.burn-(count%3===0?1:0));
   return {ok:true,piece:{...p,burn,labPillarAge:count===10?undefined:count}};
 }

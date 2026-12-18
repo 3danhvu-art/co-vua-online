@@ -33,7 +33,9 @@ describe('Cột Lửa — scoped pilot / no automatic weather schedule',()=>{
       expect(t.events).toEqual([{type:'burn',piece:'d4',stacks:4}]);expect(t.died).toBe(false);
       const burns=[];for(let n=1;n<=9;n++){p=step(p,false,n===1);burns.push(p.burn);expect(getPillar(p)).toBe(n);}
       expect(burns).toEqual([4,4,3,3,3,2,2,2,1]);
-      expect(pillarBurnStep(p,{carpet:false,fresh:false})).toEqual({ok:false,reason:'pillar:residual-burn-at-expiry'});
+      p=step(p);expect([p.burn,getPillar(p)]).toEqual([1,null]); // owner 10
+      p=step(p);expect([p.burn,getPillar(p)]).toEqual([0,null]); // owner 11
+
     });
     it(color+': burn 1+4 kills once, no stun, no persistent tile',()=>{
       const {t}=fixture(color,{burn:1});expect(applyFirePillar(t,targets)).toEqual({ok:true});
@@ -53,7 +55,7 @@ describe('Cột Lửa — scoped pilot / no automatic weather schedule',()=>{
       const p=out.state.board[sq('d4')]!;expect([p.burn,getPillar(p),p.chill]).toEqual([2,0,0]);
       expect(out.state.turn).toBe(s.turn);expect(out.state.weather!.ply).toBe(10);
     });
-    it(color+': exact archived expiry with no residual cannot create burn or ghost timer',()=>{
+    it(color+': expiry with no residual cannot create burn or ghost timer',()=>{
       const {t}=fixture(color,{burn:0,labPillarAge:9});const p=step(t.board[sq('d4')]!);
       expect(p.burn).toBe(0);expect(getPillar(p)).toBeNull();
     });

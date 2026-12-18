@@ -22,6 +22,35 @@ describe('Pilot scheduled at an actual shared ply; automatic weather pool unchan
       expect(a.state.weather).toMatchObject({tiles:[],ply:13,next:999,burned:0});
       expect(s.weather!.ply).toBe(12);expect(at(s,spot)?.burn).toBe(0);
     });
+    it('owner 10 preserves residual burn, 11 resumes normal decay through native moves '+black,()=>{
+      const {s,spot,mv}=f(black,'lava');
+      const p=pillar(spot);
+      let a=act(s,mv,p).state;
+      const home=black?'h8':'a1',away=black?'g8':'b1';
+      const otherHome=black?'a1':'h8',otherAway=black?'b1':'g8';
+      const seq=[4,4,3,3,3,2,2,2,1,1,0];
+      for(let turn=1;turn<=11;turn++){
+        expect(at(a,spot)).toMatchObject({burn:seq[turn-1]});
+        expect(at(a,spot)?.labPillarAge).toBe(turn<10?turn:undefined);
+        expect(a.weather!.ply).toBe(13+2*(turn-1));
+        if(turn===11)break;
+        const own=turn%2?{from:home,to:away}:{from:away,to:home};
+        const foe=turn%2?{from:otherHome,to:otherAway}:{from:otherAway,to:otherHome};
+        a=act(a,own).state;expect(at(a,spot)?.burn).toBe(seq[turn-1]); // not owner's next turn yet
+        a=act(a,foe).state;
+      }
+      expect(a.weather?.burned).toBe(0);
+      expect(a.board[sq(spot)]).not.toBeNull();
+    });
+    it('owner 10 keeps sum from active carpet, and normal decay starts once off it '+black,()=>{
+      let {s,spot,mv}=f(black,'lava',{burn:2,labPillarAge:9});
+      s=withWeather(s,{...s.weather!,tiles:[{skill:'carpet',squares:[sq(spot)],left:2}]});
+      let a=act(s,mv).state;expect(at(a,spot)?.burn).toBe(3);expect(at(a,spot)?.labPillarAge).toBeUndefined();
+      a=act(a,black?{from:'h8',to:'g8'}:{from:'a1',to:'b1'}).state;
+      expect(a.weather?.tiles).toEqual([]);expect(at(a,spot)?.burn).toBe(3);
+      a=act(a,black?{from:'a1',to:'b1'}:{from:'h8',to:'g8'}).state;
+      expect(at(a,spot)?.burn).toBe(2);expect(a.weather?.burned).toBe(0);
+    });
     it('old carpet +4 then +1 -> exactly one weather death '+black,()=>{
       let {s,spot,mv}=f(black,'lava');s=withWeather(s,{...s.weather!,tiles:[{skill:'carpet',squares:[sq(spot)],left:6}]});
       const r=act(s,mv,pillar(spot));
