@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo bc0f929](https://github.com/3danhvu-art/co-vua-online/commit/bc0f929118d67a609b6aa6cd7a67c79730bdd65c). [Phân công QA N](#qa-18-12-2026-n) · [Đối chiếu QA M](#đối-chiếu-qa-m) · [Phương án Google Cloud](#phương-án-google-cloud) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo 61838ca](https://github.com/3danhvu-art/co-vua-online/commit/61838ca3525f282d7fbd75324db350013e7b7c14). [Đối chiếu QA N](#đối-chiếu-qa-n) · [Phân công QA N](#qa-18-12-2026-n) · [Đối chiếu QA M](#đối-chiếu-qa-m) · [Phương án Google Cloud](#phương-án-google-cloud) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -424,17 +424,164 @@ Nếu đã thực hiện một phần M trên cùng đầu vào, đối chiếu 
 
 ## Phương án Google Cloud
 
-**18/12/2026 · Đang cân nhắc, chưa chọn dịch vụ hay duyệt chuyển hạ tầng.** Phạm vi giả định là [máy chủ game trên Render](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/render.yaml#L1-L11). Giữ hai frontend và Supabase trong phương án so sánh. Đây là rà soát cấu hình lưu trong Git, chưa xác minh hệ thống đang chạy. Giữ nguyên [phân công QA N](https://github.com/3danhvu-art/co-vua-online/blob/8c5ba12997befe98859a8c675029fe077d10c714/reports/public-progress.md#qa-18-12-2026-n), REC-09 FAIL và mọi giới hạn hiện tại. Đổi nơi chạy game không tự thu hồi quyền của phiên cũ truy cập trực tiếp Supabase.
+**18/12/2026 · Hồ sơ đề xuất để duyệt thử nghiệm.** Chủ dự án đồng ý ưu tiên đánh giá Compute Engine tại [Singapore](https://docs.cloud.google.com/compute/docs/regions-zones) (`asia-southeast1`) cho [backend game đang cấu hình trên Render](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/render.yaml#L1-L11). Giữ Cloudflare, Cloud Run cho frontend, Supabase, Supabase Auth và QA Docker. Chưa chọn cấu hình chạy thật. Chưa tạo tài nguyên, sử dụng credit, chạy benchmark VM hay chuyển lưu lượng.
 
-- **C1 · Cấu hình web.** Ở [#112](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/lib/onlineConfig.ts#L8-L20), cấu hình dự phòng trên origin Cloud Run chỉ có hiệu lực khi cả ba biến đều trống. Nếu chỉ đặt địa chỉ game mới, web mất URL và khóa công khai Supabase dự phòng. Khi đánh giá bản tích hợp, kiểm đồng bộ `VITE_SERVER_URL`, `VITE_SUPABASE_URL` và `VITE_SUPABASE_PUBLISHABLE_KEY` theo [cách build](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/docs/trien-khai.md#L30-L34). Kiểm đăng nhập, polling, WebSocket, bắt tay phiên bản và xác nhận từ DB trên cả hai origin. [W02](r32/web/20261217T121631Z-web-w02/report.md) đã ghi nhận khác biệt về `WEB_ORIGINS` giữa hai cây.
-- **F1 · Phương án so sánh.** [R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/lobby.ts#L33-L44) giữ hàng chờ, phòng, ván đang chơi và ván chờ ghi trong RAM. Ưu tiên đánh giá một máy ảo Compute Engine tại [Singapore](https://docs.cloud.google.com/compute/docs/regions-zones) với một tiến trình game. Cần cân nhắc chi phí, độ trễ đến người chơi và DB, tải Stockfish và rủi ro gián đoạn nếu máy duy nhất dừng. Nếu dùng [Cloud Run cho game](https://docs.cloud.google.com/run/docs/triggering/websockets), cần kiểm kết nối hết hạn và trường hợp nối lại sang máy khác. Ổ đĩa bền vững không khôi phục trạng thái trong RAM.
-- **G1/G2 · Trước khi chuyển.** Cần xác minh phiên bản thực tế, cách ngừng nhận ván mới mà vẫn cho nối lại, số ván đang chơi và chờ DB về 0 trên từng tiến trình, cùng phương án quay lui không để hai hệ thống cùng ghép ván. [R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/main.ts#L27-L77) ghi ván mới qua DB, chỉ đọc lại outbox cũ nếu có. Cần đối soát riêng phần tồn và kiểm mỗi ván đủ điều kiện chỉ được chốt Elo và Wpoint một lần, kể cả khi worker thử lại. Chưa mở W06, chưa tạo tài nguyên hoặc đổi định tuyến.
+[Kiến trúc](#kiến-trúc-thử-nghiệm) · [Chi phí](#dự-toán-hàng-tháng) · [Stockfish](#ngân-sách-tài-nguyên-cho-stockfish) · [Benchmark](#ma-trận-benchmark) · [Tương thích](#hai-frontend-và-một-backend) · [Chuyển và quay lui](#chuyển-đổi-và-quay-lui) · [Phục hồi](#khả-năng-phục-hồi)
+
+### Kiến trúc thử nghiệm
+
+**Tóm tắt để duyệt.** Tại mức 100 GiB đầu ra tính phí mỗi tháng, dự trù **49,73 USD/tháng** cho medium và **79,91 USD/tháng** cho standard-2 trước thuế và credit. Phần VM của phép thử hai cấu hình khoảng **8,15 USD** riêng. Rủi ro lớn nhất là ván chưa ghi DB chỉ tồn tại trong RAM. Mọi mức tải và ngưỡng đo bên dưới đang chờ thử nghiệm.
+
+**Ưu tiên đo `e2-standard-2` khi chấm chung VM.** Dùng `e2-medium` làm đối chứng tiết kiệm. Nếu cấu hình nhỏ vượt qua toàn bộ tiêu chí ở tải mục tiêu có dự phòng, chọn cấu hình nhỏ hơn để trình duyệt. Nếu cả hai trượt, giữ nguyên hạ tầng và xác định nút thắt trước khi đề xuất thêm tài nguyên.
+
+| Thành phần | Thiết kế đề xuất | Điều cần chứng minh |
+| --- | --- | --- |
+| Hai frontend | Trình duyệt tải web từ Cloudflare hoặc Cloud Run, kết nối HTTPS/WSS đến cùng một tên miền game ổn định do dự án kiểm soát | Cùng sảnh, cùng ván, một nguồn đồng hồ. Hai web giữ đường đăng nhập và chuyển hướng hợp lệ |
+| Một VM Linux x86-64 theo nhu cầu | Một IPv4 tĩnh gắn VM, proxy TLS tại máy chuyển polling và nâng cấp WebSocket tới một tiến trình Node. Chỉ mở cổng dịch vụ cần thiết, quản trị qua kênh hạn chế. Không tự nhân bản tiến trình game | [Lobby](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/lobby.ts#L33-L44) giữ trạng thái trong RAM. Khi máy duy nhất dừng, dịch vụ bị gián đoạn. Không có dự phòng nóng |
+| Dữ liệu và tài khoản | Trình duyệt tiếp tục dùng Supabase Auth, Data API và Realtime theo quyền người chơi. Backend xác thực phiên và [ghi kết quả qua RPC](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/recorder.ts#L65-L86). Bí mật chỉ ở server, tách QA và production | Kết quả cuối chỉ hiển thị sau xác nhận ghi bền vững. Việc đổi nơi chạy game không giải quyết REC-09 trên đường đi trực tiếp đến Supabase |
+| Chấm và trả thưởng | Một worker nhận việc từ DB, gọi Stockfish có giới hạn trên cùng VM. Theo dõi riêng thời điểm lưu ván, thời điểm nhận việc và thời điểm quyết toán | Phân biệt ván đã lưu với ván đã được chấm. Mỗi UUID chỉ quyết toán một lần kể cả khi thử lại |
+| QA Docker và QA trên VM | Docker tiếp tục kiểm logic, migration, giao dịch và phục hồi. Sau khi được duyệt riêng, VM dùng dữ liệu giả và Supabase QA cô lập, cùng vùng và đường mạng đại diện cho đích | Supabase chạy ngay cạnh VM hoặc đi qua đường hầm về máy cá nhân chỉ là đối chứng. Nếu chưa có đích QA đại diện, phép đo VM → Supabase còn BLOCKED |
+
+Các tham chiếu [#112](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/docs/trien-khai.md#L30-L34), [R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/main.ts#L27-L78) và [patch R3.2](r32/web/gate01-r32.patch) là các đầu vào khác nhau. Chưa xác minh phiên bản đang chạy ở từng nơi hoặc một bản tích hợp chứa đủ các hành vi dưới đây. Không dùng kết quả của một cây làm bằng chứng cho cây khác.
+
+### Dự toán hàng tháng
+
+**Kịch bản cơ sở cho riêng backend mới** tính bằng USD trước thuế, 730 giờ/tháng, Linux không phí giấy phép, một vùng, một VM thường, không Spot hoặc cam kết dài hạn. Cấu hình, tải mạng, dung lượng log và snapshot dưới đây là đầu vào lập ngân sách. Chưa có số liệu tiêu thụ thực, giá theo hợp đồng hoặc số dư credit của dự án.
+
+| Chỉ tiêu | `e2-medium` | `e2-standard-2` |
+| --- | ---: | ---: |
+| vCPU hệ điều hành nhìn thấy | 2 | 2 |
+| CPU duy trì để lập kế hoạch | Shared-core, mỗi vCPU 50% thời gian, tổng tương đương 1 vCPU | 2 vCPU thường, không có giới hạn chia thời gian 50% của medium |
+| RAM | 4 GiB | 8 GiB |
+| VM theo [bảng giá Singapore tổng hợp](https://gcloud-compute.com/asia-southeast1.html), lấy cột tháng | 30,17 | 60,35 |
+| [IPv4 ngoài đang dùng](https://cloud.google.com/vpc/network-pricing), dự trù đủ 730 × 0,005 | 3,65 | 3,65 |
+| [pd-balanced theo vùng đặt máy](https://gcloud-compute.com/pd-balanced.html), một đĩa zonal 30 GiB × 0,11 | 3,30 | 3,30 |
+| [Mạng Premium](https://cloud.google.com/vpc/network-pricing), giả định 100 GiB đầu ra tính phí × 0,12 đến nhóm châu Á có Việt Nam | 12,00 | 12,00 |
+| [Cloud Logging](https://cloud.google.com/products/observability/pricing), 10 GiB log thường trong hạn mức 50 GiB/dự án/tháng, lưu tối đa 30 ngày | 0,00 | 0,00 |
+| [Snapshot chuẩn](https://cloud.google.com/compute/disks-image-pricing) tại Singapore, trung bình 10 GiB tính phí × 0,061 | 0,61 | 0,61 |
+| **Tổng tài nguyên trước credit** | **49,73** | **79,91** |
+| Phải trả nếu credit còn hạn bao phủ hết các khoản trên | 0,00 | 0,00 |
+| Phải trả nếu chỉ còn 20 USD áp dụng được trên tài khoản trả phí | 29,73 | 59,91 |
+| **Phải trả khi hết credit trên tài khoản trả phí** | **49,73** | **79,91** |
+
+[Google mô tả E2](https://docs.cloud.google.com/compute/docs/general-purpose-machines) cho phép medium tăng CPU ngắn hạn, khoảng 120 giây khi dùng hết CPU với ngân sách tăng tốc khả dụng. Không dùng đỉnh này làm công suất duy trì. Hai vCPU thường cũng không bảo đảm hai lõi vật lý độc quyền hay thông lượng gấp đôi. Chênh lệch VM là **30,18 USD/tháng** ở cùng tải.
+
+| Độ nhạy theo mức sử dụng | Mạng tính phí | Log thường cả dự án | Medium | Standard-2 |
+| --- | ---: | ---: | ---: | ---: |
+| Nhẹ | 20 GiB | 5 GiB | 40,13 | 70,31 |
+| Cơ sở | 100 GiB | 10 GiB | 49,73 | 79,91 |
+| Cao | 500 GiB | 80 GiB | 112,73 | 142,91 |
+
+- **Cách tính lại.** Trong cùng bậc giá, tổng = VM + IP + 0,11 × GiB đĩa cấp phát + 0,061 × GiB snapshot trung bình + 0,12 × GiB đầu ra tính phí + 0,50 × max(0, GiB log thường − 50). Nếu dùng chung hạn mức log, tính phần tăng thêm so với chi phí dự án trước khi thêm backend. Tách phí theo từng đích và bậc nếu lưu lượng khác giả định. Mạng vào miễn phí theo bảng VPC. Không trừ lại hạn mức miễn phí trên số GiB đã tính phí. Dự trù IP chưa trừ tối đa một giờ miễn phí cấp tài khoản.
+- **Đo để thay giả định.** Lấy byte ra ở VM theo đích người chơi và Supabase, gồm heartbeat, polling, reconnect, retry và giao thức. Ngoại suy từ GiB mỗi giờ-người chơi và tải nền × 730 giờ. Không tính tài nguyên tĩnh do hai frontend phục vụ vào egress VM. Snapshot dự trù mỗi ngày giữ 7 bản, tính dung lượng nén và thay đổi thực tế. Đơn giá [SKU EC5A-D05B-E188 tham khảo](https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-14/documents/92315/494305572460402-pricing-document-2024-05-07-1336.pdf#page=297) cần xác nhận lại. Không dùng 7 × dung lượng đĩa làm dự toán.
+- **Credit.** Phải trả = phần không được bù + max(0, phần đủ điều kiện − credit còn hạn phân bổ được). [Free Trial](https://docs.cloud.google.com/free/docs/free-cloud-features) 300 USD trong 90 ngày chỉ là ví dụ cho tài khoản đủ điều kiện. Credit có thể được dịch vụ khác dùng chung. Tài khoản dùng thử chưa nâng cấp có thể bị dừng khi hết hạn hoặc hết credit. Không giả định có thể tiếp tục chạy miễn phí hoặc tự chuyển sang trả phí.
+- **Ranh giới ngân sách.** Chưa gồm thuế, tỷ giá, phí Supabase và bản sao lưu DB của Supabase, Cloudflare, Cloud Run, tên miền, SMTP, thời gian giữ Render, máy phát tải hoặc dịch vụ bổ sung. Thiết kế cơ sở không dùng Load Balancer, Cloud NAT, worker thứ hai, log mạng tính riêng hay giám sát trả phí. Nếu cần các dịch vụ này, cập nhật tổng trước khi duyệt. Đối chiếu [Calculator của Google](https://cloud.google.com/products/calculator) theo vùng, SKU đĩa, snapshot, đích mạng và tài khoản thực trước khi chi. Số liệu làm tròn theo dòng, chỉ dùng để dự trù.
+- **Đợt VM riêng, chưa duyệt.** Thử tuần tự mỗi cấu hình tối đa 48 giờ, 5 GiB đầu ra tính phí mỗi máy, log trong hạn mức. Phân bổ cả đĩa, IP và snapshot theo giờ giả định xóa tài nguyên QA sau mỗi lượt. Medium khoảng 3,08 USD, standard-2 5,07 USD, cộng **8,15 USD** trước credit. Nếu cần mua thêm dịch vụ Supabase QA, thuê máy phát tải hoặc giữ tài nguyên lâu hơn, cộng các khoản đó riêng. Đề xuất ngưỡng dừng nội bộ 12 USD cho phần VM thử, kiểm chi phí dự phóng từng lượt và đặt hạn dọn riêng. Không trông cậy vào email ngân sách để tự ngắt máy. Xác minh đã giải phóng IP, đĩa, snapshot thử và máy phụ sau khi xuất bằng chứng đã lọc.
+
+### Ngân sách tài nguyên cho Stockfish
+
+[R3 khởi động worker trong Node](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/main.ts#L61-L78). [Stockfish](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/stockfishReview.ts#L7-L69) là tiến trình con. [Worker](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/engineReviewWorker.ts#L105-L159) chờ xong lượt trước rồi mới nhận tiếp. Giới hạn cả container game sẽ siết luôn xử lý Socket.IO và đồng hồ.
+
+| Thông số lần thử đầu | Medium | Standard-2 |
+| --- | ---: | ---: |
+| Tác vụ chấm đồng thời trên toàn hệ thống thử | 1 | 1 |
+| Trần CPU riêng cho nhóm tiến trình Stockfish | 0,35 vCPU | 0,75 vCPU |
+| Trần RAM riêng cho Stockfish, mốc thử | 512 MiB | 512 MiB |
+| Cấu hình giữ từ R3 | 1 thread, Hash 16 MiB, depth 18 | 1 thread, Hash 16 MiB, depth 18 |
+
+1. Ưu tiên tiến trình game và đồng hồ khi CPU tranh chấp. Đề xuất cgroup riêng cho toàn bộ engine kể cả tiến trình kiểm sẵn sàng, trọng số CPU thấp hơn game, hoặc tách worker thành dịch vụ riêng trên cùng VM sau khi được duyệt. [Hạn mức CPU](https://docs.docker.com/engine/containers/resource_constraints/) là trần, không bảo đảm phần còn lại dành riêng cho Node. Kiểm PID thuộc nhóm, số job thực, CPU bị giới hạn, RSS, OOM và tiến trình con tồn dư. Nếu chưa tách được phạm vi giới hạn thì dừng bài bật engine và ghi BLOCKED.
+2. [Mốc R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/engineReviewWorker.ts#L5-L13) gồm lease 75 giây, gia hạn mỗi 25 giây, chờ RPC tối đa 8 giây. [Giới hạn chấm](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/stockfishReview.ts#L123-L147) là 10 phút. Xác minh lại trên đúng bản thử. Không hạ độ sâu, kéo dài hạn hoặc thay chính sách điểm để đạt tốc độ. Ghi riêng thời gian `checking`, `unavailable` và số lần thử lại. `/health` không chứng minh `/ready/engine` sẵn sàng.
+3. Nếu có lỗi tài nguyên, ưu tiên bảo vệ trò chơi, dừng tăng tải và ngừng nhận việc chấm mới có kiểm soát. Giữ nguyên ván đã lưu trong hàng chờ, đối soát lease còn chạy. Việc cấp thêm worker hoặc thay đổi luật cần đánh giá riêng.
+
+### Ma trận benchmark
+
+**Tất cả mốc dưới đây là tiêu chí đề xuất, trạng thái NOT RUN.** Chưa có số đo VM hoặc sức chứa public. Chỉ chạy khi được phép trên hạ tầng QA riêng. Trước khi chọn VM, thống nhất tải đỉnh và tỷ lệ ván cần chấm. Khi chưa có dự báo, dùng các nấc dưới đây để tìm giới hạn, chưa kết luận đủ tải sản phẩm.
+
+| Bước | Thiết kế đo | Bằng chứng cần giữ |
+| --- | --- | --- |
+| 0 · Docker | Kiểm logic đồng hồ, quyền, hồi quy DB, chốt thưởng, retry cùng UUID, hai giao diện và các ca lỗi trước đây. Xác minh đường dựng sạch và nâng cấp trên bản được phép | SHA cây, checksum, phiên bản dịch vụ, lịch sử migration và kết quả từng ca. Giữ cả FAIL, BLOCKED, NOT RUN |
+| 1 · Hai VM tuần tự | Ghim cùng vùng và zone nếu có thể, Linux, Node, build, Stockfish, proxy TLS, đĩa, tuyến mạng và Supabase QA. Máy phát tải nằm ngoài VM. Ghi cả loại CPU thực tế và trạng thái tải nền | Tách chi phí và số liệu từng máy. Không nối vào production. Không thay thông số giữa hai nhánh trong cùng cặp đo |
+| 2 · Cặp tắt/bật | Mỗi máy lần lượt 10, 25, 50 ván đồng thời với 20, 50, 100 người chơi giả. Cả 10+0 và 5+3, đấu thường và xếp hạng. Phát cùng chuỗi nước hợp lệ, nhịp chơi, nhịp kết thúc và reconnect. Tắt khâu tiêu thụ vẫn ghi việc vào DB QA. Bật thì xử lý đúng một việc mỗi lần | Mỗi nấc 10 phút làm nóng và 30 phút đo, tối thiểu 3 cặp, đổi thứ tự tắt/bật. Khởi tạo độc lập cùng dữ liệu và độ dài hàng đợi cho mỗi lượt. Không mang tồn từ lượt tắt sang lượt bật. So chéo thêm ở cùng trần 0,35 vCPU để tách ảnh hưởng cấu hình |
+| 3 · Tải chấm | Dùng tập ván ngắn, trung bình và dài cố định, ghi số vị trí chấm thực. Tạo các đợt 1, 2, 4 ván cần chấm/phút trong 15 phút mỗi nấc hoặc tới ngưỡng dừng. Giữ tải game mục tiêu. Sau đợt, trở về tải nền | Mỗi phút ghi số đến, hoàn tất, đang đợi, có lease, hoãn, retry, thất bại và tuổi việc cũ nhất. Đo thời gian tiêu hết phần tồn tăng thêm |
+| 4 · Đúng cấu hình dự kiến | Chạy lại ứng viên chọn với đúng bản, giới hạn, cấu hình mạng, đường đến Supabase và cả hai frontend dự kiến. Chạy ổn định tối thiểu 2 giờ ở tải đỉnh mục tiêu, thêm 30 phút ở 1,3 lần đỉnh. Có đổi mạng, reconnect, mất ACK và kiểm dừng nhận ván trên QA | Bắt buộc trước chuyển thật. Thay cấu hình quan trọng thì đo lại phần liên quan. Không đạt, đường mạng không đại diện hoặc thiếu mẫu thì chưa chốt cấu hình |
+
+**Tách số đo theo hai chặng.** Dùng đồng hồ đơn điệu tại nơi đo, đồng bộ UTC để ghép sự kiện và mã đối chiếu giả. Không dùng chênh lệch hai đồng hồ máy khác nhau làm độ trễ một chiều.
+
+- **Người chơi → game.** Đo từ Hà Nội và TP.HCM, có Wi-Fi/cáp và mạng di động thực, tách theo origin, mạng, giờ cao điểm và transport. Ghi DNS/TCP/TLS, bắt tay Socket.IO, RTT ứng dụng, thời gian từ thao tác đến trạng thái nước đi do server xác nhận, từ khi có mạng lại đến đồng bộ đúng ván. Tách riêng thời gian nhận kết quả cuối sau DB.
+- **Game → Supabase.** Tại server đo riêng lần mở kết nối mới và tái sử dụng, xác thực, đọc nhẹ, `record_game_durable` đến ACK và các RPC nhận, gia hạn, hoàn tất chấm. Tách thời gian DB khi có số đo. Không suy RTT tới DB từ ping máy người chơi. Ghi vùng Supabase QA, khác biệt với đích, lỗi và timeout kể cả mẫu bị hủy.
+- **CPU và đồng hồ.** Theo từng tiến trình ghi CPU theo đơn vị vCPU thực dùng, CPU throttling, độ trễ event loop, RAM, số kết nối, lỗi và chênh giữa hạn luật với thời điểm xử lý. Đối chiếu cả thời điểm hiệu lực và kết quả ván. [R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/match.ts#L7-L70) dùng hạn đến trước. Mốc nối lại 60 giây không gia hạn đồng hồ hay hạn lượt đầu 30 giây.
+- **Thống kê.** Báo số mẫu, p50/p95/p99, cực đại và tỷ lệ lỗi riêng mỗi nhóm. Dùng ít nhất 1.000 mẫu để xét p99 nước đi và 100 mẫu để xét p95 của mỗi RPC hoặc loại việc. Thiếu thì gắn nhãn thiếu mẫu, không gộp vùng để che lỗi. Ghi chênh tuyệt đối và % bật so với tắt của từng cặp. Nếu mốc tắt bằng 0 chỉ ghi chênh tuyệt đối. Khi tắt engine, thời gian chấm là không áp dụng.
+
+| Tiêu chí đề xuất ở tải đã chọn | Ngưỡng để đưa vào vòng xem xét |
+| --- | --- |
+| Ván, đồng hồ và tiền | Không sai luật, xử thua sai, mất kết quả đã xác nhận, hiện kết quả trước ACK hoặc trùng Elo/Wpoint. Dừng ngay khi có sai lệch, tách ca lỗi chủ đích khỏi thống kê tải thường |
+| Game | p95 RTT ứng dụng ≤ 150 ms, p95 nước đi ≤ 200 ms, p99 ≤ 400 ms. p99 event loop ≤ 50 ms. Khi bật chấm, p95 nước đi tăng tối đa 30 ms và tối đa 20% so với tắt |
+| Dịch vụ | p95 đọc nhẹ VM → Supabase ≤ 150 ms, p95 ghi ván đến ACK ≤ 1 giây ở tải thường. Lỗi ngoài dự kiến < 0,1%. p95 nối lại sau khi có mạng ≤ 5 giây khi còn thời hạn hợp lệ |
+| Chấm | p95 từ khi đủ điều kiện vào hàng đợi đến lần nhận đầu ≤ 60 giây. p95 từ vào hàng đợi đến chốt ≤ 180 giây. Không OOM, không mất lease do CPU, không bỏ việc. Sau đợt tăng tải, phần tồn tăng thêm hết trong 10 phút ở tải nền |
+| Dư địa | Ở đỉnh dự kiến, CPU trung bình 15 phút ≤ 80% ngân sách duy trì của máy và RAM đang dùng ≤ 80%. Đợt 1,3 lần đỉnh vẫn bảo toàn kết quả, đạt các ngưỡng độ trễ, lỗi và phục hồi |
+
+**Khi nào tách worker.** Đặt Q bằng số ván duy nhất chưa chốt, gồm cả đang chấm và hoãn. Ghi riêng ván lỗi cuối cần đối soát để tránh nhầm giảm hàng đợi với xử lý thành công. Tốc độ tăng = (Q cuối − Q đầu) / số phút. Đo năng suất chốt thành công khi luôn có việc. Mục tiêu ở đỉnh là năng suất ≥ 1,3 lần tốc độ đến. Không tính lần thử lại thành ván mới.
+
+Nếu chỉ medium trượt, so với standard-2. Trên standard-2, đưa phương án tách worker ra VM riêng vào vòng dự toán khi có một trong các dấu hiệu sau.
+
+- Tắt chấm đạt nhưng bật chấm vượt ngưỡng trễ game hoặc đồng hồ ở ít nhất 2/3 lượt cùng tải, sau khi kiểm tra giới hạn CPU.
+- Ở tải đỉnh ổn định, Q tăng trong 3 cửa sổ 5 phút liên tiếp kèm vượt hạn chờ, hoặc sau đợt tải không giải phóng được phần tồn trong 10 phút. Kiểm tra nguyên nhân CPU, DB, mạng và lease trước khi kết luận.
+- Giới hạn cần thiết để bảo vệ game gây OOM, timeout chấm hoặc mất lease lặp lại. Lỗi tính đúng chặn chuyển ngay từ lần đầu. Nếu cả hai lượt tắt và bật đều chậm, điều tra đường mạng, DB và Node trước. Tách máy tự nó không tăng số tác vụ đồng thời.
+
+Mỗi lượt cần có mã bản thử, cấu hình đã lọc, tập dữ liệu và seed, số ván/phút, kết nối và transport, số mẫu, các phân vị, trạng thái hàng đợi, đối chiếu UUID, ví và sổ, cấu phần chi phí, lý do dừng và checksum. Không đăng khóa, token, thư, địa chỉ cá nhân hoặc log thô.
+
+### Hai frontend và một backend
+
+**Hợp đồng cần có trên bản tích hợp.** [Main ở #112](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/server/src/webOrigins.ts#L1-L15) dùng `WEB_ORIGINS` thay toàn bộ danh sách khi biến này có mặt, kể cả chuỗi rỗng. [R3.2](r32/web/gate01-r32.patch#L290-L303) chỉ đọc `WEB_ORIGIN`. [W02](r32/web/20261217T121631Z-web-w02/report.md) đã kiểm sự khác biệt trên hai cây. Đặt hai biến vào máy hiện tại chưa chứng minh đã xử lý được khác biệt này.
+
+| Ca kiểm trên cả hai bản web | Tiêu chí nghiệm thu đề xuất |
+| --- | --- |
+| Cấu hình origin ở server | Dùng một bộ phân tích trên bản tích hợp. `WEB_ORIGINS` đặt đủ hai origin HTTPS, tách bằng dấu phẩy, chuẩn hóa khoảng trắng và dấu gạch cuối, loại lặp. Khi biến số nhiều vắng mặt mới xét `WEB_ORIGIN` cho bản tương thích. Kiểm trường hợp thiếu, trống, chỉ một origin, có cả hai biến và cấu hình sai. Chặn phát hành nếu danh sách thực tế khác hai origin đã duyệt, có wildcard hay nhầm môi trường |
+| Cấu hình ở mỗi lần build | Kiểm đồng bộ `VITE_SERVER_URL`, `VITE_SUPABASE_URL` và `VITE_SUPABASE_PUBLISHABLE_KEY`. Với pipeline dùng tiền tố `_VITE_`, xác minh ánh xạ vào build theo [tài liệu #112](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/docs/trien-khai.md#L30-L34). Kiểm cả giá trị rỗng, thiếu từng biến và cấu hình chéo. [Fallback Cloud Run](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/lib/onlineConfig.ts#L8-L20) chỉ dùng khi cả ba trống. Không chấp nhận tự trỏ Render hoặc localhost. [Vite đóng gói biến vào mã web](https://vite.dev/guide/env-and-mode), chỉ dùng khóa công khai, không in giá trị vào báo cáo |
+| Quyền và kết nối | Kiểm chuyển hướng Supabase Auth từng origin, đăng nhập, tải lại, đăng xuất. Với mỗi origin, chạy polling thuần, WebSocket trực tiếp và polling nâng lên WebSocket qua proxy. Kiểm origin lạ bị từ chối theo chính sách ở cả hai transport, không thể vào phiên. [CORS chỉ chi phối polling](https://socket.io/docs/v4/handling-cors/), cần kiểm Origin và xác thực riêng ở máy chủ. Không dùng Origin làm danh tính |
+| Đấu chéo | A từ Cloudflare, B từ Cloud Run, rồi đảo người tạo phòng, màu và frontend. Hàng chờ, phòng riêng, link mời, ranked, casual, 10+0 và 5+3. Kiểm cùng backend, cùng UUID, cùng thứ tự nước, đồng hồ và replay. So riêng đối chứng cả hai người cùng một frontend |
+| Phiên cũ và mới | Hai đầu tương thích phải trao đổi đúng [`durable-result-v1`](r32/web/gate01-r32.patch#L310-L332) và `session:ready`. Thử web cũ với server mới, web mới với server cũ và tab cũ còn cache. Từ chối trước ghép hoặc thay phiên, yêu cầu cập nhật, không hạ cấp, không xử thua phiên đang chơi hoặc đang đợi DB |
+| Reconnect và thanh toán | Mất mạng rồi nối lại khi đang chơi, đang chờ DB và đang ngừng ghép. Tách mất ACK sau commit và lỗi trước commit. Kiểm không có hiệu ứng kết thúc sớm, một kết quả theo UUID, một lượt quyết toán đủ điều kiện. Hòa thỏa thuận 19 lượt đơn vẫn có replay và không đổi điểm, 20 lượt đơn mới đủ điều kiện xét. Đối chiếu Elo, ví, ledger, Shop và biên nhận sau retry |
+| Gỡ phụ thuộc cũ | Sau khi hoàn tất chuyển và hết cửa sổ quay lui đã duyệt, rà mã mặc định, cấu hình build, biến môi trường, proxy, DNS, chính sách kết nối trình duyệt, redirect, health check, CI và tài liệu vận hành. Kiểm bundle và lưu lượng cả hai frontend sau tải mới lẫn tab cũ. Không yêu cầu DNS, HTTP hoặc WebSocket đến Render từ bản phát hành. Giữ lịch sử báo cáo. Chỉ ngừng dịch vụ cũ khi được duyệt |
+
+### Chuyển đổi và quay lui
+
+**Bất biến cần chứng minh trong diễn tập.** Toàn hệ thống chỉ có tối đa một tiến trình được mở trận thật. Được phép có khoảng bảo trì không nhận ván. Hai backend có thể cùng tồn tại khi kiểm kỹ thuật nếu bên dự phòng bị khóa nhận ván ở cả đường trực tiếp và đường qua tên miền. Giữ riêng worker chấm với quyền ghép trận.
+
+1. **Kiểm kê và chuẩn bị.** Xác minh phiên bản, số tiến trình thực, URL ghim trong client, nguồn Auth, lịch sử migration, quyền RPC, Stockfish, outbox cũ và bản sao lưu khôi phục được. Ghim bộ web, backend, schema cho cả chiều đi và về trên cùng DB sau chuyển. Dựng phía đích ở chế độ đóng nhận trận, mặc định đóng lại khi restart. Chỉ dùng kiểm tra nội bộ, dữ liệu giả tách biệt trước khi được phép. Nếu không chứng minh được cách đóng nhận ván trên bản nguồn đang chạy, dừng kế hoạch chuyển.
+2. **Ngừng nhận ván tại nguồn.** Khóa từ hành động tạo trận cho hàng chờ, phòng, mời và cặp đang ghép dở. Hủy chờ an toàn và thông báo bảo trì. Giữ đường cũ phục vụ nước đi, đồng hồ, reconnect đúng phiên và retry ghi DB. Giữ giao diện tương thích cho đến khi các ván này kết thúc. Tránh đổi DNS, cắt socket hoặc thay tiến trình lúc này. [R3.2 đề xuất drain một chiều](r32/web/gate01-r32.patch#L222-L241). Chưa xác nhận bản đang chạy có cơ chế đó. Không gửi tín hiệu tới tiến trình chưa xác minh.
+3. **Chứng minh đã hết ván.** Mỗi tiến trình cần xuất riêng mã bản chạy, thế hệ tiến trình, chế độ nhận ván, số ván đang chơi theo UUID duy nhất, số chờ ghi hoặc chờ ACK, số RPC ghi đang chạy, số retry còn hẹn, hàng chờ và phòng có thể khởi tạo. [Lobby R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/lobby.ts#L260-L299) giữ ván đang lưu cả trong danh sách người chơi. Không cộng hai lần. [`/ready/drain`](r32/web/gate01-r32.patch#L230-L240) chỉ xét `playing.size` sau khi dừng nhận trận. Yêu cầu các đếm trên về 0 ở từng tiến trình, không có lượt nhận mới trong 60 giây quan sát, lấy mẫu cách 5 giây và kiểm lại sát thời điểm chuyển. Mất số liệu, tiến trình thay đổi, DB chưa ACK hay ván mới xuất hiện thì dừng và kiểm kê lại. Hết thời gian chờ không được ép đóng ván.
+4. **Bàn giao duy nhất.** Đối soát riêng tệp outbox v0/v1 còn tồn và việc Stockfish đã vào DB. Tạm dừng nhận việc mới bên cũ, để việc đang chấm hoàn tất hoặc bàn giao theo lease, kiểm số đang giữ quyền. Có thể còn việc bền vững chưa chấm nếu đã lập danh sách đối soát. Trước khi mở bên mới, thu quyền nhận ván của nguồn và xác minh độc lập qua cả URL trực tiếp, tab cũ và cơ chế tự khởi động lại. Đề xuất một khóa điều hành có phiên bản, chỉ định một chủ nhận ván, kiểm ngay khi tạo trận và mặc định đóng khi không xác minh được. Nếu chưa có khóa, phải chứng minh đã tắt và ngăn nguồn tự mở lại sau khi hết ván. DNS đơn thuần không đủ.
+5. **Chuyển và quan sát.** Chỉ sau phê duyệt riêng mới chuyển điểm vào ổn định, kiểm TLS, hai origin, xác thực, phiên bản, ghi DB và engine trước khi mở ghép ở đích. Theo dõi UUID, lỗi, độ trễ, tồn chấm, ví, ledger và kết nối còn gọi nguồn cũ. Chỉ một worker chủ động nhận việc trong lần thử. Giữ khả năng đóng nhận trận độc lập với việc duy trì trận hiện hữu.
+6. **Quay lui.** Nếu hai bên cùng nhận ván, mất tính nhất quán, sai đồng hồ, mất ACK chưa đối soát được hoặc vượt ngưỡng vận hành qua hai cửa sổ 5 phút liên tiếp, khóa nhận ván mới. Trước khi đích nhận ván, chỉ mở lại nguồn sau khi xác minh đích đã bị khóa. Sau khi đích đã nhận ván, thực hiện lại bước 2–4 theo chiều ngược lại. Drain một chiều không có thao tác mở lại tại chỗ. Chỉ khởi động bản tương thích sau khi đủ điều kiện. Nếu máy đích đã hỏng, không suy từ mất kết nối rằng số ván bằng 0. Cô lập máy, kiểm DB, chuyển sang xử lý sự cố và chờ quyết định đối với phần không thể đối soát.
+7. **Giữ dữ liệu đã commit.** Thử trên bản sao QA có dữ liệu trước và sau chuyển. Chỉ dùng phiên bản quay lui đọc được schema, RPC, giao thức, báo giá, mã giao dịch và biên nhận hiện hành. [Web cũ trên DB34](r32/phase-b/20261217T174940Z-app-cli-db34-compatibility-independent/report.md) có trường hợp giao dịch bị chặn. Không mặc định bản Render cũ quay lại là dùng được. Nếu không có bộ tương thích, duy trì bảo trì, bảo toàn DB và trình bản sửa. Không hạ schema hoặc phục hồi đè bản sao cũ làm mất giao dịch đã commit.
+
+### Khả năng phục hồi
+
+| Tình huống cần diễn tập trên QA | Có thể đối soát | Giới hạn cần công bố |
+| --- | --- | --- |
+| Mất mạng, tiến trình vẫn sống | Nối lại cùng ván, đối chiếu quân, đồng hồ, phiên và hạn đến trước | Reconnect không chống được mất máy |
+| DB đã commit nhưng ACK bị mất | Tra cứu cùng UUID và nội dung, khôi phục replay. Nếu bản gốc còn tồn, retry cùng UUID. Kiểm chỉ có một ván và một bộ bút toán | Sau restart cần chứng minh đường đọc từ DB. Không giả định giao diện tự quay về màn hình kết quả |
+| Đã ghi ván, chưa hoàn tất chấm | Worker nhận lại theo lease, đối chiếu từng UUID, Elo, ví và ledger trước và sau | Chốt đúng một lần cho ván đủ điều kiện. Không lấy mất ACK hoặc lỗi mô phỏng để đóng W04 |
+| Kết quả mới nằm trong RAM, DB chưa xác nhận | Kiểm độc lập DB để phân biệt commit thành công với chưa ghi. [Outbox R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/main.ts#L27-L55) phục vụ tồn cũ | Nếu chưa commit và tiến trình mất, chưa có bảo đảm phục hồi kết quả. Không tự tạo ván hay tự trả thưởng bù |
+| Ván đang chơi khi server chết | Lập biên bản sự cố và giữ mọi bằng chứng đã có, không tự gán kết quả | Chưa có checkpoint đủ để khôi phục nước đi, đồng hồ và quyền phiên. Đĩa và snapshot không giữ RAM. Nếu cần tiếp tục ván sau sự cố, phải thiết kế lưu trạng thái và thử khôi phục riêng |
+
+**Điều kiện trình duyệt tiếp.** Hồ sơ thử cần ghi số người đồng thời và nhịp ván mục tiêu, vùng và tính đại diện của Supabase QA, bản tích hợp được phép, ngân sách gồm cả phí ngoài VM và người chịu trách nhiệm dừng thử. So tổng chi phí với mức ngân sách đã duyệt, kể cả khi credit bằng 0. Sau thử cần bảng đo, tổng giá cập nhật, bằng chứng hai frontend, diễn tập chuyển và quay lui, cùng quyết định riêng về rủi ro mất ván trong RAM. Kiểm tra phục hồi đĩa VM và bản sao DB độc lập, trên đích QA tách biệt. Ghi thời gian khôi phục và khoảng mất dữ liệu thực quan sát, chưa cam kết RTO/RPO.
+
+**Giữ nguyên Gate 01 BLOCKED và thang điểm.** Không cộng C1, F1, G1 hoặc G2 từ tài liệu. Giữ REC-09 FAIL, D1, W04-W01, các hạn chế của SEC-020 và mọi FAIL, BLOCKED, NOT RUN cũ. Không cấp quyền chạy thử trả phí, sửa nhánh sản phẩm, mở W05/W06/PR2/P04, đổi Render, triển khai hay chuyển production.
 
 ## QA 18-12-2026 N
 
 **72/100 · Thay đổi 0 điểm · D1 0/2 · Gate 01 BLOCKED.** Giữ 60 điểm nền, A 5, B 5 và [D2 2](#đối-chiếu-qa-i). REC-06 đạt theo bằng chứng L và M trên cùng bản. D1 còn thiếu REC-09 và kiểm chứng SMTP ngoài QA. Chưa có bằng chứng hồi quy ở các mục đã tính. W04-W01 vẫn mở. Chưa duyệt phát hành.
 
 **Bàn giao sớm N ngày 18/12/2026.** [Web bc0f929](r32/web/20261218T141615Z-web-qa-n/early/report.md) đã có gói WEB-N1. Điều phối đối chiếu 7 blob Git và [6/6 SHA-256](r32/web/20261218T141615Z-web-qa-n/early/SHA256SUMS). [33/33 ca](r32/web/20261218T141615Z-web-qa-n/early/execution.txt) dùng dữ liệu giả. [N1-06](r32/web/20261218T141615Z-web-qa-n/early/matrix.tsv) còn thiếu nguồn được phép để xác minh phiên hiện còn quyền. Chưa có bằng chứng qua dịch vụ thật. Giữ đối chứng APP-N1 riêng. Nếu chưa xác minh được nguồn, APP-N2 ghi BLOCKED cho phần phụ thuộc, không hạ tiêu chí. REC-09 giữ FAIL.
+
+### Đối chiếu QA N
+
+Ngày 18/12/2026, [Web](r32/web/20261218T141615Z-web-qa-n/final/report.md) và [App](r32/phase-b/20261218T141614Z-app-cli-qa-n/report.md) đã báo cáo. Đối chiếu độc lập SHA-256 của [8/8 tệp Web](r32/web/20261218T141615Z-web-qa-n/final/SHA256SUMS), [5/5 tệp đối chứng](r32/phase-b/20261218T141614Z-app-cli-qa-n/PREFLIGHT-SHA256SUMS) và [4/4 tệp App cuối](r32/phase-b/20261218T141614Z-app-cli-qa-n/SHA256SUMS). Không chạy lại mã hay dịch vụ.
+
+- [APP-N1](r32/phase-b/20261218T141614Z-app-cli-qa-n/preflight-matrix.csv) đạt trên đường gốc với hai hồ sơ A và một B. [Ca lưu bổ sung](r32/phase-b/20261218T141614Z-app-cli-qa-n/app-n1-save.json) có một phản hồi 201 và một hàng mới. Lần thao tác lưu đầu vẫn NOT RUN.
+- [APP-N2](r32/phase-b/20261218T141614Z-app-cli-qa-n/matrix.csv) và [Web](r32/web/20261218T141615Z-web-qa-n/final/matrix.tsv) chỉ có 33/33 ca mô phỏng cùng bộ. Phép kiểm với dịch vụ thật BLOCKED vì thiếu nguồn được phép xác minh chủ, phiên và quyền hiện hành. Chưa đo quyền của phiên cũ và mới sau đặt lại mật khẩu qua cổng. [Rà soát Web](r32/web/20261218T141615Z-web-qa-n/final/web-n2-matrix.tsv) chưa xác nhận biên nhận tra cứu đúng lần đổi mật khẩu hoặc khả năng giới hạn đăng xuất toàn cục vào nhóm phiên cũ. Giữ REC-09 FAIL và D1 0/2. Không tính điểm cho mô hình.
 
 ### Đối chiếu QA M
 
@@ -518,3 +665,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 72/100 | [Đối chiếu QA L và bàn giao M](#qa-18-12-2026-m). Thay đổi 0 điểm. REC-06 xác nhận thư hết hạn bị từ chối, còn bước quay về biểu mẫu. REC-09 giữ FAIL. W04 mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 72/100 | [Đối chiếu QA M và bàn giao N](#qa-18-12-2026-n). Thay đổi 0 điểm. REC-06 đạt qua L và M. REC-09 giữ FAIL, chưa kiểm biện pháp chặn trên dịch vụ thật. D1 0/2, W04 mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 72/100 | [Phương án Google Cloud](#phương-án-google-cloud). Ghi nhận rủi ro cấu hình web và nối lại ván. Chưa chọn hạ tầng. [WEB-N1 bàn giao sớm](#qa-18-12-2026-n) chỉ có kết quả giả lập. Thay đổi 0 điểm. Gate 01 BLOCKED. |
+| 18/12/2026 | 72/100 | [Đối chiếu QA N](#đối-chiếu-qa-n) và [hồ sơ dự toán Singapore](#phương-án-google-cloud). APP-N1 đạt ở đường gốc, APP-N2 thật BLOCKED. REC-09 FAIL. Chỉ duyệt hướng đánh giá. Chưa cấp ngân sách, chưa đo VM. Thay đổi 0 điểm. Gate 01 BLOCKED. |
