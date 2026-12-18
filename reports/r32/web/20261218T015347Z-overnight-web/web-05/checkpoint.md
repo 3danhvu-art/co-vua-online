@@ -1,0 +1,10 @@
+# WEB-05 · Xác thực, phiên và quyền đọc dữ liệu
+
+**Kết quả: rà soát tĩnh hoàn tất; 11/11 test mock đạt; nghiệm thu Auth thật BLOCKED.** Giữ Gate 01 BLOCKED và 70/100 theo mốc điều phối. Chưa có bằng chứng mới xác nhận P0/P1 trong WEB-05.
+
+- **Đăng ký, đăng nhập và đăng xuất hiện diện.** Web gửi đăng ký/đăng nhập mật khẩu cho SDK Supabase, hiển thị nhắc xác nhận khi chưa có phiên và đăng xuất qua SDK. Luồng gửi thư/xác nhận, hết hạn/làm mới phiên và thu hồi thật chưa chạy. Không thấy luồng quên/đặt lại mật khẩu hoặc gửi lại xác nhận trong source ứng dụng. Đây là thiếu chức năng ở tầng ứng dụng, không phải kết luận về cấu hình Supabase đang triển khai.
+- **Hai điểm P2 ở mức mã nguồn.** (1) Adapter đăng ký trả thông báo riêng cho tài khoản đã có; unit mock xác nhận nhánh hiển thị, không xác nhận hệ thống thật tiết lộ địa chỉ nào. Giữ thông báo công khai trung tính, tránh khôi phục thông tin tồn tại tài khoản từ phản hồi SDK. (2) Socket.IO xác minh khi kết nối lại, nhưng không tìm thấy chốt kiểm tra hết hạn/thu hồi trên socket đang mở (SEC‑004); việc thay thế socket khi đăng nhập lại không chứng minh thu hồi từ xa. Nên áp tuổi thọ phiên phía máy chủ và quy tắc tái xác thực/đóng an toàn, giữ hồi quy reconnect trận đang chơi.
+- **Quyền dữ liệu.** Main đọc hồ sơ công khai trong cộng đồng đăng nhập, nhưng chỉnh bằng RPC theo người gọi; đừng coi hồ sơ như bản ghi riêng theo chủ. Wallet, ledger và inventory theo chủ, game theo người chơi, Social theo người tham gia/chủ sự kiện ở tầng SQL. Bằng chứng RLS/catalog PostgreSQL của WEB-01 chỉ đại diện DB34 với role/claim giả, không thay cho kiểm chứng PostgREST, Realtime hoặc môi trường đích. WEB-01 không kiểm các bảng Social trong phép thử quyền.
+- **An toàn vận hành.** Không chạy GoTrue thật, không tạo tài khoản, không gửi email, không đụng production, không sửa sản phẩm hay ghi GitHub.
+
+[Ma trận](matrix.tsv) · [Nguồn và phạm vi bằng chứng](source-evidence.md) · [So sánh Git blobs](source-comparison.tsv) · [Log mock](mock-results.txt)

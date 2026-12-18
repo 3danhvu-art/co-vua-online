@@ -1,0 +1,184 @@
+{
+  "db34": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "first_pass": [
+    {
+      "case": "W02-CANCEL",
+      "durableDecision": "cancelled",
+      "sameIdReceipt": true,
+      "purchaseDelta": 0,
+      "grants": 0,
+      "tombstones": 1,
+      "wallet": [
+        60025,
+        25
+      ],
+      "ledgerA": [
+        [
+          "admin",
+          60000,
+          60000
+        ],
+        [
+          "game_result",
+          25,
+          60025
+        ]
+      ],
+      "ledgerB": [
+        [
+          "game_result",
+          25,
+          25
+        ]
+      ]
+    },
+    {
+      "case": "W02-FUNDS",
+      "code": "P0001",
+      "otherSessionObservedZeroPartialDebitGrantReceipt": true,
+      "notCancelledByRejection": true,
+      "laterGameAwardOnce": true,
+      "wallet": [
+        25,
+        25
+      ],
+      "ledgerA": [
+        [
+          "game_result",
+          25,
+          25
+        ]
+      ],
+      "ledgerB": [
+        [
+          "game_result",
+          25,
+          25
+        ]
+      ]
+    }
+  ],
+  "targeted_pass": [
+    {
+      "case": "W02-RB",
+      "independentWhileUncommitted": "unchanged",
+      "afterRollback": "unchanged",
+      "sameIdReplay": "one commit each",
+      "validOriginalLeaseRetried": true,
+      "wallet": [
+        56025,
+        25
+      ],
+      "ledgerA": [
+        [
+          "admin",
+          60000,
+          60000
+        ],
+        [
+          "purchase",
+          -4000,
+          56000
+        ],
+        [
+          "game_result",
+          25,
+          56025
+        ]
+      ],
+      "ledgerB": [
+        [
+          "game_result",
+          25,
+          25
+        ]
+      ]
+    },
+    {
+      "case": "W02-PRICE",
+      "first": 32000,
+      "replacement": 28800,
+      "oldQuoteNoDebit": true,
+      "explicitCancel": true,
+      "explicitNewId": true,
+      "granted": 5,
+      "wallet": [
+        31225,
+        25
+      ],
+      "ledgerA": [
+        [
+          "admin",
+          60000,
+          60000
+        ],
+        [
+          "purchase",
+          -28800,
+          31200
+        ],
+        [
+          "game_result",
+          25,
+          31225
+        ]
+      ],
+      "ledgerB": [
+        [
+          "game_result",
+          25,
+          25
+        ]
+      ]
+    },
+    {
+      "case": "W02-REFUND",
+      "eligibleSkinCount": 1,
+      "debit": 5000,
+      "refund": 1750,
+      "newItems": 0,
+      "currentBalanceIsNotHistorical": true,
+      "originalReceiptBalance": 56750,
+      "wallet": [
+        56775,
+        25
+      ],
+      "ledgerA": [
+        [
+          "admin",
+          60000,
+          60000
+        ],
+        [
+          "purchase",
+          -5000,
+          55000
+        ],
+        [
+          "refund",
+          1750,
+          56750
+        ],
+        [
+          "game_result",
+          25,
+          56775
+        ]
+      ],
+      "ledgerB": [
+        [
+          "game_result",
+          25,
+          25
+        ]
+      ]
+    }
+  ],
+  "first_failed_harness_cases": [
+    "W02-RB",
+    "W02-PRICE",
+    "W02-REFUND"
+  ],
+  "no_40P01_observed": true,
+  "actual_deadlock_recovery": "NOT_RUN"
+}

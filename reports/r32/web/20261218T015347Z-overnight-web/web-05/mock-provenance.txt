@@ -1,0 +1,10 @@
+source_commit=6079986e564e3c475c0de917c79f7b83322b1673
+lock_sha256 0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+3db7b5d6ebe56ce44a13e9ccc81f21e09f99cd0d4a489cf91f66f8b3c7c3a97c  web/src/app/auth.ts
+8938ab693a3f4da21998f5dbe91302f060a250906e30380a6b3b6055f4d838f7  web/src/app/auth.test.ts
+72cdc7346d345a3b6f5a99e79e4745ba7c8ad9979db98227d56dfa5d17921776  server/src/auth.ts
+aff23a248c45348543b113f51c40acc5e733ecc074168f5a52eca4b55f55ad3f  server/src/auth.test.ts
+node=v22.24.0
+vitest=5.1.2
+mode=existing mocked adapter suites only
+network=blocked except isolated loopback before running tests

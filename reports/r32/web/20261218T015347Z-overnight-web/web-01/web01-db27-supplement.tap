@@ -1,0 +1,94 @@
+# qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: W01-UPGRADE DB27 → DB34
+not ok 1 - W01-UPGRADE DB27 → DB34
+  ---
+  duration_ms: 1259.292673
+  type: 'test'
+  location: 'QA/web-01/verify-web01.qa.cjs:82:23'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        balance: 3500,
+        cancels: [],
+        checkout: [],
+        chest: [],
+        elo: 1400,
+    +   items: [
+    +     {
+    +       item_id: 'avatar:sakura-king',
+    +       source: 'bundle'
+    +     },
+    +     {
+    +       item_id: 'frame:sakura',
+    +       source: 'bundle'
+    +     }
+    +   ],
+    -   items: [],
+        ledger: [
+          {
+            balance_after: 3500,
+            delta: 3500,
+            reason: 'admin',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    balance: 3500
+    elo: 1400
+    ledger:
+      0:
+        reason: 'admin'
+        delta: 3500
+        balance_after: 3500
+        ref: 'gate01-fixture'
+    skins:
+      0:
+        skin_id: 'sakura-blossom'
+        source: 'admin'
+    items:
+    chest:
+    checkout:
+    cancels:
+  actual:
+    balance: 3500
+    elo: 1400
+    ledger:
+      0:
+        reason: 'admin'
+        delta: 3500
+        balance_after: 3500
+        ref: 'gate01-fixture'
+    skins:
+      0:
+        skin_id: 'sakura-blossom'
+        source: 'admin'
+    items:
+      0:
+        item_id: 'avatar:sakura-king'
+        source: 'bundle'
+      1:
+        item_id: 'frame:sakura'
+        source: 'bundle'
+    chest:
+    checkout:
+    cancels:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (QA/web-01/verify-web01.qa.cjs:110:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1391.65216

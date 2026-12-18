@@ -1,0 +1,76 @@
+# qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: W02-RB combined ordinary functions roll back together; independent observation and exact retry
+not ok 1 - W02-RB combined ordinary functions roll back together; independent observation and exact retry
+  ---
+  duration_ms: 1256.437262
+  type: 'test'
+  location: 'QA/web-02/verify-web02.qa.cjs:75:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'length')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    exactPurchase (QA/web-02/verify-web02.qa.cjs:44:31)
+    TestContext.<anonymous> (QA/web-02/verify-web02.qa.cjs:96:2)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: W02-CANCEL owner cancellation persists before same-ID checkout; unrelated ranked reward still succeeds
+ok 2 - W02-CANCEL owner cancellation persists before same-ID checkout; unrelated ranked reward still succeeds
+  ---
+  duration_ms: 891.130584
+  type: 'test'
+  ...
+# EVIDENCE {"case":"W02-CANCEL","durableDecision":"cancelled","sameIdReceipt":true,"purchaseDelta":0,"grants":0,"tombstones":1,"wallet":[60025,25],"ledgerA":[["admin",60000,60000],["game_result",25,60025]],"ledgerB":[["game_result",25,25]]}
+# Subtest: W02-PRICE prior accepted quote no debit after terms change; explicit resolution then new purchase
+not ok 3 - W02-PRICE prior accepted quote no debit after terms change; explicit resolution then new purchase
+  ---
+  duration_ms: 830.112433
+  type: 'test'
+  location: 'QA/web-02/verify-web02.qa.cjs:122:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'length')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    exactPurchase (QA/web-02/verify-web02.qa.cjs:44:31)
+    TestContext.<anonymous> (QA/web-02/verify-web02.qa.cjs:135:2)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: W02-FUNDS ordinary insufficient balance rejects atomically; ranked later credits same wallet
+ok 4 - W02-FUNDS ordinary insufficient balance rejects atomically; ranked later credits same wallet
+  ---
+  duration_ms: 788.506337
+  type: 'test'
+  ...
+# EVIDENCE {"case":"W02-FUNDS","code":"P0001","otherSessionObservedZeroPartialDebitGrantReceipt":true,"notCancelledByRejection":true,"laterGameAwardOnce":true,"wallet":[25,25],"ledgerA":[["game_result",25,25]],"ledgerB":[["game_result",25,25]]}
+# Subtest: W02-REFUND ordinary known duplicate chest, exact original receipt, same-wallet ranked credit
+not ok 5 - W02-REFUND ordinary known duplicate chest, exact original receipt, same-wallet ranked credit
+  ---
+  duration_ms: 722.917632
+  type: 'test'
+  location: 'QA/web-02/verify-web02.qa.cjs:155:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'length')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    exactPurchase (QA/web-02/verify-web02.qa.cjs:44:31)
+    TestContext.<anonymous> (QA/web-02/verify-web02.qa.cjs:165:2)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 2
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4663.450235

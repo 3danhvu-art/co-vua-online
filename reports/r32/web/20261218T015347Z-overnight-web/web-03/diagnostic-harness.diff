@@ -1,0 +1,66 @@
+--- responsive-first.qa.cjs
++++ responsive.qa.cjs
+@@ -163,6 +163,7 @@
+  expect:display==='compact'?'Chest quote dialog and confirmation controls fit horizontally; non-destructive close available':'Quote and controls fit; Escape/dismiss do not buy; one explicit V2 confirmation; exact pending receipt resolves by read only when applicable',
+  async test(p,s){
+   const obs={};
++  s.observed=obs;
+   await ready(p,locale);await buttonsWait(p,false);
+   const trigger=allCta(p).nth(offer);const d=p.getByRole('dialog');
+   const confirm=d.locator('.wc-dialog-actions .primary');const later=d.locator('.wc-dialog-actions [data-autofocus]');
+@@ -178,12 +179,28 @@
+   obs.initialFocus&&=await later.isVisible();
+   assert.equal(obs.initialFocus,true);
+   const focus=[];
+-  for(let i=0;i<6;i++){await p.keyboard.press(i===4?'Shift+Tab':'Tab');focus.push(await d.evaluate(el=>({inside:el.contains(document.activeElement),body:document.activeElement===document.body,primary:document.activeElement?.classList.contains('primary')||false,nonWrite:document.activeElement?.hasAttribute('data-autofocus')||false})));}
+-  obs.positiveAndDismiss=focus.some(x=>x.primary)&&focus.some(x=>x.nonWrite);
+-  assert.ok(obs.positiveAndDismiss);assert.ok(focus.every(x=>x.inside||x.body));
++  function active(el){
++   const a=document.activeElement;
++   return {inside:el.contains(a),body:a===document.body,tag:a?.tagName,summary:a?.matches('summary')||false,
++    primary:a?.matches('.wc-dialog-actions .primary')||false,nonWrite:a?.hasAttribute('data-autofocus')||false};
++  }
++  for(const direction of ['Tab','Shift+Tab']){
++   for(let i=0;i<9;i++){await p.keyboard.press(direction);focus.push(await d.evaluate(active));}
++  }
++  obs.focusSequence=focus;obs.keyboardActionsReachable=focus.some(x=>x.primary)&&focus.some(x=>x.nonWrite);
++  obs.noInteractiveBackgroundFocus=focus.every(x=>x.inside||x.body);
++  assert.equal(s.checkouts,0);
+   await p.keyboard.press('Escape');await d.waitFor({state:'hidden'});assert.equal(s.checkouts,0);
+-  obs.returnedFocus=await trigger.evaluate(el=>el===document.activeElement);assert.equal(obs.returnedFocus,true);
++  obs.escapeDismissed=true;
++  await delay(160);
++  obs.returnedFocus=await trigger.evaluate(el=>el===document.activeElement);
++  obs.postEscape=await p.evaluate(()=>({tag:document.activeElement?.tagName,branch:document.activeElement?.matches('.wcsv *')?'shop':'other'}));
++  obs.findings=[];
++  if(!obs.keyboardActionsReachable)obs.findings.push('One or both modal actions were not reached during Tab traversal');
++  if(!obs.noInteractiveBackgroundFocus)obs.findings.push('Keyboard focus escaped to an interactive background control');
++  if(!obs.returnedFocus)obs.findings.push('Escape did not return keyboard focus to the opening CTA');
+   await trigger.click();await d.waitFor();await later.click();await d.waitFor({state:'hidden'});assert.equal(s.checkouts,0);
++  obs.explicitDismiss=true;
+   if(display==='compact'){assert.equal(s.quotes,2);return obs;}
+   await trigger.click();await d.waitFor();await wait(()=>confirm.isEnabled().catch(()=>false),'new explicit quote');
+   await confirm.click();await wait(()=>s.checkouts===1,'only one explicit checkout');
+@@ -209,7 +226,7 @@
+  const browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const output={chromium:browser.version(),evidence:'Real Chromium, synthetic fixture only',cases:[]};
+  try{
+- for(const q of scenarios){
++ for(const q of scenarios.filter(x=>!process.env.QA_ONLY||x.id.includes(process.env.QA_ONLY))){
+   active=setup(q.mode,q.before);const {s}=active;
+   const context=await browser.newContext({viewport:displays[q.display],hasTouch:q.display!=='desktop',serviceWorkers:'block',reducedMotion:'reduce'});
+   let observation,status='PASS';
+@@ -222,10 +239,11 @@
+    });
+    const page=await context.newPage();page.setDefaultTimeout(7500);await seed(page,q.locale,s,q.before);observation=await q.test(page,s);
+    assert.deepEqual(s.errors,[]);assert.equal(s.legacy,0);assert.equal(s.lookupMismatch,0);
+-  }catch(err){status='FAIL';observation={failure:String(err.message).split('\n')[0],diagnostic:String(err.stack)};}
++   if(observation?.findings?.length)status='FAIL';
++  }catch(err){status='FAIL';observation={...s.observed,failure:String(err.message).split('\n')[0],diagnostic:String(err.stack)};}
+   finally{await context.close();}
+   output.cases.push({id:q.id,viewport:displays[q.display],locale:q.locale,expected:q.expect,status,observation,counts:counts(s)});
+-  console.log(status,q.id,status==='FAIL'?observation.failure:''); 
++  console.log(status,q.id,status==='FAIL'?(observation.failure||observation.findings.join('; ')):''); 
+  }
+  }finally{
+   writeFileSync(resolve(process.env.QA_OUTPUT,'results.raw.json'),JSON.stringify(output,null,2)+'\n');

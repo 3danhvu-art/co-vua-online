@@ -1,0 +1,6 @@
+case	sequence	cash_A/B_at_start	purchase_case
+W02-RB	stage buy and same-wallet settlement in one QA txn; inspect from independent session; rollback; normal legitimate retries	60000/0	item 4000
+W02-CANCEL	commit owner cancellation; ordinary same-ID replay then normal same-wallet settlement	60000/0	item rejected with durable cancelled
+W02-PRICE	ordinary terms change after quote; reject original; explicit resolve then new ID and normal same-wallet settlement	60000/0	bundle 32000→28800
+W02-FUNDS	ordinary valid quote with insufficient Wpoint; confirm no partial effects; normal settlement	0/0	item 4000 rejected
+W02-REFUND	ordinary duplicate chest with all eligible known skins owned; same-ID read/retry and settlement	60000/0	common chest debit 5000 refund 1750

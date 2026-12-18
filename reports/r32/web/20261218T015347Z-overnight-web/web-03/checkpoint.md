@@ -1,0 +1,12 @@
+# WEB-03 · Shop trên desktop, tablet và mobile
+
+**26 PASS, 2 FAIL trong 28 ca sau đối chiếu hai lượt; cả hai FAIL liên quan trả focus khi đóng hộp. Gate 01 BLOCKED.** Không sửa mã, test gốc hay SQL. Kết quả này không cấp quyền triển khai.
+
+- Cây tái dựng chính xác `15af7511d2db3d0926220da6e632bd6c5240b0d0`, Web `cd0051bd5f4b0287c55c8d44941f55a0f5711e37`. [Đầu vào, sáu patch và mã thoát](provenance.txt).
+- Chromium 158 thật, kích thước 1440×900, 768×1024, 390×844 và một đối chứng 320×640. Auth, PostgREST, ví, biên nhận và dữ liệu đều giả lập trên loopback, không chạy thiết bị thật, backend hoặc production.
+- 21/21 tổ hợp thông báo mất mạng trên ba kích thước: vi, en-US, en-GB kế thừa en-US, de, zh-CN, zh-TW và mã locale không hợp lệ về en-US. Câu chính xác, ba nút mua khóa, vùng kiểm không tràn ngang. Tablet phân biệt cần cập nhật; mobile tiếng Việt vẫn đọc đúng biên nhận khi dừng hoặc chờ. Sau khi đọc/đóng không ghi, xác nhận kết thúc chờ mới gọi resolver một lần.
+- Xác nhận bộ, món và hòm: chỉ một checkout v2 sau xác nhận rõ ràng. Hòm mobile sau phản hồi giả lập không dùng được hiện chờ và khôi phục đúng biên nhận qua lần đọc, không tự mua lại. Hòm nhỏ 320 px chỉ kiểm bố cục/đóng, không mua. [Phát hiện khi trả focus](findings.md).
+- [Ma trận EXPECTED/OBSERVED](matrix.tsv) giữ 28 ca độc lập, lấy lượt chẩn đoán cho 4 ca xác nhận. [Lịch sử từng lượt](attempts.tsv) giữ 32 dòng: lượt đầu 25 PASS/3 FAIL (exit 1); lượt chẩn đoán 2 PASS/2 FAIL (exit 1). Không viết lại kết quả cũ. [Harness](responsive.qa.cjs) chạy trọn bộ; `QA_ONLY=confirm` chạy 4 ca chẩn đoán; [diff](diagnostic-harness.diff) ghi đúng khác biệt với bộ quan sát lượt đầu.
+- Ảnh chỉ gồm vùng giao diện giả: [Đức mobile](mobile-de-unknown.png), [Hoa phồn thể tablet](tablet-zh-TW-unknown.png), [chờ mobile](mobile-vi-pending.png), [biên nhận mobile khi tạm dừng](mobile-vi-paid-paused.png), [xác nhận bộ desktop](desktop-en-bundle-quote.png), [xác nhận hòm 320 px](compact-de-chest-quote.png).
+
+**Kiểm lại:** trên bản sao đúng cây dùng Node 22.24.0, phụ thuộc lockfile và Chromium headless 158. Build với URL Supabase/server chỉ trỏ mock loopback cổng 43962, key giả; chạy `node scripts/copy-stockfish.mjs`, `tsc --noEmit`, `vite build` trong `web/`. Chỉ chạy harness trong namespace như `unshare --user --map-root-user --net python3 loopback-only.py node responsive.qa.cjs`, truyền đường dẫn Playwright, serve-handler, Chromium, dist và thư mục QA qua lần lượt `QA_PLAYWRIGHT`, `QA_STATIC`, `QA_CHROMIUM`, `QA_WEB_DIST`, `QA_OUTPUT`. Không đưa log trình duyệt thô vào gói công bố.

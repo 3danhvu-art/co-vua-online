@@ -1,0 +1,67 @@
+# qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: W01-CLEAN DB34
+ok 1 - W01-CLEAN DB34
+  ---
+  duration_ms: 1012.393348
+  type: 'test'
+  ...
+# EVIDENCE {"case":"CLEAN-34","priorShop":"purchased_and_cancelled","priorPaidReplayExact":true,"pendingReplayExactThenSettledOnce":true,"states":[[28050,2284,3,6,1,0,1,1],[28100,2268,4,6,1,0,1,1],[25,916,1,0,0,0,0,0],[3530,1416,2,0,1,0,0,0]],"stateFields":["wallet","Elo","ledgerCount","items","skins","chestReceipts","checkoutReceipts","cancels"],"eloDeltas":[-16,-16],"replayPlies":[20,20],"clocks":["5+3","10+0"],"wrongOwnerReadScoped":true,"historicalQuoteRetired":false,"migrationsAdded":0}
+# Subtest: W01-UPGRADE DB27 → DB34
+not ok 2 - W01-UPGRADE DB27 → DB34
+  ---
+  duration_ms: 621.715575
+  type: 'test'
+  location: 'QA/web-01/verify-web01.qa.cjs:78:23'
+  failureType: 'testCodeFailure'
+  error: 'skin not for sale'
+  code: 'P0002'
+  name: 'error'
+  stack: |-
+    QA/deps17/node_modules/pg/lib/client.js:694:17
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async rows (QA/web-01/db.qa.cjs:20:32)
+    async one (QA/web-01/db.qa.cjs:21:31)
+    async val (QA/web-01/db.qa.cjs:22:31)
+    async checkoutHistory (QA/web-01/verify-web01.qa.cjs:16:13)
+    async TestContext.<anonymous> (QA/web-01/verify-web01.qa.cjs:83:14)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: W01-UPGRADE DB29 → DB34
+ok 3 - W01-UPGRADE DB29 → DB34
+  ---
+  duration_ms: 719.76988
+  type: 'test'
+  ...
+# EVIDENCE {"case":"UPGRADE-29-34","priorShop":"legacy_chest","priorPaidReplayExact":true,"pendingReplayExactThenSettledOnce":true,"states":[[55050,2284,3,1,0,0,0,0],[55100,2268,4,1,0,0,0,0],[25,916,1,0,0,0,0,0],[3530,1416,2,0,1,0,0,0]],"stateFields":["wallet","Elo","ledgerCount","items","skins","chestReceipts","checkoutReceipts","cancels"],"eloDeltas":[-16,-16],"replayPlies":[20,20],"clocks":["5+3","10+0"],"wrongOwnerReadScoped":true,"historicalQuoteRetired":false,"migrationsAdded":5}
+# Subtest: W01-UPGRADE DB30 → DB34
+ok 4 - W01-UPGRADE DB30 → DB34
+  ---
+  duration_ms: 699.90526
+  type: 'test'
+  ...
+# EVIDENCE {"case":"UPGRADE-30-34","priorShop":"legacy_chest","priorPaidReplayExact":true,"pendingReplayExactThenSettledOnce":true,"states":[[55050,2284,3,1,0,0,0,0],[55100,2268,4,1,0,0,0,0],[25,916,1,0,0,0,0,0],[3530,1416,2,0,1,0,0,0]],"stateFields":["wallet","Elo","ledgerCount","items","skins","chestReceipts","checkoutReceipts","cancels"],"eloDeltas":[-16,-16],"replayPlies":[20,20],"clocks":["5+3","10+0"],"wrongOwnerReadScoped":true,"historicalQuoteRetired":false,"migrationsAdded":4}
+# Subtest: W01-UPGRADE DB33 → DB34
+ok 5 - W01-UPGRADE DB33 → DB34
+  ---
+  duration_ms: 842.533354
+  type: 'test'
+  ...
+# EVIDENCE {"case":"UPGRADE-33-34","priorShop":"purchased_and_cancelled","priorPaidReplayExact":true,"pendingReplayExactThenSettledOnce":true,"states":[[28050,2284,3,6,1,0,1,1],[28100,2268,4,6,1,0,1,1],[25,916,1,0,0,0,0,0],[3530,1416,2,0,1,0,0,0]],"stateFields":["wallet","Elo","ledgerCount","items","skins","chestReceipts","checkoutReceipts","cancels"],"eloDeltas":[-16,-16],"replayPlies":[20,20],"clocks":["5+3","10+0"],"wrongOwnerReadScoped":true,"historicalQuoteRetired":true,"migrationsAdded":1}
+# Subtest: W01-ROLES native execution ACL, RLS in role-scoped sessions, direct privilege inventories
+ok 6 - W01-ROLES native execution ACL, RLS in role-scoped sessions, direct privilege inventories
+  ---
+  duration_ms: 821.371823
+  type: 'test'
+  ...
+# EVIDENCE {"case":"ACL-RLS","roles":["anon","authenticated","service_role"],"table":{"public.profiles":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":["SELECT"],"insertColumns":[],"updateColumns":[]},"service_role":{"table":["SELECT","UPDATE"],"insertColumns":[],"updateColumns":["id","display_name","rating","created_at","equipped_skin","avatar","frame","name_changed_at","equipped_background","equipped_board","equipped_pieces","equipped_frame","wallpaper"]}}},"public.wallets":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":["SELECT"],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}},"public.wpoint_ledger":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":["SELECT"],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}},"public.user_items":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":["SELECT"],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}},"public.user_skins":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":["SELECT"],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}},"public.games":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":["SELECT"],"insertColumns":[],"updateColumns":[]},"service_role":{"table":["SELECT"],"insertColumns":[],"updateColumns":[]}}},"shop_receipts_private.chest_receipts":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":[],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}},"shop_quote_private.quotes":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":[],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}},"shop_quote_private.checkouts":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":[],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}},"shop_pending_private.cancelled_intents":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":[],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}},"shop_admission_private.policy":{"rls":true,"roles":{"anon":{"table":[],"insertColumns":[],"updateColumns":[]},"authenticated":{"table":[],"insertColumns":[],"updateColumns":[]},"service_role":{"table":[],"insertColumns":[],"updateColumns":[]}}}},"functions":{"checkout_shop_quote_v2(uuid,uuid,uuid)":["authenticated"],"get_shop_quote(text,text,uuid)":["authenticated"],"resolve_shop_pending(uuid,uuid)":["authenticated"],"get_shop_checkout_receipt(uuid)":["authenticated"],"get_chest_receipt(uuid)":["authenticated"],"get_shop_purchase_mode()":["authenticated"],"set_shop_purchase_mode(text)":["service_role"],"record_game_durable(uuid,uuid,uuid,text[],text,text,boolean,text,text,integer,numeric,numeric,boolean,text)":["service_role"],"claim_engine_review()":["service_role"],"complete_engine_review(uuid,uuid,jsonb,integer)":["service_role"],"checkout_shop_quote(uuid,uuid,uuid)":["authenticated"],"open_chest(text,uuid)":["authenticated"],"open_chest_with_receipt(text,uuid,uuid)":["authenticated"],"buy_bundle(text)":["authenticated"],"buy_shop_item(text)":["authenticated"],"buy_skin(text)":["authenticated"]},"readIsolation":["own game","own wallet","own ledger","own inventory","own receipt","other denied"],"guardBehavior":"legacy grant does not imply new debit; service-only setter","canonicalRecordSignatures":1}
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4828.243855

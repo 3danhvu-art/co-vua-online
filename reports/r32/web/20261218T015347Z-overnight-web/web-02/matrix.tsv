@@ -1,0 +1,8 @@
+id	lane	first	targeted	wallet_A/B	verified
+W02-RB	native_pg17	FAIL_HARNESS	PASS	56025/25	Independent readers see nothing staged; QA rollback returns unchanged; same UUID and same valid lease commit once
+W02-CANCEL	native_pg17	PASS	NOT_NEEDED	60025/25	Durable owner cancellation; same-ID checkout returns cancellation, 0 purchase, correct ranked credit
+W02-PRICE	native_pg17	FAIL_HARNESS	PASS	31225/25	Original 32k quote fails with 0 debit, manual resolve, one new intent at 28.8k with 5 grants
+W02-FUNDS	native_pg17	PASS	NOT_NEEDED	25/25	P0001 at 0 balance with 4k quote; no debit/grant/receipt/tombstone; normal ranked credit
+W02-REFUND	native_pg17	FAIL_HARNESS	PASS	56775/25	Common 5000, return 1750 for duplicate and grant 0, immutable historical balance 56750
+W02-LOCK-ORDER	static_source	PASS	NOT_NEEDED	NA	policy then wallet/catalog/ownership; ranked game/ordered profile then wallet; not a lock trace
+W02-40P01-RECOVERY	not_run	NOT_RUN	NOT_RUN	NA	No deadlock, modified lease, pressure, process interruption, worker or real HTTP in this lane

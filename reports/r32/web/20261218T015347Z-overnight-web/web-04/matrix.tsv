@@ -1,0 +1,13 @@
+id	status	expected	observed	evidence
+W04-PINS	VERIFIED_STATIC	Khóa main và ba gói đầu vào	Live main đúng pin, hai cây R3.2/Web và cây SQL riêng, không có cây tích hợp	source-pins.tsv
+W04-PR	VERIFIED_STATIC	Đủ base/head/merge và tệp #108–113	6 PR merged, 78/78 tệp theo API và diff cha thứ nhất; #112 khác base API và cha thực	pr-pins.tsv; pr-files.tsv
+W04-PATHS	REVIEW_REQUIRED	Phân biệt trùng đường dẫn với lỗi nội dung	62 điểm trùng từ tổ tiên chung, 38 cùng blob/mode, 21 khác khi cùng sửa, 3 thêm khác; không dựng cây ghép	cross-overlaps.tsv
+W04-DB	BLOCKED	Có thứ tự migration tái lập được cho dựng mới và nâng	22/34 tệp, 20 giống, 2 đổi số giữ blob, 12 mới; cần đối chiếu sổ migration ở bản sao	migration-inventory.tsv
+W04-ORIGINS	REVIEW_REQUIRED	Giữ WEB_ORIGINS và cấu hình frontend #108 khi thêm R3.2	app/main/env chạm cả hai; main có danh sách origin còn R3.2 chỉ một; cấu hình frontend #108 không có trên cây R3.2	findings.md
+W04-ONLINE	REVIEW_REQUIRED	Handshake hai đầu cùng durable-result-v1, hạ cấp không lặng lẽ	Hợp đồng source fail-closed; cặp khác phiên bản không ghép được; chưa chứng minh chuyển phiên không gián đoạn	findings.md
+W04-ACK	REVIEW_REQUIRED	Chỉ kết ván sau ACK; drain không mất trạng thái	R3.2 chờ ACK, flush outbox di sản riêng, còn trận chờ ACK thì chưa drained; drain không chứng minh worker hoặc outbox rỗng	findings.md
+W04-SHOP	BLOCKED	Tách rollback online với cửa ghi Shop, giữ biên nhận	DB34 cổng server mặc định paused; WEB-03 kiểm mock và còn 2 lỗi focus; không gọi lại đường ghi cũ	findings.md; ../web-03/checkpoint.md
+W04-REVIEW	NOT_RUN	Xác minh worker thật và đối soát Elo/ví trên bản ghép	Chưa có cây tích hợp; không tái tạo lỗi lịch sử; overlap worker thật/phục hồi từ lỗi lịch sử chưa xác nhận	findings.md; ../web-02/checkpoint.md
+W04-REPLAY	NOT_RUN	Giữ replay/lịch sử/chấm sau ván qua đổi phiên	Rà hợp đồng tĩnh giữa protocol/RPC/UI; chưa chạy replay của bản ghép	findings.md
+W04-EVENT	REVIEW_REQUIRED	Giữ #113 trong bản tương lai	Cả bốn file giao với R3 gốc, 3 add/add từ tổ tiên chung; WEB03 chưa chứa #113; không chạy test reveal ở đây	pr-files.tsv; cross-overlaps.tsv; findings.md
+W04-NEXT	NOT_AUTHORIZED	Tách thứ tự/chốt dừng, không thực hiện	Kế hoạch cho lượt tích hợp được duyệt riêng; không thay đổi repo hay môi trường dùng chung	findings.md

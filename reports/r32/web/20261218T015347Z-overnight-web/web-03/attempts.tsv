@@ -1,0 +1,33 @@
+attempt	case	status	diagnostic	observed_fixture_calls
+1	desktop-unknown-en-US	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	desktop-unknown-en-GB	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	desktop-unknown-vi	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	desktop-unknown-de	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	desktop-unknown-zh-CN	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	desktop-unknown-zh-TW	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	desktop-unknown-xx-Invalid	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-unknown-en-US	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-unknown-en-GB	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-unknown-vi	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-unknown-de	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-unknown-zh-CN	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-unknown-zh-TW	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-unknown-xx-Invalid	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	mobile-unknown-en-US	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	mobile-unknown-en-GB	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	mobile-unknown-vi	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	mobile-unknown-de	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	mobile-unknown-zh-CN	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	mobile-unknown-zh-TW	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	mobile-unknown-xx-Invalid	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-update	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	mobile-paused-paid	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=1;resolve=0;legacy=0;wallet=55321;grants=1
+1	mobile-network-pending	PASS	All assertions for this attempt completed.	quote=0;v2=0;lookup=2;resolve=1;legacy=0;wallet=60000;grants=0
+1	desktop-confirm-bundle	FAIL	Expected opener focus after Escape: false; remaining business assertions not executed because this assertion stopped the scenario.	quote=1;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	tablet-confirm-item	PASS	All assertions for this attempt completed.	quote=3;v2=1;lookup=0;resolve=0;legacy=0;wallet=50000;grants=1
+1	mobile-confirm-chest	FAIL	Fixed six-key traversal did not sample both modal actions; remaining assertions not executed. Diagnostic repeat used longer bidirectional traversal.	quote=1;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+1	compact-confirm-chest	FAIL	Fixed six-key traversal did not sample both modal actions; remaining assertions not executed. Diagnostic repeat used longer bidirectional traversal.	quote=1;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0
+2	desktop-confirm-bundle	FAIL	Escape did not return keyboard focus to the opening CTA	quote=3;v2=1;lookup=0;resolve=0;legacy=0;wallet=28000;grants=4
+2	tablet-confirm-item	FAIL	Escape did not return keyboard focus to the opening CTA	quote=3;v2=1;lookup=0;resolve=0;legacy=0;wallet=50000;grants=1
+2	mobile-confirm-chest	PASS	All assertions for this attempt completed.	quote=3;v2=1;lookup=1;resolve=0;legacy=0;wallet=55000;grants=1
+2	compact-confirm-chest	PASS	All assertions for this attempt completed.	quote=2;v2=0;lookup=0;resolve=0;legacy=0;wallet=60000;grants=0

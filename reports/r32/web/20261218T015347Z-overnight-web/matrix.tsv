@@ -1,0 +1,12 @@
+nhom	trang_thai	bang_chung	ket_qua	gioi_han
+WEB-01-PINS	PASS_STATIC	web-01/provenance.txt	34/34 migration, 8/8 patch đúng cây DB34	Git và lineage thử, không phải DB đích
+WEB-01-DB	PASS_NATIVE_WITH_PRESERVED_FAILS	web-01/matrix.tsv	Dựng sạch, 4 đường nâng fixture; đầu 5/6, DB27 đích danh cuối 1/1	Giữ lỗi fixture và assertion, không suy parity Supabase
+WEB-01-ACL	PASS_NATIVE	web-01/matrix.tsv	16 RPC, 11 bảng; kiểm role fixture	Không PostgREST/Realtime
+WEB-02	PASS_NATIVE_WITH_PRESERVED_FAILS	web-02/matrix.tsv	Năm ca; 2/5 lượt đầu, 3/3 đích danh	Review giả; không worker/chồng lấn
+WEB-02-W04	NOT_RUN	web-02/checkpoint.md	Không kiểm phục hồi 40P01	Giữ W04-W01 lịch sử FAIL
+WEB-03	FAIL_PARTIAL_MOCK	web-03/matrix.tsv	26/28; hai ca focus còn lỗi/không ổn định	Chromium thật, RPC giả
+WEB-04	BLOCKED_READINESS	web-04/matrix.tsv	78/78 mục tệp; 24 trong 62 đường dẫn giao khác	Chỉ tĩnh, không dựng hoặc chạy bản tích hợp
+WEB-05-MOCK	PASS_MOCK	web-05/mock-results.txt	11/11 mock trên main	Không chứng minh GoTrue
+WEB-05-AUTH	BLOCKED	web-05/matrix.tsv	Hai P2 tầng mã; không thấy reset/resend trong app	Thư thật/recovery/revocation NOT RUN
+WEB-06	REVIEWED_OWNER_DECISION_PENDING	web-06/matrix.tsv	Tách ba mốc, giữ Elo và ngày quota hiện tại	Không ngưỡng, code hoặc migration
+WEB-07	COMPLETE_REPORT	findings.md	Tổng hợp checkpoint và ưu tiên	Gate 01 BLOCKED, 70/100 giữ nguyên

@@ -1,0 +1,18 @@
+# qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: W01-UPGRADE DB27 → DB34
+ok 1 - W01-UPGRADE DB27 → DB34
+  ---
+  duration_ms: 1075.925361
+  type: 'test'
+  ...
+# EVIDENCE {"case":"UPGRADE-27-34","priorShop":"pre_shop_skin","priorPaidReplayExact":true,"pendingReplayExactThenSettledOnce":true,"states":[[45050,2284,3,2,1,0,0,0],[45100,2268,4,2,1,0,0,0],[25,916,1,0,0,0,0,0],[3530,1416,2,2,1,0,0,0]],"stateFields":["wallet","Elo","ledgerCount","items","skins","chestReceipts","checkoutReceipts","cancels"],"eloDeltas":[-16,-16],"replayPlies":[20,20],"clocks":["5+3","10+0"],"wrongOwnerReadScoped":true,"historicalQuoteRetired":false,"exactLegacyCosmeticsBackfilled":[2,2],"migrationsAdded":7}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1189.785602

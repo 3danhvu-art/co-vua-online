@@ -1,0 +1,11 @@
+id	checkpoint	lane	status	observed
+W01-provenance	27/29/30/31–34	static_git	PASS	34/34 SQL, 8/8 published DB31–34 patches, DB30 SQL/fixture patch and final tree exact
+W01-clean	clean DB34	native_pg17	PASS	paid/pending ranked replay, v2 receipt and cancel persisted, no double reward
+W01-up27-first	DB27 fixture prepare	native_pg17	FAIL_FIXTURE	Sakura inactive P0002 as defined, no upgrade attempted
+W01-up27-target1	DB27 populated → DB34	native_pg17	FAIL_ASSERTION	incomplete fixture expectation on C old skin; paid and snapshot paths otherwise progressed
+W01-up27-final	DB27 populated → DB34	native_pg17	PASS	old paid Horrorfic and existing granted Sakura skin persisted, exact 2+2 avatar/frame backfill, no new debit, replay and payout correct
+W01-up29	DB29 populated → DB34	native_pg17	PASS	old chest ledger only as legacy debit/refund, ownership and both ranked replays retained
+W01-up30	DB30 populated → DB34	native_pg17	PASS	old chest ledger only as legacy debit/refund, ownership and both ranked replays retained
+W01-up33	DB33 populated → DB34	native_pg17	PASS	original receipt and cancellation, old time-valid quote retired, both ranked replays and reward unchanged
+W01-roles	clean DB34	native_pg17	PASS	actual catalog plus synthetic roles; RLS read scope; no client direct writes; service profile capability recorded
+W01-hosted	Supabase/target schema lineage	outside_lane	NOT_RUN	no GoTrue/PostgREST, no target ledger, no actual role-default parity inferred

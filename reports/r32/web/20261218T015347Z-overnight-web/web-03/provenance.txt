@@ -1,0 +1,20 @@
+Coordinator input: 841ab9e3ca04c3e2145c6e5c822c8c4a6e6da22a
+#112 full source commit: 19967977a38fafa9b2faffea4bf867ac34eb0462
+Copy patch provenance: 7b5315fad07b1830e68e3f5344a899764c63d94c; six patch inputs read as exact Git blobs under 285796b05c05e7415f686cb8cacd8a1bc0f195df.
+Format: SHA-256  patch  resulting-application-tree
+5f7539eca8aa40ca63da09a845ec90e99e7154236b1e5c7c5d8f8019e854a15a  chest-receipt-web.patch  79b36a6d4847283786434a05d2cd00b4de270fe9
+2c84893d7f5d080a6ddd92a6b8381b752ce2e8c00e9398090347126e12d4e628  shop-quote-web.patch  31dce51c085c834af462dfbcf3b3bcc23169a034
+ff0ed5424d4e94081b6db8288327c601d7df5b420d136aeb51684b9ea9e58c6a  shop-pending-web.patch  8662ad67e54cbf1b47d6d451021e391722724014
+aa9b2e436f2b139e7e5f6d98d4ba47ffdf6da944e11694892e025433b1ed652a  shop-b3-web.patch  9488e6029a32b4801474292bf529146c6e0e7b11
+6ce38e2625b790fd3815f9d2044a30fc5384698536805baeeb95220dbd0c074f  db34-mode-unknown-copy.patch  f020bb3376b4ba57ae4f26dbdf2d5847630b8d26
+ec6ee90e4f5faa7786609af6a27f7359b9eb322251efa492fbedee0debbf265a  db34-mode-unknown-test-only.patch  15af7511d2db3d0926220da6e632bd6c5240b0d0
+Final Web subtree: cd0051bd5f4b0287c55c8d44941f55a0f5711e37
+Tracked worktree vs reconstructed index: identical
+Prebuild + TypeScript + Vite isolated command exit: 0
+Chromium: 158.0.8127.0, Playwright: 1.65.2, Node: v22.24.0.
+Build source tree and tracked bytes unchanged; only loopback configuration was provided.
+Browser network namespaces: each route verified lo only/no external IPv4 route, plus Playwright restricts requests to the two local fixture origins.
+Harness initial/diagnostic SHA-256: e00a5dfcc784d099a16f31a397924de3149d111a9ffa86b117dbf2b9d861ecd2 / acfc85f7e682f2e434844e47e0674943eb808ceda3786cc7c25cd184dcb4eb65
+Browser original exit: 1 (25 PASS/3 FAIL)
+Diagnostic targeted exit: 1 (2 PASS/2 FAIL)
+Preparation iteration: cached binary extraction first used wrong ESM entry (setup exit 1, no browser launched); using installed build/index.js succeeded.
