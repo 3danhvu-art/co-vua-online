@@ -1,9 +1,13 @@
-import { other, type WeirdState } from '../board';
+import { enPassantVictim, other, type WeirdState } from '../board';
 import type { WeirdEvent } from '../moves';
 import { snowOwner, naturalCold } from './snow';
 import { nextInt } from './rng';
 import { fireSkill, frozen, kill, planSkill, type Tick } from './skills';
 import { SKILLS_OF, type SkillCode } from './types';
+
+import {applyFirePillar,getPillar,pillarBurnStep} from './labFirePillar';
+import {applyRockslide} from './labRockslide';
+import {WeatherDecision} from './thirdTypes';
 
 type State = Omit<WeirdState, 'seen'>;
 
@@ -22,10 +26,19 @@ export function advanceWeather(state: State, project = false, before?: Pick<Weir
   const side = state.turn;
   const mover = other(side);
   const tick: Tick = { board: [...state.board], weather: { ...state.weather!, ply: state.weather!.ply + 1 }, events: [], died: false };
-  const done = () => ({
-    state: { ...state, board: tick.board, weather: tick.weather, halfmove: tick.died ? 0 : state.halfmove },
-    events: tick.events,
-  });
+  let rights=state.castling, ep=state.ep;
+  const done = () => {
+    if(tick.died && (state.weather?.thirdTrial || state.board.some(p=>p?.labPillarAge!==undefined))) {
+      // Clearing physical victims cannot leave reusable castling or en-passant rights.
+      const corners={wk:7,wq:0,bk:63,bq:56} as const;
+      for(const k of Object.keys(corners) as (keyof typeof corners)[]) {
+        const i=corners[k]; if(rights[k] && state.board[i]?.type==='r' && !tick.board[i])
+          rights={...rights,[k]:false};
+      }
+      if(ep!==null && !enPassantVictim({turn:state.turn,board:tick.board,ep}))ep=null;
+    }
+    return {state:{...state,castling:rights,ep,board:tick.board,weather:tick.weather,halfmove:tick.died?0:state.halfmove},events:tick.events};
+  };
 
   // 1. Bộ đếm của bên vừa đi.
   const iceOf = () => {
@@ -69,6 +82,27 @@ export function advanceWeather(state: State, project = false, before?: Pick<Weir
     tiles: tick.weather.tiles.map((t) => ({ ...t, left: t.left - 1 })).filter((t) => t.left > 0),
   };
   // 4. Phát động (ô đã chọn sẵn; ô có Vua được bốc lại).
+  const staged = tick.weather.thirdTrial;
+  if (staged && !project) {
+    if (tick.weather.next===tick.weather.ply || tick.weather.pending?.at===tick.weather.ply)
+      throw new WeatherDecision('lab:simultaneous-scheduled-wave');
+    const {thirdTrial:_,...clear}=tick.weather;
+    tick.weather=clear;
+    tick.events.push({type:'labThirdCast',plan:staged});
+    if(staged.kind==='pillar') {
+      const r=applyFirePillar(tick,staged.squares);
+      if(!r.ok)throw new WeatherDecision(r.reason);
+    } else {
+      const r=applyRockslide({...state,board:tick.board,weather:tick.weather,seen:[]},staged.lanes,tick.weather.thirdCrushed??0,false);
+      if(!r.ok)throw new WeatherDecision(r.reason+(r.square?'@'+r.square:''));
+      tick.board=[...r.state.board]; rights=r.state.castling;ep=r.state.ep;
+      if(r.crushed)tick.weather={...tick.weather,thirdCrushed:r.crushed};
+      for(const e of r.events) {
+        if(e.type==='crush')tick.died=true;
+        tick.events.push({type:'labSlideHit',effect:e.type,lane:e.lane,square:e.square,piece:e.id});
+      }
+    }
+  }
   const w = tick.weather;
   if (!project && w.pending && w.pending.at === w.ply) {
     const { skill, squares } = w.pending;
@@ -121,8 +155,16 @@ export function advanceWeather(state: State, project = false, before?: Pick<Weir
     const p=tick.board[i];
     if(!p || p.snowFrozen || ice.has(i)) continue;
     // Quân vừa trúng Đá Lửa trong nhịp này giữ đủ +2 (không giảm).
-    const burn = carpet.has(i) ? p.burn + 1 : tick.hit?.has(i) ? p.burn : Math.max(0, p.burn - 1);
-    tick.board[i] = { ...p, burn };
+    let burn:number;
+    if(getPillar(p)!==null) {
+      const a=pillarBurnStep(p,{carpet:carpet.has(i),fresh:!!tick.hit?.has(i)});
+      // Projection is non-binding, as for normal as-yet-unfired weather. The real step returns a hold.
+      if(!a.ok){if(project)continue;throw new WeatherDecision(a.reason);}
+      tick.board[i]=a.piece;burn=a.piece.burn;
+    } else {
+      burn=carpet.has(i)?p.burn+1:tick.hit?.has(i)?p.burn:Math.max(0,p.burn-1);
+      tick.board[i]={...p,burn};
+    }
     if (burn >= 5) {
       kill(tick, i, 'burned');
       if (tick.weather.lost) return done();

@@ -16,6 +16,8 @@ export type Weather = {
   plan: Planned | null;
   pending: Planned | null; // kỹ năng thứ hai, ô chọn lúc đợt bắt đầu, phát động ở ply `at`
   tiles: readonly Tile[];
+  thirdTrial?: import('./thirdTypes').ThirdPlan; // explicit fixture, not selected by automatic waves
+  thirdCrushed?: number; // actual deaths by slide; native fallen tracks holes separately
   burned: number; // quân chết vì cháy (cả hai bên)
   fallen: number; // quân rơi hố (cả hai bên)
   lost: { color: Color; reason: 'burned' | 'fell' } | null;

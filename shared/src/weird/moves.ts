@@ -47,6 +47,8 @@ export type WeirdEvent =
   | { type: 'promote'; piece: string; to: PieceType }
   | { type: 'ability'; ability: AbilityCode; piece: string; square: string } // kích hoạt = lộ
   | { type: 'shield'; piece: string; by: string; square: string; against: 'capture' | 'boom' | 'fear' | 'weather' }
+  | {type:'labThirdCast'; plan:import('./weather/thirdTypes').ThirdPlan}
+  | {type:'labSlideHit'; effect:'stun'|'crush';lane:number;square:string;piece:string}
   | PortalEvent
   | { type: 'labDisease'; effect: 'vaccine' | 'lost' | 'kingLocked'; piece: string; square: string; acid: number; poison: number }
   | { type: 'labShieldSacrifice'; piece: string; from: string; to: string }

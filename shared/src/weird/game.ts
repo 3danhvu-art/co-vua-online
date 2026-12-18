@@ -55,7 +55,7 @@ function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather, cards } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${(p.snowDeficit || p.snowRapid || p.snowFrozen) ? `^S${p.snowDeficit??0}.${p.snowRapid??0}.${p.snowFrozen?1:0}.${p.snowRapidAt===weather?.ply?1:0}` : ''}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.labPillarAge!==undefined?'~P'+p.labPillarAge:''}${(p.snowDeficit || p.snowRapid || p.snowFrozen) ? `^S${p.snowDeficit??0}.${p.snowRapid??0}.${p.snowFrozen?1:0}.${p.snowRapidAt===weather?.ply?1:0}` : ''}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
@@ -65,7 +65,7 @@ function positionKey(state: WeirdState): string {
   const gate = state.labPortal;
   const gateKey = gate && (gate.left>0 || gate.pending || gate.hold) ? JSON.stringify([gate.pairs,gate.left,gate.rng,!!gate.pending,!!gate.mirrored,gate.hold]) : undefined;
   const disease = state.labDisease?.tiles.map(t => `${t.kind}:${t.square}:${t.left}`).sort().join(';');
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards), ...(disease ? [disease] : []), ...(gateKey ? [gateKey] : [])].join(' ');
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards), ...(weather?.thirdCrushed ? ['~R'+weather.thirdCrushed] : []), ...(weather?.thirdTrial ? ['~T'+JSON.stringify(weather.thirdTrial)] : []), ...(disease ? [disease] : []), ...(gateKey ? [gateKey] : [])].join(' ');
 }
 
 /** Phần bài của khoá thế cờ: tay, chờ, số lá còn trong bộ, số lá đã đánh, năng lượng, đã đánh lá lượt này, sương, pha đi giả, phục sinh. */

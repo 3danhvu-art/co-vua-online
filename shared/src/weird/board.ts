@@ -40,6 +40,8 @@ export type Piece = {
   wait: number;
   /** Lava: số nước đã cháy. */
   burn: number;
+  /** Draft Cột Lửa: number of owner-start samples since the hit. Zero is active. */
+  labPillarAge?: number;
   /** Số nước bị choáng. */
   stun: number;
   /** Số nước bị yếu. */
