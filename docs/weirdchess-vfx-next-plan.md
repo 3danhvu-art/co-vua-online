@@ -137,6 +137,8 @@
 - **Hư Không:** Cổng ghép cặp có ký hiệu riêng ngoài màu; một cảnh đáp thường và một cảnh kẹt/mất quân. Vết Rách tách rõ mặt vết đang hoạt động, đúng ô sẽ nở và nhịp đếm 2; không che dấu chiếu. Bóng có dấu trung lập và nhịp 4 lượt; phân biệt sinh định kỳ với sinh từ Vết Rách mà không cần nhìn nhật ký.
 - **Dịch Bệnh:** Mưa có cạnh vùng 2×2; axit báo giới hạn tầm, khói độc báo stack hướng tới 100 bằng ký hiệu khác. Vắc-xin có trạng thái ô riêng; làm hai cảnh cùng pha ăn 64 + 40 để thấy chết ở ô thường và hồi sạch ở ô cứu. Vua đạt 100 hiện khóa kỹ năng, không phát hoạt ảnh tử trận.
 
+**Mốc bàn giao:** [UI thời tiết V1, nguồn phục dựng sáu khung và Bóng Tối từ Vết Rách](https://github.com/3danhvu-art/co-vua-online/blob/90ecc8857f85066c6d1b5505cffd92a255bf055a/docs/weirdchess-vfx-weather-ui-v1.md) đã được duyệt, lưu trên nhánh `review/dot-weather-ui-v1`. UI chạy với thời tiết cũ; hai mẫu còn lại chưa nối luật mới. GIF cảnh báo V2 gốc giữ nguyên. Không merge hay deploy.
+
 ## Phần 3: Thẻ và phản hồi trên quân
 
 **Hạng mục cho mỗi thẻ:** icon của lá; VFX khi đánh bài (lá rời tay, chuyển tới vị trí liên quan nếu có); VFX hiệu ứng sau khi lá được xử lý; UI/VFX phát sinh khi chơi, như chọn mục tiêu, cảnh báo, dấu trạng thái, bộ đếm hoặc phản hồi hết hiệu lực nếu có. Tách rõ hoạt ảnh đánh bài với VFX áp hiệu ứng để người chơi biết lá nào đã được đánh và việc gì vừa xảy ra.
