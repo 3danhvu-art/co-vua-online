@@ -150,7 +150,7 @@
 
 - **Chống Đỡ:** Một vòng bảo hộ mỏng ôm thân quân; khi đỡ, vòng nứt một nhịp theo hướng tác động rồi tắt. Hình phải đủ khác Khiên, không nổ vòng khi bị ăn hoặc khi chiêu bỏ qua bảo hộ.
 - **Mù:** Dấu mắt bị che; cú ăn hụt có chuyển động chệch hướng, đi theo ô đáp hợp lệ. Không phát VFX trúng đòn, âm ăn quân hay dấu cộng năng lượng.
-- **Tăng Cường:** Viền góc cho vùng 3×3, biểu tượng +1 chỉ trên quân có buff liên quan; đồ họa trung tính vì cả hai phe và quái đều hưởng được.
+- **Tăng Cường V2 đã duyệt:** [GIF, icon và nguồn dựng](https://github.com/3danhvu-art/co-vua-online/blob/d167fe8600cd24c5718e4a048ef238192a12bf8e/docs/previews/the-tang-cuong-v2/README.md). Viền đồng hai lớp, họa tiết hướng lên khắc dưới quân trong vùng 3×3; một bộ đếm ở góc dưới vùng. Dấu +1 chỉ xuất hiện khi nhận buff hợp lệ. Đây là mẫu VFX; không tự chốt thứ tự cộng, chồng vùng hoặc luật giữ buff.
 - **Cấm Chiếu:** Dấu luật đang chạy ở viền bàn, không phủ toàn mặt cờ. Hậu cảnh báo phạt cho đúng quân sau khi chốt cách tính quân chiếu; giữ chỉ báo chiếu chính.
 - **Cấm:** Niêm phong ở cụm bài của phe bị khóa, hiện số lượt còn lại. Không dùng lớp phủ khiến người chơi tưởng bàn cờ hoặc kéo quân cũng bị khóa.
 - **Đánh Cắp:** Lá úp rời tay đối thủ; không hé mặt, nhãn hoặc vị trí thật khi chọn. Chủ mới chỉ thấy lá đã đến tay theo quyền hiển thị.
