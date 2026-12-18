@@ -1,0 +1,21 @@
+group,run,case,status,note,evidence
+APP-F1,native-switch,DB-fixtures,PASS,,app-f1.json
+APP-F1,native-switch,guest-clean,PASS,,app-f1.json
+APP-F1,native-switch,B-clean,PASS,,app-f1.json
+APP-F1,native-switch,B-clean-reload,PASS,,app-f1.json
+APP-F1,native-switch,A-before-switch,PASS,,app-f1.json
+APP-F1,native-switch,A-reload,PASS,,app-f1.json
+APP-F1,native-switch,observer-tab-A,PASS,,app-f1.json
+APP-F1,native-switch,guest-after-A-signout,PASS,,app-f1.json
+APP-F1,native-switch,observer-tab-signout,PASS,,app-f1.json
+APP-F1,native-switch,B-after-switch,PASS,,app-f1.json
+APP-F1,native-switch,B-after-switch-reload,PASS,,app-f1.json
+APP-F1,native-switch,B-RENDER-FROM-START,PASS,,app-f1.json
+APP-F1,native-switch,observer-tab-B,PASS,,app-f1.json
+APP-F1,native-switch,A-return,PASS,,app-f1.json
+APP-F1,native-switch,observer-tab-A-return,PASS,,app-f1.json
+APP-F1,native-switch,LEGITIMATE-OWNER-SAVE,NOT RUN,ordinary completion controls unavailable,app-f1.json
+APP-F1,save-control-setup,DB-fixtures,PASS,,app-f1-save-initial.json
+APP-F1,save-control-setup,LEGITIMATE-OWNER-SAVE,NOT RUN,ordinary completion controls unavailable,app-f1-save-initial.json
+APP-F1,native-save-control,DB-fixtures,PASS,,app-f1-save.json
+APP-F1,native-save-control,LEGITIMATE-OWNER-SAVE,PASS,,app-f1-save.json
