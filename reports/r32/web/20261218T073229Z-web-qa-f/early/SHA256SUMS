@@ -1,0 +1,7 @@
+310a310465df49d7e80a6f315b39e18f187fc523aee075f88cbb64dad4e094c4  ./apply-check.txt
+34ac5cabe7993092e3fcf5b14ed8bf6a59d84306541f8b903639d5585f5fd259  ./matrix.tsv
+7d476c5636fbba873f396eab3b0b02504556c669e570f34ec694f0e7dafe901e  ./preflight.txt
+cfd966442e4d7118bdd7604cad485a1993740da97cccee165c0412e82a2eb1b5  ./report.md
+d84de6cfb7dad0780856a6ce9f9acd3448590ddde0866542012a6a1b298fb49d  ./verification.txt
+63c5c12b9b87c6034637c6ceee742a44024fe5e688c99e091fe8bb1eb471e805  ./web-f1-learning-scope-test-only.patch
+797a39ef3947000a95ba3ae52e9fa0ee9247fa292473f0d39d6323ad822b0ace  ./web-f1-learning-scope.patch

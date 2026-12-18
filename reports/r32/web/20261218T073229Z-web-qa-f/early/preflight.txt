@@ -1,0 +1,4 @@
+Phân công QA F Web 7a57883d4cede5001ab09878ce37d2f48ebe8f4e
+9488e6029a32b4801474292bf529146c6e0e7b11
+0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1  package-lock.json
+Dự kiến: 1 lượt focused trên patch và test mới, build, sau bàn giao sớm chạy một bộ Web nguyên cấu hình. Dữ liệu giả, namespace chỉ loopback. Không mô phỏng lại on baseline.

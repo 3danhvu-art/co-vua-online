@@ -1,0 +1,12 @@
+id	scenario	result	scope
+WEB-F2-01	App Events lúc chưa biết; A→đăng xuất→B→tải lại offline→A	PASS	App/React DOM + SDK giả; không ghi ở login
+WEB-F2-02	A→B→A và trả muộn từ lần cũ	PASS	Cùng fake SDK, signal bị cancel, giữ snapshot thế hệ hiện tại
+WEB-F2-03	Kho guest và legacy	PASS	Cả ba khóa legacy y nguyên, guest riêng và không tự import
+WEB-F2-04	Cùng UID ở hai môi trường	PASS	Hai backend giả khác nhau, cache không dùng chéo
+WEB-F2-05	Hai view như hai tab và StorageEvent	PASS	Scope đang đọc chỉ cập nhật khi khớp project và chủ
+WEB-F2-06	Hủy lịch ghi cũ; chủ hợp lệ có ghi	PASS	Một ghi mô phỏng đúng owner, bearer gắn theo phiên
+WEB-F2-07	Offline rồi thao tác lưu hợp lệ	PASS	Không gửi khi đọc thất bại; giữ dữ liệu cục bộ và cloud cùng chủ khi lưu sau
+WEB-F2-08	Học, banner và popup sự kiện	PASS	Hiển thị tiến độ scope; không bao gồm Chrome thật
+WEB-F2-09	Kiểm gốc focused	PASS	21 kiểm gốc không đổi gồm làm bài, guest helper explicit, dữ liệu đến muộn và bộ chuyển hướng Puzzle/Course
+WEB-F2-10	Bộ Web rộng	NOT RUN HERE	Lượt riêng sau bàn giao sớm, không đổi test
+APP-F1	GoTrue / PostgREST / DB34 thật, browser hai tab	NOT RUN HERE	Đối chứng riêng của App; không thay thế bằng fake SDK

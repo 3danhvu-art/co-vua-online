@@ -1,0 +1,905 @@
+diff --git a/web/src/App.tsx b/web/src/App.tsx
+index f9619d2..df21315 100644
+--- a/web/src/App.tsx
++++ b/web/src/App.tsx
+@@ -20,7 +20,7 @@ import LegalPage from './legal/LegalPage';
+ import { resetAccountTour, resetWeirdTours } from './guide/tourState';
+ import History from './history/History';
+ import { serverUrl, supabase } from './lib/supabase';
+-import { syncLearningProgressOnLogin } from './lib/supabaseProgress';
++import { LearningProgressProvider } from './lib/learningScope';
+ import LocalGame from './game/LocalGame';
+ import { useOnline } from './online/useOnline';
+ import PuzzleGame from './puzzles/PuzzleGame';
+@@ -70,14 +70,6 @@ export default function App({ client = supabase, online = useOnline }: Props) {
+     if (session === null) setSkin('default');
+   }, [session, setSkin]);
+ 
+-  useEffect(() => {
+-    if (!client || !userId) return;
+-    const sync = new AbortController();
+-    void syncLearningProgressOnLogin(userId, { client, signal: sync.signal }).catch(() => {
+-      // Chưa áp dụng migration hoặc ngoại tuyến: vẫn giữ tiến độ ở localStorage.
+-    });
+-    return () => sync.abort();
+-  }, [client, userId]);
+   const [busy, setBusy] = useState(false);
+   const authPendingRef = useRef(false);
+   const [error, setError] = useState<MessageKey | null>(null);
+@@ -251,6 +243,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
+       <MotionPreferenceContext.Provider value={settings.motion}>
+       <WalletProvider client={client} userId={userId}>
+       <SocialProvider client={client} userId={userId}>
++      <LearningProgressProvider client={client} userId={session === undefined ? undefined : userId}
++        generation={account.authGeneration} isCurrent={() => account.isSessionCurrent(account.authGeneration)}>
+       {session ? (
+         <SignedIn
+           key={session.user.id}
+@@ -269,6 +263,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
+           {routes}
+         </SignedIn>
+       ) : routes(null)}
++      </LearningProgressProvider>
+       </SocialProvider>
+       </WalletProvider>
+       </MotionPreferenceContext.Provider>
+diff --git a/web/src/app/useAccount.ts b/web/src/app/useAccount.ts
+index c91b591..c1efd1b 100644
+--- a/web/src/app/useAccount.ts
++++ b/web/src/app/useAccount.ts
+@@ -1,5 +1,5 @@
+ import type { Session, SupabaseClient } from '@supabase/supabase-js';
+-import { useCallback, useEffect, useState } from 'react';
++import { useCallback, useEffect, useRef, useState } from 'react';
+ import { loadHistory as fetchHistory, type PastGame } from '../history/games';
+ import { asAvatar, asFrame, type AvatarId, type FrameId, saveDisplayName, saveLook } from './profileLook';
+ 
+@@ -14,7 +14,12 @@ export type Profile = {
+ 
+ /** Phiên đăng nhập và hồ sơ. session = undefined nghĩa là chưa biết (đang tải). */
+ export function useAccount(client: SupabaseClient | null) {
+-  const [session, setSession] = useState<Session | null | undefined>(client ? undefined : null);
++  type Observed = { source: SupabaseClient | null; session: Session | null | undefined; generation: number };
++  const [observed, setObserved] = useState<Observed>(() => ({ source: client, session: client ? undefined : null, generation: 0 }));
++  const currentAuth = useRef(observed);
++  const session = observed.source === client ? observed.session : client ? undefined : null;
++  const isSessionCurrent = useCallback((generation: number) =>
++    currentAuth.current.source === client && currentAuth.current.generation === generation, [client]);
+   const [profile, setProfile] = useState<Profile | null>(null);
+   /** true khi tải hồ sơ lỗi hoặc không có hàng nào. */
+   const [profileFailed, setProfileFailed] = useState(false);
+@@ -22,12 +27,24 @@ export function useAccount(client: SupabaseClient | null) {
+   const userId = session?.user.id;
+ 
+   useEffect(() => {
++    let active = true;
++    const observe = (next: Session | null) => {
++      if (!active) return;
++      const previous = currentAuth.current;
++      const previousOwner = previous.session === undefined ? undefined : previous.session?.user.id ?? null;
++      const nextOwner = next?.user.id ?? null;
++      const generation = previous.generation + Number(previous.source !== client || previousOwner !== nextOwner);
++      const transition = { source: client, session: next, generation };
++      // Invalidate old learning jobs as soon as Auth reports owner change, before React commits its render.
++      currentAuth.current = transition;
++      setObserved(transition);
++    };
+     if (!client) {
+-      setSession(null);
+-      return;
++      observe(null);
++      return () => { active = false; };
+     }
+-    const { data } = client.auth.onAuthStateChange((_event, next) => setSession(next));
+-    return () => data.subscription.unsubscribe();
++    const { data } = client.auth.onAuthStateChange((_event, next) => observe(next));
++    return () => { active = false; data.subscription.unsubscribe(); };
+   }, [client]);
+ 
+   useEffect(() => {
+@@ -84,5 +101,5 @@ export function useAccount(client: SupabaseClient | null) {
+     [client, userId],
+   );
+ 
+-  return { session, profile, profileFailed, retryProfile, setRating, updateLook, rename, getToken, signOut, loadHistory };
++  return { session, authGeneration: observed.generation, isSessionCurrent, profile, profileFailed, retryProfile, setRating, updateLook, rename, getToken, signOut, loadHistory };
+ }
+diff --git a/web/src/courses/CoursePage.tsx b/web/src/courses/CoursePage.tsx
+index 4c8b3a6..5ffaddb 100644
+--- a/web/src/courses/CoursePage.tsx
++++ b/web/src/courses/CoursePage.tsx
+@@ -8,14 +8,9 @@ import { playLine } from '../analysis/material';
+ import { classifyChessMoveSfx, useSfxSkin } from '../audio/chessSfx';
+ import { playSfx } from '../audio/soundManager';
+ import GameBoard from '../game/GameBoard';
+-import { createDebouncedSync, type LearningProgressSnapshot, type SyncClient } from '../lib/progressSync';
+-import { supabase } from '../lib/supabase';
+-import {
+-  createSupabaseSyncClient,
+-  loadProgressUpdatedAt,
+-  onProgressMerged,
+-} from '../lib/supabaseProgress';
+-import { loadPuzzleProgress } from '../puzzles/storage';
++import type { SyncClient } from '../lib/progressSync';
++import { useLearningScope, useLearningWriter, useProgressSnapshot } from '../lib/learningScope';
++import { touchProgressUpdatedAt } from '../lib/supabaseProgress';
+ import ClassicMatch from '../ui/ClassicMatch';
+ import { Icon, Panel } from '../ui/components';
+ import { pieceSrc } from '../ui/game-data';
+@@ -39,45 +34,17 @@ type Props = {
+ export default function CoursePage({
+   loadBook = defaultLoadBook,
+   userId = null,
+-  client = supabase,
+   syncClient,
+   syncDelayMs = 1500,
+ }: Props) {
+   const { t } = useLocale();
+-  const [progress, setProgress] = useState(() => loadCourseProgress(localStorage));
++  const scope = useLearningScope(userId);
++  const { completedLessonIds } = useProgressSnapshot(scope);
++  const progress = { completedIds: completedLessonIds };
++  const writer = useLearningWriter(scope, syncClient, syncDelayMs);
+   const [activeId, setActiveId] = useState<string | null>(null);
+   const [activeDrillId, setActiveDrillId] = useState<string | null>(null);
+   const [book, setBook] = useState<Book | null>(null);
+-  const [syncStatus, setSyncStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+-  const [syncRev, setSyncRev] = useState(0);
+-
+-  const activeSyncClient = useMemo(
+-    () => (syncClient !== undefined ? syncClient : createSupabaseSyncClient(client)),
+-    [syncClient, client],
+-  );
+-  const debouncedSync = useMemo(
+-    () => (activeSyncClient ? createDebouncedSync(activeSyncClient, syncDelayMs) : null),
+-    [activeSyncClient, syncDelayMs],
+-  );
+-
+-  useEffect(() => saveCourseProgress(localStorage, progress), [progress]);
+-  useEffect(() => onProgressMerged(() => setProgress(loadCourseProgress(localStorage))), []);
+-  useEffect(() => () => debouncedSync?.cancel(), [debouncedSync]);
+-  useEffect(() => {
+-    if (syncRev === 0 || !userId || !debouncedSync) return;
+-    const p = loadPuzzleProgress(localStorage);
+-    const snap: LearningProgressSnapshot = {
+-      puzzleRating: p.rating,
+-      puzzleStreak: p.streak,
+-      puzzleBestStreak: p.bestStreak,
+-      solvedPuzzleIds: p.solvedIds,
+-      failedPuzzleIds: p.failedIds,
+-      completedLessonIds: progress.completedIds,
+-      updatedAt: loadProgressUpdatedAt(localStorage) ?? new Date(0).toISOString(),
+-    };
+-    debouncedSync.schedule(userId, snap, setSyncStatus);
+-  }, [syncRev, userId, debouncedSync]);
+-
+   const activeLesson = activeId ? LESSONS.find((l) => l.id === activeId) ?? null : null;
+   const activeDrill = activeDrillId ? ENDGAME_DRILLS.find((d) => d.id === activeDrillId) ?? null : null;
+ 
+@@ -94,20 +61,20 @@ export default function CoursePage({
+   }, [activeLesson?.openingBook, book, loadBook]);
+ 
+   function markCompleted(lessonId: string) {
+-    if (progress.completedIds.includes(lessonId)) return;
+-    setProgress((prev) =>
+-      prev.completedIds.includes(lessonId)
+-        ? prev
+-        : { completedIds: [...prev.completedIds, lessonId] },
+-    );
+-    setSyncRev((r) => r + 1);
++    if (!scope.current()) return;
++    const local = loadCourseProgress(scope.store);
++    if (local.completedIds.includes(lessonId)) return;
++    saveCourseProgress(scope.store, { completedIds: [...local.completedIds, lessonId] });
++    touchProgressUpdatedAt(scope.store);
++    scope.changed();
++    writer.save();
+   }
+ 
+-  const syncBadge = userId ? (
+-    <span className="wccr-sync" role="status" data-status={activeSyncClient ? syncStatus : 'offline'}>
+-      {!activeSyncClient || syncStatus === 'error'
++  const syncBadge = scope.userId ? (
++    <span className="wccr-sync" role="status" data-status={writer.canSync ? writer.status : 'offline'}>
++      {!writer.canSync || writer.status === 'error'
+         ? t('puzzleGame.savedLocallyOffline')
+-        : syncStatus === 'saving'
++        : writer.status === 'saving'
+           ? t('puzzleGame.saving')
+           : t('puzzleGame.synced')}
+     </span>
+diff --git a/web/src/events/EventsModal.tsx b/web/src/events/EventsModal.tsx
+index 2f1f97a..79f2abb 100644
+--- a/web/src/events/EventsModal.tsx
++++ b/web/src/events/EventsModal.tsx
+@@ -4,13 +4,13 @@ import { useCopy } from '../i18n/extended/useCopy';
+ import { useEffect, useMemo, useState } from 'react';
+ import { createPortal } from 'react-dom';
+ import { Link } from 'react-router';
+-import { onProgressMerged } from '../lib/supabaseProgress';
++import { useLearningScope, useProgressSnapshot } from '../lib/learningScope';
+ import {
+   buildEventMilestones,
+   getAllTrackableIds,
+   getGameEvents,
+   getGameNotices,
+-  readPlayerEventProgress,
++  projectPlayerEventProgress,
+ } from './data';
+ import './events.css';
+ import {
+@@ -42,7 +42,7 @@ export default function EventsModal({
+   const [selectedEventId, setSelectedEventId] = useState<string>(events[0]?.id ?? '');
+   const [selectedNoticeId, setSelectedNoticeId] = useState<string>(notices[0]?.id ?? '');
+   const [readIds, setReadIds] = useState<Set<string>>(() => loadReadEventIds());
+-  const [progress, setProgress] = useState(() => readPlayerEventProgress());
++  const progress = projectPlayerEventProgress(useProgressSnapshot(useLearningScope()));
+ 
+   useEffect(() => {
+     if (!open) return;
+@@ -56,11 +56,6 @@ export default function EventsModal({
+     }
+   }, [open, initialTab, initialId, events, notices]);
+ 
+-  useEffect(() => {
+-    setProgress(readPlayerEventProgress());
+-    return onProgressMerged(() => setProgress(readPlayerEventProgress()));
+-  }, [open]);
+-
+   useEffect(() => {
+     setReadIds(loadReadEventIds());
+     return onEventsReadChange(() => setReadIds(loadReadEventIds()));
+diff --git a/web/src/events/EventsPage.tsx b/web/src/events/EventsPage.tsx
+index 5055517..adce62e 100644
+--- a/web/src/events/EventsPage.tsx
++++ b/web/src/events/EventsPage.tsx
+@@ -7,13 +7,13 @@ import { useLocale } from '../i18n/LocaleProvider';
+ import { useCopy } from '../i18n/extended/useCopy';
+ import { useEffect, useMemo, useState } from 'react';
+ import { Link, useParams, useSearchParams } from 'react-router';
+-import { onProgressMerged } from '../lib/supabaseProgress';
++import { useLearningScope, useProgressSnapshot } from '../lib/learningScope';
+ import {
+   buildEventMilestones,
+   getAllTrackableIds,
+   getGameEvents,
+   getGameNotices,
+-  readPlayerEventProgress,
++  projectPlayerEventProgress,
+   type NoticeTag,
+ } from './data';
+ import './events.css';
+@@ -30,7 +30,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
+ 
+   const events = useMemo(() => getGameEvents(locale), [locale]);
+   const notices = useMemo(() => getGameNotices(locale), [locale]);
+-  const [progress, setProgress] = useState(() => readPlayerEventProgress());
++  const progress = projectPlayerEventProgress(useProgressSnapshot(useLearningScope()));
+   const [noticeFilter, setNoticeFilter] = useState<'all' | NoticeTag>('all');
+   const [modalState, setModalState] = useState<{
+     open: boolean;
+@@ -45,11 +45,6 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
+     if (detailEvent) markEventRead(detailEvent.id);
+   }, [detailEvent]);
+ 
+-  useEffect(() => {
+-    setProgress(readPlayerEventProgress());
+-    return onProgressMerged(() => setProgress(readPlayerEventProgress()));
+-  }, []);
+-
+   if (detailEvent) {
+     const milestones = buildEventMilestones(detailEvent.id, progress, locale);
+     const isSunMoon = detailEvent.id === 'sun-moon-launch';
+diff --git a/web/src/events/data.ts b/web/src/events/data.ts
+index a94a934..5fd75bb 100644
+--- a/web/src/events/data.ts
++++ b/web/src/events/data.ts
+@@ -4,9 +4,8 @@ import { LOGIN_REWARDS, MARKS_PER_STAR, PUZZLE_MARKS, SEASON_DAYS } from './sunM
+ import type { Locale } from '../i18n/locale';
+ import { translateContent } from '../i18n/extended/copy';
+ import { LESSONS } from '../courses/data';
+-import { loadCourseProgress } from '../courses/storage';
+ import { PUZZLES } from '../puzzles/data';
+-import { loadPuzzleProgress } from '../puzzles/storage';
++import type { LearningProgressSnapshot } from '../lib/progressSync';
+ 
+ export type EventCategory = 'skin' | 'mode' | 'challenge' | 'season';
+ export type NoticeTag = 'update' | 'skin' | 'feature' | 'system';
+@@ -88,26 +87,14 @@ export type PlayerEventProgress = {
+   lessonsTotal: number;
+ };
+ 
+-export function readPlayerEventProgress(): PlayerEventProgress {
+-  try {
+-    const puzzle = loadPuzzleProgress(localStorage);
+-    const course = loadCourseProgress(localStorage);
+-    return {
+-      puzzlesSolved: puzzle.solvedIds.length,
+-      puzzlesTotal: PUZZLES.length,
+-      bestStreak: puzzle.bestStreak,
+-      lessonsDone: course.completedIds.length,
+-      lessonsTotal: LESSONS.length,
+-    };
+-  } catch {
+-    return {
+-      puzzlesSolved: 0,
+-      puzzlesTotal: PUZZLES.length,
+-      bestStreak: 0,
+-      lessonsDone: 0,
+-      lessonsTotal: LESSONS.length,
+-    };
+-  }
++export function projectPlayerEventProgress(progress: LearningProgressSnapshot): PlayerEventProgress {
++  return {
++    puzzlesSolved: progress.solvedPuzzleIds.length,
++    puzzlesTotal: PUZZLES.length,
++    bestStreak: progress.puzzleBestStreak,
++    lessonsDone: progress.completedLessonIds.length,
++    lessonsTotal: LESSONS.length,
++  };
+ }
+ 
+ function sourceEventMilestones(
+diff --git a/web/src/guide/LobbyShowcaseStrip.tsx b/web/src/guide/LobbyShowcaseStrip.tsx
+index 50e65ab..960e078 100644
+--- a/web/src/guide/LobbyShowcaseStrip.tsx
++++ b/web/src/guide/LobbyShowcaseStrip.tsx
+@@ -5,10 +5,8 @@ import { translateContent, translateCopy } from '../i18n/extended/copy';
+ import { useEffect, useMemo, useRef, useState } from 'react';
+ import { Link } from 'react-router';
+ import { LESSONS } from '../courses/data';
+-import { loadCourseProgress } from '../courses/storage';
+-import { onProgressMerged } from '../lib/supabaseProgress';
++import { useLearningScope, useProgressSnapshot } from '../lib/learningScope';
+ import { PUZZLES } from '../puzzles/data';
+-import { loadPuzzleProgress } from '../puzzles/storage';
+ import LobbyBannerArt, { lobbyArtBase } from './LobbyBannerArt';
+ import './lobby-strip.css';
+ 
+@@ -27,20 +25,6 @@ export type LobbyBannerItem = {
+   ctaLabel: string;
+ };
+ 
+-function readProgress() {
+-  try {
+-    const puzzle = loadPuzzleProgress(localStorage);
+-    const course = loadCourseProgress(localStorage);
+-    return {
+-      puzzlesSolved: puzzle.solvedIds.length,
+-      bestStreak: puzzle.bestStreak,
+-      lessonsDone: course.completedIds.length,
+-    };
+-  } catch {
+-    return { puzzlesSolved: 0, bestStreak: 0, lessonsDone: 0 };
+-  }
+-}
+-
+ export function buildDefaultBanners(progress: {
+   puzzlesSolved: number;
+   bestStreak: number;
+@@ -98,15 +82,15 @@ export default function LobbyShowcaseStrip({
+ }) {
+   const { locale } = useLocale();
+   const tr = (s: string, ...values: (string | number)[]) => translateCopy(locale, s, ...values);
+-  const [progress, setProgress] = useState(readProgress);
++  const snapshot = useProgressSnapshot(useLearningScope());
++  const progress = useMemo(() => ({
++    puzzlesSolved: snapshot.solvedPuzzleIds.length,
++    bestStreak: snapshot.puzzleBestStreak,
++    lessonsDone: snapshot.completedLessonIds.length,
++  }), [snapshot.solvedPuzzleIds.length, snapshot.puzzleBestStreak, snapshot.completedLessonIds.length]);
+   const [slideIdx, setSlideIdx] = useState(0);
+   const [paused, setPaused] = useState(false);
+ 
+-  useEffect(() => {
+-    setProgress(readProgress());
+-    return onProgressMerged(() => setProgress(readProgress()));
+-  }, []);
+-
+   const banners = useMemo(
+     () => translateContent(locale, (items ?? buildDefaultBanners(progress, locale)).slice(0, MAX_LOBBY_BANNERS)),
+     [items, progress, locale],
+diff --git a/web/src/lib/learningScope.tsx b/web/src/lib/learningScope.tsx
+new file mode 100644
+index 0000000..ac8cee0
+--- /dev/null
++++ b/web/src/lib/learningScope.tsx
+@@ -0,0 +1,156 @@
++import type { SupabaseClient } from '@supabase/supabase-js';
++import {
++  createContext, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore,
++} from 'react';
++import { createDebouncedSync, type SyncClient } from './progressSync';
++import { buildLocalSnapshot, createSupabaseSyncClient, type ProgressStore, syncLearningProgressOnLogin } from './supabaseProgress';
++
++const PREFIX = 'co-vua:learning-v2:';
++type ParentScope = { client: SupabaseClient | null; userId: string | null | undefined; generation: number; isCurrent: () => boolean };
++
++function projectEndpoint(client: SupabaseClient | null): string | null {
++  if (!client) return 'web-offline';
++  // SDK constructor endpoint, not an API key or an inferred project from the account.
++  const value = (client as unknown as { supabaseUrl?: unknown }).supabaseUrl;
++  if (typeof value !== 'string') return null;
++  try {
++    const url = new URL(value);
++    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password || url.search || url.hash) return null;
++    return url.origin + url.pathname.replace(/\/+$/, '');
++  } catch { return null; }
++}
++
++function createScope(environment: string | null, { client, userId, isCurrent }: ParentScope) {
++  // A missing endpoint yields an isolated memory store. Never fall back to another project's disk cache.
++  const namespace = environment !== null && userId !== undefined
++    ? PREFIX + JSON.stringify([environment, userId === null ? ['guest'] : ['account', userId]]) + ':'
++    : null;
++  const memory = new Map<string, string>();
++  const listeners = new Set<() => void>();
++  let revision = 0;
++  let lifetime = new AbortController();
++  const current = () => !lifetime.signal.aborted && isCurrent();
++  const store: ProgressStore = {
++    getItem(key) {
++      if (!current() || userId === undefined) return null;
++      if (memory.has(key)) return memory.get(key)!;
++      if (namespace === null) return null;
++      try { return localStorage.getItem(namespace + key); } catch { return null; }
++    },
++    setItem(key, value) {
++      if (!current() || userId === undefined) return;
++      if (namespace !== null) {
++        try {
++          localStorage.setItem(namespace + key, value);
++          memory.delete(key);
++          return;
++        } catch { /* Offline/private storage fallback is scoped to this live session. */ }
++      }
++      memory.set(key, value);
++    },
++  };
++  const changed = () => {
++    if (!current()) return;
++    revision++;
++    listeners.forEach((listener) => listener());
++  };
++  const onStorage = (e: StorageEvent) => {
++    if (namespace === null || e.key === null || !e.key.startsWith(namespace)) return;
++    try { if (e.storageArea !== localStorage) return; } catch { return; }
++    changed();
++  };
++  const remote = namespace !== null && userId && client
++    ? createSupabaseSyncClient(client, { userId, current, signal: () => lifetime.signal })
++    : null;
++  // An ordinary edit rechecks its own cloud before sending so a previously offline cache cannot replace unseen history.
++  const saveRemote: SyncClient | null = remote && userId ? {
++    fetchProgress: remote.fetchProgress,
++    async upsertProgress(target) {
++      if (target !== userId || !current()) return;
++      const signal = lifetime.signal;
++      await syncLearningProgressOnLogin(userId, { syncClient: remote, store, signal, current, notify: changed });
++    },
++  } : null;
++  return {
++    userId, store, changed, current, remote, saveRemote,
++    activate: () => { if (lifetime.signal.aborted) lifetime = new AbortController(); },
++    dispose: () => lifetime.abort(),
++    subscribe(listener: () => void) {
++      if (listeners.size === 0 && namespace !== null) window.addEventListener('storage', onStorage);
++      listeners.add(listener);
++      return () => {
++        listeners.delete(listener);
++        if (listeners.size === 0 && namespace !== null) window.removeEventListener('storage', onStorage);
++      };
++    },
++    getRevision: () => revision,
++  };
++}
++
++type LearningScope = ReturnType<typeof createScope>;
++const Context = createContext<LearningScope | null>(null);
++const sourceIds = new WeakMap<SupabaseClient, number>();
++let nextSource = 0;
++function sourceKey(client: SupabaseClient | null) {
++  if (!client) return 0;
++  let key = sourceIds.get(client);
++  if (!key) { key = ++nextSource; sourceIds.set(client, key); }
++  return key;
++}
++
++export function LearningProgressProvider({ children, ...auth }: ParentScope & { children: ReactNode }) {
++  const environment = projectEndpoint(auth.client);
++  const key = JSON.stringify([sourceKey(auth.client), environment, auth.userId === undefined ? ['unknown'] : [auth.userId], auth.generation]);
++  return <LearningSession key={key} {...auth} environment={environment}>{children}</LearningSession>;
++}
++
++function LearningSession({ children, environment, ...auth }: ParentScope & { children: ReactNode; environment: string | null }) {
++  const [scope] = useState(() => createScope(environment, auth));
++  useLayoutEffect(() => {
++    scope.activate();
++    return scope.dispose;
++  }, [scope]);
++  useEffect(() => {
++    if (!scope.userId || !scope.remote) return;
++    const pending = new AbortController();
++    // Login only hydrates its own scope. Normal authenticated learning actions are the only cloud write trigger.
++    void syncLearningProgressOnLogin(scope.userId, {
++      syncClient: scope.remote, store: scope.store, signal: pending.signal, current: scope.current,
++      notify: scope.changed, readOnly: true,
++    }).catch(() => { /* Existing same-owner cached or empty scope stays available while offline. */ });
++    return () => pending.abort();
++  }, [scope]);
++  return <Context.Provider value={scope}>{children}</Context.Provider>;
++}
++
++/** Standalone views without App Auth get guest data, unless a caller explicitly injects its own learning test scope. */
++export function useLearningScope(standaloneUser: string | null = null) {
++  const active = useContext(Context);
++  const standalone = useMemo(() => createScope('web-standalone', {
++    client: null, userId: standaloneUser, generation: 0, isCurrent: () => true,
++  }), [standaloneUser]);
++  return active ?? standalone;
++}
++
++export function useProgressSnapshot(scope: LearningScope) {
++  useSyncExternalStore(scope.subscribe, scope.getRevision, scope.getRevision);
++  return buildLocalSnapshot(scope.store);
++}
++
++/** Call only after committing a normal learning action to the current local scope. */
++export function useLearningWriter(scope: LearningScope, explicitSync: SyncClient | null | undefined, delay: number) {
++  const sync = explicitSync === undefined ? scope.saveRemote : explicitSync;
++  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
++  const writer = useMemo(
++    () => sync ? createDebouncedSync(sync, delay, scope.current) : null,
++    [sync, delay, scope],
++  );
++  useLayoutEffect(() => () => writer?.cancel(), [writer]);
++  return {
++    status, canSync: writer !== null,
++    save() {
++      if (!scope.current() || !scope.userId || !writer) return;
++      writer.schedule(scope.userId, buildLocalSnapshot(scope.store), setStatus);
++    },
++  };
++}
+diff --git a/web/src/lib/progressSync.ts b/web/src/lib/progressSync.ts
+index 97ae824..1f9e89b 100644
+--- a/web/src/lib/progressSync.ts
++++ b/web/src/lib/progressSync.ts
+@@ -99,25 +99,32 @@ export type SyncClient = {
+ export function createDebouncedSync(
+   client: SyncClient,
+   delayMs = 1500,
++  current = () => true,
+ ): {
+   schedule: (userId: string, snap: LearningProgressSnapshot, onStatus?: (s: 'saving' | 'saved' | 'error') => void) => void;
+   cancel: () => void;
+ } {
+   let timer: ReturnType<typeof setTimeout> | null = null;
++  let generation = 0;
+ 
+   return {
+     schedule(userId, snap, onStatus) {
++      if (!current()) return;
+       if (timer) clearTimeout(timer);
++      const own = ++generation;
++      const active = () => generation === own && current();
+       onStatus?.('saving');
+       timer = setTimeout(() => {
+         timer = null;
++        if (!active()) return;
+         client.upsertProgress(userId, snap).then(
+-          () => onStatus?.('saved'),
+-          () => onStatus?.('error'),
++          () => { if (active()) onStatus?.('saved'); },
++          () => { if (active()) onStatus?.('error'); },
+         );
+       }, delayMs);
+     },
+     cancel() {
++      generation++;
+       if (timer) {
+         clearTimeout(timer);
+         timer = null;
+diff --git a/web/src/lib/supabaseProgress.ts b/web/src/lib/supabaseProgress.ts
+index b4d546c..472edc6 100644
+--- a/web/src/lib/supabaseProgress.ts
++++ b/web/src/lib/supabaseProgress.ts
+@@ -15,16 +15,7 @@ export type ProgressStore = Pick<Storage, 'getItem' | 'setItem'>;
+ 
+ const UPDATED_AT_KEY = 'co-vua:progress-updated-at';
+ 
+-const mergeListeners = new Set<(snap: LearningProgressSnapshot) => void>();
+-
+-export function onProgressMerged(listener: (snap: LearningProgressSnapshot) => void): () => void {
+-  mergeListeners.add(listener);
+-  return () => {
+-    mergeListeners.delete(listener);
+-  };
+-}
+-
+-export function loadProgressUpdatedAt(store: ProgressStore = localStorage): string | null {
++export function loadProgressUpdatedAt(store: ProgressStore): string | null {
+   try {
+     const raw = store.getItem(UPDATED_AT_KEY);
+     if (!raw) return null;
+@@ -35,7 +26,7 @@ export function loadProgressUpdatedAt(store: ProgressStore = localStorage): stri
+ }
+ 
+ export function touchProgressUpdatedAt(
+-  store: ProgressStore = localStorage,
++  store: ProgressStore,
+   iso: string = new Date().toISOString(),
+ ): string {
+   try {
+@@ -46,7 +37,7 @@ export function touchProgressUpdatedAt(
+   return iso;
+ }
+ 
+-export function buildLocalSnapshot(store: ProgressStore = localStorage): LearningProgressSnapshot {
++export function buildLocalSnapshot(store: ProgressStore): LearningProgressSnapshot {
+   const puzzle = loadPuzzleProgress(store);
+   const course = loadCourseProgress(store);
+   const updatedAt = loadProgressUpdatedAt(store) ?? new Date(0).toISOString();
+@@ -63,7 +54,7 @@ export function buildLocalSnapshot(store: ProgressStore = localStorage): Learnin
+ 
+ export function applySnapshotToLocal(
+   snap: LearningProgressSnapshot,
+-  store: ProgressStore = localStorage,
++  store: ProgressStore,
+ ): void {
+   savePuzzleProgress(store, {
+     rating: snap.puzzleRating,
+@@ -78,52 +69,85 @@ export function applySnapshotToLocal(
+   touchProgressUpdatedAt(store, snap.updatedAt);
+ }
+ 
+-export function createSupabaseSyncClient(client: SupabaseClient | null = supabase): SyncClient | null {
++type OwnerFence = { userId: string; current: () => boolean; signal: () => AbortSignal };
++
++export function createSupabaseSyncClient(client: SupabaseClient | null = supabase, fence?: OwnerFence): SyncClient | null {
+   if (!client || typeof client.from !== 'function') return null;
++  const sdk = client;
++
++  function assertCurrent(userId: string, signal?: AbortSignal) {
++    if (fence && (fence.userId !== userId || !fence.current() || signal?.aborted)) {
++      throw new Error('Learning session changed');
++    }
++  }
++
++  async function ownerRequest(userId: string) {
++    if (!fence) return null;
++    const signal = fence.signal();
++    assertCurrent(userId, signal);
++    const { data, error } = await sdk.auth.getSession();
++    assertCurrent(userId, signal);
++    const session = data.session;
++    if (error || session?.user.id !== userId || !session.access_token) throw new Error('Learning session unavailable');
++    return { signal, token: session.access_token };
++  }
+ 
+   return {
+     async fetchProgress(userId: string): Promise<LearningProgressSnapshot | null> {
+-      const { data, error } = await client
++      const owner = await ownerRequest(userId);
++      assertCurrent(userId, owner?.signal);
++      const query = sdk
+         .from('learning_progress')
+-        .select('*')
+-        .eq('user_id', userId)
+-        .maybeSingle();
++        .select('user_id,puzzle_rating,puzzle_streak,puzzle_best_streak,solved_puzzle_ids,failed_puzzle_ids,completed_lesson_ids,updated_at')
++        .eq('user_id', userId);
++      if (owner) query.setHeader('Authorization', `Bearer ${owner.token}`).abortSignal(owner.signal);
++      const { data, error } = await query.maybeSingle();
++      assertCurrent(userId, owner?.signal);
+       if (error) throw error;
+-      if (!data || typeof (data as Record<string, unknown>).puzzle_rating !== 'number') return null;
++      if (!data || data.user_id !== userId || typeof data.puzzle_rating !== 'number') return null;
+       return rowToSnapshot(data as LearningProgressRow);
+     },
+ 
+     async upsertProgress(userId: string, snap: LearningProgressSnapshot): Promise<void> {
+-      const table = client.from('learning_progress') as unknown as {
+-        upsert?: (row: LearningProgressRow, opts?: { onConflict?: string }) => Promise<{ error: unknown }>;
+-      };
++      const owner = await ownerRequest(userId);
++      assertCurrent(userId, owner?.signal);
++      const table = sdk.from('learning_progress');
+       if (typeof table.upsert !== 'function') return;
+-      const { error } = await table.upsert(snapshotToRow(userId, snap), { onConflict: 'user_id' });
++      const query = table.upsert(snapshotToRow(userId, snap), { onConflict: 'user_id' });
++      // Explicit owner bearer prevents a shared SDK from substituting a newer account's token at dispatch.
++      if (owner) query.setHeader('Authorization', `Bearer ${owner.token}`).abortSignal(owner.signal);
++      const { error } = await query;
++      assertCurrent(userId, owner?.signal);
+       if (error) throw error;
+     },
+   };
+ }
+ 
++/** The generic helper can explicitly merge a caller-provided store. App always passes its owned scope, read-only on login. */
+ export async function syncLearningProgressOnLogin(
+   userId: string,
+-  opts?: {
++  opts: {
+     client?: SupabaseClient | null;
+     syncClient?: SyncClient | null;
+-    store?: ProgressStore;
++    store: ProgressStore;
+     signal?: AbortSignal;
++    current?: () => boolean;
++    notify?: () => void;
++    readOnly?: boolean;
+   },
+ ): Promise<LearningProgressSnapshot> {
+-  const store = opts?.store ?? localStorage;
+-  const syncClient = opts?.syncClient !== undefined ? opts.syncClient : createSupabaseSyncClient(opts?.client);
+-  if (!syncClient || !userId || opts?.signal?.aborted) return buildLocalSnapshot(store);
++  const { store } = opts;
++  const syncClient = opts.syncClient !== undefined ? opts.syncClient : createSupabaseSyncClient(opts.client);
++  const current = () => !opts.signal?.aborted && (opts.current?.() ?? true);
++  if (!syncClient || !userId || !current()) return buildLocalSnapshot(store);
+ 
+   const cloud = await syncClient.fetchProgress(userId);
+   const local = buildLocalSnapshot(store);
+-  if (opts?.signal?.aborted) return local;
++  if (!current()) return local;
+   const merged = mergeLearningProgress(local, cloud);
+   applySnapshotToLocal(merged, store);
+-  for (const listener of mergeListeners) listener(merged);
+-  if (!cloud || !progressMatches(merged, cloud)) {
++  opts.notify?.();
++  if (!opts.readOnly && current() && (!cloud || !progressMatches(merged, cloud))) {
+     await syncClient.upsertProgress(userId, merged);
+   }
+   return merged;
+diff --git a/web/src/puzzles/PuzzleGame.tsx b/web/src/puzzles/PuzzleGame.tsx
+index 8d7796b..d724032 100644
+--- a/web/src/puzzles/PuzzleGame.tsx
++++ b/web/src/puzzles/PuzzleGame.tsx
+@@ -5,16 +5,10 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
+ import { playMove, type Promotion, replay } from 'shared';
+ import { classifyChessMoveSfx, useSfxSkin } from '../audio/chessSfx';
+ import { playSfx } from '../audio/soundManager';
+-import { loadCourseProgress } from '../courses/storage';
+ import GameBoard from '../game/GameBoard';
+-import { createDebouncedSync, type LearningProgressSnapshot, type SyncClient } from '../lib/progressSync';
+-import { supabase } from '../lib/supabase';
+-import {
+-  createSupabaseSyncClient,
+-  loadProgressUpdatedAt,
+-  onProgressMerged,
+-  touchProgressUpdatedAt,
+-} from '../lib/supabaseProgress';
++import type { SyncClient } from '../lib/progressSync';
++import { useLearningScope, useLearningWriter, useProgressSnapshot } from '../lib/learningScope';
++import { touchProgressUpdatedAt } from '../lib/supabaseProgress';
+ import ClassicMatch from '../ui/ClassicMatch';
+ import GameIcon from '../ui/GameIcon';
+ import {
+@@ -46,7 +40,6 @@ type Props = {
+ export default function PuzzleGame({
+   puzzles = PUZZLES,
+   userId = null,
+-  client = supabase,
+   syncClient,
+   syncDelayMs = 1500,
+ }: Props) {
+@@ -56,17 +49,13 @@ export default function PuzzleGame({
+   const moveToken = useRef(0);
+   const tabsId = useId();
+ 
+-  const [progress, setProgress] = useState(() => loadPuzzleProgress(localStorage));
+-  const [syncStatus, setSyncStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+-  const [syncRev, setSyncRev] = useState(0);
+-  const activeSyncClient = useMemo(
+-    () => (syncClient !== undefined ? syncClient : createSupabaseSyncClient(client)),
+-    [syncClient, client],
+-  );
+-  const debouncedSync = useMemo(
+-    () => (activeSyncClient ? createDebouncedSync(activeSyncClient, syncDelayMs) : null),
+-    [activeSyncClient, syncDelayMs],
+-  );
++  const scope = useLearningScope(userId);
++  const snapshot = useProgressSnapshot(scope);
++  const progress: PuzzleProgress = {
++    rating: snapshot.puzzleRating, streak: snapshot.puzzleStreak, bestStreak: snapshot.puzzleBestStreak,
++    solvedIds: snapshot.solvedPuzzleIds, failedIds: snapshot.failedPuzzleIds,
++  };
++  const writer = useLearningWriter(scope, syncClient, syncDelayMs);
+   const [mode, setMode] = useState<PuzzleMode>('practice');
+   const [theme, setTheme] = useState<PuzzleTheme | 'all'>('all');
+   const [tier, setTier] = useState<DifficultyTier>('all');
+@@ -137,27 +126,12 @@ export default function PuzzleGame({
+     });
+   }
+ 
+-  useEffect(() => savePuzzleProgress(localStorage, progress), [progress]);
+-  useEffect(() => onProgressMerged(() => setProgress(loadPuzzleProgress(localStorage))), []);
+-  useEffect(() => () => debouncedSync?.cancel(), [debouncedSync]);
+-  useEffect(() => {
+-    if (syncRev === 0 || !userId || !debouncedSync) return;
+-    const snap: LearningProgressSnapshot = {
+-      puzzleRating: progress.rating,
+-      puzzleStreak: progress.streak,
+-      puzzleBestStreak: progress.bestStreak,
+-      solvedPuzzleIds: progress.solvedIds,
+-      failedPuzzleIds: progress.failedIds,
+-      completedLessonIds: loadCourseProgress(localStorage).completedIds,
+-      updatedAt: loadProgressUpdatedAt(localStorage) ?? new Date().toISOString(),
+-    };
+-    debouncedSync.schedule(userId, snap, setSyncStatus);
+-  }, [syncRev, userId, debouncedSync]);
+-
+   function commitProgress(updater: (prev: PuzzleProgress) => PuzzleProgress) {
+-    setProgress(updater);
+-    touchProgressUpdatedAt(localStorage);
+-    setSyncRev((r) => r + 1);
++    if (!scope.current()) return;
++    savePuzzleProgress(scope.store, updater(loadPuzzleProgress(scope.store)));
++    touchProgressUpdatedAt(scope.store);
++    scope.changed();
++    writer.save();
+   }
+   useEffect(
+     () => () => {
+@@ -452,11 +426,11 @@ export default function PuzzleGame({
+               <span>{t('puzzleGame.bestStreak')} <strong>{progress.bestStreak}</strong></span>
+             </div>
+ 
+-            {userId && (
+-              <div className="wcpz-sync" role="status" data-status={activeSyncClient ? syncStatus : 'offline'}>
+-                {!activeSyncClient || syncStatus === 'error'
++            {scope.userId && (
++              <div className="wcpz-sync" role="status" data-status={writer.canSync ? writer.status : 'offline'}>
++                {!writer.canSync || writer.status === 'error'
+                   ? t('puzzleGame.savedLocallyOffline')
+-                  : syncStatus === 'saving'
++                  : writer.status === 'saving'
+                     ? t('puzzleGame.saving')
+                     : t('puzzleGame.synced')}
+               </div>
+diff --git a/web/src/ui/PlayHubs.tsx b/web/src/ui/PlayHubs.tsx
+index 909501d..3c127e7 100644
+--- a/web/src/ui/PlayHubs.tsx
++++ b/web/src/ui/PlayHubs.tsx
+@@ -1,13 +1,10 @@
+ /** Trang gộp chế độ: Chơi với bot (/bot), Chơi 2 người (/local) và Học (/learn). */
+-import { useEffect, useState } from 'react';
+ import { Link } from 'react-router';
+ import { useLocale } from '../i18n/LocaleProvider';
+ import type { MessageKey } from '../i18n/messages/vi';
+ import { LESSONS } from '../courses/data';
+-import { loadCourseProgress } from '../courses/storage';
+-import { onProgressMerged } from '../lib/supabaseProgress';
++import { useLearningScope, useProgressSnapshot } from '../lib/learningScope';
+ import { PUZZLES } from '../puzzles/data';
+-import { loadPuzzleProgress } from '../puzzles/storage';
+ import { Icon } from './components';
+ import './hubs.css';
+ 
+@@ -130,22 +127,11 @@ export function TwoPlayerHub({ guest = false }: { guest?: boolean }) {
+   );
+ }
+ 
+-function readLearnProgress() {
+-  try {
+-    return {
+-      puzzles: loadPuzzleProgress(localStorage).solvedIds.length,
+-      lessons: loadCourseProgress(localStorage).completedIds.length,
+-    };
+-  } catch {
+-    return { puzzles: 0, lessons: 0 };
+-  }
+-}
+-
+ /** /learn: Puzzle và Khóa học chung một chỗ. */
+ export function LearnHub() {
+   const { t } = useLocale();
+-  const [progress, setProgress] = useState(readLearnProgress);
+-  useEffect(() => onProgressMerged(() => setProgress(readLearnProgress())), []);
++  const snapshot = useProgressSnapshot(useLearningScope());
++  const progress = { puzzles: snapshot.solvedPuzzleIds.length, lessons: snapshot.completedLessonIds.length };
+   return (
+     <section className="wch-hub" aria-labelledby="learn-title">
+       <header>

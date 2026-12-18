@@ -1,0 +1,23 @@
+coordinator=7a57883d4cede5001ab09878ce37d2f48ebe8f4e
+base_tree=9488e6029a32b4801474292bf529146c6e0e7b11
+runtime_tree=4a9ec815a360bd0750d8b13fd950c8de05a514ac
+combined_tree=a6bf1ade1ca8e338d4dba8d34bf38b4c0941e907
+fresh_Git_index_apply_both=PASS
+original_tests_changed=0
+sql_server_shared_lockfile_changed=0
+files:
+web/src/App.tsx
+web/src/app/useAccount.ts
+web/src/courses/CoursePage.tsx
+web/src/events/EventsModal.tsx
+web/src/events/EventsPage.tsx
+web/src/events/data.ts
+web/src/guide/LobbyShowcaseStrip.tsx
+web/src/lib/learningScope.qa.test.tsx
+web/src/lib/learningScope.tsx
+web/src/lib/progressSync.ts
+web/src/lib/supabaseProgress.ts
+web/src/puzzles/PuzzleGame.tsx
+web/src/ui/PlayHubs.tsx
+63c5c12b9b87c6034637c6ceee742a44024fe5e688c99e091fe8bb1eb471e805  web-f1-learning-scope-test-only.patch
+797a39ef3947000a95ba3ae52e9fa0ee9247fa292473f0d39d6323ad822b0ace  web-f1-learning-scope.patch
