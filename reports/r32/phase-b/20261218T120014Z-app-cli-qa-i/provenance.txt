@@ -1,0 +1,16 @@
+assignment=56707217095552dbc80dd72430c338d5e1534b22
+web_baseline=9488e6029a32b4801474292bf529146c6e0e7b11
+F1_source=4a9ec815a360bd0750d8b13fd950c8de05a514ac
+F1_with_tests=a6bf1ade1ca8e338d4dba8d34bf38b4c0941e907
+F1a_source=443e17b410d0d22b09763f71a4798e402f466b44
+F1a_with_tests=049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+DB34=80a38eae8251ca3435fd6af0d0e383e0adc9836c
+migrations=34
+chrome_windows=159.0.8154.60
+gotrue=2.199.0
+postgrest=16.7
+postgres=17.12
+F1_F1a_apply_check_and_trees=PASS
+APP_I1_build=PASS
+APP_I1_cleanup=owned_containers_network_bridge_removed
+existing_staging_db_after_APP_I1=healthy

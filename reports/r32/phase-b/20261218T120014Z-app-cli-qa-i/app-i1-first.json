@@ -1,0 +1,21 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "migrations": 34,
+  "plan": {
+    "subjects": 4,
+    "blockActions": 1,
+    "blockedServiceCalls": 6,
+    "blockedSearchReads": 2,
+    "unblockedNonfriendControls": 4,
+    "blockedPairHistory": 2,
+    "blockedPairOldInvites": 2,
+    "uiBlockedRoles": 2,
+    "forcedUiActions": 0
+  },
+  "checks": [],
+  "blockedAt": "synthetic subjects via real GoTrue",
+  "errorType": "Error",
+  "nativePostgrestCalls": 0,
+  "finished": false
+}

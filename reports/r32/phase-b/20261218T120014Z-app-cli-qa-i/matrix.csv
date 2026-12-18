@@ -1,0 +1,42 @@
+group,run,check,status,evidence
+APP-I1,final,nonfriend-CD-send_direct_message,PASS,app-i1.json
+APP-I1,final,nonfriend-CD-send_match_invite,PASS,app-i1.json
+APP-I1,final,nonfriend-DC-send_direct_message,PASS,app-i1.json
+APP-I1,final,nonfriend-DC-send_match_invite,PASS,app-i1.json
+APP-I1,final,control-friend-requests-two-directions,PASS,app-i1.json
+APP-I1,final,friend-CD-send_direct_message,PASS,app-i1.json
+APP-I1,final,friend-CD-send_match_invite,PASS,app-i1.json
+APP-I1,final,friend-DC-send_direct_message,PASS,app-i1.json
+APP-I1,final,friend-DC-send_match_invite,PASS,app-i1.json
+APP-I1,final,normal-block-with-old-activity,PASS,app-i1.json
+APP-I1,final,blocked-AB-send_friend_request,PASS,app-i1.json
+APP-I1,final,blocked-AB-send_direct_message,PASS,app-i1.json
+APP-I1,final,blocked-AB-send_match_invite,PASS,app-i1.json
+APP-I1,final,blocked-BA-send_friend_request,PASS,app-i1.json
+APP-I1,final,blocked-BA-send_direct_message,PASS,app-i1.json
+APP-I1,final,blocked-BA-send_match_invite,PASS,app-i1.json
+APP-I1,final,native-search-and-history-AB,PASS,app-i1.json
+APP-I1,final,native-search-and-history-BA,PASS,app-i1.json
+APP-I1,final,ui-search-AB,PASS,app-i1.json
+APP-I1,final,ui-search-BA,PASS,app-i1.json
+APP-I1,final,ui-search-CD,PASS,app-i1.json
+APP-I1,final,ui-search-DC,PASS,app-i1.json
+APP-I1,final,blocked-pair-final,PASS,app-i1.json
+APP-I1,initial,fixture-snapshot-before-contact-cases,NOT RUN,app-i1-first.json
+APP-I1,layer-limit,blocked-new-writes-via-UI-and-gateway,NOT RUN,app-i1.json
+APP-I2,initial,lane-stopped,NOT RUN,app-i-shop-initial.json
+APP-I3,initial,lane-stopped,NOT RUN,app-i-shop-initial.json
+APP-I2,gateway-diagnostic,lane-stopped,NOT RUN,app-i-shop-gateway-not-run.json
+APP-I3,gateway-diagnostic,lane-stopped,NOT RUN,app-i-shop-gateway-not-run.json
+APP-I2,final,natural-cadence-preflight,PASS,app-i-shop.json
+APP-I2,final,native-commit,PASS,app-i-shop.json
+APP-I2,final,pause-after-native-commit,PASS,app-i-shop.json
+APP-I2,final,pre-deadline-observation,PASS,app-i-shop.json
+APP-I2,final,browser-original-receipt,NOT RUN,app-i-shop.json
+APP-I2,final,native-accounting-once,PASS,app-i-shop.json
+APP-I3,final,native-commit,PASS,app-i-shop.json
+APP-I3,final,pause-after-native-commit,PASS,app-i-shop.json
+APP-I3,final,application-request-ended,PASS,app-i-shop.json
+APP-I3,final,pending-read-only-recovery,PASS,app-i-shop.json
+APP-I3,final,read-only-same-receipt,PASS,app-i-shop.json
+APP-I3,final,native-accounting-once,PASS,app-i-shop.json

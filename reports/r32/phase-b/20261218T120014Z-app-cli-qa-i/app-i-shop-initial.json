@@ -1,0 +1,37 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "lane": "I2",
+      "id": "lane-stopped",
+      "status": "NOT RUN",
+      "stage": "preparation",
+      "type": "QA"
+    },
+    {
+      "lane": "I3",
+      "id": "lane-stopped",
+      "status": "NOT RUN",
+      "stage": "preparation",
+      "type": "QA"
+    }
+  ],
+  "events": [],
+  "visuals": [],
+  "chrome": "159.0.8154.60",
+  "I2": {
+    "stopped": {
+      "stage": "preparation",
+      "type": "QA"
+    }
+  },
+  "I3": {
+    "stopped": {
+      "stage": "preparation",
+      "type": "QA"
+    }
+  },
+  "finished": true
+}

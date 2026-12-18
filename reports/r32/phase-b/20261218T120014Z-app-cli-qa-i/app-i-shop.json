@@ -1,0 +1,306 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "lane": "I2",
+      "id": "natural-cadence-preflight",
+      "status": "PASS",
+      "observations": 2,
+      "measuredIntervalMs": 20028,
+      "estimatedNextPollMs": 4484,
+      "buyStillEnabled": true
+    },
+    {
+      "lane": "I2",
+      "id": "native-commit",
+      "status": "PASS",
+      "http": 200,
+      "sameReceiptId": true,
+      "forwarded": 1,
+      "atMs": 557
+    },
+    {
+      "lane": "I2",
+      "id": "pause-after-native-commit",
+      "status": "PASS",
+      "confirmedPausedRevision": 2,
+      "atMs": 852
+    },
+    {
+      "lane": "I2",
+      "id": "pre-deadline-observation",
+      "status": "PASS",
+      "releaseMs": 4689,
+      "pausedBrowserMs": 4436,
+      "lockedSeen": true,
+      "dialogClosedBeforeRelease": true
+    },
+    {
+      "lane": "I2",
+      "id": "browser-original-receipt",
+      "status": "NOT RUN",
+      "browserNativeHttp": 200,
+      "receipt": true,
+      "wallet": 60000,
+      "aborted": false
+    },
+    {
+      "lane": "I2",
+      "id": "native-accounting-once",
+      "status": "PASS",
+      "wallet": 28000,
+      "ledgerAdded": 1,
+      "delta": -32000,
+      "items": 6,
+      "skins": 1,
+      "forwarded": 1
+    },
+    {
+      "lane": "I3",
+      "id": "native-commit",
+      "status": "PASS",
+      "http": 200,
+      "sameReceiptId": true,
+      "forwarded": 1,
+      "atMs": 171
+    },
+    {
+      "lane": "I3",
+      "id": "pause-after-native-commit",
+      "status": "PASS",
+      "confirmedPausedRevision": 4,
+      "atMs": 477
+    },
+    {
+      "lane": "I3",
+      "id": "application-request-ended",
+      "status": "PASS",
+      "abort": [
+        {
+          "ms": 10143,
+          "type": "TimeoutError"
+        }
+      ],
+      "browser": [
+        {
+          "ms": 10146,
+          "event": "requestfailed",
+          "kind": "aborted",
+          "http": null
+        }
+      ],
+      "releasedMs": 10145
+    },
+    {
+      "lane": "I3",
+      "id": "pending-read-only-recovery",
+      "status": "PASS",
+      "pendingSeenBeforeRecovery": true
+    },
+    {
+      "lane": "I3",
+      "id": "read-only-same-receipt",
+      "status": "PASS",
+      "receiptReads": 1,
+      "readsAfterReload": 1,
+      "matchedOriginalId": true,
+      "ui": {
+        "receipt": true,
+        "wallet": 28000,
+        "paused": true
+      },
+      "ordinaryReload": true
+    },
+    {
+      "lane": "I3",
+      "id": "native-accounting-once",
+      "status": "PASS",
+      "wallet": 28000,
+      "ledgerAdded": 1,
+      "delta": -32000,
+      "items": 6,
+      "skins": 1,
+      "forwarded": 1
+    }
+  ],
+  "events": [],
+  "visuals": [],
+  "chrome": "159.0.8154.60",
+  "I2": {
+    "before": {
+      "dialog": true,
+      "buy": true,
+      "locked": false,
+      "paused": false,
+      "pending": false,
+      "receipt": false,
+      "wallet": 60000,
+      "t": 1797595582254
+    },
+    "timeline": {
+      "releasedMs": 4689,
+      "mode": [
+        {
+          "ms": 4436,
+          "http": 200,
+          "mode": "paused",
+          "rev": 2
+        }
+      ],
+      "frames": [
+        {
+          "ms": -54610,
+          "dialog": true,
+          "buy": true,
+          "locked": false,
+          "paused": false,
+          "pending": false,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 43,
+          "dialog": true,
+          "buy": true,
+          "locked": true,
+          "paused": false,
+          "pending": false,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 67,
+          "dialog": true,
+          "buy": true,
+          "locked": true,
+          "paused": false,
+          "pending": true,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 4444,
+          "dialog": true,
+          "buy": true,
+          "locked": true,
+          "paused": true,
+          "pending": true,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 4453,
+          "dialog": true,
+          "buy": false,
+          "locked": false,
+          "paused": true,
+          "pending": true,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 4462,
+          "dialog": false,
+          "buy": false,
+          "locked": false,
+          "paused": true,
+          "pending": true,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 4702,
+          "dialog": false,
+          "buy": false,
+          "locked": false,
+          "paused": true,
+          "pending": false,
+          "receipt": true,
+          "wallet": 60000
+        }
+      ],
+      "checkout": [
+        {
+          "ms": 4699,
+          "event": "browser-http",
+          "http": 200
+        }
+      ]
+    }
+  },
+  "I3": {
+    "before": {
+      "dialog": true,
+      "buy": true,
+      "locked": false,
+      "paused": false,
+      "pending": false,
+      "receipt": false,
+      "wallet": 60000,
+      "t": 1797595646011
+    },
+    "timeline": {
+      "releasedMs": 10145,
+      "mode": [
+        {
+          "ms": 10918,
+          "http": 200,
+          "mode": "paused",
+          "rev": 4
+        }
+      ],
+      "frames": [
+        {
+          "ms": -4,
+          "dialog": true,
+          "buy": true,
+          "locked": false,
+          "paused": false,
+          "pending": false,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 126,
+          "dialog": true,
+          "buy": true,
+          "locked": true,
+          "paused": false,
+          "pending": false,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 146,
+          "dialog": true,
+          "buy": true,
+          "locked": true,
+          "paused": false,
+          "pending": true,
+          "receipt": false,
+          "wallet": 60000
+        },
+        {
+          "ms": 10150,
+          "dialog": true,
+          "buy": false,
+          "locked": false,
+          "paused": false,
+          "pending": true,
+          "receipt": false,
+          "wallet": 60000
+        }
+      ],
+      "checkout": [
+        {
+          "ms": 10146,
+          "event": "requestfailed",
+          "kind": "aborted"
+        }
+      ]
+    }
+  },
+  "finished": true
+}
