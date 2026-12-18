@@ -12,10 +12,10 @@ function withDeficit(piece: Piece, next: number, ply: number): Piece {
 export function appliedCold(piece:Piece, source:Source, ply:number):Piece {
   const n=piece.snowRapid??0;
   if(n===0) {
-    // Only a fresh Hạ Nhiệt / Băng Lạnh application adds to a pre-existing deficit.
-    // Snow owns its per-owner pulse; a wall by itself is not a new chill application.
+    // Credit an externally applied chill OR freeze, never the freeze produced by
+    // withDeficit itself. Snow sampling has its own per-owner pulse.
     const deficit=piece.snowDeficit??0;
-    return deficit>0 && (source==='card' || source==='chill')
+    return deficit>0 && (source==='card' || source==='chill' || source==='wall')
       ? withDeficit(piece,deficit+1,ply) : piece;
   }
   if(n>=3 || piece.snowRapidAt===ply || (source==='card' && n!==1)) return piece;

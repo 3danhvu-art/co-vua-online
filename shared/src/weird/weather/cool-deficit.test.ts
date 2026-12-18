@@ -59,8 +59,8 @@ for(const flip of [false,true]) describe('Hạ Nhiệt stack correction '+(flip?
    const s=world({snowRapid:2},true,'d4','e4');const r=go(s,'d4','e4');expect(piece(r.state,'e4')).toBeNull();
    expect(r.events.filter(e=>e.type==='coldDeath')).toHaveLength(1);
  });
- it('new chill wave differs from an unchanged tile or separate non-chill wall',()=>{
-   for(const [wave,tile,expected] of [['chill',undefined,3],[undefined,'d4',2],['wall',undefined,2],['snow',undefined,2]] as const){
+ it('new external chill/freeze wave differs from a lingering tile or snow cast',()=>{
+   for(const [wave,tile,expected] of [['chill',undefined,3],[undefined,'d4',2],['wall',undefined,3],['snow',undefined,2]] as const){
      const s=world({snowDeficit:2},true,'d4',tile,wave);const p=piece(go(s,'a2','a3').state);
      expect(p.snowDeficit).toBe(expected);
    }

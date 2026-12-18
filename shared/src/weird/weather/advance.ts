@@ -50,8 +50,10 @@ export function advanceWeather(state: State, project = false, before?: Pick<Weir
     tick.board.forEach((p,i)=>{
       if(!p || (!p.snowRapid && !p.snowDeficit)) return;
       for(const skill of ['wall','chill','snow'] as const) {
-        if((p.snowRapid || skill==='chill') && has(tiles,i,skill) && (before.board[i]?.id!==p.id || !has(prev,i,skill))) {
-          if(skill==='wall' || !ice.has(i)) naturalCold(tick,i,skill,before.weather?.ply??state.weather!.ply);
+        if((skill!=='snow' || p.snowRapid) && has(tiles,i,skill) && (before.board[i]?.id!==p.id || !has(prev,i,skill))) {
+          // Dời Ô can bring a fresh external wall to a previously unfrozen piece.
+          // A previously frozen occupant is immune to other effects (including a wall moved over it).
+          if(skill==='wall' ? !before.board[i]?.snowFrozen : !ice.has(i)) naturalCold(tick,i,skill,before.weather?.ply??state.weather!.ply);
           break;
         }
       }
