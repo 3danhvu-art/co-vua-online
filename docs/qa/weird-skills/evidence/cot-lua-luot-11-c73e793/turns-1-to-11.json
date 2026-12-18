@@ -1,0 +1,603 @@
+{
+  "commit": "c73e793a6e47193c19de88d62be3b94d5d4edf76",
+  "fixtures": [
+    {
+      "id": "owner-white",
+      "fen": "7k/p7/8/8/3R4/8/P7/K7 b - - 15 7",
+      "focus": "d4",
+      "seed": 17,
+      "weather": {
+        "kind": "lava",
+        "ply": 12,
+        "next": 999,
+        "rng": 17
+      },
+      "firstAction": {
+        "from": "a7",
+        "to": "a6"
+      },
+      "stagedSquares": [
+        "d4",
+        "c4",
+        "e4",
+        "f4"
+      ],
+      "steps": [
+        {
+          "ownerTurn": 1,
+          "expected": {
+            "burn": 4,
+            "age": 1,
+            "sharedPly": 13,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 4,
+            "age": 1,
+            "sharedPly": 13,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "a1",
+              "to": "b1"
+            },
+            {
+              "from": "h8",
+              "to": "g8"
+            }
+          ],
+          "burnAfterOwnersAction": 4
+        },
+        {
+          "ownerTurn": 2,
+          "expected": {
+            "burn": 4,
+            "age": 2,
+            "sharedPly": 15,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 4,
+            "age": 2,
+            "sharedPly": 15,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "b1",
+              "to": "a1"
+            },
+            {
+              "from": "g8",
+              "to": "h8"
+            }
+          ],
+          "burnAfterOwnersAction": 4
+        },
+        {
+          "ownerTurn": 3,
+          "expected": {
+            "burn": 3,
+            "age": 3,
+            "sharedPly": 17,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 3,
+            "age": 3,
+            "sharedPly": 17,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "a1",
+              "to": "b1"
+            },
+            {
+              "from": "h8",
+              "to": "g8"
+            }
+          ],
+          "burnAfterOwnersAction": 3
+        },
+        {
+          "ownerTurn": 4,
+          "expected": {
+            "burn": 3,
+            "age": 4,
+            "sharedPly": 19,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 3,
+            "age": 4,
+            "sharedPly": 19,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "b1",
+              "to": "a1"
+            },
+            {
+              "from": "g8",
+              "to": "h8"
+            }
+          ],
+          "burnAfterOwnersAction": 3
+        },
+        {
+          "ownerTurn": 5,
+          "expected": {
+            "burn": 3,
+            "age": 5,
+            "sharedPly": 21,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 3,
+            "age": 5,
+            "sharedPly": 21,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "a1",
+              "to": "b1"
+            },
+            {
+              "from": "h8",
+              "to": "g8"
+            }
+          ],
+          "burnAfterOwnersAction": 3
+        },
+        {
+          "ownerTurn": 6,
+          "expected": {
+            "burn": 2,
+            "age": 6,
+            "sharedPly": 23,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 2,
+            "age": 6,
+            "sharedPly": 23,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "b1",
+              "to": "a1"
+            },
+            {
+              "from": "g8",
+              "to": "h8"
+            }
+          ],
+          "burnAfterOwnersAction": 2
+        },
+        {
+          "ownerTurn": 7,
+          "expected": {
+            "burn": 2,
+            "age": 7,
+            "sharedPly": 25,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 2,
+            "age": 7,
+            "sharedPly": 25,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "a1",
+              "to": "b1"
+            },
+            {
+              "from": "h8",
+              "to": "g8"
+            }
+          ],
+          "burnAfterOwnersAction": 2
+        },
+        {
+          "ownerTurn": 8,
+          "expected": {
+            "burn": 2,
+            "age": 8,
+            "sharedPly": 27,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 2,
+            "age": 8,
+            "sharedPly": 27,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "b1",
+              "to": "a1"
+            },
+            {
+              "from": "g8",
+              "to": "h8"
+            }
+          ],
+          "burnAfterOwnersAction": 2
+        },
+        {
+          "ownerTurn": 9,
+          "expected": {
+            "burn": 1,
+            "age": 9,
+            "sharedPly": 29,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 1,
+            "age": 9,
+            "sharedPly": 29,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "a1",
+              "to": "b1"
+            },
+            {
+              "from": "h8",
+              "to": "g8"
+            }
+          ],
+          "burnAfterOwnersAction": 1
+        },
+        {
+          "ownerTurn": 10,
+          "expected": {
+            "burn": 1,
+            "age": null,
+            "sharedPly": 31,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 1,
+            "age": null,
+            "sharedPly": 31,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "b1",
+              "to": "a1"
+            },
+            {
+              "from": "g8",
+              "to": "h8"
+            }
+          ],
+          "burnAfterOwnersAction": 1
+        },
+        {
+          "ownerTurn": 11,
+          "expected": {
+            "burn": 0,
+            "age": null,
+            "sharedPly": 33,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 0,
+            "age": null,
+            "sharedPly": 33,
+            "burned": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "owner-black",
+      "fen": "7k/p7/8/3r4/8/8/P7/K7 w - - 15 7",
+      "focus": "d5",
+      "seed": 17,
+      "weather": {
+        "kind": "lava",
+        "ply": 12,
+        "next": 999,
+        "rng": 17
+      },
+      "firstAction": {
+        "from": "a2",
+        "to": "a3"
+      },
+      "stagedSquares": [
+        "d5",
+        "c4",
+        "e4",
+        "f4"
+      ],
+      "steps": [
+        {
+          "ownerTurn": 1,
+          "expected": {
+            "burn": 4,
+            "age": 1,
+            "sharedPly": 13,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 4,
+            "age": 1,
+            "sharedPly": 13,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "h8",
+              "to": "g8"
+            },
+            {
+              "from": "a1",
+              "to": "b1"
+            }
+          ],
+          "burnAfterOwnersAction": 4
+        },
+        {
+          "ownerTurn": 2,
+          "expected": {
+            "burn": 4,
+            "age": 2,
+            "sharedPly": 15,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 4,
+            "age": 2,
+            "sharedPly": 15,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "g8",
+              "to": "h8"
+            },
+            {
+              "from": "b1",
+              "to": "a1"
+            }
+          ],
+          "burnAfterOwnersAction": 4
+        },
+        {
+          "ownerTurn": 3,
+          "expected": {
+            "burn": 3,
+            "age": 3,
+            "sharedPly": 17,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 3,
+            "age": 3,
+            "sharedPly": 17,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "h8",
+              "to": "g8"
+            },
+            {
+              "from": "a1",
+              "to": "b1"
+            }
+          ],
+          "burnAfterOwnersAction": 3
+        },
+        {
+          "ownerTurn": 4,
+          "expected": {
+            "burn": 3,
+            "age": 4,
+            "sharedPly": 19,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 3,
+            "age": 4,
+            "sharedPly": 19,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "g8",
+              "to": "h8"
+            },
+            {
+              "from": "b1",
+              "to": "a1"
+            }
+          ],
+          "burnAfterOwnersAction": 3
+        },
+        {
+          "ownerTurn": 5,
+          "expected": {
+            "burn": 3,
+            "age": 5,
+            "sharedPly": 21,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 3,
+            "age": 5,
+            "sharedPly": 21,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "h8",
+              "to": "g8"
+            },
+            {
+              "from": "a1",
+              "to": "b1"
+            }
+          ],
+          "burnAfterOwnersAction": 3
+        },
+        {
+          "ownerTurn": 6,
+          "expected": {
+            "burn": 2,
+            "age": 6,
+            "sharedPly": 23,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 2,
+            "age": 6,
+            "sharedPly": 23,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "g8",
+              "to": "h8"
+            },
+            {
+              "from": "b1",
+              "to": "a1"
+            }
+          ],
+          "burnAfterOwnersAction": 2
+        },
+        {
+          "ownerTurn": 7,
+          "expected": {
+            "burn": 2,
+            "age": 7,
+            "sharedPly": 25,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 2,
+            "age": 7,
+            "sharedPly": 25,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "h8",
+              "to": "g8"
+            },
+            {
+              "from": "a1",
+              "to": "b1"
+            }
+          ],
+          "burnAfterOwnersAction": 2
+        },
+        {
+          "ownerTurn": 8,
+          "expected": {
+            "burn": 2,
+            "age": 8,
+            "sharedPly": 27,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 2,
+            "age": 8,
+            "sharedPly": 27,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "g8",
+              "to": "h8"
+            },
+            {
+              "from": "b1",
+              "to": "a1"
+            }
+          ],
+          "burnAfterOwnersAction": 2
+        },
+        {
+          "ownerTurn": 9,
+          "expected": {
+            "burn": 1,
+            "age": 9,
+            "sharedPly": 29,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 1,
+            "age": 9,
+            "sharedPly": 29,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "h8",
+              "to": "g8"
+            },
+            {
+              "from": "a1",
+              "to": "b1"
+            }
+          ],
+          "burnAfterOwnersAction": 1
+        },
+        {
+          "ownerTurn": 10,
+          "expected": {
+            "burn": 1,
+            "age": null,
+            "sharedPly": 31,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 1,
+            "age": null,
+            "sharedPly": 31,
+            "burned": 0
+          },
+          "advanceToNext": [
+            {
+              "from": "g8",
+              "to": "h8"
+            },
+            {
+              "from": "b1",
+              "to": "a1"
+            }
+          ],
+          "burnAfterOwnersAction": 1
+        },
+        {
+          "ownerTurn": 11,
+          "expected": {
+            "burn": 0,
+            "age": null,
+            "sharedPly": 33,
+            "burned": 0
+          },
+          "actual": {
+            "burn": 0,
+            "age": null,
+            "sharedPly": 33,
+            "burned": 0
+          }
+        }
+      ]
+    }
+  ]
+}
