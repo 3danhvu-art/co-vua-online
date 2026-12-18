@@ -1,0 +1,15 @@
+{
+  "fen": "7k/8/8/8/8/8/8/K7 w - - 0 1",
+  "iceSchedules": 768,
+  "iceReplayExact": 768,
+  "snowActiveSchedules": 536,
+  "nonIceSchedulesExact": 1536,
+  "ordered": {
+    "chill+snow": 146,
+    "chill+wall": 112,
+    "snow+wall": 132,
+    "snow+chill": 114,
+    "wall+snow": 144,
+    "wall+chill": 120
+  }
+}

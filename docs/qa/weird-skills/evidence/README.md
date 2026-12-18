@@ -11,3 +11,4 @@ Chỉ thông tin QA tổng hợp, thế dựng và các hành động trong ván
 
 - [Đối chứng sau khi sửa ba lỗi trên d9ad50f](fix-d9ad50f/README.md): 5.000 ván ghép ID, 26 ca và 816 ca thời tiết. Dữ liệu trước sửa giữ nguyên.
 - [Force Castle: chiếu hết bằng bước Xe phụ](force-castle-37c53c0/README.md) · [208 thế](force-castle-37c53c0/matrix.tsv).
+- [Mưa Tuyết (407f809)](mua-tuyet-407f809/README.md): 5.000 ván, 768 lịch Kỷ Băng Hà, 1.536 lịch đối chứng thời tiết khác và ca chuyển stack hai màu.

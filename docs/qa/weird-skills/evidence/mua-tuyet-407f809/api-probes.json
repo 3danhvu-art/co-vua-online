@@ -1,0 +1,396 @@
+[
+  {
+    "name": "own-start-conversion-white",
+    "ok": true,
+    "startFen": "7k/p7/8/8/3R4/8/P7/K7 b - - 0 1",
+    "trace": [
+      "a7-a6"
+    ],
+    "observed": [
+      1,
+      true,
+      0
+    ]
+  },
+  {
+    "name": "cannot-move-while-frozen-white",
+    "ok": true
+  },
+  {
+    "name": "one-own-turn-thaw-white",
+    "ok": true
+  },
+  {
+    "name": "renewed-rapid-white",
+    "ok": true
+  },
+  {
+    "name": "cold-death-white",
+    "ok": true
+  },
+  {
+    "name": "cool-0{}-white",
+    "ok": true
+  },
+  {
+    "name": "cool-1{}-white",
+    "ok": true
+  },
+  {
+    "name": "cool-2{}-white",
+    "ok": true
+  },
+  {
+    "name": "cool-1{\"burn\":2}-white",
+    "ok": true
+  },
+  {
+    "name": "cool-1{\"chill\":3}-white",
+    "ok": true
+  },
+  {
+    "name": "outside-decay-white",
+    "ok": true
+  },
+  {
+    "name": "free-card-plus-own-move-no-3rd-before-enemy-action-white",
+    "ok": true,
+    "note": "apply free Hạ Nhiệt to own rapid-1 rook, then same turn move onto pre-existing chill; public state switches to opponent. Is landing before or after turn tick?",
+    "events": [
+      {
+        "type": "move",
+        "piece": "d4",
+        "from": "d4",
+        "to": "e4",
+        "kind": "normal"
+      }
+    ]
+  },
+  {
+    "name": "no-king-freeze-white",
+    "ok": true
+  },
+  {
+    "name": "no-king-death-white",
+    "ok": true
+  },
+  {
+    "name": "three-independent-tiles-shorten-white",
+    "ok": true,
+    "expected": [
+      [
+        "b3",
+        6
+      ],
+      [
+        "b4",
+        10
+      ],
+      [
+        "g3",
+        10
+      ]
+    ],
+    "actual": [
+      [
+        "b3",
+        6
+      ],
+      [
+        "b4",
+        10
+      ],
+      [
+        "g3",
+        10
+      ]
+    ]
+  },
+  {
+    "name": "three-independent-tiles-breakTile-white",
+    "ok": true,
+    "expected": [
+      [
+        "b4",
+        9
+      ],
+      [
+        "g3",
+        9
+      ]
+    ],
+    "actual": [
+      [
+        "b4",
+        9
+      ],
+      [
+        "g3",
+        9
+      ]
+    ]
+  },
+  {
+    "name": "three-independent-tiles-shiftTile-white",
+    "ok": true,
+    "expected": [
+      [
+        "b4",
+        9
+      ],
+      [
+        "b5",
+        9
+      ],
+      [
+        "g3",
+        9
+      ]
+    ],
+    "actual": [
+      [
+        "b4",
+        9
+      ],
+      [
+        "b5",
+        9
+      ],
+      [
+        "g3",
+        9
+      ]
+    ]
+  },
+  {
+    "name": "spawn-award-once-incoming-white",
+    "ok": true,
+    "observed": 2
+  },
+  {
+    "name": "spawn-award-once-outgoing-white",
+    "ok": true,
+    "observed": 2
+  },
+  {
+    "name": "new-wall-white",
+    "ok": true
+  },
+  {
+    "name": "unchanged-wall-white",
+    "ok": true
+  },
+  {
+    "name": "new-chill-white",
+    "ok": true
+  },
+  {
+    "name": "unchanged-chill-white",
+    "ok": true
+  },
+  {
+    "name": "existing-chill-range-white",
+    "ok": true
+  },
+  {
+    "name": "two-square-range-white",
+    "ok": true
+  },
+  {
+    "name": "own-start-conversion-black",
+    "ok": true,
+    "startFen": "k7/p7/8/3r4/8/8/P7/7K w - - 0 1",
+    "trace": [
+      "a7-a6"
+    ],
+    "observed": [
+      1,
+      true,
+      0
+    ]
+  },
+  {
+    "name": "cannot-move-while-frozen-black",
+    "ok": true
+  },
+  {
+    "name": "one-own-turn-thaw-black",
+    "ok": true
+  },
+  {
+    "name": "renewed-rapid-black",
+    "ok": true
+  },
+  {
+    "name": "cold-death-black",
+    "ok": true
+  },
+  {
+    "name": "cool-0{}-black",
+    "ok": true
+  },
+  {
+    "name": "cool-1{}-black",
+    "ok": true
+  },
+  {
+    "name": "cool-2{}-black",
+    "ok": true
+  },
+  {
+    "name": "cool-1{\"burn\":2}-black",
+    "ok": true
+  },
+  {
+    "name": "cool-1{\"chill\":3}-black",
+    "ok": true
+  },
+  {
+    "name": "outside-decay-black",
+    "ok": true
+  },
+  {
+    "name": "free-card-plus-own-move-no-3rd-before-enemy-action-black",
+    "ok": true,
+    "note": "apply free Hạ Nhiệt to own rapid-1 rook, then same turn move onto pre-existing chill; public state switches to opponent. Is landing before or after turn tick?",
+    "events": [
+      {
+        "type": "move",
+        "piece": "d5",
+        "from": "d5",
+        "to": "e5",
+        "kind": "normal"
+      }
+    ]
+  },
+  {
+    "name": "no-king-freeze-black",
+    "ok": true
+  },
+  {
+    "name": "no-king-death-black",
+    "ok": true
+  },
+  {
+    "name": "three-independent-tiles-shorten-black",
+    "ok": true,
+    "expected": [
+      [
+        "b3",
+        6
+      ],
+      [
+        "b4",
+        10
+      ],
+      [
+        "g3",
+        10
+      ]
+    ],
+    "actual": [
+      [
+        "b3",
+        6
+      ],
+      [
+        "b4",
+        10
+      ],
+      [
+        "g3",
+        10
+      ]
+    ]
+  },
+  {
+    "name": "three-independent-tiles-breakTile-black",
+    "ok": true,
+    "expected": [
+      [
+        "b4",
+        9
+      ],
+      [
+        "g3",
+        9
+      ]
+    ],
+    "actual": [
+      [
+        "b4",
+        9
+      ],
+      [
+        "g3",
+        9
+      ]
+    ]
+  },
+  {
+    "name": "three-independent-tiles-shiftTile-black",
+    "ok": true,
+    "expected": [
+      [
+        "b4",
+        9
+      ],
+      [
+        "b5",
+        9
+      ],
+      [
+        "g3",
+        9
+      ]
+    ],
+    "actual": [
+      [
+        "b4",
+        9
+      ],
+      [
+        "b5",
+        9
+      ],
+      [
+        "g3",
+        9
+      ]
+    ]
+  },
+  {
+    "name": "spawn-award-once-incoming-black",
+    "ok": true,
+    "observed": 2
+  },
+  {
+    "name": "spawn-award-once-outgoing-black",
+    "ok": true,
+    "observed": 2
+  },
+  {
+    "name": "new-wall-black",
+    "ok": true
+  },
+  {
+    "name": "unchanged-wall-black",
+    "ok": true
+  },
+  {
+    "name": "new-chill-black",
+    "ok": true
+  },
+  {
+    "name": "unchanged-chill-black",
+    "ok": true
+  },
+  {
+    "name": "existing-chill-range-black",
+    "ok": true
+  },
+  {
+    "name": "two-square-range-black",
+    "ok": true
+  }
+]

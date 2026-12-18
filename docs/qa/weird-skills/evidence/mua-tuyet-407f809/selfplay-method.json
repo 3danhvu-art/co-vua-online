@@ -1,0 +1,59 @@
+{
+  "kind": "5,000 native legal self-play trajectories, stress test not balance",
+  "input": "id 0..4999; stratum=floor(id/2)%5; seed=49001+floor(id/10); odd id flips colors and ranks, not weather RNG mapping. No decks, only native board actions. Cap 48 accepted actions. Score: 8\u00d7captured material (P=1 N/B=3 R=5 Q=9) +12 for queen promotion + [0,3) deterministic LCG tie-break. Native legalMoves\u2192native playAction; status queried after each step.",
+  "strata": {
+    "0": {
+      "fenAsWhite": "8/5k2/4p3/3p4/3P4/4P3/5K2/8 w - - 0 1",
+      "initialWeatherPly": 0,
+      "firstWaveIn": 1,
+      "initialStatus": "no priming; natural wave selection"
+    },
+    "1": {
+      "fenAsWhite": "6k1/4p2p/8/3r4/3R4/8/4P2P/6K1 w - - 0 1",
+      "initialWeatherPly": 39,
+      "firstWaveIn": 5,
+      "initialStatus": "no priming; natural wave selection"
+    },
+    "2": {
+      "fenAsWhite": "6k1/3p2p1/2n5/8/8/2N5/3P2P1/6K1 w - - 0 1",
+      "initialWeatherPly": 79,
+      "firstWaveIn": 1,
+      "initialStatus": "no priming; natural wave selection"
+    },
+    "3": {
+      "fenAsWhite": "8/5k2/4p3/3p4/3P4/4P3/5K2/8 w - - 0 1",
+      "initialWeatherPly": 12,
+      "firstWaveIn": 1,
+      "initialStatus": "d4/d5 deficit4; first snow at d4,d5,a3"
+    },
+    "4": {
+      "fenAsWhite": "7k/2p1r3/8/8/8/8/2P1R3/K7 w - - 0 1",
+      "initialWeatherPly": 119,
+      "firstWaveIn": 1,
+      "initialStatus": "e2/e7 rapid1; first snow at e2,e7,e4"
+    }
+  },
+  "sampleIds": [
+    0,
+    251,
+    502,
+    753,
+    1004,
+    1255,
+    1506,
+    1757,
+    2008,
+    2259,
+    2510,
+    2761,
+    3012,
+    3263,
+    3514,
+    3765,
+    4016,
+    4267,
+    4518,
+    4769
+  ],
+  "oldComparisons": "1,536 non-Ice schedules are separate from games; no old/new game balance comparison."
+}

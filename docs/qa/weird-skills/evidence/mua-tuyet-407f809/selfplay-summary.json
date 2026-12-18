@@ -1,0 +1,108 @@
+{
+  "games": 5000,
+  "actions": 222018,
+  "sharedPly": 222018,
+  "reasons": {
+    "cap": 3896,
+    "insufficient": 1053,
+    "threefold": 30,
+    "stalemate": 13,
+    "checkmate": 8
+  },
+  "snowOccurredGames": 4586,
+  "coolThermalActivityGames": 3327,
+  "conversionGames": 1371,
+  "deathGames": 1965,
+  "deaths": 2531,
+  "distinctSequences": 4999,
+  "replayExact": 20,
+  "byStratum": {
+    "0": {
+      "games": 1000,
+      "actions": 39640,
+      "sharedPly": 39640,
+      "reasons": {
+        "cap": 515,
+        "insufficient": 477,
+        "checkmate": 2,
+        "stalemate": 4,
+        "threefold": 2
+      },
+      "snowOccurredGames": 844,
+      "coolThermalActivityGames": 372,
+      "conversionGames": 89,
+      "deathGames": 1,
+      "deaths": 1,
+      "distinctSequences": 1000
+    },
+    "1": {
+      "games": 1000,
+      "actions": 47104,
+      "sharedPly": 47104,
+      "reasons": {
+        "cap": 909,
+        "insufficient": 81,
+        "stalemate": 7,
+        "checkmate": 1,
+        "threefold": 2
+      },
+      "snowOccurredGames": 858,
+      "coolThermalActivityGames": 455,
+      "conversionGames": 107,
+      "deathGames": 3,
+      "deaths": 3,
+      "distinctSequences": 1000
+    },
+    "2": {
+      "games": 1000,
+      "actions": 46993,
+      "sharedPly": 46993,
+      "reasons": {
+        "cap": 900,
+        "insufficient": 95,
+        "threefold": 1,
+        "stalemate": 2,
+        "checkmate": 2
+      },
+      "snowOccurredGames": 884,
+      "coolThermalActivityGames": 500,
+      "conversionGames": 127,
+      "deathGames": 1,
+      "deaths": 1,
+      "distinctSequences": 1000
+    },
+    "3": {
+      "games": 1000,
+      "actions": 41173,
+      "sharedPly": 41173,
+      "reasons": {
+        "cap": 659,
+        "insufficient": 329,
+        "checkmate": 3,
+        "threefold": 9
+      },
+      "snowOccurredGames": 1000,
+      "coolThermalActivityGames": 1000,
+      "conversionGames": 1000,
+      "deathGames": 960,
+      "deaths": 1526,
+      "distinctSequences": 1000
+    },
+    "4": {
+      "games": 1000,
+      "actions": 47108,
+      "sharedPly": 47108,
+      "reasons": {
+        "cap": 913,
+        "insufficient": 71,
+        "threefold": 16
+      },
+      "snowOccurredGames": 1000,
+      "coolThermalActivityGames": 1000,
+      "conversionGames": 48,
+      "deathGames": 1000,
+      "deaths": 1000,
+      "distinctSequences": 1000
+    }
+  }
+}

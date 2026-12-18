@@ -1,0 +1,394 @@
+[
+  {
+    "id": "rook-capture-distance-2",
+    "mover": "w",
+    "fen": "7k/p7/3p4/8/3R4/8/P7/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": "d4",
+    "action": {
+      "from": "d4",
+      "to": "d6"
+    },
+    "victim": "d6",
+    "expected": "capture",
+    "actual": {
+      "generated": true,
+      "played": true,
+      "victimRemoved": true,
+      "captureEvent": {
+        "type": "capture",
+        "piece": "d4",
+        "target": "d6",
+        "square": "d6"
+      }
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-capture-distance-3",
+    "mover": "w",
+    "fen": "7k/p2p4/8/8/3R4/8/P7/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": "d4",
+    "action": {
+      "from": "d4",
+      "to": "d7"
+    },
+    "victim": "d7",
+    "expected": "rejected, enemy remains",
+    "actual": {
+      "generated": false,
+      "played": false,
+      "victimRemoved": false,
+      "captureEvent": null
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-no-snow-capture-distance-3-control",
+    "mover": "w",
+    "fen": "7k/p2p4/8/8/3R4/8/P7/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": null,
+    "action": {
+      "from": "d4",
+      "to": "d7"
+    },
+    "victim": "d7",
+    "expected": "capture",
+    "actual": {
+      "generated": true,
+      "played": true,
+      "victimRemoved": true,
+      "captureEvent": {
+        "type": "capture",
+        "piece": "d4",
+        "target": "d7",
+        "square": "d7"
+      }
+    },
+    "ok": true
+  },
+  {
+    "id": "knight-forward-L-capture-distance-2",
+    "mover": "w",
+    "fen": "7k/p7/8/5p2/3N4/8/P7/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": "d4",
+    "action": {
+      "from": "d4",
+      "to": "f5"
+    },
+    "victim": "f5",
+    "expected": "capture",
+    "actual": {
+      "generated": true,
+      "played": true,
+      "victimRemoved": true,
+      "captureEvent": {
+        "type": "capture",
+        "piece": "d4",
+        "target": "f5",
+        "square": "f5"
+      }
+    },
+    "ok": true
+  },
+  {
+    "id": "knight-backward-L-capture-distance-2",
+    "mover": "w",
+    "fen": "7k/p7/8/8/3N4/5p2/P7/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": "d4",
+    "action": {
+      "from": "d4",
+      "to": "f3"
+    },
+    "victim": "f3",
+    "expected": "capture",
+    "actual": {
+      "generated": true,
+      "played": true,
+      "victimRemoved": true,
+      "captureEvent": {
+        "type": "capture",
+        "piece": "d4",
+        "target": "f3",
+        "square": "f3"
+      }
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-check-distance-2",
+    "mover": "w",
+    "fen": "8/p7/3k4/8/2R5/8/P7/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": "d4",
+    "action": {
+      "from": "c4",
+      "to": "d4"
+    },
+    "enemyKing": "d6",
+    "expectedCheck": true,
+    "actual": {
+      "played": true,
+      "onDestination": true,
+      "check": true
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-check-distance-3",
+    "mover": "w",
+    "fen": "8/p2k4/8/8/2R5/8/P7/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": "d4",
+    "action": {
+      "from": "c4",
+      "to": "d4"
+    },
+    "enemyKing": "d7",
+    "expectedCheck": false,
+    "actual": {
+      "played": true,
+      "onDestination": true,
+      "check": false
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-no-snow-check-distance-3-control",
+    "mover": "w",
+    "fen": "8/p2k4/8/8/2R5/8/P7/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": null,
+    "action": {
+      "from": "c4",
+      "to": "d4"
+    },
+    "enemyKing": "d7",
+    "expectedCheck": true,
+    "actual": {
+      "played": true,
+      "onDestination": true,
+      "check": true
+    },
+    "ok": true
+  },
+  {
+    "id": "knight-L-check-distance-2",
+    "mover": "w",
+    "fen": "8/p7/8/5k2/8/8/P1N5/K7 w - - 0 1",
+    "weatherPly": 10,
+    "snow": "d4",
+    "action": {
+      "from": "c2",
+      "to": "d4"
+    },
+    "enemyKing": "f5",
+    "expectedCheck": true,
+    "actual": {
+      "played": true,
+      "onDestination": true,
+      "check": true
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-capture-distance-2",
+    "mover": "b",
+    "fen": "k7/p7/8/3r4/8/3P4/P7/7K b - - 0 1",
+    "weatherPly": 10,
+    "snow": "d5",
+    "action": {
+      "from": "d5",
+      "to": "d3"
+    },
+    "victim": "d3",
+    "expected": "capture",
+    "actual": {
+      "generated": true,
+      "played": true,
+      "victimRemoved": true,
+      "captureEvent": {
+        "type": "capture",
+        "piece": "d5",
+        "target": "d3",
+        "square": "d3"
+      }
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-capture-distance-3",
+    "mover": "b",
+    "fen": "k7/p7/8/3r4/8/8/P2P4/7K b - - 0 1",
+    "weatherPly": 10,
+    "snow": "d5",
+    "action": {
+      "from": "d5",
+      "to": "d2"
+    },
+    "victim": "d2",
+    "expected": "rejected, enemy remains",
+    "actual": {
+      "generated": false,
+      "played": false,
+      "victimRemoved": false,
+      "captureEvent": null
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-no-snow-capture-distance-3-control",
+    "mover": "b",
+    "fen": "k7/p7/8/3r4/8/8/P2P4/7K b - - 0 1",
+    "weatherPly": 10,
+    "snow": null,
+    "action": {
+      "from": "d5",
+      "to": "d2"
+    },
+    "victim": "d2",
+    "expected": "capture",
+    "actual": {
+      "generated": true,
+      "played": true,
+      "victimRemoved": true,
+      "captureEvent": {
+        "type": "capture",
+        "piece": "d5",
+        "target": "d2",
+        "square": "d2"
+      }
+    },
+    "ok": true
+  },
+  {
+    "id": "knight-forward-L-capture-distance-2",
+    "mover": "b",
+    "fen": "k7/p7/8/3n4/5P2/8/P7/7K b - - 0 1",
+    "weatherPly": 10,
+    "snow": "d5",
+    "action": {
+      "from": "d5",
+      "to": "f4"
+    },
+    "victim": "f4",
+    "expected": "capture",
+    "actual": {
+      "generated": true,
+      "played": true,
+      "victimRemoved": true,
+      "captureEvent": {
+        "type": "capture",
+        "piece": "d5",
+        "target": "f4",
+        "square": "f4"
+      }
+    },
+    "ok": true
+  },
+  {
+    "id": "knight-backward-L-capture-distance-2",
+    "mover": "b",
+    "fen": "k7/p7/5P2/3n4/8/8/P7/7K b - - 0 1",
+    "weatherPly": 10,
+    "snow": "d5",
+    "action": {
+      "from": "d5",
+      "to": "f6"
+    },
+    "victim": "f6",
+    "expected": "capture",
+    "actual": {
+      "generated": true,
+      "played": true,
+      "victimRemoved": true,
+      "captureEvent": {
+        "type": "capture",
+        "piece": "d5",
+        "target": "f6",
+        "square": "f6"
+      }
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-check-distance-2",
+    "mover": "b",
+    "fen": "k7/p7/8/2r5/8/3K4/P7/8 b - - 0 1",
+    "weatherPly": 10,
+    "snow": "d5",
+    "action": {
+      "from": "c5",
+      "to": "d5"
+    },
+    "enemyKing": "d3",
+    "expectedCheck": true,
+    "actual": {
+      "played": true,
+      "onDestination": true,
+      "check": true
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-check-distance-3",
+    "mover": "b",
+    "fen": "k7/p7/8/2r5/8/8/P2K4/8 b - - 0 1",
+    "weatherPly": 10,
+    "snow": "d5",
+    "action": {
+      "from": "c5",
+      "to": "d5"
+    },
+    "enemyKing": "d2",
+    "expectedCheck": false,
+    "actual": {
+      "played": true,
+      "onDestination": true,
+      "check": false
+    },
+    "ok": true
+  },
+  {
+    "id": "rook-no-snow-check-distance-3-control",
+    "mover": "b",
+    "fen": "k7/p7/8/2r5/8/8/P2K4/8 b - - 0 1",
+    "weatherPly": 10,
+    "snow": null,
+    "action": {
+      "from": "c5",
+      "to": "d5"
+    },
+    "enemyKing": "d2",
+    "expectedCheck": true,
+    "actual": {
+      "played": true,
+      "onDestination": true,
+      "check": true
+    },
+    "ok": true
+  },
+  {
+    "id": "knight-L-check-distance-2",
+    "mover": "b",
+    "fen": "k7/p1n5/8/8/5K2/8/P7/8 b - - 0 1",
+    "weatherPly": 10,
+    "snow": "d5",
+    "action": {
+      "from": "c7",
+      "to": "d5"
+    },
+    "enemyKing": "f4",
+    "expectedCheck": true,
+    "actual": {
+      "played": true,
+      "onDestination": true,
+      "check": true
+    },
+    "ok": true
+  }
+]

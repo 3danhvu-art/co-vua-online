@@ -18,3 +18,6 @@ Cập nhật 18/12/2026 (UTC+7). Đây là **nhánh báo cáo**, không phải b
 
 ### Kiểm bổ sung sau Force Castle
 - [Lặp thế, 50 nước và Force Castle × Lỗ Sâu](evidence/draws-phases-37c53c0/README.md) · 5.000 ván chu kỳ, 560 ca Dịch Bệnh, 768 ca cổng; hai lỗi mở, không sửa mã.
+
+### Cập nhật Kỷ Băng Hà
+- [Mưa Tuyết: ba ô, chuỗi lạnh và 5.000 ván native](evidence/mua-tuyet-407f809/README.md) · build thử `407f809`, chưa đưa lên web.
