@@ -1,0 +1,18 @@
+authorization_ref=011d58aeb2bebdf73e972ec59c5470f531f0b406
+early_published_runtime_commit=b1ac0b3741fc45fd3c738d53da13609b9fcfc378
+protected_F1a=049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+runtime_K1_tree=29b7207c1abb4fc0e5f5de3275ba73ae755785e2
+combined_K1_plus_K2=edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357
+runtime_patch_sha256=3cb1ce5120fa7e00f264483d3c2362e1544fd8a67ddab1c64e322a5de9410209
+test_only_patch_sha256=b15344ffc135fe563a845d7ed9db07865bc37053b00b06811375e1e27840f4f7
+test_only_path_added=web/src/app/passwordRecovery.qa.test.tsx
+existing_test_paths_modified=0
+fresh_git_index_reapplication=PASS (exact tree at each stage)
+unchanged_matched_regression_paths=9
+lockfile_sha256=0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+Node=22.24.0; Vitest=5.1.2; Vite=8.4.2; actual Chromium entry=158.0.8127.0
+network=loopback-only in all runs; zero external IPv4 routes
+browser_harness_sha256=108d7b75791f05d9fec1b8c39f9e27b5d2824b9a576a0e24342567383f6e1690
+candidate_component_test_runtime=jsdom and in-memory synthetic service; no real Auth
+full_workspaces=NOT RUN
+no_external_email=true

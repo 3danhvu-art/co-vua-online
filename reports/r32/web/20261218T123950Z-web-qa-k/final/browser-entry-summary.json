@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "chromium": "158.0.8127.0",
+  "normalAppLearnObserved": true,
+  "directResetNoForm": true,
+  "noPlayOrPrivateOnReset": true,
+  "neutralRequestNotice": true,
+  "counts": {
+    "normalPrivateReads": 7,
+    "recoveryPrivateReads": 0,
+    "normalRealtimeAttempts": 2,
+    "recoveryRealtimeAttempts": 0,
+    "authReadsOnRecovery": 0,
+    "recoverPosts": 1,
+    "callbackExchangePosts": 0,
+    "passwordUpdateRequests": 0,
+    "signOutRequests": 0,
+    "signIns": 1,
+    "mailSent": 0,
+    "requestSameApprovedOrigin": true,
+    "requestUsesDedicatedResetPath": true,
+    "requestCarriesSdkFlowCorrelation": true,
+    "challengeUsesS256": true,
+    "mistakes": 0
+  }
+}

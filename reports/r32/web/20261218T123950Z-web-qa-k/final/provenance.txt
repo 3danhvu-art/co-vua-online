@@ -1,0 +1,11 @@
+Repository: 3danhvu-art/co-vua-online
+Report branch: reports/gate01
+Assignment: 011d58aeb2bebdf73e972ec59c5470f531f0b406, reports/public-progress.md, QA 18-12-2026 K
+APP-K1 isolation preflight (separate evidence): b5532c9777d0f979ef61c884f448b5c5a3b26b84
+Early WEB-K1 handoff: b1ac0b3741fc45fd3c738d53da13609b9fcfc378 (7/7 SHA-256, exact GitHub bytes)
+F1a exact base: 049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+WEB-K1 runtime: 29b7207c1abb4fc0e5f5de3275ba73ae755785e2
+WEB-K1 patch SHA-256: 3cb1ce5120fa7e00f264483d3c2362e1544fd8a67ddab1c64e322a5de9410209
+Combined WEB-K1 + additive WEB-K2 test tree: edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357
+WEB-K2 patch SHA-256: b15344ffc135fe563a845d7ed9db07865bc37053b00b06811375e1e27840f4f7
+No real QA services were used by the Web lane; Chrome loopback mock distinct from App local Mailpit.

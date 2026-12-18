@@ -1,0 +1,10 @@
+phase	criterion
+proof	Apply WEB-K1 separately to exact F1a; verify no runtime paths beyond K1; K2 test patch additive only, independent isolated Git index, same cached dependencies/lockfile, loopback-only.
+early	Exact build and focused UI recovery checks on K1+K2: mock proof path no auto-write; explicit valid reset accepted; global session-ending failure distinguished from password success; no extra password write; preserve early failures.
+REC-01+02	Known synthetic account vs predeclared unseeded synthetic counterpart with neutral UI; no disclosure or mock sign-in during request. Mail visibility and no-mail facts require App; not asserted by mocked UI.
+REC-03+04	Mock valid owned recovery service transition and form validation; no auto reset; missing confirmation, mismatch, short then valid; one password change on explicit submit.
+REC-05+09	Mock password-change then ask for globally ending sessions, including resetting browser. Preserve distinction with failed/unconfirmed global ending; no server auth revocation or maximum window inferred from UI.
+REC-06+07	Real natural expiry/reuse NOT RUN in Web; owned no-proof/expired-style SDK error only if deterministic fixture can represent unavailable state without changing time or actual credential data.
+REC-08	Direct normal route no proof and ordinary signed-in session cannot submit a reset; no request routed to another account; recovery context does not start normal Wallet/Learning/social/socket.
+REC-10	Run untouched App/signup/login/owner scope tests separately; real email confirmation on candidate remains App, not claimed from mock.
+safety	No production, egress/mail, real credential manipulations, token/session recording or original test changes. Evidence booleans, counts and exact tree only.

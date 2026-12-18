@@ -1,0 +1,10 @@
+stage	phase	tree	exit	files	tests	duration	elapsed_sec
+baseline	focused-regression	049c119f3fbc1b60ff2b434370e03a11aed4d9b4	0	9 passed (9)	97 passed (97)	12.53s (transform 38%, environment 26%, tests 21%, import 14%)	13
+early-01	build	32af445e52f3cab29513618318b7d154b68ed562	1	not applicable	not applicable	not applicable	not recorded
+early-01	focused-recovery	32af445e52f3cab29513618318b7d154b68ed562	1	1 failed (1)	4 failed | 11 skipped (15)	9.88s (tests 42%, transform 38%, environment 11%, import 9%)	10
+early-02	build	edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357	0	not applicable	not applicable	not applicable	not recorded
+early-02	focused-recovery	edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357	0	1 passed (1)	4 passed | 11 skipped (15)	6.08s (transform 61%, environment 21%, import 14%, tests 5%)	7
+browser-01	build	29b7207c1abb4fc0e5f5de3275ba73ae755785e2	0	not applicable	not applicable	not applicable	not recorded
+browser-01	entry	29b7207c1abb4fc0e5f5de3275ba73ae755785e2	0	not applicable	not applicable	not applicable	not recorded
+final	rec-mock	edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357	0	1 passed (1)	15 passed (15)	3.70s (environment 33%, transform 31%, import 23%, tests 13%)	4
+final	focused-regression	edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357	0	9 passed (9)	97 passed (97)	6.35s (tests 35%, environment 34%, import 17%, transform 14%)	7

@@ -1,0 +1,5 @@
+base=049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+runtime=29b7207c1abb4fc0e5f5de3275ba73ae755785e2
+combined=edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357
+A	web/src/app/passwordRecovery.qa.test.tsx
+b15344ffc135fe563a845d7ed9db07865bc37053b00b06811375e1e27840f4f7  web-k2-password-recovery-test-only.patch

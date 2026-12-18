@@ -1,0 +1,8 @@
+attempt	phase	exact_tree	exit	tests	duration	scope
+baseline	focused-regression	049c119f3fbc1b60ff2b434370e03a11aed4d9b4	0	97 passed (97)	12.53s (transform 38%, environment 26%, tests 21%, import 14%)	untouched baseline App/auth/signup/login/learning and locale
+early-01	build	32af445e52f3cab29513618318b7d154b68ed562	1	not applicable	not applicable	test draft used unsupported RTL ByRole exact; retained
+early-01	focused-recovery	32af445e52f3cab29513618318b7d154b68ed562	1	4 failed | 11 skipped (15)	9.88s (tests 42%, transform 38%, environment 11%, import 9%)	test draft English defaults with Vietnamese test queries; retained, no App conclusion
+early-02	build	edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357	0	not applicable	not applicable	exact independent K1+K2 build, asset preflight TypeScript/Vite
+early-02	focused-recovery	edbfb9e89f5b099fafc04cfdfa1567fdb9a7f357	0	4 passed | 11 skipped (15)	6.08s (transform 61%, environment 21%, import 14%, tests 5%)	exact independent K1+K2 early four own-account component recovery cases
+browser-01	build	29b7207c1abb4fc0e5f5de3275ba73ae755785e2	0	not applicable	not applicable	exact K1 runtime with loopback mock endpoints
+browser-01	entry	29b7207c1abb4fc0e5f5de3275ba73ae755785e2	0	not applicable	not applicable	actual main entry in real Chromium mock, no email or valid callback exchange

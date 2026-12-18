@@ -1,0 +1,10 @@
+path	verified_identical_git_blob_F1a_and_K1_K2
+web/src/App.test.tsx	21d58f561b80a71adcf96e4bcee528d50f579794
+web/src/app/auth.test.ts	29651540d2e1ea433b3a151e622d1ac7ad7f0517
+web/src/lib/learningAuthScope.qa.test.tsx	a0fcc4f39b9392e2901f1f8caf4f59ff6d0057f4
+web/src/lib/learningScope.qa.test.tsx	d833f729bbb416c6da9d3655b5d0ee4b3935ba8e
+web/src/lib/progressSync.test.ts	36dfb3420f044c3b807c63a561307f27c3e38025
+web/src/lib/supabaseProgress.test.ts	01f0b74def0ba96db2933a5562e1a45e040a5b91
+web/src/lib/learningSyncComponents.test.tsx	2f091656d321981567b0e18bd150ccfe2d98d995
+web/src/puzzles/PuzzleCourseTransitions.test.tsx	3c96e308c91af8eb426264ff339de9291df58fad
+web/src/i18n/locale.test.tsx	b1eacb68e443da76f0bc8a315b23c995ae772b68

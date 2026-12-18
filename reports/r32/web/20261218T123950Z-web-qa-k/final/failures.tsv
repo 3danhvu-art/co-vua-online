@@ -1,0 +1,3 @@
+stage	tree	file_or_scope	expected_or_actual
+early-01	32af445e52f3cab29513618318b7d154b68ed562	new QA-only tsc	TS2769 from unsupported exact property in RTL ByRoleOptions; no product source change.
+early-01	32af445e52f3cab29513618318b7d154b68ed562	new QA-only focused tests	4 expected-label misses: fixture ran English while assertions referenced Vietnamese; default fixture locale set explicitly in distinct final test tree.
