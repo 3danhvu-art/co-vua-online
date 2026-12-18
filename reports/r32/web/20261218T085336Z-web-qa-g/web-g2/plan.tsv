@@ -1,0 +1,5 @@
+case	expected
+G2-01	Patched F1a runtime only. Confirm visible progress on Lobby and Events matches the current owner at each commit after A changes to B; A-started read actually resolves late without changing visible progress or invoking a save.
+G2-02	Patched F1a runtime only. From A return to guest while A's read is outstanding; Lobby and Events render the separate guest scope from first commit; late mock release neither displays prior progress nor produces a save.
+G2-03	Only the legitimate current-owner save intent can create one mock write, not login/hydration, passive UI, or stale response. No DB/Auth/PostgREST integration or production claim.
+COMPARE	One offline matched focused, build and full Web per exact tree; keep all failed assertions and test-fixture mistakes. No pre-protection runtime execution. Only test files may change.

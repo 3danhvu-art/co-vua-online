@@ -1,0 +1,12 @@
+case	screen	active_scope	expected	verdict
+G1-01	Sảnh ảnh 3	chủ được xác định	3 Puzzle, Streak 7, 2 bài; vẫn bấm tab thứ ba	PASS
+G1-02	Sự kiện	chủ được xác định	đi từ Sảnh qua popup rồi Xem trang sự kiện; 3/10, 4/5, 2/5	PASS
+G1-03	Sảnh ảnh 3	chưa rõ phiên	chỉ 0 Puzzle, Streak 0, 0 bài	PASS
+G1-04	Sảnh ảnh 3	khách	chỉ 1 Puzzle, Streak 1, 1 bài của khách	PASS
+G1-05	Sảnh ảnh 3	tài khoản đối chứng	chỉ 2 Puzzle, Streak 2, 0 bài của chính chủ	PASS
+G1-06	Sự kiện	chưa rõ phiên	chỉ 0/10, 0/5, 0/5	PASS
+G1-07	Sự kiện	khách	chỉ 1/10, 1/5, 1/5 của khách	PASS
+G1-08	Sự kiện	tài khoản đối chứng	chỉ 2/10, 2/5, 0/5 của chính chủ	PASS
+G1-09	6 ca phạm vi tách	kho legacy và kho theo chủ	Ảnh byte trước/sau bằng nhau, không gọi bảng tiến độ	PASS
+G1-G2	phản hồi trễ và bộ Web đầy đủ	kiểm riêng G2	không lấy 15/15 để suy rộng	NOT RUN HERE
+APP-G1	Chrome/GoTrue/PostgREST/DB34	kiểm riêng App	cây runtime không đổi; fixture không chứng minh quyền dịch vụ thật	NOT RUN HERE

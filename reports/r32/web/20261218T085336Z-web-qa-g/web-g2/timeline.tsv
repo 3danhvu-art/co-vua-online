@@ -1,0 +1,20 @@
+name	phase	ordinal	via	lobbyMatch	eventsMatch	writes	heldReadResolved	markedAborted	onlyCurrentOwner	contrastingOwnerUnchanged
+account-switch	delivery					0	true	true		
+account-switch	new-scope	1	commit	true	true	0				
+account-switch	new-scope	2	mutation	true	true	0				
+account-switch	new-scope	3	commit	true	true	0				
+account-switch	after-late-delivery	1	checkpoint	true	true	0				
+account-switch	return-to-known-owner	1	commit	true	true	0				
+guest-switch	delivery					0	true	true		
+guest-switch	new-scope	1	commit	true	true	0				
+guest-switch	new-scope	2	mutation	true	true	0				
+guest-switch	after-late-delivery	1	checkpoint	true	true	0				
+guest-switch	return-to-known-owner	1	commit	true	true	0				
+save-control	delivery					0	true	true		
+save-control	new-scope	1	commit	true	true	0				
+save-control	new-scope	2	mutation	true	true	0				
+save-control	new-scope	3	commit	true	true	0				
+save-control	after-late-delivery	1	checkpoint	true	true	0				
+save-control	return-to-known-owner	1	commit	true	true	0				
+save-control	before-explicit-lesson					0				
+save-control	after-explicit-lesson			true	true	1			true	true

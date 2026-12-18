@@ -1,0 +1,10 @@
+# QA G · WEB-G1/G2 · đối chiếu độc lập
+
+So sánh cây **F1a đã bảo vệ** `049c119f3fbc1b60ff2b434370e03a11aed4d9b4` với cây đề xuất **chỉ thay test** `5ee5afd7fdce0d7b6c19c15bd32e55c3a9384939`. Áp G1 trước, G2 sau; mã chạy, DB/migration và candidate không đổi. Không chạy mã trước vá.
+
+- **F1a gốc:** focused exit 1; build exit 0; full exit 1, 2 failed | 1126 passed (1128). Giữ hai FAIL gốc: Sảnh và Sự kiện lấy dữ liệu từ fixture cũ không gắn chủ.
+- **Đề xuất cuối:** focused exit 0, 27 passed (27); build exit 0; full exit 1, 1 failed | 1136 passed (1137). G1 chỉ cấp fixture qua kho đúng phạm vi; thao tác và kỳ vọng gốc không bị bỏ. Những chênh lệch số test là ca thêm, không phải bỏ FAIL. Hai test fixture cũ đạt trên cây đề xuất. Cây cuối còn FAIL ở Shop B3: dialog biên nhận còn mở tại điểm đợi đóng. Cùng lỗi từng xuất hiện trong nháp QA F, không xuất hiện ở F1a gốc và bản nháp G cùng runtime. Toàn bộ 1.084 tệp build của gốc/cuối giống byte. Chưa đủ căn cứ quy lỗi Shop cho patch; không dùng full nháp để thay FAIL cuối.
+- **G2:** Sảnh và Sự kiện chỉ hiển thị đúng phạm vi tại các mẫu DOM từ commit đầu khi sang tài khoản B hoặc khách. Sau chuyển, mock thực sự trả lại lượt đọc bắt đầu trước đó, dù đã được đánh dấu hủy. Không thấy đổi sang dữ liệu cũ và không ghi nền. Checkpoint giữ số đếm từng lần quan sát, không lưu giá trị tiến độ. Chỉ thao tác hoàn thành bài hợp lệ mới tạo một ghi mock đúng chủ; chủ đối chứng giữ nguyên.
+- **Thất bại test-only đã giữ:** hai lần thử cục bộ không đạt do import/observer; cây nháp kết hợp `5c937a8c13a88d1ebfd954b7df0f9b0b11d55f35` có full xanh nhưng build FAIL TS2591 do logger test. Cây cuối chỉ sửa kiểu của logger so với nháp; không thay assertion. Xem `draft-tests.tsv`, `runs.tsv` và `failures.tsv`.
+
+Đây là jsdom/SDK mock, không phải Chrome, GoTrue/PostgREST/DB34 thật, không dùng để chốt D2. **Gate 01 BLOCKED · 70/100**, không mở W05/W06/PR2/P04. Không push từ lane này, không production. Log gốc giữ nội bộ; bằng chứng đã lọc không có nhận dạng, giá trị học, khóa hay phiên.

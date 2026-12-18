@@ -1,0 +1,24 @@
+authorization_ref=f228489893d4347bb18f5c1e326cbb208cf3cde1
+protected_web_base=049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+G1_applied_tree=2d1e5a15b63229421242e3bd6b7c9a7b44bffed8
+combined_draft=5c937a8c13a88d1ebfd954b7df0f9b0b11d55f35
+proposed_combined_final=5ee5afd7fdce0d7b6c19c15bd32e55c3a9384939
+G1_patch_sha256=b497cc92564b1e6e032abcd344db3d047d26719b4ba3533a348ff49b9cc954b7
+G2_patch_sha256=48da2e418f33e92636dfdff1158011c177bf9a6f961830e8cd89a2c24680e324
+package_lock_sha256=0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+fixture_runtime=Node 22.24.0; Vitest 5.1.2; Vite 8.4.2; jsdom
+network=loopback only; external IPv4 routes zero; verified independently in each test/build process
+comparison_config=identical test runner and maxWorkers=4; focused candidate also includes the newly authored G2 test
+build=config identical (Stockfish asset preflight; tsc --noEmit; vite build); runtime asset evidence below
+full=one run per named exact tree; separate diagnostic proof is G2-only
+test_only_path_delta:
+M	web/src/events/EventsHub.test.tsx
+M	web/src/guide/LobbyShowcaseStrip.test.tsx
+A	web/src/lib/learningSurfaceGuards.qa.test.tsx
+A	web/src/lib/testing/learningScopeFixture.tsx
+application_js_sha256_both_exact_builds=782efb3fb87f4e88532ab43c7ecf6ec6f7de88ae34cc3ac47486c7b4e6e224df
+sorted_dist_by_relative_path_and_SHA256=identical
+regular_build_output_files_baseline=1084
+regular_build_output_files_final=1084
+apply_verified=web-g1-owned-fixture-test-only.patch -> 2d1e5a15b63229421242e3bd6b7c9a7b44bffed8
+apply_verified=web-g2-learning-surfaces-test-only.patch -> 5ee5afd7fdce0d7b6c19c15bd32e55c3a9384939

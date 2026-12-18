@@ -1,0 +1,9 @@
+Linux isolated only loopback; Node 22.24.0; Vitest 5.1.2; jsdom via exact unchanged lockfile.
+Scope was defined in QA G before execution; only two focused original suites run by G1.
+npm --workspace web run test -- src/guide/LobbyShowcaseStrip.test.tsx src/events/EventsHub.test.tsx
+focused_exit=0
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Duration  6.58s (transform 47%, environment 26%, import 14%, tests 14%)
+9 original + 6 additive; 0 skip; no timeout adjustment or expectation removal.
+Legacy FAIL evidence retained, link in report.md. Broad/build and real services are separate evidence.

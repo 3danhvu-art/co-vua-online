@@ -1,0 +1,4 @@
+case	status	expected	observed
+G2-01 · A → B	PASS	Sảnh và chi tiết Sự kiện thuộc cùng chủ mới từ commit đầu.	Cả hai khớp ở commit đầu, tại các mẫu DOM tiếp theo và sau khi đọc cũ thực sự hoàn tất trong mock; 0 ghi.
+G2-02 · A → khách	PASS	Sảnh và chi tiết Sự kiện chỉ hiện kho khách; không ghi hay đọc DB cho khách.	Cả hai khớp, đọc cũ thực sự hoàn tất trong mock mà không đổi màn; 0 ghi.
+G2-03 · lưu có chủ ý	PASS	Không ghi nền; một thao tác hoàn thành hợp lệ mới tạo một lần lưu.	Trước thao tác 0 ghi, sau thao tác đúng 1 ghi mock cho chủ hiện hành, chủ đối chứng giữ nguyên; Sảnh/Sự kiện phản ánh cùng tiến độ.

@@ -1,0 +1,11 @@
+coordinator=f228489893d4347bb18f5c1e326cbb208cf3cde1
+base_tree=049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+g1_tests_tree=2d1e5a15b63229421242e3bd6b7c9a7b44bffed8
+four_patch_chain_verified=PASS (input-chain.tsv)
+fresh_index_apply_both_diff_and_tree=PASS
+existing_assertions_and_clicks_deleted=0
+runtime_or_database_changes=0
+web/src/events/EventsHub.test.tsx
+web/src/guide/LobbyShowcaseStrip.test.tsx
+web/src/lib/testing/learningScopeFixture.tsx
+b497cc92564b1e6e032abcd344db3d047d26719b4ba3533a348ff49b9cc954b7  web-g1-owned-fixture-test-only.patch

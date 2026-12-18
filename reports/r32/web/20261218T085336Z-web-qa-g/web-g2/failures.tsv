@@ -1,0 +1,7 @@
+version	step	file_or_stage	normalized_observation
+baseline (F1a)	focused	src/events/EventsHub.test.tsx	Assertion gốc đợi tiến độ từ fixture legacy không gắn chủ; thao tác và giá trị kỳ vọng giữ nguyên trong G1.
+baseline (F1a)	focused	src/guide/LobbyShowcaseStrip.test.tsx	Assertion gốc đợi tiến độ từ fixture legacy không gắn chủ; thao tác và giá trị kỳ vọng giữ nguyên trong G1.
+baseline (F1a)	full	src/events/EventsHub.test.tsx	Assertion gốc đợi tiến độ từ fixture legacy không gắn chủ; thao tác và giá trị kỳ vọng giữ nguyên trong G1.
+baseline (F1a)	full	src/guide/LobbyShowcaseStrip.test.tsx	Assertion gốc đợi tiến độ từ fixture legacy không gắn chủ; thao tác và giá trị kỳ vọng giữ nguyên trong G1.
+draft combined	build	src/lib/learningSurfaceGuards.qa.test.tsx	TS2591: debug logger referenced an undeclared Node global under Web tsconfig. Type-only correction in final.
+final combined	full	src/shop/ShopPage.test.tsx	B3 biên nhận khi Shop tạm dừng: dialog còn mở tại assertion đòi đóng. Giữ FAIL; thấy ở F2 draft, không thấy ở F1a gốc và G combined draft/mã chạy trùng. Chưa xác định nguyên nhân.

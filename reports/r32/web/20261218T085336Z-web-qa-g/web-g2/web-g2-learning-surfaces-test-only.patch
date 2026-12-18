@@ -1,0 +1,287 @@
+diff --git a/web/src/lib/learningSurfaceGuards.qa.test.tsx b/web/src/lib/learningSurfaceGuards.qa.test.tsx
+new file mode 100644
+index 0000000..f278d5b
+--- /dev/null
++++ b/web/src/lib/learningSurfaceGuards.qa.test.tsx
+@@ -0,0 +1,281 @@
++// @vitest-environment jsdom
++import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
++import type { Session, SupabaseClient } from '@supabase/supabase-js';
++import { useLayoutEffect } from 'react';
++import type { ChessboardOptions } from 'react-chessboard';
++import { MemoryRouter, Route, Routes } from 'react-router';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import CoursePage from '../courses/CoursePage';
++import EventsPage from '../events/EventsPage';
++import LobbyShowcaseStrip from '../guide/LobbyShowcaseStrip';
++import { LearningProgressProvider, useLearningScope, useProgressSnapshot } from './learningScope';
++import { type LearningProgressRow } from './progressSync';
++import { applySnapshotToLocal } from './supabaseProgress';
++
++let board: ChessboardOptions;
++vi.mock('react-chessboard', () => ({
++  Chessboard: ({ options }: { options: ChessboardOptions }) => {
++    board = options;
++    return null;
++  },
++}));
++
++const A = 'qa-surface-a';
++const B = 'qa-surface-b';
++const instant = '2026-01-01T00:00:00.000Z';
++type Scope = typeof A | typeof B | null;
++type Display = readonly [puzzles: number, streak: number, lessons: number];
++type Frame = { phase: string; via: 'commit' | 'mutation' | 'checkpoint'; lobby: Display | null; events: Display | null; writes: number };
++const shownA = [2, 3, 1] as const;
++const shownB = [4, 1, 2] as const;
++const shownGuest = [1, 2, 3] as const;
++const stale = [5, 5, 5] as const;
++const afterSave = [4, 1, 3] as const;
++
++function row(uid: string, [p, s, l]: Display): LearningProgressRow {
++  return {
++    user_id: uid, updated_at: instant, puzzle_rating: 800, puzzle_streak: s, puzzle_best_streak: s,
++    solved_puzzle_ids: Array.from({ length: p }, (_, n) => uid + '-p' + n), failed_puzzle_ids: [],
++    completed_lesson_ids: Array.from({ length: l }, (_, n) => uid + '-l' + n),
++  };
++}
++function deferred<T>() {
++  let resolve!: (value: T) => void;
++  return { promise: new Promise<T>((r) => { resolve = r; }), resolve };
++}
++function service() {
++  let owner: Scope = null;
++  let hold: ReturnType<typeof deferred<LearningProgressRow>> | null = null;
++  const rows = new Map<string, LearningProgressRow>([[A, row(A, shownA)], [B, row(B, shownB)]]);
++  const requests: { owner: string; signal?: AbortSignal; held: boolean; finished: boolean }[] = [];
++  const writes: LearningProgressRow[] = [];
++  const rejected: string[] = [];
++  const proof = (id: string | null) => 'fake-owner-proof-' + id;
++  const db = {
++    supabaseUrl: 'http://127.0.0.1:49023',
++    auth: { async getSession() {
++      return { data: { session: owner ? { user: { id: owner }, access_token: proof(owner) } as Session : null }, error: null };
++    } },
++    from(table: string) {
++      let id = '', bearer = '';
++      let signal: AbortSignal | undefined;
++      let pending: LearningProgressRow | undefined;
++      const allow = (uid: string) => table === 'learning_progress' && owner === uid && bearer === 'Bearer ' + proof(uid) && !signal?.aborted;
++      const query = {
++        select() { return query; },
++        eq(_field: string, uid: string) { id = uid; return query; },
++        setHeader(_field: string, value: string) { bearer = value; return query; },
++        abortSignal(value: AbortSignal) { signal = value; return query; },
++        upsert(value: LearningProgressRow) { pending = value; return query; },
++        async maybeSingle() {
++          if (!allow(id)) {
++            rejected.push('read');
++            return { data: null, error: new Error('wrong scoped read') };
++          }
++          const queued = id === A ? hold : null;
++          if (queued) hold = null;
++          const log = { owner: id, signal, held: !!queued, finished: false };
++          requests.push(log);
++          // Controlled mock delivery: intentionally resolve the already-admitted read despite its abort.
++          const data = queued ? await queued.promise : rows.get(id) ?? null;
++          log.finished = true;
++          return { data, error: null };
++        },
++        then(pass: (result: { error: Error | null }) => unknown) {
++          if (!pending || !allow(pending.user_id)) {
++            rejected.push('write');
++            return Promise.resolve(pass({ error: new Error('wrong scoped write') }));
++          }
++          writes.push(pending);
++          rows.set(pending.user_id, pending);
++          return Promise.resolve(pass({ error: null }));
++        },
++      };
++      return query;
++    },
++  } as unknown as SupabaseClient;
++  return { db, rows, requests, writes, rejected,
++    select(next: Scope) { owner = next; },
++    holdEarlierRead() {
++      const latch = deferred<LearningProgressRow>();
++      hold = latch;
++      return () => latch.resolve(row(A, stale));
++    },
++  };
++}
++
++function readSurfaces() {
++  const lobbyText = document.querySelector('.wcl-banner-sub')?.textContent ?? '';
++  const lobby = lobbyText.match(/(\d+)\/\d+ Puzzle · Streak (\d+) · (\d+)\/\d+ bài Khóa học/);
++  const eventsText = document.querySelector('main.wcev-page--detail')?.textContent ?? '';
++  const milestone = (suffix: string) => eventsText.match(new RegExp('(\\d+)/\\d+ · ' + suffix))?.[1];
++  const events = ['Huy hiệu Chiến thuật', 'Mốc Bất bại', 'Chứng chỉ Học viện'].map(milestone);
++  return {
++    lobby: lobby ? lobby.slice(1).map(Number) as unknown as Display : null,
++    events: events.every((n) => n !== undefined) ? events.map(Number) as unknown as Display : null,
++  };
++}
++function CommitProbe({ take }: { take: (via: Frame['via']) => void }) {
++  useProgressSnapshot(useLearningScope());
++  useLayoutEffect(() => { take('commit'); });
++  return null;
++}
++
++function SeedGuest({ active }: { active: boolean }) {
++  const scope = useLearningScope();
++  useLayoutEffect(() => {
++    if (!active || scope.userId !== null) return;
++    const seed = row('guest-only', shownGuest);
++    // An explicitly guest-scoped local fixture; no auth or remote write in setup.
++    applySnapshotToLocal({
++      updatedAt: instant, puzzleRating: seed.puzzle_rating, puzzleStreak: seed.puzzle_streak,
++      puzzleBestStreak: seed.puzzle_best_streak, solvedPuzzleIds: seed.solved_puzzle_ids,
++      failedPuzzleIds: seed.failed_puzzle_ids, completedLessonIds: seed.completed_lesson_ids,
++    }, scope.store);
++    scope.changed();
++  }, [active, scope]);
++  return null;
++}
++
++function mount(s: ReturnType<typeof service>, initial: Scope) {
++  let generation = 0;
++  let owner = initial;
++  let phase = 'warm';
++  let seedGuest = initial === null;
++  let withCourse = false;
++  const frames: Frame[] = [];
++  const take = (via: Frame['via']) => { frames.push({ phase, via, ...readSurfaces(), writes: s.writes.length }); };
++  const scene = () => {
++    const mine = generation;
++    return <MemoryRouter initialEntries={['/events/puzzle-course-sprint']}>
++      <LearningProgressProvider client={s.db} userId={owner} generation={mine} isCurrent={() => mine === generation}>
++        <SeedGuest active={seedGuest} />
++        <LobbyShowcaseStrip />
++        <Routes><Route path="/events/:eventId" element={<EventsPage />} /></Routes>
++        {withCourse && <CoursePage key={mine} syncDelayMs={10} />}
++        <CommitProbe take={take} />
++      </LearningProgressProvider>
++    </MemoryRouter>;
++  };
++  s.select(initial);
++  const ui = render(scene());
++  const banner = screen.getByRole('region', { name: 'Banner nổi bật WeirdChess' });
++  fireEvent.click(within(banner).getAllByRole('tab')[2]);
++  const watch = new MutationObserver(() => take('mutation'));
++  watch.observe(ui.container, { subtree: true, childList: true, characterData: true });
++  observers.push(watch);
++  return { frames,
++    switch(next: Scope, step: string) {
++      seedGuest = false;
++      generation++;
++      owner = next;
++      phase = step;
++      s.select(next);
++      ui.rerender(scene());
++    },
++    step(label: string) { phase = label; take('checkpoint'); },
++    showCourse() { withCourse = true; ui.rerender(scene()); },
++  };
++}
++
++function both(expected: Display) {
++  expect(readSurfaces()).toEqual({ lobby: expected, events: expected });
++}
++function trace(name: string, detail: object) {
++  const env = (globalThis as typeof globalThis & { process?: { env?: { QA_WEB_G_TRACE?: string } } }).process?.env;
++  if (env?.QA_WEB_G_TRACE === '1') console.info('WEB_G2_EVIDENCE ' + JSON.stringify({ name, ...detail }));
++}
++
++function assertFrames(name: string, frames: Frame[], phase: string, expected: Display, allowedWrites: number) {
++  const captured = frames.filter((v) => v.phase === phase);
++  expect(captured[0]).toMatchObject({ via: phase === 'after-late-delivery' ? 'checkpoint' : 'commit', lobby: expected, events: expected });
++  expect(captured.length).toBeGreaterThan(0);
++  captured.forEach((sample, ordinal) => trace(name, {
++    phase, ordinal: ordinal + 1, via: sample.via,
++    lobbyMatch: JSON.stringify(sample.lobby) === JSON.stringify(expected),
++    eventsMatch: JSON.stringify(sample.events) === JSON.stringify(expected), writes: sample.writes,
++  }));
++  for (const sample of captured) {
++    expect(sample.lobby).toEqual(expected);
++    expect(sample.events).toEqual(expected);
++    expect(sample.writes).toBe(allowedWrites);
++  }
++}
++
++async function lateCase(next: typeof B | null, name: string) {
++  const s = service();
++  const ui = mount(s, next);
++  const expected = next === null ? shownGuest : shownB;
++  await waitFor(() => both(expected));
++  ui.switch(A, 'warm-a');
++  await waitFor(() => both(shownA));
++  ui.switch(next, 'warm-return');
++  await waitFor(() => both(expected));
++  const release = s.holdEarlierRead();
++  ui.switch(A, 'before-switch');
++  await waitFor(() => expect(s.requests.filter((r) => r.held)).toHaveLength(1));
++  both(shownA);
++  const previous = s.requests.find((r) => r.held)!;
++  expect(previous.finished).toBe(false);
++
++  ui.switch(next, 'new-scope');
++  both(expected);
++  expect(previous.signal?.aborted).toBe(true);
++  expect(s.writes).toEqual([]);
++  await act(async () => release());
++  expect(previous.finished).toBe(true);
++  trace(name, { phase: 'delivery', heldReadResolved: true, markedAborted: previous.signal?.aborted === true, writes: s.writes.length });
++  ui.step('after-late-delivery');
++  both(expected);
++  assertFrames(name, ui.frames, 'new-scope', expected, 0);
++  assertFrames(name, ui.frames, 'after-late-delivery', expected, 0);
++  expect(s.rejected).toEqual([]);
++  expect(s.writes).toEqual([]);
++  if (next === null) expect(s.requests.every((r) => r.owner === A)).toBe(true);
++  ui.switch(A, 'return-to-known-owner');
++  both(shownA);
++  assertFrames(name, ui.frames, 'return-to-known-owner', shownA, 0);
++  await act(async () => {});
++  return { s, ui };
++}
++
++const observers: MutationObserver[] = [];
++beforeEach(() => { localStorage.clear(); });
++afterEach(() => {
++  observers.splice(0).forEach((watch) => watch.disconnect());
++  cleanup();
++});
++
++describe('WEB-G2 · Lobby and Events with a delayed protected read', () => {
++  it('uses the current account from its first DOM commit and ignores an earlier account read that resolves later', async () => {
++    await lateCase(B, 'account-switch');
++  });
++
++  it('keeps the separate guest presentation after an authenticated read actually resolves post-logout', async () => {
++    await lateCase(null, 'guest-switch');
++  });
++
++  it('shows current progress on both read-only surfaces; only a normal current-owner lesson schedules its one save', async () => {
++    const { s, ui } = await lateCase(B, 'save-control');
++    ui.switch(B, 'before-explicit-save');
++    both(shownB);
++    ui.showCourse();
++    expect(s.writes).toHaveLength(0);
++    const other = structuredClone(s.rows.get(A));
++    fireEvent.click(screen.getByRole('button', { name: /Nhập thành cánh Vua/i }));
++    ui.step('explicit-lesson-intent');
++    trace('save-control', { phase: 'before-explicit-lesson', writes: s.writes.length });
++    await act(async () => { board.onPieceDrop!({ sourceSquare: 'e1', targetSquare: 'g1', piece: {} as never }); });
++    await waitFor(() => expect(s.writes).toHaveLength(1));
++    both(afterSave);
++    expect(s.writes[0]).toMatchObject({
++      user_id: B, solved_puzzle_ids: row(B, shownB).solved_puzzle_ids,
++      completed_lesson_ids: [...row(B, shownB).completed_lesson_ids, 'fide-castling'],
++    });
++    expect(s.rows.get(A)).toEqual(other);
++    trace('save-control', { phase: 'after-explicit-lesson', lobbyMatch: true, eventsMatch: true,
++      writes: s.writes.length, onlyCurrentOwner: true, contrastingOwnerUnchanged: true });
++
++    expect(s.rejected).toEqual([]);
++  });
++});

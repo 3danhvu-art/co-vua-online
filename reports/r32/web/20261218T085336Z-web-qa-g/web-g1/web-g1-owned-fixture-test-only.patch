@@ -1,0 +1,211 @@
+diff --git a/web/src/events/EventsHub.test.tsx b/web/src/events/EventsHub.test.tsx
+index bc4adf7..558c424 100644
+--- a/web/src/events/EventsHub.test.tsx
++++ b/web/src/events/EventsHub.test.tsx
+@@ -1,11 +1,12 @@
+ // @vitest-environment jsdom
+-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
++import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+ import { useState } from 'react';
+ import { MemoryRouter, Route, Routes } from 'react-router';
+ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+ import EventsModal from './EventsModal';
+ import EventsPage from './EventsPage';
+ import { LobbyEventsPanel } from './LobbyEventsPanel';
++import { captureLearningStorage, firstOwner, makeLearningScopeFixture, seedIndependentLearning, unrelatedLearningCases } from '../lib/testing/learningScopeFixture';
+ 
+ beforeEach(() => {
+   localStorage.clear();
+@@ -71,19 +72,9 @@ describe('EventsHub (Thanh sự kiện /menu -> Popup To kiểu Genshin/HSR -> T
+   });
+ 
+   it('bấm Xem trang sự kiện chuyển thẳng sang trang chi tiết /events/:id kèm tiến độ thật', () => {
+-    localStorage.setItem(
+-      'co-vua:puzzles',
+-      JSON.stringify({
+-        rating: 1200,
+-        streak: 2,
+-        bestStreak: 4,
+-        solvedIds: ['p1', 'p2', 'p3'],
+-        failedIds: [],
+-      }),
+-    );
+-    localStorage.setItem('co-vua:courses', JSON.stringify({ completedIds: ['l1', 'l2'] }));
+-
+-    render(<HubHarness />);
++    const fixture = makeLearningScopeFixture();
++    fixture.seed(firstOwner, { puzzles: 3, best: 4, lessons: 2 });
++    render(fixture.wrap(firstOwner, <HubHarness />));
+ 
+     fireEvent.click(screen.getByRole('button', { name: /Puzzle Streak & Khóa học/ }));
+ 
+@@ -99,6 +90,24 @@ describe('EventsHub (Thanh sự kiện /menu -> Popup To kiểu Genshin/HSR -> T
+     expect(screen.getByText(/2\/5 · Chứng chỉ Học viện/)).toBeTruthy();
+   });
+ 
++  it.each(unrelatedLearningCases)('chỉ hiện mốc của phạm vi đang xem: $title', async ({ owner, puzzles, best, lessons }) => {
++    const fixture = makeLearningScopeFixture();
++    seedIndependentLearning(fixture);
++    const before = captureLearningStorage();
++    render(fixture.wrap(owner, <HubHarness />));
++
++    fireEvent.click(screen.getByRole('button', { name: /Puzzle Streak & Khóa học/ }));
++    const dialog = screen.getByRole('dialog', { name: 'Tổng quan Sự kiện & Thông báo' });
++    fireEvent.click(within(dialog).getByRole('link', { name: 'Xem trang sự kiện' }));
++    expect(screen.queryByRole('dialog')).toBeNull();
++    expect(screen.getByText(new RegExp(`\\b${puzzles}/10 · Huy hiệu Chiến thuật`))).toBeTruthy();
++    expect(screen.getByText(new RegExp(`\\b${best}/5 · Mốc Bất bại`))).toBeTruthy();
++    expect(screen.getByText(new RegExp(`\\b${lessons}/5 · Chứng chỉ Học viện`))).toBeTruthy();
++    await act(async () => {});
++    expect(captureLearningStorage()).toEqual(before);
++    expect(fixture.from).not.toHaveBeenCalled();
++  });
++
+   it('đóng Popup bằng nút × và phím Escape, đồng thời khóa cuộn trang khi mở', () => {
+     render(<HubHarness />);
+ 
+diff --git a/web/src/guide/LobbyShowcaseStrip.test.tsx b/web/src/guide/LobbyShowcaseStrip.test.tsx
+index 4cef6cb..be1f0f3 100644
+--- a/web/src/guide/LobbyShowcaseStrip.test.tsx
++++ b/web/src/guide/LobbyShowcaseStrip.test.tsx
+@@ -7,6 +7,7 @@ import LobbyShowcaseStrip, {
+   MAX_LOBBY_BANNERS,
+   type LobbyBannerItem,
+ } from './LobbyShowcaseStrip';
++import { captureLearningStorage, firstOwner, makeLearningScopeFixture, seedIndependentLearning, unrelatedLearningCases } from '../lib/testing/learningScopeFixture';
+ 
+ beforeEach(() => {
+   localStorage.clear();
+@@ -96,16 +97,9 @@ describe('LobbyShowcaseStrip (Banner ảnh pixel nguyên khung, tối đa 10 ả
+   });
+ 
+   it('cập nhật số liệu tiến độ thật trên ảnh 3 (Khóa học & Puzzle) từ localStorage', () => {
+-    localStorage.setItem('co-vua:puzzles', JSON.stringify({
+-      rating: 1120, streak: 3, bestStreak: 7, solvedIds: ['p1', 'p2', 'p3'], failedIds: [],
+-    }));
+-    localStorage.setItem('co-vua:courses', JSON.stringify({ completedIds: ['l1', 'l2'] }));
+-
+-    render(
+-      <MemoryRouter>
+-        <LobbyShowcaseStrip />
+-      </MemoryRouter>,
+-    );
++    const fixture = makeLearningScopeFixture();
++    fixture.seed(firstOwner, { puzzles: 3, best: 7, lessons: 2 });
++    render(fixture.wrap(firstOwner, <MemoryRouter><LobbyShowcaseStrip /></MemoryRouter>));
+ 
+     fireEvent.click(screen.getAllByRole('tab')[2]);
+     expect(screen.getByText(/3\/\d+ Puzzle/)).toBeTruthy();
+@@ -113,6 +107,21 @@ describe('LobbyShowcaseStrip (Banner ảnh pixel nguyên khung, tối đa 10 ả
+     expect(screen.getByText(/2\/\d+ bài Khóa học/)).toBeTruthy();
+   });
+ 
++  it.each(unrelatedLearningCases)('chỉ hiện tiến độ đúng phạm vi trên ảnh 3: $title', async ({ owner, puzzles, best, lessons }) => {
++    const fixture = makeLearningScopeFixture();
++    seedIndependentLearning(fixture);
++    const before = captureLearningStorage();
++    render(fixture.wrap(owner, <MemoryRouter><LobbyShowcaseStrip /></MemoryRouter>));
++
++    fireEvent.click(screen.getAllByRole('tab')[2]);
++    expect(screen.getByText(new RegExp(`\\b${puzzles}/\\d+ Puzzle`))).toBeTruthy();
++    expect(screen.getByText(new RegExp(`Streak ${best}\\b`))).toBeTruthy();
++    expect(screen.getByText(new RegExp(`\\b${lessons}/\\d+ bài Khóa học`))).toBeTruthy();
++    await act(async () => {});
++    expect(captureLearningStorage()).toEqual(before);
++    expect(fixture.from).not.toHaveBeenCalled();
++  });
++
+   it('giới hạn cứng tối đa 10 ảnh ngay cả khi truyền nhiều hơn 10 mục', () => {
+     const tooMany: LobbyBannerItem[] = Array.from({ length: 15 }, (_, i) => ({
+       id: `banner-${i + 1}`,
+diff --git a/web/src/lib/testing/learningScopeFixture.tsx b/web/src/lib/testing/learningScopeFixture.tsx
+new file mode 100644
+index 0000000..72a4a93
+--- /dev/null
++++ b/web/src/lib/testing/learningScopeFixture.tsx
+@@ -0,0 +1,85 @@
++import type { SupabaseClient } from '@supabase/supabase-js';
++import type { ReactNode } from 'react';
++import { useLayoutEffect } from 'react';
++import { render } from '@testing-library/react';
++import { vi } from 'vitest';
++import { LearningProgressProvider, useLearningScope } from '../learningScope';
++import type { LearningProgressSnapshot } from '../progressSync';
++import { applySnapshotToLocal } from '../supabaseProgress';
++
++export type LearningCounts = { puzzles: number; best: number; lessons: number };
++
++const fields = ['co-vua:courses', 'co-vua:puzzles', 'co-vua:progress-updated-at'] as const;
++
++function snapshot(counts: LearningCounts): LearningProgressSnapshot {
++  return {
++    puzzleRating: 800,
++    puzzleStreak: 0,
++    puzzleBestStreak: counts.best,
++    solvedPuzzleIds: Array.from({ length: counts.puzzles }, (_, i) => `fixture-puzzle-${i}`),
++    failedPuzzleIds: [],
++    completedLessonIds: Array.from({ length: counts.lessons }, (_, i) => `fixture-lesson-${i}`),
++    updatedAt: new Date(0).toISOString(),
++  };
++}
++
++/** Capture all owned and legacy learning bytes, excluding unrelated view state such as read notices. */
++export function captureLearningStorage() {
++  return Object.fromEntries(
++    Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!)
++      .filter((key) => fields.some((field) => key === field || key.endsWith(`:${field}`)))
++      .sort()
++      .map((key) => [key, localStorage.getItem(key)]),
++  );
++}
++
++function Seed({ counts }: { counts: LearningCounts }) {
++  const scope = useLearningScope();
++  useLayoutEffect(() => {
++    applySnapshotToLocal(snapshot(counts), scope.store);
++    scope.changed();
++  }, [counts, scope]);
++  return null;
++}
++
++/** Exercise the real scope without copying the runtime's key format or touching a network. */
++export function makeLearningScopeFixture() {
++  const from = vi.fn(() => { throw new Error('Unexpected learning network request in offline fixture'); });
++  const client = {
++    supabaseUrl: 'https://learning-qa.invalid',
++    auth: { getSession: async () => ({ data: { session: null }, error: new Error('Offline test fixture') }) },
++    from,
++  } as unknown as SupabaseClient;
++  const current = () => true;
++  const wrap = (owner: string | null | undefined, children: ReactNode) => (
++    <LearningProgressProvider client={client} userId={owner} generation={1} isCurrent={current}>
++      {children}
++    </LearningProgressProvider>
++  );
++  return {
++    wrap, from,
++    seed(owner: string | null, counts: LearningCounts) {
++      render(wrap(owner, <Seed counts={counts} />)).unmount();
++    },
++    seedLegacy(counts: LearningCounts) {
++      applySnapshotToLocal(snapshot(counts), localStorage);
++    },
++  };
++}
++
++export const firstOwner = 'fixture-first-owner';
++export const secondOwner = 'fixture-second-owner';
++
++export const unrelatedLearningCases = [
++  { title: 'chưa xác định phiên', owner: undefined, puzzles: 0, best: 0, lessons: 0 },
++  { title: 'khách', owner: null, puzzles: 1, best: 1, lessons: 1 },
++  { title: 'tài khoản khác', owner: secondOwner, puzzles: 2, best: 2, lessons: 0 },
++] as const;
++
++/** Distinct totals make any accidental adoption of another scope observable just from the UI. */
++export function seedIndependentLearning(fixture: ReturnType<typeof makeLearningScopeFixture>) {
++  fixture.seedLegacy({ puzzles: 4, best: 5, lessons: 4 });
++  fixture.seed(firstOwner, { puzzles: 3, best: 4, lessons: 2 });
++  fixture.seed(null, { puzzles: 1, best: 1, lessons: 1 });
++  fixture.seed(secondOwner, { puzzles: 2, best: 2, lessons: 0 });
++}
