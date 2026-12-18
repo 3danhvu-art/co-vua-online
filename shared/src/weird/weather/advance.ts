@@ -25,7 +25,7 @@ function pickWaveSkill(tick: Tick, exclude?: SkillCode): SkillCode {
 export function advanceWeather(state: State, project = false, before?: Pick<WeirdState,'board'|'weather'>): { state: State; events: WeirdEvent[] } {
   const side = state.turn;
   const mover = other(side);
-  const tick: Tick = { board: [...state.board], weather: { ...state.weather!, ply: state.weather!.ply + 1 }, events: [], died: false };
+  const tick: Tick = { board: [...state.board], weather: { ...state.weather!, ply: state.weather!.ply + 1 }, events: [], died: false, ...(state.ruleset === 4 && { ruleset: 4 as const }) };
   let rights=state.castling, ep=state.ep;
   const done = () => {
     if(tick.died && (state.weather?.thirdTrial || state.board.some(p=>p?.labPillarAge!==undefined))) {

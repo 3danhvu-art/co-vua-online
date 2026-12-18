@@ -1,5 +1,5 @@
 import type { Color, Promotion, Status } from '../rules';
-import { type AbilityCode, boardFromFen, fileOf, initialBoard, live, makePiece, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
+import { type AbilityCode, boardFromFen, fileOf, initialBoard, live, makePiece, nameOf, other, parseSquare, rankOf, spend, type WeirdState } from './board';
 import { enPassantVictim } from './board';
 import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from './view';
 import { initWeather } from './weather';
@@ -7,6 +7,8 @@ import { between, envOf } from './weather/env';
 import { resolvePortal } from './weather/portalLab';
 import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
+import { wardOf } from './abilities/shield';
+import { isV4 } from './ruleset';
 import { ABILITY_INFO } from './catalog';
 import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
 import { cardBlock, cardGivesCheck, cardsCanAct, cardTargets, EFFECTS } from './cards/play';
@@ -120,7 +122,7 @@ export const weirdFromFen = (fen: string): WeirdState => withSeen(boardFromFen(f
 
 export const weirdInCheck = (state: WeirdState) => inCheck(state.board, state.turn, envOf(state));
 
-function insufficient({ board, labPortal }: WeirdState): boolean {
+function insufficient({ board, labPortal, ruleset }: WeirdState): boolean {
   // C13 vetoes this draw reason for *any* open pair, even in a bare-kings ending
   // or when neither endpoint is reachable. Other terminal reasons are independent.
   if (labPortal && !labPortal.pending && labPortal.left > 0 && labPortal.pairs.length > 0) return false;
@@ -134,7 +136,7 @@ function insufficient({ board, labPortal }: WeirdState): boolean {
   // Do not infer that a temporarily blocked skill can never be used later.
   const bishopShade = shade(pieces[0].square);
   if (!pieces.every(p => p.type === 'b' && shade(p.square) === bishopShade
-    && !live(p, 'quick') && !live(p, 'bash') && !p.labQuiet)) return false;
+    && !live(p, 'quick') && !live(p, 'bash') && !p.labQuiet && !(isV4({ ruleset }) && live(p, 'shield')))) return false;
   // Preserve the existing narrower scheduled (not yet open) gate check:
   // teleportation can invalidate the dead-position proof. Recheck after expiry.
   // The lab has no automatic future gate once the current pairs expire.
@@ -201,7 +203,7 @@ const selectionCache = new WeakMap<WeirdState, WeirdMove[]>();
 function selectionMoves(state: WeirdState): WeirdMove[] {
   const enemy = other(state.turn);
   if (!state.cards || !state.cards[enemy].hand.length ||
-      !state.board.some(p=>p?.color===state.turn && (p.labWard==='shield'||p.labQuiet))) return viewMoves(state);
+      !state.board.some(p=>p?.color===state.turn && ((p?.labQuiet||(p&&wardOf(state,p)==='shield'))))) return viewMoves(state);
   const cached = selectionCache.get(state);
   if (cached) return cached;
   const view = weirdView(state, state.turn), cards = view.cards!;
@@ -644,11 +646,11 @@ function shieldChoices(state:WeirdState):ShieldChoice[]{
   if(state.cards||state.weather||state.labDisease||state.labPortal||state.extra!==null)return out;
   for(let from=0;from<64;from++){
     const own=state.board[from];
-    if(own?.color!==state.turn||own.labWard!=='shield'||own.labQuiet||own.labResume)continue;
+    if(own?.color!==state.turn||wardOf(state,own)!=='shield'||own.labQuiet||own.labResume)continue;
     // Removing the ward only in this simulation makes the exact same move
     // available for evaluation, without burning it or consuming a ply live.
     const board=[...state.board];
-    board[from]={...own,labWard:undefined};
+    board[from]=isV4(state)?spend(own,'shield'):{...own,labWard:undefined};
     const stripped={...state,board};
     for(const move of generate(stripped)){
       if(move.from!==from||move.kind==='pass'||move.kind==='forceCastle')continue;

@@ -18,7 +18,7 @@ export const SKILL_INFO: Record<SkillCode, { weather: WeatherKind; duration: num
 };
 
 /** Bản nháp nhịp thời tiết (sửa tại chỗ). */
-export type Tick = { board: (Piece | null)[]; weather: Weather; events: WeirdEvent[]; died: boolean; hit?: Set<number> };
+export type Tick = { board: (Piece | null)[]; weather: Weather; events: WeirdEvent[]; died: boolean; hit?: Set<number>; ruleset?: 4 };
 
 /** Ô đang đóng băng (có tile Tường Băng). */
 export const frozen = (weather: Weather): Set<number> =>
@@ -32,7 +32,7 @@ export const frozen = (weather: Weather): Set<number> =>
 export function kill(tick: Tick, square: number, reason: 'burned' | 'fell'): boolean {
   const piece = tick.board[square]!;
   if (live(piece, 'shield')) {
-    tick.board[square] = { ...spend(piece, 'shield'), wait: Math.max(piece.wait, 1), ...(reason === 'burned' ? { burn: 0 } : {}) };
+    tick.board[square] = { ...spend(piece, 'shield'), ...(tick.ruleset === 4 ? { labQuiet: true as const } : { wait: Math.max(piece.wait, 1) }), ...(reason === 'burned' ? { burn: 0 } : {}) };
     const name = nameOf(square);
     tick.events.push(
       { type: 'ability', ability: 'shield', piece: piece.id, square: name },

@@ -1,6 +1,7 @@
 import type { Color, Promotion } from '../rules';
 import { advanceWeird, weirdStatus } from './game';
-import { breakIgnores, type Draft, MODULES, shieldAbsorbs } from './abilities';
+import { breakIgnores, type Draft, MODULES, shieldAbsorbs, wardOf } from './abilities';
+import { isV4 } from './ruleset';
 import { forceCastleMoves } from './abilities/castle';
 import { crown } from './abilities/struggle';
 import {
@@ -378,8 +379,17 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
   if (!labWard) shieldAbsorbs(draft, square, capturer.id, 'capture');
   upkeep(draft.board, state, null, draft.events);
   if (labWard) {
-    const warded = { ...draft.board[square]! };
-    delete warded.labWard;
+    let warded = { ...draft.board[square]! };
+    if (isV4(state)) {
+      // Kỹ năng thật: tiêu nó thay vì xoá trường thử.
+      warded = spend(warded, labWard);
+      if (labWard === 'shield') {
+        draft.events.push(
+          { type: 'ability', ability: 'shield', piece: warded.id, square: nameOf(square) },
+          { type: 'shield', piece: warded.id, by: capturer.id, square: nameOf(square), against: 'capture' },
+        );
+      }
+    } else delete warded.labWard;
     if (labWard === 'shield') warded.labQuiet = true;
     else draft.board[move.from] = { ...draft.board[move.from]!, labStun: true };
     draft.board[square] = warded;
@@ -428,7 +438,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   const breaking = effects && capturing && live(piece, 'break');
   const preCheck = effects && capturing && inCheck(state.board, turn, env);
   const ignored = breaking ? breakIgnores(target!, preCheck) : [];
-  const labWard = effects && capturing ? target?.labWard : undefined;
+  const labWard = effects && capturing ? wardOf(state, target!) : undefined;
   if (effects && capturing && !breaking && labWard === 'shield') return blocked(state, move, piece, targetSquare, labWard);
   if (effects && capturing && !breaking && !preCheck) {
     if (labWard) return blocked(state, move, piece, targetSquare, labWard);
@@ -527,8 +537,8 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     const stacks = burnt.burn + Math.max(target!.burn - 2, 1);
     events.push({ type: 'burn', piece: burnt.id, stacks });
     if (stacks >= 5 && live(burnt, 'shield')) {
-      // Shield đỡ cái chết vì cháy: tiêu Shield, hết cháy bỏng, quân đứng yên lượt kế.
-      board[move.to] = { ...spend(burnt, 'shield'), burn: 0, wait: Math.max(burnt.wait, 1) };
+      // Shield đỡ cái chết vì cháy: tiêu Shield, hết cháy bỏng, quân đứng yên lượt kế (ruleset 4: hồi 1 ô hình dấu cộng).
+      board[move.to] = { ...spend(burnt, 'shield'), burn: 0, ...(isV4(state) ? { labQuiet: true as const } : { wait: Math.max(burnt.wait, 1) }) };
       events.push(
         { type: 'ability', ability: 'shield', piece: burnt.id, square: nameOf(move.to) },
         { type: 'shield', piece: burnt.id, by: burnt.id, square: nameOf(move.to), against: 'weather' },
@@ -676,7 +686,7 @@ function effectful(state: WeirdState, move: WeirdMove): boolean {
   const piece = state.board[move.from]!;
   const target = move.kind === 'enpassant' ? state.board[step(move.to, 0, -forward(state.turn))] : state.board[move.to];
   if (!target || move.kind === 'bash') return false;
-  return piece.abilities.length > piece.spent.length || target.abilities.length > target.spent.length || !!target.labWard;
+  return piece.abilities.length > piece.spent.length || target.abilities.length > target.spent.length || !!wardOf(state, target);
 }
 
 /** Nước Xe phụ không ăn; chỉ được tạo chiếu nếu thực sự kết thúc ván bằng chiếu hết. */
@@ -692,7 +702,7 @@ function extraMoves(state: WeirdState): WeirdMove[] {
       if (inCheck(board, rook.color, env)) return false;
       if (!inCheck(board, other(rook.color), env)) return true;
       const king = board.findIndex(p => p?.color === other(rook.color) && p.type === 'k');
-      if (rook.labWard === 'shield' && attacks(board, move.to, env).includes(king)) return false;
+      if (wardOf(state, rook) === 'shield' && attacks(board, move.to, env).includes(king)) return false;
       // Resolve a proposed bonus onto a temporary state: replies, cards, expiry
       // and succession can turn a geometrically final check into a live position.
       const result = weirdStatus(advanceWeird(state, move).state);
@@ -701,7 +711,7 @@ function extraMoves(state: WeirdState): WeirdMove[] {
   const pass: WeirdMove = { from, to: from, kind: 'pass' };
   // Both participants moved on the first half of Force Castle. Passing
   // completes that turn; it must not preserve a forbidden mate by its rook.
-  if (rook.labWard === 'shield') {
+  if (wardOf(state, rook) === 'shield') {
     const after = applyExtra(state, pass).state;
     if (forbiddenShieldMate(state, after, env, [rook], false)) return moves;
   }
@@ -735,11 +745,11 @@ function ownShieldRecovery(state: WeirdState):boolean {
 /** Check the effective checking pieces, not merely the piece selected to move. */
 function forbiddenShieldMate(before: WeirdState, after: Omit<WeirdState, 'seen'>, env: Env,
   participants: readonly Piece[], recovery: boolean): boolean {
-  const protectedIds = participants.filter(p => p.labWard === 'shield').map(p => p.id);
+  const protectedIds = participants.filter(p => wardOf(after, p) === 'shield').map(p => p.id);
   if (!protectedIds.length && !recovery) return false;
   const king = after.board.findIndex(p => p?.color === after.turn && p.type === 'k');
   const direct = king >= 0 && after.board.some((p, i) =>
-    p?.labWard === 'shield' && protectedIds.includes(p.id) && attacks(after.board, i, env).includes(king));
+    p && wardOf(after, p) === 'shield' && protectedIds.includes(p.id) && attacks(after.board, i, env).includes(king));
   const next = { ...after, seen: before.seen };
   if (!direct && !(recovery && shieldForecast(next))) return false;
   if (pseudoMoves(next, env, true, true).length) return false;
@@ -761,7 +771,7 @@ function safeMove(state: WeirdState, move: WeirdMove, env: Env, probeReply = fal
   };
   const mover=state.board[move.from]!;
   const target=move.kind==='enpassant'?state.board[step(move.to,0,-forward(state.turn))]:state.board[move.to];
-  if(move.kind!=='bash'&&target?.labWard==='shield'&&!live(mover,'break')&&inCheck(state.board,state.turn,env))return false;
+  if(move.kind!=='bash'&&target&&wardOf(state,target)==='shield'&&!live(mover,'break')&&inCheck(state.board,state.turn,env))return false;
   const ordinary=project(false);
   if (inCheck(ordinary.board,state.turn,env)) return false;
   const raw=effectful(state,move)?project(true):ordinary;
@@ -769,11 +779,11 @@ function safeMove(state: WeirdState, move: WeirdMove, env: Env, probeReply = fal
   if (probeReply) return true;
   const recovery = ownShieldRecovery(state);
   const isCastle = move.kind === 'castle' || move.kind === 'forceCastle';
-  if (!isCastle && !recovery && mover.labWard !== 'shield') return true;
+  if (!isCastle && !recovery && wardOf(state, mover) !== 'shield') return true;
   const participants = [mover];
   if (isCastle) {
     const rook = state.board[move.to > move.from ? move.from + 3 : move.from - 4];
-    if (rook?.labWard === 'shield') {
+    if (rook && wardOf(state, rook) === 'shield') {
       participants.push(rook);
       // If passing would be illegal, the first half is still playable when a
       // nonchecking extra rook step exists. Never enter a dead extra phase.
@@ -807,7 +817,10 @@ export function legalMoves(state: WeirdState): WeirdMove[] {
 
 /** Exact existence check for search leaves, without generating every legal move. */
 export function hasLegalMove(state: WeirdState): boolean {
-  if (state.extra !== null) return state.board[state.extra]?.labWard !== 'shield' || extraMoves(state).length > 0;
+  if (state.extra !== null) {
+    const rook = state.board[state.extra];
+    return !rook || wardOf(state, rook) !== 'shield' || extraMoves(state).length > 0;
+  }
   const env = envOf(state);
   return pseudoMoves(state, env, true).length > 0 || weatherPass(state, env) !== undefined;
 }

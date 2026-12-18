@@ -16,5 +16,5 @@ export const MODULES: readonly AbilityModule[] = [quick, jump, bash, boom, zombi
 
 export const moduleOf = (code: AbilityCode): AbilityModule | undefined => MODULES.find((m) => m.code === code);
 export { breakIgnores } from './break';
-export { shieldAbsorbs } from './shield';
+export { shieldAbsorbs, wardOf } from './shield';
 export type { AbilityModule, Draft } from './types';

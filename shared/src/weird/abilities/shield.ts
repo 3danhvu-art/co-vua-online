@@ -1,5 +1,13 @@
-import { live, nameOf, spend } from '../board';
+import { live, nameOf, type Piece, spend, type WeirdState } from '../board';
+import { isV4 } from '../ruleset';
 import type { Draft } from './types';
+
+/**
+ * Bảo hộ của quân. Ruleset 4: lấy từ kỹ năng thật còn chưa dùng (Khiên, Phản Chấn).
+ * Ngoài ruleset 4: giữ trường thử `labWard` của phòng thử luật.
+ */
+export const wardOf = (state: Pick<WeirdState, 'ruleset'>, piece: Piece): 'shield' | 'rebound' | undefined =>
+  isV4(state) ? (live(piece, 'shield') ? 'shield' : live(piece, 'rebound') ? 'rebound' : undefined) : piece.labWard;
 
 /**
  * Shield đỡ một nước ăn, hoặc một hiệu ứng Pawn Boom / Fear, nhắm vào quân ở square.
