@@ -6,6 +6,19 @@
 - **Chưa chốt toàn bộ:** chín lá là bộ đề xuất làm mẫu; phần còn mở bên dưới không phải luật cuối. Các mô tả thị giác ở mục 4 cũng là hướng thử, chưa duyệt hình.
 - **Phân việc:** một nhánh công việc kiểm thử độc lập phụ trách ván hoàn chỉnh, combo và cân bằng. Dot phụ trách logic cơ bản, tích hợp thẻ vào bản thử, VFX và hoạt ảnh UI. Merge/lên web là bước riêng sau duyệt.
 
+## Mở lại công việc từ đây
+
+**Mốc khôi phục: 18/12/2026 (giờ Việt Nam).** Các nhánh dưới đây lưu mẫu VFX đã duyệt, không phải bản chơi thử hay bản đã lên web.
+
+- **Kỹ năng quân:** [Khiên/Phản Chấn V2.2](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-khien-phan-chan-moi-v2-2) · [Khiên/Break cũ](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-khien-break-cu) · [Tự phá khiên V1](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-tu-pha-khien-moi-v1) · [Dịch Chuyển V1](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-dich-chuyen-moi-v1) · [Ban Phước V3](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-ban-phuoc-moi-v3) · [Nghỉ Cái Đã V4](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-nghi-cai-da-moi-v4) · [Trinh Thám V1](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-trinh-tham-moi-v1) · [Con Bạc V3](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-con-bac-moi-v3).
+- **Hư Không:** [Lỗ Sâu V3](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-lo-sau-moi-v3) · [Vết Rách V4](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-vet-rach-moi-v4) · [Quân Bóng Tối V1](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-quan-bong-toi-moi-v1).
+- **Dịch Bệnh:** [Mưa Axit V2](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-mua-axit-moi-v2) · [Ăn Mòn V4](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-an-mon-moi-v4) · [Vắc-xin V2](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-vac-xin-moi-v2).
+- **Thời tiết cũ:** [Tường Băng V1](https://github.com/3danhvu-art/co-vua-online/tree/archive/vfx-tuong-bang-moi-v1).
+
+**Đang làm:** Khung cảnh báo V2 cho sáu hiệu ứng Hư Không/Dịch Bệnh đã có GIF xem thử, chưa duyệt và chưa lưu thành nhánh. Ba mức cảnh báo rõ dần, không thêm lượt. Riêng Vết Rách giữ nhịp nở 2 → 1. Sau phần khung, tiếp tục **Băng Lạnh** rồi các VFX thời tiết cũ còn lại, trước khi chuyển sang thẻ.
+
+**Bản chạy kiểm thử luật:** Chưa có ref chạy được xác minh trong repo cho báo cáo mới nhất. [Nhánh QA chỉ lưu báo cáo và fixture](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/README.md). Khi có bản chạy, chạy lại hai ca trong [báo cáo 37c53c0](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/evidence/draws-phases-37c53c0/README.md): quân thực sự chết vì Dịch Bệnh nhưng đồng hồ 50 nước không đặt lại, và Xe vào Lỗ Sâu ở pha đầu Force Castle nhưng không dịch chuyển khi bỏ nước phụ. Đây là kết quả phía kiểm thử báo trên bản riêng, không phải lỗi đã xác nhận trên web.
+
 # 1. Kỹ năng quân
 
 - **Khiên (sửa kỹ năng hiện có) / Phản Chấn (kỹ năng mới):** Khiên cơ bản đỡ một lần; trong lượt kế của quân mang Khiên, quân đó đi tối đa 1 ô, không ăn và không chiếu. Phản Chấn đỡ một lần và làm choáng đúng quân vừa tấn công trong lượt kế của phe nó; quân khác vẫn đi bình thường. Break ăn xuyên Phản Chấn nhưng quân ăn vẫn chịu choáng. Không dùng hiệu ứng chờ chung để vô tình khóa luôn bước 1 ô của Khiên.
@@ -71,8 +84,8 @@
 - **Khiên / Phản Chấn:** Hai cảnh đối chiếu. Khiên vỡ và có chỉ báo tạm hạn chế bước; Phản Chấn bật xung ngược và đặt dấu Choáng trên kẻ tấn công, cả khi Break xuyên được.
 - **Dịch Chuyển:** Hai dấu đầu/cuối và hai quỹ đạo hoán đổi có thể đọc trong một nhịp; không dùng tín hiệu ăn quân.
 - **Ban Phước:** Vòng ban phước quanh thân các quân hợp lệ; phân biệt gỡ ngay với dấu bảo lưu một lần.
-- **Nghỉ Cái Đã:** Quân rời bàn vào khay dự bị, có đếm lượt phe sở hữu; chỉ báo vị trí về hợp lệ khi tới hạn.
-- **Trinh Thám:** Khi chọn quân, tách ray đi khỏi dấu cộng cận thân dùng để ăn/chiếu; không biến các ray đi thành ô tấn công.
+- **Nghỉ Cái Đã:** Khi bị ăn, quân lùi và nứt rồi thu nhỏ, đứng chờ ngay trên khung bàn cờ hiện có. Hiện số lượt phe sở hữu còn lại cạnh quân, không dựng khay UI riêng. Đến hạn, hiện aura dấu cộng xanh; sau khi chọn ô về hợp lệ, quân đi từ khung về ô đó.
+- **Trinh Thám:** Kỹ năng hiện công khai cho cả hai phe ngay từ đầu ván, không chờ kích hoạt. Khi chọn quân, tách đường đi khỏi dấu cộng cận thân dùng để ăn/chiếu; không biến các đường đi thành ô tấn công.
 - **Con Bạc:** Xúc xắc trên quân và hàng chờ đọc theo thứ tự, ví dụ 3 → 2. Nước dùng hết hạn mức làm mất đúng mục đầu; không nhầm với hai xúc xắc của May Rủi.
 
 ## Phần 2: Thời tiết
