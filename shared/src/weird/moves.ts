@@ -3,6 +3,7 @@ import { advanceWeird, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, wardOf } from './abilities';
 import { isV4 } from './ruleset';
 import { applyBless, blessGuard, blessOnDeath } from './abilities/bless';
+import { returned, returnSquares, toRest } from './abilities/rest';
 import { forceCastleMoves } from './abilities/castle';
 import { crown } from './abilities/struggle';
 import {
@@ -62,6 +63,8 @@ export type WeirdEvent =
   | { type: 'zombie'; piece: string; square: string }
   | { type: 'fear'; piece: string; affected: string[] }
   | { type: 'bless'; piece: string; square: string; cleansed: string[]; reserved: string[] } // Ban Phước: gỡ hiệu ứng xấu / nhận lượt tự thanh tẩy
+  | { type: 'rest'; piece: string; square: string; left: number } // Nghỉ Cái Đã: bị ăn, rời bàn chờ left lượt phe
+  | { type: 'return'; piece: string; square: string } // Nghỉ Cái Đã: đặt quân về sân nhà
   | { type: 'boost'; piece: string; affected: string[] }
   | { type: 'push'; piece: string; target: string; from: string; to: string }
   | { type: 'crown'; piece: string; square: string }
@@ -413,6 +416,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.resting && { resting: state.resting }),
     },
     events: draft.events,
     removed: [],
@@ -520,12 +524,24 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
     events.push({ type: 'labWard', ward: labWard, piece: target!.id, by: piece.id, square: nameOf(targetSquare), blocked: false });
   }
 
+  let resting = state.resting;
   if (effects && capturing) {
     const draft: Draft = { board, castling, events, mover: turn, removed, walls: env.walls, ...(state.ruleset === 4 && { ruleset: 4 as const }) };
     if (ignored.length) {
       events.push({ type: 'ignore', piece: piece.id, target: target!.id, abilities: ignored });
     } else if (!breaking) {
       for (const module of MODULES) if (live(target!, module.code)) module.onCaptured?.(draft, target!, targetSquare);
+      if (isV4(state) && live(target!, 'rest')) {
+        // Nghỉ Cái Đã: quân bị ăn không chết mà rời bàn chờ quay về; vẫn tính là bị ăn (năng lượng, halfmove).
+        const entry = toRest(target!);
+        resting = [...(resting ?? []), entry];
+        const index = removed.findIndex((p) => p.id === target!.id);
+        if (index >= 0) removed[index] = entry.piece;
+        events.push(
+          { type: 'ability', ability: 'rest', piece: target!.id, square: nameOf(targetSquare) },
+          { type: 'rest', piece: target!.id, square: nameOf(targetSquare), left: entry.left },
+        );
+      }
     }
     for (const module of MODULES) if (live(moved, module.code)) module.onCapture?.(draft, board[move.to]!, move.to);
     // Hiệu ứng có thể đã loại Xe ở góc.
@@ -581,6 +597,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
       weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(resting && { resting }),
     },
     events,
     removed,
@@ -623,6 +640,7 @@ function applySwap(state: WeirdState, move: WeirdMove): Applied {
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.resting && { resting: state.resting }),
     },
     events,
     removed: [],
@@ -653,6 +671,7 @@ export function applyPass(state: WeirdState): Applied {
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.resting && { resting: state.resting }),
     },
     events,
     removed: [],
@@ -696,6 +715,7 @@ export function applyBump(state: WeirdState, from: number, stopAt: number, by: n
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.resting && { resting: state.resting }),
     },
     events,
     removed: [],
@@ -730,6 +750,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.resting && { resting: state.resting }),
     },
     events,
     removed: [],
@@ -810,8 +831,8 @@ function forbiddenShieldMate(before: WeirdState, after: Omit<WeirdState, 'seen'>
   if (pseudoMoves(next, env, true, true).length) return false;
   // Reset only the last mover's card-use flag for the defender.
   if (next.cards && cardsCanAct({ ...next, cards: { ...next.cards, turnCard: false } })) return false;
-  // Ban Phước (ruleset 4) không tốn lượt: mở được nước thì chưa phải chiếu hết.
-  if (blessCanAct(next)) return false;
+  // Ban Phước, đặt quân Nghỉ Cái Đã về (ruleset 4) không tốn lượt: mở được nước thì chưa phải chiếu hết.
+  if (blessCanAct(next) || returnCanAct(next)) return false;
   // C11/C12: geometric mate is not final if the defender can succeed its king.
   // Use the same pure Struggle eligibility as finishTurn; a forecast alone never crowns.
   if (direct && inCheck(next.board, next.turn, envOf(next)) && crown(next)) return false;
@@ -889,6 +910,19 @@ export function blessCanAct(state: WeirdState): boolean {
     applyBless(board, square, []);
     return hasLegalMove({ ...state, board });
   });
+}
+
+/**
+ * Ruleset 4 (như blessCanAct): bên đi có quân Nghỉ Cái Đã tới hạn mà đặt về một ô hợp lệ xong có ít nhất một nước hợp lệ
+ * (ví dụ quân về chắn chiếu) thì chưa hết nước. Chỉ gọi khi không còn nước thường.
+ */
+export function returnCanAct(state: WeirdState): boolean {
+  if (!isV4(state) || !state.resting?.length || state.extra !== null || state.labPortal?.hold) return false;
+  return state.resting.some((r) => r.piece.color === state.turn && r.left === 0 && returnSquares(state, r.piece.id).some((square) => {
+    const board = [...state.board];
+    board[square] = returned(r.piece, square);
+    return hasLegalMove({ ...state, board, resting: state.resting!.filter((x) => x !== r) });
+  }));
 }
 
 export function hasLegalMove(state: WeirdState): boolean {

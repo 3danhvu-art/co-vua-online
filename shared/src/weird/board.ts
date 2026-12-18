@@ -3,6 +3,7 @@ import type { Cards } from './cards/types';
 import type { PortalLab } from './weather/portalLab';
 import type { LabDisease } from './weather/diseaseLab';
 import type { Weather } from './weather/types';
+import type { Resting } from './abilities/rest';
 
 /** 'z' là Zombie: quân sinh ra từ ability Zombie, vẽ như Tốt. */
 export type PieceType = 'p' | 'n' | 'b' | 'r' | 'q' | 'k' | 'z';
@@ -103,6 +104,8 @@ export type WeirdState = {
   cards: Cards | null;
   /** Phiên bản luật mới; vắng = luật cũ. Chỉ đặt qua newWeirdGame. */
   ruleset?: 4;
+  /** Nghỉ Cái Đã (ruleset 4): quân bị ăn đang ở ngoài bàn chờ quay về. Không bị ăn, thời tiết hay bài tác động. */
+  resting?: readonly Resting[];
 };
 
 /** Ability được lắp và chưa kích hoạt. */

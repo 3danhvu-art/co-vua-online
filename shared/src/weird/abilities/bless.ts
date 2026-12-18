@@ -95,11 +95,14 @@ export function blessOnDeath(board: (Piece | null)[], square: number, carrier: P
   return spend(carrier, 'bless');
 }
 
-/** Bị ăn: tự kích hoạt (sau Khiên — quân có Khiên bị ăn thì nước ăn đã bị chặn trước khi tới đây, theo C7). */
+/**
+ * Bị ăn: tự kích hoạt (sau Khiên — quân có Khiên bị ăn thì nước ăn đã bị chặn trước khi tới đây, theo C7).
+ * Quân còn Nghỉ Cái Đã thì không chết (rời bàn chờ quay về) nên không kích hoạt.
+ */
 export const bless: AbilityModule = {
   code: 'bless',
   onCaptured(draft, victim, square) {
-    if (draft.ruleset !== 4) return;
+    if (draft.ruleset !== 4 || live(victim, 'rest')) return;
     const spent = blessOnDeath(draft.board, square, victim, draft.events);
     const index = draft.removed.findIndex((p) => p.id === victim.id);
     if (index >= 0) draft.removed[index] = spent;
