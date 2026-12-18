@@ -1,0 +1,50 @@
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocale } from '../i18n/LocaleProvider';
+import { pieceSrc } from '../ui/game-data';
+import type { AbilityGuideItem, CardGuideItem, WeatherKindGuide } from './content';
+import './guide-detail.css';
+
+type Media = { kind:'image'|'gif'; src:string; alt:string; poster?:string };
+export type Entry = { key:string; title:string; family:'ability'|'weather'|'card'|'info'; tags?:string[]; art?:string; symbol?:string; text:string; detail?:string; media?:Media };
+export const abilityEntry = (a:AbilityGuideItem):Entry => ({key:'ability:'+a.code, title:a.name, family:'ability', art:a.icon, text:a.summary, detail:a.details, tags:[a.groupLabel,a.mark]});
+export const cardEntry = (c:CardGuideItem, cost:string):Entry => ({key:'card:'+c.code,title:c.name,family:'card',art:c.art || '/art/icons/cards/'+c.code+'.png',symbol:c.glyph,text:c.text,detail:c.note,tags:[cost,c.group]});
+export const weatherEntry = (w:WeatherKindGuide, s:WeatherKindGuide['skills'][number], duration:string, tiles:string):Entry => ({key:'weather:'+s.code,title:s.name,family:'weather',art:s.icon,text:s.effect,tags:[w.name,duration+' '+s.duration,tiles+' '+s.squares]});
+export const infoEntry = (id:string,title:string,text:string,symbol?:string):Entry => ({key:'info:'+id,title,text,family:'info',symbol});
+
+const ui = {
+ vi:['Cẩm nang','Kỹ năng','Thời tiết','Thẻ bài','Ký hiệu','Minh họa','Tác dụng','Chi tiết','Đóng','Xem chi tiết','Sơ đồ','Biểu tượng','Phát GIF','Dừng GIF','Xe a1 → d1 · Tốt b1 giữ nguyên'],
+ en:['Field guide','Ability','Weather','Card','Reference','Illustration','Effect','Details','Close','View details','Diagram','Icon','Play GIF','Stop GIF','Rook a1 → d1 · Pawn stays on b1'],
+ de:['Handbuch','Fähigkeit','Wetter','Karte','Legende','Abbildung','Wirkung','Details','Schließen','Details ansehen','Diagramm','Symbol','GIF abspielen','GIF stoppen','Turm a1 → d1 · Bauer bleibt auf b1'],
+ zh:['指南','技能','天气','卡牌','图例','示意图','效果','详情','关闭','查看详情','图解','图标','播放 GIF','停止 GIF','车 a1 → d1 · 兵留在 b1'],
+ tw:['指南','技能','天氣','卡牌','圖例','示意圖','效果','詳情','關閉','查看詳情','圖解','圖示','播放 GIF','停止 GIF','車 a1 → d1 · 兵留在 b1'],
+};
+function useLabels(){const {locale}=useLocale();return locale==='vi'?ui.vi:locale==='de'?ui.de:locale==='zh-CN'?ui.zh:locale==='zh-TW'?ui.tw:ui.en;}
+const Context=createContext<(e:Entry,trigger:HTMLButtonElement)=>void>(()=>{});
+export function DetailTrigger({entry}:{entry:Entry}){const open=useContext(Context);const l=useLabels();return <button className="wcgd-trigger" type="button" aria-haspopup="dialog" data-guide-entry={entry.key} aria-label={l[9]+': '+entry.title} onClick={e=>open(entry,e.currentTarget)}><span aria-hidden="true">›</span></button>;}
+
+function JumpDiagram({caption}:{caption:string}){return <figure className="wcgd-jump" aria-label={caption}>
+ <div className="wcgd-rank"><div className="wcgd-route" aria-hidden="true"><svg viewBox="0 0 400 62" preserveAspectRatio="none"><path d="M49 58 C75 0 294 0 346 51 M326 47 L347 53 L346 34"/></svg></div>
+ {['a','b','c','d'].map((f,i)=><div key={f} className={'wcgd-sq s'+i}>{i===0 || i===1?<img src={pieceSrc(i===0?'wr':'wp')} alt="" />: i===3?<i/>:null}<small>{f}1</small></div>)}</div>
+ <figcaption>{caption}</figcaption></figure>}
+
+function DetailDialog({entry,onClose}:{entry:Entry;onClose:()=>void}){
+ const l=useLabels(), id=useId(), d=useRef<HTMLDialogElement>(null), [play,setPlay]=useState(false), [failed,setFailed]=useState(false);
+ useLayoutEffect(()=>{const el=d.current!;el.showModal(); const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{el.close();document.body.style.overflow=old;};},[]);
+ const [aspect,setAspect]=useState(false);
+ return <dialog ref={d} className="wcgd-dialog" aria-labelledby={id} onCancel={e=>{e.preventDefault();onClose()}} onPointerDown={e=>{setAspect(e.target===d.current)}} onClick={e=>{if(aspect && e.target===d.current)onClose()}} onKeyDown={e=>{
+ if(e.key!=='Tab')return;const items=Array.from(d.current!.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+ if(e.shiftKey && document.activeElement===items[0]){e.preventDefault();items.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0]?.focus()}
+ }}>
+ <div className="wcgd-shell"><header><div className="wcgd-eyebrow"><i/>{l[0]} <b>/</b> {l[{ability:1,weather:2,card:3,info:4}[entry.family]]}</div>
+ <h2 id={id}>{entry.title}</h2><button type="button" className="wcgd-x" aria-label={l[8]} onClick={onClose} autoFocus>×</button></header>
+ <div className="wcgd-scroll"><div className="wcgd-media">
+ <div className="wcgd-media-head"><span>{l[5]}</span><b>{entry.media?.kind==='gif'?'GIF':entry.key==='ability:jump'?l[10]:l[11]}</b></div>
+ {entry.media && !failed ? <div className="wcgd-media-asset">{entry.media.kind==='gif'?<>{play || entry.media.poster?<img src={play?entry.media.src:entry.media.poster} alt={entry.media.alt} onError={()=>setFailed(true)}/>:<span>{entry.title}</span>}<button type="button" onClick={()=>setPlay(x=>!x)}>{l[play?13:12]}</button></>:<img src={entry.media.src} alt={entry.media.alt} onError={()=>setFailed(true)} />}</div> : entry.key==='ability:jump'?<JumpDiagram caption={l[14]}/>:<div className="wcgd-plate"><div className="wcgd-seal">{entry.art&&!failed?<img src={entry.art} alt="" onError={()=>setFailed(true)}/>:<span>{entry.symbol||'◇'}</span>}</div></div>}
+ </div><div className="wcgd-copy"><div className="wcgd-eyebrow"><i/>{l[entry.family==='info'?7:6]}</div><p>{entry.text}</p>
+ {entry.detail&&<div className="wcgd-note">{entry.detail}</div>}{entry.tags?.length?<div className="wcgd-tags">{entry.tags.map(tag=><span key={tag}>{tag}</span>)}</div>:null}</div></div>
+ </div></dialog>
+}
+export function GuideDetailProvider({children}:{children:ReactNode}){
+ const [entry,setEntry]=useState<Entry|null>(null);const trigger=useRef<HTMLButtonElement|null>(null);
+ return <Context.Provider value={(e,el)=>{trigger.current=el;setEntry(e)}}>{children}{entry&&<DetailDialog key={entry.key} entry={entry} onClose={()=>{setEntry(null);requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));}}/>}</Context.Provider>
+}
