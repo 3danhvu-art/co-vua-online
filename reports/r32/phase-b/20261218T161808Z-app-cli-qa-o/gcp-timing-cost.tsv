@@ -1,0 +1,21 @@
+id	status	medium_hours	standard2_hours	sequential_hours	pre_credit_usd_model	basis_or_limit
+one-mode-full-tiers	NOT RUN	12	12	24	per-SKU: 12*r + network/retention share	3 tiers (10/25/50) x 3 pairs x 2 on/off runs x (10m warmup + 30m measure); same trace plus alternated order
+full-four-modes-both	NOT RUN	48	48	96	8.15 under old envelope only	4 modes: 10+0 and 5+3 x casual and ranked; old 5 GiB billed egress per SKU; excludes supplemental stages and outside services
+screen-5plus3-ranked-both	PROPOSED UNAPPROVED	12	12	24	1.7375 + 0.12*G + outside costs	one mode all tiers on both; only a screen, not product capacity qualification
+screen-then-standard2-reuse	PROPOSED UNAPPROVED	12	48	60	5.09 + 0.12*G + outside costs	cached screen contributes only on same winner with unchanged exact inputs and enough samples; run remaining three modes
+screen-then-medium-reuse	PROPOSED UNAPPROVED	48	12	60	3.5975 + 0.12*G + outside costs	same reuse gate; run remaining three modes on medium
+screen-then-standard2-rerun	PROPOSED UNAPPROVED	12	60	72	6.2075 + 0.12*G + outside costs	new complete winner matrix if any condition for reuse fails
+screen-then-medium-rerun	PROPOSED UNAPPROVED	60	12	72	4.2175 + 0.12*G + outside costs	new complete winner matrix if any condition for reuse fails
+common-engine-cap-comparison	NOT RUN	TBD	TBD	TBD	time*SKU_r	cross-check at Stockfish 0.35 vCPU on both; group scope and sample allocation must be agreed
+engine-arrival-ladder	NOT RUN	0.75	0.75	1.5	0.75*(medium_r+standard2_r) plus network	planning for both: 1/2/4 eligible games per minute x 15m each; exclude any early stop and separate backlog clearance; keep one job at a time
+queue-clearance	NOT RUN	TBD	TBD	TBD	time*SKU_r	measure each applicable stage through return to baseline; 10m proposed pass criterion is not a hard billing cap
+winner-soak-and-overload	NOT RUN	winner only	winner only	2.5	2.5*winner_r plus network	2h peak + 30m at 1.3x peak on final winner; use both intended frontends and verified representative path
+recovery-network-setup-teardown	NOT RUN	TBD	TBD	TBD	elapsed allocations + retained idle resources	account for reconnect lost ACK, drain, rollback, independent disk/DB restore, setup, evidence export and cleanup verification
+full-known-milestones-floor	NOT RUN	48 plus ladder	48 plus ladder	100 plus TBD	old 8.15 neither coverage nor all-in	96 + 1.5 on both + 2.5 winner under this allocation; cap-crosscheck, clearance, restore, setup, teardown excluded
+screen-known-milestones-floor	PROPOSED UNAPPROVED	depends on winner	depends on winner	64 with reuse / 76 without reuse plus TBD	schedule formulas only; not total spend	60/72 + 1.5 on both + 2.5 winner; same supplemental exclusions
+underlying-time-rate-medium	MODEL ONLY	NA	NA	NA	medium_r=(3.08-5*0.12)/48=0.0516667 USD/h	old rounded trial estimate strips modeled network; combines VM and prorated IP/disk/snapshot, not price quote; non-prorated retention charged separately
+underlying-time-rate-standard2	MODEL ONLY	NA	NA	NA	standard2_r=(5.07-5*0.12)/48=0.093125 USD/h	same assumptions; G means total billed egress GiB at assumed $0.12/GiB only for the old representative tier
+actual-all-in	BLOCKED	UNKNOWN	UNKNOWN	UNKNOWN	UNKNOWN	validate current regional prices, account, tax, destinations/tiers, actual provisioned hours, 30 GiB disk, IPv4, snapshots, log above allowance, load generator, Supabase QA plus service/backup/restores, overlapping platform and cleanup; avoid double count of bundled assumptions
+credit	UNKNOWN	NA	NA	NA	uncovered charges + max(0, eligible charges - applicable available credit)	owner must verify expiry, balance, eligibility, competing usage and billing status; compare all-in before credit against separately approved ceiling
+source	PINNED	NA	NA	NA	USD rounded for planning only	https://github.com/3danhvu-art/co-vua-online/blob/8e8838745edb8c48ffc2317d66de0a0248aee29c/reports/public-progress.md#phương-án-google-cloud
+reuse-rule	PROPOSED UNAPPROVED	NA	NA	NA	reserve no-reuse scenario for approval	Same exact build IDs/digest, DB+network, available zone/CPU class and proxy, caps, on/off order and matched workload, independent equivalent fresh queue, telemetry, seed, sample counts and coverage; separate deltas instead of merging mismatches

@@ -1,0 +1,89 @@
+{
+  "widths": [
+    {
+      "width": 1366,
+      "checks": {
+        "localSameTabReload": true,
+        "newTabIndependent": true,
+        "botExactlyTwoLegalPlies": true,
+        "botLine": [
+          "e4",
+          "e5"
+        ],
+        "botSameTabReload": true,
+        "guestKeptMain": true,
+        "guestPreferences": {
+          "motion": true,
+          "audio": true,
+          "locale": true,
+          "theme": true,
+          "orientation": true
+        },
+        "mainFacingReadsMain": true,
+        "mainMovesIndependent": true,
+        "mainUIKeptGuest": true,
+        "mainSyntheticSettingsLeaveGuestUntouched": true,
+        "guestReloadIgnoresMainChanges": true
+      },
+      "network": {
+        "sameOriginAttempts": 180,
+        "unexpectedSameOriginAttempts": 0,
+        "externalBlocked": 0,
+        "webSocketAttempts": 0,
+        "jsErrors": 0,
+        "httpErrors": 0,
+        "successfulJS": 6,
+        "successfulWASM": 2,
+        "sharedStaticAttempts": 23,
+        "stockfishJS": 2,
+        "stockfishWASM": 2
+      },
+      "stage": "done",
+      "status": "PASS"
+    },
+    {
+      "width": 375,
+      "checks": {
+        "localSameTabReload": true,
+        "newTabIndependent": true,
+        "botExactlyTwoLegalPlies": true,
+        "botLine": [
+          "e4",
+          "h6"
+        ],
+        "botSameTabReload": true,
+        "guestKeptMain": true,
+        "guestPreferences": {
+          "motion": true,
+          "audio": true,
+          "locale": true,
+          "theme": true,
+          "orientation": true
+        },
+        "mainFacingReadsMain": true,
+        "mainMovesIndependent": true,
+        "mainUIKeptGuest": true,
+        "mainSyntheticSettingsLeaveGuestUntouched": true,
+        "guestReloadIgnoresMainChanges": true
+      },
+      "network": {
+        "sameOriginAttempts": 178,
+        "unexpectedSameOriginAttempts": 0,
+        "externalBlocked": 0,
+        "webSocketAttempts": 0,
+        "jsErrors": 0,
+        "httpErrors": 0,
+        "successfulJS": 6,
+        "successfulWASM": 2,
+        "sharedStaticAttempts": 23,
+        "stockfishJS": 2,
+        "stockfishWASM": 2
+      },
+      "stage": "done",
+      "status": "PASS"
+    }
+  ],
+  "chrome": "159.0.8154.60",
+  "headers": "local test CSP only",
+  "source": "1f3d99d4d8eff01aaa9d341870ea514afe8812ef"
+}

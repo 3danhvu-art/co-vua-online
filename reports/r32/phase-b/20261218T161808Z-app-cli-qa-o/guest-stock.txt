@@ -1,0 +1,5 @@
+BUILD_EXIT=0
+STOCK_EXIT=0
+1366px PASS: checkmate/reload, Bot JS+WASM, held routes, preferences, no network leaks, main storage unchanged
+375px PASS: checkmate/reload, Bot JS+WASM, held routes, preferences, no network leaks, main storage unchanged
+

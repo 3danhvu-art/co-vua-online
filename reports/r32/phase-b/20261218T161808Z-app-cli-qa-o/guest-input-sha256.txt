@@ -1,0 +1,10 @@
+9e5c0275c315e3e2ba63f9a93917d01948f44a95db38784171db0bc387113fac  repo/package-lock.json
+1733bcfacacadf10498f2b55fb8ae158b92b0a11a9581d094206d01d40f28016  repo/web/scripts/check-public-guest.cjs
+b4aae9afc6c56557a7febcf3e0e577ed9d73f30a9664aa653f5953800b0b7b1f  repo/web/dist/beta-khach/beta-build.json
+f26ce3b9f15e6ea7f7c060e1de72d9b9229f701c9e646c1e31d8332efdcd5582  repo/web/dist/beta-khach/index.html
+ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a  repo/web/dist/beta-khach/stockfish/stockfish.js
+ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de  repo/web/dist/beta-khach/stockfish/stockfish.wasm
+13d53e107b28b1fcf6b21dc7cca6d08a1f1f8f412689ff5f303cc75155bcf754  guest-probe.cjs
+dd6516eea65135821b8439ac1f7a2acaac223231d4ac1da486eef83b0cde0fd4  guest-probe-v2.cjs
+12ca64e50dd0e0f1fb9526892005f4541feb014ac61f4f1980db09527da510ae  repo/web/dist/beta-khach/assets/beta-guest-CcPOTEwm.js
+082f5a4a02f924ea3cea17c790013109f956731433a0b13add879da804a6cbba  repo/web/dist/beta-khach/assets/beta-guest-DMQpl0PX.css

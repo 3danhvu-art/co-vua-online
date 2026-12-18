@@ -1,0 +1,53 @@
+{
+  "widths": [
+    {
+      "width": 1366,
+      "checks": {
+        "localSameTabReload": false,
+        "newTabIndependent": true
+      },
+      "network": {
+        "sameOriginAttempts": 96,
+        "unexpectedSameOriginAttempts": 0,
+        "externalBlocked": 0,
+        "webSocketAttempts": 0,
+        "jsErrors": 0,
+        "httpErrors": 0,
+        "successfulJS": 3,
+        "successfulWASM": 1,
+        "sharedStaticAttempts": 15,
+        "stockfishJS": 1,
+        "stockfishWASM": 1
+      },
+      "stage": "guest Bot reply exact",
+      "status": "NOT RUN",
+      "errorType": "Error"
+    },
+    {
+      "width": 375,
+      "checks": {
+        "localSameTabReload": false,
+        "newTabIndependent": true
+      },
+      "network": {
+        "sameOriginAttempts": 92,
+        "unexpectedSameOriginAttempts": 0,
+        "externalBlocked": 0,
+        "webSocketAttempts": 0,
+        "jsErrors": 0,
+        "httpErrors": 0,
+        "successfulJS": 3,
+        "successfulWASM": 1,
+        "sharedStaticAttempts": 15,
+        "stockfishJS": 1,
+        "stockfishWASM": 1
+      },
+      "stage": "guest Bot reply exact",
+      "status": "NOT RUN",
+      "errorType": "Error"
+    }
+  ],
+  "chrome": "159.0.8154.60",
+  "headers": "local test CSP only",
+  "source": "1f3d99d4d8eff01aaa9d341870ea514afe8812ef"
+}

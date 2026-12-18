@@ -1,0 +1,74 @@
+{
+    "progress_rls":  true,
+    "postgres_version":  "17.12",
+    "privilege_metadata":  [
+                               {
+                                   "role":  "anon",
+                                   "inbox_execute":  false,
+                                   "progress_insert":  false,
+                                   "progress_select":  false,
+                                   "progress_update":  false,
+                                   "auth_schema_usage":  true,
+                                   "auth_sessions_select":  false,
+                                   "auth_sessions_id_select":  false,
+                                   "auth_sessions_owner_select":  false
+                               },
+                               {
+                                   "role":  "authenticated",
+                                   "inbox_execute":  true,
+                                   "progress_insert":  true,
+                                   "progress_select":  true,
+                                   "progress_update":  true,
+                                   "auth_schema_usage":  true,
+                                   "auth_sessions_select":  false,
+                                   "auth_sessions_id_select":  false,
+                                   "auth_sessions_owner_select":  false
+                               },
+                               {
+                                   "role":  "service_role",
+                                   "inbox_execute":  true,
+                                   "progress_insert":  true,
+                                   "progress_select":  true,
+                                   "progress_update":  true,
+                                   "auth_schema_usage":  true,
+                                   "auth_sessions_select":  false,
+                                   "auth_sessions_id_select":  false,
+                                   "auth_sessions_owner_select":  false
+                               },
+                               {
+                                   "role":  "supabase_auth_admin",
+                                   "inbox_execute":  false,
+                                   "progress_insert":  false,
+                                   "progress_select":  false,
+                                   "progress_update":  false,
+                                   "auth_schema_usage":  true,
+                                   "auth_sessions_select":  true,
+                                   "auth_sessions_id_select":  true,
+                                   "auth_sessions_owner_select":  true
+                               }
+                           ],
+    "inbox_checks_auth_uid":  false,
+    "transaction_read_only":  true,
+    "inbox_security_definer":  true,
+    "progress_policy_summary":  [
+                                    {
+                                        "operation":  "INSERT",
+                                        "owner_check":  false,
+                                        "references_session":  false
+                                    },
+                                    {
+                                        "operation":  "SELECT",
+                                        "owner_check":  false,
+                                        "references_session":  false
+                                    },
+                                    {
+                                        "operation":  "UPDATE",
+                                        "owner_check":  false,
+                                        "references_session":  false
+                                    }
+                                ],
+    "inbox_references_session":  false,
+    "session_owner_and_id_columns_exist":  true,
+    "app_schemas_expose_auth_via_postgrest":  false,
+    "lexicalProbeLimit":  "Initial strict schema-qualified substring can be false after pg_get_expr deparsing or a wrapper function. Use authority-binding.json for owner binding; false here is not lack of owner authorization."
+}

@@ -1,0 +1,21 @@
+{
+    "inbox_calls_social_me":  true,
+    "transaction_read_only":  true,
+    "social_me_uses_auth_uid":  true,
+    "social_me_checks_session":  false,
+    "learning_owner_predicates":  [
+                                      {
+                                          "operation":  "INSERT",
+                                          "owner_uid_predicate":  true
+                                      },
+                                      {
+                                          "operation":  "SELECT",
+                                          "owner_uid_predicate":  true
+                                      },
+                                      {
+                                          "operation":  "UPDATE",
+                                          "owner_uid_predicate":  true
+                                      }
+                                  ],
+    "recovery_state_source_exposed_to_app":  false
+}

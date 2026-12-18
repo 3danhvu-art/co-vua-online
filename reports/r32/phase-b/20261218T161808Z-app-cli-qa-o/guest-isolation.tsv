@@ -1,0 +1,11 @@
+case	1366px	375px	evidence	limit
+stock-check-local	PASS	PASS	Unmodified checker EXIT 0; local mate and reload; hold login shop events play Weird local and Weird Bot; preferences persist; no horizontal overflow	Local CSP added by test HTTP server, not evidence of Cloudflare enforcement
+bot-exact-response	PASS	PASS	1.e4 e5 and 1.e4 h6 respectively; persisted two-ply SAN replayed with chess.js; White to move	Observed sample only; does not require a particular Bot reply
+same-tab-reload	PASS	PASS	Local single move/orientation and Bot two-ply match restored	Synthetic separate browser context at each width
+new-tab	PASS	PASS	Openerless Playwright clean page in same context did not restore the existing local match	Not a guarantee for duplicated tabs or window.open with opener; same-origin preferences are not per-tab
+guest-to-main	PASS	PASS	Guest gameplay/settings/local orientation did not change six main sentinel fields	Sentinels only; no signed-in app or account
+main-to-guest	PASS	PASS	Actual main local-classic UI read and wrote its own facing/match only; synthetic main locale/theme/audio/settings writes left guest settings and session intact; guest reload used its own values	Reverse audio/theme/locale/settings uses controlled storage writes, not main UI
+network	PASS	PASS	Expected same-origin guest actor fetches; 23 shared /art/ or /ui/ attempts each; Stockfish JS/WASM success 2/2 each; zero blocked external/unexpected-local requests plus zero WebSocket attempts, page errors, or HTTP >=400	Total same-origin attempts also include main local control; request interception in place; stand-alone Chrome guest sample, not absolute isolation
+supplement-first	NOT RUN	NOT RUN	First supplemental driver saw JS/WASM and new-tab control but stopped at wrong UCI parser and had wrong UCI assertion for local storage; original JSON retained	Not a product failure
+production-headers-real-mobile	NOT RUN	NOT RUN	Actual Cloudflare response and physical mobile not queried	Only supplemental local CSP and 375px mobile/touch emulation
+
