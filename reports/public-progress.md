@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo ba0ca31](https://github.com/3danhvu-art/co-vua-online/commit/ba0ca3186cb9ae2bcd8b3f1c5c60532a8f3a7cbd). [Phân công QA N](#qa-18-12-2026-n) · [Đối chiếu QA M](#đối-chiếu-qa-m) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo bc0f929](https://github.com/3danhvu-art/co-vua-online/commit/bc0f929118d67a609b6aa6cd7a67c79730bdd65c). [Phân công QA N](#qa-18-12-2026-n) · [Đối chiếu QA M](#đối-chiếu-qa-m) · [Phương án Google Cloud](#phương-án-google-cloud) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -422,9 +422,19 @@ Hai bên làm độc lập. Giữ yêu cầu đăng nhập lại trên tất c�
 
 Nếu đã thực hiện một phần M trên cùng đầu vào, đối chiếu trước khi làm tiếp. Chỉ dùng dữ liệu giả, SMTP nội bộ Mailpit, không chuyển tiếp, không kết nối dịch vụ ngoài QA. Dọn môi trường riêng. Mỗi bên chỉ thêm báo cáo, ma trận, bằng chứng đã lọc và SHA-256 vào thư mục mới của mình trên `reports/gate01` bằng fast-forward. Không công bố định danh, nội dung hoặc liên kết thư, mã đăng nhập, token, cookie hay log thô. Giữ mọi FAIL, BLOCKED và NOT RUN. Không sửa nhánh sản phẩm, quyền hoặc lược đồ DB, tạo DB35, chạm production hoặc Render, mở PR, merge, deploy hay tự duyệt Gate. W05, W06, PR2 và P04 vẫn dừng. Báo cáo xong thì dừng.
 
+## Phương án Google Cloud
+
+**18/12/2026 · Đang cân nhắc, chưa chọn dịch vụ hay duyệt chuyển hạ tầng.** Phạm vi giả định là [máy chủ game trên Render](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/render.yaml#L1-L11). Giữ hai frontend và Supabase trong phương án so sánh. Đây là rà soát cấu hình lưu trong Git, chưa xác minh hệ thống đang chạy. Giữ nguyên [phân công QA N](https://github.com/3danhvu-art/co-vua-online/blob/8c5ba12997befe98859a8c675029fe077d10c714/reports/public-progress.md#qa-18-12-2026-n), REC-09 FAIL và mọi giới hạn hiện tại. Đổi nơi chạy game không tự thu hồi quyền của phiên cũ truy cập trực tiếp Supabase.
+
+- **C1 · Cấu hình web.** Ở [#112](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/lib/onlineConfig.ts#L8-L20), cấu hình dự phòng trên origin Cloud Run chỉ có hiệu lực khi cả ba biến đều trống. Nếu chỉ đặt địa chỉ game mới, web mất URL và khóa công khai Supabase dự phòng. Khi đánh giá bản tích hợp, kiểm đồng bộ `VITE_SERVER_URL`, `VITE_SUPABASE_URL` và `VITE_SUPABASE_PUBLISHABLE_KEY` theo [cách build](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/docs/trien-khai.md#L30-L34). Kiểm đăng nhập, polling, WebSocket, bắt tay phiên bản và xác nhận từ DB trên cả hai origin. [W02](r32/web/20261217T121631Z-web-w02/report.md) đã ghi nhận khác biệt về `WEB_ORIGINS` giữa hai cây.
+- **F1 · Phương án so sánh.** [R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/lobby.ts#L33-L44) giữ hàng chờ, phòng, ván đang chơi và ván chờ ghi trong RAM. Ưu tiên đánh giá một máy ảo Compute Engine tại [Singapore](https://docs.cloud.google.com/compute/docs/regions-zones) với một tiến trình game. Cần cân nhắc chi phí, độ trễ đến người chơi và DB, tải Stockfish và rủi ro gián đoạn nếu máy duy nhất dừng. Nếu dùng [Cloud Run cho game](https://docs.cloud.google.com/run/docs/triggering/websockets), cần kiểm kết nối hết hạn và trường hợp nối lại sang máy khác. Ổ đĩa bền vững không khôi phục trạng thái trong RAM.
+- **G1/G2 · Trước khi chuyển.** Cần xác minh phiên bản thực tế, cách ngừng nhận ván mới mà vẫn cho nối lại, số ván đang chơi và chờ DB về 0 trên từng tiến trình, cùng phương án quay lui không để hai hệ thống cùng ghép ván. [R3](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/server/src/main.ts#L27-L77) ghi ván mới qua DB, chỉ đọc lại outbox cũ nếu có. Cần đối soát riêng phần tồn và kiểm mỗi ván đủ điều kiện chỉ được chốt Elo và Wpoint một lần, kể cả khi worker thử lại. Chưa mở W06, chưa tạo tài nguyên hoặc đổi định tuyến.
+
 ## QA 18-12-2026 N
 
 **72/100 · Thay đổi 0 điểm · D1 0/2 · Gate 01 BLOCKED.** Giữ 60 điểm nền, A 5, B 5 và [D2 2](#đối-chiếu-qa-i). REC-06 đạt theo bằng chứng L và M trên cùng bản. D1 còn thiếu REC-09 và kiểm chứng SMTP ngoài QA. Chưa có bằng chứng hồi quy ở các mục đã tính. W04-W01 vẫn mở. Chưa duyệt phát hành.
+
+**Bàn giao sớm N ngày 18/12/2026.** [Web bc0f929](r32/web/20261218T141615Z-web-qa-n/early/report.md) đã có gói WEB-N1. Điều phối đối chiếu 7 blob Git và [6/6 SHA-256](r32/web/20261218T141615Z-web-qa-n/early/SHA256SUMS). [33/33 ca](r32/web/20261218T141615Z-web-qa-n/early/execution.txt) dùng dữ liệu giả. [N1-06](r32/web/20261218T141615Z-web-qa-n/early/matrix.tsv) còn thiếu nguồn được phép để xác minh phiên hiện còn quyền. Chưa có bằng chứng qua dịch vụ thật. Giữ đối chứng APP-N1 riêng. Nếu chưa xác minh được nguồn, APP-N2 ghi BLOCKED cho phần phụ thuộc, không hạ tiêu chí. REC-09 giữ FAIL.
 
 ### Đối chiếu QA M
 
@@ -507,3 +517,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 72/100 | [Đối chiếu QA K và bàn giao L](#qa-18-12-2026-l). Thay đổi 0 điểm. D1 còn mở. REC-09 FAIL do phiên cũ còn đọc được dữ liệu. REC-06 thiếu đối chứng cùng hồ sơ. Giữ W04 mở và Gate 01 BLOCKED. |
 | 18/12/2026 | 72/100 | [Đối chiếu QA L và bàn giao M](#qa-18-12-2026-m). Thay đổi 0 điểm. REC-06 xác nhận thư hết hạn bị từ chối, còn bước quay về biểu mẫu. REC-09 giữ FAIL. W04 mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 72/100 | [Đối chiếu QA M và bàn giao N](#qa-18-12-2026-n). Thay đổi 0 điểm. REC-06 đạt qua L và M. REC-09 giữ FAIL, chưa kiểm biện pháp chặn trên dịch vụ thật. D1 0/2, W04 mở, Gate 01 BLOCKED. |
+| 18/12/2026 | 72/100 | [Phương án Google Cloud](#phương-án-google-cloud). Ghi nhận rủi ro cấu hình web và nối lại ván. Chưa chọn hạ tầng. [WEB-N1 bàn giao sớm](#qa-18-12-2026-n) chỉ có kết quả giả lập. Thay đổi 0 điểm. Gate 01 BLOCKED. |
