@@ -1,0 +1,22 @@
+{
+  "main": {
+    "fen": "6k1/1p1r3p/8/8/8/3P4/P6P/6K1 w - - 0 1",
+    "cast": {"color":"w", "target":"d7", "durationEnemyTurns":4, "consumesTurn":false},
+    "moves": [
+      {"from":"h2", "to":"h3", "start":68, "land":76},
+      {"from":"d7", "to":"d6", "start":83, "land":94},
+      {"from":"h3", "to":"h4", "start":104, "land":113},
+      {"from":"d6", "to":"c3", "attempt":"d3", "start":140, "land":158},
+      {"from":"a2", "to":"a3", "start":183, "land":191},
+      {"from":"b7", "to":"b6", "start":196, "land":203},
+      {"from":"a3", "to":"a4", "start":214, "land":222},
+      {"from":"b6", "to":"b5", "start":228, "land":236}
+    ]
+  },
+  "blocked": {
+    "fen":"6k1/1p5p/3r4/8/8/2PPp3/P6P/6K1 b - - 0 1",
+    "blind":2,
+    "move":{"from":"d6","to":"d4","attempt":"d3","start":35,"land":50},
+    "blockedFlanks":["c3","e3"]
+  }
+}

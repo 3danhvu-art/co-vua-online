@@ -1,0 +1,30 @@
+{
+  "name": "WeirdChess-The-Mu-V2.gif",
+  "sha256": "0577b5c5525c61b594f241fea4c48d52510a44811e9acbd7f8b1f132aa0b7aed",
+  "size": [
+    360,
+    622
+  ],
+  "fps": 25,
+  "samples": 336,
+  "encodedFrames": 252,
+  "durationMs": 13440,
+  "bytes": 449226,
+  "asset": "offline proposal; no game integration or player state",
+  "turns": {
+    "cast": "White still to move",
+    "count": [
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "ordinaryMove": "d7-d6",
+    "miss": "d6-c3 (d3 preserved)",
+    "blocked": "d6-d4 (c3,d3,e3 preserved)"
+  },
+  "targetPixelsAfterAimUnchanged": true,
+  "fixtureCheck": "source/check-fixture.cjs",
+  "v2": "Count at bottom-right 7×8 px beside the sprite; HUD alone during VFX/motion; original palette and timing preserved"
+}

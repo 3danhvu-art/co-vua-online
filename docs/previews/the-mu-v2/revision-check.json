@@ -1,0 +1,10 @@
+{
+  "sourceV1Sha256": "1e937631655e21df537f3ef6fae6d396d9163ed82c1b5eb339ddeaf646f3fdbe",
+  "outputV2Sha256": "0577b5c5525c61b594f241fea4c48d52510a44811e9acbd7f8b1f132aa0b7aed",
+  "sameTimeline40msSamples": 336,
+  "allRgbRegionsChecked": 336,
+  "identicalSamples": 63,
+  "boardCounterOnlySamples": 262,
+  "captionOnlySamples": 11,
+  "iconsAndCardByteIdentical": true
+}
