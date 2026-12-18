@@ -1,0 +1,24 @@
+{
+  "size": [
+    360,
+    682
+  ],
+  "fps": 25,
+  "samples": 384,
+  "encoded_frames": 202,
+  "duration_ms": 15360,
+  "opponent_noninterference": 192,
+  "board_unchanged_outside_cast": 208,
+  "energy_fixture": [
+    0,
+    1,
+    2
+  ],
+  "selected_illustrations": [
+    "Tăng Cường",
+    "Thêm Thẻ (minh họa nhóm)"
+  ],
+  "sha256": "5a4305395aef3a0f96a8e0b641e6fb82b700d94baf592ec3d074a108fa2b5171",
+  "bytes": 754015,
+  "scope": "Offline VFX only"
+}
