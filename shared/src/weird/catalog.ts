@@ -57,5 +57,12 @@ export const EXCLUSIVE: readonly (readonly [AbilityCode, AbilityCode])[] = [
   ['scout', 'gambler'],
 ];
 
+/** Trinh Thám thay hẳn cách đi nên không lắp chung với các kỹ năng cho nước ăn xa / chéo / đẩy (ruleset 4). */
+export const SCOUT_EXCLUSIVE: readonly (readonly [AbilityCode, AbilityCode])[] = [
+  ['scout', 'jump'],
+  ['scout', 'quick'],
+  ['scout', 'bash'],
+];
+
 /** Kỹ năng Vua không lắp được (ruleset 4), ngoài luật nhóm Buff và Range. */
 export const NOT_ON_KING: readonly AbilityCode[] = ['scout', 'gambler', 'swap'];

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { type AbilityCode, nameOf, parseSquare, type Piece, type WeirdState } from '../board';
 import { legalMoves, newWeirdGame, playWeird, weirdFromFen, weirdInCheck, weirdStatus, withSeen } from '../game';
+import { ABILITY_INFO } from '../catalog';
+import { loadoutErrors } from '../loadout';
 import { weirdView } from '../view';
 
 const idx = (s: string) => parseSquare(s)!;
@@ -16,14 +18,14 @@ function mirrorFen(s: string): string {
 
 describe.each([false, true])('Trinh Thám (ruleset 4) • đảo màu %s', (flip) => {
   const c = (s: string) => (flip ? mirrorSquare(s) : s);
-  const build = (fen: string, abilities: Record<string, AbilityCode[]>, patch: Record<string, Partial<Piece>> = {}): WeirdState => {
+  const build = (fen: string, abilities: Record<string, AbilityCode[]>, patch: Record<string, Partial<Piece>> = {}, ruleset: 4 | 'legacy' = 4): WeirdState => {
     const { seen: _seen, ...raw } = weirdFromFen(flip ? mirrorFen(fen) : fen);
     const board = raw.board.map((p, i) => {
       if (!p) return p;
       const key = Object.keys({ ...abilities, ...patch }).find((k) => c(k) === nameOf(i));
       return key ? { ...p, abilities: abilities[key] ?? p.abilities, ...patch[key] } : p;
     });
-    return withSeen({ ...raw, board, ruleset: 4 });
+    return withSeen({ ...raw, board, ...(ruleset === 4 ? { ruleset } : {}) });
   };
   const targets = (s: WeirdState, from: string) =>
     legalMoves(s).filter((m) => m.from === idx(c(from)) && !m.promotion).map((m) => nameOf(m.to)).sort();
@@ -110,6 +112,44 @@ describe.each([false, true])('Trinh Thám (ruleset 4) • đảo màu %s', (flip
     expect(targets(q, 'd4')).toEqual(sq('c4', 'd3', 'e4'));
   });
 
+  it('scout không đi kèm jump / quick / bash: FEN có cả hai vẫn không ăn xa, ăn chéo hay đẩy', () => {
+    for (const code of ['jump', 'quick', 'bash'] as const) {
+      const s = build('7k/8/3n4/3p4/3R4/8/8/K7 w - - 0 1', { d4: ['scout', code] });
+      const moves = legalMoves(s).filter((m) => m.from === idx(c('d4')));
+      expect(moves.some((m) => m.kind === 'jump' || m.kind === 'quick' || m.kind === 'bash')).toBe(false);
+      expect(targets(s, 'd4')).not.toContain(c('d6'));
+    }
+    const q = build('7k/8/8/4p3/3R4/8/8/K7 w - - 0 1', { d4: ['scout', 'quick'] });
+    expect(targets(q, 'd4')).not.toContain(c('e5'));
+  });
+
+  it('ván luật cũ (không ruleset) có FEN mang scout: quân đi như loại thật', () => {
+    const s = build('7k/8/3p4/8/3R4/8/8/K7 w - - 0 1', { d4: ['scout'] }, {}, 'legacy');
+    expect(targets(s, 'd4')).toContain(c('d6')); // Xe ăn xa như thường
+    expect(weirdInCheck(build('8/8/3k4/8/3R4/8/8/K7 b - - 0 1', { d4: ['scout'] }, {}, 'legacy'))).toBe(true);
+  });
+
+  it('Tốt Trinh Thám bị Fear: không bị khoá, tầm tối đa 5 ô, attacks và nước đi khớp nhau', () => {
+    const q = build('7k/8/8/8/8/8/8/Q6K w - - 0 1', { a1: ['scout'] }, { a1: { fear: 2 } });
+    expect(targets(q, 'a1')).toContain(c('a6'));
+    expect(targets(q, 'a1')).not.toContain(c('a7'));
+    const p = build('7k/8/8/8/8/3p4/3P4/K7 w - - 0 1', { d2: ['scout'] }, { d2: { fear: 2 } });
+    expect(targets(p, 'd2')).toContain(c('d3')); // ăn ô kề
+    expect(targets(p, 'd2')).toContain(c('h2'));
+    expect(targets(p, 'd2')).not.toContain(c('d8'));
+  });
+
+  it('thiếu quân: Trinh Thám không bị coi là quân chết (v4), ván cũ không đổi', () => {
+    const lone = (t: string, ruleset: 4 | 'legacy' = 4, scout = true) =>
+      build(`k7/8/8/8/8/8/8/K${t}6 w - - 0 1`, scout ? { b1: ['scout'] } : {}, {}, ruleset);
+    expect(weirdStatus(lone('B', 4, false))).toMatchObject({ over: true, reason: 'insufficient' });
+    expect(weirdStatus(lone('B'))).toMatchObject({ over: false });
+    expect(weirdStatus(lone('N'))).toMatchObject({ over: false });
+    expect(weirdStatus(lone('B', 'legacy'))).toMatchObject({ over: true });
+    const two = build('k7/8/8/8/8/8/8/K1BB4 w - - 0 1', { c1: ['scout'] });
+    expect(weirdStatus(two)).toMatchObject({ over: false });
+  });
+
   it('Tốt Trinh Thám tới hàng cuối thì phong như Tốt thường', () => {
     const s = build('7k/8/8/8/8/8/3P4/K7 w - - 0 1', { d2: ['scout'] });
     const promos = legalMoves(s).filter((m) => m.from === idx(c('d2')) && m.to === idx(c('d8')));
@@ -145,5 +185,16 @@ describe('Trinh Thám lộ từ đầu ván', () => {
     // Ván cũ: không tự lộ.
     const legacy = newWeirdGame({ w: white, b: black });
     expect(legacy.board[idx('d2')]!.shown).toEqual([]);
+  });
+});
+
+describe('Trinh Thám: cặp loại trừ (ruleset 4)', () => {
+  it.each(['jump', 'quick', 'bash'] as const)('không lắp chung với %s', (code) => {
+    const errors = loadoutErrors('w', { a1: ['scout', code] }, 4);
+    expect(errors.some((e) => e.includes(`${ABILITY_INFO.scout.name} không lắp chung với ${ABILITY_INFO[code].name}`))).toBe(true);
+    // Thứ tự ngược cũng bị bác.
+    expect(loadoutErrors('w', { a1: [code, 'scout'] }, 4).some((e) => e.includes('không lắp chung'))).toBe(true);
+    // Lắp ở hai quân khác nhau thì được.
+    expect(loadoutErrors('w', { a1: ['scout'], b1: [code] }, 4).some((e) => e.includes('không lắp chung'))).toBe(false);
   });
 });

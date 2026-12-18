@@ -1,5 +1,5 @@
 import type { Color, Promotion, Status } from '../rules';
-import { type AbilityCode, boardFromFen, fileOf, initialBoard, live, makePiece, nameOf, other, parseSquare, rankOf, reveal, spend, type WeirdState } from './board';
+import { type AbilityCode, boardFromFen, fileOf, initialBoard, live, makePiece, nameOf, other, parseSquare, rankOf, type Piece, reveal, spend, type WeirdState } from './board';
 import { enPassantVictim } from './board';
 import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from './view';
 import { initWeather } from './weather';
@@ -139,14 +139,15 @@ function insufficient({ board, labPortal, ruleset, resting }: WeirdState): boole
   // Zombie counts as pawn material; ordinary single-minor rules resume after expiry.
   const pieces = board.flatMap((p, i) => (p && p.type !== 'k' ? [{ ...p, square: i }] : []));
   if (pieces.length === 0) return true;
-  if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b')) return true;
+  const scouting = (p: Piece) => isV4({ ruleset }) && live(p, 'scout');
+  if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b') && !scouting(pieces[0])) return true;
   const shade = (i: number) => (fileOf(i) + rankOf(i)) % 2;
   // Same-colour bishops are classically dead because no bishop can switch square colour.
   // Quick Feet, Bash or a pending orthogonal shield-recovery move invalidates that premise.
   // Do not infer that a temporarily blocked skill can never be used later.
   const bishopShade = shade(pieces[0].square);
   if (!pieces.every(p => p.type === 'b' && shade(p.square) === bishopShade
-    && !live(p, 'quick') && !live(p, 'bash') && !p.labQuiet && !(isV4({ ruleset }) && live(p, 'shield')))) return false;
+    && !live(p, 'quick') && !live(p, 'bash') && !scouting(p) && !p.labQuiet && !(isV4({ ruleset }) && live(p, 'shield')))) return false;
   // Preserve the existing narrower scheduled (not yet open) gate check:
   // teleportation can invalidate the dead-position proof. Recheck after expiry.
   // The lab has no automatic future gate once the current pairs expire.

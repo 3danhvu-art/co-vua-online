@@ -6,7 +6,7 @@ import { applyBless, blessGuard, blessOnDeath } from './abilities/bless';
 import { returned, returnSquares, toRest } from './abilities/rest';
 import { forceCastleMoves } from './abilities/castle';
 import { crown } from './abilities/struggle';
-import { scoutMoves, scouts } from './abilities/scout';
+import { SCOUT_BLOCKED, scoutMoves, scouts } from './abilities/scout';
 import {
   type AbilityCode,
   type Castling,
@@ -29,7 +29,7 @@ import { cardsCanAct } from './cards/play';
 import { resolvePortal, type PortalEvent } from './weather/portalLab';
 import { tickLabDisease } from './weather/diseaseLab';
 import { between, distance, envOf, limitOf } from './weather/env';
-import { type Env, NO_ENV, type SkillCode, type WeatherKind } from './weather/types';
+import { type Env, isPlainEnv, NO_ENV, type SkillCode, type WeatherKind } from './weather/types';
 
 export type MoveKind =
   | 'normal'
@@ -129,16 +129,16 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
 export function attacks(board: Board, square: number, env: Env = NO_ENV, forMovement = false): number[] {
   const piece = board[square]!;
   // Quân đóng băng không với tới đâu; Mã suy yếu không có nước; quân Trợ Quân đang chờ không chiếu, không ăn.
-  if (((piece.labQuiet || piece.labResume) && !forMovement) || piece.masked || piece.decoyKing || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0 && !scouts(piece))) return [];
+  if (((piece.labQuiet || piece.labResume) && !forMovement) || piece.masked || piece.decoyKing || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0 && !scouts(piece, env))) return [];
   const range = limitOf(piece, square, env);
   const reach = reachOf(board, square, piece, range, env);
-  if (env === NO_ENV && piece.weak === 0 && piece.chill === 0) return reach;
+  if (isPlainEnv(env) && piece.weak === 0 && piece.chill === 0) return reach;
   return reach.filter((t) => !env.walls.has(t) && distance(square, t) <= range);
 }
 
 function reachOf(board: Board, square: number, piece: Piece, range: number, env: Env): number[] {
   // Trinh Thám thay hẳn cách đi: chỉ ăn 4 ô kề theo hình dấu cộng, bất kể loại quân.
-  if (scouts(piece)) return jumps(square, ORTHO);
+  if (scouts(piece, env)) return jumps(square, ORTHO);
   const feared = piece.fear > 0;
   switch (piece.type) {
     case 'p': {
@@ -278,7 +278,7 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, probeR
     const piece = board[from];
     if (piece?.color !== turn) continue;
     // Zombie đang chờ và Tốt bị Fear không đi được.
-    if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0)) continue;
+    if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0 && !scouts(piece, env))) continue;
     // Quân bị choáng hoặc đóng băng không đi.
     if (piece.stun > 0 || piece.labStun || env.walls.has(from)) continue;
     // A broken Shield gives a temporary override, not the intersection with the
@@ -297,7 +297,8 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, probeR
     const add = (to: number, kind: MoveKind) => out.push(...withPromotion({ from, to, kind }, piece));
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
     const reach = attacks(board, from, env, true);
-    if (scouts(piece)) {
+    const scouting = scouts(piece, env);
+    if (scouting) {
       // Trinh Thám: ăn 4 ô kề; đi như Hậu trên đường trống (không xuyên quân). Tốt lên hàng cuối vẫn phong như thường.
       for (const t of reach) if (enemy(t)) add(t, 'normal');
       for (const t of scoutMoves(board, from, limitOf(piece, from, env), env)) add(t, 'normal');
@@ -325,16 +326,16 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, probeR
       if (m.kind !== 'bash' && out.some(same)) return;
       out.push(...withPromotion(m, piece));
     };
-    if (piece.boost > 0 && !scouts(piece)) boostMoves(state, from, env).forEach(extra);
+    if (piece.boost > 0 && !scouting) boostMoves(state, from, env).forEach(extra);
     for (const module of MODULES) {
-      if (live(piece, module.code)) module.moves?.(state, from).forEach(extra);
+      if (live(piece, module.code) && !(scouting && SCOUT_BLOCKED.includes(module.code))) module.moves?.(state, from).forEach(extra);
     }
     // Force Castle luôn cuối (R3) và luôn khác castle thường.
     if (piece.type === 'k') out.push(...forceCastleMoves(state, from, env).filter((m) => {
       const rook = board[m.to > from ? from + 3 : from - 4];
       return !rook?.labQuiet && !rook?.labStun;
     }));
-    const reachable = env === NO_ENV && piece.weak === 0 && piece.chill === 0 && !piece.labAcid
+    const reachable = isPlainEnv(env) && piece.weak === 0 && piece.chill === 0 && !piece.labAcid
       ? out
       : out.filter((m) => allowed(board, m, piece, env));
     if (firstLegalOnly) {

@@ -1,15 +1,15 @@
 import { fileOf, type Piece, rankOf } from '../board';
-import { type Env, NO_ENV, type Weather } from './types';
+import { type Env, NO_ENV, NO_ENV_V4, type Weather } from './types';
 
 /** Môi trường ảnh hưởng nước đi: ô tường (đóng băng) và ô lạnh (tầm 2). */
-export function envOf(state: { weather: Weather | null; board?: readonly (Piece | null)[] }): Env {
+export function envOf(state: { weather: Weather | null; board?: readonly (Piece | null)[]; ruleset?: 4 }): Env {
   const { weather } = state;
-  if (!weather) return NO_ENV;
+  if (!weather) return state.ruleset === 4 ? NO_ENV_V4 : NO_ENV;
   const pick = (skill: string) => new Set(weather.tiles.filter((t) => t.skill === skill).flatMap((t) => t.squares));
   const walls=pick('wall'), chill=pick('chill');
   for (const sq of pick('snow')) chill.add(sq);
   state.board?.forEach((p,i)=>{ if(p?.snowFrozen && p.type!=='k') walls.add(i); });
-  return { walls, chill };
+  return state.ruleset === 4 ? { walls, chill, v4: true } : { walls, chill };
 }
 
 /** Tầm đi tối đa (khoảng cách vua) của quân ở square. */

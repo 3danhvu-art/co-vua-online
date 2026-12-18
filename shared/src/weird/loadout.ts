@@ -1,6 +1,6 @@
 import type { Color } from '../rules';
 import { type AbilityCode, initialBoard, parseSquare } from './board';
-import { ABILITY_CODES, ABILITY_INFO, EXCLUSIVE, KING_CATEGORIES, LEGACY_ABILITY_CODES, NOT_ON_KING } from './catalog';
+import { ABILITY_CODES, ABILITY_INFO, EXCLUSIVE, KING_CATEGORIES, LEGACY_ABILITY_CODES, NOT_ON_KING, SCOUT_EXCLUSIVE } from './catalog';
 import type { Loadout } from './game';
 
 export const MAX_PER_PIECE = 2;
@@ -37,7 +37,7 @@ export function loadoutErrors(color: Color, loadout: Loadout, ruleset?: 4): stri
       owner.set(code, square);
     }
     if (ruleset === 4) {
-      for (const [a, b] of EXCLUSIVE) {
+      for (const [a, b] of [...EXCLUSIVE, ...SCOUT_EXCLUSIVE]) {
         if (codes.includes(a) && codes.includes(b)) {
           errors.push(`${ABILITY_INFO[a].name} không lắp chung với ${ABILITY_INFO[b].name}.`);
         }

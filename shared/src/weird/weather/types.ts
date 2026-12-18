@@ -24,8 +24,12 @@ export type Weather = {
   fallen: number; // quân rơi hố (cả hai bên)
   lost: { color: Color; reason: 'burned' | 'fell' } | null;
 };
-export type Env = { walls: ReadonlySet<number>; chill: ReadonlySet<number> };
+/** v4: ván chạy luật mới (ruleset 4); các hành vi theo loại quân của luật mới đọc cờ này. */
+export type Env = { walls: ReadonlySet<number>; chill: ReadonlySet<number>; v4?: true };
 export const NO_ENV: Env = { walls: new Set<number>(), chill: new Set<number>() };
+export const NO_ENV_V4: Env = { walls: new Set<number>(), chill: new Set<number>(), v4: true };
+/** Không tường, không ô lạnh (NO_ENV hoặc bản v4 của nó). */
+export const isPlainEnv = (env: Env): boolean => env === NO_ENV || env === NO_ENV_V4;
 export const SKILLS_OF: Record<WeatherKind, readonly [SkillCode, SkillCode, ...SkillCode[]]> = {
   ice: ['wall', 'chill', 'snow'],
   lava: ['carpet', 'rock'],
