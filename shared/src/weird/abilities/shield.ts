@@ -17,7 +17,7 @@ export const wardOf = (state: Pick<WeirdState, 'ruleset'>, piece: Piece): 'shiel
 export function shieldAbsorbs(draft: Draft, square: number, by: string, against: 'capture' | 'boom' | 'fear'): boolean {
   const piece = draft.board[square];
   if (!piece || !live(piece, 'shield')) return false;
-  draft.board[square] = { ...spend(piece, 'shield'), wait: Math.max(piece.wait, 1) };
+  draft.board[square] = { ...spend(piece, 'shield'), ...(draft.ruleset === 4 ? { labQuiet: true as const } : { wait: Math.max(piece.wait, 1) }) };
   const name = nameOf(square);
   draft.events.push(
     { type: 'ability', ability: 'shield', piece: piece.id, square: name },

@@ -369,7 +369,7 @@ function upkeep(board: (Piece | null)[], state: WeirdState, moved: number | null
 
 /** Shield chặn nước ăn: quân ăn đứng yên, lượt sang bên bị ăn (quân mang Shield đứng yên lượt đó); bộ đếm vẫn chạy (R7). */
 function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number, labWard?: Piece['labWard']): Applied {
-  const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls };
+  const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls, ...(state.ruleset === 4 && { ruleset: 4 as const }) };
   // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
   const used = KIND_ABILITY[move.kind];
   if (used) {
@@ -437,7 +437,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   // Chuỗi ăn (mục 5): Break bỏ qua hiệu ứng, nếu không thì Shield chặn.
   const breaking = effects && capturing && live(piece, 'break');
   const preCheck = effects && capturing && inCheck(state.board, turn, env);
-  const ignored = breaking ? breakIgnores(target!, preCheck) : [];
+  const ignored = breaking ? breakIgnores(target!, preCheck && !isV4(state)) : [];
   const labWard = effects && capturing ? wardOf(state, target!) : undefined;
   if (effects && capturing && !breaking && labWard === 'shield') return blocked(state, move, piece, targetSquare, labWard);
   if (effects && capturing && !breaking && !preCheck) {
@@ -516,7 +516,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   }
 
   if (effects && capturing) {
-    const draft: Draft = { board, castling, events, mover: turn, removed, walls: env.walls };
+    const draft: Draft = { board, castling, events, mover: turn, removed, walls: env.walls, ...(state.ruleset === 4 && { ruleset: 4 as const }) };
     if (ignored.length) {
       events.push({ type: 'ignore', piece: piece.id, target: target!.id, abilities: ignored });
     } else if (!breaking) {

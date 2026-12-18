@@ -125,6 +125,30 @@ describe.each([false, true])('Khiên mới (ruleset 4) • đảo màu %s', (fli
     expect(tick.board[idx(c('d3'))]?.labQuiet).toBeUndefined();
   });
 
+  it.each(['boom', 'fear'] as const)('Khiên đỡ hiệu ứng %s: sống, lượt kế chỉ đi 1 ô dấu cộng', (code) => {
+    const s = build('7k/8/8/3p4/2N5/8/8/3Q3K w - - 0 1', { d5: [code], c4: ['shield'] });
+    const r = run(s, 'd1', 'd5');
+    expect(r.events.some((e) => e.type === 'shield' && e.against === code)).toBe(true);
+    expect(at(r.state, 'c4')).toMatchObject({ type: 'n', spent: ['shield'], labQuiet: true, wait: 0, fear: 0 });
+    const reply = run(r.state, 'h8', 'h7');
+    expect(targets(reply.state, 'c4')).toEqual(['b4', 'c3', 'c5', 'd4'].map(c).sort());
+  });
+
+  it('Break ăn quân mang Khiên: ăn được, Break tiêu một lần, cả khi đang bị chiếu', () => {
+    const calm = build('k7/8/8/3n4/8/8/Q7/7K w - - 0 1', { d5: ['shield'], a2: ['break'] });
+    const r1 = run(calm, 'a2', 'd5');
+    expect(at(r1.state, 'd5')).toMatchObject({ type: 'q', spent: ['break'] });
+    expect(r1.events.some((e) => e.type === 'ignore' && e.abilities.includes('shield'))).toBe(true);
+    expect(r1.events.filter((e) => e.type === 'ability' && e.ability === 'break')).toHaveLength(1);
+    const checked = build('k7/8/8/8/8/8/Q4n2/7K w - - 0 1', { f2: ['shield'], a2: ['break'] });
+    expect(weirdInCheck(checked)).toBe(true);
+    const r2 = run(checked, 'a2', 'f2');
+    expect(at(r2.state, 'f2')).toMatchObject({ type: 'q', spent: ['break'] });
+    expect(r2.events.filter((e) => e.type === 'ability' && e.ability === 'break')).toHaveLength(1);
+    expect(r2.events.some((e) => e.type === 'ignore' && e.abilities.includes('shield'))).toBe(true);
+    expect(r2.events.some((e) => e.type === 'shield')).toBe(false);
+  });
+
   it('wardOf: ruleset 4 đọc kỹ năng còn dùng được, ngoài ruleset 4 đọc labWard', () => {
     const s = build(X10, { d3: ['shield'], b4: ['rebound'] });
     const knight = at(s, 'd3')!, rebounder = at(s, 'b4')!;

@@ -11,6 +11,8 @@ export type Draft = {
   removed: Piece[];
   /** Ô tường: quân trên đó đóng băng, hiệu ứng bỏ qua. */
   walls: ReadonlySet<number>;
+  /** Ruleset 4: Khiên đỡ xong thì hồi 1 ô hình dấu cộng thay vì đứng yên. */
+  ruleset?: 4;
 };
 
 export type AbilityModule = {
