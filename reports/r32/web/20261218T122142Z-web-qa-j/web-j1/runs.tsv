@@ -1,0 +1,4 @@
+fixture	status	run_exit	first_receipt_dom_ms	receipt_without_buy_dialog_ms	first_live_wallet_ms	first_wallet_absent_after_receipt_ms	ms_observed_after_first_receipt	wallet_http	wallet_wait_ms
+immediate	PASS	0	324	378	354	n/a	8022	200	0
+delayed	PASS	0	273	1788	1788	n/a	8033	200	1501
+failure	PASS	0	283	305	n/a	295	8012	500	0

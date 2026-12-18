@@ -1,0 +1,25 @@
+assignment=d8f6ac116f62f7ea3e86fe48a226baaf68f82929
+base_commit=6ba0e71b3dfab25d5df29201c4aead58c51c7d82
+base_tree=490357e7dd05c1a23489ae17b627cb2bed5b096b
+public_patch_blob=bb2b5876e61134b9d78023740c34fb13e975e718
+public_patch_sha256=4962eadfd17e96aaab315862a6cb269061c15ae26fd5363f70b97214f9bea44a
+test_source_tree=da0c1119c77e6cb381c0a1ec07481c92220bf996
+worker_source_blob=228e8b808b917d1bdf1c2428786a5bd16195d3c6
+lockfile_sha256=0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+planned: independent synthetic HTTP500/40P01 and pre-commit HTTP503, plus server refusal mock; no DB, locks, Stockfish process, production or actual endpoint traffic.
+focused_test_only_tree=65ecdeea2e47982d65825b2105ecc5d60b3546f6
+app_source_files_changed=0
+added_private_test_count=1
+test_only_sha256=29d8a246702bbe302f17790e8645ac39e639651d36f89efaf2cdcf546acb65d6
+independent_clean_git_index_apply_check=PASS
+Node 22.24.0, vitest 5.1.2, Supabase JS 2.120.0; isolated loopback Linux, fake global fetch with no real endpoint.
+Launcher nháp: exit 127 từ PATH cô lập thiếu npm; không có test/SQL chạy.
+Lượt test trước chỉnh kiểu: 17/17, exit 0. Build nháp: exit 1, TS2552 thiếu kiểu RequestInfo trong riêng test thêm, không đổi runtime/expectations.
+Cây cuối: npm --workspace server run test -- src/engineReviewWorker.test.ts src/engineReviewWorker.response.qa.test.ts
+final_targeted_exit=0
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Duration  760ms (transform 52%, import 37%, tests 9%, worker 2%)
+final_build_exit=0 (npm --workspace server run build; tsc --noEmit)
+14 original tests + 3 additive; no skip, timeout change, benchmark/DB, logs thô hoặc định danh.
+Patch test private giữ ở bản sao QA; allowlist chỉ có mã cây/checksum và kết quả định lượng.

@@ -1,0 +1,5 @@
+fixture	status	first_receipt_dom	following_wallet	settled_ui	checkout_writes	other_writes
+immediate	PASS	old wallet; dialog open	HTTP 200	Receipt and grants persist; refreshed balance rendered, unrelated purchase unblocked after completion.	1	0
+delayed	PASS	old wallet; dialog open	HTTP 200	Receipt and grants persist; refreshed balance rendered, unrelated purchase unblocked after completion.	1	0
+failure	PASS	old wallet; dialog open	HTTP 500	Receipt and grants persist; wallet field absent; no dedicated wallet alert in observed role; Buy still disabled.	1	0
+real-service	NOT RUN	n/a	n/a	Only loopback mock; no actual DB34/Auth/PostgREST guarantees.	n/a	n/a

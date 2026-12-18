@@ -1,0 +1,9 @@
+case	layer	scenario	status	observation
+WEB-J1-01	Chromium + loopback mock	Đọc ví ngay sau checkout	PASS	+324 ms biên nhận với ví cũ; +354 ms số dư mới; một lần ghi
+WEB-J1-02	Chromium + loopback mock	Đọc ví chậm sau checkout	PASS	+273 ms biên nhận với ví cũ; +1788 ms số dư mới; một lần ghi
+WEB-J1-03	Chromium + loopback mock	Đọc ví HTTP 500 sau checkout	PASS	+283 ms biên nhận với ví cũ; +295 ms bỏ số dư; giữ biên nhận, khóa mua; một lần ghi
+WEB-J2-01	Worker R3.2 + HTTP mock	500 / 40P01	PASS	Còn chờ; lease mới giây 76; đúng một lần hoàn tất thành công ở mock
+WEB-J2-02	Worker R3.2 + HTTP mock	503 trước commit	PASS	Còn chờ; lease mới giây 76; đúng một lần hoàn tất thành công ở mock
+WEB-J2-03	Worker R3.2 + HTTP mock	RPC trả false	PASS	Không thông báo, không ghi thay thế
+HIST-W04	PostgreSQL lịch sử	Phục hồi ván gốc hoặc tái hiện deadlock	NOT RUN	Không phát lại ván cũ; không chủ động tạo deadlock
+REAL-SERVICE	Dịch vụ thật	Cập nhật ví và rollback/SQL đồng thời	NOT RUN	QA J này chỉ là AI Web; không diễn giải thay APP-J1/APP-J2

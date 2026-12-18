@@ -1,0 +1,7 @@
+case	scope	input	outcome	limit
+J2-01	worker+SDK thật / fetch giả	HTTP 500 mang code 40P01	Chờ theo lease; gọi chốt lần hai cùng ván lease mới tại +76s ảo; một lần ghi và notify theo mô hình	PASS mock-only; không có deadlock hay rollback PostgreSQL
+J2-02	worker+SDK thật / fetch giả	HTTP 503 trước ghi, không code SQL	Chờ theo lease; cùng nhánh và kết quả mô hình như J2-01	PASS mock-only; không lặp lại lượt 503 thật trước đây
+J2-03	worker+SDK thật / fetch giả	HTTP 200, RPC false	Không notify, không ghi trong mô hình, không gửi lệnh thay thế	PASS mock-only; không kiểm token sai trên DB
+J2-04	mã nguồn worker và SQL ghim	claim/lease/complete, trigger và sổ	Quyền hiện hành và trạng thái pending là điều kiện; chặn phát lại theo trạng thái/mã tham chiếu	STATIC; không chứng minh thực thi hoặc quyền đích
+J2-05	luồng PostgreSQL / GoTrue / Stockfish thật	xác minh giao dịch không dở dang và tự nhận lại	Không chạy ở làn Web; App có phép đo riêng	NOT RUN HERE
+W04-W01	lịch sử DB29	HTTP 500/40P01 từ DB thật	FAIL cũ, nguyên nhân và phục hồi ván cũ chưa có bằng chứng	FAIL giữ nguyên / phục hồi lịch sử NOT RUN

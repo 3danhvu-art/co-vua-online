@@ -1,0 +1,10 @@
+Repository: 3danhvu-art/co-vua-online
+Ref read at start: refs/heads/reports/gate01
+Coordinator and starting reporting HEAD: d8f6ac116f62f7ea3e86fe48a226baaf68f82929
+Starting reporting tree: a41d1f78c936622bee9d6b685c9023dd9ba22acb
+Assignment: reports/public-progress.md, QA 18-12-2026 J
+WEB-J1 input: F1a 049c119f3fbc1b60ff2b434370e03a11aed4d9b4, mock only
+WEB-J2 input: 6ba0e71b3dfab25d5df29201c4aead58c51c7d82 plus reports/r32/web/gate01-r32.patch, expected tree da0c1119c77e6cb381c0a1ec07481c92220bf996
+main before: 6079986e564e3c475c0de917c79f7b83322b1673
+security/hardening before: 6ba0e71b3dfab25d5df29201c4aead58c51c7d82
+R3.2 patch SHA-256: 4962eadfd17e96aaab315862a6cb269061c15ae26fd5363f70b97214f9bea44a

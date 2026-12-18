@@ -1,0 +1,50 @@
+[
+  {
+    "case": "completion_http_500_with_40P01",
+    "injected_status": 500,
+    "injected_code": "40P01",
+    "classification": "synthetic response; database not called",
+    "first_completion_ms_virtual": 0,
+    "pending_after_first_error": true,
+    "model_lease_expires_ms_virtual": 75000,
+    "empty_polls_before_expiry": 37,
+    "next_normal_poll_ms_virtual": 76000,
+    "same_game": true,
+    "replacement_lease": true,
+    "attempts": 2,
+    "completion_calls": 2,
+    "modeled_settlements": 1,
+    "notifications": 1,
+    "other_rpc_writes": 0,
+    "additional_completion_over_10s_virtual": 0
+  },
+  {
+    "case": "completion_http_503_before_commit",
+    "injected_status": 503,
+    "injected_code": null,
+    "classification": "synthetic response; database not called",
+    "first_completion_ms_virtual": 0,
+    "pending_after_first_error": true,
+    "model_lease_expires_ms_virtual": 75000,
+    "empty_polls_before_expiry": 37,
+    "next_normal_poll_ms_virtual": 76000,
+    "same_game": true,
+    "replacement_lease": true,
+    "attempts": 2,
+    "completion_calls": 2,
+    "modeled_settlements": 1,
+    "notifications": 1,
+    "other_rpc_writes": 0,
+    "additional_completion_over_10s_virtual": 0
+  },
+  {
+    "case": "normal_completion_false_response",
+    "http_status": 200,
+    "mocked_rpc_result": false,
+    "completion_calls": 1,
+    "modeled_settlements": 0,
+    "notifications": 0,
+    "pending": true,
+    "alternate_write": false
+  }
+]
