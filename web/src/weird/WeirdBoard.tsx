@@ -18,6 +18,8 @@ import { weirdBoardView } from '../ui/weird-play';
 import { type CardMode, nextSquares } from './CardPanel';
 import { type Warning, warningsOf } from './vfxPlan';
 import WeirdVfx, { type VfxShots } from './WeirdVfx';
+import { WeatherRimCue } from './WeatherBox';
+import type { WeatherFeedback } from './weatherPresentation';
 import ApprovedCardFog from './ApprovedCardFog';
 import type { CardLoop } from './cardPresentation';
 import { canShowWait } from './ghostPresentation';
@@ -34,6 +36,7 @@ type Props = {
   vfx?: VfxShots | null;
   cardLoops?: readonly CardLoop[];
   playVfxOnMount?: boolean;
+  weatherFeedback?: WeatherFeedback | null;
   /** Game result for `resultSide` (default: the side at the bottom of the board). */
   result?: Outcome;
   resultSide?: Color;
@@ -191,7 +194,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
 export default function WeirdBoard({
-  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, cardLoops = [], playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
+  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, cardLoops = [], playVfxOnMount, weatherFeedback = null, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
   cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, reveal = false,
 }: Props) {
   const { t } = useLocale();
@@ -360,6 +363,7 @@ export default function WeirdBoard({
         label={t('weirdChessboard')}
         // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
         overlay={<>
+          {shown.weather && <WeatherRimCue feedback={weatherFeedback} />}
           <WeirdVfx state={shown} viewer={reveal ? null : own} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
           <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={Math.max(0,(vfx?.cardCastAt??0)-performance.now())} />
         </>}

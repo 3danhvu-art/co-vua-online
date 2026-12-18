@@ -179,7 +179,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const decks = saved.v === 3 ? saved.decks : undefined;
   const cardRules = saved.v === 3 ? saved.cardRules : undefined;
   // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
-  const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn', castPresentation.clock, privateSide);
+  const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded, weatherFeedback } = useWeirdGame({ ...saved, seed, decks }, 'turn', castPresentation.clock, privateSide);
   const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks, cardRules }), [saved.white, saved.black, seed, decks, cardRules]);
   const facing = useLocalFacing();
   // Bàn và tay bài quay về bên tới lượt. Ván có bài luôn theo bên đi vì tay bài nằm dưới bàn;
@@ -190,6 +190,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const staged = castPresentation.stagedBoard;
   const step = status.over && !staged ? reviewStep : null;
   const boardState = step === null ? staged ?? state : step === 0 ? startingState : played[step - 1].state;
+  const shownWeatherFeedback = step === null && !staged && !saved.reviewUnlocked ? weatherFeedback : null;
   const boardStatus = step === null && !staged ? status : weirdStatus(boardState);
   const ghostTurn = !locked && !status.over && !state.cards?.pendingRevive && isGhostActive(state);
   const ghostPaused = !locked && !status.over && state.cards?.ghost?.color === state.turn && Boolean(state.cards.ghost.paused);
@@ -282,6 +283,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
                 lastMove={step === null ? staged?null:last : stepAction && isMoveAction(stepAction) ? stepAction : null}
                 fx={step === null && !staged && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !staged && !saved.reviewUnlocked ? vfx : null}
+                weatherFeedback={shownWeatherFeedback}
                 cardLoops={step === null && !boardStatus.over ? stagedLoops??cardLoops : []}
                 playVfxOnMount={handoffStep !== undefined && handoffStep === vfx?.id}
                 result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}
@@ -311,7 +313,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
             facingToggle={<FacingToggle />}
             onFlip={() => !locked && flipBoard()}
           >
-            {boardState.weather && <WeatherBox weather={boardState.weather} />}
+            {boardState.weather && <WeatherBox weather={boardState.weather} feedback={shownWeatherFeedback} />}
             {cardPlay.mode && <p className="wc-sr" aria-live="polite">{t('cards.pickTarget', t(CARD[cardPlay.mode.card].name))}</p>}
             {onlyForbidden && step === null && <p className="wcw-note">{t('weirdLocal.overNote')}</p>}
             {ghostTurn && <p className="wcw-note">{t(cardRules === 2 ? 'cards.ghostTurn' : 'cards.ghostTurnV3')}</p>}

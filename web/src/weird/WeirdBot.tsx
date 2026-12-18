@@ -210,7 +210,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   const { picked, square, inspectSquare, previewSquare } = useSquareInspection();
   const [forbidden, setForbidden] = useState<'controlled' | 'effect' | null>(null);
   const castPresentation = useConfirmedCast(saved.moves);
-  const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame(saved, human, castPresentation.clock);
+  const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded, weatherFeedback } = useWeirdGame(saved, human, castPresentation.clock);
   const startingState = useMemo(
     () => newWeirdGame(loadoutsOf(saved), { seed: saved.seed, decks: saved.decks, cardRules: saved.cardRules }),
     [saved.white, saved.black, saved.seed, saved.decks, saved.cardRules],
@@ -220,6 +220,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   const staged=castPresentation.stagedBoard;
   const step = status.over && !staged ? reviewStep : null;
   const boardState = step === null ? staged ?? state : step === 0 ? startingState : played[step - 1].state;
+  const shownWeatherFeedback = step === null && !staged && !saved.reviewUnlocked ? weatherFeedback : null;
   const boardStatus = step === null && !staged ? status : weirdStatus(boardState);
   const stagedLoops=useMemo(()=>staged?cardLoopsOf(startingState,played.slice(0,-1),human):null,[staged,startingState,played,human]);
   const stepAction = step === null ? undefined : saved.moves[step - 1];
@@ -306,6 +307,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
                 lastMove={step === null ? staged?null:last : stepAction && isMoveAction(stepAction) ? stepAction : null}
                 fx={step === null && !staged && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !staged && !saved.reviewUnlocked ? vfx : null}
+                weatherFeedback={shownWeatherFeedback}
                 cardLoops={step === null && !boardStatus.over ? stagedLoops??cardLoops : []}
                 result={boardStatus.over ? outcomeFor(boardStatus, human) : undefined}
                 resultSide={human}
@@ -338,7 +340,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
               ? { w: t('weirdBot.you'), b: t('weirdBot.computer') }
               : { w: t('weirdBot.computer'), b: t('weirdBot.you') }}
           >
-            {boardState.weather && <WeatherBox weather={boardState.weather} />}
+            {boardState.weather && <WeatherBox weather={boardState.weather} feedback={shownWeatherFeedback} />}
             {estimate !== null && (
               <label className="wcw-note">
                 {t('positionEvaluation')} · {t('white')} ≈ {(estimate / 100).toFixed(2)}{' '}

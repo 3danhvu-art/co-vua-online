@@ -1,56 +1,61 @@
 import { useState } from 'react';
-import { parseSquare, type SkillCode, SKILLS_OF, type Weather, type WeirdState } from 'shared';
+import { parseSquare, type SkillCode, type Weather, type WeirdState } from 'shared';
+import { forecastStage, skillTiles, type WeatherFeedback } from './weatherPresentation';
 import { warningsOf } from './vfxPlan';
 import { useLocale } from '../i18n/LocaleProvider';
 
-function WeatherIcon({ code }: { code: Weather['kind'] | SkillCode }) {
-  return <img className="wcw-weather-icon" src={`${import.meta.env.BASE_URL}art/icons/weather/${code}.png`} width={24} height={24} alt="" />;
+export function WeatherIcon({ code, small = false }: { code: Weather['kind'] | SkillCode; small?: boolean }) {
+  const size = small ? 16 : 24;
+  return <img className="wcw-weather-icon" src={`${import.meta.env.BASE_URL}art/icons/weather/${code}.png`} width={size} height={size} alt="" />;
 }
 
-const squareName = (i: number) => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
-
-/** Bảng thời tiết: tên, mô tả hai kỹ năng, báo trước đợt sau, kỹ năng sắp tới và ô của nó, kỹ năng đang chạy, bộ đếm chết. */
-export default function WeatherBox({ weather }: { weather: Weather }) {
+/** Same skill card before, during and after activation. Counters are supplied by the active board, not by UI timers. */
+export default function WeatherBox({ weather, feedback = null }: { weather: Weather; feedback?: WeatherFeedback | null }) {
   const { t } = useLocale();
-  const name = (skill: SkillCode) => t(`weather.skill.${skill}` as const);
   const soon = weather.next !== null && weather.next - weather.ply <= weather.warn ? weather.next - weather.ply : null;
-  const running = weather.tiles.reduce<Map<SkillCode, number>>(
-    (out, tile) => out.set(tile.skill, Math.max(out.get(tile.skill) ?? 0, tile.left)),
-    new Map(),
-  );
-  // Luật 2026-12-12: kỹ năng sắp phát động và ô của nó công khai từ 8–10 nước trước.
-  const upcoming = [weather.plan, weather.pending].filter((p): p is NonNullable<Weather['plan']> => p !== null && p.at - weather.ply >= 1 && p.at - weather.ply <= 10);
+  const current = feedback?.kind === weather.kind ? feedback : null;
   return (
-    <section className="wcw-weather" aria-label={t('weather.title')}>
+    <section className="wcw-weather" data-weather-kind={weather.kind} aria-label={t('weather.title')}>
       <h3 className="wcw-weather-line"><WeatherIcon code={weather.kind} /> <span>{t(`weather.${weather.kind}` as const)}</span></h3>
-      <ul role="list">
-        {SKILLS_OF[weather.kind].map((skill) => (
-          <li key={skill} className="wcw-weather-line">
-            <WeatherIcon code={skill} />
-            <span><b>{name(skill)}</b> — {t(`weather.desc.${skill}` as const)}</span>
-          </li>
-        ))}
-      </ul>
       {soon !== null && <p role="note">{t('weather.nextWave', soon)}</p>}
-      {(running.size > 0 || upcoming.length > 0) && (
-        <ul role="list">
-          {upcoming.map((p) => (
-            <li key={`next-${p.skill}`} className="wcw-weather-line">
-              <WeatherIcon code={p.skill} />
-              <span>{t('weather.upcoming', name(p.skill), p.at - weather.ply, p.squares.map(squareName).join(', '))}</span>
-            </li>
-          ))}
-          {[...running].map(([skill, left]) => (
-            <li key={skill} className="wcw-weather-line">
+      <ul className="wcw-weather-skills" role="list">
+        {skillTiles(weather).map(({ skill, next, active }) => {
+          const name = t(`weather.skill.${skill}` as const);
+          const activated = current?.activated.includes(skill);
+          const expired = current?.expired.includes(skill);
+          const status = activated ? 'activated' : active ? 'active' : next.length ? 'forecast' : expired ? 'expired' : 'calm';
+          return (
+            <li key={skill} className="wcw-weather-line wcw-weather-skill" data-weather-state={status}
+              data-weather-skill={skill} data-forecast-stage={next.length ? forecastStage(next[0].left) : undefined}>
               <WeatherIcon code={skill} />
-              <span>{t('weather.active', name(skill), left)}</span>
+              <div className="wcw-weather-info">
+                <b>{name}</b>
+                <p>{t(`weather.desc.${skill}` as const)}</p>
+                {activated && <span className="wcw-weather-pill">{t('weather.stateActivated')}</span>}
+                {active > 0 && <span className="wcw-weather-pill" data-status="active">{t('weather.stateActive')} <span>{t('weather.active', name, active)}</span></span>}
+                {next.map(p => (<span className="wcw-weather-pill" data-status="forecast" key={`${p.at}:${p.squares.join(',')}`}>
+                  {t('weather.stateForecast')} <span>{t('weather.upcoming', name, p.left, p.squares.join(', '))}</span>
+                </span>))}
+                {expired && <span className="wcw-weather-pill" data-status="expired">{t('weather.stateExpired')}</span>}
+              </div>
             </li>
-          ))}
-        </ul>
-      )}
+          );
+        })}
+      </ul>
       <p>{t('weather.deaths', weather.burned, weather.fallen)}</p>
     </section>
   );
+}
+
+export function WeatherRimCue({ feedback }: { feedback: WeatherFeedback | null }) {
+  const { t } = useLocale();
+  const active = feedback?.activated ?? [];
+  return <div className="wcw-weather-cue" aria-live="polite" aria-atomic="true" data-weather-kind={feedback?.kind}>
+    {active.length > 0 && feedback && <div className="wcw-weather-cue-strip" key={feedback.id} data-weather-cue={active.join(',')}>
+      <span>{t('weather.stateActivated')}</span>
+      {active.map(code => <strong key={code}><WeatherIcon code={code} small />{t(`weather.skill.${code}` as const)}</strong>)}
+    </div>}
+  </div>;
 }
 
 export function useSquareInspection() {

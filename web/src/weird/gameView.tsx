@@ -24,6 +24,7 @@ import { turnSounds } from './weirdSfx';
 import { cardLoopsOf, cardStep } from './cardPresentation';
 import type { ReviewCastClock } from './reviewCastLaunch';
 import { apparentGhostMove, apparentMoveInput, apparentNotation, canShowWait, visibleHorrorfic, visibleSprite } from './ghostPresentation';
+import { WEATHER_FEEDBACK_MS, weatherFeedbackOf, type WeatherFeedback } from './weatherPresentation';
 import { archiveBeforeReplacing, readStored } from './legacyStorage';
 
 /**
@@ -264,11 +265,20 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
 
   const skinId = useSfxSkin();
   const priorActions = useRef(moves);
+  const [weatherFeedback, setWeatherFeedback] = useState<(WeatherFeedback & { action: WeirdAction }) | null>(null);
+  useEffect(() => {
+    if (!weatherFeedback) return;
+    const handle = window.setTimeout(() => setWeatherFeedback(current => current === weatherFeedback ? null : current),
+      Math.max(0, weatherFeedback.at + WEATHER_FEEDBACK_MS - performance.now()));
+    return () => window.clearTimeout(handle);
+  }, [weatherFeedback]);
   useEffect(() => {
     const old = priorActions.current;
     priorActions.current = moves;
     if (old === moves) return;
     const continued = moves.length > old.length && old.every((step,i)=>moves[i]===step);
+    const feedback = continued ? weatherFeedbackOf(before(old.length).weather, played.slice(old.length), moves.length, performance.now()) : null;
+    setWeatherFeedback(feedback && lastAction ? { ...feedback, action: lastAction } : null);
     const opponent = seenBy==='turn' ? state.turn : seenBy;
     const ghostCue=prior&&lastPlayed ? apparentGhostMove(prior,lastPlayed.state,lastAction,opponent) : null;
     // Bot callbacks may commit the card and its first apparent move together.
@@ -328,7 +338,7 @@ export function useWeirdGame(record: GameRecord, seenBy: Color | 'turn' | null =
       : action);
   }, [moves, lastPlayed, perspectiveColor]);
 
-  return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, cardLoops, shielded };
+  return { state, played, status: shown, log, notation, names: { w: names('w'), b: names('b') }, last, fx, vfx, cardLoops, shielded, weatherFeedback: weatherFeedback?.id === moves.length && weatherFeedback.action === lastAction ? weatherFeedback : null };
 }
 
 /**
