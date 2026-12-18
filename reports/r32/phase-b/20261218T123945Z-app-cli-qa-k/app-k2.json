@@ -1,0 +1,145 @@
+{
+  "pins": {
+    "commit": "b1ac0b3741fc45fd3c738d53da13609b9fcfc378",
+    "baseline": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+    "finalTree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2",
+    "steps": [
+      {
+        "path": "reports/r32/web/20261218T123950Z-web-qa-k/early/web-k1-password-recovery.patch",
+        "sha": "3cb1ce5120fa7e00f264483d3c2362e1544fd8a67ddab1c64e322a5de9410209",
+        "tree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2"
+      }
+    ]
+  },
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "checks": [
+    {
+      "id": "REC-01",
+      "status": "PASS",
+      "http": 200,
+      "newRecoveryMails": 1,
+      "neutralNoticePresent": true,
+      "requesterStillGuest": true,
+      "linkPassesLocalOriginGuard": true
+    },
+    {
+      "id": "REC-02",
+      "status": "PASS",
+      "http": 200,
+      "newRecoveryMails": 0,
+      "neutralNoticeExactlyMatches": true
+    },
+    {
+      "id": "REC-03",
+      "status": "PASS",
+      "http": 303,
+      "nav": true,
+      "localFinal": true,
+      "chainOnlyLoopback": true,
+      "outOfScopeBlocked": 0,
+      "resetForm": true,
+      "passwordUpdatesOnOpen": 0
+    },
+    {
+      "id": "REC-08",
+      "status": "PASS",
+      "formWithoutRecovery": false,
+      "passwordUpdates": 0,
+      "privateRead": {
+        "screen": "login",
+        "privateProgressCards": 0,
+        "nativeReadStatuses": [],
+        "nativeFreshRead": false,
+        "utc": "2026-12-18T12:50:35.233Z"
+      }
+    },
+    {
+      "id": "REC-04",
+      "status": "PASS",
+      "inputs": [
+        {
+          "id": "missing",
+          "disabled": false,
+          "errorVisible": true,
+          "updateRequests": 0,
+          "formStill": true
+        },
+        {
+          "id": "mismatch",
+          "disabled": false,
+          "errorVisible": true,
+          "updateRequests": 0,
+          "formStill": true
+        },
+        {
+          "id": "short",
+          "disabled": false,
+          "errorVisible": true,
+          "updateRequests": 0,
+          "formStill": true
+        }
+      ]
+    },
+    {
+      "id": "REC-10",
+      "status": "PASS",
+      "signupAndConfirm": {
+        "ready": true,
+        "signupHttp": 200,
+        "matchingMessages": 1,
+        "confirm": {
+          "http": 303,
+          "nav": true,
+          "localFinal": true,
+          "chainOnlyLoopback": true,
+          "outOfScopeBlocked": 0
+        }
+      },
+      "ordinarySigninHttp": 200
+    },
+    {
+      "id": "REC-06",
+      "status": "PASS",
+      "nav": {
+        "http": 303,
+        "nav": true,
+        "localFinal": true,
+        "chainOnlyLoopback": true,
+        "outOfScopeBlocked": 0
+      },
+      "setForm": false,
+      "screen": "login",
+      "privateProgressCards": 0,
+      "nativeReadStatuses": [],
+      "nativeFreshRead": false,
+      "utc": "2026-12-18T12:51:48.460Z",
+      "waitedAtLeastSeconds": 95,
+      "oldPasswordStillWorks": true,
+      "naturalExpiry": true
+    },
+    {
+      "id": "REC-05",
+      "status": "NOT RUN",
+      "reason": "predecessor did not qualify or stage unavailable"
+    },
+    {
+      "id": "REC-07",
+      "status": "NOT RUN",
+      "reason": "predecessor did not qualify or stage unavailable"
+    },
+    {
+      "id": "REC-09",
+      "status": "NOT RUN",
+      "reason": "predecessor did not qualify or stage unavailable"
+    }
+  ],
+  "limits": {
+    "otpExpirySeconds": 90,
+    "naturalSessionTtlSeconds": 3600,
+    "productionSmtp": "NOT RUN",
+    "SocketIO": "NOT RUN"
+  },
+  "chrome": "159.0.8154.60",
+  "primaryBlockedAt": "one explicit valid reset submission",
+  "finished": true
+}

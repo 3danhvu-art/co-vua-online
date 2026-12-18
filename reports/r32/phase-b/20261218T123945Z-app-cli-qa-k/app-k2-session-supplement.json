@@ -1,0 +1,165 @@
+{
+  "pins": {
+    "commit": "b1ac0b3741fc45fd3c738d53da13609b9fcfc378",
+    "baseline": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+    "finalTree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2",
+    "steps": [
+      {
+        "path": "reports/r32/web/20261218T123950Z-web-qa-k/early/web-k1-password-recovery.patch",
+        "sha": "3cb1ce5120fa7e00f264483d3c2362e1544fd8a67ddab1c64e322a5de9410209",
+        "tree": "29b7207c1abb4fc0e5f5de3275ba73ae755785e2"
+      }
+    ]
+  },
+  "scope": "new independent fake account, same candidate, normal UI; two previously signed-in separate browser profiles",
+  "observations": [
+    {
+      "elapsedMs": 1886,
+      "legacy": {
+        "screen": "learn",
+        "privateProgressCards": 1,
+        "nativeReadStatuses": [
+          200
+        ],
+        "nativeFreshRead": true,
+        "utc": "2026-12-18T12:53:59.430Z"
+      },
+      "resetDevice": {
+        "screen": "login",
+        "privateProgressCards": 0,
+        "nativeReadStatuses": [],
+        "nativeFreshRead": false,
+        "utc": "2026-12-18T12:53:59.442Z"
+      }
+    },
+    {
+      "elapsedMs": 34032,
+      "legacy": {
+        "screen": "learn",
+        "privateProgressCards": 1,
+        "nativeReadStatuses": [
+          200
+        ],
+        "nativeFreshRead": true,
+        "utc": "2026-12-18T12:54:31.030Z"
+      },
+      "resetDevice": {
+        "screen": "login",
+        "privateProgressCards": 0,
+        "nativeReadStatuses": [],
+        "nativeFreshRead": false,
+        "utc": "2026-12-18T12:54:31.588Z"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "session-input",
+      "status": "PASS",
+      "oldDevice": {
+        "screen": "learn",
+        "privateProgressCards": 1,
+        "nativeReadStatuses": [
+          200
+        ],
+        "nativeFreshRead": true,
+        "utc": "2026-12-18T12:53:53.343Z"
+      },
+      "resetDevice": {
+        "screen": "learn",
+        "privateProgressCards": 1,
+        "nativeReadStatuses": [
+          200
+        ],
+        "nativeFreshRead": true,
+        "utc": "2026-12-18T12:53:54.953Z"
+      }
+    },
+    {
+      "id": "session-reset-preflight",
+      "status": "PASS",
+      "http": 200,
+      "localRecoveryMailCount": 1,
+      "nav": {
+        "http": 303,
+        "nav": true,
+        "localFinal": true,
+        "chainOnlyLoopback": true,
+        "outOfScopeBlocked": 0
+      }
+    },
+    {
+      "id": "REC-05",
+      "status": "PASS",
+      "oldPasswordHttp": 400,
+      "newPasswordHttp": 200,
+      "newSessionRead": {
+        "screen": "learn",
+        "privateProgressCards": 1,
+        "nativeReadStatuses": [
+          200
+        ],
+        "nativeFreshRead": true,
+        "utc": "2026-12-18T12:54:05.777Z"
+      },
+      "resetDevice": {
+        "screen": "login",
+        "privateProgressCards": 0,
+        "nativeReadStatuses": [],
+        "nativeFreshRead": false,
+        "utc": "2026-12-18T12:53:59.442Z"
+      },
+      "globalLogoutHttp": 204
+    },
+    {
+      "id": "REC-07",
+      "status": "PASS",
+      "opens": {
+        "http": 303,
+        "nav": true,
+        "localFinal": true,
+        "chainOnlyLoopback": true,
+        "outOfScopeBlocked": 0
+      },
+      "resetForm": false,
+      "private": {
+        "screen": "login",
+        "privateProgressCards": 0,
+        "nativeReadStatuses": [],
+        "nativeFreshRead": false,
+        "utc": "2026-12-18T12:54:09.253Z"
+      }
+    },
+    {
+      "id": "REC-09",
+      "status": "FAIL",
+      "globalLogoutHttp": 204,
+      "naturalRefreshSeen": false,
+      "naturalRefreshByProfile": [
+        0,
+        0
+      ],
+      "lastOldAccessLowerBoundMs": 34032,
+      "freshNormalSignout": {
+        "http": 204,
+        "guestNavigation": true,
+        "protectedAfter": {
+          "screen": "login",
+          "privateProgressCards": 0,
+          "nativeReadStatuses": [],
+          "nativeFreshRead": false,
+          "utc": "2026-12-18T12:54:35.225Z"
+        }
+      },
+      "requiresLoginOnAllDevices": false
+    }
+  ],
+  "chrome": "159.0.8154.60",
+  "passwordUpdate": {
+    "http": 200,
+    "utc": "2026-12-18T12:53:57.556Z",
+    "globalLogoutHttp": 204,
+    "terminalNoticeObserved": true
+  },
+  "finished": true
+}

@@ -1,0 +1,28 @@
+run,check,status,evidence
+K1 initial,K1-owned-internal-only,FAIL,app-k1-first.json
+K1 isolated,K1-owned-internal-only,PASS,app-k1.json
+K1 isolated,K1-f1a-health-and-empty-mailpit,PASS,app-k1.json
+K1 isolated,K1-native-signup-baseline,PASS,app-k1.json
+K1 isolated,K1-confirmation-link-validation,PASS,app-k1.json
+K1 isolated,K1-confirmation-native-path,PASS,app-k1.json
+K1 isolated,K1-recovery-actual-message-on-F1a,NOT RUN,app-k1.json
+K2 main,REC-01,PASS,app-k2.json
+K2 main,REC-02,PASS,app-k2.json
+K2 main,REC-03,PASS,app-k2.json
+K2 main,REC-08,PASS,app-k2.json
+K2 main,REC-04,PASS,app-k2.json
+K2 main,REC-10,PASS,app-k2.json
+K2 main,REC-06,PASS,app-k2.json
+K2 main,REC-05,NOT RUN,app-k2.json
+K2 main,REC-07,NOT RUN,app-k2.json
+K2 main,REC-09,NOT RUN,app-k2.json
+K2 session setup,session-input,BLOCKED,app-k2-session-first.json
+K2 session supplement,session-input,PASS,app-k2-session-supplement.json
+K2 session supplement,session-reset-preflight,PASS,app-k2-session-supplement.json
+K2 session supplement,REC-05,PASS,app-k2-session-supplement.json
+K2 session supplement,REC-07,PASS,app-k2-session-supplement.json
+K2 session supplement,REC-09,FAIL,app-k2-session-supplement.json
+K2 expiry supplement,REC-06,NOT RUN,app-k2-expiry-supplement.json
+K2 conclusion,REC-06-same-profile-natural-expiry,NOT RUN,app-k2-expiry-supplement.json
+K2 limits,REC-09-natural-refresh,NOT RUN,app-k2-session-supplement.json
+K2 limits,production-SMTP,NOT RUN,report.md

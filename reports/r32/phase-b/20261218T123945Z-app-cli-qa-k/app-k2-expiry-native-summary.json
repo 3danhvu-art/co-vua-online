@@ -1,0 +1,19 @@
+{
+    "scope":  "sanitized GoTrue events for latest verification; no URLs, record identifiers, or message bodies",
+    "events":  [
+                   {
+                       "utc":  "2026-12-18T12:55:25Z",
+                       "http":  null,
+                       "otpExpiredCode":  false,
+                       "expiredOrInvalid":  false,
+                       "hasResponseRedirect":  false
+                   },
+                   {
+                       "utc":  "2026-12-18T12:55:25Z",
+                       "http":  303,
+                       "otpExpiredCode":  false,
+                       "expiredOrInvalid":  false,
+                       "hasResponseRedirect":  true
+                   }
+               ]
+}
