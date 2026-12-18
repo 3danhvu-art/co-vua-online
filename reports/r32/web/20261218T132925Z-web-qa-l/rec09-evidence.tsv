@@ -1,0 +1,8 @@
+mark	utc	delta_from_password_ms	observation
+t_pwd	2026-12-18T12:53:57.556Z	0	Đổi mật khẩu thành công trong QA K.
+t_logout_ack	NOT RECORDED	UNKNOWN	Có HTTP 204 đăng xuất toàn cục; log không có UTC riêng, không tính độ trễ từ 204.
+old_http_a	2026-12-18T12:53:59.430Z	1874	Hồ sơ cũ: lần đọc mới từ PostgREST HTTP 200.
+reset_ui_a	2026-12-18T12:53:59.442Z	1886	Hồ sơ đặt lại: UI Đăng nhập, không có lần đọc mới.
+old_http_b	2026-12-18T12:54:31.030Z	33474	Hồ sơ cũ: lần đọc mới từ PostgREST HTTP 200; cận dưới quan sát, không phải thời gian tối đa.
+reset_ui_b	2026-12-18T12:54:31.588Z	34032	Hồ sơ đặt lại: UI Đăng nhập, không có lần đọc mới. Không phải mốc HTTP 200 hồ sơ cũ.
+natural_refresh	NOT OBSERVED	UNKNOWN	Lượt làm mới tự nhiên, lần từ chối đầu tiên và lúc hết quyền thực chưa quan sát.

@@ -1,0 +1,9 @@
+Repository: 3danhvu-art/co-vua-online
+Branch: reports/gate01
+Coordinator assignment: 9205c9aaf4f10ef8811f9adc129d16271c5e0df4
+Section: reports/public-progress.md, QA 18-12-2026 L
+Inputs: K1 runtime 29b7207c1abb4fc0e5f5de3275ba73ae755785e2, F1a 049c119f3fbc1b60ff2b434370e03a11aed4d9b4, DB34 80a38eae8251ca3435fd6af0d0e383e0adc9836c
+Reviewed App K evidence: 8900062b7d902cc5bedcae183fe6bb88348aa78c
+Reviewed Web K report: 07c08acd0b7a89e496389c9b4b7de63ffa4c2795
+Method: read-only review of published repository, official docs, corrected UTC delta computation; no runtime, test traffic, environment configuration, code or migrations changed.
+Initial reporting ref 9205c9aaf4f10ef8811f9adc129d16271c5e0df4, tree d34ecc9dc92e7aa98bada8abb66324144e3d6f44; no prior WEB-L1 output at this head.
