@@ -1,0 +1,125 @@
+{
+  "scope": "read-only PostgreSQL follow-up; same isolated game; no write or second checkout",
+  "status": "PASS",
+  "observations": [
+    {
+      "elo": [
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "ply": 20,
+      "utc": "2026-12-18T12:28:24.5526+00:00",
+      "debit": -32000,
+      "games": 1,
+      "items": 6,
+      "skins": 1,
+      "state": "pending",
+      "awardA": [],
+      "awardB": [],
+      "readyAt": "2026-12-18T12:28:29.816892+00:00",
+      "walletA": 28000,
+      "walletB": 0,
+      "attempts": 1,
+      "purchase": 1,
+      "positions": 0,
+      "settlement": "pending",
+      "leasePresent": true,
+      "leaseChangedFromFirst": false,
+      "workerLeaseNeverEditedByObserver": true
+    },
+    {
+      "elo": [
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "ply": 20,
+      "utc": "2026-12-18T12:28:32.611457+00:00",
+      "debit": -32000,
+      "games": 1,
+      "items": 6,
+      "skins": 1,
+      "state": "pending",
+      "awardA": [],
+      "awardB": [],
+      "readyAt": "2026-12-18T12:29:45.992701+00:00",
+      "walletA": 28000,
+      "walletB": 0,
+      "attempts": 2,
+      "purchase": 1,
+      "positions": 0,
+      "settlement": "pending",
+      "leasePresent": true,
+      "leaseChangedFromFirst": true,
+      "workerLeaseNeverEditedByObserver": true
+    },
+    {
+      "elo": [
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "ply": 20,
+      "utc": "2026-12-18T12:28:46.643739+00:00",
+      "debit": -32000,
+      "games": 1,
+      "items": 6,
+      "skins": 1,
+      "state": "reviewed",
+      "awardA": [
+        25
+      ],
+      "awardB": [
+        25
+      ],
+      "readyAt": "2026-12-18T12:29:45.992701+00:00",
+      "walletA": 28025,
+      "walletB": 25,
+      "attempts": 2,
+      "purchase": 1,
+      "positions": 14,
+      "settlement": "confirmed",
+      "leasePresent": false,
+      "leaseChangedFromFirst": false,
+      "workerLeaseNeverEditedByObserver": true
+    },
+    {
+      "elo": [
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "ply": 20,
+      "utc": "2026-12-18T12:28:57.025972+00:00",
+      "debit": -32000,
+      "games": 1,
+      "items": 6,
+      "skins": 1,
+      "state": "reviewed",
+      "awardA": [
+        25
+      ],
+      "awardB": [
+        25
+      ],
+      "readyAt": "2026-12-18T12:29:45.992701+00:00",
+      "walletA": 28025,
+      "walletB": 25,
+      "attempts": 2,
+      "purchase": 1,
+      "positions": 14,
+      "settlement": "confirmed",
+      "leasePresent": false,
+      "leaseChangedFromFirst": false,
+      "workerLeaseNeverEditedByObserver": true
+    }
+  ],
+  "polls": 19,
+  "separateFinalReads": true,
+  "finalReadSeparationMs": 10382
+}

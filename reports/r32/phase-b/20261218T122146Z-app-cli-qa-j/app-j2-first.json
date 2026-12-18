@@ -1,0 +1,26 @@
+{
+  "authority": "d8f6ac116f62f7ea3e86fe48a226baaf68f82929",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "candidateTree": "da0c1119c77e6cb381c0a1ec07481c92220bf996",
+  "sql34Sha256": "d2c980c4c5fae2d503a0acf7adddea612cfcf283a4896455c5fdcac71690a7ce",
+  "scope": "Windows Docker, native PostgreSQL 17.12 DB34 34 verified migrations, GoTrue 2.199, PostgREST 16.7, actual Stockfish 19 lite single and exact R3.2 worker, authenticated Shop API rather than Chrome",
+  "fixture": "Known legal 20-ply draw through real native recorder, one ordinary v2 bundle purchase. Browser/match sockets not exercised.",
+  "observation": "One acknowledged ordinary v2 purchase first; one eligible game then native worker. Only the first completion receives a synthetic pre-database HTTP 500/40P01 in the QA gateway; no lock contention, SQL failure injection, manual completions, lease changes, or replay.",
+  "timingScope": "Node performance.now monotonic separately for fixture client and isolated QA gateway. A DB snapshot is a committed observation, not an SQL-body interval or internal commit timestamp.",
+  "cases": [
+    {
+      "name": "20-ply-v2-one-synthetic-completion-response",
+      "status": "STARTED",
+      "phaseTimingClientMs": {},
+      "baseline": [
+        60000,
+        0
+      ]
+    }
+  ],
+  "outcome": "FAIL",
+  "stopped": {
+    "step": "fixture",
+    "reason": "wrong published mode"
+  }
+}

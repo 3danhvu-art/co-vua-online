@@ -1,0 +1,20 @@
+group,run,check,status,evidence
+APP-J1,primary,natural-cadence-preflight,PASS,app-j1-filtered.json
+APP-J1,primary,native-commit,PASS,app-j1-filtered.json
+APP-J1,primary,pause-after-native-commit,PASS,app-j1-filtered.json
+APP-J1,primary,pre-deadline-observation,PASS,app-j1-filtered.json
+APP-J1,primary,full-receipt-observation,NOT RUN,app-j1-filtered.json
+APP-J1,primary,wallet-ownership-reconciles,PASS,app-j1-filtered.json
+APP-J1,primary,application-reads-traced,PASS,app-j1-filtered.json
+APP-J1,primary,native-accounting-once,PASS,app-j1-filtered.json
+APP-J1,independent,native-ledger-and-inventory,PASS,app-j1-native-audit.txt
+APP-J2,setup,shop-mode-unprepared,FAIL,app-j2-first.json
+APP-J2,setup,first-setup-no-purchase-game-or-injection,NOT RUN,app-j2-first.json
+APP-J2,worker,original-compound-driver,FAIL,app-j2-driver.json
+APP-J2,worker,one-synthetic-500-40P01-not-forwarded,PASS,app-j2-synthetic-checkpoint.json
+APP-J2,worker,native-game-pending-and-no-partial-award,PASS,app-j2-native-followup.json
+APP-J2,worker,natural-lease-reclaim-same-game,PASS,app-j2-native-followup.json
+APP-J2,worker,one-settlement-and-exact-ledger,PASS,app-j2-native-followup.json
+APP-J2,worker,two-separate-stable-reads-over-10s,PASS,app-j2-native-followup.json
+APP-J2,limits,native-second-completion-HTTP-response-trace,NOT RUN,app-j2-driver.json
+APP-J2,limits,natural-40P01-rollback-or-overlapping-SQL,NOT RUN,app-j2-native-followup.json
