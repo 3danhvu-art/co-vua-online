@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 70/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo 427d357](https://github.com/3danhvu-art/co-vua-online/commit/427d35705cc304ab8f7c3d802306b4bbde878c7f). [Phân công hiện tại](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo ab25a76](https://github.com/3danhvu-art/co-vua-online/commit/ab25a7640ad28d5b06dd178fc64cb4c838f709eb). [Quyết định và phân công mới](#qa-18-12-2026) · [Lịch sử bàn giao](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -30,6 +30,35 @@ Cập nhật ngày 18/12/2026 theo [mốc báo cáo 427d357](https://github.com/
 - [Đối chứng PostgreSQL DB34](r32/web/20261217T183943Z-web-db34-copy-test-wallet/sql/wp34-matrix.tsv) đạt 6/6 ca mua v2 và chốt thưởng cùng ví. Ba ca song song có khoảng thực thi SQL chồng nhau với kết quả chấm giả lập. Chưa đo thời gian giữ khóa.
 - [Worker R3.2 và Stockfish thật trên DB34](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/report.md) chốt đúng một lần ở cả bốn ca, mỗi bên nhận đúng 25 Wpoint. Không ghi thêm khi gửi lại cùng mã. [Hai ca chuyển bộ đang chờ từ DB32/33](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/db34-bundle-handoff.json) giữ đúng mã và không trừ sau hủy. Đây là bằng chứng bổ sung cho A và B đã tính.
 - **W04 còn mở.** Trong cả bốn ca worker, RPC mua và RPC chốt không chồng thời gian. [Ma trận App](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/matrix.csv) chưa xác minh hai giao dịch SQL chồng nhau với worker thật hoặc khả năng tự phục hồi từ `40P01`. Giữ FAIL lịch sử W04-W01 và trạng thái Gate 01 BLOCKED.
+
+## QA 18-12-2026
+
+**Đối chiếu sau lượt chạy đêm · Gate 01 BLOCKED · W04 còn mở.** So với [lần trước](https://github.com/3danhvu-art/co-vua-online/blob/841ab9e3ca04c3e2145c6e5c822c8c4a6e6da22a/reports/public-progress.md), giữ 60 điểm ban đầu, A 5/5 và B 5/5. Chưa đủ căn cứ cộng C–H hoặc trừ điểm do hồi quy. Đã kiểm lại [67/67 checksum Web](r32/web/20261218T015347Z-overnight-web/SHA256SUMS) và [37/37 App](r32/phase-b/20261218T015412Z-overnight-app/SHA256SUMS). Lượt điều phối này đối chiếu bằng chứng, không chạy lại sản phẩm.
+
+### Quyết định SEC-020 ngày 18/12/2026
+
+Chủ dự án đã chọn **ngày kết thúc ván do server xác định theo giờ Việt Nam** (`Asia/Ho_Chi_Minh`) để tính hạn mức Wpoint. Ván kết thúc lúc 23:58 ngày 18, DB ghi lần đầu lúc 23:59 và bắt đầu chốt thưởng lúc 00:03 ngày 19 vẫn tính vào ngày 18. [WEB-06](r32/web/20261218T015347Z-overnight-web/web-06/checkpoint.md) mô tả DB34 hiện dùng ngày bắt đầu giao dịch thưởng. Quyết định mới thay phần đề xuất giữ ngày thưởng trong báo cáo đó.
+
+- Tách ba mốc gồm giờ kết thúc trên server, giờ giao dịch đầu tiên ghi ván thành công tại DB và giờ quyết toán. Với ván hết giờ, dùng hạn thực của đồng hồ. Giữ replay, Elo theo thứ tự quyết toán và không tự đảo khoản đã chốt.
+- **Chưa áp dụng vào sản phẩm.** Ngưỡng trễ, cách xét ván đến sai thứ tự chưa trả, cách xử lý khi ngày cũ đã hết hạn mức hoặc thiếu giờ server còn chờ quyết định. Chưa được lấy giờ ghi DB để suy đoán ngày kết thúc của ván cũ. C3 +0 cho tới khi kiểm chứng cách xử lý đã chọn.
+
+### Bằng chứng và giới hạn
+
+- [Web ddf4e62](r32/web/20261218T015347Z-overnight-web/report.md) đối chiếu đủ 34 migration, dựng sạch và nâng DB27/29/30/33 bằng dữ liệu mẫu. Năm ca phục hồi SQL chạy tuần tự. [Bảng migration](r32/web/20261218T015347Z-overnight-web/web-04/migration-inventory.tsv) cho thấy main `6079986` còn hai cặp trùng phiên bản. Chưa xác minh lịch sử ở đích hoặc dựng bản tích hợp.
+- [App ab25a76](r32/phase-b/20261218T015412Z-overnight-app/report.md) có [27 PASS và 9 NOT RUN](r32/phase-b/20261218T015412Z-overnight-app/matrix.csv). [Ba ván thật](r32/phase-b/20261218T015412Z-overnight-app/logs/app01-native-final.json) xác nhận hòa 19 lượt đơn không thưởng và hai ván 20 lượt ở 10+0, 5+3 đều +25 mỗi bên đúng một lần. [Hai lượt mua](r32/phase-b/20261218T015412Z-overnight-app/logs/app01-checkpoint.json) hoàn tất trước ghép. Kệ thiếu hòm ở ca thứ ba. [Sau restart](r32/phase-b/20261218T015412Z-overnight-app/logs/app02-post.json), worker tự nhận và chốt một ván [chưa có worker nhận trước khi khởi động lại](r32/phase-b/20261218T015412Z-overnight-app/logs/app02-pre.json). Chưa chứng minh phục hồi khi quyền xử lý còn hiệu lực, chồng giao dịch SQL với worker thật hoặc phục hồi từ `40P01`. Giữ FAIL lịch sử W04-W01.
+- [Hai hòm độc lập](r32/phase-b/20261218T015412Z-overnight-app/logs/app05-chest.json) đều có biên nhận đúng qua API sau tải lại, không mua thêm. Cả hai ghi `receiptUiAfterReload=false`. Chi tiết hiển thị còn NOT RUN. [A → B → A](r32/phase-b/20261218T015412Z-overnight-app/logs/app03-targeted-recheck.json) kiểm mua bộ riêng. Chưa có căn cứ rút điểm B1.
+- [Shop trên Chromium](r32/web/20261218T015347Z-overnight-web/web-03/matrix.tsv) đạt 26/28 với RPC giả lập. Escape đóng hộp mà không mua nhưng có lúc tiêu điểm rơi về trang. [Tài khoản qua GoTrue và Mailpit cục bộ](r32/phase-b/20261218T015412Z-overnight-app/logs/app04-checkpoint.md) đã kiểm đăng ký, xác nhận và đăng nhập. Thiếu khôi phục mật khẩu trên web và kiểm chứng gửi thư ngoài môi trường thử. Hai bản web tách riêng, [chín mẫu vận hành](r32/phase-b/20261218T015412Z-overnight-app/logs/app06-ranked-samples.json) chưa xác định sức tải.
+
+### Phân công kiểm chứng tiếp theo
+
+| Bên | Phạm vi và bằng chứng cần trả |
+| --- | --- |
+| AI Web | Trên cây Web `15af7511d2db3d0926220da6e632bd6c5240b0d0`, tái hiện lỗi mất tiêu điểm khi đóng hộp mua bộ và món bằng bàn phím. Đề xuất bản vá chỉ sửa tiêu điểm cùng tệp kiểm thử riêng. Kiểm Escape, Not now và trường hợp nút mở không còn. Chạy lại 28 ca, bộ Web và build, giữ log gốc. |
+| AI Web | Lập ma trận SEC-020 cho qua nửa đêm, hết giờ, gửi lại cùng UUID, hai ván đến đảo thứ tự, ngày cũ đã dùng hết hạn mức và dữ liệu cũ thiếu giờ. Phân biệt kết quả đã chốt với câu hỏi còn mở. Chỉ lập tài liệu, không viết migration. Tách đề xuất khôi phục mật khẩu qua Mailpit thành kế hoạch kiểm riêng. |
+| AI App / CLI | Giữ web `9488e6029a32b4801474292bf529146c6e0e7b11` và [đầu vào DB34](r32/phase-b/20261218T015412Z-overnight-app/logs/provenance.json). Trên Chrome, GoTrue và PostgREST thật trong QA, kiểm cả hai trường hợp nhận mới và hoàn do trùng sau khi mất phản hồi rồi tải lại. Ghi riêng vùng biên nhận, giá, món hoặc hoàn, số dư hiện tại và số lệnh ghi. Giữ kết quả phép đo cũ, đối chiếu ảnh và cây trợ năng trước khi phân loại. |
+| AI App / CLI | Kiểm một ván có quyền xử lý đang hiệu lực trên DB thử riêng. Ghi thời điểm cấp quyền và để quyền hết hạn tự nhiên. Kiểm worker R3.2 với Stockfish thật có tự nhận lại cùng UUID và chốt đúng một lần hay không. Đối chiếu Elo, ví, sổ và đọc lại sau 10 giây. Tách rõ trường hợp dùng dữ liệu mô phỏng. Không ép khóa, sửa thời hạn hoặc gây deadlock. Nếu thiếu điều kiện thì ghi NOT RUN. |
+
+Hai bên dùng dữ liệu giả trong môi trường cô lập. Mỗi bên lưu báo cáo, ma trận, log đã lọc và checksum trong thư mục lượt mới của mình trên `reports/gate01`. Giữ nguyên candidate và nhánh sản phẩm. Không tạo DB35, không merge, deploy, chạm production hay đổi Render. W05, W06, PR2 và P04 tiếp tục tạm dừng.
 
 ## Phần việc còn lại và cách tính
 
@@ -63,3 +92,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 69/100 | [Kiểm độc lập DB34](r32/coordinator/db34-independent-review.md). B3 +0, chờ mua bộ và món trên web cũ và chuyển sang bản hỗ trợ để đối soát. B1/B2 không cộng lại. W04 vẫn mở. Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Nghiệm thu B3 trên DB34](r32/coordinator/db34-handoff-review.md). B3 +1, nhóm B đạt 5/5. Giữ A 5/5. Chưa cộng C–H. W04 còn mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Web DB34](r32/web/20261217T183943Z-web-db34-copy-test-wallet/report.md) và [App DB34](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/report.md) củng cố A1, A2 và B3. Thay đổi 0 điểm. Chưa có bằng chứng cho mốc mới ở C–H hoặc hồi quy cần trừ điểm. W04 còn mở, Gate 01 BLOCKED. |
+| 18/12/2026 | 70/100 | [Đối chiếu lượt đêm và quyết định SEC-020](#qa-18-12-2026). Thay đổi 0 điểm. Không tính lại A/B. Đã chọn ngày kết thúc ván trên server cho hạn mức Wpoint. C3 chưa kiểm chứng. W04 còn mở, Gate 01 BLOCKED. |
