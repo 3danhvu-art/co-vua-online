@@ -1,0 +1,28 @@
+{
+    "branch":  "reports/gate01",
+    "cases":  [
+                  "one fresh synthetic owner / new Common chest",
+                  "one independent synthetic owner with all eligible parts / duplicate Common chest"
+              ],
+    "budget":  "one ordinary Chrome-confirmed checkout per case; no reroll; stop on new wrong-owner or accounting mismatch",
+    "webTree":  "9488e6029a32b4801474292bf529146c6e0e7b11",
+    "dbTree":  "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "expected":  [
+                     {
+                         "current":  55321,
+                         "initial":  60000,
+                         "debit":  5000,
+                         "receipt":  55000,
+                         "refund":  0
+                     },
+                     {
+                         "current":  57071,
+                         "initial":  60000,
+                         "debit":  5000,
+                         "receipt":  56750,
+                         "refund":  1750
+                     }
+                 ],
+    "capture":  "named Chest receipt region screenshot and AX after same-ID recovery while paused; no quote or checkout after reload; independent native ledger before and after +321",
+    "sourceChanges":  0
+}

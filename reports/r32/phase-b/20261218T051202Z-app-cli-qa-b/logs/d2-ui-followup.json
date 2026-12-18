@@ -1,0 +1,56 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "contexts": 4,
+    "readOnlyUserJourneys": true,
+    "sameFixtureUsers": true
+  },
+  "checks": [
+    {
+      "id": "D2-UI2-A",
+      "status": "NOT RUN",
+      "reason": "normal browser login selector or network unavailable"
+    },
+    {
+      "id": "D2-UI2-B",
+      "status": "NOT RUN",
+      "reason": "normal browser login selector or network unavailable"
+    },
+    {
+      "id": "D2-UI2-C",
+      "status": "NOT RUN",
+      "reason": "normal browser login selector or network unavailable"
+    },
+    {
+      "id": "D2-UI2-SHOP-guest",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "guest",
+      "seen": [],
+      "loginForm": true,
+      "authOk": true
+    },
+    {
+      "id": "D2-UI2-HISTORY-guest",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "guest",
+      "targetPresent": false,
+      "signedGate": true,
+      "observed": []
+    },
+    {
+      "id": "D2-UI2-FRIENDS-guest",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "guest",
+      "targetPresent": false,
+      "signedGate": true,
+      "observed": []
+    }
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "finished": true
+}

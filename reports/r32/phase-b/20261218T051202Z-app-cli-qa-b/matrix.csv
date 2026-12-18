@@ -1,0 +1,82 @@
+lane,id,status,evidence,detail
+D2,D2-API-profiles-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=3
+D2,D2-API-wallets-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-wpoint_ledger-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-user_skins-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-user_items-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-games-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-friendships-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-direct_messages-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-match_invites-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-user_blocks-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-social_events-A,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-profiles-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=3
+D2,D2-API-wallets-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-wpoint_ledger-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-user_skins-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-user_items-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-games-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-friendships-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-direct_messages-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-match_invites-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-user_blocks-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-social_events-B,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-profiles-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=3
+D2,D2-API-wallets-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-wpoint_ledger-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=1
+D2,D2-API-user_skins-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-user_items-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-games-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-friendships-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-direct_messages-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-match_invites-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-user_blocks-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-social_events-C,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 200; rows=0
+D2,D2-API-profiles-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-wallets-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-wpoint_ledger-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-user_skins-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-user_items-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-games-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-friendships-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-direct_messages-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-match_invites-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-user_blocks-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-API-social_events-guest,PASS,logs/d2-native-and-ui-attempt1.json,HTTP 401 / 42501; rows=None
+D2,D2-UI-SHOP-A,NOT RUN,logs/d2-native-and-ui-attempt1.json,signed-in balance not observed
+D2,D2-UI-SHOP-B,NOT RUN,logs/d2-native-and-ui-attempt1.json,signed-in balance not observed
+D2,D2-UI-SHOP-C,NOT RUN,logs/d2-native-and-ui-attempt1.json,signed-in balance not observed
+D2,D2-UI-SHOP-guest,PASS,logs/d2-native-and-ui-attempt1.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-A,NOT RUN,logs/d2-ui-followup.json,normal browser login selector or network unavailable
+D2,D2-UI2-B,NOT RUN,logs/d2-ui-followup.json,normal browser login selector or network unavailable
+D2,D2-UI2-C,NOT RUN,logs/d2-ui-followup.json,normal browser login selector or network unavailable
+D2,D2-UI2-SHOP-guest,PASS,logs/d2-ui-followup.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-HISTORY-guest,PASS,logs/d2-ui-followup.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-FRIENDS-guest,PASS,logs/d2-ui-followup.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-SHOP-A-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-HISTORY-A-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-FRIENDS-A-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-SHOP-B-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-HISTORY-B-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-FRIENDS-B-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-SHOP-C-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-HISTORY-C-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-FRIENDS-C-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-SHOP-guest-corrected,NOT RUN,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-HISTORY-guest-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-UI2-FRIENDS-guest-corrected,PASS,logs/d2-ui-corrected.json,Observed in Chrome; scope as in JSON
+D2,D2-REALTIME,NOT RUN,report.md,No native Realtime in assigned D2 stack
+D2,D2-WRITES,NOT RUN,report.md,Read scope only
+D2,D2-STORAGE,NOT RUN,report.md,Outside evidenced DB34 data sets
+D2,D2-FULL-REPLAY-ECONOMY-SOCIAL-UI,NOT RUN,report.md,"Only History list, Shop balance and Friends list were sampled in authenticated browser; API broader"
+APP-B2,LEASE-TWO-ORIGINAL-SNAPSHOTS,NOT RUN,logs/lease-evidence-recheck.md,Second original observation not persisted; no rerun
+APP-B1,APP-B1-chest-new,PASS,logs/app-b1-chest.json,One purchase and one grant; +321 after commit; paused wallet 55321
+APP-B1,APP-B1-chest-duplicate,PASS,logs/app-b1-chest.json,One purchase and 1750 refund; +321 after commit; paused wallet 57071
+APP-B2,baseline-first-host-bridge,NOT RUN,logs/app-b2/plan.txt,Initial loopback bind denied; no customer flows sent
+APP-B2,baseline-focus-390-vi,FAIL,logs/app-b2/app-b2-baseline.json,"details expanded=false, focus settled Escape=false and Later=true, checkout writes=0"
+APP-B2,baseline-focus-320-de,FAIL,logs/app-b2/app-b2-baseline.json,"details expanded=false, focus settled Escape=true and Later=true, checkout writes=0"
+APP-B2,baseline-paused-bundle-ACK,PASS,logs/app-b2/app-b2-baseline.json,One committed debit and six grants; wallet 28000 after reload
+APP-B2,proposal-first-host-bridge,NOT RUN,logs/app-b2/plan.txt,Initial loopback bind denied; no customer flows sent
+APP-B2,proposal-focus-390-vi,FAIL,logs/app-b2/app-b2-proposal.json,"details expanded=false, focus settled Escape=true and Later=true, checkout writes=0"
+APP-B2,proposal-focus-320-de,PASS,logs/app-b2/app-b2-proposal.json,"details expanded=true, focus settled Escape=true and Later=true, checkout writes=0"
+APP-B2,proposal-paused-bundle-ACK,PASS,logs/app-b2/app-b2-proposal.json,One committed debit and six grants; wallet 28000 after reload

@@ -1,0 +1,157 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "contexts": 4,
+    "readOnlyUserJourneys": true,
+    "sameFixtureUsers": false,
+    "newDisposableDb": true
+  },
+  "checks": [
+    {
+      "id": "D2-UI2-SHOP-A",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "A",
+      "seen": [
+        4107
+      ],
+      "loginForm": false,
+      "authOk": true
+    },
+    {
+      "id": "D2-UI2-HISTORY-A",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "A",
+      "targetPresent": true,
+      "signedGate": false,
+      "observed": [
+        {
+          "route": "games",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "D2-UI2-FRIENDS-A",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "A",
+      "targetPresent": true,
+      "signedGate": false,
+      "observed": [
+        {
+          "route": "list_friends",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "D2-UI2-SHOP-B",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "B",
+      "seen": [
+        5209
+      ],
+      "loginForm": false,
+      "authOk": true
+    },
+    {
+      "id": "D2-UI2-HISTORY-B",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "B",
+      "targetPresent": true,
+      "signedGate": false,
+      "observed": [
+        {
+          "route": "games",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "D2-UI2-FRIENDS-B",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "B",
+      "targetPresent": true,
+      "signedGate": false,
+      "observed": [
+        {
+          "route": "list_friends",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "D2-UI2-SHOP-C",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "C",
+      "seen": [
+        6311
+      ],
+      "loginForm": false,
+      "authOk": true
+    },
+    {
+      "id": "D2-UI2-HISTORY-C",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "C",
+      "targetPresent": false,
+      "signedGate": false,
+      "observed": [
+        {
+          "route": "games",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "D2-UI2-FRIENDS-C",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "C",
+      "targetPresent": false,
+      "signedGate": false,
+      "observed": [
+        {
+          "route": "list_friends",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "D2-UI2-SHOP-guest",
+      "status": "NOT RUN",
+      "authOk": true,
+      "seen": [],
+      "loginForm": false
+    },
+    {
+      "id": "D2-UI2-HISTORY-guest",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "guest",
+      "targetPresent": false,
+      "signedGate": true,
+      "observed": []
+    },
+    {
+      "id": "D2-UI2-FRIENDS-guest",
+      "layer": "Chrome UI",
+      "status": "PASS",
+      "actor": "guest",
+      "targetPresent": false,
+      "signedGate": true,
+      "observed": []
+    }
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "finished": true
+}
