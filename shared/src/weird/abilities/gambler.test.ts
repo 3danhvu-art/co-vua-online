@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { type AbilityCode, nameOf, parseSquare, type Piece, type WeirdState } from '../board';
-import { legalMoves, newWeirdGame, playWeird, type Played, weirdFromFen, weirdInCheck, weirdStatus, withSeen } from '../game';
+import { legalMoves, newWeirdGame, playAction, playWeird, type Played, weirdFromFen, weirdInCheck, weirdStatus, withSeen } from '../game';
 import { ABILITY_INFO, GAMBLER_EXCLUSIVE, SCOUT_EXCLUSIVE } from '../catalog';
 import * as weird from '../index';
 import { loadoutErrors } from '../loadout';
 import { weirdView } from '../view';
+import { withHand } from '../cards/test-utils';
+import { crown } from './struggle';
 import type { WeirdEvent } from '../moves';
 import { GAMBLE_EVERY, GAMBLE_QUEUE } from './gambler';
 
@@ -174,6 +176,21 @@ describe.each([false, true])('Con Bạc (ruleset 4) • đảo màu %s', (flip) 
     expect(gambleEvents(r2.events)).toEqual([]);
   });
 
+  it('Struggle: quân Con Bạc lên ngôi (v4) bỏ gambler và hàng chờ, đi như Vua 1 ô; ván cũ giữ', () => {
+    const s = build('7k/8/8/8/3N4/8/8/K7 w - - 0 1', { d4: ['struggle', 'gambler'] }, { d4: { gamble: [6], gambleTurns: 3 } });
+    const crowned = crown(s)!;
+    const king = crowned.state.board[idx(c('d4'))]!;
+    expect(king.type).toBe('k');
+    expect(king.abilities).not.toContain('gambler');
+    expect(king.gamble).toBeUndefined();
+    expect(king.gambleTurns).toBeUndefined();
+    const { seen: _seen, ...raw } = crowned.state;
+    const again = withSeen({ ...raw, turn: s.turn });
+    expect(targets(again, 'd4')).toEqual(sq('c3', 'c4', 'c5', 'd3', 'd5', 'e3', 'e4', 'e5'));
+    const legacy = crown(build('7k/8/8/8/3N4/8/8/K7 w - - 0 1', { d4: ['struggle', 'gambler'] }, {}, 'legacy'))!;
+    expect(legacy.state.board[idx(c('d4'))]!.abilities).toContain('gambler');
+  });
+
   it('thiếu quân: Con Bạc không bị coi là quân chết (v4), ván cũ không đổi', () => {
     const lone = (t: string, ruleset: 4 | 'legacy' = 4, gambler = true) =>
       build(`k7/8/8/8/8/8/8/K${t}6 w - - 0 1`, gambler ? { b1: ['gambler'] } : {}, {}, ruleset);
@@ -230,6 +247,30 @@ describe('Con Bạc: đếm lượt phe từ đầu ván và hạt giống', () 
     const s = newWeirdGame({ w: loadout(1), b: loadout(8) }, { seed: 99, ruleset: 4 });
     expect(weirdView(s, 'w').gambleRng).toBe(0);
     expect(weirdView(s, 'w').board[idx('b1')]!.gambleTurns).toBe(1);
+  });
+
+  it('đối thủ không thấy bộ đếm / hàng chờ của Con Bạc chưa lộ; roll lộ thì thấy (hai màu)', () => {
+    const fields = (p: Piece) => ({ gamble: p.gamble, gambleTurns: p.gambleTurns });
+    const start = newWeirdGame({ w: loadout(1), b: loadout(8) }, { seed: 7, ruleset: 4 });
+    expect(fields(weirdView(start, 'b').board[idx('b1')]!)).toEqual({ gamble: undefined, gambleTurns: undefined });
+    const before = run(7, 7).state; // Trắng sắp roll, Đen chưa
+    expect(fields(weirdView(before, 'b').board[idx('b1')]!)).toEqual({ gamble: undefined, gambleTurns: undefined });
+    expect(fields(weirdView(before, 'w').board[idx('b8')]!)).toEqual({ gamble: undefined, gambleTurns: undefined });
+    const white = run(7, 8).state; // Trắng vừa roll (lộ)
+    expect(weirdView(white, 'b').board[idx('b1')]!.gamble).toHaveLength(1);
+    expect(weirdView(white, 'b').board[idx('b1')]!.gambleTurns).toBe(0);
+    expect(fields(weirdView(white, 'w').board[idx('b8')]!)).toEqual({ gamble: undefined, gambleTurns: undefined });
+    const black = run(7, 9).state; // Đen vừa roll (lộ)
+    expect(weirdView(black, 'w').board[idx('b8')]!.gamble).toHaveLength(1);
+  });
+
+  it('lá "tính nước" kết thúc lượt cũng là đầu lượt phe kia: Con Bạc đếm', () => {
+    const { seen: _seen, ...game } = newWeirdGame({ w: loadout(1), b: loadout(8) }, { seed: 7, ruleset: 4 });
+    const s = withHand(withSeen({ ...game, weather: null }), 'w', ['stun']);
+    const r = played(playAction(s, { card: 'stun', hand: 0, targets: ['g8'] }));
+    expect(r.state.turn).toBe('b');
+    expect(r.state.board[idx('b8')]!.gambleTurns).toBe(1);
+    expect(r.state.board[idx('b1')]!.gambleTurns).toBe(1);
   });
 });
 

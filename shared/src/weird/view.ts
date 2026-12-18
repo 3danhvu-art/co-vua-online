@@ -54,6 +54,11 @@ export function weirdView(state: WeirdState, side: Color): WeirdState {
   const uncertainKing = modern && ghost?.color === enemy && !ghost.paused;
   const seenAs = (piece: Piece, square: number): Piece => {
     const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+    // Con Bạc chưa lộ: bộ đếm và hàng chờ cũng ẩn, không thì lộ quân mang.
+    if (!piece.shown.includes('gambler')) {
+      delete seen.gamble;
+      delete seen.gambleTurns;
+    }
     // Never mark only a king which actually moved in secret: that would tell
     // the opponent the apparent king is a decoy. Its real attacks remain
     // authoritative when resolving a move.
