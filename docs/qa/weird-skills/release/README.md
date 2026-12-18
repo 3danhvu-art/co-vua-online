@@ -10,6 +10,8 @@
 | Hai build lab | [e66b78f](https://github.com/3danhvu-art/co-vua-online/tree/e66b78f0d23d53f467aae757c75359d6de4a8f9e) → [7033b55 / ghi chú bàn giao](https://github.com/3danhvu-art/co-vua-online/blob/7033b55d910241110c26567e7fc1e34aa8a5b473/docs/qa/weird-skills/RUNTIME-HANDOFF.md); có state và fixture lab, không tự bật trên web. |
 | Bằng chứng | [Lần trước: 72 ca + 10.000 ván C12/C13 + save Ice](../evidence/qa-post-handoff-7033b55/README.md) · [Lần này: lịch thời tiết, lá bài, lưu/phát lại, tích hợp](checkpoints/18-12.md). Không tính hai lần cùng ván hoặc cùng lỗi. |
 
+[Kiểm tiếp: Khiên từ trang bị thật, Phản Chấn + Break trong lab và C4 khi không còn nước đi bàn](checkpoints/18-12-loadout-c4/README.md). Trên `7033b55`, loadout thật vẫn khóa Xe/Mã sau khi đỡ (12/12); 18/40 ca có kiểm soát cho thấy Hạ Nhiệt cứu được Vua nhưng bị từ chối hoặc xử chiếu hết sớm. Không phải build tích hợp hay thống kê cân bằng.
+
 ## Lộ trình và trách nhiệm
 
 “Đạt lab” chỉ cho đúng SHA và đúng phạm vi, **không** đồng nghĩa duyệt staging. “Chờ build” nghĩa là chờ mã tích hợp để kiểm, **không** chờ duyệt lại đặc tả. AI dev phụ trách mã; QA phụ trách kết quả từng hàng. Người phụ trách web đưa ra bản staging từ chính SHA ứng viên; chỉ người có quyền phát hành mới đưa lên web chính.
