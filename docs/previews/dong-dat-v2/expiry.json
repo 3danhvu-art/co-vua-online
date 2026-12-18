@@ -1,0 +1,133 @@
+{
+  "fen": "7k/8/8/8/3R4/8/1P6/K7 b - - 0 1",
+  "moves": [
+    "h8h7",
+    "b2b3",
+    "h7h8",
+    "d4d5"
+  ],
+  "history": [
+    {
+      "rook": "d4",
+      "ply": 50,
+      "side": "b",
+      "stun": 0,
+      "weak": 0,
+      "targets": [],
+      "event": [],
+      "tile": 2,
+      "board": {
+        "a1": "wk",
+        "b2": "wp",
+        "d4": "wr",
+        "h8": "bk"
+      }
+    },
+    {
+      "rook": "d4",
+      "ply": 51,
+      "side": "w",
+      "stun": 1,
+      "weak": 2,
+      "targets": [],
+      "event": [
+        {
+          "type": "move",
+          "piece": "h8",
+          "from": "h8",
+          "to": "h7",
+          "kind": "normal"
+        },
+        {
+          "type": "stunned",
+          "piece": "d4",
+          "turns": 1
+        }
+      ],
+      "tile": 1,
+      "board": {
+        "a1": "wk",
+        "b2": "wp",
+        "d4": "wr",
+        "h7": "bk"
+      }
+    },
+    {
+      "rook": "d4",
+      "ply": 52,
+      "side": "b",
+      "stun": 0,
+      "weak": 1,
+      "targets": [],
+      "event": [
+        {
+          "type": "move",
+          "piece": "b2",
+          "from": "b2",
+          "to": "b3",
+          "kind": "normal"
+        }
+      ],
+      "tile": 0,
+      "board": {
+        "a1": "wk",
+        "b3": "wp",
+        "d4": "wr",
+        "h7": "bk"
+      }
+    },
+    {
+      "rook": "d4",
+      "ply": 53,
+      "side": "w",
+      "stun": 0,
+      "weak": 1,
+      "targets": [
+        "e4",
+        "c4",
+        "d5",
+        "d3"
+      ],
+      "event": [
+        {
+          "type": "move",
+          "piece": "h8",
+          "from": "h7",
+          "to": "h8",
+          "kind": "normal"
+        }
+      ],
+      "tile": 0,
+      "board": {
+        "a1": "wk",
+        "b3": "wp",
+        "d4": "wr",
+        "h8": "bk"
+      }
+    },
+    {
+      "rook": "d5",
+      "ply": 54,
+      "side": "b",
+      "stun": 0,
+      "weak": 0,
+      "targets": [],
+      "event": [
+        {
+          "type": "move",
+          "piece": "d4",
+          "from": "d4",
+          "to": "d5",
+          "kind": "normal"
+        }
+      ],
+      "tile": 0,
+      "board": {
+        "a1": "wk",
+        "b3": "wp",
+        "d5": "wr",
+        "h8": "bk"
+      }
+    }
+  ]
+}
