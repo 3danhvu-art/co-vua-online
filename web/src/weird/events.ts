@@ -41,7 +41,7 @@ export function describe(
   if (!line) return null;
   // Lộ Diện và bóng giả tan là do bên kia gây ra (quân trong sự kiện là quân bị nhắm).
   if (event.type === 'expose' || event.type === 'ghostHit') return { side: sideOf(event.piece) === 'w' ? 'b' : 'w', ...line };
-  if ('piece' in event) return { side: sideOf(event.piece), ...line };
+  if ('piece' in event && event.piece !== undefined) return { side: sideOf(event.piece), ...line };
   if ('color' in event) return { side: event.color, ...line };
   return turn ? { side: turn, ...line } : null;
 }
@@ -160,5 +160,8 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
       return { text: t('events.0Revived', t(PIECE_KIND[event.kind as keyof typeof PIECE_KIND]), event.square), kind: 'ability' };
     case 'skipTurn':
       return { text: t('events.skipTurn', t(event.color === 'w' ? 'white' : 'black')), kind: 'ability' };
+    // Sự kiện thử của QA (cổng, bệnh, trượt, lạnh...) chưa có dòng nhật ký trên web.
+    default:
+      return null;
   }
 }

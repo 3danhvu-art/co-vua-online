@@ -114,7 +114,7 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
 }
 
 /** Thứ tự ưu tiên khi một ô có nhiều tile (giống nhãn chữ trên ô): tường, hố, động đất, thảm lửa, băng lạnh. */
-const TILE_RANK = { wall: 0, collapse: 1, quake: 2, carpet: 3, chill: 4 } as const;
+const TILE_RANK = { wall: 0, collapse: 1, quake: 2, carpet: 3, chill: 4, snow: 4 } as const;
 
 /** Hiệu ứng lặp của cả bàn: tile thời tiết (mỗi ô một kiểu) và dấu trạng thái của từng quân. */
 export function loopsOf(state: WeirdState, viewer: Color | null = null): Loop[] {
@@ -129,8 +129,10 @@ export function loopsOf(state: WeirdState, viewer: Color | null = null): Loop[] 
   const out: Loop[] = [];
   for (const [i, skill] of [...best].sort((a, b) => a[0] - b[0])) {
     const piece = state.board[i];
-    const withPiece = skill === 'wall' || skill === 'chill';
-    out.push({ name: `weather.${skill}`, squares: [nameOf(i)], ...(withPiece && piece ? { sprite: codeOf(piece) } : {}) });
+    // Mưa Tuyết tạm dùng hình Băng Lạnh (VFX riêng là việc sau).
+    const look = skill === 'snow' ? 'chill' : skill;
+    const withPiece = look === 'wall' || look === 'chill';
+    out.push({ name: `weather.${look}`, squares: [nameOf(i)], ...(withPiece && piece ? { sprite: codeOf(piece) } : {}) });
   }
   state.board.forEach((p, i) => {
     if (!p) return;

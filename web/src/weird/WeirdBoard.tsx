@@ -87,7 +87,7 @@ const squareIndex = (sq: string) => (sq.charCodeAt(1) - 49) * 8 + sq.charCodeAt(
 
 /** Kiểu ô theo kỹ năng (Đá Lửa không để lại tile); số nhỏ hơn được ưu tiên khi một ô có nhiều tile. */
 const TILE_EFFECT: Record<SkillCode, [Effect, number] | null> = {
-  wall: ['wall', 0], collapse: ['hole', 1], quake: ['quake', 2], carpet: ['carpet', 3], chill: ['chill', 4], rock: null,
+  wall: ['wall', 0], collapse: ['hole', 1], quake: ['quake', 2], carpet: ['carpet', 3], chill: ['chill', 4], snow: ['chill', 4], rock: null,
 };
 
 /** Ô thời tiết: mỗi ô một kiểu (tường thắng băng lạnh). */

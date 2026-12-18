@@ -14,7 +14,8 @@ describe('GuidePage', () => {
     expect(ABILITY_GUIDES.map((a) => a.code).sort()).toEqual([...LEGACY_ABILITY_CODES].sort());
     expect(CARD_GUIDES.map((c) => c.code).sort()).toEqual([...CARD_CODES].sort());
     const weatherSkills = WEATHER_GUIDES.flatMap((w) => w.skills.map((s) => s.code)).sort();
-    const sharedSkills = Object.values(SKILLS_OF).flat().sort();
+    // 'snow' (Mưa Tuyết) chỉ bật khi Weather.snowWave được đặt, hiện chưa có gì đặt; hướng dẫn chưa liệt kê cho tới khi bật.
+    const sharedSkills = Object.values(SKILLS_OF).flat().filter((s) => s !== 'snow').sort();
     expect(weatherSkills).toEqual(sharedSkills);
   });
 
