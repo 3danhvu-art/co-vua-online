@@ -1,0 +1,10 @@
+{
+  "v1": "9efdfbe7dc7c6b2e6eedbcc1d92bc03ebfbeec95e2ff69638f6d8e9c37c599ab",
+  "v2": "7b23312a25316c74035bba526d22b75c802465badd8a3cf1fdba61f1a6af1dbc",
+  "timelineSamples": 344,
+  "unchangedSamples": 284,
+  "flightSamplesChanged": 60,
+  "exactTimelineOutsideFlight": true,
+  "boardPixelIdentical": true,
+  "privacyTest": "render.py under identity substitutions"
+}

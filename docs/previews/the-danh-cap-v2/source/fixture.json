@@ -1,0 +1,14 @@
+{
+ "scope": "offline VFX only; no production game or card law",
+ "activeSide": "white",
+ "castSpendsTurn": false,
+ "sourceHand": {"opponentBefore":4,"opponentAfter":3,"ownerBeforeIncludingCast":3,"ownerAfterCast":2,"ownerAfterTransfer":3},
+ "framesPerView": 172,
+ "selectionStart": 32,
+ "anonymousPick": 63,
+ "acceptedTransfer": 81,
+ "arrival": 111,
+ "privateFaceFirst": 121,
+ "ownerSecretIllustration": "stun",
+ "privacyMutation": ["weaken","cool","expose"]
+}

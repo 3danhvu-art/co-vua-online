@@ -1,0 +1,50 @@
+{
+  "name": "WeirdChess-The-Danh-Cap-V2.gif",
+  "sha256": "7b23312a25316c74035bba526d22b75c802465badd8a3cf1fdba61f1a6af1dbc",
+  "bytes": 362796,
+  "size": [
+    360,
+    728
+  ],
+  "fps": 25,
+  "samples": 344,
+  "encodedFrames": 128,
+  "durationMs": 13760,
+  "fixtures": {
+    "scope": "offline VFX only; no production game or card law",
+    "activeSide": "white",
+    "castSpendsTurn": false,
+    "sourceHand": {
+      "opponentBefore": 4,
+      "opponentAfter": 3,
+      "ownerBeforeIncludingCast": 3,
+      "ownerAfterCast": 2,
+      "ownerAfterTransfer": 3
+    },
+    "framesPerView": 172,
+    "selectionStart": 32,
+    "anonymousPick": 63,
+    "acceptedTransfer": 81,
+    "arrival": 111,
+    "privateFaceFirst": 121,
+    "ownerSecretIllustration": "stun",
+    "privacyMutation": [
+      "weaken",
+      "cool",
+      "expose"
+    ]
+  },
+  "privacy": {
+    "publicRGBComparisons": 516,
+    "ownerPreRevealRGBComparisons": 363,
+    "ownerSecretFirstSample": 121,
+    "noPositionMapping": true
+  },
+  "boardSamplesPixelIdentical": 344,
+  "trajectories": "continuous common-tangent cubic, arc-length motion, anonymous back only",
+  "transferFramesOnly": [
+    81,
+    110
+  ],
+  "preservedReferencePalette": true
+}
