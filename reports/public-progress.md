@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 70/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo 86ed234](https://github.com/3danhvu-art/co-vua-online/commit/86ed23488f94ebf20342f144fa6ab7460ceaf341). [Đối chiếu và phân công mới](#qa-18-12-2026-b) · [Lịch sử bàn giao](README.md).
+Cập nhật ngày 18/12/2026 sau [mốc 9c6e43a](https://github.com/3danhvu-art/co-vua-online/commit/9c6e43a919991532120fd86feafa2ec016e3d08e). [Quyết định SEC-020](#sec-020) · [Đối chiếu và phân công QA B](#qa-18-12-2026-b) · [Lịch sử bàn giao](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -11,6 +11,26 @@ Cập nhật ngày 18/12/2026 theo [mốc báo cáo 86ed234](https://github.com/
 | Nhắc tiến độ | 90% và 95% | Mỗi ngưỡng thông báo một lần. Nếu vượt cả hai trong cùng lượt thì gộp một tin. Nêu cả các mục còn thiếu và trạng thái Gate. |
 
 Điểm là ước lượng quản lý dự án. Số lượng test đạt, số commit, thời gian trôi qua và việc hoàn thành một Gate riêng lẻ không quyết định tỷ lệ này. Đạt ngưỡng không cho phép tự merge, deploy, đổi hạ tầng hay mở public.
+
+## SEC-020
+
+**Ngày 18/12/2026, chủ dự án xác nhận quy tắc tính lượt thưởng Wpoint cho từng người chơi.** Đây là quyết định thiết kế. [DB34](r32/web/20261218T044707Z-web-qa-followup/sec020/report.md) vẫn tính theo ngày bắt đầu giao dịch thưởng. Chưa áp dụng quy tắc mới, chưa chạy bảy ca và chưa cộng điểm C3.
+
+Dùng **ngày kết thúc ván theo giờ máy chủ**, múi giờ Việt Nam (`Asia/Ho_Chi_Minh`). Tách giờ kết thúc, giờ giao dịch đầu tiên ghi ván thành công tại DB và giờ quyết toán. Ghi sổ theo thời điểm giao dịch thực tế. Giữ lịch sử, replay và thứ tự quyết toán Elo. Hết lượt Wpoint không làm mất quyền xét Elo.
+
+| Ca trong [ma trận gốc](r32/web/20261218T044707Z-web-qa-followup/sec020/matrix.tsv) | Kết quả cần kiểm theo quyết định mới |
+| --- | --- |
+| SEC020-01 · Qua nửa đêm | Kết thúc 23:58 ngày 18, DB ghi 23:59, chốt 00:03 ngày 19. Nếu đủ điều kiện và còn lượt ngày 18, trả một lần theo hạn mức ngày 18. Không dùng lượt ngày 19. |
+| SEC020-02 · Hết giờ | Lấy hạn thực của đồng hồ server. Hạn 23:59:59.900 thuộc ngày 18 dù máy chủ phát hiện sau nửa đêm. Hạn đúng 00:00:00 thuộc ngày 19. |
+| SEC020-03 · Mất xác nhận sau khi DB đã ghi | Gửi lại cùng UUID và cùng nội dung phải giữ ngày gốc và mốc ghi lần đầu. Không tạo ván, trả thưởng hoặc tính lượt lần hai. |
+| SEC020-04 · Ghi thành công muộn | Nếu lần ghi đầu thất bại, ván ngày 18 đến DB ngày 19 vẫn xét hạn mức ngày 18 khi xác minh được giờ kết thúc. Không tự loại ván chỉ vì đến trễ. |
+| SEC020-05 · Hai ván chưa trả tranh lượt cuối | Một người đã nhận 19/20 lượt. A kết thúc 21:00, B kết thúc 21:05. Cả hai đủ điều kiện, cùng ngày và đều chưa trả. **A nhận lượt cuối** dù B đến DB hoặc được xử lý trước. Có thể chờ đối chiếu. B không nhận thêm Wpoint cho người đó. |
+| SEC020-06 · Ngày gốc hết lượt | Người đã hết lượt nhận 0 Wpoint cho ván này và được báo đã đạt giới hạn của ngày kết thúc ván. Đối thủ vẫn được xét riêng. Không mượn lượt hôm sau. Nếu B đã được trả lượt cuối trước khi A đến, giữ nguyên B, không thu hồi hoặc trả vượt hạn mức cho A. |
+| SEC020-07 · Thiếu giờ tin cậy | Tạm giữ Wpoint chưa trả để đối chiếu khi thiếu hoặc mâu thuẫn bằng chứng về giờ kết thúc, kể cả outbox cũ. Không suy ngày từ giờ máy khách, giờ ghi DB hay lúc nhận phản hồi. Không đảo khoản đã chốt. |
+
+Con số 20 trong ví dụ là [giá trị cấu hình ban đầu](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/supabase/migrations/20261211000000_create_wpoint_shop.sql#L37-L45). Khi kiểm, dùng hạn mức đã xác minh trên DB thử. **Các chi tiết còn mở** gồm thời gian chờ đối chiếu trước khi chốt suất cuối, cách xử lý hai ván có giờ kết thúc bằng nhau và quy trình giải quyết khi thiếu giờ đáng tin. Chưa đặt thời hạn tự động mất thưởng.
+
+**Bàn giao cho Web và App.** Giữ nguyên [ma trận bảy ca](r32/web/20261218T044707Z-web-qa-followup/sec020/matrix.tsv) để bảo toàn bằng chứng. Khi có bản được phép kiểm, đối chiếu riêng từng người, UUID, ba mốc giờ, số lượt của cả hai ngày, ví, sổ, Elo và replay. Với ca 05–06, phân biệt hai ván cùng chờ với một ván đã được trả. [Phân công QA B và D2](#qa-18-12-2026-b) giữ nguyên. Quyết định này không cho phép sửa sản phẩm, tạo DB35 hoặc triển khai.
 
 ## Bằng chứng hiện tại
 
@@ -40,7 +60,7 @@ Cập nhật ngày 18/12/2026 theo [mốc báo cáo 86ed234](https://github.com/
 Chủ dự án đã chọn **ngày kết thúc ván do server xác định theo giờ Việt Nam** (`Asia/Ho_Chi_Minh`) để tính hạn mức Wpoint. Ván kết thúc lúc 23:58 ngày 18, DB ghi lần đầu lúc 23:59 và bắt đầu chốt thưởng lúc 00:03 ngày 19 vẫn tính vào ngày 18. [WEB-06](r32/web/20261218T015347Z-overnight-web/web-06/checkpoint.md) mô tả DB34 hiện dùng ngày bắt đầu giao dịch thưởng. Quyết định mới thay phần đề xuất giữ ngày thưởng trong báo cáo đó.
 
 - Tách ba mốc gồm giờ kết thúc trên server, giờ giao dịch đầu tiên ghi ván thành công tại DB và giờ quyết toán. Với ván hết giờ, dùng hạn thực của đồng hồ. Giữ replay, Elo theo thứ tự quyết toán và không tự đảo khoản đã chốt.
-- **Chưa áp dụng vào sản phẩm.** Ngưỡng trễ, cách xét ván đến sai thứ tự chưa trả, cách xử lý khi ngày cũ đã hết hạn mức hoặc thiếu giờ server còn chờ quyết định. Chưa được lấy giờ ghi DB để suy đoán ngày kết thúc của ván cũ. C3 +0 cho tới khi kiểm chứng cách xử lý đã chọn.
+- **Mốc lịch sử của lượt A.** Các câu hỏi về ván đến muộn và ngày hết lượt đã được cập nhật trong [quyết định SEC-020](#sec-020). Chưa áp dụng vào sản phẩm.
 
 ### Bằng chứng và giới hạn
 
@@ -72,7 +92,7 @@ Hai bên dùng dữ liệu giả trong môi trường cô lập. Mỗi bên lưu
 - [Chromium với RPC giả lập](r32/web/20261218T044707Z-web-qa-followup/focus/browser-attempts.tsv) vẫn 26/28 ở bộ gốc trên cả hai cây. Hai ca hòm 390 px và 320 px dừng trước bước mua vì sáu thao tác bàn phím chưa quan sát đủ hai nút. [Bộ chẩn đoán](r32/web/20261218T015347Z-overnight-web/web-03/diagnostic-harness.diff) đi chín bước mỗi chiều và đợi 160 ms sau Escape, đạt 28/28 trên bản đề xuất. Nhóm bổ sung đạt 10/10. Giữ riêng hai kết quả. Chưa kết luận lỗi sản phẩm ở hai kích thước này.
 - [Bảy ca SEC-020](r32/web/20261218T044707Z-web-qa-followup/sec020/matrix.tsv) và [mười ca Mailpit](r32/web/20261218T044707Z-web-qa-followup/auth/mailpit-recovery-plan.md) mới là kế hoạch. C3, D1 và E2 chưa đủ bằng chứng. Chưa ghi nhận hồi quy làm mất điểm A/B hoặc mốc mới ở C–H. Chưa dựng bản tích hợp, đối soát lịch sử DB đích hoặc chứng minh dừng ghép an toàn trên từng máy chủ.
 
-**SEC-020 vẫn ở bước thiết kế.** Giữ [ngày kết thúc theo server, giờ Việt Nam](#qa-18-12-2026). Chưa chốt cách xử lý khi hai ván tranh suất cuối, ngày cũ hết hạn mức, ván đến trễ hoặc thiếu giờ tin cậy. Không suy ra quyết định từ ma trận đề xuất.
+**Cập nhật sau lượt B.** Chủ dự án đã [chốt cách xét Wpoint](#sec-020) cho các trường hợp còn mở trong ma trận. Việc kiểm chứng vẫn chưa chạy.
 
 ### Điều phối lượt tiếp
 
@@ -118,3 +138,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 70/100 | [Web DB34](r32/web/20261217T183943Z-web-db34-copy-test-wallet/report.md) và [App DB34](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/report.md) củng cố A1, A2 và B3. Thay đổi 0 điểm. Chưa có bằng chứng cho mốc mới ở C–H hoặc hồi quy cần trừ điểm. W04 còn mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Đối chiếu lượt đêm và quyết định SEC-020](#qa-18-12-2026). Thay đổi 0 điểm. Không tính lại A/B. Đã chọn ngày kết thúc ván trên server cho hạn mức Wpoint. C3 chưa kiểm chứng. W04 còn mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Kiểm biên nhận, quyền xử lý ván và tiêu điểm Shop](#qa-18-12-2026-b). Thay đổi 0 điểm. A2 và B1 có thêm bằng chứng. C3 và D1 chưa có kiểm thử thực tế theo kế hoạch mới. W04 mở, Gate 01 BLOCKED. |
+| 18/12/2026 | 70/100 | [Quyết định SEC-020](#sec-020). Xét hạn mức ngày kết thúc theo từng người. Hai ván chưa trả tranh lượt cuối thì ưu tiên ván kết thúc sớm hơn. Không đảo khoản đã chốt. C3 +0 vì chưa kiểm chứng. Gate 01 BLOCKED. |
