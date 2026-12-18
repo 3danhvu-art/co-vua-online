@@ -1,0 +1,302 @@
+diff --git a/web/src/social/Friends.archive.test.tsx b/web/src/social/Friends.archive.test.tsx
+new file mode 100644
+index 0000000..0d155b0
+--- /dev/null
++++ b/web/src/social/Friends.archive.test.tsx
+@@ -0,0 +1,296 @@
++// @vitest-environment jsdom
++import type { SupabaseClient } from '@supabase/supabase-js';
++import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
++import { MemoryRouter, useLocation } from 'react-router';
++import { afterEach, beforeAll, describe, expect, it } from 'vitest';
++import FriendsPage from './FriendsPage';
++import { SocialProvider } from './SocialContext';
++
++const A = '00000000-0000-4000-8000-000000000011';
++const B = '00000000-0000-4000-8000-000000000012';
++const C = '00000000-0000-4000-8000-000000000013';
++const D = '00000000-0000-4000-8000-000000000014';
++const profiles = new Map([[A, 'An'], [B, 'Bình'], [C, 'Chi'], [D, 'Dung']]);
++const when = '2026-12-18T01:00:00Z';
++const archiveLabel = 'Tin nhắn cũ';
++const archiveControl = (name: string) => `Xem tin nhắn cũ với ${name}`;
++type DM = { id: number; sender: string; recipient: string; body: string; created_at: string; read_at: string | null };
++const dm = (id: number, sender = A, recipient = B): DM => ({ id, sender, recipient, body: `Tin mẫu ${id}.`, created_at: when, read_at: null });
++const readRpc = new Set(['list_friends', 'list_blocked', 'search_players', 'inbox_summary']);
++const historyMeta = 'id,sender,recipient';
++const historyBody = 'id,sender,recipient,body,created_at';
++const liveBody = 'id, sender, recipient, body, created_at, read_at';
++type DBRead = { table: string; actor: string | null; fields: string; ids: string[]; filter: string; before?: number; order?: boolean; limit?: number };
++type Payload = { new: Record<string, unknown> };
++
++function deferred() {
++  let release!: () => void;
++  return { promise: new Promise<void>((r) => { release = r; }), release };
++}
++
++function fake({ user = A, messages = [dm(1)], blocking = A }: { user?: string; messages?: DM[]; blocking?: string | null } = {}) {
++  let actor: string | null = user;
++  let blocker = blocking;
++  let hold: ((read: DBRead) => Promise<void> | undefined) | undefined;
++  let eventId = 0;
++  const subscriptions = new Map<string, (payload: Payload) => void>();
++  const calls: string[] = [];
++  const reads: DBRead[] = [];
++
++  const api = {
++    async rpc(name: string, args: Record<string, unknown> = {}) {
++      calls.push(name);
++      const mine = actor;
++      const other = mine === A ? B : mine === B ? A : null;
++      const row = (peer: string, relation: string) => ({
++        user_id: peer, display_name: profiles.get(peer), rating: 1370, status: relation, relation, unread: 0, since: when,
++      });
++      let data: unknown = null;
++      if (name === 'inbox_summary') data = [{ friend_requests: 0, match_invites: 0, unread_messages: 0 }];
++      if (name === 'list_friends') data = other && !blocker ? [row(other, 'friend')] : [];
++      if (name === 'list_blocked') data = other && blocker === mine ? [row(other, 'none')] : [];
++      if (name === 'search_players') data = other && !blocker && profiles.get(other)!.toLocaleLowerCase().includes(String(args.p_query))
++        ? [row(other, 'friend')] : [];
++      if (name === 'block_user') blocker = mine;
++      if (name === 'mark_conversation_read') data = 0;
++      if (name === 'send_direct_message') data = 200;
++      return { data, error: null };
++    },
++    from(table: string) {
++      const read: DBRead = { actor, table, fields: '', ids: [], filter: '' };
++      async function run() {
++        reads.push({ ...read });
++        // Snapshot the fixture authorization/data at the time an ordinary request is dispatched.
++        let data: unknown[] = [];
++        if (read.actor && table === 'profiles') {
++          data = read.ids.map((id) => ({ id, display_name: profiles.get(id), rating: 1370 }));
++        }
++        if (read.actor && table === 'direct_messages') {
++          const ids = read.filter.match(/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/g) ?? [];
++          const participants = new Set(ids);
++          data = messages
++            .filter((d) => d.sender === read.actor || d.recipient === read.actor)
++            .filter((d) => participants.has(d.sender) && participants.has(d.recipient) || participants.size === 1 && participants.has(read.actor!))
++            .filter((d) => read.before === undefined || d.id < read.before)
++            .sort((a, b) => b.id - a.id)
++            .slice(0, read.limit)
++            .map((d) => Object.fromEntries(read.fields.split(',').map((key) => [key.trim(), d[key.trim() as keyof DM]])));
++        }
++        await hold?.(read); // Intentionally ignores AbortSignal to model an already-returning response.
++        return { data, error: null };
++      }
++      const query = {
++        select(fields: string) { read.fields = fields; return query; },
++        or(filter: string) { read.filter = filter; return query; },
++        in(_column: string, ids: string[]) { read.ids = ids; return query; },
++        lt(_column: string, before: number) { read.before = before; return query; },
++        order(_column: string, opts: { ascending: boolean }) { read.order = opts.ascending; return query; },
++        limit(limit: number) { read.limit = limit; return query; },
++        abortSignal() { return query; },
++        then: <T, U>(resolve: (value: Awaited<ReturnType<typeof run>>) => T, reject: (reason: unknown) => U) =>
++          run().then(resolve, reject),
++      };
++      return query;
++    },
++    channel(name: string) {
++      const channel = {
++        name,
++        on(_topic: unknown, _filter: unknown, fn: (payload: Payload) => void) { subscriptions.set(name, fn); return channel; },
++        subscribe() { return channel; },
++      };
++      return channel;
++    },
++    async removeChannel(channel: { name: string }) { subscriptions.delete(channel.name); },
++  };
++  return {
++    client: api as unknown as SupabaseClient, calls, reads,
++    pause: (next: typeof hold) => { hold = next; },
++    use: (userId: string | null) => { actor = userId; },
++    changeFriendshipFrom: (userId: string) => {
++      blocker = userId;
++      subscriptions.get(`social:${actor}`)?.({ new: { id: ++eventId, kind: 'friends_changed', actor_id: userId, ref: null } });
++    },
++    writes: () => calls.filter((name) => !readRpc.has(name)),
++  };
++}
++
++function Where() {
++  const location = useLocation();
++  return <p data-testid="location">{location.pathname}{location.search}</p>;
++}
++
++function open(data: ReturnType<typeof fake>, userId: string | null, initial = '/friends') {
++  const container = (owner: string | null) => (
++    <MemoryRouter initialEntries={[initial]}>
++      <SocialProvider client={data.client} userId={owner}>
++        <FriendsPage />
++        <Where />
++      </SocialProvider>
++    </MemoryRouter>
++  );
++  const rendered = render(container(userId));
++  return {
++    ...rendered,
++    switchTo(owner: string | null) {
++      data.use(owner);
++      rendered.rerender(container(owner));
++    },
++  };
++}
++
++const archiveTab = () => screen.getByRole('radio', { name: archiveLabel });
++const openArchiveTab = () => fireEvent.click(archiveTab());
++
++function expectNoContact(panel: HTMLElement) {
++  expect(within(panel).queryByRole('textbox')).toBeNull();
++  expect(within(panel).queryByRole('button', { name: /Gửi|Kết bạn|Mời/i })).toBeNull();
++  expect(within(panel).getByText('Chỉ đọc. Mở tin cũ không đánh dấu đã đọc.')).toBeTruthy();
++  expect(panel.textContent).not.toMatch(/đã chặn|bị chặn/i);
++}
++
++beforeAll(() => {
++  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
++  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
++  Element.prototype.scrollTo ??= function () {};
++});
++afterEach(cleanup);
++
++describe('WEB-D1 · tin nhắn cũ chỉ đọc qua giao diện Bạn bè', () => {
++  it.each([[A, 'Bình', 'bì'], [B, 'An', 'an']])('%s opens and reloads its own old thread without contact or writes', async (user, name, query) => {
++    const data = fake({ user });
++    const first = open(data, user);
++    fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm người chơi' }), { target: { value: query } });
++    await waitFor(() => expect(data.calls).toContain('search_players'));
++    expect(screen.queryByRole('button', { name: 'Kết bạn' })).toBeNull();
++    expect(screen.queryByRole('button', { name: 'Nhắn tin' })).toBeNull();
++    openArchiveTab();
++    fireEvent.click(await screen.findByRole('button', { name: archiveControl(name) }));
++    const panel = await screen.findByRole('region', { name: archiveControl(name) });
++    expect(await within(panel).findByText('Tin mẫu 1.')).toBeTruthy();
++    expectNoContact(panel);
++    expect(screen.queryByRole('searchbox')).toBeNull();
++    const path = screen.getByTestId('location').textContent!;
++    expect(path).toContain('/friends?archive=');
++    first.unmount();
++
++    open(data, user, path);
++    const reloaded = await screen.findByRole('region', { name: archiveControl(name) });
++    expect(await within(reloaded).findByText('Tin mẫu 1.')).toBeTruthy();
++    expectNoContact(reloaded);
++    expect(data.writes()).toEqual([]);
++    expect(data.reads.filter((r) => r.table === 'direct_messages').map((r) => r.fields)).toEqual([
++      historyMeta, historyBody, historyMeta, historyBody,
++    ]);
++    expect(data.reads.filter((r) => r.table === 'profiles').every((r) => r.fields === 'id,display_name' && r.ids.length === 1)).toBe(true);
++  });
++
++  it.each([[C, [dm(1)]], [A, []]] as [string, DM[]][])('has no archived card for unrelated account or a pair without messages (%s)', async (user, messages) => {
++    const data = fake({ user, messages });
++    open(data, user);
++    openArchiveTab();
++    expect(await screen.findByText('Chưa có tin nhắn cũ.')).toBeTruthy();
++    expect(screen.queryByRole('button', { name: /Xem tin nhắn cũ với/ })).toBeNull();
++    expect(data.reads.map((r) => r.fields)).toEqual([historyMeta]);
++    expect(data.writes()).toEqual([]);
++  });
++
++  it('renders no archive and makes no data calls for a guest', () => {
++    const data = fake();
++    data.use(null);
++    open(data, null);
++    expect(screen.queryByRole('radio', { name: archiveLabel })).toBeNull();
++    expect(data.calls).toEqual([]);
++    expect(data.reads).toEqual([]);
++  });
++
++  it('paginates more than 50 messages and discovers older peers without duplicate cards or lost rows', async () => {
++    const messages = [dm(1, A, D), ...Array.from({ length: 53 }, (_, ix) => ix % 2 ? dm(ix + 2, B, A) : dm(ix + 2))];
++    const data = fake({ messages });
++    open(data, A);
++    openArchiveTab();
++    await screen.findByRole('button', { name: archiveControl('Bình') });
++    expect(screen.queryByRole('button', { name: archiveControl('Dung') })).toBeNull();
++    fireEvent.click(screen.getByRole('button', { name: 'Tìm thêm hội thoại cũ' }));
++    expect(await screen.findByRole('button', { name: archiveControl('Dung') })).toBeTruthy();
++    expect(screen.getAllByRole('button', { name: archiveControl('Bình') })).toHaveLength(1);
++    fireEvent.click(screen.getByRole('button', { name: archiveControl('Bình') }));
++    const panel = screen.getByRole('region', { name: archiveControl('Bình') });
++    expect(await within(panel).findByText('Tin mẫu 54.')).toBeTruthy();
++    expect(within(panel).queryByText('Tin mẫu 2.')).toBeNull();
++    fireEvent.click(within(panel).getByRole('button', { name: 'Tin cũ hơn' }));
++    await within(panel).findByText('Tin mẫu 2.');
++    const displayed = within(panel).getAllByText(/^Tin mẫu \d+\.$/).map((node) => node.textContent);
++    expect(displayed).toEqual(Array.from({ length: 53 }, (_, i) => `Tin mẫu ${i + 2}.`));
++    expect(data.reads.filter((r) => r.table === 'direct_messages').map(({ fields, order, limit, before }) => ({ fields, order, limit, before }))).toEqual([
++      { fields: historyMeta, order: false, limit: 50, before: undefined },
++      { fields: historyMeta, order: false, limit: 50, before: 5 },
++      { fields: historyBody, order: false, limit: 50, before: undefined },
++      { fields: historyBody, order: false, limit: 50, before: 5 },
++    ]);
++    expect(data.writes()).toEqual([]);
++  });
++
++  it('closes live contact when blocking from an open chat and does not apply a delayed live read receipt', async () => {
++    const data = fake({ messages: [dm(1, B, A)], blocking: null });
++    const slow = deferred();
++    data.pause((r) => r.fields === liveBody ? slow.promise : undefined);
++    open(data, A);
++    fireEvent.click(await screen.findByRole('button', { name: 'Nhắn tin' }));
++    await waitFor(() => expect(data.reads.some((r) => r.fields === liveBody)).toBe(true));
++    fireEvent.click(screen.getByText('Chặn', { selector: 'button' }));
++    const dialog = await screen.findByRole('dialog', { name: 'Chặn Bình?' });
++    fireEvent.click(within(dialog).getByRole('button', { name: 'Chặn' }));
++    const panel = await screen.findByRole('region', { name: archiveControl('Bình') });
++    expect(await within(panel).findByText('Tin mẫu 1.')).toBeTruthy();
++    await act(async () => { slow.release(); await slow.promise; });
++    expectNoContact(panel);
++    expect(data.writes()).toEqual(['block_user']);
++  });
++
++  it('removes live controls on the recipient after a normal friendship refresh and keeps the old thread read-only', async () => {
++    const data = fake({ user: B, messages: [dm(1)], blocking: null });
++    const slow = deferred();
++    data.pause((r) => r.fields === liveBody ? slow.promise : undefined);
++    open(data, B);
++    fireEvent.click(await screen.findByRole('button', { name: 'Nhắn tin' }));
++    expect(screen.getByPlaceholderText('Nhập tin nhắn…')).toBeTruthy();
++    await waitFor(() => expect(data.reads.some((r) => r.fields === liveBody)).toBe(true));
++    act(() => data.changeFriendshipFrom(A));
++    expect(screen.queryByPlaceholderText('Nhập tin nhắn…')).toBeNull();
++    const panel = await screen.findByRole('region', { name: archiveControl('An') });
++    const message = await within(panel).findByText('Tin mẫu 1.');
++    await act(async () => { slow.release(); await slow.promise; });
++    expect(message).toBeTruthy();
++    expectNoContact(panel);
++    expect(data.writes()).toEqual([]);
++  });
++
++  it.each([historyMeta, historyBody])('discards an already pending %s result after changing account, even with the same SDK client', async (fields) => {
++    const data = fake({ messages: [dm(1)] });
++    const slow = deferred();
++    data.pause((r) => r.actor === A && r.fields === fields ? slow.promise : undefined);
++    const root = open(data, A, `/friends?archive=${B}`);
++    await waitFor(() => expect(data.reads.some((r) => r.actor === A && r.fields === fields)).toBe(true));
++    root.switchTo(C);
++    expect(screen.queryByText('Tin mẫu 1.')).toBeNull();
++    expect(await screen.findByText('Chưa có tin nhắn cũ.')).toBeTruthy();
++    await act(async () => { slow.release(); await slow.promise; });
++    expect(screen.queryByText('Tin mẫu 1.')).toBeNull();
++    expect(screen.queryByRole('region', { name: archiveControl('Bình') })).toBeNull();
++    expect(data.reads.filter((r) => r.actor === C).map((r) => r.fields)).toEqual([historyMeta]);
++    if (fields === historyMeta) expect(data.reads.filter((r) => r.actor === A).map((r) => r.fields)).toEqual([historyMeta]);
++    expect(data.writes()).toEqual([]);
++  });
++
++  it('preserves normal current friends chat, read receipt and explicit send', async () => {
++    const data = fake({ messages: [dm(1, B, A)], blocking: null });
++    open(data, A);
++    fireEvent.click(await screen.findByRole('button', { name: 'Nhắn tin' }));
++    expect(await screen.findByText('Tin mẫu 1.')).toBeTruthy();
++    expect(data.writes()).toEqual(['mark_conversation_read']);
++    fireEvent.change(screen.getByPlaceholderText('Nhập tin nhắn…'), { target: { value: 'Tin mới thử QA.' } });
++    fireEvent.click(screen.getByRole('button', { name: 'Gửi' }));
++    expect(await screen.findByText('Tin mới thử QA.')).toBeTruthy();
++    expect(data.writes()).toEqual(['mark_conversation_read', 'send_direct_message']);
++  });
++});

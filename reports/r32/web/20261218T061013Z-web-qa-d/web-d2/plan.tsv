@@ -1,0 +1,5 @@
+order	run	pair	tree	expected_vitest_count
+1	shop-base	shop	5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7	1127
+2	shop-proposal	shop	ee62e09515a504e26c1ea681a9da364629c75223	1131
+3	history-proposal	history	b585522f97591b86e1d5612f963bd899bdcdefb6	1124
+4	history-base	history	9488e6029a32b4801474292bf529146c6e0e7b11	1119

@@ -1,0 +1,3 @@
+source	tree	tests_passed	exit	test_location	signature
+Shop · QA C	ee62e09515a504e26c1ea681a9da364629c75223	1130/1131	1	src/ui/game-data.test.ts:96	TestTimeoutError · 5.000 ms mặc định
+Lịch sử · QA C	b585522f97591b86e1d5612f963bd899bdcdefb6	1123/1124	1	src/shop/ShopPage.test.tsx:732	AssertionError · hộp thoại vẫn hiện, kỳ vọng null

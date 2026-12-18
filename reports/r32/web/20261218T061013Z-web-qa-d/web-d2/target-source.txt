@@ -1,0 +1,9 @@
+Verified per-target test blocks (SHA-256 over tracked text; no content/private paths):
+shop-base	paused-receipt	web/src/shop/ShopPage.test.tsx:715	lines=23	sha256=dab70cf00448c6a38dbe5b13071473ede781bbf9f8c958651a4688345a7fa714
+shop-base	pixel-assets	web/src/ui/game-data.test.ts:96	lines=24	sha256=d2bef29f5c6f5100261858c388bb3a4cbc1a6c3736e060dc93b990722e0dcc37
+shop-proposal	paused-receipt	web/src/shop/ShopPage.test.tsx:715	lines=23	sha256=dab70cf00448c6a38dbe5b13071473ede781bbf9f8c958651a4688345a7fa714
+shop-proposal	pixel-assets	web/src/ui/game-data.test.ts:96	lines=24	sha256=d2bef29f5c6f5100261858c388bb3a4cbc1a6c3736e060dc93b990722e0dcc37
+history-base	paused-receipt	web/src/shop/ShopPage.test.tsx:715	lines=23	sha256=dab70cf00448c6a38dbe5b13071473ede781bbf9f8c958651a4688345a7fa714
+history-base	pixel-assets	web/src/ui/game-data.test.ts:96	lines=24	sha256=d2bef29f5c6f5100261858c388bb3a4cbc1a6c3736e060dc93b990722e0dcc37
+history-proposal	paused-receipt	web/src/shop/ShopPage.test.tsx:715	lines=23	sha256=dab70cf00448c6a38dbe5b13071473ede781bbf9f8c958651a4688345a7fa714
+history-proposal	pixel-assets	web/src/ui/game-data.test.ts:96	lines=24	sha256=d2bef29f5c6f5100261858c388bb3a4cbc1a6c3736e060dc93b990722e0dcc37

@@ -1,0 +1,20 @@
+coordinator=54fef24bcf173fa02bab236599884f5af7e8fbb1
+base_tree=9488e6029a32b4801474292bf529146c6e0e7b11
+web_tree=43a95ca58cf6bc826bfa2b5ca2edca27937689cb
+tested_tree=16aca43de6ac58bdf75bf0ea5d27d7c4200df70f
+independent_git_index_apply_check=PASS both separate patches
+sql_migration_config_server_shared_lockfile_diff=none
+paths:
+web/src/i18n/messages/social/de.ts
+web/src/i18n/messages/social/en-US.ts
+web/src/i18n/messages/social/vi.ts
+web/src/i18n/messages/social/zh-CN.ts
+web/src/i18n/messages/social/zh-TW.ts
+web/src/social/Archive.tsx
+web/src/social/ChatPanel.tsx
+web/src/social/Friends.archive.test.tsx
+web/src/social/FriendsPage.tsx
+web/src/social/archiveApi.ts
+web/src/social/social.css
+30b4e5776c039a15fc6863508d7ee5b4a4e61c2ff66e71d691648387239c90ed  web-d1-archive-test-only.patch
+d342844ba1f535ec0a2d413d9f80f90d480e13ee9d8d23f70fb820ab6cb89fd5  web-d1-archive-web.patch

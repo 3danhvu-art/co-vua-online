@@ -1,0 +1,783 @@
+diff --git a/web/src/i18n/messages/social/de.ts b/web/src/i18n/messages/social/de.ts
+index ddc88cf..bce7bd3 100644
+--- a/web/src/i18n/messages/social/de.ts
++++ b/web/src/i18n/messages/social/de.ts
+@@ -52,6 +52,13 @@ export default {
+   "social.rating": "Elo {0}",
+   "social.chatWith": "Chat mit {0}",
+   "social.chatPick": "Wähle einen Freund zum Chatten.",
++  "social.archive": "Frühere Nachrichten",
++  "social.archiveReadOnly": "Nur lesen. Frühere Nachrichten werden beim Öffnen nicht als gelesen markiert.",
++  "social.archiveEmpty": "Keine früheren Nachrichten.",
++  "social.archivePeer": "Spieler",
++  "social.archiveOpen": "Frühere Nachrichten mit {0} ansehen",
++  "social.archiveMore": "Ältere Unterhaltungen laden",
++  "social.archiveRetry": "Erneut versuchen",
+   "social.chatEmpty": "Noch keine Nachrichten. Sag Hallo!",
+   "social.chatPlaceholder": "Nachricht schreiben…",
+   "social.send": "Senden",
+diff --git a/web/src/i18n/messages/social/en-US.ts b/web/src/i18n/messages/social/en-US.ts
+index 20d8786..467792f 100644
+--- a/web/src/i18n/messages/social/en-US.ts
++++ b/web/src/i18n/messages/social/en-US.ts
+@@ -52,6 +52,13 @@ export default {
+   "social.rating": "Elo {0}",
+   "social.chatWith": "Chat with {0}",
+   "social.chatPick": "Pick a friend to chat with.",
++  "social.archive": "Past messages",
++  "social.archiveReadOnly": "Read only. Opening past messages does not mark them as read.",
++  "social.archiveEmpty": "No past messages.",
++  "social.archivePeer": "Player",
++  "social.archiveOpen": "View past messages with {0}",
++  "social.archiveMore": "Load older conversations",
++  "social.archiveRetry": "Try again",
+   "social.chatEmpty": "No messages yet. Say hi!",
+   "social.chatPlaceholder": "Type a message…",
+   "social.send": "Send",
+diff --git a/web/src/i18n/messages/social/vi.ts b/web/src/i18n/messages/social/vi.ts
+index 42540a7..0658f1c 100644
+--- a/web/src/i18n/messages/social/vi.ts
++++ b/web/src/i18n/messages/social/vi.ts
+@@ -51,6 +51,13 @@ export default {
+   "social.rating": "Elo {0}",
+   "social.chatWith": "Trò chuyện với {0}",
+   "social.chatPick": "Chọn một người bạn để trò chuyện.",
++  "social.archive": "Tin nhắn cũ",
++  "social.archiveReadOnly": "Chỉ đọc. Mở tin cũ không đánh dấu đã đọc.",
++  "social.archiveEmpty": "Chưa có tin nhắn cũ.",
++  "social.archivePeer": "Người chơi",
++  "social.archiveOpen": "Xem tin nhắn cũ với {0}",
++  "social.archiveMore": "Tìm thêm hội thoại cũ",
++  "social.archiveRetry": "Thử lại",
+   "social.chatEmpty": "Chưa có tin nhắn. Gửi lời chào nhé!",
+   "social.chatPlaceholder": "Nhập tin nhắn…",
+   "social.send": "Gửi",
+diff --git a/web/src/i18n/messages/social/zh-CN.ts b/web/src/i18n/messages/social/zh-CN.ts
+index 433847e..6027081 100644
+--- a/web/src/i18n/messages/social/zh-CN.ts
++++ b/web/src/i18n/messages/social/zh-CN.ts
+@@ -52,6 +52,13 @@ export default {
+   "social.rating": "Elo {0}",
+   "social.chatWith": "与 {0} 聊天",
+   "social.chatPick": "选择一位好友开始聊天。",
++  "social.archive": "历史消息",
++  "social.archiveReadOnly": "只读。打开历史消息不会将其标记为已读。",
++  "social.archiveEmpty": "暂无历史消息。",
++  "social.archivePeer": "玩家",
++  "social.archiveOpen": "查看与{0}的历史消息",
++  "social.archiveMore": "加载更早的对话",
++  "social.archiveRetry": "重试",
+   "social.chatEmpty": "还没有消息，打个招呼吧！",
+   "social.chatPlaceholder": "输入消息…",
+   "social.send": "发送",
+diff --git a/web/src/i18n/messages/social/zh-TW.ts b/web/src/i18n/messages/social/zh-TW.ts
+index 9c5800f..7b85bdf 100644
+--- a/web/src/i18n/messages/social/zh-TW.ts
++++ b/web/src/i18n/messages/social/zh-TW.ts
+@@ -52,6 +52,13 @@ export default {
+   "social.rating": "Elo {0}",
+   "social.chatWith": "與 {0} 聊天",
+   "social.chatPick": "選擇一位好友開始聊天。",
++  "social.archive": "歷史訊息",
++  "social.archiveReadOnly": "唯讀。開啟歷史訊息不會將其標記為已讀。",
++  "social.archiveEmpty": "沒有歷史訊息。",
++  "social.archivePeer": "玩家",
++  "social.archiveOpen": "查看與{0}的歷史訊息",
++  "social.archiveMore": "載入較早的對話",
++  "social.archiveRetry": "再試一次",
+   "social.chatEmpty": "還沒有訊息，打個招呼吧！",
+   "social.chatPlaceholder": "輸入訊息…",
+   "social.send": "傳送",
+diff --git a/web/src/social/Archive.tsx b/web/src/social/Archive.tsx
+new file mode 100644
+index 0000000..3b24681
+--- /dev/null
++++ b/web/src/social/Archive.tsx
+@@ -0,0 +1,164 @@
++import type { SupabaseClient } from '@supabase/supabase-js';
++import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
++import { useLocale } from '../i18n/LocaleProvider';
++import { type ArchiveMessage, type ArchivePeer, loadArchiveMessages, loadArchivePeers } from './archiveApi';
++
++type Page<T> = { rows: T[]; next: number | null; ready: boolean; loading: boolean; failed: boolean };
++const empty = <T,>(): Page<T> => ({ rows: [], next: null, ready: false, loading: false, failed: false });
++
++function usePages<T>(
++  enabled: boolean,
++  load: (before: number | null, signal: AbortSignal) => Promise<{ rows: T[]; next: number | null }>,
++  merge: (old: T[], page: T[]) => T[],
++) {
++  const [state, setState] = useState<Page<T>>(empty);
++  const pending = useRef<AbortController | null>(null);
++  const fetchPage = useCallback((before: number | null) => {
++    if (!enabled || pending.current) return;
++    const task = new AbortController();
++    pending.current = task;
++    setState((old) => ({ ...old, loading: true, failed: false }));
++    void load(before, task.signal).then(
++      (page) => {
++        if (task.signal.aborted) return;
++        setState((old) => ({
++          rows: before === null ? page.rows : merge(old.rows, page.rows),
++          next: page.next, ready: true, loading: false, failed: false,
++        }));
++      },
++      () => {
++        if (task.signal.aborted) return;
++        setState((old) => ({ ...old, loading: false, failed: true }));
++      },
++    ).finally(() => {
++      if (pending.current === task) pending.current = null;
++    });
++  }, [enabled, load, merge]);
++
++  useLayoutEffect(() => {
++    setState(empty<T>());
++    if (enabled) fetchPage(null);
++    return () => {
++      pending.current?.abort();
++      pending.current = null;
++    };
++  }, [enabled, fetchPage]);
++
++  return {
++    ...state,
++    retry: () => fetchPage(state.ready ? state.next : null),
++    more: () => { if (state.next !== null) fetchPage(state.next); },
++  };
++}
++
++function mergePeers(known: ArchivePeer[], page: ArchivePeer[]) {
++  const existing = new Set(known.map((peer) => peer.userId));
++  return [...known, ...page.filter((peer) => !existing.has(peer.userId))];
++}
++
++function prependMessages(known: ArchiveMessage[], page: ArchiveMessage[]) {
++  const existing = new Set(known.map((message) => message.id));
++  return [...page.filter((message) => !existing.has(message.id)), ...known];
++}
++
++export function useArchivePeers(client: SupabaseClient, userId: string, enabled: boolean) {
++  const load = useCallback(async (before: number | null, signal: AbortSignal) => {
++    const { peers, next } = await loadArchivePeers(client, userId, before, signal);
++    return { rows: peers, next };
++  }, [client, userId]);
++  return usePages(enabled, load, mergePeers);
++}
++
++function PageStatus({ loading, failed, retry }: { loading: boolean; failed: boolean; retry: () => void }) {
++  const { t } = useLocale();
++  return failed ? (
++    <div role="alert">
++      <p className="wc-error">{t('social.error.unknown')}</p>
++      <button type="button" className="wc-btn" onClick={retry}>{t('social.archiveRetry')}</button>
++    </div>
++  ) : loading ? <p className="wc-hint" role="status">{t('social.loading')}</p> : null;
++}
++
++export function ArchiveIndex({ pages, open, selected }: {
++  pages: ReturnType<typeof useArchivePeers>; open: (peer: ArchivePeer) => void; selected: string | null;
++}) {
++  const { t } = useLocale();
++  return (
++    <>
++      <p className="wc-hint">{t('social.archiveReadOnly')}</p>
++      <PageStatus {...pages} />
++      {pages.ready && !pages.rows.length && <p className="wc-hint">{t('social.archiveEmpty')}</p>}
++      <ul className="wcs-list" aria-label={t('social.archive')}>
++        {pages.rows.map((peer) => (
++          <li key={peer.userId} className={`wcs-row${selected === peer.userId ? ' active' : ''}`}>
++            <span className="wcs-row-main">
++              <strong>{peer.name ?? t('social.archivePeer')}</strong>
++            </span>
++            <button type="button" className="wc-btn" onClick={() => open(peer)}>{t('social.archiveOpen', peer.name ?? t('social.archivePeer'))}</button>
++          </li>
++        ))}
++      </ul>
++      {pages.next !== null && !pages.failed && (
++        <button type="button" className="wc-btn" onClick={pages.more} disabled={pages.loading}>{t('social.archiveMore')}</button>
++      )}
++    </>
++  );
++}
++
++export function MessageLine({ mine, name, body, createdAt }: { mine: boolean; name: string; body: string; createdAt: string }) {
++  const { t, locale } = useLocale();
++  const date = new Date(createdAt);
++  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
++  const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' });
++  const valid = Number.isFinite(date.getTime());
++  const stamp: ReactNode = valid && (date.toDateString() === new Date().toDateString() ? time.format(date) : `${day.format(date)} ${time.format(date)}`);
++  return (
++    <li className={`wcs-msg${mine ? ' mine' : ''}`}>
++      <span className="wcs-visually-hidden">{mine ? t('social.you') : name}: </span>
++      <p>{body}</p>
++      {valid && <time dateTime={createdAt}>{stamp}</time>}
++    </li>
++  );
++}
++
++/** Archive does not subscribe to new messages, mutate unread state, or offer any contact action. */
++export function ArchiveConversation({ client, userId, peer, onBack }: {
++  client: SupabaseClient; userId: string; peer: ArchivePeer; onBack: () => void;
++}) {
++  const { t } = useLocale();
++  const peerId = peer.userId;
++  const name = peer.name ?? t('social.archivePeer');
++  const load = useCallback(async (before: number | null, signal: AbortSignal) => {
++    const { messages, next } = await loadArchiveMessages(client, userId, peerId, before, signal);
++    return { rows: messages, next };
++  }, [client, userId, peerId]);
++  const pages = usePages(true, load, prependMessages);
++  const list = useRef<HTMLOListElement>(null);
++  const scrolled = useRef(false);
++  useEffect(() => {
++    if (!scrolled.current && list.current && pages.rows.length) {
++      list.current.scrollTop = list.current.scrollHeight;
++      scrolled.current = true;
++    }
++  }, [pages.rows]);
++
++  return (
++    <section className="wc-panel wcs-chat" aria-label={t('social.archiveOpen', name)}>
++      <header className="wcs-chat-head">
++        <button type="button" className="wc-btn" onClick={onBack}>{t('social.back')}</button>
++        <span className="wcs-row-main">
++          <strong>{name}</strong>
++          <small>{t('social.archiveReadOnly')}</small>
++        </span>
++      </header>
++      <ol className="wcs-messages" ref={list}>
++        {pages.next !== null && !pages.failed && (
++          <li className="wcs-older"><button type="button" className="wc-btn ghost" onClick={pages.more} disabled={pages.loading}>{t('social.olderMessages')}</button></li>
++        )}
++        {(pages.loading || pages.failed) && <li><PageStatus {...pages} /></li>}
++        {pages.ready && !pages.rows.length && <li className="wc-hint">{t('social.archiveEmpty')}</li>}
++        {pages.rows.map((row) => <MessageLine key={row.id} mine={row.sender === userId} name={name} body={row.body} createdAt={row.createdAt} />)}
++      </ol>
++    </section>
++  );
++}
+diff --git a/web/src/social/ChatPanel.tsx b/web/src/social/ChatPanel.tsx
+index 31d3d8a..dc4dd1a 100644
+--- a/web/src/social/ChatPanel.tsx
++++ b/web/src/social/ChatPanel.tsx
+@@ -1,6 +1,7 @@
+-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
++import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+ import { useLocale } from '../i18n/LocaleProvider';
+ import PlayerAvatar from './PlayerAvatar';
++import { MessageLine } from './Archive';
+ import {
+   type DirectMessage, type Friend, loadConversation, markConversationRead, MESSAGE_LIMIT, sendDirectMessage,
+ } from './api';
+@@ -8,8 +9,8 @@ import { useSocial } from './SocialContext';
+ import { useSocialError } from './shared';
+ 
+ /** Khung chat với một người bạn. Tin mới đến qua ping realtime của hòm thư. */
+-export default function ChatPanel({ friend, onBack }: { friend: Friend; onBack?: () => void }) {
+-  const { t, locale } = useLocale();
++export default function ChatPanel({ friend, writable, onBack }: { friend: Friend; writable: boolean; onBack?: () => void }) {
++  const { t } = useLocale();
+   const social = useSocial();
+   const errorText = useSocialError();
+   const [messages, setMessages] = useState<DirectMessage[] | null>(null);
+@@ -24,40 +25,46 @@ export default function ChatPanel({ friend, onBack }: { friend: Friend; onBack?:
+   const me = social?.userId;
+   const event = social?.lastEvent;
+   const refresh = social?.refresh;
+-  const canSend = friend.status === 'friend';
++  const canSend = writable && friend.status === 'friend';
++  // Do not emit a read receipt from a delayed load after leaving live chat or losing a current friendship.
++  const lifetime = useRef<object | null>(null);
++  const canWrite = useRef(false);
++  useLayoutEffect(() => {
++    lifetime.current = {};
++    return () => { lifetime.current = null; };
++  }, [client, me, friend.userId]);
++  useLayoutEffect(() => {
++    canWrite.current = canSend;
++    return () => { canWrite.current = false; };
++  }, [canSend]);
++  const messagePing = event?.kind === 'message' && event.actorId === friend.userId ? event.id : null;
+ 
+   const loadLatest = useCallback(async () => {
+-    if (!client || !me) return;
+-    const latest = await loadConversation(client, me, friend.userId);
+-    setMessages((old) => {
+-      if (!old) {
+-        setHasOlder(latest.length >= 50);
+-        return latest;
++    const ticket = lifetime.current;
++    if (!client || !me || !ticket || !canWrite.current) return;
++    try {
++      const latest = await loadConversation(client, me, friend.userId);
++      if (lifetime.current !== ticket || !canWrite.current) return;
++      setMessages((old) => {
++        if (!old) {
++          setHasOlder(latest.length >= 50);
++          return latest;
++        }
++        const seen = new Set(old.map((m) => m.id));
++        return [...old, ...latest.filter((m) => !seen.has(m.id))].sort((a, b) => a.id - b.id);
++      });
++      if (latest.some((m) => m.sender === friend.userId && !m.readAt)) {
++        const changed = await markConversationRead(client, friend.userId);
++        if (changed > 0 && lifetime.current === ticket && canWrite.current) refresh?.();
+       }
+-      const seen = new Set(old.map((m) => m.id));
+-      return [...old, ...latest.filter((m) => !seen.has(m.id))].sort((a, b) => a.id - b.id);
+-    });
+-    if (latest.some((m) => m.sender === friend.userId && !m.readAt)) {
+-      await markConversationRead(client, friend.userId);
+-      refresh?.();
++    } catch (err) {
++      if (lifetime.current === ticket && canWrite.current) setError(errorText(err));
+     }
+-  }, [client, me, friend.userId, refresh]);
++  }, [client, me, friend.userId, refresh, errorText]);
+ 
+   useEffect(() => {
+-    setMessages(null);
+-    setError(null);
+-    setDraft('');
+-    stick.current = true;
+-    void loadLatest().catch((e) => setError(errorText(e)));
+-    // Chỉ tải lại khi đổi người; tin mới đi qua effect bên dưới.
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [friend.userId]);
+-
+-  useEffect(() => {
+-    if (event?.kind === 'message' && event.actorId === friend.userId) {
+-      void loadLatest().catch(() => {});
+-    }
+-  }, [event, friend.userId, loadLatest]);
++    if (canSend) void loadLatest();
++  }, [canSend, messagePing, loadLatest]);
+ 
+   useEffect(() => {
+     const list = listRef.current;
+@@ -65,45 +72,41 @@ export default function ChatPanel({ friend, onBack }: { friend: Friend; onBack?:
+   }, [messages]);
+ 
+   async function loadOlder() {
+-    if (!client || !me || !messages?.length) return;
++    const ticket = lifetime.current;
++    if (!client || !me || !messages?.length || !ticket || !canWrite.current) return;
+     try {
+       const older = await loadConversation(client, me, friend.userId, messages[0]!.id);
++      if (lifetime.current !== ticket || !canWrite.current) return;
+       stick.current = false;
+       setHasOlder(older.length >= 50);
+       setMessages((old) => [...older, ...(old ?? [])]);
+     } catch (e) {
+-      setError(errorText(e));
++      if (lifetime.current === ticket && canWrite.current) setError(errorText(e));
+     }
+   }
+ 
+   async function onSubmit(e: FormEvent) {
+     e.preventDefault();
+     const body = draft.trim();
+-    if (!client || !me || !body || sending) return;
++    const ticket = lifetime.current;
++    if (!client || !me || !body || sending || !ticket || !canWrite.current) return;
+     setSending(true);
+     setError(null);
+     try {
+       const id = await sendDirectMessage(client, friend.userId, body);
++      if (lifetime.current !== ticket) return;
+       stick.current = true;
+       setMessages((old) => [...(old ?? []), {
+         id: Number(id), sender: me, recipient: friend.userId, body, createdAt: new Date().toISOString(), readAt: null,
+       }]);
+       setDraft('');
+     } catch (err) {
+-      setError(errorText(err));
++      if (lifetime.current === ticket && canWrite.current) setError(errorText(err));
+     } finally {
+-      setSending(false);
++      if (lifetime.current === ticket) setSending(false);
+     }
+   }
+ 
+-  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+-  const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' });
+-  const today = new Date().toDateString();
+-  const stamp = (iso: string) => {
+-    const d = new Date(iso);
+-    return d.toDateString() === today ? time.format(d) : `${day.format(d)} ${time.format(d)}`;
+-  };
+-
+   return (
+     <section className="wc-panel wcs-chat" aria-label={t('social.chatWith', friend.name)}>
+       <header className="wcs-chat-head">
+@@ -115,21 +118,12 @@ export default function ChatPanel({ friend, onBack }: { friend: Friend; onBack?:
+         </span>
+       </header>
+       <ol className="wcs-messages" ref={listRef} aria-live="polite" aria-relevant="additions">
+-        {hasOlder && (
++        {hasOlder && canSend && (
+           <li className="wcs-older"><button type="button" className="wc-btn ghost" onClick={() => void loadOlder()}>{t('social.olderMessages')}</button></li>
+         )}
+         {messages === null && !error && <li className="wc-hint" role="status">{t('social.loading')}</li>}
+         {messages?.length === 0 && <li className="wc-hint">{t('social.chatEmpty')}</li>}
+-        {messages?.map((m) => {
+-          const mine = m.sender === me;
+-          return (
+-            <li key={m.id} className={`wcs-msg${mine ? ' mine' : ''}`}>
+-              <span className="wcs-visually-hidden">{mine ? t('social.you') : friend.name}: </span>
+-              <p>{m.body}</p>
+-              <time dateTime={m.createdAt}>{stamp(m.createdAt)}</time>
+-            </li>
+-          );
+-        })}
++        {messages?.map((m) => <MessageLine key={m.id} mine={m.sender === me} name={friend.name} body={m.body} createdAt={m.createdAt} />)}
+       </ol>
+       {error && <p className="wc-error" role="alert">{error}</p>}
+       {canSend ? (
+@@ -149,7 +143,7 @@ export default function ChatPanel({ friend, onBack }: { friend: Friend; onBack?:
+           <button type="submit" className="wc-btn primary" disabled={sending || !draft.trim()}>{t('social.send')}</button>
+         </form>
+       ) : (
+-        <p className="wc-hint">{t('social.chatNotFriends')}</p>
++        <p className="wc-hint" role="status">{t('social.loading')}</p>
+       )}
+     </section>
+   );
+diff --git a/web/src/social/FriendsPage.tsx b/web/src/social/FriendsPage.tsx
+index f1a388a..0e7433c 100644
+--- a/web/src/social/FriendsPage.tsx
++++ b/web/src/social/FriendsPage.tsx
+@@ -9,61 +9,91 @@ import {
+   respondFriendRequest, searchPlayers, sendFriendRequest, unblockUser,
+ } from './api';
+ import ChatPanel from './ChatPanel';
+-import { useSocial } from './SocialContext';
++import { ArchiveConversation, ArchiveIndex, useArchivePeers } from './Archive';
++import { type Social, useSocial } from './SocialContext';
+ import { FriendsIcon, useSocialError } from './shared';
+ import './social.css';
+ 
+-type Tab = 'friends' | 'requests' | 'blocked';
++type Tab = 'friends' | 'requests' | 'blocked' | 'archive';
+ type Confirm = { kind: 'unfriend' | 'block'; userId: string; name: string };
+ 
+ /** /friends: tìm người chơi, bạn bè, lời mời, danh sách chặn và khung chat. */
+ export default function FriendsPage() {
+-  const { t } = useLocale();
+   const social = useSocial();
++  return social ? <FriendsWorkspace key={social.userId} social={social} /> : null;
++}
++
++function FriendsWorkspace({ social }: { social: Social }) {
++  const { t } = useLocale();
+   const errorText = useSocialError();
+   const [params, setParams] = useSearchParams();
+   const chatId = params.get('chat');
+-  const [tab, setTab] = useState<Tab>('friends');
+-  const [people, setPeople] = useState<Friend[] | null>(null);
++  const archiveId = params.get('archive');
++  const [tab, setTab] = useState<Tab>(() => isUserId(archiveId) ? 'archive' : 'friends');
++  const [roster, setRoster] = useState<{ people: Friend[]; client: Social['client']; version: number } | null>(null);
++  const people = roster?.people ?? null;
+   const [blocked, setBlocked] = useState<BlockedPlayer[]>([]);
+   const [query, setQuery] = useState('');
+-  const [hits, setHits] = useState<PlayerHit[] | null>(null);
++  const [search, setSearch] = useState<{ rows: PlayerHit[]; text: string; version: number } | null>(null);
+   const [searching, setSearching] = useState(false);
+   const [busy, setBusy] = useState<string | null>(null);
+   const [error, setError] = useState<string | null>(null);
+   const [notice, setNotice] = useState<string | null>(null);
+   const [confirm, setConfirm] = useState<Confirm | null>(null);
+ 
+-  const client = social?.client;
+-  const version = social?.version;
++  const { client: db, userId, version } = social;
++  const rosterFresh = roster?.version === version && roster.client === db;
++  const hits = search?.version === version && search.text === query.trim() ? search.rows : null;
++  const archive = useArchivePeers(db, userId, tab === 'archive');
++  const archivedPeer = tab === 'archive' && archiveId ? archive.rows.find((peer) => peer.userId === archiveId) : undefined;
++  const chatting = !archiveId && isUserId(chatId)
++    ? people?.find((p) => p.userId === chatId && p.status === 'friend') ?? null
++    : null;
+ 
+   useEffect(() => {
+-    if (!client) return;
+     let current = true;
+-    void Promise.all([listFriends(client), listBlocked(client)]).then(
+-      ([nextPeople, nextBlocked]) => {
+-        if (!current) return;
+-        setPeople(nextPeople);
+-        setBlocked(nextBlocked);
++    void listFriends(db).then(
++      (next) => {
++        if (current) setRoster({ people: next, client: db, version });
+       },
+       (e) => current && setError(errorText(e)),
+     );
++    void listBlocked(db).then(
++      (next) => current && setBlocked(next),
++      (e) => current && setError(errorText(e)),
++    );
+     return () => void (current = false);
+-  }, [client, version, errorText]);
++  }, [db, version, errorText]);
++
++  // Browser history and inbox links can change the URL without remounting this page.
++  useEffect(() => {
++    if (isUserId(archiveId)) setTab('archive');
++    else if (isUserId(chatId)) setTab((current) => current === 'archive' ? 'friends' : current);
++  }, [archiveId, chatId]);
++
++  // A former chat may become an archive on a refreshed roster, but a URL alone never proves a peer.
++  useEffect(() => {
++    if (!rosterFresh || chatting || tab === 'archive' || archiveId || !isUserId(chatId)) return;
++    const next = new URLSearchParams(params);
++    next.delete('chat');
++    next.set('archive', chatId);
++    setTab('archive');
++    setParams(next, { replace: true });
++  }, [rosterFresh, chatting, tab, archiveId, chatId, params, setParams]);
+ 
+   // Tìm sau khi ngừng gõ một chút.
+   useEffect(() => {
+     const text = query.trim();
+-    if (!client || text.length < 2) {
+-      setHits(null);
++    if (text.length < 2) {
++      setSearch(null);
+       setSearching(false);
+       return;
+     }
+     let current = true;
+     setSearching(true);
+     const timer = setTimeout(() => {
+-      void searchPlayers(client, text).then(
+-        (next) => current && setHits(next),
++      void searchPlayers(db, text).then(
++        (rows) => current && setSearch({ rows, text, version }),
+         (e) => current && setError(errorText(e)),
+       ).finally(() => current && setSearching(false));
+     }, 300);
+@@ -71,7 +101,7 @@ export default function FriendsPage() {
+       current = false;
+       clearTimeout(timer);
+     };
+-  }, [client, query, version, errorText]);
++  }, [db, query, version, errorText]);
+ 
+   const run = useCallback(async (key: string, task: () => Promise<string | null | void>) => {
+     setBusy(key);
+@@ -84,22 +114,36 @@ export default function FriendsPage() {
+       setError(errorText(e));
+     } finally {
+       setBusy(null);
+-      social?.refresh();
++      social.refresh();
+     }
+   }, [errorText, social]);
+ 
+-  if (!social) return null;
+-  const { client: db } = social;
+-
+   const friends = people?.filter((p) => p.status === 'friend') ?? [];
+   const incoming = people?.filter((p) => p.status === 'incoming') ?? [];
+   const outgoing = people?.filter((p) => p.status === 'outgoing') ?? [];
+-  const chatting = isUserId(chatId) ? people?.find((p) => p.userId === chatId) ?? null : null;
+-  const openChat = (userId: string | null) => {
++  const openChat = (peer: string | null) => {
+     const next = new URLSearchParams(params);
+-    if (userId) next.set('chat', userId);
+-    else next.delete('chat');
+-    setParams(next, { replace: !userId });
++    next.delete('archive');
++    if (peer) {
++      next.set('chat', peer);
++      setTab('friends');
++    } else next.delete('chat');
++    setParams(next, { replace: !peer });
++  };
++  const openArchive = (peer: string | null, replace = false) => {
++    const next = new URLSearchParams(params);
++    next.delete('chat');
++    if (peer) next.set('archive', peer);
++    else next.delete('archive');
++    setTab('archive');
++    setParams(next, { replace: replace || !peer });
++  };
++  const switchTab = (value: Tab) => {
++    if (value === 'archive') openArchive(null);
++    else {
++      if (archiveId) openChat(null);
++      setTab(value);
++    }
+   };
+ 
+   const add = (hit: { userId: string; name: string }) => run(hit.userId, async () => {
+@@ -146,7 +190,7 @@ export default function FriendsPage() {
+   ] as const;
+ 
+   return (
+-    <div className={`wcfr-page${chatting ? ' chatting' : ''}`}>
++    <div className={`wcfr-page${chatting || archivedPeer ? ' chatting' : ''}`}>
+       <header className="wcfr-head">
+         <div className="wcfr-head-copy">
+           <h1 className="wcfr-title"><FriendsIcon />{t('social.title')}</h1>
+@@ -169,9 +213,10 @@ export default function FriendsPage() {
+             ['friends', t('social.tabFriends', friends.length)],
+             ['requests', t('social.tabRequests', incoming.length + outgoing.length)],
+             ['blocked', t('social.tabBlocked')],
++            ['archive', t('social.archive')],
+           ] as const).map(([value, label]) => (
+             <label key={value}>
+-              <input type="radio" name="wcs-tab" checked={tab === value} onChange={() => setTab(value)} />
++              <input type="radio" name="wcs-tab" checked={tab === value} onChange={() => switchTab(value)} />
+               <span>{label}</span>
+             </label>
+           ))}
+@@ -181,7 +226,8 @@ export default function FriendsPage() {
+         {error && <p className="wc-error" role="alert">{error}</p>}
+ 
+         <PixelScroll className="wcfr-scroll" label={listLabel}>
+-          {people === null && !error && <p className="wc-hint" role="status">{t('social.loading')}</p>}
++          {tab === 'archive' && <ArchiveIndex pages={archive} open={(peer) => openArchive(peer.userId)} selected={archiveId} />}
++          {tab !== 'archive' && people === null && !error && <p className="wc-hint" role="status">{t('social.loading')}</p>}
+ 
+           {people && tab === 'friends' && (friends.length === 0
+             ? <p className="wc-hint">{t('social.noFriends')}</p>
+@@ -196,7 +242,7 @@ export default function FriendsPage() {
+                     </span>
+                     {f.unread > 0 && <span className="wcs-count" aria-label={t('social.unreadBadge', f.unread)}>{f.unread}</span>}
+                     <span className="wcs-row-actions">
+-                      <button type="button" className="wc-btn primary" onClick={() => openChat(f.userId)}>{t('social.message')}</button>
++                      <button type="button" className="wc-btn primary" disabled={!rosterFresh || busy === f.userId} onClick={() => openChat(f.userId)}>{t('social.message')}</button>
+                       <details className="wcs-more">
+                         <summary className="wc-btn" aria-label={t('social.moreFor', f.name)}>⋯</summary>
+                         <div className="wcs-more-menu">
+@@ -262,8 +308,8 @@ export default function FriendsPage() {
+       </section>
+ 
+       <div className="wcfr-main">
+-        {chatting
+-          ? <ChatPanel key={chatting.userId} friend={chatting} onBack={() => openChat(null)} />
++        {archivedPeer ? <ArchiveConversation key={archivedPeer.userId} client={db} userId={userId} peer={archivedPeer} onBack={() => openArchive(null)} />
++          : chatting ? <ChatPanel key={chatting.userId} friend={chatting} writable={rosterFresh && busy !== chatting.userId} onBack={() => openChat(null)} />
+           : (
+             <section className="wc-panel wcs-chat wcfr-pick">
+               <div className="wcfr-pick-stage" aria-hidden>
+@@ -277,7 +323,7 @@ export default function FriendsPage() {
+           )}
+       </div>
+ 
+-      <aside className="wcfr-aside">
++      {tab !== 'archive' && <aside className="wcfr-aside">
+         <section className="wc-panel wcs-search wcfr-search" aria-labelledby="wcs-search-label">
+           <h2 className="wc-panel-title" id="wcs-search-label">{t('social.searchLabel')}</h2>
+           <label className="wcs-visually-hidden" htmlFor="wcs-search-input">{t('social.searchLabel')}</label>
+@@ -319,7 +365,7 @@ export default function FriendsPage() {
+             <li>{t('social.how3')}</li>
+           </ol>
+         </section>
+-      </aside>
++      </aside>}
+ 
+       <PixelDialog
+         open={confirm !== null}
+@@ -336,7 +382,8 @@ export default function FriendsPage() {
+                 const c = confirm;
+                 setConfirm(null);
+                 if (!c) return;
+-                if (c.userId === chatId) openChat(null);
++                if (c.userId === chatId) openArchive(c.userId, true);
++                setSearch(null);
+                 void run(c.userId, () => (c.kind === 'block' ? blockUser(db, c.userId) : removeFriend(db, c.userId)));
+               }}
+             >
+diff --git a/web/src/social/archiveApi.ts b/web/src/social/archiveApi.ts
+new file mode 100644
+index 0000000..a047ac0
+--- /dev/null
++++ b/web/src/social/archiveApi.ts
+@@ -0,0 +1,68 @@
++import type { SupabaseClient } from '@supabase/supabase-js';
++import { isUserId, SocialError } from './api';
++
++export const ARCHIVE_PAGE_SIZE = 50;
++export type ArchivePeer = { userId: string; name?: string };
++export type ArchiveMessage = { id: number; sender: string; body: string; createdAt: string };
++type ParticipantRow = { id: number; sender: string; recipient: string };
++
++/** Only the signed-in participant index can authorize an archive choice in the UI. Database RLS remains authoritative. */
++function participant(row: ParticipantRow, me: string): string | null {
++  if (!Number.isSafeInteger(row.id) || row.id <= 0) return null;
++  const peer = row.sender === me ? row.recipient : row.recipient === me ? row.sender : null;
++  return isUserId(peer) && peer !== me ? peer : null;
++}
++
++function nextCursor(rows: ParticipantRow[]): number | null {
++  const id = rows.at(-1)?.id;
++  return rows.length === ARCHIVE_PAGE_SIZE && id !== undefined && Number.isSafeInteger(id) && id > 0 ? id : null;
++}
++
++/** Existing participant SELECT; use no block list, search API, message body or read status. */
++export async function loadArchivePeers(client: SupabaseClient, me: string, before: number | null, signal: AbortSignal) {
++  if (!isUserId(me)) throw new SocialError('auth_required');
++  let query = client.from('direct_messages').select('id,sender,recipient').or(`sender.eq.${me},recipient.eq.${me}`);
++  if (before !== null) query = query.lt('id', before);
++  const { data, error } = await query.order('id', { ascending: false }).limit(ARCHIVE_PAGE_SIZE).abortSignal(signal);
++  if (error || signal.aborted) throw new SocialError('unknown');
++
++  const ids = [...new Set((data ?? []).map((row) => participant(row, me)).filter((peer) => peer !== null))];
++  const peers: ArchivePeer[] = ids.map((userId) => ({ userId }));
++  if (ids.length) {
++    // Only previously proven counterparties; by design this does not offer a player directory.
++    try {
++      const names = await client.from('profiles').select('id,display_name').in('id', ids).abortSignal(signal);
++      if (!names.error) {
++        const byId = new Map((names.data ?? []).map((p) => [p.id, p.display_name]));
++        for (const peer of peers) {
++          const name = byId.get(peer.userId);
++          if (typeof name === 'string' && name) peer.name = name;
++        }
++      }
++    } catch {
++      // A missing or temporarily unreadable label does not disable the participant archive.
++    }
++    if (signal.aborted) throw new SocialError('unknown');
++  }
++
++  return { peers, next: nextCursor(data ?? []) };
++}
++
++/** This function is only called after the current account has proven the peer via loadArchivePeers. */
++export async function loadArchiveMessages(
++  client: SupabaseClient, me: string, peer: string, before: number | null, signal: AbortSignal,
++) {
++  if (!isUserId(me) || !isUserId(peer) || me === peer) throw new SocialError('invalid_target');
++  let query = client.from('direct_messages')
++    .select('id,sender,recipient,body,created_at')
++    .or(`and(sender.eq.${me},recipient.eq.${peer}),and(sender.eq.${peer},recipient.eq.${me})`);
++  if (before !== null) query = query.lt('id', before);
++  const { data, error } = await query.order('id', { ascending: false }).limit(ARCHIVE_PAGE_SIZE).abortSignal(signal);
++  if (error || signal.aborted) throw new SocialError('unknown');
++
++  const messages: ArchiveMessage[] = (data ?? [])
++    .filter((row) => participant(row, me) === peer)
++    .map((row) => ({ id: row.id, sender: row.sender, body: row.body, createdAt: row.created_at }))
++    .reverse();
++  return { messages, next: nextCursor(data ?? []) };
++}
+diff --git a/web/src/social/social.css b/web/src/social/social.css
+index dc7c6cb..4cb40e9 100644
+--- a/web/src/social/social.css
++++ b/web/src/social/social.css
+@@ -125,7 +125,7 @@
+ .wc .wcfr-people .wc-panel-title, .wc .wcfr-aside .wc-panel-title { margin-bottom: 0; }
+ .wcfr-scroll { flex: 1 1 auto; }
+ .wcfr-scroll .wc-pscroll-view { padding: 2px 4px 6px 2px; }
+-.wc-seg.wcs-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
++.wc-seg.wcs-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+ .wc-seg.wcs-tabs span { width: 100%; justify-content: center; min-height: 40px; padding: 8px 4px; font-size: 13px; text-align: center; }
+ .wc-seg.wcs-tabs input:checked + span::before { content: none; }
+ .wcs-notice { color: var(--text); }

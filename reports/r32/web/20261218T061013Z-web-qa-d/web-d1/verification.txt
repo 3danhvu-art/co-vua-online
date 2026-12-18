@@ -1,0 +1,25 @@
+Lượt WEB-D1. Công khai kết quả tổng hợp; không có nội dung tin, định danh phiên/người dùng hoặc đường dẫn máy.
+Linux namespace chỉ loopback, Node 22.24.0, Vitest 5.1.2, React 19.3.1, Supabase JS 2.120.0, npm lockfile giữ nguyên.
+Dữ liệu giả ở ranh giới SDK; không gọi dự án Supabase hoặc mạng ngoài.
+Phạm vi định trước: test Web social và locale, không full-suite WEB-D2; build tsc --noEmit + Vite.
+Lệnh: npm --workspace web run test -- src/social src/i18n/locale.test.tsx
+Lệnh: npm --workspace web run build
+lockfile_sha256=0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+Đối chiếu sử dụng bộ runner ở cấu hình repo, không sửa timeout, skip hoặc kỳ vọng của test gốc.
+
+Build draft trước thu gọn tên (không phải cây cuối), exit=0
+Đối chứng trong quá trình hoàn thiện, targeted exit=0
+ Test Files  4 passed (4)
+      Tests  32 passed (32)
+   Duration  7.33s (environment 37%, transform 31%, tests 19%, import 12%)
+
+Cây cuối, targeted exit=0
+ Test Files  4 passed (4)
+      Tests  32 passed (32)
+   Duration  6.09s (environment 52%, tests 23%, import 16%, transform 8%)
+11 ca mới WEB-D1 và 21 ca social/locale gốc. Chốt 0 fail, 0 skip.
+
+Cây cuối, build exit=0
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 2.14s
+Một cảnh báo kích thước bundle, không phải lỗi build.

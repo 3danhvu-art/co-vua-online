@@ -1,0 +1,5 @@
+order	run	pair	exact_tree	start_utc	end_utc	wall_seconds	vitest_duration_seconds	exit	files_passed	files_failed	tests_passed	tests_failed	tests_skipped	expected_total	tracked_verified	load_start_1m	load_end_1m
+1	shop-base	shop	5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7	2026-12-18T06:12:26.960+00:00	2026-12-18T06:13:34.480+00:00	67.52	66.73	0	111	0	1127	0	0	1127	yes	0.64	3.15
+2	shop-proposal	shop	ee62e09515a504e26c1ea681a9da364629c75223	2026-12-18T06:13:34.501+00:00	2026-12-18T06:14:47.253+00:00	72.751	71.81	0	111	0	1131	0	0	1131	yes	3.15	4.81
+3	history-proposal	history	b585522f97591b86e1d5612f963bd899bdcdefb6	2026-12-18T06:14:47.269+00:00	2026-12-18T06:15:52.362+00:00	65.093	64.38	0	112	0	1124	0	0	1124	yes	4.81	5.62
+4	history-base	history	9488e6029a32b4801474292bf529146c6e0e7b11	2026-12-18T06:15:52.380+00:00	2026-12-18T06:17:04.600+00:00	72.22	71.30	0	111	0	1119	0	0	1119	yes	5.62	5.52

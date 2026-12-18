@@ -1,0 +1,13 @@
+id	scenario	result	evidence	limit
+WEB-D1-01	A sau chặn mở Tin nhắn cũ và tải lại	PASS	Tìm kiếm không gợi ý; đúng cặp từ index; không composer và không ghi	Vitest/jsdom + SDK giả
+WEB-D1-02	B sau chặn mở Tin nhắn cũ và tải lại	PASS	Nhãn cùng nghĩa; đúng cặp từ index; không composer và không ghi	Vitest/jsdom + SDK giả
+WEB-D1-03	C không tham gia	PASS	Không có thẻ hội thoại hoặc tải chi tiết; chỉ index theo tài khoản	Vitest/jsdom + SDK giả, không phải bằng chứng RLS thật
+WEB-D1-04	Cặp chưa có tin	PASS	Không có thẻ, lookup hồ sơ hoặc tải chi tiết	Vitest/jsdom + SDK giả
+WEB-D1-05	Khách	PASS	FriendsPage không render archive và không gọi DB	Vitest/jsdom + SDK giả; route Auth thật chưa chạy
+WEB-D1-06	Phân trang 53 tin và đối tác ở trang sâu hơn	PASS	2 trang index, 2 trang chi tiết; 53 tin theo thứ tự; không lặp cặp hay ghi	Vitest/jsdom + SDK giả; không đo tải
+WEB-D1-07	Chặn khi bản chat còn mở, phản hồi đọc cũ về muộn	PASS	Chỉ thao tác chặn có chủ ý được gọi; tiếp tục xem chỉ đọc; không mark hoặc gửi	Vitest/jsdom + SDK giả
+WEB-D1-08	Phía đối diện nhận cập nhật khi chat còn mở	PASS	Composer biến mất; xem được tin đã có; phản hồi live đến sau không ghi	Tín hiệu quan hệ mô phỏng; Realtime thật NOT RUN
+WEB-D1-09	Đổi tài khoản khi index cũ đang trả về	PASS	SDK được giữ, thành phần đổi theo tài khoản, không tra tên hoặc hiển thị từ index cũ	Vitest/jsdom + SDK giả
+WEB-D1-10	Đổi tài khoản khi nội dung cũ đang trả về	PASS	Không hiển thị nội dung/thẻ cũ sau đổi tài khoản và không ghi	Vitest/jsdom + SDK giả
+WEB-D1-11	Đối chứng bạn bè bình thường	PASS	Đánh dấu đã đọc và gửi có chủ ý vẫn gọi được đúng một lần	Vitest/jsdom + SDK giả
+WEB-D1-G	Chromium / Auth / PostgREST / DB34 trên đúng đề xuất	NOT RUN	Không thuộc phép đo Web DOM này	Độc lập, chỉ app QA cô lập; cả hai nhánh, khách/C, không mutation

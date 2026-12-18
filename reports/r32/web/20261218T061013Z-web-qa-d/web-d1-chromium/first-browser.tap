@@ -1,0 +1,122 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: WEB-D1 actual Friends route with strict isolated archive fixtures
+    # Subtest: A
+    not ok 1 - A
+      ---
+      duration_ms: 2809.364417
+      type: 'test'
+      location: 'archive-chromium.qa.cjs:123:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + [
+        +   'other_non_read',
+        +   'other_non_read'
+        + ]
+        - []
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0: 'other_non_read'
+        1: 'other_non_read'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (archive-chromium.qa.cjs:168:12)
+        runNextTicks (node:internal/process/task_queues:64:5)
+        process.processImmediate (node:internal/timers:452:9)
+        process.callbackTrampoline (node:internal/async_hooks:130:17)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (archive-chromium.qa.cjs:123:3)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: B
+    not ok 2 - B
+      ---
+      duration_ms: 2338.186514
+      type: 'test'
+      location: 'archive-chromium.qa.cjs:123:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + [
+        +   'other_non_read',
+        +   'other_non_read'
+        + ]
+        - []
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0: 'other_non_read'
+        1: 'other_non_read'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (archive-chromium.qa.cjs:168:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (archive-chromium.qa.cjs:123:3)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: C
+    not ok 3 - C
+      ---
+      duration_ms: 558.74278
+      type: 'test'
+      location: 'archive-chromium.qa.cjs:123:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + [
+        +   'other_non_read'
+        + ]
+        - []
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0: 'other_non_read'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (archive-chromium.qa.cjs:168:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (archive-chromium.qa.cjs:123:3)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: guest
+    ok 4 - guest
+      ---
+      duration_ms: 436.854068
+      type: 'test'
+      ...
+    1..4
+not ok 1 - WEB-D1 actual Friends route with strict isolated archive fixtures
+  ---
+  duration_ms: 6382.956952
+  type: 'test'
+  location: 'archive-chromium.qa.cjs:111:1'
+  failureType: 'subtestsFailed'
+  error: '3 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7322.314494

@@ -1,0 +1,42 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: WEB-D1 actual Friends route with strict isolated archive fixtures
+    # Subtest: A
+    ok 1 - A
+      ---
+      duration_ms: 2529.551624
+      type: 'test'
+      ...
+    # Subtest: B
+    ok 2 - B
+      ---
+      duration_ms: 2295.977631
+      type: 'test'
+      ...
+    # Subtest: C
+    ok 3 - C
+      ---
+      duration_ms: 583.268036
+      type: 'test'
+      ...
+    # Subtest: guest
+    ok 4 - guest
+      ---
+      duration_ms: 436.231108
+      type: 'test'
+      ...
+    1..4
+ok 1 - WEB-D1 actual Friends route with strict isolated archive fixtures
+  ---
+  duration_ms: 5998.081579
+  type: 'test'
+  ...
+1..1
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6642.273317

@@ -1,0 +1,163 @@
+{
+  "chromium": "158.0.8127.0",
+  "tree": "16aca43de6ac58bdf75bf0ea5d27d7c4200df70f",
+  "scope": "real Web/Chromium; authenticated mock-only RPC responses and participant database reads",
+  "entries": [
+    {
+      "actor": "A",
+      "status": "PASS",
+      "openFromNormalFriends": true,
+      "searchOmittedFormerPeer": true,
+      "readonlyAndNoBlockHint": true,
+      "exactVisibleRows": [
+        50,
+        61,
+        50
+      ],
+      "reloadReprovesPeer": true,
+      "otherAccountNeverSeededInThisContext": true,
+      "privateRequests": 28,
+      "metadataProfileReads": 2,
+      "searchReads": 1,
+      "inboxReads": 2,
+      "indexGets": [
+        {
+          "type": "participant_index",
+          "method": "GET",
+          "resultCount": 50,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        },
+        {
+          "type": "participant_index",
+          "method": "GET",
+          "resultCount": 50,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        }
+      ],
+      "archiveGets": [
+        {
+          "type": "archive_pair",
+          "method": "GET",
+          "resultCount": 50,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        },
+        {
+          "type": "archive_pair",
+          "method": "GET",
+          "resultCount": 11,
+          "cursor": true,
+          "exactProjectionAndScope": true
+        },
+        {
+          "type": "archive_pair",
+          "method": "GET",
+          "resultCount": 50,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        }
+      ],
+      "socialOrUnexpectedMutationRequests": 0,
+      "blockedLearningProgressRequests": 2,
+      "fixtureErrors": 0
+    },
+    {
+      "actor": "B",
+      "status": "PASS",
+      "openFromNormalFriends": true,
+      "searchOmittedFormerPeer": true,
+      "readonlyAndNoBlockHint": true,
+      "exactVisibleRows": [
+        50,
+        61,
+        50
+      ],
+      "reloadReprovesPeer": true,
+      "otherAccountNeverSeededInThisContext": true,
+      "privateRequests": 28,
+      "metadataProfileReads": 2,
+      "searchReads": 1,
+      "inboxReads": 2,
+      "indexGets": [
+        {
+          "type": "participant_index",
+          "method": "GET",
+          "resultCount": 50,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        },
+        {
+          "type": "participant_index",
+          "method": "GET",
+          "resultCount": 50,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        }
+      ],
+      "archiveGets": [
+        {
+          "type": "archive_pair",
+          "method": "GET",
+          "resultCount": 50,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        },
+        {
+          "type": "archive_pair",
+          "method": "GET",
+          "resultCount": 11,
+          "cursor": true,
+          "exactProjectionAndScope": true
+        },
+        {
+          "type": "archive_pair",
+          "method": "GET",
+          "resultCount": 50,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        }
+      ],
+      "socialOrUnexpectedMutationRequests": 0,
+      "blockedLearningProgressRequests": 2,
+      "fixtureErrors": 0
+    },
+    {
+      "actor": "C",
+      "status": "PASS",
+      "emptyOrdinaryArchive": true,
+      "privateRequests": 11,
+      "metadataProfileReads": 0,
+      "searchReads": 0,
+      "inboxReads": 1,
+      "indexGets": [
+        {
+          "type": "participant_index",
+          "method": "GET",
+          "resultCount": 0,
+          "cursor": false,
+          "exactProjectionAndScope": true
+        }
+      ],
+      "archiveGets": [],
+      "socialOrUnexpectedMutationRequests": 0,
+      "blockedLearningProgressRequests": 1,
+      "fixtureErrors": 0
+    },
+    {
+      "actor": "guest",
+      "status": "PASS",
+      "loginGuard": true,
+      "privateRequests": 0,
+      "metadataProfileReads": 0,
+      "searchReads": 0,
+      "inboxReads": 0,
+      "indexGets": [],
+      "archiveGets": [],
+      "socialOrUnexpectedMutationRequests": 0,
+      "blockedLearningProgressRequests": 0,
+      "fixtureErrors": 0
+    }
+  ]
+}

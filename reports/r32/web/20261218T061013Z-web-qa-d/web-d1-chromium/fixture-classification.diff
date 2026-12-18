@@ -1,0 +1,63 @@
+diff --git a/attempt-1-original.qa.cjs b/archive-chromium.qa.cjs
+index a4f2d8d..4b016a5 100644
+--- a/attempt-1-original.qa.cjs
++++ b/archive-chromium.qa.cjs
+@@ -22,7 +22,7 @@ const button=(node,name)=>node.getByRole('button',{name,exact:true});
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ async function until(fn,label,ms=7000){for(const end=Date.now()+ms;Date.now()<end;){if(await fn())return;await sleep(25);}throw Error('Missing observation: '+label);}
+ async function listen(port,h){const s=createServer(h);s.listen(port,'127.0.0.1');await once(s,'listening');return s;}
+-const fresh=()=>({reads:[],writes:[],errors:[],privateRequests:0,inboxReads:0,searches:0,profiles:0});
++const fresh=()=>({reads:[],writes:[],errors:[],blockedLearningSync:0,privateRequests:0,inboxReads:0,searches:0,profiles:0});
+ function api(state){
+  const json=(res,status,value)=>res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify(value));
+  return async(req,res)=>{
+@@ -38,6 +38,12 @@ function api(state){
+   if(path.startsWith('/rest/v1/'))state.privateRequests++;
+   if((path.startsWith('/rest/v1/')||path.startsWith('/auth/v1/'))&&!actor)return json(res,401,{code:'fixture_only'});
+   if(path==='/auth/v1/user'&&req.method==='GET')return json(res,200,clientUser(actor));
++  // Signed-in shell starts an unrelated learning-progress upsert on each document load.
++  // Keep this explicitly visible and deny it just like the first harness. No fixture write is applied.
++  if(req.method==='POST' && path==='/rest/v1/learning_progress'){
++    state.blockedLearningSync++;
++    return json(res,409,{code:'fixture_read_only'});
++  }
+   if(req.method!=='GET'&&!(req.method==='POST'&&rosterReads.has(op))){
+     state.writes.push(op??'other_non_read');return json(res,409,{code:'fixture_read_only'});
+   }
+@@ -106,7 +112,7 @@ async function assertRows(archive,start,last,total){
+ function summarize(s){
+  return {privateRequests:s.privateRequests,metadataProfileReads:s.profiles,searchReads:s.searches,inboxReads:s.inboxReads,
+    indexGets:s.reads.filter(r=>r.type==='participant_index'),archiveGets:s.reads.filter(r=>r.type==='archive_pair'),
+-   mutationRequests:s.writes.length,fixtureErrors:s.errors.length};
++   socialOrUnexpectedMutationRequests:s.writes.length,blockedLearningProgressRequests:s.blockedLearningSync,fixtureErrors:s.errors.length};
+ }
+ test('WEB-D1 actual Friends route with strict isolated archive fixtures',{timeout:53000},async t=>{
+  assert.deepEqual(readFileSync('/proc/net/dev','utf8').trim().split('\n').slice(2).map(x=>x.split(':')[0].trim()),['lo']);
+@@ -135,6 +141,7 @@ test('WEB-D1 actual Friends route with strict isolated archive fixtures',{timeou
+     }else{
+       await p.getByRole('heading',{name:'Bạn bè',level:1,exact:true}).waitFor();
+       const archiveTab=p.getByRole('radio',{name:labels.tab,exact:true});
++      await until(()=>s.blockedLearningSync===1,'background signed-in learning sync before archive activation');
+       if(id==='A'||id==='B'){
+         const peer=id==='A'?'B':'A';
+         await p.getByRole('searchbox',{name:'Tìm người chơi',exact:true}).fill(names[peer]);
+@@ -149,9 +156,11 @@ test('WEB-D1 actual Friends route with strict isolated archive fixtures',{timeou
+         await button(arc,labels.more).click();
+         await assertRows(arc,1,61,61);
+         assert.equal(await button(arc,labels.more).count(),0);
++        assert.equal(s.blockedLearningSync,1);
+         const snap=[s.reads.filter(x=>x.type==='participant_index').length,s.reads.filter(x=>x.type==='archive_pair').length];
+         await p.reload({waitUntil:'domcontentloaded'});
+         await arc.waitFor();await readonly(p,arc);await assertRows(arc,12,61,50);
++        await until(()=>s.blockedLearningSync===2,'background signed-in learning sync after reload');
+         assert.deepEqual([s.reads.filter(x=>x.type==='participant_index').length,s.reads.filter(x=>x.type==='archive_pair').length],[snap[0]+1,snap[1]+1]);
+         assert.equal(s.searches,1);
+         assert.deepEqual(s.reads.filter(x=>x.type==='archive_pair').map(x=>[x.resultCount,x.cursor]),[[50,false],[11,true],[50,false]]);
+@@ -165,6 +174,7 @@ test('WEB-D1 actual Friends route with strict isolated archive fixtures',{timeou
+         details={emptyOrdinaryArchive:true};
+       }
+     }
++    assert.equal(s.blockedLearningSync,id==='A'||id==='B'?2:id==='C'?1:0);
+     assert.deepEqual(s.writes,[]);assert.deepEqual(s.errors,[]);
+     entries.push({actor:id,status:'PASS',...details,...summarize(s)});
+    }catch(error){

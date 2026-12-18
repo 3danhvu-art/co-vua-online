@@ -1,0 +1,9 @@
+attempt	actor	status	index_reads	pair_rows	pair_cursor_reads	names_reads	known_startup_write_denied	social_or_unclassified_mutation_requests	fixture_errors
+first	A	FAIL	2	50,11,50	1	2	NOT_CLASSIFIED	2	0
+first	B	FAIL	2	50,11,50	1	2	NOT_CLASSIFIED	2	0
+first	C	FAIL	1		0	0	NOT_CLASSIFIED	1	0
+first	guest	PASS	0		0	0	NOT_CLASSIFIED	0	0
+classified	A	PASS	2	50,11,50	1	2	2	0	0
+classified	B	PASS	2	50,11,50	1	2	2	0	0
+classified	C	PASS	1		0	0	1	0	0
+classified	guest	PASS	0		0	0	0	0	0
