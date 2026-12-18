@@ -585,7 +585,35 @@ function stepTurn(raw: Omit<WeirdState, 'seen'>, projectWeather: boolean, before
 }
 
 /** Phần sau nước (hoặc lá "tính nước"): phục sinh (nếu ăn lại), nhịp thời tiết, skipTurn, Struggle Round. */
+const HOME_RIGHT = { a1: 'wq', h1: 'wk', a8: 'bq', h8: 'bk' } as const;
+
+/**
+ * Ruleset 4 (C8–C10): một quân rời bàn không do nước ăn thường.
+ * halfmove về 0; bỏ ep nếu Tốt vừa đi 2 ô không còn; Xe góc xuất phát mất quyền nhập thành cánh đó.
+ */
+export function onPieceRemoved(state: Omit<WeirdState, 'seen'>, _square: number, piece: Piece): Omit<WeirdState, 'seen'> {
+  const right = piece.type === 'r' ? HOME_RIGHT[piece.id as keyof typeof HOME_RIGHT] : undefined;
+  const ep = state.ep !== null && !enPassantVictim(state) ? null : state.ep;
+  return { ...state, halfmove: 0, ep, ...(right && state.castling[right] ? { castling: { ...state.castling, [right]: false } } : {}) };
+}
+
+/** Phần còn lại của lượt; ruleset 4 áp thêm onPieceRemoved cho mọi quân biến khỏi bàn trong lượt (thời tiết, độc, Struggle...). */
 function finishTurn(state: WeirdState, rawApplied: Applied, projectWeather: boolean, checkRevive = true) {
+  const result = finishTurnCore(state, rawApplied, projectWeather, checkRevive);
+  if (!isV4(state)) return result;
+  const after = new Set(result.state.board.flatMap((p) => (p ? [p.id] : [])));
+  let { seen, ...next } = result.state;
+  let changed = false;
+  state.board.forEach((p, square) => {
+    if (!p || after.has(p.id)) return;
+    next = onPieceRemoved(next, square, p);
+    changed = true;
+  });
+  if (!changed) return result;
+  return { ...result, state: withSeen(next, seen.slice(0, -1)) };
+}
+
+function finishTurnCore(state: WeirdState, rawApplied: Applied, projectWeather: boolean, checkRevive = true) {
   const checked = checkRevive ? processReviveCapture(state, rawApplied, projectWeather) : { applied: rawApplied, paused: false };
   if (checked.paused) {
     return { state: withSeen(checked.applied.state, state.seen), events: checked.applied.events, crowned: false };
