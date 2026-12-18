@@ -439,7 +439,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   const preCheck = effects && capturing && inCheck(state.board, turn, env);
   const ignored = breaking ? breakIgnores(target!, preCheck && !isV4(state)) : [];
   const labWard = effects && capturing ? wardOf(state, target!) : undefined;
-  if (effects && capturing && !breaking && labWard === 'shield') return blocked(state, move, piece, targetSquare, labWard);
+  if (effects && capturing && !breaking && (labWard === 'shield' || (labWard === 'rebound' && isV4(state)))) return blocked(state, move, piece, targetSquare, labWard);
   if (effects && capturing && !breaking && !preCheck) {
     if (labWard) return blocked(state, move, piece, targetSquare, labWard);
     if (live(target!, 'shield')) return blocked(state, move, piece, targetSquare);
@@ -771,7 +771,7 @@ function safeMove(state: WeirdState, move: WeirdMove, env: Env, probeReply = fal
   };
   const mover=state.board[move.from]!;
   const target=move.kind==='enpassant'?state.board[step(move.to,0,-forward(state.turn))]:state.board[move.to];
-  if(move.kind!=='bash'&&target&&wardOf(state,target)==='shield'&&!live(mover,'break')&&inCheck(state.board,state.turn,env))return false;
+  if(move.kind!=='bash'&&target&&(wardOf(state,target)==='shield'||(isV4(state)&&wardOf(state,target)==='rebound'))&&!live(mover,'break')&&inCheck(state.board,state.turn,env))return false;
   const ordinary=project(false);
   if (inCheck(ordinary.board,state.turn,env)) return false;
   const raw=effectful(state,move)?project(true):ordinary;

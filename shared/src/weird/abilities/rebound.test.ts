@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type AbilityCode, nameOf, parseSquare, type WeirdState } from '../board';
-import { legalMoves, playWeird, weirdFromFen, withSeen } from '../game';
+import { legalMoves, playWeird, weirdFromFen, weirdInCheck, withSeen } from '../game';
 import { initWeather } from '../weather';
 import { applyFirePillar } from '../weather/labFirePillar';
 import { applyRockslide } from '../weather/labRockslide';
@@ -33,6 +33,8 @@ describe.each([false, true])('Phản Chấn (ruleset 4) • đảo màu %s', (fl
     if (!v || v === 'forbidden') throw Error(`${a}→${b}`);
     return v;
   };
+  const targets = (s: WeirdState, a: string) =>
+    legalMoves(s).filter((m) => m.from === idx(c(a))).map((m) => nameOf(m.to)).sort();
   const froms = (s: WeirdState) => new Set(legalMoves(s).map((m) => nameOf(m.from)));
   // Xe trắng d1 ăn Mã đen d5 mang Phản Chấn; Tốt trắng h2 và Xe trắng a2 là quân khác.
   const X = '7k/8/8/3n4/8/8/R6P/K2R4 w - - 0 1';
@@ -86,6 +88,33 @@ describe.each([false, true])('Phản Chấn (ruleset 4) • đảo màu %s', (fl
     expect(at(after.state, 'd5')?.labStun).toBe(true);
     expect(froms(after.state).has(c('d5'))).toBe(false);
     expect(froms(after.state).has(c('a2'))).toBe(true);
+  });
+
+  it('đang bị chiếu: ăn quân Phản Chấn không phải lối thoát (như Khiên), Break thì ăn được và bị choáng', () => {
+    const fen = '7k/8/8/3R4/8/8/8/K2r4 w - - 0 1';
+    for (const code of ['rebound', 'shield'] as const) {
+      const s = build(fen, { d1: [code] });
+      expect(weirdInCheck(s)).toBe(true);
+      expect(targets(s, 'd5')).not.toContain(c('d1'));
+      expect(playWeird(s, { from: c('d5'), to: c('d1') })).toBe('forbidden');
+    }
+    const s = build(fen, { d1: ['rebound'], d5: ['break'] });
+    expect(targets(s, 'd5')).toContain(c('d1'));
+    const r = run(s, 'd5', 'd1');
+    expect(r.events.some((e) => e.type === 'capture')).toBe(true);
+    expect(at(r.state, 'd1')).toMatchObject({ type: 'r', spent: ['break'] });
+    const after = run(r.state, 'h8', 'g8');
+    expect(at(after.state, 'd1')?.labStun).toBe(true);
+  });
+
+  it.each(['boom', 'fear'] as const)('hiệu ứng %s trúng quân Phản Chấn: tác động bình thường, không tiêu Phản Chấn', (code) => {
+    const s = build('7k/8/8/3p4/2N5/8/8/3Q3K w - - 0 1', { d5: [code], c4: ['rebound'] });
+    const r = run(s, 'd1', 'd5');
+    expect(r.events.some((e) => e.type === 'shield' || e.type === 'labWard')).toBe(false);
+    const knight = at(r.state, 'c4');
+    if (code === 'boom') expect(knight).toBeNull();
+    else expect(knight).toMatchObject({ spent: [], fear: expect.any(Number) });
+    if (code === 'fear') expect(knight!.fear).toBeGreaterThan(0);
   });
 
   it('ván không có ruleset: kỹ năng rebound không có tác dụng bảo hộ', () => {
