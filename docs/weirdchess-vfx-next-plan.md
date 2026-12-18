@@ -27,7 +27,7 @@
 
 **Đã duyệt:** [Cột Lửa V3](https://github.com/3danhvu-art/co-vua-online/tree/a30d24f51c01111ee9189830c5b9c0600aecafaf/docs/previews/cot-lua-v3) giữ thanh Cháy dọc gốc, đồng hồ riêng ở góc và quầng âm ỉ cho Bỏng Suy Giảm. Đã lưu GIF và nguồn dựng, chưa tích hợp.
 
-**Đang làm:** mẫu Đá Lở cho Thiên Tai (Thảm Hoạ). Thẻ bài vẫn làm sau thời tiết.
+**Đã duyệt:** [Đá Lở V2](https://github.com/3danhvu-art/co-vua-online/tree/d42036c1425fd3f20fd9d803f84eee6eb9d62b0a/docs/previews/da-lo-v2), có GIF 25 FPS, icon và nguồn dựng ở nhánh lưu riêng. Chưa tích hợp game.
 
 **Bản chạy kiểm thử luật:** Chưa có ref chạy được xác minh trong repo cho báo cáo mới nhất. [Nhánh QA chỉ lưu báo cáo và fixture](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/README.md). Khi có bản chạy, chạy lại hai ca trong [báo cáo 37c53c0](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/evidence/draws-phases-37c53c0/README.md): quân thực sự chết vì Dịch Bệnh nhưng đồng hồ 50 nước không đặt lại, và Xe vào Lỗ Sâu ở pha đầu Force Castle nhưng không dịch chuyển khi bỏ nước phụ. Đây là kết quả phía kiểm thử báo trên bản riêng, không phải lỗi đã xác nhận trên web.
 
@@ -72,7 +72,7 @@
 - Khởi đầu ngẫu nhiên 1 hàng ngang hoặc 1 cột dọc; đá tảng lăn hết dải. Các dải trong cùng lần có thể khác hướng và giao nhau; không ép cùng trục.
 - Quân trúng mà chưa Choáng nhận Choáng 3. Quân đã Choáng trúng Đá Lở chịu Đá Đè và mất quân; Đá Đè không giết Vua. Ở giao điểm, quân thường ban đầu chưa Choáng chịu lượt trúng thứ nhất (Choáng), rồi lượt trúng thứ hai (Đá Đè) trong cùng đợt. Không gộp hai dải thành tập hợp ô độc nhất khi xử lý trúng.
 - Mỗi 2 quân chết thực sự do Hố Sụt hoặc Đá Đè làm tăng thêm 1 dải. Không tính quân chỉ choáng, Vua sống hoặc quân được cứu. Thời điểm chụp bộ đếm, giới hạn dải, Vua có nhận Choáng hay không, và thứ tự với Khiên/Chống Đỡ cần chốt trước khi triển khai.
-- Mẫu VFX dùng 3 mức cảnh báo toàn dải, viền khít cạnh ô và chỉ hướng lăn. Đá nảy/lăn sát nền, đất vụn và bụi cục bộ; quân sống giữ chỉ báo Choáng gốc; quân chết có nhịp đá đè riêng. Hai dải ở mẫu phát nối tiếp trong cùng đợt để nhìn rõ hai lần va. Mẫu minh họa số dải tăng ở lần phát động sau, không sinh thêm dải giữa hoạt ảnh.
+- VFX V2 đã duyệt: 3 mức cảnh báo toàn dải, viền khít cạnh ô và chỉ hướng lăn. Sau tảng đá là vệt chuyển động rõ và dải bụi cùng tông đá, bám các ô đã đi qua rồi tan. Choáng cũ và mới dùng cùng vòng sao gốc; quân bị đè ép bẹp sát sàn, hòa vào đất rồi biến mất, không vỡ thành mảnh. Hai dải ở mẫu phát nối tiếp trong cùng đợt để nhìn rõ hai lần va. Mẫu minh họa số dải tăng ở lần phát động sau, không sinh thêm dải giữa hoạt ảnh.
 - Rủi ro cân bằng: 3 lượt Choáng làm giao điểm và Động Đất dễ dồn thành chuỗi mất quân. Đề xuất thử trần 3 dải và cố định các dải từ khi cảnh báo, không phải thay đổi luật đã duyệt.
 
 ## Hư Không
