@@ -26,6 +26,8 @@ export const SKINS: Record<string, SkinDef> = {
   [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true },
   [NGUYET_NHAT]: { id: NGUYET_NHAT, baseTheme: null, pieces: true, preview: true },
   'minimalist': { id: 'minimalist', baseTheme: null, pieces: true, preview: true },
+  // Thường nhưng theo Ngày/Đêm như skin huyền thoại (theo yêu cầu): Ngày phe trắng, Đêm phe đen.
+  picasso: { id: 'picasso', baseTheme: null, pieces: true, preview: true },
 };
 
 const KEY = 'wc-skin';

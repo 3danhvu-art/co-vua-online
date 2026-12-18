@@ -143,6 +143,11 @@ it('skin khớp skin.json của AI 3: giao diện, bộ quân, ảnh shop, token
       const css = readFileSync(`src/ui/skins/${skin.id}.css`, 'utf8');
       expect(css).toContain(`[data-skin='${skin.id}'][data-theme='light']`);
       expect(css).toContain(`[data-skin='${skin.id}'][data-theme='dark']`);
+    } else if (skin.baseTheme === null) {
+      // Skin khác cũng có thể theo Ngày/Đêm (Picasso): khi đó cần đủ hai khối Ngày và Đêm.
+      const css = readFileSync(`src/ui/skins/${skin.id}.css`, 'utf8');
+      expect(css).toContain(`[data-skin='${skin.id}'][data-theme='light']`);
+      expect(css).toContain(`[data-skin='${skin.id}'][data-theme='dark']`);
     } else {
       expect(skin.baseTheme).toBe(json.baseTheme);
     }

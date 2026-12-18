@@ -26,6 +26,7 @@ const SKIN_NAMES: Record<string, MessageKey> = {
   [HORRORFIC]: 'skin.name.horrorfic-chess',
   'sun-moon-goddess': 'skin.name.sun-moon-goddess',
   'minimalist': 'skin.name.minimalist',
+  picasso: 'skin.name.picasso',
 };
 
 export function useSkinName() {
@@ -41,6 +42,7 @@ const SKIN_DESCRIPTIONS: Record<string, MessageKey> = {
   [HORRORFIC]: 'skin.desc.horrorfic-chess',
   'sun-moon-goddess': 'skin.desc.sun-moon-goddess',
   'minimalist': 'skin.desc.minimalist',
+  picasso: 'skin.desc.picasso',
 };
 
 const ERRORS: Record<ShopError, MessageKey> = {
