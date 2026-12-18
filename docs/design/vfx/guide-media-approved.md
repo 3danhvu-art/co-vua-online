@@ -7,6 +7,7 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Jump](../../../web/public/art/guide/jump-v1.gif) | Xe a1 vượt qua Tốt b1 và đáp d1; Tốt giữ nguyên. | Sơ đồ và luật Jump của popup (4213100d). |
 | [Tường Băng](../../../web/public/art/guide/ice-wall-v1.gif) | Ba mốc báo, dựng tường tại c4, sau 8 nước chung Tượng có thể đi. | Cảnh báo gốc 4a608ea5; Tường Băng V1 68dc814f. |
 | [Dời Ô](../../../web/public/art/guide/shift-tile-v1.gif) | Tường rời c4 và xuất hiện trên e5; Mã không di chuyển. | VFX Dời Ô V3 7dd4bb53. |
+| [Hạ Nhiệt](../../../web/public/art/guide/cool-v1.gif) | Hai lần dùng riêng: Cháy 3 còn 1, hoặc quân chưa cháy nhận Băng Lạnh và quầng sương cho tới hết hiệu lực. | Nhánh hơi nước V2 giữ nguyên trong V4, nhánh sương giá V4; 7dd4bb53. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -17,4 +18,6 @@ f066a7d317c8b56e5857e61aaa3254b7e19578b1a04d14e340c8b1d0553018e1  jump-v1-poster
 eea1703d4dac690bed68ff8d96aba409b91d075d9310abdb516c61f915243a27  jump-v1.gif
 d8039e8b2e6a7020454f2774acda9f8cddb136e00ad5cccc912c739592583d4c  shift-tile-v1-poster.png
 c6d2f91b5c375c9952dd6431ee265e9c25d823917261cb601658d873fa8fe926  shift-tile-v1.gif
+c73f6f82bed3d2e26ea5b35482f786c6d3d2c6b2f976dda1ab85a5d32f3b1d0e  cool-v1-poster.png
+172b460d6c7808cfb003eee49815d5dbb69fd11308eb7bea13aaf8bfd99754c5  cool-v1.gif
 ```

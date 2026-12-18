@@ -31,6 +31,7 @@ function DetailDialog({entry,onClose}:{entry:Entry;onClose:()=>void}){
  const {locale}=useLocale();
  if(locale==='vi' && entry.key==='ability:jump') entry={...entry, media:{kind:'gif',src:'/art/guide/jump-v1.gif',poster:'/art/guide/jump-v1-poster.png',alt:'Xe trắng nhảy từ a1 qua Tốt trắng b1, đến d1. Tốt vẫn ở b1.'}};
  if(locale==='vi' && entry.key==='weather:wall') entry={...entry,media:{kind:'gif',src:'/art/guide/ice-wall-v1.gif',poster:'/art/guide/ice-wall-v1-poster.png',alt:'Cảnh báo tăng qua ba mức. Tường Băng dựng trên ô Tượng C4; sau tám nước chung, Tượng có thể đi lại.'}};
+ if(locale==='vi' && entry.key==='card:cool') entry={...entry,media:{kind:'gif',src:'/art/guide/cool-v1.gif',poster:'/art/guide/cool-v1-poster.png',alt:'Hai ví dụ riêng của Hạ Nhiệt trên Mã e5: Cháy 3 còn 1, hoặc khi chưa cháy thì nhận Băng Lạnh 3 lượt.'}};
  if(locale==='vi' && entry.key==='card:shiftTile') entry={...entry,media:{kind:'gif',src:'/art/guide/shift-tile-v1.gif',poster:'/art/guide/shift-tile-v1-poster.png',alt:'Dùng thẻ Dời Ô để dời Tường Băng từ c4 sang e5. Mã trắng trên e5 vẫn đứng nguyên.'}};
  const l=useLabels(), id=useId(), d=useRef<HTMLDialogElement>(null), [play,setPlay]=useState(false), [failed,setFailed]=useState(false);
  useLayoutEffect(()=>{const el=d.current!;el.showModal(); const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{el.close();document.body.style.overflow=old;};},[]);
