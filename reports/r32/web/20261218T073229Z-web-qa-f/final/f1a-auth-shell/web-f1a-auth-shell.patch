@@ -1,0 +1,98 @@
+diff --git a/web/src/App.tsx b/web/src/App.tsx
+index df21315..8c24ce2 100644
+--- a/web/src/App.tsx
++++ b/web/src/App.tsx
+@@ -1,7 +1,7 @@
+ import type { MessageKey } from './i18n/messages/vi';
+ import { useLocale } from './i18n/LocaleProvider';
+ import type { SupabaseClient } from '@supabase/supabase-js';
+-import { type ReactNode, useEffect, useRef, useState } from 'react';
++import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+ import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router';
+ import AnalysisBoard from './analysis/AnalysisBoard';
+ import RequireAuth from './app/RequireAuth';
+@@ -60,8 +60,9 @@ export default function App({ client = supabase, online = useOnline }: Props) {
+   const { pieceSrc, setSkin } = useSkin();
+   const [settings, setSettings] = useSettings();
+   const account = useAccount(client);
+-  const { session, profile } = account;
++  const { session, profile, authGeneration, isSessionCurrent } = account;
+   const userId = session?.user.id ?? null;
++  const isLearningSessionCurrent = useCallback(() => isSessionCurrent(authGeneration), [isSessionCurrent, authGeneration]);
+ 
+   useEffect(() => installUiClickSfx(), []);
+ 
+@@ -212,8 +213,8 @@ export default function App({ client = supabase, online = useOnline }: Props) {
+         <Route path="/setup" element={accountPage(<SetupPage />)} />
+         <Route path="/coach" element={<LegacyBotRedirect mode="coach" />} />
+         <Route path="/learn" element={accountPage(<LearnHub />)} />
+-        <Route path="/puzzles" element={accountPage(<PuzzleGame userId={userId} client={client} />, '/learn')} />
+-        <Route path="/courses" element={accountPage(<CoursePage userId={userId} client={client} />, '/learn')} />
++        <Route path="/puzzles" element={accountPage(<PuzzleGame key={authGeneration} userId={userId} client={client} />, '/learn')} />
++        <Route path="/courses" element={accountPage(<CoursePage key={authGeneration} userId={userId} client={client} />, '/learn')} />
+         <Route path="/analysis" element={accountPage(<AnalysisRoute />)} />
+         <Route path="/editor" element={accountPage(<BoardEditor />)} />
+         <Route path="/guide" element={route(<Shell {...chrome} back={back}><GuidePage /></Shell>)} />
+@@ -244,7 +245,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
+       <WalletProvider client={client} userId={userId}>
+       <SocialProvider client={client} userId={userId}>
+       <LearningProgressProvider client={client} userId={session === undefined ? undefined : userId}
+-        generation={account.authGeneration} isCurrent={() => account.isSessionCurrent(account.authGeneration)}>
++        generation={authGeneration} isCurrent={isLearningSessionCurrent}>
+       {session ? (
+         <SignedIn
+           key={session.user.id}
+diff --git a/web/src/lib/learningScope.tsx b/web/src/lib/learningScope.tsx
+index ac8cee0..3265616 100644
+--- a/web/src/lib/learningScope.tsx
++++ b/web/src/lib/learningScope.tsx
+@@ -89,23 +89,13 @@ function createScope(environment: string | null, { client, userId, isCurrent }:
+ 
+ type LearningScope = ReturnType<typeof createScope>;
+ const Context = createContext<LearningScope | null>(null);
+-const sourceIds = new WeakMap<SupabaseClient, number>();
+-let nextSource = 0;
+-function sourceKey(client: SupabaseClient | null) {
+-  if (!client) return 0;
+-  let key = sourceIds.get(client);
+-  if (!key) { key = ++nextSource; sourceIds.set(client, key); }
+-  return key;
+-}
+-
+-export function LearningProgressProvider({ children, ...auth }: ParentScope & { children: ReactNode }) {
+-  const environment = projectEndpoint(auth.client);
+-  const key = JSON.stringify([sourceKey(auth.client), environment, auth.userId === undefined ? ['unknown'] : [auth.userId], auth.generation]);
+-  return <LearningSession key={key} {...auth} environment={environment}>{children}</LearningSession>;
+-}
+-
+-function LearningSession({ children, environment, ...auth }: ParentScope & { children: ReactNode; environment: string | null }) {
+-  const [scope] = useState(() => createScope(environment, auth));
++export function LearningProgressProvider({
++  children, client, userId, generation, isCurrent,
++}: ParentScope & { children: ReactNode }) {
++  const environment = projectEndpoint(client);
++  // Replace the protected value during this render, without replacing unrelated route or auth-form state.
++  const scope = useMemo(() => createScope(environment, { client, userId, generation, isCurrent }),
++    [client, environment, userId, generation, isCurrent]);
+   useLayoutEffect(() => {
+     scope.activate();
+     return scope.dispose;
+@@ -140,7 +130,8 @@ export function useProgressSnapshot(scope: LearningScope) {
+ /** Call only after committing a normal learning action to the current local scope. */
+ export function useLearningWriter(scope: LearningScope, explicitSync: SyncClient | null | undefined, delay: number) {
+   const sync = explicitSync === undefined ? scope.saveRemote : explicitSync;
+-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
++  const [saveStatus, setSaveStatus] = useState<{ scope: LearningScope; value: 'saving' | 'saved' | 'error' }>();
++  const status = saveStatus?.scope === scope ? saveStatus.value : 'idle';
+   const writer = useMemo(
+     () => sync ? createDebouncedSync(sync, delay, scope.current) : null,
+     [sync, delay, scope],
+@@ -150,7 +141,7 @@ export function useLearningWriter(scope: LearningScope, explicitSync: SyncClient
+     status, canSync: writer !== null,
+     save() {
+       if (!scope.current() || !scope.userId || !writer) return;
+-      writer.schedule(scope.userId, buildLocalSnapshot(scope.store), setStatus);
++      writer.schedule(scope.userId, buildLocalSnapshot(scope.store), (value) => setSaveStatus({ scope, value }));
+     },
+   };
+ }

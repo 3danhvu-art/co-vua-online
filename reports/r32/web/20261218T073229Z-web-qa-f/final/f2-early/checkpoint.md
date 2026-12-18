@@ -1,0 +1,10 @@
+# QA F · WEB-F2 · 18-12-2026
+
+**Phạm vi:** chỉ cây Web đã vá `a6bf1ade1ca8e338d4dba8d34bf38b4c0941e907`, dựng độc lập từ Git. Không chạy nền trước vá, không tái diễn lỗi bảo mật lịch sử, không truy cập hệ thật. Gate 01 vẫn **BLOCKED (70/100)**.
+
+- **Chromium 158, loopback/mock:** lần đầu 3/4. Giữ lần FAIL: hướng dẫn thao tác lần đầu che đường vào Học ở ca giữ kết quả đọc. Kiểm riêng ca đó một lần, chỉ thêm bước đóng hướng dẫn bằng nút sẵn có vào harness, giữ nguyên ứng dụng/kiểm tra phạm vi; chromium-01=3/4; chromium-02=1/1. Đếm theo bốn kịch bản sau phân loại lần chạy: 4/4.
+- **Dữ liệu và ghi:** observer ghi nhận vùng Learn ngay từ render đầu trong các chuyển scope đã kiểm. Không thấy dữ liệu chủ trước trong các mẫu quan sát; cache của chủ đang đăng nhập khớp; fixture di sản không gắn chủ còn nguyên byte. Các ca đọc/đăng nhập không ghi; một thao tác hoàn thành bài đã kiểm tạo đúng một ghi mock cho đúng chủ.
+- **Full Web: FAIL, một lần, exit 1.** Test Files 3 failed | 109 passed (112); Tests 3 failed | 1124 passed (1127); Duration 62.53s (tests 43%, environment 34%, import 15%, transform 8%). Kiểm mới 8/8 ngay trong full. EventsHub và Lobby thất bại ở kỳ vọng đọc dữ liệu legacy không gắn chủ; đây là xung đột fixture với hợp đồng mới, không được sửa hay bỏ qua tại đây. Test Auth cũ thất bại riêng vì không thấy trường Tên hiển thị sau khi chọn tab đăng ký, trước khi submit: cần xem lại việc phạm vi học đổi khóa và remount toàn bộ cây route (giả thuyết tĩnh, chưa xác nhận nhân quả bằng phép đối chứng; không thể suy ra đăng ký trùng trên app thực). Vì vậy không coi cây đủ điều kiện tích hợp.
+- **Giới hạn:** API tiến độ không khả dụng là phản hồi mock, không phải trình duyệt mất toàn bộ mạng. Nếu yêu cầu đọc trước bị hủy ở vận chuyển, kịch bản Chromium không chứng minh tình huống phản hồi cũ thực sự được giao; kiểm module mới trong full có trường hợp phản hồi đến trễ. Không thay thế bằng chứng AI App với Auth/PostgREST thật; chưa kiểm môi trường tích hợp/production.
+
+Chỉ công bố số ca, kết quả kiểm và metadata Git/build. Không công bố giá trị học, định danh, session, log/trace chưa lọc, mock/harness nguồn hay chi tiết tái diễn lịch sử.

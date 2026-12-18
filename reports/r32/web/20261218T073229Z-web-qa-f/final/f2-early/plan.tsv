@@ -1,0 +1,8 @@
+case	fixed_scope
+switch	Patched Web only; ordinary local fixture sign-in/out A→B→reload B→A; observer accepts only empty or current-owner presentation from first scoped visible Learn render; no writes
+tabs	Patched only, two tabs in one browser profile; ordinary sign-out propagates; sign in the other synthetic account; each tab displays only current scope; no writes
+late-offline	Patched only; already-started old-owner read over local fixture held during ordinary owner switch, then released or canceled; same-owner scoped Learn cache while the fixture progress API is unavailable; no writes
+save	Patched only; one ordinary completive action through the existing learning UI in a fresh test context; exactly one mock progress write, scope and identity must agree; no extra writes on hydrate
+unknown	Each context uses an unowned legacy synthetic marker, checked byte equality separately (no import, no delete); no test targeting the historical unpatched behavior; no real data
+full-suite	One full matching-cache Web Vitest run on exact frozen runtime-plus-test tree, no retry, source edits, timeout change or filtered assertions
+safety	One serial first pass each; isolate to loopback; no payload, user IDs, learning values, session, raw traces or vulnerable pathway details in public evidence

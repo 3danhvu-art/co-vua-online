@@ -1,0 +1,8 @@
+result	category	observation
+FAIL	files	Test Files 3 failed | 109 passed (112)
+FAIL	tests	Tests 3 failed | 1124 passed (1127)
+FAIL	duration	Duration 62.53s (tests 43%, environment 34%, import 15%, transform 8%)
+PASS	learning-scope	Bộ kiểm mới 8/8 trong lần chạy full, không thay assertion của suite gốc.
+FAIL	src/App.test.tsx	ignores concurrent duplicate auth submits while a request is in flight — Sau khi chọn tab đăng ký, không thấy trường Tên hiển thị tại dòng 157; chưa đến bước submit/đếm RPC.
+FAIL	src/events/EventsHub.test.tsx	bấm Xem trang sự kiện chuyển thẳng sang trang chi tiết /events/:id kèm tiến độ thật — Assertion đợi hiển thị tiến độ từ fixture cũ không gắn chủ; đề cương F yêu cầu không đọc fixture đó.
+FAIL	src/guide/LobbyShowcaseStrip.test.tsx	cập nhật số liệu tiến độ thật trên ảnh 3 (Khóa học & Puzzle) từ localStorage — Assertion đợi hiển thị tiến độ từ fixture cũ không gắn chủ; đề cương F yêu cầu không đọc fixture đó.

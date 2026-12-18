@@ -1,0 +1,5 @@
+case	plan
+auth	Only on exact proposed follow-up tree. Via normal browser controls open signup, input synthetic fields, release one held mock signup, confirm pending submit disabled and one mock auth call, see confirmation, zero learning reads/writes.
+switch	Only on exact proposed follow-up tree. Reuse unchanged first-launch patched scope scenario A→B→reload B→A with observer and unowned marker comparisons; zero learning writes.
+full	One full Web suite after exact build; retain all existing tests and report any failed fixtures; no earlier tree rerun, no vulnerable tree, no timeouts or assertions changed.
+safety	No external endpoints; do not publish mock code, IDs, storage/learning values, session material or raw output.

@@ -1,0 +1,22 @@
+Chỉ số lỗi và mã thoát. Không ghi giá trị form, dữ liệu học, định danh hoặc JWT.
+Node 22.24.0; Vitest 5.1.2, jsdom; namespace chỉ loopback.
+Đối chứng frozen a6bf1ade: npm --workspace web run test -- src/App.test.tsx -t "ignores concurrent duplicate auth submits while a request is in flight"
+Frozen targeted exit=1
+TestingLibraryElementError: Unable to find a label with the text of: /Tên hiển thị/
+ Test Files  1 failed (1)
+      Tests  1 failed | 57 skipped (58)
+   Duration  6.05s (transform 64%, environment 20%, import 14%, tests 2%)
+57 ca khác không được chọn bởi -t; không thay test.
+
+Nháp A: 87/88 exit 1; chỉ test mới thiếu matchMedia trong jsdom, 58 test App gốc đạt.
+Nháp B: 87/88 exit 1; chỉ test mới tìm đúng nhãn chưa tính phần gợi ý mật khẩu. Build nháp exit 0. Điều chỉnh fixture của test mới, không đổi assertions hành vi hay test gốc.
+
+Cây cuối: npm --workspace web run test -- src/App.test.tsx src/lib/learningAuthScope.qa.test.tsx src/lib/learningScope.qa.test.tsx src/lib/progressSync.test.ts src/lib/supabaseProgress.test.ts src/lib/learningSyncComponents.test.tsx src/puzzles/PuzzleCourseTransitions.test.tsx
+Follow-up focused exit=0
+ Test Files  7 passed (7)
+      Tests  88 passed (88)
+   Duration  10.08s (tests 33%, environment 27%, transform 23%, import 17%)
+Build exit=0
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 1.16s
+Không chạy thêm broad suite trong lượt focused; runner độc lập xử lý separately.

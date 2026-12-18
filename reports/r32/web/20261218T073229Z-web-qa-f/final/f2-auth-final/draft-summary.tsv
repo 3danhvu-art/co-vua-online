@@ -1,0 +1,10 @@
+tree	step	observed	status
+ef6e0647ba1713df339fb8117817844a422773f3	provenance	F1 Auth follow-up draft announced stable then superseded; compared with final, only the newly-added test file differs. Same production runtime tree 443e17b410d0d22b09763f71a4798e402f466b44.	RECORDED
+ef6e0647ba1713df339fb8117817844a422773f3	build	Exit 0.	PASS
+ef6e0647ba1713df339fb8117817844a422773f3	chromium	Chromium loopback two normal smoke scenarios 2/2, exit 0; not attributed to final tree.	PASS
+ef6e0647ba1713df339fb8117817844a422773f3	full-web	One run; exit 1; 1124/1128, 109/113 files, 65.09s.	FAIL
+ef6e0647ba1713df339fb8117817844a422773f3	App.test.tsx	Unchanged App suite 58/58.	PASS
+ef6e0647ba1713df339fb8117817844a422773f3	learningScope.qa.test.tsx	Existing isolated learning scope tests 8/8.	PASS
+ef6e0647ba1713df339fb8117817844a422773f3	learningAuthScope.qa.test.tsx	New draft test queried an exact password label that includes a hint; failed before the form submission assertion. Final change targets test fixture selector only.	FAIL
+ef6e0647ba1713df339fb8117817844a422773f3	EventsHub + LobbyShowcaseStrip	Two unchanged legacy display expectations conflict with scope's unowned-data rule.	FAIL
+ef6e0647ba1713df339fb8117817844a422773f3	ShopPage.test.tsx	B3 paused receipt case; expected dialog to be closed, observed open. No causal classification from this single draft.	FAIL

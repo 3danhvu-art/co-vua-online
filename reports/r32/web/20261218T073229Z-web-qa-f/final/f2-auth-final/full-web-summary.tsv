@@ -1,0 +1,10 @@
+observed	case	evidence
+PASS	App.test.tsx unchanged	58/58
+PASS	learningAuthScope.qa.test.tsx new	1/1; phát sự kiện Auth chuyển sang đã xác định khách khi biểu mẫu đang gửi; giữ DOM, nội dung, focus và chỉ một request.
+PASS	ShopPage.test.tsx unchanged	47/47 (draft B3 FAIL chưa tái hiện trên final; không suy nhân quả).
+PASS	learningScope.qa.test.tsx unchanged	8/8
+FAIL	suite files	Test Files 2 failed | 111 passed (113)
+FAIL	suite tests	Tests 2 failed | 1126 passed (1128)
+FAIL	duration	Duration 69.57s (tests 44%, environment 33%, import 15%, transform 8%)
+FAIL	src/events/EventsHub.test.tsx	Kỳ vọng cũ hiển thị tiến độ từ fixture legacy không gắn chủ, giữ FAIL.
+FAIL	src/guide/LobbyShowcaseStrip.test.tsx	Kỳ vọng cũ hiển thị tiến độ từ fixture legacy không gắn chủ, giữ FAIL.

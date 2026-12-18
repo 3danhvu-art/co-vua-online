@@ -1,0 +1,20 @@
+coordinator=7a57883d4cede5001ab09878ce37d2f48ebe8f4e
+base_tree=9488e6029a32b4801474292bf529146c6e0e7b11 (đối chiếu Git đọc; không chạy)
+runtime_tree=4a9ec815a360bd0750d8b13fd950c8de05a514ac
+combined_tree=a6bf1ade1ca8e338d4dba8d34bf38b4c0941e907
+deploy_candidate_changed=false
+reconstructed_archive_tree=verified
+lockfile_sha256=0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+runtime_patch_sha256=797a39ef3947000a95ba3ae52e9fa0ee9247fa292473f0d39d6323ad822b0ace
+test_only_patch_sha256=63c5c12b9b87c6034637c6ceee742a44024fe5e688c99e091fe8bb1eb471e805
+original_generic_sync_test_sources=unchanged
+original_browser_harness_sha256=6c23a43ee0ea6ab40e7c9c38261aff9cebd17bf75d792983defbe429d0e71fa5
+browser_retry_harness_sha256=4a3d89cb64048781cf876866d76ba8a3f70f228ef0e7918480c3fcbe2ea98f92
+browser=Chromium 158.0.8127.0
+runner=Node 22.24.0; Vitest 5.1.2; Vite 8.4.2
+network=loopback only verified each process; route count zero; local fixtures only
+build_commands=Stockfish asset copy; tsc --noEmit; Vite build
+full_command=vitest run --maxWorkers=4 --reporter=default
+full_attempts=1
+exits=build=0, full-web=1, chromium-01=1, chromium-02=0
+chromium_attempts=chromium-01=3/4; chromium-02=1/1
