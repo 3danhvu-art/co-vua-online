@@ -1,0 +1,28 @@
+{
+  "name": "WeirdChess-The-Doi-V1.gif",
+  "sha256": "7127d068caf112762f582ab230a23442b2672ba471476772ad23accc4e73529e",
+  "bytes": 185212,
+  "size": [
+    360,
+    762
+  ],
+  "fps": 25,
+  "samples": 240,
+  "encodedFrames": 102,
+  "durationMs": 9600,
+  "exactDecodedTimeline": true,
+  "boardAndDecorativeFramePixelIdentical": 240,
+  "castFrame": 32,
+  "nextEligiblePreviewFrame": 155,
+  "activeSide": "white throughout",
+  "energy": 2,
+  "ownerHandCounts": [
+    3,
+    2
+  ],
+  "opponentHandCounts": [
+    4,
+    4
+  ],
+  "scope": "offline VFX only; no subsequent play or turn order asserted"
+}

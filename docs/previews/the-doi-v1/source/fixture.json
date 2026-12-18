@@ -1,0 +1,13 @@
+{
+  "scope": "offline VFX proposal only; no implementation or inference of turn/eligibility ordering",
+  "board": {"h8":"bk","g7":"bp","c6":"bn","f5":"bp","b1":"wk","a2":"wp","c4":"wr","g3":"wn","e4":"wp"},
+  "activeSide": "white",
+  "energy": 2,
+  "opponentHandCount": 4,
+  "ownerHandBefore": ["cleanse", "double", "weaken"],
+  "ownerHandAfter": ["cleanse", "weaken"],
+  "acceptedCast": 32,
+  "qualifiedPreview": 155,
+  "frames": 240,
+  "fps": 25
+}
