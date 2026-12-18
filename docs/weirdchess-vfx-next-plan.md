@@ -141,6 +141,11 @@
 
 ## Phần 3: Thẻ và phản hồi trên quân
 
+**Chuẩn bộ đếm lượt đã duyệt:** [Thẻ Mù V2](https://github.com/3danhvu-art/co-vua-online/blob/ee1b1a70e0c9b3dce242907bee0e5117a87aef7e/docs/previews/the-mu-v2/README.md). Khi quân đứng yên, số nhỏ nằm sát góc dưới phải của ô, tách khỏi VFX nhận diện và không đè hình quân. Khi quân di chuyển hoặc VFX chiếm vùng đó, giữ số và nhãn trạng thái ở bảng dưới bàn; đưa số trở lại khi quân đứng yên ở ô mới. Hết hiệu lực thì dọn dấu. Chỉ hiển thị dữ liệu công khai theo góc nhìn hiện tại. Đây là chuẩn trình bày, không đổi số lượt hay nhịp trừ của từng hiệu ứng.
+
+**Việc sau khi hoàn tất bộ thẻ mới:** quay lại rà và đồng bộ toàn bộ UI/VFX của các bộ đếm hiện có, gồm số lượt trạng thái trên quân, lượt chờ kỹ năng/thẻ và dự báo/hiệu lực thời tiết. Dùng mẫu Mù V2 làm chuẩn về tách số khỏi hiệu ứng; bộ đếm cấp bàn/bảng vẫn đặt ở vùng liên quan, không đưa mọi số lên ô. Chỉ bắt đầu đợt này sau khi làm xong bộ thẻ; chưa sửa bộ đếm cũ.
+
+
 **Hạng mục cho mỗi thẻ:** icon của lá; VFX khi đánh bài (lá rời tay, chuyển tới vị trí liên quan nếu có); VFX hiệu ứng sau khi lá được xử lý; UI/VFX phát sinh khi chơi, như chọn mục tiêu, cảnh báo, dấu trạng thái, bộ đếm hoặc phản hồi hết hiệu lực nếu có. Tách rõ hoạt ảnh đánh bài với VFX áp hiệu ứng để người chơi biết lá nào đã được đánh và việc gì vừa xảy ra.
 
 - **Chống Đỡ:** Một vòng bảo hộ mỏng ôm thân quân; khi đỡ, vòng nứt một nhịp theo hướng tác động rồi tắt. Hình phải đủ khác Khiên, không nổ vòng khi bị ăn hoặc khi chiêu bỏ qua bảo hộ.
