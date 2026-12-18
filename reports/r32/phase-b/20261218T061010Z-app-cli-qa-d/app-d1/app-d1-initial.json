@@ -1,0 +1,743 @@
+{
+  "plan": "APP-D1 six fixed cases: one vi390 Escape, one de320 Later, one pause/reopen, one A-B-A, one natural expiry (120 seconds), one same-epoch price fixture check; no checkout; Windows Chrome headless and native DB34 auth/data",
+  "coordinator": "54fef24bcf173fa02bab236599884f5af7e8fbb1",
+  "webTree": "ee62e09515a504e26c1ea681a9da364629c75223",
+  "webSubtree": "6bc0fd78463ccaf3e3fa8e489fe8c165dd24882d",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "matrix": [
+    {
+      "id": "vi390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "locale": "vi",
+      "stage": "complete",
+      "status": "PASS",
+      "images": [
+        "vi390-terms-open.png",
+        "vi390-during.png",
+        "vi390-after-recheck.png",
+        "vi390-opener-focus.png"
+      ],
+      "imageMissing": [],
+      "documentLang": "vi",
+      "offer": {
+        "kind": "chest",
+        "tier": "common",
+        "price": 5000
+      },
+      "tabToOpener": 16,
+      "quote": {
+        "kind": "chest",
+        "price": 5000,
+        "itemType": "common",
+        "poolCount": 1,
+        "possibleCount": 4,
+        "ownedCount": 4,
+        "oddsKeys": [
+          "board",
+          "frame",
+          "pieces",
+          "set"
+        ]
+      },
+      "validityRemainingMs": 119946,
+      "beforeOpen": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "later"
+      },
+      "beforeOpenAtMs": 229,
+      "steps": [
+        {
+          "key": "Tab",
+          "atMs": 258,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "confirm"
+        },
+        {
+          "key": "Tab",
+          "atMs": 275,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 323,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": true,
+          "focus": "summary"
+        }
+      ],
+      "atSummary": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": false,
+        "buyDisabled": true,
+        "focus": "summary"
+      },
+      "immediateAfterEnter": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": true,
+        "focus": "summary"
+      },
+      "observedOpen": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "observedOpenAtMs": 410,
+      "duringRecheck": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": true,
+        "focus": "summary"
+      },
+      "nativeStatusDuring": 200,
+      "afterRecheck": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "trace": [
+        {
+          "atMs": 0,
+          "dialog": false,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": null,
+          "focus": "outside"
+        },
+        {
+          "atMs": 46,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 47,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "atMs": 166,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "later"
+        },
+        {
+          "atMs": 243,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 244,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "confirm"
+        },
+        {
+          "atMs": 257,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 292,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 305,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": true,
+          "focus": "summary"
+        },
+        {
+          "atMs": 343,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": true,
+          "buyDisabled": true,
+          "focus": "summary"
+        },
+        {
+          "atMs": 365,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": true,
+          "buyDisabled": false,
+          "focus": "summary"
+        },
+        {
+          "atMs": 15025,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": true,
+          "buyDisabled": true,
+          "focus": "summary"
+        },
+        {
+          "atMs": 15692,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": true,
+          "buyDisabled": false,
+          "focus": "summary"
+        }
+      ],
+      "modeNetwork": [
+        {
+          "phase": "request",
+          "atMs": 319
+        },
+        {
+          "phase": "response",
+          "atMs": 354,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        },
+        {
+          "phase": "request",
+          "atMs": 15038
+        },
+        {
+          "phase": "response",
+          "atMs": 15706,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        }
+      ],
+      "quoteTraffic": [
+        {
+          "atMs": 171,
+          "http": 200
+        }
+      ],
+      "replacement": false,
+      "quoteStillValid": true,
+      "dismissBefore": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "dismissal": "Escape",
+      "immediateOpenerFocus": true,
+      "settledOpenerFocus": true,
+      "economic": {
+        "quotes": 1,
+        "writeRequests": 0,
+        "wallet": 60000,
+        "purchaseOrRefundRows": 0,
+        "ledgerBefore": 1,
+        "ledgerAfter": 1,
+        "itemsBefore": 4,
+        "itemsAfter": 4,
+        "skinsBefore": 0,
+        "skinsAfter": 0,
+        "noChange": true
+      },
+      "transportHoldError": null,
+      "finding": "Terms and focus persisted during/after native recheck, checkout locked during check, and dismissal restored opener."
+    },
+    {
+      "id": "de320",
+      "viewport": {
+        "width": 320,
+        "height": 640
+      },
+      "locale": "de",
+      "stage": "complete",
+      "status": "FAIL",
+      "images": [
+        "de320-terms-open.png",
+        "de320-after-recheck.png",
+        "de320-opener-focus.png"
+      ],
+      "imageMissing": [],
+      "documentLang": "de",
+      "offer": {
+        "kind": "chest",
+        "tier": "common",
+        "price": 5000
+      },
+      "tabToOpener": 19,
+      "quote": {
+        "kind": "chest",
+        "price": 5000,
+        "itemType": "common",
+        "poolCount": 1,
+        "possibleCount": 4,
+        "ownedCount": 4,
+        "oddsKeys": [
+          "board",
+          "frame",
+          "pieces",
+          "set"
+        ]
+      },
+      "validityRemainingMs": 119980,
+      "beforeOpen": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "later"
+      },
+      "beforeOpenAtMs": 66,
+      "steps": [
+        {
+          "key": "Tab",
+          "atMs": 73,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "confirm"
+        },
+        {
+          "key": "Tab",
+          "atMs": 77,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 92,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": true,
+          "focus": "summary"
+        }
+      ],
+      "atSummary": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": false,
+        "buyDisabled": true,
+        "focus": "summary"
+      },
+      "immediateAfterEnter": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": true,
+        "focus": "summary"
+      },
+      "observedOpen": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": true,
+        "focus": "summary"
+      },
+      "observedOpenAtMs": 113,
+      "afterRecheck": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "trace": [
+        {
+          "atMs": 0,
+          "dialog": false,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": null,
+          "focus": "outside"
+        },
+        {
+          "atMs": 16,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 17,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "atMs": 46,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "later"
+        },
+        {
+          "atMs": 70,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 70,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "confirm"
+        },
+        {
+          "atMs": 74,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 81,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 87,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": true,
+          "focus": "summary"
+        },
+        {
+          "atMs": 99,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": true,
+          "buyDisabled": true,
+          "focus": "summary"
+        },
+        {
+          "atMs": 123,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": true,
+          "buyDisabled": false,
+          "focus": "summary"
+        }
+      ],
+      "modeNetwork": [
+        {
+          "phase": "request",
+          "atMs": 90
+        },
+        {
+          "phase": "response",
+          "atMs": 121,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        }
+      ],
+      "quoteTraffic": [
+        {
+          "atMs": 43,
+          "http": 200
+        }
+      ],
+      "replacement": false,
+      "quoteStillValid": true,
+      "dismissBefore": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "dismissal": "Later key",
+      "immediateOpenerFocus": true,
+      "settledOpenerFocus": true,
+      "economic": {
+        "quotes": 1,
+        "writeRequests": 0,
+        "wallet": 60000,
+        "purchaseOrRefundRows": 0,
+        "ledgerBefore": 1,
+        "ledgerAfter": 1,
+        "itemsBefore": 4,
+        "itemsAfter": 4,
+        "skinsBefore": 0,
+        "skinsAfter": 0,
+        "noChange": true
+      },
+      "transportHoldError": null,
+      "finding": "Observed open terms did not persist through successful recheck or Escape failed to restore focus."
+    },
+    {
+      "id": "pause-reopen",
+      "stage": "complete",
+      "status": "PASS",
+      "images": [],
+      "imageMissing": [],
+      "originalActive": true,
+      "expiresInSeconds": 119,
+      "pauseObserved": true,
+      "pausedOfferGone": true,
+      "pausedBuyLocked": true,
+      "epochChanged": true,
+      "reopenObserved": true,
+      "oldQuoteGone": true,
+      "reopenActionEnabled": false,
+      "freshQuoteNotOriginal": true,
+      "behavior": true,
+      "network": {
+        "quotes": 2,
+        "modeReads": 2,
+        "writeRequests": 0
+      },
+      "modeResponses": [
+        {
+          "status": 200,
+          "mode": "paused",
+          "revision": 2
+        },
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        }
+      ],
+      "economy": {
+        "before": {
+          "wallet": 60000,
+          "ledger": 1,
+          "items": 4,
+          "skins": 0
+        },
+        "after": {
+          "wallet": 60000,
+          "ledger": 1,
+          "items": 4,
+          "skins": 0
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "account-switch",
+      "stage": "complete",
+      "status": "PASS",
+      "images": [],
+      "imageMissing": [],
+      "originalActive": true,
+      "expiresInSeconds": 119,
+      "distinctB": true,
+      "noOldTermsOnB": true,
+      "bEconomy": {
+        "wallet": 60000,
+        "ledger": 1,
+        "items": 4,
+        "skins": 0
+      },
+      "returnedA": true,
+      "noOldTermsOnA": true,
+      "behavior": true,
+      "network": {
+        "quotes": 1,
+        "modeReads": 4,
+        "writeRequests": 0
+      },
+      "modeResponses": [
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        },
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        }
+      ],
+      "economy": {
+        "before": {
+          "wallet": 60000,
+          "ledger": 1,
+          "items": 4,
+          "skins": 0
+        },
+        "after": {
+          "wallet": 60000,
+          "ledger": 1,
+          "items": 4,
+          "skins": 0
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "expiry",
+      "stage": "complete",
+      "status": "PASS",
+      "images": [],
+      "imageMissing": [],
+      "originalActive": true,
+      "expiresInSeconds": 119,
+      "nativeExpiryPassed": true,
+      "expiredOfferGone": true,
+      "expiryBuyLocked": true,
+      "behavior": true,
+      "network": {
+        "quotes": 1,
+        "modeReads": 6,
+        "writeRequests": 0
+      },
+      "modeResponses": [
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        },
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        },
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        },
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        },
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        },
+        {
+          "status": 200,
+          "mode": "quoted_only",
+          "revision": 3
+        }
+      ],
+      "economy": {
+        "before": {
+          "wallet": 60000,
+          "ledger": 1,
+          "items": 4,
+          "skins": 0
+        },
+        "after": {
+          "wallet": 60000,
+          "ledger": 1,
+          "items": 4,
+          "skins": 0
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "id": "same-epoch-price-change",
+      "status": "NOT RUN",
+      "finding": "Frozen fixture gateway has no same-epoch authoritative price switch. Did not use mode revision or a mocked response as a substitute."
+    }
+  ],
+  "modeRevision": 1,
+  "chrome": "159.0.8154.60",
+  "execution": "COMPLETED"
+}

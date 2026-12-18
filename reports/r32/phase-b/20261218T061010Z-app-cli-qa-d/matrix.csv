@@ -1,0 +1,44 @@
+group,run,case,status,note,evidence
+APP-D1,initial,vi390,PASS,"Terms and focus persisted during/after native recheck, checkout locked during check, and dismissal restored opener.",app-d1/app-d1-initial.json
+APP-D1,initial,de320,FAIL,"Recorded FAIL: startup response selected; missing during-recheck observation, preserved",app-d1/app-d1-initial.json
+APP-D1,initial,pause-reopen,PASS,,app-d1/app-d1-initial.json
+APP-D1,initial,account-switch,PASS,,app-d1/app-d1-initial.json
+APP-D1,initial,expiry,PASS,,app-d1/app-d1-initial.json
+APP-D1,initial,same-epoch-price-change,NOT RUN,Frozen fixture gateway has no same-epoch authoritative price switch. Did not use mode revision or a mocked response as a substitute.,app-d1/app-d1-initial.json
+APP-D1,corrected-observation,de320-corrected,PASS,Native mode recheck began after opening,app-d1/app-d1-de-corrected.json
+APP-D2,initial,PROJECT-A-before,PASS,,app-d2/app-d2-initial.json
+APP-D2,initial,REPLAY-before-A-old,NOT RUN,One or more normal cards/review controls were not reached,app-d2/app-d2-initial.json
+APP-D2,initial,REPLAY-before-A-new,NOT RUN,One or more normal cards/review controls were not reached,app-d2/app-d2-initial.json
+APP-D2,initial,PROJECT-B-before,PASS,,app-d2/app-d2-initial.json
+APP-D2,initial,REPLAY-before-B-old,NOT RUN,One or more normal cards/review controls were not reached,app-d2/app-d2-initial.json
+APP-D2,initial,REPLAY-before-B-new,NOT RUN,One or more normal cards/review controls were not reached,app-d2/app-d2-initial.json
+APP-D2,initial,PROJECT-C-before,PASS,,app-d2/app-d2-initial.json
+APP-D2,initial,PROJECT-guest-before,PASS,,app-d2/app-d2-initial.json
+APP-D2,initial,BLOCK,PASS,,app-d2/app-d2-initial.json
+APP-D2,initial,PROJECT-A-after,PASS,,app-d2/app-d2-initial.json
+APP-D2,initial,REPLAY-after-A-old,NOT RUN,One or more normal cards/review controls were not reached,app-d2/app-d2-initial.json
+APP-D2,initial,REPLAY-after-A-new,NOT RUN,One or more normal cards/review controls were not reached,app-d2/app-d2-initial.json
+APP-D2,initial,PROJECT-B-after,PASS,,app-d2/app-d2-initial.json
+APP-D2,initial,REPLAY-after-B-old,NOT RUN,One or more normal cards/review controls were not reached,app-d2/app-d2-initial.json
+APP-D2,initial,REPLAY-after-B-new,NOT RUN,One or more normal cards/review controls were not reached,app-d2/app-d2-initial.json
+APP-D2,initial,PROJECT-C-after,PASS,,app-d2/app-d2-initial.json
+APP-D2,initial,PROJECT-guest-after,PASS,,app-d2/app-d2-initial.json
+APP-D2,corrected-observation,PROJECT-A-before,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,REPLAY-before-A-old,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,REPLAY-before-A-new,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,PROJECT-B-before,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,REPLAY-before-B-old,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,REPLAY-before-B-new,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,PROJECT-C-before,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,PROJECT-guest-before,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,BLOCK,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,PROJECT-A-after,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,REPLAY-after-A-old,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,REPLAY-after-A-new,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,PROJECT-B-after,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,REPLAY-after-B-old,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,REPLAY-after-B-new,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,PROJECT-C-after,PASS,,app-d2/app-d2.json
+APP-D2,corrected-observation,PROJECT-guest-after,PASS,,app-d2/app-d2.json
+APP-D2,setup,fixture-start,NOT RUN,Duplicate fake display name,app-d2/app-d2-setup.json
+APP-D2,setup,fixture-start,NOT RUN,One replacement name too long for fixture,app-d2/app-d2-setup-name.json

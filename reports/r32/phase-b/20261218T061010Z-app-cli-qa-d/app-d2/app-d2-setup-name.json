@@ -1,0 +1,44 @@
+{
+  "webTree": "b585522f97591b86e1d5612f963bd899bdcdefb6",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "accounts": 3,
+    "guests": 1,
+    "games": 2,
+    "blockWrites": 1,
+    "participantHistoryPhases": 4,
+    "replays": 8,
+    "outsiderReads": 2,
+    "guestChecks": 2
+  },
+  "checks": [],
+  "metadata": {
+    "projectionColumns": [
+      "id",
+      "white_id",
+      "moves",
+      "winner",
+      "reason",
+      "white_before",
+      "white_after",
+      "black_before",
+      "black_after",
+      "finished_at",
+      "rated",
+      "integrity_reason",
+      "time_control"
+    ],
+    "profileAliases": [
+      "white",
+      "black"
+    ],
+    "profileFields": [
+      "display_name"
+    ],
+    "fixture": "2 legal SAN fictional game rows inserted directly; not ranked settlement"
+  },
+  "bootstrapSignupHttp": 500,
+  "blockedAt": "native users",
+  "finished": false
+}

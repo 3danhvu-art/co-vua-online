@@ -1,0 +1,336 @@
+{
+  "webTree": "b585522f97591b86e1d5612f963bd899bdcdefb6",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "accounts": 3,
+    "guests": 1,
+    "games": 2,
+    "blockWrites": 1,
+    "participantHistoryPhases": 4,
+    "replays": 8,
+    "outsiderReads": 2,
+    "guestChecks": 2
+  },
+  "checks": [
+    {
+      "id": "PROJECT-A-before",
+      "status": "PASS",
+      "http": 200,
+      "queryExact": true,
+      "exactFieldNames": true,
+      "expectedFixtureEquality": true,
+      "rows": 2,
+      "columnCounts": [
+        {
+          "game": 13,
+          "profiles": 2,
+          "nested": [
+            1,
+            1
+          ]
+        },
+        {
+          "game": 13,
+          "profiles": 2,
+          "nested": [
+            1,
+            1
+          ]
+        }
+      ],
+      "newestFirst": true
+    },
+    {
+      "id": "REPLAY-before-A-old",
+      "status": "PASS",
+      "side": "white",
+      "fixtureAge": "old",
+      "cardName": true,
+      "cardElo": true,
+      "cardSide": true,
+      "cardClock": true,
+      "cardDate": true,
+      "deltaMatches": true,
+      "replayOpponent": true,
+      "reviewOpened": true,
+      "sanExact": true,
+      "finalReached": true,
+      "moveCount": 4
+    },
+    {
+      "id": "REPLAY-before-A-new",
+      "status": "PASS",
+      "side": "black",
+      "fixtureAge": "new",
+      "cardName": true,
+      "cardElo": true,
+      "cardSide": true,
+      "cardClock": true,
+      "cardDate": true,
+      "deltaMatches": true,
+      "replayOpponent": true,
+      "reviewOpened": true,
+      "sanExact": true,
+      "finalReached": true,
+      "moveCount": 4
+    },
+    {
+      "id": "PROJECT-B-before",
+      "status": "PASS",
+      "http": 200,
+      "queryExact": true,
+      "exactFieldNames": true,
+      "expectedFixtureEquality": true,
+      "rows": 2,
+      "columnCounts": [
+        {
+          "game": 13,
+          "profiles": 2,
+          "nested": [
+            1,
+            1
+          ]
+        },
+        {
+          "game": 13,
+          "profiles": 2,
+          "nested": [
+            1,
+            1
+          ]
+        }
+      ],
+      "newestFirst": true
+    },
+    {
+      "id": "REPLAY-before-B-old",
+      "status": "PASS",
+      "side": "black",
+      "fixtureAge": "old",
+      "cardName": true,
+      "cardElo": true,
+      "cardSide": true,
+      "cardClock": true,
+      "cardDate": true,
+      "deltaMatches": true,
+      "replayOpponent": true,
+      "reviewOpened": true,
+      "sanExact": true,
+      "finalReached": true,
+      "moveCount": 4
+    },
+    {
+      "id": "REPLAY-before-B-new",
+      "status": "PASS",
+      "side": "white",
+      "fixtureAge": "new",
+      "cardName": true,
+      "cardElo": true,
+      "cardSide": true,
+      "cardClock": true,
+      "cardDate": true,
+      "deltaMatches": true,
+      "replayOpponent": true,
+      "reviewOpened": true,
+      "sanExact": true,
+      "finalReached": true,
+      "moveCount": 4
+    },
+    {
+      "id": "PROJECT-C-before",
+      "status": "PASS",
+      "http": 200,
+      "queryExact": true,
+      "visibleCards": 0,
+      "rows": 0,
+      "ordinaryHistory": true
+    },
+    {
+      "id": "PROJECT-guest-before",
+      "status": "PASS",
+      "reachedLoginForm": true,
+      "privateCardCount": 0,
+      "replayCount": 0,
+      "ordinaryGameReads": 0,
+      "path": "/login"
+    },
+    {
+      "id": "BLOCK",
+      "status": "PASS",
+      "http": 204,
+      "blockRequests": 1,
+      "bothGamesRetained": true
+    },
+    {
+      "id": "PROJECT-A-after",
+      "status": "PASS",
+      "http": 200,
+      "queryExact": true,
+      "exactFieldNames": true,
+      "expectedFixtureEquality": true,
+      "rows": 2,
+      "columnCounts": [
+        {
+          "game": 13,
+          "profiles": 2,
+          "nested": [
+            1,
+            1
+          ]
+        },
+        {
+          "game": 13,
+          "profiles": 2,
+          "nested": [
+            1,
+            1
+          ]
+        }
+      ],
+      "newestFirst": true
+    },
+    {
+      "id": "REPLAY-after-A-old",
+      "status": "PASS",
+      "side": "white",
+      "fixtureAge": "old",
+      "cardName": true,
+      "cardElo": true,
+      "cardSide": true,
+      "cardClock": true,
+      "cardDate": true,
+      "deltaMatches": true,
+      "replayOpponent": true,
+      "reviewOpened": true,
+      "sanExact": true,
+      "finalReached": true,
+      "moveCount": 4
+    },
+    {
+      "id": "REPLAY-after-A-new",
+      "status": "PASS",
+      "side": "black",
+      "fixtureAge": "new",
+      "cardName": true,
+      "cardElo": true,
+      "cardSide": true,
+      "cardClock": true,
+      "cardDate": true,
+      "deltaMatches": true,
+      "replayOpponent": true,
+      "reviewOpened": true,
+      "sanExact": true,
+      "finalReached": true,
+      "moveCount": 4
+    },
+    {
+      "id": "PROJECT-B-after",
+      "status": "PASS",
+      "http": 200,
+      "queryExact": true,
+      "exactFieldNames": true,
+      "expectedFixtureEquality": true,
+      "rows": 2,
+      "columnCounts": [
+        {
+          "game": 13,
+          "profiles": 2,
+          "nested": [
+            1,
+            1
+          ]
+        },
+        {
+          "game": 13,
+          "profiles": 2,
+          "nested": [
+            1,
+            1
+          ]
+        }
+      ],
+      "newestFirst": true
+    },
+    {
+      "id": "REPLAY-after-B-old",
+      "status": "PASS",
+      "side": "black",
+      "fixtureAge": "old",
+      "cardName": true,
+      "cardElo": true,
+      "cardSide": true,
+      "cardClock": true,
+      "cardDate": true,
+      "deltaMatches": true,
+      "replayOpponent": true,
+      "reviewOpened": true,
+      "sanExact": true,
+      "finalReached": true,
+      "moveCount": 4
+    },
+    {
+      "id": "REPLAY-after-B-new",
+      "status": "PASS",
+      "side": "white",
+      "fixtureAge": "new",
+      "cardName": true,
+      "cardElo": true,
+      "cardSide": true,
+      "cardClock": true,
+      "cardDate": true,
+      "deltaMatches": true,
+      "replayOpponent": true,
+      "reviewOpened": true,
+      "sanExact": true,
+      "finalReached": true,
+      "moveCount": 4
+    },
+    {
+      "id": "PROJECT-C-after",
+      "status": "PASS",
+      "http": 200,
+      "queryExact": true,
+      "visibleCards": 0,
+      "rows": 0,
+      "ordinaryHistory": true
+    },
+    {
+      "id": "PROJECT-guest-after",
+      "status": "PASS",
+      "reachedLoginForm": true,
+      "privateCardCount": 0,
+      "replayCount": 0,
+      "ordinaryGameReads": 0,
+      "path": "/login"
+    }
+  ],
+  "metadata": {
+    "projectionColumns": [
+      "id",
+      "white_id",
+      "moves",
+      "winner",
+      "reason",
+      "white_before",
+      "white_after",
+      "black_before",
+      "black_after",
+      "finished_at",
+      "rated",
+      "integrity_reason",
+      "time_control"
+    ],
+    "profileAliases": [
+      "white",
+      "black"
+    ],
+    "profileFields": [
+      "display_name"
+    ],
+    "fixture": "2 legal SAN fictional game rows inserted directly; not ranked settlement"
+  },
+  "bootstrapSignupHttp": 200,
+  "chromeVersion": "159.0.8154.60",
+  "finished": true
+}

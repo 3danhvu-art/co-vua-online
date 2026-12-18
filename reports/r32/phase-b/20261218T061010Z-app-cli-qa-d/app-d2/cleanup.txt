@@ -1,0 +1,6 @@
+Windows Docker Desktop, isolated History lane:
+- PostgreSQL 17.12; GoTrue v2.199.0; PostgREST v16.7.
+- SQL tree measured at end: 80a38eae8251ca3435fd6af0d0e383e0adc9836c (34 migrations).
+- All four owned QA containers and their internal network removed; assigned loopback listener closed.
+- Existing staging PostgreSQL still healthy, untouched.
+- Read-only SQL catalog result: games SELECT as anon=false; SELECT as authenticated=true; games row-level security=true.
