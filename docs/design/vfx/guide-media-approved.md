@@ -9,6 +9,7 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Dời Ô](../../../web/public/art/guide/shift-tile-v1.gif) | Tường rời c4 và xuất hiện trên e5; Mã không di chuyển. | VFX Dời Ô V3 7dd4bb53. |
 | [Hạ Nhiệt](../../../web/public/art/guide/cool-v1.gif) | Hai lần dùng riêng: Cháy 3 còn 1, hoặc quân chưa cháy nhận Băng Lạnh và quầng sương cho tới hết hiệu lực. | Nhánh hơi nước V2 giữ nguyên trong V4, nhánh sương giá V4; 7dd4bb53. |
 | [Choáng](../../../web/public/art/guide/stun-v1.gif) | Mã đen f5 bị khóa trong hai lượt Đen rồi mới đi h6; các quân khác vẫn đi được. | VFX Choáng V5, 7dd4bb53. |
+| [Rút Ngắn](../../../web/public/art/guide/shorten-v1.gif) | Cả nhóm bớt bốn nước: Thảm Lửa 6 còn 2 hoặc Tường Băng 3 về 0; ô độc lập không đổi. | VFX Rút Ngắn V2, 7dd4bb53. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -23,4 +24,6 @@ c73f6f82bed3d2e26ea5b35482f786c6d3d2c6b2f976dda1ab85a5d32f3b1d0e  cool-v1-poster
 172b460d6c7808cfb003eee49815d5dbb69fd11308eb7bea13aaf8bfd99754c5  cool-v1.gif
 246f39a2da43144bdb571f829e1b985aeb87b6a26eadebcd8c9fc5ada267b6fe  stun-v1-poster.png
 d6635d95a097107a5f041db94af86884b470377ef6df652c007159f0c799c2b8  stun-v1.gif
+944d6b81710371b9fddd2a8af3f6e1f72b9f7ef1e02998947913133854c1b20c  shorten-v1-poster.png
+41e27fa3b16bf82d86f38ce7276f32df85c102f9eac144a684af1ea85407934c  shorten-v1.gif
 ```
