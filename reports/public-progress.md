@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 70/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 sau [mốc 9c6e43a](https://github.com/3danhvu-art/co-vua-online/commit/9c6e43a919991532120fd86feafa2ec016e3d08e). [Quyết định SEC-020](#sec-020) · [Đối chiếu và phân công QA B](#qa-18-12-2026-b) · [Lịch sử bàn giao](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo 4864a2d](https://github.com/3danhvu-art/co-vua-online/commit/4864a2d88a607352e2562aa5c5193c049fbb3ed8). [Đối chiếu lượt B và phân công QA C](#qa-18-12-2026-c) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Dùng **ngày kết thúc ván theo giờ máy chủ**, múi giờ Việt Nam (`
 
 Con số 20 trong ví dụ là [giá trị cấu hình ban đầu](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/supabase/migrations/20261211000000_create_wpoint_shop.sql#L37-L45). Khi kiểm, dùng hạn mức đã xác minh trên DB thử. **Các chi tiết còn mở** gồm thời gian chờ đối chiếu trước khi chốt suất cuối, cách xử lý hai ván có giờ kết thúc bằng nhau và quy trình giải quyết khi thiếu giờ đáng tin. Chưa đặt thời hạn tự động mất thưởng.
 
-**Bàn giao cho Web và App.** Giữ nguyên [ma trận bảy ca](r32/web/20261218T044707Z-web-qa-followup/sec020/matrix.tsv) để bảo toàn bằng chứng. Khi có bản được phép kiểm, đối chiếu riêng từng người, UUID, ba mốc giờ, số lượt của cả hai ngày, ví, sổ, Elo và replay. Với ca 05–06, phân biệt hai ván cùng chờ với một ván đã được trả. [Phân công QA B và D2](#qa-18-12-2026-b) giữ nguyên. Quyết định này không cho phép sửa sản phẩm, tạo DB35 hoặc triển khai.
+**Bàn giao cho Web và App.** Giữ nguyên [ma trận bảy ca](r32/web/20261218T044707Z-web-qa-followup/sec020/matrix.tsv) để bảo toàn bằng chứng. Khi có bản được phép kiểm, đối chiếu riêng từng người, UUID, ba mốc giờ, số lượt của cả hai ngày, ví, sổ, Elo và replay. Với ca 05–06, phân biệt hai ván cùng chờ với một ván đã được trả. Xem [phân công QA C và D2](#qa-18-12-2026-c). Quyết định này không cho phép sửa sản phẩm, tạo DB35 hoặc triển khai.
 
 ## Bằng chứng hiện tại
 
@@ -94,7 +94,7 @@ Hai bên dùng dữ liệu giả trong môi trường cô lập. Mỗi bên lưu
 
 **Cập nhật sau lượt B.** Chủ dự án đã [chốt cách xét Wpoint](#sec-020) cho các trường hợp còn mở trong ma trận. Việc kiểm chứng vẫn chưa chạy.
 
-### Điều phối lượt tiếp
+### Phân công lượt B đã bàn giao
 
 | Bên | Việc cần kiểm và tiêu chí dừng |
 | --- | --- |
@@ -103,6 +103,43 @@ Hai bên dùng dữ liệu giả trong môi trường cô lập. Mỗi bên lưu
 | Hai bên song song | **D2**. Web lập bảng quyền từ DB34 cho khách, chủ, người liên quan và tài khoản khác, gồm hồ sơ, ví, sổ, kho, lịch sử ván và dữ liệu xã hội. App kiểm độc lập bằng tài khoản giả, giao diện thông thường và dịch vụ cục bộ trong cùng phạm vi. Đối chiếu cả dữ liệu được phép hiện và dữ liệu phải giữ riêng, phân biệt ẩn ở giao diện với bằng chứng kiểm quyền ở DB. Ghi riêng các mục chưa kiểm, bao gồm Realtime nếu thiếu. [Đầu vào phạm vi quyền](r32/web/20261218T015347Z-overnight-web/web-05/checkpoint.md). |
 
 Chỉ dùng bản sao QA cô lập, chốt số lượt trước. Không ép khóa hoặc tạo deadlock. Giữ nguyên SQL, mã sản phẩm và candidate. Không tạo DB35, không gửi thư ngoài, không merge, deploy, đổi Render hay chạm production. W05, W06, PR2 và P04 vẫn tạm dừng. Mỗi bên chỉ thêm thư mục lượt riêng trong `reports/r32/web/` hoặc `reports/r32/phase-b/` với báo cáo, ma trận, bằng chứng đã lọc và checksum. Không đẩy log thô hoặc thông tin xác thực.
+
+## QA 18-12-2026 C
+
+**Kết luận lượt B · Gate 01 BLOCKED · Giữ 70/100.** So với [mốc trước](https://github.com/3danhvu-art/co-vua-online/blob/a5be5151591f1af8b43fe1865453b6d24db7c550/reports/public-progress.md#qa-18-12-2026-b), B1 có thêm bằng chứng, D2 và E2 mới đạt một phần. Chưa thấy hồi quy cần rút điểm. Điều phối đã kiểm [39/39 checksum Web](r32/web/20261218T051126Z-web-qa-b/SHA256SUMS), [24/24 App](r32/phase-b/20261218T051202Z-app-cli-qa-b/SHA256SUMS), [34 migration](r32/web/20261218T051126Z-web-qa-b/d2/db34.sha256) và [8 patch](r32/web/20261218T051126Z-web-qa-b/d2/pinned-8-patches.sha256), đối chiếu log, ảnh và mã đã ghim. Không chạy lại sản phẩm.
+
+### Phần đã xác minh
+
+- **APP-B1 đã đủ bằng chứng cho tình huống còn thiếu.** [Hai ca Windows trên web 9488e60 và DB34](r32/phase-b/20261218T051202Z-app-cli-qa-b/logs/app-b1-chest.json) khôi phục đúng biên nhận gốc khi Shop tạm dừng. Sau khoản +321 độc lập, ví [nhận mới](r32/phase-b/20261218T051202Z-app-cli-qa-b/images/APP-B1-chest-new-paused-wallet.png) còn 55.321 và ví [trùng](r32/phase-b/20261218T051202Z-app-cli-qa-b/images/APP-B1-chest-duplicate-paused-wallet.png) còn 57.071 Wpoint. Mỗi ca chỉ mua một lần. Giữ kết quả lượt cũ, không cần chạy lại hai ca này.
+- **Tiêu điểm và điều khoản là hai tiêu chí riêng.** [Web](r32/web/20261218T051126Z-web-qa-b/web-b1/matrix.tsv) ghi nhận sau 250 ms, bản đề xuất trả tiêu điểm đúng 8/8, bản gốc 4/8. Sáu thao tác chỉ gặp đủ hai nút ở 4/8 mỗi cây. Chuỗi dài đạt 8/8 mỗi cây. [App](r32/phase-b/20261218T051202Z-app-cli-qa-b/logs/app-b2/app-b2-proposal.json) xác nhận Escape và Để sau đều trả đúng tiêu điểm, không ghi mua ở cả hai kích thước. Giữ FAIL 390×844 tiếng Việt do chưa quan sát được điều khoản mở rộng. 320×640 tiếng Đức đạt trên bản đề xuất.
+- [Dấu vết bàn phím](r32/web/20261218T051126Z-web-qa-b/web-b1/keyboard-steps.tsv) cho thấy cả bốn ca chẩn đoán bắt đầu mở đều thay phần tử và trở về trạng thái gập trên hai cây. Mã [chỉ hiển thị điều khoản khi được phép mua](r32/web/20261217T172546Z-web-shop-compatibility/web/shop-b3-web.patch#L499-L508) và [tạm khóa trong lúc kiểm lại chế độ](r32/web/20261217T172546Z-web-shop-compatibility/web/shop-b3-web.patch#L567-L608). Đây là hướng kiểm có căn cứ. Chưa chứng minh nguyên nhân của lần FAIL Windows.
+- **Mua bộ đã ghi trước khi tạm dừng.** [App trên bản gốc](r32/phase-b/20261218T051202Z-app-cli-qa-b/logs/app-b2/app-b2-baseline.json) và [bản đề xuất](r32/phase-b/20261218T051202Z-app-cli-qa-b/logs/app-b2/app-b2-proposal.json) đều trừ 32.000 một lần, cấp sáu món, ví còn 28.000. Banner chỉ quan sát được sau tải lại. [Web giả lập](r32/web/20261218T051126Z-web-qa-b/web-b2/report.md) thấy nút khóa và hộp đóng trước lúc trả phản hồi ở 6/6 ca. Chưa dùng lượt App để xác nhận trình tự này. W04-W01 vẫn FAIL lịch sử. [Mốc đọc worker lần hai](r32/phase-b/20261218T051202Z-app-cli-qa-b/logs/lease-evidence-recheck.md) không còn lưu, không yêu cầu tái dựng.
+
+### D2 · Đã kiểm quyền đọc, còn giới hạn phạm vi
+
+[Ma trận Web](r32/web/20261218T051126Z-web-qa-b/d2/matrix.tsv) và [44 lượt API App](r32/phase-b/20261218T051202Z-app-cli-qa-b/logs/d2-native-and-ui-attempt1.json) khớp trên 11 nhóm dữ liệu. Khách bị từ chối cả 11. Hồ sơ cộng đồng hiện cho người đăng nhập. Ví, sổ, kho theo chủ, lịch sử theo người trong ván, dữ liệu xã hội theo quan hệ. [Chrome lượt đã sửa cấu hình](r32/phase-b/20261218T051202Z-app-cli-qa-b/logs/d2-ui-corrected.json) đạt 11/12. Khách vào Shop chưa quan sát được form đăng nhập, không thấy số dư riêng. Giữ NOT RUN của lượt này. [Tuyến Shop](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/App.tsx#L232) qua [bộ kiểm phiên](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/app/RequireAuth.tsx#L6-L11) có trạng thái đang tải trước khi chuyển khách tới trang đăng nhập.
+
+**D2 +0.** [Truy vấn lịch sử](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/history/games.ts#L35-L66) yêu cầu tất cả cột của ván. [Kiểm quyền SQL](r32/web/20261218T051126Z-web-qa-b/d2/checkpoint.md) ghi nhận 26 cột có thể đọc sau khi lọc theo người chơi. API mới kiểm các trường chọn trước. Chưa có bằng chứng người ngoài xem được ván. Cần phân biệt dữ liệu giao diện yêu cầu với quyền ở DB và kiểm phần [Realtime](https://github.com/3danhvu-art/co-vua-online/blob/19967977a38fafa9b2faffea4bf867ac34eb0462/web/src/social/SocialContext.tsx#L46-L75) riêng với cơ chế làm mới mỗi 60 giây.
+
+### D2 · Quy tắc chặn người chơi
+
+**Chủ dự án xác nhận ngày 18/12/2026, ở mức thiết kế.** Khi A chặn B, hai bên không thể liên lạc mới, gửi lời mời hoặc tìm thấy nhau qua chức năng tìm người chơi. Giữ tin cũ và replay cho người có quyền xem. Trong ván đã chơi chỉ hiển thị thông tin công khai tối thiểu cần thiết về đối thủ như tên và Elo. Việc lưu lịch sử không cấp quyền xem dữ liệu riêng của đối phương cho người khác.
+
+[Lượt B](r32/phase-b/20261218T051202Z-app-cli-qa-b/logs/d2-method.md) dùng cặp A–B cho tin nhắn và ván cũ, nhưng cặp A–C cho chặn. Chưa chứng minh được lịch sử của chính cặp đã chặn. [Hàm xử lý chặn hiện có](https://github.com/3danhvu-art/co-vua-online/blob/6ba0e71b3dfab25d5df29201c4aead58c51c7d82/supabase/migrations/20261216090000_friends_chat_inbox.sql#L341-L366) xử lý quan hệ bạn bè và lời mời đang chờ. Cần tách việc DB giữ bản ghi với khả năng người dùng xem lại qua giao diện.
+
+### Phân công QA C
+
+Hai bên làm song song trên bản sao riêng. Dùng [Web 9af8385](r32/web/20261218T051126Z-web-qa-b/report.md) và [App 4864a2d](r32/phase-b/20261218T051202Z-app-cli-qa-b/report.md) làm đối chứng. Ghi đủ SHA, cây và số lượt dự kiến trước khi chạy. Không cần chờ bản vá của bên kia.
+
+| Bên | Việc cần làm |
+| --- | --- |
+| AI Web · WEB-C1 | Trên cây `5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7`, kiểm trạng thái mở điều khoản khi kiểm lại chế độ và cùng báo giá còn hiệu lực. Nếu tái hiện, chuẩn bị patch đề xuất giữ trạng thái và điều hướng khi báo giá không đổi, kèm patch test riêng. Lúc chưa xác minh vẫn phải khóa mua. Không dùng lại báo giá khi đổi người, đổi điều khoản, hết hạn hoặc mở lại Shop. Kiểm cả hai kích thước, Escape, Để sau, không phát sinh ghi. Giữ test cũ. |
+| AI App · APP-C1 | Trên đúng cây đề xuất hiện tại và DB34 thật trong QA, kiểm 390×844 tiếng Việt, đối chứng 320×640 tiếng Đức. Ghi riêng các mốc có điều khoản, mở thành công, kiểm lại chế độ, phần tử còn hay bị thay và trạng thái sau đó. Dùng thao tác bàn phím bình thường, không ép mở. Chụp vùng điều khoản và tiêu điểm, kiểm số lần ghi. Nếu không thấy điều khoản ngay từ đầu, ghi riêng tình trạng dữ liệu của mặt hàng. |
+| AI Web · D2 | Dùng cây `9488e6029a32b4801474292bf529146c6e0e7b11` độc lập với WEB-C1. Liệt kê trường thực sự cần cho lịch sử, Review và replay. Đề xuất patch Web chỉ chọn các trường cần thiết, kèm kiểm thử riêng cho cả hai màu, ván cũ và ván mới. Nêu rõ phần quyền DB còn rộng. Chỉ lập phương án thu hẹp quyền, không đổi SQL. |
+| AI App · D2 | Trên web `9488e60` và DB34, kiểm khách vào Shop từ phiên sạch và sau đăng xuất. Phân biệt đang tải, chuyển tới đăng nhập và hiển thị số dư. Kiểm lịch sử, replay, sổ và kho bằng tài khoản giả của chủ, đối thủ và người ngoài. Chỉ lưu tên nhóm trường hoặc số lượng, không lưu nội dung riêng. Trên Realtime cục bộ nếu có, kiểm người nhận sự kiện, người không liên quan, đổi tài khoản và nối lại. Phân biệt sự kiện trực tiếp với tải lại theo chu kỳ. Thiếu Realtime thì ghi NOT RUN và lý do. |
+| Cả hai · D2 chặn người chơi | Web đối chiếu thiết kế với mã và quyền hiện có, liệt kê phần thiếu. App dùng một cặp A–B giả riêng có tin cũ và ván cũ, thêm C làm đối chứng. Qua giao diện QA thông thường, so sánh trước và sau khi A chặn B. Kiểm hai chiều tìm kiếm, liên lạc và mời mới. Phân biệt nút bị ẩn với kết quả trên dịch vụ. Kiểm tin cũ, replay và thông tin về đối thủ còn hiển thị. Không ép thao tác bị khóa. Không công bố nội dung tin hay định danh. |
+
+Giữ nguyên kết quả FAIL và NOT RUN cũ. Chỉ đẩy báo cáo, bằng chứng đã lọc, checksum và patch đề xuất dạng tệp vào thư mục mới của từng bên trên `reports/gate01`. Không thay candidate, nhánh sản phẩm hay cấu hình đích. Không ép khóa, tạo DB35, merge, deploy, chạm production hoặc đổi Render. W05, W06, PR2 và P04 tiếp tục tạm dừng.
 
 ## Phần việc còn lại và cách tính
 
@@ -139,3 +176,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 70/100 | [Đối chiếu lượt đêm và quyết định SEC-020](#qa-18-12-2026). Thay đổi 0 điểm. Không tính lại A/B. Đã chọn ngày kết thúc ván trên server cho hạn mức Wpoint. C3 chưa kiểm chứng. W04 còn mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Kiểm biên nhận, quyền xử lý ván và tiêu điểm Shop](#qa-18-12-2026-b). Thay đổi 0 điểm. A2 và B1 có thêm bằng chứng. C3 và D1 chưa có kiểm thử thực tế theo kế hoạch mới. W04 mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Quyết định SEC-020](#sec-020). Xét hạn mức ngày kết thúc theo từng người. Hai ván chưa trả tranh lượt cuối thì ưu tiên ván kết thúc sớm hơn. Không đảo khoản đã chốt. C3 +0 vì chưa kiểm chứng. Gate 01 BLOCKED. |
+| 18/12/2026 | 70/100 | [Đối chiếu QA B và bàn giao QA C](#qa-18-12-2026-c). Thay đổi 0 điểm. APP-B1 xác minh hai biên nhận khi Shop tạm dừng và ví thay đổi. D2 đạt phần đọc đã kiểm, còn thiếu xác minh giao diện khách, phạm vi cột và Realtime. Giữ FAIL APP-B2 tiếng Việt, W04 và Gate 01 BLOCKED. |
