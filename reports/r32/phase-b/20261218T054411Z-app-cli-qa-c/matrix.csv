@@ -1,0 +1,40 @@
+lane,id,status,evidence,scope
+APP-C1,vi390,FAIL,app-c1/app-c1.json,Observed open terms did not persist through successful recheck or Escape failed to restore focus.
+APP-C1,de320,FAIL,app-c1/app-c1.json,Observed open terms did not persist through successful recheck or Escape failed to restore focus.
+D2,D2-SHOP-GUEST-clean,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-LOGIN-A,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-LOGIN-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-LOGIN-C,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-ECONOMY-A,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-REPLAY-before-A,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-ECONOMY-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-REPLAY-before-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-ECONOMY-C,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-REPLAY-before-C,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-SEARCH-before-A-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-CHAT-before-A,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-SEARCH-before-B-A,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-CHAT-before-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-INVITE-LIST-before-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,RT-RECEIVE,NOT RUN,logs/qa-c-d2.json,native socket subscription not confirmed for all actors
+D2,BLOCK-ORDINARY-A-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-PERSISTENCE,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-SEARCH-after-A-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-SEARCH-after-control-A-C,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-NEW-MESSAGE-ui-A,PASS,logs/qa-c-d2.json,Disabled UI / zero sends only; service refusal not tested.
+D2,BLOCK-OLD-MESSAGES-A,FAIL,logs/qa-c-d2.json,"Old row readable for participant at native API, absent in original conversation UI."
+D2,BLOCK-SEARCH-after-B-A,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-NEW-MESSAGE-ui-B,PASS,logs/qa-c-d2.json,Disabled UI / zero sends only; service refusal not tested.
+D2,BLOCK-OLD-MESSAGES-B,FAIL,logs/qa-c-d2.json,"Old row readable for participant at native API, absent in original conversation UI."
+D2,BLOCK-INVITE-LIST-after-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,BLOCK-NEW-INVITE,NOT RUN,logs/qa-c-d2.json,No reachable normal invite action for disconnected pair in this scoped Friends runtime. No forced request; pending invite list and DB cancellation checked separately.
+D2,D2-REPLAY-after-A,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-REPLAY-after-B,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-REPLAY-after-C,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-LOGOUT-A,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,D2-SHOP-GUEST-after-logout,PASS,logs/qa-c-d2.json,Verified within the stated scope.
+D2,RT-SWITCH,NOT RUN,logs/qa-c-d2.json,real subscription or ordinary logout unavailable
+D2,RT-RECONNECT,NOT RUN,logs/qa-c-d2.json,real subscription or ordinary logout unavailable
+D2-Realtime,RT-RECEIVE-corrected-followup,PASS,logs/qa-c-realtime-only.json,Verified within the stated scope.
+D2-Realtime,RT-SWITCH-followup,PASS,logs/qa-c-realtime-only.json,Verified within the stated scope.
+D2-Realtime,RT-RECONNECT-followup,PASS,logs/qa-c-realtime-only.json,Verified within the stated scope.

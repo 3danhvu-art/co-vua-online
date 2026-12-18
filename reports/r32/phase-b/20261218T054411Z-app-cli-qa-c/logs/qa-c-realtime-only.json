@@ -1,0 +1,61 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "accounts": 3,
+    "realtimeInitialRecipients": 1,
+    "unrelatedControls": 2,
+    "ordinaryAccountSwitches": 1,
+    "reconnects": 1,
+    "canaryEvents": 3
+  },
+  "checks": [
+    {
+      "id": "RT-RECEIVE-corrected",
+      "layer": "Native Realtime",
+      "status": "PASS",
+      "target": "B",
+      "delivered": {
+        "A": 0,
+        "B": 1,
+        "C": 0
+      },
+      "evidence": "native websocket postgres_changes, no poll"
+    },
+    {
+      "id": "RT-SWITCH",
+      "layer": "Native Realtime",
+      "status": "PASS",
+      "currentAccount": "C",
+      "switchedContextRecipientCount": 1,
+      "oldAccountEventCount": 0
+    },
+    {
+      "id": "RT-RECONNECT",
+      "layer": "Native Realtime",
+      "status": "PASS",
+      "newSubscriptionConfirmed": true,
+      "method": "ordinary browser offline/online and navigation; acknowledgement, not replay of missed events"
+    }
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "realtimeReady": {
+    "confirmed": true,
+    "channels": {
+      "A": {
+        "opened": 1,
+        "subscribed": 2
+      },
+      "B": {
+        "opened": 1,
+        "subscribed": 2
+      },
+      "C": {
+        "opened": 1,
+        "subscribed": 2
+      }
+    }
+  },
+  "finished": true
+}

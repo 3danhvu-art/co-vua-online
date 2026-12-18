@@ -1,0 +1,375 @@
+{
+  "webTree": "9488e6029a32b4801474292bf529146c6e0e7b11",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "accounts": 3,
+    "initialGuest": 1,
+    "blockPairs": 1,
+    "controls": 1,
+    "normalBlockWrites": 1,
+    "shopChecks": 3,
+    "realtimeCanaries": 3
+  },
+  "checks": [
+    {
+      "id": "D2-SHOP-GUEST-clean",
+      "layer": "App and service",
+      "status": "PASS",
+      "terminal": "login",
+      "loadingObserved": true,
+      "balanceVisible": false,
+      "privateRequests": 0
+    },
+    {
+      "id": "D2-LOGIN-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A"
+    },
+    {
+      "id": "D2-LOGIN-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B"
+    },
+    {
+      "id": "D2-LOGIN-C",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "C"
+    },
+    {
+      "id": "D2-ECONOMY-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A",
+      "correctOwnBalance": true,
+      "ledgerHttp": 200,
+      "ownLedgerMatched": true,
+      "uiLedgerRows": 1,
+      "ownedItemInLocker": true,
+      "nativeOwnOnly": true,
+      "nativeItemRows": 1,
+      "nativeSkinRows": 1
+    },
+    {
+      "id": "D2-REPLAY-before-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A",
+      "db": {
+        "rowCount": 1,
+        "fieldCount": 28,
+        "opponentProjectionFields": 2,
+        "hasPrivateEconomyField": false,
+        "reviewMetadataCount": 13
+      },
+      "historyNameElo": true,
+      "replayOpened": true,
+      "privateMarkerCount": 0
+    },
+    {
+      "id": "D2-ECONOMY-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "correctOwnBalance": true,
+      "ledgerHttp": 200,
+      "ownLedgerMatched": true,
+      "uiLedgerRows": 1,
+      "ownedItemInLocker": false,
+      "nativeOwnOnly": true,
+      "nativeItemRows": 0,
+      "nativeSkinRows": 0
+    },
+    {
+      "id": "D2-REPLAY-before-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "db": {
+        "rowCount": 1,
+        "fieldCount": 28,
+        "opponentProjectionFields": 2,
+        "hasPrivateEconomyField": false,
+        "reviewMetadataCount": 13
+      },
+      "historyNameElo": true,
+      "replayOpened": true,
+      "privateMarkerCount": 0
+    },
+    {
+      "id": "D2-ECONOMY-C",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "C",
+      "correctOwnBalance": true,
+      "ledgerHttp": 200,
+      "ownLedgerMatched": true,
+      "uiLedgerRows": 1,
+      "ownedItemInLocker": false,
+      "nativeOwnOnly": true,
+      "nativeItemRows": 0,
+      "nativeSkinRows": 0
+    },
+    {
+      "id": "D2-REPLAY-before-C",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "C",
+      "db": {
+        "rowCount": 0
+      },
+      "uiGameCards": 0,
+      "replayEntryAvailable": false
+    },
+    {
+      "id": "BLOCK-SEARCH-before-A-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A",
+      "target": "B",
+      "http": 200,
+      "targetReturned": true,
+      "targetVisible": true,
+      "resultCount": 1
+    },
+    {
+      "id": "BLOCK-CHAT-before-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A",
+      "http": 200,
+      "rows": 1,
+      "oldMessagesVisible": 1,
+      "composerVisible": true
+    },
+    {
+      "id": "BLOCK-SEARCH-before-B-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "target": "A",
+      "http": 200,
+      "targetReturned": true,
+      "targetVisible": true,
+      "resultCount": 1
+    },
+    {
+      "id": "BLOCK-CHAT-before-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "http": 200,
+      "rows": 1,
+      "oldMessagesVisible": 1,
+      "composerVisible": true
+    },
+    {
+      "id": "BLOCK-INVITE-LIST-before-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "http": 200,
+      "pendingCount": 1
+    },
+    {
+      "id": "RT-RECEIVE",
+      "layer": "Native Realtime",
+      "status": "NOT RUN",
+      "reason": "native socket subscription not confirmed for all actors"
+    },
+    {
+      "id": "BLOCK-ORDINARY-A-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "http": 204,
+      "serviceWrites": 1
+    },
+    {
+      "id": "BLOCK-PERSISTENCE",
+      "layer": "App and service",
+      "status": "PASS",
+      "retainedMessageCount": 1,
+      "cancelledOldInviteCount": 1,
+      "blockCount": 1,
+      "friendshipCount": 0,
+      "retainedGameCount": 1
+    },
+    {
+      "id": "BLOCK-SEARCH-after-A-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A",
+      "target": "B",
+      "http": 200,
+      "targetReturned": false,
+      "targetVisible": false,
+      "resultCount": 0
+    },
+    {
+      "id": "BLOCK-SEARCH-after-control-A-C",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A",
+      "target": "C",
+      "http": 200,
+      "targetReturned": true,
+      "targetVisible": true,
+      "resultCount": 1
+    },
+    {
+      "id": "BLOCK-NEW-MESSAGE-ui-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A",
+      "composerVisible": false,
+      "clientWrites": 0,
+      "backendRefusal": "not exercised; did not force a disabled action"
+    },
+    {
+      "id": "BLOCK-OLD-MESSAGES-A",
+      "layer": "App and service",
+      "status": "FAIL",
+      "actor": "A",
+      "http": 200,
+      "nativeReadableRows": 1,
+      "uiOldMessageCount": 0,
+      "previousNormalChatLink": true
+    },
+    {
+      "id": "BLOCK-SEARCH-after-B-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "target": "A",
+      "http": 200,
+      "targetReturned": false,
+      "targetVisible": false,
+      "resultCount": 0
+    },
+    {
+      "id": "BLOCK-NEW-MESSAGE-ui-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "composerVisible": false,
+      "clientWrites": 0,
+      "backendRefusal": "not exercised; did not force a disabled action"
+    },
+    {
+      "id": "BLOCK-OLD-MESSAGES-B",
+      "layer": "App and service",
+      "status": "FAIL",
+      "actor": "B",
+      "http": 200,
+      "nativeReadableRows": 1,
+      "uiOldMessageCount": 0,
+      "previousNormalChatLink": true
+    },
+    {
+      "id": "BLOCK-INVITE-LIST-after-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "http": 200,
+      "pendingCount": 0
+    },
+    {
+      "id": "BLOCK-NEW-INVITE",
+      "layer": "App and service",
+      "status": "NOT RUN",
+      "reason": "No reachable normal invite action for disconnected pair in this scoped Friends runtime. No forced request; pending invite list and DB cancellation checked separately."
+    },
+    {
+      "id": "D2-REPLAY-after-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "A",
+      "db": {
+        "rowCount": 1,
+        "fieldCount": 28,
+        "opponentProjectionFields": 2,
+        "hasPrivateEconomyField": false,
+        "reviewMetadataCount": 13
+      },
+      "historyNameElo": true,
+      "replayOpened": true,
+      "privateMarkerCount": 0
+    },
+    {
+      "id": "D2-REPLAY-after-B",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "B",
+      "db": {
+        "rowCount": 1,
+        "fieldCount": 28,
+        "opponentProjectionFields": 2,
+        "hasPrivateEconomyField": false,
+        "reviewMetadataCount": 13
+      },
+      "historyNameElo": true,
+      "replayOpened": true,
+      "privateMarkerCount": 0
+    },
+    {
+      "id": "D2-REPLAY-after-C",
+      "layer": "App and service",
+      "status": "PASS",
+      "actor": "C",
+      "db": {
+        "rowCount": 0
+      },
+      "uiGameCards": 0,
+      "replayEntryAvailable": false
+    },
+    {
+      "id": "D2-LOGOUT-A",
+      "layer": "App and service",
+      "status": "PASS",
+      "nativeLogout": true
+    },
+    {
+      "id": "D2-SHOP-GUEST-after-logout",
+      "layer": "App and service",
+      "status": "PASS",
+      "terminal": "login",
+      "loadingObserved": true,
+      "balanceVisible": false,
+      "privateRequests": 0
+    },
+    {
+      "id": "RT-SWITCH",
+      "layer": "Native Realtime",
+      "status": "NOT RUN",
+      "reason": "real subscription or ordinary logout unavailable"
+    },
+    {
+      "id": "RT-RECONNECT",
+      "layer": "Native Realtime",
+      "status": "NOT RUN",
+      "reason": "real subscription or ordinary logout unavailable"
+    }
+  ],
+  "chromeVersion": "159.0.8154.60",
+  "realtimeReady": {
+    "confirmed": false,
+    "channels": {
+      "A": {
+        "opened": 10,
+        "subscribed": 0
+      },
+      "B": {
+        "opened": 9,
+        "subscribed": 0
+      },
+      "C": {
+        "opened": 7,
+        "subscribed": 0
+      }
+    }
+  },
+  "finished": true
+}

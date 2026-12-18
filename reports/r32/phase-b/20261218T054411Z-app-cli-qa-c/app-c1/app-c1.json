@@ -1,0 +1,785 @@
+{
+  "plan": "APP-C1 fixed one 390x844 vi and one 320x640 de; no checkout cases; Windows Chrome headless + real GoTrue/PostgREST/DB34",
+  "coordinator": "4be0b51d8758abff82efe548fafcc9bdf9e7ae71",
+  "webTree": "5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7",
+  "webSubtree": "b507862b3dff3222fcea45601e7ab9fa4522aad8",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "matrix": [
+    {
+      "id": "vi390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "locale": "vi",
+      "stage": "complete",
+      "status": "FAIL",
+      "images": [
+        "vi390-terms-open.png",
+        "vi390-after-recheck.png",
+        "vi390-opener-focus.png"
+      ],
+      "imageMissing": [],
+      "documentLang": "vi",
+      "offer": {
+        "kind": "chest",
+        "tier": "common",
+        "price": 5000
+      },
+      "tabToOpener": 18,
+      "quote": {
+        "kind": "chest",
+        "price": 5000,
+        "itemType": "common",
+        "poolCount": 1,
+        "possibleCount": 4,
+        "ownedCount": 4,
+        "oddsKeys": [
+          "board",
+          "frame",
+          "pieces",
+          "set"
+        ]
+      },
+      "validityRemainingMs": 119955,
+      "beforeOpen": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "later"
+      },
+      "beforeOpenAtMs": 144,
+      "steps": [
+        {
+          "key": "Tab",
+          "atMs": 157,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "confirm"
+        },
+        {
+          "key": "Tab",
+          "atMs": 171,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 211,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 248,
+          "dialog": true,
+          "termsNode": 3,
+          "detailsNode": 4,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "summary"
+        }
+      ],
+      "atSummary": {
+        "dialog": true,
+        "termsNode": 3,
+        "detailsNode": 4,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "immediateAfterEnter": {
+        "dialog": true,
+        "termsNode": 3,
+        "detailsNode": 4,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "observedOpen": {
+        "dialog": true,
+        "termsNode": 3,
+        "detailsNode": 4,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "observedOpenAtMs": 285,
+      "afterRecheck": {
+        "dialog": true,
+        "termsNode": 5,
+        "detailsNode": 6,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "body"
+      },
+      "trace": [
+        {
+          "atMs": 1,
+          "dialog": false,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": null,
+          "focus": "outside"
+        },
+        {
+          "atMs": 29,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 29,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "atMs": 88,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "later"
+        },
+        {
+          "atMs": 148,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 149,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "confirm"
+        },
+        {
+          "atMs": 158,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 180,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 222,
+          "dialog": true,
+          "termsNode": 3,
+          "detailsNode": 4,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 238,
+          "dialog": true,
+          "termsNode": 3,
+          "detailsNode": 4,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "summary"
+        },
+        {
+          "atMs": 255,
+          "dialog": true,
+          "termsNode": 3,
+          "detailsNode": 4,
+          "open": true,
+          "buyDisabled": false,
+          "focus": "summary"
+        },
+        {
+          "atMs": 18666,
+          "dialog": true,
+          "termsNode": 3,
+          "detailsNode": 4,
+          "open": true,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 18671,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 18711,
+          "dialog": true,
+          "termsNode": 5,
+          "detailsNode": 6,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        }
+      ],
+      "modeNetwork": [
+        {
+          "phase": "request",
+          "atMs": 191
+        },
+        {
+          "phase": "response",
+          "atMs": 219,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        },
+        {
+          "phase": "request",
+          "atMs": 18671
+        },
+        {
+          "phase": "response",
+          "atMs": 18713,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        }
+      ],
+      "quoteTraffic": [
+        {
+          "atMs": 84,
+          "http": 200
+        }
+      ],
+      "replacement": true,
+      "quoteStillValid": true,
+      "dismissBefore": {
+        "dialog": true,
+        "termsNode": 5,
+        "detailsNode": 6,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "body"
+      },
+      "immediateOpenerFocus": true,
+      "settledOpenerFocus": true,
+      "economic": {
+        "quotes": 1,
+        "writeRequests": 0,
+        "wallet": 60000,
+        "purchaseOrRefundRows": 0
+      },
+      "finding": "Observed open terms did not persist through successful recheck or Escape failed to restore focus."
+    },
+    {
+      "id": "de320",
+      "viewport": {
+        "width": 320,
+        "height": 640
+      },
+      "locale": "de",
+      "stage": "complete",
+      "status": "FAIL",
+      "images": [
+        "de320-terms-open.png",
+        "de320-after-recheck.png",
+        "de320-opener-focus.png"
+      ],
+      "imageMissing": [],
+      "documentLang": "de",
+      "offer": {
+        "kind": "chest",
+        "tier": "common",
+        "price": 5000
+      },
+      "tabToOpener": 17,
+      "quote": {
+        "kind": "chest",
+        "price": 5000,
+        "itemType": "common",
+        "poolCount": 1,
+        "possibleCount": 4,
+        "ownedCount": 4,
+        "oddsKeys": [
+          "board",
+          "frame",
+          "pieces",
+          "set"
+        ]
+      },
+      "validityRemainingMs": 119951,
+      "beforeOpen": {
+        "dialog": true,
+        "termsNode": 1,
+        "detailsNode": 2,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "later"
+      },
+      "beforeOpenAtMs": 201,
+      "steps": [
+        {
+          "key": "Tab",
+          "atMs": 210,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "confirm"
+        },
+        {
+          "key": "Tab",
+          "atMs": 234,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 256,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 267,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "key": "Tab",
+          "atMs": 275,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 289,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "key": "Tab",
+          "atMs": 320,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 336,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "key": "Tab",
+          "atMs": 346,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 385,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "key": "Tab",
+          "atMs": 419,
+          "dialog": true,
+          "termsNode": 5,
+          "detailsNode": 6,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "summary"
+        }
+      ],
+      "atSummary": {
+        "dialog": true,
+        "termsNode": 5,
+        "detailsNode": 6,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "immediateAfterEnter": {
+        "dialog": true,
+        "termsNode": 5,
+        "detailsNode": 6,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "observedOpen": {
+        "dialog": true,
+        "termsNode": 5,
+        "detailsNode": 6,
+        "open": true,
+        "buyDisabled": false,
+        "focus": "summary"
+      },
+      "observedOpenAtMs": 471,
+      "afterRecheck": {
+        "dialog": true,
+        "termsNode": 7,
+        "detailsNode": 8,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "body"
+      },
+      "trace": [
+        {
+          "atMs": 0,
+          "dialog": false,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": null,
+          "focus": "outside"
+        },
+        {
+          "atMs": 31,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 32,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "atMs": 103,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "later"
+        },
+        {
+          "atMs": 204,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 205,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "confirm"
+        },
+        {
+          "atMs": 214,
+          "dialog": true,
+          "termsNode": 1,
+          "detailsNode": 2,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 240,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 263,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "atMs": 270,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 284,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "atMs": 312,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 328,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "later"
+        },
+        {
+          "atMs": 339,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 352,
+          "dialog": true,
+          "termsNode": 3,
+          "detailsNode": 4,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 368,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 396,
+          "dialog": true,
+          "termsNode": 5,
+          "detailsNode": 6,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 411,
+          "dialog": true,
+          "termsNode": 5,
+          "detailsNode": 6,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "summary"
+        },
+        {
+          "atMs": 436,
+          "dialog": true,
+          "termsNode": 5,
+          "detailsNode": 6,
+          "open": true,
+          "buyDisabled": false,
+          "focus": "summary"
+        },
+        {
+          "atMs": 18565,
+          "dialog": true,
+          "termsNode": 5,
+          "detailsNode": 6,
+          "open": true,
+          "buyDisabled": false,
+          "focus": "body"
+        },
+        {
+          "atMs": 18568,
+          "dialog": true,
+          "termsNode": null,
+          "detailsNode": null,
+          "open": null,
+          "buyDisabled": true,
+          "focus": "body"
+        },
+        {
+          "atMs": 18581,
+          "dialog": true,
+          "termsNode": 7,
+          "detailsNode": 8,
+          "open": false,
+          "buyDisabled": false,
+          "focus": "body"
+        }
+      ],
+      "modeNetwork": [
+        {
+          "phase": "request",
+          "atMs": 246
+        },
+        {
+          "phase": "request",
+          "atMs": 288
+        },
+        {
+          "phase": "response",
+          "atMs": 309,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        },
+        {
+          "phase": "request",
+          "atMs": 334
+        },
+        {
+          "phase": "response",
+          "atMs": 335,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        },
+        {
+          "phase": "response",
+          "atMs": 353,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        },
+        {
+          "phase": "request",
+          "atMs": 375
+        },
+        {
+          "phase": "response",
+          "atMs": 395,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        },
+        {
+          "phase": "request",
+          "atMs": 18566
+        },
+        {
+          "phase": "response",
+          "atMs": 18581,
+          "http": 200,
+          "mode": "quoted_only",
+          "revision": 1
+        }
+      ],
+      "quoteTraffic": [
+        {
+          "atMs": 97,
+          "http": 200
+        }
+      ],
+      "replacement": true,
+      "quoteStillValid": true,
+      "dismissBefore": {
+        "dialog": true,
+        "termsNode": 7,
+        "detailsNode": 8,
+        "open": false,
+        "buyDisabled": false,
+        "focus": "body"
+      },
+      "immediateOpenerFocus": true,
+      "settledOpenerFocus": true,
+      "economic": {
+        "quotes": 1,
+        "writeRequests": 0,
+        "wallet": 60000,
+        "purchaseOrRefundRows": 0
+      },
+      "finding": "Observed open terms did not persist through successful recheck or Escape failed to restore focus."
+    }
+  ],
+  "modeRevision": 1,
+  "chrome": "159.0.8154.60",
+  "execution": "COMPLETED"
+}

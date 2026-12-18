@@ -1,0 +1,15 @@
+87e484caaf86c24cae73c610b2c33c3c23acd2233fd4ebdf9e8ea8532b2c9c85  ./app-c1/SHA256SUMS
+66759a520af1e9bee5d4c40d226db3717ee1828c31b625da77e42375905b5c06  ./app-c1/app-c1.json
+09340d0fcf48df855a5d83d43beefe27305a4728df73f4dbc00bd49de8de731b  ./app-c1/build-proposal.txt
+deda15da9b571eb598a9dfc68042cc47830d2556609da4ac9a0d608e2efe4459  ./app-c1/de320-after-recheck.png
+3f7567e323cc523fe8d765ee5e0852cf222c04a57769989910a6c5758a37f5bf  ./app-c1/de320-opener-focus.png
+cfab426a1276591ea051f7111afeed45c67d761fa96d45f7ee6989257df8f77e  ./app-c1/de320-terms-open.png
+36b8cfa5bef3b563a943e2514189d6cb3b09aa7899ded9cd60a092510f2a3d91  ./app-c1/plan.txt
+4a52a33755f48c7815bd3cb37bc20db889cf72d6fc1ebd268d867e6245ebc867  ./app-c1/vi390-after-recheck.png
+44de448c4b6097ee51259cd31b1c8f708383c82d89300962f2e6eb67f9a5b156  ./app-c1/vi390-opener-focus.png
+63df10fddc75d1672539c7a0bfa43dde31794b2b97b8d7bb3e389f403bb17601  ./app-c1/vi390-terms-open.png
+34fff775c12d87a34ee931e38bc2db6407e0bc2060be7a45fc0c1da7179db6b7  ./logs/isolation-and-setup.md
+cf80a7dd52fc6b0f46f9f422f76def5a03da0b7bd7ff8efed9c9e91dc687d52b  ./logs/qa-c-d2.json
+fc12d834e62cd8b27dce2a544c5880fb2894f47eca56429a5ecd80d43645fe0b  ./logs/qa-c-realtime-only.json
+cfd6428afb5a232ecabb42fe61c2d0a493ba833edf46fd258df5f23d2a15a0fe  ./matrix.csv
+777c9d9abaf6d3966124e0a7f8ce7e0b76da446a8adb25cceedda9b13c5936bf  ./report.md
