@@ -93,6 +93,8 @@ export type WeirdState = {
   labPortal?: PortalLab;
   /** Thẻ bài; null khi ván không có bộ bài. */
   cards: Cards | null;
+  /** Phiên bản luật mới; vắng = luật cũ. Chỉ đặt qua newWeirdGame. */
+  ruleset?: 4;
 };
 
 /** Ability được lắp và chưa kích hoạt. */

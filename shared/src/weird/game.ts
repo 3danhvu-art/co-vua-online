@@ -52,7 +52,7 @@ export const isGhostActive = (state: WeirdState): boolean => {
 
 /** Khoá thế cờ theo luật thật (cả ability đã dùng / đã lộ, bộ đếm, nước thêm); ô qua đường chỉ tính khi có tốt ăn được. */
 function positionKey(state: WeirdState): string {
-  const { board, turn, castling, ep, extra, weather, cards } = state;
+  const { board, turn, castling, ep, extra, weather, cards, ruleset } = state;
   const cells = board.map((p) =>
     p
       ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.labPillarAge!==undefined?'~P'+p.labPillarAge:''}${(p.snowDeficit || p.snowRapid || p.snowFrozen) ? `^S${p.snowDeficit??0}.${p.snowRapid??0}.${p.snowFrozen?1:0}.${p.snowRapidAt===weather?.ply?1:0}` : ''}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
@@ -65,7 +65,7 @@ function positionKey(state: WeirdState): string {
   const gate = state.labPortal;
   const gateKey = gate && (gate.left>0 || gate.pending || gate.hold) ? JSON.stringify([gate.pairs,gate.left,gate.rng,!!gate.pending,!!gate.mirrored,gate.hold]) : undefined;
   const disease = state.labDisease?.tiles.map(t => `${t.kind}:${t.square}:${t.left}`).sort().join(';');
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards), ...(weather?.thirdCrushed ? ['~R'+weather.thirdCrushed] : []), ...(weather?.thirdTrial ? ['~T'+JSON.stringify(weather.thirdTrial)] : []), ...(disease ? [disease] : []), ...(gateKey ? [gateKey] : [])].join(' ');
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards), ...(weather?.thirdCrushed ? ['~R'+weather.thirdCrushed] : []), ...(weather?.thirdTrial ? ['~T'+JSON.stringify(weather.thirdTrial)] : []), ...(disease ? [disease] : []), ...(gateKey ? [gateKey] : []), ...(ruleset ? ['~V' + ruleset] : [])].join(' ');
 }
 
 /** Phần bài của khoá thế cờ: tay, chờ, số lá còn trong bộ, số lá đã đánh, năng lượng, đã đánh lá lượt này, sương, pha đi giả, phục sinh. */
@@ -96,7 +96,7 @@ export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[
 export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
 /** decks: bộ bài hai bên (cần seed); không truyền thì ván không có bài. */
-export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion } = {}): WeirdState {
+export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; ruleset?: 4 } = {}): WeirdState {
   if (options.decks && options.seed === undefined) throw new Error('Ván có bộ bài cần hạt giống (seed).');
   const abilities = (id: string) => {
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
@@ -112,6 +112,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
     extra: null,
     weather: options.seed === undefined ? null : initWeather(options.seed),
     cards: options.decks && options.seed !== undefined ? initCards(options.decks, options.seed, options.cardRules) : null,
+    ...(options.ruleset === 4 ? { ruleset: 4 as const } : {}),
   });
 }
 
