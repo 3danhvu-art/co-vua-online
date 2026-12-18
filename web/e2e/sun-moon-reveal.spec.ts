@@ -1,8 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 const lab = '/qa/nhat-nguyet/';
 const route = '/events/sun-moon-launch';
 const draw = 'Quay 1 Sao thử';
+const skip = 'Bỏ qua';
+const returnButton = (modal: Locator) => modal.getByTestId('sun-moon-reveal-return');
+
+async function expectCover(modal: Locator) {
+  // Verify the native top-layer backdrop/interaction fills the viewport,
+  // independent of the contained 16:9 art in a tall orientation.
+  expect(await modal.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return [rect.x, rect.y, rect.width - innerWidth, rect.height - innerHeight]
+      .every(delta => Math.abs(delta) < 1);
+  })).toBe(true);
+}
 
 for (const [side, time] of [['sun', 3.7], ['moon', 4.3]] as const) {
   test(side + ': media cue, centred overlay and silent looping handoff on the real player route', async ({ page }) => {
@@ -25,16 +37,20 @@ for (const [side, time] of [['sun', 3.7], ['moon', 4.3]] as const) {
     const modal = page.getByRole('dialog');
     await expect(modal).toHaveAttribute('data-banner', side);
     expect(await modal.evaluate(el => el.matches(':modal'))).toBe(true);
+    await expectCover(modal);
+    await expect(modal.getByRole('button')).toHaveCount(1);
+    await expect(modal.getByRole('button', {name:skip, exact:true})).toBeVisible();
+    await expect(returnButton(modal)).toHaveCount(0);
     const opener = modal.locator('video:not([loop])');
     await expect.poll(() => opener.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
     await opener.evaluate((el: HTMLVideoElement, at) => { el.pause(); el.currentTime = at - .1; }, time);
     await expect(opener).toHaveJSProperty('volume', .4);
-    await modal.getByRole('button', {name:'Tắt âm thanh'}).click();
-    await expect(opener).toHaveJSProperty('muted', true);
     const prize = modal.locator('.wcsm-prize');
     await expect(prize).toHaveCount(0);
     await opener.evaluate((el: HTMLVideoElement, at) => { el.currentTime = at + .05; }, time);
     await expect(prize).toBeVisible();
+    await expect(modal.getByRole('button', {name:skip, exact:true})).toBeVisible();
+    await expect(returnButton(modal)).toHaveCount(0);
     const result = await modal.getByRole('status').innerText();
     expect(result).toBeTruthy();
     await opener.evaluate((el: HTMLVideoElement) => el.play());
@@ -59,7 +75,10 @@ for (const [side, time] of [['sun', 3.7], ['moon', 4.3]] as const) {
     expect(Math.abs((item.y + item.height / 2 - film.y) / film.height - .4852)).toBeLessThan(.001);
     expect(item.width / film.width).toBeLessThanOrEqual(.2251);
     expect(item.height / film.height).toBeLessThanOrEqual(.3038);
-    await page.keyboard.press('Escape');
+    await expectCover(modal);
+    await expect(returnButton(modal)).toBeVisible();
+    await expect(modal.getByRole('button')).toHaveCount(1);
+    await page.mouse.click(4, page.viewportSize()!.height - 4);
     await expect(modal).toHaveCount(0);
     await expect(panel.locator('.wcsm-actions button:enabled')).toBeFocused();
     await expect(panel.getByRole('status')).toContainText(result);
@@ -88,7 +107,7 @@ test('rejected playback falls back to the committed result and a duplicate refun
       await expect(modal.locator('.wcsm-prize')).toHaveText('+30');
       await expect(modal.getByRole('status')).toContainText('Trùng: hoàn 30 Ấn cùng tuyến');
     }
-    await modal.getByRole('button', {name:'Đóng'}).click();
+    await returnButton(modal).click();
     await expect(roll).toBeFocused();
   }
   await expect(page.locator('[data-balance=sun]')).toHaveText('Nhật80 Ấn · 59 Sao');
@@ -104,11 +123,12 @@ test('autoplay denial retries muted; skipping and Escape never spend extra Stars
   await page.goto(lab);
   const modal = page.getByRole('dialog');
   await page.getByRole('button', {name:draw}).click();
-  await expect(modal.getByRole('button', {name:'Bật âm thanh'})).toBeVisible();
+  await expect(modal.getByRole('button')).toHaveCount(1);
   await expect(modal.locator('video:not([loop])')).toHaveJSProperty('muted', true);
   await modal.getByRole('button', {name:'Bỏ qua'}).click();
-  await expect(modal).toHaveAttribute('data-phase', 'still');
-  await expect(modal.locator('video')).toHaveCount(0);
+  await expect(modal).toHaveAttribute('data-phase', /^(loop|still)$/);
+  await expect(modal.locator('video:not([loop])')).toHaveCount(0);
+  await expect(returnButton(modal)).toBeVisible();
   const result = await modal.getByRole('status').innerText();
   await page.keyboard.press('Escape');
   await expect(page.locator('.wcsm-feedback')).toContainText(result);
@@ -128,7 +148,8 @@ test('disabled SFX stays silent; Escape first reveals, then dismisses the same r
   await expect(modal.locator('video:not([loop])')).toHaveJSProperty('muted', true);
   await expect(modal.getByRole('button')).toHaveCount(1);
   await page.keyboard.press('Escape');
-  await expect(modal).toHaveAttribute('data-phase', 'still');
+  await expect(modal).toHaveAttribute('data-phase', /^(loop|still)$/);
+  await expect(returnButton(modal)).toBeFocused();
   const result = await modal.getByRole('status').innerText();
   await page.keyboard.press('Escape');
   await expect(roll).toBeFocused();
@@ -156,6 +177,64 @@ test('reduced motion: localized instant result, no MP4 request even on a narrow 
   await expect(modal.locator('video')).toHaveCount(0);
   await expect(modal.locator('.wcsm-prize')).toBeVisible();
   await expect(modal.getByRole('status')).not.toBeEmpty();
-  await expect(modal.getByRole('button', {name:'Schließen'})).toBeInViewport();
+  await expectCover(modal);
+  await expect(returnButton(modal)).toBeInViewport();
+  await expect(returnButton(modal)).not.toHaveAccessibleName('Chạm vào màn hình để quay lại');
   expect(requests.map(url => url.split('/').pop())).toEqual(['sun-end.webp']);
+  await page.mouse.click(4, 4);
+  await expect(modal).toHaveCount(0);
+});
+
+
+test.describe('touch controls', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 670 } });
+
+  for (const when of ['before cue', 'after cue'] as const) {
+    test(when + ': Skip reveals the same reward; a second tap returns without another draw', async ({ page }) => {
+      // Keep the clock deterministic while exercising the real dialog and pointer controls.
+      await page.addInitScript(() => {
+        localStorage.setItem('wc-locale', 'vi');
+        localStorage.setItem('wc-settings', JSON.stringify({ motion: 'full' }));
+        HTMLMediaElement.prototype.play = () => Promise.resolve();
+      });
+      // Hold media requests until the Skip interaction so native buffering neither
+      // reaches the cue by itself nor triggers the fallback on codec-limited CI.
+      await page.route('**/sun-*.mp4', () => {});
+      await page.goto(lab);
+      const roll = page.getByRole('button', {name:draw});
+      // Pin the sampled value so we can assert the same specific reward end to end.
+      await roll.evaluate((button: HTMLButtonElement) => {
+        const random = Math.random;
+        Math.random = () => .99;
+        try { button.click(); } finally { Math.random = random; }
+      });
+      const modal = page.getByRole('dialog');
+      await expectCover(modal);
+      const status = modal.getByRole('status');
+      if (when === 'after cue') {
+        await modal.locator('video:not([loop])').evaluate(el => {
+          Object.defineProperty(el, 'currentTime', {configurable:true, value:3.8});
+          el.dispatchEvent(new Event('timeupdate', { bubbles: true }));
+        });
+        await expect(status).toContainText('Bộ trang phục Ngày');
+      } else {
+        await expect(modal.locator('.wcsm-prize')).toHaveCount(0);
+        await expect(returnButton(modal)).toHaveCount(0);
+        await page.touchscreen.tap(5, 6);
+        await expect(modal).toHaveAttribute('data-phase', 'open');
+      }
+      await modal.getByRole('button', {name:skip, exact:true}).tap();
+      await expect(modal).toHaveAttribute('data-phase', /^(loop|still)$/);
+      await expect(modal.locator('video:not([loop])')).toHaveCount(0);
+      await expect(status).toContainText('Bộ trang phục Ngày');
+      await expect(returnButton(modal)).toBeVisible();
+      // Touch the opposite edge, not the hint text or the reward.
+      await page.touchscreen.tap(page.viewportSize()!.width - 5, 6);
+      await expect(modal).toHaveCount(0);
+      await expect(roll).toBeFocused();
+      await expect(page.locator('.wcsm-feedback')).toContainText('Bộ trang phục Ngày');
+      await expect(page.locator('[data-balance=sun]')).toHaveText('Nhật50 Ấn · 60 Sao');
+      await expect(page.getByText('Đã quay: 1')).toBeVisible();
+    });
+  }
 });
