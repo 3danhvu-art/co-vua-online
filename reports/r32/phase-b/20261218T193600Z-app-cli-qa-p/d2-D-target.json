@@ -1,0 +1,91 @@
+{
+  "tree": "1881ddb9010ba55fa9bc083e08b589602a8de653",
+  "started": "2026-12-18T19:45:09.918Z",
+  "checks": [
+    {
+      "id": "qa-schema",
+      "status": "PASS"
+    },
+    {
+      "id": "A-history",
+      "status": "PASS",
+      "http": 200,
+      "rows": 2,
+      "nativeFields": 15,
+      "sideProfiles": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "projection": [
+        "id",
+        "white_id",
+        "moves",
+        "winner",
+        "reason",
+        "white_before",
+        "white_after",
+        "black_before",
+        "black_after",
+        "finished_at",
+        "rated",
+        "integrity_reason",
+        "time_control",
+        "white:profiles!games_white_id_fkey(display_name)",
+        "black:profiles!games_black_id_fkey(display_name)"
+      ]
+    },
+    {
+      "id": "A-projection-shape",
+      "status": "PASS"
+    },
+    {
+      "id": "A-replay-0",
+      "status": "PASS",
+      "finalSan": "Nf3",
+      "terminalNavDisabled": true,
+      "boardVisible": true,
+      "finalMoveText": true
+    },
+    {
+      "id": "A-replay-1",
+      "status": "PASS",
+      "finalSan": "e6",
+      "terminalNavDisabled": true,
+      "boardVisible": true,
+      "finalMoveText": true
+    }
+  ],
+  "schema": {
+    "requiredPresent": [
+      "id",
+      "white_id",
+      "moves",
+      "winner",
+      "reason",
+      "white_before",
+      "white_after",
+      "black_before",
+      "black_after",
+      "finished_at",
+      "rated",
+      "integrity_reason",
+      "time_control"
+    ],
+    "fks": [
+      "games_black_id_fkey->profiles",
+      "games_white_id_fkey->profiles"
+    ],
+    "rlsAuthenticatedSelectAnonSelect": "t|t|f",
+    "source": "QA DB34 only"
+  },
+  "externalBlocked": 0,
+  "indexSha256": "6a51447e8a7570770934c81c38269a9fc83b832d742a794350f6feb11b607b8a",
+  "browser": "159.0.8154.60",
+  "finished": "2026-12-18T19:45:21.589Z"
+}

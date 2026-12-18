@@ -1,0 +1,84 @@
+{
+  "candidate": "878199a9e00e860bbc7dd23a552fb7eee5580b7f",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "chrome": "159.0.8154.60",
+  "checks": [
+    {
+      "id": "DB-fixtures",
+      "status": "PASS",
+      "ownerSnapshots": {
+        "A": {
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "puzzles": 1,
+          "lessons": 1,
+          "available": true
+        },
+        "B": {
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "puzzles": 2,
+          "lessons": 2,
+          "available": true
+        }
+      }
+    },
+    {
+      "id": "mixed-build-single-owner-read-only",
+      "status": "PASS",
+      "scope": "A only; clean old storage",
+      "layer": "Windows Chrome, baseline static files scoped to old tab via interception; real local Auth and REST; no mixed-account trial",
+      "oldDocumentLoads": 1,
+      "matchedHashedEntryLoads": 1,
+      "oldLessonButtons": 24,
+      "newLessonButtons": 24,
+      "dbUnchanged": true,
+      "writesAttempted": 0
+    },
+    {
+      "id": "fixed-owner-offline-then-reload",
+      "status": "PASS",
+      "writeAttempts": 0,
+      "chromeOffline": true,
+      "fixedCoursePageStillVisible": true,
+      "restAfterOnline": 200,
+      "scopeUnchanged": true,
+      "savedOffline": false
+    },
+    {
+      "id": "same-owner-read-delivery-delay",
+      "status": "PASS",
+      "http": 200,
+      "dbUnchanged": true,
+      "writeAttempts": 0,
+      "transport": "real QA REST, same owner, browser delayed response; not an old-account-after-switch test",
+      "delayMs": 809
+    },
+    {
+      "id": "old-build-reopen-same-owner-only",
+      "status": "PASS",
+      "oldDocumentLoads": 2,
+      "oldEntryLoads": 2,
+      "dbUnchanged": true,
+      "writeAttempts": 0,
+      "immutableStaticViaIntercept": true,
+      "doesNotProveSafeUnrestrictedRollback": true
+    }
+  ],
+  "writeEvidence": {
+    "forwarded": 0,
+    "refused": 0,
+    "attempts": 0
+  },
+  "delayedOwnWrite": null,
+  "completion": true,
+  "blockedAt": null
+}

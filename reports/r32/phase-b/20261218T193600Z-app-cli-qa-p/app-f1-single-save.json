@@ -1,0 +1,51 @@
+{
+  "candidate": "878199a9e00e860bbc7dd23a552fb7eee5580b7f",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "chrome": "159.0.8154.60",
+  "checks": [
+    {
+      "id": "DB-fixtures",
+      "status": "PASS",
+      "ownerSnapshots": {
+        "A": {
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "puzzles": 1,
+          "lessons": 1,
+          "available": true
+        },
+        "B": {
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "puzzles": 2,
+          "lessons": 2,
+          "available": true
+        }
+      }
+    },
+    {
+      "id": "LEGITIMATE-OWNER-SAVE",
+      "status": "PASS",
+      "nativeSavesForwarded": 1,
+      "expectedRowCount": 1,
+      "otherFixturesUnchanged": true,
+      "http": 201
+    }
+  ],
+  "writeEvidence": {
+    "forwarded": 1,
+    "refused": 0,
+    "attempts": 1
+  },
+  "delayedOwnWrite": null,
+  "completion": true,
+  "blockedAt": null
+}

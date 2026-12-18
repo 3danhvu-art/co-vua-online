@@ -1,0 +1,58 @@
+[
+  {
+    "pin": "44c5bfd4eee678dc72c8ff68023de2a7cd399f11",
+    "tree": "1881ddb9010ba55fa9bc083e08b589602a8de653",
+    "candidate": "D",
+    "patches": [
+      {
+        "blob": "670fa6914dfdeb0c93b51b5818c2a67df6324b27",
+        "file": "d2-history-projection-web.patch",
+        "sha256": "2e429fabb901f931ce0bd0b34e199490a25b6c4e2b6e6222c94980e3fc6a26ca"
+      },
+      {
+        "blob": "3e631548803472051ae30e3d7c9855da7ae8c868",
+        "file": "d2-history-projection-test-only.patch",
+        "sha256": "c54fe8d80b470266f12fd3d73f511c60e47db3aef36481d2d1612ce3a6f27f76"
+      }
+    ],
+    "base": "4213100d46a2c91ea1e4d76e1318ee072ba91161"
+  },
+  {
+    "pin": "44c5bfd4eee678dc72c8ff68023de2a7cd399f11",
+    "tree": "878199a9e00e860bbc7dd23a552fb7eee5580b7f",
+    "candidate": "F",
+    "patches": [
+      {
+        "blob": "26146c9f15a238c9be1cc0e0219d522885105494",
+        "file": "web-f1-learning-scope.patch",
+        "sha256": "797a39ef3947000a95ba3ae52e9fa0ee9247fa292473f0d39d6323ad822b0ace"
+      },
+      {
+        "blob": "76299e9dd93626adabf97dbcf2570b2cd8d54e04",
+        "file": "web-f1-learning-scope-test-only.patch",
+        "sha256": "63c5c12b9b87c6034637c6ceee742a44024fe5e688c99e091fe8bb1eb471e805"
+      },
+      {
+        "blob": "a4283fe1c7eef2c4efb5e678e1a027197177889a",
+        "file": "web-f1a-auth-shell.patch",
+        "sha256": "9e26251e4b1331a404d83966e05426fba629b7baba5c8b1ad4bb8def9ac0e57a"
+      },
+      {
+        "blob": "987357a4ab0a1958b3049bfc59be8b3491693c61",
+        "file": "web-f1a-auth-shell-test-only.patch",
+        "sha256": "b0ba2d7d6e401d98328d55084fea3c105dd49df1abfbd8773475476d057b3702"
+      },
+      {
+        "blob": "363f1b156ad40aab88dfc5f1d9c527fde7ba9108",
+        "file": "web-g1-owned-fixture-test-only.patch",
+        "sha256": "b497cc92564b1e6e032abcd344db3d047d26719b4ba3533a348ff49b9cc954b7"
+      },
+      {
+        "blob": "77ac40c26750ff18a09bc358a915d08fc1c8fa5c",
+        "file": "web-g2-learning-surfaces-test-only.patch",
+        "sha256": "48da2e418f33e92636dfdff1158011c177bf9a6f961830e8cd89a2c24680e324"
+      }
+    ],
+    "base": "4213100d46a2c91ea1e4d76e1318ee072ba91161"
+  }
+]

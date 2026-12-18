@@ -1,0 +1,15 @@
+check,value,meaning
+base_commit,4213100d46a2c91ea1e4d76e1318ee072ba91161,Git commit
+patch_source,44c5bfd4eee678dc72c8ff68023de2a7cd399f11,Git commit
+base_tree,3b5ef698d9e07f53ffaebe1e836989c1bb64c928,Git tree
+d2_tree,1881ddb9010ba55fa9bc083e08b589602a8de653,reconstructed Git tree
+f1_f1a_g_tree,878199a9e00e860bbc7dd23a552fb7eee5580b7f,reconstructed Git tree
+d2_code,670fa6914dfdeb0c93b51b5818c2a67df6324b27,Git blob
+d2_test,3e631548803472051ae30e3d7c9855da7ae8c868,Git blob
+f1_code,26146c9f15a238c9be1cc0e0219d522885105494,Git blob
+f1_test,76299e9dd93626adabf97dbcf2570b2cd8d54e04,Git blob
+f1a_code,a4283fe1c7eef2c4efb5e678e1a027197177889a,Git blob
+f1a_test,987357a4ab0a1958b3049bfc59be8b3491693c61,Git blob
+g1_test,363f1b156ad40aab88dfc5f1d9c527fde7ba9108,Git blob
+g2_test,77ac40c26750ff18a09bc358a915d08fc1c8fa5c,Git blob
+method,"pinned GitHub blobs; exact hunks applied on 2 independent in-memory copies; canonical Git hashing","8 patch blobs; 11 base directories; 19 touched paths of which 14 pre-existing; not native build, test, or target schema"

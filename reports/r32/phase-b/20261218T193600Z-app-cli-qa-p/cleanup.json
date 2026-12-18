@@ -1,0 +1,17 @@
+{
+    "removedOwnedInternalNetworks":  2,
+    "remainingContainerCount":  0,
+    "productBranchesChanged":  false,
+    "remainingNetworkCount":  0,
+    "bridgeScriptsStopped":  [
+                                 "stackD",
+                                 "stackF",
+                                 "baseD-stack"
+                             ],
+    "asOfUTC":  "2026-12-18T19:51:07.6487927Z",
+    "removedQaContainers":  9,
+    "remainingTestListeners":  [
+
+                               ],
+    "disposableOnly":  true
+}

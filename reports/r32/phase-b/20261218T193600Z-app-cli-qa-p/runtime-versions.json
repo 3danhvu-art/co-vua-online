@@ -1,0 +1,40 @@
+{
+  "startedPin": "6a5ef10f74942c5a979fe7e51926aeaf05c4f865",
+  "main": "4213100d46a2c91ea1e4d76e1318ee072ba91161",
+  "baselineTree": "3b5ef698d9e07f53ffaebe1e836989c1bb64c928",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "node": "v26.13.0",
+  "chrome": "159.0.8154.60",
+  "images": {
+    "db": "public.ecr.aws/supabase/postgres:17.12.0.006",
+    "auth": "public.ecr.aws/supabase/gotrue:v2.199.0",
+    "rest": "public.ecr.aws/supabase/postgrest:v16.7"
+  },
+  "preCleanupScopes": {
+    "d": {
+      "internal": true,
+      "label": "qa-p-193600-d",
+      "dbMigrationsAndVersion": "34|17.12"
+    },
+    "f": {
+      "internal": true,
+      "label": "qa-p-193600-f",
+      "dbMigrationsAndVersion": "34|17.12"
+    }
+  },
+  "gitHeads": {
+    "main": "4213100d46a2c91ea1e4d76e1318ee072ba91161",
+    "reports/gate01": "e3930b17c8be488116fa54fa5fc51b6d232f9e8d"
+  },
+  "build": {
+    "command": [
+      "npm ci --offline --ignore-scripts --no-audit --no-fund",
+      "npm run build -w shared",
+      "npm run build -w web"
+    ],
+    "D": true,
+    "F": true,
+    "O": true
+  },
+  "asOf": "2026-12-18T19:49:41.601Z"
+}
