@@ -54,10 +54,38 @@ describe('insufficient material must not preempt a bishop colour change through 
       expect(weirdStatus(noGate.state)).toEqual(draw);
     });
   }
-  it('keeps dead-material controls: unreachable endpoint colours or fewer than two bishops', () => {
-    const sc=study[0];
-    expect(weirdStatus(start(sc.fen,gates(7,sc,{pairs:[[sq('a2'),sq('h1')]]})))).toEqual(draw);
-    for(const fen of ['k7/2K5/1B6/8/8/8/8/8 w - - 0 1','k7/2K5/1N6/8/8/8/8/8 w - - 0 1','k7/2K5/8/8/8/8/8/8 w - - 0 1'])
-      expect(weirdStatus(start(fen,gates(7,sc)))).toEqual(draw);
+  // Same boards and moves with and without actual open endpoints. No mobility/skill precondition.
+  for(const turn of ['w','b'] as const) for(const [label, board] of [
+    ['bare kings','k7/2K5/8/8/8/8/8/8'],
+    ['single bishop','k7/2K5/1B6/8/8/8/8/8'],
+    ['single knight','k7/2K5/1N6/8/8/8/8/8'],
+    ['same-colour bishops, unreachable gates','k7/2K5/1B6/2B5/8/8/8/8'],
+  ] as const){
+    it('C13 '+turn+' '+label+': live in the native game, both views and review; no-gate control still draws',()=>{
+      // Choose legal positions for either side (no already-mated/stalemated king).
+      const fen=board.replace('k7/2K5','3k4/7K')+' '+turn+' - - 0 1';
+      const sc=study[0], pair=[[sq('a2'),sq('h1')]] as const;
+      const wx=gates(7,sc,{pairs:pair,left:1});
+      const s=start(fen,wx);
+      for (const st of [weirdStatus(s),weirdReviewLeaf(s).status,weirdViewStatus(s,'w'),weirdViewStatus(s,'b')])
+        expect(st.over).toBe(false);
+      const k=legalMoves(s).find(x=>s.board[x.from]?.type==='k')!;
+      const a=playAction(s,{from:nameOf(k.from),to:nameOf(k.to)});
+      if(!a||a==='forbidden')throw Error('live portal suppressed a legal king move');
+      expect(a.state.labPortal?.left).toBe(0);
+      expect(weirdStatus(a.state)).toEqual(draw);
+      for(const gone of [undefined,{...wx,pairs:[]},{...wx,left:0},{...wx,left:0,pending:true as const}])
+        expect(weirdStatus(start(fen,gone))).toEqual(draw);
+    });
+  }
+  it('C13 defers only insufficient material, not a fifty-move or threefold draw',()=>{
+    const s=start('4k3/8/8/8/8/8/8/4K3 w - - 0 1',gates(7,study[0]));
+    expect(weirdStatus({...s,halfmove:100})).toEqual({...draw,reason:'fifty'});
+    const key=s.seen[s.seen.length-1];
+    expect(weirdStatus({...s,seen:[key,key,key]})).toEqual({...draw,reason:'threefold'});
+  });
+  it('C13 preserves actual checkmate and stalemate even with open endpoints',()=>{
+    for (const [fen,reason] of [['7k/6Q1/5K2/8/8/8/8/8 b - - 0 1','checkmate'],['7k/5Q2/5K2/8/8/8/8/8 b - - 0 1','stalemate']] as const)
+      expect(weirdStatus(start(fen,gates(7,study[0])))).toEqual({over:true,winner:reason==='checkmate'?'w':null,reason});
   });
 });

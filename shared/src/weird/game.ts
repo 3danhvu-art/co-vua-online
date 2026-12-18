@@ -120,7 +120,10 @@ export const weirdFromFen = (fen: string): WeirdState => withSeen(boardFromFen(f
 export const weirdInCheck = (state: WeirdState) => inCheck(state.board, state.turn, envOf(state));
 
 function insufficient({ board, labPortal }: WeirdState): boolean {
-  // Zombie counts as pawn material; classic single-minor cases are unchanged here.
+  // C13 vetoes this draw reason for *any* open pair, even in a bare-kings ending
+  // or when neither endpoint is reachable. Other terminal reasons are independent.
+  if (labPortal && !labPortal.pending && labPortal.left > 0 && labPortal.pairs.length > 0) return false;
+  // Zombie counts as pawn material; ordinary single-minor rules resume after expiry.
   const pieces = board.flatMap((p, i) => (p && p.type !== 'k' ? [{ ...p, square: i }] : []));
   if (pieces.length === 0) return true;
   if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b')) return true;
@@ -131,10 +134,10 @@ function insufficient({ board, labPortal }: WeirdState): boolean {
   const bishopShade = shade(pieces[0].square);
   if (!pieces.every(p => p.type === 'b' && shade(p.square) === bishopShade
     && !live(p, 'quick') && !live(p, 'bash') && !p.labQuiet)) return false;
-  // At least two bishops remain. If any live/scheduled gate is on their colour,
+  // Preserve the existing narrower scheduled (not yet open) gate check:
   // teleportation can invalidate the dead-position proof. Recheck after expiry.
   // The lab has no automatic future gate once the current pairs expire.
-  const canReachGateColour = labPortal && (labPortal.pending || labPortal.left > 0)
+  const canReachGateColour = labPortal?.pending
     && labPortal.pairs.some(([a,b]) => shade(a) === bishopShade || shade(b) === bishopShade);
   return !canReachGateColour;
 }

@@ -2,6 +2,7 @@ import type { Color, Promotion } from '../rules';
 import { advanceWeird, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs } from './abilities';
 import { forceCastleMoves } from './abilities/castle';
+import { crown } from './abilities/struggle';
 import {
   type AbilityCode,
   type Castling,
@@ -738,7 +739,11 @@ function forbiddenShieldMate(before: WeirdState, after: Omit<WeirdState, 'seen'>
   if (!direct && !(recovery && shieldForecast(next))) return false;
   if (pseudoMoves(next, env, true, true).length) return false;
   // Reset only the last mover's card-use flag for the defender.
-  return !next.cards || !cardsCanAct({ ...next, cards: { ...next.cards, turnCard: false } });
+  if (next.cards && cardsCanAct({ ...next, cards: { ...next.cards, turnCard: false } })) return false;
+  // C11/C12: geometric mate is not final if the defender can succeed its king.
+  // Use the same pure Struggle eligibility as finishTurn; a forecast alone never crowns.
+  if (direct && inCheck(next.board, next.turn, envOf(next)) && crown(next)) return false;
+  return true;
 }
 
 function safeMove(state: WeirdState, move: WeirdMove, env: Env, probeReply = false): boolean {

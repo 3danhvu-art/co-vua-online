@@ -27,6 +27,32 @@ describe.each([false,true])('castle ward interactions flip=%s', flip=>{
    const yes=playAction(setup(fen,rook,false),move('castle'));
    expect(yes&&yes!=='forbidden'&&weirdStatus(yes.state)).toMatchObject({over:true,reason:'checkmate'});
   });
+  it(side+': C11/C12 direct, castle and Force Castle + pass permit Struggle succession; spent Struggle does not',()=>{
+   for (const viable of [true,false]) for(const mode of ['direct','castle','pass'] as const) {
+    const home=setup(fen,rook,true,mode==='pass'), i=parseSquare(sq(side==='short'?'g7':'e7'))!;
+    const s=withSeen({...home,board:home.board.map((p,j)=>p&&j===i?{...p,abilities:['struggle'],spent:viable?[]:['struggle']}:p)});
+    const action=mode==='direct'?{from:sq(rook),to:sq(rt)}:move(mode==='castle'?'castle':'forceCastle');
+    let result=playAction(s,action);
+    if(mode==='pass'){
+     if(!result || result==='forbidden')throw Error('extra phase expected');
+     expect(weirdCanPass(result.state)).toBe(viable);
+     result=playAction(result.state,{from:sq(rt),to:sq(rt),via:'pass'});
+    }
+    if(!viable){expect(result).toBeNull();continue;}
+    if(!result || result==='forbidden')throw Error('geometric mate with valid succession was rejected: '+mode);
+    expect(result.events).toContainEqual(expect.objectContaining({type:'crown',square:sq(side==='short'?'g7':'e7')}));
+    expect(weirdStatus(result.state).over).toBe(false);
+   }
+  });
+  it(side+': C12 warded Force Castle may pass into a non-mating check',()=>{
+   const escape=fen.replace('4rkr1','4rk2').replace('2rkr3','2rk4');
+   const moved=playAction(setup(escape,rook,true,true),move('forceCastle'));
+   if(!moved || moved==='forbidden')throw Error('forceCastle did not start');
+   expect(weirdCanPass(moved.state)).toBe(true);
+   const passed=playAction(moved.state,{from:sq(rt),to:sq(rt),via:'pass'});
+   if(!passed || passed==='forbidden')throw Error('non-mating pass was forbidden');
+   expect(weirdStatus(passed.state)).toMatchObject({over:false,check:true});
+  });
   it(side+': forced continuation cannot pass to mate, may make a non-checking rook move',()=>{
    const res=playAction(setup(fen,rook,true,true),move('forceCastle'));
    if(!res||res==='forbidden')throw Error('safe second action exists');
