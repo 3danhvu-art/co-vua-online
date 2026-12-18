@@ -1,0 +1,70 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "scope": "fresh disposable QA DB34 and isolated local Mailpit",
+  "checks": [
+    {
+      "id": "isolated-empty-mailbox",
+      "status": "PASS",
+      "internalNetwork": true,
+      "mailboxInitiallyEmpty": true,
+      "publicSmtp": false,
+      "confirmedLocalOnly": true
+    },
+    {
+      "id": "registration-awaiting-confirmation",
+      "status": "PASS",
+      "signupRequests": 1,
+      "http": 200,
+      "mailCount": 1,
+      "exactRecipientMessages": 1,
+      "accountCount": 1,
+      "confirmed": 0,
+      "confirmationNotice": true
+    },
+    {
+      "id": "password-auth-before-confirmation",
+      "status": "PASS",
+      "nativeHttp": 400,
+      "reasonIsEmailNotConfirmed": true,
+      "browserSession": false
+    },
+    {
+      "id": "confirmation-link-isolated",
+      "status": "PASS",
+      "count": 1,
+      "initialOriginIsQa": true,
+      "redirectOriginIsQa": true
+    },
+    {
+      "id": "open-local-confirmation",
+      "status": "PASS",
+      "navigationCompleted": true,
+      "verifyRequests": 1,
+      "nativeHttp": 303,
+      "dbConfirmed": true,
+      "finalOriginLocal": true
+    },
+    {
+      "id": "post-confirm-manual-login",
+      "status": "PASS",
+      "automaticSessionFromConfirmation": true,
+      "passwordLoginRequests": 1,
+      "nativeHttp": 200,
+      "menuReached": true
+    },
+    {
+      "id": "reload-and-logout",
+      "status": "PASS",
+      "reloadKeptSession": true,
+      "logoutRequestsTotal": 2,
+      "afterLogoutProtectedRouteGated": true,
+      "confirmedAccounts": 1,
+      "mailboxTotal": 1,
+      "signupRequests": 1,
+      "verifyRequests": 1
+    }
+  ],
+  "chrome": "159.0.8154.60",
+  "finished": true
+}

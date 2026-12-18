@@ -1,0 +1,45 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "scope": "fresh disposable QA DB34 and isolated local Mailpit",
+  "checks": [
+    {
+      "id": "isolated-empty-mailbox",
+      "status": "PASS",
+      "internalNetwork": true,
+      "mailboxInitiallyEmpty": true,
+      "publicSmtp": false,
+      "confirmedLocalOnly": true
+    },
+    {
+      "id": "registration-awaiting-confirmation",
+      "status": "PASS",
+      "signupRequests": 1,
+      "http": 200,
+      "mailCount": 1,
+      "exactRecipientMessages": 1,
+      "accountCount": 1,
+      "confirmed": 0,
+      "confirmationNotice": true
+    },
+    {
+      "id": "password-auth-before-confirmation",
+      "status": "PASS",
+      "nativeHttp": 400,
+      "reasonIsEmailNotConfirmed": true,
+      "browserSession": false
+    },
+    {
+      "id": "confirmation-link-isolated",
+      "status": "FAIL",
+      "count": 0,
+      "initialOriginIsQa": false,
+      "redirectOriginIsQa": false
+    },
+    {
+      "id": "open-local-confirmation",
+      "status": "NOT RUN"
+    }
+  ],
+  "chrome": "159.0.8154.60"
+}

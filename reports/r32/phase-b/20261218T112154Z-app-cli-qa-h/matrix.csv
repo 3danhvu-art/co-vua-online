@@ -1,0 +1,29 @@
+group,run,check,status,evidence
+APP-H2,final,fixture-count,PASS,app-h2.json
+APP-H2,final,read-A,PASS,app-h2.json
+APP-H2,final,read-B,PASS,app-h2.json
+APP-H2,final,read-C,PASS,app-h2.json
+APP-H2,final,read-guest,PASS,app-h2.json
+APP-H2,final,unchanged-after-reads,PASS,app-h2.json
+APP-H3,initial,isolated-empty-mailbox,PASS,app-h3-first.json
+APP-H3,initial,registration-awaiting-confirmation,PASS,app-h3-first.json
+APP-H3,initial,password-auth-before-confirmation,PASS,app-h3-first.json
+APP-H3,initial,confirmation-link-isolated,FAIL,app-h3-first.json
+APP-H3,initial,open-local-confirmation,NOT RUN,app-h3-first.json
+APP-H3,final,isolated-empty-mailbox,PASS,app-h3.json
+APP-H3,final,registration-awaiting-confirmation,PASS,app-h3.json
+APP-H3,final,password-auth-before-confirmation,PASS,app-h3.json
+APP-H3,final,confirmation-link-isolated,PASS,app-h3.json
+APP-H3,final,open-local-confirmation,PASS,app-h3.json
+APP-H3,final,post-confirm-manual-login,PASS,app-h3.json
+APP-H3,final,reload-and-logout,PASS,app-h3.json
+APP-H1,initial,H1-unfinished,NOT RUN,app-h1-first.json
+APP-H1,final,H1-observer-ready,PASS,app-h1.json
+APP-H1,final,H1-native-commit-before-pause,PASS,app-h1.json
+APP-H1,final,H1-browser-received-native-pause,PASS,app-h1.json
+APP-H1,final,H1-buy-not-actionable-before-reply,PASS,app-h1.json
+APP-H1,final,H1-dialog-closes-before-reply,PASS,app-h1.json
+APP-H1,final,H1-unfinished,NOT RUN,app-h1.json
+APP-H1,final,native-ledger-after-release,PASS,app-h1-final-ledger.txt
+APP-H1,limits,causal-effect-of-pause-on-dialog,NOT RUN,app-h1.json
+APP-H3,initial,manual-login-and-reload-logout,NOT RUN,app-h3-first.json

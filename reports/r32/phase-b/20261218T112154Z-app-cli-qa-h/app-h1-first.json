@@ -1,0 +1,21 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "id": "H1-unfinished",
+      "status": "NOT RUN",
+      "stage": "normal quoted bundle"
+    }
+  ],
+  "events": [],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "timeline": {},
+  "stop": {
+    "stage": "normal quoted bundle",
+    "type": "QA",
+    "harnessAssertion": "pre-click DOM observer not ready"
+  }
+}

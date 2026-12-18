@@ -1,0 +1,2 @@
+checkouts|purchase_ledger_rows|purchase_delta|wallet_28000_rows|items|skins
+1|1|-32000|1|6|1

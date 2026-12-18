@@ -1,0 +1,10 @@
+{
+  "initialGoTrueConfirmationPath": "/verify",
+  "expectedQaGatewayPath": "/auth/v1/verify",
+  "loopbackOriginCorrect": true,
+  "redirectOriginCorrect": true,
+  "kind": "signup",
+  "opened": false,
+  "rawLinksNotRetainedInReports": true,
+  "scope": "first disposable stack only"
+}

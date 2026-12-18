@@ -1,0 +1,197 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db": 34,
+  "matrix": [
+    {
+      "id": "H1-observer-ready",
+      "status": "PASS",
+      "initialModeRevision": 1,
+      "initialWallet": 60000,
+      "quotePrice": 32000,
+      "preClick": {
+        "dialog": true,
+        "buyExists": true,
+        "buyDisabled": false,
+        "pauseNotice": false,
+        "receipt": false,
+        "wallet": 60000,
+        "ms": 2144,
+        "phase": "before-click"
+      }
+    },
+    {
+      "id": "H1-native-commit-before-pause",
+      "status": "PASS",
+      "http": 200,
+      "receiptMatches": true,
+      "accounting": {
+        "wallet": 28000,
+        "addedRows": 1,
+        "delta": -32000,
+        "addedItems": 6,
+        "addedSkins": 1
+      }
+    },
+    {
+      "id": "H1-browser-received-native-pause",
+      "status": "PASS",
+      "pauseResponse": {
+        "at": 18730,
+        "http": 200,
+        "mode": "paused",
+        "revision": 2
+      }
+    },
+    {
+      "id": "H1-buy-not-actionable-before-reply",
+      "status": "PASS",
+      "buyStillPresent": false,
+      "disabled": false
+    },
+    {
+      "id": "H1-dialog-closes-before-reply",
+      "status": "PASS",
+      "stillOpen": false
+    },
+    {
+      "id": "H1-unfinished",
+      "status": "NOT RUN",
+      "stage": "release and reconcile"
+    }
+  ],
+  "events": [],
+  "visuals": [],
+  "chromeVersion": "159.0.8154.60",
+  "timeline": {
+    "normalConfirmation": 136,
+    "checkoutForwarded": 152,
+    "nativeReturned": 262,
+    "nativeAccountingVerified": 310,
+    "pauseRequested": 313,
+    "pauseNativeResponse": 771,
+    "userReturnedToShopTab": 1888,
+    "originalResponseReleased": 18858
+  },
+  "initialDOM": {
+    "dialog": true,
+    "buyExists": true,
+    "buyDisabled": false,
+    "pauseNotice": false,
+    "receipt": false,
+    "wallet": 60000,
+    "ms": 2144,
+    "phase": "before-click"
+  },
+  "browserModeResponses": [
+    {
+      "at": 18730,
+      "http": 200,
+      "mode": "paused",
+      "revision": 2
+    },
+    {
+      "at": 38749,
+      "http": 200,
+      "mode": "paused",
+      "revision": 2
+    },
+    {
+      "at": 58770,
+      "http": 200,
+      "mode": "paused",
+      "revision": 2
+    },
+    {
+      "at": 78762,
+      "http": 200,
+      "mode": "paused",
+      "revision": 2
+    },
+    {
+      "at": 98744,
+      "http": 200,
+      "mode": "paused",
+      "revision": 2
+    },
+    {
+      "at": 118759,
+      "http": 200,
+      "mode": "paused",
+      "revision": 2
+    },
+    {
+      "at": 138820,
+      "http": 200,
+      "mode": "paused",
+      "revision": 2
+    }
+  ],
+  "beforeReply": {
+    "dialog": false,
+    "buyExists": false,
+    "buyDisabled": false,
+    "pauseNotice": true,
+    "receipt": false,
+    "wallet": 60000,
+    "ms": 20869,
+    "phase": "pause-while-held"
+  },
+  "preReleaseFrames": [
+    {
+      "dialog": true,
+      "buyExists": true,
+      "buyDisabled": false,
+      "pauseNotice": false,
+      "receipt": false,
+      "wallet": 60000,
+      "ms": 2144,
+      "phase": "before-click"
+    },
+    {
+      "dialog": true,
+      "buyExists": true,
+      "buyDisabled": true,
+      "pauseNotice": false,
+      "receipt": false,
+      "wallet": 60000,
+      "ms": 2259,
+      "phase": "after-click-before-pause"
+    },
+    {
+      "dialog": true,
+      "buyExists": false,
+      "buyDisabled": false,
+      "pauseNotice": false,
+      "receipt": false,
+      "wallet": 60000,
+      "ms": 12287,
+      "phase": "pause-while-held"
+    },
+    {
+      "dialog": false,
+      "buyExists": false,
+      "buyDisabled": false,
+      "pauseNotice": false,
+      "receipt": false,
+      "wallet": 60000,
+      "ms": 12299,
+      "phase": "pause-while-held"
+    },
+    {
+      "dialog": false,
+      "buyExists": false,
+      "buyDisabled": false,
+      "pauseNotice": true,
+      "receipt": false,
+      "wallet": 60000,
+      "ms": 20869,
+      "phase": "pause-while-held"
+    }
+  ],
+  "stop": {
+    "stage": "release and reconcile",
+    "type": "TimeoutError",
+    "harnessAssertion": null
+  }
+}

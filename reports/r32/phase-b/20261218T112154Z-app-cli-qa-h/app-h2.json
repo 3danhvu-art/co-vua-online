@@ -1,0 +1,112 @@
+{
+  "webTree": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "migrations": 34,
+  "scope": "disposable Windows Docker, true GoTrue and PostgREST",
+  "checks": [
+    {
+      "id": "fixture-count",
+      "status": "PASS",
+      "insertedFixtures": 2,
+      "cleanSubjectRows": 0
+    },
+    {
+      "id": "read-A",
+      "status": "PASS",
+      "realAuthRole": "authenticated",
+      "unfilteredReadAtStandardTableEndpoint": true,
+      "browserGatewayRead": {
+        "http": 200,
+        "count": 1,
+        "ownershipMatch": true,
+        "fixtureMatch": true,
+        "status": "row"
+      },
+      "directNativeRead": {
+        "http": 200,
+        "count": 1,
+        "ownershipMatch": true,
+        "fixtureMatch": true,
+        "status": "row"
+      },
+      "same": true,
+      "gatewayBlocked": false
+    },
+    {
+      "id": "read-B",
+      "status": "PASS",
+      "realAuthRole": "authenticated",
+      "unfilteredReadAtStandardTableEndpoint": true,
+      "browserGatewayRead": {
+        "http": 200,
+        "count": 1,
+        "ownershipMatch": true,
+        "fixtureMatch": true,
+        "status": "row"
+      },
+      "directNativeRead": {
+        "http": 200,
+        "count": 1,
+        "ownershipMatch": true,
+        "fixtureMatch": true,
+        "status": "row"
+      },
+      "same": true,
+      "gatewayBlocked": false
+    },
+    {
+      "id": "read-C",
+      "status": "PASS",
+      "realAuthRole": "authenticated",
+      "unfilteredReadAtStandardTableEndpoint": true,
+      "browserGatewayRead": {
+        "http": 200,
+        "count": 0,
+        "ownershipMatch": null,
+        "fixtureMatch": null,
+        "status": "empty"
+      },
+      "directNativeRead": {
+        "http": 200,
+        "count": 0,
+        "ownershipMatch": null,
+        "fixtureMatch": null,
+        "status": "empty"
+      },
+      "same": true,
+      "gatewayBlocked": false
+    },
+    {
+      "id": "read-guest",
+      "status": "PASS",
+      "realAuthRole": "anon",
+      "unfilteredReadAtStandardTableEndpoint": true,
+      "browserGatewayRead": {
+        "http": 401,
+        "count": null,
+        "ownershipMatch": null,
+        "fixtureMatch": null,
+        "status": "denied"
+      },
+      "directNativeRead": {
+        "http": 401,
+        "count": null,
+        "ownershipMatch": null,
+        "fixtureMatch": null,
+        "status": "denied"
+      },
+      "same": true,
+      "gatewayBlocked": false
+    },
+    {
+      "id": "unchanged-after-reads",
+      "status": "PASS",
+      "rows": 2,
+      "authorizationTestMethods": [
+        "GET"
+      ],
+      "noCrossAccountWrite": true
+    }
+  ],
+  "finished": true
+}
