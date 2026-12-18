@@ -1,0 +1,8 @@
+execution_utc=2026-12-18T14:03:01.899711609Z
+loopback_only=yes
+ipv4_route_rows=0
+Python 3.13.5
+process_exit=0
+runner=standalone Python, clean env, private user/network namespace
+scope=mock policies; no app, HTTP, WS, real Auth, credential, DB, service, mail or external connection
+cases=5; PASS_MOCK=5; FAIL=0; snapshots=20; single test execution

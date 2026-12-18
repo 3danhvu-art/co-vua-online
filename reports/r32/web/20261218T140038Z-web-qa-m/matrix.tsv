@@ -1,0 +1,5 @@
+lane	scope	evidence_level	limit	source
+M1	L-01; L-02 (hai nhánh); L-09; L-10	PASS_MOCK 5/5	20 mẫu; trạng thái và tác dụng giả lập; không thực nghiệm dịch vụ	web-m1/matrix.tsv
+M2	L-01–L-11	STATIC 11/11	0/11 chạy dịch vụ; bề mặt vận hành thực chưa được nghiệm thu	web-m2/matrix.tsv
+HIST	REC-09 QA K	FAIL preserved	+33,474 giây là cận dưới quan sát, không phải thời hạn thu hồi	https://github.com/3danhvu-art/co-vua-online/blob/efe7e01f187d745d690bc7ac6eea172531996e5e/reports/r32/web/20261218T132925Z-web-qa-l/rec09-evidence.tsv
+APP	APP-M1 / REC-06	Independent lane	Không chạy hoặc thay kết quả APP bằng mô hình	https://github.com/3danhvu-art/co-vua-online/blob/7695fbbb0a8eff79e0748196bf1aa0cabe5b15e5/reports/public-progress.md#qa-18-12-2026-m

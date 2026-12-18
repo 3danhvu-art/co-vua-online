@@ -1,0 +1,15 @@
+repository=3danhvu-art/co-vua-online
+assignment_ref=7695fbbb0a8eff79e0748196bf1aa0cabe5b15e5
+assignment_path=reports/public-progress.md
+assignment_git_blob=55de74326d18214d328b62f112c766cec1bba293
+web_l_publish_commit=efe7e01 (abbrev as cited in pinned coordinator text)
+web_l_path=reports/r32/web/20261218T132925Z-web-qa-l
+web_l_report_git_blob=1821349ef0dd1f6e95ebebf3f38eedcba705d0cc
+web_l_report_sha256=6a2d8633b41ef0cc7c5489b20f16b3a2902c8f53e64ddc4038da4ffa322ca3c2
+web_l_matrix_git_blob=078b5c298bbd0a943d81eb2c1100e2366f628a96
+web_l_matrix_sha256=83a9ebceea7163e139ab878638f8cb421798256eb23ddcf77f45c7a57482c956
+web_l_sha256_manifest_git_blob=56f911a86b8739ff04cae04d4fdc78276e375e20
+web_l_sha256_manifest_sha256=c29d4d1c8fbd8c84af2c7f65f4f8741cf3e57ea8cf2d0e25e18f08a5086926bb
+web_l_checksum_check=5/5
+prior_run_check=GitHub reports/gate01 identical to assignment ref at start; no earlier same-input WEB-M1 in reviewed branch delta or named scratch outputs
+product_build=none; standalone model only

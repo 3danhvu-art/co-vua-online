@@ -1,0 +1,12 @@
+Repository: 3danhvu-art/co-vua-online
+Report branch: reports/gate01
+QA M pin and initial reporting HEAD: 7695fbbb0a8eff79e0748196bf1aa0cabe5b15e5
+Initial reporting tree: bad60a788e3a9060c80c5e475746ff709f1e6120
+Assignment: reports/public-progress.md, QA 18-12-2026 M
+Related Web L evidence: efe7e01f187d745d690bc7ac6eea172531996e5e (matrix retained, not overwritten)
+K1 runtime tree for review: 29b7207c1abb4fc0e5f5de3275ba73ae755785e2; F1a: 049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+DB34 tree for review: 80a38eae8251ca3435fd6af0d0e383e0adc9836c
+R3.2 review candidate tree (separate): da0c1119c77e6cb381c0a1ec07481c92220bf996
+main before: 6079986e564e3c475c0de917c79f7b83322b1673
+security/hardening before: 6ba0e71b3dfab25d5df29201c4aead58c51c7d82
+No previous WEB-M publication found at initial reporting head. Mock and read-only source review only; no application traffic or deploy.

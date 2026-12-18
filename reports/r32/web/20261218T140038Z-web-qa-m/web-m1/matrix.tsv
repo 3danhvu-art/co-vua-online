@@ -1,0 +1,8 @@
+case	layer	status	change_dispatch	change_effect	end_dispatch	end_effect	HTTP	Realtime	Socket.IO	result
+L-01	mock	PASS_MOCK	1	1	2	1	old blocked; new allowed	old blocked; new allowed	old blocked; new allowed	end effect occurred without response; pending despite surface confirmations; retry end only; separate ACK, barrier and notice; late duplicates ignore
+L-02-after-commit	mock	PASS_MOCK	1	1	1	1	old blocked; new allowed	old blocked; new allowed	old blocked; new allowed	fresh coordinator restores uncertain journal; confirms existing effect; no duplicate change
+L-02-still-unknown	mock	PASS_MOCK	1	0	0	0	old blocked	old blocked	old blocked	fresh coordinator restores uncertain journal; no proof, fresh access or notice; no second change
+L-09	mock	PASS_MOCK	1	1	1	1	old blocked; new allowed	unknown fails closed; then old blocked and new allowed	old blocked; new allowed	logout ACK does not cover unavailable surface; delayed correct confirmation required; stale and duplicate events ignored
+L-10	mock	PASS_MOCK	1	1	1	1	B own allowed; B→A denied	B own allowed; B→A denied	B own allowed; B→A denied	B before/during/after unaffected; all counts belong to operation A
+L-03–L-08 / L-11	real service	NOT RUN	–	–	–	–	–	–	–	no application/transport, actual session refresh or match-lifecycle tests by WEB-M1
+REC-09	real service	FAIL retained	–	–	–	–	–	–	–	historical old-profile reads after password change, no service rerun by WEB-M1

@@ -1,0 +1,1428 @@
+{
+  "cases": {
+    "L-01": {
+      "snapshots": [
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 0,
+            "change_effect": 0,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "not-started",
+          "phase": "before",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 1,
+            "end_effect": 1
+          },
+          "logout_ack_received": false,
+          "password_result": "confirmed",
+          "phase": "end-response-lost",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": true,
+            "Socket.IO": true
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 2,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "end-ack-before-barrier",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": true,
+            "Socket.IO": true
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": true,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 2,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "barrier-before-notice",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": true,
+            "Socket.IO": true
+          }
+        },
+        {
+          "A_fresh": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": true,
+          "completion_notice": true,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 2,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "late-duplicate-ignored-after-fresh-login",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": true,
+            "Socket.IO": true
+          }
+        }
+      ],
+      "status": "PASS_MOCK"
+    },
+    "L-02-after-commit": {
+      "snapshots": [
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 0,
+            "change_effect": 0,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "not-started",
+          "phase": "before",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "uncertain",
+          "phase": "password-result-unobserved",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "uncertain",
+          "phase": "restored-journal-still-unresolved",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": true,
+          "completion_notice": true,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 1,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "same-effect-reconciled-and-closed",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": true,
+            "Socket.IO": true
+          }
+        }
+      ],
+      "status": "PASS_MOCK"
+    },
+    "L-02-still-unknown": {
+      "snapshots": [
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 0,
+            "change_effect": 0,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "not-started",
+          "phase": "before",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 0,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "uncertain",
+          "phase": "password-result-unobserved",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 0,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "uncertain",
+          "phase": "restored-journal-still-unresolved",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 0,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "uncertain",
+          "phase": "no-authoritative-proof-remains-held",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        }
+      ],
+      "status": "PASS_MOCK"
+    },
+    "L-09": {
+      "snapshots": [
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 0,
+            "change_effect": 0,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "not-started",
+          "phase": "before",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-unverified",
+              "subscribe": "deny-unverified"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 1,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "ack-but-realtime-unverified",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": false,
+            "Socket.IO": true
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 1,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "service-up-but-no-current-confirmation",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": false,
+            "Socket.IO": true
+          }
+        },
+        {
+          "A_fresh": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": null,
+          "barrier_published": true,
+          "completion_notice": true,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 1,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "current-confirmation-closed-with-fresh-login",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": true,
+            "Socket.IO": true
+          }
+        }
+      ],
+      "status": "PASS_MOCK"
+    },
+    "L-10": {
+      "snapshots": [
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": {
+            "HTTP": {
+              "read": "deny-scope",
+              "write": "deny-scope"
+            },
+            "Realtime": {
+              "deliver": "deny-scope",
+              "subscribe": "deny-scope"
+            },
+            "Socket.IO": {
+              "action": "deny-scope",
+              "deliver": "deny-scope",
+              "reconnect": "deny-scope"
+            }
+          },
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 0,
+            "change_effect": 0,
+            "end_dispatch": 0,
+            "end_effect": 0
+          },
+          "logout_ack_received": false,
+          "password_result": "not-started",
+          "phase": "before",
+          "surface_confirmations": {
+            "HTTP": false,
+            "Realtime": false,
+            "Socket.IO": false
+          }
+        },
+        {
+          "A_fresh": null,
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-unverified",
+              "subscribe": "deny-unverified"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": {
+            "HTTP": {
+              "read": "deny-scope",
+              "write": "deny-scope"
+            },
+            "Realtime": {
+              "deliver": "deny-scope",
+              "subscribe": "deny-scope"
+            },
+            "Socket.IO": {
+              "action": "deny-scope",
+              "deliver": "deny-scope",
+              "reconnect": "deny-scope"
+            }
+          },
+          "barrier_published": false,
+          "completion_notice": false,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 1,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "A-held-B-normal",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": false,
+            "Socket.IO": true
+          }
+        },
+        {
+          "A_fresh": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "A_old": {
+            "HTTP": {
+              "read": "deny-fenced",
+              "write": "deny-fenced"
+            },
+            "Realtime": {
+              "deliver": "deny-fenced",
+              "subscribe": "deny-fenced"
+            },
+            "Socket.IO": {
+              "action": "deny-fenced",
+              "deliver": "deny-fenced",
+              "reconnect": "deny-fenced"
+            }
+          },
+          "A_recovery_context": {
+            "HTTP": {
+              "read": "deny-recovery-context",
+              "write": "deny-recovery-context"
+            },
+            "Realtime": {
+              "deliver": "deny-recovery-context",
+              "subscribe": "deny-recovery-context"
+            },
+            "Socket.IO": {
+              "action": "deny-recovery-context",
+              "deliver": "deny-recovery-context",
+              "reconnect": "deny-recovery-context"
+            }
+          },
+          "B": {
+            "HTTP": {
+              "read": "allow",
+              "write": "allow"
+            },
+            "Realtime": {
+              "deliver": "allow",
+              "subscribe": "allow"
+            },
+            "Socket.IO": {
+              "action": "allow",
+              "deliver": "allow",
+              "reconnect": "allow"
+            }
+          },
+          "B_to_A": {
+            "HTTP": {
+              "read": "deny-scope",
+              "write": "deny-scope"
+            },
+            "Realtime": {
+              "deliver": "deny-scope",
+              "subscribe": "deny-scope"
+            },
+            "Socket.IO": {
+              "action": "deny-scope",
+              "deliver": "deny-scope",
+              "reconnect": "deny-scope"
+            }
+          },
+          "barrier_published": true,
+          "completion_notice": true,
+          "counts": {
+            "change_dispatch": 1,
+            "change_effect": 1,
+            "end_dispatch": 1,
+            "end_effect": 1
+          },
+          "logout_ack_received": true,
+          "password_result": "confirmed",
+          "phase": "after",
+          "surface_confirmations": {
+            "HTTP": true,
+            "Realtime": true,
+            "Socket.IO": true
+          }
+        }
+      ],
+      "status": "PASS_MOCK"
+    }
+  },
+  "scope": "synthetic model only"
+}
