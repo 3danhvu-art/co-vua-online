@@ -1,0 +1,10 @@
+Repository: 3danhvu-art/co-vua-online
+Report ref: reports/gate01
+Assignment and starting report HEAD: 011d58aeb2bebdf73e972ec59c5470f531f0b406
+Assignment tree: 949a9d813e0cbe412aa637049a668a43c3de2323
+Section: reports/public-progress.md, QA 18-12-2026 K
+F1a exact base tree: 049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+WEB-K1 runtime tree: 29b7207c1abb4fc0e5f5de3275ba73ae755785e2
+DB34 reference for APP only: 80a38eae8251ca3435fd6af0d0e383e0adc9836c
+main before: 6079986e564e3c475c0de917c79f7b83322b1673
+security/hardening before: 6ba0e71b3dfab25d5df29201c4aead58c51c7d82

@@ -1,0 +1,12 @@
+Node 22.24.0; Vitest 5.1.2; Supabase JS/Auth JS 2.120.0; environment loopback-only, no live endpoints or mail.
+Draft build exit 0; final after neutral URL cleanup also measured below.
+Build: npm --workspace web run build (tsc --noEmit, Vite).
+final_build_exit=0
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 1.10s
+Focused existing tests: npm --workspace web run test -- src/App.test.tsx src/lib/learningAuthScope.qa.test.tsx src/lib/learningScope.qa.test.tsx src/i18n/locale.test.tsx
+final_targeted_exit=0
+ Test Files  4 passed (4)
+      Tests  69 passed (69)
+   Duration  8.52s (transform 51%, tests 23%, import 15%, environment 11%)
+69 tests unchanged, no skips/timeout changes. New mocked REC and broad suite are independent WEB-K2. APP-K service verification not run here.

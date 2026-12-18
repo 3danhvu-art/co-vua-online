@@ -1,0 +1,12 @@
+assignment=011d58aeb2bebdf73e972ec59c5470f531f0b406
+baseline_tree=049c119f3fbc1b60ff2b434370e03a11aed4d9b4
+runtime_tree=29b7207c1abb4fc0e5f5de3275ba73ae755785e2
+fresh_git_index_apply_check=PASS
+runtime_patch_only_6_web_files; no test/SQL/package modification
+web/src/app/PasswordRecovery.tsx
+web/src/app/passwordRecovery.ts
+web/src/i18n/passwordRecoveryCopy.ts
+web/src/lib/supabase.ts
+web/src/main.tsx
+web/src/ui/pages.tsx
+3cb1ce5120fa7e00f264483d3c2362e1544fd8a67ddab1c64e322a5de9410209  web-k1-password-recovery.patch
