@@ -1,0 +1,11 @@
+checkpoint	at	debits	responseFinished	headersSent	elapsedFromArrivalMs	failureClass
+at-only-confirm-click	4196	n/a	n/a	n/a	n/a	n/a
+checkout-arrival	4338	n/a	n/a	n/a	n/a	n/a
+mock-recorded-and-response-held	4338	1	n/a	n/a	n/a	n/a
+browser-checkout-network-failed	14342	n/a	n/a	n/a	10004	net::ERR_ABORTED
+held-http-closed	14343	n/a	false	false	10005	n/a
+mode-response-paused	23928	n/a	n/a	n/a	n/a	n/a
+separate-mock-wallet-credit	23965	n/a	n/a	n/a	n/a	n/a
+at-only-read-only-click	23970	n/a	n/a	n/a	n/a	n/a
+read-only-receipt-matched	24013	n/a	n/a	n/a	n/a	n/a
+wallet-read-after-receipt	24035	n/a	n/a	n/a	n/a	n/a

@@ -1,0 +1,225 @@
+{
+  "version": {
+    "number": "170012",
+    "release": "17.12"
+  },
+  "native_migrations": 34,
+  "non_elevated_native_logins": 4,
+  "observed_policy_order": true,
+  "observer_read_only": true,
+  "cases": [
+    {
+      "case": "blocker_to_blocked_request",
+      "operation": "request",
+      "code": "P0001",
+      "reason": "unavailable",
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 0,
+        "blocks": 0
+      },
+      "row_state_unchanged": true
+    },
+    {
+      "case": "blocker_to_blocked_message",
+      "operation": "message",
+      "code": "P0001",
+      "reason": "unavailable",
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 0,
+        "blocks": 0
+      },
+      "row_state_unchanged": true
+    },
+    {
+      "case": "blocker_to_blocked_invite",
+      "operation": "invite",
+      "code": "P0001",
+      "reason": "unavailable",
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 0,
+        "blocks": 0
+      },
+      "row_state_unchanged": true
+    },
+    {
+      "case": "blocked_to_blocker_request",
+      "operation": "request",
+      "code": "P0001",
+      "reason": "unavailable",
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 0,
+        "blocks": 0
+      },
+      "row_state_unchanged": true
+    },
+    {
+      "case": "blocked_to_blocker_message",
+      "operation": "message",
+      "code": "P0001",
+      "reason": "unavailable",
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 0,
+        "blocks": 0
+      },
+      "row_state_unchanged": true
+    },
+    {
+      "case": "blocked_to_blocker_invite",
+      "operation": "invite",
+      "code": "P0001",
+      "reason": "unavailable",
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 0,
+        "blocks": 0
+      },
+      "row_state_unchanged": true
+    },
+    {
+      "case": "unblocked_not_friends_message",
+      "operation": "message",
+      "code": "P0001",
+      "reason": "not_friends",
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 0,
+        "blocks": 0
+      },
+      "row_state_unchanged": true
+    },
+    {
+      "case": "unblocked_not_friends_invite",
+      "operation": "invite",
+      "code": "P0001",
+      "reason": "not_friends",
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 0,
+        "blocks": 0
+      },
+      "row_state_unchanged": true
+    }
+  ],
+  "controls": [
+    {
+      "case": "unblocked_friend_request",
+      "accepted": true,
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 1,
+        "accepted_friends": 0,
+        "notices": 1,
+        "blocks": 0
+      }
+    },
+    {
+      "case": "unblocked_friend_acceptance",
+      "accepted": true,
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 1,
+        "notices": 2,
+        "blocks": 0
+      }
+    },
+    {
+      "case": "normal_friend_message",
+      "accepted": true,
+      "deltas": {
+        "direct_messages": 1,
+        "unread": 1,
+        "pending_invites": 0,
+        "cancelled_invites": 0,
+        "invites": 0,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 1,
+        "blocks": 0
+      }
+    },
+    {
+      "case": "normal_friend_invite",
+      "accepted": true,
+      "deltas": {
+        "direct_messages": 0,
+        "unread": 0,
+        "pending_invites": 1,
+        "cancelled_invites": 0,
+        "invites": 1,
+        "friendships": 0,
+        "accepted_friends": 0,
+        "notices": 1,
+        "blocks": 0
+      }
+    }
+  ],
+  "archived_count_each": [
+    2,
+    2
+  ],
+  "original_messages_and_read_state_unchanged": true,
+  "old_pending_invite_cancelled_during_setup": true,
+  "scope": "legitimate native PostgreSQL fixture/normal RPC contract only"
+}

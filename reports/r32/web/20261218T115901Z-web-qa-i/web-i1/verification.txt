@@ -1,0 +1,21 @@
+assignment=56707217095552dbc80dd72430c338d5e1534b22
+proposed_run=one deterministic PostgreSQL native QA run; 6 blocked business cases, 2 unblocked/no-friend cases, separate valid friend/control; stop on first failed assertion
+synthetic native account logins only, one independent observer; no browser/hook/REST or external db
+db34_tree=80a38eae8251ca3435fd6af0d0e383e0adc9836c
+db34_migrations_check=34/34
+social_migration_blob=9c541520b228b705c430a2fe32ed385c6c2d3dbb
+migration_sha256_manifest=d7f54317558033444de48ab5159c1b6139c0bf1b8b80c7766bea69935fd6ea76
+node=22.24.0
+postgres=17.12 (170012)
+embedded-postgres 17.12.0-beta.19 sha512-EcUjFpjOpPK+bD4KSaLcheftEL63mFwcTT/hwMepNRxqjVpxZFR+GpUez5wevyNM6uP6qJEXLq494u3x+PX/wg==
+@embedded-postgres/linux-x64 17.12.0-beta.19 sha512-8N6O9R9fadbb8Fnab2DUwhjVr4zKck8+Z1kTuEKiMdPvlzySv1vVNZLCttsv3ErkIkDwvHq0eWBNi9kAmfrPcw==
+input_manifest_reference=QA H learning-catalog/migrations.sha256 (same verified bytes)
+network=loopback_only_linux_namespace_no_external_route
+app_roles=four_fixture_native_logins_individually_bound_to_local_auth_adapter
+identity_controls=no_SET_ROLE_no_JWT_no_Supabase_credentials
+observer=separate_read_only_connection_scoped_to_synthetic_pairs
+runner_exit=0
+runner_stderr_lines=0
+remaining_cluster_dirs=0
+runtime_or_rights_changes_in_repository=0
+public_harness=not_included; counts only

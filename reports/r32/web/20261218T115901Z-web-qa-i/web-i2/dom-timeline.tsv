@@ -1,0 +1,9 @@
+ms_from_actual_confirm_click	paused	pending	readFailed	dialogOpen	confirmDisabled	otherBuyDisabled	checkDisabled	receiptVisible	grantVisible	walletOld	walletFresh	walletHistorical
+0	false	false	false	true	false	false	n/a	false	false	true	false	false
+2	false	false	false	true	true	true	n/a	false	false	true	false	false
+14	false	true	false	true	true	true	true	false	false	true	false	false
+10014	false	true	true	false	n/a	true	false	false	false	true	false	false
+19609	true	true	true	false	n/a	true	false	false	false	true	false	false
+19684	true	true	false	false	n/a	true	true	false	false	true	false	false
+19703	true	false	false	false	n/a	true	n/a	true	true	true	false	false
+19720	true	false	false	false	n/a	true	n/a	true	true	false	true	false

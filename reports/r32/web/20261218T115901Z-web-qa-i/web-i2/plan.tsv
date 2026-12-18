@@ -1,0 +1,5 @@
+case	expected
+I2-01	Exact F1a build, loopback-only real Chromium and synthetic local mock. One normal quote and one explicit confirmation; mock records the logical commit with one debit, but POST sends no response. Unchanged client native ten-second timeout; no Playwright request rewriting or client clock changes.
+I2-02	Use ordinary browser focus event/visibility handling to observe paused state if available; then confirm timeout leaves purchase blocked, dialog not open, same intent still pending and Check again enabled. No mutation to application source or tests; no checkout retry.
+I2-03	While paused, user clicks visible Check again once. Verify owner-scoped read matches intent without exposing ID; refresh current wallet rather than using historical receipt balance; require receipt/item rendered, no cancellation or repeat new write; verify mock debit count one.
+I2-LIMIT	Host/browser/application timing separated. No external endpoint, real Auth/DB/ledger or vulnerability reproduction. Exclude IDs, values, URLs and raw browser logs from evidence.

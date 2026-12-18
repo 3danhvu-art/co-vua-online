@@ -1,0 +1,15 @@
+ca	điều kiện	thao tác	đáp ứng	đối chiếu	kết quả
+I1-B01	bên chặn → bên bị chặn	kết bạn	P0001 / unavailable	không thêm quan hệ, tin, lời mời hoặc sự kiện; ảnh trạng thái không đổi	PASS
+I1-B02	bên chặn → bên bị chặn	tin nhắn	P0001 / unavailable	không thêm quan hệ, tin, lời mời hoặc sự kiện; ảnh trạng thái không đổi	PASS
+I1-B03	bên chặn → bên bị chặn	mời đấu	P0001 / unavailable	không thêm quan hệ, tin, lời mời hoặc sự kiện; ảnh trạng thái không đổi	PASS
+I1-B04	bên bị chặn → bên chặn	kết bạn	P0001 / unavailable	không thêm quan hệ, tin, lời mời hoặc sự kiện; ảnh trạng thái không đổi	PASS
+I1-B05	bên bị chặn → bên chặn	tin nhắn	P0001 / unavailable	không thêm quan hệ, tin, lời mời hoặc sự kiện; ảnh trạng thái không đổi	PASS
+I1-B06	bên bị chặn → bên chặn	mời đấu	P0001 / unavailable	không thêm quan hệ, tin, lời mời hoặc sự kiện; ảnh trạng thái không đổi	PASS
+I1-C01	không chặn, chưa là bạn	tin nhắn	P0001 / not_friends	không thêm quan hệ, tin, lời mời hoặc sự kiện; ảnh trạng thái không đổi	PASS
+I1-C02	không chặn, chưa là bạn	mời đấu	P0001 / not_friends	không thêm quan hệ, tin, lời mời hoặc sự kiện; ảnh trạng thái không đổi	PASS
+I1-V01	không chặn	kết bạn	chấp nhận	+1 quan hệ chờ; +1 sự kiện	PASS
+I1-V02	không chặn	chấp nhận kết bạn	chấp nhận	+1 quan hệ đã chấp nhận; +2 sự kiện	PASS
+I1-V03	bạn bè	tin nhắn	chấp nhận	+1 tin, +1 chưa đọc; +1 sự kiện	PASS
+I1-V04	bạn bè	mời đấu	chấp nhận	+1 lời mời chờ; +1 sự kiện	PASS
+I1-R01	sau chặn	đọc tin cũ theo vai	2 mỗi phía	hàng tin và trạng thái đọc không đổi	PASS
+APP-I1	GoTrue/PostgREST/gateway/Chromium	kiểm riêng	—	không suy rộng từ SQL native	NOT RUN HERE

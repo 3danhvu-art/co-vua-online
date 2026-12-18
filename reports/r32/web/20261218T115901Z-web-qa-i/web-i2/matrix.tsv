@@ -1,0 +1,8 @@
+case	outcome	observation
+I2-01 exact app build	PASS	Build TypeScript and Vite on exact F1a. Original source, tests and deadline unmodified.
+I2-02 synthetic commit and loss	PASS	One valid quote, one explicitly confirmed checkout, one simulated commit/debit. No checkout response headers; elapsed HTTP closed and browser failed near original deadline.
+I2-03 pending/paused	PASS	In paused UI after timeout: purchase locked, confirm dialog closed, same intent pending, no guessed receipt or changed balance; Check again enabled.
+I2-04 manual reconciliation	PASS	One user click led to exactly one matching receipt read (POST method, read-only RPC semantically). No legacy or repeat checkout and no cancellation; receipt and granted items rendered.
+I2-05 wallet/inventory	PASS	A separate wallet read/refresh rendered current balance, not the historical amount in receipt. The mock applies one separate fixture credit to distinguish the values. Inventory was read after reconciliation.
+I2-06 GoTrue, PostgREST, DB34 true stack	NOT RUN	Real headless Chromium and loopback fixture only; separate App evidence needed.
+I2-07 full Web or new patch	NOT RUN	No product/test changes. Historical B3 FAIL and independent notes untouched.
