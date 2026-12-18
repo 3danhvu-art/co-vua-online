@@ -1,4 +1,7 @@
 # Hạ Nhiệt: cộng đúng trạng thái đang có
+
+> **Mốc lịch sử:** quy định Tường Băng không cộng Thiếu Nhiệt ở bản này đã được thay bởi [luật mới trên 00316e9](../lanh-tu-thoi-tiet-00316e9/README.md). Kết quả bên dưới chỉ áp dụng cho SHA ghi trong báo cáo.
+
 Bản thử riêng `4725209f6d592b4df839a25cd8654c5aff325b8c` (nền Mưa Tuyết `407f809665784e3645eaa88eb4c439307ab76fbd`). Không phải bản đã phát hành. Nhánh QA chỉ chứa báo cáo và dữ liệu.
 
 | Trước khi nhận Băng Lạnh mới | Lá Hạ Nhiệt | Băng Lạnh mới từ ô/sóng lạnh |
