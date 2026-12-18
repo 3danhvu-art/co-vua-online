@@ -824,8 +824,11 @@ function safeMove(state: WeirdState, move: WeirdMove, env: Env, probeReply = fal
   if (probeReply) return true;
   const recovery = ownShieldRecovery(state);
   const isCastle = move.kind === 'castle' || move.kind === 'forceCastle';
-  if (!isCastle && !recovery && wardOf(state, mover) !== 'shield') return true;
+  const swapPartner = move.kind === 'swap' ? state.board[move.to] : undefined;
+  if (!isCastle && !recovery && wardOf(state, mover) !== 'shield' && !(swapPartner && wardOf(state, swapPartner) === 'shield')) return true;
   const participants = [mover];
+  // Dịch Chuyển đưa quân bị đổi (có thể mang Khiên) tới ô mới: nó cũng là người tham gia nước đi.
+  if (swapPartner) participants.push(swapPartner);
   if (isCastle) {
     const rook = state.board[move.to > move.from ? move.from + 3 : move.from - 4];
     if (rook && wardOf(state, rook) === 'shield') {

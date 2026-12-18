@@ -148,4 +148,31 @@ describe.each([false, true])('Dịch Chuyển (ruleset 4) • đảo màu %s', (
     const quiet = playWeird(s, { from: c('a1'), to: c('a2') });
     expect(quiet && quiet !== 'forbidden' && at(quiet.state, 'b4')).toMatchObject({ snowRapid: 1 });
   });
+
+  it('Khiên của quân bị đổi: không được đổi để quân đó chiếu hết (như nhập thành với Xe có Khiên)', () => {
+    const fen = '7k/6N1/5K2/6Q1/8/8/8/8 w - - 0 1';
+    const shielded = build(fen, { g7: ['swap'], g5: ['shield'] });
+    expect(swaps(shielded, 'g7')).toEqual([]);
+    expect(playWeird(shielded, { from: c('g7'), to: c('g5'), via: 'swap' })).toBeNull();
+    const plain = build(fen, { g7: ['swap'] });
+    expect(swaps(plain, 'g7')).toEqual(sq('g5'));
+    const r = swapTo(plain, 'g7', 'g5');
+    expect(weirdStatus(r.state)).toMatchObject({ over: true, reason: 'checkmate' });
+  });
+
+  it('en passant bị xoá sau một nước đổi chỗ', () => {
+    const s0 = build('7k/p7/8/8/8/8/3P4/K1N1N3 w - - 0 1', { c1: ['swap'] });
+    const d = playWeird(s0, { from: c('d2'), to: c('d4') }) as Exclude<ReturnType<typeof playWeird>, null | 'forbidden'>;
+    expect(d.state.ep).not.toBeNull();
+    const black = playWeird(d.state, { from: c('a7'), to: c('a6') }) as Exclude<ReturnType<typeof playWeird>, null | 'forbidden'>;
+    const r = swapTo({ ...black.state, ep: d.state.ep }, 'c1', 'e1');
+    expect(r.state.ep).toBeNull();
+  });
+
+  it('quân mang bị Suy yếu (tầm 1) không đổi được ở khoảng cách 2', () => {
+    const s = build('7k/p7/8/8/8/8/8/1N1BK3 w - - 0 1', { b1: ['swap'] }, { b1: { weak: 1 } });
+    expect(swaps(s, 'b1')).toEqual([]);
+    const near = build('7k/p7/8/8/8/8/8/1NB1K3 w - - 0 1', { b1: ['swap'] }, { b1: { weak: 1 } });
+    expect(swaps(near, 'b1')).toEqual(sq('c1'));
+  });
 });
