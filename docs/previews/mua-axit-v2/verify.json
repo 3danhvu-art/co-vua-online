@@ -1,0 +1,59 @@
+{
+  "size": [
+    360,
+    606
+  ],
+  "fps": 25,
+  "durationMs": 12960,
+  "clockSamples": 324,
+  "storedFrames": 324,
+  "previewOnly": true,
+  "fixtureFEN": "7k/6pp/8/8/3R4/8/PP6/K7 w - - 0 1",
+  "zone": [
+    "d4",
+    "e4",
+    "d5",
+    "e5"
+  ],
+  "weather": "Mưa Axit riêng",
+  "rainFullyClippedToZoneAfterWholeBoardWarning": true,
+  "cloudOnlyAtRainHead": {
+    "widthPx": 90,
+    "heightPx": 37,
+    "originRelativeToZone": [
+      -5,
+      -22
+    ]
+  },
+  "cloudGoneBySample": 310,
+  "stackSequence": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    6,
+    6,
+    "montage",
+    "montage",
+    5,
+    5
+  ],
+  "sliderFloor": 1,
+  "rookExit": "d4c4 @ shared7",
+  "recoveryShown": "5 after two subsequent White completions; no intermediate exact accounting asserted",
+  "zoneExpiryShared": 12,
+  "stacksAtExpiry": 5,
+  "bothKingsPixelStable": true,
+  "icons": {
+    "weather": [
+      24,
+      12
+    ],
+    "acidRain": [
+      24,
+      12
+    ]
+  }
+}

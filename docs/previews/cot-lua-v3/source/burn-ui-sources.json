@@ -1,0 +1,19 @@
+{
+  "origin": "web/src/vfx/pixelfx/fx/weird/status.js",
+  "fifthStack": "web/src/vfx/pixelfx/fx/weird/burn-out.js",
+  "coordinates": {
+    "x": -20,
+    "top": -29,
+    "bottom": -2
+  },
+  "preview": {
+    "tile": 40,
+    "outlineWidthPx": 4,
+    "troughWidthPx": 2,
+    "barTop": 10,
+    "barBottom": 39
+  },
+  "oneToFour": "continuous native render; seven filled rows per stack, original hot pulsing at 4",
+  "fifth": "stock burn-out one shot; not a 5th permanent tick",
+  "upperRight": "analog clock for Bỏng Suy Giảm, no burn numeral"
+}

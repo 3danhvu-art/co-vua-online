@@ -1,0 +1,63 @@
+{
+  "sha256": "56e8e0ea8ea52bfed60e16b63008ca241774851b5a1a267703556a75ae1428ca",
+  "bytes": 1115517,
+  "size": [
+    360,
+    582
+  ],
+  "fps": 25,
+  "samples": 365,
+  "encoded": 323,
+  "sampleMs": 40,
+  "durationMs": 14600,
+  "decodedExact": true,
+  "snowTiles": [
+    "b3",
+    "d4",
+    "f6"
+  ],
+  "sampleSharedCountdowns": [
+    10,
+    8,
+    6,
+    4,
+    2
+  ],
+  "localFreezeTeamTurns": 1,
+  "d4NativeTerrainWall": true,
+  "otherDecodedSamplesExactV2": 331,
+  "scope": "illustrative_only",
+  "noGameplayChanges": true,
+  "deathAfterNewNoncardExposure": true,
+  "redesignedForecast": true,
+  "matteFootDrifts": true,
+  "canopyBleedPx": 3,
+  "stageCuts": [
+    0,
+    54,
+    83,
+    109,
+    135,
+    161,
+    186,
+    220,
+    250,
+    289,
+    333,
+    365
+  ],
+  "proofSamples": [
+    8,
+    28,
+    49,
+    73,
+    117,
+    174,
+    203,
+    236,
+    268,
+    299,
+    311,
+    350
+  ]
+}

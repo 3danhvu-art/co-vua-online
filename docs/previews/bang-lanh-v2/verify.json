@@ -1,0 +1,58 @@
+{
+  "sha256": "622022e1ce1b5d66325de6df6707804ecb0c3c8c576893367558af386758ea87",
+  "fps": 25,
+  "sampleMs": 40,
+  "samples": 293,
+  "encoded": 284,
+  "durationMs": 11720,
+  "size": [
+    360,
+    582
+  ],
+  "bytes": 1224119,
+  "decodedExact": true,
+  "sourceEngine": {
+    "openingSeed": 2,
+    "warning": {
+      "skill": "chill",
+      "squares": [
+        "f3",
+        "c3",
+        "d5"
+      ],
+      "movesLeft": 8
+    },
+    "initialActive": {
+      "skill": "chill",
+      "squares": [
+        "f3",
+        "c3",
+        "d5"
+      ],
+      "left": 10
+    },
+    "d4f4Legal": true,
+    "d4g4Legal": false,
+    "f4f7Legal": true,
+    "f7Check": true,
+    "personalChill": 0,
+    "expiryActiveTileCount": 0
+  },
+  "keySamples": [
+    0,
+    33,
+    48,
+    63,
+    78,
+    121,
+    149,
+    152,
+    156,
+    163,
+    203,
+    290
+  ],
+  "gripFootprintVerified": true,
+  "boardFramesWithLocalChanges": 91,
+  "moveDisplayFramesUnchanged": 12
+}

@@ -1,0 +1,56 @@
+{
+  "compactStainsVsV3": true,
+  "nearCollapseOnlyNonKing": true,
+  "comparisonHud": {
+    "stacks": [
+      8,
+      96
+    ],
+    "presentationOnly": true
+  },
+  "size": [
+    360,
+    610
+  ],
+  "fps": 25,
+  "durationMs": 15880,
+  "clockSamples": 397,
+  "storedFrames": 372,
+  "previewOnly": true,
+  "fixturesFEN": [
+    "7k/7p/8/8/3R4/8/P7/K7 w - - 0 1",
+    "7k/7p/8/3p4/3R4/8/P7/K7 w - - 0 1",
+    "7k/7p/8/8/3K4/8/P7/8 w - - 0 1"
+  ],
+  "smokeTiles": [
+    "d4",
+    "f6"
+  ],
+  "smokeExpiryShared": 10,
+  "smokeOutsideToxinPersists": 8,
+  "capture": "d4xd5, seeded 64 and 40, one transfer, capped 100 then Rook loss",
+  "king": "seeded 96 to 100, equipped skill disabled only, d4c4 ordinary legal step at 100",
+  "frontCloudDrawnOverOccupiedSpriteUnderBadge": true,
+  "deathLocalClipPx": [
+    40,
+    40
+  ],
+  "lowBillowsSpanAtLeast38Of40Pixels": true,
+  "stickyTaperBridgeWithSeparateLeftRightLandings": true,
+  "unchangedDeathAndCaptureTiming": true,
+  "unrelatedKingsPixelStable": true,
+  "vaccineNotDepicted": true,
+  "icons": {
+    "corrosion": [
+      24,
+      12
+    ],
+    "weather": "approved unchanged"
+  },
+  "v3ByteExactPreservation": {
+    "stateSamples": 397,
+    "cloudSamples": 24,
+    "transferSamples": 26,
+    "fallSamples": 80
+  }
+}

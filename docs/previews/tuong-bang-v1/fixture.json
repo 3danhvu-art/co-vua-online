@@ -1,0 +1,73 @@
+{
+  "main": "6079986",
+  "fen": "6k1/7p/8/3n4/2B5/8/P7/1K6 b - - 0 4",
+  "startWeather": {
+    "kind": "ice",
+    "rng": 16129,
+    "ply": 7,
+    "next": 16,
+    "warn": 8
+  },
+  "moves": [
+    "g8h8",
+    "b1a1",
+    "h7h6",
+    "a2a3",
+    "h6h5",
+    "a3a4",
+    "h5h4",
+    "a4a5",
+    "h4h3"
+  ],
+  "hit": [
+    "f7",
+    "d5",
+    "c4"
+  ],
+  "forecast": {
+    "ply": 8,
+    "before": 8,
+    "board": {
+      "b1": "wk",
+      "a2": "wp",
+      "c4": "wb",
+      "d5": "bn",
+      "h7": "bp",
+      "h8": "bk"
+    }
+  },
+  "imminent": {
+    "ply": 15,
+    "before": 1,
+    "board": {
+      "a1": "wk",
+      "c4": "wb",
+      "d5": "bn",
+      "a5": "wp",
+      "h4": "bp",
+      "h8": "bk"
+    }
+  },
+  "after": {
+    "ply": 16,
+    "left": 8,
+    "board": {
+      "a1": "wk",
+      "c4": "wb",
+      "d5": "bn",
+      "a5": "wp",
+      "h3": "bp",
+      "h8": "bk"
+    }
+  },
+  "nextSkillNotShown": {
+    "skill": "chill",
+    "label": "Băng Lạnh",
+    "ply": 20,
+    "squares": [
+      "e5",
+      "d4",
+      "f5"
+    ]
+  }
+}

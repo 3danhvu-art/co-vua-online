@@ -1,0 +1,149 @@
+{
+  "init": "7k/7p/8/8/2B2R2/8/P7/K7 b - - 0 1",
+  "assumedNewImpact": "draft only",
+  "plan": [
+    "c4",
+    "f4",
+    "d6",
+    "g6"
+  ],
+  "handoff": "7k/8/7p/8/2B2R2/8/P7/K7 w - - 0 2",
+  "pre": {
+    "a1": "wk",
+    "a2": "wp",
+    "c4": "wb",
+    "f4": "wr",
+    "h7": "bp",
+    "h8": "bk"
+  },
+  "committed": {
+    "a1": "wk",
+    "a2": "wp",
+    "c4": "wb",
+    "f4": "wr",
+    "h6": "bp",
+    "h8": "bk"
+  },
+  "legacyCarpetCheck": {
+    "seedBurn": 4,
+    "event": {
+      "type": "burned",
+      "piece": "f4",
+      "square": "f4"
+    },
+    "resultCarpet": 5,
+    "checked": true
+  },
+  "survivorPlies": [
+    {
+      "a1": "wk",
+      "a2": "wp",
+      "c4": "wb",
+      "h6": "bp",
+      "h8": "bk"
+    },
+    {
+      "a1": "wk",
+      "a3": "wp",
+      "c4": "wb",
+      "h5": "bp",
+      "h8": "bk"
+    },
+    {
+      "a1": "wk",
+      "a4": "wp",
+      "c4": "wb",
+      "h4": "bp",
+      "h8": "bk"
+    },
+    {
+      "a1": "wk",
+      "h3": "bp",
+      "c4": "wb",
+      "a5": "wp",
+      "h8": "bk"
+    },
+    {
+      "a1": "wk",
+      "h2": "bp",
+      "c4": "wb",
+      "a6": "wp",
+      "h8": "bk"
+    },
+    {
+      "a1": "wk",
+      "h2": "bp",
+      "c4": "wb",
+      "a7": "wp",
+      "h7": "bk"
+    },
+    {
+      "b1": "wk",
+      "h2": "bp",
+      "c4": "wb",
+      "h6": "bk",
+      "a7": "wp"
+    },
+    {
+      "c1": "wk",
+      "h2": "bp",
+      "c4": "wb",
+      "g6": "bk",
+      "a7": "wp"
+    },
+    {
+      "c2": "wk",
+      "h2": "bp",
+      "c4": "wb",
+      "g5": "bk",
+      "a7": "wp"
+    },
+    {
+      "b2": "wk",
+      "h2": "bp",
+      "c4": "wb",
+      "g4": "bk",
+      "a7": "wp"
+    },
+    {
+      "b1": "wk",
+      "h2": "bp",
+      "g3": "bk",
+      "c4": "wb",
+      "a7": "wp"
+    },
+    {
+      "a1": "wk",
+      "h2": "bp",
+      "f3": "bk",
+      "c4": "wb",
+      "a7": "wp"
+    }
+  ],
+  "own": [
+    "a2a3",
+    "a3a4",
+    "a4a5",
+    "a5a6",
+    "a6a7",
+    "a1b1",
+    "b1c1",
+    "c1c2",
+    "c2b2",
+    "b2b1",
+    "b1a1"
+  ],
+  "enemy": [
+    "h6h5",
+    "h5h4",
+    "h4h3",
+    "h3h2",
+    "h8h7",
+    "h7h6",
+    "h6g6",
+    "g6g5",
+    "g5g4",
+    "g4g3",
+    "g3f3"
+  ]
+}

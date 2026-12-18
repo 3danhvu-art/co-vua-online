@@ -1,0 +1,49 @@
+{
+  "size": [
+    360,
+    610
+  ],
+  "fps": 25,
+  "durationMs": 13600,
+  "clockSamples": 340,
+  "storedFrames": 326,
+  "previewOnly": true,
+  "fixturesFEN": [
+    "7k/7p/8/8/3R4/8/P7/K7 w - - 0 1",
+    "7k/7p/8/3pP3/8/8/P7/K7 w - d6 0 2"
+  ],
+  "fixedVaccineTilesPerScene": [
+    [
+      "b2",
+      "f3",
+      "d5",
+      "g7"
+    ],
+    [
+      "b2",
+      "f3",
+      "d6",
+      "g7"
+    ]
+  ],
+  "twoPerHalf": true,
+  "noRainOrSmokeOverlay": true,
+  "expiryShared": 6,
+  "normal": "white rook d4-d5, seeded acid=3 and toxin=24, both cleared, rook stands, tile remains until 6",
+  "capture": "white pawn e5xd6 en passant; victim d5 40, capturer 64; transfer once, clear before fatal check, pawn lives d6",
+  "solidInlaidCrossNoCircularPad": true,
+  "atomicStateNoLethalInterimBadge": true,
+  "bothKingsPixelStable": true,
+  "cleanseIcons": {
+    "vaccine": [
+      24,
+      12
+    ],
+    "weather": "approved unchanged"
+  },
+  "verifiedV1ByteExact": {
+    "unchangedStateSamples": 340,
+    "unchangedPurgeLayerSamples": 60,
+    "unchangedCaptureTransferSamples": 26
+  }
+}

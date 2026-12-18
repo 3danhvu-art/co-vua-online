@@ -1,0 +1,350 @@
+{
+  "name": "WeirdChess-Dong-Dat-V2.gif",
+  "size": [
+    360,
+    604
+  ],
+  "fps": 25,
+  "samples": 327,
+  "encodedFrames": 263,
+  "durationMs": 13080,
+  "sha256": "6dc06cc0518ddda963100a9128e140dbd25cb850fd30937196e6c97a8799f46a",
+  "bytes": 816348,
+  "decodedExact": true,
+  "tileScopeVerifiedSamples": 327,
+  "v1DecodedComparisons": 327,
+  "v1UnchangedStrongImpactSamples": 84,
+  "v1UnchangedOffStateAfterExpirySamples": 107,
+  "v1OtherUnchangedSamples": 56,
+  "v2IdleRumbleSamplesWithObservedPixelChanges": 79,
+  "floorTremorMaxPx": 1,
+  "tremorPeriodFrames": 16,
+  "idleNeverMovesPieceOrUI": true,
+  "originalStockBoardAndSprites": true,
+  "activeNeverPitOrLoss": true,
+  "forecastC4H7fromApprovedMontage": true,
+  "activationFixture": {
+    "skill": "quake",
+    "kind": "disaster",
+    "seed": 2110,
+    "fen": "6k1/7p/8/3n4/2B5/8/P7/1K6 b - - 0 4",
+    "moves": [
+      "g8h8",
+      "b1a1",
+      "h7h6",
+      "a2a3",
+      "h6h5",
+      "a3a4",
+      "h5h4",
+      "a4a5",
+      "h4h3"
+    ],
+    "targets": [
+      "h7",
+      "c4"
+    ],
+    "phase": [
+      {
+        "ply": 8,
+        "warnings": [
+          {
+            "skill": "quake",
+            "squares": [
+              "h7",
+              "c4"
+            ],
+            "movesLeft": 8
+          }
+        ],
+        "board": {
+          "b1": "wk",
+          "a2": "wp",
+          "c4": "wb",
+          "d5": "bn",
+          "h7": "bp",
+          "h8": "bk"
+        },
+        "status": {},
+        "tiles": []
+      },
+      {
+        "ply": 12,
+        "warnings": [
+          {
+            "skill": "quake",
+            "squares": [
+              "h7",
+              "c4"
+            ],
+            "movesLeft": 4
+          }
+        ],
+        "board": {
+          "a1": "wk",
+          "a3": "wp",
+          "c4": "wb",
+          "d5": "bn",
+          "h5": "bp",
+          "h8": "bk"
+        },
+        "status": {},
+        "tiles": []
+      },
+      {
+        "ply": 15,
+        "warnings": [
+          {
+            "skill": "quake",
+            "squares": [
+              "h7",
+              "c4"
+            ],
+            "movesLeft": 1
+          }
+        ],
+        "board": {
+          "a1": "wk",
+          "c4": "wb",
+          "h4": "bp",
+          "a5": "wp",
+          "d5": "bn",
+          "h8": "bk"
+        },
+        "status": {},
+        "tiles": []
+      },
+      {
+        "ply": 16,
+        "warnings": [
+          {
+            "skill": "collapse",
+            "squares": [
+              "b5",
+              "a2"
+            ],
+            "movesLeft": 4
+          }
+        ],
+        "board": {
+          "a1": "wk",
+          "h3": "bp",
+          "c4": "wb",
+          "a5": "wp",
+          "d5": "bn",
+          "h8": "bk"
+        },
+        "status": {
+          "c4": {
+            "stun": 1,
+            "burn": 0,
+            "weak": 2
+          }
+        },
+        "tiles": [
+          {
+            "skill": "quake",
+            "squares": [
+              "h7",
+              "c4"
+            ],
+            "left": 5
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "type": "move",
+        "piece": "h7",
+        "from": "h4",
+        "to": "h3",
+        "kind": "normal"
+      },
+      {
+        "type": "wave",
+        "phase": "start",
+        "kind": "disaster"
+      },
+      {
+        "type": "skill",
+        "skill": "quake",
+        "squares": [
+          "h7",
+          "c4"
+        ]
+      },
+      {
+        "type": "stunned",
+        "piece": "c4",
+        "turns": 1
+      }
+    ],
+    "firstSkillForcedForArtFixture": true
+  },
+  "expiryFixture": {
+    "fen": "7k/8/8/8/3R4/8/1P6/K7 b - - 0 1",
+    "moves": [
+      "h8h7",
+      "b2b3",
+      "h7h8",
+      "d4d5"
+    ],
+    "history": [
+      {
+        "rook": "d4",
+        "ply": 50,
+        "side": "b",
+        "stun": 0,
+        "weak": 0,
+        "targets": [],
+        "event": [],
+        "tile": 2,
+        "board": {
+          "a1": "wk",
+          "b2": "wp",
+          "d4": "wr",
+          "h8": "bk"
+        }
+      },
+      {
+        "rook": "d4",
+        "ply": 51,
+        "side": "w",
+        "stun": 1,
+        "weak": 2,
+        "targets": [],
+        "event": [
+          {
+            "type": "move",
+            "piece": "h8",
+            "from": "h8",
+            "to": "h7",
+            "kind": "normal"
+          },
+          {
+            "type": "stunned",
+            "piece": "d4",
+            "turns": 1
+          }
+        ],
+        "tile": 1,
+        "board": {
+          "a1": "wk",
+          "b2": "wp",
+          "d4": "wr",
+          "h7": "bk"
+        }
+      },
+      {
+        "rook": "d4",
+        "ply": 52,
+        "side": "b",
+        "stun": 0,
+        "weak": 1,
+        "targets": [],
+        "event": [
+          {
+            "type": "move",
+            "piece": "b2",
+            "from": "b2",
+            "to": "b3",
+            "kind": "normal"
+          }
+        ],
+        "tile": 0,
+        "board": {
+          "a1": "wk",
+          "b3": "wp",
+          "d4": "wr",
+          "h7": "bk"
+        }
+      },
+      {
+        "rook": "d4",
+        "ply": 53,
+        "side": "w",
+        "stun": 0,
+        "weak": 1,
+        "targets": [
+          "e4",
+          "c4",
+          "d5",
+          "d3"
+        ],
+        "event": [
+          {
+            "type": "move",
+            "piece": "h8",
+            "from": "h7",
+            "to": "h8",
+            "kind": "normal"
+          }
+        ],
+        "tile": 0,
+        "board": {
+          "a1": "wk",
+          "b3": "wp",
+          "d4": "wr",
+          "h8": "bk"
+        }
+      },
+      {
+        "rook": "d5",
+        "ply": 54,
+        "side": "b",
+        "stun": 0,
+        "weak": 0,
+        "targets": [],
+        "event": [
+          {
+            "type": "move",
+            "piece": "d4",
+            "from": "d4",
+            "to": "d5",
+            "kind": "normal"
+          }
+        ],
+        "tile": 0,
+        "board": {
+          "a1": "wk",
+          "b3": "wp",
+          "d5": "wr",
+          "h8": "bk"
+        }
+      }
+    ]
+  },
+  "pieceShakeFramesLocal": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    9,
+    10,
+    11,
+    19,
+    20,
+    21,
+    22
+  ],
+  "sequence": {
+    "actA": [
+      0,
+      138
+    ],
+    "actB": [
+      138,
+      327
+    ],
+    "impactAt": 55,
+    "separateFixtureCommits": [
+      0,
+      32,
+      82,
+      120,
+      161
+    ]
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "opening": {
+    "seed": 2,
+    "fen": "6k1/7p/8/3n4/2B5/8/P7/1K6 b - - 0 4",
+    "moves": [
+      "g8h8",
+      "b1a1",
+      "h7h6",
+      "a2a3",
+      "h6h5",
+      "a3a4",
+      "h5h4",
+      "a4a5",
+      "h4h3"
+    ],
+    "phase": [
+      {
+        "ply": 8,
+        "turn": "w",
+        "legal": [],
+        "board": {
+          "b1": "wk",
+          "a2": "wp",
+          "c4": "wb",
+          "d5": "bn",
+          "h7": "bp",
+          "h8": "bk"
+        },
+        "warnings": [
+          {
+            "skill": "chill",
+            "squares": [
+              "f3",
+              "c3",
+              "d5"
+            ],
+            "movesLeft": 8
+          }
+        ],
+        "tiles": [],
+        "check": false,
+        "personal": 0
+      },
+      {
+        "ply": 12,
+        "turn": "w",
+        "legal": [],
+        "board": {
+          "a1": "wk",
+          "a3": "wp",
+          "c4": "wb",
+          "d5": "bn",
+          "h5": "bp",
+          "h8": "bk"
+        },
+        "warnings": [
+          {
+            "skill": "chill",
+            "squares": [
+              "f3",
+              "c3",
+              "d5"
+            ],
+            "movesLeft": 4
+          }
+        ],
+        "tiles": [],
+        "check": false,
+        "personal": 0
+      },
+      {
+        "ply": 15,
+        "turn": "b",
+        "legal": [],
+        "board": {
+          "a1": "wk",
+          "c4": "wb",
+          "h4": "bp",
+          "a5": "wp",
+          "d5": "bn",
+          "h8": "bk"
+        },
+        "warnings": [
+          {
+            "skill": "chill",
+            "squares": [
+              "f3",
+              "c3",
+              "d5"
+            ],
+            "movesLeft": 1
+          }
+        ],
+        "tiles": [],
+        "check": false,
+        "personal": 0
+      },
+      {
+        "ply": 16,
+        "turn": "w",
+        "legal": [],
+        "board": {
+          "a1": "wk",
+          "h3": "bp",
+          "c4": "wb",
+          "a5": "wp",
+          "d5": "bn",
+          "h8": "bk"
+        },
+        "warnings": [
+          {
+            "skill": "wall",
+            "squares": [
+              "c3",
+              "c5",
+              "h7"
+            ],
+            "movesLeft": 2
+          }
+        ],
+        "tiles": [
+          {
+            "skill": "chill",
+            "squares": [
+              "f3",
+              "c3",
+              "d5"
+            ],
+            "left": 10
+          }
+        ],
+        "check": false,
+        "personal": 0
+      }
+    ],
+    "events": [
+      {
+        "type": "move",
+        "piece": "h7",
+        "from": "h4",
+        "to": "h3",
+        "kind": "normal"
+      },
+      {
+        "type": "wave",
+        "phase": "start",
+        "kind": "ice"
+      },
+      {
+        "type": "skill",
+        "skill": "chill",
+        "squares": [
+          "f3",
+          "c3",
+          "d5"
+        ]
+      }
+    ]
+  },
+  "training": {
+    "fen": "7k/8/8/8/3R4/8/8/K7 w - - 0 1",
+    "squares": [
+      "d4",
+      "f6",
+      "c2"
+    ],
+    "before": {
+      "ply": 16,
+      "turn": "w",
+      "legal": [
+        "e4",
+        "f4",
+        "c4",
+        "b4",
+        "d5",
+        "d6",
+        "d3",
+        "d2"
+      ],
+      "board": {
+        "a1": "wk",
+        "d4": "wr",
+        "h8": "bk"
+      },
+      "warnings": [],
+      "tiles": [
+        {
+          "skill": "chill",
+          "squares": [
+            "d4",
+            "f6",
+            "c2"
+          ],
+          "left": 10
+        }
+      ],
+      "check": false,
+      "personal": 0
+    },
+    "leftTile": {
+      "ply": 17,
+      "turn": "b",
+      "legal": [],
+      "board": {
+        "a1": "wk",
+        "f4": "wr",
+        "h8": "bk"
+      },
+      "warnings": [],
+      "tiles": [
+        {
+          "skill": "chill",
+          "squares": [
+            "d4",
+            "f6",
+            "c2"
+          ],
+          "left": 9
+        }
+      ],
+      "check": false,
+      "personal": 0
+    },
+    "free": {
+      "ply": 18,
+      "turn": "w",
+      "legal": [
+        "g4",
+        "h4",
+        "e4",
+        "d4",
+        "c4",
+        "b4",
+        "a4",
+        "f5",
+        "f6",
+        "f7",
+        "f8",
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "board": {
+        "a1": "wk",
+        "f4": "wr",
+        "h7": "bk"
+      },
+      "warnings": [],
+      "tiles": [
+        {
+          "skill": "chill",
+          "squares": [
+            "d4",
+            "f6",
+            "c2"
+          ],
+          "left": 8
+        }
+      ],
+      "check": false,
+      "personal": 0
+    },
+    "check": {
+      "ply": 19,
+      "turn": "b",
+      "legal": [],
+      "board": {
+        "a1": "wk",
+        "f7": "wr",
+        "h7": "bk"
+      },
+      "warnings": [],
+      "tiles": [
+        {
+          "skill": "chill",
+          "squares": [
+            "d4",
+            "f6",
+            "c2"
+          ],
+          "left": 7
+        }
+      ],
+      "check": true,
+      "personal": 0
+    },
+    "moves": [
+      "d4f4",
+      "h8h7",
+      "f4f7"
+    ]
+  },
+  "expiry": {
+    "fen": "8/5R1k/8/8/8/8/8/K7 b - - 0 1",
+    "move": "h7h8",
+    "before": {
+      "ply": 25,
+      "turn": "b",
+      "legal": [],
+      "board": {
+        "a1": "wk",
+        "f7": "wr",
+        "h7": "bk"
+      },
+      "warnings": [],
+      "tiles": [
+        {
+          "skill": "chill",
+          "squares": [
+            "d4",
+            "f6",
+            "c2"
+          ],
+          "left": 1
+        }
+      ],
+      "check": true,
+      "personal": 0
+    },
+    "after": {
+      "ply": 26,
+      "turn": "w",
+      "legal": [
+        "g7",
+        "h7",
+        "e7",
+        "d7",
+        "c7",
+        "b7",
+        "a7",
+        "f8",
+        "f6",
+        "f5",
+        "f4",
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "board": {
+        "a1": "wk",
+        "f7": "wr",
+        "h8": "bk"
+      },
+      "warnings": [],
+      "tiles": [],
+      "check": false,
+      "personal": 0
+    },
+    "events": [
+      {
+        "type": "move",
+        "piece": "h7",
+        "from": "h7",
+        "to": "h8",
+        "kind": "normal"
+      },
+      {
+        "type": "wave",
+        "phase": "end",
+        "kind": "ice"
+      }
+    ]
+  }
+}

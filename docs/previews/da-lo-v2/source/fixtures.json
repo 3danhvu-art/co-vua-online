@@ -1,0 +1,20 @@
+[
+ {
+  "name":"Sóng đầu · một hàng ngang",
+  "fen":"7k/7p/8/2B2n2/8/8/P7/K7 w - - 0 1",
+  "lanes":[["row","5","east",0]],
+  "board":{"h8":"bk","h7":"bp","a2":"wp","a1":"wk","c5":"wb","f5":"bn"},
+  "stunnedAtStart":{"f5":1},
+  "historicalPit":0,
+  "historicalCrush":0
+ },
+ {
+  "name":"Đợt sau · hai đường giao nhau",
+  "fen":"7k/7p/8/2B1R1n1/8/4p3/P7/K7 w - - 0 1",
+  "lanes":[["row","5","east",0],["file","e","north",14]],
+  "board":{"h8":"bk","h7":"bp","a2":"wp","a1":"wk","c5":"wb","e5":"wr","g5":"bn","e3":"bp"},
+  "stunnedAtStart":{},
+  "historicalPit":1,
+  "historicalCrush":1
+ }
+]

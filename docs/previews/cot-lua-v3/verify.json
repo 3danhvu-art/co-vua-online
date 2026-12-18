@@ -1,0 +1,308 @@
+{
+  "file": "WeirdChess-Cot-Lua-V3.gif",
+  "sha256": "7bf7f65aa608f9e181949029e23069cd10f7470798899c9f7421aca8318098e5",
+  "size": [
+    360,
+    616
+  ],
+  "fps": 25,
+  "sampleCount": 326,
+  "storedFrames": 278,
+  "durationMs": 13040,
+  "bytes": 1022929,
+  "fixture": {
+    "init": "7k/7p/8/8/2B2R2/8/P7/K7 b - - 0 1",
+    "assumedNewImpact": "draft only",
+    "plan": [
+      "c4",
+      "f4",
+      "d6",
+      "g6"
+    ],
+    "handoff": "7k/8/7p/8/2B2R2/8/P7/K7 w - - 0 2",
+    "pre": {
+      "a1": "wk",
+      "a2": "wp",
+      "c4": "wb",
+      "f4": "wr",
+      "h7": "bp",
+      "h8": "bk"
+    },
+    "committed": {
+      "a1": "wk",
+      "a2": "wp",
+      "c4": "wb",
+      "f4": "wr",
+      "h6": "bp",
+      "h8": "bk"
+    },
+    "legacyCarpetCheck": {
+      "seedBurn": 4,
+      "event": {
+        "type": "burned",
+        "piece": "f4",
+        "square": "f4"
+      },
+      "resultCarpet": 5,
+      "checked": true
+    },
+    "survivorPlies": [
+      {
+        "a1": "wk",
+        "a2": "wp",
+        "c4": "wb",
+        "h6": "bp",
+        "h8": "bk"
+      },
+      {
+        "a1": "wk",
+        "a3": "wp",
+        "c4": "wb",
+        "h5": "bp",
+        "h8": "bk"
+      },
+      {
+        "a1": "wk",
+        "a4": "wp",
+        "c4": "wb",
+        "h4": "bp",
+        "h8": "bk"
+      },
+      {
+        "a1": "wk",
+        "h3": "bp",
+        "c4": "wb",
+        "a5": "wp",
+        "h8": "bk"
+      },
+      {
+        "a1": "wk",
+        "h2": "bp",
+        "c4": "wb",
+        "a6": "wp",
+        "h8": "bk"
+      },
+      {
+        "a1": "wk",
+        "h2": "bp",
+        "c4": "wb",
+        "a7": "wp",
+        "h7": "bk"
+      },
+      {
+        "b1": "wk",
+        "h2": "bp",
+        "c4": "wb",
+        "h6": "bk",
+        "a7": "wp"
+      },
+      {
+        "c1": "wk",
+        "h2": "bp",
+        "c4": "wb",
+        "g6": "bk",
+        "a7": "wp"
+      },
+      {
+        "c2": "wk",
+        "h2": "bp",
+        "c4": "wb",
+        "g5": "bk",
+        "a7": "wp"
+      },
+      {
+        "b2": "wk",
+        "h2": "bp",
+        "c4": "wb",
+        "g4": "bk",
+        "a7": "wp"
+      },
+      {
+        "b1": "wk",
+        "h2": "bp",
+        "g3": "bk",
+        "c4": "wb",
+        "a7": "wp"
+      },
+      {
+        "a1": "wk",
+        "h2": "bp",
+        "f3": "bk",
+        "c4": "wb",
+        "a7": "wp"
+      }
+    ],
+    "own": [
+      "a2a3",
+      "a3a4",
+      "a4a5",
+      "a5a6",
+      "a6a7",
+      "a1b1",
+      "b1c1",
+      "c1c2",
+      "c2b2",
+      "b2b1",
+      "b1a1"
+    ],
+    "enemy": [
+      "h6h5",
+      "h5h4",
+      "h4h3",
+      "h3h2",
+      "h8h7",
+      "h7h6",
+      "h6g6",
+      "g6g5",
+      "g5g4",
+      "g4g3",
+      "g3f3"
+    ]
+  },
+  "nativeBurnUI": {
+    "origin": "web/src/vfx/pixelfx/fx/weird/status.js",
+    "fifthStack": "web/src/vfx/pixelfx/fx/weird/burn-out.js",
+    "coordinates": {
+      "x": -20,
+      "top": -29,
+      "bottom": -2
+    },
+    "preview": {
+      "tile": 40,
+      "outlineWidthPx": 4,
+      "troughWidthPx": 2,
+      "barTop": 10,
+      "barBottom": 39
+    },
+    "oneToFour": "continuous native render; seven filled rows per stack, original hot pulsing at 4",
+    "fifth": "stock burn-out one shot; not a 5th permanent tick",
+    "upperRight": "analog clock for Bỏng Suy Giảm, no burn numeral"
+  },
+  "preservedV2OutsideChangedStatusCellsFrames": 326,
+  "unchangedEntireFramesVsV2": 102,
+  "nativeBarSevenFilledRowsAtOneStack": true,
+  "clockOnlyForSlowCooling": true,
+  "noBurnDigitChip": true,
+  "smolderGoneWhileOneBurnRemains": true,
+  "draftNotMechanic": true,
+  "presentationOnly": true,
+  "preciseDecode": true,
+  "fourDistinctPlannedCells": [
+    "c4",
+    "f4",
+    "d6",
+    "g6"
+  ],
+  "legacySurvivingCarpetKeepsOverlay": true,
+  "ordinary4AtCommit": true,
+  "sameIncomingSideCarpetTotal5Death": true,
+  "doesNotDepictStunOrMovementPenalty": true,
+  "ownerSamples": [
+    [
+      126,
+      {
+        "cast": true,
+        "act": 1,
+        "owner": 0,
+        "burn": 4,
+        "slow": 10,
+        "carpet": 5,
+        "victim": false,
+        "lethalStacks": 5
+      }
+    ],
+    [
+      144,
+      {
+        "cast": true,
+        "act": 1,
+        "owner": 1,
+        "burn": 4,
+        "slow": 9,
+        "carpet": 3,
+        "victim": false,
+        "lethalStacks": 5
+      }
+    ],
+    [
+      164,
+      {
+        "cast": true,
+        "act": 1,
+        "owner": 2,
+        "burn": 4,
+        "slow": 8,
+        "carpet": 1,
+        "victim": false,
+        "lethalStacks": 5
+      }
+    ],
+    [
+      184,
+      {
+        "cast": true,
+        "act": 1,
+        "owner": 3,
+        "burn": 3,
+        "slow": 7,
+        "carpet": 0,
+        "victim": false,
+        "lethalStacks": 5
+      }
+    ],
+    [
+      206,
+      {
+        "cast": true,
+        "act": 1,
+        "owner": 6,
+        "burn": 2,
+        "slow": 4,
+        "carpet": 0,
+        "victim": false,
+        "lethalStacks": 5
+      }
+    ],
+    [
+      228,
+      {
+        "cast": true,
+        "act": 1,
+        "owner": 9,
+        "burn": 1,
+        "slow": 1,
+        "carpet": 0,
+        "victim": false,
+        "lethalStacks": 5
+      }
+    ],
+    [
+      250,
+      {
+        "cast": true,
+        "act": 1,
+        "owner": 10,
+        "burn": 1,
+        "slow": 0,
+        "carpet": 0,
+        "victim": false,
+        "lethalStacks": 5
+      }
+    ],
+    [
+      278,
+      {
+        "cast": true,
+        "act": 1,
+        "owner": 11,
+        "burn": 0,
+        "slow": 0,
+        "carpet": 0,
+        "victim": false,
+        "lethalStacks": 5
+      }
+    ]
+  ],
+  "impactSample": 49,
+  "neutralGroundRestoredExactOnEmptyOneshotCells": true
+}

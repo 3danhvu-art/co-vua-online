@@ -1,0 +1,158 @@
+{
+  "skill": "quake",
+  "kind": "disaster",
+  "seed": 2110,
+  "fen": "6k1/7p/8/3n4/2B5/8/P7/1K6 b - - 0 4",
+  "moves": [
+    "g8h8",
+    "b1a1",
+    "h7h6",
+    "a2a3",
+    "h6h5",
+    "a3a4",
+    "h5h4",
+    "a4a5",
+    "h4h3"
+  ],
+  "targets": [
+    "h7",
+    "c4"
+  ],
+  "phase": [
+    {
+      "ply": 8,
+      "warnings": [
+        {
+          "skill": "quake",
+          "squares": [
+            "h7",
+            "c4"
+          ],
+          "movesLeft": 8
+        }
+      ],
+      "board": {
+        "b1": "wk",
+        "a2": "wp",
+        "c4": "wb",
+        "d5": "bn",
+        "h7": "bp",
+        "h8": "bk"
+      },
+      "status": {},
+      "tiles": []
+    },
+    {
+      "ply": 12,
+      "warnings": [
+        {
+          "skill": "quake",
+          "squares": [
+            "h7",
+            "c4"
+          ],
+          "movesLeft": 4
+        }
+      ],
+      "board": {
+        "a1": "wk",
+        "a3": "wp",
+        "c4": "wb",
+        "d5": "bn",
+        "h5": "bp",
+        "h8": "bk"
+      },
+      "status": {},
+      "tiles": []
+    },
+    {
+      "ply": 15,
+      "warnings": [
+        {
+          "skill": "quake",
+          "squares": [
+            "h7",
+            "c4"
+          ],
+          "movesLeft": 1
+        }
+      ],
+      "board": {
+        "a1": "wk",
+        "c4": "wb",
+        "h4": "bp",
+        "a5": "wp",
+        "d5": "bn",
+        "h8": "bk"
+      },
+      "status": {},
+      "tiles": []
+    },
+    {
+      "ply": 16,
+      "warnings": [
+        {
+          "skill": "collapse",
+          "squares": [
+            "b5",
+            "a2"
+          ],
+          "movesLeft": 4
+        }
+      ],
+      "board": {
+        "a1": "wk",
+        "h3": "bp",
+        "c4": "wb",
+        "a5": "wp",
+        "d5": "bn",
+        "h8": "bk"
+      },
+      "status": {
+        "c4": {
+          "stun": 1,
+          "burn": 0,
+          "weak": 2
+        }
+      },
+      "tiles": [
+        {
+          "skill": "quake",
+          "squares": [
+            "h7",
+            "c4"
+          ],
+          "left": 5
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "type": "move",
+      "piece": "h7",
+      "from": "h4",
+      "to": "h3",
+      "kind": "normal"
+    },
+    {
+      "type": "wave",
+      "phase": "start",
+      "kind": "disaster"
+    },
+    {
+      "type": "skill",
+      "skill": "quake",
+      "squares": [
+        "h7",
+        "c4"
+      ]
+    },
+    {
+      "type": "stunned",
+      "piece": "c4",
+      "turns": 1
+    }
+  ],
+  "firstSkillForcedForArtFixture": true
+}

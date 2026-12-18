@@ -1,0 +1,45 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('@playwright/test');
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox']});
+ try {
+ const page=await browser.newPage({viewport:{width:360,height:620},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+ const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto(process.env.BLESS_LAB_URL || 'http://127.0.0.1:4181/qa/bless/',{waitUntil:'networkidle'});
+ const lab=page.locator('.bless-lab'),btn=name=>page.getByRole('button',{name,exact:true});
+ const icon=()=>page.locator('[data-sq="f4"] .wcb-tag-icon').count();
+ await btn('Kích hoạt Ban Phước').click();
+ assert.equal(await lab.getAttribute('data-cleared'),'true');
+ assert.equal(await lab.getAttribute('data-ward'),'true');
+ assert.equal(await icon(),1);
+ await btn('Thử Choáng lần 1').click();
+ assert.equal(await lab.getAttribute('data-ward'),'false');
+ assert.equal(await icon(),0);
+ assert.equal(await lab.getAttribute('data-stun'),'0');
+ await btn('Chuyển sang lượt Đen').click();
+ await btn('Thử Choáng lần 2').click();
+ assert.equal(await lab.getAttribute('data-stun'),'2');
+ await btn('Khi bị ăn').click();
+ await btn('Mã đen ăn Tượng e4').click();
+ const capturer=page.locator('[data-sq="e4"] .wcb-piece:not(.ghost) img');
+ assert.equal(await capturer.count(),1);
+ assert.match(await capturer.getAttribute('src'),/bn\.png$/);
+ assert.equal(await capturer.isVisible(),true);
+ assert.equal(await page.locator('[data-sq="f6"] .wcb-piece:not(.ghost)').count(),0);
+ assert.equal(await lab.getAttribute('data-cleared'),'true');
+ assert.equal(await icon(),1);
+ await btn('Đặt lại').click();
+ const whiteA8=await page.locator('[data-sq="a8"]').boundingBox();
+ await btn('Xoay bàn').click();
+ const blackA8=await page.locator('[data-sq="a8"]').boundingBox();
+ assert.notEqual(whiteA8.x,blackA8.x);
+ assert.notEqual(whiteA8.y,blackA8.y);
+ await btn('Mã đen ăn Tượng e4').click();
+ assert.match(await page.locator('[data-sq="e4"] .wcb-piece:not(.ghost) img').getAttribute('src'),/bn\.png$/);
+ assert.equal(await page.locator('[data-sq="e4"] .wcb-piece:not(.ghost) img').isVisible(),true);
+ assert.equal(await icon(),1);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: 360px manual/capture-death, clean and ward, first Choáng blocked and second applies.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

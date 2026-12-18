@@ -1,0 +1,85 @@
+{
+  "size": [
+    360,
+    600
+  ],
+  "fps": 25,
+  "durationMs": 13320,
+  "clockSamples": 333,
+  "storedFrames": 323,
+  "presentationOnly": true,
+  "fixtureFEN": "7k/8/5p2/8/5P2/8/P7/K7 w - - 0 1",
+  "isolatedWeatherSkill": "rift, no other weather events demonstrated",
+  "tickFixtures": [
+    {
+      "tick": 0,
+      "active": [
+        "f5"
+      ]
+    },
+    {
+      "tick": 1,
+      "lost": "white pawn f4f5",
+      "future": [
+        "f4"
+      ],
+      "countdown": 2
+    },
+    {
+      "tick": 2,
+      "lost": "black pawn f6f5",
+      "future": [
+        "f4",
+        "g4",
+        "g5"
+      ],
+      "countdown": 1
+    },
+    {
+      "tick": 3,
+      "active": [
+        "f5",
+        "f4",
+        "g4",
+        "g5"
+      ],
+      "nonRiftMove": "a2a3"
+    },
+    {
+      "tick": 8,
+      "active": []
+    },
+    {
+      "nextActivation": true,
+      "active": [
+        "c5"
+      ]
+    }
+  ],
+  "oneConnectedMouthThrough21GrowthSamples": true,
+  "localizedCornerBoxesRemoved": true,
+  "growthGlyphOnPendingOnly": {
+    "tick1": [
+      "f4"
+    ],
+    "tick2": [
+      "f4",
+      "g4",
+      "g5"
+    ],
+    "tick3": []
+  },
+  "sameSpineOpeningAt32IncreasingExtentSamples": true,
+  "unchangedEffectTimingAndScopes": true,
+  "noDeadlineReset": true,
+  "exactWarningScopeBeforeGrowth": true,
+  "pieceLossesBothOnOriginalF5": true,
+  "unaffectedKingsPixelStable": true,
+  "icons": {
+    "weather": "unchanged approved V3",
+    "rift": [
+      24,
+      12
+    ]
+  }
+}
