@@ -1,0 +1,10 @@
+id,status,tier,observation
+REC-06-fresh,PASS,Windows Chrome plus native Auth,Same requester profile; native HTTP303 with authorization code present; PKCE HTTP200; reset form visible; no write
+REC-06-expiry-core,PASS,Windows Chrome plus native Auth and PostgREST,Same requester profile; naturally waited 97009 ms from mail observation; native otp_expired; no form or PKCE or private read; original password HTTP200
+REC-06-request-again,NOT RUN,Windows Chrome,Invalid notice and request-new-link CTA seen and clicked; destination form ready not verified; no second email request
+REC-06-first-fresh,NOT RUN,original harness,Stopped before link open; preserved separately
+REC-06-first-expired,NOT RUN,original harness,Stopped before link open; preserved separately
+REC-06-K,NOT RUN,historical immutable,Earlier complete criterion remains unchanged
+REC-09-K,FAIL,historical immutable,Old browser still read native PostgREST at sample 33474 ms from password update
+REC-09-L,NOT RUN,scope restricted,Read existing evidence only; no candidate authorized
+

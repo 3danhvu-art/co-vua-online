@@ -1,0 +1,23 @@
+# WeirdChess · QA 18-12-2026 L · APP-L1
+
+**GoTrue xác nhận thư hết hạn tự nhiên cùng hồ sơ yêu cầu.** Đối chứng còn hạn và kiểm từ chối tại hạn đều PASS. Xác nhận đích của nút yêu cầu lại thư: NOT RUN đầy đủ; xem giới hạn bên dưới. [Ma trận](matrix.csv) · [JSON đã lọc](app-l1.json) · [Nguồn chạy](provenance.json) · [SHA-256](SHA256SUMS).
+
+## Kết quả trên Windows/Docker/Chrome, không mô phỏng
+
+- **Còn hạn — PASS:** một thư khôi phục hợp lệ của một tài khoản giả đã xác nhận. Quan sát nhận thư và mở trong cùng hồ sơ lúc 13:33:06.741 UTC. GoTrue trả 303 với mã chuyển tiếp có mặt (không ghi giá trị), đổi mã PKCE trả HTTP 200, form đặt lại hiện. Không gửi lệnh đổi mật khẩu. Đăng nhập mới bằng mật khẩu gốc trả HTTP 200.
+- **Hết hạn — PASS cho từ chối, khóa luồng đặt lại và không sinh phiên:** tài khoản giả khác, đúng hồ sơ đã yêu cầu thư. Sau khi xác minh thư đến lúc 13:33:18.328 UTC, đợi tự nhiên **97,009 giây** theo đồng hồ đơn điệu (cấu hình 90 giây), rồi mở liên kết không sửa lúc 13:34:55.337 UTC. GoTrue trả **303 với mã lỗi `otp_expired`**, không có mã chuyển tiếp và không phát sinh trao đổi PKCE. UI hiện thông báo không hợp lệ/hết hạn, không hiện form đặt lại; không có lệnh đổi mật khẩu. Mở trang riêng qua luồng ứng dụng bị đưa về Đăng nhập, không ghi nhận lượt đọc PostgREST mới thành công. Tài khoản vẫn xác nhận và đăng nhập mới bằng mật khẩu gốc vẫn HTTP 200.
+- **Yêu cầu lại thư — bằng chứng một phần:** liên kết yêu cầu mới hiện và Chrome đã bấm, không gửi thêm yêu cầu thư. Bộ chạy không xác nhận được form đích sẵn sàng tại mẫu đo; không kết luận lỗi routing hoặc đánh dấu end-to-end PASS. Vì điều kiện ghép có bước xác nhận form đích, giữ `status: NOT RUN` ở hàng expired trong JSON gốc; ma trận tách bằng chứng đã đủ khỏi phần còn thiếu. Không chạy lại thư để ép kết quả.
+- [Lượt đầu](app-l1-first.json) giữ NOT RUN: bộ chạy đếm thư xác nhận và thư khôi phục chung, dừng trước khi mở link. Lượt sau đổi riêng bộ đo để chờ phản hồi yêu cầu và đếm thư đúng loại; dùng hai tài khoản giả mới trong cùng sandbox sở hữu. Không sửa ứng dụng, không đổi OTP, không sửa thư hay chỉnh thời gian.
+
+## Phiên bản, cô lập và tái lập
+
+[Điều phối QA L](https://github.com/3danhvu-art/co-vua-online/blob/9205c9aaf4f10ef8811f9adc129d16271c5e0df4/reports/public-progress.md#qa-18-12-2026-l). Runtime WEB-K1 áp trên F1a, cây `29b7207c1abb4fc0e5f5de3275ba73ae755785e2`; kiểm SHA của patch và cây thực khi dựng, không ghép test WEB-K2. DB34 cây `80a38eae8251ca3435fd6af0d0e383e0adc9836c`, đủ 34 tệp migration. Windows Chrome headless 159.0.8154.60, GoTrue 2.199.0, Mailpit 1.31.3, PostgREST 16.7 và PostgreSQL image 17.12.0.006. Docker network internal, không publish các cổng dịch vụ; bridge Windows chỉ loopback; SMTP chỉ tới Mailpit nội bộ. Hai link mở đã qua xác minh đích loopback và loại thư trước khi điều hướng; JSON không chứa URL thư, địa chỉ, nội dung thư, thông tin định danh hoặc dữ liệu phiên.
+
+Để tái lập trên stack QA dùng một lần: ghim cây trên, OTP 90 giây, Mailpit cục bộ; tạo hai tài khoản giả và xác nhận từng tài khoản bằng UI. Với mỗi tài khoản, yêu cầu đúng một thư khôi phục rồi mở thư gốc trong chính hồ sơ yêu cầu. Mở một ca ngay và một ca sau ít nhất 97 giây kể từ khi thấy thư. Ghi phân loại phản hồi gốc và trạng thái UI; không dùng mã 303 đơn lẻ. Chờ form đích của nút yêu cầu lại hiển thị trước khi kết luận bước đó. Xác minh bằng đăng nhập mới trong hồ sơ sạch, không gửi mẫu mật khẩu mới. [Bằng chứng dọn sandbox](cleanup.json).
+
+## Đối chiếu REC-09, không chạy lại
+
+Đọc [bằng chứng QA K](https://github.com/3danhvu-art/co-vua-online/blob/8900062b7d902cc5bedcae183fe6bb88348aa78c/reports/r32/phase-b/20261218T123945Z-app-cli-qa-k/app-k2-session-supplement.json) và [đề xuất WEB-L1](https://github.com/3danhvu-art/co-vua-online/blob/efe7e01f187d745d690bc7ac6eea172531996e5e/reports/r32/web/20261218T132925Z-web-qa-l/report.md). Đổi mật khẩu HTTP 200 tại 12:53:57.556 UTC. Hai lần đọc mới của hồ sơ cũ vẫn HTTP 200, mẫu sau tại 12:54:31.030 UTC (+33,474 giây từ đổi mật khẩu); +34,032 giây là mẫu UI Đăng nhập của hồ sơ vừa đặt lại. Đã ghi đăng xuất toàn cục HTTP 204 nhưng không có timestamp riêng cho ACK, chưa xác định lúc quyền cũ chấm dứt hoặc lần làm mới tự nhiên. REC-09 QA K giữ FAIL. Kiểm ứng viên REC-09 mới: NOT RUN, chưa có quyền chạy bản sửa. Không suy rộng sang Realtime, Socket.IO hoặc production.
+
+Gate 01 BLOCKED, 72/100 và D1 0/2 theo mốc điều phối; không tự cộng điểm. Giữ mọi FAIL, BLOCKED và NOT RUN trước đây. Không sửa mã/nhánh sản phẩm, quyền hay DB schema; không merge, deploy, đổi Render, chạm production hoặc tiếp tục W05/W06/PR2/P04.
+
