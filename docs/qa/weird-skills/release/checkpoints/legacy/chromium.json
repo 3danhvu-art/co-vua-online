@@ -1,0 +1,70 @@
+{
+  "chromium": "138.0.7204.0",
+  "environment": "Headless Chromium, two isolated esbuild entry points rendering exact WeirdLocal components; intercepted local example origin; no external servers, routing, CSS or screenshots.",
+  "tests": [
+    {
+      "id": "castle-v2-pending",
+      "pass": true,
+      "initial": "ef46144fe3471b26cfe20f115c1fafb8e455aec203303c8ae6e7c658eccfc664",
+      "passed": "d1d1",
+      "reloadRollbackBlack": true
+    },
+    {
+      "id": "ice-v3-7",
+      "pass": true,
+      "initial": "83bc7fd89465bcac76b7ee83d4198412046ee5aa4879da14c21a5eb02af6b0eb",
+      "exportExact": true,
+      "rollbackExact": true
+    },
+    {
+      "id": "ice-v3-8",
+      "pass": true,
+      "initial": "7fdf32fd0de59e79079c9b522d54f76a052abb3b4a00a50fabf0dbd92aba0027",
+      "exportExact": true,
+      "rollbackExact": true
+    },
+    {
+      "id": "ice-v3-9",
+      "pass": true,
+      "initial": "3c704aabbf202585ebfe5f61c2a8ef9a7df6b6d2b8da5dd8d5e74667a5d4094c",
+      "exportExact": true,
+      "rollbackExact": true
+    },
+    {
+      "id": "fog-r2-0",
+      "pass": true,
+      "initial": "101bc4c9420b98b62280d6d14fb7cd39809ee18637ad6322b691a2bca2ec34b0",
+      "handBoardRollbackMatch": true
+    },
+    {
+      "id": "fog-r2-1",
+      "pass": true,
+      "initial": "6e3198b235f38b655ac1b761d45f8d156300a7420a5784eab603a9ba77b8e9f1",
+      "handBoardRollbackMatch": true
+    },
+    {
+      "id": "fog-r2-3",
+      "pass": true,
+      "initial": "b8d44601d8a8b7aee08dc5533b4dcb4967107abfe049f2a45acc16426a37c39b",
+      "handBoardRollbackMatch": true
+    },
+    {
+      "id": "fog-r3-0",
+      "pass": true,
+      "initial": "101bc4c9420b98b62280d6d14fb7cd39809ee18637ad6322b691a2bca2ec34b0",
+      "handBoardRollbackMatch": true
+    },
+    {
+      "id": "fog-r3-1",
+      "pass": true,
+      "initial": "6e3198b235f38b655ac1b761d45f8d156300a7420a5784eab603a9ba77b8e9f1",
+      "handBoardRollbackMatch": true
+    },
+    {
+      "id": "fog-r3-3",
+      "pass": true,
+      "initial": "b8d44601d8a8b7aee08dc5533b4dcb4967107abfe049f2a45acc16426a37c39b",
+      "handBoardRollbackMatch": true
+    }
+  ]
+}

@@ -1,0 +1,2281 @@
+[
+  {
+    "id": "castle-v2-before",
+    "save": {
+      "v": 2,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "moves": [
+        {
+          "from": "b1",
+          "to": "c3"
+        },
+        {
+          "from": "h7",
+          "to": "h6"
+        },
+        {
+          "from": "d2",
+          "to": "d3"
+        },
+        {
+          "from": "h6",
+          "to": "h5"
+        },
+        {
+          "from": "c1",
+          "to": "e3"
+        },
+        {
+          "from": "h5",
+          "to": "h4"
+        },
+        {
+          "from": "d1",
+          "to": "d2"
+        },
+        {
+          "from": "g7",
+          "to": "g6"
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "6fb1701205512f05d90ff628744737cbb346e6c3cce282ef5e36cc6b574990c4",
+        "board": "508e983daf0fb8919866b166fbf20925fbd198312bf9ea70568c12c7f10713ec",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "b0f42ae1c0d701c1d18af25e771a25b0b69a91efd124c2ec3158dba265f311ad",
+        "turn": "w",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "6fb1701205512f05d90ff628744737cbb346e6c3cce282ef5e36cc6b574990c4",
+        "board": "508e983daf0fb8919866b166fbf20925fbd198312bf9ea70568c12c7f10713ec",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "b0f42ae1c0d701c1d18af25e771a25b0b69a91efd124c2ec3158dba265f311ad",
+        "turn": "w",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "6fb1701205512f05d90ff628744737cbb346e6c3cce282ef5e36cc6b574990c4",
+        "board": "508e983daf0fb8919866b166fbf20925fbd198312bf9ea70568c12c7f10713ec",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "b0f42ae1c0d701c1d18af25e771a25b0b69a91efd124c2ec3158dba265f311ad",
+        "turn": "w",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "6fb1701205512f05d90ff628744737cbb346e6c3cce282ef5e36cc6b574990c4",
+        "board": "508e983daf0fb8919866b166fbf20925fbd198312bf9ea70568c12c7f10713ec",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "b0f42ae1c0d701c1d18af25e771a25b0b69a91efd124c2ec3158dba265f311ad",
+        "turn": "w",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false
+      }
+    }
+  },
+  {
+    "id": "castle-v2-pending",
+    "save": {
+      "v": 2,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "moves": [
+        {
+          "from": "b1",
+          "to": "c3"
+        },
+        {
+          "from": "h7",
+          "to": "h6"
+        },
+        {
+          "from": "d2",
+          "to": "d3"
+        },
+        {
+          "from": "h6",
+          "to": "h5"
+        },
+        {
+          "from": "c1",
+          "to": "e3"
+        },
+        {
+          "from": "h5",
+          "to": "h4"
+        },
+        {
+          "from": "d1",
+          "to": "d2"
+        },
+        {
+          "from": "g7",
+          "to": "g6"
+        },
+        {
+          "from": "e1",
+          "to": "c1",
+          "via": "forceCastle"
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "7a00ce5719852e1abf6c5bb84f4fa8d5db74a9f1bbec90c3320f37e1107afa64",
+        "board": "4d1d7adea63a89ed104197182a1ecfccdedd6ac3d736b52df065ad9403de513b",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "a8c9fe0d5db17be5a20976ad8ece6f1f751672fcce8735a7d8a2d2f8e3923208",
+        "turn": "w",
+        "extra": 3,
+        "cardRules": null,
+        "canPass": true
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "7a00ce5719852e1abf6c5bb84f4fa8d5db74a9f1bbec90c3320f37e1107afa64",
+        "board": "4d1d7adea63a89ed104197182a1ecfccdedd6ac3d736b52df065ad9403de513b",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "a8c9fe0d5db17be5a20976ad8ece6f1f751672fcce8735a7d8a2d2f8e3923208",
+        "turn": "w",
+        "extra": 3,
+        "cardRules": null,
+        "canPass": true
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "7a00ce5719852e1abf6c5bb84f4fa8d5db74a9f1bbec90c3320f37e1107afa64",
+        "board": "4d1d7adea63a89ed104197182a1ecfccdedd6ac3d736b52df065ad9403de513b",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "a8c9fe0d5db17be5a20976ad8ece6f1f751672fcce8735a7d8a2d2f8e3923208",
+        "turn": "w",
+        "extra": 3,
+        "cardRules": null,
+        "canPass": true
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "7a00ce5719852e1abf6c5bb84f4fa8d5db74a9f1bbec90c3320f37e1107afa64",
+        "board": "4d1d7adea63a89ed104197182a1ecfccdedd6ac3d736b52df065ad9403de513b",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "a8c9fe0d5db17be5a20976ad8ece6f1f751672fcce8735a7d8a2d2f8e3923208",
+        "turn": "w",
+        "extra": 3,
+        "cardRules": null,
+        "canPass": true
+      }
+    }
+  },
+  {
+    "id": "castle-v2-pass",
+    "save": {
+      "v": 2,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "moves": [
+        {
+          "from": "b1",
+          "to": "c3"
+        },
+        {
+          "from": "h7",
+          "to": "h6"
+        },
+        {
+          "from": "d2",
+          "to": "d3"
+        },
+        {
+          "from": "h6",
+          "to": "h5"
+        },
+        {
+          "from": "c1",
+          "to": "e3"
+        },
+        {
+          "from": "h5",
+          "to": "h4"
+        },
+        {
+          "from": "d1",
+          "to": "d2"
+        },
+        {
+          "from": "g7",
+          "to": "g6"
+        },
+        {
+          "from": "e1",
+          "to": "c1",
+          "via": "forceCastle"
+        },
+        {
+          "from": "d1",
+          "to": "d1"
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "64d2fa21a6b2a406d85d8d3be1e89758d873340d24e9a2a5f9ea57e8e379003e",
+        "board": "4d1d7adea63a89ed104197182a1ecfccdedd6ac3d736b52df065ad9403de513b",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "698ff188f3811752771d7833adf34e4314333f400d91a60de2bb880a50e2ff1b",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "64d2fa21a6b2a406d85d8d3be1e89758d873340d24e9a2a5f9ea57e8e379003e",
+        "board": "4d1d7adea63a89ed104197182a1ecfccdedd6ac3d736b52df065ad9403de513b",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "698ff188f3811752771d7833adf34e4314333f400d91a60de2bb880a50e2ff1b",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "64d2fa21a6b2a406d85d8d3be1e89758d873340d24e9a2a5f9ea57e8e379003e",
+        "board": "4d1d7adea63a89ed104197182a1ecfccdedd6ac3d736b52df065ad9403de513b",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "698ff188f3811752771d7833adf34e4314333f400d91a60de2bb880a50e2ff1b",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "64d2fa21a6b2a406d85d8d3be1e89758d873340d24e9a2a5f9ea57e8e379003e",
+        "board": "4d1d7adea63a89ed104197182a1ecfccdedd6ac3d736b52df065ad9403de513b",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "events": "698ff188f3811752771d7833adf34e4314333f400d91a60de2bb880a50e2ff1b",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false
+      }
+    }
+  },
+  {
+    "id": "ice-v3-7",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "seed": 7,
+      "moves": [
+        {
+          "from": "g2",
+          "to": "g4",
+          "via": "double"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "g1",
+          "to": "h3"
+        },
+        {
+          "from": "c7",
+          "to": "c6"
+        },
+        {
+          "from": "b1",
+          "to": "c3"
+        },
+        {
+          "from": "e7",
+          "to": "d6",
+          "via": "bash"
+        },
+        {
+          "from": "f2",
+          "to": "f4",
+          "via": "double"
+        },
+        {
+          "from": "g8",
+          "to": "e7"
+        },
+        {
+          "from": "e2",
+          "to": "e4",
+          "via": "double"
+        },
+        {
+          "from": "c6",
+          "to": "c5"
+        },
+        {
+          "from": "e1",
+          "to": "f2"
+        },
+        {
+          "from": "f7",
+          "to": "f5",
+          "via": "double"
+        },
+        {
+          "from": "c3",
+          "to": "d5"
+        },
+        {
+          "from": "e8",
+          "to": "f7"
+        },
+        {
+          "from": "f1",
+          "to": "a6"
+        },
+        {
+          "from": "a8",
+          "to": "a6"
+        },
+        {
+          "from": "f2",
+          "to": "e2"
+        },
+        {
+          "from": "f5",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "f5"
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "263fc0661e40e907177cd71e4fe0a92892ba724a2c92fcfb524ade275b032d67",
+        "board": "4326fa0d4de3225ca97f5766e9dd0ad27f3b3f6886271d474cc73b779964ac40",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "3d3ba61ebd0e838e33f26ef2f1bba8dbc04d3e07303008d6fd2417613e00681a",
+        "events": "5b0621531389a42a88c23f5f5e11002e341ab5e35a4a7d0982e2e9a54bd827b1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false,
+        "weatherKind": "ice"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "263fc0661e40e907177cd71e4fe0a92892ba724a2c92fcfb524ade275b032d67",
+        "board": "4326fa0d4de3225ca97f5766e9dd0ad27f3b3f6886271d474cc73b779964ac40",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "3d3ba61ebd0e838e33f26ef2f1bba8dbc04d3e07303008d6fd2417613e00681a",
+        "events": "5b0621531389a42a88c23f5f5e11002e341ab5e35a4a7d0982e2e9a54bd827b1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false,
+        "weatherKind": "ice"
+      },
+      "e66b78f": {
+        "ok": false,
+        "index": 19,
+        "action": {
+          "from": "f4",
+          "to": "f5"
+        }
+      },
+      "7033b55": {
+        "ok": false,
+        "index": 19,
+        "action": {
+          "from": "f4",
+          "to": "f5"
+        }
+      }
+    }
+  },
+  {
+    "id": "ice-v3-8",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "seed": 8,
+      "moves": [
+        {
+          "from": "e2",
+          "to": "e3"
+        },
+        {
+          "from": "h7",
+          "to": "h6"
+        },
+        {
+          "from": "g2",
+          "to": "g4",
+          "via": "double"
+        },
+        {
+          "from": "c7",
+          "to": "c5",
+          "via": "double"
+        },
+        {
+          "from": "f1",
+          "to": "a6"
+        },
+        {
+          "from": "d8",
+          "to": "b6"
+        },
+        {
+          "from": "e3",
+          "to": "e4"
+        },
+        {
+          "from": "d7",
+          "to": "d6"
+        },
+        {
+          "from": "d2",
+          "to": "d3"
+        },
+        {
+          "from": "b6",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a4",
+          "via": "double"
+        },
+        {
+          "from": "c8",
+          "to": "d7"
+        },
+        {
+          "from": "e1",
+          "to": "f1"
+        },
+        {
+          "from": "f7",
+          "to": "f5",
+          "via": "double"
+        },
+        {
+          "from": "e4",
+          "to": "f5",
+          "via": "bash"
+        },
+        {
+          "from": "a6",
+          "to": "b6"
+        },
+        {
+          "from": "f1",
+          "to": "e1"
+        },
+        {
+          "from": "d6",
+          "to": "d5"
+        },
+        {
+          "from": "a1",
+          "to": "a3"
+        },
+        {
+          "from": "e8",
+          "to": "d8"
+        },
+        {
+          "from": "g1",
+          "to": "e2"
+        },
+        {
+          "from": "e7",
+          "to": "f6",
+          "via": "bash"
+        },
+        {
+          "from": "a4",
+          "to": "a5"
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "a100230331e281bd21ea10c342fc8f88a4033c8e104984aaa3a04b9646629275",
+        "board": "3ff888e800a12037e9f00313e5b2ab5a77d538dbbac8e939812392e46d84249f",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "e0b88877f585f2611b5ffc5a847396731fab7434f583f178f71ea39e915ec3f9",
+        "events": "ecdf7998e75a0d2ce026e570f810afc09017011b0ecc4361dad29be233aa0551",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false,
+        "weatherKind": "ice"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "a100230331e281bd21ea10c342fc8f88a4033c8e104984aaa3a04b9646629275",
+        "board": "3ff888e800a12037e9f00313e5b2ab5a77d538dbbac8e939812392e46d84249f",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "e0b88877f585f2611b5ffc5a847396731fab7434f583f178f71ea39e915ec3f9",
+        "events": "ecdf7998e75a0d2ce026e570f810afc09017011b0ecc4361dad29be233aa0551",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false,
+        "weatherKind": "ice"
+      },
+      "e66b78f": {
+        "ok": false,
+        "index": 23,
+        "action": {
+          "from": "a4",
+          "to": "a5"
+        }
+      },
+      "7033b55": {
+        "ok": false,
+        "index": 23,
+        "action": {
+          "from": "a4",
+          "to": "a5"
+        }
+      }
+    }
+  },
+  {
+    "id": "ice-v3-9",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "seed": 9,
+      "moves": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "e2",
+          "to": "e3"
+        },
+        {
+          "from": "d7",
+          "to": "d6"
+        },
+        {
+          "from": "f1",
+          "to": "d3"
+        },
+        {
+          "from": "c8",
+          "to": "h3"
+        },
+        {
+          "from": "f2",
+          "to": "f4",
+          "via": "double"
+        },
+        {
+          "from": "c7",
+          "to": "c5",
+          "via": "double"
+        },
+        {
+          "from": "d3",
+          "to": "e2"
+        },
+        {
+          "from": "e7",
+          "to": "e6"
+        },
+        {
+          "from": "e1",
+          "to": "f1"
+        },
+        {
+          "from": "h3",
+          "to": "f5"
+        },
+        {
+          "from": "e2",
+          "to": "d3"
+        },
+        {
+          "from": "d8",
+          "to": "e7"
+        },
+        {
+          "from": "g2",
+          "to": "g3"
+        },
+        {
+          "from": "e7",
+          "to": "c7"
+        },
+        {
+          "from": "d1",
+          "to": "e1"
+        },
+        {
+          "from": "e8",
+          "to": "d8"
+        },
+        {
+          "from": "e1",
+          "to": "d1"
+        },
+        {
+          "from": "h7",
+          "to": "h6"
+        },
+        {
+          "from": "a1",
+          "to": "a2"
+        },
+        {
+          "from": "b8",
+          "to": "d7"
+        },
+        {
+          "from": "e3",
+          "to": "e4"
+        },
+        {
+          "from": "f5",
+          "to": "g6"
+        },
+        {
+          "from": "d3",
+          "to": "b5"
+        },
+        {
+          "from": "e6",
+          "to": "f5",
+          "via": "bash"
+        },
+        {
+          "from": "d1",
+          "to": "e1"
+        },
+        {
+          "from": "c5",
+          "to": "c4"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "935f47353a5f9515c9eb664147990b4ac295cb24c54232357b84b4d2a3aadead",
+        "board": "fffe87992f38b2ecf3d91cc1888ff579d4284c9d896e322792fa14cf9fd5e87a",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "7012c3400dd09c09a2ae07c9a0fe524868f27b76fd2fdea8ddd8e5988fc0a08d",
+        "events": "26a34ddcba10fb775d2804afc7009c7c81a5355aadaa091310797221abb6bc08",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false,
+        "weatherKind": "ice"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "935f47353a5f9515c9eb664147990b4ac295cb24c54232357b84b4d2a3aadead",
+        "board": "fffe87992f38b2ecf3d91cc1888ff579d4284c9d896e322792fa14cf9fd5e87a",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "weather": "7012c3400dd09c09a2ae07c9a0fe524868f27b76fd2fdea8ddd8e5988fc0a08d",
+        "events": "26a34ddcba10fb775d2804afc7009c7c81a5355aadaa091310797221abb6bc08",
+        "turn": "b",
+        "extra": null,
+        "cardRules": null,
+        "canPass": false,
+        "weatherKind": "ice"
+      },
+      "e66b78f": {
+        "ok": false,
+        "index": 29,
+        "action": {
+          "from": "a3",
+          "to": "a4"
+        }
+      },
+      "7033b55": {
+        "ok": false,
+        "index": 29,
+        "action": {
+          "from": "a3",
+          "to": "a4"
+        }
+      }
+    }
+  },
+  {
+    "id": "fog-r2-0",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "decks": {
+        "w": [
+          "cool",
+          "cool",
+          "shorten",
+          "weaken",
+          "cleanse",
+          "breakTile",
+          "shiftTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "fog",
+          "revive",
+          "revive"
+        ],
+        "b": [
+          "cool",
+          "cool",
+          "shorten",
+          "shorten",
+          "weaken",
+          "weaken",
+          "cleanse",
+          "cleanse",
+          "breakTile",
+          "breakTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "revive",
+          "revive"
+        ]
+      },
+      "cardRules": 2,
+      "seed": 1,
+      "moves": []
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "d1b8604a027b2277b68cc2c1b812deb98ba4c4da018d2588efa850c19c9746ef",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "c3fdbf151b92f278007c538896976a4b029bc1455ccc685bca718ed808181a99",
+        "weather": "dde0352327d5b1845a816c1a44ef64a718662d35d7f76d6dcfbcd15eb792d378",
+        "events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "turn": "w",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "fog",
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "d1b8604a027b2277b68cc2c1b812deb98ba4c4da018d2588efa850c19c9746ef",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "c3fdbf151b92f278007c538896976a4b029bc1455ccc685bca718ed808181a99",
+        "weather": "dde0352327d5b1845a816c1a44ef64a718662d35d7f76d6dcfbcd15eb792d378",
+        "events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "turn": "w",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "fog",
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "d1b8604a027b2277b68cc2c1b812deb98ba4c4da018d2588efa850c19c9746ef",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "c3fdbf151b92f278007c538896976a4b029bc1455ccc685bca718ed808181a99",
+        "weather": "dde0352327d5b1845a816c1a44ef64a718662d35d7f76d6dcfbcd15eb792d378",
+        "events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "turn": "w",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "fog",
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "d1b8604a027b2277b68cc2c1b812deb98ba4c4da018d2588efa850c19c9746ef",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "c3fdbf151b92f278007c538896976a4b029bc1455ccc685bca718ed808181a99",
+        "weather": "dde0352327d5b1845a816c1a44ef64a718662d35d7f76d6dcfbcd15eb792d378",
+        "events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "turn": "w",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "fog",
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      }
+    }
+  },
+  {
+    "id": "fog-r2-1",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "decks": {
+        "w": [
+          "cool",
+          "cool",
+          "shorten",
+          "weaken",
+          "cleanse",
+          "breakTile",
+          "shiftTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "fog",
+          "revive",
+          "revive"
+        ],
+        "b": [
+          "cool",
+          "cool",
+          "shorten",
+          "shorten",
+          "weaken",
+          "weaken",
+          "cleanse",
+          "cleanse",
+          "breakTile",
+          "breakTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "revive",
+          "revive"
+        ]
+      },
+      "cardRules": 2,
+      "seed": 1,
+      "moves": [
+        {
+          "card": "fog",
+          "hand": 0
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "0a9125cebcf64acbfa09f0c5b20369714bff0cabf01af3d605d6cb459cbc4bf3",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "32b9e2d73b1d43ab7cbde432f6cd21c121dc959a1498d193df6a9629f9f98f6f",
+        "weather": "4cad70953d3c896e168e19cf6ecabcf07bcfcb05da0ad54cdb125f00a10d75a3",
+        "events": "46777a46a892768608d81b3e0098e508a24be9eb25d97ad1c2f6c46088a52fd5",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "0a9125cebcf64acbfa09f0c5b20369714bff0cabf01af3d605d6cb459cbc4bf3",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "32b9e2d73b1d43ab7cbde432f6cd21c121dc959a1498d193df6a9629f9f98f6f",
+        "weather": "4cad70953d3c896e168e19cf6ecabcf07bcfcb05da0ad54cdb125f00a10d75a3",
+        "events": "46777a46a892768608d81b3e0098e508a24be9eb25d97ad1c2f6c46088a52fd5",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "0a9125cebcf64acbfa09f0c5b20369714bff0cabf01af3d605d6cb459cbc4bf3",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "32b9e2d73b1d43ab7cbde432f6cd21c121dc959a1498d193df6a9629f9f98f6f",
+        "weather": "4cad70953d3c896e168e19cf6ecabcf07bcfcb05da0ad54cdb125f00a10d75a3",
+        "events": "46777a46a892768608d81b3e0098e508a24be9eb25d97ad1c2f6c46088a52fd5",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "0a9125cebcf64acbfa09f0c5b20369714bff0cabf01af3d605d6cb459cbc4bf3",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "32b9e2d73b1d43ab7cbde432f6cd21c121dc959a1498d193df6a9629f9f98f6f",
+        "weather": "4cad70953d3c896e168e19cf6ecabcf07bcfcb05da0ad54cdb125f00a10d75a3",
+        "events": "46777a46a892768608d81b3e0098e508a24be9eb25d97ad1c2f6c46088a52fd5",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      }
+    }
+  },
+  {
+    "id": "fog-r2-3",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "decks": {
+        "w": [
+          "cool",
+          "cool",
+          "shorten",
+          "weaken",
+          "cleanse",
+          "breakTile",
+          "shiftTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "fog",
+          "revive",
+          "revive"
+        ],
+        "b": [
+          "cool",
+          "cool",
+          "shorten",
+          "shorten",
+          "weaken",
+          "weaken",
+          "cleanse",
+          "cleanse",
+          "breakTile",
+          "breakTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "revive",
+          "revive"
+        ]
+      },
+      "cardRules": 2,
+      "seed": 1,
+      "moves": [
+        {
+          "card": "fog",
+          "hand": 0
+        },
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "e2",
+          "to": "e4"
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "e390c2d8bf9107fd469ced961b250137aed4071c85b81b7792bebc57598e784f",
+        "board": "4ecb46aa0fbc4e41a36feb4029489efc007d5f6f8a58e985e7e974ac227a6ec4",
+        "cards": "393ce4709df13015bd67c90b7aef5ef7592aac1ff7ebd177b4c3470a09057f7f",
+        "weather": "b033e8bd72f341d572d4b321f5a4e7330846c608b12829dbd751da3fee7faa54",
+        "events": "022b752b4b1734d352803e485f61b8079b381e61ba59da52ef4f772d553192c1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "e390c2d8bf9107fd469ced961b250137aed4071c85b81b7792bebc57598e784f",
+        "board": "4ecb46aa0fbc4e41a36feb4029489efc007d5f6f8a58e985e7e974ac227a6ec4",
+        "cards": "393ce4709df13015bd67c90b7aef5ef7592aac1ff7ebd177b4c3470a09057f7f",
+        "weather": "b033e8bd72f341d572d4b321f5a4e7330846c608b12829dbd751da3fee7faa54",
+        "events": "022b752b4b1734d352803e485f61b8079b381e61ba59da52ef4f772d553192c1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "e390c2d8bf9107fd469ced961b250137aed4071c85b81b7792bebc57598e784f",
+        "board": "4ecb46aa0fbc4e41a36feb4029489efc007d5f6f8a58e985e7e974ac227a6ec4",
+        "cards": "393ce4709df13015bd67c90b7aef5ef7592aac1ff7ebd177b4c3470a09057f7f",
+        "weather": "b033e8bd72f341d572d4b321f5a4e7330846c608b12829dbd751da3fee7faa54",
+        "events": "022b752b4b1734d352803e485f61b8079b381e61ba59da52ef4f772d553192c1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "e390c2d8bf9107fd469ced961b250137aed4071c85b81b7792bebc57598e784f",
+        "board": "4ecb46aa0fbc4e41a36feb4029489efc007d5f6f8a58e985e7e974ac227a6ec4",
+        "cards": "393ce4709df13015bd67c90b7aef5ef7592aac1ff7ebd177b4c3470a09057f7f",
+        "weather": "b033e8bd72f341d572d4b321f5a4e7330846c608b12829dbd751da3fee7faa54",
+        "events": "022b752b4b1734d352803e485f61b8079b381e61ba59da52ef4f772d553192c1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 2,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      }
+    }
+  },
+  {
+    "id": "fog-r3-0",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "decks": {
+        "w": [
+          "cool",
+          "cool",
+          "shorten",
+          "weaken",
+          "cleanse",
+          "breakTile",
+          "shiftTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "fog",
+          "revive",
+          "revive"
+        ],
+        "b": [
+          "cool",
+          "cool",
+          "shorten",
+          "shorten",
+          "weaken",
+          "weaken",
+          "cleanse",
+          "cleanse",
+          "breakTile",
+          "breakTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "revive",
+          "revive"
+        ]
+      },
+      "cardRules": 3,
+      "seed": 1,
+      "moves": []
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "d290cb1f402641876bd965c807d220a378e913dd635d3f3c21fc8cdd54a371bf",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "b800ae119b9ba2a0859d282b08244bc7bbe9312de2556d83c7769a68b32efb0f",
+        "weather": "dde0352327d5b1845a816c1a44ef64a718662d35d7f76d6dcfbcd15eb792d378",
+        "events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "turn": "w",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "fog",
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "d290cb1f402641876bd965c807d220a378e913dd635d3f3c21fc8cdd54a371bf",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "b800ae119b9ba2a0859d282b08244bc7bbe9312de2556d83c7769a68b32efb0f",
+        "weather": "dde0352327d5b1845a816c1a44ef64a718662d35d7f76d6dcfbcd15eb792d378",
+        "events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "turn": "w",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "fog",
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "d290cb1f402641876bd965c807d220a378e913dd635d3f3c21fc8cdd54a371bf",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "b800ae119b9ba2a0859d282b08244bc7bbe9312de2556d83c7769a68b32efb0f",
+        "weather": "dde0352327d5b1845a816c1a44ef64a718662d35d7f76d6dcfbcd15eb792d378",
+        "events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "turn": "w",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "fog",
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "d290cb1f402641876bd965c807d220a378e913dd635d3f3c21fc8cdd54a371bf",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "b800ae119b9ba2a0859d282b08244bc7bbe9312de2556d83c7769a68b32efb0f",
+        "weather": "dde0352327d5b1845a816c1a44ef64a718662d35d7f76d6dcfbcd15eb792d378",
+        "events": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "turn": "w",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "fog",
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      }
+    }
+  },
+  {
+    "id": "fog-r3-1",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "decks": {
+        "w": [
+          "cool",
+          "cool",
+          "shorten",
+          "weaken",
+          "cleanse",
+          "breakTile",
+          "shiftTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "fog",
+          "revive",
+          "revive"
+        ],
+        "b": [
+          "cool",
+          "cool",
+          "shorten",
+          "shorten",
+          "weaken",
+          "weaken",
+          "cleanse",
+          "cleanse",
+          "breakTile",
+          "breakTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "revive",
+          "revive"
+        ]
+      },
+      "cardRules": 3,
+      "seed": 1,
+      "moves": [
+        {
+          "card": "fog",
+          "hand": 0
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "cae019df2e164a753c73521d25f34b98414c35ab8f5942668b6d6d8f634da8f5",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "deca646d2b319299987120360a05f0ac81eecc174e13351bf4c866ff72587282",
+        "weather": "4cad70953d3c896e168e19cf6ecabcf07bcfcb05da0ad54cdb125f00a10d75a3",
+        "events": "46777a46a892768608d81b3e0098e508a24be9eb25d97ad1c2f6c46088a52fd5",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "cae019df2e164a753c73521d25f34b98414c35ab8f5942668b6d6d8f634da8f5",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "deca646d2b319299987120360a05f0ac81eecc174e13351bf4c866ff72587282",
+        "weather": "4cad70953d3c896e168e19cf6ecabcf07bcfcb05da0ad54cdb125f00a10d75a3",
+        "events": "46777a46a892768608d81b3e0098e508a24be9eb25d97ad1c2f6c46088a52fd5",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "cae019df2e164a753c73521d25f34b98414c35ab8f5942668b6d6d8f634da8f5",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "deca646d2b319299987120360a05f0ac81eecc174e13351bf4c866ff72587282",
+        "weather": "4cad70953d3c896e168e19cf6ecabcf07bcfcb05da0ad54cdb125f00a10d75a3",
+        "events": "46777a46a892768608d81b3e0098e508a24be9eb25d97ad1c2f6c46088a52fd5",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "cae019df2e164a753c73521d25f34b98414c35ab8f5942668b6d6d8f634da8f5",
+        "board": "605c29d762efa9d4c213f5f4cc6ea95d894f202a70eeec6496727b50abb74d1b",
+        "cards": "deca646d2b319299987120360a05f0ac81eecc174e13351bf4c866ff72587282",
+        "weather": "4cad70953d3c896e168e19cf6ecabcf07bcfcb05da0ad54cdb125f00a10d75a3",
+        "events": "46777a46a892768608d81b3e0098e508a24be9eb25d97ad1c2f6c46088a52fd5",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      }
+    }
+  },
+  {
+    "id": "fog-r3-3",
+    "save": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "decks": {
+        "w": [
+          "cool",
+          "cool",
+          "shorten",
+          "weaken",
+          "cleanse",
+          "breakTile",
+          "shiftTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "fog",
+          "revive",
+          "revive"
+        ],
+        "b": [
+          "cool",
+          "cool",
+          "shorten",
+          "shorten",
+          "weaken",
+          "weaken",
+          "cleanse",
+          "cleanse",
+          "breakTile",
+          "breakTile",
+          "shiftTile",
+          "stun",
+          "stun",
+          "expose",
+          "expose",
+          "reinforce",
+          "reinforce",
+          "fog",
+          "revive",
+          "revive"
+        ]
+      },
+      "cardRules": 3,
+      "seed": 1,
+      "moves": [
+        {
+          "card": "fog",
+          "hand": 0
+        },
+        {
+          "from": "e7",
+          "to": "e5"
+        },
+        {
+          "from": "e2",
+          "to": "e4"
+        }
+      ]
+    },
+    "results": {
+      "6079986": {
+        "ok": true,
+        "projected": "c1fa223d76555e9ebac7125e3f3287dd8184acae8404f3d665e79c1886b44b4f",
+        "board": "4ecb46aa0fbc4e41a36feb4029489efc007d5f6f8a58e985e7e974ac227a6ec4",
+        "cards": "71f261af0b98965d0d7d05017c305d9b9c0caae62ce7d826995507e26e849365",
+        "weather": "b033e8bd72f341d572d4b321f5a4e7330846c608b12829dbd751da3fee7faa54",
+        "events": "022b752b4b1734d352803e485f61b8079b381e61ba59da52ef4f772d553192c1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "3ee0e95": {
+        "ok": true,
+        "projected": "c1fa223d76555e9ebac7125e3f3287dd8184acae8404f3d665e79c1886b44b4f",
+        "board": "4ecb46aa0fbc4e41a36feb4029489efc007d5f6f8a58e985e7e974ac227a6ec4",
+        "cards": "71f261af0b98965d0d7d05017c305d9b9c0caae62ce7d826995507e26e849365",
+        "weather": "b033e8bd72f341d572d4b321f5a4e7330846c608b12829dbd751da3fee7faa54",
+        "events": "022b752b4b1734d352803e485f61b8079b381e61ba59da52ef4f772d553192c1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "e66b78f": {
+        "ok": true,
+        "projected": "c1fa223d76555e9ebac7125e3f3287dd8184acae8404f3d665e79c1886b44b4f",
+        "board": "4ecb46aa0fbc4e41a36feb4029489efc007d5f6f8a58e985e7e974ac227a6ec4",
+        "cards": "71f261af0b98965d0d7d05017c305d9b9c0caae62ce7d826995507e26e849365",
+        "weather": "b033e8bd72f341d572d4b321f5a4e7330846c608b12829dbd751da3fee7faa54",
+        "events": "022b752b4b1734d352803e485f61b8079b381e61ba59da52ef4f772d553192c1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      },
+      "7033b55": {
+        "ok": true,
+        "projected": "c1fa223d76555e9ebac7125e3f3287dd8184acae8404f3d665e79c1886b44b4f",
+        "board": "4ecb46aa0fbc4e41a36feb4029489efc007d5f6f8a58e985e7e974ac227a6ec4",
+        "cards": "71f261af0b98965d0d7d05017c305d9b9c0caae62ce7d826995507e26e849365",
+        "weather": "b033e8bd72f341d572d4b321f5a4e7330846c608b12829dbd751da3fee7faa54",
+        "events": "022b752b4b1734d352803e485f61b8079b381e61ba59da52ef4f772d553192c1",
+        "turn": "b",
+        "extra": null,
+        "cardRules": 3,
+        "canPass": false,
+        "handW": [
+          "shiftTile",
+          "reinforce"
+        ],
+        "handB": [
+          "breakTile",
+          "expose",
+          "cleanse"
+        ],
+        "weatherKind": "lava"
+      }
+    }
+  }
+]

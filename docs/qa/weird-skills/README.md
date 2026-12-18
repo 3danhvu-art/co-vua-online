@@ -1,6 +1,8 @@
 # WeirdChess · Hồ sơ kiểm thử luật
 Cập nhật 18/12/2026 (UTC+7). Đây là **nhánh báo cáo**, không phải bản chơi, không trao quyền merge/deploy. SHA trong tên báo cáo là **build luật đã thử riêng**, không có nghĩa build đó nằm trong nhánh này. Không dùng dữ liệu tài khoản hay bàn người chơi.
 
+**Để quyết định phần nào có thể đưa lên web, xem [bảng duyệt phát hành theo spec 18/12](release/README.md).** Các báo cáo cũ bên dưới chỉ là bằng chứng theo từng SHA.
+
 | Tài liệu theo thời gian | Dùng để làm gì |
 |---|---|
 | [Ma trận gốc](WeirdChess-QA-luat-va-combo.md) · [fixture](WeirdChess-QA-fixtures.json) | Hai màu trên `main@3ee0e95` là **đối chứng luật cũ**, không phải lỗi bản mới. |

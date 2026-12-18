@@ -1,0 +1,609 @@
+{
+  "sha": "7033b55d910241110c26567e7fc1e34aa8a5b473",
+  "seed": 7,
+  "cardCodes": [
+    "cool",
+    "shorten",
+    "weaken",
+    "cleanse",
+    "breakTile",
+    "shiftTile",
+    "stun",
+    "expose",
+    "reinforce",
+    "fog",
+    "revive"
+  ],
+  "limits": {
+    "deck": 20,
+    "copies": 3,
+    "hand": 5,
+    "cap": 10
+  },
+  "notes": "Fixture hands/counters/energy injected; playAction/weirdStatus public. Legacy energy raw units (half-points), before/after equality checks only. Counts are directed probes, not games; UI and cancel interactions not tested.",
+  "rows": [
+    {
+      "id": "C1-N-cast",
+      "color": "w",
+      "seed": 7,
+      "fen": "7k/p7/8/8/8/8/P7/K7 w - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "a2"
+          ]
+        },
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "a7"
+          ]
+        }
+      ],
+      "expected": {
+        "results": [
+          true,
+          true
+        ],
+        "turn": "w",
+        "castCosts": [
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "results": [
+          true,
+          false
+        ],
+        "energyBefore": 4,
+        "energyAfterFirst": 4,
+        "turnAfterFirst": "w",
+        "reasonSecond": "turnCardUsed"
+      },
+      "fixture": {
+        "hand": [
+          "cool",
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C3-emptySquare",
+      "color": "w",
+      "seed": 7,
+      "fen": "7k/p7/8/8/8/8/P7/K7 w - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "d4"
+          ]
+        }
+      ],
+      "expected": {
+        "rejected": true,
+        "inputUnchanged": true,
+        "engineEvents": 0
+      },
+      "actual": {
+        "rejected": true,
+        "inputUnchanged": true,
+        "engineEvents": 0
+      },
+      "fixture": {
+        "hand": [
+          "cool",
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C3-badHand",
+      "color": "w",
+      "seed": 7,
+      "fen": "7k/p7/8/8/8/8/P7/K7 w - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 2,
+          "targets": [
+            "a2"
+          ]
+        }
+      ],
+      "expected": {
+        "rejected": true,
+        "inputUnchanged": true,
+        "engineEvents": 0
+      },
+      "actual": {
+        "rejected": true,
+        "inputUnchanged": true,
+        "engineEvents": 0
+      },
+      "fixture": {
+        "hand": [
+          "cool",
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C5-11th",
+      "color": "w",
+      "seed": 7,
+      "fen": "7k/p7/8/8/8/8/P7/K7 w - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "a2"
+          ]
+        }
+      ],
+      "expected": {
+        "accepted": true,
+        "playedAfter": 11
+      },
+      "actual": {
+        "accepted": false,
+        "blocked": "maxPlayed"
+      },
+      "fixture": {
+        "hand": [
+          "cool"
+        ],
+        "energy": 4,
+        "played": 10
+      }
+    },
+    {
+      "id": "N-zero",
+      "color": "w",
+      "seed": 7,
+      "fen": "7k/p7/8/8/8/8/P7/K7 w - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "a2"
+          ]
+        }
+      ],
+      "expected": {
+        "accepted": false
+      },
+      "actual": {
+        "accepted": true,
+        "energyAfter": 0
+      },
+      "fixture": {
+        "hand": [
+          "cool"
+        ],
+        "energy": 0
+      }
+    },
+    {
+      "id": "C2-paid-control",
+      "color": "w",
+      "seed": 7,
+      "fen": "7k/p7/8/8/8/8/P7/K7 w - - 0 1",
+      "actions": [
+        {
+          "card": "fog",
+          "hand": 0
+        }
+      ],
+      "expected": {
+        "turnAfter": "b",
+        "accepted": true
+      },
+      "actual": {
+        "turnAfter": "b",
+        "accepted": true
+      },
+      "fixture": {
+        "hand": [
+          "fog"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C4-free-check-control",
+      "color": "w",
+      "seed": 7,
+      "fen": "7k/8/8/8/8/8/8/K6r w - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "h1"
+          ]
+        }
+      ],
+      "expected": {
+        "over": false,
+        "accepted": true,
+        "inCheckAfter": false
+      },
+      "actual": {
+        "over": false,
+        "reason": null,
+        "inCheck": true,
+        "boardMoves": 2,
+        "availableTarget": true,
+        "accepted": true,
+        "after": {
+          "inCheck": false,
+          "moves": 3
+        }
+      },
+      "fixture": {
+        "hand": [
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C4-free-only-rescue",
+      "color": "w",
+      "seed": 7,
+      "fen": "7k/8/8/8/8/8/7r/K6r w - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "h1"
+          ]
+        }
+      ],
+      "expected": {
+        "over": false,
+        "accepted": true,
+        "inCheckAfter": false
+      },
+      "actual": {
+        "over": true,
+        "reason": "checkmate",
+        "inCheck": true,
+        "boardMoves": 0,
+        "availableTarget": true,
+        "accepted": false,
+        "after": null
+      },
+      "fixture": {
+        "hand": [
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "N-first-own-turn",
+      "color": "w",
+      "seed": 7,
+      "fen": "starting position",
+      "actions": [],
+      "expected": {
+        "energy": 4
+      },
+      "actual": {
+        "turn": "w",
+        "energy": 0
+      },
+      "fixture": {
+        "seed": 7,
+        "decks": "balanced both"
+      }
+    },
+    {
+      "id": "C1-N-cast",
+      "color": "b",
+      "seed": 7,
+      "fen": "k7/p7/8/8/8/8/P7/7K b - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "a7"
+          ]
+        },
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "a2"
+          ]
+        }
+      ],
+      "expected": {
+        "results": [
+          true,
+          true
+        ],
+        "turn": "b",
+        "castCosts": [
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "results": [
+          true,
+          false
+        ],
+        "energyBefore": 4,
+        "energyAfterFirst": 4,
+        "turnAfterFirst": "b",
+        "reasonSecond": "turnCardUsed"
+      },
+      "fixture": {
+        "hand": [
+          "cool",
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C3-emptySquare",
+      "color": "b",
+      "seed": 7,
+      "fen": "k7/p7/8/8/8/8/P7/7K b - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "d5"
+          ]
+        }
+      ],
+      "expected": {
+        "rejected": true,
+        "inputUnchanged": true,
+        "engineEvents": 0
+      },
+      "actual": {
+        "rejected": true,
+        "inputUnchanged": true,
+        "engineEvents": 0
+      },
+      "fixture": {
+        "hand": [
+          "cool",
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C3-badHand",
+      "color": "b",
+      "seed": 7,
+      "fen": "k7/p7/8/8/8/8/P7/7K b - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 2,
+          "targets": [
+            "a7"
+          ]
+        }
+      ],
+      "expected": {
+        "rejected": true,
+        "inputUnchanged": true,
+        "engineEvents": 0
+      },
+      "actual": {
+        "rejected": true,
+        "inputUnchanged": true,
+        "engineEvents": 0
+      },
+      "fixture": {
+        "hand": [
+          "cool",
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C5-11th",
+      "color": "b",
+      "seed": 7,
+      "fen": "k7/p7/8/8/8/8/P7/7K b - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "a7"
+          ]
+        }
+      ],
+      "expected": {
+        "accepted": true,
+        "playedAfter": 11
+      },
+      "actual": {
+        "accepted": false,
+        "blocked": "maxPlayed"
+      },
+      "fixture": {
+        "hand": [
+          "cool"
+        ],
+        "energy": 4,
+        "played": 10
+      }
+    },
+    {
+      "id": "N-zero",
+      "color": "b",
+      "seed": 7,
+      "fen": "k7/p7/8/8/8/8/P7/7K b - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "a7"
+          ]
+        }
+      ],
+      "expected": {
+        "accepted": false
+      },
+      "actual": {
+        "accepted": true,
+        "energyAfter": 0
+      },
+      "fixture": {
+        "hand": [
+          "cool"
+        ],
+        "energy": 0
+      }
+    },
+    {
+      "id": "C2-paid-control",
+      "color": "b",
+      "seed": 7,
+      "fen": "k7/p7/8/8/8/8/P7/7K b - - 0 1",
+      "actions": [
+        {
+          "card": "fog",
+          "hand": 0
+        }
+      ],
+      "expected": {
+        "turnAfter": "w",
+        "accepted": true
+      },
+      "actual": {
+        "turnAfter": "w",
+        "accepted": true
+      },
+      "fixture": {
+        "hand": [
+          "fog"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C4-free-check-control",
+      "color": "b",
+      "seed": 7,
+      "fen": "k6R/8/8/8/8/8/8/7K b - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "h8"
+          ]
+        }
+      ],
+      "expected": {
+        "over": false,
+        "accepted": true,
+        "inCheckAfter": false
+      },
+      "actual": {
+        "over": false,
+        "reason": null,
+        "inCheck": true,
+        "boardMoves": 2,
+        "availableTarget": true,
+        "accepted": true,
+        "after": {
+          "inCheck": false,
+          "moves": 3
+        }
+      },
+      "fixture": {
+        "hand": [
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "C4-free-only-rescue",
+      "color": "b",
+      "seed": 7,
+      "fen": "k6R/7R/8/8/8/8/8/7K b - - 0 1",
+      "actions": [
+        {
+          "card": "cool",
+          "hand": 0,
+          "targets": [
+            "h8"
+          ]
+        }
+      ],
+      "expected": {
+        "over": false,
+        "accepted": true,
+        "inCheckAfter": false
+      },
+      "actual": {
+        "over": true,
+        "reason": "checkmate",
+        "inCheck": true,
+        "boardMoves": 0,
+        "availableTarget": true,
+        "accepted": false,
+        "after": null
+      },
+      "fixture": {
+        "hand": [
+          "cool"
+        ],
+        "energy": 4
+      }
+    },
+    {
+      "id": "N-first-own-turn",
+      "color": "b",
+      "seed": 7,
+      "fen": "starting position",
+      "actions": [
+        {
+          "from": "e2",
+          "to": "e4"
+        }
+      ],
+      "expected": {
+        "energy": 4
+      },
+      "actual": {
+        "turn": "b",
+        "energy": 0
+      },
+      "fixture": {
+        "seed": 7,
+        "decks": "balanced both"
+      }
+    }
+  ]
+}

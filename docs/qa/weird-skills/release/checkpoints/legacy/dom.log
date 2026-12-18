@@ -1,0 +1,18 @@
+
+
+ ✓ rollback.test.tsx > Ice 7: main -> candidate warns without overwrite -> rollback opens identical 64 squares and turn 474ms
+ ✓ rollback.test.tsx > Ice 8: main -> candidate warns without overwrite -> rollback opens identical 64 squares and turn 196ms
+ ✓ rollback.test.tsx > Ice 9: main -> candidate warns without overwrite -> rollback opens identical 64 squares and turn 162ms
+ ✓ rollback.test.tsx > Force Castle: original pending opens; candidate passes once; reload and rollback retain pass and black turn 307ms
+ ✓ rollback.test.tsx > Fog paid card r2 stage 0: both UI restore identical board, turn and hand 242ms
+ ✓ rollback.test.tsx > Fog paid card r2 stage 1: both UI restore identical board, turn and hand 153ms
+ ✓ rollback.test.tsx > Fog paid card r2 stage 3: both UI restore identical board, turn and hand 146ms
+ ✓ rollback.test.tsx > Fog paid card r3 stage 0: both UI restore identical board, turn and hand 145ms
+ ✓ rollback.test.tsx > Fog paid card r3 stage 1: both UI restore identical board, turn and hand 133ms
+ ✓ rollback.test.tsx > Fog paid card r3 stage 3: both UI restore identical board, turn and hand 156ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  21:08:13
+   Duration  4.82s (tests 46%, environment 19%, transform 18%, import 17%)
+
