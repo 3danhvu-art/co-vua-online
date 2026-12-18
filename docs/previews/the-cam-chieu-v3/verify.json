@@ -1,0 +1,70 @@
+{
+  "sha256": "7bade46901f802ae2646073d695a0cefb6f56b2f24a1e297df8ca30f31bc5087",
+  "bytes": 432901,
+  "size": [
+    360,
+    688
+  ],
+  "fps": 25,
+  "samples": 322,
+  "encodedFrames": 192,
+  "durationMs": 12880,
+  "exactDecodedTimeline": true,
+  "clocksByAcceptedMove": [
+    [
+      6,
+      0,
+      false
+    ],
+    [
+      5,
+      0,
+      false
+    ],
+    [
+      4,
+      0,
+      false
+    ],
+    [
+      3,
+      0,
+      false
+    ],
+    [
+      2,
+      0,
+      false
+    ],
+    [
+      1,
+      2,
+      true
+    ],
+    [
+      0,
+      2,
+      false
+    ],
+    [
+      0,
+      1,
+      false
+    ],
+    [
+      0,
+      1,
+      false
+    ],
+    [
+      0,
+      0,
+      false
+    ]
+  ],
+  "canonicalStunRaw": "9791088b982cbbda3134894b7abe5a07cb2375c46cd902d921264a96beb4cf12",
+  "chipAndCastSkinClearanceSamples": 322,
+  "punishmentBoundedTo": "g2",
+  "checkTraceBoundedToGFile": true,
+  "scope": "offline VFX only; no rule ordering inferred"
+}

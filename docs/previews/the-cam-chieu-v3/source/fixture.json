@@ -1,0 +1,17 @@
+{
+ "scope":"offline visual only, no runtime rules or card costs assumed",
+ "fen":"6k1/7p/8/8/8/8/P6R/1K6 w - - 0 1",
+ "castAcceptedFrame":47,
+ "moves":[
+  [83,"a2","a3","w"],[102,"h7","h6","b"],[124,"a3","a4","w"],
+  [145,"h6","h5","b"],[178,"h2","g2","w"],[224,"g8","f8","b"],
+  [246,"a4","a5","w"],[265,"h5","h4","b"],[290,"a5","a6","w"]
+ ],
+ "activationWindowShared":6,
+ "declaredCheckFrame":178,
+ "declaredCheckKing":"g8",
+ "checkingPiece":"g2",
+ "stunOwnTurns":2,
+ "samples":322,
+ "fps":25
+}

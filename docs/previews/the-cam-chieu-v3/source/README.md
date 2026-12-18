@@ -1,0 +1,10 @@
+# WeirdChess · Cấm Chiếu V3
+
+Bản duyệt hình, 360 × 688, 25 FPS. Lá khống chế dùng mặt V1 và icon vương miện gạch chéo 32 / 16 px. Lá bay vào bảng luật riêng dưới bàn, không nhắm ô. Bảng nền tối mang tên **Cấm Chiếu** và bộ đếm **lượt chung**. Khung skin không bị phủ hoặc đổi màu; ảnh đối chiếu sử dụng khung Horrorfic gốc đặt cạnh khung mặc định.
+
+- Sáu lượt chung và hai lượt phe của quân bị Choáng là hai đồng hồ độc lập. Không giả định đánh lá miễn lượt hay tốn lượt. Nước thường không phạt.
+- Nước minh họa Xe Trắng h2–g2 ra đòn chiếu; dấu báo chiếu gốc vẫn trên Vua Đen g8. Vệt chỉ hướng mảnh chạy từ Xe tới gần Vua, dấu viền chiếu gốc giữ nguyên. Hai tia thấp dội về Xe; phản lực đỏ cam bật sát chân Xe làm quân giật trong đúng ô g2. Không có dấu gạch đỏ đè lên thân, không có đòn trúng Vua. Sau nhịp phạt chỉ còn sao vàng Choáng chung. Hai lớp sao lấy nguyên từ status.js của Đá Lở V2, không vẽ sao phụ.
+- Vua g8–f8 là nước đáp hợp lệ trong thế minh họa. Bảng luật tắt ở lượt chung thứ sáu nhưng Xe còn Choáng 2. Hai lượt Trắng tiếp theo giảm Choáng; lượt Đen không giảm. Dấu chiếu ở cảnh chỉ để minh họa nước chiếu được khai báo, không chốt thứ tự giữa Choáng, chiếu/chiếu hết hoặc chiếu đôi/chiếu mở.
+- check-fixture.cjs xác nhận chín nước thường bằng chess.js và bộ đếm của fixture, không phải test luật mới. verify.json kiểm đủ mẫu GIF, bảng luật và đường bay nằm ngoài khung, dấu phạt không ra khỏi ô Xe. verify-revision.py so đủ 322 mẫu V2/V3: 295 mẫu khớp từng pixel; 27 mẫu khác chỉ đổi ở hành lang cột G và ô Xe trong nhịp chiếu. Viền báo chiếu, giao diện, khung và hai đồng hồ giữ nguyên. reaction-timeline.png tách các nhịp để duyệt ở cỡ thật.
+
+Dựng offline với Python 3 + Pillow và Node: python render.py (tham số tùy chọn: thư mục kết quả). Node tạo native-stun.raw từ mã PixelFX có giấy phép; đó là đầu ra tạm, không cần lưu. Kiểm fixture tùy chọn bằng node check-fixture.cjs với chess.js trong môi trường thử (hoặc biến CHESS_JS trỏ tới gói đã cài). Quân, hai khung và mặt lá lấy từ tài sản WeirdChess; phông có giấy phép trong assets. Không thay mã game, không push, merge hay deploy.
