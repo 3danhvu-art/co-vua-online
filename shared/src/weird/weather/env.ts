@@ -2,11 +2,14 @@ import { fileOf, type Piece, rankOf } from '../board';
 import { type Env, NO_ENV, type Weather } from './types';
 
 /** Môi trường ảnh hưởng nước đi: ô tường (đóng băng) và ô lạnh (tầm 2). */
-export function envOf(state: { weather: Weather | null }): Env {
+export function envOf(state: { weather: Weather | null; board?: readonly (Piece | null)[] }): Env {
   const { weather } = state;
   if (!weather) return NO_ENV;
   const pick = (skill: string) => new Set(weather.tiles.filter((t) => t.skill === skill).flatMap((t) => t.squares));
-  return { walls: pick('wall'), chill: pick('chill') };
+  const walls=pick('wall'), chill=pick('chill');
+  for (const sq of pick('snow')) chill.add(sq);
+  state.board?.forEach((p,i)=>{ if(p?.snowFrozen && p.type!=='k') walls.add(i); });
+  return { walls, chill };
 }
 
 /** Tầm đi tối đa (khoảng cách vua) của quân ở square. */

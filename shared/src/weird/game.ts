@@ -55,7 +55,7 @@ function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather, cards } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${(p.snowDeficit || p.snowRapid || p.snowFrozen) ? `^S${p.snowDeficit??0}.${p.snowRapid??0}.${p.snowFrozen?1:0}.${p.snowRapidAt===weather?.ply?1:0}` : ''}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
@@ -543,9 +543,9 @@ export function advanceWeird(state: WeirdState, move: WeirdMove, projectWeather 
 }
 
 /** Chạy nhịp bộ đếm / thời tiết + turnStarted cho trạng thái vừa đổi lượt. */
-function stepTurn(raw: Omit<WeirdState, 'seen'>, projectWeather: boolean): { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[] } {
+function stepTurn(raw: Omit<WeirdState, 'seen'>, projectWeather: boolean, before?: Pick<WeirdState,'board'|'weather'>): { state: Omit<WeirdState, 'seen'>; events: WeirdEvent[] } {
   const ticked = raw.extra === null
-    ? (raw.weather ? advanceWeather(raw, projectWeather) : { state: tickNoWeatherCounters(raw), events: [] })
+    ? (raw.weather ? advanceWeather(raw, projectWeather, before) : { state: tickNoWeatherCounters(raw), events: [] })
     : { state: raw, events: [] };
   const started = ticked.state.extra === null ? turnStarted(ticked.state) : { state: ticked.state, events: [] };
   return { state: started.state, events: [...ticked.events, ...started.events] };
@@ -558,7 +558,7 @@ function finishTurn(state: WeirdState, rawApplied: Applied, projectWeather: bool
     return { state: withSeen(checked.applied.state, state.seen), events: checked.applied.events, crowned: false };
   }
   const applied = checked.applied;
-  const stepped = stepTurn(applied.state, projectWeather);
+  const stepped = stepTurn(applied.state, projectWeather, state);
   let events = [...applied.events, ...stepped.events];
   let rawNext = stepped.state;
   if(state.labPortal && rawNext.extra===null){

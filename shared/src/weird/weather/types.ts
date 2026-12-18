@@ -1,7 +1,7 @@
 import type { Color } from '../../rules';
 
 export type WeatherKind = 'ice' | 'lava' | 'disaster';
-export type SkillCode = 'wall' | 'chill' | 'carpet' | 'rock' | 'quake' | 'collapse';
+export type SkillCode = 'wall' | 'chill' | 'snow' | 'carpet' | 'rock' | 'quake' | 'collapse';
 /** Kỹ năng sắp phát động: ô đã chọn sẵn (ô có Vua lúc phát động được bốc lại). */
 export type Planned = { skill: SkillCode; at: number; squares: readonly number[] };
 export type Tile = { skill: SkillCode; squares: readonly number[]; left: number }; // left = số nước còn lại
@@ -22,8 +22,8 @@ export type Weather = {
 };
 export type Env = { walls: ReadonlySet<number>; chill: ReadonlySet<number> };
 export const NO_ENV: Env = { walls: new Set<number>(), chill: new Set<number>() };
-export const SKILLS_OF: Record<WeatherKind, readonly [SkillCode, SkillCode]> = {
-  ice: ['wall', 'chill'],
+export const SKILLS_OF: Record<WeatherKind, readonly [SkillCode, SkillCode, ...SkillCode[]]> = {
+  ice: ['wall', 'chill', 'snow'],
   lava: ['carpet', 'rock'],
   disaster: ['quake', 'collapse'],
 };

@@ -1,5 +1,6 @@
 import { live, nameOf, type Piece, spend } from '../board';
 import type { WeirdEvent } from '../moves';
+import { naturalCold } from './snow';
 import { pickSquares } from './rng';
 import type { Planned, SkillCode, Weather, WeatherKind } from './types';
 
@@ -9,6 +10,7 @@ const half = (n: number) => Math.min(3, Math.floor(n / 2));
 export const SKILL_INFO: Record<SkillCode, { weather: WeatherKind; duration: number; count: (w: Weather) => number }> = {
   wall: { weather: 'ice', duration: 8, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
   chill: { weather: 'ice', duration: 10, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
+  snow: { weather: 'ice', duration: 10, count: () => 3 },
   carpet: { weather: 'lava', duration: 8, count: (w) => 3 + half(w.burned) },
   rock: { weather: 'lava', duration: 0, count: (w) => 2 + half(w.burned) },
   quake: { weather: 'disaster', duration: 5, count: (w) => 2 + byPly(w.ply, [[100, 3], [70, 2], [40, 1]]) },
@@ -89,11 +91,14 @@ export function fireSkill(tick: Tick, skill: SkillCode, preset: readonly number[
   tick.weather = { ...tick.weather, rng };
   tick.events.push({ type: 'skill', skill, squares: squares.map(nameOf) });
   if (skill !== 'rock') {
-    tick.weather = { ...tick.weather, tiles: [...tick.weather.tiles, { skill, squares, left: info.duration }] };
+    tick.weather = { ...tick.weather, tiles: [...tick.weather.tiles, ...(skill==='snow'
+      ? squares.map(s=>({skill,squares:[s],left:info.duration}))
+      : [{skill,squares,left:info.duration}])] };
   }
   for (const s of squares) {
     const piece = tick.board[s];
-    if (!piece || ice.has(s)) continue;
+    if (!piece || ice.has(s) || piece.snowFrozen) continue;
+    if(skill==='wall' || skill==='chill' || skill==='snow') naturalCold(tick,s,skill);
     if (skill === 'collapse' && piece.type !== 'k') kill(tick, s, 'fell');
     if (skill === 'rock') {
       const hit = { ...piece, stun: Math.max(piece.stun, 2), burn: piece.burn + 2 };

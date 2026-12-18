@@ -1,4 +1,5 @@
 import type { Color, Promotion } from '../rules';
+import { advanceWeird, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs } from './abilities';
 import { forceCastleMoves } from './abilities/castle';
 import {
@@ -60,6 +61,8 @@ export type WeirdEvent =
   | { type: 'pass'; piece: string }
   | { type: 'wave'; phase: 'start' | 'end'; kind: WeatherKind }
   | { type: 'skill'; skill: SkillCode; squares: string[] }
+  | { type: 'snowCold'; piece: string; square: string; source: 'snow' | 'wall' | 'chill' | 'card'; deficit: number; rapid: number; frozen: boolean }
+  | { type: 'coldDeath'; piece: string; square: string }
   | { type: 'burn'; piece: string; stacks: number }
   | { type: 'burned'; piece: string; square: string }
   | { type: 'fell'; piece: string; square: string }
@@ -668,7 +671,7 @@ function effectful(state: WeirdState, move: WeirdMove): boolean {
   return piece.abilities.length > piece.spent.length || target.abilities.length > target.spent.length || !!target.labWard;
 }
 
-/** Đang trong nước thêm: Xe đi không ăn, không để hai Vua bị chiếu (kể cả chiếu mở), hoặc pass. */
+/** Nước Xe phụ không ăn; chỉ được tạo chiếu nếu thực sự kết thúc ván bằng chiếu hết. */
 function extraMoves(state: WeirdState): WeirdMove[] {
   const from = state.extra!;
   const rook = state.board[from]!;
@@ -678,7 +681,14 @@ function extraMoves(state: WeirdState): WeirdMove[] {
     .map((to) => ({ from, to, kind: 'normal' as const }))
     .filter((move) => {
       const { board } = applyExtra(state, move).state;
-      return !inCheck(board, rook.color, env) && !inCheck(board, other(rook.color), env);
+      if (inCheck(board, rook.color, env)) return false;
+      if (!inCheck(board, other(rook.color), env)) return true;
+      const king = board.findIndex(p => p?.color === other(rook.color) && p.type === 'k');
+      if (rook.labWard === 'shield' && attacks(board, move.to, env).includes(king)) return false;
+      // Resolve a proposed bonus onto a temporary state: replies, cards, expiry
+      // and succession can turn a geometrically final check into a live position.
+      const result = weirdStatus(advanceWeird(state, move).state);
+      return result.over && result.reason === 'checkmate' && result.winner === rook.color;
     });
   const pass: WeirdMove = { from, to: from, kind: 'pass' };
   // Both participants moved on the first half of Force Castle. Passing

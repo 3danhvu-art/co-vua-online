@@ -46,6 +46,10 @@ export type Piece = {
   weak: number;
   /** Băng Lạnh từ lá Hạ Nhiệt: tầm đi tối đa 2 ô. */
   chill: number;
+  snowDeficit?: number;       // Before conversion: on owner start, +/- 1.
+  snowRapid?: number;         // No passive decay. King may carry this status but is immune to chain freeze/death.
+  snowRapidAt?: number;       // Shared weather ply of the most recent award.
+  snowFrozen?: true;          // Occupied ice wall during exactly this owner's turn.
   /** Dấu Phục Sinh còn hiệu lực (số lượt của chủ). */
   revive: number;
   /** Quân Trợ Quân chưa hiện (đang chờ `wait` lượt): đối thủ thấy là Tốt, không chiếu. */
