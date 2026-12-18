@@ -11,7 +11,10 @@ export function envOf(state: { weather: Weather | null }): Env {
 
 /** Tầm đi tối đa (khoảng cách vua) của quân ở square. */
 export function limitOf(piece: Piece, square: number, env: Env): number {
-  return Math.min(piece.fear > 0 ? 5 : 7, env.chill.has(square) || piece.chill > 0 ? 2 : 7, piece.weak > 0 ? 1 : 7);
+  const basic = Math.min(piece.fear > 0 ? 5 : 7, env.chill.has(square) || piece.chill > 0 ? 2 : 7, piece.weak > 0 ? 1 : 7);
+  return piece.type === 'r' || piece.type === 'b' || piece.type === 'q'
+    ? Math.min(basic, Math.max(1, 7 - (piece.labAcid ?? 0)))
+    : basic;
 }
 
 /** Khoảng cách vua giữa hai ô. */

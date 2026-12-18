@@ -1,8 +1,10 @@
 import type { Color, Promotion, Status } from '../rules';
-import { type AbilityCode, boardFromFen, fileOf, initialBoard, makePiece, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
+import { type AbilityCode, boardFromFen, fileOf, initialBoard, live, makePiece, nameOf, other, parseSquare, rankOf, type WeirdState } from './board';
+import { enPassantVictim } from './board';
 import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from './view';
 import { initWeather } from './weather';
 import { between, envOf } from './weather/env';
+import { resolvePortal } from './weather/portalLab';
 import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { ABILITY_INFO } from './catalog';
@@ -13,7 +15,7 @@ import type { CardBlock, CardCode, CardInput, CardRulesVersion, Cards, Deck, Gho
 import { decoyAt, dropDecoy, ghostPieces, hiddenFrom, resolveMove, type Resolved } from './cards/hidden';
 import { endGhost, ghostMoves, pauseGhost } from './cards/effects/ghost';
 import { REVIVE_WINDOW_TURNS, reviveSquares } from './cards/effects/revive';
-import { ABILITY_KINDS, type Applied, applyBump, applyMove, applyPass, hasLegalMove, inCheck, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { ABILITY_KINDS, type Applied, attacks, applyBump, applyMove, applyPass, hasLegalMove, inCheck, shieldForecast, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -31,7 +33,7 @@ export function viewMoves(state: WeirdState): WeirdMove[] {
   return moves;
 }
 
-export type MoveInput = { from: string; to: string; promotion?: Promotion; via?: MoveKind };
+export type MoveInput = { from: string; to: string; promotion?: Promotion; via?: MoveKind; breakOwnShield?: true };
 /** Một hành động trong ván: nước đi, đánh bài, đổi bài, nước giả Trợ Quân, chọn ô phục sinh. */
 export type WeirdAction = MoveInput | CardInput | SwapInput | GhostInput | ReviveInput;
 export const isMoveAction = (a: WeirdAction): a is MoveInput => 'from' in a;
@@ -53,14 +55,17 @@ function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather, cards } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
   const wx = weather
     ? [weather.kind, weather.tiles.map((t) => `${t.skill}:${t.squares.join('.')}:${t.left}`).join(';'), weather.lost ? `${weather.lost.color}${weather.lost.reason}` : '-'].join('|')
     : '-';
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards)].join(' ');
+  const gate = state.labPortal;
+  const gateKey = gate && (gate.left>0 || gate.pending || gate.hold) ? JSON.stringify([gate.pairs,gate.left,gate.rng,!!gate.pending,!!gate.mirrored,gate.hold]) : undefined;
+  const disease = state.labDisease?.tiles.map(t => `${t.kind}:${t.square}:${t.left}`).sort().join(';');
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards), ...(disease ? [disease] : []), ...(gateKey ? [gateKey] : [])].join(' ');
 }
 
 /** Phần bài của khoá thế cờ: tay, chờ, số lá còn trong bộ, số lá đã đánh, năng lượng, đã đánh lá lượt này, sương, pha đi giả, phục sinh. */
@@ -82,7 +87,7 @@ function cardsKey(cards: Cards | null): string {
 }
 
 export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[] = []): WeirdState {
-  const next = { ...state, seen };
+  const next = { ...state, ep: state.ep !== null && !enPassantVictim(state) ? null : state.ep, seen };
   next.seen = [...seen, positionKey(next)];
   return next;
 }
@@ -114,13 +119,24 @@ export const weirdFromFen = (fen: string): WeirdState => withSeen(boardFromFen(f
 
 export const weirdInCheck = (state: WeirdState) => inCheck(state.board, state.turn, envOf(state));
 
-function insufficient({ board }: WeirdState): boolean {
-  // Bỏ qua ability; Zombie tính như Tốt.
+function insufficient({ board, labPortal }: WeirdState): boolean {
+  // Zombie counts as pawn material; classic single-minor cases are unchanged here.
   const pieces = board.flatMap((p, i) => (p && p.type !== 'k' ? [{ ...p, square: i }] : []));
   if (pieces.length === 0) return true;
   if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b')) return true;
   const shade = (i: number) => (fileOf(i) + rankOf(i)) % 2;
-  return pieces.every((p) => p.type === 'b') && new Set(pieces.map((p) => shade(p.square))).size === 1;
+  // Same-colour bishops are classically dead because no bishop can switch square colour.
+  // Quick Feet, Bash or a pending orthogonal shield-recovery move invalidates that premise.
+  // Do not infer that a temporarily blocked skill can never be used later.
+  const bishopShade = shade(pieces[0].square);
+  if (!pieces.every(p => p.type === 'b' && shade(p.square) === bishopShade
+    && !live(p, 'quick') && !live(p, 'bash') && !p.labQuiet)) return false;
+  // At least two bishops remain. If any live/scheduled gate is on their colour,
+  // teleportation can invalidate the dead-position proof. Recheck after expiry.
+  // The lab has no automatic future gate once the current pairs expire.
+  const canReachGateColour = labPortal && (labPortal.pending || labPortal.left > 0)
+    && labPortal.pairs.some(([a,b]) => shade(a) === bishopShade || shade(b) === bishopShade);
+  return !canReachGateColour;
 }
 
 export type WeirdStatus = Status | { over: true; winner: Color; reason: 'burned' | 'fell' };
@@ -154,7 +170,7 @@ function statusOf(state: WeirdState, judgeMaterial: boolean, hasBoardMove = () =
   if (state.cards?.pendingRevive) return { over: false, turn: state.turn, check: false };
   const check = weirdInCheck(state);
   // Đang đi nước giả hoặc còn lá "tính nước" đánh được thì chưa hết nước.
-  if (!isGhostActive(state) && !hasBoardMove() && !cardsCanAct(state)) {
+  if (!isGhostActive(state) && !hasBoardMove() && !labShieldSacrificeMoves(state).length && !cardsCanAct(state)) {
     return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
   }
   const draw = (reason: 'insufficient' | 'threefold' | 'fifty'): Status => ({ over: true, winner: null, reason });
@@ -173,8 +189,25 @@ function matches(move: WeirdMove, input: MoveInput): boolean {
 export type Target = { to: string; ability: boolean }; // ability = chỉ đến được bằng kiểu nước của ability
 
 /** Các nước từ ô `from` trong góc nhìn của bên đang đi (không tính pass). */
+const selectionCache = new WeakMap<WeirdState, WeirdMove[]>();
+// An opponent's hand is secret. A UI target must not disappear just because
+// the projected hand consists of placeholder cards. For human selection only,
+// allow a plausible defense from the opponent's public deck list; the actual
+// move is still resolved with the true hand by playAction / legalMoves.
+function selectionMoves(state: WeirdState): WeirdMove[] {
+  const enemy = other(state.turn);
+  if (!state.cards || !state.cards[enemy].hand.length ||
+      !state.board.some(p=>p?.color===state.turn && (p.labWard==='shield'||p.labQuiet))) return viewMoves(state);
+  const cached = selectionCache.get(state);
+  if (cached) return cached;
+  const view = weirdView(state, state.turn), cards = view.cards!;
+  const possible = [...new Set(cards.lists[enemy])];
+  const result = generate({ ...view, cards: { ...cards, [enemy]: { ...cards[enemy], hand: possible } } });
+  selectionCache.set(state,result);
+  return result;
+}
 const fromView = (state: WeirdState, from: string) =>
-  viewMoves(state).filter((m) => m.kind !== 'pass' && nameOf(m.from) === from);
+  selectionMoves(state).filter((m) => m.kind !== 'pass' && nameOf(m.from) === from);
 
 /** Ô đích của quân ở `from`; ability: true khi mọi biến thể đến ô đó đều là kiểu ability. */
 export function weirdTargets(state: WeirdState, from: string): Target[] {
@@ -199,7 +232,7 @@ export function weirdOptions(state: WeirdState, from: string, to: string): MoveK
 
 export function weirdNeedsPromotion(state: WeirdState, from: string, to: string): boolean {
   if (state.cards?.pendingRevive || isGhostActive(state)) return false;
-  return viewMoves(state).some((m) => matches(m, { from, to }) && m.promotion);
+  return selectionMoves(state).some((m) => matches(m, { from, to }) && m.promotion);
 }
 
 const LETTER = { p: '', z: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' } as const;
@@ -414,7 +447,7 @@ function hiddenCheck<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; 
     return { state: ended.state, events: [...events, ended.event] };
   }
   if (ghost && ownerTurn) {
-    if (inCheck(next.board, next.turn, envOf(next))) {
+    if (inCheck(next.board, next.turn, envOf(next)) || shieldForecast(next)) {
       const paused = ghost.paused ? { state: next, events: [] } : pauseGhost(next);
       return { state: paused.state, events: [...events, ...paused.events] };
     }
@@ -527,13 +560,26 @@ function finishTurn(state: WeirdState, rawApplied: Applied, projectWeather: bool
   const applied = checked.applied;
   const stepped = stepTurn(applied.state, projectWeather);
   let events = [...applied.events, ...stepped.events];
-  let next = withSeen(stepped.state, state.seen);
+  let rawNext = stepped.state;
+  if(state.labPortal && rawNext.extra===null){
+    // Clocks have already ticked ONCE for the actual mover. Hand-off changes
+    // only the side to act; a weather check is not a pass or a second ply.
+    const port=resolvePortal(state,rawNext,state.labPortal);
+    rawNext=port.state;
+    events=[...events,...port.events];
+    if(port.events.some(e=>e.effect==='arrived'||e.effect==='lost')){
+      const w=inCheck(rawNext.board,'w',envOf(rawNext)),b=inCheck(rawNext.board,'b',envOf(rawNext));
+      if(w&&b)rawNext={...rawNext,labPortal:{...rawNext.labPortal!,hold:'Hai Vua cùng bị chiếu: chờ chốt cách xử.'}};
+      else if(w||b){const checked=w?'w':'b';rawNext={...rawNext,turn:checked,ep:checked===rawNext.turn?rawNext.ep:null};}
+    }
+  }else if(state.labPortal)rawNext={...rawNext,labPortal:state.labPortal};
+  let next = withSeen(rawNext, state.seen);
 
   // Cả hai phe có thể cần bỏ lượt liên tiếp. Phe đang bị chiếu được đi và hết nợ.
   while (next.extra === null && next.cards?.skipTurns[next.turn] && !next.weather?.lost && !weirdStatus(next).over) {
     const skippedColor = next.turn;
     const clearedCards: Cards = { ...next.cards, skipTurns: { ...next.cards.skipTurns, [skippedColor]: false } };
-    if (weirdInCheck(next)) {
+    if (weirdInCheck(next) || shieldForecast(next)) {
       const { seen, ...rest } = next;
       next = withSeen({ ...rest, cards: clearedCards }, seen.slice(0, -1));
       break;
@@ -551,7 +597,7 @@ function finishTurn(state: WeirdState, rawApplied: Applied, projectWeather: bool
     }
   }
 
-  const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 && !cardsCanAct(next)
+  const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 && !labShieldSacrificeMoves(next).length && !cardsCanAct(next)
     ? crown(next)
     : null;
   if (!crowned) return { state: next, events, crowned: false };
@@ -583,6 +629,36 @@ function bumpNotation(before: WeirdState, from: number, stopAt: number, after: W
   return `${LETTER[before.board[from]!.type]}${nameOf(from)}-${nameOf(stopAt)}${mark} (bị chặn bởi quân ẩn)`;
 }
 
+type ShieldChoice={state:WeirdState;move:WeirdMove;piece:string};
+const sacrificeCache=new WeakMap<WeirdState,ShieldChoice[]>();
+function shieldChoices(state:WeirdState):ShieldChoice[]{
+  const known=sacrificeCache.get(state);if(known)return known;
+  const out:ShieldChoice[]=[];
+  sacrificeCache.set(state,out);
+  // Only the local shield lab grants this action. Cards, other weather and
+  // compound-turn timing have not been specified for voluntary sacrifice.
+  if(state.cards||state.weather||state.labDisease||state.labPortal||state.extra!==null)return out;
+  for(let from=0;from<64;from++){
+    const own=state.board[from];
+    if(own?.color!==state.turn||own.labWard!=='shield'||own.labQuiet||own.labResume)continue;
+    // Removing the ward only in this simulation makes the exact same move
+    // available for evaluation, without burning it or consuming a ply live.
+    const board=[...state.board];
+    board[from]={...own,labWard:undefined};
+    const stripped={...state,board};
+    for(const move of generate(stripped)){
+      if(move.from!==from||move.kind==='pass'||move.kind==='forceCastle')continue;
+      const after=applyMove(stripped,move).state;
+      const landed=after.board.findIndex(p=>p?.id===own.id);
+      const king=after.board.findIndex(p=>p?.color===after.turn&&p.type==='k');
+      if(landed!==move.to||landed===from||king<0||after.turn===state.turn)continue;
+      if(attacks(after.board,landed,envOf(after)).includes(king))out.push({state:stripped,move,piece:own.id});
+    }
+  }
+  return out;
+}
+export const labShieldSacrificeMoves=(state:WeirdState)=>shieldChoices(state).map(x=>x.move);
+
 /**
  * Đi một nước; null nếu sai luật, ván đã kết thúc, đang chờ chọn ô phục sinh, hoặc đang đi nước giả Trợ Quân.
  * Nước chọn trong góc nhìn mà luật thật không có thì xử theo luật va chạm (resolveMove):
@@ -590,10 +666,19 @@ function bumpNotation(before: WeirdState, from: number, stopAt: number, after: W
  * va chạm quân ẩn là một nước (dừng trước quân ẩn hoặc đứng yên, mất lượt).
  */
 export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbidden' | null {
-  if (weirdStatus(state).over || state.cards?.pendingRevive || isGhostActive(state)) return null;
+  if (state.labPortal?.hold || weirdStatus(state).over || state.cards?.pendingRevive || isGhostActive(state)) return null;
   // R3: không via thì lấy biến thể đầu tiên, chọn trong góc nhìn để luật ẩn không đổi biến thể.
   const wanted = (m: WeirdMove) =>
     matches(m, input) && (!m.promotion || m.promotion === input.promotion) && (!input.via || m.kind === input.via);
+  if (input.breakOwnShield) {
+    const selected=shieldChoices(state).find(x=>wanted(x.move));
+    if(!selected)return null;
+    const next=advanceWeird(selected.state,selected.move);
+    if(next.state.turn===state.turn||!weirdInCheck(next.state))return null;
+    const event={type:'labShieldSacrifice',piece:selected.piece,from:input.from,to:input.to} as const;
+    const events=[event,...next.events];
+    return {state:next.state,events,notation:notation(selected.state,selected.move,events,next.state,next.crowned)};
+  }
   const chosen = viewMoves(state).find(wanted) ?? legalMoves(state).find(wanted);
   if (!chosen) return null;
   const { decoy, resolved } = resolvedProjection(state, chosen);
@@ -785,7 +870,7 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
 function playGhost(state: WeirdState, input: GhostInput, projectWeather = false): Played | null {
   const cards = state.cards!;
   const ghost = cards.ghost;
-  if (!ghost || !isGhostActive(state)) return null;
+  if (!ghost || !isGhostActive(state) || shieldForecast(state)) return null;
   let at = ghost.at;
   if (input.ghost) {
     const { from, to } = input.ghost;

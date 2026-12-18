@@ -1,6 +1,6 @@
 import type { Color } from '../../rules';
 import { other, type WeirdState } from '../board';
-import { inCheck, type WeirdEvent } from '../moves';
+import { inCheck, shieldForecast, type WeirdEvent } from '../moves';
 import { weirdView } from '../view';
 import { hiddenFrom } from './hidden';
 import { envOf } from '../weather/env';
@@ -57,8 +57,6 @@ export function cardTargets(state: WeirdState, card: CardCode, real = false, pie
   if (!state.cards) return [];
   const color = state.turn;
   const effect = EFFECTS[card];
-  const env = envOf(state);
-  const mustEscape = effect.costsMove && inCheck(state.board, color, env);
   const enemyKing = state.board.findIndex((p) => p?.color === other(color) && p.type === 'k');
   const ghost = state.cards.ghost;
   const kingUncertain = state.cards.rules !== 2 && ghost?.color === other(color) && !ghost.paused;
@@ -69,7 +67,11 @@ export function cardTargets(state: WeirdState, card: CardCode, real = false, pie
     const after = effect.apply(state, input).state;
     const afterEnv = envOf(after);
     if (!kingHidden && inCheck(after.board, other(color), afterEnv)) return false;
-    return !mustEscape || !inCheck(after.board, color, afterEnv);
+    // A paid card replaces a real move. Its resulting board must stand up
+    // to the opponent's recovered range, even when there is no current check.
+    // Evaluate the effect first: a real interposition is a legal reply. Do not
+    // predict the next weather event, advance RNG, or consume the card here.
+    return !effect.costsMove || (!inCheck(after.board, color, afterEnv) && !shieldForecast(after));
   });
 }
 

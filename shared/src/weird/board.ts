@@ -1,5 +1,7 @@
 import type { Color } from '../rules';
 import type { Cards } from './cards/types';
+import type { PortalLab } from './weather/portalLab';
+import type { LabDisease } from './weather/diseaseLab';
 import type { Weather } from './weather/types';
 
 /** 'z' là Zombie: quân sinh ra từ ability Zombie, vẽ như Tốt. */
@@ -52,6 +54,15 @@ export type Piece = {
   known?: true;
   /** Chỉ trong góc nhìn đối thủ: Vua chưa rõ thật/giả, không dùng để xét ô bị khống chế. */
   decoyKing?: true;
+  /** Fixtures của phòng thử luật; loadout thông thường không tạo các trạng thái này. */
+  labWard?: 'shield' | 'rebound';
+  labQuiet?: true;
+  /** Following opponent's response completes shield recovery; no real check until then. */
+  labResume?: true;
+  labStun?: true;
+  labAcid?: number;
+  labPoison?: number;
+  labAcidRecovery?: number;
 };
 
 export type Castling = { wk: boolean; wq: boolean; bk: boolean; bq: boolean };
@@ -71,13 +82,16 @@ export type WeirdState = {
   extra: number | null;
   /** Thời tiết bàn cờ; null khi không có. */
   weather: Weather | null;
+  /** Phòng thử Dịch Bệnh; không đi cùng game có thời tiết đời cũ. */
+  labDisease?: LabDisease;
+  labPortal?: PortalLab;
   /** Thẻ bài; null khi ván không có bộ bài. */
   cards: Cards | null;
 };
 
 /** Ability được lắp và chưa kích hoạt. */
 export const live = (piece: Piece, code: AbilityCode): boolean =>
-  piece.abilities.includes(code) && !piece.spent.includes(code);
+  !(piece.type === 'k' && (piece.labPoison ?? 0) >= 100) && piece.abilities.includes(code) && !piece.spent.includes(code);
 
 /** Đánh dấu đã kích hoạt (và đã lộ). */
 export function spend(piece: Piece, code: AbilityCode): Piece {
@@ -108,6 +122,14 @@ export function step(square: number, df: number, dr: number): number {
   const file = fileOf(square) + df;
   const rank = rankOf(square) + dr;
   return file < 0 || file > 7 || rank < 0 || rank > 7 ? -1 : rank * 8 + file;
+}
+
+/** A double-step marker is not a piece: later effects may empty the victim square
+ * or occupy the destination. Preserve normal FEN rights even without a capturer. */
+export function enPassantVictim({ board, turn, ep }: Pick<WeirdState, 'board' | 'turn' | 'ep'>): Piece | null {
+  if (ep === null || board[ep] || rankOf(ep) !== (turn === 'w' ? 5 : 2)) return null;
+  const target = board[step(ep, 0, turn === 'w' ? -1 : 1)];
+  return target?.type === 'p' && target.color !== turn ? target : null;
 }
 
 export function makePiece(id: string, color: Color, type: PieceType, abilities: readonly AbilityCode[] = []): Piece {
