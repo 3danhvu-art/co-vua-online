@@ -1,0 +1,43 @@
+{
+  "size": [
+    360,
+    651
+  ],
+  "fps": 25,
+  "samples": 328,
+  "encoded_frames": 240,
+  "duration_ms": 13120,
+  "opponent_private_hand_noninterference_samples": 164,
+  "board_no_lock_layer_samples": 266,
+  "own_turn_count_only": true,
+  "fixture_moves": [
+    [
+      "c6",
+      "b4",
+      "b"
+    ],
+    [
+      "c4",
+      "c5",
+      "w"
+    ],
+    [
+      "f5",
+      "f4",
+      "b"
+    ],
+    [
+      "c5",
+      "c7",
+      "w"
+    ],
+    [
+      "b4",
+      "d3",
+      "b"
+    ]
+  ],
+  "sha256": "224bf0476d86357ead58ab4d3c318c7c2e6b31d3bcbdb939b0859006b93d74ec",
+  "bytes": 608720,
+  "scope": "Offline VFX, no engine change"
+}
