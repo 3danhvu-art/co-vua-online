@@ -21,6 +21,15 @@ export type VfxShots = { id: number; shots: readonly (Shot|CardShot)[]; sounds?:
 };
 const noLoops: readonly CardLoop[]=[];
 const cardName=(name:string)=>Object.hasOwn(APPROVED_CARD_SHOTS,name);
+// Only real one-shots that can cover a unit's counter. Ambient loops and terrain
+// warnings never move a piece's number to the tray.
+const COUNTER_OCCLUSION = new Set([
+  'ability.shield', 'ability.break', 'ability.confident', 'ability.fear', 'ability.zombie',
+  'ability.bash', 'weather.rock', 'card.stun', 'card.expose', 'card.cool.chill',
+  'card.cool.quench', 'card.weaken.pin', 'card.weaken.drain', 'card.reinforce',
+  'card.revive', 'card.revived', 'card.ghostMove', 'card.reinforceLost',
+]);
+
 function isCardLoop(loop: Loop|CardLoop): loop is CardLoop { return 'identity' in loop; }
 function useCastMotion() {
   const [quiet,setQuiet]=useState(isReducedMotion);
@@ -62,7 +71,7 @@ function sprite(src: string): Promise<HTMLImageElement | null> {
   return ready.decode().then(() => ready, () => null);
 }
 
-export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer = null, cardLoops = noLoops, playOnMount = false }: {
+export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer = null, cardLoops = noLoops, playOnMount = false, onCounterOcclusion }: {
   state: WeirdState;
   shots: VfxShots | null;
   orientation: Board['orientation'];
@@ -70,6 +79,7 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
   cardLoops?: readonly CardLoop[];
   viewer?: Color | null;
   pieceSrc: (code: PieceCode) => string;
+  onCounterOcclusion?: (id: number, squares: ReadonlySet<string>) => void;
 }) {
   const anchor = useRef<HTMLSpanElement>(null);
   const under = useRef<HTMLCanvasElement>(null);
@@ -162,6 +172,10 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
     const startAt = performance.now();
     const currentGeneration = generation.current;
     const cardAbort=new AbortController();
+    const occluded = new Map<string, number>();
+    const publish = () => {
+      if (seen.current === id) onCounterOcclusion?.(id, new Set(occluded.keys()));
+    };
     activeCards.current=cardAbort;
     const cardAt=Math.max(startAt,shots.cardCastAt??startAt);
     const names=shots.shots.filter(s=>cardName(s.name)).map(s=>s.name);
@@ -200,9 +214,34 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
             if(cleanup) poses.current.push(cleanup);
           }
         }
+        const visualAt = approved ? Math.max(cardAt, performance.now()) : origin + timing.visualDelay;
+        const squares = COUNTER_OCCLUSION.has(shot.name) || shot.name.startsWith('card.cleanse')
+          ? [...new Set(shot.squares)] : [];
+        let mark = false;
+        let timer: number | undefined;
+        const startOcclusion = () => {
+          if (seen.current !== id) return;
+          mark = true;
+          for (const square of squares) occluded.set(square, (occluded.get(square) ?? 0) + 1);
+          publish();
+        };
+        if (onCounterOcclusion && !quiet && squares.length) {
+          const delay = Math.max(0, visualAt - performance.now());
+          if (delay > 0) timer = window.setTimeout(startOcclusion, delay);
+          else startOcclusion();
+        }
         void playEffect(t, shot.name, shot.squares, view, approved
-          ? { startAt: Math.max(cardAt,performance.now()), signal:cardAbort.signal, ...(img ? { sprite:img } : {}) }
-          : { startAt: origin, delayMs: timing.visualDelay, ...(img ? { sprite: img } : {}) });
+          ? { startAt: visualAt, signal:cardAbort.signal, ...(img ? { sprite:img } : {}) }
+          : { startAt: origin, delayMs: timing.visualDelay, ...(img ? { sprite: img } : {}) }).finally(() => {
+            if (timer !== undefined) window.clearTimeout(timer);
+            if (!mark || seen.current !== id) return;
+            for (const square of squares) {
+              const count = (occluded.get(square) ?? 1) - 1;
+              if (count) occluded.set(square, count);
+              else occluded.delete(square);
+            }
+            publish();
+          });
       };
       const init=()=>{if(shot.sprite)void sprite(pieceSrc(shot.sprite)).then(play);else play();};
       const warm=approved ? warmApprovedCard(shot.name) : undefined;

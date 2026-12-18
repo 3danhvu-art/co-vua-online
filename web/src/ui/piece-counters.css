@@ -1,0 +1,84 @@
+/* One marker on the board. The adjacent list is an out-of-flow, passive portal. */
+.wcb-counter, .wcb-counter-detail { --counter-ink: var(--piece-counter-neutral); }
+[data-counter='shield'], [data-counter='reinforce'] { --counter-ink: var(--piece-counter-wait); }
+[data-counter='zombie'] { --counter-ink: var(--piece-counter-zombie); }
+[data-counter='stun'] { --counter-ink: var(--piece-counter-stun); }
+[data-counter='chill'] { --counter-ink: var(--piece-counter-chill); }
+[data-counter='weak'], [data-counter='fear'] { --counter-ink: var(--piece-counter-debuff); }
+[data-counter='boost'], [data-counter='revive'] { --counter-ink: var(--piece-counter-buff); }
+[data-counter='revive-target'], [data-counter='burn'] { --counter-ink: var(--piece-counter-target); }
+
+.wcb-counter {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  z-index: 3;
+  min-width: 9px;
+  height: clamp(10px, calc(var(--sq) * .275), 13px);
+  padding-inline: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--piece-counter-ink);
+  /* Glyph shadow only: no enclosing fill, frame, or border. */
+  text-shadow: 0 1px 1px #080d15, 0 0 1px #080d15;
+  font: 800 clamp(8px, calc(var(--sq) * .23), 12px) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+/* Give the tiny marker a roomier hit rectangle without adding a second
+ * control: pointer actions continue bubbling to the native board square. */
+.wcb-counter::after {
+  position: absolute;
+  content: '';
+  bottom: -1px;
+  right: -1px;
+  width: 19px;
+  height: 19px;
+}
+
+.wcb-counter-icon { width: 8px; height: 8px; flex: 0 0 auto; color: var(--counter-ink); shape-rendering: crispEdges; }
+.wcb-counter .wcb-counter-icon { width: 5px; height: 5px; filter: drop-shadow(0 1px 1px #080d15); }
+/* Keep the file readable without relocating the badge (even when flipped). */
+.wcb-counter ~ .wcb-file { right: 1px; bottom: 14px; }
+
+.wcb-counter-tooltip {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 52;
+  max-width: calc(100vw - 16px);
+  color: var(--piece-counter-ink);
+  background: var(--piece-counter-fill);
+  border: 1px solid var(--piece-counter-neutral);
+  box-shadow: 0 2px 0 var(--piece-counter-shadow);
+  font: 650 11px / 1.22 var(--font-body);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.wcb-counter-tooltip:not([data-side]) { visibility: hidden; }
+.wcb-counter-tooltip[data-side='right'] { border-left-width: 2px; }
+.wcb-counter-tooltip[data-side='left'] { border-right-width: 2px; }
+.wcb-counter-tooltip-header {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 5px 3px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--piece-counter-neutral);
+}
+.wcb-counter-tooltip-header b { color: var(--piece-counter-ink); font: 850 11px / 1.1 var(--font-body); }
+.wcb-counter-tooltip ul {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 5px;
+}
+.wcb-counter-detail {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 5px;
+}
+.wcb-counter-detail > svg { align-self: start; margin-top: 3px; }

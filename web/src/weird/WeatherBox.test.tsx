@@ -74,7 +74,8 @@ describe('WeirdBoard với thời tiết', () => {
     expect(cell('d4').getAttribute('aria-label')).not.toContain('Băng Lạnh');
     expect(cell('e4').getAttribute('aria-label')).toContain('Sụp Đổ');
     expect(cell('e2').getAttribute('aria-label')).toContain('đóng băng');
-    expect(cell('d2').getAttribute('aria-label')).toContain('cháy bỏng 2');
-    expect(cell('d2').textContent).toContain('🔥2');
+    expect(cell('d2').getAttribute('aria-label')).toContain('Cháy: 2 tầng');
+    expect(cell('d2').querySelector('[data-counter-metric="group"]')?.textContent).toBe('3');
+    expect(cell('d2').getAttribute('aria-label')).toContain('choáng 1 lượt');
   });
 });

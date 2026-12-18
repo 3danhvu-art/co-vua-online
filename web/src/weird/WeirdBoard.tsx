@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ABILITY_KINDS, type AbilityCode, type CardInput, cardTargets, type Color, type GhostInput, ghostMoves, inFogZone, isGhostActive, type MoveInput, type MoveKind, nameOf, type Promotion,
   reinforceWait, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
@@ -20,7 +20,7 @@ import { type Warning, warningsOf } from './vfxPlan';
 import WeirdVfx, { type VfxShots } from './WeirdVfx';
 import ApprovedCardFog from './ApprovedCardFog';
 import type { CardLoop } from './cardPresentation';
-import { canShowWait } from './ghostPresentation';
+import { pieceCountersOf } from './pieceCounterData';
 
 type Props = {
   state: WeirdState;
@@ -131,10 +131,7 @@ function ghostsOf(state: WeirdState, viewer: Color): Record<string, PieceCode> {
   return out;
 }
 
-/**
- * Nhãn góc ô theo góc nhìn `state` của viewer: buff, giảm tầm, Zombie, trạng thái thời tiết;
- * quân Trợ Quân đang chờ (số lượt: chủ thấy, đối thủ thấy khi đã bị Lộ Diện), bóng giả Lượt Ma của viewer.
- */
+/** Nhãn không đếm lượt trên quân: địa hình, dấu Zombie và bóng giả. */
 function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) {
   const tags: Record<string, { text: string; label: string }> = {};
   const frozen = new Set((state.weather?.tiles ?? []).filter((tile) => tile.skill === 'wall').flatMap((tile) => tile.squares));
@@ -148,22 +145,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
       if (parts.length) tags[squareName(i)] = { text: '!', label: parts.map((part) => part.label).join(', ') };
       return;
     }
-    if (p.type === 'z') parts.push({ text: 'Z', label: p.wait > 0 ? t('weirdBoard.zombieWaiting') : 'Zombie' });
-    // Số chờ: chủ thấy; đối thủ thấy khi đã bị Lộ Diện (known, spec 3.5).
-    if (p.masked && (reveal || p.color === viewer || p.known)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
-    else if (canShowWait(p,viewer) && p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
-    if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
-    if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
-    if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
-    if (p.stun > 0) parts.push({ text: '⚡', label: t('weather.tag.stun', p.stun) });
-    if (p.weak > 0) parts.push({ text: '↓', label: t('weather.tag.weak', p.weak) });
-    if (p.chill > 0) parts.push({ text: `❄${p.chill}`, label: t('weather.tag.chill', p.chill) });
-    if (p.revive > 0) parts.push({ text: `✦${p.revive}`, label: t('cards.tag.revive', p.revive) });
-    for (const watch of state.cards?.reviveWatches ?? []) {
-      if (p.id === watch.killerId) {
-        parts.push({ text: `⚔${watch.turns}`, label: t('cards.tag.reviveKiller', watch.turns) });
-      }
-    }
+    if (p.type === 'z') parts.push({ text: 'Z', label: 'Zombie' });
     if (frozen.has(i)) parts.push({ text: '❄', label: t('weather.tag.frozen') });
     for (const w of warned.get(i) ?? []) parts.push({ text: '!', label: t('weather.tag.warn', t(`weather.skill.${w.skill}` as const), w.movesLeft) });
     if (parts.length) {
@@ -200,6 +182,11 @@ export default function WeirdBoard({
   const [pending, setPending] = useState<{ from: string; to: string; via?: MoveKind } | null>(null);
   const [choice, setChoice] = useState<{ from: string; to: string; kinds: MoveKind[] } | null>(null);
   const [reinforce, setReinforce] = useState<CardInput['piece'] | null>(null);
+  const [occlusion, setOcclusion] = useState<{ id: number; squares: ReadonlySet<string> }>();
+  const onCounterOcclusion = useCallback((id: number, squares: ReadonlySet<string>) => {
+    setOcclusion(squares.size ? { id, squares } : undefined);
+  }, []);
+
 
   useEffect(() => {
     setSelected(null);
@@ -322,6 +309,9 @@ export default function WeirdBoard({
         pieces={view.pieces}
         abilities={view.abilities}
         tags={tagsOf(shown, own, t, reveal)}
+        pieceCounters={pieceCountersOf(shown, reveal ? null : own, t)}
+        counterInspectionBlocked={!!(cardMode || reviveTurn || pending || choice)}
+        counterOcclusions={occlusion?.id === vfx?.id ? occlusion?.squares : undefined}
         effects={effectsOf(state)}
         fog={fogBoxes}
         ghosts={reveal ? {} : ghostsOf(state, own)}
@@ -360,7 +350,7 @@ export default function WeirdBoard({
         label={t('weirdChessboard')}
         // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
         overlay={<>
-          <WeirdVfx state={shown} viewer={reveal ? null : own} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
+          <WeirdVfx state={shown} viewer={reveal ? null : own} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} onCounterOcclusion={onCounterOcclusion} orientation={orientation} pieceSrc={pieceSrc} />
           <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={Math.max(0,(vfx?.cardCastAt??0)-performance.now())} />
         </>}
       />

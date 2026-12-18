@@ -22,14 +22,14 @@ export function outcomeFor(result: { winner: FxSide | null } | null | undefined,
 }
 
 /** True for ONE_SHOT_MS after `token` changes to a new non-null value. */
-export function useOneShot(token: number | null | undefined) {
+export function useOneShot(token: number | null | undefined, duration = ONE_SHOT_MS) {
   const [live, setLive] = useState<number | null>(null);
   useEffect(() => {
     if (token == null) return;
     setLive(token);
-    const timer = window.setTimeout(() => setLive((now) => (now === token ? null : now)), ONE_SHOT_MS);
+    const timer = window.setTimeout(() => setLive((now) => (now === token ? null : now)), duration);
     return () => window.clearTimeout(timer);
-  }, [token]);
+  }, [token, duration]);
   return live !== null && live === token;
 }
 

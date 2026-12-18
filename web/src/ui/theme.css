@@ -106,6 +106,19 @@
   --chip-ink: #17120f;
   --chip-edge: rgba(23, 18, 15, 0.8);
   --float-bg: #1b1007;
+  /* Weird piece-turn badges retain contrast across light/dark board skins. */
+  --piece-counter-neutral: #dce9f5;
+  --piece-counter-wait: #89e0d2;
+  --piece-counter-zombie: #a6e097;
+  --piece-counter-stun: #ffdc88;
+  --piece-counter-chill: #a4ddff;
+  --piece-counter-debuff: #d6b8ff;
+  --piece-counter-buff: #ffe7a4;
+  --piece-counter-target: #ffa99f;
+  --piece-counter-ink: #fff4de;
+  --piece-counter-fill: #161722;
+  --piece-counter-shadow: #090910;
+
   --float-ink: #fff;
   --float-ring: #fff;
   --eval-black: #292631;
