@@ -1,0 +1,22 @@
+{
+  "name": "WeirdChess-UI-Thoi-Tiet-V1.gif",
+  "sha256": "100883b29bf6453e7ec5c0e6cfdee3745afad2f60d351d9e01a5e27c19addfbb",
+  "bytes": 289657,
+  "size": [
+    360,
+    835
+  ],
+  "fps": 25,
+  "samples": 199,
+  "encodedFrames": 18,
+  "milliseconds": 7960,
+  "durations": {
+    "1320": 1,
+    "1000": 1,
+    "40": 12,
+    "1280": 2,
+    "1200": 1,
+    "1400": 1
+  },
+  "proof": "real /weird Chromium, seed and test fixture in web/e2e/weather-hud-fixture.ts"
+}

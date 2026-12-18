@@ -1,0 +1,36 @@
+{
+  "core": "chess.js baseline legality; Rift / Shadow remain explicit preview events",
+  "periodic": {
+    "ply": 20,
+    "move": "h6"
+  },
+  "rift": {
+    "reports": [
+      {
+        "ply": 14,
+        "move": "f5"
+      },
+      {
+        "ply": 15,
+        "move": "a3"
+      },
+      {
+        "ply": 16,
+        "move": "h6"
+      },
+      {
+        "ply": 17,
+        "move": "a4"
+      },
+      {
+        "ply": 18,
+        "move": "h5"
+      }
+    ],
+    "neutralAfterPly18": {
+      "square": "e5",
+      "nearestDistance": 1,
+      "rivalDistance": 3
+    }
+  }
+}

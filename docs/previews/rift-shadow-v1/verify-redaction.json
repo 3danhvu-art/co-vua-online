@@ -1,0 +1,9 @@
+{
+  "sha256": "cba88ddf15c14a694aee08d1cef467651dba0f1c55fd92b6b474be47915daf24",
+  "bytes": 624173,
+  "durationMs": 13000,
+  "fps": 25,
+  "onlyCaptionAndFooterChanged": true,
+  "framesBeforeWispWithTargetHidden": 80,
+  "restPixelIdentical": 245
+}

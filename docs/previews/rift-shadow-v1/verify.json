@@ -1,0 +1,126 @@
+{
+  "sha256": "cba88ddf15c14a694aee08d1cef467651dba0f1c55fd92b6b474be47915daf24",
+  "framesStored": 315,
+  "clockSamples": 325,
+  "durationMs": 13000,
+  "fps": 25,
+  "width": 360,
+  "height": 614,
+  "periodicSamples": 65,
+  "riftSamples": 260,
+  "board": "stock icons, tiles, board and original Shadow sprite",
+  "fatalSwallowSample": 54,
+  "annihilationVisualEnd": 73,
+  "firstTransferPulse": 74,
+  "routeStart": 80,
+  "routeArrival": 104,
+  "firstWait": [
+    14,
+    4
+  ],
+  "waitTicks": [
+    [
+      14,
+      4
+    ],
+    [
+      15,
+      3
+    ],
+    [
+      16,
+      2
+    ],
+    [
+      17,
+      1
+    ],
+    [
+      18,
+      0
+    ]
+  ],
+  "confirmedFixture": {
+    "previewOnly": true,
+    "riftScene": {
+      "fen": "7k/7p/5p2/4p3/8/8/P7/K7 b - - 0 7",
+      "startSharedPly": 13,
+      "activeTile": "f5",
+      "expirySharedPly": 15,
+      "spawn": "d4",
+      "moves": [
+        [
+          14,
+          "f6",
+          "f5",
+          46,
+          54
+        ],
+        [
+          15,
+          "a2",
+          "a3",
+          132,
+          140
+        ],
+        [
+          16,
+          "h7",
+          "h6",
+          153,
+          161
+        ],
+        [
+          17,
+          "a3",
+          "a4",
+          174,
+          182
+        ],
+        [
+          18,
+          "h6",
+          "h5",
+          195,
+          203
+        ]
+      ],
+      "acceptedAtPly14": [
+        {
+          "type": "riftLoss",
+          "square": "f5",
+          "unit": "bp"
+        },
+        {
+          "type": "shadowSpawn",
+          "square": "d4",
+          "source": "f5",
+          "wait": 4
+        }
+      ],
+      "neutralAtPly18": {
+        "from": "d4",
+        "to": "e5",
+        "capture": "bp"
+      }
+    },
+    "periodicScene": {
+      "fen": "7k/7p/8/4p3/8/8/P7/K3R3 b - - 0 10",
+      "startSharedPly": 19,
+      "move": [
+        20,
+        "h7",
+        "h6",
+        10,
+        18
+      ],
+      "spawn": "d4",
+      "wait": 4
+    }
+  },
+  "riftExpirySeparateFromSpawn": true,
+  "bothKingsPixelStableEverySample": true,
+  "distinctPeriodicRouteAbsent": true,
+  "noRouteBeforeAcceptedLoss": true,
+  "previewOnly": true
+}

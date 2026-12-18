@@ -1,0 +1,29 @@
+{
+  "previewOnly": true,
+  "riftScene": {
+    "fen": "7k/7p/5p2/4p3/8/8/P7/K7 b - - 0 7",
+    "startSharedPly": 13,
+    "activeTile": "f5",
+    "expirySharedPly": 15,
+    "spawn": "d4",
+    "moves": [
+      [14, "f6", "f5", 46, 54],
+      [15, "a2", "a3", 132, 140],
+      [16, "h7", "h6", 153, 161],
+      [17, "a3", "a4", 174, 182],
+      [18, "h6", "h5", 195, 203]
+    ],
+    "acceptedAtPly14": [
+      {"type": "riftLoss", "square": "f5", "unit": "bp"},
+      {"type": "shadowSpawn", "square": "d4", "source": "f5", "wait": 4}
+    ],
+    "neutralAtPly18": {"from": "d4", "to": "e5", "capture": "bp"}
+  },
+  "periodicScene": {
+    "fen": "7k/7p/8/4p3/8/8/P7/K3R3 b - - 0 10",
+    "startSharedPly": 19,
+    "move": [20, "h7", "h6", 10, 18],
+    "spawn": "d4",
+    "wait": 4
+  }
+}

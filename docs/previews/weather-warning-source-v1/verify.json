@@ -1,0 +1,13 @@
+{
+  "size": [
+    360,
+    560
+  ],
+  "sampledFrames": 410,
+  "fps": 25,
+  "durationMs": 16400,
+  "gifSHA256": "3b4617d3510524a193c4e205763075a734ca8266b6c2082c6e60f135f7c21f0d",
+  "physicalFrames": 140,
+  "scopeFrames": 410,
+  "sourceStatus": "independent reconstruction; does not alter approved GIF"
+}
