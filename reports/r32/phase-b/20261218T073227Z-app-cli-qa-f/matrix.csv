@@ -1,0 +1,28 @@
+group,run,case,status,note,evidence
+APP-F1,preflight,DB34-PROVENANCE,PASS,"Separate disposable stack, 34 verified migrations",app-f1/setup.txt
+APP-F1,candidate,LEARNING-ISOLATION,NOT RUN,No WEB-F1 patch pair or checksum at final report branch check,app-f1/handoff-checks.json
+APP-F2,initial,DRAFT-PENDING,PASS,,app-f2/app-f2-initial.json
+APP-F2,initial,DRAFT-CONFIRMED,PASS,,app-f2/app-f2-initial.json
+APP-F2,initial,ORDINARY-SEND-ONCE,FAIL,Disallowed by inherited QA forwarding layer before native PostgREST; raw FAIL preserved,app-f2/app-f2-initial.json
+APP-F2,initial,BLOCK-WHILE-DRAFT,PASS,,app-f2/app-f2-initial.json
+APP-F2,initial,ARCHIVE-A,NOT RUN,normal archive/search menu not completed,app-f2/app-f2-initial.json
+APP-F2,initial,ARCHIVE-B,NOT RUN,normal archive/search menu not completed,app-f2/app-f2-initial.json
+APP-F2,initial,ARCHIVE-NO-READ-MUTATION,PASS,,app-f2/app-f2-initial.json
+APP-F2,authorized-supplement,DRAFT-PENDING,PASS,,app-f2/app-f2-scoped.json
+APP-F2,authorized-supplement,DRAFT-CONFIRMED,PASS,,app-f2/app-f2-scoped.json
+APP-F2,authorized-supplement,ORDINARY-SEND-ONCE,PASS,,app-f2/app-f2-scoped.json
+APP-F2,authorized-supplement,BLOCK-WHILE-DRAFT,PASS,,app-f2/app-f2-scoped.json
+APP-F2,authorized-supplement,ARCHIVE-61-A,PASS,,app-f2/app-f2-scoped.json
+APP-F2,authorized-supplement,ARCHIVE-NO-BG-SEARCH-A,PASS,,app-f2/app-f2-scoped.json
+APP-F2,authorized-supplement,ARCHIVE-61-B,PASS,,app-f2/app-f2-scoped.json
+APP-F2,authorized-supplement,ARCHIVE-NO-BG-SEARCH-B,PASS,,app-f2/app-f2-scoped.json
+APP-F2,authorized-supplement,ARCHIVE-NO-READ-MUTATION,PASS,,app-f2/app-f2-scoped.json
+APP-F3,chrome,initial-economy,PASS,,app-f3/app-f3.json
+APP-F3,chrome,original-quote,PASS,,app-f3/app-f3.json
+APP-F3,chrome,only-price-changed,PASS,,app-f3/app-f3.json
+APP-F3,chrome,native-stale-refused,PASS,,app-f3/app-f3.json
+APP-F3,chrome,resolved-old-intent,PASS,,app-f3/app-f3.json
+APP-F3,chrome,fresh-quote,PASS,,app-f3/app-f3.json
+APP-F3,chrome,fresh-checkout,PASS,,app-f3/app-f3.json
+APP-F3,db-audit,single-new-commit-single-old-cancel,PASS,,app-f3/app-f3-readonly-audit.json
+APP-F3,chrome,post-commit-wallet-and-receipt-dom,NOT RUN,Harness observation unavailable after confirmed commit; no repeat purchase,app-f3/app-f3.json

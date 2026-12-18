@@ -1,0 +1,50 @@
+[
+  {
+    "stage": "start",
+    "head": "7a57883d4cede5001ab09878ce37d2f48ebe8f4e",
+    "title": "docs: reconcile QA E and prioritize learning isolation for QA F [skip ci]",
+    "changes": []
+  },
+  {
+    "stage": "preflight-prep",
+    "head": "7a57883d4cede5001ab09878ce37d2f48ebe8f4e",
+    "title": "docs: reconcile QA E and prioritize learning isolation for QA F [skip ci]",
+    "changes": []
+  },
+  {
+    "stage": "after APP-F2 main",
+    "head": "7a57883d4cede5001ab09878ce37d2f48ebe8f4e",
+    "title": "docs: reconcile QA E and prioritize learning isolation for QA F [skip ci]",
+    "changes": []
+  },
+  {
+    "stage": "after APP-F3 primary",
+    "head": "7a57883d4cede5001ab09878ce37d2f48ebe8f4e",
+    "title": "docs: reconcile QA E and prioritize learning isolation for QA F [skip ci]",
+    "changes": []
+  },
+  {
+    "stage": "after APP-F3 completion",
+    "head": "7a57883d4cede5001ab09878ce37d2f48ebe8f4e",
+    "title": "docs: reconcile QA E and prioritize learning isolation for QA F [skip ci]",
+    "changes": []
+  },
+  {
+    "stage": "while preparing App handoff",
+    "head": "7a57883d4cede5001ab09878ce37d2f48ebe8f4e",
+    "title": "docs: reconcile QA E and prioritize learning isolation for QA F [skip ci]",
+    "changes": []
+  },
+  {
+    "stage": "after APP-F2 scoped completion",
+    "head": "7a57883d4cede5001ab09878ce37d2f48ebe8f4e",
+    "title": "docs: reconcile QA E and prioritize learning isolation for QA F [skip ci]",
+    "changes": []
+  },
+  {
+    "stage": "final before App report",
+    "head": "7a57883d4cede5001ab09878ce37d2f48ebe8f4e",
+    "title": "docs: reconcile QA E and prioritize learning isolation for QA F [skip ci]",
+    "changes": []
+  }
+]

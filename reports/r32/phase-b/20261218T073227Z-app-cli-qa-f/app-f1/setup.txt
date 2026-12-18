@@ -1,0 +1,7 @@
+Windows isolated preflight:
+- New scratch copied immutable QA inputs, not the existing staging data.
+- Docker context desktop-linux. QA listener assigned to loopback and free before start.
+- Disposable PostgreSQL/GoTrue/PostgREST stack started. Verified DB34 tree 80a38eae8251ca3435fd6af0d0e383e0adc9836c, 34 migrations.
+- The failed QA E Web baseline was not rerun. No existing learning rows touched.
+No WEB-F1 handoff found by the final pre-publish check. No baseline browser run.
+QA-owned DB/auth/REST containers and internal network removed, no listener left. Existing staging PostgreSQL remains healthy.

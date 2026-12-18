@@ -1,0 +1,111 @@
+{
+  "planned": "one normal Minimalist quote/reprice and at most one old confirmation, one explicit end-waiting when required, one new confirmation",
+  "scope": "Windows isolated disposable DB34 Chrome",
+  "webTree": "ee62e09515a504e26c1ea681a9da364629c75223",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "checks": [
+    {
+      "name": "initial-economy",
+      "status": "PASS",
+      "wallet": 60000,
+      "ledgerRows": 1,
+      "itemRows": 0,
+      "skinRows": 0
+    },
+    {
+      "name": "original-quote",
+      "status": "PASS",
+      "quoteHttp": 200,
+      "originalPrice": 32000,
+      "revision": 1,
+      "valid": true,
+      "confirmationEnabled": true
+    },
+    {
+      "name": "only-price-changed",
+      "status": "PASS",
+      "itemsChanged": 1,
+      "priceAdjustment": 1000,
+      "oldPrice": 32000,
+      "freshPrice": 32800,
+      "quoteCurrent": true,
+      "entitlementsUnchanged": true,
+      "modeUnchanged": true
+    },
+    {
+      "name": "native-stale-refused",
+      "status": "PASS",
+      "http": 200,
+      "nativeStatus": "quote_changed",
+      "wallet": 60000,
+      "checkoutRows": 0,
+      "oldQuoteStillCurrent": true
+    },
+    {
+      "name": "resolved-old-intent",
+      "status": "PASS",
+      "http": 200,
+      "statusValue": "cancelled",
+      "checkoutRows": 0,
+      "unchangedEconomy": true
+    },
+    {
+      "name": "fresh-quote",
+      "status": "PASS",
+      "freshPrice": 32800,
+      "displayedFreshPrice": true,
+      "quoteCurrent": true,
+      "readOnly": true,
+      "sameRevision": true
+    },
+    {
+      "name": "fresh-checkout",
+      "status": "PASS",
+      "http": 200,
+      "receiptStatus": "committed",
+      "receiptMatched": true,
+      "wallet": 27200,
+      "ledgerRowsAdded": 1,
+      "debit": -32800,
+      "itemRows": 6,
+      "skinRows": 1,
+      "newCheckoutRows": 1
+    }
+  ],
+  "finished": false,
+  "chrome": "159.0.8154.60",
+  "requests": [
+    {
+      "route": "get_shop_quote",
+      "http": 200,
+      "status": "quoted"
+    },
+    {
+      "route": "checkout_shop_quote_v2",
+      "http": 200,
+      "status": "quote_changed"
+    },
+    {
+      "route": "get_shop_quote",
+      "http": 200,
+      "status": "quoted"
+    },
+    {
+      "route": "resolve_shop_pending",
+      "http": 200,
+      "status": "cancelled"
+    },
+    {
+      "route": "get_shop_quote",
+      "http": 200,
+      "status": "quoted"
+    },
+    {
+      "route": "checkout_shop_quote_v2",
+      "http": 200,
+      "status": "committed"
+    }
+  ],
+  "blockedAt": "single fresh confirmation",
+  "failure": "ordinary UI or QA observation not reached"
+}

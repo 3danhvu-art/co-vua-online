@@ -1,0 +1,181 @@
+{
+  "webTree": "6e40a53171517a306feb5145cefc068e3c5f2768",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "planned": {
+    "identities": 4,
+    "contexts": 4,
+    "friendPairs": 2,
+    "normalMessages": 1,
+    "blockActions": 1,
+    "nativeRosterEvents": 1,
+    "heldRosterReads": 1,
+    "archiveRows": 61,
+    "archiveSides": 2,
+    "searchControl": 1
+  },
+  "checks": [
+    {
+      "id": "DRAFT-PENDING",
+      "status": "PASS",
+      "before": {
+        "present": true,
+        "focus": true,
+        "valueExact": true,
+        "start": 2,
+        "end": 4,
+        "sendDisabled": false
+      },
+      "during": {
+        "present": true,
+        "focus": true,
+        "valueExact": true,
+        "start": 2,
+        "end": 4,
+        "sendDisabled": true
+      },
+      "sendsBeforeRelease": 0,
+      "syntheticNativeEvent": true,
+      "actualFrameSeen": true,
+      "nativeRosterHttp": 200,
+      "triggerMs": 15253,
+      "capturedMs": 15791,
+      "holdActivated": true
+    },
+    {
+      "id": "DRAFT-CONFIRMED",
+      "status": "PASS",
+      "confirmedFriend": true,
+      "releasedHttp": 200,
+      "after": {
+        "present": true,
+        "focus": true,
+        "valueExact": true,
+        "start": 2,
+        "end": 4,
+        "sendDisabled": false
+      }
+    },
+    {
+      "id": "ORDINARY-SEND-ONCE",
+      "status": "PASS",
+      "http": 200,
+      "verifiedNativeHop": true,
+      "sendAttempts": 1,
+      "recipientUi": true,
+      "senderUi": true,
+      "pairRows": 2,
+      "exactNewRow": 1,
+      "recipientNativeEvents": 1
+    },
+    {
+      "id": "BLOCK-WHILE-DRAFT",
+      "status": "PASS",
+      "composerBefore": {
+        "present": true,
+        "focus": true,
+        "valueExact": true,
+        "start": 2,
+        "end": 4,
+        "sendDisabled": false
+      },
+      "composerRemoved": true,
+      "blockHttp": 204,
+      "blockWrites": [
+        "block_user"
+      ],
+      "senderWrites": 0,
+      "preDb": {
+        "messages": 61,
+        "unreadA": 0,
+        "unreadB": 25,
+        "events": 1,
+        "block": 0
+      },
+      "blockedDb": {
+        "messages": 61,
+        "unreadA": 0,
+        "unreadB": 25,
+        "events": 3,
+        "block": 1
+      },
+      "nativeFrameOnBlockedSide": 1
+    },
+    {
+      "id": "ARCHIVE-61-A",
+      "status": "PASS",
+      "first": 50,
+      "rows": 61,
+      "unique": 61,
+      "exactOrder": true,
+      "composerAbsent": true,
+      "searchAbsent": true,
+      "socialWrites": []
+    },
+    {
+      "id": "ARCHIVE-NO-BG-SEARCH-A",
+      "status": "PASS",
+      "priorOrdinarySearchHttp": 200,
+      "initialSearchRequests": 1,
+      "backgroundSearchRequests": 0,
+      "nativeRevalidationFrame": true,
+      "periodicNotWaited": true
+    },
+    {
+      "id": "ARCHIVE-61-B",
+      "status": "PASS",
+      "first": 50,
+      "rows": 61,
+      "unique": 61,
+      "exactOrder": true,
+      "composerAbsent": true,
+      "searchAbsent": true,
+      "socialWrites": []
+    },
+    {
+      "id": "ARCHIVE-NO-BG-SEARCH-B",
+      "status": "PASS",
+      "priorOrdinarySearchHttp": 200,
+      "initialSearchRequests": 1,
+      "backgroundSearchRequests": 0,
+      "nativeRevalidationFrame": true,
+      "periodicNotWaited": true
+    },
+    {
+      "id": "ARCHIVE-NO-READ-MUTATION",
+      "status": "PASS",
+      "dbBefore": {
+        "messages": 61,
+        "unreadA": 0,
+        "unreadB": 25,
+        "events": 3,
+        "block": 1
+      },
+      "dbAfter": {
+        "messages": 61,
+        "unreadA": 0,
+        "unreadB": 25,
+        "events": 5,
+        "block": 1
+      },
+      "fixtureNotificationsOnly": 2
+    }
+  ],
+  "runtime": {
+    "goTrue": "2.199.0",
+    "postgrest": "16.7",
+    "realtime": "2.190.3",
+    "postgres": "17.12"
+  },
+  "chrome": "159.0.8154.60",
+  "diagnostics": {
+    "fixtureAB": {
+      "messages": 61,
+      "unreadA": 24,
+      "unreadB": 25,
+      "events": 0,
+      "block": 0
+    }
+  },
+  "finished": true
+}

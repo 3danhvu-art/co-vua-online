@@ -1,0 +1,9 @@
+# APP-F3 — Khi chỉ giá thay đổi trong cùng phiên Shop
+
+- Windows Chrome trên bản Web Shop độc lập `ee62e09515a504e26c1ea681a9da364629c75223`, SQL DB34 `80a38eae8251ca3435fd6af0d0e383e0adc9836c`; GoTrue, PostgREST và PostgreSQL thật, không ghép patch Chat hay Tiến độ.
+- Một tài khoản giả, một báo giá cũ và một báo giá mới cho cùng bộ. Giá 32.000 → 32.800 Wpoint do thay đổi đúng một giá thành phần trong fixture. Chủ, phiên, bộ/quà, quyền sở hữu trước mua và thời hạn báo giá cũ được giữ. Không sửa nội dung lệnh của Chrome.
+- **Báo giá cũ:** người dùng giả xác nhận qua UI bình thường. Chrome nhận HTTP 200 với `quote_changed`, không phải ca chỉ bị khóa nút; không có `purchase_mode_changed`. Ví 60.000, không ghi checkout, không trừ tiền hay cấp món.
+- **Kết thúc chờ:** thao tác UI bình thường trả `cancelled`, không đổi ví, sổ hoặc kho.
+- **Xác nhận mới:** qua báo giá mới 32.800 và thao tác xác nhận riêng. Một phản hồi `committed`/HTTP 200, đúng quyền lợi, ví 27.200, đúng một khoản trừ 32.800, một checkout. Không lặp lại mua. Việc kiểm DOM ngay sau giao dịch là bước riêng chưa lấy được; phản hồi Chrome, dữ liệu thật và biên nhận vẫn được đối chiếu.
+- **8 PASS / 1 NOT RUN.** Bảy ca chính được ghi trong [log Chrome đã lọc](app-f3.json); trạng thái harness chưa hoàn tất do một helper kiểm DOM gặp lỗi sau khi nhận bằng chứng xác nhận. Không mua lại. [Đọc DB độc lập](app-f3-readonly-audit.json) xác nhận một dấu hủy cho ý định 32.000 và một checkout cho ý định 32.800, cùng chủ nhưng hai ý định riêng. Quyền lợi xác nhận gồm 6 món và 1 skin. Tổng 3 lần đọc báo giá, 2 lần checkout (cũ từ chối, mới thành công), 1 lần kết thúc chờ. Tất cả phản hồi tương ứng HTTP 200, nhưng phân loại theo kết quả nghiệp vụ.
+- Đã xóa bốn container QA và mạng nội bộ thuộc lượt này, đóng cầu nối loopback, xác nhận PostgreSQL staging còn khỏe. Không sửa nguồn, quyền, migration hay dữ liệu staging thực.

@@ -1,0 +1,9 @@
+# APP-F2 — Nháp, gửi tin và kho tin cũ
+
+- Chrome Windows, GoTrue/PostgREST/Realtime/PostgreSQL thật trên DB34 cô lập. Chuỗi patch WEB-D1 rồi WEB-E1 tới `6e40a53171517a306feb5145cefc068e3c5f2768`; SQL DB34 `80a38eae8251ca3435fd6af0d0e383e0adc9836c`. Không ghép với Shop hay bản tách tiến độ.
+- Ở [lượt đầu](app-f2-initial.json), khi có thông báo Realtime và yêu cầu đọc lại danh sách bạn, nháp, tiêu điểm và vùng chọn giữ nguyên trước/trong/sau. Nút Gửi khóa khi đang đợi, không có lệnh gửi trong lúc đó; sau HTTP 200 xác nhận vẫn là bạn, nút bật lại. Tạm giữ phản hồi thật để quan sát, không thay nội dung.
+- Ở cặp độc lập có 61 tin, người nhận được chặn qua giao diện bình thường trong lúc đang gõ. Phản hồi HTTP 204, Realtime tới phía bị chặn và ô soạn biến mất; không có lệnh gửi phát sinh. Số tin và số chưa đọc không đổi.
+- Lượt đầu giữ nguyên 1 FAIL gửi do gateway QA từ chối trước PostgREST, và 2 NOT RUN mở kho do harness chưa tới đúng thao tác. Không diễn giải FAIL hạ tầng là lỗi từ chối gửi của sản phẩm.
+- **Lượt bổ sung 9/9 PASS.** Chỉ điều chỉnh gateway QA cho duy nhất thao tác gửi bình thường của cặp giả được cấp; xác thực và xử lý PostgREST không đổi. Một lần bấm Gửi, HTTP 200 native, đúng một hàng tin mới, giao diện người gửi và người nhận đều thấy tin, một sự kiện Realtime đúng người nhận. Nháp, tiêu điểm và vùng chọn cũng đạt lại trong ca giữ phản hồi.
+- A và B mỗi bên xem 50 → 61 tin đúng thứ tự, không trùng, không có ô soạn/ô tìm kiếm trong kho. Sau tín hiệu làm mới thật, không phát sinh tìm kiếm nền ở hai phía; chưa chờ riêng một chu kỳ định kỳ trong ca tìm kiếm này. Số tin chưa đọc giữ nguyên; hai event thêm là fixture phục vụ quan sát làm mới, không phải thao tác ghi từ trang kho. [Log bổ sung đã lọc](app-f2-scoped.json).
+- Đã dọn năm container QA, mạng nội bộ và listener loopback của lượt này, xác nhận PostgreSQL staging vẫn khỏe.

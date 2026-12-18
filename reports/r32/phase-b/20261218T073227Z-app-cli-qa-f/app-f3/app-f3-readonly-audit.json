@@ -1,0 +1,9 @@
+{
+    "sameOwner":  true,
+    "cancelRows":  1,
+    "checkoutRows":  1,
+    "schemaMigrations":  34,
+    "onlyOldQuoteCancelled":  true,
+    "onlyFreshQuoteCommitted":  true,
+    "distinctPurchaseAndCancel":  true
+}
