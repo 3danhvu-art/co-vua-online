@@ -1,0 +1,8 @@
+case	base 9488e60	qa-d archive 16aca43	paired condition
+draft	yes	yes	desktop live chat; real application 60s poll accelerated by browser virtual time; hold roster reply during measured caret and focus, valid friend; one ordinary send after matching refresh
+block	yes	yes	desktop with live draft; held roster refresh then no longer friend signal from fixture; check no remaining enabled send; never attempt sending while locked or no longer friend
+search-debounce	no archive feature	yes	desktop; type then switch to archive before fixed debounce; detect any hidden search request
+search-in-flight	no archive feature	yes	desktop; previous search already dispatched while visible, then switch archive; hold response across transition, run actual periodic app refresh, check zero new search calls while hidden
+archive-narrow	narrow live-chat back baseline only	yes	390x844; older counterpart from second index page; read 50 then 61 distinct messages, return via normal Back and confirm old index remains
+rules	one attempt per case	one attempt per case	new Chromium context per case; actual product UI and virtual timer only, mock local Auth/RPC/REST, no real backend or writes
+retention	QA D originally 1/4 before fixture correction	original result unchanged	no patch unless reproduced; any later proposal kept in distinct scratch checkout; preserve all setup and product FAIL rows

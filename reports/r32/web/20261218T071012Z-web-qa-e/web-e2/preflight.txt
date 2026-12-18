@@ -1,0 +1,7 @@
+QA E WEB-E2. Phân công commit 752229e200abb0f86fe38316bae14eeb75e5ed07.
+tree=9488e6029a32b4801474292bf529146c6e0e7b11
+lockfile_sha256=0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+node=v22.24.0
+Dự kiến: 1 lượt 4 tệp test gốc; 1 lượt đối chứng vòng đời chỉ trạng thái rỗng qua SDK giả cùng một client.
+Không chạy bộ hai chủ có dữ liệu khác nhau trên code hiện tại; không sửa nguồn, test gốc, migration hoặc quyền.
+Chạy trong Linux chỉ loopback, không có dịch vụ thật.

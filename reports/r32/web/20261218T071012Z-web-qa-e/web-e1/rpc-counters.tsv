@@ -1,0 +1,16 @@
+tree	case	roster_reads	roster_replies	visible_search	archive_hidden_search	mock_ordinary_send	unexpected_writes	denied_startup_learning	index_archive_read_shape
+base	draft	2	2	0	0	1	0	1	live:50
+base	block	2	2	0	0	0	0	1	live:50
+base	search-debounce	1	1	0	0	0	0	1	-
+base	search-in-flight	1	1	0	0	0	0	1	-
+base	narrow	1	1	0	0	0	0	1	live:50
+qa-d	draft	2	2	0	0	1	0	1	live:50,live:50
+qa-d	block	2	2	0	0	0	0	1	live:50,index:50,archive:50
+qa-d	search-debounce	1	1	0	1	0	0	1	index:50
+qa-d	search-in-flight	2	2	1	1	0	0	1	index:50
+qa-d	narrow	1	1	0	0	0	0	1	index:50,index:50 older,archive:50,archive:11 older
+proposal	draft	2	2	0	0	1	0	1	live:50,live:50
+proposal	block	2	2	0	0	0	0	1	live:50,index:50,archive:50
+proposal	search-debounce	1	1	0	0	0	0	1	index:50
+proposal	search-in-flight	2	2	1	0	0	0	1	index:50
+proposal	narrow	1	1	0	0	0	0	1	index:50,index:50 older,archive:50,archive:11 older

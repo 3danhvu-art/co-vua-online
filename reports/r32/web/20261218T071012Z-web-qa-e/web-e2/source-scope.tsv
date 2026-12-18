@@ -1,0 +1,7 @@
+area	pinned_source_lines	observed_design
+Tài khoản và vòng đời	web/src/app/useAccount.ts:20-31,76-80; web/src/App.tsx:64,73-80,128-130,222-231,254-270	Observer phiên, root hủy login sync, remount nhánh signed; routes học yêu cầu Auth, routes sự kiện khác
+Kho bài học	web/src/courses/storage.ts:5-22; web/src/courses/CoursePage.tsx:45-79,96-103	Kho trình duyệt thiếu scope; cập nhật component và debounce
+Kho câu đố	web/src/puzzles/storage.ts:17-57; web/src/puzzles/PuzzleGame.tsx:59-69,140-165	Kho trình duyệt thiếu scope; cập nhật component và debounce
+Đồng bộ và lựa chọn timestamp	web/src/lib/supabaseProgress.ts:14-25,49-78,81-129; web/src/lib/progressSync.ts:37-46,51-88,100-128	Cloud theo chủ, local không có chủ; union và conditional upsert; cancellation sau chờ, không hủy request đã phát
+Màn hình đọc ngoài hai màn bài học/tập	web/src/events/data.ts:91-109; web/src/events/EventsPage.tsx:31-51,277-280; web/src/events/EventsModal.tsx:43-62; web/src/guide/LobbyShowcaseStrip.tsx:30-41,103-108; web/src/ui/PlayHubs.tsx:133-148	Cùng kho cho tóm tắt thống kê; chưa kiểm màn thật lúc đổi chủ
+Quyền và thời gian SQL nguồn	supabase/migrations/20261210120000_create_learning_progress.sql:2-39,41-48	Chính chủ theo hàng; không xác minh nguồn gốc trường do ứng dụng ghi; không chứng minh DB34 chạy

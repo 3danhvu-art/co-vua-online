@@ -1,0 +1,13 @@
+Chỉ log tổng hợp, không có định danh, nội dung, giá trị mẫu hoặc mã phiên.
+Node 22.24.0; Vitest 5.1.2, jsdom theo lockfile; Linux chỉ loopback.
+1 lượt nguyên trạng: npm --workspace web run test -- src/lib/progressSync.test.ts src/lib/supabaseProgress.test.ts src/lib/learningSyncComponents.test.tsx src/puzzles/PuzzleCourseTransitions.test.tsx
+original_exit=0
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Duration  5.62s (transform 38%, environment 30%, tests 17%, import 14%)
+1 lượt cùng SDK giả: hai actor đối chứng chỉ snapshot rỗng, guest và hủy read trước khi kết quả về. Không có dữ liệu học phân biệt hoặc thao tác trái quyền. Không đính kèm harness chạy.
+inert_exit=0
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  528ms (transform 52%, import 43%, tests 3%, worker 2%)
+git_tracked_diff_exit=0; không đổi nguồn/test gốc.

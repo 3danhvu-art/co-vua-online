@@ -1,0 +1,15 @@
+coordinator_commit=752229e200abb0f86fe38316bae14eeb75e5ed07
+coordinator_path=reports/public-progress.md#qa-18-12-2026-e
+exact_db34_tree=80a38eae8251ca3435fd6af0d0e383e0adc9836c
+migration_subtree=c1e6cfb3b4dca2fe50c1bd688b5534e72b6d757b
+migration_files_verified=34/34
+migration_manifest_sha256=d7f54317558033444de48ab5159c1b6139c0bf1b8b80c7766bea69935fd6ea76
+db34_admission_migration_sha256=d2c980c4c5fae2d503a0acf7adddea612cfcf283a4896455c5fdcac71690a7ce
+fresh_db_helper_sha256=81537e140a3263c642813bc5f7d309927318a205f052327897d59457abd7f556
+node=22.24.0
+postgres=17.12 (170012)
+embedded-postgres=17.12.0-beta.19
+@embedded-postgres/linux-x64=17.12.0-beta.19
+pg_durability=fsync_on; synchronous_commit_on; full_page_writes_on
+qa_shape=one_fresh_disposable_cluster;one_planned_run;loopback_only;no_ipv4_routes;normal_authenticated_role_simulation
+attempts=1

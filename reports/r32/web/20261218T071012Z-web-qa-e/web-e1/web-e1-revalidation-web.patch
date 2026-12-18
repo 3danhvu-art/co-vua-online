@@ -1,0 +1,91 @@
+diff --git a/web/src/social/ChatPanel.tsx b/web/src/social/ChatPanel.tsx
+index dc4dd1a..3170156 100644
+--- a/web/src/social/ChatPanel.tsx
++++ b/web/src/social/ChatPanel.tsx
+@@ -16,6 +16,7 @@ export default function ChatPanel({ friend, writable, onBack }: { friend: Friend
+   const [messages, setMessages] = useState<DirectMessage[] | null>(null);
+   const [hasOlder, setHasOlder] = useState(false);
+   const [draft, setDraft] = useState('');
++  const [editing, setEditing] = useState(false);
+   const [sending, setSending] = useState(false);
+   const [error, setError] = useState<string | null>(null);
+   const listRef = useRef<HTMLOListElement>(null);
+@@ -89,7 +90,7 @@ export default function ChatPanel({ friend, writable, onBack }: { friend: Friend
+     e.preventDefault();
+     const body = draft.trim();
+     const ticket = lifetime.current;
+-    if (!client || !me || !body || sending || !ticket || !canWrite.current) return;
++    if (!client || !me || !body || !canSend || sending || !ticket || !canWrite.current) return;
+     setSending(true);
+     setError(null);
+     try {
+@@ -126,7 +127,8 @@ export default function ChatPanel({ friend, writable, onBack }: { friend: Friend
+         {messages?.map((m) => <MessageLine key={m.id} mine={m.sender === me} name={friend.name} body={m.body} createdAt={m.createdAt} />)}
+       </ol>
+       {error && <p className="wc-error" role="alert">{error}</p>}
+-      {canSend ? (
++      {/* A pending roster check hides idle controls, but must not remove an active local edit. */}
++      {(canSend || editing || draft.length > 0) && (
+         <form className="wcs-composer" onSubmit={(e) => void onSubmit(e)}>
+           <label className="wcs-visually-hidden" htmlFor="wcs-draft">{t('social.chatPlaceholder')}</label>
+           <input
+@@ -135,16 +137,17 @@ export default function ChatPanel({ friend, writable, onBack }: { friend: Friend
+             maxLength={MESSAGE_LIMIT}
+             autoComplete="off"
+             placeholder={t('social.chatPlaceholder')}
++            onFocus={() => setEditing(true)}
++            onBlur={() => setEditing(false)}
+             onChange={(e) => setDraft(e.target.value)}
+           />
+           {draft.length > MESSAGE_LIMIT - 50 && (
+             <small className="wcs-counter" aria-live="polite">{t('social.chatCount', draft.length, MESSAGE_LIMIT)}</small>
+           )}
+-          <button type="submit" className="wc-btn primary" disabled={sending || !draft.trim()}>{t('social.send')}</button>
++          <button type="submit" className="wc-btn primary" disabled={!canSend || sending || !draft.trim()}>{t('social.send')}</button>
+         </form>
+-      ) : (
+-        <p className="wc-hint" role="status">{t('social.loading')}</p>
+       )}
++      {!canSend && <p className="wc-hint" role="status">{t('social.loading')}</p>}
+     </section>
+   );
+ }
+diff --git a/web/src/social/FriendsPage.tsx b/web/src/social/FriendsPage.tsx
+index 0e7433c..9c25b33 100644
+--- a/web/src/social/FriendsPage.tsx
++++ b/web/src/social/FriendsPage.tsx
+@@ -43,6 +43,7 @@ function FriendsWorkspace({ social }: { social: Social }) {
+ 
+   const { client: db, userId, version } = social;
+   const rosterFresh = roster?.version === version && roster.client === db;
++  const searchVisible = tab !== 'archive' && !isUserId(archiveId);
+   const hits = search?.version === version && search.text === query.trim() ? search.rows : null;
+   const archive = useArchivePeers(db, userId, tab === 'archive');
+   const archivedPeer = tab === 'archive' && archiveId ? archive.rows.find((peer) => peer.userId === archiveId) : undefined;
+@@ -84,7 +85,7 @@ function FriendsWorkspace({ social }: { social: Social }) {
+   // Tìm sau khi ngừng gõ một chút.
+   useEffect(() => {
+     const text = query.trim();
+-    if (text.length < 2) {
++    if (!searchVisible || text.length < 2) {
+       setSearch(null);
+       setSearching(false);
+       return;
+@@ -101,7 +102,7 @@ function FriendsWorkspace({ social }: { social: Social }) {
+       current = false;
+       clearTimeout(timer);
+     };
+-  }, [db, query, version, errorText]);
++  }, [db, query, searchVisible, version, errorText]);
+ 
+   const run = useCallback(async (key: string, task: () => Promise<string | null | void>) => {
+     setBusy(key);
+@@ -323,7 +324,7 @@ function FriendsWorkspace({ social }: { social: Social }) {
+           )}
+       </div>
+ 
+-      {tab !== 'archive' && <aside className="wcfr-aside">
++      {searchVisible && <aside className="wcfr-aside">
+         <section className="wc-panel wcs-search wcfr-search" aria-labelledby="wcs-search-label">
+           <h2 className="wc-panel-title" id="wcs-search-label">{t('social.searchLabel')}</h2>
+           <label className="wcs-visually-hidden" htmlFor="wcs-search-input">{t('social.searchLabel')}</label>

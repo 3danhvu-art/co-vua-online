@@ -1,0 +1,12 @@
+base_tree=16aca43de6ac58bdf75bf0ea5d27d7c4200df70f
+runtime_tree=88a090c1d836203eb53e77159cb30a995960e7a3
+combined_tree=6e40a53171517a306feb5145cefc068e3c5f2768
+combined_web_tree=d7e417399c3999da5a35bc833a7a9f6386ea7b0c
+Runtime paths and line counts:
+8	5	web/src/social/ChatPanel.tsx
+4	3	web/src/social/FriendsPage.tsx
+Test-only paths and line counts:
+136	0	web/src/social/Friends.archive.test.tsx
+d26142f3861290290dcce31803fd627db25bf18fc11758ed26cb6eabd9e2c65a  web-e1-revalidation-web.patch
+1629b45936b658e585de9b03e9e069d557d46a6e013ad7e874baecd653b54542  web-e1-revalidation-tests.patch
+Sequential git apply --check --index PASSED in newly reconstructed scratch repo. Existing tests have no removed lines; no SQL, API contract, permission or other product diff.

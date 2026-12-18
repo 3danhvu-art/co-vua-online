@@ -1,0 +1,6 @@
+case	shop_policy	phase	result	wallet	ledger_rows	purchase_delta	items	skins	checkout_receipts	scope
+WEB-E3	quoted_only revision 1	original valid quote	32000	60000	1	0	0	0	0	native PostgreSQL synthetic
+WEB-E3	quoted_only revision 1	old quote after only-price change	quote_changed no reason; receipt unknown	60000	1	0	0	0	0	native PostgreSQL synthetic
+WEB-E3	quoted_only revision 1	fresh preview only	32800; no write	60000	1	0	0	0	0	native PostgreSQL synthetic
+WEB-E3	quoted_only revision 1	fresh explicit confirmation	committed	27200	2	-32800	6	1	1	native PostgreSQL synthetic
+APP-follow-up	NOT RUN	browser and real local Auth/PostgREST	NOT RUN	NA	NA	NA	NA	NA	NA	independent App work, not replaced by SQL

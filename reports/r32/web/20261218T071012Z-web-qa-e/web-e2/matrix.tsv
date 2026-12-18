@@ -1,0 +1,9 @@
+id	scope	verdict	evidence
+WEB-E2-01	Bộ Web gốc học/câu đố và đồng bộ phạm vi đơn chủ	PASS	21/21; React DOM/jsdom và in-memory; no real service
+WEB-E2-02	Vòng đời phiên, SDK giả dùng lại nhưng mọi snapshot rỗng	PASS	1/1; khách không gọi SDK; bỏ local write/listener khi đọc cũ trả muộn; 0 upsert
+WEB-E2-03	Bộ nhớ có phân tách chủ hay không	STATIC FAIL	Cả ba phần học/câu đố/thời gian không có owner; kiểm subtrees và nơi đọc phụ
+WEB-E2-04	Hợp nhất có kiểm nguồn gốc tiến độ không	STATIC FAIL	Owner của hàng cloud có; owner của snapshot cục bộ không có; có nhánh gửi ghi sau union
+WEB-E2-05	RLS và quyền truy cập tài khoản khác	STATIC ONLY	SQL nguồn dùng auth.uid theo hàng; không phải bằng chứng endpoint hoặc deployment
+WEB-E2-06	Origin dùng lại với hai chủ có dữ liệu phân biệt, GUI/DB	NOT RUN	Không tái hiện luồng có khả năng lộ hoặc ghi chéo; chưa có chứng cứ cross-owner thực tế trong lượt này
+WEB-E2-07	Tab khác, reload với dữ liệu riêng; request ghi đã đi trước đổi phiên	NOT RUN	Không đo các ca có dữ liệu phân biệt trong lượt này; kế hoạch test phòng vệ sau sửa
+WEB-E2-08	Chrome, Auth, REST, DB34/đích thật	NOT RUN	Lượt riêng của App; không có giả lập nào tính thay bằng chứng thật

@@ -1,0 +1,38 @@
+Coordinator 752229e200abb0f86fe38316bae14eeb75e5ed07; Node 22.24.0, Chromium 158.0.8127.0, Playwright 1.65.2, Vitest 5.1.2; isolated loopback only.
+
+Chromium base, first and only harness run: exit=0; build exit=0
+PASS base draft 
+PASS base block 
+NOT_APPLICABLE base search-debounce 
+NOT_APPLICABLE base search-in-flight 
+NOT_APPLICABLE base narrow 
+
+Chromium qa-d, first and only harness run: exit=1; build exit=0
+FAIL qa-d draft 
+PASS qa-d block 
+FAIL qa-d search-debounce 
+FAIL qa-d search-in-flight 
+PASS qa-d narrow 
+
+Chromium proposal, first and only harness run: exit=0; build exit=0
+PASS proposal draft 
+PASS proposal block 
+PASS proposal search-debounce 
+PASS proposal search-in-flight 
+PASS proposal narrow 
+
+First isolated runtime draft test group, exit=1. Existing immediate idle-control removal assertion failed, retained. No tests changed to get a pass.
+ FAIL  src/social/Friends.archive.test.tsx > WEB-D1 · tin nhắn cũ chỉ đọc qua giao diện Bạn bè > removes live controls on the recipient after a normal friendship refresh and keeps the old thread read-only
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 30 passed (31)
+
+Exact final two source files of Social tests (five added), exit=0
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+
+Exact final full Web, first and only run, exit=0
+ Test Files  112 passed (112)
+      Tests  1135 passed (1135)
+   Duration  89.93s (tests 45%, environment 34%, import 15%, transform 6%)
+
+The archived QA D proposal and baseline remain unmodified. Preserve old QA D 1/4 Chromium classification and all FAIL/NOT RUN rows.

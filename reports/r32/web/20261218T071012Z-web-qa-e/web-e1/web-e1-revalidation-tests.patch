@@ -1,0 +1,151 @@
+diff --git a/web/src/social/Friends.archive.test.tsx b/web/src/social/Friends.archive.test.tsx
+index 0d155b0..ac484cb 100644
+--- a/web/src/social/Friends.archive.test.tsx
++++ b/web/src/social/Friends.archive.test.tsx
+@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router';
+ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+ import FriendsPage from './FriendsPage';
+ import { SocialProvider } from './SocialContext';
++import { useSocial as useFixtureSocial } from './SocialContext';
+ 
+ const A = '00000000-0000-4000-8000-000000000011';
+ const B = '00000000-0000-4000-8000-000000000012';
+@@ -294,3 +295,138 @@ describe('WEB-D1 · tin nhắn cũ chỉ đọc qua giao diện Bạn bè', () =
+     expect(data.writes()).toEqual(['mark_conversation_read', 'send_direct_message']);
+   });
+ });
++
++describe('WEB-E1 · giữ bản nháp và ngừng tìm kiếm trên Tin nhắn cũ', () => {
++  function workspace(data: ReturnType<typeof fake>) {
++    let refresh = () => {};
++    function CaptureRefresh() {
++      refresh = useFixtureSocial()?.refresh ?? (() => {});
++      return null;
++    }
++    render(
++      <MemoryRouter initialEntries={['/friends']}>
++        <SocialProvider client={data.client} userId={A}>
++          <FriendsPage />
++          <CaptureRefresh />
++        </SocialProvider>
++      </MemoryRouter>,
++    );
++    return () => act(() => refresh());
++  }
++
++  function holdRpc(data: ReturnType<typeof fake>, op: string) {
++    const client = data.client as unknown as {
++      rpc: (name: string, args?: Record<string, unknown>) => Promise<unknown>;
++    };
++    const invoke = client.rpc.bind(client);
++    const pending = deferred();
++    let hits = 0;
++    client.rpc = async (name, args) => {
++      if (name === op) {
++        ++hits;
++        await pending.promise;
++      }
++      return invoke(name, args);
++    };
++    return { ...pending, hits: () => hits };
++  }
++
++  const settleDebounce = () => act(async () => {
++    await new Promise((resolve) => setTimeout(resolve, 375));
++  });
++
++  async function typeDraft() {
++    fireEvent.click(await screen.findByRole('button', { name: 'Nhắn tin' }));
++    const input = await screen.findByRole('textbox') as HTMLInputElement;
++    input.focus();
++    fireEvent.change(input, { target: { value: 'Bản nháp giả' } });
++    input.setSelectionRange(4, 4);
++    const send = screen.getByRole('button', { name: 'Gửi' }) as HTMLButtonElement;
++    expect(send.disabled).toBe(false);
++    return { input, send };
++  }
++
++  it('keeps the same draft, focus and caret while locked; sends one ordinary message only after the friend is current', async () => {
++    const data = fake({ messages: [{ ...dm(1, B, A), read_at: when }], blocking: null });
++    const refresh = workspace(data);
++    const { input, send } = await typeDraft();
++    const pending = holdRpc(data, 'list_friends');
++    refresh();
++    await waitFor(() => expect(pending.hits()).toBe(1));
++    expect(send.disabled).toBe(true);
++    expect(screen.getByRole('textbox')).toBe(input);
++    expect(document.activeElement).toBe(input);
++    expect(input.value).toBe('Bản nháp giả');
++    expect(input.selectionStart).toBe(4);
++    expect(input.selectionEnd).toBe(4);
++    expect(data.writes()).toEqual([]);
++    await act(async () => pending.release());
++    await waitFor(() => expect(send.disabled).toBe(false));
++    expect(screen.getByRole('textbox')).toBe(input);
++    expect(document.activeElement).toBe(input);
++    expect(input.selectionStart).toBe(4);
++    fireEvent.click(send);
++    await waitFor(() => expect(input.value).toBe(''));
++    expect(data.writes()).toEqual(['send_direct_message']);
++  });
++
++  it('keeps an already focused empty composer through an ordinary refresh while Send stays disabled', async () => {
++    const data = fake({ messages: [{ ...dm(1, B, A), read_at: when }], blocking: null });
++    const refresh = workspace(data);
++    fireEvent.click(await screen.findByRole('button', { name: 'Nhắn tin' }));
++    const input = await screen.findByRole('textbox') as HTMLInputElement;
++    act(() => input.focus());
++    expect(input.value).toBe('');
++    const pending = holdRpc(data, 'list_friends');
++    refresh();
++    await waitFor(() => expect(pending.hits()).toBe(1));
++    expect(screen.getByRole('textbox')).toBe(input);
++    expect(document.activeElement).toBe(input);
++    expect((screen.getByRole('button', { name: 'Gửi' }) as HTMLButtonElement).disabled).toBe(true);
++    await act(async () => pending.release());
++    expect(data.writes()).toEqual([]);
++  });
++
++  it('locks submissions while the roster is pending and removes the draft when the friend disappears', async () => {
++    const data = fake({ messages: [{ ...dm(1, B, A), read_at: when }], blocking: null });
++    workspace(data);
++    const { input, send } = await typeDraft();
++    const pending = holdRpc(data, 'list_friends');
++    act(() => data.changeFriendshipFrom(B));
++    await waitFor(() => expect(pending.hits()).toBe(1));
++    expect(send.disabled).toBe(true);
++    expect(document.activeElement).toBe(input);
++    await act(async () => pending.release());
++    const panel = await screen.findByRole('region', { name: archiveControl('Bình') });
++    expect(input.isConnected).toBe(false);
++    expectNoContact(panel);
++    expect(data.writes()).toEqual([]);
++  });
++
++  it('cancels a queued search when the archive tab hides the search box', async () => {
++    const data = fake();
++    workspace(data);
++    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'bì' } });
++    openArchiveTab();
++    await settleDebounce();
++    expect(screen.queryByRole('searchbox')).toBeNull();
++    expect(data.calls.filter((op) => op === 'search_players')).toEqual([]);
++    expect(data.writes()).toEqual([]);
++  });
++
++  it('ignores an already dispatched search response and does not restart search on a hidden-tab refresh', async () => {
++    const data = fake({ blocking: null });
++    const refresh = workspace(data);
++    const pending = holdRpc(data, 'search_players');
++    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'bì' } });
++    await waitFor(() => expect(pending.hits()).toBe(1));
++    openArchiveTab();
++    refresh();
++    await act(async () => pending.release());
++    await settleDebounce();
++    expect(pending.hits()).toBe(1);
++    expect(screen.queryByRole('searchbox')).toBeNull();
++    expect(screen.queryByRole('button', { name: 'Nhắn tin' })).toBeNull();
++    expect(data.writes()).toEqual([]);
++  });
++});

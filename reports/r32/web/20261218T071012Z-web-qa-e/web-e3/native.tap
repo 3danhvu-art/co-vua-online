@@ -1,0 +1,18 @@
+qa_network=loopback-only; ipv4_routes=0; self_connect=ok
+TAP version 13
+# Subtest: WEB-E3 one same-epoch active bundle, price only, two explicit confirmations
+ok 1 - WEB-E3 one same-epoch active bundle, price only, two explicit confirmations
+  ---
+  duration_ms: 3340.807279
+  type: 'test'
+  ...
+# WEB_E3 {"status":"PASS","registry":"native PG 17.12; DB34 SQL only; synthetic role and catalogue","migrations":34,"sku":"minimalist","onlyMutatedCatalogueCell":"shop_items.price_wp","catalogueRowsChanged":1,"partPriceIncrease":1000,"quotePrice":[32000,32800],"fullPrice":[40000,41000],"discountBasisPoints":2000,"mode":["quoted_only","quoted_only"],"epoch":[1,1],"sameOwner":true,"sameBundleAndWindow":true,"sameRights":true,"oldUnexpiredBeforeAndAfterRejection":true,"oldCheckout":"quote_changed","oldReceipt":"unknown","newPreviewNoEconomy":true,"confirmedNew":"committed","wallet":[60000,60000,27200],"ledgerRows":[1,1,2],"purchaseDelta":-32800,"inventoryRows":[0,0,6],"skinRows":[0,0,1],"durableCheckoutReceipts":[0,0,1],"oldConfirmationCalls":1,"freshConfirmationCalls":1}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3563.178589
