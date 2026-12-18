@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 70/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo 3f6da32](https://github.com/3danhvu-art/co-vua-online/commit/3f6da32a45ed33e6b61b2aec601ac59eff1d2606). [Đối chiếu lượt E và phân công QA F](#qa-18-12-2026-f) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo 202b7ff](https://github.com/3danhvu-art/co-vua-online/commit/202b7ff1574e28695403bf7b347bdde788ee0feb). [Đối chiếu QA F](#qa-f-18-12-2026) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -205,6 +205,16 @@ Không ép thao tác bị khóa, không nới quyền hoặc sửa test gốc đ
 
 **Thay đổi 0 điểm.** D2 chưa có điểm để trừ. Giữ 60 + A 5 + B 5, không tính lại B2. Chưa có hồi quy ở mốc đã cộng. Giữ [mọi kết quả App](r32/phase-b/20261218T071012Z-app-cli-qa-e/matrix.csv), lượt nháp Web 30/31, các FAIL và NOT RUN trước đó. W04-W01 (`40P01`) vẫn mở.
 
+### QA F 18-12-2026
+
+**70/100 · Gate 01 BLOCKED · D2 chưa đạt.** So với [mốc 7a57883](https://github.com/3danhvu-art/co-vua-online/blob/7a57883d4cede5001ab09878ce37d2f48ebe8f4e/reports/public-progress.md#qa-18-12-2026-f), giữ 60 điểm nền, A 5 và B 5. Không cộng lại B2. Chưa có hồi quy đã xác minh làm mất điểm A/B. Các mục C–H chưa đủ bằng chứng để cộng điểm. W04-W01 (`40P01`) còn mở. Đã đối chiếu [7/7 checksum Web](r32/web/20261218T073229Z-web-qa-f/early/SHA256SUMS), [21/21 Web bổ sung](r32/web/20261218T073229Z-web-qa-f/final/SHA256SUMS), [6/6 App bổ sung](r32/phase-b/20261218T073227Z-app-cli-qa-f-learning-verified/SHA256SUMS) và [11/11 App](r32/phase-b/20261218T073227Z-app-cli-qa-f/SHA256SUMS).
+
+- **Tiến độ học.** [Bản Web sớm 2201e19](r32/web/20261218T073229Z-web-qa-f/early/report.md) tách kho theo môi trường và tài khoản. [Build và 29/29 kiểm tra tập trung](r32/web/20261218T073229Z-web-qa-f/early/verification.txt) đạt trên cây `a6bf1ad` với dịch vụ giả lập. Giữ NOT RUN của [lượt App ban đầu](r32/phase-b/20261218T073227Z-app-cli-qa-f/app-f1/handoff-checks.json). [App kiểm bổ sung trên Chrome và DB34](r32/phase-b/20261218T073227Z-app-cli-qa-f-learning-verified/app-f1.json) xác nhận trên chính cây này, A → B → A, tải lại và hai tab đều giữ đúng chủ. B thấy đúng 2 bài học và 2 câu đố, không có lần tự lưu khi chuyển tài khoản. [Một lần lưu hợp lệ](r32/phase-b/20261218T073227Z-app-cli-qa-f-learning-verified/app-f1-save.json) tạo đúng một hàng, hai tài khoản đối chứng không đổi. Giữ FAIL của cây nền QA E.
+- **Giới hạn D2.** [WEB-F1a](r32/web/20261218T073229Z-web-qa-f/final/report.md) bổ sung sửa lỗi form đăng ký trên cây `049c119`. [88/88 kiểm tra tập trung](r32/web/20261218T073229Z-web-qa-f/final/f1a-auth-shell/verification.txt) và [2/2 Chromium giả lập](r32/web/20261218T073229Z-web-qa-f/final/f2-auth-final/matrix.tsv) đạt. [Đối chứng App](r32/phase-b/20261218T073227Z-app-cli-qa-f-learning-verified/provenance.md) dùng bản sớm, chưa kiểm độc lập vòng đời đăng nhập và phân tách tiến độ trên cây `049c119` với dịch vụ thật. Chưa đủ bằng chứng cho mọi màn hình tóm tắt tiến độ.
+- **Hồi quy Web.** [Bộ đầy đủ trên cây cuối](r32/web/20261218T073229Z-web-qa-f/final/f2-auth-final/full-web-summary.tsv) đạt 1.126/1.128. Giữ hai FAIL Sảnh và Sự kiện do test kỳ vọng hiển thị dữ liệu cũ chưa rõ chủ. [FAIL B3 trên bản nháp](r32/web/20261218T073229Z-web-qa-f/final/f2-auth-final/draft-summary.tsv) chưa rõ nguyên nhân. Shop trên cây cuối đạt 47/47.
+- **Chat.** Trên `6e40a53`, [lượt App bổ sung](r32/phase-b/20261218T073227Z-app-cli-qa-f/app-f2/app-f2-scoped.json) đạt 9/9. Nháp và con trỏ được giữ khi làm mới. Một lần gửi hợp lệ tạo đúng một hàng và bên nhận thấy tin. Sau chặn, mỗi bên đọc đủ 61 tin, không thay đổi số chưa đọc. Giữ FAIL tại gateway và các NOT RUN của [lượt đầu](r32/phase-b/20261218T073227Z-app-cli-qa-f/matrix.csv).
+- **Shop.** [Chrome và DB34](r32/phase-b/20261218T073227Z-app-cli-qa-f/app-f3/verification.md) đạt 8 ca, chưa xác minh giao diện ngay sau giao dịch. Trong cùng phiên, báo giá cũ 32.000 bị từ chối, ví giữ 60.000 Wpoint. [Xác nhận mới](r32/phase-b/20261218T073227Z-app-cli-qa-f/app-f3/app-f3.json) trừ đúng 32.800 một lần, còn 27.200. [Đọc lại DB](r32/phase-b/20261218T073227Z-app-cli-qa-f/app-f3/app-f3-readonly-audit.json) khớp một yêu cầu cũ đã hủy và một giao dịch mới.
+
 ### Phân công QA F
 
 Làm song song trên bản sao QA độc lập, dữ liệu giả. Nền Web `9488e6029a32b4801474292bf529146c6e0e7b11`, SQL DB34 `80a38eae8251ca3435fd6af0d0e383e0adc9836c`. Không ghép các đề xuất. Ghi cây và kế hoạch trước khi chạy.
@@ -258,3 +268,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 70/100 | [Đối chiếu QA C và bàn giao QA D](#qa-18-12-2026-d). D2 và E2 +0. Khách và Realtime có bằng chứng mới. Sau chặn, hai bên không mở lại được tin cũ. Điều khoản tự gập khi Shop kiểm lại. Hai đề xuất chờ App kiểm độc lập. W04 còn mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Đối chiếu QA D và bàn giao QA E](#qa-18-12-2026-e). D2 và E2 +0. App xác nhận giữ điều khoản và thu hẹp truy vấn lịch sử trên hai bản riêng. Cần kiểm tin cũ với dịch vụ thật, đổi tài khoản và báo giá cùng phiên. W04 mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Đối chiếu QA E và bàn giao QA F](#qa-18-12-2026-f). D2 +0. Web trộn tiến độ khi đổi tài khoản. Gateway QA chặn ghi. W04 mở, Gate 01 BLOCKED. |
+| 18/12/2026 | 70/100 | [QA F](#qa-f-18-12-2026) · 0 điểm thay đổi. Chat và báo giá cùng phiên có bằng chứng độc lập. D2 đã kiểm tách tiến độ trên bản sớm, còn thiếu kiểm độc lập trên WEB-F1a. W04 mở, Gate 01 BLOCKED. |
