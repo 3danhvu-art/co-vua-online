@@ -46,12 +46,12 @@
 **Luật cho bản thử, 18/12/2026:**
 
 - Chọn ngẫu nhiên 3 vùng **1×1** không chồng nhau, tồn tại **10 lượt chung**. Quân đứng trên tuyết chịu Băng Lạnh. Mỗi lượt của phe sở hữu quân: trong tuyết **+1 Thiếu Nhiệt**, ngoài tuyết **−1** (đáy 0).
-- Đủ 5 Thiếu Nhiệt: xóa Thiếu Nhiệt, đóng băng đúng 1 lượt của phe quân và đặt **Hạ Nhiệt Cấp Tốc = 1**. Không tính cú đóng băng chuyển hóa thêm một stack. Vua không bị đóng băng hay tử trận vì chuỗi này.
+- Đủ 5 Thiếu Nhiệt: xóa Thiếu Nhiệt, tạo **Tường Băng thật trên ô quân đang đứng**, khóa di chuyển đúng 1 lượt của phe quân và đặt **Hạ Nhiệt Cấp Tốc = 1**. Đây là tường trên ô, không phải lớp băng bám riêng vào quân; không lấy thời hạn 8 lượt chung của kỹ năng Tường Băng thông thường. Không tính cú đóng băng chuyển hóa thêm một stack. Vua không bị đóng băng hay tử trận vì chuỗi này.
 - Khi đã có Cấp Tốc, lần **nhiễm lạnh mới** cộng 1, tối đa một lần mỗi lượt chung. Giữ nguyên nếu chỉ còn hiệu ứng cũ đang duy trì. Cấp Tốc không tự giảm; đạt 3 thì quân chết vì lạnh, mất quân.
 - Lá **Hạ Nhiệt** giữ tác dụng cũ. Chỉ nhánh thật sự áp lạnh được đẩy Cấp Tốc 1 → 2, không tự mở ở 0 và không đẩy 2 → 3. Nhánh chỉ giảm cháy không tính là một lần nhiễm lạnh.
 - Mỗi đợt Kỷ Băng Hà vẫn phát **hai trong ba** kỹ năng. Không tự thêm một lần phát động thứ ba.
 
-**VFX:** Dự báo ba ô → tuyết rơi tại ô, sương níu chân → tinh thể khóa ngắn tại ngưỡng 5 → vết rạn xanh trắng và chỉ báo 1/2 → vỡ lạnh tại sự kiện chết thật. Không đồng nhất với Tường Băng cố định dài lượt, hay với aura thẻ Hạ Nhiệt. Bản xem thử không phải mã chơi.
+**VFX:** Dự báo ba ô bằng vệt gió trắng và gờ tuyết ở mép → mây xám, tuyết dày và ụ tuyết chèn chân → Tường Băng trên ô tại ngưỡng 5, tan tại chỗ sau một lượt phe quân → vết rạn xanh trắng và chỉ báo 1/2 → vỡ lạnh tại sự kiện chết thật. Mưa Tuyết không dùng viền tinh thể của Băng Lạnh hoặc aura thẻ Hạ Nhiệt. Bản xem thử không phải mã chơi.
 
 **Kiểm thử cần chốt:** thứ tự đếm nhịp cuối với hết hạn vùng, xử lý Vua ở ngưỡng 5, nguồn nào được tính là nhiễm lạnh mới và tương tác Thanh Tẩy, Ban Phước, Chống Đỡ/Khiên. Không suy ra rằng một đợt 10 lượt tự chạy đủ cả chuỗi tới tử trận.
 
