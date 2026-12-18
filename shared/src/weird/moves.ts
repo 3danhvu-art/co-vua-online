@@ -6,6 +6,7 @@ import { applyBless, blessGuard, blessOnDeath } from './abilities/bless';
 import { returned, returnSquares, toRest } from './abilities/rest';
 import { forceCastleMoves } from './abilities/castle';
 import { crown } from './abilities/struggle';
+import { scoutMoves, scouts } from './abilities/scout';
 import {
   type AbilityCode,
   type Castling,
@@ -128,7 +129,7 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
 export function attacks(board: Board, square: number, env: Env = NO_ENV, forMovement = false): number[] {
   const piece = board[square]!;
   // Quân đóng băng không với tới đâu; Mã suy yếu không có nước; quân Trợ Quân đang chờ không chiếu, không ăn.
-  if (((piece.labQuiet || piece.labResume) && !forMovement) || piece.masked || piece.decoyKing || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0)) return [];
+  if (((piece.labQuiet || piece.labResume) && !forMovement) || piece.masked || piece.decoyKing || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0 && !scouts(piece))) return [];
   const range = limitOf(piece, square, env);
   const reach = reachOf(board, square, piece, range, env);
   if (env === NO_ENV && piece.weak === 0 && piece.chill === 0) return reach;
@@ -136,6 +137,8 @@ export function attacks(board: Board, square: number, env: Env = NO_ENV, forMove
 }
 
 function reachOf(board: Board, square: number, piece: Piece, range: number, env: Env): number[] {
+  // Trinh Thám thay hẳn cách đi: chỉ ăn 4 ô kề theo hình dấu cộng, bất kể loại quân.
+  if (scouts(piece)) return jumps(square, ORTHO);
   const feared = piece.fear > 0;
   switch (piece.type) {
     case 'p': {
@@ -294,7 +297,11 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, probeR
     const add = (to: number, kind: MoveKind) => out.push(...withPromotion({ from, to, kind }, piece));
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
     const reach = attacks(board, from, env, true);
-    if (piece.type === 'p') {
+    if (scouts(piece)) {
+      // Trinh Thám: ăn 4 ô kề; đi như Hậu trên đường trống (không xuyên quân). Tốt lên hàng cuối vẫn phong như thường.
+      for (const t of reach) if (enemy(t)) add(t, 'normal');
+      for (const t of scoutMoves(board, from, limitOf(piece, from, env), env)) add(t, 'normal');
+    } else if (piece.type === 'p') {
       const dir = forward(piece.color);
       for (const t of reach) {
         if (enemy(t)) add(t, 'normal');
@@ -318,7 +325,7 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, probeR
       if (m.kind !== 'bash' && out.some(same)) return;
       out.push(...withPromotion(m, piece));
     };
-    if (piece.boost > 0) boostMoves(state, from, env).forEach(extra);
+    if (piece.boost > 0 && !scouts(piece)) boostMoves(state, from, env).forEach(extra);
     for (const module of MODULES) {
       if (live(piece, module.code)) module.moves?.(state, from).forEach(extra);
     }

@@ -1,5 +1,5 @@
 import type { Color, Promotion, Status } from '../rules';
-import { type AbilityCode, boardFromFen, fileOf, initialBoard, live, makePiece, nameOf, other, parseSquare, rankOf, spend, type WeirdState } from './board';
+import { type AbilityCode, boardFromFen, fileOf, initialBoard, live, makePiece, nameOf, other, parseSquare, rankOf, reveal, spend, type WeirdState } from './board';
 import { enPassantVictim } from './board';
 import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from './view';
 import { initWeather } from './weather';
@@ -109,8 +109,11 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
     const color: Color = Number(id[1]) <= 2 ? 'w' : 'b';
     return loadouts[color][id] ?? [];
   };
+  const board = initialBoard(abilities);
+  // Trinh Thám (ruleset 4) luôn lộ từ đầu ván.
+  if (options.ruleset === 4) board.forEach((p, i) => { if (p && p.abilities.includes('scout')) board[i] = reveal(p, ['scout']); });
   return withSeen({
-    board: initialBoard(abilities),
+    board,
     turn: 'w',
     castling: { wk: true, wq: true, bk: true, bq: true },
     ep: null,
