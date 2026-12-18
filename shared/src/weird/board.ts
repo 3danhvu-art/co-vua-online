@@ -75,6 +75,10 @@ export type Piece = {
   labStun?: true;
   /** Ban Phước (ruleset 4): một lượt tự thanh tẩy bảo lưu; chặn hiệu ứng xấu kế tiếp rồi mất. */
   blessed?: true;
+  /** Con Bạc (ruleset 4): các kết quả roll đang chờ, dùng theo thứ tự (tối đa 4). */
+  gamble?: readonly number[];
+  /** Con Bạc (ruleset 4): số lượt phe của chủ đã qua kể từ lần roll trước (0–4). */
+  gambleTurns?: number;
   labAcid?: number;
   labPoison?: number;
   labAcidRecovery?: number;
@@ -106,6 +110,8 @@ export type WeirdState = {
   ruleset?: 4;
   /** Nghỉ Cái Đã (ruleset 4): quân bị ăn đang ở ngoài bàn chờ quay về. Không bị ăn, thời tiết hay bài tác động. */
   resting?: readonly Resting[];
+  /** Con Bạc (ruleset 4): trạng thái RNG xúc xắc, khởi từ hạt giống ván. */
+  gambleRng?: number;
 };
 
 /** Ability được lắp và chưa kích hoạt. */

@@ -7,6 +7,7 @@ import { returned, returnSquares, toRest } from './abilities/rest';
 import { forceCastleMoves } from './abilities/castle';
 import { crown } from './abilities/struggle';
 import { SCOUT_BLOCKED, scoutMoves, scouts } from './abilities/scout';
+import { gambleRange, type GambleEvent, gambles, useRoll } from './abilities/gambler';
 import {
   type AbilityCode,
   type Castling,
@@ -66,6 +67,7 @@ export type WeirdEvent =
   | { type: 'bless'; piece: string; square: string; cleansed: string[]; reserved: string[] } // Ban Phước: gỡ hiệu ứng xấu / nhận lượt tự thanh tẩy
   | { type: 'rest'; piece: string; square: string; left: number } // Nghỉ Cái Đã: bị ăn, rời bàn chờ left lượt phe
   | { type: 'return'; piece: string; square: string } // Nghỉ Cái Đã: đặt quân về sân nhà
+  | GambleEvent // Con Bạc: roll đầu lượt chủ; kept = false khi hàng chờ đã đủ
   | { type: 'boost'; piece: string; affected: string[] }
   | { type: 'push'; piece: string; target: string; from: string; to: string }
   | { type: 'crown'; piece: string; square: string }
@@ -129,7 +131,7 @@ function slide(board: Board, square: number, dirs: readonly (readonly [number, n
 export function attacks(board: Board, square: number, env: Env = NO_ENV, forMovement = false): number[] {
   const piece = board[square]!;
   // Quân đóng băng không với tới đâu; Mã suy yếu không có nước; quân Trợ Quân đang chờ không chiếu, không ăn.
-  if (((piece.labQuiet || piece.labResume) && !forMovement) || piece.masked || piece.decoyKing || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0 && !scouts(piece, env))) return [];
+  if (((piece.labQuiet || piece.labResume) && !forMovement) || piece.masked || piece.decoyKing || env.walls.has(square) || (piece.type === 'n' && piece.weak > 0 && !scouts(piece, env) && !gambles(piece, env))) return [];
   const range = limitOf(piece, square, env);
   const reach = reachOf(board, square, piece, range, env);
   if (isPlainEnv(env) && piece.weak === 0 && piece.chill === 0) return reach;
@@ -139,6 +141,8 @@ export function attacks(board: Board, square: number, env: Env = NO_ENV, forMove
 function reachOf(board: Board, square: number, piece: Piece, range: number, env: Env): number[] {
   // Trinh Thám thay hẳn cách đi: chỉ ăn 4 ô kề theo hình dấu cộng, bất kể loại quân.
   if (scouts(piece, env)) return jumps(square, ORTHO);
+  // Con Bạc thay hẳn cách đi: 8 hướng tối đa N ô (kết quả chờ đầu), không có thì 1 ô như Vua; không xuyên quân.
+  if (gambles(piece, env)) return slide(board, square, [...ORTHO, ...DIAG], Math.min(gambleRange(piece), range), env);
   const feared = piece.fear > 0;
   switch (piece.type) {
     case 'p': {
@@ -278,7 +282,7 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, probeR
     const piece = board[from];
     if (piece?.color !== turn) continue;
     // Zombie đang chờ và Tốt bị Fear không đi được.
-    if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0 && !scouts(piece, env))) continue;
+    if (piece.wait > 0 || (piece.type === 'p' && piece.fear > 0 && !scouts(piece, env) && !gambles(piece, env))) continue;
     // Quân bị choáng hoặc đóng băng không đi.
     if (piece.stun > 0 || piece.labStun || env.walls.has(from)) continue;
     // A broken Shield gives a temporary override, not the intersection with the
@@ -298,10 +302,16 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, probeR
     const enemy = (t: number) => board[t] && board[t]!.color !== turn && board[t]!.type !== 'k';
     const reach = attacks(board, from, env, true);
     const scouting = scouts(piece, env);
+    const gambling = gambles(piece, env);
+    // Trinh Thám, Con Bạc thay hẳn cách đi: không boost, không jump / quick / bash.
+    const replaced = scouting || gambling;
     if (scouting) {
       // Trinh Thám: ăn 4 ô kề; đi như Hậu trên đường trống (không xuyên quân). Tốt lên hàng cuối vẫn phong như thường.
       for (const t of reach) if (enemy(t)) add(t, 'normal');
       for (const t of scoutMoves(board, from, limitOf(piece, from, env), env)) add(t, 'normal');
+    } else if (gambling) {
+      // Con Bạc: đi hoặc ăn trên đúng tầm với (attacks). Tốt không đi 2 ô, không ăn qua đường; lên hàng cuối vẫn phong.
+      for (const t of reach) if (!board[t] || enemy(t)) add(t, 'normal');
     } else if (piece.type === 'p') {
       const dir = forward(piece.color);
       for (const t of reach) {
@@ -326,9 +336,9 @@ function pseudoMoves(state: WeirdState, env: Env, firstLegalOnly = false, probeR
       if (m.kind !== 'bash' && out.some(same)) return;
       out.push(...withPromotion(m, piece));
     };
-    if (piece.boost > 0 && !scouting) boostMoves(state, from, env).forEach(extra);
+    if (piece.boost > 0 && !replaced) boostMoves(state, from, env).forEach(extra);
     for (const module of MODULES) {
-      if (live(piece, module.code) && !(scouting && SCOUT_BLOCKED.includes(module.code))) module.moves?.(state, from).forEach(extra);
+      if (live(piece, module.code) && !(replaced && SCOUT_BLOCKED.includes(module.code))) module.moves?.(state, from).forEach(extra);
     }
     // Force Castle luôn cuối (R3) và luôn khác castle thường.
     if (piece.type === 'k') out.push(...forceCastleMoves(state, from, env).filter((m) => {
@@ -386,9 +396,11 @@ function upkeep(board: (Piece | null)[], state: WeirdState, moved: number | null
 function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number, labWard?: Piece['labWard']): Applied {
   const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls, ...(state.ruleset === 4 && { ruleset: 4 as const }) };
   // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
+  // Con Bạc: nước ăn bị chặn vẫn là nước đã đi bằng kết quả đầu hàng.
+  if (gambles(capturer, envOf(state))) draft.board[move.from] = useRoll(capturer);
   const used = KIND_ABILITY[move.kind];
   if (used) {
-    draft.board[move.from] = spend(capturer, used);
+    draft.board[move.from] = spend(draft.board[move.from]!, used);
     draft.events.push({ type: 'ability', ability: used, piece: capturer.id, square: nameOf(move.from) });
   }
   if (!labWard) shieldAbsorbs(draft, square, capturer.id, 'capture');
@@ -424,6 +436,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.gambleRng !== undefined && { gambleRng: state.gambleRng }),
       ...(state.resting && { resting: state.resting }),
     },
     events: draft.events,
@@ -471,6 +484,8 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   };
   // Dùng buff thì về 0.
   let moved: Piece = { ...piece, moved: true, boost: move.kind === 'boost' ? 0 : piece.boost };
+  // Con Bạc: đi xong bỏ kết quả đầu hàng.
+  if (gambles(piece, env)) moved = useRoll(moved);
   const used = KIND_ABILITY[move.kind];
   if (used) moved = spend(moved, used);
   const labPierced = breaking && !!labWard;
@@ -605,6 +620,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
       weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.gambleRng !== undefined && { gambleRng: state.gambleRng }),
       ...(resting && { resting }),
     },
     events,
@@ -648,6 +664,7 @@ function applySwap(state: WeirdState, move: WeirdMove): Applied {
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.gambleRng !== undefined && { gambleRng: state.gambleRng }),
       ...(state.resting && { resting: state.resting }),
     },
     events,
@@ -679,6 +696,7 @@ export function applyPass(state: WeirdState): Applied {
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.gambleRng !== undefined && { gambleRng: state.gambleRng }),
       ...(state.resting && { resting: state.resting }),
     },
     events,
@@ -693,7 +711,9 @@ export function applyPass(state: WeirdState): Applied {
 export function applyBump(state: WeirdState, from: number, stopAt: number, by: number): Applied {
   const board = [...state.board];
   const castling = { ...state.castling };
-  const piece = board[from]!;
+  // Con Bạc: va chạm quân ẩn vẫn là một nước, tiêu kết quả đầu hàng.
+  const piece = gambles(board[from]!, envOf(state)) ? useRoll(board[from]!) : board[from]!;
+  board[from] = piece;
   const events: WeirdEvent[] = [];
   const moves = stopAt !== from;
   if (moves) {
@@ -723,6 +743,7 @@ export function applyBump(state: WeirdState, from: number, stopAt: number, by: n
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.gambleRng !== undefined && { gambleRng: state.gambleRng }),
       ...(state.resting && { resting: state.resting }),
     },
     events,
@@ -758,6 +779,7 @@ function applyExtra(state: WeirdState, move: WeirdMove): Applied {
       weather: state.weather,
       cards: state.cards,
       ...(state.ruleset && { ruleset: state.ruleset }),
+      ...(state.gambleRng !== undefined && { gambleRng: state.gambleRng }),
       ...(state.resting && { resting: state.resting }),
     },
     events,

@@ -1,4 +1,4 @@
-export { ABILITY_CODES, ABILITY_INFO, EXCLUSIVE, KING_CATEGORIES, LEGACY_ABILITY_CODES, NOT_ON_KING } from './catalog';
+export { ABILITY_CODES, ABILITY_INFO, EXCLUSIVE, GAMBLER_EXCLUSIVE, KING_CATEGORIES, LEGACY_ABILITY_CODES, NOT_ON_KING, SCOUT_EXCLUSIVE } from './catalog';
 export type { AbilityCategory } from './catalog';
 export type { AbilityCode, Piece as WeirdPiece, PieceType, WeirdState } from './board';
 export { live, nameOf, parseSquare, reveal, spend } from './board';

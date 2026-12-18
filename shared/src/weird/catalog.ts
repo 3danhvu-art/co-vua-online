@@ -64,5 +64,12 @@ export const SCOUT_EXCLUSIVE: readonly (readonly [AbilityCode, AbilityCode])[] =
   ['scout', 'bash'],
 ];
 
+/** Con Bạc cũng thay hẳn cách đi: cùng loại trừ như Trinh Thám (ruleset 4). */
+export const GAMBLER_EXCLUSIVE: readonly (readonly [AbilityCode, AbilityCode])[] = [
+  ['gambler', 'jump'],
+  ['gambler', 'quick'],
+  ['gambler', 'bash'],
+];
+
 /** Kỹ năng Vua không lắp được (ruleset 4), ngoài luật nhóm Buff và Range. */
 export const NOT_ON_KING: readonly AbilityCode[] = ['scout', 'gambler', 'swap'];

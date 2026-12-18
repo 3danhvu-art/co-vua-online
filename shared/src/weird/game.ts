@@ -10,6 +10,7 @@ import { crown } from './abilities/struggle';
 import { wardOf } from './abilities/shield';
 import { applyBless, type BlessInput } from './abilities/bless';
 import { type ReturnInput, returned, returnSquares, tickResting } from './abilities/rest';
+import { GAMBLE_SALT, tickGamble } from './abilities/gambler';
 import { isV4 } from './ruleset';
 import { ABILITY_INFO } from './catalog';
 import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
@@ -59,10 +60,10 @@ export const isGhostActive = (state: WeirdState): boolean => {
 
 /** Khoá thế cờ theo luật thật (cả ability đã dùng / đã lộ, bộ đếm, nước thêm); ô qua đường chỉ tính khi có tốt ăn được. */
 function positionKey(state: WeirdState): string {
-  const { board, turn, castling, ep, extra, weather, cards, ruleset, resting } = state;
+  const { board, turn, castling, ep, extra, weather, cards, ruleset, resting, gambleRng } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.labPillarAge!==undefined?'~P'+p.labPillarAge:''}${(p.snowDeficit || p.snowRapid || p.snowFrozen) ? `^S${p.snowDeficit??0}.${p.snowRapid??0}.${p.snowFrozen?1:0}.${p.snowRapidAt===weather?.ply?1:0}` : ''}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.blessed ? '+B' : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.labPillarAge!==undefined?'~P'+p.labPillarAge:''}${(p.snowDeficit || p.snowRapid || p.snowFrozen) ? `^S${p.snowDeficit??0}.${p.snowRapid??0}.${p.snowFrozen?1:0}.${p.snowRapidAt===weather?.ply?1:0}` : ''}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.blessed ? '+B' : ''}${p.gamble?.length || p.gambleTurns ? `~G${(p.gamble ?? []).join('.')}#${p.gambleTurns ?? 0}` : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
@@ -72,7 +73,7 @@ function positionKey(state: WeirdState): string {
   const gate = state.labPortal;
   const gateKey = gate && (gate.left>0 || gate.pending || gate.hold) ? JSON.stringify([gate.pairs,gate.left,gate.rng,!!gate.pending,!!gate.mirrored,gate.hold]) : undefined;
   const disease = state.labDisease?.tiles.map(t => `${t.kind}:${t.square}:${t.left}`).sort().join(';');
-  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards), ...(weather?.thirdCrushed ? ['~R'+weather.thirdCrushed] : []), ...(weather?.thirdTrial ? ['~T'+JSON.stringify(weather.thirdTrial)] : []), ...(disease ? [disease] : []), ...(gateKey ? [gateKey] : []), ...(ruleset ? ['~V' + ruleset] : []), ...(resting?.length ? ['~Z' + resting.map((r) => `${r.piece.id}:${r.piece.color}${r.piece.type}#${r.left}`).join(';')] : [])].join(' ');
+  return [cells.join(','), turn, Object.values(castling).map(Number).join(''), epLive ? ep : '-', extra ?? '-', wx, cardsKey(cards), ...(weather?.thirdCrushed ? ['~R'+weather.thirdCrushed] : []), ...(weather?.thirdTrial ? ['~T'+JSON.stringify(weather.thirdTrial)] : []), ...(disease ? [disease] : []), ...(gateKey ? [gateKey] : []), ...(ruleset ? ['~V' + ruleset] : []), ...(gambleRng !== undefined ? ['~D' + gambleRng] : []), ...(resting?.length ? ['~Z' + resting.map((r) => `${r.piece.id}:${r.piece.color}${r.piece.type}#${r.left}`).join(';')] : [])].join(' ');
 }
 
 /** Phần bài của khoá thế cờ: tay, chờ, số lá còn trong bộ, số lá đã đánh, năng lượng, đã đánh lá lượt này, sương, pha đi giả, phục sinh. */
@@ -112,7 +113,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
   const board = initialBoard(abilities);
   // Trinh Thám (ruleset 4) luôn lộ từ đầu ván.
   if (options.ruleset === 4) board.forEach((p, i) => { if (p && p.abilities.includes('scout')) board[i] = reveal(p, ['scout']); });
-  return withSeen({
+  const start: Omit<WeirdState, 'seen'> = {
     board,
     turn: 'w',
     castling: { wk: true, wq: true, bk: true, bq: true },
@@ -122,8 +123,11 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
     extra: null,
     weather: options.seed === undefined ? null : initWeather(options.seed),
     cards: options.decks && options.seed !== undefined ? initCards(options.decks, options.seed, options.cardRules) : null,
-    ...(options.ruleset === 4 ? { ruleset: 4 as const } : {}),
-  });
+    // Con Bạc: xúc xắc theo hạt giống ván, tách khỏi dãy thời tiết.
+    ...(options.ruleset === 4 ? { ruleset: 4 as const, gambleRng: ((options.seed ?? 0) ^ GAMBLE_SALT) >>> 0 } : {}),
+  };
+  // Lượt phe đầu tiên của Trắng bắt đầu ngay (các lượt sau đếm ở turnStarted).
+  return withSeen(options.ruleset === 4 ? tickGamble(start).state : start);
 }
 
 export const weirdFromFen = (fen: string): WeirdState => withSeen(boardFromFen(fen));
@@ -139,15 +143,16 @@ function insufficient({ board, labPortal, ruleset, resting }: WeirdState): boole
   // Zombie counts as pawn material; ordinary single-minor rules resume after expiry.
   const pieces = board.flatMap((p, i) => (p && p.type !== 'k' ? [{ ...p, square: i }] : []));
   if (pieces.length === 0) return true;
-  const scouting = (p: Piece) => isV4({ ruleset }) && live(p, 'scout');
-  if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b') && !scouting(pieces[0])) return true;
+  // Trinh Thám, Con Bạc (v4) đi 8 hướng nên không phải quân chết.
+  const roams = (p: Piece) => isV4({ ruleset }) && (live(p, 'scout') || live(p, 'gambler'));
+  if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b') && !roams(pieces[0])) return true;
   const shade = (i: number) => (fileOf(i) + rankOf(i)) % 2;
   // Same-colour bishops are classically dead because no bishop can switch square colour.
   // Quick Feet, Bash or a pending orthogonal shield-recovery move invalidates that premise.
   // Do not infer that a temporarily blocked skill can never be used later.
   const bishopShade = shade(pieces[0].square);
   if (!pieces.every(p => p.type === 'b' && shade(p.square) === bishopShade
-    && !live(p, 'quick') && !live(p, 'bash') && !scouting(p) && !p.labQuiet && !(isV4({ ruleset }) && live(p, 'shield')))) return false;
+    && !live(p, 'quick') && !live(p, 'bash') && !roams(p) && !p.labQuiet && !(isV4({ ruleset }) && live(p, 'shield')))) return false;
   // Preserve the existing narrower scheduled (not yet open) gate check:
   // teleportation can invalidate the dead-position proof. Recheck after expiry.
   // The lab has no automatic future gate once the current pairs expire.
@@ -500,9 +505,12 @@ function hiddenCheck<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; 
   return { state: { ...next, cards: { ...next.cards!, fog: null } }, events };
 }
 
-/** Lượt mới bắt đầu: turnChanged rồi xét kết thúc/tạm ngắt hiệu ứng ẩn. */
+/** Lượt mới bắt đầu: turnChanged, Con Bạc đếm lượt phe / roll (ruleset 4), rồi xét kết thúc/tạm ngắt hiệu ứng ẩn. */
 function turnStarted<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; events: WeirdEvent[] } {
-  return hiddenCheck(turnChanged(state));
+  const changed = turnChanged(state);
+  const rolled = isV4(changed) ? tickGamble(changed) : { state: changed, events: [] };
+  const checked = hiddenCheck(rolled.state);
+  return rolled.events.length ? { state: checked.state, events: [...rolled.events, ...checked.events] } : checked;
 }
 
 /** Ghi nhận quân mang dấu Phục Sinh bị ăn hoặc kích hoạt chọn ô phục sinh nếu vừa ăn lại đúng quân địch giết nó. */

@@ -76,6 +76,8 @@ export function weirdView(state: WeirdState, side: Color): WeirdState {
     board,
     ep,
     weather: state.weather ? { ...state.weather, rng: 0 } : null,
+    // Như thời tiết: kết quả xúc xắc Con Bạc sắp tới là bí mật với cả hai bên.
+    ...(state.gambleRng !== undefined && { gambleRng: 0 }),
     cards: state.cards ? cardsView(state.cards, side) : null,
   };
 }
