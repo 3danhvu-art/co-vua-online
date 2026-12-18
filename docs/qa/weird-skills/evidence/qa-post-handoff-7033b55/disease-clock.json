@@ -1,0 +1,1742 @@
+[
+  {
+    "mode": "castle",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "from": "e1",
+      "to": "g1"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": "d4",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "castle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forcePass",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f1",
+      "to": "f1"
+    },
+    "afterOpen": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": "d4",
+      "extra": 5,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h1",
+          "square": "h1"
+        },
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": "d4",
+      "extra": null,
+      "events": [
+        {
+          "type": "pass",
+          "piece": "h1"
+        }
+      ]
+    }
+  },
+  {
+    "mode": "forceMove",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f1",
+      "to": "f2"
+    },
+    "afterOpen": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": "d4",
+      "extra": 5,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h1",
+          "square": "h1"
+        },
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d4",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "h1",
+          "from": "f1",
+          "to": "f2",
+          "kind": "normal"
+        }
+      ]
+    }
+  },
+  {
+    "mode": "fog",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "card": "fog",
+      "hand": 0
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": "d4",
+      "extra": null,
+      "events": [
+        {
+          "type": "card",
+          "card": "fog",
+          "color": "w",
+          "targets": []
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "quiet",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "from": "e1",
+      "to": "d1"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": "d4",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "d1",
+          "kind": "normal"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "castle",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "from": "e1",
+      "to": "g1"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 0,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "castle"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d4",
+          "square": "d4",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forcePass",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f1",
+      "to": "f1"
+    },
+    "afterOpen": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": "d4",
+      "extra": 5,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h1",
+          "square": "h1"
+        },
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "pass",
+          "piece": "h1"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d4",
+          "square": "d4",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    }
+  },
+  {
+    "mode": "forceMove",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f1",
+      "to": "f2"
+    },
+    "afterOpen": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": "d4",
+      "extra": 5,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h1",
+          "square": "h1"
+        },
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "h1",
+          "from": "f1",
+          "to": "f2",
+          "kind": "normal"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d4",
+          "square": "d4",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    }
+  },
+  {
+    "mode": "fog",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "card": "fog",
+      "hand": 0
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "card",
+          "card": "fog",
+          "color": "w",
+          "targets": []
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d4",
+          "square": "d4",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "quiet",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "from": "e1",
+      "to": "d1"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 0,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "d1",
+          "kind": "normal"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d4",
+          "square": "d4",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "castle",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "from": "e1",
+      "to": "g1"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d4",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "castle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forcePass",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f1",
+      "to": "f1"
+    },
+    "afterOpen": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d4",
+      "extra": 5,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h1",
+          "square": "h1"
+        },
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forceMove",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f1",
+      "to": "f2"
+    },
+    "afterOpen": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d4",
+      "extra": 5,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h1",
+          "square": "h1"
+        },
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "fog",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "card": "fog",
+      "hand": 0
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d4",
+      "extra": null,
+      "events": [
+        {
+          "type": "card",
+          "card": "fog",
+          "color": "w",
+          "targets": []
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "quiet",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "from": "e1",
+      "to": "d1"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d4",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "d1",
+          "kind": "normal"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "castle",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "from": "e1",
+      "to": "g1"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 0,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "castle"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d4",
+          "square": "d4",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forcePass",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f1",
+      "to": "f1"
+    },
+    "afterOpen": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d4",
+      "extra": 5,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h1",
+          "square": "h1"
+        },
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forceMove",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f1",
+      "to": "f2"
+    },
+    "afterOpen": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d4",
+      "extra": 5,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h1",
+          "square": "h1"
+        },
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "g1",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "fog",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "card": "fog",
+      "hand": 0
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "card",
+          "card": "fog",
+          "color": "w",
+          "targets": []
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d4",
+          "square": "d4",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "quiet",
+    "fen": "7k/6pp/8/8/3N4/8/P7/4K2R w K - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "from": "e1",
+      "to": "d1"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 0,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e1",
+          "from": "e1",
+          "to": "d1",
+          "kind": "normal"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d4",
+          "square": "d4",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "castle",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "from": "e8",
+      "to": "g8"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": "d5",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "castle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forcePass",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "from": "e8",
+      "to": "g8",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f8",
+      "to": "f8"
+    },
+    "afterOpen": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": "d5",
+      "extra": 61,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h8",
+          "square": "h8"
+        },
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": "d5",
+      "extra": null,
+      "events": [
+        {
+          "type": "pass",
+          "piece": "h8"
+        }
+      ]
+    }
+  },
+  {
+    "mode": "forceMove",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "from": "e8",
+      "to": "g8",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f8",
+      "to": "f7"
+    },
+    "afterOpen": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": "d5",
+      "extra": 61,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h8",
+          "square": "h8"
+        },
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d5",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "h8",
+          "from": "f8",
+          "to": "f7",
+          "kind": "normal"
+        }
+      ]
+    }
+  },
+  {
+    "mode": "fog",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "card": "fog",
+      "hand": 0
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": "d5",
+      "extra": null,
+      "events": [
+        {
+          "type": "card",
+          "card": "fog",
+          "color": "b",
+          "targets": []
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "quiet",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 98,
+    "open": {
+      "from": "e8",
+      "to": "d8"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": "d5",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "d8",
+          "kind": "normal"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "castle",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "from": "e8",
+      "to": "g8"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 0,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "castle"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d5",
+          "square": "d5",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forcePass",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "from": "e8",
+      "to": "g8",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f8",
+      "to": "f8"
+    },
+    "afterOpen": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": "d5",
+      "extra": 61,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h8",
+          "square": "h8"
+        },
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "pass",
+          "piece": "h8"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d5",
+          "square": "d5",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    }
+  },
+  {
+    "mode": "forceMove",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "from": "e8",
+      "to": "g8",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f8",
+      "to": "f7"
+    },
+    "afterOpen": {
+      "half": 99,
+      "turn": "b",
+      "canonical": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "victim": "d5",
+      "extra": 61,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h8",
+          "square": "h8"
+        },
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "h8",
+          "from": "f8",
+          "to": "f7",
+          "kind": "normal"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d5",
+          "square": "d5",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    }
+  },
+  {
+    "mode": "fog",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "card": "fog",
+      "hand": 0
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 99,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "card",
+          "card": "fog",
+          "color": "b",
+          "targets": []
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d5",
+          "square": "d5",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "quiet",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 98 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 98,
+    "open": {
+      "from": "e8",
+      "to": "d8"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 0,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "d8",
+          "kind": "normal"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d5",
+          "square": "d5",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "castle",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "from": "e8",
+      "to": "g8"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d5",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "castle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forcePass",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "from": "e8",
+      "to": "g8",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f8",
+      "to": "f8"
+    },
+    "afterOpen": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d5",
+      "extra": 61,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h8",
+          "square": "h8"
+        },
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forceMove",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "from": "e8",
+      "to": "g8",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f8",
+      "to": "f7"
+    },
+    "afterOpen": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d5",
+      "extra": 61,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h8",
+          "square": "h8"
+        },
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "fog",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "card": "fog",
+      "hand": 0
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d5",
+      "extra": null,
+      "events": [
+        {
+          "type": "card",
+          "card": "fog",
+          "color": "b",
+          "targets": []
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "quiet",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 95,
+    "half": 99,
+    "open": {
+      "from": "e8",
+      "to": "d8"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d5",
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "d8",
+          "kind": "normal"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "castle",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "from": "e8",
+      "to": "g8"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 0,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "castle"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d5",
+          "square": "d5",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forcePass",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "from": "e8",
+      "to": "g8",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f8",
+      "to": "f8"
+    },
+    "afterOpen": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d5",
+      "extra": 61,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h8",
+          "square": "h8"
+        },
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "forceMove",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "from": "e8",
+      "to": "g8",
+      "via": "forceCastle"
+    },
+    "finish": {
+      "from": "f8",
+      "to": "f7"
+    },
+    "afterOpen": {
+      "half": 100,
+      "turn": "b",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": "d5",
+      "extra": 61,
+      "events": [
+        {
+          "type": "ability",
+          "ability": "castle",
+          "piece": "h8",
+          "square": "h8"
+        },
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "g8",
+          "kind": "forceCastle"
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "fog",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "card": "fog",
+      "hand": 0
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 100,
+      "turn": "w",
+      "canonical": {
+        "over": true,
+        "winner": null,
+        "reason": "fifty"
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "card",
+          "card": "fog",
+          "color": "b",
+          "targets": []
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d5",
+          "square": "d5",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  },
+  {
+    "mode": "quiet",
+    "fen": "4k2r/p7/8/3n4/8/8/6PP/7K b k - 99 50",
+    "seed": 7,
+    "poison": 96,
+    "half": 99,
+    "open": {
+      "from": "e8",
+      "to": "d8"
+    },
+    "finish": null,
+    "afterOpen": {
+      "half": 0,
+      "turn": "w",
+      "canonical": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "victim": null,
+      "extra": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e8",
+          "from": "e8",
+          "to": "d8",
+          "kind": "normal"
+        },
+        {
+          "type": "labDisease",
+          "effect": "lost",
+          "piece": "d5",
+          "square": "d5",
+          "acid": 0,
+          "poison": 100
+        }
+      ]
+    },
+    "afterFinish": null
+  }
+]

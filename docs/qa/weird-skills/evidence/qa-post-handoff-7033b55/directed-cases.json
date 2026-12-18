@@ -1,0 +1,1886 @@
+[
+  {
+    "group": "multiple",
+    "test": "two",
+    "fen": "1n1n3k/p1pp4/8/8/8/8/P7/N3K2N w - - 98 50",
+    "ps": [
+      [
+        "h1",
+        "c8"
+      ],
+      [
+        "a1",
+        "a8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "hold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự.",
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "hold"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": false
+    },
+    "retainedHold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự."
+  },
+  {
+    "group": "multiple",
+    "test": "twoReverse",
+    "fen": "1n1n3k/p1pp4/8/8/8/8/P7/N3K2N w - - 98 50",
+    "ps": [
+      [
+        "a1",
+        "a8"
+      ],
+      [
+        "h1",
+        "c8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "hold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự.",
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "hold"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": false
+    },
+    "retainedHold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự."
+  },
+  {
+    "group": "multiple",
+    "test": "twoFree",
+    "fen": "1n5k/p1pp4/8/8/8/8/P7/N3K2N w - - 98 50",
+    "ps": [
+      [
+        "h1",
+        "c8"
+      ],
+      [
+        "a1",
+        "a8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "hold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự.",
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "hold"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": false
+    },
+    "retainedHold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự."
+  },
+  {
+    "group": "multiple",
+    "test": "onlyA",
+    "fen": "1n1n3k/p1pp4/8/8/8/8/P7/N3K2N w - - 98 50",
+    "ps": [
+      [
+        "a1",
+        "a8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "b7": "a1",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "opened"
+      },
+      {
+        "type": "labPortal",
+        "effect": "arrived",
+        "entry": "a1",
+        "exit": "a8",
+        "to": "b7",
+        "piece": "a1"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": true
+    },
+    "retainedHold": null
+  },
+  {
+    "group": "multiple",
+    "test": "onlyHblocked",
+    "fen": "1n1n3k/pppp4/8/8/8/8/P7/N3K2N w - - 98 50",
+    "ps": [
+      [
+        "h1",
+        "c8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "a2": "a2",
+      "a7": "a7",
+      "b7": "b7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "opened"
+      },
+      {
+        "type": "labPortal",
+        "effect": "lost",
+        "entry": "h1",
+        "exit": "c8",
+        "piece": "h1"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": true
+    },
+    "retainedHold": null
+  },
+  {
+    "group": "multiple",
+    "test": "none",
+    "fen": "1n1n3k/p1pp4/8/8/8/8/P7/N3K2N w - - 98 50",
+    "ps": [
+      [
+        "h1",
+        "c8"
+      ],
+      [
+        "a1",
+        "a8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": true
+    },
+    "retainedHold": null
+  },
+  {
+    "group": "multiple",
+    "test": "two",
+    "fen": "1n1n3k/p1pp4/8/8/8/8/P7/N3K2N w - - 99 50",
+    "ps": [
+      [
+        "h1",
+        "c8"
+      ],
+      [
+        "a1",
+        "a8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "hold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự.",
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "hold"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": false
+    },
+    "retainedHold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự."
+  },
+  {
+    "group": "multiple",
+    "test": "twoReverse",
+    "fen": "1n1n3k/p1pp4/8/8/8/8/P7/N3K2N w - - 99 50",
+    "ps": [
+      [
+        "a1",
+        "a8"
+      ],
+      [
+        "h1",
+        "c8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "hold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự.",
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "hold"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": false
+    },
+    "retainedHold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự."
+  },
+  {
+    "group": "multiple",
+    "test": "twoFree",
+    "fen": "1n5k/p1pp4/8/8/8/8/P7/N3K2N w - - 99 50",
+    "ps": [
+      [
+        "h1",
+        "c8"
+      ],
+      [
+        "a1",
+        "a8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "hold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự.",
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "hold"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": false
+    },
+    "retainedHold": "Nhiều quân kích hoạt cùng lúc: chờ chốt thứ tự."
+  },
+  {
+    "group": "multiple",
+    "test": "onlyA",
+    "fen": "1n1n3k/p1pp4/8/8/8/8/P7/N3K2N w - - 99 50",
+    "ps": [
+      [
+        "a1",
+        "a8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "b7": "a1",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "opened"
+      },
+      {
+        "type": "labPortal",
+        "effect": "arrived",
+        "entry": "a1",
+        "exit": "a8",
+        "to": "b7",
+        "piece": "a1"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": false
+    },
+    "retainedHold": null
+  },
+  {
+    "group": "multiple",
+    "test": "onlyHblocked",
+    "fen": "1n1n3k/pppp4/8/8/8/8/P7/N3K2N w - - 99 50",
+    "ps": [
+      [
+        "h1",
+        "c8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "a2": "a2",
+      "a7": "a7",
+      "b7": "b7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      },
+      {
+        "type": "labPortal",
+        "effect": "opened"
+      },
+      {
+        "type": "labPortal",
+        "effect": "lost",
+        "entry": "h1",
+        "exit": "c8",
+        "piece": "h1"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": true
+    },
+    "retainedHold": null
+  },
+  {
+    "group": "multiple",
+    "test": "none",
+    "fen": "1n1n3k/p1pp4/8/8/8/8/P7/N3K2N w - - 99 50",
+    "ps": [
+      [
+        "h1",
+        "c8"
+      ],
+      [
+        "a1",
+        "a8"
+      ]
+    ],
+    "a": {
+      "from": "e1",
+      "to": "f1"
+    },
+    "turn": "b",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "a1": "a1",
+      "f1": "e1",
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "c7": "c7",
+      "d7": "d7",
+      "b8": "b8",
+      "d8": "d8",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "f1",
+        "kind": "normal"
+      }
+    ],
+    "followup": {
+      "from": "c7",
+      "to": "c6",
+      "accepted": false
+    },
+    "retainedHold": null
+  },
+  {
+    "group": "cold",
+    "kind": "wall",
+    "fen": "7k/p7/8/8/3R4/8/P7/K7 w - - 98 51",
+    "rapid": 1,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f4",
+        "d4"
+      ]
+    },
+    "turn": "b",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "a2": "a2",
+      "d4": "d4",
+      "a7": "a7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "w",
+        "targets": [
+          "f4",
+          "d4"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d4",
+        "square": "d4",
+        "source": "wall",
+        "deficit": 0,
+        "rapid": 2,
+        "frozen": false
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "chill",
+    "fen": "7k/p7/8/8/3R4/8/P7/K7 w - - 98 51",
+    "rapid": 1,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f4",
+        "d4"
+      ]
+    },
+    "turn": "b",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "a2": "a2",
+      "d4": "d4",
+      "a7": "a7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "w",
+        "targets": [
+          "f4",
+          "d4"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d4",
+        "square": "d4",
+        "source": "chill",
+        "deficit": 0,
+        "rapid": 2,
+        "frozen": false
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "wall",
+    "fen": "7k/p7/8/8/3R4/8/P7/K7 w - - 98 51",
+    "rapid": 2,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f4",
+        "d4"
+      ]
+    },
+    "turn": "b",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "a2": "a2",
+      "a7": "a7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "w",
+        "targets": [
+          "f4",
+          "d4"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d4",
+        "square": "d4",
+        "source": "wall",
+        "deficit": 0,
+        "rapid": 3,
+        "frozen": false
+      },
+      {
+        "type": "coldDeath",
+        "piece": "d4",
+        "square": "d4"
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "chill",
+    "fen": "7k/p7/8/8/3R4/8/P7/K7 w - - 98 51",
+    "rapid": 2,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f4",
+        "d4"
+      ]
+    },
+    "turn": "b",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "a2": "a2",
+      "a7": "a7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "w",
+        "targets": [
+          "f4",
+          "d4"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d4",
+        "square": "d4",
+        "source": "chill",
+        "deficit": 0,
+        "rapid": 3,
+        "frozen": false
+      },
+      {
+        "type": "coldDeath",
+        "piece": "d4",
+        "square": "d4"
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "wall",
+    "fen": "7k/p7/8/8/3R4/8/P7/K7 w - - 99 51",
+    "rapid": 1,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f4",
+        "d4"
+      ]
+    },
+    "turn": "b",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "a1": "a1",
+      "a2": "a2",
+      "d4": "d4",
+      "a7": "a7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "w",
+        "targets": [
+          "f4",
+          "d4"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d4",
+        "square": "d4",
+        "source": "wall",
+        "deficit": 0,
+        "rapid": 2,
+        "frozen": false
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "chill",
+    "fen": "7k/p7/8/8/3R4/8/P7/K7 w - - 99 51",
+    "rapid": 1,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f4",
+        "d4"
+      ]
+    },
+    "turn": "b",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "a1": "a1",
+      "a2": "a2",
+      "d4": "d4",
+      "a7": "a7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "w",
+        "targets": [
+          "f4",
+          "d4"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d4",
+        "square": "d4",
+        "source": "chill",
+        "deficit": 0,
+        "rapid": 2,
+        "frozen": false
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "wall",
+    "fen": "7k/p7/8/8/3R4/8/P7/K7 w - - 99 51",
+    "rapid": 2,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f4",
+        "d4"
+      ]
+    },
+    "turn": "b",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "a2": "a2",
+      "a7": "a7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "w",
+        "targets": [
+          "f4",
+          "d4"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d4",
+        "square": "d4",
+        "source": "wall",
+        "deficit": 0,
+        "rapid": 3,
+        "frozen": false
+      },
+      {
+        "type": "coldDeath",
+        "piece": "d4",
+        "square": "d4"
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "chill",
+    "fen": "7k/p7/8/8/3R4/8/P7/K7 w - - 99 51",
+    "rapid": 2,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f4",
+        "d4"
+      ]
+    },
+    "turn": "b",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "a1": "a1",
+      "a2": "a2",
+      "a7": "a7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "w",
+        "targets": [
+          "f4",
+          "d4"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d4",
+        "square": "d4",
+        "source": "chill",
+        "deficit": 0,
+        "rapid": 3,
+        "frozen": false
+      },
+      {
+        "type": "coldDeath",
+        "piece": "d4",
+        "square": "d4"
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "wall",
+    "fen": "k7/p7/8/3r4/8/8/P7/7K b - - 98 51",
+    "rapid": 1,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f5",
+        "d5"
+      ]
+    },
+    "turn": "w",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "w",
+      "check": false
+    },
+    "pieces": {
+      "h1": "h1",
+      "a2": "a2",
+      "d5": "d5",
+      "a7": "a7",
+      "a8": "a8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "b",
+        "targets": [
+          "f5",
+          "d5"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d5",
+        "square": "d5",
+        "source": "wall",
+        "deficit": 0,
+        "rapid": 2,
+        "frozen": false
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "chill",
+    "fen": "k7/p7/8/3r4/8/8/P7/7K b - - 98 51",
+    "rapid": 1,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f5",
+        "d5"
+      ]
+    },
+    "turn": "w",
+    "half": 99,
+    "status": {
+      "over": false,
+      "turn": "w",
+      "check": false
+    },
+    "pieces": {
+      "h1": "h1",
+      "a2": "a2",
+      "d5": "d5",
+      "a7": "a7",
+      "a8": "a8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "b",
+        "targets": [
+          "f5",
+          "d5"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d5",
+        "square": "d5",
+        "source": "chill",
+        "deficit": 0,
+        "rapid": 2,
+        "frozen": false
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "wall",
+    "fen": "k7/p7/8/3r4/8/8/P7/7K b - - 98 51",
+    "rapid": 2,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f5",
+        "d5"
+      ]
+    },
+    "turn": "w",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "w",
+      "check": false
+    },
+    "pieces": {
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "a8": "a8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "b",
+        "targets": [
+          "f5",
+          "d5"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d5",
+        "square": "d5",
+        "source": "wall",
+        "deficit": 0,
+        "rapid": 3,
+        "frozen": false
+      },
+      {
+        "type": "coldDeath",
+        "piece": "d5",
+        "square": "d5"
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "chill",
+    "fen": "k7/p7/8/3r4/8/8/P7/7K b - - 98 51",
+    "rapid": 2,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f5",
+        "d5"
+      ]
+    },
+    "turn": "w",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "w",
+      "check": false
+    },
+    "pieces": {
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "a8": "a8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "b",
+        "targets": [
+          "f5",
+          "d5"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d5",
+        "square": "d5",
+        "source": "chill",
+        "deficit": 0,
+        "rapid": 3,
+        "frozen": false
+      },
+      {
+        "type": "coldDeath",
+        "piece": "d5",
+        "square": "d5"
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "wall",
+    "fen": "k7/p7/8/3r4/8/8/P7/7K b - - 99 51",
+    "rapid": 1,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f5",
+        "d5"
+      ]
+    },
+    "turn": "w",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "h1": "h1",
+      "a2": "a2",
+      "d5": "d5",
+      "a7": "a7",
+      "a8": "a8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "b",
+        "targets": [
+          "f5",
+          "d5"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d5",
+        "square": "d5",
+        "source": "wall",
+        "deficit": 0,
+        "rapid": 2,
+        "frozen": false
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "chill",
+    "fen": "k7/p7/8/3r4/8/8/P7/7K b - - 99 51",
+    "rapid": 1,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f5",
+        "d5"
+      ]
+    },
+    "turn": "w",
+    "half": 100,
+    "status": {
+      "over": true,
+      "winner": null,
+      "reason": "fifty"
+    },
+    "pieces": {
+      "h1": "h1",
+      "a2": "a2",
+      "d5": "d5",
+      "a7": "a7",
+      "a8": "a8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "b",
+        "targets": [
+          "f5",
+          "d5"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d5",
+        "square": "d5",
+        "source": "chill",
+        "deficit": 0,
+        "rapid": 2,
+        "frozen": false
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "wall",
+    "fen": "k7/p7/8/3r4/8/8/P7/7K b - - 99 51",
+    "rapid": 2,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f5",
+        "d5"
+      ]
+    },
+    "turn": "w",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "w",
+      "check": false
+    },
+    "pieces": {
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "a8": "a8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "b",
+        "targets": [
+          "f5",
+          "d5"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d5",
+        "square": "d5",
+        "source": "wall",
+        "deficit": 0,
+        "rapid": 3,
+        "frozen": false
+      },
+      {
+        "type": "coldDeath",
+        "piece": "d5",
+        "square": "d5"
+      }
+    ]
+  },
+  {
+    "group": "cold",
+    "kind": "chill",
+    "fen": "k7/p7/8/3r4/8/8/P7/7K b - - 99 51",
+    "rapid": 2,
+    "a": {
+      "card": "shiftTile",
+      "hand": 0,
+      "targets": [
+        "f5",
+        "d5"
+      ]
+    },
+    "turn": "w",
+    "half": 0,
+    "status": {
+      "over": false,
+      "turn": "w",
+      "check": false
+    },
+    "pieces": {
+      "h1": "h1",
+      "a2": "a2",
+      "a7": "a7",
+      "a8": "a8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "card",
+        "card": "shiftTile",
+        "color": "b",
+        "targets": [
+          "f5",
+          "d5"
+        ]
+      },
+      {
+        "type": "snowCold",
+        "piece": "d5",
+        "square": "d5",
+        "source": "chill",
+        "deficit": 0,
+        "rapid": 3,
+        "frozen": false
+      },
+      {
+        "type": "coldDeath",
+        "piece": "d5",
+        "square": "d5"
+      }
+    ]
+  },
+  {
+    "group": "fc",
+    "force": false,
+    "live": false,
+    "fen": "7k/6pp/8/8/8/8/P7/4K2R w K - 0 1",
+    "a": {
+      "from": "e1",
+      "to": "g1"
+    },
+    "turn": "b",
+    "half": 1,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "f1": "h1",
+      "g1": "e1",
+      "a2": "a2",
+      "g7": "g7",
+      "h7": "h7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "g1",
+        "kind": "castle"
+      }
+    ],
+    "next": [
+      [
+        "g7",
+        "g6"
+      ],
+      [
+        "g7",
+        "g5"
+      ],
+      [
+        "h7",
+        "h6"
+      ],
+      [
+        "h7",
+        "h5"
+      ],
+      [
+        "h8",
+        "g8"
+      ]
+    ]
+  },
+  {
+    "group": "fc",
+    "force": false,
+    "live": true,
+    "fen": "7k/6pp/8/8/8/8/P7/4K2R w K - 0 1",
+    "a": {
+      "from": "e1",
+      "to": "g1"
+    },
+    "turn": "b",
+    "half": 1,
+    "status": {
+      "over": false,
+      "turn": "b",
+      "check": false
+    },
+    "pieces": {
+      "g1": "e1",
+      "a2": "a2",
+      "a4": "h1",
+      "g7": "g7",
+      "h7": "h7",
+      "h8": "h8"
+    },
+    "extra": null,
+    "events": [
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "g1",
+        "kind": "castle"
+      },
+      {
+        "type": "labPortal",
+        "effect": "arrived",
+        "entry": "f1",
+        "exit": "a5",
+        "to": "a4",
+        "piece": "h1"
+      }
+    ],
+    "next": [
+      [
+        "g7",
+        "g6"
+      ],
+      [
+        "g7",
+        "g5"
+      ],
+      [
+        "h7",
+        "h6"
+      ],
+      [
+        "h7",
+        "h5"
+      ],
+      [
+        "h8",
+        "g8"
+      ]
+    ]
+  },
+  {
+    "group": "fc",
+    "force": true,
+    "live": false,
+    "fen": "7k/6pp/8/8/8/8/P7/4K2R w K - 0 1",
+    "a": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "turn": "w",
+    "half": 1,
+    "status": {
+      "over": false,
+      "turn": "w",
+      "check": false
+    },
+    "pieces": {
+      "f1": "h1",
+      "g1": "e1",
+      "a2": "a2",
+      "g7": "g7",
+      "h7": "h7",
+      "h8": "h8"
+    },
+    "extra": 5,
+    "events": [
+      {
+        "type": "ability",
+        "ability": "castle",
+        "piece": "h1",
+        "square": "h1"
+      },
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "g1",
+        "kind": "forceCastle"
+      }
+    ],
+    "next": [
+      [
+        "f1",
+        "e1"
+      ],
+      [
+        "f1",
+        "d1"
+      ],
+      [
+        "f1",
+        "c1"
+      ],
+      [
+        "f1",
+        "b1"
+      ],
+      [
+        "f1",
+        "a1"
+      ],
+      [
+        "f1",
+        "f2"
+      ],
+      [
+        "f1",
+        "f3"
+      ],
+      [
+        "f1",
+        "f4"
+      ],
+      [
+        "f1",
+        "f5"
+      ],
+      [
+        "f1",
+        "f6"
+      ],
+      [
+        "f1",
+        "f7"
+      ],
+      [
+        "f1",
+        "f8"
+      ],
+      [
+        "f1",
+        "f1"
+      ]
+    ],
+    "passed": {
+      "turn": "b",
+      "half": 1,
+      "status": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "pieces": {
+        "f1": "h1",
+        "g1": "e1",
+        "a2": "a2",
+        "g7": "g7",
+        "h7": "h7",
+        "h8": "h8"
+      },
+      "extra": null,
+      "events": [
+        {
+          "type": "pass",
+          "piece": "h1"
+        }
+      ]
+    }
+  },
+  {
+    "group": "fc",
+    "force": true,
+    "live": true,
+    "fen": "7k/6pp/8/8/8/8/P7/4K2R w K - 0 1",
+    "a": {
+      "from": "e1",
+      "to": "g1",
+      "via": "forceCastle"
+    },
+    "turn": "w",
+    "half": 1,
+    "status": {
+      "over": false,
+      "turn": "w",
+      "check": false
+    },
+    "pieces": {
+      "f1": "h1",
+      "g1": "e1",
+      "a2": "a2",
+      "g7": "g7",
+      "h7": "h7",
+      "h8": "h8"
+    },
+    "extra": 5,
+    "events": [
+      {
+        "type": "ability",
+        "ability": "castle",
+        "piece": "h1",
+        "square": "h1"
+      },
+      {
+        "type": "move",
+        "piece": "e1",
+        "from": "e1",
+        "to": "g1",
+        "kind": "forceCastle"
+      }
+    ],
+    "next": [
+      [
+        "f1",
+        "e1"
+      ],
+      [
+        "f1",
+        "d1"
+      ],
+      [
+        "f1",
+        "c1"
+      ],
+      [
+        "f1",
+        "b1"
+      ],
+      [
+        "f1",
+        "a1"
+      ],
+      [
+        "f1",
+        "f2"
+      ],
+      [
+        "f1",
+        "f3"
+      ],
+      [
+        "f1",
+        "f4"
+      ],
+      [
+        "f1",
+        "f5"
+      ],
+      [
+        "f1",
+        "f6"
+      ],
+      [
+        "f1",
+        "f7"
+      ],
+      [
+        "f1",
+        "f8"
+      ],
+      [
+        "f1",
+        "f1"
+      ]
+    ],
+    "passed": {
+      "turn": "b",
+      "half": 1,
+      "status": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "pieces": {
+        "f1": "h1",
+        "g1": "e1",
+        "a2": "a2",
+        "g7": "g7",
+        "h7": "h7",
+        "h8": "h8"
+      },
+      "extra": null,
+      "events": [
+        {
+          "type": "pass",
+          "piece": "h1"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,1046 @@
+[
+  {
+    "oldReplayedCount": 19,
+    "oldGoldenSHA256": "0c8bb21b7e2bdac9c6393f3e37e039eb42496094af8c7a85aba908b58af220e9",
+    "modernPrefixHash": "84579671605c224a7f82c8496cbf14df2d0807130579f2bdbda3ea65911e9411",
+    "oldPrefixHash": "87e70d736b2fdd8e8b6c12b1ec05f4540bbda2b735273e8664eaa6ca8328a714",
+    "priorC12BranchError": "Hành động sai: {\"from\":\"f4\",\"to\":\"f5\"}",
+    "payloadHasCardRules": false,
+    "payloadHasDecks": false,
+    "weatherlessControl": {
+      "v": 2,
+      "moves": [
+        {
+          "from": "g2",
+          "to": "g4",
+          "via": "double"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "g1",
+          "to": "h3"
+        }
+      ],
+      "oldVsNewSHA256": [
+        "39b5cd409acb94e912d25380664d00ae3b3566c2c01d192a1209f13bb9617bbd",
+        "39b5cd409acb94e912d25380664d00ae3b3566c2c01d192a1209f13bb9617bbd"
+      ],
+      "matching": true
+    },
+    "oldCommit": "3ee0e95",
+    "candidate": "7033b55",
+    "seed": 7,
+    "firstWeatherDivergence": {
+      "ply": 4,
+      "old": {
+        "skill": "chill",
+        "at": 14,
+        "squares": [
+          33,
+          25,
+          29
+        ]
+      },
+      "new": {
+        "skill": "snow",
+        "at": 14,
+        "squares": [
+          33,
+          25,
+          29
+        ]
+      }
+    },
+    "firstUnreplayable": 19,
+    "oldFinal": {
+      "turn": "b",
+      "weather": {
+        "kind": "ice",
+        "rng": 567894480,
+        "ply": 19,
+        "next": null,
+        "warn": 10,
+        "plan": null,
+        "pending": null,
+        "tiles": [
+          {
+            "skill": "chill",
+            "squares": [
+              33,
+              25,
+              29
+            ],
+            "left": 5
+          },
+          {
+            "skill": "wall",
+            "squares": [
+              26,
+              30,
+              15
+            ],
+            "left": 6
+          }
+        ],
+        "burned": 0,
+        "fallen": 0,
+        "lost": null
+      },
+      "board": [
+        "a1",
+        null,
+        "c1",
+        "d1",
+        null,
+        null,
+        null,
+        "h1",
+        "a2",
+        "b2",
+        "c2",
+        "d2",
+        "e1",
+        null,
+        null,
+        "h2",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "g1",
+        null,
+        null,
+        null,
+        null,
+        "f7",
+        null,
+        "g2",
+        null,
+        null,
+        null,
+        "c7",
+        "b1",
+        null,
+        "f2",
+        null,
+        null,
+        "a8",
+        null,
+        null,
+        "e7",
+        null,
+        null,
+        null,
+        null,
+        null,
+        "b7",
+        null,
+        "d7",
+        "g8",
+        "e8",
+        "g7",
+        "h7",
+        null,
+        "b8",
+        "c8",
+        "d8",
+        null,
+        "f8",
+        null,
+        "h8"
+      ]
+    },
+    "currentReplayError": "Hành động sai: {\"from\":\"f4\",\"to\":\"f5\"}",
+    "newGateTiles": [
+      {
+        "skill": "snow",
+        "squares": [
+          33
+        ],
+        "left": 6
+      },
+      {
+        "skill": "snow",
+        "squares": [
+          25
+        ],
+        "left": 6
+      },
+      {
+        "skill": "snow",
+        "squares": [
+          29
+        ],
+        "left": 6
+      },
+      {
+        "skill": "wall",
+        "squares": [
+          29,
+          15,
+          36
+        ],
+        "left": 7
+      }
+    ],
+    "saved": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "seed": 7,
+      "moves": [
+        {
+          "from": "g2",
+          "to": "g4",
+          "via": "double"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "g1",
+          "to": "h3"
+        },
+        {
+          "from": "c7",
+          "to": "c6"
+        },
+        {
+          "from": "b1",
+          "to": "c3"
+        },
+        {
+          "from": "e7",
+          "to": "d6",
+          "via": "bash"
+        },
+        {
+          "from": "f2",
+          "to": "f4",
+          "via": "double"
+        },
+        {
+          "from": "g8",
+          "to": "e7"
+        },
+        {
+          "from": "e2",
+          "to": "e4",
+          "via": "double"
+        },
+        {
+          "from": "c6",
+          "to": "c5"
+        },
+        {
+          "from": "e1",
+          "to": "f2"
+        },
+        {
+          "from": "f7",
+          "to": "f5",
+          "via": "double"
+        },
+        {
+          "from": "c3",
+          "to": "d5"
+        },
+        {
+          "from": "e8",
+          "to": "f7"
+        },
+        {
+          "from": "f1",
+          "to": "a6"
+        },
+        {
+          "from": "a8",
+          "to": "a6"
+        },
+        {
+          "from": "f2",
+          "to": "e2"
+        },
+        {
+          "from": "f5",
+          "to": "e4"
+        },
+        {
+          "from": "f4",
+          "to": "f5"
+        }
+      ]
+    }
+  },
+  {
+    "oldReplayedCount": 23,
+    "oldGoldenSHA256": "ab2e74261c465f2e1b383cfd7a1a80ece05b29a6400bb36eee2d6ac1ee54cf9f",
+    "modernPrefixHash": "327270c9febad44ae2aa3a1438dc3e567a84d2068f16cd3cff847d4fdcfdab2c",
+    "oldPrefixHash": "a47ab0a3269a5dc68597c747cb1ceff67e2398d9bf1f4e3b5fd49e4c9a53d2cd",
+    "priorC12BranchError": "Hành động sai: {\"from\":\"a4\",\"to\":\"a5\"}",
+    "payloadHasCardRules": false,
+    "payloadHasDecks": false,
+    "weatherlessControl": {
+      "v": 2,
+      "moves": [
+        {
+          "from": "e2",
+          "to": "e3"
+        },
+        {
+          "from": "h7",
+          "to": "h6"
+        },
+        {
+          "from": "g2",
+          "to": "g4",
+          "via": "double"
+        }
+      ],
+      "oldVsNewSHA256": [
+        "04bceac60c3e4690052e2434707dbdbe8e99040ff2790c86d090bf62dee01158",
+        "04bceac60c3e4690052e2434707dbdbe8e99040ff2790c86d090bf62dee01158"
+      ],
+      "matching": true
+    },
+    "oldCommit": "3ee0e95",
+    "candidate": "7033b55",
+    "seed": 8,
+    "firstWeatherDivergence": {
+      "ply": 11,
+      "old": {
+        "skill": "chill",
+        "at": 19,
+        "squares": [
+          37,
+          28,
+          52
+        ]
+      },
+      "new": {
+        "skill": "snow",
+        "at": 19,
+        "squares": [
+          37,
+          28,
+          52
+        ]
+      }
+    },
+    "firstUnreplayable": 23,
+    "oldFinal": {
+      "turn": "b",
+      "weather": {
+        "kind": "ice",
+        "rng": 567894481,
+        "ply": 23,
+        "next": null,
+        "warn": 8,
+        "plan": null,
+        "pending": null,
+        "tiles": [
+          {
+            "skill": "chill",
+            "squares": [
+              37,
+              28,
+              52
+            ],
+            "left": 6
+          },
+          {
+            "skill": "wall",
+            "squares": [
+              28,
+              51,
+              15
+            ],
+            "left": 7
+          }
+        ],
+        "burned": 0,
+        "fallen": 0,
+        "lost": null
+      },
+      "board": [
+        null,
+        "b1",
+        "c1",
+        "d1",
+        "e1",
+        null,
+        null,
+        "h1",
+        null,
+        "b2",
+        "c2",
+        null,
+        "g1",
+        "f2",
+        null,
+        "h2",
+        "a1",
+        null,
+        null,
+        "d2",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "g2",
+        null,
+        "a2",
+        null,
+        "c7",
+        "d7",
+        null,
+        "e2",
+        null,
+        null,
+        null,
+        "d8",
+        null,
+        null,
+        null,
+        "e7",
+        "f7",
+        "h7",
+        "a7",
+        "b7",
+        null,
+        "c8",
+        null,
+        null,
+        "g7",
+        null,
+        "a8",
+        "b8",
+        null,
+        "e8",
+        null,
+        "f8",
+        "g8",
+        "h8"
+      ]
+    },
+    "currentReplayError": "Hành động sai: {\"from\":\"a4\",\"to\":\"a5\"}",
+    "newGateTiles": [
+      {
+        "skill": "snow",
+        "squares": [
+          37
+        ],
+        "left": 7
+      },
+      {
+        "skill": "snow",
+        "squares": [
+          28
+        ],
+        "left": 7
+      },
+      {
+        "skill": "snow",
+        "squares": [
+          52
+        ],
+        "left": 7
+      },
+      {
+        "skill": "wall",
+        "squares": [
+          51,
+          15,
+          32
+        ],
+        "left": 8
+      }
+    ],
+    "saved": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "seed": 8,
+      "moves": [
+        {
+          "from": "e2",
+          "to": "e3"
+        },
+        {
+          "from": "h7",
+          "to": "h6"
+        },
+        {
+          "from": "g2",
+          "to": "g4",
+          "via": "double"
+        },
+        {
+          "from": "c7",
+          "to": "c5",
+          "via": "double"
+        },
+        {
+          "from": "f1",
+          "to": "a6"
+        },
+        {
+          "from": "d8",
+          "to": "b6"
+        },
+        {
+          "from": "e3",
+          "to": "e4"
+        },
+        {
+          "from": "d7",
+          "to": "d6"
+        },
+        {
+          "from": "d2",
+          "to": "d3"
+        },
+        {
+          "from": "b6",
+          "to": "a6"
+        },
+        {
+          "from": "a2",
+          "to": "a4",
+          "via": "double"
+        },
+        {
+          "from": "c8",
+          "to": "d7"
+        },
+        {
+          "from": "e1",
+          "to": "f1"
+        },
+        {
+          "from": "f7",
+          "to": "f5",
+          "via": "double"
+        },
+        {
+          "from": "e4",
+          "to": "f5",
+          "via": "bash"
+        },
+        {
+          "from": "a6",
+          "to": "b6"
+        },
+        {
+          "from": "f1",
+          "to": "e1"
+        },
+        {
+          "from": "d6",
+          "to": "d5"
+        },
+        {
+          "from": "a1",
+          "to": "a3"
+        },
+        {
+          "from": "e8",
+          "to": "d8"
+        },
+        {
+          "from": "g1",
+          "to": "e2"
+        },
+        {
+          "from": "e7",
+          "to": "f6",
+          "via": "bash"
+        },
+        {
+          "from": "a4",
+          "to": "a5"
+        }
+      ]
+    }
+  },
+  {
+    "oldReplayedCount": 29,
+    "oldGoldenSHA256": "e4800ff3c7c8f5f6cca03c734141151af0b43ea61f0b42f95d5b8e9fa60fc400",
+    "modernPrefixHash": "34e47aa866f184640bae40f6b9d96b473cabf5f5c195434954d22f6b8cc34815",
+    "oldPrefixHash": "694eead7d195b49eaa36512049ac0aa325608be90a200e15552cb1861ce36557",
+    "priorC12BranchError": "Hành động sai: {\"from\":\"a3\",\"to\":\"a4\"}",
+    "payloadHasCardRules": false,
+    "payloadHasDecks": false,
+    "weatherlessControl": {
+      "v": 2,
+      "moves": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "e2",
+          "to": "e3"
+        }
+      ],
+      "oldVsNewSHA256": [
+        "7c7e56592dc1185d634e804d653a3c26e2afc11fe3e218a082a1b9da3948be9e",
+        "7c7e56592dc1185d634e804d653a3c26e2afc11fe3e218a082a1b9da3948be9e"
+      ],
+      "matching": true
+    },
+    "oldCommit": "3ee0e95",
+    "candidate": "7033b55",
+    "seed": 9,
+    "firstWeatherDivergence": {
+      "ply": 12,
+      "old": {
+        "skill": "chill",
+        "at": 20,
+        "squares": [
+          45,
+          43,
+          16
+        ]
+      },
+      "new": {
+        "skill": "snow",
+        "at": 20,
+        "squares": [
+          45,
+          43,
+          16
+        ]
+      }
+    },
+    "firstUnreplayable": 29,
+    "oldFinal": {
+      "turn": "b",
+      "weather": {
+        "kind": "ice",
+        "rng": 567894482,
+        "ply": 29,
+        "next": null,
+        "warn": 8,
+        "plan": null,
+        "pending": null,
+        "tiles": [
+          {
+            "skill": "chill",
+            "squares": [
+              45,
+              43,
+              16
+            ],
+            "left": 1
+          },
+          {
+            "skill": "wall",
+            "squares": [
+              43,
+              17,
+              58
+            ],
+            "left": 2
+          }
+        ],
+        "burned": 0,
+        "fallen": 0,
+        "lost": null
+      },
+      "board": [
+        null,
+        "b1",
+        "c1",
+        null,
+        "d1",
+        "e1",
+        "g1",
+        "h1",
+        "a1",
+        "b2",
+        "c2",
+        "d2",
+        null,
+        null,
+        null,
+        "h2",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "g2",
+        null,
+        "a2",
+        null,
+        "c7",
+        null,
+        "e2",
+        "f2",
+        null,
+        null,
+        null,
+        "f1",
+        null,
+        null,
+        null,
+        "e7",
+        null,
+        null,
+        "a7",
+        null,
+        null,
+        "d7",
+        null,
+        null,
+        "c8",
+        "h7",
+        null,
+        "b7",
+        "d8",
+        "b8",
+        null,
+        "f7",
+        "g7",
+        null,
+        "a8",
+        null,
+        null,
+        "e8",
+        null,
+        "f8",
+        "g8",
+        "h8"
+      ]
+    },
+    "currentReplayError": "Hành động sai: {\"from\":\"a3\",\"to\":\"a4\"}",
+    "newGateTiles": [
+      {
+        "skill": "snow",
+        "squares": [
+          45
+        ],
+        "left": 2
+      },
+      {
+        "skill": "snow",
+        "squares": [
+          43
+        ],
+        "left": 2
+      },
+      {
+        "skill": "snow",
+        "squares": [
+          16
+        ],
+        "left": 2
+      },
+      {
+        "skill": "chill",
+        "squares": [
+          17,
+          58,
+          8
+        ],
+        "left": 5
+      }
+    ],
+    "saved": {
+      "v": 3,
+      "white": {
+        "c2": [
+          "boom"
+        ],
+        "d2": [
+          "zombie"
+        ],
+        "e2": [
+          "bash"
+        ],
+        "f2": [
+          "break"
+        ],
+        "e1": [
+          "quick"
+        ],
+        "d1": [
+          "shield"
+        ],
+        "a1": [
+          "castle"
+        ],
+        "b1": [
+          "jump"
+        ]
+      },
+      "black": {
+        "c7": [
+          "boom"
+        ],
+        "d7": [
+          "zombie"
+        ],
+        "e7": [
+          "bash"
+        ],
+        "f7": [
+          "break"
+        ],
+        "e8": [
+          "quick"
+        ],
+        "d8": [
+          "shield"
+        ],
+        "a8": [
+          "castle"
+        ],
+        "b8": [
+          "jump"
+        ]
+      },
+      "seed": 9,
+      "moves": [
+        {
+          "from": "a2",
+          "to": "a3"
+        },
+        {
+          "from": "a7",
+          "to": "a6"
+        },
+        {
+          "from": "e2",
+          "to": "e3"
+        },
+        {
+          "from": "d7",
+          "to": "d6"
+        },
+        {
+          "from": "f1",
+          "to": "d3"
+        },
+        {
+          "from": "c8",
+          "to": "h3"
+        },
+        {
+          "from": "f2",
+          "to": "f4",
+          "via": "double"
+        },
+        {
+          "from": "c7",
+          "to": "c5",
+          "via": "double"
+        },
+        {
+          "from": "d3",
+          "to": "e2"
+        },
+        {
+          "from": "e7",
+          "to": "e6"
+        },
+        {
+          "from": "e1",
+          "to": "f1"
+        },
+        {
+          "from": "h3",
+          "to": "f5"
+        },
+        {
+          "from": "e2",
+          "to": "d3"
+        },
+        {
+          "from": "d8",
+          "to": "e7"
+        },
+        {
+          "from": "g2",
+          "to": "g3"
+        },
+        {
+          "from": "e7",
+          "to": "c7"
+        },
+        {
+          "from": "d1",
+          "to": "e1"
+        },
+        {
+          "from": "e8",
+          "to": "d8"
+        },
+        {
+          "from": "e1",
+          "to": "d1"
+        },
+        {
+          "from": "h7",
+          "to": "h6"
+        },
+        {
+          "from": "a1",
+          "to": "a2"
+        },
+        {
+          "from": "b8",
+          "to": "d7"
+        },
+        {
+          "from": "e3",
+          "to": "e4"
+        },
+        {
+          "from": "f5",
+          "to": "g6"
+        },
+        {
+          "from": "d3",
+          "to": "b5"
+        },
+        {
+          "from": "e6",
+          "to": "f5",
+          "via": "bash"
+        },
+        {
+          "from": "d1",
+          "to": "e1"
+        },
+        {
+          "from": "c5",
+          "to": "c4"
+        },
+        {
+          "from": "a3",
+          "to": "a4"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,77 @@
+{
+  "C12": {
+    "rows": 5000,
+    "observed_post_action_states": 0,
+    "initial": {
+      "allow-mate": 1000,
+      "deny": 1000,
+      "allow-live": 3000
+    },
+    "outcome": {
+      "checkmate": 1118,
+      "cap": 2232,
+      "insufficient": 1330,
+      "fifty": 194,
+      "threefold": 46,
+      "stalemate": 80
+    },
+    "actions": 559224,
+    "handoffs": 556224,
+    "first_two_actions_or_fewer": 1000,
+    "unexpected": 0,
+    "teleport_events": 0,
+    "insufficient_while_open": 0,
+    "different_mirrors": 0,
+    "distinct_traces": 3958
+  },
+  "C13": {
+    "rows": 5000,
+    "observed_post_action_states": 11498,
+    "initial": {
+      "insufficient": 2000,
+      "live": 2000,
+      "fifty": 1000
+    },
+    "outcome": {
+      "insufficient": 3996,
+      "fifty": 1002,
+      "stalemate": 2
+    },
+    "actions": 16522,
+    "handoffs": 16522,
+    "first_two_actions_or_fewer": 3000,
+    "unexpected": 0,
+    "teleport_events": 96,
+    "insufficient_while_open": 0,
+    "different_mirrors": 0,
+    "distinct_traces": 1898
+  },
+  "maximum_accepted_actions": 160,
+  "runtime": "7033b55d910241110c26567e7fc1e34aa8a5b473",
+  "tsv_sha256": "ef50c9c07ef2b1b77c6b4a1baebfb226e5e044648b38b8df3b9ff49d188ddc8a",
+  "archives": {
+    "games-0000-2499.tsv.gz": {
+      "rows": 2500,
+      "bytes_gz": 501938,
+      "sha256_tsv": "e1be9587f4d95afa898c7dc61765c19236c2e53d4cb63383644ffb27785af88c",
+      "sha256_gz": "23bcc133d5442746bb1a4d820998288868b1aec82c7cc2f79d2a9c7ef3e1c9c3"
+    },
+    "games-2500-4999.tsv.gz": {
+      "rows": 2500,
+      "bytes_gz": 502080,
+      "sha256_tsv": "a7e884f7fbefdec2a81402d4f97193ac43889aa673f8d23af1f832e9a8a311b3",
+      "sha256_gz": "aea2afb2391ac635a9df781e7a91841ebb4ae02321d3411102ef09f81686a21c"
+    },
+    "games-5000-9999.tsv.gz": {
+      "rows": 5000,
+      "bytes_gz": 76263,
+      "sha256_tsv": "39c9d97eb150e80fa4eec287175ec6a44d5faea0afbb4b0a5cea80592398e072",
+      "sha256_gz": "3c786135267325a2d72ec08324875a4bf40e5a0802b34dc66d01e09387a381d1"
+    }
+  },
+  "sample_replays": {
+    "strategy": "IDs 0,499,...,9980, separate processes; per-row byte match",
+    "matched": 21,
+    "of": 21
+  }
+}

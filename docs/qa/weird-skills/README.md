@@ -27,3 +27,6 @@ Cập nhật 18/12/2026 (UTC+7). Đây là **nhánh báo cáo**, không phải b
 ### Cột Lửa và Đá Lở
 - [Hai kỹ năng thứ ba: luật đã chạy, kết quả đối chứng và hồ sơ tái hiện](evidence/cot-lua-da-lo-5b55afa/README.md) · bản nháp riêng, không đổi lịch tự động hoặc web.
 - [Cột Lửa: giảm Cháy thường từ lượt phe thứ 11](evidence/cot-lua-luot-11-c73e793/README.md) · sửa riêng mốc hết Bỏng Suy Giảm; đối chứng 5.000 ván trên đúng seed cũ.
+
+### QA sau bàn giao spec 18/12
+- [10.000 ván C12/C13, đối chứng Dịch Bệnh/Force Castle, cổng chồng kích hoạt và save cũ](evidence/qa-post-handoff-7033b55/README.md) · runtime `7033b55`; kèm nước tái hiện, phân biệt lỗi luật, lỗi tương thích và các ca đạt.

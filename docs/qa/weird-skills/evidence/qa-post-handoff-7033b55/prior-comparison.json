@@ -1,0 +1,14 @@
+{
+  "directed": {
+    "count": 32,
+    "prior_e66b78f": "cc074d9138ba8352e3d93c46fe32cec82af4b9731eb24ceb0e4761004eb4ae92",
+    "runtime_7033b55": "cc074d9138ba8352e3d93c46fe32cec82af4b9731eb24ceb0e4761004eb4ae92",
+    "identicalRows": 32
+  },
+  "disease-fc": {
+    "count": 40,
+    "prior_e66b78f": "e03983f8c1d829c735473b964e6b722e11d271b4a977c8183207e654d208002f",
+    "runtime_7033b55": "e03983f8c1d829c735473b964e6b722e11d271b4a977c8183207e654d208002f",
+    "identicalRows": 40
+  }
+}
