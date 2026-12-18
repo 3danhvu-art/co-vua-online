@@ -1,0 +1,15 @@
+Repository: 3danhvu-art/co-vua-online
+Branch: reports/gate01
+Assignment and initial reporting HEAD: 8c5ba12997befe98859a8c675029fe077d10c714
+Initial reporting tree: f6e0fcbb28432254d2eb206461fb98ff7fa9e437
+Section: reports/public-progress.md, QA 18-12-2026 N
+Target QA Web K1 tree: 29b7207c1abb4fc0e5f5de3275ba73ae755785e2
+Target QA DB34 tree: 80a38eae8251ca3435fd6af0d0e383e0adc9836c
+GoTrue tag v2.199.0 resolves to 0725a1d90cd9fbbb2a26f3baf18afd400a436f66.
+No product tree was changed or application/real services run by Web. QA-only gateway guard is not an integration release.
+Early QA guard: bc0f929118d67a609b6aa6cd7a67c79730bdd65c
+Guard SHA-256 e3d4547e7240fc6f556d7265093cd58eb83446e31be02508e03b81b938773207.
+Unit fixture SHA-256 89f56af30dc9ec7a41bfcbcb8adc6d5941e84472aa14728b899b481bc2f86595.
+Node 22.24.0; one standalone isolated guard suite, local loopback only, no IPv4 routes; no real application or service.
+Historical main ref 6079986e564e3c475c0de917c79f7b83322b1673; security/hardening 6ba0e71b3dfab25d5df29201c4aead58c51c7d82.
+Separate native baseline APP-N1: b6756514e979fd5ddea90a71d8ab94895edf92e5, without WEB-N1 guard. Coordinator early status at 9eaeebe keeps same QA N constraints.

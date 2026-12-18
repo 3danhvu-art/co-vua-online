@@ -1,0 +1,6 @@
+scope	scenario	status	limit	evidence
+WEB-N1	Ba thao tác HTTP	PASS_MOCK 33/33	Bộ test giả, không native	n1-cases.tsv
+WEB-N1	Nghiệm thu cổng HTTP với dịch vụ thật	BLOCKED / NOT RUN	Chưa xác minh nguồn đọc quyền và hiệu lực phiên thực	n1-wiring.md
+WEB-N2	Hợp đồng biên nhận và thu hồi theo lứa	STATIC REVIEW	Không tương đương mô hình M; dịch vụ NOT RUN	web-n2-matrix.tsv
+REC-09	Bằng chứng QA K	FAIL lịch sử	Phiên cũ còn đọc mới +33,474 giây từ đổi; mốc ACK/cận trên chưa biết	web-n2.md
+APP-N1/N2	Lượt độc lập	OUT OF WEB SCOPE	Không dùng bộ giả chứng minh quyền dịch vụ hoặc điều phối App	report.md

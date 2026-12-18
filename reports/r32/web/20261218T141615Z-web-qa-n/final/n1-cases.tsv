@@ -1,0 +1,34 @@
+case	scope_label	status	layer
+1	allow read; original GET/query and headers unchanged	PASS_MOCK	standalone guard / synthetic adapters
+2	allow save; original POST/query/headers and body unchanged	PASS_MOCK	standalone guard / synthetic adapters
+3	allow read-only inbox RPC over POST	PASS_MOCK	standalone guard / synthetic adapters
+4	same-origin read may omit Origin; host and identity still required	PASS_MOCK	standalone guard / synthetic adapters
+5	unscoped public/Auth and worker paths are not forwarded here	PASS_MOCK	standalone guard / synthetic adapters
+6	unlisted method on learning is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+7	unlisted method on inbox is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+8	near-match target is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+9	absolute-form target is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+10	alternate RPC and settlement are not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+11	wrong browser origin is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+12	wrong host is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+13	missing bearer is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+14	ambiguous header is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+15	routing override is not forwarded	PASS_MOCK	standalone guard / synthetic adapters
+16	missing active lookup is blocked even if /user would succeed	PASS_MOCK	standalone guard / synthetic adapters
+17	missing identity lookup is blocked	PASS_MOCK	standalone guard / synthetic adapters
+18	unverified identity is blocked	PASS_MOCK	standalone guard / synthetic adapters
+19	explicitly rejected identity is blocked	PASS_MOCK	standalone guard / synthetic adapters
+20	verification missing a trusted session ID is blocked	PASS_MOCK	standalone guard / synthetic adapters
+21	recovery-only identity stays out of app data	PASS_MOCK	standalone guard / synthetic adapters
+22	inactive session does not read	PASS_MOCK	standalone guard / synthetic adapters
+23	inactive session does not save	PASS_MOCK	standalone guard / synthetic adapters
+24	inactive session does not call inbox	PASS_MOCK	standalone guard / synthetic adapters
+25	state for different owner is blocked	PASS_MOCK	standalone guard / synthetic adapters
+26	state for different session is blocked	PASS_MOCK	standalone guard / synthetic adapters
+27	existing row without current policy is not sufficient	PASS_MOCK	standalone guard / synthetic adapters
+28	state interruption is blocked with a generic response	PASS_MOCK	standalone guard / synthetic adapters
+29	unknown active state result is blocked	PASS_MOCK	standalone guard / synthetic adapters
+30	timeout and later positive response do not forward	PASS_MOCK	standalone guard / synthetic adapters
+31	late request metadata change causes no forward	PASS_MOCK	standalone guard / synthetic adapters
+32	no cached allow after loss of state; B and freshly logged-in A still allowed	PASS_MOCK	standalone guard / synthetic adapters
+33	failed forwarding does not retry a save	PASS_MOCK	standalone guard / synthetic adapters

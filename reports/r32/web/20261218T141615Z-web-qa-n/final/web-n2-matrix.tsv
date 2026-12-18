@@ -1,0 +1,6 @@
+case	check	evidence_level	finding	required_next
+N2-01	M1 tra tác dụng theo lần đổi	STATIC GAP	Update có giao dịch nhưng không có biên nhận tra cứu theo thao tác; mất phản hồi giữ chưa rõ	Không đổi lại, không tra bằng global; cần nguồn hậu commit có correlation đã duyệt
+N2-02	M1 kết thúc theo lứa cũ	STATIC GAP	Global xóa các phiên của chủ tại lúc thực thi, gồm phiên mới nếu có	Không phát lại khi mơ hồ; cần thu hồi ràng buộc đúng phiên cũ
+N2-03	ACK muộn vs lệnh muộn	STATIC MECHANISM	204 không có trật tự quan sát so với lúc cấp phiên mới; vắng ACK không nói chưa commit	Đối soát chỉ bằng nguồn có thẩm quyền; không dùng 204 làm kết luận các luồng mất quyền
+N2-04	Kết thúc chỉ phiên recovery	CONDITIONAL DESIGN	Scope hẹp phụ thuộc binding phiên đã xác minh; dọn local không đủ	Không dùng phiên mới, không áp hoặc thử bản sửa ở N
+N2-05	REC-09 toàn hệ thống	FAIL HISTORY / NOT RUN NEW	Giữ bằng chứng K; không có bằng chứng mới của dịch vụ về toàn hệ thống	Cần phê duyệt ứng viên và kiểm từng bề mặt; giữ quyền A mới và B
