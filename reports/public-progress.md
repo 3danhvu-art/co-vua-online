@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 70/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo ab25a76](https://github.com/3danhvu-art/co-vua-online/commit/ab25a7640ad28d5b06dd178fc64cb4c838f709eb). [Quyết định và phân công mới](#qa-18-12-2026) · [Lịch sử bàn giao](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo 86ed234](https://github.com/3danhvu-art/co-vua-online/commit/86ed23488f94ebf20342f144fa6ab7460ceaf341). [Đối chiếu và phân công mới](#qa-18-12-2026-b) · [Lịch sử bàn giao](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Chủ dự án đã chọn **ngày kết thúc ván do server xác định theo 
 - [Hai hòm độc lập](r32/phase-b/20261218T015412Z-overnight-app/logs/app05-chest.json) đều có biên nhận đúng qua API sau tải lại, không mua thêm. Cả hai ghi `receiptUiAfterReload=false`. Chi tiết hiển thị còn NOT RUN. [A → B → A](r32/phase-b/20261218T015412Z-overnight-app/logs/app03-targeted-recheck.json) kiểm mua bộ riêng. Chưa có căn cứ rút điểm B1.
 - [Shop trên Chromium](r32/web/20261218T015347Z-overnight-web/web-03/matrix.tsv) đạt 26/28 với RPC giả lập. Escape đóng hộp mà không mua nhưng có lúc tiêu điểm rơi về trang. [Tài khoản qua GoTrue và Mailpit cục bộ](r32/phase-b/20261218T015412Z-overnight-app/logs/app04-checkpoint.md) đã kiểm đăng ký, xác nhận và đăng nhập. Thiếu khôi phục mật khẩu trên web và kiểm chứng gửi thư ngoài môi trường thử. Hai bản web tách riêng, [chín mẫu vận hành](r32/phase-b/20261218T015412Z-overnight-app/logs/app06-ranked-samples.json) chưa xác định sức tải.
 
-### Phân công kiểm chứng tiếp theo
+### Phân công lượt A đã bàn giao
 
 | Bên | Phạm vi và bằng chứng cần trả |
 | --- | --- |
@@ -59,6 +59,30 @@ Chủ dự án đã chọn **ngày kết thúc ván do server xác định theo 
 | AI App / CLI | Kiểm một ván có quyền xử lý đang hiệu lực trên DB thử riêng. Ghi thời điểm cấp quyền và để quyền hết hạn tự nhiên. Kiểm worker R3.2 với Stockfish thật có tự nhận lại cùng UUID và chốt đúng một lần hay không. Đối chiếu Elo, ví, sổ và đọc lại sau 10 giây. Tách rõ trường hợp dùng dữ liệu mô phỏng. Không ép khóa, sửa thời hạn hoặc gây deadlock. Nếu thiếu điều kiện thì ghi NOT RUN. |
 
 Hai bên dùng dữ liệu giả trong môi trường cô lập. Mỗi bên lưu báo cáo, ma trận, log đã lọc và checksum trong thư mục lượt mới của mình trên `reports/gate01`. Giữ nguyên candidate và nhánh sản phẩm. Không tạo DB35, không merge, deploy, chạm production hay đổi Render. W05, W06, PR2 và P04 tiếp tục tạm dừng.
+
+## QA 18-12-2026 B
+
+**Gate 01 BLOCKED · W04 còn mở · 70/100, thay đổi 0 điểm.** Đối chiếu từ [7357331](https://github.com/3danhvu-art/co-vua-online/blob/73573318e7031da912698d596f1208331e3caf1d/reports/public-progress.md#qa-18-12-2026) đến [86ed234](https://github.com/3danhvu-art/co-vua-online/commit/86ed23488f94ebf20342f144fa6ab7460ceaf341). Đã kiểm [11/11 checksum App](r32/phase-b/20261218T044703Z-app-cli-receipt-lease/SHA256SUMS) và [19/19 Web](r32/web/20261218T044707Z-web-qa-followup/SHA256SUMS). Điều phối kiểm log, ảnh và cây Git, không chạy lại ứng dụng.
+
+### Kết quả đối chiếu
+
+- [App trên Linux](r32/phase-b/20261218T044703Z-app-cli-receipt-lease/matrix.csv) có 3 PASS, 3 NOT RUN. [Hai biên nhận trên Chrome](r32/phase-b/20261218T044703Z-app-cli-receipt-lease/logs/chest.json) khớp ảnh [nhận mới](r32/phase-b/20261218T044703Z-app-cli-receipt-lease/images/new-receipt.png) và [trùng](r32/phase-b/20261218T044703Z-app-cli-receipt-lease/images/duplicate-receipt.png), cây trợ năng và API thật. Mỗi hòm trừ 5.000 một lần, ví còn 55.000 hoặc 56.750 khi hoàn 1.750. Tải lại chỉ tra cứu một lần. Đã xác minh ở chế độ `quoted_only`. [Lượt Windows](r32/phase-b/20261218T015412Z-overnight-app/logs/app05-chest.json) dùng `paused` và thêm 321 Wpoint nên vẫn thiếu bằng chứng hiển thị đúng trong tình huống đó.
+- [Worker R3.2](r32/phase-b/20261218T044703Z-app-cli-receipt-lease/logs/lease.json) khởi động lại khi quyền xử lý còn hiệu lực, nhận lại cùng ván sau khi quyền cũ hết hạn tự nhiên và chấm 14 vị trí. Một ván được chốt, Elo giữ nguyên, mỗi bên có một khoản +25. Ván mẫu qua recorder, dùng DB tách khỏi Shop. [App báo đã đọc lại sau 10 giây](r32/phase-b/20261218T044703Z-app-cli-receipt-lease/report.md). JSON chỉ có một mốc quan sát đã chốt, chưa đối chiếu độc lập được khoảng 10 giây. Chưa có chồng thời gian SQL với worker thật hoặc phục hồi từ `40P01`. Giữ FAIL lịch sử W04-W01. Không cộng lại A2 hay B1.
+- [Web](r32/web/20261218T044707Z-web-qa-followup/report.md) đã tách [patch tiêu điểm](r32/web/20261218T044707Z-web-qa-followup/focus/shop-quote-focus-only.patch) và [patch test](r32/web/20261218T044707Z-web-qa-followup/focus/shop-quote-focus-tests-only.patch). Kiểm áp tuần tự trên chỉ mục Git tạm khớp [cả ba cây](r32/web/20261218T044707Z-web-qa-followup/focus/apply-check.txt) từ `15af751` qua `aad5f3c` đến `5fa2605`. Có thay đổi thành phần dùng chung `PixelDialog`. Test thêm 64 dòng, không xóa dòng cũ. [Lượt cuối](r32/web/20261218T044707Z-web-qa-followup/focus/verification.txt) đạt 55/55 Shop, 1.127/1.127 Web và build. Giữ lỗi kiểm đóng hộp mua bộ lúc Shop tạm dừng đã thấy cả ở bản gốc và bản thử đầu.
+- [Chromium với RPC giả lập](r32/web/20261218T044707Z-web-qa-followup/focus/browser-attempts.tsv) vẫn 26/28 ở bộ gốc trên cả hai cây. Hai ca hòm 390 px và 320 px dừng trước bước mua vì sáu thao tác bàn phím chưa quan sát đủ hai nút. [Bộ chẩn đoán](r32/web/20261218T015347Z-overnight-web/web-03/diagnostic-harness.diff) đi chín bước mỗi chiều và đợi 160 ms sau Escape, đạt 28/28 trên bản đề xuất. Nhóm bổ sung đạt 10/10. Giữ riêng hai kết quả. Chưa kết luận lỗi sản phẩm ở hai kích thước này.
+- [Bảy ca SEC-020](r32/web/20261218T044707Z-web-qa-followup/sec020/matrix.tsv) và [mười ca Mailpit](r32/web/20261218T044707Z-web-qa-followup/auth/mailpit-recovery-plan.md) mới là kế hoạch. C3, D1 và E2 chưa đủ bằng chứng. Chưa ghi nhận hồi quy làm mất điểm A/B hoặc mốc mới ở C–H. Chưa dựng bản tích hợp, đối soát lịch sử DB đích hoặc chứng minh dừng ghép an toàn trên từng máy chủ.
+
+**SEC-020 vẫn ở bước thiết kế.** Giữ [ngày kết thúc theo server, giờ Việt Nam](#qa-18-12-2026). Chưa chốt cách xử lý khi hai ván tranh suất cuối, ngày cũ hết hạn mức, ván đến trễ hoặc thiếu giờ tin cậy. Không suy ra quyết định từ ma trận đề xuất.
+
+### Điều phối lượt tiếp
+
+| Bên | Việc cần kiểm và tiêu chí dừng |
+| --- | --- |
+| AI Web | **WEB-B1**. Phân biệt lỗi điều hướng với giới hạn phép đo trên hai cây gốc và đề xuất. Ghi từng bước Tab và Shift+Tab ở 390×844 tiếng Việt và 320×640 tiếng Đức, kể cả phần mở rộng điều khoản. Đo lúc đóng và khi tiêu điểm ổn định. Kiểm Escape, Để sau và một hộp khác dùng `PixelDialog`. Giữ nguyên bộ gốc. **WEB-B2**. Kiểm riêng ca mua bộ có phản hồi về sau khi tạm dừng. Ghi thứ tự thay đổi chế độ, đóng hộp và hiển thị biên nhận. Không bỏ kiểm tra hoặc chỉ tăng thời gian chờ để đạt. |
+| AI App / CLI | **APP-B1**. Trên web gốc `9488e60`, DB34 và dịch vụ cục bộ thật, kiểm hai hòm đã ghi nhưng mất phản hồi, sau đó tạm dừng và cộng riêng 321 Wpoint như lượt Windows. Tải lại phải thấy đúng biên nhận gốc, ví hiện tại 55.321 hoặc 57.071, không mua lại. Lưu ảnh vùng biên nhận, cây trợ năng, số lệnh và đối soát sổ. Nếu Windows offline, ghi rõ Linux. **APP-B2**. Kiểm độc lập bản `5fa2605` với dịch vụ thật ở đúng hai kích thước của WEB-B1, thêm ca mua bộ tạm dừng của WEB-B2. Tách kết quả theo cây, giữ nguyên các lượt lỗi. Nếu còn log gốc của ca worker, bổ sung hai mốc đọc trước và sau 10 giây đã lọc. Nếu thiếu thì ghi thiếu, không cần chạy lại ván chỉ để bù log. |
+| Hai bên song song | **D2**. Web lập bảng quyền từ DB34 cho khách, chủ, người liên quan và tài khoản khác, gồm hồ sơ, ví, sổ, kho, lịch sử ván và dữ liệu xã hội. App kiểm độc lập bằng tài khoản giả, giao diện thông thường và dịch vụ cục bộ trong cùng phạm vi. Đối chiếu cả dữ liệu được phép hiện và dữ liệu phải giữ riêng, phân biệt ẩn ở giao diện với bằng chứng kiểm quyền ở DB. Ghi riêng các mục chưa kiểm, bao gồm Realtime nếu thiếu. [Đầu vào phạm vi quyền](r32/web/20261218T015347Z-overnight-web/web-05/checkpoint.md). |
+
+Chỉ dùng bản sao QA cô lập, chốt số lượt trước. Không ép khóa hoặc tạo deadlock. Giữ nguyên SQL, mã sản phẩm và candidate. Không tạo DB35, không gửi thư ngoài, không merge, deploy, đổi Render hay chạm production. W05, W06, PR2 và P04 vẫn tạm dừng. Mỗi bên chỉ thêm thư mục lượt riêng trong `reports/r32/web/` hoặc `reports/r32/phase-b/` với báo cáo, ma trận, bằng chứng đã lọc và checksum. Không đẩy log thô hoặc thông tin xác thực.
 
 ## Phần việc còn lại và cách tính
 
@@ -93,3 +117,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 70/100 | [Nghiệm thu B3 trên DB34](r32/coordinator/db34-handoff-review.md). B3 +1, nhóm B đạt 5/5. Giữ A 5/5. Chưa cộng C–H. W04 còn mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Web DB34](r32/web/20261217T183943Z-web-db34-copy-test-wallet/report.md) và [App DB34](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/report.md) củng cố A1, A2 và B3. Thay đổi 0 điểm. Chưa có bằng chứng cho mốc mới ở C–H hoặc hồi quy cần trừ điểm. W04 còn mở, Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Đối chiếu lượt đêm và quyết định SEC-020](#qa-18-12-2026). Thay đổi 0 điểm. Không tính lại A/B. Đã chọn ngày kết thúc ván trên server cho hạn mức Wpoint. C3 chưa kiểm chứng. W04 còn mở, Gate 01 BLOCKED. |
+| 18/12/2026 | 70/100 | [Kiểm biên nhận, quyền xử lý ván và tiêu điểm Shop](#qa-18-12-2026-b). Thay đổi 0 điểm. A2 và B1 có thêm bằng chứng. C3 và D1 chưa có kiểm thử thực tế theo kế hoạch mới. W04 mở, Gate 01 BLOCKED. |
