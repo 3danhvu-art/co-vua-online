@@ -19,7 +19,9 @@
 
 **Đã duyệt:** [Khung cảnh báo thời tiết cũ V3](https://github.com/3danhvu-art/co-vua-online/tree/4a608ea5e75f458bc650e4b3fa44fb8ae7c17e63/docs/previews/khung-o-thoi-tiet-cu-v3) cho sáu kỹ năng. Khung bám đúng cạnh ô; Sụp Đổ dùng mép đất sứt với tông của hố thật. Mốc lượt giữ nguyên.
 
-**Đang làm:** Động Đất V1 và Băng Lạnh V1 đã có bản xem thử 25 FPS, chưa duyệt hay tích hợp. Động Đất ưu tiên lực chấn động, giữ bàn ổn định và phân biệt Choáng/Suy Yếu; Băng Lạnh bám ô, không bám vào quân khi rời ô. Thẻ bài vẫn làm sau phần thời tiết.
+**Đã duyệt:** [Động Đất V2](https://github.com/3danhvu-art/co-vua-online/tree/2c1a49f91a71ce43aef30f5a361f0fc5c313e6fd/docs/previews/dong-dat-v2) thêm rung nhẹ khi ô đang hoạt động giữa lượt, giữ cú giật mạnh khi qua lượt. [Băng Lạnh V2](https://github.com/3danhvu-art/co-vua-online/tree/b2a3a09fe850daf1ff5ea873e0d8211093c4189a/docs/previews/bang-lanh-v2) có tinh thể níu chân, gãy tại ô gốc khi rời ô. Cả hai chỉ lưu mẫu, chưa tích hợp.
+
+**Đang làm:** kỹ năng thứ ba cho từng thời tiết cũ. Bắt đầu Mưa Tuyết (Kỷ Băng Hà); hai kỹ năng còn lại chưa có đặc tả. Thẻ bài vẫn làm sau phần thời tiết.
 
 **Bản chạy kiểm thử luật:** Chưa có ref chạy được xác minh trong repo cho báo cáo mới nhất. [Nhánh QA chỉ lưu báo cáo và fixture](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/README.md). Khi có bản chạy, chạy lại hai ca trong [báo cáo 37c53c0](https://github.com/3danhvu-art/co-vua-online/blob/qa/dot-weird-skills/docs/qa/weird-skills/evidence/draws-phases-37c53c0/README.md): quân thực sự chết vì Dịch Bệnh nhưng đồng hồ 50 nước không đặt lại, và Xe vào Lỗ Sâu ở pha đầu Force Castle nhưng không dịch chuyển khi bỏ nước phụ. Đây là kết quả phía kiểm thử báo trên bản riêng, không phải lỗi đã xác nhận trên web.
 
@@ -38,6 +40,20 @@
 - **Con Bạc:** Cơ bản đi/ăn như Vua 1 ô. Mỗi 5 lượt phe mình roll một lần; mỗi kết quả là một quyền đi riêng, giới hạn tầm đi/ăn/chiếu theo số đã roll. Roll 3 rồi 2 mà chưa dùng thì hai nước thực sự tiếp theo của quân phải dùng 3 rồi 2; không cộng thành 5, không ghi đè. Theo dõi mức tích lũy cuối ván thay vì tự đặt trần hàng chờ.
 
 # 2. Thời tiết
+
+## Kỷ Băng Hà · Mưa Tuyết (kỹ năng 3)
+
+**Luật cho bản thử, 18/12/2026:**
+
+- Chọn ngẫu nhiên 3 vùng **1×1** không chồng nhau, tồn tại **10 lượt chung**. Quân đứng trên tuyết chịu Băng Lạnh. Mỗi lượt của phe sở hữu quân: trong tuyết **+1 Thiếu Nhiệt**, ngoài tuyết **−1** (đáy 0).
+- Đủ 5 Thiếu Nhiệt: xóa Thiếu Nhiệt, đóng băng đúng 1 lượt của phe quân và đặt **Hạ Nhiệt Cấp Tốc = 1**. Không tính cú đóng băng chuyển hóa thêm một stack. Vua không bị đóng băng hay tử trận vì chuỗi này.
+- Khi đã có Cấp Tốc, lần **nhiễm lạnh mới** cộng 1, tối đa một lần mỗi lượt chung. Giữ nguyên nếu chỉ còn hiệu ứng cũ đang duy trì. Cấp Tốc không tự giảm; đạt 3 thì quân chết vì lạnh, mất quân.
+- Lá **Hạ Nhiệt** giữ tác dụng cũ. Chỉ nhánh thật sự áp lạnh được đẩy Cấp Tốc 1 → 2, không tự mở ở 0 và không đẩy 2 → 3. Nhánh chỉ giảm cháy không tính là một lần nhiễm lạnh.
+- Mỗi đợt Kỷ Băng Hà vẫn phát **hai trong ba** kỹ năng. Không tự thêm một lần phát động thứ ba.
+
+**VFX:** Dự báo ba ô → tuyết rơi tại ô, sương níu chân → tinh thể khóa ngắn tại ngưỡng 5 → vết rạn xanh trắng và chỉ báo 1/2 → vỡ lạnh tại sự kiện chết thật. Không đồng nhất với Tường Băng cố định dài lượt, hay với aura thẻ Hạ Nhiệt. Bản xem thử không phải mã chơi.
+
+**Kiểm thử cần chốt:** thứ tự đếm nhịp cuối với hết hạn vùng, xử lý Vua ở ngưỡng 5, nguồn nào được tính là nhiễm lạnh mới và tương tác Thanh Tẩy, Ban Phước, Chống Đỡ/Khiên. Không suy ra rằng một đợt 10 lượt tự chạy đủ cả chuỗi tới tử trận.
 
 ## Hư Không
 
