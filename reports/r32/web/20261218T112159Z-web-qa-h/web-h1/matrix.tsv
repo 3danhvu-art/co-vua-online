@@ -1,0 +1,7 @@
+check	F1a	G	scope
+Original B3 line 732	FAIL	FAIL	Unchanged test; attempted to observe close immediately at pause notice, before release; no reruns.
+First observed pause notice	open; both buy actions disabled	open; both buy actions disabled	Mock and jsdom only; first sampled notice in each run.
+Native open false, named dialog absent before reply	PASS	PASS	Final additive-only test; no timeout increase; one held reply.
+Receipt and refreshed wallet visible after release, pause remains	PASS	PASS	Same first observed DOM sample; no ordering claim between those two within the runtime.
+One intent ID from quote/dispatch through receipt; exactly one V2 call	PASS	PASS	Fixture only; no raw ID or financial row in package.
+Real Auth/PostgREST/DB or Chrome	NOT RUN	NOT RUN	Independent APP-H1 owns that evidence.

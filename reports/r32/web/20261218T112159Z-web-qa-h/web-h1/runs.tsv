@@ -1,0 +1,15 @@
+tree	case	status	exit	runner_summary	duration	shell_seconds	observed
+049c119f3fbc1b60ff2b434370e03a11aed4d9b4	F1a original	FAIL	1	1 failed | 46 skipped (47)	3.06s (transform 42%, environment 35%, import 13%, tests 10%)	3	Hộp xác nhận vẫn hiện khi test kiểm ngay sau thông báo tạm dừng; thất bại trước lệnh nhả phản hồi.
+5ee5afd7fdce0d7b6c19c15bd32e55c3a9384939	G original	FAIL	1	1 failed | 46 skipped (47)	2.89s (transform 46%, environment 30%, import 14%, tests 10%)	3	Hộp xác nhận vẫn hiện khi test kiểm ngay sau thông báo tạm dừng; thất bại trước lệnh nhả phản hồi.
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	PASS	0	1 passed | 47 skipped (48)	2.93s (transform 41%, environment 30%, import 16%, tests 13%)	3	Khóa khi vẫn còn hộp; đóng khi phản hồi còn giữ; sau nhả, biên nhận và ví cùng thấy ở mẫu DOM đầu tiên; một intent/một checkout.
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft tsc	PASS	0	TypeScript --noEmit	n/a	n/a	Không thay cấu hình hay timeout.
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	PASS	0	1 passed | 47 skipped (48)	3.08s (transform 47%, environment 28%, import 13%, tests 11%)	4	Khóa khi vẫn còn hộp; đóng khi phản hồi còn giữ; sau nhả, biên nhận và ví cùng thấy ở mẫu DOM đầu tiên; một intent/một checkout.
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft tsc	PASS	0	TypeScript --noEmit	n/a	n/a	Không thay cấu hình hay timeout.
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	PASS	0	1 passed | 47 skipped (48)	3.76s (transform 43%, environment 32%, import 14%, tests 11%)	4	Khóa khi vẫn còn hộp; đóng khi phản hồi còn giữ; sau nhả, biên nhận và ví cùng thấy ở mẫu DOM đầu tiên; một intent/một checkout.
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft tsc	FAIL	1	TypeScript --noEmit	n/a	n/a	Không thay cấu hình hay timeout.
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	PASS	0	1 passed | 47 skipped (48)	2.90s (transform 41%, environment 33%, import 13%, tests 13%)	4	Khóa khi vẫn còn hộp; đóng khi phản hồi còn giữ; sau nhả, biên nhận và ví cùng thấy ở mẫu DOM đầu tiên; một intent/một checkout.
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft tsc	FAIL	1	TypeScript --noEmit	n/a	n/a	Không thay cấu hình hay timeout.
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	PASS	0	1 passed | 47 skipped (48)	3.12s (transform 43%, environment 31%, import 13%, tests 13%)	4	Khóa khi vẫn còn hộp; đóng khi phản hồi còn giữ; sau nhả, biên nhận và ví cùng thấy ở mẫu DOM đầu tiên; một intent/một checkout.
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final tsc	PASS	0	TypeScript --noEmit	n/a	n/a	Không thay cấu hình hay timeout.
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	PASS	0	1 passed | 47 skipped (48)	3.08s (transform 44%, environment 29%, import 16%, tests 12%)	3	Khóa khi vẫn còn hộp; đóng khi phản hồi còn giữ; sau nhả, biên nhận và ví cùng thấy ở mẫu DOM đầu tiên; một intent/một checkout.
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final tsc	PASS	0	TypeScript --noEmit	n/a	n/a	Không thay cấu hình hay timeout.

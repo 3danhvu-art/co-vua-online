@@ -1,0 +1,5 @@
+phase	tree	source	status	observation
+F1a original	049c119f3fbc1b60ff2b434370e03a11aed4d9b4	src/shop/ShopPage.test.tsx:732:71	FAIL	dialog_present_before_release; did not reach receipt or wallet assertions
+G original	5ee5afd7fdce0d7b6c19c15bd32e55c3a9384939	src/shop/ShopPage.test.tsx:732:71	FAIL	dialog_present_before_release; did not reach receipt or wallet assertions
+F1a supplemental typed draft tsc	88fe03f0ceec966721929387f492f4688c16bfe8	src/shop/ShopPage.test.tsx:807:23	FAIL	TS2339: typed draft tried to call native dialog property through HTMLElement; final checks native open attribute under the same wait.
+G supplemental typed draft tsc	96230643bcb9538d69fb2d28532c375966c2b065	src/shop/ShopPage.test.tsx:807:23	FAIL	TS2339: typed draft tried to call native dialog property through HTMLElement; final checks native open attribute under the same wait.

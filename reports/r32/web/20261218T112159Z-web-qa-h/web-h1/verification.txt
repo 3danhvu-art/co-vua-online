@@ -1,0 +1,19 @@
+authorization_ref=b6bf3ab3dca19cce4507671d5aba1bbb31f8e8c2
+pinned_start_source_commit=19967977a38fafa9b2faffea4bf867ac34eb0462
+shop_test_original_git_blob=373a524e45a380bca7e391b7b42fdca8b92c6d7e
+shop_page_runtime_git_blob=759ca8e070fdb9fb4da8ca660b1e655a56fa8cff
+native_dialog_runtime_git_blob=dc0c37e03caf52017a5c2c093559d209c18298fe
+shop_and_dialog_source_baseline_to_G=byte_identical
+proposal_path_only=web/src/shop/ShopPage.test.tsx; additions=one test; original lines deleted=zero
+F1a_typed_draft=88fe03f0ceec966721929387f492f4688c16bfe8
+G_typed_draft=96230643bcb9538d69fb2d28532c375966c2b065
+F1a_final_test=26930464fbc357ce93cd9ac160ecac172dd175f8
+G_final_test=ca2ff5648b8a8203f1141f51dd71247d9da5135f
+supplemental_runtime_builds=not required; only the test file changed relative to each input
+Node=22.24.0; Vitest=5.1.2; JSdom and mock; no active online service
+network=only loopback; zero IPv4 routes beyond loopback; independent startup probe
+lockfile_sha256=0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1
+matched_test_runs=one original exact focused run per base tree; one per additive draft/final exact tree
+proposal_patch_sha256=569e3bfddbdee7ec579e6c753764b2369ab8f1c90c03f597d057c69523ed20f1
+original_test_bytes_untouched=true
+timeout_changes=none

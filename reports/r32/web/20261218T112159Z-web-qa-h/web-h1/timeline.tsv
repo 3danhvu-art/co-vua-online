@@ -1,0 +1,73 @@
+tree	stage	ordinal	checkpoint	paused	dialogOpen	confirmDisabled	entryDisabled	receiptVisible	freshWalletVisible	replyReleased	checkoutCalls
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	1	before-submit	false	true	false	false	false	false	false	0
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	2	dom	false	true	true	true	false	false	false	0
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	3	dom	false	true	true	true	false	false	false	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	4	request-held	false	true	true	true	false	false	false	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	5	dom	true	true	true	true	false	false	false	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	6	pause-observed	true	true	true	true	false	false	false	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	7	dom	true	false	n/a	true	false	false	false	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	8	closed-before-release	true	false	n/a	true	false	false	false	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	9	release	true	false	n/a	true	false	false	true	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	10	dom	true	false	n/a	true	true	true	true	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	11	receipt-observed	true	false	n/a	true	true	true	true	1
+2bf9b65710a200b7a26ac102cc1c129667385bac	F1a supplemental draft	12	wallet-observed	true	false	n/a	true	true	true	true	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	1	before-submit	false	true	false	false	false	false	false	0
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	2	dom	false	true	true	true	false	false	false	0
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	3	dom	false	true	true	true	false	false	false	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	4	request-held	false	true	true	true	false	false	false	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	5	dom	true	true	true	true	false	false	false	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	6	pause-observed	true	true	true	true	false	false	false	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	7	dom	true	false	n/a	true	false	false	false	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	8	closed-before-release	true	false	n/a	true	false	false	false	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	9	release	true	false	n/a	true	false	false	true	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	10	dom	true	false	n/a	true	true	true	true	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	11	receipt-observed	true	false	n/a	true	true	true	true	1
+810debcfa85a4bcc6144bd9ba9c6280a64433c18	G supplemental draft	12	wallet-observed	true	false	n/a	true	true	true	true	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	1	before-submit	false	true	false	false	false	false	false	0
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	2	dom	false	true	true	true	false	false	false	0
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	3	dom	false	true	true	true	false	false	false	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	4	request-held	false	true	true	true	false	false	false	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	5	dom	true	true	true	true	false	false	false	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	6	pause-observed	true	true	true	true	false	false	false	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	7	dom	true	false	n/a	true	false	false	false	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	8	closed-before-release	true	false	n/a	true	false	false	false	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	9	release	true	false	n/a	true	false	false	true	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	10	dom	true	false	n/a	true	true	true	true	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	11	receipt-observed	true	false	n/a	true	true	true	true	1
+88fe03f0ceec966721929387f492f4688c16bfe8	F1a supplemental typed draft	12	wallet-observed	true	false	n/a	true	true	true	true	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	1	before-submit	false	true	false	false	false	false	false	0
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	2	dom	false	true	true	true	false	false	false	0
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	3	dom	false	true	true	true	false	false	false	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	4	request-held	false	true	true	true	false	false	false	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	5	dom	true	true	true	true	false	false	false	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	6	pause-observed	true	true	true	true	false	false	false	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	7	dom	true	false	n/a	true	false	false	false	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	8	closed-before-release	true	false	n/a	true	false	false	false	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	9	release	true	false	n/a	true	false	false	true	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	10	dom	true	false	n/a	true	true	true	true	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	11	receipt-observed	true	false	n/a	true	true	true	true	1
+96230643bcb9538d69fb2d28532c375966c2b065	G supplemental typed draft	12	wallet-observed	true	false	n/a	true	true	true	true	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	1	before-submit	false	true	false	false	false	false	false	0
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	2	dom	false	true	true	true	false	false	false	0
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	3	dom	false	true	true	true	false	false	false	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	4	request-held	false	true	true	true	false	false	false	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	5	dom	true	true	true	true	false	false	false	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	6	pause-observed	true	true	true	true	false	false	false	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	7	dom	true	false	n/a	true	false	false	false	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	8	closed-before-release	true	false	n/a	true	false	false	false	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	9	release	true	false	n/a	true	false	false	true	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	10	dom	true	false	n/a	true	true	true	true	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	11	receipt-observed	true	false	n/a	true	true	true	true	1
+26930464fbc357ce93cd9ac160ecac172dd175f8	F1a supplemental final	12	wallet-observed	true	false	n/a	true	true	true	true	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	1	before-submit	false	true	false	false	false	false	false	0
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	2	dom	false	true	true	true	false	false	false	0
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	3	dom	false	true	true	true	false	false	false	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	4	request-held	false	true	true	true	false	false	false	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	5	dom	true	true	true	true	false	false	false	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	6	pause-observed	true	true	true	true	false	false	false	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	7	dom	true	false	n/a	true	false	false	false	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	8	closed-before-release	true	false	n/a	true	false	false	false	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	9	release	true	false	n/a	true	false	false	true	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	10	dom	true	false	n/a	true	true	true	true	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	11	receipt-observed	true	false	n/a	true	true	true	true	1
+ca2ff5648b8a8203f1141f51dd71247d9da5135f	G supplemental final	12	wallet-observed	true	false	n/a	true	true	true	true	1

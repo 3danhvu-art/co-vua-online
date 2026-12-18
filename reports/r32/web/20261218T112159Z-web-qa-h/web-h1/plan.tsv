@@ -1,0 +1,4 @@
+case	frozen plan
+original	F1a and G combined: original B3 named assertion unchanged, one focused pass per tree, same offline cache. Preserve all exits and do not rerun original to get PASS.
+supplement	Independent per-tree jsdom mixed fixture: one normal checkout with held response, confirm locked, ordinary focus detects pause, verify no enabled action at pause, verify dialog eventually closed while barrier unreleased, release once, see receipt and authoritative refresh, one exact intent and no duplicate requests.
+artifact	No product source edits or real service. An additive test-only proposal may use explicit DOM polling with project default timeout and a still-held barrier; old test remains intact.

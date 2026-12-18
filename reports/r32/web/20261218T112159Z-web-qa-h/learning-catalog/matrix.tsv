@@ -1,0 +1,10 @@
+id	layer	result	observed	limit
+H2-01	PostgreSQL catalog	PASS	34 migrations, 17.12 native, transaction_read_only on	Disposable local setup
+H2-02	PostgreSQL catalog	PASS	RLS enabled, FORCE false for ordinary table	Catalog flags not app execution
+H2-03	PostgreSQL catalog	PASS	anon and authenticated non-super/non-BYPASSRLS and not members of owner	Synthetic role bootstrap only
+H2-04	PostgreSQL catalog	PASS	anon no effective table permissions; no column SELECT	No attempted data access
+H2-05	PostgreSQL catalog	PASS	authenticated SELECT, INSERT, UPDATE only; no grant option	Row policy still applies; no DML exercised
+H2-06	PostgreSQL catalog	PASS	No PUBLIC or anon entry in direct table ACL	Not an outside gateway or schema proof
+H2-07	PostgreSQL catalog	PASS	Eight columns; no separate column ACL; authenticated table read resolves to eight columns of permitted rows	No new projection or column grant claim
+H2-08	PostgreSQL catalog	PASS	Three own policies: SELECT USING, INSERT CHECK, UPDATE USING and CHECK; all authenticated with auth.uid() equal owner	No direct read/write of app rows
+APP-H2	GoTrue / PostgREST / gateway	NOT RUN HERE	Independent evidence by App	Roles catalog cannot substitute for observed service response

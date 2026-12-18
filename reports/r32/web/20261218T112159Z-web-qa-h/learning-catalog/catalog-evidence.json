@@ -1,0 +1,179 @@
+{
+  "scope": "local synthetic Supabase-compatible setup; actual PostgreSQL metadata",
+  "server": {
+    "server_version": "17.12",
+    "server_version_num": "170012",
+    "transaction_read_only": "on"
+  },
+  "migrations": 34,
+  "groups": [
+    {
+      "check": "H2-01 exact-34-migrations-native-version-and-read-only-transaction",
+      "outcome": "PASS"
+    },
+    {
+      "check": "H2-02 rls-enabled",
+      "outcome": "PASS"
+    },
+    {
+      "check": "H2-03 client-roles-no-rls-exemption-in-local-fixture",
+      "outcome": "PASS"
+    },
+    {
+      "check": "H2-04 anon-no-effective-table-privilege",
+      "outcome": "PASS"
+    },
+    {
+      "check": "H2-05 authenticated-effective-exact-select-insert-update-no-grant-option",
+      "outcome": "PASS"
+    },
+    {
+      "check": "H2-06 direct-table-acl-no-public-or-anon",
+      "outcome": "PASS"
+    },
+    {
+      "check": "H2-07 eight-columns-no-separate-column-grants",
+      "outcome": "PASS"
+    },
+    {
+      "check": "H2-08 exact-three-owner-policies-with-no-additional-policy",
+      "outcome": "PASS"
+    }
+  ],
+  "rls": true,
+  "force_rls": false,
+  "role_flags_and_effective_acl": [
+    {
+      "role": "anon",
+      "superuser": false,
+      "bypass_rls": false,
+      "member_of_owner": false,
+      "effective": [],
+      "grant_options": []
+    },
+    {
+      "role": "authenticated",
+      "superuser": false,
+      "bypass_rls": false,
+      "member_of_owner": false,
+      "effective": [
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "grant_options": []
+    },
+    {
+      "role": "service_role",
+      "superuser": false,
+      "bypass_rls": true,
+      "member_of_owner": false,
+      "effective": [
+        "DELETE",
+        "INSERT",
+        "MAINTAIN",
+        "REFERENCES",
+        "SELECT",
+        "TRIGGER",
+        "TRUNCATE",
+        "UPDATE"
+      ],
+      "grant_options": []
+    }
+  ],
+  "direct_acl_client_principals": [
+    {
+      "role": "authenticated",
+      "privilege": "INSERT",
+      "is_grantable": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "SELECT",
+      "is_grantable": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "UPDATE",
+      "is_grantable": false
+    }
+  ],
+  "column_acl": [
+    {
+      "column": "user_id",
+      "explicit_acl": false,
+      "anon_read": false,
+      "authenticated_read": true
+    },
+    {
+      "column": "puzzle_rating",
+      "explicit_acl": false,
+      "anon_read": false,
+      "authenticated_read": true
+    },
+    {
+      "column": "puzzle_streak",
+      "explicit_acl": false,
+      "anon_read": false,
+      "authenticated_read": true
+    },
+    {
+      "column": "puzzle_best_streak",
+      "explicit_acl": false,
+      "anon_read": false,
+      "authenticated_read": true
+    },
+    {
+      "column": "solved_puzzle_ids",
+      "explicit_acl": false,
+      "anon_read": false,
+      "authenticated_read": true
+    },
+    {
+      "column": "failed_puzzle_ids",
+      "explicit_acl": false,
+      "anon_read": false,
+      "authenticated_read": true
+    },
+    {
+      "column": "completed_lesson_ids",
+      "explicit_acl": false,
+      "anon_read": false,
+      "authenticated_read": true
+    },
+    {
+      "column": "updated_at",
+      "explicit_acl": false,
+      "anon_read": false,
+      "authenticated_read": true
+    }
+  ],
+  "policies": [
+    {
+      "policy": "learning_progress_insert_own",
+      "command": "INSERT",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "using": null,
+      "with_check": "(auth.uid() = user_id)"
+    },
+    {
+      "policy": "learning_progress_select_own",
+      "command": "SELECT",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "using": "(auth.uid() = user_id)",
+      "with_check": null
+    },
+    {
+      "policy": "learning_progress_update_own",
+      "command": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "using": "(auth.uid() = user_id)",
+      "with_check": "(auth.uid() = user_id)"
+    }
+  ],
+  "learning_data_queries": 0,
+  "audit_writes": 0
+}

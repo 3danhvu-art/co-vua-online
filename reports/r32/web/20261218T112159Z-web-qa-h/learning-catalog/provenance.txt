@@ -1,0 +1,18 @@
+Coordinator= b6bf3ab3dca19cce4507671d5aba1bbb31f8e8c2
+R3 Git input=6ba0e71b3dfab25d5df29201c4aead58c51c7d82
+Two approved Shop V2 originals and Shop test match expected original Git blob IDs.
+Two approved DB30 patches plus 8 DB31–34 input patch hashes verified; only 4 DB31–34 SQL patches applied.
+patches_31_to_34=8/8 (SQL only applied)
+db27_tree=57550766a2be06f6300d9387a7977ac22ab5c22a
+db29_tree=8d52f57c4cbf12544d05133ce9c9e765b29b46d9
+db30_tree=48fdd2ff4c8f5f39ec7cc9c6d68189a0ba02d6ca
+db31_tree=a80884fcc54f50c2f287c798fd8a094976ca805b
+db32_tree=6cdcc03fc4f104916cc8fb739b0134d95d91c1f4
+db33_tree=218ef2242474880f7d103273df74ffc765018d69
+db34_tree=80a38eae8251ca3435fd6af0d0e383e0adc9836c
+20261210120000_create_learning_progress.sql	950f436f5b443bc4656a54da11c2bdaac9395fa2
+20261216090001_tighten_learning_grants_drop_old_record_game.sql	b80fa5a5fcb8e1faec9bfaceab439bf3fa1d2472
+db34_migrations_verified=34/34
+db34_manifest_sha256=d7f54317558033444de48ab5159c1b6139c0bf1b8b80c7766bea69935fd6ea76
+embedded-postgres 17.12.0-beta.19 sha512-EcUjFpjOpPK+bD4KSaLcheftEL63mFwcTT/hwMepNRxqjVpxZFR+GpUez5wevyNM6uP6qJEXLq494u3x+PX/wg==
+@embedded-postgres/linux-x64 17.12.0-beta.19 sha512-8N6O9R9fadbb8Fnab2DUwhjVr4zKck8+Z1kTuEKiMdPvlzySv1vVNZLCttsv3ErkIkDwvHq0eWBNi9kAmfrPcw==

@@ -1,0 +1,106 @@
+diff --git a/web/src/shop/ShopPage.test.tsx b/web/src/shop/ShopPage.test.tsx
+index 373a524..4389634 100644
+--- a/web/src/shop/ShopPage.test.tsx
++++ b/web/src/shop/ShopPage.test.tsx
+@@ -736,6 +736,101 @@ describe('ShopPage', () => {
+     expect(fake.writes().map(([n]) => n)).toEqual(['checkout_shop_quote_v2']);
+   });
+ 
++  it('H1 supplemental: the paused Shop locks immediately and closes before a held receipt is released', async () => {
++    let mode: 'paused' | 'quoted_only' = 'quoted_only';
++    let requestArgs: Record<string, unknown> | undefined;
++    let deliver: (() => void) | undefined;
++    let replyReleased = false;
++    const tables = wallet(60000);
++    const fake = open(tables, (name, args) => {
++      expect(name).toBe('checkout_shop_quote_v2');
++      requestArgs = args;
++      return new Promise((resolve) => {
++        deliver = () => {
++          tables.wallets[0]!.balance = 57625;
++          resolve(quotedReceipt(args, 'bundle', 'sakura-blossom', 2400, ['sakura-blossom:frame']));
++        };
++      });
++    }, shelf, 'u1', undefined, () => purchaseMode(mode, mode === 'paused' ? 2 : 1));
++
++    const dialog = await beginBundle();
++    const accept = await acceptButton(dialog);
++    const entry = within(screen.getByRole('article', { name: 'Anh đào' }))
++      .getByRole('button', { name: 'Mua cả bộ · 2.400 Wpoint' }) as HTMLButtonElement;
++    const timeline: ReturnType<typeof state>[] = [];
++    function state(checkpoint: string) {
++      const paused = document.querySelector('[aria-label="Chế độ mua Shop"]')?.textContent?.includes(pausedText) ?? false;
++      const dialogOpen = dialog.isConnected && dialog.hasAttribute('open');
++      return {
++        checkpoint, paused, dialogOpen,
++        confirmDisabled: dialogOpen ? accept.disabled : null,
++        entryDisabled: entry.isConnected && entry.disabled,
++        receiptVisible: screen.queryByText('Số Wpoint: 2.400.') !== null,
++        freshWalletVisible: document.querySelector('.wcsv-balance b')?.textContent === '57.625',
++        replyReleased,
++        checkoutCalls: fake.calls.rpc.filter(([n]) => n === 'checkout_shop_quote_v2').length,
++      };
++    }
++    function capture(checkpoint: string) {
++      const row = state(checkpoint);
++      const previous = timeline.at(-1);
++      if (checkpoint !== 'dom' || !previous ||
++          JSON.stringify({ ...previous, checkpoint }) !== JSON.stringify(row)) timeline.push(row);
++      return row;
++    }
++    const observe = new MutationObserver(() => capture('dom'));
++    observe.observe(fake.view.container, {
++      subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'open'],
++    });
++    try {
++      expect(capture('before-submit')).toMatchObject({ paused: false, dialogOpen: true, confirmDisabled: false, checkoutCalls: 0 });
++      fireEvent.click(accept);
++      await waitFor(() => expect(deliver).toBeTypeOf('function'));
++      const intent = JSON.parse(localStorage.getItem(checkoutIntentKey('u1'))!);
++      expect(intent.requestId).toBe(requestArgs?.p_request_id);
++      expect(requestArgs?.p_quote_id).toBe(intent.requestId);
++      expect(capture('request-held')).toMatchObject({
++        dialogOpen: true, confirmDisabled: true, entryDisabled: true, replyReleased: false, checkoutCalls: 1,
++      });
++      mode = 'paused';
++      act(() => window.dispatchEvent(new Event('focus')));
++      await waitFor(() => expect(within(purchaseModeUI()).getByText(pausedText)).toBeTruthy());
++      const firstPaused = timeline.find((row) => row.paused) ?? capture('pause-observed');
++      expect(firstPaused.entryDisabled).toBe(true);
++      if (firstPaused.dialogOpen) expect(firstPaused.confirmDisabled).toBe(true);
++      expect(firstPaused).toMatchObject({ receiptVisible: false, freshWalletVisible: false, replyReleased: false, checkoutCalls: 1 });
++      capture('pause-observed');
++
++      // Wait for the visible effect using the existing test defaults, but keep the reply held.
++      await waitFor(() => {
++        expect(screen.queryByRole('dialog', { name: 'Mua Bộ Anh đào?' })).toBeNull();
++        expect(dialog.hasAttribute('open')).toBe(false);
++      });
++      expect(capture('closed-before-release')).toMatchObject({
++        paused: true, dialogOpen: false, entryDisabled: true, receiptVisible: false,
++        freshWalletVisible: false, replyReleased: false, checkoutCalls: 1,
++      });
++      expect(JSON.parse(localStorage.getItem(checkoutIntentKey('u1'))!).requestId).toBe(intent.requestId);
++      replyReleased = true;
++      capture('release');
++      await act(async () => deliver!());
++      expect(await screen.findByText('Số Wpoint: 2.400.')).toBeTruthy();
++      capture('receipt-observed');
++      expect(await screen.findByText('57.625', { selector: '.wcsv-balance b' })).toBeTruthy();
++      expect(capture('wallet-observed')).toMatchObject({
++        paused: true, dialogOpen: false, entryDisabled: true, receiptVisible: true,
++        freshWalletVisible: true, replyReleased: true, checkoutCalls: 1,
++      });
++      expect(JSON.parse(localStorage.getItem(checkoutIntentKey('u1'))!).requestId).toBe(intent.requestId);
++      expect(fake.writes().map(([name]) => name)).toEqual(['checkout_shop_quote_v2']);
++      expect(timeline.filter((row) => row.paused).every((row) =>
++        row.entryDisabled && (!row.dialogOpen || row.confirmDisabled))).toBe(true);
++    } finally {
++      observe.disconnect();
++      for (const row of timeline) console.info('H1_TIMELINE ' + JSON.stringify(row));
++    }
++  });
++
+   it('cannot buy without enough Wpoint', async () => {
+     open(wallet(700));
+     const board = await screen.findByRole('article', { name: 'Bàn cờ Anh đào' });

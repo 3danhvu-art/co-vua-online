@@ -1,0 +1,7 @@
+Native repeat count: one completed catalog run; asserted 8/8; no test or data read after that.
+A first launcher check returned 1 because the checked 34-file manifest was not yet materialized in the concurrent reconstruction step; it did not start PostgreSQL or execute SQL.
+native_catalog_exit=0
+private_stderr_lines=0
+temporary_cluster_remaining=0
+Node 22.24.0, PostgreSQL 17.12 (170012), isolated Linux user/net namespace, only loopback/no external routes.
+Read-only catalog inspection after clean setup. No data queries against learning_progress, session impersonation, endpoint, cross-owner probe or data write.
