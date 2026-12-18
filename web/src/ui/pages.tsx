@@ -778,11 +778,12 @@ export function Menu({
 
 /* ================= Settings ================= */
 
-/** Ghi chú Ngày/Đêm theo skin đang mặc (skin huyền thoại: Ngày phe trắng, Đêm phe đen); skin khác dùng ghi chú của bàn mặc định. */
+/** Ghi chú Ngày/Đêm theo skin đang mặc (skin huyền thoại và Picasso: Ngày phe trắng, Đêm phe đen); skin khác dùng ghi chú của bàn mặc định. */
 const THEME_NOTES: Record<string, { dark: MessageKey; light: MessageKey }> = {
   'horrorfic-chess': { dark: 'skin.night.horrorfic-chess', light: 'skin.day.horrorfic-chess' },
   'sun-moon-goddess': { dark: 'skin.night.sun-moon-goddess', light: 'skin.day.sun-moon-goddess' },
   'minimalist': { dark: 'skin.night.minimalist', light: 'skin.day.minimalist' },
+  picasso: { dark: 'skin.night.picasso', light: 'skin.day.picasso' },
 };
 
 export type Settings = { motion: 'system' | 'reduce' | 'full'; coords: boolean; confirmResign: boolean; iconStyle: IconStyle; moveEffects: boolean };
