@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { newWeirdGame, playWeird, type Loadout, type MoveInput } from './game';
+import { newWeirdGame, playWeird, weirdHintPosition, withSeen, type Loadout, type MoveInput } from './game';
+import { stateFromHintSnapshot, weirdHintSnapshot } from './view';
 import { mirrorLoadout, PRESETS } from './loadout';
 import { isV4, RULESET } from './ruleset';
 
@@ -659,5 +660,40 @@ describe('cổng phiên bản luật', () => {
         "turn": "w",
       }
     `);
+  });
+});
+
+describe('ruleset đi xuyên qua mọi đường dựng state', () => {
+  const play = (state: ReturnType<typeof newWeirdGame>, move: MoveInput) => {
+    const played = playWeird(state, move);
+    if (!played || played === 'forbidden') throw new Error(`Nước không hợp lệ: ${move.from}${move.to}`);
+    return played.state;
+  };
+
+  it('giữ ruleset 4 sau nhiều nước, kể cả có thời tiết và nhập thành', () => {
+    let state = newWeirdGame(loadouts(), { seed: 1, ruleset: 4 });
+    const moves: MoveInput[] = [
+      { from: 'e2', to: 'e4' }, { from: 'e7', to: 'e5' },
+      { from: 'g1', to: 'f3' }, { from: 'b8', to: 'c6' },
+      { from: 'f1', to: 'c4' }, { from: 'g8', to: 'f6' },
+      { from: 'd2', to: 'd3' }, { from: 'd7', to: 'd6' },
+      { from: 'e1', to: 'g1' }, { from: 'c8', to: 'e6' },
+    ];
+    for (const move of moves) {
+      state = play(state, move);
+      expect(isV4(state)).toBe(true);
+    }
+  });
+
+  it('ván cũ không có khoá ruleset sau khi đi', () => {
+    const state = play(newWeirdGame(loadouts(), { seed: 1 }), { from: 'e2', to: 'e4' });
+    expect('ruleset' in state).toBe(false);
+  });
+
+  it('giữ ruleset qua snapshot gợi ý, withSeen và weirdHintPosition', () => {
+    const v4 = newWeirdGame(loadouts(), { seed: 1, ruleset: 4 });
+    expect(stateFromHintSnapshot(weirdHintSnapshot(v4)).ruleset).toBe(4);
+    expect(withSeen(v4, v4.seen).ruleset).toBe(4);
+    expect(weirdHintPosition(v4).ruleset).toBe(4);
   });
 });
