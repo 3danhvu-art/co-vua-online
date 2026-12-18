@@ -1,0 +1,21 @@
+{
+  "webBaseline": "049c119f3fbc1b60ff2b434370e03a11aed4d9b4",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "goTrue": "2.199.0",
+  "postgrest": "16.7",
+  "mailpit": "1.31.3",
+  "checks": [
+    {
+      "id": "K1-owned-internal-only",
+      "status": "FAIL",
+      "eligible": false,
+      "allServicesOwned": true,
+      "internalNetwork": true,
+      "loopbackRedirectConfig": false,
+      "mailpitOnly": false,
+      "ttlConfiguration": false,
+      "otpTtlS": 90,
+      "sessionTtlS": 3600
+    }
+  ]
+}
