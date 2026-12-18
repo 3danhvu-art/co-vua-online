@@ -1,0 +1,11 @@
+scope=documentation_only; synthetic_cases; no_runtime_or_migration
+coordinator_commit=73573318e7031da912698d596f1208331e3caf1d
+coordinator_path=reports/public-progress.md#qa-18-12-2026
+coordinator_file_blob=87863e8c94a9a3b34e298c5bb922e632648b2324
+prior_static_source=reports/r32/web/20261218T015347Z-overnight-web/web-06/source-evidence.md
+prior_reference_r32_tree=da0c1119c77e6cb381c0a1ec07481c92220bf996
+prior_reference_db34_tree=80a38eae8251ca3435fd6af0d0e383e0adc9836c
+source_for_current_quota=20261211000000_create_wpoint_shop.sql:171-195
+source_for_existing_UUID_retry=20261216181000_record_time_control_with_atomic_settlement.sql:96-140
+rule_chosen=server_match_end_date; Asia/Ho_Chi_Minh
+runtime=NOT_RUN; C3=0; Gate01=BLOCKED

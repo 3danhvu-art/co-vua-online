@@ -1,0 +1,3 @@
+trace-baseline-tablet: FAIL; after Escape focus tag=BODY; recorded focusout on a purchase CTA whose disabled value was true during the trace.
+trace-runtime-tablet: PASS; after Escape focus tag=BUTTON; recorded focusout on a purchase CTA whose disabled value was true during the trace.
+The trace is a paired observation of transient disabling, not a complete causal proof for every timing or environment.

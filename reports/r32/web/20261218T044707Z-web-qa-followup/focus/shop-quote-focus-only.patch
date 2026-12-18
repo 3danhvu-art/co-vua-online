@@ -1,0 +1,200 @@
+diff --git a/web/src/shop/ShopPage.tsx b/web/src/shop/ShopPage.tsx
+index 759ca8e..0b6965d 100644
+--- a/web/src/shop/ShopPage.tsx
++++ b/web/src/shop/ShopPage.tsx
+@@ -196,11 +196,11 @@ function Price({ value, was }: { value: number; was?: number }) {
+   );
+ }
+ 
+-function BuyButton({ price, balance, busy, label, onBuy }: { price: number; balance: number | null; busy: boolean; label: MessageKey; onBuy: () => void }) {
++function BuyButton({ price, balance, busy, label, onBuy }: { price: number; balance: number | null; busy: boolean; label: MessageKey; onBuy: (opener: HTMLButtonElement) => void }) {
+   const { t, locale } = useLocale();
+   const text = new Intl.NumberFormat(locale).format(price);
+   if (balance !== null && balance < price) return <button type="button" className="wc-btn" disabled>{t('shop.notEnough', text)}</button>;
+-  return <button type="button" className="wc-btn primary" onClick={onBuy} disabled={busy || balance === null}>{t(label, text)}</button>;
++  return <button type="button" className="wc-btn primary" onClick={(event) => onBuy(event.currentTarget)} disabled={busy || balance === null}>{t(label, text)}</button>;
+ }
+ 
+ /**
+@@ -208,7 +208,7 @@ function BuyButton({ price, balance, busy, label, onBuy }: { price: number; bala
+  * Không dùng .wcs-tag (định vị tuyệt đối) trong thẻ này: nhãn "Đã có cả bộ" nằm ngay trong hàng mua.
+  */
+ function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
+-  bundle: Bundle; discount: number; balance: number | null; busy: boolean; onBuy: () => void; onTry: () => void;
++  bundle: Bundle; discount: number; balance: number | null; busy: boolean; onBuy: (opener: HTMLButtonElement) => void; onTry: () => void;
+ }) {
+   const { t } = useLocale();
+   const { tryOn } = useSkin();
+@@ -269,7 +269,7 @@ function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
+ }
+ 
+ /** Thẻ món lẻ nằm ngang: hình bên trái, tên và nút mua bên phải, để chữ to và dễ đọc. */
+-function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: number | null; busy: boolean; onBuy: () => void }) {
++function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: number | null; busy: boolean; onBuy: (opener: HTMLButtonElement) => void }) {
+   const { t } = useLocale();
+   const name = useItemName()(item.id);
+   const chest = item.kind === 'chest';
+@@ -299,7 +299,7 @@ function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: num
+ 
+ /** Kệ bộ skin: một bộ lớn mỗi lần, vuốt ngang hoặc bấm mũi tên để xem bộ khác. */
+ function BundleRail({ shop, balance, busy, now, onBuy, onTry }: {
+-  shop: ShopV2; balance: number | null; busy: boolean; now: number; onBuy: (b: Bundle) => void; onTry: (b: Bundle) => void;
++  shop: ShopV2; balance: number | null; busy: boolean; now: number; onBuy: (b: Bundle, opener: HTMLButtonElement) => void; onTry: (b: Bundle) => void;
+ }) {
+   const { t } = useLocale();
+   const rail = useRef<HTMLDivElement>(null);
+@@ -335,7 +335,7 @@ function BundleRail({ shop, balance, busy, now, onBuy, onTry }: {
+         >
+           {shop.bundles.map((bundle) => (
+             <BundleCard key={bundle.skinId} bundle={bundle} discount={shop.discount} balance={balance} busy={busy}
+-              onBuy={() => onBuy(bundle)} onTry={() => onTry(bundle)} />
++              onBuy={(opener) => onBuy(bundle, opener)} onTry={() => onTry(bundle)} />
+           ))}
+         </div>
+       )}
+@@ -502,6 +502,10 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+   const [quote, setQuote] = useState<ShopQuote | null>(null);
+   const [quoteIssue, setQuoteIssue] = useState<QuoteIssue | null>(null);
+   const [quoteLoading, setQuoteLoading] = useState(false);
++  const shopTitle = useRef<HTMLHeadingElement>(null);
++  const quoteOpener = useRef<HTMLButtonElement | null>(null);
++  const [quoteFocus, setQuoteFocus] = useState<{ opener: HTMLButtonElement | null; atClose: Element | null } | null>(null);
++  const restoreAfterDismiss = useRef(false);
+   const quoteRead = useRef(0);
+   const checkoutBusy = useRef(false);
+   useEffect(() => () => { ++quoteRead.current; }, []);
+@@ -591,6 +595,46 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+     setQuoteIssue(null);
+   }
+ 
++  function dismissQuote() {
++    restoreAfterDismiss.current = true;
++    closeQuote();
++  }
++
++  const onQuoteClosed = useCallback(() => {
++    const opener = quoteOpener.current;
++    quoteOpener.current = null;
++    if (!restoreAfterDismiss.current) return;
++    restoreAfterDismiss.current = false;
++    setQuoteFocus({ opener, atClose: shopTitle.current?.ownerDocument.activeElement ?? null });
++  }, []);
++
++  useEffect(() => {
++    if (!quoteFocus || confirm) return;
++    const title = shopTitle.current;
++    if (!title) return;
++    const doc = title.ownerDocument;
++    const { opener } = quoteFocus;
++    const frame = requestAnimationFrame(() => {
++      const active = doc.activeElement;
++      // Do not move focus away from a control the user has already chosen.
++      if (active !== doc.body && active !== title && active !== opener && active !== quoteFocus.atClose) {
++        setQuoteFocus(null);
++        return;
++      }
++      // A window-focus recheck can briefly disable the original button. Keep a
++      // safe landing point while it runs, then restore only if focus is still here.
++      if (!purchase.checking) {
++        setQuoteFocus(null);
++        if (opener?.isConnected && !opener.matches(':disabled, [aria-disabled="true"]') && !opener.closest('[inert], [aria-hidden="true"]')) {
++          opener.focus();
++          if (doc.activeElement === opener) return;
++        }
++      }
++      title.focus();
++    });
++    return () => cancelAnimationFrame(frame);
++  }, [confirm, purchase.checking, quoteFocus]);
++
+   async function requestQuote(choice: Confirm, issue: QuoteIssue | null) {
+     if (!purchase.canBuy) return;
+     const ticket = ++quoteRead.current;
+@@ -615,10 +659,14 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+     } finally { if (ticket === quoteRead.current) setQuoteLoading(false); }
+   }
+ 
+-  function confirmBundle(bundle: Bundle) {
++  function confirmBundle(bundle: Bundle, opener: HTMLButtonElement) {
++    setQuoteFocus(null);
++    quoteOpener.current = opener;
+     void requestQuote({ kind: 'bundle', bundle, previous: checkout.expected, previousOther: chest.expected }, null);
+   }
+-  function confirmItem(item: Single) {
++  function confirmItem(item: Single, opener: HTMLButtonElement) {
++    setQuoteFocus(null);
++    quoteOpener.current = opener;
+     void requestQuote({ kind: 'item', item, previous: item.kind === 'chest' ? chest.expected : checkout.expected, previousOther: item.kind === 'chest' ? checkout.expected : chest.expected }, null);
+   }
+ 
+@@ -685,7 +733,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+   return (
+     <div className="wcsv">
+       <header className="wc-panel wcsv-head">
+-        <h1>{t('shop.title')}</h1>
++        <h1 ref={shopTitle} tabIndex={-1}>{t('shop.title')}</h1>
+         <div className="wcsv-tabs" role="tablist" aria-label={t('shop.title')}>
+           {(['store', 'locker'] as const).map((key) => (
+             <button key={key} type="button" role="tab" aria-selected={tab === key}
+@@ -786,7 +834,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+             {shop.singles.length === 0 ? <p className="wc-hint">{t('shopv2.empty')}</p> : (
+               <ul className="wcsv-grid">
+                 {shop.singles.map((item) => (
+-                  <SingleCard key={item.id} item={item} balance={balance} busy={busy || shopBlocked} onBuy={() => confirmItem(item)} />
++                  <SingleCard key={item.id} item={item} balance={balance} busy={busy || shopBlocked} onBuy={(opener) => confirmItem(item, opener)} />
+                 ))}
+               </ul>
+             )}
+@@ -804,7 +852,7 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+           onClose={() => setShowing(null)}
+           actions={showing.missing > 0 ? (
+             <BuyButton price={showing.price} balance={balance} busy={busy || shopBlocked} label="shopv2.buyBundle"
+-              onBuy={() => { const bundle = showing; setShowing(null); confirmBundle(bundle); }} />
++              onBuy={(opener) => { const bundle = showing; setShowing(null); confirmBundle(bundle, opener); }} />
+           ) : null}
+         />
+       )}
+@@ -817,10 +865,11 @@ function AccountShopPage({ wallet, registry }: { wallet: Wallet; registry: Recor
+       <PixelDialog
+         open={confirm !== null}
+         title={t(confirmChest ? 'shopv2.chestTitle' : 'shop.confirmTitle', confirmName)}
+-        onClose={closeQuote}
++        onClose={dismissQuote}
++        afterClose={onQuoteClosed}
+         actions={
+           <>
+-            <button type="button" className="wc-btn" data-autofocus onClick={closeQuote}>{t('shop.later')}</button>
++            <button type="button" className="wc-btn" data-autofocus onClick={dismissQuote}>{t('shop.later')}</button>
+             {confirm && purchase.canBuy && !quoteLoading && !busy && (expired || !quote) && (
+               <button type="button" className="wc-btn" onClick={() => void requestQuote(confirm, expired ? 'quote_expired' : null)}>{t('shopv2.quoteReload')}</button>
+             )}
+diff --git a/web/src/ui/components.tsx b/web/src/ui/components.tsx
+index dc0c37e..568b304 100644
+--- a/web/src/ui/components.tsx
++++ b/web/src/ui/components.tsx
+@@ -129,9 +129,9 @@ export function Panel({ title, aside, children, className = '', ...rest }: {
+  * Mark the safest action with data-autofocus to focus it on open.
+  * tone: 'win' throws confetti, 'lose' and 'danger' tint the ribbon.
+  */
+-export function PixelDialog({ open, title, kicker, tone = 'info', children, illustration, actions, onClose, className = '' }: {
++export function PixelDialog({ open, title, kicker, tone = 'info', children, illustration, actions, onClose, className = '', afterClose }: {
+   open: boolean; title: ReactNode; kicker?: ReactNode; tone?: 'info' | 'danger' | 'win' | 'lose';
+-  children?: ReactNode; illustration?: ReactNode; actions: ReactNode; onClose: () => void; className?: string;
++  children?: ReactNode; illustration?: ReactNode; actions: ReactNode; onClose: () => void; className?: string; afterClose?: () => void;
+ }) {
+   const ref = useRef<HTMLDialogElement>(null);
+   const id = useId();
+@@ -142,8 +142,11 @@ export function PixelDialog({ open, title, kicker, tone = 'info', children, illu
+       d.showModal();
+       d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+     }
+-    if (!open && d.open) d.close();
+-  }, [open]);
++    if (!open && d.open) {
++      d.close();
++      afterClose?.();
++    }
++  }, [open, afterClose]);
+   return (
+     <dialog
+       ref={ref}

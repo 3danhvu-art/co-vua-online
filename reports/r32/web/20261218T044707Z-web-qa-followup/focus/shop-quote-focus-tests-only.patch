@@ -1,0 +1,72 @@
+diff --git a/web/src/shop/ShopPage.test.tsx b/web/src/shop/ShopPage.test.tsx
+index c6c7c48..f5b5c7a 100644
+--- a/web/src/shop/ShopPage.test.tsx
++++ b/web/src/shop/ShopPage.test.tsx
+@@ -840,3 +840,67 @@ describe('ShopPage', () => {
+     expect(rows[4]!.textContent).toContain('Kết quả ván rank');
+   });
+ });
++
++describe('Shop quote dismissal focus', () => {
++  type Dismissal = 'cancel' | 'later';
++  const dismiss = (dialog: HTMLElement, via: Dismissal) => {
++    if (via === 'cancel') fireEvent(dialog, new Event('cancel', { cancelable: true }));
++    else closeOffer(dialog);
++  };
++  const start = async (opener: HTMLButtonElement, name: string) => {
++    await waitFor(() => expect(opener.disabled).toBe(false));
++    opener.focus();
++    fireEvent.click(opener);
++    const dialog = await screen.findByRole('dialog', { name });
++    await acceptButton(dialog);
++    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Để sau' }));
++    return dialog;
++  };
++  const bundle = async () => within(await screen.findByRole('article', { name: 'Anh đào' }))
++    .getByRole('button', { name: 'Mua cả bộ · 2.400 Wpoint' }) as HTMLButtonElement;
++  const item = async () => within(await screen.findByRole('article', { name: 'Bàn cờ Anh đào' }))
++    .getByRole('button', { name: 'Mua · 750 Wpoint' }) as HTMLButtonElement;
++
++  it.each([
++    ['bundle', 'cancel'], ['bundle', 'later'], ['item', 'cancel'], ['item', 'later'],
++  ] as const)('%s returns focus to the exact originating button on %s without writing', async (kind, via) => {
++    const fake = open(wallet(60000));
++    const opener = await (kind === 'bundle' ? bundle() : item());
++    const dialog = await start(opener, kind === 'bundle' ? 'Mua Bộ Anh đào?' : 'Mua Bàn cờ Anh đào?');
++    dismiss(dialog, via);
++    await waitFor(() => expect(document.activeElement).toBe(opener));
++    expect(dialog.hasAttribute('open')).toBe(false);
++    expect(fake.writes()).toEqual([]);
++    expect(localStorage.getItem(checkoutIntentKey('u1'))).toBeNull();
++  });
++
++  it.each(['cancel', 'later'] as const)('focuses the Shop title when purchase pause disables the opener before %s', async (via) => {
++    let mode: 'paused' | 'quoted_only' = 'quoted_only';
++    const fake = open(wallet(60000), () => ({ data: null }), shelf, 'u1', undefined, () => purchaseMode(mode, mode === 'paused' ? 2 : 1));
++    const opener = await bundle();
++    const dialog = await start(opener, 'Mua Bộ Anh đào?');
++    mode = 'paused';
++    act(() => window.dispatchEvent(new Event('focus')));
++    expect(await within(dialog).findByText(pausedText)).toBeTruthy();
++    expect(opener.isConnected && opener.disabled).toBe(true);
++    dismiss(dialog, via);
++    const title = screen.getByRole('heading', { level: 1, name: 'Shop skin' });
++    expect(title.tabIndex).toBe(-1);
++    await waitFor(() => expect(document.activeElement).toBe(title));
++    expect(fake.writes()).toEqual([]);
++  });
++
++  it.each(['cancel', 'later'] as const)('focuses the Shop title when the preview opener was removed before %s', async (via) => {
++    document.documentElement.dataset.motion = 'reduce';
++    const fake = open(wallet(60000));
++    const card = await screen.findByRole('article', { name: 'Anh đào' });
++    fireEvent.click(within(card).getByRole('button', { name: 'Xem đoạn giới thiệu bàn cờ Anh đào' }));
++    const preview = await screen.findByRole('dialog');
++    const opener = within(preview).getByRole('button', { name: 'Mua cả bộ · 2.400 Wpoint' }) as HTMLButtonElement;
++    const dialog = await start(opener, 'Mua Bộ Anh đào?');
++    expect(opener.isConnected).toBe(false);
++    dismiss(dialog, via);
++    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Shop skin' })));
++    expect(fake.writes()).toEqual([]);
++  });
++});

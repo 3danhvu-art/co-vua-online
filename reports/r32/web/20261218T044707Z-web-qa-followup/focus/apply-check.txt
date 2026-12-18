@@ -1,0 +1,11 @@
+base_tree=15af7511d2db3d0926220da6e632bd6c5240b0d0
+runtime_only_tree=aad5f3cc303991abc4bbdc2d6ad2031ae2b4ccc4
+combined_tree=5fa26051bea76e0beaf4a5b9929801f3e0f9a8d7
+runtime_scope:
+62	13	web/src/shop/ShopPage.tsx
+7	4	web/src/ui/components.tsx
+test_scope_only_added_cases:
+64	0	web/src/shop/ShopPage.test.tsx
+ecbb0ff787571d460c49d2464abbaf65a01242eae999b9cb1bb56299e0fb3bc7  shop-quote-focus-only.patch
+082ce252fc8fd12b622191b604cbddc7936aa02a2cda188074f7114305a68c9a  shop-quote-focus-tests-only.patch
+clean sequential index apply and exact trees: PASS; no change to existing test lines

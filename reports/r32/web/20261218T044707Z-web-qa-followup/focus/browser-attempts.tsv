@@ -1,0 +1,189 @@
+run	process_exit	case	status	observed	fixture_counters
+baseline-original	1	desktop-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	desktop-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	desktop-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	desktop-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	desktop-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	desktop-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	desktop-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	tablet-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	tablet-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	tablet-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	tablet-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	tablet-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	tablet-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	tablet-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	mobile-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	mobile-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	mobile-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	mobile-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	mobile-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	mobile-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	mobile-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	tablet-update	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	mobile-paused-paid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=1;resolve=0;legacy=0;wallet=55321;grants=1
+baseline-original	1	mobile-network-pending	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=2;resolve=1;legacy=0;wallet=60000;grants=0
+baseline-original	1	desktop-confirm-bundle	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=28000;grants=4
+baseline-original	1	tablet-confirm-item	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=50000;grants=1
+baseline-original	1	mobile-confirm-chest	FAIL	Legacy six-key sample did not reach both controls; checkout assertion not reached.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-original	1	compact-confirm-chest	FAIL	Legacy six-key sample did not reach both controls; checkout assertion not reached.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-diagnostic	1	desktop-confirm-bundle	FAIL	Escape did not return keyboard focus to the opening CTA	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=28000;grants=4
+baseline-diagnostic	1	tablet-confirm-item	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=50000;grants=1
+baseline-diagnostic	1	mobile-confirm-chest	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=1;resolve=0;legacy=0;wallet=55000;grants=1
+baseline-diagnostic	1	compact-confirm-chest	FAIL	Escape did not return keyboard focus to the opening CTA	quotes=2;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	desktop-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	desktop-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	desktop-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	desktop-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	desktop-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	desktop-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	desktop-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	tablet-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	tablet-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	tablet-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	tablet-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	tablet-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	tablet-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	tablet-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	mobile-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	mobile-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	mobile-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	mobile-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	mobile-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	mobile-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	mobile-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	tablet-update	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	mobile-paused-paid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=1;resolve=0;legacy=0;wallet=55321;grants=1
+runtime-original	1	mobile-network-pending	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=2;resolve=1;legacy=0;wallet=60000;grants=0
+runtime-original	1	desktop-confirm-bundle	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=28000;grants=4
+runtime-original	1	tablet-confirm-item	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=50000;grants=1
+runtime-original	1	mobile-confirm-chest	FAIL	Legacy six-key sample did not reach both controls; checkout assertion not reached.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-original	1	compact-confirm-chest	FAIL	Legacy six-key sample did not reach both controls; checkout assertion not reached.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	desktop-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	desktop-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	desktop-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	desktop-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	desktop-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	desktop-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	desktop-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	tablet-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	tablet-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	tablet-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	tablet-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	tablet-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	tablet-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	tablet-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	mobile-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	mobile-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	mobile-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	mobile-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	mobile-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	mobile-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	mobile-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	tablet-update	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	mobile-paused-paid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=1;resolve=0;legacy=0;wallet=55321;grants=1
+runtime-diagnostic	1	mobile-network-pending	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=2;resolve=1;legacy=0;wallet=60000;grants=0
+runtime-diagnostic	1	desktop-confirm-bundle	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=28000;grants=4
+runtime-diagnostic	1	tablet-confirm-item	FAIL	Escape did not return keyboard focus to the opening CTA	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=50000;grants=1
+runtime-diagnostic	1	mobile-confirm-chest	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=1;resolve=0;legacy=0;wallet=55000;grants=1
+runtime-diagnostic	1	compact-confirm-chest	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=2;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-baseline	1	bundle-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-baseline	1	bundle-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-baseline	1	item-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-baseline	1	item-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-baseline	1	disabled-escape	FAIL	Expected values to be strictly equal:	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-baseline	1	disabled-later	FAIL	Expected values to be strictly equal:	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-baseline	1	removed-escape	FAIL	First fixture did not advance to the preview buy control.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-baseline	1	removed-later	FAIL	First fixture did not advance to the preview buy control.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-runtime-first	1	bundle-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-runtime-first	1	bundle-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-runtime-first	1	item-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-runtime-first	1	item-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-runtime-first	1	disabled-escape	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-runtime-first	1	disabled-later	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-runtime-first	1	removed-escape	FAIL	First fixture did not advance to the preview buy control.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+supplement-runtime-first	1	removed-later	FAIL	First fixture did not advance to the preview buy control.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+trace-baseline-tablet	1	tablet-confirm-item	FAIL	Escape did not return keyboard focus to the opening CTA	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=50000;grants=1
+trace-runtime-tablet	0	tablet-confirm-item	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=50000;grants=1
+final-original	1	desktop-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	desktop-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	desktop-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	desktop-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	desktop-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	desktop-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	desktop-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	tablet-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	tablet-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	tablet-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	tablet-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	tablet-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	tablet-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	tablet-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	mobile-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	mobile-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	mobile-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	mobile-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	mobile-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	mobile-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	mobile-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	tablet-update	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	mobile-paused-paid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=1;resolve=0;legacy=0;wallet=55321;grants=1
+final-original	1	mobile-network-pending	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=2;resolve=1;legacy=0;wallet=60000;grants=0
+final-original	1	desktop-confirm-bundle	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=28000;grants=4
+final-original	1	tablet-confirm-item	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=50000;grants=1
+final-original	1	mobile-confirm-chest	FAIL	Legacy six-key sample did not reach both controls; checkout assertion not reached.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-original	1	compact-confirm-chest	FAIL	Legacy six-key sample did not reach both controls; checkout assertion not reached.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	desktop-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	desktop-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	desktop-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	desktop-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	desktop-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	desktop-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	desktop-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	tablet-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	tablet-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	tablet-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	tablet-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	tablet-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	tablet-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	tablet-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	mobile-unknown-en-US	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	mobile-unknown-en-GB	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	mobile-unknown-vi	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	mobile-unknown-de	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	mobile-unknown-zh-CN	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	mobile-unknown-zh-TW	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	mobile-unknown-xx-Invalid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	tablet-update	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	mobile-paused-paid	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=1;resolve=0;legacy=0;wallet=55321;grants=1
+final-diagnostic	0	mobile-network-pending	PASS	Archived scenario assertions completed.	quotes=0;v2=0;reads=2;resolve=1;legacy=0;wallet=60000;grants=0
+final-diagnostic	0	desktop-confirm-bundle	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=28000;grants=4
+final-diagnostic	0	tablet-confirm-item	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=0;resolve=0;legacy=0;wallet=50000;grants=1
+final-diagnostic	0	mobile-confirm-chest	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=3;v2=1;reads=1;resolve=0;legacy=0;wallet=55000;grants=1
+final-diagnostic	0	compact-confirm-chest	PASS	Escape restored exact opener; non-writing dismissal and all selected assertions completed.	quotes=2;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement	0	bundle-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement	0	bundle-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement	0	item-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement	0	item-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement	0	disabled-escape	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement	0	disabled-later	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement	0	removed-escape	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement	0	removed-later	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-supplement-corrected	1	bundle-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-supplement-corrected	1	bundle-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-supplement-corrected	1	item-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-supplement-corrected	1	item-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-supplement-corrected	1	disabled-escape	FAIL	Expected programmatically focused Shop heading	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-supplement-corrected	1	disabled-later	FAIL	Expected programmatically focused Shop heading	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-supplement-corrected	1	removed-escape	FAIL	Expected programmatically focused Shop heading	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+baseline-supplement-corrected	1	removed-later	FAIL	Expected programmatically focused Shop heading	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	bundle-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	bundle-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	item-escape	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	item-later	PASS	Exact connected enabled opener regained focus; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	disabled-escape	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	disabled-later	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	removed-escape	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	removed-later	PASS	Fallback Shop heading received focus, next Tab reached a shop tab; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	pending-read-keeps-user-focus	PASS	Explicitly chosen Shop tab preserved after the held mode read; zero writes.	quotes=1;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
+final-supplement-extra	0	independent-new-quote-keeps-dialog-focus	PASS	Second quote autofocus remained intact; Escape returned to second opener; zero writes.	quotes=2;v2=0;reads=0;resolve=0;legacy=0;wallet=60000;grants=0
