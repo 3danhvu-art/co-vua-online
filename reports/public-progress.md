@@ -2,7 +2,7 @@
 
 **Ước lượng toàn lộ trình 70/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
 
-Cập nhật ngày 18/12/2026 theo [mốc báo cáo 7341df7](https://github.com/3danhvu-art/co-vua-online/commit/7341df794aadc9b64022856e4978d05a39ada47f). [Phân công hiện tại](README.md).
+Cập nhật ngày 18/12/2026 theo [mốc báo cáo 427d357](https://github.com/3danhvu-art/co-vua-online/commit/427d35705cc304ab8f7c3d802306b4bbde878c7f). [Phân công hiện tại](README.md).
 
 | Thước đo | Mốc ban đầu | Cách sử dụng |
 | --- | --- | --- |
@@ -26,7 +26,10 @@ Cập nhật ngày 18/12/2026 theo [mốc báo cáo 7341df7](https://github.com/
 - [Bàn giao DB34](r32/coordinator/shop-compatibility-review.md) ghi nhận 11/11 ca SQL. [Web kiểm lại Chromium](r32/web/20261217T174943Z-web-db34-browser-recheck/report.md) đạt 12/12 với RPC giả lập, giữ các lần lỗi trước đó.
 - [Lượt DB34 đầu](r32/coordinator/db34-independent-review.md) có [27 PASS, 1 FAIL và 7 NOT RUN](r32/phase-b/20261217T174940Z-app-cli-db34-compatibility-independent/matrix.csv). Mười tổ hợp cũ giữ nguyên ví, sổ và kho trên các đường đã thử. Giữ FAIL mua Horrorfic ở R3.2.
 - [Nghiệm thu B3](r32/coordinator/db34-handoff-review.md) cộng 1 điểm. [App](r32/phase-b/20261217T181921Z-app-cli-db34-legacy-handoff/matrix.csv) đạt 16 PASS, 0 FAIL và 6 NOT RUN. Tám ca mua bộ và món cũ đều chặn ghi. Ba hòm chờ giữ đúng mã khi cập nhật. Biên nhận cũ không ghi đè số dư mới 55.321. Khi thiếu mã, người chơi tra được ví, lịch sử và kho.
-- [Đề xuất sửa thông báo](r32/web/20261217T181920Z-web-db34-copy-handoff/copy/copy-verification.txt) còn hai test dùng câu cũ. Đề xuất này tách khỏi web đã kiểm B3. W04 vẫn mở, chờ đối chiếu mua v2 và chốt thưởng cùng ví trên DB34. Chưa duyệt tích hợp hoặc phát hành.
+- [Bản chỉ đổi thông báo](r32/web/20261217T181920Z-web-db34-copy-handoff/copy/copy-verification.txt) giữ kết quả 45/47. [Bản thử kèm sửa một dòng kỳ vọng](r32/web/20261217T183943Z-web-db34-copy-test-wallet/web/verification.txt) đạt 47/47 ca Shop, 1.119/1.119 ca Web và build. Hai thay đổi chưa được tích hợp vào bản phát hành.
+- [Đối chứng PostgreSQL DB34](r32/web/20261217T183943Z-web-db34-copy-test-wallet/sql/wp34-matrix.tsv) đạt 6/6 ca mua v2 và chốt thưởng cùng ví. Ba ca song song có khoảng thực thi SQL chồng nhau với kết quả chấm giả lập. Chưa đo thời gian giữ khóa.
+- [Worker R3.2 và Stockfish thật trên DB34](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/report.md) chốt đúng một lần ở cả bốn ca, mỗi bên nhận đúng 25 Wpoint. Không ghi thêm khi gửi lại cùng mã. [Hai ca chuyển bộ đang chờ từ DB32/33](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/db34-bundle-handoff.json) giữ đúng mã và không trừ sau hủy. Đây là bằng chứng bổ sung cho A và B đã tính.
+- **W04 còn mở.** Trong cả bốn ca worker, RPC mua và RPC chốt không chồng thời gian. [Ma trận App](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/matrix.csv) chưa xác minh hai giao dịch SQL chồng nhau với worker thật hoặc khả năng tự phục hồi từ `40P01`. Giữ FAIL lịch sử W04-W01 và trạng thái Gate 01 BLOCKED.
 
 ## Phần việc còn lại và cách tính
 
@@ -59,3 +62,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 69/100 | [Nghiệm thu H04 trên DB33](r32/coordinator/shop-compatibility-review.md). Củng cố B1 và B2, không cộng trùng. B3 +0, chờ kiểm DB34 độc lập. W04 vẫn mở. Gate 01 BLOCKED. |
 | 18/12/2026 | 69/100 | [Kiểm độc lập DB34](r32/coordinator/db34-independent-review.md). B3 +0, chờ mua bộ và món trên web cũ và chuyển sang bản hỗ trợ để đối soát. B1/B2 không cộng lại. W04 vẫn mở. Gate 01 BLOCKED. |
 | 18/12/2026 | 70/100 | [Nghiệm thu B3 trên DB34](r32/coordinator/db34-handoff-review.md). B3 +1, nhóm B đạt 5/5. Giữ A 5/5. Chưa cộng C–H. W04 còn mở, Gate 01 BLOCKED. |
+| 18/12/2026 | 70/100 | [Web DB34](r32/web/20261217T183943Z-web-db34-copy-test-wallet/report.md) và [App DB34](r32/phase-b/20261217T183940Z-app-cli-db34-v2-worker/report.md) củng cố A1, A2 và B3. Thay đổi 0 điểm. Chưa có bằng chứng cho mốc mới ở C–H hoặc hồi quy cần trừ điểm. W04 còn mở, Gate 01 BLOCKED. |
