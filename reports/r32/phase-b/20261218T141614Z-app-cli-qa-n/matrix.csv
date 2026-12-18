@@ -1,0 +1,13 @@
+id,status,tier,evidence
+APP-N1-isolation,PASS,native QA,loopback and Mailpit-only; exact Web K1 and DB34
+APP-N1-read-inbox,PASS,native Windows UI,Three profiles across two synthetic accounts; each route HTTP200
+APP-N1-first-write,NOT RUN,initial harness,Board action timeout preserved
+APP-N1-save,PASS,native Windows UI and read-only PostgreSQL,Separate synthetic account completes lesson; HTTP201 and one owner row
+APP-N2-artifact,PASS,checksum and review,Verified 6 SHA256 entries; scoped guard has no live adapters
+APP-N2-fixtures,PASS,simulation only,33 out of 33 on Node22.24.0 with fake adapters
+APP-N2-live,BLOCKED,native QA,No independently verified authorized identity and live-state authority for this environment
+APP-N2-reset-and-old-policy,NOT RUN,native QA,No live guard installation or reset; no t_pwd t_ack old write or rejection measurements
+APP-N2-new-and-B,NOT RUN,native QA,N1 positives do not cover candidate A and B
+APP-N2-refresh,NOT RUN,native QA,Natural refresh not observed
+REC-09-K,FAIL,historical,Old native PostgREST read after reset remains historical FAIL
+

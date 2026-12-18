@@ -1,0 +1,24 @@
+{
+    "handoffCommit":  "bc0f929118d67a609b6aa6cd7a67c79730bdd65c",
+    "handoffDirectory":  "reports/r32/web/20261218T141615Z-web-qa-n/early/",
+    "verifiedSha256Files":  6,
+    "guardSha256":  "e3d4547e7240fc6f556d7265093cd58eb83446e31be02508e03b81b938773207",
+    "nodeVersion":  "v22.24.0",
+    "exitCode":  0,
+    "summary":  [
+                    "# tests 33",
+                    "# pass 33",
+                    "# fail 0",
+                    "# cancelled 0",
+                    "# skipped 0",
+                    "# todo 0"
+                ],
+    "testKind":  "static fixture with stub adapters; no app or service requests",
+    "liveIdentityAdapterVerified":  false,
+    "livePolicyAdapterVerified":  false,
+    "sameEnvironmentLiveAuthorityEstablished":  false,
+    "liveAppN2Status":  "BLOCKED",
+    "liveResetPerformed":  false,
+    "liveGuardRequestsSent":  0,
+    "reason":  "WEB-N1 provides a guard contract and fixtures only; no independent current owner/session/ordinary-context and effective-policy source verified or supplied for this environment"
+}
