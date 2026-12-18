@@ -1,0 +1,98 @@
+{
+  "scope": "Offline independent examples of already-sampled outcomes; no card rule implementation.",
+  "caster": "w",
+  "board": {
+    "h8": "bk",
+    "g7": "bp",
+    "c6": "bn",
+    "f5": "bp",
+    "b1": "wk",
+    "a2": "wp",
+    "c4": "wr",
+    "g3": "wn",
+    "e4": "wp"
+  },
+  "branches": [
+    {
+      "dice": [
+        1,
+        1
+      ],
+      "total": 2,
+      "cue": "next-caster-turn-lost"
+    },
+    {
+      "dice": [
+        2,
+        3
+      ],
+      "total": 5,
+      "cue": "fear",
+      "shownRanks": [
+        3,
+        4
+      ],
+      "affected": [
+        "c4",
+        "e4",
+        "g3"
+      ]
+    },
+    {
+      "dice": [
+        3,
+        5
+      ],
+      "total": 8,
+      "cue": "card-and-energy",
+      "cardUses": 1,
+      "energyBefore": 0,
+      "energyDelta": 2
+    },
+    {
+      "dice": [
+        4,
+        6
+      ],
+      "total": 10,
+      "cue": "extra-move",
+      "moveRights": 1
+    },
+    {
+      "dice": [
+        6,
+        6
+      ],
+      "total": 12,
+      "cue": "summon",
+      "homeRanks": [
+        1,
+        2,
+        3
+      ],
+      "options": [
+        "p",
+        "n",
+        "b"
+      ],
+      "selected": "n",
+      "destination": "d2"
+    }
+  ],
+  "samplesPerBranch": 90,
+  "fps": 25,
+  "castFrame": 8,
+  "firstLanded": 39,
+  "secondLanded": 43,
+  "showTotal": 46,
+  "showOutcome": 55,
+  "summonTargets": 69,
+  "summonCommit": 79,
+  "publicProofBranch": 3,
+  "opponentCut": 52,
+  "firstContact": [
+    30,
+    33
+  ],
+  "clearDice": 65
+}

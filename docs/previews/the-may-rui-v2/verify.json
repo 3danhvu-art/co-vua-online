@@ -1,0 +1,48 @@
+{
+  "file": "WeirdChess-The-May-Rui-V2.gif",
+  "sha256": "8c6f3ff8ce16465e42a4a56d59fb5321553d116365fd1d15ecafbac9471a519c",
+  "bytes": 939326,
+  "size": [
+    360,
+    731
+  ],
+  "fps": 25,
+  "samples": 470,
+  "physicalFrames": 325,
+  "durationMs": 18800,
+  "independentIllustrations": [
+    [
+      1,
+      1,
+      2
+    ],
+    [
+      2,
+      3,
+      5
+    ],
+    [
+      3,
+      5,
+      8
+    ],
+    [
+      4,
+      6,
+      10
+    ],
+    [
+      6,
+      6,
+      12
+    ]
+  ],
+  "publicArithmeticAndVisiblePipParityChecks": 10,
+  "safeBoardCompositionSamples": 470,
+  "unchangedUnderlyingBoardSamples": 396,
+  "physicalDiceOverlaySamples": 240,
+  "noDiceOverlaySamples": 230,
+  "sharedCameraEvidence": "same preset, ordered faces, timestamps, and total; board rotated for Black",
+  "canonicalFearRawSHA256": "c11aba6583b8123d5165b0056800cb7b9a7f88b5ec2c6ca730720ad4e0ba5743",
+  "scope": "Offline independent examples of already-sampled outcomes; no card rule implementation."
+}
