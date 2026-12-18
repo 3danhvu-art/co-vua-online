@@ -2,6 +2,7 @@
 import { enPassantVictim, live, nameOf, type WeirdState } from '../board';
 import { withSeen } from '../game';
 import { wardOf } from '../abilities/shield';
+import { blessGuard } from '../abilities/bless';
 import { nextInt } from './rng';
 
 export type RockLane = { axis: 'rank' | 'file'; index: number }; // 0=a/1
@@ -61,8 +62,10 @@ export function applyRockslide(state:WeirdState, lanes:readonly RockLane[], crus
         if(right && p.type==='r')castling[right]=false;
         events.push({type:'crush',lane,square:nameOf(square),id:p.id});
       }else{
-        board[square]={...p,stun:3};
-        events.push({type:'stun',lane,square:nameOf(square),id:p.id});
+        // Ban Phước (ruleset 4) chặn cú Choáng: không có sự kiện stun.
+        const hit={...p,stun:3}, after=blessGuard(p,hit);
+        board[square]=after;
+        if(after===hit) events.push({type:'stun',lane,square:nameOf(square),id:p.id});
       }
     }
   }

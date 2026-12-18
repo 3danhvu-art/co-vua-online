@@ -1,4 +1,5 @@
 import { live, nameOf, type Piece, spend } from '../board';
+import { blessGuard, blessOnDeath } from '../abilities/bless';
 import type { WeirdEvent } from '../moves';
 import { naturalCold } from './snow';
 import { pickSquares } from './rng';
@@ -51,6 +52,7 @@ export function kill(tick: Tick, square: number, reason: 'burned' | 'fell'): boo
   tick.board[square] = null;
   tick.died = true;
   tick.events.push({ type: reason, piece: piece.id, square: nameOf(square) });
+  if (tick.ruleset === 4) blessOnDeath(tick.board, square, piece, tick.events);
   const w = tick.weather;
   tick.weather = {
     ...w,
@@ -102,6 +104,12 @@ export function fireSkill(tick: Tick, skill: SkillCode, preset: readonly number[
     if (skill === 'collapse' && piece.type !== 'k') kill(tick, s, 'fell');
     if (skill === 'rock') {
       const hit = { ...piece, stun: Math.max(piece.stun, 2), burn: piece.burn + 2 };
+      // C7: Khiên đỡ cái chết trước, rồi Ban Phước chặn cả cú Đá Lửa.
+      const saved = blessGuard(piece, hit, hit.burn >= 5);
+      if (saved !== hit) {
+        tick.board[s] = saved;
+        continue;
+      }
       tick.board[s] = hit;
       (tick.hit ??= new Set()).add(s);
       tick.events.push({ type: 'stunned', piece: piece.id, turns: hit.stun });

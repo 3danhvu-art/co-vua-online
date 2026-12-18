@@ -1,6 +1,7 @@
 import { nameOf, other, parseSquare } from '../../board';
 import { envOf } from '../../weather/env';
 import { decoyAt, dropDecoy } from '../hidden';
+import { blessGuard } from '../../abilities/bless';
 import type { CardEffect } from '../play';
 
 /**
@@ -22,7 +23,9 @@ export const stun: CardEffect = {
     const piece = state.board[square]!;
     const hit = { ...piece, stun: Math.max(piece.stun, 2) };
     const board = [...state.board];
-    board[square] = hit;
-    return { state: { ...state, board }, events: [{ type: 'stunned', piece: piece.id, turns: hit.stun }] };
+    // Ban Phước (ruleset 4) chặn cú choáng: không có sự kiện stunned.
+    const after = blessGuard(piece, hit);
+    board[square] = after;
+    return { state: { ...state, board }, events: after === hit ? [{ type: 'stunned', piece: piece.id, turns: hit.stun }] : [] };
   },
 };

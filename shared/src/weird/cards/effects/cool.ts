@@ -2,6 +2,7 @@ import { nameOf, parseSquare } from '../../board';
 import { appliedCold, coldEvent } from '../../weather/snow';
 import { envOf } from '../../weather/env';
 import { decoyAt, dropDecoy } from '../hidden';
+import { blessGuard } from '../../abilities/bless';
 import type { CardEffect } from '../play';
 
 /**
@@ -26,6 +27,12 @@ export const cool: CardEffect = {
     }
     const chill = Math.max(piece.chill, 3);
     const cooled={...piece,chill};
+    // Ban Phước (ruleset 4) chặn Băng Lạnh, kể cả phần cộng stack lạnh.
+    const saved=blessGuard(piece,cooled);
+    if(saved!==cooled) {
+      board[square]=saved;
+      return { state: { ...state, board }, events: [] };
+    }
     // No credit for a deflected card, extinguishing burn, or an unchanged 3-turn effect.
     const after=chill>piece.chill && state.weather ? appliedCold(cooled,'card',state.weather.ply) : cooled;
     board[square]=after;

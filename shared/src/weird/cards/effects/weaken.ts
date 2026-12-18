@@ -1,4 +1,5 @@
 import { other, type Piece } from '../../board';
+import { blessGuard } from '../../abilities/bless';
 import type { CardEffect } from '../play';
 
 const hasEffect = (p: Piece) =>
@@ -12,7 +13,7 @@ export const weaken: CardEffect = {
     const enemy = other(state.turn);
     const board = state.board.map((p) => {
       if (!p || p.color !== enemy || !hasEffect(p)) return p;
-      return {
+      return blessGuard(p, {
         ...p,
         boost: Math.max(0, p.boost - 1),
         revive: Math.max(0, p.revive - 1),
@@ -21,7 +22,7 @@ export const weaken: CardEffect = {
         fear: p.fear > 0 ? p.fear + 1 : 0,
         chill: p.chill > 0 ? p.chill + 1 : 0,
         burn: p.burn > 0 ? Math.min(4, p.burn + 1) : 0,
-      };
+      });
     });
     return { state: { ...state, board }, events: [] };
   },

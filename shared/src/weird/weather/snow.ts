@@ -1,4 +1,5 @@
 import { nameOf, type Piece } from '../board';
+import { blessGuard, blessOnDeath } from '../abilities/bless';
 import type { WeirdEvent } from '../moves';
 import type { Tick } from './skills';
 
@@ -28,10 +29,14 @@ export function naturalCold(tick:Tick, sq:number, source:Exclude<Source,'card'>,
   const p=tick.board[sq]; if(!p) return;
   const after=appliedCold(p,source,creditPly);
   if(after===p) return;
+  // Ban Phước (ruleset 4) chặn lần nhiễm lạnh mới.
+  const saved=blessGuard(p,after);
+  if(saved!==after) { tick.board[sq]=saved; return; }
   tick.events.push(coldEvent(after,sq,source));
   if(after.snowRapid===3 && after.type!=='k') {
     tick.board[sq]=null; tick.died=true;
     tick.events.push({type:'coldDeath',piece:p.id,square:nameOf(sq)});
+    if(tick.ruleset===4) blessOnDeath(tick.board,sq,p,tick.events);
   } else tick.board[sq]=after;
 }
 export function snowOwner(tick:Tick, sq:number, inSnow:boolean) {
@@ -40,6 +45,8 @@ export function snowOwner(tick:Tick, sq:number, inSnow:boolean) {
   const old=p.snowDeficit??0, next=inSnow?old+1:Math.max(0,old-1);
   if(next===old) return;
   const after=withDeficit(p,next,tick.weather.ply);
+  const saved=blessGuard(p,after);
+  if(saved!==after) { tick.board[sq]=saved; return; }
   tick.board[sq]=after;
   tick.events.push(coldEvent(after,sq,'snow'));
 }

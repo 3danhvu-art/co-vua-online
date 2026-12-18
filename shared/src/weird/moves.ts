@@ -2,6 +2,7 @@ import type { Color, Promotion } from '../rules';
 import { advanceWeird, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, wardOf } from './abilities';
 import { isV4 } from './ruleset';
+import { blessGuard, blessOnDeath } from './abilities/bless';
 import { forceCastleMoves } from './abilities/castle';
 import { crown } from './abilities/struggle';
 import {
@@ -60,6 +61,7 @@ export type WeirdEvent =
   | { type: 'boom'; piece: string; removed: string[] }
   | { type: 'zombie'; piece: string; square: string }
   | { type: 'fear'; piece: string; affected: string[] }
+  | { type: 'bless'; piece: string; square: string; cleansed: string[]; reserved: string[] } // Ban Phước: gỡ hiệu ứng xấu / nhận lượt tự thanh tẩy
   | { type: 'boost'; piece: string; affected: string[] }
   | { type: 'push'; piece: string; target: string; from: string; to: string }
   | { type: 'crown'; piece: string; square: string }
@@ -393,7 +395,7 @@ function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: nu
       }
     } else delete warded.labWard;
     if (labWard === 'shield') warded.labQuiet = true;
-    else draft.board[move.from] = { ...draft.board[move.from]!, labStun: true };
+    else draft.board[move.from] = blessGuard(draft.board[move.from]!, { ...draft.board[move.from]!, labStun: true });
     draft.board[square] = warded;
     draft.events.push({ type: 'labWard', ward: labWard, piece: warded.id, by: capturer.id, square: nameOf(square), blocked: true });
   }
@@ -514,7 +516,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   upkeep(board, state, move.to, events);
   if (labPierced && labWard === 'rebound') {
     // Đặt sau bộ đếm để stun còn nguyên đến lượt kế của đúng quân vừa ăn.
-    board[move.to] = { ...board[move.to]!, labStun: true };
+    board[move.to] = blessGuard(board[move.to]!, { ...board[move.to]!, labStun: true });
     events.push({ type: 'labWard', ward: labWard, piece: target!.id, by: piece.id, square: nameOf(targetSquare), blocked: false });
   }
 
@@ -538,20 +540,28 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   if (capturing && target!.burn >= 1 && weather && board[move.to]?.id === piece.id) {
     const burnt = board[move.to]!;
     const stacks = burnt.burn + Math.max(target!.burn - 2, 1);
-    events.push({ type: 'burn', piece: burnt.id, stacks });
-    if (stacks >= 5 && live(burnt, 'shield')) {
-      // Shield đỡ cái chết vì cháy: tiêu Shield, hết cháy bỏng, quân đứng yên lượt kế (ruleset 4: hồi 1 ô hình dấu cộng).
-      board[move.to] = { ...spend(burnt, 'shield'), burn: 0, ...(isV4(state) ? { labQuiet: true as const } : { wait: Math.max(burnt.wait, 1) }) };
-      events.push(
-        { type: 'ability', ability: 'shield', piece: burnt.id, square: nameOf(move.to) },
-        { type: 'shield', piece: burnt.id, by: burnt.id, square: nameOf(move.to), against: 'weather' },
-      );
-    } else if (stacks >= 5) {
-      board[move.to] = null;
-      events.push({ type: 'burned', piece: burnt.id, square: nameOf(move.to) });
-      weather = { ...weather, burned: weather.burned + 1, lost: burnt.type === 'k' && !weather.lost ? { color: turn, reason: 'burned' } : weather.lost };
+    // C7: Khiên (đỡ cái chết) trước, rồi Ban Phước chặn cả lần nhận cháy.
+    const guarded = blessGuard(burnt, { ...burnt, burn: stacks }, stacks >= 5);
+    if (guarded.burn < stacks) {
+      // Ban Phước đã chặn: không nhận cháy.
+      board[move.to] = guarded;
     } else {
-      board[move.to] = { ...burnt, burn: stacks };
+      events.push({ type: 'burn', piece: burnt.id, stacks });
+      if (stacks >= 5 && live(burnt, 'shield')) {
+        // Shield đỡ cái chết vì cháy: tiêu Shield, hết cháy bỏng, quân đứng yên lượt kế (ruleset 4: hồi 1 ô hình dấu cộng).
+        board[move.to] = { ...spend(burnt, 'shield'), burn: 0, ...(isV4(state) ? { labQuiet: true as const } : { wait: Math.max(burnt.wait, 1) }) };
+        events.push(
+          { type: 'ability', ability: 'shield', piece: burnt.id, square: nameOf(move.to) },
+          { type: 'shield', piece: burnt.id, by: burnt.id, square: nameOf(move.to), against: 'weather' },
+        );
+      } else if (stacks >= 5) {
+        board[move.to] = null;
+        events.push({ type: 'burned', piece: burnt.id, square: nameOf(move.to) });
+        if (isV4(state)) blessOnDeath(board, move.to, burnt, events);
+        weather = { ...weather, burned: weather.burned + 1, lost: burnt.type === 'k' && !weather.lost ? { color: turn, reason: 'burned' } : weather.lost };
+      } else {
+        board[move.to] = { ...burnt, burn: stacks };
+      }
     }
   }
 

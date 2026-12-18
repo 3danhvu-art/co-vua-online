@@ -1,4 +1,5 @@
 import { enPassantVictim, other, type WeirdState } from '../board';
+import { blessGuard } from '../abilities/bless';
 import type { WeirdEvent } from '../moves';
 import { snowOwner, naturalCold } from './snow';
 import { nextInt } from './rng';
@@ -163,7 +164,9 @@ export function advanceWeather(state: State, project = false, before?: Pick<Weir
       tick.board[i]=a.piece;burn=a.piece.burn;
     } else {
       burn=carpet.has(i)?p.burn+1:tick.hit?.has(i)?p.burn:Math.max(0,p.burn-1);
-      tick.board[i]={...p,burn};
+      // Ban Phước (ruleset 4) chặn lần Thảm Lửa cộng cháy; Khiên đỡ cái chết trước (C7).
+      tick.board[i]=blessGuard(p,{...p,burn},burn>=5);
+      burn=tick.board[i]!.burn;
     }
     if (burn >= 5) {
       kill(tick, i, 'burned');
@@ -172,8 +175,9 @@ export function advanceWeather(state: State, project = false, before?: Pick<Weir
     }
     if (quake.has(i)) {
       const q = tick.board[i]!;
-      tick.board[i] = { ...q, stun: Math.max(q.stun, 1), weak: Math.max(q.weak, 2) };
-      tick.events.push({ type: 'stunned', piece: p.id, turns: tick.board[i]!.stun });
+      const shaken = { ...q, stun: Math.max(q.stun, 1), weak: Math.max(q.weak, 2) };
+      tick.board[i] = blessGuard(q, shaken);
+      if (tick.board[i] === shaken) tick.events.push({ type: 'stunned', piece: p.id, turns: shaken.stun });
     }
   }
   return done();

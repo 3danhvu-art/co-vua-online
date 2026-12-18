@@ -5,6 +5,7 @@
 import {live, nameOf, type Piece} from '../board';
 import {pickSquares} from './rng';
 import {wardOf} from '../abilities/shield';
+import {blessGuard} from '../abilities/bless';
 import {kill, type Tick} from './skills';
 
 interface Hold {ok: false; reason: string}
@@ -25,12 +26,17 @@ export function applyFirePillar(tick:Tick, squares:readonly number[]):CastResult
     const p=tick.board[s]; if(!p) continue;
     if(p.type==='k') return {ok:false,reason:'pillar:king-target'};
     if(getPillar(p)!==null) return {ok:false,reason:'pillar:duration-refresh'};
-    if(live(p,'shield') || wardOf(tick,p) || p.revive) return {ok:false,reason:'pillar:protection-priority'};
+    // Ruleset 4: thứ tự Khiên → Ban Phước đã chốt (C7, Khiên đỡ chết cháy qua kill), chỉ còn giữ Phản Chấn và dấu Phục Sinh.
+    const held=tick.ruleset===4 ? wardOf(tick,p)==='rebound' : live(p,'shield') || !!wardOf(tick,p);
+    if(held || p.revive) return {ok:false,reason:'pillar:protection-priority'};
     if(ice.has(s) || p.snowFrozen) return {ok:false,reason:'pillar:frozen-overlap'};
   }
   for(const s of squares) {
     const p=tick.board[s]; if(!p) continue;
     const hit:Piece={...p,burn:p.burn+4,labPillarAge:0};
+    // Ban Phước chặn cả cú +4 trừ khi cú này giết quân và Khiên còn: Khiên đỡ trước (C7), `blessed` giữ nguyên.
+    const saved=blessGuard(p,hit,hit.burn>=5);
+    if(saved!==hit) { tick.board[s]=saved; continue; }
     tick.board[s]=hit;
     (tick.hit??=new Set()).add(s);
     tick.events.push({type:'burn',piece:hit.id,stacks:hit.burn});

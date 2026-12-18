@@ -72,6 +72,8 @@ export type Piece = {
   /** Following opponent's response completes shield recovery; no real check until then. */
   labResume?: true;
   labStun?: true;
+  /** Ban Phước (ruleset 4): một lượt tự thanh tẩy bảo lưu; chặn hiệu ứng xấu kế tiếp rồi mất. */
+  blessed?: true;
   labAcid?: number;
   labPoison?: number;
   labAcidRecovery?: number;

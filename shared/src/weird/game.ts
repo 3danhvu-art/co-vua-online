@@ -8,6 +8,7 @@ import { resolvePortal } from './weather/portalLab';
 import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { wardOf } from './abilities/shield';
+import { applyBless, type BlessInput } from './abilities/bless';
 import { isV4 } from './ruleset';
 import { ABILITY_INFO } from './catalog';
 import { CARD_INFO, ENERGY_HALF } from './cards/catalog';
@@ -36,8 +37,10 @@ export function viewMoves(state: WeirdState): WeirdMove[] {
 }
 
 export type MoveInput = { from: string; to: string; promotion?: Promotion; via?: MoveKind; breakOwnShield?: true };
-/** Một hành động trong ván: nước đi, đánh bài, đổi bài, nước giả Trợ Quân, chọn ô phục sinh. */
-export type WeirdAction = MoveInput | CardInput | SwapInput | GhostInput | ReviveInput;
+/** Một hành động trong ván: nước đi, đánh bài, đổi bài, nước giả Trợ Quân, chọn ô phục sinh, Ban Phước. */
+export type WeirdAction = MoveInput | CardInput | SwapInput | GhostInput | ReviveInput | BlessInput;
+export type { BlessInput };
+export const isBlessAction = (a: WeirdAction): a is BlessInput => 'bless' in a;
 export const isMoveAction = (a: WeirdAction): a is MoveInput => 'from' in a;
 export const isCardAction = (a: WeirdAction): a is CardInput => 'card' in a;
 export const isSwapAction = (a: WeirdAction): a is SwapInput => 'swap' in a;
@@ -57,7 +60,7 @@ function positionKey(state: WeirdState): string {
   const { board, turn, castling, ep, extra, weather, cards, ruleset } = state;
   const cells = board.map((p) =>
     p
-      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.labPillarAge!==undefined?'~P'+p.labPillarAge:''}${(p.snowDeficit || p.snowRapid || p.snowFrozen) ? `^S${p.snowDeficit??0}.${p.snowRapid??0}.${p.snowFrozen?1:0}.${p.snowRapidAt===weather?.ply?1:0}` : ''}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
+      ? `${p.color}${p.type}${p.abilities.join('+')}/${p.spent.join('+')}/${p.shown.join('+')}/${p.type === 'p' && p.moved ? 'm' : ''}${p.masked ? 'M' : ''}${p.known ? 'K' : ''}${p.boost}.${p.fear}.${p.wait}.${p.burn}.${p.stun}.${p.weak}.${p.chill}.${p.revive}${p.labPillarAge!==undefined?'~P'+p.labPillarAge:''}${(p.snowDeficit || p.snowRapid || p.snowFrozen) ? `^S${p.snowDeficit??0}.${p.snowRapid??0}.${p.snowFrozen?1:0}.${p.snowRapidAt===weather?.ply?1:0}` : ''}${p.labWard || p.labQuiet || p.labResume || p.labStun ? `~${p.labWard ?? '-'}${p.labQuiet ? 'Q' : ''}${p.labResume ? 'R' : ''}${p.labStun ? 'S' : ''}` : ''}${p.blessed ? '+B' : ''}${p.labAcid || p.labPoison || p.labAcidRecovery ? `!${p.labAcid ?? 0}.${p.labPoison ?? 0}.${p.labAcidRecovery ?? 0}` : ''}`
       : '.',
   );
   const epLive = ep !== null && legalMoves(state).some((move) => move.kind === 'enpassant');
@@ -857,6 +860,7 @@ function playRevive(state: WeirdState, input: ReviveInput): Played | null {
  */
 export function playAction(state: WeirdState, action: WeirdAction): Played | 'forbidden' | null {
   if (isMoveAction(action)) return playWeird(state, action);
+  if (isBlessAction(action)) return playBless(state, action);
   if (!state.cards || weirdStatus(state).over) return null;
   if (isReviveAction(action)) return playRevive(state, action);
   if (state.cards.pendingRevive !== null) return null;
@@ -869,6 +873,23 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
   if (isCardAction(action)) return playCard(state, action);
   if (isGhostAction(action)) return playGhost(state, action);
   return null;
+}
+
+/**
+ * Ban Phước chủ động (ruleset 4): quân mình ở input.bless còn kỹ năng chưa dùng; không tốn lượt (như lá không tính nước).
+ * Bị bác (null) khi ván đã hết, đang chờ phục sinh, đang Lượt Ma, đang dở nước phụ Force Castle hay cổng đang giữ.
+ */
+function playBless(state: WeirdState, input: BlessInput): Played | null {
+  if (!isV4(state) || state.labPortal?.hold || weirdStatus(state).over || state.cards?.pendingRevive || isGhostActive(state) || state.extra !== null) return null;
+  const square = parseSquare(input.bless);
+  const piece = square === null ? null : state.board[square];
+  if (square === null || !piece || piece.color !== state.turn || !live(piece, 'bless')) return null;
+  const board = [...state.board];
+  board[square] = spend(piece, 'bless');
+  const events: WeirdEvent[] = [{ type: 'ability', ability: 'bless', piece: piece.id, square: input.bless }];
+  applyBless(board, square, events);
+  const settled = sameTurn(state, { ...state, board });
+  return { state: settled.state, events: [...events, ...settled.events], notation: `[Ban Phước ${input.bless}]` };
 }
 
 /**

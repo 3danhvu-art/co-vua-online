@@ -1,5 +1,6 @@
 import { nameOf, rankOf, type Castling, type Piece, type WeirdState } from '../board';
 import type { WeirdEvent } from '../moves';
+import { blessGuard, blessOnDeath } from '../abilities/bless';
 import { nextInt } from './rng';
 
 export type LabTileKind = 'acid' | 'corrosion' | 'vaccine';
@@ -66,6 +67,9 @@ export function tickLabDisease(board: (Piece|null)[], state: WeirdState, castlin
       if (recovery===1) { acid--; recovery=0; }
       else recovery=1;
     }
+    // Ban Phước (ruleset 4) chặn lần nhiễm axit/độc mới (kể cả độc nhận qua cú ăn).
+    const exposed={...piece,labAcid:acid,labPoison:poison}, saved=blessGuard(piece,exposed);
+    if (saved!==exposed) { board[square]=saved; return; }
     if (tile==='vaccine') {
       if (acid || poison) events.push({type:'labDisease',effect:'vaccine',piece:piece.id,square:nameOf(square),acid,poison});
       acid=0; poison=0; recovery=0;
@@ -75,6 +79,7 @@ export function tickLabDisease(board: (Piece|null)[], state: WeirdState, castlin
       const corner = cornerRights[nameOf(square)];
       if (corner && piece.type==='r') castling[corner]=false;
       events.push({type:'labDisease',effect:'lost',piece:piece.id,square:nameOf(square),acid,poison});
+      if (state.ruleset===4) blessOnDeath(board,square,piece,events);
       return;
     }
     if (poison>=100 && previousPoison<100 && piece.type==='k') {
