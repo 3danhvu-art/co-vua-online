@@ -5,7 +5,7 @@ import { ABILITY_INFO, GAMBLER_EXCLUSIVE, SCOUT_EXCLUSIVE } from '../catalog';
 import * as weird from '../index';
 import { loadoutErrors } from '../loadout';
 import { weirdView } from '../view';
-import { withHand } from '../cards/test-utils';
+import { withCards, withHand } from '../cards/test-utils';
 import { crown } from './struggle';
 import type { WeirdEvent } from '../moves';
 import { GAMBLE_EVERY, GAMBLE_QUEUE } from './gambler';
@@ -323,6 +323,15 @@ describe('Con Bạc: đếm lượt phe từ đầu ván và hạt giống', () 
     expect(piece.shown.includes('gambler')).toBe(shown);
     expect(r.events.some((e) => e.type === 'ability' && e.ability === 'gambler')).toBe(shown);
     expect(weirdView(r.state, 'b').board[idx(to)]!.abilities).toEqual(shown ? ['gambler'] : []);
+  });
+
+  it.each([false, true])('nước Vua thoát chiếu duy nhất vẫn được tô khi còn Con Bạc ẩn (có bài: %s)', (cards) => {
+    // Đen chỉ thấy Xe a5 khống chế cột a; thật ra Xe Con Bạc chưa có kết quả chỉ đi 1 ô nên a7 hợp lệ.
+    const base = bare('k7/2K5/8/R7/8/8/8/8 b - - 0 1', 'a5');
+    const s = cards ? withCards(base) : base;
+    expect(legalMoves(s).map((m) => nameOf(m.from) + nameOf(m.to))).toEqual(['a8a7']);
+    expect(weirdTargets(s, 'a8').map((t) => t.to)).toContain('a7');
+    expect(played(playWeird(s, { from: 'a8', to: 'a7' })).state.board[idx('a7')]?.type).toBe('k');
   });
 
   it('còn ẩn: đối thủ vẫn chọn và đi được nước thật an toàn dù góc nhìn tưởng bị chiếu', () => {

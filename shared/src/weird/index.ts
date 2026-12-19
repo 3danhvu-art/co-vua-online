@@ -16,6 +16,7 @@ export {
   isMoveAction,
   isReviveAction,
   isSwapAction,
+  gamblerAwareMoves,
   labShieldSacrificeMoves,
   legalMoves as weirdLegalMoves,
   newWeirdGame,

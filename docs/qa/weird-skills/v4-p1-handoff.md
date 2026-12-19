@@ -168,7 +168,7 @@ Hệ quả của việc ẩn Con Bạc, cần QA xem:
 
 ## Trước khi bật ruleset 4 (giai đoạn 3)
 
-- [ ] Ván có bài + luật 4: thêm đường thoát khi còn Con Bạc ẩn (hiện chỉ xử lý ở ván không bài, `selectionMoves`).
+- [x] Ván có bài + luật 4: đường thoát khi còn Con Bạc ẩn (`gamblerAwareMoves`: chỉ gỡ ẩn Con Bạc, sương / bóng giả vẫn che).
 - [ ] `replayWeird` nhận và giữ `ruleset`; thử phát lại một ván luật 4.
 - [ ] `cards/hidden.ts`: thêm nhánh Dịch Chuyển (swap) trong `resolveMove`.
 - [ ] Danh sách quân đang nghỉ trên giao diện phải dùng quân theo góc nhìn (`shown.resting`, quân tuyển ẩn bị che), không dùng `state.resting`.
