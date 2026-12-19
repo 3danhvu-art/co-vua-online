@@ -1,0 +1,17 @@
+{
+  "assignment": "aa5de4f998555fc191435f2ac7bfc9a5a2b55e15",
+  "start": {
+    "main": "2a7cff7d09b60d00bad03ed77c11b30c0ffb2dca",
+    "reports/gate01": "aa5de4f998555fc191435f2ac7bfc9a5a2b55e15"
+  },
+  "earlyFreeze": {
+    "main": "2a7cff7d09b60d00bad03ed77c11b30c0ffb2dca",
+    "reports/gate01": "aa5de4f998555fc191435f2ac7bfc9a5a2b55e15",
+    "security/hardening": "6ba0e71b3dfab25d5df29201c4aead58c51c7d82"
+  },
+  "utc": "2026-12-19T10:48:22.839255+00:00",
+  "browser": "Chromium 158.0.8127.0 Linux, width 1280/375, height 850, second has touch emulation",
+  "node": "24.24.0",
+  "playwright": "1.65.2",
+  "build": "Local isolated .q-assets, fixtures only. Empty network namespace with loopback up for browser; no external route; no real account, Auth/DB or production."
+}

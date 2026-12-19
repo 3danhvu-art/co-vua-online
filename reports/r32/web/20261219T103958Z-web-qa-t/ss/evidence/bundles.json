@@ -1,0 +1,107 @@
+{
+  "base": {
+    "commit": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+    "tree": "a2fcfc84062c98353e0669508ad8ef332b2de164",
+    "indexHtmlSHA256": "9605da8488e8524060297642bff0d7a0fe318f0e502216d3ba4fb994e8f06fd3",
+    "js": 6,
+    "jsManifestSha256": "c5c23d496a591590e72ca202b81717b072056ffa8f7477c0c42e8e7ceda93569",
+    "entryAssets": [
+      {
+        "path": "assets/app-DFMSfpVj.js",
+        "sha256": "d19385c8a4f635765cb50d52fb8998ad4b23557624dc744ad14063f549a546c3"
+      },
+      {
+        "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "assets/styles-Z7J7M_AJ.js",
+        "sha256": "ff1b14ccb9dc7c96353cd707aaa02302a9b1a74c468379acc28e72a5b1adbac0"
+      }
+    ]
+  },
+  "single": {
+    "commit": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+    "tree": "c309ec5e5873cc4c65efc5407e2539d76a95873d",
+    "indexHtmlSHA256": "123ec24a27406dfd8abf65bfbe8ff08f068f39a27f22d6646b9a46ab47872c16",
+    "js": 6,
+    "jsManifestSha256": "05128141bcb04dc1a74a27e73839adec2167a0f74ccf2a4eaf0f82d0a29f0d83",
+    "entryAssets": [
+      {
+        "path": "assets/app-CEFP1_45.js",
+        "sha256": "437d07c2f37b95d81a22f310eae6c3b6b6f1543cda44ced40dc5daa874657fd7"
+      },
+      {
+        "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "assets/styles-C12oJRd8.js",
+        "sha256": "7a907c4331e2f8c063a9c0e200ad92081151909e2dd03bb44b877272e947e40f"
+      }
+    ]
+  },
+  "ss2": {
+    "commit": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+    "tree": "cc32fa3257e783564de0983840dbebf1fd4d6a3f",
+    "indexHtmlSHA256": "a318247386ffbe1616e423e9d156e7a82fd9e5737462bdff446a4b42717cace9",
+    "js": 6,
+    "jsManifestSha256": "dba58e37ca86efc64250fce58f9f0c354303708f90189c61e8e3cf1dbaf24a76",
+    "entryAssets": [
+      {
+        "path": "assets/app-CLGuEhq2.js",
+        "sha256": "7a64b47887772a40513578d22cdefcee621a066df392c7392407bfb4a163954c"
+      },
+      {
+        "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "assets/styles-DNY4uUKV.js",
+        "sha256": "50011f43817dba5c6d71fe4827b378d25ca0ead5b98235c432dee8e8a0440627"
+      }
+    ]
+  },
+  "slide": {
+    "commit": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+    "tree": "92046d1cbf5bbfe3ed0c439ae350d6faedbb50ab",
+    "indexHtmlSHA256": "a318247386ffbe1616e423e9d156e7a82fd9e5737462bdff446a4b42717cace9",
+    "js": 6,
+    "jsManifestSha256": "dba58e37ca86efc64250fce58f9f0c354303708f90189c61e8e3cf1dbaf24a76",
+    "entryAssets": [
+      {
+        "path": "assets/app-CLGuEhq2.js",
+        "sha256": "7a64b47887772a40513578d22cdefcee621a066df392c7392407bfb4a163954c"
+      },
+      {
+        "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "assets/styles-DNY4uUKV.js",
+        "sha256": "50011f43817dba5c6d71fe4827b378d25ca0ead5b98235c432dee8e8a0440627"
+      }
+    ]
+  },
+  "latest": {
+    "commit": "2a7cff7d09b60d00bad03ed77c11b30c0ffb2dca",
+    "tree": "f25e00d4ff7d50f9e0d28e162a15e6ecf1fc35d0",
+    "indexHtmlSHA256": "d80afdbdc05244223530d2f45e4f26e58115bae3f6a8fb687fb00225e99979b7",
+    "js": 6,
+    "jsManifestSha256": "83ada19418d89855268171b275810f6eddd8b2b7ed4f383c5164486066a1edcd",
+    "entryAssets": [
+      {
+        "path": "assets/app-Bh9fryXh.js",
+        "sha256": "77f52d4d7253c48a5f09d1961067b61e703067537c6319a74dd452c8e6476327"
+      },
+      {
+        "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "assets/styles-D9aSMaHf.js",
+        "sha256": "50011f43817dba5c6d71fe4827b378d25ca0ead5b98235c432dee8e8a0440627"
+      }
+    ]
+  }
+}

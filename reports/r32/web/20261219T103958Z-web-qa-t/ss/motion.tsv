@@ -1,0 +1,68 @@
+case	result	detail
+base-1280-rotate	FAIL	trusted qualification=True; actual click 22.5 ms; 6 starts/3 plies; reload starts=0; next ply=4
+base-1280-spec	FAIL	1 failed; original move/animation assertion failed
+base-375-rotate	FAIL	trusted qualification=True; actual click 42.3 ms; 6 starts/3 plies; reload starts=0; next ply=4
+base-375-spec	FAIL	1 failed; original move/animation assertion failed
+base-board-qa	FAIL	1 failed (1)
+build-base	PASS	exit=0
+build-latest	PASS	exit=0
+build-single	PASS	exit=0
+build-slide	PASS	exit=0
+build-ss2	PASS	exit=0
+latest-1280-lava	PASS	3 passed; stock #129 spec overrides individual fixture viewports (first two use 360px)
+latest-1280-rotate	PASS	trusted qualification=True; actual click 6.7 ms; 3 starts/3 plies; reload starts=0; next ply=4
+latest-1280-spec	PASS	1 passed
+latest-375-lava	PASS	3 passed; stock #129 spec overrides individual fixture viewports (first two use 360px)
+latest-375-rotate	PASS	trusted qualification=True; actual click 28.4 ms; 3 starts/3 plies; reload starts=0; next ply=4
+latest-375-spec	PASS	1 passed
+single-1280-rotate	FAIL	trusted qualification=True; actual click 9.8 ms; 4 starts/3 plies; reload starts=0; next ply=4
+single-375-rotate	FAIL	trusted qualification=True; actual click 36.3 ms; 4 starts/3 plies; reload starts=0; next ply=4
+single-board-qa	FAIL	1 failed (1)
+slide-1280-horror	PASS	"1 passed; [{""variant"": ""horrorfic-chess"", ""slides"": 3, ""plies"": 3, ""reload"": ""no stale move""}]"
+slide-1280-legacy:v2-no-cards	PASS	"{""flavor"": ""v2-no-cards"", ""width"": ""1280"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 2, ""cardRules"": null, ""hasDecks"": false, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": false, ""restored"": true, ""noRules4Controls"": true}"
+slide-1280-legacy:v3-no-cards	PASS	"{""flavor"": ""v3-no-cards"", ""width"": ""1280"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": null, ""hasDecks"": false, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": false, ""restored"": true, ""noRules4Controls"": true}"
+slide-1280-legacy:v3-cardrules2	PASS	"{""flavor"": ""v3-cardrules2"", ""width"": ""1280"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": 2, ""hasDecks"": true, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": true, ""restored"": true, ""noRules4Controls"": true}"
+slide-1280-legacy	FAIL	1 failed; 3 passed
+slide-1280-legacycontract:v2-no-cards	PASS	"{""flavor"": ""v2-no-cards"", ""width"": ""1280"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 2, ""cardRules"": null, ""hasDecks"": false, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": false, ""restored"": true, ""noRules4Controls"": true}"
+slide-1280-legacycontract:v3-no-cards	PASS	"{""flavor"": ""v3-no-cards"", ""width"": ""1280"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": null, ""hasDecks"": false, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": false, ""restored"": true, ""noRules4Controls"": true}"
+slide-1280-legacycontract:v3-cardrules2	PASS	"{""flavor"": ""v3-cardrules2"", ""width"": ""1280"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": 2, ""hasDecks"": true, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": true, ""restored"": true, ""noRules4Controls"": true}"
+slide-1280-legacycontract:v3-cardrules3	PASS	"{""flavor"": ""v3-cardrules3"", ""width"": ""1280"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": 3, ""hasDecks"": true, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": true, ""restored"": true, ""noRules4Controls"": true}"
+slide-1280-legacycontract:v3-unknown-cards	PASS	"{""flavor"": ""v3-unknown-cards"", ""width"": ""1280"", ""unchangedUnknownRecord"": true, ""notAutoConverted"": true}"
+slide-1280-legacycontract	PASS	5 passed
+slide-1280-minimal	PASS	1 passed
+slide-1280-rapid	PASS	1 passed; programmed rapid-next-ply interval 21 ms (not trusted rotation proof)
+slide-1280-rapidflip	PASS	trusted qualification=True; actual click 8.5 ms; 3 starts/3 plies; reload starts=0; next ply=4
+slide-1280-rotate	PASS	trusted qualification=True; actual click 8.5 ms; 3 starts/3 plies; reload starts=0; next ply=4
+slide-1280-settings	PASS	1 passed
+slide-1280-settled	PASS	trusted qualification=True; actual click 11.9 ms; 3 starts/3 plies; reload starts=0; next ply=4
+slide-1280-spec	PASS	1 passed
+slide-375-horror	PASS	"1 passed; [{""variant"": ""horrorfic-chess"", ""slides"": 3, ""plies"": 3, ""reload"": ""no stale move""}]"
+slide-375-legacy:v2-no-cards	PASS	"{""flavor"": ""v2-no-cards"", ""width"": ""375"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 2, ""cardRules"": null, ""hasDecks"": false, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": false, ""restored"": true, ""noRules4Controls"": true}"
+slide-375-legacy:v3-no-cards	PASS	"{""flavor"": ""v3-no-cards"", ""width"": ""375"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": null, ""hasDecks"": false, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": false, ""restored"": true, ""noRules4Controls"": true}"
+slide-375-legacy:v3-cardrules2	PASS	"{""flavor"": ""v3-cardrules2"", ""width"": ""375"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": 2, ""hasDecks"": true, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": true, ""restored"": true, ""noRules4Controls"": true}"
+slide-375-legacy	FAIL	1 failed; 3 passed
+slide-375-legacycontract:v2-no-cards	PASS	"{""flavor"": ""v2-no-cards"", ""width"": ""375"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 2, ""cardRules"": null, ""hasDecks"": false, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": false, ""restored"": true, ""noRules4Controls"": true}"
+slide-375-legacycontract:v3-no-cards	PASS	"{""flavor"": ""v3-no-cards"", ""width"": ""375"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": null, ""hasDecks"": false, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": false, ""restored"": true, ""noRules4Controls"": true}"
+slide-375-legacycontract:v3-cardrules2	PASS	"{""flavor"": ""v3-cardrules2"", ""width"": ""375"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": 2, ""hasDecks"": true, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": true, ""restored"": true, ""noRules4Controls"": true}"
+slide-375-legacycontract:v3-cardrules3	PASS	"{""flavor"": ""v3-cardrules3"", ""width"": ""375"", ""legalTargetClass"": ""wcb-sq l tgt"", ""version"": 3, ""cardRules"": 3, ""hasDecks"": true, ""recorded"": 1, ""afterUndo"": 0, ""hit"": true, ""handoff"": true, ""restored"": true, ""noRules4Controls"": true}"
+slide-375-legacycontract:v3-unknown-cards	PASS	"{""flavor"": ""v3-unknown-cards"", ""width"": ""375"", ""unchangedUnknownRecord"": true, ""notAutoConverted"": true}"
+slide-375-legacycontract	PASS	5 passed
+slide-375-minimal	PASS	1 passed
+slide-375-rapid	PASS	1 passed; programmed rapid-next-ply interval 20 ms (not trusted rotation proof)
+slide-375-rapidflip	PASS	trusted qualification=True; actual click 64 ms; 3 starts/3 plies; reload starts=0; next ply=4
+slide-375-rotate	PASS	trusted qualification=True; actual click 31.2 ms; 3 starts/3 plies; reload starts=0; next ply=4
+slide-375-settings	PASS	1 passed
+slide-375-settled	PASS	trusted qualification=True; actual click 40.2 ms; 3 starts/3 plies; reload starts=0; next ply=4
+slide-375-spec	PASS	1 passed
+slide-board-qa	PASS	1 passed (1)
+slide-focusGambler	PASS	51 passed (51)
+slide-focusUI	PASS	46 passed (46)
+slide-prototypes	PASS	128 passed (128)
+slide-shared-build	PASS	exit=0
+slide-shared-tests	PASS	925 passed (925)
+slide-vitest-web	PASS	1124 passed (1124)
+ss2-1280-spec	PASS	1 passed
+ss2-375-spec	FAIL	1 failed; stock spec cannot find hidden Undo before opening the match log
+v2 with active deck	NOT RUN	Not a supported historical format: v2 loader intentionally never supplies decks or seed. No new variant invented.
+physical device / FPS	NOT RUN	Linux Chromium 375px touch emulation only, no measured physical FPS.
+ruleset 4 public activation	NOT RUN	Prohibited and not attempted; v4 tested in pre-existing isolated engine/Web fixtures only.

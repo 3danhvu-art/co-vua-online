@@ -1,0 +1,242 @@
+{
+  "base-1280-rotate": {
+    "verdict": "FAIL",
+    "summary": "trusted qualification=True; actual click 22.5 ms; 6 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 1
+  },
+  "base-1280-spec": {
+    "verdict": "FAIL",
+    "summary": "1 failed; original move/animation assertion failed",
+    "exit": 1
+  },
+  "base-375-rotate": {
+    "verdict": "FAIL",
+    "summary": "trusted qualification=True; actual click 42.3 ms; 6 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 1
+  },
+  "base-375-spec": {
+    "verdict": "FAIL",
+    "summary": "1 failed; original move/animation assertion failed",
+    "exit": 1
+  },
+  "base-board-qa": {
+    "verdict": "FAIL",
+    "summary": "1 failed (1)",
+    "exit": 1
+  },
+  "build-base": {
+    "verdict": "PASS",
+    "summary": "",
+    "exit": 0
+  },
+  "build-latest": {
+    "verdict": "PASS",
+    "summary": "",
+    "exit": 0
+  },
+  "build-single": {
+    "verdict": "PASS",
+    "summary": "",
+    "exit": 0
+  },
+  "build-slide": {
+    "verdict": "PASS",
+    "summary": "",
+    "exit": 0
+  },
+  "build-ss2": {
+    "verdict": "PASS",
+    "summary": "",
+    "exit": 0
+  },
+  "latest-1280-lava": {
+    "verdict": "PASS",
+    "summary": "3 passed; stock #129 spec overrides individual fixture viewports (first two use 360px)",
+    "exit": 0
+  },
+  "latest-1280-rotate": {
+    "verdict": "PASS",
+    "summary": "trusted qualification=True; actual click 6.7 ms; 3 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 0
+  },
+  "latest-1280-spec": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "latest-375-lava": {
+    "verdict": "PASS",
+    "summary": "3 passed; stock #129 spec overrides individual fixture viewports (first two use 360px)",
+    "exit": 0
+  },
+  "latest-375-rotate": {
+    "verdict": "PASS",
+    "summary": "trusted qualification=True; actual click 28.4 ms; 3 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 0
+  },
+  "latest-375-spec": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "single-1280-rotate": {
+    "verdict": "FAIL",
+    "summary": "trusted qualification=True; actual click 9.8 ms; 4 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 1
+  },
+  "single-375-rotate": {
+    "verdict": "FAIL",
+    "summary": "trusted qualification=True; actual click 36.3 ms; 4 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 1
+  },
+  "single-board-qa": {
+    "verdict": "FAIL",
+    "summary": "1 failed (1)",
+    "exit": 1
+  },
+  "slide-1280-horror": {
+    "verdict": "PASS",
+    "summary": "1 passed; [{\"variant\": \"horrorfic-chess\", \"slides\": 3, \"plies\": 3, \"reload\": \"no stale move\"}]",
+    "exit": 0
+  },
+  "slide-1280-legacy": {
+    "verdict": "FAIL",
+    "summary": "1 failed; 3 passed",
+    "exit": 1
+  },
+  "slide-1280-legacycontract": {
+    "verdict": "PASS",
+    "summary": "5 passed",
+    "exit": 0
+  },
+  "slide-1280-minimal": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "slide-1280-rapid": {
+    "verdict": "PASS",
+    "summary": "1 passed; programmed rapid-next-ply interval 21 ms (not trusted rotation proof)",
+    "exit": 0
+  },
+  "slide-1280-rapidflip": {
+    "verdict": "PASS",
+    "summary": "trusted qualification=True; actual click 8.5 ms; 3 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 0
+  },
+  "slide-1280-rotate": {
+    "verdict": "PASS",
+    "summary": "trusted qualification=True; actual click 8.5 ms; 3 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 0
+  },
+  "slide-1280-settings": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "slide-1280-settled": {
+    "verdict": "PASS",
+    "summary": "trusted qualification=True; actual click 11.9 ms; 3 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 0
+  },
+  "slide-1280-spec": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "slide-375-horror": {
+    "verdict": "PASS",
+    "summary": "1 passed; [{\"variant\": \"horrorfic-chess\", \"slides\": 3, \"plies\": 3, \"reload\": \"no stale move\"}]",
+    "exit": 0
+  },
+  "slide-375-legacy": {
+    "verdict": "FAIL",
+    "summary": "1 failed; 3 passed",
+    "exit": 1
+  },
+  "slide-375-legacycontract": {
+    "verdict": "PASS",
+    "summary": "5 passed",
+    "exit": 0
+  },
+  "slide-375-minimal": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "slide-375-rapid": {
+    "verdict": "PASS",
+    "summary": "1 passed; programmed rapid-next-ply interval 20 ms (not trusted rotation proof)",
+    "exit": 0
+  },
+  "slide-375-rapidflip": {
+    "verdict": "PASS",
+    "summary": "trusted qualification=True; actual click 64 ms; 3 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 0
+  },
+  "slide-375-rotate": {
+    "verdict": "PASS",
+    "summary": "trusted qualification=True; actual click 31.2 ms; 3 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 0
+  },
+  "slide-375-settings": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "slide-375-settled": {
+    "verdict": "PASS",
+    "summary": "trusted qualification=True; actual click 40.2 ms; 3 starts/3 plies; reload starts=0; next ply=4",
+    "exit": 0
+  },
+  "slide-375-spec": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "slide-board-qa": {
+    "verdict": "PASS",
+    "summary": "1 passed (1)",
+    "exit": 0
+  },
+  "slide-focusGambler": {
+    "verdict": "PASS",
+    "summary": "51 passed (51)",
+    "exit": 0
+  },
+  "slide-focusUI": {
+    "verdict": "PASS",
+    "summary": "46 passed (46)",
+    "exit": 0
+  },
+  "slide-prototypes": {
+    "verdict": "PASS",
+    "summary": "128 passed (128)",
+    "exit": 0
+  },
+  "slide-shared-build": {
+    "verdict": "PASS",
+    "summary": "",
+    "exit": 0
+  },
+  "slide-shared-tests": {
+    "verdict": "PASS",
+    "summary": "925 passed (925)",
+    "exit": 0
+  },
+  "slide-vitest-web": {
+    "verdict": "PASS",
+    "summary": "1124 passed (1124)",
+    "exit": 0
+  },
+  "ss2-1280-spec": {
+    "verdict": "PASS",
+    "summary": "1 passed",
+    "exit": 0
+  },
+  "ss2-375-spec": {
+    "verdict": "FAIL",
+    "summary": "1 failed; stock spec cannot find hidden Undo before opening the match log",
+    "exit": 1
+  }
+}
