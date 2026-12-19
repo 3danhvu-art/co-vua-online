@@ -11,6 +11,9 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Choáng](../../../web/public/art/guide/stun-v1.gif) | Mã đen f5 bị khóa trong hai lượt Đen rồi mới đi h6; các quân khác vẫn đi được. | VFX Choáng V5, 7dd4bb53. |
 | [Rút Ngắn](../../../web/public/art/guide/shorten-v1.gif) | Cả nhóm bớt bốn nước: Thảm Lửa 6 còn 2 hoặc Tường Băng 3 về 0; ô độc lập không đổi. | VFX Rút Ngắn V2, 7dd4bb53. |
 | [Phá Ô](../../../web/public/art/guide/break-tile-v1.gif) | Phá riêng Tường Băng hoặc Thảm Lửa ở d4; d5 cùng nhóm vẫn còn, giảm thời lượng một nước như thường. | VFX Phá Ô V2, 7dd4bb53. |
+| [Phục Sinh](../../../web/public/art/guide/revive-v1.gif) | Sau khi Hậu bị ăn, dấu lông vũ bám vào Xe đen. Bắt lại đúng Xe, chọn e3 để Hậu hồi sinh; hào quang theo Hậu khi đi e2. | VFX Phục Sinh V5, 7dd4bb53. |
+| [Thanh Tẩy](../../../web/public/art/guide/cleanse-v1.gif) | Mã trắng c3 hết Choáng và Cháy, vẫn giữ Tăng cường. Hai dải sáng xoắn quanh thân quân; Trắng vẫn được đi. | VFX Thanh Tẩy V5, 7dd4bb53. |
+| [Suy Giảm](../../../web/public/art/guide/weaken-v1.gif) | Mã đen còn Choáng 2, Tượng còn Tăng cường 1, Xe hết Tăng cường. Dấu tím chỉ ở quân còn hiệu ứng đã thay đổi. | VFX Suy Giảm V2, 7dd4bb53. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -29,4 +32,10 @@ d6635d95a097107a5f041db94af86884b470377ef6df652c007159f0c799c2b8  stun-v1.gif
 41e27fa3b16bf82d86f38ce7276f32df85c102f9eac144a684af1ea85407934c  shorten-v1.gif
 dd02acaf983468024b43754bd77f89ad4aabd693e9b7f1fc4bbe1d444e01fb0a  break-tile-v1-poster.png
 2784442747a19db00f66c57dc94f0a384ab4baf623e7443ef492267b10efd2bf  break-tile-v1.gif
+f17f022f80ccbb63789422c5c2f23e47e9803ab2d82d9b5db4536150f4d70f35  revive-v1-poster.png
+650900c724623514dfbbcc7df10e19c16183aa6f9bef94b409cda8f5423f9547  revive-v1.gif
+23b03e3889ea253c003560233f59c6a4cd15d1287d3935b142fc7516f3521252  cleanse-v1-poster.png
+a153b58853e834ce446dc9e4e36ea0e8d3c698b0807bc6d4900ced92dcb0ee33  cleanse-v1.gif
+eda5bcde9288a929efb4a2fecd45d27c588af68ca8085e23f602072265748df4  weaken-v1-poster.png
+7ad65820a9c306539b984a83e579e9de8ecfc0a7d5dc559c0014580fb9a3f2ec  weaken-v1.gif
 ```
