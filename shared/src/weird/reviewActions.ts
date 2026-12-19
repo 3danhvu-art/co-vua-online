@@ -3,7 +3,7 @@ import { CARD_INFO } from './cards/catalog';
 import { ghostMoves } from './cards/effects/ghost';
 import { cardBlock, cardTargets } from './cards/play';
 import type { CardInput } from './cards/types';
-import { isCardAction, isGhostAction, isGhostActive, isMoveAction, isReviveAction, legalMoves, viewMoves, type WeirdAction } from './game';
+import { isBlessAction, isReturnAction, isCardAction, isGhostAction, isGhostActive, isMoveAction, isReviveAction, legalMoves, viewMoves, type WeirdAction } from './game';
 import type { WeirdMove } from './moves';
 
 const REINFORCE: NonNullable<CardInput['piece']>[] = ['q', 'r', 'b', 'n', 'p'];
@@ -16,6 +16,8 @@ export function sameReviewAction(candidate: WeirdAction, input: WeirdAction): bo
   if (isReviveAction(candidate)) return isReviveAction(input) && input.revive === candidate.revive;
   if (isCardAction(candidate)) return isCardAction(input) && input.card === candidate.card && input.hand === candidate.hand
     && input.piece === candidate.piece && (input.targets ?? []).join(' ') === (candidate.targets ?? []).join(' ');
+  if (isBlessAction(candidate)) return isBlessAction(input) && input.bless === candidate.bless;
+  if (isReturnAction(candidate)) return isReturnAction(input) && input.returnId === candidate.returnId && input.to === candidate.to;
   return 'swap' in input && input.swap === candidate.swap;
 }
 

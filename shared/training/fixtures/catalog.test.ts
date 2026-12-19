@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ABILITY_CODES } from '../../src/weird/catalog';
+import { LEGACY_ABILITY_CODES } from '../../src/weird/catalog';
 import { abilityCases } from './ability-v2';
 
 const weather = JSON.parse(readFileSync(new URL('./weather-v2.json', import.meta.url), 'utf8')) as {
@@ -11,7 +11,7 @@ const weather = JSON.parse(readFileSync(new URL('./weather-v2.json', import.meta
 
 describe('Weird training catalog', () => {
   it('includes every Ability V2 mechanic in executable fixtures', () => {
-    expect(abilityCases.map((test) => test.ability).sort()).toEqual([...ABILITY_CODES].sort());
+    expect(abilityCases.map((test) => test.ability).sort()).toEqual([...LEGACY_ABILITY_CODES].sort());
   });
 
   it('separates weather specifications from replay-verified data', () => {
@@ -26,7 +26,7 @@ describe('Weird training catalog', () => {
     expect(new Set(weather.cases.map(({ id }) => id)).size).toBe(weather.cases.length);
     for (const test of weather.cases) {
       expect(test.effects.every((id) => weather.effects.some((effect) => effect.id === id))).toBe(true);
-      expect((test.ability ?? []).every((id) => ABILITY_CODES.some((ability) => ability === id))).toBe(true);
+      expect((test.ability ?? []).every((id) => LEGACY_ABILITY_CODES.some((ability) => ability === id))).toBe(true);
     }
   });
 });

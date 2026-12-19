@@ -40,6 +40,16 @@ function cardsView(cards: Cards, side: Color): Cards {
   return { ...cards, [side]: own, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost, pendingRevive };
 }
 
+/** Quân của đối thủ chỉ còn kỹ năng đã lộ; Con Bạc chưa lộ thì bộ đếm và hàng chờ cũng ẩn, không thì lộ quân mang. */
+function unshown(piece: Piece): Piece {
+  const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+  if (!piece.shown.includes('gambler')) {
+    delete seen.gamble;
+    delete seen.gambleTurns;
+  }
+  return seen;
+}
+
 /**
  * Góc nhìn của side: ability chưa lộ của đối thủ coi như không có; quân Trợ Quân giả dạng của đối thủ là Tốt
  * (trừ khi đã bị Lộ Diện); quân ẩn với side (hiddenFrom: trong sương, vị trí thật của quân Lượt Ma) bỏ khỏi bàn;
@@ -53,7 +63,7 @@ export function weirdView(state: WeirdState, side: Color): WeirdState {
   const ghost = state.cards?.ghost;
   const uncertainKing = modern && ghost?.color === enemy && !ghost.paused;
   const seenAs = (piece: Piece, square: number): Piece => {
-    const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+    const seen = unshown(piece);
     // Never mark only a king which actually moved in secret: that would tell
     // the opponent the apparent king is a decoy. Its real attacks remain
     // authoritative when resolving a move.
@@ -76,6 +86,10 @@ export function weirdView(state: WeirdState, side: Color): WeirdState {
     board,
     ep,
     weather: state.weather ? { ...state.weather, rng: 0 } : null,
+    // Như thời tiết: kết quả xúc xắc Con Bạc sắp tới là bí mật với cả hai bên.
+    ...(state.gambleRng !== undefined && { gambleRng: 0 }),
+    // Quân đang nghỉ (Nghỉ Cái Đã) của đối thủ: như quân trên bàn, chỉ thấy kỹ năng đã lộ.
+    ...(state.resting && { resting: state.resting.map((r) => (r.piece.color === enemy ? { ...r, piece: unshown(r.piece) } : r)) }),
     cards: state.cards ? cardsView(state.cards, side) : null,
   };
 }

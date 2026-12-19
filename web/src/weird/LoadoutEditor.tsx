@@ -1,7 +1,7 @@
 import { copyFor } from '../i18n/extended/copy';
 import { type PointerEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, KING_CATEGORIES, type Loadout, loadoutErrors, PRESETS, presetFor } from 'shared';
+import { ABILITY_CODES, ABILITY_INFO, type AbilityCode, type Color, EXCLUSIVE, GAMBLER_EXCLUSIVE, KING_CATEGORIES, LEGACY_ABILITY_CODES, type Loadout, loadoutErrors, NOT_ON_KING, PRESETS, presetFor, SCOUT_EXCLUSIVE, SHIELD_TEXT_V4 } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
 import { CATEGORY_NAME, type PieceCode, pieceSrc, SIDE_NAME } from '../ui/game-data';
@@ -36,14 +36,22 @@ function homeSquares(side: Color): { square: string; type: string }[] {
   ];
 }
 
-/** Ability của một bộ kèm tên, xếp theo ABILITY_CODES nên không lộ ability nằm ở quân nào. */
-export function abilityEntries(loadout: Loadout): { code: AbilityCode; name: string }[] {
+/** Danh sách kỹ năng chọn được theo luật: ván cũ 11, luật mới (ruleset 4) 17. */
+export const abilityCodesFor = (ruleset?: 4): readonly AbilityCode[] => (ruleset === 4 ? ABILITY_CODES : LEGACY_ABILITY_CODES);
+
+/** Mô tả kỹ năng theo luật của ván (Khiên đổi nghĩa ở ruleset 4). */
+export const abilityText = (code: AbilityCode, ruleset?: 4): string => (ruleset === 4 && code === 'shield' ? SHIELD_TEXT_V4 : ABILITY_INFO[code].text);
+
+const V4_EXCLUSIVE = [...EXCLUSIVE, ...SCOUT_EXCLUSIVE, ...GAMBLER_EXCLUSIVE];
+
+/** Ability của một bộ kèm tên, xếp theo danh sách của luật nên không lộ ability nằm ở quân nào. */
+export function abilityEntries(loadout: Loadout, ruleset?: 4): { code: AbilityCode; name: string }[] {
   const used = new Set(Object.values(loadout).flat());
-  return ABILITY_CODES.filter((c) => used.has(c)).map((code) => ({ code, name: ABILITY_INFO[code].name }));
+  return abilityCodesFor(ruleset).filter((c) => used.has(c)).map((code) => ({ code, name: ABILITY_INFO[code].name }));
 }
 
 /** Tên ability của một bộ (thứ tự như abilityEntries). */
-export const abilityNames = (loadout: Loadout): string[] => abilityEntries(loadout).map((e) => e.name);
+export const abilityNames = (loadout: Loadout, ruleset?: 4): string[] => abilityEntries(loadout, ruleset).map((e) => e.name);
 
 type Props = {
   side: Color;
@@ -51,10 +59,12 @@ type Props = {
   onChange: (loadout: Loadout) => void;
   /** Tên ability của đối thủ (không kèm vị trí); bỏ trống khi chưa có. */
   opponentNames?: string[];
+  /** Luật của ván: 4 = luật mới (17 kỹ năng, cặp loại trừ, Vua không lắp Trinh Thám/Con Bạc/Dịch Chuyển). Mặc định ván cũ. */
+  ruleset?: 4;
 };
 
 /** Màn tự lắp 8 ability cho một bên. */
-export default function LoadoutEditor({ side, value, onChange, opponentNames }: Props) {
+export default function LoadoutEditor({ side, value, onChange, opponentNames, ruleset }: Props) {
   const { t, locale } = useLocale();
   const [preview, setPreview] = useState<AbilityCode>('shield');
   const [armed, setArmed] = useState<AbilityCode | null>(null);
@@ -63,7 +73,8 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
   const [ghost, setGhost] = useState<{ code: AbilityCode; x: number; y: number } | null>(null);
   const pointer = useRef<SkillPointer | null>(null);
   const justDragged = useRef(false);
-  const errors = loadoutErrors(side, value);
+  const errors = loadoutErrors(side, value, ruleset);
+  const codes = abilityCodesFor(ruleset);
   const total = Object.values(value).reduce((n, codes) => n + codes.length, 0);
   const codesAt = (sq: string): readonly AbilityCode[] => value[sq] ?? [];
   const squares = homeSquares(side);
@@ -75,6 +86,8 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
     const king = squares.find((s) => s.square === square)?.type === 'k';
     return codesAt(square).length >= (king ? 1 : 2)
       || (king && !KING_CATEGORIES.includes(ABILITY_INFO[code].category))
+      || (ruleset === 4 && ((king && NOT_ON_KING.includes(code))
+        || V4_EXCLUSIVE.some(([a, b]) => (a === code && codesAt(square).includes(b)) || (b === code && codesAt(square).includes(a)))))
       || (!owner(code) && total >= 8);
   }
 
@@ -187,7 +200,7 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
           <AbilityDemo code={preview} />
           <div>
             <strong>{copyFor(t, ABILITY_INFO[preview].name)}</strong> · {copyFor(t, CATEGORY_NAME[ABILITY_INFO[preview].category])}
-            <p>{locale === 'vi' ? ABILITY_INFO[preview].text : t(`abilityHint.${preview}`)}</p>
+            <p>{locale === 'vi' ? abilityText(preview, ruleset) : t(`abilityHint.${preview}`)}</p>
           </div>
         </div>
       </section>
@@ -195,7 +208,7 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames }: 
         <h3>{selected ? t('weirdPlay.abilitiesOf', pieceName(selected, t)) : t('abilitySymbols')}</h3>
         <p aria-live="polite">{notice || (armed ? t('kit.target', copyFor(t, ABILITY_INFO[armed].name)) : t('kit.help'))}</p>
         <div className="wcw-skills">
-          {ABILITY_CODES.map((code) => {
+          {codes.map((code) => {
             const current = owner(code);
             const name = copyFor(t, ABILITY_INFO[code].name);
             return (

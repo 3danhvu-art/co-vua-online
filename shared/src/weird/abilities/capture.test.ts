@@ -49,7 +49,7 @@ describe('Shield', () => {
   });
 
   it('chặn thì xoá ô qua đường', () => {
-    const s = setup('4k3/8/8/3n4/8/2N5/8/4K3 w - e6 0 1', { d5: ['shield'] });
+    const s = setup('4k3/8/8/3np3/8/2N5/8/4K3 w - e6 0 1', { d5: ['shield'] });
     expect(s.ep).not.toBeNull();
     expect(play(s, { from: 'c3', to: 'd5' }).state.ep).toBeNull();
   });

@@ -96,7 +96,7 @@ export function useStoredGame<T>(key: string, load: (raw: string | null) => T | 
 export function eventHidden(
   before: WeirdState, after: WeirdState, event: WeirdEvent, viewer: Color | null, unseen: ReadonlySet<number> = unseenOf(before, after, viewer),
 ): boolean {
-  if (viewer === null || !('piece' in event) || event.type === 'ghostHit' || sideOf(event.piece) === viewer) return false;
+  if (viewer === null || !('piece' in event) || event.piece === undefined || event.type === 'ghostHit' || sideOf(event.piece) === viewer) return false;
   const at = [before.board.findIndex((p) => p?.id === event.piece), after.board.findIndex((p) => p?.id === event.piece)];
   if ('square' in event) at.push(squareIndex(event.square));
   return at.some((i) => unseen.has(i));

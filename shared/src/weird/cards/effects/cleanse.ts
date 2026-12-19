@@ -8,7 +8,7 @@ export const cleanse: CardEffect = {
   targets(state, color) {
     const walls = envOf(state).walls;
     return state.board.flatMap((p, i) =>
-      p && p.color === color && (p.stun > 0 || p.weak > 0 || p.fear > 0 || p.burn > 0 || p.chill > 0) && !walls.has(i)
+      p && p.color === color && (p.stun > 0 || p.weak > 0 || p.fear > 0 || p.burn > 0 || p.chill > 0 || p.blessed) && !walls.has(i)
         ? [[nameOf(i)]]
         : [],
     );
@@ -16,7 +16,9 @@ export const cleanse: CardEffect = {
   apply(state, input) {
     const square = parseSquare(input.targets![0])!;
     const board = [...state.board];
-    board[square] = { ...board[square]!, stun: 0, weak: 0, fear: 0, burn: 0, chill: 0 };
+    // Ruleset 4: Thanh Tẩy cũng xoá lượt tự thanh tẩy của Ban Phước.
+    const { blessed: _blessed, ...piece } = board[square]!;
+    board[square] = { ...piece, stun: 0, weak: 0, fear: 0, burn: 0, chill: 0 };
     return { state: { ...state, board }, events: [] };
   },
 };

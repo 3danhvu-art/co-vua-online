@@ -1,10 +1,14 @@
 import type { Color } from '../../rules';
-import type { WeirdState } from '../board';
+import { hasBadEffect } from '../abilities/bless';
+import { returnSquares } from '../abilities/rest';
+import { live, nameOf, step, type WeirdState } from '../board';
 import { botCardActions, botGhostMove, botReviveMove, botSwap, cardBonus } from '../cards/bot';
 import { CARD_INFO } from '../cards/catalog';
 import type { CardInput, CardRulesVersion } from '../cards/types';
 import { MATE } from '../engine';
-import { isCardAction, isGhostAction, isGhostActive, isMoveAction, isReviveAction, legalMoves, playAction, weirdViewStatus, withSeen, type WeirdAction } from '../game';
+import { isCardAction, isGhostAction, isGhostActive, isMoveAction, isReviveAction, labShieldSacrificeMoves, legalMoves, playAction, weirdViewStatus, withSeen, type BlessInput, type MoveInput, type ReturnInput, type WeirdAction } from '../game';
+import { blessCanAct } from '../moves';
+import { isV4 } from '../ruleset';
 import { stateFromHintSnapshot, type WeirdHintSnapshot } from '../view';
 import { evaluateWeirdBot } from './evaluate';
 import { searchWeirdBot, type Candidate } from './search';
@@ -76,6 +80,74 @@ function searchAt(
   });
 }
 
+/** Ban Phước chủ động khi ít nhất chừng này quân mình trong vòng 1 ô (kể cả quân mang) đang dính hiệu ứng xấu. */
+const BLESS_MIN = 2;
+
+/**
+ * Hành động không tốn lượt (ruleset 4) máy nên làm ngay trên góc nhìn, null nếu không còn:
+ * 1. quân Nghỉ Cái Đã tới hạn luôn được đặt về, vào ô có điểm evaluateWeirdBot cao nhất (giữ thứ tự ô khi bằng điểm);
+ * 2. Ban Phước khi quanh quân mang có ít nhất BLESS_MIN quân mình dính hiệu ứng xấu;
+ * 3. hết nước thường mà Ban Phước mở được nước (blessCanAct) thì ban, để không đứng im.
+ */
+export function botFreeAction(view: WeirdState): BlessInput | ReturnInput | null {
+  if (!isV4(view)) return null;
+  const side = view.turn;
+  for (const { piece, left } of view.resting ?? []) {
+    if (piece.color !== side || left !== 0) continue;
+    let best: { to: string; score: number } | null = null;
+    for (const square of returnSquares(view, piece.id)) {
+      const input = { returnId: piece.id, to: nameOf(square) };
+      const played = playAction(view, input);
+      if (!played || played === 'forbidden') continue;
+      const score = evaluateWeirdBot(played.state, side);
+      if (!best || score > best.score) best = { to: input.to, score };
+    }
+    if (best) return { returnId: piece.id, to: best.to };
+  }
+  const carriers = view.board.flatMap((p, square) => (p?.color === side && live(p, 'bless') ? [square] : []));
+  const afflicted = (center: number) => {
+    let count = 0;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let df = -1; df <= 1; df++) {
+        const t = step(center, df, dr);
+        const p = t >= 0 ? view.board[t] : null;
+        if (p?.color === side && hasBadEffect(p)) count++;
+      }
+    }
+    return count;
+  };
+  const wanted = carriers.find((square) => afflicted(square) >= BLESS_MIN);
+  if (wanted !== undefined) return { bless: nameOf(wanted) };
+  if (carriers.length > 0 && legalMoves(view).length === 0 && blessCanAct(view)) {
+    for (const square of carriers) {
+      const played = playAction(view, { bless: nameOf(square) });
+      if (played && played !== 'forbidden' && legalMoves(played.state).length > 0) return { bless: nameOf(square) };
+    }
+  }
+  return null;
+}
+
+/**
+ * Tự phá Khiên (C12, ruleset 4): chỉ khi không còn nước thường và không còn hành động không tốn lượt nào (đã làm
+ * hết ở botFreeAction), mà vẫn còn nước tự phá hợp lệ — để máy không đứng im ở thế luật coi là chưa hết nước.
+ * Chọn nước có điểm evaluateWeirdBot cao nhất (chiếu hết thắng hẳn), giữ thứ tự khi bằng điểm.
+ * Tính hợp lệ xét theo từng nước, kể cả khi ván có thời tiết hoặc bài (shieldChoices).
+ */
+export function botShieldSacrifice(view: WeirdState): MoveInput | null {
+  if (!isV4(view) || legalMoves(view).length > 0) return null;
+  const side = view.turn;
+  let best: { input: MoveInput; score: number } | null = null;
+  for (const move of labShieldSacrificeMoves(view)) {
+    const input: MoveInput = { from: nameOf(move.from), to: nameOf(move.to), ...(move.promotion && { promotion: move.promotion }), via: move.kind, breakOwnShield: true };
+    const played = playAction(view, input);
+    if (!played || played === 'forbidden') continue;
+    const status = weirdViewStatus(played.state, side);
+    const score = status.over ? (status.winner === null ? 0 : status.winner === side ? MATE : -MATE) : evaluateWeirdBot(played.state, side);
+    if (!best || score > best.score) best = { input, score };
+  }
+  return best?.input ?? null;
+}
+
 /** Chạy tìm kiếm theo mức rồi sắp thứ tự thử nước. Chỉ dùng thông tin công khai trong snapshot. */
 export function chooseBotMove(
   snapshot: WeirdHintSnapshot,
@@ -129,7 +201,6 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   let view = withSeen(stateFromHintSnapshot(snapshot));
   const side: Color = view.turn;
   if (weirdViewStatus(view, side).over) return { actions: [], candidates: [] };
-  if (!view.cards) return { actions: [], candidates: pickCandidate(search(view, deadline).candidates, level, random) };
 
   const actions: WeirdAction[] = [];
   /** Áp hành động lên góc nhìn và ghi lại; false nếu không áp được. */
@@ -140,6 +211,14 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
     view = result.state;
     return true;
   };
+
+  if (!view.cards) {
+    for (let free = botFreeAction(view); free && act(free); free = botFreeAction(view));
+    // Tự phá Khiên: hết nước thường và hết hành động không tốn lượt mới dùng.
+    const sacrifice = botShieldSacrifice(view);
+    if (sacrifice && act(sacrifice)) return { actions, candidates: [] };
+    return { actions, candidates: pickCandidate(search(view, deadline).candidates, level, random) };
+  }
 
   if (view.cards.pendingRevive?.color === side) {
     if (!act(botReviveMove(view))) actions.push({ revive: null });
@@ -155,11 +234,19 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
     return { actions, candidates: [] };
   }
 
+  // Ruleset 4: hành động không tốn lượt (đặt quân Nghỉ Cái Đã về, Ban Phước) trước khi xét lá và nước đi.
+  for (let free = botFreeAction(view); free && act(free); free = botFreeAction(view));
+
   const options = botCardActions(view, CARD_LIMIT[level]);
   const baseUntil = options.length > 0 ? start + ms * BASE_SHARE : deadline;
   const base = search(view, baseUntil);
   const moves = pickCandidate(base.candidates, level, random);
-  if (options.length === 0) return { actions, candidates: moves };
+  /** Không đánh lá: đi nước; không còn nước nào thì tự phá Khiên. */
+  const noCard = (): BotTurn => {
+    const sacrifice = moves.length === 0 ? botShieldSacrifice(view) : null;
+    return sacrifice && act(sacrifice) ? { actions, candidates: [] } : { actions, candidates: moves };
+  };
+  if (options.length === 0) return noCard();
 
   /**
    * Đánh lá đã chọn (kèm nước giả nếu là Trợ Quân). Lá không tính nước: nước đi lấy từ `after` (tìm kiếm sau lá
@@ -215,7 +302,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
     if (value > bestValue) [chosen, bestValue] = [{ input, after: scored.after }, value];
   });
   const pick = chosen as { input: CardInput; after?: Candidate[] } | null;
-  return pick ? playCard(pick.input, pick.after) : { actions, candidates: moves };
+  return pick ? playCard(pick.input, pick.after) : noCard();
 }
 
 /** Chuỗi hành động một lượt của máy (nước đi cuối là ứng viên đầu khi lượt chưa kết thúc bằng lá / nước giả). */

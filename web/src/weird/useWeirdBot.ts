@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   advanceWeird,
   type BotLevel,
+  botFreeAction,
   botReviveMove,
+  botShieldSacrifice,
   type Candidate,
   CARD_INFO,
   type CardInput,
@@ -93,6 +95,13 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
     const result = pass && attempt(pass);
     if (result) return result;
   }
+  // Ván không bài có Con Bạc còn ẩn: góc nhìn có thể thiếu nước thoát duy nhất, thử nước hợp lệ thật của quân mình.
+  if (!state.cards) {
+    for (const move of weirdLegalMoves(state)) {
+      const result = attempt(toMoveInput(move));
+      if (result) return result;
+    }
+  }
   throw new Error('Weird bot: không có nước đi được (ván đã xong?)');
 }
 
@@ -166,6 +175,21 @@ export function applyBotActions(state: WeirdState, actions: readonly WeirdAction
     if (!result || result === 'forbidden') throw new Error('Weird bot: không xử lý được Phục Sinh');
     record(chosen, result);
   };
+  // Bộ tính nước không trả kế hoạch (worker lỗi, quá giờ, hết nước trong góc nhìn): vẫn đặt quân nghỉ về,
+  // dùng Ban Phước, và tự phá Khiên khi không còn gì khác (ruleset 4; luật cũ hai hàm này trả null).
+  const botView = () => stateFromHintSnapshot(weirdHintSnapshot(current));
+  const free = () => !ended && !weirdStatus(current).over && !activeGhost() && !current.cards?.pendingRevive;
+  while (free()) {
+    const action = botFreeAction(botView());
+    const result = action && playAction(current, action);
+    if (!result || result === 'forbidden') break;
+    record(action, result);
+  }
+  if (free()) {
+    const sacrifice = botShieldSacrifice(botView());
+    const result = sacrifice && playAction(current, sacrifice);
+    if (result && result !== 'forbidden') record(sacrifice, result);
+  }
   if (!ended && !weirdStatus(current).over) {
     if (current.cards?.pendingRevive?.color === side) pickRevive();
     else if (activeGhost()) skipGhost();

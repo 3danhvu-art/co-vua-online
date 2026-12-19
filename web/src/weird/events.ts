@@ -6,7 +6,7 @@ import type { LogEvent } from '../ui/weird';
 
 /** Tên ability theo kiểu nước (chỉ các kiểu tiêu ability). */
 const KIND_NAME: Partial<Record<MoveKind, string>> = {
-  boost: 'Pushing Confident', quick: 'Quick Feet', jump: 'Jump', bash: 'Bash Push', forceCastle: 'Force Castle',
+  boost: 'Pushing Confident', quick: 'Quick Feet', jump: 'Jump', bash: 'Bash Push', forceCastle: 'Force Castle', swap: 'Dịch Chuyển',
 };
 const BACK = 'rnbqkbnr';
 
@@ -41,7 +41,7 @@ export function describe(
   if (!line) return null;
   // Lộ Diện và bóng giả tan là do bên kia gây ra (quân trong sự kiện là quân bị nhắm).
   if (event.type === 'expose' || event.type === 'ghostHit') return { side: sideOf(event.piece) === 'w' ? 'b' : 'w', ...line };
-  if ('piece' in event) return { side: sideOf(event.piece), ...line };
+  if ('piece' in event && event.piece !== undefined) return { side: sideOf(event.piece), ...line };
   if ('color' in event) return { side: event.color, ...line };
   return turn ? { side: turn, ...line } : null;
 }
@@ -160,5 +160,17 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
       return { text: t('events.0Revived', t(PIECE_KIND[event.kind as keyof typeof PIECE_KIND]), event.square), kind: 'ability' };
     case 'skipTurn':
       return { text: t('events.skipTurn', t(event.color === 'w' ? 'white' : 'black')), kind: 'ability' };
+    // Luật mới (ruleset 4).
+    case 'bless':
+      return { text: t('events.bless', name(event.piece)), kind: 'ability' };
+    case 'rest':
+      return { text: t('events.rest', name(event.piece), event.left), kind: 'ability' };
+    case 'return':
+      return { text: t('events.return', name(event.piece), event.square), kind: 'ability' };
+    case 'gamble':
+      return { text: t(event.kept ? 'events.gamble' : 'events.gambleDropped', name(event.piece), event.roll), kind: 'ability' };
+    // Sự kiện thử của QA (cổng, bệnh, trượt, lạnh...) chưa có dòng nhật ký trên web.
+    default:
+      return null;
   }
 }

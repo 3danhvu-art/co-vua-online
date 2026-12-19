@@ -292,6 +292,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
                 onCardCancel={cardPlay.cancel}
                 onGhost={play}
                 onRevive={play}
+                onBless={play}
+                onReturn={play}
                 onSquareInspect={inspectSquare}
                 onSquarePreview={previewSquare}
               />

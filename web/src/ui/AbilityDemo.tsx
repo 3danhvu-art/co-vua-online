@@ -8,7 +8,9 @@ type Actor = [piece: PieceCode, from: number, to?: number, motion?: Motion];
 type Effect = [square: number, kind: 'guard' | 'burst' | 'trail' | 'aura' | 'shock', marker?: string];
 
 // Squares are numbered left to right, top to bottom, on the five-by-three board.
-const examples: Record<AbilityCode, { actors: Actor[]; effects: Effect[] }> = {
+type Demo = { actors: Actor[]; effects: Effect[] };
+type NewCode = 'rebound' | 'swap' | 'bless' | 'rest' | 'scout' | 'gambler';
+const legacyExamples: Record<Exclude<AbilityCode, NewCode>, Demo> = {
   shield: {
     actors: [['br', 2, 12, 'rebound'], ['wp', 12]],
     effects: [[12, 'guard']],
@@ -53,6 +55,17 @@ const examples: Record<AbilityCode, { actors: Actor[]; effects: Effect[] }> = {
     actors: [['bp', 7, 2, 'push'], ['wp', 12, 7]],
     effects: [[7, 'burst'], [2, 'trail']],
   },
+};
+
+// Luật mới: minh hoạ tạm, dùng lại hoạt ảnh sẵn có cho tới khi giao diện kỹ năng mới (Task 12).
+const examples: Record<AbilityCode, Demo> = {
+  ...legacyExamples,
+  rebound: legacyExamples.shield,
+  swap: legacyExamples.quick,
+  bless: legacyExamples.confident,
+  rest: legacyExamples.zombie,
+  scout: legacyExamples.jump,
+  gambler: legacyExamples.quick,
 };
 
 const position = (square: number) => ({

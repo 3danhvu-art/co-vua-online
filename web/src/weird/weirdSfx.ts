@@ -4,6 +4,7 @@ import type { WeirdSfxName } from '../audio/themes';
 const weatherSounds = {
   wall: 'weird-wall',
   chill: 'weird-chill',
+  snow: 'weird-chill', // tạm dùng âm Băng Lạnh
   carpet: 'weird-carpet',
   quake: 'weird-quake',
   collapse: 'weird-collapse',

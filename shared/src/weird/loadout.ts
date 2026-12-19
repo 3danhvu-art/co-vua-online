@@ -1,6 +1,6 @@
 import type { Color } from '../rules';
 import { type AbilityCode, initialBoard, parseSquare } from './board';
-import { ABILITY_CODES, ABILITY_INFO, KING_CATEGORIES } from './catalog';
+import { ABILITY_CODES, ABILITY_INFO, EXCLUSIVE, KING_CATEGORIES, LEGACY_ABILITY_CODES, NOT_ON_KING, SCOUT_EXCLUSIVE, GAMBLER_EXCLUSIVE } from './catalog';
 import type { Loadout } from './game';
 
 export const MAX_PER_PIECE = 2;
@@ -10,7 +10,8 @@ export const MIN_PAWNS = 4;
 const START = initialBoard();
 
 /** Lỗi của bộ trang bị, viết cho người chơi đọc; mảng rỗng là hợp lệ. */
-export function loadoutErrors(color: Color, loadout: Loadout): string[] {
+export function loadoutErrors(color: Color, loadout: Loadout, ruleset?: 4): string[] {
+  const allowed = ruleset === 4 ? ABILITY_CODES : LEGACY_ABILITY_CODES;
   const errors: string[] = [];
   const owner = new Map<AbilityCode, string>();
   const repeated = new Set<AbilityCode>();
@@ -25,7 +26,7 @@ export function loadoutErrors(color: Color, loadout: Loadout): string[] {
       errors.push(`Ô ${square} không có quân của bạn lúc đầu ván.`);
       continue;
     }
-    if (codes.some((code) => !ABILITY_CODES.includes(code))) {
+    if (codes.some((code) => !allowed.includes(code))) {
       errors.push(`Quân ở ${square} có ability không tồn tại.`);
       continue;
     }
@@ -34,6 +35,18 @@ export function loadoutErrors(color: Color, loadout: Loadout): string[] {
     for (const code of new Set(codes)) {
       if (owner.has(code) && owner.get(code) !== square) repeated.add(code);
       owner.set(code, square);
+    }
+    if (ruleset === 4) {
+      for (const [a, b] of [...EXCLUSIVE, ...SCOUT_EXCLUSIVE, ...GAMBLER_EXCLUSIVE]) {
+        if (codes.includes(a) && codes.includes(b)) {
+          errors.push(`${ABILITY_INFO[a].name} không lắp chung với ${ABILITY_INFO[b].name}.`);
+        }
+      }
+      if (piece.type === 'k') {
+        for (const code of codes) {
+          if (NOT_ON_KING.includes(code)) errors.push(`Vua không lắp được ${ABILITY_INFO[code].name}.`);
+        }
+      }
     }
     if (piece.type === 'k') {
       if (codes.length > 1) errors.push('Vua mang tối đa 1 ability.');

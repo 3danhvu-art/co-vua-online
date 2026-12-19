@@ -675,3 +675,25 @@ describe('useWeirdBot', () => {
     expect(worker.terminated).toBe(true);
   });
 });
+
+describe('applyBotActions, bộ tính nước không trả kế hoạch (ruleset 4)', () => {
+  const v4 = (fen: string, abilities: Record<string, AbilityCode[]>, patch: Partial<WeirdState> = {}): WeirdState =>
+    ({ ...setup(fen, abilities), ruleset: 4 as const, ...patch });
+
+  it('vẫn đặt quân Nghỉ Cái Đã tới hạn về rồi đi nước', () => {
+    const full = v4('4k3/8/8/8/8/8/4P3/1N2K3 w - - 0 1', { b1: ['rest'] });
+    const piece = { ...at(full, 'b1')!, spent: ['rest'] as AbilityCode[], shown: ['rest'] as AbilityCode[] };
+    const state = { ...full, board: full.board.map((p, i) => (i === sq('b1') ? null : p)), resting: [{ piece, left: 0 }] };
+    const played = applyBotActions(state, [], []);
+    expect(played.actions[0]).toMatchObject({ returnId: 'b1' });
+    expect(played.state.turn).toBe('b');
+  });
+
+  it('vẫn dùng Ban Phước khi quanh quân mang có hai quân mình dính hiệu ứng xấu', () => {
+    const state = v4('4k3/8/8/8/8/8/3PP3/4K3 w - - 0 1', { e2: ['bless'] });
+    const board = state.board.map((p, i) => (p && (i === sq('d2') || i === sq('e1')) ? { ...p, weak: 2 } : p));
+    const played = applyBotActions({ ...state, board }, [], []);
+    expect(played.actions[0]).toEqual({ bless: 'e2' });
+    expect(played.state.turn).toBe('b');
+  });
+});
