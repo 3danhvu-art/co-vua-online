@@ -223,10 +223,31 @@ const selectionCache = new WeakMap<WeirdState, WeirdMove[]>();
 const hiddenGambler = (state: WeirdState): boolean =>
   isV4(state) && state.board.some((p) => !!p && p.color !== state.turn && live(p, 'gambler') && !p.shown.includes('gambler'));
 
+/**
+ * Nước của bên đi trong góc nhìn mà chỉ gỡ ẩn Con Bạc của đối thủ (sương, bóng giả, bài vẫn che như cũ).
+ * Dùng để bù nước thoát mà góc nhìn bỏ sót vì coi quân Con Bạc ẩn là quân thường.
+ */
+const gamblerCache = new WeakMap<WeirdState, WeirdMove[]>();
+export function gamblerAwareMoves(state: WeirdState): WeirdMove[] {
+  const known = gamblerCache.get(state);
+  if (known) return known;
+  const board = state.board.map((p) => (p && p.color !== state.turn && live(p, 'gambler') && !p.shown.includes('gambler') ? reveal(p, ['gambler']) : p));
+  const moves = generate(weirdView({ ...state, board }, state.turn));
+  gamblerCache.set(state, moves);
+  return moves;
+}
+
 function selectionMoves(state: WeirdState): WeirdMove[] {
   const enemy = other(state.turn);
   // Thêm nước hợp lệ thật (của quân mình) để không mất đường đi; nước chỉ có trong góc nhìn thì bị 'forbidden' khi đi.
   if (!state.cards && hiddenGambler(state)) return [...viewMoves(state), ...legalMoves(state)];
+  // Ván có bài: không lấy nước thật (sẽ lộ sương / bóng giả), chỉ bù phần do Con Bạc ẩn.
+  if (state.cards && hiddenGambler(state)) return [...selectionCardMoves(state), ...gamblerAwareMoves(state)];
+  return selectionCardMoves(state);
+}
+
+function selectionCardMoves(state: WeirdState): WeirdMove[] {
+  const enemy = other(state.turn);
   if (!state.cards || !state.cards[enemy].hand.length ||
       !state.board.some(p=>p?.color===state.turn && ((p?.labQuiet||(p&&wardOf(state,p)==='shield'))))) return viewMoves(state);
   const cached = selectionCache.get(state);
@@ -823,7 +844,7 @@ function jumpsDecoy(state: WeirdState, move: WeirdMove): boolean {
  * Nước bị cấm vì quân ẩn = bỏ hết quân ẩn với bên đi thì nước đó hợp lệ.
  */
 export function weirdForbiddenReason(state: WeirdState, action: WeirdAction): 'controlled' | 'effect' {
-  if (!isMoveAction(action) || action.breakOwnShield || (!state.cards && hiddenGambler(state))) return 'controlled';
+  if (!isMoveAction(action) || action.breakOwnShield || hiddenGambler(state)) return 'controlled';
   const ghost = state.cards?.ghost;
   // Keep the same warning when an opponent king is uncertain, whether or
   // not its visible position is a decoy.

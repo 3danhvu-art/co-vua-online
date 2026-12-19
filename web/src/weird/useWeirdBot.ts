@@ -11,6 +11,7 @@ import {
   cardTargets,
   type Color,
   evaluateWeirdBot,
+  gamblerAwareMoves,
   isCardAction,
   isGhostAction,
   isGhostActive,
@@ -95,9 +96,10 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
     const result = pass && attempt(pass);
     if (result) return result;
   }
-  // Ván không bài có Con Bạc còn ẩn: góc nhìn có thể thiếu nước thoát duy nhất, thử nước hợp lệ thật của quân mình.
-  if (!state.cards) {
-    for (const move of weirdLegalMoves(state)) {
+  // Có Con Bạc còn ẩn: góc nhìn có thể thiếu nước thoát duy nhất, thử nước hợp lệ thật của quân mình.
+  {
+    // Ván có bài chỉ bù phần do Con Bạc ẩn, không dùng vị trí thật trong sương / bóng giả.
+    for (const move of state.cards ? gamblerAwareMoves(state) : weirdLegalMoves(state)) {
       const result = attempt(toMoveInput(move));
       if (result) return result;
     }
