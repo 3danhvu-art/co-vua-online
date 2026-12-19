@@ -484,8 +484,8 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   };
   // Dùng buff thì về 0.
   let moved: Piece = { ...piece, moved: true, boost: move.kind === 'boost' ? 0 : piece.boost };
-  // Con Bạc: đi xong bỏ kết quả đầu hàng.
-  if (gambles(piece, env)) moved = useRoll(moved);
+  // Con Bạc: đi xong bỏ kết quả đầu hàng; bước hồi phục Khiên (labQuiet) không đi bằng xúc xắc nên không tiêu.
+  if (gambles(piece, env) && !piece.labQuiet) moved = useRoll(moved);
   const used = KIND_ABILITY[move.kind];
   if (used) moved = spend(moved, used);
   const labPierced = breaking && !!labWard;
@@ -711,8 +711,8 @@ export function applyPass(state: WeirdState): Applied {
 export function applyBump(state: WeirdState, from: number, stopAt: number, by: number): Applied {
   const board = [...state.board];
   const castling = { ...state.castling };
-  // Con Bạc: va chạm quân ẩn vẫn là một nước, tiêu kết quả đầu hàng.
-  const piece = gambles(board[from]!, envOf(state)) ? useRoll(board[from]!) : board[from]!;
+  // Con Bạc: va chạm quân ẩn vẫn là một nước, tiêu kết quả đầu hàng (trừ bước hồi phục Khiên, như applyMove).
+  const piece = gambles(board[from]!, envOf(state)) && !board[from]!.labQuiet ? useRoll(board[from]!) : board[from]!;
   board[from] = piece;
   const events: WeirdEvent[] = [];
   const moves = stopAt !== from;

@@ -103,6 +103,9 @@ export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[
 /** Khởi đầu tìm kiếm với thông tin bên đang đi được phép biết. */
 export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
+/** Kỹ năng ruleset 4 công khai ngay từ đầu ván. */
+const PUBLIC_V4: readonly AbilityCode[] = ['scout', 'gambler'];
+
 /** decks: bộ bài hai bên (cần seed); không truyền thì ván không có bài. */
 export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; ruleset?: 4 } = {}): WeirdState {
   if (options.decks && options.seed === undefined) throw new Error('Ván có bộ bài cần hạt giống (seed).');
@@ -111,8 +114,8 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
     return loadouts[color][id] ?? [];
   };
   const board = initialBoard(abilities);
-  // Trinh Thám (ruleset 4) luôn lộ từ đầu ván.
-  if (options.ruleset === 4) board.forEach((p, i) => { if (p && p.abilities.includes('scout')) board[i] = reveal(p, ['scout']); });
+  // Trinh Thám và Con Bạc (ruleset 4) luôn lộ từ đầu ván: kỹ năng thay cách đi mà ẩn thì góc nhìn đối thủ tính sai chiếu / nước đi.
+  if (options.ruleset === 4) board.forEach((p, i) => { if (p) board[i] = reveal(p, p.abilities.filter((code) => PUBLIC_V4.includes(code))); });
   const start: Omit<WeirdState, 'seen'> = {
     board,
     turn: 'w',

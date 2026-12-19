@@ -218,7 +218,8 @@ describe.each([false, true])('Nghỉ Cái Đã (ruleset 4) • đảo màu %s', 
     expect(theirTurn.turn).toBe(foe);
     expect(stateFromHintSnapshot(weirdHintSnapshot(theirTurn)).resting![0].piece.abilities).toEqual(['rest']);
 
-    // Mã đang nghỉ mang Con Bạc chưa lộ: hàng chờ và bộ đếm cũng ẩn với đối thủ.
+    // Mã đang nghỉ mang Con Bạc chưa lộ (chỉ có ở thế dựng tay: newWeirdGame ruleset 4 lộ Con Bạc từ đầu ván):
+    // hàng chờ và bộ đếm cũng ẩn với đối thủ.
     const raw = build('7k/8/8/8/8/8/8/K7 w - - 0 1', {}, { resting: [{ id: 'g1', type: 'n', left: 3 }] });
     const piece = { ...raw.resting![0].piece, abilities: ['rest', 'gambler'] as AbilityCode[], gamble: [3], gambleTurns: 2 };
     const s = { ...raw, resting: [{ piece, left: 3 }] };
@@ -227,6 +228,9 @@ describe.each([false, true])('Nghỉ Cái Đã (ruleset 4) • đảo màu %s', 
     expect(seen.gamble).toBeUndefined();
     expect(seen.gambleTurns).toBeUndefined();
     expect(weirdView(s, me).resting![0].piece).toMatchObject({ abilities: ['rest', 'gambler'], gamble: [3], gambleTurns: 2 });
+    // Phán quyết cuối giai đoạn 1: Con Bạc đã lộ (như mọi ván newWeirdGame ruleset 4) thì đối thủ thấy cả hàng chờ và bộ đếm.
+    const public_ = { ...raw, resting: [{ piece: { ...piece, shown: ['rest', 'gambler'] as AbilityCode[] }, left: 3 }] };
+    expect(weirdView(public_, foe).resting![0].piece).toMatchObject({ abilities: ['rest', 'gambler'], gamble: [3], gambleTurns: 2 });
   });
 
   it('khoá thế cờ phân biệt số lượt còn chờ', () => {

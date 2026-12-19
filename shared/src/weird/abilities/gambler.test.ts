@@ -151,6 +151,13 @@ describe.each([false, true])('Con Bạc (ruleset 4) • đảo màu %s', (flip) 
     expect(move(promo, 'd7', 'c8', 'q').state.board[idx(c('c8'))]).toMatchObject({ type: 'q' });
   });
 
+  it('bước hồi phục Khiên (labQuiet) không tiêu kết quả chờ', () => {
+    const q = build('7k/8/8/8/3N4/8/8/K7 w - - 0 1', { d4: ['gambler'] }, { d4: { gamble: [5, 2], labQuiet: true } });
+    const r = move(q, 'd4', 'd3');
+    expect(at(r.state, 'd3').gamble).toEqual([5, 2]);
+    expect(at(r.state, 'd3').labQuiet).toBeUndefined();
+  });
+
   it('weak giới hạn tầm 1 ô; labQuiet: luật hồi phục thắng', () => {
     const w = build('7k/8/8/8/3N4/8/8/K7 w - - 0 1', { d4: ['gambler'] }, { d4: { gamble: [5], weak: 1 } });
     expect(targets(w, 'd4')).toEqual(sq('c3', 'c4', 'c5', 'd3', 'd5', 'e3', 'e4', 'e5'));
@@ -249,19 +256,52 @@ describe('Con Bạc: đếm lượt phe từ đầu ván và hạt giống', () 
     expect(weirdView(s, 'w').board[idx('b1')]!.gambleTurns).toBe(1);
   });
 
-  it('đối thủ không thấy bộ đếm / hàng chờ của Con Bạc chưa lộ; roll lộ thì thấy (hai màu)', () => {
+  // Phán quyết cuối giai đoạn 1: Con Bạc công khai từ nước 1 như Trinh Thám (kỹ năng thay cách đi mà ẩn thì
+  // góc nhìn đối thủ tính sai chiếu / nước đi). Roll công khai nên bộ đếm và hàng chờ cũng thấy.
+  it('newWeirdGame ruleset 4: Con Bạc lộ ngay nước 1, đối thủ thấy bộ đếm / hàng chờ (hai màu); ván cũ không tự lộ', () => {
     const fields = (p: Piece) => ({ gamble: p.gamble, gambleTurns: p.gambleTurns });
     const start = newWeirdGame({ w: loadout(1), b: loadout(8) }, { seed: 7, ruleset: 4 });
-    expect(fields(weirdView(start, 'b').board[idx('b1')]!)).toEqual({ gamble: undefined, gambleTurns: undefined });
+    expect(start.board[idx('b1')]!.shown).toContain('gambler');
+    expect(start.board[idx('b8')]!.shown).toContain('gambler');
+    expect(start.board[idx('b1')]!.spent).toEqual([]);
+    expect(start.board[idx('a2')]!.shown).toEqual([]);
+    expect(weirdView(start, 'b').board[idx('b1')]!.abilities).toEqual(['gambler']);
+    expect(fields(weirdView(start, 'b').board[idx('b1')]!)).toEqual(fields(start.board[idx('b1')]!));
     const before = run(7, 7).state; // Trắng sắp roll, Đen chưa
-    expect(fields(weirdView(before, 'b').board[idx('b1')]!)).toEqual({ gamble: undefined, gambleTurns: undefined });
-    expect(fields(weirdView(before, 'w').board[idx('b8')]!)).toEqual({ gamble: undefined, gambleTurns: undefined });
-    const white = run(7, 8).state; // Trắng vừa roll (lộ)
+    expect(fields(weirdView(before, 'b').board[idx('b1')]!)).toEqual(fields(before.board[idx('b1')]!));
+    expect(fields(weirdView(before, 'w').board[idx('b8')]!)).toEqual(fields(before.board[idx('b8')]!));
+    const white = run(7, 8).state; // Trắng vừa roll
     expect(weirdView(white, 'b').board[idx('b1')]!.gamble).toHaveLength(1);
     expect(weirdView(white, 'b').board[idx('b1')]!.gambleTurns).toBe(0);
-    expect(fields(weirdView(white, 'w').board[idx('b8')]!)).toEqual({ gamble: undefined, gambleTurns: undefined });
-    const black = run(7, 9).state; // Đen vừa roll (lộ)
+    expect(fields(weirdView(white, 'w').board[idx('b8')]!)).toEqual(fields(white.board[idx('b8')]!));
+    const black = run(7, 9).state; // Đen vừa roll
     expect(weirdView(black, 'w').board[idx('b8')]!.gamble).toHaveLength(1);
+    expect(newWeirdGame({ w: loadout(1), b: loadout(8) }, { seed: 7 }).board[idx('b1')]!.shown).toEqual([]);
+  });
+
+  it('Con Bạc chưa lộ (thế dựng tay): đối thủ vẫn không thấy bộ đếm / hàng chờ', () => {
+    const { seen: _seen, ...raw } = weirdFromFen('4k3/8/8/8/4R3/8/8/K7 b - - 0 1');
+    const board = raw.board.map((p, i) => (i === idx('e4') ? { ...p!, abilities: ['gambler'] as AbilityCode[], gamble: [2], gambleTurns: 3 } : p));
+    const seen = weirdView(withSeen({ ...raw, board, ruleset: 4 }), 'b').board[idx('e4')]!;
+    expect(seen.abilities).toEqual([]);
+    expect(seen.gamble).toBeUndefined();
+    expect(seen.gambleTurns).toBeUndefined();
+  });
+
+  it('góc nhìn đối thủ có Con Bạc trên bàn: nước hợp lệ và trạng thái chiếu khớp luật thật (Xe e4 Con Bạc, Ke7 hợp lệ)', () => {
+    // Xe trắng e4 mang Con Bạc chưa có kết quả: đi/chiếu như Vua 1 ô, nên không chiếu Vua e8 dọc cột e.
+    const white = { a1: ['gambler'] } as Record<string, AbilityCode[]>;
+    const game = newWeirdGame({ w: white, b: {} }, { ruleset: 4 });
+    const rook = game.board[idx('a1')]!;
+    const { seen: _seen, ...raw } = weirdFromFen('4k3/8/8/8/4R3/8/8/K7 b - - 0 1');
+    const board = raw.board.map((p, i) => (i === idx('e4') ? { ...p!, abilities: rook.abilities, shown: rook.shown } : p));
+    const truth = withSeen({ ...raw, board, ruleset: 4 });
+    const view = weirdView(truth, 'b');
+    const names = (s: WeirdState) => legalMoves(s).map((m) => `${nameOf(m.from)}${nameOf(m.to)}`).sort();
+    expect(names(truth)).toContain('e8e7');
+    expect(names(view)).toEqual(names(truth));
+    expect(weirdInCheck(view)).toBe(weirdInCheck(truth));
+    expect(weirdStatus(view)).toEqual(weirdStatus(truth));
   });
 
   it('lá "tính nước" kết thúc lượt cũng là đầu lượt phe kia: Con Bạc đếm', () => {

@@ -107,6 +107,13 @@ describe.each(['w', 'b'] as const)('giao diện luật mới • phe %s', (me) =
     expect(sq(c('d1')).querySelector('.wcb-tag')).toBeNull();
   });
 
+  it('Con Bạc đã lộ (mọi ván ruleset 4 từ newWeirdGame): đối thủ cũng thấy hàng chờ', () => {
+    const state = v4(fen('4k3/8/8/8/8/8/8/3QK3 w - - 0 1'), { [c('d1')]: ['gambler'] });
+    const shown = { ...state, board: state.board.map((p) => (p?.id === c('d1') ? { ...p, gamble: [3, 2], shown: ['gambler' as const] } : p)) };
+    mount(shown, me === 'w' ? 'b' : 'w');
+    expect(sq(c('d1')).querySelector('.wcb-tag')?.textContent).toBe('3 → 2');
+  });
+
   it('Dịch Chuyển: ô đổi chỗ là nước bằng ability, không phải ăn; bấm gửi nước đi', () => {
     const onMove = vi.fn();
     const state = v4(fen('4k3/8/8/8/8/8/8/R1B1K3 w - - 0 1'), { [c('a1')]: ['swap'] });

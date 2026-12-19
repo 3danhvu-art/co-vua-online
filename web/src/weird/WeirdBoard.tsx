@@ -157,7 +157,8 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
     // Số chờ: chủ thấy; đối thủ thấy khi đã bị Lộ Diện (known, spec 3.5).
     if (p.masked && (reveal || p.color === viewer || p.known)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
     else if (canShowWait(p,viewer) && p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
-    if (p.gamble?.length && (reveal || p.color === viewer)) parts.push({ text: p.gamble.join(' → '), label: t('weirdBoard.gambleTag', p.gamble.join(', ')) });
+    // Con Bạc đã lộ (ruleset 4: từ đầu ván) thì roll công khai: đối thủ cũng thấy hàng chờ.
+    if (p.gamble?.length && (reveal || p.color === viewer || p.shown.includes('gambler'))) parts.push({ text: p.gamble.join(' → '), label: t('weirdBoard.gambleTag', p.gamble.join(', ')) });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
     if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
