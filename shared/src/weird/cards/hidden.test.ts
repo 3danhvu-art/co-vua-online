@@ -133,6 +133,14 @@ describe('luật va chạm với quân ẩn', () => {
     expect(eaten.events).toContainEqual(expect.objectContaining({ type: 'capture', target: 'd3' }));
   });
 
+  // Dịch Chuyển không trượt qua đường: nước đổi chỗ không thật thì luôn bị cấm, không bao giờ thành bump.
+  it('nước đổi chỗ (swap) không có thật: forbidden, kể cả khi giữa hai ô có quân ẩn', () => {
+    const s = { ...fogged(setup('7k/8/8/r7/P7/r7/8/7K b - - 0 1')), ruleset: 4 as const };
+    expect(hiddenFrom(s, 'b').has(parseSquare('a4')!)).toBe(true);
+    const swapMove = { from: parseSquare('a5')!, to: parseSquare('a3')!, kind: 'swap' as const };
+    expect(resolveMove(s, swapMove)).toEqual({ kind: 'forbidden' });
+  });
+
   it('Vua đối thủ đi vào ô bị quân ẩn khống chế: forbidden, không mất lượt, không lộ', () => {
     const s = fogged(setup('8/8/4k3/8/3P4/8/8/7K b - - 0 1'));
     expect(resolveMove(s, move('e6', 'e5'))).toEqual({ kind: 'forbidden' });

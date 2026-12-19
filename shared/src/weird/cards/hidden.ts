@@ -69,7 +69,8 @@ export function resolveMove(state: WeirdState, viewMove: WeirdMove, legal: reado
   const { from, to, kind } = viewMove;
   const { board, turn } = state;
   const piece = board[from];
-  if (!piece || kind === 'castle' || kind === 'forceCastle' || kind === 'enpassant' || kind === 'pass' || state.extra !== null) {
+  // Dịch Chuyển (swap) không trượt qua đường và chỉ đổi với quân mình, nên quân ẩn không chặn được: không thật là bị cấm.
+  if (!piece || kind === 'castle' || kind === 'forceCastle' || kind === 'enpassant' || kind === 'pass' || kind === 'swap' || state.extra !== null) {
     return { kind: 'forbidden' };
   }
   const env = envOf(state);
