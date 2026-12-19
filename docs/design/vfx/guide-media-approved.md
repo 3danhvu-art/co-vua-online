@@ -17,6 +17,9 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Trợ Quân](../../../web/public/art/guide/reinforce-v1.gif) | Hậu thật ở d3 chờ 5 lượt trong ván Local/Bot mới. Bóng giả đi d4; ăn bóng không làm Hậu mất, còn ăn đúng d3 kết thúc pha chờ. | Trợ Quân V5, 7dd4bb53. Ví dụ dùng luật v3, không áp dụng số lượt này cho bản phát lại v2. |
 | [Lộ Diện](../../../web/public/art/guide/expose-v1.gif) | Hai ví dụ riêng: lật quân thật ở f6 để thấy Hậu đang chờ 4 lượt, hoặc xóa bóng giả ở f5 mà không lộ quân thật. | Lộ Diện V1, 7dd4bb53. |
 | [Động Đất](../../../web/public/art/guide/quake-v1.gif) | Rìa ô báo trước ở c4 và h7 rồi mặt đất nứt, rung nhẹ giữa lượt. Ví dụ riêng: sau khi khe nứt khép lại, Xe đi một ô từ d4 đến d5. | Động Đất V2, 2c1a49f9. |
+| [Sương Mù](../../../web/public/art/guide/fog-v1.gif) | Khi sương dâng, hai phe thấy khác nhau: đối thủ không thấy quân đen ở f5. Mã trắng vẫn có thể đi từ f3 vào e5. | Sương Mù V5, chỉ dùng đoạn mở màn; không mô tả thử nghiệm tan sương sau năm lượt phe chủ. |
+| [Băng Lạnh](../../../web/public/art/guide/chill-v1.gif) | Băng bám dưới chân nhưng không khóa quân. Xe trắng ở d4 chỉ đi tối đa hai ô; sau khi rời nền lạnh, Xe lại đi được ba ô. | Băng Lạnh V2, b2a3a09f. |
+| [Thảm Lửa](../../../web/public/art/guide/fire-carpet-v1.gif) | Xe trắng rời thảm từ c4 đến c2 rồi giảm một tầng Cháy; Mã ở lại d4, đạt năm tầng và bị thiêu rụi. | Hiệu ứng thảm và thanh Cháy của game, 777c8206. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -47,4 +50,10 @@ d7b35987f26f824092ee9a418e52bd96a7c1cf85bd80bc591e6083df60a3317f  reinforce-v1.g
 0957aa56c087db67ba9b424b32a3b2d7dfe255fc23361f5e7d9688a5e0813112  reinforce-v1-poster.png
 d58dcef614457e541487edfff22f6f5cc8628cbfa7106b65d64e2dfbda1e23ef  quake-v1.gif
 286f1be88c93267067b81175562736081ec92c5f6e87e6d579d1ba5583768f8a  quake-v1-poster.png
+f6edcc8be48bb9b5ae3bfc289ee5871d25e87734c849e479f73ea2718ca1084d  fog-v1.gif
+53e3d789ccc4e6c0edddb5cdf489593eefa54b9739d7783517af95549185f858  fog-v1-poster.png
+b26d271e126632de91c6db7135e9caed9a77496b3b790dd83503c5f6eac51f23  chill-v1.gif
+9cae0659ed8c77b204a7b16d55961c152d199c473a530528e5a8ff12439bcea1  chill-v1-poster.png
+0917f8df364efa2d40e64f4beb38899c4a960e912e8c4c6a177c8bbf8640e830  fire-carpet-v1.gif
+205c1a83e0d4739c48fa97b9fd6ae42834b496b1dfbf7ef549cce97086d2ef09  fire-carpet-v1-poster.png
 ```
