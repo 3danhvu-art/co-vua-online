@@ -2,6 +2,12 @@
 
 **Ước lượng toàn lộ trình 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
 
+## QA R ngày 19/12/2026
+
+[Phân công Web và App/CLI](r32/coordinator/qa-r-main-handoff.md) · [9 bước vá](r32/coordinator/qa-r-inputs.tsv) · [Đối chiếu Q](r32/coordinator/qa-q-release-decision.md)
+
+Đã giao QA R trên nền `fc43ee2`, chờ hai báo cáo độc lập. Điều phối đã dựng và đối chiếu 9/9 bước vá. F1/F1a vẫn BLOCKED, cần xác định nguồn ghi, phân biệt trạng thái lưu và chứng minh khả năng quay lui an toàn. SLIDE cần kiểm bản bổ sung bằng thao tác trong 180 ms khi quân đang trượt. FLIP xét riêng, chưa duyệt merge. Giữ nguyên 72/100 và Gate 01 BLOCKED.
+
 ## QA Q ngày 19/12/2026
 
 [Phân công AI Web và AI App/CLI](r32/coordinator/qa-q-main-handoff.md) · [8 tệp vá và mã cây từng bước](r32/coordinator/qa-q-inputs.tsv) · [Kết luận QA P](r32/coordinator/qa-p-release-decision.md) · [Xác nhận D2](r32/coordinator/qa-p-d2-target-review.md)
@@ -717,3 +723,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 72/100 | [Bàn giao điều phối sau QA N](#bàn-giao-điều-phối-sau-qa-n) cho đầu mối kế hoạch Cloudflare. Giữ REC-09 FAIL, APP-N2 BLOCKED, Gate 01 BLOCKED. Chưa có lượt kiểm thử mới. Thay đổi 0 điểm. |
 | 19/12/2026 | 72/100 | [Bàn giao QA Q](r32/coordinator/qa-q-main-handoff.md) sau phát hành riêng D2 và #122. Ưu tiên tách tiến độ học, xoay bàn và trượt quân. Thay đổi 0 điểm. Gate 01 BLOCKED. |
 | 19/12/2026 | 72/100 | [Đối chiếu QA Q](r32/coordinator/qa-q-release-decision.md). Chỉ FLIP được đề xuất xét riêng. Giữ F1/F1a và SLIDE. Thay đổi 0 điểm. Gate 01 BLOCKED. |
+| 19/12/2026 | 72/100 | [Phân công QA R](r32/coordinator/qa-r-main-handoff.md) cho Web và App/CLI, kiểm riêng F1/F1a và SLIDE. Thay đổi 0 điểm. Gate 01 BLOCKED. |

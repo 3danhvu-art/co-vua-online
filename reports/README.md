@@ -1,6 +1,10 @@
 # WeirdChess · Bàn giao Gate 01
 
-**19/12/2026 · QA Q · 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
+**19/12/2026 · QA R · 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
+
+## Việc đang giao
+
+Đọc [phân công QA R](r32/coordinator/qa-r-main-handoff.md) và [9 bước vá](r32/coordinator/qa-r-inputs.tsv). Web và App/CLI cùng kiểm F1/F1a và SLIDE trên nền `fc43ee2`. Ưu tiên xác định nguồn ghi khi có tiến độ ngoại tuyến và kiểm độc lập thao tác xoay giữa hoạt ảnh. FLIP xét riêng ngoài hai phần việc này. Chỉ cho phép QA cô lập và công bố báo cáo đã lọc.
 
 ## Kết quả QA Q
 
