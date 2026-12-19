@@ -23,6 +23,9 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Đá Lửa](../../../web/public/art/guide/rock-v1.gif) | Đá rơi ở d3 và f3. Mã trắng ở d3 nhận hai lượt Choáng và hai tầng Cháy; Xe đã rời f3 xuống f2 nên không bị trúng. | Cảnh báo V3, 4a608ea5; hoạt ảnh Đá Lửa trong game, 777c8206. |
 | [Sụp Đổ](../../../web/public/art/guide/collapse-v1.gif) | Hố mở ở d5 làm Mã không có Khiên rơi xuống. Ở ví dụ khác, Tượng rơi nếu dừng trên d5 nhưng qua an toàn nếu đi tiếp tới e6. | Khung Sụp Đổ V3, 4a608ea5; hiệu ứng hố và rơi trong game. |
 | [Pawn Boom](../../../web/public/art/guide/pawn-boom-v1.gif) | Khi Hậu ăn Tốt mang Pawn Boom ở d5, vụ nổ loại quân ở c4 và e4, còn Hậu trên d5 vẫn sống. | Kỹ năng Pawn Boom hiện tại, hiệu ứng ab-boom.js và ca kiểm thử ăn quân của game. |
+| [Break](../../../web/public/art/guide/break-v1.gif) | Mã trắng ăn quân thường tại d5 mà không mất Break. Sau đó Mã ăn Tượng tại f6, xuyên Khiên và tiêu hao Break. | Luật Break hiện tại; hoạt ảnh gốc ab-break.js. |
+| [Fear Sacrifice](../../../web/public/art/guide/fear-sacrifice-v1.gif) | Xe trắng ăn Tốt ở d5; Fear tác động lên Xe, Tốt c4 và Mã e5. Khi tới lượt Trắng, Tốt chưa thể đi và Mã bước chéo tiến sang f6. | Luật Fear hiện tại, fc43ee2e; hoạt ảnh gốc ab-fear.js. |
+| [Zombie](../../../web/public/art/guide/zombie-v1.gif) | Tốt đen bị ăn ở d5, hiện lại ở ô trống d4. Sau một lượt của Đen, Zombie có thể ăn ngang sang c4. | Luật Zombie hiện tại, fc43ee2e; hoạt ảnh gốc ab-zombie.js. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -65,4 +68,10 @@ b26d271e126632de91c6db7135e9caed9a77496b3b790dd83503c5f6eac51f23  chill-v1.gif
 be0ee7b25cd0a0b8c4fc12de93e20ecd4d1f7a193ec4622c52fc0e21da349852  collapse-v1-poster.png
 12a4659198fee0d370879ac4b9b1f6dc5c271e931fd0695dd11c03a2fa45ae0a  pawn-boom-v1.gif
 ae0cb4c95f5f02de69c1b36ee139b85910f3ff6d908d414a8f2f68fb5be64c40  pawn-boom-v1-poster.png
+735216c549b767cb56ec69d79d85c0590d79f7a8f1142271e4f748fe2277825b  break-v1.gif
+1012524a5edd65bc41e9d7f6d7b40ac01bc9f0f99c8d688904bd681f2901adef  break-v1-poster.png
+2ecbd30c0537c57e42dca9bc8bf008291844426720544fb123dd496a1d0f16fd  fear-sacrifice-v1.gif
+3371c587f48748c2f5f7da44523cb607676fc5d9f8b4acfc1f34855890921331  fear-sacrifice-v1-poster.png
+2c1af01c452997a3a64665346ff6e466276175adc7c6be2cf0981691186efaf1  zombie-v1.gif
+5430c7fa3537966d5e41f25b1ad8c04748d31fb47e97593fb00dc2c26107f620  zombie-v1-poster.png
 ```
