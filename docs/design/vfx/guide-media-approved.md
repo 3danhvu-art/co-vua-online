@@ -29,6 +29,9 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Shield](../../../web/public/art/guide/shield-v1.gif) | Mã trắng c3 thử ăn Mã đen d5. Shield chặn lần đầu, cả hai đứng nguyên. Sau khi Đen đi quân khác, Mã trắng ăn được ở lần sau. | Luật Shield đang dùng; hoạt ảnh gốc ab-shield.js. Không mô tả luật Khiên mới. |
 | [Bash Push](../../../web/public/art/guide/bash-push-v1.gif) | Tốt trắng d4 bước lên d5, đẩy Mã đen sang d6 mà không ăn quân. Nếu d6 có quân đứng, cú đẩy không thực hiện được. | Luật Bash Push hiện tại, fc43ee2e; hoạt ảnh gốc ability.bash. |
 | [Quick Feet](../../../web/public/art/guide/quick-feet-v1.gif) | Tượng trắng dùng Quick Feet để ăn thẳng từ c1 đến c2 một lần, sau đó vẫn đi chéo bình thường từ c2 đến d3. | Luật Quick Feet hiện tại, fc43ee2e; hoạt ảnh gốc ability.quick. |
+| [Pushing Confident](../../../web/public/art/guide/pushing-confident-v1.gif) | Mã trắng c3 ăn Tốt đen d5, giúp Tốt đồng minh c4 tăng tầm. Tốt dùng buff để ăn chéo hai ô sang a6 qua b5 trống. | Luật Pushing Confident hiện tại; hoạt ảnh gốc ability.confident. |
+| [Force Castle](../../../web/public/art/guide/force-castle-v1.gif) | Vua trắng qua f1 đang bị khống chế để đến g1 an toàn. Xe từ h1 về f1, rồi dùng nước thêm để đi tới f3 mà không ăn quân hay chiếu. | Luật Force Castle hiện tại, fc43ee2e; hoạt ảnh gốc ab-castle.js. |
+| [Struggle Round](../../../web/public/art/guide/struggle-round-v1.gif) | Vua đen bị chiếu hết: nếu Mã d5 an toàn, Mã lên làm Vua mới và ván cờ tiếp tục. Nếu Mã cũng bị tấn công, Trắng thắng. | Luật Struggle Round hiện tại, fc43ee2e; hoạt ảnh gốc ability.struggle. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -83,4 +86,10 @@ ae0cb4c95f5f02de69c1b36ee139b85910f3ff6d908d414a8f2f68fb5be64c40  pawn-boom-v1-p
 a9bb3a6d40f72207d6f45c5b0638086e9c6ce8ff90adaf30a1f76fac9c5a98d4  bash-push-v1-poster.png
 90dd61763c1c662f54f3008a5bb79b3378cc57cae0690fb8b02c63ce7f785de7  quick-feet-v1.gif
 477679b68791c94677e40c8766a488e6b1d45fc83201da013cccf887da92d126  quick-feet-v1-poster.png
+b31ac840e9b2c759af9020e93e4405b2a155481b140914b1696d75fa1f712cde  pushing-confident-v1.gif
+c3bba86aba9354dc38dbaf3d8a32dd88b7befb725fcf9a1ff3da3f9822d0d1eb  pushing-confident-v1-poster.png
+cd82ea5824d3ff75c61777d8dc162714528a75c86de493dd1b99e0784600eb95  force-castle-v1.gif
+f021762e5d6f6709271775246c72ee219aa5fb28c341762be2db805d5d599b97  force-castle-v1-poster.png
+e51c42fb571195a927a21a18c1f9d151627bef07a335302977da4fccae0b21c7  struggle-round-v1.gif
+3918b666949cb03220b40c179ecdcaf681571a44387801446c78398c3fa223b5  struggle-round-v1-poster.png
 ```
