@@ -1,0 +1,88 @@
+{
+  "base": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+  "baseTree": "a2fcfc84062c98353e0669508ad8ef332b2de164",
+  "algorithm": "Independently read affected pinned Git tree entries and text of base blobs; applied exact unified diff contexts to separate in-memory branch copies, bottom-up canonical Git blob/tree serialization and SHA-1 object IDs. Each step compared against QA T TSV. Does not replace native git apply --check --index, Windows Chrome, DB, or release sign-off.",
+  "affectedFiles": 31,
+  "preexistingAffectedFiles": 22,
+  "newFiles": 9,
+  "observations": [
+    {
+      "group": "F",
+      "step": 1,
+      "tree": "567b6cbecc01259754ae161c7a14529090122693",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 2,
+      "tree": "24c3b3ebf1a652afcd4d991553b80f5387f07446",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 3,
+      "tree": "48c0863ce0180fb01a2e445e6d89965bf61544bb",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 4,
+      "tree": "7dcc7b1a148a3cce27fd2659278c7e403ea4fa0c",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 5,
+      "tree": "8d88bf9696c6e3540d8c5fe7eaaecfd0b899876f",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 6,
+      "tree": "a89b1c2acc1e42213b6e57b96bf790986e3063b1",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 7,
+      "tree": "ae463e90d1869b2af13239e8552edac3f9cadfe9",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 8,
+      "tree": "43d15d732af2e8c15a27e5f73536a380b3319ee6",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 9,
+      "tree": "881fed15d16814f57d42afd3200e349978ac83dd",
+      "pass": true
+    },
+    {
+      "group": "F",
+      "step": 10,
+      "tree": "2617572c930af7e7a622c15b8ea9504aaf37f62b",
+      "pass": true
+    },
+    {
+      "group": "SLIDE",
+      "step": 1,
+      "tree": "c309ec5e5873cc4c65efc5407e2539d76a95873d",
+      "pass": true
+    },
+    {
+      "group": "SLIDE",
+      "step": 2,
+      "tree": "cc32fa3257e783564de0983840dbebf1fd4d6a3f",
+      "pass": true
+    },
+    {
+      "group": "SLIDE",
+      "step": 3,
+      "tree": "92046d1cbf5bbfe3ed0c439ae350d6faedbb50ab",
+      "pass": true
+    }
+  ]
+}

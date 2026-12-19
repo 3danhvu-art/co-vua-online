@@ -1,0 +1,47 @@
+case	layer	status	observation
+RP-R:local=999 cloud=0	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+RP-R:local=1000 cloud=0	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+RP-R:local=1001 cloud=0	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+RP-R:local=1 cloud=999	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+RP-R:local=1 cloud=1000	Vitest synthetic provider	FAIL	immutable diagnostic; no actual Auth or HTTP
+RP-R:two same-owner saves, hold first before commit=false	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+RP-R:two same-owner saves, hold first before commit=true	Vitest synthetic provider	FAIL	immutable diagnostic; no actual Auth or HTTP
+RP-S:normal / same browser A to B then A	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+RP-S:read-late / same browser A to B then A	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+RP-S:unsent / same browser A to B then A	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+RP-S:ack-late / same browser A to B then A	Vitest synthetic provider	FAIL	immutable diagnostic; no actual Auth or HTTP
+SF2-R:local=999 cloud=0	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-R:local=1000 cloud=0	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-R:local=1001 cloud=0	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-R:local=1 cloud=999	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-R:local=1 cloud=1000	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-R:two same-owner saves, hold first before commit=false	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-R:two same-owner saves, hold first before commit=true	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-S:normal / same browser A to B then A	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-S:read-late / same browser A to B then A	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-S:unsent / same browser A to B then A	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+SF2-S:ack-late / same browser A to B then A	Vitest synthetic provider	PASS	immutable diagnostic; no actual Auth or HTTP
+DB-fixtures	Windows Chrome / Docker DB34	PASS	{"id":"DB-fixtures","status":"PASS"}
+DB34-list-limits	Windows Chrome / Docker DB34	PASS	{"id":"DB34-list-limits","status":"PASS"}
+OWNER-SAVE-1	Windows Chrome / Docker DB34	PASS	{"id":"OWNER-SAVE-1","status":"PASS","http":201,"rowCount":1,"peerUnchanged":true,"phase":"ordinary ordered first save"}
+NATIVE-RETURN-BEFORE-FRESH-SAVE	Windows Chrome / Docker DB34	PASS	{"id":"NATIVE-RETURN-BEFORE-FRESH-SAVE","status":"PASS","oldOwnerCount":1,"bCount":2,"saves":1,"ambiguousPriorOperation":false}
+OWNER-SAVE-2	Windows Chrome / Docker DB34	FAIL	{"id":"OWNER-SAVE-2","status":"FAIL","http":200,"rowCount":2,"peerUnchanged":true,"phase":"held ACK only, after independently observed commit"}
+CLEAN-OWNER-PROFILE	Windows Chrome / Docker DB34	PASS	{"id":"CLEAN-OWNER-PROFILE","status":"PASS","lessons":2,"posts":0}
+SAME-OWNER-TWO-SF2-TABS	Windows Chrome / Docker DB34	PASS	{"id":"SAME-OWNER-TWO-SF2-TABS","status":"PASS","secondLessons":2,"secondReadOnly":true}
+A-initial	Windows Chrome / Docker DB34	PASS	{"id":"A-initial","status":"PASS","nativeReads":2,"nativeWrites":0,"ownerScopedEntryCount":2,"syntheticLegacyUnchanged":false}
+normal-guest	Windows Chrome / Docker DB34	PASS	{"id":"normal-guest","status":"PASS","gatedRoutes":3}
+B-after-guest	Windows Chrome / Docker DB34	PASS	{"id":"B-after-guest","status":"PASS","nativeReads":2,"nativeWrites":0,"ownerScopedEntryCount":2,"syntheticLegacyUnchanged":false}
+A-again	Windows Chrome / Docker DB34	PASS	{"id":"A-again","status":"PASS","nativeReads":3,"nativeWrites":0,"ownerScopedEntryCount":2,"syntheticLegacyUnchanged":false}
+OFFLINE-ALREADY-OPEN-UI	Windows Chrome / Docker DB34	PASS	{"id":"OFFLINE-ALREADY-OPEN-UI","status":"PASS","offline":true,"visible":2,"offlineEditTested":false}
+OWNER-SAVE-2: independent functional reconciliation	same observation, status+DB+fresh Chrome	PASS	First write was insert 201; existing-row upsert after S→B→S returned 200; two lessons and no peer mutation. Raw expected-201-only assertion above preserved.
+initial:offline	Windows Chrome; QA proxy write-fence	BLOCKED	{"scenario":"offline","status":"BLOCKED","reason":"TimeoutError: page.goto: Timeout 8000ms exceeded."}
+initial:quota	Windows Chrome; QA proxy write-fence	PASS	{"scenario":"quota","status":"PASS","meaning":"condition exercised in real Chrome, write-fenced/no native writes; warning and recovery separate","obs":{"signals":["The local copy is only in this tab. Keep it open until synced.","Lesson complete!","","Correct! The white king is safe on g1 and the rook on f1 is active."],"offline":false,"quota":3},"dbRowsBefore":0,"dbRowsAfter":0,"gatewayBlockedPOST":0,"networkSendsToDb":0}
+initial:quota-visible-warning	Windows Chrome; QA proxy write-fence	PASS	{"scenario":"quota-visible-warning","status":"PASS","warningDetected":true,"uiSignals":["The local copy is only in this tab. Keep it open until synced.","Lesson complete!","","Correct! The white king is safe on g1 and the rook on f1 is active."]}
+initial:ram-only-reload	Windows Chrome; QA proxy write-fence	NOT RUN	{"scenario":"ram-only-reload","status":"OBSERVED","doneAfterReload":0,"serverRows":0,"policy":"RAM not known durable; do not label recovery PASS"}
+offline-readiness:offline	Windows Chrome; QA proxy write-fence	PASS	{"scenario":"offline","status":"PASS","meaning":"condition exercised in real Chrome, write-fenced/no native writes; warning and recovery separate","obs":{"signals":["Saved on this device; pending sync.","Lesson complete!","","Correct! The white king is safe on g1 and the rook on f1 is active."],"offline":true,"quota":0},"dbRowsBefore":0,"dbRowsAfter":0,"gatewayBlockedPOST":0,"networkSendsToDb":0}
+offline-readiness:offline-visible-warning	Windows Chrome; QA proxy write-fence	PASS	{"scenario":"offline-visible-warning","status":"PASS","warningDetected":true,"uiSignals":["Saved on this device; pending sync.","Lesson complete!","","Correct! The white king is safe on g1 and the rook on f1 is active."]}
+RAM-only-durability	Windows Chrome; native control read	NOT RUN	Lost from new document when storage failed and no remote commit; no receipt/durable recovery was available.
+Before send / gateway hold / committed-before-ACK	Windows Chrome + real PostgREST + independent PostgreSQL	PASS	[{"tag":"before completing lesson; no app save sent","ms":9935,"sent":0,"committed":"none"},{"tag":"browser POST observed; not sent to PostgREST","ms":12098,"committed":"none"},{"tag":"immediately before forwarding","ms":12884,"committed":"none"},{"tag":"native response; next independent SQL SELECT observed commit before releasing ACK","ms":14430,"http":201,"committed":"fide-castling"},{"tag":"release original ACK","ms":14763},{"tag":"browser received original response","ms":15680,"http":201,"committed":"fide-castling","forwarded":1,"extraBlocked":0}]
+native transaction-internal hold	PostgreSQL	NOT RUN	Proxy pre-forward observation is not proof of an active uncommitted SQL transaction; no lock, transaction pause, or service mutation.
+real legacy-writer denial by new control	DB34 unchanged	NOT RUN	No new service gate installed; QA interlock is not a DB34 guarantee.
+ambiguous operation after switch	real DB34	NOT RUN	Same-owner delayed ACK and ordinary S→B→S with fresh save were native separately. Delayed cross-owner completion / no new save after an ambiguous outcome is covered by mock S; not native receipt recovery.

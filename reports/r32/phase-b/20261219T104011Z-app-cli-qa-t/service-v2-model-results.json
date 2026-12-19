@@ -1,0 +1,52 @@
+[
+  {
+    "id": "V2-01",
+    "result": "PASS",
+    "observation": "two intents started at revision 0; serial commit order: accepted/conflict; one revision & receipt"
+  },
+  {
+    "id": "V2-02",
+    "result": "PASS",
+    "observation": "same operation after rev2 returned the exact receipt at rev1; no new revision/receipt"
+  },
+  {
+    "id": "V2-03",
+    "result": "PASS",
+    "observation": "same operation with different IDs or base revision: id_conflict"
+  },
+  {
+    "id": "V2-04",
+    "result": "PASS",
+    "observation": "same operation label valid in two independent scopes; readbacks and revisions independent"
+  },
+  {
+    "id": "V2-05",
+    "result": "PASS",
+    "observation": "old receipt acknowledges only old intent; current matching receipt+rev+snapshot can report synced"
+  },
+  {
+    "id": "V2-06",
+    "result": "PASS",
+    "observation": "matching data with missing or expired receipt stays pending; tombstone prevents replay"
+  },
+  {
+    "id": "V2-07",
+    "result": "PASS",
+    "observation": "each of three ID sets: 999 and 1000 accepted, 1001 rejected atomically with no truncation or new receipt"
+  },
+  {
+    "id": "V2-08",
+    "result": "PASS",
+    "observation": "server-side old write route stays closed for both UI versions; own read remains available, snapshot unchanged"
+  },
+  {
+    "id": "V2-09",
+    "result": "PASS",
+    "observation": "CAS loser: unconfirmed local intent retained, no resend on timeout or readback"
+  },
+  {
+    "id": "V2-10",
+    "result": "PASS",
+    "observation": "matching old receipt never represents the current revision as synced"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "scope": "QA T workstream model-only disposable planner scratch",
+  "removedAllowlistedFiles": 5,
+  "scratchFolderRemoved": true,
+  "verifiedFolderExists": false,
+  "dockerResourcesTouched": false
+}

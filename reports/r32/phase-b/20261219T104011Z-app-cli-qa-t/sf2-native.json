@@ -1,0 +1,454 @@
+{
+  "tree": "2617572c930af7e7a622c15b8ea9504aaf37f62b",
+  "baseline": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "chrome": "159.0.8154.60",
+  "postgres": "17.12.0.006",
+  "gotrue": "2.199.0",
+  "postgrest": "16.7",
+  "indexSHA256": "5d03e9669e314cf53847d6bf14ef8e044204002aa47533d1748f507c6a513dd8",
+  "jsCssManifestSHA256": "4b6c7efae79867d325b72025d68ce5c75548b1171f317077f2fcaeb218ba0f0a",
+  "sourceTrees": [
+    {
+      "name": "RP",
+      "num": "8",
+      "source": "1b65120c7bb90fcad2b5c9d9fc72a099a0bd3c05",
+      "blob": "0a31564170c4a0ea0716da39bd142e60f409b7bf",
+      "dig": "b95a45dfada22defd4559c3674cf4a1c9051e9711808eb0b649cbb489d840811",
+      "actualTree": "43d15d732af2e8c15a27e5f73536a380b3319ee6"
+    },
+    {
+      "name": "SF2",
+      "num": "1",
+      "source": "d9d8917862646ffb3981ca9ef0eafcf189aab6f6",
+      "blob": "26146c9f15a238c9be1cc0e0219d522885105494",
+      "dig": "797a39ef3947000a95ba3ae52e9fa0ee9247fa292473f0d39d6323ad822b0ace",
+      "actualTree": "567b6cbecc01259754ae161c7a14529090122693"
+    },
+    {
+      "name": "SF2",
+      "num": "2",
+      "source": "d9d8917862646ffb3981ca9ef0eafcf189aab6f6",
+      "blob": "76299e9dd93626adabf97dbcf2570b2cd8d54e04",
+      "dig": "63c5c12b9b87c6034637c6ceee742a44024fe5e688c99e091fe8bb1eb471e805",
+      "actualTree": "24c3b3ebf1a652afcd4d991553b80f5387f07446"
+    },
+    {
+      "name": "SF2",
+      "num": "3",
+      "source": "d9d8917862646ffb3981ca9ef0eafcf189aab6f6",
+      "blob": "a4283fe1c7eef2c4efb5e678e1a027197177889a",
+      "dig": "9e26251e4b1331a404d83966e05426fba629b7baba5c8b1ad4bb8def9ac0e57a",
+      "actualTree": "48c0863ce0180fb01a2e445e6d89965bf61544bb"
+    },
+    {
+      "name": "SF2",
+      "num": "4",
+      "source": "d9d8917862646ffb3981ca9ef0eafcf189aab6f6",
+      "blob": "987357a4ab0a1958b3049bfc59be8b3491693c61",
+      "dig": "b0ba2d7d6e401d98328d55084fea3c105dd49df1abfbd8773475476d057b3702",
+      "actualTree": "7dcc7b1a148a3cce27fd2659278c7e403ea4fa0c"
+    },
+    {
+      "name": "SF2",
+      "num": "5",
+      "source": "d9d8917862646ffb3981ca9ef0eafcf189aab6f6",
+      "blob": "363f1b156ad40aab88dfc5f1d9c527fde7ba9108",
+      "dig": "b497cc92564b1e6e032abcd344db3d047d26719b4ba3533a348ff49b9cc954b7",
+      "actualTree": "8d88bf9696c6e3540d8c5fe7eaaecfd0b899876f"
+    },
+    {
+      "name": "SF2",
+      "num": "6",
+      "source": "d9d8917862646ffb3981ca9ef0eafcf189aab6f6",
+      "blob": "77ac40c26750ff18a09bc358a915d08fc1c8fa5c",
+      "dig": "48da2e418f33e92636dfdff1158011c177bf9a6f961830e8cd89a2c24680e324",
+      "actualTree": "a89b1c2acc1e42213b6e57b96bf790986e3063b1"
+    },
+    {
+      "name": "SF2",
+      "num": "7",
+      "source": "6299e5323a5b6efc4351472dd39ef5355f6eb477",
+      "blob": "87201258797a772e51751781ffd195d95af3d8d8",
+      "dig": "0d3c895df37a78af117969930c9dea01d82d738d457ddbb2a71b2e9c12416e49",
+      "actualTree": "ae463e90d1869b2af13239e8552edac3f9cadfe9"
+    },
+    {
+      "name": "SF2",
+      "num": "8",
+      "source": "1b65120c7bb90fcad2b5c9d9fc72a099a0bd3c05",
+      "blob": "0a31564170c4a0ea0716da39bd142e60f409b7bf",
+      "dig": "b95a45dfada22defd4559c3674cf4a1c9051e9711808eb0b649cbb489d840811",
+      "actualTree": "43d15d732af2e8c15a27e5f73536a380b3319ee6"
+    },
+    {
+      "name": "SF2",
+      "num": "9",
+      "source": "745710dae3f427299985ff1ab38603d45d5aec04",
+      "blob": "0b4917d6cfeb38ae3c7a6bd7894dd3e86193f2e1",
+      "dig": "e14cace86dab9f7efd1d0199d88e8a6308e63496f7082ac3b8e4fbd219deb51a",
+      "actualTree": "881fed15d16814f57d42afd3200e349978ac83dd"
+    },
+    {
+      "name": "SF2",
+      "num": "10",
+      "source": "745710dae3f427299985ff1ab38603d45d5aec04",
+      "blob": "67c73e946c046b2ad6e1c323d78825e37d5f598d",
+      "dig": "c5e56a35517b186ef85b8379f5a7e6befb7ffa1fe703be53ff83d592a0463513",
+      "actualTree": "2617572c930af7e7a622c15b8ea9504aaf37f62b"
+    }
+  ],
+  "probeHashes": {
+    "R": "716485ca86d5dea7932846a487d08218fc9f5bbf6d07b2942af801b66cfdbf46",
+    "S": "3072f59105ada5189e1dc7ba8072b2a171b7644be29cc5e251eb570e17dd4c44"
+  },
+  "probes": {
+    "RP": {
+      "R": {
+        "total": 7,
+        "passed": 5,
+        "failed": 2,
+        "tests": [
+          {
+            "name": "local=999 cloud=0",
+            "status": "passed"
+          },
+          {
+            "name": "local=1000 cloud=0",
+            "status": "passed"
+          },
+          {
+            "name": "local=1001 cloud=0",
+            "status": "passed"
+          },
+          {
+            "name": "local=1 cloud=999",
+            "status": "passed"
+          },
+          {
+            "name": "local=1 cloud=1000",
+            "status": "failed"
+          },
+          {
+            "name": "two same-owner saves, hold first before commit=false",
+            "status": "passed"
+          },
+          {
+            "name": "two same-owner saves, hold first before commit=true",
+            "status": "failed"
+          }
+        ]
+      },
+      "S": {
+        "total": 4,
+        "passed": 3,
+        "failed": 1,
+        "tests": [
+          {
+            "name": "normal / same browser A to B then A",
+            "status": "passed"
+          },
+          {
+            "name": "read-late / same browser A to B then A",
+            "status": "passed"
+          },
+          {
+            "name": "unsent / same browser A to B then A",
+            "status": "passed"
+          },
+          {
+            "name": "ack-late / same browser A to B then A",
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    "SF2": {
+      "R": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "tests": [
+          {
+            "name": "local=999 cloud=0",
+            "status": "passed"
+          },
+          {
+            "name": "local=1000 cloud=0",
+            "status": "passed"
+          },
+          {
+            "name": "local=1001 cloud=0",
+            "status": "passed"
+          },
+          {
+            "name": "local=1 cloud=999",
+            "status": "passed"
+          },
+          {
+            "name": "local=1 cloud=1000",
+            "status": "passed"
+          },
+          {
+            "name": "two same-owner saves, hold first before commit=false",
+            "status": "passed"
+          },
+          {
+            "name": "two same-owner saves, hold first before commit=true",
+            "status": "passed"
+          }
+        ]
+      },
+      "S": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "tests": [
+          {
+            "name": "normal / same browser A to B then A",
+            "status": "passed"
+          },
+          {
+            "name": "read-late / same browser A to B then A",
+            "status": "passed"
+          },
+          {
+            "name": "unsent / same browser A to B then A",
+            "status": "passed"
+          },
+          {
+            "name": "ack-late / same browser A to B then A",
+            "status": "passed"
+          }
+        ]
+      }
+    }
+  },
+  "native": {
+    "checks": [
+      {
+        "id": "DB-fixtures",
+        "status": "PASS"
+      },
+      {
+        "id": "DB34-list-limits",
+        "status": "PASS"
+      },
+      {
+        "id": "OWNER-SAVE-1",
+        "status": "PASS",
+        "http": 201,
+        "rowCount": 1,
+        "peerUnchanged": true,
+        "phase": "ordinary ordered first save"
+      },
+      {
+        "id": "NATIVE-RETURN-BEFORE-FRESH-SAVE",
+        "status": "PASS",
+        "oldOwnerCount": 1,
+        "bCount": 2,
+        "saves": 1,
+        "ambiguousPriorOperation": false
+      },
+      {
+        "id": "OWNER-SAVE-2",
+        "status": "FAIL",
+        "http": 200,
+        "rowCount": 2,
+        "peerUnchanged": true,
+        "phase": "held ACK only, after independently observed commit"
+      },
+      {
+        "id": "CLEAN-OWNER-PROFILE",
+        "status": "PASS",
+        "lessons": 2,
+        "posts": 0
+      },
+      {
+        "id": "SAME-OWNER-TWO-SF2-TABS",
+        "status": "PASS",
+        "secondLessons": 2,
+        "secondReadOnly": true
+      },
+      {
+        "id": "A-initial",
+        "status": "PASS",
+        "nativeReads": 2,
+        "nativeWrites": 0,
+        "ownerScopedEntryCount": 2,
+        "syntheticLegacyUnchanged": false
+      },
+      {
+        "id": "normal-guest",
+        "status": "PASS",
+        "gatedRoutes": 3
+      },
+      {
+        "id": "B-after-guest",
+        "status": "PASS",
+        "nativeReads": 2,
+        "nativeWrites": 0,
+        "ownerScopedEntryCount": 2,
+        "syntheticLegacyUnchanged": false
+      },
+      {
+        "id": "A-again",
+        "status": "PASS",
+        "nativeReads": 3,
+        "nativeWrites": 0,
+        "ownerScopedEntryCount": 2,
+        "syntheticLegacyUnchanged": false
+      },
+      {
+        "id": "OFFLINE-ALREADY-OPEN-UI",
+        "status": "PASS",
+        "offline": true,
+        "visible": 2,
+        "offlineEditTested": false
+      }
+    ],
+    "serviceTimings": [
+      {
+        "index": 1,
+        "tag": "synthetic-owner",
+        "sendMs": 39711,
+        "nativeHttp": 201,
+        "nativeResponseMs": 40365,
+        "committedCount": 1,
+        "dbReadMs": 40930,
+        "releaseMs": 40930
+      },
+      {
+        "index": 2,
+        "tag": "synthetic-owner",
+        "sendMs": 73899,
+        "nativeHttp": 200,
+        "nativeResponseMs": 75228,
+        "committedCount": 2,
+        "dbReadMs": 76036,
+        "releaseMs": 76491
+      }
+    ],
+    "forwarded": 2,
+    "blocked": 0,
+    "peersUnchanged": true,
+    "boundary": {
+      "case": "SF2 intended one-lesson save with three boundary observations",
+      "env": "disposable real DB34; QA proxy holds before forwarding / after confirmed commit, not a transaction-interior hold",
+      "events": [
+        {
+          "tag": "before completing lesson; no app save sent",
+          "ms": 9935,
+          "sent": 0,
+          "committed": "none"
+        },
+        {
+          "tag": "browser POST observed; not sent to PostgREST",
+          "ms": 12098,
+          "committed": "none"
+        },
+        {
+          "tag": "immediately before forwarding",
+          "ms": 12884,
+          "committed": "none"
+        },
+        {
+          "tag": "native response; next independent SQL SELECT observed commit before releasing ACK",
+          "ms": 14430,
+          "http": 201,
+          "committed": "fide-castling"
+        },
+        {
+          "tag": "release original ACK",
+          "ms": 14763
+        },
+        {
+          "tag": "browser received original response",
+          "ms": 15680,
+          "http": 201,
+          "committed": "fide-castling",
+          "forwarded": 1,
+          "extraBlocked": 0
+        }
+      ],
+      "status": "PASS"
+    },
+    "ram": [
+      {
+        "scenario": "offline",
+        "status": "BLOCKED",
+        "reason": "TimeoutError: page.goto: Timeout 8000ms exceeded."
+      },
+      {
+        "scenario": "quota",
+        "status": "PASS",
+        "meaning": "condition exercised in real Chrome, write-fenced/no native writes; warning and recovery separate",
+        "obs": {
+          "signals": [
+            "The local copy is only in this tab. Keep it open until synced.",
+            "Lesson complete!",
+            "",
+            "Correct! The white king is safe on g1 and the rook on f1 is active."
+          ],
+          "offline": false,
+          "quota": 3
+        },
+        "dbRowsBefore": 0,
+        "dbRowsAfter": 0,
+        "gatewayBlockedPOST": 0,
+        "networkSendsToDb": 0
+      },
+      {
+        "scenario": "quota-visible-warning",
+        "status": "PASS",
+        "warningDetected": true,
+        "uiSignals": [
+          "The local copy is only in this tab. Keep it open until synced.",
+          "Lesson complete!",
+          "",
+          "Correct! The white king is safe on g1 and the rook on f1 is active."
+        ]
+      },
+      {
+        "scenario": "ram-only-reload",
+        "status": "OBSERVED",
+        "doneAfterReload": 0,
+        "serverRows": 0,
+        "policy": "RAM not known durable; do not label recovery PASS"
+      }
+    ],
+    "offline": [
+      {
+        "scenario": "offline",
+        "status": "PASS",
+        "meaning": "condition exercised in real Chrome, write-fenced/no native writes; warning and recovery separate",
+        "obs": {
+          "signals": [
+            "Saved on this device; pending sync.",
+            "Lesson complete!",
+            "",
+            "Correct! The white king is safe on g1 and the rook on f1 is active."
+          ],
+          "offline": true,
+          "quota": 0
+        },
+        "dbRowsBefore": 0,
+        "dbRowsAfter": 0,
+        "gatewayBlockedPOST": 0,
+        "networkSendsToDb": 0
+      },
+      {
+        "scenario": "offline-visible-warning",
+        "status": "PASS",
+        "warningDetected": true,
+        "uiSignals": [
+          "Saved on this device; pending sync.",
+          "Lesson complete!",
+          "",
+          "Correct! The white king is safe on g1 and the rook on f1 is active."
+        ]
+      }
+    ]
+  },
+  "limits": "No service-v2 DB execution or privilege/schema/auth mutations. No raw DB, credentials, paths, identifiable users or traces."
+}

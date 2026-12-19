@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-19T10:58:28.0588567Z",
+  "containersOwnedAndRemoved": 4,
+  "internalNetworksOwnedAndRemoved": 1,
+  "ownedDockerVolumeMounts": 0,
+  "remainingOwnedDockerVolumeMounts": 0,
+  "bridgeStopped": true,
+  "leftoverLabeledContainers": 0,
+  "leftoverLabeledNetworks": 0,
+  "remainingScopedTcpListeners": 0,
+  "scope": "Only this QA run resources. No existing DB/stack/Docker Desktop restart, product branch, Auth policy, permissions or infra change.",
+  "removedScratchTrees": [
+    "O",
+    "S",
+    "SS",
+    "RP",
+    "SF2",
+    "DSS",
+    "src",
+    "stackF",
+    "patch",
+    "data"
+  ],
+  "retained": "sanitized evidence and two locally scoped cleanup files; SHA manifest generated after cleanup"
+}

@@ -1,0 +1,55 @@
+case	layer	project_viewport	status	observed
+Weird at 360px: a cancelled drag has no move or trail; a real quiet drop has exactly one wake	O fixed 360 minimalist	360-fixed	FAIL	{"effectiveWidth":360,"indexedProject":"360-fixed","ms":13451,"failure":"Initial e2/wp idle sprite locator not found in 10000ms. Later wake/alpha/cancel assertions not reached."}
+Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reload không làm mất nước	drift packaged stock/old/VFX	1280	PASS	{"effectiveWidth":"1280","indexedProject":"1280","ms":4505,"failure":null}
+Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reload không làm mất nước	drift packaged stock/old/VFX	375	PASS	{"effectiveWidth":"375","indexedProject":"375","ms":5389,"failure":null}
+Weird at 360px: a cancelled drag has no move or trail; a real quiet drop has exactly one wake	drift packaged stock/old/VFX	1280	FAIL	{"effectiveWidth":360,"indexedProject":"1280","ms":12226,"failure":"Initial e2/wp idle sprite locator not found in 10000ms. Later wake/alpha/cancel assertions not reached."}
+Weird at 360px: a cancelled drag has no move or trail; a real quiet drop has exactly one wake	drift packaged stock/old/VFX	375	FAIL	{"effectiveWidth":360,"indexedProject":"375","ms":12290,"failure":"Initial e2/wp idle sprite locator not found in 10000ms. Later wake/alpha/cancel assertions not reached."}
+QA pinned old default cardless 2	drift packaged stock/old/VFX	1280	PASS	{"effectiveWidth":"1280","indexedProject":"1280","ms":3171,"failure":null}
+QA pinned old default cardless 2	drift packaged stock/old/VFX	375	PASS	{"effectiveWidth":"375","indexedProject":"375","ms":3279,"failure":null}
+QA pinned old default cardless 3	drift packaged stock/old/VFX	1280	PASS	{"effectiveWidth":"1280","indexedProject":"1280","ms":3032,"failure":null}
+QA pinned old default cardless 3	drift packaged stock/old/VFX	375	PASS	{"effectiveWidth":"375","indexedProject":"375","ms":2761,"failure":null}
+v2 pinned replay opens the correct board and Review action	drift packaged stock/old/VFX	1280	PASS	{"effectiveWidth":"1280","indexedProject":"1280","ms":12401,"failure":null}
+v2 pinned replay opens the correct board and Review action	drift packaged stock/old/VFX	375	PASS	{"effectiveWidth":"375","indexedProject":"375","ms":11838,"failure":null}
+v3 pinned replay opens the correct board and Review action	drift packaged stock/old/VFX	1280	PASS	{"effectiveWidth":"1280","indexedProject":"1280","ms":12367,"failure":null}
+v3 pinned replay opens the correct board and Review action	drift packaged stock/old/VFX	375	PASS	{"effectiveWidth":"375","indexedProject":"375","ms":13732,"failure":null}
+Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn	drift packaged stock/old/VFX	1280	PASS	{"effectiveWidth":"1280","indexedProject":"1280","ms":6427,"failure":null}
+Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn	drift packaged stock/old/VFX	375	PASS	{"effectiveWidth":"375","indexedProject":"375","ms":4908,"failure":null}
+Playable board: Rock warning on four rails, not inside squares; then native impact @pr-smoke	drift playable Lava	1280	PASS	{"effectiveWidth":360,"indexedProject":"1280","ms":4908,"failure":null}
+Playable board: Rock warning on four rails, not inside squares; then native impact @pr-smoke	drift playable Lava	375	PASS	{"effectiveWidth":360,"indexedProject":"375","ms":4287,"failure":null}
+Loading at last warning never replays the cue; reduced motion keeps one static forecast when approached live	drift playable Lava	1280	PASS	{"effectiveWidth":360,"indexedProject":"1280","ms":3978,"failure":null}
+Loading at last warning never replays the cue; reduced motion keeps one static forecast when approached live	drift playable Lava	375	PASS	{"effectiveWidth":360,"indexedProject":"375","ms":4033,"failure":null}
+Weird Bot can issue a real last-ply warning to the arriving human	drift playable Lava	1280	PASS	{"effectiveWidth":"1280","indexedProject":"1280","ms":4703,"failure":null}
+Weird Bot can issue a real last-ply warning to the arriving human	drift playable Lava	375	PASS	{"effectiveWidth":"375","indexedProject":"375","ms":5106,"failure":null}
+hidden Gambler a8→a7	drift Chrome v4 isolated board	1280	PASS	{"cards":false,"highlight":true,"observed":{"count":"1","turn":"w","king":"k","cards":"false","rule":"4"}}
+hidden Gambler a8→a7	drift Chrome v4 isolated board	1280	PASS	{"cards":true,"highlight":true,"observed":{"count":"1","turn":"w","king":"k","cards":"true","rule":"4"}}
+hidden Gambler a8→a7	drift Chrome v4 isolated board	375	PASS	{"cards":false,"highlight":true,"observed":{"count":"1","turn":"w","king":"k","cards":"false","rule":"4"}}
+hidden Gambler a8→a7	drift Chrome v4 isolated board	375	PASS	{"cards":true,"highlight":true,"observed":{"count":"1","turn":"w","king":"k","cards":"true","rule":"4"}}
+targeted engine regressions	SS Vitest	n/a	PASS	{"total":169,"passed":169,"failed":0}
+targeted web regressions	SS Vitest	n/a	PASS	{"total":150,"passed":150,"failed":0}
+targeted engine regressions	DSS Vitest	n/a	PASS	{"total":169,"passed":169,"failed":0}
+targeted web regressions	DSS Vitest	n/a	PASS	{"total":150,"passed":150,"failed":0}
+Lava warning model	drift Vitest	n/a	PASS	{"tests":4,"passed":4,"failed":0}
+interrupt	drift ordinary Windows Chrome	375	PASS	{"dt":113.6,"seq":["log","animationstart","log","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+undo-opening	drift ordinary Windows Chrome	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+undo-reload	drift ordinary Windows Chrome	375	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+undo-recapture	drift ordinary Windows Chrome	375	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+next-opening	drift ordinary Windows Chrome	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+next-reload	drift ordinary Windows Chrome	375	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+reload-next-h6	drift ordinary Windows Chrome	375	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+reduce-opening	drift ordinary Windows Chrome	375	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+motion-restored	drift ordinary Windows Chrome	375	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+repeat	drift ordinary Windows Chrome	375	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+skin-opening	drift ordinary Windows Chrome	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"},{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+minimalist-drag	drift ordinary Windows Chrome	375	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+interrupt	drift ordinary Windows Chrome	1280	PASS	{"dt":135.1,"seq":["animationstart","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+undo-opening	drift ordinary Windows Chrome	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+undo-reload	drift ordinary Windows Chrome	1280	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+undo-recapture	drift ordinary Windows Chrome	1280	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[]}
+next-opening	drift ordinary Windows Chrome	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+next-reload	drift ordinary Windows Chrome	1280	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+reload-next-h6	drift ordinary Windows Chrome	1280	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+reduce-opening	drift ordinary Windows Chrome	1280	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+motion-restored	drift ordinary Windows Chrome	1280	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+repeat	drift ordinary Windows Chrome	1280	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[]}
+skin-opening	drift ordinary Windows Chrome	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"},{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+minimalist-drag	drift ordinary Windows Chrome	1280	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}

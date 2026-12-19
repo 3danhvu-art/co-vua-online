@@ -1,0 +1,136 @@
+{
+  "O fixed 360 minimalist": {
+    "startTime": "2026-12-19T10:54:05.473Z",
+    "duration": 15826.043,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "drift packaged stock/old/VFX": {
+    "startTime": "2026-12-19T10:52:30.240Z",
+    "duration": 119663.31,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  },
+  "drift playable Lava": {
+    "startTime": "2026-12-19T10:56:04.919Z",
+    "duration": 30630.092,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "drifts": [
+    {
+      "width": 375,
+      "dt": 113.6,
+      "within": true,
+      "orientation": [
+        "a8",
+        "h1"
+      ],
+      "moves": [
+        "e2e4"
+      ],
+      "events": [
+        {
+          "t": "click",
+          "role": "log",
+          "trusted": true,
+          "ms": 1592.699999988079
+        },
+        {
+          "t": "animationstart",
+          "ms": 1891.699999988079,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "log",
+          "trusted": true,
+          "ms": 1966.2999999970198
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "trusted": true,
+          "ms": 2005.2999999970198
+        },
+        {
+          "t": "animationcancel",
+          "ms": 2027.199999988079,
+          "sq": "e4",
+          "node": 1
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "dt": 135.1,
+      "within": true,
+      "orientation": [
+        "a8",
+        "h1"
+      ],
+      "moves": [
+        "e2e4"
+      ],
+      "events": [
+        {
+          "t": "animationstart",
+          "ms": 1295.7000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "trusted": true,
+          "ms": 1430.7999999970198
+        },
+        {
+          "t": "animationcancel",
+          "ms": 1460.0999999940395,
+          "sq": "e4",
+          "node": 1
+        }
+      ]
+    }
+  ],
+  "candidate": {
+    "baseline": "2a7cff7d09b60d00bad03ed77c11b30c0ffb2dca",
+    "baseTree": "7eb1c947409d4fdf1c1781a513d8dafb0cc0352d",
+    "steps": [
+      {
+        "name": "DSS",
+        "num": "1",
+        "source": "d9d8917862646ffb3981ca9ef0eafcf189aab6f6",
+        "blob": "d90057b5962b7aae99cd295ce392e6865ed6fa23",
+        "dig": "7f5314fbb1a51d508652cdd77de8f3728455d032402ae137cb69eedda2ca1650",
+        "actualTree": "def9596b74ebc65b085bdb970014f8435d566ffe"
+      },
+      {
+        "name": "DSS",
+        "num": "2",
+        "source": "6299e5323a5b6efc4351472dd39ef5355f6eb477",
+        "blob": "8d427ef865389d44b2ee97ba8558d342f526a52c",
+        "dig": "9883dbfbf4d23fb5a12e53bb0f03d54e8cbba5d488218a9d48d6102590310678",
+        "actualTree": "5692b73fb1e1960387a116eb339699841c13bacd"
+      },
+      {
+        "name": "DSS",
+        "num": "3",
+        "source": "745710dae3f427299985ff1ab38603d45d5aec04",
+        "blob": "c19bcd2cdbe849dded9e4bcfd2b97e1509ad1f5a",
+        "dig": "4f4cda093cc7f3ce22ef00a9cbcece90e760ddb8373780f4f341c24801bbf3c9",
+        "actualTree": "f25e00d4ff7d50f9e0d28e162a15e6ecf1fc35d0"
+      }
+    ],
+    "indexSHA256": "c99199477978b250ac25802c80d755706106dcf40b8eb911ca8ce08b10478e84",
+    "jsCssManifestSHA256": "7a19802f946ac8ecf292135d73fde904c06c2f81792115dafa12614ada36a396"
+  }
+}
