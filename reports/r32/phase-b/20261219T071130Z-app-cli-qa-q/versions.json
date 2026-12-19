@@ -1,0 +1,26 @@
+{
+  "mainStart": "fc43ee2e955e5f53f9833c9bbf2b18e75b444c4d",
+  "reportsPin": "8b9c65c14632fc9618f662df2ba77974f438f159",
+  "reportsStart": "8b9c65c14632fc9618f662df2ba77974f438f159",
+  "mainEnd": "fc43ee2e955e5f53f9833c9bbf2b18e75b444c4d",
+  "reportsEnd": "8b9c65c14632fc9618f662df2ba77974f438f159",
+  "dockerContext": "desktop-linux",
+  "dockerServer": "29.10.2",
+  "chrome": "159.0.8154.60",
+  "node": "v26.13.0",
+  "postgres": "17.12",
+  "authImage": "public.ecr.aws/supabase/gotrue:v2.199.0",
+  "restImage": "public.ecr.aws/supabase/postgrest:v16.7",
+  "dbImage": "public.ecr.aws/supabase/postgres:17.12.0.006",
+  "db34": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "F": {
+    "htmlSha256": "b5bb6c8d48b72eaf8ffa55036722271173b742247ae6677af2038b47be045c03",
+    "entry": "/assets/app-Cuyye2yY.js"
+  },
+  "OforF": {
+    "htmlSha256": "76cace3b7dc10e12453de9fd2dc59c4222d1dcc0fbf6bf4119c4e6013277f1a9",
+    "entry": "/assets/app-CgFBs8Yx.js"
+  },
+  "syntheticOnly": true,
+  "headCheckUtc": "2026-12-19T07:26:27.829Z"
+}

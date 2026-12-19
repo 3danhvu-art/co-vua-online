@@ -1,0 +1,496 @@
+{
+  "cases": [
+    {
+      "candidate": "O",
+      "id": "classic-early",
+      "status": "NOT RUN",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "black",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 1149,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1507,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "white",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-late",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "black",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 1196,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1541,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "white",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-double",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "white",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "white",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 243,
+          "trusted": true
+        },
+        {
+          "ms": 459,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ]
+      ],
+      "after1": "black",
+      "after2": "white",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "white",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-locked",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "black",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 509,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          904,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "black",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": false,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-early-narrow",
+      "status": "NOT RUN",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "black",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 652,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1025,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "white",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 375,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-early",
+      "status": "NOT RUN",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "black",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 692,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1049,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "white",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-late",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "black",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 1096,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1456,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "white",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-double",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "white",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "white",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 246,
+          "trusted": true
+        },
+        {
+          "ms": 461,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ]
+      ],
+      "after1": "black",
+      "after2": "white",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "white",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-locked",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "black",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 214,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          563,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "black",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": false,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-early-narrow",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "wP",
+      "e5Label": "bP",
+      "at500First": "black",
+      "at500Second": "black",
+      "expectedVisibleSideSettle": "450ms follow + up to 300ms visual rotation fallback; sample near 500 and 950",
+      "clicks": [
+        {
+          "ms": 175,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          530,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "white",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 375,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    }
+  ],
+  "stock": [],
+  "utc": "2026-12-19T07:29:43.864Z"
+}

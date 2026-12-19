@@ -1,0 +1,19 @@
+candidate	case	status	scope
+O	stock-unchanged-weird-motion	FAIL	original spec before supplements; packaged localhost runner; test-only auth
+SLIDE	stock-unchanged-weird-motion	PASS	original spec before supplements; packaged localhost runner; test-only auth
+O	classic-early	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+O	classic-late	FAIL	Windows Chrome, local build, synthetic motion fixture
+O	classic-double	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+O	classic-locked	FAIL	Windows Chrome, local build, synthetic motion fixture
+O	classic-early-narrow	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-early	FAIL	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-late	FAIL	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-double	FAIL	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-locked	FAIL	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-early-narrow	FAIL	Windows Chrome, local build, synthetic motion fixture
+O	weird-full	FAIL	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+O	weird-reduced	PASS	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+O	weird-narrow	FAIL	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+SLIDE	weird-full	PASS	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+SLIDE	weird-reduced	PASS	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+SLIDE	weird-narrow	PASS	actual Chrome animation events/board; mocked account only, ordinary moves; default skin

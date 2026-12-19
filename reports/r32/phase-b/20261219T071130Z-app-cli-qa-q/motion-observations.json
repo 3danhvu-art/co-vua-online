@@ -1,0 +1,1257 @@
+{
+  "cases": [
+    {
+      "candidate": "O",
+      "id": "stock-unchanged-weird-motion",
+      "status": "FAIL",
+      "scope": "original spec before supplements; packaged localhost runner; test-only auth",
+      "assertion": [
+        "Error: expect(received).toBe(expected) // Object.is equality",
+        "Expected: \"wcb-slide wcb-slide\"",
+        "Received: \"wcb-slide wcb-slide wcb-slide wcb-slide\"",
+        "- Timeout 10000ms exceeded while waiting on the predicate"
+      ]
+    },
+    {
+      "candidate": "SLIDE",
+      "id": "stock-unchanged-weird-motion",
+      "status": "PASS",
+      "scope": "original spec before supplements; packaged localhost runner; test-only auth",
+      "assertion": []
+    },
+    {
+      "candidate": "O",
+      "id": "classic-early",
+      "status": "NOT RUN",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "clicks": [
+        {
+          "ms": 892,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1270,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-late",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "clicks": [
+        {
+          "ms": 1930,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          2313,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-double",
+      "status": "NOT RUN",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "clicks": [
+        {
+          "ms": 485,
+          "trusted": true
+        },
+        {
+          "ms": 749,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1092,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "white",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-locked",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "clicks": [
+        {
+          "ms": 670,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1042,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "black",
+      "expectedNext2": "black",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": false,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-early-narrow",
+      "status": "NOT RUN",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "white",
+      "clicks": [
+        {
+          "ms": 496,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ]
+      ],
+      "after1": "white",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 375,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-early",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "clicks": [
+        {
+          "ms": 340,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          688,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-late",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "clicks": [
+        {
+          "ms": 1116,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1470,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-double",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "white",
+      "clicks": [
+        {
+          "ms": 306,
+          "trusted": true
+        },
+        {
+          "ms": 429,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ]
+      ],
+      "after1": "white",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "white",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-locked",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "clicks": [
+        {
+          "ms": 359,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          742,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "black",
+      "expectedNext2": "black",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": false,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-early-narrow",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "clicks": [
+        {
+          "ms": 320,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          676,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [],
+      "moves2": [],
+      "saved": [],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 375,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "weird-full",
+      "status": "FAIL",
+      "steps": [
+        {
+          "from": "e2",
+          "to": "e4",
+          "before": 0,
+          "after": 1,
+          "turn": "black",
+          "squareAfter": "e4, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1382
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1548
+            },
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1815
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1983
+            }
+          ],
+          "expected": 1,
+          "ok": false,
+          "motion": "full",
+          "mediaReduce": false
+        },
+        {
+          "from": "d7",
+          "to": "d5",
+          "before": 1,
+          "after": 2,
+          "turn": "white",
+          "squareAfter": "d5, Tốt đen",
+          "firstSquare": "a8",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2300
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2467
+            },
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2767
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2933
+            }
+          ],
+          "expected": 1,
+          "ok": false,
+          "motion": "full",
+          "mediaReduce": false
+        },
+        {
+          "from": "e4",
+          "to": "d5",
+          "before": 2,
+          "after": 3,
+          "turn": "black",
+          "squareAfter": "d5, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 3284
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 3451
+            },
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 3751
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 3918
+            }
+          ],
+          "expected": 1,
+          "ok": false,
+          "motion": "full",
+          "mediaReduce": false
+        }
+      ],
+      "reload": {
+        "noReplay": true,
+        "plies": 3,
+        "d5": "d5, Tốt trắng",
+        "events": []
+      },
+      "next": {
+        "pass": false,
+        "plies": 4,
+        "turn": "white",
+        "h6": "h6, Tốt đen",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1172
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1339
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1623
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1790
+          }
+        ]
+      },
+      "scope": "actual Chrome animation events/board; mocked account only, ordinary moves; default skin"
+    },
+    {
+      "candidate": "O",
+      "id": "weird-reduced",
+      "status": "PASS",
+      "steps": [
+        {
+          "from": "e2",
+          "to": "e4",
+          "before": 0,
+          "after": 1,
+          "turn": "black",
+          "squareAfter": "e4, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [],
+          "expected": 0,
+          "ok": true,
+          "motion": "reduce",
+          "mediaReduce": true
+        },
+        {
+          "from": "d7",
+          "to": "d5",
+          "before": 1,
+          "after": 2,
+          "turn": "white",
+          "squareAfter": "d5, Tốt đen",
+          "firstSquare": "a8",
+          "orientation": null,
+          "events": [],
+          "expected": 0,
+          "ok": true,
+          "motion": "reduce",
+          "mediaReduce": true
+        },
+        {
+          "from": "e4",
+          "to": "d5",
+          "before": 2,
+          "after": 3,
+          "turn": "black",
+          "squareAfter": "d5, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [],
+          "expected": 0,
+          "ok": true,
+          "motion": "reduce",
+          "mediaReduce": true
+        }
+      ],
+      "reload": {
+        "noReplay": true,
+        "plies": 3,
+        "d5": "d5, Tốt trắng",
+        "events": []
+      },
+      "next": {
+        "pass": true,
+        "plies": 4,
+        "turn": "white",
+        "h6": "h6, Tốt đen",
+        "events": []
+      },
+      "scope": "actual Chrome animation events/board; mocked account only, ordinary moves; default skin"
+    },
+    {
+      "candidate": "O",
+      "id": "weird-narrow",
+      "status": "FAIL",
+      "steps": [
+        {
+          "from": "e2",
+          "to": "e4",
+          "before": 0,
+          "after": 1,
+          "turn": "black",
+          "squareAfter": "e4, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1925
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2082
+            },
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2381
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2546
+            }
+          ],
+          "expected": 1,
+          "ok": false,
+          "motion": "full",
+          "mediaReduce": false
+        },
+        {
+          "from": "d7",
+          "to": "d5",
+          "before": 1,
+          "after": 2,
+          "turn": "white",
+          "squareAfter": "d5, Tốt đen",
+          "firstSquare": "a8",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2915
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 3081
+            },
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 3382
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 3550
+            }
+          ],
+          "expected": 1,
+          "ok": false,
+          "motion": "full",
+          "mediaReduce": false
+        },
+        {
+          "from": "e4",
+          "to": "d5",
+          "before": 2,
+          "after": 3,
+          "turn": "black",
+          "squareAfter": "d5, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 4049
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 4216
+            },
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 4533
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 4699
+            }
+          ],
+          "expected": 1,
+          "ok": false,
+          "motion": "full",
+          "mediaReduce": false
+        }
+      ],
+      "reload": {
+        "noReplay": true,
+        "plies": 3,
+        "d5": "d5, Tốt trắng",
+        "events": []
+      },
+      "next": {
+        "pass": false,
+        "plies": 4,
+        "turn": "white",
+        "h6": "h6, Tốt đen",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1846
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 2011
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 2312
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 2479
+          }
+        ]
+      },
+      "scope": "actual Chrome animation events/board; mocked account only, ordinary moves; default skin"
+    },
+    {
+      "candidate": "SLIDE",
+      "id": "weird-full",
+      "status": "PASS",
+      "steps": [
+        {
+          "from": "e2",
+          "to": "e4",
+          "before": 0,
+          "after": 1,
+          "turn": "black",
+          "squareAfter": "e4, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 786
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 950
+            }
+          ],
+          "expected": 1,
+          "ok": true,
+          "motion": "full",
+          "mediaReduce": false
+        },
+        {
+          "from": "d7",
+          "to": "d5",
+          "before": 1,
+          "after": 2,
+          "turn": "white",
+          "squareAfter": "d5, Tốt đen",
+          "firstSquare": "a8",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1818
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1986
+            }
+          ],
+          "expected": 1,
+          "ok": true,
+          "motion": "full",
+          "mediaReduce": false
+        },
+        {
+          "from": "e4",
+          "to": "d5",
+          "before": 2,
+          "after": 3,
+          "turn": "black",
+          "squareAfter": "d5, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2902
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 3071
+            }
+          ],
+          "expected": 1,
+          "ok": true,
+          "motion": "full",
+          "mediaReduce": false
+        }
+      ],
+      "reload": {
+        "noReplay": true,
+        "plies": 3,
+        "d5": "d5, Tốt trắng",
+        "events": []
+      },
+      "next": {
+        "pass": true,
+        "plies": 4,
+        "turn": "white",
+        "h6": "h6, Tốt đen",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1074
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1240
+          }
+        ]
+      },
+      "scope": "actual Chrome animation events/board; mocked account only, ordinary moves; default skin"
+    },
+    {
+      "candidate": "SLIDE",
+      "id": "weird-reduced",
+      "status": "PASS",
+      "steps": [
+        {
+          "from": "e2",
+          "to": "e4",
+          "before": 0,
+          "after": 1,
+          "turn": "black",
+          "squareAfter": "e4, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [],
+          "expected": 0,
+          "ok": true,
+          "motion": "reduce",
+          "mediaReduce": true
+        },
+        {
+          "from": "d7",
+          "to": "d5",
+          "before": 1,
+          "after": 2,
+          "turn": "white",
+          "squareAfter": "d5, Tốt đen",
+          "firstSquare": "a8",
+          "orientation": null,
+          "events": [],
+          "expected": 0,
+          "ok": true,
+          "motion": "reduce",
+          "mediaReduce": true
+        },
+        {
+          "from": "e4",
+          "to": "d5",
+          "before": 2,
+          "after": 3,
+          "turn": "black",
+          "squareAfter": "d5, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [],
+          "expected": 0,
+          "ok": true,
+          "motion": "reduce",
+          "mediaReduce": true
+        }
+      ],
+      "reload": {
+        "noReplay": true,
+        "plies": 3,
+        "d5": "d5, Tốt trắng",
+        "events": []
+      },
+      "next": {
+        "pass": true,
+        "plies": 4,
+        "turn": "white",
+        "h6": "h6, Tốt đen",
+        "events": []
+      },
+      "scope": "actual Chrome animation events/board; mocked account only, ordinary moves; default skin"
+    },
+    {
+      "candidate": "SLIDE",
+      "id": "weird-narrow",
+      "status": "PASS",
+      "steps": [
+        {
+          "from": "e2",
+          "to": "e4",
+          "before": 0,
+          "after": 1,
+          "turn": "black",
+          "squareAfter": "e4, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 611
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "e4",
+              "node": 1,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 777
+            }
+          ],
+          "expected": 1,
+          "ok": true,
+          "motion": "full",
+          "mediaReduce": false
+        },
+        {
+          "from": "d7",
+          "to": "d5",
+          "before": 1,
+          "after": 2,
+          "turn": "white",
+          "squareAfter": "d5, Tốt đen",
+          "firstSquare": "a8",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1511
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 3,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 1678
+            }
+          ],
+          "expected": 1,
+          "ok": true,
+          "motion": "full",
+          "mediaReduce": false
+        },
+        {
+          "from": "e4",
+          "to": "d5",
+          "before": 2,
+          "after": 3,
+          "turn": "black",
+          "squareAfter": "d5, Tốt trắng",
+          "firstSquare": "h1",
+          "orientation": null,
+          "events": [
+            {
+              "event": "animationstart",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2412
+            },
+            {
+              "event": "animationend",
+              "name": "wcb-slide",
+              "square": "d5",
+              "node": 4,
+              "grid": 2,
+              "className": "wcb-piece slide",
+              "ms": 2579
+            }
+          ],
+          "expected": 1,
+          "ok": true,
+          "motion": "full",
+          "mediaReduce": false
+        }
+      ],
+      "reload": {
+        "noReplay": true,
+        "plies": 3,
+        "d5": "d5, Tốt trắng",
+        "events": []
+      },
+      "next": {
+        "pass": true,
+        "plies": 4,
+        "turn": "white",
+        "h6": "h6, Tốt đen",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1699
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "h6",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1864
+          }
+        ]
+      },
+      "scope": "actual Chrome animation events/board; mocked account only, ordinary moves; default skin"
+    }
+  ],
+  "stock": [
+    {
+      "k": "O",
+      "command": "playwright test weird-motion.spec.ts (unchanged; separate runner config/packaged build/fixture auth)",
+      "source": "d7c6328791ccc6ae68581590a67ccc1c0e036de1",
+      "exit": 1,
+      "elapsedMs": 41715,
+      "results": [
+        "failed"
+      ],
+      "assertion": [
+        "Error: expect(received).toBe(expected) // Object.is equality",
+        "Expected: \"wcb-slide wcb-slide\"",
+        "Received: \"wcb-slide wcb-slide wcb-slide wcb-slide\"",
+        "- Timeout 10000ms exceeded while waiting on the predicate"
+      ]
+    },
+    {
+      "k": "SLIDE",
+      "command": "playwright test weird-motion.spec.ts (unchanged; separate runner config/packaged build/fixture auth)",
+      "source": "d7c6328791ccc6ae68581590a67ccc1c0e036de1",
+      "exit": 0,
+      "elapsedMs": 20973,
+      "results": [
+        "passed"
+      ],
+      "assertion": []
+    }
+  ],
+  "utc": "2026-12-19T07:26:58.271Z"
+}

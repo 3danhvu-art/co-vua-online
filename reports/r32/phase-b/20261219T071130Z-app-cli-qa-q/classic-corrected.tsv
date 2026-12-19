@@ -1,0 +1,19 @@
+candidate	case	status	scope
+O	fast-trusted-1280	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+O	fast-trusted-375	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+O	classic-early	FAIL	Windows Chrome, local build, synthetic motion fixture
+O	classic-late	FAIL	Windows Chrome, local build, synthetic motion fixture
+O	classic-double	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+O	classic-locked	PASS	Windows Chrome, local build, synthetic motion fixture
+O	classic-early-narrow	FAIL	Windows Chrome, local build, synthetic motion fixture
+O	scheduled-dom-early	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+O	scheduled-dom-double	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+FLIP	fast-trusted-1280	PASS	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+FLIP	fast-trusted-375	PASS	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+FLIP	classic-early	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-late	FAIL	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-double	FAIL	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-locked	PASS	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-early-narrow	FAIL	Windows Chrome, local build, synthetic motion fixture
+FLIP	scheduled-dom-early	PASS	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+FLIP	scheduled-dom-double	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time

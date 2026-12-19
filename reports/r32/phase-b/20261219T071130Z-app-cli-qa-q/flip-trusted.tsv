@@ -1,0 +1,5 @@
+candidate	case	status	scope
+O	fast-trusted-1280	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+O	fast-trusted-375	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+FLIP	fast-trusted-1280	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+FLIP	fast-trusted-375	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone

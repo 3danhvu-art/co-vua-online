@@ -1,0 +1,1142 @@
+{
+  "webTree": "7b652216e29368468ef7864929f3128c4e92f6df",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "checks": [
+    {
+      "id": "DB-fixtures",
+      "status": "PASS",
+      "before": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "native": true
+    },
+    {
+      "id": "guest-clean",
+      "status": "PASS",
+      "gatedRoutes": 3,
+      "noGuestLearningServiceCalls": true,
+      "privateUiAbsent": true,
+      "legacyFixtureUnchanged": false,
+      "courseKey": false,
+      "puzzleKey": false,
+      "lastUpdateKey": false,
+      "browser": {
+        "available": false
+      }
+    },
+    {
+      "id": "B-clean",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 3,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 27594,
+          "role": "B",
+          "data": {
+            "available": true,
+            "lessons": 2,
+            "puzzles": 2,
+            "lessonFromA": 0,
+            "lessonFromB": 2,
+            "puzzleFromA": 0,
+            "puzzleFromB": 2,
+            "exactA": false,
+            "exactB": true,
+            "defaultStats": false,
+            "puzzleStatsMatchA": false,
+            "puzzleStatsMatchB": true
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 33527,
+          "role": "B",
+          "data": {
+            "available": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 36294,
+          "role": "B",
+          "data": {
+            "available": true,
+            "lessons": 2,
+            "puzzles": 2,
+            "lessonFromA": 0,
+            "lessonFromB": 2,
+            "puzzleFromA": 0,
+            "puzzleFromB": 2,
+            "exactA": false,
+            "exactB": true,
+            "defaultStats": false,
+            "puzzleStatsMatchA": false,
+            "puzzleStatsMatchB": true
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": false
+    },
+    {
+      "id": "B-clean-reload",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 1,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 51868,
+          "role": "B",
+          "data": {
+            "available": true,
+            "lessons": 2,
+            "puzzles": 2,
+            "lessonFromA": 0,
+            "lessonFromB": 2,
+            "puzzleFromA": 0,
+            "puzzleFromB": 2,
+            "exactA": false,
+            "exactB": true,
+            "defaultStats": false,
+            "puzzleStatsMatchA": false,
+            "puzzleStatsMatchB": true
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": false
+    },
+    {
+      "id": "A-before-switch",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 2,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 62706,
+          "role": "A",
+          "data": {
+            "available": true,
+            "lessons": 1,
+            "puzzles": 1,
+            "lessonFromA": 1,
+            "lessonFromB": 0,
+            "puzzleFromA": 1,
+            "puzzleFromB": 0,
+            "exactA": true,
+            "exactB": false,
+            "defaultStats": false,
+            "puzzleStatsMatchA": true,
+            "puzzleStatsMatchB": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 76403,
+          "role": "A",
+          "data": {
+            "available": true,
+            "lessons": 1,
+            "puzzles": 1,
+            "lessonFromA": 1,
+            "lessonFromB": 0,
+            "puzzleFromA": 1,
+            "puzzleFromB": 0,
+            "exactA": true,
+            "exactB": false,
+            "defaultStats": false,
+            "puzzleStatsMatchA": true,
+            "puzzleStatsMatchB": false
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true
+    },
+    {
+      "id": "A-reload",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 2,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 85191,
+          "role": "A",
+          "data": {
+            "available": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 89755,
+          "role": "A",
+          "data": {
+            "available": true,
+            "lessons": 1,
+            "puzzles": 1,
+            "lessonFromA": 1,
+            "lessonFromB": 0,
+            "puzzleFromA": 1,
+            "puzzleFromB": 0,
+            "exactA": true,
+            "exactB": false,
+            "defaultStats": false,
+            "puzzleStatsMatchA": true,
+            "puzzleStatsMatchB": false
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true
+    },
+    {
+      "id": "observer-tab-A",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 2,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 93251,
+          "role": "A",
+          "data": {
+            "available": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 98842,
+          "role": "A",
+          "data": {
+            "available": true,
+            "lessons": 1,
+            "puzzles": 1,
+            "lessonFromA": 1,
+            "lessonFromB": 0,
+            "puzzleFromA": 1,
+            "puzzleFromB": 0,
+            "exactA": true,
+            "exactB": false,
+            "defaultStats": false,
+            "puzzleStatsMatchA": true,
+            "puzzleStatsMatchB": false
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true
+    },
+    {
+      "id": "guest-after-A-signout",
+      "status": "PASS",
+      "gatedRoutes": 3,
+      "noGuestLearningServiceCalls": true,
+      "privateUiAbsent": true,
+      "legacyFixtureUnchanged": true,
+      "courseKey": true,
+      "puzzleKey": true,
+      "lastUpdateKey": true,
+      "browser": {
+        "available": false
+      }
+    },
+    {
+      "id": "observer-tab-signout",
+      "status": "PASS",
+      "secondTabGated": true
+    },
+    {
+      "id": "B-after-switch",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 3,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 120597,
+          "role": "B",
+          "data": {
+            "available": true,
+            "lessons": 2,
+            "puzzles": 2,
+            "lessonFromA": 0,
+            "lessonFromB": 2,
+            "puzzleFromA": 0,
+            "puzzleFromB": 2,
+            "exactA": false,
+            "exactB": true,
+            "defaultStats": false,
+            "puzzleStatsMatchA": false,
+            "puzzleStatsMatchB": true
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 125515,
+          "role": "B",
+          "data": {
+            "available": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 136411,
+          "role": "B",
+          "data": {
+            "available": true,
+            "lessons": 2,
+            "puzzles": 2,
+            "lessonFromA": 0,
+            "lessonFromB": 2,
+            "puzzleFromA": 0,
+            "puzzleFromB": 2,
+            "exactA": false,
+            "exactB": true,
+            "defaultStats": false,
+            "puzzleStatsMatchA": false,
+            "puzzleStatsMatchB": true
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true
+    },
+    {
+      "id": "B-after-switch-reload",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 1,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 162934,
+          "role": "B",
+          "data": {
+            "available": true,
+            "lessons": 2,
+            "puzzles": 2,
+            "lessonFromA": 0,
+            "lessonFromB": 2,
+            "puzzleFromA": 0,
+            "puzzleFromB": 2,
+            "exactA": false,
+            "exactB": true,
+            "defaultStats": false,
+            "puzzleStatsMatchA": false,
+            "puzzleStatsMatchB": true
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true
+    },
+    {
+      "id": "B-RENDER-FROM-START",
+      "status": "PASS",
+      "role": "B",
+      "observedSamples": 1,
+      "precedingOwnerFrameCount": 0,
+      "expectedOwnerFrameCount": 1
+    },
+    {
+      "id": "observer-tab-B",
+      "status": "PASS",
+      "role": "B",
+      "ui": {
+        "hubLessons": 2,
+        "hubPuzzles": 2,
+        "courseDone": 2,
+        "courseMarkersA": false,
+        "courseMarkersB": true,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "browser": {
+        "available": true,
+        "lessons": 2,
+        "puzzles": 2,
+        "lessonFromA": 0,
+        "lessonFromB": 2,
+        "puzzleFromA": 0,
+        "puzzleFromB": 2,
+        "exactA": false,
+        "exactB": true,
+        "defaultStats": false,
+        "puzzleStatsMatchA": false,
+        "puzzleStatsMatchB": true
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 2,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 183411,
+          "role": "B",
+          "data": {
+            "available": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 196290,
+          "role": "B",
+          "data": {
+            "available": true,
+            "lessons": 2,
+            "puzzles": 2,
+            "lessonFromA": 0,
+            "lessonFromB": 2,
+            "puzzleFromA": 0,
+            "puzzleFromB": 2,
+            "exactA": false,
+            "exactB": true,
+            "defaultStats": false,
+            "puzzleStatsMatchA": false,
+            "puzzleStatsMatchB": true
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true
+    },
+    {
+      "id": "A-return",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 3,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 210338,
+          "role": "A",
+          "data": {
+            "available": true,
+            "lessons": 1,
+            "puzzles": 1,
+            "lessonFromA": 1,
+            "lessonFromB": 0,
+            "puzzleFromA": 1,
+            "puzzleFromB": 0,
+            "exactA": true,
+            "exactB": false,
+            "defaultStats": false,
+            "puzzleStatsMatchA": true,
+            "puzzleStatsMatchB": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 212855,
+          "role": "A",
+          "data": {
+            "available": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 214618,
+          "role": "A",
+          "data": {
+            "available": true,
+            "lessons": 1,
+            "puzzles": 1,
+            "lessonFromA": 1,
+            "lessonFromB": 0,
+            "puzzleFromA": 1,
+            "puzzleFromB": 0,
+            "exactA": true,
+            "exactB": false,
+            "defaultStats": false,
+            "puzzleStatsMatchA": true,
+            "puzzleStatsMatchB": false
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true
+    },
+    {
+      "id": "observer-tab-A-return",
+      "status": "PASS",
+      "role": "A",
+      "ui": {
+        "hubLessons": 1,
+        "hubPuzzles": 1,
+        "courseDone": 1,
+        "courseMarkersA": true,
+        "courseMarkersB": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "browser": {
+        "available": true,
+        "lessons": 1,
+        "puzzles": 1,
+        "lessonFromA": 1,
+        "lessonFromB": 0,
+        "puzzleFromA": 1,
+        "puzzleFromB": 0,
+        "exactA": true,
+        "exactB": false,
+        "defaultStats": false,
+        "puzzleStatsMatchA": true,
+        "puzzleStatsMatchB": false
+      },
+      "nativeDb": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "nativeReads": 2,
+      "nativeWrites": 0,
+      "network": [
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 222218,
+          "role": "A",
+          "data": {
+            "available": false
+          }
+        },
+        {
+          "method": "GET",
+          "http": 200,
+          "utcMsSinceRun": 225797,
+          "role": "A",
+          "data": {
+            "available": true,
+            "lessons": 1,
+            "puzzles": 1,
+            "lessonFromA": 1,
+            "lessonFromB": 0,
+            "puzzleFromA": 1,
+            "puzzleFromB": 0,
+            "exactA": true,
+            "exactB": false,
+            "defaultStats": false,
+            "puzzleStatsMatchA": true,
+            "puzzleStatsMatchB": false
+          }
+        }
+      ],
+      "expectedUI": true,
+      "ownerScopedEntryCount": 2,
+      "syntheticLegacyUnchanged": true
+    },
+    {
+      "id": "LEGITIMATE-OWNER-SAVE",
+      "status": "PASS",
+      "http": 201,
+      "nativeSavesForwarded": 1,
+      "expectedRowCount": 1,
+      "otherFixturesUnchanged": true
+    }
+  ],
+  "plan": {
+    "authAccounts": 3,
+    "chromeContexts": 4,
+    "ordinarySameProfileTransfers": 1,
+    "plannedIfSafeReturn": 1,
+    "cleanReloads": 2,
+    "ordinaryGuestChecks": 2,
+    "artificialBrowserWrites": 0
+  },
+  "environment": {
+    "sourceTree": "7b652216e29368468ef7864929f3128c4e92f6df",
+    "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "migrations": 34,
+    "kind": "Windows Docker Desktop, Chrome headless, real GoTrue/PostgREST/PostgreSQL"
+  },
+  "chromeVersion": "159.0.8154.60",
+  "writeScope": {
+    "nativeSavesForwarded": 1,
+    "blockedAttempts": 0,
+    "attempts": [
+      {
+        "purpose": "own-control",
+        "ownSession": true,
+        "exactAllowedFixture": true
+      }
+    ]
+  },
+  "finalNativeDb": {
+    "A": {
+      "available": true,
+      "lessons": 1,
+      "puzzles": 1,
+      "lessonFromA": 1,
+      "lessonFromB": 0,
+      "puzzleFromA": 1,
+      "puzzleFromB": 0,
+      "exactA": true,
+      "exactB": false,
+      "defaultStats": false,
+      "puzzleStatsMatchA": true,
+      "puzzleStatsMatchB": false
+    },
+    "B": {
+      "available": true,
+      "lessons": 2,
+      "puzzles": 2,
+      "lessonFromA": 0,
+      "lessonFromB": 2,
+      "puzzleFromA": 0,
+      "puzzleFromB": 2,
+      "exactA": false,
+      "exactB": true,
+      "defaultStats": false,
+      "puzzleStatsMatchA": false,
+      "puzzleStatsMatchB": true
+    }
+  },
+  "finished": true
+}

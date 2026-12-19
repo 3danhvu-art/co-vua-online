@@ -1,0 +1,66 @@
+{
+  "cases": [
+    {
+      "candidate": "O",
+      "id": "fast-trusted-1280",
+      "status": "FAIL",
+      "click": {
+        "trusted": true,
+        "at": 224
+      },
+      "initial": "white",
+      "settled": "white",
+      "afterMove": "white",
+      "pliesBefore": 0,
+      "moves": [],
+      "scope": "measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone"
+    },
+    {
+      "candidate": "O",
+      "id": "fast-trusted-375",
+      "status": "FAIL",
+      "click": {
+        "trusted": true,
+        "at": 120
+      },
+      "initial": "white",
+      "settled": "white",
+      "afterMove": "white",
+      "pliesBefore": 0,
+      "moves": [],
+      "scope": "measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "fast-trusted-1280",
+      "status": "FAIL",
+      "click": {
+        "trusted": true,
+        "at": 129
+      },
+      "initial": "white",
+      "settled": "white",
+      "afterMove": "white",
+      "pliesBefore": 0,
+      "moves": [],
+      "scope": "measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "fast-trusted-375",
+      "status": "FAIL",
+      "click": {
+        "trusted": true,
+        "at": 118
+      },
+      "initial": "white",
+      "settled": "white",
+      "afterMove": "white",
+      "pliesBefore": 0,
+      "moves": [],
+      "scope": "measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone"
+    }
+  ],
+  "stock": [],
+  "utc": "2026-12-19T07:27:49.405Z"
+}

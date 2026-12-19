@@ -1,0 +1,3 @@
+candidate	case	status	scope
+O	weird-scheduled-flip-during-slide	FAIL	Windows Chrome real animationstart followed by scheduled DOM click; time bucket checked, not trusted mouse; fixture auth
+SLIDE	weird-scheduled-flip-during-slide	FAIL	Windows Chrome real animationstart followed by scheduled DOM click; time bucket checked, not trusted mouse; fixture auth

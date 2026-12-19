@@ -1,0 +1,20 @@
+{
+  "removedInternalNetworks": 1,
+  "remainingQaListeners": [],
+  "preparationGatewayReplacedSeparately": 1,
+  "remainingQaContainers": 0,
+  "remainingQaNetworks": 0,
+  "bridgeStopped": true,
+  "utc": "2026-12-19T07:31:53.3656568Z",
+  "removedContainerCount": 4,
+  "rawTracePublication": false,
+  "localCleanup": {
+    "isolatedScratchRemoved": true,
+    "kept": "sanitized evidence and two QA-owned packaging/cleanup scripts only",
+    "remainingEntries": [
+      "drain-files.cjs",
+      "manifest.cjs",
+      "publish-evidence"
+    ]
+  }
+}

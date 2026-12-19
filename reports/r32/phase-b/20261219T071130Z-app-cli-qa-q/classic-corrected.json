@@ -1,0 +1,638 @@
+{
+  "cases": [
+    {
+      "candidate": "O",
+      "id": "fast-trusted-1280",
+      "status": "FAIL",
+      "click": {
+        "trusted": true,
+        "at": 123
+      },
+      "initial": "white",
+      "settled": "white",
+      "afterMove": "white",
+      "pliesBefore": 0,
+      "moves": [
+        "e4"
+      ],
+      "scope": "measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone"
+    },
+    {
+      "candidate": "O",
+      "id": "fast-trusted-375",
+      "status": "FAIL",
+      "click": {
+        "trusted": true,
+        "at": 141
+      },
+      "initial": "white",
+      "settled": "white",
+      "afterMove": "white",
+      "pliesBefore": 0,
+      "moves": [
+        "e4"
+      ],
+      "scope": "measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-early",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "white",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 184,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          522,
+          "black"
+        ],
+        [
+          893,
+          "white"
+        ]
+      ],
+      "after1": "white",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-late",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 940,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1290,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-double",
+      "status": "NOT RUN",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 542,
+          "trusted": true
+        },
+        {
+          "ms": 791,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1160,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "white",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-locked",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 314,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          666,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "black",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": false,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "classic-early-narrow",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "white",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 224,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          584,
+          "black"
+        ],
+        [
+          973,
+          "white"
+        ]
+      ],
+      "after1": "white",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 375,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "O",
+      "id": "scheduled-dom-early",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        102
+      ],
+      "observed": [
+        [
+          518,
+          "black"
+        ],
+        [
+          974,
+          "white"
+        ]
+      ],
+      "settled": "white",
+      "expected": "black",
+      "afterMove": "white",
+      "moves": [
+        "e4"
+      ],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    },
+    {
+      "candidate": "O",
+      "id": "scheduled-dom-double",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        86,
+        174
+      ],
+      "observed": [],
+      "settled": "white",
+      "expected": "white",
+      "afterMove": "white",
+      "moves": [
+        "e4"
+      ],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "fast-trusted-1280",
+      "status": "PASS",
+      "click": {
+        "trusted": true,
+        "at": 369
+      },
+      "initial": "white",
+      "settled": "black",
+      "afterMove": "black",
+      "pliesBefore": 0,
+      "moves": [
+        "e4"
+      ],
+      "scope": "measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "fast-trusted-375",
+      "status": "PASS",
+      "click": {
+        "trusted": true,
+        "at": 289
+      },
+      "initial": "white",
+      "settled": "black",
+      "afterMove": "black",
+      "pliesBefore": 0,
+      "moves": [
+        "e4"
+      ],
+      "scope": "measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-early",
+      "status": "NOT RUN",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 695,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1065,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-late",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 1333,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          1699,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-double",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "black",
+      "settled": "white",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 393,
+          "trusted": true
+        },
+        {
+          "ms": 847,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          767,
+          "black"
+        ],
+        [
+          1206,
+          "white"
+        ]
+      ],
+      "after1": "white",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "white",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-locked",
+      "status": "PASS",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 322,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          682,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "black",
+      "actualThreshold": 450,
+      "viewport": 1280,
+      "follow": false,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "classic-early-narrow",
+      "status": "FAIL",
+      "initial": "white",
+      "immediate": "white",
+      "settled": "black",
+      "e4Label": "Ô e4, Tốt trắng",
+      "e5Label": "Ô e5, Tốt đen",
+      "clicks": [
+        {
+          "ms": 254,
+          "trusted": true
+        }
+      ],
+      "orients": [
+        [
+          0,
+          "white"
+        ],
+        [
+          616,
+          "black"
+        ]
+      ],
+      "after1": "black",
+      "after2": "black",
+      "reload": "white",
+      "moves1": [
+        "e4"
+      ],
+      "moves2": [
+        "e4",
+        "e5"
+      ],
+      "saved": [
+        "e4",
+        "e5"
+      ],
+      "expectedSettled": "black",
+      "expectedNext2": "white",
+      "actualThreshold": 450,
+      "viewport": 375,
+      "follow": true,
+      "input": "trusted Playwright mouse"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "scheduled-dom-early",
+      "status": "PASS",
+      "initial": "white",
+      "actualClickMs": [
+        95
+      ],
+      "observed": [
+        [
+          522,
+          "black"
+        ]
+      ],
+      "settled": "black",
+      "expected": "black",
+      "afterMove": "black",
+      "moves": [
+        "e4"
+      ],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "scheduled-dom-double",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        103,
+        199
+      ],
+      "observed": [],
+      "settled": "white",
+      "expected": "white",
+      "afterMove": "white",
+      "moves": [
+        "e4"
+      ],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    }
+  ],
+  "stock": [],
+  "utc": "2026-12-19T07:29:22.450Z"
+}

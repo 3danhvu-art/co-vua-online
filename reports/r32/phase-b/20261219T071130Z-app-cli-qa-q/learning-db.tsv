@@ -1,0 +1,47 @@
+group	case	status	scope	evidence
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	guest-clean	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	B-clean	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	B-clean-reload	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	A-before-switch	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	A-reload	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	observer-tab-A	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	guest-after-A-signout	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	observer-tab-signout	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	B-after-switch	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	B-after-switch-reload	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	B-RENDER-FROM-START	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	observer-tab-B	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	A-return	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	observer-tab-A-return	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	LEGITIMATE-OWNER-SAVE	PASS	Chrome and QA DB34; synthetic	app-f1.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	q-pending-send.json
+F	PRE-FORWARD-SAME-OWNER	PASS	Chrome and QA DB34; synthetic	q-pending-send.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	app-f1-delay-save.json
+F	single correct owner save	BLOCKED	Observed harness stop; original retained	app-f1-delay-save.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	q-offline-edit.json
+F	fixed-offline-edited-own-lesson	PASS	Chrome and QA DB34; synthetic	q-offline-edit.json
+F	fixed-offline-resume-same-owner	PASS	same owner only, not rollback or proof of sync to service	q-offline-edit.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	app-f1-extra.json
+F	mixed-build-single-owner-read-only	PASS	A only; clean old storage	app-f1-extra.json
+F	fixed-owner-offline-then-reload	PASS	Chrome and QA DB34; synthetic	app-f1-extra.json
+F	same-owner-read-delivery-delay	PASS	Chrome and QA DB34; synthetic	app-f1-extra.json
+F	old-build-reopen-same-owner-only	PASS	Chrome and QA DB34; synthetic	app-f1-extra.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	q-old-first.json
+F	old-first-mixed-build-single-owner-read-only	FAIL	A only; clean old storage	q-old-first.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	q-new-first-entry.json
+F	mixed-build-single-owner-read-only	PASS	A only; clean old storage	q-new-first-entry.json
+F	both-tab-entries-new-before-old	PASS	Chrome and QA DB34; synthetic	q-new-first-entry.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	q-old-first-network.json
+F	old first, same owner	BLOCKED	Observed harness stop; original retained	q-old-first-network.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	q-ack-observed.json
+F	LEGITIMATE-OWNER-SAVE	PASS	Chrome and QA DB34; synthetic	q-ack-observed.json
+F	DB-fixtures	PASS	Chrome and QA DB34; synthetic	q-offline-old-read.json
+F	fixed-offline-edited-own-lesson	PASS	Chrome and QA DB34; synthetic	q-offline-old-read.json
+F	fixed-offline-resume-same-owner	PASS	same owner only, not rollback or proof of sync to service	q-offline-old-read.json
+F	pending-local-same-owner-old-read-and-return	FAIL	one synthetic owner; clean legacy storage, immutable original read-only; not live rollback or change of owner	q-offline-old-read.json
+F	cross-owner-late-read-response	NOT RUN	Same-owner delay only; no claim about previous owner after switch	rollback.md
+F	legacy-queued-writer-and-cross-version-pending-at-owner-change	NOT RUN	No deliberate legacy or stale-owner reproduction; fixed-scope ordinary owner save held before send only	rollback.md
+F	post-commit-ack-after-owner-change	NOT RUN	Same-owner delayed ACK is not this case	rollback.md
+F	offline-edit-through-account-change-and-unrestricted-revert	NOT RUN	No unrestricted rollback or automatic legacy migration; see separate same-owner offline rows	rollback.md
+F	server-enforced-cutoff-and-release-rollback	BLOCKED	No verified old-writer cutoff, preservation or recovery of all unsynced owner work	rollback.md

@@ -1,0 +1,3 @@
+candidate	case	status	scope
+O	weird-manual-flip-during-slide	NOT RUN	native Windows Chrome trusted input; time bucket checked, fixture auth
+SLIDE	weird-manual-flip-during-slide	NOT RUN	native Windows Chrome trusted input; time bucket checked, fixture auth

@@ -1,0 +1,42 @@
+[
+    {
+        "indexSha256":  "f4ab3ae4be3a2613d4045384a2a2e341c9d8a12b4b9a3a67fb03396e5bce0ccc",
+        "entry":  "/assets/app-BMD7_a_3.js",
+        "nativeGit":  true,
+        "buildResult":  "PASS",
+        "candidate":  "O",
+        "trackedFilesMatchIndex":  true,
+        "tree":  "bfc0afbe08f16c5ec199ae52771c837c5600f862",
+        "entrySha256":  "c8138e29cc631c6105d993fb5cf5a665410ea55f5b95b68039301aca53d88e06"
+    },
+    {
+        "indexSha256":  "b5bb6c8d48b72eaf8ffa55036722271173b742247ae6677af2038b47be045c03",
+        "entry":  "/assets/app-Cuyye2yY.js",
+        "nativeGit":  true,
+        "buildResult":  "PASS",
+        "candidate":  "F",
+        "trackedFilesMatchIndex":  true,
+        "tree":  "7b652216e29368468ef7864929f3128c4e92f6df",
+        "entrySha256":  "b246b8f261fe6d16df171439ba2a0a4cce7eacb51c6ec4f41a04bfc627514d89"
+    },
+    {
+        "indexSha256":  "f3be2c88d1b5c6ece2bd0de33a838f2f9bf8f928c5dc8eb13d765d29241ce1df",
+        "entry":  "/assets/app-DH4IWucS.js",
+        "nativeGit":  true,
+        "buildResult":  "PASS",
+        "candidate":  "FLIP",
+        "trackedFilesMatchIndex":  true,
+        "tree":  "fc023e0c3bbee298163870bbbb131b17b33bd8a0",
+        "entrySha256":  "47c0ffcd48b6ff306bf699770fb907ffa55ed8192cdaf5e3a35ee6611db37ee5"
+    },
+    {
+        "indexSha256":  "0623fca61cc0d51810339311c08ccf6f738ba69c3fde45901b47915c1f51a951",
+        "entry":  "/assets/app-BmQGWzsC.js",
+        "nativeGit":  true,
+        "buildResult":  "PASS",
+        "candidate":  "SLIDE",
+        "trackedFilesMatchIndex":  true,
+        "tree":  "042e35cf688f55b63cfc856e01318512f18b2316",
+        "entrySha256":  "1e80becf83d4ebff2308fc400f931febfd317858caec4236e1e7e2799e0cd505"
+    }
+]

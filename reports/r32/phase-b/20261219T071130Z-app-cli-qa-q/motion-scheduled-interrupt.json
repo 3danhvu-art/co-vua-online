@@ -1,0 +1,435 @@
+{
+  "cases": [
+    {
+      "candidate": "O",
+      "id": "weird-scheduled-flip-during-slide",
+      "status": "FAIL",
+      "initial": {
+        "plies": 0,
+        "actions": [],
+        "boardFirst": "a8",
+        "e2": "e2, Tốt trắng",
+        "e4": "e4",
+        "d7": "d7, Tốt đen",
+        "d5": "d5",
+        "events": [],
+        "clicks": []
+      },
+      "immediate": {
+        "plies": 1,
+        "actions": [
+          {
+            "type": null,
+            "from": "e2",
+            "to": "e4"
+          }
+        ],
+        "boardFirst": "h1",
+        "e2": "e2",
+        "e4": "e4, Tốt trắng",
+        "d7": "d7, Tốt đen",
+        "d5": "d5",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 839
+          },
+          {
+            "event": "animationcancel",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 916
+          }
+        ],
+        "clicks": [
+          {
+            "ms": 873,
+            "trusted": false
+          }
+        ]
+      },
+      "settled": {
+        "plies": 1,
+        "actions": [
+          {
+            "type": null,
+            "from": "e2",
+            "to": "e4"
+          }
+        ],
+        "boardFirst": "h1",
+        "e2": "e2",
+        "e4": "e4, Tốt trắng",
+        "d7": "d7, Tốt đen",
+        "d5": "d5",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 839
+          },
+          {
+            "event": "animationcancel",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 916
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 938
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1105
+          }
+        ],
+        "clicks": [
+          {
+            "ms": 873,
+            "trusted": false
+          }
+        ]
+      },
+      "following": {
+        "plies": 2,
+        "actions": [
+          {
+            "type": null,
+            "from": "e2",
+            "to": "e4"
+          },
+          {
+            "type": null,
+            "from": "d7",
+            "to": "d5"
+          }
+        ],
+        "boardFirst": "a8",
+        "e2": "e2",
+        "e4": "e4, Tốt trắng",
+        "d7": "d7",
+        "d5": "d5, Tốt đen",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 839
+          },
+          {
+            "event": "animationcancel",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 916
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 938
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1105
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "d5",
+            "node": 3,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1791
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "d5",
+            "node": 3,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1956
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "d5",
+            "node": 3,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 2223
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "d5",
+            "node": 3,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 2390
+          }
+        ],
+        "clicks": [
+          {
+            "ms": 873,
+            "trusted": false
+          }
+        ]
+      },
+      "actualClickMinusStartMs": 34,
+      "thresholdMs": 180,
+      "scope": "Windows Chrome real animationstart followed by scheduled DOM click; time bucket checked, not trusted mouse; fixture auth"
+    },
+    {
+      "candidate": "SLIDE",
+      "id": "weird-scheduled-flip-during-slide",
+      "status": "FAIL",
+      "initial": {
+        "plies": 0,
+        "actions": [],
+        "boardFirst": "a8",
+        "e2": "e2, Tốt trắng",
+        "e4": "e4",
+        "d7": "d7, Tốt đen",
+        "d5": "d5",
+        "events": [],
+        "clicks": []
+      },
+      "immediate": {
+        "plies": 1,
+        "actions": [
+          {
+            "type": null,
+            "from": "e2",
+            "to": "e4"
+          }
+        ],
+        "boardFirst": "h1",
+        "e2": "e2",
+        "e4": "e4, Tốt trắng",
+        "d7": "d7, Tốt đen",
+        "d5": "d5",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 912
+          },
+          {
+            "event": "animationcancel",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 977
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1010
+          }
+        ],
+        "clicks": [
+          {
+            "ms": 938,
+            "trusted": false
+          }
+        ]
+      },
+      "settled": {
+        "plies": 1,
+        "actions": [
+          {
+            "type": null,
+            "from": "e2",
+            "to": "e4"
+          }
+        ],
+        "boardFirst": "h1",
+        "e2": "e2",
+        "e4": "e4, Tốt trắng",
+        "d7": "d7, Tốt đen",
+        "d5": "d5",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 912
+          },
+          {
+            "event": "animationcancel",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 977
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1010
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1162
+          }
+        ],
+        "clicks": [
+          {
+            "ms": 938,
+            "trusted": false
+          }
+        ]
+      },
+      "following": {
+        "plies": 2,
+        "actions": [
+          {
+            "type": null,
+            "from": "e2",
+            "to": "e4"
+          },
+          {
+            "type": null,
+            "from": "d7",
+            "to": "d5"
+          }
+        ],
+        "boardFirst": "a8",
+        "e2": "e2",
+        "e4": "e4, Tốt trắng",
+        "d7": "d7",
+        "d5": "d5, Tốt đen",
+        "events": [
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 912
+          },
+          {
+            "event": "animationcancel",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 977
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1010
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "e4",
+            "node": 1,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1162
+          },
+          {
+            "event": "animationstart",
+            "name": "wcb-slide",
+            "square": "d5",
+            "node": 3,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 1930
+          },
+          {
+            "event": "animationend",
+            "name": "wcb-slide",
+            "square": "d5",
+            "node": 3,
+            "grid": 2,
+            "className": "wcb-piece slide",
+            "ms": 2096
+          }
+        ],
+        "clicks": [
+          {
+            "ms": 938,
+            "trusted": false
+          }
+        ]
+      },
+      "actualClickMinusStartMs": 26,
+      "thresholdMs": 180,
+      "scope": "Windows Chrome real animationstart followed by scheduled DOM click; time bucket checked, not trusted mouse; fixture auth"
+    }
+  ],
+  "stock": [],
+  "utc": "2026-12-19T07:31:10.761Z"
+}

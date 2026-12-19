@@ -1,0 +1,61 @@
+sample	candidate	case	status	scope
+motion-first.tsv	O	stock-unchanged-weird-motion	FAIL	original spec before supplements; packaged localhost runner; test-only auth
+motion-first.tsv	SLIDE	stock-unchanged-weird-motion	PASS	original spec before supplements; packaged localhost runner; test-only auth
+motion-first.tsv	O	classic-early	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	O	classic-late	FAIL	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	O	classic-double	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	O	classic-locked	FAIL	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	O	classic-early-narrow	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	FLIP	classic-early	FAIL	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	FLIP	classic-late	FAIL	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	FLIP	classic-double	FAIL	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	FLIP	classic-locked	FAIL	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	FLIP	classic-early-narrow	FAIL	Windows Chrome, local build, synthetic motion fixture
+motion-first.tsv	O	weird-full	FAIL	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+motion-first.tsv	O	weird-reduced	PASS	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+motion-first.tsv	O	weird-narrow	FAIL	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+motion-first.tsv	SLIDE	weird-full	PASS	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+motion-first.tsv	SLIDE	weird-reduced	PASS	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+motion-first.tsv	SLIDE	weird-narrow	PASS	actual Chrome animation events/board; mocked account only, ordinary moves; default skin
+motion-interruption.tsv	O	weird-manual-flip-during-slide	NOT RUN	native Windows Chrome trusted input; time bucket checked, fixture auth
+motion-interruption.tsv	SLIDE	weird-manual-flip-during-slide	NOT RUN	native Windows Chrome trusted input; time bucket checked, fixture auth
+motion-scheduled-interrupt.tsv	O	weird-scheduled-flip-during-slide	FAIL	Windows Chrome real animationstart followed by scheduled DOM click; time bucket checked, not trusted mouse; fixture auth
+motion-scheduled-interrupt.tsv	SLIDE	weird-scheduled-flip-during-slide	FAIL	Windows Chrome real animationstart followed by scheduled DOM click; time bucket checked, not trusted mouse; fixture auth
+flip-controlled.tsv	O	scheduled-dom-early	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+flip-controlled.tsv	O	scheduled-dom-late	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+flip-controlled.tsv	O	scheduled-dom-double	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+flip-controlled.tsv	FLIP	scheduled-dom-early	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+flip-controlled.tsv	FLIP	scheduled-dom-late	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+flip-controlled.tsv	FLIP	scheduled-dom-double	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+flip-trusted.tsv	O	fast-trusted-1280	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+flip-trusted.tsv	O	fast-trusted-375	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+flip-trusted.tsv	FLIP	fast-trusted-1280	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+flip-trusted.tsv	FLIP	fast-trusted-375	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+classic-corrected.tsv	O	fast-trusted-1280	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+classic-corrected.tsv	O	fast-trusted-375	FAIL	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+classic-corrected.tsv	O	classic-early	FAIL	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	O	classic-late	FAIL	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	O	classic-double	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	O	classic-locked	PASS	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	O	classic-early-narrow	FAIL	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	O	scheduled-dom-early	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+classic-corrected.tsv	O	scheduled-dom-double	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+classic-corrected.tsv	FLIP	fast-trusted-1280	PASS	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+classic-corrected.tsv	FLIP	fast-trusted-375	PASS	measured trusted CDP mouse click dispatched in response to first board+button DOM rectangle, not a human or physical phone
+classic-corrected.tsv	FLIP	classic-early	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	FLIP	classic-late	FAIL	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	FLIP	classic-double	FAIL	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	FLIP	classic-locked	PASS	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	FLIP	classic-early-narrow	FAIL	Windows Chrome, local build, synthetic motion fixture
+classic-corrected.tsv	FLIP	scheduled-dom-early	PASS	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+classic-corrected.tsv	FLIP	scheduled-dom-double	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+classic-presentation.tsv	O	classic-early	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	O	classic-late	PASS	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	O	classic-double	PASS	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	O	classic-locked	PASS	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	O	classic-early-narrow	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	FLIP	classic-early	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	FLIP	classic-late	PASS	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	FLIP	classic-double	PASS	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	FLIP	classic-locked	PASS	Windows Chrome, local build, synthetic motion fixture
+classic-presentation.tsv	FLIP	classic-early-narrow	PASS	Windows Chrome, local build, synthetic motion fixture

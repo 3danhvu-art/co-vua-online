@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "candidate": "O",
+      "id": "scheduled-dom-early",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        84
+      ],
+      "observed": [
+        [
+          464,
+          "black"
+        ],
+        [
+          892,
+          "white"
+        ]
+      ],
+      "settled": "white",
+      "expected": "black",
+      "afterMove": "white",
+      "moves": [],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    },
+    {
+      "candidate": "O",
+      "id": "scheduled-dom-late",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        752
+      ],
+      "observed": [
+        [
+          1112,
+          "black"
+        ]
+      ],
+      "settled": "black",
+      "expected": "black",
+      "afterMove": "black",
+      "moves": [],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    },
+    {
+      "candidate": "O",
+      "id": "scheduled-dom-double",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        110,
+        195
+      ],
+      "observed": [],
+      "settled": "white",
+      "expected": "white",
+      "afterMove": "white",
+      "moves": [],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "scheduled-dom-early",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        90
+      ],
+      "observed": [
+        [
+          491,
+          "black"
+        ]
+      ],
+      "settled": "black",
+      "expected": "black",
+      "afterMove": "black",
+      "moves": [],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "scheduled-dom-late",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        757
+      ],
+      "observed": [
+        [
+          1117,
+          "black"
+        ]
+      ],
+      "settled": "black",
+      "expected": "black",
+      "afterMove": "black",
+      "moves": [],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    },
+    {
+      "candidate": "FLIP",
+      "id": "scheduled-dom-double",
+      "status": "FAIL",
+      "initial": "white",
+      "actualClickMs": [
+        146,
+        245
+      ],
+      "observed": [],
+      "settled": "white",
+      "expected": "white",
+      "afterMove": "white",
+      "moves": [],
+      "scope": "Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time"
+    }
+  ],
+  "stock": [],
+  "utc": "2026-12-19T07:26:46.888Z"
+}

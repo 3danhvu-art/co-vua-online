@@ -1,0 +1,141 @@
+{
+  "webTree": "7b652216e29368468ef7864929f3128c4e92f6df",
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "db34": true,
+  "checks": [
+    {
+      "id": "DB-fixtures",
+      "status": "PASS",
+      "before": {
+        "A": {
+          "available": true,
+          "lessons": 1,
+          "puzzles": 1,
+          "lessonFromA": 1,
+          "lessonFromB": 0,
+          "puzzleFromA": 1,
+          "puzzleFromB": 0,
+          "exactA": true,
+          "exactB": false,
+          "defaultStats": false,
+          "puzzleStatsMatchA": true,
+          "puzzleStatsMatchB": false
+        },
+        "B": {
+          "available": true,
+          "lessons": 2,
+          "puzzles": 2,
+          "lessonFromA": 0,
+          "lessonFromB": 2,
+          "puzzleFromA": 0,
+          "puzzleFromB": 2,
+          "exactA": false,
+          "exactB": true,
+          "defaultStats": false,
+          "puzzleStatsMatchA": false,
+          "puzzleStatsMatchB": true
+        }
+      },
+      "native": true
+    },
+    {
+      "id": "fixed-offline-edited-own-lesson",
+      "status": "PASS",
+      "realChromeOffline": true,
+      "localOwnerRetained": true,
+      "rowsBefore": 0,
+      "rowsAfterEdit": 0,
+      "studyVisibleAfterMove": true,
+      "requestsAttempted": 0,
+      "blockedByHarness": 0,
+      "forwarded": 0
+    },
+    {
+      "id": "fixed-offline-resume-same-owner",
+      "status": "PASS",
+      "ownLocalAfterReload": true,
+      "rowsAfterReload": 0,
+      "otherFixturesUnchanged": true,
+      "scope": "same owner only, not rollback or proof of sync to service"
+    },
+    {
+      "id": "pending-local-same-owner-old-read-and-return",
+      "status": "FAIL",
+      "scope": "one synthetic owner; clean legacy storage, immutable original read-only; not live rollback or change of owner",
+      "oldAsset": {
+        "src": "/assets/app-CgFBs8Yx.js",
+        "loaded": true
+      },
+      "newAsset": {
+        "src": "/assets/app-Cuyye2yY.js",
+        "loaded": true
+      },
+      "oldReadFoundV2Local": true,
+      "returnedLocalReady": true,
+      "dbRowsBefore": 0,
+      "dbRowsDuringOld": 0,
+      "dbRowsAfterReturn": 0,
+      "attemptsDuringReadAndReturn": 1,
+      "nativeWritesForwarded": 0,
+      "blockedByHarness": 1
+    }
+  ],
+  "plan": {
+    "authAccounts": 3,
+    "chromeContexts": 4,
+    "ordinarySameProfileTransfers": 1,
+    "plannedIfSafeReturn": 1,
+    "cleanReloads": 2,
+    "ordinaryGuestChecks": 2,
+    "artificialBrowserWrites": 0
+  },
+  "environment": {
+    "sourceTree": "7b652216e29368468ef7864929f3128c4e92f6df",
+    "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+    "migrations": 34,
+    "kind": "Windows Docker Desktop, Chrome headless, real GoTrue/PostgREST/PostgreSQL"
+  },
+  "chromeVersion": "159.0.8154.60",
+  "writeScope": {
+    "nativeSavesForwarded": 0,
+    "blockedAttempts": 1,
+    "attempts": [
+      {
+        "purpose": "own-control",
+        "ownSession": true,
+        "exactAllowedFixture": false
+      }
+    ]
+  },
+  "finalNativeDb": {
+    "A": {
+      "available": true,
+      "lessons": 1,
+      "puzzles": 1,
+      "lessonFromA": 1,
+      "lessonFromB": 0,
+      "puzzleFromA": 1,
+      "puzzleFromB": 0,
+      "exactA": true,
+      "exactB": false,
+      "defaultStats": false,
+      "puzzleStatsMatchA": true,
+      "puzzleStatsMatchB": false
+    },
+    "B": {
+      "available": true,
+      "lessons": 2,
+      "puzzles": 2,
+      "lessonFromA": 0,
+      "lessonFromB": 2,
+      "puzzleFromA": 0,
+      "puzzleFromB": 2,
+      "exactA": false,
+      "exactB": true,
+      "defaultStats": false,
+      "puzzleStatsMatchA": false,
+      "puzzleStatsMatchB": true
+    }
+  },
+  "finished": true
+}

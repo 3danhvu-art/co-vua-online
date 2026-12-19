@@ -1,0 +1,7 @@
+candidate	case	status	scope
+O	scheduled-dom-early	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+O	scheduled-dom-late	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+O	scheduled-dom-double	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+FLIP	scheduled-dom-early	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+FLIP	scheduled-dom-late	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time
+FLIP	scheduled-dom-double	FAIL	Chrome DOM click scheduled after board/button present; not trusted mouse input; measured actual callback time

@@ -1,0 +1,11 @@
+candidate	case	status	scope
+O	classic-early	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+O	classic-late	PASS	Windows Chrome, local build, synthetic motion fixture
+O	classic-double	PASS	Windows Chrome, local build, synthetic motion fixture
+O	classic-locked	PASS	Windows Chrome, local build, synthetic motion fixture
+O	classic-early-narrow	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-early	NOT RUN	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-late	PASS	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-double	PASS	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-locked	PASS	Windows Chrome, local build, synthetic motion fixture
+FLIP	classic-early-narrow	PASS	Windows Chrome, local build, synthetic motion fixture
