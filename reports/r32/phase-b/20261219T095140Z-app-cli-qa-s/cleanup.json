@@ -1,0 +1,23 @@
+{
+  "checkedUtc": "2026-12-19T10:08:04.2741954Z",
+  "removedLabeledQAContainers": 4,
+  "removedLabeledInternalNetworks": 1,
+  "stoppedVerifiedBridge": true,
+  "remainingQAContainers": 0,
+  "remainingQANetworks": 0,
+  "remainingAssignedLoopbackListeners": 0,
+  "cleanupScope": "Only resources of this run; no existing Docker services, volumes, firewall or Auth configuration touched.",
+  "runScratchRemoved": [
+    "O",
+    "S",
+    "SS",
+    "RP",
+    "gitqa",
+    "stackF",
+    "data",
+    "src",
+    "patch"
+  ],
+  "fileCleanupErrors": [],
+  "protectedArtifacts": "Compact sanitized motion and final evidence retained"
+}

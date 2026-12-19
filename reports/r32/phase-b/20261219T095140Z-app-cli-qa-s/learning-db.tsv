@@ -1,0 +1,46 @@
+layer	case	status	observation
+PINNED JSDOM	local=999 cloud=0	PASS	synthetic service or local storage; not a DB run
+PINNED JSDOM	local=1000 cloud=0	PASS	synthetic service or local storage; not a DB run
+PINNED JSDOM	local=1001 cloud=0	PASS	synthetic service or local storage; not a DB run
+PINNED JSDOM	local=1 cloud=999	PASS	synthetic service or local storage; not a DB run
+PINNED JSDOM	local=1 cloud=1000	FAIL	synthetic service or local storage; not a DB run
+PINNED JSDOM	two same-owner saves, hold first before commit=false	PASS	synthetic service or local storage; not a DB run
+PINNED JSDOM	two same-owner saves, hold first before commit=true	FAIL	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	Course and Puzzle do not claim a durable local copy when an edit exists in RAM only	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	offline edit remains pending on reload and reconnect; untouched guest and second owner have no dirty state	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	dispatch differs from pending; rejection is unknown across remount; no implicit retry	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	a positive acknowledgement only marks this edit synced for this scope	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	a network interruption before the debounce expires does not implicitly send when online again	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	a response delayed past changing the visible owner never marks the new owner saved	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	completedLessonIds: local=999 cloud=0	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	completedLessonIds: local=1000 cloud=0	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	completedLessonIds: local=1001 cloud=0	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	completedLessonIds: local=1 cloud=999	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	completedLessonIds: local=1 cloud=1000	FAIL	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	failedPuzzleIds: local=999 cloud=0	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	failedPuzzleIds: local=1000 cloud=0	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	failedPuzzleIds: local=1001 cloud=0	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	failedPuzzleIds: local=1 cloud=999	PASS	synthetic service or local storage; not a DB run
+SUPPLEMENT JSDOM	failedPuzzleIds: local=1 cloud=1000	FAIL	synthetic service or local storage; not a DB run
+NATIVE DB34	DB-fixtures	PASS	{}
+NATIVE DB34	DB34-list-limits	PASS	{"definitions":["CHECK ((cardinality(failed_puzzle_ids) <= 1000)) NOT VALID","CHECK ((cardinality(completed_lesson_ids) <= 1000)) NOT VALID","CHECK ((cardinality(solved_puzzle_ids) <= 1000)) NOT VALID"]}
+NATIVE DB34	OWNER-SAVE-1	PASS	{"http":201,"rowCount":1,"phase":"ordinary ordered first save","peerUnchanged":true}
+NATIVE DB34	OWNER-SAVE-2	FAIL	{"http":200,"rowCount":2,"phase":"held ACK only, after independently observed commit","peerUnchanged":true}
+NATIVE DB34	CLEAN-OWNER-PROFILE	PASS	{"lessons":2,"posts":0}
+NATIVE DB34	SAME-OWNER-TWO-RP-TABS	PASS	{"secondLessons":2,"secondReadOnly":true}
+NATIVE DB34	A-initial	PASS	{"nativeReads":3,"nativeWrites":0,"expectedUI":true}
+NATIVE DB34	normal-guest	PASS	{"gatedRoutes":3,"noGuestLearningServiceCalls":true,"privateUiAbsent":true}
+NATIVE DB34	B-after-guest	PASS	{"nativeReads":4,"nativeWrites":0,"expectedUI":true}
+NATIVE DB34	A-again	PASS	{"nativeReads":4,"nativeWrites":0,"expectedUI":true}
+NATIVE DB34	OFFLINE-ALREADY-OPEN-UI	PASS	{"offline":true,"visible":2,"offlineEditTested":false}
+NATIVE CHROME	sameowner-readonly:O→RP	FAIL	{"id":"sameowner-readonly:O→RP","status":"FAIL","seen":[{"tab":"O","lessons":0,"entrySeen":true,"okGets":0},{"tab":"RP","lessons":1,"entrySeen":true,"okGets":1}],"dbAfter":"{fide-castling}","writesForwarded":0}
+NATIVE CHROME	sameowner-readonly:RP→O	PASS	{"id":"sameowner-readonly:RP→O","status":"PASS","seen":[{"tab":"RP","lessons":1,"entrySeen":true,"okGets":2},{"tab":"O","lessons":1,"entrySeen":true,"okGets":1}],"dbAfter":"{fide-castling}","writesForwarded":0}
+NATIVE CHROME	sameowner-client-warning:offline	NOT RUN	{"id":"sameowner-client-warning:offline","status":"NOT RUN","seen":[{"tab":"RP","lane":"offline","loaded":1,"entrySeen":true,"okGets":2,"ui":{"status":["Saved on this device; pending sync.","Lesson complete!","","Well done! You executed an en passant capture."],"online":false,"quota":0,"bodyFlags":{"pending":true,"noStorage":false,"offline":false}},"dbStillSeed":true,"httpAttempts":0,"writesForwarded":0}],"dbAfter":"{fide-castling}","writesForwarded":0}
+NATIVE CHROME	sameowner-client-warning:quota	NOT RUN	{"id":"sameowner-client-warning:quota","status":"NOT RUN","seen":[{"tab":"RP","lane":"quota","loaded":1,"entrySeen":true,"okGets":2,"ui":{"status":["The local copy is only in this tab. Keep it open until synced.","Lesson complete!","","Well done! You executed an en passant capture."],"online":true,"quota":3,"bodyFlags":{"pending":false,"noStorage":false,"offline":false}},"dbStillSeed":true,"httpAttempts":0,"writesForwarded":0}],"dbAfter":"{fide-castling}","writesForwarded":0}
+NATIVE RECONCILIATION	Second UPsert SQL commit / ACK / fresh profile (no repeat)	PASS	Original helper expected 201; keep FAIL. Existing row updated via HTTP 200, SQL independent count 2 before release +457ms, fresh browser two lessons, peers stable.
+LIMIT	Precommit reverse commits on actual database	NOT RUN	Only pinned single-owner in-memory model; no deliberate service mutation reordering, locks or POST replay.
+LIMIT	Held GET from A after switching to B	NOT RUN	Clean account switches were read-only. No intentional stale cross-owner response delivery.
+LIMIT	Held ACK after switching to B following commit as A	NOT RUN	Native delayed ACK was measured while still signed in as the same owner; no late cross-owner delivery.
+LIMIT	Legacy/service deny writes & rollback	BLOCKED	Read-only legacy browser route is a QA barrier only, not a deployed service cutoff, revision or receipt. No changes to auth, schema, permissions, or service.
+LIMIT	Historical stored rows satisfy all caps	NOT RUN	Read-only catalog constraints are NOT VALID and do not certify all preexisting records.
+LIMIT	Over-cap native write	NOT RUN	Deliberately no oversized database request; only JS synthetic boundaries and native read-only catalog.

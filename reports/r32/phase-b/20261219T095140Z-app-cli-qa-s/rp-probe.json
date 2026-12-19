@@ -1,0 +1,312 @@
+{
+  "exactPinnedProbeSHA256": "716485ca86d5dea7932846a487d08218fc9f5bbf6d07b2942af801b66cfdbf46",
+  "candidateTree": "4adaf39ad2b54f58a6305fa570eee49dabcfd360",
+  "framework": "Vitest/jsdom; simulated same-owner service. Extra-list variants test-only.",
+  "runs": {
+    "probe-raw.json": {
+      "total": 7,
+      "passed": 5,
+      "failed": 2,
+      "cases": [
+        {
+          "name": "local=999 cloud=0",
+          "status": "PASS"
+        },
+        {
+          "name": "local=1000 cloud=0",
+          "status": "PASS"
+        },
+        {
+          "name": "local=1001 cloud=0",
+          "status": "PASS"
+        },
+        {
+          "name": "local=1 cloud=999",
+          "status": "PASS"
+        },
+        {
+          "name": "local=1 cloud=1000",
+          "status": "FAIL"
+        },
+        {
+          "name": "two same-owner saves, hold first before commit=false",
+          "status": "PASS"
+        },
+        {
+          "name": "two same-owner saves, hold first before commit=true",
+          "status": "FAIL"
+        }
+      ]
+    },
+    "quota-offline.json": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "Course and Puzzle do not claim a durable local copy when an edit exists in RAM only",
+          "status": "PASS"
+        },
+        {
+          "name": "offline edit remains pending on reload and reconnect; untouched guest and second owner have no dirty state",
+          "status": "PASS"
+        },
+        {
+          "name": "dispatch differs from pending; rejection is unknown across remount; no implicit retry",
+          "status": "PASS"
+        },
+        {
+          "name": "a positive acknowledgement only marks this edit synced for this scope",
+          "status": "PASS"
+        },
+        {
+          "name": "a network interruption before the debounce expires does not implicitly send when online again",
+          "status": "PASS"
+        },
+        {
+          "name": "a response delayed past changing the visible owner never marks the new owner saved",
+          "status": "PASS"
+        }
+      ]
+    },
+    "extra-cap.json": {
+      "total": 10,
+      "passed": 8,
+      "failed": 2,
+      "cases": [
+        {
+          "name": "local=999 cloud=0",
+          "status": "PASS",
+          "list": "completedLessonIds"
+        },
+        {
+          "name": "local=1000 cloud=0",
+          "status": "PASS",
+          "list": "completedLessonIds"
+        },
+        {
+          "name": "local=1001 cloud=0",
+          "status": "PASS",
+          "list": "completedLessonIds"
+        },
+        {
+          "name": "local=1 cloud=999",
+          "status": "PASS",
+          "list": "completedLessonIds"
+        },
+        {
+          "name": "local=1 cloud=1000",
+          "status": "FAIL",
+          "list": "completedLessonIds"
+        },
+        {
+          "name": "local=999 cloud=0",
+          "status": "PASS",
+          "list": "failedPuzzleIds"
+        },
+        {
+          "name": "local=1000 cloud=0",
+          "status": "PASS",
+          "list": "failedPuzzleIds"
+        },
+        {
+          "name": "local=1001 cloud=0",
+          "status": "PASS",
+          "list": "failedPuzzleIds"
+        },
+        {
+          "name": "local=1 cloud=999",
+          "status": "PASS",
+          "list": "failedPuzzleIds"
+        },
+        {
+          "name": "local=1 cloud=1000",
+          "status": "FAIL",
+          "list": "failedPuzzleIds"
+        }
+      ]
+    }
+  },
+  "observed": {
+    "probe-output.txt": [
+      {
+        "lane": "pinned",
+        "local": 999,
+        "other": 0,
+        "reads": 2,
+        "writes": 1,
+        "sent": 999,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/999"
+      },
+      {
+        "lane": "pinned",
+        "local": 1000,
+        "other": 0,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/1000"
+      },
+      {
+        "lane": "pinned",
+        "local": 1001,
+        "other": 0,
+        "reads": 2,
+        "writes": 0,
+        "sent": 0,
+        "missing": 0,
+        "phaseAndLocalCount": "unknown/1001"
+      },
+      {
+        "lane": "pinned",
+        "local": 1,
+        "other": 999,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/1000"
+      },
+      {
+        "lane": "pinned",
+        "local": 1,
+        "other": 1000,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 1,
+        "phaseAndLocalCount": "saved/1001"
+      },
+      {
+        "lane": "pinned",
+        "delayed": false,
+        "sent": [
+          1,
+          2
+        ],
+        "committed": [
+          1,
+          2
+        ],
+        "phaseAndLocalCount": "saved/2"
+      },
+      {
+        "lane": "pinned",
+        "delayed": true,
+        "sent": [
+          1,
+          2
+        ],
+        "committed": [
+          2,
+          1
+        ],
+        "phaseAndLocalCount": "saved/2"
+      }
+    ],
+    "extra-cap.log": [
+      {
+        "lane": "completed",
+        "local": 999,
+        "other": 0,
+        "reads": 2,
+        "writes": 1,
+        "sent": 999,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/999"
+      },
+      {
+        "lane": "completed",
+        "local": 1000,
+        "other": 0,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/1000"
+      },
+      {
+        "lane": "completed",
+        "local": 1001,
+        "other": 0,
+        "reads": 2,
+        "writes": 0,
+        "sent": 0,
+        "missing": 0,
+        "phaseAndLocalCount": "unknown/1001"
+      },
+      {
+        "lane": "completed",
+        "local": 1,
+        "other": 999,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/1000"
+      },
+      {
+        "lane": "completed",
+        "local": 1,
+        "other": 1000,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 1,
+        "phaseAndLocalCount": "saved/1001"
+      },
+      {
+        "lane": "failed",
+        "local": 999,
+        "other": 0,
+        "reads": 2,
+        "writes": 1,
+        "sent": 999,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/999"
+      },
+      {
+        "lane": "failed",
+        "local": 1000,
+        "other": 0,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/1000"
+      },
+      {
+        "lane": "failed",
+        "local": 1001,
+        "other": 0,
+        "reads": 2,
+        "writes": 0,
+        "sent": 0,
+        "missing": 0,
+        "phaseAndLocalCount": "unknown/1001"
+      },
+      {
+        "lane": "failed",
+        "local": 1,
+        "other": 999,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 0,
+        "phaseAndLocalCount": "saved/1000"
+      },
+      {
+        "lane": "failed",
+        "local": 1,
+        "other": 1000,
+        "reads": 2,
+        "writes": 1,
+        "sent": 1000,
+        "missing": 1,
+        "phaseAndLocalCount": "saved/1001"
+      }
+    ]
+  }
+}

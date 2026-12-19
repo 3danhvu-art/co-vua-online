@@ -1,0 +1,369 @@
+{
+  "candidateTree": "4adaf39ad2b54f58a6305fa570eee49dabcfd360",
+  "sqlTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "chrome": "159.0.8154.60",
+  "sqlMigrations": 34,
+  "engine": "PostgreSQL17.12; GoTrue v2.199.0; PostgREST v16.7",
+  "requests": {
+    "nativeSavesForwarded": 2,
+    "blockedAttempts": 0,
+    "attempts": [
+      {
+        "tag": "synthetic-owner",
+        "ms": 11882,
+        "purpose": "own-control",
+        "ownSession": true,
+        "exactAllowedFixture": true
+      },
+      {
+        "tag": "synthetic-owner",
+        "ms": 16246,
+        "purpose": "own-control",
+        "ownSession": true,
+        "exactAllowedFixture": true
+      }
+    ],
+    "peersUnchanged": true
+  },
+  "agreedBeforeStart": "two legitimate sequential writes only",
+  "observations": [
+    {
+      "id": "DB-fixtures",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "DB34-list-limits",
+      "status": "PASS",
+      "details": {
+        "definitions": [
+          "CHECK ((cardinality(failed_puzzle_ids) <= 1000)) NOT VALID",
+          "CHECK ((cardinality(completed_lesson_ids) <= 1000)) NOT VALID",
+          "CHECK ((cardinality(solved_puzzle_ids) <= 1000)) NOT VALID"
+        ]
+      }
+    },
+    {
+      "id": "OWNER-SAVE-1",
+      "status": "PASS",
+      "details": {
+        "http": 201,
+        "rowCount": 1,
+        "phase": "ordinary ordered first save",
+        "peerUnchanged": true
+      }
+    },
+    {
+      "id": "OWNER-SAVE-2",
+      "status": "FAIL",
+      "details": {
+        "http": 200,
+        "rowCount": 2,
+        "phase": "held ACK only, after independently observed commit",
+        "peerUnchanged": true
+      }
+    },
+    {
+      "id": "CLEAN-OWNER-PROFILE",
+      "status": "PASS",
+      "details": {
+        "lessons": 2,
+        "posts": 0
+      }
+    },
+    {
+      "id": "SAME-OWNER-TWO-RP-TABS",
+      "status": "PASS",
+      "details": {
+        "secondLessons": 2,
+        "secondReadOnly": true
+      }
+    },
+    {
+      "id": "A-initial",
+      "status": "PASS",
+      "details": {
+        "nativeReads": 3,
+        "nativeWrites": 0,
+        "expectedUI": true
+      }
+    },
+    {
+      "id": "normal-guest",
+      "status": "PASS",
+      "details": {
+        "gatedRoutes": 3,
+        "noGuestLearningServiceCalls": true,
+        "privateUiAbsent": true
+      }
+    },
+    {
+      "id": "B-after-guest",
+      "status": "PASS",
+      "details": {
+        "nativeReads": 4,
+        "nativeWrites": 0,
+        "expectedUI": true
+      }
+    },
+    {
+      "id": "A-again",
+      "status": "PASS",
+      "details": {
+        "nativeReads": 4,
+        "nativeWrites": 0,
+        "expectedUI": true
+      }
+    },
+    {
+      "id": "OFFLINE-ALREADY-OPEN-UI",
+      "status": "PASS",
+      "details": {
+        "offline": true,
+        "visible": 2,
+        "offlineEditTested": false
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "index": 1,
+      "tag": "synthetic-owner",
+      "sendMs": 11882,
+      "nativeHttp": 201,
+      "nativeResponseMs": 12179,
+      "committedCount": 1,
+      "dbReadMs": 12408,
+      "releaseMs": 12408
+    },
+    {
+      "index": 2,
+      "tag": "synthetic-owner",
+      "sendMs": 16247,
+      "nativeHttp": 200,
+      "nativeResponseMs": 16261,
+      "committedCount": 2,
+      "dbReadMs": 16515,
+      "releaseMs": 16972
+    }
+  ],
+  "clock": "milliseconds since native run; DB independent SELECT before releasing browser response",
+  "tabOrder": {
+    "started": "2026-12-19T10:05:26.969Z",
+    "mode": "old and RP same-owner, two tab order, isolated loopback; hard block all learning writes prior to service",
+    "rows": [
+      {
+        "id": "sameowner-readonly:O→RP",
+        "status": "FAIL",
+        "seen": [
+          {
+            "tab": "O",
+            "lessons": 0,
+            "entrySeen": true,
+            "okGets": 0
+          },
+          {
+            "tab": "RP",
+            "lessons": 1,
+            "entrySeen": true,
+            "okGets": 1
+          }
+        ],
+        "dbAfter": "{fide-castling}",
+        "writesForwarded": 0
+      },
+      {
+        "id": "sameowner-readonly:RP→O",
+        "status": "PASS",
+        "seen": [
+          {
+            "tab": "RP",
+            "lessons": 1,
+            "entrySeen": true,
+            "okGets": 2
+          },
+          {
+            "tab": "O",
+            "lessons": 1,
+            "entrySeen": true,
+            "okGets": 1
+          }
+        ],
+        "dbAfter": "{fide-castling}",
+        "writesForwarded": 0
+      }
+    ],
+    "requests": [
+      {
+        "order": "O/RP",
+        "tab": "O",
+        "commonMs": 6928,
+        "method": "GET",
+        "forwarded": true
+      },
+      {
+        "order": "O/RP",
+        "tab": "O",
+        "commonMs": 7569,
+        "method": "GET",
+        "forwarded": true
+      },
+      {
+        "order": "O/RP",
+        "tab": "RP",
+        "commonMs": 9220,
+        "method": "GET",
+        "forwarded": true
+      },
+      {
+        "order": "RP/O",
+        "tab": "RP",
+        "commonMs": 12062,
+        "method": "GET",
+        "forwarded": true
+      },
+      {
+        "order": "RP/O",
+        "tab": "RP",
+        "commonMs": 12839,
+        "method": "GET",
+        "forwarded": true
+      },
+      {
+        "order": "RP/O",
+        "tab": "O",
+        "commonMs": 14311,
+        "method": "GET",
+        "forwarded": true
+      }
+    ],
+    "bundles": {
+      "O": {
+        "entry": "/assets/app-DrUF8KVh.js",
+        "index": "b9e92268429ec0d5f189f05af3827d8a478049b6ff233474c84c377faeb28d50",
+        "sha256": "846346f0dcbc550b57d19ae7f47f720c43f18387af036facf32c19afe40fbc84"
+      },
+      "RP": {
+        "entry": "/assets/app-DtBURDAt.js",
+        "index": "0503d765fed00e355054ee6c8e44392d93a2f5de74fc1171aaa5427842381dfb",
+        "sha256": "d30a76068271d50e6c3a0972dbd6ba6c74aae7ee04445c2b2e7250f671c6d597"
+      }
+    }
+  },
+  "storageAndOffline": {
+    "started": "2026-12-19T10:06:46.619Z",
+    "mode": "old and RP same-owner, two tab order, isolated loopback; hard block all learning writes prior to service",
+    "rows": [
+      {
+        "id": "sameowner-client-warning:offline",
+        "status": "NOT RUN",
+        "seen": [
+          {
+            "tab": "RP",
+            "lane": "offline",
+            "loaded": 1,
+            "entrySeen": true,
+            "okGets": 2,
+            "ui": {
+              "status": [
+                "Saved on this device; pending sync.",
+                "Lesson complete!",
+                "",
+                "Well done! You executed an en passant capture."
+              ],
+              "online": false,
+              "quota": 0,
+              "bodyFlags": {
+                "pending": true,
+                "noStorage": false,
+                "offline": false
+              }
+            },
+            "dbStillSeed": true,
+            "httpAttempts": 0,
+            "writesForwarded": 0
+          }
+        ],
+        "dbAfter": "{fide-castling}",
+        "writesForwarded": 0
+      },
+      {
+        "id": "sameowner-client-warning:quota",
+        "status": "NOT RUN",
+        "seen": [
+          {
+            "tab": "RP",
+            "lane": "quota",
+            "loaded": 1,
+            "entrySeen": true,
+            "okGets": 2,
+            "ui": {
+              "status": [
+                "The local copy is only in this tab. Keep it open until synced.",
+                "Lesson complete!",
+                "",
+                "Well done! You executed an en passant capture."
+              ],
+              "online": true,
+              "quota": 3,
+              "bodyFlags": {
+                "pending": false,
+                "noStorage": false,
+                "offline": false
+              }
+            },
+            "dbStillSeed": true,
+            "httpAttempts": 0,
+            "writesForwarded": 0
+          }
+        ],
+        "dbAfter": "{fide-castling}",
+        "writesForwarded": 0
+      }
+    ],
+    "requests": [
+      {
+        "order": "offline",
+        "tab": "RP",
+        "commonMs": 4510,
+        "method": "GET",
+        "forwarded": true
+      },
+      {
+        "order": "offline",
+        "tab": "RP",
+        "commonMs": 5749,
+        "method": "GET",
+        "forwarded": true
+      },
+      {
+        "order": "quota",
+        "tab": "RP",
+        "commonMs": 10220,
+        "method": "GET",
+        "forwarded": true
+      },
+      {
+        "order": "quota",
+        "tab": "RP",
+        "commonMs": 10879,
+        "method": "GET",
+        "forwarded": true
+      }
+    ],
+    "bundles": {
+      "O": {
+        "entry": "/assets/app-DrUF8KVh.js",
+        "index": "b9e92268429ec0d5f189f05af3827d8a478049b6ff233474c84c377faeb28d50",
+        "sha256": "846346f0dcbc550b57d19ae7f47f720c43f18387af036facf32c19afe40fbc84"
+      },
+      "RP": {
+        "entry": "/assets/app-DtBURDAt.js",
+        "index": "0503d765fed00e355054ee6c8e44392d93a2f5de74fc1171aaa5427842381dfb",
+        "sha256": "d30a76068271d50e6c3a0972dbd6ba6c74aae7ee04445c2b2e7250f671c6d597"
+      }
+    }
+  },
+  "runFinished": true,
+  "serviceCutoffNotDeployed": true
+}
