@@ -209,7 +209,7 @@
   height: 180px;
   image-rendering: pixelated;
   box-shadow: 6px 6px 0 var(--shadow);
-  transition: transform 160ms steps(3, end);
+  transition: transform 160ms steps(4, end);
 }
 .wcs-card:hover .wcs-preview-art,
 .wcs-card:hover .wcs-stage .wcs-preview {
@@ -302,7 +302,7 @@
   width: 180px;
   height: 180px;
   box-shadow: 6px 6px 0 var(--shadow);
-  transition: transform 160ms steps(3, end);
+  transition: transform 160ms steps(4, end);
 }
 .wcs-preview.mini { width: 100%; height: auto; box-shadow: none; }
 .wcs-preview-board {

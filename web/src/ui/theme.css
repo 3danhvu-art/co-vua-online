@@ -633,8 +633,11 @@ body.wc {
   gap: 12px;
   max-width: 1344px;
   margin: 0 auto;
-  padding: 20px 32px;
+  /* Một nhịp dọc cho thanh trên cùng ở mọi trang, để logo và các nút không nhảy khi đổi trang. Co theo chiều cao
+   * màn hình: 8px ở laptop thấp, 18px ở màn cao. */
+  padding: var(--top-pad-y) 32px;
 }
+:root { --top-pad-y: clamp(8px, 1.4svh, 18px); }
 .wc-logo {
   justify-self: start;
   display: inline-flex;
@@ -668,7 +671,7 @@ body.wc {
 .wc-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 @media (max-width: 767px) {
-  .wc-top { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; }
+  .wc-top { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 16px; }
   .wc-top-actions .wc-btn { padding: 8px 12px; white-space: nowrap; }
   .wc-top-actions .wc-btn.icon { padding: 0; }
   .wc-top-mid { display: none; }
@@ -712,7 +715,7 @@ body.wc {
   flex: none;
   background: currentColor;
   clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 66%, 60% 66%, 60% 100%, 40% 100%, 40% 66%, 20% 66%, 20% 33%, 0 33%);
-  transition: transform 110ms steps(2, end);
+  transition: transform 110ms steps(3, end);
 }
 .wc .wc-language-btn[aria-expanded='true'] .wc-language-caret {
   transform: rotate(180deg);
@@ -732,7 +735,7 @@ body.wc {
   border: var(--panel-border, 3px solid var(--edge));
   border-radius: var(--radius);
   box-shadow: 6px 6px 0 var(--shadow);
-  animation: wc-lang-pop 110ms steps(2, end) both;
+  animation: wc-lang-pop 110ms steps(3, end) both;
 }
 @keyframes wc-lang-pop {
   from { opacity: 0; transform: translateY(-4px); }
@@ -790,17 +793,22 @@ body.wc {
   font: 700 14px/1 var(--font-pixel);
 }
 
+/* Điện thoại: thanh trên cùng luôn đúng hai hàng thẳng nhau ở mọi trang. Hàng 1: logo bên trái, số Wpoint bên phải.
+ * Hàng 2: các nút của trang, ô chọn ngôn ngữ nằm cuối hàng. Không còn nút lẻ rơi xuống hàng thứ ba. */
 @media (max-width: 700px) {
-  .wc-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .wc-top-actions {
-    justify-self: stretch;
+  .wc .wc-top {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 6px;
   }
-  .wc-top-actions .wc-language {
-    margin-inline-start: auto;
-  }
+  .wc-top::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+  .wc-top > .wc-logo { order: 0; margin-inline-end: auto; }
+  .wc-top-actions { display: contents; }
+  .wc-top-actions > * { order: 3; flex: none; }
+  .wc-top-actions > .wc-wpoint { order: 1; }
+  .wc-top-actions > .wc-language { order: 4; margin-inline-start: auto; }
+  .wc-top-actions .wc-language-label { display: none; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {

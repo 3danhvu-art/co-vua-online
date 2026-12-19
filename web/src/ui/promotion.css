@@ -31,7 +31,7 @@
 }
 .wcp-promote-emblem img {
   display: block;
-  animation: wcp-promote-rise 280ms steps(4, end) both;
+  animation: wcp-promote-rise 280ms steps(8, end) both;
 }
 .wcp-promote-emblem::before,
 .wcp-promote-emblem::after {
