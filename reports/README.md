@@ -2,9 +2,11 @@
 
 **19/12/2026 · QA Q · 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
 
-## Việc đang giao
+## Kết quả QA Q
 
-Đọc [phân công QA Q trên nền fc43ee2](r32/coordinator/qa-q-main-handoff.md) và [danh sách tệp vá](r32/coordinator/qa-q-inputs.tsv). Ưu tiên F1/F1a, sau đó kiểm riêng lỗi xoay bàn sớm và lỗi trượt quân Weird hai lần. Web và App/CLI làm song song trên bản sao cô lập. Chưa duyệt thêm thay đổi sản phẩm. [Theo dõi tiến độ](public-progress.md).
+Đọc [đối chiếu QA Q](r32/coordinator/qa-q-release-decision.md) trên nền `fc43ee2`. Web và App/CLI đã bàn giao. FLIP đủ bằng chứng để trình riêng, còn hai mốc bấm sớm cần xác nhận lại trước khi merge. F1/F1a vẫn BLOCKED. SLIDE còn lỗi khi xoay giữa hoạt ảnh, bản bổ sung chờ App/CLI kiểm độc lập. Chưa duyệt merge hoặc triển khai.
+
+[Phân công ban đầu](r32/coordinator/qa-q-main-handoff.md) · [Danh sách tệp vá](r32/coordinator/qa-q-inputs.tsv) · [Theo dõi tiến độ](public-progress.md)
 
 ## Bàn giao DB34 trước đây
 
