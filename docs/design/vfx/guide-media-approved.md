@@ -26,6 +26,9 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Break](../../../web/public/art/guide/break-v1.gif) | Mã trắng ăn quân thường tại d5 mà không mất Break. Sau đó Mã ăn Tượng tại f6, xuyên Khiên và tiêu hao Break. | Luật Break hiện tại; hoạt ảnh gốc ab-break.js. |
 | [Fear Sacrifice](../../../web/public/art/guide/fear-sacrifice-v1.gif) | Xe trắng ăn Tốt ở d5; Fear tác động lên Xe, Tốt c4 và Mã e5. Khi tới lượt Trắng, Tốt chưa thể đi và Mã bước chéo tiến sang f6. | Luật Fear hiện tại, fc43ee2e; hoạt ảnh gốc ab-fear.js. |
 | [Zombie](../../../web/public/art/guide/zombie-v1.gif) | Tốt đen bị ăn ở d5, hiện lại ở ô trống d4. Sau một lượt của Đen, Zombie có thể ăn ngang sang c4. | Luật Zombie hiện tại, fc43ee2e; hoạt ảnh gốc ab-zombie.js. |
+| [Shield](../../../web/public/art/guide/shield-v1.gif) | Mã trắng c3 thử ăn Mã đen d5. Shield chặn lần đầu, cả hai đứng nguyên. Sau khi Đen đi quân khác, Mã trắng ăn được ở lần sau. | Luật Shield đang dùng; hoạt ảnh gốc ab-shield.js. Không mô tả luật Khiên mới. |
+| [Bash Push](../../../web/public/art/guide/bash-push-v1.gif) | Tốt trắng d4 bước lên d5, đẩy Mã đen sang d6 mà không ăn quân. Nếu d6 có quân đứng, cú đẩy không thực hiện được. | Luật Bash Push hiện tại, fc43ee2e; hoạt ảnh gốc ability.bash. |
+| [Quick Feet](../../../web/public/art/guide/quick-feet-v1.gif) | Tượng trắng dùng Quick Feet để ăn thẳng từ c1 đến c2 một lần, sau đó vẫn đi chéo bình thường từ c2 đến d3. | Luật Quick Feet hiện tại, fc43ee2e; hoạt ảnh gốc ability.quick. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -74,4 +77,10 @@ ae0cb4c95f5f02de69c1b36ee139b85910f3ff6d908d414a8f2f68fb5be64c40  pawn-boom-v1-p
 3371c587f48748c2f5f7da44523cb607676fc5d9f8b4acfc1f34855890921331  fear-sacrifice-v1-poster.png
 2c1af01c452997a3a64665346ff6e466276175adc7c6be2cf0981691186efaf1  zombie-v1.gif
 5430c7fa3537966d5e41f25b1ad8c04748d31fb47e97593fb00dc2c26107f620  zombie-v1-poster.png
+6c1df88a109be475d7186859d609ad37d53ee64556f1bd7e9e84d28b41540dec  shield-v1.gif
+7c106d3fc72bd55605720d91dec41d051c3890cca9e78e2b0e122522f7ff881b  shield-v1-poster.png
+1fd5b0593df251da2a96a1a552ac4a51f1d6fcfee88201c959d4734c0ae70a72  bash-push-v1.gif
+a9bb3a6d40f72207d6f45c5b0638086e9c6ce8ff90adaf30a1f76fac9c5a98d4  bash-push-v1-poster.png
+90dd61763c1c662f54f3008a5bb79b3378cc57cae0690fb8b02c63ce7f785de7  quick-feet-v1.gif
+477679b68791c94677e40c8766a488e6b1d45fc83201da013cccf887da92d126  quick-feet-v1-poster.png
 ```
