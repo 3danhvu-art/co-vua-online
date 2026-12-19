@@ -684,19 +684,19 @@ export const WEB_FEATURES: readonly WebFeatureGuide[] = [
 export const SIMPLE_STEPS: readonly { num: string; icon: string; title: string; line: string }[] = [
   {
     num: '01',
-    icon: '/art/icons/shield.png',
+    icon: '/art/icons/rules/rule-hidden-skills.png',
     title: 'Gắn 8 kỹ năng ẩn',
     line: 'Chọn nhanh bộ mẫu (hoặc kéo-thả). Đối thủ chỉ biết tên, không biết quân nào giữ.',
   },
   {
     num: '02',
-    icon: '/art/cards/freeze.png',
+    icon: '/art/icons/rules/rule-card-deck.png',
     title: 'Mang 20 thẻ bài',
     line: 'Vào trận có sẵn 3 lá. Ăn quân tích năng lượng (3 điểm = rút 1 lá mới).',
   },
   {
     num: '03',
-    icon: '/art/icons/weather/lava.png',
+    icon: '/art/icons/rules/rule-board-weather.png',
     title: 'Đi cờ & né Thời tiết',
     line: 'Chuột trái đi thường · chuột phải dùng kỹ năng · tránh ô có dấu ! sắp dính thời tiết.',
   },
