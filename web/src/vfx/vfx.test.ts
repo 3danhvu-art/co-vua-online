@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AMBIENT, ONE_SHOT, STATUS, WARN, warnLevel } from './effects';
+import { MIN_FX_FPS, smoothSpec } from './bridge';
 import { AMBIENT_NAMES, cellOf, ONE_SHOT_NAMES, playEffect, startAmbient, startWarning, statusEffects, warningIcon } from './index';
 import { ALLOWED } from './palette';
 import { type Cell, CELL, type Img } from './pixels';
@@ -70,14 +71,22 @@ describe('all effects', () => {
       expect(effect.still).toBeLessThan(effect.frames);
     });
   }
-  it('one-shots last at most 1.2 s at 12 fps', () => {
-    for (const e of Object.values(ONE_SHOT)) {
-      expect((e.frames * 1000) / e.fps).toBeLessThanOrEqual(1200);
-      expect(e.fps).toBe(12);
+  // Frame-drawn one-shots (each frame painted by hand in code) keep their 12 authored frames a second until they
+  // are redrawn with more frames; everything drawn by pixelfx plays at 24 fps or more.
+  const HAND_DRAWN = new Set(['death.burned', 'ability.bash']);
+  it('one-shots last at most 1.2 s, pixelfx ones at 24 fps or more', () => {
+    for (const [name, e] of Object.entries(ONE_SHOT)) {
+      expect((e.frames * 1000) / e.fps, name).toBeLessThanOrEqual(1200);
+      expect(e.fps, name).toBeGreaterThanOrEqual(HAND_DRAWN.has(name) ? 12 : MIN_FX_FPS);
     }
   });
-  it('loops run at 8 fps', () => {
-    for (const e of Object.values(AMBIENT)) expect(e.fps).toBe(8);
+  it('loops run at 24 fps or more', () => {
+    for (const [name, e] of Object.entries(AMBIENT)) expect(e.fps, name).toBeGreaterThanOrEqual(MIN_FX_FPS);
+  });
+  it('a denser bake keeps the length of a loop and the last moment of a one-shot', () => {
+    expect(smoothSpec({ fps: 8, frames: 16, still: 2 }, true)).toEqual({ fps: 24, frames: 48, still: 6 });
+    expect(smoothSpec({ fps: 12, frames: 14, still: 5 }, false)).toEqual({ fps: 24, frames: 27, still: 10 });
+    expect(smoothSpec({ fps: 25, frames: 10, still: 1 }, false)).toEqual({ fps: 25, frames: 10, still: 1 });
   });
 });
 
@@ -88,7 +97,8 @@ describe('pixelfx weather', () => {
       const cells = cellsFor(name);
       for (let frame = 0; frame < e.frames; frame++) {
         const { underPx, overPx } = record(name, frame);
-        expect(underPx.length, `${name} frame ${frame} draws nothing under`).toBeGreaterThan(0);
+        // A pulse may fade out between beats on one layer, never on both.
+        expect(underPx.length + overPx.length, `${name} frame ${frame} draws nothing`).toBeGreaterThan(0);
         for (const [x, y] of [...underPx, ...overPx]) {
           const inOne = cells.some((c) => x >= c.x && y >= c.y && x < c.x + CELL && y < c.y + CELL);
           expect(inOne, `${name} frame ${frame} paints outside its square at ${x},${y}`).toBe(true);
@@ -111,7 +121,7 @@ describe('pixelfx weather', () => {
     const c = cellsFor('weather.wall')[0];
     const onPiece = SPRITE.pixels.filter((p) => overPx.some(([x, y]) => x === c.x + p.x && y === c.y + p.y));
     expect(onPiece.length).toBe(SPRITE.pixels.length); // the glass covers it all, frost or not
-    expect(AMBIENT['weather.wall'].frames).toBe(16);
+    expect(AMBIENT['weather.wall'].frames).toBe(48); // 2 s at 24 fps
   });
   it('falling into a hole: the piece is redrawn at first, then gone into the ground', () => {
     const c = cellsFor('death.fell')[0];
@@ -199,9 +209,9 @@ describe('pixelfx weather', () => {
 });
 
 describe('weather warnings on squares', () => {
-  it('one look per skill and level, 8 fps loops', () => {
+  it('one look per skill and level, loops at 24 fps or more', () => {
     expect(Object.keys(WARN)).toHaveLength(18);
-    for (const e of Object.values(WARN)) expect(e.fps).toBe(8);
+    for (const e of Object.values(WARN)) expect(e.fps).toBeGreaterThanOrEqual(MIN_FX_FPS);
     expect([8, 7, 6, 5, 4, 3, 2, 1].map(warnLevel)).toEqual([1, 1, 1, 2, 2, 2, 3, 3]);
   });
   it('stays in its square, under the pieces, framing it, and grows with the level', () => {

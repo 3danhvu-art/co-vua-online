@@ -309,7 +309,7 @@ aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1
     inset 0 0 0 var(--u) var(--accent-lo),
     inset 0 0 0 calc(var(--u) * 2) var(--panel),
     inset var(--u) calc(var(--u) * 3) 0 var(--bevel-hi);
-  animation: pop-in 160ms var(--step) both;
+  animation: pop-in 160ms steps(4, end) both;
 }
 .dialog p { width: 100%; text-align: center; font-size: var(--fs-l); margin-bottom: 4px; }
 
@@ -335,17 +335,8 @@ main:has(.wcw-setup) { max-width: 1480px; }
 main:has(.wcw-table) { max-width: 1740px; }
 main:has(.wcw-card-layout .wcw-table) { padding-block: 0; }
 main:has(.wcc-match, .wcw-table, .wcw-setup) { padding-block: 12px; }
-.wc-shell:has(.wcc-match, .wcw-table, .wcw-setup) .wc-top { padding-block: 10px; }
 main .wcc-match { margin-bottom: 0; }
 @media (max-width: 600px) {
-  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-top {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding: 6px 12px;
-    gap: 6px;
-  }
-  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-logo span { display: none; }
-  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-top-actions { gap: 4px; }
-  .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-language-label { display: none; }
   .wc-shell:has(.wcw-setup, .wcw-table, .wcc-match, .wcsu-page) .wc-language-btn { padding-inline: 8px; }
   main:has(.wcw-setup, .wcw-table, .wcc-match) { padding-block: 6px; }
 }

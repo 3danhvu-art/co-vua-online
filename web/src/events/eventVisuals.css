@@ -126,7 +126,7 @@
   animation: wcex-ember 420ms ease-out both;
 }
 :root:not([data-move-effects='off'], [data-motion='reduce']) [data-event-style='weird-mastery'] .wcex-seal svg {
-  animation: wcex-deck 340ms steps(5, end) both;
+  animation: wcex-deck 340ms steps(9, end) both;
 }
 :root:not([data-move-effects='off'], [data-motion='reduce']) [data-event-style='puzzle-course-sprint'] .wcex-seal svg {
   animation: wcex-solved-grid 360ms ease-out both;

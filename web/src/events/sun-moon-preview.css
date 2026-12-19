@@ -220,7 +220,7 @@
 .wcsm-pieces img { width: 15%; }
 .wcsm-pieces img:nth-child(3), .wcsm-pieces img:nth-child(4) { width: 19%; }
 :root:not([data-motion='reduce'], [data-move-effects='off']) .wcsm-pieces {
-  animation: wcsm-arrival 300ms steps(5,end) both;
+  animation: wcsm-arrival 300ms steps(8, end) both;
 }
 @keyframes wcsm-arrival {
   from { transform: translateY(-6px); opacity: .65; }

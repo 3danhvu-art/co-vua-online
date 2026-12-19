@@ -211,7 +211,6 @@
 /* Màn từ 860px: khung trang cao đúng phần còn lại dưới thanh trên cùng, không cuộn cả trang. */
 @media (min-width: 860px) {
   .wc-shell:has(> main > .wcfr-page) { display: flex; flex-direction: column; height: max(100svh, 600px); }
-  .wc-shell:has(> main > .wcfr-page) > .wc-top { padding-block: clamp(8px, 1.6svh, 18px); }
   .wc-shell:has(> main > .wcfr-page) > main { flex: 1 1 auto; min-height: 0; display: flex; }
   .wcfr-page { flex: 1 1 auto; min-height: 0; }
 }

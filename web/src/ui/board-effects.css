@@ -37,7 +37,7 @@
   width: 12%;
   aspect-ratio: 1;
   background: currentColor;
-  animation: wcc-pixel-spark 1.3s steps(5, end) infinite;
+  animation: wcc-pixel-spark 1.3s steps(16, end) infinite;
 }
 .wcc-guide-flair i:nth-child(1), .wcc-brilliant-land i:nth-child(1) { left: 21%; top: 14%; --spark-x: -11px; --spark-y: -10px; }
 .wcc-guide-flair i:nth-child(2), .wcc-brilliant-land i:nth-child(2) { right: 17%; top: 30%; --spark-x: 10px; --spark-y: -9px; animation-delay: 100ms; }
