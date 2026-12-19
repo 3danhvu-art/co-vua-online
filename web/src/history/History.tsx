@@ -1,3 +1,4 @@
+import { RowsSkeleton } from '../ui/Loading';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { replay } from 'shared';
@@ -122,7 +123,7 @@ export default function History({ load, onBack }: Props) {
         <img className="wch-header-piece" src={pieceSrc('wn')} alt="" width={80} height={80} />
       </header>
       {games === null ? (
-        <p className="wc-panel wch-state" role="status">{t('loading')}</p>
+        <RowsSkeleton label={t('loading')} />
       ) : games === 'error' ? (
         <div className="wc-panel wch-state">
           <p role="alert">{t('couldNotLoadGameHistory')}</p>

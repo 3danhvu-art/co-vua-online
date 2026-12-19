@@ -1,3 +1,4 @@
+import { PawnLoading, RowsSkeleton, ShopSkeleton } from '../ui/Loading';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { avatarSrc, type AvatarId, type FrameId, saveLook, SHOP_AVATAR_SKIN, SHOP_FRAME_SKIN } from '../app/profileLook';
@@ -585,13 +586,13 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
       {message && <p className={`wcsv-msg ${message.kind === 'alert' ? 'wc-error' : 'wc-hint'}`} role={message.kind}>{message.text}</p>}
 
       {shop === null ? (
-        <p className="wc-hint" role="status">{t('loading')}</p>
+        tab === 'locker' ? <RowsSkeleton label={t('loading')} /> : <ShopSkeleton label={t('loading')} />
       ) : shop === 'error' ? (
         <p className="wc-error" role="alert">
           {t('shop.loadFailed')} <button type="button" className="wc-btn" onClick={() => setAttempt((n) => n + 1)}>{t('tryAgain')}</button>
         </p>
       ) : tab === 'locker' ? (
-        inv ? <Locker inv={inv} registry={registry} onChange={setInv} /> : <p className="wc-hint" role="status">{t('loading')}</p>
+        inv ? <Locker inv={inv} registry={registry} onChange={setInv} /> : <RowsSkeleton label={t('loading')} />
       ) : (
         <div className="wcsv-store">
           <BundleRail shop={shop} balance={balance} busy={busy} now={now}
@@ -629,7 +630,7 @@ export default function ShopPage({ registry = SKINS }: { registry?: Record<strin
 
       <PixelDialog open={showLedger} title={t('ledger.title')} onClose={() => setShowLedger(false)} className="wcsv-ledger-dialog"
         actions={<button type="button" className="wc-btn" data-autofocus onClick={() => setShowLedger(false)}>{t('shopv2.close')}</button>}>
-        {ledger === null ? <p className="wc-hint">{t('loading')}</p> : <Ledger rows={ledger} />}
+        {ledger === null ? <PawnLoading label={t('loading')} /> : <Ledger rows={ledger} />}
       </PixelDialog>
 
       <PixelDialog

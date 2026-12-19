@@ -1,0 +1,151 @@
+/* First paint has to work before React, fonts and the selected skin have loaded.
+   Keep these two palettes local to the transient root. */
+@font-face { font-family: 'Pixelify Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/ui/fonts/pixelify-sans-latin-700-normal.woff2') format('woff2');
+}
+.wc-boot, #wc-boot-slow {
+  --boot-bg: #181323;
+  --boot-art: url('/ui/loading/dusk.png');
+  --boot-ink: #fff8ec;
+  --boot-shadow: #100d13;
+  --boot-gold: #f2c14e;
+  --boot-track: #493138;
+  --boot-piece: url('/art/pieces/wn.png');
+  --boot-trim: transparent;
+  --boot-size: cover;
+  --font-pixel: 'Pixelify Sans', monospace;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+.wc-boot {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(12px, 4svh, 38px);
+  box-sizing: border-box;
+  padding: 24px 16px max(24px, 10svh);
+  overflow: auto;
+  background: var(--boot-bg) var(--boot-art) center / var(--boot-size);
+  image-rendering: pixelated;
+  font: 700 clamp(16px, 2vw, 26px)/1.35 var(--font-body);
+  color: var(--boot-ink);
+  text-shadow: 1px 2px var(--boot-shadow);
+  outline: 3px double var(--boot-trim);
+  outline-offset: -12px;
+}
+.wc-boot > * { flex: none; }
+.wc-boot-crest {
+  position: relative;
+  --unit: 40px;
+  width: calc(3 * var(--unit));
+  height: var(--unit);
+  background: var(--boot-piece) center / contain no-repeat;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+.wc-boot-crest::before, .wc-boot-crest::after {
+  content: '';
+  width: var(--unit);
+  height: var(--unit);
+  background: var(--boot-flank, none) center bottom / var(--flank-size, 40px) no-repeat;
+}
+.wc-boot-crest::before { transform: scaleX(-1); }
+.wc-boot-crest i {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  width: 8%;
+  aspect-ratio: 1;
+  background: var(--boot-gold);
+  clip-path: polygon(40% 0,60% 0,60% 25%,75% 25%,75% 40%,100% 40%,100% 60%,75% 60%,75% 75%,60% 75%,60% 100%,40% 100%,40% 75%,25% 75%,25% 60%,0 60%,0 40%,25% 40%,25% 25%,40% 25%);
+}
+.wc-boot-crest i + i { left: 84%; }
+:root[data-theme='light'] .wc-boot-crest i { top: 0; }
+:root[data-theme='dark'] .wc-boot-crest::before, :root[data-theme='dark'] .wc-boot-crest::after {
+  height: 4%;
+  width: 19%;
+  margin: 0 12%;
+  border-block: 2px solid var(--boot-gold);
+}
+@media (min-height: 400px) { .wc-boot-crest { --unit: 80px; } }
+@media (min-width: 400px) and (min-height: 550px) { .wc-boot-crest { --unit: 120px; --flank-size: 80px; } }
+@media (min-width: 700px) and (min-height: 710px) { .wc-boot-crest { --unit: 160px; --flank-size: 120px; } }
+@media (min-width: 1100px) and (min-height: 900px) { .wc-boot-crest { --unit: 200px; --flank-size: 120px; } }
+.wc-boot-title {
+  font: 700 min(14vw, 14svh, 128px)/1 var(--font-pixel);
+  text-shadow: .05em .05em var(--boot-shadow);
+}
+.wc-boot-title b { color: var(--boot-gold); }
+.wc-boot-bar {
+  box-sizing: border-box;
+  display: flex;
+  width: min(74vw, 460px);
+  padding: 6px;
+  gap: 4px;
+  border: 3px solid var(--boot-shadow);
+  background: var(--boot-track);
+  box-shadow: 4px 4px var(--boot-shadow);
+}
+.wc-boot-bar i {
+  flex: 1;
+  height: clamp(12px, 3svh, 28px);
+  background: var(--boot-gold);
+  box-shadow: inset 0 3px rgb(255 255 255 / 28%), inset 0 -4px rgb(0 0 0 / 18%);
+  opacity: .22;
+}
+.wc-boot-bar i:nth-child(-n+3) { opacity: 1; }
+body:has(> .wc-boot) { overflow: hidden; }
+body > .wc-boot + #root { visibility: hidden; }
+#wc-boot-slow:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: var(--boot-bg);
+  color: var(--boot-ink);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: center;
+  font: 700 18px/1.5 var(--font-body);
+}
+#wc-boot-slow a {
+  color: var(--boot-bg);
+  background: var(--boot-gold);
+  padding: 12px 20px;
+  border: 3px solid var(--boot-ink);
+  box-shadow: 4px 4px var(--boot-shadow);
+  text-decoration: none;
+}
+@keyframes wc-boot-run { 0%, 100% { opacity: 1; } 45%, 87% { opacity: .16; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce']) .wc-boot-bar i { animation: wc-boot-run 1.6s linear var(--phase, 0s) infinite; }
+  .wc-boot-bar i:nth-child(2) { --phase: -1.4s; }
+  .wc-boot-bar i:nth-child(3) { --phase: -1.2s; }
+  .wc-boot-bar i:nth-child(4) { --phase: -1s; }
+  .wc-boot-bar i:nth-child(5) { --phase: -.8s; }
+  .wc-boot-bar i:nth-child(6) { --phase: -.6s; }
+  .wc-boot-bar i:nth-child(7) { --phase: -.4s; }
+  .wc-boot-bar i:nth-child(8) { --phase: -.2s; }
+}
+:root[data-theme='light'] :is(.wc-boot, #wc-boot-slow) {
+  --boot-bg: #f3e9d6;
+  --boot-art: conic-gradient(#ecdfc9 25%, transparent 0 50%, #ecdfc9 0 75%, transparent 0);
+  --boot-ink: #3a2a1c;
+  --boot-shadow: #dabf98;
+  --boot-gold: #c4452b;
+  --boot-track: #e0c8a4;
+  --boot-piece: url('/art/pieces/wk.png');
+  --boot-flank: url('/art/pieces/bn.png');
+  --boot-trim: #b99b70;
+  --boot-size: clamp(80px, 14vw, 160px) clamp(80px, 14vw, 160px);
+  text-shadow: none;
+}
+:root[data-theme='light'] .wc-boot-bar { border-color: var(--boot-ink); box-shadow: 4px 4px var(--boot-ink); }

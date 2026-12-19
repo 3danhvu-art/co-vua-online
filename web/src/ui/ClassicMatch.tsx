@@ -1,3 +1,4 @@
+import { BoardWait, BusyDots } from './Loading';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { ReactNode } from 'react';
 import type { MoveKind } from '../analysis/judge';
@@ -7,7 +8,7 @@ import BoardSidebar, { type BoardSidebarTab } from './BoardSidebar';
 import './classic-match.css';
 
 export default function ClassicMatch({
-  title, status, statusIcon, tone, moves, moveKinds, board, evaluation, opponent, player,
+  title, status, statusIcon, tone, moves, moveKinds, board, loadingBoard, evaluation, opponent, player,
   controls, headerAction, controlsTitle, extraTabs = [], defaultTab,
 }: {
   title: string;
@@ -17,6 +18,7 @@ export default function ClassicMatch({
   moves: readonly string[];
   moveKinds?: readonly (MoveKind | undefined)[];
   board: ReactNode;
+  loadingBoard?: boolean;
   /** Pass null to reserve the space while evaluation is turned off. */
   evaluation?: ReactNode;
   opponent?: ReactNode;
@@ -32,14 +34,15 @@ export default function ClassicMatch({
     <section className="wcc-match">
       <header className="wcc-heading">
         <h1>{title}</h1>
-        <p className="wcc-status" data-tone={tone} role="status">{statusIcon}{status}</p>
+        <p className="wcc-status" data-tone={tone} role="status">{statusIcon}{status}{loadingBoard && <BusyDots />}</p>
         {headerAction}
         <QuickHelpButton initialTab="moves" compact />
       </header>
       {opponent && <div className="wcc-opponent-slot">{opponent}</div>}
-      <div className="wcc-board" data-evaluation={evaluation !== undefined || undefined}>
+      <div className="wcc-board" aria-busy={loadingBoard || undefined} data-evaluation={evaluation !== undefined || undefined}>
         {evaluation}
         {board}
+        {loadingBoard && <BoardWait />}
       </div>
       {player && <div className="wcc-player-slot">{player}</div>}
       <BoardSidebar className="wcc-side" defaultTab={defaultTab} tabs={[

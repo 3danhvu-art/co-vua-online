@@ -1,0 +1,162 @@
+/* Pixel loaders. The resting poses also serve reduced-motion users. */
+.wc-load-status {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 24px;
+  min-height: min(60svh, 560px);
+  padding: 24px 0;
+  color: var(--text);
+  text-align: center;
+  font-weight: 700;
+}
+.wc-load-journey { width: min(86%, 344px); }
+.wc-load-brand { font: 700 min(12vw, 54px)/1.1 var(--font-pixel); }
+.wc-load-brand b { color: var(--accent); }
+.wc-load-path {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  background: var(--edge);
+  margin-top: 68px;
+  outline: 3px solid var(--edge);
+  box-shadow: var(--btn-shadow);
+}
+.wc-load-path i { height: 12px; margin-inline: 1px; background: var(--panel-2); }
+.wc-load-path i:nth-child(even) { background: color-mix(in srgb, var(--text) 28%, var(--panel)); }
+.wc-load-path > span {
+  position: absolute;
+  inset-block: 0;
+  width: 12.5%;
+  transform: translateX(300%);
+  background: var(--accent);
+  border-inline: 1px solid var(--edge);
+}
+.wc-load-path img {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  margin-left: -20px;
+  image-rendering: pixelated;
+}
+
+.wc-load-dots, .wc-load-pawns { display: inline-flex; align-items: center; gap: 6px; }
+.wc-load-dots { color: var(--accent); vertical-align: middle; }
+.wc-load-dots i { width: 9px; height: 9px; background: currentColor; }
+.wc-btn .wc-load-dots { color: inherit; gap: 4px; }
+.wc-btn .wc-load-dots i { width: 5px; height: 5px; }
+.wcc-status .wc-load-dots { margin-inline-start: 10px; }
+.wc-load-popup { min-height: 148px; gap: 16px; }
+.wc-load-pawns { padding-block: 10px; gap: clamp(4px, 2vw, 10px); }
+.wc-load-pawns::before, .wc-load-pawns::after {
+  content: '';
+  width: clamp(10px, 6vw, 42px);
+  height: 2px;
+  background: var(--accent-deco);
+}
+.wc-load-pawns img { image-rendering: pixelated; }
+.wc-load-pawns img:nth-child(2), .wc-load-dots i:nth-child(2) { --jump-delay: 140ms; }
+.wc-load-pawns img:nth-child(3), .wc-load-dots i:nth-child(3) { --jump-delay: 280ms; }
+
+.wc-load-board {
+  display: grid;
+  place-items: center;
+  width: min(100%, 54svh, 480px);
+  aspect-ratio: 1;
+  background: conic-gradient(var(--panel-2) 25%, var(--panel) 0 50%, var(--panel-2) 0 75%, var(--panel) 0) 0 0 / 25% 25%;
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+.wc-load-flip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 10px;
+  width: clamp(72px, 18%, 116px);
+  aspect-ratio: 1;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  box-shadow: var(--btn-shadow);
+  pointer-events: none;
+}
+.wc-load-flip i { background: var(--accent); }
+.wc-load-flip i:nth-child(2), .wc-load-flip i:nth-child(3) {
+  background: color-mix(in srgb, var(--accent) 48%, var(--panel-2));
+  --flip-delay: 130ms;
+}
+.wc-load-flip i:nth-child(4) { --flip-delay: 260ms; }
+.wcc-board:has(> .wc-load-flip) > .board { grid-area: 1 / -2; }
+.wcc-board > .wc-load-flip { grid-area: 1 / -2; place-self: center; z-index: 5; }
+
+/* Keep a single accessible label. All the placeholders are decorative. */
+.wc-load-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wc-load-rows { display: grid; gap: 12px; }
+.wc-load-row {
+  display: grid;
+  align-items: center;
+  padding: 16px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px 16px;
+}
+.wc-skel {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 15px;
+  background: color-mix(in srgb, var(--text) 15%, var(--panel));
+}
+.wc-skel-icon { grid-row: span 2; height: 44px; }
+.wc-skel-short { width: 54%; }
+.wc-skel-heading { width: min(52%, 190px); height: 24px; }
+.wc-skel-action { width: min(74%, 136px); height: 40px; }
+.wc-skel-cover { width: min(100%, 200px); height: auto; aspect-ratio: 1; }
+.wc-load-parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.wc-load-parts i { height: clamp(58px, 8vw, 100px); }
+.wc-load-store .wcsv-bundle-copy { justify-content: space-between; }
+.wc-load-store .wcsv-item-art { border: none; background: color-mix(in srgb, var(--text) 15%, var(--panel)); }
+@media (max-width: 640px) { .wc-skel-cover { max-width: 150px; } }
+
+.wcr-progress .wc-load-count { display: flex; gap: 8px; justify-content: space-between; }
+.wc-load-count b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.wcr-progress .wcr-progress-track { position: relative; height: 14px; border-width: 2px; }
+.wcr-progress .wcr-progress-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0 calc(12.5% - 2px), var(--edge) 0 12.5%);
+}
+
+@keyframes wc-load-hop { 0%, 50%, 100% { transform: translateY(0); } 24% { transform: translateY(-55%); } }
+@keyframes wc-load-ride { from { transform: translateX(0); } to { transform: translateX(700%); } }
+@keyframes wc-load-flip { 0%, 65%, 100% { transform: perspective(140px) rotateY(0); } 35% { transform: perspective(140px) rotateY(180deg); } }
+@keyframes wc-load-sweep { 0% { transform: translateX(-110%); } 80%, 100% { transform: translateX(110%); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce']) .wc-load-path > span {
+    animation: wc-load-ride 2.4s steps(8, jump-none) infinite alternate;
+  }
+  :root:not([data-motion='reduce']) .wc-load-path img {
+    animation: wc-load-hop .30s steps(5) -.075s infinite;
+  }
+  :root:not([data-motion='reduce']) :is(.wc-load-dots i, .wc-load-pawns img) {
+    animation: wc-load-hop 1.12s steps(6) var(--jump-delay, 0ms) infinite;
+  }
+  :root:not([data-motion='reduce']) .wc-load-flip i {
+    animation: wc-load-flip 1.5s ease-in-out var(--flip-delay, 0ms) infinite;
+  }
+  :root:not([data-motion='reduce']) .wc-skel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 24%, var(--panel) 48% 52%, transparent 76%);
+    opacity: .6;
+    animation: wc-load-sweep 1.8s steps(26) infinite;
+  }
+}

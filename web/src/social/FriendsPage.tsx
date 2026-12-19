@@ -1,3 +1,4 @@
+import { RowsSkeleton } from '../ui/Loading';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -181,7 +182,7 @@ export default function FriendsPage() {
         {error && <p className="wc-error" role="alert">{error}</p>}
 
         <PixelScroll className="wcfr-scroll" label={listLabel}>
-          {people === null && !error && <p className="wc-hint" role="status">{t('social.loading')}</p>}
+          {people === null && !error && <RowsSkeleton label={t('social.loading')} />}
 
           {people && tab === 'friends' && (friends.length === 0
             ? <p className="wc-hint">{t('social.noFriends')}</p>

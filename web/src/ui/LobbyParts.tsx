@@ -1,3 +1,4 @@
+import { BusyDots } from './Loading';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -246,7 +247,7 @@ export function RoomWaiting({ room, onCancel }: { room: RoomInfo; onCancel: () =
   return (
     <div className="wcp-room-wait" role="status">
       <p className="wcp-room-head">
-        <span className="wcp-dots" aria-hidden><i /><i /><i /></span>
+        <BusyDots />
         <span>{t('room.waiting')}</span>
       </p>
       <p className="wcp-room-code">
