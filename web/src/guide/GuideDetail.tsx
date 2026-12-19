@@ -18,9 +18,37 @@ const ui = {
  zh:['指南','技能','天气','卡牌','图例','示意图','效果','详情','关闭','查看详情','图解','图标','播放 GIF','停止 GIF','车 a1 → d1 · 兵留在 b1'],
  tw:['指南','技能','天氣','卡牌','圖例','示意圖','效果','詳情','關閉','查看詳情','圖解','圖示','播放 GIF','停止 GIF','車 a1 → d1 · 兵留在 b1'],
 };
-function useLabels(){const {locale}=useLocale();return locale==='vi'?ui.vi:locale==='de'?ui.de:locale==='zh-CN'?ui.zh:locale==='zh-TW'?ui.tw:ui.en;}
+function labelsForLocale(locale:string):keyof typeof ui {
+  return locale==='vi'?'vi':locale==='de'?'de':locale==='zh-CN'?'zh':locale==='zh-TW'?'tw':'en';
+}
+function useLabels(){return ui[labelsForLocale(useLocale().locale)];}
+const mediaUi = {
+  vi:{ poster:'Ảnh tĩnh', retry:'Thử lại GIF', unavailable:'Không tải được GIF.' },
+  en:{ poster:'Still image', retry:'Retry GIF', unavailable:'The GIF could not be loaded.' },
+  de:{ poster:'Standbild', retry:'GIF erneut laden', unavailable:'Das GIF konnte nicht geladen werden.' },
+  zh:{ poster:'静态图片', retry:'重试 GIF', unavailable:'GIF 无法加载。' },
+  tw:{ poster:'靜態圖片', retry:'重試 GIF', unavailable:'無法載入 GIF。' },
+};
+function retryUrl(src:string, attempt:number) {
+  if (!attempt) return src;
+  const [base, fragment] = src.split('#', 2);
+  return base+(base.includes('?')?'&':'?')+'guideRetry='+attempt+(fragment===undefined?'':'#'+fragment);
+}
 const Context=createContext<(e:Entry,trigger:HTMLButtonElement)=>void>(()=>{});
-export function DetailTrigger({entry}:{entry:Entry}){const open=useContext(Context);const l=useLabels();return <button className="wcgd-trigger" type="button" aria-haspopup="dialog" data-guide-entry={entry.key} aria-label={l[9]+': '+entry.title} onClick={e=>open(entry,e.currentTarget)}><span aria-hidden="true">›</span></button>;}
+export function DetailTrigger({entry,inlineLabel}:{entry:Entry;inlineLabel?:string}){
+ const open=useContext(Context), l=useLabels();
+ return <button className={inlineLabel?'wcgd-trigger wcgd-trigger-inline':'wcgd-trigger'} type="button" aria-haspopup="dialog" data-guide-entry={entry.key} aria-label={l[9]+': '+entry.title} onClick={e=>open(entry,e.currentTarget)}>{inlineLabel}<span aria-hidden="true">›</span></button>;
+}
+export function LavaFramePreview({icon}:{icon:string}){
+ const {locale}=useLocale();
+ if(locale!=='vi')return null;
+ const entry:Entry={
+   ...infoEntry('lava-frame-v5','Hiệu ứng khung Dung Nham','Viền ngoài của bàn cờ sáng dần rồi dịu xuống khi Đá Lửa xuất hiện. Đây là tín hiệu trên khung, khác với dấu dự báo ở từng ô.','◆'),
+   art:icon,
+   media:{kind:'gif',src:'/art/guide/lava-frame-v5.gif',poster:'/art/guide/lava-frame-v5-poster.png',alt:'Khung Dung Nham sáng lên, giữ sáng một nhịp rồi dịu trong lúc Đá Lửa rơi vào d5 và e1.'},
+ };
+ return <DetailTrigger entry={entry} inlineLabel="Hiệu ứng khung Dung Nham"/>;
+}
 
 function JumpDiagram({caption}:{caption:string}){return <figure className="wcgd-jump" aria-label={caption}>
  <div className="wcgd-rank"><div className="wcgd-route" aria-hidden="true"><svg viewBox="0 0 400 62" preserveAspectRatio="none"><path d="M49 58 C75 0 294 0 346 51 M326 47 L347 53 L346 34"/></svg></div>
@@ -57,7 +85,28 @@ function DetailDialog({entry,onClose}:{entry:Entry;onClose:()=>void}){
  if(locale==='vi' && entry.key==='ability:castle') entry={...entry,media:{kind:'gif',src:'/art/guide/force-castle-v1.gif',poster:'/art/guide/force-castle-v1-poster.png',alt:'Vua trắng qua f1 đang bị khống chế để đến g1 an toàn. Xe từ h1 về f1, rồi dùng nước thêm để đi tới f3 mà không ăn quân hay chiếu.'}};
  if(locale==='vi' && entry.key==='ability:struggle') entry={...entry,media:{kind:'gif',src:'/art/guide/struggle-round-v1.gif',poster:'/art/guide/struggle-round-v1-poster.png',alt:'Vua đen bị chiếu hết: nếu Mã d5 an toàn, Mã lên làm Vua mới và ván cờ tiếp tục. Nếu Mã cũng bị tấn công, Trắng thắng.'}};
  if(locale==='vi' && entry.key==='weather:quake') entry={...entry,media:{kind:'gif',src:'/art/guide/quake-v1.gif',poster:'/art/guide/quake-v1-poster.png',alt:'Rìa ô báo trước ở c4 và h7 rồi mặt đất nứt, rung nhẹ giữa lượt. Ví dụ riêng: sau khi khe nứt khép lại, Xe đi một ô từ d4 đến d5.'}};
- const l=useLabels(), id=useId(), d=useRef<HTMLDialogElement>(null), [play,setPlay]=useState(false), [failed,setFailed]=useState(false);
+ const l=useLabels(), id=useId(), d=useRef<HTMLDialogElement>(null);
+ const labels=mediaUi[labelsForLocale(locale)];
+ const [play,setPlay]=useState(false);
+ const [posterFailed,setPosterFailed]=useState(false);
+ const [gifFailed,setGifFailed]=useState(false);
+ const [imageFailed,setImageFailed]=useState(false);
+ const [artFailed,setArtFailed]=useState(false);
+ const [attempt,setAttempt]=useState(0);
+ const gif=entry.media?.kind==='gif'?entry.media:undefined;
+ const poster=gif?.poster&&!posterFailed?gif.poster:undefined;
+ const image=entry.media?.kind==='image'&&!imageFailed?entry.media:undefined;
+ const kind=play?'GIF':poster||image?labels.poster:entry.key==='ability:jump'?l[10]:l[11];
+ const fallback=entry.key==='ability:jump'?<JumpDiagram caption={l[14]}/>:(
+   <div className="wcgd-plate"><div className="wcgd-seal">{entry.art&&!artFailed?
+     <img src={entry.art} alt="" onError={()=>setArtFailed(true)}/>:<span>{entry.symbol||'◇'}</span>}
+   </div></div>
+ );
+ function toggleGif() {
+   if (play) { setPlay(false); return; }
+   if (gifFailed) { setAttempt(n=>n+1); setGifFailed(false); }
+   setPlay(true);
+ }
  useLayoutEffect(()=>{const el=d.current!;el.showModal(); const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{el.close();document.body.style.overflow=old;};},[]);
  const [aspect,setAspect]=useState(false);
  return <dialog ref={d} className="wcgd-dialog" aria-labelledby={id} onCancel={e=>{e.preventDefault();onClose()}} onPointerDown={e=>{setAspect(e.target===d.current)}} onClick={e=>{if(aspect && e.target===d.current)onClose()}} onKeyDown={e=>{
@@ -67,8 +116,13 @@ function DetailDialog({entry,onClose}:{entry:Entry;onClose:()=>void}){
  <div className="wcgd-shell"><header><div className="wcgd-eyebrow"><i/>{l[0]} <b>/</b> {l[{ability:1,weather:2,card:3,info:4}[entry.family]]}</div>
  <h2 id={id}>{entry.title}</h2><button type="button" className="wcgd-x" aria-label={l[8]} onClick={onClose} autoFocus>×</button></header>
  <div className="wcgd-scroll"><div className="wcgd-media">
- <div className="wcgd-media-head"><span>{l[5]}</span><b>{entry.media?.kind==='gif'?'GIF':entry.key==='ability:jump'?l[10]:l[11]}</b></div>
- {entry.media && !failed ? <div className="wcgd-media-asset">{entry.media.kind==='gif'?<>{play || entry.media.poster?<img src={play?entry.media.src:entry.media.poster} alt={entry.media.alt} onError={()=>setFailed(true)}/>:<span>{entry.title}</span>}<button type="button" onClick={()=>setPlay(x=>!x)}>{l[play?13:12]}</button></>:<img src={entry.media.src} alt={entry.media.alt} onError={()=>setFailed(true)} />}</div> : entry.key==='ability:jump'?<JumpDiagram caption={l[14]}/>:<div className="wcgd-plate"><div className="wcgd-seal">{entry.art&&!failed?<img src={entry.art} alt="" onError={()=>setFailed(true)}/>:<span>{entry.symbol||'◇'}</span>}</div></div>}
+ <div className="wcgd-media-head"><span>{l[5]}</span><b>{kind}</b></div>
+ {gif?<div className="wcgd-media-asset">
+   {play?<img key={'gif:'+attempt} src={retryUrl(gif.src,attempt)} alt={gif.alt} onError={()=>{setGifFailed(true);setPlay(false);}}/>:
+    poster?<img key="poster" src={poster} alt={gif.alt} onError={()=>setPosterFailed(true)}/>:fallback}
+   <button type="button" onClick={toggleGif}>{play?l[13]:gifFailed?labels.retry:l[12]}</button>
+   {gifFailed&&<span className="wcgd-media-status" role="status">{labels.unavailable}</span>}
+ </div>:image?<div className="wcgd-media-asset"><img src={image.src} alt={image.alt} onError={()=>setImageFailed(true)}/></div>:fallback}
  </div><div className="wcgd-copy"><div className="wcgd-eyebrow"><i/>{l[entry.family==='info'?7:6]}</div><p>{entry.text}</p>
  {entry.detail&&<div className="wcgd-note">{entry.detail}</div>}{entry.tags?.length?<div className="wcgd-tags">{entry.tags.map(tag=><span key={tag}>{tag}</span>)}</div>:null}</div></div>
  </div></dialog>

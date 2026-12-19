@@ -32,6 +32,7 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Pushing Confident](../../../web/public/art/guide/pushing-confident-v1.gif) | Mã trắng c3 ăn Tốt đen d5, giúp Tốt đồng minh c4 tăng tầm. Tốt dùng buff để ăn chéo hai ô sang a6 qua b5 trống. | Luật Pushing Confident hiện tại; hoạt ảnh gốc ability.confident. |
 | [Force Castle](../../../web/public/art/guide/force-castle-v1.gif) | Vua trắng qua f1 đang bị khống chế để đến g1 an toàn. Xe từ h1 về f1, rồi dùng nước thêm để đi tới f3 mà không ăn quân hay chiếu. | Luật Force Castle hiện tại, fc43ee2e; hoạt ảnh gốc ab-castle.js. |
 | [Struggle Round](../../../web/public/art/guide/struggle-round-v1.gif) | Vua đen bị chiếu hết: nếu Mã d5 an toàn, Mã lên làm Vua mới và ván cờ tiếp tục. Nếu Mã cũng bị tấn công, Trắng thắng. | Luật Struggle Round hiện tại, fc43ee2e; hoạt ảnh gốc ability.struggle. |
+| [Hiệu ứng khung Dung Nham](../../../web/public/art/guide/lava-frame-v5.gif) | Viền khung sáng dần, giữ sáng rồi dịu khi Đá Lửa xuất hiện. Mục riêng của Dung Nham trong cả hai bố cục; không thay thế hướng dẫn Đá Lửa. | Bản V5 đã duyệt (25 fps, 123 nhịp hình, 396 × 462 px). |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -92,4 +93,6 @@ cd82ea5824d3ff75c61777d8dc162714528a75c86de493dd1b99e0784600eb95  force-castle-v
 f021762e5d6f6709271775246c72ee219aa5fb28c341762be2db805d5d599b97  force-castle-v1-poster.png
 e51c42fb571195a927a21a18c1f9d151627bef07a335302977da4fccae0b21c7  struggle-round-v1.gif
 3918b666949cb03220b40c179ecdcaf681571a44387801446c78398c3fa223b5  struggle-round-v1-poster.png
+5f414996b116b7619a58ebcd001056bfdbc729dc88f8284d03ba2cf39b67f285  lava-frame-v5.gif
+53b0eb2adc3ad9fba84a97dcbaec16e2a3cf67fcec35d5ed96c575f61248f0c2  lava-frame-v5-poster.png
 ```

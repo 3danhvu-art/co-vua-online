@@ -16,8 +16,15 @@ for (const view of ['simple','full']) for (const width of [360, 1080]) {
       const box=(await dialog.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x+box.width).toBeLessThanOrEqual(width);
+      const close=dialog.getByRole('button',{name:'Đóng'});
+      await expect(close).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(dialog.getByRole('button',{name:'Đóng'})).toBeFocused();
+      const play=dialog.getByRole('button',{name:'Phát GIF'});
+      if(await play.count()){
+        await expect(play).toBeFocused();
+        await page.keyboard.press('Tab');
+      }
+      await expect(close).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(dialog).toHaveCount(0);
       await expect(trigger).toBeFocused();
