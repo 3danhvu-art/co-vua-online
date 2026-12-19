@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { type AbilityCode, nameOf, parseSquare, spend, type WeirdState } from '../board';
-import { legalMoves, playWeird, weirdFromFen, weirdInCheck, weirdStatus, withSeen } from '../game';
+import { labShieldSacrificeMoves, legalMoves, playWeird, weirdFromFen, weirdInCheck, weirdStatus, withSeen } from '../game';
+import { hiddenFrom } from '../cards/hidden';
+import { withCards } from '../cards/test-utils';
+import { withWeather } from '../test-utils';
 import { shieldForecast } from '../moves';
 import { initWeather } from '../weather';
 import { tickLabDisease } from '../weather/diseaseLab';
@@ -165,5 +168,54 @@ describe.each([false, true])('Khiên mới (ruleset 4) • đảo màu %s', (fli
     expect(weirdStatus(build(fen, {})).over).toBe(true);
     expect(weirdStatus(build(fen, { c1: ['shield'] })).over).toBe(false);
     expect(weirdStatus(build(fen, { c1: ['shield'] }, 'legacy')).over).toBe(true);
+  });
+});
+
+describe('Tự phá Khiên xét theo từng nước khi ván có thời tiết hoặc bài (ruleset 4)', () => {
+  // Trắng chỉ còn đúng một nước: g6→g7 phá Khiên, chiếu hết.
+  const base = (ruleset: 4 | 'legacy' = 4): WeirdState => {
+    const { seen: _seen, ...raw } = weirdFromFen('r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1');
+    const board = [...raw.board];
+    board[idx('g6')] = { ...board[idx('g6')]!, abilities: ['shield'] };
+    return withSeen({ ...raw, board, ...(ruleset === 4 ? { ruleset } : {}) });
+  };
+  const INPUT = { from: 'g6', to: 'g7', breakOwnShield: true as const };
+  const holes = (s: WeirdState, squares: string[]) =>
+    withWeather(s, { kind: 'disaster', tiles: [{ skill: 'collapse', squares: squares.map(idx), left: 6 }] });
+  const play = (s: WeirdState) => {
+    const r = playWeird(s, INPUT);
+    if (!r || r === 'forbidden') throw Error('nước tự phá bị bác');
+    return r;
+  };
+
+  it.each<[string, () => WeirdState]>([
+    ['có thời tiết, hố ở chỗ khác', () => holes(base(), ['a3'])],
+    ['có bài', () => withCards(base())],
+  ])('%s: vẫn tự phá được và chiếu hết', (_name, build) => {
+    const s = build();
+    expect(labShieldSacrificeMoves(s).map((m) => nameOf(m.to))).toEqual(['g7']);
+    const r = play(s);
+    expect(r.events[0]).toMatchObject({ type: 'labShieldSacrifice', from: 'g6', to: 'g7' });
+    expect(r.state.board[idx('g7')]?.spent).toContain('shield');
+    expect(weirdStatus(r.state)).toMatchObject({ over: true, winner: 'w' });
+  });
+
+  it('ô đích là Hố Sụt: riêng nước đó không hợp lệ', () => {
+    const s = holes(base(), ['g7']);
+    expect(labShieldSacrificeMoves(s)).toHaveLength(0);
+    expect(playWeird(s, INPUT)).toBeNull();
+  });
+
+  it('Vua địch khuất trong sương: không mở nước tự phá (không để lộ vị trí Vua)', () => {
+    const s = withCards(base(), (cards) => ({ ...cards, fog: { color: 'b', left: 3 } }));
+    expect(hiddenFrom(s, 'w').has(idx('h8'))).toBe(true);
+    expect(labShieldSacrificeMoves(s)).toHaveLength(0);
+  });
+
+  it('luật cũ giữ nguyên: có thời tiết hoặc bài thì không tự phá', () => {
+    const legacy = base('legacy');
+    const s = { ...legacy, board: legacy.board.map((p, i) => (i === idx('g6') ? { ...p!, abilities: [], labWard: 'shield' as const } : p)) };
+    expect(labShieldSacrificeMoves(withCards(s))).toHaveLength(0);
+    expect(labShieldSacrificeMoves(holes(s, ['a3']))).toHaveLength(0);
   });
 });

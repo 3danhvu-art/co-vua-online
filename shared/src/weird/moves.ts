@@ -3,7 +3,7 @@ import { advanceWeird, isGhostActive, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, wardOf } from './abilities';
 import { isV4 } from './ruleset';
 import { applyBless, blessGuard, blessOnDeath } from './abilities/bless';
-import { returned, returnSquares, toRest } from './abilities/rest';
+import { landReturned, returnSquares, toRest } from './abilities/rest';
 import { forceCastleMoves } from './abilities/castle';
 import { crown } from './abilities/struggle';
 import { SCOUT_BLOCKED, scoutMoves, scouts } from './abilities/scout';
@@ -959,9 +959,8 @@ export function blessCanAct(state: WeirdState): boolean {
 export function returnCanAct(state: WeirdState): boolean {
   if (!state.resting?.length || !freeActionAllowed(state)) return false;
   return state.resting.some((r) => r.piece.color === state.turn && r.left === 0 && returnSquares(state, r.piece.id).some((square) => {
-    const board = [...state.board];
-    board[square] = returned(r.piece, square);
-    return hasLegalMove({ ...state, board, resting: state.resting!.filter((x) => x !== r) });
+    const { board, weather } = landReturned(state, r.piece, square);
+    return hasLegalMove({ ...state, board, ...(weather && { weather }), resting: state.resting!.filter((x) => x !== r) });
   }));
 }
 

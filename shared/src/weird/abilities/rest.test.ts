@@ -240,3 +240,37 @@ describe.each([false, true])('Nghỉ Cái Đã (ruleset 4) • đảo màu %s', 
     expect(a.seen.at(-1)).not.toBe(b.seen.at(-1));
   });
 });
+
+describe('Nghỉ Cái Đã về ô Hố Sụt (ruleset 4)', () => {
+  const holeAt = (abilities: AbilityCode[] = ['rest']) => {
+    const { seen: _seen, ...raw } = weirdFromFen('7k/8/8/8/8/8/8/K7 w - - 7 1');
+    const piece = { ...makePiece('e2', 'w', 'p', abilities), spent: ['rest'] as AbilityCode[], shown: ['rest'] as AbilityCode[], moved: true };
+    const base = withSeen({ ...raw, ruleset: 4 as const, resting: [{ piece, left: 0 }] });
+    return withWeather(base, { kind: 'disaster', tiles: [{ skill: 'collapse', squares: [idx('e2'), idx('h5')], left: 6 }] });
+  };
+  const back = (s: WeirdState) => {
+    const r = playAction(s, { returnId: 'e2', to: 'e2' });
+    if (!r || r === 'forbidden') throw Error('hành động bị bác');
+    return r;
+  };
+
+  it('quân rơi ngay khi đặt về, lượt chưa kết thúc, bộ đếm 50 nước về 0', () => {
+    const s = holeAt();
+    expect(returnSquares(s, 'e2')).toContain(idx('e2'));
+    const r = back(s);
+    expect(r.state.board[idx('e2')]).toBeNull();
+    expect(r.state.resting).toEqual([]);
+    expect(r.state.turn).toBe('w');
+    expect(r.state.halfmove).toBe(0);
+    expect(r.state.weather?.fallen).toBe(1);
+    expect(r.events).toContainEqual({ type: 'fell', piece: 'e2', square: 'e2' });
+  });
+
+  it('Khiên đỡ được: quân đứng lại, hố ở ô đó được lấp, Khiên mất, vẫn còn lượt', () => {
+    const r = back(holeAt(['rest', 'shield']));
+    expect(r.state.board[idx('e2')]?.spent).toContain('shield');
+    expect(r.state.turn).toBe('w');
+    expect(r.state.halfmove).toBe(7);
+    expect(r.state.weather?.tiles.find((t) => t.skill === 'collapse')?.squares).toEqual([idx('h5')]);
+  });
+});

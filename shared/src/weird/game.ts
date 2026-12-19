@@ -9,7 +9,7 @@ import { advanceWeather } from './weather/advance';
 import { crown } from './abilities/struggle';
 import { wardOf } from './abilities/shield';
 import { applyBless, type BlessInput } from './abilities/bless';
-import { type ReturnInput, returned, returnSquares, tickResting } from './abilities/rest';
+import { landReturned, type ReturnInput, returnSquares, tickResting } from './abilities/rest';
 import { GAMBLE_SALT, tickGamble } from './abilities/gambler';
 import { isV4 } from './ruleset';
 import { ABILITY_INFO } from './catalog';
@@ -698,25 +698,34 @@ function bumpNotation(before: WeirdState, from: number, stopAt: number, after: W
 }
 
 type ShieldChoice={state:WeirdState;move:WeirdMove;piece:string};
+/** Thế sau nước tự phá, gồm phần thời tiết đã công khai (không bốc ngẫu nhiên): quân phải còn sống và đang chiếu. */
+function afterSacrifice(state:WeirdState,move:WeirdMove):Omit<WeirdState,'seen'>{
+  const after=applyMove(state,move).state;
+  return after.weather?advanceWeather(after,true,state).state:after;
+}
 const sacrificeCache=new WeakMap<WeirdState,ShieldChoice[]>();
 function shieldChoices(state:WeirdState):ShieldChoice[]{
   const known=sacrificeCache.get(state);if(known)return known;
   const out:ShieldChoice[]=[];
   sacrificeCache.set(state,out);
-  // Only the local shield lab grants this action. Cards, other weather and
-  // compound-turn timing have not been specified for voluntary sacrifice.
-  if(state.cards||state.weather||state.labDisease||state.labPortal||state.extra!==null)return out;
+  // Ruleset 4 xét theo từng nước: thời tiết và bài không khoá cả ván. Luật cũ (phần thử QA) giữ nguyên điều kiện.
+  // Phần thử Dịch Bệnh / Lỗ Sâu và lượt ghép (Force Castle) chưa có luật cho nước tự phá.
+  if(!isV4(state)&&(state.cards||state.weather))return out;
+  if(state.labDisease||state.labPortal||state.extra!==null||state.cards?.pendingRevive||isGhostActive(state))return out;
+  // Ván có bài: chỉ xét trên những gì bên đi thấy. Vua địch khuất hoặc không chắc vị trí thì không mở (không lộ tin).
+  const seen=state.cards?weirdView(state,state.turn):state;
+  if(state.cards&&!seen.board.some(p=>p?.color!==state.turn&&p?.type==='k'&&!p.decoyKing))return out;
   for(let from=0;from<64;from++){
-    const own=state.board[from];
+    const own=seen.board[from];
     if(own?.color!==state.turn||wardOf(state,own)!=='shield'||own.labQuiet||own.labResume)continue;
     // Removing the ward only in this simulation makes the exact same move
     // available for evaluation, without burning it or consuming a ply live.
-    const board=[...state.board];
+    const board=[...seen.board];
     board[from]=isV4(state)?spend(own,'shield'):{...own,labWard:undefined};
-    const stripped={...state,board};
+    const stripped={...seen,board};
     for(const move of generate(stripped)){
       if(move.from!==from||move.kind==='pass'||move.kind==='forceCastle')continue;
-      const after=applyMove(stripped,move).state;
+      const after=afterSacrifice(stripped,move);
       const landed=after.board.findIndex(p=>p?.id===own.id);
       const king=after.board.findIndex(p=>p?.color===after.turn&&p.type==='k');
       if(landed!==move.to||landed===from||king<0||after.turn===state.turn)continue;
@@ -741,6 +750,16 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
   if (input.breakOwnShield) {
     const selected=shieldChoices(state).find(x=>wanted(x.move));
     if(!selected)return null;
+    if(isV4(state)){
+      // Đi như nước thường trên ván thật đã tiêu Khiên: thời tiết bốc thật, quân ẩn va chạm như mọi nước.
+      const from=selected.move.from;
+      const board=[...state.board];
+      board[from]=spend(board[from]!,'shield');
+      const played=playWeird({...state,board},{from:input.from,to:input.to,via:selected.move.kind,...(input.promotion&&{promotion:input.promotion})});
+      if(!played||played==='forbidden')return played;
+      const event={type:'labShieldSacrifice',piece:selected.piece,from:input.from,to:input.to} as const;
+      return {...played,events:[event,...played.events]};
+    }
     const next=advanceWeird(selected.state,selected.move);
     if(next.state.turn===state.turn||!weirdInCheck(next.state))return null;
     const event={type:'labShieldSacrifice',piece:selected.piece,from:input.from,to:input.to} as const;
@@ -958,11 +977,14 @@ function playReturn(state: WeirdState, input: ReturnInput): Played | null {
   const entry = state.resting?.find((r) => r.piece.id === input.returnId);
   const square = parseSquare(input.to);
   if (!entry || entry.piece.color !== state.turn || entry.left !== 0 || square === null || !returnSquares(state, entry.piece.id).includes(square)) return null;
-  const board = [...state.board];
-  board[square] = returned(entry.piece, square);
+  const landed = landReturned(state, entry.piece, square);
   const resting = state.resting!.filter((r) => r !== entry);
-  const events: WeirdEvent[] = [{ type: 'return', piece: entry.piece.id, square: input.to }];
-  const settled = sameTurn(state, { ...state, board, resting });
+  const events: WeirdEvent[] = [{ type: 'return', piece: entry.piece.id, square: input.to }, ...landed.events];
+  // Quân rơi hố ngay là một cái chết thật (C8).
+  const settled = sameTurn(state, {
+    ...state, board: landed.board, resting,
+    ...(landed.weather && { weather: landed.weather }), ...(landed.died && { halfmove: 0 }),
+  });
   return { state: settled.state, events: [...events, ...settled.events], notation: `[${ABILITY_INFO.rest.name} ${input.to}]` };
 }
 

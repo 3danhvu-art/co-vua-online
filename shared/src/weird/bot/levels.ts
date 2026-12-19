@@ -131,7 +131,7 @@ export function botFreeAction(view: WeirdState): BlessInput | ReturnInput | null
  * Tự phá Khiên (C12, ruleset 4): chỉ khi không còn nước thường và không còn hành động không tốn lượt nào (đã làm
  * hết ở botFreeAction), mà vẫn còn nước tự phá hợp lệ — để máy không đứng im ở thế luật coi là chưa hết nước.
  * Chọn nước có điểm evaluateWeirdBot cao nhất (chiếu hết thắng hẳn), giữ thứ tự khi bằng điểm.
- * Luật chỉ mở nước này ở ván không bài, không thời tiết (xem shieldChoices).
+ * Tính hợp lệ xét theo từng nước, kể cả khi ván có thời tiết hoặc bài (shieldChoices).
  */
 export function botShieldSacrifice(view: WeirdState): MoveInput | null {
   if (!isV4(view) || legalMoves(view).length > 0) return null;
@@ -214,7 +214,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
 
   if (!view.cards) {
     for (let free = botFreeAction(view); free && act(free); free = botFreeAction(view));
-    // Tự phá Khiên chỉ có ở ván không bài (shieldChoices): hết nước thường và hết hành động không tốn lượt mới dùng.
+    // Tự phá Khiên: hết nước thường và hết hành động không tốn lượt mới dùng.
     const sacrifice = botShieldSacrifice(view);
     if (sacrifice && act(sacrifice)) return { actions, candidates: [] };
     return { actions, candidates: pickCandidate(search(view, deadline).candidates, level, random) };
@@ -241,7 +241,12 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
   const baseUntil = options.length > 0 ? start + ms * BASE_SHARE : deadline;
   const base = search(view, baseUntil);
   const moves = pickCandidate(base.candidates, level, random);
-  if (options.length === 0) return { actions, candidates: moves };
+  /** Không đánh lá: đi nước; không còn nước nào thì tự phá Khiên. */
+  const noCard = (): BotTurn => {
+    const sacrifice = moves.length === 0 ? botShieldSacrifice(view) : null;
+    return sacrifice && act(sacrifice) ? { actions, candidates: [] } : { actions, candidates: moves };
+  };
+  if (options.length === 0) return noCard();
 
   /**
    * Đánh lá đã chọn (kèm nước giả nếu là Trợ Quân). Lá không tính nước: nước đi lấy từ `after` (tìm kiếm sau lá
@@ -297,7 +302,7 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
     if (value > bestValue) [chosen, bestValue] = [{ input, after: scored.after }, value];
   });
   const pick = chosen as { input: CardInput; after?: Candidate[] } | null;
-  return pick ? playCard(pick.input, pick.after) : { actions, candidates: moves };
+  return pick ? playCard(pick.input, pick.after) : noCard();
 }
 
 /** Chuỗi hành động một lượt của máy (nước đi cuối là ứng viên đầu khi lượt chưa kết thúc bằng lá / nước giả). */

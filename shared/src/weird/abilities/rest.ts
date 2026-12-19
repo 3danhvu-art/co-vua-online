@@ -1,6 +1,7 @@
 import { other, type Piece, rankOf, spend, type WeirdState } from '../board';
-import { inCheck } from '../moves';
+import { inCheck, type WeirdEvent } from '../moves';
 import { envOf } from '../weather/env';
+import { kill, type Tick } from '../weather/skills';
 
 /** Quân Nghỉ Cái Đã đang ở ngoài bàn: left = số lượt phe của chủ còn phải chờ (0 = đặt về được). */
 export type Resting = { piece: Piece; left: number };
@@ -22,6 +23,21 @@ export function returned(piece: Piece, square: number): Piece {
 }
 
 /**
+ * Đặt quân về ô square như một nước đi tới đó: ô Hố Sụt thì rơi ngay (Khiên đỡ được, Ban Phước tự kích hoạt khi chết),
+ * nhưng không kết thúc lượt. Các ô thời tiết khác chờ nhịp cuối lượt như nước thường.
+ */
+export function landReturned(state: WeirdState, piece: Piece, square: number) {
+  const board = [...state.board];
+  board[square] = returned(piece, square);
+  const events: WeirdEvent[] = [];
+  const hole = state.weather?.tiles.some((t) => t.skill === 'collapse' && t.squares.includes(square));
+  if (!hole || piece.snowFrozen) return { board, weather: state.weather, events, died: false };
+  const tick: Tick = { board, weather: state.weather!, events, died: false, ruleset: 4 };
+  kill(tick, square, 'fell');
+  return { board: tick.board, weather: tick.weather, events, died: tick.died };
+}
+
+/**
  * Ô đặt về được của quân đang nghỉ `id`: ô trống, không phải ô tường, trong 2 hàng sân nhà của chủ, đặt vào mà Vua mình không bị chiếu.
  * Như lá không tốn lượt, việc đặt về cũng không được tạo chiếu Vua địch (bên đặt còn nguyên nước đi, có thể ăn Vua).
  * Không xét left (playAction xét); không có quân đó thì rỗng.
@@ -37,9 +53,8 @@ export function returnSquares(state: WeirdState, id: string): number[] {
     for (let file = 0; file < 8; file++) {
       const square = rank * 8 + file;
       if (state.board[square] || walls.has(square)) continue;
-      const board = [...state.board];
-      board[square] = returned(entry.piece, square);
-      const env = envOf({ ...state, board });
+      const { board, weather } = landReturned(state, entry.piece, square);
+      const env = envOf({ ...state, board, weather });
       if (inCheck(board, color, env) || inCheck(board, other(color), env)) continue;
       out.push(square);
     }

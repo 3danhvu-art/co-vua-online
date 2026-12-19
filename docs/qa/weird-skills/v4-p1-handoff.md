@@ -125,7 +125,7 @@ Là những chỗ spec chưa nói, người điều phối đã chốt trong lú
 ### Nghỉ Cái Đã
 
 - **Cách đếm lượt nghỉ (T7).** "Nghỉ N lượt" = bỏ qua N lượt phe của chủ, được về từ lượt thứ N+1.
-- **Ô quay về (T7).** Không được chiếu Vua đối phương (như thẻ miễn phí); khi Vua mình đang bị chiếu, phải chặn chiếu. Không đặt lên ô tường. Ô bẫy/nguy hiểm vẫn được, hiệu ứng khi đặt xử như nước đi thường.
+- **Ô quay về (T7).** Không được chiếu Vua đối phương (như thẻ miễn phí); khi Vua mình đang bị chiếu, phải chặn chiếu. Không đặt lên ô tường. Ô Hố Sụt: quân rơi ngay khi đặt về (Khiên đỡ được và hố được lấp, Ban Phước tự kích hoạt khi chết), lượt không tự kết thúc (`landReturned` trong `abilities/rest.ts`). Các ô thời tiết khác chờ nhịp cuối lượt; phơi lạnh cho quân đang dính Tuyết khi đặt về ô lạnh chưa được tính (giai đoạn 2).
 - **Giữ nguyên trạng thái (T7).** Quân về giữ trạng thái xấu (cháy, choáng...). Nghỉ không phải tẩy. Cái giá: Vũ chỉnh nếu muốn tẩy.
 
 ### Trinh Thám
@@ -151,10 +151,18 @@ Không có quyết định riêng ngoài các mục ở Dịch Chuyển và Ban 
 
 Người điều phối chốt sau lần duyệt cả nhánh. Cần Vũ/QA xem.
 
-- **Con Bạc công khai từ nước 1, như Trinh Thám.** `newWeirdGame` (ruleset 4) thêm `gambler` vào `shown` ngay đầu ván. Lý do: Con Bạc thay hẳn cách đi; nếu ẩn, góc nhìn đối thủ coi quân đó là loại quân gốc nên báo chiếu ma và thiếu nước (ví dụ: Xe e4 Con Bạc chưa có kết quả, Vua đen e8 thật ra đi được e7 nhưng góc nhìn Đen báo không). Hàng chờ và bộ đếm của Con Bạc vì vậy cũng công khai (roll vốn công khai); giao diện hiện hàng chờ cho cả đối thủ. Phần che `gamble`/`gambleTurns` trong `view.ts` vẫn giữ cho thế dựng tay chưa lộ. Cái giá nếu sai: Vũ có thể muốn ẩn, khi đó cần che hình học nước đi trong góc nhìn.
-- **Tự phá Khiên (C12, `breakOwnShield`) giữ ở luật 4 và chơi được.** Luật vốn coi đây là lối thoát (không hết nước, không chiếu hết, không lên ngôi Struggle) mà chưa ai đi được. Nay: bot đi nước này khi không còn nước thường và không còn hành động không tốn lượt nào (`botShieldSacrifice` trong `bot/levels.ts`); giao diện hiện nút "Tự phá Khiên: ô→ô" khi chọn quân mang Khiên có nước như vậy ở lượt mình, bấm gửi `{ from, to, via, breakOwnShield: true }` qua `onMove`. **Điều kiện có sẵn từ QA, giữ nguyên:** nước tự phá chỉ có ở ván không bài, không thời tiết, không Dịch Bệnh/Lỗ Sâu và không dở nước phụ (`shieldChoices` trong `game.ts`). Cái giá nếu sai: Vũ có thể bỏ luật này.
+- **Tự phá Khiên (C12, `breakOwnShield`) giữ ở luật 4 và chơi được, xét theo từng nước** (đề xuất của Dot). Thời tiết và bài không khoá cả ván: mỗi nước được thử trên thế đã tiêu Khiên, cộng phần thời tiết đã công khai, và chỉ mở khi quân còn sống ở ô đích và đang chiếu. Ván có bài chỉ xét trên góc nhìn của bên đi; Vua địch khuất trong sương hoặc không chắc vị trí (Lượt Ma) thì không mở. Khi đi, nước xử như nước thường: thời tiết bốc thật, va quân ẩn thì dừng trước quân đó, mất lượt **và mất Khiên** (cần Vũ xác nhận). Vẫn không mở ở phần thử Dịch Bệnh/Lỗ Sâu, khi dở nước phụ, đang Lượt Ma hoặc chờ phục sinh. Bot dùng khi không còn nước và không đánh lá; giao diện có nút "Tự phá Khiên: ô→ô". Luật cũ giữ nguyên điều kiện của QA.
 - **Bước hồi phục Khiên của quân Con Bạc không tiêu kết quả chờ.** Bước dấu cộng sau khi Khiên đỡ không đi bằng xúc xắc, nên hàng chờ giữ nguyên (`applyMove`, `applyBump`).
 - **Một điều kiện chung cho hành động không tốn lượt.** `freeActionAllowed` (`moves.ts`) dùng cho cả `playBless`/`playReturn` và `blessCanAct`/`returnCanAct`: bác khi ván đã thua vì thời tiết, đang chờ ô phục sinh, đang Lượt Ma, dở nước phụ Force Castle, cổng đang giữ. Kết cục khác (chiếu hết, hoà) vẫn do `weirdStatus` xét.
+
+## Chờ Vũ chốt (chưa được duyệt)
+
+Mã hiện tại chạy theo cột "Đang làm" để thử được; đây **không** phải luật đã chốt.
+
+| Câu hỏi | Đang làm | Nếu đổi |
+| --- | --- | --- |
+| Dịch Chuyển có giới hạn một lần mỗi ván không? Dòng spec không nêu giới hạn; giới hạn đến từ kế hoạch. | Một lần/ván (dùng xong là tiêu) | Bỏ `spend` của Dịch Chuyển và sửa test |
+| Con Bạc và hàng chờ có công khai từ đầu ván không? Spec chỉ nêu Trinh Thám công khai. | Công khai, vì nếu ẩn thì góc nhìn đối thủ báo chiếu ma và thiếu nước | Phải che hình học nước đi trong góc nhìn (`view.ts`) |
 
 ## Trước khi bật ruleset 4 (giai đoạn 3)
 
@@ -164,7 +172,6 @@ Người điều phối chốt sau lần duyệt cả nhánh. Cần Vũ/QA xem.
 - [ ] `cardsCanAct` và các hành động không tốn lượt phải nhất quán (C4): một hành động miễn phí mở được nước thì không được báo hết nước, và ngược lại.
 - [ ] Dịch các chuỗi chưa phải tiếng Việt (gợi ý kỹ năng mới, Khiên luật 4, nút "Tự phá Khiên").
 - [ ] Khiên đỡ Đá Đè trước khi Đá Lở rời `thirdTrial` lên lịch thật (giai đoạn 2).
-- [ ] Nếu bật bài hoặc thời tiết cùng luật 4: quyết định có mở nước tự phá Khiên ở các ván đó không (hiện bị tắt, xem "Phán quyết cuối").
 
 ## Việc còn mở
 
