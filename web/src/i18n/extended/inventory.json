@@ -3439,8 +3439,8 @@
     ]
   },
   {
-    "id": "x42ab912676fb",
-    "source": "Chinh phục chuỗi Puzzle bất bại tăng dần Elo từ 400 đến 1900 và hoàn thành các chặng Khai cuộc Trắng, Phòng thủ Đen, Tàn cuộc cơ bản.",
+    "id": "x6d27d5427c7d",
+    "source": "Học 18 bài qua 5 chương, từ Luật FIDE tới Tàn cuộc, và leo chuỗi 26 Puzzle từ 450 đến 1850 Elo.",
     "locations": [
       "web/src/events/data.ts:293"
     ]

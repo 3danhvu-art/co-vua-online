@@ -3,8 +3,6 @@ import { expect, test } from '@playwright/test';
 const events = [
   { id: 'sun-moon-launch', cover: '01-sun-moon', skin: 'sun-moon-goddess' },
   { id: 'horrorfic-night', cover: '02-horrorfic', skin: 'horrorfic-chess' },
-  { id: 'weird-mastery', cover: '03-weird', skin: null },
-  { id: 'puzzle-course-sprint', cover: '04-puzzle', skin: null },
 ] as const;
 
 for (const [size, theme] of [
@@ -43,6 +41,23 @@ for (const [size, theme] of [
       await expect(experience.getByRole('link', { name: 'Đăng nhập', exact: true }).first()).toBeVisible();
       await expect(experience.getByRole('button', { name: /Quay ·/ })).toHaveCount(0);
     }
+  });
+}
+
+for (const size of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+  test(`permanent event pages fit without sideways scroll at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.addInitScript(() => localStorage.setItem('wc-locale', 'vi'));
+    await page.goto('/events/weird-mastery');
+    const tower = page.getByRole('region', { name: 'Tháp Thử thách' });
+    await expect(tower.getByRole('list', { name: 'Các tầng' }).getByRole('button')).toHaveCount(12);
+    await expect(tower.getByRole('gridcell')).toHaveCount(64);
+    await expect(page.locator('.wcev-detail-stage img.wcev-cover-img')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.goto('/events/puzzle-course-sprint');
+    const book = page.getByRole('region', { name: 'Sổ tay Học viện' });
+    await expect(book.getByRole('link', { name: 'Học tiếp →' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });
 }
 
@@ -133,12 +148,10 @@ for (const [width, locale, theme] of [
 const treatments = [
   {id: 'sun-moon-launch', effect: 'wcex-orbit', light: 'rgb(255, 248, 226)', dark: 'rgb(14, 22, 43)'},
   {id: 'horrorfic-night', effect: 'wcex-ember', light: 'rgb(242, 233, 214)', dark: 'rgb(21, 29, 44)'},
-  {id: 'weird-mastery', effect: 'wcex-deck', light: 'rgb(246, 240, 251)', dark: 'rgb(33, 25, 47)'},
-  {id: 'puzzle-course-sprint', effect: 'wcex-solved-grid', light: 'rgb(239, 246, 235)', dark: 'rgb(23, 38, 32)'},
 ] as const;
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`the four event palettes distinguish sections, active controls and cues in ${theme}`, async ({page}) => {
+  test(`the timed event palettes distinguish sections, active controls and cues in ${theme}`, async ({page}) => {
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.addInitScript((mode) => {
       localStorage.setItem('wc-locale', 'vi');
@@ -196,7 +209,7 @@ test('reduced motion keeps the visual mark and real practice feedback without an
   await expect(page.locator('[data-cue=reward]')).toHaveCount(0);
 });
 
-test('all four events show five distinct activity illustrations, with motion only on the selected tab', async ({page}) => {
+test('the timed events show five distinct activity illustrations, with motion only on the selected tab', async ({page}) => {
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.addInitScript(() => {
     localStorage.setItem('wc-locale','vi');
@@ -240,7 +253,7 @@ test('all four events show five distinct activity illustrations, with motion onl
       await expect(page.locator('.wcex-activity-title')).toHaveText(name);
     }
   }
-  expect(environments.size).toBe(4);
+  expect(environments.size).toBe(events.length);
 });
 
 test('compact activity artwork fits a 320 px phone and keeps a still illustration with reduced motion', async ({page}) => {
@@ -249,7 +262,7 @@ test('compact activity artwork fits a 320 px phone and keeps a still illustratio
   await page.goto('/settings');
   await page.getByRole('radio', {name:'Giảm tối đa'}).check();
   await expect(page.locator('html')).toHaveAttribute('data-motion','reduce');
-  await page.goto('/events/puzzle-course-sprint');
+  await page.goto('/events/horrorfic-night');
   for (const button of await page.locator('.wcex-tabs .wcex-tab').all()) {
     await expect(button.locator('.wcex-tab-art svg')).toBeVisible();
     await expect(button.locator('.wcex-art-motion')).toHaveCSS('animation-name','none');
