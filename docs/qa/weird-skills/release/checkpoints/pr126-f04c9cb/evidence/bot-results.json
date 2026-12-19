@@ -1,0 +1,417 @@
+{
+  "chromium": "138.0.7204.0",
+  "rows": [
+    {
+      "kind": "bless",
+      "side": "w",
+      "mode": "good",
+      "start": {
+        "fen": "k7/8/8/8/8/8/5RPP/r6K w - - 0 1",
+        "side": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": true
+        },
+        "boardMoves": 0
+      },
+      "result": {
+        "actions": [
+          {
+            "bless": "g2"
+          },
+          {
+            "from": "f2",
+            "to": "f1",
+            "via": "normal"
+          }
+        ],
+        "turn": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "bless",
+      "side": "w",
+      "mode": "empty",
+      "start": {
+        "fen": "k7/8/8/8/8/8/5RPP/r6K w - - 0 1",
+        "side": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": true
+        },
+        "boardMoves": 0
+      },
+      "result": {
+        "actions": [
+          {
+            "bless": "g2"
+          },
+          {
+            "from": "f2",
+            "to": "f1",
+            "via": "normal"
+          }
+        ],
+        "turn": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "bless",
+      "side": "b",
+      "mode": "good",
+      "start": {
+        "fen": "R6k/5rpp/8/8/8/8/8/K7 b - - 0 1",
+        "side": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": true
+        },
+        "boardMoves": 0
+      },
+      "result": {
+        "actions": [
+          {
+            "bless": "g7"
+          },
+          {
+            "from": "f7",
+            "to": "f8",
+            "via": "normal"
+          }
+        ],
+        "turn": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "bless",
+      "side": "b",
+      "mode": "empty",
+      "start": {
+        "fen": "R6k/5rpp/8/8/8/8/8/K7 b - - 0 1",
+        "side": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": true
+        },
+        "boardMoves": 0
+      },
+      "result": {
+        "actions": [
+          {
+            "bless": "g7"
+          },
+          {
+            "from": "f7",
+            "to": "f8",
+            "via": "normal"
+          }
+        ],
+        "turn": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "return",
+      "side": "w",
+      "mode": "good",
+      "start": {
+        "fen": "k7/8/8/8/8/8/5q2/7K w - - 0 1",
+        "side": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        },
+        "boardMoves": 0
+      },
+      "result": {
+        "actions": [
+          {
+            "returnId": "g1",
+            "to": "d2"
+          },
+          {
+            "from": "d2",
+            "to": "b1",
+            "via": "normal"
+          }
+        ],
+        "turn": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "return",
+      "side": "w",
+      "mode": "empty",
+      "start": {
+        "fen": "k7/8/8/8/8/8/5q2/7K w - - 0 1",
+        "side": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        },
+        "boardMoves": 0
+      },
+      "result": {
+        "actions": [
+          {
+            "returnId": "g1",
+            "to": "d2"
+          },
+          {
+            "from": "d2",
+            "to": "e4",
+            "via": "normal"
+          }
+        ],
+        "turn": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "return",
+      "side": "b",
+      "mode": "good",
+      "start": {
+        "fen": "7k/5Q2/8/8/8/8/8/K7 b - - 0 1",
+        "side": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        },
+        "boardMoves": 0
+      },
+      "result": {
+        "actions": [
+          {
+            "returnId": "g8",
+            "to": "d7"
+          },
+          {
+            "from": "d7",
+            "to": "e5",
+            "via": "normal"
+          }
+        ],
+        "turn": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "return",
+      "side": "b",
+      "mode": "empty",
+      "start": {
+        "fen": "7k/5Q2/8/8/8/8/8/K7 b - - 0 1",
+        "side": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        },
+        "boardMoves": 0
+      },
+      "result": {
+        "actions": [
+          {
+            "returnId": "g8",
+            "to": "d7"
+          },
+          {
+            "from": "d7",
+            "to": "e5",
+            "via": "normal"
+          }
+        ],
+        "turn": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "ordinary",
+      "side": "w",
+      "mode": "good",
+      "start": {
+        "fen": "k7/7p/8/8/8/8/P7/7K w - - 0 1",
+        "side": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        },
+        "boardMoves": 5
+      },
+      "result": {
+        "actions": [
+          {
+            "from": "h1",
+            "to": "g2",
+            "via": "normal"
+          }
+        ],
+        "turn": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "ordinary",
+      "side": "w",
+      "mode": "empty",
+      "start": {
+        "fen": "k7/7p/8/8/8/8/P7/7K w - - 0 1",
+        "side": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        },
+        "boardMoves": 5
+      },
+      "result": {
+        "actions": [
+          {
+            "from": "a2",
+            "to": "a4",
+            "via": "double"
+          }
+        ],
+        "turn": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "ordinary",
+      "side": "b",
+      "mode": "good",
+      "start": {
+        "fen": "7k/p7/8/8/8/8/7P/K7 b - - 0 1",
+        "side": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        },
+        "boardMoves": 5
+      },
+      "result": {
+        "actions": [
+          {
+            "from": "a7",
+            "to": "a6",
+            "via": "normal"
+          }
+        ],
+        "turn": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    },
+    {
+      "kind": "ordinary",
+      "side": "b",
+      "mode": "empty",
+      "start": {
+        "fen": "7k/p7/8/8/8/8/7P/K7 b - - 0 1",
+        "side": "b",
+        "status": {
+          "over": false,
+          "turn": "b",
+          "check": false
+        },
+        "boardMoves": 5
+      },
+      "result": {
+        "actions": [
+          {
+            "from": "a7",
+            "to": "a5",
+            "via": "double"
+          }
+        ],
+        "turn": "w",
+        "status": {
+          "over": false,
+          "turn": "w",
+          "check": false
+        }
+      },
+      "thinking": "idle",
+      "errors": []
+    }
+  ]
+}

@@ -47,3 +47,5 @@ SPRITE chết của Trợ Quân lộ loại quân khi cải trang nằm ngoài s
 [PR #126 @4497584, kết quả kiểm trước merge](checkpoints/pr126-p1/README.md): CI đạt trên cây ghép; 5.000 ván dựng + hồi quy save, bảo hộ và thời tiết. Chưa duyệt merge; xem lỗi Nghỉ Cái Đã × Hố Sụt, bot dự phòng và quyết định Tự phá Khiên.
 
 [Kiểm lại PR #126 @1188eba trên main fc43ee2](checkpoints/pr126-p1-retest-1188eba/README.md): ba lỗi đã sửa; đủ điều kiện kỹ thuật để merge mã đang tắt, chưa duyệt ba quyết định hay phát hành luật 4.
+
+[Kiểm ba phán quyết mới @f04c9cb, CI trên dfac33b](checkpoints/pr126-f04c9cb/README.md): giữ PR do hai ca ngưỡng lộ Con Bạc; tách cửa trước bật v4 ở ván có bài.

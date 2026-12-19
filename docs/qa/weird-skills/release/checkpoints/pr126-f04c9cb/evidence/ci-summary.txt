@@ -1,0 +1,18 @@
+2026-12-19T08:19:42.3105694Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +dfac33be772c21dc4b0a48c12d3b7dee75406f55:refs/remotes/pull/126/merge
+2026-12-19T08:19:44.0353547Z  * [new ref]         dfac33be772c21dc4b0a48c12d3b7dee75406f55 -> pull/126/merge
+2026-12-19T08:19:44.5360026Z dfac33be772c21dc4b0a48c12d3b7dee75406f55
+2026-12-19T08:19:55.5269733Z > shared@0.0.0 build
+2026-12-19T08:19:55.9271086Z > server@0.0.0 build
+2026-12-19T08:19:56.2313433Z > web@0.0.0 prebuild
+2026-12-19T08:19:56.3009625Z > web@0.0.0 build
+2026-12-19T08:19:59.3911624Z > shared@0.0.0 test
+2026-12-19T08:21:51.2672513Z  Test Files  59 passed (59)
+2026-12-19T08:21:51.2678425Z       Tests  917 passed (917)
+2026-12-19T08:21:51.2906247Z > server@0.0.0 test
+2026-12-19T08:21:54.6888548Z  Test Files  11 passed (11)
+2026-12-19T08:21:54.6889421Z       Tests  92 passed (92)
+2026-12-19T08:21:54.7091604Z > web@0.0.0 test
+2026-12-19T08:23:16.6431822Z  Test Files  113 passed (113)
+2026-12-19T08:23:16.6439608Z       Tests  1123 passed (1123)
+2026-12-19T08:23:32.9234589Z > web@0.0.0 test:e2e
+2026-12-19T08:24:46.1018308Z   11 passed (1.2m)

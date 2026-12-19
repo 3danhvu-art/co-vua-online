@@ -1,0 +1,670 @@
+{
+  "head": "f04c9cbf37cf056b7125dc5746e40bcaf343ca71",
+  "merge": "dfac33be772c21dc4b0a48c12d3b7dee75406f55",
+  "rows": [
+    {
+      "class": "asserted",
+      "color": "w",
+      "surface": "blocked-a6",
+      "fen": "R7/8/n7/8/7k/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a8",
+        "to": "a4",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "a6",
+      "hidden": true,
+      "expected": "forbidden; same entire state",
+      "actual": "forbidden",
+      "turn": "w",
+      "spent": false,
+      "halfmove": 97,
+      "check": false,
+      "sameState": true,
+      "inputImmutable": true,
+      "events": [],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "w",
+      "surface": "blocked-a6",
+      "fen": "R7/8/n7/8/7k/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a8",
+        "to": "a4"
+      },
+      "listedSelfBreak": true,
+      "block": "a6",
+      "hidden": true,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "b",
+      "spent": false,
+      "halfmove": 98,
+      "check": false,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "move",
+          "piece": "a8",
+          "from": "a8",
+          "to": "a7",
+          "kind": "normal"
+        },
+        {
+          "type": "bump",
+          "piece": "a8",
+          "at": "a7",
+          "by": "a6"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "w",
+      "surface": "blocked-a7",
+      "fen": "R7/n7/8/8/7k/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a8",
+        "to": "a4",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "a7",
+      "hidden": true,
+      "expected": "forbidden; same entire state",
+      "actual": "forbidden",
+      "turn": "w",
+      "spent": false,
+      "halfmove": 97,
+      "check": false,
+      "sameState": true,
+      "inputImmutable": true,
+      "events": [],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "w",
+      "surface": "blocked-a7",
+      "fen": "R7/n7/8/8/7k/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a8",
+        "to": "a4"
+      },
+      "listedSelfBreak": true,
+      "block": "a7",
+      "hidden": true,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "b",
+      "spent": false,
+      "halfmove": 98,
+      "check": false,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "bump",
+          "piece": "a8",
+          "at": "a8",
+          "by": "a7"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "w",
+      "surface": "unblocked",
+      "fen": "R7/8/1n6/8/7k/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a8",
+        "to": "a4",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "b6",
+      "hidden": true,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "b",
+      "spent": true,
+      "halfmove": 98,
+      "check": true,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "labShieldSacrifice",
+          "piece": "a8",
+          "from": "a8",
+          "to": "a4"
+        },
+        {
+          "type": "move",
+          "piece": "a8",
+          "from": "a8",
+          "to": "a4",
+          "kind": "normal"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "w",
+      "surface": "unblocked",
+      "fen": "R7/8/1n6/8/7k/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a8",
+        "to": "a4"
+      },
+      "listedSelfBreak": true,
+      "block": "b6",
+      "hidden": true,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "b",
+      "spent": false,
+      "halfmove": 98,
+      "check": true,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "move",
+          "piece": "a8",
+          "from": "a8",
+          "to": "a4",
+          "kind": "normal"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "w",
+      "surface": "clear-visible",
+      "fen": "R7/8/1n6/8/7k/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a8",
+        "to": "a4",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "b6",
+      "hidden": false,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "b",
+      "spent": true,
+      "halfmove": 98,
+      "check": true,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "labShieldSacrifice",
+          "piece": "a8",
+          "from": "a8",
+          "to": "a4"
+        },
+        {
+          "type": "move",
+          "piece": "a8",
+          "from": "a8",
+          "to": "a4",
+          "kind": "normal"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "w",
+      "surface": "clear-visible",
+      "fen": "R7/8/1n6/8/7k/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a8",
+        "to": "a4"
+      },
+      "listedSelfBreak": true,
+      "block": "b6",
+      "hidden": false,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "b",
+      "spent": false,
+      "halfmove": 98,
+      "check": true,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "move",
+          "piece": "a8",
+          "from": "a8",
+          "to": "a4",
+          "kind": "normal"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "diagnostic-checkray-not-move-blocker",
+      "color": "w",
+      "surface": "checkray-only",
+      "fen": "6R1/8/n7/8/k7/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "g8",
+        "to": "a8",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "a6",
+      "hidden": true,
+      "expected": "diagnostic only",
+      "actual": "accepted",
+      "turn": "b",
+      "spent": true,
+      "halfmove": 98,
+      "check": false,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "labShieldSacrifice",
+          "piece": "g8",
+          "from": "g8",
+          "to": "a8"
+        },
+        {
+          "type": "move",
+          "piece": "g8",
+          "from": "g8",
+          "to": "a8",
+          "kind": "normal"
+        }
+      ],
+      "ok": null
+    },
+    {
+      "class": "diagnostic-checkray-not-move-blocker",
+      "color": "w",
+      "surface": "checkray-only",
+      "fen": "6R1/8/n7/8/k7/8/8/4K3 w - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "g8",
+        "to": "a8"
+      },
+      "listedSelfBreak": true,
+      "block": "a6",
+      "hidden": true,
+      "expected": "diagnostic only",
+      "actual": "accepted",
+      "turn": "b",
+      "spent": false,
+      "halfmove": 98,
+      "check": false,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "move",
+          "piece": "g8",
+          "from": "g8",
+          "to": "a8",
+          "kind": "normal"
+        }
+      ],
+      "ok": null
+    },
+    {
+      "class": "asserted",
+      "color": "b",
+      "surface": "blocked-a6",
+      "fen": "4k3/8/8/7K/8/N7/8/r7 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a1",
+        "to": "a5",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "a3",
+      "hidden": true,
+      "expected": "forbidden; same entire state",
+      "actual": "forbidden",
+      "turn": "b",
+      "spent": false,
+      "halfmove": 97,
+      "check": false,
+      "sameState": true,
+      "inputImmutable": true,
+      "events": [],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "b",
+      "surface": "blocked-a6",
+      "fen": "4k3/8/8/7K/8/N7/8/r7 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a1",
+        "to": "a5"
+      },
+      "listedSelfBreak": true,
+      "block": "a3",
+      "hidden": true,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "w",
+      "spent": false,
+      "halfmove": 98,
+      "check": false,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "move",
+          "piece": "a1",
+          "from": "a1",
+          "to": "a2",
+          "kind": "normal"
+        },
+        {
+          "type": "bump",
+          "piece": "a1",
+          "at": "a2",
+          "by": "a3"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "b",
+      "surface": "blocked-a7",
+      "fen": "4k3/8/8/7K/8/8/N7/r7 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a1",
+        "to": "a5",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "a2",
+      "hidden": true,
+      "expected": "forbidden; same entire state",
+      "actual": "forbidden",
+      "turn": "b",
+      "spent": false,
+      "halfmove": 97,
+      "check": false,
+      "sameState": true,
+      "inputImmutable": true,
+      "events": [],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "b",
+      "surface": "blocked-a7",
+      "fen": "4k3/8/8/7K/8/8/N7/r7 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a1",
+        "to": "a5"
+      },
+      "listedSelfBreak": true,
+      "block": "a2",
+      "hidden": true,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "w",
+      "spent": false,
+      "halfmove": 98,
+      "check": false,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "bump",
+          "piece": "a1",
+          "at": "a1",
+          "by": "a2"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "b",
+      "surface": "unblocked",
+      "fen": "4k3/8/8/7K/8/1N6/8/r7 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a1",
+        "to": "a5",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "b3",
+      "hidden": true,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "w",
+      "spent": true,
+      "halfmove": 98,
+      "check": true,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "labShieldSacrifice",
+          "piece": "a1",
+          "from": "a1",
+          "to": "a5"
+        },
+        {
+          "type": "move",
+          "piece": "a1",
+          "from": "a1",
+          "to": "a5",
+          "kind": "normal"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "b",
+      "surface": "unblocked",
+      "fen": "4k3/8/8/7K/8/1N6/8/r7 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a1",
+        "to": "a5"
+      },
+      "listedSelfBreak": true,
+      "block": "b3",
+      "hidden": true,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "w",
+      "spent": false,
+      "halfmove": 98,
+      "check": true,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "move",
+          "piece": "a1",
+          "from": "a1",
+          "to": "a5",
+          "kind": "normal"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "b",
+      "surface": "clear-visible",
+      "fen": "4k3/8/8/7K/8/1N6/8/r7 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a1",
+        "to": "a5",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "b3",
+      "hidden": false,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "w",
+      "spent": true,
+      "halfmove": 98,
+      "check": true,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "labShieldSacrifice",
+          "piece": "a1",
+          "from": "a1",
+          "to": "a5"
+        },
+        {
+          "type": "move",
+          "piece": "a1",
+          "from": "a1",
+          "to": "a5",
+          "kind": "normal"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "asserted",
+      "color": "b",
+      "surface": "clear-visible",
+      "fen": "4k3/8/8/7K/8/1N6/8/r7 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "a1",
+        "to": "a5"
+      },
+      "listedSelfBreak": true,
+      "block": "b3",
+      "hidden": false,
+      "expected": "accept, handoff; consume shield only on self-break",
+      "actual": "accepted",
+      "turn": "w",
+      "spent": false,
+      "halfmove": 98,
+      "check": true,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "move",
+          "piece": "a1",
+          "from": "a1",
+          "to": "a5",
+          "kind": "normal"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "class": "diagnostic-checkray-not-move-blocker",
+      "color": "b",
+      "surface": "checkray-only",
+      "fen": "4k3/8/8/K7/8/N7/8/6r1 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "g1",
+        "to": "a1",
+        "breakOwnShield": true
+      },
+      "listedSelfBreak": true,
+      "block": "a3",
+      "hidden": true,
+      "expected": "diagnostic only",
+      "actual": "accepted",
+      "turn": "w",
+      "spent": true,
+      "halfmove": 98,
+      "check": false,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "labShieldSacrifice",
+          "piece": "g1",
+          "from": "g1",
+          "to": "a1"
+        },
+        {
+          "type": "move",
+          "piece": "g1",
+          "from": "g1",
+          "to": "a1",
+          "kind": "normal"
+        }
+      ],
+      "ok": null
+    },
+    {
+      "class": "diagnostic-checkray-not-move-blocker",
+      "color": "b",
+      "surface": "checkray-only",
+      "fen": "4k3/8/8/K7/8/N7/8/6r1 b - - 97 25",
+      "seed": 7,
+      "action": {
+        "from": "g1",
+        "to": "a1"
+      },
+      "listedSelfBreak": true,
+      "block": "a3",
+      "hidden": true,
+      "expected": "diagnostic only",
+      "actual": "accepted",
+      "turn": "w",
+      "spent": false,
+      "halfmove": 98,
+      "check": false,
+      "sameState": false,
+      "inputImmutable": true,
+      "events": [
+        {
+          "type": "move",
+          "piece": "g1",
+          "from": "g1",
+          "to": "a1",
+          "kind": "normal"
+        }
+      ],
+      "ok": null
+    }
+  ]
+}

@@ -1,0 +1,614 @@
+[
+  {
+    "id": "castle-v2-before",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "f54386073102c18ebb6e7f6a234e1b56496748a1641e81f081bd63197d5f2ddc",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "7265b875feb0d1730ead43d3408195fb5ab0827b46bd185a737c447c51446c3b",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "move": {
+        "from": "a1",
+        "to": "b1",
+        "via": "normal"
+      },
+      "turn": "w",
+      "n": 8
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "f54386073102c18ebb6e7f6a234e1b56496748a1641e81f081bd63197d5f2ddc",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "7265b875feb0d1730ead43d3408195fb5ab0827b46bd185a737c447c51446c3b",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "move": {
+        "from": "a1",
+        "to": "b1",
+        "via": "normal"
+      },
+      "turn": "w",
+      "n": 8
+    }
+  },
+  {
+    "id": "castle-v2-pending",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "bcd33e64149fb2614cd2ed0e79e4da96ab10cd1d9fa7c11a3ceb553509938785",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "7265b875feb0d1730ead43d3408195fb5ab0827b46bd185a737c447c51446c3b",
+        "castling": "5a883a91b0e0b09fb544c721c49082e554879ff38092b02c1369203945d868f9",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+        "halfmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "fullmove": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "move": {
+        "from": "d1",
+        "to": "e1",
+        "via": "normal"
+      },
+      "turn": "w",
+      "n": 9
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "bcd33e64149fb2614cd2ed0e79e4da96ab10cd1d9fa7c11a3ceb553509938785",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "7265b875feb0d1730ead43d3408195fb5ab0827b46bd185a737c447c51446c3b",
+        "castling": "5a883a91b0e0b09fb544c721c49082e554879ff38092b02c1369203945d868f9",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+        "halfmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "fullmove": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "move": {
+        "from": "d1",
+        "to": "e1",
+        "via": "normal"
+      },
+      "turn": "w",
+      "n": 9
+    }
+  },
+  {
+    "id": "castle-v2-pass",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "bcd33e64149fb2614cd2ed0e79e4da96ab10cd1d9fa7c11a3ceb553509938785",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "5a883a91b0e0b09fb544c721c49082e554879ff38092b02c1369203945d868f9",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "fullmove": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "move": {
+        "from": "h4",
+        "to": "h3",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 10
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "bcd33e64149fb2614cd2ed0e79e4da96ab10cd1d9fa7c11a3ceb553509938785",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "5a883a91b0e0b09fb544c721c49082e554879ff38092b02c1369203945d868f9",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "fullmove": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "weather": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "move": {
+        "from": "h4",
+        "to": "h3",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 10
+    }
+  },
+  {
+    "id": "ice-v3-7",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "fd30cd9bd55ab697fda88fc561710a1e3e7c3968e0899612328003af071b67e5",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "a0bad0c190aea9c20cb7cdda501340a94b6ed8707c66b2e91c7619d7b6add53b",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
+        "weather": "30dc9be00475d9af9736a784c1445620b83a8bb5d8645f74a4407d5fdbcd628d"
+      },
+      "move": {
+        "from": "e4",
+        "to": "e3",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 19
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "fd30cd9bd55ab697fda88fc561710a1e3e7c3968e0899612328003af071b67e5",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "a0bad0c190aea9c20cb7cdda501340a94b6ed8707c66b2e91c7619d7b6add53b",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
+        "weather": "30dc9be00475d9af9736a784c1445620b83a8bb5d8645f74a4407d5fdbcd628d"
+      },
+      "move": {
+        "from": "e4",
+        "to": "e3",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 19
+    }
+  },
+  {
+    "id": "ice-v3-8",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "5060df08f563178f74c15099625c3d4b58067bcd4b6a021a16cb544154708494",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "a0bad0c190aea9c20cb7cdda501340a94b6ed8707c66b2e91c7619d7b6add53b",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+        "weather": "c50145a61e946eacfc2b8a1dfa430ed02078752e12b3a57148e71997e9a8165a"
+      },
+      "move": {
+        "from": "c5",
+        "to": "c4",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 23
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "5060df08f563178f74c15099625c3d4b58067bcd4b6a021a16cb544154708494",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "a0bad0c190aea9c20cb7cdda501340a94b6ed8707c66b2e91c7619d7b6add53b",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+        "weather": "c50145a61e946eacfc2b8a1dfa430ed02078752e12b3a57148e71997e9a8165a"
+      },
+      "move": {
+        "from": "c5",
+        "to": "c4",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 23
+    }
+  },
+  {
+    "id": "ice-v3-9",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "38ad7e5efcee49da15e5087526ae8ced05e26109eb5109eb5980937f8f9afad2",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "a0bad0c190aea9c20cb7cdda501340a94b6ed8707c66b2e91c7619d7b6add53b",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
+        "weather": "58708e67aefa6d5a53ede77c27a1444197240fdf64e2b73d5d3ffdf8379a694c"
+      },
+      "move": {
+        "from": "c4",
+        "to": "c3",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 29
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "38ad7e5efcee49da15e5087526ae8ced05e26109eb5109eb5980937f8f9afad2",
+        "cards": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "a0bad0c190aea9c20cb7cdda501340a94b6ed8707c66b2e91c7619d7b6add53b",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
+        "weather": "58708e67aefa6d5a53ede77c27a1444197240fdf64e2b73d5d3ffdf8379a694c"
+      },
+      "move": {
+        "from": "c4",
+        "to": "c3",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 29
+    }
+  },
+  {
+    "id": "fog-r2-0",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "f16d132bab6c09baa108513ab3f07ac73532be0286c8fa1d6842200edbfc8ead",
+        "cards": "63582815b5f5ceaeb71384feb861159c4d3702050ea3cbd795f810f3163e9e34",
+        "turn": "7265b875feb0d1730ead43d3408195fb5ab0827b46bd185a737c447c51446c3b",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "weather": "3738d878afa92790d3a9d39264a1a69781da94e0fe53967d6f75a8f7a8ca7422"
+      },
+      "move": {
+        "from": "b1",
+        "to": "c3",
+        "via": "normal"
+      },
+      "turn": "w",
+      "n": 0,
+      "hand": [
+        "fog",
+        "shiftTile",
+        "reinforce"
+      ],
+      "energy": 0
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "f16d132bab6c09baa108513ab3f07ac73532be0286c8fa1d6842200edbfc8ead",
+        "cards": "63582815b5f5ceaeb71384feb861159c4d3702050ea3cbd795f810f3163e9e34",
+        "turn": "7265b875feb0d1730ead43d3408195fb5ab0827b46bd185a737c447c51446c3b",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "weather": "3738d878afa92790d3a9d39264a1a69781da94e0fe53967d6f75a8f7a8ca7422"
+      },
+      "move": {
+        "from": "b1",
+        "to": "c3",
+        "via": "normal"
+      },
+      "turn": "w",
+      "n": 0,
+      "hand": [
+        "fog",
+        "shiftTile",
+        "reinforce"
+      ],
+      "energy": 0
+    }
+  },
+  {
+    "id": "fog-r2-1",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "f16d132bab6c09baa108513ab3f07ac73532be0286c8fa1d6842200edbfc8ead",
+        "cards": "1f66c224122ccdd4c7d75f2afa308a405f1e20d00d8d5bdeacbaa1a2fe99eb9e",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "fullmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "weather": "1f23d36c4c15952c6c9d39b51fd74dd948a5cf877dc1da9074350257133607d9"
+      },
+      "move": {
+        "from": "a7",
+        "to": "a6",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 1,
+      "hand": [
+        "breakTile",
+        "expose",
+        "cleanse"
+      ],
+      "energy": 0
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "f16d132bab6c09baa108513ab3f07ac73532be0286c8fa1d6842200edbfc8ead",
+        "cards": "1f66c224122ccdd4c7d75f2afa308a405f1e20d00d8d5bdeacbaa1a2fe99eb9e",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "fullmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "weather": "1f23d36c4c15952c6c9d39b51fd74dd948a5cf877dc1da9074350257133607d9"
+      },
+      "move": {
+        "from": "a7",
+        "to": "a6",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 1,
+      "hand": [
+        "breakTile",
+        "expose",
+        "cleanse"
+      ],
+      "energy": 0
+    }
+  },
+  {
+    "id": "fog-r2-3",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "0411c98c87237de616818e449fd0c3483f850c0b71b32b0399eb0caa42413b61",
+        "cards": "5c6c82518ee3806a41df3faebcfd7a234c9ec9870690548e2bd197e85a681936",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "weather": "a8bbcc77e0e348b0c11216e15e79ed49f3536e4f8e3d26223825dbe9c60251ad"
+      },
+      "move": {
+        "from": "a7",
+        "to": "a6",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 3,
+      "hand": [
+        "breakTile",
+        "expose",
+        "cleanse"
+      ],
+      "energy": 0
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "0411c98c87237de616818e449fd0c3483f850c0b71b32b0399eb0caa42413b61",
+        "cards": "5c6c82518ee3806a41df3faebcfd7a234c9ec9870690548e2bd197e85a681936",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "weather": "a8bbcc77e0e348b0c11216e15e79ed49f3536e4f8e3d26223825dbe9c60251ad"
+      },
+      "move": {
+        "from": "a7",
+        "to": "a6",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 3,
+      "hand": [
+        "breakTile",
+        "expose",
+        "cleanse"
+      ],
+      "energy": 0
+    }
+  },
+  {
+    "id": "fog-r3-0",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "f16d132bab6c09baa108513ab3f07ac73532be0286c8fa1d6842200edbfc8ead",
+        "cards": "75cfda8f29079e2dfc3cef1c5f8c9e12e8c23d405185d4ebcadf248ebb5d283c",
+        "turn": "7265b875feb0d1730ead43d3408195fb5ab0827b46bd185a737c447c51446c3b",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "weather": "3738d878afa92790d3a9d39264a1a69781da94e0fe53967d6f75a8f7a8ca7422"
+      },
+      "move": {
+        "from": "b1",
+        "to": "c3",
+        "via": "normal"
+      },
+      "turn": "w",
+      "n": 0,
+      "hand": [
+        "fog",
+        "shiftTile",
+        "reinforce"
+      ],
+      "energy": 0
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "f16d132bab6c09baa108513ab3f07ac73532be0286c8fa1d6842200edbfc8ead",
+        "cards": "75cfda8f29079e2dfc3cef1c5f8c9e12e8c23d405185d4ebcadf248ebb5d283c",
+        "turn": "7265b875feb0d1730ead43d3408195fb5ab0827b46bd185a737c447c51446c3b",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "weather": "3738d878afa92790d3a9d39264a1a69781da94e0fe53967d6f75a8f7a8ca7422"
+      },
+      "move": {
+        "from": "b1",
+        "to": "c3",
+        "via": "normal"
+      },
+      "turn": "w",
+      "n": 0,
+      "hand": [
+        "fog",
+        "shiftTile",
+        "reinforce"
+      ],
+      "energy": 0
+    }
+  },
+  {
+    "id": "fog-r3-1",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "f16d132bab6c09baa108513ab3f07ac73532be0286c8fa1d6842200edbfc8ead",
+        "cards": "ae00081fa8549b68c891b94a49471dc8cbb1c4f059fd22f670499ef9f166fbd0",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "fullmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "weather": "1f23d36c4c15952c6c9d39b51fd74dd948a5cf877dc1da9074350257133607d9"
+      },
+      "move": {
+        "from": "a7",
+        "to": "a6",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 1,
+      "hand": [
+        "breakTile",
+        "expose",
+        "cleanse"
+      ],
+      "energy": 0
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "f16d132bab6c09baa108513ab3f07ac73532be0286c8fa1d6842200edbfc8ead",
+        "cards": "ae00081fa8549b68c891b94a49471dc8cbb1c4f059fd22f670499ef9f166fbd0",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "fullmove": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "weather": "1f23d36c4c15952c6c9d39b51fd74dd948a5cf877dc1da9074350257133607d9"
+      },
+      "move": {
+        "from": "a7",
+        "to": "a6",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 1,
+      "hand": [
+        "breakTile",
+        "expose",
+        "cleanse"
+      ],
+      "energy": 0
+    }
+  },
+  {
+    "id": "fog-r3-3",
+    "main": {
+      "ok": true,
+      "hashFields": {
+        "board": "0411c98c87237de616818e449fd0c3483f850c0b71b32b0399eb0caa42413b61",
+        "cards": "0f1dfc19fab6977f3b19a33e429bef80c3dd25564e818a087b5227b9f197ec14",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "weather": "a8bbcc77e0e348b0c11216e15e79ed49f3536e4f8e3d26223825dbe9c60251ad"
+      },
+      "move": {
+        "from": "a7",
+        "to": "a6",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 3,
+      "hand": [
+        "breakTile",
+        "expose",
+        "cleanse"
+      ],
+      "energy": 0
+    },
+    "candidate": {
+      "ok": true,
+      "hashFields": {
+        "board": "0411c98c87237de616818e449fd0c3483f850c0b71b32b0399eb0caa42413b61",
+        "cards": "0f1dfc19fab6977f3b19a33e429bef80c3dd25564e818a087b5227b9f197ec14",
+        "turn": "c100f95c1913f9c72fc1f4ef0847e1e723ffe0bde0b36e5f36c13f81fe8c26ed",
+        "castling": "e1b37ec005f0447950204b588890c0a25380d89beee5c16d8e45404098135f4a",
+        "ep": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
+        "extra": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "halfmove": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "fullmove": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "weather": "a8bbcc77e0e348b0c11216e15e79ed49f3536e4f8e3d26223825dbe9c60251ad"
+      },
+      "move": {
+        "from": "a7",
+        "to": "a6",
+        "via": "normal"
+      },
+      "turn": "b",
+      "n": 3,
+      "hand": [
+        "breakTile",
+        "expose",
+        "cleanse"
+      ],
+      "energy": 0
+    }
+  }
+]

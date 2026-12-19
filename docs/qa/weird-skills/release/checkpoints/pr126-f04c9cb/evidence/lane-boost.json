@@ -1,0 +1,312 @@
+[
+  {
+    "fen": "7k/8/5p2/8/2pP4/8/8/K1R5 w - - 0 1",
+    "color": "w",
+    "buff": false,
+    "acts": [
+      {
+        "from": "c1",
+        "to": "c4"
+      },
+      {
+        "from": "h8",
+        "to": "g8"
+      },
+      {
+        "from": "d4",
+        "to": "f6"
+      }
+    ],
+    "rollAfter": [
+      5
+    ],
+    "spent": [],
+    "events": [
+      [
+        {
+          "type": "move",
+          "piece": "c1",
+          "from": "c1",
+          "to": "c4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c1",
+          "target": "c4",
+          "square": "c4"
+        }
+      ],
+      [
+        {
+          "type": "move",
+          "piece": "h8",
+          "from": "h8",
+          "to": "g8",
+          "kind": "normal"
+        }
+      ],
+      [
+        {
+          "type": "ability",
+          "ability": "gambler",
+          "piece": "d4",
+          "square": "d4"
+        },
+        {
+          "type": "move",
+          "piece": "d4",
+          "from": "d4",
+          "to": "f6",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "d4",
+          "target": "f6",
+          "square": "f6"
+        }
+      ]
+    ],
+    "opponentSees": [
+      "gambler"
+    ],
+    "actual": true,
+    "expectedIfOrthodoxType": true
+  },
+  {
+    "fen": "7k/8/5p2/8/2pP4/8/8/K1R5 w - - 0 1",
+    "color": "w",
+    "buff": true,
+    "acts": [
+      {
+        "from": "c1",
+        "to": "c4"
+      },
+      {
+        "from": "h8",
+        "to": "g8"
+      },
+      {
+        "from": "d4",
+        "to": "f6"
+      }
+    ],
+    "rollAfter": [
+      5
+    ],
+    "spent": [],
+    "events": [
+      [
+        {
+          "type": "move",
+          "piece": "c1",
+          "from": "c1",
+          "to": "c4",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c1",
+          "target": "c4",
+          "square": "c4"
+        },
+        {
+          "type": "ability",
+          "ability": "confident",
+          "piece": "c1",
+          "square": "c4"
+        },
+        {
+          "type": "boost",
+          "piece": "c1",
+          "affected": [
+            "d4"
+          ]
+        }
+      ],
+      [
+        {
+          "type": "move",
+          "piece": "h8",
+          "from": "h8",
+          "to": "g8",
+          "kind": "normal"
+        }
+      ],
+      [
+        {
+          "type": "move",
+          "piece": "d4",
+          "from": "d4",
+          "to": "f6",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "d4",
+          "target": "f6",
+          "square": "f6"
+        }
+      ]
+    ],
+    "opponentSees": [],
+    "actual": false,
+    "expectedIfOrthodoxType": true
+  },
+  {
+    "fen": "k1r5/8/8/2Pp4/8/5P2/8/7K b - - 0 1",
+    "color": "b",
+    "buff": false,
+    "acts": [
+      {
+        "from": "c8",
+        "to": "c5"
+      },
+      {
+        "from": "h1",
+        "to": "g1"
+      },
+      {
+        "from": "d5",
+        "to": "f3"
+      }
+    ],
+    "rollAfter": [
+      5
+    ],
+    "spent": [],
+    "events": [
+      [
+        {
+          "type": "move",
+          "piece": "c8",
+          "from": "c8",
+          "to": "c5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c8",
+          "target": "c5",
+          "square": "c5"
+        }
+      ],
+      [
+        {
+          "type": "move",
+          "piece": "h1",
+          "from": "h1",
+          "to": "g1",
+          "kind": "normal"
+        }
+      ],
+      [
+        {
+          "type": "ability",
+          "ability": "gambler",
+          "piece": "d5",
+          "square": "d5"
+        },
+        {
+          "type": "move",
+          "piece": "d5",
+          "from": "d5",
+          "to": "f3",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "d5",
+          "target": "f3",
+          "square": "f3"
+        }
+      ]
+    ],
+    "opponentSees": [
+      "gambler"
+    ],
+    "actual": true,
+    "expectedIfOrthodoxType": true
+  },
+  {
+    "fen": "k1r5/8/8/2Pp4/8/5P2/8/7K b - - 0 1",
+    "color": "b",
+    "buff": true,
+    "acts": [
+      {
+        "from": "c8",
+        "to": "c5"
+      },
+      {
+        "from": "h1",
+        "to": "g1"
+      },
+      {
+        "from": "d5",
+        "to": "f3"
+      }
+    ],
+    "rollAfter": [
+      5
+    ],
+    "spent": [],
+    "events": [
+      [
+        {
+          "type": "move",
+          "piece": "c8",
+          "from": "c8",
+          "to": "c5",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "c8",
+          "target": "c5",
+          "square": "c5"
+        },
+        {
+          "type": "ability",
+          "ability": "confident",
+          "piece": "c8",
+          "square": "c5"
+        },
+        {
+          "type": "boost",
+          "piece": "c8",
+          "affected": [
+            "d5"
+          ]
+        }
+      ],
+      [
+        {
+          "type": "move",
+          "piece": "h1",
+          "from": "h1",
+          "to": "g1",
+          "kind": "normal"
+        }
+      ],
+      [
+        {
+          "type": "move",
+          "piece": "d5",
+          "from": "d5",
+          "to": "f3",
+          "kind": "normal"
+        },
+        {
+          "type": "capture",
+          "piece": "d5",
+          "target": "f3",
+          "square": "f3"
+        }
+      ]
+    ],
+    "opponentSees": [],
+    "actual": false,
+    "expectedIfOrthodoxType": true
+  }
+]

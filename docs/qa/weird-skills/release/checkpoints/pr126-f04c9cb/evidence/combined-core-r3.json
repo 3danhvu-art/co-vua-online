@@ -1,0 +1,916 @@
+{
+  "runtime": "f04c9cbf37cf056b7125dc5746e40bcaf343ca71",
+  "merge": "dfac33be772c21dc4b0a48c12d3b7dee75406f55",
+  "cases": 22,
+  "pass": 22,
+  "rows": [
+    {
+      "group": "rest",
+      "color": "w",
+      "surface": "plain",
+      "checked": false,
+      "fen": "k7/8/8/8/8/8/P7/4K3 w - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "after": {
+        "alive": true,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [
+          "rest"
+        ],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c1",
+            "square": "e2"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c1",
+        "to": "d2"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "w",
+      "surface": "hole",
+      "checked": false,
+      "fen": "k7/8/8/8/8/8/P7/4K3 w - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "after": {
+        "alive": false,
+        "half": 0,
+        "ply": 10,
+        "fallen": 1,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c1",
+            "square": "e2"
+          },
+          {
+            "type": "fell",
+            "piece": "c1",
+            "square": "e2"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c1",
+        "to": "d2"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "w",
+      "surface": "hole+shield",
+      "checked": false,
+      "fen": "k7/8/8/8/8/8/P7/4K3 w - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "after": {
+        "alive": true,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [
+          "rest",
+          "shield"
+        ],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c1",
+            "square": "e2"
+          },
+          {
+            "type": "ability",
+            "ability": "shield",
+            "piece": "c1",
+            "square": "e2"
+          },
+          {
+            "type": "shield",
+            "piece": "c1",
+            "by": "c1",
+            "square": "e2",
+            "against": "weather"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "w",
+      "surface": "plain",
+      "checked": true,
+      "fen": "k3r3/8/8/8/8/8/P7/4K3 w - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": true
+      },
+      "after": {
+        "alive": true,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [
+          "rest"
+        ],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c1",
+            "square": "e2"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "w",
+      "surface": "hole",
+      "checked": true,
+      "fen": "k3r3/8/8/8/8/8/P7/4K3 w - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "expectedLegal": false,
+      "list": false,
+      "accepted": false,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": true
+      },
+      "after": {
+        "alive": false,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": true,
+        "readyCount": 1,
+        "spent": [],
+        "events": []
+      },
+      "bot": null,
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "w",
+      "surface": "hole+shield",
+      "checked": true,
+      "fen": "k3r3/8/8/8/8/8/P7/4K3 w - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": true
+      },
+      "after": {
+        "alive": true,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [
+          "rest",
+          "shield"
+        ],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c1",
+            "square": "e2"
+          },
+          {
+            "type": "ability",
+            "ability": "shield",
+            "piece": "c1",
+            "square": "e2"
+          },
+          {
+            "type": "shield",
+            "piece": "c1",
+            "by": "c1",
+            "square": "e2",
+            "against": "weather"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c1",
+        "to": "e2"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "w",
+      "mode": "bare",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "input": {
+        "from": "g6",
+        "to": "g7",
+        "breakOwnShield": true
+      },
+      "seed": null,
+      "options": [
+        "g6g7"
+      ],
+      "boardMoves": 0,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "after": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "bot": {
+        "from": "g6",
+        "to": "g7",
+        "via": "normal",
+        "breakOwnShield": true
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "w",
+      "mode": "weather",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "input": {
+        "from": "g6",
+        "to": "g7",
+        "breakOwnShield": true
+      },
+      "seed": 7,
+      "options": [
+        "g6g7"
+      ],
+      "boardMoves": 0,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "after": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "bot": {
+        "from": "g6",
+        "to": "g7",
+        "via": "normal",
+        "breakOwnShield": true
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "w",
+      "mode": "cards",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "input": {
+        "from": "g6",
+        "to": "g7",
+        "breakOwnShield": true
+      },
+      "seed": null,
+      "options": [
+        "g6g7"
+      ],
+      "boardMoves": 0,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "after": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "bot": {
+        "from": "g6",
+        "to": "g7",
+        "via": "normal",
+        "breakOwnShield": true
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "w",
+      "mode": "weather-cards",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "input": {
+        "from": "g6",
+        "to": "g7",
+        "breakOwnShield": true
+      },
+      "seed": 7,
+      "options": [
+        "g6g7"
+      ],
+      "boardMoves": 0,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "after": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "bot": {
+        "from": "g6",
+        "to": "g7",
+        "via": "normal",
+        "breakOwnShield": true
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "w",
+      "mode": "hole-destination",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "input": {
+        "from": "g6",
+        "to": "g7",
+        "breakOwnShield": true
+      },
+      "seed": 7,
+      "options": [],
+      "boardMoves": 0,
+      "accepted": false,
+      "before": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "after": null,
+      "bot": null,
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "b",
+      "surface": "plain",
+      "checked": false,
+      "fen": "4k3/p7/8/8/8/8/8/K7 b - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "after": {
+        "alive": true,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [
+          "rest"
+        ],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c8",
+            "square": "e7"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c8",
+        "to": "d7"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "b",
+      "surface": "hole",
+      "checked": false,
+      "fen": "4k3/p7/8/8/8/8/8/K7 b - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "after": {
+        "alive": false,
+        "half": 0,
+        "ply": 10,
+        "fallen": 1,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c8",
+            "square": "e7"
+          },
+          {
+            "type": "fell",
+            "piece": "c8",
+            "square": "e7"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c8",
+        "to": "d7"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "b",
+      "surface": "hole+shield",
+      "checked": false,
+      "fen": "4k3/p7/8/8/8/8/8/K7 b - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "after": {
+        "alive": true,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [
+          "rest",
+          "shield"
+        ],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c8",
+            "square": "e7"
+          },
+          {
+            "type": "ability",
+            "ability": "shield",
+            "piece": "c8",
+            "square": "e7"
+          },
+          {
+            "type": "shield",
+            "piece": "c8",
+            "by": "c8",
+            "square": "e7",
+            "against": "weather"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "b",
+      "surface": "plain",
+      "checked": true,
+      "fen": "4k3/p7/8/8/8/8/8/K3R3 b - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": true
+      },
+      "after": {
+        "alive": true,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [
+          "rest"
+        ],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c8",
+            "square": "e7"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "b",
+      "surface": "hole",
+      "checked": true,
+      "fen": "4k3/p7/8/8/8/8/8/K3R3 b - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "expectedLegal": false,
+      "list": false,
+      "accepted": false,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": true
+      },
+      "after": {
+        "alive": false,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": true,
+        "readyCount": 1,
+        "spent": [],
+        "events": []
+      },
+      "bot": null,
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "rest",
+      "color": "b",
+      "surface": "hole+shield",
+      "checked": true,
+      "fen": "4k3/p7/8/8/8/8/8/K3R3 b - - 99 24",
+      "seed": 7,
+      "input": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "expectedLegal": true,
+      "list": true,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": true
+      },
+      "after": {
+        "alive": true,
+        "half": 99,
+        "ply": 10,
+        "fallen": 0,
+        "ownTurn": true,
+        "check": false,
+        "readyCount": 0,
+        "spent": [
+          "rest",
+          "shield"
+        ],
+        "events": [
+          {
+            "type": "return",
+            "piece": "c8",
+            "square": "e7"
+          },
+          {
+            "type": "ability",
+            "ability": "shield",
+            "piece": "c8",
+            "square": "e7"
+          },
+          {
+            "type": "shield",
+            "piece": "c8",
+            "by": "c8",
+            "square": "e7",
+            "against": "weather"
+          }
+        ]
+      },
+      "bot": {
+        "returnId": "c8",
+        "to": "e7"
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "b",
+      "mode": "bare",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "input": {
+        "from": "g3",
+        "to": "g2",
+        "breakOwnShield": true
+      },
+      "seed": null,
+      "options": [
+        "g3g2"
+      ],
+      "boardMoves": 0,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "after": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "bot": {
+        "from": "g3",
+        "to": "g2",
+        "via": "normal",
+        "breakOwnShield": true
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "b",
+      "mode": "weather",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "input": {
+        "from": "g3",
+        "to": "g2",
+        "breakOwnShield": true
+      },
+      "seed": 7,
+      "options": [
+        "g3g2"
+      ],
+      "boardMoves": 0,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "after": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "bot": {
+        "from": "g3",
+        "to": "g2",
+        "via": "normal",
+        "breakOwnShield": true
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "b",
+      "mode": "cards",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "input": {
+        "from": "g3",
+        "to": "g2",
+        "breakOwnShield": true
+      },
+      "seed": null,
+      "options": [
+        "g3g2"
+      ],
+      "boardMoves": 0,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "after": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "bot": {
+        "from": "g3",
+        "to": "g2",
+        "via": "normal",
+        "breakOwnShield": true
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "b",
+      "mode": "weather-cards",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "input": {
+        "from": "g3",
+        "to": "g2",
+        "breakOwnShield": true
+      },
+      "seed": 7,
+      "options": [
+        "g3g2"
+      ],
+      "boardMoves": 0,
+      "accepted": true,
+      "before": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "after": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "bot": {
+        "from": "g3",
+        "to": "g2",
+        "via": "normal",
+        "breakOwnShield": true
+      },
+      "inputUnchanged": true,
+      "ok": true
+    },
+    {
+      "group": "shield",
+      "color": "b",
+      "mode": "hole-destination",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "input": {
+        "from": "g3",
+        "to": "g2",
+        "breakOwnShield": true
+      },
+      "seed": 7,
+      "options": [],
+      "boardMoves": 0,
+      "accepted": false,
+      "before": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "after": null,
+      "bot": null,
+      "inputUnchanged": true,
+      "ok": true
+    }
+  ]
+}

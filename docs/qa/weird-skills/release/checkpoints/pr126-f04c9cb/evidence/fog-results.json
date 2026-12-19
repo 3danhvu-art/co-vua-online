@@ -1,0 +1,164 @@
+{
+  "rows": [
+    {
+      "side": "b",
+      "ruleset": 3,
+      "locked": false,
+      "fen": "4K3/8/8/8/8/1Q6/3p4/2k5 b - - 0 1",
+      "attempted": {
+        "from": "c1",
+        "to": "d1"
+      },
+      "attemptRejected": true,
+      "shownPass": false,
+      "maybePass": false,
+      "result": {
+        "from": "d2",
+        "to": "d1",
+        "via": "normal",
+        "promotion": "q"
+      },
+      "turn": "w",
+      "pass": true
+    },
+    {
+      "side": "b",
+      "ruleset": 3,
+      "locked": true,
+      "fen": "4K3/8/8/8/8/1Q6/3p4/2k5 b - - 0 1",
+      "attempted": {
+        "from": "c1",
+        "to": "d1"
+      },
+      "attemptRejected": true,
+      "shownPass": false,
+      "maybePass": true,
+      "result": {
+        "from": "c1",
+        "to": "c1"
+      },
+      "turn": "w",
+      "pass": true
+    },
+    {
+      "side": "b",
+      "ruleset": 4,
+      "locked": false,
+      "fen": "4K3/8/8/8/8/1Q6/3p4/2k5 b - - 0 1",
+      "attempted": {
+        "from": "c1",
+        "to": "d1"
+      },
+      "attemptRejected": true,
+      "shownPass": false,
+      "maybePass": false,
+      "result": {
+        "from": "d2",
+        "to": "d1",
+        "via": "normal",
+        "promotion": "q"
+      },
+      "turn": "w",
+      "pass": true
+    },
+    {
+      "side": "b",
+      "ruleset": 4,
+      "locked": true,
+      "fen": "4K3/8/8/8/8/1Q6/3p4/2k5 b - - 0 1",
+      "attempted": {
+        "from": "c1",
+        "to": "d1"
+      },
+      "attemptRejected": true,
+      "shownPass": false,
+      "maybePass": true,
+      "result": {
+        "from": "c1",
+        "to": "c1"
+      },
+      "turn": "w",
+      "pass": true
+    },
+    {
+      "side": "w",
+      "ruleset": 3,
+      "locked": false,
+      "fen": "2K5/3P4/1q6/8/8/8/8/4k3 w - - 0 1",
+      "attempted": {
+        "from": "c8",
+        "to": "d8"
+      },
+      "attemptRejected": true,
+      "shownPass": false,
+      "maybePass": false,
+      "result": {
+        "from": "d7",
+        "to": "d8",
+        "via": "normal",
+        "promotion": "q"
+      },
+      "turn": "b",
+      "pass": true
+    },
+    {
+      "side": "w",
+      "ruleset": 3,
+      "locked": true,
+      "fen": "2K5/3P4/1q6/8/8/8/8/4k3 w - - 0 1",
+      "attempted": {
+        "from": "c8",
+        "to": "d8"
+      },
+      "attemptRejected": true,
+      "shownPass": false,
+      "maybePass": true,
+      "result": {
+        "from": "c8",
+        "to": "c8"
+      },
+      "turn": "b",
+      "pass": true
+    },
+    {
+      "side": "w",
+      "ruleset": 4,
+      "locked": false,
+      "fen": "2K5/3P4/1q6/8/8/8/8/4k3 w - - 0 1",
+      "attempted": {
+        "from": "c8",
+        "to": "d8"
+      },
+      "attemptRejected": true,
+      "shownPass": false,
+      "maybePass": false,
+      "result": {
+        "from": "d7",
+        "to": "d8",
+        "via": "normal",
+        "promotion": "q"
+      },
+      "turn": "b",
+      "pass": true
+    },
+    {
+      "side": "w",
+      "ruleset": 4,
+      "locked": true,
+      "fen": "2K5/3P4/1q6/8/8/8/8/4k3 w - - 0 1",
+      "attempted": {
+        "from": "c8",
+        "to": "d8"
+      },
+      "attemptRejected": true,
+      "shownPass": false,
+      "maybePass": true,
+      "result": {
+        "from": "c8",
+        "to": "c8"
+      },
+      "turn": "b",
+      "pass": true
+    }
+  ]
+}
