@@ -1,0 +1,32 @@
+[
+  {
+    "k": "O",
+    "code": 1,
+    "status": "failed",
+    "ms": 5204,
+    "passed": 0,
+    "unexpected": 1,
+    "errorClass": "assertion",
+    "specGit": "60c98a188c66a616e2e0feedd128db9a5136f103061790581b3ab3e8550fbbd3"
+  },
+  {
+    "k": "S",
+    "code": 0,
+    "status": "passed",
+    "ms": 6946,
+    "passed": 1,
+    "unexpected": 0,
+    "errorClass": null,
+    "specGit": "60c98a188c66a616e2e0feedd128db9a5136f103061790581b3ab3e8550fbbd3"
+  },
+  {
+    "k": "SS",
+    "code": 0,
+    "status": "passed",
+    "ms": 8611,
+    "passed": 1,
+    "unexpected": 0,
+    "errorClass": null,
+    "specGit": "60c98a188c66a616e2e0feedd128db9a5136f103061790581b3ab3e8550fbbd3"
+  }
+]

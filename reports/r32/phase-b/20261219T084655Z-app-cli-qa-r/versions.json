@@ -1,0 +1,56 @@
+{
+  "startMain": "fc43ee2e955e5f53f9833c9bbf2b18e75b444c4d",
+  "startReports": "c1cde8ffbceb7175078ef0082c30ce820cb9bd46",
+  "node": "v26.13.0",
+  "dbVersion": "PostgreSQL 17.12",
+  "docker": "29.10.2",
+  "chrome": "159.0.8154.60",
+  "realDb34": true,
+  "lockGit": "5686e134eefbafc8da68de7d7e3afe1e96314cc2",
+  "builds": {
+    "O": {
+      "tree": "bfc0afbe08f16c5ec199ae52771c837c5600f862",
+      "index": "0629fbac665c3cc3def5cbbcfd1d4e473dae55221343e714b398a3118cc710da",
+      "entry": "/assets/app-CfeOAOhj.js",
+      "entrySHA256": "ab14110a181f1643ff69d64c1f1d243718f51888f716be3ffd94f35e7fb5d22f"
+    },
+    "F": {
+      "tree": "7b652216e29368468ef7864929f3128c4e92f6df",
+      "index": "06e1c48cd90eb22b07c7506ea4b12bb593dc09e5d7dfb6dd9fdcb84ce793fc90",
+      "entry": "/assets/app-Dms8tHdM.js",
+      "entrySHA256": "ffd635df4de416d000dc2ba812c8105d2f26ed22823bd8e25ab4e7eda0adbbcf"
+    },
+    "W": {
+      "tree": "88f80f6a150e9db2a9229462c1206642aa84dcf7",
+      "index": "8f49185d07001ea859e5352eae1b09d89c1ba32ec5e73ed2688d4759ed07e6df",
+      "entry": "/assets/app-DE3cbnm6.js",
+      "entrySHA256": "ea120c958deb3916c71d7cf99c28098668f4dd11f7b5bf32768e75e0bc792bca"
+    },
+    "S": {
+      "tree": "042e35cf688f55b63cfc856e01318512f18b2316",
+      "index": "82223db7c409fb5e90ae83f81ba4f8f77165574001446958fb31dd4d796059a3",
+      "entry": "/assets/app-B8ah0wuv.js",
+      "entrySHA256": "b883127eca9bada3b3a4eb44a476f48fb54f45948253f80bb8cfa5804166421b"
+    },
+    "SS": {
+      "tree": "f28455a4eddc4bcd9808c8177f3fe1d60ff0d6d7",
+      "index": "2d28089dbd8ea301251cc3e3b35dfbfe644387b436092f0c7aeacfd17d6a73f5",
+      "entry": "/assets/app-BRmpWG0m.js",
+      "entrySHA256": "1dcc67970464d7392a16ee133dccc05dbc8dd1bcd8f3ef3ce83c36ff2ed15ceb"
+    }
+  },
+  "setupNotes": [
+    "Retained setup stop: prep process status not available although three Docker services were healthy; verified label, then continued.",
+    "npm ci --offline stopped ENOTCACHED; copied approved prior offline installation matching canonical lock blob, then rebuilt fresh workspace links, shared and web."
+  ],
+  "endMain": "fc43ee2e955e5f53f9833c9bbf2b18e75b444c4d",
+  "endReports": "1b65120c7bb90fcad2b5c9d9fc72a099a0bd3c05",
+  "endRefCheckUtc": "2026-12-19T09:07:10.576Z",
+  "oldNativeReadOnlyBundle": {
+    "tree": "bfc0afbe08f16c5ec199ae52771c837c5600f862",
+    "entry": "/assets/app-KEEgGjmE.js",
+    "entrySHA256": "f33779655f790d48e0fc5c02a04ea000208b8fe61956ddb9b7cc218451375c6a"
+  },
+  "gotruedocker": "v2.199.0",
+  "postgrestDocker": "v16.7"
+}

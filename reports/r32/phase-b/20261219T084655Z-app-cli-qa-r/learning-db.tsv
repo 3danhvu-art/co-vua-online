@@ -1,0 +1,42 @@
+lane	case	status	evidence	boundary
+r-main	DB-fixtures	PASS	learning-evidence.json#r-main	native/observed: -; setup control
+r-main	guest-clean	PASS	learning-evidence.json#r-main	native/observed: -; fake data only
+r-main	B-clean	PASS	learning-evidence.json#r-main	native/observed: 2; fake data only
+r-main	B-clean-reload	PASS	learning-evidence.json#r-main	native/observed: 1; fake data only
+r-main	A-before-switch	PASS	learning-evidence.json#r-main	native/observed: 4; fake data only
+r-main	A-reload	PASS	learning-evidence.json#r-main	native/observed: 1; fake data only
+r-main	observer-tab-A	PASS	learning-evidence.json#r-main	native/observed: 3; fake data only
+r-main	guest-after-A-signout	PASS	learning-evidence.json#r-main	native/observed: -; fake data only
+r-main	observer-tab-signout	PASS	learning-evidence.json#r-main	native/observed: -; fake data only
+r-main	B-after-switch	PASS	learning-evidence.json#r-main	native/observed: 3; fake data only
+r-main	B-after-switch-reload	PASS	learning-evidence.json#r-main	native/observed: 3; fake data only
+r-main	B-RENDER-FROM-START	PASS	learning-evidence.json#r-main	native/observed: -; fake data only
+r-main	observer-tab-B	PASS	learning-evidence.json#r-main	native/observed: 3; fake data only
+r-main	A-return	PASS	learning-evidence.json#r-main	native/observed: 4; fake data only
+r-main	observer-tab-A-return	PASS	learning-evidence.json#r-main	native/observed: 3; fake data only
+r-main	LEGITIMATE-OWNER-SAVE	PASS	learning-evidence.json#r-main	native/observed: 201; fake data only
+r-ack	DB-fixtures	PASS	learning-evidence.json#r-ack	native/observed: -; setup control
+r-ack	LEGITIMATE-OWNER-SAVE	PASS	learning-evidence.json#r-ack	native/observed: 201; same owner at delivery, not switched
+r-reads	DB-fixtures	PASS	learning-evidence.json#r-reads	native/observed: -; setup control
+r-reads	mixed-build-single-owner-read-only	PASS	learning-evidence.json#r-reads	native/observed: -; fake data only
+r-reads	fixed-owner-offline-then-reload	PASS	learning-evidence.json#r-reads	native/observed: 200; fake data only
+r-reads	same-owner-read-delivery-delay	PASS	learning-evidence.json#r-reads	native/observed: 200; fake data only
+r-reads	old-build-reopen-same-owner-only	PASS	learning-evidence.json#r-reads	native/observed: -; fake data only
+r-quota-F	DB-fixtures	PASS	learning-evidence.json#r-quota-F	native/observed: -; setup control
+r-quota-F	quota-UI	FAIL	learning-evidence.json#r-quota-F	native/observed: -; study runner lacks overview badge
+r-quota-F	quota-reload-observed	PASS	learning-evidence.json#r-quota-F	native/observed: -; loss measured, not preserved
+r-quota-W	DB-fixtures	PASS	learning-evidence.json#r-quota-W	native/observed: -; setup control
+r-quota-W	quota-UI	FAIL	learning-evidence.json#r-quota-W	native/observed: -; study runner lacks overview badge
+r-quota-W	quota-reload-observed	PASS	learning-evidence.json#r-quota-W	native/observed: -; loss measured, not preserved
+old-first-clean	old-first-cold-owner-read	PASS	learning-evidence.json#old-first-clean	native/observed: -; fake data only
+quota-overview-F	quota-UI	FAIL	learning-evidence.json#quota-overview-F	native/observed: -; course overview (same document)
+quota-overview-F	quota-reload-observed	PASS	learning-evidence.json#quota-overview-F	native/observed: -; loss measured, not preserved
+quota-overview-W	quota-UI	PASS	learning-evidence.json#quota-overview-W	native/observed: -; course overview (same document)
+quota-overview-W	quota-reload-observed	PASS	learning-evidence.json#quota-overview-W	native/observed: -; loss measured, not preserved
+R-F1	old/offline/unexpected source	BLOCKED	learning-evidence.json#qReference	Q lacks per-tab schedule or initiator; did not reenact suspicious write.
+R-F2	old owner GET delivered after account switch	NOT RUN	learning-evidence.json#r-reads	same-owner + normal switch positive controls are distinct
+R-F2	old unsent write pending at switch	NOT RUN	learning-evidence.json#r-main	no stale or cross-owner send attempted
+R-F2	old ACK after switch	NOT RUN	learning-evidence.json#r-ack	only same-owner Acknowledgement delayed
+R-F3	native legacy writer cutoff	BLOCKED	db-contract.json	no native version cutoff attestation; harness interception is not service refusal
+R-F3	rollback and recovery of unsynced v2 by owner/environment	BLOCKED	learning-evidence.json	clean read compatibility only, not signed pending recovery
+R-F3	device-durable own edit without quota	PASS	learning-evidence.json#durable-own	new inert document, same browser profile; no old version or DB send

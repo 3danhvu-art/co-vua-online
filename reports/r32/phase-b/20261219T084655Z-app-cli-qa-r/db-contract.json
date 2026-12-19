@@ -1,0 +1,49 @@
+{
+  "readOnly": true,
+  "dbTree": "80a38eae8251ca3435fd6af0d0e383e0adc9836c",
+  "catalog": {
+    "publicationsScope": "isolated DB34 catalog",
+    "rls": true,
+    "read": true,
+    "insert": true,
+    "update": true,
+    "columns": [
+      "user_id",
+      "puzzle_rating",
+      "puzzle_streak",
+      "puzzle_best_streak",
+      "solved_puzzle_ids",
+      "failed_puzzle_ids",
+      "completed_lesson_ids",
+      "updated_at"
+    ],
+    "policies": [
+      {
+        "name": "learning_progress_select_own",
+        "cmd": "SELECT",
+        "ownerPredicate": "(uid() = user_id)",
+        "roles": [
+          "authenticated"
+        ]
+      },
+      {
+        "name": "learning_progress_insert_own",
+        "cmd": "INSERT",
+        "ownerPredicate": "(uid() = user_id)",
+        "roles": [
+          "authenticated"
+        ]
+      },
+      {
+        "name": "learning_progress_update_own",
+        "cmd": "UPDATE",
+        "ownerPredicate": "(uid() = user_id)(uid() = user_id)",
+        "roles": [
+          "authenticated"
+        ]
+      }
+    ]
+  },
+  "timing": "2026-12-19T08:57:31.821Z",
+  "limitation": "Authorized native privileges and owner predicates only; no legacy request sent or replayed and no native reject measured. Does not attest deployed state or exclude uninspected mechanisms."
+}

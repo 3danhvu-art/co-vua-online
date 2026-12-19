@@ -1,0 +1,46 @@
+build	width	case	mode	status	signal
+O	1280	original-stock	full	FAIL	failed 5204 ms
+S	1280	original-stock	full	PASS	passed 6946 ms
+SS	1280	original-stock	full	PASS	passed 8611 ms
+O	1280	trusted-interrupt	full	FAIL	native click +14.9 ms; animationstart,animationcancel,animationstart,animationend
+O	375	trusted-interrupt	full	NOT RUN	TimeoutError; retained harness BLOCKED, no visible flip control
+O	1280	move-reload-next	full	FAIL	starts=2/2/2 ply=1/2/3
+O	375	move-reload-next	full	FAIL	starts=2/2/2 ply=1/2/3
+O	1280	move-reload-next	reduce	PASS	starts=0/0/0 ply=1/2/3
+O	1280	undo	full	FAIL	starts=2/2/2 ply=1/2/3
+O	375	undo	full	NOT RUN	starts=2/2/2 ply=1/2/3
+O	1280	move-reload-next	horrorfic-chess	FAIL	starts=2/2/2 ply=1/2/3
+O	1280	minimalist-mouse-drag	minimalist	PASS	ply=1; trail=wc-min-trail:hand-drop
+S	1280	trusted-interrupt	full	FAIL	native click +11.7 ms; animationstart,animationcancel,animationstart,animationend
+S	375	trusted-interrupt	full	NOT RUN	TimeoutError; retained harness BLOCKED, no visible flip control
+S	1280	move-reload-next	full	PASS	starts=1/1/1 ply=1/2/3
+S	375	move-reload-next	full	PASS	starts=1/1/1 ply=1/2/3
+S	1280	move-reload-next	reduce	PASS	starts=0/0/0 ply=1/2/3
+S	1280	undo	full	PASS	starts=1/1/1 ply=1/2/3
+S	375	undo	full	NOT RUN	starts=1/1/1 ply=1/2/3
+S	1280	move-reload-next	horrorfic-chess	PASS	starts=1/1/1 ply=1/2/3
+S	1280	minimalist-mouse-drag	minimalist	PASS	ply=1; trail=wc-min-trail:hand-drop
+SS	1280	trusted-interrupt	full	PASS	native click +14.1 ms; animationstart,animationcancel
+SS	375	trusted-interrupt	full	NOT RUN	TimeoutError; retained harness BLOCKED, no visible flip control
+SS	1280	move-reload-next	full	PASS	starts=1/1/1 ply=1/2/3
+SS	375	move-reload-next	full	PASS	starts=1/1/1 ply=1/2/3
+SS	1280	move-reload-next	reduce	PASS	starts=0/0/0 ply=1/2/3
+SS	1280	undo	full	PASS	starts=1/1/1 ply=1/2/3
+SS	375	undo	full	NOT RUN	starts=1/1/1 ply=1/2/3
+SS	1280	move-reload-next	horrorfic-chess	PASS	starts=1/1/1 ply=1/2/3
+SS	1280	minimalist-mouse-drag	minimalist	PASS	ply=1; trail=wc-min-trail:hand-drop
+O	1280	before-first-and-repeat	initial 140 ms, no settled initial reference	FAIL	absolute orientation expectation; see raw and settled supplement separately
+O	375	before-first-and-repeat	initial 140 ms, no settled initial reference	NOT RUN	no visible flip button on this layout
+S	1280	before-first-and-repeat	initial 140 ms, no settled initial reference	PASS	absolute orientation expectation; see raw and settled supplement separately
+S	375	before-first-and-repeat	initial 140 ms, no settled initial reference	NOT RUN	no visible flip button on this layout
+SS	1280	before-first-and-repeat	initial 140 ms, no settled initial reference	FAIL	absolute orientation expectation; see raw and settled supplement separately
+SS	375	before-first-and-repeat	initial 140 ms, no settled initial reference	NOT RUN	no visible flip button on this layout
+O	1280	settled-before-first-and-repeat+deduplicated-skin	settled starting board; Horrorfic	FAIL	starts=1,1,2,2; unique capture nodes=1; orientation=a8/h1/h1
+S	1280	settled-before-first-and-repeat+deduplicated-skin	settled starting board; Horrorfic	PASS	starts=1,0,1,1; unique capture nodes=1; orientation=a8/h1/h1
+SS	1280	settled-before-first-and-repeat+deduplicated-skin	settled starting board; Horrorfic	PASS	starts=1,0,1,1; unique capture nodes=1; orientation=a8/h1/h1
+all	375	physical touch device	n/a	NOT RUN	Chromium viewport only
+all	all	frame rate/24fps	n/a	NOT RUN	per-frame performance not benchmarked; see independent minimum-configuration check below
+O	1280	original VFX minimum playback config	unit	PASS	stock cfg 57/57 including 3 named 24 fps minimum checks; not hardware FPS
+S	1280	original VFX minimum playback config	unit	PASS	stock cfg 57/57 including 3 named 24 fps minimum checks; not hardware FPS
+SS	1280	original VFX minimum playback config	unit	PASS	stock cfg 57/57 including 3 named 24 fps minimum checks; not hardware FPS
+all	-	first VFX unit invocation	setup	BLOCKED	unsupported Vitest CLI option; no tests started; later valid CLI run retained separately

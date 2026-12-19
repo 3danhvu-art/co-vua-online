@@ -1,0 +1,15 @@
+{
+  "removedContainers": 4,
+  "remainingContainerCount": 0,
+  "remainingNetworkCount": 0,
+  "utc": "2026-12-19T09:05:41.2627483Z",
+  "externalChanges": false,
+  "bridgeStopped": true,
+  "noRawTracesInReport": true,
+  "removedInternalNetwork": 1,
+  "remainingListeners": [],
+  "removedRunPrivateDirectories": 12,
+  "removedPrivateScratchFiles": 108,
+  "remainingPrivateContents": "Only public evidence folder, the filtered native motion measurement keyed by SHA-256, and report digest manifest retained; no checkout, dependency cache copy, bridge or QA credential material.",
+  "note": "Existing project worktrees and staging service left untouched."
+}
