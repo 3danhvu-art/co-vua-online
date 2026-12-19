@@ -9,7 +9,7 @@ import { useGuideContent } from './useGuideContent';
 import '../ui/board.css';
 import '../ui/ability-badges.css';
 import './guide.css';
-import { GuideDetailProvider, DetailTrigger, abilityEntry, cardEntry, weatherEntry, infoEntry } from './GuideDetail';
+import { GuideDetailProvider, DetailTrigger, abilityEntry, cardEntry, weatherEntry, infoEntry, LavaFramePreview } from './GuideDetail';
 
 export type GuideMode = 'simple' | 'full';
 
@@ -157,6 +157,7 @@ function SimpleGuide({ onOpenFull }: { onOpenFull: () => void }) {
                 <img className="px" src={w.icon} alt="" />
                 <h3>{w.name}</h3>
               </div>
+              {w.kind==='lava'&&<LavaFramePreview icon={w.icon}/>}
               <ul className="wcg-simple-list">
                 {w.skills.map((sk) => (
                   <li key={sk.code} className="wcgd-select">
@@ -345,6 +346,7 @@ function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
                 <p className="wcg-muted">{w.summary}</p>
               </div>
             </div>
+            {w.kind==='lava'&&<LavaFramePreview icon={w.icon}/>}
             <div className="wcg-grid-2">
               {w.skills.map((sk) => (
                 <div key={sk.code} className="wcg-wskill wcgd-select">
