@@ -3,6 +3,7 @@ import { type AbilityCode, makePiece, nameOf, parseSquare, type PieceType, type 
 import { playAction, playWeird, weirdFromFen, weirdStatus, withSeen } from '../game';
 import { REST_TURNS, returnSquares } from './rest';
 import { withWeather } from '../test-utils';
+import { stateFromHintSnapshot, weirdHintSnapshot, weirdView } from '../view';
 import { withCards } from '../cards/test-utils';
 
 const idx = (s: string) => parseSquare(s)!;
@@ -203,6 +204,29 @@ describe.each([false, true])('Nghỉ Cái Đã (ruleset 4) • đảo màu %s', 
     const fen = '7k/8/8/8/8/8/8/K7 w - - 0 1';
     expect(weirdStatus(build(fen))).toMatchObject({ over: true, reason: 'insufficient' });
     expect(weirdStatus(build(fen, {}, { resting: [{ id: 'd1', type: 'q', left: 20 }] })).over).toBe(false);
+  });
+
+  it('góc nhìn đối thủ: quân đang nghỉ không lộ kỹ năng chưa lộ, kể cả bộ đếm Con Bạc; chủ thấy đủ', () => {
+    // Tốt e2 mang Nghỉ Cái Đã + Dịch Chuyển (chưa lộ) bị Mã d4 ăn.
+    const captured = ok(playWeird(build(A, { e2: ['rest', 'swap'] }), { from: c('d4'), to: c('e2') })).state;
+    expect(captured.turn).toBe(me);
+    expect(captured.resting![0].piece).toMatchObject({ abilities: ['rest', 'swap'], shown: ['rest'] });
+    expect(weirdView(captured, foe).resting![0].piece).toMatchObject({ abilities: ['rest'], shown: ['rest'] });
+    expect(weirdView(captured, me).resting![0].piece.abilities).toEqual(['rest', 'swap']);
+    // Lượt của bên ăn: gợi ý (weirdHintSnapshot) cũng chỉ thấy phần đã lộ, và dựng lại được.
+    const theirTurn = ok(playWeird(captured, { from: c('a1'), to: c('a2') })).state;
+    expect(theirTurn.turn).toBe(foe);
+    expect(stateFromHintSnapshot(weirdHintSnapshot(theirTurn)).resting![0].piece.abilities).toEqual(['rest']);
+
+    // Mã đang nghỉ mang Con Bạc chưa lộ: hàng chờ và bộ đếm cũng ẩn với đối thủ.
+    const raw = build('7k/8/8/8/8/8/8/K7 w - - 0 1', {}, { resting: [{ id: 'g1', type: 'n', left: 3 }] });
+    const piece = { ...raw.resting![0].piece, abilities: ['rest', 'gambler'] as AbilityCode[], gamble: [3], gambleTurns: 2 };
+    const s = { ...raw, resting: [{ piece, left: 3 }] };
+    const seen = weirdView(s, foe).resting![0].piece;
+    expect(seen.abilities).toEqual(['rest']);
+    expect(seen.gamble).toBeUndefined();
+    expect(seen.gambleTurns).toBeUndefined();
+    expect(weirdView(s, me).resting![0].piece).toMatchObject({ abilities: ['rest', 'gambler'], gamble: [3], gambleTurns: 2 });
   });
 
   it('khoá thế cờ phân biệt số lượt còn chờ', () => {

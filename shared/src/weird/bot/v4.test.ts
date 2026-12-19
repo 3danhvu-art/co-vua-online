@@ -146,9 +146,46 @@ const SELF_PLAY_NODES = 10;
 const MAX_PLIES = 120;
 const SEEDS = Array.from({ length: 50 }, (_, i) => i + 1);
 
-describe('bot ruleset 4: tự đấu', () => {
+/**
+ * Một ván tự đấu ruleset 4, như applyBotActions ở web: hành động của kế hoạch (không tốn lượt, lá) phải được nhận;
+ * nước đi thử theo thứ tự ứng viên, 'forbidden' (luật ẩn, ví dụ Khiên chưa lộ) thì thử nước kế, còn null (sai luật)
+ * là lỗi. Đang dở Force Castle (extra) thì cùng bên được gọi bot lần nữa, như ván thật.
+ * Trả số hành động không tốn lượt (Ban Phước, đặt quân về) bot đã dùng.
+ */
+function selfPlay(seed: number): number {
   let free = 0;
+  const white = seed % 2 ? WHITE_A : WHITE_B;
+  const black = mirrorLoadout(seed % 3 ? WHITE_B : WHITE_A);
+  let state = newWeirdGame({ w: white, b: black }, { ruleset: 4, seed });
+  let random = seed;
+  const rnd = () => ((random = (Math.imul(random, 1664525) + 1013904223) >>> 0) / 4294967296);
+  for (let ply = 0; ply < MAX_PLIES && !weirdStatus(state).over; ply++) {
+    const side = state.turn;
+    const where = `nước ${ply}`;
+    const { actions, candidates } = planBotTurn(weirdHintSnapshot(state), 'easy', { random: rnd, now: clock(), maxNodes: SELF_PLAY_NODES });
+    for (const action of actions) {
+      const r = playAction(state, action);
+      if (!r || r === 'forbidden') throw Error(`${where}: bị bác ${JSON.stringify(action)}`);
+      if (isBlessAction(action) || isReturnAction(action)) free++;
+      state = r.state;
+    }
+    if (state.turn === side && !weirdStatus(state).over) {
+      const before = state;
+      for (const { move } of candidates) {
+        const r = playAction(state, move);
+        if (r === null) throw Error(`${where}: nước sai luật ${JSON.stringify(move)}`);
+        if (r === 'forbidden') continue;
+        state = r.state;
+        break;
+      }
+      expect(state, `${where}: không còn nước để đi`).not.toBe(before);
+    }
+    expect(state.turn !== side || state.extra !== null || weirdStatus(state).over, `${where}: lượt chưa kết thúc`).toBe(true);
+  }
+  return free;
+}
 
+describe('bot ruleset 4: tự đấu', () => {
   it('bộ trang bị hợp lệ ở ruleset 4', () => {
     for (const w of [WHITE_A, WHITE_B]) {
       expect(loadoutErrors('w', w, 4)).toEqual([]);
@@ -156,42 +193,13 @@ describe('bot ruleset 4: tự đấu', () => {
     }
   });
 
-  // Như applyBotActions ở web: hành động của kế hoạch (không tốn lượt, lá) phải được nhận; nước đi thử theo thứ tự
-  // ứng viên, 'forbidden' (luật ẩn, ví dụ Khiên chưa lộ) thì thử nước kế, còn null (sai luật) là lỗi.
-  // Đang dở Force Castle (extra) thì cùng bên được gọi bot lần nữa, như ván thật.
   it.each(SEEDS)('seed %i (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi', (seed) => {
-    const white = seed % 2 ? WHITE_A : WHITE_B;
-    const black = mirrorLoadout(seed % 3 ? WHITE_B : WHITE_A);
-    let state = newWeirdGame({ w: white, b: black }, { ruleset: 4, seed });
-    let random = seed;
-    const rnd = () => ((random = (Math.imul(random, 1664525) + 1013904223) >>> 0) / 4294967296);
-    for (let ply = 0; ply < MAX_PLIES && !weirdStatus(state).over; ply++) {
-      const side = state.turn;
-      const where = `nước ${ply}`;
-      const { actions, candidates } = planBotTurn(weirdHintSnapshot(state), 'easy', { random: rnd, now: clock(), maxNodes: SELF_PLAY_NODES });
-      for (const action of actions) {
-        const r = playAction(state, action);
-        if (!r || r === 'forbidden') throw Error(`${where}: bị bác ${JSON.stringify(action)}`);
-        if (isBlessAction(action) || isReturnAction(action)) free++;
-        state = r.state;
-      }
-      if (state.turn === side && !weirdStatus(state).over) {
-        const before = state;
-        for (const { move } of candidates) {
-          const r = playAction(state, move);
-          if (r === null) throw Error(`${where}: nước sai luật ${JSON.stringify(move)}`);
-          if (r === 'forbidden') continue;
-          state = r.state;
-          break;
-        }
-        expect(state, `${where}: không còn nước để đi`).not.toBe(before);
-      }
-      expect(state.turn !== side || state.extra !== null || weirdStatus(state).over, `${where}: lượt chưa kết thúc`).toBe(true);
-    }
+    selfPlay(seed);
   }, 60_000);
 
   // Bộ trang bị có Nghỉ Cái Đã và Ban Phước: tự đấu phải thật sự đi qua các hành động không tốn lượt.
   it('tự đấu có dùng hành động không tốn lượt', () => {
-    expect(free).toBeGreaterThan(0);
-  });
+    // Tự tính lại (không dựa vào các test seed ở trên): seed 1 dùng 2 lần.
+    expect(selfPlay(1)).toBeGreaterThan(0);
+  }, 60_000);
 });
