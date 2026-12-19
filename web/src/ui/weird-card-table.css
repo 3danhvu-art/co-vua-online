@@ -376,7 +376,7 @@
   transform: translateY(var(--card-select-lift)) scale(1.05);
 }
 .wcw-card-slot.is-elevated .wcw-card-face {
-  animation: wcw-selected-rim 950ms steps(4) infinite;
+  animation: wcw-selected-rim 950ms steps(12) infinite;
 }
 .wcw-card-fan[data-has-selection='true'] .wcw-card-slot:not(.is-elevated) .wcw-card-flipper {
   filter: brightness(.72) saturate(.8);
@@ -408,7 +408,7 @@
   border: 3px solid var(--card-gold-hi);
   background: color-mix(in srgb, var(--card-gold-hi) 28%, transparent);
   pointer-events: none;
-  animation: wcw-land-flash 260ms steps(4) forwards;
+  animation: wcw-land-flash 260ms steps(7) forwards;
 }
 .wcw-card-slot.wcw-card-shake {
   animation: wcw-blocked-shake 170ms steps(4);
@@ -703,7 +703,7 @@
   100% { transform: scale(1.45); opacity: 0; }
 }
 .wcw-queue-pulse {
-  animation: wcw-queue-flash 360ms steps(4) 2;
+  animation: wcw-queue-flash 360ms steps(5) 2;
 }
 @keyframes wcw-queue-flash {
   0%, 100% { border-color: var(--card-gold); box-shadow: none; }

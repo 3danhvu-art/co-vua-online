@@ -4,7 +4,6 @@ main:has(> .wcsu-page) {
   max-width: 1520px;
   padding-block: 8px;
 }
-.wc-shell:has(.wcsu-page) .wc-top { padding-block: 8px; }
 .wcsu-page {
   display: grid;
   gap: 12px;
@@ -441,7 +440,7 @@ main:has(> .wcsu-page) {
   width: 120px;
   height: auto;
   filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.28));
-  transition: transform 140ms steps(2, end);
+  transition: transform 140ms steps(4, end);
 }
 .wcsu-tcard:hover .wcsu-tcard-art .wcw-card-face {
   transform: translateY(-3px) scale(1.04);

@@ -29,6 +29,14 @@
   box-shadow: var(--panel-shadow);
   transition: transform 110ms cubic-bezier(.2, .8, .2, 1), box-shadow 110ms ease-out;
 }
+@media (min-width: 560px) {
+  /* Hai thẻ dùng chung ba hàng (sân khấu, chữ, nút) nên tên, thanh tiến độ và nút luôn thẳng hàng,
+   * kể cả khi mô tả một thẻ dài hơn thẻ kia. */
+  .wch-grid { grid-template-rows: minmax(0, 1fr) auto auto; min-height: clamp(280px, 52svh, 480px); }
+  .wc .wch-hub-card { grid-row: span 3; grid-template-rows: subgrid; min-height: 0; }
+  /* Thanh tiến độ luôn ở đáy phần chữ, nên hai thanh cũng thẳng hàng. */
+  .wch-hub-body { grid-template-rows: auto 1fr auto; }
+}
 .wch-hub-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--shadow); }
 .wch-hub-card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow); }
 .wch-hub-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -55,7 +63,7 @@
   image-rendering: pixelated;
   filter: drop-shadow(4px 4px 0 var(--shadow));
 }
-.wch-hub-card:hover .wch-hub-stage img { animation: wcp-bob 0.6s steps(2, jump-none) infinite; }
+.wch-hub-card:hover .wch-hub-stage img { animation: wcp-bob 0.6s steps(8, jump-none) infinite; }
 .wch-hub-card:hover .wch-hub-stage img:nth-child(2) { animation-delay: 0.15s; }
 .wch-hub-card:hover .wch-hub-stage img:nth-child(3) { animation-delay: 0.3s; }
 .wch-hub-body { display: grid; align-content: start; gap: 6px; min-width: 0; }

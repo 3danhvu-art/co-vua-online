@@ -51,16 +51,16 @@
 /* Enter once, then hold the clean illustration. Never animate inactive tabs.
    The game's explicit Motion/Move Effects settings take precedence. */
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex[data-event-style='sun-moon-launch'] .wcex-tab[aria-pressed='true'] .wcex-art-motion {
-  animation: wc-tab-sunrise 1050ms steps(4, end) both;
+  animation: wc-tab-sunrise 1050ms steps(14, end) both;
 }
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex[data-event-style='horrorfic-night'] .wcex-tab[aria-pressed='true'] .wcex-art-motion {
-  animation: wc-tab-wisp 1300ms steps(5, end) both;
+  animation: wc-tab-wisp 1300ms steps(18, end) both;
 }
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex[data-event-style='weird-mastery'] .wcex-tab[aria-pressed='true'] .wcex-art-motion {
-  animation: wc-tab-spell 1000ms steps(8, end) both;
+  animation: wc-tab-spell 1000ms steps(15, end) both;
 }
 :root:not([data-move-effects='off'], [data-motion='reduce']) .wcex[data-event-style='puzzle-course-sprint'] .wcex-tab[aria-pressed='true'] .wcex-art-motion {
-  animation: wc-tab-mark 950ms steps(4, end) both;
+  animation: wc-tab-mark 950ms steps(24, end) both;
 }
 @keyframes wc-tab-sunrise {
   0% { opacity: .24; transform: scaleX(.83); }

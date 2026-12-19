@@ -42,7 +42,7 @@
   white-space: nowrap;
 }
 .eval-score[data-pending] { color: var(--eval-pending); }
-.eval-score-update { animation: wcr-score-in 320ms steps(3, end); }
+.eval-score-update { animation: wcr-score-in 320ms steps(8, end); }
 @keyframes wcr-score-in {
   0% { opacity: .55; transform: translateY(2px); }
   100% { opacity: 1; transform: translateY(0); }

@@ -9,6 +9,7 @@ import { useGuideContent } from './useGuideContent';
 import '../ui/board.css';
 import '../ui/ability-badges.css';
 import './guide.css';
+import { GuideDetailProvider, DetailTrigger, abilityEntry, cardEntry, weatherEntry, infoEntry } from './GuideDetail';
 
 export type GuideMode = 'simple' | 'full';
 
@@ -95,7 +96,8 @@ function SimpleGuide({ onOpenFull }: { onOpenFull: () => void }) {
         </div>
         <div className="wcg-compact-grid">
           {ABILITY_GUIDES.map((ab) => (
-            <div key={ab.code} className="wcg-compact-item">
+            <div key={ab.code} className="wcg-compact-item wcgd-select">
+              <DetailTrigger entry={abilityEntry(ab)} />
               <img className="px" src={ab.icon} alt="" width={32} height={32} />
               <div>
                 <strong>{ab.name}</strong>
@@ -118,7 +120,8 @@ function SimpleGuide({ onOpenFull }: { onOpenFull: () => void }) {
               <span className="wcg-pill free">{tr("Không tính nước")}</span> {tr("Đánh xong vẫn đi cờ")}</h3>
             <ul className="wcg-simple-list">
               {freeCards.map((c) => (
-                <li key={c.code}>
+                <li key={c.code} className="wcgd-select">
+              <DetailTrigger entry={cardEntry(c,c.costsMove?tr("Tính nước"):tr("Không tính nước"))} />
                   <span className="wcg-inline-glyph" aria-hidden="true">{c.glyph}</span>
                   <b>{c.name}:</b> {c.short}
                 </li>
@@ -130,7 +133,8 @@ function SimpleGuide({ onOpenFull }: { onOpenFull: () => void }) {
               <span className="wcg-pill cost">{tr("Tính nước")}</span> {tr("Đánh thay cho nước đi")}</h3>
             <ul className="wcg-simple-list">
               {moveCards.map((c) => (
-                <li key={c.code}>
+                <li key={c.code} className="wcgd-select">
+              <DetailTrigger entry={cardEntry(c,c.costsMove?tr("Tính nước"):tr("Không tính nước"))} />
                   <span className="wcg-inline-glyph" aria-hidden="true">{c.glyph}</span>
                   <b>{c.name}:</b> {c.short}
                 </li>
@@ -155,7 +159,8 @@ function SimpleGuide({ onOpenFull }: { onOpenFull: () => void }) {
               </div>
               <ul className="wcg-simple-list">
                 {w.skills.map((sk) => (
-                  <li key={sk.code}>
+                  <li key={sk.code} className="wcgd-select">
+              <DetailTrigger entry={weatherEntry(w,sk,tr("Thời lượng:"),tr("Số ô:"))} />
                     <img className="px wcg-inline-icon" src={sk.icon} alt="" width={20} height={20} />
                     <b>{sk.name}:</b> {sk.short}
                   </li>
@@ -173,7 +178,8 @@ function SimpleGuide({ onOpenFull }: { onOpenFull: () => void }) {
         </div>
         <div className="wcg-grid-3">
           {SIMPLE_SYMBOLS.map((s) => (
-            <div key={s.symbol} className="wcg-tag-row">
+            <div key={s.symbol} className="wcg-tag-row wcgd-select">
+              <DetailTrigger entry={infoEntry(s.symbol,s.symbol,s.meaning,s.symbol)} />
               <span className="wcg-tag-pill" aria-hidden="true">{s.symbol}</span>
               <p style={{ margin: 0 }}>{s.meaning}</p>
             </div>
@@ -212,7 +218,8 @@ function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
         </div>
         <div className="wcg-grid-2">
           {CORE_PRINCIPLES.map((item) => (
-            <div key={item.title} className="wcg-card">
+            <div key={item.title} className="wcg-card wcgd-select">
+              <DetailTrigger entry={infoEntry(item.title,item.title,item.text)} />
               <h3>{item.title}</h3>
               <p>{item.text}</p>
             </div>
@@ -243,7 +250,8 @@ function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
             </h3>
             <div className="wcg-grid-2">
               {ABILITY_GUIDES.filter((a) => a.category === grp.category).map((ab) => (
-                <section key={ab.code} className="wcg-card">
+                <section key={ab.code} className="wcg-card wcgd-select">
+              <DetailTrigger entry={abilityEntry(ab)} />
                   <div className="wcg-ability-head">
                     <img className="px" src={ab.icon} alt="" width={48} height={48} />
                     <div>
@@ -291,7 +299,8 @@ function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
 
         <div className="wcg-grid-3">
           {CARD_GUIDES.map((card) => (
-            <section key={card.code} className="wcg-card">
+            <section key={card.code} className="wcg-card wcgd-select">
+              <DetailTrigger entry={cardEntry(card,card.costsMove?tr("Tính nước"):tr("Không tính nước"))} />
               <div className="wcg-spell-head">
                 {card.art ? (
                   <img className="px wcg-spell-art" src={card.art} alt="" />
@@ -338,7 +347,8 @@ function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
             </div>
             <div className="wcg-grid-2">
               {w.skills.map((sk) => (
-                <div key={sk.code} className="wcg-wskill">
+                <div key={sk.code} className="wcg-wskill wcgd-select">
+              <DetailTrigger entry={weatherEntry(w,sk,tr("Thời lượng:"),tr("Số ô:"))} />
                   <div className="wcg-wskill-head">
                     <img className="px" src={sk.icon} alt="" />
                     <strong>{sk.name}</strong>
@@ -386,7 +396,8 @@ function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
         <h3 className="wcg-subhead">{tr("Nhãn trạng thái góc trên phải ô / quân cờ")}</h3>
         <div className="wcg-tag-grid">
           {PIECE_TAG_GUIDES.map((tg) => (
-            <div key={tg.symbol} className="wcg-tag-row">
+            <div key={tg.symbol} className="wcg-tag-row wcgd-select">
+              <DetailTrigger entry={infoEntry(tg.symbol,tg.name,tg.desc,tg.symbol)} />
               <span className="wcg-tag-pill" aria-hidden="true">{tg.symbol}</span>
               <div>
                 <strong>{tg.name}</strong>
@@ -399,7 +410,8 @@ function FullGuide({ onOpenSimple }: { onOpenSimple: () => void }) {
         <h3 className="wcg-subhead">{tr("Màu ô &amp; Dấu hiệu trên bàn cờ")}</h3>
         <div className="wcg-marker-grid">
           {BOARD_MARKERS.map((m) => (
-            <div key={m.kind} className="wcg-marker-item">
+            <div key={m.kind} className="wcg-marker-item wcgd-select">
+              <DetailTrigger entry={infoEntry(m.kind,m.title,m.desc)} />
               <SquareDemo kind={m.kind} />
               <div>
                 <strong>{m.title}</strong>
@@ -504,7 +516,7 @@ export default function GuidePage() {
   }
 
   return (
-    <article className="wc wcg" aria-labelledby="guide-page-title">
+    <GuideDetailProvider><article className="wc wcg" aria-labelledby="guide-page-title">
       <header className="wcg-hero">
         <div className="wcg-hero-top">
           <span className="wcg-pill live">{tr("11 Ability · 11 Thẻ bài · 3 Thời tiết")}</span>
@@ -551,6 +563,6 @@ export default function GuidePage() {
       ) : (
         <FullGuide onOpenSimple={() => switchMode('simple')} />
       )}
-    </article>
+    </article></GuideDetailProvider>
   );
 }
