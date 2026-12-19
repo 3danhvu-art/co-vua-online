@@ -6,12 +6,13 @@ Nhánh: `feat/weird-luat-moi` (tách từ `qa/dot-weird-rules-c12-c13`, đã g�
 
 - **Ruleset 4 chỉ có ở engine trong giai đoạn 1.** Web và server vẫn tạo ván cũ (không có `ruleset`). Chưa có công tắc nào cho người chơi bật luật mới; việc đó thuộc giai đoạn 3.
 - Ván không có `ruleset: 4` phải chạy y như trước. Nếu thấy ván cũ khác đi, đó là lỗi.
-- Để thử luật mới, tạo ván bằng `newWeirdGame(loadouts, { ruleset: 4, seed })`, hoặc dựng thế từ FEN rồi gán `ruleset: 4` vào state. Mọi lựa chọn ngẫu nhiên đi theo `seed`.
+- Để thử luật mới, nên tạo ván bằng `newWeirdGame(loadouts, { ruleset: 4, seed })`. Mọi lựa chọn ngẫu nhiên đi theo `seed`.
+- Dựng thế từ FEN rồi gán `ruleset: 4` vào state cũng chạy được, nhưng thiếu hai thứ mà `newWeirdGame` làm sẵn: Trinh Thám và Con Bạc không được lộ từ đầu (phải tự thêm mã vào `shown`), và không có `gambleRng` (xúc xắc Con Bạc khi đó lấy hạt giống 0). Thế dựng tay vì vậy có thể cho góc nhìn đối thủ khác ván thật.
 - Phạm vi giai đoạn 1: luật chung C7–C13, 7 kỹ năng quân (Khiên mới, Phản Chấn, Dịch Chuyển, Ban Phước, Nghỉ Cái Đã, Trinh Thám, Con Bạc), bot hiểu kỹ năng mới, giao diện tối thiểu. **Chưa có**: thời tiết mới (giai đoạn 2), thẻ bài C1–C6 và năng lượng N1–N9 (giai đoạn 3).
 
 ## Chạy lại
 
-Từ gốc repo, Node 22+:
+Từ gốc repo, Node 22 (bản ghi trong `.node-version` và trong CI `.github/workflows/pr-checks.yml`):
 
 ~~~sh
 npm ci
@@ -40,6 +41,8 @@ Dùng `--maxWorkers=2`. Với 4 worker, `levels.test` và `replay.test` bị qu�
 | Bộ đếm 50 nước và quyền đặc biệt khi quân chết (C8–C10) | `416220b` |
 | Bot hiểu kỹ năng mới; góc nhìn ẩn; test tự đấu | `f4618cd`, `866618e` |
 | Giao diện tối thiểu cho kỹ năng mới | `a864198` |
+| Bàn giao QA (tài liệu này) | `3243b98` |
+| Sửa sau duyệt toàn nhánh (Con Bạc công khai, tự phá Khiên chơi được, điều kiện chung cho hành động không tốn lượt, dọn mã, tài liệu) | xem `git log --oneline 3243b98..HEAD` |
 
 Xem đầy đủ bằng `git log --oneline a63dc3c..HEAD`.
 
@@ -61,7 +64,7 @@ Test mới (chạy riêng bằng `npm exec -- vitest run <đường dẫn>`):
 | Bot và tự đấu độc lập | `shared/src/weird/bot/v4.test.ts` |
 | Giao diện ván luật 4 | `web/src/weird/WeirdBoard.v4.test.tsx` |
 
-Test cũ có sửa: `shared/src/weird/loadout.test.ts` (thêm ca luật nạp), `web/src/weird/LoadoutEditor.test.tsx`, và vài test web/training chỉnh số đếm kỹ năng hoặc sửa 5 đỏ có sẵn từ nền QA (`capture.test.ts`, `snow-wave.test.ts`, `catalog.test.ts`, `GuidePage.test.tsx`, `ShopPage.test.tsx`, `game-data.test.ts`, `WeirdLocal.test.tsx`, `auth.test.ts`).
+Test cũ có sửa: `shared/src/weird/loadout.test.ts` (thêm ca luật nạp), `web/src/weird/LoadoutEditor.test.tsx` (thêm ca luật 4; đổi tên một test gây hiểu nhầm; thêm ca mô tả Khiên luật cũ), và vài test web/training chỉnh số đếm kỹ năng hoặc sửa 5 đỏ có sẵn từ nền QA (`capture.test.ts`, `snow-wave.test.ts`, `catalog.test.ts`, `GuidePage.test.tsx`, `ShopPage.test.tsx`, `game-data.test.ts`, `WeirdLocal.test.tsx`, `auth.test.ts`).
 
 ## Báo cáo QA cũ: cái nào hết hiệu lực
 
@@ -96,6 +99,7 @@ Là những chỗ spec chưa nói, người điều phối đã chốt trong lú
 - **Chuẩn hoá en passant (nền QA).** Việc dọn ô en passant trong `withSeen` (`game.ts`) áp dụng cả cho ván cũ. Chỉ khác `main` khi Tốt vừa đi 2 ô đã biến mất; trước đây `main` cho en passant vào ô trống (lỗi). C9 đòi việc này. Nếu sai: hiếm khi một ván cũ phát lại lệch.
 - **Quyền nhập thành (T5, T10).** Dịch Chuyển (T5) lo việc mất quyền nhập thành khi Xe bị đổi chỗ; cái chết (T10) lo phần còn lại. Tránh sửa trùng. Không có cái giá.
 - **Không có công tắc thấy được (T12).** Không đưa nút bật luật 4 lên giao diện; chỉ bật qua test hoặc bộ thử. Cái giá: không có ảnh chụp màn hình ván thật.
+- **Web hỗ trợ Mưa Tuyết có sẵn (Task 2b, người điều phối thêm).** Code QA ở nền đã thêm kỹ năng thời tiết `snow` vào engine mà web chưa hỗ trợ, nên web đỏ ngay từ nền (lỗi tsc, test đỏ). Người điều phối thêm Task 2b trước Task 3: đủ mục `snow` ở mọi bảng kỹ năng của web (tên, bản dịch, âm thanh/hiệu ứng giữ chỗ), để web xanh cho các task giao diện về sau. Hướng dẫn (GuidePage) tạm lọc `snow` cho tới khi giai đoạn 2 bật `snowWave`. Commit `d607798`. Cái giá: thêm một task nhỏ.
 - **Mã kỹ năng mới và luật nạp (T2).** Mã mới bị từ chối khi nạp nếu không có `ruleset: 4`; danh sách chọn của ván cũ vẫn là 11 kỹ năng cũ. Cái giá: một tham số `ruleset` phải truyền thêm về sau.
 
 ### Khiên mới
@@ -131,7 +135,7 @@ Là những chỗ spec chưa nói, người điều phối đã chốt trong lú
 
 ### Con Bạc
 
-- **Đếm lượt (T9).** Bộ đếm chạy từ đầu ván nên lượt đầu của Trắng đã tính. Quân Con Bạc lộ kỹ năng ở lần tung đầu (chỉ Trinh Thám được lộ sẵn theo spec).
+- **Đếm lượt (T9).** Bộ đếm chạy từ đầu ván nên lượt đầu của Trắng đã tính. (Ban đầu Con Bạc lộ ở lần tung đầu; phán quyết cuối đổi thành lộ từ nước 1, xem "Phán quyết cuối".)
 - **Loại trừ (T9, mang từ T8).** Con Bạc cũng loại trừ với Nhảy, Cấp Tốc, Bash.
 - **Nước phụ Force Castle (T9).** Bước phụ của Xe không tính là một lần tung của Con Bạc (đó là hệ quả phụ của nhập thành). Kết quả tung đầu lượt có thể tạo đe doạ, chấp nhận được vì Vua không bị ăn.
 
@@ -142,6 +146,25 @@ Không có quyết định riêng ngoài các mục ở Dịch Chuyển và Ban 
 ### Bot
 
 - **Chỗ sửa (T11).** Phần bot cho hành động không phải nước đi được sửa ở `levels.ts` và `engine.ts` thay vì `search.ts`/`evaluate.ts` như brief dự kiến, vì các hành động đó được lập ở `levels.ts`. Chấp nhận.
+
+## Phán quyết cuối (duyệt toàn nhánh)
+
+Người điều phối chốt sau lần duyệt cả nhánh. Cần Vũ/QA xem.
+
+- **Con Bạc công khai từ nước 1, như Trinh Thám.** `newWeirdGame` (ruleset 4) thêm `gambler` vào `shown` ngay đầu ván. Lý do: Con Bạc thay hẳn cách đi; nếu ẩn, góc nhìn đối thủ coi quân đó là loại quân gốc nên báo chiếu ma và thiếu nước (ví dụ: Xe e4 Con Bạc chưa có kết quả, Vua đen e8 thật ra đi được e7 nhưng góc nhìn Đen báo không). Hàng chờ và bộ đếm của Con Bạc vì vậy cũng công khai (roll vốn công khai); giao diện hiện hàng chờ cho cả đối thủ. Phần che `gamble`/`gambleTurns` trong `view.ts` vẫn giữ cho thế dựng tay chưa lộ. Cái giá nếu sai: Vũ có thể muốn ẩn, khi đó cần che hình học nước đi trong góc nhìn.
+- **Tự phá Khiên (C12, `breakOwnShield`) giữ ở luật 4 và chơi được.** Luật vốn coi đây là lối thoát (không hết nước, không chiếu hết, không lên ngôi Struggle) mà chưa ai đi được. Nay: bot đi nước này khi không còn nước thường và không còn hành động không tốn lượt nào (`botShieldSacrifice` trong `bot/levels.ts`); giao diện hiện nút "Tự phá Khiên: ô→ô" khi chọn quân mang Khiên có nước như vậy ở lượt mình, bấm gửi `{ from, to, via, breakOwnShield: true }` qua `onMove`. **Điều kiện có sẵn từ QA, giữ nguyên:** nước tự phá chỉ có ở ván không bài, không thời tiết, không Dịch Bệnh/Lỗ Sâu và không dở nước phụ (`shieldChoices` trong `game.ts`). Cái giá nếu sai: Vũ có thể bỏ luật này.
+- **Bước hồi phục Khiên của quân Con Bạc không tiêu kết quả chờ.** Bước dấu cộng sau khi Khiên đỡ không đi bằng xúc xắc, nên hàng chờ giữ nguyên (`applyMove`, `applyBump`).
+- **Một điều kiện chung cho hành động không tốn lượt.** `freeActionAllowed` (`moves.ts`) dùng cho cả `playBless`/`playReturn` và `blessCanAct`/`returnCanAct`: bác khi ván đã thua vì thời tiết, đang chờ ô phục sinh, đang Lượt Ma, dở nước phụ Force Castle, cổng đang giữ. Kết cục khác (chiếu hết, hoà) vẫn do `weirdStatus` xét.
+
+## Trước khi bật ruleset 4 (giai đoạn 3)
+
+- [ ] `replayWeird` nhận và giữ `ruleset`; thử phát lại một ván luật 4.
+- [ ] `cards/hidden.ts`: thêm nhánh Dịch Chuyển (swap) trong `resolveMove`.
+- [ ] Danh sách quân đang nghỉ trên giao diện phải dùng quân theo góc nhìn (`shown.resting`, quân tuyển ẩn bị che), không dùng `state.resting`.
+- [ ] `cardsCanAct` và các hành động không tốn lượt phải nhất quán (C4): một hành động miễn phí mở được nước thì không được báo hết nước, và ngược lại.
+- [ ] Dịch các chuỗi chưa phải tiếng Việt (gợi ý kỹ năng mới, Khiên luật 4, nút "Tự phá Khiên").
+- [ ] Khiên đỡ Đá Đè trước khi Đá Lở rời `thirdTrial` lên lịch thật (giai đoạn 2).
+- [ ] Nếu bật bài hoặc thời tiết cùng luật 4: quyết định có mở nước tự phá Khiên ở các ván đó không (hiện bị tắt, xem "Phán quyết cuối").
 
 ## Việc còn mở
 
@@ -163,7 +186,7 @@ Chưa sửa, chuyển sang QA, giai đoạn 2 hoặc 3, hoặc làm cho gọn.
 - Các ngôn ngữ ngoài tiếng Việt đang dùng chuỗi gợi ý tiếng Việt cho kỹ năng mới và Khiên luật 4; cần dịch.
 - `catalog.ts`: chữ mô tả kỹ năng mới vẫn là chữ giữ chỗ ở vài chỗ.
 - `AbilityDemo.tsx` còn một kiểu `NewCode` cục bộ.
-- Danh sách quân đang nghỉ nên dùng `shown.resting` (khi có tuyển quân ẩn ở giai đoạn 3). Nút Ban Phước nên phụ thuộc `onBless`. Thiếu test hồi quy cho giao diện ván cũ. Tên một test ở `LoadoutEditor.test` gây hiểu nhầm. Thiếu test nhật ký cho `weak`.
+- Danh sách quân đang nghỉ nên dùng `shown.resting` (khi có tuyển quân ẩn ở giai đoạn 3, xem danh sách kiểm trên). Thiếu test nhật ký cho `weak`.
 - Chưa export lại `SCOUT_EXCLUSIVE` ở `weird/index.ts`, cần khi giao diện nạp kỹ năng cần làm xám kỹ năng loại trừ.
 
 **Còn thiếu test**
@@ -179,4 +202,4 @@ Chưa sửa, chuyển sang QA, giai đoạn 2 hoặc 3, hoặc làm cho gọn.
 - Ảnh chụp 663 dòng ở `ruleset.test.ts` có thể thu gọn thành bảng chiếu bàn cờ; dòng dài ở `game.ts:68`.
 - `mirrorFen` và `mirrorSquare` bị lặp giữa các test v4, nên đưa vào test-utils.
 - `events.ts` bỏ kiểm tra đủ nhánh của `WeirdEvent` do `default: return null`.
-- Chú thích `moves.ts` quanh `blessCanAct` đặt sai chỗ; tham số `_square` không dùng; ghi chú nguồn FEN ở `shield-v4.test.ts`; chú thích giải thích quân e5 ở `capture.test.ts`; thứ tự import ở `loadout.ts`; biểu thức a7 ở `scout.test.ts`; chú thích d5 ở test Con Bạc.
+- Ghi chú nguồn FEN ở `shield-v4.test.ts`; chú thích giải thích quân e5 ở `capture.test.ts`; thứ tự import ở `loadout.ts`; biểu thức a7 ở `scout.test.ts`; chú thích d5 ở test Con Bạc.
