@@ -1,0 +1,156 @@
+
+ RUN  v5.1.2 /tmp/pr130regfix-qa/candidate
+
+ ✓ shared/src/weird/cards/effects/ghost.test.ts (18 tests) 204ms
+ ✓ shared/src/weird/abilities/bless.test.ts (47 tests) 363ms
+ ✓ shared/src/weird/abilities/gambler.test.ts (51 tests) 524ms
+ ✓ shared/src/weird/abilities/rest.test.ts (34 tests) 264ms
+ ✓ shared/src/weird/ruleset.test.ts (6 tests) 129ms
+ ✓ shared/src/weird/weather/advance.test.ts (23 tests) 310ms
+ ✓ shared/src/weird/abilities/shield-v4.test.ts (32 tests) 229ms
+ ✓ shared/src/weird/cards/effects/reinforce-v3.test.ts (12 tests) 281ms
+ ✓ shared/src/weird/engine.test.ts (31 tests) 3985ms
+   ✓ Weird engine (31)
+     ✓ ưu tiên đường vòng trước nhưng vẫn chấm đúng nước đã chơi với cùng độ sâu 446ms
+     ✓ cache tìm kiếm không đổi điểm đối chiếu ở cùng độ sâu và không dùng chung thế trùng bàn 1450ms
+     ✓ phân biệt thế chỉ có thể đánh bài với thế hết ván 1099ms
+ ✓ shared/src/weird/cards/play.test.ts (15 tests) 204ms
+ ✓ shared/src/weird/bot/search.test.ts (15 tests) 2432ms
+   ✓ searchWeirdBot (15)
+     ✓ search: đủ ứng viên, sắp giảm dần 1601ms
+     ✓ search: điểm ứng viên gốc chính xác 335ms
+ ✓ shared/src/weird/abilities/effects.test.ts (21 tests) 116ms
+ ✓ shared/src/weird/abilities/scout.test.ts (30 tests) 200ms
+ ✓ shared/src/weird/cards/hidden.test.ts (14 tests) 65ms
+ ✓ shared/src/weird/cards/effects/reinforce.test.ts (9 tests) 120ms
+ ✓ shared/src/weird/abilities/capture.test.ts (21 tests) 154ms
+ ✓ shared/src/weird/abilities/swap.test.ts (30 tests) 198ms
+ ✓ shared/src/weird/cards/effects/revive.test.ts (7 tests) 142ms
+ ✓ prototypes/weird-skills/lab.test.ts (30 tests) 174ms
+ ✓ shared/src/weird/cards/state.test.ts (17 tests) 82ms
+ ✓ shared/src/weird/cards/effects/weather.test.ts (11 tests) 190ms
+ ✓ prototypes/weird-skills/disease.test.ts (19 tests) 140ms
+ ✓ shared/src/weird/abilities/rebound.test.ts (20 tests) 133ms
+ ✓ shared/src/weird/abilities/castle.test.ts (14 tests) 87ms
+ ✓ shared/src/weird/cardReview.test.ts (18 tests) 520ms
+ ✓ shared/src/weird/weather/thirdTrial.test.ts (19 tests) 179ms
+ ✓ shared/src/weird/abilities/range.test.ts (15 tests) 66ms
+ ✓ prototypes/weird-skills/shield-cross.test.ts (28 tests) 178ms
+ ✓ prototypes/weird-skills/portal.test.ts (25 tests) 122ms
+ ✓ shared/src/weird/cards/rulings.test.ts (8 tests) 71ms
+ ✓ shared/src/weird/portal-adjudication.test.ts (16 tests) 354ms
+ ✓ shared/src/weird/counters-v4.test.ts (14 tests) 136ms
+ ✓ prototypes/weird-skills/castle-shield-interaction.test.ts (20 tests) 273ms
+ ✓ shared/src/weird/weather/labRockslide.test.ts (12 tests) 133ms
+ ✓ shared/src/weird/weather/snow.test.ts (11 tests) 96ms
+ ✓ shared/src/weird/abilities/struggle.test.ts (10 tests) 82ms
+ ✓ shared/src/weird/weather/env.test.ts (13 tests) 72ms
+ ✓ shared/src/weird/weather/cool-deficit.test.ts (26 tests) 163ms
+ ✓ shared/src/weird/weather/labFirePillar.test.ts (17 tests) 165ms
+ ✓ shared/src/weird/loadout.test.ts (19 tests) 25ms
+ ✓ shared/src/weird/weather/external-freeze.test.ts (26 tests) 196ms
+ ✓ shared/src/timeout.test.ts (12 tests) 1219ms
+   ✓ hết giờ theo Điều 6.9 (12)
+     ✓ xử hòa nếu bên còn giờ chỉ có Mã trước Hậu 463ms
+ ✓ shared/src/weird/ghost-anti-lock.test.ts (4 tests) 815ms
+ ✓ shared/src/weird/api.test.ts (7 tests) 306ms
+ ✓ shared/src/rules.test.ts (17 tests) 73ms
+ ✓ shared/src/weird/cards/bot.test.ts (17 tests) 32859ms
+   ✓ chooseBotTurn (9)
+     ✓ máy có Choáng và người có Hậu sắp ăn Xe máy: máy cân nhắc Choáng (Trung bình/Khó chọn Choáng), áp được 2446ms
+     ✓ Khó theo giờ (đồng hồ giả, không ngân sách nút): sau lá không tính nước, nước đi lấy từ tìm kiếm thật, không bỏ Hậu 794ms
+     ✓ không có lá: một nước đi như chooseBotMove 529ms
+     ✓ máy không mô phỏng bài của người: tay người chỉ là số lá, nội dung khác nhau cho cùng lượt 377ms
+     ✓ không đánh quá 1 lá mỗi lượt; đủ 10 lá thì không đánh nữa 345ms
+   ✓ máy dùng bài tự đấu (5)
+     ✓ hạt giống 1: 30 lượt máy-đấu-máy với bộ bài, mọi hành động áp được bằng playAction 4691ms
+     ✓ hạt giống 2: 30 lượt máy-đấu-máy với bộ bài, mọi hành động áp được bằng playAction 7563ms
+     ✓ hạt giống 3: 30 lượt máy-đấu-máy với bộ bài, mọi hành động áp được bằng playAction 6717ms
+     ✓ hạt giống 4: 30 lượt máy-đấu-máy với bộ bài, mọi hành động áp được bằng playAction 3711ms
+     ✓ hạt giống 5: 30 lượt máy-đấu-máy với bộ bài, mọi hành động áp được bằng playAction 5251ms
+ ✓ shared/src/weird/cards/effects/control.test.ts (5 tests) 39ms
+ ✓ prototypes/weird-skills/adjudication.test.ts (6 tests) 126ms
+ ✓ shared/src/weird/bot/levels.test.ts (10 tests) 35365ms
+   ✓ levels (10)
+     ✓ chooseBotMove: không đọc seen/rng, nhận WeirdHintSnapshot 381ms
+     ✓ levels: tự đấu Khó vs Dễ 34953ms
+ ✓ shared/src/weird/free-actions-v4.test.ts (6 tests) 426ms
+ ✓ shared/src/weird/enPassant-effects.test.ts (13 tests) 54ms
+ ✓ shared/src/weird/adjudication-material.test.ts (6 tests) 72ms
+ ✓ shared/src/weird/weather/replay.test.ts (4 tests) 7460ms
+   ✓ replay có hạt giống (4)
+     ✓ cùng hạt giống ra cùng trạng thái ở mọi bước 363ms
+     ✓ ván tự chơi 400 nước với 30 hạt giống không ném lỗi, không treo, có đợt thời tiết 7053ms
+ ✓ shared/src/weird/weather/snow-wave.test.ts (3 tests) 464ms
+ ✓ shared/src/weird/bot/evaluate.test.ts (5 tests) 10ms
+ ✓ shared/src/weird/weather/skills.test.ts (4 tests) 125ms
+ ✓ shared/src/weird/abilities/forceCastle-mate-recovery.test.ts (12 tests) 119ms
+ ✓ shared/src/weird/weather/labRockslideLedger.test.ts (4 tests) 25ms
+ ✓ shared/src/weird/cards/deck.test.ts (7 tests) 19ms
+ ✓ shared/training/fixtures/catalog.test.ts (2 tests) 9ms
+ ✓ shared/src/weird/weather/init.test.ts (3 tests) 9ms
+ ✓ shared/src/weird/weather/labRockslideHistory.test.ts (4 tests) 30ms
+ ✓ shared/src/protocol.test.ts (2 tests) 4ms
+ ✓ shared/src/weird/weather/rng.test.ts (2 tests) 8ms
+ ✓ shared/src/weird/standard.test.ts (9 tests) 75963ms
+   ✓ không có ability thì giống cờ vua chuẩn (9)
+     ✓ 40 ván ngẫu nhiên khớp chess.js từng nước 75410ms
+ ✓ shared/src/weird/bot/v4.test.ts (77 tests) 112046ms
+   ✓ bot ruleset 4: tự đấu (53)
+     ✓ seed 1 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 3395ms
+     ✓ seed 2 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2867ms
+     ✓ seed 3 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 3246ms
+     ✓ seed 4 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 3055ms
+     ✓ seed 5 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2892ms
+     ✓ seed 6 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 3028ms
+     ✓ seed 7 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 3214ms
+     ✓ seed 8 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2631ms
+     ✓ seed 9 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2727ms
+     ✓ seed 10 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2595ms
+     ✓ seed 11 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2150ms
+     ✓ seed 12 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 3243ms
+     ✓ seed 13 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 3386ms
+     ✓ seed 14 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2020ms
+     ✓ seed 15 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2533ms
+     ✓ seed 17 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2293ms
+     ✓ seed 18 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1788ms
+     ✓ seed 19 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1792ms
+     ✓ seed 20 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1280ms
+     ✓ seed 21 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2249ms
+     ✓ seed 22 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2299ms
+     ✓ seed 23 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2770ms
+     ✓ seed 24 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2789ms
+     ✓ seed 25 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1375ms
+     ✓ seed 26 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2466ms
+     ✓ seed 27 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2505ms
+     ✓ seed 28 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2477ms
+     ✓ seed 29 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1653ms
+     ✓ seed 30 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1334ms
+     ✓ seed 31 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2575ms
+     ✓ seed 32 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 3045ms
+     ✓ seed 33 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1621ms
+     ✓ seed 34 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2399ms
+     ✓ seed 35 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1893ms
+     ✓ seed 36 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1172ms
+     ✓ seed 37 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2165ms
+     ✓ seed 38 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1584ms
+     ✓ seed 39 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2253ms
+     ✓ seed 40 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 638ms
+     ✓ seed 41 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1525ms
+     ✓ seed 42 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1385ms
+     ✓ seed 43 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1319ms
+     ✓ seed 44 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1894ms
+     ✓ seed 45 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1638ms
+     ✓ seed 46 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1686ms
+     ✓ seed 47 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1403ms
+     ✓ seed 48 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 986ms
+     ✓ seed 49 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 1167ms
+     ✓ seed 50 (tối đa 120 nước): engine nhận mọi hành động, không ném lỗi 2193ms
+     ✓ replayWeird với ruleset 4 dựng lại đúng ván tự đấu 1632ms
+     ✓ tự đấu có dùng hành động không tốn lượt 1741ms
+
+ Test Files  66 passed (66)
+      Tests  1065 passed (1065)
+   Start at  18:09:16
+   Duration  114.60s (tests 97%, import 2%, transform 1%)
+

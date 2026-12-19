@@ -55,3 +55,5 @@ SPRITE chết của Trợ Quân lộ loại quân khi cải trang nằm ngoài s
 [Kiểm sau merge #126 và #128, main `f34b017`](checkpoints/postmerge-f34b017/README.md): tách xác minh Cloudflare, thao tác trên web thật và QA luật v4 cô lập; không bật luật mới trên web.
 
 [PR #130, bản ghép 9e94129](checkpoints/pr130-p1-cleanup/README.md): giữ draft, hòa bí sai khi Ban Phước mở nước tự phá Khiên duy nhất; test hai màu.
+
+[Kiểm lại bản sửa C4 của #130, head `cb922e3` trên `main@2a7cff7`](checkpoints/pr130-fix-c4-continuation/README.md): ca báo hòa sai đã đạt hai màu và CI bản ghép xanh; chỉ xét merge mã v4 còn tắt.

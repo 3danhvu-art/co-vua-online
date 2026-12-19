@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /tmp/pr130-dot-c4-fix
+
+
+ Test Files  3 passed (3)
+      Tests  156 passed (156)
+   Start at  18:09:09
+   Duration  109.20s (tests 99%, transform 1%)
+

@@ -1,0 +1,402 @@
+{
+  "pass": 10,
+  "total": 12,
+  "rows": [
+    {
+      "kind": "rescue",
+      "color": "w",
+      "seed": null,
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "setup": {
+        "caster": "f6",
+        "pawn": "g6",
+        "dest": "g7"
+      },
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "preMoves": 0,
+      "preSB": 0,
+      "castAccepted": false,
+      "afterTurn": "w",
+      "afterStatus": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "postMoves": 0,
+      "postSB": [],
+      "acceptedFinal": false,
+      "end": null,
+      "unchangedInput": true,
+      "pass": false
+    },
+    {
+      "kind": "no-blessing",
+      "color": "w",
+      "seed": null,
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "setup": {
+        "caster": "f6",
+        "pawn": "g6",
+        "dest": "g7"
+      },
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "preMoves": 0,
+      "preSB": 0,
+      "castAccepted": false,
+      "afterTurn": "w",
+      "afterStatus": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "postMoves": 0,
+      "postSB": [],
+      "acceptedFinal": false,
+      "end": null,
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "used-blessing",
+      "color": "w",
+      "seed": null,
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "setup": {
+        "caster": "f6",
+        "pawn": "g6",
+        "dest": "g7"
+      },
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "preMoves": 0,
+      "preSB": 0,
+      "castAccepted": false,
+      "afterTurn": "w",
+      "afterStatus": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "postMoves": 0,
+      "postSB": [],
+      "acceptedFinal": false,
+      "end": null,
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "already-cleansed",
+      "color": "w",
+      "seed": null,
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "setup": {
+        "caster": "f6",
+        "pawn": "g6",
+        "dest": "g7"
+      },
+      "status": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "preMoves": 0,
+      "preSB": 1,
+      "castAccepted": false,
+      "afterTurn": "w",
+      "afterStatus": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "postMoves": 0,
+      "postSB": [
+        "g6g7"
+      ],
+      "acceptedFinal": true,
+      "end": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "extra-pawn",
+      "color": "w",
+      "seed": null,
+      "fen": "r5nk/5K2/5NP1/8/8/8/P7/4rr2 w - - 0 1",
+      "setup": {
+        "caster": "f6",
+        "pawn": "g6",
+        "dest": "g7"
+      },
+      "status": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "preMoves": 2,
+      "preSB": 0,
+      "castAccepted": true,
+      "afterTurn": "w",
+      "afterStatus": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "postMoves": 2,
+      "postSB": [
+        "g6g7"
+      ],
+      "acceptedFinal": true,
+      "end": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "genuine-mate",
+      "color": "w",
+      "seed": null,
+      "fen": "8/8/8/8/8/2k5/1q6/K7 w - - 0 1",
+      "setup": {
+        "caster": "a1",
+        "pawn": "g6",
+        "dest": "g7"
+      },
+      "status": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "preMoves": 0,
+      "preSB": 0,
+      "castAccepted": false,
+      "afterTurn": "w",
+      "afterStatus": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "postMoves": 0,
+      "postSB": [],
+      "acceptedFinal": false,
+      "end": null,
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "rescue",
+      "color": "b",
+      "seed": null,
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "setup": {
+        "caster": "f3",
+        "pawn": "g3",
+        "dest": "g2"
+      },
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "preMoves": 0,
+      "preSB": 0,
+      "castAccepted": false,
+      "afterTurn": "b",
+      "afterStatus": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "postMoves": 0,
+      "postSB": [],
+      "acceptedFinal": false,
+      "end": null,
+      "unchangedInput": true,
+      "pass": false
+    },
+    {
+      "kind": "no-blessing",
+      "color": "b",
+      "seed": null,
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "setup": {
+        "caster": "f3",
+        "pawn": "g3",
+        "dest": "g2"
+      },
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "preMoves": 0,
+      "preSB": 0,
+      "castAccepted": false,
+      "afterTurn": "b",
+      "afterStatus": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "postMoves": 0,
+      "postSB": [],
+      "acceptedFinal": false,
+      "end": null,
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "used-blessing",
+      "color": "b",
+      "seed": null,
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "setup": {
+        "caster": "f3",
+        "pawn": "g3",
+        "dest": "g2"
+      },
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "preMoves": 0,
+      "preSB": 0,
+      "castAccepted": false,
+      "afterTurn": "b",
+      "afterStatus": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "postMoves": 0,
+      "postSB": [],
+      "acceptedFinal": false,
+      "end": null,
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "already-cleansed",
+      "color": "b",
+      "seed": null,
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "setup": {
+        "caster": "f3",
+        "pawn": "g3",
+        "dest": "g2"
+      },
+      "status": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "preMoves": 0,
+      "preSB": 1,
+      "castAccepted": false,
+      "afterTurn": "b",
+      "afterStatus": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "postMoves": 0,
+      "postSB": [
+        "g3g2"
+      ],
+      "acceptedFinal": true,
+      "end": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "extra-pawn",
+      "color": "b",
+      "seed": null,
+      "fen": "4RR2/p7/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "setup": {
+        "caster": "f3",
+        "pawn": "g3",
+        "dest": "g2"
+      },
+      "status": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "preMoves": 2,
+      "preSB": 0,
+      "castAccepted": true,
+      "afterTurn": "b",
+      "afterStatus": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "postMoves": 2,
+      "postSB": [
+        "g3g2"
+      ],
+      "acceptedFinal": true,
+      "end": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "unchangedInput": true,
+      "pass": true
+    },
+    {
+      "kind": "genuine-mate",
+      "color": "b",
+      "seed": null,
+      "fen": "k7/1Q6/2K5/8/8/8/8/8 b - - 0 1",
+      "setup": {
+        "caster": "a8",
+        "pawn": "g3",
+        "dest": "g2"
+      },
+      "status": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "preMoves": 0,
+      "preSB": 0,
+      "castAccepted": false,
+      "afterTurn": "b",
+      "afterStatus": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "postMoves": 0,
+      "postSB": [],
+      "acceptedFinal": false,
+      "end": null,
+      "unchangedInput": true,
+      "pass": true
+    }
+  ]
+}

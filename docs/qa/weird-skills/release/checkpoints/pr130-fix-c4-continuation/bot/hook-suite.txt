@@ -1,0 +1,12 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./vite.config" without a file extension (vitest.config.ts:2:24). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /tmp/p130-bot-bless/web
+
+
+ Test Files  1 passed (1)
+      Tests  44 passed (44)
+   Start at  18:09:16
+   Duration  4.15s (environment 34%, transform 29%, tests 26%, import 11%)
+

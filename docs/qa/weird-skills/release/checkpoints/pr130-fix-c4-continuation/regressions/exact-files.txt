@@ -1,0 +1,3 @@
+507b6ae2fd3a35cbb6606bd99a309f85a6b40c593497db6344af93815edcce57  shared/src/weird/moves.ts
+679c22d689c7d5ca5464846d727ec7e6ad2aa37950c2516eaeb7c5d0d923a039  shared/src/weird/game.ts
+db751c7ab3b5c18b9c1acc6047ae662a62ead81bde634a3f124c95646678a045  shared/src/weird/bot/v4.test.ts

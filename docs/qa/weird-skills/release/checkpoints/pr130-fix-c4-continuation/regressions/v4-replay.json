@@ -1,0 +1,150 @@
+[
+  {
+    "side": "w",
+    "p": "r",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "a2",
+        "to": "a4"
+      },
+      {
+        "from": "e7",
+        "to": "e5"
+      },
+      {
+        "from": "a1",
+        "to": "a3"
+      },
+      {
+        "from": "f8",
+        "to": "a3"
+      },
+      {
+        "from": "a3",
+        "to": "a2"
+      }
+    ],
+    "whole": true,
+    "omittedRejected": true,
+    "loadPrefixAndContinue": true,
+    "ruleset": 4
+  },
+  {
+    "side": "w",
+    "p": "n",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "b1",
+        "to": "c3"
+      },
+      {
+        "from": "e7",
+        "to": "e6"
+      },
+      {
+        "from": "a2",
+        "to": "a3"
+      },
+      {
+        "from": "f8",
+        "to": "b4"
+      },
+      {
+        "from": "h2",
+        "to": "h3"
+      },
+      {
+        "from": "b4",
+        "to": "c3"
+      },
+      {
+        "from": "c3",
+        "to": "b3"
+      }
+    ],
+    "whole": true,
+    "omittedRejected": true,
+    "loadPrefixAndContinue": true,
+    "ruleset": 4
+  },
+  {
+    "side": "b",
+    "p": "r",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "h2",
+        "to": "h3"
+      },
+      {
+        "from": "a7",
+        "to": "a5"
+      },
+      {
+        "from": "e2",
+        "to": "e4"
+      },
+      {
+        "from": "a8",
+        "to": "a6"
+      },
+      {
+        "from": "f1",
+        "to": "a6"
+      },
+      {
+        "from": "a6",
+        "to": "a7"
+      }
+    ],
+    "whole": true,
+    "omittedRejected": true,
+    "loadPrefixAndContinue": true,
+    "ruleset": 4
+  },
+  {
+    "side": "b",
+    "p": "n",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "h2",
+        "to": "h3"
+      },
+      {
+        "from": "b8",
+        "to": "c6"
+      },
+      {
+        "from": "e2",
+        "to": "e3"
+      },
+      {
+        "from": "a7",
+        "to": "a6"
+      },
+      {
+        "from": "f1",
+        "to": "b5"
+      },
+      {
+        "from": "h7",
+        "to": "h6"
+      },
+      {
+        "from": "b5",
+        "to": "c6"
+      },
+      {
+        "from": "c6",
+        "to": "b6"
+      }
+    ],
+    "whole": true,
+    "omittedRejected": true,
+    "loadPrefixAndContinue": true,
+    "ruleset": 4
+  }
+]

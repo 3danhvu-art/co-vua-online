@@ -1,0 +1,537 @@
+{
+  "runtime": "jsdom; actual Bot worker script via VM message handler; separate empty and unavailable worker modes",
+  "counts": {
+    "pass": 12,
+    "total": 18
+  },
+  "rows": [
+    {
+      "color": "w",
+      "mode": "real",
+      "variant": "actual",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": false
+    },
+    {
+      "color": "w",
+      "mode": "empty",
+      "variant": "actual",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": false
+    },
+    {
+      "color": "w",
+      "mode": "unavailable",
+      "variant": "actual",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": false
+    },
+    {
+      "color": "b",
+      "mode": "real",
+      "variant": "actual",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": false
+    },
+    {
+      "color": "b",
+      "mode": "empty",
+      "variant": "actual",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": false
+    },
+    {
+      "color": "b",
+      "mode": "unavailable",
+      "variant": "actual",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": false
+    },
+    {
+      "color": "w",
+      "mode": "real",
+      "variant": "clear",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "native": [
+        {
+          "from": "g6",
+          "to": "g7",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "workers": 1,
+      "sent": 1,
+      "callbacks": 1,
+      "done": true,
+      "actions": [
+        {
+          "from": "g6",
+          "to": "g7",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "steps": [
+        {
+          "action": {
+            "from": "g6",
+            "to": "g7",
+            "via": "normal",
+            "breakOwnShield": true
+          },
+          "before": "w",
+          "after": "b",
+          "status": {
+            "over": true,
+            "winner": "w",
+            "reason": "checkmate"
+          }
+        }
+      ],
+      "final": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "pass": true
+    },
+    {
+      "color": "w",
+      "mode": "empty",
+      "variant": "clear",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "native": [
+        {
+          "from": "g6",
+          "to": "g7",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "workers": 1,
+      "sent": 1,
+      "callbacks": 1,
+      "done": true,
+      "actions": [
+        {
+          "from": "g6",
+          "to": "g7",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "steps": [
+        {
+          "action": {
+            "from": "g6",
+            "to": "g7",
+            "via": "normal",
+            "breakOwnShield": true
+          },
+          "before": "w",
+          "after": "b",
+          "status": {
+            "over": true,
+            "winner": "w",
+            "reason": "checkmate"
+          }
+        }
+      ],
+      "final": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "pass": true
+    },
+    {
+      "color": "w",
+      "mode": "unavailable",
+      "variant": "clear",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "native": [
+        {
+          "from": "g6",
+          "to": "g7",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "workers": 1,
+      "sent": 0,
+      "callbacks": 1,
+      "done": true,
+      "actions": [
+        {
+          "from": "g6",
+          "to": "g7",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "steps": [
+        {
+          "action": {
+            "from": "g6",
+            "to": "g7",
+            "via": "normal",
+            "breakOwnShield": true
+          },
+          "before": "w",
+          "after": "b",
+          "status": {
+            "over": true,
+            "winner": "w",
+            "reason": "checkmate"
+          }
+        }
+      ],
+      "final": {
+        "over": true,
+        "winner": "w",
+        "reason": "checkmate"
+      },
+      "pass": true
+    },
+    {
+      "color": "b",
+      "mode": "real",
+      "variant": "clear",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "native": [
+        {
+          "from": "g3",
+          "to": "g2",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "workers": 1,
+      "sent": 1,
+      "callbacks": 1,
+      "done": true,
+      "actions": [
+        {
+          "from": "g3",
+          "to": "g2",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "steps": [
+        {
+          "action": {
+            "from": "g3",
+            "to": "g2",
+            "via": "normal",
+            "breakOwnShield": true
+          },
+          "before": "b",
+          "after": "w",
+          "status": {
+            "over": true,
+            "winner": "b",
+            "reason": "checkmate"
+          }
+        }
+      ],
+      "final": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "pass": true
+    },
+    {
+      "color": "b",
+      "mode": "empty",
+      "variant": "clear",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "native": [
+        {
+          "from": "g3",
+          "to": "g2",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "workers": 1,
+      "sent": 1,
+      "callbacks": 1,
+      "done": true,
+      "actions": [
+        {
+          "from": "g3",
+          "to": "g2",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "steps": [
+        {
+          "action": {
+            "from": "g3",
+            "to": "g2",
+            "via": "normal",
+            "breakOwnShield": true
+          },
+          "before": "b",
+          "after": "w",
+          "status": {
+            "over": true,
+            "winner": "b",
+            "reason": "checkmate"
+          }
+        }
+      ],
+      "final": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "pass": true
+    },
+    {
+      "color": "b",
+      "mode": "unavailable",
+      "variant": "clear",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "native": [
+        {
+          "from": "g3",
+          "to": "g2",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "workers": 1,
+      "sent": 0,
+      "callbacks": 1,
+      "done": true,
+      "actions": [
+        {
+          "from": "g3",
+          "to": "g2",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ],
+      "steps": [
+        {
+          "action": {
+            "from": "g3",
+            "to": "g2",
+            "via": "normal",
+            "breakOwnShield": true
+          },
+          "before": "b",
+          "after": "w",
+          "status": {
+            "over": true,
+            "winner": "b",
+            "reason": "checkmate"
+          }
+        }
+      ],
+      "final": {
+        "over": true,
+        "winner": "b",
+        "reason": "checkmate"
+      },
+      "pass": true
+    },
+    {
+      "color": "w",
+      "mode": "real",
+      "variant": "noskill",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": true
+    },
+    {
+      "color": "w",
+      "mode": "empty",
+      "variant": "noskill",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": true
+    },
+    {
+      "color": "w",
+      "mode": "unavailable",
+      "variant": "noskill",
+      "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": true
+    },
+    {
+      "color": "b",
+      "mode": "real",
+      "variant": "noskill",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": true
+    },
+    {
+      "color": "b",
+      "mode": "empty",
+      "variant": "noskill",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": true
+    },
+    {
+      "color": "b",
+      "mode": "unavailable",
+      "variant": "noskill",
+      "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+      "initial": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "native": [],
+      "workers": 0,
+      "sent": 0,
+      "callbacks": 0,
+      "done": false,
+      "pass": true
+    }
+  ]
+}
