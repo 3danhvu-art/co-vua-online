@@ -7,7 +7,7 @@ Nhánh: `feat/weird-luat-moi` (tách từ `qa/dot-weird-rules-c12-c13`, đã g�
 - **Ruleset 4 chỉ có ở engine trong giai đoạn 1.** Web và server vẫn tạo ván cũ (không có `ruleset`). Chưa có công tắc nào cho người chơi bật luật mới; việc đó thuộc giai đoạn 3.
 - Ván không có `ruleset: 4` phải chạy y như trước. Nếu thấy ván cũ khác đi, đó là lỗi.
 - Để thử luật mới, nên tạo ván bằng `newWeirdGame(loadouts, { ruleset: 4, seed })`. Mọi lựa chọn ngẫu nhiên đi theo `seed`.
-- Dựng thế từ FEN rồi gán `ruleset: 4` vào state cũng chạy được, nhưng thiếu hai thứ mà `newWeirdGame` làm sẵn: Trinh Thám và Con Bạc không được lộ từ đầu (phải tự thêm mã vào `shown`), và không có `gambleRng` (xúc xắc Con Bạc khi đó lấy hạt giống 0). Thế dựng tay vì vậy có thể cho góc nhìn đối thủ khác ván thật.
+- Dựng thế từ FEN rồi gán `ruleset: 4` vào state cũng chạy được, nhưng thiếu hai thứ mà `newWeirdGame` làm sẵn: Trinh Thám không được lộ từ đầu (phải tự thêm mã vào `shown`), và không có `gambleRng` (xúc xắc Con Bạc khi đó lấy hạt giống 0). Thế dựng tay vì vậy có thể cho góc nhìn đối thủ khác ván thật.
 - Phạm vi giai đoạn 1: luật chung C7–C13, 7 kỹ năng quân (Khiên mới, Phản Chấn, Dịch Chuyển, Ban Phước, Nghỉ Cái Đã, Trinh Thám, Con Bạc), bot hiểu kỹ năng mới, giao diện tối thiểu. **Chưa có**: thời tiết mới (giai đoạn 2), thẻ bài C1–C6 và năng lượng N1–N9 (giai đoạn 3).
 
 ## Chạy lại
@@ -135,7 +135,7 @@ Là những chỗ spec chưa nói, người điều phối đã chốt trong lú
 
 ### Con Bạc
 
-- **Đếm lượt (T9).** Bộ đếm chạy từ đầu ván nên lượt đầu của Trắng đã tính. (Ban đầu Con Bạc lộ ở lần tung đầu; phán quyết cuối đổi thành lộ từ nước 1, xem "Phán quyết cuối".)
+- **Đếm lượt (T9).** Bộ đếm chạy từ đầu ván nên lượt đầu của Trắng đã tính. Công khai hay ẩn: xem "Vũ đã chốt".
 - **Loại trừ (T9, mang từ T8).** Con Bạc cũng loại trừ với Nhảy, Cấp Tốc, Bash.
 - **Nước phụ Force Castle (T9).** Bước phụ của Xe không tính là một lần tung của Con Bạc (đó là hệ quả phụ của nhập thành). Kết quả tung đầu lượt có thể tạo đe doạ, chấp nhận được vì Vua không bị ăn.
 
@@ -151,21 +151,24 @@ Không có quyết định riêng ngoài các mục ở Dịch Chuyển và Ban 
 
 Người điều phối chốt sau lần duyệt cả nhánh. Cần Vũ/QA xem.
 
-- **Tự phá Khiên (C12, `breakOwnShield`) giữ ở luật 4 và chơi được, xét theo từng nước** (đề xuất của Dot). Thời tiết và bài không khoá cả ván: mỗi nước được thử trên thế đã tiêu Khiên, cộng phần thời tiết đã công khai, và chỉ mở khi quân còn sống ở ô đích và đang chiếu. Ván có bài chỉ xét trên góc nhìn của bên đi; Vua địch khuất trong sương hoặc không chắc vị trí (Lượt Ma) thì không mở. Khi đi, nước xử như nước thường: thời tiết bốc thật, va quân ẩn thì dừng trước quân đó, mất lượt **và mất Khiên** (cần Vũ xác nhận). Vẫn không mở ở phần thử Dịch Bệnh/Lỗ Sâu, khi dở nước phụ, đang Lượt Ma hoặc chờ phục sinh. Bot dùng khi không còn nước và không đánh lá; giao diện có nút "Tự phá Khiên: ô→ô". Luật cũ giữ nguyên điều kiện của QA.
+- **Tự phá Khiên (C12, `breakOwnShield`) giữ ở luật 4 và chơi được, xét theo từng nước** (đề xuất của Dot). Thời tiết và bài không khoá cả ván: mỗi nước được thử trên thế đã tiêu Khiên, cộng phần thời tiết đã công khai, và chỉ mở khi quân còn sống ở ô đích và đang chiếu. Ván có bài chỉ xét trên góc nhìn của bên đi; Vua địch khuất trong sương hoặc không chắc vị trí (Lượt Ma) thì không mở. Khi đi, nước xử như nước thường: thời tiết bốc thật, bị quân ẩn chặn thì bác, không mất gì. Vẫn không mở ở phần thử Dịch Bệnh/Lỗ Sâu, khi dở nước phụ, đang Lượt Ma hoặc chờ phục sinh. Bot dùng khi không còn nước và không đánh lá; giao diện có nút "Tự phá Khiên: ô→ô". Luật cũ giữ nguyên điều kiện của QA.
 - **Bước hồi phục Khiên của quân Con Bạc không tiêu kết quả chờ.** Bước dấu cộng sau khi Khiên đỡ không đi bằng xúc xắc, nên hàng chờ giữ nguyên (`applyMove`, `applyBump`).
 - **Một điều kiện chung cho hành động không tốn lượt.** `freeActionAllowed` (`moves.ts`) dùng cho cả `playBless`/`playReturn` và `blessCanAct`/`returnCanAct`: bác khi ván đã thua vì thời tiết, đang chờ ô phục sinh, đang Lượt Ma, dở nước phụ Force Castle, cổng đang giữ. Kết cục khác (chiếu hết, hoà) vẫn do `weirdStatus` xét.
 
-## Chờ Vũ chốt (chưa được duyệt)
+## Vũ đã chốt (19/12, sau lần kiểm tra của Dot ở `1188eba`)
 
-Mã hiện tại chạy theo cột "Đang làm" để thử được; đây **không** phải luật đã chốt.
+- **Mọi kỹ năng tiêu được trên quân dùng 1 lần mỗi ván**, gồm Dịch Chuyển. Trinh Thám và Con Bạc là kỹ năng thụ động, không tiêu. Mã không đổi.
+- **Con Bạc ẩn với đối thủ từ đầu ván.** Lộ ngay khi quân đi (hoặc ăn) tới ô mà loại quân thường của nó không tới được (`exposesGambler` trong `moves.ts`); đi trong tầm thường thì vẫn ẩn dù tiêu kết quả chờ. Khi còn ẩn: không phát sự kiện tung xúc xắc, đối thủ không thấy bộ đếm / hàng chờ.
+- **Quân ẩn chặn nước Tự phá Khiên:** nước bị bác ('forbidden'), không mất Khiên, không mất lượt. Cái giá: người chơi biết có quân ẩn trên đường.
 
-| Câu hỏi | Đang làm | Nếu đổi |
-| --- | --- | --- |
-| Dịch Chuyển có giới hạn một lần mỗi ván không? Dòng spec không nêu giới hạn; giới hạn đến từ kế hoạch. | Một lần/ván (dùng xong là tiêu) | Bỏ `spend` của Dịch Chuyển và sửa test |
-| Con Bạc và hàng chờ có công khai từ đầu ván không? Spec chỉ nêu Trinh Thám công khai. | Công khai, vì nếu ẩn thì góc nhìn đối thủ báo chiếu ma và thiếu nước | Phải che hình học nước đi trong góc nhìn (`view.ts`) |
+Hệ quả của việc ẩn Con Bạc, cần QA xem:
+
+- Đối thủ vẫn được báo chiếu theo luật thật, kể cả khi quân Con Bạc ẩn chiếu bằng tầm mà loại quân gốc không có. Chiếu không phải nước đi nên chưa làm lộ.
+- Góc nhìn đối thủ coi quân ẩn là quân thường: giao diện tô thêm nước hợp lệ thật để không mất đường thoát; nước chỉ hợp lệ trong góc nhìn thì bị bác ('controlled'). Bot thử thêm nước hợp lệ thật khi mọi nước trong góc nhìn đều bị bác.
 
 ## Trước khi bật ruleset 4 (giai đoạn 3)
 
+- [ ] Ván có bài + luật 4: thêm đường thoát khi còn Con Bạc ẩn (hiện chỉ xử lý ở ván không bài, `selectionMoves`).
 - [ ] `replayWeird` nhận và giữ `ruleset`; thử phát lại một ván luật 4.
 - [ ] `cards/hidden.ts`: thêm nhánh Dịch Chuyển (swap) trong `resolveMove`.
 - [ ] Danh sách quân đang nghỉ trên giao diện phải dùng quân theo góc nhìn (`shown.resting`, quân tuyển ẩn bị che), không dùng `state.resting`.

@@ -45,7 +45,7 @@ export const ABILITY_INFO: Record<AbilityCode, { name: string; category: Ability
   bless: { name: 'Ban Phước', category: 'buff', text: 'Dùng chủ động không tốn lượt, mỗi ván 1 lần; chưa dùng thì tự kích hoạt khi quân mang nó chết. Quân mình trong vòng 1 ô đang dính hiệu ứng xấu được gỡ hết; quân chưa cần gỡ nhận 1 lượt tự thanh tẩy, bảo lưu tới khi dính hiệu ứng xấu hoặc được đánh lá Thanh Tẩy.' },
   rest: { name: 'Nghỉ Cái Đã', category: 'turn', text: 'Bị ăn thì quân tạm rời bàn rồi trở lại sau số lượt phe mình: Tốt 2, Mã 5, Tượng 5, Xe 10, Hậu 20; chọn ô trống trong 2 hàng sân nhà. Không lắp chung với Zombie.' },
   scout: { name: 'Trinh Thám', category: 'range', text: 'Đi như Hậu trên đường trống, không xuyên quân; chỉ ăn hoặc chiếu ở 1 ô liền kề hình dấu cộng. Công khai cho cả hai bên từ đầu ván. Không lắp lên Vua, không lắp chung với Con Bạc, Nhảy, Nhanh, Húc.' },
-  gambler: { name: 'Con Bạc', category: 'range', text: 'Cơ bản đi/ăn như Vua 1 ô. Mỗi 5 lượt phe mình tung xúc xắc 1 lần; mỗi kết quả N là 1 quyền đi tối đa N ô theo 8 hướng, dùng theo thứ tự đã tung. Tối đa 4 kết quả chờ; đủ 4 thì lần tung mới bị bỏ. Không lắp lên Vua, không lắp chung với Trinh Thám, Nhảy, Nhanh, Húc.' },
+  gambler: { name: 'Con Bạc', category: 'range', text: 'Cơ bản đi/ăn như Vua 1 ô. Mỗi 5 lượt phe mình tung xúc xắc 1 lần; mỗi kết quả N là 1 quyền đi tối đa N ô theo 8 hướng, dùng theo thứ tự đã tung. Tối đa 4 kết quả chờ; đủ 4 thì lần tung mới bị bỏ. Ẩn với đối thủ tới khi đi một nước vượt tầm thường của loại quân. Không lắp lên Vua, không lắp chung với Trinh Thám, Nhảy, Nhanh, Húc.' },
 };
 
 /** Mô tả Khiên theo luật mới (ruleset 4); ván cũ giữ ABILITY_INFO.shield.text. */

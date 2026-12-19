@@ -1,4 +1,4 @@
-import { live, type Piece, reveal, type WeirdState } from '../board';
+import { live, type Piece, type WeirdState } from '../board';
 import { nextInt } from '../weather/rng';
 import type { Env } from '../weather/types';
 
@@ -23,7 +23,7 @@ export const useRoll = (piece: Piece): Piece => (piece.gamble?.length ? { ...pie
 /**
  * Đầu lượt chủ (ruleset 4): mỗi quân Con Bạc của bên tới lượt +1 lượt phe; đủ GAMBLE_EVERY thì về 0 và roll 1–6
  * bằng gambleRng (theo thứ tự ô a1→h8). Hàng đủ GAMBLE_QUEUE thì kết quả bị bỏ nhưng vẫn tiêu một lần sinh số.
- * Roll là công khai nên kỹ năng lộ.
+ * Kỹ năng chưa lộ thì không phát sự kiện (nhật ký chung không được lộ); chủ vẫn thấy hàng chờ trên quân.
  */
 export function tickGamble<S extends Omit<WeirdState, 'seen'>>(state: S): { state: S; events: GambleEvent[] } {
   const { board, turn } = state;
@@ -38,8 +38,8 @@ export function tickGamble<S extends Omit<WeirdState, 'seen'>>(state: S): { stat
     rng = after;
     const queue = p.gamble ?? [];
     const kept = queue.length < GAMBLE_QUEUE;
-    events.push({ type: 'gamble', piece: p.id, roll, kept });
-    return { ...reveal(p, ['gambler']), gambleTurns: 0, gamble: kept ? [...queue, roll] : queue };
+    if (p.shown.includes('gambler')) events.push({ type: 'gamble', piece: p.id, roll, kept });
+    return { ...p, gambleTurns: 0, gamble: kept ? [...queue, roll] : queue };
   });
   return { state: { ...state, board: next, gambleRng: rng }, events };
 }

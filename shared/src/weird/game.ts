@@ -104,7 +104,7 @@ export function withSeen(state: Omit<WeirdState, 'seen'>, seen: readonly string[
 export const weirdHintPosition = (state: WeirdState): WeirdState => withSeen(stateFromHintSnapshot(weirdHintSnapshot(state)));
 
 /** Kỹ năng ruleset 4 công khai ngay từ đầu ván. */
-const PUBLIC_V4: readonly AbilityCode[] = ['scout', 'gambler'];
+const PUBLIC_V4: readonly AbilityCode[] = ['scout'];
 
 /** decks: bộ bài hai bên (cần seed); không truyền thì ván không có bài. */
 export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; ruleset?: 4 } = {}): WeirdState {
@@ -114,7 +114,7 @@ export function newWeirdGame(loadouts: Record<Color, Loadout>, options: { seed?:
     return loadouts[color][id] ?? [];
   };
   const board = initialBoard(abilities);
-  // Trinh Thám và Con Bạc (ruleset 4) luôn lộ từ đầu ván: kỹ năng thay cách đi mà ẩn thì góc nhìn đối thủ tính sai chiếu / nước đi.
+  // Trinh Thám (ruleset 4) luôn lộ từ đầu ván. Con Bạc ẩn tới khi đi một nước vượt tầm loại quân của nó (moves.ts).
   if (options.ruleset === 4) board.forEach((p, i) => { if (p) board[i] = reveal(p, p.abilities.filter((code) => PUBLIC_V4.includes(code))); });
   const start: Omit<WeirdState, 'seen'> = {
     board,
@@ -219,8 +219,14 @@ const selectionCache = new WeakMap<WeirdState, WeirdMove[]>();
 // the projected hand consists of placeholder cards. For human selection only,
 // allow a plausible defense from the opponent's public deck list; the actual
 // move is still resolved with the true hand by playAction / legalMoves.
+/** Bên kia còn quân Con Bạc chưa lộ: góc nhìn coi nó là quân thường nên có thể tính thiếu nước an toàn. */
+const hiddenGambler = (state: WeirdState): boolean =>
+  isV4(state) && state.board.some((p) => !!p && p.color !== state.turn && live(p, 'gambler') && !p.shown.includes('gambler'));
+
 function selectionMoves(state: WeirdState): WeirdMove[] {
   const enemy = other(state.turn);
+  // Thêm nước hợp lệ thật (của quân mình) để không mất đường đi; nước chỉ có trong góc nhìn thì bị 'forbidden' khi đi.
+  if (!state.cards && hiddenGambler(state)) return [...viewMoves(state), ...legalMoves(state)];
   if (!state.cards || !state.cards[enemy].hand.length ||
       !state.board.some(p=>p?.color===state.turn && ((p?.labQuiet||(p&&wardOf(state,p)==='shield'))))) return viewMoves(state);
   const cached = selectionCache.get(state);
@@ -755,7 +761,13 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
       const from=selected.move.from;
       const board=[...state.board];
       board[from]=spend(board[from]!,'shield');
-      const played=playWeird({...state,board},{from:input.from,to:input.to,via:selected.move.kind,...(input.promotion&&{promotion:input.promotion})});
+      const stripped={...state,board};
+      // Quân ẩn chặn đường: bác, không mất Khiên, không mất lượt (Vũ chốt).
+      if(state.cards){
+        const chosen=viewMoves(stripped).find(wanted)??legalMoves(stripped).find(wanted);
+        if(chosen&&resolvedProjection(stripped,chosen).resolved.kind!=='real')return 'forbidden';
+      }
+      const played=playWeird(stripped,{from:input.from,to:input.to,via:selected.move.kind,...(input.promotion&&{promotion:input.promotion})});
       if(!played||played==='forbidden')return played;
       const event={type:'labShieldSacrifice',piece:selected.piece,from:input.from,to:input.to} as const;
       return {...played,events:[event,...played.events]};
@@ -811,7 +823,7 @@ function jumpsDecoy(state: WeirdState, move: WeirdMove): boolean {
  * Nước bị cấm vì quân ẩn = bỏ hết quân ẩn với bên đi thì nước đó hợp lệ.
  */
 export function weirdForbiddenReason(state: WeirdState, action: WeirdAction): 'controlled' | 'effect' {
-  if (!isMoveAction(action)) return 'controlled';
+  if (!isMoveAction(action) || action.breakOwnShield || (!state.cards && hiddenGambler(state))) return 'controlled';
   const ghost = state.cards?.ghost;
   // Keep the same warning when an opponent king is uncertain, whether or
   // not its visible position is a decoy.

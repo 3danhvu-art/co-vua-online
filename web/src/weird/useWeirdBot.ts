@@ -95,6 +95,13 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
     const result = pass && attempt(pass);
     if (result) return result;
   }
+  // Ván không bài có Con Bạc còn ẩn: góc nhìn có thể thiếu nước thoát duy nhất, thử nước hợp lệ thật của quân mình.
+  if (!state.cards) {
+    for (const move of weirdLegalMoves(state)) {
+      const result = attempt(toMoveInput(move));
+      if (result) return result;
+    }
+  }
   throw new Error('Weird bot: không có nước đi được (ván đã xong?)');
 }
 

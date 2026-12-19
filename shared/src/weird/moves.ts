@@ -393,11 +393,28 @@ function upkeep(board: (Piece | null)[], state: WeirdState, moved: number | null
 }
 
 /** Shield chặn nước ăn: quân ăn đứng yên, lượt sang bên bị ăn (quân mang Shield đứng yên lượt đó); bộ đếm vẫn chạy (R7). */
+/**
+ * Con Bạc còn ẩn đi từ from tới to mà loại quân thường không tới được (ô đích ngoài tầm đi/ăn của nó) thì lộ ngay.
+ */
+function exposesGambler(state: WeirdState, from: number, to: number): boolean {
+  const piece = state.board[from];
+  const env = envOf(state);
+  if (!piece || from === to || piece.labQuiet || !gambles(piece, env) || piece.shown.includes('gambler')) return false;
+  const board = [...state.board];
+  board[from] = { ...piece, abilities: piece.abilities.filter((code) => code !== 'gambler') };
+  const plain = { ...state, board };
+  return !pseudoMoves(plain, envOf(plain)).some((move) => move.from === from && move.to === to);
+}
+
 function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number, labWard?: Piece['labWard']): Applied {
   const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls, ...(state.ruleset === 4 && { ruleset: 4 as const }) };
   // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
   // Con Bạc: nước ăn bị chặn vẫn là nước đã đi bằng kết quả đầu hàng.
   if (gambles(capturer, envOf(state))) draft.board[move.from] = useRoll(capturer);
+  if (exposesGambler(state, move.from, move.to)) {
+    draft.board[move.from] = reveal(draft.board[move.from]!, ['gambler']);
+    draft.events.push({ type: 'ability', ability: 'gambler', piece: capturer.id, square: nameOf(move.from) });
+  }
   const used = KIND_ABILITY[move.kind];
   if (used) {
     draft.board[move.from] = spend(draft.board[move.from]!, used);
@@ -488,6 +505,8 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   if (gambles(piece, env) && !piece.labQuiet) moved = useRoll(moved);
   const used = KIND_ABILITY[move.kind];
   if (used) moved = spend(moved, used);
+  const exposed = exposesGambler(state, move.from, move.to);
+  if (exposed) moved = reveal(moved, ['gambler']);
   const labPierced = breaking && !!labWard;
   if (ignored.length || labPierced) moved = spend(moved, 'break');
   const forced = move.kind === 'forceCastle';
@@ -518,6 +537,7 @@ export function applyMove(state: WeirdState, move: WeirdMove, effects = true): A
   board[move.to] = moved;
   // Thứ tự: ability, move, rồi các hiệu ứng.
   events.unshift({ type: 'move', piece: piece.id, from: nameOf(move.from), to: nameOf(move.to), kind: move.kind });
+  if (exposed) events.unshift({ type: 'ability', ability: 'gambler', piece: piece.id, square: nameOf(move.from) });
   if (ignored.length || labPierced) events.unshift({ type: 'ability', ability: 'break', piece: piece.id, square: nameOf(move.from) });
   if (used) events.unshift({ type: 'ability', ability: used, piece: piece.id, square: nameOf(move.from) });
 
@@ -719,6 +739,10 @@ export function applyBump(state: WeirdState, from: number, stopAt: number, by: n
   if (moves) {
     board[from] = null;
     board[stopAt] = { ...piece, moved: true };
+    if (exposesGambler(state, from, stopAt)) {
+      board[stopAt] = reveal(board[stopAt]!, ['gambler']);
+      events.push({ type: 'ability', ability: 'gambler', piece: piece.id, square: nameOf(from) });
+    }
     const right = CORNERS[nameOf(from)];
     if (right) castling[right] = false;
     if (piece.type === 'k') {

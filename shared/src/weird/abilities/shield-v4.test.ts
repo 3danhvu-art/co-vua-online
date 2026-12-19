@@ -212,6 +212,15 @@ describe('Tự phá Khiên xét theo từng nước khi ván có thời tiết h
     expect(labShieldSacrificeMoves(s)).toHaveLength(0);
   });
 
+  it('quân ẩn chặn đường: bác nước tự phá, không mất Khiên, không mất lượt', () => {
+    const { seen: _seen, ...raw } = weirdFromFen('R7/8/n7/8/7k/8/8/4K3 w - - 0 1');
+    const board = raw.board.map((p, i) => (i === idx('a8') ? { ...p!, abilities: ['shield' as const] } : p));
+    const s = withCards(withSeen({ ...raw, board, ruleset: 4 }), (cards) => ({ ...cards, fog: { color: 'b', left: 3 } }));
+    expect(labShieldSacrificeMoves(s).map((m) => nameOf(m.to))).toContain('a4');
+    expect(playWeird(s, { from: 'a8', to: 'a4', breakOwnShield: true })).toBe('forbidden');
+    expect(s.board[idx('a8')]!.spent).toEqual([]);
+  });
+
   it('luật cũ giữ nguyên: có thời tiết hoặc bài thì không tự phá', () => {
     const legacy = base('legacy');
     const s = { ...legacy, board: legacy.board.map((p, i) => (i === idx('g6') ? { ...p!, abilities: [], labWard: 'shield' as const } : p)) };
