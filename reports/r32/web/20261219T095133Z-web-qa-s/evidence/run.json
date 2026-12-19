@@ -1,0 +1,46 @@
+{
+ "startUTC": "2026-12-19T09:51:33Z",
+ "endUTC": "2026-12-19T10:03:16+00:00",
+ "mainStartEnd": "22be9c4199450b433cc1b6978557ddaa4d450776",
+ "reportsStart": "f54b54a8f84d81db2ea46145e681c9db8c88b9bf",
+ "remoteChecksAtFinish": [
+  "22be9c4199450b433cc1b6978557ddaa4d450776\trefs/heads/main",
+  "f54b54a8f84d81db2ea46145e681c9db8c88b9bf\trefs/heads/reports/gate01",
+  "6ba0e71b3dfab25d5df29201c4aead58c51c7d82\trefs/heads/security/hardening"
+ ],
+ "previousReportRef": "767a815bd81b48c849e0e28c70ca0da8ab999b94",
+ "coordinator": "f54b54a8f84d81db2ea46145e681c9db8c88b9bf",
+ "reportCommitsBetweenPreviousAndStart": 1,
+ "pinnedProduct": "fc43ee2e955e5f53f9833c9bbf2b18e75b444c4d",
+ "series": {
+  "RP": "4adaf39ad2b54f58a6305fa570eee49dabcfd360",
+  "SP": "1e17445d3504abd86946c2fed9bbfe9a5167a468",
+  "SF": "548cb780e59243cc807c53072e0e73f4ed01ff74",
+  "b": "bfc0afbe08f16c5ec199ae52771c837c5600f862",
+  "SS": "f28455a4eddc4bcd9808c8177f3fe1d60ff0d6d7",
+  "SLIDE": "042e35cf688f55b63cfc856e01318512f18b2316",
+  "newmain": "b94d87390134bc433a42d914f866d25f960b9f74",
+  "nSF": "84a91201d0e2a3e81642d3079ac0cdfdd670211d",
+  "nSS": "6cce36fee762e86340940061d41a2f034d25e70c",
+  "SF2": "67daa64188b45aaf1be5a5d71a5fa3447f0c8d6d",
+  "nSF2": "396ef7524a6276c36134c421b3539c9a370cd795"
+ },
+ "mainCommitsAhead": 43,
+ "node": "v24.24.0",
+ "npm": "11.21.3",
+ "Chromium": "Chromium 158.0.8127.0",
+ "Playwright": "1.65.2",
+ "Vitest": "5.1.2",
+ "git": "git version 2.56.1",
+ "lockSHA256": "0735261729a7fd783f963630cd8d36db416b1bdc6439c7e8aed7a65942b8b3b1",
+ "coordinatorProbeSHA256": "716485ca86d5dea7932846a487d08218fc9f5bbf6d07b2942af801b66cfdbf46",
+ "loopbackOnly": true,
+ "service": "in-memory controlled fixture; no PostgREST, Auth, DB or production tested",
+ "phone": "375px with hasTouch emulation; not physical",
+ "finalLearning": "SF2",
+ "intermediates": {
+  "SP": "first scoped-serialization proposal",
+  "SF": "separate matched-read vs acknowledged state; its first cap copy implied local retention under quota; not final",
+  "nSF": "SF on current main for supplemental controls"
+ }
+}

@@ -1,0 +1,17 @@
+diff --git a/web/e2e/weird-motion.spec.ts b/web/e2e/weird-motion.spec.ts
+index d7c6328791ccc6ae68581590a67ccc1c0e036de1..5bed518d42a6d0740b7fe1ef5dbf69fddaa7cc9c 100644
+--- a/web/e2e/weird-motion.spec.ts
++++ b/web/e2e/weird-motion.spec.ts
+@@ -52,7 +52,11 @@ test('Weird trượt quân đúng một lần cho mỗi nước và không rung
+   await expect(square('d5')).not.toHaveAttribute('data-fx', 'capture');
+   await expect(grid.locator('.slide, .wcb-burst, .wcb-sq.hit')).toHaveCount(0);
+   expect(await animations()).toBeNull();
+-  await page.getByRole('button', { name: 'Đi lại' }).click();
++  const undo = page.getByRole('button', { name: 'Đi lại' });
++  if (!await undo.isVisible()) {
++    await page.getByRole('button', { name: /Các nước đã đi · Nhật ký trận/ }).click();
++  }
++  await undo.click();
+   await expect(square('d5')).toHaveAccessibleName(/Tốt đen/);
+   await expect(grid.locator('.slide')).toHaveCount(0);
+   await move('e4', 'd5');

@@ -1,0 +1,15 @@
+{
+ "learning": {
+  "PASS": 160,
+  "FAIL": 14,
+  "BLOCKED": 2,
+  "NOT RUN": 3
+ },
+ "motion": {
+  "PASS": 22,
+  "FAIL": 8,
+  "BLOCKED": 0,
+  "NOT RUN": 2
+ },
+ "note": "Descriptive matrix rows are not additive certification cases; include controls, historical/control failures, and independent lanes."
+}

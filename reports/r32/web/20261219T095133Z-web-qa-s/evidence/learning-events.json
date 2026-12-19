@@ -1,0 +1,3137 @@
+{
+ "normalOrder": [
+  {
+   "tree": "RP",
+   "mode": "ordered",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "saved",
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "RP",
+   "mode": "hold-before",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "saved",
+     [
+      1,
+      2
+     ],
+     [
+      2
+     ],
+     [
+      2
+     ]
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    2,
+    1
+   ],
+   "acks": [
+    2,
+    1
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling"
+   ],
+   "reload": 2,
+   "fresh": 1,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "RP",
+   "mode": "hold-ack",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "saved",
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2
+     ]
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    2,
+    1
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "RP",
+   "mode": "two-tabs",
+   "reads": 6,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "saved",
+     [
+      1,
+      2
+     ],
+     [
+      2
+     ],
+     [
+      2
+     ]
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    2,
+    1
+   ],
+   "acks": [
+    2,
+    1
+   ],
+   "sources": [
+    "A1",
+    "A2"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling"
+   ],
+   "reload": 2,
+   "fresh": 1,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SP",
+   "mode": "ordered",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "saved",
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SP",
+   "mode": "hold-before",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SP",
+   "mode": "hold-ack",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [
+      1
+     ],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SP",
+   "mode": "two-tabs",
+   "reads": 6,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A2"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SP",
+   "mode": "limit",
+   "reads": 2,
+   "sent": [],
+   "commits": [],
+   "acks": [],
+   "kept": [
+    1001
+   ],
+   "cloudCount": 1000,
+   "activeLesson": true,
+   "text": "A list exceeds 1,000 items. All progress is kept locally; it has not all been synced."
+  },
+  {
+   "tree": "SF",
+   "mode": "ordered",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "saved",
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "reloadState": "cloud-read",
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SF",
+   "mode": "hold-before",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "reloadState": "cloud-read",
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SF",
+   "mode": "hold-ack",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [
+      1
+     ],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "reloadState": "cloud-read",
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SF",
+   "mode": "two-tabs",
+   "reads": 6,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A2"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "reloadState": "cloud-read",
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SF",
+   "mode": "limit",
+   "reads": 2,
+   "sent": [],
+   "commits": [],
+   "acks": [],
+   "kept": [
+    1001
+   ],
+   "cloudCount": 1000,
+   "activeLesson": true,
+   "text": "A list exceeds 1,000 items. All progress is kept locally; it has not all been synced."
+  },
+  {
+   "tree": "SF2",
+   "mode": "ordered",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "saved",
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "reloadState": "cloud-read",
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SF2",
+   "mode": "hold-before",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "reloadState": "cloud-read",
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SF2",
+   "mode": "hold-ack",
+   "reads": 5,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [
+      1
+     ],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A1"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "reloadState": "cloud-read",
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SF2",
+   "mode": "two-tabs",
+   "reads": 6,
+   "phases": [
+    [
+     "first-action",
+     "pending"
+    ],
+    [
+     "second-action-before-release",
+     "pending",
+     [
+      1
+     ],
+     [],
+     []
+    ]
+   ],
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "sources": [
+    "A1",
+    "A2"
+   ],
+   "finalState": "saved",
+   "cloud": [
+    "fide-castling",
+    "fide-en-passant"
+   ],
+   "reload": 2,
+   "reloadState": "cloud-read",
+   "fresh": 2,
+   "freshState": "cloud-read"
+  },
+  {
+   "tree": "SF2",
+   "mode": "limit",
+   "reads": 2,
+   "sent": [],
+   "commits": [],
+   "acks": [],
+   "kept": [
+    1001
+   ],
+   "cloudCount": 1000,
+   "activeLesson": true,
+   "text": "A list exceeds 1,000 items. Not all progress has been synced."
+  },
+  {
+   "tree": "SF2",
+   "mode": "limit-quota",
+   "reads": 2,
+   "sent": [],
+   "commits": [],
+   "acks": [],
+   "kept": [],
+   "cloudCount": 1000,
+   "ramCount": 1001,
+   "activeLesson": true,
+   "text": "A list exceeds 1,000 items. Not all progress has been synced. The local copy is only in this tab. Keep it open until synced."
+  }
+ ],
+ "status": [
+  {
+   "mode": "empty",
+   "tree": "SP",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "puzzle",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "cloud-quota",
+   "tree": "SP",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "cloud-read",
+     "text": "Confirmed by the service. The local copy is not stored.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "puzzle",
+     "status": "cloud-read",
+     "text": "Confirmed by the service. The local copy is not stored.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "offline",
+   "tree": "SP",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "offline-settled",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "reload-service-offline",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "offline-quota",
+   "tree": "SP",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "offline-settled",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "reload-service-offline",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "ack",
+   "tree": "SP",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "saved",
+     "text": "Synced ✓",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 1
+  },
+  {
+   "mode": "lost",
+   "tree": "SP",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "unknown",
+     "text": "The service has not confirmed this save.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 0
+  },
+  {
+   "mode": "guest",
+   "tree": "SP",
+   "obs": [
+    {
+     "when": "guest",
+     "status": null,
+     "text": null,
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 0,
+   "posts": 0,
+   "ack": 0,
+   "route": "/login"
+  },
+  {
+   "mode": "drop-ack",
+   "tree": "SP",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "unknown",
+     "text": "The service has not confirmed this save.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 0,
+   "simulatedCommit": 1
+  },
+  {
+   "mode": "empty",
+   "tree": "SF",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "puzzle",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "cloud-quota",
+   "tree": "SF",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "cloud-read",
+     "text": "The last cloud read matched. The local copy is not stored.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "puzzle",
+     "status": "cloud-read",
+     "text": "The last cloud read matched. The local copy is not stored.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "offline",
+   "tree": "SF",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "offline-settled",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "reload-service-offline",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "offline-quota",
+   "tree": "SF",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "offline-settled",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "reload-service-offline",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "ack",
+   "tree": "SF",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "saved",
+     "text": "Synced ✓",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 1
+  },
+  {
+   "mode": "lost",
+   "tree": "SF",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "unknown",
+     "text": "The service has not confirmed this save.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 0
+  },
+  {
+   "mode": "guest",
+   "tree": "SF",
+   "obs": [
+    {
+     "when": "guest",
+     "status": null,
+     "text": null,
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 0,
+   "posts": 0,
+   "ack": 0,
+   "route": "/login"
+  },
+  {
+   "mode": "drop-ack",
+   "tree": "SF",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "unknown",
+     "text": "The service has not confirmed this save.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 0,
+   "simulatedCommit": 1
+  },
+  {
+   "mode": "empty",
+   "tree": "SF2",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "puzzle",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "cloud-quota",
+   "tree": "SF2",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "cloud-read",
+     "text": "The last cloud read matched. The local copy is not stored.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "puzzle",
+     "status": "cloud-read",
+     "text": "The last cloud read matched. The local copy is not stored.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "offline",
+   "tree": "SF2",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "offline-settled",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "reload-service-offline",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "offline-quota",
+   "tree": "SF2",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "offline-settled",
+     "status": "memory-only",
+     "text": "The local copy is only in this tab. Keep it open until synced.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "reload-service-offline",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 2,
+   "posts": 0,
+   "ack": 0
+  },
+  {
+   "mode": "ack",
+   "tree": "SF2",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "saved",
+     "text": "Synced ✓",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 1
+  },
+  {
+   "mode": "lost",
+   "tree": "SF2",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "active-lesson",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "unknown",
+     "text": "The service has not confirmed this save.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 0
+  },
+  {
+   "mode": "guest",
+   "tree": "SF2",
+   "obs": [
+    {
+     "when": "guest",
+     "status": null,
+     "text": null,
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    }
+   ],
+   "gets": 0,
+   "posts": 0,
+   "ack": 0,
+   "route": "/login"
+  },
+  {
+   "mode": "drop-ack",
+   "tree": "SF2",
+   "obs": [
+    {
+     "when": "initial-course",
+     "status": "idle",
+     "text": "Cloud save not verified.",
+     "lessonOnDisk": false,
+     "serverLessonOnDisk": false,
+     "done": 0
+    },
+    {
+     "when": "after-user-edit",
+     "status": "pending",
+     "text": "Saved on this device; pending sync.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "in-flight-before-reply",
+     "status": "sending",
+     "text": "Saving…",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    },
+    {
+     "when": "after-result",
+     "status": "unknown",
+     "text": "The service has not confirmed this save.",
+     "lessonOnDisk": true,
+     "serverLessonOnDisk": false,
+     "done": 1
+    }
+   ],
+   "gets": 2,
+   "posts": 1,
+   "ack": 0,
+   "simulatedCommit": 1
+  }
+ ],
+ "eightCases": [
+  {
+   "tree": "RP",
+   "mode": "old",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1155,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3983,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "POST",
+     "stage": "mount-readonly",
+     "clock": 4164,
+     "action": "blocked-not-forwarded"
+    }
+   ],
+   "timeline": {
+    "edit-RP": [
+     [
+      "GET",
+      257
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      219
+     ],
+     [
+      "POST",
+      285
+     ]
+    ]
+   },
+   "posts": 1,
+   "forwarded": 0
+  },
+  {
+   "tree": "RP",
+   "mode": "old",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 909,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 4013,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-RP": [
+     [
+      "GET",
+      269
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      515
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "RP",
+   "mode": "none",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 892,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-RP": [
+     [
+      "GET",
+      251
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "RP",
+   "mode": "none",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1166,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-RP": [
+     [
+      "GET",
+      435
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "RP",
+   "mode": "twoF",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 821,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3570,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-RP": [
+     [
+      "GET",
+      251
+     ]
+    ],
+    "read-RP": [
+     [
+      "GET",
+      184
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "RP",
+   "mode": "twoF",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1064,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3735,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-RP": [
+     [
+      "GET",
+      551
+     ]
+    ],
+    "read-RP": [
+     [
+      "GET",
+      206
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "RP",
+   "mode": "reverse",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 564,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "POST",
+     "stage": "mount-readonly",
+     "clock": 599,
+     "action": "blocked-not-forwarded"
+    },
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 535,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1132,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-RP": [
+     [
+      "GET",
+      179
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      152
+     ],
+     [
+      "POST",
+      213
+     ]
+    ]
+   },
+   "posts": 1,
+   "forwarded": 0
+  },
+  {
+   "tree": "RP",
+   "mode": "reverse",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 1333,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 1256,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-RP",
+     "bundle": "/assets/app-COBNGXpB.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 2008,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-RP": [
+     [
+      "GET",
+      290
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      266
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SP",
+   "mode": "old",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1305,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 4220,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "POST",
+     "stage": "mount-readonly",
+     "clock": 4254,
+     "action": "blocked-not-forwarded"
+    }
+   ],
+   "timeline": {
+    "edit-SP": [
+     [
+      "GET",
+      294
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      400
+     ],
+     [
+      "POST",
+      467
+     ]
+    ]
+   },
+   "posts": 1,
+   "forwarded": 0
+  },
+  {
+   "tree": "SP",
+   "mode": "old",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1291,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 4093,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SP": [
+     [
+      "GET",
+      361
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      250
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SP",
+   "mode": "none",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 846,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SP": [
+     [
+      "GET",
+      311
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SP",
+   "mode": "none",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1044,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SP": [
+     [
+      "GET",
+      192
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SP",
+   "mode": "twoF",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 933,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3918,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SP": [
+     [
+      "GET",
+      261
+     ]
+    ],
+    "read-SP": [
+     [
+      "GET",
+      307
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SP",
+   "mode": "twoF",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 822,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3434,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SP": [
+     [
+      "GET",
+      244
+     ]
+    ],
+    "read-SP": [
+     [
+      "GET",
+      194
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SP",
+   "mode": "reverse",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 777,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "POST",
+     "stage": "mount-readonly",
+     "clock": 813,
+     "action": "blocked-not-forwarded"
+    },
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 696,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1916,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SP": [
+     [
+      "GET",
+      754
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      236
+     ],
+     [
+      "POST",
+      288
+     ]
+    ]
+   },
+   "posts": 1,
+   "forwarded": 0
+  },
+  {
+   "tree": "SP",
+   "mode": "reverse",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 930,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 828,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SP",
+     "bundle": "/assets/app-BE_S9rpc.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1736,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SP": [
+     [
+      "GET",
+      433
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      326
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF",
+   "mode": "old",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 2071,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 5010,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "POST",
+     "stage": "mount-readonly",
+     "clock": 5038,
+     "action": "blocked-not-forwarded"
+    }
+   ],
+   "timeline": {
+    "edit-SF": [
+     [
+      "GET",
+      704
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      374
+     ],
+     [
+      "POST",
+      457
+     ]
+    ]
+   },
+   "posts": 1,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF",
+   "mode": "old",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1881,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 5097,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF": [
+     [
+      "GET",
+      419
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      487
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF",
+   "mode": "none",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1438,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF": [
+     [
+      "GET",
+      322
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF",
+   "mode": "none",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1275,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF": [
+     [
+      "GET",
+      203
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF",
+   "mode": "twoF",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1267,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3924,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF": [
+     [
+      "GET",
+      339
+     ]
+    ],
+    "read-SF": [
+     [
+      "GET",
+      217
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF",
+   "mode": "twoF",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 647,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3668,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF": [
+     [
+      "GET",
+      267
+     ]
+    ],
+    "read-SF": [
+     [
+      "GET",
+      229
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF",
+   "mode": "reverse",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 717,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "POST",
+     "stage": "mount-readonly",
+     "clock": 738,
+     "action": "blocked-not-forwarded"
+    },
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 652,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1665,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF": [
+     [
+      "GET",
+      571
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      249
+     ],
+     [
+      "POST",
+      305
+     ]
+    ]
+   },
+   "posts": 1,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF",
+   "mode": "reverse",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 790,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 722,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SF",
+     "bundle": "/assets/app-CkqtlIEz.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1360,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF": [
+     [
+      "GET",
+      186
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      217
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF2",
+   "mode": "old",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1624,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 4524,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "POST",
+     "stage": "mount-readonly",
+     "clock": 4589,
+     "action": "blocked-not-forwarded"
+    }
+   ],
+   "timeline": {
+    "edit-SF2": [
+     [
+      "GET",
+      446
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      361
+     ],
+     [
+      "POST",
+      454
+     ]
+    ]
+   },
+   "posts": 1,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF2",
+   "mode": "old",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1299,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 4010,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF2": [
+     [
+      "GET",
+      558
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      180
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF2",
+   "mode": "none",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1157,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF2": [
+     [
+      "GET",
+      418
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF2",
+   "mode": "none",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 873,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF2": [
+     [
+      "GET",
+      253
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF2",
+   "mode": "twoF",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 764,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3492,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF2": [
+     [
+      "GET",
+      197
+     ]
+    ],
+    "read-SF2": [
+     [
+      "GET",
+      181
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF2",
+   "mode": "twoF",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1008,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 3790,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF2": [
+     [
+      "GET",
+      205
+     ]
+    ],
+    "read-SF2": [
+     [
+      "GET",
+      274
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF2",
+   "mode": "reverse",
+   "known": false,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 1237,
+     "action": "local-read"
+    },
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "POST",
+     "stage": "mount-readonly",
+     "clock": 1460,
+     "action": "blocked-not-forwarded"
+    },
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 997,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 2061,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF2": [
+     [
+      "GET",
+      253
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      331
+     ],
+     [
+      "POST",
+      813
+     ]
+    ]
+   },
+   "posts": 1,
+   "forwarded": 0
+  },
+  {
+   "tree": "SF2",
+   "mode": "reverse",
+   "known": true,
+   "owner": "same synthetic fixture",
+   "ev": [
+    {
+     "tab": "read-base",
+     "bundle": "/assets/app-CJiKIKnz.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 836,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "mount-readonly",
+     "clock": 777,
+     "action": "local-read"
+    },
+    {
+     "tab": "edit-SF2",
+     "bundle": "/assets/app-DfEcqSp4.js",
+     "method": "GET",
+     "stage": "open-owned-courses",
+     "clock": 1695,
+     "action": "local-read"
+    }
+   ],
+   "timeline": {
+    "edit-SF2": [
+     [
+      "GET",
+      314
+     ]
+    ],
+    "read-base": [
+     [
+      "GET",
+      248
+     ]
+    ]
+   },
+   "posts": 0,
+   "forwarded": 0
+  }
+ ],
+ "coursePuzzleRoutes": [
+  {
+   "tree": "SF2",
+   "mode": "course-puzzle-before",
+   "intermediate": {
+    "state": "pending",
+    "sent": [
+     1
+    ],
+    "commit": [],
+    "ack": []
+   },
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "course": [
+    "fide-castling"
+   ],
+   "puzzle": [
+    "pz-09"
+   ],
+   "freshCourse": 1,
+   "freshPuzzleState": "cloud-read"
+  },
+  {
+   "tree": "SF2",
+   "mode": "puzzle-course-ack",
+   "intermediate": {
+    "state": "pending",
+    "sent": [
+     1
+    ],
+    "commit": [
+     1
+    ],
+    "ack": []
+   },
+   "sent": [
+    1,
+    2
+   ],
+   "commits": [
+    1,
+    2
+   ],
+   "acks": [
+    1,
+    2
+   ],
+   "course": [
+    "fide-castling"
+   ],
+   "puzzle": [
+    "pz-09"
+   ],
+   "freshCourse": 1,
+   "freshPuzzleState": "cloud-read"
+  }
+ ]
+}

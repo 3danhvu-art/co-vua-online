@@ -1,0 +1,357 @@
+diff --git a/web/src/courses/CoursePage.tsx b/web/src/courses/CoursePage.tsx
+index 92dc49a744034004b326b36c81d1d0897904317d..a2fcd20eaee0e00b396efc419c0610828f1a570f 100644
+--- a/web/src/courses/CoursePage.tsx
++++ b/web/src/courses/CoursePage.tsx
+@@ -71,10 +71,13 @@ export default function CoursePage({
+   }
+ 
+   const syncBadge = scope.userId ? (
+-    <span className="wccr-sync" role="status" data-status={scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? 'memory-only' : writer.phase}>
+-              {scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? t('puzzleGame.onlyInTab')
++    <span className="wccr-sync" role="status" data-status={writer.overLimit ? 'over-limit' : scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? 'memory-only' : writer.phase}>
++              {writer.overLimit ? t('puzzleGame.limit') + (scope.hasVolatileSnapshot() ? ' ' + t('puzzleGame.onlyInTab') : '')
++                : scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? t('puzzleGame.onlyInTab')
++                : scope.hasVolatileSnapshot() && writer.phase === 'cloud-read' ? t('puzzleGame.matchedVolatile')
+                 : scope.hasVolatileSnapshot() ? t('puzzleGame.cloudOnly')
+-                : writer.phase === 'saved' || writer.phase === 'cloud-read' ? t('puzzleGame.synced')
++                : writer.phase === 'cloud-read' ? t('puzzleGame.matched')
++                : writer.phase === 'saved' ? t('puzzleGame.synced')
+                 : writer.phase === 'sending' ? t('puzzleGame.saving')
+                 : writer.phase === 'pending' ? t('puzzleGame.pending')
+                 : writer.phase === 'unknown' ? t('puzzleGame.unknown')
+diff --git a/web/src/i18n/messages/learning/de.ts b/web/src/i18n/messages/learning/de.ts
+index b5da69c9010548d9ebb57254f4584cbb736bb1f6..3b13acdc7538e901237f1904d34a2ed528cb0364 100644
+--- a/web/src/i18n/messages/learning/de.ts
++++ b/web/src/i18n/messages/learning/de.ts
+@@ -1,6 +1,9 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.limit": "Eine Liste enthält mehr als 1.000 Einträge. Der Fortschritt ist nicht vollständig synchronisiert.",
++  "puzzleGame.matchedVolatile": "Der gelesene Serverstand stimmt überein. Die lokale Kopie ist nicht gespeichert.",
++  "puzzleGame.matched": "Der zuletzt gelesene Serverstand stimmt mit diesem Fortschritt überein.",
+   "puzzleGame.cloudOnly": "Vom Dienst bestätigt. Die lokale Kopie wurde nicht gespeichert.",
+   "puzzleGame.pending": "Auf diesem Gerät gespeichert; Synchronisierung steht aus.",
+   "puzzleGame.unknown": "Der Dienst hat diesen Speichervorgang nicht bestätigt.",
+diff --git a/web/src/i18n/messages/learning/en-GB.ts b/web/src/i18n/messages/learning/en-GB.ts
+index c875b9500be60de1069acfcf289453b6ba757e70..bc3af15f4932ad034e8dddd7f33fe8a26902a048 100644
+--- a/web/src/i18n/messages/learning/en-GB.ts
++++ b/web/src/i18n/messages/learning/en-GB.ts
+@@ -1,6 +1,9 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.limit": "A list exceeds 1,000 items. Not all progress has been synced.",
++  "puzzleGame.matchedVolatile": "The last cloud read matched. The local copy is not stored.",
++  "puzzleGame.matched": "The last cloud read matched this progress.",
+   "puzzleGame.cloudOnly": "Confirmed by the service. The local copy is not stored.",
+   "puzzleGame.pending": "Saved on this device; pending sync.",
+   "puzzleGame.unknown": "The service has not confirmed this save.",
+diff --git a/web/src/i18n/messages/learning/en-US.ts b/web/src/i18n/messages/learning/en-US.ts
+index 5e1353d42fa535e76a1b00cd14223771e44d8274..de9e6afe733a7378ed645131cb91db916edc92a9 100644
+--- a/web/src/i18n/messages/learning/en-US.ts
++++ b/web/src/i18n/messages/learning/en-US.ts
+@@ -1,6 +1,9 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.limit": "A list exceeds 1,000 items. Not all progress has been synced.",
++  "puzzleGame.matchedVolatile": "The last cloud read matched. The local copy is not stored.",
++  "puzzleGame.matched": "The last cloud read matched this progress.",
+   "puzzleGame.cloudOnly": "Confirmed by the service. The local copy is not stored.",
+   "puzzleGame.pending": "Saved on this device; pending sync.",
+   "puzzleGame.unknown": "The service has not confirmed this save.",
+diff --git a/web/src/i18n/messages/learning/vi.ts b/web/src/i18n/messages/learning/vi.ts
+index 9f2c05a77e38977d7ce3325bf45840f1cbfd1109..565fda19807bcf9de7528241492d5ecbc4cf0381 100644
+--- a/web/src/i18n/messages/learning/vi.ts
++++ b/web/src/i18n/messages/learning/vi.ts
+@@ -1,4 +1,7 @@
+ export default {
++  "puzzleGame.limit": "Tiến độ vượt giới hạn 1.000 mục trong một danh sách; chưa đồng bộ toàn bộ.",
++  "puzzleGame.matchedVolatile": "Bản vừa đọc trên máy chủ khớp. Bản trên máy chưa được lưu.",
++  "puzzleGame.matched": "Bản vừa đọc trên máy chủ khớp với tiến độ này.",
+   "puzzleGame.cloudOnly": "Máy chủ đã xác nhận. Bản trên máy chưa được lưu.",
+   "puzzleGame.pending": "Đã lưu trên máy, đang chờ đồng bộ.",
+   "puzzleGame.unknown": "Chưa rõ máy chủ đã nhận bản lưu hay chưa.",
+diff --git a/web/src/i18n/messages/learning/zh-CN.ts b/web/src/i18n/messages/learning/zh-CN.ts
+index a4ec9997bdedda42681e2cd4289e9bf9c60886a6..421746b8076471ce4844d6eb1f759eb1701c1335 100644
+--- a/web/src/i18n/messages/learning/zh-CN.ts
++++ b/web/src/i18n/messages/learning/zh-CN.ts
+@@ -1,6 +1,9 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.limit": "一个列表超过 1,000 项。进度尚未全部同步。",
++  "puzzleGame.matchedVolatile": "最近读取的云端记录一致。本地副本尚未保存。",
++  "puzzleGame.matched": "最近读取的云端记录与此进度一致。",
+   "puzzleGame.cloudOnly": "服务已确认。本机副本未保存。",
+   "puzzleGame.pending": "已保存在本机，尚待同步。",
+   "puzzleGame.unknown": "尚未确定服务是否收到此次保存。",
+diff --git a/web/src/i18n/messages/learning/zh-TW.ts b/web/src/i18n/messages/learning/zh-TW.ts
+index df17bd18820c66efced2fb50d1a3a68a113687ee..2ed05c68d59ce8e80d863a563491e09fde9e25ae 100644
+--- a/web/src/i18n/messages/learning/zh-TW.ts
++++ b/web/src/i18n/messages/learning/zh-TW.ts
+@@ -1,6 +1,9 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.limit": "一個清單超過 1,000 項。進度尚未完全同步。",
++  "puzzleGame.matchedVolatile": "最近讀取的雲端紀錄相符。本機副本尚未儲存。",
++  "puzzleGame.matched": "最近讀取的雲端紀錄與此進度相符。",
+   "puzzleGame.cloudOnly": "服務已確認。本機副本未儲存。",
+   "puzzleGame.pending": "已儲存在本機，尚待同步。",
+   "puzzleGame.unknown": "尚未確定服務是否收到此次儲存。",
+diff --git a/web/src/lib/learningScope.tsx b/web/src/lib/learningScope.tsx
+index e4a375d67f08a61eb185f580a988bf90b407ad3b..bc6764e2723aaa6cc7cbe65e154498899b7a239a 100644
+--- a/web/src/lib/learningScope.tsx
++++ b/web/src/lib/learningScope.tsx
+@@ -1,8 +1,8 @@
+ import type { SupabaseClient } from '@supabase/supabase-js';
+ import {
+-  createContext, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore,
++  createContext, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useSyncExternalStore,
+ } from 'react';
+-import { type SyncClient } from './progressSync';
++import { exceedsSyncLimit, type SyncClient } from './progressSync';
+ import { buildLocalSnapshot, createSupabaseSyncClient, type ProgressStore, syncLearningProgressOnLogin } from './supabaseProgress';
+ 
+ const PREFIX = 'co-vua:learning-v2:';
+@@ -73,8 +73,16 @@ function createScope(environment: string | null, { client, userId, isCurrent }:
+     } catch { return null; }
+   };
+   let sending: string | null = null;
++  // Unlike a UI intent, a possibly dispatched write must survive a newer edit.
++  const unresolvedKey = 'co-vua:learning-write-in-flight-v1';
++  const unresolved = () => store.getItem(unresolvedKey);
++  const markWrite = (id: string) => store.setItem(unresolvedKey, id);
++  const acknowledge = (id: string) => {
++    if (current() && unresolved() === id) store.setItem(unresolvedKey, '');
++  };
+   let cloudCache = false;
+   let verifiedSnapshot: string | null = null;
++  let lastAck: { id: string; snapshot: string } | null = null;
+   const snapshotKey = () => JSON.stringify(buildLocalSnapshot(store));
+   const intent = (id: string, phase: Phase) => {
+     store.setItem(markerKey, JSON.stringify({id, phase}));
+@@ -86,7 +94,9 @@ function createScope(environment: string | null, { client, userId, isCurrent }:
+     const m = marker();
+     if (m && m.id === sending) return 'sending' as const;
+     if (m?.phase === 'saved') {
+-      return (verifiedSnapshot === snapshotKey()) ? 'saved' as const : 'idle' as const;
++      const key = snapshotKey();
++      if (lastAck?.id === m.id && lastAck.snapshot === key) return 'saved' as const;
++      return cloudCache && verifiedSnapshot === key ? 'cloud-read' as const : 'idle' as const;
+     }
+     return m?.phase ?? (cloudCache && verifiedSnapshot === snapshotKey() ? 'cloud-read' as const : 'idle' as const);
+   };
+@@ -99,12 +109,13 @@ function createScope(environment: string | null, { client, userId, isCurrent }:
+     if (sending === id) sending = null;
+     if (current() && marker()?.id === id) {
+       if (ok && expected !== undefined && expected !== snapshotKey()) ok = false;
+-      if (ok) verifiedSnapshot = snapshotKey();
++      if (ok) lastAck = { id, snapshot: snapshotKey() };
+       intent(id, ok ? 'saved' : 'unknown');
+     }
+   };
+   // An ordinary edit rechecks its own cloud before sending so a previously offline cache cannot replace unseen history.
+   const confirmations = new WeakMap<object, string>();
++  const readsOnly = new WeakSet<object>();
+   const saveRemote: SyncClient | null = remote && userId ? {
+     fetchProgress: remote.fetchProgress,
+     async upsertProgress(target, intended) {
+@@ -118,17 +129,67 @@ function createScope(environment: string | null, { client, userId, isCurrent }:
+         if (!navigator.onLine) throw new Error('Offline');
+         const once = createSupabaseSyncClient(client, { userId, current: alive, signal: () => signal });
+         if (!once) throw new Error('No learning service');
+-        const merged = await syncLearningProgressOnLogin(userId, { syncClient: once, store, signal, current: alive, notify: changed, expectedLocal: intended });
++        let wrote = false;
++        const merged = await syncLearningProgressOnLogin(userId, {
++          syncClient: once, store, signal, current: alive, notify: changed, expectedLocal: intended,
++          beforeWrite: () => {
++            if (!sending || !alive()) throw new Error('Learning scope changed');
++            wrote = true; markWrite(sending);
++          },
++        });
++        if (!wrote) readsOnly.add(intended);
+         if (!alive()) throw new Error('Learning save not acknowledged');
+         confirmations.set(intended, JSON.stringify(merged));
+       } finally { window.removeEventListener('offline', lost); }
+     },
+   } : null;
++  // One arbiter per live owner/project scope, shared by Course and Puzzle routes.
++  // Optionally coordinate *cooperating* same-origin tabs; this is not a service write fence.
++  let tail = Promise.resolve();
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  let epoch = 0;
++  const pause = () => { ++epoch; clearTimeout(timer); };
++  const schedule = (sync: SyncClient | null, delay: number) => {
++    if (!current() || !userId) return;
++    const id = begin(), scheduled = epoch;
++    clearTimeout(timer);
++    if (!sync || !navigator.onLine) return;
++    const run = async () => {
++      if (!current() || scheduled !== epoch || !navigator.onLine || marker()?.id !== id) return;
++      // Never disguise an unknown earlier commit as permission to send again.
++      if (unresolved()) { intent(id, 'unknown'); return; }
++      if (!dispatch(id)) return;
++      try {
++        const attempt = buildLocalSnapshot(store);
++        if (sync !== saveRemote) {
++          if (exceedsSyncLimit(attempt)) throw new Error('Progress exceeds the cloud list limit');
++          markWrite(id);
++        }
++        await sync.upsertProgress(userId, attempt);
++        acknowledge(id);
++        const expected = confirmations.get(attempt) ?? JSON.stringify(attempt);
++        if (readsOnly.has(attempt) && current() && marker()?.id === id && snapshotKey() === expected) {
++          // A matching GET proves what was read, not that an upsert was acknowledged.
++          sending = null;
++          store.setItem(markerKey, '');
++          cloudCache = true; verifiedSnapshot = expected; changed();
++        } else finish(id, true, expected);
++      } catch { finish(id, false); }
++    };
++    timer = setTimeout(() => {
++      const guarded = () => (namespace && navigator.locks)
++        ? navigator.locks.request(namespace + 'save', run) : run();
++      tail = tail.then(guarded).catch(() => finish(id, false));
++    }, delay);
++  };
+   return {
+-    userId, store, changed, current, remote, saveRemote, phase, begin, dispatch, finish, confirmations,
++    userId, store, changed, current, remote, saveRemote, phase, schedule,
+     observedCloud: (same: boolean) => { cloudCache = same; verifiedSnapshot = same ? snapshotKey() : null; }, hasVolatileSnapshot: () => memory.size > 0,
+-    activate: () => { if (lifetime.signal.aborted) lifetime = new AbortController(); },
+-    dispose: () => lifetime.abort(),
++    activate: () => {
++      if (lifetime.signal.aborted) lifetime = new AbortController();
++      window.addEventListener('offline', pause);
++    },
++    dispose: () => { pause(); lifetime.abort(); window.removeEventListener('offline', pause); },
+     subscribe(listener: () => void) {
+       if (listeners.size === 0 && namespace !== null) window.addEventListener('storage', onStorage);
+       listeners.add(listener);
+@@ -173,6 +234,10 @@ export function useLearningScope(standaloneUser: string | null = null) {
+   const standalone = useMemo(() => createScope('web-standalone', {
+     client: null, userId: standaloneUser, generation: 0, isCurrent: () => true,
+   }), [standaloneUser]);
++  useLayoutEffect(() => {
++    if (active) return;
++    standalone.activate(); return standalone.dispose;
++  }, [active, standalone]);
+   return active ?? standalone;
+ }
+ 
+@@ -185,31 +250,10 @@ export function useProgressSnapshot(scope: LearningScope) {
+ export function useLearningWriter(scope: LearningScope, explicitSync: SyncClient | null | undefined, delay: number) {
+   const sync = explicitSync === undefined ? scope.saveRemote : explicitSync;
+   useSyncExternalStore(scope.subscribe, scope.getRevision, scope.getRevision);
+-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+-  useLayoutEffect(() => {
+-    const cancel = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
+-    window.addEventListener('offline', cancel);
+-    return () => { cancel(); window.removeEventListener('offline', cancel); };
+-  }, [scope, sync, delay]);
+   const phase = scope.phase();
+   const status = phase === 'unknown' ? 'error' : phase === 'sending' || phase === 'pending' ? 'saving' : phase === 'saved' || phase === 'cloud-read' ? 'saved' : 'idle';
+   return {
+-    phase, status, canSync: !!sync,
+-    save() {
+-      if (!scope.current() || !scope.userId) return;
+-      const owner = scope.userId;
+-      const id = scope.begin();
+-      if (timer.current !== null) clearTimeout(timer.current);
+-      if (!sync || !navigator.onLine) return;
+-      timer.current = setTimeout(async () => {
+-        timer.current = null;
+-        if (!scope.current() || !navigator.onLine || !scope.dispatch(id)) return;
+-        try {
+-          const attempt = buildLocalSnapshot(scope.store);
+-          await sync.upsertProgress(owner, attempt);
+-          scope.finish(id, true, scope.confirmations.get(attempt) ?? JSON.stringify(attempt));
+-        } catch { scope.finish(id, false); }
+-      }, delay);
+-    },
++    phase, status, canSync: !!sync, overLimit: exceedsSyncLimit(buildLocalSnapshot(scope.store)),
++    save: () => scope.schedule(sync, delay),
+   };
+ }
+diff --git a/web/src/lib/progressSync.ts b/web/src/lib/progressSync.ts
+index 1f9e89b63a87b24a0a2b0a7d9fe9a2341225fbc4..88f8194681caf244744cb1ba23c4e48f0401d5bf 100644
+--- a/web/src/lib/progressSync.ts
++++ b/web/src/lib/progressSync.ts
+@@ -20,6 +20,11 @@ export type LearningProgressRow = {
+ };
+ 
+ const MAX_SYNC_IDS = 1000;
++/** The database caps each distinct-ID list, not the complete local record. */
++export function exceedsSyncLimit(snap: LearningProgressSnapshot): boolean {
++  return [snap.solvedPuzzleIds, snap.failedPuzzleIds, snap.completedLessonIds]
++    .some(list => new Set(list).size > MAX_SYNC_IDS);
++}
+ const syncIds = (ids: readonly string[]) => Array.from(new Set(ids)).slice(-MAX_SYNC_IDS);
+ 
+ export function rowToSnapshot(row: LearningProgressRow): LearningProgressSnapshot {
+diff --git a/web/src/lib/supabaseProgress.ts b/web/src/lib/supabaseProgress.ts
+index 5d7506b67445389f3614ba817449ef61510372d2..bdb10bd7ca1b0c99064768da8b5113c8071c9c2c 100644
+--- a/web/src/lib/supabaseProgress.ts
++++ b/web/src/lib/supabaseProgress.ts
+@@ -4,7 +4,7 @@ import { loadPuzzleProgress, savePuzzleProgress } from '../puzzles/storage';
+ import {
+   type LearningProgressRow,
+   type LearningProgressSnapshot,
+-  mergeLearningProgress,
++  mergeLearningProgress, exceedsSyncLimit,
+   rowToSnapshot,
+   snapshotToRow,
+   type SyncClient,
+@@ -137,6 +137,7 @@ export async function syncLearningProgressOnLogin(
+     notify?: () => void;
+     readOnly?: boolean;
+     expectedLocal?: LearningProgressSnapshot;
++    beforeWrite?: () => void;
+     observedCloud?: (matches: boolean) => void;
+   },
+ ): Promise<LearningProgressSnapshot> {
+@@ -155,6 +156,9 @@ export async function syncLearningProgressOnLogin(
+   opts.observedCloud?.(cloud !== null && progressMatches(merged, cloud));
+   opts.notify?.();
+   if (!opts.readOnly && current() && (!cloud || !progressMatches(merged, cloud))) {
++    // Keep the full union locally; never replace an existing row with a projection.
++    if (exceedsSyncLimit(merged)) throw new Error('Progress exceeds the cloud list limit');
++    opts.beforeWrite?.();
+     await syncClient.upsertProgress(userId, merged);
+   }
+   return merged;
+@@ -171,7 +175,7 @@ function progressMatches(left: LearningProgressSnapshot, right: LearningProgress
+     && row.puzzle_streak === right.puzzleStreak
+     && row.puzzle_best_streak === right.puzzleBestStreak
+     && Date.parse(left.updatedAt) === Date.parse(right.updatedAt)
+-    && sameIds(row.solved_puzzle_ids, right.solvedPuzzleIds)
+-    && sameIds(row.failed_puzzle_ids, right.failedPuzzleIds)
+-    && sameIds(row.completed_lesson_ids, right.completedLessonIds);
++    && sameIds(left.solvedPuzzleIds, right.solvedPuzzleIds)
++    && sameIds(left.failedPuzzleIds, right.failedPuzzleIds)
++    && sameIds(left.completedLessonIds, right.completedLessonIds);
+ }
+diff --git a/web/src/puzzles/PuzzleGame.tsx b/web/src/puzzles/PuzzleGame.tsx
+index f3970bce3218542796f1ed84c3628b8ecb85167c..479825cdeb918de5f2c4d6b69f85a8e4bb992574 100644
+--- a/web/src/puzzles/PuzzleGame.tsx
++++ b/web/src/puzzles/PuzzleGame.tsx
+@@ -427,10 +427,13 @@ export default function PuzzleGame({
+             </div>
+ 
+             {scope.userId && (
+-              <div className="wcpz-sync" role="status" data-status={scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? 'memory-only' : writer.phase}>
+-              {scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? t('puzzleGame.onlyInTab')
++              <div className="wcpz-sync" role="status" data-status={writer.overLimit ? 'over-limit' : scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? 'memory-only' : writer.phase}>
++              {writer.overLimit ? t('puzzleGame.limit') + (scope.hasVolatileSnapshot() ? ' ' + t('puzzleGame.onlyInTab') : '')
++                : scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? t('puzzleGame.onlyInTab')
++                : scope.hasVolatileSnapshot() && writer.phase === 'cloud-read' ? t('puzzleGame.matchedVolatile')
+                 : scope.hasVolatileSnapshot() ? t('puzzleGame.cloudOnly')
+-                : writer.phase === 'saved' || writer.phase === 'cloud-read' ? t('puzzleGame.synced')
++                : writer.phase === 'cloud-read' ? t('puzzleGame.matched')
++                : writer.phase === 'saved' ? t('puzzleGame.synced')
+                 : writer.phase === 'sending' ? t('puzzleGame.saving')
+                 : writer.phase === 'pending' ? t('puzzleGame.pending')
+                 : writer.phase === 'unknown' ? t('puzzleGame.unknown')

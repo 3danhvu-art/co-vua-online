@@ -1,0 +1,117 @@
+diff --git a/web/src/lib/learningS.qa.test.tsx b/web/src/lib/learningS.qa.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..11f5063a95b262fae7a656aa8580eb5151662093
+--- /dev/null
++++ b/web/src/lib/learningS.qa.test.tsx
+@@ -0,0 +1,50 @@
++// @vitest-environment jsdom
++import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
++import {afterEach,expect,it,vi} from 'vitest';
++import {LearningProgressProvider,useLearningScope,useLearningWriter,useProgressSnapshot} from './learningScope';
++import {buildLocalSnapshot,applySnapshotToLocal,syncLearningProgressOnLogin} from './supabaseProgress';
++import {type LearningProgressSnapshot as Snapshot,type SyncClient} from './progressSync';
++const fields=['solvedPuzzleIds','failedPuzzleIds','completedLessonIds'] as const;
++const ids=(n:number,prefix='id')=>Array.from({length:n},(_,i)=>prefix+i);
++const empty=():Snapshot=>({puzzleRating:800,puzzleStreak:0,puzzleBestStreak:0,solvedPuzzleIds:[],failedPuzzleIds:[],completedLessonIds:[],updatedAt:new Date(0).toISOString()});
++afterEach(()=>{cleanup();localStorage.clear();vi.restoreAllMocks()});
++for(const f of fields) for(const variant of ['999','1000','1001','duplicates','remote999+1','remote1000+1'])it(f+' '+variant+' keeps every distinct ID',async()=>{
++ const remote=empty(), local=empty(), fromCloud=variant.startsWith('remote');
++ remote[f]=fromCloud?ids(variant==='remote999+1'?999:1000):[];
++ local[f]=fromCloud?['new']:variant==='duplicates'?[...ids(1000),'id17']:ids(Number(variant));
++ applySnapshotToLocal(local,localStorage);
++ let snapshot=structuredClone(remote),writes=0;
++ const client:SyncClient={fetchProgress:async()=>structuredClone(snapshot),upsertProgress:async(_,v)=>{++writes;snapshot=structuredClone(v)}};
++ const full=new Set([...remote[f],...local[f]]);
++ const result=syncLearningProgressOnLogin('qa-owner',{store:localStorage,syncClient:client});
++ if(full.size>1000){await expect(result).rejects.toThrow('limit');expect(writes).toBe(0);expect(snapshot).toEqual(remote);}
++ else {await result;expect(writes).toBe(1);expect(new Set(snapshot[f])).toEqual(full);}
++ expect(new Set(buildLocalSnapshot(localStorage)[f])).toEqual(full);
++});
++const live=()=>true;
++function Page({sync,side}:{sync:SyncClient;side:'course'|'puzzle'}){
++ const scope=useLearningScope(), w=useLearningWriter(scope,sync,5), snap=useProgressSnapshot(scope);
++ return <><output>{w.phase}/{snap.solvedPuzzleIds.length}/{snap.completedLessonIds.length}</output><button onClick={()=>{
++   const current=buildLocalSnapshot(scope.store);if(side==='course')current.completedLessonIds.push('lesson');else current.solvedPuzzleIds.push('puzzle');
++   applySnapshotToLocal(current,scope.store);scope.changed();w.save();
++ }}>edit</button></>;
++}
++for(const delay of ['before commit','after commit'])it('one owner shared Course/Puzzle writer: '+delay,async()=>{
++ let release!:()=>void;const held=new Promise<void>(r=>{release=r});let row=empty();const submitted:number[]=[],committed:number[]=[];
++ const client:SyncClient={fetchProgress:async()=>structuredClone(row),upsertProgress:async(_,v)=>{
++  const n=v.completedLessonIds.length+v.solvedPuzzleIds.length;submitted.push(n);
++  if(n===1&&delay==='before commit')await held;row=structuredClone(v);committed.push(n);
++  if(n===1&&delay==='after commit')await held;
++ }};
++ const ui=(side:'course'|'puzzle')=><LearningProgressProvider client={null} userId="qa-owner" generation={1} isCurrent={live}><Page key={side} sync={client} side={side}/></LearningProgressProvider>;
++ const view=render(ui('course'));fireEvent.click(screen.getByRole('button'));await waitFor(()=>expect(submitted).toEqual([1]));
++ view.rerender(ui('puzzle'));fireEvent.click(screen.getByRole('button'));
++ await act(async()=>{await new Promise(r=>setTimeout(r,50))});expect(submitted).toEqual([1]);expect(committed).toEqual(delay==='before commit'?[]:[1]);expect(screen.getByRole('status').textContent).toBe('pending/1/1');
++ act(release);await waitFor(()=>expect(screen.getByRole('status').textContent).toBe('saved/1/1'));
++ expect(committed).toEqual([1,2]);const fresh=await client.fetchProgress('qa-owner');expect(fresh?.completedLessonIds).toEqual(['lesson']);expect(fresh?.solvedPuzzleIds).toEqual(['puzzle']);
++});
++it('an uncertain earlier write does not release the newer edit or retry on reload',async()=>{
++ let fail!:()=>void;let calls=0;const sync:SyncClient={fetchProgress:async()=>null,upsertProgress:async()=>{calls++;await new Promise<void>((_,r)=>{fail=()=>r(new Error('uncertain'))})}};
++ const mount=()=>render(<LearningProgressProvider client={null} userId="qa-owner" generation={1} isCurrent={live}><Page sync={sync} side="course"/></LearningProgressProvider>);
++ const v=mount();fireEvent.click(screen.getByRole('button'));await waitFor(()=>expect(calls).toBe(1));fireEvent.click(screen.getByRole('button'));act(fail);await waitFor(()=>expect(screen.getByRole('status').textContent).toMatch(/^unknown/));v.unmount();mount();await act(async()=>{await Promise.resolve()});expect(calls).toBe(1);expect(screen.getByRole('status').textContent).toMatch(/^unknown/);
++});
+diff --git a/web/src/lib/learningSyncComponents.test.tsx b/web/src/lib/learningSyncComponents.test.tsx
+index 2f091656d321981567b0e18bd150ccfe2d98d995..8676006befe025941355149eaeb5e731ceee01e4 100644
+--- a/web/src/lib/learningSyncComponents.test.tsx
++++ b/web/src/lib/learningSyncComponents.test.tsx
+@@ -34,9 +34,10 @@ describe('UI đồng bộ tiến độ học tập (Puzzle & Course)', () => {
+   });
+ 
+   it('PuzzleGame hiện Đang lưu… rồi Đã đồng bộ ✓ khi người dùng đăng nhập giải đúng bài', async () => {
++    let acknowledge!: () => void;
+     const syncClient: SyncClient = {
+       fetchProgress: vi.fn(async () => null),
+-      upsertProgress: vi.fn(async () => {}),
++      upsertProgress: vi.fn(() => new Promise<void>(resolve => { acknowledge = resolve; })),
+     };
+     const onePuzzle = [
+       {
+@@ -52,31 +53,41 @@ describe('UI đồng bộ tiến độ học tập (Puzzle & Course)', () => {
+     ] as const;
+ 
+     render(<PuzzleGame puzzles={onePuzzle} userId="user-1" syncClient={syncClient} syncDelayMs={200} />);
+-    expect(screen.getByText('Đã đồng bộ ✓')).toBeTruthy();
++    expect(screen.getByText('Chưa kiểm chứng bản lưu trên máy chủ.')).toBeTruthy();
+ 
+     drop('f7', 'g7');
++    expect(screen.getByText('Đã lưu trên máy, đang chờ đồng bộ.')).toBeTruthy();
+     await waitFor(() => expect(screen.getByText('Đang lưu…')).toBeTruthy());
+     expect(screen.getByText('Đã giải xong!')).toBeTruthy();
+ 
+     await waitFor(() => expect(syncClient.upsertProgress).toHaveBeenCalledTimes(1));
++    expect(screen.getByText('Đang lưu…')).toBeTruthy();
++    expect(screen.queryByText('Đã đồng bộ ✓')).toBeNull();
++    act(acknowledge);
+     await waitFor(() => expect(screen.getByText('Đã đồng bộ ✓')).toBeTruthy());
+     const savedSnap = (syncClient.upsertProgress as ReturnType<typeof vi.fn>).mock.calls[0][1];
+     expect(savedSnap.solvedPuzzleIds).toContain('pz-sync-test');
+   });
+ 
+   it('CoursePage đồng bộ bài học đã hoàn thành khi người dùng đăng nhập', async () => {
++    let acknowledge!: () => void;
+     const syncClient: SyncClient = {
+       fetchProgress: vi.fn(async () => null),
+-      upsertProgress: vi.fn(async () => {}),
++      upsertProgress: vi.fn(() => new Promise<void>(resolve => { acknowledge = resolve; })),
+     };
+     render(<CoursePage userId="user-1" syncClient={syncClient} syncDelayMs={20} />);
+-    expect(screen.getByText('Đã đồng bộ ✓')).toBeTruthy();
++    expect(screen.getByText('Chưa kiểm chứng bản lưu trên máy chủ.')).toBeTruthy();
+ 
+     fireEvent.click(screen.getByRole('button', { name: /Nhập thành cánh Vua/i }));
+     drop('e1', 'g1');
++    expect(screen.getByText('Đã lưu trên máy, đang chờ đồng bộ.')).toBeTruthy();
+ 
+     await waitFor(() => expect(screen.getByText('Hoàn thành bài học!')).toBeTruthy());
+     await waitFor(() => expect(syncClient.upsertProgress).toHaveBeenCalledTimes(1));
++    expect(screen.getByText('Đang lưu…')).toBeTruthy();
++    expect(screen.queryByText('Đã đồng bộ ✓')).toBeNull();
++    act(acknowledge);
++    await waitFor(() => expect(screen.getByText('Đã đồng bộ ✓')).toBeTruthy());
+     const savedSnap = (syncClient.upsertProgress as ReturnType<typeof vi.fn>).mock.calls[0][1];
+     expect(savedSnap.completedLessonIds).toContain('fide-castling');
+   });

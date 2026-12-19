@@ -1,0 +1,33 @@
+tree	width	case	method	status	observation
+SLIDE	1280	original spec	Chromium packaged app	PASS	original assertions pass
+SLIDE	375	original spec	Chromium packaged app	FAIL	Did not open log before Undo
+SS	1280	Minimalist	Chromium packaged app	PASS	real cancel drag / legal quiet drag / single wake
+SS	1280	Horrorfic	Chromium packaged app	PASS	3 starts/3 plies, real skin pieces + capture layer, no stale replays
+SS	1280	rapid separated	Chromium packaged app	PASS	successive plies; no duplicate slide
+SS	1280	interrupt	trusted Chromium animation events and saved plies	PASS	starts 3 (3 plies); actual click delta 61.6ms; reloaded starts 0; final saved plies 4
+SS	1280	pre-rotate	trusted Chromium animation events and saved plies	PASS	starts 3 (3 plies); actual click delta -339.8ms; reloaded starts 0; final saved plies 4
+SS	1280	reduce	trusted Chromium animation events and saved plies	PASS	starts 0 (3 plies); actual click delta n/a; reloaded starts 0; final saved plies 4
+SS	1280	undo	trusted Chromium animation events and saved plies	PASS	starts 3 (3 plies); actual click delta n/a; reloaded starts 0; final saved plies 2
+SS	1280	rapid-flip	trusted Chromium animation events and saved plies	PASS	starts 3 (3 plies); actual click delta 7.7ms; reloaded starts 0; final saved plies 4
+SS	1280	OS-only media preference probe	Chromium packaged app	FAIL	ad hoc system fixture is normalized to Full by base settings, so one slide, not zero; distinct from supported Reduced setting
+SS	1280	spec-only log path	Chromium packaged app	PASS	unchanged capture/no-shake/no-replay/undo and one re-capture slide assertions
+SS	1280	actual Reduced → Full controls	Chromium packaged app	PASS	radio in Settings; 0 slide on reduced move; then 1+1 starts, undo=2 plies, re-capture=3 plies/one slide
+SS	1280	original spec	Chromium packaged app	PASS	original assertions pass
+SS	375	Minimalist	Chromium packaged app	PASS	real cancel drag / legal quiet drag / single wake
+SS	375	Horrorfic	Chromium packaged app	PASS	3 starts/3 plies, real skin pieces + capture layer, no stale replays
+SS	375	rapid separated	Chromium packaged app	PASS	successive plies; no duplicate slide
+SS	375	interrupt	trusted Chromium animation events and saved plies	PASS	starts 3 (3 plies); actual click delta 47.1ms; reloaded starts 0; final saved plies 4
+SS	375	undo	trusted Chromium animation events and saved plies	PASS	starts 3 (3 plies); actual click delta n/a; reloaded starts 0; final saved plies 2
+SS	375	rapid-flip	trusted Chromium animation events and saved plies	PASS	starts 3 (3 plies); actual click delta 70.2ms; reloaded starts 0; final saved plies 4
+SS	375	OS-only media preference probe	Chromium packaged app	FAIL	ad hoc system fixture is normalized to Full by base settings, so one slide, not zero; distinct from supported Reduced setting
+SS	375	spec-only log path	Chromium packaged app	PASS	unchanged capture/no-shake/no-replay/undo and one re-capture slide assertions
+SS	375	actual Reduced → Full controls	Chromium packaged app	PASS	radio in Settings; 0 slide on reduced move; then 1+1 starts, undo=2 plies, re-capture=3 plies/one slide
+SS	375	original spec	Chromium packaged app	FAIL	Did not open log before Undo
+b	1280	original spec	Chromium packaged app	FAIL	duplicate slide starts on original main
+b	375	original spec	Chromium packaged app	FAIL	duplicate slide starts on original main
+nSS	1280	spec-only log path	Chromium packaged app	PASS	unchanged capture/no-shake/no-replay/undo and one re-capture slide assertions
+nSS	375	spec-only log path	Chromium packaged app	PASS	unchanged capture/no-shake/no-replay/undo and one re-capture slide assertions
+newmain	1280	original spec	Chromium packaged app	FAIL	duplicate slide starts on original main
+newmain	375	original spec	Chromium packaged app	FAIL	duplicate slide starts on original main
+SS	375	physical device and measured FPS	not measured	NOT RUN	touch-capable viewport only; no frame-rate claim
+SS	both	independent App/CLI release acceptance	separate lane	NOT RUN	Web evidence does not fill independent App results

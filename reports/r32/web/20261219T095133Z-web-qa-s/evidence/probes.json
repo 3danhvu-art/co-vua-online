@@ -1,0 +1,428 @@
+{
+ "RP": [
+  {
+   "local": 999,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 999,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/999"
+  },
+  {
+   "local": 1000,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1001,
+   "other": 0,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 0,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "local": 1,
+   "other": 999,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1,
+   "other": 1000,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 1,
+   "phaseAndLocalCount": "saved/1001"
+  },
+  {
+   "delayed": false,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  },
+  {
+   "delayed": true,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    2,
+    1
+   ],
+   "phaseAndLocalCount": "saved/2"
+  }
+ ],
+ "SP": [
+  {
+   "local": 999,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 999,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/999"
+  },
+  {
+   "local": 1000,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1001,
+   "other": 0,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 0,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "local": 1,
+   "other": 999,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1,
+   "other": 1000,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 1000,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "delayed": false,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  },
+  {
+   "delayed": true,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  }
+ ],
+ "SF": [
+  {
+   "local": 999,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 999,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/999"
+  },
+  {
+   "local": 1000,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1001,
+   "other": 0,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 0,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "local": 1,
+   "other": 999,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1,
+   "other": 1000,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 1000,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "delayed": false,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  },
+  {
+   "delayed": true,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  }
+ ],
+ "nSF": [
+  {
+   "local": 999,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 999,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/999"
+  },
+  {
+   "local": 1000,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1001,
+   "other": 0,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 0,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "local": 1,
+   "other": 999,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1,
+   "other": 1000,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 1000,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "delayed": false,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  },
+  {
+   "delayed": true,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  }
+ ],
+ "SF2": [
+  {
+   "local": 999,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 999,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/999"
+  },
+  {
+   "local": 1000,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1001,
+   "other": 0,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 0,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "local": 1,
+   "other": 999,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1,
+   "other": 1000,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 1000,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "delayed": false,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  },
+  {
+   "delayed": true,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  }
+ ],
+ "nSF2": [
+  {
+   "local": 999,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 999,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/999"
+  },
+  {
+   "local": 1000,
+   "other": 0,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1001,
+   "other": 0,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 0,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "local": 1,
+   "other": 999,
+   "reads": 2,
+   "writes": 1,
+   "sent": 1000,
+   "missing": 0,
+   "phaseAndLocalCount": "saved/1000"
+  },
+  {
+   "local": 1,
+   "other": 1000,
+   "reads": 2,
+   "writes": 0,
+   "sent": 0,
+   "missing": 1000,
+   "phaseAndLocalCount": "unknown/1001"
+  },
+  {
+   "delayed": false,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  },
+  {
+   "delayed": true,
+   "sent": [
+    1,
+    2
+   ],
+   "committed": [
+    1,
+    2
+   ],
+   "phaseAndLocalCount": "saved/2"
+  }
+ ]
+}
